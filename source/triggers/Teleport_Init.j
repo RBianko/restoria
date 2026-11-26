@@ -1,0 +1,50 @@
+function Trig_Teleport_InitActions takes nothing returns nothing
+    call DialogClear(udg_TeleportDT[1])
+    call DialogClear(udg_TeleportDT[2])
+    call DialogClear(udg_TeleportDT[3])
+    call DialogClear(udg_TeleportDT[4])
+    call DialogSetMessage(udg_TeleportDT[1], "TRIGSTR_4390")
+    call DialogSetMessage(udg_TeleportDT[2], "TRIGSTR_4403")
+    call DialogSetMessage(udg_TeleportDT[3], "TRIGSTR_4775")
+    call DialogSetMessage(udg_TeleportDT[4], "TRIGSTR_5499")
+    // The Great Forst
+    call DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4391")
+    set udg_TeleportDbT1[1]=GetLastCreatedButtonBJ()
+    call DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4392")
+    set udg_TeleportDbT1[2]=GetLastCreatedButtonBJ()
+    call DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4395")
+    set udg_TeleportDbT1[3]=GetLastCreatedButtonBJ()
+    call DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4394")
+    set udg_TeleportDbT1[4]=GetLastCreatedButtonBJ()
+    call DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4396")
+    set udg_TeleportDbT1[5]=GetLastCreatedButtonBJ()
+    call DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4393")
+    set udg_TeleportDbT1[9]=GetLastCreatedButtonBJ()
+    // Middlestone
+    call DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_4404")
+    set udg_TeleportDbT2[1]=GetLastCreatedButtonBJ()
+    call DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_5446")
+    set udg_TeleportDbT2[2]=GetLastCreatedButtonBJ()
+    call DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_5498")
+    set udg_TeleportDbT2[3]=GetLastCreatedButtonBJ()
+    call DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_4405")
+    set udg_TeleportDbT2[9]=GetLastCreatedButtonBJ()
+    // Load Zone
+    call DialogAddButtonBJ(udg_TeleportDT[3], "TRIGSTR_4776")
+    set udg_TeleportDbT3[1]=GetLastCreatedButtonBJ()
+    call DialogAddButtonBJ(udg_TeleportDT[3], "TRIGSTR_4778")
+    set udg_TeleportDbT3[2]=GetLastCreatedButtonBJ()
+    call DialogAddButtonBJ(udg_TeleportDT[3], "TRIGSTR_4777")
+    set udg_TeleportDbT2[9]=GetLastCreatedButtonBJ()
+    // Ice Hills
+    call DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5500")
+    set udg_TeleportDbT4[1]=GetLastCreatedButtonBJ()
+    call DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5503")
+    set udg_TeleportDbT4[9]=GetLastCreatedButtonBJ()
+endfunction
+
+function InitTrig_Teleport_Init takes nothing returns nothing
+    set gg_trg_Teleport_Init=CreateTrigger()
+    call TriggerRegisterTimerEventSingle(gg_trg_Teleport_Init, 0.00)
+    call TriggerAddAction(gg_trg_Teleport_Init, function Trig_Teleport_InitActions)
+endfunction
