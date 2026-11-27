@@ -8,7 +8,6 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 | 4 | Unit Event never fires (`udg_UnitIndexEvent` is never set), so `udg_DeathEvent` and the heal printer's add/remove triggers are dead | `libs/unit_event.lua`, `systems/heal_printer.lua` | libs |
 | 5 | Save/load: value 51 encodes to an empty string and shifts every later field; a length is passed where `SubString` expects an end index; on save, bag items get bound to a nil owner and become unpickable; checksums rely on 32-bit overflow (Lua) | `systems/save_load/*`, `systems/equipment.lua` | game_systems (full spec) |
 | 7 | Instance boss reset is unreliable: `onDied` is disabled and never enabled; Amatista's evade kills the egg and restarts the egg cycle; Noaru's evade kills the owl after a full heal (−150 HP); Noaru's ultimate counts overworld creep deaths | `bosses/amatista.lua`, `bosses/sovuh.lua` | bosses |
-| 8 | Bernaoz's vampiric aura is removed in the same frame it is added, then the shared `udg_TimerGlobal[1]` is destroyed | `bosses/bernaoz.lua` | bosses |
 
 ## Wrong values or broken features
 | # | Issue | Where | Doc |
@@ -25,6 +24,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 - `PKG_DE_DmgEvTimer` / `PKG_DE_DamageEventAOEGroup` are never created (nil, as `null` in the original).
 
 ## Fixed during the refactor
+- Bernaoz keeps the vampiric aura A03Q for 9 s after casting A03P (a recast extends it) and no longer destroys the shared `udg_TimerGlobal[1]`.
 - 15 GUI sites destroyed `bj_lastCreatedGroup` (a Blizzard root group) instead of the group a YDWE helper returned, which leaked; they now destroy the real group. `Party` no longer leaks two locations per player pair every 3 s.
 - Quest 6/7 reward item 4 is stored under the quest's index.
 - `-d<1..6>` deletes the item in that slot from the player's own selected units.

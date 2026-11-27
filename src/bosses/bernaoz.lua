@@ -19,19 +19,21 @@ function Trig_Bernaoz2Conditions()
 	return GetSpellAbilityId() == FourCC("A03P")
 end
 
-function Trig_Bernaoz2Func003001()
-	return TimerGetElapsed(udg_TimerGlobal[1]) == 0.00
-end
+BernaozAuraCasts = {}
 
 function Trig_Bernaoz2Actions()
-	UnitAddAbilityBJ(FourCC("A03Q"), GetSpellAbilityUnit())
-	StartTimerBJ(udg_TimerGlobal[1], false, 9.00)
-	while true do
-		if TimerGetElapsed(udg_TimerGlobal[1]) == 0.00 then break end
-		TriggerSleepAction(RMaxBJ(bj_WAIT_FOR_COND_MIN_INTERVAL, 1))
-	end
-	UnitRemoveAbilityBJ(FourCC("A03Q"), GetSpellAbilityUnit())
-	DestroyTimer(udg_TimerGlobal[1])
+	local caster = GetSpellAbilityUnit()
+	local cast = (BernaozAuraCasts[caster] or 0) + 1
+	BernaozAuraCasts[caster] = cast
+	UnitAddAbility(caster, FourCC("A03Q"))
+	local expire = CreateTimer()
+	TimerStart(expire, 9.00, false, function()
+		if BernaozAuraCasts[caster] == cast then
+			UnitRemoveAbility(caster, FourCC("A03Q"))
+			BernaozAuraCasts[caster] = nil
+		end
+		DestroyTimer(expire)
+	end)
 end
 
 function InitTrig_Bernaoz2()
