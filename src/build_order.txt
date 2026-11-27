@@ -33,7 +33,6 @@ libs/inventory/inventory.lua
 libs/inventory/bag.lua
 libs/inventory/full_inventory.lua
 libs/library_trigger_stubs.lua
-libs/unit_event.lua
 
 generated/init_globals.lua
 generated/unit_item_tables.lua

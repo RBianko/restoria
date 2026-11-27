@@ -5,7 +5,6 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Breaks gameplay or multiplayer
 | # | Issue | Where | Doc |
 | --- | --- | --- | --- |
-| 4 | Unit Event never fires (`udg_UnitIndexEvent` is never set), so `udg_DeathEvent` and the heal printer's add/remove triggers are dead | `libs/unit_event.lua`, `systems/heal_printer.lua` | libs |
 | 5 | Save/load: value 51 encodes to an empty string and shifts every later field; a length is passed where `SubString` expects an end index; on save, bag items get bound to a nil owner and become unpickable; checksums rely on 32-bit overflow (Lua) | `systems/save_load/*`, `systems/equipment.lua` | game_systems (full spec) |
 | 7 | Instance boss reset is unreliable: `onDied` is disabled and never enabled; Amatista's evade kills the egg and restarts the egg cycle; Noaru's evade kills the owl after a full heal (−150 HP); Noaru's ultimate counts overworld creep deaths | `bosses/amatista.lua`, `bosses/sovuh.lua` | bosses |
 
@@ -18,12 +17,16 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 | 14 | Repeatable quests Q8/Q10/Q11 add a new F9 quest entry every cycle | `quests/q08_poison.lua`, `quests/q10_11_sovuhi.lua` | quests_and_world |
 | 15 | `-clear` clears chat for everyone; profession errors go to Player(0) instead of the player | `commands/player.lua`, `heroes/professions.lua` | heroes |
 
+## Decisions for the owner
+- Heal printer (`systems/heal_printer.lua`, floating heal numbers) was never switched on in the original: `Heal Configuration` has no event and is not run at init, and its damage adjust triggers are disabled and listen to Bribe's GUI damage engine variables instead of the PK engine. Enabling it means bridging it to UnitDex and PK damage events and accepting a 0.05 s loop over all units.
+
 ## Dead code
 - 8 `Quest * Old` triggers are disabled at init and never enabled.
 - 10 of 12 profession triggers are disabled in the original as well.
 - `PKG_DE_DmgEvTimer` / `PKG_DE_DamageEventAOEGroup` are never created (nil, as `null` in the original).
 
 ## Fixed during the refactor
+- Removed Unit Event (`libs/unit_event.lua`): it never ran (no GUI Unit Indexer in the map) and was configured with `A002`, which in this map is Lightning Shield (item), so enabling it would have given every unit that ability.
 - Bernaoz keeps the vampiric aura A03Q for 9 s after casting A03P (a recast extends it) and no longer destroys the shared `udg_TimerGlobal[1]`.
 - 15 GUI sites destroyed `bj_lastCreatedGroup` (a Blizzard root group) instead of the group a YDWE helper returned, which leaked; they now destroy the real group. `Party` no longer leaks two locations per player pair every 3 s.
 - Quest 6/7 reward item 4 is stored under the quest's index.
