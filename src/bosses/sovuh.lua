@@ -40,8 +40,8 @@ end
 function Trig_SovuhEnterActions()
 	SetUnitPositionLoc(GetEnteringUnit(), GetRectCenter(gg_rct________________097))
 	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), 0.20)
-	udg_BossPPL[2] = udg_BossPPL[2] + 1
-	if udg_BossPPL[2] == 1 then
+	udg_BossPPL[2] = CountHeroesInArena(gg_rct_SovuhArea, nil)
+	if udg_BossPhase[2] == 0 then
 		SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n008_0180))
 		ConditionalTriggerExecute(gg_trg_SovuhBegin)
 	end
@@ -61,9 +61,11 @@ function Trig_Sovuh_EVADEFunc003Func016A()
 	end
 end
 
-function Trig_Sovuh_EVADEActions()
-	DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 60, "Sovuh EVADE")
-	udg_BossPPL[2] = udg_BossPPL[2] - 1
+function Noaru_OnHeroGone(hero)
+	if udg_BossPhase[2] == 4 then
+		return
+	end
+	udg_BossPPL[2] = CountHeroesInArena(gg_rct_SovuhArea, hero)
 	if udg_BossPPL[2] == 0 then
 		SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n008_0180))
 		SetUnitManaBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_MANA, gg_unit_n008_0180))
@@ -74,13 +76,20 @@ function Trig_Sovuh_EVADEActions()
 		DisableTrigger(gg_trg_SovuhSkillsTPLoop)
 		DisableTrigger(gg_trg_SovuhSkillsSovaEnd)
 		EnableTrigger(gg_trg_SovuhSkillsUltimate)
-		KillUnit(udg_SovuhSova)
+		DisableTrigger(gg_trg_SovuhSkillsUltimate1)
+		local bird = udg_SovuhSova
+		udg_SovuhSova = nil
+		KillUnit(bird)
 		UnitRemoveBuffsBJ(bj_REMOVEBUFFS_ALL, gg_unit_n008_0180)
 		SetUnitInvulnerable(gg_unit_n008_0180, false)
 		IssueImmediateOrder(gg_unit_n008_0180, "stop")
 		UnitRemoveAbilityBJ(FourCC("A02T"), gg_unit_n008_0180)
 		ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_SovuhArea, nil), Trig_Sovuh_EVADEFunc003Func016A)
 	end
+end
+
+function Trig_Sovuh_EVADEActions()
+	Noaru_OnHeroGone(nil)
 end
 
 function InitTrig_Sovuh_EVADE()
@@ -94,7 +103,7 @@ function Trig_Sovuh_onLeaveConditions()
 end
 
 function Trig_Sovuh_onLeaveActions()
-	ConditionalTriggerExecute(gg_trg_Sovuh_EVADE)
+	Noaru_OnHeroGone(GetLeavingUnit())
 end
 
 function InitTrig_Sovuh_onLeave()
@@ -110,12 +119,11 @@ function Trig_Sovuh_onDiedConditions()
 end
 
 function Trig_Sovuh_onDiedActions()
-	ConditionalTriggerExecute(gg_trg_Sovuh_EVADE)
+	Noaru_OnHeroGone(GetDyingUnit())
 end
 
 function InitTrig_Sovuh_onDied()
 	gg_trg_Sovuh_onDied = CreateTrigger()
-	DisableTrigger(gg_trg_Sovuh_onDied)
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Sovuh_onDied, EVENT_PLAYER_UNIT_DEATH)
 	TriggerAddCondition(gg_trg_Sovuh_onDied, Condition(Trig_Sovuh_onDiedConditions))
 	TriggerAddAction(gg_trg_Sovuh_onDied, Trig_Sovuh_onDiedActions)
@@ -127,7 +135,6 @@ function Trig_SovuhBeginConditions()
 end
 
 function Trig_SovuhBeginActions()
-	DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 60, "SovuhBegin")
 	udg_BossPhase[2] = 1
 	IssuePointOrderLoc(gg_unit_n008_0180, "patrol", GetRectCenter(gg_rct________________097))
 	EnableTrigger(gg_trg_SovuhSkillsTPLoop)
@@ -192,9 +199,15 @@ function Trig_SovuhSkillsTPActions()
 	AddSpecialEffectLocBJ(udg_SovuhPoint, "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
 	DestroyEffect(bj_lastCreatedEffect)
 	TriggerSleepAction(0.50)
+	if udg_BossPhase[2] < 1 or udg_BossPhase[2] > 3 then
+		return
+	end
 	CreateNUnitsAtLoc(1, FourCC("n00X"), Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_SovuhPoint, bj_UNIT_FACING)
 	udg_RandomNumber = GetRandomInt(1, 5)
 	TriggerSleepAction(1.00)
+	if udg_BossPhase[2] < 1 or udg_BossPhase[2] > 3 then
+		return
+	end
 	if udg_RandomNumber == 1 then
 		SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________091))
 		AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________091), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
@@ -382,7 +395,7 @@ end
 
 -- Trigger: SovuhSkillsSovaKill
 function Trig_SovuhSkillsSovaKillConditions()
-	return GetUnitTypeId(GetDyingUnit()) == FourCC("n00L")
+	return GetUnitTypeId(GetDyingUnit()) == FourCC("n00L") and udg_BossPhase[2] ~= 0 and udg_BossPhase[2] ~= 4
 end
 
 function Trig_SovuhSkillsSovaKillActions()
@@ -416,19 +429,19 @@ function Trig_SovuhSkillsUltimateActions()
 	EnableTrigger(gg_trg_SovuhSkillsUltimate1)
 	udg_RandomNumber = GetRandomInt(1, 2)
 	if udg_PlayerNumber == 1 then
-		if udg_BossPhase[2] >= 1 then
+		if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
 			CreateNUnitsAtLoc(1, FourCC("n006"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________091), bj_UNIT_FACING)
 			TriggerSleepAction(5.00)
-			if udg_BossPhase[2] >= 1 then
+			if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
 				CreateNUnitsAtLoc(1, FourCC("n003"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________092), bj_UNIT_FACING)
 				TriggerSleepAction(5.00)
-				if udg_BossPhase[2] >= 1 then
+				if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
 					CreateNUnitsAtLoc(1, FourCC("n006"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________093), bj_UNIT_FACING)
 					TriggerSleepAction(5.00)
-					if udg_BossPhase[2] >= 1 then
+					if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
 						CreateNUnitsAtLoc(1, FourCC("n00W"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________094), bj_UNIT_FACING)
 						TriggerSleepAction(5.00)
-						if udg_BossPhase[2] >= 1 then
+						if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
 							CreateNUnitsAtLoc(1, FourCC("n00Y"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________095), bj_UNIT_FACING)
 						end
 					end
@@ -436,19 +449,19 @@ function Trig_SovuhSkillsUltimateActions()
 			end
 		end
 	else
-		if udg_BossPhase[2] >= 1 then
+		if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
 			CreateNUnitsAtLoc(1, FourCC("n003"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________091), bj_UNIT_FACING)
 			TriggerSleepAction(5.00)
-			if udg_BossPhase[2] >= 1 then
+			if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
 				CreateNUnitsAtLoc(1, FourCC("n006"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________092), bj_UNIT_FACING)
 				TriggerSleepAction(5.00)
-				if udg_BossPhase[2] >= 1 then
+				if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
 					CreateNUnitsAtLoc(1, FourCC("n003"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________093), bj_UNIT_FACING)
 					TriggerSleepAction(5.00)
-					if udg_BossPhase[2] >= 1 then
+					if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
 						CreateNUnitsAtLoc(1, FourCC("n00Y"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________094), bj_UNIT_FACING)
 						TriggerSleepAction(5.00)
-						if udg_BossPhase[2] >= 1 then
+						if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
 							CreateNUnitsAtLoc(1, FourCC("n00W"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________095), bj_UNIT_FACING)
 						end
 					end
@@ -466,7 +479,8 @@ end
 
 -- Trigger: SovuhSkillsUltimate1
 function Trig_SovuhSkillsUltimate1Conditions()
-	return ((GetUnitTypeId(GetDyingUnit()) == FourCC("n00Y")) or (GetUnitTypeId(GetDyingUnit()) == FourCC("n00W"))) or ((GetUnitTypeId(GetDyingUnit()) == FourCC("n006")) or (GetUnitTypeId(GetDyingUnit()) == FourCC("n003")))
+	local id = GetUnitTypeId(GetDyingUnit())
+	return (id == FourCC("n00Y") or id == FourCC("n00W") or id == FourCC("n006") or id == FourCC("n003")) and RectContainsUnit(gg_rct_SovuhArea, GetDyingUnit())
 end
 
 function Trig_SovuhSkillsUltimate1Actions()

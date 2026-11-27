@@ -6,7 +6,6 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 | # | Issue | Where | Doc |
 | --- | --- | --- | --- |
 | 5 | Save/load: value 51 encodes to an empty string and shifts every later field; a length is passed where `SubString` expects an end index; on save, bag items get bound to a nil owner and become unpickable; checksums rely on 32-bit overflow (Lua) | `systems/save_load/*`, `systems/equipment.lua` | game_systems (full spec) |
-| 7 | Instance boss reset is unreliable: `onDied` is disabled and never enabled; Amatista's evade kills the egg and restarts the egg cycle; Noaru's evade kills the owl after a full heal (−150 HP); Noaru's ultimate counts overworld creep deaths | `bosses/amatista.lua`, `bosses/sovuh.lua` | bosses |
 
 ## Wrong values or broken features
 | # | Issue | Where | Doc |
@@ -26,6 +25,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 - `PKG_DE_DmgEvTimer` / `PKG_DE_DamageEventAOEGroup` are never created (nil, as `null` in the original).
 
 ## Fixed during the refactor
+- Instance bosses (Amatista, Noaru): the hero count is recounted from living user heroes in the arena (`CountHeroesInArena`) on enter, leave and death instead of a drifting +1/-1 counter, hero death now counts, nothing resets after the boss died, the reset no longer restarts Amatista's egg cycle or costs Noaru 150 HP, Noaru's ultimate only counts adds that die in the arena, delayed teleports and add waves stop after a reset or death, and the debug texts are gone.
 - Removed Unit Event (`libs/unit_event.lua`): it never ran (no GUI Unit Indexer in the map) and was configured with `A002`, which in this map is Lightning Shield (item), so enabling it would have given every unit that ability.
 - Bernaoz keeps the vampiric aura A03Q for 9 s after casting A03P (a recast extends it) and no longer destroys the shared `udg_TimerGlobal[1]`.
 - 15 GUI sites destroyed `bj_lastCreatedGroup` (a Blizzard root group) instead of the group a YDWE helper returned, which leaked; they now destroy the real group. `Party` no longer leaks two locations per player pair every 3 s.

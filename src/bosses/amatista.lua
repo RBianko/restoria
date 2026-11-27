@@ -6,8 +6,8 @@ end
 function Trig_AmatistaInstEnterActions()
 	SetUnitPositionLoc(GetEnteringUnit(), GetRectCenter(gg_rct_AmatistaEntrase))
 	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), 0)
-	udg_BossPPL[1] = udg_BossPPL[1] + 1
-	if udg_BossPPL[1] == 1 then
+	udg_BossPPL[1] = CountHeroesInArena(gg_rct_AmatistaArea, nil)
+	if udg_BossPhase[1] == 0 then
 		SetUnitLifeBJ(gg_unit_n00E_0787, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n00E_0787))
 		ConditionalTriggerExecute(gg_trg_AmatistaBegin)
 	end
@@ -27,9 +27,11 @@ function Trig_AmatistaInst_EVADEFunc003Func015A()
 	end
 end
 
-function Trig_AmatistaInst_EVADEActions()
-	DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 60, "AmatistaInst EVADE")
-	udg_BossPPL[1] = udg_BossPPL[1] - 1
+function Amatista_OnHeroGone(hero)
+	if udg_BossPhase[1] == 4 then
+		return
+	end
+	udg_BossPPL[1] = CountHeroesInArena(gg_rct_AmatistaArea, hero)
 	if udg_BossPPL[1] == 0 then
 		DisableTrigger(gg_trg_Amatista_egg_goToLoop)
 		DisableTrigger(gg_trg_Amatista_egg_cameToEggSpawn)
@@ -37,15 +39,21 @@ function Trig_AmatistaInst_EVADEActions()
 		IssueImmediateOrder(gg_unit_n00E_0787, "stop")
 		SetUnitLifeBJ(gg_unit_n00E_0787, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n00E_0787))
 		udg_BossPhase[1] = 0
-		KillUnit(udg_AmatistaEgg)
-		udg_AmatistaGoTo = nil
+		local egg = udg_AmatistaEgg
 		udg_AmatistaEgg = nil
+		KillUnit(egg)
+		DisableTrigger(gg_trg_Amatista_egg_died)
+		udg_AmatistaGoTo = nil
 		udg_AmatistaLSUnit = nil
 		DestroyEffect(udg_AmatistaEffect[1])
 		UnitRemoveBuffsBJ(bj_REMOVEBUFFS_ALL, gg_unit_n00E_0787)
 		SetUnitInvulnerable(gg_unit_n00E_0787, false)
 		ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_AmatistaArea, nil), Trig_AmatistaInst_EVADEFunc003Func015A)
 	end
+end
+
+function Trig_AmatistaInst_EVADEActions()
+	Amatista_OnHeroGone(nil)
 end
 
 function InitTrig_AmatistaInst_EVADE()
@@ -59,7 +67,7 @@ function Trig_AmatistaInst_onLeaveConditions()
 end
 
 function Trig_AmatistaInst_onLeaveActions()
-	TriggerExecute(gg_trg_AmatistaInst_EVADE)
+	Amatista_OnHeroGone(GetLeavingUnit())
 end
 
 function InitTrig_AmatistaInst_onLeave()
@@ -75,12 +83,11 @@ function Trig_AmatistaInst_onDiedConditions()
 end
 
 function Trig_AmatistaInst_onDiedActions()
-	TriggerExecute(gg_trg_AmatistaInst_EVADE)
+	Amatista_OnHeroGone(GetDyingUnit())
 end
 
 function InitTrig_AmatistaInst_onDied()
 	gg_trg_AmatistaInst_onDied = CreateTrigger()
-	DisableTrigger(gg_trg_AmatistaInst_onDied)
 	TriggerRegisterAnyUnitEventBJ(gg_trg_AmatistaInst_onDied, EVENT_PLAYER_UNIT_DEATH)
 	TriggerAddCondition(gg_trg_AmatistaInst_onDied, Condition(Trig_AmatistaInst_onDiedConditions))
 	TriggerAddAction(gg_trg_AmatistaInst_onDied, Trig_AmatistaInst_onDiedActions)
@@ -92,7 +99,6 @@ function Trig_AmatistaBeginConditions()
 end
 
 function Trig_AmatistaBeginActions()
-	DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 60, "AmatistaBegin")
 	udg_BossPhase[1] = 1
 	ConditionalTriggerExecute(gg_trg_Amatista_egg_runTimer)
 	IssuePointOrderLoc(gg_unit_n00E_0787, "patrol", GetRectCenter(gg_rct_AmatistaEntrase))
@@ -114,9 +120,12 @@ end
 function Trig_AmatistaDeadActions()
 	DisableTrigger(gg_trg_AmatistaInstEnter)
 	DisableTrigger(gg_trg_AmatistaPoison)
-	KillUnit(udg_AmatistaEgg)
-	DestroyEffect(udg_AmatistaEffect[2])
 	udg_BossPhase[1] = 4
+	local egg = udg_AmatistaEgg
+	udg_AmatistaEgg = nil
+	KillUnit(egg)
+	DisableTrigger(gg_trg_Amatista_egg_died)
+	DestroyEffect(udg_AmatistaEffect[2])
 	SetUnitColor(gg_unit_ncp3_0437, PLAYER_COLOR_RED)
 	ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_AmatistaArea, nil), Trig_AmatistaDeadFunc007A)
 end
@@ -185,6 +194,9 @@ end
 
 function Trig_Amatista_egg_runTimerActions()
 	TriggerSleepAction(GetRandomReal(10.00, 15.00))
+	if udg_BossPhase[1] ~= 1 then
+		return
+	end
 	udg_BossPhase[1] = 2
 	udg_RandomNumber = GetRandomInt(1, 4)
 	if udg_RandomNumber == 1 then
@@ -319,7 +331,6 @@ function Trig_Amatista_egg_diedActions()
 	udg_BossPhase[1] = 1
 	DestroyEffect(udg_AmatistaEffect[2])
 	udg_AmatistaEgg = nil
-	udg_AmatistaEggSpawn = GetUnitLoc(nil)
 	udg_AmatistaGoTo = nil
 	IssueTargetOrder(gg_unit_n00E_0787, "attack", GetKillingUnitBJ())
 	DisableTrigger(GetTriggeringTrigger())
