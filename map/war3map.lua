@@ -916,25 +916,17 @@ gg_trg_Quest_1_wolf = nil
 gg_trg_Quest_2_wolf = nil
 gg_trg_Quest_3_wolf = nil
 gg_trg_Quest_4_beorn = nil
-gg_trg_Quest_4_beorn_Old = nil
 gg_trg_Quest_4_beorn_add = nil
 gg_trg_Quest_5_beorn = nil
-gg_trg_Quest_5_beorn_Old = nil
 gg_trg_Quest_5_beorn_action = nil
 gg_trg_Quest_6_beorn = nil
-gg_trg_Quest_6_beorn_Old = nil
 gg_trg_Quest_7_Amatista = nil
-gg_trg_Quest_7_Amatista_Old = nil
 gg_trg_Quest_8_Poison = nil
-gg_trg_Quest_8_Poison_Old = nil
 gg_trg_Quest_9_Noaru_prt_1 = nil
-gg_trg_Quest_9_Noaru_prt_1_Old = nil
 gg_trg_Quest_9_Noaru_prt_2 = nil
 gg_trg_Quest_9_Noaru_prt_3 = nil
 gg_trg_Quest_10_Sovuhi_Energy = nil
-gg_trg_Quest_10_Sovuhi_Energy_Old = nil
 gg_trg_Quest_11_Sovuhi_Rage = nil
-gg_trg_Quest_11_Sovuhi_Rage_Old = nil
 gg_trg_Quest_onKill = nil
 gg_trg_OpenGates = nil
 gg_trg_SecretAdd = nil
@@ -12302,76 +12294,6 @@ function InitTrig_Quest_4_beorn()
 	TriggerAddAction(gg_trg_Quest_4_beorn, Trig_Quest_4_beornActions)
 end
 
--- Trigger: Quest 4 beorn Old
---
--- By: Felipe Gormadoc
-function Trig_Quest_4_beorn_OldFunc001Func002Func001Func008A()
-	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[4]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[4] - 10)) then
-		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[4]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
-		AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Index[4]], GetEnumUnit(), true)
-	end
-end
-
-function Trig_Quest_4_beorn_OldActions()
-	if IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true then
-		if ((udg_Quest_Part[udg_Quest_Index[4]] == 0) and (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[4]])) and ((IsQuestCompleted(udg_Quest[udg_Quest_Index[3]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02L")) == true)) then
-			UnitRemoveItemSwapped(GetItemOfTypeFromUnitBJ(GetTriggerUnit(), FourCC("I02L")), GetTriggerUnit())
-			RemoveItem(GetLastRemovedItem())
-			udg_Quest_Part[udg_Quest_Index[4]] = 1
-			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Index[4]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[4]] .. "]")), udg_Quest_Description[udg_Quest_Index[4]], udg_Quest_Icon[udg_Quest_Index[4]])
-			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Index[4]])
-			udg_Quest_Req[udg_Quest_Index[4]] = GetLastCreatedQuestItemBJ()
-			udg_Quest[udg_Quest_Index[4]] = GetLastCreatedQuestBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Index[4]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[4]] .. "]")))))
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4888")
-			DestroyEffect(udg_Q_Mark[4])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[4]], "war3mapImported\\QuestYellow1_Portrait.mdx")
-			udg_Q_Mark[4] = bj_lastCreatedEffect
-		else
-			if (IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (udg_Quest_Part[udg_Quest_Index[4]] == 2) then
-				DisableTrigger(GetTriggeringTrigger())
-				DisableTrigger(gg_trg_Quest_4_beorn_add)
-				udg_Quest_Part[udg_Quest_Index[4]] = 3
-				QuestSetCompleted(udg_Quest[udg_Quest_Index[4]], true)
-				QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[4]], true)
-				QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-				local enumGroup = YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil)
-				ForGroupBJ(enumGroup, Trig_Quest_4_beorn_OldFunc001Func002Func001Func008A)
-				DestroyGroup(enumGroup)
-				if GetRandomInt(1, 100) <= 70 then
-					udg_Quest_Number = 4
-					udg_TempInt = GetRandomInt(1, 6)
-					if udg_TempInt == 1 then
-						CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 2 then
-						CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 3 then
-						CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 4 then
-						CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 5 then
-						CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 6 then
-						CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-				end
-			end
-		end
-	end
-end
-
-function InitTrig_Quest_4_beorn_Old()
-	gg_trg_Quest_4_beorn_Old = CreateTrigger()
-	DisableTrigger(gg_trg_Quest_4_beorn_Old)
-	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_4_beorn_Old, 150.00, gg_unit_h01Q_0026)
-	TriggerAddAction(gg_trg_Quest_4_beorn_Old, Trig_Quest_4_beorn_OldActions)
-end
-
 -- Trigger: Quest 4 beorn add
 function Trig_Quest_4_beorn_addConditions()
 	return (udg_Quest_Part[udg_Quest_Index[4]] == 1) and (GetUnitTypeId(GetDyingUnit()) == udg_Type_Creeps[udg_Quest_Index[4]])
@@ -12478,77 +12400,6 @@ function InitTrig_Quest_5_beorn()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_5_beorn, 150.00, gg_unit_h01Q_0026)
 	TriggerAddCondition(gg_trg_Quest_5_beorn, Condition(Trig_Quest_5_beornConditions))
 	TriggerAddAction(gg_trg_Quest_5_beorn, Trig_Quest_5_beornActions)
-end
-
--- Trigger: Quest 5 beorn Old
---
--- By: Felipe Gormadoc
-function Trig_Quest_5_beorn_OldFunc002Func002Func002Func010A()
-	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[5]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[5] - 10)) then
-		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[5]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
-		AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Index[5]], GetEnumUnit(), true)
-	end
-end
-
-function Trig_Quest_5_beorn_OldActions()
-	if (IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (IsQuestCompleted(udg_Quest[udg_Quest_Index[4]]) == true) then
-		if (udg_Quest_Part[udg_Quest_Index[5]] == 0) and (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[5]]) then
-			CreateItemLoc(FourCC("I011"), GetUnitLoc(GetTriggerUnit()))
-			udg_Quest_Part[udg_Quest_Index[5]] = 1
-			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Index[5]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[5]] .. "]")), udg_Quest_Description[udg_Quest_Index[5]], udg_Quest_Icon[udg_Quest_Index[5]])
-			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Index[5]])
-			udg_Quest_Req[udg_Quest_Index[5]] = GetLastCreatedQuestItemBJ()
-			udg_Quest[udg_Quest_Index[5]] = GetLastCreatedQuestBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Index[5]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[5]] .. "]")))))
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4897")
-			DestroyEffect(udg_Q_Mark[4])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[5]], "war3mapImported\\QuestYellow1_Portrait.mdx")
-			udg_Q_Mark[5] = bj_lastCreatedEffect
-		else
-			if udg_Quest_Part[udg_Quest_Index[5]] == 2 then
-				DisableTrigger(GetTriggeringTrigger())
-				udg_Quest_Part[udg_Quest_Index[5]] = 3
-				QuestSetCompleted(udg_Quest[udg_Quest_Index[5]], true)
-				QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[5]], true)
-				QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-				SetUnitAnimation(gg_unit_h01Q_0026, "spell")
-				AddSpecialEffectLocBJ(GetRectCenter(gg_rct_Eidirsgul), "Abilities\\Spells\\Items\\ResourceItems\\ResourceEffectTarget.mdl")
-				CreateItemLoc(FourCC("I02D"), GetRectCenter(gg_rct_Eidirsgul))
-				ResetUnitAnimation(gg_unit_h01Q_0026)
-				ForGroupBJ(YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil), Trig_Quest_5_beorn_OldFunc002Func002Func002Func010A)
-				bj_wantDestroyGroup = true
-				if GetRandomInt(1, 100) <= 70 then
-					udg_Quest_Number = 5
-					udg_TempInt = GetRandomInt(1, 6)
-					if udg_TempInt == 1 then
-						CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 2 then
-						CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 3 then
-						CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 4 then
-						CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 5 then
-						CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 6 then
-						CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-				end
-			end
-		end
-	end
-end
-
-function InitTrig_Quest_5_beorn_Old()
-	gg_trg_Quest_5_beorn_Old = CreateTrigger()
-	DisableTrigger(gg_trg_Quest_5_beorn_Old)
-	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_5_beorn_Old, 150.00, gg_unit_h01Q_0026)
-	TriggerAddAction(gg_trg_Quest_5_beorn_Old, Trig_Quest_5_beorn_OldActions)
 end
 
 -- Trigger: Quest 5 beorn action
@@ -12684,83 +12535,6 @@ function InitTrig_Quest_6_beorn()
 	TriggerAddCondition(gg_trg_Quest_6_beorn, Condition(Trig_Quest_6_beornConditions))
 	TriggerAddAction(gg_trg_Quest_6_beorn, Trig_Quest_6_beornActions)
 end
-
--- Trigger: Quest 6 beorn Old
---
--- By: Felipe Gormadoc
-function Trig_Quest_6_beorn_OldFunc002Func002Func001Func012A()
-	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[6]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[6] - 10)) then
-		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[6]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
-		AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Index[6]], GetEnumUnit(), true)
-	end
-end
-
-function Trig_Quest_6_beorn_OldActions()
-	if (IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (IsQuestCompleted(udg_Quest[udg_Quest_Index[5]]) == true) then
-		if (udg_Quest_Part[udg_Quest_Index[6]] == 0) and (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[6]]) then
-			udg_Quest_Part[udg_Quest_Index[6]] = 1
-			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Index[6]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[6]] .. "]")), udg_Quest_Description[udg_Quest_Index[6]], udg_Quest_Icon[udg_Quest_Index[6]])
-			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Index[6]])
-			udg_Quest_Req[udg_Quest_Index[6]] = GetLastCreatedQuestItemBJ()
-			udg_Quest[udg_Quest_Index[6]] = GetLastCreatedQuestBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Index[6]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[6]] .. "]")))))
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4904")
-			DestroyEffect(udg_Q_Mark[5])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[6]], "war3mapImported\\QuestYellow1_Portrait.mdx")
-			udg_Q_Mark[6] = bj_lastCreatedEffect
-		else
-			if udg_Quest_Part[udg_Quest_Index[6]] == 2 then
-				DisableTrigger(GetTriggeringTrigger())
-				udg_Quest_Part[udg_Quest_Index[6]] = 3
-				QuestSetCompleted(udg_Quest[udg_Quest_Index[6]], true)
-				QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[6]], true)
-				QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-				SetUnitAnimation(gg_unit_h01Q_0026, "spell")
-				ResetUnitAnimation(gg_unit_h01Q_0026)
-				QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_COMPLETED, "TRIGSTR_4902")
-				QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_COMPLETED, "TRIGSTR_4903")
-				DestroyEffect(udg_Q_Mark[6])
-				if udg_Quest_Part[udg_Quest_Index[7]] == 0 then
-					DestroyEffect(udg_Q_Mark[7])
-					AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[7]], "war3mapImported\\QuestYellow0.mdx")
-					udg_Q_Mark[7] = bj_lastCreatedEffect
-				end
-				local enumGroup = YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil)
-				ForGroupBJ(enumGroup, Trig_Quest_6_beorn_OldFunc002Func002Func001Func012A)
-				DestroyGroup(enumGroup)
-				if GetRandomInt(1, 100) <= 70 then
-					udg_Quest_Number = 6
-					udg_TempInt = GetRandomInt(1, 6)
-					if udg_TempInt == 1 then
-						CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 2 then
-						CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 3 then
-						CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 4 then
-						CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 5 then
-						CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 6 then
-						CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-				end
-			end
-		end
-	end
-end
-
-function InitTrig_Quest_6_beorn_Old()
-	gg_trg_Quest_6_beorn_Old = CreateTrigger()
-	DisableTrigger(gg_trg_Quest_6_beorn_Old)
-	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_6_beorn_Old, 150.00, gg_unit_h01Q_0026)
-	TriggerAddAction(gg_trg_Quest_6_beorn_Old, Trig_Quest_6_beorn_OldActions)
-end
 -- Trigger: Quest 7 Amatista
 --
 -- By: Felipe Gormadoc
@@ -12852,79 +12626,6 @@ function InitTrig_Quest_7_Amatista()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_7_Amatista, 150.00, gg_unit_h02A_0101)
 	TriggerAddCondition(gg_trg_Quest_7_Amatista, Condition(Trig_Quest_7_AmatistaConditions))
 	TriggerAddAction(gg_trg_Quest_7_Amatista, Trig_Quest_7_AmatistaActions)
-end
-
--- Trigger: Quest 7 Amatista Old
---
--- By: Felipe Gormadoc
-function Trig_Quest_7_Amatista_OldFunc001Func002Func001Func008A()
-	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[7]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[7] - 10)) then
-		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[7]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
-		AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Index[7]], GetEnumUnit(), true)
-	end
-end
-
-function Trig_Quest_7_Amatista_OldActions()
-	if IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true then
-		if ((udg_Quest_Part[udg_Quest_Index[7]] == 0) and (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[7]])) and ((IsQuestCompleted(udg_Quest[udg_Quest_Index[6]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02K")) == true)) then
-			UnitRemoveItemSwapped(GetItemOfTypeFromUnitBJ(GetTriggerUnit(), FourCC("I02K")), GetTriggerUnit())
-			RemoveItem(GetLastRemovedItem())
-			udg_Quest_Part[udg_Quest_Index[7]] = 1
-			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Index[7]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[7]] .. "]")), udg_Quest_Description[udg_Quest_Index[7]], udg_Quest_Icon[udg_Quest_Index[7]])
-			udg_Quest[udg_Quest_Index[7]] = GetLastCreatedQuestBJ()
-			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Index[7]])
-			udg_Quest_Req[udg_Quest_Index[7]] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Index[7]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[7]] .. "]")))))
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4912")
-			DestroyEffect(udg_Q_Mark[7])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[7]], "war3mapImported\\QuestYellow1_Portrait.mdx")
-			udg_Q_Mark[7] = bj_lastCreatedEffect
-			DestroyEffect(udg_Q_Mark[8])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[8]], "war3mapImported\\QuestYellow0.mdx")
-			udg_Q_Mark[8] = bj_lastCreatedEffect
-		else
-			if udg_Quest_Part[udg_Quest_Index[7]] == 2 then
-				DisableTrigger(GetTriggeringTrigger())
-				udg_Quest_Part[udg_Quest_Index[7]] = 3
-				DestroyEffect(udg_Q_Mark[7])
-				QuestSetCompleted(udg_Quest[udg_Quest_Index[7]], true)
-				QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[7]], true)
-				QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-				QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4911")
-				ForGroupBJ(YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil), Trig_Quest_7_Amatista_OldFunc001Func002Func001Func008A)
-				bj_wantDestroyGroup = true
-				if GetRandomInt(1, 100) <= 70 then
-					udg_Quest_Number = 7
-					udg_TempInt = GetRandomInt(1, 6)
-					if udg_TempInt == 1 then
-						CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 2 then
-						CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 3 then
-						CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 4 then
-						CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 5 then
-						CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 6 then
-						CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-				end
-			end
-		end
-	end
-end
-
-function InitTrig_Quest_7_Amatista_Old()
-	gg_trg_Quest_7_Amatista_Old = CreateTrigger()
-	DisableTrigger(gg_trg_Quest_7_Amatista_Old)
-	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_7_Amatista_Old, 150.00, gg_unit_h02A_0101)
-	TriggerAddAction(gg_trg_Quest_7_Amatista_Old, Trig_Quest_7_Amatista_OldActions)
 end
 -- Trigger: Quest 8 Poison
 --
@@ -13018,79 +12719,6 @@ function InitTrig_Quest_8_Poison()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_8_Poison, 150.00, gg_unit_h02D_0001)
 	TriggerAddCondition(gg_trg_Quest_8_Poison, Condition(Trig_Quest_8_PoisonConditions))
 	TriggerAddAction(gg_trg_Quest_8_Poison, Trig_Quest_8_PoisonActions)
-end
-
--- Trigger: Quest 8 Poison Old
---
--- By: Felipe Gormadoc
-function Trig_Quest_8_Poison_OldFunc002Func002Func001Func008A()
-	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[8]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[8] - 10)) then
-		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[8]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
-		AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Index[8]], GetEnumUnit(), true)
-	end
-end
-
-function Trig_Quest_8_Poison_OldActions()
-	if (udg_Quest_Part[udg_Quest_Index[7]] >= 1) and (IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) then
-		if (udg_Quest_Part[udg_Quest_Index[8]] == 0) and (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[8]]) then
-			udg_Quest_Part[udg_Quest_Index[8]] = 1
-			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Index[8]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[8]] .. "]")), udg_Quest_Description[udg_Quest_Index[8]], udg_Quest_Icon[udg_Quest_Index[8]])
-			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Index[8]])
-			udg_Quest_Req[udg_Quest_Index[8]] = GetLastCreatedQuestItemBJ()
-			udg_Quest[udg_Quest_Index[8]] = GetLastCreatedQuestBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Index[8]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[8]] .. "]")))))
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4919")
-			DestroyEffect(udg_Q_Mark[8])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[8]], "war3mapImported\\QuestYellow1_Portrait.mdx")
-			udg_Q_Mark[8] = bj_lastCreatedEffect
-		else
-			if udg_Quest_Part[udg_Quest_Index[8]] == 2 then
-				udg_Quest_Part[udg_Quest_Index[8]] = 3
-				DestroyEffect(udg_Q_Mark[8])
-				QuestSetCompleted(udg_Quest[udg_Quest_Index[8]], true)
-				QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[8]], true)
-				QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-				QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4918")
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Index[8]], GetUnitLoc(GetTriggerUnit()))
-				ForGroupBJ(YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil), Trig_Quest_8_Poison_OldFunc002Func002Func001Func008A)
-				bj_wantDestroyGroup = true
-				if GetRandomInt(1, 100) <= 70 then
-					udg_Quest_Number = 8
-					udg_TempInt = GetRandomInt(1, 6)
-					if udg_TempInt == 1 then
-						CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 2 then
-						CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 3 then
-						CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 4 then
-						CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 5 then
-						CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 6 then
-						CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-				end
-				TriggerSleepAction(1.00)
-				AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[8]], "war3mapImported\\QuestYellow0.mdx")
-				udg_Q_Mark[8] = bj_lastCreatedEffect
-				udg_Quest_Part[udg_Quest_Index[8]] = 0
-				udg_Kills_Actual[udg_Quest_Index[8]] = 0
-			end
-		end
-	end
-end
-
-function InitTrig_Quest_8_Poison_Old()
-	gg_trg_Quest_8_Poison_Old = CreateTrigger()
-	DisableTrigger(gg_trg_Quest_8_Poison_Old)
-	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_8_Poison_Old, 150.00, gg_unit_h02D_0001)
-	TriggerAddAction(gg_trg_Quest_8_Poison_Old, Trig_Quest_8_Poison_OldActions)
 end
 -- Trigger: Quest 9 Noaru prt 1
 function Trig_Quest_9_Noaru_prt_1Conditions()
@@ -13186,88 +12814,6 @@ function InitTrig_Quest_9_Noaru_prt_1()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_9_Noaru_prt_1, 150.00, gg_unit_h02A_0101)
 	TriggerAddCondition(gg_trg_Quest_9_Noaru_prt_1, Condition(Trig_Quest_9_Noaru_prt_1Conditions))
 	TriggerAddAction(gg_trg_Quest_9_Noaru_prt_1, Trig_Quest_9_Noaru_prt_1Actions)
-end
-
--- Trigger: Quest 9 Noaru prt 1 Old
-function Trig_Quest_9_Noaru_prt_1_OldFunc001Func002Func001Func008A()
-	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[9]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[9] - 10)) then
-		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[9]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
-		bj_forLoopAIndex = 1
-		bj_forLoopAIndexEnd = 10
-		while true do
-			if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-			AddHeroXPSwapped(R2I(udg_Reward_Exp[udg_Quest_Index[9]] / 10), GetEnumUnit(), true)
-			bj_forLoopAIndex = bj_forLoopAIndex + 1
-		end
-	end
-end
-
-function Trig_Quest_9_Noaru_prt_1_OldActions()
-	if IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true then
-		if ((udg_Quest_Part[udg_Quest_Index[9]] == 0) and (GetHeroLevel(GetEnteringUnit()) <= 35)) and ((IsQuestCompleted(udg_Quest[udg_Quest_Index[7]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02J")) == true)) then
-			UnitRemoveItemSwapped(GetItemOfTypeFromUnitBJ(GetTriggerUnit(), FourCC("I02J")), GetTriggerUnit())
-			RemoveItem(GetLastRemovedItem())
-			udg_Quest_Part[udg_Quest_Index[9]] = 1
-			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Index[9]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[9]] .. "]")), udg_Quest_Description[udg_Quest_Index[9]], udg_Quest_Icon[udg_Quest_Index[9]])
-			udg_Quest[udg_Quest_Index[9]] = GetLastCreatedQuestBJ()
-			CreateQuestItemBJ(GetLastCreatedQuestBJ(), "TRIGSTR_4927")
-			udg_Quest_Req[udg_Quest_Index[9]] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Index[9]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[9]] .. "]")))))
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4928")
-			DestroyEffect(udg_Q_Mark[7])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[9]], "war3mapImported\\QuestYellow1_Portrait.mdx")
-			udg_Q_Mark[9] = bj_lastCreatedEffect
-			AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h01Q_0026, "war3mapImported\\QuestYellow1.mdx")
-			udg_Q_Mark[91] = bj_lastCreatedEffect
-			DestroyEffect(udg_Q_Mark[10])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[10]], "war3mapImported\\QuestYellow0.mdx")
-			udg_Q_Mark[10] = bj_lastCreatedEffect
-			DestroyEffect(udg_Q_Mark[11])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[11]], "war3mapImported\\QuestYellow0.mdx")
-			udg_Q_Mark[11] = bj_lastCreatedEffect
-		else
-			if udg_Quest_Part[udg_Quest_Index[9]] == 4 then
-				DisableTrigger(GetTriggeringTrigger())
-				DestroyEffect(udg_Q_Mark[9])
-				QuestSetCompleted(udg_Quest[udg_Quest_Index[9]], true)
-				QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[9]], true)
-				QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-				QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4925")
-				DisplayTimedTextToForce(GetPlayersAll(), 120.00, "TRIGSTR_4926")
-				ForGroupBJ(YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil), Trig_Quest_9_Noaru_prt_1_OldFunc001Func002Func001Func008A)
-				bj_wantDestroyGroup = true
-				if GetRandomInt(1, 100) <= 70 then
-					udg_Quest_Number = 9
-					udg_TempInt = GetRandomInt(1, 6)
-					if udg_TempInt == 1 then
-						CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 2 then
-						CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 3 then
-						CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 4 then
-						CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 5 then
-						CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 6 then
-						CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-				end
-			end
-		end
-	end
-end
-
-function InitTrig_Quest_9_Noaru_prt_1_Old()
-	gg_trg_Quest_9_Noaru_prt_1_Old = CreateTrigger()
-	DisableTrigger(gg_trg_Quest_9_Noaru_prt_1_Old)
-	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_9_Noaru_prt_1_Old, 150.00, gg_unit_h02A_0101)
-	TriggerAddAction(gg_trg_Quest_9_Noaru_prt_1_Old, Trig_Quest_9_Noaru_prt_1_OldActions)
 end
 
 -- Trigger: Quest 9 Noaru prt 2
@@ -13411,79 +12957,6 @@ function InitTrig_Quest_10_Sovuhi_Energy()
 	TriggerAddAction(gg_trg_Quest_10_Sovuhi_Energy, Trig_Quest_10_Sovuhi_EnergyActions)
 end
 
--- Trigger: Quest 10 Sovuhi Energy Old
---
--- By: Felipe Gormadoc
-function Trig_Quest_10_Sovuhi_Energy_OldFunc002Func002Func002Func008A()
-	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[10]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[10] - 10)) then
-		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[10]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
-		AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Index[10]], GetEnumUnit(), true)
-	end
-end
-
-function Trig_Quest_10_Sovuhi_Energy_OldActions()
-	if (IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (udg_Quest_Part[udg_Quest_Index[9]] >= 1) then
-		if (udg_Quest_Part[udg_Quest_Index[10]] == 0) and (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[10]]) then
-			DestroyEffect(udg_Q_Mark[10])
-			udg_Quest_Part[udg_Quest_Index[10]] = 1
-			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Index[10]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[10]] .. "]")), udg_Quest_Description[udg_Quest_Index[10]], udg_Quest_Icon[udg_Quest_Index[10]])
-			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Index[10]])
-			udg_Quest_Req[udg_Quest_Index[10]] = GetLastCreatedQuestItemBJ()
-			udg_Quest[udg_Quest_Index[10]] = GetLastCreatedQuestBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Index[10]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[10]] .. "]")))))
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4937")
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[10]], "war3mapImported\\QuestYellow1_Portrait.mdx")
-			udg_Q_Mark[10] = bj_lastCreatedEffect
-		else
-			if udg_Quest_Part[udg_Quest_Index[10]] == 2 then
-				DestroyEffect(udg_Q_Mark[10])
-				DisableTrigger(GetTriggeringTrigger())
-				udg_Quest_Part[udg_Quest_Index[10]] = 3
-				QuestSetCompleted(udg_Quest[udg_Quest_Index[10]], true)
-				QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[10]], true)
-				QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-				QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4936")
-				ForGroupBJ(YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil), Trig_Quest_10_Sovuhi_Energy_OldFunc002Func002Func002Func008A)
-				bj_wantDestroyGroup = true
-				if GetRandomInt(1, 100) <= 70 then
-					udg_Quest_Number = 10
-					udg_TempInt = GetRandomInt(1, 6)
-					if udg_TempInt == 1 then
-						CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 2 then
-						CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 3 then
-						CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 4 then
-						CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 5 then
-						CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 6 then
-						CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-				end
-				TriggerSleepAction(1.00)
-				AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[10]], "war3mapImported\\QuestYellow0.mdx")
-				udg_Q_Mark[8] = bj_lastCreatedEffect
-				udg_Quest_Part[udg_Quest_Index[10]] = 0
-				udg_Kills_Actual[udg_Quest_Index[10]] = 0
-			end
-		end
-	end
-end
-
-function InitTrig_Quest_10_Sovuhi_Energy_Old()
-	gg_trg_Quest_10_Sovuhi_Energy_Old = CreateTrigger()
-	DisableTrigger(gg_trg_Quest_10_Sovuhi_Energy_Old)
-	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_10_Sovuhi_Energy_Old, 150.00, gg_unit_h02C_0245)
-	TriggerAddAction(gg_trg_Quest_10_Sovuhi_Energy_Old, Trig_Quest_10_Sovuhi_Energy_OldActions)
-end
-
 -- Trigger: Quest 11 Sovuhi Rage
 --
 -- By: Felipe Gormadoc
@@ -13576,81 +13049,6 @@ function InitTrig_Quest_11_Sovuhi_Rage()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_11_Sovuhi_Rage, 150.00, gg_unit_h005_0030)
 	TriggerAddCondition(gg_trg_Quest_11_Sovuhi_Rage, Condition(Trig_Quest_11_Sovuhi_RageConditions))
 	TriggerAddAction(gg_trg_Quest_11_Sovuhi_Rage, Trig_Quest_11_Sovuhi_RageActions)
-end
-
--- Trigger: Quest 11 Sovuhi Rage Old
---
--- By: Felipe Gormadoc
-function Trig_Quest_11_Sovuhi_Rage_OldFunc002Func002Func002Func008A()
-	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[11]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[11] - 10)) then
-		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[11]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
-		AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Index[11]], GetEnumUnit(), true)
-	end
-end
-
-function Trig_Quest_11_Sovuhi_Rage_OldActions()
-	if (IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (udg_Quest_Part[udg_Quest_Index[9]] >= 1) then
-		if (udg_Quest_Part[udg_Quest_Index[11]] == 0) and (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[11]]) then
-			DestroyEffect(udg_Q_Mark[11])
-			udg_Quest_Part[udg_Quest_Index[11]] = 1
-			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Index[11]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[11]] .. "]")), udg_Quest_Description[udg_Quest_Index[11]], udg_Quest_Icon[udg_Quest_Index[11]])
-			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Index[11]])
-			udg_Quest_Req[udg_Quest_Index[11]] = GetLastCreatedQuestItemBJ()
-			udg_Quest[udg_Quest_Index[11]] = GetLastCreatedQuestBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Index[11]] .. (" [" .. (udg_Quest_Dif[udg_Quest_Index[11]] .. "]")))))
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4939")
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[11]], "war3mapImported\\QuestYellow1_Portrait.mdx")
-			udg_Q_Mark[11] = bj_lastCreatedEffect
-		else
-			if udg_Quest_Part[udg_Quest_Index[11]] == 2 then
-				DestroyEffect(udg_Q_Mark[11])
-				DisableTrigger(GetTriggeringTrigger())
-				udg_Quest_Part[udg_Quest_Index[11]] = 3
-				QuestSetCompleted(udg_Quest[udg_Quest_Index[11]], true)
-				QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[11]], true)
-				QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-				QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4938")
-				ForGroupBJ(YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil), Trig_Quest_11_Sovuhi_Rage_OldFunc002Func002Func002Func008A)
-				if GetRandomInt(1, 100) <= 50 then
-					CreateItemLoc(udg_Reward_Item1[udg_Quest_Index[11]], GetUnitLoc(GetTriggerUnit()))
-				end
-				bj_wantDestroyGroup = true
-				if GetRandomInt(1, 100) <= 70 then
-					udg_Quest_Number = 11
-					udg_TempInt = GetRandomInt(1, 6)
-					if udg_TempInt == 1 then
-						CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 2 then
-						CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 3 then
-						CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 4 then
-						CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 5 then
-						CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-					if udg_TempInt == 6 then
-						CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetRectCenter(GetPlayableMapRect()))
-					end
-				end
-				TriggerSleepAction(1.00)
-				AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[11]], "war3mapImported\\QuestYellow0.mdx")
-				udg_Q_Mark[11] = bj_lastCreatedEffect
-				udg_Quest_Part[udg_Quest_Index[11]] = 0
-				udg_Kills_Actual[udg_Quest_Index[11]] = 0
-			end
-		end
-	end
-end
-
-function InitTrig_Quest_11_Sovuhi_Rage_Old()
-	gg_trg_Quest_11_Sovuhi_Rage_Old = CreateTrigger()
-	DisableTrigger(gg_trg_Quest_11_Sovuhi_Rage_Old)
-	TriggerAddAction(gg_trg_Quest_11_Sovuhi_Rage_Old, Trig_Quest_11_Sovuhi_Rage_OldActions)
 end
 -- Trigger: Quest onKill
 --
@@ -18943,25 +18341,17 @@ function InitCustomTriggers()
 	InitTrig_Quest_2_wolf()
 	InitTrig_Quest_3_wolf()
 	InitTrig_Quest_4_beorn()
-	InitTrig_Quest_4_beorn_Old()
 	InitTrig_Quest_4_beorn_add()
 	InitTrig_Quest_5_beorn()
-	InitTrig_Quest_5_beorn_Old()
 	InitTrig_Quest_5_beorn_action()
 	InitTrig_Quest_6_beorn()
-	InitTrig_Quest_6_beorn_Old()
 	InitTrig_Quest_7_Amatista()
-	InitTrig_Quest_7_Amatista_Old()
 	InitTrig_Quest_8_Poison()
-	InitTrig_Quest_8_Poison_Old()
 	InitTrig_Quest_9_Noaru_prt_1()
-	InitTrig_Quest_9_Noaru_prt_1_Old()
 	InitTrig_Quest_9_Noaru_prt_2()
 	InitTrig_Quest_9_Noaru_prt_3()
 	InitTrig_Quest_10_Sovuhi_Energy()
-	InitTrig_Quest_10_Sovuhi_Energy_Old()
 	InitTrig_Quest_11_Sovuhi_Rage()
-	InitTrig_Quest_11_Sovuhi_Rage_Old()
 	InitTrig_Quest_onKill()
 	InitTrig_OpenGates()
 	InitTrig_SecretAdd()
