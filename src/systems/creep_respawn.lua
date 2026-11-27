@@ -1,3 +1,6 @@
+-- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
+CreepRespawnSlot = {}
+
 -- Trigger: Respmob start
 function Trig_Respmob_startActions()
 	-- Время (в секундах), в течении которого воскрешается моб 0 уровня
@@ -73,7 +76,7 @@ end
 function Trig_Respmob_avtostartFunc002Func001A()
 	if ((((((((((((((((GetUnitTypeId(GetEnumUnit()) ~= FourCC("n004")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00G"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00E"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n008"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00I"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00N"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Y"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00W"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00X"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("e002"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n010"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Z"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n011"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n012"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n013"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n014"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n015")) then
 		udg_Respmob_avto_unit_int = udg_Respmob_avto_unit_int + 1
-		SetUnitUserData(GetEnumUnit(), udg_Respmob_avto_unit_int)
+		CreepRespawnSlot[GetEnumUnit()] = udg_Respmob_avto_unit_int
 		udg_Respmob_baza_angle[udg_Respmob_avto_unit_int] = GetUnitFacing(GetEnumUnit())
 		udg_Respmob_baza_location[udg_Respmob_avto_unit_int] = GetUnitLoc(GetEnumUnit())
 		udg_Respmob_baza_pleer[udg_Respmob_avto_unit_int] = GetOwningPlayer(GetEnumUnit())
@@ -136,11 +139,12 @@ end
 
 -- Trigger: Respmob dead
 function Trig_Respmob_deadConditions()
-	return GetUnitUserData(GetDyingUnit()) > 0
+	return CreepRespawnSlot[GetDyingUnit()] ~= nil
 end
 
 function Trig_Respmob_deadActions()
-	udg_Respmob_baza_timer_life[GetUnitUserData(GetDyingUnit())] = udg_Respmob_gametime + udg_Respmob_baza_timelife[GetUnitUserData(GetDyingUnit())]
+	local slot = CreepRespawnSlot[GetDyingUnit()]
+	udg_Respmob_baza_timer_life[slot] = udg_Respmob_gametime + udg_Respmob_baza_timelife[slot]
 end
 
 function InitTrig_Respmob_dead()
@@ -153,10 +157,11 @@ end
 
 -- Trigger: Respmob life
 function Trig_Respmob_lifeActions()
+	CreepRespawnSlot[udg_Respmob_baza_unit[udg_Respmob_A]] = nil
 	RemoveUnit(udg_Respmob_baza_unit[udg_Respmob_A])
 	CreateNUnitsAtLoc(1, udg_Respmob_baza_type[udg_Respmob_A], udg_Respmob_baza_pleer[udg_Respmob_A], udg_Respmob_baza_location[udg_Respmob_A], udg_Respmob_baza_angle[udg_Respmob_A])
 	udg_Respmob_baza_unit[udg_Respmob_A] = GetLastCreatedUnit()
-	SetUnitUserData(GetLastCreatedUnit(), udg_Respmob_A)
+	CreepRespawnSlot[GetLastCreatedUnit()] = udg_Respmob_A
 	udg_Respmob_baza_timer_life[udg_Respmob_A] = 0.00
 end
 

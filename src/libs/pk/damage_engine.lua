@@ -1,3 +1,5 @@
+-- Unit custom value belongs to UnitDex; this engine's own unit index is kept here, keyed by unit.
+PKG_DE_IndexOf = {}
 PK_DamageEventTrigger = nil
 PK_AfterDamageEventTrigger = nil
 AAxPKDamageEngine___DamageEventQueue = {}
@@ -116,7 +118,7 @@ end
 
 --/////////////////////////////////////////
 function ClearUnitIndex()
-	if GetUnitUserData(PKG_DE_UDexUnits[PKG_DE_UDex]) == 0 then
+	if GetUnitTypeId(PKG_DE_UDexUnits[PKG_DE_UDex]) == 0 then
 		PKG_DE_UnitIndexLock[PKG_DE_UDex] = PKG_DE_UnitIndexLock[PKG_DE_UDex] - 1
 		if PKG_DE_UnitIndexLock[PKG_DE_UDex] == 0 then
 			PKG_DE_UDexNext[PKG_DE_UDexPrev[PKG_DE_UDex]] = PKG_DE_UDexNext[PKG_DE_UDex]
@@ -125,6 +127,7 @@ function ClearUnitIndex()
 			PKG_DE_UnitIndexEvent = 0.00
 			PKG_DE_UnitIndexEvent = 2.00
 			PKG_DE_UnitIndexEvent = 0.00
+			PKG_DE_IndexOf[PKG_DE_UDexUnits[PKG_DE_UDex]] = nil
 			PKG_DE_UDexUnits[PKG_DE_UDex] = nil
 			PKG_DE_UDexNext[PKG_DE_UDex] = PKG_DE_UDexRecycle
 			PKG_DE_UDexRecycle = PKG_DE_UDex
@@ -138,7 +141,7 @@ function IndexUnit()
 	-- -
 	-- You can customize the following block - if conditions are false the (Matching unit) won't be indexed.
 	-- -
-	if (PKG_DE_UnitIndexerEnabled == true) and (GetUnitUserData(GetFilterUnit()) == 0) then
+	if (PKG_DE_UnitIndexerEnabled == true) and (PKG_DE_IndexOf[GetFilterUnit()] == nil) then
 		PKG_DE_UDexWasted = PKG_DE_UDexWasted + 1
 		if PKG_DE_UDexWasted == 32 then
 			PKG_DE_UDexWasted = 0
@@ -158,7 +161,7 @@ function IndexUnit()
 			PKG_DE_UDexRecycle = PKG_DE_UDexNext[PKG_DE_UDex]
 		end
 		PKG_DE_UDexUnits[PKG_DE_UDex] = GetFilterUnit()
-		SetUnitUserData(PKG_DE_UDexUnits[PKG_DE_UDex], PKG_DE_UDex)
+		PKG_DE_IndexOf[PKG_DE_UDexUnits[PKG_DE_UDex]] = PKG_DE_UDex
 		PKG_DE_UDexPrev[PKG_DE_UDexNext[0]] = PKG_DE_UDex
 		PKG_DE_UDexNext[PKG_DE_UDex] = PKG_DE_UDexNext[0]
 		PKG_DE_UDexNext[0] = PKG_DE_UDex
@@ -236,7 +239,7 @@ function CheckDamagedLifeEvent(clear)
 			UnitRemoveAbility(PKG_DE_DamageEventTarget, PKG_DE_DamageBlockingAbility)
 			SetWidgetLife(PKG_DE_DamageEventTarget, PKG_DE_LastDamageHP)
 		end
-		if (PKG_DE_DamageEventAmount ~= 0.00) and not PKG_DE_HideDamageFrom[GetUnitUserData(PKG_DE_DamageEventSource)] then
+		if (PKG_DE_DamageEventAmount ~= 0.00) and not PKG_DE_HideDamageFrom[PKG_DE_IndexOf[PKG_DE_DamageEventSource] or 0] then
 			PKG_DE_AfterDamageEvent = 0.00
 			PKG_DE_AfterDamageEvent = 1.00
 			PKG_DE_AfterDamageEvent = 0.00
@@ -342,7 +345,7 @@ function OnUnitDamage()
 		end
 	end
 	if prevAmount == 0.00 then
-		if not PKG_DE_HideDamageFrom[GetUnitUserData(PKG_DE_DamageEventSource)] then
+		if not PKG_DE_HideDamageFrom[PKG_DE_IndexOf[PKG_DE_DamageEventSource] or 0] then
 			PKG_DE_DamageEventPrevAmt = 0.00
 			PKG_DE_DamageEvent = 0.00
 			PKG_DE_DamageEvent = 2.00
@@ -389,7 +392,7 @@ function OnUnitDamage()
 			PKG_DE_DamageModifierEvent = 4.00
 		end
 		PKG_DE_DamageModifierEvent = 0.00
-		if not PKG_DE_HideDamageFrom[GetUnitUserData(PKG_DE_DamageEventSource)] then
+		if not PKG_DE_HideDamageFrom[PKG_DE_IndexOf[PKG_DE_DamageEventSource] or 0] then
 			PKG_DE_DamageEvent = 0.00
 			PKG_DE_DamageEvent = 1.00
 			PKG_DE_DamageEvent = 0.00

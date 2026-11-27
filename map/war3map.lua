@@ -1796,6 +1796,8 @@ function PK_CSS_GetBonusLimit(bonusType, limit)
 		return s__PK_CSS_MinMax[(bonusType * 4) + limit] - 1
 	end
 end
+-- Unit custom value belongs to UnitDex; this engine's own unit index is kept here, keyed by unit.
+PKG_DE_IndexOf = {}
 PK_DamageEventTrigger = nil
 PK_AfterDamageEventTrigger = nil
 AAxPKDamageEngine___DamageEventQueue = {}
@@ -1914,7 +1916,7 @@ end
 
 --/////////////////////////////////////////
 function ClearUnitIndex()
-	if GetUnitUserData(PKG_DE_UDexUnits[PKG_DE_UDex]) == 0 then
+	if GetUnitTypeId(PKG_DE_UDexUnits[PKG_DE_UDex]) == 0 then
 		PKG_DE_UnitIndexLock[PKG_DE_UDex] = PKG_DE_UnitIndexLock[PKG_DE_UDex] - 1
 		if PKG_DE_UnitIndexLock[PKG_DE_UDex] == 0 then
 			PKG_DE_UDexNext[PKG_DE_UDexPrev[PKG_DE_UDex]] = PKG_DE_UDexNext[PKG_DE_UDex]
@@ -1923,6 +1925,7 @@ function ClearUnitIndex()
 			PKG_DE_UnitIndexEvent = 0.00
 			PKG_DE_UnitIndexEvent = 2.00
 			PKG_DE_UnitIndexEvent = 0.00
+			PKG_DE_IndexOf[PKG_DE_UDexUnits[PKG_DE_UDex]] = nil
 			PKG_DE_UDexUnits[PKG_DE_UDex] = nil
 			PKG_DE_UDexNext[PKG_DE_UDex] = PKG_DE_UDexRecycle
 			PKG_DE_UDexRecycle = PKG_DE_UDex
@@ -1936,7 +1939,7 @@ function IndexUnit()
 	-- -
 	-- You can customize the following block - if conditions are false the (Matching unit) won't be indexed.
 	-- -
-	if (PKG_DE_UnitIndexerEnabled == true) and (GetUnitUserData(GetFilterUnit()) == 0) then
+	if (PKG_DE_UnitIndexerEnabled == true) and (PKG_DE_IndexOf[GetFilterUnit()] == nil) then
 		PKG_DE_UDexWasted = PKG_DE_UDexWasted + 1
 		if PKG_DE_UDexWasted == 32 then
 			PKG_DE_UDexWasted = 0
@@ -1956,7 +1959,7 @@ function IndexUnit()
 			PKG_DE_UDexRecycle = PKG_DE_UDexNext[PKG_DE_UDex]
 		end
 		PKG_DE_UDexUnits[PKG_DE_UDex] = GetFilterUnit()
-		SetUnitUserData(PKG_DE_UDexUnits[PKG_DE_UDex], PKG_DE_UDex)
+		PKG_DE_IndexOf[PKG_DE_UDexUnits[PKG_DE_UDex]] = PKG_DE_UDex
 		PKG_DE_UDexPrev[PKG_DE_UDexNext[0]] = PKG_DE_UDex
 		PKG_DE_UDexNext[PKG_DE_UDex] = PKG_DE_UDexNext[0]
 		PKG_DE_UDexNext[0] = PKG_DE_UDex
@@ -2034,7 +2037,7 @@ function CheckDamagedLifeEvent(clear)
 			UnitRemoveAbility(PKG_DE_DamageEventTarget, PKG_DE_DamageBlockingAbility)
 			SetWidgetLife(PKG_DE_DamageEventTarget, PKG_DE_LastDamageHP)
 		end
-		if (PKG_DE_DamageEventAmount ~= 0.00) and not PKG_DE_HideDamageFrom[GetUnitUserData(PKG_DE_DamageEventSource)] then
+		if (PKG_DE_DamageEventAmount ~= 0.00) and not PKG_DE_HideDamageFrom[PKG_DE_IndexOf[PKG_DE_DamageEventSource] or 0] then
 			PKG_DE_AfterDamageEvent = 0.00
 			PKG_DE_AfterDamageEvent = 1.00
 			PKG_DE_AfterDamageEvent = 0.00
@@ -2140,7 +2143,7 @@ function OnUnitDamage()
 		end
 	end
 	if prevAmount == 0.00 then
-		if not PKG_DE_HideDamageFrom[GetUnitUserData(PKG_DE_DamageEventSource)] then
+		if not PKG_DE_HideDamageFrom[PKG_DE_IndexOf[PKG_DE_DamageEventSource] or 0] then
 			PKG_DE_DamageEventPrevAmt = 0.00
 			PKG_DE_DamageEvent = 0.00
 			PKG_DE_DamageEvent = 2.00
@@ -2187,7 +2190,7 @@ function OnUnitDamage()
 			PKG_DE_DamageModifierEvent = 4.00
 		end
 		PKG_DE_DamageModifierEvent = 0.00
-		if not PKG_DE_HideDamageFrom[GetUnitUserData(PKG_DE_DamageEventSource)] then
+		if not PKG_DE_HideDamageFrom[PKG_DE_IndexOf[PKG_DE_DamageEventSource] or 0] then
 			PKG_DE_DamageEvent = 0.00
 			PKG_DE_DamageEvent = 1.00
 			PKG_DE_DamageEvent = 0.00
@@ -17279,6 +17282,9 @@ function InitTrig_onHealPower()
 	TriggerAddCondition(gg_trg_onHealPower, Condition(Trig_onHealPowerConditions))
 	TriggerAddAction(gg_trg_onHealPower, Trig_onHealPowerActions)
 end
+-- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
+CreepRespawnSlot = {}
+
 -- Trigger: Respmob start
 function Trig_Respmob_startActions()
 	-- Время (в секундах), в течении которого воскрешается моб 0 уровня
@@ -17354,7 +17360,7 @@ end
 function Trig_Respmob_avtostartFunc002Func001A()
 	if ((((((((((((((((GetUnitTypeId(GetEnumUnit()) ~= FourCC("n004")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00G"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00E"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n008"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00I"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00N"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Y"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00W"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00X"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("e002"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n010"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Z"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n011"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n012"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n013"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n014"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n015")) then
 		udg_Respmob_avto_unit_int = udg_Respmob_avto_unit_int + 1
-		SetUnitUserData(GetEnumUnit(), udg_Respmob_avto_unit_int)
+		CreepRespawnSlot[GetEnumUnit()] = udg_Respmob_avto_unit_int
 		udg_Respmob_baza_angle[udg_Respmob_avto_unit_int] = GetUnitFacing(GetEnumUnit())
 		udg_Respmob_baza_location[udg_Respmob_avto_unit_int] = GetUnitLoc(GetEnumUnit())
 		udg_Respmob_baza_pleer[udg_Respmob_avto_unit_int] = GetOwningPlayer(GetEnumUnit())
@@ -17417,11 +17423,12 @@ end
 
 -- Trigger: Respmob dead
 function Trig_Respmob_deadConditions()
-	return GetUnitUserData(GetDyingUnit()) > 0
+	return CreepRespawnSlot[GetDyingUnit()] ~= nil
 end
 
 function Trig_Respmob_deadActions()
-	udg_Respmob_baza_timer_life[GetUnitUserData(GetDyingUnit())] = udg_Respmob_gametime + udg_Respmob_baza_timelife[GetUnitUserData(GetDyingUnit())]
+	local slot = CreepRespawnSlot[GetDyingUnit()]
+	udg_Respmob_baza_timer_life[slot] = udg_Respmob_gametime + udg_Respmob_baza_timelife[slot]
 end
 
 function InitTrig_Respmob_dead()
@@ -17434,10 +17441,11 @@ end
 
 -- Trigger: Respmob life
 function Trig_Respmob_lifeActions()
+	CreepRespawnSlot[udg_Respmob_baza_unit[udg_Respmob_A]] = nil
 	RemoveUnit(udg_Respmob_baza_unit[udg_Respmob_A])
 	CreateNUnitsAtLoc(1, udg_Respmob_baza_type[udg_Respmob_A], udg_Respmob_baza_pleer[udg_Respmob_A], udg_Respmob_baza_location[udg_Respmob_A], udg_Respmob_baza_angle[udg_Respmob_A])
 	udg_Respmob_baza_unit[udg_Respmob_A] = GetLastCreatedUnit()
-	SetUnitUserData(GetLastCreatedUnit(), udg_Respmob_A)
+	CreepRespawnSlot[GetLastCreatedUnit()] = udg_Respmob_A
 	udg_Respmob_baza_timer_life[udg_Respmob_A] = 0.00
 end
 
