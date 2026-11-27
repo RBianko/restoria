@@ -6472,6 +6472,8 @@ function s__UnitInventory_onOrder()
 			while true do
 				if UnitItemInSlot(u, slotOrigin) == itemOrigin then break end
 				slotOrigin = slotOrigin + 1
+				-- JASS relied on the op limit to kill this loop when the item is not carried; Lua would hang.
+				if slotOrigin >= bj_MAX_INVENTORY then return end
 			end
 			charges = GetItemCharges(itemOrigin)
 			-- potential split
@@ -15353,7 +15355,8 @@ end
 function CodeGen_Decode(s)
 	local a = 0
 	while true do
-		if StringLength(s) == 1 then break end
+		-- JASS relied on the op limit to stop this on an empty code; Lua would freeze the game.
+		if StringLength(s) <= 1 then break end
 		a = (a * udg_SaveLoad_Base) + (udg_SaveLoad_Base * CodeGen_StrPos(SubString(s, 0, 1)))
 		s = SubString(s, 1, 99)
 	end

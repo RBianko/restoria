@@ -1,0 +1,231 @@
+# Quests, world and game setup
+
+Scope: `src/quests/**`, `src/world/**`, `src/game/**`. All code is machine-transpiled GUI triggers
+(original JASS in `source/triggers/<Name>.j`). No YDLOC locals are used in this area.
+Text marked "(unverified)" is inferred, not read from code.
+
+## Files
+
+| File | Triggers |
+|---|---|
+| `src/quests/setup.lua` | Setup System, Setup Quests QMarks, Setup Quests 1 to 10, Setup Quests 11 to 20 |
+| `src/quests/events.lua` | Quest onKill, OpenGates |
+| `src/quests/q01_03_wolf.lua` | Quest 1/2/3 wolf |
+| `src/quests/q04_06_beorn.lua` | Quest 4 beorn (+Old, +add), Quest 5 beorn (+Old, +action), Quest 6 beorn (+Old) |
+| `src/quests/q07_amatista.lua` | Quest 7 Amatista (+Old) |
+| `src/quests/q08_poison.lua` | Quest 8 Poison (+Old) |
+| `src/quests/q09_noaru.lua` | Quest 9 Noaru prt 1 (+Old), prt 2, prt 3 |
+| `src/quests/q10_11_sovuhi.lua` | Quest 10 Sovuhi Energy (+Old), Quest 11 Sovuhi Rage (+Old) |
+| `src/quests/secrets.lua` | SecretAdd |
+| `src/quests/azus_buff.lua` | Azus, AzusBuff |
+| `src/world/environment.lua` | RainInForest, PustoshWater, NecromsSpell, TeleporterAnimation, PetsStayNear, SaveLoad Horse, DundeonCircles |
+| `src/game/intro.lua` | Introduction Info, Info board content, Hash (dead) |
+| `src/game/multiboard.lua` | Players multiboard init / update |
+| `src/game/difficulty.lua` | Difficulty Init / Loop / Set |
+| `src/game/player_events.lua` | Party, Friendly fire, Leave |
+
+## Startup timeline
+
+| When | What |
+|---|---|
+| map init (`RunInitializationTriggers`) | PustoshWater, SaveLoad Horse, DundeonCircles, Introduction Info (computes `udg_PlayersCount`), Info board content, SecretAdd |
+| 1.0 s | RainInForest, Players multiboard init, Difficulty Init |
+| 2.0 s | Setup System -> Setup Quests 1 to 10 -> 11 to 20 -> QMarks |
+| every 1.17 / 2.1 / 3 / 15 / 60 s | TeleporterAnimation / NecromsSpell / multiboard update + Party / PetsStayNear / Difficulty Loop |
+
+`udg_Hash = InitHashtableBJ()` is inlined in `src/main/trigger_init.lua`; `InitTrig_Hash` (`intro.lua:42`) is never called.
+
+## Quest framework ("By: Felipe Gormadoc" GUI quest system)
+
+### Data model
+- `udg_Number_Total_Quest = 11`. `udg_Quest_Index[n] = 100*n` (n = 1..11). Every per-quest array is keyed by
+  `udg_Quest_Index[n]`, never by `n` (the Old triggers break this rule, see below).
+- Per-quest arrays set in `Trig_Setup_Quests_1_to_10Actions` / `..._11_to_20Actions` (`setup.lua`):
+  `Quest_Giver_Unit`, `Quest_Reward_Lvl`, `Quest_Name`, `Quest_Description` (F9 text), `Quest_Dif` (tag: Part 1/Part 2/Raid/Repeatable),
+  `Quest_DescriptionR` (objective line), `Quest_Icon`, `Creep_Name`, `Type_Creeps` (unit type to kill), `Kills_Total`,
+  `Reward_Gold`, `Reward_Exp`, `Reward_Item1..6`. Also written but never read anywhere: `Item_As_a_Reward`, `Charges_Item1..6`, `Reward_Lumber`.
+- Runtime arrays: `udg_Quest[]` (quest handle), `udg_Quest_Req[]` (current quest item), `udg_Quest_Part[]` (state), `udg_Kills_Actual[]`, `udg_Q_Mark[]` (overhead effect).
+- Global messages: `udg_New_Quest_Message`, `udg_Complete_Quest_Message` ("Come back for you reward."), `udg_End_Quest_Message`, `udg_Quest_DescriptionR_End`.
+- `Kills_Total` uses `udg_PlayersCount` once at 2 s (e.g. `5 + udg_PlayersCount`); it is never recomputed.
+- Progress is **global, shared by all players** (one `Quest_Part` per quest, quest log entries are global).
+
+### State machine (`udg_Quest_Part`)
+`0` not started -> `1` in progress -> `2` objective done (set by Quest onKill or custom trigger) -> `3` rewarded.
+Quest 9 uses extra steps (1 -> 2 -> 3 -> 4, see table). Repeatable quests reset to `0` after reward.
+
+### Giver trigger pattern (every non-Old `Quest N ...` trigger)
+- Event: `TriggerRegisterUnitInRangeSimple(trg, 150, <giver unit>)`.
+- Condition: hero, not `U002` (Pet), plus a prerequisite (previous quest completed / trophy item / other quest's part).
+- Action, `Part == 0`: if entering hero level is in `[Reward_Lvl-20, Reward_Lvl]` -> set Part 1, NPC dialogue (TRIGSTR),
+  swap mark, `CreateQuestBJ` + `CreateQuestItemBJ`; else "Your level is incorrect for this Quest."
+- Action, `Part == 2`: disable own trigger (not for repeatables), Part 3, complete quest, then reward:
+  for players 1..7 that are PLAYING and whose `udg_HeroPlayer[i]` level is in the same window -> gold + XP (no distance check);
+  others get "Your level is incorrect to get reward.". Then 70 % chance to drop ONE of `Reward_Item1..6` (`GetRandomInt(1,6)`)
+  at the triggering hero; empty slots drop nothing.
+- Repeatable (Q8, Q10, Q11): after reward `TriggerSleepAction(1)`, new "!" mark, `Part = 0`, `Kills_Actual = 0`.
+- Several triggers share one NPC and fire on the same approach in registration order, so finishing Q1 can immediately start Q2
+  on the same approach (unverified, depends on engine evaluation order).
+
+### Kill tracking: `Trig_Quest_onKillActions` (`events.lua:4`)
+Any unit death. For each quest 1..11: if dying type == `Type_Creeps` and `Part >= 1` and `Kills_Actual < Kills_Total` ->
+increment, print "You killed X/Y <Creep_Name>" to allies of the killer's owner. On reaching total: mark -> `QuestYellow1.mdx`,
+quest item completed, new item "Come back for reward.", `Part += 1` (1->2, or 3->4 for Quest 9).
+Quest 5 does not use it (`Type_Creeps` = 0); it counts spell casts in `Trig_Quest_5_beorn_actionActions`.
+
+### Quest marks (overhead effects on givers)
+- `QuestYellow0.mdx` / `QuestYellow0_Portrait.mdx`: available ("!"), set in QMarks and when a chain unlocks the next giver.
+- `QuestYellow1_Portrait.mdx`: quest in progress (set on start).
+- `QuestYellow1.mdx`: ready to turn in (set by onKill / Q5 action / Q9 steps).
+- Initial marks (`setup.lua:35-48`): Q1 Kerso, Q4 Eydirsgul, Q7 King, Q8 Priestess, Q10 Rilai, Q11 Garr, plus unstored marks on
+  `gg_unit_h02B_0480` (Prince Noah) and `gg_unit_h029_0757` (Erida) which have no quest in script.
+
+### Trophies (`src/systems/item_drop.lua`, trigger Trophy)
+Boss deaths drop a trophy if the matching quest is not started: Wolfern n004 -> `I02L` (opens Q4), Bernaoz n00G -> `I02K` (opens Q7),
+Amatista n00E -> `I02J` (opens Q9). The giver trigger consumes the trophy on start. This lets players skip a chain.
+
+## Quest table
+
+Givers: Kerso = `gg_unit_h02I_0246` "Peasant Kerso" (dialogue "Farmer"); Eydirsgul = `gg_unit_h01Q_0026` "Nature's Guardian";
+King = `gg_unit_h02A_0101` "King Alred"; Priestess = `gg_unit_h02D_0001`; Rilai = `gg_unit_h02C_0245` "Ice Mage Rilai" (dialogue "Jaina");
+Garr = `gg_unit_h005_0030` "Stonebeard Garr" (dialogue "Gnome"); Stranger = `gg_unit_h009_0164` "Druid Stranger" (dialogue "Wanderer").
+N = `udg_PlayersCount` at 2 s.
+
+| # | Name [tag] | Giver | Prerequisite | Objective | Gold / XP | Lvl | Item pool | Trigger(s) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Wolves [Part 1] | Kerso | none | kill n001 Forest wolf x(5+N) | 100 / 100 | 0-20 | none (no item roll code) | `Quest_1_wolf` q01_03:1 |
+| 2 | Wolves [Part 2] | Kerso | Q1 completed | kill n005 Old Wolf x(2+N) | 150 / 150 | 0-20 | none configured (roll runs, drops nothing) | `Quest_2_wolf` q01_03:64 |
+| 3 | Wolves [Raid] | Kerso | Q2 completed | kill n004 Wolfern x1 | 150 / 200 | 0-20 | I00C, I00D, I008 | `Quest_3_wolf` q01_03:148; on finish puts "!" on Eydirsgul |
+| 4 | Wild Forest [Part 1] | Eydirsgul | Q3 completed or carries I02L | kill n009 Beorn x(5+N) ("blood") | 200 / 250 | 0-20 | I00K, I00I | `Quest_4_beorn` q04_06:1; `Quest_4_beorn_add` (blood fx on beorn death) |
+| 5 | Wild Forest [Part 2] | Eydirsgul | Q4 completed | start drops I011 "Wand of Healing"; cast A02Q (Polymorph base) on n007 Evil beorn x3 | 200 / 350 | 0-20 | I00A | `Quest_5_beorn` q04_06:179; `Quest_5_beorn_action` q04_06:337 (target killed, wand removed on completion) |
+| 6 | Wild Forest [Raid] | Eydirsgul | Q5 completed | start drops I02D "ancient rune" at `gg_rct_Eidirsgul`; kill n00G Bernaoz x1 | 250 / 500 | 0-20 | I00K, I015, I01L, I01P, I01P (slot 4 lost, see bugs) | `Quest_6_beorn` q04_06:370; on finish "!" on King + portal-to-Middlestone text |
+| 7 | Spider Queen [Raid] | King | Q6 completed or carries I02K | kill n00E Amatista x1 | 550 / 1550 | 10-30 | I00J, I00L, I01O (slot 4 lost) | `Quest_7_Amatista` q07:1; start "!" on Priestess, finish "!" on King for Q9 |
+| 8 | Spiders venom [Repeatable] | Priestess | Q7 Part >= 1 | kill n00D Poisonous spider x(3+N) | 450 / 1200 | 10-30 | I02E, I02F, I01M, I01N, I020 | `Quest_8_Poison` q08:1 |
+| 9 | Battle plans [Raid] | King | Q7 completed or carries I02J | prt1 King (Part 1) -> prt2 Eydirsgul, hero lvl <= 35 (Part 2, "Find the Wanderer") -> prt3 Stranger, lvl <= 35 (Part 3, sets `Type_Creeps` = n008 Noaru x1) -> onKill Part 4 -> back to King | 1100 / 5500 | 20-40 | I02B, I02M, I028, I027, I02O, I021 | `Quest_9_Noaru_prt_1/2/3` q09; finish prints "Alfa test completed" (TRIGSTR_4935) for 120 s |
+| 10 | Mystery energy [Repeatable] | Rilai | Q9 Part >= 1 | kill n006 Sowuh x(5+N) | 650 / 2500 | 15-35 | I01S, I02R, I02T, I02V, I01T, I025 | `Quest_10_Sovuhi_Energy` q10_11:1 |
+| 11 | Mystery rage [Repeatable] | Garr | Q9 Part >= 1 | kill n003 Wild Owl x(8+N) | 650 / 2500 | 15-35 | I022, I01A, I02W, I02Q, I02X, I02S | `Quest_11_Sovuhi_Rage` q10_11:165 |
+
+Q9 prt1 start also puts "?" on Eydirsgul (stored in `udg_Q_Mark[udg_Quest_Index[91]]` = slot 0) and "!" on Rilai and Garr.
+
+### "Old" triggers (all dead)
+Each `InitTrig_*_Old` calls `DisableTrigger` and nothing in `src/` ever enables them (grep `EnableTrigger`).
+
+| Trigger | File:line | Notes |
+|---|---|---|
+| Quest_4_beorn_Old | q04_06:89 | in-range Eydirsgul |
+| Quest_5_beorn_Old | q04_06:266 | gave rune I02D on Q5 finish (new code gives it on Q6 start) |
+| Quest_6_beorn_Old | q04_06:464 | |
+| Quest_7_Amatista_Old | q07:94 | |
+| Quest_8_Poison_Old | q08:92 | always dropped Reward_Item1 + roll |
+| Quest_9_Noaru_prt_1_Old | q09:97 | XP given in 10 chunks |
+| Quest_10_Sovuhi_Energy_Old | q10_11:92 | |
+| Quest_11_Sovuhi_Rage_Old | q10_11:256 | has no event at all (also in original JASS) |
+
+Old design: level window `Reward_Lvl[N]-10` (raw index), rewards every hero in the playable map via `ForGroupBJ`,
+items dropped at map center, marks stored in `udg_Q_Mark[N]` instead of `[udg_Quest_Index[N]]`.
+
+## OpenGates, Secrets, Azus
+
+- **OpenGates** (`events.lua:36`): disabled at init; enabled by `Trig_TaroZulagDeadActions` (`src/bosses/taro_zulag.lua:67`).
+  Taro'zulag `gg_unit_n00N_0152` drops `I019` "The key to the East Gate" (100 %, `Unit000155_DropItems`). Any unit entering
+  `gg_rct_5lvlinst_enter` with I019 in any slot opens `gg_dest_B004_12312` "Great Eastern Gate". Key is not consumed, gate never closes.
+- **SecretAdd** (`secrets.lua`): runs at init, `SetUnitInvulnerable(gg_unit_n00F_0106, true)` ("The bloody wolf", Neutral Aggressive).
+  Nothing in `src/` ever makes it vulnerable again. That is the whole "Secrets" module.
+- **Azus** (`azus_buff.lua:1`): when `gg_unit_h01P_0028` ("The Tree of Eternity Azus") picks up `I00E` "Talisman of the Forest"
+  (preplaced item, `generated/items.lua:5`) -> `udg_AzusBuff = true`, prints "Azus: Thank you!" (TRIGSTR_2628).
+- **AzusBuff** (`azus_buff.lua:18`): any unit uses item `I005` "Stone of Life" inside a 300x300 rect around Azus while
+  `udg_AzusBuff` -> Azus casts `"innerfire"` on that unit (the ability on h01P is object data, unverified).
+
+## World / environment (`src/world/environment.lua`)
+
+| Trigger | When | Effect |
+|---|---|---|
+| RainInForest | 1 s once | weather `RLlr` in `gg_rct_RainInForest1/2`, `RAlr` in `gg_rct_DruEffect`; `SetMapMusicRandomBJ("music")` |
+| PustoshWater | init | `SetWaterBaseColorBJ(55, 85, 65, 0)` (map-wide water tint) |
+| NecromsSpell | every 2.1 s | 4 preplaced `h01M` "Dami_Environment" units play "stand channel", a random one "spell attack", DeathCoil fx at `gg_rct________________029` |
+| TeleporterAnimation | every 1.17 s | 3 `h021` teleport assistants play "spell attack" |
+| PetsStayNear | every 15 s | critters nech/nfro/ndog/nrac move near profession NPCs (Vissarion, Corlian, Tormir, Lais) |
+| SaveLoad Horse | init | 7 `h02J` Pack Horses colored red..green (player colors 1-7) |
+| DundeonCircles | init | 2 `ncp3` circles colored green |
+
+## Game setup (`src/game/`)
+
+### Intro and info board (`intro.lua`)
+- `Trig_Introduction_InfoActions`: 60 s welcome text (TRIGSTR_4412: "Welcome to the Restoria ORPG Alfa ... discord.gg/EEheePmYSa")
+  and first computation of `udg_PlayersCount` (PLAYING slots among players 1..7).
+- `Trig_Info_board_contentActions`: three required F9 entries: "Commands" (TRIGSTR_3215: `-zoom 1000-2500`/`-zm`, `-roll`, `-clear`,
+  `-time`, `-gameinfo`, `-kick ...`), "Save/Load" (`-savel`, `-load <code>`, files in `Warcraft 3/RestoriaORPG/`), "Restoria ORPG"
+  (credits). Also `SetTimeOfDay(12)` and writes `udg_VKSetup[1] = 3`, `udg_VKSetup[4] = 1`.
+
+### Multiboard (`multiboard.lua`)
+- Init at 1 s: `CreateMultiboardBJ(4, udg_PlayersCount, "Restoria Beginners")` -> `udg_MultiboardPlayers`. One row per PLAYING
+  player 1..7 (LEFT players get a gray row too). Column widths 9/7; icons off.
+- Update every 3 s: col 1 = colored player name (set only at init; gray for leavers on update), col 2 = `GetHeroProperName(udg_HeroPlayer[i])`,
+  col 3 = `"Lvl: " .. GetUnitLevel`, col 4 = `"GS: "` .. sum of item life of the 6 slots (`udg_HeroItemLevel[i]`; item life is used as item level,
+  see Item Lvl in `src/systems/equipment.lua:84`).
+- `Trig_PartyActions` also calls `MultiboardDisplayBJ(true, ...)` every 3 s.
+
+### Difficulty (`difficulty.lua`)
+- Not chosen by players: difficulty = `udg_PlayersCount` (PLAYING slots 1..7), recomputed by `Trig_Difficulty_SetActions`.
+- Init at 1 s adds `A04F` "Complexity SET DMG" (tooltips from Trueshot Aura) and `A04V` "Complexity SET AS" (tooltips from Endurance Aura)
+  to `gg_unit_nina_0795`, owned by Neutral Aggressive at (-27775, 29283); ability level = player count. Re-run every 60 s.
+- Aura range and values live in object data (unverified: global-range aura buffing creeps).
+- The only other player-count scaling in this area is `Kills_Total` (fixed at 2 s).
+
+### Player events (`player_events.lua`)
+- **Party** (every 3 s): for i in 1..7 and every player in `GetPlayersAll()`: if allied and both heroes within 2000 ->
+  `ALLIANCE_SHARED_ADVANCED_CONTROL` on, else off; `ALLIANCE_SHARED_CONTROL` always off.
+- **Friendly fire**: on `EVENT_PLAYER_UNIT_ATTACKED`, if attacker owner is ally of target owner (includes same player) -> attacker `"stop"`.
+- **Leave** (Player(0..6)): 60 s message "... left the game. (game complexity will be adjusted)", `udg_VKSetup[5] -= 1`
+  (vote-kick "Kick Requirements", `src/systems/vote_kick.lua:58`), removes all units of the leaver.
+
+## How to add or modify a quest
+1. Add config block in `setup.lua` (`udg_Quest_Number = n`, all arrays keyed by `udg_Quest_Index[udg_Quest_Number]`), bump `udg_Number_Total_Quest`.
+   `Quest_Index` is filled only for 1..`Number_Total_Quest`.
+2. Copy a giver trigger (Q8 for repeatable, Q3 for one-shot), change giver unit, prerequisite and TRIGSTR dialogue; add `InitTrig_*` to `src/main/trigger_init.lua`.
+3. Kill objectives need nothing else (onKill handles them); other objectives must set `Part = 2` themselves (see Q5 action).
+4. Add initial mark in QMarks if the quest is available from start.
+
+## Suspicious code (not fixed)
+
+### Bugs
+1. `setup.lua:189`, `setup.lua:210`: `udg_Reward_Item4[udg_Quest_Index[udg_RandomNumber]]` instead of `udg_Quest_Number`. At 2 s
+   `udg_RandomNumber` is 0, so Q6 (`I02C`) and Q7 (`I00L`) slot 4 is written to index 0 and those quests roll "nothing" 1/6 of the time.
+2. `q04_06_beorn.lua:347-359`: Quest 5 action waits 2 s, then `KillUnit(GetSpellTargetUnit())`. Spell event responses are normally lost
+   after a wait, so the target likely survives (unverified in this runtime). Casts during the wait can push `Kills_Actual` past 3 and run the
+   completion block twice (duplicate "Come back" quest items). Message at :345 is Russian ("Вы зачаровали").
+3. `player_events.lua:53-54`: `DestroyGroup(bj_lastCreatedGroup)` after `YDWEGetUnitsOfPlayerMatchingNull`, which does not set
+   `bj_lastCreatedGroup`: destroys an unrelated group created by some other BJ call and leaks the real one.
+4. Repeatable quests create a new quest object every cycle (`q08_poison.lua:20`, `q10_11_sovuhi.lua:20`, `:184`) and never destroy the old one,
+   so the F9 log fills with completed duplicates.
+5. `environment.lua:73-74`: `gg_unit_nrac_0522` gets two move orders; the second (near Kerso `h02I_0246`) overrides the first, so the Lais pet
+   never stays near Lais. Likely a copy-paste error for another pet.
+6. `multiboard.lua:3,20-23`: row count = PLAYING players, but LEFT slots also take a row index -> writes past the last row if someone left
+   before 1 s. `GetHeroProperName(nil)` is called before a hero is picked (behavior unverified).
+7. `events.lua:14,19`: onKill counts any death of the type (killer may be a neutral or nil); `GetOwningPlayer(GetKillingUnitBJ())` with no killer
+   passes nil to `ForceEnumAllies` (unverified effect).
+8. Quest giver conditions mix `GetEnteringUnit()` and `GetTriggerUnit()` for an in-range event (e.g. `q01_03_wolf.lua:5` vs `:12`, `:152`);
+   all quests rely on `GetEnteringUnit()` being valid there (unverified).
+
+### Leaks
+9. Every `YDWEGetPlayersAlliesNull` / `YDWEGetForceOfPlayerNull` creates a force that is never destroyed: each kill message (`events.lua:14`),
+   each quest message and each reward-loop iteration.
+10. Periodic location/group/rect leaks: Party, 2 `GetUnitLoc` per pair every 3 s (`player_events.lua:3`, the largest one);
+    NecromsSpell group + loc every 2.1 s (`environment.lua:39-40`); PetsStayNear 5 rects + 10 locs every 15 s (`environment.lua:70-74`);
+    AzusBuff rect + loc per use (`azus_buff.lua:24`); `CreateItemLoc(..., GetUnitLoc(...))` in every reward block; `GetRectCenter` at `q04_06_beorn.lua:386-387`.
+11. `q04_06_beorn.lua:164-169`: 3 blood effects per beorn death never destroyed. `setup.lua:47-48`: marks on Prince Noah / Erida never stored, cannot be removed.
+
+### Dead or duplicated code
+12. The 8 `*_Old` triggers (~450 lines, table above) are disabled and never enabled. They also contain bugs that would surface if re-enabled:
+    `GetEnumPlayer()` inside `ForGroupBJ` (nil player for gold, e.g. `q04_06_beorn.lua:94`), `udg_Quest_Reward_Lvl[4]` raw index (= 0),
+    `bj_wantDestroyGroup = true` set after the `ForGroupBJ` call (`q04_06_beorn.lua:302`), Q11 Old has no event (`q10_11_sovuhi.lua:325`).
+13. `intro.lua:39-44`: `InitTrig_Hash` and `--TESH` comments, never called. `intro.lua:30-31`: `udg_VKSetup[1]/[4]` are overwritten later by
+    VKSetup (`vote_kick.lua:19,47`), which runs after Info board content in `RunInitializationTriggers`.
+14. `Item_As_a_Reward`, `Charges_Item1..6`, `Reward_Lumber` are write-only. Q2 runs the item roll with an empty pool.
+15. `q10_11_sovuhi.lua:200-201`: `QuestSetCompleted` called twice; duplicate `-- COMPLETE QUEST` comment in Q10. Q9 completion sets
+    `Part = 3` after `4` (`q09_noaru.lua`, completion block), harmless because the trigger is disabled.
+16. Party calls `MultiboardDisplayBJ` 7 times per tick inside the loop (`player_events.lua:18`), and iterates every player slot in
+    `GetPlayersAll()`, including slots with no `udg_HeroPlayer`.
+
+### Leftovers in strings
+17. TRIGSTR_4935 (Q9 finish) and TRIGSTR_4926 (Old) are developer "Alfa test completed, mail me" messages with e-mail addresses.
+    Typos: "Aydirsgul" (4903/4910), "Tthe" (4936/4945), "Pristess" (unit name h02D).

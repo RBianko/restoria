@@ -912,6 +912,8 @@ function s__UnitInventory_onOrder()
 			while true do
 				if UnitItemInSlot(u, slotOrigin) == itemOrigin then break end
 				slotOrigin = slotOrigin + 1
+				-- JASS relied on the op limit to kill this loop when the item is not carried; Lua would hang.
+				if slotOrigin >= bj_MAX_INVENTORY then return end
 			end
 			charges = GetItemCharges(itemOrigin)
 			-- potential split

@@ -75,7 +75,8 @@ end
 function CodeGen_Decode(s)
 	local a = 0
 	while true do
-		if StringLength(s) == 1 then break end
+		-- JASS relied on the op limit to stop this on an empty code; Lua would freeze the game.
+		if StringLength(s) <= 1 then break end
 		a = (a * udg_SaveLoad_Base) + (udg_SaveLoad_Base * CodeGen_StrPos(SubString(s, 0, 1)))
 		s = SubString(s, 1, 99)
 	end

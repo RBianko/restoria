@@ -1,0 +1,272 @@
+# Core runtime and libraries
+
+Scope: `src/core/**`, `src/libs/**`. Original vJASS sources with author docs: `source/custom/*.j`
+(Inventory 205, Bag 206, FullInventory 207, ItemStack/ItemSplit config 209/210, ItemRecipe 258,
+OrderType 291, OrderIds 292, VectorT 293, UnitDex 294, Alloc 295, RegisterNativeEvent 296,
+RegisterPlayerUnitEvent 297, TimerUtils 298, Table 299, PlayerUtils 300). The PK framework
+(`libs/pk/*`), YDWE helpers (`libs/ydwe/*`) and `unit_event.lua` have no vJASS source there;
+they came from YDWE plugins / GUI triggers and are only in the compiled original
+(`git show cb04027:map/war3map.j`). `source/custom/304_ValueIndexing.j` and
+`305_MemoryLeakHelper.j` were never compiled into the original map and are not ported.
+
+## Init sequence
+
+Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` (see `src/build_order.txt`).
+
+1. File root (script load): `core/variable_events.lua` installs the `_G` metatable,
+   `core/safe_callbacks.lua` wraps natives, `core/timer_bj.lua` replaces BJ timers. Libraries only
+   declare plain globals at root (rule in `CLAUDE.md`: no handles at root).
+2. `main()` (`src/main/main.lua`):
+   1. `CreateLibraryHandles()` (`core/root_handles.lua`) calls `PK_CreateHandles` (PK_CV, PK_Stable),
+      `PlayerUtils__CreateHandles`, `Table__CreateHandles` (Table__ht), `UnitDex__CreateHandles`,
+      `Inventory__CreateHandles`, `Bag__CreateHandles`, `FullInventory__CreateHandles`.
+   2. `CreateRegions/Destructables/Items/Units`, `InitBlizzard`.
+   3. `jasshelper__initstructs2429794140` (`generated/jasshelper_init.lua`): creates the `st__*`
+      dispatch triggers, then struct `onInit`s in this order: PlayerUtils, UnitDex, RegisterNativeEvent,
+      IntegerVector Alloc, ItemSplit x2, ItemStack x2, ItemVector Alloc, InventoryData, OrderType,
+      Inventory, UnitInventory, Bag, FullInventory.
+   4. Library initializers: `Ascii__onInit` (test_commands), `ItemRecipe__init`, `TimerUtils__init`,
+      `YDTriggerSaveLoadSystem___Init` (YDHT, YDLOC), `PK_MapInit`.
+   5. `InitGlobals()` (udg_* defaults), `InitAtkDebugCommand()`, `InitCustomTriggers()` (calls
+      `InitTrig_Unit_Event`, and `InitTrig_Damage_Event`/`InitTrig_After_Damage_Event` in
+      `systems/damage_printer.lua`, which lazily boot the PK damage engine), `RunInitializationTriggers()`.
+3. Deferred 0 s timers: `s__UnitDex_..._onGameStart` (indexes preplaced units), `s__OrderType_onInit`
+   (re-schedules itself when not run from a timer), `PK_AfterStart` (sets `PK_LocalPlayer`).
+
+## Library index
+
+| File | Purpose | Used outside libs by | Init |
+|---|---|---|---|
+| `core/variable_events.lua` | Emulates `TriggerRegisterVariableEvent` for Lua globals | all variable-event triggers | file root |
+| `core/safe_callbacks.lua` | pcall-wrap callbacks, cache Condition/Filter | everything | file root |
+| `core/timer_bj.lua` | Replaces `StartTimerBJ`, `CreateTimerBJ`, `GetLastCreatedTimerBJ` | GUI code | file root |
+| `core/root_handles.lua` | `CreateLibraryHandles()` | `main/main.lua` | main |
+| `core/unit_alive.lua` | Fallback `UnitAlive(u)` if the native is missing | Bag, many triggers | file root |
+| `core/hero_stats.lua` | `UnitPrimaryAttributeDamage`, `UnitBonusAttackDamage`, `UnitAverageAttackDamage`; `PRIMARY_ATTRIBUTE_DAMAGE = 0.5` | `commands/atk_debug.lua`, `heroes/spells/elf.lua` | none |
+| `libs/ydwe/save_load_system.lua` | `YDHT`, `YDLOC` hashtables + `YDTRIGGER_SET_<type>(ht, parent, key, h)` | `_unit`: spells/*, `systems/damage_printer.lua`, `systems/spell_power.lua`; `_item`: `heroes/professions.lua`; `_button`: `systems/skill_leveling.lua` | `YDTriggerSaveLoadSystem___Init` |
+| `libs/ydwe/null_helpers.lua` | YDWE "...Null" force/group/multiboard helpers, `YDWETriggerRegisterEnter/LeaveRectSimpleNull` | 202 call sites in quests/*, bosses/*, systems/*, commands/*, game/*, heroes/* | none |
+| `libs/ydwe/null_helpers_all.lua` | `...AllNull` wrappers | nobody (dead) | none |
+| `libs/pk/func_list.lua` | `PK_DistanceBetween(x1,y1,x2,y2)` | `heroes/professions.lua`, `heroes/spells/elf.lua` | none |
+| `libs/pk/custom_stats.lua` | CSS bonus system: `PK_CSS_SetBonus/ClearBonus/ClearAll/GetBonus/GetBonusLimit` | nobody (dead API, data still initialised) | `PK_MapInit` |
+| `libs/pk/damage_engine.lua` | PK wrapper around Bribe's GUI Damage Engine + its own unit indexer | `PK_DE_DamageTarget`: `heroes/spells/{human,elf,high_elf,shaman}.lua`; `PK_DE_DamageEvent`/`PK_DE_AfterDamageEvent`: `systems/damage_printer.lua` | lazy, first `PK_DE_DamageEvent(trg)` |
+| `libs/pk/test_commands.lua` | Ascii lookup + `PK_TestCommandsActivate` chat cheats | `commands/owner.lua` (ORPGamer) | `Ascii__onInit`; trigger in `PK_MapInit` |
+| `libs/pk/map_init.lua` | `PK_MapInit`: CSS tables, preload, test commands, full-map vision | `main/main.lua` | main |
+| `libs/table.lua` | Bribe's Table on one hashtable `Table__ht` | Vector, Inventory, `systems/save_load/triggers.lua` (inlined loads) | `Table__CreateHandles` |
+| `libs/alloc.lua` | Empty: the Alloc module is inlined as `s__<Struct>_allocate/deallocate` | - | - |
+| `libs/vector.lua` | `IntegerVector` (VectorT) | Inventory only | `s__IntegerVector_Alloc___onInit` |
+| `libs/register_native_event.lua` | One shared trigger per native event id | RPUE | struct onInit |
+| `libs/register_player_unit_event.lua` | `RegisterPlayerUnitEvent(event, cb)` for players 0..15 | Inventory, Bag, FullInventory | none |
+| `libs/unit_dex.lua` | TriggerHappy UnitDex indexer (custom value = index) | Inventory/FullInventory via `UnitDex__IndexTrig` | struct onInit + 0 s timer |
+| `libs/unit_event.lua` | Bribe GUI Unit Event v2 (death/reincarnate/cargo events) | `main/trigger_init.lua` | `InitTrig_Unit_Event` |
+| `libs/order_ids.lua` | 351 `ORDER_<name>` constants | `libs/order_type.lua`, `libs/inventory/full_inventory.lua` | none |
+| `libs/order_type.lua` | `s__OrderType_Data[orderId-851900]` = INSTANT/QUEUE/... | FullInventory only | `s__OrderType_onInit` (0 s timer) |
+| `libs/timer_utils.lua` | Vexorian TimerUtils (hashtable flavour, 256 pooled timers) | FullInventory only | `TimerUtils__init` |
+| `libs/player_utils.lua` | `User` struct, `FORCE_PLAYING`, player colours | nobody outside the lib | struct onInit |
+| `libs/item_recipe.lua` | Combine items on pickup from `udg_Recipe_*` arrays | recipes filled in `systems/craft.lua`; ownership in `udg_IB_Hashtable` (`systems/equipment.lua`) | `ItemRecipe__init` |
+| `libs/inventory/inventory.lua` | Multi-inventory storage, item stacking/splitting | `systems/save_load/triggers.lua` (inlined) | struct onInits |
+| `libs/inventory/bag.lua` | Bag ability `A04Y` cycles stored inventories | `heroes/pick.lua` (`s__Bag_setBagAmount(udg_DPet, 2)`), `systems/save_load/triggers.lua` | `s__Bag_onInit` |
+| `libs/inventory/full_inventory.lua` | Walk to and pick up item when inventory is full | nobody directly | `s__FullInventory_onInit` |
+| `libs/library_trigger_stubs.lua` | Only `--TESH` comments left from library triggers | - | - |
+
+## Details per library
+
+### core/variable_events.lua
+`TriggerRegisterVariableEvent(trig, "name", op, limit)` moves `_G[name]` into a private `values` table
+and installs `__index/__newindex` on `_G`. Each later assignment to that global synchronously runs
+every registered trigger whose comparison passes (`IsTriggerEnabled` + `TriggerEvaluate` then
+`TriggerExecute`). Reads go through `__index`. Only works for plain globals (not array elements).
+
+Watched globals and who sets them:
+
+| Global | Values that fire | Set by | Watched by |
+|---|---|---|---|
+| `PKG_DE_UnitIndexEvent` | 1 index, 2 deindex (3 after initial enum, nobody watches) | damage_engine `IndexUnit`/`ClearUnitIndex` | `SetupDmgEv` (damage_engine:502) |
+| `PKG_DE_DamageModifierEvent` | 1 (before damage, may edit amount), then 2, 3, 4 (if amount > 0), 0 | `OnUnitDamage` | `PK_DamageEventTrigger` -> queue of `PK_DE_DamageEvent` |
+| `PKG_DE_DamageEvent` | 1 normal damage, 2 zero damage | `OnUnitDamage` | `PK_AfterDamageEventTrigger` -> queue of `PK_DE_AfterDamageEvent` |
+| `PKG_DE_AfterDamageEvent`, `PKG_DE_AOEDamageEvent` | 1 | `CheckDamagedLifeEvent`, `DmgEvOnAOEEnd` | nobody |
+| `udg_UnitIndexEvent` | 1 / 2 | **nobody** | `libs/unit_event.lua`, `systems/heal_printer.lua` |
+| `udg_DeathEvent` | 0.5 reincarnate, 1 death, 2 revive, 3 removed | `libs/unit_event.lua` | `systems/heal_printer.lua` |
+| `udg_CargoEvent`, `udg_UnitTypeEvent` | 1 load / 2 unload; 1 | `libs/unit_event.lua` | nobody |
+| `UnitDex__E` | 0 index, 1 deindex | `libs/unit_dex.lua` | nobody (`TriggerRegisterUnitIndexEvent` unused) |
+| `udg_DamageEvent`, `udg_AfterDamageEvent`, `udg_GDD_Event` | 1 / 0 | **nobody** (only `InitGlobals`) | `systems/heal_printer.lua`, `heroes/skills/padshii.lua` |
+
+### core/safe_callbacks.lua
+Wraps `TriggerAddAction`, `TimerStart`, `ForGroup`, `ForForce`, `EnumItemsInRect`,
+`EnumDestructablesInRect` and every `Condition(f)`/`Filter(f)` in `pcall`; errors print
+`Lua error: ...` (max 3 times per message). `Condition/Filter` return one cached boolexpr per
+function (JASS behaviour), and `DestroyBoolExpr` ignores cached ones, so YDWE/BJ "Matching"
+helpers that destroy their filter are safe. `TriggerAddCondition` itself is not wrapped, but its
+boolexpr argument already is. Map error lines back with `python3 tools/where.py <line>`.
+
+### libs/ydwe
+- `YDLOC`: GUI "local variables" store (see quirks below). `YDHT`: persistent per-handle/per-type
+  data, e.g. `YDHT[item type][0x7A49924C]` spell power written by `systems/spell_power.lua`.
+- `YDTRIGGER_SET_<type>(ht, parent, key, h)`: save handle, or `RemoveSavedHandle` when `h == nil`.
+- `YDWEGet*Null` helpers return a **new** force/group every call; callers never destroy them.
+- `YDWETriggerRegisterEnterRectSimpleNull(trig, rect)` caches one region per rect in
+  `PK_Stable[GetHandleId(rect)][1]`; the rect is shrunk by 32 while added, then restored.
+
+### libs/pk/map_init.lua + custom_stats.lua (CSS)
+- `PK_MapInit` fills `s__PK_CSS_MinMax[type*4 + k]` (k: 0 min, 1 max, 2 bit count, 3 negative
+  bit count) for 11 bonus types: 0 armor, 1 attack speed, 2 damage, 3 agi, 4 int, 5 str,
+  6 HP regen, 7 mana regen, 8 max HP, 9 max mana, 10 sight.
+- Ability ids: `PK_CSS_AbilitiesList[i + type + type*30]` = base rawcode + `idx[i]`, bases
+  `ZxA0` armor, `ZxI0` AS, `ZxB0` damage, `ZxG0` agi, `ZxH0` int, `ZxF0` str, `ZxJ0` HP regen,
+  `ZxK0` MP regen, `ZxE0` HP, `ZxD0` MP, `ZxC0` sight. `PK_CSS_Power[i] = 2^i`.
+- `PK_CSS_SetBonus(u, mode, amount, type)`: mode 0 set, 1 add, 2 subtract. Current value stored in
+  `PK_CV[GetHandleId(u)][32 + type]`; applies a binary combination of abilities, negative values use
+  the "subtract" ability at the last slot. Sets `PK_CSS_LastSetWasSuccessful`.
+- `PK_MapInit` also preloads all CSS abilities on a dummy `hfoo`, builds the test-command trigger
+  and starts a full-map `FOG_OF_WAR_VISIBLE` modifier for every human player.
+
+### libs/pk/damage_engine.lua
+- Boot: first `PK_DE_DamageEvent(trg)` runs `PK_DE_Config` (blocking ability `pa16`, spell-detect
+  ability `pa17`, damage factors), `InitTrig_Damage_Engine`, creates `PK_DamageEventTrigger`, and an
+  enter-world trigger whose filter `IndexUnit` gives each unit with custom value 0 its own index
+  (`PKG_DE_UDex*` arrays, `SetUnitUserData`).
+- `PK_DE_DamageEvent(trg)`: `trg` runs at `PKG_DE_DamageModifierEvent == 1`, i.e. **before** damage
+  is applied; it may edit `PKG_DE_DamageEventAmount`. Resets `PKG_DE_AntiRecursion` after the queue.
+- `PK_DE_AfterDamageEvent(trg)`: `trg` runs at `PKG_DE_DamageEvent == 1` (amount final, life not yet
+  updated). Despite the name it is not `PKG_DE_AfterDamageEvent`.
+- `PK_DE_DamageTarget(src, tgt, amount, typeString, attackType, weaponType, antiRecursion)`:
+  deals damage with `DAMAGE_TYPE_MAGIC` if `attackType == ATTACK_TYPE_NORMAL`, else `NORMAL`; sets
+  `PKG_DE_StringHash = typeString` during the hit (damage_printer compares it to `udg_type_elemental`),
+  then restores the outer event's type and amount.
+- Event data globals: `PKG_DE_DamageEventSource/Target/Amount/PrevAmt/Type`, `PKG_DE_IsDamageSpell`
+  (spell damage arrives negative thanks to `pa17`), `PKG_DE_StringHash`.
+
+### libs/pk/test_commands.lua
+Chat commands for any human player (registered in `PK_MapInit` with empty chat filter):
+`-c -ow# -an# -ls# -r -rs -hp# -mp# -invul -vul -p -up -g# -l# -str# -agi# -int# -b -fog -ms -clear
+-k -cam# -setname -getname -ci xxxx -cu xxxx -aa xxxx -ra xxxx -testlist 1|2`. Target unit = last
+unit the player selected (`PK_TestCommandsUnit[pid]`).
+
+### Containers: Table, Alloc, VectorT
+- `Table__ht` holds everything. `s__Table_create()` returns ids > 8190 from a free list,
+  `s__TableArray__staticgetindex(n)` returns negative bases. Code inlines access as
+  `LoadInteger(Table__ht, tableId, key)`.
+- `IntegerVector`: `s__IntegerVector_table[this]` is a Table id, `s__IntegerVector_length[this]` the size.
+  `ItemVector` in inventory.lua is the same template for items.
+
+### Event registration: RegisterNativeEvent, RPUE, UnitDex, Unit Event
+- `RegisterPlayerUnitEvent(event, cb)` adds `Condition(cb)` to one shared trigger per event
+  (`RegisterNativeEvent__triggers[GetHandleId(event)]`), registered for Player(0..15).
+- UnitDex: enter-world filter assigns custom value = index, adds leave-detect ability `A04T`;
+  removal is detected through the `undefend` order (852056). Handlers: `UnitDex__IndexTrig[0|1]`
+  conditions; `s__UnitDex_Unit[i]`, `s__UnitDex_LastIndex`. Inventory and FullInventory hook deindex.
+- Unit Event (`libs/unit_event.lua`) only boots when `udg_UnitIndexEvent == 1` fires, which never
+  happens (no GUI Unit Indexer in the map), so `InitDeathEvent` never runs; `udg_DEvAbility` would be `A002`.
+
+### Inventory, Bag, FullInventory
+- Struct id = unit custom value (`GetUnitUserData(u)`). `s__Inventory_inventory[this]` -> vector of
+  `InventoryData`; each `InventoryData` has `s__InventoryData_item[...]` -> `ItemVector` of 6 slots.
+  `s__Inventory_vectorPos[this]` = open bag. `s__InventoryData_table[GetHandleId(item)]` -> owner data.
+- `UnitInventory` (pickup/drop/target-order handlers) mirrors the real inventory into the current bag,
+  stacks charges (limits in `s__ItemStack_ItemStackConfig___onInit`: `I018` 5, `I017` 3, `I020` 5,
+  default 25) and splits on move-to-same-slot.
+- Bag API: `s__Bag_setBagAmount(u, n)` (creates bags 0..n, adds ability `A04Y`), `s__Bag_getCurrentBag`,
+  `s__Bag_setCurrentBag(u, i)`, `s__Bag_getItem/removeItem/setItem`. Casting `A04Y` cycles bags.
+  Pets get 2 bags at pick; save/load iterates bags via inlined Table loads.
+- `Inventory__pickup_enabled_p / drop_enabled_p / order_enabled_p` are re-entrancy switches; set them
+  false around scripted `UnitAddItem`/`UnitRemoveItem`.
+
+### TimerUtils, PlayerUtils, ItemRecipe, OrderType
+- `NewTimerEx(data)` / `ReleaseTimer(t)` / `GetTimerData(t)`; data in `TimerUtils__ht[0][handleId]`.
+- PlayerUtils builds `FORCE_PLAYING` and the `s__User_*` linked list for players 0..11; unused by map code.
+- ItemRecipe: on every pickup, scans `udg_Recipe_ItemType_1..6[i]` / `udg_Recipe_ItemAmount_1..6[i]`
+  until `udg_Recipe_ItemAmount_1[i] == 0`; on match removes ingredients, creates `udg_Recipe_ItemMade[i]`
+  and marks it owned in `udg_IB_Hashtable` (key 0 = owned, 1 = player).
+- OrderType: `s__OrderType_Data[orderId - 851900]` classifies orders; FullInventory ignores INSTANT
+  orders and treats QUEUE specially.
+
+## Engine and transpilation quirks
+
+### YDLOC "local variables"
+YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses
+`GetHandleId(trigger) * step` as the parent key; hex child keys are hashes of local names.
+From `heroes/spells/shaman.lua`:
+
+```lua
+local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
+ydl_localvar_step = ydl_localvar_step + 3
+SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
+YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, GetTriggerUnit())
+-- ... LoadUnitHandle(YDLOC, <same parent>, 0xC303079D) ...
+FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
+```
+
+Timer callbacks use `GetHandleId(GetExpiredTimer())` as the parent instead (`heroes/spells/elf.lua:41`).
+To read a trigger, mentally rename keys to locals; same hash = same local name across files
+(table of common keys in `ai_docs/systems/heroes.md`).
+
+### vJASS struct dispatch (s__ / sc__ / sa__ / st__)
+Structs are parallel arrays indexed by an integer `this` (`s__<Struct>_<field>[this]`), methods are
+`s__<Struct>_<method>(this, ...)`. When a method is called before its definition in vJASS, JassHelper
+emits a trampoline: `sc__` writes args to `f__arg_*`, `TriggerEvaluate(st__...)` runs the `sa__`
+condition, which calls the real `s__` and writes `f__result_*`. Example (Bag):
+
+```lua
+function sc__Bag_getCurrentBag(u)            -- libs/inventory/bag.lua
+	f__arg_unit1 = u
+	TriggerEvaluate(st__Bag_getCurrentBag)   -- trigger built in jasshelper__initstructs
+	return f__result_integer
+end
+function sa__Bag_getCurrentBag()             -- generated/jasshelper_init.lua
+	f__result_integer = s__Bag_getCurrentBag(f__arg_unit1)
+	return true
+end
+```
+
+In Lua `sc__X(...)` is equivalent to `s__X(...)`; calling `s__` directly is safe. `s__X__staticgetindex`
+/ `__getindex` / `__setindex` are vJASS `[]` operators; `s__X__get_<p>` / `__set_<p>` are properties.
+`si__<Struct>` = typeid, `__jarray(default)` = JASS array with default value.
+
+## Suspicious code
+
+Inherited = same in the original `war3map.j`. Not fixed.
+
+1. **Two unit indexers fight over custom value.** `libs/unit_dex.lua:154` and
+   `libs/pk/damage_engine.lua:161` both `SetUnitUserData`, each with its own counter; each skips units
+   that already have a value. Preplaced units get PK indices (PK enumerates during `InitCustomTriggers`,
+   UnitDex only at its 0 s timer), so later UnitDex indices restart at 1 and can equal a live PK index.
+   Inventory/FullInventory/Bag use custom value as struct id, and PK uses it for
+   `PKG_DE_UnitDamageRegistered`/`HideDamageFrom`. Units UnitDex indexes first never get
+   `EVENT_UNIT_DAMAGED` registered by PK (`SetupDmgEv` only runs for PK-indexed units). Which enter
+   filter wins for spawned units is engine order (unverified). Inherited.
+2. **Test commands are live for every human player** (`libs/pk/map_init.lua:149-166`): gold, levels,
+   kill, invulnerability, spawn by rawcode, and `FOG_OF_WAR_VISIBLE` over the whole map started for
+   everyone (line 156-157); the "Dont forget turn off before map release" banner shows at start. Inherited.
+3. **`-ci`/`-cu` desync** (`libs/pk/test_commands.lua:214-216, 319-322`): `cameraX/Y` are only read for
+   the local player, other clients use 0,0, then `CreateItem/CreateUnit` runs on all clients. Inherited.
+4. **`-getname` sets gold to 0** (`test_commands.lua:272` vs `316`): the `-g` prefix branch matches
+   first. `(s == "-clear") and (s ~= "-с")` at 300 has a dead second clause. Inherited.
+5. **PK damage engine uses nil handles**: `PKG_DE_DmgEvTimer` and `PKG_DE_DamageEventAOEGroup` are never
+   created (`damage_engine.lua:21,43`; used at 257, 322, 337, 341). `DmgEvOnExpire` never runs, so
+   AOE/level tracking never resets. Native behaviour with nil in Lua is unverified. Inherited.
+6. **`StringHash(nil)`** (`damage_engine.lua:111`): `PKG_DE_StringHash` is nil after
+   `CheckDamagedLifeEvent(true)` (219), so a `PK_DE_DamageTarget` outside an event restores with
+   `StringHash(nil)`. JASS returned 0; Lua behaviour unverified.
+7. **Infinite loop risk** (`libs/inventory/inventory.lua:913`): `slotOrigin` search has no upper bound.
+   In JASS the op limit killed the thread; in Lua it freezes the game if the targeted item is not in
+   the unit's inventory. Inherited loop.
+8. **YDLOC step never shrinks**: every run adds 3 (`0xCFDE6C76`), so `GetHandleId(trig) * step` passes
+   2^31 after roughly 700 runs of one trigger (`systems/damage_printer.lua` runs per hit). JASS wrapped
+   int32; Lua uses 64-bit integers and how natives narrow them is unverified.
+9. **Dead systems still initialised**: Unit Event never boots (`udg_UnitIndexEvent` never set), so
+   `udg_DeathEvent` triggers in `systems/heal_printer.lua` never fire; `udg_DamageEvent`,
+   `udg_AfterDamageEvent`, `udg_GDD_Event` watchers are dead too. CSS API is never called but
+   `PK_MapInit:130-147` preloads 341 abilities. `null_helpers_all.lua`, `alloc.lua`,
+   `library_trigger_stubs.lua`, PlayerUtils, `RegisterPlayerUnitEventForPlayer`,
+   `GetNativeEventTrigger`, UnitDex public API are unused.
+10. **Leaks**: every `YDWEGet*Null` call creates a force/group nobody destroys (202 call sites, e.g.
+   `quests/q01_03_wolf.lua:26-27`, `commands/owner.lua:53`). Inherited.
+11. **`s__UnitDex_Remove` clears custom value before deindex handlers** (`unit_dex.lua:89` before 94),
+    so Inventory/FullInventory handlers would flush index 0. Unused path (`UnitDexRemove` never called).
+    Inherited from `source/custom/294_UnitDex.j:214`.
+12. **PlayerUtils `onLeave`** (`player_utils.lua:93`) writes `s__User_PlayingPlayerIndex[i]` with a
+    playing-slot index where a player id is expected. Lib unused.
+13. **Debug leftovers**: `s__UnitDex_ALLOW_DEBUGGING = true` (`unit_dex.lua:15`, unused); CSS errors print
+    to all players via `DisplayTimedTextToPlayer(GetLocalPlayer(), ...)` (`custom_stats.lua:29-64`);
+    damage-engine recursion warning shows for 999 s (`damage_engine.lua:305`); commented `print` lines.
+14. **Naming trap**: `PK_DE_DamageEvent` = pre-damage modifier phase, `PK_DE_AfterDamageEvent` = damage
+    phase; neither watches `PKG_DE_AfterDamageEvent`.
