@@ -49,7 +49,9 @@ end
 
 -- Trigger: clear
 function Trig_clearActions()
-	ClearTextMessagesBJ(YDWEGetPlayersByMapControlNull(GetPlayerController(GetTriggerPlayer())))
+	if GetLocalPlayer() == GetTriggerPlayer() then
+		ClearTextMessages()
+	end
 end
 
 function InitTrig_clear()

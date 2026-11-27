@@ -10146,7 +10146,9 @@ end
 
 -- Trigger: clear
 function Trig_clearActions()
-	ClearTextMessagesBJ(YDWEGetPlayersByMapControlNull(GetPlayerController(GetTriggerPlayer())))
+	if GetLocalPlayer() == GetTriggerPlayer() then
+		ClearTextMessages()
+	end
 end
 
 function InitTrig_clear()
@@ -10525,13 +10527,13 @@ function Trig_Proff_1_GetActions()
 		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 	if LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820) == -1 then
-		DisplayTimedTextToPlayer(Player(0), 0, 0, 30, "TRIGSTR_5645")
+		DisplayTimedTextToPlayer(GetOwningPlayer(GetEnteringUnit()), 0, 0, 30, "TRIGSTR_5645")
 		FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 		return
 	end
 	if (GetUnitTypeId(GetEnteringUnit()) == udg_Proff_unit[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)]) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), udg_Proff_reqItem[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)]) == true) then
 	else
-		DisplayTimedTextToPlayer(Player(0), 0, 0, 30, "TRIGSTR_5709")
+		DisplayTimedTextToPlayer(GetOwningPlayer(GetEnteringUnit()), 0, 0, 30, "TRIGSTR_5709")
 		FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 		return
 	end

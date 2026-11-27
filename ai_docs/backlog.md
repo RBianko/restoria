@@ -11,7 +11,6 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 | # | Issue | Where | Doc |
 | --- | --- | --- | --- |
 | 13 | Padshii, MagTmi and Volwebnica skills are unreachable, and Padshii's on-hit logic waits on `udg_GDD_Event`, which nothing sets | `heroes/skills/*` | heroes |
-| 15 | `-clear` clears chat for everyone; profession errors go to Player(0) instead of the player | `commands/player.lua`, `heroes/professions.lua` | heroes |
 
 ## Decisions for the owner
 - Heal printer (`systems/heal_printer.lua`, floating heal numbers) was never switched on in the original: `Heal Configuration` has no event and is not run at init, and its damage adjust triggers are disabled and listen to Bribe's GUI damage engine variables instead of the PK engine. Enabling it means bridging it to UnitDex and PK damage events and accepting a 0.05 s loop over all units.
@@ -22,6 +21,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 - `PKG_DE_DmgEvTimer` / `PKG_DE_DamageEventAOEGroup` are never created (nil, as `null` in the original).
 
 ## Fixed during the refactor
+- `-clear` clears only the caller's chat; profession errors go to the player who walked in.
 - Repeatable quests 8, 10 and 11 replace their F9 quest log entry instead of adding a new one each cycle.
 - Quest 5 keeps the caster and target across its 2 s wait, completes only once, and no longer leaks two forces per cast.
 - Nature Strike deals (STR + AGI + INT) x (0.8 + 0.2 x level) x spell power, matching its 1.0–1.8 tooltip, after a projectile delay of distance / 800; the leaking timer is gone.
