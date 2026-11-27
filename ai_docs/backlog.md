@@ -10,7 +10,6 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Wrong values or broken features
 | # | Issue | Where | Doc |
 | --- | --- | --- | --- |
-| 10 | Nature Strike: stat sum uses STR twice and ignores INT, multiplier stuck at 1.0, projectile delay always 0, timer leaks | `heroes/spells/elf.lua` | heroes |
 | 12 | Quest 5 kills `GetSpellTargetUnit()` after a 2 s wait; repeated casts can complete twice | `quests/q04_06_beorn.lua` | quests_and_world |
 | 13 | Padshii, MagTmi and Volwebnica skills are unreachable, and Padshii's on-hit logic waits on `udg_GDD_Event`, which nothing sets | `heroes/skills/*` | heroes |
 | 14 | Repeatable quests Q8/Q10/Q11 add a new F9 quest entry every cycle | `quests/q08_poison.lua`, `quests/q10_11_sovuhi.lua` | quests_and_world |
@@ -25,6 +24,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 - `PKG_DE_DmgEvTimer` / `PKG_DE_DamageEventAOEGroup` are never created (nil, as `null` in the original).
 
 ## Fixed during the refactor
+- Nature Strike deals (STR + AGI + INT) x (0.8 + 0.2 x level) x spell power, matching its 1.0–1.8 tooltip, after a projectile delay of distance / 800; the leaking timer is gone.
 - Instance bosses (Amatista, Noaru): the hero count is recounted from living user heroes in the arena (`CountHeroesInArena`) on enter, leave and death instead of a drifting +1/-1 counter, hero death now counts, nothing resets after the boss died, the reset no longer restarts Amatista's egg cycle or costs Noaru 150 HP, Noaru's ultimate only counts adds that die in the arena, delayed teleports and add waves stop after a reset or death, and the debug texts are gone.
 - Removed Unit Event (`libs/unit_event.lua`): it never ran (no GUI Unit Indexer in the map) and was configured with `A002`, which in this map is Lightning Shield (item), so enabling it would have given every unit that ability.
 - Bernaoz keeps the vampiric aura A03Q for 9 s after casting A03P (a recast extends it) and no longer destroys the shared `udg_TimerGlobal[1]`.
