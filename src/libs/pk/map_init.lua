@@ -146,23 +146,25 @@ function PK_MapInit()
 	end
 	RemoveUnit(u)
 	--print("SSSS")
-	Trg_PK_TestCommands = CreateTrigger()
-	i = 0
-	while true do
-		if i > bj_MAX_PLAYERS then break end
-		if (GetPlayerController(Player(i)) == MAP_CONTROL_USER) and (GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING) then
-			TriggerRegisterPlayerUnitEvent(Trg_PK_TestCommands, Player(i), EVENT_PLAYER_UNIT_SELECTED, nil)
-			TriggerRegisterPlayerChatEvent(Trg_PK_TestCommands, Player(i), "", false)
-			PK_TestCommandsFog[i] = CreateFogModifierRect(Player(i), FOG_OF_WAR_VISIBLE, bj_mapInitialPlayableArea, true, false)
-			FogModifierStart(PK_TestCommandsFog[i])
-			PK_TestCommandsFogState[i] = true
-			PK_TestCommandsUnit[i] = nil
-			PK_TestCommandsControl[i] = false
+	if DEV_MODE then
+		Trg_PK_TestCommands = CreateTrigger()
+		i = 0
+		while true do
+			if i > bj_MAX_PLAYERS then break end
+			if (GetPlayerController(Player(i)) == MAP_CONTROL_USER) and (GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING) then
+				TriggerRegisterPlayerUnitEvent(Trg_PK_TestCommands, Player(i), EVENT_PLAYER_UNIT_SELECTED, nil)
+				TriggerRegisterPlayerChatEvent(Trg_PK_TestCommands, Player(i), "", false)
+				PK_TestCommandsFog[i] = CreateFogModifierRect(Player(i), FOG_OF_WAR_VISIBLE, bj_mapInitialPlayableArea, true, false)
+				FogModifierStart(PK_TestCommandsFog[i])
+				PK_TestCommandsFogState[i] = true
+				PK_TestCommandsUnit[i] = nil
+				PK_TestCommandsControl[i] = false
+			end
+			i = i + 1
 		end
-		i = i + 1
+		TriggerAddAction(Trg_PK_TestCommands, PK_TestCommandsActivate)
+		DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 60, "|cff00ff00[Test commands activated]|r |cffffcc00Dont forget turn off before map release.|r\n|cffffcc00You can see list of commands by|r|cff00ff00 -testlist |r|cff00ffff1/2/3/etc|r")
 	end
-	TriggerAddAction(Trg_PK_TestCommands, PK_TestCommandsActivate)
-	DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 60, "|cff00ff00[Test commands activated]|r |cffffcc00Dont forget turn off before map release.|r\n|cffffcc00You can see list of commands by|r|cff00ff00 -testlist |r|cff00ffff1/2/3/etc|r")
 	TimerStart(t, 0, false, PK_AfterStart)
 	t = nil
 	u = nil

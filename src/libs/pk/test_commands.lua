@@ -206,15 +206,9 @@ function PK_TestCommandsActivate()
 	local len = StringLength(s)
 	local i = 0
 	local lvl = 0
-	local cameraX = 0.0
-	local cameraY = 0.0
 	if GetTriggerEventId() == EVENT_PLAYER_UNIT_SELECTED then
 		PK_TestCommandsUnit[pid] = GetTriggerUnit()
 	else
-		if PK_LocalPlayer == p then
-			cameraX = GetCameraTargetPositionX()
-			cameraY = GetCameraTargetPositionY()
-		end
 		-- Control
 		if s == "-c" then
 			if not PK_TestCommandsControl[pid] then
@@ -269,9 +263,9 @@ function PK_TestCommandsActivate()
 		elseif s == "-up" then
 			PauseUnit(PK_TestCommandsUnit[pid], false)
 			-- Gold/Lumber
-		elseif SubString(s, 0, 2) == "-g" then
+		elseif SubString(s, 0, 3) == "-g " then
 			SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, S2I(SubString(s, 3, len)))
-		elseif ((SubString(s, 0, 2) == "-l") and (SubString(s, 0, 3) ~= "-ls")) and (SubString(s, 0, 5) ~= "-load") then
+		elseif SubString(s, 0, 3) == "-l " then
 			SetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER, S2I(SubString(s, 3, len)))
 			-- Str/Agi/Int
 		elseif SubString(s, 0, 4) == "-str" then
@@ -317,9 +311,14 @@ function PK_TestCommandsActivate()
 			DisplayTimedTextToPlayer(p, 0, 0, 10.00, ("|cffffcc00Your current name is:|r " .. "|cff00ff00") .. GetPlayerName(p))
 			-- Create item
 		elseif SubString(s, 0, 3) == "-ci" then
-			CreateItem(AAxPKTestCommands___String2Id(SubString(s, 4, len)), cameraX, cameraY)
+			-- The camera position is local to each player; spawning there desyncs, so spawn at the selected unit.
+			if PK_TestCommandsUnit[pid] ~= nil then
+				CreateItem(AAxPKTestCommands___String2Id(SubString(s, 4, len)), GetUnitX(PK_TestCommandsUnit[pid]), GetUnitY(PK_TestCommandsUnit[pid]))
+			end
 		elseif SubString(s, 0, 3) == "-cu" then
-			CreateUnit(Player(pid), AAxPKTestCommands___String2Id(SubString(s, 4, len)), cameraX, cameraY, 0.)
+			if PK_TestCommandsUnit[pid] ~= nil then
+				CreateUnit(Player(pid), AAxPKTestCommands___String2Id(SubString(s, 4, len)), GetUnitX(PK_TestCommandsUnit[pid]), GetUnitY(PK_TestCommandsUnit[pid]), 0.)
+			end
 		elseif SubString(s, 0, 3) == "-aa" then
 			-- Add ability
 			UnitAddAbility(PK_TestCommandsUnit[pid], AAxPKTestCommands___String2Id(SubString(s, 4, len)))

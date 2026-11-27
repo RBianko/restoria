@@ -1,3 +1,4 @@
+core/config.lua
 core/variable_events.lua
 core/safe_callbacks.lua
 core/timer_bj.lua

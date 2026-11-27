@@ -1,4 +1,5 @@
 function InitAtkDebugCommand()
+	if not DEV_MODE then return end
 	local trig = CreateTrigger()
 	for i = 0, bj_MAX_PLAYERS - 1 do
 		TriggerRegisterPlayerChatEvent(trig, Player(i), "-atk", true)
