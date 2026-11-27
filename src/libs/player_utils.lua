@@ -1,7 +1,6 @@
 PlayerUtils__AUTO_COLOR_UNITS = true
 PlayerUtils__ARRAY_LOOKUP = false
 PlayerUtils__HOOK_SAFETY = false
-FORCE_PLAYING = CreateForce()
 PlayerUtils__Name = __jarray("")
 PlayerUtils__Hex = __jarray("")
 PlayerUtils__OriginalHex = __jarray("")
@@ -19,7 +18,6 @@ s__User_Local = nil
 s__User_LocalId = 0
 s__User_AmountPlaying = 0
 s__User_Color = {}
-s__User_ENUM_GROUP = CreateGroup()
 s__User_PlayingPlayer = __jarray(0)
 s__User_PlayingPlayerIndex = __jarray(0)
 
@@ -157,4 +155,9 @@ function s__User_PlayerUtils__PlayerUtilsInit___onInit()
 		i = i + 1
 	end
 	TriggerAddCondition(t, Filter(s__User_onLeave))
+end
+
+function PlayerUtils__CreateHandles()
+	FORCE_PLAYING = CreateForce()
+	s__User_ENUM_GROUP = CreateGroup()
 end

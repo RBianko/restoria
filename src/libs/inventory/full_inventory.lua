@@ -4,10 +4,8 @@ s__FullInventory_whichItem = {}
 s__FullInventory_x = __jarray(0.0)
 s__FullInventory_y = __jarray(0.0)
 s__FullInventory_clock = {}
-s__FullInventory_Handler = CreateTrigger()
 s__FullInventory_Unit = nil
 s__FullInventory_INTERVAL = 0.1
-s__FullInventory_GROUP = CreateGroup()
 s__FullInventory_cancel_enabled_p = true
 s__FullInventory_dirtyTrick = __jarray(false)
 
@@ -150,4 +148,9 @@ function s__FullInventory_onInit()
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_DEATH, s__FullInventory_onCancel)
 	TriggerAddCondition(UnitDex__IndexTrig[EVENT_UNIT_DEINDEX], Filter(s__FullInventory_onDeindex))
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_ISSUED_TARGET_ORDER, s__FullInventory_onOrder)
+end
+
+function FullInventory__CreateHandles()
+	s__FullInventory_Handler = CreateTrigger()
+	s__FullInventory_GROUP = CreateGroup()
 end

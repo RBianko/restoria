@@ -1,6 +1,5 @@
 Table__less = 0
 Table__more = 8190
-Table__ht = InitHashtable()
 Table__sizeK = 6
 Table__listK = 8
 si__Table__dex = 3
@@ -1178,4 +1177,8 @@ function s__TableArray_flush(this)
 	s__TableArray_tempEnd = this + LoadInteger(Table__ht, Table__sizeK, this)
 	ForForce(bj_FORCE_PLAYER[0], s__TableArray_clean)
 	s__TableArray_destroy(this)
+end
+
+function Table__CreateHandles()
+	Table__ht = InitHashtable()
 end

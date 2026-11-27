@@ -16,8 +16,6 @@ s__InventoryData_table = 0
 s__InventoryVector_parent = __jarray(0)
 s__Inventory_inventory = __jarray(0)
 s__Inventory_vectorPos = __jarray(0)
-s__Inventory_GROUP = CreateGroup()
-s__Inventory_Handler = CreateTrigger()
 s__Inventory_Unit = nil
 s__Inventory_InitialCharges = 0
 s__Inventory_InitialItem = nil
@@ -1067,4 +1065,9 @@ function s__UnitInventory_onInit()
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_ISSUED_TARGET_ORDER, s__UnitInventory_onOrder)
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_PICKUP_ITEM, s__UnitInventory_onPickup)
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_DROP_ITEM, s__UnitInventory_onDrop)
+end
+
+function Inventory__CreateHandles()
+	s__Inventory_GROUP = CreateGroup()
+	s__Inventory_Handler = CreateTrigger()
 end

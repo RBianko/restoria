@@ -44,6 +44,122 @@ do
 		list[#list + 1] = {trig = trig, op = op, limit = limit}
 	end
 end
+-- A Lua error silently kills the thread it runs in; route every engine callback through pcall and print the error instead.
+do
+	local reportCount = {}
+
+	local function report(err)
+		local message = tostring(err)
+		local count = (reportCount[message] or 0) + 1
+		reportCount[message] = count
+		if count <= 3 then
+			DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 60, "|cffff4040Lua error:|r " .. message)
+		end
+	end
+
+	local function guard(callback)
+		if type(callback) ~= "function" then
+			return callback
+		end
+		return function(...)
+			local ok, result = pcall(callback, ...)
+			if ok then
+				return result
+			end
+			report(result)
+		end
+	end
+
+	-- JASS returned the same boolexpr for the same function; Lua allocates a new one per call, which leaks in hot paths.
+	local cachedBoolexprs = setmetatable({}, {__mode = "k"})
+
+	local function cachedBoolexpr(native)
+		local cache = setmetatable({}, {__mode = "k"})
+		return function(callback)
+			if type(callback) ~= "function" then
+				return native(callback)
+			end
+			local boolexpr = cache[callback]
+			if boolexpr == nil then
+				boolexpr = native(guard(callback))
+				cache[callback] = boolexpr
+				cachedBoolexprs[boolexpr] = true
+			end
+			return boolexpr
+		end
+	end
+
+	Condition = cachedBoolexpr(Condition)
+	Filter = cachedBoolexpr(Filter)
+
+	-- Blizzard and YDWE "...Matching" helpers destroy the filter they were given; a shared cached one must survive that.
+	local nativeDestroyBoolExpr = DestroyBoolExpr
+	function DestroyBoolExpr(e)
+		if not cachedBoolexprs[e] then
+			nativeDestroyBoolExpr(e)
+		end
+	end
+
+	local nativeTriggerAddAction = TriggerAddAction
+	function TriggerAddAction(whichTrigger, actionFunc)
+		return nativeTriggerAddAction(whichTrigger, guard(actionFunc))
+	end
+
+	local nativeTimerStart = TimerStart
+	function TimerStart(whichTimer, timeout, periodic, handlerFunc)
+		return nativeTimerStart(whichTimer, timeout, periodic, guard(handlerFunc))
+	end
+
+	local nativeForGroup = ForGroup
+	function ForGroup(whichGroup, callback)
+		return nativeForGroup(whichGroup, guard(callback))
+	end
+
+	local nativeForForce = ForForce
+	function ForForce(whichForce, callback)
+		return nativeForForce(whichForce, guard(callback))
+	end
+
+	local nativeEnumItemsInRect = EnumItemsInRect
+	function EnumItemsInRect(r, filter, actionFunc)
+		return nativeEnumItemsInRect(r, filter, guard(actionFunc))
+	end
+
+	local nativeEnumDestructablesInRect = EnumDestructablesInRect
+	function EnumDestructablesInRect(r, filter, actionFunc)
+		return nativeEnumDestructablesInRect(r, filter, guard(actionFunc))
+	end
+end
+-- Blizzard's StartTimerBJ/CreateTimerBJ orphan the root-created bj_lastStartedTimer, which gets garbage-collected and desyncs in Lua mode.
+do
+	local lastStartedTimer = nil
+
+	function StartTimerBJ(t, periodic, timeout)
+		lastStartedTimer = t
+		TimerStart(t, timeout, periodic, nil)
+		return t
+	end
+
+	function CreateTimerBJ(periodic, timeout)
+		lastStartedTimer = CreateTimer()
+		TimerStart(lastStartedTimer, timeout, periodic, nil)
+		return lastStartedTimer
+	end
+
+	function GetLastCreatedTimerBJ()
+		return lastStartedTimer
+	end
+end
+-- Handles created at script root can desync or be garbage-collected in Lua mode, so libraries create them here, first thing in main.
+function CreateLibraryHandles()
+	PK_CreateHandles()
+	PlayerUtils__CreateHandles()
+	Table__CreateHandles()
+	UnitDex__CreateHandles()
+	Inventory__CreateHandles()
+	Bag__CreateHandles()
+	FullInventory__CreateHandles()
+end
 if not UnitAlive then
 	function UnitAlive(u)
 		return u ~= nil and GetUnitTypeId(u) ~= 0 and not IsUnitType(u, UNIT_TYPE_DEAD)
@@ -2642,8 +2758,6 @@ function PK_TestCommandsActivate()
 	end
 	p = nil
 end
-PK_CV = InitHashtable()
-PK_Stable = InitHashtable()
 PK_LocalPlayer = nil
 PK_TestCommandsUnit = {}
 PK_TestCommandsControl = __jarray(false)
@@ -2812,6 +2926,11 @@ function PK_MapInit()
 	TimerStart(t, 0, false, PK_AfterStart)
 	t = nil
 	u = nil
+end
+
+function PK_CreateHandles()
+	PK_CV = InitHashtable()
+	PK_Stable = InitHashtable()
 end
 
 ItemRecipe_ItemTypes = __jarray(0)
@@ -3501,7 +3620,6 @@ end
 PlayerUtils__AUTO_COLOR_UNITS = true
 PlayerUtils__ARRAY_LOOKUP = false
 PlayerUtils__HOOK_SAFETY = false
-FORCE_PLAYING = CreateForce()
 PlayerUtils__Name = __jarray("")
 PlayerUtils__Hex = __jarray("")
 PlayerUtils__OriginalHex = __jarray("")
@@ -3519,7 +3637,6 @@ s__User_Local = nil
 s__User_LocalId = 0
 s__User_AmountPlaying = 0
 s__User_Color = {}
-s__User_ENUM_GROUP = CreateGroup()
 s__User_PlayingPlayer = __jarray(0)
 s__User_PlayingPlayerIndex = __jarray(0)
 
@@ -3658,9 +3775,13 @@ function s__User_PlayerUtils__PlayerUtilsInit___onInit()
 	end
 	TriggerAddCondition(t, Filter(s__User_onLeave))
 end
+
+function PlayerUtils__CreateHandles()
+	FORCE_PLAYING = CreateForce()
+	s__User_ENUM_GROUP = CreateGroup()
+end
 Table__less = 0
 Table__more = 8190
-Table__ht = InitHashtable()
 Table__sizeK = 6
 Table__listK = 8
 si__Table__dex = 3
@@ -4839,6 +4960,10 @@ function s__TableArray_flush(this)
 	ForForce(bj_FORCE_PLAYER[0], s__TableArray_clean)
 	s__TableArray_destroy(this)
 end
+
+function Table__CreateHandles()
+	Table__ht = InitHashtable()
+end
 TimerUtils__USE_HASH_TABLE = true
 TimerUtils__USE_FLEXIBLE_OFFSET = false
 TimerUtils__OFFSET = 0x100000
@@ -4964,7 +5089,6 @@ UnitDex__FilterEnter = nil
 s__UnitDex_Enabled = true
 s__UnitDex_LastIndex = 0
 s__UnitDex_Initialized = false
-s__UnitDex_Group = CreateGroup()
 s__UnitDex_Unit = {}
 s__UnitDex_Count = 0
 s__UnitDex_List = __jarray(0)
@@ -5186,6 +5310,10 @@ function s__UnitDex_UnitDex__UnitDexCore___onInit()
 		if i == bj_MAX_PLAYER_SLOTS then break end
 	end
 	TimerStart(CreateTimer(), 0, false, s__UnitDex_UnitDex__UnitDexCore___onGameStart)
+end
+
+function UnitDex__CreateHandles()
+	s__UnitDex_Group = CreateGroup()
 end
 RegisterNativeEvent__triggers = {}
 si__RegisterNativeEvent__NativeEvent = 52
@@ -5448,8 +5576,6 @@ s__InventoryData_table = 0
 s__InventoryVector_parent = __jarray(0)
 s__Inventory_inventory = __jarray(0)
 s__Inventory_vectorPos = __jarray(0)
-s__Inventory_GROUP = CreateGroup()
-s__Inventory_Handler = CreateTrigger()
 s__Inventory_Unit = nil
 s__Inventory_InitialCharges = 0
 s__Inventory_InitialItem = nil
@@ -6500,8 +6626,12 @@ function s__UnitInventory_onInit()
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_PICKUP_ITEM, s__UnitInventory_onPickup)
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_DROP_ITEM, s__UnitInventory_onDrop)
 end
+
+function Inventory__CreateHandles()
+	s__Inventory_GROUP = CreateGroup()
+	s__Inventory_Handler = CreateTrigger()
+end
 s__Bag_ABILITY_ID = FourCC("A04Y")
-s__Bag_Handler = CreateTrigger()
 s__Bag_Unit = nil
 s__Bag_SLOT_OFFSET = 852002
 st__Bag_getCurrentBag = nil
@@ -6698,16 +6828,18 @@ function s__Bag_onInit()
 	--call RegisterAnyPlayerUnitEvent(EVENT_PLAYER_UNIT_SPELL_CAST, function thistype.onCast)
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_SPELL_CAST, s__Bag_onCast)
 end
+
+function Bag__CreateHandles()
+	s__Bag_Handler = CreateTrigger()
+end
 s__FullInventory_PICKUP_RANGE = 120.
 s__FullInventory_whichUnit = {}
 s__FullInventory_whichItem = {}
 s__FullInventory_x = __jarray(0.0)
 s__FullInventory_y = __jarray(0.0)
 s__FullInventory_clock = {}
-s__FullInventory_Handler = CreateTrigger()
 s__FullInventory_Unit = nil
 s__FullInventory_INTERVAL = 0.1
-s__FullInventory_GROUP = CreateGroup()
 s__FullInventory_cancel_enabled_p = true
 s__FullInventory_dirtyTrick = __jarray(false)
 
@@ -6850,6 +6982,11 @@ function s__FullInventory_onInit()
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_DEATH, s__FullInventory_onCancel)
 	TriggerAddCondition(UnitDex__IndexTrig[EVENT_UNIT_DEINDEX], Filter(s__FullInventory_onDeindex))
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_ISSUED_TARGET_ORDER, s__FullInventory_onOrder)
+end
+
+function FullInventory__CreateHandles()
+	s__FullInventory_Handler = CreateTrigger()
+	s__FullInventory_GROUP = CreateGroup()
 end
 -- Trigger: OrderType
 --TESH.scrollpos=25
@@ -19403,6 +19540,7 @@ function InitAllyPriorities()
 	SetStartLocPrio(6, 5, 5, MAP_LOC_PRIO_HIGH)
 end
 function main()
+	CreateLibraryHandles()
 	SetCameraBounds(-29952.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), -30208.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM), 29952.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), 29696.0 - GetCameraMargin(CAMERA_MARGIN_TOP), -29952.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), 29696.0 - GetCameraMargin(CAMERA_MARGIN_TOP), 29952.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), -30208.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
 	SetDayNightModels("Environment\\DNC\\DNCLordaeron\\DNCLordaeronTerrain\\DNCLordaeronTerrain.mdl", "Environment\\DNC\\DNCLordaeron\\DNCLordaeronUnit\\DNCLordaeronUnit.mdl")
 	SetTerrainFogEx(0, 1550.0, 4250.0, 0.600, 0.824, 0.882, 0.824)

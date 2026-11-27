@@ -1,5 +1,3 @@
-PK_CV = InitHashtable()
-PK_Stable = InitHashtable()
 PK_LocalPlayer = nil
 PK_TestCommandsUnit = {}
 PK_TestCommandsControl = __jarray(false)
@@ -168,4 +166,9 @@ function PK_MapInit()
 	TimerStart(t, 0, false, PK_AfterStart)
 	t = nil
 	u = nil
+end
+
+function PK_CreateHandles()
+	PK_CV = InitHashtable()
+	PK_Stable = InitHashtable()
 end

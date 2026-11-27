@@ -7,7 +7,6 @@ UnitDex__FilterEnter = nil
 s__UnitDex_Enabled = true
 s__UnitDex_LastIndex = 0
 s__UnitDex_Initialized = false
-s__UnitDex_Group = CreateGroup()
 s__UnitDex_Unit = {}
 s__UnitDex_Count = 0
 s__UnitDex_List = __jarray(0)
@@ -229,4 +228,8 @@ function s__UnitDex_UnitDex__UnitDexCore___onInit()
 		if i == bj_MAX_PLAYER_SLOTS then break end
 	end
 	TimerStart(CreateTimer(), 0, false, s__UnitDex_UnitDex__UnitDexCore___onGameStart)
+end
+
+function UnitDex__CreateHandles()
+	s__UnitDex_Group = CreateGroup()
 end

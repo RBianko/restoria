@@ -1,4 +1,7 @@
 core/variable_events.lua
+core/safe_callbacks.lua
+core/timer_bj.lua
+core/root_handles.lua
 core/unit_alive.lua
 core/hero_stats.lua
 

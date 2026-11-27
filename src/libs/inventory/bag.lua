@@ -1,5 +1,4 @@
 s__Bag_ABILITY_ID = FourCC("A04Y")
-s__Bag_Handler = CreateTrigger()
 s__Bag_Unit = nil
 s__Bag_SLOT_OFFSET = 852002
 st__Bag_getCurrentBag = nil
@@ -195,4 +194,8 @@ end
 function s__Bag_onInit()
 	--call RegisterAnyPlayerUnitEvent(EVENT_PLAYER_UNIT_SPELL_CAST, function thistype.onCast)
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_SPELL_CAST, s__Bag_onCast)
+end
+
+function Bag__CreateHandles()
+	s__Bag_Handler = CreateTrigger()
 end
