@@ -17,6 +17,9 @@ function Trig_Quest_8_PoisonActions()
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
 			-- STATIC
+			if udg_Quest[udg_Quest_Number] ~= nil then
+				DestroyQuest(udg_Quest[udg_Quest_Number])
+			end
 			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")), udg_Quest_Description[udg_Quest_Number], udg_Quest_Icon[udg_Quest_Number])
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])

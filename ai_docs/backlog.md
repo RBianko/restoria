@@ -11,7 +11,6 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 | # | Issue | Where | Doc |
 | --- | --- | --- | --- |
 | 13 | Padshii, MagTmi and Volwebnica skills are unreachable, and Padshii's on-hit logic waits on `udg_GDD_Event`, which nothing sets | `heroes/skills/*` | heroes |
-| 14 | Repeatable quests Q8/Q10/Q11 add a new F9 quest entry every cycle | `quests/q08_poison.lua`, `quests/q10_11_sovuhi.lua` | quests_and_world |
 | 15 | `-clear` clears chat for everyone; profession errors go to Player(0) instead of the player | `commands/player.lua`, `heroes/professions.lua` | heroes |
 
 ## Decisions for the owner
@@ -23,6 +22,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 - `PKG_DE_DmgEvTimer` / `PKG_DE_DamageEventAOEGroup` are never created (nil, as `null` in the original).
 
 ## Fixed during the refactor
+- Repeatable quests 8, 10 and 11 replace their F9 quest log entry instead of adding a new one each cycle.
 - Quest 5 keeps the caster and target across its 2 s wait, completes only once, and no longer leaks two forces per cast.
 - Nature Strike deals (STR + AGI + INT) x (0.8 + 0.2 x level) x spell power, matching its 1.0–1.8 tooltip, after a projectile delay of distance / 800; the leaking timer is gone.
 - Instance bosses (Amatista, Noaru): the hero count is recounted from living user heroes in the arena (`CountHeroesInArena`) on enter, leave and death instead of a drifting +1/-1 counter, hero death now counts, nothing resets after the boss died, the reset no longer restarts Amatista's egg cycle or costs Noaru 150 HP, Noaru's ultimate only counts adds that die in the arena, delayed teleports and add waves stop after a reset or death, and the debug texts are gone.
