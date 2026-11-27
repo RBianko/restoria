@@ -14119,6 +14119,16 @@ function InitTrig_TaroAddsGo()
 	gg_trg_TaroAddsGo = CreateTrigger()
 	TriggerAddAction(gg_trg_TaroAddsGo, Trig_TaroAddsGoActions)
 end
+
+-- Phase triggers listen to life events of one specific unit, so a respawned boss must be re-registered.
+function TaroZulag_ArmPhases(boss)
+	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart, boss, LESS_THAN, 2900.00)
+	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart1, boss, LESS_THAN, 1750.00)
+	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart2, boss, LESS_THAN, 850.00)
+	EnableTrigger(gg_trg_TaroZulagStart)
+	EnableTrigger(gg_trg_TaroZulagStart1)
+	EnableTrigger(gg_trg_TaroZulagStart2)
+end
 -- Trigger: AmatistaInstEnter
 function Trig_AmatistaInstEnterConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetEnteringUnit()) ~= FourCC("U002"))
@@ -17452,16 +17462,13 @@ end
 -- Trigger: Resb RB Lisener
 function Trig_Resb_RB_LisenerActions()
 	if GetUnitTypeId(GetDyingUnit()) == udg_IDB_Boss[1] then
-		StartTimerBJ(CreateTimer(), false, 240.00)
-		udg_RB_Resp_Timer[1] = GetLastCreatedTimerBJ()
+		TimerStart(udg_RB_Resp_Timer[1], 240.00, false, nil)
 	end
 	if GetUnitTypeId(GetDyingUnit()) == udg_IDB_Boss[2] then
-		StartTimerBJ(CreateTimer(), false, 240.00)
-		udg_RB_Resp_Timer[2] = GetLastCreatedTimerBJ()
+		TimerStart(udg_RB_Resp_Timer[2], 240.00, false, nil)
 	end
 	if GetUnitTypeId(GetDyingUnit()) == udg_IDB_Boss[3] then
-		StartTimerBJ(CreateTimer(), false, 240.00)
-		udg_RB_Resp_Timer[3] = GetLastCreatedTimerBJ()
+		TimerStart(udg_RB_Resp_Timer[3], 240.00, false, nil)
 	end
 end
 
@@ -17471,10 +17478,14 @@ function InitTrig_Resb_RB_Lisener()
 	TriggerAddAction(gg_trg_Resb_RB_Lisener, Trig_Resb_RB_LisenerActions)
 end
 
+function RespawnBoss(index, whichRect, facing)
+	DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned: " .. udg_IDB_BossName[index] .. " |cffffcc00!|r")
+	return CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_IDB_Boss[index], GetRectCenterX(whichRect), GetRectCenterY(whichRect), facing)
+end
+
 -- Trigger: Resp Wolfern
 function Trig_Resp_WolfernActions()
-	DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned:" .. (" " .. (udg_IDB_BossName[1] .. " |cffffcc00!|r")))
-	CreateNUnitsAtLoc(1, udg_IDB_Boss[1], Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct_Rect_020), 90.00)
+	RespawnBoss(1, gg_rct_Rect_020, 90.00)
 end
 
 function InitTrig_Resp_Wolfern()
@@ -17485,8 +17496,7 @@ end
 
 -- Trigger: Resp Bernaoz
 function Trig_Resp_BernaozActions()
-	DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned:" .. (" " .. (udg_IDB_BossName[2] .. " |cffffcc00!|r")))
-	CreateNUnitsAtLoc(1, udg_IDB_Boss[2], Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct_Rect_039), 45.00)
+	RespawnBoss(2, gg_rct_Rect_039, 45.00)
 end
 
 function InitTrig_Resp_Bernaoz()
@@ -17497,8 +17507,8 @@ end
 
 -- Trigger: Resp Tarozulag
 function Trig_Resp_TarozulagActions()
-	DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned:" .. (" " .. (udg_IDB_BossName[3] .. " |cffffcc00!|r")))
-	CreateNUnitsAtLoc(1, udg_IDB_Boss[3], Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct_Rect_040), 290.00)
+	gg_unit_n00N_0152 = RespawnBoss(3, gg_rct_Rect_040, 290.00)
+	TaroZulag_ArmPhases(gg_unit_n00N_0152)
 end
 
 function InitTrig_Resp_Tarozulag()

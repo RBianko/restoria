@@ -5,7 +5,6 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Breaks gameplay or multiplayer
 | # | Issue | Where | Doc |
 | --- | --- | --- | --- |
-| 2 | Boss respawn never fires: the listener stores a fresh `CreateTimer()` in the variable while the respawn triggers watch the timer created in `InitGlobals`; every kill also leaks a timer | `systems/creep_respawn.lua` (`Resb RB Lisener`, `Resp *`) | bosses |
 | 3 | Unit custom value has three writers: UnitDex, the PK damage engine's own indexer, and creep respawn (slot number). Ids collide; a hero or boss death can respawn an unrelated creep slot; Inventory/Bag use custom value as struct id | `libs/unit_dex.lua`, `libs/pk/damage_engine.lua`, `systems/creep_respawn.lua` | libs, game_systems |
 | 4 | Unit Event never fires (`udg_UnitIndexEvent` is never set), so `udg_DeathEvent` and the heal printer's add/remove triggers are dead | `libs/unit_event.lua`, `systems/heal_printer.lua` | libs |
 | 5 | Save/load: value 51 encodes to an empty string and shifts every later field; a length is passed where `SubString` expects an end index; on save, bag items get bound to a nil owner and become unpickable; checksums rely on 32-bit overflow (Lua) | `systems/save_load/*`, `systems/equipment.lua` | game_systems (full spec) |
@@ -30,6 +29,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 - `PKG_DE_DmgEvTimer` / `PKG_DE_DamageEventAOEGroup` are never created (nil, as `null` in the original).
 
 ## Fixed during the refactor
+- Boss respawn: the death listener restarts the timers the respawn triggers watch; a respawned Taro'zulag becomes `gg_unit_n00N_0152` and gets its phase triggers re-armed (`TaroZulag_ArmPhases`).
 - PK test commands and `-atk` only run when `DEV_MODE` (`src/core/config.lua`) is true; `-g `/`-l ` need a space so `-gameinfo`/`-getname`/`-load` no longer zero gold; `-ci`/`-cu` spawn at the selected unit instead of the local camera (desync).
 - Inventory slot search and save code decoding looped forever in Lua where JASS hit the op limit.
 - Handles created at script root, silent thread death on Lua errors, Condition/Filter leaks, `StartTimerBJ` desync (`src/core/`).

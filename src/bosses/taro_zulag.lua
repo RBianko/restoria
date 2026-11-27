@@ -86,3 +86,13 @@ function InitTrig_TaroAddsGo()
 	gg_trg_TaroAddsGo = CreateTrigger()
 	TriggerAddAction(gg_trg_TaroAddsGo, Trig_TaroAddsGoActions)
 end
+
+-- Phase triggers listen to life events of one specific unit, so a respawned boss must be re-registered.
+function TaroZulag_ArmPhases(boss)
+	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart, boss, LESS_THAN, 2900.00)
+	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart1, boss, LESS_THAN, 1750.00)
+	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart2, boss, LESS_THAN, 850.00)
+	EnableTrigger(gg_trg_TaroZulagStart)
+	EnableTrigger(gg_trg_TaroZulagStart1)
+	EnableTrigger(gg_trg_TaroZulagStart2)
+end
