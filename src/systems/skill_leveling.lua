@@ -106,8 +106,9 @@ function Trig_Level_up_skill_selectedActions()
 		end
 		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
-	ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Level_up_skill_selectedFunc006001002)), Trig_Level_up_skill_selectedFunc006A)
-	DestroyGroup(bj_lastCreatedGroup)
+	local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Level_up_skill_selectedFunc006001002))
+	ForGroupBJ(enumGroup, Trig_Level_up_skill_selectedFunc006A)
+	DestroyGroup(enumGroup)
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 

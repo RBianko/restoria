@@ -10123,13 +10123,19 @@ function InitTrig_Difficulty_Set()
 end
 -- Trigger: Party
 function Trig_PartyFunc001Func001A()
-	if ((GetConvertedPlayerId(GetEnumPlayer()) ~= GetForLoopIndexA()) and (IsPlayerAlly(ConvertedPlayer(GetForLoopIndexA()), GetEnumPlayer()) == true)) and (DistanceBetweenPoints(GetUnitLoc(udg_HeroPlayer[GetForLoopIndexA()]), GetUnitLoc(udg_HeroPlayer[GetConvertedPlayerId(GetEnumPlayer())])) <= 2000.00) then
-		SetPlayerAllianceBJ(ConvertedPlayer(GetForLoopIndexA()), ALLIANCE_SHARED_ADVANCED_CONTROL, true, GetEnumPlayer())
-		SetPlayerAllianceBJ(ConvertedPlayer(GetForLoopIndexA()), ALLIANCE_SHARED_CONTROL, false, GetEnumPlayer())
-	else
-		SetPlayerAllianceBJ(ConvertedPlayer(GetForLoopIndexA()), ALLIANCE_SHARED_ADVANCED_CONTROL, false, GetEnumPlayer())
-		SetPlayerAllianceBJ(ConvertedPlayer(GetForLoopIndexA()), ALLIANCE_SHARED_CONTROL, false, GetEnumPlayer())
+	local owner = ConvertedPlayer(GetForLoopIndexA())
+	local other = GetEnumPlayer()
+	local ownerHero = udg_HeroPlayer[GetForLoopIndexA()]
+	local otherHero = udg_HeroPlayer[GetConvertedPlayerId(other)]
+	local near = false
+	if ownerHero ~= nil and otherHero ~= nil then
+		local dx = GetUnitX(ownerHero) - GetUnitX(otherHero)
+		local dy = GetUnitY(ownerHero) - GetUnitY(otherHero)
+		near = dx * dx + dy * dy <= 2000.00 * 2000.00
 	end
+	local shared = GetConvertedPlayerId(other) ~= GetForLoopIndexA() and IsPlayerAlly(owner, other) and near
+	SetPlayerAllianceBJ(owner, ALLIANCE_SHARED_ADVANCED_CONTROL, shared, other)
+	SetPlayerAllianceBJ(owner, ALLIANCE_SHARED_CONTROL, false, other)
 end
 
 function Trig_PartyActions()
@@ -10173,8 +10179,9 @@ end
 function Trig_LeaveActions()
 	DisplayTimedTextToForce(GetPlayersAll(), 60.00, (udg_PlayerColor[GetConvertedPlayerId(GetTriggerPlayer())] .. (GetPlayerName(GetTriggerPlayer()) .. "|r")) .. " left the game. |cff999999(game complexity will be adjusted)|r")
 	udg_VKSetup[5] = udg_VKSetup[5] - 1
-	ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil), Trig_LeaveFunc003A)
-	DestroyGroup(bj_lastCreatedGroup)
+	local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil)
+	ForGroupBJ(enumGroup, Trig_LeaveFunc003A)
+	DestroyGroup(enumGroup)
 end
 
 function InitTrig_Leave()
@@ -10240,8 +10247,9 @@ function Trig_HealFunc002A()
 end
 
 function Trig_HealActions()
-	ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil), Trig_HealFunc002A)
-	DestroyGroup(bj_lastCreatedGroup)
+	local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil)
+	ForGroupBJ(enumGroup, Trig_HealFunc002A)
+	DestroyGroup(enumGroup)
 end
 
 function InitTrig_Heal()
@@ -10262,8 +10270,9 @@ function Trig_msFunc001A()
 end
 
 function Trig_msActions()
-	ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil), Trig_msFunc001A)
-	DestroyGroup(bj_lastCreatedGroup)
+	local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil)
+	ForGroupBJ(enumGroup, Trig_msFunc001A)
+	DestroyGroup(enumGroup)
 end
 
 function InitTrig_ms()
@@ -10327,16 +10336,23 @@ function InitTrig_roll()
 end
 
 -- Trigger: delete item
-function Trig_delete_itemFunc001Func002A()
-	UnitRemoveItemFromSlotSwapped(S2I(SubStringBJ(GetEventPlayerChatString(), 3, 4)), GetEnumUnit())
-	RemoveItem(GetLastRemovedItem())
-end
-
 function Trig_delete_itemActions()
-	if SubStringBJ(GetEventPlayerChatString(), 2, 3) == "d" then
-		ForGroupBJ(YDWEGetUnitsSelectedAllNull(GetTriggerPlayer()), Trig_delete_itemFunc001Func002A)
-		DestroyGroup(bj_lastCreatedGroup)
+	local command = GetEventPlayerChatString()
+	local slot = S2I(SubString(command, 2, 3))
+	if StringLength(command) ~= 3 or SubString(command, 1, 2) ~= "d" or slot < 1 or slot > bj_MAX_INVENTORY then
+		return
 	end
+	local p = GetTriggerPlayer()
+	local selected = CreateGroup()
+	GroupEnumUnitsSelected(selected, p, nil)
+	ForGroup(selected, function()
+		local u = GetEnumUnit()
+		local it = UnitItemInSlot(u, slot - 1)
+		if GetOwningPlayer(u) == p and it ~= nil then
+			RemoveItem(it)
+		end
+	end)
+	DestroyGroup(selected)
 end
 
 function InitTrig_delete_item()
@@ -12062,7 +12078,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Reward_Item1[udg_Quest_Index[udg_Quest_Number]] = FourCC("I00K")
 	udg_Reward_Item2[udg_Quest_Index[udg_Quest_Number]] = FourCC("I015")
 	udg_Reward_Item3[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01L")
-	udg_Reward_Item4[udg_Quest_Index[udg_RandomNumber]] = FourCC("I02C")
+	udg_Reward_Item4[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02C")
 	udg_Reward_Item5[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01P")
 	udg_Reward_Item6[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01P")
 	-- ---------------------------------------------- Quest 7 --------------------------------------------------
@@ -12083,7 +12099,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Reward_Item1[udg_Quest_Index[udg_Quest_Number]] = FourCC("I00J")
 	udg_Reward_Item2[udg_Quest_Index[udg_Quest_Number]] = FourCC("I00L")
 	udg_Reward_Item3[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01O")
-	udg_Reward_Item4[udg_Quest_Index[udg_RandomNumber]] = FourCC("I00L")
+	udg_Reward_Item4[udg_Quest_Index[udg_Quest_Number]] = FourCC("I00L")
 	-- ---------------------------------------------- Quest 8 --------------------------------------------------
 	udg_Quest_Number = 8
 	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h02D_0001
@@ -12563,8 +12579,9 @@ function Trig_Quest_4_beorn_OldActions()
 				QuestSetCompleted(udg_Quest[udg_Quest_Index[4]], true)
 				QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[4]], true)
 				QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-				ForGroupBJ(YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil), Trig_Quest_4_beorn_OldFunc001Func002Func001Func008A)
-				DestroyGroup(bj_lastCreatedGroup)
+				local enumGroup = YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil)
+				ForGroupBJ(enumGroup, Trig_Quest_4_beorn_OldFunc001Func002Func001Func008A)
+				DestroyGroup(enumGroup)
 				if GetRandomInt(1, 100) <= 70 then
 					udg_Quest_Number = 4
 					udg_TempInt = GetRandomInt(1, 6)
@@ -12945,8 +12962,9 @@ function Trig_Quest_6_beorn_OldActions()
 					AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[7]], "war3mapImported\\QuestYellow0.mdx")
 					udg_Q_Mark[7] = bj_lastCreatedEffect
 				end
-				ForGroupBJ(YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil), Trig_Quest_6_beorn_OldFunc002Func002Func001Func012A)
-				DestroyGroup(bj_lastCreatedGroup)
+				local enumGroup = YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil)
+				ForGroupBJ(enumGroup, Trig_Quest_6_beorn_OldFunc002Func002Func001Func012A)
+				DestroyGroup(enumGroup)
 				if GetRandomInt(1, 100) <= 70 then
 					udg_Quest_Number = 6
 					udg_TempInt = GetRandomInt(1, 6)
@@ -17914,24 +17932,29 @@ end
 function Trig_Teleport_Great_Forest_moveActions()
 	DialogDisplayBJ(false, udg_TeleportDT[1], GetTriggerPlayer())
 	if GetClickedButtonBJ() == udg_TeleportDbT1[1] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc002Func001001002)), Trig_Teleport_Great_Forest_moveFunc002Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc002Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc002Func001A)
+		DestroyGroup(enumGroup)
 	end
 	if GetClickedButtonBJ() == udg_TeleportDbT1[2] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc003Func001001002)), Trig_Teleport_Great_Forest_moveFunc003Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc003Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc003Func001A)
+		DestroyGroup(enumGroup)
 	end
 	if GetClickedButtonBJ() == udg_TeleportDbT1[3] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc004Func001001002)), Trig_Teleport_Great_Forest_moveFunc004Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc004Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc004Func001A)
+		DestroyGroup(enumGroup)
 	end
 	if GetClickedButtonBJ() == udg_TeleportDbT1[4] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc005Func001001002)), Trig_Teleport_Great_Forest_moveFunc005Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc005Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc005Func001A)
+		DestroyGroup(enumGroup)
 	end
 	if GetClickedButtonBJ() == udg_TeleportDbT1[5] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc006Func001001002)), Trig_Teleport_Great_Forest_moveFunc006Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc006Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc006Func001A)
+		DestroyGroup(enumGroup)
 	end
 end
 
@@ -18060,13 +18083,15 @@ end
 function Trig_Teleport_Loading_moveActions()
 	DialogDisplayBJ(false, udg_TeleportDT[3], GetTriggerPlayer())
 	if GetClickedButtonBJ() == udg_TeleportDbT3[1] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc002Func001001002)), Trig_Teleport_Loading_moveFunc002Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc002Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Loading_moveFunc002Func001A)
+		DestroyGroup(enumGroup)
 		SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
 	end
 	if GetClickedButtonBJ() == udg_TeleportDbT3[2] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc003Func001001002)), Trig_Teleport_Loading_moveFunc003Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc003Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Loading_moveFunc003Func001A)
+		DestroyGroup(enumGroup)
 		SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
 	end
 end
@@ -18109,8 +18134,9 @@ end
 function Trig_Teleport_IceHills_moveActions()
 	DialogDisplayBJ(false, udg_TeleportDT[4], GetTriggerPlayer())
 	if GetClickedButtonBJ() == udg_TeleportDbT4[1] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_IceHills_moveFunc002Func001001002)), Trig_Teleport_IceHills_moveFunc002Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_IceHills_moveFunc002Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_IceHills_moveFunc002Func001A)
+		DestroyGroup(enumGroup)
 	end
 end
 
@@ -18552,8 +18578,9 @@ function Trig_Level_up_skill_selectedActions()
 		end
 		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
-	ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Level_up_skill_selectedFunc006001002)), Trig_Level_up_skill_selectedFunc006A)
-	DestroyGroup(bj_lastCreatedGroup)
+	local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Level_up_skill_selectedFunc006001002))
+	ForGroupBJ(enumGroup, Trig_Level_up_skill_selectedFunc006A)
+	DestroyGroup(enumGroup)
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 

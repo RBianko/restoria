@@ -50,8 +50,9 @@ function Trig_HealFunc002A()
 end
 
 function Trig_HealActions()
-	ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil), Trig_HealFunc002A)
-	DestroyGroup(bj_lastCreatedGroup)
+	local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil)
+	ForGroupBJ(enumGroup, Trig_HealFunc002A)
+	DestroyGroup(enumGroup)
 end
 
 function InitTrig_Heal()
@@ -72,8 +73,9 @@ function Trig_msFunc001A()
 end
 
 function Trig_msActions()
-	ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil), Trig_msFunc001A)
-	DestroyGroup(bj_lastCreatedGroup)
+	local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil)
+	ForGroupBJ(enumGroup, Trig_msFunc001A)
+	DestroyGroup(enumGroup)
 end
 
 function InitTrig_ms()

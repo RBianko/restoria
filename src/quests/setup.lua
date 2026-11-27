@@ -186,7 +186,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Reward_Item1[udg_Quest_Index[udg_Quest_Number]] = FourCC("I00K")
 	udg_Reward_Item2[udg_Quest_Index[udg_Quest_Number]] = FourCC("I015")
 	udg_Reward_Item3[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01L")
-	udg_Reward_Item4[udg_Quest_Index[udg_RandomNumber]] = FourCC("I02C")
+	udg_Reward_Item4[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02C")
 	udg_Reward_Item5[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01P")
 	udg_Reward_Item6[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01P")
 	-- ---------------------------------------------- Quest 7 --------------------------------------------------
@@ -207,7 +207,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Reward_Item1[udg_Quest_Index[udg_Quest_Number]] = FourCC("I00J")
 	udg_Reward_Item2[udg_Quest_Index[udg_Quest_Number]] = FourCC("I00L")
 	udg_Reward_Item3[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01O")
-	udg_Reward_Item4[udg_Quest_Index[udg_RandomNumber]] = FourCC("I00L")
+	udg_Reward_Item4[udg_Quest_Index[udg_Quest_Number]] = FourCC("I00L")
 	-- ---------------------------------------------- Quest 8 --------------------------------------------------
 	udg_Quest_Number = 8
 	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h02D_0001

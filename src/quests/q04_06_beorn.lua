@@ -119,8 +119,9 @@ function Trig_Quest_4_beorn_OldActions()
 				QuestSetCompleted(udg_Quest[udg_Quest_Index[4]], true)
 				QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[4]], true)
 				QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-				ForGroupBJ(YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil), Trig_Quest_4_beorn_OldFunc001Func002Func001Func008A)
-				DestroyGroup(bj_lastCreatedGroup)
+				local enumGroup = YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil)
+				ForGroupBJ(enumGroup, Trig_Quest_4_beorn_OldFunc001Func002Func001Func008A)
+				DestroyGroup(enumGroup)
 				if GetRandomInt(1, 100) <= 70 then
 					udg_Quest_Number = 4
 					udg_TempInt = GetRandomInt(1, 6)
@@ -501,8 +502,9 @@ function Trig_Quest_6_beorn_OldActions()
 					AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[7]], "war3mapImported\\QuestYellow0.mdx")
 					udg_Q_Mark[7] = bj_lastCreatedEffect
 				end
-				ForGroupBJ(YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil), Trig_Quest_6_beorn_OldFunc002Func002Func001Func012A)
-				DestroyGroup(bj_lastCreatedGroup)
+				local enumGroup = YDWEGetUnitsInRectMatchingNull(GetPlayableMapRect(), nil)
+				ForGroupBJ(enumGroup, Trig_Quest_6_beorn_OldFunc002Func002Func001Func012A)
+				DestroyGroup(enumGroup)
 				if GetRandomInt(1, 100) <= 70 then
 					udg_Quest_Number = 6
 					udg_TempInt = GetRandomInt(1, 6)

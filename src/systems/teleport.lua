@@ -127,24 +127,29 @@ end
 function Trig_Teleport_Great_Forest_moveActions()
 	DialogDisplayBJ(false, udg_TeleportDT[1], GetTriggerPlayer())
 	if GetClickedButtonBJ() == udg_TeleportDbT1[1] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc002Func001001002)), Trig_Teleport_Great_Forest_moveFunc002Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc002Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc002Func001A)
+		DestroyGroup(enumGroup)
 	end
 	if GetClickedButtonBJ() == udg_TeleportDbT1[2] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc003Func001001002)), Trig_Teleport_Great_Forest_moveFunc003Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc003Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc003Func001A)
+		DestroyGroup(enumGroup)
 	end
 	if GetClickedButtonBJ() == udg_TeleportDbT1[3] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc004Func001001002)), Trig_Teleport_Great_Forest_moveFunc004Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc004Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc004Func001A)
+		DestroyGroup(enumGroup)
 	end
 	if GetClickedButtonBJ() == udg_TeleportDbT1[4] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc005Func001001002)), Trig_Teleport_Great_Forest_moveFunc005Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc005Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc005Func001A)
+		DestroyGroup(enumGroup)
 	end
 	if GetClickedButtonBJ() == udg_TeleportDbT1[5] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc006Func001001002)), Trig_Teleport_Great_Forest_moveFunc006Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc006Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc006Func001A)
+		DestroyGroup(enumGroup)
 	end
 end
 
@@ -273,13 +278,15 @@ end
 function Trig_Teleport_Loading_moveActions()
 	DialogDisplayBJ(false, udg_TeleportDT[3], GetTriggerPlayer())
 	if GetClickedButtonBJ() == udg_TeleportDbT3[1] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc002Func001001002)), Trig_Teleport_Loading_moveFunc002Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc002Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Loading_moveFunc002Func001A)
+		DestroyGroup(enumGroup)
 		SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
 	end
 	if GetClickedButtonBJ() == udg_TeleportDbT3[2] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc003Func001001002)), Trig_Teleport_Loading_moveFunc003Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc003Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_Loading_moveFunc003Func001A)
+		DestroyGroup(enumGroup)
 		SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
 	end
 end
@@ -322,8 +329,9 @@ end
 function Trig_Teleport_IceHills_moveActions()
 	DialogDisplayBJ(false, udg_TeleportDT[4], GetTriggerPlayer())
 	if GetClickedButtonBJ() == udg_TeleportDbT4[1] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_IceHills_moveFunc002Func001001002)), Trig_Teleport_IceHills_moveFunc002Func001A)
-		DestroyGroup(bj_lastCreatedGroup)
+		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_IceHills_moveFunc002Func001001002))
+		ForGroupBJ(enumGroup, Trig_Teleport_IceHills_moveFunc002Func001A)
+		DestroyGroup(enumGroup)
 	end
 end
 

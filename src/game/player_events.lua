@@ -1,12 +1,18 @@
 -- Trigger: Party
 function Trig_PartyFunc001Func001A()
-	if ((GetConvertedPlayerId(GetEnumPlayer()) ~= GetForLoopIndexA()) and (IsPlayerAlly(ConvertedPlayer(GetForLoopIndexA()), GetEnumPlayer()) == true)) and (DistanceBetweenPoints(GetUnitLoc(udg_HeroPlayer[GetForLoopIndexA()]), GetUnitLoc(udg_HeroPlayer[GetConvertedPlayerId(GetEnumPlayer())])) <= 2000.00) then
-		SetPlayerAllianceBJ(ConvertedPlayer(GetForLoopIndexA()), ALLIANCE_SHARED_ADVANCED_CONTROL, true, GetEnumPlayer())
-		SetPlayerAllianceBJ(ConvertedPlayer(GetForLoopIndexA()), ALLIANCE_SHARED_CONTROL, false, GetEnumPlayer())
-	else
-		SetPlayerAllianceBJ(ConvertedPlayer(GetForLoopIndexA()), ALLIANCE_SHARED_ADVANCED_CONTROL, false, GetEnumPlayer())
-		SetPlayerAllianceBJ(ConvertedPlayer(GetForLoopIndexA()), ALLIANCE_SHARED_CONTROL, false, GetEnumPlayer())
+	local owner = ConvertedPlayer(GetForLoopIndexA())
+	local other = GetEnumPlayer()
+	local ownerHero = udg_HeroPlayer[GetForLoopIndexA()]
+	local otherHero = udg_HeroPlayer[GetConvertedPlayerId(other)]
+	local near = false
+	if ownerHero ~= nil and otherHero ~= nil then
+		local dx = GetUnitX(ownerHero) - GetUnitX(otherHero)
+		local dy = GetUnitY(ownerHero) - GetUnitY(otherHero)
+		near = dx * dx + dy * dy <= 2000.00 * 2000.00
 	end
+	local shared = GetConvertedPlayerId(other) ~= GetForLoopIndexA() and IsPlayerAlly(owner, other) and near
+	SetPlayerAllianceBJ(owner, ALLIANCE_SHARED_ADVANCED_CONTROL, shared, other)
+	SetPlayerAllianceBJ(owner, ALLIANCE_SHARED_CONTROL, false, other)
 end
 
 function Trig_PartyActions()
@@ -50,8 +56,9 @@ end
 function Trig_LeaveActions()
 	DisplayTimedTextToForce(GetPlayersAll(), 60.00, (udg_PlayerColor[GetConvertedPlayerId(GetTriggerPlayer())] .. (GetPlayerName(GetTriggerPlayer()) .. "|r")) .. " left the game. |cff999999(game complexity will be adjusted)|r")
 	udg_VKSetup[5] = udg_VKSetup[5] - 1
-	ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil), Trig_LeaveFunc003A)
-	DestroyGroup(bj_lastCreatedGroup)
+	local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil)
+	ForGroupBJ(enumGroup, Trig_LeaveFunc003A)
+	DestroyGroup(enumGroup)
 end
 
 function InitTrig_Leave()

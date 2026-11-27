@@ -16,16 +16,23 @@ function InitTrig_roll()
 end
 
 -- Trigger: delete item
-function Trig_delete_itemFunc001Func002A()
-	UnitRemoveItemFromSlotSwapped(S2I(SubStringBJ(GetEventPlayerChatString(), 3, 4)), GetEnumUnit())
-	RemoveItem(GetLastRemovedItem())
-end
-
 function Trig_delete_itemActions()
-	if SubStringBJ(GetEventPlayerChatString(), 2, 3) == "d" then
-		ForGroupBJ(YDWEGetUnitsSelectedAllNull(GetTriggerPlayer()), Trig_delete_itemFunc001Func002A)
-		DestroyGroup(bj_lastCreatedGroup)
+	local command = GetEventPlayerChatString()
+	local slot = S2I(SubString(command, 2, 3))
+	if StringLength(command) ~= 3 or SubString(command, 1, 2) ~= "d" or slot < 1 or slot > bj_MAX_INVENTORY then
+		return
 	end
+	local p = GetTriggerPlayer()
+	local selected = CreateGroup()
+	GroupEnumUnitsSelected(selected, p, nil)
+	ForGroup(selected, function()
+		local u = GetEnumUnit()
+		local it = UnitItemInSlot(u, slot - 1)
+		if GetOwningPlayer(u) == p and it ~= nil then
+			RemoveItem(it)
+		end
+	end)
+	DestroyGroup(selected)
 end
 
 function InitTrig_delete_item()
