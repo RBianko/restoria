@@ -12555,24 +12555,31 @@ function Trig_Quest_5_beorn_actionConditions()
 end
 
 function Trig_Quest_5_beorn_actionActions()
-	if udg_Quest_Part[udg_Quest_Index[5]] == 1 then
-		udg_Kills_Actual[udg_Quest_Index[5]] = udg_Kills_Actual[udg_Quest_Index[5]] + 1
-		udg_Kills_Message = "|cffffcc00Вы зачаровали|r " .. (I2S(udg_Kills_Actual[udg_Quest_Index[5]]) .. ("/" .. (I2S(udg_Kills_Total[udg_Quest_Index[5]]) .. (" " .. udg_Creep_Name[udg_Quest_Index[5]]))))
-		DisplayTextToForce(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetSpellAbilityUnit())), udg_Kills_Message)
-		TriggerSleepAction(2.00)
-		if udg_Kills_Actual[udg_Quest_Index[5]] >= udg_Kills_Total[udg_Quest_Index[5]] then
-			DestroyEffect(udg_Q_Mark[udg_Quest_Index[5]])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[5]], "war3mapImported\\QuestYellow1.mdx")
-			udg_Q_Mark[udg_Quest_Index[5]] = bj_lastCreatedEffect
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetSpellAbilityUnit())), bj_QUESTMESSAGE_UPDATED, udg_Complete_Quest_Message)
-			QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[5]], true)
-			CreateQuestItemBJ(udg_Quest[udg_Quest_Index[5]], udg_Quest_DescriptionR_End)
-			RemoveItem(GetItemOfTypeFromUnitBJ(GetSpellAbilityUnit(), FourCC("I011")))
-			udg_Quest_Req[udg_Quest_Index[5]] = GetLastCreatedQuestItemBJ()
-			udg_Quest_Part[udg_Quest_Index[5]] = 2
-		end
-		KillUnit(GetSpellTargetUnit())
+	local quest = udg_Quest_Index[5]
+	local caster = GetSpellAbilityUnit()
+	local target = GetSpellTargetUnit()
+	if udg_Quest_Part[quest] ~= 1 then
+		return
 	end
+	udg_Kills_Actual[quest] = udg_Kills_Actual[quest] + 1
+	udg_Kills_Message = "|cffffcc00Вы зачаровали|r " .. I2S(udg_Kills_Actual[quest]) .. "/" .. I2S(udg_Kills_Total[quest]) .. " " .. udg_Creep_Name[quest]
+	local allies = YDWEGetPlayersAlliesNull(GetOwningPlayer(caster))
+	DisplayTextToForce(allies, udg_Kills_Message)
+	TriggerSleepAction(2.00)
+	-- Another cast may have completed the quest during the wait.
+	if udg_Quest_Part[quest] == 1 and udg_Kills_Actual[quest] >= udg_Kills_Total[quest] then
+		DestroyEffect(udg_Q_Mark[quest])
+		AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[quest], "war3mapImported\\QuestYellow1.mdx")
+		udg_Q_Mark[quest] = bj_lastCreatedEffect
+		QuestMessageBJ(allies, bj_QUESTMESSAGE_UPDATED, udg_Complete_Quest_Message)
+		QuestItemSetCompleted(udg_Quest_Req[quest], true)
+		CreateQuestItemBJ(udg_Quest[quest], udg_Quest_DescriptionR_End)
+		RemoveItem(GetItemOfTypeFromUnitBJ(caster, FourCC("I011")))
+		udg_Quest_Req[quest] = GetLastCreatedQuestItemBJ()
+		udg_Quest_Part[quest] = 2
+	end
+	DestroyForce(allies)
+	KillUnit(target)
 end
 
 function InitTrig_Quest_5_beorn_action()
