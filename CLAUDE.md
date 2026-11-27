@@ -3,6 +3,7 @@
 - The editable map is the extracted folder `map/`; open it in wc3-forge via Open Map Folder.
 - The map runs on Lua. `map/war3map.lua` is the hand-maintained script and the single source of map logic; it starts with `-- WC3FORGE_PRESERVE_SCRIPT` so wc3-forge never regenerates it. Edit it directly and check syntax with `luac -p map/war3map.lua`.
 - `map/war3map.wtg` / `war3map.wct` are intentionally empty (the YDWE GUI triggers are gone). Never save the map from World Editor: it would regenerate `war3map.lua` from the empty triggers and wipe all logic.
+- Never let wc3-forge rewrite `map/war3map.w3i` (no `map_info_set`, no Lua conversion): its encoder inlines `TRIGSTR_*` strings and strips their color codes.
 - Edit terrain, objects and placement through the wc3-forge MCP tools; never hand-edit the other binary files in `map/`.
 - Wrap each series of edits in `history_begin_group` / `history_end_group`.
 - After each finished task: `map_save`, then `git commit`.
