@@ -1005,9 +1005,6 @@ gg_trg_GoldCoin = nil
 gg_trg_Set_Setup = nil
 gg_trg_ISS_Initialization = nil
 gg_trg_ISS_System = nil
-gg_trg_CodeGen_Init = nil
-gg_trg_CodeGen_Save = nil
-gg_trg_CodeGen_Load = nil
 gg_trg_Exp_Init = nil
 gg_trg_Exp_onDie_Lisener = nil
 gg_trg_Bound_Setup = nil
@@ -14510,642 +14507,415 @@ function InitTrig_OvoSkills()
 	gg_trg_OvoSkills = CreateTrigger()
 	TriggerAddAction(gg_trg_OvoSkills, Trig_OvoSkillsActions)
 end
---TESH.scrollpos=90
---TESH.alwaysfold=0
-function CodeGen_SaveToDisk(loadcode, filename)
-	PreloadGenClear()
-	PreloadGenStart()
-	Preload(loadcode)
-	PreloadGenEnd(filename)
-	ClearSelection()
-end
+-- Save code codec; pure Lua so it can be tested outside the game.
+SaveCodec = {}
 
-function CodeGen_Init()
-	local i = 1
-	local b = udg_SaveLoad_Base
-	local m = udg_SaveLoad_MaxValue
-	while true do
-		if i >= udg_SaveLoad_MaxValue then break end
-		udg_SaveLoad_Char[i] = SubString(udg_SaveLoad_Alphabet, i, i + 1)
-		i = i + 1
+do
+	local ALPHABET = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	local RADIX = #ALPHABET
+	-- Digits in the lower half end a number, digits in the upper half continue it.
+	local HALF = RADIX // 2
+	local GROUP = 4
+	local MAX_CODE_LENGTH = 400
+	local MASK32 = 0xFFFFFFFF
+	local CHECK_DIGITS = 6
+
+	local digitOf = {}
+	for i = 1, RADIX do
+		digitOf[ALPHABET:sub(i, i)] = i - 1
 	end
-	udg_SaveLoad_Alphabet = SubString(udg_SaveLoad_Alphabet, 0, 1) .. SubString(udg_SaveLoad_Alphabet, m + 1, b)
-	udg_SaveLoad_Base = b - m
-end
 
-function CodeGen_ConvertItem(id)
-	local i = 1
-	while true do
-		if i > udg_SaveLoad_ItemCount then break end
-		if id == udg_SaveLoad_Item[i] then
-			return i
+	local function fnv1a(text, seed)
+		local hash = seed or 0x811C9DC5
+		for i = 1, #text do
+			hash = ((hash ~ text:byte(i)) * 0x01000193) & MASK32
 		end
-		i = i + 1
+		return hash
 	end
-	return 0
-end
 
-function CodeGen_ConvertUnit(id)
-	local i = 1
-	while true do
-		if i > udg_SaveLoad_HeroCount then break end
-		if id == udg_SaveLoad_Hero[i] then
-			return i
+	local function keystream(seed, count)
+		local stream = {}
+		local state = seed
+		for i = 1, count do
+			state = (state * 1103515245 + 12345) & MASK32
+			stream[i] = (state >> 16) % RADIX
 		end
-		i = i + 1
+		return stream
 	end
-	return 0
-end
 
-function CodeGen_Encode(i)
-	local b = 0
-	local s = ""
-	if i <= udg_SaveLoad_Base then
-		return SubString(udg_SaveLoad_Alphabet, i, i + 1)
-	end
-	while true do
-		if i <= 0 then break end
-		b = i - ((R2I(i / udg_SaveLoad_Base)) * udg_SaveLoad_Base)
-		s = SubString(udg_SaveLoad_Alphabet, b, b + 1) .. s
-		i = R2I(i / udg_SaveLoad_Base)
-	end
-	return s
-end
-
-function CodeGen_StrPos(s)
-	local i = 0
-	while true do
-		if i > udg_SaveLoad_Base then break end
-		if s == SubString(udg_SaveLoad_Alphabet, i, i + 1) then
-			return i
+	local function pushNumber(digits, value)
+		local chunk = {}
+		repeat
+			chunk[#chunk + 1] = value % HALF
+			value = value // HALF
+		until value == 0
+		for i = #chunk, 2, -1 do
+			digits[#digits + 1] = chunk[i] + HALF
 		end
-		i = i + 1
+		digits[#digits + 1] = chunk[1]
 	end
-	return -1
-end
 
-function CodeGen_Decode(s)
-	local a = 0
-	while true do
-		-- JASS relied on the op limit to stop this on an empty code; Lua would freeze the game.
-		if StringLength(s) <= 1 then break end
-		a = (a * udg_SaveLoad_Base) + (udg_SaveLoad_Base * CodeGen_StrPos(SubString(s, 0, 1)))
-		s = SubString(s, 1, 99)
+	local function digitsToText(digits)
+		local chars = {}
+		for i = 1, #digits do
+			chars[i] = ALPHABET:sub(digits[i] + 1, digits[i] + 1)
+		end
+		return table.concat(chars)
 	end
-	return a + CodeGen_StrPos(s)
-end
 
-function CodeGen_StringChecksum(in_)
-	local i = 0
-	local l = StringLength(in_)
-	local t = 0
-	local o = 0
-	while true do
-		if i >= l then break end
-		t = CodeGen_Decode(SubString(in_, i, i + 1))
-		o = o + t
-		i = i + 1
+	local function checksumOf(digits, owner)
+		return fnv1a(digitsToText(digits), fnv1a(owner)) % (HALF ^ CHECK_DIGITS)
 	end
-	return o
-end
 
-function CodeGen_Color(char)
-	local i = 0
-	local l = StringLength(udg_SaveLoad_Full)
-	local x = ""
-	while true do
-		if i >= l then break end
-		x = SubString(udg_SaveLoad_Full, i, i + 1)
-		if char == x then
-			if (x == "0") or (S2I(x) > 0) then
-				return (udg_SaveLoad_Number .. char) .. "|r"
-			elseif StringCase(x, false) == x then
-				return (udg_SaveLoad_Lower .. char) .. "|r"
-			elseif StringCase(x, true) == x then
-				return (udg_SaveLoad_Upper .. char) .. "|r"
+	function SaveCodec.encode(values, owner)
+		local digits = {}
+		for i = 1, #values do
+			local v = values[i]
+			assert(math.type(v) == "integer" and v >= 0, "save values must be non-negative integers")
+			pushNumber(digits, v)
+		end
+		local check = math.tointeger(checksumOf(digits, owner))
+		for _ = 1, CHECK_DIGITS do
+			digits[#digits + 1] = check % HALF
+			check = check // HALF
+		end
+		local stream = keystream(fnv1a(owner, 0x2545F491), #digits)
+		for i = 1, #digits do
+			digits[i] = (digits[i] + stream[i]) % RADIX
+		end
+		local text = digitsToText(digits)
+		local grouped = {}
+		for i = 1, #text, GROUP do
+			grouped[#grouped + 1] = text:sub(i, i + GROUP - 1)
+		end
+		return table.concat(grouped, "-")
+	end
+
+	function SaveCodec.decode(code, owner)
+		local text = code:gsub("[%s%-]", "")
+		if #text == 0 then
+			return nil, "empty code"
+		end
+		if #text > MAX_CODE_LENGTH then
+			return nil, "code too long"
+		end
+		local digits = {}
+		for i = 1, #text do
+			local d = digitOf[text:sub(i, i)]
+			if d == nil then
+				return nil, "invalid character '" .. text:sub(i, i) .. "'"
+			end
+			digits[i] = d
+		end
+		if #digits <= CHECK_DIGITS then
+			return nil, "code too short"
+		end
+		local stream = keystream(fnv1a(owner, 0x2545F491), #digits)
+		for i = 1, #digits do
+			digits[i] = (digits[i] - stream[i]) % RADIX
+		end
+		local check = 0
+		for i = #digits, #digits - CHECK_DIGITS + 1, -1 do
+			if digits[i] >= HALF then
+				return nil, "invalid code"
+			end
+			check = check * HALF + digits[i]
+			digits[i] = nil
+		end
+		if check ~= math.tointeger(checksumOf(digits, owner)) then
+			return nil, "invalid code or wrong player name"
+		end
+		local values = {}
+		local value = 0
+		for i = 1, #digits do
+			local d = digits[i]
+			if d >= HALF then
+				value = value * HALF + (d - HALF)
+			else
+				values[#values + 1] = value * HALF + d
+				value = 0
+			end
+			if value > MASK32 then
+				return nil, "invalid code"
 			end
 		end
-		i = i + 1
-	end
-	return char
-end
-
-function CodeGen_Format(s)
-	local i = 0
-	local x = StringLength(s)
-	local j = 1
-	local s2 = ""
-	while true do
-		if i >= x then break end
-		s2 = s2 .. CodeGen_Color(SubString(s, i, i + 1))
-		if (j >= udg_SaveLoad_HyphenSpace) and (i ~= (x - 1)) then
-			j = 0
-			s2 = s2 .. udg_SaveLoad_SeperationChar
+		if digits[#digits] >= HALF then
+			return nil, "invalid code"
 		end
-		j = j + 1
-		i = i + 1
+		return values
 	end
-	return s2
 end
+SaveLoad = {}
 
-function CodeGen_Strip(s)
-	local i = 0
-	local x = StringLength(s)
-	local out = ""
-	local a = ""
-	while true do
-		if i >= x then break end
-		a = SubString(s, i, i + 1)
-		if a ~= udg_SaveLoad_SeperationChar then
-			out = out .. a
-		end
-		i = i + 1
-	end
-	return out
-end
+do
+	local FORMAT_VERSION = 1
+	local SAVE_DIRECTORY = "RestoriaORPG"
+	local HERO_SLOTS = 6
+	local BAGS = 3
+	local BAG_SLOTS = 7
+	local MAX_HERO_LEVEL = 125
+	local MAX_GOLD = 1000000
+	local MAX_CHARGES = 1000
 
--- yeeahh descriptive variables
-function CodeGen_Load(s)
-	local str = CodeGen_Strip(s)
-	local tmp = ""
-	local c = ""
-	local x = 0
-	local i = 1
-	local l = 0
-	local j = 1
-	local f = 0
-	local b = true
-	udg_SaveLoad_Valid = false
-	if udg_SaveLoad_Security then
-		while true do
-			if i > 3 then break end
-			if CodeGen_Decode(SubString(str, 0, i)) == CodeGen_StringChecksum(SubString(str, i, 999)) then
-				udg_SaveLoad_Valid = true
-				str = SubString(str, i, 999)
-				i = 4
-			end
-			i = i + 1
+	-- Append only: a value's position is its number inside save codes.
+	local HERO_TYPES = {
+		"H001", "H004", "H002", "H00K", "H00D", "H00C", "H00B", "H00A",
+		"H00I", "H00L", "H00G", "H00E", "H00H", "H00F", "H00J",
+	}
+	local ITEM_TYPES = {
+		"I00B", "I007", "I00J", "I01L", "I02H", "I008", "I015", "I00K", "I027", "I02M",
+		"I02N", "I01E", "I02B", "I02C", "I01P", "I02G", "I02I", "I000", "I00G", "I00H",
+		"I006", "I009", "I00I", "I028", "I01Q", "I024", "I01R", "I021", "I01O", "I02A",
+		"I012", "I00L", "I00D", "I00F", "I02U", "I00A", "I00C", "I013", "I026", "I014",
+		"I02O", "I02P", "I00U", "I00W", "I001", "I00X", "I00Y", "I00S", "I00Z", "I004",
+		"I00V", "I002", "I003", "I01N", "I02R", "I02V", "I02T", "I02E", "I020", "I01S",
+		"I01T", "I025", "I01M", "I02F", "I01F", "I01I", "I01Y", "I01W", "I01G", "I01J",
+		"I01X", "I023", "I01K", "I016", "I01H", "I01V", "I01U", "I02Q", "I02W", "I02X",
+		"I022", "I01A", "I02S", "I018", "I01B", "I01C", "I01D", "I01Z", "I029", "I02J",
+		"I02K", "I02L", "I031",
+	}
+
+	local heroIds, heroIndex, itemIds, itemIndex = {}, {}, {}, {}
+	local heroSpot, petSpot = {}, {}
+
+	local function buildIndex(codes, ids, index)
+		for i, code in ipairs(codes) do
+			ids[i] = FourCC(code)
+			index[ids[i]] = i
 		end
 	end
-	if not udg_SaveLoad_Valid then
-		udg_SaveLoad_Error = "Invalid Code"
-		return
+
+	local function bindItem(it, owner)
+		local key = GetHandleId(it)
+		SaveBoolean(udg_IB_Hashtable, key, 0, true)
+		SavePlayerHandle(udg_IB_Hashtable, key, 1, owner)
 	end
-	i = 0
-	l = StringLength(str)
-	if udg_SaveLoad_CheckName then
-		c = CodeGen_Encode(CodeGen_StringChecksum(GetPlayerName(GetTriggerPlayer())))
-		i = StringLength(c)
-		if c ~= SubString(str, l - i, i) then
-			udg_SaveLoad_Valid = false
-			udg_SaveLoad_Error = "Wrong username"
+
+	local function isBoundTo(it, owner)
+		local key = GetHandleId(it)
+		return HaveSavedBoolean(udg_IB_Hashtable, key, 0) and LoadPlayerHandle(udg_IB_Hashtable, key, 1) == owner
+	end
+
+	local function pushItem(values, it)
+		local index = it ~= nil and itemIndex[GetItemTypeId(it)] or nil
+		if index == nil then
+			values[#values + 1] = 0
+		else
+			values[#values + 1] = index
+			values[#values + 1] = math.min(GetItemCharges(it), MAX_CHARGES)
+		end
+	end
+
+	local function show(p, duration, text)
+		DisplayTimedTextToPlayer(p, 0, 0, duration, text)
+	end
+
+	local function save(p)
+		local pid = GetConvertedPlayerId(p)
+		local hero = udg_HeroPlayer[pid]
+		local pet = udg_Pet[pid]
+		local heroNumber = hero ~= nil and heroIndex[GetUnitTypeId(hero)] or nil
+		if heroNumber == nil then
+			show(p, 10, "|cffff4040Nothing to save:|r pick a hero first.")
 			return
 		end
-		l = l - i
-	end
-	i = 0
-	while true do
-		if i >= l then break end
-		tmp = SubString(str, i, i + 1)
-		b = true
-		f = 0
-		j = 1
-		while true do
-			if f >= udg_SaveLoad_MaxValue then break end
-			if tmp == udg_SaveLoad_Char[f] then
-				j = f + 2
-				udg_Load[x] = CodeGen_Decode(SubString(str, i + 1, i + j))
-				b = false
-				f = udg_SaveLoad_MaxValue
+		local values = {
+			FORMAT_VERSION,
+			heroNumber,
+			GetHeroLevel(hero),
+			GetHeroXP(hero),
+			math.min(GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD), MAX_GOLD),
+		}
+		for slot = 0, HERO_SLOTS - 1 do
+			local it = UnitItemInSlot(hero, slot)
+			pushItem(values, it)
+			if it ~= nil then
+				bindItem(it, p)
 			end
-			f = f + 1
 		end
-		if b then
-			udg_Load[x] = CodeGen_Decode(tmp)
+		if pet ~= nil then
+			s__Bag_setCurrentBag(pet, 0)
 		end
-		i = i + j
-		x = x + 1
-	end
-	udg_SaveLoad_Valid = true
-end
-
-function CodeGen_Compile()
-	local i = 0
-	local j = 0
-	local out = ""
-	local ln = ""
-	local x = ""
-	while true do
-		if i > udg_SaveCount then break end
-		x = CodeGen_Encode(udg_Save[i])
-		j = StringLength(x)
-		if j > 1 then
-			out = out .. udg_SaveLoad_Char[j - 1]
+		for bag = 0, BAGS - 1 do
+			for slot = 0, BAG_SLOTS - 1 do
+				local it = pet ~= nil and s__Bag_getItem(pet, bag, slot) or nil
+				pushItem(values, it)
+				if it ~= nil then
+					bindItem(it, p)
+				end
+			end
 		end
-		out = out .. x
-		i = i + 1
-	end
-	if udg_SaveLoad_CheckName then
-		out = out .. CodeGen_Encode(CodeGen_StringChecksum(GetPlayerName(GetTriggerPlayer())))
-	end
-	if udg_SaveLoad_Security then
-		out = CodeGen_Encode(CodeGen_StringChecksum(out)) .. out
-	end
-	if udg_SaveLoad_SaveToDisk and (GetLocalPlayer() == GetTriggerPlayer()) then
-		CodeGen_SaveToDisk(out, (udg_SaveLoad_Directory .. "\\") .. udg_SaveLoad_Filename)
-	end
-	return CodeGen_Format(out)
-end
---/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////===========================================================================
--- Trigger: CodeGen Init
-function Trig_CodeGen_InitActions()
-	-- --------------------
-	-- The below options are for saving load codes to the Warcraft III folder.
-	-- You can modify the filename via the SaveLoad_Filename variable within the save trigger.
-	-- --------------------
-	udg_SaveLoad_SaveToDisk = true
-	udg_SaveLoad_Directory = "RestoriaORPG"
-	udg_SaveLoad_Filename = "ORPG"
-	-- --------------------
-	-- Some configurables
-	-- --------------------
-	udg_SaveLoad_Alphabet = "abcdefghkmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ0123456789"
-	udg_SaveLoad_CheckName = true
-	udg_SaveLoad_Security = true
-	udg_SaveLoad_HyphenSpace = 4
-	udg_SaveLoad_SeperationChar = "-"
-	udg_SaveLoad_Lower = "|cffffcc00"
-	udg_SaveLoad_Number = ""
-	udg_SaveLoad_Upper = "|cffffcc00"
-	-- --------------------
-	-- Increase the value if you want to save bigger numbers
-	-- Decrease it if you want to generate a smaller save code but only be able to save smaller values
-	-- It's suggested to not increase it above 7
-	-- --------------------
-	udg_SaveLoad_MaxValue = 7
-	-- --------------------
-	-- Store all the heroes you want to be able to be saved below.
-	-- --------------------
-	udg_SaveLoad_Hero[0] = FourCC("H001")
-	udg_SaveLoad_Hero[1] = FourCC("H004")
-	udg_SaveLoad_Hero[2] = FourCC("H002")
-	udg_SaveLoad_Hero[3] = FourCC("H00K")
-	-- --------------------
-	udg_SaveLoad_Hero[4] = FourCC("H00D")
-	udg_SaveLoad_Hero[5] = FourCC("H00C")
-	udg_SaveLoad_Hero[6] = FourCC("H00B")
-	udg_SaveLoad_Hero[7] = FourCC("H00A")
-	udg_SaveLoad_Hero[8] = FourCC("H00I")
-	udg_SaveLoad_Hero[9] = FourCC("H00L")
-	udg_SaveLoad_Hero[10] = FourCC("H00G")
-	udg_SaveLoad_Hero[11] = FourCC("H00E")
-	udg_SaveLoad_Hero[12] = FourCC("H00H")
-	udg_SaveLoad_Hero[13] = FourCC("H00F")
-	udg_SaveLoad_Hero[14] = FourCC("H00J")
-	-- --------------------
-	udg_SaveLoad_HeroCount = 14
-	-- --------------------
-	udg_SaveLoad_Abilities[0] = FourCC("A00V")
-	udg_SaveLoad_Abilities[1] = FourCC("A012")
-	udg_SaveLoad_Abilities[2] = FourCC("A013")
-	udg_SaveLoad_Abilities[3] = FourCC("A00T")
-	udg_SaveLoad_Abilities[4] = FourCC("A01R")
-	udg_SaveLoad_Abilities[5] = FourCC("A017")
-	udg_SaveLoad_AbilityCount = 5
-	-- --------------------
-	udg_SaveLoad_Item[0] = GetItemTypeId(nil)
-	udg_SaveLoad_Item[1] = FourCC("I00B")
-	udg_SaveLoad_Item[2] = FourCC("I007")
-	udg_SaveLoad_Item[3] = FourCC("I00J")
-	udg_SaveLoad_Item[4] = FourCC("I01L")
-	udg_SaveLoad_Item[5] = FourCC("I02H")
-	udg_SaveLoad_Item[6] = FourCC("I008")
-	udg_SaveLoad_Item[7] = FourCC("I015")
-	udg_SaveLoad_Item[8] = FourCC("I00K")
-	udg_SaveLoad_Item[9] = FourCC("I027")
-	udg_SaveLoad_Item[10] = FourCC("I02M")
-	udg_SaveLoad_Item[11] = FourCC("I02N")
-	udg_SaveLoad_Item[12] = FourCC("I01E")
-	udg_SaveLoad_Item[13] = FourCC("I02B")
-	udg_SaveLoad_Item[14] = FourCC("I02C")
-	udg_SaveLoad_Item[15] = FourCC("I01P")
-	udg_SaveLoad_Item[16] = FourCC("I02G")
-	udg_SaveLoad_Item[17] = FourCC("I02I")
-	udg_SaveLoad_Item[18] = FourCC("I000")
-	udg_SaveLoad_Item[19] = FourCC("I00G")
-	udg_SaveLoad_Item[20] = FourCC("I00H")
-	udg_SaveLoad_Item[21] = FourCC("I006")
-	udg_SaveLoad_Item[22] = FourCC("I009")
-	udg_SaveLoad_Item[23] = FourCC("I00I")
-	udg_SaveLoad_Item[24] = FourCC("I028")
-	udg_SaveLoad_Item[25] = FourCC("I01Q")
-	udg_SaveLoad_Item[26] = FourCC("I024")
-	udg_SaveLoad_Item[27] = FourCC("I01R")
-	udg_SaveLoad_Item[28] = FourCC("I021")
-	udg_SaveLoad_Item[29] = FourCC("I01O")
-	udg_SaveLoad_Item[30] = FourCC("I02A")
-	udg_SaveLoad_Item[31] = FourCC("I012")
-	udg_SaveLoad_Item[32] = FourCC("I00L")
-	udg_SaveLoad_Item[33] = FourCC("I00D")
-	udg_SaveLoad_Item[34] = FourCC("I00F")
-	udg_SaveLoad_Item[35] = FourCC("I02U")
-	udg_SaveLoad_Item[36] = FourCC("I00A")
-	udg_SaveLoad_Item[37] = FourCC("I00C")
-	udg_SaveLoad_Item[38] = FourCC("I013")
-	udg_SaveLoad_Item[39] = FourCC("I026")
-	udg_SaveLoad_Item[40] = FourCC("I014")
-	udg_SaveLoad_Item[41] = FourCC("I02O")
-	udg_SaveLoad_Item[42] = FourCC("I02P")
-	udg_SaveLoad_Item[43] = FourCC("I00U")
-	udg_SaveLoad_Item[44] = FourCC("I00W")
-	udg_SaveLoad_Item[45] = FourCC("I001")
-	udg_SaveLoad_Item[46] = FourCC("I00X")
-	udg_SaveLoad_Item[47] = FourCC("I00Y")
-	udg_SaveLoad_Item[48] = FourCC("I00S")
-	udg_SaveLoad_Item[49] = FourCC("I00Z")
-	udg_SaveLoad_Item[50] = FourCC("I004")
-	udg_SaveLoad_Item[51] = FourCC("I00V")
-	udg_SaveLoad_Item[52] = FourCC("I002")
-	udg_SaveLoad_Item[53] = FourCC("I003")
-	udg_SaveLoad_Item[54] = FourCC("I01N")
-	udg_SaveLoad_Item[55] = FourCC("I02R")
-	udg_SaveLoad_Item[56] = FourCC("I02V")
-	udg_SaveLoad_Item[57] = FourCC("I02T")
-	udg_SaveLoad_Item[58] = FourCC("I02E")
-	udg_SaveLoad_Item[59] = FourCC("I020")
-	udg_SaveLoad_Item[60] = FourCC("I01S")
-	udg_SaveLoad_Item[61] = FourCC("I01T")
-	udg_SaveLoad_Item[62] = FourCC("I025")
-	udg_SaveLoad_Item[63] = FourCC("I01M")
-	udg_SaveLoad_Item[64] = FourCC("I02F")
-	udg_SaveLoad_Item[65] = FourCC("I01F")
-	udg_SaveLoad_Item[66] = FourCC("I01I")
-	udg_SaveLoad_Item[67] = FourCC("I01Y")
-	udg_SaveLoad_Item[68] = FourCC("I01W")
-	udg_SaveLoad_Item[69] = FourCC("I01G")
-	udg_SaveLoad_Item[70] = FourCC("I01J")
-	udg_SaveLoad_Item[71] = FourCC("I01X")
-	udg_SaveLoad_Item[72] = FourCC("I023")
-	udg_SaveLoad_Item[73] = FourCC("I01K")
-	udg_SaveLoad_Item[74] = FourCC("I016")
-	udg_SaveLoad_Item[75] = FourCC("I01H")
-	udg_SaveLoad_Item[76] = FourCC("I01V")
-	udg_SaveLoad_Item[77] = FourCC("I01U")
-	udg_SaveLoad_Item[78] = FourCC("I02Q")
-	udg_SaveLoad_Item[79] = FourCC("I02W")
-	udg_SaveLoad_Item[80] = FourCC("I02X")
-	udg_SaveLoad_Item[81] = FourCC("I022")
-	udg_SaveLoad_Item[82] = FourCC("I01A")
-	udg_SaveLoad_Item[83] = FourCC("I02S")
-	udg_SaveLoad_ItemCount = 83
-	-- --------------------
-	udg_SaveLoad_SpotHero[1] = gg_rct_LoadingAreaRed
-	udg_SaveLoad_SpotPet[1] = gg_rct_LoadingAreaRedPet
-	udg_SaveLoad_SpotHero[2] = gg_rct_LoadingAreaRed_Copy
-	udg_SaveLoad_SpotPet[2] = gg_rct_LoadingAreaRedPet_Copy
-	udg_SaveLoad_SpotHero[3] = gg_rct_LoadingAreaRed_Copy_2
-	udg_SaveLoad_SpotPet[3] = gg_rct_LoadingAreaRedPet_Copy_2
-	udg_SaveLoad_SpotHero[4] = gg_rct_LoadingAreaRed_Copy_3
-	udg_SaveLoad_SpotPet[4] = gg_rct_LoadingAreaRedPet_Copy_3
-	udg_SaveLoad_SpotHero[5] = gg_rct_LoadingAreaRed_Copy_4
-	udg_SaveLoad_SpotPet[5] = gg_rct_LoadingAreaRedPet_Copy_4
-	udg_SaveLoad_SpotHero[6] = gg_rct_LoadingAreaRed_Copy_5
-	udg_SaveLoad_SpotPet[6] = gg_rct_LoadingAreaRedPet_Copy_5
-	udg_SaveLoad_SpotHero[7] = gg_rct_LoadingAreaRed_Copy_6
-	udg_SaveLoad_SpotPet[7] = gg_rct_LoadingAreaRedPet_Copy_6
-	-- --------------------
-	udg_SaveLoad_Full = udg_SaveLoad_Alphabet
-	udg_SaveLoad_Error = ""
-	udg_SaveLoad_Base = StringLength(udg_SaveLoad_Alphabet)
-	udg_SaveLoad_Char[0] = ""
-	udg_Load[0] = 0
-	udg_LoadCount = 0
-	CodeGen_Init()
-end
-
-function InitTrig_CodeGen_Init()
-	gg_trg_CodeGen_Init = CreateTrigger()
-	TriggerAddAction(gg_trg_CodeGen_Init, Trig_CodeGen_InitActions)
-end
-
--- Trigger: CodeGen Save
-function Trig_CodeGen_SaveActions()
-	-- --------------------
-	-- Save players hero.
-	-- --------------------
-	udg_SaveCount = 0
-	udg_Hero = udg_HeroPlayer[GetConvertedPlayerId(GetTriggerPlayer())]
-	udg_TempPet = udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())]
-	udg_Save[udg_SaveCount] = CodeGen_ConvertUnit(GetUnitTypeId(udg_Hero))
-	-- --------------------
-	-- Save heroes level.
-	-- --------------------
-	udg_SaveCount = udg_SaveCount + 1
-	udg_Save[udg_SaveCount] = GetHeroLevel(udg_Hero)
-	-- --------------------
-	-- Save players gold.
-	-- --------------------
-	udg_SaveCount = udg_SaveCount + 1
-	udg_Save[udg_SaveCount] = GetPlayerState(GetTriggerPlayer(), PLAYER_STATE_RESOURCE_GOLD)
-	-- --------------------
-	-- Save heroes items.
-	-- --------------------
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		udg_SaveCount = udg_SaveCount + 1
-		udg_Item = UnitItemInSlotBJ(udg_Hero, GetForLoopIndexA())
-		udg_Save[udg_SaveCount] = CodeGen_ConvertItem(GetItemTypeId(udg_Item))
-		-- BOUND
-		udg_IB_Item = udg_Item
-		udg_IB_Key = GetHandleId(udg_IB_Item)
-		udg_IB_IsOwned = true
-		udg_IB_PlayerOwned = GetTriggerPlayer()
-		SaveBoolean(udg_IB_Hashtable, udg_IB_Key, 0, udg_IB_IsOwned)
-		SavePlayerHandle(udg_IB_Hashtable, udg_IB_Key, 1, udg_IB_PlayerOwned)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
-	end
-	-- --------------------
-	-- Save backpack items.
-	-- --------------------
-	s__Bag_setCurrentBag(udg_TempPet, 0)
-	udg_i = s__Bag_getCurrentBag(udg_TempPet)
-	bj_forLoopAIndex = 0
-	bj_forLoopAIndexEnd = 2
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		-- Loop for Bags
-		udg_Bag = GetForLoopIndexA()
-		bj_forLoopBIndex = 0
-		bj_forLoopBIndexEnd = 6
-		while true do
-			if bj_forLoopBIndex > bj_forLoopBIndexEnd then break end
-			-- Loop for Items in Bag
-			udg_SaveCount = udg_SaveCount + 1
-			udg_Slot = GetForLoopIndexB()
-			udg_Item = LoadItemHandle(Table__ht, s__ItemVector_table[s__InventoryData_item[LoadInteger(Table__ht, s__IntegerVector_table[s__InventoryVector_parent[s__Inventory_inventory[GetUnitUserData(udg_TempPet)]]], udg_Bag)]], udg_Slot)
-			udg_Save[udg_SaveCount] = CodeGen_ConvertItem(GetItemTypeId(udg_Item))
-			-- BOUND
-			udg_IB_Item = udg_Item
-			udg_IB_Key = GetHandleId(udg_IB_Item)
-			udg_IB_IsOwned = true
-			udg_IB_PlayerOwned = GetOwningPlayer(GetTriggerUnit())
-			SaveBoolean(udg_IB_Hashtable, udg_IB_Key, 0, udg_IB_IsOwned)
-			SavePlayerHandle(udg_IB_Hashtable, udg_IB_Key, 1, udg_IB_PlayerOwned)
-			bj_forLoopBIndex = bj_forLoopBIndex + 1
-		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
-	end
-	-- --------------------
-	-- Set the filename for where the loadcode will be stored.
-	-- --------------------
-	udg_SaveLoad_Filename = GetPlayerName(GetTriggerPlayer()) .. (" " .. (" " .. ((GetUnitName(udg_Hero) .. (" (" .. (I2S(GetUnitLevel(udg_Hero)) .. ")"))) .. ".txt")))
-	-- --------------------
-	-- Show Code
-	-- --------------------
-	udg_Code = CodeGen_Compile()
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 60.00, udg_Code)
-end
-
-function InitTrig_CodeGen_Save()
-	gg_trg_CodeGen_Save = CreateTrigger()
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Save, Player(0), "-save", true)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Save, Player(1), "-save", true)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Save, Player(2), "-save", true)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Save, Player(3), "-save", true)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Save, Player(4), "-save", true)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Save, Player(5), "-save", true)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Save, Player(6), "-save", true)
-	TriggerAddAction(gg_trg_CodeGen_Save, Trig_CodeGen_SaveActions)
-end
-
--- Trigger: CodeGen Load
-function Trig_CodeGen_LoadConditions()
-	return StringCase(SubStringBJ(GetEventPlayerChatString(), 1, 6), false) == "-load "
-end
-
-function Trig_CodeGen_LoadFunc010002()
-	RemoveUnit(GetEnumUnit())
-end
-
-function Trig_CodeGen_LoadFunc011A()
-	udg_IB_Item = GetEnumItem()
-	udg_IB_Key = GetHandleId(udg_IB_Item)
-	if HaveSavedBoolean(udg_IB_Hashtable, udg_IB_Key, 0) then
-		udg_IB_PlayerOwned = LoadPlayerHandle(udg_IB_Hashtable, udg_IB_Key, 1)
-		if GetTriggerPlayer() == udg_IB_PlayerOwned then
-			RemoveItem(GetEnumItem())
+		local code = SaveCodec.encode(values, GetPlayerName(p))
+		show(p, 60, "|cffffcc00Your save code:|r " .. code)
+		if GetLocalPlayer() == p then
+			PreloadGenClear()
+			PreloadGenStart()
+			Preload(code)
+			PreloadGenEnd(SAVE_DIRECTORY .. "\\" .. GetPlayerName(p) .. "  " .. GetUnitName(hero) .. " (" .. I2S(GetHeroLevel(hero)) .. ").txt")
 		end
 	end
-end
 
-function Trig_CodeGen_LoadActions()
-	-- --------------------
-	-- Check if load is valid
-	-- --------------------
-	udg_Code = SubStringBJ(GetEventPlayerChatString(), 7, 999)
-	CodeGen_Load(udg_Code)
-	if udg_SaveLoad_Valid == false then
-		DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 10.00, udg_SaveLoad_Error)
-		return
-	end
-	-- --------------------
-	udg_LoadCount = 0
-	ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), nil), Trig_CodeGen_LoadFunc010002)
-	EnumItemsInRectBJ(GetPlayableMapRect(), Trig_CodeGen_LoadFunc011A)
-	-- --------------------
-	-- We being with loading the hero first (because that's what we saved first).
-	-- --------------------
-	CreateNUnitsAtLoc(1, udg_SaveLoad_Hero[udg_Load[udg_LoadCount]], GetTriggerPlayer(), GetRectCenter(udg_SaveLoad_SpotHero[GetConvertedPlayerId(GetTriggerPlayer())]), bj_UNIT_FACING)
-	udg_Hero = GetLastCreatedUnit()
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetTriggerPlayer())
-	udg_HeroPlayer[GetConvertedPlayerId(GetTriggerPlayer())] = GetLastCreatedUnit()
-	udg_PetHero[GetConvertedPlayerId(GetTriggerPlayer())] = GetLastCreatedUnit()
-	PanCameraToTimedLocForPlayer(GetTriggerPlayer(), GetUnitLoc(GetLastCreatedUnit()), 0.10)
-	-- --------------------
-	-- Load heroes level
-	-- --------------------
-	udg_LoadCount = udg_LoadCount + 1
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = udg_Load[udg_LoadCount] - 1
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		SetHeroLevelBJ(udg_Hero, GetHeroLevel(udg_Hero) + 1, false)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
-	end
-	-- Create pet
-	CreateNUnitsAtLoc(1, FourCC("U002"), GetTriggerPlayer(), GetRectCenter(udg_SaveLoad_SpotPet[GetConvertedPlayerId(GetTriggerPlayer())]), bj_UNIT_FACING)
-	SetHeroLevelBJ(GetLastCreatedUnit(), GetHeroLevel(udg_Hero) + 5, false)
-	SuspendHeroXPBJ(false, GetLastCreatedUnit())
-	udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())] = GetLastCreatedUnit()
-	udg_TempPet = GetLastCreatedUnit()
-	udg_DPet = GetLastCreatedUnit()
-	s__Bag_setBagAmount(udg_DPet, 2)
-	udg_i = s__Bag_getCurrentBag(udg_DPet)
-	udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer()) - 1] = 1
-	-- --------------------
-	-- Load players gold
-	-- --------------------
-	udg_LoadCount = udg_LoadCount + 1
-	SetPlayerStateBJ(GetTriggerPlayer(), PLAYER_STATE_RESOURCE_GOLD, udg_Load[udg_LoadCount])
-	-- --------------------
-	-- Hero items
-	-- --------------------
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 6
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		udg_LoadCount = udg_LoadCount + 1
-		CreateItemLoc(udg_SaveLoad_Item[udg_Load[udg_LoadCount]], GetRectCenter(udg_SaveLoad_SpotHero[GetConvertedPlayerId(GetTriggerPlayer())]))
-		-- BOUND
-		udg_IB_Item = GetLastCreatedItem()
-		udg_IB_Key = GetHandleId(udg_IB_Item)
-		udg_IB_IsOwned = true
-		udg_IB_PlayerOwned = GetTriggerPlayer()
-		SaveBoolean(udg_IB_Hashtable, udg_IB_Key, 0, udg_IB_IsOwned)
-		SavePlayerHandle(udg_IB_Hashtable, udg_IB_Key, 1, udg_IB_PlayerOwned)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
-	end
-	-- --------------------
-	-- Load backpack
-	-- --------------------
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 3
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		-- Loop for Bags
-		udg_Bag = GetForLoopIndexA()
-		bj_forLoopBIndex = 1
-		bj_forLoopBIndexEnd = 7
-		while true do
-			if bj_forLoopBIndex > bj_forLoopBIndexEnd then break end
-			udg_LoadCount = udg_LoadCount + 1
-			CreateItemLoc(udg_SaveLoad_Item[udg_Load[udg_LoadCount]], GetRectCenter(udg_SaveLoad_SpotPet[GetConvertedPlayerId(GetTriggerPlayer())]))
-			-- BOUND
-			udg_IB_Item = GetLastCreatedItem()
-			udg_IB_Key = GetHandleId(udg_IB_Item)
-			udg_IB_IsOwned = true
-			udg_IB_PlayerOwned = GetTriggerPlayer()
-			SaveBoolean(udg_IB_Hashtable, udg_IB_Key, 0, udg_IB_IsOwned)
-			SavePlayerHandle(udg_IB_Hashtable, udg_IB_Key, 1, udg_IB_PlayerOwned)
-			bj_forLoopBIndex = bj_forLoopBIndex + 1
+	local function parse(values)
+		local pos = 0
+		local function nextValue()
+			pos = pos + 1
+			return values[pos]
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
-	end
-end
+		local function readItem()
+			local index = nextValue()
+			if index == nil or index > #itemIds then
+				return nil, "unknown item"
+			end
+			if index == 0 then
+				return false
+			end
+			local charges = nextValue()
+			if charges == nil or charges > MAX_CHARGES then
+				return nil, "bad item charges"
+			end
+			return {id = itemIds[index], charges = charges}
+		end
 
-function InitTrig_CodeGen_Load()
-	gg_trg_CodeGen_Load = CreateTrigger()
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Load, Player(0), "-load ", false)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Load, Player(1), "-load ", false)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Load, Player(2), "-load ", false)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Load, Player(3), "-load ", false)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Load, Player(4), "-load ", false)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Load, Player(5), "-load ", false)
-	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Load, Player(6), "-load ", false)
-	TriggerAddCondition(gg_trg_CodeGen_Load, Condition(Trig_CodeGen_LoadConditions))
-	TriggerAddAction(gg_trg_CodeGen_Load, Trig_CodeGen_LoadActions)
+		if nextValue() ~= FORMAT_VERSION then
+			return nil, "code from another map version"
+		end
+		local data = {
+			hero = heroIds[nextValue() or 0],
+			level = nextValue(),
+			xp = nextValue(),
+			gold = nextValue(),
+			heroItems = {},
+			bagItems = {},
+		}
+		if data.hero == nil or data.level == nil or data.level < 1 or data.level > MAX_HERO_LEVEL or data.xp == nil or data.gold == nil or data.gold > MAX_GOLD then
+			return nil, "invalid code"
+		end
+		for slot = 1, HERO_SLOTS do
+			local item, err = readItem()
+			if item == nil then
+				return nil, err
+			end
+			data.heroItems[slot] = item
+		end
+		for slot = 1, BAGS * BAG_SLOTS do
+			local item, err = readItem()
+			if item == nil then
+				return nil, err
+			end
+			data.bagItems[slot] = item
+		end
+		if pos ~= #values then
+			return nil, "invalid code"
+		end
+		return data
+	end
+
+	local function spawnItems(items, rect, owner)
+		local x, y = GetRectCenterX(rect), GetRectCenterY(rect)
+		for _, item in ipairs(items) do
+			if item then
+				local it = CreateItem(item.id, x, y)
+				if item.charges > 0 then
+					SetItemCharges(it, item.charges)
+				end
+				bindItem(it, owner)
+			end
+		end
+	end
+
+	local function load(p, code)
+		local values, err = SaveCodec.decode(code, GetPlayerName(p))
+		local data
+		if values ~= nil then
+			data, err = parse(values)
+		end
+		if data == nil then
+			show(p, 10, "|cffff4040Load failed:|r " .. err)
+			return
+		end
+
+		local pid = GetConvertedPlayerId(p)
+		local owned = CreateGroup()
+		GroupEnumUnitsOfPlayer(owned, p, nil)
+		ForGroup(owned, function()
+			RemoveUnit(GetEnumUnit())
+		end)
+		DestroyGroup(owned)
+		EnumItemsInRect(GetPlayableMapRect(), nil, function()
+			if isBoundTo(GetEnumItem(), p) then
+				RemoveItem(GetEnumItem())
+			end
+		end)
+
+		local spot = heroSpot[pid]
+		local hero = CreateUnit(p, data.hero, GetRectCenterX(spot), GetRectCenterY(spot), bj_UNIT_FACING)
+		udg_Hero = hero
+		udg_HeroPlayer[pid] = hero
+		udg_PetHero[pid] = hero
+		SelectUnitForPlayerSingle(hero, p)
+		if GetLocalPlayer() == p then
+			PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0.10)
+		end
+		-- One level at a time so level-up triggers (skill requirements) fire for every level.
+		while GetHeroLevel(hero) < data.level do
+			SetHeroLevel(hero, GetHeroLevel(hero) + 1, false)
+		end
+		if data.xp > GetHeroXP(hero) then
+			SetHeroXP(hero, data.xp, false)
+		end
+
+		local pspot = petSpot[pid]
+		local pet = CreateUnit(p, FourCC("U002"), GetRectCenterX(pspot), GetRectCenterY(pspot), bj_UNIT_FACING)
+		SetHeroLevel(pet, GetHeroLevel(hero) + 5, false)
+		SuspendHeroXP(pet, true)
+		udg_Pet[pid] = pet
+		udg_TempPet = pet
+		udg_DPet = pet
+		s__Bag_setBagAmount(pet, 2)
+		udg_i = s__Bag_getCurrentBag(pet)
+		udg_PetShow[pid - 1] = 1
+
+		SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, data.gold)
+		spawnItems(data.heroItems, spot, p)
+		spawnItems(data.bagItems, pspot, p)
+	end
+
+	function InitSaveLoad()
+		buildIndex(HERO_TYPES, heroIds, heroIndex)
+		buildIndex(ITEM_TYPES, itemIds, itemIndex)
+		heroSpot = {
+			gg_rct_LoadingAreaRed, gg_rct_LoadingAreaRed_Copy, gg_rct_LoadingAreaRed_Copy_2, gg_rct_LoadingAreaRed_Copy_3,
+			gg_rct_LoadingAreaRed_Copy_4, gg_rct_LoadingAreaRed_Copy_5, gg_rct_LoadingAreaRed_Copy_6,
+		}
+		petSpot = {
+			gg_rct_LoadingAreaRedPet, gg_rct_LoadingAreaRedPet_Copy, gg_rct_LoadingAreaRedPet_Copy_2, gg_rct_LoadingAreaRedPet_Copy_3,
+			gg_rct_LoadingAreaRedPet_Copy_4, gg_rct_LoadingAreaRedPet_Copy_5, gg_rct_LoadingAreaRedPet_Copy_6,
+		}
+
+		udg_SaveLoad_Abilities[0] = FourCC("A00V")
+		udg_SaveLoad_Abilities[1] = FourCC("A012")
+		udg_SaveLoad_Abilities[2] = FourCC("A013")
+		udg_SaveLoad_Abilities[3] = FourCC("A00T")
+		udg_SaveLoad_Abilities[4] = FourCC("A01R")
+		udg_SaveLoad_Abilities[5] = FourCC("A017")
+		udg_SaveLoad_AbilityCount = 5
+
+		local saveTrigger = CreateTrigger()
+		local loadTrigger = CreateTrigger()
+		for i = 0, 6 do
+			TriggerRegisterPlayerChatEvent(saveTrigger, Player(i), "-save", true)
+			TriggerRegisterPlayerChatEvent(loadTrigger, Player(i), "-load ", false)
+		end
+		TriggerAddAction(saveTrigger, function()
+			save(GetTriggerPlayer())
+		end)
+		TriggerAddAction(loadTrigger, function()
+			local message = GetEventPlayerChatString()
+			if StringCase(SubString(message, 0, 6), false) == "-load " then
+				load(GetTriggerPlayer(), SubString(message, 6, StringLength(message)))
+			end
+		end)
+	end
 end
 -- Trigger: Inventory
 --TESH.scrollpos=0
@@ -18430,9 +18200,7 @@ function InitCustomTriggers()
 	InitTrig_Set_Setup()
 	InitTrig_ISS_Initialization()
 	InitTrig_ISS_System()
-	InitTrig_CodeGen_Init()
-	InitTrig_CodeGen_Save()
-	InitTrig_CodeGen_Load()
+	InitSaveLoad()
 	InitTrig_Exp_Init()
 	InitTrig_Exp_onDie_Lisener()
 	InitTrig_Bound_Setup()
@@ -18514,7 +18282,6 @@ function RunInitializationTriggers()
 	ConditionalTriggerExecute(gg_trg_IDSetup)
 	ConditionalTriggerExecute(gg_trg_Set_Setup)
 	ConditionalTriggerExecute(gg_trg_ISS_Initialization)
-	ConditionalTriggerExecute(gg_trg_CodeGen_Init)
 	ConditionalTriggerExecute(gg_trg_Exp_Init)
 	ConditionalTriggerExecute(gg_trg_Bound_Setup)
 	ConditionalTriggerExecute(gg_trg_Items_Hero_Classes)

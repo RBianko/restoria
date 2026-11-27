@@ -154,8 +154,8 @@ unit the player selected (`PK_TestCommandsUnit[pid]`).
 - UnitDex: enter-world filter assigns custom value = index, adds leave-detect ability `A04T`;
   removal is detected through the `undefend` order (852056). Handlers: `UnitDex__IndexTrig[0|1]`
   conditions; `s__UnitDex_Unit[i]`, `s__UnitDex_LastIndex`. Inventory and FullInventory hook deindex.
-- Unit Event (`libs/unit_event.lua`) only boots when `udg_UnitIndexEvent == 1` fires, which never
-  happens (no GUI Unit Indexer in the map), so `InitDeathEvent` never runs; `udg_DEvAbility` would be `A002`.
+- Unit Event was removed: it waited for a GUI Unit Indexer the map does not have and was configured with `A002` (Lightning Shield (item) in this map).
+- Unit custom value is owned by UnitDex alone; the PK damage engine keeps its own index in `PKG_DE_IndexOf[unit]`.
 
 ### Inventory, Bag, FullInventory
 - Struct id = unit custom value (`GetUnitUserData(u)`). `s__Inventory_inventory[this]` -> vector of

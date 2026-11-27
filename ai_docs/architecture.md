@@ -17,14 +17,15 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | Undefined globals and dangling `ExecuteFunc("name")` against the WC3 API list in `tools/api/wc3_globals.txt` | `tools/lint.py` (run by build) |
 | Prove a pure refactor equivalent | `tools/compare_scripts.py old.lua new.lua` |
 | Map an in-game error line back to `src/` | `tools/where.py` |
+| Plain-Lua tests of engine-independent code (variable events, safe callbacks, save codec and save/load flow with mocked natives) | `tests/run.sh` |
 
 ## Directory map (`src/`)
 | Path | Contents | Doc |
 | --- | --- | --- |
-| `core/` | Hand-written runtime fixes for Lua mode: variable-event shim, pcall-guarded callbacks with in-game error reporting, boolexpr cache, safe `StartTimerBJ`, deferred library handles, `UnitAlive`, hero ATK/ARM helpers | `systems/libs.md` |
+| `core/` | Hand-written runtime fixes for Lua mode: `DEV_MODE` switch, variable-event shim, pcall-guarded callbacks with in-game error reporting, boolexpr cache, safe `StartTimerBJ`, deferred library handles, `UnitAlive`, hero ATK/ARM helpers, `CountHeroesInArena` | `systems/libs.md` |
 | `globals/gui_variables.lua` | All `udg_*` GUI variables (declared nil/defaults; `InitGlobals` fills them) | — |
 | `generated/` | Machine output; do not hand-edit except to fix a real bug: `gg_*` handle variables, JassHelper globals and struct init, `InitGlobals`, preplaced units/items/destructables/regions, unit drop tables | — |
-| `libs/` | vJASS libraries: YDWE helpers and YDWE save/load hashtables, PK framework (custom stats, damage engine, test commands, map init), Table, TimerUtils, UnitDex, Inventory/Bag/FullInventory, ItemRecipe, OrderIds/OrderType, PlayerUtils, VectorT, event registration helpers, Unit Event | `systems/libs.md` |
+| `libs/` | vJASS libraries: YDWE helpers and YDWE save/load hashtables, PK framework (custom stats, damage engine, test commands, map init), Table, TimerUtils, UnitDex, Inventory/Bag/FullInventory, ItemRecipe, OrderIds/OrderType, PlayerUtils, VectorT, event registration helpers | `systems/libs.md` |
 | `world/` | Weather, ambient effects | `systems/quests_and_world.md` |
 | `game/` | Intro and info board, multiboard, difficulty, player events | `systems/quests_and_world.md` |
 | `commands/` | Chat commands (owner `-aloha` set, player commands, `-atk` debug) | `systems/heroes.md` |

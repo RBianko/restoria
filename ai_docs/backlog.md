@@ -5,7 +5,6 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Breaks gameplay or multiplayer
 | # | Issue | Where | Doc |
 | --- | --- | --- | --- |
-| 5 | Save/load: value 51 encodes to an empty string and shifts every later field; a length is passed where `SubString` expects an end index; on save, bag items get bound to a nil owner and become unpickable; checksums rely on 32-bit overflow (Lua) | `systems/save_load/*`, `systems/equipment.lua` | game_systems (full spec) |
 
 ## Wrong values or broken features
 | # | Issue | Where | Doc |
@@ -21,6 +20,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 - `PKG_DE_DmgEvTimer` / `PKG_DE_DamageEventAOEGroup` are never created (nil, as `null` in the original).
 
 ## Fixed during the refactor
+- Save/load rewritten (`systems/save_load/`): new tamper-proof, name-bound code format with version and 32-bit-safe checksum, saves XP inside the level and item charges, includes the items the old list missed, binds bag items to the right player, and validates every loaded value.
 - Deleted the 8 `Quest * Old` triggers, which were disabled at init and never enabled.
 - `-clear` clears only the caller's chat; profession errors go to the player who walked in.
 - Repeatable quests 8, 10 and 11 replace their F9 quest log entry instead of adding a new one each cycle.

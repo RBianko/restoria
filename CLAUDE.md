@@ -9,6 +9,7 @@
 
 ## Script workflow
 - After editing `src/`: `python3 tools/build.py`. It syntax-checks with `luac` and fails on names nothing defines or `ExecuteFunc` targets that do not exist (`tools/lint.py`).
+- Engine-independent logic has plain-Lua tests in `tests/` (`tests/run.sh`, needs `brew install lua`); run them after touching `src/core/` or save/load.
 - A new module must be listed in `src/build_order.txt`; a new trigger's `InitTrig_*` must be called from `src/main/trigger_init.lua`.
 - Pure refactors (moving or regrouping code) must be proven with `python3 tools/compare_scripts.py <old war3map.lua> <new war3map.lua>`: equivalent up to comments, function order and dependency-safe root statement order.
 - Do not create handles (CreateTrigger, CreateGroup, InitHashtable, ...) or register events at file root; do it inside a function called from `main`.

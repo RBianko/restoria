@@ -77,99 +77,16 @@ Every one of these fires for every pickup, including `UnitAddItem` done by the b
 - Set Setup disables the 4 tooltip abilities for all players (`SetPlayerAbilityAvailableBJ(false, …)`), intent unclear.
 - Stacks are counted per pickup event, not per distinct item type (two copies of one piece = 2 stacks).
 
-## Save / Load (`save_load/`) — full spec
+## Save / Load (`save_load/`)
 
-Not related to `libs/ydwe/save_load_system.lua` (that one only provides YDWE `YDHT`/`YDLOC` hashtable helpers).
+Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/save_codec_test.lua`, `tests/save_load_test.lua`.
 
-### Configuration (CodeGen Init, `triggers.lua:3-166`)
-
-| Global | Value |
-|---|---|
-| `udg_SaveLoad_Alphabet` (raw) | `abcdefghkmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ0123456789` (58 chars) |
-| `udg_SaveLoad_MaxValue` | 7 |
-| `udg_SaveLoad_CheckName`, `udg_SaveLoad_Security`, `udg_SaveLoad_SaveToDisk` | true |
-| `udg_SaveLoad_HyphenSpace` / `udg_SaveLoad_SeperationChar` | 4 / `-` |
-| `udg_SaveLoad_Lower` = `udg_SaveLoad_Upper` / `udg_SaveLoad_Number` | `|cffffcc00` / `""` |
-| `udg_SaveLoad_Directory` | `RestoriaORPG` |
-| `udg_SaveLoad_Hero[0..14]` | H001 Man, H004 Orc, H002 Elf, H00K Elfie, H00D Battle Druid, H00C Bard, H00B Berserk, H00A Knight, H00I Archer, H00L Cursed, H00G Druid, H00E Enchantress, H00H Mage, H00F Shaman, H00J Warlock; `HeroCount=14` |
-| `udg_SaveLoad_Item[0..83]` | `[0]=0` (no item), 83 rawcodes, `ItemCount=83`. **The index is the save format**: reordering/inserting breaks old codes |
-| `udg_SaveLoad_Abilities[0..5]` | A00V A012 A013 A00T A01R A017 — not saved; only used by skill_leveling |
-| `udg_SaveLoad_SpotHero[1..7]` / `SpotPet[1..7]` | `gg_rct_LoadingAreaRed*` / `gg_rct_LoadingAreaRedPet*` |
-
-`CodeGen_Init` (`codegen.lua:11-22`) then derives:
-- `udg_SaveLoad_Char[1..6] = "b","c","d","e","f","g"` (length markers), `Char[0] = ""`.
-- `udg_SaveLoad_Alphabet = "a" .. raw[8..57]` = `akmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ0123456789`;
-  `udg_SaveLoad_Base = 58 - 7 = 51`. Raw `h` (index 7) is dropped from both sets. `udg_SaveLoad_Full` keeps the raw alphabet (only for coloring).
-
-Items referenced by systems but **not** in the save list (lost on save): I018 Elixir Mp, I01B/I01C/I01D/I01Z recipes,
-I029 Gold Coin, I02J/I02K/I02L trophies, I031 Starweave Scepter.
-
-### What is saved (`-save`, exact match, players 0..6; `triggers.lua:174-251`)
-
-`udg_Save[0..30]`, `udg_SaveCount = 30`:
-
-| Index | Value |
-|---|---|
-| 0 | `CodeGen_ConvertUnit(hero type)`: loop `i=1..14`, else 0. Hero `udg_HeroPlayer[pid]` |
-| 1 | `GetHeroLevel(hero)` |
-| 2 | player gold |
-| 3..9 | hero slots 1..7 via `UnitItemInSlotBJ`: `CodeGen_ConvertItem(typeId)` (loop `1..83`, else 0). Slot 7 is out of range → always 0 |
-| 10..30 | pet `udg_Pet[pid]` bags 0..2 × slots 0..6: `LoadItemHandle(Table__ht, …Inventory arrays…, slot)` (same expression as `s__Bag_getItem`) |
-
-Not saved: XP inside the level, skill levels (spellbook upgrades), stats/tomes, item charges, quests, profession data
-other than the hero unit type, pet level (recomputed as hero level + 5).
-Side effects of saving: `s__Bag_setCurrentBag(pet, 0)` switches the pet to bag 0; every hero item is bound to the saver
-(`udg_IB_Hashtable`), every bag item is bound to `GetOwningPlayer(GetTriggerUnit())` = nil in a chat event (see Suspicious).
-Filename: `"<name>  <GetUnitName(hero)> (<level>).txt"` under `RestoriaORPG\`.
-
-### Encoding (`CodeGen_Compile`, `codegen.lua:219-245`)
-
-1. For each `udg_Save[i]`, `i = 0..SaveCount`: `x = CodeGen_Encode(v)`.
-   - `Encode(v)`: if `v <= Base` return `Alphabet[v]` (1 char, `SubString(A, v, v+1)`); else big-endian base-51 digits
-     (`b = v - (v/51)*51`, `v = v/51`; JASS integer division, Lua uses `R2I(v / 51)`).
-   - If `len(x) > 1` prepend `Char[len-1]` (`b`=2 digits … `g`=7 digits). 1-digit values have no marker.
-     Markers never collide with digits because `b..g` were removed from the alphabet.
-2. If CheckName: append `Encode(StringChecksum(GetPlayerName(GetTriggerPlayer())))` (no marker).
-3. If Security: prepend `Encode(StringChecksum(out))` (no marker, 1..3 chars).
-4. `StringChecksum(s)` = Σ over bytes of `Decode(byte)` = Σ `StrPos(byte)`; `StrPos` = index in the 51-char alphabet,
-   **-1 for any byte not in it** (markers `b..g`, `h i j l I`, punctuation, UTF-8 bytes). Order-insensitive sum.
-5. Disk: only for the saving player (`GetLocalPlayer() == GetTriggerPlayer()`): `PreloadGenClear/Start; Preload(code); PreloadGenEnd(path)`; `ClearSelection()`.
-6. Display: `CodeGen_Format` inserts `-` after every 4 chars and wraps each letter in `|cffffcc00…|r`, digits in `…|r`.
-   Shown 60 s to the player only.
-
-Worked example (Python model of the code): values `[10, 20, 1234, 1, 0×27]`, name `Player` (checksum 49 → `8`):
-`mv` + `u E bJu k aaaa…a` + `8` = `mvuEbJukaaaaaaaaaaaaaaaaaaaaaaaaaaa8` (36 chars; `mv` = checksum prefix).
-
-### Decoding (`-load <code>`, `CodeGen_Load` `codegen.lua:155-217`; trigger `triggers.lua:266-378`)
-
-Condition: lowercase of chars 1..6 == `"-load "`. Code = chat chars 7..999.
-1. `Strip` removes `-` only. Code is case-sensitive.
-2. Security: for `i = 1..3`, accept if `Decode(str[0:i]) == StringChecksum(str[i:])`; first match wins, prefix stripped. Else "Invalid Code".
-3. CheckName: `c = Encode(checksum(name))`; compares `c` with `SubString(str, l - len(c), len(c))` (see Suspicious #3); mismatch → "Wrong username". Then `l -= len(c)`.
-4. Token loop: char in `Char[1..6]` → next `f+1` chars are one base-51 number (`Decode`), else the single char is a value. Results in `udg_Load[0..]`.
-   `Decode(s)` = standard base-51 big-endian with `StrPos` digits.
-5. Apply (`triggers.lua:285-378`): `RemoveUnit` every unit of the player; `RemoveItem` every ground item bound to the player;
-   create `udg_SaveLoad_Hero[Load[0]]` at `SpotHero[pid]` → `udg_HeroPlayer[pid]`, `udg_PetHero[pid]`;
-   raise level one by one `Load[1]-1` times (`SetHeroLevelBJ`, fires level events);
-   create pet `U002` at `SpotPet[pid]`, level hero+5, `s__Bag_setBagAmount(pet, 2)`, `udg_Pet[pid]`, `udg_PetShow[pid-1]=1`;
-   gold = `Load[2]`; **hero items read from `Load[3..8]` (6 values)**, bag items from `Load[9..29]` (21 values).
-   All items are created on the ground at the rect centers (not put into inventory/bags) and bound to the player.
-
-### Places that depend on 32-bit / JASS-specific semantics
-
-| Where | Semantics relied on |
-|---|---|
-| `codegen.lua:56-58` | JASS `i / Base` is integer division; Lua replaced with `R2I(i / Base)` (float). Exact for 0 ≤ i < 2^53. |
-| `codegen.lua:52` | `SubString(A, i, i+1)` with `i == Base` (51) returns `""`; with `i < 0` behaviour of the native (unverified). Both reachable: value 51 and negative name checksums. |
-| `codegen.lua:79` | `a*51 + 51*pos` overflows int32 for 6-7 digit tokens (> 2^31-1); JASS wraps, Lua 5.3 64-bit does not. Valid codes never exceed 6 digits (51^5 < 2^31 < 51^6), crafted ones can. Result is then passed to natives (`SetPlayerState`, `CreateItemLoc` index). |
-| `codegen.lua:67,72` | `StrPos` returns `-1` for unknown bytes, and `51` for `""` (loop goes to `i <= Base`, `SubString(A,51,52)==""`). Checksums can be negative. |
-| `codegen.lua:186` | `SubString(str, start, end)` with `end < start`; load works only if the native returns the tail `str[start:]` (unverified). |
-| `codegen.lua:78-81` | `Decode("")` never terminates; in JASS the op limit kills the thread, Lua has no op limit (unverified for this runtime). |
-| `triggers.lua:313` | Level loop bound comes from the code; JASS op limit capped absurd values, Lua does not. |
-| Byte-based `SubString`/`StringLength` | Player-name checksum is over UTF-8 bytes, each non-alphabet byte = -1. |
-
-A rewrite that must accept old codes has to reproduce: the 51-char alphabet, markers `b..g`, the -1/51 `StrPos` quirks,
-the item/hero index tables, the 31-value layout and the name/security checksums exactly.
+- `codec.lua` (`SaveCodec.encode(values, owner)` / `SaveCodec.decode(code, owner)`): pure Lua. A list of non-negative integers becomes a code over a 56-char alphabet without look-alikes (`l I O 0 1`). Each number is variable length: lower-half digits end a number, upper-half digits continue it. Six check digits hold a 32-bit FNV-1a checksum of the payload seeded with the player name (all arithmetic masked to 32 bits), then every digit is shifted by an LCG keystream seeded from the name. Codes are grouped by 4 with `-`; spaces and `-` are ignored on input. Decoding never loops unbounded and rejects foreign characters, codes over 400 chars, wrong checksums and dangling continuation digits.
+- `save_load.lua` (`InitSaveLoad`, called from `main/trigger_init.lua`): `-save` / `-load <code>` for players 1–7.
+- Format version 1, in order: version, hero number, hero level, hero total XP, gold, then 6 hero slots and 3 pet bags × 7 slots; each slot is `0` (empty) or `item number, charges`. Hero and item numbers are positions in `HERO_TYPES` / `ITEM_TYPES`: append new entries at the end, never reorder. Bump `FORMAT_VERSION` when the layout changes.
+- Save binds every saved item to the saving player (`udg_IB_Hashtable`, see Equipment) and writes the code to `RestoriaORPG\<name>  <hero> (<level>).txt` for that player only.
+- Load validates ranges (level 1–125, gold ≤ 1,000,000, charges ≤ 1000, known hero/item numbers, exact length), removes the player's units and the ground items bound to them, creates the hero at `LoadingAreaRed*` and levels it one level at a time (so level-up triggers fire) before restoring XP, creates the pet `U002` at hero level + 5 with 2 bags, sets gold, and drops the saved items, bound to the player, at the hero and pet spots.
+- Not saved: skill levels, stats from tomes, quest progress, professions beyond the hero type.
 
 ## Experience and gold (`exp_gold.lua`)
 
