@@ -44,8 +44,58 @@ do
 		list[#list + 1] = {trig = trig, op = op, limit = limit}
 	end
 end
+PRIMARY_ATTRIBUTE_DAMAGE = 0.5
+
+function UnitPrimaryAttributeDamage(u)
+	if not IsUnitType(u, UNIT_TYPE_HERO) then return 0.0 end
+	local primary = BlzGetUnitIntegerField(u, UNIT_IF_PRIMARY_ATTRIBUTE)
+	local value = 0
+	if primary == 1 then value = GetHeroStr(u, true)
+	elseif primary == 2 then value = GetHeroInt(u, true)
+	elseif primary == 3 then value = GetHeroAgi(u, true) end
+	return value * PRIMARY_ATTRIBUTE_DAMAGE
+end
+
+function UnitBonusAttackDamage(u)
+	local bonus = 0
+	local i = 0
+	while true do
+		local ability = BlzGetUnitAbilityByIndex(u, i)
+		if ability == nil then break end
+		local level = GetUnitAbilityLevel(u, BlzGetAbilityId(ability))
+		if level > 0 then
+			bonus = bonus + BlzGetAbilityIntegerLevelField(ability, ABILITY_ILF_ATTACK_BONUS, level - 1)
+		end
+		i = i + 1
+	end
+	return bonus
+end
+
 function UnitAverageAttackDamage(u)
-	return BlzGetUnitBaseDamage(u, 0) + BlzGetUnitDiceNumber(u, 0) * (BlzGetUnitDiceSides(u, 0) + 1) / 2.0
+	return BlzGetUnitBaseDamage(u, 0) + BlzGetUnitDiceNumber(u, 0) * (BlzGetUnitDiceSides(u, 0) + 1) / 2.0 + UnitPrimaryAttributeDamage(u) + UnitBonusAttackDamage(u)
+end
+
+function InitAtkDebugCommand()
+	local trig = CreateTrigger()
+	for i = 0, bj_MAX_PLAYERS - 1 do
+		TriggerRegisterPlayerChatEvent(trig, Player(i), "-atk", true)
+	end
+	TriggerAddAction(trig, function()
+		local p = GetTriggerPlayer()
+		local g = CreateGroup()
+		GroupEnumUnitsSelected(g, p, nil)
+		ForGroup(g, function()
+			local u = GetEnumUnit()
+			DisplayTimedTextToPlayer(p, 0, 0, 30, GetUnitName(u)
+				.. ": base " .. BlzGetUnitBaseDamage(u, 0)
+				.. " dice " .. BlzGetUnitDiceNumber(u, 0) .. "d" .. BlzGetUnitDiceSides(u, 0)
+				.. " primary " .. R2S(UnitPrimaryAttributeDamage(u))
+				.. " bonus " .. UnitBonusAttackDamage(u)
+				.. " = ATK " .. R2S(UnitAverageAttackDamage(u))
+				.. " | ARM " .. R2S(BlzGetUnitArmor(u)))
+		end)
+		DestroyGroup(g)
+	end)
 end
 if not UnitAlive then
 	function UnitAlive(u)
@@ -20853,6 +20903,7 @@ function main()
 	ExecuteFunc("YDTriggerSaveLoadSystem___Init")
 	ExecuteFunc("PK_MapInit")
 	InitGlobals()
+	InitAtkDebugCommand()
 	InitCustomTriggers()
 	RunInitializationTriggers()
 end
