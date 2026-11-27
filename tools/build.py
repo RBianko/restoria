@@ -7,6 +7,8 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+from lint import find_problems
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 ORDER = SRC / "build_order.txt"
@@ -80,6 +82,10 @@ def main():
         sys.exit(1)
     text = build(entries)
     if not luac_check(text):
+        sys.exit(1)
+    problems = find_problems(text)
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
         sys.exit(1)
 
     if args.check:
