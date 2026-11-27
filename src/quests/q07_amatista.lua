@@ -1,8 +1,6 @@
---===========================================================================
 -- Trigger: Quest 7 Amatista
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_7_AmatistaConditions()
 	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[6]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02K")) == true)) or (udg_Quest_Part[udg_Quest_Index[7]] >= 1))
 end
@@ -86,7 +84,6 @@ function Trig_Quest_7_AmatistaActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_7_Amatista()
 	gg_trg_Quest_7_Amatista = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_7_Amatista, 150.00, gg_unit_h02A_0101)
@@ -94,11 +91,9 @@ function InitTrig_Quest_7_Amatista()
 	TriggerAddAction(gg_trg_Quest_7_Amatista, Trig_Quest_7_AmatistaActions)
 end
 
---===========================================================================
 -- Trigger: Quest 7 Amatista Old
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_7_Amatista_OldFunc001Func002Func001Func008A()
 	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[7]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[7] - 10)) then
 		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[7]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
@@ -162,11 +157,9 @@ function Trig_Quest_7_Amatista_OldActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_7_Amatista_Old()
 	gg_trg_Quest_7_Amatista_Old = CreateTrigger()
 	DisableTrigger(gg_trg_Quest_7_Amatista_Old)
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_7_Amatista_Old, 150.00, gg_unit_h02A_0101)
 	TriggerAddAction(gg_trg_Quest_7_Amatista_Old, Trig_Quest_7_Amatista_OldActions)
 end
-

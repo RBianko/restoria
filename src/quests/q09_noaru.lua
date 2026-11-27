@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Quest 9 Noaru prt 1
---===========================================================================
 function Trig_Quest_9_Noaru_prt_1Conditions()
 	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[7]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02J")) == true)) or (udg_Quest_Part[udg_Quest_Index[9]] >= 1))
 end
@@ -89,7 +87,6 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_9_Noaru_prt_1()
 	gg_trg_Quest_9_Noaru_prt_1 = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_9_Noaru_prt_1, 150.00, gg_unit_h02A_0101)
@@ -97,9 +94,7 @@ function InitTrig_Quest_9_Noaru_prt_1()
 	TriggerAddAction(gg_trg_Quest_9_Noaru_prt_1, Trig_Quest_9_Noaru_prt_1Actions)
 end
 
---===========================================================================
 -- Trigger: Quest 9 Noaru prt 1 Old
---===========================================================================
 function Trig_Quest_9_Noaru_prt_1_OldFunc001Func002Func001Func008A()
 	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[9]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[9] - 10)) then
 		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[9]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
@@ -174,7 +169,6 @@ function Trig_Quest_9_Noaru_prt_1_OldActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_9_Noaru_prt_1_Old()
 	gg_trg_Quest_9_Noaru_prt_1_Old = CreateTrigger()
 	DisableTrigger(gg_trg_Quest_9_Noaru_prt_1_Old)
@@ -182,9 +176,7 @@ function InitTrig_Quest_9_Noaru_prt_1_Old()
 	TriggerAddAction(gg_trg_Quest_9_Noaru_prt_1_Old, Trig_Quest_9_Noaru_prt_1_OldActions)
 end
 
---===========================================================================
 -- Trigger: Quest 9 Noaru prt 2
---===========================================================================
 function Trig_Quest_9_Noaru_prt_2Actions()
 	if (IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (udg_Quest_Part[udg_Quest_Index[9]] == 1) then
 		if GetHeroLevel(GetEnteringUnit()) <= 35 then
@@ -201,18 +193,15 @@ function Trig_Quest_9_Noaru_prt_2Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_9_Noaru_prt_2()
 	gg_trg_Quest_9_Noaru_prt_2 = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_9_Noaru_prt_2, 150.00, gg_unit_h01Q_0026)
 	TriggerAddAction(gg_trg_Quest_9_Noaru_prt_2, Trig_Quest_9_Noaru_prt_2Actions)
 end
 
---===========================================================================
 -- Trigger: Quest 9 Noaru prt 3
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_9_Noaru_prt_3Actions()
 	if (IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (udg_Quest_Part[udg_Quest_Index[9]] == 2) then
 		if GetHeroLevel(GetEnteringUnit()) <= 35 then
@@ -229,10 +218,8 @@ function Trig_Quest_9_Noaru_prt_3Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_9_Noaru_prt_3()
 	gg_trg_Quest_9_Noaru_prt_3 = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_9_Noaru_prt_3, 150.00, gg_unit_h009_0164)
 	TriggerAddAction(gg_trg_Quest_9_Noaru_prt_3, Trig_Quest_9_Noaru_prt_3Actions)
 end
-

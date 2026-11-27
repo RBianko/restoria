@@ -1,8 +1,3 @@
---***************************************************************************
---*
---*  Items
---*
---***************************************************************************
 function CreateAllItems()
 	local itemID = 0
 	CreateItem(FourCC("I003"), 889.7, 5076.1)
@@ -28,4 +23,3 @@ function CreateAllItems()
 	CreateItem(FourCC("gold"), -757.1, 1684.5)
 	CreateItem(FourCC("oflg"), 21046.7, -9355.3)
 end
-

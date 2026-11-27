@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Padshii 1 skill
---===========================================================================
 function Trig_Padshii_1_skillConditions()
 	return GetSpellAbilityId() == FourCC("A04J")
 end
@@ -15,7 +13,6 @@ function Trig_Padshii_1_skillActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Padshii_1_skill()
 	gg_trg_Padshii_1_skill = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Padshii_1_skill, EVENT_PLAYER_UNIT_SPELL_EFFECT)
@@ -23,9 +20,7 @@ function InitTrig_Padshii_1_skill()
 	TriggerAddAction(gg_trg_Padshii_1_skill, Trig_Padshii_1_skillActions)
 end
 
---===========================================================================
 -- Trigger: Padshii 2 skill animation
---===========================================================================
 function Trig_Padshii_2_skill_animationConditions()
 	return (GetSpellAbilityId() == FourCC("A04M")) and (GetSpellAbilityId() == FourCC("A04N"))
 end
@@ -34,7 +29,6 @@ function Trig_Padshii_2_skill_animationActions()
 	SetUnitAnimation(GetTriggerUnit(), "stand channel")
 end
 
---===========================================================================
 function InitTrig_Padshii_2_skill_animation()
 	gg_trg_Padshii_2_skill_animation = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Padshii_2_skill_animation, EVENT_PLAYER_UNIT_SPELL_CAST)
@@ -42,9 +36,7 @@ function InitTrig_Padshii_2_skill_animation()
 	TriggerAddAction(gg_trg_Padshii_2_skill_animation, Trig_Padshii_2_skill_animationActions)
 end
 
---===========================================================================
 -- Trigger: Padshii 2 skill stance
---===========================================================================
 function Trig_Padshii_2_skill_stanceConditions()
 	return GetUnitTypeId(GetTriggerUnit()) == FourCC("H000")
 end
@@ -66,7 +58,6 @@ function Trig_Padshii_2_skill_stanceActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Padshii_2_skill_stance()
 	gg_trg_Padshii_2_skill_stance = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Padshii_2_skill_stance, EVENT_PLAYER_UNIT_SPELL_FINISH)
@@ -74,9 +65,7 @@ function InitTrig_Padshii_2_skill_stance()
 	TriggerAddAction(gg_trg_Padshii_2_skill_stance, Trig_Padshii_2_skill_stanceActions)
 end
 
---===========================================================================
 -- Trigger: Padshii 2 skill attack
---===========================================================================
 function Trig_Padshii_2_skill_attackConditions()
 	return (GetUnitTypeId(udg_GDD_DamageSource) == FourCC("H000")) and (udg_GDD_Damage > 0.00)
 end
@@ -97,7 +86,6 @@ function Trig_Padshii_2_skill_attackActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Padshii_2_skill_attack()
 	gg_trg_Padshii_2_skill_attack = CreateTrigger()
 	TriggerRegisterVariableEvent(gg_trg_Padshii_2_skill_attack, "udg_GDD_Event", EQUAL, 0)
@@ -105,9 +93,7 @@ function InitTrig_Padshii_2_skill_attack()
 	TriggerAddAction(gg_trg_Padshii_2_skill_attack, Trig_Padshii_2_skill_attackActions)
 end
 
---===========================================================================
 -- Trigger: Padshii 3 skill animation
---===========================================================================
 function Trig_Padshii_3_skill_animationConditions()
 	return GetSpellAbilityId() == FourCC("A04U")
 end
@@ -116,7 +102,6 @@ function Trig_Padshii_3_skill_animationActions()
 	SetUnitAnimation(GetTriggerUnit(), "Victory")
 end
 
---===========================================================================
 function InitTrig_Padshii_3_skill_animation()
 	gg_trg_Padshii_3_skill_animation = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Padshii_3_skill_animation, EVENT_PLAYER_UNIT_SPELL_CAST)
@@ -124,9 +109,7 @@ function InitTrig_Padshii_3_skill_animation()
 	TriggerAddAction(gg_trg_Padshii_3_skill_animation, Trig_Padshii_3_skill_animationActions)
 end
 
---===========================================================================
 -- Trigger: Padshii 3 skill add
---===========================================================================
 function Trig_Padshii_3_skill_addConditions()
 	return (GetSpellAbilityId() == FourCC("A04U")) and (GetUnitAbilityLevelSwapped(FourCC("A04M"), GetTriggerUnit()) >= 1)
 end
@@ -141,7 +124,6 @@ function Trig_Padshii_3_skill_addActions()
 	UnitRemoveAbilityBJ(FourCC("A04S"), GetSpellTargetUnit())
 end
 
---===========================================================================
 function InitTrig_Padshii_3_skill_add()
 	gg_trg_Padshii_3_skill_add = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Padshii_3_skill_add, EVENT_PLAYER_UNIT_SPELL_EFFECT)
@@ -149,9 +131,7 @@ function InitTrig_Padshii_3_skill_add()
 	TriggerAddAction(gg_trg_Padshii_3_skill_add, Trig_Padshii_3_skill_addActions)
 end
 
---===========================================================================
 -- Trigger: Padshii 3 skill add2
---===========================================================================
 function Trig_Padshii_3_skill_add2Conditions()
 	return (GetSpellAbilityId() == FourCC("A04U")) and (GetUnitAbilityLevelSwapped(FourCC("A04N"), GetTriggerUnit()) >= 1)
 end
@@ -166,11 +146,9 @@ function Trig_Padshii_3_skill_add2Actions()
 	UnitRemoveAbilityBJ(FourCC("A04R"), GetSpellTargetUnit())
 end
 
---===========================================================================
 function InitTrig_Padshii_3_skill_add2()
 	gg_trg_Padshii_3_skill_add2 = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Padshii_3_skill_add2, EVENT_PLAYER_UNIT_SPELL_EFFECT)
 	TriggerAddCondition(gg_trg_Padshii_3_skill_add2, Condition(Trig_Padshii_3_skill_add2Conditions))
 	TriggerAddAction(gg_trg_Padshii_3_skill_add2, Trig_Padshii_3_skill_add2Actions)
 end
-

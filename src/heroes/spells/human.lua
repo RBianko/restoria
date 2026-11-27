@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Human0 Stunning blow
---===========================================================================
 function Trig_Human0_Stunning_blowConditions()
 	return GetSpellAbilityId() == FourCC("A005")
 end
@@ -27,11 +25,9 @@ function Trig_Human0_Stunning_blowActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_Human0_Stunning_blow()
 	gg_trg_Human0_Stunning_blow = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Human0_Stunning_blow, EVENT_PLAYER_UNIT_SPELL_EFFECT)
 	TriggerAddCondition(gg_trg_Human0_Stunning_blow, Condition(Trig_Human0_Stunning_blowConditions))
 	TriggerAddAction(gg_trg_Human0_Stunning_blow, Trig_Human0_Stunning_blowActions)
 end
-

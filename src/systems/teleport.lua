@@ -1,6 +1,5 @@
 --But you may use a few functions within the system to your pleasing >:D
 -- Trigger: Teleport Init
---===========================================================================
 function Trig_Teleport_InitActions()
 	DialogClear(udg_TeleportDT[1])
 	DialogClear(udg_TeleportDT[2])
@@ -46,16 +45,13 @@ function Trig_Teleport_InitActions()
 	udg_TeleportDbT4[9] = GetLastCreatedButtonBJ()
 end
 
---===========================================================================
 function InitTrig_Teleport_Init()
 	gg_trg_Teleport_Init = CreateTrigger()
 	TriggerRegisterTimerEventSingle(gg_trg_Teleport_Init, 0.00)
 	TriggerAddAction(gg_trg_Teleport_Init, Trig_Teleport_InitActions)
 end
 
---===========================================================================
 -- Trigger: Teleport Great Forest dialog
---===========================================================================
 function Trig_Teleport_Great_Forest_dialogConditions()
 	return GetEnteringUnit() == udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))]
 end
@@ -65,7 +61,6 @@ function Trig_Teleport_Great_Forest_dialogActions()
 	DialogDisplayBJ(true, udg_TeleportDT[1], GetOwningPlayer(GetEnteringUnit()))
 end
 
---===========================================================================
 function InitTrig_Teleport_Great_Forest_dialog()
 	gg_trg_Teleport_Great_Forest_dialog = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Teleport_Great_Forest_dialog, gg_rct_TeleportT1)
@@ -73,9 +68,7 @@ function InitTrig_Teleport_Great_Forest_dialog()
 	TriggerAddAction(gg_trg_Teleport_Great_Forest_dialog, Trig_Teleport_Great_Forest_dialogActions)
 end
 
---===========================================================================
 -- Trigger: Teleport Great Forest move
---===========================================================================
 function Trig_Teleport_Great_Forest_moveFunc002Func001001002()
 	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
 end
@@ -155,16 +148,13 @@ function Trig_Teleport_Great_Forest_moveActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Teleport_Great_Forest_move()
 	gg_trg_Teleport_Great_Forest_move = CreateTrigger()
 	TriggerRegisterDialogEvent(gg_trg_Teleport_Great_Forest_move, udg_TeleportDT[1])
 	TriggerAddAction(gg_trg_Teleport_Great_Forest_move, Trig_Teleport_Great_Forest_moveActions)
 end
 
---===========================================================================
 -- Trigger: Teleport Middlestone dialog
---===========================================================================
 function Trig_Teleport_Middlestone_dialogConditions()
 	return GetEnteringUnit() == udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))]
 end
@@ -174,7 +164,6 @@ function Trig_Teleport_Middlestone_dialogActions()
 	DialogDisplayBJ(true, udg_TeleportDT[2], GetOwningPlayer(GetEnteringUnit()))
 end
 
---===========================================================================
 function InitTrig_Teleport_Middlestone_dialog()
 	gg_trg_Teleport_Middlestone_dialog = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Teleport_Middlestone_dialog, gg_rct_TeleportT2)
@@ -182,9 +171,7 @@ function InitTrig_Teleport_Middlestone_dialog()
 	TriggerAddAction(gg_trg_Teleport_Middlestone_dialog, Trig_Teleport_Middlestone_dialogActions)
 end
 
---===========================================================================
 -- Trigger: Teleport Middlestone move
---===========================================================================
 function Trig_Teleport_Middlestone_moveFunc002Func001001002()
 	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
 end
@@ -231,16 +218,13 @@ function Trig_Teleport_Middlestone_moveActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Teleport_Middlestone_move()
 	gg_trg_Teleport_Middlestone_move = CreateTrigger()
 	TriggerRegisterDialogEvent(gg_trg_Teleport_Middlestone_move, udg_TeleportDT[2])
 	TriggerAddAction(gg_trg_Teleport_Middlestone_move, Trig_Teleport_Middlestone_moveActions)
 end
 
---===========================================================================
 -- Trigger: Teleport Loading dialog
---===========================================================================
 function Trig_Teleport_Loading_dialogConditions()
 	return GetEnteringUnit() == udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))]
 end
@@ -250,7 +234,6 @@ function Trig_Teleport_Loading_dialogActions()
 	DialogDisplayBJ(true, udg_TeleportDT[3], GetOwningPlayer(GetEnteringUnit()))
 end
 
---===========================================================================
 function InitTrig_Teleport_Loading_dialog()
 	gg_trg_Teleport_Loading_dialog = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Teleport_Loading_dialog, gg_rct_Rect_010)
@@ -264,9 +247,7 @@ function InitTrig_Teleport_Loading_dialog()
 	TriggerAddAction(gg_trg_Teleport_Loading_dialog, Trig_Teleport_Loading_dialogActions)
 end
 
---===========================================================================
 -- Trigger: Teleport Loading move
---===========================================================================
 function Trig_Teleport_Loading_moveFunc002Func001001002()
 	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
 end
@@ -303,16 +284,13 @@ function Trig_Teleport_Loading_moveActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Teleport_Loading_move()
 	gg_trg_Teleport_Loading_move = CreateTrigger()
 	TriggerRegisterDialogEvent(gg_trg_Teleport_Loading_move, udg_TeleportDT[3])
 	TriggerAddAction(gg_trg_Teleport_Loading_move, Trig_Teleport_Loading_moveActions)
 end
 
---===========================================================================
 -- Trigger: Teleport IceHills dialog
---===========================================================================
 function Trig_Teleport_IceHills_dialogConditions()
 	return GetEnteringUnit() == udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))]
 end
@@ -322,7 +300,6 @@ function Trig_Teleport_IceHills_dialogActions()
 	DialogDisplayBJ(true, udg_TeleportDT[4], GetOwningPlayer(GetEnteringUnit()))
 end
 
---===========================================================================
 function InitTrig_Teleport_IceHills_dialog()
 	gg_trg_Teleport_IceHills_dialog = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Teleport_IceHills_dialog, gg_rct_Rect_083)
@@ -330,9 +307,7 @@ function InitTrig_Teleport_IceHills_dialog()
 	TriggerAddAction(gg_trg_Teleport_IceHills_dialog, Trig_Teleport_IceHills_dialogActions)
 end
 
---===========================================================================
 -- Trigger: Teleport IceHills move
---===========================================================================
 function Trig_Teleport_IceHills_moveFunc002Func001001002()
 	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
 end
@@ -352,10 +327,8 @@ function Trig_Teleport_IceHills_moveActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Teleport_IceHills_move()
 	gg_trg_Teleport_IceHills_move = CreateTrigger()
 	TriggerRegisterDialogEvent(gg_trg_Teleport_IceHills_move, udg_TeleportDT[4])
 	TriggerAddAction(gg_trg_Teleport_IceHills_move, Trig_Teleport_IceHills_moveActions)
 end
-

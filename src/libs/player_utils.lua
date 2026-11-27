@@ -1,4 +1,28 @@
---library PlayerUtils:
+PlayerUtils__AUTO_COLOR_UNITS = true
+PlayerUtils__ARRAY_LOOKUP = false
+PlayerUtils__HOOK_SAFETY = false
+FORCE_PLAYING = CreateForce()
+PlayerUtils__Name = __jarray("")
+PlayerUtils__Hex = __jarray("")
+PlayerUtils__OriginalHex = __jarray("")
+PlayerUtils__CurrentColor = {}
+s__User_NULL = 15
+s__User_handle = {}
+s__User_id = __jarray(0)
+s__User_next = __jarray(0)
+s__User_prev = __jarray(0)
+s__User_originalName = __jarray("")
+s__User_isPlaying = __jarray(false)
+s__User_first = 0
+s__User_last = 0
+s__User_Local = nil
+s__User_LocalId = 0
+s__User_AmountPlaying = 0
+s__User_Color = {}
+s__User_ENUM_GROUP = CreateGroup()
+s__User_PlayingPlayer = __jarray(0)
+s__User_PlayingPlayerIndex = __jarray(0)
+
 -- similar to Player(#)
 function s__User_fromIndex(i)
 	return i
@@ -134,6 +158,3 @@ function s__User_PlayerUtils__PlayerUtilsInit___onInit()
 	end
 	TriggerAddCondition(t, Filter(s__User_onLeave))
 end
-
---===========================================================================
---library PlayerUtils ends

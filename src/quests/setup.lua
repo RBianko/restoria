@@ -1,8 +1,6 @@
---===========================================================================
 -- Trigger: Setup System
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Setup_SystemActions()
 	-- total number of existing quests using this system.
 	udg_Number_Total_Quest = 11
@@ -26,16 +24,13 @@ function Trig_Setup_SystemActions()
 	ConditionalTriggerExecute(gg_trg_Setup_Quests_QMarks)
 end
 
---===========================================================================
 function InitTrig_Setup_System()
 	gg_trg_Setup_System = CreateTrigger()
 	TriggerRegisterTimerEventSingle(gg_trg_Setup_System, 2.00)
 	TriggerAddAction(gg_trg_Setup_System, Trig_Setup_SystemActions)
 end
 
---===========================================================================
 -- Trigger: Setup Quests QMarks
---===========================================================================
 function Trig_Setup_Quests_QMarksActions()
 	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h02I_0246, "war3mapImported\\QuestYellow0.mdx")
 	udg_Q_Mark[udg_Quest_Index[1]] = bj_lastCreatedEffect
@@ -53,18 +48,15 @@ function Trig_Setup_Quests_QMarksActions()
 	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h029_0757, "war3mapImported\\QuestYellow0_Portrait.mdx")
 end
 
---===========================================================================
 function InitTrig_Setup_Quests_QMarks()
 	gg_trg_Setup_Quests_QMarks = CreateTrigger()
 	DisableTrigger(gg_trg_Setup_Quests_QMarks)
 	TriggerAddAction(gg_trg_Setup_Quests_QMarks, Trig_Setup_Quests_QMarksActions)
 end
 
---===========================================================================
 -- Trigger: Setup Quests 1 to 10
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Setup_Quests_1_to_10Actions()
 	-- ---------------------------------------------- Quest 1 --------------------------------------------------
 	udg_Quest_Number = 1
@@ -278,18 +270,15 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Reward_Item6[udg_Quest_Index[udg_Quest_Number]] = FourCC("I025")
 end
 
---===========================================================================
 function InitTrig_Setup_Quests_1_to_10()
 	gg_trg_Setup_Quests_1_to_10 = CreateTrigger()
 	DisableTrigger(gg_trg_Setup_Quests_1_to_10)
 	TriggerAddAction(gg_trg_Setup_Quests_1_to_10, Trig_Setup_Quests_1_to_10Actions)
 end
 
---===========================================================================
 -- Trigger: Setup Quests 11 to 20
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Setup_Quests_11_to_20Actions()
 	-- ---------------------------------------------- Quest 11 --------------------------------------------------
 	udg_Quest_Number = 11
@@ -338,10 +327,8 @@ function Trig_Setup_Quests_11_to_20Actions()
 	udg_Charges_Item6[udg_Quest_Index[udg_Quest_Number]] = 0
 end
 
---===========================================================================
 function InitTrig_Setup_Quests_11_to_20()
 	gg_trg_Setup_Quests_11_to_20 = CreateTrigger()
 	DisableTrigger(gg_trg_Setup_Quests_11_to_20)
 	TriggerAddAction(gg_trg_Setup_Quests_11_to_20, Trig_Setup_Quests_11_to_20Actions)
 end
-

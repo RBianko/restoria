@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: AmatistaInstEnter
---===========================================================================
 function Trig_AmatistaInstEnterConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetEnteringUnit()) ~= FourCC("U002"))
 end
@@ -15,7 +13,6 @@ function Trig_AmatistaInstEnterActions()
 	end
 end
 
---===========================================================================
 function InitTrig_AmatistaInstEnter()
 	gg_trg_AmatistaInstEnter = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_AmatistaInstEnter, gg_rct_AmatistaEnter)
@@ -23,9 +20,7 @@ function InitTrig_AmatistaInstEnter()
 	TriggerAddAction(gg_trg_AmatistaInstEnter, Trig_AmatistaInstEnterActions)
 end
 
---===========================================================================
 -- Trigger: AmatistaInst EVADE
---===========================================================================
 function Trig_AmatistaInst_EVADEFunc003Func015A()
 	if (GetUnitTypeId(GetEnumUnit()) == FourCC("n014")) or (GetUnitTypeId(GetEnumUnit()) == FourCC("n015")) then
 		RemoveUnit(GetEnumUnit())
@@ -53,15 +48,12 @@ function Trig_AmatistaInst_EVADEActions()
 	end
 end
 
---===========================================================================
 function InitTrig_AmatistaInst_EVADE()
 	gg_trg_AmatistaInst_EVADE = CreateTrigger()
 	TriggerAddAction(gg_trg_AmatistaInst_EVADE, Trig_AmatistaInst_EVADEActions)
 end
 
---===========================================================================
 -- Trigger: AmatistaInst onLeave
---===========================================================================
 function Trig_AmatistaInst_onLeaveConditions()
 	return ((IsUnitType(GetLeavingUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetLeavingUnit()) ~= FourCC("U002"))) and (GetPlayerController(GetOwningPlayer(GetTriggerUnit())) == MAP_CONTROL_USER)
 end
@@ -70,7 +62,6 @@ function Trig_AmatistaInst_onLeaveActions()
 	TriggerExecute(gg_trg_AmatistaInst_EVADE)
 end
 
---===========================================================================
 function InitTrig_AmatistaInst_onLeave()
 	gg_trg_AmatistaInst_onLeave = CreateTrigger()
 	YDWETriggerRegisterLeaveRectSimpleNull(gg_trg_AmatistaInst_onLeave, gg_rct_AmatistaArea)
@@ -78,9 +69,7 @@ function InitTrig_AmatistaInst_onLeave()
 	TriggerAddAction(gg_trg_AmatistaInst_onLeave, Trig_AmatistaInst_onLeaveActions)
 end
 
---===========================================================================
 -- Trigger: AmatistaInst onDied
---===========================================================================
 function Trig_AmatistaInst_onDiedConditions()
 	return ((IsUnitType(GetDyingUnit(), UNIT_TYPE_HERO) == true) and (RectContainsUnit(gg_rct_AmatistaArea, GetDyingUnit()) == true)) and (GetPlayerController(GetOwningPlayer(GetTriggerUnit())) == MAP_CONTROL_USER)
 end
@@ -89,7 +78,6 @@ function Trig_AmatistaInst_onDiedActions()
 	TriggerExecute(gg_trg_AmatistaInst_EVADE)
 end
 
---===========================================================================
 function InitTrig_AmatistaInst_onDied()
 	gg_trg_AmatistaInst_onDied = CreateTrigger()
 	DisableTrigger(gg_trg_AmatistaInst_onDied)
@@ -98,9 +86,7 @@ function InitTrig_AmatistaInst_onDied()
 	TriggerAddAction(gg_trg_AmatistaInst_onDied, Trig_AmatistaInst_onDiedActions)
 end
 
---===========================================================================
 -- Trigger: AmatistaBegin
---===========================================================================
 function Trig_AmatistaBeginConditions()
 	return udg_BossPhase[1] == 0
 end
@@ -112,16 +98,13 @@ function Trig_AmatistaBeginActions()
 	IssuePointOrderLoc(gg_unit_n00E_0787, "patrol", GetRectCenter(gg_rct_AmatistaEntrase))
 end
 
---===========================================================================
 function InitTrig_AmatistaBegin()
 	gg_trg_AmatistaBegin = CreateTrigger()
 	TriggerAddCondition(gg_trg_AmatistaBegin, Condition(Trig_AmatistaBeginConditions))
 	TriggerAddAction(gg_trg_AmatistaBegin, Trig_AmatistaBeginActions)
 end
 
---===========================================================================
 -- Trigger: AmatistaDead
---===========================================================================
 function Trig_AmatistaDeadFunc007A()
 	if (GetUnitTypeId(GetEnumUnit()) == FourCC("n014")) or (GetUnitTypeId(GetEnumUnit()) == FourCC("n015")) then
 		KillUnit(GetEnumUnit())
@@ -138,16 +121,13 @@ function Trig_AmatistaDeadActions()
 	ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_AmatistaArea, nil), Trig_AmatistaDeadFunc007A)
 end
 
---===========================================================================
 function InitTrig_AmatistaDead()
 	gg_trg_AmatistaDead = CreateTrigger()
 	TriggerRegisterUnitEvent(gg_trg_AmatistaDead, gg_unit_n00E_0787, EVENT_UNIT_DEATH)
 	TriggerAddAction(gg_trg_AmatistaDead, Trig_AmatistaDeadActions)
 end
 
---===========================================================================
 -- Trigger: Amatista_LS_effect
---===========================================================================
 function Trig_Amatista_LS_effectConditions()
 	return (GetUnitTypeId(GetAttacker()) == FourCC("n00E")) and (GetAttackedUnitBJ() == udg_AmatistaLSUnit)
 end
@@ -158,7 +138,6 @@ function Trig_Amatista_LS_effectActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_Amatista_LS_effect()
 	gg_trg_Amatista_LS_effect = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Amatista_LS_effect, EVENT_PLAYER_UNIT_ATTACKED)
@@ -166,9 +145,7 @@ function InitTrig_Amatista_LS_effect()
 	TriggerAddAction(gg_trg_Amatista_LS_effect, Trig_Amatista_LS_effectActions)
 end
 
---===========================================================================
 -- Trigger: Amatista_LS_chance
---===========================================================================
 function Trig_Amatista_LS_chanceConditions()
 	return ((GetUnitTypeId(GetAttacker()) == FourCC("n00E")) and (GetAttackedUnitBJ() ~= udg_AmatistaLSUnit)) and (GetRandomInt(1, 100) <= 10)
 end
@@ -182,7 +159,6 @@ function Trig_Amatista_LS_chanceActions()
 	TriggerExecute(gg_trg_Amatista_LS_ended)
 end
 
---===========================================================================
 function InitTrig_Amatista_LS_chance()
 	gg_trg_Amatista_LS_chance = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Amatista_LS_chance, EVENT_PLAYER_UNIT_ATTACKED)
@@ -190,24 +166,19 @@ function InitTrig_Amatista_LS_chance()
 	TriggerAddAction(gg_trg_Amatista_LS_chance, Trig_Amatista_LS_chanceActions)
 end
 
---===========================================================================
 -- Trigger: Amatista_LS_ended
---===========================================================================
 function Trig_Amatista_LS_endedActions()
 	EnableTrigger(gg_trg_Amatista_LS_chance)
 	udg_AmatistaLSUnit = nil
 	DestroyEffect(udg_AmatistaEffect[1])
 end
 
---===========================================================================
 function InitTrig_Amatista_LS_ended()
 	gg_trg_Amatista_LS_ended = CreateTrigger()
 	TriggerAddAction(gg_trg_Amatista_LS_ended, Trig_Amatista_LS_endedActions)
 end
 
---===========================================================================
 -- Trigger: Amatista_egg_runTimer
---===========================================================================
 function Trig_Amatista_egg_runTimerConditions()
 	return udg_BossPhase[1] == 1
 end
@@ -234,16 +205,13 @@ function Trig_Amatista_egg_runTimerActions()
 	EnableTrigger(gg_trg_Amatista_egg_goToLoop)
 end
 
---===========================================================================
 function InitTrig_Amatista_egg_runTimer()
 	gg_trg_Amatista_egg_runTimer = CreateTrigger()
 	TriggerAddCondition(gg_trg_Amatista_egg_runTimer, Condition(Trig_Amatista_egg_runTimerConditions))
 	TriggerAddAction(gg_trg_Amatista_egg_runTimer, Trig_Amatista_egg_runTimerActions)
 end
 
---===========================================================================
 -- Trigger: Amatista_egg_goToLoop
---===========================================================================
 function Trig_Amatista_egg_goToLoopConditions()
 	return udg_BossPhase[1] == 2
 end
@@ -252,7 +220,6 @@ function Trig_Amatista_egg_goToLoopActions()
 	IssuePointOrderLoc(gg_unit_n00E_0787, "move", GetRectCenter(udg_AmatistaGoTo))
 end
 
---===========================================================================
 function InitTrig_Amatista_egg_goToLoop()
 	gg_trg_Amatista_egg_goToLoop = CreateTrigger()
 	DisableTrigger(gg_trg_Amatista_egg_goToLoop)
@@ -261,9 +228,7 @@ function InitTrig_Amatista_egg_goToLoop()
 	TriggerAddAction(gg_trg_Amatista_egg_goToLoop, Trig_Amatista_egg_goToLoopActions)
 end
 
---===========================================================================
 -- Trigger: Amatista_egg_cameToEggSpawn
---===========================================================================
 function Trig_Amatista_egg_cameToEggSpawnConditions()
 	return (GetEnteringUnit() == gg_unit_n00E_0787) and (RectContainsLoc(udg_AmatistaGoTo, GetUnitLoc(GetTriggerUnit())) == true)
 end
@@ -282,7 +247,6 @@ function Trig_Amatista_egg_cameToEggSpawnActions()
 	IssuePointOrderLoc(gg_unit_n00E_0787, "move", GetRectCenter(gg_rct_Amatista_center))
 end
 
---===========================================================================
 function InitTrig_Amatista_egg_cameToEggSpawn()
 	gg_trg_Amatista_egg_cameToEggSpawn = CreateTrigger()
 	DisableTrigger(gg_trg_Amatista_egg_cameToEggSpawn)
@@ -294,9 +258,7 @@ function InitTrig_Amatista_egg_cameToEggSpawn()
 	TriggerAddAction(gg_trg_Amatista_egg_cameToEggSpawn, Trig_Amatista_egg_cameToEggSpawnActions)
 end
 
---===========================================================================
 -- Trigger: Amatista_egg_create
---===========================================================================
 function Trig_Amatista_egg_createConditions()
 	return udg_BossPhase[1] == 2
 end
@@ -312,16 +274,13 @@ function Trig_Amatista_egg_createActions()
 	EnableTrigger(gg_trg_Amatista_egg_died)
 end
 
---===========================================================================
 function InitTrig_Amatista_egg_create()
 	gg_trg_Amatista_egg_create = CreateTrigger()
 	TriggerAddCondition(gg_trg_Amatista_egg_create, Condition(Trig_Amatista_egg_createConditions))
 	TriggerAddAction(gg_trg_Amatista_egg_create, Trig_Amatista_egg_createActions)
 end
 
---===========================================================================
 -- Trigger: Amatista_egg_spawnSpiders
---===========================================================================
 function Trig_Amatista_egg_spawnSpidersActions()
 	TriggerSleepAction(GetRandomReal(9.00, 13.00))
 	if (IsUnitAliveBJ(udg_AmatistaEgg) == true) and (udg_BossPhase[1] >= 1) then
@@ -346,15 +305,12 @@ function Trig_Amatista_egg_spawnSpidersActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Amatista_egg_spawnSpiders()
 	gg_trg_Amatista_egg_spawnSpiders = CreateTrigger()
 	TriggerAddAction(gg_trg_Amatista_egg_spawnSpiders, Trig_Amatista_egg_spawnSpidersActions)
 end
 
---===========================================================================
 -- Trigger: Amatista_egg_died
---===========================================================================
 function Trig_Amatista_egg_diedConditions()
 	return GetDyingUnit() == udg_AmatistaEgg
 end
@@ -370,7 +326,6 @@ function Trig_Amatista_egg_diedActions()
 	ConditionalTriggerExecute(gg_trg_Amatista_egg_runTimer)
 end
 
---===========================================================================
 function InitTrig_Amatista_egg_died()
 	gg_trg_Amatista_egg_died = CreateTrigger()
 	DisableTrigger(gg_trg_Amatista_egg_died)
@@ -379,9 +334,7 @@ function InitTrig_Amatista_egg_died()
 	TriggerAddAction(gg_trg_Amatista_egg_died, Trig_Amatista_egg_diedActions)
 end
 
---===========================================================================
 -- Trigger: Amatista_goToCenter
---===========================================================================
 function Trig_Amatista_goToCenterConditions()
 	return GetEnteringUnit() == gg_unit_n00E_0787
 end
@@ -399,7 +352,6 @@ function Trig_Amatista_goToCenterActions()
 	IssueTargetOrder(gg_unit_n00E_0787, "ensnare", udg_AmatistaShakleUnit[1])
 end
 
---===========================================================================
 function InitTrig_Amatista_goToCenter()
 	gg_trg_Amatista_goToCenter = CreateTrigger()
 	DisableTrigger(gg_trg_Amatista_goToCenter)
@@ -408,9 +360,7 @@ function InitTrig_Amatista_goToCenter()
 	TriggerAddAction(gg_trg_Amatista_goToCenter, Trig_Amatista_goToCenterActions)
 end
 
---===========================================================================
 -- Trigger: AmatistaShakle
---===========================================================================
 function Trig_AmatistaShakleConditions()
 	return (GetSpellAbilityUnit() == gg_unit_n00E_0787) and (GetSpellAbilityId() == FourCC("A03Z"))
 end
@@ -431,7 +381,6 @@ function Trig_AmatistaShakleActions()
 	end
 end
 
---===========================================================================
 function InitTrig_AmatistaShakle()
 	gg_trg_AmatistaShakle = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_AmatistaShakle, EVENT_PLAYER_UNIT_SPELL_EFFECT)
@@ -439,9 +388,7 @@ function InitTrig_AmatistaShakle()
 	TriggerAddAction(gg_trg_AmatistaShakle, Trig_AmatistaShakleActions)
 end
 
---===========================================================================
 -- Trigger: AmatistaPoison
---===========================================================================
 function Trig_AmatistaPoisonConditions()
 	return udg_BossPPL[1] >= 1
 end
@@ -467,11 +414,9 @@ function Trig_AmatistaPoisonActions()
 	DestroyEffect(udg_AmatistaEffect[4])
 end
 
---===========================================================================
 function InitTrig_AmatistaPoison()
 	gg_trg_AmatistaPoison = CreateTrigger()
 	TriggerRegisterTimerEventPeriodic(gg_trg_AmatistaPoison, 9.00)
 	TriggerAddCondition(gg_trg_AmatistaPoison, Condition(Trig_AmatistaPoisonConditions))
 	TriggerAddAction(gg_trg_AmatistaPoison, Trig_AmatistaPoisonActions)
 end
-

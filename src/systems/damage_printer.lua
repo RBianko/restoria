@@ -1,8 +1,6 @@
---===========================================================================
 -- Trigger: Configuration
 --
 -- made by Freakazoid and adapted by Juliano
---===========================================================================
 function Trig_ConfigurationActions()
 	-- Configure the duration and size of the floating texts
 	udg_Text_Duration = 2.00
@@ -25,29 +23,23 @@ function Trig_ConfigurationActions()
 	udg_PlayerColors[12] = "|c004E2A04"
 end
 
---===========================================================================
 function InitTrig_Configuration()
 	gg_trg_Configuration = CreateTrigger()
 	TriggerAddAction(gg_trg_Configuration, Trig_ConfigurationActions)
 end
 
---===========================================================================
 -- Trigger: Damage Event
---===========================================================================
 function Trig_Damage_EventActions()
 	PKG_DE_DamageEventAmount = PKG_DE_DamageEventAmount * 1.0
 end
 
---===========================================================================
 function InitTrig_Damage_Event()
 	gg_trg_Damage_Event = CreateTrigger()
 	PK_DE_DamageEvent(gg_trg_Damage_Event)
 	TriggerAddAction(gg_trg_Damage_Event, Trig_Damage_EventActions)
 end
 
---===========================================================================
 -- Trigger: After Damage Event
---===========================================================================
 function Trig_After_Damage_EventConditions()
 	return PKG_DE_DamageEventAmount > 0.00
 end
@@ -80,11 +72,9 @@ function Trig_After_Damage_EventActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_After_Damage_Event()
 	gg_trg_After_Damage_Event = CreateTrigger()
 	PK_DE_AfterDamageEvent(gg_trg_After_Damage_Event)
 	TriggerAddCondition(gg_trg_After_Damage_Event, Condition(Trig_After_Damage_EventConditions))
 	TriggerAddAction(gg_trg_After_Damage_Event, Trig_After_Damage_EventActions)
 end
-

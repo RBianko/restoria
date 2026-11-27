@@ -1,8 +1,6 @@
---===========================================================================
 -- Trigger: Quest 10 Sovuhi Energy
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_10_Sovuhi_EnergyConditions()
 	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (udg_Quest_Part[udg_Quest_Index[9]] >= 1)
 end
@@ -84,7 +82,6 @@ function Trig_Quest_10_Sovuhi_EnergyActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_10_Sovuhi_Energy()
 	gg_trg_Quest_10_Sovuhi_Energy = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_10_Sovuhi_Energy, 150.00, gg_unit_h02C_0245)
@@ -92,11 +89,9 @@ function InitTrig_Quest_10_Sovuhi_Energy()
 	TriggerAddAction(gg_trg_Quest_10_Sovuhi_Energy, Trig_Quest_10_Sovuhi_EnergyActions)
 end
 
---===========================================================================
 -- Trigger: Quest 10 Sovuhi Energy Old
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_10_Sovuhi_Energy_OldFunc002Func002Func002Func008A()
 	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[10]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[10] - 10)) then
 		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[10]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
@@ -160,7 +155,6 @@ function Trig_Quest_10_Sovuhi_Energy_OldActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_10_Sovuhi_Energy_Old()
 	gg_trg_Quest_10_Sovuhi_Energy_Old = CreateTrigger()
 	DisableTrigger(gg_trg_Quest_10_Sovuhi_Energy_Old)
@@ -168,11 +162,9 @@ function InitTrig_Quest_10_Sovuhi_Energy_Old()
 	TriggerAddAction(gg_trg_Quest_10_Sovuhi_Energy_Old, Trig_Quest_10_Sovuhi_Energy_OldActions)
 end
 
---===========================================================================
 -- Trigger: Quest 11 Sovuhi Rage
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_11_Sovuhi_RageConditions()
 	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (udg_Quest_Part[udg_Quest_Index[9]] >= 1)
 end
@@ -254,7 +246,6 @@ function Trig_Quest_11_Sovuhi_RageActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_11_Sovuhi_Rage()
 	gg_trg_Quest_11_Sovuhi_Rage = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_11_Sovuhi_Rage, 150.00, gg_unit_h005_0030)
@@ -262,11 +253,9 @@ function InitTrig_Quest_11_Sovuhi_Rage()
 	TriggerAddAction(gg_trg_Quest_11_Sovuhi_Rage, Trig_Quest_11_Sovuhi_RageActions)
 end
 
---===========================================================================
 -- Trigger: Quest 11 Sovuhi Rage Old
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_11_Sovuhi_Rage_OldFunc002Func002Func002Func008A()
 	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[11]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[11] - 10)) then
 		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[11]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
@@ -333,10 +322,8 @@ function Trig_Quest_11_Sovuhi_Rage_OldActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_11_Sovuhi_Rage_Old()
 	gg_trg_Quest_11_Sovuhi_Rage_Old = CreateTrigger()
 	DisableTrigger(gg_trg_Quest_11_Sovuhi_Rage_Old)
 	TriggerAddAction(gg_trg_Quest_11_Sovuhi_Rage_Old, Trig_Quest_11_Sovuhi_Rage_OldActions)
 end
-

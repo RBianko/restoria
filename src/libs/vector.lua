@@ -1,4 +1,7 @@
---library VectorT:
+s__IntegerVector_table = __jarray(0)
+s__IntegerVector_length = __jarray(0)
+s__IntegerVector_Alloc___recycler = __jarray(0)
+
 -- Run here any global vector types you want to be defined.
 --textmacro instance: DEFINE_VECTOR("", "IntegerVector", "integer")
 --Implemented from module Alloc:
@@ -166,4 +169,3 @@ function s__IntegerVector_erase(this, pos, count)
 end
 
 --end of: DEFINE_VECTOR("", "IntegerVector", "integer")
---library VectorT ends

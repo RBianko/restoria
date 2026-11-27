@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: SovuhInstEnter
---===========================================================================
 function Trig_SovuhInstEnterConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetEnteringUnit()) ~= FourCC("U002"))
 end
@@ -10,7 +8,6 @@ function Trig_SovuhInstEnterActions()
 	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetTriggerUnit()), GetUnitLoc(GetEnteringUnit()), 0)
 end
 
---===========================================================================
 function InitTrig_SovuhInstEnter()
 	gg_trg_SovuhInstEnter = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_SovuhInstEnter, gg_rct_SovuhEnter)
@@ -18,9 +15,7 @@ function InitTrig_SovuhInstEnter()
 	TriggerAddAction(gg_trg_SovuhInstEnter, Trig_SovuhInstEnterActions)
 end
 
---===========================================================================
 -- Trigger: SovuhInstLeave
---===========================================================================
 function Trig_SovuhInstLeaveConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetEnteringUnit()) ~= FourCC("U002"))
 end
@@ -30,7 +25,6 @@ function Trig_SovuhInstLeaveActions()
 	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), 0)
 end
 
---===========================================================================
 function InitTrig_SovuhInstLeave()
 	gg_trg_SovuhInstLeave = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_SovuhInstLeave, gg_rct_SovuhLeave)
@@ -38,9 +32,7 @@ function InitTrig_SovuhInstLeave()
 	TriggerAddAction(gg_trg_SovuhInstLeave, Trig_SovuhInstLeaveActions)
 end
 
---===========================================================================
 -- Trigger: SovuhEnter
---===========================================================================
 function Trig_SovuhEnterConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetEnteringUnit()) ~= FourCC("U002"))
 end
@@ -55,7 +47,6 @@ function Trig_SovuhEnterActions()
 	end
 end
 
---===========================================================================
 function InitTrig_SovuhEnter()
 	gg_trg_SovuhEnter = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_SovuhEnter, gg_rct_Sovuh1)
@@ -63,9 +54,7 @@ function InitTrig_SovuhEnter()
 	TriggerAddAction(gg_trg_SovuhEnter, Trig_SovuhEnterActions)
 end
 
---===========================================================================
 -- Trigger: Sovuh EVADE
---===========================================================================
 function Trig_Sovuh_EVADEFunc003Func016A()
 	if ((((GetUnitTypeId(GetEnumUnit()) == FourCC("n006")) or (GetUnitTypeId(GetEnumUnit()) == FourCC("n003"))) or (GetUnitTypeId(GetEnumUnit()) == FourCC("n00W"))) or (GetUnitTypeId(GetEnumUnit()) == FourCC("n00Y"))) or (GetUnitTypeId(GetEnumUnit()) == FourCC("n00X")) then
 		RemoveUnit(GetEnumUnit())
@@ -94,15 +83,12 @@ function Trig_Sovuh_EVADEActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Sovuh_EVADE()
 	gg_trg_Sovuh_EVADE = CreateTrigger()
 	TriggerAddAction(gg_trg_Sovuh_EVADE, Trig_Sovuh_EVADEActions)
 end
 
---===========================================================================
 -- Trigger: Sovuh onLeave
---===========================================================================
 function Trig_Sovuh_onLeaveConditions()
 	return ((IsUnitType(GetLeavingUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetLeavingUnit()) ~= FourCC("U002"))) and (GetPlayerController(GetOwningPlayer(GetTriggerUnit())) == MAP_CONTROL_USER)
 end
@@ -111,7 +97,6 @@ function Trig_Sovuh_onLeaveActions()
 	ConditionalTriggerExecute(gg_trg_Sovuh_EVADE)
 end
 
---===========================================================================
 function InitTrig_Sovuh_onLeave()
 	gg_trg_Sovuh_onLeave = CreateTrigger()
 	YDWETriggerRegisterLeaveRectSimpleNull(gg_trg_Sovuh_onLeave, gg_rct_SovuhArea)
@@ -119,9 +104,7 @@ function InitTrig_Sovuh_onLeave()
 	TriggerAddAction(gg_trg_Sovuh_onLeave, Trig_Sovuh_onLeaveActions)
 end
 
---===========================================================================
 -- Trigger: Sovuh onDied
---===========================================================================
 function Trig_Sovuh_onDiedConditions()
 	return ((IsUnitType(GetDyingUnit(), UNIT_TYPE_HERO) == true) and (RectContainsUnit(gg_rct_SovuhArea, GetDyingUnit()) == true)) and (GetPlayerController(GetOwningPlayer(GetTriggerUnit())) == MAP_CONTROL_USER)
 end
@@ -130,7 +113,6 @@ function Trig_Sovuh_onDiedActions()
 	ConditionalTriggerExecute(gg_trg_Sovuh_EVADE)
 end
 
---===========================================================================
 function InitTrig_Sovuh_onDied()
 	gg_trg_Sovuh_onDied = CreateTrigger()
 	DisableTrigger(gg_trg_Sovuh_onDied)
@@ -139,9 +121,7 @@ function InitTrig_Sovuh_onDied()
 	TriggerAddAction(gg_trg_Sovuh_onDied, Trig_Sovuh_onDiedActions)
 end
 
---===========================================================================
 -- Trigger: SovuhBegin
---===========================================================================
 function Trig_SovuhBeginConditions()
 	return udg_BossPhase[2] == 0
 end
@@ -154,16 +134,13 @@ function Trig_SovuhBeginActions()
 	EnableTrigger(gg_trg_SovuhSkillsSovaLoop)
 end
 
---===========================================================================
 function InitTrig_SovuhBegin()
 	gg_trg_SovuhBegin = CreateTrigger()
 	TriggerAddCondition(gg_trg_SovuhBegin, Condition(Trig_SovuhBeginConditions))
 	TriggerAddAction(gg_trg_SovuhBegin, Trig_SovuhBeginActions)
 end
 
---===========================================================================
 -- Trigger: SovuhDead
---===========================================================================
 function Trig_SovuhDeadConditions()
 	return GetUnitTypeId(GetDyingUnit()) == FourCC("n008")
 end
@@ -185,7 +162,6 @@ function Trig_SovuhDeadActions()
 	ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_SovuhArea, nil), Trig_SovuhDeadFunc008A)
 end
 
---===========================================================================
 function InitTrig_SovuhDead()
 	gg_trg_SovuhDead = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_SovuhDead, EVENT_PLAYER_UNIT_DEATH)
@@ -193,14 +169,11 @@ function InitTrig_SovuhDead()
 	TriggerAddAction(gg_trg_SovuhDead, Trig_SovuhDeadActions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsTPLoop
---===========================================================================
 function Trig_SovuhSkillsTPLoopActions()
 	ConditionalTriggerExecute(gg_trg_SovuhSkillsTP)
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsTPLoop()
 	gg_trg_SovuhSkillsTPLoop = CreateTrigger()
 	DisableTrigger(gg_trg_SovuhSkillsTPLoop)
@@ -208,9 +181,7 @@ function InitTrig_SovuhSkillsTPLoop()
 	TriggerAddAction(gg_trg_SovuhSkillsTPLoop, Trig_SovuhSkillsTPLoopActions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsTP
---===========================================================================
 function Trig_SovuhSkillsTPConditions()
 	return udg_BossPhase[2] == 1
 end
@@ -255,16 +226,13 @@ function Trig_SovuhSkillsTPActions()
 	end
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsTP()
 	gg_trg_SovuhSkillsTP = CreateTrigger()
 	TriggerAddCondition(gg_trg_SovuhSkillsTP, Condition(Trig_SovuhSkillsTPConditions))
 	TriggerAddAction(gg_trg_SovuhSkillsTP, Trig_SovuhSkillsTPActions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsSovaLoop
---===========================================================================
 function Trig_SovuhSkillsSovaLoopConditions()
 	return udg_BossPhase[2] >= 1
 end
@@ -278,7 +246,6 @@ function Trig_SovuhSkillsSovaLoopActions()
 	IssuePointOrderByIdLoc(GetLastCreatedUnit(), 851986, GetRectCenter(gg_rct________________091))
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsSovaLoop()
 	gg_trg_SovuhSkillsSovaLoop = CreateTrigger()
 	DisableTrigger(gg_trg_SovuhSkillsSovaLoop)
@@ -287,9 +254,7 @@ function InitTrig_SovuhSkillsSovaLoop()
 	TriggerAddAction(gg_trg_SovuhSkillsSovaLoop, Trig_SovuhSkillsSovaLoopActions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsSova1
---===========================================================================
 function Trig_SovuhSkillsSova1Conditions()
 	return GetUnitTypeId(GetEnteringUnit()) == FourCC("n00L")
 end
@@ -299,7 +264,6 @@ function Trig_SovuhSkillsSova1Actions()
 	EnableTrigger(gg_trg_SovuhSkillsSovaEnd)
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsSova1()
 	gg_trg_SovuhSkillsSova1 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_SovuhSkillsSova1, gg_rct________________091)
@@ -307,9 +271,7 @@ function InitTrig_SovuhSkillsSova1()
 	TriggerAddAction(gg_trg_SovuhSkillsSova1, Trig_SovuhSkillsSova1Actions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsSova2
---===========================================================================
 function Trig_SovuhSkillsSova2Conditions()
 	return GetUnitTypeId(GetEnteringUnit()) == FourCC("n00L")
 end
@@ -318,7 +280,6 @@ function Trig_SovuhSkillsSova2Actions()
 	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________093))
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsSova2()
 	gg_trg_SovuhSkillsSova2 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_SovuhSkillsSova2, gg_rct________________092)
@@ -326,9 +287,7 @@ function InitTrig_SovuhSkillsSova2()
 	TriggerAddAction(gg_trg_SovuhSkillsSova2, Trig_SovuhSkillsSova2Actions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsSova3
---===========================================================================
 function Trig_SovuhSkillsSova3Conditions()
 	return GetUnitTypeId(GetEnteringUnit()) == FourCC("n00L")
 end
@@ -337,7 +296,6 @@ function Trig_SovuhSkillsSova3Actions()
 	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________094))
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsSova3()
 	gg_trg_SovuhSkillsSova3 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_SovuhSkillsSova3, gg_rct________________093)
@@ -345,9 +303,7 @@ function InitTrig_SovuhSkillsSova3()
 	TriggerAddAction(gg_trg_SovuhSkillsSova3, Trig_SovuhSkillsSova3Actions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsSova4
---===========================================================================
 function Trig_SovuhSkillsSova4Conditions()
 	return GetUnitTypeId(GetEnteringUnit()) == FourCC("n00L")
 end
@@ -356,7 +312,6 @@ function Trig_SovuhSkillsSova4Actions()
 	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________095))
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsSova4()
 	gg_trg_SovuhSkillsSova4 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_SovuhSkillsSova4, gg_rct________________094)
@@ -364,9 +319,7 @@ function InitTrig_SovuhSkillsSova4()
 	TriggerAddAction(gg_trg_SovuhSkillsSova4, Trig_SovuhSkillsSova4Actions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsSova5
---===========================================================================
 function Trig_SovuhSkillsSova5Conditions()
 	return GetUnitTypeId(GetEnteringUnit()) == FourCC("n00L")
 end
@@ -375,7 +328,6 @@ function Trig_SovuhSkillsSova5Actions()
 	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________096))
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsSova5()
 	gg_trg_SovuhSkillsSova5 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_SovuhSkillsSova5, gg_rct________________095)
@@ -383,9 +335,7 @@ function InitTrig_SovuhSkillsSova5()
 	TriggerAddAction(gg_trg_SovuhSkillsSova5, Trig_SovuhSkillsSova5Actions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsSovaEnd
---===========================================================================
 function Trig_SovuhSkillsSovaEndConditions()
 	return GetUnitTypeId(GetEnteringUnit()) == FourCC("n00L")
 end
@@ -394,7 +344,6 @@ function Trig_SovuhSkillsSovaEndActions()
 	ConditionalTriggerExecute(gg_trg_SovuhSkillsSovaCreate)
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsSovaEnd()
 	gg_trg_SovuhSkillsSovaEnd = CreateTrigger()
 	DisableTrigger(gg_trg_SovuhSkillsSovaEnd)
@@ -403,9 +352,7 @@ function InitTrig_SovuhSkillsSovaEnd()
 	TriggerAddAction(gg_trg_SovuhSkillsSovaEnd, Trig_SovuhSkillsSovaEndActions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsSovaCreate
---===========================================================================
 function Trig_SovuhSkillsSovaCreateConditions()
 	return udg_BossPhase[2] >= 1
 end
@@ -427,16 +374,13 @@ function Trig_SovuhSkillsSovaCreateActions()
 	end
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsSovaCreate()
 	gg_trg_SovuhSkillsSovaCreate = CreateTrigger()
 	TriggerAddCondition(gg_trg_SovuhSkillsSovaCreate, Condition(Trig_SovuhSkillsSovaCreateConditions))
 	TriggerAddAction(gg_trg_SovuhSkillsSovaCreate, Trig_SovuhSkillsSovaCreateActions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsSovaKill
---===========================================================================
 function Trig_SovuhSkillsSovaKillConditions()
 	return GetUnitTypeId(GetDyingUnit()) == FourCC("n00L")
 end
@@ -448,7 +392,6 @@ function Trig_SovuhSkillsSovaKillActions()
 	DisableTrigger(gg_trg_SovuhSkillsSovaEnd)
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsSovaKill()
 	gg_trg_SovuhSkillsSovaKill = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_SovuhSkillsSovaKill, EVENT_PLAYER_UNIT_DEATH)
@@ -456,9 +399,7 @@ function InitTrig_SovuhSkillsSovaKill()
 	TriggerAddAction(gg_trg_SovuhSkillsSovaKill, Trig_SovuhSkillsSovaKillActions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsUltimate
---===========================================================================
 function Trig_SovuhSkillsUltimateActions()
 	DisableTrigger(GetTriggeringTrigger())
 	DisableTrigger(gg_trg_SovuhSkillsTPLoop)
@@ -517,16 +458,13 @@ function Trig_SovuhSkillsUltimateActions()
 	end
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsUltimate()
 	gg_trg_SovuhSkillsUltimate = CreateTrigger()
 	TriggerRegisterUnitLifeEvent(gg_trg_SovuhSkillsUltimate, gg_unit_n008_0180, LESS_THAN, 1000.00)
 	TriggerAddAction(gg_trg_SovuhSkillsUltimate, Trig_SovuhSkillsUltimateActions)
 end
 
---===========================================================================
 -- Trigger: SovuhSkillsUltimate1
---===========================================================================
 function Trig_SovuhSkillsUltimate1Conditions()
 	return ((GetUnitTypeId(GetDyingUnit()) == FourCC("n00Y")) or (GetUnitTypeId(GetDyingUnit()) == FourCC("n00W"))) or ((GetUnitTypeId(GetDyingUnit()) == FourCC("n006")) or (GetUnitTypeId(GetDyingUnit()) == FourCC("n003")))
 end
@@ -543,7 +481,6 @@ function Trig_SovuhSkillsUltimate1Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_SovuhSkillsUltimate1()
 	gg_trg_SovuhSkillsUltimate1 = CreateTrigger()
 	DisableTrigger(gg_trg_SovuhSkillsUltimate1)
@@ -552,9 +489,7 @@ function InitTrig_SovuhSkillsUltimate1()
 	TriggerAddAction(gg_trg_SovuhSkillsUltimate1, Trig_SovuhSkillsUltimate1Actions)
 end
 
---===========================================================================
 -- Trigger: SovuhBomb
---===========================================================================
 function Trig_SovuhBombConditions()
 	return GetUnitTypeId(GetDyingUnit()) == FourCC("n00X")
 end
@@ -564,11 +499,9 @@ function Trig_SovuhBombActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_SovuhBomb()
 	gg_trg_SovuhBomb = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_SovuhBomb, EVENT_PLAYER_UNIT_DEATH)
 	TriggerAddCondition(gg_trg_SovuhBomb, Condition(Trig_SovuhBombConditions))
 	TriggerAddAction(gg_trg_SovuhBomb, Trig_SovuhBombActions)
 end
-

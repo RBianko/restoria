@@ -1,8 +1,6 @@
---===========================================================================
 -- Trigger: Quest 8 Poison
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_8_PoisonConditions()
 	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (udg_Quest_Part[udg_Quest_Index[7]] >= 1)
 end
@@ -84,7 +82,6 @@ function Trig_Quest_8_PoisonActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_8_Poison()
 	gg_trg_Quest_8_Poison = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_8_Poison, 150.00, gg_unit_h02D_0001)
@@ -92,11 +89,9 @@ function InitTrig_Quest_8_Poison()
 	TriggerAddAction(gg_trg_Quest_8_Poison, Trig_Quest_8_PoisonActions)
 end
 
---===========================================================================
 -- Trigger: Quest 8 Poison Old
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_8_Poison_OldFunc002Func002Func001Func008A()
 	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[8]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[8] - 10)) then
 		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[8]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
@@ -160,11 +155,9 @@ function Trig_Quest_8_Poison_OldActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_8_Poison_Old()
 	gg_trg_Quest_8_Poison_Old = CreateTrigger()
 	DisableTrigger(gg_trg_Quest_8_Poison_Old)
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_8_Poison_Old, 150.00, gg_unit_h02D_0001)
 	TriggerAddAction(gg_trg_Quest_8_Poison_Old, Trig_Quest_8_Poison_OldActions)
 end
-

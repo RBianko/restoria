@@ -1,4 +1,78 @@
---library AAxPKDamageEngine:
+PK_DamageEventTrigger = nil
+PK_AfterDamageEventTrigger = nil
+AAxPKDamageEngine___DamageEventQueue = {}
+AAxPKDamageEngine___DamageEventNumber = 0
+AAxPKDamageEngine___AfterDamageEventQueue = {}
+AAxPKDamageEngine___AfterDamageEventNumber = 0
+PKG_DE_AntiRecursion = false
+PKG_DE_StringHash = nil
+PKG_DE_AfterDamageEvent = 0
+PKG_DE_AMSAmount = __jarray(0.0)
+PKG_DE_AOEDamageEvent = 0
+PKG_DE_AOEString = ""
+PKG_DE_ClearDamageEvent = nil
+PKG_DE_DAMAGE_FACTOR_BRACERS = 0
+PKG_DE_DAMAGE_FACTOR_ELUNES = 0
+PKG_DE_DAMAGE_FACTOR_ETHEREAL = 0
+PKG_DE_DamageBlockingAbility = 0
+PKG_DE_DamageEvent = 0
+PKG_DE_DamageEventAmount = 0
+PKG_DE_DamageEventAOE = 0
+PKG_DE_DamageEventAOEGroup = nil
+PKG_DE_DamageEventLevel = 0
+PKG_DE_DamageEventOverride = false
+PKG_DE_DamageEventPrevAmt = 0
+PKG_DE_DamageEventSource = nil
+PKG_DE_DamageEventsWasted = 0
+PKG_DE_DamageEventTarget = nil
+PKG_DE_DamageEventTrigger = nil
+PKG_DE_DamageEventType = 0
+PKG_DE_DamageModifierEvent = 0
+PKG_DE_DamageTypeBlocked = 0
+PKG_DE_DamageTypeCriticalStrike = 0
+PKG_DE_DamageTypeExplosive = 0
+PKG_DE_DamageTypeHeal = 0
+PKG_DE_DamageTypeReduced = 0
+PKG_DE_DmgEvBracers = 0
+PKG_DE_DmgEvMana = 0
+PKG_DE_DmgEvManaMult = 0
+PKG_DE_DmgEvMSlvl = 0
+PKG_DE_DmgEvRecursionN = 0
+PKG_DE_DmgEvRunning = false
+PKG_DE_DmgEvStarted = false
+PKG_DE_DmgEvTimer = nil
+PKG_DE_DmgEvTrig = nil
+PKG_DE_EnhancedDamageTarget = nil
+PKG_DE_HideDamageFrom = __jarray(false)
+PKG_DE_IsDamageSpell = false
+PKG_DE_LastDamageHP = 0
+PKG_DE_LastDmgPrevAmount = __jarray(0.0)
+PKG_DE_LastDmgPrevType = __jarray(0)
+PKG_DE_LastDmgSource = {}
+PKG_DE_LastDmgTarget = {}
+PKG_DE_LastDmgValue = __jarray(0.0)
+PKG_DE_LastDmgWasSpell = __jarray(false)
+PKG_DE_NextDamageOverride = false
+PKG_DE_NextDamageType = 0
+PKG_DE_SpellDamageAbility = 0
+PKG_DE_UDex = 0
+PKG_DE_UDexGen = 0
+PKG_DE_UDexNext = __jarray(0)
+PKG_DE_UDexPrev = __jarray(0)
+PKG_DE_UDexRecycle = 0
+PKG_DE_UDexUnits = {}
+PKG_DE_UDexWasted = 0
+PKG_DE_UMovNext = __jarray(0)
+PKG_DE_UMovPrev = __jarray(0)
+PKG_DE_UnitDamageRegistered = __jarray(false)
+PKG_DE_UnitIndexerEnabled = false
+PKG_DE_UnitIndexEvent = 0
+PKG_DE_UnitIndexLock = __jarray(0)
+PKG_DE_UnitMoving = __jarray(false)
+PKG_DE_UnitMovingEvent = 0
+PKG_DE_UnitMovingX = __jarray(0.0)
+PKG_DE_UnitMovingY = __jarray(0.0)
+
 --/////////////////////////////////////////
 function PK_DE_SetEventDamage(dmg)
 	PKG_DE_DamageEventAmount = dmg
@@ -98,9 +172,7 @@ function IndexUnit()
 end
 
 -- Config
---===========================================================================
 -- Damage Engine
---===========================================================================
 -- Damage Engine lets you detect, amplify, block or nullify damage. It even
 -- lets you detect if the damage was physical or from a spell. Just reference
 -- DamageEventAmount/Source/Target or the boolean IsDamageSpell, to get the
@@ -123,7 +195,6 @@ end
 --
 -- If you need to reference the original in-game damage, use the variable "DamageEventPrevAmt".
 -- 
---===========================================================================
 -- Programming note about "integer i" and "PKG_DE_DmgEvRecursionN": integer i
 -- ranges from -1 upwards. "PKG_DE_DmgEvRecursionN" ranges from 0 upwards.
 -- "integer i" is always 1 less than "PKG_DE_DmgEvRecursionN"
@@ -555,6 +626,3 @@ function PK_DE_AfterDamageEvent(trg)
 	AAxPKDamageEngine___AfterDamageEventQueue[AAxPKDamageEngine___AfterDamageEventNumber] = trg
 	AAxPKDamageEngine___AfterDamageEventNumber = AAxPKDamageEngine___AfterDamageEventNumber + 1
 end
-
---===========================================================================
---library AAxPKDamageEngine ends

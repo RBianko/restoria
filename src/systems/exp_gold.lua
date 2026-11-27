@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Exp Init
---===========================================================================
 function Trig_Exp_InitActions()
 	-- The rate of experience gain can depend on the number of players in the game
 	bj_forLoopAIndex = 1
@@ -18,15 +16,12 @@ function Trig_Exp_InitActions()
 	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "TRIGSTR_4730")
 end
 
---===========================================================================
 function InitTrig_Exp_Init()
 	gg_trg_Exp_Init = CreateTrigger()
 	TriggerAddAction(gg_trg_Exp_Init, Trig_Exp_InitActions)
 end
 
---===========================================================================
 -- Trigger: Exp onDie Lisener
---===========================================================================
 function Trig_Exp_onDie_LisenerConditions()
 	return (((((((((((((((IsUnitType(GetDyingUnit(), UNIT_TYPE_HERO) == false) and (GetOwningPlayer(GetDyingUnit()) == Player(PLAYER_NEUTRAL_AGGRESSIVE))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n00X"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n011"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n012"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n013"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n014"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n015"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("e002"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h024"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h027"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h028"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h026"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h025"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("uplg"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n00L"))
 end
@@ -114,11 +109,9 @@ function Trig_Exp_onDie_LisenerActions()
 	RemoveLocation(udg_TempPoint[2])
 end
 
---===========================================================================
 function InitTrig_Exp_onDie_Lisener()
 	gg_trg_Exp_onDie_Lisener = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Exp_onDie_Lisener, EVENT_PLAYER_UNIT_DEATH)
 	TriggerAddCondition(gg_trg_Exp_onDie_Lisener, Condition(Trig_Exp_onDie_LisenerConditions))
 	TriggerAddAction(gg_trg_Exp_onDie_Lisener, Trig_Exp_onDie_LisenerActions)
 end
-

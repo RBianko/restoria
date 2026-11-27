@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Introduction Info
---===========================================================================
 function Trig_Introduction_InfoActions()
 	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "TRIGSTR_4412")
 	udg_PlayersCount = 0
@@ -15,15 +13,12 @@ function Trig_Introduction_InfoActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Introduction_Info()
 	gg_trg_Introduction_Info = CreateTrigger()
 	TriggerAddAction(gg_trg_Introduction_Info, Trig_Introduction_InfoActions)
 end
 
---===========================================================================
 -- Trigger: Info board content
---===========================================================================
 function Trig_Info_board_contentActions()
 	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "TRIGSTR_3214", "TRIGSTR_3215", "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOff.blp")
 	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "TRIGSTR_4733")
@@ -36,15 +31,12 @@ function Trig_Info_board_contentActions()
 	udg_VKSetup[4] = 1
 end
 
---===========================================================================
 function InitTrig_Info_board_content()
 	gg_trg_Info_board_content = CreateTrigger()
 	TriggerAddAction(gg_trg_Info_board_content, Trig_Info_board_contentActions)
 end
 
---===========================================================================
 -- Trigger: Hash
---===========================================================================
 --TESH.scrollpos=0
 --TESH.alwaysfold=0
 function InitTrig_Hash()

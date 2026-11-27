@@ -1,4 +1,3 @@
---===========================================================================
 -- Trigger: Initialize Recipes
 --
 -- Recipe_ItemType is the item requirement to make the Recipe_ItemMade
@@ -9,7 +8,6 @@
 -- From RecipeItemType_1 to RecipeItemType_2 to RecipeItemType_3 ...
 -- Hope you understand, have fun making recipes :p
 -- ~maddeem
---===========================================================================
 function Trig_Initialize_RecipesActions()
 	-- ------------------------
 	-- РЕЦЕПТЫ
@@ -250,15 +248,12 @@ function Trig_Initialize_RecipesActions()
 	-- ------------------------
 end
 
---===========================================================================
 function InitTrig_Initialize_Recipes()
 	gg_trg_Initialize_Recipes = CreateTrigger()
 	TriggerAddAction(gg_trg_Initialize_Recipes, Trig_Initialize_RecipesActions)
 end
 
---===========================================================================
 -- Trigger: Recipe Engine
---===========================================================================
 --TESH.scrollpos=0
 --TESH.alwaysfold=0
 --This system takes multiple items and combines them to make 1 item

@@ -1,4 +1,28 @@
---library UnitDex:
+EVENT_UNIT_INDEX = 0
+EVENT_UNIT_DEINDEX = 1
+UnitDex__IndexTrig = {}
+UnitDex__Index = 0
+UnitDex__E = -1
+UnitDex__FilterEnter = nil
+s__UnitDex_Enabled = true
+s__UnitDex_LastIndex = 0
+s__UnitDex_Initialized = false
+s__UnitDex_Group = CreateGroup()
+s__UnitDex_Unit = {}
+s__UnitDex_Count = 0
+s__UnitDex_List = __jarray(0)
+s__UnitDex_DETECT_LEAVE_ABILITY = FourCC("A04T")
+s__UnitDex_ALLOW_DEBUGGING = true
+s__UnitDex_Counter = 0
+st__UnitDex_Remove = nil
+--Generated method caller for UnitDex.Remove
+function sc__UnitDex_Remove(u, runEvents)
+	f__arg_unit1 = u
+	f__arg_boolean1 = runEvents
+	TriggerEvaluate(st__UnitDex_Remove)
+	return f__result_boolean
+end
+
 function GetUnitId(whichUnit)
 	return GetUnitUserData(whichUnit)
 end
@@ -206,5 +230,3 @@ function s__UnitDex_UnitDex__UnitDexCore___onInit()
 	end
 	TimerStart(CreateTimer(), 0, false, s__UnitDex_UnitDex__UnitDexCore___onGameStart)
 end
-
---library UnitDex ends

@@ -1,8 +1,6 @@
---===========================================================================
 -- Trigger: Quest 4 beorn
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_4_beornConditions()
 	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[3]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02L")) == true)) or (udg_Quest_Part[udg_Quest_Index[4]] >= 1))
 end
@@ -81,7 +79,6 @@ function Trig_Quest_4_beornActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_4_beorn()
 	gg_trg_Quest_4_beorn = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_4_beorn, 150.00, gg_unit_h01Q_0026)
@@ -89,11 +86,9 @@ function InitTrig_Quest_4_beorn()
 	TriggerAddAction(gg_trg_Quest_4_beorn, Trig_Quest_4_beornActions)
 end
 
---===========================================================================
 -- Trigger: Quest 4 beorn Old
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_4_beorn_OldFunc001Func002Func001Func008A()
 	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[4]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[4] - 10)) then
 		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[4]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
@@ -153,7 +148,6 @@ function Trig_Quest_4_beorn_OldActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_4_beorn_Old()
 	gg_trg_Quest_4_beorn_Old = CreateTrigger()
 	DisableTrigger(gg_trg_Quest_4_beorn_Old)
@@ -161,9 +155,7 @@ function InitTrig_Quest_4_beorn_Old()
 	TriggerAddAction(gg_trg_Quest_4_beorn_Old, Trig_Quest_4_beorn_OldActions)
 end
 
---===========================================================================
 -- Trigger: Quest 4 beorn add
---===========================================================================
 function Trig_Quest_4_beorn_addConditions()
 	return (udg_Quest_Part[udg_Quest_Index[4]] == 1) and (GetUnitTypeId(GetDyingUnit()) == udg_Type_Creeps[udg_Quest_Index[4]])
 end
@@ -177,7 +169,6 @@ function Trig_Quest_4_beorn_addActions()
 	TriggerSleepAction(0.10)
 end
 
---===========================================================================
 function InitTrig_Quest_4_beorn_add()
 	gg_trg_Quest_4_beorn_add = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Quest_4_beorn_add, EVENT_PLAYER_UNIT_DEATH)
@@ -185,11 +176,9 @@ function InitTrig_Quest_4_beorn_add()
 	TriggerAddAction(gg_trg_Quest_4_beorn_add, Trig_Quest_4_beorn_addActions)
 end
 
---===========================================================================
 -- Trigger: Quest 5 beorn
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_5_beornConditions()
 	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (IsQuestCompleted(udg_Quest[udg_Quest_Index[4]]) == true)
 end
@@ -267,7 +256,6 @@ function Trig_Quest_5_beornActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_5_beorn()
 	gg_trg_Quest_5_beorn = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_5_beorn, 150.00, gg_unit_h01Q_0026)
@@ -275,11 +263,9 @@ function InitTrig_Quest_5_beorn()
 	TriggerAddAction(gg_trg_Quest_5_beorn, Trig_Quest_5_beornActions)
 end
 
---===========================================================================
 -- Trigger: Quest 5 beorn Old
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_5_beorn_OldFunc002Func002Func002Func010A()
 	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[5]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[5] - 10)) then
 		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[5]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
@@ -341,7 +327,6 @@ function Trig_Quest_5_beorn_OldActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_5_beorn_Old()
 	gg_trg_Quest_5_beorn_Old = CreateTrigger()
 	DisableTrigger(gg_trg_Quest_5_beorn_Old)
@@ -349,9 +334,7 @@ function InitTrig_Quest_5_beorn_Old()
 	TriggerAddAction(gg_trg_Quest_5_beorn_Old, Trig_Quest_5_beorn_OldActions)
 end
 
---===========================================================================
 -- Trigger: Quest 5 beorn action
---===========================================================================
 function Trig_Quest_5_beorn_actionConditions()
 	return (GetSpellAbilityId() == FourCC("A02Q")) and (GetUnitTypeId(GetSpellTargetUnit()) == FourCC("n007"))
 end
@@ -377,7 +360,6 @@ function Trig_Quest_5_beorn_actionActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_5_beorn_action()
 	gg_trg_Quest_5_beorn_action = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Quest_5_beorn_action, EVENT_PLAYER_UNIT_SPELL_EFFECT)
@@ -385,11 +367,9 @@ function InitTrig_Quest_5_beorn_action()
 	TriggerAddAction(gg_trg_Quest_5_beorn_action, Trig_Quest_5_beorn_actionActions)
 end
 
---===========================================================================
 -- Trigger: Quest 6 beorn
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_6_beornConditions()
 	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (IsQuestCompleted(udg_Quest[udg_Quest_Index[5]]) == true)
 end
@@ -474,7 +454,6 @@ function Trig_Quest_6_beornActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_6_beorn()
 	gg_trg_Quest_6_beorn = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_6_beorn, 150.00, gg_unit_h01Q_0026)
@@ -482,11 +461,9 @@ function InitTrig_Quest_6_beorn()
 	TriggerAddAction(gg_trg_Quest_6_beorn, Trig_Quest_6_beornActions)
 end
 
---===========================================================================
 -- Trigger: Quest 6 beorn Old
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_6_beorn_OldFunc002Func002Func001Func012A()
 	if ((IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) == true) and (GetHeroLevel(GetEnumUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Index[6]])) and (GetHeroLevel(GetEnumUnit()) >= (udg_Quest_Reward_Lvl[6] - 10)) then
 		AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Index[6]], GetEnumPlayer(), PLAYER_STATE_RESOURCE_GOLD)
@@ -553,11 +530,9 @@ function Trig_Quest_6_beorn_OldActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_6_beorn_Old()
 	gg_trg_Quest_6_beorn_Old = CreateTrigger()
 	DisableTrigger(gg_trg_Quest_6_beorn_Old)
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_6_beorn_Old, 150.00, gg_unit_h01Q_0026)
 	TriggerAddAction(gg_trg_Quest_6_beorn_Old, Trig_Quest_6_beorn_OldActions)
 end
-

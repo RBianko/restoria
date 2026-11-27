@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Party
---===========================================================================
 function Trig_PartyFunc001Func001A()
 	if ((GetConvertedPlayerId(GetEnumPlayer()) ~= GetForLoopIndexA()) and (IsPlayerAlly(ConvertedPlayer(GetForLoopIndexA()), GetEnumPlayer()) == true)) and (DistanceBetweenPoints(GetUnitLoc(udg_HeroPlayer[GetForLoopIndexA()]), GetUnitLoc(udg_HeroPlayer[GetConvertedPlayerId(GetEnumPlayer())])) <= 2000.00) then
 		SetPlayerAllianceBJ(ConvertedPlayer(GetForLoopIndexA()), ALLIANCE_SHARED_ADVANCED_CONTROL, true, GetEnumPlayer())
@@ -22,16 +20,13 @@ function Trig_PartyActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Party()
 	gg_trg_Party = CreateTrigger()
 	TriggerRegisterTimerEventPeriodic(gg_trg_Party, 3.00)
 	TriggerAddAction(gg_trg_Party, Trig_PartyActions)
 end
 
---===========================================================================
 -- Trigger: Friendly fire
---===========================================================================
 function Trig_Friendly_fireConditions()
 	return IsPlayerAlly(GetOwningPlayer(GetAttacker()), GetOwningPlayer(GetAttackedUnitBJ())) == true
 end
@@ -40,7 +35,6 @@ function Trig_Friendly_fireActions()
 	IssueImmediateOrder(GetAttacker(), "stop")
 end
 
---===========================================================================
 function InitTrig_Friendly_fire()
 	gg_trg_Friendly_fire = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Friendly_fire, EVENT_PLAYER_UNIT_ATTACKED)
@@ -48,9 +42,7 @@ function InitTrig_Friendly_fire()
 	TriggerAddAction(gg_trg_Friendly_fire, Trig_Friendly_fireActions)
 end
 
---===========================================================================
 -- Trigger: Leave
---===========================================================================
 function Trig_LeaveFunc003A()
 	RemoveUnit(GetEnumUnit())
 end
@@ -62,7 +54,6 @@ function Trig_LeaveActions()
 	DestroyGroup(bj_lastCreatedGroup)
 end
 
---===========================================================================
 function InitTrig_Leave()
 	gg_trg_Leave = CreateTrigger()
 	TriggerRegisterPlayerEventLeave(gg_trg_Leave, Player(0))
@@ -74,4 +65,3 @@ function InitTrig_Leave()
 	TriggerRegisterPlayerEventLeave(gg_trg_Leave, Player(6))
 	TriggerAddAction(gg_trg_Leave, Trig_LeaveActions)
 end
-

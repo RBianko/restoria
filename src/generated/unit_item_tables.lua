@@ -1,8 +1,3 @@
---***************************************************************************
---*
---*  Unit Item Tables
---*
---***************************************************************************
 function Unit000025_DropItems()
 	local trigWidget = nil
 	local trigUnit = nil
@@ -314,4 +309,3 @@ function Unit000513_DropItems()
 	bj_lastDyingWidget = nil
 	DestroyTrigger(GetTriggeringTrigger())
 end
-

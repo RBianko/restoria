@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Shaman1 Lightning Strike
---===========================================================================
 function Trig_Shaman1_Lightning_StrikeConditions()
 	return GetSpellAbilityId() == FourCC("A00T")
 end
@@ -29,11 +27,9 @@ function Trig_Shaman1_Lightning_StrikeActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_Shaman1_Lightning_Strike()
 	gg_trg_Shaman1_Lightning_Strike = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Shaman1_Lightning_Strike, EVENT_PLAYER_UNIT_SPELL_EFFECT)
 	TriggerAddCondition(gg_trg_Shaman1_Lightning_Strike, Condition(Trig_Shaman1_Lightning_StrikeConditions))
 	TriggerAddAction(gg_trg_Shaman1_Lightning_Strike, Trig_Shaman1_Lightning_StrikeActions)
 end
-

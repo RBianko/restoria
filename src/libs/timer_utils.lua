@@ -1,4 +1,14 @@
---library TimerUtils:
+TimerUtils__USE_HASH_TABLE = true
+TimerUtils__USE_FLEXIBLE_OFFSET = false
+TimerUtils__OFFSET = 0x100000
+TimerUtils__VOFFSET = TimerUtils__OFFSET
+TimerUtils__QUANTITY = 256
+TimerUtils__ARRAY_SIZE = 8190
+TimerUtils__ht = nil
+TimerUtils__tN = 0
+TimerUtils__HELD = 0x28829022
+TimerUtils__didinit = false
+
 --*********************************************************************
 --* TimerUtils (red+blue+orange flavors for 1.24b+) 2.0
 --* ----------
@@ -31,8 +41,6 @@
 --* If you like speed and giberish try learning about the other flavors.
 --*
 --********************************************************************
---================================================================
---==================================================================================================
 --It is dependent on jasshelper's recent inlining optimization in order to perform correctly.
 function SetTimerData(t, value)
 	-- new blue
@@ -44,8 +52,6 @@ function GetTimerData(t)
 	return LoadInteger(TimerUtils__ht, 0, GetHandleId(t))
 end
 
---==========================================================================================
---==========================================================================================
 -- I needed to decide between duplicating code ignoring the "Once and only once" rule
 -- and using the ugly textmacros. I guess textmacros won.
 --
@@ -72,7 +78,6 @@ function NewTimer()
 	return NewTimerEx(0)
 end
 
---==========================================================================================
 function ReleaseTimer(t)
 	if t == nil then
 		return
@@ -109,5 +114,3 @@ function TimerUtils__init()
 	end
 	TimerUtils__tN = TimerUtils__QUANTITY
 end
-
---library TimerUtils ends

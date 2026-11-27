@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Unit Event
---===========================================================================
 function Trig_Unit_EventActions()
 	--  
 	-- Functionality credits go to Nestharus (for vJass UnitEvent) and grim001 (for AutoEvents)
@@ -234,11 +232,9 @@ function InitDeathEvent()
 	udg_CargoTransportGroup[0] = nil
 end
 
---===========================================================================
 function InitTrig_Unit_Event()
 	gg_trg_Unit_Event = CreateTrigger()
 	TriggerRegisterVariableEvent(gg_trg_Unit_Event, "udg_UnitIndexEvent", EQUAL, 1.00)
 	TriggerRegisterVariableEvent(gg_trg_Unit_Event, "udg_UnitIndexEvent", EQUAL, 2.00)
 	TriggerAddAction(gg_trg_Unit_Event, Trig_Unit_EventActions)
 end
-

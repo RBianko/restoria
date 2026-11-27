@@ -1,4 +1,6 @@
---library ItemRecipe:
+ItemRecipe_ItemTypes = __jarray(0)
+ItemRecipe_ItemTypesAmount = 0
+
 function GetItemAmount(u, i)
 	-- function GetItemAmount takes unit, item type returns integer amount
 	-- this function is used to get the amount of an item that a unit has
@@ -172,5 +174,3 @@ function ItemRecipe__init()
 	TriggerAddAction(t, ItemRecipe__Pickup)
 	t = nil
 end
-
---library ItemRecipe ends

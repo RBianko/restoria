@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Update Hero Level Req
---===========================================================================
 function Trig_Update_Hero_Level_ReqConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))
 end
@@ -9,7 +7,6 @@ function Trig_Update_Hero_Level_ReqActions()
 	SetPlayerTechResearchedSwap(FourCC("R000"), GetUnitLevel(GetTriggerUnit()), GetOwningPlayer(GetTriggerUnit()))
 end
 
---===========================================================================
 function InitTrig_Update_Hero_Level_Req()
 	gg_trg_Update_Hero_Level_Req = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Update_Hero_Level_Req, EVENT_PLAYER_HERO_LEVEL)
@@ -17,9 +14,7 @@ function InitTrig_Update_Hero_Level_Req()
 	TriggerAddAction(gg_trg_Update_Hero_Level_Req, Trig_Update_Hero_Level_ReqActions)
 end
 
---===========================================================================
 -- Trigger: Level up spellbook used
---===========================================================================
 function Trig_Level_up_spellbook_usedConditions()
 	return ((IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and ((GetItemTypeId(GetManipulatedItem()) == FourCC("I02Y")) or (GetItemTypeId(GetManipulatedItem()) == FourCC("I035")))
 end
@@ -73,7 +68,6 @@ function Trig_Level_up_spellbook_usedActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_Level_up_spellbook_used()
 	gg_trg_Level_up_spellbook_used = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Level_up_spellbook_used, EVENT_PLAYER_UNIT_USE_ITEM)
@@ -81,9 +75,7 @@ function InitTrig_Level_up_spellbook_used()
 	TriggerAddAction(gg_trg_Level_up_spellbook_used, Trig_Level_up_spellbook_usedActions)
 end
 
---===========================================================================
 -- Trigger: Level up skill selected
---===========================================================================
 function Trig_Level_up_skill_selectedFunc006001002()
 	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
 end
@@ -119,10 +111,8 @@ function Trig_Level_up_skill_selectedActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_Level_up_skill_selected()
 	gg_trg_Level_up_skill_selected = CreateTrigger()
 	TriggerRegisterDialogEvent(gg_trg_Level_up_skill_selected, udg_LevelUpSkills_dialog)
 	TriggerAddAction(gg_trg_Level_up_skill_selected, Trig_Level_up_skill_selectedActions)
 end
-

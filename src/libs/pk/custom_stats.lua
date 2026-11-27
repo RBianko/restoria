@@ -1,4 +1,7 @@
---library AAxPKCSS:
+PK_CSS_AbilitiesList = __jarray(0)
+PK_CSS_Power = __jarray(0)
+PK_CSS_LastSetWasSuccessful = false
+
 function PK_CSS_SetBonus(u, mode, amount, bonusType)
 	local specifyMaxBonusMult = s__PK_CSS_MinMax[(bonusType * 4) + 2]
 	local difference = 30 - specifyMaxBonusMult
@@ -147,5 +150,3 @@ function PK_CSS_GetBonusLimit(bonusType, limit)
 		return s__PK_CSS_MinMax[(bonusType * 4) + limit] - 1
 	end
 end
-
---library AAxPKCSS ends

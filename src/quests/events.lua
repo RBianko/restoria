@@ -1,8 +1,6 @@
---===========================================================================
 -- Trigger: Quest onKill
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_onKillActions()
 	bj_forLoopAIndex = 1
 	bj_forLoopAIndexEnd = udg_Number_Total_Quest
@@ -29,16 +27,13 @@ function Trig_Quest_onKillActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_onKill()
 	gg_trg_Quest_onKill = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Quest_onKill, EVENT_PLAYER_UNIT_DEATH)
 	TriggerAddAction(gg_trg_Quest_onKill, Trig_Quest_onKillActions)
 end
 
---===========================================================================
 -- Trigger: OpenGates
---===========================================================================
 function Trig_OpenGatesActions()
 	bj_forLoopAIndex = 1
 	bj_forLoopAIndexEnd = 6
@@ -51,11 +46,9 @@ function Trig_OpenGatesActions()
 	end
 end
 
---===========================================================================
 function InitTrig_OpenGates()
 	gg_trg_OpenGates = CreateTrigger()
 	DisableTrigger(gg_trg_OpenGates)
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_OpenGates, gg_rct_5lvlinst_enter)
 	TriggerAddAction(gg_trg_OpenGates, Trig_OpenGatesActions)
 end
-

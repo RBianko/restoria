@@ -1,4 +1,3 @@
---===========================================================================
 -- Trigger: Heal Configuration
 --
 -- - A unit's maximum regeneration should never exceed HEAL_THRESHOLD/HEAL_CHECK_INTERVAL
@@ -6,7 +5,6 @@
 -- - If a unit exceeds REGEN_THRESHOLD regen per REGEN_EVENT_INTERVAL seconds, the event HealEvent Equal to 0.50 will fire every REGEN_EVENT_INTERVAL seconds until the regen slows.
 -- - The system will try to ignore hero strength-based regeneration. Adjust the REGEN_STRENGTH_VALUE to the amount in your gameplay constants. WC3 default is 0.05.
 -- - HERO_BASE_REGEN is the max base regen of a hero. Undead heros regen the fastest while on blight at 2.00HP/sec.
---===========================================================================
 function Trig_Heal_ConfigurationActions()
 	-- Configurable
 	udg_HEAL_THRESHOLD = 5.00
@@ -20,17 +18,14 @@ function Trig_Heal_ConfigurationActions()
 	udg_REGEN_EVENT_INTERVAL = 1.00
 end
 
---===========================================================================
 function InitTrig_Heal_Configuration()
 	gg_trg_Heal_Configuration = CreateTrigger()
 	TriggerAddAction(gg_trg_Heal_Configuration, Trig_Heal_ConfigurationActions)
 end
 
---===========================================================================
 -- Trigger: Heal Check Loop
 --
 -- This trigger automatically runs events when units are healed. It cannot detect the source of the healing on its own.
---===========================================================================
 function Trig_Heal_Check_LoopActions()
 	udg_heal_exitwhen = udg_heal_count - 1
 	udg_heal_integer = 0
@@ -76,7 +71,6 @@ function Trig_Heal_Check_LoopActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Heal_Check_Loop()
 	gg_trg_Heal_Check_Loop = CreateTrigger()
 	DisableTrigger(gg_trg_Heal_Check_Loop)
@@ -84,12 +78,10 @@ function InitTrig_Heal_Check_Loop()
 	TriggerAddAction(gg_trg_Heal_Check_Loop, Trig_Heal_Check_LoopActions)
 end
 
---===========================================================================
 -- Trigger: Heal Add Unit
 --
 -- Add a unit to the system when it's created or is ressurrected/finishes reincarnating.
 -- I have disallowed mechanical units, structures and locust units from being registered, though you can enable any of those if you want.
---===========================================================================
 function Trig_Heal_Add_UnitConditions()
 	return (((udg_heal_inSys[udg_UDex] == false) and (IsUnitType(udg_UDexUnits[udg_UDex], UNIT_TYPE_MECHANICAL) == false)) and (IsUnitType(udg_UDexUnits[udg_UDex], UNIT_TYPE_MECHANICAL) == false)) and (GetUnitDefaultMoveSpeed(udg_UDexUnits[udg_UDex]) ~= 0.00)
 end
@@ -109,7 +101,6 @@ function Trig_Heal_Add_UnitActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Heal_Add_Unit()
 	gg_trg_Heal_Add_Unit = CreateTrigger()
 	TriggerRegisterVariableEvent(gg_trg_Heal_Add_Unit, "udg_UnitIndexEvent", EQUAL, 1.00)
@@ -118,11 +109,9 @@ function InitTrig_Heal_Add_Unit()
 	TriggerAddAction(gg_trg_Heal_Add_Unit, Trig_Heal_Add_UnitActions)
 end
 
---===========================================================================
 -- Trigger: Heal Remove Unit
 --
 -- Remove a unit when it starts reincarnating, dies or is removed from the game
---===========================================================================
 function Trig_Heal_Remove_UnitConditions()
 	return udg_heal_inSys[udg_UDex] == true
 end
@@ -137,7 +126,6 @@ function Trig_Heal_Remove_UnitActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Heal_Remove_Unit()
 	gg_trg_Heal_Remove_Unit = CreateTrigger()
 	TriggerRegisterVariableEvent(gg_trg_Heal_Remove_Unit, "udg_DeathEvent", EQUAL, 0.50)
@@ -148,9 +136,7 @@ function InitTrig_Heal_Remove_Unit()
 	TriggerAddAction(gg_trg_Heal_Remove_Unit, Trig_Heal_Remove_UnitActions)
 end
 
---===========================================================================
 -- Trigger: On Heal
---===========================================================================
 function Trig_On_HealActions()
 	CreateTextTagUnitBJ("+" .. I2S(R2I(udg_heal_amount + 0.50)), udg_heal_target, 0.00, 11.00, 5.00, 100.00, 10.00, 0)
 	SetTextTagPos(bj_lastCreatedTextTag, GetUnitX(udg_heal_target) - 32.00, GetUnitY(udg_heal_target), GetRandomReal(-32.00, 10.00))
@@ -160,7 +146,6 @@ function Trig_On_HealActions()
 	SetTextTagFadepoint(GetLastCreatedTextTag(), 1.10)
 end
 
---===========================================================================
 function InitTrig_On_Heal()
 	gg_trg_On_Heal = CreateTrigger()
 	TriggerRegisterVariableEvent(gg_trg_On_Heal, "udg_HealEvent", EQUAL, 1.00)
@@ -168,7 +153,6 @@ function InitTrig_On_Heal()
 	TriggerAddAction(gg_trg_On_Heal, Trig_On_HealActions)
 end
 
---===========================================================================
 -- Trigger: Heal Unit
 --
 -- Run this trigger, ignoring conditions, to trigger a heal. There are 3 variables to consider when healing a unit:
@@ -176,7 +160,6 @@ end
 -- NextHealSource = optional source of healing
 -- NextHealAmount = how much the unit is to be healed
 -- Alternatively, if you simply want to check if a unit has a pending heal that needs its event to fire, simply set NextHealTarget to the unit you want to check, set the heal_check boolean variable to True, then run this trigger.
---===========================================================================
 function Trig_Heal_UnitActions()
 	local id = udg_heal_integer
 	local amount = udg_heal_amount
@@ -219,24 +202,20 @@ function Trig_Heal_UnitActions()
 	udg_NextHealTarget = nil
 end
 
---===========================================================================
 function InitTrig_Heal_Unit()
 	gg_trg_Heal_Unit = CreateTrigger()
 	TriggerAddAction(gg_trg_Heal_Unit, Trig_Heal_UnitActions)
 end
 
---===========================================================================
 -- Trigger: Heal Adjust On Damage
 --
 -- When a unit takes damage, check if it has any unnaccounted-for pending heals.
---===========================================================================
 function Trig_Heal_Adjust_On_DamageActions()
 	udg_NextHealTarget = udg_DamageEventTarget
 	udg_heal_check = true
 	TriggerExecute(gg_trg_Heal_Unit)
 end
 
---===========================================================================
 function InitTrig_Heal_Adjust_On_Damage()
 	gg_trg_Heal_Adjust_On_Damage = CreateTrigger()
 	DisableTrigger(gg_trg_Heal_Adjust_On_Damage)
@@ -244,11 +223,9 @@ function InitTrig_Heal_Adjust_On_Damage()
 	TriggerAddAction(gg_trg_Heal_Adjust_On_Damage, Trig_Heal_Adjust_On_DamageActions)
 end
 
---===========================================================================
 -- Trigger: Heal Adjust After Damage
 --
 -- When the damage has been dealt, update the unit's life in the system so that if it is healed between now and its next heal the event will fire properly.
---===========================================================================
 function Trig_Heal_Adjust_After_DamageActions()
 	if udg_DamageEventAmount > 0.00 then
 		udg_TempInteger = GetUnitUserData(udg_DamageEventTarget)
@@ -260,11 +237,9 @@ function Trig_Heal_Adjust_After_DamageActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Heal_Adjust_After_Damage()
 	gg_trg_Heal_Adjust_After_Damage = CreateTrigger()
 	DisableTrigger(gg_trg_Heal_Adjust_After_Damage)
 	TriggerRegisterVariableEvent(gg_trg_Heal_Adjust_After_Damage, "udg_AfterDamageEvent", EQUAL, 1.00)
 	TriggerAddAction(gg_trg_Heal_Adjust_After_Damage, Trig_Heal_Adjust_After_DamageActions)
 end
-

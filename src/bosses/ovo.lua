@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: EnterOvo
---===========================================================================
 function Trig_EnterOvoConditions()
 	return IsUnitAliveBJ(gg_unit_n008_0180) == false
 end
@@ -10,7 +8,6 @@ function Trig_EnterOvoActions()
 	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), 0.20)
 end
 
---===========================================================================
 function InitTrig_EnterOvo()
 	gg_trg_EnterOvo = CreateTrigger()
 	DisableTrigger(gg_trg_EnterOvo)
@@ -19,11 +16,9 @@ function InitTrig_EnterOvo()
 	TriggerAddAction(gg_trg_EnterOvo, Trig_EnterOvoActions)
 end
 
---===========================================================================
 -- Trigger: ovo7run1
 --
 -- earth
---===========================================================================
 function Trig_ovo7run1Conditions()
 	return IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true
 end
@@ -41,7 +36,6 @@ function Trig_ovo7run1Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_ovo7run1()
 	gg_trg_ovo7run1 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_ovo7run1, gg_rct________________046)
@@ -49,11 +43,9 @@ function InitTrig_ovo7run1()
 	TriggerAddAction(gg_trg_ovo7run1, Trig_ovo7run1Actions)
 end
 
---===========================================================================
 -- Trigger: ovo7run2
 --
 -- arcane
---===========================================================================
 function Trig_ovo7run2Conditions()
 	return IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true
 end
@@ -71,7 +63,6 @@ function Trig_ovo7run2Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_ovo7run2()
 	gg_trg_ovo7run2 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_ovo7run2, gg_rct________________047)
@@ -79,11 +70,9 @@ function InitTrig_ovo7run2()
 	TriggerAddAction(gg_trg_ovo7run2, Trig_ovo7run2Actions)
 end
 
---===========================================================================
 -- Trigger: ovo7run3
 --
 -- fire
---===========================================================================
 function Trig_ovo7run3Conditions()
 	return IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true
 end
@@ -101,7 +90,6 @@ function Trig_ovo7run3Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_ovo7run3()
 	gg_trg_ovo7run3 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_ovo7run3, gg_rct________________048)
@@ -109,11 +97,9 @@ function InitTrig_ovo7run3()
 	TriggerAddAction(gg_trg_ovo7run3, Trig_ovo7run3Actions)
 end
 
---===========================================================================
 -- Trigger: ovo7run4
 --
 -- life
---===========================================================================
 function Trig_ovo7run4Conditions()
 	return IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true
 end
@@ -131,7 +117,6 @@ function Trig_ovo7run4Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_ovo7run4()
 	gg_trg_ovo7run4 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_ovo7run4, gg_rct________________049)
@@ -139,11 +124,9 @@ function InitTrig_ovo7run4()
 	TriggerAddAction(gg_trg_ovo7run4, Trig_ovo7run4Actions)
 end
 
---===========================================================================
 -- Trigger: ovo7run5
 --
 -- dark
---===========================================================================
 function Trig_ovo7run5Conditions()
 	return IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true
 end
@@ -161,7 +144,6 @@ function Trig_ovo7run5Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_ovo7run5()
 	gg_trg_ovo7run5 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_ovo7run5, gg_rct________________050)
@@ -169,11 +151,9 @@ function InitTrig_ovo7run5()
 	TriggerAddAction(gg_trg_ovo7run5, Trig_ovo7run5Actions)
 end
 
---===========================================================================
 -- Trigger: ovo7run6
 --
 -- water
---===========================================================================
 function Trig_ovo7run6Conditions()
 	return IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true
 end
@@ -191,7 +171,6 @@ function Trig_ovo7run6Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_ovo7run6()
 	gg_trg_ovo7run6 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_ovo7run6, gg_rct________________051)
@@ -199,11 +178,9 @@ function InitTrig_ovo7run6()
 	TriggerAddAction(gg_trg_ovo7run6, Trig_ovo7run6Actions)
 end
 
---===========================================================================
 -- Trigger: ovo7run7
 --
 -- wind
---===========================================================================
 function Trig_ovo7run7Conditions()
 	return IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true
 end
@@ -221,7 +198,6 @@ function Trig_ovo7run7Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_ovo7run7()
 	gg_trg_ovo7run7 = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_ovo7run7, gg_rct________________052)
@@ -229,9 +205,7 @@ function InitTrig_ovo7run7()
 	TriggerAddAction(gg_trg_ovo7run7, Trig_ovo7run7Actions)
 end
 
---===========================================================================
 -- Trigger: ovo7runSkills
---===========================================================================
 function Trig_ovo7runSkillsActions()
 	DisableTrigger(gg_trg_ovo7run1)
 	DisableTrigger(gg_trg_ovo7run2)
@@ -245,21 +219,16 @@ function Trig_ovo7runSkillsActions()
 	SetUnitPositionLoc(gg_unit_n00I_0434, GetRectCenter(gg_rct________________053))
 end
 
---===========================================================================
 function InitTrig_ovo7runSkills()
 	gg_trg_ovo7runSkills = CreateTrigger()
 	TriggerAddAction(gg_trg_ovo7runSkills, Trig_ovo7runSkillsActions)
 end
 
---===========================================================================
 -- Trigger: OvoSkills
---===========================================================================
 function Trig_OvoSkillsActions()
 end
 
---===========================================================================
 function InitTrig_OvoSkills()
 	gg_trg_OvoSkills = CreateTrigger()
 	TriggerAddAction(gg_trg_OvoSkills, Trig_OvoSkillsActions)
 end
-

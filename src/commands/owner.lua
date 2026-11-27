@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: ORPGamer
---===========================================================================
 function Trig_ORPGamerConditions()
 	return GetPlayerName(GetTriggerPlayer()) == "ORPGamer"
 end
@@ -11,7 +9,6 @@ function Trig_ORPGamerActions()
 	PK_TestCommandsActivate()
 end
 
---===========================================================================
 function InitTrig_ORPGamer()
 	gg_trg_ORPGamer = CreateTrigger()
 	TriggerRegisterPlayerChatEvent(gg_trg_ORPGamer, Player(0), "-aloha", true)
@@ -19,9 +16,7 @@ function InitTrig_ORPGamer()
 	TriggerAddAction(gg_trg_ORPGamer, Trig_ORPGamerActions)
 end
 
---===========================================================================
 -- Trigger: Gold
---===========================================================================
 function Trig_GoldConditions()
 	return GetTriggerPlayer() == udg_ORPGamer
 end
@@ -30,7 +25,6 @@ function Trig_GoldActions()
 	SetPlayerStateBJ(GetTriggerPlayer(), PLAYER_STATE_RESOURCE_GOLD, 123123)
 end
 
---===========================================================================
 function InitTrig_Gold()
 	gg_trg_Gold = CreateTrigger()
 	DisableTrigger(gg_trg_Gold)
@@ -45,9 +39,7 @@ function InitTrig_Gold()
 	TriggerAddAction(gg_trg_Gold, Trig_GoldActions)
 end
 
---===========================================================================
 -- Trigger: Heal
---===========================================================================
 function Trig_HealConditions()
 	return GetTriggerPlayer() == udg_ORPGamer
 end
@@ -62,7 +54,6 @@ function Trig_HealActions()
 	DestroyGroup(bj_lastCreatedGroup)
 end
 
---===========================================================================
 function InitTrig_Heal()
 	gg_trg_Heal = CreateTrigger()
 	DisableTrigger(gg_trg_Heal)
@@ -71,9 +62,7 @@ function InitTrig_Heal()
 	TriggerAddAction(gg_trg_Heal, Trig_HealActions)
 end
 
---===========================================================================
 -- Trigger: ms
---===========================================================================
 function Trig_msConditions()
 	return GetTriggerPlayer() == udg_ORPGamer
 end
@@ -87,7 +76,6 @@ function Trig_msActions()
 	DestroyGroup(bj_lastCreatedGroup)
 end
 
---===========================================================================
 function InitTrig_ms()
 	gg_trg_ms = CreateTrigger()
 	DisableTrigger(gg_trg_ms)
@@ -96,9 +84,7 @@ function InitTrig_ms()
 	TriggerAddAction(gg_trg_ms, Trig_msActions)
 end
 
---===========================================================================
 -- Trigger: fog
---===========================================================================
 function Trig_fogConditions()
 	return GetTriggerPlayer() == udg_ORPGamer
 end
@@ -108,7 +94,6 @@ function Trig_fogActions()
 	FogEnableOff()
 end
 
---===========================================================================
 function InitTrig_fog()
 	gg_trg_fog = CreateTrigger()
 	DisableTrigger(gg_trg_fog)
@@ -117,9 +102,7 @@ function InitTrig_fog()
 	TriggerAddAction(gg_trg_fog, Trig_fogActions)
 end
 
---===========================================================================
 -- Trigger: foggy
---===========================================================================
 function Trig_foggyConditions()
 	return GetTriggerPlayer() == udg_ORPGamer
 end
@@ -129,7 +112,6 @@ function Trig_foggyActions()
 	FogMaskEnableOn()
 end
 
---===========================================================================
 function InitTrig_foggy()
 	gg_trg_foggy = CreateTrigger()
 	DisableTrigger(gg_trg_foggy)
@@ -137,4 +119,3 @@ function InitTrig_foggy()
 	TriggerAddCondition(gg_trg_foggy, Condition(Trig_foggyConditions))
 	TriggerAddAction(gg_trg_foggy, Trig_foggyActions)
 end
-

@@ -1,4 +1,16 @@
---library FullInventory:
+s__FullInventory_PICKUP_RANGE = 120.
+s__FullInventory_whichUnit = {}
+s__FullInventory_whichItem = {}
+s__FullInventory_x = __jarray(0.0)
+s__FullInventory_y = __jarray(0.0)
+s__FullInventory_clock = {}
+s__FullInventory_Handler = CreateTrigger()
+s__FullInventory_Unit = nil
+s__FullInventory_INTERVAL = 0.1
+s__FullInventory_GROUP = CreateGroup()
+s__FullInventory_cancel_enabled_p = true
+s__FullInventory_dirtyTrick = __jarray(false)
+
 --  API -- You can registder code that runs when a unit tries to add an item to a full inventory.
 -- ==== End API ====      
 -- set this to something close to the value inside your gameplay constants
@@ -139,5 +151,3 @@ function s__FullInventory_onInit()
 	TriggerAddCondition(UnitDex__IndexTrig[EVENT_UNIT_DEINDEX], Filter(s__FullInventory_onDeindex))
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_ISSUED_TARGET_ORDER, s__FullInventory_onOrder)
 end
-
---library FullInventory ends

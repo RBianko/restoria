@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Elf0 Mana Strike
---===========================================================================
 function Trig_Elf0_Mana_StrikeConditions()
 	return GetSpellAbilityId() == FourCC("A01S")
 end
@@ -27,7 +25,6 @@ function Trig_Elf0_Mana_StrikeActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_Elf0_Mana_Strike()
 	gg_trg_Elf0_Mana_Strike = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Elf0_Mana_Strike, EVENT_PLAYER_UNIT_SPELL_EFFECT)
@@ -35,9 +32,7 @@ function InitTrig_Elf0_Mana_Strike()
 	TriggerAddAction(gg_trg_Elf0_Mana_Strike, Trig_Elf0_Mana_StrikeActions)
 end
 
---===========================================================================
 -- Trigger: Elf0 Nature Strike
---===========================================================================
 function Trig_Elf0_Nature_StrikeConditions()
 	return GetSpellAbilityId() == FourCC("A003")
 end
@@ -81,11 +76,9 @@ function Trig_Elf0_Nature_StrikeActions()
 	ydl_timer = nil
 end
 
---===========================================================================
 function InitTrig_Elf0_Nature_Strike()
 	gg_trg_Elf0_Nature_Strike = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Elf0_Nature_Strike, EVENT_PLAYER_UNIT_SPELL_EFFECT)
 	TriggerAddCondition(gg_trg_Elf0_Nature_Strike, Condition(Trig_Elf0_Nature_StrikeConditions))
 	TriggerAddAction(gg_trg_Elf0_Nature_Strike, Trig_Elf0_Nature_StrikeActions)
 end
-

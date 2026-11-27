@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Proff 1 Setup
---===========================================================================
 function Trig_Proff_1_SetupActions()
 	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
 	ydl_localvar_step = ydl_localvar_step + 3
@@ -32,15 +30,12 @@ function Trig_Proff_1_SetupActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_Proff_1_Setup()
 	gg_trg_Proff_1_Setup = CreateTrigger()
 	TriggerAddAction(gg_trg_Proff_1_Setup, Trig_Proff_1_SetupActions)
 end
 
---===========================================================================
 -- Trigger: Proff 1 Get
---===========================================================================
 function Trig_Proff_1_GetConditions()
 	return GetHeroLevel(GetEnteringUnit()) >= 10
 end
@@ -102,7 +97,6 @@ function Trig_Proff_1_GetActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_Proff_1_Get()
 	gg_trg_Proff_1_Get = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff_1_Get, gg_rct________________100)
@@ -111,9 +105,7 @@ function InitTrig_Proff_1_Get()
 	TriggerAddAction(gg_trg_Proff_1_Get, Trig_Proff_1_GetActions)
 end
 
---===========================================================================
 -- Trigger: Proff1 Sham
---===========================================================================
 function Trig_Proff1_ShamConditions()
 	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I002")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H004"))
 end
@@ -143,7 +135,6 @@ function Trig_Proff1_ShamActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_Proff1_Sham()
 	gg_trg_Proff1_Sham = CreateTrigger()
 	DisableTrigger(gg_trg_Proff1_Sham)
@@ -152,9 +143,7 @@ function InitTrig_Proff1_Sham()
 	TriggerAddAction(gg_trg_Proff1_Sham, Trig_Proff1_ShamActions)
 end
 
---===========================================================================
 -- Trigger: Proff1 DarkMag
---===========================================================================
 function Trig_Proff1_DarkMagConditions()
 	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I003")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H001"))
 end
@@ -184,7 +173,6 @@ function Trig_Proff1_DarkMagActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_Proff1_DarkMag()
 	gg_trg_Proff1_DarkMag = CreateTrigger()
 	DisableTrigger(gg_trg_Proff1_DarkMag)
@@ -193,9 +181,7 @@ function InitTrig_Proff1_DarkMag()
 	TriggerAddAction(gg_trg_Proff1_DarkMag, Trig_Proff1_DarkMagActions)
 end
 
---===========================================================================
 -- Trigger: Proff1 Knight
---===========================================================================
 function Trig_Proff1_KnightConditions()
 	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I004")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H001"))
 end
@@ -225,7 +211,6 @@ function Trig_Proff1_KnightActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_Proff1_Knight()
 	gg_trg_Proff1_Knight = CreateTrigger()
 	DisableTrigger(gg_trg_Proff1_Knight)
@@ -234,9 +219,7 @@ function InitTrig_Proff1_Knight()
 	TriggerAddAction(gg_trg_Proff1_Knight, Trig_Proff1_KnightActions)
 end
 
---===========================================================================
 -- Trigger: Proff1 Volshenica
---===========================================================================
 function Trig_Proff1_VolshenicaConditions()
 	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00Z")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H00K"))
 end
@@ -266,7 +249,6 @@ function Trig_Proff1_VolshenicaActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_Proff1_Volshenica()
 	gg_trg_Proff1_Volshenica = CreateTrigger()
 	DisableTrigger(gg_trg_Proff1_Volshenica)
@@ -275,9 +257,7 @@ function InitTrig_Proff1_Volshenica()
 	TriggerAddAction(gg_trg_Proff1_Volshenica, Trig_Proff1_VolshenicaActions)
 end
 
---===========================================================================
 -- Trigger: Proff1 Gonec
---===========================================================================
 function Trig_Proff1_GonecConditions()
 	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00W")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H00K"))
 end
@@ -307,7 +287,6 @@ function Trig_Proff1_GonecActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_Proff1_Gonec()
 	gg_trg_Proff1_Gonec = CreateTrigger()
 	DisableTrigger(gg_trg_Proff1_Gonec)
@@ -316,9 +295,7 @@ function InitTrig_Proff1_Gonec()
 	TriggerAddAction(gg_trg_Proff1_Gonec, Trig_Proff1_GonecActions)
 end
 
---===========================================================================
 -- Trigger: Proff1 Archer
---===========================================================================
 function Trig_Proff1_ArcherConditions()
 	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00U")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H00K"))
 end
@@ -348,7 +325,6 @@ function Trig_Proff1_ArcherActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_Proff1_Archer()
 	gg_trg_Proff1_Archer = CreateTrigger()
 	DisableTrigger(gg_trg_Proff1_Archer)
@@ -357,9 +333,7 @@ function InitTrig_Proff1_Archer()
 	TriggerAddAction(gg_trg_Proff1_Archer, Trig_Proff1_ArcherActions)
 end
 
---===========================================================================
 -- Trigger: Proff1 CURSED
---===========================================================================
 function Trig_Proff1_CURSEDConditions()
 	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00Y")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H00K"))
 end
@@ -389,7 +363,6 @@ function Trig_Proff1_CURSEDActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_Proff1_CURSED()
 	gg_trg_Proff1_CURSED = CreateTrigger()
 	DisableTrigger(gg_trg_Proff1_CURSED)
@@ -398,9 +371,7 @@ function InitTrig_Proff1_CURSED()
 	TriggerAddAction(gg_trg_Proff1_CURSED, Trig_Proff1_CURSEDActions)
 end
 
---===========================================================================
 -- Trigger: Proff1 BDruid
---===========================================================================
 function Trig_Proff1_BDruidConditions()
 	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00X")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H002"))
 end
@@ -430,7 +401,6 @@ function Trig_Proff1_BDruidActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_Proff1_BDruid()
 	gg_trg_Proff1_BDruid = CreateTrigger()
 	DisableTrigger(gg_trg_Proff1_BDruid)
@@ -439,9 +409,7 @@ function InitTrig_Proff1_BDruid()
 	TriggerAddAction(gg_trg_Proff1_BDruid, Trig_Proff1_BDruidActions)
 end
 
---===========================================================================
 -- Trigger: Proff1 Mage
---===========================================================================
 function Trig_Proff1_MageConditions()
 	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H002"))) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00V")) == true)
 end
@@ -471,7 +439,6 @@ function Trig_Proff1_MageActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_Proff1_Mage()
 	gg_trg_Proff1_Mage = CreateTrigger()
 	DisableTrigger(gg_trg_Proff1_Mage)
@@ -480,9 +447,7 @@ function InitTrig_Proff1_Mage()
 	TriggerAddAction(gg_trg_Proff1_Mage, Trig_Proff1_MageActions)
 end
 
---===========================================================================
 -- Trigger: Proff1 Druid
---===========================================================================
 function Trig_Proff1_DruidConditions()
 	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00S")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H002"))
 end
@@ -512,7 +477,6 @@ function Trig_Proff1_DruidActions()
 	DestroyEffect(bj_lastCreatedEffect)
 end
 
---===========================================================================
 function InitTrig_Proff1_Druid()
 	gg_trg_Proff1_Druid = CreateTrigger()
 	DisableTrigger(gg_trg_Proff1_Druid)
@@ -520,4 +484,3 @@ function InitTrig_Proff1_Druid()
 	TriggerAddCondition(gg_trg_Proff1_Druid, Condition(Trig_Proff1_DruidConditions))
 	TriggerAddAction(gg_trg_Proff1_Druid, Trig_Proff1_DruidActions)
 end
-

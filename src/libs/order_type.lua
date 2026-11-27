@@ -1,4 +1,11 @@
---library OrderType:
+OrderType__OFFSET = 851900
+s__OrderType_INSTANT = 1
+s__OrderType_QUEUE = 2
+s__OrderType_UNIT_TARGET = 3
+s__OrderType_POINT_TARGET = 4
+s__OrderType_UNIT_POINT_TARGET = 5
+s__OrderType_Data = __jarray(0)
+
 -- ========== API ==========
 -- ========== END API ==========
 -- used
@@ -128,5 +135,3 @@ function s__OrderType_onInit()
 	s__OrderType_Data[ORDER_stomp - OrderType__OFFSET] = s__OrderType_QUEUE
 	s__OrderType_Data[ORDER_thunderclap - OrderType__OFFSET] = s__OrderType_QUEUE
 end
-
---library OrderType ends

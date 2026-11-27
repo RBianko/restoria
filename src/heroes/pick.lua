@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Spawn Souls
---===========================================================================
 function Trig_Spawn_SoulsActions()
 	bj_forLoopAIndex = 1
 	bj_forLoopAIndexEnd = 7
@@ -14,15 +12,12 @@ function Trig_Spawn_SoulsActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Spawn_Souls()
 	gg_trg_Spawn_Souls = CreateTrigger()
 	TriggerAddAction(gg_trg_Spawn_Souls, Trig_Spawn_SoulsActions)
 end
 
---===========================================================================
 -- Trigger: Pick Human
---===========================================================================
 function Trig_Pick_HumanConditions()
 	return GetUnitTypeId(GetTriggerUnit()) == FourCC("e000")
 end
@@ -45,7 +40,6 @@ function Trig_Pick_HumanActions()
 	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
 end
 
---===========================================================================
 function InitTrig_Pick_Human()
 	gg_trg_Pick_Human = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Pick_Human, gg_rct_PickHuman)
@@ -53,9 +47,7 @@ function InitTrig_Pick_Human()
 	TriggerAddAction(gg_trg_Pick_Human, Trig_Pick_HumanActions)
 end
 
---===========================================================================
 -- Trigger: Pick Orc
---===========================================================================
 function Trig_Pick_OrcConditions()
 	return GetUnitTypeId(GetTriggerUnit()) == FourCC("e000")
 end
@@ -78,7 +70,6 @@ function Trig_Pick_OrcActions()
 	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
 end
 
---===========================================================================
 function InitTrig_Pick_Orc()
 	gg_trg_Pick_Orc = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Pick_Orc, gg_rct_PickOrc)
@@ -86,9 +77,7 @@ function InitTrig_Pick_Orc()
 	TriggerAddAction(gg_trg_Pick_Orc, Trig_Pick_OrcActions)
 end
 
---===========================================================================
 -- Trigger: Pick MageElf
---===========================================================================
 function Trig_Pick_MageElfConditions()
 	return GetUnitTypeId(GetTriggerUnit()) == FourCC("e000")
 end
@@ -111,7 +100,6 @@ function Trig_Pick_MageElfActions()
 	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
 end
 
---===========================================================================
 function InitTrig_Pick_MageElf()
 	gg_trg_Pick_MageElf = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Pick_MageElf, gg_rct_PickHightElf)
@@ -119,9 +107,7 @@ function InitTrig_Pick_MageElf()
 	TriggerAddAction(gg_trg_Pick_MageElf, Trig_Pick_MageElfActions)
 end
 
---===========================================================================
 -- Trigger: Pick Elf
---===========================================================================
 function Trig_Pick_ElfConditions()
 	return GetUnitTypeId(GetTriggerUnit()) == FourCC("e000")
 end
@@ -144,11 +130,9 @@ function Trig_Pick_ElfActions()
 	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
 end
 
---===========================================================================
 function InitTrig_Pick_Elf()
 	gg_trg_Pick_Elf = CreateTrigger()
 	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Pick_Elf, gg_rct_PickElf)
 	TriggerAddCondition(gg_trg_Pick_Elf, Condition(Trig_Pick_ElfConditions))
 	TriggerAddAction(gg_trg_Pick_Elf, Trig_Pick_ElfActions)
 end
-

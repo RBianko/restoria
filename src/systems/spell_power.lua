@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: SP_Init
---===========================================================================
 function Trig_SP_InitActions()
 	-- --------------------
 	-- Spell Power
@@ -17,15 +15,12 @@ function Trig_SP_InitActions()
 	-- --------------------
 end
 
---===========================================================================
 function InitTrig_SP_Init()
 	gg_trg_SP_Init = CreateTrigger()
 	TriggerAddAction(gg_trg_SP_Init, Trig_SP_InitActions)
 end
 
---===========================================================================
 -- Trigger: onSpellPower
---===========================================================================
 function Trig_onSpellPowerConditions()
 	return LoadReal(YDHT, GetItemTypeId(GetManipulatedItem()), 0x7A49924C) > 0.00
 end
@@ -47,7 +42,6 @@ function Trig_onSpellPowerActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_onSpellPower()
 	gg_trg_onSpellPower = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_onSpellPower, EVENT_PLAYER_UNIT_PICKUP_ITEM)
@@ -56,9 +50,7 @@ function InitTrig_onSpellPower()
 	TriggerAddAction(gg_trg_onSpellPower, Trig_onSpellPowerActions)
 end
 
---===========================================================================
 -- Trigger: onHealPower
---===========================================================================
 function Trig_onHealPowerConditions()
 	return LoadReal(YDHT, GetItemTypeId(GetManipulatedItem()), 0x8AD50ED0) > 0.00
 end
@@ -80,7 +72,6 @@ function Trig_onHealPowerActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_onHealPower()
 	gg_trg_onHealPower = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_onHealPower, EVENT_PLAYER_UNIT_PICKUP_ITEM)
@@ -88,4 +79,3 @@ function InitTrig_onHealPower()
 	TriggerAddCondition(gg_trg_onHealPower, Condition(Trig_onHealPowerConditions))
 	TriggerAddAction(gg_trg_onHealPower, Trig_onHealPowerActions)
 end
-

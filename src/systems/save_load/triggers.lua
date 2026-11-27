@@ -1,6 +1,5 @@
 --/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////===========================================================================
 -- Trigger: CodeGen Init
---===========================================================================
 function Trig_CodeGen_InitActions()
 	-- --------------------
 	-- The below options are for saving load codes to the Warcraft III folder.
@@ -166,15 +165,12 @@ function Trig_CodeGen_InitActions()
 	CodeGen_Init()
 end
 
---===========================================================================
 function InitTrig_CodeGen_Init()
 	gg_trg_CodeGen_Init = CreateTrigger()
 	TriggerAddAction(gg_trg_CodeGen_Init, Trig_CodeGen_InitActions)
 end
 
---===========================================================================
 -- Trigger: CodeGen Save
---===========================================================================
 function Trig_CodeGen_SaveActions()
 	-- --------------------
 	-- Save players hero.
@@ -254,7 +250,6 @@ function Trig_CodeGen_SaveActions()
 	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 60.00, udg_Code)
 end
 
---===========================================================================
 function InitTrig_CodeGen_Save()
 	gg_trg_CodeGen_Save = CreateTrigger()
 	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Save, Player(0), "-save", true)
@@ -267,9 +262,7 @@ function InitTrig_CodeGen_Save()
 	TriggerAddAction(gg_trg_CodeGen_Save, Trig_CodeGen_SaveActions)
 end
 
---===========================================================================
 -- Trigger: CodeGen Load
---===========================================================================
 function Trig_CodeGen_LoadConditions()
 	return StringCase(SubStringBJ(GetEventPlayerChatString(), 1, 6), false) == "-load "
 end
@@ -384,7 +377,6 @@ function Trig_CodeGen_LoadActions()
 	end
 end
 
---===========================================================================
 function InitTrig_CodeGen_Load()
 	gg_trg_CodeGen_Load = CreateTrigger()
 	TriggerRegisterPlayerChatEvent(gg_trg_CodeGen_Load, Player(0), "-load ", false)
@@ -397,4 +389,3 @@ function InitTrig_CodeGen_Load()
 	TriggerAddCondition(gg_trg_CodeGen_Load, Condition(Trig_CodeGen_LoadConditions))
 	TriggerAddAction(gg_trg_CodeGen_Load, Trig_CodeGen_LoadActions)
 end
-

@@ -1,4 +1,3 @@
---===========================================================================
 function InitCustomTriggers()
 	InitTrig_RainInForest()
 	InitTrig_PustoshWater()
@@ -250,7 +249,6 @@ function InitCustomTriggers()
 	InitTrig_Elf0_Nature_Strike()
 end
 
---===========================================================================
 function RunInitializationTriggers()
 	ConditionalTriggerExecute(gg_trg_PustoshWater)
 	ConditionalTriggerExecute(gg_trg_SaveLoad_Horse)
@@ -276,4 +274,3 @@ function RunInitializationTriggers()
 	ConditionalTriggerExecute(gg_trg_Heal_Configuration)
 	ConditionalTriggerExecute(gg_trg_VKSetup)
 end
-

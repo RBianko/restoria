@@ -1,4 +1,7 @@
---library RegisterNativeEvent:
+RegisterNativeEvent__triggers = {}
+si__RegisterNativeEvent__NativeEvent = 52
+s__RegisterNativeEvent__NativeEvent_table = 0
+
 -- 122 native events, unfortunatelly ids are not continuous
 function s__RegisterNativeEvent__NativeEvent__staticgetindex(eventId)
 	if eventId > 286 then
@@ -38,5 +41,3 @@ end
 function GetNativeEventTrigger(eventId)
 	return RegisterNativeEvent__triggers[eventId]
 end
-
---library RegisterNativeEvent ends

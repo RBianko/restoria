@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: VKSetup
---===========================================================================
 function Trig_VKSetupActions()
 	-- PASTE PLUGINS ON ME!
 	-- Set False to turn off the Votekick System
@@ -163,15 +161,12 @@ function Trig_VKSetupActions()
 	udg_VKColors[120] = "brown"
 end
 
---===========================================================================
 function InitTrig_VKSetup()
 	gg_trg_VKSetup = CreateTrigger()
 	TriggerAddAction(gg_trg_VKSetup, Trig_VKSetupActions)
 end
 
---===========================================================================
 -- Trigger: VKRefresh
---===========================================================================
 function Trig_VKRefreshActions()
 	udg_VKSetup[5] = 0
 	bj_forLoopAIndex = 1
@@ -185,16 +180,13 @@ function Trig_VKRefreshActions()
 	end
 end
 
---===========================================================================
 function InitTrig_VKRefresh()
 	gg_trg_VKRefresh = CreateTrigger()
 	TriggerRegisterTimerEventPeriodic(gg_trg_VKRefresh, 60.00)
 	TriggerAddAction(gg_trg_VKRefresh, Trig_VKRefreshActions)
 end
 
---===========================================================================
 -- Trigger: VKCommands
---===========================================================================
 function Trig_VKCommandsActions()
 	-- PASTE PLUGINS ON ME!
 	if (udg_VKCheck == true) and (SubStringBJ(GetEventPlayerChatString(), 2, 6) == "kick ") then
@@ -414,7 +406,6 @@ function Trig_VKCommandsActions()
 	end
 end
 
---===========================================================================
 function InitTrig_VKCommands()
 	gg_trg_VKCommands = CreateTrigger()
 	TriggerRegisterPlayerChatEvent(gg_trg_VKCommands, Player(0), "-", false)
@@ -432,9 +423,7 @@ function InitTrig_VKCommands()
 	TriggerAddAction(gg_trg_VKCommands, Trig_VKCommandsActions)
 end
 
---===========================================================================
 -- Trigger: VKEndKick
---===========================================================================
 function Trig_VKEndKickFunc004Func004Func002002()
 	RemoveUnit(GetEnumUnit())
 end
@@ -477,10 +466,8 @@ function Trig_VKEndKickActions()
 	udg_VKCheck = true
 end
 
---===========================================================================
 function InitTrig_VKEndKick()
 	gg_trg_VKEndKick = CreateTrigger()
 	TriggerRegisterTimerExpireEvent(gg_trg_VKEndKick, udg_VKTime)
 	TriggerAddAction(gg_trg_VKEndKick, Trig_VKEndKickActions)
 end
-

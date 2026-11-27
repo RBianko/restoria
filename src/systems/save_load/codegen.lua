@@ -1,8 +1,3 @@
---***************************************************************************
---*
---*  Custom Script Code
---*
---***************************************************************************
 --TESH.scrollpos=90
 --TESH.alwaysfold=0
 function CodeGen_SaveToDisk(loadcode, filename)
@@ -248,4 +243,3 @@ function CodeGen_Compile()
 	end
 	return CodeGen_Format(out)
 end
-

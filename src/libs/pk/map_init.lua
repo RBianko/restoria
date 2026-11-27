@@ -1,4 +1,12 @@
---library ZZZxPKInit:
+PK_CV = InitHashtable()
+PK_Stable = InitHashtable()
+PK_LocalPlayer = nil
+PK_TestCommandsUnit = {}
+PK_TestCommandsControl = __jarray(false)
+PK_TestCommandsFog = {}
+PK_TestCommandsFogState = __jarray(false)
+Trg_PK_TestCommands = nil
+
 function PK_AfterStart()
 	local t = GetExpiredTimer()
 	PK_LocalPlayer = GetLocalPlayer()
@@ -161,5 +169,3 @@ function PK_MapInit()
 	t = nil
 	u = nil
 end
-
---library ZZZxPKInit ends

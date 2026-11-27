@@ -1,4 +1,56 @@
---library Table:
+Table__less = 0
+Table__more = 8190
+Table__ht = InitHashtable()
+Table__sizeK = 6
+Table__listK = 8
+si__Table__dex = 3
+si__Table__handles = 4
+si__Table__agents = 5
+si__Table__reals = 6
+si__Table__booleans = 7
+si__Table__strings = 8
+si__Table__integers = 9
+si__Table__players = 10
+si__Table__widgets = 11
+si__Table__destructables = 12
+si__Table__items = 13
+si__Table__units = 14
+si__Table__abilitys = 15
+si__Table__timers = 16
+si__Table__triggers = 17
+si__Table__triggerconditions = 18
+si__Table__triggeractions = 19
+si__Table__events = 20
+si__Table__forces = 21
+si__Table__groups = 22
+si__Table__locations = 23
+si__Table__rects = 24
+si__Table__boolexprs = 25
+si__Table__sounds = 26
+si__Table__effects = 27
+si__Table__unitpools = 28
+si__Table__itempools = 29
+si__Table__quests = 30
+si__Table__questitems = 31
+si__Table__defeatconditions = 32
+si__Table__timerdialogs = 33
+si__Table__leaderboards = 34
+si__Table__multiboards = 35
+si__Table__multiboarditems = 36
+si__Table__trackables = 37
+si__Table__dialogs = 38
+si__Table__buttons = 39
+si__Table__texttags = 40
+si__Table__lightnings = 41
+si__Table__images = 42
+si__Table__ubersplats = 43
+si__Table__regions = 44
+si__Table__fogstates = 45
+si__Table__fogmodifiers = 46
+si__Table__hashtables = 47
+s__TableArray_tempTable = 0
+s__TableArray_tempEnd = 0
+
 function s__Table__dex__get_size()
 	return Table__sizeK
 end
@@ -1127,5 +1179,3 @@ function s__TableArray_flush(this)
 	ForForce(bj_FORCE_PLAYER[0], s__TableArray_clean)
 	s__TableArray_destroy(this)
 end
-
---library Table ends

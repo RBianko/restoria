@@ -1,8 +1,3 @@
---***************************************************************************
---*
---*  Players
---*
---***************************************************************************
 function InitCustomPlayerSlots()
 	-- Player 0
 	SetPlayerStartLocation(Player(0), 0)
@@ -256,4 +251,3 @@ function InitAllyPriorities()
 	SetStartLocPrio(6, 4, 4, MAP_LOC_PRIO_HIGH)
 	SetStartLocPrio(6, 5, 5, MAP_LOC_PRIO_HIGH)
 end
-

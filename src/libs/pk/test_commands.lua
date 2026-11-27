@@ -1,4 +1,6 @@
---library AAxPKTestCommands:
+Ascii__Ints = __jarray(0)
+Ascii__Chars = __jarray("")
+
 function AAxPKTestCommands___Char2Ascii(s)
 	local i = Ascii__Ints[R2I(StringHash(s) / 0x1F0748) + 0x3EA]
 	if (i == 47) and (s == "\\") then
@@ -332,5 +334,3 @@ function PK_TestCommandsActivate()
 	end
 	p = nil
 end
-
---library AAxPKTestCommands ends

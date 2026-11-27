@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: VolwebnicaSkill1
---===========================================================================
 function Trig_VolwebnicaSkill1Conditions()
 	return GetSpellAbilityId() == FourCC("A016")
 end
@@ -13,11 +11,9 @@ function Trig_VolwebnicaSkill1Actions()
 	end
 end
 
---===========================================================================
 function InitTrig_VolwebnicaSkill1()
 	gg_trg_VolwebnicaSkill1 = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_VolwebnicaSkill1, EVENT_PLAYER_UNIT_SPELL_EFFECT)
 	TriggerAddCondition(gg_trg_VolwebnicaSkill1, Condition(Trig_VolwebnicaSkill1Conditions))
 	TriggerAddAction(gg_trg_VolwebnicaSkill1, Trig_VolwebnicaSkill1Actions)
 end
-

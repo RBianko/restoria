@@ -1,8 +1,3 @@
---***************************************************************************
---*
---*  Global Variables
---*
---***************************************************************************
 function InitGlobals()
 	local i = 0
 	i = 0
@@ -893,4 +888,3 @@ function InitGlobals()
 	udg_Proff_count = 0
 	udg_type_physical = "physical"
 end
-

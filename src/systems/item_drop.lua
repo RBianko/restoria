@@ -1,6 +1,5 @@
 --TESH.alwaysfold=0
 -- Trigger: Trophy
---===========================================================================
 function Trig_TrophyActions()
 	if (GetUnitTypeId(GetDyingUnit()) == FourCC("n00G")) and (udg_Quest_Part[udg_Quest_Index[6]] == 0) then
 		CreateItemLoc(FourCC("I02K"), GetUnitLoc(GetDyingUnit()))
@@ -15,16 +14,13 @@ function Trig_TrophyActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Trophy()
 	gg_trg_Trophy = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Trophy, EVENT_PLAYER_UNIT_DEATH)
 	TriggerAddAction(gg_trg_Trophy, Trig_TrophyActions)
 end
 
---===========================================================================
 -- Trigger: IDBSetup
---===========================================================================
 function Trig_IDBSetupActions()
 	udg_IDB_Count = 5
 	-- 1
@@ -140,15 +136,12 @@ function Trig_IDBSetupActions()
 	udg_IDB_Chance10[5] = 20
 end
 
---===========================================================================
 function InitTrig_IDBSetup()
 	gg_trg_IDBSetup = CreateTrigger()
 	TriggerAddAction(gg_trg_IDBSetup, Trig_IDBSetupActions)
 end
 
---===========================================================================
 -- Trigger: IDBInit
---===========================================================================
 function Trig_IDBInitActions()
 	bj_forLoopAIndex = 1
 	bj_forLoopAIndexEnd = udg_IDB_Count
@@ -217,16 +210,13 @@ function Trig_IDBInitActions()
 	end
 end
 
---===========================================================================
 function InitTrig_IDBInit()
 	gg_trg_IDBInit = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_IDBInit, EVENT_PLAYER_UNIT_DEATH)
 	TriggerAddAction(gg_trg_IDBInit, Trig_IDBInitActions)
 end
 
---===========================================================================
 -- Trigger: IDSetup
---===========================================================================
 function Trig_IDSetupActions()
 	udg_ID_Count = 8
 	-- 1
@@ -323,15 +313,12 @@ function Trig_IDSetupActions()
 	udg_ID_Chance4[10] = 5
 end
 
---===========================================================================
 function InitTrig_IDSetup()
 	gg_trg_IDSetup = CreateTrigger()
 	TriggerAddAction(gg_trg_IDSetup, Trig_IDSetupActions)
 end
 
---===========================================================================
 -- Trigger: IDInit
---===========================================================================
 function Trig_IDInitActions()
 	bj_forLoopAIndex = 1
 	bj_forLoopAIndexEnd = udg_ID_Count
@@ -383,16 +370,13 @@ function Trig_IDInitActions()
 	end
 end
 
---===========================================================================
 function InitTrig_IDInit()
 	gg_trg_IDInit = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_IDInit, EVENT_PLAYER_UNIT_DEATH)
 	TriggerAddAction(gg_trg_IDInit, Trig_IDInitActions)
 end
 
---===========================================================================
 -- Trigger: GoldCoin
---===========================================================================
 function Trig_GoldCoinConditions()
 	return GetItemTypeId(GetManipulatedItem()) == FourCC("I029")
 end
@@ -401,11 +385,9 @@ function Trig_GoldCoinActions()
 	SetPlayerStateBJ(GetOwningPlayer(GetManipulatingUnit()), PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(GetOwningPlayer(GetManipulatingUnit()), PLAYER_STATE_RESOURCE_GOLD) + (GetRandomInt(10, 15) + (GetUnitLevel(GetManipulatingUnit()) * 2)))
 end
 
---===========================================================================
 function InitTrig_GoldCoin()
 	gg_trg_GoldCoin = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_GoldCoin, EVENT_PLAYER_UNIT_PICKUP_ITEM)
 	TriggerAddCondition(gg_trg_GoldCoin, Condition(Trig_GoldCoinConditions))
 	TriggerAddAction(gg_trg_GoldCoin, Trig_GoldCoinActions)
 end
-

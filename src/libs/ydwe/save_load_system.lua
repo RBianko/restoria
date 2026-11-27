@@ -1,4 +1,6 @@
---library YDTriggerSaveLoadSystem:
+YDHT = nil
+YDLOC = nil
+
 --#    define YDHashS2I(any)                                  YDTRIGGER_S2I(any)
 --#    define YDHashH2I(any)                                  YDTRIGGER_H2I(any)
 --#      define YDHashClear(handle, type, table, key)         YDTRIGGER_HC_##type##(CLEAR)(handle, I2S(table), #key)
@@ -253,5 +255,3 @@ function YDTriggerSaveLoadSystem___Init()
 	YDHT = InitHashtable()
 	YDLOC = InitHashtable()
 end
-
---library YDTriggerSaveLoadSystem ends

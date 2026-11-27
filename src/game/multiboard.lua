@@ -1,6 +1,4 @@
-
 -- Trigger: Players multiboard init
---===========================================================================
 function Trig_Players_multiboard_initActions()
 	CreateMultiboardBJ(4, udg_PlayersCount, "TRIGSTR_4853")
 	udg_MultiboardPlayers = GetLastCreatedMultiboard()
@@ -29,16 +27,13 @@ function Trig_Players_multiboard_initActions()
 	MultiboardDisplayBJ(true, GetLastCreatedMultiboard())
 end
 
---===========================================================================
 function InitTrig_Players_multiboard_init()
 	gg_trg_Players_multiboard_init = CreateTrigger()
 	TriggerRegisterTimerEventSingle(gg_trg_Players_multiboard_init, 1.00)
 	TriggerAddAction(gg_trg_Players_multiboard_init, Trig_Players_multiboard_initActions)
 end
 
---===========================================================================
 -- Trigger: Players multiboard update
---===========================================================================
 function Trig_Players_multiboard_updateActions()
 	udg_MultiboardIndex = 1
 	bj_forLoopAIndex = 1
@@ -68,10 +63,8 @@ function Trig_Players_multiboard_updateActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Players_multiboard_update()
 	gg_trg_Players_multiboard_update = CreateTrigger()
 	TriggerRegisterTimerEventPeriodic(gg_trg_Players_multiboard_update, 3.00)
 	TriggerAddAction(gg_trg_Players_multiboard_update, Trig_Players_multiboard_updateActions)
 end
-

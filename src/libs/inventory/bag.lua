@@ -1,4 +1,28 @@
---library Bag:
+s__Bag_ABILITY_ID = FourCC("A04Y")
+s__Bag_Handler = CreateTrigger()
+s__Bag_Unit = nil
+s__Bag_SLOT_OFFSET = 852002
+st__Bag_getCurrentBag = nil
+st__Bag_setCurrentBag = nil
+-- native UnitAlive(id) returns boolean
+-- native GetUnitGoldCost(unitid) returns integer
+-- native GetUnitWoodCost(unitid) returns integer
+-- native GetUnitBuildTime(unitid) returns integer
+-- native GetUnitCountDone(unitid) returns integer
+--Generated method caller for Bag.getCurrentBag
+function sc__Bag_getCurrentBag(u)
+	f__arg_unit1 = u
+	TriggerEvaluate(st__Bag_getCurrentBag)
+	return f__result_integer
+end
+--Generated method caller for Bag.setCurrentBag
+function sc__Bag_setCurrentBag(u, whichBag)
+	f__arg_unit1 = u
+	f__arg_integer1 = whichBag
+	TriggerEvaluate(st__Bag_setCurrentBag)
+	return f__result_boolean
+end
+
 --  --- API --- 
 -- ==== End API ====
 function s__Bag_register(bx)
@@ -172,5 +196,3 @@ function s__Bag_onInit()
 	--call RegisterAnyPlayerUnitEvent(EVENT_PLAYER_UNIT_SPELL_CAST, function thistype.onCast)
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_SPELL_CAST, s__Bag_onCast)
 end
-
---library Bag ends

@@ -1,4 +1,116 @@
---library Inventory:
+Inventory__pickup_enabled_p = true
+Inventory__drop_enabled_p = true
+Inventory__order_enabled_p = true
+s__ItemSplit_table = 0
+s__ItemStack_table = 0
+s__ItemStack_DEFAULT_STACK_LIMIT = 25
+s__ItemVector_table = __jarray(0)
+s__ItemVector_length = __jarray(0)
+s__ItemVector_Alloc___recycler = __jarray(0)
+si__InventoryData_F = 0
+si__InventoryData_I = 0
+si__InventoryData_V = __jarray(0)
+s__InventoryData_item = __jarray(0)
+s__InventoryData_inventory = __jarray(0)
+s__InventoryData_table = 0
+s__InventoryVector_parent = __jarray(0)
+s__Inventory_inventory = __jarray(0)
+s__Inventory_vectorPos = __jarray(0)
+s__Inventory_GROUP = CreateGroup()
+s__Inventory_Handler = CreateTrigger()
+s__Inventory_Unit = nil
+s__Inventory_InitialCharges = 0
+s__Inventory_InitialItem = nil
+s__Inventory_InitialItemId = 0
+st__InventoryData_isItemOwned = nil
+st__InventoryData_getItemVector = nil
+st__InventoryData_removeItem = nil
+st__UnitInventory_getFreeSlot = nil
+st__UnitInventory_getItemSlot = nil
+st__UnitInventory_stackItem = nil
+st__UnitInventory__set_drop_enabled = nil
+--Generated method caller for UnitInventory.getFreeSlot
+function sc__UnitInventory_getFreeSlot(u)
+	local i = 0
+	local max = UnitInventorySize(u)
+	while true do
+		if i >= max then break end
+		if UnitItemInSlot(u, i) == nil then
+			return i
+		end
+		i = i + 1
+	end
+	return -1
+end
+--Generated method caller for UnitInventory.getItemSlot
+function sc__UnitInventory_getItemSlot(u, it)
+	local i = 0
+	local max = UnitInventorySize(u)
+	while true do
+		if i >= max then break end
+		if UnitItemInSlot(u, i) == it then
+			return i
+		end
+		i = i + 1
+	end
+	return -1
+end
+--Generated method caller for UnitInventory.stackItem
+function sc__UnitInventory_stackItem(u, it)
+	f__arg_unit1 = u
+	f__arg_item1 = it
+	TriggerEvaluate(st__UnitInventory_stackItem)
+	return f__result_boolean
+end
+--Generated method caller for UnitInventory._set_drop_enabled
+function sc__UnitInventory__set_drop_enabled(flag)
+	Inventory__drop_enabled_p = flag
+end
+--Generated method caller for InventoryData.isItemOwned
+function sc__InventoryData_isItemOwned(it)
+	f__arg_item1 = it
+	TriggerEvaluate(st__InventoryData_isItemOwned)
+	return f__result_boolean
+end
+--Generated method caller for InventoryData.getItemVector
+function sc__InventoryData_getItemVector(it)
+	f__arg_item1 = it
+	TriggerEvaluate(st__InventoryData_getItemVector)
+	return f__result_integer
+end
+--Generated method caller for InventoryData.removeItem
+function sc__InventoryData_removeItem(this, it)
+	f__arg_this = this
+	f__arg_item1 = it
+	TriggerEvaluate(st__InventoryData_removeItem)
+	return f__result_boolean
+end
+--Generated allocator of InventoryData
+function s__InventoryData__allocate()
+	local this = si__InventoryData_F
+	if this ~= 0 then
+		si__InventoryData_F = si__InventoryData_V[this]
+	else
+		si__InventoryData_I = si__InventoryData_I + 1
+		this = si__InventoryData_I
+	end
+	if this > 8190 then
+		return 0
+	end
+	si__InventoryData_V[this] = -1
+	return this
+end
+--Generated destructor of InventoryData
+function s__InventoryData_deallocate(this)
+	if this == nil then
+		return
+	elseif si__InventoryData_V[this] ~= -1 then
+		return
+	end
+	si__InventoryData_V[this] = si__InventoryData_F
+	si__InventoryData_F = this
+end
+
 --  --- API --- 
 -- ==== End API ====      
 -- _g suffix means global, not struct specific
@@ -956,5 +1068,3 @@ function s__UnitInventory_onInit()
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_PICKUP_ITEM, s__UnitInventory_onPickup)
 	RegisterPlayerUnitEvent(EVENT_PLAYER_UNIT_DROP_ITEM, s__UnitInventory_onDrop)
 end
-
---library Inventory ends

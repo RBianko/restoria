@@ -1,9 +1,3 @@
---***************************************************************************
---*
---*  Unit Creation
---*
---***************************************************************************
---===========================================================================
 function CreateBuildingsForPlayer0()
 	local p = Player(0)
 	local u = nil
@@ -13,7 +7,6 @@ function CreateBuildingsForPlayer0()
 	u = CreateUnit(p, FourCC("halt"), 480.0, 18400.0, 270.000)
 end
 
---===========================================================================
 function CreateBuildingsForPlayer1()
 	local p = Player(1)
 	local u = nil
@@ -23,7 +16,6 @@ function CreateBuildingsForPlayer1()
 	u = CreateUnit(p, FourCC("halt"), 800.0, 18400.0, 270.000)
 end
 
---===========================================================================
 function CreateBuildingsForPlayer2()
 	local p = Player(2)
 	local u = nil
@@ -33,7 +25,6 @@ function CreateBuildingsForPlayer2()
 	u = CreateUnit(p, FourCC("halt"), 1120.0, 18400.0, 270.000)
 end
 
---===========================================================================
 function CreateBuildingsForPlayer3()
 	local p = Player(3)
 	local u = nil
@@ -43,7 +34,6 @@ function CreateBuildingsForPlayer3()
 	u = CreateUnit(p, FourCC("halt"), 1440.0, 18400.0, 270.000)
 end
 
---===========================================================================
 function CreateBuildingsForPlayer4()
 	local p = Player(4)
 	local u = nil
@@ -53,7 +43,6 @@ function CreateBuildingsForPlayer4()
 	u = CreateUnit(p, FourCC("halt"), 1760.0, 18400.0, 270.000)
 end
 
---===========================================================================
 function CreateBuildingsForPlayer5()
 	local p = Player(5)
 	local u = nil
@@ -63,7 +52,6 @@ function CreateBuildingsForPlayer5()
 	u = CreateUnit(p, FourCC("halt"), 2080.0, 18400.0, 270.000)
 end
 
---===========================================================================
 function CreateBuildingsForPlayer6()
 	local p = Player(6)
 	local u = nil
@@ -73,7 +61,6 @@ function CreateBuildingsForPlayer6()
 	u = CreateUnit(p, FourCC("halt"), 2400.0, 18400.0, 270.000)
 end
 
---===========================================================================
 function CreateBuildingsForPlayer8()
 	local p = Player(8)
 	local u = nil
@@ -101,7 +88,6 @@ function CreateBuildingsForPlayer8()
 	u = CreateUnit(p, FourCC("edob"), 1856.0, 384.0, 270.000)
 end
 
---===========================================================================
 function CreateUnitsForPlayer8()
 	local p = Player(8)
 	local u = nil
@@ -443,7 +429,6 @@ function CreateUnitsForPlayer8()
 	gg_unit_h029_0757 = CreateUnit(p, FourCC("h029"), 86.3, 4601.3, 205.450)
 end
 
---===========================================================================
 function CreateNeutralHostileBuildings()
 	local p = Player(PLAYER_NEUTRAL_AGGRESSIVE)
 	local u = nil
@@ -521,7 +506,6 @@ function CreateNeutralHostileBuildings()
 	SetUnitColor(u, ConvertPlayerColor(12))
 end
 
---===========================================================================
 function CreateNeutralHostile()
 	local p = Player(PLAYER_NEUTRAL_AGGRESSIVE)
 	local u = nil
@@ -927,7 +911,6 @@ function CreateNeutralHostile()
 	gg_unit_nina_0795 = CreateUnit(p, FourCC("nina"), -27775.8, 29283.8, 274.080)
 end
 
---===========================================================================
 function CreateNeutralPassiveBuildings()
 	local p = Player(PLAYER_NEUTRAL_PASSIVE)
 	local u = nil
@@ -963,7 +946,6 @@ function CreateNeutralPassiveBuildings()
 	SetUnitColor(gg_unit_n00S_0777, ConvertPlayerColor(11))
 end
 
---===========================================================================
 function CreateNeutralPassive()
 	local p = Player(PLAYER_NEUTRAL_PASSIVE)
 	local u = nil
@@ -1195,7 +1177,6 @@ function CreateNeutralPassive()
 	SetUnitState(u, UNIT_STATE_MANA, 0)
 end
 
---===========================================================================
 function CreatePlayerBuildings()
 	CreateBuildingsForPlayer0()
 	CreateBuildingsForPlayer1()
@@ -1207,12 +1188,10 @@ function CreatePlayerBuildings()
 	CreateBuildingsForPlayer8()
 end
 
---===========================================================================
 function CreatePlayerUnits()
 	CreateUnitsForPlayer8()
 end
 
---===========================================================================
 function CreateAllUnits()
 	CreateNeutralHostileBuildings()
 	CreateNeutralPassiveBuildings()
@@ -1221,4 +1200,3 @@ function CreateAllUnits()
 	CreateNeutralPassive()
 	CreateUnitsForPlayer8()
 end
-

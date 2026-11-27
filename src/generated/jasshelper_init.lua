@@ -1,4 +1,3 @@
-
 -- Rect
 -- Constants
 -- Abilities
@@ -120,4 +119,3 @@ function jasshelper__initstructs2429794140()
 	ExecuteFunc("s__Bag_onInit")
 	ExecuteFunc("s__FullInventory_onInit")
 end
-

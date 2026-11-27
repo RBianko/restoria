@@ -1,4 +1,5 @@
---library RegisterPlayerUnitEvent:
+RPUE_VERSION_NEW = false
+
 --textmacro instance: DEFINE_REGISTER_PLAYER_UNIT_EVENT("", "ForPlayer")
 function RegisterPlayerUnitEvent(whichEvent, cb)
 	local eventId = GetHandleId(whichEvent)
@@ -26,4 +27,3 @@ function GetPlayerUnitEventTrigger(whichEvent)
 end
 
 --end of: DEFINE_REGISTER_PLAYER_UNIT_EVENT("", "ForPlayer")
---library RegisterPlayerUnitEvent ends

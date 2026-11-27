@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: HElf0 Magic
---===========================================================================
 function Trig_HElf0_MagicConditions()
 	return GetSpellAbilityId() == FourCC("A001")
 end
@@ -29,7 +27,6 @@ function Trig_HElf0_MagicActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_HElf0_Magic()
 	gg_trg_HElf0_Magic = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_HElf0_Magic, EVENT_PLAYER_UNIT_SPELL_EFFECT)
@@ -37,9 +34,7 @@ function InitTrig_HElf0_Magic()
 	TriggerAddAction(gg_trg_HElf0_Magic, Trig_HElf0_MagicActions)
 end
 
---===========================================================================
 -- Trigger: HElf0 Heal
---===========================================================================
 function Trig_HElf0_HealConditions()
 	return GetSpellAbilityId() == FourCC("A000")
 end
@@ -71,11 +66,9 @@ function Trig_HElf0_HealActions()
 	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
 end
 
---===========================================================================
 function InitTrig_HElf0_Heal()
 	gg_trg_HElf0_Heal = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_HElf0_Heal, EVENT_PLAYER_UNIT_SPELL_EFFECT)
 	TriggerAddCondition(gg_trg_HElf0_Heal, Condition(Trig_HElf0_HealConditions))
 	TriggerAddAction(gg_trg_HElf0_Heal, Trig_HElf0_HealActions)
 end
-

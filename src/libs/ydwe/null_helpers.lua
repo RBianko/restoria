@@ -1,4 +1,8 @@
---library AAAYDWEGetForceOfPlayerNull:
+yd_NullTempForce = nil
+yd_NullTempItem = nil
+yd_NullTempGroup = nil
+yd_NullTempRegion = nil
+
 function YDWEGetForceOfPlayerNull(whichPlayer)
 	local f = CreateForce()
 	ForceAddPlayer(f, whichPlayer)
@@ -7,8 +11,6 @@ function YDWEGetForceOfPlayerNull(whichPlayer)
 	return yd_NullTempForce
 end
 
---library AAAYDWEGetForceOfPlayerNull ends
---library AAAYDWEGetInventoryIndexOfItemTypeBJNull:
 function YDWEGetInventoryIndexOfItemTypeBJNull(whichUnit, itemId)
 	local index = 0
 	if itemId ~= 0 then
@@ -23,8 +25,6 @@ function YDWEGetInventoryIndexOfItemTypeBJNull(whichUnit, itemId)
 	return 0
 end
 
---library AAAYDWEGetInventoryIndexOfItemTypeBJNull ends
---library AAAYDWEGetItemOfTypeFromUnitBJNull:
 function YDWEGetItemOfTypeFromUnitBJNull(whichUnit, itemId)
 	local index = 0
 	while true do
@@ -38,8 +38,6 @@ function YDWEGetItemOfTypeFromUnitBJNull(whichUnit, itemId)
 	return nil
 end
 
---library AAAYDWEGetItemOfTypeFromUnitBJNull ends
---library AAAYDWEGetPlayersAlliesNull:
 function YDWEGetPlayersAlliesNull(whichPlayer)
 	local f = CreateForce()
 	ForceEnumAllies(f, whichPlayer, nil)
@@ -48,8 +46,6 @@ function YDWEGetPlayersAlliesNull(whichPlayer)
 	return yd_NullTempForce
 end
 
---library AAAYDWEGetPlayersAlliesNull ends
---library AAAYDWEGetPlayersByMapControlNull:
 function YDWEGetPlayersByMapControlNull(whichControl)
 	local f = CreateForce()
 	local playerIndex = 0
@@ -69,8 +65,6 @@ function YDWEGetPlayersByMapControlNull(whichControl)
 	return yd_NullTempForce
 end
 
---library AAAYDWEGetPlayersByMapControlNull ends
---library AAAYDWEGetPlayersMatchingNull:
 function YDWEGetPlayersMatchingNull(filter)
 	local f = CreateForce()
 	ForceEnumPlayers(f, filter)
@@ -80,8 +74,6 @@ function YDWEGetPlayersMatchingNull(filter)
 	return yd_NullTempForce
 end
 
---library AAAYDWEGetPlayersMatchingNull ends
---library AAAYDWEGetUnitsInRangeOfLocMatchingNull:
 function YDWEGetUnitsInRangeOfLocMatchingNull(radius, whichLocation, filter)
 	local g = CreateGroup()
 	GroupEnumUnitsInRangeOfLoc(g, whichLocation, radius, filter)
@@ -91,8 +83,6 @@ function YDWEGetUnitsInRangeOfLocMatchingNull(radius, whichLocation, filter)
 	return yd_NullTempGroup
 end
 
---library AAAYDWEGetUnitsInRangeOfLocMatchingNull ends
---library AAAYDWEGetUnitsInRectMatchingNull:
 function YDWEGetUnitsInRectMatchingNull(r, filter)
 	local g = CreateGroup()
 	GroupEnumUnitsInRect(g, r, filter)
@@ -102,8 +92,6 @@ function YDWEGetUnitsInRectMatchingNull(r, filter)
 	return yd_NullTempGroup
 end
 
---library AAAYDWEGetUnitsInRectMatchingNull ends
---library AAAYDWEGetUnitsOfPlayerMatchingNull:
 function YDWEGetUnitsOfPlayerMatchingNull(whichPlayer, filter)
 	local g = CreateGroup()
 	GroupEnumUnitsOfPlayer(g, whichPlayer, filter)
@@ -113,8 +101,6 @@ function YDWEGetUnitsOfPlayerMatchingNull(whichPlayer, filter)
 	return yd_NullTempGroup
 end
 
---library AAAYDWEGetUnitsOfPlayerMatchingNull ends
---library AAAYDWEGetUnitsSelectedAllNull:
 function YDWEGetUnitsSelectedAllNull(whichPlayer)
 	local g = CreateGroup()
 	SyncSelections()
@@ -124,8 +110,6 @@ function YDWEGetUnitsSelectedAllNull(whichPlayer)
 	return yd_NullTempGroup
 end
 
---library AAAYDWEGetUnitsSelectedAllNull ends
---library AAAYDWEMultiboardSetItemStyleBJNull:
 function YDWEMultiboardSetItemStyleBJNull(mb, col, row, showValue, showIcon)
 	local curRow = 0
 	local curCol = 0
@@ -155,8 +139,6 @@ function YDWEMultiboardSetItemStyleBJNull(mb, col, row, showValue, showIcon)
 	mbitem = nil
 end
 
---library AAAYDWEMultiboardSetItemStyleBJNull ends
---library AAAYDWEMultiboardSetItemValueBJNull:
 function YDWEMultiboardSetItemValueBJNull(mb, col, row, val)
 	local curRow = 0
 	local curCol = 0
@@ -186,8 +168,6 @@ function YDWEMultiboardSetItemValueBJNull(mb, col, row, val)
 	mbitem = nil
 end
 
---library AAAYDWEMultiboardSetItemValueBJNull ends
---library AAAYDWEMultiboardSetItemWidthBJNull:
 function YDWEMultiboardSetItemWidthBJNull(mb, col, row, width)
 	local curRow = 0
 	local curCol = 0
@@ -217,8 +197,6 @@ function YDWEMultiboardSetItemWidthBJNull(mb, col, row, width)
 	mbitem = nil
 end
 
---library AAAYDWEMultiboardSetItemWidthBJNull ends
---library AAAYDWETriggerRegisterEnterRectSimpleNull:
 function YDWETriggerRegisterEnterRectSimpleNull(trig, r)
 	local rHid = GetHandleId(r)
 	yd_NullTempRegion = LoadRegionHandle(PK_Stable, rHid, 1)
@@ -232,8 +210,6 @@ function YDWETriggerRegisterEnterRectSimpleNull(trig, r)
 	return TriggerRegisterEnterRegion(trig, yd_NullTempRegion, nil)
 end
 
---library AAAYDWETriggerRegisterEnterRectSimpleNull ends
---library AAAYDWETriggerRegisterLeaveRectSimpleNull:
 function YDWETriggerRegisterLeaveRectSimpleNull(trig, r)
 	local rHid = GetHandleId(r)
 	yd_NullTempRegion = LoadRegionHandle(PK_Stable, rHid, 1)
@@ -246,5 +222,3 @@ function YDWETriggerRegisterLeaveRectSimpleNull(trig, r)
 	end
 	return TriggerRegisterLeaveRegion(trig, yd_NullTempRegion, nil)
 end
-
---library AAAYDWETriggerRegisterLeaveRectSimpleNull ends

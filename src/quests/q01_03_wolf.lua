@@ -1,8 +1,6 @@
---===========================================================================
 -- Trigger: Quest 1 wolf
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_1_wolfConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))
 end
@@ -56,7 +54,6 @@ function Trig_Quest_1_wolfActions()
 	-- COMPLETE QUEST
 end
 
---===========================================================================
 function InitTrig_Quest_1_wolf()
 	gg_trg_Quest_1_wolf = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_1_wolf, 150.00, gg_unit_h02I_0246)
@@ -64,11 +61,9 @@ function InitTrig_Quest_1_wolf()
 	TriggerAddAction(gg_trg_Quest_1_wolf, Trig_Quest_1_wolfActions)
 end
 
---===========================================================================
 -- Trigger: Quest 2 wolf
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_2_wolfConditions()
 	return ((IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (IsQuestCompleted(udg_Quest[udg_Quest_Index[1]]) == true)
 end
@@ -143,7 +138,6 @@ function Trig_Quest_2_wolfActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_2_wolf()
 	gg_trg_Quest_2_wolf = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_2_wolf, 150.00, gg_unit_h02I_0246)
@@ -151,11 +145,9 @@ function InitTrig_Quest_2_wolf()
 	TriggerAddAction(gg_trg_Quest_2_wolf, Trig_Quest_2_wolfActions)
 end
 
---===========================================================================
 -- Trigger: Quest 3 wolf
 --
 -- By: Felipe Gormadoc
---===========================================================================
 function Trig_Quest_3_wolfConditions()
 	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (IsQuestCompleted(udg_Quest[udg_Quest_Index[2]]) == true)
 end
@@ -234,11 +226,9 @@ function Trig_Quest_3_wolfActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Quest_3_wolf()
 	gg_trg_Quest_3_wolf = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_3_wolf, 150.00, gg_unit_h02I_0246)
 	TriggerAddCondition(gg_trg_Quest_3_wolf, Condition(Trig_Quest_3_wolfConditions))
 	TriggerAddAction(gg_trg_Quest_3_wolf, Trig_Quest_3_wolfActions)
 end
-

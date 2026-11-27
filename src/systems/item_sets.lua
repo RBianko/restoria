@@ -1,6 +1,4 @@
---===========================================================================
 -- Trigger: Set Setup
---===========================================================================
 function Trig_Set_SetupFunc001A()
 	SetPlayerAbilityAvailableBJ(false, FourCC("A04Z"), GetEnumPlayer())
 	SetPlayerAbilityAvailableBJ(false, FourCC("A02G"), GetEnumPlayer())
@@ -12,15 +10,12 @@ function Trig_Set_SetupActions()
 	ForForce(GetPlayersAll(), Trig_Set_SetupFunc001A)
 end
 
---===========================================================================
 function InitTrig_Set_Setup()
 	gg_trg_Set_Setup = CreateTrigger()
 	TriggerAddAction(gg_trg_Set_Setup, Trig_Set_SetupActions)
 end
 
---===========================================================================
 -- Trigger: ISS Initialization
---===========================================================================
 function Trig_ISS_InitializationActions()
 	udg_No_Ability = FourCC("AUan")
 	InitHashtableBJ()
@@ -84,15 +79,12 @@ function Trig_ISS_InitializationActions()
 	TriggerExecute(udg_ISS_Trigger_Create_Set)
 end
 
---===========================================================================
 function InitTrig_ISS_Initialization()
 	gg_trg_ISS_Initialization = CreateTrigger()
 	TriggerAddAction(gg_trg_ISS_Initialization, Trig_ISS_InitializationActions)
 end
 
---===========================================================================
 -- Trigger: ISS System
---===========================================================================
 --TESH.scrollpos=89
 --TESH.alwaysfold=0
 --///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

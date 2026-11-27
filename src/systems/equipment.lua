@@ -1,8 +1,6 @@
---===========================================================================
 -- Trigger: Bound Setup
 --
 -- Default melee game initialization for all players
---===========================================================================
 function Trig_Bound_SetupActions()
 	-- IB_FloatingTextLifeTime sets the duration of the Floating Text
 	-- IB_FloatingTextLifeTimeFade sets the fading duration of the Floating Text, it is suggested this value should be half the IB_FloatingTextLifeTime value
@@ -35,15 +33,12 @@ function Trig_Bound_SetupActions()
 	udg_PlayerColor[12] = "|CFF4E2A04"
 end
 
---===========================================================================
 function InitTrig_Bound_Setup()
 	gg_trg_Bound_Setup = CreateTrigger()
 	TriggerAddAction(gg_trg_Bound_Setup, Trig_Bound_SetupActions)
 end
 
---===========================================================================
 -- Trigger: Bound onPickup
---===========================================================================
 function Trig_Bound_onPickupActions()
 	udg_IB_Item = GetManipulatedItem()
 	udg_IB_Key = GetHandleId(udg_IB_Item)
@@ -64,16 +59,13 @@ function Trig_Bound_onPickupActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Bound_onPickup()
 	gg_trg_Bound_onPickup = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Bound_onPickup, EVENT_PLAYER_UNIT_PICKUP_ITEM)
 	TriggerAddAction(gg_trg_Bound_onPickup, Trig_Bound_onPickupActions)
 end
 
---===========================================================================
 -- Trigger: Bound onShopBuy
---===========================================================================
 function Trig_Bound_onShopBuyActions()
 	udg_IB_Item = GetSoldItem()
 	udg_IB_Key = GetHandleId(udg_IB_Item)
@@ -83,16 +75,13 @@ function Trig_Bound_onShopBuyActions()
 	SavePlayerHandle(udg_IB_Hashtable, udg_IB_Key, 1, udg_IB_PlayerOwned)
 end
 
---===========================================================================
 function InitTrig_Bound_onShopBuy()
 	gg_trg_Bound_onShopBuy = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Bound_onShopBuy, EVENT_PLAYER_UNIT_SELL_ITEM)
 	TriggerAddAction(gg_trg_Bound_onShopBuy, Trig_Bound_onShopBuyActions)
 end
 
---===========================================================================
 -- Trigger: Item Lvl
---===========================================================================
 function Trig_Item_LvlActions()
 	udg_ItemLevel = R2I(GetItemLifeBJ(GetManipulatedItem()))
 	if GetHeroLevel(GetTriggerUnit()) >= udg_ItemLevel then
@@ -109,14 +98,12 @@ function Trig_Item_LvlActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Item_Lvl()
 	gg_trg_Item_Lvl = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Item_Lvl, EVENT_PLAYER_UNIT_PICKUP_ITEM)
 	TriggerAddAction(gg_trg_Item_Lvl, Trig_Item_LvlActions)
 end
 
---===========================================================================
 -- Trigger: Items Classes
 --
 -- 0 уровень предмета, постоянные - шлем
@@ -130,7 +117,6 @@ end
 --  1 уровень предмета, усиливающие - кольцо
 --  2 уровень предмета, усиливающие - амулет
 --  3 уровень предмета, усиливающие - пояс
---===========================================================================
 function Trig_Items_ClassesConditions()
 	return GetManipulatingUnit() == udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetManipulatingUnit()))]
 end
@@ -384,7 +370,6 @@ function Trig_Items_ClassesActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Items_Classes()
 	gg_trg_Items_Classes = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Items_Classes, EVENT_PLAYER_UNIT_PICKUP_ITEM)
@@ -392,9 +377,7 @@ function InitTrig_Items_Classes()
 	TriggerAddAction(gg_trg_Items_Classes, Trig_Items_ClassesActions)
 end
 
---===========================================================================
 -- Trigger: Items Hero Classes
---===========================================================================
 function Trig_Items_Hero_ClassesActions()
 	udg_ItemHeroClassCount = 1
 	-- -------------------------
@@ -407,15 +390,12 @@ function Trig_Items_Hero_ClassesActions()
 	-- -------------------------
 end
 
---===========================================================================
 function InitTrig_Items_Hero_Classes()
 	gg_trg_Items_Hero_Classes = CreateTrigger()
 	TriggerAddAction(gg_trg_Items_Hero_Classes, Trig_Items_Hero_ClassesActions)
 end
 
---===========================================================================
 -- Trigger: Items Hero Classes Get
---===========================================================================
 function Trig_Items_Hero_Classes_GetConditions()
 	return GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002")
 end
@@ -440,11 +420,9 @@ function Trig_Items_Hero_Classes_GetActions()
 	end
 end
 
---===========================================================================
 function InitTrig_Items_Hero_Classes_Get()
 	gg_trg_Items_Hero_Classes_Get = CreateTrigger()
 	TriggerRegisterAnyUnitEventBJ(gg_trg_Items_Hero_Classes_Get, EVENT_PLAYER_UNIT_PICKUP_ITEM)
 	TriggerAddCondition(gg_trg_Items_Hero_Classes_Get, Condition(Trig_Items_Hero_Classes_GetConditions))
 	TriggerAddAction(gg_trg_Items_Hero_Classes_Get, Trig_Items_Hero_Classes_GetActions)
 end
-
