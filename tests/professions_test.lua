@@ -215,4 +215,31 @@ local stillBerserk = Professions.skillLevels(hero)
 assert(stillBerserk[1] == 1 and stillBerserk[2] == 1 and stillBerserk[3] == 1, "Berserk A012/A00V/A013 levels")
 assert(Professions.skillLevels(man) == nil, "a base hero has no profession skill levels")
 
+local function codes(skills)
+	local out = {}
+	for i = 1, #skills do out[i] = skills[i].code end
+	return table.concat(out, ",")
+end
+local savedOrder = {
+	H00B = "A012,A00V,A013", H00F = "A00T,A01R,A017", H00J = "A01I,A01J,A01K", H00E = "A016,A01O,A01P",
+	H001 = "A005,A006", H004 = "A02Z,A02U", H00K = "A000,A001", H002 = "A01S,A003",
+}
+for heroCode, expected in pairs(savedOrder) do
+	assert(codes((Professions.savedSkills(FourCC(heroCode)))) == expected, "save order of " .. heroCode .. " (append only)")
+end
+assert(select(2, Professions.savedSkills(FourCC("H001"))) == true, "base skills are learned with points")
+assert(select(2, Professions.savedSkills(FourCC("H00J"))) == false, "profession skills are granted")
+assert(#Professions.savedSkills(FourCC("H00A")) == 0, "a hero without a row saves no skills")
+
+local function baseError(rows)
+	local ok, err = pcall(Professions.compileBaseSkills, rows, list)
+	assert(not ok, "base skills compile should fail")
+	return err
+end
+assert(baseError({{hero = "H001", skills = {"A005"}}, {hero = "H001", skills = {"A006"}}}):find("listed twice"), "base hero twice")
+assert(baseError({{hero = "H00J", skills = {"A005"}}}):find("profession hero"), "profession hero as base")
+assert(baseError({{hero = "H001", skills = {"A005", "A005"}}}):find("listed twice"), "base skill twice")
+assert(baseError({{hero = "H001", skills = {}}}):find("no skills"), "no base skills")
+assert(baseError({{hero = "I001", skills = {"A005"}}}):find("hero rawcode"), "base hero rawcode")
+
 print("PROFESSIONS_OK")

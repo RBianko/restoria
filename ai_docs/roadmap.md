@@ -176,8 +176,10 @@ Was (`systems/skill_leveling.lua`): one dialog shared by all players (another pl
 - Owner answers (2026-11-28): books stay dialogs (one book per tier, choose a skill); skills grow only via books, so fix the profession tooltips that say "grows every 5 levels".
 - Tests (in game): two players use books at the same time, cancel refunds, max level respected, only the user's hero changes.
 
-## [ ] 9. Save/load v2
-Today: saves hero type, level, XP, gold, 6 + 21 item slots. A loaded Berserk/Shaman has **no profession skills**; ability levels (books, base skills) are lost.
+## [x] 9. Save/load v2
+Done 2026-11-28: format 2 (`2, hero, level, XP, gold, n, levels 1..n`, then the v1 slots). The skill list is `Professions.savedSkills`: the profession row's `skills` or the new append-only `BASE_SKILLS` row (learned base-hero skills are saved too, owner default). Load validates before removing anything (`SaveLoad.parse`: n within the list, each level within the ability's level count measured on a dummy at init, profession skills locked by hero level at 0, base levels within the level skip and skill points), then grants profession skills and sets their levels, relearns base skills with `SelectHeroSkill`, orders the pet to follow and calls `Items.refresh`. v1 codes load with skills at defaults (a real v1 code is a test fixture). Tests: `tests/save_load_test.lua`, `tests/professions_test.lua` (save order pinned), `autotest/tests/save_load.lua`. Player-visible: a loaded profession hero has its skills with book levels; a loaded base hero has its learned skills and the rest of its points.
+
+Was: saves hero type, level, XP, gold, 6 + 21 item slots. A loaded Berserk/Shaman has **no profession skills**; ability levels (books, base skills) are lost.
 - Do:
   - format version 2: profession id plus a list of (ability index, level) for the hero's skills, from the profession data (append-only ability table like `ITEM_TYPES`);
   - load grants the skills and sets levels immediately;

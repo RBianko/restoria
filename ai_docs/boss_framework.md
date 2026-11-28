@@ -1,0 +1,40 @@
+# Boss framework: design and migration plan
+
+Agreed design for the boss rewrite (2026-11-28). Common fight mechanics live in one module; each boss keeps its own phase and skill code on top. Implement in blocks B1–B4 below, one per session.
+
+## Inventory (before the rewrite)
+| Boss | Type | Lifecycle today | Phases | Spawns | Open bugs |
+|---|---|---|---|---|---|
+| Vulfern `n004` | open world | no fight state; death via `Resb RB Lisener`, respawn 240 s (`udg_RB_Resp_Timer[1]`) | on attacked: retarget random player unit in 512; A02S random level + roar | spirit wolves (object data) | reacts to any n004 |
+| Bernaoz `n00G` | open world | same, timer [2] | on attacked: berserk; A03P cast → A03Q aura 9 s | — | aura given to any A03P caster |
+| Taro'zulag `n00N` | open world | death opens gates, respawned drops I019; timer [3], `TaroZulag_ArmPhases` | life events: <90 %, <1750 HP, <850 HP → `TaroAddsGo` (n010 + n00Z) | 6 adds, untracked | phases once per unit life, never re-armed after players leave; adds live forever; life-event registrations pile up |
+| Amatista `n00E` | instance `AmatistaArea` | start on entry + `CountHeroesInArena`; reset via `Amatista_OnHeroGone`; death `AmatistaDead`; no respawn | egg loop (TriggerSleepAction): wind walk to 1 of 4 egg rects, egg e002, 4 spiders, repeat; center ensnare + h01T dummies; life-steal mark; poison every 9 s (global periodic) | egg, spiders, dummies, web/parasite effects | stale `egg_spawnSpiders` coroutine can wake on a new egg (doubled spiders); 0.3 s unchecked sleep in `cameToEggSpawn`; `goToCenter` stays enabled after reset; spiders outside the rect survive reset/death (historical "unfarmable" bug); A040 not removed on reset; no timeout if egg rect unreachable |
+| Noaru `n008` | instance `SovuhArea` | same pattern; `SovuhDead` on any n008; no respawn | TP every 22 s, bird every 35 s (global periodic); bird route over 5 corners: end → +500 HP and n00W/n00Y add, killed → −150 HP; ultimate <1000 HP: invulnerable, starfall, 5 add waves | spheres n00X, birds n00L, bird adds, ultimate adds, Banish dummy | TP/ultimate sleeps check phase not fight; older birds not swept and fire `SovaEnd` next fight; ultimate end counter counts bird adds; TP can move the boss during the ultimate; Banish likely a no-op |
+| Ovo `n00I` | rune summon | — | empty | — | out of scope |
+
+`udg_BossPhase`, `udg_BossPPL`, `udg_Amatista*`, `udg_Sovuh*` are only read inside boss files and can go.
+
+## API (`src/core/boss.lua`, absorbs `boss_arena.lua`)
+```lua
+Boss.define{ id = "taro", unit = gg_unit_n00N_0152, type = "n00N",
+  home = gg_rct_Rect_040, facing = 290, respawn = 240,
+  arena = {rect = ..., portals = {{from = ..., to = ..., counts = true}}},
+  leash = {radius = 1500, after = 10},
+  sweep = {"n010", "n00Z"},
+  tuning = {eggDelay = {10, 15}},
+  tempAbilities = {"A040"},
+  phases = {{id = "adds1", atLife = 0.90, run = fn}, ...},
+  onStart = fn(fight), onReset = fn(fight), onDeath = fn(fight), onRespawn = fn(def, unit) }
+```
+- States IDLE → ACTIVE → (reset) IDLE, ACTIVE/IDLE → DEAD → (respawn) IDLE. Instance start: first hero counted in arena; open world: first damage from a user player. Reset: arena recount reaches 0 (leave or death), or leash expires. Respawn: timer or `Boss.respawn(id)` creates the unit, rebinds `def.unit`, calls `onRespawn`.
+- One `Events.onUnit(DEATH)` and one region trigger per arena, created in `Boss.init()`; replaces `Resb` and the `Resp` triggers.
+- Fight owner: each start makes `fight` with `gen = ++def.gen`; `fight:spawn/track/effect/dummy/after/every/alive` and `fight:run(function(wait) ... end)` (coroutine; `wait` never resumes when `fight.gen ~= def.gen`) replace every `TriggerSleepAction`. Reset/death destroys timers, `RemoveUnit`s tracked units, destroys effects, sweeps `sweep` types, then runs the hook; reset also moves the boss home, stops it, refills HP/mana, removes buffs, invulnerability and `tempAbilities`.
+- Phases once: `fight.fired[i]` set before `run`; thresholds from `Damage.onAfter` with `predicted = life - amount`, crossed thresholds queued in order via a 0 s `fight:after`, lethal hits skipped; `Boss.check(id)` for scripted HP changes. `Boss.onEvent(fn)` emits `{id, gen, what = "start"|"phase:x"|"reset"|"death"|"respawn", t}` for tests.
+
+## Blocks
+- **B1** core module + plain-Lua `tests/boss_test.lua` (state machine, once-only phases, stale wait, cleanup); migrate Vulfern, Bernaoz and respawn of all open-world bosses; `autotest/tests/bosses.lua` with `BT_*` helpers (enter, leave, wipe, damage to fraction, leftovers, events since). Tests: `vulfern_retargets_only_player_units`, `vulfern_respawn_rearms`, `bernaoz_aura_lasts_9s`, `bernaoz_respawn_rearms`, `boss_respawn_240s` (slow).
+- **B2** Taro'zulag: phase data (drop `ArmPhases`), tracked adds, leash reset. Tests: `taro_phases_once_in_order`, `taro_one_hit_all_phases`, `taro_leash_reset`, `taro_second_attempt`, `taro_death_stops_and_opens_gate`, `taro_respawn_drops_key`, `taro_respawn_rearms_phases`.
+- **B3** Amatista: egg cycle as one `fight:run`, spiders via `fight:spawn`, life steal/poison/ensnare fight-scoped. Tests: `amatista_begin_once_two_heroes`, `amatista_egg_cycle_exact`, `amatista_egg_killed_early_no_spiders`, `amatista_reset_mid_run`, `amatista_reset_at_spawn_window`, `amatista_reset_mid_spiders` (one spider moved outside first), `amatista_reset_on_wipe`, `amatista_quick_reentry_one_cycle`, `amatista_second_attempt_full`, `amatista_ensnare_existing_targets_only`, `heal_amatista_life_steal`, `amatista_death_stops_everything`, `amatista_respawn_rearms`.
+- **B4** Noaru: TP, birds as a list with own routes, ultimate as phase data counting only its own wave adds. Tests: `noaru_tp_cycle`, `noaru_bird_reaches_end`, `noaru_bird_killed_minus_150`, `noaru_two_birds_independent`, `noaru_ultimate_once`, `noaru_reset_during_ultimate`, `noaru_reset_on_death_inside`, `heal_no_number_on_boss_reset`, `noaru_second_attempt_ultimate_again`, `noaru_death_stops_everything`, `noaru_natural_timers` (slow).
+
+Each block ends with build, `tools/test.py` and the autotests of the touched bosses green, docs and backlog updated.

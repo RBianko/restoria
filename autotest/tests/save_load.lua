@@ -1,0 +1,173 @@
+do
+	local P = Player(0)
+	local WARLOCK = {"A01I", "A01J", "A01K"}
+	local ELF = {"A01S", "A003"}
+
+	local function newPlayerHero(code, level)
+		local x, y = GetRectCenterX(gg_rct_HeroSpawn1stVillage) + 400, GetRectCenterY(gg_rct_HeroSpawn1stVillage) - 400
+		local hero = CreateUnit(P, FourCC(code), x, y, 0)
+		SetUnitInvulnerable(hero, true)
+		SetHeroLevel(hero, level, false)
+		Professions.grantSkills(hero)
+		udg_HeroPlayer[1] = hero
+		udg_PetHero[1] = hero
+		return hero
+	end
+
+	local function levelsOf(hero, codes)
+		local out = {}
+		for i = 1, #codes do
+			out[i] = GetUnitAbilityLevel(hero, FourCC(codes[i]))
+		end
+		return table.concat(out)
+	end
+
+	local function give(hero, code)
+		local it = CreateItem(FourCC(code), GetUnitX(hero), GetUnitY(hero))
+		Items.bind(it, P)
+		UnitAddItem(hero, it)
+		AT_Check(UnitHasItem(hero, it), GetUnitName(hero) .. " refused " .. code)
+		return it
+	end
+
+	local function readBook(hero, code, skill)
+		AT_Check(UnitUseItem(hero, give(hero, code)), "could not use " .. code)
+		local state = SkillBooks.pending(P)
+		AT_Check(state ~= nil, code .. ": no dialog")
+		for i = 1, #state.skills do
+			if state.skills[i].code == skill then
+				AT_Equal(SkillBooks.click(P, state.buttons[i]).code, skill, code .. " choice")
+				return
+			end
+		end
+		error("no button for " .. skill)
+	end
+
+	local function save()
+		AT_LastSaveCode = nil
+		AT_Chat(P, "-save")
+		AT_Check(AT_LastSaveCode ~= nil, "-save produced no code")
+		return AT_LastSaveCode
+	end
+
+	local function load(code)
+		local before = udg_HeroPlayer[1]
+		local since = #AT_Messages
+		AT_Chat(P, "-load " .. code)
+		AT_Wait(0.3)
+		AT_Equal(AT_MessagesSince(since, "Load failed"), nil, "load failed")
+		local hero = udg_HeroPlayer[1]
+		AT_Check(hero ~= before, "no new hero after -load")
+		SetUnitInvulnerable(hero, true)
+		return hero
+	end
+
+	local function expectFail(label, values)
+		local before = udg_HeroPlayer[1]
+		local since = #AT_Messages
+		AT_Chat(P, "-load " .. SaveCodec.encode(values, GetPlayerName(P)))
+		AT_Check(AT_MessagesSince(since, "Load failed") ~= nil, label .. ": no 'Load failed'")
+		AT_Check(udg_HeroPlayer[1] == before, label .. ": hero was replaced")
+	end
+
+	local function withSlots(values)
+		for _ = 1, 6 + 3 * 7 do
+			values[#values + 1] = 0
+		end
+		return values
+	end
+
+	local function boundOnGround(rect, code)
+		local count = 0
+		EnumItemsInRect(rect, nil, function()
+			local it = GetEnumItem()
+			if GetItemTypeId(it) == FourCC(code) and Items.ownerOf(it) == P then
+				count = count + 1
+			end
+		end)
+		return count
+	end
+
+	AT_Test("save_load_v2_warlock_book_levels", function()
+		local hero = newPlayerHero("H00J", 20)
+		AddHeroXP(hero, 37, false)
+		readBook(hero, "I02Y", "A01J")
+		readBook(hero, "I035", "A01J")
+		AT_Equal(levelsOf(hero, WARLOCK), "131", "levels before save")
+		give(hero, "I00H")
+		SetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD, 777)
+		local xp = GetHeroXP(hero)
+		local code = save()
+		local values = SaveCodec.decode(code, GetPlayerName(P))
+		AT_Equal(values[1], 2, "format version")
+		AT_Equal(values[6], 3, "skill count")
+		AT_Equal(values[8], 3, "saved A01J level")
+		local loaded = load(code)
+		AT_Equal(GetUnitTypeId(loaded), FourCC("H00J"), "loaded hero type")
+		AT_Equal(GetHeroLevel(loaded), 20, "loaded level")
+		AT_Equal(GetHeroXP(loaded), xp, "loaded XP")
+		AT_Equal(levelsOf(loaded, WARLOCK), "131", "loaded skill levels")
+		AT_Equal(GetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD), 777, "loaded gold")
+		AT_Equal(boundOnGround(gg_rct_LoadingAreaRed, "I00H"), 1, "saved item dropped at the hero spot")
+		AT_Check(udg_Pet[1] ~= nil and UnitAlive(udg_Pet[1]), "no pet after load")
+		AT_Equal(GetHeroLevel(udg_Pet[1]), 25, "pet level")
+		AT_Equal(udg_PetShow[1], 1, "pet shown")
+	end)
+
+	AT_Test("save_load_v2_base_skills", function()
+		local elf = newPlayerHero("H002", 9)
+		for _ = 1, 3 do
+			SelectHeroSkill(elf, FourCC("A01S"))
+		end
+		for _ = 1, 2 do
+			SelectHeroSkill(elf, FourCC("A003"))
+		end
+		AT_Equal(levelsOf(elf, ELF), "32", "test setup: learned levels")
+		AT_Equal(GetHeroSkillPoints(elf), 4, "test setup: unspent points")
+		local loaded = load(save())
+		AT_Equal(GetUnitTypeId(loaded), FourCC("H002"), "loaded hero type")
+		AT_Equal(levelsOf(loaded, ELF), "32", "loaded learned levels")
+		AT_Equal(GetHeroSkillPoints(loaded), 4, "unspent points kept")
+	end)
+
+	AT_Test("save_load_v1_code_migrates", function()
+		local hero = newPlayerHero("H00J", 20)
+		SetUnitAbilityLevel(hero, FourCC("A01I"), 3)
+		local xp = GetHeroXP(hero)
+		local v2 = SaveCodec.decode(save(), GetPlayerName(P))
+		local v1 = {1, v2[2], v2[3], v2[4], v2[5]}
+		for i = 7 + v2[6], #v2 do
+			v1[#v1 + 1] = v2[i]
+		end
+		local loaded = load(SaveCodec.encode(v1, GetPlayerName(P)))
+		AT_Equal(GetUnitTypeId(loaded), FourCC("H00J"), "v1 hero type")
+		AT_Equal(GetHeroLevel(loaded), 20, "v1 level")
+		AT_Equal(GetHeroXP(loaded), xp, "v1 XP")
+		AT_Equal(levelsOf(loaded, WARLOCK), "111", "v1 skills at their defaults")
+	end)
+
+	AT_Test("save_load_v2_limits", function()
+		newPlayerHero("H00J", 20)
+		local number = SaveCodec.decode(save(), GetPlayerName(P))[2]
+		local loaded = load(SaveCodec.encode(withSlots({2, number, 20, 0, 0, 3, 5, 4, 3}), GetPlayerName(P)))
+		AT_Equal(levelsOf(loaded, WARLOCK), "543", "every skill at its max level")
+		expectFail("A01K above its 3 levels", withSlots({2, number, 20, 0, 0, 3, 1, 1, 4}))
+		expectFail("count above the skill list", withSlots({2, number, 20, 0, 0, 4, 1, 1, 1, 1}))
+		local berserk = newPlayerHero("H00B", 11)
+		local berserkNumber = SaveCodec.decode(save(), GetPlayerName(P))[2]
+		expectFail("A012 locked until 12", withSlots({2, berserkNumber, 11, 0, 0, 3, 1, 0, 1}))
+		local elf = newPlayerHero("H002", 4)
+		local elfNumber = SaveCodec.decode(save(), GetPlayerName(P))[2]
+		expectFail("base level 3 needs hero level 5", withSlots({2, elfNumber, 4, 0, 0, 2, 3, 0}))
+		local code = save()
+		local i = math.floor(#code / 2)
+		while code:sub(i, i) == "-" do
+			i = i + 1
+		end
+		local since = #AT_Messages
+		AT_Chat(P, "-load " .. code:sub(1, i - 1) .. (code:sub(i, i) == "a" and "b" or "a") .. code:sub(i + 1))
+		AT_Check(AT_MessagesSince(since, "Load failed") ~= nil, "tampered code: no 'Load failed'")
+		AT_Check(udg_HeroPlayer[1] == elf, "tampered code replaced the hero")
+		RemoveUnit(berserk)
+	end)
+end

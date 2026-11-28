@@ -1,6 +1,6 @@
 # Handoff: status and next steps
 
-Last updated 2026-11-28, Windows session (roadmap block 8). Read this first, then `CLAUDE.md` and `architecture.md`.
+Last updated 2026-11-28, Windows session (roadmap block 9; the roadmap is complete). Read this first, then `CLAUDE.md` and `architecture.md`.
 
 ## Where things stand
 - Branch `lua-convert` holds all the work; `main` still has the untouched original map plus the extracted `map/` folder. Merge `lua-convert` into `main` once a test build passes in game.
@@ -58,7 +58,14 @@ Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in th
 - Block 5 (Craft) done: `Craft` (`systems/craft.lua`) replaces `libs/item_recipe.lua` and the `udg_Recipe_*` fill trigger; `RECIPES` rows (same 18 recipes) are validated at load and probed with `CreateItem` at init; the pure `Craft.match` matcher counts charges over the hero's slots plus the pet's open bag (owner decision), the result goes to the hero bound to its owner (at its feet when the hero is full), and `Craft.run` rescans after every craft, so chained recipes never use stale data. Pet pickups now craft into the hero. Last `--fast` run: 77/77 pass, no Lua errors. Next: block 7 (professions).
 - Block 7 (Professions, incl. slice 9a) done: `Professions` (`heroes/professions.lua`) data rows replace `Proff 1 Setup/Get` and the 10 legacy triggers; Berserk, Shaman, Warlock and Enchantress work through one flow (base → level → book, then a swap that keeps level, XP, item slots, charges, bindings, pet and stats); skill level requirements (old `R000`) are enforced from the table; A01K deals its tooltip damage, A016 only heals; Padshii code and preplaced unit deleted. Save v2 format agreed (`systems/game_systems.md`). **wc3-forge here corrupts object data on save** (no metadata; see `backlog.md`): Padshii object data and the `R000` fields are still in the map; do not save object edits with this build. Next: block 8 (skill books) on top of `Professions.of` / `skills`.
 - Block 8 (Skill books) done: `SkillBooks` (`systems/skill_books.lua`) replaces the shared YDWE dialog: per-player dialog and state, candidates from the hero's profession skills (level `tier - 1`, under the ability's level count), only the book user's hero levels up, refunds on Cancel / no candidate / non-profession hero, no A02S fallback. `Professions.skillLevels(hero)` and `SkillBooks.maxLevel` are the hooks for save v2. Tooltip text fixes ("Grows every 5 levels") wait in `backlog.md`, "Object data edits pending", until wc3-forge can write object data and strings safely. Next: block 9 (save/load v2).
+- Block 9 (Save/load v2) done: format 2 saves the skill levels of `Professions.savedSkills` (profession skills with book levels, learned base-hero skills from the new `BASE_SKILLS` table); load validates them before touching the player's units, restores profession skills with `grantSkills` + `SetUnitAbilityLevel` and base skills with `SelectHeroSkill` (unspent points kept); v1 codes still load with default skills. Last `--only` run (save, professions, skill books, stats, items, sets load): 37/37 pass, no Lua errors. **Every roadmap block is done.**
 - In this PowerShell session Lua was not on PATH; prepend `$env:LOCALAPPDATA\Programs\Lua\bin` if `build.py` says `luac not found`. `autotest.py run` defaults to `--timeout 900`.
+
+## Next steps (roadmap complete)
+1. Full autotest suite: `python tools/autotest.py prepare` (no `--only`, ~8 min), package, `python -u tools/autotest.py run`; fix what fails.
+2. Test build per "Test builds" in `CLAUDE.md`; owner plays the "Verify in game" list, plus save/load of a profession hero with book-leveled skills and of a base hero with learned skills, and a pre-block-9 (v1) code.
+3. Merge `lua-convert` into `main` once the test build passes.
+4. Afterwards: object data edits waiting in `backlog.md` (needs a wc3-forge build that writes object data safely), then new content as data rows.
 
 ## Next steps (older list, superseded by the roadmap where they overlap)
 1. Run the checks above, fix what breaks, merge `lua-convert` into `main`.

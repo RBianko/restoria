@@ -25,6 +25,14 @@ do
 		},
 	}
 
+	-- Append only, also inside each skills list: save v2 stores a base hero's learned skill levels in this order.
+	local BASE_SKILLS = {
+		{hero = "H001", skills = {"A005", "A006"}},
+		{hero = "H004", skills = {"A02Z", "A02U"}},
+		{hero = "H00K", skills = {"A000", "A001"}},
+		{hero = "H002", skills = {"A01S", "A003"}},
+	}
+
 	local function isRawcode(code, prefix)
 		return type(code) == "string" and #code == 4 and code:sub(1, 1) == prefix and code:match("^%w+$") ~= nil
 	end
@@ -123,16 +131,75 @@ do
 		return list
 	end
 
+	function Professions.compileBaseSkills(rows, professionList)
+		local isProfession = {}
+		for i = 1, #professionList do
+			isProfession[professionList[i].code] = true
+		end
+		local list, byHero = {}, {}
+		for i = 1, #rows do
+			local row = rows[i]
+			local name = "Professions: base skills row " .. i .. " (" .. tostring(row.hero) .. ")"
+			if not isRawcode(row.hero, "H") then
+				error(name .. ": hero is not a hero rawcode", 2)
+			end
+			if byHero[row.hero] ~= nil then
+				error(name .. ": hero listed twice", 2)
+			end
+			if isProfession[row.hero] then
+				error(name .. ": hero is a profession hero", 2)
+			end
+			if type(row.skills) ~= "table" or #row.skills == 0 then
+				error(name .. ": no skills", 2)
+			end
+			local entry = {code = row.hero, id = FourCC(row.hero), skills = {}}
+			local seen = {}
+			for j = 1, #row.skills do
+				local code = row.skills[j]
+				if not isRawcode(code, "A") then
+					error(name .. ": skill " .. tostring(code) .. " is not an ability rawcode", 2)
+				end
+				if seen[code] then
+					error(name .. ": skill " .. code .. " listed twice", 2)
+				end
+				seen[code] = true
+				entry.skills[j] = {code = code, id = FourCC(code), level = 0}
+			end
+			byHero[row.hero] = entry
+			list[i] = entry
+		end
+		return list
+	end
+
 	local professions = Professions.compile(PROFESSIONS)
 	Professions.list = professions
+	Professions.baseList = Professions.compileBaseSkills(BASE_SKILLS, professions)
 
-	local byHero = {}
+	local byHero, baseByHero = {}, {}
 	for i = 1, #professions do
 		byHero[professions[i].toId] = professions[i]
+	end
+	for i = 1, #Professions.baseList do
+		baseByHero[Professions.baseList[i].id] = Professions.baseList[i]
 	end
 
 	function Professions.of(heroTypeId)
 		return byHero[heroTypeId]
+	end
+
+	local NO_SKILLS = {}
+
+	-- The skills save v2 stores for a hero type, in save order; learned = true for base skills bought with skill points.
+	function Professions.savedSkills(heroTypeId)
+		local profession = byHero[heroTypeId]
+		if profession ~= nil then
+			return profession.skills, false
+		end
+		local base = baseByHero[heroTypeId]
+		if base ~= nil then
+			return base.skills, true
+		end
+		return NO_SKILLS, false
 	end
 
 	local function startsFrom(profession, heroTypeId)

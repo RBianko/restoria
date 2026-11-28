@@ -1,8 +1,13 @@
 SaveLoad = {}
 
 do
-	local FORMAT_VERSION = 1
+	local FORMAT_VERSION = 2
+	local V1 = 1
 	local SAVE_DIRECTORY = "RestoriaORPG"
+	local PROBE = "h01T"
+	local ORDER_PATROL = 851990
+	-- Gameplay constant: learned level n of a base skill needs hero level 1 + 2 (n - 1); no base skill overrides it.
+	local SKILL_LEVEL_SKIP = 2
 	local HERO_SLOTS = 6
 	local BAGS = 3
 	local BAG_SLOTS = 7
@@ -30,6 +35,7 @@ do
 
 	local heroIds, heroIndex, itemIds, itemIndex = {}, {}, {}, {}
 	local heroSpot, petSpot = {}, {}
+	local maxLevels = {}
 
 	local function buildIndex(codes, ids, index)
 		for i, code in ipairs(codes) do
@@ -61,13 +67,18 @@ do
 			show(p, 10, "|cffff4040Nothing to save:|r pick a hero first.")
 			return
 		end
+		local skills = Professions.savedSkills(GetUnitTypeId(hero))
 		local values = {
 			FORMAT_VERSION,
 			heroNumber,
 			GetHeroLevel(hero),
 			GetHeroXP(hero),
 			math.min(GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD), MAX_GOLD),
+			#skills,
 		}
+		for i = 1, #skills do
+			values[#values + 1] = GetUnitAbilityLevel(hero, skills[i].id)
+		end
 		for slot = 0, HERO_SLOTS - 1 do
 			local it = UnitItemInSlot(hero, slot)
 			pushItem(values, it)
@@ -97,7 +108,28 @@ do
 		end
 	end
 
-	local function parse(values)
+	local function skillsFit(data, maxLevelOf)
+		local skills, learned = Professions.savedSkills(data.hero)
+		local points = 0
+		for i = 1, #data.skills do
+			local level, skill = data.skills[i], skills[i]
+			if level > maxLevelOf(skill.id) then
+				return false
+			end
+			if learned then
+				if level > 0 and data.level < 1 + SKILL_LEVEL_SKIP * (level - 1) then
+					return false
+				end
+				points = points + level
+			elseif level > 0 and data.level < skill.level then
+				return false
+			end
+		end
+		return points <= data.level
+	end
+
+	-- values: decoded code; maxLevelOf(abilityId): level count of an ability. Returns the load data or nil and why.
+	function SaveLoad.parse(values, maxLevelOf)
 		local pos = 0
 		local function nextValue()
 			pos = pos + 1
@@ -118,7 +150,8 @@ do
 			return {id = itemIds[index], charges = charges}
 		end
 
-		if nextValue() ~= FORMAT_VERSION then
+		local version = nextValue()
+		if version ~= FORMAT_VERSION and version ~= V1 then
 			return nil, "code from another map version"
 		end
 		local data = {
@@ -126,11 +159,26 @@ do
 			level = nextValue(),
 			xp = nextValue(),
 			gold = nextValue(),
+			skills = {},
 			heroItems = {},
 			bagItems = {},
 		}
 		if data.hero == nil or data.level == nil or data.level < 1 or data.level > MAX_HERO_LEVEL or data.xp == nil or data.gold == nil or data.gold > MAX_GOLD then
 			return nil, "invalid code"
+		end
+		-- A v1 code has no skill list: skills load at their defaults.
+		if version == FORMAT_VERSION then
+			local count = nextValue()
+			if count == nil or count > #Professions.savedSkills(data.hero) then
+				return nil, "invalid code"
+			end
+			for i = 1, count do
+				local level = nextValue()
+				if level == nil then
+					return nil, "invalid code"
+				end
+				data.skills[i] = level
+			end
 		end
 		for slot = 1, HERO_SLOTS do
 			local item, err = readItem()
@@ -149,7 +197,52 @@ do
 		if pos ~= #values then
 			return nil, "invalid code"
 		end
+		if not skillsFit(data, maxLevelOf) then
+			return nil, "invalid skill levels"
+		end
 		return data
+	end
+
+	local function maxLevelOf(abilityId)
+		return maxLevels[abilityId] or 0
+	end
+
+	-- Profession skills are granted at level 1 first; base skills are learned with the hero's skill points.
+	local function restoreSkills(hero, levels)
+		Professions.grantSkills(hero)
+		local skills, learned = Professions.savedSkills(GetUnitTypeId(hero))
+		for i = 1, #levels do
+			local id, level = skills[i].id, levels[i]
+			if learned then
+				for _ = 1, level do
+					SelectHeroSkill(hero, id)
+				end
+			elseif level > 0 and GetUnitAbilityLevel(hero, id) > 0 then
+				SetUnitAbilityLevel(hero, id, level)
+			end
+		end
+	end
+
+	-- Unlearned skills are not on any unit, so their level counts are read once from a dummy.
+	local function measureMaxLevels()
+		local probe = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC(PROBE), 0, 0, bj_UNIT_FACING)
+		local function measure(skills)
+			for i = 1, #skills do
+				local id = skills[i].id
+				if maxLevels[id] == nil then
+					UnitAddAbility(probe, id)
+					maxLevels[id] = SkillBooks.maxLevel(probe, id)
+					UnitRemoveAbility(probe, id)
+				end
+			end
+		end
+		for i = 1, #Professions.list do
+			measure(Professions.list[i].skills)
+		end
+		for i = 1, #Professions.baseList do
+			measure(Professions.baseList[i].skills)
+		end
+		RemoveUnit(probe)
 	end
 
 	local function spawnItems(items, rect, owner)
@@ -169,7 +262,7 @@ do
 		local values, err = SaveCodec.decode(code, GetPlayerName(p))
 		local data
 		if values ~= nil then
-			data, err = parse(values)
+			data, err = SaveLoad.parse(values, maxLevelOf)
 		end
 		if data == nil then
 			show(p, 10, "|cffff4040Load failed:|r " .. err)
@@ -205,6 +298,7 @@ do
 		if data.xp > GetHeroXP(hero) then
 			SetHeroXP(hero, data.xp, false)
 		end
+		restoreSkills(hero, data.skills)
 
 		local pspot = petSpot[pid]
 		local pet = CreateUnit(p, FourCC("U002"), GetRectCenterX(pspot), GetRectCenterY(pspot), bj_UNIT_FACING)
@@ -216,15 +310,18 @@ do
 		s__Bag_setBagAmount(pet, 2)
 		udg_i = s__Bag_getCurrentBag(pet)
 		udg_PetShow[pid] = 1
+		IssueTargetOrderById(pet, ORDER_PATROL, hero)
 
 		SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, data.gold)
 		spawnItems(data.heroItems, spot, p)
 		spawnItems(data.bagItems, pspot, p)
+		Items.refresh(hero)
 	end
 
 	function InitSaveLoad()
 		buildIndex(HERO_TYPES, heroIds, heroIndex)
 		buildIndex(ITEM_TYPES, itemIds, itemIndex)
+		measureMaxLevels()
 		heroSpot = {
 			gg_rct_LoadingAreaRed, gg_rct_LoadingAreaRed_Copy, gg_rct_LoadingAreaRed_Copy_2, gg_rct_LoadingAreaRed_Copy_3,
 			gg_rct_LoadingAreaRed_Copy_4, gg_rct_LoadingAreaRed_Copy_5, gg_rct_LoadingAreaRed_Copy_6,

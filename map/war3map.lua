@@ -9943,6 +9943,14 @@ do
 		},
 	}
 
+	-- Append only, also inside each skills list: save v2 stores a base hero's learned skill levels in this order.
+	local BASE_SKILLS = {
+		{hero = "H001", skills = {"A005", "A006"}},
+		{hero = "H004", skills = {"A02Z", "A02U"}},
+		{hero = "H00K", skills = {"A000", "A001"}},
+		{hero = "H002", skills = {"A01S", "A003"}},
+	}
+
 	local function isRawcode(code, prefix)
 		return type(code) == "string" and #code == 4 and code:sub(1, 1) == prefix and code:match("^%w+$") ~= nil
 	end
@@ -10041,16 +10049,75 @@ do
 		return list
 	end
 
+	function Professions.compileBaseSkills(rows, professionList)
+		local isProfession = {}
+		for i = 1, #professionList do
+			isProfession[professionList[i].code] = true
+		end
+		local list, byHero = {}, {}
+		for i = 1, #rows do
+			local row = rows[i]
+			local name = "Professions: base skills row " .. i .. " (" .. tostring(row.hero) .. ")"
+			if not isRawcode(row.hero, "H") then
+				error(name .. ": hero is not a hero rawcode", 2)
+			end
+			if byHero[row.hero] ~= nil then
+				error(name .. ": hero listed twice", 2)
+			end
+			if isProfession[row.hero] then
+				error(name .. ": hero is a profession hero", 2)
+			end
+			if type(row.skills) ~= "table" or #row.skills == 0 then
+				error(name .. ": no skills", 2)
+			end
+			local entry = {code = row.hero, id = FourCC(row.hero), skills = {}}
+			local seen = {}
+			for j = 1, #row.skills do
+				local code = row.skills[j]
+				if not isRawcode(code, "A") then
+					error(name .. ": skill " .. tostring(code) .. " is not an ability rawcode", 2)
+				end
+				if seen[code] then
+					error(name .. ": skill " .. code .. " listed twice", 2)
+				end
+				seen[code] = true
+				entry.skills[j] = {code = code, id = FourCC(code), level = 0}
+			end
+			byHero[row.hero] = entry
+			list[i] = entry
+		end
+		return list
+	end
+
 	local professions = Professions.compile(PROFESSIONS)
 	Professions.list = professions
+	Professions.baseList = Professions.compileBaseSkills(BASE_SKILLS, professions)
 
-	local byHero = {}
+	local byHero, baseByHero = {}, {}
 	for i = 1, #professions do
 		byHero[professions[i].toId] = professions[i]
+	end
+	for i = 1, #Professions.baseList do
+		baseByHero[Professions.baseList[i].id] = Professions.baseList[i]
 	end
 
 	function Professions.of(heroTypeId)
 		return byHero[heroTypeId]
+	end
+
+	local NO_SKILLS = {}
+
+	-- The skills save v2 stores for a hero type, in save order; learned = true for base skills bought with skill points.
+	function Professions.savedSkills(heroTypeId)
+		local profession = byHero[heroTypeId]
+		if profession ~= nil then
+			return profession.skills, false
+		end
+		local base = baseByHero[heroTypeId]
+		if base ~= nil then
+			return base.skills, true
+		end
+		return NO_SKILLS, false
 	end
 
 	local function startsFrom(profession, heroTypeId)
@@ -13681,8 +13748,13 @@ end
 SaveLoad = {}
 
 do
-	local FORMAT_VERSION = 1
+	local FORMAT_VERSION = 2
+	local V1 = 1
 	local SAVE_DIRECTORY = "RestoriaORPG"
+	local PROBE = "h01T"
+	local ORDER_PATROL = 851990
+	-- Gameplay constant: learned level n of a base skill needs hero level 1 + 2 (n - 1); no base skill overrides it.
+	local SKILL_LEVEL_SKIP = 2
 	local HERO_SLOTS = 6
 	local BAGS = 3
 	local BAG_SLOTS = 7
@@ -13710,6 +13782,7 @@ do
 
 	local heroIds, heroIndex, itemIds, itemIndex = {}, {}, {}, {}
 	local heroSpot, petSpot = {}, {}
+	local maxLevels = {}
 
 	local function buildIndex(codes, ids, index)
 		for i, code in ipairs(codes) do
@@ -13741,13 +13814,18 @@ do
 			show(p, 10, "|cffff4040Nothing to save:|r pick a hero first.")
 			return
 		end
+		local skills = Professions.savedSkills(GetUnitTypeId(hero))
 		local values = {
 			FORMAT_VERSION,
 			heroNumber,
 			GetHeroLevel(hero),
 			GetHeroXP(hero),
 			math.min(GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD), MAX_GOLD),
+			#skills,
 		}
+		for i = 1, #skills do
+			values[#values + 1] = GetUnitAbilityLevel(hero, skills[i].id)
+		end
 		for slot = 0, HERO_SLOTS - 1 do
 			local it = UnitItemInSlot(hero, slot)
 			pushItem(values, it)
@@ -13777,7 +13855,28 @@ do
 		end
 	end
 
-	local function parse(values)
+	local function skillsFit(data, maxLevelOf)
+		local skills, learned = Professions.savedSkills(data.hero)
+		local points = 0
+		for i = 1, #data.skills do
+			local level, skill = data.skills[i], skills[i]
+			if level > maxLevelOf(skill.id) then
+				return false
+			end
+			if learned then
+				if level > 0 and data.level < 1 + SKILL_LEVEL_SKIP * (level - 1) then
+					return false
+				end
+				points = points + level
+			elseif level > 0 and data.level < skill.level then
+				return false
+			end
+		end
+		return points <= data.level
+	end
+
+	-- values: decoded code; maxLevelOf(abilityId): level count of an ability. Returns the load data or nil and why.
+	function SaveLoad.parse(values, maxLevelOf)
 		local pos = 0
 		local function nextValue()
 			pos = pos + 1
@@ -13798,7 +13897,8 @@ do
 			return {id = itemIds[index], charges = charges}
 		end
 
-		if nextValue() ~= FORMAT_VERSION then
+		local version = nextValue()
+		if version ~= FORMAT_VERSION and version ~= V1 then
 			return nil, "code from another map version"
 		end
 		local data = {
@@ -13806,11 +13906,26 @@ do
 			level = nextValue(),
 			xp = nextValue(),
 			gold = nextValue(),
+			skills = {},
 			heroItems = {},
 			bagItems = {},
 		}
 		if data.hero == nil or data.level == nil or data.level < 1 or data.level > MAX_HERO_LEVEL or data.xp == nil or data.gold == nil or data.gold > MAX_GOLD then
 			return nil, "invalid code"
+		end
+		-- A v1 code has no skill list: skills load at their defaults.
+		if version == FORMAT_VERSION then
+			local count = nextValue()
+			if count == nil or count > #Professions.savedSkills(data.hero) then
+				return nil, "invalid code"
+			end
+			for i = 1, count do
+				local level = nextValue()
+				if level == nil then
+					return nil, "invalid code"
+				end
+				data.skills[i] = level
+			end
 		end
 		for slot = 1, HERO_SLOTS do
 			local item, err = readItem()
@@ -13829,7 +13944,52 @@ do
 		if pos ~= #values then
 			return nil, "invalid code"
 		end
+		if not skillsFit(data, maxLevelOf) then
+			return nil, "invalid skill levels"
+		end
 		return data
+	end
+
+	local function maxLevelOf(abilityId)
+		return maxLevels[abilityId] or 0
+	end
+
+	-- Profession skills are granted at level 1 first; base skills are learned with the hero's skill points.
+	local function restoreSkills(hero, levels)
+		Professions.grantSkills(hero)
+		local skills, learned = Professions.savedSkills(GetUnitTypeId(hero))
+		for i = 1, #levels do
+			local id, level = skills[i].id, levels[i]
+			if learned then
+				for _ = 1, level do
+					SelectHeroSkill(hero, id)
+				end
+			elseif level > 0 and GetUnitAbilityLevel(hero, id) > 0 then
+				SetUnitAbilityLevel(hero, id, level)
+			end
+		end
+	end
+
+	-- Unlearned skills are not on any unit, so their level counts are read once from a dummy.
+	local function measureMaxLevels()
+		local probe = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC(PROBE), 0, 0, bj_UNIT_FACING)
+		local function measure(skills)
+			for i = 1, #skills do
+				local id = skills[i].id
+				if maxLevels[id] == nil then
+					UnitAddAbility(probe, id)
+					maxLevels[id] = SkillBooks.maxLevel(probe, id)
+					UnitRemoveAbility(probe, id)
+				end
+			end
+		end
+		for i = 1, #Professions.list do
+			measure(Professions.list[i].skills)
+		end
+		for i = 1, #Professions.baseList do
+			measure(Professions.baseList[i].skills)
+		end
+		RemoveUnit(probe)
 	end
 
 	local function spawnItems(items, rect, owner)
@@ -13849,7 +14009,7 @@ do
 		local values, err = SaveCodec.decode(code, GetPlayerName(p))
 		local data
 		if values ~= nil then
-			data, err = parse(values)
+			data, err = SaveLoad.parse(values, maxLevelOf)
 		end
 		if data == nil then
 			show(p, 10, "|cffff4040Load failed:|r " .. err)
@@ -13885,6 +14045,7 @@ do
 		if data.xp > GetHeroXP(hero) then
 			SetHeroXP(hero, data.xp, false)
 		end
+		restoreSkills(hero, data.skills)
 
 		local pspot = petSpot[pid]
 		local pet = CreateUnit(p, FourCC("U002"), GetRectCenterX(pspot), GetRectCenterY(pspot), bj_UNIT_FACING)
@@ -13896,15 +14057,18 @@ do
 		s__Bag_setBagAmount(pet, 2)
 		udg_i = s__Bag_getCurrentBag(pet)
 		udg_PetShow[pid] = 1
+		IssueTargetOrderById(pet, ORDER_PATROL, hero)
 
 		SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, data.gold)
 		spawnItems(data.heroItems, spot, p)
 		spawnItems(data.bagItems, pspot, p)
+		Items.refresh(hero)
 	end
 
 	function InitSaveLoad()
 		buildIndex(HERO_TYPES, heroIds, heroIndex)
 		buildIndex(ITEM_TYPES, itemIds, itemIndex)
+		measureMaxLevels()
 		heroSpot = {
 			gg_rct_LoadingAreaRed, gg_rct_LoadingAreaRed_Copy, gg_rct_LoadingAreaRed_Copy_2, gg_rct_LoadingAreaRed_Copy_3,
 			gg_rct_LoadingAreaRed_Copy_4, gg_rct_LoadingAreaRed_Copy_5, gg_rct_LoadingAreaRed_Copy_6,

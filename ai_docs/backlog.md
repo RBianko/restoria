@@ -7,7 +7,8 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 
 ## Decisions for the owner
 - A01K Deception of Death: the tooltip says cooldown 18 s, the object data has 12 s (unchanged). A01K's scripted half of the damage and A016's heal amount ignore spell power, matching their tooltips' plain numbers (A016's heal still gets heal power through `Heal.apply`).
-- A loaded profession hero still gets no profession skills until save v2 (block 9); `Professions.grantSkills(hero)` is ready for it.
+- ~~A loaded profession hero still gets no profession skills until save v2~~ (block 9: save v2 restores profession skills with their book levels and learned base-hero skills).
+- Save v2 checks base-skill levels against the gameplay-constant level skip (level n needs hero level 2n - 1). If a base skill ever gets its own required level or skip in object data, `SKILL_LEVEL_SKIP` in `save_load.lua` must follow, or its codes are rejected.
 
 ## Open bugs
 - wc3-forge v1.0.7 on the Windows machine has no object metadata: `objects_*_get` returns no fields, `objects_*_fields_meta` returns `[]`, `set_field` fails ("unknown field ... not in AbilityMetaData.slk"), and a `map_save` after any object edit rewrites `war3map.w3a`/`w3u`/`w3h` with field types guessed from the values (whole-valued reals and numeric names become integers). Block 7 therefore reverted its object deletions. Still to do once that is fixed: delete Padshii object data (H000; A04J, A04K, A04M, A04N, A04U, A04O–A04S, A04C; buffs B01D, B01E; keep B01B/B01C, used by A04E on H00M and A049 on Elfie; A04L is an unreferenced default spellbook) and drop the redundant `R000` requirement from A012, A01R, A00V, A017. Placed-unit edits are fine: the `units_delete` change to `war3mapUnits.doo` was verified to remove exactly one 111-byte record.

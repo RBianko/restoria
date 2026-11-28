@@ -296,7 +296,7 @@ do
 
 	local function codeItems(values)
 		local items = {}
-		local pos = 6
+		local pos = 7 + values[6]
 		for _ = 1, 6 + 3 * 7 do
 			local index = values[pos]
 			if index ~= 0 then

@@ -6,14 +6,10 @@ local function handle(kind, fields)
 	fields.kind, fields.id = kind, handles
 	return fields
 end
-local fourcc = {}
-function FourCC(code)
-	if not fourcc[code] then fourcc[code] = 0x10000 + #code + (next(fourcc) and 0 or 0) end
-	local v = 0
-	for i = 1, 4 do v = v * 256 + code:byte(i) end
-	return v
-end
+function FourCC(code) return string.unpack(">I4", code) end
+local function code(id) return string.pack(">I4", id) end
 local players = {}
+PLAYER_NEUTRAL_PASSIVE = 15
 function Player(i) players[i] = players[i] or handle("player", {index = i, name = "Tester", gold = 0}); return players[i] end
 function GetConvertedPlayerId(p) return p.index + 1 end
 function GetPlayerName(p) return p.name end
@@ -27,10 +23,17 @@ function PreloadGenClear() end
 function PreloadGenStart() end
 function Preload() end
 function PreloadGenEnd(path) shown.path = path end
+
+-- Level counts from object data; base skills need hero level 1 + 2 (n - 1) per level, one skill point per hero level.
+local MAX_LEVELS = {
+	A012 = 3, A00V = 3, A013 = 3, A00T = 3, A01R = 3, A017 = 3, A01I = 5, A01J = 4, A01K = 3, A016 = 5, A01O = 4, A01P = 3,
+	A005 = 5, A006 = 5, A02Z = 5, A02U = 5, A000 = 5, A001 = 5, A01S = 5, A003 = 5,
+}
 local units, items = {}, {}
-function CreateUnit(p, id, x, y) local u = handle("unit", {owner = p, type = id, level = 1, xp = 0, slots = {}}); units[#units + 1] = u; return u end
+function CreateUnit(p, id, x, y) local u = handle("unit", {owner = p, type = id, level = 1, xp = 0, slots = {}, abilities = {}}); units[#units + 1] = u; return u end
 function RemoveUnit(u) u.removed = true end
 function GetUnitTypeId(u) return u.type end
+function GetOwningPlayer(u) return u.owner end
 function GetUnitX() return 0 end
 function GetUnitY() return 0 end
 function GetUnitName(u) return "Hero" end
@@ -41,6 +44,31 @@ function SetHeroXP(u, xp) u.xp = xp end
 function SuspendHeroXP() end
 function SelectUnitForPlayerSingle() end
 function PanCameraToTimed() end
+function IssueTargetOrderById(u, order, target) u.following = target end
+function GetUnitAbilityLevel(u, id) return u.abilities[code(id)] or 0 end
+function UnitAddAbility(u, id) u.abilities[code(id)] = 1; return true end
+function UnitRemoveAbility(u, id) u.abilities[code(id)] = nil; return true end
+function SetUnitAbilityLevel(u, id, level) u.abilities[code(id)] = level end
+local function spentPoints(u)
+	local spent = 0
+	for _, list in ipairs(Professions.baseList) do
+		if list.id == u.type then
+			for _, skill in ipairs(list.skills) do spent = spent + (u.abilities[skill.code] or 0) end
+		end
+	end
+	return spent
+end
+function GetHeroSkillPoints(u) return u.level - spentPoints(u) end
+function SelectHeroSkill(u, id)
+	local now = u.abilities[code(id)] or 0
+	if GetHeroSkillPoints(u) > 0 and now < MAX_LEVELS[code(id)] and u.level >= 1 + 2 * now then
+		u.abilities[code(id)] = now + 1
+	end
+end
+function BlzGetUnitAbility(u, id) return u.abilities[code(id)] and code(id) or nil end
+ABILITY_IF_LEVELS = "alev"
+function BlzGetAbilityIntegerField(ability, field) assert(field == ABILITY_IF_LEVELS); return MAX_LEVELS[ability] end
+function GetObjectName(id) return code(id) end
 function UnitItemInSlot(u, slot) return u.slots[slot] end
 function CreateItem(id, x, y) local it = handle("item", {type = id, charges = 0}); items[#items + 1] = it; return it end
 function RemoveItem(it) it.removed = true end
@@ -48,7 +76,12 @@ function GetItemTypeId(it) return it.type end
 function GetItemCharges(it) return it.charges end
 function SetItemCharges(it, c) it.charges = c end
 function GetHandleId(h) return h.id end
+function SafeCall(f, ...) return f(...) end
+EVENT_PLAYER_HERO_LEVEL = "hero level"
 Events = {onUnit = function() end}
+local refreshed = {}
+Stats = {refresh = function(u) refreshed[#refreshed + 1] = u end}
+ItemSets = {refresh = function() end}
 function CreateGroup() return {} end
 function DestroyGroup() end
 function GroupEnumUnitsOfPlayer(g, p) for _, u in ipairs(units) do if u.owner == p and not u.removed then g[#g + 1] = u end end end
@@ -83,57 +116,172 @@ for _, name in ipairs({"LoadingAreaRed", "LoadingAreaRedPet"}) do
 	for i = 1, 6 do _G["gg_rct_" .. name .. "_Copy" .. (i == 1 and "" or "_" .. i)] = {} end
 end
 
+dofile(root .. "/src/heroes/professions.lua")
+SkillBooks = {}
+function SkillBooks.maxLevel(u, id)
+	local ability = BlzGetUnitAbility(u, id)
+	return ability and BlzGetAbilityIntegerField(ability, ABILITY_IF_LEVELS) or 0
+end
 dofile(root .. "/src/systems/items.lua")
 dofile(root .. "/src/systems/save_load/codec.lua")
 dofile(root .. "/src/systems/save_load/save_load.lua")
 InitSaveLoad()
 local saveTrigger, loadTrigger = trig[1], trig[2]
 assert(saveTrigger.events[1] == "-save" and loadTrigger.events[1] == "-load ")
+for _, u in ipairs(units) do
+	assert(u.removed and u.owner == Player(PLAYER_NEUTRAL_PASSIVE) and next(u.abilities) == nil, "level probe cleaned up")
+end
 
 local p = Player(0)
+triggerPlayer = p
+
+local function levels(u, codes)
+	local out = {}
+	for i = 1, #codes do out[i] = tostring(u.abilities[codes[i]] or 0) end
+	return table.concat(out)
+end
+
+local function liveItems()
+	local out = {}
+	for _, it in ipairs(items) do
+		if not it.removed then out[#out + 1] = string.format("%s:%d", code(it.type), it.charges) end
+	end
+	table.sort(out)
+	return table.concat(out, ",")
+end
+
+local function save()
+	saveTrigger.actions[1]()
+	local saved = shown[#shown]:match("code:|r (.+)$")
+	assert(saved, "save printed a code: " .. tostring(shown[#shown]))
+	return saved
+end
+
+local function load(text)
+	chat = "-load " .. text
+	loadTrigger.actions[1]()
+	return udg_HeroPlayer[1]
+end
+
+local function loadOk(text)
+	local before, count = udg_HeroPlayer[1], #shown
+	local hero = load(text)
+	assert(hero ~= before and #shown == count, "load failed: " .. tostring(shown[#shown]))
+	return hero
+end
+
+local function newHero(heroCode, level, xp)
+	for _, u in ipairs(units) do if u.owner == p then u.removed = true end end
+	for _, it in ipairs(items) do it.removed = true end
+	for k in pairs(bags) do bags[k] = nil end
+	local hero = CreateUnit(p, FourCC(heroCode), 0, 0)
+	SetHeroLevel(hero, level)
+	hero.xp = xp
+	udg_HeroPlayer[1], udg_Pet[1] = hero, CreateUnit(p, FourCC("U002"), 0, 0)
+	return hero
+end
+
+local function expectFail(label, text)
+	local hero = udg_HeroPlayer[1]
+	load(text)
+	assert(shown[#shown]:find("Load failed"), label .. ": no 'Load failed', got " .. tostring(shown[#shown]))
+	assert(udg_HeroPlayer[1] == hero and not hero.removed, label .. ": hero replaced")
+	return shown[#shown]
+end
+
+-- A real v1 code from the block 8 encoder: Tester's Berserk, level 17, 1777 XP, 4321 gold, I02C, I018 x3, I00K and I031 in the bags.
+local V1_BERSERK = "hwsa-aspg-i2xr-Vipf-EA6u-ZVHF-gMpx-n8AH-AJWG-dUyo-xTpD-ZUbw"
+local BERSERK = {"A012", "A00V", "A013"}
+local V1_ITEMS = "I00K:0,I018:3,I02C:0,I031:0"
+newHero("H001", 1, 0)
+local v1Hero = loadOk(V1_BERSERK)
+assert(v1Hero.type == FourCC("H00B") and v1Hero.level == 17 and v1Hero.xp == 1777, "v1 hero restored")
+assert(levels(v1Hero, BERSERK) == "111", "v1 profession skills at their defaults: " .. levels(v1Hero, BERSERK))
+assert(p.gold == 4321, "v1 gold")
+assert(liveItems() == V1_ITEMS, "v1 items: " .. liveItems())
+assert(udg_Pet[1].type == FourCC("U002") and udg_Pet[1].level == 22 and udg_Pet[1].following == v1Hero, "v1 pet restored and following")
+assert(refreshed[#refreshed] == v1Hero, "item stats refreshed for the loaded hero")
+
+local berserk = newHero("H00B", 17, 1777)
 p.gold = 4321
-local hero = CreateUnit(p, FourCC("H00B"), 0, 0)
-SetHeroLevel(hero, 17)
-hero.xp = 1777
-hero.slots[0] = CreateItem(FourCC("I02C"), 0, 0)
-hero.slots[2] = CreateItem(FourCC("I018"), 0, 0)
-hero.slots[2].charges = 3
-local pet = CreateUnit(p, FourCC("U002"), 0, 0)
-udg_HeroPlayer[1], udg_Pet[1] = hero, pet
+Professions.grantSkills(berserk)
+berserk.abilities.A012, berserk.abilities.A00V = 3, 2
+berserk.slots[0] = CreateItem(FourCC("I02C"), 0, 0)
+berserk.slots[2] = CreateItem(FourCC("I018"), 0, 0)
+berserk.slots[2].charges = 3
 bags[0] = CreateItem(FourCC("I00K"), 0, 0)
 bags[20] = CreateItem(FourCC("I031"), 0, 0)
+local v2Code = save()
+print("v2 code: " .. v2Code .. "  file: " .. shown.path)
+local values = SaveCodec.decode(v2Code, "Tester")
+assert(values[1] == 2 and values[2] == 7 and values[6] == 3 and values[7] == 3 and values[8] == 2 and values[9] == 1, "v2 layout: version, hero, level, xp, gold, n, levels")
+local loaded = loadOk(v2Code)
+assert(loaded ~= berserk and berserk.removed, "old hero removed")
+assert(loaded.type == FourCC("H00B") and loaded.level == 17 and loaded.xp == 1777, "v2 hero restored")
+assert(levels(loaded, BERSERK) == "321", "v2 skill levels restored: " .. levels(loaded, BERSERK))
+assert(p.gold == 4321 and liveItems() == V1_ITEMS, "v2 gold and items")
 
-triggerPlayer = p
-saveTrigger.actions[1]()
-local code = shown[#shown]:match("code:|r (.+)$")
-assert(code, "save printed a code: " .. tostring(shown[#shown]))
-print("code: " .. code .. "  file: " .. shown.path)
+-- A v2 code of the same Berserk, kept literal so a reordered table or a format change breaks this test.
+local V2_BERSERK = "iwsa-aspg-iPAt-pxmf-dAZu-ZVRF-gMpx-n8AH-AJWG-dUyQ-oT2P-WrUi-sHJ3"
+assert(levels(loadOk(V2_BERSERK), BERSERK) == "321", "literal v2 code still loads")
 
-chat = "-load " .. code
-loadTrigger.actions[1]()
-local newHero = udg_HeroPlayer[1]
-assert(newHero ~= hero and hero.removed and pet.removed, "old units removed")
-assert(newHero.type == FourCC("H00B") and newHero.level == 17 and newHero.xp == 1777, "hero restored")
-assert(udg_Pet[1].type == FourCC("U002") and udg_Pet[1].level == 22, "pet restored")
-assert(p.gold == 4321, "gold restored")
-local restored = {}
-for _, it in ipairs(items) do
-	if not it.removed then restored[#restored + 1] = string.format("%x:%d", it.type, it.charges) end
+local WARLOCK = {"A01I", "A01J", "A01K"}
+local warlock = newHero("H00J", 20, 9000)
+Professions.grantSkills(warlock)
+warlock.abilities.A01J, warlock.abilities.A01K = 3, 3
+local warlockLoaded = loadOk(save())
+assert(warlockLoaded.type == FourCC("H00J") and levels(warlockLoaded, WARLOCK) == "133", "Warlock levels: " .. levels(warlockLoaded, WARLOCK))
+
+local ELF = {"A01S", "A003"}
+local elf = newHero("H002", 9, 4000)
+for _ = 1, 3 do SelectHeroSkill(elf, FourCC("A01S")) end
+for _ = 1, 2 do SelectHeroSkill(elf, FourCC("A003")) end
+assert(levels(elf, ELF) == "32", "test setup: elf learned skills")
+local elfLoaded = loadOk(save())
+assert(elfLoaded.type == FourCC("H002") and levels(elfLoaded, ELF) == "32", "base skills relearned: " .. levels(elfLoaded, ELF))
+assert(GetHeroSkillPoints(elfLoaded) == 4, "unspent skill points kept")
+
+local man = newHero("H001", 4, 500)
+local manLoaded = loadOk(save())
+assert(levels(manLoaded, {"A005", "A006"}) == "00" and GetHeroSkillPoints(manLoaded) == 4, "nothing learned: all points unspent")
+
+local function encoded(list)
+	local out = {}
+	for i = 1, #list do out[i] = list[i] end
+	for _ = 1, 27 do out[#out + 1] = 0 end
+	return SaveCodec.encode(out, "Tester")
 end
-table.sort(restored)
-local expected = {string.format("%x:0", FourCC("I02C")), string.format("%x:3", FourCC("I018")), string.format("%x:0", FourCC("I00K")), string.format("%x:0", FourCC("I031"))}
-table.sort(expected)
-assert(table.concat(restored, ",") == table.concat(expected, ","), "items restored: " .. table.concat(restored, ","))
+local function parse(list)
+	local out = {}
+	for i = 1, #list do out[i] = list[i] end
+	for _ = 1, 27 do out[#out + 1] = 0 end
+	return SaveLoad.parse(out, function(id) return MAX_LEVELS[code(id)] end)
+end
 
-local before = #shown
-chat = "-load " .. code:sub(1, -2) .. (code:sub(-1) == "a" and "b" or "a")
-loadTrigger.actions[1]()
-assert(shown[#shown]:find("Load failed"), "tampered code rejected")
-chat = "-load "
-loadTrigger.actions[1]()
-assert(shown[#shown]:find("Load failed"), "empty code rejected")
+assert(parse({2, 7, 17, 0, 0, 3, 3, 3, 3}) ~= nil, "every Berserk skill at its max level")
+local short = parse({2, 7, 17, 0, 0, 2, 3, 1})
+assert(short ~= nil and #short.skills == 2, "a shorter list (skills appended later) loads")
+assert(parse({2, 7, 17, 0, 0, 0}) ~= nil, "an empty skill list loads")
+assert(parse({2, 3, 9, 0, 0, 2, 5, 0}) ~= nil, "base level 5 at hero level 9")
+assert(parse({2, 3, 8, 0, 0, 2, 5, 0}) == nil, "base level 5 needs hero level 9")
+assert(parse({2, 3, 9, 0, 0, 2, 5, 4}) ~= nil, "9 learned levels at hero level 9")
+assert(parse({2, 3, 9, 0, 0, 2, 5, 5}) == nil, "10 learned levels at hero level 9")
+assert(parse({2, 7, 14, 0, 0, 3, 3, 0, 3}) ~= nil, "A00V locked below 15 at 0")
+assert(parse({2, 7, 14, 0, 0, 3, 3, 1, 3}) == nil, "A00V locked below 15 above 0")
+
+expectFail("level above max", encoded({2, 15, 20, 0, 0, 3, 1, 1, 4}))
+expectFail("locked skill above 0", encoded({2, 7, 11, 0, 0, 3, 1, 0, 1}))
+expectFail("unlocked at 12, saved at 11", encoded({2, 7, 11, 0, 0, 1, 1}))
+expectFail("count above the hero's list", encoded({2, 7, 17, 0, 0, 4, 1, 1, 1, 1}))
+expectFail("base level needs a higher hero level", encoded({2, 3, 4, 0, 0, 2, 3, 0}))
+expectFail("base levels above skill points", encoded({2, 3, 5, 0, 0, 2, 3, 3}))
+expectFail("base level above max", encoded({2, 3, 125, 0, 0, 2, 6, 0}))
+expectFail("skills on a hero without a list", encoded({2, 8, 20, 0, 0, 1, 1}))
+assert(expectFail("unknown version", encoded({3, 7, 17, 0, 0, 0})):find("another map version"), "version message")
+assert(expectFail("bad skills", encoded({2, 15, 20, 0, 0, 3, 1, 1, 4})):find("invalid skill levels"), "skill message")
+expectFail("tampered", V2_BERSERK:sub(1, -2) .. (V2_BERSERK:sub(-1) == "a" and "b" or "a"))
+expectFail("empty", "")
 p.name = "Thief"
-chat = "-load " .. code
-loadTrigger.actions[1]()
-assert(shown[#shown]:find("Load failed"), "other player's code rejected")
+expectFail("other player's v2 code", V2_BERSERK)
+expectFail("other player's v1 code", V1_BERSERK)
 print("SAVE_LOAD_OK")

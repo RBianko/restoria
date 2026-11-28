@@ -73,7 +73,7 @@ for listed skills, tier n starts from a tier n - 1 profession hero, tier 1 from 
 | warlock | 1 | H001 Man | H00J Warlock | I003 | `gg_rct________________103` (Mentor of the Dark Arts) | 10 | A01I Curse, A01J Magic of Darkness, A01K Deception of Death |
 | enchantress | 1 | H00K Elfie | H00E Enchantress | I00Z | `gg_rct________________104` (Mentor of the Prophecy Arts) | 10 | A016 Magic of Light, A01O Stream of Light, A01P Magical Gift |
 
-Rows and each `skills` list are append only: save v2 (block 9) stores skill levels in this order. A new profession
+Rows and each `skills` list are append only: save v2 stores skill levels in this order. A new profession
 is a row; `rect` names a `gg_rct_` global (resolved in `Professions.init`); several rows may share a rect (the
 first one whose checks pass wins). Not yet in the table (books exist, legacy rects listed for reference): Knight
 H001 → H00A (I004, rect 100), Bard H00K → H00C (I00W, 105), Archer H00K → H00I (I00U, 106), Cursed H00K → H00L
@@ -100,9 +100,12 @@ Flow (`Professions.init` registers one enter-region trigger per distinct rect):
    The object data still carries the old `R000` requirement on A012/A01R (12) and A00V/A017 (15): wc3-forge cannot
    edit fields here (see `backlog.md`), and the requirement matches the table, so it is redundant, not conflicting.
    `R000` itself stays (A049 on Elfie and A02D also require it; `Update Hero Level Req` keeps it at the hero level).
-- Other API: `Professions.of(heroTypeId)` (profession of a hero type or nil), `Professions.list`,
+- `BASE_SKILLS` (same file, append only, validated by `Professions.compileBaseSkills`): the learnable `uhab` skills of each
+  base hero in save order. `Professions.savedSkills(heroTypeId)` returns the list save v2 stores (profession `skills` or
+  the base row, empty otherwise) and whether they are learned with skill points (base) or granted (profession).
+- Other API: `Professions.of(heroTypeId)` (profession of a hero type or nil), `Professions.list`, `Professions.baseList`,
   `Professions.unlockedSkills(profession, level)`, `Professions.message(reason, profession)`,
-  `Professions.skillLevels(hero)` (current skill levels in row order, 0 = not held; nil for a base hero; for save v2).
+  `Professions.skillLevels(hero)` (current skill levels in row order, 0 = not held; nil for a base hero).
 - Skills grow only through skill books (`SkillBooks`, `systems/game_systems.md`, "Skill books").
 - Tests: `tests/professions_test.lua` (validation, choice, requirement split, swap order with stubbed natives),
   `autotest/tests/professions.lua` (each profession from its base hero: level, XP, slots, charges, binding, stats,
