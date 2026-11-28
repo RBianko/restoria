@@ -8,9 +8,12 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 ## Decisions for the owner
 Both items below were decided on 2026-11-28 and are scheduled in `roadmap.md` (heal numbers ON: block 3; Padshii deleted, MagTmi/Volwebnica become the Warlock/Enchantress professions: block 7).
 
-- Heal printer (`systems/heal_printer.lua`, floating heal numbers) was never switched on in the original: `Heal Configuration` has no event and is not run at init, and its damage adjust triggers are disabled and listen to Bribe's GUI damage engine variables instead of the PK engine. Enabling it means bridging it to UnitDex and PK damage events and accepting a 0.05 s loop over all units.
+- Heal printer (`systems/heal_printer.lua`, floating heal numbers) never shows automatic heals: `Heal Configuration` does run at init and starts its timer, but units only enter the check loop through the GUI Unit Event indexer (`udg_UnitIndexEvent`, `udg_UDex*`), which the map does not have, so the loop trigger stays disabled; its damage adjust triggers are disabled and listen to Bribe's GUI damage engine variables instead of the PK engine. Only the explicit `Heal Unit` path (High Elf heal) prints. Enabling it means bridging it to UnitDex and PK damage events and accepting a 0.05 s loop over all units.
 
 - Padshii (Fallen, `H000`), MagTmi (`A01K`) and Volwebnica (`A016`) skills are not obtainable by any unit, item or script, and Padshii's on-hit logic waits on `udg_GDD_Event`, which nothing sets. Looks like unfinished heroes: finish or delete.
+
+## Open bugs
+- `UnitBonusAttackDamage` (`core/hero_stats.lua`) reads `ABILITY_ILF_ATTACK_BONUS` from every ability, but on non-attack-bonus abilities that field is their first data value (H001 alone: +6 from `AInv`; with the map's `ratc`: +606). Mana Strike damage and `-atk` are inflated whenever the hero holds such abilities; the `elf_strikes_scale_with_level` autotest uses the same helper for its expectation, so it does not catch this. Fix in roadmap block 1 (`Stats.attackDamage`).
 
 ## Dead code
 - 10 of 12 profession triggers are disabled in the original as well.

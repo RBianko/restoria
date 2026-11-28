@@ -16,16 +16,20 @@ do
 		end
 	end
 
+	function SafeCall(callback, ...)
+		local ok, result = pcall(callback, ...)
+		if ok then
+			return result
+		end
+		report(result)
+	end
+
 	local function guard(callback)
 		if type(callback) ~= "function" then
 			return callback
 		end
 		return function(...)
-			local ok, result = pcall(callback, ...)
-			if ok then
-				return result
-			end
-			report(result)
+			return SafeCall(callback, ...)
 		end
 	end
 

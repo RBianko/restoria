@@ -5,6 +5,11 @@ core/timer_bj.lua
 core/root_handles.lua
 core/unit_alive.lua
 core/hero_stats.lua
+core/events.lua
+core/spells.lua
+core/damage.lua
+core/heal.lua
+core/stats.lua
 core/boss_arena.lua
 
 globals/gui_variables.lua

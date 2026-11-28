@@ -64,16 +64,20 @@ do
 		end
 	end
 
+	function SafeCall(callback, ...)
+		local ok, result = pcall(callback, ...)
+		if ok then
+			return result
+		end
+		report(result)
+	end
+
 	local function guard(callback)
 		if type(callback) ~= "function" then
 			return callback
 		end
 		return function(...)
-			local ok, result = pcall(callback, ...)
-			if ok then
-				return result
-			end
-			report(result)
+			return SafeCall(callback, ...)
 		end
 	end
 
@@ -201,6 +205,163 @@ end
 
 function UnitAverageAttackDamage(u)
 	return BlzGetUnitBaseDamage(u, 0) + BlzGetUnitDiceNumber(u, 0) * (BlzGetUnitDiceSides(u, 0) + 1) / 2.0 + UnitPrimaryAttributeDamage(u) + UnitBonusAttackDamage(u)
+end
+Events = {}
+
+do
+	local unitHandlers = {}
+	local unitEvents = {}
+	local chatHandlers = {}
+	local chatTrigger = nil
+	local started = false
+
+	local function runAll(handlers, ...)
+		for i = 1, #handlers do
+			SafeCall(handlers[i], ...)
+		end
+	end
+
+	local function createUnitTrigger(event, handlers)
+		local t = CreateTrigger()
+		for i = 0, bj_MAX_PLAYER_SLOTS - 1 do
+			TriggerRegisterPlayerUnitEvent(t, Player(i), event, nil)
+		end
+		TriggerAddAction(t, function()
+			runAll(handlers, GetTriggerUnit())
+		end)
+	end
+
+	local function chatMatches(entry, message)
+		if entry.exact then
+			return message == entry.text
+		end
+		return message:sub(1, #entry.text) == entry.text
+	end
+
+	local function dispatchChat()
+		local player, message = GetTriggerPlayer(), GetEventPlayerChatString()
+		for i = 1, #chatHandlers do
+			local entry = chatHandlers[i]
+			if chatMatches(entry, message) then
+				SafeCall(entry.handler, player, message)
+			end
+		end
+	end
+
+	local function createChatTrigger()
+		chatTrigger = CreateTrigger()
+		for i = 0, bj_MAX_PLAYERS - 1 do
+			TriggerRegisterPlayerChatEvent(chatTrigger, Player(i), "", false)
+		end
+		TriggerAddAction(chatTrigger, dispatchChat)
+	end
+
+	function Events.onUnit(event, handler)
+		assert(event ~= nil, "Events.onUnit: nil event")
+		assert(type(handler) == "function", "Events.onUnit: handler must be a function")
+		local handlers = unitHandlers[event]
+		if handlers == nil then
+			handlers = {}
+			unitHandlers[event] = handlers
+			unitEvents[#unitEvents + 1] = event
+			if started then
+				createUnitTrigger(event, handlers)
+			end
+		end
+		handlers[#handlers + 1] = handler
+	end
+
+	-- exactMatch false matches messages that start with text (the engine would match any substring).
+	function Events.onPlayerChat(text, exactMatch, handler)
+		assert(type(text) == "string", "Events.onPlayerChat: text must be a string")
+		assert(type(handler) == "function", "Events.onPlayerChat: handler must be a function")
+		chatHandlers[#chatHandlers + 1] = {text = text, exact = exactMatch == true, handler = handler}
+		if started and chatTrigger == nil then
+			createChatTrigger()
+		end
+	end
+
+	function Events.init()
+		started = true
+		for i = 1, #unitEvents do
+			createUnitTrigger(unitEvents[i], unitHandlers[unitEvents[i]])
+		end
+		if #chatHandlers > 0 then
+			createChatTrigger()
+		end
+	end
+end
+Spells = {}
+
+do
+	local handlers = {}
+	local listening = false
+
+	local function onSpellEffect(caster)
+		local abilityId = GetSpellAbilityId()
+		local handler = handlers[abilityId]
+		if handler then
+			handler(caster, GetSpellTargetUnit(), GetUnitAbilityLevel(caster, abilityId), GetSpellTargetX(), GetSpellTargetY())
+		end
+	end
+
+	function Spells.register(abilityId, handler)
+		if type(abilityId) == "string" then
+			abilityId = FourCC(abilityId)
+		end
+		assert(type(handler) == "function", "Spells.register: handler must be a function")
+		if handlers[abilityId] ~= nil then
+			error("Spells.register: ability " .. abilityId .. " registered twice", 2)
+		end
+		handlers[abilityId] = handler
+		if not listening then
+			listening = true
+			Events.onUnit(EVENT_PLAYER_UNIT_SPELL_EFFECT, onSpellEffect)
+		end
+	end
+end
+Damage = {
+	PHYSICAL = "physical",
+	ELEMENTAL = "elemental",
+}
+
+-- The PK engine turns ATTACK_TYPE_NORMAL into magic damage; physical spells use MELEE like the legacy triggers.
+function Damage.deal(source, target, amount, kind)
+	kind = kind or Damage.PHYSICAL
+	local attackType = ATTACK_TYPE_MELEE
+	if kind == Damage.ELEMENTAL then
+		attackType = ATTACK_TYPE_NORMAL
+	end
+	PK_DE_DamageTarget(source, target, amount, kind, attackType, WEAPON_TYPE_WHOKNOWS, false)
+end
+Heal = {}
+
+-- Heal power is not applied here yet; callers that use it multiply before calling.
+function Heal.apply(source, target, amount)
+	udg_NextHealSource = source
+	udg_NextHealTarget = target
+	udg_NextHealAmount = amount
+	TriggerExecute(gg_trg_Heal_Unit)
+end
+Stats = {}
+
+do
+	local ydhtKeys = {
+		spellPower = 0x7A49924C,
+		healPower = 0x8AD50ED0,
+	}
+
+	function Stats.get(unit, stat)
+		local key = ydhtKeys[stat]
+		if key == nil then
+			error("Stats.get: unknown stat " .. tostring(stat), 2)
+		end
+		return LoadReal(YDHT, GetHandleId(unit), key)
+	end
+
+	function Stats.attackDamage(unit)
+		return UnitAverageAttackDamage(unit)
+	end
 end
 function CountHeroesInArena(area, ignored)
 	local count = 0
@@ -18592,6 +18753,7 @@ function main()
 	ExecuteFunc("YDTriggerSaveLoadSystem___Init")
 	ExecuteFunc("PK_MapInit")
 	InitGlobals()
+	Events.init()
 	InitAtkDebugCommand()
 	InitCustomTriggers()
 	RunInitializationTriggers()

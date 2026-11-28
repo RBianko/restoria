@@ -34,18 +34,23 @@ Teleport Init runs on a 0.00 s timer. `ItemRecipe__init` runs from `main()` befo
 ## Item pickup pipeline (all handlers on `EVENT_PLAYER_UNIT_PICKUP_ITEM`)
 
 Every one of these fires for every pickup, including `UnitAddItem` done by the bag library when it swaps bags
-(`libs/inventory/bag.lua:111-112`) and by `ItemRecipe__Pickup`. Order between triggers is registration order (unverified).
+(`libs/inventory/bag.lua:111-112`) and by `ItemRecipe__Pickup`. Triggers on one event fire in event registration
+order (verified in game, `systems/libs.md` "Lua runtime facts"), so the table is in firing order: struct `onInit`s
+first, then `ItemRecipe__init` from `main`, then `InitCustomTriggers` order.
 
 | Handler | Effect |
 |---|---|
-| ISS `ISS_Add_Stack` (`item_sets.lua:178`) | +1 set stack for the unit |
+| `s__UnitInventory_onPickup` (`libs/inventory/inventory.lua`) | mirror into the open bag, stack charges |
+| `ItemRecipe__Pickup` (`libs/item_recipe.lua:100`) | combine recipes |
 | GoldCoin (`item_drop.lua:384`) | `I029` Gold Coin: +rand(10..15) + 2×unit level gold |
+| ISS `ISS_Add_Stack` (`item_sets.lua:178`) | +1 set stack for the unit |
 | Bound onPickup (`equipment.lua:42`) | item bound to another player → dropped + floating text |
 | Item Lvl (`equipment.lua:85`) | required level = **item life (HP)**; `GetHeroLevel < life` → dropped |
 | Items Classes (`equipment.lua:120`) | slot limits for the player's main hero (see Equipment) |
 | Items Hero Classes Get (`equipment.lua:407`) | class-locked items |
 | onSpellPower / onHealPower (`spell_power.lua`) | add item SP/HP to unit |
-| `ItemRecipe__Pickup` (`libs/item_recipe.lua:100`) | combine recipes |
+
+So a recipe consumes and creates items before the validation triggers (bound, level, class) see the pickup.
 
 ## Item drop (`item_drop.lua`)
 
@@ -157,8 +162,9 @@ hero of the player except pets to the destination rect center. Level labels in b
   After-damage prints `R2I(PKG_DE_DamageEventAmount)` as a text tag for all players; blue-ish if `PKG_DE_StringHash == "elemental"`,
   red on Neutral Hostile targets, grey otherwise. `udg_PlayerColors` set but unused here.
 - `heal_printer.lua` (Bribe Heal Event): 0.05 s loop over `udg_heal_indices`, fires `udg_HealEvent` 1.0 (heal ≥ 5) / 0.5 (regen);
-  On Heal prints green `+N`. Explicit heals: set `udg_NextHealTarget/Amount/Source` and run `gg_trg_Heal_Unit` (used by `heroes/spells/high_elf.lua:64-65`).
-  Indexed by `udg_UDex` / `udg_UDexUnits` from GUI Unit Event (`libs/unit_event.lua`).
+  On Heal prints green `+N`. Explicit heals: set `udg_NextHealTarget/Amount/Source` and run `gg_trg_Heal_Unit` (used by `heroes/spells/high_elf.lua:64-65`; `Heal.apply` wraps this).
+  Indexed by `udg_UDex` / `udg_UDexUnits`, which only the removed GUI Unit Event filled, so automatic detection is dead;
+  `Heal Configuration` does run at init (`RunInitializationTriggers`) and starts the 0.05 s loop timer.
 
 ## Skill leveling (`skill_leveling.lua`)
 

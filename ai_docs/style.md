@@ -1,0 +1,64 @@
+# Code style for new and rewritten Lua
+
+Applies to every system rewritten under `roadmap.md` and to all new code. Legacy GUI/vJASS code stays as it is until its block rewrites it.
+
+## Principles
+- **Rewrite a system when a block touches it, never "as we go" elsewhere.** `src/generated/` stays machine output.
+- **One module table per system** (`Damage`, `Stats`, `Heal`, `Spells`, `Events`...); everything else is `local`. Data lives in tables (`Recipes = { {result = "I01E", needs = {...}} }`), loops are plain `for`, per-cast state is closures and Lua locals instead of YDLOC "locals". No new `udg_*` or `gg_trg_*` for Lua-only code. WC3 native names stay as they are.
+- **State keyed by the Lua object** (`stats[unit]`), cleared on UnitDex deindex. No new hashtables keyed by `GetHandleId`.
+- **Recompute, don't add/subtract.** Derived values are recomputed from what the unit holds now.
+- **One owner per event.** Register through `Events.onUnit` / `Events.onPlayerChat` / `Spells.register`, not with new triggers.
+- **Multiplayer.** No `GetLocalPlayer` branches that change game state; per-player UI state in per-player tables; no `pairs` where order matters.
+- **No handles at file root.** Module files may call `Events.onUnit` / `Spells.register` at root (they only queue), but never `CreateTrigger`, `CreateGroup`, `CreateTimer`, `InitHashtable`.
+- **Tests.** Pure logic gets plain-Lua tests in `tests/`; engine behaviour gets an in-game autotest in `autotest/tests/`.
+- **Comments** only where code would be misread otherwise, one short line, no doc blocks or section headers.
+
+## Core APIs (`src/core/`)
+| API | Use |
+|---|---|
+| `Events.onUnit(EVENT_PLAYER_UNIT_*, function(unit) end)` | Any player-unit event. Other event data through the usual getters (`GetManipulatedItem()`...). |
+| `Events.onPlayerChat(text, exactMatch, function(player, message) end)` | Chat commands. `exactMatch = false` means "message starts with `text`". |
+| `Spells.register("A005", function(caster, target, level, x, y) end)` | Spell effect of one ability; one handler per ability id. |
+| `Damage.deal(source, target, amount, Damage.PHYSICAL or Damage.ELEMENTAL)` | Scripted damage (PK engine underneath until block 1). |
+| `Heal.apply(source, target, amount)` | Scripted heal with a floating number (heal power not applied yet, block 3). |
+| `Stats.get(unit, "spellPower" or "healPower")`, `Stats.attackDamage(unit)` | Derived stats (legacy storage until block 2). |
+
+Dispatch: `Events` keeps one trigger per event type (registered for every player slot) and one chat trigger, created in `Events.init()` from `main` (or at once when the first handler for a new type comes later). Each trigger's single action calls its handlers in registration order, so the order between systems is explicit in code instead of depending on trigger creation order. `Spells` is one `SPELL_EFFECT` handler with a table lookup by ability id. Every handler runs through `SafeCall` (`core/safe_callbacks.lua`): an error prints `Lua error:` in chat and the remaining handlers still run.
+
+## Before and after: Stunning Strike
+Before (`src/heroes/spells/human.lua`, converted GUI trigger, abridged): a trigger of its own, YDLOC "locals" keyed by the trigger handle id, a formula spread over eight hashtable writes, `udg_type_physical`.
+
+```lua
+function Trig_Human0_Stunning_blowConditions()
+	return GetSpellAbilityId() == FourCC("A005")
+end
+
+function Trig_Human0_Stunning_blowActions()
+	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
+	ydl_localvar_step = ydl_localvar_step + 3
+	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
+	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, GetTriggerUnit())
+	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181, GetSpellTargetUnit())
+	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x15534168, BlzGetUnitArmor(...))
+	-- ... six more SaveReal/LoadReal lines computing level * 0 + 0 + armor * (10 + level * 0) ...
+	PK_DE_DamageTarget(LoadUnitHandle(...), LoadUnitHandle(...), LoadReal(...), udg_type_physical, ATTACK_TYPE_MELEE, WEAPON_TYPE_WHOKNOWS, false)
+	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
+end
+
+function InitTrig_Human0_Stunning_blow()
+	gg_trg_Human0_Stunning_blow = CreateTrigger()
+	TriggerRegisterAnyUnitEventBJ(gg_trg_Human0_Stunning_blow, EVENT_PLAYER_UNIT_SPELL_EFFECT)
+	TriggerAddCondition(gg_trg_Human0_Stunning_blow, Condition(Trig_Human0_Stunning_blowConditions))
+	TriggerAddAction(gg_trg_Human0_Stunning_blow, Trig_Human0_Stunning_blowActions)
+end
+```
+
+After (illustrative; the real port happens in block 1):
+
+```lua
+Spells.register("A005", function(caster, target)
+	Damage.deal(caster, target, BlzGetUnitArmor(caster) * 10, Damage.PHYSICAL)
+end)
+```
+
+No trigger, no init function to list in `trigger_init.lua`, no hashtable, and the formula reads like its tooltip. The in-game test (`stunning_strike_10x_armor`) stays the proof that behaviour did not change.

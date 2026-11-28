@@ -32,7 +32,9 @@ Blocks 4a (dispatcher only) and 9a (format design only) are small slices pulled 
 
 ---
 
-## [ ] 0. Foundation
+## [x] 0. Foundation
+Done 2026-11-28: `style.md`, `src/core/{events,spells,damage,heal,stats}.lua`, `tests/core_events_test.lua`, `autotest/tests/{core_events,engine_facts}.lua`; facts in `systems/libs.md`. New finding for block 1: `UnitBonusAttackDamage` overcounts (`backlog.md`).
+
 - Write `ai_docs/style.md`: the principles above with a before/after example (Stunning Strike).
 - Core modules in `src/core/`:
   - `Events.onUnit(event, handler)` / `Events.onPlayerChat(...)`: one registration point, pcall-guarded.
