@@ -313,69 +313,6 @@ do
 		SetUnitInvulnerable(h, true)
 	end)
 
-	local function noDebugText(since)
-		AT_Check(AT_MessagesSince(since, "EVADE") == nil, "EVADE debug text shown")
-		AT_Check(AT_MessagesSince(since, "Begin") == nil, "Begin debug text shown")
-	end
-
-	AT_Test("noaru_skills_cleanup_on_reset", function()
-		local h = hero()
-		local boss = gg_unit_n008_0180
-		local function inArena(code)
-			local n = 0
-			for _, u in ipairs(unitsOf(AGGRO, code)) do
-				if RectContainsUnit(gg_rct_SovuhArea, u) then
-					n = n + 1
-				end
-			end
-			return n
-		end
-		moveTo(h, gg_rct_SovuhEnter)
-		AT_Wait(1)
-		moveTo(h, gg_rct_Sovuh1)
-		AT_Check(AT_WaitUntil(function() return udg_BossPhase[2] == 1 end, 3), "fight did not begin")
-		ConditionalTriggerExecute(gg_trg_SovuhSkillsTP)
-		AT_Wait(2)
-		AT_Equal(inArena("n00X"), 1, "spirit sphere")
-		AT_Check(RectContainsUnit(gg_rct_SovuhArea, boss), "boss not back in the arena after teleport")
-		ConditionalTriggerExecute(gg_trg_SovuhSkillsSovaLoop)
-		AT_Check(udg_SovuhSova ~= nil and GetUnitTypeId(udg_SovuhSova) == FourCC("n00L"), "bird not created")
-		local before = #unitsOf(AGGRO, "n00W") + #unitsOf(AGGRO, "n00Y")
-		ConditionalTriggerExecute(gg_trg_SovuhSkillsSovaCreate)
-		AT_Equal(#unitsOf(AGGRO, "n00W") + #unitsOf(AGGRO, "n00Y"), before + 1, "bird add")
-		TriggerExecute(gg_trg_SovuhSkillsUltimate)
-		AT_Check(BlzIsUnitInvulnerable(boss), "ultimate did not make the boss invulnerable")
-		moveTo(h, gg_rct_HeroSpawn1stVillage)
-		AT_Check(AT_WaitUntil(function() return udg_BossPhase[2] == 0 end, 3), "phase not reset")
-		AT_Check(not BlzIsUnitInvulnerable(boss), "boss invulnerable after reset")
-		AT_Equal(inArena("n00X"), 0, "spirit sphere after reset")
-		AT_Wait(6)
-		AT_Equal(inArena("n006") + inArena("n003") + inArena("n00W") + inArena("n00Y"), 0, "adds in arena after reset")
-	end)
-
-	AT_Test("noaru_reset_on_death_inside", function()
-		local h = hero()
-		local boss = gg_unit_n008_0180
-		local since = #AT_Messages
-		AT_Check(UnitAlive(boss), "Noaru not alive")
-		local maxLife = GetUnitState(boss, UNIT_STATE_MAX_LIFE)
-		moveTo(h, gg_rct_SovuhEnter)
-		AT_Wait(1)
-		moveTo(h, gg_rct_Sovuh1)
-		AT_Check(AT_WaitUntil(function() return udg_BossPhase[2] == 1 end, 3), "fight did not begin")
-		SetWidgetLife(boss, maxLife * 0.6)
-		AT_Wait(2)
-		SetUnitInvulnerable(h, false)
-		KillUnit(h)
-		AT_Check(AT_WaitUntil(function() return udg_BossPhase[2] == 0 end, 3), "phase not reset, phase=" .. tostring(udg_BossPhase[2]))
-		AT_Equal(udg_BossPPL[2], 0, "players inside")
-		AT_Check(GetWidgetLife(boss) >= maxLife * 0.99, "boss HP not restored: " .. GetWidgetLife(boss) .. "/" .. maxLife)
-		AT_Check(distanceToRect(boss, gg_rct_SovuhResp) < 400, "boss not home")
-		noDebugText(since)
-		AT_Check(AT_WaitUntil(function() return UnitAlive(h) end, 15), "hero not revived")
-		SetUnitInvulnerable(h, true)
-	end)
-
 	AT_Test("vote_kick_exact_vote_commands", function()
 		local showBoard = udg_VKSetup[6]
 		udg_VKSetup[6] = 0

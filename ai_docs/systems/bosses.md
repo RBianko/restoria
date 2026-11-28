@@ -3,19 +3,19 @@
 Scope: `src/core/boss.lua` (the `Boss` module: fight state, fight-owned handles, leash, phases, respawn) and `src/bosses/*.lua`.
 Boss loot lives in `src/systems/item_drop.lua` (`Trophy`, `IDBSetup`, `IDBInit`) and in
 the preplaced-unit item tables in `src/generated/unit_item_tables.lua`.
-`Boss.init()` runs from `src/main/trigger_init.lua` where the Vulfern/Bernaoz triggers used to be; Noaru still has its legacy `InitTrig_*` calls there.
-Design and migration plan: `ai_docs/boss_framework.md` (B1 done: Vulfern, Bernaoz, respawn of the open-world bosses; B2 done: Taro'zulag; B3 done: Amatista).
+`Boss.init()` runs from `src/main/trigger_init.lua` where the Vulfern/Bernaoz triggers used to be; every boss is a `Boss.define` entry, no legacy boss trigger is left.
+Design and migration plan: `ai_docs/boss_framework.md` (B1 done: Vulfern, Bernaoz, respawn of the open-world bosses; B2 done: Taro'zulag; B3 done: Amatista; B4 done: Noaru; the boss rewrite is complete).
 
 ## `Boss` module (`core/boss.lua`)
 - `Boss.define{id, type, home, facing, name, respawn, leash, arena, sweep, tempAbilities, keepAddsOnDeath, phases, tuning, onStart, onReset, onDeath, onRespawn}` at file root. Handles do not exist there, so `home` and `arena.rect` are rect global names (`"gg_rct_Rect_020"`) resolved in `Boss.init`; the unit is the one living Neutral Aggressive unit of `type` at init (init fails loudly otherwise).
-- States `Boss.IDLE` → `ACTIVE` → (reset) `IDLE`; `IDLE`/`ACTIVE` → `DEAD` → (respawn) `IDLE`. Open-world start: first damage from a user-controlled player's unit (`Damage.onAfter`). Arena start: a user hero enters `arena.rect`; arena reset: leave or hero death leaves no living user hero inside (`Boss.countHeroes`). `arena.portals = {{from, to}}` (rect global names): a hero (not the `U002` pet) entering `from` is moved to the center of `to` and its owner's camera follows, unless the boss is dead. Leash (`{radius, after}`): checked every `Boss.LEASH_TICK` (1 s) around the boss; no user hero (pets excluded) within `radius` for `after` seconds → reset.
+- States `Boss.IDLE` → `ACTIVE` → (reset) `IDLE`; `IDLE`/`ACTIVE` → `DEAD` → (respawn) `IDLE`. Open-world start: first damage from a user-controlled player's unit (`Damage.onAfter`). Arena start: a user hero enters `arena.rect`; arena reset: leave or hero death leaves no living user hero inside (`Boss.countHeroes`). `arena.portals = {{from, to, pan, always}}` (rect global names): a hero (not the `U002` pet) entering `from` is moved to the center of `to` and its owner's camera follows over `pan` seconds (default 0); closed while the boss is dead unless `always`. Leash (`{radius, after}`): checked every `Boss.LEASH_TICK` (1 s) around the boss; no user hero (pets excluded) within `radius` for `after` seconds → reset.
 - Each start creates a `fight` with `gen = def.gen` (incremented per start). `fight:spawn/track/dummy/effect/after/every/run(fn(wait))/alive()`; timers only fire while `fight:alive()`, `wait` of an ended fight never returns. `fight:destroy(effect)` destroys a tracked effect early and stops tracking it; `fight:emit(what)` sends a custom `Boss.onEvent` event tagged with the fight's own generation (also after it ended, so tests can spot stale code).
 - Reset/death: destroy fight timers, `RemoveUnit` tracked units, destroy tracked effects, remove `sweep` types (in the arena rect, or within the leash radius of home), then the hook. With `keepAddsOnDeath = true` a death keeps the tracked units and skips the sweep; `Boss.respawn` removes the ones still there. `RemoveUnit` shows only from the next frame (same-frame enumeration still finds the unit). Reset also moves the boss home, `stop`, vulnerable, removes buffs and `tempAbilities`, refills life and mana silently.
 - Phases `{id, atLife = fraction | atHP = hp, run = fn(fight)}`: once per fight, from `Damage.onAfter` with `life - amount`; every threshold one hit crosses runs in table order on a 0 s fight timer; lethal hits fire none. `Boss.check(id)` after scripted life changes.
 - Death (one `Events.onUnit(DEATH)` handler) starts the `respawn` timer; `Boss.respawn(id)` (also used by tests) creates the unit at home, rebinds `def.unit`, prints "BOSS Respawned: <name> !", calls `onRespawn(def, unit)`.
 - `Boss.get(id)`, `Boss.unit(id)`, `Boss.reset(id)`, `Boss.onEvent(fn)` (`{id, gen, what = "start"|"phase:<id>"|"reset"|"death"|"respawn", t}`), `Boss.countHeroes(rect, ignored)`, `Boss.countHeroesInRange(x, y, radius, ignored)`.
 
-Naming trap: the "Sovuh" triggers drive the boss **Noaru** (`n008`). `n006` "Sowuh" is an
+Naming trap: `sovuh.lua` and the `Sovuh*` rects belong to the boss **Noaru** (`n008`). `n006` "Sowuh" is an
 ordinary creep/add, not the boss.
 
 ## Quick reference
@@ -26,34 +26,11 @@ ordinary creep/add, not the boss.
 | Bernaoz (`bernaoz.lua`) | `n00G` "Bernaoz, Ancient Beast" | not a global (units.lua:605, at -9802,-9048) | open world, `gg_rct_Rect_039` | open-world, respawns |
 | Taro'zulag (`taro_zulag.lua`) | `n00N` "Taro'zulag, The Forest Hunter" | `gg_unit_n00N_0152` (units.lua:611) | open world, `gg_rct_Rect_040`, next to gate rect `gg_rct_5lvlinst_enter` | open-world, respawns |
 | Amatista (`amatista.lua`) | `n00E` "Amatista, Black Queen" (Spider model) | not used (`gg_unit_n00E_0787` is only the preplaced unit; code uses `Boss.unit("amatista")`) | instance `gg_rct_AmatistaArea` | instance, respawns |
-| Noaru (`sovuh.lua`) | `n008` "Noaru, Arcane Singer" | `gg_unit_n008_0180` (units.lua:639) | instance `gg_rct_SovuhArea` | instance, one kill per game |
+| Noaru (`sovuh.lua`) | `n008` "Noaru, Arcane Singer" | not used (`gg_unit_n008_0180` is only the preplaced unit; code uses `Boss.unit("noaru")`) | instance `gg_rct_SovuhArea` | instance, respawns |
 | Ovo (`ovo.lua`) | `n00I` "Ovo" | `gg_unit_n00I_0434` (units.lua:778, stored at -29447,29309) | summoned to `gg_rct________________053` by rune puzzle | puzzle-summon, no fight script |
 
 All boss units are owned by `Player(PLAYER_NEUTRAL_AGGRESSIVE)`.
-Shared globals: `udg_BossPPL[i]` (heroes inside the instance) and `udg_BossPhase[i]`; only index **2 = Noaru** is still used (index 1 was Amatista before B3).
-Phase codes: `0` idle/reset, `1` fighting, `2` Amatista egg run, `4` dead.
-
-## Legacy instance boss pattern (Noaru until B4)
-
-Follow this when adding a new instance boss (index `i`, area rect `XArea`):
-
-1. **Portal** `XInstEnter` / `SovuhEnter`: hero (not pet `U002` "Pet") enters an entry rect -> `SetUnitPositionLoc` into the
-   instance + `PanCameraToTimedLocForPlayer`. Then `udg_BossPPL[i] += 1`; when it becomes 1, heal boss to max and
-   `ConditionalTriggerExecute(XBegin)`.
-   - Amatista does both in one trigger (overworld `gg_rct_AmatistaEnter` -> `gg_rct_AmatistaEntrase`, which is inside `AmatistaArea`).
-   - Noaru splits it: `SovuhInstEnter` (overworld `gg_rct_SovuhEnter` -> `gg_rct_SovuhIn`, outside the arena, no counting),
-     then `SovuhEnter` (rect `gg_rct_Sovuh1` -> `gg_rct________________097`, counts). Exit portal `SovuhInstLeave`
-     (`gg_rct_SovuhLeave` -> `gg_rct_HeroSpawn1stVillage`).
-   - The overworld portals sit next to Circle of Power units `gg_unit_ncp3_0437` (Amatista, -640,-15168) and
-     `gg_unit_ncp3_0325` (Noaru, -6592,-13504), colored green at start (`world/environment.lua:101-102`, `DundeonCircles`), red on boss death.
-2. **Begin** (no event, condition `udg_BossPhase[i] == 0`): set phase 1, debug text, `patrol` order, enable skill loops.
-3. **EVADE** (no event, executed): `udg_BossPPL[i] -= 1`; if 0 -> full reset: disable loops, teleport boss home,
-   heal (and mana), phase 0, kill/null temp units and effects, `UnitRemoveBuffsBJ`, `SetUnitInvulnerable(false)`,
-   remove all adds of listed types in `XArea`.
-4. **onLeave**: user-controlled (`MAP_CONTROL_USER`) non-pet hero leaves `XArea` -> run EVADE.
-5. **onDied**: user hero dies inside `XArea` -> run EVADE (recount; resets when no living user hero is left).
-6. **Dead**: disable portal trigger(s) and loops, phase 4, kill adds in `XArea`, circle of power red. No respawn exists for these bosses.
-7. Add HP scales with players: `SetUnitLifeBJ(add, base + BossPPL[i] * 200)`.
+`udg_BossPPL`, `udg_BossPhase`, `udg_SovuhCount` and `udg_RandomNumber` are unused; they stay declared only because the generated `InitGlobals` writes them.
 
 Open-world bosses (Vulfern, Bernaoz, Taro'zulag) are `Boss.define` entries: a fight starts on player damage, they reset home at full HP when no hero is within 1500 for 10 s, then the generic death loot + 240 s respawn.
 
@@ -120,38 +97,34 @@ Custom events (`fight:emit`): `run`, `walk_timeout`, `egg`, `spider:n014|n015`, 
 Reset (core): coroutine and timers stop, eggs, spiders (also outside the arena), dummies and effects removed, boss home with full HP/mana, A040 and buffs removed. Death: the same cleanup, circle `ncp3_0437` red, portal closed until the respawn (240 s or `Boss.respawn("amatista")`), which turns the circle green again.Loot: `Trophy` drops `I02J` "The Amatista Trophy" if `Quest_Part[Quest_Index[7]] == 0`; I02J substitutes Quest 7 for Quest 9 Noaru (`quests/q09_noaru.lua:3,113`). Quest 7 kill target `n00E`.
 IDB table 4: I02G 35%, I02H 35%, I020 45%, I025 25%, I02Q 25%, I022 25%, I02P Sting of Amatistsa 20%, I02I 35%, I020 25% (duplicate), I02R 25%.
 
-## Noaru (`n008`, `gg_unit_n008_0180`) - `src/bosses/sovuh.lua`
+## Noaru (`n008`) - `src/bosses/sovuh.lua`
 
-Instance: `gg_rct_SovuhArea` (19616..21120, -448..1216). Home `gg_rct_SovuhResp`. Carries `I013` Amulet of Noaru and `I007` Cloak of Noaru in inventory (units.lua:640-641).
-Arena points: `_091.._095` (5 corners), `_096` (center), `_097` (arrival/patrol).
+`Boss.define` id `noaru`: home `gg_rct_SovuhResp` facing 293.32, respawn 240 s, arena `gg_rct_SovuhArea` (19616..21120, -448..1216), `tempAbilities = {"A02T"}`. `gg_unit_n008_0180` is only the preplaced unit (carries `I013` Amulet and `I007` Cloak of Noaru, units.lua:636-637; a respawned unit carries nothing); code uses `Boss.unit("noaru")`.
+Portals (core `arena.portals`): `SovuhEnter` (overworld, next to circle `gg_unit_ncp3_0325`) → `SovuhIn` (hall outside the arena); `Sovuh1` (arena corner) → `_097` with a 0.2 s camera pan; both closed while the boss is dead. Exit `SovuhLeave` → `HeroSpawn1stVillage` is `always = true` (open while dead). Arena points: `_091.._095` (5 corners), `_096` (center), `_097` (arrival/patrol).
 
-| Trigger | Timing | Effect |
-|---|---|---|
-| `SovuhBegin` (124-141) | first hero via `SovuhEnter` | phase 1, patrol to `_097`, enable TPLoop + SovaLoop |
-| `SovuhSkillsTPLoop` -> `SovuhSkillsTP` (172-233) | every 22 s, cond phase == 1 | boss hidden in `_110` (pet storage rect, -29056,27840), 0.5 s, `n00X` "Sphere of the Spirit" at old spot, 1 s, reappear at random `_091.._095` |
-| `SovuhSkillsSovaLoop` (235-255) | every 35 s, phase >= 1 | `n00L` "The Spirit Bird" at random point in `_096`, HP `400 + BossPPL[2]*200`, moves `_091` |
-| `SovuhSkillsSova1..5` (257-336) | bird enters `_091.._095` | route `_091->_092->_093->_094->_095->_096`; Sova1 enables `SovaEnd` |
-| `SovuhSkillsSovaEnd` -> `SovaCreate` (338-381) | bird reaches `_096` | bird removed, boss **+500 HP** (`Heal.apply`, shows `+500`), spawns 50/50 `n00W` Guardian of Noaru or `n00Y` Wizard Noaru at `_096` |
-| `SovuhSkillsSovaKill` (383-400) | bird killed | boss **-150 HP**, disable SovaEnd |
-| `SovuhSkillsUltimate` (402-465) | boss life < 1000 (once; re-enabled by EVADE) | disable TP loop, boss to `_096`, dummy casts Banish (`AHbn`, order 852486) on boss, boss invulnerable + `A02T` Starfall, then 5 adds 5 s apart at `_091.._095`: solo (`udg_PlayerNumber == 1`) n006,n003,n006,n00W,n00Y; group n003,n006,n003,n00Y,n00W |
-| `SovuhSkillsUltimate1` (467-490) | 5 deaths of `n00Y/n00W/n006/n003` | invulnerability off, remove buffs + A02T, `stop`, re-enable TP loop |
-| `SovuhBomb` (492-507) | `n00X` dies | WispExplode effect only (damage, if any, is object data - unverified) |
+`tuning` (tests shorten it through `Boss.get("noaru").tuning`): `tpEvery` 22 s, `birdEvery` 35 s, `waveStep` 5 s, `banishWait` 1 s.
 
-Death `SovuhDead` (143-170): disables SovaLoop, `SovuhEnter`, `SovuhInstEnter`, TPLoop; phase 4; kills bird; circle `ncp3_0325` red; kills adds (`n006,n003,n00W,n00Y,n00X`) in area.
+Fight (`Noaru.start`, every unit owned by the fight):
+1. Start: patrol to `_097`; fight `every(tpEvery)` teleport and `every(birdEvery)` bird, both counted from the fight start.
+2. Teleport (`Noaru.teleport`): skipped during the ultimate (`tp_skip`). Boss hidden in `_110` (pet storage rect) with a Blink effect, 0.5 s → `n00X` Sphere of the Spirit (`fight:spawn`) at the old spot, 1 s → reappears at a random corner, unless the ultimate started meanwhile (it placed the boss in the center). `n00X` death: WispExplode effect.
+3. Bird (`Noaru.bird`): only when the fight holds no bird. `n00L` at a random point of `_096` with life `400 + 200 × heroes in the arena`; a fight coroutine orders it (`move`) through `_091.._095` and back to `_096`, polling every 0.1 s. Arrival: bird removed, boss `+500` (`Heal.apply`), 50/50 `n00W` or `n00Y` add at `_096`. Killed: boss −150 life (silent) and `Boss.check("noaru")`, so a kill can start the ultimate.
+4. Ultimate (phase `ultimate`, `atHP = 1000`, once per fight): boss to `_096` facing 270, ThunderClap; an `h01T` dummy (`fight:dummy`, 3 s) casts Banish (`AHbn`, map data: 0 mana, ~infinite duration, movement −1000 %) on the boss; after the `BHbn` buff is on (about 0.4 s, at most `banishWait`) the boss becomes invulnerable, gets `A02T` Starfall and casts it; then 5 adds `waveStep` apart at `_091.._095` (solo `udg_PlayerNumber == 1`: n006, n003, n006, n00W, n00Y; group: n003, n006, n003, n00Y, n00W). It ends when these 5 adds are dead (bird adds do not count): all buffs (Banish too) removed, vulnerable, `stop`, `A02T` removed; teleports resume on the next tick. Birds keep coming during the ultimate.
+
+Custom events (`fight:emit`): `tp`, `sphere`, `tp_land`, `tp_skip`, `bird`, `bird_end`, `bird_killed`, `banish` / `banish_missed`, `wave:<type>`, `ultimate_end`.
+Reset (core): timers and coroutines stop, spheres, birds, adds and the dummy removed, boss home with full life/mana, vulnerable, buffs and `A02T` removed. Death: the same cleanup, circle `ncp3_0325` red, entry portals closed until the respawn (240 s or `Boss.respawn("noaru")`), which turns the circle green again.
 Quest 9 Noaru prt 3 sets kill target `n008` (`quests/q09_noaru.lua:215`). IDB table 5: I027, I02M, I01E, I01Q, I024, I02O, I026, I028, I007 at 25%, I013 at 20%.
-
 ## Ovo (`n00I`, `gg_unit_n00I_0434`) - `src/bosses/ovo.lua`
 
 Rune puzzle near the Noaru instance: 7 rune rects `_046` earth, `_047` arcane, `_048` fire, `_049` life, `_050` dark, `_051` water, `_052` wind (comments in code).
 `ovo7run1..7`: hero enters rune -> if `udg_Sovuh7runCount <= 3`: count+1, `udg_Sovuh7run[n] = 1`, `udg_Rune7owner[n] = hero`, effect, rune trigger disables itself; else `ovo7runSkills`.
 So 4 runes light, touching a 5th distinct rune runs `ovo7runSkills` (208-225): disable all runes, Mark of Chaos effect at `_053`, 0.1 s, teleport Ovo from its storage corner to `_053`.
-`OvoSkills` (227-234) is empty; `EnterOvo` (1-17, `gg_rct_Sovuh2` -> `_114` if Noaru dead) is disabled at init and never enabled. No Ovo loot/IDB entry.
+`OvoSkills` (227-234) is empty; `EnterOvo` (1-17, `gg_rct_Sovuh2` -> `_114` if Noaru is dead, `Boss.get("noaru").state`) is disabled at init and never enabled. No Ovo loot/IDB entry.
 
 ## Loot and respawn (shared)
 
 - `IDBInit` (item_drop.lua:144-217, any death): for boss types `udg_IDB_Boss[1..5]` prints separators (TRIGSTR_3842/3888/3889 = dashed line, TRIGSTR_3764 = "Your reward:"), "Congratulations! You killed: <name>", then rolls each of up to 10 items independently (`GetRandomInt(1,100) <= chance`) at the death point and prints each item name.
 - `Unit0000xx_DropItems` tables are attached only to the preplaced Vulfern/Bernaoz/Taro units and destroy themselves after the first death.
-- Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Taro's `onRespawn` marks the new unit for the I019 drop. Amatista respawns after 240 s at `gg_rct________________064` (facing 332.63); Noaru has no respawn yet (B4). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
+- Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Taro's `onRespawn` marks the new unit for the I019 drop. Amatista respawns after 240 s at `gg_rct________________064` (facing 332.63); Noaru after 240 s at `gg_rct_SovuhResp` (facing 293.32). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
 
 ## Suspicious code
 
@@ -161,24 +134,24 @@ High impact
 3. ~~**Hero death never triggers EVADE.**~~ Fixed: enter, leave and death recount living user heroes in the arena (`Boss.countHeroes`).
 4. ~~**EVADE re-arms Amatista's egg loop.**~~ Fixed: the egg is cleared before it is killed, so `egg_died` does not fire on reset or boss death.
 5. ~~**Noaru EVADE damages the reset boss.**~~ Fixed: the bird is cleared before it is killed and `SovaKill` ignores phases 0 and 4.
-6. ~~**Noaru ultimate counts deaths map-wide.**~~ Fixed: only adds that die inside `SovuhArea` count.
+6. ~~**Noaru ultimate counts deaths map-wide.**~~ Fixed: only the ultimate's own 5 wave adds count (B4).
 7. **Respawned bosses lose behavior.** Taro's phases are re-armed per fight (B2). ~~A respawned Taro'zulag drops no gate key~~ (fixed: its `onDeath` drops I019 for respawned units). The gold tables still exist only on the preplaced units (`generated/units.lua:557-560,606-609,613-616`).
 
 Race conditions / multi-player
-8. Sleeps re-check the phase after EVADE/death (fixed for runTimer, TP and the ultimate waves). ~~A second `AmatistaBegin` while a runTimer from the previous fight is still sleeping gives two parallel egg cycles~~ (fixed: the runTimer checks the fight number after its wait).
+8. ~~Sleeps re-check the phase after EVADE/death~~ Fixed: every boss wait is a fight coroutine that never resumes after reset or death (B3, B4). ~~A second `AmatistaBegin` while a runTimer from the previous fight is still sleeping gives two parallel egg cycles~~ (fixed: the runTimer checks the fight number after its wait).
 9. ~~`BossPPL` counter can go negative or drift~~ Fixed by the recount.
-10. Noaru birds: `SovaLoop` spawns a new bird every 35 s even if the previous one is alive, overwriting `udg_SovuhSova`; `Sova1..5` order `udg_SovuhSova`, not the entering bird, so an old bird redirects the new one and is itself left without orders.
+10. ~~Noaru birds overwrite each other~~ Fixed (B4): one bird at a time, each with its own route coroutine.
 11. ~~After a boss dies, `onLeave` still runs EVADE~~ Fixed: `*_OnHeroGone` returns in phase 4.
 
 Leaks (locations / groups / effects / units)
 12. ~~Location leaks from `GetRectCenter`/`GetUnitLoc`~~ Fixed in block 10 for Vulfern (group + location on every attack), Taro'zulag adds, Amatista (portal, orders, egg position, poison) and Noaru (portals, TP, birds, ultimate, bomb): coordinates only. Ovo (`ovo.lua`) still uses locations (runes fire at most 8 times per game).
 13. ~~Groups~~ Fixed in block 10: EVADE/Dead enumerate into a local group and destroy it; Amatista no longer uses `udg_AmatistaShakleGroup` (B3: a Lua list per fight; the generated `InitGlobals` still creates the group).
 14. ~~Effects never destroyed~~ Fixed in block 10: spider blood, Avatar/Purge/add effects in `SovaCreate`, ThunderClap, poison bottle/slow effects (locals now). The Amatista web effect is also destroyed on reset (it stayed in the arena before). Open: `ovo.lua:217` Mark of Chaos.
-15. ~~Ensnare dummies `h01T` are never removed~~ (block 10: 5 s timed life). Open: the Banish dummy is removed in the same frame it is ordered, so the Banish cast likely never happens (`sovuh.lua` ultimate, unverified; kept as is because a working Banish would change the fight).
+15. ~~Ensnare dummies `h01T` are never removed~~ (block 10: 5 s timed life). ~~The Banish dummy is removed in the frame it is ordered~~ Fixed (B4, owner decision): the dummy lives 3 s and the boss turns invulnerable only after Banish lands (`noaru_banish_lands`).
 16. ~~Effects destroyed twice~~ Fixed: effect globals are cleared after `DestroyEffect`.
 
 Dead code / debug leftovers
 17. ~~Debug messages shown to every player~~ Removed.
-18. `EnterOvo` is never enabled (`ovo.lua:13`), and its target `_114` equals the `SovuhLeave` rect, which would bounce the hero to the village. `OvoSkills` is empty (`ovo.lua:228`). `udg_Sovuh7run[]`, `udg_Rune7owner[]` (ovo.lua) and `udg_RandomNumber` in the ultimate are written but never read (the ultimate's `GetRandomInt` is kept so the random sequence does not change). `Sovuh7runCount` and the runes never reset.
+18. `EnterOvo` is never enabled (`ovo.lua:13`), and its target `_114` equals the `SovuhLeave` rect, which would bounce the hero to the village. `OvoSkills` is empty (`ovo.lua:228`). `udg_Sovuh7run[]`, `udg_Rune7owner[]` (ovo.lua) are written but never read. `Sovuh7runCount` and the runes never reset.
 19. ~~Missing nil guards: nil Ensnare targets with fewer than 4 enemies (`goToCenter`, `AmatistaShakle`)~~ (fixed: only existing enemies are ensnared). ~~Poison spawns its dummy at (0, 0) with no enemy in the area~~ (block 10: skipped). ~~`Vulfern1` can pick itself or neutral units~~ (fixed: living enemy units of user players only).
 20. Amatista IDB table lists `I020` twice (item_drop.lua:98,110).

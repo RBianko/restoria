@@ -1,6 +1,6 @@
 -- Trigger: EnterOvo
 function Trig_EnterOvoConditions()
-	return IsUnitAliveBJ(gg_unit_n008_0180) == false
+	return Boss.get("noaru").state == Boss.DEAD
 end
 
 function Trig_EnterOvoActions()

@@ -906,3 +906,526 @@ do
 		end)
 	end)
 end
+
+do
+	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
+	local SHORT = {tpEvery = 60.00, birdEvery = 60.00, waveStep = 1.00, banishWait = 1.00}
+	local WAVE_TYPES = {"n006", "n003", "n00W", "n00Y"}
+
+	local function noaru()
+		return Boss.get("noaru")
+	end
+
+	local function events(since, what, gen)
+		local found = {}
+		for _, e in ipairs(BT_EventsSince(since, "noaru", what)) do
+			if gen == nil or e.gen == gen then
+				found[#found + 1] = e
+			end
+		end
+		return found
+	end
+
+	local function prefixed(since, prefix, gen)
+		local found = {}
+		for _, e in ipairs(events(since, nil, gen)) do
+			if e.what:sub(1, #prefix) == prefix then
+				found[#found + 1] = e
+			end
+		end
+		return found
+	end
+
+	local function awaitEvent(since, what, gen, timeout, count)
+		return AT_WaitUntil(function() return #events(since, what, gen) >= (count or 1) end, timeout, 0.05)
+	end
+
+	local function inArena(code)
+		local n = 0
+		for _, u in ipairs(BT_UnitsOf(AGGRO, code)) do
+			if RectContainsUnit(gg_rct_SovuhArea, u) then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	local function addsInArena()
+		local n = 0
+		for _, code in ipairs(WAVE_TYPES) do
+			n = n + inArena(code)
+		end
+		return n
+	end
+
+	local function center(r)
+		return GetRectCenterX(r), GetRectCenterY(r)
+	end
+
+	local function corners()
+		return {gg_rct________________091, gg_rct________________092, gg_rct________________093, gg_rct________________094, gg_rct________________095}
+	end
+
+	function BT_FlyBird(bird)
+		AT_Check(bird ~= nil and UnitAlive(bird), "no bird to fly")
+		local route = corners()
+		route[#route + 1] = gg_rct________________096
+		for _, r in ipairs(route) do
+			SetUnitPosition(bird, center(r))
+			AT_Wait(0.3)
+		end
+	end
+
+	-- The hero stands paused and invulnerable in the arena and its pet is parked, so nothing hits the boss or its adds by itself.
+	function BT_NoaruFight(fn, tuning)
+		local def = noaru()
+		if def.state == Boss.DEAD then
+			Boss.respawn("noaru")
+		end
+		Boss.reset("noaru")
+		local saved = def.tuning
+		def.tuning = {}
+		for k, v in pairs(SHORT) do
+			def.tuning[k] = (tuning or {})[k] or v
+		end
+		local pet, petShow = udg_Pet[1], udg_PetShow[1]
+		udg_PetShow[1] = 0
+		if pet then
+			SetUnitPosition(pet, center(gg_rct_HeroSpawn1stVillage))
+			PauseUnit(pet, true)
+		end
+		local h = BT_Hero()
+		BT_Leave()
+		SetUnitInvulnerable(h, true)
+		PauseUnit(h, true)
+		AT_Wait(0.5)
+		local ok, err = pcall(function()
+			BT_Enter("noaru")
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.ACTIVE end, 1, 0.05), "fight did not start on entry")
+			fn(def, def.gen)
+		end)
+		Boss.reset("noaru")
+		BT_Leave()
+		PauseUnit(h, false)
+		def.tuning = saved
+		if pet then
+			PauseUnit(pet, false)
+		end
+		udg_PetShow[1] = petShow
+		AT_Wait(0.5)
+		AT_Check(ok, err)
+	end
+
+	local function hitTo(hp)
+		local boss = Boss.unit("noaru")
+		SetUnitInvulnerable(boss, false)
+		SetWidgetLife(boss, hp + 5)
+		UnitDamageTarget(BT_Hero(), boss, 30, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
+	end
+
+	local function ultimate(since, gen)
+		hitTo(1000)
+		AT_Check(awaitEvent(since, "phase:ultimate", gen, 1), "no ultimate below 1000 HP")
+		AT_Check(awaitEvent(since, "banish", gen, 1.5), "Banish did not land")
+	end
+
+	local function waveAdds(fight)
+		local adds = {}
+		for _, u in ipairs(fight.units) do
+			if fight.waveAdds[u] then
+				adds[#adds + 1] = u
+			end
+		end
+		return adds
+	end
+
+	local function inUltimate(boss)
+		return BlzIsUnitInvulnerable(boss) and GetUnitAbilityLevel(boss, FourCC("A02T")) > 0
+	end
+
+	local function checkClean(fight, label)
+		AT_Equal(#fight.timers, 0, label .. ": fight timers left")
+		for i, u in ipairs(fight.units) do
+			AT_Equal(GetUnitTypeId(u), 0, label .. ": tracked unit " .. i .. " (" .. tostring(u) .. ") not removed")
+		end
+		AT_Equal(inArena("n00L"), 0, label .. ": birds in the arena")
+		AT_Equal(inArena("n00X"), 0, label .. ": spheres in the arena")
+		AT_Equal(addsInArena(), 0, label .. ": adds in the arena")
+	end
+
+	local function checkHome(label)
+		local boss = Boss.unit("noaru")
+		AT_Check(BT_AtHome("noaru"), label .. ": boss not home")
+		AT_Check(not BlzIsUnitInvulnerable(boss), label .. ": boss invulnerable")
+		AT_Equal(GetUnitAbilityLevel(boss, FourCC("A02T")), 0, label .. ": A02T level")
+		AT_Equal(GetUnitAbilityLevel(boss, FourCC("BHbn")), 0, label .. ": Banish buff")
+		AT_Check(GetWidgetLife(boss) >= GetUnitState(boss, UNIT_STATE_MAX_LIFE) * 0.99, label .. ": boss HP not restored")
+	end
+
+	local function through(u, r)
+		SetUnitPosition(u, center(r))
+		AT_Wait(0.3)
+	end
+
+	AT_Test("noaru_begin_once", function()
+		BT_NoaruFight(function(def)
+			BT_Leave()
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 1, 0.05), "no reset after leaving")
+			local since, gen0 = #BT_Events, def.gen
+			local h = BT_Hero()
+			through(h, gg_rct_SovuhEnter)
+			AT_Check(RectContainsUnit(gg_rct_SovuhIn, h), "the entry portal did not move the hero to SovuhIn")
+			AT_Equal(def.state, Boss.IDLE, "state in the hall")
+			through(h, gg_rct_Sovuh1)
+			AT_Check(RectContainsUnit(gg_rct________________097, h), "the arena portal did not move the hero to its spot")
+			AT_Equal(#events(since, "start"), 1, "start events after the first hero")
+			local vx, vy = center(gg_rct_HeroSpawn1stVillage)
+			local mate = CreateUnit(Player(0), FourCC("H001"), vx, vy, 0)
+			SetUnitInvulnerable(mate, true)
+			PauseUnit(mate, true)
+			local ok, err = pcall(function()
+				through(mate, gg_rct_SovuhEnter)
+				through(mate, gg_rct_Sovuh1)
+				AT_Check(RectContainsUnit(gg_rct_SovuhArea, mate), "the second hero is not in the arena")
+				AT_Equal(#events(since, "start"), 1, "start events after the second hero")
+				AT_Equal(def.gen, gen0 + 1, "fight generation")
+				through(h, gg_rct_SovuhLeave)
+				AT_Check(RectContainsUnit(gg_rct_HeroSpawn1stVillage, h), "the exit portal did not move the hero to the village")
+				AT_Equal(def.state, Boss.ACTIVE, "state with the second hero inside")
+				through(mate, gg_rct_SovuhLeave)
+				AT_Equal(def.state, Boss.IDLE, "state after both left")
+				AT_Equal(#events(since, "reset"), 1, "reset events")
+			end)
+			RemoveUnit(mate)
+			AT_Check(ok, err)
+		end)
+	end)
+
+	AT_Test("noaru_tp_cycle", function()
+		BT_NoaruFight(function(def, gen)
+			local since = #BT_Events
+			local start = events(0, "start", gen)[1].t
+			local boss = def.unit
+			AT_Check(awaitEvent(since, "tp", gen, 3), "no teleport in 3 s")
+			AT_Check(not RectContainsUnit(gg_rct_SovuhArea, boss), "boss still in the arena while hidden")
+			local spheres = inArena("n00X")
+			AT_Check(awaitEvent(since, "sphere", gen, 1), "no sphere 1 s after the teleport")
+			AT_Wait(0.1)
+			AT_Equal(inArena("n00X"), spheres + 1, "spheres in the arena")
+			AT_Check(awaitEvent(since, "tp_land", gen, 1.5), "boss did not land")
+			local landed = false
+			for _, r in ipairs(corners()) do
+				landed = landed or RectContainsUnit(r, boss)
+			end
+			AT_Check(landed, "boss did not land on a corner")
+			AT_Check(awaitEvent(since, "tp", gen, 2.5, 2), "no second teleport")
+			local tps = events(since, "tp", gen)
+			AT_Check(math.abs(tps[1].t - start - 2) < 0.3, "first teleport " .. (tps[1].t - start) .. " s after the start")
+			AT_Check(math.abs(tps[2].t - tps[1].t - 2) < 0.3, "teleport period " .. (tps[2].t - tps[1].t) .. " s")
+			local tracked = 0
+			for _, u in ipairs(def.fight.units) do
+				if GetUnitTypeId(u) == FourCC("n00X") then
+					tracked = tracked + 1
+				end
+			end
+			AT_Check(tracked >= 1, "spheres not tracked by the fight")
+		end, {tpEvery = 2.00})
+	end)
+
+	AT_Test("noaru_bird_reaches_end", function()
+		BT_NoaruFight(function(def, gen)
+			local since = #BT_Events
+			local boss = def.unit
+			SetWidgetLife(boss, GetUnitState(boss, UNIT_STATE_MAX_LIFE) - 1000)
+			local adds = inArena("n00W") + inArena("n00Y")
+			local bird = Noaru.bird(def.fight)
+			AT_Check(bird ~= nil, "no bird")
+			AT_Log("INFO bird life " .. GetWidgetLife(bird) .. " of " .. GetUnitState(bird, UNIT_STATE_MAX_LIFE))
+			local life = GetWidgetLife(boss)
+			BT_FlyBird(bird)
+			AT_Check(awaitEvent(since, "bird_end", gen, 1), "the bird did not finish its route")
+			AT_Check(math.abs(GetWidgetLife(boss) - life - 500) < 5, "boss healed " .. (GetWidgetLife(boss) - life))
+			AT_Wait(0.5)
+			AT_Equal(GetUnitTypeId(bird), 0, "bird not removed")
+			AT_Equal(inArena("n00W") + inArena("n00Y"), adds + 1, "bird adds")
+			AT_Check(def.fight.bird == nil, "the fight still holds the bird")
+			AT_Equal(#events(since, "bird_killed"), 0, "the arrival counted as a kill")
+		end)
+	end)
+
+	AT_Test("noaru_bird_killed_minus_150", function()
+		BT_NoaruFight(function(def, gen)
+			local since = #BT_Events
+			local boss = def.unit
+			SetWidgetLife(boss, 3000)
+			KillUnit(Noaru.bird(def.fight))
+			AT_Check(awaitEvent(since, "bird_killed", gen, 1), "bird kill not noticed")
+			AT_Check(math.abs(GetWidgetLife(boss) - 2850) < 5, "boss life after the kill " .. GetWidgetLife(boss))
+			AT_Wait(0.3)
+			AT_Equal(#events(since, "phase:ultimate"), 0, "ultimate above 1000 HP")
+			SetWidgetLife(boss, 1100)
+			KillUnit(Noaru.bird(def.fight))
+			AT_Check(awaitEvent(since, "bird_killed", gen, 1, 2), "second bird kill not noticed")
+			AT_Check(awaitEvent(since, "phase:ultimate", gen, 1), "a bird kill crossing 1000 HP did not start the ultimate")
+			AT_Check(GetWidgetLife(boss) < 1000, "boss life " .. GetWidgetLife(boss))
+		end)
+	end)
+
+	AT_Test("noaru_one_bird_at_a_time", function()
+		BT_NoaruFight(function(def, gen)
+			local since = #BT_Events
+			AT_Check(awaitEvent(since, "bird", gen, 1.5), "no bird in 1.5 s")
+			local first = def.fight.bird
+			PauseUnit(first, true)
+			AT_Wait(3.2)
+			AT_Equal(#events(since, "bird", gen), 1, "birds while the first one lives")
+			AT_Equal(inArena("n00L"), 1, "birds in the arena")
+			AT_Equal(def.fight.bird, first, "the fight's bird")
+			AT_Check(Noaru.bird(def.fight) == nil, "a bird was summoned next to a living one")
+			KillUnit(first)
+			AT_Check(awaitEvent(since, "bird", gen, 1.5, 2), "no new bird after the kill")
+			local list = events(since, nil, gen)
+			local alive = 0
+			for _, e in ipairs(list) do
+				if e.what == "bird" then
+					alive = alive + 1
+				elseif e.what == "bird_end" or e.what == "bird_killed" then
+					alive = alive - 1
+				end
+				AT_Check(alive <= 1, "two birds alive at " .. e.t)
+			end
+		end, {birdEvery = 1.00})
+	end)
+
+	AT_Test("noaru_banish_lands", function()
+		BT_NoaruFight(function(def, gen)
+			local since = #BT_Events
+			local boss = def.unit
+			local dummies = #BT_UnitsOf(AGGRO, "h01T")
+			hitTo(1000)
+			AT_Check(awaitEvent(since, "phase:ultimate", gen, 1), "no ultimate")
+			AT_Check(awaitEvent(since, "banish", gen, 1.5), "Banish did not land: " .. tostring((events(since, "banish_missed", gen)[1] or {}).what))
+			local delay = events(since, "banish", gen)[1].t - events(since, "phase:ultimate", gen)[1].t
+			AT_Log("INFO Banish landed " .. string.format("%.2f", delay) .. " s after the ultimate started")
+			AT_Check(GetUnitAbilityLevel(boss, FourCC("BHbn")) > 0, "no Banish buff on the boss")
+			AT_Check(inUltimate(boss), "boss not invulnerable with Starfall")
+			AT_Check(BT_Distance(boss, center(gg_rct________________096)) < 100, "boss not in the center")
+			AT_Wait(3.5)
+			AT_Equal(#BT_UnitsOf(AGGRO, "h01T"), dummies, "Banish dummy left")
+			AT_Check(GetUnitAbilityLevel(boss, FourCC("BHbn")) > 0, "Banish wore off within 3.5 s")
+		end)
+	end)
+
+	AT_Test("noaru_ultimate_once", function()
+		BT_NoaruFight(function(def, gen)
+			local since = #BT_Events
+			local boss = def.unit
+			ultimate(since, gen)
+			local started = #BT_Events
+			AT_Check(inUltimate(boss), "boss not invulnerable with Starfall")
+			AT_Check(AT_WaitUntil(function() return #prefixed(since, "wave:", gen) >= 5 end, 6), "five waves did not come")
+			AT_Wait(2)
+			AT_Equal(#prefixed(since, "wave:", gen), 5, "waves")
+			local waves = prefixed(since, "wave:", gen)
+			for i = 2, #waves do
+				local dt = waves[i].t - waves[i - 1].t
+				AT_Check(dt > 0.8 and dt < 1.3, "wave step " .. i .. " took " .. dt .. " s")
+			end
+			local adds = waveAdds(def.fight)
+			AT_Equal(#adds, 5, "wave adds tracked")
+			for i = 1, 4 do
+				KillUnit(adds[i])
+			end
+			AT_Wait(0.3)
+			AT_Check(inUltimate(boss), "the ultimate ended before its fifth add died")
+			AT_Equal(#events(started, "tp", gen), 0, "teleports during the ultimate")
+			AT_Check(#events(started, "tp_skip", gen) >= 1, "no teleport tick skipped during the ultimate")
+			AT_Check(BT_Distance(boss, center(gg_rct________________096)) < 100, "boss moved during the ultimate")
+			KillUnit(adds[5])
+			AT_Check(awaitEvent(since, "ultimate_end", gen, 1), "the ultimate did not end on its fifth add")
+			AT_Check(not BlzIsUnitInvulnerable(boss), "boss invulnerable after the ultimate")
+			AT_Equal(GetUnitAbilityLevel(boss, FourCC("A02T")), 0, "A02T after the ultimate")
+			AT_Equal(GetUnitAbilityLevel(boss, FourCC("BHbn")), 0, "Banish after the ultimate")
+			local ended = #BT_Events
+			AT_Check(awaitEvent(ended, "tp", gen, 2.5), "teleports did not resume")
+			hitTo(500)
+			AT_Wait(0.5)
+			AT_Equal(#events(since, "phase:ultimate", gen), 1, "ultimates in one fight")
+		end, {tpEvery = 2.00})
+	end)
+
+	AT_Test("noaru_ultimate_ignores_bird_adds", function()
+		BT_NoaruFight(function(def, gen)
+			local since = #BT_Events
+			local boss = def.unit
+			ultimate(since, gen)
+			AT_Check(AT_WaitUntil(function() return #prefixed(since, "wave:", gen) >= 5 end, 6), "five waves did not come")
+			BT_FlyBird(Noaru.bird(def.fight))
+			AT_Check(awaitEvent(since, "bird_end", gen, 1), "the bird did not finish its route")
+			local birdAdds = {}
+			for _, u in ipairs(def.fight.units) do
+				local id = GetUnitTypeId(u)
+				if UnitAlive(u) and not def.fight.waveAdds[u] and (id == FourCC("n00W") or id == FourCC("n00Y")) then
+					birdAdds[#birdAdds + 1] = u
+				end
+			end
+			AT_Equal(#birdAdds, 1, "bird adds")
+			local adds = waveAdds(def.fight)
+			KillUnit(birdAdds[1])
+			for i = 1, 4 do
+				KillUnit(adds[i])
+			end
+			AT_Wait(0.3)
+			AT_Check(inUltimate(boss), "a bird add ended the ultimate")
+			AT_Equal(#events(since, "ultimate_end", gen), 0, "ultimate end events")
+			KillUnit(adds[5])
+			AT_Check(awaitEvent(since, "ultimate_end", gen, 1), "the ultimate did not end on its own fifth add")
+		end)
+	end)
+
+	AT_Test("noaru_reset_during_ultimate", function()
+		BT_NoaruFight(function(def, gen)
+			local since = #BT_Events
+			Noaru.teleport(def.fight)
+			AT_Check(awaitEvent(since, "tp_land", gen, 2), "no teleport")
+			Noaru.bird(def.fight)
+			ultimate(since, gen)
+			AT_Check(AT_WaitUntil(function() return #prefixed(since, "wave:", gen) >= 2 end, 5), "two waves did not come")
+			local fight = def.fight
+			BT_Leave()
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 1, 0.05), "no reset after leaving")
+			AT_Wait(0.5)
+			checkClean(fight, "after reset")
+			checkHome("after reset")
+			local resetAt = #BT_Events
+			BT_Enter("noaru")
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.ACTIVE end, 1, 0.05), "no new fight")
+			AT_Wait(5)
+			AT_Equal(#prefixed(resetAt, "wave:"), 0, "waves after the reset and re-entry")
+			AT_Equal(#events(resetAt, nil, gen), 0, "events of the reset fight")
+			AT_Equal(addsInArena(), 0, "adds in the arena of the new fight")
+			AT_Equal(inArena("n00L") + inArena("n00X"), 0, "birds and spheres in the arena of the new fight")
+		end, {waveStep = 2.00})
+	end)
+
+	AT_Test("noaru_reset_on_death_inside", function()
+		BT_NoaruFight(function(def, gen)
+			local since, messages = #BT_Events, #AT_Messages
+			local boss = def.unit
+			local maxLife = GetUnitState(boss, UNIT_STATE_MAX_LIFE)
+			SetWidgetLife(boss, maxLife * 0.6)
+			BT_Wipe()
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 1), "no reset after the hero died inside")
+			AT_Equal(#events(since, "reset", gen), 1, "reset events")
+			AT_Wait(0.5)
+			checkHome("after the wipe")
+			AT_Check(AT_MessagesSince(messages, "EVADE") == nil, "EVADE debug text shown")
+			BT_AwaitRevive()
+		end)
+	end)
+
+	AT_Test("noaru_second_attempt_ultimate_again", function()
+		BT_NoaruFight(function(def, gen1)
+			local since = #BT_Events
+			ultimate(since, gen1)
+			AT_Check(AT_WaitUntil(function() return #prefixed(since, "wave:", gen1) >= 1 end, 2), "no first wave")
+			BT_Leave()
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 1, 0.05), "no reset after leaving")
+			AT_Wait(0.5)
+			local again = #BT_Events
+			BT_Enter("noaru")
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.ACTIVE end, 1, 0.05), "no second fight")
+			local gen2 = def.gen
+			AT_Equal(gen2, gen1 + 1, "second fight generation")
+			ultimate(again, gen2)
+			AT_Check(AT_WaitUntil(function() return #prefixed(again, "wave:", gen2) >= 5 end, 6), "five waves did not come in the second attempt")
+			AT_Wait(1.5)
+			AT_Equal(#prefixed(again, "wave:", gen2), 5, "waves of the second attempt")
+			AT_Equal(#events(again, nil, gen1), 0, "events of the first attempt after its reset")
+		end)
+	end)
+
+	AT_Test("noaru_death_stops_everything", function()
+		BT_NoaruFight(function(def, gen)
+			local since = #BT_Events
+			AT_Check(awaitEvent(since, "sphere", gen, 3) and awaitEvent(since, "bird", gen, 3), "no sphere and bird")
+			ultimate(since, gen)
+			AT_Check(AT_WaitUntil(function() return #prefixed(since, "wave:", gen) >= 2 end, 3), "two waves did not come")
+			local fight = def.fight
+			-- Banished (ethereal) units take no chaos damage.
+			UnitRemoveBuffs(def.unit, true, true)
+			BT_Kill("noaru")
+			AT_Equal(#events(since, "death", gen), 1, "death events")
+			AT_Check(def.fight == nil, "fight still owned after death")
+			AT_Wait(0.5)
+			checkClean(fight, "after death")
+			local after = #BT_Events
+			AT_Wait(5)
+			AT_Equal(#BT_EventsSince(after, "noaru"), 0, "events in 5 s after death")
+			checkClean(fight, "5 s after death")
+			local h = BT_Hero()
+			BT_Leave()
+			through(h, gg_rct_SovuhEnter)
+			AT_Check(not RectContainsUnit(gg_rct_SovuhIn, h), "the entry portal works while the boss is dead")
+			SetUnitPosition(h, center(gg_rct_SovuhIn))
+			through(h, gg_rct_Sovuh1)
+			AT_Check(not RectContainsUnit(gg_rct________________097, h), "the arena portal works while the boss is dead")
+			through(h, gg_rct_SovuhLeave)
+			AT_Check(RectContainsUnit(gg_rct_HeroSpawn1stVillage, h), "the exit portal is closed while the boss is dead")
+		end, {tpEvery = 1.00, birdEvery = 1.00})
+	end)
+
+	AT_Test("noaru_respawn_rearms", function()
+		local def = noaru()
+		if def.state ~= Boss.DEAD then
+			BT_NoaruFight(function()
+				BT_Kill("noaru")
+			end)
+		end
+		AT_Wait(0.5)
+		local old = def.unit
+		local since = #BT_Events
+		local boss = Boss.respawn("noaru")
+		AT_Check(boss ~= nil and boss ~= old and UnitAlive(boss), "Noaru not respawned")
+		AT_Equal(Boss.unit("noaru"), boss, "unit rebound")
+		AT_Equal(def.state, Boss.IDLE, "state after respawn")
+		AT_Equal(#events(since, "respawn"), 1, "respawn events")
+		checkHome("after respawn")
+		BT_NoaruFight(function(_, gen)
+			local h = BT_Hero()
+			BT_Leave()
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 1, 0.05), "no reset after leaving")
+			through(h, gg_rct_SovuhEnter)
+			AT_Check(RectContainsUnit(gg_rct_SovuhIn, h), "the entry portal is closed after the respawn")
+			through(h, gg_rct_Sovuh1)
+			AT_Equal(def.state, Boss.ACTIVE, "state after entering")
+			local again = #BT_Events
+			ultimate(again, def.gen)
+			AT_Check(AT_WaitUntil(function() return #prefixed(again, "wave:", def.gen) >= 5 end, 6), "five waves did not come")
+		end)
+	end)
+
+	AT_Test("noaru_natural_timers", function()
+		BT_NoaruFight(function(def, gen)
+			local start = events(0, "start", gen)[1].t
+			local since = #BT_Events
+			AT_WaitUntil(function()
+				local bird = def.fight.bird
+				if bird and UnitAlive(bird) then
+					KillUnit(bird)
+				end
+				return #events(since, "bird", gen) >= 2 and #events(since, "tp", gen) >= 3
+			end, 75, 0.2)
+			local tps, birds = events(since, "tp", gen), events(since, "bird", gen)
+			AT_Check(#tps >= 3 and #birds >= 2, "teleports " .. #tps .. ", birds " .. #birds .. " in 75 s")
+			for i = 1, 3 do
+				local dt = tps[i].t - start
+				AT_Check(math.abs(dt - 22 * i) < 0.5, "teleport " .. i .. " at " .. dt .. " s")
+			end
+			for i = 1, 2 do
+				local dt = birds[i].t - start
+				AT_Check(math.abs(dt - 35 * i) < 0.5, "bird " .. i .. " at " .. dt .. " s")
+			end
+		end, {tpEvery = 22.00, birdEvery = 35.00, waveStep = 5.00})
+	end, {slow = true})
+end

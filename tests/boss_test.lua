@@ -458,5 +458,31 @@ check(caveDef.state == Boss.ACTIVE and caveDef.gen == 2, "the respawned boss sta
 caveFight:emit("late")
 check(events[#events] == "cave:late:1", "an ended fight still tags its own generation")
 
+local pans = {}
+function PanCameraToTimed(x, y, d) pans[#pans + 1] = d end
+gg_rct_OwlDoor = rect(-7100, -7100, -6900, -6900)
+gg_rct_OwlHall = rect(40900, -100, 41100, 100)
+gg_rct_OwlExit = rect(39000, -100, 39100, 100)
+gg_rct_OwlVillage = rect(-8100, -8100, -7900, -7900)
+gg_rct_OwlArena = rect(40000, -1000, 42000, 1000)
+gg_rct_OwlHome = rect(41400, -100, 41600, 100)
+CreateUnit(AGGRO, "n008", 41500, 0, 0)
+local owlDef = Boss.define{id = "owl", type = "n008", home = "gg_rct_OwlHome", arena = {rect = "gg_rct_OwlArena", portals = {
+	{from = "gg_rct_OwlDoor", to = "gg_rct_OwlHall", pan = 0.2},
+	{from = "gg_rct_OwlExit", to = "gg_rct_OwlVillage", always = true},
+}}}
+local owlDoor, owlExit = regionOf(gg_rct_OwlDoor), regionOf(gg_rct_OwlExit)
+local traveller = CreateUnit(USER, "H001", -7000, -7000, 0)
+traveller.hero = true
+regionEvent(owlDoor, EVENT_GAME_ENTER_REGION, traveller)
+check(traveller.x == 41000 and pans[#pans] == 0.2, "a portal pans the camera over its own duration")
+kill(Boss.unit("owl"))
+traveller.x, traveller.y = -7000, -7000
+regionEvent(owlDoor, EVENT_GAME_ENTER_REGION, traveller)
+check(traveller.x == -7000, "the entry portal is closed while the boss is dead")
+traveller.x, traveller.y = 39050, 0
+regionEvent(owlExit, EVENT_GAME_ENTER_REGION, traveller)
+check(traveller.x == -8000 and pans[#pans] == 0 and owlDef.state == Boss.DEAD, "an always-open portal works while the boss is dead")
+
 print("BOSS_OK")
 

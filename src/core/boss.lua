@@ -363,12 +363,12 @@ do
 		TriggerRegisterEnterRegion(t, region, nil)
 		TriggerAddAction(t, function()
 			local u = GetTriggerUnit()
-			if def.state == Boss.DEAD or not IsUnitType(u, UNIT_TYPE_HERO) or GetUnitTypeId(u) == FourCC("U002") then
+			if (def.state == Boss.DEAD and not portal.always) or not IsUnitType(u, UNIT_TYPE_HERO) or GetUnitTypeId(u) == FourCC("U002") then
 				return
 			end
 			SetUnitPosition(u, GetRectCenterX(to), GetRectCenterY(to))
 			if GetLocalPlayer() == GetOwningPlayer(u) then
-				PanCameraToTimed(GetUnitX(u), GetUnitY(u), 0)
+				PanCameraToTimed(GetUnitX(u), GetUnitY(u), portal.pan or 0)
 			end
 		end)
 	end

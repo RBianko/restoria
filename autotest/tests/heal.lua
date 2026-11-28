@@ -221,52 +221,31 @@ do
 	end)
 
 	AT_Test("heal_noaru_bird", function()
-		local boss = gg_unit_n008_0180
-		AT_Check(UnitAlive(boss), "Noaru not alive")
-		local maxLife = GetUnitState(boss, UNIT_STATE_MAX_LIFE)
-		SetWidgetLife(boss, maxLife - 1000)
-		local phase = udg_BossPhase[2]
-		udg_BossPhase[2] = 1
-		local before = #heals
-		local ok, err = pcall(ConditionalTriggerExecute, gg_trg_SovuhSkillsSovaCreate)
-		udg_BossPhase[2] = phase
-		EnableTrigger(gg_trg_SovuhSkillsSovaCreate)
-		for _, code in ipairs({"n00W", "n00Y"}) do
-			local g = CreateGroup()
-			GroupEnumUnitsInRect(g, gg_rct________________096, nil)
-			ForGroup(g, function()
-				if GetUnitTypeId(GetEnumUnit()) == FourCC(code) then
-					RemoveUnit(GetEnumUnit())
-				end
-			end)
-			DestroyGroup(g)
-		end
-		SetWidgetLife(boss, maxLife)
-		AT_Check(ok, err)
-		local h = heals[before + 1]
-		AT_Check(h ~= nil and h.target == boss and near(h.healed, 500), "Noaru heal " .. tostring(h and h.healed))
+		BT_NoaruFight(function(def)
+			local boss = def.unit
+			SetWidgetLife(boss, GetUnitState(boss, UNIT_STATE_MAX_LIFE) - 1000)
+			local before, textsBefore = #heals, #healTexts
+			BT_FlyBird(Noaru.bird(def.fight))
+			AT_Check(AT_WaitUntil(function() return #heals > before end, 2), "no Heal.apply when the bird arrived")
+			local h = heals[before + 1]
+			AT_Check(h.source == boss and h.target == boss and near(h.healed, 500), "Noaru heal " .. tostring(h.healed))
+			local texts = textsOver(boss, textsBefore)
+			AT_Equal(#texts, 1, "heal texts over the boss")
+			AT_Equal(texts[1].text, "+500", "heal text over the boss")
+		end)
 	end)
 
 	AT_Test("heal_no_number_on_boss_reset", function()
-		local h = udg_HeroPlayer[1]
-		local boss = gg_unit_n008_0180
-		AT_Check(UnitAlive(boss), "Noaru not alive")
-		local maxLife = GetUnitState(boss, UNIT_STATE_MAX_LIFE)
-		SetUnitPosition(h, GetRectCenterX(gg_rct_SovuhEnter), GetRectCenterY(gg_rct_SovuhEnter))
-		AT_Wait(1)
-		SetUnitPosition(h, GetRectCenterX(gg_rct_Sovuh1), GetRectCenterY(gg_rct_Sovuh1))
-		AT_Check(AT_WaitUntil(function() return udg_BossPhase[2] == 1 end, 3), "fight did not begin")
-		SetWidgetLife(boss, maxLife * 0.6)
-		local since = #healTexts
-		SetUnitInvulnerable(h, false)
-		KillUnit(h)
-		AT_Check(AT_WaitUntil(function() return udg_BossPhase[2] == 0 end, 3), "phase not reset")
-		AT_Check(GetWidgetLife(boss) >= maxLife * 0.99, "boss HP not restored")
-		for _, t in ipairs(textsOver(boss, since)) do
-			-- The bird (+500) may still land inside the window; the reset itself restores 40 % of max life.
-			AT_Equal(t.text, "+500", "heal number over the boss during reset")
-		end
-		AT_Check(AT_WaitUntil(function() return UnitAlive(h) end, 15), "hero not revived")
-		SetUnitInvulnerable(h, true)
+		BT_NoaruFight(function(def)
+			local boss = def.unit
+			local maxLife = GetUnitState(boss, UNIT_STATE_MAX_LIFE)
+			SetWidgetLife(boss, maxLife * 0.6)
+			local since = #healTexts
+			BT_Wipe()
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 3), "no reset after the wipe")
+			AT_Check(GetWidgetLife(boss) >= maxLife * 0.99, "boss HP not restored")
+			AT_Equal(#textsOver(boss, since), 0, "heal numbers over the boss during the reset")
+			BT_AwaitRevive()
+		end)
 	end)
 end
