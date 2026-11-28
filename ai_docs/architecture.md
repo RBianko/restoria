@@ -25,14 +25,14 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | `core/` | Hand-written runtime fixes for Lua mode: `DEV_MODE` switch, variable-event shim, pcall-guarded callbacks with in-game error reporting (`SafeCall`), boolexpr cache, safe `StartTimerBJ`, deferred library handles, `UnitAlive`, `CountHeroesInArena`. Core APIs for new code: `Events` (`events.lua`), `Spells` (`spells.lua`), the damage engine `Damage` (`damage.lua`), `Stats` (attack damage; spell/heal power recomputed from the hero's items), `Heal` (scripted heals with heal power and green `+N`) | `style.md`, `systems/libs.md` |
 | `globals/gui_variables.lua` | All `udg_*` GUI variables (declared nil/defaults; `InitGlobals` fills them) | — |
 | `generated/` | Machine output; do not hand-edit except to fix a real bug: `gg_*` handle variables, JassHelper globals and struct init, `InitGlobals`, preplaced units/items/destructables/regions, unit drop tables | — |
-| `libs/` | vJASS libraries: YDWE helpers and YDWE save/load hashtables, PK framework (custom stats, test commands, map init), Table, TimerUtils, UnitDex, Inventory/Bag/FullInventory, ItemRecipe, OrderIds/OrderType, PlayerUtils, VectorT, event registration helpers | `systems/libs.md` |
+| `libs/` | vJASS libraries: YDWE helpers and YDWE save/load hashtables, PK framework (custom stats, test commands, map init), Table, TimerUtils, UnitDex, Inventory/Bag/FullInventory, OrderIds/OrderType, PlayerUtils, VectorT, event registration helpers | `systems/libs.md` |
 | `world/` | Weather, ambient effects | `systems/quests_and_world.md` |
 | `game/` | Intro and info board, multiboard, difficulty, player events | `systems/quests_and_world.md` |
 | `commands/` | Chat commands (owner `-aloha` set, player commands, `-atk` debug) | `systems/heroes.md` |
 | `heroes/` | Hero pick, professions, respawn, pet, per-hero skills and spells | `systems/heroes.md` |
 | `quests/` | Quest framework setup, quests 1–11, secrets, Azus buff | `systems/quests_and_world.md` |
 | `bosses/` | Vulfern, Bernaoz, Taro'zulag, Amatista, Sovuh/Noaru, Ovo | `systems/bosses.md` |
-| `systems/` | `Items` (single item pickup/drop dispatcher, binding, equipment rules), save/load, bag, item drops, item sets, exp/gold, spell power, creep respawn, craft, teleport, damage text, skill leveling, vote kick | `systems/game_systems.md` |
+| `systems/` | `Items` (single item pickup/drop dispatcher, binding, equipment rules), save/load, bag, item drops, item sets, exp/gold, spell power, creep respawn, craft (`Craft`: recipe data, hero + pet open bag matching), teleport, damage text, skill leveling, vote kick | `systems/game_systems.md` |
 | `main/` | `trigger_init.lua` (every `InitTrig_*` call and init-time triggers), player slots/teams, `main`, `config` | — |
 
 ## Startup order
@@ -52,7 +52,7 @@ Details and the struct `onInit` order: `systems/libs.md`, "Init sequence".
 - Prefer plain Lua: locals, closures, tables keyed by handles. Do not extend the YDLOC pattern or add new `udg_` variables for Lua-only code.
 - Never iterate a table with `pairs` where the order affects game state (desync); use arrays and `ipairs`.
 - Never create handles at file root.
-- Items: react to inventory changes with `Items.onChanged(function(unit) end)` (after validation, craft and derived stats); bind with `Items.bind(item, player)`, read with `Items.ownerOf(item)`; a new equipment or hero-only rule is a row in `systems/items.lua`. Never add another pickup/drop trigger.
+- Items: react to inventory changes with `Items.onChanged(function(unit) end)` (after validation, craft and derived stats); bind with `Items.bind(item, player)`, read with `Items.ownerOf(item)`; a new equipment or hero-only rule is a row in `systems/items.lua`, a new recipe a row in `RECIPES` (`systems/craft.lua`). Never add another pickup/drop trigger.
 - Damage: deal it with `Damage.deal`; react with `Damage.onBefore` (may change `event.amount`) / `Damage.onAfter`, which get `{source, target, amount, kind, isAttack, isSpell}` (`systems/libs.md`, "core/damage.lua").
 
 ## Lua-mode risks still in the code

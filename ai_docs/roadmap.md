@@ -116,8 +116,10 @@ Was:
   - keep the Inventory library unless its tests fail.
 - Tests (in game): each validation rejects with its message, bag switch fires nothing, stacking limits, bound item refused for another player, pet carries items the hero cannot equip.
 
-## [ ] 5. Craft
-Today: 18 recipes in parallel `udg_Recipe_*` arrays (max 6 ingredient types, must fit the 6 hero slots, gaps silently stop the scan); after a nested craft (the result completes another recipe) the outer scan continues with its stale item-type list. Block 4 already binds the result through a local and runs craft from the `Items` dispatcher after validation.
+## [x] 5. Craft
+Done 2026-11-28: `systems/craft.lua` is the `Craft` module: `RECIPES` data rows (same 18 recipes, order and counts) validated at load (rawcode format, empty needs, counts, duplicate ingredients, duplicate results or needs, recipe cycles) and at init (`Craft.init` probes every rawcode with `CreateItem`); pure matcher `Craft.match(recipes, slots)` (charges summed, 0 charges = 1, first recipe in table order wins, hero slots consumed before pet slots); `Craft.run(unit)` from the `Items` dispatcher pairs the player's hero and pet, consumes from both, creates the result at the hero's feet, binds it and gives it to the hero (stays on the ground when the hero is full), then rescans until nothing matches. `libs/item_recipe.lua`, Initialize Recipes / Recipe Engine and the `udg_Recipe_ItemType_*`, `ItemMade`, `Effect` globals are gone (`udg_Recipe_ItemAmount_1..6` stay: generated `InitGlobals` writes them). Tests: `tests/craft_test.lua`, `autotest/tests/craft.lua`. Player-visible: the pet's open bag counts and the pet's pickups craft into the hero; recipes with 6 ingredient types no longer need all 6 hero slots; ingredients for two crafts give two results in one pickup.
+
+Was: 18 recipes in parallel `udg_Recipe_*` arrays (max 6 ingredient types, must fit the 6 hero slots, gaps silently stop the scan); after a nested craft (the result completes another recipe) the outer scan continues with its stale item-type list. Block 4 already binds the result through a local and runs craft from the `Items` dispatcher after validation.
 - Do:
   - `Recipes` data table (`{result, needs = {{"I01K", 2}, ...}, effect}`) validated at init (unknown rawcodes, duplicates);
   - matching as a pure function over a slot list, so it is unit-testable;

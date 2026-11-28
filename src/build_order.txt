@@ -23,7 +23,6 @@ libs/pk/custom_stats.lua
 libs/pk/test_commands.lua
 libs/pk/map_init.lua
 libs/alloc.lua
-libs/item_recipe.lua
 libs/order_ids.lua
 libs/order_type.lua
 libs/player_utils.lua

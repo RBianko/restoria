@@ -185,7 +185,7 @@ do
 				end
 			end
 		end
-		ItemRecipe__Pickup(unit)
+		Craft.run(unit)
 		GoldCoin_OnPickup(unit, item)
 		notify(unit)
 	end

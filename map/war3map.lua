@@ -731,20 +731,12 @@ udg_DA_Loop_Distance = 0
 udg_DA_Loop_Location = nil
 udg_MagSurce = __jarray(0)
 udg_Rune7owner = {}
-udg_Recipe_Effect = ""
-udg_Recipe_ItemType_1 = __jarray(0)
 udg_Recipe_ItemAmount_1 = __jarray(0)
-udg_Recipe_ItemType_2 = __jarray(0)
 udg_Recipe_ItemAmount_2 = __jarray(0)
-udg_Recipe_ItemMade = __jarray(0)
-udg_Recipe_ItemType_3 = __jarray(0)
 udg_Recipe_ItemAmount_3 = __jarray(0)
 udg_Recipe_ItemAmount_4 = __jarray(0)
 udg_Recipe_ItemAmount_5 = __jarray(0)
 udg_Recipe_ItemAmount_6 = __jarray(0)
-udg_Recipe_ItemType_4 = __jarray(0)
-udg_Recipe_ItemType_5 = __jarray(0)
-udg_Recipe_ItemType_6 = __jarray(0)
 udg_SP_ItemType = 0
 udg_SP_Value = 0
 udg_LoopingInteger = 0
@@ -2634,168 +2626,6 @@ function PK_CreateHandles()
 	PK_Stable = InitHashtable()
 end
 
-ItemRecipe_ItemTypes = __jarray(0)
-ItemRecipe_ItemTypesAmount = 0
-
-function GetItemAmount(u, i)
-	-- function GetItemAmount takes unit, item type returns integer amount
-	-- this function is used to get the amount of an item that a unit has
-	-- example:
-	-- Say a unit has 3 potions in it's inventory. One potion with 1 stack, and the other two potions with 2 stacks.
-	-- so:
-	--Potion 1:1
-	--Potion 2:2
-	--Potion 3:2
-	-- 1+2+2=5
-	-- it takes all that and adds it up to make 5. The unit has 5 potions.
-	--(Note: Items with 0 stacks count as 1)
-	local R = 0
-	local I = 0
-	local ic = 0
-	local t = nil
-	while true do
-		if I > 5 then break end
-		I = I + 1
-		t = UnitItemInSlot(u, I - 1)
-		if GetItemTypeId(t) == i then
-			ic = GetItemCharges(t)
-			if ic == 0 then
-				R = R + 1
-			else
-				R = R + ic
-			end
-		end
-	end
-	t = nil
-	return R
-end
-
-function RemoveItemAmount(u, i, a)
-	-- function RemoveItemAmount takes unit, item type, amount removed returns nothing
-	-- this will remove any amount of an item from a unit's inventory.
-	-- if a unit has 5 potions and you remove 2, you will have 3 remaining.
-	local I = 0
-	local R = a
-	local ic = 0
-	local t = nil
-	while true do
-		if (I > 5) or (R < 1) then break end
-		I = I + 1
-		t = UnitItemInSlot(u, I - 1)
-		if GetItemTypeId(t) == i then
-			ic = GetItemCharges(t)
-			if ic == 0 then
-				R = R - 1
-				RemoveItem(t)
-			elseif ic < R then
-				R = R - ic
-				RemoveItem(t)
-			else
-				SetItemCharges(t, ic - R)
-				if (ic - R) == 0 then
-					RemoveItem(t)
-				end
-				R = 0
-			end
-		end
-	end
-	t = nil
-end
-
-function GetItemTypes(u)
-	--This function will get all the item types a unit has in it's inventory and will return the amount (ItemTypesAmount)
-	--It also saves the item type in a array that you can loop through (ItemTypes[])
-	--If a unit has two of the same item the function will ignore the other item
-	local I = 0
-	local i = 0
-	local t = nil
-	local it = 0
-	ItemRecipe_ItemTypesAmount = 0
-	while true do
-		if I > 5 then break end
-		I = I + 1
-		t = UnitItemInSlot(u, I - 1)
-		it = GetItemTypeId(t)
-		ItemRecipe_ItemTypes[I] = 0
-		i = I
-		while true do
-			if i < 1 then break end
-			i = i - 1
-			if it == ItemRecipe_ItemTypes[i] then
-				i = -1
-			end
-		end
-		if i ~= -1 then
-			ItemRecipe_ItemTypesAmount = ItemRecipe_ItemTypesAmount + 1
-			ItemRecipe_ItemTypes[ItemRecipe_ItemTypesAmount] = it
-		end
-	end
-	t = nil
-end
-
-function ItemRecipe__Pickup(u)
-	local i = 0
-	local ii = 0
-	local iii = 0
-	local ig = 0
-	local ti = 0
-	GetItemTypes(u)
-	while true do
-		i = i + 1
-		if udg_Recipe_ItemAmount_1[i] == 0 then break end
-		ig = 1
-		if udg_Recipe_ItemAmount_2[i] > 0 then
-			ig = 2
-			if udg_Recipe_ItemAmount_3[i] > 0 then
-				ig = 3
-				if udg_Recipe_ItemAmount_4[i] > 0 then
-					ig = 4
-					if udg_Recipe_ItemAmount_5[i] > 0 then
-						ig = 5
-						if udg_Recipe_ItemAmount_6[i] > 0 then
-							ig = 6
-						end
-					end
-				end
-			end
-		end
-		iii = 0
-		ii = 0
-		if ItemRecipe_ItemTypesAmount >= ig then
-			while true do
-				ii = ii + 1
-				if ii > ItemRecipe_ItemTypesAmount then break end
-				ti = GetItemAmount(u, ItemRecipe_ItemTypes[ii])
-				if (udg_Recipe_ItemType_1[i] == ItemRecipe_ItemTypes[ii]) and (ti >= udg_Recipe_ItemAmount_1[i]) then
-					iii = iii + 1
-				elseif (udg_Recipe_ItemType_2[i] == ItemRecipe_ItemTypes[ii]) and (ti >= udg_Recipe_ItemAmount_2[i]) then
-					iii = iii + 1
-				elseif (udg_Recipe_ItemType_3[i] == ItemRecipe_ItemTypes[ii]) and (ti >= udg_Recipe_ItemAmount_3[i]) then
-					iii = iii + 1
-				elseif (udg_Recipe_ItemType_4[i] == ItemRecipe_ItemTypes[ii]) and (ti >= udg_Recipe_ItemAmount_4[i]) then
-					iii = iii + 1
-				elseif (udg_Recipe_ItemType_5[i] == ItemRecipe_ItemTypes[ii]) and (ti >= udg_Recipe_ItemAmount_5[i]) then
-					iii = iii + 1
-				elseif (udg_Recipe_ItemType_6[i] == ItemRecipe_ItemTypes[ii]) and (ti >= udg_Recipe_ItemAmount_6[i]) then
-					iii = iii + 1
-				end
-			end
-		end
-		if iii >= ig then
-			RemoveItemAmount(u, udg_Recipe_ItemType_1[i], udg_Recipe_ItemAmount_1[i])
-			RemoveItemAmount(u, udg_Recipe_ItemType_2[i], udg_Recipe_ItemAmount_2[i])
-			RemoveItemAmount(u, udg_Recipe_ItemType_3[i], udg_Recipe_ItemAmount_3[i])
-			RemoveItemAmount(u, udg_Recipe_ItemType_4[i], udg_Recipe_ItemAmount_4[i])
-			RemoveItemAmount(u, udg_Recipe_ItemType_5[i], udg_Recipe_ItemAmount_5[i])
-			RemoveItemAmount(u, udg_Recipe_ItemType_6[i], udg_Recipe_ItemAmount_6[i])
-			local result = CreateItem(udg_Recipe_ItemMade[i], 0, 0)
-			Items.bind(result, GetOwningPlayer(u))
-			UnitAddItem(u, result)
-			DestroyEffect(AddSpecialEffectTarget(udg_Recipe_Effect, u, "origin"))
-		end
-	end
-	u = nil
-end
 ORDER_wandillusion = 852274
 ORDER_absorb = 852529
 ORDER_acidbomb = 852662
@@ -15369,267 +15199,238 @@ function InitTrig_Resp_Tarozulag()
 	TriggerRegisterTimerExpireEvent(gg_trg_Resp_Tarozulag, udg_RB_Resp_Timer[3])
 	TriggerAddAction(gg_trg_Resp_Tarozulag, Trig_Resp_TarozulagActions)
 end
--- Trigger: Initialize Recipes
---
--- Recipe_ItemType is the item requirement to make the Recipe_ItemMade
--- For every new recipe you must increase the number in the brackets [ ] by 1
--- So if you were to add a new recipe to this right now you would do
--- Set RecipeItemType_1 [2] = YourItem
--- As you add more needed item requirements you must use the next variable
--- From RecipeItemType_1 to RecipeItemType_2 to RecipeItemType_3 ...
--- Hope you understand, have fun making recipes :p
--- ~maddeem
-function Trig_Initialize_RecipesActions()
-	-- ------------------------
-	-- РЕЦЕПТЫ
-	-- ------------------------
-	udg_Recipe_Effect = "Abilities\\Spells\\Human\\Polymorph\\PolyMorphDoneGround.mdl"
-	-- ------------------------
-	-- Кожа
-	-- ------------------------
-	udg_Recipe_ItemType_1[1] = FourCC("I01F")
-	udg_Recipe_ItemAmount_1[1] = 3
-	udg_Recipe_ItemType_2[1] = FourCC("I01B")
-	udg_Recipe_ItemAmount_2[1] = 1
-	udg_Recipe_ItemMade[1] = FourCC("I01J")
-	-- ------------------------
-	-- Ткань
-	-- ------------------------
-	udg_Recipe_ItemType_1[2] = FourCC("I01H")
-	udg_Recipe_ItemAmount_1[2] = 2
-	udg_Recipe_ItemType_2[2] = FourCC("I01Z")
-	udg_Recipe_ItemAmount_2[2] = 1
-	udg_Recipe_ItemType_3[2] = FourCC("I016")
-	udg_Recipe_ItemAmount_3[2] = 1
-	udg_Recipe_ItemMade[2] = FourCC("I01I")
-	-- ------------------------
-	-- Сталь
-	-- ------------------------
-	udg_Recipe_ItemType_1[3] = FourCC("I01G")
-	udg_Recipe_ItemAmount_1[3] = 2
-	udg_Recipe_ItemType_2[3] = FourCC("I01C")
-	udg_Recipe_ItemAmount_2[3] = 1
-	udg_Recipe_ItemMade[3] = FourCC("I01K")
-	-- ------------------------
-	-- Шлем полководца
-	-- ------------------------
-	udg_Recipe_ItemType_1[4] = FourCC("I01K")
-	udg_Recipe_ItemAmount_1[4] = 2
-	udg_Recipe_ItemType_2[4] = FourCC("I01I")
-	udg_Recipe_ItemAmount_2[4] = 1
-	udg_Recipe_ItemType_3[4] = FourCC("I01J")
-	udg_Recipe_ItemAmount_3[4] = 1
-	udg_Recipe_ItemType_4[4] = FourCC("I00K")
-	udg_Recipe_ItemAmount_4[4] = 1
-	udg_Recipe_ItemType_5[4] = FourCC("I022")
-	udg_Recipe_ItemAmount_5[4] = 1
-	udg_Recipe_ItemType_6[4] = FourCC("I020")
-	udg_Recipe_ItemAmount_6[4] = 1
-	udg_Recipe_ItemMade[4] = FourCC("I01E")
-	-- ------------------------
-	-- Ботинки разбойника
-	-- ------------------------
-	udg_Recipe_ItemType_1[5] = FourCC("I016")
-	udg_Recipe_ItemAmount_1[5] = 1
-	udg_Recipe_ItemType_2[5] = FourCC("I01I")
-	udg_Recipe_ItemAmount_2[5] = 1
-	udg_Recipe_ItemType_3[5] = FourCC("I01J")
-	udg_Recipe_ItemAmount_3[5] = 3
-	udg_Recipe_ItemType_4[5] = FourCC("I008")
-	udg_Recipe_ItemAmount_4[5] = 1
-	udg_Recipe_ItemType_5[5] = FourCC("I01M")
-	udg_Recipe_ItemAmount_5[5] = 1
-	udg_Recipe_ItemMade[5] = FourCC("I01L")
-	-- ------------------------
-	-- Перчатки ясности
-	-- ------------------------
-	udg_Recipe_ItemType_1[6] = FourCC("I018")
-	udg_Recipe_ItemAmount_1[6] = 5
-	udg_Recipe_ItemType_2[6] = FourCC("I01I")
-	udg_Recipe_ItemAmount_2[6] = 2
-	udg_Recipe_ItemType_3[6] = FourCC("I00F")
-	udg_Recipe_ItemAmount_3[6] = 1
-	udg_Recipe_ItemType_4[6] = FourCC("I01N")
-	udg_Recipe_ItemAmount_4[6] = 1
-	udg_Recipe_ItemType_5[6] = FourCC("I016")
-	udg_Recipe_ItemAmount_5[6] = 1
-	udg_Recipe_ItemMade[6] = FourCC("I01O")
-	-- ------------------------
-	-- Лук охотницы
-	-- ------------------------
-	udg_Recipe_ItemType_1[7] = FourCC("I01V")
-	udg_Recipe_ItemAmount_1[7] = 5
-	udg_Recipe_ItemType_2[7] = FourCC("I020")
-	udg_Recipe_ItemAmount_2[7] = 2
-	udg_Recipe_ItemType_3[7] = FourCC("I01T")
-	udg_Recipe_ItemAmount_3[7] = 1
-	udg_Recipe_ItemType_4[7] = FourCC("I00I")
-	udg_Recipe_ItemAmount_4[7] = 1
-	udg_Recipe_ItemMade[7] = FourCC("I01Q")
-	-- ------------------------
-	-- Усиленные стрелы охотницы
-	-- ------------------------
-	udg_Recipe_ItemType_1[8] = FourCC("I01S")
-	udg_Recipe_ItemAmount_1[8] = 1
-	udg_Recipe_ItemType_2[8] = FourCC("I01P")
-	udg_Recipe_ItemAmount_2[8] = 2
-	udg_Recipe_ItemType_3[8] = FourCC("I020")
-	udg_Recipe_ItemAmount_3[8] = 1
-	udg_Recipe_ItemType_4[8] = FourCC("I01U")
-	udg_Recipe_ItemAmount_4[8] = 6
-	udg_Recipe_ItemType_5[8] = FourCC("I023")
-	udg_Recipe_ItemAmount_5[8] = 1
-	udg_Recipe_ItemMade[8] = FourCC("I01R")
-	-- ------------------------
-	-- Металлический щит
-	-- ------------------------
-	udg_Recipe_ItemType_1[9] = FourCC("I01A")
-	udg_Recipe_ItemAmount_1[9] = 1
-	udg_Recipe_ItemType_2[9] = FourCC("I01K")
-	udg_Recipe_ItemAmount_2[9] = 3
-	udg_Recipe_ItemType_3[9] = FourCC("I01V")
-	udg_Recipe_ItemAmount_3[9] = 3
-	udg_Recipe_ItemType_4[9] = FourCC("I020")
-	udg_Recipe_ItemAmount_4[9] = 1
-	udg_Recipe_ItemType_5[9] = FourCC("I009")
-	udg_Recipe_ItemAmount_5[9] = 1
-	udg_Recipe_ItemMade[9] = FourCC("I021")
-	-- ------------------------
-	-- Колчан охотницы
-	-- ------------------------
-	udg_Recipe_ItemType_1[10] = FourCC("I025")
-	udg_Recipe_ItemAmount_1[10] = 1
-	udg_Recipe_ItemType_2[10] = FourCC("I01J")
-	udg_Recipe_ItemAmount_2[10] = 4
-	udg_Recipe_ItemType_3[10] = FourCC("I016")
-	udg_Recipe_ItemAmount_3[10] = 3
-	udg_Recipe_ItemType_4[10] = FourCC("I020")
-	udg_Recipe_ItemAmount_4[10] = 1
-	udg_Recipe_ItemMade[10] = FourCC("I024")
-	-- ------------------------
-	-- Обработанная древесина
-	-- ------------------------
-	udg_Recipe_ItemType_1[11] = FourCC("I01U")
-	udg_Recipe_ItemAmount_1[11] = 3
-	udg_Recipe_ItemType_2[11] = FourCC("I01D")
-	udg_Recipe_ItemAmount_2[11] = 1
-	udg_Recipe_ItemMade[11] = FourCC("I01V")
-	-- ------------------------
-	-- Стан полководца
-	-- ------------------------
-	udg_Recipe_ItemType_1[12] = FourCC("I02S")
-	udg_Recipe_ItemAmount_1[12] = 1
-	udg_Recipe_ItemType_2[12] = FourCC("I01K")
-	udg_Recipe_ItemAmount_2[12] = 5
-	udg_Recipe_ItemType_3[12] = FourCC("I01I")
-	udg_Recipe_ItemAmount_3[12] = 2
-	udg_Recipe_ItemType_4[12] = FourCC("I020")
-	udg_Recipe_ItemAmount_4[12] = 2
-	udg_Recipe_ItemType_5[12] = FourCC("I023")
-	udg_Recipe_ItemAmount_5[12] = 2
-	udg_Recipe_ItemMade[12] = FourCC("I02B")
-	-- ------------------------
-	-- Мантия мудреца
-	-- ------------------------
-	udg_Recipe_ItemType_1[13] = FourCC("I02V")
-	udg_Recipe_ItemAmount_1[13] = 1
-	udg_Recipe_ItemType_2[13] = FourCC("I016")
-	udg_Recipe_ItemAmount_2[13] = 5
-	udg_Recipe_ItemType_3[13] = FourCC("I01I")
-	udg_Recipe_ItemAmount_3[13] = 5
-	udg_Recipe_ItemType_4[13] = FourCC("I020")
-	udg_Recipe_ItemAmount_4[13] = 2
-	udg_Recipe_ItemType_5[13] = FourCC("I00B")
-	udg_Recipe_ItemAmount_5[13] = 1
-	udg_Recipe_ItemMade[13] = FourCC("I02M")
-	-- ------------------------
-	-- Перстень мудреца
-	-- ------------------------
-	udg_Recipe_ItemType_1[14] = FourCC("I02T")
-	udg_Recipe_ItemAmount_1[14] = 1
-	udg_Recipe_ItemType_2[14] = FourCC("I023")
-	udg_Recipe_ItemAmount_2[14] = 2
-	udg_Recipe_ItemType_3[14] = FourCC("I01K")
-	udg_Recipe_ItemAmount_3[14] = 3
-	udg_Recipe_ItemType_4[14] = FourCC("I020")
-	udg_Recipe_ItemAmount_4[14] = 1
-	udg_Recipe_ItemType_5[14] = FourCC("I02U")
-	udg_Recipe_ItemAmount_5[14] = 1
-	udg_Recipe_ItemMade[14] = FourCC("I02O")
-	-- ------------------------
-	-- Поножи мудреца
-	-- ------------------------
-	udg_Recipe_ItemType_1[15] = FourCC("I02R")
-	udg_Recipe_ItemAmount_1[15] = 1
-	udg_Recipe_ItemType_2[15] = FourCC("I016")
-	udg_Recipe_ItemAmount_2[15] = 3
-	udg_Recipe_ItemType_3[15] = FourCC("I01I")
-	udg_Recipe_ItemAmount_3[15] = 4
-	udg_Recipe_ItemType_4[15] = FourCC("I020")
-	udg_Recipe_ItemAmount_4[15] = 1
-	udg_Recipe_ItemType_5[15] = FourCC("I008")
-	udg_Recipe_ItemAmount_5[15] = 1
-	udg_Recipe_ItemMade[15] = FourCC("I02N")
-	-- ------------------------
-	-- Шлем бандита
-	-- ------------------------
-	udg_Recipe_ItemType_1[16] = FourCC("I02W")
-	udg_Recipe_ItemAmount_1[16] = 1
-	udg_Recipe_ItemType_2[16] = FourCC("I01J")
-	udg_Recipe_ItemAmount_2[16] = 4
-	udg_Recipe_ItemType_3[16] = FourCC("I01I")
-	udg_Recipe_ItemAmount_3[16] = 2
-	udg_Recipe_ItemType_4[16] = FourCC("I020")
-	udg_Recipe_ItemAmount_4[16] = 2
-	udg_Recipe_ItemType_5[16] = FourCC("I00K")
-	udg_Recipe_ItemAmount_5[16] = 1
-	udg_Recipe_ItemType_6[16] = FourCC("I01K")
-	udg_Recipe_ItemAmount_6[16] = 2
-	udg_Recipe_ItemMade[16] = FourCC("I027")
-	-- ------------------------
-	-- Секира бандита
-	-- ------------------------
-	udg_Recipe_ItemType_1[17] = FourCC("I02X")
-	udg_Recipe_ItemAmount_1[17] = 1
-	udg_Recipe_ItemType_2[17] = FourCC("I023")
-	udg_Recipe_ItemAmount_2[17] = 3
-	udg_Recipe_ItemType_3[17] = FourCC("I01V")
-	udg_Recipe_ItemAmount_3[17] = 1
-	udg_Recipe_ItemType_4[17] = FourCC("I020")
-	udg_Recipe_ItemAmount_4[17] = 1
-	udg_Recipe_ItemType_5[17] = FourCC("I006")
-	udg_Recipe_ItemAmount_5[17] = 1
-	udg_Recipe_ItemType_6[17] = FourCC("I01K")
-	udg_Recipe_ItemAmount_6[17] = 3
-	udg_Recipe_ItemMade[17] = FourCC("I028")
-	-- ------------------------
-	-- Перчатки бандита
-	-- ------------------------
-	udg_Recipe_ItemType_1[18] = FourCC("I02Q")
-	udg_Recipe_ItemAmount_1[18] = 1
-	udg_Recipe_ItemType_2[18] = FourCC("I01J")
-	udg_Recipe_ItemAmount_2[18] = 3
-	udg_Recipe_ItemType_3[18] = FourCC("I016")
-	udg_Recipe_ItemAmount_3[18] = 2
-	udg_Recipe_ItemType_4[18] = FourCC("I020")
-	udg_Recipe_ItemAmount_4[18] = 1
-	udg_Recipe_ItemType_5[18] = FourCC("I00F")
-	udg_Recipe_ItemAmount_5[18] = 1
-	udg_Recipe_ItemMade[18] = FourCC("I026")
-	-- ------------------------
-end
+Craft = {}
 
-function InitTrig_Initialize_Recipes()
-	gg_trg_Initialize_Recipes = CreateTrigger()
-	TriggerAddAction(gg_trg_Initialize_Recipes, Trig_Initialize_RecipesActions)
-end
+do
+	local EFFECT = "Abilities\\Spells\\Human\\Polymorph\\PolyMorphDoneGround.mdl"
 
--- Trigger: Recipe Engine
---TESH.scrollpos=0
---TESH.alwaysfold=0
---This system takes multiple items and combines them to make 1 item
---It is advised that you do not touch ANYTHING below as it could cause SERIOUS instability with your map. 
---You can remove this green text though.
+	-- The first recipe in this order whose needs are all held wins.
+	local RECIPES = {
+		{result = "I01J", needs = {{"I01F", 3}, {"I01B", 1}}},
+		{result = "I01I", needs = {{"I01H", 2}, {"I01Z", 1}, {"I016", 1}}},
+		{result = "I01K", needs = {{"I01G", 2}, {"I01C", 1}}},
+		{result = "I01E", needs = {{"I01K", 2}, {"I01I", 1}, {"I01J", 1}, {"I00K", 1}, {"I022", 1}, {"I020", 1}}},
+		{result = "I01L", needs = {{"I016", 1}, {"I01I", 1}, {"I01J", 3}, {"I008", 1}, {"I01M", 1}}},
+		{result = "I01O", needs = {{"I018", 5}, {"I01I", 2}, {"I00F", 1}, {"I01N", 1}, {"I016", 1}}},
+		{result = "I01Q", needs = {{"I01V", 5}, {"I020", 2}, {"I01T", 1}, {"I00I", 1}}},
+		{result = "I01R", needs = {{"I01S", 1}, {"I01P", 2}, {"I020", 1}, {"I01U", 6}, {"I023", 1}}},
+		{result = "I021", needs = {{"I01A", 1}, {"I01K", 3}, {"I01V", 3}, {"I020", 1}, {"I009", 1}}},
+		{result = "I024", needs = {{"I025", 1}, {"I01J", 4}, {"I016", 3}, {"I020", 1}}},
+		{result = "I01V", needs = {{"I01U", 3}, {"I01D", 1}}},
+		{result = "I02B", needs = {{"I02S", 1}, {"I01K", 5}, {"I01I", 2}, {"I020", 2}, {"I023", 2}}},
+		{result = "I02M", needs = {{"I02V", 1}, {"I016", 5}, {"I01I", 5}, {"I020", 2}, {"I00B", 1}}},
+		{result = "I02O", needs = {{"I02T", 1}, {"I023", 2}, {"I01K", 3}, {"I020", 1}, {"I02U", 1}}},
+		{result = "I02N", needs = {{"I02R", 1}, {"I016", 3}, {"I01I", 4}, {"I020", 1}, {"I008", 1}}},
+		{result = "I027", needs = {{"I02W", 1}, {"I01J", 4}, {"I01I", 2}, {"I020", 2}, {"I00K", 1}, {"I01K", 2}}},
+		{result = "I028", needs = {{"I02X", 1}, {"I023", 3}, {"I01V", 1}, {"I020", 1}, {"I006", 1}, {"I01K", 3}}},
+		{result = "I026", needs = {{"I02Q", 1}, {"I01J", 3}, {"I016", 2}, {"I020", 1}, {"I00F", 1}}},
+	}
+
+	local function isRawcode(code)
+		return type(code) == "string" and code:match("^I%w%w%w$") ~= nil
+	end
+
+	local function needsKey(needs)
+		local parts = {}
+		for i = 1, #needs do
+			parts[i] = needs[i][1] .. "x" .. needs[i][2]
+		end
+		table.sort(parts)
+		return table.concat(parts, ",")
+	end
+
+	function Craft.compile(rows)
+		local list, byResult, byNeeds = {}, {}, {}
+		for i = 1, #rows do
+			local row = rows[i]
+			local name = "Craft: recipe " .. i .. " (" .. tostring(row.result) .. ")"
+			if not isRawcode(row.result) then
+				error(name .. ": result is not an item rawcode", 2)
+			end
+			if byResult[row.result] ~= nil then
+				error(name .. ": same result as recipe " .. byResult[row.result], 2)
+			end
+			byResult[row.result] = i
+			if type(row.needs) ~= "table" or #row.needs == 0 then
+				error(name .. ": no ingredients", 2)
+			end
+			local recipe = {index = i, code = row.result, result = FourCC(row.result), needs = {}, effect = row.effect or EFFECT}
+			local seen = {}
+			for j = 1, #row.needs do
+				local code, count = row.needs[j][1], row.needs[j][2]
+				if not isRawcode(code) then
+					error(name .. ": ingredient " .. tostring(code) .. " is not an item rawcode", 2)
+				end
+				if math.type(count) ~= "integer" or count < 1 then
+					error(name .. ": " .. code .. " count must be a positive integer", 2)
+				end
+				if seen[code] then
+					error(name .. ": " .. code .. " listed twice", 2)
+				end
+				seen[code] = true
+				recipe.needs[j] = {code = code, typeId = FourCC(code), count = count}
+			end
+			local key = needsKey(row.needs)
+			if byNeeds[key] ~= nil then
+				error(name .. ": same ingredients as recipe " .. byNeeds[key], 2)
+			end
+			byNeeds[key] = i
+			list[i] = recipe
+		end
+		-- A result that is (indirectly) its own ingredient would craft forever.
+		local state = {}
+		local function visit(code, path)
+			if state[code] == "done" then
+				return
+			end
+			if state[code] == "open" then
+				error("Craft: recipe cycle through " .. path, 3)
+			end
+			state[code] = "open"
+			local index = byResult[code]
+			if index ~= nil then
+				local needs = rows[index].needs
+				for j = 1, #needs do
+					visit(needs[j][1], path .. " <- " .. needs[j][1])
+				end
+			end
+			state[code] = "done"
+		end
+		for i = 1, #rows do
+			visit(rows[i].result, rows[i].result)
+		end
+		return list
+	end
+
+	local recipes = Craft.compile(RECIPES)
+	Craft.recipes = recipes
+
+	-- Slots are consumed in list order; an item with 0 charges counts as one.
+	function Craft.match(list, slots)
+		local held = {}
+		for i = 1, #slots do
+			local entry = slots[i]
+			held[entry.typeId] = (held[entry.typeId] or 0) + math.max(entry.charges, 1)
+		end
+		for i = 1, #list do
+			local recipe = list[i]
+			local complete = true
+			for j = 1, #recipe.needs do
+				local need = recipe.needs[j]
+				if (held[need.typeId] or 0) < need.count then
+					complete = false
+					break
+				end
+			end
+			if complete then
+				local plan = {}
+				for j = 1, #recipe.needs do
+					local need = recipe.needs[j]
+					local remaining = need.count
+					for k = 1, #slots do
+						if remaining == 0 then
+							break
+						end
+						local entry = slots[k]
+						if entry.typeId == need.typeId then
+							local units = math.max(entry.charges, 1)
+							local take = math.min(units, remaining)
+							plan[#plan + 1] = {slot = entry, take = take, remove = take == units}
+							remaining = remaining - take
+						end
+					end
+				end
+				return recipe, plan
+			end
+		end
+		return nil
+	end
+
+	local function collect(slots, unit, owner)
+		if unit == nil then
+			return
+		end
+		for slot = 0, bj_MAX_INVENTORY - 1 do
+			local item = UnitItemInSlot(unit, slot)
+			if item ~= nil then
+				slots[#slots + 1] = {typeId = GetItemTypeId(item), charges = GetItemCharges(item), owner = owner, slot = slot, item = item}
+			end
+		end
+	end
+
+	-- The hero and the pet craft together into the hero; any other unit crafts alone.
+	local function crafterOf(unit)
+		local pid = GetConvertedPlayerId(GetOwningPlayer(unit))
+		local hero, pet = udg_HeroPlayer[pid], udg_Pet[pid]
+		if hero ~= nil and (unit == hero or unit == pet) then
+			return hero, pet
+		end
+		return unit, nil
+	end
+
+	local function consume(plan)
+		for i = 1, #plan do
+			local step = plan[i]
+			local item = step.slot.item
+			if step.remove then
+				RemoveItem(item)
+			else
+				SetItemCharges(item, GetItemCharges(item) - step.take)
+			end
+		end
+	end
+
+	-- Each pass rescans the slots, so a craft nested in the result's pickup never leaves stale data behind.
+	function Craft.run(unit)
+		while true do
+			local hero, pet = crafterOf(unit)
+			local slots = {}
+			collect(slots, hero, "hero")
+			collect(slots, pet, "pet")
+			local recipe, plan = Craft.match(recipes, slots)
+			if recipe == nil then
+				return
+			end
+			consume(plan)
+			-- Created at the hero's feet, where it stays when the inventory is full.
+			local result = CreateItem(recipe.result, GetUnitX(hero), GetUnitY(hero))
+			Items.bind(result, GetOwningPlayer(hero))
+			UnitAddItem(hero, result)
+			DestroyEffect(AddSpecialEffectTarget(recipe.effect, hero, "origin"))
+		end
+	end
+
+	function Craft.unknownItems(list)
+		local unknown = {}
+		local checked = {}
+		local function probe(code, typeId)
+			if checked[code] then
+				return
+			end
+			checked[code] = true
+			local item = CreateItem(typeId, 0, 0)
+			if item == nil then
+				unknown[#unknown + 1] = code
+			else
+				RemoveItem(item)
+			end
+		end
+		for i = 1, #list do
+			probe(list[i].code, list[i].result)
+			for j = 1, #list[i].needs do
+				probe(list[i].needs[j].code, list[i].needs[j].typeId)
+			end
+		end
+		return unknown
+	end
+
+	function Craft.init()
+		local unknown = Craft.unknownItems(recipes)
+		if #unknown > 0 then
+			error("Craft: unknown item types " .. table.concat(unknown, ", "))
+		end
+	end
+end
 Items = {}
 
 do
@@ -15817,7 +15618,7 @@ do
 				end
 			end
 		end
-		ItemRecipe__Pickup(unit)
+		Craft.run(unit)
 		GoldCoin_OnPickup(unit, item)
 		notify(unit)
 	end
@@ -16936,6 +16737,7 @@ function InitCustomTriggers()
 	InitTrig_Bound_Setup()
 	Stats.init()
 	Items.init()
+	SafeCall(Craft.init)
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()
 	InitTrig_Respmob_start_game_pleer()
@@ -16948,8 +16750,6 @@ function InitCustomTriggers()
 	InitTrig_Resp_Wolfern()
 	InitTrig_Resp_Bernaoz()
 	InitTrig_Resp_Tarozulag()
-	InitTrig_Initialize_Recipes()
-	--Function not found: call InitTrig_Recipe_Engine()
 	InitTrig_Teleport_Init()
 	InitTrig_Teleport_Great_Forest_dialog()
 	InitTrig_Teleport_Great_Forest_move()
@@ -16993,8 +16793,6 @@ function RunInitializationTriggers()
 	ConditionalTriggerExecute(gg_trg_Exp_Init)
 	ConditionalTriggerExecute(gg_trg_Bound_Setup)
 	ConditionalTriggerExecute(gg_trg_Respmob_start)
-	ConditionalTriggerExecute(gg_trg_Initialize_Recipes)
-	ConditionalTriggerExecute(gg_trg_Recipe_Engine)
 	ConditionalTriggerExecute(gg_trg_Configuration)
 	ConditionalTriggerExecute(gg_trg_VKSetup)
 end

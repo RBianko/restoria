@@ -20,7 +20,7 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `equipment.lua` | Bound Setup (text colors, `udg_PlayerColor`) | init |
 | `item_stats.lua` | (Lua) `Stats.define` rows: item spell/heal power | data for `core/stats.lua` |
 | `creep_respawn.lua` | Respmob start/…/gametime, Resb RB Lisener | periodic 5 s, death |
-| `craft.lua` | Initialize Recipes, Recipe Engine (empty) | data for `libs/item_recipe.lua` |
+| `craft.lua` | `Craft` module (block 5) | replaced Initialize Recipes, Recipe Engine and `libs/item_recipe.lua` |
 | `teleport.lua` | Teleport Init + 4×(dialog, move) | enter rect, dialog click |
 | `damage_printer.lua` | Configuration; Lua `Damage.onAfter` handler | `Damage.onAfter` |
 | `skill_leveling.lua` | Update Hero Level Req, Level up spellbook used, Level up skill selected | hero level, item use, dialog |
@@ -28,8 +28,8 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 
 Init-time triggers run from `RunInitializationTriggers` (`main/trigger_init.lua:252-276`) in this order:
 IDBSetup, IDSetup, CodeGen_Init, Exp_Init, Bound_Setup,
-Respmob_start, Initialize_Recipes, Recipe_Engine (nil handle), Configuration, VKSetup.
-Teleport Init runs on a 0.00 s timer. `ItemSets.init()` (hides the set tooltip spellbooks, deindex hook), `Stats.init()` (deindex hook) and `Items.init()` (binding sweep timer) run from `InitCustomTriggers`.
+Respmob_start, Configuration, VKSetup.
+Teleport Init runs on a 0.00 s timer. `ItemSets.init()` (hides the set tooltip spellbooks, deindex hook), `Stats.init()` (deindex hook), `Items.init()` (binding sweep timer) and `SafeCall(Craft.init)` (recipe item types exist) run from `InitCustomTriggers`.
 
 ## Item pickup pipeline (`items.lua`, block 4)
 
@@ -46,7 +46,7 @@ Pickup, in order (a rejected item stops the chain: nothing later runs for it, an
 | 2 level | required hero level = item life (HP); `GetHeroLevel < life` → dropped, floating text `Required Level: N` | any unit (non-heroes have level 0) |
 | 3 slots | `EQUIPMENT_SLOTS` / `EQUIPMENT_RULES` tables (see Equipment) → dropped, `TRIGSTR_2758..2774` to the owner | only `udg_HeroPlayer[pid]` |
 | 4 hero class | `HERO_ONLY_ITEMS` (`I013` → `H00G` Druid) → dropped, `This item can only be equipped by Druid` to the owner | all but pets `U002` |
-| 5 craft | `ItemRecipe__Pickup(unit)` | any unit |
+| 5 craft | `Craft.run(unit)` (see Craft): the hero and the pet craft together into the hero | any unit |
 | 6 gold coin | `GoldCoin_OnPickup`: `I029` gives rand(10..15) + 2 × unit level gold | any unit |
 | 7 notify | `Stats.refresh(unit)`, `ItemSets.refresh(unit)`, then `Items.onChanged` handlers | any unit (stats and sets count only for the hero) |
 
@@ -196,18 +196,38 @@ defining an item twice or an unknown stat errors at load.
   point is not visible to any user player → Respmob life (remove corpse, create same type/owner/facing, set user data). `TriggerSleepAction(0.10)` per due slot.
 - Resb RB Lisener: boss death → new 240 s timer in `udg_RB_Resp_Timer[1..3]` (consumed by the boss Resp triggers, documented elsewhere).
 
-## Craft (`craft.lua` + `libs/item_recipe.lua`)
+## Craft (`craft.lua`, block 5)
 
-Data only: `udg_Recipe_ItemType_1..6[i]`, `udg_Recipe_ItemAmount_1..6[i]`, `udg_Recipe_ItemMade[i]`, `udg_Recipe_Effect`; 18 recipes.
-`ItemRecipe__Pickup(unit)` scans `i = 1..` until `ItemAmount_1[i] == 0`; `Items` calls it after validation on every accepted pickup
-(and when a picked charge stack merged). If the unit holds all ingredients, it removes them, binds the result to the crafter
-(`Items.bind`, before `UnitAddItem`) and adds it. Recipe Engine trigger is an empty stub (`craft.lua:256-261`).
+Data: the `RECIPES` table, one row per recipe `{result = "I01E", needs = {{"I01K", 2}, {"I01I", 1}, ...}, effect = optional}`
+(default effect `PolyMorphDoneGround`). `Craft.compile(rows)` validates at load and errors on: a result or ingredient that is not
+an `I???` rawcode, empty needs, a count that is not a positive integer, an ingredient listed twice, two recipes with the same
+result or the same needs, and recipe cycles (a result that is, directly or through other recipes, its own ingredient).
+`SafeCall(Craft.init)` from `InitCustomTriggers` probes every rawcode with `CreateItem` and errors on item types the map lacks.
+The compiled list is `Craft.recipes`.
+
+- **Who crafts**: `Craft.run(unit)`, called by the `Items` dispatcher after validation on every accepted pickup (and when a
+  picked charge stack merged). If `unit` is the player's hero (`udg_HeroPlayer[pid]`) or pet (`udg_Pet[pid]`), the
+  ingredients are the hero's 6 slots plus the pet's 6 slots (its open bag; closed bags never count) and the result goes to
+  the hero. Any other unit crafts alone from its own slots.
+- **Matching**: `Craft.match(recipes, slots)` is pure: `slots` is `{{typeId, charges, owner = "hero"/"pet", slot}, ...}`, an
+  item with 0 charges counts as one, charges of all stacks of a type add up. The first recipe in table order whose every need
+  is held wins (same order as the old arrays). It returns the recipe and a plan `{{slot, take, remove}, ...}` that consumes
+  hero slots before pet slots, in slot order, removing a stack when it is used up and lowering its charges otherwise.
+- **Craft**: ingredients are consumed first (`RemoveItem` fires their drops, so stats and sets of the hero or pet recompute),
+  then the result is created at the hero's feet, bound to the hero's owner (`Items.bind`) and given with `UnitAddItem`; when
+  the hero's inventory is full it stays on the ground at the hero's feet, still bound. The effect plays on the hero.
+- **Chaining**: the result's pickup goes through the dispatcher again, so a result that completes another recipe crafts it
+  (Steel → Warlord's Helmet). `Craft.run` then rescans the slots and repeats until no recipe matches, so nothing works from
+  stale data, and ingredients for two crafts give two results. Termination: every craft consumes ingredients and recipes are
+  acyclic.
+- Bag switches never craft (`Items.whileSwitchingBags`); ingredients brought into view by a switch count from the next pickup.
+- Tests: `tests/craft_test.lua` (validation, matcher, hero + pet flow with stubs), `autotest/tests/craft.lua`.
 
 | # | Result | Ingredients |
 |---|---|---|
 | 1-3, 11 | I01J Leather, I01I Cloth, I01K Steel, I01V Treated wood | resources + `[Recipe]` item (I01B, I01Z, I01C, I01D) |
 | 4 | I01E Warlord's Helmet | 2 I01K, I01I, I01J, I00K, I022, I020 |
-| 5-10 | I01L, I01O, I01Q, I01R, I021, I024 | see `craft.lua` |
+| 5-10 | I01L, I01O, I01Q, I01R, I021, I024 | see `RECIPES` in `craft.lua` |
 | 12-18 | I02B, I02M, I02O, I02N, I027, I028, I026 | each: one unique component (I02Q..I02X, I02S) + I020 + resources |
 
 ## Teleport (`teleport.lua`)
@@ -301,7 +321,7 @@ Other systems:
 19. `exp_gold.lua:64-75` — text tags are created inside a `GetLocalPlayer()` block. This is usually safe, but `bj_lastCreatedTextTag` then
     differs per client. `codegen.lua:241` local Preload/ClearSelection is the standard safe pattern.
 20. Every damage instance creates a global text tag (100-tag pool).
-    `main/trigger_init.lua:272` runs `ConditionalTriggerExecute(gg_trg_Recipe_Engine)` on a nil trigger.
+    ~~`main/trigger_init.lua:272` runs `ConditionalTriggerExecute(gg_trg_Recipe_Engine)` on a nil trigger~~ (block 5: removed).
 21. YDWE locals everywhere (`skill_leveling.lua`, hero spells) keep raising `ydl_localvar_step` by 3
     per run and never lower it. `GetHandleId(trigger) * step` passes 2^31 after roughly 700 runs. Hex keys
     `0x8…`-`0xF…` are > int32 in Lua. Hashtable keys stay consistent only if the runtime truncates Lua integers to int32 the same way on Save and Load (unverified).

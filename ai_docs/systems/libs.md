@@ -1,7 +1,7 @@
 # Core runtime and libraries
 
 Scope: `src/core/**`, `src/libs/**`. Original vJASS sources with author docs: `source/custom/*.j`
-(Inventory 205, Bag 206, FullInventory 207, ItemStack/ItemSplit config 209/210, ItemRecipe 258,
+(Inventory 205, Bag 206, FullInventory 207, ItemStack/ItemSplit config 209/210, ItemRecipe 258 (replaced by `systems/craft.lua`),
 OrderType 291, OrderIds 292, VectorT 293, UnitDex 294, Alloc 295, RegisterNativeEvent 296,
 RegisterPlayerUnitEvent 297, TimerUtils 298, Table 299, PlayerUtils 300). The PK framework
 (`libs/pk/*`) and YDWE helpers (`libs/ydwe/*`) have no vJASS source there;
@@ -25,7 +25,7 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
       dispatch triggers, then struct `onInit`s in this order: PlayerUtils, UnitDex, RegisterNativeEvent,
       IntegerVector Alloc, ItemSplit x2, ItemStack x2, ItemVector Alloc, InventoryData, OrderType,
       Inventory, UnitInventory, Bag, FullInventory.
-   4. Library initializers: `Ascii__onInit` (test_commands), `ItemRecipe__init`, `TimerUtils__init`,
+   4. Library initializers: `Ascii__onInit` (test_commands), `TimerUtils__init`,
       `YDTriggerSaveLoadSystem___Init` (YDLOC), `PK_MapInit`.
    5. `InitGlobals()` (udg_* defaults), `Events.init()`, `Damage.init()` (registers the damage engine on
       `EVENT_PLAYER_UNIT_DAMAGED`), `InitAtkDebugCommand()`, `InitCustomTriggers()`, `RunInitializationTriggers()`.
@@ -63,7 +63,6 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
 | `libs/order_type.lua` | `s__OrderType_Data[orderId-851900]` = INSTANT/QUEUE/... | FullInventory only | `s__OrderType_onInit` (0 s timer) |
 | `libs/timer_utils.lua` | Vexorian TimerUtils (hashtable flavour, 256 pooled timers) | FullInventory only | `TimerUtils__init` |
 | `libs/player_utils.lua` | `User` struct, `FORCE_PLAYING`, player colours | nobody outside the lib | struct onInit |
-| `libs/item_recipe.lua` | Combine items on pickup from `udg_Recipe_*` arrays | recipes filled in `systems/craft.lua`; ownership in `udg_IB_Hashtable` (`systems/equipment.lua`) | `ItemRecipe__init` |
 | `libs/inventory/inventory.lua` | Multi-inventory storage, item stacking/splitting | `systems/save_load/triggers.lua` (inlined) | struct onInits |
 | `libs/inventory/bag.lua` | Bag ability `A04Y` cycles stored inventories | `heroes/pick.lua` (`s__Bag_setBagAmount(udg_DPet, 2)`), `systems/save_load/triggers.lua` | `s__Bag_onInit` |
 | `libs/inventory/full_inventory.lua` | Walk to and pick up item when inventory is full | nobody directly | `s__FullInventory_onInit` |
@@ -186,13 +185,9 @@ unit the player selected (`PK_TestCommandsUnit[pid]`).
 - `Inventory__pickup_enabled_p / drop_enabled_p / order_enabled_p` are re-entrancy switches; set them
   false around scripted `UnitAddItem`/`UnitRemoveItem`.
 
-### TimerUtils, PlayerUtils, ItemRecipe, OrderType
+### TimerUtils, PlayerUtils, OrderType
 - `NewTimerEx(data)` / `ReleaseTimer(t)` / `GetTimerData(t)`; data in `TimerUtils__ht[0][handleId]`.
 - PlayerUtils builds `FORCE_PLAYING` and the `s__User_*` linked list for players 0..11; unused by map code.
-- ItemRecipe: `ItemRecipe__Pickup(unit)`, called by the `Items` dispatcher after validation, scans
-  `udg_Recipe_ItemType_1..6[i]` / `udg_Recipe_ItemAmount_1..6[i]` until `udg_Recipe_ItemAmount_1[i] == 0`; on match
-  removes ingredients, creates `udg_Recipe_ItemMade[i]` in a local, binds it to the crafter (`Items.bind`) and adds it.
-  It no longer has a trigger of its own (`ItemRecipe__init` removed).
 - OrderType: `s__OrderType_Data[orderId - 851900]` classifies orders; FullInventory ignores INSTANT
   orders and treats QUEUE specially.
 
@@ -222,6 +217,8 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | `BlzSetUnitIntegerField(u, UNIT_IF_DEFENSE_TYPE, n)` | Works; `n` follows the misc-data order (4 normal, 5 hero, 6 divine). |
 | `UnitAddAbility` / `UnitRemoveAbility` with an id an item already gives (I01Q has A02V)? | Block 6, `sets_fact_item_ability_overlap`: item first → `UnitAddAbility` returns false (bonus stays 15), and `UnitRemoveAbility` returns true and strips the item's copy (bonus 0 while the item is still held). Unit first → picking up the item adds a second copy (bonus 30, two entries); `UnitRemoveAbility` removes one copy. Only remove abilities you added. |
 | Is an item the same Lua object everywhere? | Yes (block 4, `items_object_identity`): `rawequal(GetManipulatedItem(), it)` and `rawequal(UnitItemInSlot(u, 0), it)` for an item from `CreateItem`, so tables keyed by the item object work. Never use weak keys for them: an item lying on the ground has no other Lua reference. |
+| `CreateItem` with an item type the map lacks? | Returns nil (block 5, `craft_unknown_item_probe`: `IZZZ`), so `Craft.init` probes recipe rawcodes with it. |
+| `UnitAddItem` with a full inventory? | The item is not added and stays where it was (block 5, `craft_full_hero_drops_result`: the craft result created at the hero's feet stays there). |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses

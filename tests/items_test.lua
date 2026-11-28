@@ -81,7 +81,7 @@ function DisplayTimedTextToPlayer(p, x, y, d, text) record("msg:" .. text) end
 function DisplayTextToPlayer(p, x, y, text) record("msg:" .. text) end
 
 local recipe = nil
-function ItemRecipe__Pickup(u) record("craft"); if recipe then recipe(u) end end
+Craft = {run = function(u) record("craft"); if recipe then recipe(u) end end}
 function GoldCoin_OnPickup(u, it) record("gold") end
 Stats = {refresh = function(u, leaving) record("stats" .. (leaving and "-" .. leaving.code or "")) end}
 ItemSets = {refresh = function(u, leaving) record("sets" .. (leaving and "-" .. leaving.code or "")) end}

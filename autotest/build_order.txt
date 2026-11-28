@@ -5,6 +5,7 @@ tests/core_events.lua
 tests/damage.lua
 tests/engine_facts.lua
 tests/items.lua
+tests/craft.lua
 tests/stats.lua
 tests/item_sets.lua
 tests/heal.lua

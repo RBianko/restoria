@@ -1,6 +1,6 @@
 # Handoff: status and next steps
 
-Last updated 2026-11-28, Windows session (roadmap block 10). Read this first, then `CLAUDE.md` and `architecture.md`.
+Last updated 2026-11-28, Windows session (roadmap block 5). Read this first, then `CLAUDE.md` and `architecture.md`.
 
 ## Where things stand
 - Branch `lua-convert` holds all the work; `main` still has the untouched original map plus the extracted `map/` folder. Merge `lua-convert` into `main` once a test build passes in game.
@@ -55,6 +55,7 @@ Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in th
 - Block 6 (Item sets) done: `ItemSets` (`systems/item_sets.lua`) data rows replace Wietlol ISS; tiers are recomputed from distinct set item types on the hero's slots by the `Items` dispatcher after `Stats.refresh` (cumulative tiers, shared A02V held while any set grants it, pets and duplicates do not count); `Items.refresh(unit)` re-notifies after the profession swap. New engine fact in `libs.md`: `UnitRemoveAbility` strips an item's copy of the same ability. wc3-forge recipe for new sets in `systems/game_systems.md`. Open owner question: Huntress 2 pc bonus A02V is the same ability I01Q (a Huntress piece) carries, so with I01Q among the pieces the bonus does not stack (+15, not +30), as before. Next: block 3 (heals) or 5 (craft).
 - Block 10 (Leak cleanup) done: pet, pick, hero respawn, creep respawn, quests, Vulfern/Bernaoz/Taro'zulag/Amatista/Noaru, teleport and vote kick use coordinates, local groups/forces and destroyed effects; helpers `TeleportPlayerHeroes` (`systems/teleport.lua`) and `QuestPlayerForce` / `QuestMessageAllies` / `DisplayTextToAllies` (`quests/setup.lua`). Behaviour bugs found but left open are in `backlog.md`. Ovo is untouched. Next: block 3 (heals) or 5 (craft).
 - Block 3 (Heals) done: `Heal.apply` (`core/heal.lua`) applies the source's heal power, caps at max life, prints a green `+N` of the healed amount and returns it; High Elf A000, A016, A01K (now `Spells.register`), pet potion, Amatista life steal and Noaru +500 use it; the Bribe heal printer, `udg_NextHeal*`, `gg_trg_Heal_Unit` and `YDHT` are gone. Only scripted heals print (owner). A016/A01K now get heal power. Last `--fast` run: 71/71 pass, no Lua errors. Next: block 5 (craft, pet's open bag counts) or 7 (professions).
+- Block 5 (Craft) done: `Craft` (`systems/craft.lua`) replaces `libs/item_recipe.lua` and the `udg_Recipe_*` fill trigger; `RECIPES` rows (same 18 recipes) are validated at load and probed with `CreateItem` at init; the pure `Craft.match` matcher counts charges over the hero's slots plus the pet's open bag (owner decision), the result goes to the hero bound to its owner (at its feet when the hero is full), and `Craft.run` rescans after every craft, so chained recipes never use stale data. Pet pickups now craft into the hero. Last `--fast` run: 77/77 pass, no Lua errors. Next: block 7 (professions).
 - In this PowerShell session Lua was not on PATH; prepend `$env:LOCALAPPDATA\Programs\Lua\bin` if `build.py` says `luac not found`. `autotest.py run` defaults to `--timeout 900`.
 
 ## Next steps (older list, superseded by the roadmap where they overlap)
