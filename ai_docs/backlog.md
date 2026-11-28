@@ -6,6 +6,8 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 Every bug from the first pass is fixed (see below). The "Suspicious code" sections of `systems/*.md` were written before these fixes and also list minor leaks (locations, effects, groups) and smells that are still open; check them against the code before acting.
 
 ## Decisions for the owner
+Both items below were decided on 2026-11-28 and are scheduled in `roadmap.md` (heal numbers ON: block 3; Padshii deleted, MagTmi/Volwebnica become the Warlock/Enchantress professions: block 7).
+
 - Heal printer (`systems/heal_printer.lua`, floating heal numbers) was never switched on in the original: `Heal Configuration` has no event and is not run at init, and its damage adjust triggers are disabled and listen to Bribe's GUI damage engine variables instead of the PK engine. Enabling it means bridging it to UnitDex and PK damage events and accepting a 0.05 s loop over all units.
 
 - Padshii (Fallen, `H000`), MagTmi (`A01K`) and Volwebnica (`A016`) skills are not obtainable by any unit, item or script, and Padshii's on-hit logic waits on `udg_GDD_Event`, which nothing sets. Looks like unfinished heroes: finish or delete.

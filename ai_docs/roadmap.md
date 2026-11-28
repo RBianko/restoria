@@ -1,0 +1,176 @@
+# Roadmap: core systems before new content
+
+Agreed with the owner on 2026-11-28. Goal: rewrite the systems new content builds on (damage, stats, heals, inventory, craft, sets, professions, skill books, save/load) as readable, tested Lua, so new skills, items, sets and professions are data entries, not new triggers. One block per session; tick it off here, update `handoff.md`, keep the system docs current.
+
+Status legend: `[ ]` open, `[~]` in progress, `[x]` done.
+
+## Principles (apply to every block)
+- **Rewrite a system when a block touches it, never "as we go" elsewhere.** `src/generated/` (preplaced units, regions, items, init globals) stays machine output.
+- **Style.** One module table per system (`Damage`, `Stats`, `Heal`, `Professions`...), `local` everything else, data in tables (`Recipes = { {result = "I01E", needs = {...}} }`), plain `for` loops, closures instead of YDLOC "locals", no new `udg_*` or `gg_trg_*` for Lua-only code. WC3 native names stay as they are (that is the engine API).
+- **State keyed by the Lua object**, e.g. `stats[unit]`, cleared on UnitDex deindex. No new hashtables keyed by `GetHandleId`.
+- **Recompute, don't add/subtract.** Derived values (spell power, set tiers) are recomputed from what the unit holds now, so no drift from missed or doubled events.
+- **One owner per event.** A single item pickup/drop dispatcher calls systems in a defined order instead of 10 independent triggers.
+- **Multiplayer.** No `GetLocalPlayer` branches that change game state; per-player UI state (dialogs) lives in per-player tables; no `pairs` where order matters.
+- **Tests.** Pure logic gets plain-Lua tests in `tests/`; engine behaviour gets an in-game autotest in `autotest/tests/`. A block is done when its tests pass, `--fast` autotests pass, and the docs are updated.
+
+## Order
+| # | Block | Est. | Depends on |
+|---|---|---|---|
+| 0 | Foundation: style guide, core APIs, engine facts | 1 session | — |
+| 1 | Damage and attribute damage | 1–2 | 0 |
+| 2 | Spell power and heal power (`Stats`) | 1 | 0, 4a |
+| 3 | Heals and floating heal numbers | 1 | 1, 2 |
+| 4 | Inventory, pickup pipeline, equipment | 2 | 0 |
+| 5 | Craft | 1 | 4 |
+| 6 | Item sets | 1–2 | 4 |
+| 7 | Professions (incl. Warlock, Enchantress; delete Padshii) | 2 | 1, 2, 9a |
+| 8 | Skill books and dialogs | 1 | 7 |
+| 9 | Save/load v2 (profession, ability levels) | 1 | 7, 8 |
+| 10 | Leak cleanup in untouched systems | per system | — |
+
+Blocks 4a (dispatcher only) and 9a (format design only) are small slices pulled forward where noted.
+
+---
+
+## [ ] 0. Foundation
+- Write `ai_docs/style.md`: the principles above with a before/after example (Stunning Strike).
+- Core modules in `src/core/`:
+  - `Events.onUnit(event, handler)` / `Events.onPlayerChat(...)`: one registration point, pcall-guarded.
+  - `Spells.register(abilityId, function(caster, target, level, x, y) ... end)` on `SPELL_EFFECT`.
+  - Thin facades to fill in blocks 1–3: `Damage`, `Heal`, `Stats`.
+- Autotests that settle the engine facts the surveys could not verify (results go into `systems/libs.md`, "Lua runtime facts"):
+  - does `RemoveItem` fire `EVENT_PLAYER_UNIT_DROP_ITEM`? does `RemoveUnit` fire drop/death?
+  - do triggers on the same event fire in registration order?
+  - `GetTriggerEventId() == EVENT_...` equality in Lua;
+  - are handle ids recycled after `RemoveUnit` / `RemoveItem`?
+  - do `IsUnitInGroup(u, nil)`, `GroupAddUnit(nil, u)`, `TimerStart(nil, ...)` throw?
+  - does `BlzGetUnitAbilityByIndex` list item abilities? does `BlzGetUnitArmor` include bonus armor?
+- Fix stale doc lines: `backlog.md` heal printer line (Heal Configuration does run at init), `game_systems.md` pickup order (recipe runs 2nd, not last) and `libs/unit_event.lua` mention, `libs.md` Suspicious 1 and 6 (fixed).
+
+## [ ] 1. Damage and attribute damage
+Today (`libs/pk/damage_engine.lua`, `core/hero_stats.lua`): PK engine with spell detection through `pa17`, type strings `"physical"`/`"elemental"`, nested-damage stack.
+- Problems:
+  - the engine boots only because the damage printer's no-op trigger calls `PK_DE_DamageEvent`; deleting it kills all damage events;
+  - `antiRecursion = true` can lock the engine forever (flag cleared only when the modifier event fires);
+  - AOE/level tracking uses a group and timer that are never created (nil);
+  - attribute damage hardcodes 0.5 instead of the map constant;
+  - lots of dead state.
+- Do:
+  - `Damage.deal(source, target, amount, kind)` with `kind` = `Damage.PHYSICAL` / `Damage.ELEMENTAL` (/ future kinds);
+  - `Damage.onBefore(handler)` (may modify the amount) and `Damage.onAfter(handler)` with an event object `{source, target, amount, kind, isSpell, isAttack}` instead of globals;
+  - explicit engine init from `main`;
+  - drop the recursion lock in favour of a depth guard;
+  - remove the AOE/level machinery unless a consumer appears;
+  - attribute damage helpers in one place (`Stats.attackDamage(unit)`);
+  - port the 5 spells and the damage printer to the new API.
+- Tests:
+  - in game: physical vs elemental amounts against armor types (map constants: NORMAL ×0.85/×0.75 on armor 5/6, MELEE ×0.90 on armor 5);
+  - nested damage (damage inside `onBefore`) restores the outer event;
+  - normal attack sets `isAttack`;
+  - printer shows the final amount;
+  - existing spell formula tests.
+
+## [ ] 2. Spell power and heal power (`Stats`)
+Today (`systems/spell_power.lua`): item-only values in `YDHT[itemType]`, added/subtracted on pickup/drop into `YDHT[handleId]`.
+- Problems:
+  - drift when a recipe or stack `RemoveItem`s an item inside the pickup event (for example recipe 13 consumes I00B, heal power .10);
+  - closed pet bags and the pet count via re-fired drop/pickup;
+  - rows never flushed (stale on recycled handles).
+- Do:
+  - `Stats.define(itemId, {spellPower = .10, healPower = .05, ...})` data table;
+  - `Stats.get(unit, "spellPower")` recomputed from the unit's 6 slots (plus future ability/set sources) when the dispatcher reports an inventory change;
+  - only the hero counts;
+  - cleared on deindex.
+- Tests (in game): pick up/drop, duplicates, bag switch on the pet, profession swap, load, recipe consuming an SP item.
+
+## [ ] 3. Heals and floating heal numbers (owner: ON)
+Today (`systems/heal_printer.lua`, Bribe Heal Event): automatic detection is dead (depends on removed GUI Unit Event); the explicit `Heal Unit` path works but mixes indexers; adjust triggers listen to the Bribe damage engine nobody runs.
+- Do:
+  - `Heal.apply(source, target, amount)` applies heal power, heals, and prints a green `+N`;
+  - route every explicit heal through it: High Elf heal, Magic of Light, Deception of Death, pet potions, Amatista life steal, Noaru +500; not boss resets or pet HP sync;
+  - drop the 0.05 s polling loop.
+- Owner decision inside this block: show regen/potion heals from object data (needs polling) or only scripted heals.
+- Tests (in game): heal amount with heal power, overheal capped at max life, text tag created, no number for boss resets.
+
+## [ ] 4. Inventory, pickup pipeline, equipment
+Today:
+- `libs/inventory/*` (Inventory/Bag/FullInventory, keyed by UnitDex id and handle ids);
+- bag switching drops and re-adds all items, which re-fires every pickup/drop system;
+- 10 independent pickup triggers (recipe, gold coin, sets, bound, item level, classes, hero classes, spell power, heal power);
+- bound items in `udg_IB_Hashtable[handleId]`, never flushed.
+- Do:
+  - **4a (pulled forward):** a single `Items.onChanged(unit)` dispatcher with an explicit order (validate: bound → level → class → hero class; then craft; then derived stats and sets), suppressed during bag switches;
+  - item binding as `boundTo[item]`, cleared on item removal;
+  - equipment slot rules as a data table;
+  - document and test bag behaviour;
+  - keep the Inventory library unless its tests fail.
+- Tests (in game): each validation rejects with its message, bag switch fires nothing, stacking limits, bound item refused for another player, pet carries items the hero cannot equip.
+
+## [ ] 5. Craft
+Today: 18 recipes in parallel `udg_Recipe_*` arrays (max 6 ingredient types, must fit the 6 hero slots, gaps silently stop the scan); a nested craft binds the wrong result (shared `udg_IB_Item`).
+- Do:
+  - `Recipes` data table (`{result, needs = {{"I01K", 2}, ...}, effect}`) validated at init (unknown rawcodes, duplicates);
+  - matching as a pure function over a slot list, so it is unit-testable;
+  - craft runs from the dispatcher after validation;
+  - bind the result to the crafter;
+  - decide whether open pet bag ingredients count (owner).
+- Tests: plain-Lua matcher tests (charges, duplicates, partial, exact-6), in-game craft of one recipe with binding.
+
+## [ ] 6. Item sets
+Today (`systems/item_sets.lua`, Wietlol ISS):
+- sets defined by GUI param blocks;
+- piece count per pickup event, so duplicates and the pet count;
+- cumulative tier abilities;
+- asymmetric buff keys;
+- Bandit and Huntress share A02V;
+- counts keyed by handle id.
+- Do:
+  - `ItemSets` data table (`{name, items = {...}, tiers = {[2] = "A02V", [3] = "A03L"}, tooltip}`);
+  - tier recomputed from distinct equipped types on the hero;
+  - abilities set to exactly the current tier;
+  - a wc3-forge recipe (documented in `systems/game_systems.md`) to create a new set's tooltip and bonus abilities;
+  - fix shared-ability handling.
+- Tests (in game): 1/2/3 pieces give exactly the listed abilities, duplicates do not count, unequip steps down, two sets sharing a bonus ability.
+
+## [ ] 7. Professions
+Today: only Orc can take a profession (Berserk, Shaman via `Proff 1 Setup/Get`); 10 legacy per-profession triggers are disabled and grant no skills; tier-1 profession units have empty `uhab`; books come from the Pedestal of Knowledge shop `n00M`, ground items and boss drops; mentors have no logic; a gallery of tier-2/3 heroes exists (Player 8, y ≈ -26600..-27095) with no code.
+- Do:
+  - `Professions` data table:
+    - `{id, tier, from = {"H001"}, to = "H00J", book = "I003", rect = gg_rct_..., minLevel = 10, skills = {"A01I", "A01J", "A01K"}}`;
+    - one flow: check level, base type and book → swap the hero, keeping XP, items, pet and spell stats → grant skills;
+    - multi-tier ready (tier 2 from a tier-1 profession).
+  - Enable **Warlock** (H00J: Curse A01I, Magic of Darkness A01J, Deception of Death A01K) and **Enchantress** (H00E: Magic of Light A016, Stream of Light A01O, Magical Gift A01P) next to Berserk and Shaman. Port their triggers (A01K heal, A016 heal/damage) to `Spells.register` and align with tooltips (A016 damage branch, A01K 75 vs 50 + 25×lvl).
+  - **Delete Padshii** (owner: unfinished):
+    - code: `heroes/skills/padshii.lua`, its build/init lines, `udg_Skill_padshii*`, handle vars;
+    - the preplaced H000 via wc3-forge;
+    - object data H000, A04J/A04K/A04M/A04N/A04U/A04O–A04S/A04C, buffs B01C–B01E (check A04L, B01B first).
+  - Skill requirement R000 (A012/A01R need 12, A00V/A017 need 15) stays or moves into the data table (owner).
+- Tests (in game): each enabled profession from its base hero with its book (skills granted, XP and items kept, pet follows), wrong base, missing book, below level 10.
+
+## [ ] 8. Skill books and dialogs
+Today (`systems/skill_leveling.lua`): one dialog shared by all players (another player's book wipes it), raises the level on every hero of the player, candidate list = the 6 Orc skills from `udg_SaveLoad_Abilities`, unmatched click falls back to A02S, at most 8 buttons, levels never saved.
+- Do:
+  - per-player dialog state;
+  - candidates from the hero's profession skill list where `level == book tier - 1` and within the max level;
+  - level only the unit that used the book;
+  - refund the book on cancel or when nothing qualifies;
+  - record levels for save (block 9).
+- Owner questions before starting:
+  - Should books stay dialogs, or one book per skill?
+  - Profession tooltips say "grows every 5 levels": should skills auto-level with hero level instead of, or besides, books?
+- Tests (in game): two players use books at the same time, cancel refunds, max level respected, only the user's hero changes.
+
+## [ ] 9. Save/load v2
+Today: saves hero type, level, XP, gold, 6 + 21 item slots. A loaded Berserk/Shaman has **no profession skills**; ability levels (books, base skills) are lost.
+- Do:
+  - format version 2: profession id plus a list of (ability index, level) for the hero's skills, from the profession data (append-only ability table like `ITEM_TYPES`);
+  - load grants the skills and sets levels immediately;
+  - learned base-skill points: decide whether to save learned levels too (owner, default yes).
+  - **9a (pulled into block 7):** agree the format so professions store what save needs.
+- Tests: plain-Lua codec/format tests (v1 codes rejected with a clear message or migrated), in-game save → load of a Warlock with leveled skills.
+
+## [ ] 10. Leak cleanup in untouched systems
+From the "Suspicious code" sections of `systems/*.md`: leaked locations/rects/groups/effects in pet, pick, respawn, quests, bosses, teleport, vote kick. Fix a system at a time, replacing YDLOC locals with Lua locals, `--fast` autotests after each.
+
+## Owner decisions log
+- 2026-11-28: heal numbers ON; delete Padshii; Warlock and Enchantress are the finished first professions; release and `DEV_MODE` later; Taro'zulag phase 1 at 90 % max HP.

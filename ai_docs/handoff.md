@@ -46,7 +46,10 @@ Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in th
 - After `map_save_as`, re-open the `map/` folder in wc3-forge, otherwise later edits go into the `.w3x`.
 - No handles at script root; no `pairs` over tables whose order affects game state.
 
-## Next steps
+## Plan
+`ai_docs/roadmap.md` is the agreed plan (core systems rewrite before new content), one block per session. Start the next session there.
+
+## Next steps (older list, superseded by the roadmap where they overlap)
 1. Run the checks above, fix what breaks, merge `lua-convert` into `main`.
 2. Owner decisions in `backlog.md`: heal printer on or off; finish or delete the Padshii / MagTmi / Volwebnica heroes.
 3. Clean the remaining minor leaks listed in the "Suspicious code" sections of `systems/*.md`, system by system, replacing YDLOC hashtable "locals" with plain Lua locals as each system is touched.
