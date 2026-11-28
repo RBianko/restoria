@@ -45,7 +45,7 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
 | `core/spells.lua` | `Spells.register(abilityId, fn(caster, target, level, x, y))`, one `SPELL_EFFECT` handler, lookup by ability id | `heroes/spells/*.lua` | via `Events` |
 | `core/damage.lua` | Damage engine: `Damage.deal`, `Damage.onBefore`, `Damage.onAfter` (see below) | `heroes/spells/*.lua`, `systems/damage_printer.lua` | `Damage.init()` in main |
 | `core/stats.lua` | `Stats.define/get/refresh/addSource` (spell/heal power recomputed from the hero's slots), `Stats.attackDamage`, `Stats.attackBonus`, `Stats.primaryAttributeDamage` | `heroes/spells/*.lua`, `commands/atk_debug.lua`, `systems/items.lua`, `systems/item_stats.lua` | `Stats.init()` (deindex hook) |
-| `core/heal.lua` | `Heal.apply(source, target, amount)`: amount x (1 + source heal power), capped at max life, green `+N` text tag, returns the healed amount | `heroes/spells/high_elf.lua`, `heroes/skills/{magtmi,volwebnica}.lua`, `heroes/pet.lua`, `bosses/{amatista,sovuh}.lua` | none |
+| `core/heal.lua` | `Heal.apply(source, target, amount)`: amount x (1 + source heal power), capped at max life, green `+N` text tag, returns the healed amount | `heroes/spells/{high_elf,warlock,enchantress}.lua`, `heroes/pet.lua`, `bosses/{amatista,sovuh}.lua` | none |
 | `libs/ydwe/save_load_system.lua` | `YDLOC` hashtable + `YDTRIGGER_SET_<type>(ht, parent, key, h)` | `_item`: `heroes/professions.lua`; `_button`: `systems/skill_leveling.lua` | `YDTriggerSaveLoadSystem___Init` |
 | `libs/ydwe/null_helpers.lua` | YDWE "...Null" force/group/multiboard helpers, `YDWETriggerRegisterEnter/LeaveRectSimpleNull` | 202 call sites in quests/*, bosses/*, systems/*, commands/*, game/*, heroes/* | none |
 | `libs/ydwe/null_helpers_all.lua` | `...AllNull` wrappers | nobody (dead) | none |
@@ -81,7 +81,7 @@ Watched globals and who sets them:
 | Global | Values that fire | Set by | Watched by |
 |---|---|---|---|
 | `UnitDex__E` | 0 index, 1 deindex | `libs/unit_dex.lua` | nobody (`TriggerRegisterUnitIndexEvent` unused) |
-| `udg_GDD_Event` | 1 / 0 | **nobody** (only `InitGlobals`) | `heroes/skills/padshii.lua` |
+| `udg_GDD_Event` | 1 / 0 | **nobody** (only `InitGlobals`) | nobody since Padshii was deleted (block 7) |
 
 `udg_UnitIndexEvent`, `udg_DeathEvent`, `udg_DamageEvent`, `udg_AfterDamageEvent` lost their last watchers with the heal printer (block 3); only their declarations remain.
 
@@ -141,7 +141,7 @@ abilities it added to every unit are gone; the two ability objects stay in the o
   attribute bonus (verified: H001 object base 5, STR 12, native returns 11; attacks hit 212–214 with `ratc`).
 - `Stats.attackBonus(u)` sums `ABILITY_ILF_ATTACK_BONUS` only over abilities in its whitelist: the stock
   Item Damage Bonus abilities (`AItg` family) and the map's custom abilities based on `AItg`/`AItc`
-  (`A01V A02K A02V A02W A03J A03K A04O A04S A05K`). **A new custom attack-bonus ability must be added there.**
+  (`A01V A02K A02V A02W A03J A03K A05K`; Padshii's A04O/A04S dropped in block 7). **A new custom attack-bonus ability must be added there.**
   The CSS `ZxB*` abilities are not listed (CSS is unused).
 - `Stats.primaryAttributeDamage(u)` = primary attribute × `Stats.PRIMARY_ATTRIBUTE_DAMAGE` (0.5, mirrors
   `StrAttackBonus` in `war3mapMisc.txt`); informational only (shown by `-atk`).
@@ -219,6 +219,9 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | Is an item the same Lua object everywhere? | Yes (block 4, `items_object_identity`): `rawequal(GetManipulatedItem(), it)` and `rawequal(UnitItemInSlot(u, 0), it)` for an item from `CreateItem`, so tables keyed by the item object work. Never use weak keys for them: an item lying on the ground has no other Lua reference. |
 | `CreateItem` with an item type the map lacks? | Returns nil (block 5, `craft_unknown_item_probe`: `IZZZ`), so `Craft.init` probes recipe rawcodes with it. |
 | `UnitAddItem` with a full inventory? | The item is not added and stays where it was (block 5, `craft_full_hero_drops_result`: the craft result created at the hero's feet stays there). |
+| `SetHeroLevel` fires `EVENT_PLAYER_HERO_LEVEL`? | Yes, synchronously (block 7, `profession_skill_level_requirements`: a skill unlocked by the level handler is there right after `SetHeroLevel(hero, 12)`). |
+| Death Coil (`ACdc`, A01K) damage to a living enemy? | Half its "amount" field: Udc1 150 dealt 75 to a footman (block 7, `profession_warlock_a01k_cast`). |
+| Village spawn area regeneration | Units near `gg_rct_HeroSpawn1stVillage` regenerate about 200 HP/s (even Neutral Aggressive ones); measure spell damage elsewhere (the autotests use `gg_rct________________098`). |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses
@@ -281,7 +284,7 @@ Inherited = same in the original `war3map.j`. Not fixed.
    2^31 after roughly 700 runs of one trigger (the damage printer used to run per hit; it no longer uses YDLOC). JASS wrapped
    int32; Lua uses 64-bit integers and how natives narrow them is unverified.
 9. **Dead systems still initialised**: ~~the heal printer's `udg_UnitIndexEvent`/`udg_DeathEvent`/`udg_DamageEvent` watchers~~
-   (block 3: deleted); the `udg_GDD_Event` watchers (Padshii) are dead. CSS API is never called but
+   (block 3: deleted); ~~the `udg_GDD_Event` watchers (Padshii)~~ (block 7: deleted). CSS API is never called but
    `PK_MapInit:130-147` preloads 341 abilities. `null_helpers_all.lua`, `alloc.lua`,
    `library_trigger_stubs.lua`, PlayerUtils, `RegisterPlayerUnitEventForPlayer`,
    `GetNativeEventTrigger`, UnitDex public API are unused.

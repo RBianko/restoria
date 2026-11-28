@@ -53,8 +53,8 @@ Pickup, in order (a rejected item stops the chain: nothing later runs for it, an
 Steps 1–4 are skipped for an item that is no longer held (merged into a stack); craft still runs because charges changed.
 Drop: notify with the dropped item as `leaving` (`Stats.refresh(unit, item)`, `ItemSets.refresh(unit, item)`: the item is
 still in its slot during the drop event). Spell/heal power and set bonuses are recomputed from the slots on every
-notification, so they cannot drift. `Items.refresh(unit)` runs the same notification on demand: `Proff 1 Get` calls it
-after assigning the new hero, because the items were moved onto that unit before it became `udg_HeroPlayer`.
+notification, so they cannot drift. `Items.refresh(unit)` runs the same notification on demand: `Professions.swap` calls it
+after moving the items, so the new hero's stats and set tiers are recomputed once more after the old hero is gone.
 
 Shop purchase (`EVENT_PLAYER_UNIT_SELL_ITEM`) binds the sold item to the buyer.
 
@@ -111,7 +111,7 @@ validated at load (one buff per piece count, an item in one set only, unique too
 - Tests: `tests/item_sets_test.lua`, `autotest/tests/item_sets.lua`.
 
 ### Adding a set (wc3-forge recipe)
-Wrap the MCP edits in `history_begin_group` / `history_end_group`, then `map_save`. Look up column names with
+**Blocked on the current Windows wc3-forge (v1.0.7, block 7):** it has no object metadata (`objects_*_fields_meta` returns `[]`, `set_field` fails with "unknown field ... not in AbilityMetaData.slk") and any `map_save` after an object edit rewrites every real/string field of `w3a`/`w3u`/`w3h` with a type guessed from the value (`4096.0` becomes an integer, a name `"12"` an integer). Do not save object edits until that is fixed; check with a typed dump of the file. Wrap the MCP edits in `history_begin_group` / `history_end_group`, then `map_save`. Look up column names with
 `objects_abilities_fields_meta` / `objects_buffs_fields_meta`; check the result with `objects_abilities_get`
 (or dump `war3map.w3a`, the get tool may return no fields for custom objects).
 1. Bonus abilities: `objects_abilities_create_custom` from an item bonus base (`AItc` attack, `AIx4` attributes, `AId5`
@@ -136,6 +136,13 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 - Save binds every saved item to the saving player (`Items.bind`, see Equipment) and writes the code to `RestoriaORPG\<name>  <hero> (<level>).txt` for that player only.
 - Load validates ranges (level 1–125, gold ≤ 1,000,000, charges ≤ 1000, known hero/item numbers, exact length), removes the player's units and the ground items bound to them, creates the hero at `LoadingAreaRed*` and levels it one level at a time (so level-up triggers fire) before restoring XP, creates the pet `U002` at hero level + 5 with 2 bags, sets gold, and drops the saved items, bound to the player, at the hero and pet spots.
 - Not saved: skill levels, stats from tomes, quest progress, professions beyond the hero type.
+
+### Format version 2 (agreed in block 7 as slice 9a; implemented in block 9)
+- Values: `2, hero number, level, XP, gold, skill count n, skill level 1..n`, then the 6 + 21 item slots exactly as in v1.
+- The profession is not stored separately: the hero number already names it (`HERO_TYPES` holds every profession hero) and `Professions.of(heroTypeId)` returns its row. The skill list is that row's `skills` in table order (append only); for a base hero it is its learnable `uhab` skills from a new append-only `BASE_SKILLS` table next to `PROFESSIONS` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003).
+- A level is 0 (not learned, or still locked by its level requirement) up to the ability's level count (`BlzGetAbilityIntegerField(..., ABILITY_IF_LEVELS)` on the granted ability). `n` larger than the current list is invalid; a shorter list (a code saved before skills were appended) leaves the missing ones at their default.
+- Load: create the hero, set level and XP, `Professions.grantSkills(hero)`, then `SetUnitAbilityLevel` for granted profession skills and `SelectHeroSkill` (repeated) for base skills, so unspent skill points stay right. Levels above what the hero may hold are rejected as an invalid code.
+- v1 codes: migrated (no skill list: profession skills at level 1 via `grantSkills`, base skills unlearned), not rejected.
 
 ## Experience and gold (`exp_gold.lua`)
 
@@ -260,7 +267,7 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town po
 
 ## Skill leveling (`skill_leveling.lua`)
 
-- Update Hero Level Req: on hero level-up (not pets) sets tech `R000` level = hero level (item/ability requirements).
+- Update Hero Level Req: on hero level-up (not pets) sets tech `R000` level = hero level. Requirements on it: A049 (Elfie, levels 1–4), A02D, and the profession skills A012/A01R (12), A00V/A017 (15), which `Professions` now also enforces from its data table (block 7).
 - Spellbooks `I02Y` (lvl 2) / `I035` (lvl 3), only profession heroes (not H001/H004/H002/H00K): lists abilities from
   `udg_SaveLoad_Abilities[0..5]` whose current level equals 1 (or 2) into shared `udg_LevelUpSkills_dialog`.
 - Click → `IncUnitAbilityLevel` on every non-pet hero of the player; unmatched button falls back to `A02S`.

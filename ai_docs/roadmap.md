@@ -146,8 +146,10 @@ Was (`systems/item_sets.lua`, Wietlol ISS):
   - fix shared-ability handling.
 - Tests (in game): 1/2/3 pieces give exactly the listed abilities, duplicates do not count, unequip steps down, two sets sharing a bonus ability.
 
-## [ ] 7. Professions
-Today: only Orc can take a profession (Berserk, Shaman via `Proff 1 Setup/Get`); 10 legacy per-profession triggers are disabled and grant no skills; tier-1 profession units have empty `uhab`; books come from the Pedestal of Knowledge shop `n00M`, ground items and boss drops; mentors have no logic; a gallery of tier-2/3 heroes exists (Player 8, y ≈ -26600..-27095) with no code.
+## [x] 7. Professions
+Done 2026-11-28: `heroes/professions.lua` is the `Professions` module: `PROFESSIONS` rows `{id, tier, from, to, book, rect, minLevel, skills, requirements}` validated at load (multi-tier: tier n starts from a tier n - 1 hero), one enter-region trigger per rect, checks base → level → book with a message each, `Professions.swap` sets level and XP before moving the items (backlog bug fixed), keeps slots, charges and bindings, pet, selection, `Items.refresh`, then `grantSkills` (skills above the hero level unlock on level-up: the R000 requirement now lives in the table). Berserk, Shaman, **Warlock** (H00J) and **Enchantress** (H00E) enabled; A01K now deals the tooltip's 150/200/250 (Death Coil object data dealt half), A016 only heals non-enemies. Padshii code, globals and its preplaced unit deleted; the 12 `Proff*` triggers gone. Not done: deleting Padshii object data and the R000 fields from object data, because wc3-forge here cannot write object data without corrupting field types (`backlog.md`). Tests: `tests/professions_test.lua`, `autotest/tests/professions.lua`. 9a (save format) designed in `systems/game_systems.md`, "Format version 2".
+
+Was: only Orc can take a profession (Berserk, Shaman via `Proff 1 Setup/Get`); 10 legacy per-profession triggers are disabled and grant no skills; tier-1 profession units have empty `uhab`; books come from the Pedestal of Knowledge shop `n00M`, ground items and boss drops; mentors have no logic; a gallery of tier-2/3 heroes exists (Player 8, y ≈ -26600..-27095) with no code.
 - Do:
   - `Professions` data table:
     - `{id, tier, from = {"H001"}, to = "H00J", book = "I003", rect = gg_rct_..., minLevel = 10, skills = {"A01I", "A01J", "A01K"}}`;
@@ -178,7 +180,7 @@ Today: saves hero type, level, XP, gold, 6 + 21 item slots. A loaded Berserk/Sha
   - format version 2: profession id plus a list of (ability index, level) for the hero's skills, from the profession data (append-only ability table like `ITEM_TYPES`);
   - load grants the skills and sets levels immediately;
   - learned base-skill points: decide whether to save learned levels too (owner, default yes).
-  - **9a (pulled into block 7):** agree the format so professions store what save needs.
+  - **9a (done in block 7):** format agreed, see `systems/game_systems.md`, "Format version 2": skill levels follow the profession row's `skills` order (or a `BASE_SKILLS` row for base heroes), the hero number names the profession, v1 codes migrate.
 - Tests: plain-Lua codec/format tests (v1 codes rejected with a clear message or migrated), in-game save → load of a Warlock with leveled skills.
 
 ## [x] 10. Leak cleanup in untouched systems

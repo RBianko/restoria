@@ -1,0 +1,211 @@
+local root = arg[1]
+
+function FourCC(s) return string.unpack(">I4", s) end
+local function code(id) return string.pack(">I4", id) end
+bj_MAX_INVENTORY = 6
+EVENT_PLAYER_HERO_LEVEL = "hero level"
+
+local levelHandler = nil
+Events = {onUnit = function(event, handler)
+	assert(event == EVENT_PLAYER_HERO_LEVEL, "unexpected event")
+	levelHandler = handler
+end}
+
+local log = {}
+local function note(text) log[#log + 1] = text end
+local function indexOf(prefix)
+	for i = 1, #log do
+		if log[i]:sub(1, #prefix) == prefix then return i end
+	end
+	return nil
+end
+
+local player = {id = 1}
+local localPlayer = player
+udg_HeroPlayer, udg_PetHero, udg_Pet, udg_PetShow = {}, {}, {}, {}
+local messages = {}
+
+function GetOwningPlayer(u) return u.owner end
+function GetConvertedPlayerId(p) return p.id end
+function GetLocalPlayer() return localPlayer end
+function GetUnitTypeId(u) return FourCC(u.code) end
+function GetUnitX(u) return u.x end
+function GetUnitY(u) return u.y end
+function GetUnitFacing(u) return u.facing end
+function GetHeroLevel(u) return u.level end
+function GetHeroXP(u) return u.xp end
+function GetItemTypeId(it) return FourCC(it.code) end
+function GetObjectName(id) return code(id) end
+function UnitItemInSlot(u, slot) return u.slots[slot] end
+function UnitHasItem(u, it)
+	for slot = 0, 5 do
+		if u.slots[slot] == it then return true end
+	end
+	return false
+end
+function UnitRemoveItem(u, it)
+	for slot = 0, 5 do
+		if u.slots[slot] == it then u.slots[slot] = nil end
+	end
+	note("remove item " .. it.code)
+end
+function RemoveItem(it)
+	note("destroy item " .. it.code)
+	for _, u in ipairs({udg_HeroPlayer[1]}) do
+		for slot = 0, 5 do
+			if u.slots[slot] == it then u.slots[slot] = nil end
+		end
+	end
+end
+function UnitAddItem(u, it)
+	note("add item " .. it.code .. " at level " .. u.level)
+	if (it.requires or 0) > u.level then return true end
+	for slot = 0, 5 do
+		if u.slots[slot] == nil then
+			u.slots[slot] = it
+			return true
+		end
+	end
+	return false
+end
+function UnitDropItemSlot(u, it, slot)
+	for s = 0, 5 do
+		if u.slots[s] == it then u.slots[s] = nil end
+	end
+	assert(u.slots[slot] == nil, "slot " .. slot .. " taken")
+	u.slots[slot] = it
+	return true
+end
+
+local function newUnit(owner, unitCode, x, y, facing)
+	return {owner = owner, code = unitCode, x = x, y = y, facing = facing, level = 1, xp = 0, slots = {}, abilities = {}}
+end
+function CreateUnit(owner, id, x, y, facing)
+	note("create " .. code(id))
+	return newUnit(owner, code(id), x + 32, y, facing)
+end
+function SetHeroLevel(u, level) note("level " .. level); u.level = level; u.xp = level * 100 end
+function SetHeroXP(u, xp) note("xp " .. xp); u.xp = xp end
+function RemoveUnit(u) note("remove unit " .. u.code); u.removed = true end
+function SetUnitPosition(u, x, y) u.x, u.y = x, y end
+function GetUnitAbilityLevel(u, id) return u.abilities[code(id)] or 0 end
+function UnitAddAbility(u, id) note("ability " .. code(id)); u.abilities[code(id)] = 1; return true end
+function SelectUnitForPlayerSingle(u, p) note("select " .. u.code) end
+function PanCameraToTimed() note("camera") end
+function IssueTargetOrderById(u, order, target) note("pet follows " .. target.code) end
+function AddSpecialEffectTarget() return {} end
+function DestroyEffect() end
+function DisplayTimedTextToPlayer(p, x, y, d, text) messages[#messages + 1] = text end
+Items = {refresh = function(u) note("refresh " .. u.code) end}
+
+dofile(root .. "/src/heroes/professions.lua")
+
+local list = Professions.list
+assert(#list == 4, "four professions")
+local berserk, shaman, warlock, enchantress = list[1], list[2], list[3], list[4]
+assert(berserk.id == "berserk" and warlock.code == "H00J" and enchantress.book == "I00Z", "rows in table order")
+assert(Professions.of(FourCC("H00E")) == enchantress, "lookup by hero type")
+assert(Professions.of(FourCC("H004")) == nil, "a base hero has no profession")
+
+local function compileError(rows)
+	local ok, err = pcall(Professions.compile, rows)
+	assert(not ok, "compile should fail")
+	return err
+end
+local function row(over)
+	local r = {id = "x", tier = 1, from = {"H004"}, to = "H00B", book = "I001", rect = "gg_rct_X", minLevel = 10, skills = {"A012"}}
+	for k, v in pairs(over or {}) do r[k] = v end
+	return r
+end
+assert(#Professions.compile({row()}) == 1, "a minimal row compiles")
+assert(compileError({row(), row({to = "H00F"})}):find("id used twice"), "duplicate id")
+assert(compileError({row(), row({id = "y"})}):find("already the hero"), "duplicate target hero")
+assert(compileError({row({book = "A001"})}):find("book"), "book must be an item")
+assert(compileError({row({skills = {"A012", "A012"}})}):find("listed twice"), "duplicate skill")
+assert(compileError({row({skills = {}})}):find("no skills"), "no skills")
+assert(compileError({row({requirements = {A013 = 12}})}):find("not one of its skills"), "requirement for a foreign skill")
+assert(compileError({row({requirements = {A012 = 1.5}})}):find("positive integer"), "fractional requirement")
+assert(compileError({row({rect = "Rect"})}):find("gg_rct_"), "rect name")
+assert(compileError({row({from = {"H00B"}})}):find("same hero"), "from equals to")
+assert(compileError({row({tier = 2})}):find("cannot start from"), "tier 2 from a base hero")
+assert(compileError({row(), row({id = "y", from = {"H00B"}, to = "H00X"})}):find("cannot start from"), "tier 1 from a tier 1 hero")
+local tiers = Professions.compile({row(), row({id = "y", tier = 2, from = {"H00B"}, to = "H00X"})})
+assert(tiers[2].fromIds[1] == FourCC("H00B"), "tier 2 starts from a tier 1 profession hero")
+
+local function has(...)
+	local held = {}
+	for _, c in ipairs({...}) do held[FourCC(c)] = true end
+	return function(id) return held[id] == true end
+end
+local ORC, MAN = FourCC("H004"), FourCC("H001")
+assert(Professions.check(berserk, MAN, 20, has("I001")) == "base", "wrong base hero")
+assert(Professions.check(berserk, ORC, 9, has("I001")) == "level", "below the minimum level")
+assert(Professions.check(berserk, ORC, 10, has("I002")) == "book", "missing book")
+assert(Professions.check(berserk, ORC, 10, has("I001")) == nil, "all checks pass")
+
+local knight = Professions.compile({row({id = "knight", from = {"H001"}, to = "H00A", book = "I004", skills = {"A005"}})})[1]
+local shared = {berserk, knight}
+assert(Professions.choose(shared, MAN, 10, has("I004")) == knight, "second candidate of a shared rect")
+local none, reason, closest = Professions.choose(shared, MAN, 10, has("I001"))
+assert(none == nil and reason == "book" and closest == knight, "reason comes from the candidate for this base hero")
+none, reason, closest = Professions.choose(shared, FourCC("H002"), 30, has("I001"))
+assert(reason == "base" and closest == berserk, "no candidate for this base: first candidate")
+
+local now, later = Professions.unlockedSkills(berserk, 10)
+assert(#now == 1 and now[1].code == "A013" and #later == 2, "level 10 Berserk: only A013")
+now, later = Professions.unlockedSkills(berserk, 12)
+assert(#now == 2 and later[1].code == "A00V", "level 12 Berserk: A012 too")
+now, later = Professions.unlockedSkills(berserk, 15)
+assert(#now == 3 and #later == 0, "level 15 Berserk: all skills")
+
+assert(Professions.message("base", warlock):find("H001"), "base message names the base hero")
+assert(Professions.message("level", warlock):find("level 10"), "level message names the level")
+assert(Professions.message("book", warlock):find("I003"), "book message names the book")
+
+local orc = newUnit(player, "H004", 100, 200, 90)
+orc.level, orc.xp = 11, 1234
+local book = {code = "I001"}
+local potion = {code = "I00B", requires = 1, charges = 3}
+local branch = {code = "I00H", requires = 5}
+orc.slots[0], orc.slots[1], orc.slots[3] = potion, book, branch
+udg_HeroPlayer[1], udg_PetHero[1] = orc, orc
+local pet = newUnit(player, "U002", 0, 0, 0)
+udg_Pet[1], udg_PetShow[1] = pet, 1
+
+local hero = Professions.swap(orc, berserk)
+assert(hero.code == "H00B" and hero.level == 11 and hero.xp == 1234, "type, level and XP kept")
+assert(hero.x == 100 and hero.y == 200 and hero.facing == 90, "same position and facing")
+assert(orc.removed, "old hero removed")
+assert(udg_HeroPlayer[1] == hero and udg_PetHero[1] == hero, "hero globals point at the new hero")
+assert(hero.slots[0] == potion and hero.slots[3] == branch and hero.slots[1] == nil, "items keep their slots, the book is gone")
+assert(potion.charges == 3, "charges kept (same item object)")
+local firstItem, levelSet = indexOf("add item"), indexOf("level 11")
+assert(levelSet ~= nil and firstItem ~= nil and levelSet < firstItem, "level is set before any item moves")
+assert(indexOf("destroy item I001") < firstItem, "book removed before the items move")
+assert(indexOf("refresh H00B") > indexOf("add item I00H"), "item stats refreshed after the move")
+assert(hero.abilities["A013"] == 1 and hero.abilities["A012"] == nil and hero.abilities["A00V"] == nil, "only A013 below level 12")
+assert(indexOf("pet follows H00B") ~= nil, "pet ordered to follow the new hero")
+assert(indexOf("select H00B") ~= nil, "new hero selected")
+
+hero.level = 12
+levelHandler(hero)
+assert(hero.abilities["A012"] == 1 and hero.abilities["A00V"] == nil, "A012 unlocked at 12")
+assert(messages[#messages]:find("A012"), "unlock announced")
+hero.level = 16
+levelHandler(hero)
+assert(hero.abilities["A00V"] == 1, "A00V unlocked at 15+")
+local count = #messages
+levelHandler(hero)
+assert(#messages == count, "nothing left to unlock")
+
+local man = newUnit(player, "H001", 0, 0, 0)
+man.level, man.xp = 20, 5000
+man.slots[2] = {code = "I003"}
+udg_HeroPlayer[1] = man
+udg_PetShow[1] = 0
+log = {}
+local dark = Professions.swap(man, warlock)
+assert(dark.abilities["A01I"] and dark.abilities["A01J"] and dark.abilities["A01K"], "Warlock skills granted")
+assert(indexOf("pet follows") == nil, "a hidden pet stays hidden")
+
+print("PROFESSIONS_OK")

@@ -160,15 +160,8 @@ do
 			AT_Check(AT_WaitUntil(function() return udg_HeroPlayer[1] ~= orc end, 3), "no profession swap")
 			local shaman = udg_HeroPlayer[1]
 			AT_Equal(GetUnitTypeId(shaman), FourCC("H00F"), "new hero type")
-			local kept = UnitHasItem(shaman, branch)
-			AT_Log("INFO I00H kept through the swap = " .. tostring(kept) .. ", new hero level " .. GetHeroLevel(shaman))
-			expectStats(shaman, kept and 0.05 or 0, kept and 0.05 or 0, "shaman right after the swap")
-			if not kept then
-				SetItemPosition(branch, GetUnitX(shaman), GetUnitY(shaman))
-				UnitAddItem(shaman, branch)
-				AT_Check(UnitHasItem(shaman, branch), "shaman refused I00H at level " .. GetHeroLevel(shaman))
-			end
-			expectStats(shaman, 0.05, 0.05, "shaman holding I00H")
+			AT_Check(UnitHasItem(shaman, branch), "I00H (level 5) dropped by the swap")
+			expectStats(shaman, 0.05, 0.05, "shaman right after the swap")
 			RemoveItem(branch)
 		end)
 	end)

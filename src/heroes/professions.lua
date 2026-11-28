@@ -1,487 +1,359 @@
--- Trigger: Proff 1 Setup
-function Trig_Proff_1_SetupActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820, 0)
-	-- --------------------
-	-- Berserk
-	udg_Proff_takeRect[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = gg_rct________________100
-	udg_Proff_reqItem[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("I001")
-	udg_Proff_unit[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("H004")
-	udg_Proff_newUnit[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("H00B")
-	udg_Proff_skill1[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("A012")
-	udg_Proff_skill2[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("A00V")
-	udg_Proff_skill3[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("A013")
-	-- --------------------
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820, 1)
-	-- --------------------
-	-- Shaman
-	udg_Proff_takeRect[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = gg_rct________________102
-	udg_Proff_reqItem[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("I002")
-	udg_Proff_unit[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("H004")
-	udg_Proff_newUnit[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("H00F")
-	udg_Proff_skill1[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("A00T")
-	udg_Proff_skill2[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("A01R")
-	udg_Proff_skill3[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)] = FourCC("A017")
-	-- --------------------
-	udg_Proff_count = 2
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
+Professions = {}
 
-function InitTrig_Proff_1_Setup()
-	gg_trg_Proff_1_Setup = CreateTrigger()
-	TriggerAddAction(gg_trg_Proff_1_Setup, Trig_Proff_1_SetupActions)
-end
+do
+	local REVIVE_EFFECT = "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl"
+	local ORDER_PATROL = 851990
 
--- Trigger: Proff 1 Get
-function Trig_Proff_1_GetConditions()
-	return GetHeroLevel(GetEnteringUnit()) >= 10
-end
+	-- Append only, and append only inside each skills list: save v2 stores skill levels in this order.
+	-- requirements[skill] is the hero level that unlocks a skill (was the R000 tech requirement).
+	local PROFESSIONS = {
+		{
+			id = "berserk", tier = 1, from = {"H004"}, to = "H00B", book = "I001", rect = "gg_rct________________100", minLevel = 10,
+			skills = {"A012", "A00V", "A013"}, requirements = {A012 = 12, A00V = 15},
+		},
+		{
+			id = "shaman", tier = 1, from = {"H004"}, to = "H00F", book = "I002", rect = "gg_rct________________102", minLevel = 10,
+			skills = {"A00T", "A01R", "A017"}, requirements = {A01R = 12, A017 = 15},
+		},
+		{
+			id = "warlock", tier = 1, from = {"H001"}, to = "H00J", book = "I003", rect = "gg_rct________________103", minLevel = 10,
+			skills = {"A01I", "A01J", "A01K"},
+		},
+		{
+			id = "enchantress", tier = 1, from = {"H00K"}, to = "H00E", book = "I00Z", rect = "gg_rct________________104", minLevel = 10,
+			skills = {"A016", "A01O", "A01P"},
+		},
+	}
 
-function Trig_Proff_1_GetActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820, -1)
-	bj_forLoopAIndex = 0
-	bj_forLoopAIndexEnd = udg_Proff_count
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if PK_DistanceBetween(GetWidgetX(GetTriggerUnit()), GetWidgetY(GetTriggerUnit()), GetRectCenterX(udg_Proff_takeRect[bj_forLoopAIndex]), GetRectCenterY(udg_Proff_takeRect[bj_forLoopAIndex])) <= 150.00 then
-			SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820, bj_forLoopAIndex)
+	local function isRawcode(code, prefix)
+		return type(code) == "string" and #code == 4 and code:sub(1, 1) == prefix and code:match("^%w+$") ~= nil
+	end
+
+	local function isPositiveInteger(n)
+		return math.type(n) == "integer" and n >= 1
+	end
+
+	function Professions.compile(rows)
+		local list, byId, byTarget = {}, {}, {}
+		for i = 1, #rows do
+			local row = rows[i]
+			local name = "Professions: row " .. i .. " (" .. tostring(row.id) .. ")"
+			if type(row.id) ~= "string" or row.id == "" then
+				error(name .. ": id must be a non-empty string", 2)
+			end
+			if byId[row.id] ~= nil then
+				error(name .. ": id used twice", 2)
+			end
+			if not isPositiveInteger(row.tier) then
+				error(name .. ": tier must be a positive integer", 2)
+			end
+			if not isRawcode(row.to, "H") then
+				error(name .. ": to is not a hero rawcode", 2)
+			end
+			if byTarget[row.to] ~= nil then
+				error(name .. ": " .. row.to .. " is already the hero of " .. byTarget[row.to].id, 2)
+			end
+			if not isRawcode(row.book, "I") then
+				error(name .. ": book is not an item rawcode", 2)
+			end
+			if type(row.rect) ~= "string" or row.rect:sub(1, 7) ~= "gg_rct_" then
+				error(name .. ": rect must name a gg_rct_ global", 2)
+			end
+			if not isPositiveInteger(row.minLevel) then
+				error(name .. ": minLevel must be a positive integer", 2)
+			end
+			if type(row.from) ~= "table" or #row.from == 0 then
+				error(name .. ": from is empty", 2)
+			end
+			local profession = {
+				index = i, id = row.id, tier = row.tier, code = row.to, toId = FourCC(row.to), book = row.book,
+				bookId = FourCC(row.book), rect = row.rect, minLevel = row.minLevel, from = {}, fromIds = {}, skills = {},
+			}
+			for j = 1, #row.from do
+				local code = row.from[j]
+				if not isRawcode(code, "H") then
+					error(name .. ": from " .. tostring(code) .. " is not a hero rawcode", 2)
+				end
+				if code == row.to then
+					error(name .. ": from and to are the same hero", 2)
+				end
+				profession.from[j] = code
+				profession.fromIds[j] = FourCC(code)
+			end
+			if type(row.skills) ~= "table" or #row.skills == 0 then
+				error(name .. ": no skills", 2)
+			end
+			local requirements = row.requirements or {}
+			local seen = {}
+			for j = 1, #row.skills do
+				local code = row.skills[j]
+				if not isRawcode(code, "A") then
+					error(name .. ": skill " .. tostring(code) .. " is not an ability rawcode", 2)
+				end
+				if seen[code] then
+					error(name .. ": skill " .. code .. " listed twice", 2)
+				end
+				seen[code] = true
+				local level = requirements[code] or 0
+				if level ~= 0 and not isPositiveInteger(level) then
+					error(name .. ": requirement of " .. code .. " must be a positive integer", 2)
+				end
+				profession.skills[j] = {code = code, id = FourCC(code), level = level}
+			end
+			for code in pairs(requirements) do
+				if not seen[code] then
+					error(name .. ": requirement for " .. tostring(code) .. ", which is not one of its skills", 2)
+				end
+			end
+			byId[row.id] = profession
+			byTarget[row.to] = profession
+			list[i] = profession
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+		-- Tier 1 starts from a base hero; tier n from a tier n - 1 profession hero.
+		for i = 1, #list do
+			local profession = list[i]
+			for j = 1, #profession.from do
+				local source = byTarget[profession.from[j]]
+				local sourceTier = source ~= nil and source.tier or 0
+				if sourceTier ~= profession.tier - 1 then
+					error("Professions: " .. profession.id .. " (tier " .. profession.tier .. ") cannot start from " .. profession.from[j] .. " (tier " .. sourceTier .. ")", 2)
+				end
+			end
+		end
+		return list
 	end
-	if LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820) == -1 then
-		DisplayTimedTextToPlayer(GetOwningPlayer(GetEnteringUnit()), 0, 0, 30, "TRIGSTR_5645")
-		FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-		return
+
+	local professions = Professions.compile(PROFESSIONS)
+	Professions.list = professions
+
+	local byHero = {}
+	for i = 1, #professions do
+		byHero[professions[i].toId] = professions[i]
 	end
-	if (GetUnitTypeId(GetEnteringUnit()) == udg_Proff_unit[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)]) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), udg_Proff_reqItem[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)]) == true) then
-	else
-		DisplayTimedTextToPlayer(GetOwningPlayer(GetEnteringUnit()), 0, 0, 30, "TRIGSTR_5709")
-		FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-		return
+
+	function Professions.of(heroTypeId)
+		return byHero[heroTypeId]
 	end
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x571B6555, GetHeroXP(GetTriggerUnit()))
-	RemoveItem(GetItemOfTypeFromUnitBJ(GetEnteringUnit(), udg_Proff_reqItem[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)]))
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 6
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		UnitRemoveItemFromSlotSwapped(bj_forLoopAIndex, GetEnteringUnit())
-		YDTRIGGER_SET_item(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x1769D332 + bj_forLoopAIndex, GetLastRemovedItem())
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+
+	local function startsFrom(profession, heroTypeId)
+		for i = 1, #profession.fromIds do
+			if profession.fromIds[i] == heroTypeId then
+				return true
+			end
+		end
+		return false
 	end
-	RemoveUnit(GetEnteringUnit())
-	bj_lastCreatedUnit = CreateUnitAtLoc(GetOwningPlayer(GetTriggerUnit()), udg_Proff_newUnit[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)], GetUnitLoc(GetTriggerUnit()), GetUnitFacing(GetTriggerUnit()))
-	UnitAddAbility(GetLastCreatedUnit(), udg_Proff_skill1[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)])
-	UnitAddAbility(GetLastCreatedUnit(), udg_Proff_skill2[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)])
-	UnitAddAbility(GetLastCreatedUnit(), udg_Proff_skill3[LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820)])
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 6
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		UnitAddItem(GetLastCreatedUnit(), LoadItemHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x1769D332 + bj_forLoopAIndex))
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+
+	-- First failing check of one profession: "base", "level" or "book"; nil when it can be taken.
+	function Professions.check(profession, heroTypeId, level, hasItem)
+		if not startsFrom(profession, heroTypeId) then
+			return "base"
+		end
+		if level < profession.minLevel then
+			return "level"
+		end
+		if not hasItem(profession.bookId) then
+			return "book"
+		end
+		return nil
 	end
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	Items.refresh(GetLastCreatedUnit())
-	AddHeroXP(GetLastCreatedUnit(), LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x571B6555), false)
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	AddSpecialEffectTargetUnitBJ("overhead", GetLastCreatedUnit(), "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
 
-function InitTrig_Proff_1_Get()
-	gg_trg_Proff_1_Get = CreateTrigger()
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff_1_Get, gg_rct________________100)
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff_1_Get, gg_rct________________102)
-	TriggerAddCondition(gg_trg_Proff_1_Get, Condition(Trig_Proff_1_GetConditions))
-	TriggerAddAction(gg_trg_Proff_1_Get, Trig_Proff_1_GetActions)
-end
-
--- Trigger: Proff1 Sham
-function Trig_Proff1_ShamConditions()
-	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I002")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H004"))
-end
-
-function Trig_Proff1_ShamActions()
-	udg_HeroExp = GetHeroXP(GetTriggerUnit())
-	RemoveItem(GetItemOfTypeFromUnitBJ(GetEnteringUnit(), FourCC("I002")))
-	UnitRemoveItemFromSlotSwapped(1, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(2, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(3, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(4, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(5, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(6, GetEnteringUnit())
-	RemoveUnit(GetEnteringUnit())
-	CreateNUnitsAtLocFacingLocBJ(1, FourCC("H00F"), GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), GetUnitLoc(GetTriggerUnit()))
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 100
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		AddHeroXPSwapped(R2I(udg_HeroExp / 100), GetLastCreatedUnit(), false)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	-- Candidates share one rect. The reason reported is the one of the first candidate for this base hero, if any.
+	function Professions.choose(candidates, heroTypeId, level, hasItem)
+		local reason, closest = nil, nil
+		for i = 1, #candidates do
+			local failed = Professions.check(candidates[i], heroTypeId, level, hasItem)
+			if failed == nil then
+				return candidates[i]
+			end
+			if closest == nil or (reason == "base" and failed ~= "base") then
+				reason, closest = failed, candidates[i]
+			end
+		end
+		return nil, reason, closest
 	end
-	AddSpecialEffectTargetUnitBJ("overhead", GetLastCreatedUnit(), "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-end
 
-function InitTrig_Proff1_Sham()
-	gg_trg_Proff1_Sham = CreateTrigger()
-	DisableTrigger(gg_trg_Proff1_Sham)
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff1_Sham, gg_rct________________102)
-	TriggerAddCondition(gg_trg_Proff1_Sham, Condition(Trig_Proff1_ShamConditions))
-	TriggerAddAction(gg_trg_Proff1_Sham, Trig_Proff1_ShamActions)
-end
-
--- Trigger: Proff1 DarkMag
-function Trig_Proff1_DarkMagConditions()
-	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I003")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H001"))
-end
-
-function Trig_Proff1_DarkMagActions()
-	udg_HeroExp = GetHeroXP(GetTriggerUnit())
-	RemoveItem(GetItemOfTypeFromUnitBJ(GetEnteringUnit(), FourCC("I003")))
-	UnitRemoveItemFromSlotSwapped(1, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(2, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(3, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(4, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(5, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(6, GetEnteringUnit())
-	RemoveUnit(GetEnteringUnit())
-	CreateNUnitsAtLocFacingLocBJ(1, FourCC("H00J"), GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), GetUnitLoc(GetTriggerUnit()))
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 100
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		AddHeroXPSwapped(R2I(udg_HeroExp / 100), GetLastCreatedUnit(), false)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	function Professions.unlockedSkills(profession, level)
+		local now, later = {}, {}
+		for i = 1, #profession.skills do
+			local skill = profession.skills[i]
+			if level >= skill.level then
+				now[#now + 1] = skill
+			else
+				later[#later + 1] = skill
+			end
+		end
+		return now, later
 	end
-	AddSpecialEffectTargetUnitBJ("overhead", GetLastCreatedUnit(), "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-end
 
-function InitTrig_Proff1_DarkMag()
-	gg_trg_Proff1_DarkMag = CreateTrigger()
-	DisableTrigger(gg_trg_Proff1_DarkMag)
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff1_DarkMag, gg_rct________________103)
-	TriggerAddCondition(gg_trg_Proff1_DarkMag, Condition(Trig_Proff1_DarkMagConditions))
-	TriggerAddAction(gg_trg_Proff1_DarkMag, Trig_Proff1_DarkMagActions)
-end
+	local locked = {}
 
--- Trigger: Proff1 Knight
-function Trig_Proff1_KnightConditions()
-	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I004")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H001"))
-end
-
-function Trig_Proff1_KnightActions()
-	udg_HeroExp = GetHeroXP(GetTriggerUnit())
-	RemoveItem(GetItemOfTypeFromUnitBJ(GetEnteringUnit(), FourCC("I004")))
-	UnitRemoveItemFromSlotSwapped(1, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(2, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(3, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(4, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(5, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(6, GetEnteringUnit())
-	RemoveUnit(GetEnteringUnit())
-	CreateNUnitsAtLocFacingLocBJ(1, FourCC("H00A"), GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), GetUnitLoc(GetTriggerUnit()))
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 100
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		AddHeroXPSwapped(R2I(udg_HeroExp / 100), GetLastCreatedUnit(), false)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	local function announce(hero, skill)
+		DisplayTimedTextToPlayer(GetOwningPlayer(hero), 0, 0, 10.00, "|cffffcc00New skill:|r " .. GetObjectName(skill.id))
 	end
-	AddSpecialEffectTargetUnitBJ("overhead", GetLastCreatedUnit(), "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-end
 
-function InitTrig_Proff1_Knight()
-	gg_trg_Proff1_Knight = CreateTrigger()
-	DisableTrigger(gg_trg_Proff1_Knight)
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff1_Knight, gg_rct________________100)
-	TriggerAddCondition(gg_trg_Proff1_Knight, Condition(Trig_Proff1_KnightConditions))
-	TriggerAddAction(gg_trg_Proff1_Knight, Trig_Proff1_KnightActions)
-end
-
--- Trigger: Proff1 Volshenica
-function Trig_Proff1_VolshenicaConditions()
-	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00Z")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H00K"))
-end
-
-function Trig_Proff1_VolshenicaActions()
-	udg_HeroExp = GetHeroXP(GetTriggerUnit())
-	RemoveItem(GetItemOfTypeFromUnitBJ(GetEnteringUnit(), FourCC("I00Z")))
-	UnitRemoveItemFromSlotSwapped(1, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(2, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(3, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(4, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(5, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(6, GetEnteringUnit())
-	RemoveUnit(GetEnteringUnit())
-	CreateNUnitsAtLocFacingLocBJ(1, FourCC("H00E"), GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetTriggerUnit()), GetUnitLoc(GetTriggerUnit()))
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 100
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		AddHeroXPSwapped(R2I(udg_HeroExp / 100), GetLastCreatedUnit(), false)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	function Professions.grantSkills(hero)
+		local profession = byHero[GetUnitTypeId(hero)]
+		if profession == nil then
+			return
+		end
+		local now, later = Professions.unlockedSkills(profession, GetHeroLevel(hero))
+		for i = 1, #now do
+			if GetUnitAbilityLevel(hero, now[i].id) == 0 then
+				UnitAddAbility(hero, now[i].id)
+			end
+		end
+		locked[hero] = #later > 0 and later or nil
 	end
-	AddSpecialEffectTargetUnitBJ("overhead", GetLastCreatedUnit(), "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-end
 
-function InitTrig_Proff1_Volshenica()
-	gg_trg_Proff1_Volshenica = CreateTrigger()
-	DisableTrigger(gg_trg_Proff1_Volshenica)
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff1_Volshenica, gg_rct________________104)
-	TriggerAddCondition(gg_trg_Proff1_Volshenica, Condition(Trig_Proff1_VolshenicaConditions))
-	TriggerAddAction(gg_trg_Proff1_Volshenica, Trig_Proff1_VolshenicaActions)
-end
-
--- Trigger: Proff1 Gonec
-function Trig_Proff1_GonecConditions()
-	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00W")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H00K"))
-end
-
-function Trig_Proff1_GonecActions()
-	udg_HeroExp = GetHeroXP(GetTriggerUnit())
-	RemoveItem(GetItemOfTypeFromUnitBJ(GetEnteringUnit(), FourCC("I00W")))
-	UnitRemoveItemFromSlotSwapped(1, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(2, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(3, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(4, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(5, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(6, GetEnteringUnit())
-	RemoveUnit(GetEnteringUnit())
-	CreateNUnitsAtLocFacingLocBJ(1, FourCC("H00C"), GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetTriggerUnit()), GetUnitLoc(GetTriggerUnit()))
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 100
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		AddHeroXPSwapped(R2I(udg_HeroExp / 100), GetLastCreatedUnit(), false)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	local function unlock(hero)
+		local pending = locked[hero]
+		if pending == nil then
+			return
+		end
+		local level = GetHeroLevel(hero)
+		local still = {}
+		for i = 1, #pending do
+			local skill = pending[i]
+			if level >= skill.level then
+				if GetUnitAbilityLevel(hero, skill.id) == 0 then
+					UnitAddAbility(hero, skill.id)
+				end
+				announce(hero, skill)
+			else
+				still[#still + 1] = skill
+			end
+		end
+		locked[hero] = #still > 0 and still or nil
 	end
-	AddSpecialEffectTargetUnitBJ("overhead", GetLastCreatedUnit(), "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-end
 
-function InitTrig_Proff1_Gonec()
-	gg_trg_Proff1_Gonec = CreateTrigger()
-	DisableTrigger(gg_trg_Proff1_Gonec)
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff1_Gonec, gg_rct________________105)
-	TriggerAddCondition(gg_trg_Proff1_Gonec, Condition(Trig_Proff1_GonecConditions))
-	TriggerAddAction(gg_trg_Proff1_Gonec, Trig_Proff1_GonecActions)
-end
-
--- Trigger: Proff1 Archer
-function Trig_Proff1_ArcherConditions()
-	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00U")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H00K"))
-end
-
-function Trig_Proff1_ArcherActions()
-	udg_HeroExp = GetHeroXP(GetTriggerUnit())
-	RemoveItem(GetItemOfTypeFromUnitBJ(GetEnteringUnit(), FourCC("I00U")))
-	UnitRemoveItemFromSlotSwapped(1, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(2, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(3, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(4, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(5, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(6, GetEnteringUnit())
-	RemoveUnit(GetEnteringUnit())
-	CreateNUnitsAtLocFacingLocBJ(1, FourCC("H00I"), GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetTriggerUnit()), GetUnitLoc(GetTriggerUnit()))
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 100
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		AddHeroXPSwapped(R2I(udg_HeroExp / 100), GetLastCreatedUnit(), false)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	local function heldItem(unit, itemId)
+		for slot = 0, bj_MAX_INVENTORY - 1 do
+			local item = UnitItemInSlot(unit, slot)
+			if item ~= nil and GetItemTypeId(item) == itemId then
+				return item
+			end
+		end
+		return nil
 	end
-	AddSpecialEffectTargetUnitBJ("overhead", GetLastCreatedUnit(), "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-end
 
-function InitTrig_Proff1_Archer()
-	gg_trg_Proff1_Archer = CreateTrigger()
-	DisableTrigger(gg_trg_Proff1_Archer)
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff1_Archer, gg_rct________________106)
-	TriggerAddCondition(gg_trg_Proff1_Archer, Condition(Trig_Proff1_ArcherConditions))
-	TriggerAddAction(gg_trg_Proff1_Archer, Trig_Proff1_ArcherActions)
-end
-
--- Trigger: Proff1 CURSED
-function Trig_Proff1_CURSEDConditions()
-	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00Y")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H00K"))
-end
-
-function Trig_Proff1_CURSEDActions()
-	udg_HeroExp = GetHeroXP(GetTriggerUnit())
-	RemoveItem(GetItemOfTypeFromUnitBJ(GetEnteringUnit(), FourCC("I00Y")))
-	UnitRemoveItemFromSlotSwapped(1, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(2, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(3, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(4, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(5, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(6, GetEnteringUnit())
-	RemoveUnit(GetEnteringUnit())
-	CreateNUnitsAtLocFacingLocBJ(1, FourCC("H00L"), GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetTriggerUnit()), GetUnitLoc(GetTriggerUnit()))
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 100
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		AddHeroXPSwapped(R2I(udg_HeroExp / 100), GetLastCreatedUnit(), false)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	local function joinNames(codes)
+		local names = {}
+		for i = 1, #codes do
+			names[i] = GetObjectName(FourCC(codes[i]))
+		end
+		return table.concat(names, " or ")
 	end
-	AddSpecialEffectTargetUnitBJ("overhead", GetLastCreatedUnit(), "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-end
 
-function InitTrig_Proff1_CURSED()
-	gg_trg_Proff1_CURSED = CreateTrigger()
-	DisableTrigger(gg_trg_Proff1_CURSED)
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff1_CURSED, gg_rct________________107)
-	TriggerAddCondition(gg_trg_Proff1_CURSED, Condition(Trig_Proff1_CURSEDConditions))
-	TriggerAddAction(gg_trg_Proff1_CURSED, Trig_Proff1_CURSEDActions)
-end
-
--- Trigger: Proff1 BDruid
-function Trig_Proff1_BDruidConditions()
-	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00X")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H002"))
-end
-
-function Trig_Proff1_BDruidActions()
-	udg_HeroExp = GetHeroXP(GetTriggerUnit())
-	RemoveItem(GetItemOfTypeFromUnitBJ(GetEnteringUnit(), FourCC("I00X")))
-	UnitRemoveItemFromSlotSwapped(1, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(2, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(3, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(4, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(5, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(6, GetEnteringUnit())
-	RemoveUnit(GetEnteringUnit())
-	CreateNUnitsAtLocFacingLocBJ(1, FourCC("H00D"), GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetTriggerUnit()), GetUnitLoc(GetTriggerUnit()))
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 100
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		AddHeroXPSwapped(R2I(udg_HeroExp / 100), GetLastCreatedUnit(), false)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	function Professions.message(reason, profession)
+		local title = "|cffffcc00" .. GetObjectName(profession.toId) .. "|r"
+		if reason == "base" then
+			return title .. " can only be learned by: " .. joinNames(profession.from) .. "."
+		elseif reason == "level" then
+			return title .. " requires hero level " .. profession.minLevel .. "."
+		end
+		return title .. " requires " .. GetObjectName(profession.bookId) .. " in the hero's inventory."
 	end
-	AddSpecialEffectTargetUnitBJ("overhead", GetLastCreatedUnit(), "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-end
 
-function InitTrig_Proff1_BDruid()
-	gg_trg_Proff1_BDruid = CreateTrigger()
-	DisableTrigger(gg_trg_Proff1_BDruid)
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff1_BDruid, gg_rct________________108)
-	TriggerAddCondition(gg_trg_Proff1_BDruid, Condition(Trig_Proff1_BDruidConditions))
-	TriggerAddAction(gg_trg_Proff1_BDruid, Trig_Proff1_BDruidActions)
-end
-
--- Trigger: Proff1 Mage
-function Trig_Proff1_MageConditions()
-	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H002"))) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00V")) == true)
-end
-
-function Trig_Proff1_MageActions()
-	udg_HeroExp = GetHeroXP(GetTriggerUnit())
-	RemoveItem(GetItemOfTypeFromUnitBJ(GetEnteringUnit(), FourCC("I00V")))
-	UnitRemoveItemFromSlotSwapped(1, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(2, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(3, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(4, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(5, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(6, GetEnteringUnit())
-	RemoveUnit(GetEnteringUnit())
-	CreateNUnitsAtLocFacingLocBJ(1, FourCC("H00H"), GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetTriggerUnit()), GetUnitLoc(GetTriggerUnit()))
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 100
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		AddHeroXPSwapped(R2I(udg_HeroExp / 100), GetLastCreatedUnit(), false)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	function Professions.swap(old, profession)
+		local owner = GetOwningPlayer(old)
+		local pid = GetConvertedPlayerId(owner)
+		local x, y, facing = GetUnitX(old), GetUnitY(old), GetUnitFacing(old)
+		local level, xp = GetHeroLevel(old), GetHeroXP(old)
+		local book = heldItem(old, profession.bookId)
+		if book ~= nil then
+			RemoveItem(book)
+		end
+		local hero = CreateUnit(owner, profession.toId, x, y, facing)
+		-- Level before items: a level-1 hero rejects every item that needs a higher level.
+		if level > 1 then
+			SetHeroLevel(hero, level, false)
+		end
+		if xp > GetHeroXP(hero) then
+			SetHeroXP(hero, xp, false)
+		end
+		udg_HeroPlayer[pid] = hero
+		udg_PetHero[pid] = hero
+		for slot = 0, bj_MAX_INVENTORY - 1 do
+			local item = UnitItemInSlot(old, slot)
+			if item ~= nil then
+				UnitRemoveItem(old, item)
+				UnitAddItem(hero, item)
+				if UnitItemInSlot(hero, slot) ~= item and UnitHasItem(hero, item) then
+					UnitDropItemSlot(hero, item, slot)
+				end
+			end
+		end
+		RemoveUnit(old)
+		SetUnitPosition(hero, x, y)
+		Items.refresh(hero)
+		Professions.grantSkills(hero)
+		local pet = udg_Pet[pid]
+		if pet ~= nil and udg_PetShow[pid] == 1 then
+			IssueTargetOrderById(pet, ORDER_PATROL, hero)
+		end
+		SelectUnitForPlayerSingle(hero, owner)
+		if GetLocalPlayer() == owner then
+			PanCameraToTimed(x, y, 0.00)
+		end
+		DestroyEffect(AddSpecialEffectTarget(REVIVE_EFFECT, hero, "overhead"))
+		return hero
 	end
-	AddSpecialEffectTargetUnitBJ("overhead", GetLastCreatedUnit(), "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-end
 
-function InitTrig_Proff1_Mage()
-	gg_trg_Proff1_Mage = CreateTrigger()
-	DisableTrigger(gg_trg_Proff1_Mage)
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff1_Mage, gg_rct________________109)
-	TriggerAddCondition(gg_trg_Proff1_Mage, Condition(Trig_Proff1_MageConditions))
-	TriggerAddAction(gg_trg_Proff1_Mage, Trig_Proff1_MageActions)
-end
-
--- Trigger: Proff1 Druid
-function Trig_Proff1_DruidConditions()
-	return ((GetHeroLevel(GetEnteringUnit()) >= 10) and (UnitHasItemOfTypeBJ(GetEnteringUnit(), FourCC("I00S")) == true)) and (GetUnitTypeId(GetEnteringUnit()) == FourCC("H002"))
-end
-
-function Trig_Proff1_DruidActions()
-	udg_HeroExp = GetHeroXP(GetTriggerUnit())
-	RemoveItem(GetItemOfTypeFromUnitBJ(GetEnteringUnit(), FourCC("I00S")))
-	UnitRemoveItemFromSlotSwapped(1, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(2, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(3, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(4, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(5, GetEnteringUnit())
-	UnitRemoveItemFromSlotSwapped(6, GetEnteringUnit())
-	RemoveUnit(GetEnteringUnit())
-	CreateNUnitsAtLocFacingLocBJ(1, FourCC("H00G"), GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetTriggerUnit()), GetUnitLoc(GetTriggerUnit()))
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 100
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		AddHeroXPSwapped(R2I(udg_HeroExp / 100), GetLastCreatedUnit(), false)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	local function onEnter(candidates)
+		local unit = GetTriggerUnit()
+		local owner = GetOwningPlayer(unit)
+		if unit ~= udg_HeroPlayer[GetConvertedPlayerId(owner)] then
+			return
+		end
+		-- The swapped-in hero is created inside the rect and enters it too.
+		local current = byHero[GetUnitTypeId(unit)]
+		for i = 1, #candidates do
+			if candidates[i] == current then
+				return
+			end
+		end
+		local profession, reason, closest = Professions.choose(candidates, GetUnitTypeId(unit), GetHeroLevel(unit), function(itemId)
+			return heldItem(unit, itemId) ~= nil
+		end)
+		if profession == nil then
+			DisplayTimedTextToPlayer(owner, 0, 0, 30.00, Professions.message(reason, closest))
+			return
+		end
+		Professions.swap(unit, profession)
 	end
-	AddSpecialEffectTargetUnitBJ("overhead", GetLastCreatedUnit(), "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-end
 
-function InitTrig_Proff1_Druid()
-	gg_trg_Proff1_Druid = CreateTrigger()
-	DisableTrigger(gg_trg_Proff1_Druid)
-	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Proff1_Druid, gg_rct________________111)
-	TriggerAddCondition(gg_trg_Proff1_Druid, Condition(Trig_Proff1_DruidConditions))
-	TriggerAddAction(gg_trg_Proff1_Druid, Trig_Proff1_DruidActions)
+	function Professions.init()
+		local byRect, rectNames = {}, {}
+		for i = 1, #professions do
+			local profession = professions[i]
+			local rect = _G[profession.rect]
+			if rect == nil then
+				error("Professions: " .. profession.id .. ": no rect " .. profession.rect)
+			end
+			if byRect[profession.rect] == nil then
+				byRect[profession.rect] = {}
+				rectNames[#rectNames + 1] = profession.rect
+			end
+			local candidates = byRect[profession.rect]
+			candidates[#candidates + 1] = profession
+		end
+		for i = 1, #rectNames do
+			local candidates = byRect[rectNames[i]]
+			local region = CreateRegion()
+			RegionAddRect(region, _G[rectNames[i]])
+			local trigger = CreateTrigger()
+			TriggerRegisterEnterRegion(trigger, region, nil)
+			TriggerAddAction(trigger, function()
+				onEnter(candidates)
+			end)
+		end
+		OnUnitDeindex(function()
+			locked[GetIndexedUnit()] = nil
+		end)
+	end
+
+	Events.onUnit(EVENT_PLAYER_HERO_LEVEL, function(hero)
+		unlock(hero)
+	end)
 end

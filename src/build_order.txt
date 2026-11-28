@@ -57,13 +57,12 @@ heroes/pick.lua
 heroes/professions.lua
 heroes/respawn.lua
 heroes/pet.lua
-heroes/skills/magtmi.lua
-heroes/skills/padshii.lua
-heroes/skills/volwebnica.lua
 heroes/spells/human.lua
 heroes/spells/elf.lua
+heroes/spells/enchantress.lua
 heroes/spells/high_elf.lua
 heroes/spells/shaman.lua
+heroes/spells/warlock.lua
 
 quests/setup.lua
 quests/q01_03_wolf.lua

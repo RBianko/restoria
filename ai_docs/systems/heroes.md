@@ -20,17 +20,16 @@ Reading tips:
 | File | Triggers |
 |---|---|
 | `src/heroes/pick.lua` | Spawn Souls, Pick Human / Orc / MageElf / Elf |
-| `src/heroes/professions.lua` | Proff 1 Setup, Proff 1 Get, 10 legacy `Proff1 <X>` (all disabled) |
+| `src/heroes/professions.lua` | `Professions` module (data table, swap flow, skill level requirements); no GUI triggers |
 | `src/heroes/respawn.lua` | Respawn |
 | `src/heroes/pet.lua` | PetToggleShow, PetTPNear, PetFollow, PetAfraidAttack, PetAfraidAttaced, PetAfraidCast, PetSyncHP, PetPotions, PetTPTown, PetLevel, PetHeroDead |
-| `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A00T, A000 |
-| `src/heroes/skills/*.lua` | `Spells.register` handlers for A01K (`magtmi.lua`), A016 (`volwebnica.lua`); Padshii 1/2/3 skill (7 triggers) |
+| `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A00T, A000, A01K (`warlock.lua`), A016 (`enchantress.lua`) |
 | `src/commands/owner.lua` | ORPGamer, Gold, Heal, ms, fog, foggy |
 | `src/commands/player.lua` | roll, delete item, clear, zoom, time loop, time, gameinfo, siucide |
 | `src/commands/atk_debug.lua` | `InitAtkDebugCommand` (Lua-only, not a GUI trigger) |
 
-All `InitTrig_*` calls are in `src/main/trigger_init.lua`. `Spawn Souls` and `Proff 1 Setup`
-have no event; they run once from `RunInitializationTriggers()`. `InitAtkDebugCommand()` is
+All `InitTrig_*` calls are in `src/main/trigger_init.lua` (`Professions.init()` too). `Spawn Souls`
+has no event; it runs once from `RunInitializationTriggers()`. `InitAtkDebugCommand()` is
 called from `src/main/main.lua:22`.
 
 ## Hero pick flow
@@ -61,44 +60,52 @@ Hero-related globals: `udg_HeroPlayer[]` (the player's current hero, used by Res
 quests), `udg_PetHero[]` (hero the pet follows; always set together with `udg_HeroPlayer`),
 `udg_Pet[]`, `udg_DPet`, `udg_PetShow[]`.
 
-## Professions
+## Professions (`professions.lua`, block 7)
 
-A profession replaces the base hero with a new hero unit at level 10+, using a
-"Book of Profession" item. Only the data-driven pair below is active.
+A profession replaces the hero with a new hero unit. Data: the `PROFESSIONS` table, one row per profession,
+validated at load by `Professions.compile` (ids, rawcodes, unique target hero, skills not repeated, requirements only
+for listed skills, tier n starts from a tier n - 1 profession hero, tier 1 from a base hero):
 
-`Proff 1 Setup` (`professions.lua:2`) fills parallel arrays indexed 0..1, then `udg_Proff_count = 2`:
+| id | Tier | From | To | Book | Rect (mentor) | Min level | Skills (level requirement) |
+|---|---|---|---|---|---|---|---|
+| berserk | 1 | H004 Orc | H00B Berserk | I001 | `gg_rct________________100` (Mentor of the Combat Arts) | 10 | A012 Rage Strike (12), A00V Weakening Scream (15), A013 Rage of the Berserker |
+| shaman | 1 | H004 Orc | H00F Shaman | I002 | `gg_rct________________102` (Mentor of the Spirits) | 10 | A00T Lightning Strike, A01R Combat Balance (12), A017 Inspiration (15) |
+| warlock | 1 | H001 Man | H00J Warlock | I003 | `gg_rct________________103` (Mentor of the Dark Arts) | 10 | A01I Curse, A01J Magic of Darkness, A01K Deception of Death |
+| enchantress | 1 | H00K Elfie | H00E Enchantress | I00Z | `gg_rct________________104` (Mentor of the Prophecy Arts) | 10 | A016 Magic of Light, A01O Stream of Light, A01P Magical Gift |
 
-| idx | Profession | Rect (`udg_Proff_takeRect`) | Item (`udg_Proff_reqItem`) | From (`udg_Proff_unit`) | To (`udg_Proff_newUnit`) | Skills added (`udg_Proff_skill1..3`) |
-|---|---|---|---|---|---|---|
-| 0 | Berserk | `gg_rct________________100` | I001 | H004 Orc | H00B Berserk | A012 Rage Strike, A00V Weakening Scream, A013 Rage of the Berserker |
-| 1 | Shaman | `gg_rct________________102` | I002 | H004 Orc | H00F Shaman | A00T Lightning Strike, A01R Combat balance, A017 Inspiration |
+Rows and each `skills` list are append only: save v2 (block 9) stores skill levels in this order. A new profession
+is a row; `rect` names a `gg_rct_` global (resolved in `Professions.init`); several rows may share a rect (the
+first one whose checks pass wins). Not yet in the table (books exist, legacy rects listed for reference): Knight
+H001 → H00A (I004, rect 100), Bard H00K → H00C (I00W, 105), Archer H00K → H00I (I00U, 106), Cursed H00K → H00L
+(I00Y, 107), Battle Druid H002 → H00D (I00X, 108), Mage H002 → H00H (I00V, 109), Druid H002 → H00G (I00S, 111);
+their hero types have no skills to grant yet.
 
-`Proff 1 Get` (`professions.lua:43`), event: enter rect 100 or 102, condition `GetHeroLevel >= 10`:
-1. Finds the index whose rect center is within 150 of the unit; none -> message "No valid area".
-2. Requires unit type == `Proff_unit[idx]` and an item `Proff_reqItem[idx]`; else "No valid unit/items".
-3. Saves XP, removes the book, removes items from slots 1..6 into locals, `RemoveUnit(hero)`.
-4. Creates `Proff_newUnit` at the old position/facing, `UnitAddAbility` skill1..3, gives items back,
-   updates `udg_PetHero` / `udg_HeroPlayer`, `AddHeroXP(savedXP)`, selects, plays ReviveHuman effect.
-
-Legacy per-profession triggers (all `DisableTrigger` at init in original too, never re-enabled;
-each converts XP via 100 x `AddHeroXPSwapped(R2I(xp/100))` and drops items on the ground):
-
-| Trigger | Item | From -> To | Rect |
-|---|---|---|---|
-| Proff1 Sham | I002 | H004 -> H00F Shaman | 102 |
-| Proff1 DarkMag | I003 | H001 -> H00J Warlock | 103 |
-| Proff1 Knight | I004 | H001 -> H00A Knight | 100 |
-| Proff1 Volshenica | I00Z | H00K -> H00E Enchantress | 104 |
-| Proff1 Gonec | I00W | H00K -> H00C Bard | 105 |
-| Proff1 Archer | I00U | H00K -> H00I Archer | 106 |
-| Proff1 CURSED | I00Y | H00K -> H00L Cursed | 107 |
-| Proff1 BDruid | I00X | H002 -> H00D Battle Druid | 108 |
-| Proff1 Mage | I00V | H002 -> H00H Mage | 109 |
-| Proff1 Druid | I00S | H002 -> H00G Druid | 111 |
-
-Net effect: only Orc can get a profession; books I003..I00S do nothing. All profession hero types
-have empty `uhab` in w3u, so legacy professions would get no skills even if re-enabled.
-
+Flow (`Professions.init` registers one enter-region trigger per distinct rect):
+1. Only the player's hero (`udg_HeroPlayer[pid]`) counts; pets and other units are ignored, and so is a hero that
+   already has one of the rect's professions (the swapped-in hero enters the rect too).
+2. `Professions.choose(candidates, heroType, level, hasItem)` runs `Professions.check` per candidate: base hero, then
+   `minLevel`, then the book in the 6 slots. A failure prints one message to the owner (30 s): "<Profession> can only
+   be learned by: <base heroes>.", "<Profession> requires hero level 10.", "<Profession> requires <book> in the hero's
+   inventory." (replaces the old "No valid area" / "No valid unit/items", which went to Player(0); below level 10
+   there used to be no message at all).
+3. `Professions.swap(old, profession)`: removes the book, creates the new hero at the old position and facing, sets
+   its level and exact XP **before** moving items (a level-1 hero would reject items that need a higher level),
+   assigns `udg_HeroPlayer` / `udg_PetHero`, moves every item through the `Items` dispatcher keeping its slot (gaps
+   stay gaps; the same item objects, so charges and `Items.bind` owners are kept), removes the old hero, calls
+   `Items.refresh` (spell/heal power, set tiers), grants skills, orders a shown pet to follow, selects the hero, pans
+   the owner's camera and plays the ReviveHuman effect. Base hero skills are not carried over (profession heroes have
+   an empty `uhab`), as before.
+4. `Professions.grantSkills(hero)` adds every skill whose requirement is at most the hero level; the rest wait in a
+   per-unit list (cleared on deindex) and are added with a "New skill: <name>" message on `EVENT_PLAYER_HERO_LEVEL`.
+   The object data still carries the old `R000` requirement on A012/A01R (12) and A00V/A017 (15): wc3-forge cannot
+   edit fields here (see `backlog.md`), and the requirement matches the table, so it is redundant, not conflicting.
+   `R000` itself stays (A049 on Elfie and A02D also require it; `Update Hero Level Req` keeps it at the hero level).
+- Other API: `Professions.of(heroTypeId)` (profession of a hero type or nil), `Professions.list`,
+  `Professions.unlockedSkills(profession, level)`, `Professions.message(reason, profession)`.
+- Tests: `tests/professions_test.lua` (validation, choice, requirement split, swap order with stubbed natives),
+  `autotest/tests/professions.lua` (each profession from its base hero: level, XP, slots, charges, binding, stats,
+  set tiers, skills, pet; requirements unlock at 12/15; rejections with messages; pet entering a rect; A01K and A016
+  casts), plus `stats_profession_swap` / `sets_profession_swap`.
 ## Hero respawn
 
 `Respawn` (`respawn.lua`), event: any unit death, condition dying unit == `udg_HeroPlayer[pid]`.
@@ -144,20 +151,17 @@ NORMAL ("Spells") attack type with magic damage.
 | A001 | Magical strike | H00K Elfie | `spells/high_elf.lua` | (INT + 10 lvl) x (SP + 1) | `Damage.deal` elemental |
 | A000 | Weak healing | H00K Elfie | `spells/high_elf.lua` | (INT + 10 lvl) x (HP + 1) | `Heal.apply` |
 | A00T | Lightning Strike | H00F Shaman (profession) | `spells/shaman.lua` | (INT x (0.5 + 0.5 lvl) + 50 + 50 lvl) x (SP + 1) | `Damage.deal` elemental |
-| A01K | The deception of death | none found (block 7: H00J Warlock) | `skills/magtmi.lua` | caster +(50 + 25 lvl) x (HP + 1); damage is not in the handler | `Heal.apply` |
-| A016 | The magic of light | none found (block 7: H00E Enchantress) | `skills/volwebnica.lua` | target controlled like Neutral Aggressive: damage 75 + 25 lvl; else heal (75 + 25 lvl) x (HP + 1) | `UnitDamageTargetBJ` / `Heal.apply` |
-| A04J | Blood Reaper ("21") | H000 Fallen | Padshii 1 skill | stance A04N: caster heals STR + 50 lvl + 50; stance A04M: target takes AGI + 50 lvl + 50 (MAGIC) | `UnitDamageTargetBJ` |
-| A04M / A04N | Lust for Vengeance / Bloodlust ("22 2"/"22 1") | H000 | Padshii 2 skill stance (SPELL_FINISH) | swaps A04M <-> A04N on the caster | - |
-| A04M / A04N | same | H000 | Padshii 2 skill attack (`udg_GDD_Event == 0`) | A04M: caster loses AGI x 0.25 HP, deals +50 % damage; A04N: caster heals STR x 0.25, victim healed 40 % of damage | `UnitDamageTargetBJ` |
-| A04U | Death Essence ("23") | H000 | Padshii 3 skill add / add2 (+ animation on SPELL_CAST) | 4 s buffs. A04M: caster +A04Q (+15 agi), +A04O (+20 atk), target +A04S (-20 atk). A04N: caster +A04P (+15 str), +A04C (+20 % AS), target +A04R (-20 % AS) | `UnitAddAbilityBJ` + `TriggerSleepAction(4)` |
+| A01K | Deception of Death | H00J Warlock (profession) | `spells/warlock.lua` | enemy target: 50 + 25 lvl elemental (the Death Coil object data deals the other half, so 150/200/250 in total as the tooltip says); caster +(50 + 25 lvl) x (HP + 1) | `Damage.deal` / `Heal.apply` |
+| A016 | Magic of Light | H00E Enchantress (profession) | `spells/enchantress.lua` | non-enemy target: heal (75 + 25 lvl) x (HP + 1); enemy (only undead can be targeted by the Holy Light base): nothing | `Heal.apply` |
 
-Abilities granted by object data only (no trigger): A006, A02Z, A02U, A012, A00V, A013, A01R, A017.
-Profession skills are added by `Proff 1 Get`.
+Abilities with object data only (no trigger): A006, A02Z, A02U, A012, A00V, A013, A01R, A017, A01I (Curse, Acid Bomb
+base), A01J (Magic of Darkness, Storm Bolt base), A01O (Stream of Light, Healing Wave base), A01P (Magical Gift).
+Profession skills are added by `Professions.grantSkills`.
 
-Owner of A01K / A016 / A04x: these rawcodes appear only in `war3map.w3a`; no unit `uhab`, item or
-script grants them. `H000` Fallen exists only as a preplaced unit for Player(8), level 35
-(`src/generated/units.lua:104`). Treat MagTmi, Volwebnica and Padshii triggers as unreachable in
-normal play (unverified: a spellbook or a later grant could exist outside the scanned files).
+Padshii (Fallen `H000`) was deleted in block 7 (owner decision): its 7 triggers, the preplaced level 35 unit and the
+`udg_Skill_padshii*` globals. Its object data (H000, A04J/A04K/A04M/A04N/A04U, A04O–A04S, A04C, buffs B01D/B01E) is still
+in the map because wc3-forge could not write object data safely (`backlog.md`); nothing grants or creates any of it.
+B01B and B01C stay in any case (A04E on H00M and A049 on Elfie use them); A04L is an unreferenced default spellbook.
 
 ### Attack damage (`core/stats.lua`)
 - `Stats.attackDamage(u)` = `BlzGetUnitBaseDamage` (already includes the primary attribute bonus) +
@@ -208,36 +212,21 @@ Bugs:
   (all humans), not only the caller.
 - PK `-g` (`test_commands.lua:272`) matches any line starting with `-g`: `-gameinfo` and `-gold` set
   the caller's gold to `S2I("ameinfo") = 0`. Overlaps with `-fog`, `-ms`, `-clear` too.
-- `heroes/professions.lua:59,65` errors "No valid area" / "No valid unit/items" are shown to Player(0),
-  not the entering player (original JASS has the same).
-- `heroes/professions.lua:49-57` loop runs 0..`udg_Proff_count` (=2) inclusive; index 2 has no rect,
-  so `GetRectCenterX(nil)` is called (null-safe in JASS; Lua behaviour unverified).
-- `heroes/professions.lua:79-80`: unit is `RemoveUnit`-ed, then
-  `GetOwningPlayer` / `GetUnitLoc` / `GetUnitFacing` are read from it (works in the shipped map;
-  fragile). ~~Same in `pick.lua`~~ (block 10: the owner is read before the removal).
+- ~~`heroes/professions.lua` errors went to Player(0); the rect loop read a nil rect; the removed hero was read after
+  `RemoveUnit`; items needing a higher level fell to the ground~~ (block 7: `Professions` rewrite).
 - `heroes/spells/elf.lua:62` Nature Strike sums STR + AGI + STR (INT loaded at line 55 but unused).
 - `heroes/spells/elf.lua:63` multiplier `1.00 + lvl * 0.00` is constant; tooltip says
   1 / 1.2 / 1.4 / 1.6 / 1.8 x STAT.
 - `heroes/spells/elf.lua:67` timer delay = distance from target to itself / 800 = 0; probably meant
   caster -> target (unverified intent).
-- `heroes/skills/padshii.lua:25` condition `id == A04M and id == A04N` is always false (dead trigger).
-- `heroes/skills/padshii.lua:50,56` stores `bj_lastCreatedEffect` without creating an effect, then
-  destroys it on the next swap: can destroy an unrelated effect.
-- `heroes/skills/padshii.lua:91` waits on `udg_GDD_Event`, which nothing in `src/` (or the original)
-  ever sets: the stance on-hit effects never run.
-- `heroes/skills/padshii.lua:124,146` remove the target debuff via `GetSpellTargetUnit()` after
-  `TriggerSleepAction(4)`; in WC3 that response is lost after a wait, so -20 atk / -20 % AS may stay
-  forever (unverified for this Lua runtime).
-- `heroes/skills/volwebnica.lua:7` "enemy" test is controller == Neutral Aggressive's controller
-  (computer): enemy human players get healed; any computer-owned unit gets damaged. Tooltip only
-  mentions healing.
+- ~~Padshii triggers (dead conditions, `udg_GDD_Event` never set, effect handle misuse)~~ (deleted in block 7).
+- ~~`volwebnica.lua` damaged any computer-owned target and healed enemy humans~~ (block 7: heals non-enemies only).
 - ~~`heroes/pet.lua` PetTPTown destroys `bj_lastCreatedEffect` before creating one~~ (block 10: it calls
   `TeleportPlayerHeroes`). ~~It still teleports on `SPELL_CAST` (before mana/cooldown are spent)~~ (now `SPELL_EFFECT`).
 - ~~`heroes/pet.lua` "afraid" checks trigger for any unit of the owner~~ (now only the hero and the pet; the pet has `Avul`, so a pet-only check would never see a creep attack).
 - `heroes/pet.lua:54,75,172` periodic loops read `udg_PetHero[i]` / `udg_Pet[i]` for slots with no
   hero yet (nil handles every 0.5-2 s; Lua behaviour unverified).
-- Legacy `Proff1 *` (`professions.lua:108-486`) lose XP to rounding (`R2I(xp/100)` x100) and drop all
-  items on the ground; they are disabled.
+- ~~Legacy `Proff1 *` triggers lost XP to rounding and dropped all items~~ (deleted in block 7).
 
 Leaks:
 - ~~`GetUnitLoc`, `GetRectCenter`, `GetRandomLocInRect`, `RectFromCenterSizeBJ` locations/rects are
@@ -252,17 +241,15 @@ Leaks:
 Dead code / debug leftovers:
 - `commands/owner.lua` Gold, Heal, ms, fog, foggy: disabled at init and nothing enables them;
   ORPGamer only calls `PK_TestCommandsActivate()` with "-aloha", which matches no branch.
-- `heroes/skills/padshii.lua:84` prints TRIGSTR_4319 = "3" to all players whenever H000 deals damage
-  without a stance (debug print).
+
 - `commands/atk_debug.lua` debug command shipped enabled for all players.
 - PK test commands (cheats incl. `-g`, `-ci`, `-invul`, full vision) are enabled in release; the init
   banner itself says "Dont forget turn off before map release".
 - ~~`heroes/pick.lua` `udg_i = s__Bag_getCurrentBag(...)` result unused~~ (removed in block 10; `save_load.lua` still writes it, nothing reads it).
-- MagTmi / Volwebnica / Padshii triggers target abilities no unit or item grants (see skills section).
-- All legacy `Proff1 *` triggers (disabled).
+- ~~MagTmi / Volwebnica / Padshii unreachable; legacy `Proff1 *` triggers~~ (block 7: Warlock and Enchantress grant
+  A01K / A016; Padshii and the legacy triggers are deleted).
 
 Tooltip vs code:
 - A003 Nature Strike: tooltip scales 1.0-1.8 x STAT; code is fixed 1.0 x (2 STR + AGI).
-- A01K: tooltip "deals 150/200/250 damage"; trigger only heals; damage must come from object data
-  (unverified).
-- A016: tooltip heal only; code also damages computer-owned targets.
+- ~~A01K damage, A016 damage branch~~ (block 7: A01K deals the tooltip's 150/200/250, A016 only heals).
+- A01K tooltip says cooldown 18 s, object data has 12 s. Profession tooltips say "Grows every 5 levels" (block 8).
