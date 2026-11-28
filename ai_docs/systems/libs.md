@@ -27,9 +27,8 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
       Inventory, UnitInventory, Bag, FullInventory.
    4. Library initializers: `Ascii__onInit` (test_commands), `ItemRecipe__init`, `TimerUtils__init`,
       `YDTriggerSaveLoadSystem___Init` (YDHT, YDLOC), `PK_MapInit`.
-   5. `InitGlobals()` (udg_* defaults), `Events.init()`, `InitAtkDebugCommand()`, `InitCustomTriggers()` (calls
-      `InitTrig_Damage_Event`/`InitTrig_After_Damage_Event` in
-      `systems/damage_printer.lua`, which lazily boot the PK damage engine), `RunInitializationTriggers()`.
+   5. `InitGlobals()` (udg_* defaults), `Events.init()`, `Damage.init()` (registers the damage engine on
+      `EVENT_PLAYER_UNIT_DAMAGED`), `InitAtkDebugCommand()`, `InitCustomTriggers()`, `RunInitializationTriggers()`.
 3. Deferred 0 s timers: `s__UnitDex_..._onGameStart` (indexes preplaced units), `s__OrderType_onInit`
    (re-schedules itself when not run from a timer), `PK_AfterStart` (sets `PK_LocalPlayer`).
 
@@ -43,15 +42,15 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
 | `core/root_handles.lua` | `CreateLibraryHandles()` | `main/main.lua` | main |
 | `core/unit_alive.lua` | Fallback `UnitAlive(u)` if the native is missing | Bag, many triggers | file root |
 | `core/events.lua` | `Events.onUnit`, `Events.onPlayerChat`: one trigger per event type, handlers in registration order, each through `SafeCall` | `Spells`, autotests | `Events.init()` in main |
-| `core/spells.lua` | `Spells.register(abilityId, fn(caster, target, level, x, y))`, one `SPELL_EFFECT` handler, lookup by ability id | nobody yet | via `Events` |
-| `core/damage.lua`, `heal.lua`, `stats.lua` | Facades `Damage.deal`, `Heal.apply`, `Stats.get`/`attackDamage` over PK damage, the Heal Unit trigger and YDHT spell/heal power (filled in blocks 1–3) | nobody yet | none |
-| `core/hero_stats.lua` | `UnitPrimaryAttributeDamage`, `UnitBonusAttackDamage`, `UnitAverageAttackDamage`; `PRIMARY_ATTRIBUTE_DAMAGE = 0.5` | `commands/atk_debug.lua`, `heroes/spells/elf.lua` | none |
-| `libs/ydwe/save_load_system.lua` | `YDHT`, `YDLOC` hashtables + `YDTRIGGER_SET_<type>(ht, parent, key, h)` | `_unit`: spells/*, `systems/damage_printer.lua`, `systems/spell_power.lua`; `_item`: `heroes/professions.lua`; `_button`: `systems/skill_leveling.lua` | `YDTriggerSaveLoadSystem___Init` |
+| `core/spells.lua` | `Spells.register(abilityId, fn(caster, target, level, x, y))`, one `SPELL_EFFECT` handler, lookup by ability id | `heroes/spells/*.lua` | via `Events` |
+| `core/damage.lua` | Damage engine: `Damage.deal`, `Damage.onBefore`, `Damage.onAfter` (see below) | `heroes/spells/*.lua`, `systems/damage_printer.lua` | `Damage.init()` in main |
+| `core/stats.lua` | `Stats.get` (YDHT spell/heal power until block 2), `Stats.attackDamage`, `Stats.attackBonus`, `Stats.primaryAttributeDamage` | `heroes/spells/*.lua`, `commands/atk_debug.lua` | none |
+| `core/heal.lua` | `Heal.apply` facade over the Heal Unit trigger (block 3) | nobody yet | none |
+| `libs/ydwe/save_load_system.lua` | `YDHT`, `YDLOC` hashtables + `YDTRIGGER_SET_<type>(ht, parent, key, h)` | `_unit`: `heroes/spells/high_elf.lua` (heal), `systems/spell_power.lua`; `_item`: `heroes/professions.lua`; `_button`: `systems/skill_leveling.lua` | `YDTriggerSaveLoadSystem___Init` |
 | `libs/ydwe/null_helpers.lua` | YDWE "...Null" force/group/multiboard helpers, `YDWETriggerRegisterEnter/LeaveRectSimpleNull` | 202 call sites in quests/*, bosses/*, systems/*, commands/*, game/*, heroes/* | none |
 | `libs/ydwe/null_helpers_all.lua` | `...AllNull` wrappers | nobody (dead) | none |
 | `libs/pk/func_list.lua` | `PK_DistanceBetween(x1,y1,x2,y2)` | `heroes/professions.lua`, `heroes/spells/elf.lua` | none |
 | `libs/pk/custom_stats.lua` | CSS bonus system: `PK_CSS_SetBonus/ClearBonus/ClearAll/GetBonus/GetBonusLimit` | nobody (dead API, data still initialised) | `PK_MapInit` |
-| `libs/pk/damage_engine.lua` | PK wrapper around Bribe's GUI Damage Engine + its own unit indexer | `PK_DE_DamageTarget`: `heroes/spells/{human,elf,high_elf,shaman}.lua`; `PK_DE_DamageEvent`/`PK_DE_AfterDamageEvent`: `systems/damage_printer.lua` | lazy, first `PK_DE_DamageEvent(trg)` |
 | `libs/pk/test_commands.lua` | Ascii lookup + `PK_TestCommandsActivate` chat cheats | `commands/owner.lua` (ORPGamer) | `Ascii__onInit`; trigger in `PK_MapInit` |
 | `libs/pk/map_init.lua` | `PK_MapInit`: CSS tables, preload, test commands, full-map vision | `main/main.lua` | main |
 | `libs/table.lua` | Bribe's Table on one hashtable `Table__ht` | Vector, Inventory, `systems/save_load/triggers.lua` (inlined loads) | `Table__CreateHandles` |
@@ -82,10 +81,6 @@ Watched globals and who sets them:
 
 | Global | Values that fire | Set by | Watched by |
 |---|---|---|---|
-| `PKG_DE_UnitIndexEvent` | 1 index, 2 deindex (3 after initial enum, nobody watches) | damage_engine `IndexUnit`/`ClearUnitIndex` | `SetupDmgEv` (damage_engine:502) |
-| `PKG_DE_DamageModifierEvent` | 1 (before damage, may edit amount), then 2, 3, 4 (if amount > 0), 0 | `OnUnitDamage` | `PK_DamageEventTrigger` -> queue of `PK_DE_DamageEvent` |
-| `PKG_DE_DamageEvent` | 1 normal damage, 2 zero damage | `OnUnitDamage` | `PK_AfterDamageEventTrigger` -> queue of `PK_DE_AfterDamageEvent` |
-| `PKG_DE_AfterDamageEvent`, `PKG_DE_AOEDamageEvent` | 1 | `CheckDamagedLifeEvent`, `DmgEvOnAOEEnd` | nobody |
 | `udg_UnitIndexEvent` | 1 / 2 | **nobody** | `systems/heal_printer.lua` |
 | `udg_DeathEvent` | 0.5 reincarnate, 1 death, 2 revive, 3 removed | **nobody** (Unit Event was removed) | `systems/heal_printer.lua` |
 | `UnitDex__E` | 0 index, 1 deindex | `libs/unit_dex.lua` | nobody (`TriggerRegisterUnitIndexEvent` unused) |
@@ -120,21 +115,38 @@ boolexpr argument already is. Map error lines back with `python3 tools/where.py 
 - `PK_MapInit` also preloads all CSS abilities on a dummy `hfoo`, builds the test-command trigger
   and starts a full-map `FOG_OF_WAR_VISIBLE` modifier for every human player.
 
-### libs/pk/damage_engine.lua
-- Boot: first `PK_DE_DamageEvent(trg)` runs `PK_DE_Config` (blocking ability `pa16`, spell-detect
-  ability `pa17`, damage factors), `InitTrig_Damage_Engine`, creates `PK_DamageEventTrigger`, and an
-  enter-world trigger whose filter `IndexUnit` gives each unit with custom value 0 its own index
-  (`PKG_DE_UDex*` arrays, `SetUnitUserData`).
-- `PK_DE_DamageEvent(trg)`: `trg` runs at `PKG_DE_DamageModifierEvent == 1`, i.e. **before** damage
-  is applied; it may edit `PKG_DE_DamageEventAmount`. Resets `PKG_DE_AntiRecursion` after the queue.
-- `PK_DE_AfterDamageEvent(trg)`: `trg` runs at `PKG_DE_DamageEvent == 1` (amount final, life not yet
-  updated). Despite the name it is not `PKG_DE_AfterDamageEvent`.
-- `PK_DE_DamageTarget(src, tgt, amount, typeString, attackType, weaponType, antiRecursion)`:
-  deals damage with `DAMAGE_TYPE_MAGIC` if `attackType == ATTACK_TYPE_NORMAL`, else `NORMAL`; sets
-  `PKG_DE_StringHash = typeString` during the hit (damage_printer compares it to `udg_type_elemental`),
-  then restores the outer event's type and amount.
-- Event data globals: `PKG_DE_DamageEventSource/Target/Amount/PrevAmt/Type`, `PKG_DE_IsDamageSpell`
-  (spell damage arrives negative thanks to `pa17`), `PKG_DE_StringHash`.
+### core/damage.lua (damage engine)
+Replaced the PK/Bribe GUI damage engine in block 1 (that engine, its unit indexer and the `pa16`/`pa17`
+abilities it added to every unit are gone; the two ability objects stay in the object data, unused).
+- `Damage.init()` (from `main`) registers one handler on `EVENT_PLAYER_UNIT_DAMAGED` through `Events.onUnit`.
+  The event fires after armor and the attack-type table, before life changes.
+- Per hit the engine builds `event = {source, target, amount, kind, isAttack, isSpell}`, runs every
+  `Damage.onBefore(fn(event))` handler in registration order (they may change `event.amount`; negative is
+  clamped to 0), applies it with `BlzSetEventDamage` if it changed, then runs every `Damage.onAfter(fn(event))`.
+  Handlers run through `SafeCall`. There are no event globals.
+- `isAttack` = `BlzGetEventIsAttack()`, `isSpell = not isAttack`.
+- `Damage.deal(source, target, amount, kind)`: `Damage.PHYSICAL` = `ATTACK_TYPE_MELEE` + `DAMAGE_TYPE_NORMAL`
+  (armor and the "Normal" row of the damage table apply), `Damage.ELEMENTAL` = `ATTACK_TYPE_NORMAL` +
+  `DAMAGE_TYPE_MAGIC` (armor ignored, "Spells" row applies). The kind is attached to the hit it causes
+  (same source and target, first event inside the call); every other hit is `PHYSICAL`.
+- Nesting: damage dealt inside a handler runs its own event synchronously; the outer event object is a
+  separate table, and `BlzSetEventDamage` after the nested hit still applies to the outer hit (autotest
+  `damage_nested_restores_outer`). Depth guard: at `Damage.MAX_DEPTH` (8) nested events handlers are skipped
+  and `Damage.deal` raises an error (shown as `Lua error:`), instead of the old `antiRecursion` lock.
+- Map damage table (`war3mapMisc.txt`, verified by `damage_armor_types`): "Normal" (`ATTACK_TYPE_MELEE`)
+  ×0.90 vs hero armor; "Spells" (`ATTACK_TYPE_NORMAL`) ×0.85 vs hero, ×0.75 vs divine; all other
+  defense types 1.00 for both. Armor reduction is the default 6 % per point (armor 10: ×0.625).
+
+### core/stats.lua (attack damage)
+- `Stats.attackDamage(u)` = `BlzGetUnitBaseDamage` + dice × (sides + 1) / 2 + `Stats.attackBonus(u)`:
+  the average white-plus-green attack damage. `BlzGetUnitBaseDamage` already includes the hero's primary
+  attribute bonus (verified: H001 object base 5, STR 12, native returns 11; attacks hit 212–214 with `ratc`).
+- `Stats.attackBonus(u)` sums `ABILITY_ILF_ATTACK_BONUS` only over abilities in its whitelist: the stock
+  Item Damage Bonus abilities (`AItg` family) and the map's custom abilities based on `AItg`/`AItc`
+  (`A01V A02K A02V A02W A03J A03K A04O A04S A05K`). **A new custom attack-bonus ability must be added there.**
+  The CSS `ZxB*` abilities are not listed (CSS is unused).
+- `Stats.primaryAttributeDamage(u)` = primary attribute × `Stats.PRIMARY_ATTRIBUTE_DAMAGE` (0.5, mirrors
+  `StrAttackBonus` in `war3mapMisc.txt`); informational only (shown by `-atk`).
 
 ### libs/pk/test_commands.lua
 Chat commands for any human player (registered in `PK_MapInit` with empty chat filter):
@@ -156,7 +168,7 @@ unit the player selected (`PK_TestCommandsUnit[pid]`).
   removal is detected through the `undefend` order (852056). Handlers: `UnitDex__IndexTrig[0|1]`
   conditions; `s__UnitDex_Unit[i]`, `s__UnitDex_LastIndex`. Inventory and FullInventory hook deindex.
 - Unit Event was removed: it waited for a GUI Unit Indexer the map does not have and was configured with `A002` (Lightning Shield (item) in this map).
-- Unit custom value is owned by UnitDex alone; the PK damage engine keeps its own index in `PKG_DE_IndexOf[unit]`.
+- Unit custom value is owned by UnitDex alone.
 
 ### Inventory, Bag, FullInventory
 - Struct id = unit custom value (`GetUnitUserData(u)`). `s__Inventory_inventory[this]` -> vector of
@@ -199,7 +211,10 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | `IsUnitInGroup(u, nil)`, `IsUnitInGroup(nil, g)`, `GroupAddUnit(nil, u)`, `GroupAddUnit(g, nil)`, `TimerStart(nil, ...)`, `GetHandleId(nil)` throw? | None throws; they silently do nothing / return a default. Bugs with nil handles stay silent. |
 | `BlzGetUnitAbilityByIndex` lists item abilities? | Yes: picking up `ratc` added its abilities to the unit list (7 → 11 entries). |
 | `BlzGetUnitArmor` includes bonus armor? | Yes: H001 base 2, with Ring of Protection `rde1` 4, plus `AId5` 9. |
-| `BlzGetAbilityIntegerLevelField(a, ABILITY_ILF_ATTACK_BONUS, ...)` on non-attack-bonus abilities? | Returns the ability's first data field whatever it means: H001 alone gives 6 (`AInv`, its slot count); with this map's `ratc` 606 (`AItx` 200, `AId0` 100, `A02X` 300, and `A02X` is a life bonus based on `AIl1`). `UnitBonusAttackDamage` (`core/hero_stats.lua`) therefore overcounts; fix in block 1. |
+| `BlzGetAbilityIntegerLevelField(a, ABILITY_ILF_ATTACK_BONUS, ...)` on non-attack-bonus abilities? | Returns the ability's first data field whatever it means: H001 alone gives 6 (`AInv`, its slot count); with this map's `ratc` 606 (`AItx` 200, `AId0` 100, `A02X` 300, and `A02X` is a life bonus based on `AIl1`). `Stats.attackBonus` therefore counts only a whitelist of attack-bonus abilities (200 with `ratc`). |
+| `BlzGetUnitBaseDamage` includes the primary attribute bonus? | Yes (block 1): H001 object base 5 + STR 12 × 0.5 → 11; its attacks hit base + 1d3 + 200 (`ratc`) = 212–214. |
+| `BlzSetEventDamage` after a nested `UnitDamageTarget` inside a `DAMAGED` handler? | Applies to the outer hit (outer lost the set 33, inner its own 50). |
+| `BlzSetUnitIntegerField(u, UNIT_IF_DEFENSE_TYPE, n)` | Works; `n` follows the misc-data order (4 normal, 5 hero, 6 divine). |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses
@@ -246,7 +261,7 @@ In Lua `sc__X(...)` is equivalent to `s__X(...)`; calling `s__` directly is safe
 Inherited = same in the original `war3map.j`. Not fixed.
 
 1. ~~Two unit indexers fight over custom value.~~ Fixed: custom value is owned by UnitDex alone; the PK
-   damage engine keeps its index in `PKG_DE_IndexOf[unit]` and no longer calls `SetUnitUserData`.
+   damage engine and its indexer were removed in block 1.
 2. **Test commands are live for every human player** (`libs/pk/map_init.lua:149-166`): gold, levels,
    kill, invulnerability, spawn by rawcode, and `FOG_OF_WAR_VISIBLE` over the whole map started for
    everyone (line 156-157); the "Dont forget turn off before map release" banner shows at start. Inherited.
@@ -254,16 +269,12 @@ Inherited = same in the original `war3map.j`. Not fixed.
    the local player, other clients use 0,0, then `CreateItem/CreateUnit` runs on all clients. Inherited.
 4. **`-getname` sets gold to 0** (`test_commands.lua:272` vs `316`): the `-g` prefix branch matches
    first. `(s == "-clear") and (s ~= "-с")` at 300 has a dead second clause. Inherited.
-5. **PK damage engine uses nil handles**: `PKG_DE_DmgEvTimer` and `PKG_DE_DamageEventAOEGroup` are never
-   created (`damage_engine.lua:21,43`; used at 257, 322, 337, 341). `DmgEvOnExpire` never runs, so
-   AOE/level tracking never resets. Native behaviour with nil in Lua is unverified. Inherited.
-6. ~~`StringHash(nil)`~~ Fixed: it throws in Lua; `PK_DE_HashOf` (`damage_engine.lua`) returns 0 for nil
-   like JASS did.
+5. ~~PK damage engine uses nil handles~~ and 6. ~~`StringHash(nil)`~~: the PK engine was removed in block 1.
 7. **Infinite loop risk** (`libs/inventory/inventory.lua:913`): `slotOrigin` search has no upper bound.
    In JASS the op limit killed the thread; in Lua it freezes the game if the targeted item is not in
    the unit's inventory. Inherited loop.
 8. **YDLOC step never shrinks**: every run adds 3 (`0xCFDE6C76`), so `GetHandleId(trig) * step` passes
-   2^31 after roughly 700 runs of one trigger (`systems/damage_printer.lua` runs per hit). JASS wrapped
+   2^31 after roughly 700 runs of one trigger (the damage printer used to run per hit; it no longer uses YDLOC). JASS wrapped
    int32; Lua uses 64-bit integers and how natives narrow them is unverified.
 9. **Dead systems still initialised**: Unit Event was removed and nothing sets `udg_UnitIndexEvent`, so
    the `udg_UnitIndexEvent`/`udg_DeathEvent` triggers in `systems/heal_printer.lua` never fire; `udg_DamageEvent`,
@@ -280,6 +291,4 @@ Inherited = same in the original `war3map.j`. Not fixed.
     playing-slot index where a player id is expected. Lib unused.
 13. **Debug leftovers**: `s__UnitDex_ALLOW_DEBUGGING = true` (`unit_dex.lua:15`, unused); CSS errors print
     to all players via `DisplayTimedTextToPlayer(GetLocalPlayer(), ...)` (`custom_stats.lua:29-64`);
-    damage-engine recursion warning shows for 999 s (`damage_engine.lua:305`); commented `print` lines.
-14. **Naming trap**: `PK_DE_DamageEvent` = pre-damage modifier phase, `PK_DE_AfterDamageEvent` = damage
-    phase; neither watches `PKG_DE_AfterDamageEvent`.
+    commented `print` lines.

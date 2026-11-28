@@ -4,7 +4,6 @@ core/safe_callbacks.lua
 core/timer_bj.lua
 core/root_handles.lua
 core/unit_alive.lua
-core/hero_stats.lua
 core/events.lua
 core/spells.lua
 core/damage.lua
@@ -21,7 +20,6 @@ libs/ydwe/null_helpers_all.lua
 libs/ydwe/save_load_system.lua
 libs/pk/func_list.lua
 libs/pk/custom_stats.lua
-libs/pk/damage_engine.lua
 libs/pk/test_commands.lua
 libs/pk/map_init.lua
 libs/alloc.lua

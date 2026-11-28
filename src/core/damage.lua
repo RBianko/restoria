@@ -1,14 +1,84 @@
 Damage = {
 	PHYSICAL = "physical",
 	ELEMENTAL = "elemental",
+	MAX_DEPTH = 8,
 }
 
--- The PK engine turns ATTACK_TYPE_NORMAL into magic damage; physical spells use MELEE like the legacy triggers.
-function Damage.deal(source, target, amount, kind)
-	kind = kind or Damage.PHYSICAL
-	local attackType = ATTACK_TYPE_MELEE
-	if kind == Damage.ELEMENTAL then
-		attackType = ATTACK_TYPE_NORMAL
+do
+	local beforeHandlers = {}
+	local afterHandlers = {}
+	local pending = nil
+	local depth = 0
+
+	local function runAll(handlers, event)
+		for i = 1, #handlers do
+			SafeCall(handlers[i], event)
+		end
 	end
-	PK_DE_DamageTarget(source, target, amount, kind, attackType, WEAPON_TYPE_WHOKNOWS, false)
+
+	local function kindOf(source, target)
+		if pending ~= nil and not pending.used and pending.source == source and pending.target == target then
+			pending.used = true
+			return pending.kind
+		end
+		return Damage.PHYSICAL
+	end
+
+	local function onDamaged()
+		if depth >= Damage.MAX_DEPTH then
+			return
+		end
+		local source, target = GetEventDamageSource(), BlzGetEventDamageTarget()
+		local isAttack = BlzGetEventIsAttack()
+		local original = GetEventDamage()
+		local event = {
+			source = source,
+			target = target,
+			amount = original,
+			kind = kindOf(source, target),
+			isAttack = isAttack,
+			isSpell = not isAttack,
+		}
+		depth = depth + 1
+		runAll(beforeHandlers, event)
+		if event.amount < 0 then
+			event.amount = 0
+		end
+		if event.amount ~= original then
+			BlzSetEventDamage(event.amount)
+		end
+		runAll(afterHandlers, event)
+		depth = depth - 1
+	end
+
+	function Damage.onBefore(handler)
+		assert(type(handler) == "function", "Damage.onBefore: handler must be a function")
+		beforeHandlers[#beforeHandlers + 1] = handler
+	end
+
+	function Damage.onAfter(handler)
+		assert(type(handler) == "function", "Damage.onAfter: handler must be a function")
+		afterHandlers[#afterHandlers + 1] = handler
+	end
+
+	-- Physical uses MELEE + NORMAL (armor applies), elemental NORMAL ("Spells") + MAGIC, like the legacy spells.
+	function Damage.deal(source, target, amount, kind)
+		kind = kind or Damage.PHYSICAL
+		if depth >= Damage.MAX_DEPTH then
+			error("Damage.deal: damage nested deeper than " .. Damage.MAX_DEPTH, 2)
+		end
+		local attackType, damageType = ATTACK_TYPE_MELEE, DAMAGE_TYPE_NORMAL
+		if kind == Damage.ELEMENTAL then
+			attackType, damageType = ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC
+		end
+		local outer = pending
+		pending = {source = source, target = target, kind = kind}
+		local dealt = UnitDamageTarget(source, target, amount, false, false, attackType, damageType, WEAPON_TYPE_WHOKNOWS)
+		pending = outer
+		return dealt
+	end
+
+	function Damage.init()
+		Events.onUnit(EVENT_PLAYER_UNIT_DAMAGED, onDamaged)
+	end
 end

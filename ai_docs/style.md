@@ -19,9 +19,10 @@ Applies to every system rewritten under `roadmap.md` and to all new code. Legacy
 | `Events.onUnit(EVENT_PLAYER_UNIT_*, function(unit) end)` | Any player-unit event. Other event data through the usual getters (`GetManipulatedItem()`...). |
 | `Events.onPlayerChat(text, exactMatch, function(player, message) end)` | Chat commands. `exactMatch = false` means "message starts with `text`". |
 | `Spells.register("A005", function(caster, target, level, x, y) end)` | Spell effect of one ability; one handler per ability id. |
-| `Damage.deal(source, target, amount, Damage.PHYSICAL or Damage.ELEMENTAL)` | Scripted damage (PK engine underneath until block 1). |
+| `Damage.deal(source, target, amount, Damage.PHYSICAL or Damage.ELEMENTAL)` | Scripted damage. |
+| `Damage.onBefore(function(event) end)`, `Damage.onAfter(...)` | React to any damage; `event = {source, target, amount, kind, isAttack, isSpell}`, `onBefore` may change `event.amount`. Init: `Damage.init()` from `main`. |
 | `Heal.apply(source, target, amount)` | Scripted heal with a floating number (heal power not applied yet, block 3). |
-| `Stats.get(unit, "spellPower" or "healPower")`, `Stats.attackDamage(unit)` | Derived stats (legacy storage until block 2). |
+| `Stats.get(unit, "spellPower" or "healPower")`, `Stats.attackDamage(unit)` | Derived stats (spell/heal power: legacy storage until block 2). |
 
 Dispatch: `Events` keeps one trigger per event type (registered for every player slot) and one chat trigger, created in `Events.init()` from `main` (or at once when the first handler for a new type comes later). Each trigger's single action calls its handlers in registration order, so the order between systems is explicit in code instead of depending on trigger creation order. `Spells` is one `SPELL_EFFECT` handler with a table lookup by ability id. Every handler runs through `SafeCall` (`core/safe_callbacks.lua`): an error prints `Lua error:` in chat and the remaining handlers still run.
 
@@ -53,7 +54,7 @@ function InitTrig_Human0_Stunning_blow()
 end
 ```
 
-After (illustrative; the real port happens in block 1):
+After (`src/heroes/spells/human.lua` since block 1):
 
 ```lua
 Spells.register("A005", function(caster, target)

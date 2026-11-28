@@ -17,15 +17,15 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | Undefined globals and dangling `ExecuteFunc("name")` against the WC3 API list in `tools/api/wc3_globals.txt` | `tools/lint.py` (run by build) |
 | Prove a pure refactor equivalent | `tools/compare_scripts.py old.lua new.lua` |
 | Map an in-game error line back to `src/` | `tools/where.py` |
-| Plain-Lua tests of engine-independent code (variable events, safe callbacks, core `Events`/`Spells`/`Damage` dispatch, save codec and save/load flow with mocked natives) | `python3 tools/test.py` |
+| Plain-Lua tests of engine-independent code (variable events, safe callbacks, core `Events`/`Spells` dispatch, `Damage` engine (handler order, amount changes, nesting, depth guard), save codec and save/load flow with mocked natives) | `python3 tools/test.py` |
 
 ## Directory map (`src/`)
 | Path | Contents | Doc |
 | --- | --- | --- |
-| `core/` | Hand-written runtime fixes for Lua mode: `DEV_MODE` switch, variable-event shim, pcall-guarded callbacks with in-game error reporting (`SafeCall`), boolexpr cache, safe `StartTimerBJ`, deferred library handles, `UnitAlive`, hero ATK/ARM helpers, `CountHeroesInArena`. Core APIs for new code: `Events` (`events.lua`), `Spells` (`spells.lua`), facades `Damage`, `Heal`, `Stats` | `style.md`, `systems/libs.md` |
+| `core/` | Hand-written runtime fixes for Lua mode: `DEV_MODE` switch, variable-event shim, pcall-guarded callbacks with in-game error reporting (`SafeCall`), boolexpr cache, safe `StartTimerBJ`, deferred library handles, `UnitAlive`, `CountHeroesInArena`. Core APIs for new code: `Events` (`events.lua`), `Spells` (`spells.lua`), the damage engine `Damage` (`damage.lua`), `Stats` (attack damage; spell/heal power facade), `Heal` facade | `style.md`, `systems/libs.md` |
 | `globals/gui_variables.lua` | All `udg_*` GUI variables (declared nil/defaults; `InitGlobals` fills them) | — |
 | `generated/` | Machine output; do not hand-edit except to fix a real bug: `gg_*` handle variables, JassHelper globals and struct init, `InitGlobals`, preplaced units/items/destructables/regions, unit drop tables | — |
-| `libs/` | vJASS libraries: YDWE helpers and YDWE save/load hashtables, PK framework (custom stats, damage engine, test commands, map init), Table, TimerUtils, UnitDex, Inventory/Bag/FullInventory, ItemRecipe, OrderIds/OrderType, PlayerUtils, VectorT, event registration helpers | `systems/libs.md` |
+| `libs/` | vJASS libraries: YDWE helpers and YDWE save/load hashtables, PK framework (custom stats, test commands, map init), Table, TimerUtils, UnitDex, Inventory/Bag/FullInventory, ItemRecipe, OrderIds/OrderType, PlayerUtils, VectorT, event registration helpers | `systems/libs.md` |
 | `world/` | Weather, ambient effects | `systems/quests_and_world.md` |
 | `game/` | Intro and info board, multiboard, difficulty, player events | `systems/quests_and_world.md` |
 | `commands/` | Chat commands (owner `-aloha` set, player commands, `-atk` debug) | `systems/heroes.md` |
@@ -41,18 +41,18 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 2. Camera bounds, environment, regions, destructables, items, preplaced units.
 3. `InitBlizzard()`.
 4. JassHelper struct init (`jasshelper__initstructs*`), then library initializers via `ExecuteFunc`: Ascii, ItemRecipe, TimerUtils, YDWE save/load system, `PK_MapInit`.
-5. `InitGlobals()`, `Events.init()` (creates the triggers for handlers queued so far), `InitAtkDebugCommand()`, `InitCustomTriggers()` (all `InitTrig_*`), `RunInitializationTriggers()`.
+5. `InitGlobals()`, `Events.init()` (creates the triggers for handlers queued so far), `Damage.init()` (damage engine), `InitAtkDebugCommand()`, `InitCustomTriggers()` (all `InitTrig_*`), `RunInitializationTriggers()`.
 6. Zero-second timers: UnitDex indexes preplaced units, OrderType init, `PK_AfterStart`.
 
 Details and the struct `onInit` order: `systems/libs.md`, "Init sequence".
 
 ## Adding code
-- Follow `style.md`. React to unit events, chat and spells through `Events.onUnit`, `Events.onPlayerChat` and `Spells.register` (`src/core/`) instead of new triggers; deal damage with `Damage.deal`, heal with `Heal.apply`, read spell/heal power with `Stats.get`.
+- Follow `style.md`. React to unit events, chat and spells through `Events.onUnit`, `Events.onPlayerChat` and `Spells.register` (`src/core/`) instead of new triggers; deal damage with `Damage.deal`, react to damage with `Damage.onBefore` / `Damage.onAfter`, heal with `Heal.apply`, read spell/heal power with `Stats.get` and attack damage with `Stats.attackDamage`.
 - New system: a file under the matching folder, listed in `src/build_order.txt`; its init function called from `src/main/trigger_init.lua` (or `main` if it must run earlier).
 - Prefer plain Lua: locals, closures, tables keyed by handles. Do not extend the YDLOC pattern or add new `udg_` variables for Lua-only code.
 - Never iterate a table with `pairs` where the order affects game state (desync); use arrays and `ipairs`.
 - Never create handles at file root.
-- Damage: deal it with `Damage.deal` (wraps `PK_DE_DamageTarget` until block 1) and react through the PK damage engine events (`systems/libs.md`).
+- Damage: deal it with `Damage.deal`; react with `Damage.onBefore` (may change `event.amount`) / `Damage.onAfter`, which get `{source, target, amount, kind, isAttack, isSpell}` (`systems/libs.md`, "core/damage.lua").
 
 ## Lua-mode risks still in the code
 - `GetHandleId` values are recycled at garbage-collection time, which can differ between players; hashtables keyed by handle ids (YDLOC, Table, TimerUtils, item binding) can return stale data on one client (the autotest saw no reuse within 2 s, and map code cannot force a collection: `collectgarbage` is nil). Replace them system by system when rewriting.

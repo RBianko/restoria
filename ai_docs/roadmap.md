@@ -49,7 +49,9 @@ Done 2026-11-28: `style.md`, `src/core/{events,spells,damage,heal,stats}.lua`, `
   - does `BlzGetUnitAbilityByIndex` list item abilities? does `BlzGetUnitArmor` include bonus armor?
 - Fix stale doc lines: `backlog.md` heal printer line (Heal Configuration does run at init), `game_systems.md` pickup order (recipe runs 2nd, not last) and `libs/unit_event.lua` mention, `libs.md` Suspicious 1 and 6 (fixed).
 
-## [ ] 1. Damage and attribute damage
+## [x] 1. Damage and attribute damage
+Done 2026-11-28: `core/damage.lua` engine on `EVENT_PLAYER_UNIT_DAMAGED` (PK engine, `core/hero_stats.lua` deleted), `Stats.attackDamage`/`attackBonus`/`primaryAttributeDamage`, 5 spells and the printer ported, `tests/core_damage_test.lua`, `autotest/tests/damage.lua`. Mana Strike is lower: attack damage no longer double-counts the primary attribute or counts non-attack abilities. The "map constant" for attribute damage turned out to be already applied by the engine (`BlzGetUnitBaseDamage` includes it).
+
 Today (`libs/pk/damage_engine.lua`, `core/hero_stats.lua`): PK engine with spell detection through `pa17`, type strings `"physical"`/`"elemental"`, nested-damage stack.
 - Problems:
   - the engine boots only because the damage printer's no-op trigger calls `PK_DE_DamageEvent`; deleting it kills all damage events;

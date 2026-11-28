@@ -28,53 +28,29 @@ function InitTrig_Configuration()
 	TriggerAddAction(gg_trg_Configuration, Trig_ConfigurationActions)
 end
 
--- Trigger: Damage Event
-function Trig_Damage_EventActions()
-	PKG_DE_DamageEventAmount = PKG_DE_DamageEventAmount * 1.0
-end
-
-function InitTrig_Damage_Event()
-	gg_trg_Damage_Event = CreateTrigger()
-	PK_DE_DamageEvent(gg_trg_Damage_Event)
-	TriggerAddAction(gg_trg_Damage_Event, Trig_Damage_EventActions)
-end
-
--- Trigger: After Damage Event
-function Trig_After_Damage_EventConditions()
-	return PKG_DE_DamageEventAmount > 0.00
-end
-
-function Trig_After_Damage_EventActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, PKG_DE_DamageEventTarget)
-	SaveStr(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x5F5D2B52, I2S(R2I(PKG_DE_DamageEventAmount)))
-	if PKG_DE_StringHash == udg_type_elemental then
-		CreateTextTagUnitBJ(LoadStr(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x5F5D2B52), LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), 0.00, 11.00, 60.00, 60.00, 100.00, 0)
-		SetTextTagPos(bj_lastCreatedTextTag, GetUnitX(PKG_DE_DamageEventTarget) - 32.00, GetUnitY(PKG_DE_DamageEventTarget), GetRandomReal(-32.00, 10.00))
-		SetTextTagVelocityBJ(GetLastCreatedTextTag(), GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
-		SetTextTagPermanent(GetLastCreatedTextTag(), false)
-		SetTextTagLifespan(GetLastCreatedTextTag(), 2.70)
-		SetTextTagFadepoint(GetLastCreatedTextTag(), 1.10)
-	else
-		if GetOwningPlayer(PKG_DE_DamageEventTarget) == Player(PLAYER_NEUTRAL_AGGRESSIVE) then
-			CreateTextTagUnitBJ(LoadStr(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x5F5D2B52), LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), 0.00, udg_TextSize_dmg, 100.00, 30.00, 30.00, 0.00)
-		else
-			CreateTextTagUnitBJ(LoadStr(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x5F5D2B52), PKG_DE_DamageEventTarget, 0.00, udg_TextSize_dmg, 90.00, 90.00, 90.00, 0.00)
-		end
-		SetTextTagVelocityBJ(GetLastCreatedTextTag(), 100.00, 90.00)
-		SetTextTagPermanent(GetLastCreatedTextTag(), false)
-		SetTextTagLifespan(GetLastCreatedTextTag(), udg_Text_Duration)
-		SetTextTagFadepoint(GetLastCreatedTextTag(), 0.65)
+Damage.onAfter(function(event)
+	if event.amount <= 0 then
+		return
 	end
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
-
-function InitTrig_After_Damage_Event()
-	gg_trg_After_Damage_Event = CreateTrigger()
-	PK_DE_AfterDamageEvent(gg_trg_After_Damage_Event)
-	TriggerAddCondition(gg_trg_After_Damage_Event, Condition(Trig_After_Damage_EventConditions))
-	TriggerAddAction(gg_trg_After_Damage_Event, Trig_After_Damage_EventActions)
-end
+	local target = event.target
+	local text = I2S(R2I(event.amount))
+	if event.kind == Damage.ELEMENTAL then
+		local tag = CreateTextTagUnitBJ(text, target, 0.00, 11.00, 60.00, 60.00, 100.00, 0)
+		SetTextTagPos(tag, GetUnitX(target) - 32.00, GetUnitY(target), GetRandomReal(-32.00, 10.00))
+		SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
+		SetTextTagPermanent(tag, false)
+		SetTextTagLifespan(tag, 2.70)
+		SetTextTagFadepoint(tag, 1.10)
+		return
+	end
+	local tag
+	if GetOwningPlayer(target) == Player(PLAYER_NEUTRAL_AGGRESSIVE) then
+		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg, 100.00, 30.00, 30.00, 0.00)
+	else
+		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg, 90.00, 90.00, 90.00, 0.00)
+	end
+	SetTextTagVelocityBJ(tag, 100.00, 90.00)
+	SetTextTagPermanent(tag, false)
+	SetTextTagLifespan(tag, udg_Text_Duration)
+	SetTextTagFadepoint(tag, 0.65)
+end)

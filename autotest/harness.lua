@@ -57,10 +57,10 @@ do
 	end
 
 	AT_Damage = {}
-	local originalDamageTarget = PK_DE_DamageTarget
-	function PK_DE_DamageTarget(source, target, dmg, ...)
-		AT_Damage[#AT_Damage + 1] = {source = source, target = target, amount = dmg}
-		return originalDamageTarget(source, target, dmg, ...)
+	local originalDeal = Damage.deal
+	Damage.deal = function(source, target, amount, kind)
+		AT_Damage[#AT_Damage + 1] = {source = source, target = target, amount = amount, kind = kind}
+		return originalDeal(source, target, amount, kind)
 	end
 
 	AT_LastSaveCode = nil

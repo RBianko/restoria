@@ -1,6 +1,6 @@
 # Handoff: status and next steps
 
-Last updated 2026-11-28, end of the macOS session. Read this first, then `CLAUDE.md` and `architecture.md`.
+Last updated 2026-11-28, Windows session (roadmap block 1). Read this first, then `CLAUDE.md` and `architecture.md`.
 
 ## Where things stand
 - Branch `lua-convert` holds all the work; `main` still has the untouched original map plus the extracted `map/` folder. Merge `lua-convert` into `main` once a test build passes in game.
@@ -22,7 +22,7 @@ Run by the agent on the Windows machine (see "In-game autotests" in `CLAUDE.md`)
 Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in this order:
 1. Map loads; loading screen text is colored; no red `Lua error:` lines in chat. Map any error line back with `python3 tools/where.py <message>`.
 2. Save/load: `-g 5000`, `-ls 10`, equip items and put some in the pet's bags, `-save`, then `-load <code>`: same hero, level, XP, gold, items with charges. A code with one character changed, an empty `-load `, and another player's code must all print `Load failed`.
-3. Floating damage numbers on every creep; Stunning Strike (human Q) deals 10 × armor; elf Mana Strike / Nature Strike scale with level as their tooltips say. Compare `-atk` (selected unit) with the hero panel: `ARM` should match the total armor (verified: `BlzGetUnitArmor` includes bonus armor). `ATK` is known to be too high (`UnitBonusAttackDamage` bug in `backlog.md`, fixed in block 1). Still unverified: `BlzGetUnitBaseDamage` excludes the primary attribute bonus.
+3. Floating damage numbers on every creep; Stunning Strike (human Q) deals 10 × armor; elf Mana Strike / Nature Strike scale with level as their tooltips say. Compare `-atk` (selected unit) with the hero panel: `ARM` should match the total armor (verified: `BlzGetUnitArmor` includes bonus armor). `ATK` should match the hero panel's average (fixed in block 1; `BlzGetUnitBaseDamage` already includes the primary attribute bonus).
 4. Bosses: kill Vulfern / Bernaoz / Taro'zulag, wait 240 s for the respawn; Taro'zulag's phase taunts and adds work again after the respawn. Bernaoz keeps the vampiric aura 9 s after casting.
 5. Instance bosses: enter Amatista or Noaru, leave or die inside; the boss resets home at full HP; nothing resets after the boss is dead; no `EVADE`/`Begin` debug text.
 6. Hero death does not spawn extra creeps nearby (custom value is now UnitDex's alone).
@@ -48,8 +48,9 @@ Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in th
 
 ## Plan
 `ai_docs/roadmap.md` is the agreed plan (core systems rewrite before new content), one block per session. Start the next session there.
-- Block 0 (Foundation) done: new code follows `style.md` and uses `Events`, `Spells`, `Damage`, `Heal`, `Stats` from `src/core/`; engine facts are in `systems/libs.md` ("Lua runtime facts"). Last `--fast` run: 23/23 pass, no Lua errors. Next: block 1 (Damage).
-- In this PowerShell session Lua was not on PATH; prepend `$env:LOCALAPPDATA\Programs\Lua\bin` if `build.py` says `luac not found`. `autotest.py run` defaults to `--timeout 300`; pass `--timeout 900` for the full suite.
+- Block 0 (Foundation) done: new code follows `style.md` and uses `Events`, `Spells`, `Damage`, `Heal`, `Stats` from `src/core/`; engine facts are in `systems/libs.md` ("Lua runtime facts").
+- Block 1 (Damage) done: `core/damage.lua` replaced the PK damage engine (`Damage.deal/onBefore/onAfter`, `Damage.init()` from `main`), attack damage helpers live in `core/stats.lua`, the 5 damage spells are `Spells.register` handlers, the printer is a `Damage.onAfter` handler. Mana Strike damage dropped (attack damage overcount fixed). Last `--fast` run: 27/27 pass, no Lua errors. Next: block 2 (spell power and heal power), which needs 4a (item dispatcher) first.
+- In this PowerShell session Lua was not on PATH; prepend `$env:LOCALAPPDATA\Programs\Lua\bin` if `build.py` says `luac not found`. `autotest.py run` defaults to `--timeout 900`.
 
 ## Next steps (older list, superseded by the roadmap where they overlap)
 1. Run the checks above, fix what breaks, merge `lua-convert` into `main`.

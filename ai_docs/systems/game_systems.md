@@ -21,7 +21,7 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `creep_respawn.lua` | Respmob start/…/gametime, Resb RB Lisener | periodic 5 s, death |
 | `craft.lua` | Initialize Recipes, Recipe Engine (empty) | data for `libs/item_recipe.lua` |
 | `teleport.lua` | Teleport Init + 4×(dialog, move) | enter rect, dialog click |
-| `damage_printer.lua` | Configuration, Damage Event, After Damage Event | PK damage engine |
+| `damage_printer.lua` | Configuration; Lua `Damage.onAfter` handler | `Damage.onAfter` |
 | `heal_printer.lua` | Heal Configuration/Check Loop/Add/Remove/On Heal/Heal Unit/Adjust ×2 | Bribe Heal Event, variable events |
 | `skill_leveling.lua` | Update Hero Level Req, Level up spellbook used, Level up skill selected | hero level, item use, dialog |
 | `vote_kick.lua` | VKSetup, VKRefresh, VKCommands, VKEndKick | any chat starting with `-` |
@@ -158,9 +158,10 @@ hero of the player except pets to the destination rect center. Level labels in b
 
 ## Damage / heal printers
 
-- `damage_printer.lua`: registers with `PK_DE_DamageEvent` / `PK_DE_AfterDamageEvent` (`libs/pk/damage_engine.lua:568,616`).
-  After-damage prints `R2I(PKG_DE_DamageEventAmount)` as a text tag for all players; blue-ish if `PKG_DE_StringHash == "elemental"`,
-  red on Neutral Hostile targets, grey otherwise. `udg_PlayerColors` set but unused here.
+- `damage_printer.lua`: one `Damage.onAfter` handler (registered at file load) prints `R2I(event.amount)` (the final amount,
+  after `onBefore` handlers) as a text tag for all players when it is above 0; blue-ish for `Damage.ELEMENTAL`, red on
+  Neutral Hostile targets, grey otherwise. Sizes and duration come from the `Configuration` trigger (`udg_TextSize_dmg`,
+  `udg_Text_Duration`); `udg_PlayerColors` is set there but unused here.
 - `heal_printer.lua` (Bribe Heal Event): 0.05 s loop over `udg_heal_indices`, fires `udg_HealEvent` 1.0 (heal ≥ 5) / 0.5 (regen);
   On Heal prints green `+N`. Explicit heals: set `udg_NextHealTarget/Amount/Source` and run `gg_trg_Heal_Unit` (used by `heroes/spells/high_elf.lua:64-65`; `Heal.apply` wraps this).
   Indexed by `udg_UDex` / `udg_UDexUnits`, which only the removed GUI Unit Event filled, so automatic detection is dead;
@@ -230,8 +231,8 @@ Other systems:
     The documented `[5]=6` and `[8]` abort player are dead config.
 19. `exp_gold.lua:64-75` — text tags are created inside a `GetLocalPlayer()` block. This is usually safe, but `bj_lastCreatedTextTag` then
     differs per client. `codegen.lua:241` local Preload/ClearSelection is the standard safe pattern.
-20. `damage_printer.lua:33` — `Amount * 1.0` is a no-op. Every damage instance creates a global text tag (100-tag pool).
+20. Every damage instance creates a global text tag (100-tag pool).
     `main/trigger_init.lua:272` runs `ConditionalTriggerExecute(gg_trg_Recipe_Engine)` on a nil trigger.
-21. YDWE locals everywhere (`spell_power.lua:29-33`, `damage_printer.lua:48-52`, `skill_leveling.lua`) keep raising `ydl_localvar_step` by 3
-    per run and never lower it. `GetHandleId(trigger) * step` passes 2^31 after roughly 700 runs (After Damage Event reaches that fast). Hex keys
+21. YDWE locals everywhere (`spell_power.lua:29-33`, `skill_leveling.lua`) keep raising `ydl_localvar_step` by 3
+    per run and never lower it. `GetHandleId(trigger) * step` passes 2^31 after roughly 700 runs. Hex keys
     `0x8…`-`0xF…` are > int32 in Lua. Hashtable keys stay consistent only if the runtime truncates Lua integers to int32 the same way on Save and Load (unverified).

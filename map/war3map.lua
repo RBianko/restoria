@@ -176,36 +176,6 @@ if not UnitAlive then
 		return u ~= nil and GetUnitTypeId(u) ~= 0 and not IsUnitType(u, UNIT_TYPE_DEAD)
 	end
 end
-PRIMARY_ATTRIBUTE_DAMAGE = 0.5
-
-function UnitPrimaryAttributeDamage(u)
-	if not IsUnitType(u, UNIT_TYPE_HERO) then return 0.0 end
-	local primary = BlzGetUnitIntegerField(u, UNIT_IF_PRIMARY_ATTRIBUTE)
-	local value = 0
-	if primary == 1 then value = GetHeroStr(u, true)
-	elseif primary == 2 then value = GetHeroInt(u, true)
-	elseif primary == 3 then value = GetHeroAgi(u, true) end
-	return value * PRIMARY_ATTRIBUTE_DAMAGE
-end
-
-function UnitBonusAttackDamage(u)
-	local bonus = 0
-	local i = 0
-	while true do
-		local ability = BlzGetUnitAbilityByIndex(u, i)
-		if ability == nil then break end
-		local level = GetUnitAbilityLevel(u, BlzGetAbilityId(ability))
-		if level > 0 then
-			bonus = bonus + BlzGetAbilityIntegerLevelField(ability, ABILITY_ILF_ATTACK_BONUS, level - 1)
-		end
-		i = i + 1
-	end
-	return bonus
-end
-
-function UnitAverageAttackDamage(u)
-	return BlzGetUnitBaseDamage(u, 0) + BlzGetUnitDiceNumber(u, 0) * (BlzGetUnitDiceSides(u, 0) + 1) / 2.0 + UnitPrimaryAttributeDamage(u) + UnitBonusAttackDamage(u)
-end
 Events = {}
 
 do
@@ -323,16 +293,86 @@ end
 Damage = {
 	PHYSICAL = "physical",
 	ELEMENTAL = "elemental",
+	MAX_DEPTH = 8,
 }
 
--- The PK engine turns ATTACK_TYPE_NORMAL into magic damage; physical spells use MELEE like the legacy triggers.
-function Damage.deal(source, target, amount, kind)
-	kind = kind or Damage.PHYSICAL
-	local attackType = ATTACK_TYPE_MELEE
-	if kind == Damage.ELEMENTAL then
-		attackType = ATTACK_TYPE_NORMAL
+do
+	local beforeHandlers = {}
+	local afterHandlers = {}
+	local pending = nil
+	local depth = 0
+
+	local function runAll(handlers, event)
+		for i = 1, #handlers do
+			SafeCall(handlers[i], event)
+		end
 	end
-	PK_DE_DamageTarget(source, target, amount, kind, attackType, WEAPON_TYPE_WHOKNOWS, false)
+
+	local function kindOf(source, target)
+		if pending ~= nil and not pending.used and pending.source == source and pending.target == target then
+			pending.used = true
+			return pending.kind
+		end
+		return Damage.PHYSICAL
+	end
+
+	local function onDamaged()
+		if depth >= Damage.MAX_DEPTH then
+			return
+		end
+		local source, target = GetEventDamageSource(), BlzGetEventDamageTarget()
+		local isAttack = BlzGetEventIsAttack()
+		local original = GetEventDamage()
+		local event = {
+			source = source,
+			target = target,
+			amount = original,
+			kind = kindOf(source, target),
+			isAttack = isAttack,
+			isSpell = not isAttack,
+		}
+		depth = depth + 1
+		runAll(beforeHandlers, event)
+		if event.amount < 0 then
+			event.amount = 0
+		end
+		if event.amount ~= original then
+			BlzSetEventDamage(event.amount)
+		end
+		runAll(afterHandlers, event)
+		depth = depth - 1
+	end
+
+	function Damage.onBefore(handler)
+		assert(type(handler) == "function", "Damage.onBefore: handler must be a function")
+		beforeHandlers[#beforeHandlers + 1] = handler
+	end
+
+	function Damage.onAfter(handler)
+		assert(type(handler) == "function", "Damage.onAfter: handler must be a function")
+		afterHandlers[#afterHandlers + 1] = handler
+	end
+
+	-- Physical uses MELEE + NORMAL (armor applies), elemental NORMAL ("Spells") + MAGIC, like the legacy spells.
+	function Damage.deal(source, target, amount, kind)
+		kind = kind or Damage.PHYSICAL
+		if depth >= Damage.MAX_DEPTH then
+			error("Damage.deal: damage nested deeper than " .. Damage.MAX_DEPTH, 2)
+		end
+		local attackType, damageType = ATTACK_TYPE_MELEE, DAMAGE_TYPE_NORMAL
+		if kind == Damage.ELEMENTAL then
+			attackType, damageType = ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC
+		end
+		local outer = pending
+		pending = {source = source, target = target, kind = kind}
+		local dealt = UnitDamageTarget(source, target, amount, false, false, attackType, damageType, WEAPON_TYPE_WHOKNOWS)
+		pending = outer
+		return dealt
+	end
+
+	function Damage.init()
+		Events.onUnit(EVENT_PLAYER_UNIT_DAMAGED, onDamaged)
+	end
 end
 Heal = {}
 
@@ -343,13 +383,33 @@ function Heal.apply(source, target, amount)
 	udg_NextHealAmount = amount
 	TriggerExecute(gg_trg_Heal_Unit)
 end
-Stats = {}
+Stats = {
+	-- Mirrors StrAttackBonus in map/war3mapMisc.txt; natives cannot read gameplay constants.
+	PRIMARY_ATTRIBUTE_DAMAGE = 0.5,
+}
 
 do
 	local ydhtKeys = {
 		spellPower = 0x7A49924C,
 		healPower = 0x8AD50ED0,
 	}
+
+	-- ABILITY_ILF_ATTACK_BONUS reads the first data field of any ability, so only Item Damage Bonus based ones (AItg family) count.
+	local attackBonusAbilities = {
+		"AItg", "AIth", "AIti", "AItj", "AItk", "AItl", "AItn", "AItc", "AItf", "AIt6", "AIt9", "AItx",
+		"A01V", "A02K", "A02V", "A02W", "A03J", "A03K", "A04O", "A04S", "A05K",
+	}
+	local isAttackBonus = nil
+
+	local function attackBonusSet()
+		if isAttackBonus == nil then
+			isAttackBonus = {}
+			for i = 1, #attackBonusAbilities do
+				isAttackBonus[FourCC(attackBonusAbilities[i])] = true
+			end
+		end
+		return isAttackBonus
+	end
 
 	function Stats.get(unit, stat)
 		local key = ydhtKeys[stat]
@@ -359,8 +419,48 @@ do
 		return LoadReal(YDHT, GetHandleId(unit), key)
 	end
 
+	function Stats.primaryAttributeDamage(unit)
+		if not IsUnitType(unit, UNIT_TYPE_HERO) then
+			return 0.0
+		end
+		local primary = BlzGetUnitIntegerField(unit, UNIT_IF_PRIMARY_ATTRIBUTE)
+		local value = 0
+		if primary == 1 then
+			value = GetHeroStr(unit, true)
+		elseif primary == 2 then
+			value = GetHeroInt(unit, true)
+		elseif primary == 3 then
+			value = GetHeroAgi(unit, true)
+		end
+		return value * Stats.PRIMARY_ATTRIBUTE_DAMAGE
+	end
+
+	function Stats.attackBonus(unit)
+		local known = attackBonusSet()
+		local bonus = 0
+		local i = 0
+		while true do
+			local ability = BlzGetUnitAbilityByIndex(unit, i)
+			if ability == nil then
+				break
+			end
+			local id = BlzGetAbilityId(ability)
+			if known[id] then
+				local level = GetUnitAbilityLevel(unit, id)
+				if level > 0 then
+					bonus = bonus + BlzGetAbilityIntegerLevelField(ability, ABILITY_ILF_ATTACK_BONUS, level - 1)
+				end
+			end
+			i = i + 1
+		end
+		return bonus
+	end
+
+	-- BlzGetUnitBaseDamage already includes the primary attribute bonus (verified in game).
 	function Stats.attackDamage(unit)
-		return UnitAverageAttackDamage(unit)
+		local dice = BlzGetUnitDiceNumber(unit, 0)
+		local sides = BlzGetUnitDiceSides(unit, 0)
+		return BlzGetUnitBaseDamage(unit, 0) + dice * (sides + 1) / 2.0 + Stats.attackBonus(unit)
 	end
 end
 function CountHeroesInArena(area, ignored)
@@ -1967,645 +2067,6 @@ function PK_CSS_GetBonusLimit(bonusType, limit)
 	else
 		return s__PK_CSS_MinMax[(bonusType * 4) + limit] - 1
 	end
-end
--- Unit custom value belongs to UnitDex; this engine's own unit index is kept here, keyed by unit.
-PKG_DE_IndexOf = {}
-PK_DamageEventTrigger = nil
-PK_AfterDamageEventTrigger = nil
-AAxPKDamageEngine___DamageEventQueue = {}
-AAxPKDamageEngine___DamageEventNumber = 0
-AAxPKDamageEngine___AfterDamageEventQueue = {}
-AAxPKDamageEngine___AfterDamageEventNumber = 0
-PKG_DE_AntiRecursion = false
-PKG_DE_StringHash = nil
-PKG_DE_AfterDamageEvent = 0
-PKG_DE_AMSAmount = __jarray(0.0)
-PKG_DE_AOEDamageEvent = 0
-PKG_DE_AOEString = ""
-PKG_DE_ClearDamageEvent = nil
-PKG_DE_DAMAGE_FACTOR_BRACERS = 0
-PKG_DE_DAMAGE_FACTOR_ELUNES = 0
-PKG_DE_DAMAGE_FACTOR_ETHEREAL = 0
-PKG_DE_DamageBlockingAbility = 0
-PKG_DE_DamageEvent = 0
-PKG_DE_DamageEventAmount = 0
-PKG_DE_DamageEventAOE = 0
-PKG_DE_DamageEventAOEGroup = nil
-PKG_DE_DamageEventLevel = 0
-PKG_DE_DamageEventOverride = false
-PKG_DE_DamageEventPrevAmt = 0
-PKG_DE_DamageEventSource = nil
-PKG_DE_DamageEventsWasted = 0
-PKG_DE_DamageEventTarget = nil
-PKG_DE_DamageEventTrigger = nil
-PKG_DE_DamageEventType = 0
-PKG_DE_DamageModifierEvent = 0
-PKG_DE_DamageTypeBlocked = 0
-PKG_DE_DamageTypeCriticalStrike = 0
-PKG_DE_DamageTypeExplosive = 0
-PKG_DE_DamageTypeHeal = 0
-PKG_DE_DamageTypeReduced = 0
-PKG_DE_DmgEvBracers = 0
-PKG_DE_DmgEvMana = 0
-PKG_DE_DmgEvManaMult = 0
-PKG_DE_DmgEvMSlvl = 0
-PKG_DE_DmgEvRecursionN = 0
-PKG_DE_DmgEvRunning = false
-PKG_DE_DmgEvStarted = false
-PKG_DE_DmgEvTimer = nil
-PKG_DE_DmgEvTrig = nil
-PKG_DE_EnhancedDamageTarget = nil
-PKG_DE_HideDamageFrom = __jarray(false)
-PKG_DE_IsDamageSpell = false
-PKG_DE_LastDamageHP = 0
-PKG_DE_LastDmgPrevAmount = __jarray(0.0)
-PKG_DE_LastDmgPrevType = __jarray(0)
-PKG_DE_LastDmgSource = {}
-PKG_DE_LastDmgTarget = {}
-PKG_DE_LastDmgValue = __jarray(0.0)
-PKG_DE_LastDmgWasSpell = __jarray(false)
-PKG_DE_NextDamageOverride = false
-PKG_DE_NextDamageType = 0
-PKG_DE_SpellDamageAbility = 0
-PKG_DE_UDex = 0
-PKG_DE_UDexGen = 0
-PKG_DE_UDexNext = __jarray(0)
-PKG_DE_UDexPrev = __jarray(0)
-PKG_DE_UDexRecycle = 0
-PKG_DE_UDexUnits = {}
-PKG_DE_UDexWasted = 0
-PKG_DE_UMovNext = __jarray(0)
-PKG_DE_UMovPrev = __jarray(0)
-PKG_DE_UnitDamageRegistered = __jarray(false)
-PKG_DE_UnitIndexerEnabled = false
-PKG_DE_UnitIndexEvent = 0
-PKG_DE_UnitIndexLock = __jarray(0)
-PKG_DE_UnitMoving = __jarray(false)
-PKG_DE_UnitMovingEvent = 0
-PKG_DE_UnitMovingX = __jarray(0.0)
-PKG_DE_UnitMovingY = __jarray(0.0)
-
---/////////////////////////////////////////
-function PK_DE_SetEventDamage(dmg)
-	PKG_DE_DamageEventAmount = dmg
-end
-
--- JASS StringHash(null) is 0; the Lua native throws on nil, and PKG_DE_StringHash is nil outside a damage event.
-function PK_DE_HashOf(s)
-	if s == nil then
-		return 0
-	end
-	return StringHash(s)
-end
-
-function PK_DE_SetEventDamageType(dmgType)
-	PKG_DE_StringHash = dmgType
-	PKG_DE_NextDamageType = PK_DE_HashOf(PKG_DE_StringHash)
-end
-
-function PK_DE_DamageTarget(source, target, dmg, dmgType, aType, wType, antiRecursion)
-	local damageType = nil
-	local savedStringHash = ""
-	local savedDamage = 0.0
-	if PKG_DE_AntiRecursion then
-		return
-	end
-	-- Сохраняем значения первого эвента.
-	-- Это нужно чтобы после того как новый урон дойдет до конца, восстановить все данные старого урона и корректно завершить их расчеты
-	savedStringHash = PKG_DE_StringHash
-	savedDamage = PKG_DE_DamageEventAmount
-	--print("какой тип сохранил " + savedStringHash)
-	--
-	PKG_DE_StringHash = dmgType
-	PKG_DE_NextDamageType = PK_DE_HashOf(PKG_DE_StringHash)
-	if aType == ATTACK_TYPE_NORMAL then
-		damageType = DAMAGE_TYPE_MAGIC
-	else
-		damageType = DAMAGE_TYPE_NORMAL
-	end
-	-- Запрещаем рекурсию, больше урон не нанесется пока событие нового урона не дойдет до конца
-	PKG_DE_AntiRecursion = antiRecursion
-	UnitDamageTarget(source, target, dmg, false, false, aType, damageType, wType)
-	-- Восстанавливаем значения первого эвента
-	PKG_DE_StringHash = savedStringHash
-	PKG_DE_NextDamageType = PK_DE_HashOf(PKG_DE_StringHash)
-	--print("какой тип восстановил " + savedStringHash)
-	PKG_DE_DamageEventAmount = savedDamage
-	damageType = nil
-end
-
---/////////////////////////////////////////
-function ClearUnitIndex()
-	if GetUnitTypeId(PKG_DE_UDexUnits[PKG_DE_UDex]) == 0 then
-		PKG_DE_UnitIndexLock[PKG_DE_UDex] = PKG_DE_UnitIndexLock[PKG_DE_UDex] - 1
-		if PKG_DE_UnitIndexLock[PKG_DE_UDex] == 0 then
-			PKG_DE_UDexNext[PKG_DE_UDexPrev[PKG_DE_UDex]] = PKG_DE_UDexNext[PKG_DE_UDex]
-			PKG_DE_UDexPrev[PKG_DE_UDexNext[PKG_DE_UDex]] = PKG_DE_UDexPrev[PKG_DE_UDex]
-			PKG_DE_UDexPrev[PKG_DE_UDex] = 0
-			PKG_DE_UnitIndexEvent = 0.00
-			PKG_DE_UnitIndexEvent = 2.00
-			PKG_DE_UnitIndexEvent = 0.00
-			PKG_DE_IndexOf[PKG_DE_UDexUnits[PKG_DE_UDex]] = nil
-			PKG_DE_UDexUnits[PKG_DE_UDex] = nil
-			PKG_DE_UDexNext[PKG_DE_UDex] = PKG_DE_UDexRecycle
-			PKG_DE_UDexRecycle = PKG_DE_UDex
-		end
-	end
-end
-
-function IndexUnit()
-	local pdex = PKG_DE_UDex
-	local ndex = 0
-	-- -
-	-- You can customize the following block - if conditions are false the (Matching unit) won't be indexed.
-	-- -
-	if (PKG_DE_UnitIndexerEnabled == true) and (PKG_DE_IndexOf[GetFilterUnit()] == nil) then
-		PKG_DE_UDexWasted = PKG_DE_UDexWasted + 1
-		if PKG_DE_UDexWasted == 32 then
-			PKG_DE_UDexWasted = 0
-			PKG_DE_UDex = PKG_DE_UDexNext[0]
-			while true do
-				if PKG_DE_UDex == 0 then break end
-				ndex = PKG_DE_UDexNext[PKG_DE_UDex]
-				ClearUnitIndex()
-				PKG_DE_UDex = ndex
-			end
-		end
-		if PKG_DE_UDexRecycle == 0 then
-			PKG_DE_UDex = PKG_DE_UDexGen + 1
-			PKG_DE_UDexGen = PKG_DE_UDex
-		else
-			PKG_DE_UDex = PKG_DE_UDexRecycle
-			PKG_DE_UDexRecycle = PKG_DE_UDexNext[PKG_DE_UDex]
-		end
-		PKG_DE_UDexUnits[PKG_DE_UDex] = GetFilterUnit()
-		PKG_DE_IndexOf[PKG_DE_UDexUnits[PKG_DE_UDex]] = PKG_DE_UDex
-		PKG_DE_UDexPrev[PKG_DE_UDexNext[0]] = PKG_DE_UDex
-		PKG_DE_UDexNext[PKG_DE_UDex] = PKG_DE_UDexNext[0]
-		PKG_DE_UDexNext[0] = PKG_DE_UDex
-		PKG_DE_UnitIndexLock[PKG_DE_UDex] = 1
-		PKG_DE_UnitIndexEvent = 0.00
-		PKG_DE_UnitIndexEvent = 1.00
-		PKG_DE_UnitIndexEvent = 0.00
-		PKG_DE_UDex = pdex
-	end
-	return false
-end
-
--- Config
--- Damage Engine
--- Damage Engine lets you detect, amplify, block or nullify damage. It even
--- lets you detect if the damage was physical or from a spell. Just reference
--- DamageEventAmount/Source/Target or the boolean IsDamageSpell, to get the
--- necessary damage event data.
---
--- - Detect damage: use the event "DamageEvent Equal to 1.00"
--- - To change damage before it's dealt: use the event "DamageModifierEvent Equal to 1.00"
--- - Detect damage after it was applied, use the event "AfterDamageEvent Equal to 1.00"
--- - Detect spell damage: use the condition "IsDamageSpell Equal to True"
--- - Detect zero-damage: use the event "DamageEvent Equal to 2.00" (an AfterDamageEvent will not fire for this)
---
--- You can specify the DamageEventType before dealing triggered damage. To prevent an already-improbable error, I recommend running the trigger "ClearDamageEvent (Checking Conditions)" after dealing triggered damage from within a damage event:
--- - Set NextDamageType = DamageTypeWhatever
--- - Unit - Cause...
--- - Trigger - Run ClearDamageEvent (Checking Conditions)
---
--- You can modify the DamageEventAmount and the DamageEventType from a "DamageModifierEvent Equal to 1.00" trigger.
--- - If the amount is modified to negative, it will count as a heal.
--- - If the amount is set to 0, no damage will be dealt.
---
--- If you need to reference the original in-game damage, use the variable "DamageEventPrevAmt".
--- 
--- Programming note about "integer i" and "PKG_DE_DmgEvRecursionN": integer i
--- ranges from -1 upwards. "PKG_DE_DmgEvRecursionN" ranges from 0 upwards.
--- "integer i" is always 1 less than "PKG_DE_DmgEvRecursionN"
--- 
-function DmgEvResetVars()
-	local i = PKG_DE_DmgEvRecursionN - 2
-	PKG_DE_DmgEvRecursionN = i + 1
-	if i >= 0 then
-		PKG_DE_DamageEventPrevAmt = PKG_DE_LastDmgPrevAmount[i]
-		PKG_DE_DamageEventAmount = PKG_DE_LastDmgValue[i]
-		PKG_DE_DamageEventSource = PKG_DE_LastDmgSource[i]
-		PKG_DE_DamageEventTarget = PKG_DE_LastDmgTarget[i]
-		PKG_DE_IsDamageSpell = PKG_DE_LastDmgWasSpell[i]
-		PKG_DE_DamageEventType = PKG_DE_LastDmgPrevType[i]
-	end
-end
-
-function CheckDamagedLifeEvent(clear)
-	if clear then
-		PKG_DE_NextDamageOverride = false
-		PKG_DE_NextDamageType = 0
-		PKG_DE_StringHash = nil
-	end
-	if PKG_DE_DmgEvTrig ~= nil then
-		DestroyTrigger(PKG_DE_DmgEvTrig)
-		PKG_DE_DmgEvTrig = nil
-		if PKG_DE_IsDamageSpell then
-			SetWidgetLife(PKG_DE_DamageEventTarget, RMaxBJ(PKG_DE_LastDamageHP, 0.41))
-			if PKG_DE_LastDamageHP <= 0.405 then
-				if PKG_DE_DamageEventType < 0 then
-					SetUnitExploded(PKG_DE_DamageEventTarget, true)
-				end
-				--Kill the unit
-				DisableTrigger(PKG_DE_DamageEventTrigger)
-				UnitDamageTarget(PKG_DE_DamageEventSource, PKG_DE_DamageEventTarget, -999, false, false, nil, DAMAGE_TYPE_UNIVERSAL, nil)
-				EnableTrigger(PKG_DE_DamageEventTrigger)
-			end
-		elseif GetUnitAbilityLevel(PKG_DE_DamageEventTarget, PKG_DE_DamageBlockingAbility) > 0 then
-			UnitRemoveAbility(PKG_DE_DamageEventTarget, PKG_DE_DamageBlockingAbility)
-			SetWidgetLife(PKG_DE_DamageEventTarget, PKG_DE_LastDamageHP)
-		end
-		if (PKG_DE_DamageEventAmount ~= 0.00) and not PKG_DE_HideDamageFrom[PKG_DE_IndexOf[PKG_DE_DamageEventSource] or 0] then
-			PKG_DE_AfterDamageEvent = 0.00
-			PKG_DE_AfterDamageEvent = 1.00
-			PKG_DE_AfterDamageEvent = 0.00
-		end
-		DmgEvResetVars()
-	end
-end
-
-function DmgEvOnAOEEnd()
-	if PKG_DE_DamageEventAOE > 1 then
-		PKG_DE_AOEDamageEvent = 0.00
-		PKG_DE_AOEDamageEvent = 1.00
-		PKG_DE_AOEDamageEvent = 0.00
-		PKG_DE_DamageEventAOE = 1
-	end
-	PKG_DE_DamageEventLevel = 1
-	PKG_DE_EnhancedDamageTarget = nil
-	GroupClear(PKG_DE_DamageEventAOEGroup)
-end
-
-function DmgEvOnExpire()
-	PKG_DE_DmgEvStarted = false
-	CheckDamagedLifeEvent(true)
-	--Reset things so they don't perpetuate for AoE/Level target detection
-	DmgEvOnAOEEnd()
-	PKG_DE_DamageEventTarget = nil
-	PKG_DE_DamageEventSource = nil
-end
-
-function PreCheckDamagedLifeEvent()
-	CheckDamagedLifeEvent(true)
-	return false
-end
-
-function OnUnitDamage()
-	local override = PKG_DE_DamageEventOverride
-	local i = 0
-	local e = PKG_DE_DamageEventLevel
-	local a = PKG_DE_DamageEventAOE
-	local s = ""
-	local prevAmount = 0.0
-	local life = 0.0
-	local prevLife = 0.0
-	local u = nil
-	local f = nil
-	CheckDamagedLifeEvent(false)
-	i = PKG_DE_DmgEvRecursionN - 1
-	if i < 0 then
-		--Added 25 July 2017 to detect AOE damage or multiple single-target damage
-		u = PKG_DE_DamageEventTarget
-		f = PKG_DE_DamageEventSource
-	elseif i < 16 then
-		PKG_DE_LastDmgPrevAmount[i] = PKG_DE_DamageEventPrevAmt
-		PKG_DE_LastDmgValue[i] = PKG_DE_DamageEventAmount
-		PKG_DE_LastDmgSource[i] = PKG_DE_DamageEventSource
-		PKG_DE_LastDmgTarget[i] = PKG_DE_DamageEventTarget
-		PKG_DE_LastDmgWasSpell[i] = PKG_DE_IsDamageSpell
-		PKG_DE_LastDmgPrevType[i] = PKG_DE_DamageEventType
-	else
-		s = "WARNING: Recursion error when dealing damage! Make sure when you deal damage from within a DamageEvent trigger, do it like this:\n\n"
-		s = s .. "Trigger - Turn off (This Trigger)\n"
-		s = s .. "Unit - Cause...\n"
-		s = s .. "Trigger - Turn on (This Trigger)"
-		--Delete the next couple of lines to disable the in-game recursion crash warnings
-		ClearTextMessages()
-		DisplayTimedTextToPlayer(GetLocalPlayer(), 0.00, 0.00, 999.00, s)
-		return false
-	end
-	PKG_DE_DmgEvRecursionN = i + 2
-	prevAmount = GetEventDamage()
-	PKG_DE_DamageEventTarget = GetTriggerUnit()
-	PKG_DE_DamageEventSource = GetEventDamageSource()
-	PKG_DE_DamageEventAmount = prevAmount
-	PKG_DE_DamageEventType = PKG_DE_NextDamageType
-	PKG_DE_NextDamageType = 0
-	PKG_DE_DamageEventOverride = PKG_DE_NextDamageOverride
-	PKG_DE_NextDamageOverride = false
-	if i < 0 then
-		--Added 25 July 2017 to detect AOE damage or multiple single-target damage
-		if PKG_DE_DamageEventType == 0 then
-			if f == PKG_DE_DamageEventSource then
-				--Source has damaged more than once
-				if IsUnitInGroup(PKG_DE_DamageEventTarget, PKG_DE_DamageEventAOEGroup) then
-					--Added 5 August 2017 to improve tracking of enhanced damage against, say, Pulverize
-					PKG_DE_DamageEventLevel = PKG_DE_DamageEventLevel + 1
-					PKG_DE_EnhancedDamageTarget = PKG_DE_DamageEventTarget
-				else
-					--Multiple targets hit by this source - flag as AOE
-					PKG_DE_DamageEventAOE = PKG_DE_DamageEventAOE + 1
-				end
-			else
-				--New damage source - unflag everything
-				u = PKG_DE_DamageEventSource
-				PKG_DE_DamageEventSource = f
-				DmgEvOnAOEEnd()
-				PKG_DE_DamageEventSource = u
-			end
-			GroupAddUnit(PKG_DE_DamageEventAOEGroup, PKG_DE_DamageEventTarget)
-		end
-		if not PKG_DE_DmgEvStarted then
-			PKG_DE_DmgEvStarted = true
-			TimerStart(PKG_DE_DmgEvTimer, 0.00, false, DmgEvOnExpire)
-		end
-	end
-	if prevAmount == 0.00 then
-		if not PKG_DE_HideDamageFrom[PKG_DE_IndexOf[PKG_DE_DamageEventSource] or 0] then
-			PKG_DE_DamageEventPrevAmt = 0.00
-			PKG_DE_DamageEvent = 0.00
-			PKG_DE_DamageEvent = 2.00
-			PKG_DE_DamageEvent = 0.00
-		end
-		DmgEvResetVars()
-	else
-		u = PKG_DE_DamageEventTarget
-		PKG_DE_IsDamageSpell = prevAmount < 0.00
-		if PKG_DE_IsDamageSpell then
-			prevAmount = -PKG_DE_DamageEventAmount
-			life = 1.00
-			if IsUnitType(u, UNIT_TYPE_ETHEREAL) and not IsUnitType(u, UNIT_TYPE_HERO) then
-				life = life * PKG_DE_DAMAGE_FACTOR_ETHEREAL
-			end
-			if GetUnitAbilityLevel(u, FourCC("Aegr")) > 0 then
-				life = life * PKG_DE_DAMAGE_FACTOR_ELUNES
-			end
-			if (PKG_DE_DmgEvBracers ~= 0) and IsUnitType(u, UNIT_TYPE_HERO) then
-				--Inline of UnitHasItemOfTypeBJ without the potential handle ID leak.
-				i = 6
-				while true do
-					i = i - 1
-					if GetItemTypeId(UnitItemInSlot(u, i)) == PKG_DE_DmgEvBracers then
-						life = life * PKG_DE_DAMAGE_FACTOR_BRACERS
-						if true then break end
-					end
-					if i == 0 then break end
-				end
-			end
-			PKG_DE_DamageEventAmount = prevAmount * life
-		end
-		PKG_DE_DamageEventPrevAmt = prevAmount
-		PKG_DE_DamageModifierEvent = 0.00
-		if not PKG_DE_DamageEventOverride then
-			PKG_DE_DamageModifierEvent = 1.00
-			if not PKG_DE_DamageEventOverride then
-				PKG_DE_DamageModifierEvent = 2.00
-				PKG_DE_DamageModifierEvent = 3.00
-			end
-		end
-		PKG_DE_DamageEventOverride = override
-		if PKG_DE_DamageEventAmount > 0.00 then
-			PKG_DE_DamageModifierEvent = 4.00
-		end
-		PKG_DE_DamageModifierEvent = 0.00
-		if not PKG_DE_HideDamageFrom[PKG_DE_IndexOf[PKG_DE_DamageEventSource] or 0] then
-			PKG_DE_DamageEvent = 0.00
-			PKG_DE_DamageEvent = 1.00
-			PKG_DE_DamageEvent = 0.00
-		end
-		CheckDamagedLifeEvent(true)
-		--All events have run and the damage amount is finalized.
-		life = GetWidgetLife(u)
-		PKG_DE_DmgEvTrig = CreateTrigger()
-		TriggerAddCondition(PKG_DE_DmgEvTrig, Filter(PreCheckDamagedLifeEvent))
-		if not PKG_DE_IsDamageSpell then
-			if PKG_DE_DamageEventAmount ~= prevAmount then
-				life = (life + prevAmount) - PKG_DE_DamageEventAmount
-				if GetUnitState(u, UNIT_STATE_MAX_LIFE) < life then
-					PKG_DE_LastDamageHP = life - prevAmount
-					UnitAddAbility(u, PKG_DE_DamageBlockingAbility)
-				end
-				SetWidgetLife(u, RMaxBJ(life, 0.42))
-			end
-			TriggerRegisterUnitStateEvent(PKG_DE_DmgEvTrig, u, UNIT_STATE_LIFE, LESS_THAN, RMaxBJ(0.41, life - (prevAmount / 2.00)))
-		else
-			PKG_DE_LastDamageHP = GetUnitState(u, UNIT_STATE_MAX_LIFE)
-			prevLife = life
-			if (life + (prevAmount * 0.75)) > PKG_DE_LastDamageHP then
-				life = RMaxBJ(PKG_DE_LastDamageHP - (prevAmount / 2.00), 1.00)
-				SetWidgetLife(u, life)
-				life = (life + PKG_DE_LastDamageHP) / 2.00
-			else
-				life = life + (prevAmount * 0.50)
-			end
-			PKG_DE_LastDamageHP = prevLife - (prevAmount - (prevAmount - PKG_DE_DamageEventAmount))
-			TriggerRegisterUnitStateEvent(PKG_DE_DmgEvTrig, u, UNIT_STATE_LIFE, GREATER_THAN, life)
-		end
-	end
-	u = nil
-	f = nil
-	return false
-end
-
-function CreateDmgEvTrg()
-	PKG_DE_DamageEventTrigger = CreateTrigger()
-	TriggerAddCondition(PKG_DE_DamageEventTrigger, Filter(OnUnitDamage))
-end
-
-function SetupDmgEv()
-	local i = PKG_DE_UDex
-	local u = nil
-	if PKG_DE_UnitIndexEvent == 1.00 then
-		u = PKG_DE_UDexUnits[i]
-		if GetUnitAbilityLevel(u, FourCC("Aloc")) == 0 then
-			PKG_DE_UnitDamageRegistered[i] = true
-			TriggerRegisterUnitEvent(PKG_DE_DamageEventTrigger, u, EVENT_UNIT_DAMAGED)
-			UnitAddAbility(u, PKG_DE_SpellDamageAbility)
-			UnitMakeAbilityPermanent(u, true, PKG_DE_SpellDamageAbility)
-		end
-		u = nil
-	else
-		PKG_DE_HideDamageFrom[i] = false
-		if PKG_DE_UnitDamageRegistered[i] then
-			PKG_DE_UnitDamageRegistered[i] = false
-			PKG_DE_DamageEventsWasted = PKG_DE_DamageEventsWasted + 1
-			if PKG_DE_DamageEventsWasted == 32 then
-				PKG_DE_DamageEventsWasted = 0
-				--Rebuild the mass EVENT_UNIT_DAMAGED trigger:
-				DestroyTrigger(PKG_DE_DamageEventTrigger)
-				CreateDmgEvTrg()
-				i = PKG_DE_UDexNext[0]
-				while true do
-					if i == 0 then break end
-					if PKG_DE_UnitDamageRegistered[i] then
-						TriggerRegisterUnitEvent(PKG_DE_DamageEventTrigger, PKG_DE_UDexUnits[i], EVENT_UNIT_DAMAGED)
-					end
-					i = PKG_DE_UDexNext[i]
-				end
-			end
-		end
-	end
-	return false
-end
-
---//////////////////////
-function PK_DamageEventTrigActions()
-	local i = 0
-	while true do
-		if i >= AAxPKDamageEngine___DamageEventNumber then break end
-		if ((AAxPKDamageEngine___DamageEventQueue[i] ~= nil) and IsTriggerEnabled(AAxPKDamageEngine___DamageEventQueue[i])) and TriggerEvaluate(AAxPKDamageEngine___DamageEventQueue[i]) then
-			TriggerExecute(AAxPKDamageEngine___DamageEventQueue[i])
-		end
-		i = i + 1
-	end
-	PKG_DE_AntiRecursion = false
-end
-
-function PK_AfterDamageEventTrigActions()
-	local i = 0
-	while true do
-		if i >= AAxPKDamageEngine___AfterDamageEventNumber then break end
-		if ((AAxPKDamageEngine___AfterDamageEventQueue[i] ~= nil) and IsTriggerEnabled(AAxPKDamageEngine___AfterDamageEventQueue[i])) and TriggerEvaluate(AAxPKDamageEngine___AfterDamageEventQueue[i]) then
-			TriggerExecute(AAxPKDamageEngine___AfterDamageEventQueue[i])
-		end
-		i = i + 1
-	end
-end
-
-function InitTrig_Damage_Engine()
-	local u = CreateUnit(Player(bj_PLAYER_NEUTRAL_EXTRA), FourCC("uloc"), 0, 0, 0)
-	local i = bj_MAX_PLAYERS
-	--Create this trigger with UnitIndexEvents in order add and remove units
-	--as they are created or removed.
-	local t = CreateTrigger()
-	TriggerRegisterVariableEvent(t, "PKG_DE_UnitIndexEvent", EQUAL, 1.00)
-	TriggerRegisterVariableEvent(t, "PKG_DE_UnitIndexEvent", EQUAL, 2.00)
-	TriggerAddCondition(t, Filter(SetupDmgEv))
-	t = nil
-	--Create trigger for storing all EVENT_UNIT_DAMAGED events.
-	CreateDmgEvTrg()
-	--Create GUI-friendly trigger for cleaning up after UnitDamageTarget.
-	PKG_DE_ClearDamageEvent = CreateTrigger()
-	TriggerAddCondition(PKG_DE_ClearDamageEvent, Filter(PreCheckDamagedLifeEvent))
-	--Disable SpellDamageAbility for every player.
-	while true do
-		i = i - 1
-		SetPlayerAbilityAvailable(Player(i), PKG_DE_SpellDamageAbility, false)
-		if i == 0 then break end
-	end
-	--Preload abilities.
-	UnitAddAbility(u, PKG_DE_DamageBlockingAbility)
-	UnitAddAbility(u, PKG_DE_SpellDamageAbility)
-	RemoveUnit(u)
-	u = nil
-end
-
-function PK_DE_Config()
-	-- -
-	-- This trigger's conditions let you filter out units you don't want detection for.
-	-- NOTE: By default, units with Locust will not pass the check.
-	-- TIP: The unit is called UDexUnits[UDex] and its custom value is UDex
-	-- -
-	-- Copy the Cheat Death Ability from Object Editor into your map and set the following variable respectively:
-	-- -
-	PKG_DE_DamageBlockingAbility = FourCC("pa16")
-	-- -
-	-- Copy the Detect Spell Damage Ability from Object Editor into your map and set the following variable respectively:
-	-- -
-	PKG_DE_SpellDamageAbility = FourCC("pa17")
-	-- -
-	-- You can add extra classifications here if you want to differentiate between your triggered damage
-	-- Use DamageTypeExplosive (or any negative value damage type) if you want a unit killed by that damage to explode
-	-- -
-	PKG_DE_DamageTypeExplosive = -1
-	PKG_DE_DamageTypeCriticalStrike = 1
-	PKG_DE_DamageTypeHeal = 2
-	PKG_DE_DamageTypeReduced = 3
-	PKG_DE_DamageTypeBlocked = 4
-	-- -
-	-- Leave the next Set statement disabled if you modified the Spell Damage Reduction item ability to 1.67 reduction
-	-- Otherwise, if you removed that ability from Runed Bracers, you'll need to enable this line:
-	-- -
-	--set PKG_DE_DmgEvBracers = 'brac'
-	-- -
-	-- Set the damage multiplication factor (1.00 being unmodified, increasing in damage over 1.00 and at 0 damage with 0.00)
-	-- NOTE. With the default values, Runed Bracers is reduces 33%, Elune's Grace reduces 20% and Ethereal increases 67%
-	-- -
-	PKG_DE_DAMAGE_FACTOR_BRACERS = 0.67
-	PKG_DE_DAMAGE_FACTOR_ELUNES = 0.80
-	PKG_DE_DAMAGE_FACTOR_ETHEREAL = 1.67
-	-- -
-	-- Added 25 July 2017 to allow detection of things like Bash or Pulverize or AOE spread
-	-- -
-	PKG_DE_DamageEventAOE = 1
-	PKG_DE_DamageEventLevel = 1
-	-- -
-	-- Do not enable any of the following lines as they are simply variable declarations to make copying easier
-	-- -
-end
-
-function PK_DE_DamageEvent(trg)
-	local i = 0
-	local b = nil
-	local re = nil
-	local t = nil
-	local r = nil
-	if trg == nil then
-		b = nil
-		re = nil
-		t = nil
-		r = nil
-		return
-	end
-	--
-	if AAxPKDamageEngine___DamageEventNumber == 0 then
-		PK_DE_Config()
-		InitTrig_Damage_Engine()
-		PK_DamageEventTrigger = CreateTrigger()
-		TriggerRegisterVariableEvent(PK_DamageEventTrigger, "PKG_DE_DamageModifierEvent", EQUAL, 1.00)
-		TriggerAddAction(PK_DamageEventTrigger, PK_DamageEventTrigActions)
-		--
-		i = bj_MAX_PLAYER_SLOTS
-		b = Filter(IndexUnit)
-		re = CreateRegion()
-		t = CreateTrigger()
-		r = GetWorldBounds()
-		RegionAddRect(re, r)
-		TriggerRegisterEnterRegion(t, re, b)
-		TriggerClearActions(t)
-		TriggerAddAction(t, ClearUnitIndex)
-		PKG_DE_UnitIndexerEnabled = true
-		while true do
-			i = i - 1
-			GroupEnumUnitsOfPlayer(bj_lastCreatedGroup, Player(i), b)
-			if i == 0 then break end
-		end
-		RemoveRect(r)
-		re = nil
-		r = nil
-		t = nil
-		b = nil
-		PKG_DE_UnitIndexEvent = 3.00
-		PKG_DE_UnitIndexEvent = 0.00
-	end
-	AAxPKDamageEngine___DamageEventQueue[AAxPKDamageEngine___DamageEventNumber] = trg
-	AAxPKDamageEngine___DamageEventNumber = AAxPKDamageEngine___DamageEventNumber + 1
-end
-
-function PK_DE_AfterDamageEvent(trg)
-	if trg == nil then
-		return
-	end
-	--
-	if AAxPKDamageEngine___AfterDamageEventNumber == 0 then
-		PK_AfterDamageEventTrigger = CreateTrigger()
-		TriggerRegisterVariableEvent(PK_AfterDamageEventTrigger, "PKG_DE_DamageEvent", EQUAL, 1.00)
-		TriggerAddAction(PK_AfterDamageEventTrigger, PK_AfterDamageEventTrigActions)
-	end
-	AAxPKDamageEngine___AfterDamageEventQueue[AAxPKDamageEngine___AfterDamageEventNumber] = trg
-	AAxPKDamageEngine___AfterDamageEventNumber = AAxPKDamageEngine___AfterDamageEventNumber + 1
 end
 Ascii__Ints = __jarray(0)
 Ascii__Chars = __jarray("")
@@ -10485,10 +9946,10 @@ function InitAtkDebugCommand()
 			local u = GetEnumUnit()
 			DisplayTimedTextToPlayer(p, 0, 0, 30, GetUnitName(u)
 				.. ": base " .. BlzGetUnitBaseDamage(u, 0)
+				.. " (incl. primary " .. R2S(Stats.primaryAttributeDamage(u)) .. ")"
 				.. " dice " .. BlzGetUnitDiceNumber(u, 0) .. "d" .. BlzGetUnitDiceSides(u, 0)
-				.. " primary " .. R2S(UnitPrimaryAttributeDamage(u))
-				.. " bonus " .. UnitBonusAttackDamage(u)
-				.. " = ATK " .. R2S(UnitAverageAttackDamage(u))
+				.. " bonus " .. Stats.attackBonus(u)
+				.. " = ATK " .. R2S(Stats.attackDamage(u))
 				.. " | ARM " .. R2S(BlzGetUnitArmor(u)))
 		end)
 		DestroyGroup(g)
@@ -11606,135 +11067,28 @@ function InitTrig_VolwebnicaSkill1()
 	TriggerAddCondition(gg_trg_VolwebnicaSkill1, Condition(Trig_VolwebnicaSkill1Conditions))
 	TriggerAddAction(gg_trg_VolwebnicaSkill1, Trig_VolwebnicaSkill1Actions)
 end
--- Trigger: Human0 Stunning blow
-function Trig_Human0_Stunning_blowConditions()
-	return GetSpellAbilityId() == FourCC("A005")
-end
+Spells.register("A005", function(caster, target)
+	Damage.deal(caster, target, BlzGetUnitArmor(caster) * 10, Damage.PHYSICAL)
+end)
+Spells.register("A01S", function(caster, target, level)
+	Damage.deal(caster, target, Stats.attackDamage(caster) * (1.75 + 0.25 * level), Damage.PHYSICAL)
+end)
 
-function Trig_Human0_Stunning_blowActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	-- //////////
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, GetTriggerUnit())
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181, GetSpellTargetUnit())
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x15534168, BlzGetUnitArmor(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648, I2R(GetUnitAbilityLevel(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), GetSpellAbilityId())))
-	-- //////////
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xD958862E, 0.00)
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x828322F5, 0.00)
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x7C8FD00E, (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648) * LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x828322F5)) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xD958862E))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB8043221, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x15534168))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x3682E5FF, 10.00 + (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648) * 0.00))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9DF2862F, (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB8043221) * LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x3682E5FF)) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x7C8FD00E))
-	-- //////////
-	PK_DE_DamageTarget(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181), LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9DF2862F), udg_type_physical, ATTACK_TYPE_MELEE, WEAPON_TYPE_WHOKNOWS, false)
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
-
-function InitTrig_Human0_Stunning_blow()
-	gg_trg_Human0_Stunning_blow = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Human0_Stunning_blow, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_Human0_Stunning_blow, Condition(Trig_Human0_Stunning_blowConditions))
-	TriggerAddAction(gg_trg_Human0_Stunning_blow, Trig_Human0_Stunning_blowActions)
-end
--- Trigger: Elf0 Mana Strike
-function Trig_Elf0_Mana_StrikeConditions()
-	return GetSpellAbilityId() == FourCC("A01S")
-end
-
-function Trig_Elf0_Mana_StrikeActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	-- //////////
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, GetTriggerUnit())
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181, GetSpellTargetUnit())
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x2D9B99E2, UnitAverageAttackDamage(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648, I2R(GetUnitAbilityLevel(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), GetSpellAbilityId())))
-	-- //////////
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xD958862E, 0.00)
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x828322F5, 0.00)
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x7C8FD00E, (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648) * LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x828322F5)) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xD958862E))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB8043221, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x2D9B99E2))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x3682E5FF, 1.75 + (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648) * 0.25))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9DF2862F, (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB8043221) * LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x3682E5FF)) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x7C8FD00E))
-	-- //////////
-	PK_DE_DamageTarget(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181), LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9DF2862F), udg_type_physical, ATTACK_TYPE_MELEE, WEAPON_TYPE_WHOKNOWS, false)
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
-
-function InitTrig_Elf0_Mana_Strike()
-	gg_trg_Elf0_Mana_Strike = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Elf0_Mana_Strike, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_Elf0_Mana_Strike, Condition(Trig_Elf0_Mana_StrikeConditions))
-	TriggerAddAction(gg_trg_Elf0_Mana_Strike, Trig_Elf0_Mana_StrikeActions)
-end
-
--- Trigger: Elf0 Nature Strike
-function Trig_Elf0_Nature_StrikeConditions()
-	return GetSpellAbilityId() == FourCC("A003")
-end
-
-function Trig_Elf0_Nature_StrikeActions()
-	local caster = GetTriggerUnit()
-	local target = GetSpellTargetUnit()
-	local level = GetUnitAbilityLevel(caster, GetSpellAbilityId())
+Spells.register("A003", function(caster, target, level)
 	local stats = GetHeroStr(caster, true) + GetHeroAgi(caster, true) + GetHeroInt(caster, true)
-	local spellPower = LoadReal(YDHT, GetHandleId(caster), 0x7A49924C)
-	local damage = stats * (0.80 + 0.20 * level) * (spellPower + 1.00)
+	local damage = stats * (0.80 + 0.20 * level) * (Stats.get(caster, "spellPower") + 1.00)
 	local dx = GetUnitX(target) - GetUnitX(caster)
 	local dy = GetUnitY(target) - GetUnitY(caster)
 	local hit = CreateTimer()
 	TimerStart(hit, SquareRoot(dx * dx + dy * dy) / 800.00, false, function()
-		PK_DE_DamageTarget(caster, target, damage, udg_type_elemental, ATTACK_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS, false)
 		DestroyTimer(hit)
+		Damage.deal(caster, target, damage, Damage.ELEMENTAL)
 	end)
-end
-
-function InitTrig_Elf0_Nature_Strike()
-	gg_trg_Elf0_Nature_Strike = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Elf0_Nature_Strike, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_Elf0_Nature_Strike, Condition(Trig_Elf0_Nature_StrikeConditions))
-	TriggerAddAction(gg_trg_Elf0_Nature_Strike, Trig_Elf0_Nature_StrikeActions)
-end
--- Trigger: HElf0 Magic
-function Trig_HElf0_MagicConditions()
-	return GetSpellAbilityId() == FourCC("A001")
-end
-
-function Trig_HElf0_MagicActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	-- //////////
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, GetTriggerUnit())
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181, GetSpellTargetUnit())
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x57259F3B, I2R(GetHeroInt(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), true)))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9B34A336, LoadReal(YDHT, GetHandleId(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)), 0x7A49924C))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648, I2R(GetUnitAbilityLevel(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), GetSpellAbilityId())))
-	-- //////////
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xD958862E, 0.00)
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x828322F5, 10.00)
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x7C8FD00E, (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648) * LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x828322F5)) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xD958862E))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB8043221, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x57259F3B))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x3682E5FF, 1.00 + (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648) * 0.00))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x1703458A, (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB8043221) * LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x3682E5FF)) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x7C8FD00E))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9DF2862F, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x1703458A) * (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9B34A336) + 1.00))
-	-- //////////
-	PK_DE_DamageTarget(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181), LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9DF2862F), udg_type_elemental, ATTACK_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS, false)
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
-
-function InitTrig_HElf0_Magic()
-	gg_trg_HElf0_Magic = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_HElf0_Magic, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_HElf0_Magic, Condition(Trig_HElf0_MagicConditions))
-	TriggerAddAction(gg_trg_HElf0_Magic, Trig_HElf0_MagicActions)
-end
+end)
+Spells.register("A001", function(caster, target, level)
+	local base = GetHeroInt(caster, true) + 10.00 * level
+	Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
+end)
 
 -- Trigger: HElf0 Heal
 function Trig_HElf0_HealConditions()
@@ -11774,41 +11128,10 @@ function InitTrig_HElf0_Heal()
 	TriggerAddCondition(gg_trg_HElf0_Heal, Condition(Trig_HElf0_HealConditions))
 	TriggerAddAction(gg_trg_HElf0_Heal, Trig_HElf0_HealActions)
 end
--- Trigger: Shaman1 Lightning Strike
-function Trig_Shaman1_Lightning_StrikeConditions()
-	return GetSpellAbilityId() == FourCC("A00T")
-end
-
-function Trig_Shaman1_Lightning_StrikeActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	-- //////////
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, GetTriggerUnit())
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181, GetSpellTargetUnit())
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x57259F3B, I2R(GetHeroInt(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), true)))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9B34A336, LoadReal(YDHT, GetHandleId(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)), 0x7A49924C))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648, I2R(GetUnitAbilityLevel(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), GetSpellAbilityId())))
-	-- //////////
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xD958862E, 50.00)
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x828322F5, 50.00)
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x7C8FD00E, (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648) * LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x828322F5)) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xD958862E))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB8043221, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x57259F3B))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x3682E5FF, 0.50 + (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648) * 0.50))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x1703458A, (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB8043221) * LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x3682E5FF)) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x7C8FD00E))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9DF2862F, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x1703458A) * (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9B34A336) + 1.00))
-	-- //////////
-	PK_DE_DamageTarget(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181), LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9DF2862F), udg_type_elemental, ATTACK_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS, false)
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
-
-function InitTrig_Shaman1_Lightning_Strike()
-	gg_trg_Shaman1_Lightning_Strike = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Shaman1_Lightning_Strike, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_Shaman1_Lightning_Strike, Condition(Trig_Shaman1_Lightning_StrikeConditions))
-	TriggerAddAction(gg_trg_Shaman1_Lightning_Strike, Trig_Shaman1_Lightning_StrikeActions)
-end
+Spells.register("A00T", function(caster, target, level)
+	local base = GetHeroInt(caster, true) * (0.50 + 0.50 * level) + 50.00 + 50.00 * level
+	Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
+end)
 -- Trigger: Setup System
 --
 -- By: Felipe Gormadoc
@@ -17327,56 +16650,32 @@ function InitTrig_Configuration()
 	TriggerAddAction(gg_trg_Configuration, Trig_ConfigurationActions)
 end
 
--- Trigger: Damage Event
-function Trig_Damage_EventActions()
-	PKG_DE_DamageEventAmount = PKG_DE_DamageEventAmount * 1.0
-end
-
-function InitTrig_Damage_Event()
-	gg_trg_Damage_Event = CreateTrigger()
-	PK_DE_DamageEvent(gg_trg_Damage_Event)
-	TriggerAddAction(gg_trg_Damage_Event, Trig_Damage_EventActions)
-end
-
--- Trigger: After Damage Event
-function Trig_After_Damage_EventConditions()
-	return PKG_DE_DamageEventAmount > 0.00
-end
-
-function Trig_After_Damage_EventActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, PKG_DE_DamageEventTarget)
-	SaveStr(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x5F5D2B52, I2S(R2I(PKG_DE_DamageEventAmount)))
-	if PKG_DE_StringHash == udg_type_elemental then
-		CreateTextTagUnitBJ(LoadStr(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x5F5D2B52), LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), 0.00, 11.00, 60.00, 60.00, 100.00, 0)
-		SetTextTagPos(bj_lastCreatedTextTag, GetUnitX(PKG_DE_DamageEventTarget) - 32.00, GetUnitY(PKG_DE_DamageEventTarget), GetRandomReal(-32.00, 10.00))
-		SetTextTagVelocityBJ(GetLastCreatedTextTag(), GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
-		SetTextTagPermanent(GetLastCreatedTextTag(), false)
-		SetTextTagLifespan(GetLastCreatedTextTag(), 2.70)
-		SetTextTagFadepoint(GetLastCreatedTextTag(), 1.10)
-	else
-		if GetOwningPlayer(PKG_DE_DamageEventTarget) == Player(PLAYER_NEUTRAL_AGGRESSIVE) then
-			CreateTextTagUnitBJ(LoadStr(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x5F5D2B52), LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), 0.00, udg_TextSize_dmg, 100.00, 30.00, 30.00, 0.00)
-		else
-			CreateTextTagUnitBJ(LoadStr(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x5F5D2B52), PKG_DE_DamageEventTarget, 0.00, udg_TextSize_dmg, 90.00, 90.00, 90.00, 0.00)
-		end
-		SetTextTagVelocityBJ(GetLastCreatedTextTag(), 100.00, 90.00)
-		SetTextTagPermanent(GetLastCreatedTextTag(), false)
-		SetTextTagLifespan(GetLastCreatedTextTag(), udg_Text_Duration)
-		SetTextTagFadepoint(GetLastCreatedTextTag(), 0.65)
+Damage.onAfter(function(event)
+	if event.amount <= 0 then
+		return
 	end
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
-
-function InitTrig_After_Damage_Event()
-	gg_trg_After_Damage_Event = CreateTrigger()
-	PK_DE_AfterDamageEvent(gg_trg_After_Damage_Event)
-	TriggerAddCondition(gg_trg_After_Damage_Event, Condition(Trig_After_Damage_EventConditions))
-	TriggerAddAction(gg_trg_After_Damage_Event, Trig_After_Damage_EventActions)
-end
+	local target = event.target
+	local text = I2S(R2I(event.amount))
+	if event.kind == Damage.ELEMENTAL then
+		local tag = CreateTextTagUnitBJ(text, target, 0.00, 11.00, 60.00, 60.00, 100.00, 0)
+		SetTextTagPos(tag, GetUnitX(target) - 32.00, GetUnitY(target), GetRandomReal(-32.00, 10.00))
+		SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
+		SetTextTagPermanent(tag, false)
+		SetTextTagLifespan(tag, 2.70)
+		SetTextTagFadepoint(tag, 1.10)
+		return
+	end
+	local tag
+	if GetOwningPlayer(target) == Player(PLAYER_NEUTRAL_AGGRESSIVE) then
+		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg, 100.00, 30.00, 30.00, 0.00)
+	else
+		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg, 90.00, 90.00, 90.00, 0.00)
+	end
+	SetTextTagVelocityBJ(tag, 100.00, 90.00)
+	SetTextTagPermanent(tag, false)
+	SetTextTagLifespan(tag, udg_Text_Duration)
+	SetTextTagFadepoint(tag, 0.65)
+end)
 -- Trigger: Heal Configuration
 --
 -- - A unit's maximum regeneration should never exceed HEAL_THRESHOLD/HEAL_CHECK_INTERVAL
@@ -18256,9 +17555,7 @@ function InitCustomTriggers()
 	InitTrig_Padshii_3_skill_add()
 	InitTrig_Padshii_3_skill_add2()
 	InitTrig_VolwebnicaSkill1()
-	InitTrig_HElf0_Magic()
 	InitTrig_HElf0_Heal()
-	InitTrig_Shaman1_Lightning_Strike()
 	InitTrig_Spawn_Souls()
 	InitTrig_Pick_Human()
 	InitTrig_Pick_Orc()
@@ -18422,8 +17719,6 @@ function InitCustomTriggers()
 	InitTrig_Teleport_IceHills_dialog()
 	InitTrig_Teleport_IceHills_move()
 	InitTrig_Configuration()
-	InitTrig_Damage_Event()
-	InitTrig_After_Damage_Event()
 	InitTrig_Heal_Configuration()
 	InitTrig_Heal_Check_Loop()
 	InitTrig_Heal_Add_Unit()
@@ -18449,9 +17744,6 @@ function InitCustomTriggers()
 	InitTrig_VKRefresh()
 	InitTrig_VKCommands()
 	InitTrig_VKEndKick()
-	InitTrig_Human0_Stunning_blow()
-	InitTrig_Elf0_Mana_Strike()
-	InitTrig_Elf0_Nature_Strike()
 end
 
 function RunInitializationTriggers()
@@ -18754,6 +18046,7 @@ function main()
 	ExecuteFunc("PK_MapInit")
 	InitGlobals()
 	Events.init()
+	Damage.init()
 	InitAtkDebugCommand()
 	InitCustomTriggers()
 	RunInitializationTriggers()

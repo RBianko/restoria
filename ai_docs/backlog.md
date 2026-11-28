@@ -13,13 +13,14 @@ Both items below were decided on 2026-11-28 and are scheduled in `roadmap.md` (h
 - Padshii (Fallen, `H000`), MagTmi (`A01K`) and Volwebnica (`A016`) skills are not obtainable by any unit, item or script, and Padshii's on-hit logic waits on `udg_GDD_Event`, which nothing sets. Looks like unfinished heroes: finish or delete.
 
 ## Open bugs
-- `UnitBonusAttackDamage` (`core/hero_stats.lua`) reads `ABILITY_ILF_ATTACK_BONUS` from every ability, but on non-attack-bonus abilities that field is their first data value (H001 alone: +6 from `AInv`; with the map's `ratc`: +606). Mana Strike damage and `-atk` are inflated whenever the hero holds such abilities; the `elf_strikes_scale_with_level` autotest uses the same helper for its expectation, so it does not catch this. Fix in roadmap block 1 (`Stats.attackDamage`).
+None known.
 
 ## Dead code
 - 10 of 12 profession triggers are disabled in the original as well.
-- `PKG_DE_DmgEvTimer` / `PKG_DE_DamageEventAOEGroup` are never created (nil, as `null` in the original).
 
 ## Fixed during the refactor
+- Attack damage (`Stats.attackDamage`, block 1): only real attack-bonus abilities count (the old helper read `ABILITY_ILF_ATTACK_BONUS` from every ability: +6 from `AInv`, +606 with `ratc`), and the primary attribute is no longer added twice (`BlzGetUnitBaseDamage` already includes it). Mana Strike and `-atk` now match real attacks.
+- Damage engine (block 1): the PK/Bribe engine is replaced by `core/damage.lua`; it no longer depends on the damage printer's no-op trigger to boot, has no `antiRecursion` lock that could stay set, and no nil AOE group/timer.
 - Taro'zulag phase 1 fires at 90 % of max HP (`TaroZulag_Phase1Threshold`); the original 2900 was above the boss's 2515 max HP, so it never fired (owner decision 2026-11-28).
 - Found by the in-game autotests: (Lua) every damage spell printed `Lua error` because the PK engine called `StringHash(nil)` outside a damage event; (Lua) no save code loaded in game because WC3 Lua integers are 32-bit and the codec's `0xFFFFFFFF` overflow guard became `-1`; after `-load` the pet did not follow (`udg_PetShow` written at `pid - 1`).
 - Save/load rewritten (`systems/save_load/`): new tamper-proof, name-bound code format with version and 32-bit-safe checksum, saves XP inside the level and item charges, includes the items the old list missed, binds bag items to the right player, and validates every loaded value.
@@ -34,7 +35,7 @@ Both items below were decided on 2026-11-28 and are scheduled in `roadmap.md` (h
 - 15 GUI sites destroyed `bj_lastCreatedGroup` (a Blizzard root group) instead of the group a YDWE helper returned, which leaked; they now destroy the real group. `Party` no longer leaks two locations per player pair every 3 s.
 - Quest 6/7 reward item 4 is stored under the quest's index.
 - `-d<1..6>` deletes the item in that slot from the player's own selected units.
-- Unit custom value is owned by UnitDex alone: the PK damage engine keeps its index in `PKG_DE_IndexOf[unit]` and creep respawn its slot in `CreepRespawnSlot[unit]`.
+- Unit custom value is owned by UnitDex alone: creep respawn keeps its slot in `CreepRespawnSlot[unit]`.
 - Boss respawn: the death listener restarts the timers the respawn triggers watch; a respawned Taro'zulag becomes `gg_unit_n00N_0152` and gets its phase triggers re-armed (`TaroZulag_ArmPhases`).
 - PK test commands and `-atk` only run when `DEV_MODE` (`src/core/config.lua`) is true; `-g `/`-l ` need a space so `-gameinfo`/`-getname`/`-load` no longer zero gold; `-ci`/`-cu` spawn at the selected unit instead of the local camera (desync).
 - Inventory slot search and save code decoding looped forever in Lua where JASS hit the op limit.

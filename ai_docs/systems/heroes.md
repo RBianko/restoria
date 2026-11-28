@@ -1,6 +1,6 @@
 # Heroes, pets, skills and chat commands
 
-Scope: `src/heroes/**`, `src/commands/**`, `src/core/hero_stats.lua`.
+Scope: `src/heroes/**`, `src/commands/**`; attack damage helpers in `src/core/stats.lua`.
 Names and tooltips come from `map/war3map.wts`; hero base abilities from `map/war3map.w3u`
 (`uhab` field). Original JASS for each GUI trigger: `source/triggers/<Name>.j`.
 
@@ -23,12 +23,11 @@ Reading tips:
 | `src/heroes/professions.lua` | Proff 1 Setup, Proff 1 Get, 10 legacy `Proff1 <X>` (all disabled) |
 | `src/heroes/respawn.lua` | Respawn |
 | `src/heroes/pet.lua` | PetToggleShow, PetTPNear, PetFollow, PetAfraidAttack, PetAfraidAttaced, PetAfraidCast, PetSyncHP, PetPotions, PetTPTown, PetLevel, PetHeroDead |
-| `src/heroes/spells/*.lua` | Human0 Stunning blow, Elf0 Mana/Nature Strike, HElf0 Magic/Heal, Shaman1 Lightning Strike |
+| `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A00T; GUI trigger HElf0 Heal |
 | `src/heroes/skills/*.lua` | MagTmiSkill1, VolwebnicaSkill1, Padshii 1/2/3 skill (7 triggers) |
 | `src/commands/owner.lua` | ORPGamer, Gold, Heal, ms, fog, foggy |
 | `src/commands/player.lua` | roll, delete item, clear, zoom, time loop, time, gameinfo, siucide |
 | `src/commands/atk_debug.lua` | `InitAtkDebugCommand` (Lua-only, not a GUI trigger) |
-| `src/core/hero_stats.lua` | `UnitPrimaryAttributeDamage`, `UnitBonusAttackDamage`, `UnitAverageAttackDamage` |
 
 All `InitTrig_*` calls are in `src/main/trigger_init.lua`. `Spawn Souls` and `Proff 1 Setup`
 have no event; they run once from `RunInitializationTriggers()`. `InitAtkDebugCommand()` is
@@ -133,17 +132,18 @@ The pet is also a storage bag (`s__Bag_*`, `src/libs/inventory/bag.lua`), 2 bags
 ## Hero skills and spells
 
 All triggers below use `EVENT_PLAYER_UNIT_SPELL_EFFECT` unless stated. `lvl` = ability level,
-`SP` = spell power, `HP` = heal power (see top). `PK_DE_DamageTarget` lives in
-`src/libs/pk/damage_engine.lua`; damage types `udg_type_physical` / `udg_type_elemental`.
+`SP` = spell power, `HP` = heal power (see top). Damage spells are `Spells.register` handlers that call
+`Damage.deal` (`src/core/damage.lua`, see `systems/libs.md`); physical = MELEE attack type, elemental =
+NORMAL ("Spells") attack type with magic damage.
 
 | Rawcode | Name (wts) | Owner | Trigger / file | Formula in code | Helper |
 |---|---|---|---|---|---|
-| A005 | Stunning strike | H001 Man | Human0 Stunning blow, `spells/human.lua` | armor x 10 | `BlzGetUnitArmor`, `PK_DE_DamageTarget` physical, MELEE |
-| A01S | Mana Strike | H002 Elf | Elf0 Mana Strike, `spells/elf.lua:1` | avgATK x (1.75 + 0.25 lvl) | `UnitAverageAttackDamage`, `PK_DE_DamageTarget` physical, MELEE |
-| A003 | Nature Strike | H002 Elf | Elf0 Nature Strike, `spells/elf.lua:35` | (STR + AGI + STR) x 1.0 x (SP + 1), applied by a one-shot timer | `PK_DE_DamageTarget` elemental, NORMAL |
-| A001 | Magical strike | H00K Elfie | HElf0 Magic, `spells/high_elf.lua:1` | (INT + 10 lvl) x (SP + 1) | `PK_DE_DamageTarget` elemental |
-| A000 | Weak healing | H00K Elfie | HElf0 Heal, `spells/high_elf.lua:37` | (INT + 10 lvl) x (HP + 1) | sets `udg_NextHealAmount/Source/Target`, runs `gg_trg_Heal_Unit` (`src/systems/heal_printer.lua`) |
-| A00T | Lightning Strike | H00F Shaman (profession) | Shaman1 Lightning Strike, `spells/shaman.lua` | (INT x (0.5 + 0.5 lvl) + 50 + 50 lvl) x (SP + 1) | `PK_DE_DamageTarget` elemental |
+| A005 | Stunning strike | H001 Man | `spells/human.lua` | armor x 10 | `BlzGetUnitArmor`, `Damage.deal` physical |
+| A01S | Mana Strike | H002 Elf | `spells/elf.lua` | avgATK x (1.75 + 0.25 lvl) | `Stats.attackDamage`, `Damage.deal` physical |
+| A003 | Nature Strike | H002 Elf | `spells/elf.lua` | (STR + AGI + INT) x (0.8 + 0.2 lvl) x (SP + 1), after distance / 800 s | `Damage.deal` elemental |
+| A001 | Magical strike | H00K Elfie | `spells/high_elf.lua` | (INT + 10 lvl) x (SP + 1) | `Damage.deal` elemental |
+| A000 | Weak healing | H00K Elfie | HElf0 Heal, `spells/high_elf.lua` | (INT + 10 lvl) x (HP + 1) | sets `udg_NextHealAmount/Source/Target`, runs `gg_trg_Heal_Unit` (`src/systems/heal_printer.lua`) |
+| A00T | Lightning Strike | H00F Shaman (profession) | `spells/shaman.lua` | (INT x (0.5 + 0.5 lvl) + 50 + 50 lvl) x (SP + 1) | `Damage.deal` elemental |
 | A01K | The deception of death | none found | MagTmiSkill1, `skills/magtmi.lua` | caster +(50 + 25 lvl) HP; damage is not in the trigger | `SetUnitLifeBJ` |
 | A016 | The magic of light | none found | VolwebnicaSkill1, `skills/volwebnica.lua` | target controlled like Neutral Aggressive: damage 75 + 25 lvl; else heal 75 + 25 lvl | `UnitDamageTargetBJ` / `SetUnitLifeBJ` |
 | A04J | Blood Reaper ("21") | H000 Fallen | Padshii 1 skill | stance A04N: caster heals STR + 50 lvl + 50; stance A04M: target takes AGI + 50 lvl + 50 (MAGIC) | `UnitDamageTargetBJ` |
@@ -159,12 +159,13 @@ script grants them. `H000` Fallen exists only as a preplaced unit for Player(8),
 (`src/generated/units.lua:104`). Treat MagTmi, Volwebnica and Padshii triggers as unreachable in
 normal play (unverified: a spellbook or a later grant could exist outside the scanned files).
 
-### `core/hero_stats.lua`
-- `PRIMARY_ATTRIBUTE_DAMAGE = 0.5`; `UnitPrimaryAttributeDamage(u)` = primary stat (incl. bonus) x 0.5,
-  0 for non-heroes. Primary attribute ids used: 1 STR, 2 INT, 3 AGI.
-- `UnitBonusAttackDamage(u)` sums `ABILITY_ILF_ATTACK_BONUS` over all abilities the unit has.
-- `UnitAverageAttackDamage(u)` = base + dice x (sides + 1) / 2 + primary bonus + ability bonus.
-  Used by Mana Strike and `-atk`. Not in the original JASS (added during the Lua port).
+### Attack damage (`core/stats.lua`)
+- `Stats.attackDamage(u)` = `BlzGetUnitBaseDamage` (already includes the primary attribute bonus) +
+  dice x (sides + 1) / 2 + `Stats.attackBonus(u)`. Used by Mana Strike and `-atk`.
+- `Stats.attackBonus(u)` sums `ABILITY_ILF_ATTACK_BONUS` over whitelisted attack-bonus abilities only
+  (details and the list in `systems/libs.md`).
+- `Stats.primaryAttributeDamage(u)` = primary stat (incl. bonus) x 0.5 (`StrAttackBonus`), 0 for
+  non-heroes; primary attribute ids 1 STR, 2 INT, 3 AGI. Shown by `-atk` as part of base.
 
 ## Chat commands
 

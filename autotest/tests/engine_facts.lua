@@ -198,7 +198,7 @@ do
 		withoutItemLevelRule(function()
 			local u = carrier()
 			local _, before = abilityIds(u)
-			local bonusBefore = UnitBonusAttackDamage(u)
+			local bonusBefore = Stats.attackBonus(u)
 			local it = giveItem(u, "ratc")
 			local itemAbility = BlzGetItemAbilityByIndex(it, 0)
 			local itemAbilityId = itemAbility and BlzGetAbilityId(itemAbility)
@@ -215,7 +215,7 @@ do
 					contributors[#contributors + 1] = string.pack(">I4", id) .. "=" .. bonus
 				end
 			end
-			fact("UnitBonusAttackDamage on H001", "before item " .. bonusBefore .. ", with ratc " .. UnitBonusAttackDamage(u) .. " from " .. table.concat(contributors, " "))
+			fact("ABILITY_ILF_ATTACK_BONUS on H001 + ratc", "non-zero from " .. table.concat(contributors, " ") .. "; Stats.attackBonus before item " .. bonusBefore .. ", with ratc " .. Stats.attackBonus(u))
 			RemoveUnit(u)
 		end)
 	end)

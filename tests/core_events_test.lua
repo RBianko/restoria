@@ -7,7 +7,6 @@ bj_MAX_PLAYERS = 24
 EVENT_PLAYER_UNIT_DEATH = {name = "death"}
 EVENT_PLAYER_UNIT_SPELL_EFFECT = {name = "spell effect"}
 EVENT_PLAYER_UNIT_PICKUP_ITEM = {name = "pickup"}
-ATTACK_TYPE_MELEE, ATTACK_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS = "melee", "normal", "whoknows"
 
 local triggers = {}
 function CreateTrigger()
@@ -34,7 +33,6 @@ function GetUnitAbilityLevel(u, id) return fake.levels[id] or 0 end
 dofile(arg[1] .. "/src/core/safe_callbacks.lua")
 dofile(arg[1] .. "/src/core/events.lua")
 dofile(arg[1] .. "/src/core/spells.lua")
-dofile(arg[1] .. "/src/core/damage.lua")
 
 local function fire(t)
 	for _, action in ipairs(t.actions) do
@@ -121,16 +119,5 @@ fake.ability = FourCC("A006")
 fire(spell)
 assert(cast == "numeric id")
 assert(not pcall(Spells.register, "A005", function() end), "duplicate registration rejected")
-
-local dealt = {}
-function PK_DE_DamageTarget(s, t, amount, kind, attackType, weaponType, anti)
-	dealt[#dealt + 1] = table.concat({s, t, amount, kind, attackType, weaponType, tostring(anti)}, " ")
-end
-Damage.deal("a", "b", 30, Damage.PHYSICAL)
-Damage.deal("a", "b", 40, Damage.ELEMENTAL)
-Damage.deal("a", "b", 50)
-assert(dealt[1] == "a b 30 physical melee whoknows false", dealt[1])
-assert(dealt[2] == "a b 40 elemental normal whoknows false", dealt[2])
-assert(dealt[3] == "a b 50 physical melee whoknows false", dealt[3])
 
 print("CORE_EVENTS_OK")

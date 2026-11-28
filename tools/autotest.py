@@ -188,7 +188,7 @@ def main():
     prep.set_defaults(func=prepare)
     p = sub.add_parser("run")
     p.add_argument("w3x", nargs="?", default=str(DEFAULT_W3X))
-    p.add_argument("--timeout", type=int, default=300)
+    p.add_argument("--timeout", type=int, default=900)
     p.add_argument("--keep", action="store_true", help="leave the game running after the results")
     p.set_defaults(func=run)
     args = parser.parse_args()

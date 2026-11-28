@@ -160,7 +160,10 @@ do
 
 		local manaLevel = learn(elf, "A01S", 2)
 		AT_Equal(manaLevel, 2, "A01S level")
-		local expectedMana = UnitAverageAttackDamage(elf) * (1.75 + 0.25 * manaLevel)
+		-- H002 object data: base 6, 1d3, primary INT; no items, so no attack bonus.
+		local expectedAttack = 6 + 1 * (3 + 1) / 2 + GetHeroInt(elf, true) * 0.5
+		AT_Check(near(Stats.attackDamage(elf), expectedAttack), "Stats.attackDamage of a bare H002 " .. Stats.attackDamage(elf) .. " ~= " .. expectedAttack)
+		local expectedMana = expectedAttack * (1.75 + 0.25 * manaLevel)
 		local mana = castAndCaptureDamage(elf, "A01S", "chainlightning", target)
 		AT_Log("INFO mana strike lvl=" .. manaLevel .. " damage=" .. mana .. " expected=" .. expectedMana)
 		AT_Check(near(mana, expectedMana), "mana strike " .. mana .. " ~= " .. expectedMana)
