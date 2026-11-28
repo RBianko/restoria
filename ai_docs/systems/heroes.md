@@ -12,7 +12,7 @@ Reading tips:
 - Every spell template computes `final = (base * mult + lvl * perLvl + flat) * (power + 1)`,
   where `flat = 0xD958862E`, `perLvl = 0x828322F5`, `mult = 0x3682E5FF`.
 - Spell power and heal power come from `Stats.get(unit, "spellPower" | "healPower")` (`core/stats.lua`, item values in
-  `systems/item_stats.lua`); only the player's hero has them. `0x9B34A336` (power bonus) in High Elf Heal holds heal power.
+  `systems/item_stats.lua`); only the player's hero has them. Heal power is applied inside `Heal.apply` (`core/heal.lua`), so heal spells pass the base amount.
 - Player index everywhere is `GetConvertedPlayerId` (1-based). Playable slots: Player(0..6) = ids 1..7.
 
 ## Files at a glance
@@ -23,8 +23,8 @@ Reading tips:
 | `src/heroes/professions.lua` | Proff 1 Setup, Proff 1 Get, 10 legacy `Proff1 <X>` (all disabled) |
 | `src/heroes/respawn.lua` | Respawn |
 | `src/heroes/pet.lua` | PetToggleShow, PetTPNear, PetFollow, PetAfraidAttack, PetAfraidAttaced, PetAfraidCast, PetSyncHP, PetPotions, PetTPTown, PetLevel, PetHeroDead |
-| `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A00T; GUI trigger HElf0 Heal |
-| `src/heroes/skills/*.lua` | MagTmiSkill1, VolwebnicaSkill1, Padshii 1/2/3 skill (7 triggers) |
+| `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A00T, A000 |
+| `src/heroes/skills/*.lua` | `Spells.register` handlers for A01K (`magtmi.lua`), A016 (`volwebnica.lua`); Padshii 1/2/3 skill (7 triggers) |
 | `src/commands/owner.lua` | ORPGamer, Gold, Heal, ms, fog, foggy |
 | `src/commands/player.lua` | roll, delete item, clear, zoom, time loop, time, gameinfo, siucide |
 | `src/commands/atk_debug.lua` | `InitAtkDebugCommand` (Lua-only, not a GUI trigger) |
@@ -142,10 +142,10 @@ NORMAL ("Spells") attack type with magic damage.
 | A01S | Mana Strike | H002 Elf | `spells/elf.lua` | avgATK x (1.75 + 0.25 lvl) | `Stats.attackDamage`, `Damage.deal` physical |
 | A003 | Nature Strike | H002 Elf | `spells/elf.lua` | (STR + AGI + INT) x (0.8 + 0.2 lvl) x (SP + 1), after distance / 800 s | `Damage.deal` elemental |
 | A001 | Magical strike | H00K Elfie | `spells/high_elf.lua` | (INT + 10 lvl) x (SP + 1) | `Damage.deal` elemental |
-| A000 | Weak healing | H00K Elfie | HElf0 Heal, `spells/high_elf.lua` | (INT + 10 lvl) x (HP + 1) | sets `udg_NextHealAmount/Source/Target`, runs `gg_trg_Heal_Unit` (`src/systems/heal_printer.lua`) |
+| A000 | Weak healing | H00K Elfie | `spells/high_elf.lua` | (INT + 10 lvl) x (HP + 1) | `Heal.apply` |
 | A00T | Lightning Strike | H00F Shaman (profession) | `spells/shaman.lua` | (INT x (0.5 + 0.5 lvl) + 50 + 50 lvl) x (SP + 1) | `Damage.deal` elemental |
-| A01K | The deception of death | none found | MagTmiSkill1, `skills/magtmi.lua` | caster +(50 + 25 lvl) HP; damage is not in the trigger | `SetUnitLifeBJ` |
-| A016 | The magic of light | none found | VolwebnicaSkill1, `skills/volwebnica.lua` | target controlled like Neutral Aggressive: damage 75 + 25 lvl; else heal 75 + 25 lvl | `UnitDamageTargetBJ` / `SetUnitLifeBJ` |
+| A01K | The deception of death | none found (block 7: H00J Warlock) | `skills/magtmi.lua` | caster +(50 + 25 lvl) x (HP + 1); damage is not in the handler | `Heal.apply` |
+| A016 | The magic of light | none found (block 7: H00E Enchantress) | `skills/volwebnica.lua` | target controlled like Neutral Aggressive: damage 75 + 25 lvl; else heal (75 + 25 lvl) x (HP + 1) | `UnitDamageTargetBJ` / `Heal.apply` |
 | A04J | Blood Reaper ("21") | H000 Fallen | Padshii 1 skill | stance A04N: caster heals STR + 50 lvl + 50; stance A04M: target takes AGI + 50 lvl + 50 (MAGIC) | `UnitDamageTargetBJ` |
 | A04M / A04N | Lust for Vengeance / Bloodlust ("22 2"/"22 1") | H000 | Padshii 2 skill stance (SPELL_FINISH) | swaps A04M <-> A04N on the caster | - |
 | A04M / A04N | same | H000 | Padshii 2 skill attack (`udg_GDD_Event == 0`) | A04M: caster loses AGI x 0.25 HP, deals +50 % damage; A04N: caster heals STR x 0.25, victim healed 40 % of damage | `UnitDamageTargetBJ` |

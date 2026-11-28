@@ -174,7 +174,7 @@ function Trig_PetPotionsActions()
 	local hero = udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]
 	local itemId = GetItemTypeId(GetManipulatedItem())
 	if itemId == FourCC("I017") then
-		SetUnitState(hero, UNIT_STATE_LIFE, GetUnitState(hero, UNIT_STATE_LIFE) + 150.00)
+		Heal.apply(GetTriggerUnit(), hero, 150.00)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", hero, "chest"))
 	elseif itemId == FourCC("I018") then
 		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MANA) + 50.00)

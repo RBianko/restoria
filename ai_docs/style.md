@@ -21,7 +21,7 @@ Applies to every system rewritten under `roadmap.md` and to all new code. Legacy
 | `Spells.register("A005", function(caster, target, level, x, y) end)` | Spell effect of one ability; one handler per ability id. |
 | `Damage.deal(source, target, amount, Damage.PHYSICAL or Damage.ELEMENTAL)` | Scripted damage. |
 | `Damage.onBefore(function(event) end)`, `Damage.onAfter(...)` | React to any damage; `event = {source, target, amount, kind, isAttack, isSpell}`, `onBefore` may change `event.amount`. Init: `Damage.init()` from `main`. |
-| `Heal.apply(source, target, amount)` | Scripted heal with a floating number (heal power not applied yet, block 3). |
+| `Heal.apply(source, target, amount)` | Scripted heal: `amount × (1 + Stats.get(source, "healPower"))` (pass the base amount; nil or non-hero source = no bonus), capped at max life, green `+N` of the healed amount; returns the healed amount. Not for resets or syncs, which must stay silent. |
 | `Stats.get(unit, "spellPower" or "healPower")`, `Stats.attackDamage(unit)` | Derived stats. Spell/heal power: the hero's 6 slots summed from `Stats.define("I000", {spellPower = 0.10})` rows (`systems/item_stats.lua`), recomputed by the `Items` dispatcher; pets and other units read 0. Other sources: `Stats.addSource(function(unit, totals) end)` plus `Stats.refresh(unit)` when they change. |
 | `Items.onChanged(function(unit) end)`, `Items.bind(item, player)`, `Items.ownerOf(item)`, `Items.refresh(unit)` | Inventory changes (`systems/items.lua`, the only pickup/drop owner), item binding; `refresh` re-notifies after a unit becomes the hero. |
 | `ItemSets.refresh(unit, leaving)`, `ItemSets.pieces(unit)` | Item set tiers from `SETS` rows (`systems/item_sets.lua`), recomputed by the `Items` dispatcher. |

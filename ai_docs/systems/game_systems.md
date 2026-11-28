@@ -1,7 +1,7 @@
 # Game systems (`src/systems/**`)
 
 Scope: items (pickup/drop dispatcher), bag, item_drop, item_sets, save_load, exp_gold, equipment, item_stats, creep_respawn
-(minus the three boss `Resp *` triggers), craft, teleport, damage_printer, heal_printer,
+(minus the three boss `Resp *` triggers), craft, teleport, damage_printer,
 skill_leveling, vote_kick. Libraries are documented separately; this file covers how systems use them.
 Original JASS: `source/triggers/<Name>.j`; CodeGen library: `source/custom/000_map_header.j`.
 Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); playable slots are ids 1..7.
@@ -23,13 +23,12 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `craft.lua` | Initialize Recipes, Recipe Engine (empty) | data for `libs/item_recipe.lua` |
 | `teleport.lua` | Teleport Init + 4×(dialog, move) | enter rect, dialog click |
 | `damage_printer.lua` | Configuration; Lua `Damage.onAfter` handler | `Damage.onAfter` |
-| `heal_printer.lua` | Heal Configuration/Check Loop/Add/Remove/On Heal/Heal Unit/Adjust ×2 | Bribe Heal Event, variable events |
 | `skill_leveling.lua` | Update Hero Level Req, Level up spellbook used, Level up skill selected | hero level, item use, dialog |
 | `vote_kick.lua` | VKSetup, VKRefresh, VKCommands, VKEndKick | any chat starting with `-` |
 
 Init-time triggers run from `RunInitializationTriggers` (`main/trigger_init.lua:252-276`) in this order:
 IDBSetup, IDSetup, CodeGen_Init, Exp_Init, Bound_Setup,
-Respmob_start, Initialize_Recipes, Recipe_Engine (nil handle), Configuration, Heal_Configuration, VKSetup.
+Respmob_start, Initialize_Recipes, Recipe_Engine (nil handle), Configuration, VKSetup.
 Teleport Init runs on a 0.00 s timer. `ItemSets.init()` (hides the set tooltip spellbooks, deindex hook), `Stats.init()` (deindex hook) and `Items.init()` (binding sweep timer) run from `InitCustomTriggers`.
 
 ## Item pickup pipeline (`items.lua`, block 4)
@@ -182,7 +181,7 @@ defining an item twice or an unknown stat errors at load.
   switch, so handlers already see the new values. Values are cached per unit object; the cache is dropped on UnitDex
   deindex, and a unit without a cache computes on first read.
 - Hero swaps need nothing extra: a new hero (profession, `-load`) has its own cache, and the hero check happens on read.
-- Consumers: `heroes/spells/{elf,high_elf,shaman}.lua` multiply damage by `(spellPower + 1)`, High Elf Heal by `(healPower + 1)`.
+- Consumers: `heroes/spells/{elf,high_elf,shaman}.lua` multiply damage by `(spellPower + 1)`, `Heal.apply` multiplies every scripted heal by `(healPower + 1)` of its source.
 - Tests: `tests/stats_test.lua`, `autotest/tests/stats.lua` (pickup/drop, duplicates, pet bag switch, recipe 13 consuming
   I00B, profession swap, `-load`).
 
@@ -231,10 +230,13 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town po
   after `onBefore` handlers) as a text tag for all players when it is above 0; blue-ish for `Damage.ELEMENTAL`, red on
   Neutral Hostile targets, grey otherwise. Sizes and duration come from the `Configuration` trigger (`udg_TextSize_dmg`,
   `udg_Text_Duration`); `udg_PlayerColors` is set there but unused here.
-- `heal_printer.lua` (Bribe Heal Event): 0.05 s loop over `udg_heal_indices`, fires `udg_HealEvent` 1.0 (heal ≥ 5) / 0.5 (regen);
-  On Heal prints green `+N`. Explicit heals: set `udg_NextHealTarget/Amount/Source` and run `gg_trg_Heal_Unit` (used by `heroes/spells/high_elf.lua:64-65`; `Heal.apply` wraps this).
-  Indexed by `udg_UDex` / `udg_UDexUnits`, which only the removed GUI Unit Event filled, so automatic detection is dead;
-  `Heal Configuration` does run at init (`RunInitializationTriggers`) and starts the 0.05 s loop timer.
+- Heal numbers (`core/heal.lua`, block 3): `Heal.apply(source, target, amount)` heals `amount × (1 + Stats.get(source,
+  "healPower"))` (0 for anything but a player's hero, and for a nil source), capped at max life by the engine; dead targets
+  are skipped. It prints a green `+N` of the actually healed amount (rounded; nothing when it rounds to 0) for all players
+  and returns the healed amount. Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet potion I017,
+  Amatista life steal, Noaru bird +500. Boss resets, pet HP sync, regeneration and object-data potions do not print (owner
+  decision: no polling). The Bribe Heal Event (`heal_printer.lua`, 0.05 s loop, `udg_NextHeal*`, `gg_trg_Heal_Unit`) is gone.
+  Tests: `tests/heal_test.lua`, `autotest/tests/heal.lua`.
 
 ## Skill leveling (`skill_leveling.lua`)
 
@@ -291,9 +293,8 @@ Other systems:
 16. ~~`teleport.lua` — Loading-dialog Cancel is stored into `udg_TeleportDbT2[9]`, not `T3[9]`; group and location leaks~~ (block 10: one
     `TeleportPlayerHeroes(player, rect)` helper with button → rect tables; the Loading dialog's camera distance now applies to the clicking
     player, it used `GetTriggerUnit()`, which is nil in a dialog event). `skill_leveling.lua` is block 8.
-17. `heal_printer.lua:106` — `udg_UnitIndexEvent` is never assigned and `udg_UDexUnits[]` is never written anywhere in `src/`. Units
-    are added only on `udg_DeathEvent == 2` (reincarnation) and the loop reads nil units. Automatic heal detection is effectively dead;
-    only explicit Heal Unit calls print. `:86` checks MECHANICAL twice (structure check intended); Adjust triggers are disabled and never enabled.
+17. ~~`heal_printer.lua:106` — automatic heal detection dead (GUI Unit Event missing), Adjust triggers never enabled~~ (block 3: file
+    deleted, scripted heals go through `Heal.apply`).
 18. `vote_kick.lua:297` — name-based backdoor `ORPGamer` (spoofable on LAN). ~~`:333,352` create a new multiboard per vote and never destroy it~~
     (block 10: the votes update rows 1/2 of the vote board, as TRIGSTR_3863/3864 intended). ~~`:348` any chat starting `-no` counts as a No vote~~ (only exact `-yes` / `-no` vote now). `:445` uses equality and ignores No votes.
     The documented `[5]=6` and `[8]` abort player are dead config.

@@ -1,9 +1,28 @@
 Heal = {}
 
--- Heal power is not applied here yet; callers that use it multiply before calling.
-function Heal.apply(source, target, amount)
-	udg_NextHealSource = source
-	udg_NextHealTarget = target
-	udg_NextHealAmount = amount
-	TriggerExecute(gg_trg_Heal_Unit)
+do
+	local function show(target, healed)
+		local tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 11.00, 5.00, 100.00, 10.00, 0)
+		SetTextTagPos(tag, GetUnitX(target) - 32.00, GetUnitY(target), GetRandomReal(-32.00, 10.00))
+		SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
+		SetTextTagPermanent(tag, false)
+		SetTextTagLifespan(tag, 2.70)
+		SetTextTagFadepoint(tag, 1.10)
+	end
+
+	-- Units that are not a player's hero (pets, bosses) have no heal power, so their heals stay at the base amount.
+	function Heal.apply(source, target, amount)
+		if target == nil or not UnitAlive(target) then
+			return 0.0
+		end
+		local power = source ~= nil and Stats.get(source, "healPower") or 0.0
+		local before = GetUnitState(target, UNIT_STATE_LIFE)
+		SetUnitState(target, UNIT_STATE_LIFE, before + amount * (1.00 + power))
+		local healed = GetUnitState(target, UNIT_STATE_LIFE) - before
+		local shown = R2I(healed + 0.50)
+		if shown > 0 then
+			show(target, shown)
+		end
+		return healed
+	end
 end

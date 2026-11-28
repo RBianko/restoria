@@ -26,7 +26,7 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
       IntegerVector Alloc, ItemSplit x2, ItemStack x2, ItemVector Alloc, InventoryData, OrderType,
       Inventory, UnitInventory, Bag, FullInventory.
    4. Library initializers: `Ascii__onInit` (test_commands), `ItemRecipe__init`, `TimerUtils__init`,
-      `YDTriggerSaveLoadSystem___Init` (YDHT, YDLOC), `PK_MapInit`.
+      `YDTriggerSaveLoadSystem___Init` (YDLOC), `PK_MapInit`.
    5. `InitGlobals()` (udg_* defaults), `Events.init()`, `Damage.init()` (registers the damage engine on
       `EVENT_PLAYER_UNIT_DAMAGED`), `InitAtkDebugCommand()`, `InitCustomTriggers()`, `RunInitializationTriggers()`.
 3. Deferred 0 s timers: `s__UnitDex_..._onGameStart` (indexes preplaced units), `s__OrderType_onInit`
@@ -45,8 +45,8 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
 | `core/spells.lua` | `Spells.register(abilityId, fn(caster, target, level, x, y))`, one `SPELL_EFFECT` handler, lookup by ability id | `heroes/spells/*.lua` | via `Events` |
 | `core/damage.lua` | Damage engine: `Damage.deal`, `Damage.onBefore`, `Damage.onAfter` (see below) | `heroes/spells/*.lua`, `systems/damage_printer.lua` | `Damage.init()` in main |
 | `core/stats.lua` | `Stats.define/get/refresh/addSource` (spell/heal power recomputed from the hero's slots), `Stats.attackDamage`, `Stats.attackBonus`, `Stats.primaryAttributeDamage` | `heroes/spells/*.lua`, `commands/atk_debug.lua`, `systems/items.lua`, `systems/item_stats.lua` | `Stats.init()` (deindex hook) |
-| `core/heal.lua` | `Heal.apply` facade over the Heal Unit trigger (block 3) | nobody yet | none |
-| `libs/ydwe/save_load_system.lua` | `YDHT`, `YDLOC` hashtables + `YDTRIGGER_SET_<type>(ht, parent, key, h)` | `_unit`: `heroes/spells/high_elf.lua` (heal); `_item`: `heroes/professions.lua`; `_button`: `systems/skill_leveling.lua` | `YDTriggerSaveLoadSystem___Init` |
+| `core/heal.lua` | `Heal.apply(source, target, amount)`: amount x (1 + source heal power), capped at max life, green `+N` text tag, returns the healed amount | `heroes/spells/high_elf.lua`, `heroes/skills/{magtmi,volwebnica}.lua`, `heroes/pet.lua`, `bosses/{amatista,sovuh}.lua` | none |
+| `libs/ydwe/save_load_system.lua` | `YDLOC` hashtable + `YDTRIGGER_SET_<type>(ht, parent, key, h)` | `_item`: `heroes/professions.lua`; `_button`: `systems/skill_leveling.lua` | `YDTriggerSaveLoadSystem___Init` |
 | `libs/ydwe/null_helpers.lua` | YDWE "...Null" force/group/multiboard helpers, `YDWETriggerRegisterEnter/LeaveRectSimpleNull` | 202 call sites in quests/*, bosses/*, systems/*, commands/*, game/*, heroes/* | none |
 | `libs/ydwe/null_helpers_all.lua` | `...AllNull` wrappers | nobody (dead) | none |
 | `libs/pk/func_list.lua` | `PK_DistanceBetween(x1,y1,x2,y2)` | `heroes/professions.lua`, `heroes/spells/elf.lua` | none |
@@ -81,10 +81,10 @@ Watched globals and who sets them:
 
 | Global | Values that fire | Set by | Watched by |
 |---|---|---|---|
-| `udg_UnitIndexEvent` | 1 / 2 | **nobody** | `systems/heal_printer.lua` |
-| `udg_DeathEvent` | 0.5 reincarnate, 1 death, 2 revive, 3 removed | **nobody** (Unit Event was removed) | `systems/heal_printer.lua` |
 | `UnitDex__E` | 0 index, 1 deindex | `libs/unit_dex.lua` | nobody (`TriggerRegisterUnitIndexEvent` unused) |
-| `udg_DamageEvent`, `udg_AfterDamageEvent`, `udg_GDD_Event` | 1 / 0 | **nobody** (only `InitGlobals`) | `systems/heal_printer.lua`, `heroes/skills/padshii.lua` |
+| `udg_GDD_Event` | 1 / 0 | **nobody** (only `InitGlobals`) | `heroes/skills/padshii.lua` |
+
+`udg_UnitIndexEvent`, `udg_DeathEvent`, `udg_DamageEvent`, `udg_AfterDamageEvent` lost their last watchers with the heal printer (block 3); only their declarations remain.
 
 ### core/safe_callbacks.lua
 Wraps `TriggerAddAction`, `TimerStart`, `ForGroup`, `ForForce`, `EnumItemsInRect`,
@@ -95,8 +95,7 @@ helpers that destroy their filter are safe. `TriggerAddCondition` itself is not 
 boolexpr argument already is. Map error lines back with `python3 tools/where.py <line>`.
 
 ### libs/ydwe
-- `YDLOC`: GUI "local variables" store (see quirks below). `YDHT`: persistent per-handle/per-type
-  data; nothing reads or writes it since block 2 (spell/heal power moved to `Stats`), only its creation remains.
+- `YDLOC`: GUI "local variables" store (see quirks below). `YDHT` was deleted in block 3 (unused since block 2).
 - `YDTRIGGER_SET_<type>(ht, parent, key, h)`: save handle, or `RemoveSavedHandle` when `h == nil`.
 - `YDWEGet*Null` helpers return a **new** force/group every call; callers never destroy them.
 - `YDWETriggerRegisterEnterRectSimpleNull(trig, rect)` caches one region per rect in
@@ -284,9 +283,8 @@ Inherited = same in the original `war3map.j`. Not fixed.
 8. **YDLOC step never shrinks**: every run adds 3 (`0xCFDE6C76`), so `GetHandleId(trig) * step` passes
    2^31 after roughly 700 runs of one trigger (the damage printer used to run per hit; it no longer uses YDLOC). JASS wrapped
    int32; Lua uses 64-bit integers and how natives narrow them is unverified.
-9. **Dead systems still initialised**: Unit Event was removed and nothing sets `udg_UnitIndexEvent`, so
-   the `udg_UnitIndexEvent`/`udg_DeathEvent` triggers in `systems/heal_printer.lua` never fire; `udg_DamageEvent`,
-   `udg_AfterDamageEvent`, `udg_GDD_Event` watchers are dead too. CSS API is never called but
+9. **Dead systems still initialised**: ~~the heal printer's `udg_UnitIndexEvent`/`udg_DeathEvent`/`udg_DamageEvent` watchers~~
+   (block 3: deleted); the `udg_GDD_Event` watchers (Padshii) are dead. CSS API is never called but
    `PK_MapInit:130-147` preloads 341 abilities. `null_helpers_all.lua`, `alloc.lua`,
    `library_trigger_stubs.lua`, PlayerUtils, `RegisterPlayerUnitEventForPlayer`,
    `GetNativeEventTrigger`, UnitDex public API are unused.

@@ -160,7 +160,7 @@ function Trig_Amatista_LS_effectConditions()
 end
 
 function Trig_Amatista_LS_effectActions()
-	SetUnitLifeBJ(GetAttacker(), GetUnitStateSwap(UNIT_STATE_LIFE, GetAttacker()) + 150.00)
+	Heal.apply(GetAttacker(), GetAttacker(), 150.00)
 	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl", GetAttacker(), "chest"))
 end
 

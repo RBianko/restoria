@@ -1,0 +1,247 @@
+do
+	local P = Player(0)
+	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
+
+	local heals = {}
+	local originalApply = Heal.apply
+	Heal.apply = function(source, target, amount)
+		local healed = originalApply(source, target, amount)
+		heals[#heals + 1] = {source = source, target = target, amount = amount, healed = healed}
+		return healed
+	end
+
+	local healTexts = {}
+	local nativeTag = CreateTextTagUnitBJ
+	CreateTextTagUnitBJ = function(s, u, ...)
+		local tag = nativeTag(s, u, ...)
+		if type(s) == "string" and s:sub(1, 1) == "+" then
+			healTexts[#healTexts + 1] = {text = s, unit = u, tag = tag}
+		end
+		return tag
+	end
+
+	local function textsOver(u, since)
+		local found = {}
+		for i = since + 1, #healTexts do
+			if healTexts[i].unit == u then
+				found[#found + 1] = healTexts[i]
+			end
+		end
+		return found
+	end
+
+	local function near(a, b)
+		return math.abs(a - b) <= 0.01
+	end
+
+	local function spot()
+		return GetRectCenterX(gg_rct_HeroSpawn1stVillage) + 300, GetRectCenterY(gg_rct_HeroSpawn1stVillage) + 300
+	end
+
+	local function withHero(code, fn)
+		local x, y = spot()
+		local hero = CreateUnit(P, FourCC(code), x, y, 0)
+		SetUnitInvulnerable(hero, true)
+		SetHeroLevel(hero, 20, false)
+		local previous = udg_HeroPlayer[1]
+		udg_HeroPlayer[1] = hero
+		local ok, err = pcall(fn, hero)
+		udg_HeroPlayer[1] = previous
+		RemoveUnit(hero)
+		if not ok then
+			error(err, 0)
+		end
+	end
+
+	local function wounded(owner, life, dx)
+		local x, y = spot()
+		local u = CreateUnit(owner, FourCC("hfoo"), x + (dx or 150), y, 180)
+		BlzSetUnitMaxHP(u, 1000)
+		SetWidgetLife(u, life)
+		PauseUnit(u, true)
+		return u
+	end
+
+	local function give(u, code)
+		local it = CreateItem(FourCC(code), GetUnitX(u), GetUnitY(u))
+		UnitAddItem(u, it)
+		AT_Check(UnitHasItem(u, it), code .. " not kept")
+		return it
+	end
+
+	local function castHeal(caster, abilityCode, order, target)
+		SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MAX_MANA))
+		BlzEndUnitAbilityCooldown(caster, FourCC(abilityCode))
+		local before = #heals
+		AT_Check(IssueTargetOrder(caster, order, target), abilityCode .. ": order '" .. order .. "' rejected")
+		local found = nil
+		AT_WaitUntil(function()
+			for i = before + 1, #heals do
+				if heals[i].source == caster then
+					found = heals[i]
+					return true
+				end
+			end
+			return false
+		end, 6)
+		AT_Check(found ~= nil, abilityCode .. ": no Heal.apply from the caster")
+		return found
+	end
+
+	AT_Test("heal_power_and_text", function()
+		withHero("H001", function(hero)
+			local staff = give(hero, "I02G")
+			AT_Check(near(Stats.get(hero, "healPower"), 0.10), "heal power " .. Stats.get(hero, "healPower"))
+			local ally = wounded(P, 100)
+			local since = #healTexts
+			local healed = Heal.apply(hero, ally, 200)
+			AT_Check(near(healed, 220), "healed " .. healed .. " ~= 200 x 1.10")
+			AT_Check(near(GetWidgetLife(ally), 320), "life " .. GetWidgetLife(ally))
+			local texts = textsOver(ally, since)
+			AT_Equal(#texts, 1, "heal texts")
+			AT_Equal(texts[1].text, "+220", "heal text")
+			AT_Check(texts[1].tag ~= nil, "no text tag created")
+			RemoveUnit(ally)
+			RemoveItem(staff)
+		end)
+	end)
+
+	AT_Test("heal_overheal_capped", function()
+		withHero("H001", function(hero)
+			local ally = wounded(P, 950)
+			local since = #healTexts
+			local healed = Heal.apply(hero, ally, 200)
+			AT_Check(near(healed, 50), "healed " .. healed .. " ~= 50")
+			AT_Check(near(GetWidgetLife(ally), 1000), "life " .. GetWidgetLife(ally))
+			AT_Equal(textsOver(ally, since)[1].text, "+50", "heal text")
+			since = #healTexts
+			AT_Check(near(Heal.apply(hero, ally, 200), 0), "full life healed")
+			AT_Equal(#textsOver(ally, since), 0, "texts at full life")
+			RemoveUnit(ally)
+		end)
+	end)
+
+	AT_Test("heal_high_elf_a000", function()
+		withHero("H00K", function(hero)
+			SelectHeroSkill(hero, FourCC("A000"))
+			local level = GetUnitAbilityLevel(hero, FourCC("A000"))
+			AT_Check(level >= 1, "A000 not learned")
+			local staff = give(hero, "I02G")
+			local ally = wounded(P, 100)
+			local h = castHeal(hero, "A000", "holybolt", ally)
+			local expected = (GetHeroInt(hero, true) + 10 * level) * 1.10
+			AT_Log("INFO A000 lvl=" .. level .. " base=" .. h.amount .. " healed=" .. h.healed)
+			AT_Equal(h.target, ally, "A000 target")
+			AT_Check(near(h.amount, GetHeroInt(hero, true) + 10 * level), "A000 base " .. h.amount)
+			AT_Check(near(h.healed, expected), "A000 healed " .. h.healed .. " ~= " .. expected)
+			RemoveUnit(ally)
+			RemoveItem(staff)
+		end)
+	end)
+
+	AT_Test("heal_magic_of_light_a016", function()
+		withHero("H00E", function(hero)
+			UnitAddAbility(hero, FourCC("A016"))
+			local ally = wounded(P, 100)
+			local h = castHeal(hero, "A016", "holybolt", ally)
+			AT_Equal(h.target, ally, "A016 target")
+			AT_Check(near(h.amount, 75 + 25 * GetUnitAbilityLevel(hero, FourCC("A016"))), "A016 base " .. h.amount)
+			RemoveUnit(ally)
+		end)
+	end)
+
+	AT_Test("heal_deception_of_death_a01k", function()
+		withHero("H00J", function(hero)
+			UnitAddAbility(hero, FourCC("A01K"))
+			SetWidgetLife(hero, 50)
+			local enemy = wounded(AGGRO, 1000)
+			local h = castHeal(hero, "A01K", "deathcoil", enemy)
+			AT_Equal(h.target, hero, "A01K heals the caster")
+			AT_Check(near(h.amount, 50 + 25 * GetUnitAbilityLevel(hero, FourCC("A01K"))), "A01K base " .. h.amount)
+			RemoveUnit(enemy)
+		end)
+	end)
+
+	AT_Test("heal_pet_potion", function()
+		local hero, pet = udg_PetHero[1], udg_Pet[1]
+		AT_Check(hero ~= nil and pet ~= nil, "no hero/pet")
+		SetWidgetLife(hero, 1)
+		SetWidgetLife(pet, GetUnitState(pet, UNIT_STATE_MAX_LIFE) * 0.5)
+		local before = #heals
+		local potion = CreateItem(FourCC("I017"), GetUnitX(pet), GetUnitY(pet))
+		UnitAddItem(pet, potion)
+		AT_Check(UnitHasItem(pet, potion), "pet refused I017")
+		AT_Check(UnitUseItem(pet, potion), "pet could not use I017")
+		AT_WaitUntil(function() return #heals > before end, 3)
+		AT_Check(#heals > before, "no Heal.apply from the potion")
+		local h = heals[before + 1]
+		AT_Check(h.source == pet and h.target == hero and near(h.amount, 150), "potion heal " .. h.amount)
+		SetWidgetLife(hero, GetUnitState(hero, UNIT_STATE_MAX_LIFE))
+	end)
+
+	AT_Test("heal_amatista_life_steal", function()
+		local x, y = spot()
+		local boss = CreateUnit(AGGRO, FourCC("n00E"), x, y - 300, 0)
+		PauseUnit(boss, true)
+		SetWidgetLife(boss, 1000)
+		local nativeAttacker = GetAttacker
+		GetAttacker = function() return boss end
+		local before = #heals
+		local ok, err = pcall(Trig_Amatista_LS_effectActions)
+		GetAttacker = nativeAttacker
+		AT_Check(ok, err)
+		local h = heals[before + 1]
+		AT_Check(h ~= nil and h.target == boss and near(h.healed, 150), "life steal heal " .. tostring(h and h.healed))
+		RemoveUnit(boss)
+	end)
+
+	AT_Test("heal_noaru_bird", function()
+		local boss = gg_unit_n008_0180
+		AT_Check(UnitAlive(boss), "Noaru not alive")
+		local maxLife = GetUnitState(boss, UNIT_STATE_MAX_LIFE)
+		SetWidgetLife(boss, maxLife - 1000)
+		local phase = udg_BossPhase[2]
+		udg_BossPhase[2] = 1
+		local before = #heals
+		local ok, err = pcall(ConditionalTriggerExecute, gg_trg_SovuhSkillsSovaCreate)
+		udg_BossPhase[2] = phase
+		EnableTrigger(gg_trg_SovuhSkillsSovaCreate)
+		for _, code in ipairs({"n00W", "n00Y"}) do
+			local g = CreateGroup()
+			GroupEnumUnitsInRect(g, gg_rct________________096, nil)
+			ForGroup(g, function()
+				if GetUnitTypeId(GetEnumUnit()) == FourCC(code) then
+					RemoveUnit(GetEnumUnit())
+				end
+			end)
+			DestroyGroup(g)
+		end
+		SetWidgetLife(boss, maxLife)
+		AT_Check(ok, err)
+		local h = heals[before + 1]
+		AT_Check(h ~= nil and h.target == boss and near(h.healed, 500), "Noaru heal " .. tostring(h and h.healed))
+	end)
+
+	AT_Test("heal_no_number_on_boss_reset", function()
+		local h = udg_HeroPlayer[1]
+		local boss = gg_unit_n008_0180
+		AT_Check(UnitAlive(boss), "Noaru not alive")
+		local maxLife = GetUnitState(boss, UNIT_STATE_MAX_LIFE)
+		SetUnitPosition(h, GetRectCenterX(gg_rct_SovuhEnter), GetRectCenterY(gg_rct_SovuhEnter))
+		AT_Wait(1)
+		SetUnitPosition(h, GetRectCenterX(gg_rct_Sovuh1), GetRectCenterY(gg_rct_Sovuh1))
+		AT_Check(AT_WaitUntil(function() return udg_BossPhase[2] == 1 end, 3), "fight did not begin")
+		SetWidgetLife(boss, maxLife * 0.6)
+		local since = #healTexts
+		SetUnitInvulnerable(h, false)
+		KillUnit(h)
+		AT_Check(AT_WaitUntil(function() return udg_BossPhase[2] == 0 end, 3), "phase not reset")
+		AT_Check(GetWidgetLife(boss) >= maxLife * 0.99, "boss HP not restored")
+		for _, t in ipairs(textsOver(boss, since)) do
+			-- The bird (+500) may still land inside the window; the reset itself restores 40 % of max life.
+			AT_Equal(t.text, "+500", "heal number over the boss during reset")
+		end
+		AT_Check(AT_WaitUntil(function() return UnitAlive(h) end, 15), "hero not revived")
+		SetUnitInvulnerable(h, true)
+	end)
+end

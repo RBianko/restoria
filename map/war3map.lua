@@ -376,12 +376,31 @@ do
 end
 Heal = {}
 
--- Heal power is not applied here yet; callers that use it multiply before calling.
-function Heal.apply(source, target, amount)
-	udg_NextHealSource = source
-	udg_NextHealTarget = target
-	udg_NextHealAmount = amount
-	TriggerExecute(gg_trg_Heal_Unit)
+do
+	local function show(target, healed)
+		local tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 11.00, 5.00, 100.00, 10.00, 0)
+		SetTextTagPos(tag, GetUnitX(target) - 32.00, GetUnitY(target), GetRandomReal(-32.00, 10.00))
+		SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
+		SetTextTagPermanent(tag, false)
+		SetTextTagLifespan(tag, 2.70)
+		SetTextTagFadepoint(tag, 1.10)
+	end
+
+	-- Units that are not a player's hero (pets, bosses) have no heal power, so their heals stay at the base amount.
+	function Heal.apply(source, target, amount)
+		if target == nil or not UnitAlive(target) then
+			return 0.0
+		end
+		local power = source ~= nil and Stats.get(source, "healPower") or 0.0
+		local before = GetUnitState(target, UNIT_STATE_LIFE)
+		SetUnitState(target, UNIT_STATE_LIFE, before + amount * (1.00 + power))
+		local healed = GetUnitState(target, UNIT_STATE_LIFE) - before
+		local shown = R2I(healed + 0.50)
+		if shown > 0 then
+			show(target, shown)
+		end
+		return healed
+	end
 end
 Stats = {
 	-- Mirrors StrAttackBonus in map/war3mapMisc.txt; natives cannot read gameplay constants.
@@ -951,32 +970,13 @@ udg_TextSize_spells = 0
 udg_DeathEvent = 0
 udg_DamageEvent = 0
 udg_AfterDamageEvent = 0
-udg_HEAL_THRESHOLD = 0
-udg_HEAL_CHECK_INTERVAL = 0
-udg_heal_timer = nil
-udg_REGEN_STRENGTH_VALUE = 0
-udg_REGEN_THRESHOLD = 0
-udg_REGEN_EVENT_INTERVAL = 0
-udg_heal_exitwhen = 0
-udg_heal_count = 0
-udg_heal_integer = 0
 udg_heal_indices = __jarray(0)
-udg_heal_target = nil
-udg_heal_life = 0
-udg_heal_diff = 0
 udg_heal_lastLife = __jarray(0.0)
-udg_heal_amount = 0
 udg_heal_regen = __jarray(0.0)
 udg_regen_buildup = __jarray(0.0)
 udg_regen_timeleft = __jarray(0.0)
-udg_HealEvent = 0
 udg_heal_indexRef = __jarray(0)
 udg_heal_inSys = __jarray(false)
-udg_NextHealTarget = nil
-udg_heal_check = false
-udg_NextHealAmount = 0
-udg_heal_source = nil
-udg_NextHealSource = nil
 udg_DamageEventTarget = nil
 udg_DamageEventAmount = 0
 udg_DamageBlockingAbility = 0
@@ -1710,7 +1710,6 @@ end
 function YDWEGetUnitsOfPlayerAllNull(whichPlayer)
 	return YDWEGetUnitsOfPlayerMatchingNull(whichPlayer, nil)
 end
-YDHT = nil
 YDLOC = nil
 
 --#    define YDHashS2I(any)                                  YDTRIGGER_S2I(any)
@@ -1964,7 +1963,6 @@ function YDTRIGGER_SET_hashtable(ht, table, key, h)
 end
 
 function YDTriggerSaveLoadSystem___Init()
-	YDHT = InitHashtable()
 	YDLOC = InitHashtable()
 end
 function PK_DistanceBetween(x1, y1, x2, y2)
@@ -10801,7 +10799,7 @@ function Trig_PetPotionsActions()
 	local hero = udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]
 	local itemId = GetItemTypeId(GetManipulatedItem())
 	if itemId == FourCC("I017") then
-		SetUnitState(hero, UNIT_STATE_LIFE, GetUnitState(hero, UNIT_STATE_LIFE) + 150.00)
+		Heal.apply(GetTriggerUnit(), hero, 150.00)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", hero, "chest"))
 	elseif itemId == FourCC("I018") then
 		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MANA) + 50.00)
@@ -10869,21 +10867,9 @@ function InitTrig_PetHeroDead()
 	TriggerAddCondition(gg_trg_PetHeroDead, Condition(Trig_PetHeroDeadConditions))
 	TriggerAddAction(gg_trg_PetHeroDead, Trig_PetHeroDeadActions)
 end
--- Trigger: MagTmiSkill1
-function Trig_MagTmiSkill1Conditions()
-	return GetSpellAbilityId() == FourCC("A01K")
-end
-
-function Trig_MagTmiSkill1Actions()
-	SetUnitLifeBJ(GetSpellAbilityUnit(), GetUnitStateSwap(UNIT_STATE_LIFE, GetSpellAbilityUnit()) + (50.00 + (I2R(GetUnitAbilityLevelSwapped(GetSpellAbilityId(), GetSpellAbilityUnit())) * 25.00)))
-end
-
-function InitTrig_MagTmiSkill1()
-	gg_trg_MagTmiSkill1 = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_MagTmiSkill1, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_MagTmiSkill1, Condition(Trig_MagTmiSkill1Conditions))
-	TriggerAddAction(gg_trg_MagTmiSkill1, Trig_MagTmiSkill1Actions)
-end
+Spells.register("A01K", function(caster, target, level)
+	Heal.apply(caster, caster, 50.00 + 25.00 * level)
+end)
 -- Trigger: Padshii 1 skill
 function Trig_Padshii_1_skillConditions()
 	return GetSpellAbilityId() == FourCC("A04J")
@@ -11038,25 +11024,14 @@ function InitTrig_Padshii_3_skill_add2()
 	TriggerAddCondition(gg_trg_Padshii_3_skill_add2, Condition(Trig_Padshii_3_skill_add2Conditions))
 	TriggerAddAction(gg_trg_Padshii_3_skill_add2, Trig_Padshii_3_skill_add2Actions)
 end
--- Trigger: VolwebnicaSkill1
-function Trig_VolwebnicaSkill1Conditions()
-	return GetSpellAbilityId() == FourCC("A016")
-end
-
-function Trig_VolwebnicaSkill1Actions()
-	if GetPlayerController(GetOwningPlayer(GetSpellTargetUnit())) == GetPlayerController(Player(PLAYER_NEUTRAL_AGGRESSIVE)) then
-		UnitDamageTargetBJ(GetSpellAbilityUnit(), GetSpellTargetUnit(), (25.00 * I2R(GetUnitAbilityLevelSwapped(GetSpellAbilityId(), GetSpellAbilityUnit()))) + 75.00, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_NORMAL)
+Spells.register("A016", function(caster, target, level)
+	local amount = 75.00 + 25.00 * level
+	if GetPlayerController(GetOwningPlayer(target)) == GetPlayerController(Player(PLAYER_NEUTRAL_AGGRESSIVE)) then
+		UnitDamageTargetBJ(caster, target, amount, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_NORMAL)
 	else
-		SetUnitLifeBJ(GetSpellTargetUnit(), GetUnitStateSwap(UNIT_STATE_LIFE, GetSpellTargetUnit()) + (75.00 + (I2R(GetUnitAbilityLevelSwapped(GetSpellAbilityId(), GetSpellAbilityUnit())) * 25.00)))
+		Heal.apply(caster, target, amount)
 	end
-end
-
-function InitTrig_VolwebnicaSkill1()
-	gg_trg_VolwebnicaSkill1 = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_VolwebnicaSkill1, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_VolwebnicaSkill1, Condition(Trig_VolwebnicaSkill1Conditions))
-	TriggerAddAction(gg_trg_VolwebnicaSkill1, Trig_VolwebnicaSkill1Actions)
-end
+end)
 Spells.register("A005", function(caster, target)
 	Damage.deal(caster, target, BlzGetUnitArmor(caster) * 10, Damage.PHYSICAL)
 end)
@@ -11080,44 +11055,9 @@ Spells.register("A001", function(caster, target, level)
 	Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
 end)
 
--- Trigger: HElf0 Heal
-function Trig_HElf0_HealConditions()
-	return GetSpellAbilityId() == FourCC("A000")
-end
-
-function Trig_HElf0_HealActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	-- //////////
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, GetTriggerUnit())
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181, GetSpellTargetUnit())
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x57259F3B, I2R(GetHeroInt(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), true)))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9B34A336, Stats.get(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), "healPower"))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648, I2R(GetUnitAbilityLevel(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), GetSpellAbilityId())))
-	-- //////////
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xD958862E, 0.00)
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x828322F5, 10.00)
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x7C8FD00E, (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648) * LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x828322F5)) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xD958862E))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB8043221, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x57259F3B))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x3682E5FF, 1.00 + (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648) * 0.00))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x1703458A, (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB8043221) * LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x3682E5FF)) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x7C8FD00E))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9DF2862F, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x1703458A) * (LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9B34A336) + 1.00))
-	-- //////////
-	udg_NextHealAmount = LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9DF2862F)
-	udg_NextHealSource = LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)
-	udg_NextHealTarget = LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181)
-	ConditionalTriggerExecute(gg_trg_Heal_Unit)
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
-
-function InitTrig_HElf0_Heal()
-	gg_trg_HElf0_Heal = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_HElf0_Heal, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_HElf0_Heal, Condition(Trig_HElf0_HealConditions))
-	TriggerAddAction(gg_trg_HElf0_Heal, Trig_HElf0_HealActions)
-end
+Spells.register("A000", function(caster, target, level)
+	Heal.apply(caster, target, GetHeroInt(caster, true) + 10.00 * level)
+end)
 Spells.register("A00T", function(caster, target, level)
 	local base = GetHeroInt(caster, true) * (0.50 + 0.50 * level) + 50.00 + 50.00 * level
 	Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
@@ -13036,7 +12976,7 @@ function Trig_Amatista_LS_effectConditions()
 end
 
 function Trig_Amatista_LS_effectActions()
-	SetUnitLifeBJ(GetAttacker(), GetUnitStateSwap(UNIT_STATE_LIFE, GetAttacker()) + 150.00)
+	Heal.apply(GetAttacker(), GetAttacker(), 150.00)
 	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl", GetAttacker(), "chest"))
 end
 
@@ -13705,7 +13645,7 @@ function Trig_SovuhSkillsSovaCreateActions()
 	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl", GetUnitX(udg_SovuhSova), GetUnitY(udg_SovuhSova)))
 	RemoveUnit(udg_SovuhSova)
 	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Avatar\\AvatarCaster.mdl", gg_unit_n008_0180, "chest"))
-	SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_LIFE, gg_unit_n008_0180) + 500.00)
+	Heal.apply(gg_unit_n008_0180, gg_unit_n008_0180, 500.00)
 	udg_RandomNumber = GetRandomInt(1, 2)
 	if udg_RandomNumber == 1 then
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Demon\\DemonBoltImpact\\DemonBoltImpact.mdl", sovuhCreateAt("n00W", gg_rct________________096), "chest"))
@@ -16235,251 +16175,6 @@ Damage.onAfter(function(event)
 	SetTextTagLifespan(tag, udg_Text_Duration)
 	SetTextTagFadepoint(tag, 0.65)
 end)
--- Trigger: Heal Configuration
---
--- - A unit's maximum regeneration should never exceed HEAL_THRESHOLD/HEAL_CHECK_INTERVAL
--- - To allow for higher regen, you'll need to increase HEAL_THRESHOLD or decrease HEAL_CHECK_INTERVAL
--- - If a unit exceeds REGEN_THRESHOLD regen per REGEN_EVENT_INTERVAL seconds, the event HealEvent Equal to 0.50 will fire every REGEN_EVENT_INTERVAL seconds until the regen slows.
--- - The system will try to ignore hero strength-based regeneration. Adjust the REGEN_STRENGTH_VALUE to the amount in your gameplay constants. WC3 default is 0.05.
--- - HERO_BASE_REGEN is the max base regen of a hero. Undead heros regen the fastest while on blight at 2.00HP/sec.
-function Trig_Heal_ConfigurationActions()
-	-- Configurable
-	udg_HEAL_THRESHOLD = 5.00
-	udg_HEAL_CHECK_INTERVAL = 0.05
-	-- With these current values, a unit with 100 HP regen/sec. could constantly fire off the heal event.
-	--  
-	StartTimerBJ(udg_heal_timer, true, udg_HEAL_CHECK_INTERVAL)
-	--  
-	udg_REGEN_STRENGTH_VALUE = 0.05
-	udg_REGEN_THRESHOLD = 5.00
-	udg_REGEN_EVENT_INTERVAL = 1.00
-end
-
-function InitTrig_Heal_Configuration()
-	gg_trg_Heal_Configuration = CreateTrigger()
-	TriggerAddAction(gg_trg_Heal_Configuration, Trig_Heal_ConfigurationActions)
-end
-
--- Trigger: Heal Check Loop
---
--- This trigger automatically runs events when units are healed. It cannot detect the source of the healing on its own.
-function Trig_Heal_Check_LoopActions()
-	udg_heal_exitwhen = udg_heal_count - 1
-	udg_heal_integer = 0
-	while true do
-		if udg_heal_integer > udg_heal_exitwhen then break end
-		udg_heal_integer = udg_heal_indices[udg_heal_integer]
-		--  
-		udg_heal_target = udg_UDexUnits[udg_heal_integer]
-		udg_heal_life = GetUnitStateSwap(UNIT_STATE_LIFE, udg_heal_target)
-		udg_heal_diff = udg_heal_life - udg_heal_lastLife[udg_heal_integer]
-		udg_heal_lastLife[udg_heal_integer] = udg_heal_life
-		--  
-		udg_heal_amount = udg_heal_diff - RMaxBJ(0.00, udg_heal_regen[udg_heal_integer])
-		if udg_heal_amount >= udg_HEAL_THRESHOLD then
-			udg_HealEvent = 1.00
-			udg_HealEvent = 0.00
-		else
-			udg_heal_regen[udg_heal_integer] = (udg_heal_regen[udg_heal_integer] + udg_heal_diff) * 0.50
-			-- The next section was added in version 1.1.0.0 to introduce regeneration events.
-			udg_regen_buildup[udg_heal_integer] = udg_regen_buildup[udg_heal_integer] + udg_heal_diff
-			udg_regen_timeleft[udg_heal_integer] = udg_regen_timeleft[udg_heal_integer] - udg_HEAL_CHECK_INTERVAL
-			if udg_regen_timeleft[udg_heal_integer] <= 0.00 then
-				-- Reset the regen event clock
-				udg_regen_timeleft[udg_heal_integer] = udg_REGEN_EVENT_INTERVAL
-				-- Analyze the amount regenerated in the past REGEN_CHECK_INTERVAL
-				udg_heal_amount = udg_regen_buildup[udg_heal_integer]
-				udg_regen_buildup[udg_heal_integer] = 0.00
-				if IsUnitType(udg_heal_target, UNIT_TYPE_HERO) == true then
-					-- Don't spam the event due to regeneration caused by hero attributes
-					udg_heal_diff = udg_heal_amount - (I2R(GetHeroStatBJ(bj_HEROSTAT_STR, udg_heal_target, true)) * udg_REGEN_STRENGTH_VALUE)
-				else
-					udg_heal_diff = udg_heal_amount
-				end
-				if udg_heal_diff >= udg_REGEN_THRESHOLD then
-					udg_HealEvent = 0.50
-					udg_HealEvent = 0.00
-				end
-			end
-		end
-		--  
-		udg_heal_integer = udg_heal_indexRef[udg_heal_integer]
-		udg_heal_integer = udg_heal_integer + 1
-	end
-end
-
-function InitTrig_Heal_Check_Loop()
-	gg_trg_Heal_Check_Loop = CreateTrigger()
-	DisableTrigger(gg_trg_Heal_Check_Loop)
-	TriggerRegisterTimerExpireEvent(gg_trg_Heal_Check_Loop, udg_heal_timer)
-	TriggerAddAction(gg_trg_Heal_Check_Loop, Trig_Heal_Check_LoopActions)
-end
-
--- Trigger: Heal Add Unit
---
--- Add a unit to the system when it's created or is ressurrected/finishes reincarnating.
--- I have disallowed mechanical units, structures and locust units from being registered, though you can enable any of those if you want.
-function Trig_Heal_Add_UnitConditions()
-	return (((udg_heal_inSys[udg_UDex] == false) and (IsUnitType(udg_UDexUnits[udg_UDex], UNIT_TYPE_MECHANICAL) == false)) and (IsUnitType(udg_UDexUnits[udg_UDex], UNIT_TYPE_MECHANICAL) == false)) and (GetUnitDefaultMoveSpeed(udg_UDexUnits[udg_UDex]) ~= 0.00)
-end
-
-function Trig_Heal_Add_UnitActions()
-	if GetUnitAbilityLevel(udg_UDexUnits[udg_UDex], FourCC("Aloc")) > 0 then
-		return
-	end
-	udg_heal_inSys[udg_UDex] = true
-	udg_heal_indices[udg_heal_count] = udg_UDex
-	udg_heal_indexRef[udg_UDex] = udg_heal_count
-	udg_heal_lastLife[udg_UDex] = GetUnitStateSwap(UNIT_STATE_LIFE, udg_UDexUnits[udg_UDex])
-	udg_regen_timeleft[udg_UDex] = udg_REGEN_EVENT_INTERVAL
-	udg_heal_count = udg_heal_count + 1
-	if udg_heal_count == 1 then
-		EnableTrigger(gg_trg_Heal_Check_Loop)
-	end
-end
-
-function InitTrig_Heal_Add_Unit()
-	gg_trg_Heal_Add_Unit = CreateTrigger()
-	TriggerRegisterVariableEvent(gg_trg_Heal_Add_Unit, "udg_UnitIndexEvent", EQUAL, 1.00)
-	TriggerRegisterVariableEvent(gg_trg_Heal_Add_Unit, "udg_DeathEvent", EQUAL, 2.00)
-	TriggerAddCondition(gg_trg_Heal_Add_Unit, Condition(Trig_Heal_Add_UnitConditions))
-	TriggerAddAction(gg_trg_Heal_Add_Unit, Trig_Heal_Add_UnitActions)
-end
-
--- Trigger: Heal Remove Unit
---
--- Remove a unit when it starts reincarnating, dies or is removed from the game
-function Trig_Heal_Remove_UnitConditions()
-	return udg_heal_inSys[udg_UDex] == true
-end
-
-function Trig_Heal_Remove_UnitActions()
-	udg_heal_inSys[udg_UDex] = false
-	udg_heal_count = udg_heal_count - 1
-	udg_heal_indices[udg_heal_indexRef[udg_UDex]] = udg_heal_indices[udg_heal_count]
-	udg_heal_indexRef[udg_heal_indices[udg_heal_count]] = udg_heal_indexRef[udg_UDex]
-	if udg_heal_count == 0 then
-		DisableTrigger(gg_trg_Heal_Check_Loop)
-	end
-end
-
-function InitTrig_Heal_Remove_Unit()
-	gg_trg_Heal_Remove_Unit = CreateTrigger()
-	TriggerRegisterVariableEvent(gg_trg_Heal_Remove_Unit, "udg_DeathEvent", EQUAL, 0.50)
-	TriggerRegisterVariableEvent(gg_trg_Heal_Remove_Unit, "udg_DeathEvent", EQUAL, 1.00)
-	TriggerRegisterVariableEvent(gg_trg_Heal_Remove_Unit, "udg_DeathEvent", EQUAL, 3.00)
-	TriggerRegisterVariableEvent(gg_trg_Heal_Remove_Unit, "udg_UnitIndexEvent", EQUAL, 2.00)
-	TriggerAddCondition(gg_trg_Heal_Remove_Unit, Condition(Trig_Heal_Remove_UnitConditions))
-	TriggerAddAction(gg_trg_Heal_Remove_Unit, Trig_Heal_Remove_UnitActions)
-end
-
--- Trigger: On Heal
-function Trig_On_HealActions()
-	CreateTextTagUnitBJ("+" .. I2S(R2I(udg_heal_amount + 0.50)), udg_heal_target, 0.00, 11.00, 5.00, 100.00, 10.00, 0)
-	SetTextTagPos(bj_lastCreatedTextTag, GetUnitX(udg_heal_target) - 32.00, GetUnitY(udg_heal_target), GetRandomReal(-32.00, 10.00))
-	SetTextTagVelocityBJ(GetLastCreatedTextTag(), GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
-	SetTextTagPermanent(GetLastCreatedTextTag(), false)
-	SetTextTagLifespan(GetLastCreatedTextTag(), 2.70)
-	SetTextTagFadepoint(GetLastCreatedTextTag(), 1.10)
-end
-
-function InitTrig_On_Heal()
-	gg_trg_On_Heal = CreateTrigger()
-	TriggerRegisterVariableEvent(gg_trg_On_Heal, "udg_HealEvent", EQUAL, 1.00)
-	TriggerRegisterVariableEvent(gg_trg_On_Heal, "udg_HealEvent", EQUAL, 0.50)
-	TriggerAddAction(gg_trg_On_Heal, Trig_On_HealActions)
-end
-
--- Trigger: Heal Unit
---
--- Run this trigger, ignoring conditions, to trigger a heal. There are 3 variables to consider when healing a unit:
--- NextHealTarget = the unit being healed
--- NextHealSource = optional source of healing
--- NextHealAmount = how much the unit is to be healed
--- Alternatively, if you simply want to check if a unit has a pending heal that needs its event to fire, simply set NextHealTarget to the unit you want to check, set the heal_check boolean variable to True, then run this trigger.
-function Trig_Heal_UnitActions()
-	local id = udg_heal_integer
-	local amount = udg_heal_amount
-	local source = nil
-	udg_heal_target = udg_NextHealTarget
-	udg_heal_integer = GetUnitUserData(udg_heal_target)
-	udg_heal_life = GetUnitStateSwap(UNIT_STATE_LIFE, udg_heal_target)
-	if udg_heal_check == true then
-		udg_heal_check = false
-		udg_heal_amount = (udg_heal_life - ((udg_heal_regen[udg_heal_integer] * TimerGetElapsed(udg_heal_timer)) / udg_HEAL_CHECK_INTERVAL)) - udg_heal_lastLife[udg_heal_integer]
-		-- A potential heal still has to exceed HEAL_THRESHOLD
-		udg_heal_diff = udg_HEAL_THRESHOLD
-	else
-		SetUnitLifeBJ(udg_heal_target, GetUnitStateSwap(UNIT_STATE_LIFE, udg_heal_target) + udg_NextHealAmount)
-		udg_heal_amount = GetUnitStateSwap(UNIT_STATE_LIFE, udg_heal_target) - udg_heal_life
-		-- If the heal ended up being less than 1.00, ignore the event
-		udg_heal_diff = 1.00
-	end
-	-- Don't run the event if there was little to nothing to heal
-	if udg_heal_amount >= udg_heal_diff then
-		-- Don't let the event for this heal run more than once
-		udg_heal_lastLife[udg_heal_integer] = udg_heal_lastLife[udg_heal_integer] + udg_heal_amount
-		-- Set the source, if one was assigned
-		source = udg_heal_source
-		udg_heal_source = udg_NextHealSource
-		-- Fire the event
-		udg_HealEvent = 0.00
-		udg_HealEvent = 1.00
-		udg_HealEvent = 0.00
-		-- Reset the source, if a previous one was assigned
-		udg_heal_source = source
-		source = nil
-	end
-	-- Reset variables to their previous states
-	udg_heal_amount = amount
-	udg_heal_integer = id
-	udg_heal_target = udg_UDexUnits[udg_heal_integer]
-	udg_NextHealAmount = 0.00
-	udg_NextHealSource = nil
-	udg_NextHealTarget = nil
-end
-
-function InitTrig_Heal_Unit()
-	gg_trg_Heal_Unit = CreateTrigger()
-	TriggerAddAction(gg_trg_Heal_Unit, Trig_Heal_UnitActions)
-end
-
--- Trigger: Heal Adjust On Damage
---
--- When a unit takes damage, check if it has any unnaccounted-for pending heals.
-function Trig_Heal_Adjust_On_DamageActions()
-	udg_NextHealTarget = udg_DamageEventTarget
-	udg_heal_check = true
-	TriggerExecute(gg_trg_Heal_Unit)
-end
-
-function InitTrig_Heal_Adjust_On_Damage()
-	gg_trg_Heal_Adjust_On_Damage = CreateTrigger()
-	DisableTrigger(gg_trg_Heal_Adjust_On_Damage)
-	TriggerRegisterVariableEvent(gg_trg_Heal_Adjust_On_Damage, "udg_DamageEvent", EQUAL, 1.00)
-	TriggerAddAction(gg_trg_Heal_Adjust_On_Damage, Trig_Heal_Adjust_On_DamageActions)
-end
-
--- Trigger: Heal Adjust After Damage
---
--- When the damage has been dealt, update the unit's life in the system so that if it is healed between now and its next heal the event will fire properly.
-function Trig_Heal_Adjust_After_DamageActions()
-	if udg_DamageEventAmount > 0.00 then
-		udg_TempInteger = GetUnitUserData(udg_DamageEventTarget)
-		udg_heal_lastLife[udg_TempInteger] = GetUnitStateSwap(UNIT_STATE_LIFE, udg_DamageEventTarget) - (udg_heal_regen[udg_TempInteger] * (TimerGetElapsed(udg_heal_timer) / udg_HEAL_CHECK_INTERVAL))
-	else
-		udg_NextHealTarget = udg_DamageEventTarget
-		udg_heal_check = true
-		TriggerExecute(gg_trg_Heal_Unit)
-	end
-end
-
-function InitTrig_Heal_Adjust_After_Damage()
-	gg_trg_Heal_Adjust_After_Damage = CreateTrigger()
-	DisableTrigger(gg_trg_Heal_Adjust_After_Damage)
-	TriggerRegisterVariableEvent(gg_trg_Heal_Adjust_After_Damage, "udg_AfterDamageEvent", EQUAL, 1.00)
-	TriggerAddAction(gg_trg_Heal_Adjust_After_Damage, Trig_Heal_Adjust_After_DamageActions)
-end
 -- Trigger: Update Hero Level Req
 function Trig_Update_Hero_Level_ReqConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))
@@ -17105,7 +16800,6 @@ function InitCustomTriggers()
 	InitTrig_Party()
 	InitTrig_Friendly_fire()
 	InitTrig_Leave()
-	InitTrig_MagTmiSkill1()
 	InitTrig_Padshii_1_skill()
 	InitTrig_Padshii_2_skill_animation()
 	InitTrig_Padshii_2_skill_stance()
@@ -17113,8 +16807,6 @@ function InitCustomTriggers()
 	InitTrig_Padshii_3_skill_animation()
 	InitTrig_Padshii_3_skill_add()
 	InitTrig_Padshii_3_skill_add2()
-	InitTrig_VolwebnicaSkill1()
-	InitTrig_HElf0_Heal()
 	InitTrig_Spawn_Souls()
 	InitTrig_Pick_Human()
 	InitTrig_Pick_Orc()
@@ -17268,14 +16960,6 @@ function InitCustomTriggers()
 	InitTrig_Teleport_IceHills_dialog()
 	InitTrig_Teleport_IceHills_move()
 	InitTrig_Configuration()
-	InitTrig_Heal_Configuration()
-	InitTrig_Heal_Check_Loop()
-	InitTrig_Heal_Add_Unit()
-	InitTrig_Heal_Remove_Unit()
-	InitTrig_On_Heal()
-	InitTrig_Heal_Unit()
-	InitTrig_Heal_Adjust_On_Damage()
-	InitTrig_Heal_Adjust_After_Damage()
 	InitTrig_Update_Hero_Level_Req()
 	InitTrig_Level_up_spellbook_used()
 	InitTrig_Level_up_skill_selected()
@@ -17312,7 +16996,6 @@ function RunInitializationTriggers()
 	ConditionalTriggerExecute(gg_trg_Initialize_Recipes)
 	ConditionalTriggerExecute(gg_trg_Recipe_Engine)
 	ConditionalTriggerExecute(gg_trg_Configuration)
-	ConditionalTriggerExecute(gg_trg_Heal_Configuration)
 	ConditionalTriggerExecute(gg_trg_VKSetup)
 end
 function InitCustomPlayerSlots()

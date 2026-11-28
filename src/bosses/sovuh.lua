@@ -371,7 +371,7 @@ function Trig_SovuhSkillsSovaCreateActions()
 	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl", GetUnitX(udg_SovuhSova), GetUnitY(udg_SovuhSova)))
 	RemoveUnit(udg_SovuhSova)
 	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Avatar\\AvatarCaster.mdl", gg_unit_n008_0180, "chest"))
-	SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_LIFE, gg_unit_n008_0180) + 500.00)
+	Heal.apply(gg_unit_n008_0180, gg_unit_n008_0180, 500.00)
 	udg_RandomNumber = GetRandomInt(1, 2)
 	if udg_RandomNumber == 1 then
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Demon\\DemonBoltImpact\\DemonBoltImpact.mdl", sovuhCreateAt("n00W", gg_rct________________096), "chest"))

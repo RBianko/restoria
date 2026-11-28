@@ -1,4 +1,3 @@
-YDHT = nil
 YDLOC = nil
 
 --#    define YDHashS2I(any)                                  YDTRIGGER_S2I(any)
@@ -252,6 +251,5 @@ function YDTRIGGER_SET_hashtable(ht, table, key, h)
 end
 
 function YDTriggerSaveLoadSystem___Init()
-	YDHT = InitHashtable()
 	YDLOC = InitHashtable()
 end

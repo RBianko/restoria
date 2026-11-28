@@ -97,7 +97,6 @@ systems/craft.lua
 systems/items.lua
 systems/teleport.lua
 systems/damage_printer.lua
-systems/heal_printer.lua
 systems/skill_leveling.lua
 systems/vote_kick.lua
 

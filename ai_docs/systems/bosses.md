@@ -109,7 +109,7 @@ Fight flow (`udg_BossPhase[1]`):
 
 Passive mechanics:
 - Life steal mark `Amatista_LS_chance` (148-167): each attack by `n00E` on a non-marked unit, 10% -> mark target (Parasite overhead effect `udg_AmatistaEffect[1]`) for 10 s, then `Amatista_LS_ended`.
-  `Amatista_LS_effect` (130-146): every attack (ATTACKED event, i.e. attack start) by `n00E` on the marked unit heals boss +150.
+  `Amatista_LS_effect` (130-146): every attack (ATTACKED event, i.e. attack start) by `n00E` on the marked unit heals boss +150 (`Heal.apply`, shows `+150`).
 - `AmatistaPoison` (391-422): every 9 s while `BossPPL[1] >= 1`: dummy `h01T` at a random enemy in the area, `A042` Immolation for 5 s, then removed.
 
 Death `AmatistaDead` (107-128, unit event on the handle): disables `AmatistaInstEnter` and `AmatistaPoison`, kills egg, phase 4, circle `ncp3_0437` red, kills `n014`/`n015` in area.
@@ -128,7 +128,7 @@ Arena points: `_091.._095` (5 corners), `_096` (center), `_097` (arrival/patrol)
 | `SovuhSkillsTPLoop` -> `SovuhSkillsTP` (172-233) | every 22 s, cond phase == 1 | boss hidden in `_110` (pet storage rect, -29056,27840), 0.5 s, `n00X` "Sphere of the Spirit" at old spot, 1 s, reappear at random `_091.._095` |
 | `SovuhSkillsSovaLoop` (235-255) | every 35 s, phase >= 1 | `n00L` "The Spirit Bird" at random point in `_096`, HP `400 + BossPPL[2]*200`, moves `_091` |
 | `SovuhSkillsSova1..5` (257-336) | bird enters `_091.._095` | route `_091->_092->_093->_094->_095->_096`; Sova1 enables `SovaEnd` |
-| `SovuhSkillsSovaEnd` -> `SovaCreate` (338-381) | bird reaches `_096` | bird removed, boss **+500 HP**, spawns 50/50 `n00W` Guardian of Noaru or `n00Y` Wizard Noaru at `_096` |
+| `SovuhSkillsSovaEnd` -> `SovaCreate` (338-381) | bird reaches `_096` | bird removed, boss **+500 HP** (`Heal.apply`, shows `+500`), spawns 50/50 `n00W` Guardian of Noaru or `n00Y` Wizard Noaru at `_096` |
 | `SovuhSkillsSovaKill` (383-400) | bird killed | boss **-150 HP**, disable SovaEnd |
 | `SovuhSkillsUltimate` (402-465) | boss life < 1000 (once; re-enabled by EVADE) | disable TP loop, boss to `_096`, dummy casts Banish (`AHbn`, order 852486) on boss, boss invulnerable + `A02T` Starfall, then 5 adds 5 s apart at `_091.._095`: solo (`udg_PlayerNumber == 1`) n006,n003,n006,n00W,n00Y; group n003,n006,n003,n00Y,n00W |
 | `SovuhSkillsUltimate1` (467-490) | 5 deaths of `n00Y/n00W/n006/n003` | invulnerability off, remove buffs + A02T, `stop`, re-enable TP loop |

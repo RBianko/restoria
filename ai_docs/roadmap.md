@@ -89,13 +89,15 @@ Was (`systems/spell_power.lua`): item-only values in `YDHT[itemType]`, added/sub
   - cleared on deindex.
 - Tests (in game): pick up/drop, duplicates, bag switch on the pet, profession swap, load, recipe consuming an SP item.
 
-## [ ] 3. Heals and floating heal numbers (owner: ON)
-Today (`systems/heal_printer.lua`, Bribe Heal Event): automatic detection is dead (depends on removed GUI Unit Event); the explicit `Heal Unit` path works but mixes indexers; adjust triggers listen to the Bribe damage engine nobody runs.
+## [x] 3. Heals and floating heal numbers (owner: ON)
+Done 2026-11-28: `core/heal.lua` `Heal.apply(source, target, amount)` heals `amount × (1 + healPower of source)` (non-hero or nil source: no bonus; dead target: skipped), capped at max life, prints a green `+N` of the healed amount (nothing when it rounds to 0), returns the healed amount. Routed: High Elf A000, Magic of Light A016 and Deception of Death A01K (ported to `Spells.register`, same formulas), pet potion I017, Amatista life steal, Noaru bird +500. Deleted: `systems/heal_printer.lua` (Bribe Heal Event, 0.05 s loop, adjust triggers, `gg_trg_Heal_Unit`), `udg_NextHeal*` and the scalar `udg_heal*` globals (the 7 arrays stay: generated `InitGlobals` writes them), `YDHT`. Only scripted heals print (owner). Player-visible: A016/A01K heals now get heal power. Tests: `tests/heal_test.lua`, `autotest/tests/heal.lua`.
+
+Was: `systems/heal_printer.lua`, Bribe Heal Event: (`systems/heal_printer.lua`, Bribe Heal Event): automatic detection is dead (depends on removed GUI Unit Event); the explicit `Heal Unit` path works but mixes indexers; adjust triggers listen to the Bribe damage engine nobody runs.
 - Do:
   - `Heal.apply(source, target, amount)` applies heal power, heals, and prints a green `+N`;
   - route every explicit heal through it: High Elf heal, Magic of Light, Deception of Death, pet potions, Amatista life steal, Noaru +500; not boss resets or pet HP sync;
   - drop the 0.05 s polling loop.
-- Owner decision inside this block: show regen/potion heals from object data (needs polling) or only scripted heals.
+- Owner decision inside this block: only scripted heals (2026-11-28).
 - Tests (in game): heal amount with heal power, overheal capped at max life, text tag created, no number for boss resets.
 
 ## [x] 4. Inventory, pickup pipeline, equipment
@@ -121,7 +123,7 @@ Today: 18 recipes in parallel `udg_Recipe_*` arrays (max 6 ingredient types, mus
   - matching as a pure function over a slot list, so it is unit-testable;
   - craft runs from the dispatcher after validation;
   - bind the result to the crafter;
-  - decide whether open pet bag ingredients count (owner).
+  - ingredients in the pet's open bag count too (owner, 2026-11-28).
 - Tests: plain-Lua matcher tests (charges, duplicates, partial, exact-6), in-game craft of one recipe with binding.
 
 ## [x] 6. Item sets
@@ -154,7 +156,7 @@ Today: only Orc can take a profession (Berserk, Shaman via `Proff 1 Setup/Get`);
     - code: `heroes/skills/padshii.lua`, its build/init lines, `udg_Skill_padshii*`, handle vars;
     - the preplaced H000 via wc3-forge;
     - object data H000, A04J/A04K/A04M/A04N/A04U/A04O–A04S/A04C, buffs B01C–B01E (check A04L, B01B first).
-  - Skill requirement R000 (A012/A01R need 12, A00V/A017 need 15) stays or moves into the data table (owner).
+  - Skill requirement R000 (A012/A01R need 12, A00V/A017 need 15) moves into the data table (owner, 2026-11-28).
 - Tests (in game): each enabled profession from its base hero with its book (skills granted, XP and items kept, pet follows), wrong base, missing book, below level 10.
 
 ## [ ] 8. Skill books and dialogs
@@ -165,9 +167,7 @@ Today (`systems/skill_leveling.lua`): one dialog shared by all players (another 
   - level only the unit that used the book;
   - refund the book on cancel or when nothing qualifies;
   - record levels for save (block 9).
-- Owner questions before starting:
-  - Should books stay dialogs, or one book per skill?
-  - Profession tooltips say "grows every 5 levels": should skills auto-level with hero level instead of, or besides, books?
+- Owner answers (2026-11-28): books stay dialogs (one book per tier, choose a skill); skills grow only via books, so fix the profession tooltips that say "grows every 5 levels".
 - Tests (in game): two players use books at the same time, cancel refunds, max level respected, only the user's hero changes.
 
 ## [ ] 9. Save/load v2
@@ -186,3 +186,9 @@ From the "Suspicious code" sections of `systems/*.md`: leaked locations/rects/gr
 
 ## Owner decisions log
 - 2026-11-28: heal numbers ON; delete Padshii; Warlock and Enchantress are the finished first professions; release and `DEV_MODE` later; Taro'zulag phase 1 at 90 % max HP.
+- 2026-11-28 (second round):
+  - Block 3: floating `+N` only for scripted heals; no polling of regeneration or object-data potions.
+  - Block 5: craft counts ingredients in the hero's 6 slots plus the pet's open bag.
+  - Block 7: the skill requirement R000 moves into the profession data table.
+  - Block 8: books stay a dialog (one book per tier, choose a skill); skills grow only via books; fix the "grows every 5 levels" tooltips in block 8.
+  - Mana Strike stays at the corrected (lower) damage; spell power from duplicate items stacks; the empty `YDHT` hashtable is deleted (done in block 3); Huntress/I01Q shared A02V stays as is; Noaru Banish, vote-kick `ORPGamer` and its threshold stay untouched.
