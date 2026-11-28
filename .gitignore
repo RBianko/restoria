@@ -5,3 +5,4 @@ map.backup/
 __pycache__/
 wc3-forge.log
 .autotest/
+out/
