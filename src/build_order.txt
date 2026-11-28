@@ -9,7 +9,7 @@ core/spells.lua
 core/damage.lua
 core/heal.lua
 core/stats.lua
-core/boss_arena.lua
+core/boss.lua
 
 globals/gui_variables.lua
 generated/handle_variables.lua

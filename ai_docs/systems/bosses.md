@@ -1,11 +1,19 @@
 # Bosses
 
-Scope: `src/bosses/*.lua` plus the boss respawn triggers at the end of
-`src/systems/creep_respawn.lua` (`Resb RB Lisener`, `Resp Wolfern/Bernaoz/Tarozulag`).
+Scope: `src/core/boss.lua` (the `Boss` module: fight state, fight-owned handles, leash, phases, respawn) and `src/bosses/*.lua`.
 Boss loot lives in `src/systems/item_drop.lua` (`Trophy`, `IDBSetup`, `IDBInit`) and in
 the preplaced-unit item tables in `src/generated/unit_item_tables.lua`.
-Build order: `bosses/*.lua` are entries 73-78 of `src/build_order.txt`, `systems/creep_respawn.lua` is 88.
-All InitTrig calls are in `src/main/trigger_init.lua:107-165` (bosses) and `:203-206` (respawn).
+`Boss.init()` runs from `src/main/trigger_init.lua` where the Vulfern/Bernaoz triggers used to be; Taro'zulag, Amatista and Noaru still have their legacy `InitTrig_*` calls there.
+Design and migration plan: `ai_docs/boss_framework.md` (B1 done: Vulfern, Bernaoz, respawn of the open-world bosses).
+
+## `Boss` module (`core/boss.lua`)
+- `Boss.define{id, type, home, facing, name, respawn, leash, arena, sweep, tempAbilities, phases, tuning, onStart, onReset, onDeath, onRespawn}` at file root. Handles do not exist there, so `home` and `arena.rect` are rect global names (`"gg_rct_Rect_020"`) resolved in `Boss.init`; the unit is the one living Neutral Aggressive unit of `type` at init (init fails loudly otherwise).
+- States `Boss.IDLE` → `ACTIVE` → (reset) `IDLE`; `IDLE`/`ACTIVE` → `DEAD` → (respawn) `IDLE`. Open-world start: first damage from a user-controlled player's unit (`Damage.onAfter`). Arena start: a user hero enters `arena.rect`; arena reset: leave or hero death leaves no living user hero inside (`Boss.countHeroes`). Leash (`{radius, after}`): checked every `Boss.LEASH_TICK` (1 s) around the boss; no user hero (pets excluded) within `radius` for `after` seconds → reset.
+- Each start creates a `fight` with `gen = def.gen` (incremented per start). `fight:spawn/track/dummy/effect/after/every/run(fn(wait))/alive()`; timers only fire while `fight:alive()`, `wait` of an ended fight never returns.
+- Reset/death: destroy fight timers, `RemoveUnit` tracked units, destroy tracked effects, remove `sweep` types (in the arena rect, or within the leash radius of home), then the hook. Reset also moves the boss home, `stop`, vulnerable, removes buffs and `tempAbilities`, refills life and mana silently.
+- Phases `{id, atLife = fraction | atHP = hp, run = fn(fight)}`: once per fight, from `Damage.onAfter` with `life - amount`; every threshold one hit crosses runs in table order on a 0 s fight timer; lethal hits fire none. `Boss.check(id)` after scripted life changes.
+- Death (one `Events.onUnit(DEATH)` handler) starts the `respawn` timer; `Boss.respawn(id)` (also used by tests) creates the unit at home, rebinds `def.unit`, prints "BOSS Respawned: <name> !", calls `onRespawn(def, unit)`.
+- `Boss.get(id)`, `Boss.unit(id)`, `Boss.reset(id)`, `Boss.onEvent(fn)` (`{id, gen, what = "start"|"phase:<id>"|"reset"|"death"|"respawn", t}`), `Boss.countHeroes(rect, ignored)`, `Boss.countHeroesInRange(x, y, radius, ignored)`.
 
 Naming trap: the "Sovuh" triggers drive the boss **Noaru** (`n008`). `n006` "Sowuh" is an
 ordinary creep/add, not the boss.
@@ -47,17 +55,18 @@ Follow this when adding a new instance boss (index `i`, area rect `XArea`):
 6. **Dead**: disable portal trigger(s) and loops, phase 4, kill adds in `XArea`, circle of power red. No respawn exists for these bosses.
 7. Add HP scales with players: `SetUnitLifeBJ(add, base + BossPPL[i] * 200)`.
 
-Open-world bosses (Vulfern, Bernaoz, Taro'zulag) have no instance/evade logic: just on-attack / HP-threshold
-reactions, then the generic death loot + 240 s respawn timer.
+Open-world bosses (Vulfern, Bernaoz, Taro'zulag) are `Boss.define` entries: a fight starts on player damage, Vulfern and Bernaoz reset home at full HP when no hero is within 1500 for 10 s (Taro from B2), then the generic death loot + 240 s respawn.
 
 ## Vulfern (`n004`) - `src/bosses/vulfern.lua`
 
-| Trigger | Event | Effect |
-|---|---|---|
-| `Vulfern` (1-16) | any unit casts `A02S` "Big wolf" (Feral Spirit based, wts:11795: summons spirit wolves, L2 crit, L3 invis) | sets caster's `A02S` level to random 1-3, orders `852164` (`ORDER_roar`, `libs/order_ids.lua:251`) |
-| `Vulfern1` (18-33) | any unit attacked, attacked type `n004` | orders the boss `berserk`, then orders the boss (`GetTriggerUnit()` = attacked unit) to attack a random living enemy unit of a user-controlled player within 512 of itself (no order if none) |
+`Boss.define` id `vulfern`: home `Rect_020` facing 90, respawn 240 s, leash 1500 / 10 s.
 
-Net effect: every time Vulfern is attacked it tries berserk and switches to a random player unit in 512 range.
+| Handler | Event | Effect |
+|---|---|---|
+| `Spells.register("A02S")` | the boss itself casts `A02S` "Big wolf" (Feral Spirit based, wts:11795: summons spirit wolves, L2 crit, L3 invis) | sets its `A02S` level to random 1-3, orders `852164` (`ORDER_roar`, `libs/order_ids.lua:251`) |
+| `Events.onUnit(ATTACKED)` | the boss itself is attacked | orders the boss `berserk`, then to attack a random living enemy unit of a user-controlled player within 512 of itself (no order if none) |
+
+Net effect: every time Vulfern is attacked it tries berserk and switches to a random player unit in 512 range. Other `n004` units and other `A02S` casters are ignored.
 Loot: `Trophy` drops `I02L` "The Wolfern Trophy" if `udg_Quest_Part[udg_Quest_Index[3]] == 0` (item_drop.lua:10);
 I02L is accepted instead of Quest 3 completion by Quest 4 (`quests/q04_06_beorn.lua:5,101`).
 Quest 3 kill target is `n004` (`quests/setup.lua`, `Type_Creeps`).
@@ -66,10 +75,12 @@ Preplaced-only table `Unit000025_DropItems`: I029 Gold Coin 70%, I029 50%, I001 
 
 ## Bernaoz (`n00G`) - `src/bosses/bernaoz.lua`
 
-| Trigger | Event | Effect |
+`Boss.define` id `bernaoz`: home `Rect_039` facing 45, respawn 240 s, leash 1500 / 10 s, `tempAbilities = {"A03Q"}` (a reset removes the aura).
+
+| Handler | Event | Effect |
 |---|---|---|
-| `Bernaoz` (1-15) | any unit attacked, attacked type `n00G` | orders boss `berserk` (ability `A03P` "Berserk" presumably on the boss - unverified) |
-| `Bernaoz2` (17-42) | any unit casts `A03P` | adds `A03Q` Vampiric Aura to the caster for 9 s (own timer per cast; a recast extends it) |
+| `Events.onUnit(ATTACKED)` | the boss itself is attacked | orders it `berserk` (its `A03P` "Berserk", verified by `bernaoz_aura_lasts_9s`) |
+| `Spells.register("A03P")` | the boss itself casts `A03P` | adds `A03Q` Vampiric Aura for 9 s (a recast extends it); other casters get nothing |
 
 Loot: `Trophy` drops `I02K` "The Bernaoz Trophy" if `Quest_Part[Quest_Index[6]] == 0`; I02K substitutes Quest 6 completion for Quest 7 Amatista (`quests/q07_amatista.lua:5,106`).
 IDB table 2: I012 Paw of Bernaos 25%, I00B 45%, I00L 45%, I01M 65%, I020 65%, I00S 50%, I004 50%, I00W 50%, I01J 85%, I01K 35%.
@@ -148,14 +159,15 @@ So 4 runes light, touching a 5th distinct rune runs `ovo7runSkills` (208-225): d
 
 - `IDBInit` (item_drop.lua:144-217, any death): for boss types `udg_IDB_Boss[1..5]` prints separators (TRIGSTR_3842/3888/3889 = dashed line, TRIGSTR_3764 = "Your reward:"), "Congratulations! You killed: <name>", then rolls each of up to 10 items independently (`GetRandomInt(1,100) <= chance`) at the death point and prints each item name.
 - `Unit0000xx_DropItems` tables are attached only to the preplaced Vulfern/Bernaoz/Taro units and destroy themselves after the first death.
-- Respawn (creep_respawn.lua:181-237): `Resb RB Lisener` on death of `IDB_Boss[1..3]` restarts the 240 s timer `udg_RB_Resp_Timer[i]`; `Resp Wolfern/Bernaoz/Tarozulag` fire on that timer, print "BOSS Respawned: <name> !" and create the boss at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290). Amatista and Noaru have no respawn. The listener restarts the timers the respawn triggers watch; a respawned Taro'zulag becomes `gg_unit_n00N_0152` and its phase triggers are re-armed (`TaroZulag_ArmPhases`).
+- Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Taro's `onRespawn` points `gg_unit_n00N_0152` at the new unit and re-arms its legacy phase triggers (`TaroZulag_ArmPhases`) until B2. Amatista and Noaru have no respawn yet (B3/B4). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
+- Taro'zulag is defined without leash or phases until B2: its fight goes active on player damage and never resets.
 
 ## Suspicious code
 
 High impact
 1. ~~**Boss respawn never fires.**~~ Fixed: the death listener restarts the watched timers (no timer leak).
-2. ~~**Bernaoz vampiric aura is removed instantly and the shared timer is destroyed.**~~ Fixed: A03Q stays 9 s (a recast extends it), own timer per cast. Still triggers on any caster of `A03P`, not only Bernaoz.
-3. ~~**Hero death never triggers EVADE.**~~ Fixed: enter, leave and death recount living user heroes in the arena (`CountHeroesInArena`).
+2. ~~**Bernaoz vampiric aura is removed instantly and the shared timer is destroyed.**~~ Fixed: A03Q stays 9 s (a recast extends it), own timer per cast, and only Bernaoz gets it (B1).
+3. ~~**Hero death never triggers EVADE.**~~ Fixed: enter, leave and death recount living user heroes in the arena (`Boss.countHeroes`).
 4. ~~**EVADE re-arms Amatista's egg loop.**~~ Fixed: the egg is cleared before it is killed, so `egg_died` does not fire on reset or boss death.
 5. ~~**Noaru EVADE damages the reset boss.**~~ Fixed: the bird is cleared before it is killed and `SovaKill` ignores phases 0 and 4.
 6. ~~**Noaru ultimate counts deaths map-wide.**~~ Fixed: only adds that die inside `SovuhArea` count.

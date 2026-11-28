@@ -19,7 +19,7 @@ function Trig_AmatistaInstEnterActions()
 	if GetLocalPlayer() == GetOwningPlayer(hero) then
 		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0)
 	end
-	udg_BossPPL[1] = CountHeroesInArena(gg_rct_AmatistaArea, nil)
+	udg_BossPPL[1] = Boss.countHeroes(gg_rct_AmatistaArea, nil)
 	if udg_BossPhase[1] == 0 then
 		SetUnitLifeBJ(gg_unit_n00E_0787, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n00E_0787))
 		ConditionalTriggerExecute(gg_trg_AmatistaBegin)
@@ -44,7 +44,7 @@ function Amatista_OnHeroGone(hero)
 	if udg_BossPhase[1] == 4 then
 		return
 	end
-	udg_BossPPL[1] = CountHeroesInArena(gg_rct_AmatistaArea, hero)
+	udg_BossPPL[1] = Boss.countHeroes(gg_rct_AmatistaArea, hero)
 	if udg_BossPPL[1] == 0 then
 		DisableTrigger(gg_trg_Amatista_egg_goToLoop)
 		DisableTrigger(gg_trg_Amatista_egg_cameToEggSpawn)

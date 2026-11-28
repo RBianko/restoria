@@ -1,6 +1,19 @@
 -- The preplaced boss drops I019 from its generated drop table, which is destroyed after its first death.
 local taroZulagRespawned = {}
 
+Boss.define{
+	id = "taro",
+	type = "n00N",
+	name = "|cFF5A8A10Taro'zulag|r",
+	home = "gg_rct_Rect_040",
+	facing = 290.00,
+	respawn = 240.00,
+	onRespawn = function(_, boss)
+		gg_unit_n00N_0152 = boss
+		TaroZulag_ArmPhases(boss)
+	end,
+}
+
 -- Trigger: TaroZulagStart
 function Trig_TaroZulagStartActions()
 	CreateTextTagUnitBJ("|cFF5A8A10Ахахахах!! Давайте поиграем!!! " .. "|cFFD70000УБИТЬ ИХ!", GetTriggerUnit(), 0, 10, 100.00, 100, 100.00, 0)

@@ -548,22 +548,464 @@ do
 		return BlzGetUnitBaseDamage(unit, 0) + dice * (sides + 1) / 2.0 + Stats.attackBonus(unit)
 	end
 end
-function CountHeroesInArena(area, ignored)
-	local count = 0
-	local heroes = CreateGroup()
-	GroupEnumUnitsInRect(heroes, area, nil)
-	ForGroup(heroes, function()
-		local u = GetEnumUnit()
-		if u ~= ignored
-			and IsUnitType(u, UNIT_TYPE_HERO)
-			and not IsUnitType(u, UNIT_TYPE_DEAD)
-			and GetUnitTypeId(u) ~= FourCC("U002")
-			and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER then
-			count = count + 1
+Boss = {
+	IDLE = "idle",
+	ACTIVE = "active",
+	DEAD = "dead",
+	LEASH_TICK = 1.00,
+}
+
+do
+	local defs = {}
+	local byId = {}
+	local byUnit = {}
+	local listeners = {}
+	local scratch = nil
+	local clock = nil
+	local started = false
+
+	local function emit(def, what)
+		local event = {id = def.id, gen = def.gen, what = what, t = clock and TimerGetElapsed(clock) or 0}
+		for i = 1, #listeners do
+			SafeCall(listeners[i], event)
 		end
-	end)
-	DestroyGroup(heroes)
-	return count
+	end
+
+	local function hook(fn, ...)
+		if fn then
+			SafeCall(fn, ...)
+		end
+	end
+
+	local function isPlayerHero(u)
+		return IsUnitType(u, UNIT_TYPE_HERO)
+			and UnitAlive(u)
+			and GetUnitTypeId(u) ~= FourCC("U002")
+			and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER
+	end
+
+	local function countIn(enumerate, ignored)
+		local count = 0
+		enumerate(scratch)
+		ForGroup(scratch, function()
+			local u = GetEnumUnit()
+			if u ~= ignored and isPlayerHero(u) then
+				count = count + 1
+			end
+		end)
+		GroupClear(scratch)
+		return count
+	end
+
+	function Boss.countHeroes(rect, ignored)
+		return countIn(function(g) GroupEnumUnitsInRect(g, rect, nil) end, ignored)
+	end
+
+	function Boss.countHeroesInRange(x, y, radius, ignored)
+		return countIn(function(g) GroupEnumUnitsInRange(g, x, y, radius, nil) end, ignored)
+	end
+
+	local Fight = {}
+	Fight.__index = Fight
+
+	local function newFight(def)
+		return setmetatable({def = def, gen = def.gen, fired = {}, units = {}, effects = {}, timers = {}, timerSlot = {}}, Fight)
+	end
+
+	function Fight:alive()
+		return self.def.fight == self and self.def.gen == self.gen
+	end
+
+	function Fight:track(u)
+		self.units[#self.units + 1] = u
+		return u
+	end
+
+	function Fight:spawn(typeId, x, y, facing, owner)
+		local u = CreateUnit(owner or Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC(typeId), x, y, facing or bj_UNIT_FACING)
+		return self:track(u)
+	end
+
+	function Fight:dummy(typeId, x, y, seconds)
+		local u = self:spawn(typeId, x, y)
+		UnitApplyTimedLife(u, FourCC("BTLF"), seconds or 5.00)
+		return u
+	end
+
+	function Fight:effect(e)
+		self.effects[#self.effects + 1] = e
+		return e
+	end
+
+	local function forget(fight, t)
+		local slot = fight.timerSlot[t]
+		if slot == nil then
+			return
+		end
+		local last = fight.timers[#fight.timers]
+		fight.timers[slot] = last
+		fight.timerSlot[last] = slot
+		fight.timers[#fight.timers] = nil
+		fight.timerSlot[t] = nil
+	end
+
+	local function startTimer(fight, seconds, periodic, fn)
+		local t = CreateTimer()
+		fight.timers[#fight.timers + 1] = t
+		fight.timerSlot[t] = #fight.timers
+		TimerStart(t, seconds, periodic, function()
+			if not periodic then
+				forget(fight, t)
+				DestroyTimer(t)
+			end
+			if fight:alive() then
+				fn()
+			end
+		end)
+		return t
+	end
+
+	function Fight:after(seconds, fn)
+		return startTimer(self, seconds, false, fn)
+	end
+
+	function Fight:every(seconds, fn)
+		return startTimer(self, seconds, true, fn)
+	end
+
+	-- wait() of a fight that has ended never returns, so code after it cannot touch the next fight.
+	function Fight:run(fn)
+		local co = coroutine.create(fn)
+		local function resume(...)
+			local ok, err = coroutine.resume(co, ...)
+			if not ok then
+				SafeCall(error, err, 0)
+			end
+		end
+		local function wait(seconds)
+			self:after(seconds, function()
+				resume()
+			end)
+			coroutine.yield()
+		end
+		if self:alive() then
+			resume(wait)
+		end
+		return co
+	end
+
+	local function cleanup(def)
+		local fight = def.fight
+		def.fight = nil
+		if fight == nil then
+			return nil
+		end
+		for i = #fight.timers, 1, -1 do
+			PauseTimer(fight.timers[i])
+			DestroyTimer(fight.timers[i])
+		end
+		fight.timers, fight.timerSlot = {}, {}
+		for i = 1, #fight.units do
+			local u = fight.units[i]
+			if GetUnitTypeId(u) ~= 0 then
+				RemoveUnit(u)
+			end
+		end
+		for i = 1, #fight.effects do
+			DestroyEffect(fight.effects[i])
+		end
+		if def.sweep then
+			if def.arenaRect then
+				GroupEnumUnitsInRect(scratch, def.arenaRect, nil)
+			else
+				GroupEnumUnitsInRange(scratch, def.homeX, def.homeY, def.leash and def.leash.radius or 1500.00, nil)
+			end
+			local doomed = {}
+			ForGroup(scratch, function()
+				local u = GetEnumUnit()
+				local typeId = GetUnitTypeId(u)
+				for i = 1, #def.sweepIds do
+					if typeId == def.sweepIds[i] then
+						doomed[#doomed + 1] = u
+					end
+				end
+			end)
+			GroupClear(scratch)
+			for i = 1, #doomed do
+				RemoveUnit(doomed[i])
+			end
+		end
+		return fight
+	end
+
+	local function restoreAtHome(def)
+		local u = def.unit
+		SetUnitPosition(u, def.homeX, def.homeY)
+		SetUnitFacing(u, def.facing)
+		IssueImmediateOrder(u, "stop")
+		SetUnitInvulnerable(u, false)
+		UnitRemoveBuffs(u, true, true)
+		for i = 1, #def.tempAbilityIds do
+			UnitRemoveAbility(u, def.tempAbilityIds[i])
+		end
+		SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_MAX_LIFE))
+		SetUnitState(u, UNIT_STATE_MANA, GetUnitState(u, UNIT_STATE_MAX_MANA))
+	end
+
+	local function leashTick(def)
+		local away = 0.00
+		return function()
+			local u = def.unit
+			if Boss.countHeroesInRange(GetUnitX(u), GetUnitY(u), def.leash.radius) > 0 then
+				away = 0.00
+				return
+			end
+			away = away + Boss.LEASH_TICK
+			if away >= def.leash.after then
+				Boss.reset(def.id)
+			end
+		end
+	end
+
+	local function start(def)
+		def.gen = def.gen + 1
+		def.state = Boss.ACTIVE
+		local fight = newFight(def)
+		def.fight = fight
+		if def.leash then
+			fight:every(Boss.LEASH_TICK, leashTick(def))
+		end
+		emit(def, "start")
+		hook(def.onStart, fight)
+	end
+
+	local function threshold(phase, maxLife)
+		return phase.atHP or phase.atLife * maxLife
+	end
+
+	local function checkPhases(def, life)
+		local fight = def.fight
+		if fight == nil or def.phases == nil or life <= 0.405 then
+			return
+		end
+		local maxLife = GetUnitState(def.unit, UNIT_STATE_MAX_LIFE)
+		local due = {}
+		for i = 1, #def.phases do
+			local phase = def.phases[i]
+			if not fight.fired[i] and life < threshold(phase, maxLife) then
+				fight.fired[i] = true
+				due[#due + 1] = phase
+			end
+		end
+		if #due == 0 then
+			return
+		end
+		-- Phases run after the damage event, in table order, each only while its fight still lives.
+		fight:after(0.00, function()
+			for i = 1, #due do
+				if not fight:alive() then
+					return
+				end
+				emit(def, "phase:" .. due[i].id)
+				hook(due[i].run, fight)
+			end
+		end)
+	end
+
+	local function onDamage(event)
+		local def = byUnit[event.target]
+		if def == nil or def.state == Boss.DEAD then
+			return
+		end
+		local source = event.source
+		if def.state == Boss.IDLE and def.arena == nil and source ~= nil
+			and GetPlayerController(GetOwningPlayer(source)) == MAP_CONTROL_USER then
+			start(def)
+		end
+		if def.state == Boss.ACTIVE then
+			checkPhases(def, GetWidgetLife(event.target) - event.amount)
+		end
+	end
+
+	local function onBossDeath(def)
+		local fight = cleanup(def)
+		def.state = Boss.DEAD
+		emit(def, "death")
+		hook(def.onDeath, fight)
+		if def.respawn then
+			def.respawnTimer = def.respawnTimer or CreateTimer()
+			TimerStart(def.respawnTimer, def.respawn, false, function()
+				Boss.respawn(def.id)
+			end)
+		end
+	end
+
+	local function onArenaHeroGone(u)
+		for i = 1, #defs do
+			local def = defs[i]
+			if def.arenaRect and def.state == Boss.ACTIVE and Boss.countHeroes(def.arenaRect, u) == 0 then
+				Boss.reset(def.id)
+			end
+		end
+	end
+
+	local function onDeath(u)
+		local def = byUnit[u]
+		if def then
+			onBossDeath(def)
+		elseif IsUnitType(u, UNIT_TYPE_HERO) and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER then
+			onArenaHeroGone(u)
+		end
+	end
+
+	local function watchArena(def)
+		local region = CreateRegion()
+		RegionAddRect(region, def.arenaRect)
+		local t = CreateTrigger()
+		TriggerRegisterEnterRegion(t, region, nil)
+		TriggerRegisterLeaveRegion(t, region, nil)
+		TriggerAddAction(t, function()
+			local u = GetTriggerUnit()
+			if GetTriggerEventId() == EVENT_GAME_ENTER_REGION then
+				if def.state == Boss.IDLE and isPlayerHero(u) then
+					start(def)
+				end
+			elseif def.state == Boss.ACTIVE and Boss.countHeroes(def.arenaRect, u) == 0 then
+				Boss.reset(def.id)
+			end
+		end)
+	end
+
+	local function resolve(def, name)
+		local handle = _G[name]
+		assert(handle ~= nil, "Boss " .. def.id .. ": " .. name .. " is not defined")
+		return handle
+	end
+
+	local function findUnit(def)
+		local found = {}
+		GroupEnumUnitsOfPlayer(scratch, Player(PLAYER_NEUTRAL_AGGRESSIVE), nil)
+		ForGroup(scratch, function()
+			local u = GetEnumUnit()
+			if GetUnitTypeId(u) == def.typeId and UnitAlive(u) then
+				found[#found + 1] = u
+			end
+		end)
+		GroupClear(scratch)
+		assert(#found == 1, "Boss " .. def.id .. ": expected one living " .. def.type .. ", found " .. #found)
+		return found[1]
+	end
+
+	local function bind(def)
+		def.homeX, def.homeY = GetRectCenterX(def.homeRect), GetRectCenterY(def.homeRect)
+		def.unit = findUnit(def)
+		byUnit[def.unit] = def
+		if def.arena then
+			def.arenaRect = resolve(def, def.arena.rect)
+			watchArena(def)
+		end
+	end
+
+	local function ids(list)
+		local result = {}
+		for i = 1, #(list or {}) do
+			result[i] = FourCC(list[i])
+		end
+		return result
+	end
+
+	-- Handles do not exist at file root, so rects are given by global name and resolved in Boss.init.
+	function Boss.define(def)
+		assert(type(def.id) == "string" and byId[def.id] == nil, "Boss.define: missing or duplicate id " .. tostring(def.id))
+		assert(type(def.type) == "string", "Boss.define " .. def.id .. ": type must be a rawcode string")
+		assert(type(def.home) == "string", "Boss.define " .. def.id .. ": home must be a rect global name")
+		for i = 1, #(def.phases or {}) do
+			local phase = def.phases[i]
+			assert(phase.id and (phase.atLife or phase.atHP) and type(phase.run) == "function", "Boss.define " .. def.id .. ": bad phase " .. i)
+		end
+		def.typeId = FourCC(def.type)
+		def.facing = def.facing or bj_UNIT_FACING
+		def.sweepIds = ids(def.sweep)
+		def.tempAbilityIds = ids(def.tempAbilities)
+		def.tuning = def.tuning or {}
+		def.state = Boss.IDLE
+		def.gen = 0
+		defs[#defs + 1] = def
+		byId[def.id] = def
+		if started then
+			def.homeRect = resolve(def, def.home)
+			bind(def)
+		end
+		return def
+	end
+
+	function Boss.get(id)
+		return byId[id]
+	end
+
+	function Boss.unit(id)
+		local def = byId[id]
+		return def and def.unit
+	end
+
+	function Boss.reset(id)
+		local def = byId[id]
+		if def == nil or def.state ~= Boss.ACTIVE then
+			return
+		end
+		local fight = cleanup(def)
+		def.state = Boss.IDLE
+		restoreAtHome(def)
+		emit(def, "reset")
+		hook(def.onReset, fight)
+	end
+
+	function Boss.respawn(id)
+		local def = byId[id]
+		if def == nil or def.state ~= Boss.DEAD then
+			return nil
+		end
+		if def.respawnTimer then
+			PauseTimer(def.respawnTimer)
+		end
+		byUnit[def.unit] = nil
+		def.unit = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), def.typeId, def.homeX, def.homeY, def.facing)
+		byUnit[def.unit] = def
+		def.state = Boss.IDLE
+		if def.name then
+			DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned: " .. def.name .. " |cffffcc00!|r")
+		end
+		emit(def, "respawn")
+		hook(def.onRespawn, def, def.unit)
+		return def.unit
+	end
+
+	function Boss.check(id)
+		local def = byId[id]
+		if def and def.state == Boss.ACTIVE then
+			checkPhases(def, GetWidgetLife(def.unit))
+		end
+	end
+
+	function Boss.onEvent(fn)
+		assert(type(fn) == "function", "Boss.onEvent: handler must be a function")
+		listeners[#listeners + 1] = fn
+	end
+
+	function Boss.init()
+		started = true
+		scratch = CreateGroup()
+		clock = CreateTimer()
+		TimerStart(clock, 1000000.00, false, nil)
+		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
+		Damage.onAfter(onDamage)
+		for i = 1, #defs do
+			defs[i].homeRect = resolve(defs[i], defs[i].home)
+		end
+		for i = 1, #defs do
+			bind(defs[i])
+		end
+	end
 end
 udg_ReviveHeroSeconds = {}
 udg_DeathTimer = {}
@@ -12342,102 +12784,100 @@ function InitTrig_AzusBuff()
 	TriggerAddCondition(gg_trg_AzusBuff, Condition(Trig_AzusBuffConditions))
 	TriggerAddAction(gg_trg_AzusBuff, Trig_AzusBuffActions)
 end
--- Trigger: Vulfern
-function Trig_VulfernConditions()
-	return GetSpellAbilityId() == FourCC("A02S")
-end
+Boss.define{
+	id = "vulfern",
+	type = "n004",
+	name = "|cFF5B5B5EWolfern|r",
+	home = "gg_rct_Rect_020",
+	facing = 90.00,
+	respawn = 240.00,
+	leash = {radius = 1500.00, after = 10.00},
+}
 
-function Trig_VulfernActions()
-	SetUnitAbilityLevelSwapped(GetSpellAbilityId(), GetSpellAbilityUnit(), GetRandomInt(1, 3))
-	IssueImmediateOrderById(GetSpellAbilityUnit(), 852164)
-end
-
-function InitTrig_Vulfern()
-	gg_trg_Vulfern = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Vulfern, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_Vulfern, Condition(Trig_VulfernConditions))
-	TriggerAddAction(gg_trg_Vulfern, Trig_VulfernActions)
-end
-
--- Trigger: Vulfern1
-function Trig_Vulfern1Conditions()
-	return GetUnitTypeId(GetAttackedUnitBJ()) == FourCC("n004")
-end
-
-local function vulfernIsTarget(boss, u)
-	return UnitAlive(u) and IsUnitEnemy(u, GetOwningPlayer(boss)) and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER
-end
-
-function Trig_Vulfern1Actions()
-	IssueImmediateOrder(GetAttackedUnitBJ(), "berserk")
-	local boss = GetTriggerUnit()
-	local g = CreateGroup()
-	GroupEnumUnitsInRange(g, GetUnitX(boss), GetUnitY(boss), 512.00, nil)
-	local targets = {}
-	ForGroup(g, function()
-		local u = GetEnumUnit()
-		if vulfernIsTarget(boss, u) then
-			targets[#targets + 1] = u
-		end
-	end)
-	DestroyGroup(g)
-	if #targets > 0 then
-		IssueTargetOrder(boss, "attack", targets[GetRandomInt(1, #targets)])
+do
+	local function isTarget(boss, u)
+		return UnitAlive(u) and IsUnitEnemy(u, GetOwningPlayer(boss)) and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER
 	end
-end
 
-function InitTrig_Vulfern1()
-	gg_trg_Vulfern1 = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Vulfern1, EVENT_PLAYER_UNIT_ATTACKED)
-	TriggerAddCondition(gg_trg_Vulfern1, Condition(Trig_Vulfern1Conditions))
-	TriggerAddAction(gg_trg_Vulfern1, Trig_Vulfern1Actions)
-end
--- Trigger: Bernaoz
-function Trig_BernaozConditions()
-	return GetUnitTypeId(GetAttackedUnitBJ()) == FourCC("n00G")
-end
-
-function Trig_BernaozActions()
-	IssueImmediateOrder(GetAttackedUnitBJ(), "berserk")
-end
-
-function InitTrig_Bernaoz()
-	gg_trg_Bernaoz = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Bernaoz, EVENT_PLAYER_UNIT_ATTACKED)
-	TriggerAddCondition(gg_trg_Bernaoz, Condition(Trig_BernaozConditions))
-	TriggerAddAction(gg_trg_Bernaoz, Trig_BernaozActions)
-end
-
--- Trigger: Bernaoz2
-function Trig_Bernaoz2Conditions()
-	return GetSpellAbilityId() == FourCC("A03P")
-end
-
-local BernaozAuraCasts = {}
-
-function Trig_Bernaoz2Actions()
-	local caster = GetSpellAbilityUnit()
-	local cast = (BernaozAuraCasts[caster] or 0) + 1
-	BernaozAuraCasts[caster] = cast
-	UnitAddAbility(caster, FourCC("A03Q"))
-	local expire = CreateTimer()
-	TimerStart(expire, 9.00, false, function()
-		if BernaozAuraCasts[caster] == cast then
-			UnitRemoveAbility(caster, FourCC("A03Q"))
-			BernaozAuraCasts[caster] = nil
+	Spells.register("A02S", function(caster)
+		if caster == Boss.unit("vulfern") then
+			SetUnitAbilityLevel(caster, FourCC("A02S"), GetRandomInt(1, 3))
+			IssueImmediateOrderById(caster, 852164)
 		end
-		DestroyTimer(expire)
+	end)
+
+	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function(boss)
+		if boss ~= Boss.unit("vulfern") then
+			return
+		end
+		IssueImmediateOrder(boss, "berserk")
+		local g = CreateGroup()
+		GroupEnumUnitsInRange(g, GetUnitX(boss), GetUnitY(boss), 512.00, nil)
+		local targets = {}
+		ForGroup(g, function()
+			local u = GetEnumUnit()
+			if isTarget(boss, u) then
+				targets[#targets + 1] = u
+			end
+		end)
+		DestroyGroup(g)
+		if #targets > 0 then
+			IssueTargetOrder(boss, "attack", targets[GetRandomInt(1, #targets)])
+		end
 	end)
 end
+Boss.define{
+	id = "bernaoz",
+	type = "n00G",
+	name = "|cFF4F4F2BBernaoz|r",
+	home = "gg_rct_Rect_039",
+	facing = 45.00,
+	respawn = 240.00,
+	leash = {radius = 1500.00, after = 10.00},
+	tempAbilities = {"A03Q"},
+}
 
-function InitTrig_Bernaoz2()
-	gg_trg_Bernaoz2 = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Bernaoz2, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_Bernaoz2, Condition(Trig_Bernaoz2Conditions))
-	TriggerAddAction(gg_trg_Bernaoz2, Trig_Bernaoz2Actions)
+do
+	local auraCast = 0
+
+	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function(boss)
+		if boss == Boss.unit("bernaoz") then
+			IssueImmediateOrder(boss, "berserk")
+		end
+	end)
+
+	-- A recast extends the aura: only the timer of the latest cast removes it.
+	Spells.register("A03P", function(caster)
+		if caster ~= Boss.unit("bernaoz") then
+			return
+		end
+		auraCast = auraCast + 1
+		local cast = auraCast
+		UnitAddAbility(caster, FourCC("A03Q"))
+		local expire = CreateTimer()
+		TimerStart(expire, 9.00, false, function()
+			DestroyTimer(expire)
+			if auraCast == cast then
+				UnitRemoveAbility(caster, FourCC("A03Q"))
+			end
+		end)
+	end)
 end
 -- The preplaced boss drops I019 from its generated drop table, which is destroyed after its first death.
 local taroZulagRespawned = {}
+
+Boss.define{
+	id = "taro",
+	type = "n00N",
+	name = "|cFF5A8A10Taro'zulag|r",
+	home = "gg_rct_Rect_040",
+	facing = 290.00,
+	respawn = 240.00,
+	onRespawn = function(_, boss)
+		gg_unit_n00N_0152 = boss
+		TaroZulag_ArmPhases(boss)
+	end,
+}
 
 -- Trigger: TaroZulagStart
 function Trig_TaroZulagStartActions()
@@ -12570,7 +13010,7 @@ function Trig_AmatistaInstEnterActions()
 	if GetLocalPlayer() == GetOwningPlayer(hero) then
 		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0)
 	end
-	udg_BossPPL[1] = CountHeroesInArena(gg_rct_AmatistaArea, nil)
+	udg_BossPPL[1] = Boss.countHeroes(gg_rct_AmatistaArea, nil)
 	if udg_BossPhase[1] == 0 then
 		SetUnitLifeBJ(gg_unit_n00E_0787, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n00E_0787))
 		ConditionalTriggerExecute(gg_trg_AmatistaBegin)
@@ -12595,7 +13035,7 @@ function Amatista_OnHeroGone(hero)
 	if udg_BossPhase[1] == 4 then
 		return
 	end
-	udg_BossPPL[1] = CountHeroesInArena(gg_rct_AmatistaArea, hero)
+	udg_BossPPL[1] = Boss.countHeroes(gg_rct_AmatistaArea, hero)
 	if udg_BossPPL[1] == 0 then
 		DisableTrigger(gg_trg_Amatista_egg_goToLoop)
 		DisableTrigger(gg_trg_Amatista_egg_cameToEggSpawn)
@@ -13068,7 +13508,7 @@ end
 
 function Trig_SovuhEnterActions()
 	sovuhTeleportHero(GetEnteringUnit(), gg_rct________________097, 0.20)
-	udg_BossPPL[2] = CountHeroesInArena(gg_rct_SovuhArea, nil)
+	udg_BossPPL[2] = Boss.countHeroes(gg_rct_SovuhArea, nil)
 	if udg_BossPhase[2] == 0 then
 		SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n008_0180))
 		ConditionalTriggerExecute(gg_trg_SovuhBegin)
@@ -13093,7 +13533,7 @@ function Noaru_OnHeroGone(hero)
 	if udg_BossPhase[2] == 4 then
 		return
 	end
-	udg_BossPPL[2] = CountHeroesInArena(gg_rct_SovuhArea, hero)
+	udg_BossPPL[2] = Boss.countHeroes(gg_rct_SovuhArea, hero)
 	if udg_BossPPL[2] == 0 then
 		SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n008_0180))
 		SetUnitManaBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_MANA, gg_unit_n008_0180))
@@ -15135,64 +15575,6 @@ function InitTrig_Respmob_gametime()
 	gg_trg_Respmob_gametime = CreateTrigger()
 	TriggerAddAction(gg_trg_Respmob_gametime, Trig_Respmob_gametimeActions)
 end
-
--- Trigger: Resb RB Lisener
-function Trig_Resb_RB_LisenerActions()
-	if GetUnitTypeId(GetDyingUnit()) == udg_IDB_Boss[1] then
-		TimerStart(udg_RB_Resp_Timer[1], 240.00, false, nil)
-	end
-	if GetUnitTypeId(GetDyingUnit()) == udg_IDB_Boss[2] then
-		TimerStart(udg_RB_Resp_Timer[2], 240.00, false, nil)
-	end
-	if GetUnitTypeId(GetDyingUnit()) == udg_IDB_Boss[3] then
-		TimerStart(udg_RB_Resp_Timer[3], 240.00, false, nil)
-	end
-end
-
-function InitTrig_Resb_RB_Lisener()
-	gg_trg_Resb_RB_Lisener = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Resb_RB_Lisener, EVENT_PLAYER_UNIT_DEATH)
-	TriggerAddAction(gg_trg_Resb_RB_Lisener, Trig_Resb_RB_LisenerActions)
-end
-
-function RespawnBoss(index, whichRect, facing)
-	DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned: " .. udg_IDB_BossName[index] .. " |cffffcc00!|r")
-	return CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_IDB_Boss[index], GetRectCenterX(whichRect), GetRectCenterY(whichRect), facing)
-end
-
--- Trigger: Resp Wolfern
-function Trig_Resp_WolfernActions()
-	RespawnBoss(1, gg_rct_Rect_020, 90.00)
-end
-
-function InitTrig_Resp_Wolfern()
-	gg_trg_Resp_Wolfern = CreateTrigger()
-	TriggerRegisterTimerExpireEvent(gg_trg_Resp_Wolfern, udg_RB_Resp_Timer[1])
-	TriggerAddAction(gg_trg_Resp_Wolfern, Trig_Resp_WolfernActions)
-end
-
--- Trigger: Resp Bernaoz
-function Trig_Resp_BernaozActions()
-	RespawnBoss(2, gg_rct_Rect_039, 45.00)
-end
-
-function InitTrig_Resp_Bernaoz()
-	gg_trg_Resp_Bernaoz = CreateTrigger()
-	TriggerRegisterTimerExpireEvent(gg_trg_Resp_Bernaoz, udg_RB_Resp_Timer[2])
-	TriggerAddAction(gg_trg_Resp_Bernaoz, Trig_Resp_BernaozActions)
-end
-
--- Trigger: Resp Tarozulag
-function Trig_Resp_TarozulagActions()
-	gg_unit_n00N_0152 = RespawnBoss(3, gg_rct_Rect_040, 290.00)
-	TaroZulag_ArmPhases(gg_unit_n00N_0152)
-end
-
-function InitTrig_Resp_Tarozulag()
-	gg_trg_Resp_Tarozulag = CreateTrigger()
-	TriggerRegisterTimerExpireEvent(gg_trg_Resp_Tarozulag, udg_RB_Resp_Timer[3])
-	TriggerAddAction(gg_trg_Resp_Tarozulag, Trig_Resp_TarozulagActions)
-end
 Craft = {}
 
 do
@@ -16719,10 +17101,7 @@ function InitCustomTriggers()
 	InitTrig_SecretAdd()
 	InitTrig_Azus()
 	InitTrig_AzusBuff()
-	InitTrig_Vulfern()
-	InitTrig_Vulfern1()
-	InitTrig_Bernaoz()
-	InitTrig_Bernaoz2()
+	SafeCall(Boss.init)
 	InitTrig_TaroZulagStart()
 	InitTrig_TaroZulagStart1()
 	InitTrig_TaroZulagStart2()
@@ -16804,10 +17183,6 @@ function InitCustomTriggers()
 	InitTrig_Respmob_dead()
 	InitTrig_Respmob_life()
 	InitTrig_Respmob_gametime()
-	InitTrig_Resb_RB_Lisener()
-	InitTrig_Resp_Wolfern()
-	InitTrig_Resp_Bernaoz()
-	InitTrig_Resp_Tarozulag()
 	InitTrig_Teleport_Init()
 	InitTrig_Teleport_Great_Forest_dialog()
 	InitTrig_Teleport_Great_Forest_move()

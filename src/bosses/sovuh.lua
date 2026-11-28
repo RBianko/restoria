@@ -59,7 +59,7 @@ end
 
 function Trig_SovuhEnterActions()
 	sovuhTeleportHero(GetEnteringUnit(), gg_rct________________097, 0.20)
-	udg_BossPPL[2] = CountHeroesInArena(gg_rct_SovuhArea, nil)
+	udg_BossPPL[2] = Boss.countHeroes(gg_rct_SovuhArea, nil)
 	if udg_BossPhase[2] == 0 then
 		SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n008_0180))
 		ConditionalTriggerExecute(gg_trg_SovuhBegin)
@@ -84,7 +84,7 @@ function Noaru_OnHeroGone(hero)
 	if udg_BossPhase[2] == 4 then
 		return
 	end
-	udg_BossPPL[2] = CountHeroesInArena(gg_rct_SovuhArea, hero)
+	udg_BossPPL[2] = Boss.countHeroes(gg_rct_SovuhArea, hero)
 	if udg_BossPPL[2] == 0 then
 		SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n008_0180))
 		SetUnitManaBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_MANA, gg_unit_n008_0180))

@@ -1,0 +1,459 @@
+Boss = {
+	IDLE = "idle",
+	ACTIVE = "active",
+	DEAD = "dead",
+	LEASH_TICK = 1.00,
+}
+
+do
+	local defs = {}
+	local byId = {}
+	local byUnit = {}
+	local listeners = {}
+	local scratch = nil
+	local clock = nil
+	local started = false
+
+	local function emit(def, what)
+		local event = {id = def.id, gen = def.gen, what = what, t = clock and TimerGetElapsed(clock) or 0}
+		for i = 1, #listeners do
+			SafeCall(listeners[i], event)
+		end
+	end
+
+	local function hook(fn, ...)
+		if fn then
+			SafeCall(fn, ...)
+		end
+	end
+
+	local function isPlayerHero(u)
+		return IsUnitType(u, UNIT_TYPE_HERO)
+			and UnitAlive(u)
+			and GetUnitTypeId(u) ~= FourCC("U002")
+			and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER
+	end
+
+	local function countIn(enumerate, ignored)
+		local count = 0
+		enumerate(scratch)
+		ForGroup(scratch, function()
+			local u = GetEnumUnit()
+			if u ~= ignored and isPlayerHero(u) then
+				count = count + 1
+			end
+		end)
+		GroupClear(scratch)
+		return count
+	end
+
+	function Boss.countHeroes(rect, ignored)
+		return countIn(function(g) GroupEnumUnitsInRect(g, rect, nil) end, ignored)
+	end
+
+	function Boss.countHeroesInRange(x, y, radius, ignored)
+		return countIn(function(g) GroupEnumUnitsInRange(g, x, y, radius, nil) end, ignored)
+	end
+
+	local Fight = {}
+	Fight.__index = Fight
+
+	local function newFight(def)
+		return setmetatable({def = def, gen = def.gen, fired = {}, units = {}, effects = {}, timers = {}, timerSlot = {}}, Fight)
+	end
+
+	function Fight:alive()
+		return self.def.fight == self and self.def.gen == self.gen
+	end
+
+	function Fight:track(u)
+		self.units[#self.units + 1] = u
+		return u
+	end
+
+	function Fight:spawn(typeId, x, y, facing, owner)
+		local u = CreateUnit(owner or Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC(typeId), x, y, facing or bj_UNIT_FACING)
+		return self:track(u)
+	end
+
+	function Fight:dummy(typeId, x, y, seconds)
+		local u = self:spawn(typeId, x, y)
+		UnitApplyTimedLife(u, FourCC("BTLF"), seconds or 5.00)
+		return u
+	end
+
+	function Fight:effect(e)
+		self.effects[#self.effects + 1] = e
+		return e
+	end
+
+	local function forget(fight, t)
+		local slot = fight.timerSlot[t]
+		if slot == nil then
+			return
+		end
+		local last = fight.timers[#fight.timers]
+		fight.timers[slot] = last
+		fight.timerSlot[last] = slot
+		fight.timers[#fight.timers] = nil
+		fight.timerSlot[t] = nil
+	end
+
+	local function startTimer(fight, seconds, periodic, fn)
+		local t = CreateTimer()
+		fight.timers[#fight.timers + 1] = t
+		fight.timerSlot[t] = #fight.timers
+		TimerStart(t, seconds, periodic, function()
+			if not periodic then
+				forget(fight, t)
+				DestroyTimer(t)
+			end
+			if fight:alive() then
+				fn()
+			end
+		end)
+		return t
+	end
+
+	function Fight:after(seconds, fn)
+		return startTimer(self, seconds, false, fn)
+	end
+
+	function Fight:every(seconds, fn)
+		return startTimer(self, seconds, true, fn)
+	end
+
+	-- wait() of a fight that has ended never returns, so code after it cannot touch the next fight.
+	function Fight:run(fn)
+		local co = coroutine.create(fn)
+		local function resume(...)
+			local ok, err = coroutine.resume(co, ...)
+			if not ok then
+				SafeCall(error, err, 0)
+			end
+		end
+		local function wait(seconds)
+			self:after(seconds, function()
+				resume()
+			end)
+			coroutine.yield()
+		end
+		if self:alive() then
+			resume(wait)
+		end
+		return co
+	end
+
+	local function cleanup(def)
+		local fight = def.fight
+		def.fight = nil
+		if fight == nil then
+			return nil
+		end
+		for i = #fight.timers, 1, -1 do
+			PauseTimer(fight.timers[i])
+			DestroyTimer(fight.timers[i])
+		end
+		fight.timers, fight.timerSlot = {}, {}
+		for i = 1, #fight.units do
+			local u = fight.units[i]
+			if GetUnitTypeId(u) ~= 0 then
+				RemoveUnit(u)
+			end
+		end
+		for i = 1, #fight.effects do
+			DestroyEffect(fight.effects[i])
+		end
+		if def.sweep then
+			if def.arenaRect then
+				GroupEnumUnitsInRect(scratch, def.arenaRect, nil)
+			else
+				GroupEnumUnitsInRange(scratch, def.homeX, def.homeY, def.leash and def.leash.radius or 1500.00, nil)
+			end
+			local doomed = {}
+			ForGroup(scratch, function()
+				local u = GetEnumUnit()
+				local typeId = GetUnitTypeId(u)
+				for i = 1, #def.sweepIds do
+					if typeId == def.sweepIds[i] then
+						doomed[#doomed + 1] = u
+					end
+				end
+			end)
+			GroupClear(scratch)
+			for i = 1, #doomed do
+				RemoveUnit(doomed[i])
+			end
+		end
+		return fight
+	end
+
+	local function restoreAtHome(def)
+		local u = def.unit
+		SetUnitPosition(u, def.homeX, def.homeY)
+		SetUnitFacing(u, def.facing)
+		IssueImmediateOrder(u, "stop")
+		SetUnitInvulnerable(u, false)
+		UnitRemoveBuffs(u, true, true)
+		for i = 1, #def.tempAbilityIds do
+			UnitRemoveAbility(u, def.tempAbilityIds[i])
+		end
+		SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_MAX_LIFE))
+		SetUnitState(u, UNIT_STATE_MANA, GetUnitState(u, UNIT_STATE_MAX_MANA))
+	end
+
+	local function leashTick(def)
+		local away = 0.00
+		return function()
+			local u = def.unit
+			if Boss.countHeroesInRange(GetUnitX(u), GetUnitY(u), def.leash.radius) > 0 then
+				away = 0.00
+				return
+			end
+			away = away + Boss.LEASH_TICK
+			if away >= def.leash.after then
+				Boss.reset(def.id)
+			end
+		end
+	end
+
+	local function start(def)
+		def.gen = def.gen + 1
+		def.state = Boss.ACTIVE
+		local fight = newFight(def)
+		def.fight = fight
+		if def.leash then
+			fight:every(Boss.LEASH_TICK, leashTick(def))
+		end
+		emit(def, "start")
+		hook(def.onStart, fight)
+	end
+
+	local function threshold(phase, maxLife)
+		return phase.atHP or phase.atLife * maxLife
+	end
+
+	local function checkPhases(def, life)
+		local fight = def.fight
+		if fight == nil or def.phases == nil or life <= 0.405 then
+			return
+		end
+		local maxLife = GetUnitState(def.unit, UNIT_STATE_MAX_LIFE)
+		local due = {}
+		for i = 1, #def.phases do
+			local phase = def.phases[i]
+			if not fight.fired[i] and life < threshold(phase, maxLife) then
+				fight.fired[i] = true
+				due[#due + 1] = phase
+			end
+		end
+		if #due == 0 then
+			return
+		end
+		-- Phases run after the damage event, in table order, each only while its fight still lives.
+		fight:after(0.00, function()
+			for i = 1, #due do
+				if not fight:alive() then
+					return
+				end
+				emit(def, "phase:" .. due[i].id)
+				hook(due[i].run, fight)
+			end
+		end)
+	end
+
+	local function onDamage(event)
+		local def = byUnit[event.target]
+		if def == nil or def.state == Boss.DEAD then
+			return
+		end
+		local source = event.source
+		if def.state == Boss.IDLE and def.arena == nil and source ~= nil
+			and GetPlayerController(GetOwningPlayer(source)) == MAP_CONTROL_USER then
+			start(def)
+		end
+		if def.state == Boss.ACTIVE then
+			checkPhases(def, GetWidgetLife(event.target) - event.amount)
+		end
+	end
+
+	local function onBossDeath(def)
+		local fight = cleanup(def)
+		def.state = Boss.DEAD
+		emit(def, "death")
+		hook(def.onDeath, fight)
+		if def.respawn then
+			def.respawnTimer = def.respawnTimer or CreateTimer()
+			TimerStart(def.respawnTimer, def.respawn, false, function()
+				Boss.respawn(def.id)
+			end)
+		end
+	end
+
+	local function onArenaHeroGone(u)
+		for i = 1, #defs do
+			local def = defs[i]
+			if def.arenaRect and def.state == Boss.ACTIVE and Boss.countHeroes(def.arenaRect, u) == 0 then
+				Boss.reset(def.id)
+			end
+		end
+	end
+
+	local function onDeath(u)
+		local def = byUnit[u]
+		if def then
+			onBossDeath(def)
+		elseif IsUnitType(u, UNIT_TYPE_HERO) and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER then
+			onArenaHeroGone(u)
+		end
+	end
+
+	local function watchArena(def)
+		local region = CreateRegion()
+		RegionAddRect(region, def.arenaRect)
+		local t = CreateTrigger()
+		TriggerRegisterEnterRegion(t, region, nil)
+		TriggerRegisterLeaveRegion(t, region, nil)
+		TriggerAddAction(t, function()
+			local u = GetTriggerUnit()
+			if GetTriggerEventId() == EVENT_GAME_ENTER_REGION then
+				if def.state == Boss.IDLE and isPlayerHero(u) then
+					start(def)
+				end
+			elseif def.state == Boss.ACTIVE and Boss.countHeroes(def.arenaRect, u) == 0 then
+				Boss.reset(def.id)
+			end
+		end)
+	end
+
+	local function resolve(def, name)
+		local handle = _G[name]
+		assert(handle ~= nil, "Boss " .. def.id .. ": " .. name .. " is not defined")
+		return handle
+	end
+
+	local function findUnit(def)
+		local found = {}
+		GroupEnumUnitsOfPlayer(scratch, Player(PLAYER_NEUTRAL_AGGRESSIVE), nil)
+		ForGroup(scratch, function()
+			local u = GetEnumUnit()
+			if GetUnitTypeId(u) == def.typeId and UnitAlive(u) then
+				found[#found + 1] = u
+			end
+		end)
+		GroupClear(scratch)
+		assert(#found == 1, "Boss " .. def.id .. ": expected one living " .. def.type .. ", found " .. #found)
+		return found[1]
+	end
+
+	local function bind(def)
+		def.homeX, def.homeY = GetRectCenterX(def.homeRect), GetRectCenterY(def.homeRect)
+		def.unit = findUnit(def)
+		byUnit[def.unit] = def
+		if def.arena then
+			def.arenaRect = resolve(def, def.arena.rect)
+			watchArena(def)
+		end
+	end
+
+	local function ids(list)
+		local result = {}
+		for i = 1, #(list or {}) do
+			result[i] = FourCC(list[i])
+		end
+		return result
+	end
+
+	-- Handles do not exist at file root, so rects are given by global name and resolved in Boss.init.
+	function Boss.define(def)
+		assert(type(def.id) == "string" and byId[def.id] == nil, "Boss.define: missing or duplicate id " .. tostring(def.id))
+		assert(type(def.type) == "string", "Boss.define " .. def.id .. ": type must be a rawcode string")
+		assert(type(def.home) == "string", "Boss.define " .. def.id .. ": home must be a rect global name")
+		for i = 1, #(def.phases or {}) do
+			local phase = def.phases[i]
+			assert(phase.id and (phase.atLife or phase.atHP) and type(phase.run) == "function", "Boss.define " .. def.id .. ": bad phase " .. i)
+		end
+		def.typeId = FourCC(def.type)
+		def.facing = def.facing or bj_UNIT_FACING
+		def.sweepIds = ids(def.sweep)
+		def.tempAbilityIds = ids(def.tempAbilities)
+		def.tuning = def.tuning or {}
+		def.state = Boss.IDLE
+		def.gen = 0
+		defs[#defs + 1] = def
+		byId[def.id] = def
+		if started then
+			def.homeRect = resolve(def, def.home)
+			bind(def)
+		end
+		return def
+	end
+
+	function Boss.get(id)
+		return byId[id]
+	end
+
+	function Boss.unit(id)
+		local def = byId[id]
+		return def and def.unit
+	end
+
+	function Boss.reset(id)
+		local def = byId[id]
+		if def == nil or def.state ~= Boss.ACTIVE then
+			return
+		end
+		local fight = cleanup(def)
+		def.state = Boss.IDLE
+		restoreAtHome(def)
+		emit(def, "reset")
+		hook(def.onReset, fight)
+	end
+
+	function Boss.respawn(id)
+		local def = byId[id]
+		if def == nil or def.state ~= Boss.DEAD then
+			return nil
+		end
+		if def.respawnTimer then
+			PauseTimer(def.respawnTimer)
+		end
+		byUnit[def.unit] = nil
+		def.unit = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), def.typeId, def.homeX, def.homeY, def.facing)
+		byUnit[def.unit] = def
+		def.state = Boss.IDLE
+		if def.name then
+			DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned: " .. def.name .. " |cffffcc00!|r")
+		end
+		emit(def, "respawn")
+		hook(def.onRespawn, def, def.unit)
+		return def.unit
+	end
+
+	function Boss.check(id)
+		local def = byId[id]
+		if def and def.state == Boss.ACTIVE then
+			checkPhases(def, GetWidgetLife(def.unit))
+		end
+	end
+
+	function Boss.onEvent(fn)
+		assert(type(fn) == "function", "Boss.onEvent: handler must be a function")
+		listeners[#listeners + 1] = fn
+	end
+
+	function Boss.init()
+		started = true
+		scratch = CreateGroup()
+		clock = CreateTimer()
+		TimerStart(clock, 1000000.00, false, nil)
+		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
+		Damage.onAfter(onDamage)
+		for i = 1, #defs do
+			defs[i].homeRect = resolve(defs[i], defs[i].home)
+		end
+		for i = 1, #defs do
+			bind(defs[i])
+		end
+	end
+end

@@ -1,0 +1,392 @@
+local now = 0
+local timers = {}
+local seq = 0
+
+function CreateTimer()
+	local t = {running = false}
+	timers[#timers + 1] = t
+	return t
+end
+function TimerStart(t, seconds, periodic, fn)
+	seq = seq + 1
+	t.at, t.interval, t.periodic, t.fn, t.running, t.seq, t.startedAt = now + seconds, seconds, periodic, fn, true, seq, now
+end
+function PauseTimer(t) t.running = false end
+function DestroyTimer(t) t.running, t.destroyed = false, true end
+function TimerGetElapsed(t) return now - t.startedAt end
+
+local function advance(dt)
+	local target = now + dt
+	while true do
+		local next = nil
+		for _, t in ipairs(timers) do
+			if t.running and t.at <= target and (next == nil or t.at < next.at or (t.at == next.at and t.seq < next.seq)) then
+				next = t
+			end
+		end
+		if next == nil then
+			break
+		end
+		now = next.at
+		if next.periodic then
+			next.at = next.at + next.interval
+		else
+			next.running = false
+		end
+		if next.fn then
+			next.fn()
+		end
+	end
+	now = target
+end
+
+MAP_CONTROL_USER, MAP_CONTROL_COMPUTER = "user", "computer"
+PLAYER_NEUTRAL_AGGRESSIVE = 12
+UNIT_TYPE_HERO, UNIT_TYPE_DEAD = "hero", "dead"
+UNIT_STATE_LIFE, UNIT_STATE_MAX_LIFE, UNIT_STATE_MANA, UNIT_STATE_MAX_MANA = "life", "maxLife", "mana", "maxMana"
+EVENT_PLAYER_UNIT_DEATH = "death"
+EVENT_GAME_ENTER_REGION, EVENT_GAME_LEAVE_REGION = "enter", "leave"
+bj_UNIT_FACING = 270
+
+local players = {}
+function Player(i)
+	players[i] = players[i] or {id = i, controller = i < 12 and MAP_CONTROL_USER or MAP_CONTROL_COMPUTER}
+	return players[i]
+end
+function GetPlayerController(p) return p.controller end
+function FourCC(s) return s end
+
+local shown = {}
+function GetLocalPlayer() return Player(0) end
+function DisplayTimedTextToPlayer(p, x, y, d, msg) shown[#shown + 1] = msg end
+function GetPlayersAll() return "all" end
+function DisplayTimedTextToForce(f, d, msg) shown[#shown + 1] = msg end
+
+local units = {}
+function CreateUnit(owner, typeId, x, y, facing)
+	local u = {owner = owner, typeId = typeId, x = x, y = y, facing = facing, life = 1000, maxLife = 1000, mana = 100, maxMana = 100, orders = {}, abilities = {}, buffsRemoved = 0}
+	units[#units + 1] = u
+	return u
+end
+function RemoveUnit(u) u.removed = true end
+function GetUnitTypeId(u) return u.removed and 0 or u.typeId end
+function UnitAlive(u) return u ~= nil and not u.removed and not u.dead end
+function IsUnitType(u, t)
+	if t == UNIT_TYPE_HERO then return u.hero == true end
+	if t == UNIT_TYPE_DEAD then return u.dead == true end
+	return false
+end
+function GetOwningPlayer(u) return u.owner end
+function GetUnitX(u) return u.x end
+function GetUnitY(u) return u.y end
+function SetUnitPosition(u, x, y) u.x, u.y = x, y end
+function SetUnitFacing(u, f) u.facing = f end
+function IssueImmediateOrder(u, order) u.orders[#u.orders + 1] = order return true end
+function SetUnitInvulnerable(u, flag) u.invulnerable = flag end
+function UnitRemoveBuffs(u, positive, negative) u.buffsRemoved = u.buffsRemoved + 1 end
+function UnitAddAbility(u, id) u.abilities[id] = true return true end
+function UnitRemoveAbility(u, id) u.abilities[id] = nil return true end
+function GetUnitState(u, which) return u[which] end
+function SetUnitState(u, which, value) u[which] = value end
+function GetWidgetLife(u) return u.life end
+function UnitApplyTimedLife(u, buff, seconds) u.timedLife = seconds end
+function DestroyEffect(e) e.destroyed = (e.destroyed or 0) + 1 end
+
+local enumUnit = nil
+function CreateGroup() return {} end
+function DestroyGroup(g) end
+function GroupClear(g) for i = #g, 1, -1 do g[i] = nil end end
+local function enum(g, keep)
+	for _, u in ipairs(units) do
+		if not u.removed and keep(u) then
+			g[#g + 1] = u
+		end
+	end
+end
+function GroupEnumUnitsInRange(g, x, y, r, filter)
+	enum(g, function(u) return (u.x - x) ^ 2 + (u.y - y) ^ 2 <= r * r end)
+end
+function GroupEnumUnitsInRect(g, rect, filter)
+	enum(g, function(u) return u.x >= rect.minX and u.x <= rect.maxX and u.y >= rect.minY and u.y <= rect.maxY end)
+end
+function GroupEnumUnitsOfPlayer(g, p, filter)
+	enum(g, function(u) return u.owner == p end)
+end
+function ForGroup(g, fn)
+	local copy = {table.unpack(g)}
+	for _, u in ipairs(copy) do
+		enumUnit = u
+		fn()
+	end
+	enumUnit = nil
+end
+function GetEnumUnit() return enumUnit end
+
+local function rect(minX, minY, maxX, maxY) return {minX = minX, minY = minY, maxX = maxX, maxY = maxY} end
+function GetRectCenterX(r) return (r.minX + r.maxX) / 2 end
+function GetRectCenterY(r) return (r.minY + r.maxY) / 2 end
+
+local triggers = {}
+local triggerContext = {}
+function CreateTrigger() local t = {events = {}, actions = {}} triggers[#triggers + 1] = t return t end
+function CreateRegion() return {rects = {}} end
+function RegionAddRect(region, r) region.rects[#region.rects + 1] = r end
+function TriggerRegisterEnterRegion(t, region, filter) t.events[#t.events + 1] = {kind = EVENT_GAME_ENTER_REGION, region = region} end
+function TriggerRegisterLeaveRegion(t, region, filter) t.events[#t.events + 1] = {kind = EVENT_GAME_LEAVE_REGION, region = region} end
+function TriggerAddAction(t, fn) t.actions[#t.actions + 1] = fn end
+function GetTriggerUnit() return triggerContext.unit end
+function GetTriggerEventId() return triggerContext.event end
+
+local errors = {}
+dofile(arg[1] .. "/src/core/safe_callbacks.lua")
+LuaErrorHook = function(message) errors[#errors + 1] = message end
+
+local deathHandlers, damageHandlers = {}, {}
+Events = {onUnit = function(event, fn)
+	assert(event == EVENT_PLAYER_UNIT_DEATH, "only DEATH is used")
+	deathHandlers[#deathHandlers + 1] = fn
+end}
+Damage = {onAfter = function(fn) damageHandlers[#damageHandlers + 1] = fn end}
+
+dofile(arg[1] .. "/src/core/boss.lua")
+
+local function kill(u)
+	u.life, u.dead = 0, true
+	for _, fn in ipairs(deathHandlers) do fn(u) end
+end
+
+local function hit(source, target, amount)
+	local event = {source = source, target = target, amount = amount}
+	for _, fn in ipairs(damageHandlers) do fn(event) end
+	target.life = target.life - amount
+	if target.life <= 0.405 then
+		kill(target)
+	end
+end
+
+local function regionEvent(region, kind, u)
+	for _, t in ipairs(triggers) do
+		for _, e in ipairs(t.events) do
+			if e.region == region and e.kind == kind then
+				triggerContext = {unit = u, event = kind}
+				for _, action in ipairs(t.actions) do action() end
+				triggerContext = {}
+			end
+		end
+	end
+end
+
+local function check(condition, message)
+	if not condition then
+		error(message, 2)
+	end
+end
+
+local AGGRO, USER = Player(PLAYER_NEUTRAL_AGGRESSIVE), Player(0)
+gg_rct_WolfHome = rect(-100, -100, 100, 100)
+gg_rct_SpiderHome = rect(9900, -100, 10100, 100)
+gg_rct_SpiderArena = rect(9000, -1000, 11000, 1000)
+
+local wolf = CreateUnit(AGGRO, "n004", 0, 0, 90)
+local spider = CreateUnit(AGGRO, "n00E", 10000, 0, 0)
+local hero = CreateUnit(USER, "H001", 500, 0, 0)
+hero.hero = true
+local mate = CreateUnit(Player(1), "H001", 9500, 0, 0)
+mate.hero = true
+local neutral = CreateUnit(AGGRO, "nfoo", 300, 0, 0)
+
+local log, events = {}, {}
+local function record(label) return function() log[#log + 1] = label end end
+local function phase(id) return function(fight) log[#log + 1] = id .. "@" .. fight.gen end end
+local hooks = {}
+
+Boss.define{
+	id = "wolf", type = "n004", name = "Wolf", home = "gg_rct_WolfHome", facing = 90, respawn = 240,
+	leash = {radius = 1500, after = 10},
+	sweep = {"add1"},
+	tempAbilities = {"A03Q"},
+	phases = {
+		{id = "p90", atLife = 0.90, run = phase("p90")},
+		{id = "p50", atLife = 0.50, run = phase("p50")},
+		{id = "p20", atHP = 200, run = phase("p20")},
+	},
+	onStart = function(fight) hooks.start = fight end,
+	onReset = function(fight) hooks.reset = fight end,
+	onDeath = function(fight) hooks.death = fight or "none" end,
+	onRespawn = function(def, unit) hooks.respawn = unit end,
+}
+Boss.define{id = "spider", type = "n00E", home = "gg_rct_SpiderHome", arena = {rect = "gg_rct_SpiderArena"}}
+Boss.onEvent(function(e) events[#events + 1] = e.id .. ":" .. e.what .. ":" .. e.gen end)
+
+check(not pcall(Boss.define, {id = "wolf", type = "n004", home = "gg_rct_WolfHome"}), "duplicate id rejected")
+check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", phases = {{id = "p"}}}), "phase without threshold rejected")
+
+Boss.init()
+local def = Boss.get("wolf")
+check(Boss.unit("wolf") == wolf and def.state == Boss.IDLE, "boss bound and idle")
+check(Boss.countHeroes(gg_rct_SpiderArena) == 1, "count heroes in arena")
+
+hit(neutral, wolf, 10)
+check(def.state == Boss.IDLE, "damage from a non-user source does not start the fight")
+hit(hero, wolf, 40)
+check(def.state == Boss.ACTIVE and def.gen == 1 and hooks.start == def.fight, "user damage starts fight 1")
+check(events[1] == "wolf:start:1", events[1])
+
+hit(hero, wolf, 800)
+check(#log == 0, "phases wait for the 0 s timer")
+advance(0)
+check(table.concat(log, ",") == "p90@1,p50@1,p20@1", "one hit crossing three thresholds runs them in order: " .. table.concat(log, ","))
+check(events[2] == "wolf:phase:p90:1" and events[4] == "wolf:phase:p20:1", "phase events")
+log = {}
+hit(hero, wolf, 50)
+advance(0)
+check(#log == 0, "phases fire once per fight")
+
+local fight = def.fight
+local add = fight:spawn("add1", 10, 10)
+local dummy = fight:dummy("h01T", 20, 20, 3)
+check(dummy.timedLife == 3 and dummy.owner == AGGRO, "dummy has timed life")
+local untracked = CreateUnit(AGGRO, "add1", 50, 50, 0)
+local farAdd = CreateUnit(AGGRO, "add1", 5000, 5000, 0)
+local effect = fight:effect({})
+local afterRan, everyRuns, resumed = false, 0, false
+fight:after(30, function() afterRan = true end)
+fight:every(2, function() everyRuns = everyRuns + 1 end)
+fight:run(function(wait)
+	wait(20)
+	resumed = true
+end)
+wolf.abilities["A03Q"] = true
+wolf.invulnerable = true
+wolf.x, wolf.y = 400, 0
+
+hero.x = 3000
+advance(9)
+check(def.state == Boss.ACTIVE, "leash waits 10 s")
+check(everyRuns == 4, "every runs while the fight lives: " .. everyRuns)
+advance(1)
+check(def.state == Boss.IDLE and def.fight == nil, "leash resets after 10 s without a hero in range")
+check(events[#events] == "wolf:reset:1" and hooks.reset == fight, "reset event and hook")
+check(wolf.x == 0 and wolf.y == 0 and wolf.facing == 90, "boss moved home")
+check(wolf.life == 1000 and wolf.mana == 100, "life and mana refilled")
+check(wolf.orders[#wolf.orders] == "stop" and not wolf.invulnerable and wolf.buffsRemoved == 1, "stopped, vulnerable, buffs removed")
+check(wolf.abilities["A03Q"] == nil, "temp ability removed")
+check(add.removed and dummy.removed, "tracked units removed")
+check(untracked.removed and not farAdd.removed and not hero.removed, "sweep removes listed types near home only")
+check(effect.destroyed == 1, "effect destroyed once")
+for _, t in ipairs(timers) do
+	check(not t.running or t.interval == 1000000, "no fight timer keeps running")
+end
+local runs = everyRuns
+advance(60)
+check(not afterRan and everyRuns == runs, "fight timers never fire after reset")
+check(not resumed, "a stale wait never resumes after reset")
+check(not fight:alive(), "old fight is dead")
+
+hero.x = 500
+hit(hero, wolf, 150)
+check(def.state == Boss.ACTIVE and def.gen == 2, "second fight starts")
+advance(0)
+check(table.concat(log, ",") == "p90@2", "phases are armed again in the next fight: " .. table.concat(log, ","))
+check(not resumed, "wait of fight 1 does not resume in fight 2")
+log = {}
+
+hero.x = 3000
+advance(5)
+hero.x = 500
+advance(1)
+hero.x = 3000
+advance(9)
+check(def.state == Boss.ACTIVE, "a hero coming back restarts the leash count")
+advance(1)
+check(def.state == Boss.IDLE, "leash resets 10 s after the hero left again")
+
+hero.x = 500
+hit(hero, wolf, 50)
+local fight3 = def.fight
+local add3 = fight3:spawn("add1", 10, 10)
+local waitedThrough = false
+fight3:run(function(wait)
+	wait(1)
+	waitedThrough = true
+end)
+advance(1)
+check(waitedThrough, "wait resumes while the fight lives")
+hit(hero, wolf, 1000)
+check(def.state == Boss.DEAD and wolf.dead, "lethal hit kills")
+advance(0)
+check(#log == 0, "a lethal hit fires no phases")
+check(hooks.death == fight3 and add3.removed, "death cleans up and passes the fight")
+check(events[#events] == "wolf:death:3", events[#events])
+
+hit(hero, wolf, 10)
+check(def.state == Boss.DEAD, "damage to the dead boss does nothing")
+advance(239)
+check(def.state == Boss.DEAD, "no respawn before 240 s")
+advance(1)
+local reborn = Boss.unit("wolf")
+check(def.state == Boss.IDLE and reborn ~= wolf and UnitAlive(reborn), "respawned after 240 s")
+check(reborn.x == 0 and reborn.y == 0 and reborn.facing == 90 and reborn.typeId == "n004", "respawned at home")
+check(hooks.respawn == reborn and events[#events] == "wolf:respawn:3", "respawn hook and event")
+check(shown[#shown]:find("BOSS Respawned: Wolf", 1, true), "respawn message")
+hit(hero, wolf, 10)
+check(def.state == Boss.IDLE, "the old corpse is no longer the boss")
+hit(hero, reborn, 10)
+check(def.state == Boss.ACTIVE and def.gen == 4, "respawned boss starts fight 4")
+check(Boss.respawn("wolf") == nil, "respawn of a living boss does nothing")
+
+reborn.life = 850
+Boss.check("wolf")
+advance(0)
+check(table.concat(log, ",") == "p90@4", "Boss.check fires phases after a scripted life change: " .. table.concat(log, ","))
+log = {}
+
+kill(reborn)
+check(def.state == Boss.DEAD, "killed")
+local manual = Boss.respawn("wolf")
+check(manual ~= nil and Boss.unit("wolf") == manual and def.state == Boss.IDLE, "Boss.respawn rebinds at once")
+advance(300)
+local wolves = 0
+for _, u in ipairs(units) do
+	if u.typeId == "n004" and UnitAlive(u) then wolves = wolves + 1 end
+end
+check(wolves == 1, "the paused respawn timer does not spawn a second boss: " .. wolves)
+
+kill(manual)
+check(def.state == Boss.DEAD and hooks.death == "none", "death while idle passes no fight")
+Boss.respawn("wolf")
+
+local spiderDef = Boss.get("spider")
+hit(hero, spider, 10)
+check(spiderDef.state == Boss.IDLE, "damage does not start an arena boss")
+hero.x = 9800
+regionEvent(nil, EVENT_GAME_ENTER_REGION, hero)
+check(spiderDef.state == Boss.IDLE, "other regions are ignored")
+local spiderRegion = triggers[#triggers].events[1].region
+regionEvent(spiderRegion, EVENT_GAME_ENTER_REGION, neutral)
+check(spiderDef.state == Boss.IDLE, "a non-hero entering does not start")
+regionEvent(spiderRegion, EVENT_GAME_ENTER_REGION, hero)
+check(spiderDef.state == Boss.ACTIVE and spiderDef.gen == 1, "first hero in the arena starts the fight")
+regionEvent(spiderRegion, EVENT_GAME_ENTER_REGION, mate)
+check(spiderDef.gen == 1, "a second hero does not restart it")
+regionEvent(spiderRegion, EVENT_GAME_LEAVE_REGION, hero)
+check(spiderDef.state == Boss.ACTIVE, "one hero still inside")
+hero.x = 500
+kill(mate)
+check(spiderDef.state == Boss.IDLE and spider.x == 10000, "last hero dying inside resets the arena boss")
+
+regionEvent(spiderRegion, EVENT_GAME_ENTER_REGION, CreateUnit(USER, "H001", 9800, 0, 0))
+check(spiderDef.state == Boss.IDLE, "a dead or non-hero unit does not start")
+check(#errors == 0, "no Lua errors so far: " .. tostring(errors[1]))
+local heroB = CreateUnit(USER, "H001", 9800, 0, 0)
+heroB.hero = true
+regionEvent(spiderRegion, EVENT_GAME_ENTER_REGION, heroB)
+spiderDef.fight:run(function(wait)
+	wait(1)
+	error("boom")
+end)
+advance(1)
+check(#errors == 1 and errors[1]:find("boom", 1, true), "errors inside run are reported: " .. tostring(errors[1]))
+
+print("BOSS_OK")
+

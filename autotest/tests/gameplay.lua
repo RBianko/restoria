@@ -1,7 +1,6 @@
 do
 	local P = Player(0)
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
-	local bossKillTime = nil
 
 	local function hero()
 		return udg_HeroPlayer[1]
@@ -152,95 +151,6 @@ do
 		moveTo(h, gg_rct_HeroSpawn1stVillage)
 		showPetNearHero()
 	end)
-
-	AT_Test("bernaoz_aura_lasts_9s", function()
-		local boss = unitsOf(AGGRO, "n00G")[1]
-		AT_Check(boss ~= nil, "Bernaoz not found")
-		AT_Check(GetUnitAbilityLevel(boss, FourCC("A03P")) > 0, "Bernaoz has no A03P")
-		BlzEndUnitAbilityCooldown(boss, FourCC("A03P"))
-		AT_Check(IssueImmediateOrder(boss, "berserk"), "berserk order rejected")
-		AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(boss, FourCC("A03Q")) > 0 end, 2), "aura not added")
-		AT_Wait(7)
-		AT_Check(GetUnitAbilityLevel(boss, FourCC("A03Q")) > 0, "aura gone before 9 s")
-		AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(boss, FourCC("A03Q")) == 0 end, 4), "aura still there after 9 s")
-	end)
-
-	local function checkTaroPhase(boss, label)
-		local berserks, shamans = #unitsOf(AGGRO, "n010"), #unitsOf(AGGRO, "n00Z")
-		AT_Log("INFO " .. label .. " taro life=" .. GetWidgetLife(boss) .. "/" .. GetUnitState(boss, UNIT_STATE_MAX_LIFE)
-			.. " start enabled=" .. tostring(IsTriggerEnabled(gg_trg_TaroZulagStart)) .. " adds before=" .. berserks .. "/" .. shamans)
-		-- Life events fire on damage, not on SetWidgetLife.
-		SetWidgetLife(boss, TaroZulag_Phase1Threshold(boss) + 5)
-		UnitDamageTarget(hero(), boss, 30, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
-		AT_Wait(1)
-		AT_Equal(#unitsOf(AGGRO, "n010"), berserks + 1, label .. ": troll berserk adds")
-		AT_Equal(#unitsOf(AGGRO, "n00Z"), shamans + 1, label .. ": troll shaman adds")
-	end
-
-	AT_Test("taro_phase_original", function()
-		AT_Check(UnitAlive(gg_unit_n00N_0152), "Taro'zulag not alive")
-		checkTaroPhase(gg_unit_n00N_0152, "original")
-	end)
-
-	AT_Test("vulfern_retargets_only_player_units", function()
-		local boss = unitsOf(AGGRO, "n004")[1]
-		AT_Check(boss ~= nil, "Vulfern not found")
-		local x, y = GetUnitX(boss), GetUnitY(boss)
-		local extras = {}
-		local function add(owner, dx, dy)
-			local u = CreateUnit(owner, FourCC("hfoo"), x + dx, y + dy, 0)
-			PauseUnit(u, true)
-			SetUnitInvulnerable(u, true)
-			extras[#extras + 1] = u
-			return u
-		end
-		for i = 1, 3 do
-			add(Player(PLAYER_NEUTRAL_PASSIVE), 120 * i, 150)
-			add(AGGRO, -120 * i, 150)
-		end
-		local footman = add(P, 150, -150)
-		PauseUnit(footman, false)
-		local targets = {}
-		local nativeOrder = IssueTargetOrder
-		IssueTargetOrder = function(u, order, target)
-			if u == boss and order == "attack" then
-				targets[#targets + 1] = target
-			end
-			return nativeOrder(u, order, target)
-		end
-		local ok, err = pcall(function()
-			AT_Check(nativeOrder(footman, "attack", boss), "footman attack order rejected")
-			AT_WaitUntil(function() return #targets >= 4 end, 8)
-		end)
-		IssueTargetOrder = nativeOrder
-		for _, u in ipairs(extras) do
-			RemoveUnit(u)
-		end
-		AT_Check(ok, err)
-		AT_Check(#targets >= 1, "Vulfern1 never picked a target")
-		for _, t in ipairs(targets) do
-			AT_Check(t ~= nil and GetOwningPlayer(t) == P, "Vulfern picked " .. (t and GetUnitName(t) .. " of player " .. GetPlayerId(GetOwningPlayer(t)) or "nil"))
-		end
-	end)
-
-	local function killBosses()
-		local killer = hero()
-		for _, code in ipairs({"n004", "n00G", "n00N"}) do
-			local bosses = unitsOf(AGGRO, code)
-			AT_Check(#bosses >= 1, code .. " not found")
-			for _, b in ipairs(bosses) do
-				SetUnitInvulnerable(b, false)
-				UnitDamageTarget(killer, b, 10000000, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
-			end
-		end
-		AT_Wait(1)
-		for _, code in ipairs({"n004", "n00G", "n00N"}) do
-			AT_Equal(#unitsOf(AGGRO, code), 0, code .. " still alive")
-		end
-		bossKillTime = AT_Now()
-	end
-
-	AT_Test("boss_kill", killBosses)
 
 	AT_Test("stunning_strike_10x_armor", function()
 		local h = hero()
@@ -579,53 +489,5 @@ do
 		udg_VKVotes[0], udg_VKVotes[1] = 0, 0
 		udg_VKSetup[6] = showBoard
 		AT_Check(ok, err)
-	end)
-
-	AT_Test("boss_respawn_240s", function()
-		if bossKillTime == nil then
-			killBosses()
-		end
-		local remaining = bossKillTime + 245 - AT_Now()
-		if remaining > 0 then
-			AT_Log("INFO waiting " .. math.floor(remaining) .. " s for boss respawn")
-			AT_Wait(remaining)
-		end
-		for _, code in ipairs({"n004", "n00G", "n00N"}) do
-			AT_Equal(#unitsOf(AGGRO, code), 1, code .. " respawned count")
-		end
-		AT_Check(UnitAlive(gg_unit_n00N_0152), "gg_unit_n00N_0152 does not point to the new Taro'zulag")
-		checkTaroPhase(gg_unit_n00N_0152, "respawned")
-	end, {slow = true})
-
-	local function gateKeysOnGround()
-		local keys = {}
-		EnumItemsInRect(bj_mapInitialPlayableArea, nil, function()
-			local it = GetEnumItem()
-			if GetItemTypeId(it) == FourCC("I019") then
-				keys[#keys + 1] = it
-			end
-		end)
-		return keys
-	end
-
-	AT_Test("taro_respawn_drops_key", function()
-		for _, b in ipairs(unitsOf(AGGRO, "n00N")) do
-			UnitDamageTarget(hero(), b, 10000000, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
-		end
-		AT_Wait(1)
-		for _, it in ipairs(gateKeysOnGround()) do
-			RemoveItem(it)
-		end
-		TimerStart(udg_RB_Resp_Timer[3], 0.10, false, nil)
-		AT_Check(AT_WaitUntil(function() return #unitsOf(AGGRO, "n00N") == 1 end, 3), "Taro'zulag not respawned")
-		local boss = gg_unit_n00N_0152
-		AT_Check(UnitAlive(boss), "gg_unit_n00N_0152 does not point to the new Taro'zulag")
-		local x, y = GetUnitX(boss), GetUnitY(boss)
-		UnitDamageTarget(hero(), boss, 10000000, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
-		AT_Wait(1)
-		local keys = gateKeysOnGround()
-		AT_Equal(#keys, 1, "I019 keys on the ground")
-		local dx, dy = GetItemX(keys[1]) - x, GetItemY(keys[1]) - y
-		AT_Check(dx * dx + dy * dy < 400 * 400, "key not at the death point")
 	end)
 end
