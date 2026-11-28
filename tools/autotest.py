@@ -78,10 +78,9 @@ def prepare(args):
     print(f"next: wc3-forge map_open {MAP_COPY}, map_save_as {DEFAULT_W3X}, map_open {ROOT / 'map'}")
 
 
-def press_space(pid):
-    """The loading screen waits for a key press; send Space to the game's window."""
+def game_window(pid):
     if os.name != "nt":
-        return
+        return None
     user32 = ctypes.windll.user32
     found = []
     proto = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
@@ -94,9 +93,27 @@ def press_space(pid):
         return True
 
     user32.EnumWindows(proto(callback), 0)
-    if not found:
+    return found[0] if found else None
+
+
+def keep_focus(pid):
+    hwnd = game_window(pid)
+    if hwnd is None:
         return
-    user32.SetForegroundWindow(ctypes.c_void_p(found[0]))
+    user32 = ctypes.windll.user32
+    if user32.GetForegroundWindow() != hwnd:
+        if user32.IsIconic(ctypes.c_void_p(hwnd)):
+            user32.ShowWindow(ctypes.c_void_p(hwnd), 9)
+        user32.SetForegroundWindow(ctypes.c_void_p(hwnd))
+
+
+def press_space(pid):
+    """The loading screen waits for a key press; send Space to the game's window."""
+    hwnd = game_window(pid)
+    if hwnd is None:
+        return
+    user32 = ctypes.windll.user32
+    user32.SetForegroundWindow(ctypes.c_void_p(hwnd))
     time.sleep(0.3)
     user32.keybd_event(0x20, 0, 0, 0)
     time.sleep(0.08)
@@ -121,6 +138,7 @@ def run(args):
     started = time.time()
     deadline = started + args.timeout
     last_press = 0.0
+    last_focus = 0.0
     lines = []
     shown = 0
     try:
@@ -132,6 +150,10 @@ def run(args):
             if not out.exists() and now - started > 30 and now - last_press > 10:
                 press_space(proc.pid)
                 last_press = now
+            # A single-player game pauses whenever its window loses focus, so take it back.
+            if out.exists() and now - last_focus > 3:
+                keep_focus(proc.pid)
+                last_focus = now
             if out.exists():
                 try:
                     lines = parse_results(out)
