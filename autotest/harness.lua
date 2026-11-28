@@ -1,4 +1,7 @@
 -- Autotest runner, appended only to autotest builds (tools/autotest.py). Results go to CustomMapData via Preload.
+AT_Only = AT_Only or nil
+AT_SkipSlow = AT_SkipSlow or false
+
 do
 	local RESULT_FILE = "restoria_autotest.txt"
 	local lines = {}
@@ -73,8 +76,16 @@ do
 		return clock and TimerGetElapsed(clock) or 0
 	end
 
-	function AT_Test(name, fn)
-		tests[#tests + 1] = {name = name, fn = fn}
+	-- AT_Only / AT_SkipSlow are prepended by `tools/autotest.py prepare --only/--fast`.
+	function AT_Test(name, fn, options)
+		options = options or {}
+		local selected = AT_Only == nil or options.always or AT_Only[name]
+		if AT_SkipSlow and options.slow then
+			selected = false
+		end
+		if selected then
+			tests[#tests + 1] = {name = name, fn = fn}
+		end
 	end
 
 	function AT_Check(condition, message)

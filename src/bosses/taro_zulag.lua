@@ -12,7 +12,7 @@ end
 
 function InitTrig_TaroZulagStart()
 	gg_trg_TaroZulagStart = CreateTrigger()
-	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart, gg_unit_n00N_0152, LESS_THAN, 2900.00)
+	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart, gg_unit_n00N_0152, LESS_THAN, TaroZulag_Phase1Threshold(gg_unit_n00N_0152))
 	TriggerAddAction(gg_trg_TaroZulagStart, Trig_TaroZulagStartActions)
 end
 
@@ -87,9 +87,14 @@ function InitTrig_TaroAddsGo()
 	TriggerAddAction(gg_trg_TaroAddsGo, Trig_TaroAddsGoActions)
 end
 
+-- The original 2900 was above the boss's 2515 max HP, so phase 1 never fired.
+function TaroZulag_Phase1Threshold(boss)
+	return GetUnitState(boss, UNIT_STATE_MAX_LIFE) * 0.90
+end
+
 -- Phase triggers listen to life events of one specific unit, so a respawned boss must be re-registered.
 function TaroZulag_ArmPhases(boss)
-	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart, boss, LESS_THAN, 2900.00)
+	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart, boss, LESS_THAN, TaroZulag_Phase1Threshold(boss))
 	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart1, boss, LESS_THAN, 1750.00)
 	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart2, boss, LESS_THAN, 850.00)
 	EnableTrigger(gg_trg_TaroZulagStart)

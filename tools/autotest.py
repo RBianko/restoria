@@ -46,12 +46,22 @@ def read_autotest_order():
     return entries
 
 
-def prepare(_args):
+def selection_header(args):
+    lines = []
+    if args.only:
+        names = [n.strip() for n in args.only.split(",") if n.strip()]
+        lines.append("AT_Only = {" + ", ".join(f'["{n}"] = true' for n in names) + "}")
+    if args.fast:
+        lines.append("AT_SkipSlow = true")
+    return "".join(line + "\n" for line in lines)
+
+
+def prepare(args):
     entries = read_order()
     errors = check_sources(entries)
     if errors:
         sys.exit("\n".join(errors))
-    text = build(entries)
+    text = build(entries) + selection_header(args)
     for p in read_autotest_order():
         part = (AUTOTEST / p).read_text(encoding="utf-8")
         text += part if part.endswith("\n") else part + "\n"
@@ -150,7 +160,10 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("prepare").set_defaults(func=prepare)
+    prep = sub.add_parser("prepare")
+    prep.add_argument("--only", help="comma-separated test names (boot and pick_human always run)")
+    prep.add_argument("--fast", action="store_true", help="skip slow tests (boss respawn wait)")
+    prep.set_defaults(func=prepare)
     p = sub.add_parser("run")
     p.add_argument("w3x", nargs="?", default=str(DEFAULT_W3X))
     p.add_argument("--timeout", type=int, default=300)

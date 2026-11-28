@@ -8,8 +8,6 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 ## Decisions for the owner
 - Heal printer (`systems/heal_printer.lua`, floating heal numbers) was never switched on in the original: `Heal Configuration` has no event and is not run at init, and its damage adjust triggers are disabled and listen to Bribe's GUI damage engine variables instead of the PK engine. Enabling it means bridging it to UnitDex and PK damage events and accepting a 0.05 s loop over all units.
 
-- Taro'zulag phase 1 (`TaroZulagStart`, taunt plus first add wave at life < 2900) never fires: the boss has 2515 max HP, so its life never crosses 2900. Same in the original. Phases 2 (< 1750) and 3 (< 850) work. Pick a new threshold (e.g. 90 % of max HP) or raise the boss HP.
-
 - Padshii (Fallen, `H000`), MagTmi (`A01K`) and Volwebnica (`A016`) skills are not obtainable by any unit, item or script, and Padshii's on-hit logic waits on `udg_GDD_Event`, which nothing sets. Looks like unfinished heroes: finish or delete.
 
 ## Dead code
@@ -17,6 +15,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - `PKG_DE_DmgEvTimer` / `PKG_DE_DamageEventAOEGroup` are never created (nil, as `null` in the original).
 
 ## Fixed during the refactor
+- Taro'zulag phase 1 fires at 90 % of max HP (`TaroZulag_Phase1Threshold`); the original 2900 was above the boss's 2515 max HP, so it never fired (owner decision 2026-11-28).
 - Found by the in-game autotests: (Lua) every damage spell printed `Lua error` because the PK engine called `StringHash(nil)` outside a damage event; (Lua) no save code loaded in game because WC3 Lua integers are 32-bit and the codec's `0xFFFFFFFF` overflow guard became `-1`; after `-load` the pet did not follow (`udg_PetShow` written at `pid - 1`).
 - Save/load rewritten (`systems/save_load/`): new tamper-proof, name-bound code format with version and 32-bit-safe checksum, saves XP inside the level and item charges, includes the items the old list missed, binds bag items to the right player, and validates every loaded value.
 - Deleted the 8 `Quest * Old` triggers, which were disabled at init and never enabled.

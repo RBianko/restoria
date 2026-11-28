@@ -89,7 +89,7 @@ do
 		AT_Equal(GetHeroLevel(udg_Pet[1]), 5, "pet level")
 		AT_Equal(udg_PetShow[1], 1, "pet show state")
 		SetUnitInvulnerable(hero(), true)
-	end)
+	end, {always = true})
 
 	AT_Test("bernaoz_aura_lasts_9s", function()
 		local boss = unitsOf(AGGRO, "n00G")[1]
@@ -107,8 +107,8 @@ do
 		local berserks, shamans = #unitsOf(AGGRO, "n010"), #unitsOf(AGGRO, "n00Z")
 		AT_Log("INFO " .. label .. " taro life=" .. GetWidgetLife(boss) .. "/" .. GetUnitState(boss, UNIT_STATE_MAX_LIFE)
 			.. " start enabled=" .. tostring(IsTriggerEnabled(gg_trg_TaroZulagStart)) .. " adds before=" .. berserks .. "/" .. shamans)
-		-- Life events fire on damage, not on SetWidgetLife. Phase 1 (< 2900) is above Taro's 2515 max HP, so test phase 2.
-		SetWidgetLife(boss, 1755)
+		-- Life events fire on damage, not on SetWidgetLife.
+		SetWidgetLife(boss, TaroZulag_Phase1Threshold(boss) + 5)
 		UnitDamageTarget(hero(), boss, 30, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
 		AT_Wait(1)
 		AT_Equal(#unitsOf(AGGRO, "n010"), berserks + 1, label .. ": troll berserk adds")
@@ -120,7 +120,7 @@ do
 		checkTaroPhase(gg_unit_n00N_0152, "original")
 	end)
 
-	AT_Test("boss_kill", function()
+	local function killBosses()
 		local killer = hero()
 		for _, code in ipairs({"n004", "n00G", "n00N"}) do
 			local bosses = unitsOf(AGGRO, code)
@@ -135,7 +135,9 @@ do
 			AT_Equal(#unitsOf(AGGRO, code), 0, code .. " still alive")
 		end
 		bossKillTime = AT_Now()
-	end)
+	end
+
+	AT_Test("boss_kill", killBosses)
 
 	AT_Test("stunning_strike_10x_armor", function()
 		local h = hero()
@@ -350,7 +352,9 @@ do
 	end)
 
 	AT_Test("boss_respawn_240s", function()
-		AT_Check(bossKillTime ~= nil, "bosses were not killed")
+		if bossKillTime == nil then
+			killBosses()
+		end
 		local remaining = bossKillTime + 245 - AT_Now()
 		if remaining > 0 then
 			AT_Log("INFO waiting " .. math.floor(remaining) .. " s for boss respawn")
@@ -361,5 +365,5 @@ do
 		end
 		AT_Check(UnitAlive(gg_unit_n00N_0152), "gg_unit_n00N_0152 does not point to the new Taro'zulag")
 		checkTaroPhase(gg_unit_n00N_0152, "respawned")
-	end)
+	end, {slow = true})
 end

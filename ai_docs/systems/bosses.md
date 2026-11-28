@@ -81,7 +81,7 @@ Preplaced at (2755,-6603) with `bloodluston` order (units.lua:612). Phases are H
 
 | Trigger | Threshold | Floating text (5 s, fade 4 s) | Then |
 |---|---|---|---|
-| `TaroZulagStart` (1-17) | life < 2900 | "Ахахахах!! Давайте поиграем!!! УБИТЬ ИХ!" | `TaroAddsGo` |
+| `TaroZulagStart` (1-17) | life < 90 % of max (2263 of 2515; was 2900, unreachable) | "Ахахахах!! Давайте поиграем!!! УБИТЬ ИХ!" | `TaroAddsGo` |
 | `TaroZulagStart1` (19-35) | life < 1750 | "Вы все еще здесь?! В АТАКУ!" | `TaroAddsGo` |
 | `TaroZulagStart2` (37-53) | life < 850 | "А теперь, решающий бой! УНИЧТОЖИТЬ!" | `TaroAddsGo` |
 | `TaroZulagDead` (55-75) | any `n00N` dies | "Этого не может быть!.." | `EnableTrigger(gg_trg_OpenGates)` |
