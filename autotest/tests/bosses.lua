@@ -495,3 +495,414 @@ do
 		AT_Check(dx * dx + dy * dy < 400 * 400, "key not at the death point")
 	end)
 end
+
+do
+	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
+	local SHORT = {eggDelay = {1.00, 1.00}, hatchDelay = {2.00, 2.00}, spiderStep = 1.00, walkTimeout = 20.00, poisonEvery = 9.00, markChance = 10, markTime = 10.00}
+
+	local function amatista()
+		return Boss.get("amatista")
+	end
+
+	local function events(since, what, gen)
+		local found = {}
+		for _, e in ipairs(BT_EventsSince(since, "amatista", what)) do
+			if gen == nil or e.gen == gen then
+				found[#found + 1] = e
+			end
+		end
+		return found
+	end
+
+	local function spiderOrder(since, gen)
+		local ids = {}
+		for _, e in ipairs(events(since, nil, gen)) do
+			if e.what:sub(1, 7) == "spider:" then
+				ids[#ids + 1] = e.what:sub(8)
+			end
+		end
+		return table.concat(ids, ",")
+	end
+
+	local function awaitEvent(since, what, gen, timeout, count)
+		return AT_WaitUntil(function() return #events(since, what, gen) >= (count or 1) end, timeout, 0.1)
+	end
+
+	local function count(code)
+		return #BT_UnitsOf(AGGRO, code)
+	end
+
+	local function spiders()
+		return count("n014") + count("n015")
+	end
+
+	local function inArena(u)
+		return RectContainsUnit(gg_rct_AmatistaArea, u)
+	end
+
+	local function throughPortal(u)
+		SetUnitPosition(u, GetRectCenterX(gg_rct_AmatistaEnter), GetRectCenterY(gg_rct_AmatistaEnter))
+	end
+
+	local function enter()
+		BT_Enter("amatista")
+		AT_Check(AT_WaitUntil(function() return amatista().state == Boss.ACTIVE end, 1, 0.05), "fight did not start on entry")
+		return amatista().gen
+	end
+
+	-- The hero and its pet would attack eggs and spiders, so the hero is paused and the pet parked in the village.
+	local function amatistaFight(fn, tuning)
+		local def = amatista()
+		if def.state == Boss.DEAD then
+			Boss.respawn("amatista")
+		end
+		Boss.reset("amatista")
+		local saved = def.tuning
+		def.tuning = {}
+		for k, v in pairs(SHORT) do
+			def.tuning[k] = (tuning or {})[k] or v
+		end
+		local pet, petShow = udg_Pet[1], udg_PetShow[1]
+		udg_PetShow[1] = 0
+		if pet then
+			SetUnitPosition(pet, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
+			PauseUnit(pet, true)
+		end
+		local h = BT_Hero()
+		BT_Leave()
+		SetUnitInvulnerable(h, true)
+		PauseUnit(h, true)
+		AT_Wait(0.5)
+		local dummies = count("h01T")
+		local ok, err = pcall(fn, def, dummies)
+		Boss.reset("amatista")
+		BT_Leave()
+		PauseUnit(h, false)
+		def.tuning = saved
+		if pet then
+			PauseUnit(pet, false)
+		end
+		udg_PetShow[1] = petShow
+		AT_Wait(0.5)
+		AT_Check(ok, err)
+	end
+
+	local function checkClean(fight, dummies, label)
+		AT_Equal(#fight.timers, 0, label .. ": fight timers left")
+		for i, u in ipairs(fight.units) do
+			AT_Equal(GetUnitTypeId(u), 0, label .. ": tracked unit " .. i .. " not removed")
+		end
+		AT_Equal(count("e002"), 0, label .. ": eggs alive")
+		AT_Equal(spiders(), 0, label .. ": spiders alive")
+		AT_Equal(count("h01T"), dummies, label .. ": dummies alive")
+	end
+
+	local function checkHome(label)
+		local boss = Boss.unit("amatista")
+		AT_Check(BT_AtHome("amatista"), label .. ": boss not home")
+		AT_Equal(GetUnitAbilityLevel(boss, FourCC("A040")), 0, label .. ": A040 level")
+		AT_Check(GetWidgetLife(boss) >= GetUnitState(boss, UNIT_STATE_MAX_LIFE) * 0.99, label .. ": boss HP not restored")
+	end
+
+	-- Leaves the arena with DestroyEffect recorded, so every effect the fight still owned must be destroyed once.
+	local function leaveRecorded(def)
+		local fight = def.fight
+		local owned = {table.unpack(fight.effects)}
+		local destroyed = {}
+		local native = DestroyEffect
+		DestroyEffect = function(e)
+			destroyed[e] = (destroyed[e] or 0) + 1
+			return native(e)
+		end
+		local ok, err = pcall(function()
+			BT_Leave()
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 1, 0.05), "no reset 1 s after leaving")
+		end)
+		DestroyEffect = native
+		AT_Check(ok, err)
+		for i, e in ipairs(owned) do
+			AT_Equal(destroyed[e], 1, "effect " .. i .. " destroy count")
+		end
+		return fight
+	end
+
+	local function fullCycle(since, gen, label)
+		local maxEggs = 0
+		local done = AT_WaitUntil(function()
+			maxEggs = math.max(maxEggs, count("e002"))
+			return #events(since, "egg_dead", gen) > 0
+		end, 40, 0.1)
+		AT_Check(done, label .. ": egg cycle did not finish in 40 s")
+		AT_Equal(maxEggs, 1, label .. ": most eggs alive at once")
+		AT_Equal(#events(since, "run", gen), 1, label .. ": egg runs")
+		AT_Equal(#events(since, "egg", gen), 1, label .. ": eggs laid")
+		AT_Equal(spiderOrder(since, gen), "n014,n015,n014,n015", label .. ": spiders in order")
+		local steps = {}
+		for _, e in ipairs(events(since, nil, gen)) do
+			if e.what:sub(1, 7) == "spider:" then
+				steps[#steps + 1] = e.t
+			end
+		end
+		for i = 2, #steps do
+			local dt = steps[i] - steps[i - 1]
+			AT_Check(dt > 0.8 and dt < 1.4, label .. ": spider step " .. i .. " took " .. dt .. " s")
+		end
+		AT_Equal(count("e002"), 0, label .. ": egg alive after hatching")
+		AT_Equal(spiders(), 4, label .. ": spiders alive")
+	end
+
+	AT_Test("amatista_begin_once_two_heroes", function()
+		amatistaFight(function(def)
+			local since, gen0 = #BT_Events, def.gen
+			local h = BT_Hero()
+			throughPortal(h)
+			AT_Wait(0.3)
+			AT_Check(inArena(h), "portal did not move the hero into the arena")
+			AT_Equal(#events(since, "start"), 1, "start events after the first hero")
+			local mate = CreateUnit(Player(0), FourCC("H001"), GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage), 0)
+			SetUnitInvulnerable(mate, true)
+			PauseUnit(mate, true)
+			local ok, err = pcall(function()
+				throughPortal(mate)
+				AT_Wait(0.3)
+				AT_Check(inArena(mate), "portal did not move the second hero")
+				AT_Equal(#events(since, "start"), 1, "start events after the second hero")
+				AT_Equal(def.gen, gen0 + 1, "fight generation")
+				BT_Leave()
+				AT_Wait(0.3)
+				AT_Equal(def.state, Boss.ACTIVE, "state with the second hero inside")
+				SetUnitPosition(mate, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
+				AT_Wait(0.3)
+				AT_Equal(def.state, Boss.IDLE, "state after both left")
+				AT_Equal(#events(since, "reset"), 1, "reset events")
+			end)
+			RemoveUnit(mate)
+			AT_Check(ok, err)
+		end)
+	end)
+
+	AT_Test("amatista_egg_cycle_exact", function()
+		amatistaFight(function(def)
+			local since = #BT_Events
+			local gen = enter()
+			fullCycle(since, gen, "first cycle")
+			local tracked = 0
+			for _, u in ipairs(def.fight.units) do
+				local id = GetUnitTypeId(u)
+				if id == FourCC("n014") or id == FourCC("n015") then
+					tracked = tracked + 1
+				end
+			end
+			AT_Equal(tracked, 4, "spiders tracked by the fight")
+		end)
+	end)
+
+	AT_Test("amatista_egg_killed_early_no_spiders", function()
+		amatistaFight(function(def)
+			local since = #BT_Events
+			local gen = enter()
+			AT_Check(awaitEvent(since, "egg", gen, 30), "no egg in 30 s")
+			local egg = def.fight.egg
+			AT_Check(egg ~= nil and UnitAlive(egg), "egg not alive")
+			UnitDamageTarget(BT_Hero(), egg, 100000, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
+			AT_Check(awaitEvent(since, "egg_dead", gen, 1), "egg death not noticed")
+			AT_Equal(def.fight.eggKiller, BT_Hero(), "egg killer")
+			AT_Wait(5)
+			AT_Equal(spiderOrder(since, gen), "", "spiders after the egg was killed")
+			AT_Equal(spiders(), 0, "spiders alive")
+			AT_Check(#events(since, "run", gen) >= 2, "the next egg run did not start")
+			AT_Check(count("e002") <= 1, "more than one egg alive")
+		end, {hatchDelay = {6.00, 6.00}})
+	end)
+
+	AT_Test("amatista_reset_mid_run", function()
+		amatistaFight(function(def, dummies)
+			local since = #BT_Events
+			local gen = enter()
+			AT_Check(awaitEvent(since, "run", gen, 5), "no egg run in 5 s")
+			AT_Wait(0.3)
+			AT_Check(GetUnitAbilityLevel(def.unit, FourCC("A040")) > 0, "no A040 during the run")
+			local fight = leaveRecorded(def)
+			AT_Wait(0.5)
+			checkClean(fight, dummies, "after reset")
+			checkHome("after reset")
+			local after = #BT_Events
+			AT_Wait(5)
+			AT_Equal(#events(after), 0, "events after the reset")
+			checkHome("5 s after reset")
+		end)
+	end)
+
+	AT_Test("amatista_reset_at_spawn_window", function()
+		amatistaFight(function(def, dummies)
+			local since = #BT_Events
+			local gen = enter()
+			AT_Check(awaitEvent(since, "egg", gen, 30), "no egg in 30 s")
+			AT_Wait(2.7)
+			AT_Equal(spiderOrder(since, gen), "", "spiders before the hatch")
+			local fight = leaveRecorded(def)
+			AT_Wait(0.5)
+			checkClean(fight, dummies, "after reset")
+			local again = #BT_Events
+			local gen2 = enter()
+			fullCycle(again, gen2, "next fight")
+			AT_Equal(#events(again, nil, gen), 0, "events of the reset fight")
+		end, {hatchDelay = {3.00, 3.00}})
+	end)
+
+	AT_Test("amatista_reset_mid_spiders", function()
+		amatistaFight(function(def, dummies)
+			local since = #BT_Events
+			local gen = enter()
+			AT_Check(AT_WaitUntil(function() return #spiderOrder(since, gen) >= 9 end, 30, 0.1), "two spiders did not hatch in 30 s")
+			AT_Check(#events(since, "poison", gen) > 0 and count("h01T") > dummies, "no poison dummy alive")
+			local runaway = nil
+			for _, u in ipairs(def.fight.units) do
+				if GetUnitTypeId(u) == FourCC("n014") then
+					runaway = u
+				end
+			end
+			AT_Check(runaway ~= nil, "no spider tracked")
+			SetUnitPosition(runaway, GetRectCenterX(gg_rct_AmatistaEnter), GetRectCenterY(gg_rct_AmatistaEnter))
+			AT_Check(not inArena(runaway), "spider still inside the arena")
+			local fight = leaveRecorded(def)
+			AT_Wait(0.5)
+			AT_Equal(GetUnitTypeId(runaway), 0, "spider outside the arena not removed")
+			checkClean(fight, dummies, "after reset")
+			checkHome("after reset")
+			local after = #BT_Events
+			AT_Wait(3)
+			AT_Equal(#events(after), 0, "events after the reset")
+			checkHome("3 s after reset")
+			AT_Equal(spiders(), 0, "spiders 3 s after reset")
+		end, {poisonEvery = 1.00})
+	end)
+
+	AT_Test("amatista_reset_on_wipe", function()
+		amatistaFight(function(def, dummies)
+			local since = #BT_Events
+			local gen = enter()
+			AT_Check(awaitEvent(since, "egg", gen, 30), "no egg in 30 s")
+			local fight = def.fight
+			BT_Wipe()
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 1), "no reset after the wipe")
+			AT_Equal(#events(since, "reset", gen), 1, "reset events")
+			AT_Wait(0.5)
+			checkClean(fight, dummies, "after the wipe")
+			checkHome("after the wipe")
+			BT_AwaitRevive()
+		end, {hatchDelay = {5.00, 5.00}})
+	end)
+
+	AT_Test("amatista_quick_reentry_one_cycle", function()
+		amatistaFight(function(def)
+			local since = #BT_Events
+			local gen1 = enter()
+			AT_Wait(0.5)
+			BT_Leave()
+			AT_Wait(1)
+			local gen2 = enter()
+			AT_Wait(6)
+			AT_Equal(#events(since, "run", gen1), 0, "egg runs of the first fight")
+			AT_Equal(#events(since, "run", gen2), 1, "egg runs of the second fight")
+			AT_Equal(#events(since, "run"), 1, "egg runs in total")
+		end, {eggDelay = {3.00, 3.00}})
+	end)
+
+	AT_Test("amatista_second_attempt_full", function()
+		amatistaFight(function(def)
+			local since = #BT_Events
+			local gen1 = enter()
+			AT_Check(AT_WaitUntil(function() return #spiderOrder(since, gen1) >= 9 end, 30, 0.1), "two spiders did not hatch in 30 s")
+			BT_Leave()
+			AT_Wait(0.5)
+			local again = #BT_Events
+			local gen2 = enter()
+			fullCycle(again, gen2, "second attempt")
+			AT_Equal(#events(again, nil, gen1), 0, "events of the first attempt after its reset")
+		end)
+	end)
+
+	AT_Test("amatista_walk_timeout", function()
+		amatistaFight(function(def)
+			local since = #BT_Events
+			local gen = enter()
+			AT_Check(awaitEvent(since, "run", gen, 5), "no egg run in 5 s")
+			PauseUnit(def.unit, true)
+			local ok, err = pcall(function()
+				AT_Check(awaitEvent(since, "walk_timeout", gen, 3), "no walk timeout")
+				AT_Equal(GetUnitAbilityLevel(def.unit, FourCC("A040")), 0, "A040 after the timeout")
+				AT_Equal(#events(since, "egg", gen), 0, "eggs after the timeout")
+				AT_Check(awaitEvent(since, "run", gen, 3, 2), "no new egg run after the timeout")
+			end)
+			PauseUnit(def.unit, false)
+			AT_Check(ok, err)
+		end, {walkTimeout = 1.50})
+	end)
+
+	AT_Test("amatista_ensnare_existing_targets_only", function()
+		amatistaFight(function(def, dummies)
+			enter()
+			local fight = def.fight
+			fight.snareTargets = {BT_Hero()}
+			Amatista.ensnareMore(fight)
+			AT_Equal(count("h01T"), dummies + 1, "ensnare dummies for one enemy")
+			AT_Equal(#fight.snareTargets, 0, "enemies left")
+			Amatista.ensnareMore(fight)
+			AT_Equal(count("h01T"), dummies + 1, "ensnare dummies for no enemy")
+			BT_Leave()
+			AT_Wait(0.5)
+			AT_Equal(count("h01T"), dummies, "ensnare dummy after reset")
+		end, {eggDelay = {60.00, 60.00}})
+	end)
+
+	AT_Test("amatista_death_stops_everything", function()
+		amatistaFight(function(def, dummies)
+			local since = #BT_Events
+			local gen = enter()
+			AT_Check(AT_WaitUntil(function() return #spiderOrder(since, gen) >= 9 end, 30, 0.1), "two spiders did not hatch in 30 s")
+			local fight = def.fight
+			BT_Kill("amatista")
+			AT_Equal(#events(since, "death", gen), 1, "death events")
+			AT_Check(def.fight == nil, "fight still owned after death")
+			AT_Wait(0.5)
+			checkClean(fight, dummies, "after death")
+			local after = #BT_Events
+			AT_Wait(20)
+			AT_Equal(#events(after), 0, "events in 20 s after death")
+			AT_Equal(spiders(), 0, "spiders 20 s after death")
+			AT_Equal(count("e002"), 0, "eggs 20 s after death")
+			AT_Equal(count("h01T"), dummies, "dummies 20 s after death")
+			throughPortal(BT_Hero())
+			AT_Wait(0.3)
+			AT_Check(not inArena(BT_Hero()), "the portal works while the boss is dead")
+		end, {poisonEvery = 1.00})
+	end)
+
+	AT_Test("amatista_respawn_rearms", function()
+		amatistaFight(function(def, dummies)
+			if def.state ~= Boss.DEAD then
+				enter()
+				AT_Check(AT_WaitUntil(function() return count("e002") > 0 end, 30, 0.1), "no egg in 30 s")
+				BT_Kill("amatista")
+				BT_Leave()
+			end
+			AT_Wait(0.5)
+			local old = def.unit
+			local since = #BT_Events
+			local boss = Boss.respawn("amatista")
+			AT_Check(boss ~= nil and boss ~= old and UnitAlive(boss), "Amatista not respawned")
+			AT_Equal(Boss.unit("amatista"), boss, "unit rebound")
+			AT_Equal(def.state, Boss.IDLE, "state after respawn")
+			AT_Equal(#events(since, "respawn"), 1, "respawn events")
+			checkHome("after respawn")
+			AT_Equal(spiders(), 0, "spiders before the new fight")
+			AT_Equal(count("e002"), 0, "eggs before the new fight")
+			throughPortal(BT_Hero())
+			AT_Wait(0.3)
+			AT_Check(inArena(BT_Hero()), "the portal is closed after the respawn")
+			AT_Equal(def.state, Boss.ACTIVE, "state after entering")
+			fullCycle(since, def.gen, "respawned boss")
+		end)
+	end)
+end

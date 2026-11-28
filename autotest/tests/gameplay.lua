@@ -318,46 +318,6 @@ do
 		AT_Check(AT_MessagesSince(since, "Begin") == nil, "Begin debug text shown")
 	end
 
-	AT_Test("amatista_reset_on_leave", function()
-		local h = hero()
-		local boss = gg_unit_n00E_0787
-		local since = #AT_Messages
-		AT_Check(UnitAlive(boss), "Amatista not alive")
-		local maxLife = GetUnitState(boss, UNIT_STATE_MAX_LIFE)
-		moveTo(h, gg_rct_AmatistaEnter)
-		AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 1 end, 3), "fight did not begin")
-		AT_Check(RectContainsUnit(gg_rct_AmatistaArea, h), "hero not inside the instance")
-		SetWidgetLife(boss, maxLife * 0.5)
-		AT_Wait(2)
-		moveTo(h, gg_rct_HeroSpawn1stVillage)
-		AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 0 end, 3), "phase not reset, phase=" .. tostring(udg_BossPhase[1]))
-		AT_Equal(udg_BossPPL[1], 0, "players inside")
-		AT_Check(GetWidgetLife(boss) >= maxLife * 0.99, "boss HP not restored: " .. GetWidgetLife(boss) .. "/" .. maxLife)
-		AT_Check(distanceToRect(boss, gg_rct________________064) < 400, "boss not home")
-		noDebugText(since)
-	end)
-
-	AT_Test("amatista_skills_cleanup_on_reset", function()
-		local h = hero()
-		moveTo(h, gg_rct_AmatistaEnter)
-		AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 1 end, 3), "fight did not begin")
-		udg_BossPhase[1] = 2
-		udg_AmatistaGoTo = gg_rct_Amatista_spawnEgg1
-		ConditionalTriggerExecute(gg_trg_Amatista_egg_create)
-		AT_Check(udg_AmatistaEgg ~= nil and UnitAlive(udg_AmatistaEgg), "egg not created")
-		AT_Check(udg_AmatistaEffect[2] ~= nil, "web effect not created")
-		local dummies = #unitsOf(AGGRO, "h01T")
-		ConditionalTriggerExecute(gg_trg_AmatistaPoison)
-		AT_Equal(#unitsOf(AGGRO, "h01T"), dummies + 1, "poison dummy")
-		AT_Wait(1)
-		moveTo(h, gg_rct_HeroSpawn1stVillage)
-		AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 0 end, 3), "phase not reset")
-		AT_Check(udg_AmatistaEgg == nil, "egg kept after reset")
-		AT_Check(udg_AmatistaEffect[2] == nil, "web effect kept after reset")
-		AT_Wait(5)
-		AT_Equal(#unitsOf(AGGRO, "h01T"), dummies, "poison dummy not removed")
-	end)
-
 	AT_Test("noaru_skills_cleanup_on_reset", function()
 		local h = hero()
 		local boss = gg_unit_n008_0180
@@ -391,59 +351,6 @@ do
 		AT_Equal(inArena("n00X"), 0, "spirit sphere after reset")
 		AT_Wait(6)
 		AT_Equal(inArena("n006") + inArena("n003") + inArena("n00W") + inArena("n00Y"), 0, "adds in arena after reset")
-	end)
-
-	AT_Test("amatista_one_egg_cycle_after_quick_reentry", function()
-		local h = hero()
-		local runs = 0
-		local original = Amatista_StartEggRun
-		Amatista_StartEggRun = function()
-			runs = runs + 1
-		end
-		local ok, err = pcall(function()
-			AT_Check(udg_BossPhase[1] == 0, "phase before entering " .. tostring(udg_BossPhase[1]))
-			moveTo(h, gg_rct_AmatistaEnter)
-			AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 1 end, 3), "first fight did not begin")
-			moveTo(h, gg_rct_HeroSpawn1stVillage)
-			AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 0 end, 3), "first fight not reset")
-			AT_Wait(1)
-			moveTo(h, gg_rct_AmatistaEnter)
-			AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 1 end, 3), "second fight did not begin")
-			AT_Wait(16)
-		end)
-		Amatista_StartEggRun = original
-		moveTo(h, gg_rct_HeroSpawn1stVillage)
-		AT_Check(ok, err)
-		AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 0 end, 3), "second fight not reset")
-		AT_Equal(runs, 1, "egg runs started in the second fight")
-	end)
-
-	AT_Test("amatista_ensnare_existing_targets_only", function()
-		local boss = gg_unit_n00E_0787
-		local dummies = #unitsOf(AGGRO, "h01T")
-		GroupClear(udg_AmatistaShakleGroup)
-		GroupAddUnit(udg_AmatistaShakleGroup, hero())
-		Amatista_EnsnareMore(boss)
-		AT_Equal(#unitsOf(AGGRO, "h01T"), dummies + 1, "ensnare dummies for one enemy")
-		AT_Equal(CountUnitsInGroup(udg_AmatistaShakleGroup), 0, "enemies left in the group")
-		Amatista_EnsnareMore(boss)
-		AT_Equal(#unitsOf(AGGRO, "h01T"), dummies + 1, "ensnare dummies for no enemy")
-	end)
-
-	AT_Test("amatista_dead_stays_dead", function()
-		local h = hero()
-		local boss = gg_unit_n00E_0787
-		UnitDamageTarget(h, boss, 10000000, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
-		AT_Wait(1)
-		AT_Check(not UnitAlive(boss), "Amatista did not die")
-		AT_Equal(udg_BossPhase[1], 4, "phase after death")
-		moveTo(h, gg_rct_AmatistaEnter)
-		AT_Wait(1)
-		AT_Equal(udg_BossPhase[1], 4, "phase after entering again")
-		AT_Check(not UnitAlive(boss), "Amatista revived")
-		moveTo(h, gg_rct_HeroSpawn1stVillage)
-		AT_Wait(1)
-		AT_Equal(udg_BossPhase[1], 4, "phase after leaving")
 	end)
 
 	AT_Test("noaru_reset_on_death_inside", function()

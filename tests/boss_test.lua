@@ -406,5 +406,57 @@ check(keptAdd.removed and trollDef.leftovers == nil, "respawn removes the adds t
 hit(hero, trollReborn, 10)
 check(trollDef.state == Boss.ACTIVE and #trollDef.fight.units == 0, "the next fight starts without adds")
 
+local panned = 0
+function PanCameraToTimed(x, y, d) panned = panned + 1 end
+local function regionOf(r)
+	for _, t in ipairs(triggers) do
+		for _, e in ipairs(t.events) do
+			if e.region and e.region.rects[1] == r then return e.region end
+		end
+	end
+end
+gg_rct_CaveDoor = rect(-5100, -5100, -4900, -4900)
+gg_rct_CaveInside = rect(30900, -100, 31100, 100)
+gg_rct_CaveArena = rect(30000, -1000, 32000, 1000)
+gg_rct_CaveHome = rect(31400, -100, 31600, 100)
+local cave = CreateUnit(AGGRO, "n00X", 31500, 0, 0)
+local caveDef = Boss.define{id = "cave", type = "n00X", home = "gg_rct_CaveHome", arena = {rect = "gg_rct_CaveArena", portals = {{from = "gg_rct_CaveDoor", to = "gg_rct_CaveInside"}}}}
+local door, caveArena = regionOf(gg_rct_CaveDoor), regionOf(gg_rct_CaveArena)
+check(door ~= nil and caveArena ~= nil, "portal and arena regions created")
+local walker = CreateUnit(USER, "H001", -5000, -5000, 0)
+walker.hero = true
+local pet = CreateUnit(USER, "U002", -5000, -5000, 0)
+pet.hero = true
+regionEvent(door, EVENT_GAME_ENTER_REGION, pet)
+check(pet.x == -5000, "the pet is not teleported")
+regionEvent(door, EVENT_GAME_ENTER_REGION, neutral)
+check(neutral.x == 300, "a non-hero is not teleported")
+regionEvent(door, EVENT_GAME_ENTER_REGION, walker)
+check(walker.x == 31000 and walker.y == 0 and panned == 1, "a hero entering the portal lands at its target")
+regionEvent(caveArena, EVENT_GAME_ENTER_REGION, walker)
+check(caveDef.state == Boss.ACTIVE, "the teleported hero starts the fight")
+
+local caveFight = caveDef.fight
+local kept, dropped = caveFight:effect({}), caveFight:effect({})
+caveFight:destroy(dropped)
+caveFight:destroy(dropped)
+check(dropped.destroyed == 1 and #caveFight.effects == 1, "destroy frees a tracked effect once and forgets it")
+local emitted = #events
+caveFight:emit("egg")
+check(#events == emitted + 1 and events[#events] == "cave:egg:1", "fight:emit sends a custom event with the fight generation")
+
+walker.x = -5000
+kill(cave)
+check(caveDef.state == Boss.DEAD and kept.destroyed == 1 and dropped.destroyed == 1, "death destroys the remaining effects only")
+regionEvent(door, EVENT_GAME_ENTER_REGION, walker)
+check(walker.x == -5000, "the portal is closed while the boss is dead")
+Boss.respawn("cave")
+regionEvent(door, EVENT_GAME_ENTER_REGION, walker)
+check(walker.x == 31000, "the portal opens again after the respawn")
+regionEvent(caveArena, EVENT_GAME_ENTER_REGION, walker)
+check(caveDef.state == Boss.ACTIVE and caveDef.gen == 2, "the respawned boss starts fight 2")
+caveFight:emit("late")
+check(events[#events] == "cave:late:1", "an ended fight still tags its own generation")
+
 print("BOSS_OK")
 

@@ -14,8 +14,8 @@ do
 	local clock = nil
 	local started = false
 
-	local function emit(def, what)
-		local event = {id = def.id, gen = def.gen, what = what, t = clock and TimerGetElapsed(clock) or 0}
+	local function emit(def, what, gen)
+		local event = {id = def.id, gen = gen or def.gen, what = what, t = clock and TimerGetElapsed(clock) or 0}
 		for i = 1, #listeners do
 			SafeCall(listeners[i], event)
 		end
@@ -85,6 +85,21 @@ do
 	function Fight:effect(e)
 		self.effects[#self.effects + 1] = e
 		return e
+	end
+
+	-- Tagged with this fight's generation even after it ended, so tests can spot stale code.
+	function Fight:emit(what)
+		emit(self.def, what, self.gen)
+	end
+
+	function Fight:destroy(e)
+		for i = #self.effects, 1, -1 do
+			if self.effects[i] == e then
+				table.remove(self.effects, i)
+				DestroyEffect(e)
+				return
+			end
+		end
 	end
 
 	local function forget(fight, t)
@@ -340,6 +355,24 @@ do
 		return handle
 	end
 
+	local function watchPortal(def, portal)
+		local from, to = resolve(def, portal.from), resolve(def, portal.to)
+		local region = CreateRegion()
+		RegionAddRect(region, from)
+		local t = CreateTrigger()
+		TriggerRegisterEnterRegion(t, region, nil)
+		TriggerAddAction(t, function()
+			local u = GetTriggerUnit()
+			if def.state == Boss.DEAD or not IsUnitType(u, UNIT_TYPE_HERO) or GetUnitTypeId(u) == FourCC("U002") then
+				return
+			end
+			SetUnitPosition(u, GetRectCenterX(to), GetRectCenterY(to))
+			if GetLocalPlayer() == GetOwningPlayer(u) then
+				PanCameraToTimed(GetUnitX(u), GetUnitY(u), 0)
+			end
+		end)
+	end
+
 	local function findUnit(def)
 		local found = {}
 		GroupEnumUnitsOfPlayer(scratch, Player(PLAYER_NEUTRAL_AGGRESSIVE), nil)
@@ -361,6 +394,9 @@ do
 		if def.arena then
 			def.arenaRect = resolve(def, def.arena.rect)
 			watchArena(def)
+			for i = 1, #(def.arena.portals or {}) do
+				watchPortal(def, def.arena.portals[i])
+			end
 		end
 	end
 

@@ -3,13 +3,13 @@
 Scope: `src/core/boss.lua` (the `Boss` module: fight state, fight-owned handles, leash, phases, respawn) and `src/bosses/*.lua`.
 Boss loot lives in `src/systems/item_drop.lua` (`Trophy`, `IDBSetup`, `IDBInit`) and in
 the preplaced-unit item tables in `src/generated/unit_item_tables.lua`.
-`Boss.init()` runs from `src/main/trigger_init.lua` where the Vulfern/Bernaoz triggers used to be; Amatista and Noaru still have their legacy `InitTrig_*` calls there.
-Design and migration plan: `ai_docs/boss_framework.md` (B1 done: Vulfern, Bernaoz, respawn of the open-world bosses; B2 done: Taro'zulag).
+`Boss.init()` runs from `src/main/trigger_init.lua` where the Vulfern/Bernaoz triggers used to be; Noaru still has its legacy `InitTrig_*` calls there.
+Design and migration plan: `ai_docs/boss_framework.md` (B1 done: Vulfern, Bernaoz, respawn of the open-world bosses; B2 done: Taro'zulag; B3 done: Amatista).
 
 ## `Boss` module (`core/boss.lua`)
 - `Boss.define{id, type, home, facing, name, respawn, leash, arena, sweep, tempAbilities, keepAddsOnDeath, phases, tuning, onStart, onReset, onDeath, onRespawn}` at file root. Handles do not exist there, so `home` and `arena.rect` are rect global names (`"gg_rct_Rect_020"`) resolved in `Boss.init`; the unit is the one living Neutral Aggressive unit of `type` at init (init fails loudly otherwise).
-- States `Boss.IDLE` → `ACTIVE` → (reset) `IDLE`; `IDLE`/`ACTIVE` → `DEAD` → (respawn) `IDLE`. Open-world start: first damage from a user-controlled player's unit (`Damage.onAfter`). Arena start: a user hero enters `arena.rect`; arena reset: leave or hero death leaves no living user hero inside (`Boss.countHeroes`). Leash (`{radius, after}`): checked every `Boss.LEASH_TICK` (1 s) around the boss; no user hero (pets excluded) within `radius` for `after` seconds → reset.
-- Each start creates a `fight` with `gen = def.gen` (incremented per start). `fight:spawn/track/dummy/effect/after/every/run(fn(wait))/alive()`; timers only fire while `fight:alive()`, `wait` of an ended fight never returns.
+- States `Boss.IDLE` → `ACTIVE` → (reset) `IDLE`; `IDLE`/`ACTIVE` → `DEAD` → (respawn) `IDLE`. Open-world start: first damage from a user-controlled player's unit (`Damage.onAfter`). Arena start: a user hero enters `arena.rect`; arena reset: leave or hero death leaves no living user hero inside (`Boss.countHeroes`). `arena.portals = {{from, to}}` (rect global names): a hero (not the `U002` pet) entering `from` is moved to the center of `to` and its owner's camera follows, unless the boss is dead. Leash (`{radius, after}`): checked every `Boss.LEASH_TICK` (1 s) around the boss; no user hero (pets excluded) within `radius` for `after` seconds → reset.
+- Each start creates a `fight` with `gen = def.gen` (incremented per start). `fight:spawn/track/dummy/effect/after/every/run(fn(wait))/alive()`; timers only fire while `fight:alive()`, `wait` of an ended fight never returns. `fight:destroy(effect)` destroys a tracked effect early and stops tracking it; `fight:emit(what)` sends a custom `Boss.onEvent` event tagged with the fight's own generation (also after it ended, so tests can spot stale code).
 - Reset/death: destroy fight timers, `RemoveUnit` tracked units, destroy tracked effects, remove `sweep` types (in the arena rect, or within the leash radius of home), then the hook. With `keepAddsOnDeath = true` a death keeps the tracked units and skips the sweep; `Boss.respawn` removes the ones still there. `RemoveUnit` shows only from the next frame (same-frame enumeration still finds the unit). Reset also moves the boss home, `stop`, vulnerable, removes buffs and `tempAbilities`, refills life and mana silently.
 - Phases `{id, atLife = fraction | atHP = hp, run = fn(fight)}`: once per fight, from `Damage.onAfter` with `life - amount`; every threshold one hit crosses runs in table order on a 0 s fight timer; lethal hits fire none. `Boss.check(id)` after scripted life changes.
 - Death (one `Events.onUnit(DEATH)` handler) starts the `respawn` timer; `Boss.respawn(id)` (also used by tests) creates the unit at home, rebinds `def.unit`, prints "BOSS Respawned: <name> !", calls `onRespawn(def, unit)`.
@@ -25,15 +25,15 @@ ordinary creep/add, not the boss.
 | Vulfern (`vulfern.lua`) | `n004` "Wolfern, Predator" | not a global (units.lua:553, at -2112,-13780) | open world, respawn rect `gg_rct_Rect_020` | open-world, respawns |
 | Bernaoz (`bernaoz.lua`) | `n00G` "Bernaoz, Ancient Beast" | not a global (units.lua:605, at -9802,-9048) | open world, `gg_rct_Rect_039` | open-world, respawns |
 | Taro'zulag (`taro_zulag.lua`) | `n00N` "Taro'zulag, The Forest Hunter" | `gg_unit_n00N_0152` (units.lua:611) | open world, `gg_rct_Rect_040`, next to gate rect `gg_rct_5lvlinst_enter` | open-world, respawns |
-| Amatista (`amatista.lua`) | `n00E` "Amatista, Black Queen" (Spider model) | `gg_unit_n00E_0787` (units.lua:906) | instance `gg_rct_AmatistaArea` | instance, one kill per game |
+| Amatista (`amatista.lua`) | `n00E` "Amatista, Black Queen" (Spider model) | not used (`gg_unit_n00E_0787` is only the preplaced unit; code uses `Boss.unit("amatista")`) | instance `gg_rct_AmatistaArea` | instance, respawns |
 | Noaru (`sovuh.lua`) | `n008` "Noaru, Arcane Singer" | `gg_unit_n008_0180` (units.lua:639) | instance `gg_rct_SovuhArea` | instance, one kill per game |
 | Ovo (`ovo.lua`) | `n00I` "Ovo" | `gg_unit_n00I_0434` (units.lua:778, stored at -29447,29309) | summoned to `gg_rct________________053` by rune puzzle | puzzle-summon, no fight script |
 
 All boss units are owned by `Player(PLAYER_NEUTRAL_AGGRESSIVE)`.
-Shared globals: `udg_BossPPL[i]` (heroes inside the instance) and `udg_BossPhase[i]`; index **1 = Amatista, 2 = Noaru**.
+Shared globals: `udg_BossPPL[i]` (heroes inside the instance) and `udg_BossPhase[i]`; only index **2 = Noaru** is still used (index 1 was Amatista before B3).
 Phase codes: `0` idle/reset, `1` fighting, `2` Amatista egg run, `4` dead.
 
-## Common boss pattern (instance bosses: Amatista, Noaru)
+## Legacy instance boss pattern (Noaru until B4)
 
 Follow this when adding a new instance boss (index `i`, area rect `XArea`):
 
@@ -101,31 +101,23 @@ Reset (leash): boss home at full HP, adds removed. Death (`onDeath`): "Этог�
 Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "The key to the East Gate" opens gate `gg_dest_B004_12312`. I019 drops 100% from the preplaced Taro (`Unit000155_DropItems`, item set 5; sets 0-4 are I029 Gold Coin 50/75/50/50/25%) and 100% from every respawned Taro (`onDeath`, units marked in `onRespawn`; the gold sets stay preplaced-only).
 IDB table 3: I01M 35%, I01N 35%, I02C Forest Hunter's Axe 30%, I01P 40%, I01J 75%, I01I 75%, I00U 50%, I00V 50%, I003 50%, I020 47%.
 
-## Amatista (`n00E`, `gg_unit_n00E_0787`) - `src/bosses/amatista.lua`
+## Amatista (`n00E`) - `src/bosses/amatista.lua`
 
-Instance: `gg_rct_AmatistaArea` (21568..24384, 992..3136). Home/reset point `gg_rct________________064`. Entry teleport target `gg_rct_AmatistaEntrase`. No exit trigger exists in code (how heroes leave is unverified).
+`Boss.define` id `amatista`: home `gg_rct________________064` facing 332.63, respawn 240 s, arena `gg_rct_AmatistaArea` (21568..24384, 992..3136) with the portal `gg_rct_AmatistaEnter` (overworld, next to circle `gg_unit_ncp3_0437`) → `gg_rct_AmatistaEntrase` (inside the arena), `tempAbilities = {"A040"}`. No exit trigger exists in code (how heroes leave is unverified). The fight starts when the first user hero lands in the arena and resets home at full HP when the last one leaves or dies there.
 
-Fight flow (`udg_BossPhase[1]`):
-1. `AmatistaInstEnter` -> first hero: full heal, `AmatistaBegin` -> phase 1, new fight number (`amatistaFight`), `Amatista_egg_runTimer`, patrol to `AmatistaEntrase`.
-2. `Amatista_egg_runTimer` (cond phase 1): wait random 10-15 s, give up if the fight number changed (reset and re-entry during the wait) or phase is not 1, then `Amatista_StartEggRun`: phase 2, pick one of `gg_rct_Amatista_spawnEgg1..4`
-   into `udg_AmatistaGoTo`, add `A040` Wind Walk + order `windwalk`, enable `goToLoop` (every 1 s re-issue `move` to GoTo) and `cameToEggSpawn`.
-3. `Amatista_egg_cameToEggSpawn` (231-259): boss enters the chosen rect -> remove A040 + buffs, hold, "spell" anim,
-   0.15 s, `Amatista_egg_create`, 0.15 s, enable `goToCenter`, move to `gg_rct_Amatista_center`.
-4. `Amatista_egg_create` (261-281): `e002` Cocoon at GoTo with HP `350 + BossPPL[1]*200`, web effect (`udg_AmatistaEffect[2]`),
-   enables `egg_died`, runs `egg_spawnSpiders`.
-5. `Amatista_egg_spawnSpiders` (283-311): wait 9-13 s, then while egg alive and phase >= 1: `n014` Spider, 1 s, `n015` Poisonous spider, 1 s, `n014`, 1 s, `n015`, then kills the egg itself.
-6. `Amatista_egg_died` (313-335): phase back to 1, destroy web effect, clear egg/GoTo, boss attacks the killer, restart `egg_runTimer` (loop).
-7. `Amatista_goToCenter`: boss enters center -> remove buff `B01A`, build `udg_AmatistaShakleGroup` = enemies in area, ensnare a random one (nothing if the arena has no enemy).
-8. `AmatistaShakle`: boss casts `A03Z` Ensnare -> `Amatista_EnsnareMore`: up to 3 more random units from the group (indices 2..4), one dummy `h01T` "Dummu" with `A03Z` per unit that exists.
+`tuning` (tests shorten it through `Boss.get("amatista").tuning`): `eggDelay` 10–15 s, `hatchDelay` 9–13 s, `spiderStep` 1 s, `walkTimeout` 20 s, `poisonEvery` 9 s, `markChance` 10 %, `markTime` 10 s.
 
-Passive mechanics:
-- Life steal mark `Amatista_LS_chance` (148-167): each attack by `n00E` on a non-marked unit, 10% -> mark target (Parasite overhead effect `udg_AmatistaEffect[1]`) for 10 s, then `Amatista_LS_ended`.
-  `Amatista_LS_effect` (130-146): every attack (ATTACKED event, i.e. attack start) by `n00E` on the marked unit heals boss +150 (`Heal.apply`, shows `+150`).
-- `AmatistaPoison` (391-422): every 9 s while `BossPPL[1] >= 1`: dummy `h01T` at a random enemy in the area, `A042` Immolation for 5 s, then removed.
+Fight (`Amatista.start`, all handles owned by the fight):
+1. Start: patrol to `AmatistaEntrase`; poison every `poisonEvery`; a 0.1 s check for the center visit; the egg cycle as one `fight:run` coroutine.
+2. Egg cycle, repeated: wait `eggDelay`; pick one of `gg_rct_Amatista_spawnEgg1..4`; add `A040` Wind Walk, order `windwalk`, then `move` to the rect center every 1 s until the boss is inside the rect. After `walkTimeout` it gives up (A040 and buffs removed, `stop`) and the cycle starts over.
+3. Arrival: remove A040 + positive buffs, hold, "spell" anim, 0.15 s, `e002` Cocoon (`fight:spawn`) at the rect center with HP `350 + 200 × heroes in the arena`, web effect; 0.15 s, then `move` to `gg_rct_Amatista_center`.
+4. Hatch: `hatchDelay` after the egg (polled every 0.1 s, so a killed egg is noticed at once), then `n014`, `n015`, `n014`, `n015` (`fight:spawn`, blood effect) `spiderStep` apart while the egg lives; then the egg is killed. Egg dead (hatched or killed): web destroyed, the boss attacks the killer (if any), back to step 2. One egg at a time by construction.
+5. Center: the first time the boss stands in `Amatista_center` after laying an egg (until the next run starts): remove buff `B01A`, list living enemies in the arena, ensnare a random one. `Spells.register("A03Z")`: when the boss itself casts it, up to 3 more random enemies from that list get an `h01T` dummy (`fight:dummy`, 5 s) with `A03Z` (`Amatista.ensnareMore`).
+6. Poison (`Amatista.poison`): `h01T` dummy (`fight:spawn`) at a random living enemy in the arena, OrbVenom effect, bottle + slow effects (tracked), `A042` Immolation; after 5 s the dummy is removed and the effects destroyed.
+7. Life-steal mark (`Events.onUnit(ATTACKED)`, only the boss unit, only during a fight): an attack on the marked unit heals the boss 150 (`Heal.apply`, `+150`) with a VampiricAura effect; otherwise with no mark, `markChance` % to mark the target for `markTime` s (Parasite effect).
 
-Death `AmatistaDead` (107-128, unit event on the handle): disables `AmatistaInstEnter` and `AmatistaPoison`, kills egg, phase 4, circle `ncp3_0437` red, kills `n014`/`n015` in area.
-EVADE (23-54) resets as in the common pattern, also disables `egg_goToLoop`/`egg_cameToEggSpawn`, kills egg, removes spiders.
-Loot: `Trophy` drops `I02J` "The Amatista Trophy" if `Quest_Part[Quest_Index[7]] == 0`; I02J substitutes Quest 7 for Quest 9 Noaru (`quests/q09_noaru.lua:3,113`). Quest 7 kill target `n00E`.
+Custom events (`fight:emit`): `run`, `walk_timeout`, `egg`, `spider:n014|n015`, `egg_dead`, `center`, `poison`, `mark`.
+Reset (core): coroutine and timers stop, eggs, spiders (also outside the arena), dummies and effects removed, boss home with full HP/mana, A040 and buffs removed. Death: the same cleanup, circle `ncp3_0437` red, portal closed until the respawn (240 s or `Boss.respawn("amatista")`), which turns the circle green again.Loot: `Trophy` drops `I02J` "The Amatista Trophy" if `Quest_Part[Quest_Index[7]] == 0`; I02J substitutes Quest 7 for Quest 9 Noaru (`quests/q09_noaru.lua:3,113`). Quest 7 kill target `n00E`.
 IDB table 4: I02G 35%, I02H 35%, I020 45%, I025 25%, I02Q 25%, I022 25%, I02P Sting of Amatistsa 20%, I02I 35%, I020 25% (duplicate), I02R 25%.
 
 ## Noaru (`n008`, `gg_unit_n008_0180`) - `src/bosses/sovuh.lua`
@@ -159,7 +151,7 @@ So 4 runes light, touching a 5th distinct rune runs `ovo7runSkills` (208-225): d
 
 - `IDBInit` (item_drop.lua:144-217, any death): for boss types `udg_IDB_Boss[1..5]` prints separators (TRIGSTR_3842/3888/3889 = dashed line, TRIGSTR_3764 = "Your reward:"), "Congratulations! You killed: <name>", then rolls each of up to 10 items independently (`GetRandomInt(1,100) <= chance`) at the death point and prints each item name.
 - `Unit0000xx_DropItems` tables are attached only to the preplaced Vulfern/Bernaoz/Taro units and destroy themselves after the first death.
-- Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Taro's `onRespawn` marks the new unit for the I019 drop. Amatista and Noaru have no respawn yet (B3/B4). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
+- Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Taro's `onRespawn` marks the new unit for the I019 drop. Amatista respawns after 240 s at `gg_rct________________064` (facing 332.63); Noaru has no respawn yet (B4). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
 
 ## Suspicious code
 
@@ -180,7 +172,7 @@ Race conditions / multi-player
 
 Leaks (locations / groups / effects / units)
 12. ~~Location leaks from `GetRectCenter`/`GetUnitLoc`~~ Fixed in block 10 for Vulfern (group + location on every attack), Taro'zulag adds, Amatista (portal, orders, egg position, poison) and Noaru (portals, TP, birds, ultimate, bomb): coordinates only. Ovo (`ovo.lua`) still uses locations (runes fire at most 8 times per game).
-13. ~~Groups~~ Fixed in block 10: EVADE/Dead enumerate into a local group and destroy it; `udg_AmatistaShakleGroup` (created once in `InitGlobals`) is refilled on every center visit instead of replaced.
+13. ~~Groups~~ Fixed in block 10: EVADE/Dead enumerate into a local group and destroy it; Amatista no longer uses `udg_AmatistaShakleGroup` (B3: a Lua list per fight; the generated `InitGlobals` still creates the group).
 14. ~~Effects never destroyed~~ Fixed in block 10: spider blood, Avatar/Purge/add effects in `SovaCreate`, ThunderClap, poison bottle/slow effects (locals now). The Amatista web effect is also destroyed on reset (it stayed in the arena before). Open: `ovo.lua:217` Mark of Chaos.
 15. ~~Ensnare dummies `h01T` are never removed~~ (block 10: 5 s timed life). Open: the Banish dummy is removed in the same frame it is ordered, so the Banish cast likely never happens (`sovuh.lua` ultimate, unverified; kept as is because a working Banish would change the fight).
 16. ~~Effects destroyed twice~~ Fixed: effect globals are cleared after `DestroyEffect`.

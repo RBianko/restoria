@@ -180,19 +180,44 @@ do
 	end)
 
 	AT_Test("heal_amatista_life_steal", function()
-		local x, y = spot()
-		local boss = CreateUnit(AGGRO, FourCC("n00E"), x, y - 300, 0)
-		PauseUnit(boss, true)
-		SetWidgetLife(boss, 1000)
-		local nativeAttacker = GetAttacker
-		GetAttacker = function() return boss end
-		local before = #heals
-		local ok, err = pcall(Trig_Amatista_LS_effectActions)
-		GetAttacker = nativeAttacker
+		local def = Boss.get("amatista")
+		if def.state == Boss.DEAD then
+			Boss.respawn("amatista")
+		end
+		Boss.reset("amatista")
+		local hero = BT_Hero()
+		SetUnitInvulnerable(hero, true)
+		PauseUnit(hero, true)
+		BT_Enter("amatista")
+		local boss = def.unit
+		local victim = nil
+		local ok, err = pcall(function()
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.ACTIVE end, 1, 0.05), "fight did not start")
+			victim = CreateUnit(P, FourCC("hfoo"), GetUnitX(boss) + 120, GetUnitY(boss), 0)
+			PauseUnit(victim, true)
+			BlzSetUnitMaxHP(victim, 100000)
+			SetWidgetLife(victim, 100000)
+			def.fight.mark = victim
+			SetWidgetLife(boss, GetUnitState(boss, UNIT_STATE_MAX_LIFE) - 1000)
+			local before = #heals
+			AT_WaitUntil(function()
+				if GetUnitCurrentOrder(boss) ~= 851983 then
+					IssueTargetOrder(boss, "attack", victim)
+				end
+				return #heals > before
+			end, 8, 0.5)
+			local h = heals[before + 1]
+			AT_Check(h ~= nil and h.source == boss and h.target == boss and near(h.healed, 150), "life steal heal " .. tostring(h and h.healed)
+				.. " state=" .. tostring(def.state) .. " marked=" .. tostring(def.fight ~= nil and def.fight.mark == victim)
+				.. " order=" .. GetUnitCurrentOrder(boss) .. " victim=" .. tostring(UnitAlive(victim)))
+		end)
+		if victim then
+			RemoveUnit(victim)
+		end
+		Boss.reset("amatista")
+		BT_Leave()
+		PauseUnit(hero, false)
 		AT_Check(ok, err)
-		local h = heals[before + 1]
-		AT_Check(h ~= nil and h.target == boss and near(h.healed, 150), "life steal heal " .. tostring(h and h.healed))
-		RemoveUnit(boss)
 	end)
 
 	AT_Test("heal_noaru_bird", function()
