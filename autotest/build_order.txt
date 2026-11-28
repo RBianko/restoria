@@ -4,3 +4,4 @@ tests/gameplay.lua
 tests/core_events.lua
 tests/damage.lua
 tests/engine_facts.lua
+tests/items.lua

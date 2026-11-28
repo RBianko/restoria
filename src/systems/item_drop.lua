@@ -376,18 +376,9 @@ function InitTrig_IDInit()
 	TriggerAddAction(gg_trg_IDInit, Trig_IDInitActions)
 end
 
--- Trigger: GoldCoin
-function Trig_GoldCoinConditions()
-	return GetItemTypeId(GetManipulatedItem()) == FourCC("I029")
-end
-
-function Trig_GoldCoinActions()
-	SetPlayerStateBJ(GetOwningPlayer(GetManipulatingUnit()), PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(GetOwningPlayer(GetManipulatingUnit()), PLAYER_STATE_RESOURCE_GOLD) + (GetRandomInt(10, 15) + (GetUnitLevel(GetManipulatingUnit()) * 2)))
-end
-
-function InitTrig_GoldCoin()
-	gg_trg_GoldCoin = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_GoldCoin, EVENT_PLAYER_UNIT_PICKUP_ITEM)
-	TriggerAddCondition(gg_trg_GoldCoin, Condition(Trig_GoldCoinConditions))
-	TriggerAddAction(gg_trg_GoldCoin, Trig_GoldCoinActions)
+function GoldCoin_OnPickup(unit, item)
+	if GetItemTypeId(item) == FourCC("I029") then
+		local owner = GetOwningPlayer(unit)
+		SetPlayerStateBJ(owner, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(owner, PLAYER_STATE_RESOURCE_GOLD) + (GetRandomInt(10, 15) + (GetUnitLevel(unit) * 2)))
+	end
 end

@@ -48,13 +48,7 @@ function GetItemTypeId(it) return it.type end
 function GetItemCharges(it) return it.charges end
 function SetItemCharges(it, c) it.charges = c end
 function GetHandleId(h) return h.id end
-local hash = {}
-function InitHashtable() return {} end
-function SaveBoolean(t, k, c, v) t[k .. ":" .. c] = v end
-function SavePlayerHandle(t, k, c, v) t[k .. ":" .. c] = v end
-function HaveSavedBoolean(t, k, c) return t[k .. ":" .. c] ~= nil end
-function LoadPlayerHandle(t, k, c) return t[k .. ":" .. c] end
-udg_IB_Hashtable = {}
+Events = {onUnit = function() end}
 function CreateGroup() return {} end
 function DestroyGroup() end
 function GroupEnumUnitsOfPlayer(g, p) for _, u in ipairs(units) do if u.owner == p and not u.removed then g[#g + 1] = u end end end
@@ -89,6 +83,7 @@ for _, name in ipairs({"LoadingAreaRed", "LoadingAreaRedPet"}) do
 	for i = 1, 6 do _G["gg_rct_" .. name .. "_Copy" .. (i == 1 and "" or "_" .. i)] = {} end
 end
 
+dofile(root .. "/src/systems/items.lua")
 dofile(root .. "/src/systems/save_load/codec.lua")
 dofile(root .. "/src/systems/save_load/save_load.lua")
 InitSaveLoad()

@@ -94,6 +94,7 @@ systems/equipment.lua
 systems/spell_power.lua
 systems/creep_respawn.lua
 systems/craft.lua
+systems/items.lua
 systems/teleport.lua
 systems/damage_printer.lua
 systems/heal_printer.lua

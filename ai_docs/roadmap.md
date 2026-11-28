@@ -96,8 +96,10 @@ Today (`systems/heal_printer.lua`, Bribe Heal Event): automatic detection is dea
 - Owner decision inside this block: show regen/potion heals from object data (needs polling) or only scripted heals.
 - Tests (in game): heal amount with heal power, overheal capped at max life, text tag created, no number for boss resets.
 
-## [ ] 4. Inventory, pickup pipeline, equipment
-Today:
+## [x] 4. Inventory, pickup pipeline, equipment
+Done 2026-11-28 (4a included): `systems/items.lua` (`Items`: one pickup/drop dispatcher on `Events.onUnit`, validation bound → level → slots → hero class, then craft and gold coin, then set stacks and spell/heal power, then `Items.onChanged`; `Items.bind/ownerOf` keyed by the item object with a sweep of removed items; `EQUIPMENT_SLOTS`/`EQUIPMENT_RULES`/`HERO_ONLY_ITEMS` tables; bag switches suppressed through `Items.whileSwitchingBags`), `tests/items_test.lua`, `autotest/tests/items.lua`. The 10 pickup/drop triggers and `udg_IB_Hashtable` are gone. Fixed: partial stacking created charges; the craft result is bound through a local (the shared `udg_IB_Item` is gone). Spell power and sets still add/subtract per item (blocks 2 and 6 recompute from `Items.onChanged`).
+
+Was:
 - `libs/inventory/*` (Inventory/Bag/FullInventory, keyed by UnitDex id and handle ids);
 - bag switching drops and re-adds all items, which re-fires every pickup/drop system;
 - 10 independent pickup triggers (recipe, gold coin, sets, bound, item level, classes, hero classes, spell power, heal power);
@@ -111,7 +113,7 @@ Today:
 - Tests (in game): each validation rejects with its message, bag switch fires nothing, stacking limits, bound item refused for another player, pet carries items the hero cannot equip.
 
 ## [ ] 5. Craft
-Today: 18 recipes in parallel `udg_Recipe_*` arrays (max 6 ingredient types, must fit the 6 hero slots, gaps silently stop the scan); a nested craft binds the wrong result (shared `udg_IB_Item`).
+Today: 18 recipes in parallel `udg_Recipe_*` arrays (max 6 ingredient types, must fit the 6 hero slots, gaps silently stop the scan); after a nested craft (the result completes another recipe) the outer scan continues with its stale item-type list. Block 4 already binds the result through a local and runs craft from the `Items` dispatcher after validation.
 - Do:
   - `Recipes` data table (`{result, needs = {{"I01K", 2}, ...}, effect}`) validated at init (unknown rawcodes, duplicates);
   - matching as a pure function over a slot list, so it is unit-testable;

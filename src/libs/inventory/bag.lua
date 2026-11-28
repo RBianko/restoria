@@ -152,9 +152,11 @@ function s__Bag_setCurrentBag(u, whichBag)
 	if whichBag == s__Bag_getCurrentBag(u) then
 		return true
 	end
-	s__Bag_dropCurrentInventory(u)
-	s__Inventory_vectorPos[GetUnitUserData(u)] = whichBag
-	s__Bag_openInventory(u, whichBag)
+	Items.whileSwitchingBags(u, function()
+		s__Bag_dropCurrentInventory(u)
+		s__Inventory_vectorPos[GetUnitUserData(u)] = whichBag
+		s__Bag_openInventory(u, whichBag)
+	end)
 	return true
 end
 

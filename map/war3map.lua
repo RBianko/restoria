@@ -2679,8 +2679,7 @@ function GetItemTypes(u)
 	t = nil
 end
 
-function ItemRecipe__Pickup()
-	local u = GetTriggerUnit()
+function ItemRecipe__Pickup(u)
 	local i = 0
 	local ii = 0
 	local iii = 0
@@ -2735,26 +2734,13 @@ function ItemRecipe__Pickup()
 			RemoveItemAmount(u, udg_Recipe_ItemType_4[i], udg_Recipe_ItemAmount_4[i])
 			RemoveItemAmount(u, udg_Recipe_ItemType_5[i], udg_Recipe_ItemAmount_5[i])
 			RemoveItemAmount(u, udg_Recipe_ItemType_6[i], udg_Recipe_ItemAmount_6[i])
-			udg_IB_Item = CreateItem(udg_Recipe_ItemMade[i], 0, 0)
-			UnitAddItem(u, udg_IB_Item)
+			local result = CreateItem(udg_Recipe_ItemMade[i], 0, 0)
+			Items.bind(result, GetOwningPlayer(u))
+			UnitAddItem(u, result)
 			DestroyEffect(AddSpecialEffectTarget(udg_Recipe_Effect, u, "origin"))
-			udg_IB_Key = GetHandleId(udg_IB_Item)
-			udg_IB_IsOwned = true
-			udg_IB_PlayerOwned = GetOwningPlayer(GetTriggerUnit())
-			SaveBoolean(udg_IB_Hashtable, udg_IB_Key, 0, udg_IB_IsOwned)
-			SavePlayerHandle(udg_IB_Hashtable, udg_IB_Key, 1, udg_IB_PlayerOwned)
 		end
 	end
 	u = nil
-end
-
-function ItemRecipe__init()
-	local t = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_PICKUP_ITEM)
-	-- Don't even be like "OH YOU HAVE A BJ!!!! 1/5"
-	-- This is a friendly bj that only gets fired once :p
-	TriggerAddAction(t, ItemRecipe__Pickup)
-	t = nil
 end
 ORDER_wandillusion = 852274
 ORDER_absorb = 852529
@@ -5392,7 +5378,7 @@ function s__ItemStack_stackItems(oldItem, newItem)
 	charges_old = GetItemCharges(oldItem)
 	if (charges_old + charges_new) > max then
 		-- charges is too big, stack only partialy
-		SetItemCharges(newItem, max - charges_old)
+		SetItemCharges(newItem, charges_new - (max - charges_old))
 		SetItemCharges(oldItem, max)
 		return false
 	else
@@ -6434,9 +6420,11 @@ function s__Bag_setCurrentBag(u, whichBag)
 	if whichBag == s__Bag_getCurrentBag(u) then
 		return true
 	end
-	s__Bag_dropCurrentInventory(u)
-	s__Inventory_vectorPos[GetUnitUserData(u)] = whichBag
-	s__Bag_openInventory(u, whichBag)
+	Items.whileSwitchingBags(u, function()
+		s__Bag_dropCurrentInventory(u)
+		s__Inventory_vectorPos[GetUnitUserData(u)] = whichBag
+		s__Bag_openInventory(u, whichBag)
+	end)
 	return true
 end
 
@@ -14193,17 +14181,6 @@ do
 		end
 	end
 
-	local function bindItem(it, owner)
-		local key = GetHandleId(it)
-		SaveBoolean(udg_IB_Hashtable, key, 0, true)
-		SavePlayerHandle(udg_IB_Hashtable, key, 1, owner)
-	end
-
-	local function isBoundTo(it, owner)
-		local key = GetHandleId(it)
-		return HaveSavedBoolean(udg_IB_Hashtable, key, 0) and LoadPlayerHandle(udg_IB_Hashtable, key, 1) == owner
-	end
-
 	local function pushItem(values, it)
 		local index = it ~= nil and itemIndex[GetItemTypeId(it)] or nil
 		if index == nil then
@@ -14238,7 +14215,7 @@ do
 			local it = UnitItemInSlot(hero, slot)
 			pushItem(values, it)
 			if it ~= nil then
-				bindItem(it, p)
+				Items.bind(it, p)
 			end
 		end
 		if pet ~= nil then
@@ -14249,7 +14226,7 @@ do
 				local it = pet ~= nil and s__Bag_getItem(pet, bag, slot) or nil
 				pushItem(values, it)
 				if it ~= nil then
-					bindItem(it, p)
+					Items.bind(it, p)
 				end
 			end
 		end
@@ -14326,7 +14303,7 @@ do
 				if item.charges > 0 then
 					SetItemCharges(it, item.charges)
 				end
-				bindItem(it, owner)
+				Items.bind(it, owner)
 			end
 		end
 	end
@@ -14350,7 +14327,7 @@ do
 		end)
 		DestroyGroup(owned)
 		EnumItemsInRect(GetPlayableMapRect(), nil, function()
-			if isBoundTo(GetEnumItem(), p) then
+			if Items.ownerOf(GetEnumItem()) == p then
 				RemoveItem(GetEnumItem())
 			end
 		end)
@@ -14817,20 +14794,11 @@ function InitTrig_IDInit()
 	TriggerAddAction(gg_trg_IDInit, Trig_IDInitActions)
 end
 
--- Trigger: GoldCoin
-function Trig_GoldCoinConditions()
-	return GetItemTypeId(GetManipulatedItem()) == FourCC("I029")
-end
-
-function Trig_GoldCoinActions()
-	SetPlayerStateBJ(GetOwningPlayer(GetManipulatingUnit()), PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(GetOwningPlayer(GetManipulatingUnit()), PLAYER_STATE_RESOURCE_GOLD) + (GetRandomInt(10, 15) + (GetUnitLevel(GetManipulatingUnit()) * 2)))
-end
-
-function InitTrig_GoldCoin()
-	gg_trg_GoldCoin = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_GoldCoin, EVENT_PLAYER_UNIT_PICKUP_ITEM)
-	TriggerAddCondition(gg_trg_GoldCoin, Condition(Trig_GoldCoinConditions))
-	TriggerAddAction(gg_trg_GoldCoin, Trig_GoldCoinActions)
+function GoldCoin_OnPickup(unit, item)
+	if GetItemTypeId(item) == FourCC("I029") then
+		local owner = GetOwningPlayer(unit)
+		SetPlayerStateBJ(owner, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(owner, PLAYER_STATE_RESOURCE_GOLD) + (GetRandomInt(10, 15) + (GetUnitLevel(unit) * 2)))
+	end
 end
 -- Trigger: Set Setup
 function Trig_Set_SetupFunc001A()
@@ -15009,10 +14977,9 @@ end
 --
 --///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 --This function adds a stack of an item set.
-function ISS_Add_Stack()
-	local u = nil
+function ISS_Add_Stack(u, itemTypeId)
 	local unitId = 0
-	local index = LoadInteger(udg_ISS_Hashtable, GetItemTypeId(GetManipulatedItem()), 0)
+	local index = LoadInteger(udg_ISS_Hashtable, itemTypeId, 0)
 	local level = 0
 	local abilityId = 0
 	local buffId = 0
@@ -15021,7 +14988,6 @@ function ISS_Add_Stack()
 	if index == 0 then
 		return false
 	end
-	u = GetManipulatingUnit()
 	unitId = GetHandleId(u)
 	level = LoadInteger(udg_ISS_Hashtable, unitId, index)
 	abilityId = LoadInteger(udg_ISS_Hashtable, index, (level * 2) + 1)
@@ -15048,10 +15014,9 @@ function ISS_Add_Stack()
 end
 
 --This function removes a stack of an item set.
-function ISS_Remove_Stack()
-	local u = nil
+function ISS_Remove_Stack(u, itemTypeId)
 	local unitId = 0
-	local index = LoadInteger(udg_ISS_Hashtable, GetItemTypeId(GetManipulatedItem()), 0)
+	local index = LoadInteger(udg_ISS_Hashtable, itemTypeId, 0)
 	local level = 0
 	local abilityId = 0
 	local buffId = 0
@@ -15060,7 +15025,6 @@ function ISS_Remove_Stack()
 	if index == 0 then
 		return false
 	end
-	u = GetManipulatingUnit()
 	unitId = GetHandleId(u)
 	level = LoadInteger(udg_ISS_Hashtable, unitId, index) - 1
 	abilityId = LoadInteger(udg_ISS_Hashtable, index, (level * 2) + 1)
@@ -15126,20 +15090,7 @@ end
 --///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 --This is the initial function.
 function InitTrig_ISS_System()
-	local t1 = CreateTrigger()
-	local t2 = CreateTrigger()
-	local index = 0
-	local p = nil
 	udg_ISS_Param_Index = 0
-	TriggerAddCondition(t1, Filter(ISS_Add_Stack))
-	TriggerAddCondition(t2, Filter(ISS_Remove_Stack))
-	while true do
-		if index == bj_MAX_PLAYER_SLOTS then break end
-		p = Player(index)
-		TriggerRegisterPlayerUnitEvent(t1, p, EVENT_PLAYER_UNIT_PICKUP_ITEM, nil)
-		TriggerRegisterPlayerUnitEvent(t2, p, EVENT_PLAYER_UNIT_DROP_ITEM, nil)
-		index = index + 1
-	end
 	udg_ISS_Trigger_Create_Set = CreateTrigger()
 	TriggerAddCondition(udg_ISS_Trigger_Create_Set, Filter(ISS_Create_Set))
 	TriggerAddAction(udg_ISS_Trigger_Create_Set, ISS_Create_Set)
@@ -15286,7 +15237,6 @@ function Trig_Bound_SetupActions()
 	udg_IB_WarningMessage = "This item *bound* to: "
 	-- END OF MISC CONFIGURABLES
 	-- ----------
-	udg_IB_Hashtable = InitHashtable()
 	udg_PlayerColor[1] = "|CFFFF0303"
 	udg_PlayerColor[2] = "|CFF0042FF"
 	udg_PlayerColor[3] = "|CFF1CB619"
@@ -15306,394 +15256,6 @@ function InitTrig_Bound_Setup()
 	TriggerAddAction(gg_trg_Bound_Setup, Trig_Bound_SetupActions)
 end
 
--- Trigger: Bound onPickup
-function Trig_Bound_onPickupActions()
-	udg_IB_Item = GetManipulatedItem()
-	udg_IB_Key = GetHandleId(udg_IB_Item)
-	if HaveSavedBoolean(udg_IB_Hashtable, udg_IB_Key, 0) then
-		udg_IB_PlayerOwned = LoadPlayerHandle(udg_IB_Hashtable, udg_IB_Key, 1)
-		if GetTriggerPlayer() == udg_IB_PlayerOwned then
-		else
-			udg_TempPlayerGroup = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-			UnitRemoveItemSwapped(udg_IB_Item, GetTriggerUnit())
-			CreateTextTagUnitBJ((udg_MessageColor .. udg_IB_WarningMessage) .. (udg_PlayerColor[GetConvertedPlayerId(udg_IB_PlayerOwned)] .. (GetPlayerName(udg_IB_PlayerOwned) .. "|r")), GetTriggerUnit(), 0, 10, 100.00, 100, 100.00, 0)
-			udg_TempFloatingText = GetLastCreatedTextTag()
-			SetTextTagVelocityBJ(udg_TempFloatingText, udg_IB_FloatingTextSpeed, GetRandomDirectionDeg())
-			SetTextTagPermanent(udg_TempFloatingText, false)
-			SetTextTagLifespan(udg_TempFloatingText, udg_IB_FloatingTextLifeTime)
-			SetTextTagFadepoint(udg_TempFloatingText, udg_IB_FloatingTextLifeTimeFade)
-			DestroyForce(udg_TempPlayerGroup)
-		end
-	end
-end
-
-function InitTrig_Bound_onPickup()
-	gg_trg_Bound_onPickup = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Bound_onPickup, EVENT_PLAYER_UNIT_PICKUP_ITEM)
-	TriggerAddAction(gg_trg_Bound_onPickup, Trig_Bound_onPickupActions)
-end
-
--- Trigger: Bound onShopBuy
-function Trig_Bound_onShopBuyActions()
-	udg_IB_Item = GetSoldItem()
-	udg_IB_Key = GetHandleId(udg_IB_Item)
-	udg_IB_IsOwned = true
-	udg_IB_PlayerOwned = GetOwningPlayer(GetBuyingUnit())
-	SaveBoolean(udg_IB_Hashtable, udg_IB_Key, 0, udg_IB_IsOwned)
-	SavePlayerHandle(udg_IB_Hashtable, udg_IB_Key, 1, udg_IB_PlayerOwned)
-end
-
-function InitTrig_Bound_onShopBuy()
-	gg_trg_Bound_onShopBuy = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Bound_onShopBuy, EVENT_PLAYER_UNIT_SELL_ITEM)
-	TriggerAddAction(gg_trg_Bound_onShopBuy, Trig_Bound_onShopBuyActions)
-end
-
--- Trigger: Item Lvl
-function Trig_Item_LvlActions()
-	udg_ItemLevel = R2I(GetItemLifeBJ(GetManipulatedItem()))
-	if GetHeroLevel(GetTriggerUnit()) >= udg_ItemLevel then
-	else
-		udg_TempPlayerGroup = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-		UnitRemoveItemSwapped(GetManipulatedItem(), GetTriggerUnit())
-		CreateTextTagUnitBJ((udg_MessageColor .. "Required Level: ") .. ("|cFFD70000" .. I2S(udg_ItemLevel)), GetTriggerUnit(), 0, 10, 100.00, 100, 100.00, 0)
-		udg_TempFloatingText = GetLastCreatedTextTag()
-		SetTextTagVelocityBJ(udg_TempFloatingText, udg_IB_FloatingTextSpeed, GetRandomDirectionDeg())
-		SetTextTagPermanent(udg_TempFloatingText, false)
-		SetTextTagLifespan(udg_TempFloatingText, udg_IB_FloatingTextLifeTime)
-		SetTextTagFadepoint(udg_TempFloatingText, udg_IB_FloatingTextLifeTimeFade)
-		DestroyForce(udg_TempPlayerGroup)
-	end
-end
-
-function InitTrig_Item_Lvl()
-	gg_trg_Item_Lvl = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Item_Lvl, EVENT_PLAYER_UNIT_PICKUP_ITEM)
-	TriggerAddAction(gg_trg_Item_Lvl, Trig_Item_LvlActions)
-end
-
--- Trigger: Items Classes
---
--- 0 уровень предмета, постоянные - шлем
---  1 уровень предмета, постоянные - броня
---  2 уровень предмета, постоянные - сапоги
---  0 уровень предмета, имеющие заряды - плащ/крылья
---  1 уровень предмета, имеющие заряды - одноручное оружие (правая рука)
---  2 уровень предмета, имеющие заряды - щит (левая рука)
---  3 уровень предмета, имеющие заряды - двуручное оружие
---  0 уровень предмета, усиливающие - перчатки
---  1 уровень предмета, усиливающие - кольцо
---  2 уровень предмета, усиливающие - амулет
---  3 уровень предмета, усиливающие - пояс
-function Trig_Items_ClassesConditions()
-	return GetManipulatingUnit() == udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetManipulatingUnit()))]
-end
-
-function Trig_Items_ClassesActions()
-	udg_Items_Integer_1 = 0
-	udg_Items_Integer_2 = 0
-	udg_Items_Integer_3 = 0
-	udg_Items_Variable_1 = 1
-	udg_Items_Variable_2 = 1
-	udg_Items_Variable_3 = 1
-	if (GetItemLevel(GetManipulatedItem()) == 0) and (GetItemType(GetManipulatedItem()) == ITEM_TYPE_PERMANENT) then
-		bj_forLoopAIndex = 1
-		bj_forLoopAIndexEnd = 6
-		while true do
-			if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-			if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == 0) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == ITEM_TYPE_PERMANENT) then
-				udg_Items_Integer_1 = udg_Items_Integer_1 + 1
-			end
-			udg_Items_Variable_1 = udg_Items_Variable_1 + 1
-			bj_forLoopAIndex = bj_forLoopAIndex + 1
-		end
-		if udg_Items_Integer_1 >= 2 then
-			UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-			DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2774")
-		end
-	else
-		if (GetItemLevel(GetManipulatedItem()) == 1) and (GetItemType(GetManipulatedItem()) == ITEM_TYPE_PERMANENT) then
-			bj_forLoopAIndex = 1
-			bj_forLoopAIndexEnd = 6
-			while true do
-				if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-				if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == 1) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == ITEM_TYPE_PERMANENT) then
-					udg_Items_Integer_1 = udg_Items_Integer_1 + 1
-				end
-				udg_Items_Variable_1 = udg_Items_Variable_1 + 1
-				bj_forLoopAIndex = bj_forLoopAIndex + 1
-			end
-			if udg_Items_Integer_1 >= 2 then
-				UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-				DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2773")
-			end
-		else
-			if (GetItemLevel(GetManipulatedItem()) == 2) and (GetItemType(GetManipulatedItem()) == ITEM_TYPE_PERMANENT) then
-				bj_forLoopAIndex = 1
-				bj_forLoopAIndexEnd = 6
-				while true do
-					if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-					if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == 2) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == ITEM_TYPE_PERMANENT) then
-						udg_Items_Integer_1 = udg_Items_Integer_1 + 1
-					end
-					udg_Items_Variable_1 = udg_Items_Variable_1 + 1
-					bj_forLoopAIndex = bj_forLoopAIndex + 1
-				end
-				if udg_Items_Integer_1 >= 2 then
-					UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-					DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2772")
-				end
-			else
-				if (GetItemLevel(GetManipulatedItem()) == 1) and (GetItemType(GetManipulatedItem()) == ITEM_TYPE_CHARGED) then
-					bj_forLoopAIndex = 1
-					bj_forLoopAIndexEnd = 6
-					while true do
-						if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-						if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == 1) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == ITEM_TYPE_CHARGED) then
-							udg_Items_Integer_1 = udg_Items_Integer_1 + 1
-						end
-						udg_Items_Variable_1 = udg_Items_Variable_1 + 1
-						if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_2)) == 3) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_2)) == ITEM_TYPE_CHARGED) then
-							udg_Items_Integer_2 = udg_Items_Integer_2 + 1
-						end
-						udg_Items_Variable_2 = udg_Items_Variable_2 + 1
-						if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_3)) == 2) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_3)) == ITEM_TYPE_CHARGED) then
-							udg_Items_Integer_3 = udg_Items_Integer_3 + 1
-						end
-						udg_Items_Variable_3 = udg_Items_Variable_3 + 1
-						bj_forLoopAIndex = bj_forLoopAIndex + 1
-					end
-					if udg_Items_Integer_1 >= 3 then
-						UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-						DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2771")
-					else
-						if udg_Items_Integer_2 >= 1 then
-							UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-							DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2770")
-						else
-							if (udg_Items_Integer_1 >= 2) and (udg_Items_Integer_3 >= 1) then
-								UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-								DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2769")
-							end
-						end
-					end
-				else
-					if (GetItemLevel(GetManipulatedItem()) == 3) and (GetItemType(GetManipulatedItem()) == ITEM_TYPE_CHARGED) then
-						bj_forLoopAIndex = 1
-						bj_forLoopAIndexEnd = 6
-						while true do
-							if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-							if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == 3) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == ITEM_TYPE_CHARGED) then
-								udg_Items_Integer_1 = udg_Items_Integer_1 + 1
-							end
-							udg_Items_Variable_1 = udg_Items_Variable_1 + 1
-							if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_2)) == 1) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_2)) == ITEM_TYPE_CHARGED) then
-								udg_Items_Integer_2 = udg_Items_Integer_2 + 1
-							end
-							udg_Items_Variable_2 = udg_Items_Variable_2 + 1
-							if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_3)) == 2) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_3)) == ITEM_TYPE_CHARGED) then
-								udg_Items_Integer_3 = udg_Items_Integer_3 + 1
-							end
-							udg_Items_Variable_3 = udg_Items_Variable_3 + 1
-							bj_forLoopAIndex = bj_forLoopAIndex + 1
-						end
-						if udg_Items_Integer_1 >= 2 then
-							UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-							DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2768")
-						else
-							if udg_Items_Integer_2 >= 1 then
-								UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-								DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2767")
-							else
-								if udg_Items_Integer_3 >= 1 then
-									UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-									DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2766")
-								end
-							end
-						end
-					else
-						if (GetItemLevel(GetManipulatedItem()) == 2) and (GetItemType(GetManipulatedItem()) == ITEM_TYPE_CHARGED) then
-							bj_forLoopAIndex = 1
-							bj_forLoopAIndexEnd = 6
-							while true do
-								if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-								if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == 2) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == ITEM_TYPE_CHARGED) then
-									udg_Items_Integer_1 = udg_Items_Integer_1 + 1
-								end
-								udg_Items_Variable_1 = udg_Items_Variable_1 + 1
-								if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_2)) == 1) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_2)) == ITEM_TYPE_CHARGED) then
-									udg_Items_Integer_2 = udg_Items_Integer_2 + 1
-								end
-								udg_Items_Variable_2 = udg_Items_Variable_2 + 1
-								if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_3)) == 3) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_3)) == ITEM_TYPE_CHARGED) then
-									udg_Items_Integer_3 = udg_Items_Integer_3 + 1
-								end
-								udg_Items_Variable_3 = udg_Items_Variable_3 + 1
-								bj_forLoopAIndex = bj_forLoopAIndex + 1
-							end
-							if udg_Items_Integer_1 >= 2 then
-								UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-								DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2765")
-							else
-								if udg_Items_Integer_2 >= 2 then
-									UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-									DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2764")
-								else
-									if udg_Items_Integer_3 >= 1 then
-										UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-										DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2763")
-									end
-								end
-							end
-						else
-							if (GetItemLevel(GetManipulatedItem()) == 0) and (GetItemType(GetManipulatedItem()) == ITEM_TYPE_POWERUP) then
-								bj_forLoopAIndex = 1
-								bj_forLoopAIndexEnd = 6
-								while true do
-									if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-									if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == 0) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == ITEM_TYPE_POWERUP) then
-										udg_Items_Integer_1 = udg_Items_Integer_1 + 1
-									end
-									udg_Items_Variable_1 = udg_Items_Variable_1 + 1
-									bj_forLoopAIndex = bj_forLoopAIndex + 1
-								end
-								if udg_Items_Integer_1 >= 2 then
-									UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-									DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2762")
-								end
-							else
-								if (GetItemLevel(GetManipulatedItem()) == 1) and (GetItemType(GetManipulatedItem()) == ITEM_TYPE_POWERUP) then
-									bj_forLoopAIndex = 1
-									bj_forLoopAIndexEnd = 6
-									while true do
-										if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-										if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == 1) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == ITEM_TYPE_POWERUP) then
-											udg_Items_Integer_1 = udg_Items_Integer_1 + 1
-										end
-										udg_Items_Variable_1 = udg_Items_Variable_1 + 1
-										bj_forLoopAIndex = bj_forLoopAIndex + 1
-									end
-									if udg_Items_Integer_1 >= 3 then
-										UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-										DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2761")
-									end
-								else
-									if (GetItemLevel(GetManipulatedItem()) == 2) and (GetItemType(GetManipulatedItem()) == ITEM_TYPE_POWERUP) then
-										bj_forLoopAIndex = 1
-										bj_forLoopAIndexEnd = 6
-										while true do
-											if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-											if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == 2) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == ITEM_TYPE_POWERUP) then
-												udg_Items_Integer_1 = udg_Items_Integer_1 + 1
-											end
-											udg_Items_Variable_1 = udg_Items_Variable_1 + 1
-											bj_forLoopAIndex = bj_forLoopAIndex + 1
-										end
-										if udg_Items_Integer_1 >= 2 then
-											UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-											DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2760")
-										end
-									else
-										if (GetItemLevel(GetManipulatedItem()) == 3) and (GetItemType(GetManipulatedItem()) == ITEM_TYPE_POWERUP) then
-											bj_forLoopAIndex = 1
-											bj_forLoopAIndexEnd = 6
-											while true do
-												if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-												if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == 3) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == ITEM_TYPE_POWERUP) then
-													udg_Items_Integer_1 = udg_Items_Integer_1 + 1
-												end
-												udg_Items_Variable_1 = udg_Items_Variable_1 + 1
-												bj_forLoopAIndex = bj_forLoopAIndex + 1
-											end
-											if udg_Items_Integer_1 >= 2 then
-												UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-												DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2759")
-											end
-										else
-											if (GetItemLevel(GetManipulatedItem()) == 0) and (GetItemType(GetManipulatedItem()) == ITEM_TYPE_CHARGED) then
-												bj_forLoopAIndex = 1
-												bj_forLoopAIndexEnd = 6
-												while true do
-													if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-													if (GetItemLevel(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == 0) and (GetItemType(UnitItemInSlotBJ(GetManipulatingUnit(), udg_Items_Variable_1)) == ITEM_TYPE_CHARGED) then
-														udg_Items_Integer_1 = udg_Items_Integer_1 + 1
-													end
-													udg_Items_Variable_1 = udg_Items_Variable_1 + 1
-													bj_forLoopAIndex = bj_forLoopAIndex + 1
-												end
-												if udg_Items_Integer_1 >= 2 then
-													UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-													DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetManipulatingUnit())), 5.00, "TRIGSTR_2758")
-												end
-											end
-										end
-									end
-								end
-							end
-						end
-					end
-				end
-			end
-		end
-	end
-end
-
-function InitTrig_Items_Classes()
-	gg_trg_Items_Classes = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Items_Classes, EVENT_PLAYER_UNIT_PICKUP_ITEM)
-	TriggerAddCondition(gg_trg_Items_Classes, Condition(Trig_Items_ClassesConditions))
-	TriggerAddAction(gg_trg_Items_Classes, Trig_Items_ClassesActions)
-end
-
--- Trigger: Items Hero Classes
-function Trig_Items_Hero_ClassesActions()
-	udg_ItemHeroClassCount = 1
-	-- -------------------------
-	-- Новичок
-	udg_ItemHero[1] = FourCC("H00G")
-	udg_ItemHeroName[1] = "Druid"
-	udg_ItemHeroClass[1] = FourCC("I013")
-	-- -------------------------
-	-- -------------------------
-	-- -------------------------
-end
-
-function InitTrig_Items_Hero_Classes()
-	gg_trg_Items_Hero_Classes = CreateTrigger()
-	TriggerAddAction(gg_trg_Items_Hero_Classes, Trig_Items_Hero_ClassesActions)
-end
-
--- Trigger: Items Hero Classes Get
-function Trig_Items_Hero_Classes_GetConditions()
-	return GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002")
-end
-
-function Trig_Items_Hero_Classes_GetFunc002Func001Func001Func001001001()
-	return GetFilterPlayer() == GetOwningPlayer(GetTriggerUnit())
-end
-
-function Trig_Items_Hero_Classes_GetActions()
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = udg_ItemHeroClassCount
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if GetItemTypeId(GetManipulatedItem()) == udg_ItemHeroClass[GetForLoopIndexA()] then
-			if GetUnitTypeId(GetManipulatingUnit()) == udg_ItemHero[GetForLoopIndexA()] then
-			else
-				DisplayTextToForce(YDWEGetPlayersMatchingNull(Condition(Trig_Items_Hero_Classes_GetFunc002Func001Func001Func001001001)), "This item can only be equipped by " .. ("|cffffcc00" .. udg_ItemHeroName[1]))
-				UnitRemoveItemSwapped(GetManipulatedItem(), GetManipulatingUnit())
-			end
-		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
-	end
-end
-
-function InitTrig_Items_Hero_Classes_Get()
-	gg_trg_Items_Hero_Classes_Get = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Items_Hero_Classes_Get, EVENT_PLAYER_UNIT_PICKUP_ITEM)
-	TriggerAddCondition(gg_trg_Items_Hero_Classes_Get, Condition(Trig_Items_Hero_Classes_GetConditions))
-	TriggerAddAction(gg_trg_Items_Hero_Classes_Get, Trig_Items_Hero_Classes_GetActions)
-end
 -- Trigger: SP_Init
 function Trig_SP_InitActions()
 	-- --------------------
@@ -15716,64 +15278,13 @@ function InitTrig_SP_Init()
 	TriggerAddAction(gg_trg_SP_Init, Trig_SP_InitActions)
 end
 
--- Trigger: onSpellPower
-function Trig_onSpellPowerConditions()
-	return LoadReal(YDHT, GetItemTypeId(GetManipulatedItem()), 0x7A49924C) > 0.00
-end
-
-function Trig_onSpellPowerActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, GetTriggerUnit())
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x90EDB6CF, GetItemTypeId(GetManipulatedItem()))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xF8123A9D, LoadReal(YDHT, LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x90EDB6CF), 0x7A49924C))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x89BBA915, LoadReal(YDHT, GetHandleId(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)), 0x7A49924C))
-	if (EVENT_PLAYER_UNIT_PICKUP_ITEM == GetTriggerEventId()) == true then
-		SaveReal(YDHT, GetHandleId(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)), 0x7A49924C, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x89BBA915) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xF8123A9D))
-	else
-		SaveReal(YDHT, GetHandleId(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)), 0x7A49924C, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x89BBA915) - LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xF8123A9D))
+function SpellPower_OnItem(unit, itemTypeId, sign)
+	for _, key in ipairs({0x7A49924C, 0x8AD50ED0}) do
+		local value = LoadReal(YDHT, itemTypeId, key)
+		if value > 0.00 then
+			SaveReal(YDHT, GetHandleId(unit), key, LoadReal(YDHT, GetHandleId(unit), key) + sign * value)
+		end
 	end
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
-
-function InitTrig_onSpellPower()
-	gg_trg_onSpellPower = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_onSpellPower, EVENT_PLAYER_UNIT_PICKUP_ITEM)
-	TriggerRegisterAnyUnitEventBJ(gg_trg_onSpellPower, EVENT_PLAYER_UNIT_DROP_ITEM)
-	TriggerAddCondition(gg_trg_onSpellPower, Condition(Trig_onSpellPowerConditions))
-	TriggerAddAction(gg_trg_onSpellPower, Trig_onSpellPowerActions)
-end
-
--- Trigger: onHealPower
-function Trig_onHealPowerConditions()
-	return LoadReal(YDHT, GetItemTypeId(GetManipulatedItem()), 0x8AD50ED0) > 0.00
-end
-
-function Trig_onHealPowerActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, GetTriggerUnit())
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x90EDB6CF, GetItemTypeId(GetManipulatedItem()))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xF8123A9D, LoadReal(YDHT, LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x90EDB6CF), 0x8AD50ED0))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x89BBA915, LoadReal(YDHT, GetHandleId(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)), 0x8AD50ED0))
-	if (EVENT_PLAYER_UNIT_PICKUP_ITEM == GetTriggerEventId()) == true then
-		SaveReal(YDHT, GetHandleId(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)), 0x8AD50ED0, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x89BBA915) + LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xF8123A9D))
-	else
-		SaveReal(YDHT, GetHandleId(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)), 0x8AD50ED0, LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x89BBA915) - LoadReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xF8123A9D))
-	end
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
-
-function InitTrig_onHealPower()
-	gg_trg_onHealPower = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_onHealPower, EVENT_PLAYER_UNIT_PICKUP_ITEM)
-	TriggerRegisterAnyUnitEventBJ(gg_trg_onHealPower, EVENT_PLAYER_UNIT_DROP_ITEM)
-	TriggerAddCondition(gg_trg_onHealPower, Condition(Trig_onHealPowerConditions))
-	TriggerAddAction(gg_trg_onHealPower, Trig_onHealPowerActions)
 end
 -- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
 CreepRespawnSlot = {}
@@ -16278,6 +15789,329 @@ end
 --This system takes multiple items and combines them to make 1 item
 --It is advised that you do not touch ANYTHING below as it could cause SERIOUS instability with your map. 
 --You can remove this green text though.
+Items = {}
+
+do
+	local PET = FourCC("U002")
+	local GOLD = "|cffffcc00"
+	local SWEEP_PERIOD = 30.0
+
+	local EQUIPMENT_SLOTS = {
+		{slot = "helmet", itemType = ITEM_TYPE_PERMANENT, level = 0},
+		{slot = "chest", itemType = ITEM_TYPE_PERMANENT, level = 1},
+		{slot = "boots", itemType = ITEM_TYPE_PERMANENT, level = 2},
+		{slot = "cloak", itemType = ITEM_TYPE_CHARGED, level = 0},
+		{slot = "oneHand", itemType = ITEM_TYPE_CHARGED, level = 1},
+		{slot = "shield", itemType = ITEM_TYPE_CHARGED, level = 2},
+		{slot = "twoHand", itemType = ITEM_TYPE_CHARGED, level = 3},
+		{slot = "gloves", itemType = ITEM_TYPE_POWERUP, level = 0},
+		{slot = "ring", itemType = ITEM_TYPE_POWERUP, level = 1},
+		{slot = "amulet", itemType = ITEM_TYPE_POWERUP, level = 2},
+		{slot = "belt", itemType = ITEM_TYPE_POWERUP, level = 3},
+	}
+
+	-- Counts include the picked item; the first rule whose counts are all reached rejects it.
+	local EQUIPMENT_RULES = {
+		helmet = {{need = {{"helmet", 2}}, message = "TRIGSTR_2774"}},
+		chest = {{need = {{"chest", 2}}, message = "TRIGSTR_2773"}},
+		boots = {{need = {{"boots", 2}}, message = "TRIGSTR_2772"}},
+		cloak = {{need = {{"cloak", 2}}, message = "TRIGSTR_2758"}},
+		oneHand = {
+			{need = {{"oneHand", 3}}, message = "TRIGSTR_2771"},
+			{need = {{"twoHand", 1}}, message = "TRIGSTR_2770"},
+			{need = {{"oneHand", 2}, {"shield", 1}}, message = "TRIGSTR_2769"},
+		},
+		twoHand = {
+			{need = {{"twoHand", 2}}, message = "TRIGSTR_2768"},
+			{need = {{"oneHand", 1}}, message = "TRIGSTR_2767"},
+			{need = {{"shield", 1}}, message = "TRIGSTR_2766"},
+		},
+		shield = {
+			{need = {{"shield", 2}}, message = "TRIGSTR_2765"},
+			{need = {{"oneHand", 2}}, message = "TRIGSTR_2764"},
+			{need = {{"twoHand", 1}}, message = "TRIGSTR_2763"},
+		},
+		gloves = {{need = {{"gloves", 2}}, message = "TRIGSTR_2762"}},
+		ring = {{need = {{"ring", 3}}, message = "TRIGSTR_2761"}},
+		amulet = {{need = {{"amulet", 2}}, message = "TRIGSTR_2760"}},
+		belt = {{need = {{"belt", 2}}, message = "TRIGSTR_2759"}},
+	}
+
+	local HERO_ONLY_ITEMS = {
+		{item = "I013", hero = "H00G", heroName = "Druid"},
+	}
+
+	local heroOnly = nil
+	local boundTo = {}
+	local boundItems = {}
+	local countedBy = {}
+	local countedType = {}
+	local countedItems = {}
+	local switching = {}
+	local rejecting = {}
+	local changedHandlers = {}
+
+	local function heroOnlyItems()
+		if heroOnly == nil then
+			heroOnly = {}
+			for i = 1, #HERO_ONLY_ITEMS do
+				local entry = HERO_ONLY_ITEMS[i]
+				heroOnly[FourCC(entry.item)] = {hero = FourCC(entry.hero), heroName = entry.heroName}
+			end
+		end
+		return heroOnly
+	end
+
+	local function slotOf(item)
+		local itemType, level = GetItemType(item), GetItemLevel(item)
+		for i = 1, #EQUIPMENT_SLOTS do
+			local entry = EQUIPMENT_SLOTS[i]
+			if entry.level == level and entry.itemType == itemType then
+				return entry.slot
+			end
+		end
+		return nil
+	end
+
+	local function floatingText(unit, text)
+		local tag = CreateTextTagUnitBJ(text, unit, 0, 10, 100.00, 100, 100.00, 0)
+		SetTextTagVelocityBJ(tag, 32.00, GetRandomDirectionDeg())
+		SetTextTagPermanent(tag, false)
+		SetTextTagLifespan(tag, 3.00)
+		SetTextTagFadepoint(tag, 1.50)
+	end
+
+	local function reject(unit, item, show)
+		rejecting[item] = true
+		UnitRemoveItem(unit, item)
+		rejecting[item] = nil
+		show()
+	end
+
+	local function checkBound(unit, item)
+		local owner = boundTo[item]
+		if owner == nil or owner == GetOwningPlayer(unit) then
+			return true
+		end
+		reject(unit, item, function()
+			floatingText(unit, GOLD .. "This item *bound* to: " .. udg_PlayerColor[GetConvertedPlayerId(owner)] .. GetPlayerName(owner) .. "|r")
+		end)
+		return false
+	end
+
+	local function checkLevel(unit, item)
+		local required = R2I(GetWidgetLife(item))
+		if GetHeroLevel(unit) >= required then
+			return true
+		end
+		reject(unit, item, function()
+			floatingText(unit, GOLD .. "Required Level: |cFFD70000" .. I2S(required))
+		end)
+		return false
+	end
+
+	local function checkEquipmentSlots(unit, item)
+		local owner = GetOwningPlayer(unit)
+		if unit ~= udg_HeroPlayer[GetConvertedPlayerId(owner)] then
+			return true
+		end
+		local rules = EQUIPMENT_RULES[slotOf(item) or ""]
+		if rules == nil then
+			return true
+		end
+		local counts = {}
+		for i = 0, bj_MAX_INVENTORY - 1 do
+			local held = UnitItemInSlot(unit, i)
+			local slot = held ~= nil and slotOf(held) or nil
+			if slot ~= nil then
+				counts[slot] = (counts[slot] or 0) + 1
+			end
+		end
+		for i = 1, #rules do
+			local rule = rules[i]
+			local reached = true
+			for j = 1, #rule.need do
+				if (counts[rule.need[j][1]] or 0) < rule.need[j][2] then
+					reached = false
+				end
+			end
+			if reached then
+				reject(unit, item, function()
+					DisplayTimedTextToPlayer(owner, 0, 0, 5.00, rule.message)
+				end)
+				return false
+			end
+		end
+		return true
+	end
+
+	local function checkHeroClass(unit, item)
+		local entry = heroOnlyItems()[GetItemTypeId(item)]
+		if entry == nil or GetUnitTypeId(unit) == PET or GetUnitTypeId(unit) == entry.hero then
+			return true
+		end
+		reject(unit, item, function()
+			DisplayTextToPlayer(GetOwningPlayer(unit), 0, 0, "This item can only be equipped by " .. GOLD .. entry.heroName)
+		end)
+		return false
+	end
+
+	local VALIDATORS = {checkBound, checkLevel, checkEquipmentSlots, checkHeroClass}
+
+	local function notify(unit)
+		for i = 1, #changedHandlers do
+			SafeCall(changedHandlers[i], unit)
+		end
+	end
+
+	local function count(unit, item)
+		local typeId = GetItemTypeId(item)
+		countedBy[item] = unit
+		countedType[item] = typeId
+		local list = countedItems[unit]
+		if list == nil then
+			list = {}
+			countedItems[unit] = list
+		end
+		list[#list + 1] = item
+		ISS_Add_Stack(unit, typeId)
+		SpellPower_OnItem(unit, typeId, 1)
+	end
+
+	local function uncount(item)
+		local unit, typeId = countedBy[item], countedType[item]
+		countedBy[item] = nil
+		countedType[item] = nil
+		local list = countedItems[unit]
+		for i = #list, 1, -1 do
+			if list[i] == item then
+				table.remove(list, i)
+			end
+		end
+		if #list == 0 then
+			countedItems[unit] = nil
+		end
+		ISS_Remove_Stack(unit, typeId)
+		SpellPower_OnItem(unit, typeId, -1)
+	end
+
+	local function reconcile(unit)
+		local list = countedItems[unit]
+		if list ~= nil then
+			local snapshot = {table.unpack(list)}
+			for i = 1, #snapshot do
+				if not UnitHasItem(unit, snapshot[i]) then
+					uncount(snapshot[i])
+				end
+			end
+		end
+		for i = 0, bj_MAX_INVENTORY - 1 do
+			local item = UnitItemInSlot(unit, i)
+			if item ~= nil and countedBy[item] == nil then
+				count(unit, item)
+			end
+		end
+	end
+
+	local function onPickup(unit)
+		local item = GetManipulatedItem()
+		if switching[unit] ~= nil then
+			return
+		end
+		-- A charged item fully merged into a stack is already removed here; it still may complete a recipe.
+		if UnitHasItem(unit, item) then
+			for i = 1, #VALIDATORS do
+				if not VALIDATORS[i](unit, item) then
+					return
+				end
+			end
+		end
+		ItemRecipe__Pickup(unit)
+		GoldCoin_OnPickup(unit, item)
+		if UnitHasItem(unit, item) and countedBy[item] == nil then
+			count(unit, item)
+		end
+		notify(unit)
+	end
+
+	local function onDrop(unit)
+		local item = GetManipulatedItem()
+		if switching[unit] ~= nil or rejecting[item] then
+			return
+		end
+		if countedBy[item] == unit then
+			uncount(item)
+		end
+		notify(unit)
+	end
+
+	function Items.onChanged(handler)
+		assert(type(handler) == "function", "Items.onChanged: handler must be a function")
+		changedHandlers[#changedHandlers + 1] = handler
+	end
+
+	function Items.bind(item, owner)
+		if item == nil or owner == nil then
+			return
+		end
+		if boundTo[item] == nil then
+			boundItems[#boundItems + 1] = item
+		end
+		boundTo[item] = owner
+	end
+
+	function Items.ownerOf(item)
+		if item == nil then
+			return nil
+		end
+		return boundTo[item]
+	end
+
+	-- A removed item reads as type 0; holding it in boundItems keeps its handle id from being recycled meanwhile.
+	function Items.forgetRemoved()
+		local kept = 0
+		for i = 1, #boundItems do
+			local item = boundItems[i]
+			if GetItemTypeId(item) ~= 0 then
+				kept = kept + 1
+				boundItems[kept] = item
+			else
+				boundTo[item] = nil
+			end
+		end
+		for i = #boundItems, kept + 1, -1 do
+			boundItems[i] = nil
+		end
+		return kept
+	end
+
+	-- The Bag library drops and re-adds every item on a switch; only the derived item stats follow the open bag.
+	function Items.whileSwitchingBags(unit, fn)
+		switching[unit] = (switching[unit] or 0) + 1
+		local ok, err = pcall(fn)
+		switching[unit] = switching[unit] - 1
+		if switching[unit] == 0 then
+			switching[unit] = nil
+		end
+		if not ok then
+			error(err, 0)
+		end
+		if switching[unit] == nil then
+			reconcile(unit)
+			notify(unit)
+		end
+	end
+
+	function Items.init()
+		TimerStart(CreateTimer(), SWEEP_PERIOD, true, Items.forgetRemoved)
+	end
+
+	Events.onUnit(EVENT_PLAYER_UNIT_PICKUP_ITEM, onPickup)
+	Events.onUnit(EVENT_PLAYER_UNIT_DROP_ITEM, onDrop)
+	Events.onUnit(EVENT_PLAYER_UNIT_SELL_ITEM, function()
+		Items.bind(GetSoldItem(), GetOwningPlayer(GetBuyingUnit()))
+	end)
+end
 --But you may use a few functions within the system to your pleasing >:D
 -- Trigger: Teleport Init
 function Trig_Teleport_InitActions()
@@ -17678,7 +17512,6 @@ function InitCustomTriggers()
 	InitTrig_IDBInit()
 	InitTrig_IDSetup()
 	InitTrig_IDInit()
-	InitTrig_GoldCoin()
 	InitTrig_Set_Setup()
 	InitTrig_ISS_Initialization()
 	InitTrig_ISS_System()
@@ -17686,15 +17519,8 @@ function InitCustomTriggers()
 	InitTrig_Exp_Init()
 	InitTrig_Exp_onDie_Lisener()
 	InitTrig_Bound_Setup()
-	InitTrig_Bound_onPickup()
-	InitTrig_Bound_onShopBuy()
-	InitTrig_Item_Lvl()
-	InitTrig_Items_Classes()
-	InitTrig_Items_Hero_Classes()
-	InitTrig_Items_Hero_Classes_Get()
 	InitTrig_SP_Init()
-	InitTrig_onSpellPower()
-	InitTrig_onHealPower()
+	Items.init()
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()
 	InitTrig_Respmob_start_game_pleer()
@@ -17761,7 +17587,6 @@ function RunInitializationTriggers()
 	ConditionalTriggerExecute(gg_trg_ISS_Initialization)
 	ConditionalTriggerExecute(gg_trg_Exp_Init)
 	ConditionalTriggerExecute(gg_trg_Bound_Setup)
-	ConditionalTriggerExecute(gg_trg_Items_Hero_Classes)
 	ConditionalTriggerExecute(gg_trg_SP_Init)
 	ConditionalTriggerExecute(gg_trg_Respmob_start)
 	ConditionalTriggerExecute(gg_trg_Initialize_Recipes)
@@ -18040,7 +17865,6 @@ function main()
 	InitBlizzard()
 	ExecuteFunc("jasshelper__initstructs2429794140")
 	ExecuteFunc("Ascii__onInit")
-	ExecuteFunc("ItemRecipe__init")
 	ExecuteFunc("TimerUtils__init")
 	ExecuteFunc("YDTriggerSaveLoadSystem___Init")
 	ExecuteFunc("PK_MapInit")

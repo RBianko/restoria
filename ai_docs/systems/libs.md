@@ -180,15 +180,20 @@ unit the player selected (`PK_TestCommandsUnit[pid]`).
 - Bag API: `s__Bag_setBagAmount(u, n)` (creates bags 0..n, adds ability `A04Y`), `s__Bag_getCurrentBag`,
   `s__Bag_setCurrentBag(u, i)`, `s__Bag_getItem/removeItem/setItem`. Casting `A04Y` cycles bags.
   Pets get 2 bags at pick; save/load iterates bags via inlined Table loads.
+- A bag switch drops and re-adds every item with real drop/pickup events; `s__Bag_setCurrentBag` runs it inside
+  `Items.whileSwitchingBags` so the item dispatcher ignores them (`systems/game_systems.md`, "Bags").
+- Partial stacking (`s__ItemStack_stackItems`) used to set the new item to `max - old` charges instead of the remainder,
+  creating charges (3 + 3 with limit 5 gave 5 + 2); fixed in block 4 (`items_stacking_limits`).
 - `Inventory__pickup_enabled_p / drop_enabled_p / order_enabled_p` are re-entrancy switches; set them
   false around scripted `UnitAddItem`/`UnitRemoveItem`.
 
 ### TimerUtils, PlayerUtils, ItemRecipe, OrderType
 - `NewTimerEx(data)` / `ReleaseTimer(t)` / `GetTimerData(t)`; data in `TimerUtils__ht[0][handleId]`.
 - PlayerUtils builds `FORCE_PLAYING` and the `s__User_*` linked list for players 0..11; unused by map code.
-- ItemRecipe: on every pickup, scans `udg_Recipe_ItemType_1..6[i]` / `udg_Recipe_ItemAmount_1..6[i]`
-  until `udg_Recipe_ItemAmount_1[i] == 0`; on match removes ingredients, creates `udg_Recipe_ItemMade[i]`
-  and marks it owned in `udg_IB_Hashtable` (key 0 = owned, 1 = player).
+- ItemRecipe: `ItemRecipe__Pickup(unit)`, called by the `Items` dispatcher after validation, scans
+  `udg_Recipe_ItemType_1..6[i]` / `udg_Recipe_ItemAmount_1..6[i]` until `udg_Recipe_ItemAmount_1[i] == 0`; on match
+  removes ingredients, creates `udg_Recipe_ItemMade[i]` in a local, binds it to the crafter (`Items.bind`) and adds it.
+  It no longer has a trigger of its own (`ItemRecipe__init` removed).
 - OrderType: `s__OrderType_Data[orderId - 851900]` classifies orders; FullInventory ignores INSTANT
   orders and treats QUEUE specially.
 
@@ -215,6 +220,7 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | `BlzGetUnitBaseDamage` includes the primary attribute bonus? | Yes (block 1): H001 object base 5 + STR 12 × 0.5 → 11; its attacks hit base + 1d3 + 200 (`ratc`) = 212–214. |
 | `BlzSetEventDamage` after a nested `UnitDamageTarget` inside a `DAMAGED` handler? | Applies to the outer hit (outer lost the set 33, inner its own 50). |
 | `BlzSetUnitIntegerField(u, UNIT_IF_DEFENSE_TYPE, n)` | Works; `n` follows the misc-data order (4 normal, 5 hero, 6 divine). |
+| Is an item the same Lua object everywhere? | Yes (block 4, `items_object_identity`): `rawequal(GetManipulatedItem(), it)` and `rawequal(UnitItemInSlot(u, 0), it)` for an item from `CreateItem`, so tables keyed by the item object work. Never use weak keys for them: an item lying on the ground has no other Lua reference. |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses

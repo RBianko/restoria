@@ -19,6 +19,7 @@ None known.
 - 10 of 12 profession triggers are disabled in the original as well.
 
 ## Fixed during the refactor
+- Items (block 4): one dispatcher replaces 10 pickup/drop triggers. Validation runs before craft, so a rejected item (bound to another player, level too high, slot taken, wrong hero) no longer completes a recipe, and only the first failing check shows its message. Bag switches no longer re-run validation, craft or gold coin. Partial charge stacking no longer creates charges (3 + 3 at limit 5 gave 5 + 2, now 5 + 1). Item binding is a Lua table keyed by the item object, swept of removed items, instead of a never-flushed hashtable keyed by handle id; a nested craft can no longer bind the wrong result through the shared `udg_IB_Item`.
 - Attack damage (`Stats.attackDamage`, block 1): only real attack-bonus abilities count (the old helper read `ABILITY_ILF_ATTACK_BONUS` from every ability: +6 from `AInv`, +606 with `ratc`), and the primary attribute is no longer added twice (`BlzGetUnitBaseDamage` already includes it). Mana Strike and `-atk` now match real attacks.
 - Damage engine (block 1): the PK/Bribe engine is replaced by `core/damage.lua`; it no longer depends on the damage printer's no-op trigger to boot, has no `antiRecursion` lock that could stay set, and no nil AOE group/timer.
 - Taro'zulag phase 1 fires at 90 % of max HP (`TaroZulag_Phase1Threshold`); the original 2900 was above the boss's 2515 max HP, so it never fired (owner decision 2026-11-28).

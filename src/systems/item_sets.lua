@@ -175,10 +175,9 @@ end
 --
 --///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 --This function adds a stack of an item set.
-function ISS_Add_Stack()
-	local u = nil
+function ISS_Add_Stack(u, itemTypeId)
 	local unitId = 0
-	local index = LoadInteger(udg_ISS_Hashtable, GetItemTypeId(GetManipulatedItem()), 0)
+	local index = LoadInteger(udg_ISS_Hashtable, itemTypeId, 0)
 	local level = 0
 	local abilityId = 0
 	local buffId = 0
@@ -187,7 +186,6 @@ function ISS_Add_Stack()
 	if index == 0 then
 		return false
 	end
-	u = GetManipulatingUnit()
 	unitId = GetHandleId(u)
 	level = LoadInteger(udg_ISS_Hashtable, unitId, index)
 	abilityId = LoadInteger(udg_ISS_Hashtable, index, (level * 2) + 1)
@@ -214,10 +212,9 @@ function ISS_Add_Stack()
 end
 
 --This function removes a stack of an item set.
-function ISS_Remove_Stack()
-	local u = nil
+function ISS_Remove_Stack(u, itemTypeId)
 	local unitId = 0
-	local index = LoadInteger(udg_ISS_Hashtable, GetItemTypeId(GetManipulatedItem()), 0)
+	local index = LoadInteger(udg_ISS_Hashtable, itemTypeId, 0)
 	local level = 0
 	local abilityId = 0
 	local buffId = 0
@@ -226,7 +223,6 @@ function ISS_Remove_Stack()
 	if index == 0 then
 		return false
 	end
-	u = GetManipulatingUnit()
 	unitId = GetHandleId(u)
 	level = LoadInteger(udg_ISS_Hashtable, unitId, index) - 1
 	abilityId = LoadInteger(udg_ISS_Hashtable, index, (level * 2) + 1)
@@ -292,20 +288,7 @@ end
 --///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 --This is the initial function.
 function InitTrig_ISS_System()
-	local t1 = CreateTrigger()
-	local t2 = CreateTrigger()
-	local index = 0
-	local p = nil
 	udg_ISS_Param_Index = 0
-	TriggerAddCondition(t1, Filter(ISS_Add_Stack))
-	TriggerAddCondition(t2, Filter(ISS_Remove_Stack))
-	while true do
-		if index == bj_MAX_PLAYER_SLOTS then break end
-		p = Player(index)
-		TriggerRegisterPlayerUnitEvent(t1, p, EVENT_PLAYER_UNIT_PICKUP_ITEM, nil)
-		TriggerRegisterPlayerUnitEvent(t2, p, EVENT_PLAYER_UNIT_DROP_ITEM, nil)
-		index = index + 1
-	end
 	udg_ISS_Trigger_Create_Set = CreateTrigger()
 	TriggerAddCondition(udg_ISS_Trigger_Create_Set, Filter(ISS_Create_Set))
 	TriggerAddAction(udg_ISS_Trigger_Create_Set, ISS_Create_Set)

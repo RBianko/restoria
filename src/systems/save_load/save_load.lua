@@ -38,17 +38,6 @@ do
 		end
 	end
 
-	local function bindItem(it, owner)
-		local key = GetHandleId(it)
-		SaveBoolean(udg_IB_Hashtable, key, 0, true)
-		SavePlayerHandle(udg_IB_Hashtable, key, 1, owner)
-	end
-
-	local function isBoundTo(it, owner)
-		local key = GetHandleId(it)
-		return HaveSavedBoolean(udg_IB_Hashtable, key, 0) and LoadPlayerHandle(udg_IB_Hashtable, key, 1) == owner
-	end
-
 	local function pushItem(values, it)
 		local index = it ~= nil and itemIndex[GetItemTypeId(it)] or nil
 		if index == nil then
@@ -83,7 +72,7 @@ do
 			local it = UnitItemInSlot(hero, slot)
 			pushItem(values, it)
 			if it ~= nil then
-				bindItem(it, p)
+				Items.bind(it, p)
 			end
 		end
 		if pet ~= nil then
@@ -94,7 +83,7 @@ do
 				local it = pet ~= nil and s__Bag_getItem(pet, bag, slot) or nil
 				pushItem(values, it)
 				if it ~= nil then
-					bindItem(it, p)
+					Items.bind(it, p)
 				end
 			end
 		end
@@ -171,7 +160,7 @@ do
 				if item.charges > 0 then
 					SetItemCharges(it, item.charges)
 				end
-				bindItem(it, owner)
+				Items.bind(it, owner)
 			end
 		end
 	end
@@ -195,7 +184,7 @@ do
 		end)
 		DestroyGroup(owned)
 		EnumItemsInRect(GetPlayableMapRect(), nil, function()
-			if isBoundTo(GetEnumItem(), p) then
+			if Items.ownerOf(GetEnumItem()) == p then
 				RemoveItem(GetEnumItem())
 			end
 		end)

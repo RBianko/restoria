@@ -97,8 +97,7 @@ function GetItemTypes(u)
 	t = nil
 end
 
-function ItemRecipe__Pickup()
-	local u = GetTriggerUnit()
+function ItemRecipe__Pickup(u)
 	local i = 0
 	local ii = 0
 	local iii = 0
@@ -153,24 +152,11 @@ function ItemRecipe__Pickup()
 			RemoveItemAmount(u, udg_Recipe_ItemType_4[i], udg_Recipe_ItemAmount_4[i])
 			RemoveItemAmount(u, udg_Recipe_ItemType_5[i], udg_Recipe_ItemAmount_5[i])
 			RemoveItemAmount(u, udg_Recipe_ItemType_6[i], udg_Recipe_ItemAmount_6[i])
-			udg_IB_Item = CreateItem(udg_Recipe_ItemMade[i], 0, 0)
-			UnitAddItem(u, udg_IB_Item)
+			local result = CreateItem(udg_Recipe_ItemMade[i], 0, 0)
+			Items.bind(result, GetOwningPlayer(u))
+			UnitAddItem(u, result)
 			DestroyEffect(AddSpecialEffectTarget(udg_Recipe_Effect, u, "origin"))
-			udg_IB_Key = GetHandleId(udg_IB_Item)
-			udg_IB_IsOwned = true
-			udg_IB_PlayerOwned = GetOwningPlayer(GetTriggerUnit())
-			SaveBoolean(udg_IB_Hashtable, udg_IB_Key, 0, udg_IB_IsOwned)
-			SavePlayerHandle(udg_IB_Hashtable, udg_IB_Key, 1, udg_IB_PlayerOwned)
 		end
 	end
 	u = nil
-end
-
-function ItemRecipe__init()
-	local t = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_PICKUP_ITEM)
-	-- Don't even be like "OH YOU HAVE A BJ!!!! 1/5"
-	-- This is a friendly bj that only gets fired once :p
-	TriggerAddAction(t, ItemRecipe__Pickup)
-	t = nil
 end

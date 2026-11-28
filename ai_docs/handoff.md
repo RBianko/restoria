@@ -1,10 +1,10 @@
 # Handoff: status and next steps
 
-Last updated 2026-11-28, Windows session (roadmap block 1). Read this first, then `CLAUDE.md` and `architecture.md`.
+Last updated 2026-11-28, Windows session (roadmap block 4). Read this first, then `CLAUDE.md` and `architecture.md`.
 
 ## Where things stand
 - Branch `lua-convert` holds all the work; `main` still has the untouched original map plus the extracted `map/` folder. Merge `lua-convert` into `main` once a test build passes in game.
-- The map runs on Lua. Its logic lives in `src/` (95 modules), built into `map/war3map.lua` by `tools/build.py`.
+- The map runs on Lua. Its logic lives in `src/` (99 modules), built into `map/war3map.lua` by `tools/build.py`.
 - Every item of the first bug pass is fixed; see `backlog.md` ("Fixed during the refactor") for the list and the two open owner decisions.
 - None of the fixes after test build 5 have been verified in game yet. The macOS machine had no Warcraft III install, so all in-game testing was done by the owner on Windows from packaged `.w3x` files.
 - `DEV_MODE = true` in `src/core/config.lua`: PK test commands (`-g 5000`, `-ls 10`, `-r`, `-ci`, `-cu`, `-invul`, `-k`, `-testlist 1`…) and `-atk` are on for every player. Set it to `false` for public releases.
@@ -50,6 +50,7 @@ Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in th
 `ai_docs/roadmap.md` is the agreed plan (core systems rewrite before new content), one block per session. Start the next session there.
 - Block 0 (Foundation) done: new code follows `style.md` and uses `Events`, `Spells`, `Damage`, `Heal`, `Stats` from `src/core/`; engine facts are in `systems/libs.md` ("Lua runtime facts").
 - Block 1 (Damage) done: `core/damage.lua` replaced the PK damage engine (`Damage.deal/onBefore/onAfter`, `Damage.init()` from `main`), attack damage helpers live in `core/stats.lua`, the 5 damage spells are `Spells.register` handlers, the printer is a `Damage.onAfter` handler. Mana Strike damage dropped (attack damage overcount fixed). Last `--fast` run: 27/27 pass, no Lua errors. Next: block 2 (spell power and heal power), which needs 4a (item dispatcher) first.
+- Block 4 (Inventory, pickup pipeline, equipment, incl. 4a) done: `systems/items.lua` is the only pickup/drop owner (validate bound → level → slots → hero class, then craft and gold coin, then set stacks and spell/heal power, then `Items.onChanged`), binding is `Items.bind/ownerOf`, equipment rules are data tables, bag switches are suppressed (`Items.whileSwitchingBags`). Fixed: charge duplication on partial stacking. Last `--fast` run: 36/36 pass, no Lua errors. Next: block 2 (recompute spell/heal power from `Items.onChanged`), then 5 (craft) and 6 (sets).
 - In this PowerShell session Lua was not on PATH; prepend `$env:LOCALAPPDATA\Programs\Lua\bin` if `build.py` says `luac not found`. `autotest.py run` defaults to `--timeout 900`.
 
 ## Next steps (older list, superseded by the roadmap where they overlap)

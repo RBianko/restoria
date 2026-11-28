@@ -1,0 +1,215 @@
+local root = arg[1]
+
+function FourCC(s) return string.unpack(">I4", s) end
+function R2I(r) return math.floor(r) end
+function I2S(i) return tostring(i) end
+bj_MAX_INVENTORY = 6
+ITEM_TYPE_PERMANENT, ITEM_TYPE_CHARGED, ITEM_TYPE_POWERUP, ITEM_TYPE_MISCELLANEOUS = "permanent", "charged", "powerup", "misc"
+EVENT_PLAYER_UNIT_PICKUP_ITEM, EVENT_PLAYER_UNIT_DROP_ITEM, EVENT_PLAYER_UNIT_SELL_ITEM = "pickup", "drop", "sell"
+
+function SafeCall(f, ...) return f(...) end
+local handlers = {}
+Events = {onUnit = function(event, handler) handlers[event] = handler end}
+
+local log = {}
+local function record(text) log[#log + 1] = text end
+
+local players = {}
+for i = 1, 2 do players[i] = {id = i, name = "Player" .. i} end
+udg_HeroPlayer = {}
+udg_PlayerColor = {"|cR", "|cB"}
+function GetOwningPlayer(u) return u.owner end
+function GetConvertedPlayerId(p) return p.id end
+function GetPlayerName(p) return p.name end
+function GetUnitTypeId(u) return FourCC(u.type) end
+function GetHeroLevel(u) return u.level end
+
+local current = nil
+function GetManipulatedItem() return current end
+function GetItemTypeId(it) return it.removed and 0 or FourCC(it.code) end
+function GetItemType(it) return it.itemType end
+function GetItemLevel(it) return it.level or 0 end
+function GetWidgetLife(it) return it.life or 1 end
+function UnitItemInSlot(u, slot) return u.slots[slot + 1] end
+function UnitHasItem(u, it)
+	for i = 1, 6 do
+		if u.slots[i] == it then return true end
+	end
+	return false
+end
+
+local function fire(event, unit, item)
+	local previous = current
+	current = item
+	handlers[event](unit)
+	current = previous
+end
+
+local function take(u, it)
+	for i = 1, 6 do
+		if u.slots[i] == it then
+			u.slots[i] = nil
+			return true
+		end
+	end
+	return false
+end
+
+function UnitRemoveItem(u, it)
+	if take(u, it) then
+		fire("drop", u, it)
+	end
+end
+
+local function pickup(u, it)
+	for i = 1, 6 do
+		if u.slots[i] == nil then
+			u.slots[i] = it
+			break
+		end
+	end
+	fire("pickup", u, it)
+end
+
+function CreateTextTagUnitBJ(text) record("text:" .. text); return {} end
+function SetTextTagVelocityBJ() end
+function SetTextTagPermanent() end
+function SetTextTagLifespan() end
+function SetTextTagFadepoint() end
+function GetRandomDirectionDeg() return 0 end
+function DisplayTimedTextToPlayer(p, x, y, d, text) record("msg:" .. text) end
+function DisplayTextToPlayer(p, x, y, text) record("msg:" .. text) end
+
+local recipe = nil
+function ItemRecipe__Pickup(u) record("craft"); if recipe then recipe(u) end end
+function GoldCoin_OnPickup(u, it) record("gold") end
+function ISS_Add_Stack(u, typeId) record("set+" .. string.pack(">I4", typeId)) end
+function ISS_Remove_Stack(u, typeId) record("set-" .. string.pack(">I4", typeId)) end
+function SpellPower_OnItem(u, typeId, sign) record("sp" .. (sign > 0 and "+" or "-") .. string.pack(">I4", typeId)) end
+
+dofile(root .. "/src/systems/items.lua")
+Items.onChanged(function(u) record("changed:" .. u.type) end)
+
+local function unit(code, owner, level)
+	return {type = code, owner = owner, level = level or 10, slots = {}}
+end
+local function item(code, itemType, level, life)
+	return {code = code, itemType = itemType or ITEM_TYPE_MISCELLANEOUS, level = level, life = life}
+end
+local function expect(expected, label)
+	local got = table.concat(log, ",")
+	assert(got == expected, label .. "\n  expected: " .. expected .. "\n  got:      " .. got)
+	log = {}
+end
+
+local hero = unit("H001", players[1], 10)
+udg_HeroPlayer[1] = hero
+local pet = unit("U002", players[1], 15)
+
+local ring = item("I00A", ITEM_TYPE_POWERUP, 1, 5)
+pickup(hero, ring)
+expect("craft,gold,set+I00A,sp+I00A,changed:H001", "accepted pickup runs craft, then derived stats, then notifies")
+UnitRemoveItem(hero, ring)
+expect("set-I00A,sp-I00A,changed:H001", "drop undoes derived stats")
+
+local foreign = item("I00G", ITEM_TYPE_CHARGED, 1, 50)
+Items.bind(foreign, players[2])
+pickup(hero, foreign)
+expect("text:|cffffcc00This item *bound* to: |cBPlayer2|r", "bound check runs first and stops the chain")
+assert(not UnitHasItem(hero, foreign), "bound item dropped")
+Items.bind(foreign, players[1])
+pickup(hero, foreign)
+expect("text:|cffffcc00Required Level: |cFFD70000" .. "50", "own bound item passes, level check rejects")
+
+local rings = {item("I00A", ITEM_TYPE_POWERUP, 1, 5), item("I00C", ITEM_TYPE_POWERUP, 1, 5), item("I00D", ITEM_TYPE_POWERUP, 1, 5)}
+pickup(hero, rings[1])
+pickup(hero, rings[2])
+log = {}
+pickup(hero, rings[3])
+expect("msg:TRIGSTR_2761", "third ring rejected by the slot table")
+pickup(pet, rings[3])
+expect("craft,gold,set+I00D,sp+I00D,changed:U002", "pet ignores slot rules")
+UnitRemoveItem(pet, rings[3])
+UnitRemoveItem(hero, rings[1])
+UnitRemoveItem(hero, rings[2])
+log = {}
+
+local function slotCase(holding, picked, expected, label)
+	local h = unit("H001", players[1], 99)
+	udg_HeroPlayer[1] = h
+	for i = 1, #holding do
+		h.slots[i] = holding[i]
+	end
+	pickup(h, picked)
+	local got = log[1]
+	log = {}
+	assert(got == expected, label .. ": expected " .. tostring(expected) .. ", got " .. tostring(got))
+end
+local function oneHand() return item("I006", ITEM_TYPE_CHARGED, 1) end
+local function shield() return item("I009", ITEM_TYPE_CHARGED, 2) end
+local function twoHand() return item("I0TH", ITEM_TYPE_CHARGED, 3) end
+slotCase({oneHand(), oneHand()}, oneHand(), "msg:TRIGSTR_2771", "three one-hand")
+slotCase({twoHand()}, oneHand(), "msg:TRIGSTR_2770", "one-hand with two-hand")
+slotCase({oneHand(), shield()}, oneHand(), "msg:TRIGSTR_2769", "two one-hand and shield")
+slotCase({oneHand()}, oneHand(), "craft", "two one-hand allowed")
+slotCase({oneHand()}, twoHand(), "msg:TRIGSTR_2767", "two-hand with one-hand")
+slotCase({shield()}, twoHand(), "msg:TRIGSTR_2766", "two-hand with shield")
+slotCase({oneHand(), oneHand()}, shield(), "msg:TRIGSTR_2764", "shield with two one-hand")
+slotCase({twoHand()}, shield(), "msg:TRIGSTR_2763", "shield with two-hand")
+slotCase({item("I015", ITEM_TYPE_PERMANENT, 0)}, item("I00K", ITEM_TYPE_PERMANENT, 0), "msg:TRIGSTR_2774", "second helmet")
+slotCase({item("I014", ITEM_TYPE_POWERUP, 3)}, item("I014", ITEM_TYPE_POWERUP, 3), "msg:TRIGSTR_2759", "second belt")
+udg_HeroPlayer[1] = hero
+
+local amulet = item("I013", ITEM_TYPE_POWERUP, 2, 5)
+pickup(hero, amulet)
+expect("msg:This item can only be equipped by |cffffcc00Druid", "hero-only item rejected for another hero")
+local druid = unit("H00G", players[2], 20)
+pickup(druid, amulet)
+expect("craft,gold,set+I013,sp+I013,changed:H00G", "hero-only item accepted by its hero")
+UnitRemoveItem(druid, amulet)
+log = {}
+
+local ingredient = item("I01K")
+recipe = function(u)
+	UnitRemoveItem(u, ingredient)
+end
+pickup(hero, ingredient)
+recipe = nil
+expect("craft,changed:H001,gold,changed:H001", "item consumed by craft is never counted; its drop only notifies")
+
+local merged = item("I018")
+current = merged
+handlers.pickup(hero)
+current = nil
+expect("craft,gold,changed:H001", "stack-merged item skips validation and counting but still crafts")
+
+local carried = item("I02M", ITEM_TYPE_PERMANENT, 1, 1)
+local stored = item("I02N", ITEM_TYPE_PERMANENT, 2, 99)
+pickup(pet, carried)
+log = {}
+Items.whileSwitchingBags(pet, function()
+	UnitRemoveItem(pet, carried)
+	pickup(pet, stored)
+end)
+expect("set-I02M,sp-I02M,set+I02N,sp+I02N,changed:U002", "bag switch: no validation or craft, derived stats follow the open bag, one notification")
+local ok = pcall(Items.whileSwitchingBags, pet, function() error("boom") end)
+assert(not ok, "error inside a switch propagates")
+pickup(pet, item("I00A", ITEM_TYPE_POWERUP, 1, 5))
+assert(log[1] == "craft", "suppression ends after an error: " .. tostring(log[1]))
+log = {}
+
+local gone = item("I001")
+Items.bind(gone, players[1])
+local kept = Items.forgetRemoved()
+gone.removed = true
+assert(Items.forgetRemoved() == kept - 1, "removed item forgotten")
+assert(Items.ownerOf(gone) == nil, "binding cleared on removal")
+assert(Items.ownerOf(foreign) == players[1], "live binding kept")
+
+local shopItem = item("I00F")
+function GetSoldItem() return shopItem end
+function GetBuyingUnit() return druid end
+handlers.sell({type = "n000"})
+assert(Items.ownerOf(shopItem) == players[2], "shop purchase binds to the buyer")
+
+print("ITEMS_OK")

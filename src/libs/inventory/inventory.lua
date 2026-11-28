@@ -185,7 +185,7 @@ function s__ItemStack_stackItems(oldItem, newItem)
 	charges_old = GetItemCharges(oldItem)
 	if (charges_old + charges_new) > max then
 		-- charges is too big, stack only partialy
-		SetItemCharges(newItem, max - charges_old)
+		SetItemCharges(newItem, charges_new - (max - charges_old))
 		SetItemCharges(oldItem, max)
 		return false
 	else

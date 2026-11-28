@@ -114,15 +114,10 @@ do
 	end)
 
 	AT_Test("damage_attack_matches_stats", function()
-		local itemLevelRule = IsTriggerEnabled(gg_trg_Item_Lvl)
-		DisableTrigger(gg_trg_Item_Lvl)
 		local attacker = caster()
 		local item = CreateItem(FourCC("ratc"), GetUnitX(attacker), GetUnitY(attacker))
-		local added = UnitAddItem(attacker, item)
-		if itemLevelRule then
-			EnableTrigger(gg_trg_Item_Lvl)
-		end
-		AT_Check(added, "ratc not added")
+		AT_Check(UnitAddItem(attacker, item), "ratc not added")
+		AT_Check(UnitHasItem(attacker, item), "ratc rejected on pickup")
 		-- ratc carries AItx (+200 damage), AId0 (+100 armor), A02X (+300 life), A05D; only AItx is attack bonus.
 		AT_Equal(Stats.attackBonus(attacker), 200, "Stats.attackBonus with ratc")
 		local target = dummy(4, 0, 120)

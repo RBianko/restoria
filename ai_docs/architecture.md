@@ -17,7 +17,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | Undefined globals and dangling `ExecuteFunc("name")` against the WC3 API list in `tools/api/wc3_globals.txt` | `tools/lint.py` (run by build) |
 | Prove a pure refactor equivalent | `tools/compare_scripts.py old.lua new.lua` |
 | Map an in-game error line back to `src/` | `tools/where.py` |
-| Plain-Lua tests of engine-independent code (variable events, safe callbacks, core `Events`/`Spells` dispatch, `Damage` engine (handler order, amount changes, nesting, depth guard), save codec and save/load flow with mocked natives) | `python3 tools/test.py` |
+| Plain-Lua tests of engine-independent code (variable events, safe callbacks, core `Events`/`Spells` dispatch, `Damage` engine (handler order, amount changes, nesting, depth guard), `Items` dispatcher (validation order, slot rules, bag switch suppression, binding sweep), save codec and save/load flow with mocked natives) | `python3 tools/test.py` |
 
 ## Directory map (`src/`)
 | Path | Contents | Doc |
@@ -32,7 +32,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | `heroes/` | Hero pick, professions, respawn, pet, per-hero skills and spells | `systems/heroes.md` |
 | `quests/` | Quest framework setup, quests 1–11, secrets, Azus buff | `systems/quests_and_world.md` |
 | `bosses/` | Vulfern, Bernaoz, Taro'zulag, Amatista, Sovuh/Noaru, Ovo | `systems/bosses.md` |
-| `systems/` | Save/load, bag, item drops, item sets, exp/gold, equipment binding, spell power, creep respawn, craft, teleport, damage/heal text, skill leveling, vote kick | `systems/game_systems.md` |
+| `systems/` | `Items` (single item pickup/drop dispatcher, binding, equipment rules), save/load, bag, item drops, item sets, exp/gold, spell power, creep respawn, craft, teleport, damage/heal text, skill leveling, vote kick | `systems/game_systems.md` |
 | `main/` | `trigger_init.lua` (every `InitTrig_*` call and init-time triggers), player slots/teams, `main`, `config` | — |
 
 ## Startup order
@@ -40,8 +40,8 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 1. `CreateLibraryHandles()` — hashtables, groups, triggers the libraries need (never create them at file root).
 2. Camera bounds, environment, regions, destructables, items, preplaced units.
 3. `InitBlizzard()`.
-4. JassHelper struct init (`jasshelper__initstructs*`), then library initializers via `ExecuteFunc`: Ascii, ItemRecipe, TimerUtils, YDWE save/load system, `PK_MapInit`.
-5. `InitGlobals()`, `Events.init()` (creates the triggers for handlers queued so far), `Damage.init()` (damage engine), `InitAtkDebugCommand()`, `InitCustomTriggers()` (all `InitTrig_*`), `RunInitializationTriggers()`.
+4. JassHelper struct init (`jasshelper__initstructs*`), then library initializers via `ExecuteFunc`: Ascii, TimerUtils, YDWE save/load system, `PK_MapInit`.
+5. `InitGlobals()`, `Events.init()` (creates the triggers for handlers queued so far), `Damage.init()` (damage engine), `InitAtkDebugCommand()`, `InitCustomTriggers()` (all `InitTrig_*`, `Items.init()`), `RunInitializationTriggers()`.
 6. Zero-second timers: UnitDex indexes preplaced units, OrderType init, `PK_AfterStart`.
 
 Details and the struct `onInit` order: `systems/libs.md`, "Init sequence".
@@ -52,9 +52,10 @@ Details and the struct `onInit` order: `systems/libs.md`, "Init sequence".
 - Prefer plain Lua: locals, closures, tables keyed by handles. Do not extend the YDLOC pattern or add new `udg_` variables for Lua-only code.
 - Never iterate a table with `pairs` where the order affects game state (desync); use arrays and `ipairs`.
 - Never create handles at file root.
+- Items: react to inventory changes with `Items.onChanged(function(unit) end)` (after validation, craft and derived stats); bind with `Items.bind(item, player)`, read with `Items.ownerOf(item)`; a new equipment or hero-only rule is a row in `systems/items.lua`. Never add another pickup/drop trigger.
 - Damage: deal it with `Damage.deal`; react with `Damage.onBefore` (may change `event.amount`) / `Damage.onAfter`, which get `{source, target, amount, kind, isAttack, isSpell}` (`systems/libs.md`, "core/damage.lua").
 
 ## Lua-mode risks still in the code
-- `GetHandleId` values are recycled at garbage-collection time, which can differ between players; hashtables keyed by handle ids (YDLOC, Table, TimerUtils, item binding) can return stale data on one client (the autotest saw no reuse within 2 s, and map code cannot force a collection: `collectgarbage` is nil). Replace them system by system when rewriting.
+- `GetHandleId` values are recycled at garbage-collection time, which can differ between players; hashtables keyed by handle ids (YDLOC, Table, TimerUtils, item sets, spell power) can return stale data on one client (the autotest saw no reuse within 2 s, and map code cannot force a collection: `collectgarbage` is nil). Replace them system by system when rewriting.
 - 32-bit overflow assumptions in save/load checksums (to be rewritten).
 - `ExecuteFunc` only resolves global functions; keep its targets global.

@@ -1,6 +1,6 @@
 # Game systems (`src/systems/**`)
 
-Scope: bag, item_drop, item_sets, save_load, exp_gold, equipment, spell_power, creep_respawn
+Scope: items (pickup/drop dispatcher), bag, item_drop, item_sets, save_load, exp_gold, equipment, spell_power, creep_respawn
 (minus the three boss `Resp *` triggers), craft, teleport, damage_printer, heal_printer,
 skill_leveling, vote_kick. Libraries are documented separately; this file covers how systems use them.
 Original JASS: `source/triggers/<Name>.j`; CodeGen library: `source/custom/000_map_header.j`.
@@ -11,13 +11,14 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | File | GUI triggers | Entry |
 |---|---|---|
 | `bag.lua` | Inventory, Inventory Bags, Full Inventory Order, StackConfig, SplitConfig | Comment headers only. Logic is in `libs/inventory/*`; `InitTrig_*` are "Function not found" in `main/trigger_init.lua:166-170` |
-| `item_drop.lua` | Trophy, IDBSetup, IDBInit, IDSetup, IDInit, GoldCoin | unit death, item pickup |
-| `item_sets.lua` | Set Setup, ISS Initialization, ISS System | pickup/drop (Wietlol ISS 1.4) |
+| `items.lua` | (Lua) `Items` module | pickup/drop/shop sell via `Events.onUnit` |
+| `item_drop.lua` | Trophy, IDBSetup, IDBInit, IDSetup, IDInit; `GoldCoin_OnPickup` | unit death; called by `Items` |
+| `item_sets.lua` | Set Setup, ISS Initialization, ISS System | `ISS_Add_Stack/ISS_Remove_Stack(unit, itemTypeId)` called by `Items` (Wietlol ISS 1.4) |
 | `save_load/codegen.lua` | (library) `CodeGen_*` | called by triggers below |
 | `save_load/triggers.lua` | CodeGen Init, CodeGen Save, CodeGen Load | `-save`, `-load <code>` |
 | `exp_gold.lua` | Exp Init, Exp onDie Lisener | creep death |
-| `equipment.lua` | Bound Setup/onPickup/onShopBuy, Item Lvl, Items Classes, Items Hero Classes(+Get) | pickup, shop sell |
-| `spell_power.lua` | SP_Init, onSpellPower, onHealPower | pickup/drop |
+| `equipment.lua` | Bound Setup (text colors, `udg_PlayerColor`) | init |
+| `spell_power.lua` | SP_Init; `SpellPower_OnItem(unit, itemTypeId, sign)` | called by `Items` |
 | `creep_respawn.lua` | Respmob start/…/gametime, Resb RB Lisener | periodic 5 s, death |
 | `craft.lua` | Initialize Recipes, Recipe Engine (empty) | data for `libs/item_recipe.lua` |
 | `teleport.lua` | Teleport Init + 4×(dialog, move) | enter rect, dialog click |
@@ -27,30 +28,46 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `vote_kick.lua` | VKSetup, VKRefresh, VKCommands, VKEndKick | any chat starting with `-` |
 
 Init-time triggers run from `RunInitializationTriggers` (`main/trigger_init.lua:252-276`) in this order:
-IDBSetup, IDSetup, Set_Setup, ISS_Initialization, CodeGen_Init, Exp_Init, Bound_Setup, Items_Hero_Classes,
+IDBSetup, IDSetup, Set_Setup, ISS_Initialization, CodeGen_Init, Exp_Init, Bound_Setup,
 SP_Init, Respmob_start, Initialize_Recipes, Recipe_Engine (nil handle), Configuration, Heal_Configuration, VKSetup.
-Teleport Init runs on a 0.00 s timer. `ItemRecipe__init` runs from `main()` before `InitGlobals`.
+Teleport Init runs on a 0.00 s timer. `Items.init()` (binding sweep timer) runs from `InitCustomTriggers`.
 
-## Item pickup pipeline (all handlers on `EVENT_PLAYER_UNIT_PICKUP_ITEM`)
+## Item pickup pipeline (`items.lua`, block 4)
 
-Every one of these fires for every pickup, including `UnitAddItem` done by the bag library when it swaps bags
-(`libs/inventory/bag.lua:111-112`) and by `ItemRecipe__Pickup`. Triggers on one event fire in event registration
-order (verified in game, `systems/libs.md` "Lua runtime facts"), so the table is in firing order: struct `onInit`s
-first, then `ItemRecipe__init` from `main`, then `InitCustomTriggers` order.
+One dispatcher owns `EVENT_PLAYER_UNIT_PICKUP_ITEM` and `EVENT_PLAYER_UNIT_DROP_ITEM` (registered with `Events.onUnit`).
+The Inventory library's own pickup/drop handlers (`s__UnitInventory_onPickup/onDrop`: mirror into the open bag, stack charges)
+are registered earlier (struct `onInit`), so they run first; a charged item that fully merged into a stack is already removed
+when the dispatcher sees it.
 
-| Handler | Effect |
-|---|---|
-| `s__UnitInventory_onPickup` (`libs/inventory/inventory.lua`) | mirror into the open bag, stack charges |
-| `ItemRecipe__Pickup` (`libs/item_recipe.lua:100`) | combine recipes |
-| GoldCoin (`item_drop.lua:384`) | `I029` Gold Coin: +rand(10..15) + 2×unit level gold |
-| ISS `ISS_Add_Stack` (`item_sets.lua:178`) | +1 set stack for the unit |
-| Bound onPickup (`equipment.lua:42`) | item bound to another player → dropped + floating text |
-| Item Lvl (`equipment.lua:85`) | required level = **item life (HP)**; `GetHeroLevel < life` → dropped |
-| Items Classes (`equipment.lua:120`) | slot limits for the player's main hero (see Equipment) |
-| Items Hero Classes Get (`equipment.lua:407`) | class-locked items |
-| onSpellPower / onHealPower (`spell_power.lua`) | add item SP/HP to unit |
+Pickup, in order (a rejected item stops the chain: nothing later runs for it, and its drop is ignored):
 
-So a recipe consumes and creates items before the validation triggers (bound, level, class) see the pickup.
+| Step | What | Applies to |
+|---|---|---|
+| 1 bound | `Items.ownerOf(item)` is another player → dropped, floating text `This item *bound* to: <name>` | any unit |
+| 2 level | required hero level = item life (HP); `GetHeroLevel < life` → dropped, floating text `Required Level: N` | any unit (non-heroes have level 0) |
+| 3 slots | `EQUIPMENT_SLOTS` / `EQUIPMENT_RULES` tables (see Equipment) → dropped, `TRIGSTR_2758..2774` to the owner | only `udg_HeroPlayer[pid]` |
+| 4 hero class | `HERO_ONLY_ITEMS` (`I013` → `H00G` Druid) → dropped, `This item can only be equipped by Druid` to the owner | all but pets `U002` |
+| 5 craft | `ItemRecipe__Pickup(unit)` | any unit |
+| 6 gold coin | `GoldCoin_OnPickup`: `I029` gives rand(10..15) + 2 × unit level gold | any unit |
+| 7 derived | if the item is still held: `ISS_Add_Stack`, `SpellPower_OnItem(+1)` ("counted") | any unit |
+| 8 notify | `Items.onChanged` handlers | any unit |
+
+Steps 1–4 are skipped for an item that is no longer held (merged into a stack); craft still runs because charges changed.
+Drop: if the item was counted on this unit, `ISS_Remove_Stack` and `SpellPower_OnItem(-1)`, then notify. Counting is
+per item object, so an item consumed by a craft inside its own pickup, or a rejected item, is never subtracted without
+having been added.
+
+Shop purchase (`EVENT_PLAYER_UNIT_SELL_ITEM`) binds the sold item to the buyer.
+
+### Bags
+The pet gets 2 extra bags at pick/load (`s__Bag_setBagAmount(pet, 2)`); casting `A04Y` cycles them. A switch drops
+every carried item (`UnitRemoveItem` + hide) and re-adds the next bag's items (`UnitAddItem`), which fires real
+drop/pickup events. `s__Bag_setCurrentBag` wraps the switch in `Items.whileSwitchingBags(unit, fn)`:
+- the dispatcher ignores the unit's pickup/drop events during the switch: no validation, craft or gold coin;
+- afterwards the derived stats (set stacks, spell/heal power) are reconciled to the items the unit now carries,
+  so they follow the open bag as before, and `Items.onChanged` fires once.
+Items moved into a closed bag by FullInventory (`s__Inventory_addItem` when the 6 slots are full) never fire a pickup,
+so they are not validated until they are picked up again.
 
 ## Item drop (`item_drop.lua`)
 
@@ -80,7 +97,7 @@ So a recipe consumes and creates items before the validation triggers (bound, le
 | Huntress `A058` | I01Q I024 I01R | A02V !Damage / A05C !!Agility | B01Q B01R B01S |
 
 - Set Setup disables the 4 tooltip abilities for all players (`SetPlayerAbilityAvailableBJ(false, …)`), intent unclear.
-- Stacks are counted per pickup event, not per distinct item type (two copies of one piece = 2 stacks).
+- Stacks are counted per accepted item (from the `Items` dispatcher), not per distinct item type (two copies of one piece = 2 stacks); the pet counts too. Block 6 replaces this.
 
 ## Save / Load (`save_load/`)
 
@@ -89,7 +106,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 - `codec.lua` (`SaveCodec.encode(values, owner)` / `SaveCodec.decode(code, owner)`): pure Lua. A list of non-negative integers becomes a code over a 56-char alphabet without look-alikes (`l I O 0 1`). Each number is variable length: lower-half digits end a number, upper-half digits continue it. Six check digits hold a 32-bit FNV-1a checksum of the payload seeded with the player name (all arithmetic masked to 32 bits), then every digit is shifted by an LCG keystream seeded from the name. Codes are grouped by 4 with `-`; spaces and `-` are ignored on input. Decoding never loops unbounded and rejects foreign characters, codes over 400 chars, wrong checksums and dangling continuation digits.
 - `save_load.lua` (`InitSaveLoad`, called from `main/trigger_init.lua`): `-save` / `-load <code>` for players 1–7.
 - Format version 1, in order: version, hero number, hero level, hero total XP, gold, then 6 hero slots and 3 pet bags × 7 slots; each slot is `0` (empty) or `item number, charges`. Hero and item numbers are positions in `HERO_TYPES` / `ITEM_TYPES`: append new entries at the end, never reorder. Bump `FORMAT_VERSION` when the layout changes.
-- Save binds every saved item to the saving player (`udg_IB_Hashtable`, see Equipment) and writes the code to `RestoriaORPG\<name>  <hero> (<level>).txt` for that player only.
+- Save binds every saved item to the saving player (`Items.bind`, see Equipment) and writes the code to `RestoriaORPG\<name>  <hero> (<level>).txt` for that player only.
 - Load validates ranges (level 1–125, gold ≤ 1,000,000, charges ≤ 1000, known hero/item numbers, exact length), removes the player's units and the ground items bound to them, creates the hero at `LoadingAreaRed*` and levels it one level at a time (so level-up triggers fire) before restoring XP, creates the pet `U002` at hero level + 5 with 2 bags, sets gold, and drops the saved items, bound to the player, at the hero and pet spots.
 - Not saved: skill levels, stats from tomes, quest progress, professions beyond the hero type.
 
@@ -102,22 +119,34 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
   gets full bounty gold and exp (not split), except pets `U002`. Level gap penalty 0/±1/±2/±3/±4/±5 = ×1/.95/.90/.85/.80/.75, more → 0.
   Floating `+N Gold`/`+N Exp` shown only to the owner (local text tags).
 
-## Equipment (`equipment.lua`)
+## Equipment (`items.lua`)
 
-- **Bound items**: `udg_IB_Hashtable[GetHandleId(item)]`: `[0]` bool owned, `[1]` owner player. Written by shop purchase
-  (Bound onShopBuy, `EVENT_PLAYER_UNIT_SELL_ITEM`), CodeGen Save/Load, and `ItemRecipe__Pickup`. Read by Bound onPickup and CodeGen Load. Never flushed.
-- **Item Lvl**: required hero level is the item's life (`GetItemLifeBJ`). Text tags visible to everyone.
-- **Items Classes** (only `udg_HeroPlayer[pid]`): classification by item level + type (comment `equipment.lua:108-119`):
-  permanent 0 helmet / 1 chest / 2 boots (max 1 each); charged 0 cloak (1), 1 one-hand (max 2, not with two-hand,
-  not 2 one-hand + shield), 2 shield (1, not with two-hand, not with 2 one-hand), 3 two-hand (1, excludes one-hand/shield);
-  power-up 0 gloves (1), 1 ring (2), 2 amulet (1), 3 belt (1). Violation → `UnitRemoveItemSwapped` + TRIGSTR_2758..2774.
-- **Items Hero Classes**: only one entry: `I013` Amulet of Noaru restricted to `H00G` Druid.
+- **Bound items**: `Items.bind(item, player)` / `Items.ownerOf(item)`, a Lua table keyed by the item object (in game the
+  same item always comes back as the same Lua object: `items_object_identity`). Written by shop purchase, save/load and
+  craft. `Items.forgetRemoved()` (every 30 s from `Items.init`) drops entries of removed items (type id 0); the list
+  holds the item objects, so their handle ids are not recycled meanwhile.
+- **Item level**: required hero level is the item's life (`GetWidgetLife`). Text tags visible to everyone.
+- **Slots** (only `udg_HeroPlayer[pid]`): `EQUIPMENT_SLOTS` maps item type + item level to a slot; `EQUIPMENT_RULES[slot]`
+  lists `{need = {{slot, count}, ...}, message}` checked in order, counts include the picked item:
+
+| Type / level | Slot | Rejected when (first match) | Message |
+|---|---|---|---|
+| permanent 0 / 1 / 2 | helmet / chest / boots | 2 of that slot | 2774 / 2773 / 2772 |
+| charged 0 | cloak | 2 cloaks | 2758 |
+| charged 1 | one-hand | 3 one-hand; a two-hand; 2 one-hand + a shield | 2771, 2770, 2769 |
+| charged 2 | shield | 2 shields; 2 one-hand; a two-hand | 2765, 2764, 2763 |
+| charged 3 | two-hand | 2 two-hand; a one-hand; a shield | 2768, 2767, 2766 |
+| power-up 0 / 1 / 2 / 3 | gloves / ring / amulet / belt | 2 gloves / 3 rings / 2 amulets / 2 belts | 2762 / 2761 / 2760 / 2759 |
+
+  Pets and other units carry anything that passes the bound and level checks.
+- **Hero-only items**: `HERO_ONLY_ITEMS`, one entry: `I013` Amulet of Noaru for `H00G` Druid.
+- A new rule is a table row; a new validation is a function in `VALIDATORS` (order = list order).
 
 ## Spell / heal power (`spell_power.lua`)
 
 `YDHT[itemTypeId][0x7A49924C]` = item SP: I00H .05, I000 .10, I031 .15, I02M .20.
 `YDHT[itemTypeId][0x8AD50ED0]` = item heal power: I00H .05, I02G .10, I00B .10.
-On pickup/drop the value is added/subtracted to `YDHT[GetHandleId(unit)][same key]`. Consumers: `src/heroes/spells/{elf,high_elf,shaman}.lua` multiply by `(power + 1)`.
+`SpellPower_OnItem` adds/subtracts the value to `YDHT[GetHandleId(unit)][same key]` when `Items` counts/uncounts an item. Consumers: `src/heroes/spells/{elf,high_elf,shaman}.lua` multiply by `(power + 1)`.
 
 ## Creep respawn (`creep_respawn.lua`, Respmob)
 
@@ -133,8 +162,9 @@ On pickup/drop the value is added/subtracted to `YDHT[GetHandleId(unit)][same ke
 ## Craft (`craft.lua` + `libs/item_recipe.lua`)
 
 Data only: `udg_Recipe_ItemType_1..6[i]`, `udg_Recipe_ItemAmount_1..6[i]`, `udg_Recipe_ItemMade[i]`, `udg_Recipe_Effect`; 18 recipes.
-The library scans `i = 1..` until `ItemAmount_1[i] == 0`, on any pickup; if the unit holds all ingredients, removes them,
-adds the result and binds it to the owner. Recipe Engine trigger is an empty stub (`craft.lua:256-261`).
+`ItemRecipe__Pickup(unit)` scans `i = 1..` until `ItemAmount_1[i] == 0`; `Items` calls it after validation on every accepted pickup
+(and when a picked charge stack merged). If the unit holds all ingredients, it removes them, binds the result to the crafter
+(`Items.bind`, before `UnitAddItem`) and adds it. Recipe Engine trigger is an empty stub (`craft.lua:256-261`).
 
 | # | Result | Ingredients |
 |---|---|---|
@@ -206,9 +236,9 @@ Other systems:
    overwritten. `Respmob dead` (`:139`) fires for any indexed unit (heroes, pets, bosses), so their death schedules a respawn of
    creep slot = their UnitDex index, and `Respmob life` removes and recreates that creep even if it is alive. Unit Event / Heal / Bag
    lookups by user data are wrong for creeps.
-10. `equipment.lua:44-47`, `item_sets.lua:192`, `spell_power.lua:38` — data keyed by `GetHandleId` (IB bound owner, ISS stacks,
-    SP/HP) is never flushed when items/units are removed (`RemoveItem` in load, recipes, `RemoveUnit` in load/respawn). A new
-    object that reuses the handle id inherits stale data, e.g. fresh boss loot "bound to" an old owner (unverified, depends on handle recycling).
+10. `item_sets.lua` (`[GetHandleId(unit)][set]`), `spell_power.lua` (`YDHT[GetHandleId(unit)]`) — per-unit data keyed by handle id
+    is never flushed when units are removed. A new unit that reuses the handle id inherits stale stacks (depends on handle
+    recycling; blocks 2 and 6). Item binding moved to `Items` (block 4) and no longer has this problem.
 11. `exp_gold.lua:33-58` — `udg_ExpPointR` is multiplied in place inside the group loop. Penalties compound across heroes, and
     one hero more than 5 levels away zeroes exp for every hero after it. Gold is paid regardless.
 12. `item_drop.lua:221-313` — `udg_ID_Count = 8` so mobs 9-10 (n006 Sowuh, n003 Wild Owl) never drop. Typos: `:229`
@@ -233,6 +263,6 @@ Other systems:
     differs per client. `codegen.lua:241` local Preload/ClearSelection is the standard safe pattern.
 20. Every damage instance creates a global text tag (100-tag pool).
     `main/trigger_init.lua:272` runs `ConditionalTriggerExecute(gg_trg_Recipe_Engine)` on a nil trigger.
-21. YDWE locals everywhere (`spell_power.lua:29-33`, `skill_leveling.lua`) keep raising `ydl_localvar_step` by 3
+21. YDWE locals everywhere (`skill_leveling.lua`, hero spells) keep raising `ydl_localvar_step` by 3
     per run and never lower it. `GetHandleId(trigger) * step` passes 2^31 after roughly 700 runs. Hex keys
     `0x8…`-`0xF…` are > int32 in Lua. Hashtable keys stay consistent only if the runtime truncates Lua integers to int32 the same way on Save and Load (unverified).

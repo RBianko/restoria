@@ -10,19 +10,6 @@ do
 		return GetRectCenterX(gg_rct_HeroSpawn1stVillage) + 300, GetRectCenterY(gg_rct_HeroSpawn1stVillage) - 300
 	end
 
-	-- Item Lvl drops items whose life exceeds the carrier's hero level; probes use items unrelated to it.
-	local function withoutItemLevelRule(fn)
-		local enabled = IsTriggerEnabled(gg_trg_Item_Lvl)
-		DisableTrigger(gg_trg_Item_Lvl)
-		local ok, err = pcall(fn)
-		if enabled then
-			EnableTrigger(gg_trg_Item_Lvl)
-		end
-		if not ok then
-			error(err, 0)
-		end
-	end
-
 	local function carrier()
 		local x, y = spot()
 		local u = CreateUnit(P, FourCC("H001"), x, y, 0)
@@ -33,7 +20,10 @@ do
 	local function giveItem(u, code)
 		local it = CreateItem(FourCC(code), GetUnitX(u), GetUnitY(u))
 		AT_Check(it ~= nil, "item " .. code .. " does not exist")
+		-- Item life is the required hero level (Items level rule); the probes use a level 1 hero.
+		SetWidgetLife(it, 1)
 		AT_Check(UnitAddItem(u, it), "UnitAddItem " .. code .. " failed, inventory size " .. UnitInventorySize(u))
+		AT_Check(UnitHasItem(u, it), "item " .. code .. " rejected on pickup")
 		return it
 	end
 
@@ -45,43 +35,39 @@ do
 	end
 
 	AT_Test("fact_remove_item_drop_event", function()
-		withoutItemLevelRule(function()
-			local u = carrier()
-			local it = giveItem(u, "ratc")
-			local drops, manipulatedOk = 0, nil
-			local t = listen(EVENT_PLAYER_UNIT_DROP_ITEM, P, function()
-				if GetTriggerUnit() == u then
-					drops = drops + 1
-					manipulatedOk = GetManipulatedItem() == it
-				end
-			end)
-			RemoveItem(it)
-			local sync = drops
-			AT_Wait(0.5)
-			fact("RemoveItem(held item) fires DROP_ITEM", drops > 0 and ("yes, synchronously=" .. tostring(sync > 0) .. ", GetManipulatedItem()==item " .. tostring(manipulatedOk)) or "no")
-			DestroyTrigger(t)
-			RemoveUnit(u)
+		local u = carrier()
+		local it = giveItem(u, "ratc")
+		local drops, manipulatedOk = 0, nil
+		local t = listen(EVENT_PLAYER_UNIT_DROP_ITEM, P, function()
+			if GetTriggerUnit() == u then
+				drops = drops + 1
+				manipulatedOk = GetManipulatedItem() == it
+			end
 		end)
+		RemoveItem(it)
+		local sync = drops
+		AT_Wait(0.5)
+		fact("RemoveItem(held item) fires DROP_ITEM", drops > 0 and ("yes, synchronously=" .. tostring(sync > 0) .. ", GetManipulatedItem()==item " .. tostring(manipulatedOk)) or "no")
+		DestroyTrigger(t)
+		RemoveUnit(u)
 	end)
 
 	AT_Test("fact_remove_unit_events", function()
-		withoutItemLevelRule(function()
-			local u = carrier()
-			giveItem(u, "ratc")
-			local drops, deaths = 0, 0
-			local t1 = listen(EVENT_PLAYER_UNIT_DROP_ITEM, P, function()
-				if GetTriggerUnit() == u then drops = drops + 1 end
-			end)
-			local t2 = listen(EVENT_PLAYER_UNIT_DEATH, P, function()
-				if GetTriggerUnit() == u then deaths = deaths + 1 end
-			end)
-			RemoveUnit(u)
-			AT_Wait(0.5)
-			fact("RemoveUnit(unit with item) fires DROP_ITEM", drops > 0 and "yes" or "no")
-			fact("RemoveUnit fires DEATH", deaths > 0 and "yes" or "no")
-			DestroyTrigger(t1)
-			DestroyTrigger(t2)
+		local u = carrier()
+		giveItem(u, "ratc")
+		local drops, deaths = 0, 0
+		local t1 = listen(EVENT_PLAYER_UNIT_DROP_ITEM, P, function()
+			if GetTriggerUnit() == u then drops = drops + 1 end
 		end)
+		local t2 = listen(EVENT_PLAYER_UNIT_DEATH, P, function()
+			if GetTriggerUnit() == u then deaths = deaths + 1 end
+		end)
+		RemoveUnit(u)
+		AT_Wait(0.5)
+		fact("RemoveUnit(unit with item) fires DROP_ITEM", drops > 0 and "yes" or "no")
+		fact("RemoveUnit fires DEATH", deaths > 0 and "yes" or "no")
+		DestroyTrigger(t1)
+		DestroyTrigger(t2)
 	end)
 
 	AT_Test("fact_same_event_trigger_order", function()
@@ -195,41 +181,37 @@ do
 	end
 
 	AT_Test("fact_item_abilities_listed", function()
-		withoutItemLevelRule(function()
-			local u = carrier()
-			local _, before = abilityIds(u)
-			local bonusBefore = Stats.attackBonus(u)
-			local it = giveItem(u, "ratc")
-			local itemAbility = BlzGetItemAbilityByIndex(it, 0)
-			local itemAbilityId = itemAbility and BlzGetAbilityId(itemAbility)
-			local ids, after = abilityIds(u)
-			fact("BlzGetUnitAbilityByIndex lists item abilities",
-				"count " .. before .. " -> " .. after .. ", item ability " .. tostring(itemAbilityId) .. " listed " .. tostring(itemAbilityId ~= nil and ids[itemAbilityId] == true))
-			local contributors = {}
-			for i = 0, after - 1 do
-				local a = BlzGetUnitAbilityByIndex(u, i)
-				local id = BlzGetAbilityId(a)
-				local level = GetUnitAbilityLevel(u, id)
-				local bonus = level > 0 and BlzGetAbilityIntegerLevelField(a, ABILITY_ILF_ATTACK_BONUS, level - 1) or 0
-				if bonus ~= 0 then
-					contributors[#contributors + 1] = string.pack(">I4", id) .. "=" .. bonus
-				end
+		local u = carrier()
+		local _, before = abilityIds(u)
+		local bonusBefore = Stats.attackBonus(u)
+		local it = giveItem(u, "ratc")
+		local itemAbility = BlzGetItemAbilityByIndex(it, 0)
+		local itemAbilityId = itemAbility and BlzGetAbilityId(itemAbility)
+		local ids, after = abilityIds(u)
+		fact("BlzGetUnitAbilityByIndex lists item abilities",
+			"count " .. before .. " -> " .. after .. ", item ability " .. tostring(itemAbilityId) .. " listed " .. tostring(itemAbilityId ~= nil and ids[itemAbilityId] == true))
+		local contributors = {}
+		for i = 0, after - 1 do
+			local a = BlzGetUnitAbilityByIndex(u, i)
+			local id = BlzGetAbilityId(a)
+			local level = GetUnitAbilityLevel(u, id)
+			local bonus = level > 0 and BlzGetAbilityIntegerLevelField(a, ABILITY_ILF_ATTACK_BONUS, level - 1) or 0
+			if bonus ~= 0 then
+				contributors[#contributors + 1] = string.pack(">I4", id) .. "=" .. bonus
 			end
-			fact("ABILITY_ILF_ATTACK_BONUS on H001 + ratc", "non-zero from " .. table.concat(contributors, " ") .. "; Stats.attackBonus before item " .. bonusBefore .. ", with ratc " .. Stats.attackBonus(u))
-			RemoveUnit(u)
-		end)
+		end
+		fact("ABILITY_ILF_ATTACK_BONUS on H001 + ratc", "non-zero from " .. table.concat(contributors, " ") .. "; Stats.attackBonus before item " .. bonusBefore .. ", with ratc " .. Stats.attackBonus(u))
+		RemoveUnit(u)
 	end)
 
 	AT_Test("fact_armor_includes_bonus", function()
-		withoutItemLevelRule(function()
-			local u = carrier()
-			local base = BlzGetUnitArmor(u)
-			giveItem(u, "rde1")
-			local withItem = BlzGetUnitArmor(u)
-			UnitAddAbility(u, FourCC("AId5"))
-			local withAbility = BlzGetUnitArmor(u)
-			fact("BlzGetUnitArmor includes bonus armor", "base " .. base .. ", +rde1 item " .. withItem .. ", +AId5 ability " .. withAbility)
-			RemoveUnit(u)
-		end)
+		local u = carrier()
+		local base = BlzGetUnitArmor(u)
+		giveItem(u, "rde1")
+		local withItem = BlzGetUnitArmor(u)
+		UnitAddAbility(u, FourCC("AId5"))
+		local withAbility = BlzGetUnitArmor(u)
+		fact("BlzGetUnitArmor includes bonus armor", "base " .. base .. ", +rde1 item " .. withItem .. ", +AId5 ability " .. withAbility)
+		RemoveUnit(u)
 	end)
 end
