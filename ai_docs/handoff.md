@@ -32,6 +32,11 @@ Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in th
 4. Test builds go to a folder of your choice instead of `~/Downloads/claude/restoria/` (that path is the macOS convention); copy the `.w3x` into `Documents\Warcraft III\Maps\`.
 5. With the game on the same machine, the agent can drive tests itself: launch `"<WC3>\_retail_\x86_64\Warcraft III.exe" -launch -loadfile "<path>.w3x"` and have test code write results with `PreloadGenClear/PreloadGenStart/Preload/PreloadGenEnd` into `Documents\Warcraft III\CustomMapData\`, then read that file. https://github.com/BenqsXd/wc3-mcp (Windows only) is an alternative MCP that can drive the World Editor and the game.
 
+### Current Windows machine (set up 2026-11-28)
+- Lua 5.4.6 in `%LOCALAPPDATA%\Programs\Lua\bin` (on the user PATH), extracted from the DEVCOM `Lua-5.4.6-win64.msi` with `msiexec /a`; `winget` could not reach its source here.
+- wc3-forge v1.0.7 portable zip in `%LOCALAPPDATA%\Programs\wc3-forge\wc3-forge.exe`.
+- Warcraft III: `C:\Games\Warcraft III\_retail_\x86_64\Warcraft III.exe`; documents folder is `%USERPROFILE%\OneDrive\Документы\Warcraft III` (Maps, CustomMapData).
+
 ## Rules that are easy to break
 - Edit `src/`, never `map/war3map.lua`; build after every change.
 - Never save the map from World Editor (empty triggers would wipe the script) and never let wc3-forge rewrite `map/war3map.w3i` (it strips color codes). World Editor is fine for looking at terrain and objects.
