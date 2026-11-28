@@ -3,14 +3,14 @@
 Scope: `src/core/boss.lua` (the `Boss` module: fight state, fight-owned handles, leash, phases, respawn) and `src/bosses/*.lua`.
 Boss loot lives in `src/systems/item_drop.lua` (`Trophy`, `IDBSetup`, `IDBInit`) and in
 the preplaced-unit item tables in `src/generated/unit_item_tables.lua`.
-`Boss.init()` runs from `src/main/trigger_init.lua` where the Vulfern/Bernaoz triggers used to be; Taro'zulag, Amatista and Noaru still have their legacy `InitTrig_*` calls there.
-Design and migration plan: `ai_docs/boss_framework.md` (B1 done: Vulfern, Bernaoz, respawn of the open-world bosses).
+`Boss.init()` runs from `src/main/trigger_init.lua` where the Vulfern/Bernaoz triggers used to be; Amatista and Noaru still have their legacy `InitTrig_*` calls there.
+Design and migration plan: `ai_docs/boss_framework.md` (B1 done: Vulfern, Bernaoz, respawn of the open-world bosses; B2 done: Taro'zulag).
 
 ## `Boss` module (`core/boss.lua`)
-- `Boss.define{id, type, home, facing, name, respawn, leash, arena, sweep, tempAbilities, phases, tuning, onStart, onReset, onDeath, onRespawn}` at file root. Handles do not exist there, so `home` and `arena.rect` are rect global names (`"gg_rct_Rect_020"`) resolved in `Boss.init`; the unit is the one living Neutral Aggressive unit of `type` at init (init fails loudly otherwise).
+- `Boss.define{id, type, home, facing, name, respawn, leash, arena, sweep, tempAbilities, keepAddsOnDeath, phases, tuning, onStart, onReset, onDeath, onRespawn}` at file root. Handles do not exist there, so `home` and `arena.rect` are rect global names (`"gg_rct_Rect_020"`) resolved in `Boss.init`; the unit is the one living Neutral Aggressive unit of `type` at init (init fails loudly otherwise).
 - States `Boss.IDLE` → `ACTIVE` → (reset) `IDLE`; `IDLE`/`ACTIVE` → `DEAD` → (respawn) `IDLE`. Open-world start: first damage from a user-controlled player's unit (`Damage.onAfter`). Arena start: a user hero enters `arena.rect`; arena reset: leave or hero death leaves no living user hero inside (`Boss.countHeroes`). Leash (`{radius, after}`): checked every `Boss.LEASH_TICK` (1 s) around the boss; no user hero (pets excluded) within `radius` for `after` seconds → reset.
 - Each start creates a `fight` with `gen = def.gen` (incremented per start). `fight:spawn/track/dummy/effect/after/every/run(fn(wait))/alive()`; timers only fire while `fight:alive()`, `wait` of an ended fight never returns.
-- Reset/death: destroy fight timers, `RemoveUnit` tracked units, destroy tracked effects, remove `sweep` types (in the arena rect, or within the leash radius of home), then the hook. Reset also moves the boss home, `stop`, vulnerable, removes buffs and `tempAbilities`, refills life and mana silently.
+- Reset/death: destroy fight timers, `RemoveUnit` tracked units, destroy tracked effects, remove `sweep` types (in the arena rect, or within the leash radius of home), then the hook. With `keepAddsOnDeath = true` a death keeps the tracked units and skips the sweep; `Boss.respawn` removes the ones still there. `RemoveUnit` shows only from the next frame (same-frame enumeration still finds the unit). Reset also moves the boss home, `stop`, vulnerable, removes buffs and `tempAbilities`, refills life and mana silently.
 - Phases `{id, atLife = fraction | atHP = hp, run = fn(fight)}`: once per fight, from `Damage.onAfter` with `life - amount`; every threshold one hit crosses runs in table order on a 0 s fight timer; lethal hits fire none. `Boss.check(id)` after scripted life changes.
 - Death (one `Events.onUnit(DEATH)` handler) starts the `respawn` timer; `Boss.respawn(id)` (also used by tests) creates the unit at home, rebinds `def.unit`, prints "BOSS Respawned: <name> !", calls `onRespawn(def, unit)`.
 - `Boss.get(id)`, `Boss.unit(id)`, `Boss.reset(id)`, `Boss.onEvent(fn)` (`{id, gen, what = "start"|"phase:<id>"|"reset"|"death"|"respawn", t}`), `Boss.countHeroes(rect, ignored)`, `Boss.countHeroesInRange(x, y, radius, ignored)`.
@@ -55,7 +55,7 @@ Follow this when adding a new instance boss (index `i`, area rect `XArea`):
 6. **Dead**: disable portal trigger(s) and loops, phase 4, kill adds in `XArea`, circle of power red. No respawn exists for these bosses.
 7. Add HP scales with players: `SetUnitLifeBJ(add, base + BossPPL[i] * 200)`.
 
-Open-world bosses (Vulfern, Bernaoz, Taro'zulag) are `Boss.define` entries: a fight starts on player damage, Vulfern and Bernaoz reset home at full HP when no hero is within 1500 for 10 s (Taro from B2), then the generic death loot + 240 s respawn.
+Open-world bosses (Vulfern, Bernaoz, Taro'zulag) are `Boss.define` entries: a fight starts on player damage, they reset home at full HP when no hero is within 1500 for 10 s, then the generic death loot + 240 s respawn.
 
 ## Vulfern (`n004`) - `src/bosses/vulfern.lua`
 
@@ -88,17 +88,17 @@ Preplaced-only `Unit000166_DropItems`: I029 100%, then three I029 50% rolls.
 
 ## Taro'zulag (`n00N`, `gg_unit_n00N_0152`) - `src/bosses/taro_zulag.lua`
 
-Preplaced at (2755,-6603) with `bloodluston` order (units.lua:612). Phases are HP-threshold unit events on the preplaced handle; each fires once and disables itself:
+Preplaced at (2755,-6603) with `bloodluston` order (units.lua:612). `Boss.define` id `taro`: home `Rect_040` facing 290, respawn 240 s, leash 1500 / 10 s, `keepAddsOnDeath`. `gg_unit_n00N_0152` is only the preplaced unit; code uses `Boss.unit("taro")`.
 
-| Trigger | Threshold | Floating text (5 s, fade 4 s) | Then |
-|---|---|---|---|
-| `TaroZulagStart` (1-17) | life < 90 % of max (2263 of 2515; was 2900, unreachable) | "Ахахахах!! Давайте поиграем!!! УБИТЬ ИХ!" | `TaroAddsGo` |
-| `TaroZulagStart1` (19-35) | life < 1750 | "Вы все еще здесь?! В АТАКУ!" | `TaroAddsGo` |
-| `TaroZulagStart2` (37-53) | life < 850 | "А теперь, решающий бой! УНИЧТОЖИТЬ!" | `TaroAddsGo` |
-| `TaroZulagDead` (55-75) | any `n00N` dies | "Этого не может быть!.." | `EnableTrigger(gg_trg_OpenGates)` |
+| Phase | Threshold | Floating text (5 s, fade 4 s) |
+|---|---|---|
+| `adds1` | life < 90 % of max (2263 of 2515; was 2900, unreachable) | "Ахахахах!! Давайте поиграем!!! УБИТЬ ИХ!" |
+| `adds2` | life < 1750 | "Вы все еще здесь?! В АТАКУ!" |
+| `adds3` | life < 850 | "А теперь, решающий бой! УНИЧТОЖИТЬ!" |
 
-`TaroAddsGo` (77-88): spawns 1 `n010` Troll Berserk + 1 `n00Z` Troll shaman at center of `gg_rct________________113`, both ordered `851990` (patrol) to the boss position. Total 3 waves = 6 adds.
-Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "The key to the East Gate" opens gate `gg_dest_B004_12312`. I019 drops 100% from the preplaced Taro (`Unit000155_DropItems`, item set 5; sets 0-4 are I029 Gold Coin 50/75/50/50/25%) and 100% from every respawned Taro (`TaroZulagDead`, units marked by `TaroZulag_ArmPhases`; the gold sets stay preplaced-only).
+Each phase spawns 1 `n010` Troll Berserk + 1 `n00Z` Troll shaman (`fight:spawn`) at the center of `gg_rct________________113`, both ordered `851990` (patrol) to the boss position: 3 waves = 6 adds per fight. Phases fire once per fight in order (one hit crossing several fires them all); a reset or respawn re-arms them.
+Reset (leash): boss home at full HP, adds removed. Death (`onDeath`): "Этого не может быть!..", `EnableTrigger(gg_trg_OpenGates)`, adds stay alive as in the legacy trigger until the boss respawns, which removes them.
+Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "The key to the East Gate" opens gate `gg_dest_B004_12312`. I019 drops 100% from the preplaced Taro (`Unit000155_DropItems`, item set 5; sets 0-4 are I029 Gold Coin 50/75/50/50/25%) and 100% from every respawned Taro (`onDeath`, units marked in `onRespawn`; the gold sets stay preplaced-only).
 IDB table 3: I01M 35%, I01N 35%, I02C Forest Hunter's Axe 30%, I01P 40%, I01J 75%, I01I 75%, I00U 50%, I00V 50%, I003 50%, I020 47%.
 
 ## Amatista (`n00E`, `gg_unit_n00E_0787`) - `src/bosses/amatista.lua`
@@ -159,8 +159,7 @@ So 4 runes light, touching a 5th distinct rune runs `ovo7runSkills` (208-225): d
 
 - `IDBInit` (item_drop.lua:144-217, any death): for boss types `udg_IDB_Boss[1..5]` prints separators (TRIGSTR_3842/3888/3889 = dashed line, TRIGSTR_3764 = "Your reward:"), "Congratulations! You killed: <name>", then rolls each of up to 10 items independently (`GetRandomInt(1,100) <= chance`) at the death point and prints each item name.
 - `Unit0000xx_DropItems` tables are attached only to the preplaced Vulfern/Bernaoz/Taro units and destroy themselves after the first death.
-- Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Taro's `onRespawn` points `gg_unit_n00N_0152` at the new unit and re-arms its legacy phase triggers (`TaroZulag_ArmPhases`) until B2. Amatista and Noaru have no respawn yet (B3/B4). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
-- Taro'zulag is defined without leash or phases until B2: its fight goes active on player damage and never resets.
+- Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Taro's `onRespawn` marks the new unit for the I019 drop. Amatista and Noaru have no respawn yet (B3/B4). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
 
 ## Suspicious code
 
@@ -171,7 +170,7 @@ High impact
 4. ~~**EVADE re-arms Amatista's egg loop.**~~ Fixed: the egg is cleared before it is killed, so `egg_died` does not fire on reset or boss death.
 5. ~~**Noaru EVADE damages the reset boss.**~~ Fixed: the bird is cleared before it is killed and `SovaKill` ignores phases 0 and 4.
 6. ~~**Noaru ultimate counts deaths map-wide.**~~ Fixed: only adds that die inside `SovuhArea` count.
-7. **Respawned bosses lose behavior.** Taro's phase triggers are re-armed on respawn (fixed). ~~A respawned Taro'zulag drops no gate key~~ (fixed: `TaroZulagDead` drops I019 for respawned units). The gold tables still exist only on the preplaced units (`generated/units.lua:557-560,606-609,613-616`).
+7. **Respawned bosses lose behavior.** Taro's phases are re-armed per fight (B2). ~~A respawned Taro'zulag drops no gate key~~ (fixed: its `onDeath` drops I019 for respawned units). The gold tables still exist only on the preplaced units (`generated/units.lua:557-560,606-609,613-616`).
 
 Race conditions / multi-player
 8. Sleeps re-check the phase after EVADE/death (fixed for runTimer, TP and the ultimate waves). ~~A second `AmatistaBegin` while a runTimer from the previous fight is still sleeping gives two parallel egg cycles~~ (fixed: the runTimer checks the fight number after its wait).

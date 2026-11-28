@@ -129,7 +129,7 @@ items dropped at map center, marks stored in `udg_Q_Mark[N]` instead of `[udg_Qu
 
 ## OpenGates, Secrets, Azus
 
-- **OpenGates** (`events.lua:36`): disabled at init; enabled by `Trig_TaroZulagDeadActions` (`src/bosses/taro_zulag.lua:67`).
+- **OpenGates** (`events.lua:36`): disabled at init; enabled by Taro'zulag's `onDeath` (`src/bosses/taro_zulag.lua`).
   Taro'zulag `gg_unit_n00N_0152` drops `I019` "The key to the East Gate" (100 %, `Unit000155_DropItems`). Any unit entering
   `gg_rct_5lvlinst_enter` with I019 in any slot opens `gg_dest_B004_12312` "Great Eastern Gate". Key is not consumed, gate never closes.
 - **SecretAdd** (`secrets.lua`): runs at init, `SetUnitInvulnerable(gg_unit_n00F_0106, true)` ("The bloody wolf", Neutral Aggressive).

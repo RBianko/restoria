@@ -33,7 +33,7 @@ Boss.define{ id = "taro", unit = gg_unit_n00N_0152, type = "n00N",
 
 ## Blocks
 - **B1 (done 2026-11-28)** core module + plain-Lua `tests/boss_test.lua` (state machine, once-only phases, stale wait, cleanup); migrate Vulfern, Bernaoz and respawn of all open-world bosses; `autotest/tests/bosses.lua` with `BT_*` helpers (enter, leave, wipe, damage to fraction, leftovers, events since). Tests: `vulfern_retargets_only_player_units`, `vulfern_respawn_rearms`, `bernaoz_aura_lasts_9s`, `bernaoz_respawn_rearms`, `boss_respawn_240s` (slow).
-- **B2** Taro'zulag: phase data (drop `ArmPhases`), tracked adds, leash reset. Tests: `taro_phases_once_in_order`, `taro_one_hit_all_phases`, `taro_leash_reset`, `taro_second_attempt`, `taro_death_stops_and_opens_gate`, `taro_respawn_drops_key`, `taro_respawn_rearms_phases`.
+- **B2 (done 2026-11-28)** Taro'zulag: phase data (drop `ArmPhases`), tracked adds, leash reset. Tests: `taro_phases_once_in_order`, `taro_one_hit_all_phases`, `taro_leash_reset`, `taro_second_attempt`, `taro_death_stops_and_opens_gate`, `taro_respawn_drops_key`, `taro_respawn_rearms_phases`.
 - **B3** Amatista: egg cycle as one `fight:run`, spiders via `fight:spawn`, life steal/poison/ensnare fight-scoped. Tests: `amatista_begin_once_two_heroes`, `amatista_egg_cycle_exact`, `amatista_egg_killed_early_no_spiders`, `amatista_reset_mid_run`, `amatista_reset_at_spawn_window`, `amatista_reset_mid_spiders` (one spider moved outside first), `amatista_reset_on_wipe`, `amatista_quick_reentry_one_cycle`, `amatista_second_attempt_full`, `amatista_ensnare_existing_targets_only`, `heal_amatista_life_steal`, `amatista_death_stops_everything`, `amatista_respawn_rearms`.
 - **B4** Noaru: TP, birds as a list with own routes, ultimate as phase data counting only its own wave adds. Tests: `noaru_tp_cycle`, `noaru_bird_reaches_end`, `noaru_bird_killed_minus_150`, `noaru_two_birds_independent`, `noaru_ultimate_once`, `noaru_reset_during_ultimate`, `noaru_reset_on_death_inside`, `heal_no_number_on_boss_reset`, `noaru_second_attempt_ultimate_again`, `noaru_death_stops_everything`, `noaru_natural_timers` (slow).
 
@@ -43,6 +43,10 @@ B1 as built (deviations from the API above; `systems/bosses.md` has the referenc
 - Arena support is rect-only (start on a user hero entering, reset when the recount reaches 0 on leave or hero death); `portals` are not implemented yet (B3/B4). `Boss.countHeroes` replaced `CountHeroesInArena` (`boss_arena.lua` deleted).
 - Sweep removes `sweep` types inside the arena rect, or within the leash radius (default 1500) of home for open-world bosses.
 - Extra API: `Boss.get(id)`, `Boss.unit(id)`, `Boss.reset(id)`, `Boss.countHeroesInRange`, `Boss.LEASH_TICK`. Reactions to engine events stay in the boss files (`Events.onUnit`, `Spells.register`) scoped with `Boss.unit(id)`.
-- Taro'zulag is defined with respawn and `onRespawn` only (legacy phases, no leash) until B2.
+
+B2 as built:
+- Taro'zulag: three phases (`adds1` `atLife = 0.90`, `adds2` `atHP = 1750`, `adds3` `atHP = 850`), each a taunt plus `n010` + `n00Z` from `fight:spawn` at `gg_rct________________113` ordered to patrol to the boss; leash 1500 / 10 s; `onDeath` drops I019 for respawned units, shows the death taunt and enables `OpenGates`. The legacy phase/dead/adds triggers, `TaroZulag_ArmPhases` and the `gg_unit_n00N_0152` rebind are gone (only the generated declarations remain).
+- New core field `keepAddsOnDeath`: the legacy death left Taro's adds alive, so death keeps the fight's tracked units (no removal, no sweep) in `def.leftovers`, and `Boss.respawn` removes them before the new unit appears. Reset still removes them.
+- `RemoveUnit` is not visible within the same frame (enumeration and `GetUnitTypeId` still see the unit); autotests wait 0.5 s after a reset or respawn before counting adds.
 
 Each block ends with build, `tools/test.py` and the autotests of the touched bosses green, docs and backlog updated.

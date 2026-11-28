@@ -388,5 +388,23 @@ end)
 advance(1)
 check(#errors == 1 and errors[1]:find("boom", 1, true), "errors inside run are reported: " .. tostring(errors[1]))
 
+gg_rct_TrollHome = rect(19900, -100, 20100, 100)
+local troll = CreateUnit(AGGRO, "n00N", 20000, 0, 0)
+local trollDef = Boss.define{id = "troll", type = "n00N", home = "gg_rct_TrollHome", keepAddsOnDeath = true, leash = {radius = 1500, after = 10}}
+check(Boss.unit("troll") == troll, "a boss defined after init is bound at once")
+hero.x = 20300
+hit(hero, troll, 10)
+local resetAdd = trollDef.fight:spawn("add1", 20010, 0)
+Boss.reset("troll")
+check(resetAdd.removed, "reset removes adds even when death keeps them")
+hit(hero, troll, 10)
+local keptAdd = trollDef.fight:spawn("add1", 20010, 0)
+kill(troll)
+check(not keptAdd.removed and trollDef.leftovers ~= nil, "death keeps the adds")
+local trollReborn = Boss.respawn("troll")
+check(keptAdd.removed and trollDef.leftovers == nil, "respawn removes the adds the dead boss left")
+hit(hero, trollReborn, 10)
+check(trollDef.state == Boss.ACTIVE and #trollDef.fight.units == 0, "the next fight starts without adds")
+
 print("BOSS_OK")
 

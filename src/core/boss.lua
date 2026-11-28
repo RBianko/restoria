@@ -144,7 +144,16 @@ do
 		return co
 	end
 
-	local function cleanup(def)
+	local function removeUnits(units)
+		for i = 1, #units do
+			local u = units[i]
+			if GetUnitTypeId(u) ~= 0 then
+				RemoveUnit(u)
+			end
+		end
+	end
+
+	local function cleanup(def, keepUnits)
 		local fight = def.fight
 		def.fight = nil
 		if fight == nil then
@@ -155,15 +164,14 @@ do
 			DestroyTimer(fight.timers[i])
 		end
 		fight.timers, fight.timerSlot = {}, {}
-		for i = 1, #fight.units do
-			local u = fight.units[i]
-			if GetUnitTypeId(u) ~= 0 then
-				RemoveUnit(u)
-			end
-		end
 		for i = 1, #fight.effects do
 			DestroyEffect(fight.effects[i])
 		end
+		if keepUnits then
+			def.leftovers = fight.units
+			return fight
+		end
+		removeUnits(fight.units)
 		if def.sweep then
 			if def.arenaRect then
 				GroupEnumUnitsInRect(scratch, def.arenaRect, nil)
@@ -278,7 +286,7 @@ do
 	end
 
 	local function onBossDeath(def)
-		local fight = cleanup(def)
+		local fight = cleanup(def, def.keepAddsOnDeath)
 		def.state = Boss.DEAD
 		emit(def, "death")
 		hook(def.onDeath, fight)
@@ -418,6 +426,8 @@ do
 		if def.respawnTimer then
 			PauseTimer(def.respawnTimer)
 		end
+		removeUnits(def.leftovers or {})
+		def.leftovers = nil
 		byUnit[def.unit] = nil
 		def.unit = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), def.typeId, def.homeX, def.homeY, def.facing)
 		byUnit[def.unit] = def
