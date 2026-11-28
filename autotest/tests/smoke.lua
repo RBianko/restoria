@@ -1,0 +1,5 @@
+AT_Test("boot", function()
+	AT_Equal(GetPlayerSlotState(Player(0)), PLAYER_SLOT_STATE_PLAYING, "player 1 slot")
+	AT_Check(GetPlayerController(Player(0)) == MAP_CONTROL_USER, "player 1 is a user")
+	AT_Log("INFO time=" .. string.format("%.1f", TimerGetElapsed(bj_gameStartedTimer or CreateTimer())) .. " version=" .. _VERSION)
+end)

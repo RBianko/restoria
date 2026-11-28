@@ -47,6 +47,8 @@ do
 	end
 end
 -- A Lua error silently kills the thread it runs in; route every engine callback through pcall and print the error instead.
+LuaErrorHook = nil
+
 do
 	local reportCount = {}
 
@@ -54,6 +56,9 @@ do
 		local message = tostring(err)
 		local count = (reportCount[message] or 0) + 1
 		reportCount[message] = count
+		if LuaErrorHook then
+			LuaErrorHook(message)
+		end
 		if count <= 3 then
 			DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 60, "|cffff4040Lua error:|r " .. message)
 		end

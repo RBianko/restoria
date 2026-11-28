@@ -1,0 +1,2 @@
+harness.lua
+tests/smoke.lua
