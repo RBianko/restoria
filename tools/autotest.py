@@ -68,6 +68,31 @@ def prepare(_args):
     print(f"next: wc3-forge map_open {MAP_COPY}, map_save_as {DEFAULT_W3X}, map_open {ROOT / 'map'}")
 
 
+def press_space(pid):
+    """The loading screen waits for a key press; send Space to the game's window."""
+    if os.name != "nt":
+        return
+    user32 = ctypes.windll.user32
+    found = []
+    proto = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+    def callback(hwnd, _):
+        owner = ctypes.c_ulong()
+        user32.GetWindowThreadProcessId(ctypes.c_void_p(hwnd), ctypes.byref(owner))
+        if owner.value == pid and user32.IsWindowVisible(ctypes.c_void_p(hwnd)):
+            found.append(hwnd)
+        return True
+
+    user32.EnumWindows(proto(callback), 0)
+    if not found:
+        return
+    user32.SetForegroundWindow(ctypes.c_void_p(found[0]))
+    time.sleep(0.3)
+    user32.keybd_event(0x20, 0, 0, 0)
+    time.sleep(0.08)
+    user32.keybd_event(0x20, 0, 2, 0)
+
+
 def parse_results(path):
     raw = path.read_text(encoding="utf-8", errors="replace")
     return re.findall(r'call Preload\( "(.*)" \)', raw)
@@ -83,7 +108,9 @@ def run(args):
     game = os.environ.get("RESTORIA_WC3", DEFAULT_GAME)
     proc = subprocess.Popen([game, "-launch", "-windowmode", "windowed", "-loadfile", str(w3x)])
     print(f"started game pid={proc.pid}", flush=True)
-    deadline = time.time() + args.timeout
+    started = time.time()
+    deadline = started + args.timeout
+    last_press = 0.0
     lines = []
     shown = 0
     try:
@@ -91,6 +118,10 @@ def run(args):
             if proc.poll() is not None:
                 print(f"game exited with code {proc.returncode}")
                 break
+            now = time.time()
+            if not out.exists() and now - started > 30 and now - last_press > 10:
+                press_space(proc.pid)
+                last_press = now
             if out.exists():
                 try:
                     lines = parse_results(out)

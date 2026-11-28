@@ -80,9 +80,17 @@ function PK_DE_SetEventDamage(dmg)
 	PKG_DE_DamageEventAmount = dmg
 end
 
+-- JASS StringHash(null) is 0; the Lua native throws on nil, and PKG_DE_StringHash is nil outside a damage event.
+function PK_DE_HashOf(s)
+	if s == nil then
+		return 0
+	end
+	return StringHash(s)
+end
+
 function PK_DE_SetEventDamageType(dmgType)
 	PKG_DE_StringHash = dmgType
-	PKG_DE_NextDamageType = StringHash(PKG_DE_StringHash)
+	PKG_DE_NextDamageType = PK_DE_HashOf(PKG_DE_StringHash)
 end
 
 function PK_DE_DamageTarget(source, target, dmg, dmgType, aType, wType, antiRecursion)
@@ -99,7 +107,7 @@ function PK_DE_DamageTarget(source, target, dmg, dmgType, aType, wType, antiRecu
 	--print("какой тип сохранил " + savedStringHash)
 	--
 	PKG_DE_StringHash = dmgType
-	PKG_DE_NextDamageType = StringHash(PKG_DE_StringHash)
+	PKG_DE_NextDamageType = PK_DE_HashOf(PKG_DE_StringHash)
 	if aType == ATTACK_TYPE_NORMAL then
 		damageType = DAMAGE_TYPE_MAGIC
 	else
@@ -110,7 +118,7 @@ function PK_DE_DamageTarget(source, target, dmg, dmgType, aType, wType, antiRecu
 	UnitDamageTarget(source, target, dmg, false, false, aType, damageType, wType)
 	-- Восстанавливаем значения первого эвента
 	PKG_DE_StringHash = savedStringHash
-	PKG_DE_NextDamageType = StringHash(PKG_DE_StringHash)
+	PKG_DE_NextDamageType = PK_DE_HashOf(PKG_DE_StringHash)
 	--print("какой тип восстановил " + savedStringHash)
 	PKG_DE_DamageEventAmount = savedDamage
 	damageType = nil

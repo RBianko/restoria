@@ -15,6 +15,9 @@ Last updated 2026-11-28, end of the macOS session. Read this first, then `CLAUDE
 3. Single file split into `src/` along the original GUI folders, proven equivalent with `tools/compare_scripts.py`; lint and line-mapping tools added.
 4. Five subsystem docs written under `ai_docs/systems/`, then the backlog fixed: test commands gated, boss respawn, custom value ownership, group/location leaks, instance boss resets, Bernaoz aura, Nature Strike and Stunning Strike/Mana Strike formulas, Quest 5, repeatable quest log, `-d`/`-clear`, dead `Unit Event` and `Quest * Old` code removed, save/load rewritten with tests.
 
+## In-game autotests (2026-11-28)
+Run by the agent on the Windows machine (see "In-game autotests" in `CLAUDE.md`). 13 tests cover the checklist below except the visual items (loading screen colors, floating numbers, `-atk` vs hero panel) and multiplayer. Last run: all pass except the known Taro'zulag phase 1 threshold (owner decision in `backlog.md`). They found and fixed three Lua-only bugs: `StringHash(nil)` on every damage spell, save codes never loading (32-bit integers), pet not following after `-load`.
+
 ## Verify in game (test build 7)
 Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in this order:
 1. Map loads; loading screen text is colored; no red `Lua error:` lines in chat. Map any error line back with `python3 tools/where.py <message>`.

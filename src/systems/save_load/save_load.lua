@@ -226,7 +226,7 @@ do
 		udg_DPet = pet
 		s__Bag_setBagAmount(pet, 2)
 		udg_i = s__Bag_getCurrentBag(pet)
-		udg_PetShow[pid - 1] = 1
+		udg_PetShow[pid] = 1
 
 		SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, data.gold)
 		spawnItems(data.heroItems, spot, p)

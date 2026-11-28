@@ -30,6 +30,49 @@ do
 		AT_Log("LUAERROR [" .. tostring(currentTest) .. "] " .. message)
 	end
 
+	AT_Messages = {}
+	local function captureText(name, textIndex)
+		local native = _G[name]
+		_G[name] = function(...)
+			local text = select(textIndex, ...)
+			AT_Messages[#AT_Messages + 1] = tostring(text)
+			return native(...)
+		end
+	end
+	captureText("DisplayTextToPlayer", 4)
+	captureText("DisplayTimedTextToPlayer", 5)
+	captureText("DisplayTextToForce", 2)
+	captureText("DisplayTimedTextToForce", 3)
+
+	function AT_MessagesSince(index, pattern)
+		for i = index + 1, #AT_Messages do
+			if AT_Messages[i]:find(pattern, 1, true) then
+				return AT_Messages[i]
+			end
+		end
+		return nil
+	end
+
+	AT_Damage = {}
+	local originalDamageTarget = PK_DE_DamageTarget
+	function PK_DE_DamageTarget(source, target, dmg, ...)
+		AT_Damage[#AT_Damage + 1] = {source = source, target = target, amount = dmg}
+		return originalDamageTarget(source, target, dmg, ...)
+	end
+
+	AT_LastSaveCode = nil
+	local originalEncode = SaveCodec.encode
+	SaveCodec.encode = function(values, owner)
+		local code = originalEncode(values, owner)
+		AT_LastSaveCode = code
+		return code
+	end
+
+	local clock = nil
+	function AT_Now()
+		return clock and TimerGetElapsed(clock) or 0
+	end
+
 	function AT_Test(name, fn)
 		tests[#tests + 1] = {name = name, fn = fn}
 	end
@@ -156,6 +199,8 @@ do
 	local originalMain = main
 	function main()
 		originalMain()
+		clock = CreateTimer()
+		TimerStart(clock, 100000.0, false, nil)
 		local t = CreateTimer()
 		TimerStart(t, 2.0, false, function()
 			DestroyTimer(t)

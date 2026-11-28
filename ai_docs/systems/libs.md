@@ -181,6 +181,11 @@ unit the player selected (`PK_TestCommandsUnit[pid]`).
 
 ## Engine and transpilation quirks
 
+### Lua runtime facts verified in game
+- WC3 Lua is 5.3 with 32-bit integers: `0xFFFFFFFF` is `-1`, integer math wraps at 2^31. Plain-Lua tests run on 64-bit Lua and miss this; anything with masks or big constants needs an in-game autotest.
+- Natives reject `nil` where JASS accepted `null` (e.g. `StringHash(nil)` throws; JASS returned 0).
+- Unit life events (`TriggerRegisterUnitLifeEvent`) fire on damage, not on `SetWidgetLife`.
+
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses
 `GetHandleId(trigger) * step` as the parent key; hex child keys are hashes of local names.

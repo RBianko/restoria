@@ -1889,9 +1889,17 @@ function PK_DE_SetEventDamage(dmg)
 	PKG_DE_DamageEventAmount = dmg
 end
 
+-- JASS StringHash(null) is 0; the Lua native throws on nil, and PKG_DE_StringHash is nil outside a damage event.
+function PK_DE_HashOf(s)
+	if s == nil then
+		return 0
+	end
+	return StringHash(s)
+end
+
 function PK_DE_SetEventDamageType(dmgType)
 	PKG_DE_StringHash = dmgType
-	PKG_DE_NextDamageType = StringHash(PKG_DE_StringHash)
+	PKG_DE_NextDamageType = PK_DE_HashOf(PKG_DE_StringHash)
 end
 
 function PK_DE_DamageTarget(source, target, dmg, dmgType, aType, wType, antiRecursion)
@@ -1908,7 +1916,7 @@ function PK_DE_DamageTarget(source, target, dmg, dmgType, aType, wType, antiRecu
 	--print("какой тип сохранил " + savedStringHash)
 	--
 	PKG_DE_StringHash = dmgType
-	PKG_DE_NextDamageType = StringHash(PKG_DE_StringHash)
+	PKG_DE_NextDamageType = PK_DE_HashOf(PKG_DE_StringHash)
 	if aType == ATTACK_TYPE_NORMAL then
 		damageType = DAMAGE_TYPE_MAGIC
 	else
@@ -1919,7 +1927,7 @@ function PK_DE_DamageTarget(source, target, dmg, dmgType, aType, wType, antiRecu
 	UnitDamageTarget(source, target, dmg, false, false, aType, damageType, wType)
 	-- Восстанавливаем значения первого эвента
 	PKG_DE_StringHash = savedStringHash
-	PKG_DE_NextDamageType = StringHash(PKG_DE_StringHash)
+	PKG_DE_NextDamageType = PK_DE_HashOf(PKG_DE_StringHash)
 	--print("какой тип восстановил " + savedStringHash)
 	PKG_DE_DamageEventAmount = savedDamage
 	damageType = nil
@@ -14568,8 +14576,13 @@ do
 		return table.concat(chars)
 	end
 
+	-- WC3 Lua integers are 32-bit, so a masked hash can come out negative; read it as unsigned.
 	local function checksumOf(digits, owner)
-		return fnv1a(digitsToText(digits), fnv1a(owner)) % (HALF ^ CHECK_DIGITS)
+		local hash = fnv1a(digitsToText(digits), fnv1a(owner))
+		if hash < 0 then
+			hash = hash + 4294967296.0
+		end
+		return hash % (HALF ^ CHECK_DIGITS)
 	end
 
 	function SaveCodec.encode(values, owner)
@@ -14632,16 +14645,17 @@ do
 		end
 		local values = {}
 		local value = 0
+		local limit = (math.maxinteger - HALF) // HALF
 		for i = 1, #digits do
 			local d = digits[i]
+			if value > limit then
+				return nil, "invalid code"
+			end
 			if d >= HALF then
 				value = value * HALF + (d - HALF)
 			else
 				values[#values + 1] = value * HALF + d
 				value = 0
-			end
-			if value > MASK32 then
-				return nil, "invalid code"
 			end
 		end
 		if digits[#digits] >= HALF then
@@ -14878,7 +14892,7 @@ do
 		udg_DPet = pet
 		s__Bag_setBagAmount(pet, 2)
 		udg_i = s__Bag_getCurrentBag(pet)
-		udg_PetShow[pid - 1] = 1
+		udg_PetShow[pid] = 1
 
 		SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, data.gold)
 		spawnItems(data.heroItems, spot, p)

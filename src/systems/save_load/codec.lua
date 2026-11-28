@@ -54,8 +54,13 @@ do
 		return table.concat(chars)
 	end
 
+	-- WC3 Lua integers are 32-bit, so a masked hash can come out negative; read it as unsigned.
 	local function checksumOf(digits, owner)
-		return fnv1a(digitsToText(digits), fnv1a(owner)) % (HALF ^ CHECK_DIGITS)
+		local hash = fnv1a(digitsToText(digits), fnv1a(owner))
+		if hash < 0 then
+			hash = hash + 4294967296.0
+		end
+		return hash % (HALF ^ CHECK_DIGITS)
 	end
 
 	function SaveCodec.encode(values, owner)
@@ -118,16 +123,17 @@ do
 		end
 		local values = {}
 		local value = 0
+		local limit = (math.maxinteger - HALF) // HALF
 		for i = 1, #digits do
 			local d = digits[i]
+			if value > limit then
+				return nil, "invalid code"
+			end
 			if d >= HALF then
 				value = value * HALF + (d - HALF)
 			else
 				values[#values + 1] = value * HALF + d
 				value = 0
-			end
-			if value > MASK32 then
-				return nil, "invalid code"
 			end
 		end
 		if digits[#digits] >= HALF then

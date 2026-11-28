@@ -26,3 +26,8 @@
 ## Test builds
 - Package with wc3-forge `map_save_as` into `~/Downloads/claude/restoria/<name>.w3x`, verify it by `map_extract_to_folder` into a scratch folder and `diff -rq` against `map/`, then `map_open` the `map/` folder again (save_as repoints the session to the .w3x).
 - After each finished task: build, commit.
+
+## In-game autotests (Windows, game installed)
+- Tests live in `autotest/` (`harness.lua`, `tests/*.lua`, order in `autotest/build_order.txt`); they are appended only to the autotest build, never to `map/war3map.lua`.
+- Run: `python tools/autotest.py prepare`, then wc3-forge `map_open .autotest/map`, `map_save_as .autotest/restoria_autotest.w3x`, `map_open map/`, then `python -u tools/autotest.py run` (background; ~8 min, boss respawn waits 240 s). It launches the game, presses Space on the loading screen, reads `CustomMapData/restoria_autotest.txt`, stops the game; exit 0 = all passed and no Lua errors.
+- Run them after gameplay changes; add a test for every in-game bug fixed. Use damage (not `SetWidgetLife`) to cross life-event thresholds.
