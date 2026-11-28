@@ -2,7 +2,7 @@
 
 ## `tools/objedit.py`: object data editor
 
-wc3-forge 1.0.7 rewrites a whole object file on save and guesses value types (unreal → int/real, string → int), so object edits go through `tools/objedit.py` instead. It parses the 7 object files (`w3u w3t w3b w3d w3a w3h w3q`, format versions 1–3), keeps every value as its raw stored bytes and type, and re-serializes byte-exact; only the requested entries change.
+wc3-forge 1.0.7 rewrites a whole object file on save and guesses value types (unreal → int/real, string → int), so object edits go through `tools/objedit.py`, or through wc3-forge followed by `objedit repair` (below). It parses the 7 object files (`w3u w3t w3b w3d w3a w3h w3q`, format versions 1–3), keeps every value as its raw stored bytes and type, and re-serializes byte-exact; only the requested entries change.
 
 Run it with `python -I` from the repo root. The file kind comes from the extension (`--ext w3a` before the command overrides it).
 
@@ -32,4 +32,24 @@ custom:A01K<-ACdc aret lvl=0 data=0 set=0: (absent) -> string='Learn Deception o
 (preview; pass --write to save)
 ```
 
-Not supported: creating new objects, changing an entry's type or data pointer in place, and field-name/metadata lookups (fields are raw 4-letter ids such as `aret`, `atp1`, `Udc1`). Tests: `tests/objedit_test.py` (run by `python3 tools/test.py`, or alone with `python -I tests/objedit_test.py`).
+Not supported: creating new objects (use wc3-forge + `repair`, below), changing an entry's type or data pointer in place, and field-name/metadata lookups (fields are raw 4-letter ids such as `aret`, `atp1`, `Udc1`). Tests: `tests/objedit_test.py` (run by `python3 tools/test.py`, or alone with `python -I tests/objedit_test.py`); `tests/fixtures/forge_base.w3a` + `forge_save2.w3a` are a real wc3-forge save (two tooltip edits) and its base.
+
+### `repair`: object edits made in wc3-forge
+
+`repair <file> --ref <rev|file|rev:path> [--write]` undoes wc3-forge's type guessing against a reference (usually `HEAD`; a bare revision reads the same path from git):
+- An entry present in both files with the same set, field, level and data pointer gets the reference's type and raw bytes back when the value is semantically equal (`int 12` = `unreal 12.0`, `int 12` = `string "12"`, `real 1.5` = `string "1.5"`, `int 5` = `string "+5"`).
+- A genuinely changed value is kept but re-encoded in the reference's type (`int 210` → `unreal 210.0`, `int 13` → `string "13"`); a value the type cannot hold (`2.5` as int, `"fast"` as a number) aborts without writing.
+- Objects, sets and fields are put back in the reference's order; new objects and fields go after them in wc3-forge's order. The file version is restored when the sets allow it.
+- New objects and new fields take the most common type of that field id across the reference file. Field ids the reference never uses are left as wc3-forge wrote them and listed as `unknown field type`; fix those with `delete-field` + `set --type` (no WC3 metadata SLKs are readable locally).
+
+It prints the notes, the remaining typed differences against the reference and counts (restored types/encodings, reordered, kept changes, new fields retyped, unknown fields). It is idempotent; after it `diff <ref> <file>` shows only the real edits.
+
+Workflow for an object edit or a new object in wc3-forge:
+1. Edit or create in wc3-forge, then `map_save`.
+2. For each object file the save touched (the first object save rewrites all of them):
+   ```
+   python -I tools/objedit.py repair map/war3map.w3a --ref HEAD --write
+   ```
+   or all at once in PowerShell: `foreach ($e in 'w3u','w3t','w3b','w3d','w3a','w3h','w3q') { python -I tools/objedit.py repair map/war3map.$e --ref HEAD --write }`.
+3. `python -I tools/objedit.py diffgit . HEAD` must show only the intended changes; fix any `unknown field type` entry by hand.
+4. Check the change in game.

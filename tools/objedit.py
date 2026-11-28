@@ -7,6 +7,7 @@
   python -I tools/objedit.py set <file> <objId> <field> <level> <value> [--type T] [--data N] [--set N] [--wts] [--write]
   python -I tools/objedit.py delete-object <file> <objId> [--write]
   python -I tools/objedit.py delete-field <file> <objId> <field> [level] [--write]
+  python -I tools/objedit.py repair <file> --ref <rev|file|rev:path> [--write]
 
 Without --write the edit is only previewed as a typed diff. See ai_docs/tools.md.
 """
@@ -450,6 +451,235 @@ def run_wts_edit(obj_path, args):
         print("(preview; pass --write to save)")
 
 
+def parse_number(text):
+    s = text.strip()
+    if not s or "_" in s:
+        return None
+    try:
+        return int(s, 10)
+    except ValueError:
+        pass
+    try:
+        v = float(s)
+    except ValueError:
+        return None
+    return v if v == v and abs(v) != float("inf") else None
+
+
+def f32(v):
+    return struct.pack("<f", v)
+
+
+def format_real(v):
+    for p in range(10):
+        s = f"{v:.{p}f}"
+        if "." in s:
+            s = s.rstrip("0").rstrip(".")
+        if f32(float(s)) == f32(v):
+            return s
+    return repr(v)
+
+
+def same_value(t1, raw1, t2, raw2):
+    if t1 == t2 and raw1 == raw2:
+        return True
+    if t1 == 3 and t2 == 3:
+        return False
+    if t1 == 3 or t2 == 3:
+        text, nt, nraw = (raw1, t2, raw2) if t1 == 3 else (raw2, t1, raw1)
+        n = parse_number(text.decode("utf-8", "replace"))
+        if n is None:
+            return False
+        if nt == 0:
+            return n == decode_value(0, nraw)
+        try:
+            return f32(n) == nraw or float(n) == decode_value(nt, nraw)
+        except OverflowError:
+            return False
+    return decode_value(t1, raw1) == decode_value(t2, raw2)
+
+
+def convert_raw(t, raw, to_t):
+    """Re-encode a value in another type; EditError when it cannot be represented."""
+    if t == to_t:
+        return raw
+    v = decode_value(t, raw)
+    where = f"{TYPES[t]}={v!r} as {TYPES[to_t]}"
+    if to_t == 3:
+        return (str(v) if t == 0 else format_real(v)).encode("utf-8")
+    if t == 3:
+        n = parse_number(v)
+        if n is None:
+            raise EditError(f"cannot store {where}")
+        v = n
+    if to_t == 0:
+        if float(v) != int(v):
+            raise EditError(f"cannot store {where}: not an integer")
+        try:
+            return struct.pack("<i", int(v))
+        except struct.error as e:
+            raise EditError(f"cannot store {where}: {e}")
+    try:
+        return f32(float(v))
+    except OverflowError as e:
+        raise EditError(f"cannot store {where}: {e}")
+
+
+def keyed_objects(f):
+    res, count = {}, {}
+    for o in f.objects():
+        n = count[o.key] = count.get(o.key, 0) + 1
+        res[(o.key, n)] = o
+    return res
+
+
+def keyed_mods(o):
+    res, count = {}, {}
+    for flag, mods in o.sets:
+        for m in mods:
+            base = (flag, m.fid, m.lvl, m.dat)
+            n = count[base] = count.get(base, 0) + 1
+            res[base + (n,)] = m
+    return res
+
+
+def type_table(f):
+    counts = {}
+    for o in f.objects():
+        for _flag, mods in o.sets:
+            for m in mods:
+                c = counts.setdefault(m.fid, {})
+                c[m.type] = c.get(m.type, 0) + 1
+    return {fid: max(c, key=c.get) for fid, c in counts.items()}
+
+
+def repair(cur, ref):
+    """Rewrite cur in place with ref's types, encodings and order; return stats and notes."""
+    if cur.ext != ref.ext:
+        raise EditError(f"kinds differ: {cur.ext} vs {ref.ext}")
+    types = type_table(ref)
+    st = {"restored": 0, "reordered": 0, "kept": 0, "retyped_new": 0, "unknown": 0}
+    notes = []
+    ref_objs = keyed_objects(ref)
+    ref_pos = {k: i for i, k in enumerate(ref_objs)}
+    cur_objs = keyed_objects(cur)
+    for (key, n), o in cur_objs.items():
+        r = ref_objs.get((key, n))
+        rmods = keyed_mods(r) if r else {}
+        before_order = list(keyed_mods(o))
+        fixed = {}
+        for mk, m in keyed_mods(o).items():
+            rm = rmods.get(mk)
+            fid = show_id(m.fid)
+            if rm is not None:
+                if m.type == rm.type and m.raw == rm.raw:
+                    fixed[mk] = Mod(m.fid, m.type, m.lvl, m.dat, m.raw, rm.end)
+                elif same_value(m.type, m.raw, rm.type, rm.raw):
+                    fixed[mk] = Mod(m.fid, rm.type, m.lvl, m.dat, rm.raw, rm.end)
+                    st["restored"] += 1
+                else:
+                    try:
+                        raw = convert_raw(m.type, m.raw, rm.type)
+                    except EditError as e:
+                        raise EditError(f"{key} {fid} lvl={m.lvl}: {e}")
+                    fixed[mk] = Mod(m.fid, rm.type, m.lvl, m.dat, raw, rm.end)
+                    st["kept"] += 1
+                continue
+            want = types.get(m.fid)
+            if want is None:
+                st["unknown"] += 1
+                notes.append(f"unknown field type, left as {TYPES[m.type]}: {key} {fid} lvl={m.lvl} = {m.value!r}")
+                fixed[mk] = m
+            elif want != m.type:
+                try:
+                    raw = convert_raw(m.type, m.raw, want)
+                except EditError as e:
+                    raise EditError(f"{key} {fid} lvl={m.lvl} (new field): {e}")
+                notes.append(f"new field retyped: {key} {fid} lvl={m.lvl} {TYPES[m.type]}={m.value!r}"
+                             f" -> {TYPES[want]}={decode_value(want, raw)!r}")
+                fixed[mk] = Mod(m.fid, want, m.lvl, m.dat, raw, m.end)
+                st["retyped_new"] += 1
+            else:
+                fixed[mk] = m
+        if r is not None:
+            ref_flags = [flag for flag, _ in r.sets]
+            ref_order = {mk: i for i, mk in enumerate(rmods)}
+            cur_flags = [flag for flag, _ in o.sets]
+            flags = [fl for fl in ref_flags if fl in cur_flags] + [fl for fl in cur_flags if fl not in ref_flags]
+            new_sets = []
+            for fl in flags:
+                ks = [mk for mk in fixed if mk[0] == fl]
+                ks.sort(key=lambda mk: (0, ref_order[mk]) if mk in ref_order else (1, 0))
+                new_sets.append([fl, [fixed[mk] for mk in ks]])
+            o.sets = new_sets
+        else:
+            o.sets = [[fl, [fixed[mk] for mk in fixed if mk[0] == fl]] for fl, _ in o.sets]
+        if list(keyed_mods(o)) != before_order:
+            st["reordered"] += 1
+    for table in TABLES:
+        objs = cur.tables[table]
+        keys = {id(o): k for k, o in cur_objs.items()}
+        order = sorted(range(len(objs)), key=lambda i: (ref_pos.get(keys[id(objs[i])], len(ref_pos)), i))
+        if order != list(range(len(objs))):
+            st["reordered"] += 1
+            cur.tables[table] = [objs[i] for i in order]
+    if cur.ver != ref.ver:
+        if ref.ver >= 3 or all(len(o.sets) == 1 and o.sets[0][0] == 0 for o in cur.objects()):
+            notes.append(f"file version restored: {cur.ver} -> {ref.ver}")
+            cur.ver = ref.ver
+        else:
+            notes.append(f"file version kept at {cur.ver} (reference has {ref.ver}; sets do not fit)")
+    return st, notes
+
+
+def read_ref(path, spec):
+    if os.path.isfile(spec):
+        with open(spec, "rb") as fh:
+            return fh.read()
+    d = os.path.dirname(os.path.abspath(path))
+    top = subprocess.run(["git", "-C", d, "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    if ":" in spec:
+        cwd = top.stdout.strip() if top.returncode == 0 else os.getcwd()
+        obj = spec
+    else:
+        if top.returncode != 0:
+            raise EditError(f"{path} is not in a git repository; pass --ref as a file")
+        cwd = top.stdout.strip()
+        rel = os.path.relpath(os.path.abspath(path), cwd).replace(os.sep, "/")
+        obj = f"{spec}:{rel}"
+    res = subprocess.run(["git", "-C", cwd, "show", obj], capture_output=True)
+    if res.returncode != 0:
+        raise EditError(f"git show {obj}: {res.stderr.decode(errors='replace').strip()}")
+    return res.stdout
+
+
+def cmd_repair(args):
+    data, cur = load(args.file, args.ext)
+    ref_data = read_ref(args.file, args.ref)
+    ref = parse(ref_data, cur.ext)
+    st, notes = repair(cur, ref)
+    out = serialize(cur)
+    after = parse(out, cur.ext)
+    if serialize(after) != out:
+        raise EditError("repaired output does not round-trip; nothing written")
+    for n in notes:
+        print(n)
+    remaining = diff_typed(typed(ref), typed(after))
+    print("remaining differences vs reference:" if remaining else "remaining differences vs reference: none")
+    for line in remaining:
+        print("  " + line)
+    print(f"restored types/encodings {st['restored']}, reordered {st['reordered']}, kept changes {st['kept']}, "
+          f"new fields retyped {st['retyped_new']}, unknown fields {st['unknown']}")
+    if out == data:
+        print("no change")
+        return
+    if args.write:
+        write_checked(args.file, data, out)
+        print(f"written {args.file}")
+    else:
+        print("(preview; pass --write to save)")
+
+
 def cmd_get(args):
     _, f = load(args.file, args.ext)
     o = find_object(f, args.obj)
@@ -515,6 +745,11 @@ def main(argv=None):
         if write:
             p.add_argument("--write", action="store_true", help="save the change (default: preview)")
 
+    p = sub.add_parser("repair", help="undo wc3-forge type guessing against a reference")
+    p.add_argument("file")
+    p.add_argument("--ref", required=True, help="reference file, git revision (HEAD) or rev:path")
+    p.add_argument("--write", action="store_true")
+
     p = sub.add_parser("get")
     p.add_argument("file")
     p.add_argument("obj")
@@ -557,6 +792,8 @@ def main(argv=None):
             return 1 if changes else 0
         elif args.cmd == "diffgit":
             return cmd_diffgit(args)
+        elif args.cmd == "repair":
+            cmd_repair(args)
         elif args.cmd == "get":
             cmd_get(args)
         elif args.cmd == "set":

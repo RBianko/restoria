@@ -21,7 +21,7 @@
 ## Map data rules
 - `map/war3map.wtg` / `war3map.wct` are intentionally empty: the YDWE GUI triggers are gone. Never save the map from World Editor; it would regenerate `war3map.lua` from the empty triggers and wipe all logic.
 - Never let wc3-forge rewrite `map/war3map.w3i` (no `map_info_set`, no Lua conversion): its encoder inlines `TRIGSTR_*` strings and strips their color codes.
-- Edit object data (`war3map.w3a/w3u/w3t/w3b/w3d/w3h/w3q`) and their `war3map.wts` texts only with `python -I tools/objedit.py` (see `ai_docs/tools.md`), never with wc3-forge: wc3-forge 1.0.7 rewrites object files with guessed value types and the game then reads 248 real ability values and 11 ability names as 0/empty. Check every object edit with `python -I tools/objedit.py diffgit . HEAD`.
+- Object data (`war3map.w3a/w3u/w3t/w3b/w3d/w3h/w3q`): change existing values and their `war3map.wts` texts with `python -I tools/objedit.py` (see `ai_docs/tools.md`). Create objects in wc3-forge, then `map_save` and right away run `python -I tools/objedit.py repair map/war3map.<ext> --ref HEAD --write` for every object file the save touched: wc3-forge 1.0.7 rewrites object files with guessed value types, and the game then reads real ability values and names as 0 or empty. Before an in-game check or a commit, `python -I tools/objedit.py diffgit . HEAD` must show only the intended changes.
 - Edit terrain and placement through the wc3-forge MCP tools; never hand-edit the other binary files in `map/`.
 - Wrap each series of MCP edits in `history_begin_group` / `history_end_group`, then `map_save`.
 

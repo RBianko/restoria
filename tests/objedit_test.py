@@ -118,5 +118,116 @@ class Edits(unittest.TestCase):
         self.assertEqual(new[-(len(old) - end):], old[end:])
 
 
+FIXTURES = ROOT / "tests" / "fixtures"
+
+
+def forge_mangle(f):
+    """Mimic wc3-forge's first save: guessed numeric types and reversed field order."""
+    for o in f.objects():
+        for _flag, mods in o.sets:
+            for m in mods:
+                if m.type == 2:
+                    v = objedit.decode_value(2, m.raw)
+                    m.type, m.raw = (0, objedit.struct.pack("<i", int(v))) if v == int(v) else (1, m.raw)
+                elif m.type == 3 and objedit.parse_number(m.value) is not None:
+                    n = objedit.parse_number(m.value)
+                    m.type, m.raw = (0, objedit.struct.pack("<i", n)) if isinstance(n, int) else (1, objedit.f32(n))
+            mods.reverse()
+
+
+class Repair(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="objedit_repair_"))
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def repair(self, path, ref):
+        code, out, err = run("repair", path, "--ref", ref, "--write")
+        self.assertEqual(code, 0, err)
+        return out
+
+    def test_forge_save_repairs_to_the_two_tooltip_edits(self):
+        f = self.dir / "war3map.w3a"
+        shutil.copy(FIXTURES / "forge_save2.w3a", f)
+        base = FIXTURES / "forge_base.w3a"
+        out = self.repair(f, base)
+        self.assertIn("kept changes 2,", out)
+        diff = objedit.diff_typed(objedit.typed(objedit.parse(base.read_bytes(), "w3a")),
+                                  objedit.typed(objedit.parse(f.read_bytes(), "w3a")))
+        self.assertEqual(len(diff), 2)
+        self.assertTrue(diff[0].startswith("custom:A01K<-ACdc atp1 lvl=1") and diff[0].endswith("[t1]'"))
+        self.assertTrue(diff[1].startswith("custom:A01L<-ACac atp1 lvl=1") and diff[1].endswith("[t2]'"))
+        expected = self.dir / "expected.w3a"
+        shutil.copy(base, expected)
+        for obj, text in (("A01K", "Deception of Death [|cffffcc00Level 1 of 3|r] (|cffffcc00E|r) [t1]"),
+                          ("A01L", "Archery [|cffffcc00Level 1 of 4|r] [t2]")):
+            self.assertEqual(run("set", expected, obj, "atp1", 1, text, "--write")[0], 0)
+        self.assertEqual(f.read_bytes(), expected.read_bytes())
+        before = f.read_bytes()
+        self.assertIn("no change", self.repair(f, base))
+        self.assertEqual(f.read_bytes(), before)
+
+    def test_all_kinds_restore_byte_exact(self):
+        for ext in objedit.OBJECT_EXTS:
+            with self.subTest(ext=ext):
+                data = (MAP / f"war3map.{ext}").read_bytes()
+                f = objedit.parse(data, ext)
+                forge_mangle(f)
+                path = self.dir / f"war3map.{ext}"
+                path.write_bytes(objedit.serialize(f))
+                self.repair(path, MAP / f"war3map.{ext}")
+                self.assertEqual(path.read_bytes(), data)
+
+    def test_changed_values_keep_reference_type(self):
+        data = (MAP / "war3map.w3a").read_bytes()
+        f = objedit.parse(data, "w3a")
+        o = objedit.find_object(f, "A01K")
+        m = objedit.find_mods(f, o, "Udc1", 2)[0][2]
+        m.type, m.raw = 0, objedit.struct.pack("<i", 210)
+        path = self.dir / "war3map.w3a"
+        path.write_bytes(objedit.serialize(f))
+        self.repair(path, MAP / "war3map.w3a")
+        self.assertEqual(objedit.diff_typed(objedit.typed(objedit.parse(data, "w3a")),
+                                            objedit.typed(objedit.parse(path.read_bytes(), "w3a"))),
+                         ["custom:A01K<-ACdc Udc1 lvl=2 data=1 set=0: unreal=200.0 -> unreal=210.0"])
+
+    def test_new_object_fields_take_table_types(self):
+        data = (MAP / "war3map.w3a").read_bytes()
+        f = objedit.parse(data, "w3a")
+        src = objedit.find_object(f, "A01K")
+        new = objedit.copy.deepcopy(src)
+        new.nid = b"Zq00"
+        f.tables["custom"].append(new)
+        forge_mangle(f)
+        new.sets[0][1].append(objedit.Mod(b"zzzz", 0, 0, 0, objedit.struct.pack("<i", 7), objedit.ZERO_ID))
+        path = self.dir / "war3map.w3a"
+        path.write_bytes(objedit.serialize(f))
+        out = self.repair(path, MAP / "war3map.w3a")
+        self.assertIn("unknown fields 1", out)
+        self.assertIn("unknown field type, left as int: custom:Zq00<-ACdc zzzz", out)
+        got = objedit.parse(path.read_bytes(), "w3a")
+        self.assertEqual(objedit.serialize(objedit.parse(data, "w3a")),
+                         objedit.serialize(objedit.ObjFile(got.ver, "w3a", {
+                             "orig": got.tables["orig"], "custom": got.tables["custom"][:-1]})))
+        table = objedit.type_table(objedit.parse(data, "w3a"))
+        added = objedit.find_object(got, "Zq00")
+        for m in added.sets[0][1]:
+            if m.fid != b"zzzz":
+                self.assertEqual(m.type, table[m.fid], objedit.show_id(m.fid))
+
+    def test_unrepresentable_change_is_an_error(self):
+        data = (MAP / "war3map.w3a").read_bytes()
+        f = objedit.parse(data, "w3a")
+        o = objedit.find_object(f, "A01K")
+        m = objedit.find_mods(f, o, "acdn", 2)[0][2]
+        m.type, m.raw = 3, b"fast"
+        path = self.dir / "war3map.w3a"
+        path.write_bytes(objedit.serialize(f))
+        code, _, err = run("repair", path, "--ref", MAP / "war3map.w3a", "--write")
+        self.assertEqual(code, 2)
+        self.assertIn("acdn", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
