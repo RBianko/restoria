@@ -62,27 +62,40 @@ quests), `udg_PetHero[]` (hero the pet follows; always set together with `udg_He
 
 ## Professions (`professions.lua`, block 7)
 
-A profession replaces the hero with a new hero unit. Data: the `PROFESSIONS` table, one row per profession,
-validated at load by `Professions.compile` (ids, rawcodes, unique target hero, skills not repeated, requirements only
-for listed skills, tier n starts from a tier n - 1 profession hero, tier 1 from a base hero):
+A profession replaces the hero with a new hero unit. The change triggers when the player's hero comes within
+`MENTOR_RANGE` (300) of the profession's mentor, a preplaced unit (owner decision 2026-11-28; the old trigger rects
+100/102/103/104 are no longer used). Data: the `PROFESSIONS` table, one row per profession.
 
-| id | Tier | From | To | Book | Rect (mentor) | Min level | Skills (level requirement) |
+Validation, all at load:
+- `Professions.compile` (file load, pure): ids unique, rawcodes well formed, unique target hero, skills not repeated,
+  requirements only for listed skills, tier n starts from a tier n - 1 profession hero and tier 1 from a base hero,
+  no two rows with the same mentor + base hero + book.
+- `Professions.verify` (pure, fed by `Professions.verifyInGame` probes from `Professions.init`): `to`/`from` are hero
+  types (probe `CreateUnit` at rect 110, then removed), the book is an item type (`CreateItem`), every profession and
+  `BASE_SKILLS` skill is an ability (`UnitAddAbility` on an `h01T` dummy), the mentor type is placed exactly once on
+  the map (units of every player slot). Any problem is one `error` (shown in chat as `Lua error:`) and no profession
+  triggers are registered.
+
+| id | Tier | From | To | Book | Mentor | Min level | Skills (level requirement) |
 |---|---|---|---|---|---|---|---|
-| berserk | 1 | H004 Orc | H00B Berserk | I001 | `gg_rct________________100` (Mentor of the Combat Arts) | 10 | A012 Rage Strike (12), A00V Weakening Scream (15), A013 Rage of the Berserker |
-| shaman | 1 | H004 Orc | H00F Shaman | I002 | `gg_rct________________102` (Mentor of the Spirits) | 10 | A00T Lightning Strike, A01R Combat Balance (12), A017 Inspiration (15) |
-| warlock | 1 | H001 Man | H00J Warlock | I003 | `gg_rct________________103` (Mentor of the Dark Arts) | 10 | A01I Curse, A01J Magic of Darkness, A01K Deception of Death |
-| enchantress | 1 | H00K Elfie | H00E Enchantress | I00Z | `gg_rct________________104` (Mentor of the Prophecy Arts) | 10 | A016 Magic of Light, A01O Stream of Light, A01P Magical Gift |
+| berserk | 1 | H004 Orc | H00B Berserk | I001 | `h01L` Mentor of the Combat Arts (-1289, 1427) | 10 | A012 Rage Strike (12), A00V Weakening Scream (15), A013 Rage of the Berserker |
+| shaman | 1 | H004 Orc | H00F Shaman | I002 | `h007` Mentor of the Spirits (-68, -1819) | 10 | A00T Lightning Strike, A01R Combat Balance (12), A017 Inspiration (15) |
+| warlock | 1 | H001 Man | H00J Warlock | I003 | `h02G` Mentor of the Dark Arts (626, 4798) | 10 | A01I Curse, A01J Magic of Darkness, A01K Deception of Death |
+| enchantress | 1 | H00K Elfie | H00E Enchantress | I00Z | `h01K` Mentor of the Prophecy Arts (-1754, 1410) | 10 | A016 Magic of Light, A01O Stream of Light, A01P Magical Gift |
 
-Rows and each `skills` list are append only: save v2 stores skill levels in this order. A new profession
-is a row; `rect` names a `gg_rct_` global (resolved in `Professions.init`); several rows may share a rect (the
-first one whose checks pass wins). Not yet in the table (books exist, legacy rects listed for reference): Knight
-H001 → H00A (I004, rect 100), Bard H00K → H00C (I00W, 105), Archer H00K → H00I (I00U, 106), Cursed H00K → H00L
+Rows and each `skills` list are append only: save v2 stores skill levels in this order. `mentor` is the unit type of
+the mentor (the preplaced units have no `gg_unit_*` globals, and `src/generated/` stays machine output), found at init
+by enumeration; `Professions.mentorOf(profession)` returns the unit. Several rows may share a mentor (the first one
+whose checks pass wins). Not yet in the table (books exist, legacy rects listed for reference): Knight
+H001 → H00A (I004, rect 100, Combat Arts `h01L`), Bard H00K → H00C (I00W, 105), Archer H00K → H00I (I00U, 106), Cursed H00K → H00L
 (I00Y, 107), Battle Druid H002 → H00D (I00X, 108), Mage H002 → H00H (I00V, 109), Druid H002 → H00G (I00S, 111);
-their hero types have no skills to grant yet.
+their hero types have no skills to grant yet. Other mentor units on the map: `h006` Magical Arts, `h02H` Archery,
+`h01S` Unholy One, `h02E` Sentinels, `h01O` Wrath, `h02F` Nature, `uktg` Necromancers.
 
-Flow (`Professions.init` registers one enter-region trigger per distinct rect):
+Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per distinct mentor):
 1. Only the player's hero (`udg_HeroPlayer[pid]`) counts; pets and other units are ignored, and so is a hero that
-   already has one of the rect's professions (the swapped-in hero enters the rect too).
+   already has one of the mentor's professions (the swapped-in hero is created in range too). The event fires on
+   coming into range, so a rejected hero has to step out and back in after fixing the cause.
 2. `Professions.choose(candidates, heroType, level, hasItem)` runs `Professions.check` per candidate: base hero, then
    `minLevel`, then the book in the 6 slots. A failure prints one message to the owner (30 s): "<Profession> can only
    be learned by: <base heroes>.", "<Profession> requires hero level 10.", "<Profession> requires <book> in the hero's
@@ -107,10 +120,32 @@ Flow (`Professions.init` registers one enter-region trigger per distinct rect):
   `Professions.unlockedSkills(profession, level)`, `Professions.message(reason, profession)`,
   `Professions.skillLevels(hero)` (current skill levels in row order, 0 = not held; nil for a base hero).
 - Skills grow only through skill books (`SkillBooks`, `systems/game_systems.md`, "Skill books").
-- Tests: `tests/professions_test.lua` (validation, choice, requirement split, swap order with stubbed natives),
-  `autotest/tests/professions.lua` (each profession from its base hero: level, XP, slots, charges, binding, stats,
-  set tiers, skills, pet; requirements unlock at 12/15; rejections with messages; pet entering a rect; A01K and A016
-  casts), plus `stats_profession_swap` / `sets_profession_swap`.
+- Other API: `Professions.MENTOR_RANGE`, `Professions.mentorOf(profession)`, `Professions.byMentor(list)` (rows grouped by
+  mentor in table order), `Professions.verify(list, baseList, exists)`, `Professions.verifyInGame(list, baseList)`.
+- Tests: `tests/professions_test.lua` (each compile and verify rule, choice, requirement split, swap order with stubbed
+  natives, the case generator), `autotest/tests/professions.lua`, generated per row from
+  `autotest/profession_cases.lua` (`ProfessionCases.build`, pure): `profession_<id>` (walk next to the mentor:
+  level, XP, slots and gap, charges, binding, a level-5 item kept, spell/heal power, set abilities, skills by
+  requirement, pet, selection), `profession_<id>_rejections` (wrong base, level below `minLevel`, no book; the
+  expected message is what `Professions.choose` reports for the mentor's candidates), `profession_<id>_skill_unlocks`
+  (rows with requirements above `minLevel`); plus `profession_verify_reports_missing_objects`,
+  `profession_pet_near_mentor_ignored`, the A01K / A016 casts, `stats_profession_swap` / `sets_profession_swap`.
+
+### How to add a profession
+1. Mentor: place the mentor unit once on the map (World Editor is off limits for saving, so use wc3-forge `units_create`
+   once its object-data corruption is fixed, see `backlog.md`). Use its own unit type: the type must be on the map
+   exactly once. Several professions may share one mentor if their base heroes or books differ.
+2. Book: an item type for the book (object data), plus a way to get it (shop, drop); add it to `ITEM_TYPES` in
+   `systems/save_load/save_load.lua` (append only) so it survives save/load.
+3. Hero type: the profession hero unit (empty `uhab`; skills are granted by code); append it to `HERO_TYPES` in
+   `save_load.lua`.
+4. Row: append `{id, tier, from = {...}, to, book, mentor, minLevel, skills = {...}, requirements = {...}}` to
+   `PROFESSIONS`. Tier 1 starts from base heroes (`BASE_SKILLS`), tier n from tier n - 1 profession heroes. Skills
+   with a scripted effect also need a `Spells.register` handler (`heroes/spells/`).
+5. Run `python3 tools/build.py`, `python3 tools/test.py`, then the autotests `profession_<id>`,
+   `profession_<id>_rejections` (and `_skill_unlocks` if it has requirements above `minLevel`) plus
+   `profession_verify_reports_missing_objects`. They exist for the new row without writing any test code; a cast test
+   for a scripted skill is the only test to write by hand.
 ## Hero respawn
 
 `Respawn` (`respawn.lua`), event: any unit death, condition dying unit == `udg_HeroPlayer[pid]`.

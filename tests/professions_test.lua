@@ -113,7 +113,7 @@ local function compileError(rows)
 	return err
 end
 local function row(over)
-	local r = {id = "x", tier = 1, from = {"H004"}, to = "H00B", book = "I001", rect = "gg_rct_X", minLevel = 10, skills = {"A012"}}
+	local r = {id = "x", tier = 1, from = {"H004"}, to = "H00B", book = "I001", mentor = "h01L", minLevel = 10, skills = {"A012"}}
 	for k, v in pairs(over or {}) do r[k] = v end
 	return r
 end
@@ -125,7 +125,34 @@ assert(compileError({row({skills = {"A012", "A012"}})}):find("listed twice"), "d
 assert(compileError({row({skills = {}})}):find("no skills"), "no skills")
 assert(compileError({row({requirements = {A013 = 12}})}):find("not one of its skills"), "requirement for a foreign skill")
 assert(compileError({row({requirements = {A012 = 1.5}})}):find("positive integer"), "fractional requirement")
-assert(compileError({row({rect = "Rect"})}):find("gg_rct_"), "rect name")
+assert(compileError({row({mentor = "gg_unit_h01L"})}):find("mentor is not a unit rawcode"), "mentor rawcode")
+assert(compileError({row({mentor = 42})}):find("mentor is not a unit rawcode"), "mentor not a string")
+assert(compileError({row(), row({id = "y", to = "H00F"})}):find("already teaches x to H004 for book I001"), "same mentor, base and book")
+assert(#Professions.compile({row(), row({id = "y", to = "H00F", book = "I002"})}) == 2, "same mentor and base, other book")
+assert(#Professions.compile({row(), row({id = "y", to = "H00F", from = {"H001"}})}) == 2, "same mentor and book, other base")
+local grouped = Professions.byMentor(Professions.compile({row(), row({id = "y", to = "H00F", mentor = "h007"}), row({id = "z", to = "H00A", from = {"H001"}})}))
+assert(#grouped == 2 and grouped[1].mentor == "h01L" and grouped[2].mentor == "h007", "groups in table order")
+assert(#grouped[1].candidates == 2 and grouped[1].candidates[2].id == "z", "candidates in table order")
+
+local function allExist()
+	return {
+		hero = function() return true end, item = function() return true end,
+		ability = function() return true end, mentors = function() return 1 end,
+	}
+end
+local function verifyProblems(change)
+	local exists = allExist()
+	change(exists)
+	return table.concat(Professions.verify(list, Professions.baseList, exists), "\n")
+end
+assert(verifyProblems(function() end) == "", "the real table verifies")
+assert(verifyProblems(function(e) e.hero = function(c) return c ~= "H00J" end end):find("warlock: to H00J is not a hero type"), "missing target hero")
+assert(verifyProblems(function(e) e.hero = function(c) return c ~= "H001" end end):find("warlock: from H001 is not a hero type"), "missing base hero")
+assert(verifyProblems(function(e) e.item = function(c) return c ~= "I003" end end):find("warlock: book I003 is not an item type"), "missing book")
+assert(verifyProblems(function(e) e.ability = function(c) return c ~= "A01K" end end):find("warlock: skill A01K is not an ability"), "missing profession skill")
+assert(verifyProblems(function(e) e.ability = function(c) return c ~= "A005" end end):find("base skills of H001: skill A005"), "missing base skill")
+assert(verifyProblems(function(e) e.mentors = function(c) return c == "h02G" and 0 or 1 end end):find("mentor h02G is placed 0 times"), "mentor not placed")
+assert(verifyProblems(function(e) e.mentors = function(c) return c == "h02G" and 2 or 1 end end):find("mentor h02G is placed 2 times"), "mentor placed twice")
 assert(compileError({row({from = {"H00B"}})}):find("same hero"), "from equals to")
 assert(compileError({row({tier = 2})}):find("cannot start from"), "tier 2 from a base hero")
 assert(compileError({row(), row({id = "y", from = {"H00B"}, to = "H00X"})}):find("cannot start from"), "tier 1 from a tier 1 hero")
@@ -241,5 +268,38 @@ assert(baseError({{hero = "H00J", skills = {"A005"}}}):find("profession hero"), 
 assert(baseError({{hero = "H001", skills = {"A005", "A005"}}}):find("listed twice"), "base skill twice")
 assert(baseError({{hero = "H001", skills = {}}}):find("no skills"), "no base skills")
 assert(baseError({{hero = "I001", skills = {"A005"}}}):find("hero rawcode"), "base hero rawcode")
+
+dofile(root .. "/autotest/profession_cases.lua")
+
+local function rejectionsOf(cases)
+	local out = {}
+	for i = 1, #cases.rejections do
+		local r = cases.rejections[i]
+		out[i] = r.name .. ":" .. r.base .. "@" .. r.level .. "[" .. table.concat(r.books, ",") .. "]->" .. r.reason .. "/" .. r.closest.id
+	end
+	return table.concat(out, " ")
+end
+local berserkCases = ProfessionCases.build(berserk, list, Professions.baseList)
+assert(berserkCases.swap.base == "H004" and berserkCases.swap.level == 20, "swap from the first base at level 20")
+assert(rejectionsOf(berserkCases) == "wrong base:H001@20[I001]->base/berserk low level:H004@9[I001]->level/berserk no book:H004@10[]->book/berserk", rejectionsOf(berserkCases))
+assert(berserkCases.unlocks.level == 10 and table.concat(berserkCases.unlocks.levels, ",") == "12,15", "unlock levels 12, 15")
+assert(ProfessionCases.build(warlock, list, Professions.baseList).unlocks == nil, "no unlock test without requirements")
+for i = 1, #list do
+	local cases = ProfessionCases.build(list[i], list, Professions.baseList)
+	assert(#cases.rejections == 3, list[i].id .. ": three rejection cases")
+end
+
+local sharedList = Professions.compile({
+	row({id = "orcish", to = "H00B"}),
+	row({id = "human", to = "H00A", from = {"H001"}, book = "I004"}),
+})
+local humanCases = ProfessionCases.build(sharedList[2], sharedList, Professions.baseList)
+assert(rejectionsOf(humanCases):find("wrong base:H00K@20[I004]->base/orcish", 1, true), "wrong base skips heroes another row at the mentor accepts: " .. rejectionsOf(humanCases))
+assert(rejectionsOf(humanCases):find("no book:H001@10[]->book/human", 1, true), "no book reported by the row for this base")
+
+local tier2 = Professions.compile({row(), row({id = "y", tier = 2, from = {"H00B"}, to = "H00X", book = "I005", mentor = "h007", minLevel = 30})})
+local tier2Cases = ProfessionCases.build(tier2[2], tier2, Professions.baseList)
+assert(tier2Cases.swap.base == "H00B" and tier2Cases.swap.level == 30, "tier 2 swaps from the tier 1 hero at its min level")
+assert(rejectionsOf(tier2Cases):find("wrong base:H001@30", 1, true), "tier 2 wrong base is a base hero")
 
 print("PROFESSIONS_OK")

@@ -1,4 +1,5 @@
 harness.lua
+profession_cases.lua
 tests/smoke.lua
 tests/gameplay.lua
 tests/core_events.lua
@@ -12,3 +13,4 @@ tests/heal.lua
 tests/professions.lua
 tests/skill_books.lua
 tests/save_load.lua
+

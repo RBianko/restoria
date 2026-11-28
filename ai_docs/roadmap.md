@@ -200,3 +200,6 @@ From the "Suspicious code" sections of `systems/*.md`: leaked locations/rects/gr
   - Block 7: the skill requirement R000 moves into the profession data table.
   - Block 8: books stay a dialog (one book per tier, choose a skill); skills grow only via books; fix the "grows every 5 levels" tooltips in block 8.
   - Mana Strike stays at the corrected (lower) damage; spell power from duplicate items stacks; the empty `YDHT` hashtable is deleted (done in block 3); Huntress/I01Q shared A02V stays as is; Noaru Banish, vote-kick `ORPGamer` and its threshold stay untouched.
+- 2026-11-28 (third round):
+  - Professions: a profession change triggers when a hero carrying the book comes near the profession's mentor unit (`MENTOR_RANGE` 300), not by entering a rect; professions no longer need a region (done in the professions v2 follow-up).
+  - Later boss blocks: open-world bosses reset when players leave (radius ~1500, 10 s); Amatista and Noaru respawn like the other bosses (240 s); Noaru summons one bird at a time, and its ultimate ends only on its own 5 adds; Noaru's Banish must work (replaces "Banish stays untouched" above).

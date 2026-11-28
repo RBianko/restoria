@@ -208,7 +208,8 @@ do
 			UnitAddItem(orc, helmet)
 			UnitAddItem(orc, blade)
 			expectSets(orc, "A04Z:2,A02V", "orc before the swap")
-			SetUnitPosition(orc, GetRectCenterX(gg_rct________________102), GetRectCenterY(gg_rct________________102))
+			local mentor = Professions.mentorOf(Professions.of(FourCC("H00F")))
+			SetUnitPosition(orc, GetUnitX(mentor) + 100, GetUnitY(mentor))
 			AT_Check(AT_WaitUntil(function() return udg_HeroPlayer[1] ~= orc end, 3), "no profession swap")
 			local shaman = udg_HeroPlayer[1]
 			AT_Check(UnitHasItem(shaman, helmet) and UnitHasItem(shaman, blade), "level-1 set pieces not kept through the swap")

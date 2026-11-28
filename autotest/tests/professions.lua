@@ -63,13 +63,12 @@ do
 		return nil
 	end
 
-	local function walkInto(hero, rect)
-		SetUnitPosition(hero, GetRectCenterX(rect), GetRectCenterY(rect))
-	end
-
-	local function walkOut(hero)
-		SetUnitPosition(hero, spot())
-		AT_Wait(0.3)
+	local function walkToMentor(unit, profession)
+		local mentor = Professions.mentorOf(profession)
+		AT_Check(mentor ~= nil, "no mentor unit for " .. profession.id)
+		SetUnitPosition(unit, GetUnitX(mentor) + 100, GetUnitY(mentor))
+		local dx, dy = GetUnitX(unit) - GetUnitX(mentor), GetUnitY(unit) - GetUnitY(mentor)
+		AT_Check(dx * dx + dy * dy < Professions.MENTOR_RANGE * Professions.MENTOR_RANGE, "pathing pushed " .. GetUnitName(unit) .. " out of the mentor's range")
 	end
 
 	local function waitSwap(old)
@@ -86,107 +85,143 @@ do
 		error("no profession " .. id)
 	end
 
-	local function swapTest(id, base)
-		AT_Test("profession_" .. id, function()
-			local profession = professionById(id)
-			withHero(base, 20, function(old)
-				AddHeroXP(old, 37, false)
-				local book = give(old, profession.book)
-				local helmet = give(old, "I027")
-				local filler = give(old, "I00B")
-				local blade = give(old, "I028")
-				local potion = give(old, "I017", 2)
-				local branch = give(old, "I00H")
-				RemoveItem(filler)
-				Items.bind(branch, P)
-				local slots = {[1] = helmet, [3] = blade, [4] = potion, [5] = branch}
-				for slot, it in pairs(slots) do
-					AT_Equal(slotOf(old, it), slot, "test setup slot of " .. GetItemName(it))
-				end
-				local xp, sp, hp = GetHeroXP(old), Stats.get(old, "spellPower"), Stats.get(old, "healPower")
-				AT_Equal(GetUnitAbilityLevel(old, FourCC("A04Z")), 2, "Bandit tooltip level before the swap")
-				udg_PetShow[1] = 1
-				walkInto(old, _G[profession.rect])
-				local hero = waitSwap(old)
-				AT_Check(hero ~= nil, "no swap into " .. profession.code)
-				AT_Equal(GetUnitTypeId(hero), profession.toId, "new hero type")
-				AT_Equal(GetUnitTypeId(old), 0, "old hero removed")
-				AT_Equal(GetHeroLevel(hero), 20, "level kept")
-				AT_Equal(GetHeroXP(hero), xp, "XP kept")
-				AT_Equal(GetItemTypeId(book), 0, "book consumed")
-				for slot, it in pairs(slots) do
-					AT_Equal(slotOf(hero, it), slot, GetItemName(it) .. " slot")
-				end
-				AT_Equal(UnitItemInSlot(hero, 0), nil, "book slot empty")
-				AT_Equal(UnitItemInSlot(hero, 2), nil, "gap kept")
-				AT_Equal(GetItemCharges(potion), 2, "potion charges")
-				AT_Equal(Items.ownerOf(branch), P, "binding kept")
-				AT_Check(math.abs(Stats.get(hero, "spellPower") - sp) < 0.001 and math.abs(Stats.get(hero, "healPower") - hp) < 0.001, "spell/heal power " .. Stats.get(hero, "spellPower") .. "/" .. Stats.get(hero, "healPower") .. " ~= " .. sp .. "/" .. hp)
-				AT_Equal(GetUnitAbilityLevel(hero, FourCC("A04Z")), 2, "Bandit tooltip level")
-				AT_Equal(GetUnitAbilityLevel(hero, FourCC("A02V")), 1, "Bandit 2-piece bonus")
-				for i = 1, #profession.skills do
-					AT_Equal(GetUnitAbilityLevel(hero, profession.skills[i].id), 1, profession.skills[i].code .. " level")
-				end
-				AT_Equal(udg_PetHero[1], hero, "pet follows the new hero")
-				AT_Equal(GetUnitCurrentOrder(udg_Pet[1]), ORDER_PATROL, "pet ordered to follow")
-				AT_Check(IsUnitSelected(hero, P), "new hero selected")
-			end)
-		end)
+	local function abilityLevels(unit, codes)
+		local out = {}
+		for i = 1, #codes do
+			out[i] = GetUnitAbilityLevel(unit, FourCC(codes[i]))
+		end
+		return table.concat(out, ",")
 	end
 
-	swapTest("berserk", "H004")
-	swapTest("shaman", "H004")
-	swapTest("warlock", "H001")
-	swapTest("enchantress", "H00K")
+	local SET_ABILITIES = {"A04Z", "A02V"}
 
-	AT_Test("profession_skill_level_requirements", function()
-		withHero("H004", 10, function(old)
-			give(old, "I001")
-			walkInto(old, gg_rct________________100)
+	local function swapTest(profession, case)
+		withHero(case.base, case.level, function(old)
+			AddHeroXP(old, 37, false)
+			local book = give(old, profession.book)
+			local helmet = give(old, "I027")
+			local filler = give(old, "I00B")
+			local blade = give(old, "I028")
+			local potion = give(old, "I017", 2)
+			local branch = give(old, "I00H")
+			RemoveItem(filler)
+			Items.bind(branch, P)
+			local slots = {[1] = helmet, [3] = blade, [4] = potion, [5] = branch}
+			for slot = 1, 5 do
+				if slots[slot] ~= nil then
+					AT_Equal(slotOf(old, slots[slot]), slot, "test setup slot of " .. GetItemName(slots[slot]))
+				end
+			end
+			local xp, sp, hp = GetHeroXP(old), Stats.get(old, "spellPower"), Stats.get(old, "healPower")
+			local sets = abilityLevels(old, SET_ABILITIES)
+			udg_PetShow[1] = 1
+			walkToMentor(old, profession)
 			local hero = waitSwap(old)
-			AT_Check(hero ~= nil, "no Berserk swap at level 10")
-			local function levels()
-				return GetUnitAbilityLevel(hero, FourCC("A013")) .. GetUnitAbilityLevel(hero, FourCC("A012")) .. GetUnitAbilityLevel(hero, FourCC("A00V"))
+			AT_Check(hero ~= nil, "no swap into " .. profession.code)
+			AT_Equal(GetUnitTypeId(hero), profession.toId, "new hero type")
+			AT_Equal(GetUnitTypeId(old), 0, "old hero removed")
+			AT_Equal(GetHeroLevel(hero), case.level, "level kept")
+			AT_Equal(GetHeroXP(hero), xp, "XP kept")
+			AT_Equal(GetItemTypeId(book), 0, "book consumed")
+			for slot = 1, 5 do
+				if slots[slot] ~= nil then
+					AT_Equal(slotOf(hero, slots[slot]), slot, GetItemName(slots[slot]) .. " slot")
+				end
 			end
-			AT_Equal(levels(), "100", "A013/A012/A00V at level 10")
-			local since = #AT_Messages
-			SetHeroLevel(hero, 12, false)
-			AT_Equal(levels(), "110", "A013/A012/A00V at level 12")
-			AT_Check(AT_MessagesSince(since, "New skill") ~= nil, "unlock not announced")
-			AddHeroXP(hero, 100000, false)
-			AT_Check(GetHeroLevel(hero) >= 15, "XP did not reach level 15")
-			AT_Equal(levels(), "111", "A013/A012/A00V at level " .. GetHeroLevel(hero))
+			AT_Equal(UnitItemInSlot(hero, 0), nil, "book slot empty")
+			AT_Equal(UnitItemInSlot(hero, 2), nil, "gap kept")
+			AT_Equal(GetItemCharges(potion), 2, "potion charges")
+			AT_Equal(Items.ownerOf(branch), P, "binding kept")
+			AT_Check(math.abs(Stats.get(hero, "spellPower") - sp) < 0.001 and math.abs(Stats.get(hero, "healPower") - hp) < 0.001, "spell/heal power " .. Stats.get(hero, "spellPower") .. "/" .. Stats.get(hero, "healPower") .. " ~= " .. sp .. "/" .. hp)
+			AT_Equal(abilityLevels(hero, SET_ABILITIES), sets, "Bandit set A04Z,A02V levels")
+			for i = 1, #profession.skills do
+				local skill = profession.skills[i]
+				AT_Equal(GetUnitAbilityLevel(hero, skill.id), case.level >= skill.level and 1 or 0, skill.code .. " level")
+			end
+			AT_Equal(udg_PetHero[1], hero, "pet follows the new hero")
+			local pet = udg_Pet[1]
+			local dx, dy = GetUnitX(pet) - GetUnitX(hero), GetUnitY(pet) - GetUnitY(hero)
+			-- A patrol on a unit the pet already stands next to (or was just teleported to) ends at once.
+			AT_Check(GetUnitCurrentOrder(pet) == ORDER_PATROL or dx * dx + dy * dy < 300 * 300, "pet neither following nor next to the hero: order " .. GetUnitCurrentOrder(pet) .. ", distance " .. math.sqrt(dx * dx + dy * dy))
+			AT_Check(IsUnitSelected(hero, P), "new hero selected")
 		end)
-	end)
+	end
 
-	local function rejected(base, level, bookCode, rect, pattern)
-		withHero(base, level, function(old)
-			if bookCode then
-				give(old, bookCode)
+	local function rejectionTest(profession, case)
+		withHero(case.base, case.level, function(old)
+			for i = 1, #case.books do
+				give(old, case.books[i])
 			end
 			local since = #AT_Messages
-			walkInto(old, rect)
+			walkToMentor(old, profession)
 			AT_Wait(0.5)
-			AT_Equal(udg_HeroPlayer[1], old, base .. " level " .. level .. " swapped")
-			AT_Check(AT_MessagesSince(since, pattern) ~= nil, "no message '" .. pattern .. "'")
-			if bookCode then
-				AT_Check(UnitHasItemOfTypeBJ(old, FourCC(bookCode)), "book taken on a rejected swap")
+			local label = case.name .. " (" .. case.base .. " level " .. case.level .. ")"
+			AT_Equal(udg_HeroPlayer[1], old, label .. " swapped")
+			local expected = Professions.message(case.reason, case.closest)
+			AT_Check(AT_MessagesSince(since, expected) ~= nil, label .. ": no message '" .. expected .. "'")
+			for i = 1, #case.books do
+				AT_Check(UnitHasItemOfTypeBJ(old, FourCC(case.books[i])), label .. ": book taken on a rejected swap")
 			end
 		end)
 	end
 
-	AT_Test("profession_rejections", function()
-		rejected("H001", 20, "I001", gg_rct________________100, "can only be learned by")
-		rejected("H004", 9, "I001", gg_rct________________100, "requires hero level 10")
-		rejected("H004", 10, nil, gg_rct________________100, "in the hero's inventory")
-		rejected("H00K", 20, "I003", gg_rct________________104, "in the hero's inventory")
+	local function unlockTest(profession, case)
+		withHero(case.base, case.level, function(old)
+			give(old, profession.book)
+			walkToMentor(old, profession)
+			local hero = waitSwap(old)
+			AT_Check(hero ~= nil, "no swap into " .. profession.code .. " at level " .. case.level)
+			local function expectSkills(level)
+				for i = 1, #profession.skills do
+					local skill = profession.skills[i]
+					AT_Equal(GetUnitAbilityLevel(hero, skill.id), level >= skill.level and 1 or 0, skill.code .. " at level " .. level)
+				end
+			end
+			expectSkills(case.level)
+			for i = 1, #case.levels do
+				local since = #AT_Messages
+				SetHeroLevel(hero, case.levels[i], false)
+				expectSkills(case.levels[i])
+				AT_Check(AT_MessagesSince(since, "New skill") ~= nil, "unlock at level " .. case.levels[i] .. " not announced")
+			end
+		end)
+	end
+
+	for i = 1, #Professions.list do
+		local profession = Professions.list[i]
+		local cases = ProfessionCases.build(profession, Professions.list, Professions.baseList)
+		AT_Test("profession_" .. profession.id, function()
+			swapTest(profession, cases.swap)
+		end)
+		AT_Test("profession_" .. profession.id .. "_rejections", function()
+			AT_Check(#cases.rejections > 0, "no rejection cases")
+			for j = 1, #cases.rejections do
+				rejectionTest(profession, cases.rejections[j])
+			end
+		end)
+		if cases.unlocks ~= nil then
+			AT_Test("profession_" .. profession.id .. "_skill_unlocks", function()
+				unlockTest(profession, cases.unlocks)
+			end)
+		end
+	end
+
+	AT_Test("profession_verify_reports_missing_objects", function()
+		local bogus = Professions.compile({
+			{id = "bogus", tier = 1, from = {"H004"}, to = "Hzz9", book = "Izz9", mentor = "hzz9", minLevel = 10, skills = {"Azz9"}},
+		})
+		local problems = table.concat((Professions.verifyInGame(bogus, {})), "\n")
+		for _, code in ipairs({"Hzz9", "Izz9", "hzz9", "Azz9"}) do
+			AT_Check(problems:find(code, 1, true) ~= nil, code .. " not reported: " .. problems)
+		end
+		AT_Equal(#Professions.verifyInGame(Professions.list, Professions.baseList), 0, "problems in the real table")
 	end)
 
-	AT_Test("profession_pet_entering_ignored", function()
+	AT_Test("profession_pet_near_mentor_ignored", function()
 		local pet = udg_Pet[1]
 		local since = #AT_Messages
 		local x, y = GetUnitX(pet), GetUnitY(pet)
-		walkInto(pet, gg_rct________________103)
+		walkToMentor(pet, professionById("warlock"))
 		AT_Wait(0.5)
 		SetUnitPosition(pet, x, y)
 		AT_Equal(AT_MessagesSince(since, "can only be learned by"), nil, "message for the pet")
@@ -223,7 +258,7 @@ do
 	AT_Test("profession_warlock_a01k_cast", function()
 		withHero("H001", 20, function(old)
 			give(old, "I003")
-			walkInto(old, gg_rct________________103)
+			walkToMentor(old, professionById("warlock"))
 			local hero = waitSwap(old)
 			AT_Check(hero ~= nil, "no Warlock swap")
 			SetUnitPosition(hero, remoteSpot())
@@ -247,7 +282,7 @@ do
 	AT_Test("profession_enchantress_a016_cast", function()
 		withHero("H00K", 20, function(old)
 			give(old, "I00Z")
-			walkInto(old, gg_rct________________104)
+			walkToMentor(old, professionById("enchantress"))
 			local hero = waitSwap(old)
 			AT_Check(hero ~= nil, "no Enchantress swap")
 			SetUnitPosition(hero, remoteSpot())

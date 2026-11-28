@@ -9921,27 +9921,32 @@ Professions = {}
 do
 	local REVIVE_EFFECT = "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl"
 	local ORDER_PATROL = 851990
+	local MENTOR_RANGE = 300
+	local PROBE = "h01T"
 
 	-- Append only, and append only inside each skills list: save v2 stores skill levels in this order.
 	-- requirements[skill] is the hero level that unlocks a skill (was the R000 tech requirement).
+	-- mentor is the unit type of the one preplaced unit that teaches the profession.
 	local PROFESSIONS = {
 		{
-			id = "berserk", tier = 1, from = {"H004"}, to = "H00B", book = "I001", rect = "gg_rct________________100", minLevel = 10,
+			id = "berserk", tier = 1, from = {"H004"}, to = "H00B", book = "I001", mentor = "h01L", minLevel = 10,
 			skills = {"A012", "A00V", "A013"}, requirements = {A012 = 12, A00V = 15},
 		},
 		{
-			id = "shaman", tier = 1, from = {"H004"}, to = "H00F", book = "I002", rect = "gg_rct________________102", minLevel = 10,
+			id = "shaman", tier = 1, from = {"H004"}, to = "H00F", book = "I002", mentor = "h007", minLevel = 10,
 			skills = {"A00T", "A01R", "A017"}, requirements = {A01R = 12, A017 = 15},
 		},
 		{
-			id = "warlock", tier = 1, from = {"H001"}, to = "H00J", book = "I003", rect = "gg_rct________________103", minLevel = 10,
+			id = "warlock", tier = 1, from = {"H001"}, to = "H00J", book = "I003", mentor = "h02G", minLevel = 10,
 			skills = {"A01I", "A01J", "A01K"},
 		},
 		{
-			id = "enchantress", tier = 1, from = {"H00K"}, to = "H00E", book = "I00Z", rect = "gg_rct________________104", minLevel = 10,
+			id = "enchantress", tier = 1, from = {"H00K"}, to = "H00E", book = "I00Z", mentor = "h01K", minLevel = 10,
 			skills = {"A016", "A01O", "A01P"},
 		},
 	}
+
+	Professions.MENTOR_RANGE = MENTOR_RANGE
 
 	-- Append only, also inside each skills list: save v2 stores a base hero's learned skill levels in this order.
 	local BASE_SKILLS = {
@@ -9960,7 +9965,7 @@ do
 	end
 
 	function Professions.compile(rows)
-		local list, byId, byTarget = {}, {}, {}
+		local list, byId, byTarget, taught = {}, {}, {}, {}
 		for i = 1, #rows do
 			local row = rows[i]
 			local name = "Professions: row " .. i .. " (" .. tostring(row.id) .. ")"
@@ -9982,8 +9987,8 @@ do
 			if not isRawcode(row.book, "I") then
 				error(name .. ": book is not an item rawcode", 2)
 			end
-			if type(row.rect) ~= "string" or row.rect:sub(1, 7) ~= "gg_rct_" then
-				error(name .. ": rect must name a gg_rct_ global", 2)
+			if type(row.mentor) ~= "string" or #row.mentor ~= 4 or row.mentor:match("^%w+$") == nil then
+				error(name .. ": mentor is not a unit rawcode", 2)
 			end
 			if not isPositiveInteger(row.minLevel) then
 				error(name .. ": minLevel must be a positive integer", 2)
@@ -9993,7 +9998,8 @@ do
 			end
 			local profession = {
 				index = i, id = row.id, tier = row.tier, code = row.to, toId = FourCC(row.to), book = row.book,
-				bookId = FourCC(row.book), rect = row.rect, minLevel = row.minLevel, from = {}, fromIds = {}, skills = {},
+				bookId = FourCC(row.book), mentor = row.mentor, mentorId = FourCC(row.mentor), minLevel = row.minLevel,
+				from = {}, fromIds = {}, skills = {},
 			}
 			for j = 1, #row.from do
 				local code = row.from[j]
@@ -10003,6 +10009,11 @@ do
 				if code == row.to then
 					error(name .. ": from and to are the same hero", 2)
 				end
+				local key = row.mentor .. " " .. code .. " " .. row.book
+				if taught[key] ~= nil then
+					error(name .. ": mentor " .. row.mentor .. " already teaches " .. taught[key] .. " to " .. code .. " for book " .. row.book, 2)
+				end
+				taught[key] = row.id
 				profession.from[j] = code
 				profession.fromIds[j] = FourCC(code)
 			end
@@ -10089,6 +10100,55 @@ do
 		return list
 	end
 
+	-- Rows grouped by mentor in table order; candidates keep table order (the first one whose checks pass wins).
+	function Professions.byMentor(list)
+		local groups, byCode = {}, {}
+		for i = 1, #list do
+			local profession = list[i]
+			local group = byCode[profession.mentor]
+			if group == nil then
+				group = {mentor = profession.mentor, mentorId = profession.mentorId, candidates = {}}
+				byCode[profession.mentor] = group
+				groups[#groups + 1] = group
+			end
+			group.candidates[#group.candidates + 1] = profession
+		end
+		return groups
+	end
+
+	-- exists = {hero = fn(code), item = fn(code), ability = fn(code), mentors = fn(code) -> placed count}.
+	function Professions.verify(list, baseList, exists)
+		local problems = {}
+		local function need(ok, text)
+			if not ok then
+				problems[#problems + 1] = text
+			end
+		end
+		local function skills(name, entries)
+			for j = 1, #entries do
+				need(exists.ability(entries[j].code), name .. ": skill " .. entries[j].code .. " is not an ability")
+			end
+		end
+		for i = 1, #list do
+			local profession = list[i]
+			local name = "Professions: " .. profession.id
+			need(exists.hero(profession.code), name .. ": to " .. profession.code .. " is not a hero type")
+			for j = 1, #profession.from do
+				need(exists.hero(profession.from[j]), name .. ": from " .. profession.from[j] .. " is not a hero type")
+			end
+			need(exists.item(profession.book), name .. ": book " .. profession.book .. " is not an item type")
+			local placed = exists.mentors(profession.mentor)
+			need(placed == 1, name .. ": mentor " .. profession.mentor .. " is placed " .. placed .. " times on the map, needs exactly 1")
+			skills(name, profession.skills)
+		end
+		for i = 1, #baseList do
+			local name = "Professions: base skills of " .. baseList[i].code
+			need(exists.hero(baseList[i].code), name .. ": not a hero type")
+			skills(name, baseList[i].skills)
+		end
+		return problems
+	end
+
 	local professions = Professions.compile(PROFESSIONS)
 	Professions.list = professions
 	Professions.baseList = Professions.compileBaseSkills(BASE_SKILLS, professions)
@@ -10143,7 +10203,7 @@ do
 		return nil
 	end
 
-	-- Candidates share one rect. The reason reported is the one of the first candidate for this base hero, if any.
+	-- Candidates share one mentor. The reason reported is the one of the first candidate for this base hero, if any.
 	function Professions.choose(candidates, heroTypeId, level, hasItem)
 		local reason, closest = nil, nil
 		for i = 1, #candidates do
@@ -10304,7 +10364,7 @@ do
 		if unit ~= udg_HeroPlayer[GetConvertedPlayerId(owner)] then
 			return
 		end
-		-- The swapped-in hero is created inside the rect and enters it too.
+		-- The swapped-in hero is created next to the mentor and comes into range too.
 		local current = byHero[GetUnitTypeId(unit)]
 		for i = 1, #candidates do
 			if candidates[i] == current then
@@ -10321,34 +10381,99 @@ do
 		Professions.swap(unit, profession)
 	end
 
-	function Professions.init()
-		local byRect, rectNames = {}, {}
-		for i = 1, #professions do
-			local profession = professions[i]
-			local rect = _G[profession.rect]
-			if rect == nil then
-				error("Professions: " .. profession.id .. ": no rect " .. profession.rect)
-			end
-			if byRect[profession.rect] == nil then
-				byRect[profession.rect] = {}
-				rectNames[#rectNames + 1] = profession.rect
-			end
-			local candidates = byRect[profession.rect]
-			candidates[#candidates + 1] = profession
+	-- Probes object data and the placed mentors; returns the problems and the mentor unit of each mentor type.
+	function Professions.verifyInGame(list, baseList)
+		local x, y = GetRectCenterX(gg_rct________________110), GetRectCenterY(gg_rct________________110)
+		local neutral = Player(PLAYER_NEUTRAL_PASSIVE)
+		local probe = CreateUnit(neutral, FourCC(PROBE), x, y, bj_UNIT_FACING)
+		local wanted, placed, first = {}, {}, {}
+		for i = 1, #list do
+			wanted[list[i].mentorId] = true
 		end
-		for i = 1, #rectNames do
-			local candidates = byRect[rectNames[i]]
-			local region = CreateRegion()
-			RegionAddRect(region, _G[rectNames[i]])
+		local group = CreateGroup()
+		for slot = 0, bj_MAX_PLAYER_SLOTS - 1 do
+			GroupEnumUnitsOfPlayer(group, Player(slot), nil)
+			ForGroup(group, function()
+				local unit = GetEnumUnit()
+				local typeId = GetUnitTypeId(unit)
+				if wanted[typeId] then
+					placed[typeId] = (placed[typeId] or 0) + 1
+					first[typeId] = first[typeId] or unit
+				end
+			end)
+			GroupClear(group)
+		end
+		DestroyGroup(group)
+		local function memo(probeFn)
+			local known = {}
+			return function(code)
+				if known[code] == nil then
+					known[code] = probeFn(FourCC(code))
+				end
+				return known[code]
+			end
+		end
+		local problems = Professions.verify(list, baseList, {
+			hero = memo(function(id)
+				local unit = CreateUnit(neutral, id, x, y, bj_UNIT_FACING)
+				if unit == nil then
+					return false
+				end
+				local ok = IsUnitType(unit, UNIT_TYPE_HERO)
+				RemoveUnit(unit)
+				return ok
+			end),
+			item = memo(function(id)
+				local item = CreateItem(id, x, y)
+				if item == nil then
+					return false
+				end
+				RemoveItem(item)
+				return true
+			end),
+			ability = memo(function(id)
+				if not UnitAddAbility(probe, id) then
+					return false
+				end
+				UnitRemoveAbility(probe, id)
+				return true
+			end),
+			mentors = function(code)
+				return placed[FourCC(code)] or 0
+			end,
+		})
+		RemoveUnit(probe)
+		local mentors = {}
+		for i = 1, #list do
+			mentors[list[i].mentor] = first[list[i].mentorId]
+		end
+		return problems, mentors
+	end
+
+	local mentorUnits = {}
+
+	function Professions.mentorOf(profession)
+		return mentorUnits[profession.mentor]
+	end
+
+	function Professions.init()
+		OnUnitDeindex(function()
+			locked[GetIndexedUnit()] = nil
+		end)
+		local problems, mentors = Professions.verifyInGame(professions, Professions.baseList)
+		if #problems > 0 then
+			error(table.concat(problems, "; "))
+		end
+		mentorUnits = mentors
+		local groups = Professions.byMentor(professions)
+		for i = 1, #groups do
+			local candidates = groups[i].candidates
 			local trigger = CreateTrigger()
-			TriggerRegisterEnterRegion(trigger, region, nil)
+			TriggerRegisterUnitInRange(trigger, mentors[groups[i].mentor], MENTOR_RANGE, nil)
 			TriggerAddAction(trigger, function()
 				onEnter(candidates)
 			end)
 		end
-		OnUnitDeindex(function()
-			locked[GetIndexedUnit()] = nil
-		end)
 	end
 
 	Events.onUnit(EVENT_PLAYER_HERO_LEVEL, function(hero)

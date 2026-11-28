@@ -57,5 +57,4 @@ Details and the struct `onInit` order: `systems/libs.md`, "Init sequence".
 
 ## Lua-mode risks still in the code
 - `GetHandleId` values are recycled at garbage-collection time, which can differ between players; hashtables keyed by handle ids (YDLOC, Table, TimerUtils; item sets and spell power until blocks 6 and 2) can return stale data on one client (the autotest saw no reuse within 2 s, and map code cannot force a collection: `collectgarbage` is nil). Replace them system by system when rewriting.
-- 32-bit overflow assumptions in save/load checksums (to be rewritten).
 - `ExecuteFunc` only resolves global functions; keep its targets global.

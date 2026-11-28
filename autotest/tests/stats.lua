@@ -156,7 +156,8 @@ do
 			local branch = give(orc, "I00H")
 			AT_Check(UnitHasItem(orc, branch), "orc refused I00H")
 			expectStats(orc, 0.05, 0.05, "orc before the swap")
-			SetUnitPosition(orc, GetRectCenterX(gg_rct________________102), GetRectCenterY(gg_rct________________102))
+			local mentor = Professions.mentorOf(Professions.of(FourCC("H00F")))
+			SetUnitPosition(orc, GetUnitX(mentor) + 100, GetUnitY(mentor))
 			AT_Check(AT_WaitUntil(function() return udg_HeroPlayer[1] ~= orc end, 3), "no profession swap")
 			local shaman = udg_HeroPlayer[1]
 			AT_Equal(GetUnitTypeId(shaman), FourCC("H00F"), "new hero type")
