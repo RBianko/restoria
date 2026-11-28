@@ -221,6 +221,7 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | `BlzGetUnitBaseDamage` includes the primary attribute bonus? | Yes (block 1): H001 object base 5 + STR 12 × 0.5 → 11; its attacks hit base + 1d3 + 200 (`ratc`) = 212–214. |
 | `BlzSetEventDamage` after a nested `UnitDamageTarget` inside a `DAMAGED` handler? | Applies to the outer hit (outer lost the set 33, inner its own 50). |
 | `BlzSetUnitIntegerField(u, UNIT_IF_DEFENSE_TYPE, n)` | Works; `n` follows the misc-data order (4 normal, 5 hero, 6 divine). |
+| `UnitAddAbility` / `UnitRemoveAbility` with an id an item already gives (I01Q has A02V)? | Block 6, `sets_fact_item_ability_overlap`: item first → `UnitAddAbility` returns false (bonus stays 15), and `UnitRemoveAbility` returns true and strips the item's copy (bonus 0 while the item is still held). Unit first → picking up the item adds a second copy (bonus 30, two entries); `UnitRemoveAbility` removes one copy. Only remove abilities you added. |
 | Is an item the same Lua object everywhere? | Yes (block 4, `items_object_identity`): `rawequal(GetManipulatedItem(), it)` and `rawequal(UnitItemInSlot(u, 0), it)` for an item from `CreateItem`, so tables keyed by the item object work. Never use weak keys for them: an item lying on the ground has no other Lua reference. |
 
 ### YDLOC "local variables"

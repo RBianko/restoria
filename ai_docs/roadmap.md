@@ -124,8 +124,10 @@ Today: 18 recipes in parallel `udg_Recipe_*` arrays (max 6 ingredient types, mus
   - decide whether open pet bag ingredients count (owner).
 - Tests: plain-Lua matcher tests (charges, duplicates, partial, exact-6), in-game craft of one recipe with binding.
 
-## [ ] 6. Item sets
-Today (`systems/item_sets.lua`, Wietlol ISS):
+## [x] 6. Item sets
+Done 2026-11-28: `systems/item_sets.lua` is the `ItemSets` module (`SETS` data rows `{name, tooltip, buffs, items, tiers}`, same 4 sets, abilities and thresholds), recomputed by the `Items` dispatcher right after `Stats.refresh` from the distinct set item types in the hero's 6 slots (dropped item skipped); tiers stay cumulative as before; an ability is held while any set grants it; only abilities the system added are removed; state per unit object cleared on deindex. `Items.refresh(unit)` re-notifies after the profession swap assigns the new hero. Wietlol ISS (`ISS_*`, `udg_ISS_*`, its hashtable, `Set Setup`/`ISS Initialization`/`ISS System` triggers) and the `Items` per-item set counting are gone. wc3-forge recipe for a new set in `systems/game_systems.md`. Tests: `tests/item_sets_test.lua`, `autotest/tests/item_sets.lua`. Player-visible: duplicates and pet-carried pieces no longer count; dropping one of Bandit/Huntress no longer strips the A02V the other still grants; a set tier no longer strips I01Q's own A02V.
+
+Was (`systems/item_sets.lua`, Wietlol ISS):
 - sets defined by GUI param blocks;
 - piece count per pickup event, so duplicates and the pet count;
 - cumulative tier abilities;

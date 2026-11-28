@@ -13,7 +13,7 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `bag.lua` | Inventory, Inventory Bags, Full Inventory Order, StackConfig, SplitConfig | Comment headers only. Logic is in `libs/inventory/*`; `InitTrig_*` are "Function not found" in `main/trigger_init.lua:166-170` |
 | `items.lua` | (Lua) `Items` module | pickup/drop/shop sell via `Events.onUnit` |
 | `item_drop.lua` | Trophy, IDBSetup, IDBInit, IDSetup, IDInit; `GoldCoin_OnPickup` | unit death; called by `Items` |
-| `item_sets.lua` | Set Setup, ISS Initialization, ISS System | `ISS_Add_Stack/ISS_Remove_Stack(unit, itemTypeId)` called by `Items` (Wietlol ISS 1.4) |
+| `item_sets.lua` | (Lua) `ItemSets`: set data table, tier recompute | `ItemSets.refresh(unit, leaving)` called by `Items` |
 | `save_load/codegen.lua` | (library) `CodeGen_*` | called by triggers below |
 | `save_load/triggers.lua` | CodeGen Init, CodeGen Save, CodeGen Load | `-save`, `-load <code>` |
 | `exp_gold.lua` | Exp Init, Exp onDie Lisener | creep death |
@@ -28,9 +28,9 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `vote_kick.lua` | VKSetup, VKRefresh, VKCommands, VKEndKick | any chat starting with `-` |
 
 Init-time triggers run from `RunInitializationTriggers` (`main/trigger_init.lua:252-276`) in this order:
-IDBSetup, IDSetup, Set_Setup, ISS_Initialization, CodeGen_Init, Exp_Init, Bound_Setup,
+IDBSetup, IDSetup, CodeGen_Init, Exp_Init, Bound_Setup,
 Respmob_start, Initialize_Recipes, Recipe_Engine (nil handle), Configuration, Heal_Configuration, VKSetup.
-Teleport Init runs on a 0.00 s timer. `Stats.init()` (deindex hook) and `Items.init()` (binding sweep timer) run from `InitCustomTriggers`.
+Teleport Init runs on a 0.00 s timer. `ItemSets.init()` (hides the set tooltip spellbooks, deindex hook), `Stats.init()` (deindex hook) and `Items.init()` (binding sweep timer) run from `InitCustomTriggers`.
 
 ## Item pickup pipeline (`items.lua`, block 4)
 
@@ -49,14 +49,13 @@ Pickup, in order (a rejected item stops the chain: nothing later runs for it, an
 | 4 hero class | `HERO_ONLY_ITEMS` (`I013` → `H00G` Druid) → dropped, `This item can only be equipped by Druid` to the owner | all but pets `U002` |
 | 5 craft | `ItemRecipe__Pickup(unit)` | any unit |
 | 6 gold coin | `GoldCoin_OnPickup`: `I029` gives rand(10..15) + 2 × unit level gold | any unit |
-| 7 derived | if the item is still held: `ISS_Add_Stack` ("counted") | any unit |
-| 8 notify | `Stats.refresh(unit)`, then `Items.onChanged` handlers | any unit |
+| 7 notify | `Stats.refresh(unit)`, `ItemSets.refresh(unit)`, then `Items.onChanged` handlers | any unit (stats and sets count only for the hero) |
 
 Steps 1–4 are skipped for an item that is no longer held (merged into a stack); craft still runs because charges changed.
-Drop: if the item was counted on this unit, `ISS_Remove_Stack`, then notify with the dropped item as `leaving`
-(`Stats.refresh(unit, item)`: the item is still in its slot during the drop event). Set counting is
-per item object, so an item consumed by a craft inside its own pickup, or a rejected item, is never subtracted without
-having been added. Spell/heal power is recomputed from the slots on every notification, so it cannot drift.
+Drop: notify with the dropped item as `leaving` (`Stats.refresh(unit, item)`, `ItemSets.refresh(unit, item)`: the item is
+still in its slot during the drop event). Spell/heal power and set bonuses are recomputed from the slots on every
+notification, so they cannot drift. `Items.refresh(unit)` runs the same notification on demand: `Proff 1 Get` calls it
+after assigning the new hero, because the items were moved onto that unit before it became `udg_HeroPlayer`.
 
 Shop purchase (`EVENT_PLAYER_UNIT_SELL_ITEM`) binds the sold item to the buyer.
 
@@ -65,8 +64,7 @@ The pet gets 2 extra bags at pick/load (`s__Bag_setBagAmount(pet, 2)`); casting 
 every carried item (`UnitRemoveItem` + hide) and re-adds the next bag's items (`UnitAddItem`), which fires real
 drop/pickup events. `s__Bag_setCurrentBag` wraps the switch in `Items.whileSwitchingBags(unit, fn)`:
 - the dispatcher ignores the unit's pickup/drop events during the switch: no validation, craft or gold coin;
-- afterwards the derived stats (set stacks; spell/heal power is recomputed, and the pet reads 0 anyway) are reconciled to the items the unit now carries,
-  so they follow the open bag as before, and `Items.onChanged` fires once.
+- afterwards the unit is notified once (stats and sets recompute; a pet gets neither), so `Items.onChanged` fires once.
 Items moved into a closed bag by FullInventory (`s__Inventory_addItem` when the 6 slots are full) never fire a pickup,
 so they are not validated until they are picked up again.
 
@@ -82,23 +80,52 @@ so they are not validated until they are picked up again.
   `I02L` (Wolfern `n004`, index 3). Depends on quest state from `src/quests/**`.
 - `udg_IDB_Boss[1..3]` is reused by `Resb RB Lisener` (creep_respawn) for 240 s boss respawn timers `udg_RB_Resp_Timer[1..3]`.
 
-## Item sets (`item_sets.lua`, Wietlol ISS 1.4)
+## Item sets (`item_sets.lua`, block 6)
 
-- `udg_ISS_Hashtable` (created in ISS Initialization). Layout:
-  `[itemTypeId][0] = setIndex`; `[setIndex][0] = tooltip ability`; `[setIndex][2k+1] = ability[k]`, `[setIndex][2k+2] = buff[k]`;
-  `[GetHandleId(unit)][setIndex] = current stack count`.
-- Config uses params `udg_ISS_Param_*` then `TriggerExecute(udg_ISS_Trigger_Create_Set)`. 4 sets, 3 items each,
-  ability[0]=none, 2 pieces → ability[1], 3 pieces → ability[2]:
+Data: the `SETS` table, one row per set
+`{name, tooltip = "A04Z", buffs = {"B01I", "B01K", "B01J"}, items = {...}, tiers = {[2] = "A02V", [3] = "A03L"}}`,
+validated at load (one buff per piece count, an item in one set only, unique tooltips, no tier above the piece count).
 
-| Set (tooltip) | Items | 2 pc / 3 pc | Buffs |
+| Set (tooltip) | Items | 2 pc / 3 pc | Tooltip buffs (level 1/2/3) |
 |---|---|---|---|
-| Bandit `A04Z` | I027 I028 I026 | A02V !Damage / A03L !Strength | B01I B01K B01J |
-| Sage `A02G` | I02M I02N I02O | A00G !!Intelligence / A00L !Mp | B01L B01M B01N |
-| Warlord `A054` | I01E I02B I021 | A00X !Armor / A03R !Hp | B01H B01P B01O |
-| Huntress `A058` | I01Q I024 I01R | A02V !Damage / A05C !!Agility | B01Q B01R B01S |
+| Bandit `A04Z` | I027 I028 I026 | A02V !Damage +15 / A03L !Strength +10 | B01I B01K B01J |
+| Sage `A02G` | I02M I02N I02O | A00G !!Intelligence +5 / A00L !Mp +100 | B01L B01M B01N |
+| Warlord `A054` | I01E I02B I021 | A00X !Armor +9 / A03R !Hp +150 | B01H B01P B01O |
+| Huntress `A058` | I01Q I024 I01R | A02V !Damage +15 / A05C !!Agility +10 | B01Q B01R B01S |
 
-- Set Setup disables the 4 tooltip abilities for all players (`SetPlayerAbilityAvailableBJ(false, …)`), intent unclear.
-- Stacks are counted per accepted item (from the `Items` dispatcher), not per distinct item type (two copies of one piece = 2 stacks); the pet counts too. Block 6 replaces this.
+- **Pieces** = distinct item types of a set in the hero's 6 slots (`udg_HeroPlayer[pid]` only; duplicates, pets and other
+  units do not count; the item being dropped is skipped). `ItemSets.pieces(unit, leaving)` returns `{[setName] = pieces}`.
+- **Tiers are cumulative**, as before: `tiers[n]` is held from n pieces up (3 Bandit pieces = A02V + A03L).
+- **Tooltip**: a spellbook (`Aspb`, 3 levels) added at 1 piece with level = pieces; each level holds one self-aura
+  (`AHad`, e.g. A052/A051/A050) whose buff (`buffs[level]`) shows the set text on the status bar. On a level change the
+  old level's buff is removed, otherwise it lingers. `ItemSets.init()` disables the 4 spellbooks for every player, which
+  hides the command card button while the aura keeps working.
+- **Recompute**: `ItemSets.refresh(unit, leaving)` (called by the `Items` dispatcher on every pickup, drop and bag switch,
+  and by `Items.refresh` after a profession swap) builds the wanted ability set from all sets, then adds/removes the
+  difference in `SETS` order. An ability is held while any set grants it (Bandit and Huntress share A02V: one copy, kept
+  while either set is at 2). Granted abilities and tooltip levels are tracked per unit object (`granted[unit]`, cleared on
+  deindex); only abilities the system added are ever removed.
+- **Item with the same ability**: I01Q carries A02V as an item ability. `UnitAddAbility` fails while an item gives the same
+  id, and `UnitRemoveAbility` would strip the item's copy (see `libs.md`, Lua runtime facts). So the set's A02V is not
+  added on top of I01Q's (Huntress 2 pc with I01Q gives +15, not +30), and when I01Q leaves while the set still grants
+  A02V, a 0 s timer refreshes once the item's copy is gone.
+- Tests: `tests/item_sets_test.lua`, `autotest/tests/item_sets.lua`.
+
+### Adding a set (wc3-forge recipe)
+Wrap the MCP edits in `history_begin_group` / `history_end_group`, then `map_save`. Look up column names with
+`objects_abilities_fields_meta` / `objects_buffs_fields_meta`; check the result with `objects_abilities_get`
+(or dump `war3map.w3a`, the get tool may return no fields for custom objects).
+1. Bonus abilities: `objects_abilities_create_custom` from an item bonus base (`AItc` attack, `AIx4` attributes, `AId5`
+   armor, `AIl1` life, `AIbm` mana) or reuse an existing one (A02V etc.); set the amount (`Iatt`, `Istr`/`Iagi`/`Iint`,
+   `Idef`, `Ilif`, `Iman`) and the name/suffix. A new attack bonus ability must also be listed in `attackBonusAbilities` (`core/stats.lua`).
+2. Buffs: one per piece count, `objects_buffs_create_custom` (clone B01I), set the tooltip text and icon to describe
+   that level (pieces owned and active bonuses).
+3. Tooltip auras: one per piece count, `objects_abilities_create_custom` from `AHad` (clone A052): area 1, targets self,
+   buff = the matching buff, no bonus values, 1 level.
+4. Tooltip spellbook: `objects_abilities_create_custom` from `Aspb` (clone A04Z): levels = piece count, spell list
+   (`spb1`) per level = the aura of that level, min/max spells 1, name `The <Name>'s Set`.
+5. Data row in `SETS` (`src/systems/item_sets.lua`): `{name, tooltip, buffs, items, tiers}`; then `python tools/build.py`
+   and `python tools/test.py`, and add the set to the autotest if its tiers differ in shape.
 
 ## Save / Load (`save_load/`)
 
@@ -247,9 +274,8 @@ Other systems:
    overwritten. `Respmob dead` (`:139`) fires for any indexed unit (heroes, pets, bosses), so their death schedules a respawn of
    creep slot = their UnitDex index, and `Respmob life` removes and recreates that creep even if it is alive. Unit Event / Heal / Bag
    lookups by user data are wrong for creeps.
-10. `item_sets.lua` (`[GetHandleId(unit)][set]`), `spell_power.lua` (`YDHT[GetHandleId(unit)]`) — per-unit data keyed by handle id
-    is never flushed when units are removed. A new unit that reuses the handle id inherits stale stacks (depends on handle
-    recycling; blocks 2 and 6). Item binding moved to `Items` (block 4) and no longer has this problem.
+10. ~~Per-unit item set and spell power data keyed by handle id~~ — fixed: blocks 2 and 6 recompute from the slots and key
+    state by the unit object, cleared on deindex; item binding moved to `Items` (block 4).
 11. `exp_gold.lua:33-58` — `udg_ExpPointR` is multiplied in place inside the group loop. Penalties compound across heroes, and
     one hero more than 5 levels away zeroes exp for every hero after it. Gold is paid regardless.
 12. `item_drop.lua:221-313` — `udg_ID_Count = 8` so mobs 9-10 (n006 Sowuh, n003 Wild Owl) never drop. Typos: `:229`
@@ -257,8 +283,8 @@ Other systems:
     `:301`/`:311` `Chance2` instead of 3. `Item5`/`Chance5` are never set.
 13. `item_drop.lua:328-362` — `udg_ID_Place` is removed only when something drops, so it leaks on most kills. `:5,8,11` Trophy leaks `GetUnitLoc`.
     `creep_respawn.lua:184-193` leaks a timer per boss death.
-14. `item_sets.lua:194` — Add reads buff key `2L` (for L=0 that is the tooltip ability, removed and re-added). Duplicate pieces count
-    as extra stacks. Bandit and Huntress share `A02V`, so both sets give level 2. `:20` sets `udg_No_Ability = 'AUan'` and then 0 (dead).
+14. ~~Wietlol ISS: asymmetric buff keys, duplicate pieces counted, shared A02V stripped when one of two sets dropped~~ — fixed in
+    block 6 (`ItemSets`).
 15. `skill_leveling.lua:54-67` — one global dialog and button/list arrays for all players. A second player opening a spellbook clears
     and rebuilds the first player's dialog, so clicks map to the wrong list. Cancel does not refund the book (unverified, item type).
 16. `teleport.lua:40` — Loading-dialog Cancel is stored into `udg_TeleportDbT2[9]`, not `T3[9]`. Teleport and `skill_leveling.lua:110` call

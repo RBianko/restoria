@@ -53,9 +53,6 @@ do
 	local heroOnly = nil
 	local boundTo = {}
 	local boundItems = {}
-	local countedBy = {}
-	local countedType = {}
-	local countedItems = {}
 	local switching = {}
 	local rejecting = {}
 	local changedHandlers = {}
@@ -169,55 +166,9 @@ do
 
 	local function notify(unit, leaving)
 		Stats.refresh(unit, leaving)
+		ItemSets.refresh(unit, leaving)
 		for i = 1, #changedHandlers do
 			SafeCall(changedHandlers[i], unit)
-		end
-	end
-
-	local function count(unit, item)
-		local typeId = GetItemTypeId(item)
-		countedBy[item] = unit
-		countedType[item] = typeId
-		local list = countedItems[unit]
-		if list == nil then
-			list = {}
-			countedItems[unit] = list
-		end
-		list[#list + 1] = item
-		ISS_Add_Stack(unit, typeId)
-	end
-
-	local function uncount(item)
-		local unit, typeId = countedBy[item], countedType[item]
-		countedBy[item] = nil
-		countedType[item] = nil
-		local list = countedItems[unit]
-		for i = #list, 1, -1 do
-			if list[i] == item then
-				table.remove(list, i)
-			end
-		end
-		if #list == 0 then
-			countedItems[unit] = nil
-		end
-		ISS_Remove_Stack(unit, typeId)
-	end
-
-	local function reconcile(unit)
-		local list = countedItems[unit]
-		if list ~= nil then
-			local snapshot = {table.unpack(list)}
-			for i = 1, #snapshot do
-				if not UnitHasItem(unit, snapshot[i]) then
-					uncount(snapshot[i])
-				end
-			end
-		end
-		for i = 0, bj_MAX_INVENTORY - 1 do
-			local item = UnitItemInSlot(unit, i)
-			if item ~= nil and countedBy[item] == nil then
-				count(unit, item)
-			end
 		end
 	end
 
@@ -236,9 +187,6 @@ do
 		end
 		ItemRecipe__Pickup(unit)
 		GoldCoin_OnPickup(unit, item)
-		if UnitHasItem(unit, item) and countedBy[item] == nil then
-			count(unit, item)
-		end
 		notify(unit)
 	end
 
@@ -246,9 +194,6 @@ do
 		local item = GetManipulatedItem()
 		if switching[unit] ~= nil or rejecting[item] then
 			return
-		end
-		if countedBy[item] == unit then
-			uncount(item)
 		end
 		notify(unit, item)
 	end
@@ -305,9 +250,13 @@ do
 			error(err, 0)
 		end
 		if switching[unit] == nil then
-			reconcile(unit)
 			notify(unit)
 		end
+	end
+
+	-- Call after a unit becomes (or stops being) the player's hero, so its set bonuses follow.
+	function Items.refresh(unit)
+		notify(unit)
 	end
 
 	function Items.init()

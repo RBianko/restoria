@@ -83,9 +83,8 @@ function DisplayTextToPlayer(p, x, y, text) record("msg:" .. text) end
 local recipe = nil
 function ItemRecipe__Pickup(u) record("craft"); if recipe then recipe(u) end end
 function GoldCoin_OnPickup(u, it) record("gold") end
-function ISS_Add_Stack(u, typeId) record("set+" .. string.pack(">I4", typeId)) end
-function ISS_Remove_Stack(u, typeId) record("set-" .. string.pack(">I4", typeId)) end
 Stats = {refresh = function(u, leaving) record("stats" .. (leaving and "-" .. leaving.code or "")) end}
+ItemSets = {refresh = function(u, leaving) record("sets" .. (leaving and "-" .. leaving.code or "")) end}
 
 dofile(root .. "/src/systems/items.lua")
 Items.onChanged(function(u) record("changed:" .. u.type) end)
@@ -108,9 +107,9 @@ local pet = unit("U002", players[1], 15)
 
 local ring = item("I00A", ITEM_TYPE_POWERUP, 1, 5)
 pickup(hero, ring)
-expect("craft,gold,set+I00A,stats,changed:H001", "accepted pickup runs craft, then derived stats, then notifies")
+expect("craft,gold,stats,sets,changed:H001", "accepted pickup runs craft, then derived stats and sets, then notifies")
 UnitRemoveItem(hero, ring)
-expect("set-I00A,stats-I00A,changed:H001", "drop undoes derived stats; stats skip the leaving item")
+expect("stats-I00A,sets-I00A,changed:H001", "drop recomputes stats and sets without the leaving item")
 
 local foreign = item("I00G", ITEM_TYPE_CHARGED, 1, 50)
 Items.bind(foreign, players[2])
@@ -128,7 +127,7 @@ log = {}
 pickup(hero, rings[3])
 expect("msg:TRIGSTR_2761", "third ring rejected by the slot table")
 pickup(pet, rings[3])
-expect("craft,gold,set+I00D,stats,changed:U002", "pet ignores slot rules")
+expect("craft,gold,stats,sets,changed:U002", "pet ignores slot rules")
 UnitRemoveItem(pet, rings[3])
 UnitRemoveItem(hero, rings[1])
 UnitRemoveItem(hero, rings[2])
@@ -165,7 +164,7 @@ pickup(hero, amulet)
 expect("msg:This item can only be equipped by |cffffcc00Druid", "hero-only item rejected for another hero")
 local druid = unit("H00G", players[2], 20)
 pickup(druid, amulet)
-expect("craft,gold,set+I013,stats,changed:H00G", "hero-only item accepted by its hero")
+expect("craft,gold,stats,sets,changed:H00G", "hero-only item accepted by its hero")
 UnitRemoveItem(druid, amulet)
 log = {}
 
@@ -175,13 +174,13 @@ recipe = function(u)
 end
 pickup(hero, ingredient)
 recipe = nil
-expect("craft,stats-I01K,changed:H001,gold,stats,changed:H001", "item consumed by craft is never counted; its drop only notifies")
+expect("craft,stats-I01K,sets-I01K,changed:H001,gold,stats,sets,changed:H001", "item consumed by craft: its drop recomputes without it, then the pickup recomputes")
 
 local merged = item("I018")
 current = merged
 handlers.pickup(hero)
 current = nil
-expect("craft,gold,stats,changed:H001", "stack-merged item skips validation and counting but still crafts")
+expect("craft,gold,stats,sets,changed:H001", "stack-merged item skips validation but still crafts")
 
 local carried = item("I02M", ITEM_TYPE_PERMANENT, 1, 1)
 local stored = item("I02N", ITEM_TYPE_PERMANENT, 2, 99)
@@ -191,7 +190,9 @@ Items.whileSwitchingBags(pet, function()
 	UnitRemoveItem(pet, carried)
 	pickup(pet, stored)
 end)
-expect("set-I02M,set+I02N,stats,changed:U002", "bag switch: no validation or craft, derived stats follow the open bag, one notification")
+expect("stats,sets,changed:U002", "bag switch: no validation or craft, one recompute and notification after the switch")
+Items.refresh(hero)
+expect("stats,sets,changed:H001", "refresh after a hero swap recomputes and notifies")
 local ok = pcall(Items.whileSwitchingBags, pet, function() error("boom") end)
 assert(not ok, "error inside a switch propagates")
 pickup(pet, item("I00A", ITEM_TYPE_POWERUP, 1, 5))
