@@ -246,7 +246,7 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town po
 ## Vote kick (`vote_kick.lua`)
 
 Chat `-` (players 0..11). `-kick <n|name|color>` starts a 60 s session (allies only, players 1..7, initiator auto-yes,
-victim cannot vote); `-yes` / `-no`; abort `-stop|-abort|-cancel` only by the player named `ORPGamer`.
+victim cannot vote); `-yes` / `-no` (exact match, so `-normal` is no vote); abort `-stop|-abort|-cancel` only by the player named `ORPGamer`.
 `udg_VKSetup[5]` is overwritten every 60 s by VKRefresh with the count of playing slots 1..7. VKEndKick (timer `udg_VKTime`):
 kick if `yes == VKSetup[5] - 1` (No votes ignored) → `CustomDefeatBJ` + remove all the player's units.
 
@@ -295,7 +295,7 @@ Other systems:
     are added only on `udg_DeathEvent == 2` (reincarnation) and the loop reads nil units. Automatic heal detection is effectively dead;
     only explicit Heal Unit calls print. `:86` checks MECHANICAL twice (structure check intended); Adjust triggers are disabled and never enabled.
 18. `vote_kick.lua:297` — name-based backdoor `ORPGamer` (spoofable on LAN). ~~`:333,352` create a new multiboard per vote and never destroy it~~
-    (block 10: the votes update rows 1/2 of the vote board, as TRIGSTR_3863/3864 intended). `:348` any chat starting `-no` counts as a No vote. `:445` uses equality and ignores No votes.
+    (block 10: the votes update rows 1/2 of the vote board, as TRIGSTR_3863/3864 intended). ~~`:348` any chat starting `-no` counts as a No vote~~ (only exact `-yes` / `-no` vote now). `:445` uses equality and ignores No votes.
     The documented `[5]=6` and `[8]` abort player are dead config.
 19. `exp_gold.lua:64-75` — text tags are created inside a `GetLocalPlayer()` block. This is usually safe, but `bj_lastCreatedTextTag` then
     differs per client. `codegen.lua:241` local Preload/ClearSelection is the standard safe pattern.

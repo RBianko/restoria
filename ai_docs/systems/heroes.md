@@ -118,12 +118,12 @@ on hero death in `gg_rct________________110` (NW map corner).
 | PetToggleShow | Esc (`EndCinematic`) for Player(0..6) | needs `PetHero` alive and state != 2. 0 -> blink pet to hero, after 2 s state 1. 1 -> blink to rect 098, after 2 s state 0. |
 | PetTPNear | every 2 s | for pid 1..7: state 1 and distance >= 650 -> teleport pet into 150x150 box around hero |
 | PetFollow | every 2 s | state 1 and distance >= 300 -> `IssueTargetOrderById(pet, 851990, hero)` (851990 = `ORDER_patrol` in `libs/order_ids.lua`) |
-| PetAfraidAttack | any unit attacked | attacker is Neutral Aggressive, victim belongs to the pet owner, state 1 -> state 0, pet to rect 098, message "You can't use a pet during a battle" |
-| PetAfraidAttaced | any unit attacked | same, when the owner's unit attacks a Neutral Aggressive unit |
+| PetAfraidAttack | any unit attacked | attacker is Neutral Aggressive, victim is the owner's `PetHero` or pet, state 1 -> state 0, pet to rect 098, message "You can't use a pet during a battle" |
+| PetAfraidAttaced | any unit attacked | same, when the owner's `PetHero` or pet attacks a Neutral Aggressive unit |
 | PetAfraidCast | spell effect | `PetHero` casts on a Neutral Aggressive target -> same |
 | PetSyncHP | every 0.5 s | if hero life >= 5 %: pet life % and mana % = hero's |
 | PetPotions | unit uses item | pet uses I017 Elixir of Hp -> hero +150 HP; I018 Elixir Mp -> hero +50 mana |
-| PetTPTown | spell cast (`EVENT_PLAYER_UNIT_SPELL_CAST`) A04X Teleport | all heroes of the owner except U002 moved to center of `gg_rct_TeleportT2T1`, camera pans |
+| PetTPTown | spell effect (`EVENT_PLAYER_UNIT_SPELL_EFFECT`) A04X Teleport (`AHds` based, order `divineshield`); a cancelled cast does not teleport | all heroes of the owner except U002 moved to center of `gg_rct_TeleportT2T1`, camera pans |
 | PetLevel | hero level-up of `PetHero` | pet level = hero level + 5 (XP gain toggled on/off around it) |
 | PetHeroDead | death of `PetHero` | state 0, pet to rect 110 |
 
@@ -232,8 +232,8 @@ Bugs:
   (computer): enemy human players get healed; any computer-owned unit gets damaged. Tooltip only
   mentions healing.
 - ~~`heroes/pet.lua` PetTPTown destroys `bj_lastCreatedEffect` before creating one~~ (block 10: it calls
-  `TeleportPlayerHeroes`). It still teleports on `SPELL_CAST` (before mana/cooldown are spent).
-- `heroes/pet.lua:90,116` "afraid" checks trigger for any unit of the owner (including the pet).
+  `TeleportPlayerHeroes`). ~~It still teleports on `SPELL_CAST` (before mana/cooldown are spent)~~ (now `SPELL_EFFECT`).
+- ~~`heroes/pet.lua` "afraid" checks trigger for any unit of the owner~~ (now only the hero and the pet; the pet has `Avul`, so a pet-only check would never see a creep attack).
 - `heroes/pet.lua:54,75,172` periodic loops read `udg_PetHero[i]` / `udg_Pet[i]` for slots with no
   hero yet (nil handles every 0.5-2 s; Lua behaviour unverified).
 - Legacy `Proff1 *` (`professions.lua:108-486`) lose XP to rounding (`R2I(xp/100)` x100) and drop all

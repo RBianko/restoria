@@ -95,9 +95,15 @@ local function petRunAway(owner, message)
 	petBlinkToRect(udg_Pet[i], gg_rct________________098)
 end
 
+-- Only the hero and the pet put a shown pet to flight; summons and dummies of the owner do not.
+local function petFightsWith(u)
+	local i = GetConvertedPlayerId(GetOwningPlayer(u))
+	return (u == udg_PetHero[i] or u == udg_Pet[i]) and udg_PetShow[i] == 1
+end
+
 -- Trigger: PetAfraidAttack
 function Trig_PetAfraidAttackConditions()
-	return ((GetOwningPlayer(GetAttacker()) == Player(PLAYER_NEUTRAL_AGGRESSIVE)) and (GetOwningPlayer(GetAttackedUnitBJ()) == GetOwningPlayer(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))]))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))] == 1)
+	return GetOwningPlayer(GetAttacker()) == Player(PLAYER_NEUTRAL_AGGRESSIVE) and petFightsWith(GetAttackedUnitBJ())
 end
 
 function Trig_PetAfraidAttackActions()
@@ -113,7 +119,7 @@ end
 
 -- Trigger: PetAfraidAttaced
 function Trig_PetAfraidAttacedConditions()
-	return ((GetOwningPlayer(GetAttackedUnitBJ()) == Player(PLAYER_NEUTRAL_AGGRESSIVE)) and (GetOwningPlayer(GetAttacker()) == GetOwningPlayer(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))]))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))] == 1)
+	return GetOwningPlayer(GetAttackedUnitBJ()) == Player(PLAYER_NEUTRAL_AGGRESSIVE) and petFightsWith(GetAttacker())
 end
 
 function Trig_PetAfraidAttacedActions()
@@ -194,7 +200,7 @@ end
 
 function InitTrig_PetTPTown()
 	gg_trg_PetTPTown = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_PetTPTown, EVENT_PLAYER_UNIT_SPELL_CAST)
+	TriggerRegisterAnyUnitEventBJ(gg_trg_PetTPTown, EVENT_PLAYER_UNIT_SPELL_EFFECT)
 	TriggerAddCondition(gg_trg_PetTPTown, Condition(Trig_PetTPTownConditions))
 	TriggerAddAction(gg_trg_PetTPTown, Trig_PetTPTownActions)
 end

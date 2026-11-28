@@ -91,6 +91,68 @@ do
 		SetUnitInvulnerable(hero(), true)
 	end, {always = true})
 
+	local function showPetNearHero()
+		udg_PetShow[1] = 1
+		SetUnitPosition(udg_Pet[1], GetUnitX(hero()) + 100, GetUnitY(hero()))
+	end
+
+	AT_Test("pet_afraid_only_for_hero_and_pet", function()
+		local h = hero()
+		showPetNearHero()
+		local footman = CreateUnit(P, FourCC("hfoo"), GetUnitX(h) + 1500, GetUnitY(h), 0)
+		BlzSetUnitMaxHP(footman, 1000000)
+		SetWidgetLife(footman, 1000000)
+		local creep = CreateUnit(AGGRO, FourCC("hfoo"), GetUnitX(h) + 1600, GetUnitY(h), 0)
+		BlzSetUnitMaxHP(creep, 1000000)
+		SetWidgetLife(creep, 1000000)
+		PauseUnit(creep, true)
+		AT_Check(IssueTargetOrder(footman, "attack", creep), "footman attack order rejected")
+		AT_Wait(2.5)
+		AT_Equal(udg_PetShow[1], 1, "pet show after another own unit attacked a creep")
+		PauseUnit(creep, false)
+		IssueImmediateOrder(footman, "stop")
+		PauseUnit(footman, true)
+		AT_Check(IssueTargetOrder(creep, "attack", footman), "creep attack order rejected")
+		AT_Wait(2.5)
+		AT_Equal(udg_PetShow[1], 1, "pet show after a creep attacked another own unit")
+		PauseUnit(creep, true)
+		SetUnitPosition(creep, GetUnitX(h) - 150, GetUnitY(h))
+		AT_Check(IssueTargetOrder(h, "attack", creep), "hero attack order rejected")
+		AT_Check(AT_WaitUntil(function() return udg_PetShow[1] == 0 end, 4), "pet did not flee when the hero attacked")
+		IssueImmediateOrder(h, "stop")
+		RemoveUnit(footman)
+		RemoveUnit(creep)
+		showPetNearHero()
+	end)
+
+	AT_Test("pet_town_portal_on_effect_only", function()
+		local h = hero()
+		local pet = udg_Pet[1]
+		showPetNearHero()
+		if GetUnitAbilityLevel(pet, FourCC("A04X")) == 0 then
+			SelectHeroSkill(pet, FourCC("A04X"))
+		end
+		AT_Check(GetUnitAbilityLevel(pet, FourCC("A04X")) > 0, "pet has no A04X")
+		local function cast()
+			prepareCaster(pet)
+			BlzEndUnitAbilityCooldown(pet, FourCC("A04X"))
+			AT_Check(IssueImmediateOrder(pet, "divineshield"), "A04X order rejected")
+		end
+		local cancel = CreateTrigger()
+		TriggerRegisterUnitEvent(cancel, pet, EVENT_UNIT_SPELL_CAST)
+		TriggerAddAction(cancel, function()
+			IssueImmediateOrder(pet, "stop")
+		end)
+		cast()
+		AT_Wait(1.5)
+		DestroyTrigger(cancel)
+		AT_Check(distanceToRect(h, gg_rct_TeleportT2T1) > 600, "a cancelled cast teleported the hero")
+		cast()
+		AT_Check(AT_WaitUntil(function() return distanceToRect(h, gg_rct_TeleportT2T1) < 300 end, 3), "hero not teleported by the pet portal")
+		moveTo(h, gg_rct_HeroSpawn1stVillage)
+		showPetNearHero()
+	end)
+
 	AT_Test("bernaoz_aura_lasts_9s", function()
 		local boss = unitsOf(AGGRO, "n00G")[1]
 		AT_Check(boss ~= nil, "Bernaoz not found")
@@ -118,6 +180,47 @@ do
 	AT_Test("taro_phase_original", function()
 		AT_Check(UnitAlive(gg_unit_n00N_0152), "Taro'zulag not alive")
 		checkTaroPhase(gg_unit_n00N_0152, "original")
+	end)
+
+	AT_Test("vulfern_retargets_only_player_units", function()
+		local boss = unitsOf(AGGRO, "n004")[1]
+		AT_Check(boss ~= nil, "Vulfern not found")
+		local x, y = GetUnitX(boss), GetUnitY(boss)
+		local extras = {}
+		local function add(owner, dx, dy)
+			local u = CreateUnit(owner, FourCC("hfoo"), x + dx, y + dy, 0)
+			PauseUnit(u, true)
+			SetUnitInvulnerable(u, true)
+			extras[#extras + 1] = u
+			return u
+		end
+		for i = 1, 3 do
+			add(Player(PLAYER_NEUTRAL_PASSIVE), 120 * i, 150)
+			add(AGGRO, -120 * i, 150)
+		end
+		local footman = add(P, 150, -150)
+		PauseUnit(footman, false)
+		local targets = {}
+		local nativeOrder = IssueTargetOrder
+		IssueTargetOrder = function(u, order, target)
+			if u == boss and order == "attack" then
+				targets[#targets + 1] = target
+			end
+			return nativeOrder(u, order, target)
+		end
+		local ok, err = pcall(function()
+			AT_Check(nativeOrder(footman, "attack", boss), "footman attack order rejected")
+			AT_WaitUntil(function() return #targets >= 4 end, 8)
+		end)
+		IssueTargetOrder = nativeOrder
+		for _, u in ipairs(extras) do
+			RemoveUnit(u)
+		end
+		AT_Check(ok, err)
+		AT_Check(#targets >= 1, "Vulfern1 never picked a target")
+		for _, t in ipairs(targets) do
+			AT_Check(t ~= nil and GetOwningPlayer(t) == P, "Vulfern picked " .. (t and GetUnitName(t) .. " of player " .. GetPlayerId(GetOwningPlayer(t)) or "nil"))
+		end
 	end)
 
 	local function killBosses()
@@ -380,6 +483,43 @@ do
 		AT_Equal(inArena("n006") + inArena("n003") + inArena("n00W") + inArena("n00Y"), 0, "adds in arena after reset")
 	end)
 
+	AT_Test("amatista_one_egg_cycle_after_quick_reentry", function()
+		local h = hero()
+		local runs = 0
+		local original = Amatista_StartEggRun
+		Amatista_StartEggRun = function()
+			runs = runs + 1
+		end
+		local ok, err = pcall(function()
+			AT_Check(udg_BossPhase[1] == 0, "phase before entering " .. tostring(udg_BossPhase[1]))
+			moveTo(h, gg_rct_AmatistaEnter)
+			AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 1 end, 3), "first fight did not begin")
+			moveTo(h, gg_rct_HeroSpawn1stVillage)
+			AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 0 end, 3), "first fight not reset")
+			AT_Wait(1)
+			moveTo(h, gg_rct_AmatistaEnter)
+			AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 1 end, 3), "second fight did not begin")
+			AT_Wait(16)
+		end)
+		Amatista_StartEggRun = original
+		moveTo(h, gg_rct_HeroSpawn1stVillage)
+		AT_Check(ok, err)
+		AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 0 end, 3), "second fight not reset")
+		AT_Equal(runs, 1, "egg runs started in the second fight")
+	end)
+
+	AT_Test("amatista_ensnare_existing_targets_only", function()
+		local boss = gg_unit_n00E_0787
+		local dummies = #unitsOf(AGGRO, "h01T")
+		GroupClear(udg_AmatistaShakleGroup)
+		GroupAddUnit(udg_AmatistaShakleGroup, hero())
+		Amatista_EnsnareMore(boss)
+		AT_Equal(#unitsOf(AGGRO, "h01T"), dummies + 1, "ensnare dummies for one enemy")
+		AT_Equal(CountUnitsInGroup(udg_AmatistaShakleGroup), 0, "enemies left in the group")
+		Amatista_EnsnareMore(boss)
+		AT_Equal(#unitsOf(AGGRO, "h01T"), dummies + 1, "ensnare dummies for no enemy")
+	end)
+
 	AT_Test("amatista_dead_stays_dead", function()
 		local h = hero()
 		local boss = gg_unit_n00E_0787
@@ -419,6 +559,28 @@ do
 		SetUnitInvulnerable(h, true)
 	end)
 
+	AT_Test("vote_kick_exact_vote_commands", function()
+		local showBoard = udg_VKSetup[6]
+		udg_VKSetup[6] = 0
+		udg_VKCheck = false
+		udg_VKVoted[1] = 0
+		udg_VKVotes[0], udg_VKVotes[1] = 0, 0
+		local ok, err = pcall(function()
+			AT_Chat(P, "-normal")
+			AT_Chat(P, "-yesterday")
+			AT_Equal(udg_VKVotes[0], 0, "yes votes after -yesterday")
+			AT_Equal(udg_VKVotes[1], 0, "no votes after -normal")
+			AT_Equal(udg_VKVoted[1], 0, "votes used by the player")
+			AT_Chat(P, "-no")
+			AT_Equal(udg_VKVotes[1], 1, "no votes after -no")
+		end)
+		udg_VKCheck = true
+		udg_VKVoted[1] = 0
+		udg_VKVotes[0], udg_VKVotes[1] = 0, 0
+		udg_VKSetup[6] = showBoard
+		AT_Check(ok, err)
+	end)
+
 	AT_Test("boss_respawn_240s", function()
 		if bossKillTime == nil then
 			killBosses()
@@ -434,4 +596,36 @@ do
 		AT_Check(UnitAlive(gg_unit_n00N_0152), "gg_unit_n00N_0152 does not point to the new Taro'zulag")
 		checkTaroPhase(gg_unit_n00N_0152, "respawned")
 	end, {slow = true})
+
+	local function gateKeysOnGround()
+		local keys = {}
+		EnumItemsInRect(bj_mapInitialPlayableArea, nil, function()
+			local it = GetEnumItem()
+			if GetItemTypeId(it) == FourCC("I019") then
+				keys[#keys + 1] = it
+			end
+		end)
+		return keys
+	end
+
+	AT_Test("taro_respawn_drops_key", function()
+		for _, b in ipairs(unitsOf(AGGRO, "n00N")) do
+			UnitDamageTarget(hero(), b, 10000000, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
+		end
+		AT_Wait(1)
+		for _, it in ipairs(gateKeysOnGround()) do
+			RemoveItem(it)
+		end
+		TimerStart(udg_RB_Resp_Timer[3], 0.10, false, nil)
+		AT_Check(AT_WaitUntil(function() return #unitsOf(AGGRO, "n00N") == 1 end, 3), "Taro'zulag not respawned")
+		local boss = gg_unit_n00N_0152
+		AT_Check(UnitAlive(boss), "gg_unit_n00N_0152 does not point to the new Taro'zulag")
+		local x, y = GetUnitX(boss), GetUnitY(boss)
+		UnitDamageTarget(hero(), boss, 10000000, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
+		AT_Wait(1)
+		local keys = gateKeysOnGround()
+		AT_Equal(#keys, 1, "I019 keys on the ground")
+		local dx, dy = GetItemX(keys[1]) - x, GetItemY(keys[1]) - y
+		AT_Check(dx * dx + dy * dy < 400 * 400, "key not at the death point")
+	end)
 end

@@ -55,9 +55,9 @@ reactions, then the generic death loot + 240 s respawn timer.
 | Trigger | Event | Effect |
 |---|---|---|
 | `Vulfern` (1-16) | any unit casts `A02S` "Big wolf" (Feral Spirit based, wts:11795: summons spirit wolves, L2 crit, L3 invis) | sets caster's `A02S` level to random 1-3, orders `852164` (`ORDER_roar`, `libs/order_ids.lua:251`) |
-| `Vulfern1` (18-33) | any unit attacked, attacked type `n004` | orders the boss `berserk`, then orders the boss (`GetTriggerUnit()` = attacked unit) to attack a random unit within 512 of itself (no filter) |
+| `Vulfern1` (18-33) | any unit attacked, attacked type `n004` | orders the boss `berserk`, then orders the boss (`GetTriggerUnit()` = attacked unit) to attack a random living enemy unit of a user-controlled player within 512 of itself (no order if none) |
 
-Net effect: every time Vulfern is attacked it tries berserk and switches to a random target in 512 range.
+Net effect: every time Vulfern is attacked it tries berserk and switches to a random player unit in 512 range.
 Loot: `Trophy` drops `I02L` "The Wolfern Trophy" if `udg_Quest_Part[udg_Quest_Index[3]] == 0` (item_drop.lua:10);
 I02L is accepted instead of Quest 3 completion by Quest 4 (`quests/q04_06_beorn.lua:5,101`).
 Quest 3 kill target is `n004` (`quests/setup.lua`, `Type_Creeps`).
@@ -87,7 +87,7 @@ Preplaced at (2755,-6603) with `bloodluston` order (units.lua:612). Phases are H
 | `TaroZulagDead` (55-75) | any `n00N` dies | "Этого не может быть!.." | `EnableTrigger(gg_trg_OpenGates)` |
 
 `TaroAddsGo` (77-88): spawns 1 `n010` Troll Berserk + 1 `n00Z` Troll shaman at center of `gg_rct________________113`, both ordered `851990` (patrol) to the boss position. Total 3 waves = 6 adds.
-Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "The key to the East Gate" opens gate `gg_dest_B004_12312`. I019 drops 100% only from the preplaced Taro (`Unit000155_DropItems`, item set 5; sets 0-4 are I029 Gold Coin 50/75/50/50/25%).
+Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "The key to the East Gate" opens gate `gg_dest_B004_12312`. I019 drops 100% from the preplaced Taro (`Unit000155_DropItems`, item set 5; sets 0-4 are I029 Gold Coin 50/75/50/50/25%) and 100% from every respawned Taro (`TaroZulagDead`, units marked by `TaroZulag_ArmPhases`; the gold sets stay preplaced-only).
 IDB table 3: I01M 35%, I01N 35%, I02C Forest Hunter's Axe 30%, I01P 40%, I01J 75%, I01I 75%, I00U 50%, I00V 50%, I003 50%, I020 47%.
 
 ## Amatista (`n00E`, `gg_unit_n00E_0787`) - `src/bosses/amatista.lua`
@@ -95,8 +95,8 @@ IDB table 3: I01M 35%, I01N 35%, I02C Forest Hunter's Axe 30%, I01P 40%, I01J 75
 Instance: `gg_rct_AmatistaArea` (21568..24384, 992..3136). Home/reset point `gg_rct________________064`. Entry teleport target `gg_rct_AmatistaEntrase`. No exit trigger exists in code (how heroes leave is unverified).
 
 Fight flow (`udg_BossPhase[1]`):
-1. `AmatistaInstEnter` -> first hero: full heal, `AmatistaBegin` -> phase 1, `Amatista_egg_runTimer`, patrol to `AmatistaEntrase`.
-2. `Amatista_egg_runTimer` (181-212, cond phase 1): wait random 10-15 s, phase 2, pick one of `gg_rct_Amatista_spawnEgg1..4`
+1. `AmatistaInstEnter` -> first hero: full heal, `AmatistaBegin` -> phase 1, new fight number (`amatistaFight`), `Amatista_egg_runTimer`, patrol to `AmatistaEntrase`.
+2. `Amatista_egg_runTimer` (cond phase 1): wait random 10-15 s, give up if the fight number changed (reset and re-entry during the wait) or phase is not 1, then `Amatista_StartEggRun`: phase 2, pick one of `gg_rct_Amatista_spawnEgg1..4`
    into `udg_AmatistaGoTo`, add `A040` Wind Walk + order `windwalk`, enable `goToLoop` (every 1 s re-issue `move` to GoTo) and `cameToEggSpawn`.
 3. `Amatista_egg_cameToEggSpawn` (231-259): boss enters the chosen rect -> remove A040 + buffs, hold, "spell" anim,
    0.15 s, `Amatista_egg_create`, 0.15 s, enable `goToCenter`, move to `gg_rct_Amatista_center`.
@@ -104,8 +104,8 @@ Fight flow (`udg_BossPhase[1]`):
    enables `egg_died`, runs `egg_spawnSpiders`.
 5. `Amatista_egg_spawnSpiders` (283-311): wait 9-13 s, then while egg alive and phase >= 1: `n014` Spider, 1 s, `n015` Poisonous spider, 1 s, `n014`, 1 s, `n015`, then kills the egg itself.
 6. `Amatista_egg_died` (313-335): phase back to 1, destroy web effect, clear egg/GoTo, boss attacks the killer, restart `egg_runTimer` (loop).
-7. `Amatista_goToCenter` (337-361): boss enters center -> remove buff `B01A`, build `udg_AmatistaShakleGroup` = enemies in area, ensnare a random one.
-8. `AmatistaShakle` (363-389): boss casts `A03Z` Ensnare -> 3 dummies `h01T` "Dummu" with `A03Z` ensnare 3 more random units from the group (indices 2..4).
+7. `Amatista_goToCenter`: boss enters center -> remove buff `B01A`, build `udg_AmatistaShakleGroup` = enemies in area, ensnare a random one (nothing if the arena has no enemy).
+8. `AmatistaShakle`: boss casts `A03Z` Ensnare -> `Amatista_EnsnareMore`: up to 3 more random units from the group (indices 2..4), one dummy `h01T` "Dummu" with `A03Z` per unit that exists.
 
 Passive mechanics:
 - Life steal mark `Amatista_LS_chance` (148-167): each attack by `n00E` on a non-marked unit, 10% -> mark target (Parasite overhead effect `udg_AmatistaEffect[1]`) for 10 s, then `Amatista_LS_ended`.
@@ -159,10 +159,10 @@ High impact
 4. ~~**EVADE re-arms Amatista's egg loop.**~~ Fixed: the egg is cleared before it is killed, so `egg_died` does not fire on reset or boss death.
 5. ~~**Noaru EVADE damages the reset boss.**~~ Fixed: the bird is cleared before it is killed and `SovaKill` ignores phases 0 and 4.
 6. ~~**Noaru ultimate counts deaths map-wide.**~~ Fixed: only adds that die inside `SovuhArea` count.
-7. **Respawned bosses lose behavior.** Taro's phase triggers are re-armed on respawn (fixed). The I019 gate key and gold tables still exist only on the preplaced units (`generated/units.lua:557-560,606-609,613-616`), so a respawned Taro'zulag drops no key.
+7. **Respawned bosses lose behavior.** Taro's phase triggers are re-armed on respawn (fixed). ~~A respawned Taro'zulag drops no gate key~~ (fixed: `TaroZulagDead` drops I019 for respawned units). The gold tables still exist only on the preplaced units (`generated/units.lua:557-560,606-609,613-616`).
 
 Race conditions / multi-player
-8. Sleeps re-check the phase after EVADE/death (fixed for runTimer, TP and the ultimate waves). Open: a second `AmatistaBegin` while a runTimer from the previous fight is still sleeping (reset and re-entry within 15 s) gives two parallel egg cycles.
+8. Sleeps re-check the phase after EVADE/death (fixed for runTimer, TP and the ultimate waves). ~~A second `AmatistaBegin` while a runTimer from the previous fight is still sleeping gives two parallel egg cycles~~ (fixed: the runTimer checks the fight number after its wait).
 9. ~~`BossPPL` counter can go negative or drift~~ Fixed by the recount.
 10. Noaru birds: `SovaLoop` spawns a new bird every 35 s even if the previous one is alive, overwriting `udg_SovuhSova`; `Sova1..5` order `udg_SovuhSova`, not the entering bird, so an old bird redirects the new one and is itself left without orders.
 11. ~~After a boss dies, `onLeave` still runs EVADE~~ Fixed: `*_OnHeroGone` returns in phase 4.
@@ -177,5 +177,5 @@ Leaks (locations / groups / effects / units)
 Dead code / debug leftovers
 17. ~~Debug messages shown to every player~~ Removed.
 18. `EnterOvo` is never enabled (`ovo.lua:13`), and its target `_114` equals the `SovuhLeave` rect, which would bounce the hero to the village. `OvoSkills` is empty (`ovo.lua:228`). `udg_Sovuh7run[]`, `udg_Rune7owner[]` (ovo.lua) and `udg_RandomNumber` in the ultimate are written but never read (the ultimate's `GetRandomInt` is kept so the random sequence does not change). `Sovuh7runCount` and the runes never reset.
-19. Missing nil guards: `GroupPickRandomUnit` on an empty or short group gives nil Ensnare targets (`goToCenter`, `AmatistaShakle`). ~~Poison spawns its dummy at (0, 0) with no enemy in the area~~ (block 10: skipped). `Vulfern1` can pick itself or neutral units (no filter).
+19. ~~Missing nil guards: nil Ensnare targets with fewer than 4 enemies (`goToCenter`, `AmatistaShakle`)~~ (fixed: only existing enemies are ensnared). ~~Poison spawns its dummy at (0, 0) with no enemy in the area~~ (block 10: skipped). ~~`Vulfern1` can pick itself or neutral units~~ (fixed: living enemy units of user players only).
 20. Amatista IDB table lists `I020` twice (item_drop.lua:98,110).

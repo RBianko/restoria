@@ -10722,9 +10722,15 @@ local function petRunAway(owner, message)
 	petBlinkToRect(udg_Pet[i], gg_rct________________098)
 end
 
+-- Only the hero and the pet put a shown pet to flight; summons and dummies of the owner do not.
+local function petFightsWith(u)
+	local i = GetConvertedPlayerId(GetOwningPlayer(u))
+	return (u == udg_PetHero[i] or u == udg_Pet[i]) and udg_PetShow[i] == 1
+end
+
 -- Trigger: PetAfraidAttack
 function Trig_PetAfraidAttackConditions()
-	return ((GetOwningPlayer(GetAttacker()) == Player(PLAYER_NEUTRAL_AGGRESSIVE)) and (GetOwningPlayer(GetAttackedUnitBJ()) == GetOwningPlayer(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))]))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))] == 1)
+	return GetOwningPlayer(GetAttacker()) == Player(PLAYER_NEUTRAL_AGGRESSIVE) and petFightsWith(GetAttackedUnitBJ())
 end
 
 function Trig_PetAfraidAttackActions()
@@ -10740,7 +10746,7 @@ end
 
 -- Trigger: PetAfraidAttaced
 function Trig_PetAfraidAttacedConditions()
-	return ((GetOwningPlayer(GetAttackedUnitBJ()) == Player(PLAYER_NEUTRAL_AGGRESSIVE)) and (GetOwningPlayer(GetAttacker()) == GetOwningPlayer(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))]))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))] == 1)
+	return GetOwningPlayer(GetAttackedUnitBJ()) == Player(PLAYER_NEUTRAL_AGGRESSIVE) and petFightsWith(GetAttacker())
 end
 
 function Trig_PetAfraidAttacedActions()
@@ -10821,7 +10827,7 @@ end
 
 function InitTrig_PetTPTown()
 	gg_trg_PetTPTown = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_PetTPTown, EVENT_PLAYER_UNIT_SPELL_CAST)
+	TriggerRegisterAnyUnitEventBJ(gg_trg_PetTPTown, EVENT_PLAYER_UNIT_SPELL_EFFECT)
 	TriggerAddCondition(gg_trg_PetTPTown, Condition(Trig_PetTPTownConditions))
 	TriggerAddAction(gg_trg_PetTPTown, Trig_PetTPTownActions)
 end
@@ -12683,13 +12689,26 @@ function Trig_Vulfern1Conditions()
 	return GetUnitTypeId(GetAttackedUnitBJ()) == FourCC("n004")
 end
 
+local function vulfernIsTarget(boss, u)
+	return UnitAlive(u) and IsUnitEnemy(u, GetOwningPlayer(boss)) and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER
+end
+
 function Trig_Vulfern1Actions()
 	IssueImmediateOrder(GetAttackedUnitBJ(), "berserk")
 	local boss = GetTriggerUnit()
 	local g = CreateGroup()
 	GroupEnumUnitsInRange(g, GetUnitX(boss), GetUnitY(boss), 512.00, nil)
-	IssueTargetOrder(boss, "attack", GroupPickRandomUnit(g))
+	local targets = {}
+	ForGroup(g, function()
+		local u = GetEnumUnit()
+		if vulfernIsTarget(boss, u) then
+			targets[#targets + 1] = u
+		end
+	end)
 	DestroyGroup(g)
+	if #targets > 0 then
+		IssueTargetOrder(boss, "attack", targets[GetRandomInt(1, #targets)])
+	end
 end
 
 function InitTrig_Vulfern1()
@@ -12742,6 +12761,9 @@ function InitTrig_Bernaoz2()
 	TriggerAddCondition(gg_trg_Bernaoz2, Condition(Trig_Bernaoz2Conditions))
 	TriggerAddAction(gg_trg_Bernaoz2, Trig_Bernaoz2Actions)
 end
+-- The preplaced boss drops I019 from its generated drop table, which is destroyed after its first death.
+local taroZulagRespawned = {}
+
 -- Trigger: TaroZulagStart
 function Trig_TaroZulagStartActions()
 	CreateTextTagUnitBJ("|cFF5A8A10Ахахахах!! Давайте поиграем!!! " .. "|cFFD70000УБИТЬ ИХ!", GetTriggerUnit(), 0, 10, 100.00, 100, 100.00, 0)
@@ -12802,6 +12824,11 @@ function Trig_TaroZulagDeadConditions()
 end
 
 function Trig_TaroZulagDeadActions()
+	local boss = GetDyingUnit()
+	if taroZulagRespawned[boss] then
+		taroZulagRespawned[boss] = nil
+		UnitDropItem(boss, FourCC("I019"))
+	end
 	CreateTextTagUnitBJ("|cFF5A8A10Этого не может быть!.." .. "|cFFD70000 ", GetDyingUnit(), 0, 10, 100.00, 100, 100.00, 0)
 	udg_TempFloatingText = GetLastCreatedTextTag()
 	SetTextTagVelocityBJ(udg_TempFloatingText, udg_IB_FloatingTextSpeed, GetRandomDirectionDeg())
@@ -12839,6 +12866,7 @@ end
 
 -- Phase triggers listen to life events of one specific unit, so a respawned boss must be re-registered.
 function TaroZulag_ArmPhases(boss)
+	taroZulagRespawned[boss] = true
 	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart, boss, LESS_THAN, TaroZulag_Phase1Threshold(boss))
 	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart1, boss, LESS_THAN, 1750.00)
 	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart2, boss, LESS_THAN, 850.00)
@@ -12847,6 +12875,7 @@ function TaroZulag_ArmPhases(boss)
 	EnableTrigger(gg_trg_TaroZulagStart2)
 end
 local amatistaEggX, amatistaEggY = 0.00, 0.00
+local amatistaFight = 0
 
 local function amatistaForUnitsInArea(action)
 	local g = CreateGroup()
@@ -12963,6 +12992,7 @@ end
 
 function Trig_AmatistaBeginActions()
 	udg_BossPhase[1] = 1
+	amatistaFight = amatistaFight + 1
 	ConditionalTriggerExecute(gg_trg_Amatista_egg_runTimer)
 	IssuePointOrder(gg_unit_n00E_0787, "patrol", GetRectCenterX(gg_rct_AmatistaEntrase), GetRectCenterY(gg_rct_AmatistaEntrase))
 end
@@ -13056,10 +13086,16 @@ function Trig_Amatista_egg_runTimerConditions()
 end
 
 function Trig_Amatista_egg_runTimerActions()
+	local fight = amatistaFight
 	TriggerSleepAction(GetRandomReal(10.00, 15.00))
-	if udg_BossPhase[1] ~= 1 then
+	-- A wait left over from a fight that was reset must not start a second egg cycle in the next fight.
+	if fight ~= amatistaFight or udg_BossPhase[1] ~= 1 then
 		return
 	end
+	Amatista_StartEggRun()
+end
+
+function Amatista_StartEggRun()
 	udg_BossPhase[1] = 2
 	udg_RandomNumber = GetRandomInt(1, 4)
 	if udg_RandomNumber == 1 then
@@ -13215,7 +13251,10 @@ function Trig_Amatista_goToCenterActions()
 	UnitRemoveBuffBJ(FourCC("B01A"), gg_unit_n00E_0787)
 	GroupEnumUnitsInRect(udg_AmatistaShakleGroup, gg_rct_AmatistaArea, Condition(Trig_Amatista_goToCenterFunc004002002))
 	udg_AmatistaShakleUnit[1] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
-	GroupRemoveUnitSimple(udg_AmatistaShakleUnit[1], udg_AmatistaShakleGroup)
+	if udg_AmatistaShakleUnit[1] == nil then
+		return
+	end
+	GroupRemoveUnit(udg_AmatistaShakleGroup, udg_AmatistaShakleUnit[1])
 	IssueTargetOrder(gg_unit_n00E_0787, "ensnare", udg_AmatistaShakleUnit[1])
 end
 
@@ -13232,16 +13271,22 @@ function Trig_AmatistaShakleConditions()
 	return (GetSpellAbilityUnit() == gg_unit_n00E_0787) and (GetSpellAbilityId() == FourCC("A03Z"))
 end
 
-function Trig_AmatistaShakleActions()
-	local boss = GetSpellAbilityUnit()
+function Amatista_EnsnareMore(boss)
 	for i = 2, 4 do
+		udg_AmatistaShakleUnit[i] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
+		if udg_AmatistaShakleUnit[i] == nil then
+			return
+		end
+		GroupRemoveUnit(udg_AmatistaShakleGroup, udg_AmatistaShakleUnit[i])
 		local dummy = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("h01T"), GetUnitX(boss), GetUnitY(boss), bj_UNIT_FACING)
 		UnitApplyTimedLife(dummy, FourCC("BTLF"), 5.00)
 		UnitAddAbility(dummy, FourCC("A03Z"))
-		udg_AmatistaShakleUnit[i] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
 		IssueTargetOrder(dummy, "ensnare", udg_AmatistaShakleUnit[i])
-		GroupRemoveUnit(udg_AmatistaShakleGroup, udg_AmatistaShakleUnit[i])
 	end
+end
+
+function Trig_AmatistaShakleActions()
+	Amatista_EnsnareMore(GetSpellAbilityUnit())
 end
 
 function InitTrig_AmatistaShakle()
@@ -16882,7 +16927,7 @@ function Trig_VKCommandsActions()
 				end
 				return
 			else
-				if ((udg_VKCheck == false) and (SubStringBJ(GetEventPlayerChatString(), 2, 4) == "yes")) and (udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] < udg_VKSetup[14]) then
+				if ((udg_VKCheck == false) and (GetEventPlayerChatString() == "-yes")) and (udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] < udg_VKSetup[14]) then
 					udg_VKVotes[0] = udg_VKVotes[0] + 1
 					udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] = udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] + 1
 					if udg_VKSetup[6] >= 1 then
@@ -16901,7 +16946,7 @@ function Trig_VKCommandsActions()
 					end
 					return
 				else
-					if ((udg_VKCheck == false) and (SubStringBJ(GetEventPlayerChatString(), 2, 3) == "no")) and (udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] < udg_VKSetup[14]) then
+					if ((udg_VKCheck == false) and (GetEventPlayerChatString() == "-no")) and (udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] < udg_VKSetup[14]) then
 						udg_VKVotes[1] = udg_VKVotes[1] + 1
 						udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] = udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] + 1
 						if udg_VKSetup[6] >= 1 then
@@ -16920,7 +16965,7 @@ function Trig_VKCommandsActions()
 						end
 						return
 					else
-						if (SubStringBJ(GetEventPlayerChatString(), 2, 4) == "yes") or (SubStringBJ(GetEventPlayerChatString(), 2, 3) == "no") then
+						if (GetEventPlayerChatString() == "-yes") or (GetEventPlayerChatString() == "-no") then
 							if udg_VKCheck == false then
 								if udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] == udg_VKSetup[14] then
 									if udg_VKSetup[4] >= 1 then

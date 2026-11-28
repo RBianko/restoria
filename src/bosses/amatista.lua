@@ -1,4 +1,5 @@
 local amatistaEggX, amatistaEggY = 0.00, 0.00
+local amatistaFight = 0
 
 local function amatistaForUnitsInArea(action)
 	local g = CreateGroup()
@@ -115,6 +116,7 @@ end
 
 function Trig_AmatistaBeginActions()
 	udg_BossPhase[1] = 1
+	amatistaFight = amatistaFight + 1
 	ConditionalTriggerExecute(gg_trg_Amatista_egg_runTimer)
 	IssuePointOrder(gg_unit_n00E_0787, "patrol", GetRectCenterX(gg_rct_AmatistaEntrase), GetRectCenterY(gg_rct_AmatistaEntrase))
 end
@@ -208,10 +210,16 @@ function Trig_Amatista_egg_runTimerConditions()
 end
 
 function Trig_Amatista_egg_runTimerActions()
+	local fight = amatistaFight
 	TriggerSleepAction(GetRandomReal(10.00, 15.00))
-	if udg_BossPhase[1] ~= 1 then
+	-- A wait left over from a fight that was reset must not start a second egg cycle in the next fight.
+	if fight ~= amatistaFight or udg_BossPhase[1] ~= 1 then
 		return
 	end
+	Amatista_StartEggRun()
+end
+
+function Amatista_StartEggRun()
 	udg_BossPhase[1] = 2
 	udg_RandomNumber = GetRandomInt(1, 4)
 	if udg_RandomNumber == 1 then
@@ -367,7 +375,10 @@ function Trig_Amatista_goToCenterActions()
 	UnitRemoveBuffBJ(FourCC("B01A"), gg_unit_n00E_0787)
 	GroupEnumUnitsInRect(udg_AmatistaShakleGroup, gg_rct_AmatistaArea, Condition(Trig_Amatista_goToCenterFunc004002002))
 	udg_AmatistaShakleUnit[1] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
-	GroupRemoveUnitSimple(udg_AmatistaShakleUnit[1], udg_AmatistaShakleGroup)
+	if udg_AmatistaShakleUnit[1] == nil then
+		return
+	end
+	GroupRemoveUnit(udg_AmatistaShakleGroup, udg_AmatistaShakleUnit[1])
 	IssueTargetOrder(gg_unit_n00E_0787, "ensnare", udg_AmatistaShakleUnit[1])
 end
 
@@ -384,16 +395,22 @@ function Trig_AmatistaShakleConditions()
 	return (GetSpellAbilityUnit() == gg_unit_n00E_0787) and (GetSpellAbilityId() == FourCC("A03Z"))
 end
 
-function Trig_AmatistaShakleActions()
-	local boss = GetSpellAbilityUnit()
+function Amatista_EnsnareMore(boss)
 	for i = 2, 4 do
+		udg_AmatistaShakleUnit[i] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
+		if udg_AmatistaShakleUnit[i] == nil then
+			return
+		end
+		GroupRemoveUnit(udg_AmatistaShakleGroup, udg_AmatistaShakleUnit[i])
 		local dummy = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("h01T"), GetUnitX(boss), GetUnitY(boss), bj_UNIT_FACING)
 		UnitApplyTimedLife(dummy, FourCC("BTLF"), 5.00)
 		UnitAddAbility(dummy, FourCC("A03Z"))
-		udg_AmatistaShakleUnit[i] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
 		IssueTargetOrder(dummy, "ensnare", udg_AmatistaShakleUnit[i])
-		GroupRemoveUnit(udg_AmatistaShakleGroup, udg_AmatistaShakleUnit[i])
 	end
+end
+
+function Trig_AmatistaShakleActions()
+	Amatista_EnsnareMore(GetSpellAbilityUnit())
 end
 
 function InitTrig_AmatistaShakle()

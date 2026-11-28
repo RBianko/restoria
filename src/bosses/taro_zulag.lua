@@ -1,3 +1,6 @@
+-- The preplaced boss drops I019 from its generated drop table, which is destroyed after its first death.
+local taroZulagRespawned = {}
+
 -- Trigger: TaroZulagStart
 function Trig_TaroZulagStartActions()
 	CreateTextTagUnitBJ("|cFF5A8A10Ахахахах!! Давайте поиграем!!! " .. "|cFFD70000УБИТЬ ИХ!", GetTriggerUnit(), 0, 10, 100.00, 100, 100.00, 0)
@@ -58,6 +61,11 @@ function Trig_TaroZulagDeadConditions()
 end
 
 function Trig_TaroZulagDeadActions()
+	local boss = GetDyingUnit()
+	if taroZulagRespawned[boss] then
+		taroZulagRespawned[boss] = nil
+		UnitDropItem(boss, FourCC("I019"))
+	end
 	CreateTextTagUnitBJ("|cFF5A8A10Этого не может быть!.." .. "|cFFD70000 ", GetDyingUnit(), 0, 10, 100.00, 100, 100.00, 0)
 	udg_TempFloatingText = GetLastCreatedTextTag()
 	SetTextTagVelocityBJ(udg_TempFloatingText, udg_IB_FloatingTextSpeed, GetRandomDirectionDeg())
@@ -95,6 +103,7 @@ end
 
 -- Phase triggers listen to life events of one specific unit, so a respawned boss must be re-registered.
 function TaroZulag_ArmPhases(boss)
+	taroZulagRespawned[boss] = true
 	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart, boss, LESS_THAN, TaroZulag_Phase1Threshold(boss))
 	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart1, boss, LESS_THAN, 1750.00)
 	TriggerRegisterUnitLifeEvent(gg_trg_TaroZulagStart2, boss, LESS_THAN, 850.00)

@@ -20,13 +20,26 @@ function Trig_Vulfern1Conditions()
 	return GetUnitTypeId(GetAttackedUnitBJ()) == FourCC("n004")
 end
 
+local function vulfernIsTarget(boss, u)
+	return UnitAlive(u) and IsUnitEnemy(u, GetOwningPlayer(boss)) and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER
+end
+
 function Trig_Vulfern1Actions()
 	IssueImmediateOrder(GetAttackedUnitBJ(), "berserk")
 	local boss = GetTriggerUnit()
 	local g = CreateGroup()
 	GroupEnumUnitsInRange(g, GetUnitX(boss), GetUnitY(boss), 512.00, nil)
-	IssueTargetOrder(boss, "attack", GroupPickRandomUnit(g))
+	local targets = {}
+	ForGroup(g, function()
+		local u = GetEnumUnit()
+		if vulfernIsTarget(boss, u) then
+			targets[#targets + 1] = u
+		end
+	end)
 	DestroyGroup(g)
+	if #targets > 0 then
+		IssueTargetOrder(boss, "attack", targets[GetRandomInt(1, #targets)])
+	end
 end
 
 function InitTrig_Vulfern1()

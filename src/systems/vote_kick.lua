@@ -326,7 +326,7 @@ function Trig_VKCommandsActions()
 				end
 				return
 			else
-				if ((udg_VKCheck == false) and (SubStringBJ(GetEventPlayerChatString(), 2, 4) == "yes")) and (udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] < udg_VKSetup[14]) then
+				if ((udg_VKCheck == false) and (GetEventPlayerChatString() == "-yes")) and (udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] < udg_VKSetup[14]) then
 					udg_VKVotes[0] = udg_VKVotes[0] + 1
 					udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] = udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] + 1
 					if udg_VKSetup[6] >= 1 then
@@ -345,7 +345,7 @@ function Trig_VKCommandsActions()
 					end
 					return
 				else
-					if ((udg_VKCheck == false) and (SubStringBJ(GetEventPlayerChatString(), 2, 3) == "no")) and (udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] < udg_VKSetup[14]) then
+					if ((udg_VKCheck == false) and (GetEventPlayerChatString() == "-no")) and (udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] < udg_VKSetup[14]) then
 						udg_VKVotes[1] = udg_VKVotes[1] + 1
 						udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] = udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] + 1
 						if udg_VKSetup[6] >= 1 then
@@ -364,7 +364,7 @@ function Trig_VKCommandsActions()
 						end
 						return
 					else
-						if (SubStringBJ(GetEventPlayerChatString(), 2, 4) == "yes") or (SubStringBJ(GetEventPlayerChatString(), 2, 3) == "no") then
+						if (GetEventPlayerChatString() == "-yes") or (GetEventPlayerChatString() == "-no") then
 							if udg_VKCheck == false then
 								if udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] == udg_VKSetup[14] then
 									if udg_VKSetup[4] >= 1 then
