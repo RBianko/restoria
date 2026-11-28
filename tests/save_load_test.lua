@@ -77,7 +77,7 @@ function TriggerAddAction(t, f) t.actions[#t.actions + 1] = f end
 local triggerPlayer, chat
 function GetTriggerPlayer() return triggerPlayer end
 function GetEventPlayerChatString() return chat end
-udg_HeroPlayer, udg_PetHero, udg_Pet, udg_PetShow, udg_SaveLoad_Abilities = {}, {}, {}, {}, {}
+udg_HeroPlayer, udg_PetHero, udg_Pet, udg_PetShow = {}, {}, {}, {}
 for _, name in ipairs({"LoadingAreaRed", "LoadingAreaRedPet"}) do
 	_G["gg_rct_" .. name] = {}
 	for i = 1, 6 do _G["gg_rct_" .. name .. "_Copy" .. (i == 1 and "" or "_" .. i)] = {} end

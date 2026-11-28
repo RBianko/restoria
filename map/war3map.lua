@@ -927,7 +927,6 @@ udg_SaveLoad_Upper = ""
 udg_SaveLoad_MaxValue = 0
 udg_SaveLoad_Hero = __jarray(0)
 udg_SaveLoad_HeroCount = 0
-udg_SaveLoad_Abilities = __jarray(0)
 udg_SaveLoad_AbilityCount = 0
 udg_SaveLoad_Item = __jarray(0)
 udg_SaveLoad_ItemCount = 0
@@ -1018,11 +1017,7 @@ udg_UnitTypeEvent = 0
 udg_DEvTimer = nil
 udg_type_elemental = ""
 udg_TeleportDbT4 = {}
-udg_LevelUpSkills_list = __jarray(0)
-udg_LevelUpSkills_temp = 0
 udg_LevelUpSkills_dialog = nil
-udg_LevelUpSkills_dialogBtn = {}
-udg_LevelUpSkills_cancel = nil
 udg_type_physical = ""
 gg_rct________________029 = nil
 gg_rct_HeroSpawn1stVillage = nil
@@ -10109,6 +10104,19 @@ do
 		return now, later
 	end
 
+	-- Current levels of the hero's profession skills in the row's skills order (0 = not held); nil for a base hero.
+	function Professions.skillLevels(hero)
+		local profession = byHero[GetUnitTypeId(hero)]
+		if profession == nil then
+			return nil
+		end
+		local levels = {}
+		for i = 1, #profession.skills do
+			levels[i] = GetUnitAbilityLevel(hero, profession.skills[i].id)
+		end
+		return levels
+	end
+
 	local locked = {}
 
 	local function announce(hero, skill)
@@ -13906,14 +13914,6 @@ do
 			gg_rct_LoadingAreaRedPet_Copy_4, gg_rct_LoadingAreaRedPet_Copy_5, gg_rct_LoadingAreaRedPet_Copy_6,
 		}
 
-		udg_SaveLoad_Abilities[0] = FourCC("A00V")
-		udg_SaveLoad_Abilities[1] = FourCC("A012")
-		udg_SaveLoad_Abilities[2] = FourCC("A013")
-		udg_SaveLoad_Abilities[3] = FourCC("A00T")
-		udg_SaveLoad_Abilities[4] = FourCC("A01R")
-		udg_SaveLoad_Abilities[5] = FourCC("A017")
-		udg_SaveLoad_AbilityCount = 5
-
 		local saveTrigger = CreateTrigger()
 		local loadTrigger = CreateTrigger()
 		for i = 0, 6 do
@@ -15681,124 +15681,206 @@ Damage.onAfter(function(event)
 	SetTextTagLifespan(tag, udg_Text_Duration)
 	SetTextTagFadepoint(tag, 0.65)
 end)
--- Trigger: Update Hero Level Req
-function Trig_Update_Hero_Level_ReqConditions()
-	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))
-end
+SkillBooks = {}
 
-function Trig_Update_Hero_Level_ReqActions()
-	SetPlayerTechResearchedSwap(FourCC("R000"), GetUnitLevel(GetTriggerUnit()), GetOwningPlayer(GetTriggerUnit()))
-end
+do
+	local PET = FourCC("U002")
+	local LEVEL_UP_EFFECT = "Abilities\\Spells\\Items\\AIam\\AIamTarget.mdl"
+	local CANCEL = "TRIGSTR_5632"
+	local MESSAGES = {profession = "TRIGSTR_5634", none = "TRIGSTR_5635"}
+	-- The dialog lists every candidate plus Cancel; more than this would not fit, so such a profession fails at load.
+	local MAX_CHOICES = 7
 
-function InitTrig_Update_Hero_Level_Req()
-	gg_trg_Update_Hero_Level_Req = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Update_Hero_Level_Req, EVENT_PLAYER_HERO_LEVEL)
-	TriggerAddCondition(gg_trg_Update_Hero_Level_Req, Condition(Trig_Update_Hero_Level_ReqConditions))
-	TriggerAddAction(gg_trg_Update_Hero_Level_Req, Trig_Update_Hero_Level_ReqActions)
-end
+	-- A book of tier n raises one profession skill from level n - 1 to n.
+	local BOOKS = {
+		{item = "I02Y", tier = 2},
+		{item = "I035", tier = 3},
+	}
 
--- Trigger: Level up spellbook used
-function Trig_Level_up_spellbook_usedConditions()
-	return ((IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and ((GetItemTypeId(GetManipulatedItem()) == FourCC("I02Y")) or (GetItemTypeId(GetManipulatedItem()) == FourCC("I035")))
-end
-
-function Trig_Level_up_spellbook_usedActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	if ((((((((((GetUnitTypeId(GetTriggerUnit()) == FourCC("H00J")) or (GetUnitTypeId(GetTriggerUnit()) == FourCC("H00F"))) or (GetUnitTypeId(GetTriggerUnit()) == FourCC("H00H"))) or (GetUnitTypeId(GetTriggerUnit()) == FourCC("H00E"))) or (GetUnitTypeId(GetTriggerUnit()) == FourCC("H00G"))) or (GetUnitTypeId(GetTriggerUnit()) == FourCC("H00L"))) or (GetUnitTypeId(GetTriggerUnit()) == FourCC("H00I"))) or (GetUnitTypeId(GetTriggerUnit()) == FourCC("H00A"))) or (GetUnitTypeId(GetTriggerUnit()) == FourCC("H00B"))) or (GetUnitTypeId(GetTriggerUnit()) == FourCC("H00D"))) or (GetUnitTypeId(GetTriggerUnit()) == FourCC("H00C")) then
-	else
-		DisplayTimedTextToPlayer(GetOwningPlayer(GetTriggerUnit()), 0, 0, 30, "TRIGSTR_5634")
-		FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-		return
+	local tierOf = {}
+	for i = 1, #BOOKS do
+		tierOf[FourCC(BOOKS[i].item)] = BOOKS[i].tier
 	end
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB2CB6B32, 1)
-	if GetItemTypeId(GetManipulatedItem()) == FourCC("I035") then
-		SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB2CB6B32, 2)
-	end
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820, 0)
-	bj_forLoopAIndex = 0
-	bj_forLoopAIndexEnd = udg_SaveLoad_AbilityCount
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xA9CA4AD9, udg_SaveLoad_Abilities[bj_forLoopAIndex])
-		if GetUnitAbilityLevel(GetTriggerUnit(), LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xA9CA4AD9)) == LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB2CB6B32) then
-			SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x8022AA29 + LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820), LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xA9CA4AD9))
-			SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820, LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820) + 1)
+
+	for i = 1, #Professions.list do
+		local profession = Professions.list[i]
+		if #profession.skills > MAX_CHOICES then
+			error("SkillBooks: " .. profession.id .. " has " .. #profession.skills .. " skills, a book dialog fits " .. MAX_CHOICES)
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
-	if LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820) == 0 then
-		DisplayTimedTextToPlayer(GetOwningPlayer(GetTriggerUnit()), 0, 0, 30, "TRIGSTR_5635")
-		FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-		return
+
+	function SkillBooks.tierOf(itemTypeId)
+		return tierOf[itemTypeId]
 	end
-	DialogClear(udg_LevelUpSkills_dialog)
-	DialogSetMessage(udg_LevelUpSkills_dialog, "Select skill to upgrade - Level " .. I2S(LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xB2CB6B32) + 1))
-	bj_forLoopAIndex = 0
-	bj_forLoopAIndexEnd = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x25DAB820) - 1
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		DialogAddButtonBJ(udg_LevelUpSkills_dialog, GetAbilityName(LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x8022AA29 + GetForLoopIndexA())))
-		udg_LevelUpSkills_dialogBtn[bj_forLoopAIndex] = GetLastCreatedButtonBJ()
-		udg_LevelUpSkills_list[bj_forLoopAIndex] = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x8022AA29 + bj_forLoopAIndex)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
-	end
-	DialogAddButtonBJ(udg_LevelUpSkills_dialog, "TRIGSTR_5632")
-	udg_LevelUpSkills_cancel = GetLastCreatedButtonBJ()
-	DialogDisplayBJ(true, udg_LevelUpSkills_dialog, GetOwningPlayer(GetManipulatingUnit()))
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
 
-function InitTrig_Level_up_spellbook_used()
-	gg_trg_Level_up_spellbook_used = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Level_up_spellbook_used, EVENT_PLAYER_UNIT_USE_ITEM)
-	TriggerAddCondition(gg_trg_Level_up_spellbook_used, Condition(Trig_Level_up_spellbook_usedConditions))
-	TriggerAddAction(gg_trg_Level_up_spellbook_used, Trig_Level_up_spellbook_usedActions)
-end
-
--- Trigger: Level up skill selected
-function Trig_Level_up_skill_selectedFunc006001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Level_up_skill_selectedFunc006A()
-	IncUnitAbilityLevel(GetEnumUnit(), LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7), 0xA9CA4AD9))
-	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Items\\AIam\\AIamTarget.mdl", GetEnumUnit(), "origin"))
-end
-
-function Trig_Level_up_skill_selectedActions()
-	local ydl_localvar_step = LoadInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76)
-	ydl_localvar_step = ydl_localvar_step + 3
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xCFDE6C76, ydl_localvar_step)
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()), 0xECE825E7, ydl_localvar_step)
-	DialogDisplayBJ(false, udg_LevelUpSkills_dialog, GetTriggerPlayer())
-	if GetClickedButtonBJ() == udg_LevelUpSkills_cancel then
-		FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-		return
-	end
-	YDTRIGGER_SET_button(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xED8CDF92, GetClickedButtonBJ())
-	SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xA9CA4AD9, FourCC("A02S"))
-	bj_forLoopAIndex = 0
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if LoadButtonHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xED8CDF92) == udg_LevelUpSkills_dialogBtn[bj_forLoopAIndex] then
-			SaveInteger(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xA9CA4AD9, udg_LevelUpSkills_list[bj_forLoopAIndex])
+	function SkillBooks.candidates(profession, tier, levelOf, maxLevelOf)
+		local list = {}
+		for i = 1, #profession.skills do
+			local skill = profession.skills[i]
+			if levelOf(skill.id) == tier - 1 and tier <= maxLevelOf(skill.id) then
+				list[#list + 1] = skill
+			end
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+		return list
 	end
-	local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Level_up_skill_selectedFunc006001002))
-	ForGroupBJ(enumGroup, Trig_Level_up_skill_selectedFunc006A)
-	DestroyGroup(enumGroup)
-	FlushChildHashtable(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step)
-end
 
-function InitTrig_Level_up_skill_selected()
-	gg_trg_Level_up_skill_selected = CreateTrigger()
-	TriggerRegisterDialogEvent(gg_trg_Level_up_skill_selected, udg_LevelUpSkills_dialog)
-	TriggerAddAction(gg_trg_Level_up_skill_selected, Trig_Level_up_skill_selectedActions)
+	-- The candidates in profession order, or nil and why the book is refunded ("profession" or "none").
+	function SkillBooks.plan(profession, tier, levelOf, maxLevelOf)
+		if profession == nil then
+			return nil, "profession"
+		end
+		local list = SkillBooks.candidates(profession, tier, levelOf, maxLevelOf)
+		if #list == 0 then
+			return nil, "none"
+		end
+		return list
+	end
+
+	-- "charge" puts the used charge back on the book; "copy" creates a new book (the used one is gone).
+	function SkillBooks.refundKind(consumed, stillExists)
+		if consumed or not stillExists then
+			return "copy"
+		end
+		return "charge"
+	end
+
+	function SkillBooks.maxLevel(hero, abilityId)
+		local ability = BlzGetUnitAbility(hero, abilityId)
+		if ability == nil then
+			return 0
+		end
+		return BlzGetAbilityIntegerField(ability, ABILITY_IF_LEVELS)
+	end
+
+	local dialogs = {}
+	local pending = {}
+
+	local function refund(player, book)
+		if SkillBooks.refundKind(book.consumed, GetItemTypeId(book.item) == book.typeId) == "charge" then
+			SetItemCharges(book.item, GetItemCharges(book.item) + 1)
+			return book.item
+		end
+		local hero = book.hero
+		if GetUnitTypeId(hero) == 0 then
+			hero = udg_HeroPlayer[GetConvertedPlayerId(player)]
+		end
+		if hero == nil or GetUnitTypeId(hero) == 0 then
+			return nil
+		end
+		local copy = CreateItem(book.typeId, GetUnitX(hero), GetUnitY(hero))
+		SetItemCharges(copy, 1)
+		Items.bind(copy, book.owner)
+		UnitAddItem(hero, copy)
+		return copy
+	end
+
+	-- Inside the use event the used book still occupies its slot; the engine removes it after the handlers.
+	local function refundAfterEvent(player, book)
+		local timer = CreateTimer()
+		TimerStart(timer, 0.00, false, function()
+			DestroyTimer(timer)
+			refund(player, book)
+		end)
+	end
+
+	local function close(player)
+		local state = pending[player]
+		pending[player] = nil
+		if state ~= nil then
+			DialogDisplay(player, state.dialog, false)
+		end
+		return state
+	end
+
+	function SkillBooks.click(player, button)
+		local state = close(player)
+		if state == nil then
+			return nil
+		end
+		local skill = nil
+		for i = 1, #state.buttons do
+			if state.buttons[i] == button then
+				skill = state.skills[i]
+			end
+		end
+		local hero = state.book.hero
+		if skill == nil or GetUnitTypeId(hero) == 0 or GetUnitAbilityLevel(hero, skill.id) ~= state.tier - 1 then
+			refund(player, state.book)
+			return nil
+		end
+		SetUnitAbilityLevel(hero, skill.id, state.tier)
+		DestroyEffect(AddSpecialEffectTarget(LEVEL_UP_EFFECT, hero, "origin"))
+		DisplayTimedTextToPlayer(player, 0, 0, 10.00, "|cffffcc00" .. GetAbilityName(skill.id) .. "|r is now level " .. state.tier .. ".")
+		return skill
+	end
+
+	function SkillBooks.pending(player)
+		return pending[player]
+	end
+
+	local function dialogOf(player)
+		local dialog = dialogs[player]
+		if dialog == nil then
+			dialog = DialogCreate()
+			dialogs[player] = dialog
+			local trigger = CreateTrigger()
+			TriggerRegisterDialogEvent(trigger, dialog)
+			TriggerAddAction(trigger, function()
+				SkillBooks.click(player, GetClickedButton())
+			end)
+		end
+		return dialog
+	end
+
+	local function show(player, book, tier, skills)
+		local dialog = dialogOf(player)
+		DialogClear(dialog)
+		DialogSetMessage(dialog, "Select skill to upgrade - Level " .. tier)
+		local state = {dialog = dialog, book = book, tier = tier, skills = skills, buttons = {}}
+		for i = 1, #skills do
+			state.buttons[i] = DialogAddButton(dialog, GetAbilityName(skills[i].id), 0)
+		end
+		state.cancel = DialogAddButton(dialog, CANCEL, 0)
+		pending[player] = state
+		DialogDisplay(player, dialog, true)
+	end
+
+	local function onUse(unit)
+		local item = GetManipulatedItem()
+		local tier = tierOf[GetItemTypeId(item)]
+		if tier == nil then
+			return
+		end
+		local player = GetOwningPlayer(unit)
+		local previous = close(player)
+		if previous ~= nil then
+			refund(player, previous.book)
+		end
+		-- Charges are already reduced here: 0 means the engine removes the book after this event.
+		local book = {
+			item = item, typeId = GetItemTypeId(item), consumed = GetItemCharges(item) == 0, owner = Items.ownerOf(item), hero = unit,
+		}
+		local skills, reason = SkillBooks.plan(Professions.of(GetUnitTypeId(unit)), tier, function(id)
+			return GetUnitAbilityLevel(unit, id)
+		end, function(id)
+			return SkillBooks.maxLevel(unit, id)
+		end)
+		if skills == nil then
+			DisplayTimedTextToPlayer(player, 0, 0, 30.00, MESSAGES[reason])
+			refundAfterEvent(player, book)
+			return
+		end
+		show(player, book, tier, skills)
+	end
+
+	Events.onUnit(EVENT_PLAYER_UNIT_USE_ITEM, onUse)
+
+	-- Object data still gates A049, A02D and the profession skills on tech R000 at the hero's level.
+	Events.onUnit(EVENT_PLAYER_HERO_LEVEL, function(hero)
+		if GetUnitTypeId(hero) ~= PET then
+			SetPlayerTechResearchedSwap(FourCC("R000"), GetUnitLevel(hero), GetOwningPlayer(hero))
+		end
+	end)
 end
 -- Trigger: VKSetup
 function Trig_VKSetupActions()
@@ -16447,9 +16529,6 @@ function InitCustomTriggers()
 	InitTrig_Teleport_IceHills_dialog()
 	InitTrig_Teleport_IceHills_move()
 	InitTrig_Configuration()
-	InitTrig_Update_Hero_Level_Req()
-	InitTrig_Level_up_spellbook_used()
-	InitTrig_Level_up_skill_selected()
 	--Function not found: call InitTrig_OrderType()
 	--Function not found: call InitTrig_OrderIds()
 	--Function not found: call InitTrig_VectorT()

@@ -46,7 +46,7 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
 | `core/damage.lua` | Damage engine: `Damage.deal`, `Damage.onBefore`, `Damage.onAfter` (see below) | `heroes/spells/*.lua`, `systems/damage_printer.lua` | `Damage.init()` in main |
 | `core/stats.lua` | `Stats.define/get/refresh/addSource` (spell/heal power recomputed from the hero's slots), `Stats.attackDamage`, `Stats.attackBonus`, `Stats.primaryAttributeDamage` | `heroes/spells/*.lua`, `commands/atk_debug.lua`, `systems/items.lua`, `systems/item_stats.lua` | `Stats.init()` (deindex hook) |
 | `core/heal.lua` | `Heal.apply(source, target, amount)`: amount x (1 + source heal power), capped at max life, green `+N` text tag, returns the healed amount | `heroes/spells/{high_elf,warlock,enchantress}.lua`, `heroes/pet.lua`, `bosses/{amatista,sovuh}.lua` | none |
-| `libs/ydwe/save_load_system.lua` | `YDLOC` hashtable + `YDTRIGGER_SET_<type>(ht, parent, key, h)` | `_item`: `heroes/professions.lua`; `_button`: `systems/skill_leveling.lua` | `YDTriggerSaveLoadSystem___Init` |
+| `libs/ydwe/save_load_system.lua` | `YDLOC` hashtable + `YDTRIGGER_SET_<type>(ht, parent, key, h)` | nothing since block 8 (`YDLOC` itself is still used by `commands/player.lua`) | `YDTriggerSaveLoadSystem___Init` |
 | `libs/ydwe/null_helpers.lua` | YDWE "...Null" force/group/multiboard helpers, `YDWETriggerRegisterEnter/LeaveRectSimpleNull` | 202 call sites in quests/*, bosses/*, systems/*, commands/*, game/*, heroes/* | none |
 | `libs/ydwe/null_helpers_all.lua` | `...AllNull` wrappers | nobody (dead) | none |
 | `libs/pk/func_list.lua` | `PK_DistanceBetween(x1,y1,x2,y2)` | `heroes/professions.lua`, `heroes/spells/elf.lua` | none |
@@ -221,6 +221,7 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | `UnitAddItem` with a full inventory? | The item is not added and stays where it was (block 5, `craft_full_hero_drops_result`: the craft result created at the hero's feet stays there). |
 | `SetHeroLevel` fires `EVENT_PLAYER_HERO_LEVEL`? | Yes, synchronously (block 7, `profession_skill_level_requirements`: a skill unlocked by the level handler is there right after `SetHeroLevel(hero, 12)`). |
 | Death Coil (`ACdc`, A01K) damage to a living enemy? | Half its "amount" field: Udc1 150 dealt 75 to a footman (block 7, `profession_warlock_a01k_cast`). |
+| `EVENT_PLAYER_UNIT_USE_ITEM` on a perishable charged item (`UnitUseItem`, skill book `I02Y`, 1 charge by default)? | Block 8 probe: inside the event the charge is already used (1 → 0, 2 → 1) and the item is still in its slot; at 0 charges the engine removes it right after the handlers (a `DROP_ITEM` fires; `UnitUseItem` returns with the item gone). A refund therefore waits for a 0 s timer, or adds a charge back when charges remain. |
 | Village spawn area regeneration | Units near `gg_rct_HeroSpawn1stVillage` regenerate about 200 HP/s (even Neutral Aggressive ones); measure spell damage elsewhere (the autotests use `gg_rct________________098`). |
 
 ### YDLOC "local variables"

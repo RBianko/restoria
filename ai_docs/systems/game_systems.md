@@ -2,7 +2,7 @@
 
 Scope: items (pickup/drop dispatcher), bag, item_drop, item_sets, save_load, exp_gold, equipment, item_stats, creep_respawn
 (minus the three boss `Resp *` triggers), craft, teleport, damage_printer,
-skill_leveling, vote_kick. Libraries are documented separately; this file covers how systems use them.
+skill_books, vote_kick. Libraries are documented separately; this file covers how systems use them.
 Original JASS: `source/triggers/<Name>.j`; CodeGen library: `source/custom/000_map_header.j`.
 Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); playable slots are ids 1..7.
 
@@ -23,7 +23,7 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `craft.lua` | `Craft` module (block 5) | replaced Initialize Recipes, Recipe Engine and `libs/item_recipe.lua` |
 | `teleport.lua` | Teleport Init + 4×(dialog, move) | enter rect, dialog click |
 | `damage_printer.lua` | Configuration; Lua `Damage.onAfter` handler | `Damage.onAfter` |
-| `skill_leveling.lua` | Update Hero Level Req, Level up spellbook used, Level up skill selected | hero level, item use, dialog |
+| `skill_books.lua` | (Lua) `SkillBooks` (block 8; replaced Update Hero Level Req, Level up spellbook used, Level up skill selected) | item use, per-player dialog click, hero level |
 | `vote_kick.lua` | VKSetup, VKRefresh, VKCommands, VKEndKick | any chat starting with `-` |
 
 Init-time triggers run from `RunInitializationTriggers` (`main/trigger_init.lua:252-276`) in this order:
@@ -265,12 +265,31 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town po
   decision: no polling). The Bribe Heal Event (`heal_printer.lua`, 0.05 s loop, `udg_NextHeal*`, `gg_trg_Heal_Unit`) is gone.
   Tests: `tests/heal_test.lua`, `autotest/tests/heal.lua`.
 
-## Skill leveling (`skill_leveling.lua`)
+## Skill books (`skill_books.lua`, block 8)
 
-- Update Hero Level Req: on hero level-up (not pets) sets tech `R000` level = hero level. Requirements on it: A049 (Elfie, levels 1–4), A02D, and the profession skills A012/A01R (12), A00V/A017 (15), which `Professions` now also enforces from its data table (block 7).
-- Spellbooks `I02Y` (lvl 2) / `I035` (lvl 3), only profession heroes (not H001/H004/H002/H00K): lists abilities from
-  `udg_SaveLoad_Abilities[0..5]` whose current level equals 1 (or 2) into shared `udg_LevelUpSkills_dialog`.
-- Click → `IncUnitAbilityLevel` on every non-pet hero of the player; unmatched button falls back to `A02S`.
+Owner rule: profession skills grow only through books (one book per tier, the player picks the skill).
+- `BOOKS` rows `{item, tier}`: `I02Y` tier 2, `I035` tier 3 (item level 15 / 20 = required hero level, checked by `Items`
+  on pickup). A book of tier n raises one profession skill from level n - 1 to n.
+- On `EVENT_PLAYER_UNIT_USE_ITEM` with a book: candidates = the using hero's `Professions.of(type).skills` (row order) whose
+  current level is `tier - 1` and whose ability has at least `tier` levels (`SkillBooks.maxLevel`: `ABILITY_IF_LEVELS` of the
+  unit's ability). Not a profession hero (base heroes, pets) → `TRIGSTR_5634` "Only for 1st profession classes!"; no candidate
+  → `TRIGSTR_5635`; both refund the book, no dialog.
+- Otherwise the player's own dialog (one `DialogCreate` per player, made on first use, with its own click trigger) lists the
+  candidates plus Cancel; state lives in `pending[player]` (`SkillBooks.pending(player)`). Another book used while a dialog is
+  open refunds the first one.
+- Click (`SkillBooks.click(player, button)`): a candidate button sets that skill to `tier` on the hero that used the book only
+  (re-checked: the hero still exists and the skill is still at `tier - 1`), with an effect and a chat line. Cancel, an unknown
+  button or a failed re-check refunds the book. No fallback skill.
+- Refund: the used charge goes back onto the same item when charges remained; otherwise a new book with 1 charge, bound to the
+  used book's owner, is given to the hero (to the player's current hero if that one is gone; on the ground if the inventory is
+  full). Inside the use event the book still occupies its slot, so refunds from there wait for a 0 s timer.
+- Dialog cap: `MAX_CHOICES = 7` skill buttons plus Cancel; a profession with more skills fails at load instead of paging.
+- Save (block 9): `Professions.skillLevels(hero)` returns the current levels in row order (0 = not held), `SkillBooks.maxLevel`
+  the cap to validate loaded levels.
+- Tech `R000` (same file): on hero level-up (not pets) its level follows the hero level. Object data still requires it on A049
+  (Elfie), A02D and the profession skills A012/A01R (12), A00V/A017 (15), which `Professions` also enforces itself.
+- Tests: `tests/skill_books_test.lua`, `autotest/tests/skill_books.lua`. Dialog clicks cannot be faked by natives, so the
+  autotests pass the real buttons of the shown dialog to `SkillBooks.click` (the click trigger itself is untested).
 
 ## Vote kick (`vote_kick.lua`)
 
@@ -296,7 +315,7 @@ Save/load:
 7. `triggers.lua:302,313` — no validation of `Load[0]` (hero index > 14 gives unit type 0) or `Load[1]` (huge loop). The checksum is an
    order-insensitive digit sum, trivially forgeable, so codes for any hero, level, gold or items can be crafted by hand.
 8. `triggers.lua:297` — `-load` can be repeated at any time: it removes all units and re-creates hero, items and gold.
-   Ground items are removed only if bound. Abilities are never saved, so spellbook upgrades are lost.
+   Ground items are removed only if bound. Abilities are never saved, so spellbook upgrades are lost (block 9 saves them).
 
 Other systems:
 9. `creep_respawn.lua:76,159` — Respmob stores its slot in unit user data, which is also UnitDex's index (`libs/unit_dex.lua:133-155`).
@@ -315,11 +334,11 @@ Other systems:
     ~~`creep_respawn.lua` leaks a timer per boss death~~ (fixed with the boss respawn); ~~its init leaks a force and a group~~ (block 10).
 14. ~~Wietlol ISS: asymmetric buff keys, duplicate pieces counted, shared A02V stripped when one of two sets dropped~~ — fixed in
     block 6 (`ItemSets`).
-15. `skill_leveling.lua:54-67` — one global dialog and button/list arrays for all players. A second player opening a spellbook clears
-    and rebuilds the first player's dialog, so clicks map to the wrong list. Cancel does not refund the book (unverified, item type).
+15. ~~`skill_leveling.lua:54-67` — one global dialog and button/list arrays for all players; a second player's spellbook rebuilt the
+    first player's dialog; Cancel did not refund the book~~ (block 8: `skill_books.lua`, one dialog and state per player, refunds).
 16. ~~`teleport.lua` — Loading-dialog Cancel is stored into `udg_TeleportDbT2[9]`, not `T3[9]`; group and location leaks~~ (block 10: one
     `TeleportPlayerHeroes(player, rect)` helper with button → rect tables; the Loading dialog's camera distance now applies to the clicking
-    player, it used `GetTriggerUnit()`, which is nil in a dialog event). `skill_leveling.lua` is block 8.
+    player, it used `GetTriggerUnit()`, which is nil in a dialog event).
 17. ~~`heal_printer.lua:106` — automatic heal detection dead (GUI Unit Event missing), Adjust triggers never enabled~~ (block 3: file
     deleted, scripted heals go through `Heal.apply`).
 18. `vote_kick.lua:297` — name-based backdoor `ORPGamer` (spoofable on LAN). ~~`:333,352` create a new multiboard per vote and never destroy it~~
@@ -329,6 +348,6 @@ Other systems:
     differs per client. `codegen.lua:241` local Preload/ClearSelection is the standard safe pattern.
 20. Every damage instance creates a global text tag (100-tag pool).
     ~~`main/trigger_init.lua:272` runs `ConditionalTriggerExecute(gg_trg_Recipe_Engine)` on a nil trigger~~ (block 5: removed).
-21. YDWE locals everywhere (`skill_leveling.lua`, hero spells) keep raising `ydl_localvar_step` by 3
+21. YDWE locals where still left (`commands/player.lua`) keep raising `ydl_localvar_step` by 3
     per run and never lower it. `GetHandleId(trigger) * step` passes 2^31 after roughly 700 runs. Hex keys
     `0x8…`-`0xF…` are > int32 in Lua. Hashtable keys stay consistent only if the runtime truncates Lua integers to int32 the same way on Save and Load (unverified).

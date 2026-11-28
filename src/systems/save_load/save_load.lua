@@ -234,14 +234,6 @@ do
 			gg_rct_LoadingAreaRedPet_Copy_4, gg_rct_LoadingAreaRedPet_Copy_5, gg_rct_LoadingAreaRedPet_Copy_6,
 		}
 
-		udg_SaveLoad_Abilities[0] = FourCC("A00V")
-		udg_SaveLoad_Abilities[1] = FourCC("A012")
-		udg_SaveLoad_Abilities[2] = FourCC("A013")
-		udg_SaveLoad_Abilities[3] = FourCC("A00T")
-		udg_SaveLoad_Abilities[4] = FourCC("A01R")
-		udg_SaveLoad_Abilities[5] = FourCC("A017")
-		udg_SaveLoad_AbilityCount = 5
-
 		local saveTrigger = CreateTrigger()
 		local loadTrigger = CreateTrigger()
 		for i = 0, 6 do

@@ -208,4 +208,11 @@ local dark = Professions.swap(man, warlock)
 assert(dark.abilities["A01I"] and dark.abilities["A01J"] and dark.abilities["A01K"], "Warlock skills granted")
 assert(indexOf("pet follows") == nil, "a hidden pet stays hidden")
 
+dark.abilities["A01J"] = 3
+local levels = Professions.skillLevels(dark)
+assert(#levels == 3 and levels[1] == 1 and levels[2] == 3 and levels[3] == 1, "skill levels in row order")
+local stillBerserk = Professions.skillLevels(hero)
+assert(stillBerserk[1] == 1 and stillBerserk[2] == 1 and stillBerserk[3] == 1, "Berserk A012/A00V/A013 levels")
+assert(Professions.skillLevels(man) == nil, "a base hero has no profession skill levels")
+
 print("PROFESSIONS_OK")

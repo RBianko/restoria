@@ -14,10 +14,28 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 
 - Left open by block 10 (behaviour, not leaks; details in the "Suspicious code" sections): Noaru's Banish dummy is removed in the frame it is ordered, so Banish likely never lands; Noaru's 35 s bird loop overwrites a living bird; vote kick: `ORPGamer` name backdoor, kick needs exactly `players - 1` Yes votes. `ovo.lua` (rune puzzle) still uses locations and leaks one effect.
 
+## Object data edits pending (wc3-forge)
+Not done because wc3-forge here corrupts object data on save (see "Open bugs"). The strings live in `map/war3map.wts` (Ubertip = "Tooltip - Normal - Extended", one string per ability level).
+- Skill tooltips (block 8, owner: skills grow only via books). In every string below replace the last line `|cffffcc00Grows every 5 levels. |r` with `|cffffcc00Upgraded with Spellbooks. |r`:
+
+| Ability | Profession | TRIGSTR ids (Ubertip) |
+|---|---|---|
+| A01I Curse | Warlock | 3094, 3095, 3096, 3097 |
+| A01J The magic of darkness | Warlock | 2886, 2887, 2888 |
+| A01K The deception of death | Warlock | 2044, 2890 |
+| A016 The magic of light | Enchantress | 3104, 3105, 4458, 4459 |
+| A01O The flow of light | Enchantress | 2538, 2543, 2544, 2899 |
+| A01P Magical gift | Enchantress | 2547, 2549 |
+
+  Berserk (A012, A00V, A013) and Shaman (A00T, A01R, A017) tooltips have no such line.
+- Owner question: the same "Grows every 5 levels." line is on abilities of professions that are not enabled yet and of other heroes: A008, A00Q, A015, A00S, A01A, A01B, A01D, A01C, A019, A014, A018, A01G, A01M, A00W, A009, A01H, A01E, A01F, A00R, A01N, A01L ("Grows every 10 levels." on the Padshii A04J, A04M, A04N, A04U, deleted with Padshii). Fix them when each profession is enabled, or all at once?
+- Skill book items `I02Y` / `I035`: description and extended tooltip (TRIGSTR 5638/5639, 5642/5643) say "Only 1st professing classes" (typo); proposed "Only profession classes". Chat message TRIGSTR_5634 "Only for 1st professin classes!" → "Only profession heroes can use this Spellbook." (a `.wts` string, edit together with the above).
+
 ## Dead code
 - GUI Unit Event / Bribe damage engine variables (`udg_UnitIndexEvent`, `udg_DeathEvent`, `udg_DamageEvent`, `udg_AfterDamageEvent`, `udg_DamageEvent*`, `udg_DamageType*`, `udg_UDex*`) the 7 `udg_heal_*`/`udg_regen_*` arrays and `udg_Recipe_ItemAmount_1..6` are still declared (the arrays because the generated `InitGlobals` writes them) but nothing reads them since blocks 3 and 5.
 
 ## Fixed during the refactor
+- Skill books (block 8): each player has their own book dialog (a second player's book no longer rebuilt the first player's dialog), only the hero that used the book gains the level (it raised every hero of the player), candidates are that hero's profession skills (it listed the 6 Orc skills from `udg_SaveLoad_Abilities`, so Warlock and Enchantress could never use books), the ability's level count caps the tier, an unknown button no longer raises A02S, and the book comes back on Cancel, for base heroes and pets, and when no skill qualifies (it was lost).
 - Professions (block 7): a data table replaces `Proff 1 Setup/Get` and the 10 disabled legacy triggers. The swap sets level and XP before moving the items, so items that need a higher level are no longer dropped, and items keep their slots; rejection messages go to the entering player, with one text each for wrong base hero, level and missing book (below level 10 used to be silent); pets and heroes that already have the profession are ignored in mentor rects; Warlock and Enchantress are obtainable; A01K deals the 150/200/250 its tooltip promises (the Death Coil base dealt half); A016 no longer damages computer-owned units or heals enemy players; Padshii's dead triggers, globals and preplaced unit are gone.
 - Craft (block 5): recipes are `RECIPES` rows in `systems/craft.lua`, validated at load and init, instead of 6 parallel `udg_Recipe_*` arrays where a gap silently ended the scan. After a nested craft (the result completes another recipe) the outer scan no longer continues with its stale item-type list: every pass rescans the slots. The pet's open bag counts and pet pickups craft into the hero (owner decision); the result is created at the hero's feet and stays there when the hero is full (the old code created it at (0, 0) before adding it); the dead `ConditionalTriggerExecute(gg_trg_Recipe_Engine)` on a nil trigger is gone.
 - Heals (block 3): one `Heal.apply` replaces the Bribe Heal Event (dead 0.05 s polling loop, disabled adjust triggers, `udg_NextHeal*` + `gg_trg_Heal_Unit`); every scripted heal (High Elf A000, A016, A01K, pet potion, Amatista life steal, Noaru bird) now shows a green `+N` of the actually healed amount and applies the source's heal power. The unused `YDHT` hashtable is gone.

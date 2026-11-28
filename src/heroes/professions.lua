@@ -186,6 +186,19 @@ do
 		return now, later
 	end
 
+	-- Current levels of the hero's profession skills in the row's skills order (0 = not held); nil for a base hero.
+	function Professions.skillLevels(hero)
+		local profession = byHero[GetUnitTypeId(hero)]
+		if profession == nil then
+			return nil
+		end
+		local levels = {}
+		for i = 1, #profession.skills do
+			levels[i] = GetUnitAbilityLevel(hero, profession.skills[i].id)
+		end
+		return levels
+	end
+
 	local locked = {}
 
 	local function announce(hero, skill)

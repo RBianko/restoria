@@ -163,8 +163,10 @@ Was: only Orc can take a profession (Berserk, Shaman via `Proff 1 Setup/Get`); 1
   - Skill requirement R000 (A012/A01R need 12, A00V/A017 need 15) moves into the data table (owner, 2026-11-28).
 - Tests (in game): each enabled profession from its base hero with its book (skills granted, XP and items kept, pet follows), wrong base, missing book, below level 10.
 
-## [ ] 8. Skill books and dialogs
-Today (`systems/skill_leveling.lua`): one dialog shared by all players (another player's book wipes it), raises the level on every hero of the player, candidate list = the 6 Orc skills from `udg_SaveLoad_Abilities`, unmatched click falls back to A02S, at most 8 buttons, levels never saved.
+## [x] 8. Skill books and dialogs
+Done 2026-11-28: `systems/skill_books.lua` is the `SkillBooks` module: `BOOKS` rows (`I02Y` tier 2, `I035` tier 3); candidates are the using hero's `Professions` skills at level `tier - 1` whose ability has at least `tier` levels (`ABILITY_IF_LEVELS`); one dialog and pending state per player (`DialogDisplay(player, ...)`); the choice sets the level on the hero that used the book only; Cancel, an unknown button, a non-profession hero (message 5634) or no candidate (message 5635) refund the book (charge back on a stack, otherwise a bound copy; refunds from inside the use event wait a 0 s timer because the engine removes the book after the handlers). At most 7 skills per profession (dialog cap, checked at load; no paging). `Professions.skillLevels(hero)` and `SkillBooks.maxLevel` are ready for block 9. The R000 tech update moved into the same file as an `Events.onUnit` handler. Deleted: the 3 YDWE triggers, `udg_SaveLoad_Abilities` (and its init in save/load), `udg_LevelUpSkills_list/temp/dialogBtn/cancel`. Tooltip fixes are listed in `backlog.md`, "Object data edits pending" (wc3-forge corrupts object data here). Tests: `tests/skill_books_test.lua`, `autotest/tests/skill_books.lua`.
+
+Was (`systems/skill_leveling.lua`): one dialog shared by all players (another player's book wipes it), raises the level on every hero of the player, candidate list = the 6 Orc skills from `udg_SaveLoad_Abilities`, unmatched click falls back to A02S, at most 8 buttons, levels never saved.
 - Do:
   - per-player dialog state;
   - candidates from the hero's profession skill list where `level == book tier - 1` and within the max level;

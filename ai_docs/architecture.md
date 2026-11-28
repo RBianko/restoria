@@ -17,7 +17,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | Undefined globals and dangling `ExecuteFunc("name")` against the WC3 API list in `tools/api/wc3_globals.txt` | `tools/lint.py` (run by build) |
 | Prove a pure refactor equivalent | `tools/compare_scripts.py old.lua new.lua` |
 | Map an in-game error line back to `src/` | `tools/where.py` |
-| Plain-Lua tests of engine-independent code (variable events, safe callbacks, core `Events`/`Spells` dispatch, `Damage` engine (handler order, amount changes, nesting, depth guard), `Items` dispatcher (validation order, slot rules, bag switch suppression, binding sweep), `Professions` (table validation, checks, swap order), save codec and save/load flow with mocked natives) | `python3 tools/test.py` |
+| Plain-Lua tests of engine-independent code (variable events, safe callbacks, core `Events`/`Spells` dispatch, `Damage` engine (handler order, amount changes, nesting, depth guard), `Items` dispatcher (validation order, slot rules, bag switch suppression, binding sweep), `Professions` (table validation, checks, swap order, skill levels), `SkillBooks` (candidates by tier and max level, per-player dialogs, refunds), save codec and save/load flow with mocked natives) | `python3 tools/test.py` |
 
 ## Directory map (`src/`)
 | Path | Contents | Doc |
@@ -32,7 +32,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | `heroes/` | Hero pick, professions (`Professions`: data rows, swap flow, skill level requirements), respawn, pet, per-hero spells | `systems/heroes.md` |
 | `quests/` | Quest framework setup, quests 1–11, secrets, Azus buff | `systems/quests_and_world.md` |
 | `bosses/` | Vulfern, Bernaoz, Taro'zulag, Amatista, Sovuh/Noaru, Ovo | `systems/bosses.md` |
-| `systems/` | `Items` (single item pickup/drop dispatcher, binding, equipment rules), save/load, bag, item drops, item sets, exp/gold, spell power, creep respawn, craft (`Craft`: recipe data, hero + pet open bag matching), teleport, damage text, skill leveling, vote kick | `systems/game_systems.md` |
+| `systems/` | `Items` (single item pickup/drop dispatcher, binding, equipment rules), save/load, bag, item drops, item sets, exp/gold, spell power, creep respawn, craft (`Craft`: recipe data, hero + pet open bag matching), teleport, damage text, skill books (`SkillBooks`: book tiers, per-player dialog, refunds), vote kick | `systems/game_systems.md` |
 | `main/` | `trigger_init.lua` (every `InitTrig_*` call and init-time triggers), player slots/teams, `main`, `config` | — |
 
 ## Startup order

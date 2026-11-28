@@ -101,7 +101,9 @@ Flow (`Professions.init` registers one enter-region trigger per distinct rect):
    edit fields here (see `backlog.md`), and the requirement matches the table, so it is redundant, not conflicting.
    `R000` itself stays (A049 on Elfie and A02D also require it; `Update Hero Level Req` keeps it at the hero level).
 - Other API: `Professions.of(heroTypeId)` (profession of a hero type or nil), `Professions.list`,
-  `Professions.unlockedSkills(profession, level)`, `Professions.message(reason, profession)`.
+  `Professions.unlockedSkills(profession, level)`, `Professions.message(reason, profession)`,
+  `Professions.skillLevels(hero)` (current skill levels in row order, 0 = not held; nil for a base hero; for save v2).
+- Skills grow only through skill books (`SkillBooks`, `systems/game_systems.md`, "Skill books").
 - Tests: `tests/professions_test.lua` (validation, choice, requirement split, swap order with stubbed natives),
   `autotest/tests/professions.lua` (each profession from its base hero: level, XP, slots, charges, binding, stats,
   set tiers, skills, pet; requirements unlock at 12/15; rejections with messages; pet entering a rect; A01K and A016

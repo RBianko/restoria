@@ -95,7 +95,7 @@ systems/craft.lua
 systems/items.lua
 systems/teleport.lua
 systems/damage_printer.lua
-systems/skill_leveling.lua
+systems/skill_books.lua
 systems/vote_kick.lua
 
 main/trigger_init.lua

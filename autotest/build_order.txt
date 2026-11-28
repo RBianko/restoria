@@ -10,3 +10,4 @@ tests/stats.lua
 tests/item_sets.lua
 tests/heal.lua
 tests/professions.lua
+tests/skill_books.lua
