@@ -1,0 +1,49 @@
+# Handoff: status and next steps
+
+Last updated 2026-11-28, end of the macOS session. Read this first, then `CLAUDE.md` and `architecture.md`.
+
+## Where things stand
+- Branch `lua-convert` holds all the work; `main` still has the untouched original map plus the extracted `map/` folder. Merge `lua-convert` into `main` once a test build passes in game.
+- The map runs on Lua. Its logic lives in `src/` (95 modules), built into `map/war3map.lua` by `tools/build.py`.
+- Every item of the first bug pass is fixed; see `backlog.md` ("Fixed during the refactor") for the list and the two open owner decisions.
+- None of the fixes after test build 5 have been verified in game yet. The macOS machine had no Warcraft III install, so all in-game testing was done by the owner on Windows from packaged `.w3x` files.
+- `DEV_MODE = true` in `src/core/config.lua`: PK test commands (`-g 5000`, `-ls 10`, `-r`, `-ci`, `-cu`, `-invul`, `-k`, `-testlist 1`…) and `-atk` are on for every player. Set it to `false` for public releases.
+
+## What was done, in order
+1. YDWE map extracted, triggers converted to Lua with wc3-forge, converter output hand-fixed (shadowed `main`/`config`, Lua keyword identifiers, `FourCC` on 1-char rawcodes, string array defaults, `w3i` rebuilt from the original so `TRIGSTR_*` color codes survive).
+2. Lua runtime gaps patched in `src/core/`: variable events (`TriggerRegisterVariableEvent` never fires for Lua globals), pcall-guarded callbacks that print `Lua error:` to chat, Condition/Filter cache, safe `StartTimerBJ`, library handles created in `main` instead of at script root.
+3. Single file split into `src/` along the original GUI folders, proven equivalent with `tools/compare_scripts.py`; lint and line-mapping tools added.
+4. Five subsystem docs written under `ai_docs/systems/`, then the backlog fixed: test commands gated, boss respawn, custom value ownership, group/location leaks, instance boss resets, Bernaoz aura, Nature Strike and Stunning Strike/Mana Strike formulas, Quest 5, repeatable quest log, `-d`/`-clear`, dead `Unit Event` and `Quest * Old` code removed, save/load rewritten with tests.
+
+## Verify in game (test build 7)
+Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in this order:
+1. Map loads; loading screen text is colored; no red `Lua error:` lines in chat. Map any error line back with `python3 tools/where.py <message>`.
+2. Save/load: `-g 5000`, `-ls 10`, equip items and put some in the pet's bags, `-save`, then `-load <code>`: same hero, level, XP, gold, items with charges. A code with one character changed, an empty `-load `, and another player's code must all print `Load failed`.
+3. Floating damage numbers on every creep; Stunning Strike (human Q) deals 10 × armor; elf Mana Strike / Nature Strike scale with level as their tooltips say. Compare `-atk` (selected unit) with the hero panel: `ATK` should match white + green damage, `ARM` the total armor. Unverified assumptions: `BlzGetUnitArmor` includes bonus armor; `BlzGetUnitBaseDamage` excludes the primary attribute bonus; item abilities appear in `BlzGetUnitAbilityByIndex`.
+4. Bosses: kill Vulfern / Bernaoz / Taro'zulag, wait 240 s for the respawn; Taro'zulag's phase taunts and adds work again after the respawn. Bernaoz keeps the vampiric aura 9 s after casting.
+5. Instance bosses: enter Amatista or Noaru, leave or die inside; the boss resets home at full HP; nothing resets after the boss is dead; no `EVADE`/`Begin` debug text.
+6. Hero death does not spawn extra creeps nearby (custom value is now UnitDex's alone).
+7. Multiplayer with a second player if possible: no desync during `-ci`/`-cu`, boss fights, save/load.
+
+## Windows machine setup
+1. `git clone git@github.com:RBianko/restoria.git`, `git checkout lua-convert`. `.gitattributes` keeps map binaries byte-exact and code files LF; do not enable `core.autocrlf` conversions for this repo.
+2. Python 3 and Lua 5.3+ on PATH (`scoop install lua`; `tools/build.py` and `tools/test.py` also find `lua54`/`luac54`). Check with `python tools/build.py --check` and `python tools/test.py`.
+3. wc3-forge: install the Windows release from https://github.com/StephenSHorton/wc3-forge/releases and register its MCP server: `claude mcp add wc3-forge --scope user -- "C:\Program Files\wc3-forge\wc3-forge.exe" --mcp` (adjust the path). Keep the editor running with `map/` opened via Open Map Folder while the agent works.
+4. Test builds go to a folder of your choice instead of `~/Downloads/claude/restoria/` (that path is the macOS convention); copy the `.w3x` into `Documents\Warcraft III\Maps\`.
+5. With the game on the same machine, the agent can drive tests itself: launch `"<WC3>\_retail_\x86_64\Warcraft III.exe" -launch -loadfile "<path>.w3x"` and have test code write results with `PreloadGenClear/PreloadGenStart/Preload/PreloadGenEnd` into `Documents\Warcraft III\CustomMapData\`, then read that file. https://github.com/BenqsXd/wc3-mcp (Windows only) is an alternative MCP that can drive the World Editor and the game.
+
+## Rules that are easy to break
+- Edit `src/`, never `map/war3map.lua`; build after every change.
+- Never save the map from World Editor (empty triggers would wipe the script) and never let wc3-forge rewrite `map/war3map.w3i` (it strips color codes). World Editor is fine for looking at terrain and objects.
+- After `map_save_as`, re-open the `map/` folder in wc3-forge, otherwise later edits go into the `.w3x`.
+- No handles at script root; no `pairs` over tables whose order affects game state.
+
+## Next steps
+1. Run the checks above, fix what breaks, merge `lua-convert` into `main`.
+2. Owner decisions in `backlog.md`: heal printer on or off; finish or delete the Padshii / MagTmi / Volwebnica heroes.
+3. Clean the remaining minor leaks listed in the "Suspicious code" sections of `systems/*.md`, system by system, replacing YDLOC hashtable "locals" with plain Lua locals as each system is touched.
+4. Before a public release: `DEV_MODE = false`, test in multiplayer.
+
+## macOS notes
+- wc3-forge is built from source at `~/DEV/wc3-forge`; rebuild with `GOTOOLCHAIN=go1.26.0 wails build` (Go 1.27 breaks Wails v2.12 binding generation).
+- Warcraft III was not installed on the Mac, so the agent could not run the map there.

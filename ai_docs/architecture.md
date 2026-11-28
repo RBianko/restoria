@@ -17,7 +17,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | Undefined globals and dangling `ExecuteFunc("name")` against the WC3 API list in `tools/api/wc3_globals.txt` | `tools/lint.py` (run by build) |
 | Prove a pure refactor equivalent | `tools/compare_scripts.py old.lua new.lua` |
 | Map an in-game error line back to `src/` | `tools/where.py` |
-| Plain-Lua tests of engine-independent code (variable events, safe callbacks, save codec and save/load flow with mocked natives) | `tests/run.sh` |
+| Plain-Lua tests of engine-independent code (variable events, safe callbacks, save codec and save/load flow with mocked natives) | `python3 tools/test.py` |
 
 ## Directory map (`src/`)
 | Path | Contents | Doc |

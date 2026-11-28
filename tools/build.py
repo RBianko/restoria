@@ -55,7 +55,7 @@ def build(entries):
 
 
 def luac_check(text):
-    luac = shutil.which("luac")
+    luac = next(filter(None, (shutil.which(name) for name in ("luac", "luac5.4", "luac54", "luac5.3", "luac53"))), None)
     if not luac:
         print("warning: luac not found, syntax not checked (brew install lua)", file=sys.stderr)
         return True
