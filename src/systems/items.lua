@@ -167,7 +167,8 @@ do
 
 	local VALIDATORS = {checkBound, checkLevel, checkEquipmentSlots, checkHeroClass}
 
-	local function notify(unit)
+	local function notify(unit, leaving)
+		Stats.refresh(unit, leaving)
 		for i = 1, #changedHandlers do
 			SafeCall(changedHandlers[i], unit)
 		end
@@ -184,7 +185,6 @@ do
 		end
 		list[#list + 1] = item
 		ISS_Add_Stack(unit, typeId)
-		SpellPower_OnItem(unit, typeId, 1)
 	end
 
 	local function uncount(item)
@@ -201,7 +201,6 @@ do
 			countedItems[unit] = nil
 		end
 		ISS_Remove_Stack(unit, typeId)
-		SpellPower_OnItem(unit, typeId, -1)
 	end
 
 	local function reconcile(unit)
@@ -251,7 +250,7 @@ do
 		if countedBy[item] == unit then
 			uncount(item)
 		end
-		notify(unit)
+		notify(unit, item)
 	end
 
 	function Items.onChanged(handler)

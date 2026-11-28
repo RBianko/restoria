@@ -91,7 +91,7 @@ systems/item_drop.lua
 systems/item_sets.lua
 systems/exp_gold.lua
 systems/equipment.lua
-systems/spell_power.lua
+systems/item_stats.lua
 systems/creep_respawn.lua
 systems/craft.lua
 systems/items.lua

@@ -1,6 +1,6 @@
 # Handoff: status and next steps
 
-Last updated 2026-11-28, Windows session (roadmap block 4). Read this first, then `CLAUDE.md` and `architecture.md`.
+Last updated 2026-11-28, Windows session (roadmap block 2). Read this first, then `CLAUDE.md` and `architecture.md`.
 
 ## Where things stand
 - Branch `lua-convert` holds all the work; `main` still has the untouched original map plus the extracted `map/` folder. Merge `lua-convert` into `main` once a test build passes in game.
@@ -51,6 +51,7 @@ Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in th
 - Block 0 (Foundation) done: new code follows `style.md` and uses `Events`, `Spells`, `Damage`, `Heal`, `Stats` from `src/core/`; engine facts are in `systems/libs.md` ("Lua runtime facts").
 - Block 1 (Damage) done: `core/damage.lua` replaced the PK damage engine (`Damage.deal/onBefore/onAfter`, `Damage.init()` from `main`), attack damage helpers live in `core/stats.lua`, the 5 damage spells are `Spells.register` handlers, the printer is a `Damage.onAfter` handler. Mana Strike damage dropped (attack damage overcount fixed). Last `--fast` run: 27/27 pass, no Lua errors. Next: block 2 (spell power and heal power), which needs 4a (item dispatcher) first.
 - Block 4 (Inventory, pickup pipeline, equipment, incl. 4a) done: `systems/items.lua` is the only pickup/drop owner (validate bound → level → slots → hero class, then craft and gold coin, then set stacks and spell/heal power, then `Items.onChanged`), binding is `Items.bind/ownerOf`, equipment rules are data tables, bag switches are suppressed (`Items.whileSwitchingBags`). Fixed: charge duplication on partial stacking. Last `--fast` run: 36/36 pass, no Lua errors. Next: block 2 (recompute spell/heal power from `Items.onChanged`), then 5 (craft) and 6 (sets).
+- Block 2 (Spell power and heal power) done: `Stats.define` rows in `systems/item_stats.lua`, `Stats.get` recomputes from the hero's 6 slots (the `Items` dispatcher calls `Stats.refresh` before `onChanged`, skipping the item being dropped, which is still in its slot during the drop event), cache per unit cleared on deindex, pets read 0; `SpellPower_OnItem` and all YDHT spell/heal rows are gone. Found: profession swap drops items the new level 1 hero cannot hold (`backlog.md`, block 7). Last `--fast` run: 43/43 pass, no Lua errors. Next: block 3 (heals) or 5 (craft).
 - In this PowerShell session Lua was not on PATH; prepend `$env:LOCALAPPDATA\Programs\Lua\bin` if `build.py` says `luac not found`. `autotest.py run` defaults to `--timeout 900`.
 
 ## Next steps (older list, superseded by the roadmap where they overlap)

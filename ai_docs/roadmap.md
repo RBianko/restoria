@@ -74,8 +74,10 @@ Today (`libs/pk/damage_engine.lua`, `core/hero_stats.lua`): PK engine with spell
   - printer shows the final amount;
   - existing spell formula tests.
 
-## [ ] 2. Spell power and heal power (`Stats`)
-Today (`systems/spell_power.lua`): item-only values in `YDHT[itemType]`, added/subtracted on pickup/drop into `YDHT[handleId]`.
+## [x] 2. Spell power and heal power (`Stats`)
+Done 2026-11-28: `Stats.define` rows in `systems/item_stats.lua` (same values), `Stats.get` sums the hero's 6 slots (plus `Stats.addSource`), refreshed by the `Items` dispatcher before `onChanged` with the dropped item skipped (it is still in its slot during the drop event), cache per unit object cleared on deindex; pets and non-hero units read 0. `SpellPower_OnItem`, `SP_Init` and every YDHT row are gone; High Elf Heal reads `Stats.get(..., "healPower")`. Tests: `tests/stats_test.lua`, `autotest/tests/stats.lua`. Profession swap drops items the new level-1 hero cannot hold yet (pre-existing, `backlog.md`, block 7).
+
+Was (`systems/spell_power.lua`): item-only values in `YDHT[itemType]`, added/subtracted on pickup/drop into `YDHT[handleId]`.
 - Problems:
   - drift when a recipe or stack `RemoveItem`s an item inside the pickup event (for example recipe 13 consumes I00B, heal power .10);
   - closed pet bags and the pet count via re-fired drop/pickup;

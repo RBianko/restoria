@@ -22,7 +22,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 ## Directory map (`src/`)
 | Path | Contents | Doc |
 | --- | --- | --- |
-| `core/` | Hand-written runtime fixes for Lua mode: `DEV_MODE` switch, variable-event shim, pcall-guarded callbacks with in-game error reporting (`SafeCall`), boolexpr cache, safe `StartTimerBJ`, deferred library handles, `UnitAlive`, `CountHeroesInArena`. Core APIs for new code: `Events` (`events.lua`), `Spells` (`spells.lua`), the damage engine `Damage` (`damage.lua`), `Stats` (attack damage; spell/heal power facade), `Heal` facade | `style.md`, `systems/libs.md` |
+| `core/` | Hand-written runtime fixes for Lua mode: `DEV_MODE` switch, variable-event shim, pcall-guarded callbacks with in-game error reporting (`SafeCall`), boolexpr cache, safe `StartTimerBJ`, deferred library handles, `UnitAlive`, `CountHeroesInArena`. Core APIs for new code: `Events` (`events.lua`), `Spells` (`spells.lua`), the damage engine `Damage` (`damage.lua`), `Stats` (attack damage; spell/heal power recomputed from the hero's items), `Heal` facade | `style.md`, `systems/libs.md` |
 | `globals/gui_variables.lua` | All `udg_*` GUI variables (declared nil/defaults; `InitGlobals` fills them) | — |
 | `generated/` | Machine output; do not hand-edit except to fix a real bug: `gg_*` handle variables, JassHelper globals and struct init, `InitGlobals`, preplaced units/items/destructables/regions, unit drop tables | — |
 | `libs/` | vJASS libraries: YDWE helpers and YDWE save/load hashtables, PK framework (custom stats, test commands, map init), Table, TimerUtils, UnitDex, Inventory/Bag/FullInventory, ItemRecipe, OrderIds/OrderType, PlayerUtils, VectorT, event registration helpers | `systems/libs.md` |

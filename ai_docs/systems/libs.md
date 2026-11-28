@@ -44,9 +44,9 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
 | `core/events.lua` | `Events.onUnit`, `Events.onPlayerChat`: one trigger per event type, handlers in registration order, each through `SafeCall` | `Spells`, autotests | `Events.init()` in main |
 | `core/spells.lua` | `Spells.register(abilityId, fn(caster, target, level, x, y))`, one `SPELL_EFFECT` handler, lookup by ability id | `heroes/spells/*.lua` | via `Events` |
 | `core/damage.lua` | Damage engine: `Damage.deal`, `Damage.onBefore`, `Damage.onAfter` (see below) | `heroes/spells/*.lua`, `systems/damage_printer.lua` | `Damage.init()` in main |
-| `core/stats.lua` | `Stats.get` (YDHT spell/heal power until block 2), `Stats.attackDamage`, `Stats.attackBonus`, `Stats.primaryAttributeDamage` | `heroes/spells/*.lua`, `commands/atk_debug.lua` | none |
+| `core/stats.lua` | `Stats.define/get/refresh/addSource` (spell/heal power recomputed from the hero's slots), `Stats.attackDamage`, `Stats.attackBonus`, `Stats.primaryAttributeDamage` | `heroes/spells/*.lua`, `commands/atk_debug.lua`, `systems/items.lua`, `systems/item_stats.lua` | `Stats.init()` (deindex hook) |
 | `core/heal.lua` | `Heal.apply` facade over the Heal Unit trigger (block 3) | nobody yet | none |
-| `libs/ydwe/save_load_system.lua` | `YDHT`, `YDLOC` hashtables + `YDTRIGGER_SET_<type>(ht, parent, key, h)` | `_unit`: `heroes/spells/high_elf.lua` (heal), `systems/spell_power.lua`; `_item`: `heroes/professions.lua`; `_button`: `systems/skill_leveling.lua` | `YDTriggerSaveLoadSystem___Init` |
+| `libs/ydwe/save_load_system.lua` | `YDHT`, `YDLOC` hashtables + `YDTRIGGER_SET_<type>(ht, parent, key, h)` | `_unit`: `heroes/spells/high_elf.lua` (heal); `_item`: `heroes/professions.lua`; `_button`: `systems/skill_leveling.lua` | `YDTriggerSaveLoadSystem___Init` |
 | `libs/ydwe/null_helpers.lua` | YDWE "...Null" force/group/multiboard helpers, `YDWETriggerRegisterEnter/LeaveRectSimpleNull` | 202 call sites in quests/*, bosses/*, systems/*, commands/*, game/*, heroes/* | none |
 | `libs/ydwe/null_helpers_all.lua` | `...AllNull` wrappers | nobody (dead) | none |
 | `libs/pk/func_list.lua` | `PK_DistanceBetween(x1,y1,x2,y2)` | `heroes/professions.lua`, `heroes/spells/elf.lua` | none |
@@ -96,7 +96,7 @@ boolexpr argument already is. Map error lines back with `python3 tools/where.py 
 
 ### libs/ydwe
 - `YDLOC`: GUI "local variables" store (see quirks below). `YDHT`: persistent per-handle/per-type
-  data, e.g. `YDHT[item type][0x7A49924C]` spell power written by `systems/spell_power.lua`.
+  data; nothing reads or writes it since block 2 (spell/heal power moved to `Stats`), only its creation remains.
 - `YDTRIGGER_SET_<type>(ht, parent, key, h)`: save handle, or `RemoveSavedHandle` when `h == nil`.
 - `YDWEGet*Null` helpers return a **new** force/group every call; callers never destroy them.
 - `YDWETriggerRegisterEnterRectSimpleNull(trig, rect)` caches one region per rect in
@@ -210,6 +210,7 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 |---|---|
 | `RemoveItem` on a carried item fires `EVENT_PLAYER_UNIT_DROP_ITEM`? | Yes, synchronously inside `RemoveItem`; `GetManipulatedItem()` is the item. |
 | `RemoveUnit` on a unit carrying an item fires drop / death? | Drop: yes. Death: no. |
+| Is the item still in the inventory during its drop event? | Yes (block 2, `stats_pickup_drop`): `UnitHasItem(u, item)` is true inside the `DROP_ITEM` handler, so a slot scan there must skip the dropped item (`Stats.refresh(unit, leaving)`). |
 | Triggers on the same event fire in registration order? | Yes, by event registration order, not trigger creation order (created A,B,C, registered C,A,B → C,A,B). Each trigger runs its condition and then its actions before the next trigger starts. |
 | `GetTriggerEventId() == EVENT_...` in Lua? | `==` is true (and false against another event); `rawequal` is false, so the getter returns a different userdata for the same handle. Never use event handles as table keys from `GetTriggerEventId()`; compare with `==`. |
 | Handle ids recycled after `RemoveUnit` / `RemoveItem`? | Not immediately and not within 20 new handles 2 s later. Recycling waits for Lua garbage collection, which map code cannot force (`collectgarbage` is nil in WC3 Lua). |

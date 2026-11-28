@@ -5,3 +5,4 @@ tests/core_events.lua
 tests/damage.lua
 tests/engine_facts.lua
 tests/items.lua
+tests/stats.lua

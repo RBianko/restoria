@@ -1,0 +1,6 @@
+Stats.define("I00H", {spellPower = 0.05, healPower = 0.05})
+Stats.define("I000", {spellPower = 0.10})
+Stats.define("I031", {spellPower = 0.15})
+Stats.define("I02M", {spellPower = 0.20})
+Stats.define("I02G", {healPower = 0.10})
+Stats.define("I00B", {healPower = 0.10})

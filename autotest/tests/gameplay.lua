@@ -171,7 +171,7 @@ do
 		local natureLevel = learn(elf, "A003", 3)
 		AT_Equal(natureLevel, 3, "A003 level")
 		local stats = GetHeroStr(elf, true) + GetHeroAgi(elf, true) + GetHeroInt(elf, true)
-		local sp = LoadReal(YDHT, GetHandleId(elf), 0x7A49924C)
+		local sp = Stats.get(elf, "spellPower")
 		local expectedNature = stats * (0.80 + 0.20 * natureLevel) * (sp + 1)
 		AT_Wait(1)
 		local nature = castAndCaptureDamage(elf, "A003", "thunderbolt", target)

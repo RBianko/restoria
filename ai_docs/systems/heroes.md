@@ -11,8 +11,8 @@ Reading tips:
   `0x2D9B99E2` average attack, `0x9B34A336` power bonus, `0x9DF2862F` final amount.
 - Every spell template computes `final = (base * mult + lvl * perLvl + flat) * (power + 1)`,
   where `flat = 0xD958862E`, `perLvl = 0x828322F5`, `mult = 0x3682E5FF`.
-- `YDHT[GetHandleId(unit)][0x7A49924C]` = unit spell power, `[0x8AD50ED0]` = heal power.
-  Both are filled from items by `src/systems/spell_power.lua` (`SP_Init`, `onSpellPower`).
+- Spell power and heal power come from `Stats.get(unit, "spellPower" | "healPower")` (`core/stats.lua`, item values in
+  `systems/item_stats.lua`); only the player's hero has them. `0x9B34A336` (power bonus) in High Elf Heal holds heal power.
 - Player index everywhere is `GetConvertedPlayerId` (1-based). Playable slots: Player(0..6) = ids 1..7.
 
 ## Files at a glance

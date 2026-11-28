@@ -13,12 +13,14 @@ Both items below were decided on 2026-11-28 and are scheduled in `roadmap.md` (h
 - Padshii (Fallen, `H000`), MagTmi (`A01K`) and Volwebnica (`A016`) skills are not obtainable by any unit, item or script, and Padshii's on-hit logic waits on `udg_GDD_Event`, which nothing sets. Looks like unfinished heroes: finish or delete.
 
 ## Open bugs
-None known.
+- Profession swap (`heroes/professions.lua`, `Proff 1 Get`) gives the old items to the new hero before restoring its XP, so the level 1 hero drops every item that needs a higher level (seen in `stats_profession_swap`: I00H, level 5, falls to the ground). Inherited (the old Item Lvl trigger did the same). Block 7: restore XP before moving the items.
 
 ## Dead code
 - 10 of 12 profession triggers are disabled in the original as well.
+- `YDHT` is still created (`libs/ydwe/save_load_system.lua`) but nothing reads or writes it since block 2.
 
 ## Fixed during the refactor
+- Spell/heal power (block 2): recomputed from the hero's slots instead of added/subtracted per event into `YDHT[GetHandleId(unit)]`, so recycled handles, missed or doubled events cannot leave stale values; pets no longer accumulate power.
 - Items (block 4): one dispatcher replaces 10 pickup/drop triggers. Validation runs before craft, so a rejected item (bound to another player, level too high, slot taken, wrong hero) no longer completes a recipe, and only the first failing check shows its message. Bag switches no longer re-run validation, craft or gold coin. Partial charge stacking no longer creates charges (3 + 3 at limit 5 gave 5 + 2, now 5 + 1). Item binding is a Lua table keyed by the item object, swept of removed items, instead of a never-flushed hashtable keyed by handle id; a nested craft can no longer bind the wrong result through the shared `udg_IB_Item`.
 - Attack damage (`Stats.attackDamage`, block 1): only real attack-bonus abilities count (the old helper read `ABILITY_ILF_ATTACK_BONUS` from every ability: +6 from `AInv`, +606 with `ratc`), and the primary attribute is no longer added twice (`BlzGetUnitBaseDamage` already includes it). Mana Strike and `-atk` now match real attacks.
 - Damage engine (block 1): the PK/Bribe engine is replaced by `core/damage.lua`; it no longer depends on the damage printer's no-op trigger to boot, has no `antiRecursion` lock that could stay set, and no nil AOE group/timer.

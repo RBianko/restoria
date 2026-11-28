@@ -389,10 +389,15 @@ Stats = {
 }
 
 do
-	local ydhtKeys = {
-		spellPower = 0x7A49924C,
-		healPower = 0x8AD50ED0,
-	}
+	local STATS = {"spellPower", "healPower"}
+	local isStat = {}
+	for i = 1, #STATS do
+		isStat[STATS[i]] = true
+	end
+
+	local itemStats = {}
+	local sources = {}
+	local cache = {}
 
 	-- ABILITY_ILF_ATTACK_BONUS reads the first data field of any ability, so only Item Damage Bonus based ones (AItg family) count.
 	local attackBonusAbilities = {
@@ -411,12 +416,73 @@ do
 		return isAttackBonus
 	end
 
+	local function isHero(unit)
+		return unit ~= nil and unit == udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(unit))]
+	end
+
+	local function compute(unit, leaving)
+		local totals = {}
+		for i = 1, #STATS do
+			totals[STATS[i]] = 0.0
+		end
+		for slot = 0, bj_MAX_INVENTORY - 1 do
+			local item = UnitItemInSlot(unit, slot)
+			local values = item ~= nil and item ~= leaving and itemStats[GetItemTypeId(item)] or nil
+			if values ~= nil then
+				for stat, value in pairs(values) do
+					totals[stat] = totals[stat] + value
+				end
+			end
+		end
+		for i = 1, #sources do
+			sources[i](unit, totals)
+		end
+		return totals
+	end
+
+	function Stats.define(itemCode, values)
+		local id = FourCC(itemCode)
+		if itemStats[id] ~= nil then
+			error("Stats.define: " .. itemCode .. " defined twice", 2)
+		end
+		for stat in pairs(values) do
+			if not isStat[stat] then
+				error("Stats.define: unknown stat " .. tostring(stat) .. " for " .. itemCode, 2)
+			end
+		end
+		itemStats[id] = values
+	end
+
+	function Stats.addSource(source)
+		assert(type(source) == "function", "Stats.addSource: source must be a function")
+		sources[#sources + 1] = source
+	end
+
+	-- The drop event fires while the item is still in its slot, so the dispatcher passes it as leaving.
+	function Stats.refresh(unit, leaving)
+		cache[unit] = compute(unit, leaving)
+	end
+
+	-- Only the player's hero has spell and heal power; pets and other units read 0.
 	function Stats.get(unit, stat)
-		local key = ydhtKeys[stat]
-		if key == nil then
+		if not isStat[stat] then
 			error("Stats.get: unknown stat " .. tostring(stat), 2)
 		end
-		return LoadReal(YDHT, GetHandleId(unit), key)
+		if not isHero(unit) then
+			return 0.0
+		end
+		local totals = cache[unit]
+		if totals == nil then
+			totals = compute(unit, nil)
+			cache[unit] = totals
+		end
+		return totals[stat]
+	end
+
+	function Stats.init()
+		OnUnitDeindex(function()
+			cache[GetIndexedUnit()] = nil
+		end)
 	end
 
 	function Stats.primaryAttributeDamage(unit)
@@ -11092,7 +11158,7 @@ function Trig_HElf0_HealActions()
 	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D, GetTriggerUnit())
 	YDTRIGGER_SET_unit(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x312C4181, GetSpellTargetUnit())
 	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x57259F3B, I2R(GetHeroInt(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), true)))
-	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9B34A336, LoadReal(YDHT, GetHandleId(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D)), 0x8AD50ED0))
+	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0x9B34A336, Stats.get(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), "healPower"))
 	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xE151D648, I2R(GetUnitAbilityLevel(LoadUnitHandle(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xC303079D), GetSpellAbilityId())))
 	-- //////////
 	SaveReal(YDLOC, GetHandleId(GetTriggeringTrigger()) * ydl_localvar_step, 0xD958862E, 0.00)
@@ -15256,36 +15322,12 @@ function InitTrig_Bound_Setup()
 	TriggerAddAction(gg_trg_Bound_Setup, Trig_Bound_SetupActions)
 end
 
--- Trigger: SP_Init
-function Trig_SP_InitActions()
-	-- --------------------
-	-- Spell Power
-	SaveReal(YDHT, FourCC("I00H"), 0x7A49924C, 0.05)
-	SaveReal(YDHT, FourCC("I000"), 0x7A49924C, 0.10)
-	SaveReal(YDHT, FourCC("I031"), 0x7A49924C, 0.15)
-	SaveReal(YDHT, FourCC("I02M"), 0x7A49924C, 0.20)
-	-- --------------------
-	-- --------------------
-	-- Heal Power
-	SaveReal(YDHT, FourCC("I00H"), 0x8AD50ED0, 0.05)
-	SaveReal(YDHT, FourCC("I02G"), 0x8AD50ED0, 0.10)
-	SaveReal(YDHT, FourCC("I00B"), 0x8AD50ED0, 0.10)
-	-- --------------------
-end
-
-function InitTrig_SP_Init()
-	gg_trg_SP_Init = CreateTrigger()
-	TriggerAddAction(gg_trg_SP_Init, Trig_SP_InitActions)
-end
-
-function SpellPower_OnItem(unit, itemTypeId, sign)
-	for _, key in ipairs({0x7A49924C, 0x8AD50ED0}) do
-		local value = LoadReal(YDHT, itemTypeId, key)
-		if value > 0.00 then
-			SaveReal(YDHT, GetHandleId(unit), key, LoadReal(YDHT, GetHandleId(unit), key) + sign * value)
-		end
-	end
-end
+Stats.define("I00H", {spellPower = 0.05, healPower = 0.05})
+Stats.define("I000", {spellPower = 0.10})
+Stats.define("I031", {spellPower = 0.15})
+Stats.define("I02M", {spellPower = 0.20})
+Stats.define("I02G", {healPower = 0.10})
+Stats.define("I00B", {healPower = 0.10})
 -- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
 CreepRespawnSlot = {}
 
@@ -15958,7 +16000,8 @@ do
 
 	local VALIDATORS = {checkBound, checkLevel, checkEquipmentSlots, checkHeroClass}
 
-	local function notify(unit)
+	local function notify(unit, leaving)
+		Stats.refresh(unit, leaving)
 		for i = 1, #changedHandlers do
 			SafeCall(changedHandlers[i], unit)
 		end
@@ -15975,7 +16018,6 @@ do
 		end
 		list[#list + 1] = item
 		ISS_Add_Stack(unit, typeId)
-		SpellPower_OnItem(unit, typeId, 1)
 	end
 
 	local function uncount(item)
@@ -15992,7 +16034,6 @@ do
 			countedItems[unit] = nil
 		end
 		ISS_Remove_Stack(unit, typeId)
-		SpellPower_OnItem(unit, typeId, -1)
 	end
 
 	local function reconcile(unit)
@@ -16042,7 +16083,7 @@ do
 		if countedBy[item] == unit then
 			uncount(item)
 		end
-		notify(unit)
+		notify(unit, item)
 	end
 
 	function Items.onChanged(handler)
@@ -17519,7 +17560,7 @@ function InitCustomTriggers()
 	InitTrig_Exp_Init()
 	InitTrig_Exp_onDie_Lisener()
 	InitTrig_Bound_Setup()
-	InitTrig_SP_Init()
+	Stats.init()
 	Items.init()
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()
@@ -17587,7 +17628,6 @@ function RunInitializationTriggers()
 	ConditionalTriggerExecute(gg_trg_ISS_Initialization)
 	ConditionalTriggerExecute(gg_trg_Exp_Init)
 	ConditionalTriggerExecute(gg_trg_Bound_Setup)
-	ConditionalTriggerExecute(gg_trg_SP_Init)
 	ConditionalTriggerExecute(gg_trg_Respmob_start)
 	ConditionalTriggerExecute(gg_trg_Initialize_Recipes)
 	ConditionalTriggerExecute(gg_trg_Recipe_Engine)

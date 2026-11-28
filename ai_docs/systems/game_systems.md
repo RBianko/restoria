@@ -1,6 +1,6 @@
 # Game systems (`src/systems/**`)
 
-Scope: items (pickup/drop dispatcher), bag, item_drop, item_sets, save_load, exp_gold, equipment, spell_power, creep_respawn
+Scope: items (pickup/drop dispatcher), bag, item_drop, item_sets, save_load, exp_gold, equipment, item_stats, creep_respawn
 (minus the three boss `Resp *` triggers), craft, teleport, damage_printer, heal_printer,
 skill_leveling, vote_kick. Libraries are documented separately; this file covers how systems use them.
 Original JASS: `source/triggers/<Name>.j`; CodeGen library: `source/custom/000_map_header.j`.
@@ -18,7 +18,7 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `save_load/triggers.lua` | CodeGen Init, CodeGen Save, CodeGen Load | `-save`, `-load <code>` |
 | `exp_gold.lua` | Exp Init, Exp onDie Lisener | creep death |
 | `equipment.lua` | Bound Setup (text colors, `udg_PlayerColor`) | init |
-| `spell_power.lua` | SP_Init; `SpellPower_OnItem(unit, itemTypeId, sign)` | called by `Items` |
+| `item_stats.lua` | (Lua) `Stats.define` rows: item spell/heal power | data for `core/stats.lua` |
 | `creep_respawn.lua` | Respmob start/…/gametime, Resb RB Lisener | periodic 5 s, death |
 | `craft.lua` | Initialize Recipes, Recipe Engine (empty) | data for `libs/item_recipe.lua` |
 | `teleport.lua` | Teleport Init + 4×(dialog, move) | enter rect, dialog click |
@@ -29,8 +29,8 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 
 Init-time triggers run from `RunInitializationTriggers` (`main/trigger_init.lua:252-276`) in this order:
 IDBSetup, IDSetup, Set_Setup, ISS_Initialization, CodeGen_Init, Exp_Init, Bound_Setup,
-SP_Init, Respmob_start, Initialize_Recipes, Recipe_Engine (nil handle), Configuration, Heal_Configuration, VKSetup.
-Teleport Init runs on a 0.00 s timer. `Items.init()` (binding sweep timer) runs from `InitCustomTriggers`.
+Respmob_start, Initialize_Recipes, Recipe_Engine (nil handle), Configuration, Heal_Configuration, VKSetup.
+Teleport Init runs on a 0.00 s timer. `Stats.init()` (deindex hook) and `Items.init()` (binding sweep timer) run from `InitCustomTriggers`.
 
 ## Item pickup pipeline (`items.lua`, block 4)
 
@@ -49,13 +49,14 @@ Pickup, in order (a rejected item stops the chain: nothing later runs for it, an
 | 4 hero class | `HERO_ONLY_ITEMS` (`I013` → `H00G` Druid) → dropped, `This item can only be equipped by Druid` to the owner | all but pets `U002` |
 | 5 craft | `ItemRecipe__Pickup(unit)` | any unit |
 | 6 gold coin | `GoldCoin_OnPickup`: `I029` gives rand(10..15) + 2 × unit level gold | any unit |
-| 7 derived | if the item is still held: `ISS_Add_Stack`, `SpellPower_OnItem(+1)` ("counted") | any unit |
-| 8 notify | `Items.onChanged` handlers | any unit |
+| 7 derived | if the item is still held: `ISS_Add_Stack` ("counted") | any unit |
+| 8 notify | `Stats.refresh(unit)`, then `Items.onChanged` handlers | any unit |
 
 Steps 1–4 are skipped for an item that is no longer held (merged into a stack); craft still runs because charges changed.
-Drop: if the item was counted on this unit, `ISS_Remove_Stack` and `SpellPower_OnItem(-1)`, then notify. Counting is
+Drop: if the item was counted on this unit, `ISS_Remove_Stack`, then notify with the dropped item as `leaving`
+(`Stats.refresh(unit, item)`: the item is still in its slot during the drop event). Set counting is
 per item object, so an item consumed by a craft inside its own pickup, or a rejected item, is never subtracted without
-having been added.
+having been added. Spell/heal power is recomputed from the slots on every notification, so it cannot drift.
 
 Shop purchase (`EVENT_PLAYER_UNIT_SELL_ITEM`) binds the sold item to the buyer.
 
@@ -64,7 +65,7 @@ The pet gets 2 extra bags at pick/load (`s__Bag_setBagAmount(pet, 2)`); casting 
 every carried item (`UnitRemoveItem` + hide) and re-adds the next bag's items (`UnitAddItem`), which fires real
 drop/pickup events. `s__Bag_setCurrentBag` wraps the switch in `Items.whileSwitchingBags(unit, fn)`:
 - the dispatcher ignores the unit's pickup/drop events during the switch: no validation, craft or gold coin;
-- afterwards the derived stats (set stacks, spell/heal power) are reconciled to the items the unit now carries,
+- afterwards the derived stats (set stacks; spell/heal power is recomputed, and the pet reads 0 anyway) are reconciled to the items the unit now carries,
   so they follow the open bag as before, and `Items.onChanged` fires once.
 Items moved into a closed bag by FullInventory (`s__Inventory_addItem` when the 6 slots are full) never fire a pickup,
 so they are not validated until they are picked up again.
@@ -142,11 +143,21 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 - **Hero-only items**: `HERO_ONLY_ITEMS`, one entry: `I013` Amulet of Noaru for `H00G` Druid.
 - A new rule is a table row; a new validation is a function in `VALIDATORS` (order = list order).
 
-## Spell / heal power (`spell_power.lua`)
+## Spell / heal power (`item_stats.lua`, `core/stats.lua`, block 2)
 
-`YDHT[itemTypeId][0x7A49924C]` = item SP: I00H .05, I000 .10, I031 .15, I02M .20.
-`YDHT[itemTypeId][0x8AD50ED0]` = item heal power: I00H .05, I02G .10, I00B .10.
-`SpellPower_OnItem` adds/subtracts the value to `YDHT[GetHandleId(unit)][same key]` when `Items` counts/uncounts an item. Consumers: `src/heroes/spells/{elf,high_elf,shaman}.lua` multiply by `(power + 1)`.
+Item values are `Stats.define(itemCode, {spellPower = ..., healPower = ...})` rows in `item_stats.lua`
+(spell power: I00H .05, I000 .10, I031 .15, I02M .20; heal power: I00H .05, I02G .10, I00B .10). A new item is one row;
+defining an item twice or an unknown stat errors at load.
+
+- `Stats.get(unit, stat)` returns the sum over the unit's 6 slots (duplicates stack) plus any `Stats.addSource` contribution,
+  but only for the player's hero (`udg_HeroPlayer[pid] == unit`); pets and other units read 0.
+- The `Items` dispatcher calls `Stats.refresh(unit, leaving)` before the `onChanged` handlers on every pickup, drop and bag
+  switch, so handlers already see the new values. Values are cached per unit object; the cache is dropped on UnitDex
+  deindex, and a unit without a cache computes on first read.
+- Hero swaps need nothing extra: a new hero (profession, `-load`) has its own cache, and the hero check happens on read.
+- Consumers: `heroes/spells/{elf,high_elf,shaman}.lua` multiply damage by `(spellPower + 1)`, High Elf Heal by `(healPower + 1)`.
+- Tests: `tests/stats_test.lua`, `autotest/tests/stats.lua` (pickup/drop, duplicates, pet bag switch, recipe 13 consuming
+  I00B, profession swap, `-load`).
 
 ## Creep respawn (`creep_respawn.lua`, Respmob)
 
