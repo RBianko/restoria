@@ -18,6 +18,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | Prove a pure refactor equivalent | `tools/compare_scripts.py old.lua new.lua` |
 | Map an in-game error line back to `src/` | `tools/where.py` |
 | Plain-Lua tests of engine-independent code (variable events, safe callbacks, core `Events`/`Spells` dispatch, `Damage` engine (handler order, amount changes, nesting, depth guard), `Items` dispatcher (validation order, slot rules, bag switch suppression, binding sweep), `Professions` (table validation, checks, swap order, skill levels), `SkillBooks` (candidates by tier and max level, per-player dialogs, refunds), `Boss` (state machine, leash timing, once-only phases, stale waits, cleanup, respawn rebinding), save codec and save/load flow with mocked natives) | `python3 tools/test.py` |
+| Read, diff and edit object data (`war3map.w3a/w3u/...`) and `war3map.wts` texts with types preserved (see `tools.md`) | `tools/objedit.py` |
 
 ## Directory map (`src/`)
 | Path | Contents | Doc |
