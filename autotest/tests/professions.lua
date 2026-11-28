@@ -279,6 +279,25 @@ do
 		end)
 	end)
 
+	AT_Test("object_data_texts", function()
+		local a01k = FourCC("A01K")
+		for level = 0, 2 do
+			local text = BlzGetAbilityExtendedTooltip(a01k, level)
+			AT_Log("INFO A01K extended tooltip " .. level .. ": " .. tostring(text))
+			AT_Check(text ~= nil and text:find("Cooldown|r: 12 sec.", 1, true) ~= nil, "A01K tooltip " .. level .. " lacks the 12 s cooldown")
+			AT_Check(not text:find("18 sec", 1, true), "A01K tooltip " .. level .. " still says 18 s")
+			if level < 2 then
+				AT_Check(text:find("Upgraded with Spellbooks.", 1, true) ~= nil, "A01K tooltip " .. level .. " lacks the Spellbooks line")
+			end
+		end
+		AT_Check(not BlzGetAbilityExtendedTooltip(FourCC("A01I"), 0):find("Grows every", 1, true), "A01I still grows every 5 levels")
+		AT_Equal(GetLocalizedString("TRIGSTR_5634"), "Only profession heroes can use this Spellbook.", "skill book refusal message")
+		local x, y = remoteSpot()
+		local padshii = CreateUnit(P, FourCC("H000"), x, y, 0)
+		AT_Check(padshii == nil, "H000 still exists")
+		if padshii then RemoveUnit(padshii) end
+	end)
+
 	AT_Test("profession_enchantress_a016_cast", function()
 		withHero("H00K", 20, function(old)
 			give(old, "I00Z")

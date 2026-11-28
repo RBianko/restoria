@@ -269,7 +269,7 @@ Owner rule: profession skills grow only through books (one book per tier, the pl
   on pickup). A book of tier n raises one profession skill from level n - 1 to n.
 - On `EVENT_PLAYER_UNIT_USE_ITEM` with a book: candidates = the using hero's `Professions.of(type).skills` (row order) whose
   current level is `tier - 1` and whose ability has at least `tier` levels (`SkillBooks.maxLevel`: `ABILITY_IF_LEVELS` of the
-  unit's ability). Not a profession hero (base heroes, pets) → `TRIGSTR_5634` "Only for 1st profession classes!"; no candidate
+  unit's ability). Not a profession hero (base heroes, pets) → `TRIGSTR_5634` "Only profession heroes can use this Spellbook."; no candidate
   → `TRIGSTR_5635`; both refund the book, no dialog.
 - Otherwise the player's own dialog (one `DialogCreate` per player, made on first use, with its own click trigger) lists the
   candidates plus Cancel; state lives in `pending[player]` (`SkillBooks.pending(player)`). Another book used while a dialog is

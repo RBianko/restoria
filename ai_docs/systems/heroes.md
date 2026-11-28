@@ -199,8 +199,8 @@ base), A01J (Magic of Darkness, Storm Bolt base), A01O (Stream of Light, Healing
 Profession skills are added by `Professions.grantSkills`.
 
 Padshii (Fallen `H000`) was deleted in block 7 (owner decision): its 7 triggers, the preplaced level 35 unit and the
-`udg_Skill_padshii*` globals. Its object data (H000, A04J/A04K/A04M/A04N/A04U, A04O–A04S, A04C, buffs B01D/B01E) is still
-in the map because wc3-forge could not write object data safely (`backlog.md`); nothing grants or creates any of it.
+`udg_Skill_padshii*` globals. Its object data (H000, A04J/A04K/A04M/A04N/A04U, A04O–A04S, A04C, buffs B01D/B01E) was
+deleted later with `tools/objedit.py`; B01B/B01C, A04L and R000 stay (used elsewhere or harmless).
 B01B and B01C stay in any case (A04E on H00M and A049 on Elfie use them); A04L is an unreferenced default spellbook.
 
 ### Attack damage (`core/stats.lua`)
@@ -292,4 +292,5 @@ Dead code / debug leftovers:
 Tooltip vs code:
 - A003 Nature Strike: tooltip scales 1.0-1.8 x STAT; code is fixed 1.0 x (2 STR + AGI).
 - ~~A01K damage, A016 damage branch~~ (block 7: A01K deals the tooltip's 150/200/250, A016 only heals).
-- A01K tooltip says cooldown 18 s, object data has 12 s. Profession tooltips say "Grows every 5 levels" (block 8).
+- ~~A01K tooltip says cooldown 18 s, object data has 12 s. Profession tooltips say "Grows every 5 levels"~~ (fixed with
+  `objedit`: A01K says 12 s; skill tooltips end in "Upgraded with Spellbooks.").

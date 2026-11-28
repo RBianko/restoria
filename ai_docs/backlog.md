@@ -6,31 +6,18 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 Every bug from the first pass is fixed (see below). The "Suspicious code" sections of `systems/*.md` were written before these fixes and also list minor leaks (locations, effects, groups) and smells that are still open; check them against the code before acting.
 
 ## Decisions for the owner
-- A01K Deception of Death: the tooltip says cooldown 18 s, the object data has 12 s (unchanged). A01K's scripted half of the damage and A016's heal amount ignore spell power, matching their tooltips' plain numbers (A016's heal still gets heal power through `Heal.apply`).
+- A01K Deception of Death: ~~the tooltip says cooldown 18 s, the object data has 12 s~~ (tooltip fixed to 12 s via `objedit`). A01K's scripted half of the damage and A016's heal amount ignore spell power, matching their tooltips' plain numbers (A016's heal still gets heal power through `Heal.apply`).
 - ~~A loaded profession hero still gets no profession skills until save v2~~ (block 9: save v2 restores profession skills with their book levels and learned base-hero skills).
 - Save v2 checks base-skill levels against the gameplay-constant level skip (level n needs hero level 2n - 1). If a base skill ever gets its own required level or skip in object data, `SKILL_LEVEL_SKIP` in `save_load.lua` must follow, or its codes are rejected.
 
 ## Open bugs
-- wc3-forge v1.0.7 on the Windows machine has no object metadata: `objects_*_get` returns no fields, `objects_*_fields_meta` returns `[]`, `set_field` fails ("unknown field ... not in AbilityMetaData.slk"), and a `map_save` after any object edit rewrites `war3map.w3a`/`w3u`/`w3h` with field types guessed from the values (whole-valued reals and numeric names become integers). Block 7 therefore reverted its object deletions. Still to do once that is fixed: delete Padshii object data (H000; A04J, A04K, A04M, A04N, A04U, A04O–A04S, A04C; buffs B01D, B01E; keep B01B/B01C, used by A04E on H00M and A049 on Elfie; A04L is an unreferenced default spellbook) and drop the redundant `R000` requirement from A012, A01R, A00V, A017. Placed-unit edits are fine: the `units_delete` change to `war3mapUnits.doo` was verified to remove exactly one 111-byte record.
+- wc3-forge v1.0.7 on the Windows machine has no object metadata: `objects_*_get` returns no fields, `objects_*_fields_meta` returns `[]`, `set_field` fails ("unknown field ... not in AbilityMetaData.slk"), and a `map_save` after any object edit rewrites `war3map.w3a`/`w3u`/`w3h` with field types guessed from the values (whole-valued reals and numeric names become integers). Object edits therefore go through `tools/objedit.py` (`ai_docs/tools.md`). ~~Delete Padshii object data~~ (done with `objedit`: H000; A04J, A04K, A04M, A04N, A04U, A04O–A04S, A04C; buffs B01D, B01E; kept B01B/B01C, used by A04E on H00M and A049 on Elfie, and A04L, an unreferenced default spellbook). Still to do: drop the redundant `R000` requirement from A012, A01R, A00V, A017. Placed-unit edits are fine: the `units_delete` change to `war3mapUnits.doo` was verified to remove exactly one 111-byte record.
 
 - Left open by block 10 (behaviour, not leaks; details in the "Suspicious code" sections): ~~Noaru's Banish dummy is removed in the frame it is ordered; Noaru's 35 s bird loop overwrites a living bird~~ (fixed in B4); vote kick: `ORPGamer` name backdoor, kick needs exactly `players - 1` Yes votes. `ovo.lua` (rune puzzle) still uses locations and leaks one effect.
 
-## Object data edits pending (wc3-forge)
-Not done because wc3-forge here corrupts object data on save (see "Open bugs"). The strings live in `map/war3map.wts` (Ubertip = "Tooltip - Normal - Extended", one string per ability level).
-- Skill tooltips (block 8, owner: skills grow only via books). In every string below replace the last line `|cffffcc00Grows every 5 levels. |r` with `|cffffcc00Upgraded with Spellbooks. |r`:
-
-| Ability | Profession | TRIGSTR ids (Ubertip) |
-|---|---|---|
-| A01I Curse | Warlock | 3094, 3095, 3096, 3097 |
-| A01J The magic of darkness | Warlock | 2886, 2887, 2888 |
-| A01K The deception of death | Warlock | 2044, 2890 |
-| A016 The magic of light | Enchantress | 3104, 3105, 4458, 4459 |
-| A01O The flow of light | Enchantress | 2538, 2543, 2544, 2899 |
-| A01P Magical gift | Enchantress | 2547, 2549 |
-
-  Berserk (A012, A00V, A013) and Shaman (A00T, A01R, A017) tooltips have no such line.
-- Owner question: the same "Grows every 5 levels." line is on abilities of professions that are not enabled yet and of other heroes: A008, A00Q, A015, A00S, A01A, A01B, A01D, A01C, A019, A014, A018, A01G, A01M, A00W, A009, A01H, A01E, A01F, A00R, A01N, A01L ("Grows every 10 levels." on the Padshii A04J, A04M, A04N, A04U, deleted with Padshii). Fix them when each profession is enabled, or all at once?
-- Skill book items `I02Y` / `I035`: description and extended tooltip (TRIGSTR 5638/5639, 5642/5643) say "Only 1st professing classes" (typo); proposed "Only profession classes". Chat message TRIGSTR_5634 "Only for 1st professin classes!" → "Only profession heroes can use this Spellbook." (a `.wts` string, edit together with the above).
+## Object data edits pending
+- ~~Skill tooltips "Grows every 5 levels."~~ (done with `objedit`): the extended tooltips (`aub1`, inline in `war3map.w3a`) of A01I, A01J, A01K, A016, A01O, A01P and A008, A009, A00Q, A00R, A00S, A00W, A014, A015, A018, A019, A01A, A01B, A01C, A01D, A01E, A01F, A01G, A01H, A01L, A01M, A01N now end in `|cffffcc00Upgraded with Spellbooks. |r`. The `war3map.wts` strings with the old tooltip texts are orphans (nothing references them) and were left alone.
+- ~~Skill book typos~~ (done): `I02Y` / `I035` description and extended tooltip (TRIGSTR 5638/5639, 5642/5643) say "Only profession classes"; TRIGSTR_5634 says "Only profession heroes can use this Spellbook."
 
 ## Dead code
 - GUI Unit Event / Bribe damage engine variables (`udg_UnitIndexEvent`, `udg_DeathEvent`, `udg_DamageEvent`, `udg_AfterDamageEvent`, `udg_DamageEvent*`, `udg_DamageType*`, `udg_UDex*`) the 7 `udg_heal_*`/`udg_regen_*` arrays and `udg_Recipe_ItemAmount_1..6` are still declared (the arrays because the generated `InitGlobals` writes them) but nothing reads them since blocks 3 and 5.

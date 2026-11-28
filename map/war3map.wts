@@ -13342,7 +13342,7 @@ Item Experience Gain
 
 STRING 5634
 {
-Only for 1st professin classes!
+Only profession heroes can use this Spellbook.
 }
 
 STRING 5635
@@ -13353,25 +13353,25 @@ STRING 5635
 STRING 5638
 // Items: I02Y (Level 2 |cffff6424Spellbook |r(15th level)), Description (Description)
 {
-Use and select |cffffcc00Level 1|r skill to upgrade.|n|cff999999Only 1st professing classes|r
+Use and select |cffffcc00Level 1|r skill to upgrade.|n|cff999999Only profession classes|r
 }
 
 STRING 5639
 // Items: I02Y (Level 2 |cffff6424Spellbook |r(15th level)), Ubertip (Tooltip - Extended)
 {
-Use and select |cffffcc00Level 1|r skill to upgrade.|n|cff999999Only 1st professing classes|r
+Use and select |cffffcc00Level 1|r skill to upgrade.|n|cff999999Only profession classes|r
 }
 
 STRING 5642
 // Items: I035 (Level 3 |cffff6424Spellbook |r(20th level)), Description (Description)
 {
-Use and select |cffffcc00Level 2|r skill to upgrade.|n|cff999999Only 1st professing classes|r
+Use and select |cffffcc00Level 2|r skill to upgrade.|n|cff999999Only profession classes|r
 }
 
 STRING 5643
 // Items: I035 (Level 3 |cffff6424Spellbook |r(20th level)), Ubertip (Tooltip - Extended)
 {
-Use and select |cffffcc00Level 2|r skill to upgrade.|n|cff999999Only 1st professing classes|r
+Use and select |cffffcc00Level 2|r skill to upgrade.|n|cff999999Only profession classes|r
 }
 
 STRING 5644
