@@ -23,10 +23,10 @@ function Trig_Quest_4_beornActions()
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4894")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4894")
 		end
 	end
 	-- COMPLETE QUEST
@@ -38,7 +38,7 @@ function Trig_Quest_4_beornActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -49,8 +49,8 @@ function Trig_Quest_4_beornActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4957")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4957")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -58,22 +58,22 @@ function Trig_Quest_4_beornActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 	end
@@ -92,11 +92,11 @@ function Trig_Quest_4_beorn_addConditions()
 end
 
 function Trig_Quest_4_beorn_addActions()
-	AddSpecialEffectTargetUnitBJ("chest", GetDyingUnit(), "Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl")
+	DestroyEffect(AddSpecialEffectTarget("Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl", GetDyingUnit(), "chest"))
 	TriggerSleepAction(0.10)
-	AddSpecialEffectTargetUnitBJ("chest", GetDyingUnit(), "Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl")
+	DestroyEffect(AddSpecialEffectTarget("Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl", GetDyingUnit(), "chest"))
 	TriggerSleepAction(0.10)
-	AddSpecialEffectTargetUnitBJ("chest", GetDyingUnit(), "Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl")
+	DestroyEffect(AddSpecialEffectTarget("Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl", GetDyingUnit(), "chest"))
 	TriggerSleepAction(0.10)
 end
 
@@ -125,16 +125,16 @@ function Trig_Quest_5_beornActions()
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
-			CreateItemLoc(FourCC("I011"), GetUnitLoc(GetTriggerUnit()))
+			CreateItem(FourCC("I011"), GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			-- STATIC
 			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")), udg_Quest_Description[udg_Quest_Number], udg_Quest_Icon[udg_Quest_Number])
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4898")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4898")
 		end
 	end
 	-- COMPLETE QUEST
@@ -146,7 +146,7 @@ function Trig_Quest_5_beornActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -157,8 +157,8 @@ function Trig_Quest_5_beornActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4958")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4958")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -166,22 +166,22 @@ function Trig_Quest_5_beornActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 	end
@@ -208,7 +208,8 @@ function Trig_Quest_5_beorn_actionActions()
 	end
 	udg_Kills_Actual[quest] = udg_Kills_Actual[quest] + 1
 	udg_Kills_Message = "|cffffcc00Вы зачаровали|r " .. I2S(udg_Kills_Actual[quest]) .. "/" .. I2S(udg_Kills_Total[quest]) .. " " .. udg_Creep_Name[quest]
-	local allies = YDWEGetPlayersAlliesNull(GetOwningPlayer(caster))
+	local allies = CreateForce()
+	ForceEnumAllies(allies, GetOwningPlayer(caster), nil)
 	DisplayTextToForce(allies, udg_Kills_Message)
 	TriggerSleepAction(2.00)
 	-- Another cast may have completed the quest during the wait.
@@ -250,8 +251,8 @@ function Trig_Quest_6_beornActions()
 			-- DYNAMIC
 			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4908")
 			SetUnitAnimation(gg_unit_h01Q_0026, "spell")
-			AddSpecialEffectLocBJ(GetRectCenter(gg_rct_Eidirsgul), "Abilities\\Spells\\Items\\ResourceItems\\ResourceEffectTarget.mdl")
-			CreateItemLoc(FourCC("I02D"), GetRectCenter(gg_rct_Eidirsgul))
+			DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Items\\ResourceItems\\ResourceEffectTarget.mdl", GetRectCenterX(gg_rct_Eidirsgul), GetRectCenterY(gg_rct_Eidirsgul)))
+			CreateItem(FourCC("I02D"), GetRectCenterX(gg_rct_Eidirsgul), GetRectCenterY(gg_rct_Eidirsgul))
 			ResetUnitAnimation(gg_unit_h01Q_0026)
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
@@ -261,10 +262,10 @@ function Trig_Quest_6_beornActions()
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4905")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4905")
 		end
 	end
 	-- COMPLETE QUEST
@@ -280,7 +281,7 @@ function Trig_Quest_6_beornActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -291,8 +292,8 @@ function Trig_Quest_6_beornActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4959")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4959")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -300,22 +301,22 @@ function Trig_Quest_6_beornActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 	end

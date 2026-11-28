@@ -10,12 +10,12 @@ function Trig_Quest_onKillActions()
 			if (udg_Quest_Part[udg_Quest_Index[GetForLoopIndexA()]] >= 1) and (udg_Kills_Actual[udg_Quest_Index[GetForLoopIndexA()]] < udg_Kills_Total[udg_Quest_Index[GetForLoopIndexA()]]) then
 				udg_Kills_Actual[udg_Quest_Index[GetForLoopIndexA()]] = udg_Kills_Actual[udg_Quest_Index[GetForLoopIndexA()]] + 1
 				udg_Kills_Message = "|cffffcc00You killed|r " .. (I2S(udg_Kills_Actual[udg_Quest_Index[GetForLoopIndexA()]]) .. ("/" .. (I2S(udg_Kills_Total[udg_Quest_Index[GetForLoopIndexA()]]) .. (" " .. udg_Creep_Name[udg_Quest_Index[GetForLoopIndexA()]]))))
-				DisplayTextToForce(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetKillingUnitBJ())), udg_Kills_Message)
+				DisplayTextToAllies(GetOwningPlayer(GetKillingUnitBJ()), udg_Kills_Message)
 				if udg_Kills_Actual[udg_Quest_Index[GetForLoopIndexA()]] == udg_Kills_Total[udg_Quest_Index[GetForLoopIndexA()]] then
 					DestroyEffect(udg_Q_Mark[udg_Quest_Index[GetForLoopIndexA()]])
 					AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[GetForLoopIndexA()]], "war3mapImported\\QuestYellow1.mdx")
 					udg_Q_Mark[udg_Quest_Index[GetForLoopIndexA()]] = bj_lastCreatedEffect
-					QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetKillingUnitBJ())), bj_QUESTMESSAGE_UPDATED, udg_Complete_Quest_Message)
+					QuestMessageAllies(GetOwningPlayer(GetKillingUnitBJ()), bj_QUESTMESSAGE_UPDATED, udg_Complete_Quest_Message)
 					QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[GetForLoopIndexA()]], true)
 					CreateQuestItemBJ(udg_Quest[udg_Quest_Index[GetForLoopIndexA()]], udg_Quest_DescriptionR_End)
 					udg_Quest_Req[udg_Quest_Index[GetForLoopIndexA()]] = GetLastCreatedQuestItemBJ()

@@ -1,62 +1,69 @@
 -- Trigger: PetToggleShow
 --
--- PetShow 
+-- PetShow
 -- 0 - hidden
 -- 1 - follow
 -- 2 - cooldown
+local PET_BLINK_TARGET = "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl"
+local PET_BLINK_CASTER = "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl"
+
+local function petBlinkTo(pet, x, y)
+	DestroyEffect(AddSpecialEffect(PET_BLINK_TARGET, GetUnitX(pet), GetUnitY(pet)))
+	SetUnitPosition(pet, x, y)
+	DestroyEffect(AddSpecialEffectTarget(PET_BLINK_CASTER, pet, "chest"))
+end
+
+local function petBlinkToRect(pet, r)
+	local x = GetRandomReal(GetRectMinX(r), GetRectMaxX(r))
+	local y = GetRandomReal(GetRectMinY(r), GetRectMaxY(r))
+	petBlinkTo(pet, x, y)
+end
+
 function Trig_PetToggleShowConditions()
 	return (IsUnitAliveBJ(udg_PetHero[GetConvertedPlayerId(GetTriggerPlayer())]) == true) and (udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] ~= 2)
 end
 
 function Trig_PetToggleShowActions()
-	if udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] == 0 then
-		udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] = 2
-		AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-		DestroyEffect(bj_lastCreatedEffect)
-		SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())], GetUnitLoc(udg_PetHero[GetConvertedPlayerId(GetTriggerPlayer())]))
-		AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-		DestroyEffect(bj_lastCreatedEffect)
+	local i = GetConvertedPlayerId(GetTriggerPlayer())
+	local pet = udg_Pet[i]
+	if udg_PetShow[i] == 0 then
+		udg_PetShow[i] = 2
+		local hero = udg_PetHero[i]
+		petBlinkTo(pet, GetUnitX(hero), GetUnitY(hero))
 		TriggerSleepAction(2)
-		udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] = 1
-	else
-		if udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] == 1 then
-			udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] = 2
-			AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-			DestroyEffect(bj_lastCreatedEffect)
-			SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())], GetRandomLocInRect(gg_rct________________098))
-			AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-			DestroyEffect(bj_lastCreatedEffect)
-			TriggerSleepAction(2)
-			udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] = 0
-		end
+		udg_PetShow[i] = 1
+	elseif udg_PetShow[i] == 1 then
+		udg_PetShow[i] = 2
+		petBlinkToRect(pet, gg_rct________________098)
+		TriggerSleepAction(2)
+		udg_PetShow[i] = 0
 	end
 end
 
 function InitTrig_PetToggleShow()
 	gg_trg_PetToggleShow = CreateTrigger()
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(0))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(1))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(2))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(3))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(4))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(5))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(6))
+	for i = 0, 6 do
+		TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(i))
+	end
 	TriggerAddCondition(gg_trg_PetToggleShow, Condition(Trig_PetToggleShowConditions))
 	TriggerAddAction(gg_trg_PetToggleShow, Trig_PetToggleShowActions)
 end
 
+local function petDistance(i)
+	local hero, pet = udg_PetHero[i], udg_Pet[i]
+	local dx, dy = GetUnitX(hero) - GetUnitX(pet), GetUnitY(hero) - GetUnitY(pet)
+	return SquareRoot(dx * dx + dy * dy)
+end
+
 -- Trigger: PetTPNear
 function Trig_PetTPNearActions()
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if (DistanceBetweenPoints(GetUnitLoc(udg_PetHero[GetForLoopIndexA()]), GetUnitLoc(udg_Pet[GetForLoopIndexA()])) >= 650.00) and (udg_PetShow[GetForLoopIndexA()] == 1) then
-			AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetForLoopIndexA()]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-			SetUnitPositionLoc(udg_Pet[GetForLoopIndexA()], GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(udg_PetHero[GetForLoopIndexA()]), 150.00, 150.00)))
-			AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetForLoopIndexA()], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
+	for i = 1, 7 do
+		if petDistance(i) >= 650.00 and udg_PetShow[i] == 1 then
+			local hero = udg_PetHero[i]
+			local x = GetRandomReal(GetUnitX(hero) - 75.00, GetUnitX(hero) + 75.00)
+			local y = GetRandomReal(GetUnitY(hero) - 75.00, GetUnitY(hero) + 75.00)
+			petBlinkTo(udg_Pet[i], x, y)
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 end
 
@@ -68,14 +75,10 @@ end
 
 -- Trigger: PetFollow
 function Trig_PetFollowActions()
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if (DistanceBetweenPoints(GetUnitLoc(udg_PetHero[GetForLoopIndexA()]), GetUnitLoc(udg_Pet[GetForLoopIndexA()])) >= 300.00) and (udg_PetShow[GetForLoopIndexA()] == 1) then
-			IssueTargetOrderById(udg_Pet[GetForLoopIndexA()], 851990, udg_PetHero[GetForLoopIndexA()])
+	for i = 1, 7 do
+		if petDistance(i) >= 300.00 and udg_PetShow[i] == 1 then
+			IssueTargetOrderById(udg_Pet[i], 851990, udg_PetHero[i])
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 end
 
@@ -85,23 +88,20 @@ function InitTrig_PetFollow()
 	TriggerAddAction(gg_trg_PetFollow, Trig_PetFollowActions)
 end
 
+local function petRunAway(owner, message)
+	local i = GetConvertedPlayerId(owner)
+	DisplayTextToPlayer(owner, 0, 0, message)
+	udg_PetShow[i] = 0
+	petBlinkToRect(udg_Pet[i], gg_rct________________098)
+end
+
 -- Trigger: PetAfraidAttack
 function Trig_PetAfraidAttackConditions()
 	return ((GetOwningPlayer(GetAttacker()) == Player(PLAYER_NEUTRAL_AGGRESSIVE)) and (GetOwningPlayer(GetAttackedUnitBJ()) == GetOwningPlayer(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))]))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))] == 1)
 end
 
-function Trig_PetAfraidAttackFunc001001001()
-	return GetFilterPlayer() == GetOwningPlayer(GetAttackedUnitBJ())
-end
-
 function Trig_PetAfraidAttackActions()
-	DisplayTextToForce(YDWEGetPlayersMatchingNull(Condition(Trig_PetAfraidAttackFunc001001001)), "TRIGSTR_4413")
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))] = 0
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))], GetRandomLocInRect(gg_rct________________098))
-	AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	petRunAway(GetOwningPlayer(GetAttackedUnitBJ()), "TRIGSTR_4413")
 end
 
 function InitTrig_PetAfraidAttack()
@@ -116,18 +116,8 @@ function Trig_PetAfraidAttacedConditions()
 	return ((GetOwningPlayer(GetAttackedUnitBJ()) == Player(PLAYER_NEUTRAL_AGGRESSIVE)) and (GetOwningPlayer(GetAttacker()) == GetOwningPlayer(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))]))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))] == 1)
 end
 
-function Trig_PetAfraidAttacedFunc001001001()
-	return GetFilterPlayer() == GetOwningPlayer(GetAttacker())
-end
-
 function Trig_PetAfraidAttacedActions()
-	DisplayTextToForce(YDWEGetPlayersMatchingNull(Condition(Trig_PetAfraidAttacedFunc001001001)), "TRIGSTR_4843")
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))] = 0
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))], GetRandomLocInRect(gg_rct________________098))
-	AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	petRunAway(GetOwningPlayer(GetAttacker()), "TRIGSTR_4843")
 end
 
 function InitTrig_PetAfraidAttaced()
@@ -142,18 +132,8 @@ function Trig_PetAfraidCastConditions()
 	return ((GetSpellAbilityUnit() == udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))]) and (GetOwningPlayer(GetSpellTargetUnit()) == Player(PLAYER_NEUTRAL_AGGRESSIVE))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))] == 1)
 end
 
-function Trig_PetAfraidCastFunc001001001()
-	return GetFilterPlayer() == GetOwningPlayer(GetSpellAbilityUnit())
-end
-
 function Trig_PetAfraidCastActions()
-	DisplayTextToForce(YDWEGetPlayersMatchingNull(Condition(Trig_PetAfraidCastFunc001001001)), "TRIGSTR_4414")
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))] = 0
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))], GetRandomLocInRect(gg_rct________________098))
-	AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	petRunAway(GetOwningPlayer(GetSpellAbilityUnit()), "TRIGSTR_4414")
 end
 
 function InitTrig_PetAfraidCast()
@@ -165,15 +145,11 @@ end
 
 -- Trigger: PetSyncHP
 function Trig_PetSyncHPActions()
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if R2I(GetUnitLifePercent(udg_PetHero[GetForLoopIndexA()])) >= 5 then
-			SetUnitLifePercentBJ(udg_Pet[GetForLoopIndexA()], GetUnitLifePercent(udg_PetHero[GetForLoopIndexA()]))
-			SetUnitManaPercentBJ(udg_Pet[GetForLoopIndexA()], GetUnitManaPercent(udg_PetHero[GetForLoopIndexA()]))
+	for i = 1, 7 do
+		if R2I(GetUnitLifePercent(udg_PetHero[i])) >= 5 then
+			SetUnitLifePercentBJ(udg_Pet[i], GetUnitLifePercent(udg_PetHero[i]))
+			SetUnitManaPercentBJ(udg_Pet[i], GetUnitManaPercent(udg_PetHero[i]))
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 end
 
@@ -189,14 +165,14 @@ function Trig_PetPotionsConditions()
 end
 
 function Trig_PetPotionsActions()
-	if GetItemTypeId(GetManipulatedItem()) == FourCC("I017") then
-		SetUnitLifeBJ(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))], GetUnitStateSwap(UNIT_STATE_LIFE, udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]) + 150.00)
-		AddSpecialEffectTargetUnitBJ("chest", udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))], "Abilities\\Spells\\Human\\Heal\\HealTarget.mdl")
-	else
-		if GetItemTypeId(GetManipulatedItem()) == FourCC("I018") then
-			SetUnitManaBJ(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))], GetUnitStateSwap(UNIT_STATE_MANA, udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]) + 50.00)
-			AddSpecialEffectTargetUnitBJ("chest", udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))], "Abilities\\Spells\\Items\\AIma\\AImaTarget.mdl")
-		end
+	local hero = udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]
+	local itemId = GetItemTypeId(GetManipulatedItem())
+	if itemId == FourCC("I017") then
+		SetUnitState(hero, UNIT_STATE_LIFE, GetUnitState(hero, UNIT_STATE_LIFE) + 150.00)
+		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", hero, "chest"))
+	elseif itemId == FourCC("I018") then
+		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MANA) + 50.00)
+		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Items\\AIma\\AImaTarget.mdl", hero, "chest"))
 	end
 end
 
@@ -212,20 +188,8 @@ function Trig_PetTPTownConditions()
 	return GetSpellAbilityId() == FourCC("A04X")
 end
 
-function Trig_PetTPTownFunc001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_PetTPTownFunc001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT2T1))
-	DestroyEffect(bj_lastCreatedEffect)
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
 function Trig_PetTPTownActions()
-	ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetOwningPlayer(GetTriggerUnit()), Condition(Trig_PetTPTownFunc001001002)), Trig_PetTPTownFunc001A)
+	TeleportPlayerHeroes(GetOwningPlayer(GetTriggerUnit()), gg_rct_TeleportT2T1)
 end
 
 function InitTrig_PetTPTown()
@@ -241,9 +205,11 @@ function Trig_PetLevelConditions()
 end
 
 function Trig_PetLevelActions()
-	SuspendHeroXPBJ(true, udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))])
-	SetHeroLevelBJ(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetLevelingUnit()))], GetHeroLevel(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetLevelingUnit()))]) + 5, false)
-	SuspendHeroXPBJ(false, udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))])
+	local hero = GetLevelingUnit()
+	local pet = udg_Pet[GetConvertedPlayerId(GetOwningPlayer(hero))]
+	SuspendHeroXP(pet, true)
+	SetHeroLevelBJ(pet, GetHeroLevel(hero) + 5, false)
+	SuspendHeroXP(pet, false)
 end
 
 function InitTrig_PetLevel()
@@ -259,12 +225,9 @@ function Trig_PetHeroDeadConditions()
 end
 
 function Trig_PetHeroDeadActions()
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))] = 0
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))], GetRandomLocInRect(gg_rct________________110))
-	AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	local i = GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))
+	udg_PetShow[i] = 0
+	petBlinkToRect(udg_Pet[i], gg_rct________________110)
 end
 
 function InitTrig_PetHeroDead()

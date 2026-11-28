@@ -1,11 +1,23 @@
+local amatistaEggX, amatistaEggY = 0.00, 0.00
+
+local function amatistaForUnitsInArea(action)
+	local g = CreateGroup()
+	GroupEnumUnitsInRect(g, gg_rct_AmatistaArea, nil)
+	ForGroup(g, action)
+	DestroyGroup(g)
+end
+
 -- Trigger: AmatistaInstEnter
 function Trig_AmatistaInstEnterConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetEnteringUnit()) ~= FourCC("U002"))
 end
 
 function Trig_AmatistaInstEnterActions()
-	SetUnitPositionLoc(GetEnteringUnit(), GetRectCenter(gg_rct_AmatistaEntrase))
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), 0)
+	local hero = GetEnteringUnit()
+	SetUnitPosition(hero, GetRectCenterX(gg_rct_AmatistaEntrase), GetRectCenterY(gg_rct_AmatistaEntrase))
+	if GetLocalPlayer() == GetOwningPlayer(hero) then
+		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0)
+	end
 	udg_BossPPL[1] = CountHeroesInArena(gg_rct_AmatistaArea, nil)
 	if udg_BossPhase[1] == 0 then
 		SetUnitLifeBJ(gg_unit_n00E_0787, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n00E_0787))
@@ -35,7 +47,7 @@ function Amatista_OnHeroGone(hero)
 	if udg_BossPPL[1] == 0 then
 		DisableTrigger(gg_trg_Amatista_egg_goToLoop)
 		DisableTrigger(gg_trg_Amatista_egg_cameToEggSpawn)
-		SetUnitPositionLoc(gg_unit_n00E_0787, GetRectCenter(gg_rct________________064))
+		SetUnitPosition(gg_unit_n00E_0787, GetRectCenterX(gg_rct________________064), GetRectCenterY(gg_rct________________064))
 		IssueImmediateOrder(gg_unit_n00E_0787, "stop")
 		SetUnitLifeBJ(gg_unit_n00E_0787, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n00E_0787))
 		udg_BossPhase[1] = 0
@@ -46,9 +58,12 @@ function Amatista_OnHeroGone(hero)
 		udg_AmatistaGoTo = nil
 		udg_AmatistaLSUnit = nil
 		DestroyEffect(udg_AmatistaEffect[1])
+		udg_AmatistaEffect[1] = nil
+		DestroyEffect(udg_AmatistaEffect[2])
+		udg_AmatistaEffect[2] = nil
 		UnitRemoveBuffsBJ(bj_REMOVEBUFFS_ALL, gg_unit_n00E_0787)
 		SetUnitInvulnerable(gg_unit_n00E_0787, false)
-		ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_AmatistaArea, nil), Trig_AmatistaInst_EVADEFunc003Func015A)
+		amatistaForUnitsInArea(Trig_AmatistaInst_EVADEFunc003Func015A)
 	end
 end
 
@@ -101,7 +116,7 @@ end
 function Trig_AmatistaBeginActions()
 	udg_BossPhase[1] = 1
 	ConditionalTriggerExecute(gg_trg_Amatista_egg_runTimer)
-	IssuePointOrderLoc(gg_unit_n00E_0787, "patrol", GetRectCenter(gg_rct_AmatistaEntrase))
+	IssuePointOrder(gg_unit_n00E_0787, "patrol", GetRectCenterX(gg_rct_AmatistaEntrase), GetRectCenterY(gg_rct_AmatistaEntrase))
 end
 
 function InitTrig_AmatistaBegin()
@@ -126,8 +141,9 @@ function Trig_AmatistaDeadActions()
 	KillUnit(egg)
 	DisableTrigger(gg_trg_Amatista_egg_died)
 	DestroyEffect(udg_AmatistaEffect[2])
+	udg_AmatistaEffect[2] = nil
 	SetUnitColor(gg_unit_ncp3_0437, PLAYER_COLOR_RED)
-	ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_AmatistaArea, nil), Trig_AmatistaDeadFunc007A)
+	amatistaForUnitsInArea(Trig_AmatistaDeadFunc007A)
 end
 
 function InitTrig_AmatistaDead()
@@ -143,8 +159,7 @@ end
 
 function Trig_Amatista_LS_effectActions()
 	SetUnitLifeBJ(GetAttacker(), GetUnitStateSwap(UNIT_STATE_LIFE, GetAttacker()) + 150.00)
-	AddSpecialEffectTargetUnitBJ("chest", GetAttacker(), "Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl", GetAttacker(), "chest"))
 end
 
 function InitTrig_Amatista_LS_effect()
@@ -162,8 +177,7 @@ end
 function Trig_Amatista_LS_chanceActions()
 	DisableTrigger(GetTriggeringTrigger())
 	udg_AmatistaLSUnit = GetAttackedUnitBJ()
-	AddSpecialEffectTargetUnitBJ("overhead", udg_AmatistaLSUnit, "Abilities\\Spells\\Other\\Parasite\\ParasiteTarget.mdl")
-	udg_AmatistaEffect[1] = bj_lastCreatedEffect
+	udg_AmatistaEffect[1] = AddSpecialEffectTarget("Abilities\\Spells\\Other\\Parasite\\ParasiteTarget.mdl", udg_AmatistaLSUnit, "overhead")
 	TriggerSleepAction(10.00)
 	TriggerExecute(gg_trg_Amatista_LS_ended)
 end
@@ -180,6 +194,7 @@ function Trig_Amatista_LS_endedActions()
 	EnableTrigger(gg_trg_Amatista_LS_chance)
 	udg_AmatistaLSUnit = nil
 	DestroyEffect(udg_AmatistaEffect[1])
+	udg_AmatistaEffect[1] = nil
 end
 
 function InitTrig_Amatista_LS_ended()
@@ -229,7 +244,7 @@ function Trig_Amatista_egg_goToLoopConditions()
 end
 
 function Trig_Amatista_egg_goToLoopActions()
-	IssuePointOrderLoc(gg_unit_n00E_0787, "move", GetRectCenter(udg_AmatistaGoTo))
+	IssuePointOrder(gg_unit_n00E_0787, "move", GetRectCenterX(udg_AmatistaGoTo), GetRectCenterY(udg_AmatistaGoTo))
 end
 
 function InitTrig_Amatista_egg_goToLoop()
@@ -242,7 +257,7 @@ end
 
 -- Trigger: Amatista_egg_cameToEggSpawn
 function Trig_Amatista_egg_cameToEggSpawnConditions()
-	return (GetEnteringUnit() == gg_unit_n00E_0787) and (RectContainsLoc(udg_AmatistaGoTo, GetUnitLoc(GetTriggerUnit())) == true)
+	return GetEnteringUnit() == gg_unit_n00E_0787 and RectContainsUnit(udg_AmatistaGoTo, GetTriggerUnit())
 end
 
 function Trig_Amatista_egg_cameToEggSpawnActions()
@@ -256,7 +271,7 @@ function Trig_Amatista_egg_cameToEggSpawnActions()
 	ConditionalTriggerExecute(gg_trg_Amatista_egg_create)
 	TriggerSleepAction(0.15)
 	EnableTrigger(gg_trg_Amatista_goToCenter)
-	IssuePointOrderLoc(gg_unit_n00E_0787, "move", GetRectCenter(gg_rct_Amatista_center))
+	IssuePointOrder(gg_unit_n00E_0787, "move", GetRectCenterX(gg_rct_Amatista_center), GetRectCenterY(gg_rct_Amatista_center))
 end
 
 function InitTrig_Amatista_egg_cameToEggSpawn()
@@ -276,13 +291,13 @@ function Trig_Amatista_egg_createConditions()
 end
 
 function Trig_Amatista_egg_createActions()
-	CreateNUnitsAtLoc(1, FourCC("e002"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(udg_AmatistaGoTo), bj_UNIT_FACING)
-	udg_AmatistaEgg = GetLastCreatedUnit()
-	udg_AmatistaEggSpawn = GetUnitLoc(udg_AmatistaEgg)
+	local x, y = GetRectCenterX(udg_AmatistaGoTo), GetRectCenterY(udg_AmatistaGoTo)
+	udg_AmatistaEgg = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("e002"), x, y, bj_UNIT_FACING)
+	amatistaEggX, amatistaEggY = GetUnitX(udg_AmatistaEgg), GetUnitY(udg_AmatistaEgg)
 	SetUnitLifeBJ(udg_AmatistaEgg, 350.00 + (I2R(udg_BossPPL[1]) * 200.00))
 	ConditionalTriggerExecute(gg_trg_Amatista_egg_spawnSpiders)
-	AddSpecialEffectLocBJ(GetRectCenter(udg_AmatistaGoTo), "Abilities\\Spells\\Undead\\Web\\WebTarget.mdl")
-	udg_AmatistaEffect[2] = bj_lastCreatedEffect
+	DestroyEffect(udg_AmatistaEffect[2])
+	udg_AmatistaEffect[2] = AddSpecialEffect("Abilities\\Spells\\Undead\\Web\\WebTarget.mdl", x, y)
 	EnableTrigger(gg_trg_Amatista_egg_died)
 end
 
@@ -295,26 +310,18 @@ end
 -- Trigger: Amatista_egg_spawnSpiders
 function Trig_Amatista_egg_spawnSpidersActions()
 	TriggerSleepAction(GetRandomReal(9.00, 13.00))
-	if (IsUnitAliveBJ(udg_AmatistaEgg) == true) and (udg_BossPhase[1] >= 1) then
-		AddSpecialEffectLocBJ(udg_AmatistaEggSpawn, "Objects\\Spawnmodels\\Undead\\UndeadBlood\\UndeadBloodCryptFiend.mdl")
-		CreateNUnitsAtLoc(1, FourCC("n014"), Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_AmatistaEggSpawn, bj_UNIT_FACING)
-		TriggerSleepAction(1.00)
-		if (IsUnitAliveBJ(udg_AmatistaEgg) == true) and (udg_BossPhase[1] >= 1) then
-			AddSpecialEffectLocBJ(udg_AmatistaEggSpawn, "Objects\\Spawnmodels\\Undead\\UndeadBlood\\UndeadBloodCryptFiend.mdl")
-			CreateNUnitsAtLoc(1, FourCC("n015"), Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_AmatistaEggSpawn, bj_UNIT_FACING)
+	local spiders = {"n014", "n015", "n014", "n015"}
+	for i = 1, #spiders do
+		if i > 1 then
 			TriggerSleepAction(1.00)
-			if (IsUnitAliveBJ(udg_AmatistaEgg) == true) and (udg_BossPhase[1] >= 1) then
-				AddSpecialEffectLocBJ(udg_AmatistaEggSpawn, "Objects\\Spawnmodels\\Undead\\UndeadBlood\\UndeadBloodCryptFiend.mdl")
-				CreateNUnitsAtLoc(1, FourCC("n014"), Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_AmatistaEggSpawn, bj_UNIT_FACING)
-				TriggerSleepAction(1.00)
-				if (IsUnitAliveBJ(udg_AmatistaEgg) == true) and (udg_BossPhase[1] >= 1) then
-					AddSpecialEffectLocBJ(udg_AmatistaEggSpawn, "Objects\\Spawnmodels\\Undead\\UndeadBlood\\UndeadBloodCryptFiend.mdl")
-					CreateNUnitsAtLoc(1, FourCC("n015"), Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_AmatistaEggSpawn, bj_UNIT_FACING)
-					KillUnit(udg_AmatistaEgg)
-				end
-			end
 		end
+		if not IsUnitAliveBJ(udg_AmatistaEgg) or udg_BossPhase[1] < 1 then
+			return
+		end
+		DestroyEffect(AddSpecialEffect("Objects\\Spawnmodels\\Undead\\UndeadBlood\\UndeadBloodCryptFiend.mdl", amatistaEggX, amatistaEggY))
+		CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC(spiders[i]), amatistaEggX, amatistaEggY, bj_UNIT_FACING)
 	end
+	KillUnit(udg_AmatistaEgg)
 end
 
 function InitTrig_Amatista_egg_spawnSpiders()
@@ -330,6 +337,7 @@ end
 function Trig_Amatista_egg_diedActions()
 	udg_BossPhase[1] = 1
 	DestroyEffect(udg_AmatistaEffect[2])
+	udg_AmatistaEffect[2] = nil
 	udg_AmatistaEgg = nil
 	udg_AmatistaGoTo = nil
 	IssueTargetOrder(gg_unit_n00E_0787, "attack", GetKillingUnitBJ())
@@ -357,7 +365,7 @@ end
 function Trig_Amatista_goToCenterActions()
 	DisableTrigger(GetTriggeringTrigger())
 	UnitRemoveBuffBJ(FourCC("B01A"), gg_unit_n00E_0787)
-	udg_AmatistaShakleGroup = YDWEGetUnitsInRectMatchingNull(gg_rct_AmatistaArea, Condition(Trig_Amatista_goToCenterFunc004002002))
+	GroupEnumUnitsInRect(udg_AmatistaShakleGroup, gg_rct_AmatistaArea, Condition(Trig_Amatista_goToCenterFunc004002002))
 	udg_AmatistaShakleUnit[1] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
 	GroupRemoveUnitSimple(udg_AmatistaShakleUnit[1], udg_AmatistaShakleGroup)
 	IssueTargetOrder(gg_unit_n00E_0787, "ensnare", udg_AmatistaShakleUnit[1])
@@ -377,18 +385,14 @@ function Trig_AmatistaShakleConditions()
 end
 
 function Trig_AmatistaShakleActions()
-	udg_AmatistaShakle = udg_BossPPL[1]
-	bj_forLoopAIndex = 2
-	bj_forLoopAIndexEnd = 4
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		CreateNUnitsAtLoc(1, FourCC("h01T"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetUnitLoc(GetSpellAbilityUnit()), bj_UNIT_FACING)
-		udg_DummuUnit = GetLastCreatedUnit()
-		UnitAddAbilityBJ(FourCC("A03Z"), udg_DummuUnit)
-		udg_AmatistaShakleUnit[GetForLoopIndexA()] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
-		IssueTargetOrder(udg_DummuUnit, "ensnare", udg_AmatistaShakleUnit[GetForLoopIndexA()])
-		GroupRemoveUnitSimple(udg_AmatistaShakleUnit[GetForLoopIndexA()], udg_AmatistaShakleGroup)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	local boss = GetSpellAbilityUnit()
+	for i = 2, 4 do
+		local dummy = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("h01T"), GetUnitX(boss), GetUnitY(boss), bj_UNIT_FACING)
+		UnitApplyTimedLife(dummy, FourCC("BTLF"), 5.00)
+		UnitAddAbility(dummy, FourCC("A03Z"))
+		udg_AmatistaShakleUnit[i] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
+		IssueTargetOrder(dummy, "ensnare", udg_AmatistaShakleUnit[i])
+		GroupRemoveUnit(udg_AmatistaShakleGroup, udg_AmatistaShakleUnit[i])
 	end
 end
 
@@ -409,20 +413,24 @@ function Trig_AmatistaPoisonFunc001004001001002()
 end
 
 function Trig_AmatistaPoisonActions()
-	CreateNUnitsAtLoc(1, FourCC("h01T"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetUnitLoc(GroupPickRandomUnit(YDWEGetUnitsInRectMatchingNull(gg_rct_AmatistaArea, Condition(Trig_AmatistaPoisonFunc001004001001002)))), bj_UNIT_FACING)
-	udg_DummuUnit1 = GetLastCreatedUnit()
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_DummuUnit1), "Abilities\\Spells\\Items\\OrbVenom\\OrbVenomSpecialArt.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_DummuUnit1), "Abilities\\Spells\\Other\\AcidBomb\\BottleImpact.mdl")
-	udg_AmatistaEffect[3] = bj_lastCreatedEffect
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_DummuUnit1), "Abilities\\Spells\\Human\\slow\\slowtarget.mdl")
-	udg_AmatistaEffect[4] = bj_lastCreatedEffect
-	UnitAddAbilityBJ(FourCC("A042"), udg_DummuUnit1)
-	IssueImmediateOrder(udg_DummuUnit1, "immolation")
+	local enemies = CreateGroup()
+	GroupEnumUnitsInRect(enemies, gg_rct_AmatistaArea, Condition(Trig_AmatistaPoisonFunc001004001001002))
+	local target = GroupPickRandomUnit(enemies)
+	DestroyGroup(enemies)
+	if target == nil then
+		return
+	end
+	local dummy = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("h01T"), GetUnitX(target), GetUnitY(target), bj_UNIT_FACING)
+	local x, y = GetUnitX(dummy), GetUnitY(dummy)
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Items\\OrbVenom\\OrbVenomSpecialArt.mdl", x, y))
+	local bottle = AddSpecialEffect("Abilities\\Spells\\Other\\AcidBomb\\BottleImpact.mdl", x, y)
+	local slow = AddSpecialEffect("Abilities\\Spells\\Human\\slow\\slowtarget.mdl", x, y)
+	UnitAddAbility(dummy, FourCC("A042"))
+	IssueImmediateOrder(dummy, "immolation")
 	TriggerSleepAction(5.00)
-	RemoveUnit(udg_DummuUnit1)
-	DestroyEffect(udg_AmatistaEffect[3])
-	DestroyEffect(udg_AmatistaEffect[4])
+	RemoveUnit(dummy)
+	DestroyEffect(bottle)
+	DestroyEffect(slow)
 end
 
 function InitTrig_AmatistaPoison()

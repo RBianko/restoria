@@ -1,3 +1,35 @@
+do
+	local playerForces = {}
+
+	function QuestPlayerForce(p)
+		local id = GetPlayerId(p)
+		if playerForces[id] == nil then
+			playerForces[id] = CreateForce()
+			ForceAddPlayer(playerForces[id], p)
+		end
+		return playerForces[id]
+	end
+end
+
+local function withAlliesOf(p, action)
+	local allies = CreateForce()
+	ForceEnumAllies(allies, p, nil)
+	action(allies)
+	DestroyForce(allies)
+end
+
+function QuestMessageAllies(p, messageType, message)
+	withAlliesOf(p, function(allies)
+		QuestMessageBJ(allies, messageType, message)
+	end)
+end
+
+function DisplayTextToAllies(p, message)
+	withAlliesOf(p, function(allies)
+		DisplayTextToForce(allies, message)
+	end)
+end
+
 -- Trigger: Setup System
 --
 -- By: Felipe Gormadoc

@@ -1,11 +1,32 @@
+local function sovuhTeleportHero(hero, r, panDuration)
+	SetUnitPosition(hero, GetRectCenterX(r), GetRectCenterY(r))
+	if GetLocalPlayer() == GetOwningPlayer(hero) then
+		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), panDuration)
+	end
+end
+
+local function sovuhForUnitsInArea(action)
+	local g = CreateGroup()
+	GroupEnumUnitsInRect(g, gg_rct_SovuhArea, nil)
+	ForGroup(g, action)
+	DestroyGroup(g)
+end
+
+local function sovuhCreateAt(unitType, r)
+	return CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC(unitType), GetRectCenterX(r), GetRectCenterY(r), bj_UNIT_FACING)
+end
+
+local function sovuhBirdTo(r)
+	IssuePointOrderById(udg_SovuhSova, 851986, GetRectCenterX(r), GetRectCenterY(r))
+end
+
 -- Trigger: SovuhInstEnter
 function Trig_SovuhInstEnterConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetEnteringUnit()) ~= FourCC("U002"))
 end
 
 function Trig_SovuhInstEnterActions()
-	SetUnitPositionLoc(GetEnteringUnit(), GetRectCenter(gg_rct_SovuhIn))
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetTriggerUnit()), GetUnitLoc(GetEnteringUnit()), 0)
+	sovuhTeleportHero(GetEnteringUnit(), gg_rct_SovuhIn, 0)
 end
 
 function InitTrig_SovuhInstEnter()
@@ -21,8 +42,7 @@ function Trig_SovuhInstLeaveConditions()
 end
 
 function Trig_SovuhInstLeaveActions()
-	SetUnitPositionLoc(GetEnteringUnit(), GetRectCenter(gg_rct_HeroSpawn1stVillage))
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), 0)
+	sovuhTeleportHero(GetEnteringUnit(), gg_rct_HeroSpawn1stVillage, 0)
 end
 
 function InitTrig_SovuhInstLeave()
@@ -38,8 +58,7 @@ function Trig_SovuhEnterConditions()
 end
 
 function Trig_SovuhEnterActions()
-	SetUnitPositionLoc(GetEnteringUnit(), GetRectCenter(gg_rct________________097))
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), 0.20)
+	sovuhTeleportHero(GetEnteringUnit(), gg_rct________________097, 0.20)
 	udg_BossPPL[2] = CountHeroesInArena(gg_rct_SovuhArea, nil)
 	if udg_BossPhase[2] == 0 then
 		SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n008_0180))
@@ -69,7 +88,7 @@ function Noaru_OnHeroGone(hero)
 	if udg_BossPPL[2] == 0 then
 		SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n008_0180))
 		SetUnitManaBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_MANA, gg_unit_n008_0180))
-		SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct_SovuhResp))
+		SetUnitPosition(gg_unit_n008_0180, GetRectCenterX(gg_rct_SovuhResp), GetRectCenterY(gg_rct_SovuhResp))
 		udg_BossPhase[2] = 0
 		udg_SovuhCount = 0
 		DisableTrigger(gg_trg_SovuhSkillsSovaLoop)
@@ -83,8 +102,8 @@ function Noaru_OnHeroGone(hero)
 		UnitRemoveBuffsBJ(bj_REMOVEBUFFS_ALL, gg_unit_n008_0180)
 		SetUnitInvulnerable(gg_unit_n008_0180, false)
 		IssueImmediateOrder(gg_unit_n008_0180, "stop")
-		UnitRemoveAbilityBJ(FourCC("A02T"), gg_unit_n008_0180)
-		ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_SovuhArea, nil), Trig_Sovuh_EVADEFunc003Func016A)
+		UnitRemoveAbility(gg_unit_n008_0180, FourCC("A02T"))
+		sovuhForUnitsInArea(Trig_Sovuh_EVADEFunc003Func016A)
 	end
 end
 
@@ -136,7 +155,7 @@ end
 
 function Trig_SovuhBeginActions()
 	udg_BossPhase[2] = 1
-	IssuePointOrderLoc(gg_unit_n008_0180, "patrol", GetRectCenter(gg_rct________________097))
+	IssuePointOrder(gg_unit_n008_0180, "patrol", GetRectCenterX(gg_rct________________097), GetRectCenterY(gg_rct________________097))
 	EnableTrigger(gg_trg_SovuhSkillsTPLoop)
 	EnableTrigger(gg_trg_SovuhSkillsSovaLoop)
 end
@@ -166,7 +185,7 @@ function Trig_SovuhDeadActions()
 	udg_BossPhase[2] = 4
 	KillUnit(udg_SovuhSova)
 	SetUnitColor(gg_unit_ncp3_0325, PLAYER_COLOR_RED)
-	ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_SovuhArea, nil), Trig_SovuhDeadFunc008A)
+	sovuhForUnitsInArea(Trig_SovuhDeadFunc008A)
 end
 
 function InitTrig_SovuhDead()
@@ -194,49 +213,24 @@ function Trig_SovuhSkillsTPConditions()
 end
 
 function Trig_SovuhSkillsTPActions()
-	udg_SovuhPoint = GetUnitLoc(gg_unit_n008_0180)
-	SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________110))
-	AddSpecialEffectLocBJ(udg_SovuhPoint, "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	local boss = gg_unit_n008_0180
+	local x, y = GetUnitX(boss), GetUnitY(boss)
+	SetUnitPosition(boss, GetRectCenterX(gg_rct________________110), GetRectCenterY(gg_rct________________110))
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl", x, y))
 	TriggerSleepAction(0.50)
 	if udg_BossPhase[2] < 1 or udg_BossPhase[2] > 3 then
 		return
 	end
-	CreateNUnitsAtLoc(1, FourCC("n00X"), Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_SovuhPoint, bj_UNIT_FACING)
+	CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("n00X"), x, y, bj_UNIT_FACING)
 	udg_RandomNumber = GetRandomInt(1, 5)
 	TriggerSleepAction(1.00)
 	if udg_BossPhase[2] < 1 or udg_BossPhase[2] > 3 then
 		return
 	end
-	if udg_RandomNumber == 1 then
-		SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________091))
-		AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________091), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-		DestroyEffect(bj_lastCreatedEffect)
-	else
-		if udg_RandomNumber == 2 then
-			SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________092))
-			AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________092), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-			DestroyEffect(bj_lastCreatedEffect)
-		else
-			if udg_RandomNumber == 3 then
-				SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________093))
-				AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________093), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-				DestroyEffect(bj_lastCreatedEffect)
-			else
-				if udg_RandomNumber == 4 then
-					SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________094))
-					AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________094), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-					DestroyEffect(bj_lastCreatedEffect)
-				else
-					if udg_RandomNumber == 5 then
-						SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________095))
-						AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________095), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-						DestroyEffect(bj_lastCreatedEffect)
-					end
-				end
-			end
-		end
-	end
+	local corner = ({gg_rct________________091, gg_rct________________092, gg_rct________________093, gg_rct________________094, gg_rct________________095})[udg_RandomNumber]
+	local cx, cy = GetRectCenterX(corner), GetRectCenterY(corner)
+	SetUnitPosition(boss, cx, cy)
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl", cx, cy))
 end
 
 function InitTrig_SovuhSkillsTP()
@@ -251,12 +245,13 @@ function Trig_SovuhSkillsSovaLoopConditions()
 end
 
 function Trig_SovuhSkillsSovaLoopActions()
-	CreateNUnitsAtLoc(1, FourCC("n00L"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRandomLocInRect(gg_rct________________096), bj_UNIT_FACING)
-	udg_SovuhSova = GetLastCreatedUnit()
+	local r = gg_rct________________096
+	local x = GetRandomReal(GetRectMinX(r), GetRectMaxX(r))
+	local y = GetRandomReal(GetRectMinY(r), GetRectMaxY(r))
+	udg_SovuhSova = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("n00L"), x, y, bj_UNIT_FACING)
 	SetUnitLifeBJ(udg_SovuhSova, 400.00 + (I2R(udg_BossPPL[2]) * 200.00))
-	AddSpecialEffectTargetUnitBJ("origin", GetLastCreatedUnit(), "Abilities\\Spells\\NightElf\\Taunt\\TauntCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	IssuePointOrderByIdLoc(GetLastCreatedUnit(), 851986, GetRectCenter(gg_rct________________091))
+	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\NightElf\\Taunt\\TauntCaster.mdl", udg_SovuhSova, "origin"))
+	sovuhBirdTo(gg_rct________________091)
 end
 
 function InitTrig_SovuhSkillsSovaLoop()
@@ -273,7 +268,7 @@ function Trig_SovuhSkillsSova1Conditions()
 end
 
 function Trig_SovuhSkillsSova1Actions()
-	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________092))
+	sovuhBirdTo(gg_rct________________092)
 	EnableTrigger(gg_trg_SovuhSkillsSovaEnd)
 end
 
@@ -290,7 +285,7 @@ function Trig_SovuhSkillsSova2Conditions()
 end
 
 function Trig_SovuhSkillsSova2Actions()
-	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________093))
+	sovuhBirdTo(gg_rct________________093)
 end
 
 function InitTrig_SovuhSkillsSova2()
@@ -306,7 +301,7 @@ function Trig_SovuhSkillsSova3Conditions()
 end
 
 function Trig_SovuhSkillsSova3Actions()
-	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________094))
+	sovuhBirdTo(gg_rct________________094)
 end
 
 function InitTrig_SovuhSkillsSova3()
@@ -322,7 +317,7 @@ function Trig_SovuhSkillsSova4Conditions()
 end
 
 function Trig_SovuhSkillsSova4Actions()
-	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________095))
+	sovuhBirdTo(gg_rct________________095)
 end
 
 function InitTrig_SovuhSkillsSova4()
@@ -338,7 +333,7 @@ function Trig_SovuhSkillsSova5Conditions()
 end
 
 function Trig_SovuhSkillsSova5Actions()
-	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________096))
+	sovuhBirdTo(gg_rct________________096)
 end
 
 function InitTrig_SovuhSkillsSova5()
@@ -373,17 +368,15 @@ end
 function Trig_SovuhSkillsSovaCreateActions()
 	DisableTrigger(GetTriggeringTrigger())
 	DisableTrigger(gg_trg_SovuhSkillsSovaEnd)
-	AddSpecialEffectTargetUnitBJ("chest", udg_SovuhSova, "Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl")
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl", GetUnitX(udg_SovuhSova), GetUnitY(udg_SovuhSova)))
 	RemoveUnit(udg_SovuhSova)
-	AddSpecialEffectTargetUnitBJ("chest", gg_unit_n008_0180, "Abilities\\Spells\\Human\\Avatar\\AvatarCaster.mdl")
+	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Avatar\\AvatarCaster.mdl", gg_unit_n008_0180, "chest"))
 	SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_LIFE, gg_unit_n008_0180) + 500.00)
 	udg_RandomNumber = GetRandomInt(1, 2)
 	if udg_RandomNumber == 1 then
-		CreateNUnitsAtLoc(1, FourCC("n00W"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________096), bj_UNIT_FACING)
-		AddSpecialEffectTargetUnitBJ("chest", GetLastCreatedUnit(), "Abilities\\Spells\\Demon\\DemonBoltImpact\\DemonBoltImpact.mdl")
+		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Demon\\DemonBoltImpact\\DemonBoltImpact.mdl", sovuhCreateAt("n00W", gg_rct________________096), "chest"))
 	else
-		CreateNUnitsAtLoc(1, FourCC("n00Y"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________096), bj_UNIT_FACING)
-		AddSpecialEffectTargetUnitBJ("chest", GetLastCreatedUnit(), "Abilities\\Spells\\Items\\AIlb\\AIlbSpecialArt.mdl")
+		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Items\\AIlb\\AIlbSpecialArt.mdl", sovuhCreateAt("n00Y", gg_rct________________096), "chest"))
 	end
 end
 
@@ -400,8 +393,7 @@ end
 
 function Trig_SovuhSkillsSovaKillActions()
 	SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_LIFE, gg_unit_n008_0180) - 150.00)
-	AddSpecialEffectTargetUnitBJ("chest", gg_unit_n008_0180, "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl", gg_unit_n008_0180, "chest"))
 	DisableTrigger(gg_trg_SovuhSkillsSovaEnd)
 end
 
@@ -414,60 +406,33 @@ end
 
 -- Trigger: SovuhSkillsUltimate
 function Trig_SovuhSkillsUltimateActions()
+	local boss = gg_unit_n008_0180
+	local cx, cy = GetRectCenterX(gg_rct________________096), GetRectCenterY(gg_rct________________096)
 	DisableTrigger(GetTriggeringTrigger())
 	DisableTrigger(gg_trg_SovuhSkillsTPLoop)
-	SetUnitPositionLocFacingBJ(gg_unit_n008_0180, GetRectCenter(gg_rct________________096), bj_UNIT_FACING)
-	AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________096), "Abilities\\Spells\\Human\\ThunderClap\\ThunderClapCaster.mdl")
-	CreateNUnitsAtLoc(1, FourCC("h01T"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________096), bj_UNIT_FACING)
-	UnitAddAbilityBJ(FourCC("AHbn"), GetLastCreatedUnit())
-	IssueTargetOrderById(GetLastCreatedUnit(), 852486, gg_unit_n008_0180)
-	RemoveUnit(GetLastCreatedUnit())
-	SetUnitInvulnerable(gg_unit_n008_0180, true)
-	UnitAddAbilityBJ(FourCC("A02T"), gg_unit_n008_0180)
+	SetUnitPosition(boss, cx, cy)
+	SetUnitFacing(boss, bj_UNIT_FACING)
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\ThunderClap\\ThunderClapCaster.mdl", cx, cy))
+	local dummy = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("h01T"), cx, cy, bj_UNIT_FACING)
+	UnitAddAbility(dummy, FourCC("AHbn"))
+	IssueTargetOrderById(dummy, 852486, boss)
+	RemoveUnit(dummy)
+	SetUnitInvulnerable(boss, true)
+	UnitAddAbility(boss, FourCC("A02T"))
 	IssueImmediateOrder(GetTriggerUnit(), "starfall")
 	udg_SovuhCount = 0
 	EnableTrigger(gg_trg_SovuhSkillsUltimate1)
 	udg_RandomNumber = GetRandomInt(1, 2)
-	if udg_PlayerNumber == 1 then
-		if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-			CreateNUnitsAtLoc(1, FourCC("n006"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________091), bj_UNIT_FACING)
+	local adds = udg_PlayerNumber == 1 and {"n006", "n003", "n006", "n00W", "n00Y"} or {"n003", "n006", "n003", "n00Y", "n00W"}
+	local corners = {gg_rct________________091, gg_rct________________092, gg_rct________________093, gg_rct________________094, gg_rct________________095}
+	for i = 1, #adds do
+		if i > 1 then
 			TriggerSleepAction(5.00)
-			if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-				CreateNUnitsAtLoc(1, FourCC("n003"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________092), bj_UNIT_FACING)
-				TriggerSleepAction(5.00)
-				if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-					CreateNUnitsAtLoc(1, FourCC("n006"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________093), bj_UNIT_FACING)
-					TriggerSleepAction(5.00)
-					if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-						CreateNUnitsAtLoc(1, FourCC("n00W"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________094), bj_UNIT_FACING)
-						TriggerSleepAction(5.00)
-						if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-							CreateNUnitsAtLoc(1, FourCC("n00Y"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________095), bj_UNIT_FACING)
-						end
-					end
-				end
-			end
 		end
-	else
-		if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-			CreateNUnitsAtLoc(1, FourCC("n003"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________091), bj_UNIT_FACING)
-			TriggerSleepAction(5.00)
-			if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-				CreateNUnitsAtLoc(1, FourCC("n006"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________092), bj_UNIT_FACING)
-				TriggerSleepAction(5.00)
-				if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-					CreateNUnitsAtLoc(1, FourCC("n003"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________093), bj_UNIT_FACING)
-					TriggerSleepAction(5.00)
-					if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-						CreateNUnitsAtLoc(1, FourCC("n00Y"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________094), bj_UNIT_FACING)
-						TriggerSleepAction(5.00)
-						if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-							CreateNUnitsAtLoc(1, FourCC("n00W"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________095), bj_UNIT_FACING)
-						end
-					end
-				end
-			end
+		if udg_BossPhase[2] < 1 or udg_BossPhase[2] > 3 then
+			return
 		end
+		sovuhCreateAt(adds[i], corners[i])
 	end
 end
 
@@ -491,7 +456,7 @@ function Trig_SovuhSkillsUltimate1Actions()
 		UnitRemoveBuffsBJ(bj_REMOVEBUFFS_ALL, gg_unit_n008_0180)
 		SetUnitInvulnerable(gg_unit_n008_0180, false)
 		IssueImmediateOrder(gg_unit_n008_0180, "stop")
-		UnitRemoveAbilityBJ(FourCC("A02T"), gg_unit_n008_0180)
+		UnitRemoveAbility(gg_unit_n008_0180, FourCC("A02T"))
 	end
 end
 
@@ -509,8 +474,7 @@ function Trig_SovuhBombConditions()
 end
 
 function Trig_SovuhBombActions()
-	AddSpecialEffectLocBJ(GetUnitLoc(GetDyingUnit()), "Units\\NightElf\\Wisp\\WispExplode.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	DestroyEffect(AddSpecialEffect("Units\\NightElf\\Wisp\\WispExplode.mdl", GetUnitX(GetDyingUnit()), GetUnitY(GetDyingUnit())))
 end
 
 function InitTrig_SovuhBomb()

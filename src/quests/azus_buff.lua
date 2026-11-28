@@ -21,7 +21,10 @@ function Trig_AzusBuffConditions()
 end
 
 function Trig_AzusBuffActions()
-	if (udg_AzusBuff == true) and (RectContainsUnit(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_h01P_0028), 300.00, 300.00), GetManipulatingUnit()) == true) then
+	local u = GetManipulatingUnit()
+	local dx = GetUnitX(u) - GetUnitX(gg_unit_h01P_0028)
+	local dy = GetUnitY(u) - GetUnitY(gg_unit_h01P_0028)
+	if udg_AzusBuff == true and math.abs(dx) <= 150.00 and math.abs(dy) <= 150.00 then
 		IssueTargetOrder(gg_unit_h01P_0028, "innerfire", GetTriggerUnit())
 	end
 end

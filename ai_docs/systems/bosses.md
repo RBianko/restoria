@@ -43,7 +43,7 @@ Follow this when adding a new instance boss (index `i`, area rect `XArea`):
    heal (and mana), phase 0, kill/null temp units and effects, `UnitRemoveBuffsBJ`, `SetUnitInvulnerable(false)`,
    remove all adds of listed types in `XArea`.
 4. **onLeave**: user-controlled (`MAP_CONTROL_USER`) non-pet hero leaves `XArea` -> run EVADE.
-5. **onDied**: user hero dies inside `XArea` -> run EVADE. **Disabled at init in both bosses and never enabled** (see Suspicious).
+5. **onDied**: user hero dies inside `XArea` -> run EVADE (recount; resets when no living user hero is left).
 6. **Dead**: disable portal trigger(s) and loops, phase 4, kill adds in `XArea`, circle of power red. No respawn exists for these bosses.
 7. Add HP scales with players: `SetUnitLifeBJ(add, base + BossPPL[i] * 200)`.
 
@@ -69,7 +69,7 @@ Preplaced-only table `Unit000025_DropItems`: I029 Gold Coin 70%, I029 50%, I001 
 | Trigger | Event | Effect |
 |---|---|---|
 | `Bernaoz` (1-15) | any unit attacked, attacked type `n00G` | orders boss `berserk` (ability `A03P` "Berserk" presumably on the boss - unverified) |
-| `Bernaoz2` (17-42) | any unit casts `A03P` | intended: add `A03Q` Vampiric Aura to caster for 9 s via `udg_TimerGlobal[1]`; actually removed immediately (see Suspicious) |
+| `Bernaoz2` (17-42) | any unit casts `A03P` | adds `A03Q` Vampiric Aura to the caster for 9 s (own timer per cast; a recast extends it) |
 
 Loot: `Trophy` drops `I02K` "The Bernaoz Trophy" if `Quest_Part[Quest_Index[6]] == 0`; I02K substitutes Quest 6 completion for Quest 7 Amatista (`quests/q07_amatista.lua:5,106`).
 IDB table 2: I012 Paw of Bernaos 25%, I00B 45%, I00L 45%, I01M 65%, I020 65%, I00S 50%, I004 50%, I00W 50%, I01J 85%, I01K 35%.
@@ -148,34 +148,34 @@ So 4 runes light, touching a 5th distinct rune runs `ovo7runSkills` (208-225): d
 
 - `IDBInit` (item_drop.lua:144-217, any death): for boss types `udg_IDB_Boss[1..5]` prints separators (TRIGSTR_3842/3888/3889 = dashed line, TRIGSTR_3764 = "Your reward:"), "Congratulations! You killed: <name>", then rolls each of up to 10 items independently (`GetRandomInt(1,100) <= chance`) at the death point and prints each item name.
 - `Unit0000xx_DropItems` tables are attached only to the preplaced Vulfern/Bernaoz/Taro units and destroy themselves after the first death.
-- Respawn (creep_respawn.lua:181-237): `Resb RB Lisener` on death of `IDB_Boss[1..3]` starts a new 240 s timer into `udg_RB_Resp_Timer[i]`; `Resp Wolfern/Bernaoz/Tarozulag` are meant to fire on that timer, print "BOSS Respawned: <name> !" and create the boss at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290). Amatista and Noaru have no respawn. See Suspicious #1: this never fires.
+- Respawn (creep_respawn.lua:181-237): `Resb RB Lisener` on death of `IDB_Boss[1..3]` restarts the 240 s timer `udg_RB_Resp_Timer[i]`; `Resp Wolfern/Bernaoz/Tarozulag` fire on that timer, print "BOSS Respawned: <name> !" and create the boss at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290). Amatista and Noaru have no respawn. The listener restarts the timers the respawn triggers watch; a respawned Taro'zulag becomes `gg_unit_n00N_0152` and its phase triggers are re-armed (`TaroZulag_ArmPhases`).
 
-## Suspicious code (not fixed)
+## Suspicious code
 
 High impact
-1. **Boss respawn never fires.** `creep_respawn.lua:211,223,235` register `TriggerRegisterTimerExpireEvent` on the timer that `InitGlobals` created (`generated/init_globals.lua:711`); the listener (`creep_respawn.lua:184,188,192`) starts a *new* `CreateTimer()` and stores it in the variable, which the triggers do not watch. Same bug in original JASS (`source/triggers/Resb_RB_Lisener.j`). Each kill also leaks a timer.
-2. **Bernaoz vampiric aura is removed instantly and the shared timer is destroyed.** `bernaoz.lua:28-34`: right after `StartTimerBJ` the elapsed time is 0.0, so the wait loop exits on the first check, `A03Q` is removed in the same frame, then `DestroyTimer(udg_TimerGlobal[1])` kills the global; later casts start a destroyed timer. Also triggers on any caster of `A03P`, not only Bernaoz (`:19`).
-3. **Hero death never triggers EVADE.** `amatista.lua:83` and `sovuh.lua:118` disable `onDied` at init and nothing enables it. `BossPPL` only drops on leaving the area; whether reviving a dead hero elsewhere fires the leave event is unverified. If it does not, the counter stays > 0 and the boss never resets.
-4. **EVADE re-arms Amatista's egg loop.** `amatista.lua:39-40`: EVADE sets phase 0 and then `KillUnit(udg_AmatistaEgg)`; the death fires `Amatista_egg_died` (enabled while an egg exists), which sets phase 1 and restarts `egg_runTimer` (`:319,326`), so the boss walks off and lays a new egg in an empty arena. The same happens in `AmatistaDead` (`:117`), leaving phase 2 instead of 4 after the sleep.
-5. **Noaru EVADE damages the reset boss.** `sovuh.lua:68` heals to max, then `:77 KillUnit(udg_SovuhSova)` fires `SovuhSkillsSovaKill` -> boss -150 HP (`:389`).
-6. **Noaru ultimate counts deaths map-wide.** `sovuh.lua:469` counts any `n003` Wild Owl / `n006` Sowuh death, and these are common overworld creeps (`generated/units.lua:582-638`). Other players farming them, or killing SovaCreate's `n00W/n00Y`, end the invulnerable phase early.
-7. **Respawned bosses lose behavior.** Taro's HP-phase triggers are bound to `gg_unit_n00N_0152` and disabled after firing (`taro_zulag.lua:15,33,51`); the I019 gate key and gold tables exist only on the preplaced units (`generated/units.lua:557-560,606-609,613-616`). This only matters once #1 is fixed.
+1. ~~**Boss respawn never fires.**~~ Fixed: the death listener restarts the watched timers (no timer leak).
+2. ~~**Bernaoz vampiric aura is removed instantly and the shared timer is destroyed.**~~ Fixed: A03Q stays 9 s (a recast extends it), own timer per cast. Still triggers on any caster of `A03P`, not only Bernaoz.
+3. ~~**Hero death never triggers EVADE.**~~ Fixed: enter, leave and death recount living user heroes in the arena (`CountHeroesInArena`).
+4. ~~**EVADE re-arms Amatista's egg loop.**~~ Fixed: the egg is cleared before it is killed, so `egg_died` does not fire on reset or boss death.
+5. ~~**Noaru EVADE damages the reset boss.**~~ Fixed: the bird is cleared before it is killed and `SovaKill` ignores phases 0 and 4.
+6. ~~**Noaru ultimate counts deaths map-wide.**~~ Fixed: only adds that die inside `SovuhArea` count.
+7. **Respawned bosses lose behavior.** Taro's phase triggers are re-armed on respawn (fixed). The I019 gate key and gold tables still exist only on the preplaced units (`generated/units.lua:557-560,606-609,613-616`), so a respawned Taro'zulag drops no key.
 
 Race conditions / multi-player
-8. Sleeps without re-checking phase after EVADE/death: `amatista.lua:187-205` (runTimer), `sovuh.lua:194-226` (TP teleports boss after reset), `sovuh.lua:421-452` (ultimate resumes spawning if a new party enters within 25 s, since phase is back to 1). A second `AmatistaBegin` during a pending runTimer gives two parallel egg cycles.
-9. `BossPPL` counter can go negative or drift: enter has no `MAP_CONTROL_USER` check but leave does (`amatista.lua:3` vs `:58`, `sovuh.lua:37` vs `:93`); a user hero leaving the area without entering via the portal decrements anyway. At -1 the next entrant makes it 0 and `Begin` never runs.
-10. Noaru birds: `SovaLoop` spawns a new bird every 35 s even if the previous one is alive, overwriting `udg_SovuhSova` (`sovuh.lua:242`); `Sova1..5` order `udg_SovuhSova`, not the entering bird (`:263,280,296,312,328`), so an old bird redirects the new one and is itself left without orders.
-11. After a boss dies, `onLeave` still runs EVADE (`AmatistaInst_onLeave`/`Sovuh_onLeave` never disabled): phase goes 4 -> 0 and `SovuhSkillsUltimate` is re-enabled for a dead unit (`sovuh.lua:71,76`).
+8. Sleeps re-check the phase after EVADE/death (fixed for runTimer, TP and the ultimate waves). Open: a second `AmatistaBegin` while a runTimer from the previous fight is still sleeping (reset and re-entry within 15 s) gives two parallel egg cycles.
+9. ~~`BossPPL` counter can go negative or drift~~ Fixed by the recount.
+10. Noaru birds: `SovaLoop` spawns a new bird every 35 s even if the previous one is alive, overwriting `udg_SovuhSova`; `Sova1..5` order `udg_SovuhSova`, not the entering bird, so an old bird redirects the new one and is itself left without orders.
+11. ~~After a boss dies, `onLeave` still runs EVADE~~ Fixed: `*_OnHeroGone` returns in phase 4.
 
 Leaks (locations / groups / effects / units)
-12. Location leaks from `GetRectCenter`/`GetUnitLoc` in almost every action, e.g. `vulfern.lua:25` (also leaks a group) on **every attack** against Vulfern, `taro_zulag.lua:79-82`, `amatista.lua:233` (every rect entry), `amatista.lua:401-407`, `sovuh.lua:190` (`udg_SovuhPoint` never removed), `amatista.lua:322` (`GetUnitLoc(nil)` overwrites the previous loc).
-13. Groups: `udg_AmatistaShakleGroup` is created on every center visit and never destroyed (`amatista.lua:349`); EVADE/Dead `ForGroupBJ(YDWEGetUnitsInRectMatchingNull(...))` (`amatista.lua:47,121`, `sovuh.lua:82,162`) — whether YDWE's `...MatchingNull` helpers auto-destroy the group is unverified.
-14. Effects never destroyed: spider spawn blood `amatista.lua:287,291,295,299`; `sovuh.lua:363,365` (Avatar effect stays on Noaru), `:370,373` (stays on summoned add), `:407` ThunderClap; `ovo.lua:217`.
-15. Units: Ensnare dummies `h01T` are never removed or timed (`amatista.lua:374-378`); the Banish dummy is removed in the same frame it is ordered, so the Banish cast likely never happens (`sovuh.lua:408-411`, unverified).
-16. Effects destroyed twice: `udg_AmatistaEffect[2]` in `AmatistaDead` (`:118`) and in `egg_died` (`:320`) triggered by the `KillUnit` on `:117`.
+12. ~~Location leaks from `GetRectCenter`/`GetUnitLoc`~~ Fixed in block 10 for Vulfern (group + location on every attack), Taro'zulag adds, Amatista (portal, orders, egg position, poison) and Noaru (portals, TP, birds, ultimate, bomb): coordinates only. Ovo (`ovo.lua`) still uses locations (runes fire at most 8 times per game).
+13. ~~Groups~~ Fixed in block 10: EVADE/Dead enumerate into a local group and destroy it; `udg_AmatistaShakleGroup` (created once in `InitGlobals`) is refilled on every center visit instead of replaced.
+14. ~~Effects never destroyed~~ Fixed in block 10: spider blood, Avatar/Purge/add effects in `SovaCreate`, ThunderClap, poison bottle/slow effects (locals now). The Amatista web effect is also destroyed on reset (it stayed in the arena before). Open: `ovo.lua:217` Mark of Chaos.
+15. ~~Ensnare dummies `h01T` are never removed~~ (block 10: 5 s timed life). Open: the Banish dummy is removed in the same frame it is ordered, so the Banish cast likely never happens (`sovuh.lua` ultimate, unverified; kept as is because a working Banish would change the fight).
+16. ~~Effects destroyed twice~~ Fixed: effect globals are cleared after `DestroyEffect`.
 
 Dead code / debug leftovers
-17. Debug messages shown to every player: `amatista.lua:31,95`, `sovuh.lua:65,130` ("AmatistaInst EVADE", "AmatistaBegin", "Sovuh EVADE", "SovuhBegin").
-18. `EnterOvo` is never enabled (`ovo.lua:13`), and its target `_114` equals the `SovuhLeave` rect, which would bounce the hero to the village. `OvoSkills` is empty (`ovo.lua:228`). `udg_Sovuh7run[]`, `udg_Rune7owner[]` (ovo.lua), `udg_AmatistaShakle` (`amatista.lua:369`) and `udg_RandomNumber` in the ultimate (`sovuh.lua:417`) are written but never read. `Sovuh7runCount` and the runes never reset.
-19. Missing nil guards: `GroupPickRandomUnit` on an empty or short group gives nil targets (`amatista.lua:350,377,401`; Poison then spawns its dummy at the `GetUnitLoc(nil)` point). `Vulfern1` can pick itself or neutral units (no filter, `vulfern.lua:25`).
+17. ~~Debug messages shown to every player~~ Removed.
+18. `EnterOvo` is never enabled (`ovo.lua:13`), and its target `_114` equals the `SovuhLeave` rect, which would bounce the hero to the village. `OvoSkills` is empty (`ovo.lua:228`). `udg_Sovuh7run[]`, `udg_Rune7owner[]` (ovo.lua) and `udg_RandomNumber` in the ultimate are written but never read (the ultimate's `GetRandomInt` is kept so the random sequence does not change). `Sovuh7runCount` and the runes never reset.
+19. Missing nil guards: `GroupPickRandomUnit` on an empty or short group gives nil Ensnare targets (`goToCenter`, `AmatistaShakle`). ~~Poison spawns its dummy at (0, 0) with no enemy in the area~~ (block 10: skipped). `Vulfern1` can pick itself or neutral units (no filter).
 20. Amatista IDB table lists `I020` twice (item_drop.lua:98,110).

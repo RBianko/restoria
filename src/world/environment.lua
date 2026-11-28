@@ -36,9 +36,11 @@ function Trig_NecromsSpellActions()
 	SetUnitAnimation(gg_unit_h01M_0236, "stand channel")
 	SetUnitAnimation(gg_unit_h01M_0233, "stand channel")
 	TriggerSleepAction(GetRandomReal(0.10, 1))
-	SetUnitAnimation(GroupPickRandomUnit(YDWEGetUnitsOfPlayerMatchingNull(Player(PLAYER_NEUTRAL_PASSIVE), Condition(Trig_NecromsSpellFunc006001001002))), "spell attack")
-	AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________029), "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	local g = CreateGroup()
+	GroupEnumUnitsOfPlayer(g, Player(PLAYER_NEUTRAL_PASSIVE), Condition(Trig_NecromsSpellFunc006001001002))
+	SetUnitAnimation(GroupPickRandomUnit(g), "spell attack")
+	DestroyGroup(g)
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl", GetRectCenterX(gg_rct________________029), GetRectCenterY(gg_rct________________029)))
 	TriggerSleepAction(0.80)
 	SetUnitAnimation(gg_unit_h01M_0235, "stand channel")
 	SetUnitAnimation(gg_unit_h01M_0234, "stand channel")
@@ -66,12 +68,18 @@ function InitTrig_TeleporterAnimation()
 end
 
 -- Trigger: PetsStayNear
+local function petStayNear(pet, owner, width, height)
+	local x = GetRandomReal(GetUnitX(owner) - width * 0.5, GetUnitX(owner) + width * 0.5)
+	local y = GetRandomReal(GetUnitY(owner) - height * 0.5, GetUnitY(owner) + height * 0.5)
+	IssuePointOrder(pet, "move", x, y)
+end
+
 function Trig_PetsStayNearActions()
-	IssuePointOrderLoc(gg_unit_nech_0746, "move", GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_n00U_0525), 150.00, 100.00)))
-	IssuePointOrderLoc(gg_unit_nfro_0524, "move", GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_n00S_0777), 150.00, 150.00)))
-	IssuePointOrderLoc(gg_unit_ndog_0521, "move", GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_n00Q_0775), 150.00, 150.00)))
-	IssuePointOrderLoc(gg_unit_nrac_0522, "move", GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_n00R_0776), 100.00, 150.00)))
-	IssuePointOrderLoc(gg_unit_nrac_0522, "move", GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_h02I_0246), 100.00, 150.00)))
+	petStayNear(gg_unit_nech_0746, gg_unit_n00U_0525, 150.00, 100.00)
+	petStayNear(gg_unit_nfro_0524, gg_unit_n00S_0777, 150.00, 150.00)
+	petStayNear(gg_unit_ndog_0521, gg_unit_n00Q_0775, 150.00, 150.00)
+	petStayNear(gg_unit_nrac_0522, gg_unit_n00R_0776, 100.00, 150.00)
+	petStayNear(gg_unit_nrac_0522, gg_unit_h02I_0246, 100.00, 150.00)
 end
 
 function InitTrig_PetsStayNear()

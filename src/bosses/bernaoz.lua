@@ -19,7 +19,7 @@ function Trig_Bernaoz2Conditions()
 	return GetSpellAbilityId() == FourCC("A03P")
 end
 
-BernaozAuraCasts = {}
+local BernaozAuraCasts = {}
 
 function Trig_Bernaoz2Actions()
 	local caster = GetSpellAbilityUnit()

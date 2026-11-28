@@ -216,6 +216,7 @@ Data only: `udg_Recipe_ItemType_1..6[i]`, `udg_Recipe_ItemAmount_1..6[i]`, `udg_
 Four shared dialogs `udg_TeleportDT[1..4]` (created in `generated/init_globals.lua:554`), buttons `udg_TeleportDbT1..4[]`.
 Entering a trigger rect with the player's `udg_HeroPlayer` stops it and shows the dialog to that player; a click moves every
 hero of the player except pets to the destination rect center. Level labels in button text are not enforced.
+The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town portal `A04X`); each dialog trigger maps its buttons to rects in a table.
 
 | Dialog (rect) | Buttons → rect |
 |---|---|
@@ -282,19 +283,19 @@ Other systems:
     `ID_Chance3[2]` (mob 1 item 3 never drops), `:291` `Chance2[8]` instead of 3, `:293` `Chance4[7]` instead of 8,
     `:301`/`:311` `Chance2` instead of 3. `Item5`/`Chance5` are never set.
 13. `item_drop.lua:328-362` — `udg_ID_Place` is removed only when something drops, so it leaks on most kills. `:5,8,11` Trophy leaks `GetUnitLoc`.
-    `creep_respawn.lua:184-193` leaks a timer per boss death.
+    ~~`creep_respawn.lua` leaks a timer per boss death~~ (fixed with the boss respawn); ~~its init leaks a force and a group~~ (block 10).
 14. ~~Wietlol ISS: asymmetric buff keys, duplicate pieces counted, shared A02V stripped when one of two sets dropped~~ — fixed in
     block 6 (`ItemSets`).
 15. `skill_leveling.lua:54-67` — one global dialog and button/list arrays for all players. A second player opening a spellbook clears
     and rebuilds the first player's dialog, so clicks map to the wrong list. Cancel does not refund the book (unverified, item type).
-16. `teleport.lua:40` — Loading-dialog Cancel is stored into `udg_TeleportDbT2[9]`, not `T3[9]`. Teleport and `skill_leveling.lua:110` call
-    `DestroyGroup(bj_lastCreatedGroup)`, but `YDWEGetUnitsOfPlayerMatchingNull` returns a new group that is never stored there. That
-    group leaks, and an unrelated `bj_lastCreatedGroup` gets destroyed. Every `GetRectCenter`/`GetUnitLoc` here leaks.
+16. ~~`teleport.lua` — Loading-dialog Cancel is stored into `udg_TeleportDbT2[9]`, not `T3[9]`; group and location leaks~~ (block 10: one
+    `TeleportPlayerHeroes(player, rect)` helper with button → rect tables; the Loading dialog's camera distance now applies to the clicking
+    player, it used `GetTriggerUnit()`, which is nil in a dialog event). `skill_leveling.lua` is block 8.
 17. `heal_printer.lua:106` — `udg_UnitIndexEvent` is never assigned and `udg_UDexUnits[]` is never written anywhere in `src/`. Units
     are added only on `udg_DeathEvent == 2` (reincarnation) and the loop reads nil units. Automatic heal detection is effectively dead;
     only explicit Heal Unit calls print. `:86` checks MECHANICAL twice (structure check intended); Adjust triggers are disabled and never enabled.
-18. `vote_kick.lua:297` — name-based backdoor `ORPGamer` (spoofable on LAN). `:333,352` create a new multiboard per vote and never destroy it,
-    hiding the game multiboard. `:348` any chat starting `-no` counts as a No vote. `:445` uses equality and ignores No votes.
+18. `vote_kick.lua:297` — name-based backdoor `ORPGamer` (spoofable on LAN). ~~`:333,352` create a new multiboard per vote and never destroy it~~
+    (block 10: the votes update rows 1/2 of the vote board, as TRIGSTR_3863/3864 intended). `:348` any chat starting `-no` counts as a No vote. `:445` uses equality and ignores No votes.
     The documented `[5]=6` and `[8]` abort player are dead config.
 19. `exp_gold.lua:64-75` — text tags are created inside a `GetLocalPlayer()` block. This is usually safe, but `bj_lastCreatedTextTag` then
     differs per client. `codegen.lua:241` local Preload/ClearSelection is the standard safe pattern.

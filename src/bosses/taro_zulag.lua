@@ -76,10 +76,11 @@ end
 
 -- Trigger: TaroAddsGo
 function Trig_TaroAddsGoActions()
-	CreateNUnitsAtLoc(1, FourCC("n010"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________113), bj_UNIT_FACING)
-	IssuePointOrderByIdLoc(GetLastCreatedUnit(), 851990, GetUnitLoc(gg_unit_n00N_0152))
-	CreateNUnitsAtLoc(1, FourCC("n00Z"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________113), bj_UNIT_FACING)
-	IssuePointOrderByIdLoc(GetLastCreatedUnit(), 851990, GetUnitLoc(gg_unit_n00N_0152))
+	local x, y = GetRectCenterX(gg_rct________________113), GetRectCenterY(gg_rct________________113)
+	for _, addType in ipairs({"n010", "n00Z"}) do
+		local add = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC(addType), x, y, bj_UNIT_FACING)
+		IssuePointOrderById(add, 851990, GetUnitX(gg_unit_n00N_0152), GetUnitY(gg_unit_n00N_0152))
+	end
 end
 
 function InitTrig_TaroAddsGo()

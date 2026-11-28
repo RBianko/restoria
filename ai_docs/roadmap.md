@@ -179,7 +179,9 @@ Today: saves hero type, level, XP, gold, 6 + 21 item slots. A loaded Berserk/Sha
   - **9a (pulled into block 7):** agree the format so professions store what save needs.
 - Tests: plain-Lua codec/format tests (v1 codes rejected with a clear message or migrated), in-game save → load of a Warlock with leveled skills.
 
-## [ ] 10. Leak cleanup in untouched systems
+## [x] 10. Leak cleanup in untouched systems
+Done 2026-11-28: pet, pick, hero respawn, creep respawn, quests (+ NecromsSpell/PetsStayNear), Vulfern, Bernaoz, Taro'zulag, Amatista, Noaru, teleport, vote kick; shared helpers `TeleportPlayerHeroes`, `QuestPlayerForce`, `QuestMessageAllies`, `DisplayTextToAllies`. New autotests `amatista_skills_cleanup_on_reset`, `noaru_skills_cleanup_on_reset`, `teleport_player_heroes`. Behaviour bugs left open are listed in `backlog.md`; Ovo is untouched.
+
 From the "Suspicious code" sections of `systems/*.md`: leaked locations/rects/groups/effects in pet, pick, respawn, quests, bosses, teleport, vote kick. Fix a system at a time, replacing YDLOC locals with Lua locals, `--fast` autotests after each.
 
 ## Owner decisions log

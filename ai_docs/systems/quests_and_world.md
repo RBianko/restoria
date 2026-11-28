@@ -72,6 +72,10 @@ increment, print "You killed X/Y <Creep_Name>" to allies of the killer's owner. 
 quest item completed, new item "Come back for reward.", `Part += 1` (1->2, or 3->4 for Quest 9).
 Quest 5 does not use it (`Type_Creeps` = 0); it counts spell casts in `Trig_Quest_5_beorn_actionActions`.
 
+### Messages
+- `QuestPlayerForce(p)` (`setup.lua`) is a cached one-player force for `QuestMessageBJ` / `DisplayTextToForce`; never destroy it.
+- `QuestMessageAllies(p, type, text)` / `DisplayTextToAllies(p, text)` build the allies force of `p`, show the text and destroy it.
+
 ### Quest marks (overhead effects on givers)
 - `QuestYellow0.mdx` / `QuestYellow0_Portrait.mdx`: available ("!"), set in QMarks and when a chain unlocks the next giver.
 - `QuestYellow1_Portrait.mdx`: quest in progress (set on start).
@@ -188,14 +192,14 @@ items dropped at map center, marks stored in `udg_Q_Mark[N]` instead of `[udg_Qu
 ## Suspicious code (not fixed)
 
 ### Bugs
-1. `setup.lua:189`, `setup.lua:210`: `udg_Reward_Item4[udg_Quest_Index[udg_RandomNumber]]` instead of `udg_Quest_Number`. At 2 s
+1. ~~(fixed)~~ `setup.lua:189`, `setup.lua:210`: `udg_Reward_Item4[udg_Quest_Index[udg_RandomNumber]]` instead of `udg_Quest_Number`. At 2 s
    `udg_RandomNumber` is 0, so Q6 (`I02C`) and Q7 (`I00L`) slot 4 is written to index 0 and those quests roll "nothing" 1/6 of the time.
-2. `q04_06_beorn.lua:347-359`: Quest 5 action waits 2 s, then `KillUnit(GetSpellTargetUnit())`. Spell event responses are normally lost
+2. ~~(fixed)~~ `q04_06_beorn.lua:347-359`: Quest 5 action waits 2 s, then `KillUnit(GetSpellTargetUnit())`. Spell event responses are normally lost
    after a wait, so the target likely survives (unverified in this runtime). Casts during the wait can push `Kills_Actual` past 3 and run the
    completion block twice (duplicate "Come back" quest items). Message at :345 is Russian ("Вы зачаровали").
-3. `player_events.lua:53-54`: `DestroyGroup(bj_lastCreatedGroup)` after `YDWEGetUnitsOfPlayerMatchingNull`, which does not set
+3. ~~(fixed)~~ `player_events.lua:53-54`: `DestroyGroup(bj_lastCreatedGroup)` after `YDWEGetUnitsOfPlayerMatchingNull`, which does not set
    `bj_lastCreatedGroup`: destroys an unrelated group created by some other BJ call and leaks the real one.
-4. Repeatable quests create a new quest object every cycle (`q08_poison.lua:20`, `q10_11_sovuhi.lua:20`, `:184`) and never destroy the old one,
+4. ~~(fixed)~~ Repeatable quests create a new quest object every cycle (`q08_poison.lua:20`, `q10_11_sovuhi.lua:20`, `:184`) and never destroy the old one,
    so the F9 log fills with completed duplicates.
 5. `environment.lua:73-74`: `gg_unit_nrac_0522` gets two move orders; the second (near Kerso `h02I_0246`) overrides the first, so the Lais pet
    never stays near Lais. Likely a copy-paste error for another pet.
@@ -207,15 +211,15 @@ items dropped at map center, marks stored in `udg_Q_Mark[N]` instead of `[udg_Qu
    all quests rely on `GetEnteringUnit()` being valid there (unverified).
 
 ### Leaks
-9. Every `YDWEGetPlayersAlliesNull` / `YDWEGetForceOfPlayerNull` creates a force that is never destroyed: each kill message (`events.lua:14`),
-   each quest message and each reward-loop iteration.
-10. Periodic location/group/rect leaks: Party, 2 `GetUnitLoc` per pair every 3 s (`player_events.lua:3`, the largest one);
-    NecromsSpell group + loc every 2.1 s (`environment.lua:39-40`); PetsStayNear 5 rects + 10 locs every 15 s (`environment.lua:70-74`);
-    AzusBuff rect + loc per use (`azus_buff.lua:24`); `CreateItemLoc(..., GetUnitLoc(...))` in every reward block; `GetRectCenter` at `q04_06_beorn.lua:386-387`.
-11. `q04_06_beorn.lua:164-169`: 3 blood effects per beorn death never destroyed. `setup.lua:47-48`: marks on Prince Noah / Erida never stored, cannot be removed.
+9. ~~Every `YDWEGetPlayersAlliesNull` / `YDWEGetForceOfPlayerNull` creates a force that is never destroyed~~ (block 10: one cached force
+   per player, `QuestPlayerForce(p)`, and `QuestMessageAllies` / `DisplayTextToAllies` create and destroy the allies force; `quests/setup.lua`).
+10. ~~Periodic location/group/rect leaks~~: Party (fixed earlier); NecromsSpell, PetsStayNear, AzusBuff, reward `CreateItemLoc`, Eidirsgul
+    effect and item (block 10: coordinates only).
+11. ~~`q04_06_beorn.lua`: 3 blood effects per beorn death never destroyed~~ (block 10). `setup.lua:47-48`: marks on Prince Noah / Erida never stored,
+    cannot be removed (permanent by design, not a leak).
 
 ### Dead or duplicated code
-12. The 8 `*_Old` triggers (~450 lines, table above) are disabled and never enabled. They also contain bugs that would surface if re-enabled:
+12. ~~(deleted)~~ The 8 `*_Old` triggers (~450 lines, table above) are disabled and never enabled. They also contain bugs that would surface if re-enabled:
     `GetEnumPlayer()` inside `ForGroupBJ` (nil player for gold, e.g. `q04_06_beorn.lua:94`), `udg_Quest_Reward_Lvl[4]` raw index (= 0),
     `bj_wantDestroyGroup = true` set after the `ForGroupBJ` call (`q04_06_beorn.lua:302`), Q11 Old has no event (`q10_11_sovuhi.lua:325`).
 13. `intro.lua:39-44`: `InitTrig_Hash` and `--TESH` comments, never called. `intro.lua:30-31`: `udg_VKSetup[1]/[4]` are overwritten later by

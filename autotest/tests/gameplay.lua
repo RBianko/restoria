@@ -265,6 +265,15 @@ do
 		AT_Equal(udg_PetShow[1], 1, "pet show state after load")
 	end)
 
+	AT_Test("teleport_player_heroes", function()
+		local h = hero()
+		local petX, petY = GetUnitX(udg_Pet[1]), GetUnitY(udg_Pet[1])
+		TeleportPlayerHeroes(P, gg_rct_TeleportT2T1)
+		AT_Check(distanceToRect(h, gg_rct_TeleportT2T1) < 300, "hero not teleported")
+		AT_Check(GetUnitX(udg_Pet[1]) == petX and GetUnitY(udg_Pet[1]) == petY, "pet teleported")
+		moveTo(h, gg_rct_HeroSpawn1stVillage)
+	end)
+
 	AT_Test("hero_death_spawns_no_creeps", function()
 		local h = hero()
 		local x, y = GetUnitX(h), GetUnitY(h)
@@ -313,6 +322,62 @@ do
 		AT_Check(GetWidgetLife(boss) >= maxLife * 0.99, "boss HP not restored: " .. GetWidgetLife(boss) .. "/" .. maxLife)
 		AT_Check(distanceToRect(boss, gg_rct________________064) < 400, "boss not home")
 		noDebugText(since)
+	end)
+
+	AT_Test("amatista_skills_cleanup_on_reset", function()
+		local h = hero()
+		moveTo(h, gg_rct_AmatistaEnter)
+		AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 1 end, 3), "fight did not begin")
+		udg_BossPhase[1] = 2
+		udg_AmatistaGoTo = gg_rct_Amatista_spawnEgg1
+		ConditionalTriggerExecute(gg_trg_Amatista_egg_create)
+		AT_Check(udg_AmatistaEgg ~= nil and UnitAlive(udg_AmatistaEgg), "egg not created")
+		AT_Check(udg_AmatistaEffect[2] ~= nil, "web effect not created")
+		local dummies = #unitsOf(AGGRO, "h01T")
+		ConditionalTriggerExecute(gg_trg_AmatistaPoison)
+		AT_Equal(#unitsOf(AGGRO, "h01T"), dummies + 1, "poison dummy")
+		AT_Wait(1)
+		moveTo(h, gg_rct_HeroSpawn1stVillage)
+		AT_Check(AT_WaitUntil(function() return udg_BossPhase[1] == 0 end, 3), "phase not reset")
+		AT_Check(udg_AmatistaEgg == nil, "egg kept after reset")
+		AT_Check(udg_AmatistaEffect[2] == nil, "web effect kept after reset")
+		AT_Wait(5)
+		AT_Equal(#unitsOf(AGGRO, "h01T"), dummies, "poison dummy not removed")
+	end)
+
+	AT_Test("noaru_skills_cleanup_on_reset", function()
+		local h = hero()
+		local boss = gg_unit_n008_0180
+		local function inArena(code)
+			local n = 0
+			for _, u in ipairs(unitsOf(AGGRO, code)) do
+				if RectContainsUnit(gg_rct_SovuhArea, u) then
+					n = n + 1
+				end
+			end
+			return n
+		end
+		moveTo(h, gg_rct_SovuhEnter)
+		AT_Wait(1)
+		moveTo(h, gg_rct_Sovuh1)
+		AT_Check(AT_WaitUntil(function() return udg_BossPhase[2] == 1 end, 3), "fight did not begin")
+		ConditionalTriggerExecute(gg_trg_SovuhSkillsTP)
+		AT_Wait(2)
+		AT_Equal(inArena("n00X"), 1, "spirit sphere")
+		AT_Check(RectContainsUnit(gg_rct_SovuhArea, boss), "boss not back in the arena after teleport")
+		ConditionalTriggerExecute(gg_trg_SovuhSkillsSovaLoop)
+		AT_Check(udg_SovuhSova ~= nil and GetUnitTypeId(udg_SovuhSova) == FourCC("n00L"), "bird not created")
+		local before = #unitsOf(AGGRO, "n00W") + #unitsOf(AGGRO, "n00Y")
+		ConditionalTriggerExecute(gg_trg_SovuhSkillsSovaCreate)
+		AT_Equal(#unitsOf(AGGRO, "n00W") + #unitsOf(AGGRO, "n00Y"), before + 1, "bird add")
+		TriggerExecute(gg_trg_SovuhSkillsUltimate)
+		AT_Check(BlzIsUnitInvulnerable(boss), "ultimate did not make the boss invulnerable")
+		moveTo(h, gg_rct_HeroSpawn1stVillage)
+		AT_Check(AT_WaitUntil(function() return udg_BossPhase[2] == 0 end, 3), "phase not reset")
+		AT_Check(not BlzIsUnitInvulnerable(boss), "boss invulnerable after reset")
+		AT_Equal(inArena("n00X"), 0, "spirit sphere after reset")
+		AT_Wait(6)
+		AT_Equal(inArena("n006") + inArena("n003") + inArena("n00W") + inArena("n00Y"), 0, "adds in arena after reset")
 	end)
 
 	AT_Test("amatista_dead_stays_dead", function()

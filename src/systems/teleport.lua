@@ -1,4 +1,34 @@
 --But you may use a few functions within the system to your pleasing >:D
+function TeleportPlayerHeroes(p, r)
+	local x, y = GetRectCenterX(r), GetRectCenterY(r)
+	local g = CreateGroup()
+	GroupEnumUnitsOfPlayer(g, p, nil)
+	ForGroup(g, function()
+		local u = GetEnumUnit()
+		if IsUnitType(u, UNIT_TYPE_HERO) and GetUnitTypeId(u) ~= FourCC("U002") then
+			SetUnitPosition(u, x, y)
+			DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl", u, "origin"))
+			if GetLocalPlayer() == p then
+				PanCameraToTimed(GetUnitX(u), GetUnitY(u), 0.10)
+			end
+		end
+	end)
+	DestroyGroup(g)
+end
+
+local function teleportByButton(dialog, destinations)
+	local p = GetTriggerPlayer()
+	DialogDisplay(p, dialog, false)
+	local clicked = GetClickedButton()
+	for i = 1, #destinations do
+		if clicked == destinations[i][1] then
+			TeleportPlayerHeroes(p, destinations[i][2])
+			return true
+		end
+	end
+	return false
+end
+
 -- Trigger: Teleport Init
 function Trig_Teleport_InitActions()
 	DialogClear(udg_TeleportDT[1])
@@ -37,7 +67,7 @@ function Trig_Teleport_InitActions()
 	DialogAddButtonBJ(udg_TeleportDT[3], "TRIGSTR_4778")
 	udg_TeleportDbT3[2] = GetLastCreatedButtonBJ()
 	DialogAddButtonBJ(udg_TeleportDT[3], "TRIGSTR_4777")
-	udg_TeleportDbT2[9] = GetLastCreatedButtonBJ()
+	udg_TeleportDbT3[9] = GetLastCreatedButtonBJ()
 	-- Ice Hills
 	DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5500")
 	udg_TeleportDbT4[1] = GetLastCreatedButtonBJ()
@@ -69,88 +99,14 @@ function InitTrig_Teleport_Great_Forest_dialog()
 end
 
 -- Trigger: Teleport Great Forest move
-function Trig_Teleport_Great_Forest_moveFunc002Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Great_Forest_moveFunc002Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1t1))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Great_Forest_moveFunc003Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Great_Forest_moveFunc003Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1t2))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Great_Forest_moveFunc004Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Great_Forest_moveFunc004Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1t3))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Great_Forest_moveFunc005Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Great_Forest_moveFunc005Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1t4))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Great_Forest_moveFunc006Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Great_Forest_moveFunc006Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1T2))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
 function Trig_Teleport_Great_Forest_moveActions()
-	DialogDisplayBJ(false, udg_TeleportDT[1], GetTriggerPlayer())
-	if GetClickedButtonBJ() == udg_TeleportDbT1[1] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc002Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc002Func001A)
-		DestroyGroup(enumGroup)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT1[2] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc003Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc003Func001A)
-		DestroyGroup(enumGroup)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT1[3] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc004Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc004Func001A)
-		DestroyGroup(enumGroup)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT1[4] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc005Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc005Func001A)
-		DestroyGroup(enumGroup)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT1[5] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc006Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc006Func001A)
-		DestroyGroup(enumGroup)
-	end
+	teleportByButton(udg_TeleportDT[1], {
+		{udg_TeleportDbT1[1], gg_rct_TeleportT1t1},
+		{udg_TeleportDbT1[2], gg_rct_TeleportT1t2},
+		{udg_TeleportDbT1[3], gg_rct_TeleportT1t3},
+		{udg_TeleportDbT1[4], gg_rct_TeleportT1t4},
+		{udg_TeleportDbT1[5], gg_rct_TeleportT1T2},
+	})
 end
 
 function InitTrig_Teleport_Great_Forest_move()
@@ -177,50 +133,12 @@ function InitTrig_Teleport_Middlestone_dialog()
 end
 
 -- Trigger: Teleport Middlestone move
-function Trig_Teleport_Middlestone_moveFunc002Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Middlestone_moveFunc002Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TP_bandits))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Middlestone_moveFunc003Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Middlestone_moveFunc003Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT2T1))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Middlestone_moveFunc004Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Middlestone_moveFunc004Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TP_iceHills))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
 function Trig_Teleport_Middlestone_moveActions()
-	DialogDisplayBJ(false, udg_TeleportDT[2], GetTriggerPlayer())
-	if GetClickedButtonBJ() == udg_TeleportDbT2[1] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Middlestone_moveFunc002Func001001002)), Trig_Teleport_Middlestone_moveFunc002Func001A)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT2[2] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Middlestone_moveFunc003Func001001002)), Trig_Teleport_Middlestone_moveFunc003Func001A)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT2[3] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Middlestone_moveFunc004Func001001002)), Trig_Teleport_Middlestone_moveFunc004Func001A)
-	end
+	teleportByButton(udg_TeleportDT[2], {
+		{udg_TeleportDbT2[1], gg_rct_TP_bandits},
+		{udg_TeleportDbT2[2], gg_rct_TeleportT2T1},
+		{udg_TeleportDbT2[3], gg_rct_TP_iceHills},
+	})
 end
 
 function InitTrig_Teleport_Middlestone_move()
@@ -253,41 +171,13 @@ function InitTrig_Teleport_Loading_dialog()
 end
 
 -- Trigger: Teleport Loading move
-function Trig_Teleport_Loading_moveFunc002Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Loading_moveFunc002Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT2T1))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Loading_moveFunc003Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Loading_moveFunc003Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1T2))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
 function Trig_Teleport_Loading_moveActions()
-	DialogDisplayBJ(false, udg_TeleportDT[3], GetTriggerPlayer())
-	if GetClickedButtonBJ() == udg_TeleportDbT3[1] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc002Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Loading_moveFunc002Func001A)
-		DestroyGroup(enumGroup)
-		SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT3[2] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc003Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Loading_moveFunc003Func001A)
-		DestroyGroup(enumGroup)
-		SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
+	local moved = teleportByButton(udg_TeleportDT[3], {
+		{udg_TeleportDbT3[1], gg_rct_TeleportT2T1},
+		{udg_TeleportDbT3[2], gg_rct_TeleportT1T2},
+	})
+	if moved then
+		SetCameraFieldForPlayer(GetTriggerPlayer(), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
 	end
 end
 
@@ -315,24 +205,10 @@ function InitTrig_Teleport_IceHills_dialog()
 end
 
 -- Trigger: Teleport IceHills move
-function Trig_Teleport_IceHills_moveFunc002Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_IceHills_moveFunc002Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1T2))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
 function Trig_Teleport_IceHills_moveActions()
-	DialogDisplayBJ(false, udg_TeleportDT[4], GetTriggerPlayer())
-	if GetClickedButtonBJ() == udg_TeleportDbT4[1] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_IceHills_moveFunc002Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_IceHills_moveFunc002Func001A)
-		DestroyGroup(enumGroup)
-	end
+	teleportByButton(udg_TeleportDT[4], {
+		{udg_TeleportDbT4[1], gg_rct_TeleportT1T2},
+	})
 end
 
 function InitTrig_Teleport_IceHills_move()

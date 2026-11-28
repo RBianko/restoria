@@ -9338,9 +9338,11 @@ function Trig_NecromsSpellActions()
 	SetUnitAnimation(gg_unit_h01M_0236, "stand channel")
 	SetUnitAnimation(gg_unit_h01M_0233, "stand channel")
 	TriggerSleepAction(GetRandomReal(0.10, 1))
-	SetUnitAnimation(GroupPickRandomUnit(YDWEGetUnitsOfPlayerMatchingNull(Player(PLAYER_NEUTRAL_PASSIVE), Condition(Trig_NecromsSpellFunc006001001002))), "spell attack")
-	AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________029), "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	local g = CreateGroup()
+	GroupEnumUnitsOfPlayer(g, Player(PLAYER_NEUTRAL_PASSIVE), Condition(Trig_NecromsSpellFunc006001001002))
+	SetUnitAnimation(GroupPickRandomUnit(g), "spell attack")
+	DestroyGroup(g)
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl", GetRectCenterX(gg_rct________________029), GetRectCenterY(gg_rct________________029)))
 	TriggerSleepAction(0.80)
 	SetUnitAnimation(gg_unit_h01M_0235, "stand channel")
 	SetUnitAnimation(gg_unit_h01M_0234, "stand channel")
@@ -9368,12 +9370,18 @@ function InitTrig_TeleporterAnimation()
 end
 
 -- Trigger: PetsStayNear
+local function petStayNear(pet, owner, width, height)
+	local x = GetRandomReal(GetUnitX(owner) - width * 0.5, GetUnitX(owner) + width * 0.5)
+	local y = GetRandomReal(GetUnitY(owner) - height * 0.5, GetUnitY(owner) + height * 0.5)
+	IssuePointOrder(pet, "move", x, y)
+end
+
 function Trig_PetsStayNearActions()
-	IssuePointOrderLoc(gg_unit_nech_0746, "move", GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_n00U_0525), 150.00, 100.00)))
-	IssuePointOrderLoc(gg_unit_nfro_0524, "move", GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_n00S_0777), 150.00, 150.00)))
-	IssuePointOrderLoc(gg_unit_ndog_0521, "move", GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_n00Q_0775), 150.00, 150.00)))
-	IssuePointOrderLoc(gg_unit_nrac_0522, "move", GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_n00R_0776), 100.00, 150.00)))
-	IssuePointOrderLoc(gg_unit_nrac_0522, "move", GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_h02I_0246), 100.00, 150.00)))
+	petStayNear(gg_unit_nech_0746, gg_unit_n00U_0525, 150.00, 100.00)
+	petStayNear(gg_unit_nfro_0524, gg_unit_n00S_0777, 150.00, 150.00)
+	petStayNear(gg_unit_ndog_0521, gg_unit_n00Q_0775, 150.00, 150.00)
+	petStayNear(gg_unit_nrac_0522, gg_unit_n00R_0776, 100.00, 150.00)
+	petStayNear(gg_unit_nrac_0522, gg_unit_h02I_0246, 100.00, 150.00)
 end
 
 function InitTrig_PetsStayNear()
@@ -10001,15 +10009,12 @@ function InitAtkDebugCommand()
 end
 -- Trigger: Spawn Souls
 function Trig_Spawn_SoulsActions()
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING then
-			CreateNUnitsAtLoc(1, FourCC("e000"), ConvertedPlayer(GetForLoopIndexA()), GetRectCenter(gg_rct_WispSpawn), bj_UNIT_FACING)
-			SelectUnitForPlayerSingle(GetLastCreatedUnit(), ConvertedPlayer(GetForLoopIndexA()))
+	local x, y = GetRectCenterX(gg_rct_WispSpawn), GetRectCenterY(gg_rct_WispSpawn)
+	for i = 0, 6 do
+		local p = Player(i)
+		if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING then
+			SelectUnitForPlayerSingle(CreateUnit(p, FourCC("e000"), x, y, bj_UNIT_FACING), p)
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 end
 
@@ -10018,27 +10023,37 @@ function InitTrig_Spawn_Souls()
 	TriggerAddAction(gg_trg_Spawn_Souls, Trig_Spawn_SoulsActions)
 end
 
+local function pickHero(heroType)
+	local soul = GetTriggerUnit()
+	local owner = GetOwningPlayer(soul)
+	local i = GetConvertedPlayerId(owner)
+	local r = gg_rct_HeroSpawn1stVillage
+	RemoveUnit(soul)
+	local hx = GetRandomReal(GetRectMinX(r), GetRectMaxX(r))
+	local hy = GetRandomReal(GetRectMinY(r), GetRectMaxY(r))
+	local hero = CreateUnit(owner, FourCC(heroType), hx, hy, bj_UNIT_FACING)
+	SelectUnitForPlayerSingle(hero, owner)
+	udg_HeroPlayer[i] = hero
+	udg_PetHero[i] = hero
+	SetCameraFieldForPlayer(owner, CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
+	if GetLocalPlayer() == owner then
+		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0)
+	end
+	local pet = CreateUnit(owner, FourCC("U002"), GetRectCenterX(r), GetRectCenterY(r), bj_UNIT_FACING)
+	SetHeroLevelBJ(pet, 5, false)
+	SuspendHeroXP(pet, false)
+	udg_Pet[i] = pet
+	s__Bag_setBagAmount(pet, 2)
+	udg_PetShow[i] = 1
+end
+
 -- Trigger: Pick Human
 function Trig_Pick_HumanConditions()
 	return GetUnitTypeId(GetTriggerUnit()) == FourCC("e000")
 end
 
 function Trig_Pick_HumanActions()
-	RemoveUnit(GetTriggerUnit())
-	CreateNUnitsAtLoc(1, FourCC("H001"), GetOwningPlayer(GetTriggerUnit()), GetRandomLocInRect(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetTriggerUnit()), GetUnitLoc(GetLastCreatedUnit()), 0)
-	CreateNUnitsAtLoc(1, FourCC("U002"), GetOwningPlayer(GetTriggerUnit()), GetRectCenter(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SetHeroLevelBJ(GetLastCreatedUnit(), 5, false)
-	SuspendHeroXPBJ(false, GetLastCreatedUnit())
-	udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_DPet = GetLastCreatedUnit()
-	s__Bag_setBagAmount(udg_DPet, 2)
-	udg_i = s__Bag_getCurrentBag(udg_DPet)
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
+	pickHero("H001")
 end
 
 function InitTrig_Pick_Human()
@@ -10054,21 +10069,7 @@ function Trig_Pick_OrcConditions()
 end
 
 function Trig_Pick_OrcActions()
-	RemoveUnit(GetTriggerUnit())
-	CreateNUnitsAtLoc(1, FourCC("H004"), GetOwningPlayer(GetTriggerUnit()), GetRandomLocInRect(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetTriggerUnit()), GetUnitLoc(GetLastCreatedUnit()), 0)
-	CreateNUnitsAtLoc(1, FourCC("U002"), GetOwningPlayer(GetTriggerUnit()), GetRectCenter(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SetHeroLevelBJ(GetLastCreatedUnit(), 5, false)
-	SuspendHeroXPBJ(false, GetLastCreatedUnit())
-	udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_DPet = GetLastCreatedUnit()
-	s__Bag_setBagAmount(udg_DPet, 2)
-	udg_i = s__Bag_getCurrentBag(udg_DPet)
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
+	pickHero("H004")
 end
 
 function InitTrig_Pick_Orc()
@@ -10084,21 +10085,7 @@ function Trig_Pick_MageElfConditions()
 end
 
 function Trig_Pick_MageElfActions()
-	RemoveUnit(GetTriggerUnit())
-	CreateNUnitsAtLoc(1, FourCC("H00K"), GetOwningPlayer(GetTriggerUnit()), GetRandomLocInRect(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetTriggerUnit()), GetUnitLoc(GetLastCreatedUnit()), 0)
-	CreateNUnitsAtLoc(1, FourCC("U002"), GetOwningPlayer(GetTriggerUnit()), GetRectCenter(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SetHeroLevelBJ(GetLastCreatedUnit(), 5, false)
-	SuspendHeroXPBJ(false, GetLastCreatedUnit())
-	udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_DPet = GetLastCreatedUnit()
-	s__Bag_setBagAmount(udg_DPet, 2)
-	udg_i = s__Bag_getCurrentBag(udg_DPet)
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
+	pickHero("H00K")
 end
 
 function InitTrig_Pick_MageElf()
@@ -10114,21 +10101,7 @@ function Trig_Pick_ElfConditions()
 end
 
 function Trig_Pick_ElfActions()
-	RemoveUnit(GetTriggerUnit())
-	CreateNUnitsAtLoc(1, FourCC("H002"), GetOwningPlayer(GetTriggerUnit()), GetRandomLocInRect(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetTriggerUnit()), GetUnitLoc(GetLastCreatedUnit()), 0)
-	CreateNUnitsAtLoc(1, FourCC("U002"), GetOwningPlayer(GetTriggerUnit()), GetRectCenter(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SetHeroLevelBJ(GetLastCreatedUnit(), 5, false)
-	SuspendHeroXPBJ(false, GetLastCreatedUnit())
-	udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_DPet = GetLastCreatedUnit()
-	s__Bag_setBagAmount(udg_DPet, 2)
-	udg_i = s__Bag_getCurrentBag(udg_DPet)
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
+	pickHero("H002")
 end
 
 function InitTrig_Pick_Elf()
@@ -10630,17 +10603,20 @@ function Trig_RespawnConditions()
 end
 
 function Trig_RespawnActions()
-	StartTimerBJ(udg_ReviveHeroSeconds[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))], false, 10.00)
-	CreateTimerDialogBJ(GetLastCreatedTimerBJ(), GetPlayerName(GetOwningPlayer(GetDyingUnit())))
-	udg_DeathTimer[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))] = GetLastCreatedTimerDialogBJ()
-	TimerDialogDisplayForPlayerBJ(true, udg_DeathTimer[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))], GetOwningPlayer(GetDyingUnit()))
+	local hero = GetDyingUnit()
+	local owner = GetOwningPlayer(hero)
+	local i = GetConvertedPlayerId(owner)
+	StartTimerBJ(udg_ReviveHeroSeconds[i], false, 10.00)
+	udg_DeathTimer[i] = CreateTimerDialogBJ(GetLastCreatedTimerBJ(), GetPlayerName(owner))
+	TimerDialogDisplayForPlayerBJ(true, udg_DeathTimer[i], owner)
 	TriggerSleepAction(10.00)
-	DestroyTimerDialog(udg_DeathTimer[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))])
-	ReviveHeroLoc(GetDyingUnit(), GetRectCenter(gg_rct_HeroSpawn1stVillage), true)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetDyingUnit()), GetUnitLoc(GetDyingUnit()), 1.00)
-	SelectUnitForPlayerSingle(GetDyingUnit(), GetOwningPlayer(GetDyingUnit()))
-	AddSpecialEffectTargetUnitBJ("origin", GetDyingUnit(), "Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	DestroyTimerDialog(udg_DeathTimer[i])
+	ReviveHero(hero, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage), true)
+	if GetLocalPlayer() == owner then
+		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 1.00)
+	end
+	SelectUnitForPlayerSingle(hero, owner)
+	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl", hero, "origin"))
 end
 
 function InitTrig_Respawn()
@@ -10651,63 +10627,70 @@ function InitTrig_Respawn()
 end
 -- Trigger: PetToggleShow
 --
--- PetShow 
+-- PetShow
 -- 0 - hidden
 -- 1 - follow
 -- 2 - cooldown
+local PET_BLINK_TARGET = "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl"
+local PET_BLINK_CASTER = "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl"
+
+local function petBlinkTo(pet, x, y)
+	DestroyEffect(AddSpecialEffect(PET_BLINK_TARGET, GetUnitX(pet), GetUnitY(pet)))
+	SetUnitPosition(pet, x, y)
+	DestroyEffect(AddSpecialEffectTarget(PET_BLINK_CASTER, pet, "chest"))
+end
+
+local function petBlinkToRect(pet, r)
+	local x = GetRandomReal(GetRectMinX(r), GetRectMaxX(r))
+	local y = GetRandomReal(GetRectMinY(r), GetRectMaxY(r))
+	petBlinkTo(pet, x, y)
+end
+
 function Trig_PetToggleShowConditions()
 	return (IsUnitAliveBJ(udg_PetHero[GetConvertedPlayerId(GetTriggerPlayer())]) == true) and (udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] ~= 2)
 end
 
 function Trig_PetToggleShowActions()
-	if udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] == 0 then
-		udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] = 2
-		AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-		DestroyEffect(bj_lastCreatedEffect)
-		SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())], GetUnitLoc(udg_PetHero[GetConvertedPlayerId(GetTriggerPlayer())]))
-		AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-		DestroyEffect(bj_lastCreatedEffect)
+	local i = GetConvertedPlayerId(GetTriggerPlayer())
+	local pet = udg_Pet[i]
+	if udg_PetShow[i] == 0 then
+		udg_PetShow[i] = 2
+		local hero = udg_PetHero[i]
+		petBlinkTo(pet, GetUnitX(hero), GetUnitY(hero))
 		TriggerSleepAction(2)
-		udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] = 1
-	else
-		if udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] == 1 then
-			udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] = 2
-			AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-			DestroyEffect(bj_lastCreatedEffect)
-			SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())], GetRandomLocInRect(gg_rct________________098))
-			AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetTriggerPlayer())], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-			DestroyEffect(bj_lastCreatedEffect)
-			TriggerSleepAction(2)
-			udg_PetShow[GetConvertedPlayerId(GetTriggerPlayer())] = 0
-		end
+		udg_PetShow[i] = 1
+	elseif udg_PetShow[i] == 1 then
+		udg_PetShow[i] = 2
+		petBlinkToRect(pet, gg_rct________________098)
+		TriggerSleepAction(2)
+		udg_PetShow[i] = 0
 	end
 end
 
 function InitTrig_PetToggleShow()
 	gg_trg_PetToggleShow = CreateTrigger()
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(0))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(1))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(2))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(3))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(4))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(5))
-	TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(6))
+	for i = 0, 6 do
+		TriggerRegisterPlayerEventEndCinematic(gg_trg_PetToggleShow, Player(i))
+	end
 	TriggerAddCondition(gg_trg_PetToggleShow, Condition(Trig_PetToggleShowConditions))
 	TriggerAddAction(gg_trg_PetToggleShow, Trig_PetToggleShowActions)
 end
 
+local function petDistance(i)
+	local hero, pet = udg_PetHero[i], udg_Pet[i]
+	local dx, dy = GetUnitX(hero) - GetUnitX(pet), GetUnitY(hero) - GetUnitY(pet)
+	return SquareRoot(dx * dx + dy * dy)
+end
+
 -- Trigger: PetTPNear
 function Trig_PetTPNearActions()
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if (DistanceBetweenPoints(GetUnitLoc(udg_PetHero[GetForLoopIndexA()]), GetUnitLoc(udg_Pet[GetForLoopIndexA()])) >= 650.00) and (udg_PetShow[GetForLoopIndexA()] == 1) then
-			AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetForLoopIndexA()]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-			SetUnitPositionLoc(udg_Pet[GetForLoopIndexA()], GetRandomLocInRect(RectFromCenterSizeBJ(GetUnitLoc(udg_PetHero[GetForLoopIndexA()]), 150.00, 150.00)))
-			AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetForLoopIndexA()], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
+	for i = 1, 7 do
+		if petDistance(i) >= 650.00 and udg_PetShow[i] == 1 then
+			local hero = udg_PetHero[i]
+			local x = GetRandomReal(GetUnitX(hero) - 75.00, GetUnitX(hero) + 75.00)
+			local y = GetRandomReal(GetUnitY(hero) - 75.00, GetUnitY(hero) + 75.00)
+			petBlinkTo(udg_Pet[i], x, y)
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 end
 
@@ -10719,14 +10702,10 @@ end
 
 -- Trigger: PetFollow
 function Trig_PetFollowActions()
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if (DistanceBetweenPoints(GetUnitLoc(udg_PetHero[GetForLoopIndexA()]), GetUnitLoc(udg_Pet[GetForLoopIndexA()])) >= 300.00) and (udg_PetShow[GetForLoopIndexA()] == 1) then
-			IssueTargetOrderById(udg_Pet[GetForLoopIndexA()], 851990, udg_PetHero[GetForLoopIndexA()])
+	for i = 1, 7 do
+		if petDistance(i) >= 300.00 and udg_PetShow[i] == 1 then
+			IssueTargetOrderById(udg_Pet[i], 851990, udg_PetHero[i])
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 end
 
@@ -10736,23 +10715,20 @@ function InitTrig_PetFollow()
 	TriggerAddAction(gg_trg_PetFollow, Trig_PetFollowActions)
 end
 
+local function petRunAway(owner, message)
+	local i = GetConvertedPlayerId(owner)
+	DisplayTextToPlayer(owner, 0, 0, message)
+	udg_PetShow[i] = 0
+	petBlinkToRect(udg_Pet[i], gg_rct________________098)
+end
+
 -- Trigger: PetAfraidAttack
 function Trig_PetAfraidAttackConditions()
 	return ((GetOwningPlayer(GetAttacker()) == Player(PLAYER_NEUTRAL_AGGRESSIVE)) and (GetOwningPlayer(GetAttackedUnitBJ()) == GetOwningPlayer(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))]))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))] == 1)
 end
 
-function Trig_PetAfraidAttackFunc001001001()
-	return GetFilterPlayer() == GetOwningPlayer(GetAttackedUnitBJ())
-end
-
 function Trig_PetAfraidAttackActions()
-	DisplayTextToForce(YDWEGetPlayersMatchingNull(Condition(Trig_PetAfraidAttackFunc001001001)), "TRIGSTR_4413")
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))] = 0
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))], GetRandomLocInRect(gg_rct________________098))
-	AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttackedUnitBJ()))], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	petRunAway(GetOwningPlayer(GetAttackedUnitBJ()), "TRIGSTR_4413")
 end
 
 function InitTrig_PetAfraidAttack()
@@ -10767,18 +10743,8 @@ function Trig_PetAfraidAttacedConditions()
 	return ((GetOwningPlayer(GetAttackedUnitBJ()) == Player(PLAYER_NEUTRAL_AGGRESSIVE)) and (GetOwningPlayer(GetAttacker()) == GetOwningPlayer(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))]))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))] == 1)
 end
 
-function Trig_PetAfraidAttacedFunc001001001()
-	return GetFilterPlayer() == GetOwningPlayer(GetAttacker())
-end
-
 function Trig_PetAfraidAttacedActions()
-	DisplayTextToForce(YDWEGetPlayersMatchingNull(Condition(Trig_PetAfraidAttacedFunc001001001)), "TRIGSTR_4843")
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))] = 0
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))], GetRandomLocInRect(gg_rct________________098))
-	AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetAttacker()))], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	petRunAway(GetOwningPlayer(GetAttacker()), "TRIGSTR_4843")
 end
 
 function InitTrig_PetAfraidAttaced()
@@ -10793,18 +10759,8 @@ function Trig_PetAfraidCastConditions()
 	return ((GetSpellAbilityUnit() == udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))]) and (GetOwningPlayer(GetSpellTargetUnit()) == Player(PLAYER_NEUTRAL_AGGRESSIVE))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))] == 1)
 end
 
-function Trig_PetAfraidCastFunc001001001()
-	return GetFilterPlayer() == GetOwningPlayer(GetSpellAbilityUnit())
-end
-
 function Trig_PetAfraidCastActions()
-	DisplayTextToForce(YDWEGetPlayersMatchingNull(Condition(Trig_PetAfraidCastFunc001001001)), "TRIGSTR_4414")
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))] = 0
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))], GetRandomLocInRect(gg_rct________________098))
-	AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	petRunAway(GetOwningPlayer(GetSpellAbilityUnit()), "TRIGSTR_4414")
 end
 
 function InitTrig_PetAfraidCast()
@@ -10816,15 +10772,11 @@ end
 
 -- Trigger: PetSyncHP
 function Trig_PetSyncHPActions()
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if R2I(GetUnitLifePercent(udg_PetHero[GetForLoopIndexA()])) >= 5 then
-			SetUnitLifePercentBJ(udg_Pet[GetForLoopIndexA()], GetUnitLifePercent(udg_PetHero[GetForLoopIndexA()]))
-			SetUnitManaPercentBJ(udg_Pet[GetForLoopIndexA()], GetUnitManaPercent(udg_PetHero[GetForLoopIndexA()]))
+	for i = 1, 7 do
+		if R2I(GetUnitLifePercent(udg_PetHero[i])) >= 5 then
+			SetUnitLifePercentBJ(udg_Pet[i], GetUnitLifePercent(udg_PetHero[i]))
+			SetUnitManaPercentBJ(udg_Pet[i], GetUnitManaPercent(udg_PetHero[i]))
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 end
 
@@ -10840,14 +10792,14 @@ function Trig_PetPotionsConditions()
 end
 
 function Trig_PetPotionsActions()
-	if GetItemTypeId(GetManipulatedItem()) == FourCC("I017") then
-		SetUnitLifeBJ(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))], GetUnitStateSwap(UNIT_STATE_LIFE, udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]) + 150.00)
-		AddSpecialEffectTargetUnitBJ("chest", udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))], "Abilities\\Spells\\Human\\Heal\\HealTarget.mdl")
-	else
-		if GetItemTypeId(GetManipulatedItem()) == FourCC("I018") then
-			SetUnitManaBJ(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))], GetUnitStateSwap(UNIT_STATE_MANA, udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]) + 50.00)
-			AddSpecialEffectTargetUnitBJ("chest", udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))], "Abilities\\Spells\\Items\\AIma\\AImaTarget.mdl")
-		end
+	local hero = udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]
+	local itemId = GetItemTypeId(GetManipulatedItem())
+	if itemId == FourCC("I017") then
+		SetUnitState(hero, UNIT_STATE_LIFE, GetUnitState(hero, UNIT_STATE_LIFE) + 150.00)
+		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", hero, "chest"))
+	elseif itemId == FourCC("I018") then
+		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MANA) + 50.00)
+		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Items\\AIma\\AImaTarget.mdl", hero, "chest"))
 	end
 end
 
@@ -10863,20 +10815,8 @@ function Trig_PetTPTownConditions()
 	return GetSpellAbilityId() == FourCC("A04X")
 end
 
-function Trig_PetTPTownFunc001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_PetTPTownFunc001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT2T1))
-	DestroyEffect(bj_lastCreatedEffect)
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
 function Trig_PetTPTownActions()
-	ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetOwningPlayer(GetTriggerUnit()), Condition(Trig_PetTPTownFunc001001002)), Trig_PetTPTownFunc001A)
+	TeleportPlayerHeroes(GetOwningPlayer(GetTriggerUnit()), gg_rct_TeleportT2T1)
 end
 
 function InitTrig_PetTPTown()
@@ -10892,9 +10832,11 @@ function Trig_PetLevelConditions()
 end
 
 function Trig_PetLevelActions()
-	SuspendHeroXPBJ(true, udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))])
-	SetHeroLevelBJ(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetLevelingUnit()))], GetHeroLevel(udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetLevelingUnit()))]) + 5, false)
-	SuspendHeroXPBJ(false, udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))])
+	local hero = GetLevelingUnit()
+	local pet = udg_Pet[GetConvertedPlayerId(GetOwningPlayer(hero))]
+	SuspendHeroXP(pet, true)
+	SetHeroLevelBJ(pet, GetHeroLevel(hero) + 5, false)
+	SuspendHeroXP(pet, false)
 end
 
 function InitTrig_PetLevel()
@@ -10910,12 +10852,9 @@ function Trig_PetHeroDeadConditions()
 end
 
 function Trig_PetHeroDeadActions()
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))] = 0
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))]), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	SetUnitPositionLoc(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))], GetRandomLocInRect(gg_rct________________110))
-	AddSpecialEffectTargetUnitBJ("chest", udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))], "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	local i = GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))
+	udg_PetShow[i] = 0
+	petBlinkToRect(udg_Pet[i], gg_rct________________110)
 end
 
 function InitTrig_PetHeroDead()
@@ -11177,6 +11116,38 @@ Spells.register("A00T", function(caster, target, level)
 	local base = GetHeroInt(caster, true) * (0.50 + 0.50 * level) + 50.00 + 50.00 * level
 	Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
 end)
+do
+	local playerForces = {}
+
+	function QuestPlayerForce(p)
+		local id = GetPlayerId(p)
+		if playerForces[id] == nil then
+			playerForces[id] = CreateForce()
+			ForceAddPlayer(playerForces[id], p)
+		end
+		return playerForces[id]
+	end
+end
+
+local function withAlliesOf(p, action)
+	local allies = CreateForce()
+	ForceEnumAllies(allies, p, nil)
+	action(allies)
+	DestroyForce(allies)
+end
+
+function QuestMessageAllies(p, messageType, message)
+	withAlliesOf(p, function(allies)
+		QuestMessageBJ(allies, messageType, message)
+	end)
+end
+
+function DisplayTextToAllies(p, message)
+	withAlliesOf(p, function(allies)
+		DisplayTextToForce(allies, message)
+	end)
+end
+
 -- Trigger: Setup System
 --
 -- By: Felipe Gormadoc
@@ -11536,8 +11507,8 @@ function Trig_Quest_1_wolfActions()
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
 			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4873")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4873")
 		end
 	end
 	if udg_Quest_Part[udg_Quest_Number] == 2 then
@@ -11558,8 +11529,8 @@ function Trig_Quest_1_wolfActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4877")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4877")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -11596,10 +11567,10 @@ function Trig_Quest_2_wolfActions()
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4883")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4883")
 		end
 	end
 	-- COMPLETE QUEST
@@ -11610,7 +11581,7 @@ function Trig_Quest_2_wolfActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -11621,8 +11592,8 @@ function Trig_Quest_2_wolfActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4955")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4955")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -11630,22 +11601,22 @@ function Trig_Quest_2_wolfActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 	end
@@ -11680,10 +11651,10 @@ function Trig_Quest_3_wolfActions()
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4884")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4884")
 		end
 	end
 	-- COMPLETE QUEST
@@ -11698,7 +11669,7 @@ function Trig_Quest_3_wolfActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -11709,8 +11680,8 @@ function Trig_Quest_3_wolfActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4956")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4956")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -11718,22 +11689,22 @@ function Trig_Quest_3_wolfActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 	end
@@ -11770,10 +11741,10 @@ function Trig_Quest_4_beornActions()
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4894")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4894")
 		end
 	end
 	-- COMPLETE QUEST
@@ -11785,7 +11756,7 @@ function Trig_Quest_4_beornActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -11796,8 +11767,8 @@ function Trig_Quest_4_beornActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4957")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4957")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -11805,22 +11776,22 @@ function Trig_Quest_4_beornActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 	end
@@ -11839,11 +11810,11 @@ function Trig_Quest_4_beorn_addConditions()
 end
 
 function Trig_Quest_4_beorn_addActions()
-	AddSpecialEffectTargetUnitBJ("chest", GetDyingUnit(), "Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl")
+	DestroyEffect(AddSpecialEffectTarget("Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl", GetDyingUnit(), "chest"))
 	TriggerSleepAction(0.10)
-	AddSpecialEffectTargetUnitBJ("chest", GetDyingUnit(), "Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl")
+	DestroyEffect(AddSpecialEffectTarget("Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl", GetDyingUnit(), "chest"))
 	TriggerSleepAction(0.10)
-	AddSpecialEffectTargetUnitBJ("chest", GetDyingUnit(), "Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl")
+	DestroyEffect(AddSpecialEffectTarget("Objects\\Spawnmodels\\Other\\PandarenBrewmasterBlood\\PandarenBrewmasterBlood.mdl", GetDyingUnit(), "chest"))
 	TriggerSleepAction(0.10)
 end
 
@@ -11872,16 +11843,16 @@ function Trig_Quest_5_beornActions()
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
-			CreateItemLoc(FourCC("I011"), GetUnitLoc(GetTriggerUnit()))
+			CreateItem(FourCC("I011"), GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			-- STATIC
 			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")), udg_Quest_Description[udg_Quest_Number], udg_Quest_Icon[udg_Quest_Number])
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4898")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4898")
 		end
 	end
 	-- COMPLETE QUEST
@@ -11893,7 +11864,7 @@ function Trig_Quest_5_beornActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -11904,8 +11875,8 @@ function Trig_Quest_5_beornActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4958")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4958")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -11913,22 +11884,22 @@ function Trig_Quest_5_beornActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 	end
@@ -11955,7 +11926,8 @@ function Trig_Quest_5_beorn_actionActions()
 	end
 	udg_Kills_Actual[quest] = udg_Kills_Actual[quest] + 1
 	udg_Kills_Message = "|cffffcc00Вы зачаровали|r " .. I2S(udg_Kills_Actual[quest]) .. "/" .. I2S(udg_Kills_Total[quest]) .. " " .. udg_Creep_Name[quest]
-	local allies = YDWEGetPlayersAlliesNull(GetOwningPlayer(caster))
+	local allies = CreateForce()
+	ForceEnumAllies(allies, GetOwningPlayer(caster), nil)
 	DisplayTextToForce(allies, udg_Kills_Message)
 	TriggerSleepAction(2.00)
 	-- Another cast may have completed the quest during the wait.
@@ -11997,8 +11969,8 @@ function Trig_Quest_6_beornActions()
 			-- DYNAMIC
 			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4908")
 			SetUnitAnimation(gg_unit_h01Q_0026, "spell")
-			AddSpecialEffectLocBJ(GetRectCenter(gg_rct_Eidirsgul), "Abilities\\Spells\\Items\\ResourceItems\\ResourceEffectTarget.mdl")
-			CreateItemLoc(FourCC("I02D"), GetRectCenter(gg_rct_Eidirsgul))
+			DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Items\\ResourceItems\\ResourceEffectTarget.mdl", GetRectCenterX(gg_rct_Eidirsgul), GetRectCenterY(gg_rct_Eidirsgul)))
+			CreateItem(FourCC("I02D"), GetRectCenterX(gg_rct_Eidirsgul), GetRectCenterY(gg_rct_Eidirsgul))
 			ResetUnitAnimation(gg_unit_h01Q_0026)
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
@@ -12008,10 +11980,10 @@ function Trig_Quest_6_beornActions()
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4905")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4905")
 		end
 	end
 	-- COMPLETE QUEST
@@ -12027,7 +11999,7 @@ function Trig_Quest_6_beornActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -12038,8 +12010,8 @@ function Trig_Quest_6_beornActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4959")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4959")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -12047,22 +12019,22 @@ function Trig_Quest_6_beornActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 	end
@@ -12102,10 +12074,10 @@ function Trig_Quest_7_AmatistaActions()
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4913")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4913")
 		end
 	end
 	-- COMPLETE QUEST
@@ -12119,7 +12091,7 @@ function Trig_Quest_7_AmatistaActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -12130,8 +12102,8 @@ function Trig_Quest_7_AmatistaActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4960")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4960")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -12139,22 +12111,22 @@ function Trig_Quest_7_AmatistaActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 	end
@@ -12192,10 +12164,10 @@ function Trig_Quest_8_PoisonActions()
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4920")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4920")
 		end
 	end
 	-- COMPLETE QUEST
@@ -12206,7 +12178,7 @@ function Trig_Quest_8_PoisonActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -12217,8 +12189,8 @@ function Trig_Quest_8_PoisonActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4961")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4961")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -12226,22 +12198,22 @@ function Trig_Quest_8_PoisonActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 		-- REPEATABLE
@@ -12291,10 +12263,10 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4929")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4929")
 		end
 	end
 	-- COMPLETE QUEST
@@ -12307,7 +12279,7 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -12318,8 +12290,8 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4962")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4962")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -12327,22 +12299,22 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 	end
@@ -12364,7 +12336,7 @@ function Trig_Quest_9_Noaru_prt_2Actions()
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[91]])
 			AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h009_0164, "war3mapImported\\QuestYellow1.mdx")
 			udg_Q_Mark[udg_Quest_Index[91]] = bj_lastCreatedEffect
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_3928")
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_3928")
 			QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[9]], true)
 			CreateQuestItemBJ(udg_Quest[udg_Quest_Index[9]], "TRIGSTR_3929")
 			udg_Quest_Req[udg_Quest_Index[9]] = GetLastCreatedQuestItemBJ()
@@ -12388,7 +12360,7 @@ function Trig_Quest_9_Noaru_prt_3Actions()
 			udg_Quest_Part[udg_Quest_Index[9]] = 3
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[91]])
 			QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[9]], true)
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_3930")
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_3930")
 			CreateQuestItemBJ(udg_Quest[udg_Quest_Index[9]], "TRIGSTR_3931")
 			udg_Quest_Req[udg_Quest_Index[9]] = GetLastCreatedQuestItemBJ()
 			udg_Type_Creeps[udg_Quest_Index[9]] = FourCC("n008")
@@ -12428,10 +12400,10 @@ function Trig_Quest_10_Sovuhi_EnergyActions()
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4940")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4940")
 		end
 	end
 	-- COMPLETE QUEST
@@ -12442,7 +12414,7 @@ function Trig_Quest_10_Sovuhi_EnergyActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -12453,8 +12425,8 @@ function Trig_Quest_10_Sovuhi_EnergyActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4963")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4963")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -12462,22 +12434,22 @@ function Trig_Quest_10_Sovuhi_EnergyActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 		-- REPEATABLE
@@ -12522,10 +12494,10 @@ function Trig_Quest_11_Sovuhi_RageActions()
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
 			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
 			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
-			QuestMessageBJ(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(YDWEGetForceOfPlayerNull(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4946")
+			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4946")
 		end
 	end
 	-- COMPLETE QUEST
@@ -12536,7 +12508,7 @@ function Trig_Quest_11_Sovuhi_RageActions()
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
+		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
@@ -12547,8 +12519,8 @@ function Trig_Quest_11_Sovuhi_RageActions()
 				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
-				QuestMessageBJ(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(YDWEGetForceOfPlayerNull(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4964")
+				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4964")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -12556,22 +12528,22 @@ function Trig_Quest_11_Sovuhi_RageActions()
 		if GetRandomInt(1, 100) <= 70 then
 			udg_TempInt = GetRandomInt(1, 6)
 			if udg_TempInt == 1 then
-				CreateItemLoc(udg_Reward_Item1[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 2 then
-				CreateItemLoc(udg_Reward_Item2[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 3 then
-				CreateItemLoc(udg_Reward_Item3[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 4 then
-				CreateItemLoc(udg_Reward_Item4[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 5 then
-				CreateItemLoc(udg_Reward_Item5[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 			if udg_TempInt == 6 then
-				CreateItemLoc(udg_Reward_Item6[udg_Quest_Number], GetUnitLoc(GetTriggerUnit()))
+				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
 			end
 		end
 		-- REPEATABLE
@@ -12601,12 +12573,12 @@ function Trig_Quest_onKillActions()
 			if (udg_Quest_Part[udg_Quest_Index[GetForLoopIndexA()]] >= 1) and (udg_Kills_Actual[udg_Quest_Index[GetForLoopIndexA()]] < udg_Kills_Total[udg_Quest_Index[GetForLoopIndexA()]]) then
 				udg_Kills_Actual[udg_Quest_Index[GetForLoopIndexA()]] = udg_Kills_Actual[udg_Quest_Index[GetForLoopIndexA()]] + 1
 				udg_Kills_Message = "|cffffcc00You killed|r " .. (I2S(udg_Kills_Actual[udg_Quest_Index[GetForLoopIndexA()]]) .. ("/" .. (I2S(udg_Kills_Total[udg_Quest_Index[GetForLoopIndexA()]]) .. (" " .. udg_Creep_Name[udg_Quest_Index[GetForLoopIndexA()]]))))
-				DisplayTextToForce(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetKillingUnitBJ())), udg_Kills_Message)
+				DisplayTextToAllies(GetOwningPlayer(GetKillingUnitBJ()), udg_Kills_Message)
 				if udg_Kills_Actual[udg_Quest_Index[GetForLoopIndexA()]] == udg_Kills_Total[udg_Quest_Index[GetForLoopIndexA()]] then
 					DestroyEffect(udg_Q_Mark[udg_Quest_Index[GetForLoopIndexA()]])
 					AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[GetForLoopIndexA()]], "war3mapImported\\QuestYellow1.mdx")
 					udg_Q_Mark[udg_Quest_Index[GetForLoopIndexA()]] = bj_lastCreatedEffect
-					QuestMessageBJ(YDWEGetPlayersAlliesNull(GetOwningPlayer(GetKillingUnitBJ())), bj_QUESTMESSAGE_UPDATED, udg_Complete_Quest_Message)
+					QuestMessageAllies(GetOwningPlayer(GetKillingUnitBJ()), bj_QUESTMESSAGE_UPDATED, udg_Complete_Quest_Message)
 					QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[GetForLoopIndexA()]], true)
 					CreateQuestItemBJ(udg_Quest[udg_Quest_Index[GetForLoopIndexA()]], udg_Quest_DescriptionR_End)
 					udg_Quest_Req[udg_Quest_Index[GetForLoopIndexA()]] = GetLastCreatedQuestItemBJ()
@@ -12675,7 +12647,10 @@ function Trig_AzusBuffConditions()
 end
 
 function Trig_AzusBuffActions()
-	if (udg_AzusBuff == true) and (RectContainsUnit(RectFromCenterSizeBJ(GetUnitLoc(gg_unit_h01P_0028), 300.00, 300.00), GetManipulatingUnit()) == true) then
+	local u = GetManipulatingUnit()
+	local dx = GetUnitX(u) - GetUnitX(gg_unit_h01P_0028)
+	local dy = GetUnitY(u) - GetUnitY(gg_unit_h01P_0028)
+	if udg_AzusBuff == true and math.abs(dx) <= 150.00 and math.abs(dy) <= 150.00 then
 		IssueTargetOrder(gg_unit_h01P_0028, "innerfire", GetTriggerUnit())
 	end
 end
@@ -12710,7 +12685,11 @@ end
 
 function Trig_Vulfern1Actions()
 	IssueImmediateOrder(GetAttackedUnitBJ(), "berserk")
-	IssueTargetOrder(GetTriggerUnit(), "attack", GroupPickRandomUnit(YDWEGetUnitsInRangeOfLocMatchingNull(512 * 1.0, GetUnitLoc(GetTriggerUnit()), nil)))
+	local boss = GetTriggerUnit()
+	local g = CreateGroup()
+	GroupEnumUnitsInRange(g, GetUnitX(boss), GetUnitY(boss), 512.00, nil)
+	IssueTargetOrder(boss, "attack", GroupPickRandomUnit(g))
+	DestroyGroup(g)
 end
 
 function InitTrig_Vulfern1()
@@ -12740,7 +12719,7 @@ function Trig_Bernaoz2Conditions()
 	return GetSpellAbilityId() == FourCC("A03P")
 end
 
-BernaozAuraCasts = {}
+local BernaozAuraCasts = {}
 
 function Trig_Bernaoz2Actions()
 	local caster = GetSpellAbilityUnit()
@@ -12841,10 +12820,11 @@ end
 
 -- Trigger: TaroAddsGo
 function Trig_TaroAddsGoActions()
-	CreateNUnitsAtLoc(1, FourCC("n010"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________113), bj_UNIT_FACING)
-	IssuePointOrderByIdLoc(GetLastCreatedUnit(), 851990, GetUnitLoc(gg_unit_n00N_0152))
-	CreateNUnitsAtLoc(1, FourCC("n00Z"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________113), bj_UNIT_FACING)
-	IssuePointOrderByIdLoc(GetLastCreatedUnit(), 851990, GetUnitLoc(gg_unit_n00N_0152))
+	local x, y = GetRectCenterX(gg_rct________________113), GetRectCenterY(gg_rct________________113)
+	for _, addType in ipairs({"n010", "n00Z"}) do
+		local add = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC(addType), x, y, bj_UNIT_FACING)
+		IssuePointOrderById(add, 851990, GetUnitX(gg_unit_n00N_0152), GetUnitY(gg_unit_n00N_0152))
+	end
 end
 
 function InitTrig_TaroAddsGo()
@@ -12866,14 +12846,26 @@ function TaroZulag_ArmPhases(boss)
 	EnableTrigger(gg_trg_TaroZulagStart1)
 	EnableTrigger(gg_trg_TaroZulagStart2)
 end
+local amatistaEggX, amatistaEggY = 0.00, 0.00
+
+local function amatistaForUnitsInArea(action)
+	local g = CreateGroup()
+	GroupEnumUnitsInRect(g, gg_rct_AmatistaArea, nil)
+	ForGroup(g, action)
+	DestroyGroup(g)
+end
+
 -- Trigger: AmatistaInstEnter
 function Trig_AmatistaInstEnterConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetEnteringUnit()) ~= FourCC("U002"))
 end
 
 function Trig_AmatistaInstEnterActions()
-	SetUnitPositionLoc(GetEnteringUnit(), GetRectCenter(gg_rct_AmatistaEntrase))
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), 0)
+	local hero = GetEnteringUnit()
+	SetUnitPosition(hero, GetRectCenterX(gg_rct_AmatistaEntrase), GetRectCenterY(gg_rct_AmatistaEntrase))
+	if GetLocalPlayer() == GetOwningPlayer(hero) then
+		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0)
+	end
 	udg_BossPPL[1] = CountHeroesInArena(gg_rct_AmatistaArea, nil)
 	if udg_BossPhase[1] == 0 then
 		SetUnitLifeBJ(gg_unit_n00E_0787, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n00E_0787))
@@ -12903,7 +12895,7 @@ function Amatista_OnHeroGone(hero)
 	if udg_BossPPL[1] == 0 then
 		DisableTrigger(gg_trg_Amatista_egg_goToLoop)
 		DisableTrigger(gg_trg_Amatista_egg_cameToEggSpawn)
-		SetUnitPositionLoc(gg_unit_n00E_0787, GetRectCenter(gg_rct________________064))
+		SetUnitPosition(gg_unit_n00E_0787, GetRectCenterX(gg_rct________________064), GetRectCenterY(gg_rct________________064))
 		IssueImmediateOrder(gg_unit_n00E_0787, "stop")
 		SetUnitLifeBJ(gg_unit_n00E_0787, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n00E_0787))
 		udg_BossPhase[1] = 0
@@ -12914,9 +12906,12 @@ function Amatista_OnHeroGone(hero)
 		udg_AmatistaGoTo = nil
 		udg_AmatistaLSUnit = nil
 		DestroyEffect(udg_AmatistaEffect[1])
+		udg_AmatistaEffect[1] = nil
+		DestroyEffect(udg_AmatistaEffect[2])
+		udg_AmatistaEffect[2] = nil
 		UnitRemoveBuffsBJ(bj_REMOVEBUFFS_ALL, gg_unit_n00E_0787)
 		SetUnitInvulnerable(gg_unit_n00E_0787, false)
-		ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_AmatistaArea, nil), Trig_AmatistaInst_EVADEFunc003Func015A)
+		amatistaForUnitsInArea(Trig_AmatistaInst_EVADEFunc003Func015A)
 	end
 end
 
@@ -12969,7 +12964,7 @@ end
 function Trig_AmatistaBeginActions()
 	udg_BossPhase[1] = 1
 	ConditionalTriggerExecute(gg_trg_Amatista_egg_runTimer)
-	IssuePointOrderLoc(gg_unit_n00E_0787, "patrol", GetRectCenter(gg_rct_AmatistaEntrase))
+	IssuePointOrder(gg_unit_n00E_0787, "patrol", GetRectCenterX(gg_rct_AmatistaEntrase), GetRectCenterY(gg_rct_AmatistaEntrase))
 end
 
 function InitTrig_AmatistaBegin()
@@ -12994,8 +12989,9 @@ function Trig_AmatistaDeadActions()
 	KillUnit(egg)
 	DisableTrigger(gg_trg_Amatista_egg_died)
 	DestroyEffect(udg_AmatistaEffect[2])
+	udg_AmatistaEffect[2] = nil
 	SetUnitColor(gg_unit_ncp3_0437, PLAYER_COLOR_RED)
-	ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_AmatistaArea, nil), Trig_AmatistaDeadFunc007A)
+	amatistaForUnitsInArea(Trig_AmatistaDeadFunc007A)
 end
 
 function InitTrig_AmatistaDead()
@@ -13011,8 +13007,7 @@ end
 
 function Trig_Amatista_LS_effectActions()
 	SetUnitLifeBJ(GetAttacker(), GetUnitStateSwap(UNIT_STATE_LIFE, GetAttacker()) + 150.00)
-	AddSpecialEffectTargetUnitBJ("chest", GetAttacker(), "Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl", GetAttacker(), "chest"))
 end
 
 function InitTrig_Amatista_LS_effect()
@@ -13030,8 +13025,7 @@ end
 function Trig_Amatista_LS_chanceActions()
 	DisableTrigger(GetTriggeringTrigger())
 	udg_AmatistaLSUnit = GetAttackedUnitBJ()
-	AddSpecialEffectTargetUnitBJ("overhead", udg_AmatistaLSUnit, "Abilities\\Spells\\Other\\Parasite\\ParasiteTarget.mdl")
-	udg_AmatistaEffect[1] = bj_lastCreatedEffect
+	udg_AmatistaEffect[1] = AddSpecialEffectTarget("Abilities\\Spells\\Other\\Parasite\\ParasiteTarget.mdl", udg_AmatistaLSUnit, "overhead")
 	TriggerSleepAction(10.00)
 	TriggerExecute(gg_trg_Amatista_LS_ended)
 end
@@ -13048,6 +13042,7 @@ function Trig_Amatista_LS_endedActions()
 	EnableTrigger(gg_trg_Amatista_LS_chance)
 	udg_AmatistaLSUnit = nil
 	DestroyEffect(udg_AmatistaEffect[1])
+	udg_AmatistaEffect[1] = nil
 end
 
 function InitTrig_Amatista_LS_ended()
@@ -13097,7 +13092,7 @@ function Trig_Amatista_egg_goToLoopConditions()
 end
 
 function Trig_Amatista_egg_goToLoopActions()
-	IssuePointOrderLoc(gg_unit_n00E_0787, "move", GetRectCenter(udg_AmatistaGoTo))
+	IssuePointOrder(gg_unit_n00E_0787, "move", GetRectCenterX(udg_AmatistaGoTo), GetRectCenterY(udg_AmatistaGoTo))
 end
 
 function InitTrig_Amatista_egg_goToLoop()
@@ -13110,7 +13105,7 @@ end
 
 -- Trigger: Amatista_egg_cameToEggSpawn
 function Trig_Amatista_egg_cameToEggSpawnConditions()
-	return (GetEnteringUnit() == gg_unit_n00E_0787) and (RectContainsLoc(udg_AmatistaGoTo, GetUnitLoc(GetTriggerUnit())) == true)
+	return GetEnteringUnit() == gg_unit_n00E_0787 and RectContainsUnit(udg_AmatistaGoTo, GetTriggerUnit())
 end
 
 function Trig_Amatista_egg_cameToEggSpawnActions()
@@ -13124,7 +13119,7 @@ function Trig_Amatista_egg_cameToEggSpawnActions()
 	ConditionalTriggerExecute(gg_trg_Amatista_egg_create)
 	TriggerSleepAction(0.15)
 	EnableTrigger(gg_trg_Amatista_goToCenter)
-	IssuePointOrderLoc(gg_unit_n00E_0787, "move", GetRectCenter(gg_rct_Amatista_center))
+	IssuePointOrder(gg_unit_n00E_0787, "move", GetRectCenterX(gg_rct_Amatista_center), GetRectCenterY(gg_rct_Amatista_center))
 end
 
 function InitTrig_Amatista_egg_cameToEggSpawn()
@@ -13144,13 +13139,13 @@ function Trig_Amatista_egg_createConditions()
 end
 
 function Trig_Amatista_egg_createActions()
-	CreateNUnitsAtLoc(1, FourCC("e002"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(udg_AmatistaGoTo), bj_UNIT_FACING)
-	udg_AmatistaEgg = GetLastCreatedUnit()
-	udg_AmatistaEggSpawn = GetUnitLoc(udg_AmatistaEgg)
+	local x, y = GetRectCenterX(udg_AmatistaGoTo), GetRectCenterY(udg_AmatistaGoTo)
+	udg_AmatistaEgg = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("e002"), x, y, bj_UNIT_FACING)
+	amatistaEggX, amatistaEggY = GetUnitX(udg_AmatistaEgg), GetUnitY(udg_AmatistaEgg)
 	SetUnitLifeBJ(udg_AmatistaEgg, 350.00 + (I2R(udg_BossPPL[1]) * 200.00))
 	ConditionalTriggerExecute(gg_trg_Amatista_egg_spawnSpiders)
-	AddSpecialEffectLocBJ(GetRectCenter(udg_AmatistaGoTo), "Abilities\\Spells\\Undead\\Web\\WebTarget.mdl")
-	udg_AmatistaEffect[2] = bj_lastCreatedEffect
+	DestroyEffect(udg_AmatistaEffect[2])
+	udg_AmatistaEffect[2] = AddSpecialEffect("Abilities\\Spells\\Undead\\Web\\WebTarget.mdl", x, y)
 	EnableTrigger(gg_trg_Amatista_egg_died)
 end
 
@@ -13163,26 +13158,18 @@ end
 -- Trigger: Amatista_egg_spawnSpiders
 function Trig_Amatista_egg_spawnSpidersActions()
 	TriggerSleepAction(GetRandomReal(9.00, 13.00))
-	if (IsUnitAliveBJ(udg_AmatistaEgg) == true) and (udg_BossPhase[1] >= 1) then
-		AddSpecialEffectLocBJ(udg_AmatistaEggSpawn, "Objects\\Spawnmodels\\Undead\\UndeadBlood\\UndeadBloodCryptFiend.mdl")
-		CreateNUnitsAtLoc(1, FourCC("n014"), Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_AmatistaEggSpawn, bj_UNIT_FACING)
-		TriggerSleepAction(1.00)
-		if (IsUnitAliveBJ(udg_AmatistaEgg) == true) and (udg_BossPhase[1] >= 1) then
-			AddSpecialEffectLocBJ(udg_AmatistaEggSpawn, "Objects\\Spawnmodels\\Undead\\UndeadBlood\\UndeadBloodCryptFiend.mdl")
-			CreateNUnitsAtLoc(1, FourCC("n015"), Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_AmatistaEggSpawn, bj_UNIT_FACING)
+	local spiders = {"n014", "n015", "n014", "n015"}
+	for i = 1, #spiders do
+		if i > 1 then
 			TriggerSleepAction(1.00)
-			if (IsUnitAliveBJ(udg_AmatistaEgg) == true) and (udg_BossPhase[1] >= 1) then
-				AddSpecialEffectLocBJ(udg_AmatistaEggSpawn, "Objects\\Spawnmodels\\Undead\\UndeadBlood\\UndeadBloodCryptFiend.mdl")
-				CreateNUnitsAtLoc(1, FourCC("n014"), Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_AmatistaEggSpawn, bj_UNIT_FACING)
-				TriggerSleepAction(1.00)
-				if (IsUnitAliveBJ(udg_AmatistaEgg) == true) and (udg_BossPhase[1] >= 1) then
-					AddSpecialEffectLocBJ(udg_AmatistaEggSpawn, "Objects\\Spawnmodels\\Undead\\UndeadBlood\\UndeadBloodCryptFiend.mdl")
-					CreateNUnitsAtLoc(1, FourCC("n015"), Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_AmatistaEggSpawn, bj_UNIT_FACING)
-					KillUnit(udg_AmatistaEgg)
-				end
-			end
 		end
+		if not IsUnitAliveBJ(udg_AmatistaEgg) or udg_BossPhase[1] < 1 then
+			return
+		end
+		DestroyEffect(AddSpecialEffect("Objects\\Spawnmodels\\Undead\\UndeadBlood\\UndeadBloodCryptFiend.mdl", amatistaEggX, amatistaEggY))
+		CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC(spiders[i]), amatistaEggX, amatistaEggY, bj_UNIT_FACING)
 	end
+	KillUnit(udg_AmatistaEgg)
 end
 
 function InitTrig_Amatista_egg_spawnSpiders()
@@ -13198,6 +13185,7 @@ end
 function Trig_Amatista_egg_diedActions()
 	udg_BossPhase[1] = 1
 	DestroyEffect(udg_AmatistaEffect[2])
+	udg_AmatistaEffect[2] = nil
 	udg_AmatistaEgg = nil
 	udg_AmatistaGoTo = nil
 	IssueTargetOrder(gg_unit_n00E_0787, "attack", GetKillingUnitBJ())
@@ -13225,7 +13213,7 @@ end
 function Trig_Amatista_goToCenterActions()
 	DisableTrigger(GetTriggeringTrigger())
 	UnitRemoveBuffBJ(FourCC("B01A"), gg_unit_n00E_0787)
-	udg_AmatistaShakleGroup = YDWEGetUnitsInRectMatchingNull(gg_rct_AmatistaArea, Condition(Trig_Amatista_goToCenterFunc004002002))
+	GroupEnumUnitsInRect(udg_AmatistaShakleGroup, gg_rct_AmatistaArea, Condition(Trig_Amatista_goToCenterFunc004002002))
 	udg_AmatistaShakleUnit[1] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
 	GroupRemoveUnitSimple(udg_AmatistaShakleUnit[1], udg_AmatistaShakleGroup)
 	IssueTargetOrder(gg_unit_n00E_0787, "ensnare", udg_AmatistaShakleUnit[1])
@@ -13245,18 +13233,14 @@ function Trig_AmatistaShakleConditions()
 end
 
 function Trig_AmatistaShakleActions()
-	udg_AmatistaShakle = udg_BossPPL[1]
-	bj_forLoopAIndex = 2
-	bj_forLoopAIndexEnd = 4
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		CreateNUnitsAtLoc(1, FourCC("h01T"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetUnitLoc(GetSpellAbilityUnit()), bj_UNIT_FACING)
-		udg_DummuUnit = GetLastCreatedUnit()
-		UnitAddAbilityBJ(FourCC("A03Z"), udg_DummuUnit)
-		udg_AmatistaShakleUnit[GetForLoopIndexA()] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
-		IssueTargetOrder(udg_DummuUnit, "ensnare", udg_AmatistaShakleUnit[GetForLoopIndexA()])
-		GroupRemoveUnitSimple(udg_AmatistaShakleUnit[GetForLoopIndexA()], udg_AmatistaShakleGroup)
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	local boss = GetSpellAbilityUnit()
+	for i = 2, 4 do
+		local dummy = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("h01T"), GetUnitX(boss), GetUnitY(boss), bj_UNIT_FACING)
+		UnitApplyTimedLife(dummy, FourCC("BTLF"), 5.00)
+		UnitAddAbility(dummy, FourCC("A03Z"))
+		udg_AmatistaShakleUnit[i] = GroupPickRandomUnit(udg_AmatistaShakleGroup)
+		IssueTargetOrder(dummy, "ensnare", udg_AmatistaShakleUnit[i])
+		GroupRemoveUnit(udg_AmatistaShakleGroup, udg_AmatistaShakleUnit[i])
 	end
 end
 
@@ -13277,20 +13261,24 @@ function Trig_AmatistaPoisonFunc001004001001002()
 end
 
 function Trig_AmatistaPoisonActions()
-	CreateNUnitsAtLoc(1, FourCC("h01T"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetUnitLoc(GroupPickRandomUnit(YDWEGetUnitsInRectMatchingNull(gg_rct_AmatistaArea, Condition(Trig_AmatistaPoisonFunc001004001001002)))), bj_UNIT_FACING)
-	udg_DummuUnit1 = GetLastCreatedUnit()
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_DummuUnit1), "Abilities\\Spells\\Items\\OrbVenom\\OrbVenomSpecialArt.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_DummuUnit1), "Abilities\\Spells\\Other\\AcidBomb\\BottleImpact.mdl")
-	udg_AmatistaEffect[3] = bj_lastCreatedEffect
-	AddSpecialEffectLocBJ(GetUnitLoc(udg_DummuUnit1), "Abilities\\Spells\\Human\\slow\\slowtarget.mdl")
-	udg_AmatistaEffect[4] = bj_lastCreatedEffect
-	UnitAddAbilityBJ(FourCC("A042"), udg_DummuUnit1)
-	IssueImmediateOrder(udg_DummuUnit1, "immolation")
+	local enemies = CreateGroup()
+	GroupEnumUnitsInRect(enemies, gg_rct_AmatistaArea, Condition(Trig_AmatistaPoisonFunc001004001001002))
+	local target = GroupPickRandomUnit(enemies)
+	DestroyGroup(enemies)
+	if target == nil then
+		return
+	end
+	local dummy = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("h01T"), GetUnitX(target), GetUnitY(target), bj_UNIT_FACING)
+	local x, y = GetUnitX(dummy), GetUnitY(dummy)
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Items\\OrbVenom\\OrbVenomSpecialArt.mdl", x, y))
+	local bottle = AddSpecialEffect("Abilities\\Spells\\Other\\AcidBomb\\BottleImpact.mdl", x, y)
+	local slow = AddSpecialEffect("Abilities\\Spells\\Human\\slow\\slowtarget.mdl", x, y)
+	UnitAddAbility(dummy, FourCC("A042"))
+	IssueImmediateOrder(dummy, "immolation")
 	TriggerSleepAction(5.00)
-	RemoveUnit(udg_DummuUnit1)
-	DestroyEffect(udg_AmatistaEffect[3])
-	DestroyEffect(udg_AmatistaEffect[4])
+	RemoveUnit(dummy)
+	DestroyEffect(bottle)
+	DestroyEffect(slow)
 end
 
 function InitTrig_AmatistaPoison()
@@ -13299,14 +13287,35 @@ function InitTrig_AmatistaPoison()
 	TriggerAddCondition(gg_trg_AmatistaPoison, Condition(Trig_AmatistaPoisonConditions))
 	TriggerAddAction(gg_trg_AmatistaPoison, Trig_AmatistaPoisonActions)
 end
+local function sovuhTeleportHero(hero, r, panDuration)
+	SetUnitPosition(hero, GetRectCenterX(r), GetRectCenterY(r))
+	if GetLocalPlayer() == GetOwningPlayer(hero) then
+		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), panDuration)
+	end
+end
+
+local function sovuhForUnitsInArea(action)
+	local g = CreateGroup()
+	GroupEnumUnitsInRect(g, gg_rct_SovuhArea, nil)
+	ForGroup(g, action)
+	DestroyGroup(g)
+end
+
+local function sovuhCreateAt(unitType, r)
+	return CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC(unitType), GetRectCenterX(r), GetRectCenterY(r), bj_UNIT_FACING)
+end
+
+local function sovuhBirdTo(r)
+	IssuePointOrderById(udg_SovuhSova, 851986, GetRectCenterX(r), GetRectCenterY(r))
+end
+
 -- Trigger: SovuhInstEnter
 function Trig_SovuhInstEnterConditions()
 	return (IsUnitType(GetTriggerUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetEnteringUnit()) ~= FourCC("U002"))
 end
 
 function Trig_SovuhInstEnterActions()
-	SetUnitPositionLoc(GetEnteringUnit(), GetRectCenter(gg_rct_SovuhIn))
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetTriggerUnit()), GetUnitLoc(GetEnteringUnit()), 0)
+	sovuhTeleportHero(GetEnteringUnit(), gg_rct_SovuhIn, 0)
 end
 
 function InitTrig_SovuhInstEnter()
@@ -13322,8 +13331,7 @@ function Trig_SovuhInstLeaveConditions()
 end
 
 function Trig_SovuhInstLeaveActions()
-	SetUnitPositionLoc(GetEnteringUnit(), GetRectCenter(gg_rct_HeroSpawn1stVillage))
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), 0)
+	sovuhTeleportHero(GetEnteringUnit(), gg_rct_HeroSpawn1stVillage, 0)
 end
 
 function InitTrig_SovuhInstLeave()
@@ -13339,8 +13347,7 @@ function Trig_SovuhEnterConditions()
 end
 
 function Trig_SovuhEnterActions()
-	SetUnitPositionLoc(GetEnteringUnit(), GetRectCenter(gg_rct________________097))
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnteringUnit()), GetUnitLoc(GetEnteringUnit()), 0.20)
+	sovuhTeleportHero(GetEnteringUnit(), gg_rct________________097, 0.20)
 	udg_BossPPL[2] = CountHeroesInArena(gg_rct_SovuhArea, nil)
 	if udg_BossPhase[2] == 0 then
 		SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n008_0180))
@@ -13370,7 +13377,7 @@ function Noaru_OnHeroGone(hero)
 	if udg_BossPPL[2] == 0 then
 		SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_LIFE, gg_unit_n008_0180))
 		SetUnitManaBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_MAX_MANA, gg_unit_n008_0180))
-		SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct_SovuhResp))
+		SetUnitPosition(gg_unit_n008_0180, GetRectCenterX(gg_rct_SovuhResp), GetRectCenterY(gg_rct_SovuhResp))
 		udg_BossPhase[2] = 0
 		udg_SovuhCount = 0
 		DisableTrigger(gg_trg_SovuhSkillsSovaLoop)
@@ -13384,8 +13391,8 @@ function Noaru_OnHeroGone(hero)
 		UnitRemoveBuffsBJ(bj_REMOVEBUFFS_ALL, gg_unit_n008_0180)
 		SetUnitInvulnerable(gg_unit_n008_0180, false)
 		IssueImmediateOrder(gg_unit_n008_0180, "stop")
-		UnitRemoveAbilityBJ(FourCC("A02T"), gg_unit_n008_0180)
-		ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_SovuhArea, nil), Trig_Sovuh_EVADEFunc003Func016A)
+		UnitRemoveAbility(gg_unit_n008_0180, FourCC("A02T"))
+		sovuhForUnitsInArea(Trig_Sovuh_EVADEFunc003Func016A)
 	end
 end
 
@@ -13437,7 +13444,7 @@ end
 
 function Trig_SovuhBeginActions()
 	udg_BossPhase[2] = 1
-	IssuePointOrderLoc(gg_unit_n008_0180, "patrol", GetRectCenter(gg_rct________________097))
+	IssuePointOrder(gg_unit_n008_0180, "patrol", GetRectCenterX(gg_rct________________097), GetRectCenterY(gg_rct________________097))
 	EnableTrigger(gg_trg_SovuhSkillsTPLoop)
 	EnableTrigger(gg_trg_SovuhSkillsSovaLoop)
 end
@@ -13467,7 +13474,7 @@ function Trig_SovuhDeadActions()
 	udg_BossPhase[2] = 4
 	KillUnit(udg_SovuhSova)
 	SetUnitColor(gg_unit_ncp3_0325, PLAYER_COLOR_RED)
-	ForGroupBJ(YDWEGetUnitsInRectMatchingNull(gg_rct_SovuhArea, nil), Trig_SovuhDeadFunc008A)
+	sovuhForUnitsInArea(Trig_SovuhDeadFunc008A)
 end
 
 function InitTrig_SovuhDead()
@@ -13495,49 +13502,24 @@ function Trig_SovuhSkillsTPConditions()
 end
 
 function Trig_SovuhSkillsTPActions()
-	udg_SovuhPoint = GetUnitLoc(gg_unit_n008_0180)
-	SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________110))
-	AddSpecialEffectLocBJ(udg_SovuhPoint, "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	local boss = gg_unit_n008_0180
+	local x, y = GetUnitX(boss), GetUnitY(boss)
+	SetUnitPosition(boss, GetRectCenterX(gg_rct________________110), GetRectCenterY(gg_rct________________110))
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl", x, y))
 	TriggerSleepAction(0.50)
 	if udg_BossPhase[2] < 1 or udg_BossPhase[2] > 3 then
 		return
 	end
-	CreateNUnitsAtLoc(1, FourCC("n00X"), Player(PLAYER_NEUTRAL_AGGRESSIVE), udg_SovuhPoint, bj_UNIT_FACING)
+	CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("n00X"), x, y, bj_UNIT_FACING)
 	udg_RandomNumber = GetRandomInt(1, 5)
 	TriggerSleepAction(1.00)
 	if udg_BossPhase[2] < 1 or udg_BossPhase[2] > 3 then
 		return
 	end
-	if udg_RandomNumber == 1 then
-		SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________091))
-		AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________091), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-		DestroyEffect(bj_lastCreatedEffect)
-	else
-		if udg_RandomNumber == 2 then
-			SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________092))
-			AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________092), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-			DestroyEffect(bj_lastCreatedEffect)
-		else
-			if udg_RandomNumber == 3 then
-				SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________093))
-				AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________093), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-				DestroyEffect(bj_lastCreatedEffect)
-			else
-				if udg_RandomNumber == 4 then
-					SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________094))
-					AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________094), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-					DestroyEffect(bj_lastCreatedEffect)
-				else
-					if udg_RandomNumber == 5 then
-						SetUnitPositionLoc(gg_unit_n008_0180, GetRectCenter(gg_rct________________095))
-						AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________095), "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl")
-						DestroyEffect(bj_lastCreatedEffect)
-					end
-				end
-			end
-		end
-	end
+	local corner = ({gg_rct________________091, gg_rct________________092, gg_rct________________093, gg_rct________________094, gg_rct________________095})[udg_RandomNumber]
+	local cx, cy = GetRectCenterX(corner), GetRectCenterY(corner)
+	SetUnitPosition(boss, cx, cy)
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl", cx, cy))
 end
 
 function InitTrig_SovuhSkillsTP()
@@ -13552,12 +13534,13 @@ function Trig_SovuhSkillsSovaLoopConditions()
 end
 
 function Trig_SovuhSkillsSovaLoopActions()
-	CreateNUnitsAtLoc(1, FourCC("n00L"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRandomLocInRect(gg_rct________________096), bj_UNIT_FACING)
-	udg_SovuhSova = GetLastCreatedUnit()
+	local r = gg_rct________________096
+	local x = GetRandomReal(GetRectMinX(r), GetRectMaxX(r))
+	local y = GetRandomReal(GetRectMinY(r), GetRectMaxY(r))
+	udg_SovuhSova = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("n00L"), x, y, bj_UNIT_FACING)
 	SetUnitLifeBJ(udg_SovuhSova, 400.00 + (I2R(udg_BossPPL[2]) * 200.00))
-	AddSpecialEffectTargetUnitBJ("origin", GetLastCreatedUnit(), "Abilities\\Spells\\NightElf\\Taunt\\TauntCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	IssuePointOrderByIdLoc(GetLastCreatedUnit(), 851986, GetRectCenter(gg_rct________________091))
+	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\NightElf\\Taunt\\TauntCaster.mdl", udg_SovuhSova, "origin"))
+	sovuhBirdTo(gg_rct________________091)
 end
 
 function InitTrig_SovuhSkillsSovaLoop()
@@ -13574,7 +13557,7 @@ function Trig_SovuhSkillsSova1Conditions()
 end
 
 function Trig_SovuhSkillsSova1Actions()
-	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________092))
+	sovuhBirdTo(gg_rct________________092)
 	EnableTrigger(gg_trg_SovuhSkillsSovaEnd)
 end
 
@@ -13591,7 +13574,7 @@ function Trig_SovuhSkillsSova2Conditions()
 end
 
 function Trig_SovuhSkillsSova2Actions()
-	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________093))
+	sovuhBirdTo(gg_rct________________093)
 end
 
 function InitTrig_SovuhSkillsSova2()
@@ -13607,7 +13590,7 @@ function Trig_SovuhSkillsSova3Conditions()
 end
 
 function Trig_SovuhSkillsSova3Actions()
-	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________094))
+	sovuhBirdTo(gg_rct________________094)
 end
 
 function InitTrig_SovuhSkillsSova3()
@@ -13623,7 +13606,7 @@ function Trig_SovuhSkillsSova4Conditions()
 end
 
 function Trig_SovuhSkillsSova4Actions()
-	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________095))
+	sovuhBirdTo(gg_rct________________095)
 end
 
 function InitTrig_SovuhSkillsSova4()
@@ -13639,7 +13622,7 @@ function Trig_SovuhSkillsSova5Conditions()
 end
 
 function Trig_SovuhSkillsSova5Actions()
-	IssuePointOrderByIdLoc(udg_SovuhSova, 851986, GetRectCenter(gg_rct________________096))
+	sovuhBirdTo(gg_rct________________096)
 end
 
 function InitTrig_SovuhSkillsSova5()
@@ -13674,17 +13657,15 @@ end
 function Trig_SovuhSkillsSovaCreateActions()
 	DisableTrigger(GetTriggeringTrigger())
 	DisableTrigger(gg_trg_SovuhSkillsSovaEnd)
-	AddSpecialEffectTargetUnitBJ("chest", udg_SovuhSova, "Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl")
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl", GetUnitX(udg_SovuhSova), GetUnitY(udg_SovuhSova)))
 	RemoveUnit(udg_SovuhSova)
-	AddSpecialEffectTargetUnitBJ("chest", gg_unit_n008_0180, "Abilities\\Spells\\Human\\Avatar\\AvatarCaster.mdl")
+	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Avatar\\AvatarCaster.mdl", gg_unit_n008_0180, "chest"))
 	SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_LIFE, gg_unit_n008_0180) + 500.00)
 	udg_RandomNumber = GetRandomInt(1, 2)
 	if udg_RandomNumber == 1 then
-		CreateNUnitsAtLoc(1, FourCC("n00W"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________096), bj_UNIT_FACING)
-		AddSpecialEffectTargetUnitBJ("chest", GetLastCreatedUnit(), "Abilities\\Spells\\Demon\\DemonBoltImpact\\DemonBoltImpact.mdl")
+		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Demon\\DemonBoltImpact\\DemonBoltImpact.mdl", sovuhCreateAt("n00W", gg_rct________________096), "chest"))
 	else
-		CreateNUnitsAtLoc(1, FourCC("n00Y"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________096), bj_UNIT_FACING)
-		AddSpecialEffectTargetUnitBJ("chest", GetLastCreatedUnit(), "Abilities\\Spells\\Items\\AIlb\\AIlbSpecialArt.mdl")
+		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Items\\AIlb\\AIlbSpecialArt.mdl", sovuhCreateAt("n00Y", gg_rct________________096), "chest"))
 	end
 end
 
@@ -13701,8 +13682,7 @@ end
 
 function Trig_SovuhSkillsSovaKillActions()
 	SetUnitLifeBJ(gg_unit_n008_0180, GetUnitStateSwap(UNIT_STATE_LIFE, gg_unit_n008_0180) - 150.00)
-	AddSpecialEffectTargetUnitBJ("chest", gg_unit_n008_0180, "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl", gg_unit_n008_0180, "chest"))
 	DisableTrigger(gg_trg_SovuhSkillsSovaEnd)
 end
 
@@ -13715,60 +13695,33 @@ end
 
 -- Trigger: SovuhSkillsUltimate
 function Trig_SovuhSkillsUltimateActions()
+	local boss = gg_unit_n008_0180
+	local cx, cy = GetRectCenterX(gg_rct________________096), GetRectCenterY(gg_rct________________096)
 	DisableTrigger(GetTriggeringTrigger())
 	DisableTrigger(gg_trg_SovuhSkillsTPLoop)
-	SetUnitPositionLocFacingBJ(gg_unit_n008_0180, GetRectCenter(gg_rct________________096), bj_UNIT_FACING)
-	AddSpecialEffectLocBJ(GetRectCenter(gg_rct________________096), "Abilities\\Spells\\Human\\ThunderClap\\ThunderClapCaster.mdl")
-	CreateNUnitsAtLoc(1, FourCC("h01T"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________096), bj_UNIT_FACING)
-	UnitAddAbilityBJ(FourCC("AHbn"), GetLastCreatedUnit())
-	IssueTargetOrderById(GetLastCreatedUnit(), 852486, gg_unit_n008_0180)
-	RemoveUnit(GetLastCreatedUnit())
-	SetUnitInvulnerable(gg_unit_n008_0180, true)
-	UnitAddAbilityBJ(FourCC("A02T"), gg_unit_n008_0180)
+	SetUnitPosition(boss, cx, cy)
+	SetUnitFacing(boss, bj_UNIT_FACING)
+	DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\ThunderClap\\ThunderClapCaster.mdl", cx, cy))
+	local dummy = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("h01T"), cx, cy, bj_UNIT_FACING)
+	UnitAddAbility(dummy, FourCC("AHbn"))
+	IssueTargetOrderById(dummy, 852486, boss)
+	RemoveUnit(dummy)
+	SetUnitInvulnerable(boss, true)
+	UnitAddAbility(boss, FourCC("A02T"))
 	IssueImmediateOrder(GetTriggerUnit(), "starfall")
 	udg_SovuhCount = 0
 	EnableTrigger(gg_trg_SovuhSkillsUltimate1)
 	udg_RandomNumber = GetRandomInt(1, 2)
-	if udg_PlayerNumber == 1 then
-		if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-			CreateNUnitsAtLoc(1, FourCC("n006"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________091), bj_UNIT_FACING)
+	local adds = udg_PlayerNumber == 1 and {"n006", "n003", "n006", "n00W", "n00Y"} or {"n003", "n006", "n003", "n00Y", "n00W"}
+	local corners = {gg_rct________________091, gg_rct________________092, gg_rct________________093, gg_rct________________094, gg_rct________________095}
+	for i = 1, #adds do
+		if i > 1 then
 			TriggerSleepAction(5.00)
-			if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-				CreateNUnitsAtLoc(1, FourCC("n003"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________092), bj_UNIT_FACING)
-				TriggerSleepAction(5.00)
-				if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-					CreateNUnitsAtLoc(1, FourCC("n006"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________093), bj_UNIT_FACING)
-					TriggerSleepAction(5.00)
-					if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-						CreateNUnitsAtLoc(1, FourCC("n00W"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________094), bj_UNIT_FACING)
-						TriggerSleepAction(5.00)
-						if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-							CreateNUnitsAtLoc(1, FourCC("n00Y"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________095), bj_UNIT_FACING)
-						end
-					end
-				end
-			end
 		end
-	else
-		if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-			CreateNUnitsAtLoc(1, FourCC("n003"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________091), bj_UNIT_FACING)
-			TriggerSleepAction(5.00)
-			if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-				CreateNUnitsAtLoc(1, FourCC("n006"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________092), bj_UNIT_FACING)
-				TriggerSleepAction(5.00)
-				if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-					CreateNUnitsAtLoc(1, FourCC("n003"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________093), bj_UNIT_FACING)
-					TriggerSleepAction(5.00)
-					if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-						CreateNUnitsAtLoc(1, FourCC("n00Y"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________094), bj_UNIT_FACING)
-						TriggerSleepAction(5.00)
-						if udg_BossPhase[2] >= 1 and udg_BossPhase[2] <= 3 then
-							CreateNUnitsAtLoc(1, FourCC("n00W"), Player(PLAYER_NEUTRAL_AGGRESSIVE), GetRectCenter(gg_rct________________095), bj_UNIT_FACING)
-						end
-					end
-				end
-			end
+		if udg_BossPhase[2] < 1 or udg_BossPhase[2] > 3 then
+			return
 		end
+		sovuhCreateAt(adds[i], corners[i])
 	end
 end
 
@@ -13792,7 +13745,7 @@ function Trig_SovuhSkillsUltimate1Actions()
 		UnitRemoveBuffsBJ(bj_REMOVEBUFFS_ALL, gg_unit_n008_0180)
 		SetUnitInvulnerable(gg_unit_n008_0180, false)
 		IssueImmediateOrder(gg_unit_n008_0180, "stop")
-		UnitRemoveAbilityBJ(FourCC("A02T"), gg_unit_n008_0180)
+		UnitRemoveAbility(gg_unit_n008_0180, FourCC("A02T"))
 	end
 end
 
@@ -13810,8 +13763,7 @@ function Trig_SovuhBombConditions()
 end
 
 function Trig_SovuhBombActions()
-	AddSpecialEffectLocBJ(GetUnitLoc(GetDyingUnit()), "Units\\NightElf\\Wisp\\WispExplode.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	DestroyEffect(AddSpecialEffect("Units\\NightElf\\Wisp\\WispExplode.mdl", GetUnitX(GetDyingUnit()), GetUnitY(GetDyingUnit())))
 end
 
 function InitTrig_SovuhBomb()
@@ -15244,16 +15196,12 @@ end
 --
 -- Respmob_pleer_game_int - количество игроков, юниты которых не должны видеть воскрешение юнитов
 -- Дабы добавить нового игрока скопируйте одну команду из IF и замените игрока на нужного
-function Trig_Respmob_start_game_pleerFunc001Func001A()
-	if GetPlayerController(GetEnumPlayer()) == MAP_CONTROL_USER then
-		udg_Respmob_pleer_game_int = udg_Respmob_pleer_game_int + 1
-		udg_Respmob_pleer_game[udg_Respmob_pleer_game_int] = GetEnumPlayer()
-	end
-end
-
 function Trig_Respmob_start_game_pleerActions()
-	if true then
-		ForForce(YDWEGetPlayersByMapControlNull(MAP_CONTROL_USER), Trig_Respmob_start_game_pleerFunc001Func001A)
+	for i = 0, bj_MAX_PLAYER_SLOTS - 1 do
+		if GetPlayerController(Player(i)) == MAP_CONTROL_USER then
+			udg_Respmob_pleer_game_int = udg_Respmob_pleer_game_int + 1
+			udg_Respmob_pleer_game[udg_Respmob_pleer_game_int] = Player(i)
+		end
 	end
 end
 
@@ -15290,7 +15238,10 @@ function Trig_Respmob_avtostartActions()
 	udg_Respmob_A = 1
 	while true do
 		if udg_Respmob_A > udg_Respmob_pleer_resp_int then break end
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(udg_Respmob_pleer_resp[udg_Respmob_A], nil), Trig_Respmob_avtostartFunc002Func001A)
+		local g = CreateGroup()
+		GroupEnumUnitsOfPlayer(g, udg_Respmob_pleer_resp[udg_Respmob_A], nil)
+		ForGroup(g, Trig_Respmob_avtostartFunc002Func001A)
+		DestroyGroup(g)
 		udg_Respmob_A = udg_Respmob_A + 1
 	end
 end
@@ -15966,6 +15917,36 @@ do
 	end)
 end
 --But you may use a few functions within the system to your pleasing >:D
+function TeleportPlayerHeroes(p, r)
+	local x, y = GetRectCenterX(r), GetRectCenterY(r)
+	local g = CreateGroup()
+	GroupEnumUnitsOfPlayer(g, p, nil)
+	ForGroup(g, function()
+		local u = GetEnumUnit()
+		if IsUnitType(u, UNIT_TYPE_HERO) and GetUnitTypeId(u) ~= FourCC("U002") then
+			SetUnitPosition(u, x, y)
+			DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl", u, "origin"))
+			if GetLocalPlayer() == p then
+				PanCameraToTimed(GetUnitX(u), GetUnitY(u), 0.10)
+			end
+		end
+	end)
+	DestroyGroup(g)
+end
+
+local function teleportByButton(dialog, destinations)
+	local p = GetTriggerPlayer()
+	DialogDisplay(p, dialog, false)
+	local clicked = GetClickedButton()
+	for i = 1, #destinations do
+		if clicked == destinations[i][1] then
+			TeleportPlayerHeroes(p, destinations[i][2])
+			return true
+		end
+	end
+	return false
+end
+
 -- Trigger: Teleport Init
 function Trig_Teleport_InitActions()
 	DialogClear(udg_TeleportDT[1])
@@ -16004,7 +15985,7 @@ function Trig_Teleport_InitActions()
 	DialogAddButtonBJ(udg_TeleportDT[3], "TRIGSTR_4778")
 	udg_TeleportDbT3[2] = GetLastCreatedButtonBJ()
 	DialogAddButtonBJ(udg_TeleportDT[3], "TRIGSTR_4777")
-	udg_TeleportDbT2[9] = GetLastCreatedButtonBJ()
+	udg_TeleportDbT3[9] = GetLastCreatedButtonBJ()
 	-- Ice Hills
 	DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5500")
 	udg_TeleportDbT4[1] = GetLastCreatedButtonBJ()
@@ -16036,88 +16017,14 @@ function InitTrig_Teleport_Great_Forest_dialog()
 end
 
 -- Trigger: Teleport Great Forest move
-function Trig_Teleport_Great_Forest_moveFunc002Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Great_Forest_moveFunc002Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1t1))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Great_Forest_moveFunc003Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Great_Forest_moveFunc003Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1t2))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Great_Forest_moveFunc004Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Great_Forest_moveFunc004Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1t3))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Great_Forest_moveFunc005Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Great_Forest_moveFunc005Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1t4))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Great_Forest_moveFunc006Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Great_Forest_moveFunc006Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1T2))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
 function Trig_Teleport_Great_Forest_moveActions()
-	DialogDisplayBJ(false, udg_TeleportDT[1], GetTriggerPlayer())
-	if GetClickedButtonBJ() == udg_TeleportDbT1[1] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc002Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc002Func001A)
-		DestroyGroup(enumGroup)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT1[2] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc003Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc003Func001A)
-		DestroyGroup(enumGroup)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT1[3] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc004Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc004Func001A)
-		DestroyGroup(enumGroup)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT1[4] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc005Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc005Func001A)
-		DestroyGroup(enumGroup)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT1[5] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Great_Forest_moveFunc006Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Great_Forest_moveFunc006Func001A)
-		DestroyGroup(enumGroup)
-	end
+	teleportByButton(udg_TeleportDT[1], {
+		{udg_TeleportDbT1[1], gg_rct_TeleportT1t1},
+		{udg_TeleportDbT1[2], gg_rct_TeleportT1t2},
+		{udg_TeleportDbT1[3], gg_rct_TeleportT1t3},
+		{udg_TeleportDbT1[4], gg_rct_TeleportT1t4},
+		{udg_TeleportDbT1[5], gg_rct_TeleportT1T2},
+	})
 end
 
 function InitTrig_Teleport_Great_Forest_move()
@@ -16144,50 +16051,12 @@ function InitTrig_Teleport_Middlestone_dialog()
 end
 
 -- Trigger: Teleport Middlestone move
-function Trig_Teleport_Middlestone_moveFunc002Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Middlestone_moveFunc002Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TP_bandits))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Middlestone_moveFunc003Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Middlestone_moveFunc003Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT2T1))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Middlestone_moveFunc004Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Middlestone_moveFunc004Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TP_iceHills))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
 function Trig_Teleport_Middlestone_moveActions()
-	DialogDisplayBJ(false, udg_TeleportDT[2], GetTriggerPlayer())
-	if GetClickedButtonBJ() == udg_TeleportDbT2[1] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Middlestone_moveFunc002Func001001002)), Trig_Teleport_Middlestone_moveFunc002Func001A)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT2[2] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Middlestone_moveFunc003Func001001002)), Trig_Teleport_Middlestone_moveFunc003Func001A)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT2[3] then
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Middlestone_moveFunc004Func001001002)), Trig_Teleport_Middlestone_moveFunc004Func001A)
-	end
+	teleportByButton(udg_TeleportDT[2], {
+		{udg_TeleportDbT2[1], gg_rct_TP_bandits},
+		{udg_TeleportDbT2[2], gg_rct_TeleportT2T1},
+		{udg_TeleportDbT2[3], gg_rct_TP_iceHills},
+	})
 end
 
 function InitTrig_Teleport_Middlestone_move()
@@ -16220,41 +16089,13 @@ function InitTrig_Teleport_Loading_dialog()
 end
 
 -- Trigger: Teleport Loading move
-function Trig_Teleport_Loading_moveFunc002Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Loading_moveFunc002Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT2T1))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
-function Trig_Teleport_Loading_moveFunc003Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_Loading_moveFunc003Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1T2))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
 function Trig_Teleport_Loading_moveActions()
-	DialogDisplayBJ(false, udg_TeleportDT[3], GetTriggerPlayer())
-	if GetClickedButtonBJ() == udg_TeleportDbT3[1] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc002Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Loading_moveFunc002Func001A)
-		DestroyGroup(enumGroup)
-		SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
-	end
-	if GetClickedButtonBJ() == udg_TeleportDbT3[2] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_Loading_moveFunc003Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_Loading_moveFunc003Func001A)
-		DestroyGroup(enumGroup)
-		SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
+	local moved = teleportByButton(udg_TeleportDT[3], {
+		{udg_TeleportDbT3[1], gg_rct_TeleportT2T1},
+		{udg_TeleportDbT3[2], gg_rct_TeleportT1T2},
+	})
+	if moved then
+		SetCameraFieldForPlayer(GetTriggerPlayer(), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
 	end
 end
 
@@ -16282,24 +16123,10 @@ function InitTrig_Teleport_IceHills_dialog()
 end
 
 -- Trigger: Teleport IceHills move
-function Trig_Teleport_IceHills_moveFunc002Func001001002()
-	return (IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetFilterUnit()) ~= FourCC("U002"))
-end
-
-function Trig_Teleport_IceHills_moveFunc002Func001A()
-	SetUnitPositionLoc(GetEnumUnit(), GetRectCenter(gg_rct_TeleportT1T2))
-	AddSpecialEffectTargetUnitBJ("origin", GetEnumUnit(), "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetEnumUnit()), GetUnitLoc(GetEnumUnit()), 0.10)
-end
-
 function Trig_Teleport_IceHills_moveActions()
-	DialogDisplayBJ(false, udg_TeleportDT[4], GetTriggerPlayer())
-	if GetClickedButtonBJ() == udg_TeleportDbT4[1] then
-		local enumGroup = YDWEGetUnitsOfPlayerMatchingNull(GetTriggerPlayer(), Condition(Trig_Teleport_IceHills_moveFunc002Func001001002))
-		ForGroupBJ(enumGroup, Trig_Teleport_IceHills_moveFunc002Func001A)
-		DestroyGroup(enumGroup)
-	end
+	teleportByButton(udg_TeleportDT[4], {
+		{udg_TeleportDbT4[1], gg_rct_TeleportT1T2},
+	})
 end
 
 function InitTrig_Teleport_IceHills_move()
@@ -17059,7 +16886,7 @@ function Trig_VKCommandsActions()
 					udg_VKVotes[0] = udg_VKVotes[0] + 1
 					udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] = udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] + 1
 					if udg_VKSetup[6] >= 1 then
-						CreateMultiboardBJ(1, 1, "|cff00ff00Yes|r: " .. I2S(udg_VKVotes[0]))
+						YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 1, "|cff00ff00Yes|r: " .. I2S(udg_VKVotes[0]))
 					end
 					if udg_VKSetup[4] >= 1 then
 						if udg_VKSetup[9] >= 1 then
@@ -17078,7 +16905,7 @@ function Trig_VKCommandsActions()
 						udg_VKVotes[1] = udg_VKVotes[1] + 1
 						udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] = udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] + 1
 						if udg_VKSetup[6] >= 1 then
-							CreateMultiboardBJ(1, 2, "|cffff0000No|r: " .. I2S(udg_VKVotes[1]))
+							YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 2, "|cffff0000No|r: " .. I2S(udg_VKVotes[1]))
 						end
 						if udg_VKSetup[4] >= 1 then
 							if udg_VKSetup[9] >= 1 then

@@ -51,16 +51,12 @@ end
 --
 -- Respmob_pleer_game_int - количество игроков, юниты которых не должны видеть воскрешение юнитов
 -- Дабы добавить нового игрока скопируйте одну команду из IF и замените игрока на нужного
-function Trig_Respmob_start_game_pleerFunc001Func001A()
-	if GetPlayerController(GetEnumPlayer()) == MAP_CONTROL_USER then
-		udg_Respmob_pleer_game_int = udg_Respmob_pleer_game_int + 1
-		udg_Respmob_pleer_game[udg_Respmob_pleer_game_int] = GetEnumPlayer()
-	end
-end
-
 function Trig_Respmob_start_game_pleerActions()
-	if true then
-		ForForce(YDWEGetPlayersByMapControlNull(MAP_CONTROL_USER), Trig_Respmob_start_game_pleerFunc001Func001A)
+	for i = 0, bj_MAX_PLAYER_SLOTS - 1 do
+		if GetPlayerController(Player(i)) == MAP_CONTROL_USER then
+			udg_Respmob_pleer_game_int = udg_Respmob_pleer_game_int + 1
+			udg_Respmob_pleer_game[udg_Respmob_pleer_game_int] = Player(i)
+		end
 	end
 end
 
@@ -97,7 +93,10 @@ function Trig_Respmob_avtostartActions()
 	udg_Respmob_A = 1
 	while true do
 		if udg_Respmob_A > udg_Respmob_pleer_resp_int then break end
-		ForGroupBJ(YDWEGetUnitsOfPlayerMatchingNull(udg_Respmob_pleer_resp[udg_Respmob_A], nil), Trig_Respmob_avtostartFunc002Func001A)
+		local g = CreateGroup()
+		GroupEnumUnitsOfPlayer(g, udg_Respmob_pleer_resp[udg_Respmob_A], nil)
+		ForGroup(g, Trig_Respmob_avtostartFunc002Func001A)
+		DestroyGroup(g)
 		udg_Respmob_A = udg_Respmob_A + 1
 	end
 end

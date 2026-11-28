@@ -4,17 +4,20 @@ function Trig_RespawnConditions()
 end
 
 function Trig_RespawnActions()
-	StartTimerBJ(udg_ReviveHeroSeconds[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))], false, 10.00)
-	CreateTimerDialogBJ(GetLastCreatedTimerBJ(), GetPlayerName(GetOwningPlayer(GetDyingUnit())))
-	udg_DeathTimer[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))] = GetLastCreatedTimerDialogBJ()
-	TimerDialogDisplayForPlayerBJ(true, udg_DeathTimer[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))], GetOwningPlayer(GetDyingUnit()))
+	local hero = GetDyingUnit()
+	local owner = GetOwningPlayer(hero)
+	local i = GetConvertedPlayerId(owner)
+	StartTimerBJ(udg_ReviveHeroSeconds[i], false, 10.00)
+	udg_DeathTimer[i] = CreateTimerDialogBJ(GetLastCreatedTimerBJ(), GetPlayerName(owner))
+	TimerDialogDisplayForPlayerBJ(true, udg_DeathTimer[i], owner)
 	TriggerSleepAction(10.00)
-	DestroyTimerDialog(udg_DeathTimer[GetConvertedPlayerId(GetOwningPlayer(GetDyingUnit()))])
-	ReviveHeroLoc(GetDyingUnit(), GetRectCenter(gg_rct_HeroSpawn1stVillage), true)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetDyingUnit()), GetUnitLoc(GetDyingUnit()), 1.00)
-	SelectUnitForPlayerSingle(GetDyingUnit(), GetOwningPlayer(GetDyingUnit()))
-	AddSpecialEffectTargetUnitBJ("origin", GetDyingUnit(), "Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl")
-	DestroyEffect(bj_lastCreatedEffect)
+	DestroyTimerDialog(udg_DeathTimer[i])
+	ReviveHero(hero, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage), true)
+	if GetLocalPlayer() == owner then
+		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 1.00)
+	end
+	SelectUnitForPlayerSingle(hero, owner)
+	DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl", hero, "origin"))
 end
 
 function InitTrig_Respawn()

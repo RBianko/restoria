@@ -212,9 +212,9 @@ Bugs:
   not the entering player (original JASS has the same).
 - `heroes/professions.lua:49-57` loop runs 0..`udg_Proff_count` (=2) inclusive; index 2 has no rect,
   so `GetRectCenterX(nil)` is called (null-safe in JASS; Lua behaviour unverified).
-- `heroes/professions.lua:79-80` and `pick.lua:26-29`: unit is `RemoveUnit`-ed, then
+- `heroes/professions.lua:79-80`: unit is `RemoveUnit`-ed, then
   `GetOwningPlayer` / `GetUnitLoc` / `GetUnitFacing` are read from it (works in the shipped map;
-  fragile).
+  fragile). ~~Same in `pick.lua`~~ (block 10: the owner is read before the removal).
 - `heroes/spells/elf.lua:62` Nature Strike sums STR + AGI + STR (INT loaded at line 55 but unused).
 - `heroes/spells/elf.lua:63` multiplier `1.00 + lvl * 0.00` is constant; tooltip says
   1 / 1.2 / 1.4 / 1.6 / 1.8 x STAT.
@@ -231,8 +231,8 @@ Bugs:
 - `heroes/skills/volwebnica.lua:7` "enemy" test is controller == Neutral Aggressive's controller
   (computer): enemy human players get healed; any computer-owned unit gets damaged. Tooltip only
   mentions healing.
-- `heroes/pet.lua:220` PetTPTown destroys `bj_lastCreatedEffect` before creating one (stale effect),
-  and teleports on `SPELL_CAST` (before mana/cooldown are spent).
+- ~~`heroes/pet.lua` PetTPTown destroys `bj_lastCreatedEffect` before creating one~~ (block 10: it calls
+  `TeleportPlayerHeroes`). It still teleports on `SPELL_CAST` (before mana/cooldown are spent).
 - `heroes/pet.lua:90,116` "afraid" checks trigger for any unit of the owner (including the pet).
 - `heroes/pet.lua:54,75,172` periodic loops read `udg_PetHero[i]` / `udg_Pet[i]` for slots with no
   hero yet (nil handles every 0.5-2 s; Lua behaviour unverified).
@@ -240,14 +240,14 @@ Bugs:
   items on the ground; they are disabled.
 
 Leaks:
-- `GetUnitLoc`, `GetRectCenter`, `GetRandomLocInRect`, `RectFromCenterSizeBJ` locations/rects are
-  never removed: pick, respawn, all pet triggers (PetTPNear/PetFollow every 2 s).
-- `heroes/pet.lua:55,57` and `pet.lua:194,198` effects are created and never destroyed.
+- ~~`GetUnitLoc`, `GetRectCenter`, `GetRandomLocInRect`, `RectFromCenterSizeBJ` locations/rects are
+  never removed: pick, respawn, all pet triggers~~ (block 10: coordinates only, same random calls).
+- ~~`heroes/pet.lua` PetTPNear and PetPotions effects are created and never destroyed~~ (block 10).
 - `heroes/spells/elf.lua:70` timer never destroyed and its `YDLOC` child never flushed.
 - `commands/owner.lua:54,76`, `commands/player.lua:27`: `DestroyGroup(bj_lastCreatedGroup)` after
   `YDWEGetUnits*Null`, but those helpers (`libs/ydwe/null_helpers.lua:95`) return a new group without
   setting `bj_lastCreatedGroup`: the new group leaks and an unrelated group may be destroyed.
-  `pet.lua:228` (PetTPTown) leaks its group; Pet Afraid triggers leak the `YDWEGetPlayersMatchingNull` force.
+  ~~`pet.lua` PetTPTown leaks its group; Pet Afraid triggers leak the `YDWEGetPlayersMatchingNull` force~~ (block 10).
 
 Dead code / debug leftovers:
 - `commands/owner.lua` Gold, Heal, ms, fog, foggy: disabled at init and nothing enables them;
@@ -257,7 +257,7 @@ Dead code / debug leftovers:
 - `commands/atk_debug.lua` debug command shipped enabled for all players.
 - PK test commands (cheats incl. `-g`, `-ci`, `-invul`, full vision) are enabled in release; the init
   banner itself says "Dont forget turn off before map release".
-- `heroes/pick.lua:39` `udg_i = s__Bag_getCurrentBag(...)` result unused here (unverified elsewhere).
+- ~~`heroes/pick.lua` `udg_i = s__Bag_getCurrentBag(...)` result unused~~ (removed in block 10; `save_load.lua` still writes it, nothing reads it).
 - MagTmi / Volwebnica / Padshii triggers target abilities no unit or item grants (see skills section).
 - All legacy `Proff1 *` triggers (disabled).
 

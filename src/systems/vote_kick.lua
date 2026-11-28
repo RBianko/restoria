@@ -330,7 +330,7 @@ function Trig_VKCommandsActions()
 					udg_VKVotes[0] = udg_VKVotes[0] + 1
 					udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] = udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] + 1
 					if udg_VKSetup[6] >= 1 then
-						CreateMultiboardBJ(1, 1, "|cff00ff00Yes|r: " .. I2S(udg_VKVotes[0]))
+						YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 1, "|cff00ff00Yes|r: " .. I2S(udg_VKVotes[0]))
 					end
 					if udg_VKSetup[4] >= 1 then
 						if udg_VKSetup[9] >= 1 then
@@ -349,7 +349,7 @@ function Trig_VKCommandsActions()
 						udg_VKVotes[1] = udg_VKVotes[1] + 1
 						udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] = udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] + 1
 						if udg_VKSetup[6] >= 1 then
-							CreateMultiboardBJ(1, 2, "|cffff0000No|r: " .. I2S(udg_VKVotes[1]))
+							YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 2, "|cffff0000No|r: " .. I2S(udg_VKVotes[1]))
 						end
 						if udg_VKSetup[4] >= 1 then
 							if udg_VKSetup[9] >= 1 then

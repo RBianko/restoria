@@ -1,14 +1,11 @@
 -- Trigger: Spawn Souls
 function Trig_Spawn_SoulsActions()
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING then
-			CreateNUnitsAtLoc(1, FourCC("e000"), ConvertedPlayer(GetForLoopIndexA()), GetRectCenter(gg_rct_WispSpawn), bj_UNIT_FACING)
-			SelectUnitForPlayerSingle(GetLastCreatedUnit(), ConvertedPlayer(GetForLoopIndexA()))
+	local x, y = GetRectCenterX(gg_rct_WispSpawn), GetRectCenterY(gg_rct_WispSpawn)
+	for i = 0, 6 do
+		local p = Player(i)
+		if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING then
+			SelectUnitForPlayerSingle(CreateUnit(p, FourCC("e000"), x, y, bj_UNIT_FACING), p)
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 end
 
@@ -17,27 +14,37 @@ function InitTrig_Spawn_Souls()
 	TriggerAddAction(gg_trg_Spawn_Souls, Trig_Spawn_SoulsActions)
 end
 
+local function pickHero(heroType)
+	local soul = GetTriggerUnit()
+	local owner = GetOwningPlayer(soul)
+	local i = GetConvertedPlayerId(owner)
+	local r = gg_rct_HeroSpawn1stVillage
+	RemoveUnit(soul)
+	local hx = GetRandomReal(GetRectMinX(r), GetRectMaxX(r))
+	local hy = GetRandomReal(GetRectMinY(r), GetRectMaxY(r))
+	local hero = CreateUnit(owner, FourCC(heroType), hx, hy, bj_UNIT_FACING)
+	SelectUnitForPlayerSingle(hero, owner)
+	udg_HeroPlayer[i] = hero
+	udg_PetHero[i] = hero
+	SetCameraFieldForPlayer(owner, CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
+	if GetLocalPlayer() == owner then
+		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0)
+	end
+	local pet = CreateUnit(owner, FourCC("U002"), GetRectCenterX(r), GetRectCenterY(r), bj_UNIT_FACING)
+	SetHeroLevelBJ(pet, 5, false)
+	SuspendHeroXP(pet, false)
+	udg_Pet[i] = pet
+	s__Bag_setBagAmount(pet, 2)
+	udg_PetShow[i] = 1
+end
+
 -- Trigger: Pick Human
 function Trig_Pick_HumanConditions()
 	return GetUnitTypeId(GetTriggerUnit()) == FourCC("e000")
 end
 
 function Trig_Pick_HumanActions()
-	RemoveUnit(GetTriggerUnit())
-	CreateNUnitsAtLoc(1, FourCC("H001"), GetOwningPlayer(GetTriggerUnit()), GetRandomLocInRect(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetTriggerUnit()), GetUnitLoc(GetLastCreatedUnit()), 0)
-	CreateNUnitsAtLoc(1, FourCC("U002"), GetOwningPlayer(GetTriggerUnit()), GetRectCenter(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SetHeroLevelBJ(GetLastCreatedUnit(), 5, false)
-	SuspendHeroXPBJ(false, GetLastCreatedUnit())
-	udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_DPet = GetLastCreatedUnit()
-	s__Bag_setBagAmount(udg_DPet, 2)
-	udg_i = s__Bag_getCurrentBag(udg_DPet)
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
+	pickHero("H001")
 end
 
 function InitTrig_Pick_Human()
@@ -53,21 +60,7 @@ function Trig_Pick_OrcConditions()
 end
 
 function Trig_Pick_OrcActions()
-	RemoveUnit(GetTriggerUnit())
-	CreateNUnitsAtLoc(1, FourCC("H004"), GetOwningPlayer(GetTriggerUnit()), GetRandomLocInRect(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetTriggerUnit()), GetUnitLoc(GetLastCreatedUnit()), 0)
-	CreateNUnitsAtLoc(1, FourCC("U002"), GetOwningPlayer(GetTriggerUnit()), GetRectCenter(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SetHeroLevelBJ(GetLastCreatedUnit(), 5, false)
-	SuspendHeroXPBJ(false, GetLastCreatedUnit())
-	udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_DPet = GetLastCreatedUnit()
-	s__Bag_setBagAmount(udg_DPet, 2)
-	udg_i = s__Bag_getCurrentBag(udg_DPet)
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
+	pickHero("H004")
 end
 
 function InitTrig_Pick_Orc()
@@ -83,21 +76,7 @@ function Trig_Pick_MageElfConditions()
 end
 
 function Trig_Pick_MageElfActions()
-	RemoveUnit(GetTriggerUnit())
-	CreateNUnitsAtLoc(1, FourCC("H00K"), GetOwningPlayer(GetTriggerUnit()), GetRandomLocInRect(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetTriggerUnit()), GetUnitLoc(GetLastCreatedUnit()), 0)
-	CreateNUnitsAtLoc(1, FourCC("U002"), GetOwningPlayer(GetTriggerUnit()), GetRectCenter(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SetHeroLevelBJ(GetLastCreatedUnit(), 5, false)
-	SuspendHeroXPBJ(false, GetLastCreatedUnit())
-	udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_DPet = GetLastCreatedUnit()
-	s__Bag_setBagAmount(udg_DPet, 2)
-	udg_i = s__Bag_getCurrentBag(udg_DPet)
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
+	pickHero("H00K")
 end
 
 function InitTrig_Pick_MageElf()
@@ -113,21 +92,7 @@ function Trig_Pick_ElfConditions()
 end
 
 function Trig_Pick_ElfActions()
-	RemoveUnit(GetTriggerUnit())
-	CreateNUnitsAtLoc(1, FourCC("H002"), GetOwningPlayer(GetTriggerUnit()), GetRandomLocInRect(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SelectUnitForPlayerSingle(GetLastCreatedUnit(), GetOwningPlayer(GetTriggerUnit()))
-	udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	SetCameraFieldForPlayer(GetOwningPlayer(GetTriggerUnit()), CAMERA_FIELD_TARGET_DISTANCE, 2150.00, 1.00)
-	PanCameraToTimedLocForPlayer(GetOwningPlayer(GetTriggerUnit()), GetUnitLoc(GetLastCreatedUnit()), 0)
-	CreateNUnitsAtLoc(1, FourCC("U002"), GetOwningPlayer(GetTriggerUnit()), GetRectCenter(gg_rct_HeroSpawn1stVillage), bj_UNIT_FACING)
-	SetHeroLevelBJ(GetLastCreatedUnit(), 5, false)
-	SuspendHeroXPBJ(false, GetLastCreatedUnit())
-	udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))] = GetLastCreatedUnit()
-	udg_DPet = GetLastCreatedUnit()
-	s__Bag_setBagAmount(udg_DPet, 2)
-	udg_i = s__Bag_getCurrentBag(udg_DPet)
-	udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] = 1
+	pickHero("H002")
 end
 
 function InitTrig_Pick_Elf()

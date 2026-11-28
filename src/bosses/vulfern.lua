@@ -22,7 +22,11 @@ end
 
 function Trig_Vulfern1Actions()
 	IssueImmediateOrder(GetAttackedUnitBJ(), "berserk")
-	IssueTargetOrder(GetTriggerUnit(), "attack", GroupPickRandomUnit(YDWEGetUnitsInRangeOfLocMatchingNull(512 * 1.0, GetUnitLoc(GetTriggerUnit()), nil)))
+	local boss = GetTriggerUnit()
+	local g = CreateGroup()
+	GroupEnumUnitsInRange(g, GetUnitX(boss), GetUnitY(boss), 512.00, nil)
+	IssueTargetOrder(boss, "attack", GroupPickRandomUnit(g))
+	DestroyGroup(g)
 end
 
 function InitTrig_Vulfern1()
