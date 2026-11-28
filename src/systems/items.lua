@@ -178,7 +178,8 @@ do
 			return
 		end
 		-- A charged item fully merged into a stack is already removed here; it still may complete a recipe.
-		if UnitHasItem(unit, item) then
+		-- Item rules are for players; a respawned boss keeps the items Boss gives it.
+		if UnitHasItem(unit, item) and GetPlayerController(GetOwningPlayer(unit)) == MAP_CONTROL_USER then
 			for i = 1, #VALIDATORS do
 				if not VALIDATORS[i](unit, item) then
 					return

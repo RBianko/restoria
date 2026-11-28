@@ -7,6 +7,7 @@ Boss.define{
 	respawn = 240.00,
 	leash = {radius = 1500.00, after = 10.00},
 	tempAbilities = {"A03Q"},
+	loot = {{"I029", 100}, {"I029", 50}, {"I029", 50}, {"I029", 50}},
 }
 
 do

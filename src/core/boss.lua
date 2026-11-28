@@ -300,9 +300,26 @@ do
 		end
 	end
 
+	-- The preplaced unit drops its own generated table (unit_item_tables.lua); rolling it here too would double the loot.
+	local function dropLoot(def, u)
+		if u == def.preplaced or IsUnitHidden(u) then
+			return
+		end
+		for i = 1, #def.loot do
+			local id, chance = def.loot[i][1], def.loot[i][2]
+			RandomDistReset()
+			RandomDistAddItem(FourCC(id), chance)
+			if chance < 100 then
+				RandomDistAddItem(-1, 100 - chance)
+			end
+			UnitDropItem(u, RandomDistChoose())
+		end
+	end
+
 	local function onBossDeath(def)
 		local fight = cleanup(def, def.keepAddsOnDeath)
 		def.state = Boss.DEAD
+		dropLoot(def, def.unit)
 		emit(def, "death")
 		hook(def.onDeath, fight)
 		if def.respawn then
@@ -390,6 +407,7 @@ do
 	local function bind(def)
 		def.homeX, def.homeY = GetRectCenterX(def.homeRect), GetRectCenterY(def.homeRect)
 		def.unit = findUnit(def)
+		def.preplaced = def.unit
 		byUnit[def.unit] = def
 		if def.arena then
 			def.arenaRect = resolve(def, def.arena.rect)
@@ -417,6 +435,12 @@ do
 			local phase = def.phases[i]
 			assert(phase.id and (phase.atLife or phase.atHP) and type(phase.run) == "function", "Boss.define " .. def.id .. ": bad phase " .. i)
 		end
+		def.loot = def.loot or {}
+		for i = 1, #def.loot do
+			local roll = def.loot[i]
+			assert(type(roll[1]) == "string" and type(roll[2]) == "number" and roll[2] > 0 and roll[2] <= 100, "Boss.define " .. def.id .. ": bad loot " .. i)
+		end
+		def.carry = def.carry or {}
 		def.typeId = FourCC(def.type)
 		def.facing = def.facing or bj_UNIT_FACING
 		def.sweepIds = ids(def.sweep)
@@ -466,6 +490,9 @@ do
 		def.leftovers = nil
 		byUnit[def.unit] = nil
 		def.unit = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), def.typeId, def.homeX, def.homeY, def.facing)
+		for i = 1, #def.carry do
+			UnitAddItemToSlotById(def.unit, FourCC(def.carry[i]), i - 1)
+		end
 		byUnit[def.unit] = def
 		def.state = Boss.IDLE
 		if def.name then

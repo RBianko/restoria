@@ -18,6 +18,7 @@ do
 			{from = "gg_rct_SovuhLeave", to = "gg_rct_HeroSpawn1stVillage", always = true},
 		}},
 		tempAbilities = {"A02T"},
+		carry = {"I013", "I007"},
 		tuning = {
 			tpEvery = 22.00,
 			birdEvery = 35.00,

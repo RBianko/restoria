@@ -90,6 +90,22 @@ function GetUnitState(u, which) return u[which] end
 function SetUnitState(u, which, value) u[which] = value end
 function GetWidgetLife(u) return u.life end
 function UnitApplyTimedLife(u, buff, seconds) u.timedLife = seconds end
+function IsUnitHidden(u) return u.hidden == true end
+function UnitAddItemToSlotById(u, id, slot) u.items = u.items or {} u.items[slot + 1] = id return true end
+local drops, dist, roll = {}, {}, 1
+function RandomDistReset() dist = {} end
+function RandomDistAddItem(id, weight) dist[#dist + 1] = {id, weight} end
+function RandomDistChoose()
+	local sum = 0
+	for _, e in ipairs(dist) do
+		sum = sum + e[2]
+		if roll <= sum then return e[1] end
+	end
+	return -1
+end
+function UnitDropItem(u, id)
+	if id ~= -1 then drops[#drops + 1] = id end
+end
 function DestroyEffect(e) e.destroyed = (e.destroyed or 0) + 1 end
 
 local enumUnit = nil
@@ -205,6 +221,8 @@ Boss.define{
 	leash = {radius = 1500, after = 10},
 	sweep = {"add1"},
 	tempAbilities = {"A03Q"},
+	loot = {{"I029", 70}, {"I001", 100}},
+	carry = {"I013", "I007"},
 	phases = {
 		{id = "p90", atLife = 0.90, run = phase("p90")},
 		{id = "p50", atLife = 0.50, run = phase("p50")},
@@ -220,6 +238,7 @@ Boss.onEvent(function(e) events[#events + 1] = e.id .. ":" .. e.what .. ":" .. e
 
 check(not pcall(Boss.define, {id = "wolf", type = "n004", home = "gg_rct_WolfHome"}), "duplicate id rejected")
 check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", phases = {{id = "p"}}}), "phase without threshold rejected")
+check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", loot = {{"I029", 0}}}), "loot without chance rejected")
 
 Boss.init()
 local def = Boss.get("wolf")
@@ -318,6 +337,7 @@ advance(0)
 check(#log == 0, "a lethal hit fires no phases")
 check(hooks.death == fight3 and add3.removed, "death cleans up and passes the fight")
 check(events[#events] == "wolf:death:3", events[#events])
+check(#drops == 0, "the preplaced boss drops no Boss loot")
 
 hit(hero, wolf, 10)
 check(def.state == Boss.DEAD, "damage to the dead boss does nothing")
@@ -327,6 +347,7 @@ advance(1)
 local reborn = Boss.unit("wolf")
 check(def.state == Boss.IDLE and reborn ~= wolf and UnitAlive(reborn), "respawned after 240 s")
 check(reborn.x == 0 and reborn.y == 0 and reborn.facing == 90 and reborn.typeId == "n004", "respawned at home")
+check(reborn.items and reborn.items[1] == "I013" and reborn.items[2] == "I007", "respawned boss carries the preplaced items in their slots")
 check(hooks.respawn == reborn and events[#events] == "wolf:respawn:3", "respawn hook and event")
 check(shown[#shown]:find("BOSS Respawned: Wolf", 1, true), "respawn message")
 hit(hero, wolf, 10)
@@ -343,7 +364,17 @@ log = {}
 
 kill(reborn)
 check(def.state == Boss.DEAD, "killed")
+check(table.concat(drops, ",") == "I029,I001", "a respawned boss rolls every loot set: " .. table.concat(drops, ","))
 local manual = Boss.respawn("wolf")
+drops, roll = {}, 71
+kill(manual)
+check(table.concat(drops, ",") == "I001", "a roll above the chance drops nothing from that set: " .. table.concat(drops, ","))
+drops, roll = {}, 1
+manual = Boss.respawn("wolf")
+manual.hidden = true
+kill(manual)
+check(#drops == 0, "a hidden boss drops nothing")
+manual = Boss.respawn("wolf")
 check(manual ~= nil and Boss.unit("wolf") == manual and def.state == Boss.IDLE, "Boss.respawn rebinds at once")
 advance(300)
 local wolves = 0

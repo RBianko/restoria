@@ -15,7 +15,10 @@ local log = {}
 local function record(text) log[#log + 1] = text end
 
 local players = {}
-for i = 1, 2 do players[i] = {id = i, name = "Player" .. i} end
+MAP_CONTROL_USER, MAP_CONTROL_COMPUTER = "user", "computer"
+for i = 1, 2 do players[i] = {id = i, name = "Player" .. i, controller = MAP_CONTROL_USER} end
+local aggressive = {id = 13, name = "Neutral Hostile", controller = MAP_CONTROL_COMPUTER}
+function GetPlayerController(p) return p.controller end
 udg_HeroPlayer = {}
 udg_PlayerColor = {"|cR", "|cB"}
 function GetOwningPlayer(u) return u.owner end
@@ -108,6 +111,12 @@ local pet = unit("U002", players[1], 15)
 local ring = item("I00A", ITEM_TYPE_POWERUP, 1, 5)
 pickup(hero, ring)
 expect("craft,gold,stats,sets,changed:H001", "accepted pickup runs craft, then derived stats and sets, then notifies")
+
+local boss = unit("n008", aggressive, 0)
+local bossAmulet = item("I013", ITEM_TYPE_POWERUP, 2, 15)
+pickup(boss, bossAmulet)
+assert(UnitHasItem(boss, bossAmulet), "a non-player unit keeps an item that fails the level and class rules")
+expect("craft,gold,stats,sets,changed:n008", "a non-player pickup skips the validators only")
 UnitRemoveItem(hero, ring)
 expect("stats-I00A,sets-I00A,changed:H001", "drop recomputes stats and sets without the leaving item")
 

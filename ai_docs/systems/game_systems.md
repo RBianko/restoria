@@ -172,6 +172,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
   Pets and other units carry anything that passes the bound and level checks.
 - **Hero-only items**: `HERO_ONLY_ITEMS`, one entry: `I013` Amulet of Noaru for `H00G` Druid.
 - A new rule is a table row; a new validation is a function in `VALIDATORS` (order = list order).
+- Validators run only for units of user-controlled players: a respawned boss (Neutral Hostile, level 0) must keep the items `Boss` gives it (Noaru's `I013`/`I007`); the pickup still runs craft, gold and the change notifications.
 
 ## Spell / heal power (`item_stats.lua`, `core/stats.lua`, block 2)
 

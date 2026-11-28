@@ -6,6 +6,7 @@ Boss.define{
 	facing = 90.00,
 	respawn = 240.00,
 	leash = {radius = 1500.00, after = 10.00},
+	loot = {{"I029", 70}, {"I029", 50}, {"I001", 100}},
 }
 
 do

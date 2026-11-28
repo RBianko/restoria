@@ -245,6 +245,112 @@ do
 		return boss
 	end
 
+	local function itemsNear(x, y)
+		local found = {}
+		local r = Rect(x - 600, y - 600, x + 600, y + 600)
+		EnumItemsInRect(r, nil, function()
+			found[#found + 1] = GetEnumItem()
+		end)
+		RemoveRect(r)
+		return found
+	end
+
+	local function itemCode(id)
+		return string.char((id >> 24) & 255, (id >> 16) & 255, (id >> 8) & 255, id & 255)
+	end
+
+	local function carried(u)
+		local codes = {}
+		for slot = 0, 5 do
+			local it = UnitItemInSlot(u, slot)
+			if it ~= nil then
+				codes[#codes + 1] = itemCode(GetItemTypeId(it))
+			end
+		end
+		return table.concat(codes, ",")
+	end
+
+	-- Noaru's carried I013/I007 are not dropped on death; they vanish with the corpse.
+	local function killForLoot(id)
+		local boss = Boss.unit(id)
+		local x, y = GetUnitX(boss), GetUnitY(boss)
+		local before = {}
+		for _, it in ipairs(itemsNear(x, y)) do
+			before[it] = true
+		end
+		BT_Kill(id)
+		AT_Wait(1)
+		local codes = {}
+		for _, it in ipairs(itemsNear(x, y)) do
+			if not before[it] then
+				codes[#codes + 1] = itemCode(GetItemTypeId(it))
+				RemoveItem(it)
+			end
+		end
+		table.sort(codes)
+		return table.concat(codes, ",")
+	end
+
+	-- Every RandomDist roll picks its item, and the type-based IDB/Trophy drops are off, so both deaths are deterministic.
+	local function checkRespawnLoot(id)
+		local def = Boss.get(id)
+		AT_Check(def.unit == def.preplaced and UnitAlive(def.unit), id .. ": the preplaced boss is gone; this test must run before the others kill it")
+		local natives = {RandomDistReset, RandomDistAddItem, RandomDistChoose}
+		local idbOn, trophyOn, gatesOn = IsTriggerEnabled(gg_trg_IDBInit), IsTriggerEnabled(gg_trg_Trophy), IsTriggerEnabled(gg_trg_OpenGates)
+		local dist = {}
+		RandomDistReset = function()
+			dist = {}
+		end
+		RandomDistAddItem = function(itemId, weight)
+			dist[#dist + 1] = itemId
+		end
+		RandomDistChoose = function()
+			for _, itemId in ipairs(dist) do
+				if itemId ~= -1 then
+					return itemId
+				end
+			end
+			return -1
+		end
+		DisableTrigger(gg_trg_IDBInit)
+		DisableTrigger(gg_trg_Trophy)
+		local ok, err = pcall(function()
+			BT_Leave()
+			local expected = {}
+			for _, roll in ipairs(def.loot) do
+				expected[#expected + 1] = roll[1]
+			end
+			table.sort(expected)
+			local carry = table.concat(def.carry, ",")
+			AT_Equal(carried(def.unit), carry, id .. " preplaced inventory")
+			local original = killForLoot(id)
+			AT_Log("INFO " .. id .. " preplaced drops: [" .. original .. "]")
+			AT_Equal(original, table.concat(expected, ","), id .. " preplaced drops")
+			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned")
+			AT_Wait(0.5)
+			AT_Equal(carried(def.unit), carry, id .. " respawned inventory")
+			AT_Equal(killForLoot(id), original, id .. " respawned drops")
+			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned after the second kill")
+		end)
+		RandomDistReset, RandomDistAddItem, RandomDistChoose = natives[1], natives[2], natives[3]
+		if idbOn then
+			EnableTrigger(gg_trg_IDBInit)
+		end
+		if trophyOn then
+			EnableTrigger(gg_trg_Trophy)
+		end
+		if not gatesOn then
+			DisableTrigger(gg_trg_OpenGates)
+		end
+		AT_Check(ok, err)
+	end
+
+	for _, id in ipairs({"vulfern", "bernaoz", "taro", "amatista", "noaru"}) do
+		AT_Test(id .. "_respawn_drops_loot", function()
+			checkRespawnLoot(id)
+		end)
+	end
+
 	AT_Test("bernaoz_aura_lasts_9s", function()
 		checkAuraLasts9s(Boss.unit("bernaoz"))
 	end)

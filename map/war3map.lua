@@ -850,9 +850,26 @@ do
 		end
 	end
 
+	-- The preplaced unit drops its own generated table (unit_item_tables.lua); rolling it here too would double the loot.
+	local function dropLoot(def, u)
+		if u == def.preplaced or IsUnitHidden(u) then
+			return
+		end
+		for i = 1, #def.loot do
+			local id, chance = def.loot[i][1], def.loot[i][2]
+			RandomDistReset()
+			RandomDistAddItem(FourCC(id), chance)
+			if chance < 100 then
+				RandomDistAddItem(-1, 100 - chance)
+			end
+			UnitDropItem(u, RandomDistChoose())
+		end
+	end
+
 	local function onBossDeath(def)
 		local fight = cleanup(def, def.keepAddsOnDeath)
 		def.state = Boss.DEAD
+		dropLoot(def, def.unit)
 		emit(def, "death")
 		hook(def.onDeath, fight)
 		if def.respawn then
@@ -940,6 +957,7 @@ do
 	local function bind(def)
 		def.homeX, def.homeY = GetRectCenterX(def.homeRect), GetRectCenterY(def.homeRect)
 		def.unit = findUnit(def)
+		def.preplaced = def.unit
 		byUnit[def.unit] = def
 		if def.arena then
 			def.arenaRect = resolve(def, def.arena.rect)
@@ -967,6 +985,12 @@ do
 			local phase = def.phases[i]
 			assert(phase.id and (phase.atLife or phase.atHP) and type(phase.run) == "function", "Boss.define " .. def.id .. ": bad phase " .. i)
 		end
+		def.loot = def.loot or {}
+		for i = 1, #def.loot do
+			local roll = def.loot[i]
+			assert(type(roll[1]) == "string" and type(roll[2]) == "number" and roll[2] > 0 and roll[2] <= 100, "Boss.define " .. def.id .. ": bad loot " .. i)
+		end
+		def.carry = def.carry or {}
 		def.typeId = FourCC(def.type)
 		def.facing = def.facing or bj_UNIT_FACING
 		def.sweepIds = ids(def.sweep)
@@ -1016,6 +1040,9 @@ do
 		def.leftovers = nil
 		byUnit[def.unit] = nil
 		def.unit = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), def.typeId, def.homeX, def.homeY, def.facing)
+		for i = 1, #def.carry do
+			UnitAddItemToSlotById(def.unit, FourCC(def.carry[i]), i - 1)
+		end
 		byUnit[def.unit] = def
 		def.state = Boss.IDLE
 		if def.name then
@@ -12828,6 +12855,7 @@ Boss.define{
 	facing = 90.00,
 	respawn = 240.00,
 	leash = {radius = 1500.00, after = 10.00},
+	loot = {{"I029", 70}, {"I029", 50}, {"I001", 100}},
 }
 
 do
@@ -12871,6 +12899,7 @@ Boss.define{
 	respawn = 240.00,
 	leash = {radius = 1500.00, after = 10.00},
 	tempAbilities = {"A03Q"},
+	loot = {{"I029", 100}, {"I029", 50}, {"I029", 50}, {"I029", 50}},
 }
 
 do
@@ -12900,9 +12929,6 @@ do
 	end)
 end
 do
-	-- The preplaced boss drops I019 from its generated drop table, which is destroyed after its first death.
-	local respawned = {}
-
 	local function say(boss, text)
 		local tag = CreateTextTagUnitBJ(text, boss, 0, 10, 100.00, 100, 100.00, 0)
 		SetTextTagVelocityBJ(tag, udg_IB_FloatingTextSpeed, GetRandomDirectionDeg())
@@ -12932,6 +12958,7 @@ do
 		respawn = 240.00,
 		leash = {radius = 1500.00, after = 10.00},
 		keepAddsOnDeath = true,
+		loot = {{"I029", 50}, {"I029", 75}, {"I029", 50}, {"I029", 50}, {"I029", 25}, {"I019", 100}},
 		phases = {
 			-- The original 2900 was above the boss's 2515 max HP, so phase 1 never fired.
 			{id = "adds1", atLife = 0.90, run = wave("|cFF5A8A10Ахахахах!! Давайте поиграем!!! |cFFD70000УБИТЬ ИХ!")},
@@ -12939,16 +12966,8 @@ do
 			{id = "adds3", atHP = 850.00, run = wave("|cFF5A8A10А теперь, решающий бой! |cFFD70000УНИЧТОЖИТЬ!")},
 		},
 		onDeath = function()
-			local boss = Boss.unit("taro")
-			if respawned[boss] then
-				respawned[boss] = nil
-				UnitDropItem(boss, FourCC("I019"))
-			end
-			say(boss, "|cFF5A8A10Этого не может быть!..|cFFD70000 ")
+			say(Boss.unit("taro"), "|cFF5A8A10Этого не может быть!..|cFFD70000 ")
 			EnableTrigger(gg_trg_OpenGates)
-		end,
-		onRespawn = function(_, boss)
-			respawned[boss] = true
 		end,
 	}
 end
@@ -13222,6 +13241,7 @@ do
 			{from = "gg_rct_SovuhLeave", to = "gg_rct_HeroSpawn1stVillage", always = true},
 		}},
 		tempAbilities = {"A02T"},
+		carry = {"I013", "I007"},
 		tuning = {
 			tpEvery = 22.00,
 			birdEvery = 35.00,
@@ -15474,7 +15494,8 @@ do
 			return
 		end
 		-- A charged item fully merged into a stack is already removed here; it still may complete a recipe.
-		if UnitHasItem(unit, item) then
+		-- Item rules are for players; a respawned boss keeps the items Boss gives it.
+		if UnitHasItem(unit, item) and GetPlayerController(GetOwningPlayer(unit)) == MAP_CONTROL_USER then
 			for i = 1, #VALIDATORS do
 				if not VALIDATORS[i](unit, item) then
 					return

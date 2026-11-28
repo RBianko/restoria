@@ -1,7 +1,4 @@
 do
-	-- The preplaced boss drops I019 from its generated drop table, which is destroyed after its first death.
-	local respawned = {}
-
 	local function say(boss, text)
 		local tag = CreateTextTagUnitBJ(text, boss, 0, 10, 100.00, 100, 100.00, 0)
 		SetTextTagVelocityBJ(tag, udg_IB_FloatingTextSpeed, GetRandomDirectionDeg())
@@ -31,6 +28,7 @@ do
 		respawn = 240.00,
 		leash = {radius = 1500.00, after = 10.00},
 		keepAddsOnDeath = true,
+		loot = {{"I029", 50}, {"I029", 75}, {"I029", 50}, {"I029", 50}, {"I029", 25}, {"I019", 100}},
 		phases = {
 			-- The original 2900 was above the boss's 2515 max HP, so phase 1 never fired.
 			{id = "adds1", atLife = 0.90, run = wave("|cFF5A8A10Ахахахах!! Давайте поиграем!!! |cFFD70000УБИТЬ ИХ!")},
@@ -38,16 +36,8 @@ do
 			{id = "adds3", atHP = 850.00, run = wave("|cFF5A8A10А теперь, решающий бой! |cFFD70000УНИЧТОЖИТЬ!")},
 		},
 		onDeath = function()
-			local boss = Boss.unit("taro")
-			if respawned[boss] then
-				respawned[boss] = nil
-				UnitDropItem(boss, FourCC("I019"))
-			end
-			say(boss, "|cFF5A8A10Этого не может быть!..|cFFD70000 ")
+			say(Boss.unit("taro"), "|cFF5A8A10Этого не может быть!..|cFFD70000 ")
 			EnableTrigger(gg_trg_OpenGates)
-		end,
-		onRespawn = function(_, boss)
-			respawned[boss] = true
 		end,
 	}
 end
