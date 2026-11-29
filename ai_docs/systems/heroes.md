@@ -113,15 +113,15 @@ original-modified records, they are used nowhere else). Checked in game by the `
 | Human | 3 | `H00O` | Guardian (was unnamed) | (23176, -27123) |
 | Human | 3 | `Harf` (stock Arthas) | Crusader | (23407, -27100) |
 | Human | 3 | `H010` / `H014` | Phoenix Knight / Doomcryer | x 23681 / 23943 |
-| Orc | 2 | `nchw` (stock) / `H00S` / `H00N` | missing Warcrafter slot / The Seer / Rider (was unnamed) | x 24702 / 24961 / 25349 |
-| Orc | 3 | `odkt` (stock) / `H015` / `H011` | Archon slot (under the Warcrafter) / Stormcaster (was "3Lord of Spirits") / Destroyer (was unnamed) | x 24703 / 24970 / 25354 |
+| Orc | 2 | `nchw` (stock fel orc) / `H00S` / `H00N` | Warcrafter (renamed, unit name only) / The Seer / Rider (was unnamed) | x 24702 / 24961 / 25349 |
+| Orc | 3 | `odkt` (stock Drek'Thar) / `H015` / `H011` | Archon (renamed, unit name only) / Stormcaster (was "3Lord of Spirits") / Destroyer (was unnamed) | x 24703 / 24970 / 25354 |
 | Elf | 2 | `H00X` / `H00T` / `H00U` | Soul Warden / Keeper (both were unnamed) / Sorcerer | x 25977 / 26357 / 26876 |
 | Elf | 3 | `H00Y` / `H01A` / `H018` / `H017` / `H016` | Fury / Summoner / Elder Druid (were unnamed) / Archwizard (was "Medium") / Elementalist (was "3Elementalist") | x 25976 .. 27009 |
 | High Elf | 2 | `even` (stock) / `H00Q` / `H00V` / `H00W` / `H023` | Avatar of Vengeance / Herald / Prophet / Sniper / Damned (was "3") | x 27746 .. 29194 |
 | High Elf | 3 | `espv` (stock) / `Ewrd` (stock Warden) / `H00Z` / `H012` / `H019` / `U004` | Spirit of Vengeance / Vengeance / Hunter (was unnamed) / High Priest (was unnamed) / Hawkeye / Ghost Hunter | x 27642 .. 28939 |
 
-`Umal` (stock Mal'Ganis, (23063, -26503)) stands far left of the Human tree between rows; it is the likely Dreadhunt
-(tier 3 under Fallen), not renamed. `even`/`espv` stand left of Herald's children and were left alone.
+`Umal` (stock Mal'Ganis, (23063, -26503)) far left of the Human tree is Dreadhunt (tier 3 under Fallen; owner
+2026-11-29), renamed with a proper name. `even`/`espv` stand left of Herald's children and were left alone.
 
 Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per distinct mentor):
 1. Only the player's hero (`udg_HeroPlayer[pid]`) counts; pets and other units are ignored, and so is a hero that

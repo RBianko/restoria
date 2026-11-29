@@ -4,7 +4,7 @@ do
 		{"H00O", "Guardian"}, {"Harf", "Crusader"}, {"H00N", "Rider"}, {"H011", "Destroyer"}, {"H015", "Stormcaster"},
 		{"H00X", "Soul Warden"}, {"H00T", "Keeper"}, {"H00Y", "Fury"}, {"H01A", "Summoner"}, {"H018", "Elder Druid"},
 		{"H017", "Archwizard"}, {"H016", "Elementalist"}, {"H023", "Damned"}, {"H012", "High Priest"},
-		{"Ewrd", "Vengeance"}, {"H00Z", "Hunter"}, {"H000", "Fallen"},
+		{"Ewrd", "Vengeance"}, {"H00Z", "Hunter"}, {"H000", "Fallen"}, {"Umal", "Dreadhunt"},
 	}
 
 	local function galleryUnits(code)
@@ -31,6 +31,10 @@ do
 			if units[1] ~= nil then
 				AT_Equal(GetHeroProperName(units[1]), "|cffffcc00" .. name .. "|r", code .. " proper name")
 			end
+		end
+		for _, entry in ipairs({{"nchw", "Warcrafter"}, {"odkt", "Archon"}}) do
+			AT_Equal(#galleryUnits(entry[1]), 1, entry[1] .. " gallery units")
+			AT_Equal(GetObjectName(FourCC(entry[1])), entry[2], entry[1] .. " unit name")
 		end
 		local fallen = galleryUnits("H000")[1]
 		if fallen ~= nil then
