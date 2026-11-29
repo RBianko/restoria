@@ -44,7 +44,7 @@ do
 		return nil
 	end
 
-	-- Swap, rejection and unlock cases for one row; each rejection carries the reason and row Professions.choose reports.
+	-- Swap, rejection and skill cases for one row; each rejection carries the reason and row Professions.choose reports.
 	function ProfessionCases.build(profession, list, baseList)
 		local candidates = candidatesOf(profession, list)
 		local swapLevel = math.max(SWAP_LEVEL, profession.minLevel)
@@ -69,18 +69,7 @@ do
 			reject("low level", profession.from[1], profession.minLevel - 1, {profession.book})
 		end
 		reject("no book", profession.from[1], profession.minLevel, {})
-		local levels, seen = {}, {}
-		for i = 1, #profession.skills do
-			local level = profession.skills[i].level
-			if level > profession.minLevel and not seen[level] then
-				seen[level] = true
-				levels[#levels + 1] = level
-			end
-		end
-		table.sort(levels)
-		if #levels > 0 then
-			cases.unlocks = {base = profession.from[1], level = profession.minLevel, levels = levels}
-		end
+		cases.skills = {base = profession.from[1], level = profession.minLevel}
 		return cases
 	end
 end

@@ -121,8 +121,6 @@ do
 					return false
 				end
 				points = points + level
-			elseif level > 0 and data.level < skill.level then
-				return false
 			end
 		end
 		return points <= data.level
@@ -291,7 +289,7 @@ do
 		if GetLocalPlayer() == p then
 			PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0.10)
 		end
-		-- One level at a time so level-up triggers (skill requirements) fire for every level.
+		-- One level at a time so level-up triggers (tech R000) fire for every level.
 		while GetHeroLevel(hero) < data.level do
 			SetHeroLevel(hero, GetHeroLevel(hero) + 1, false)
 		end

@@ -20,7 +20,7 @@ Reading tips:
 | File | Triggers |
 |---|---|
 | `src/heroes/pick.lua` | Spawn Souls, Pick Human / Orc / MageElf / Elf |
-| `src/heroes/professions.lua` | `Professions` module (data table, swap flow, skill level requirements); no GUI triggers |
+| `src/heroes/professions.lua` | `Professions` module (data table, swap flow, skill grant); no GUI triggers |
 | `src/heroes/respawn.lua` | Respawn |
 | `src/heroes/pet.lua` | PetToggleShow, PetTPNear, PetFollow, PetAfraidAttack, PetAfraidAttaced, PetAfraidCast, PetSyncHP, PetPotions, PetTPTown, PetLevel, PetHeroDead |
 | `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A00T, A000, A01K (`warlock.lua`), A016 (`enchantress.lua`) |
@@ -68,7 +68,7 @@ A profession replaces the hero with a new hero unit. The change triggers when th
 
 Validation, all at load:
 - `Professions.compile` (file load, pure): ids unique, rawcodes well formed, unique target hero, skills not repeated,
-  requirements only for listed skills, tier n starts from a tier n - 1 profession hero and tier 1 from a base hero,
+  no `requirements` key (per-skill unlock levels are gone, 2026-11-29), tier n starts from a tier n - 1 profession hero and tier 1 from a base hero,
   no two rows with the same mentor + base hero + book.
 - `Professions.verify` (pure, fed by `Professions.verifyInGame` probes from `Professions.init`): `to`/`from` are hero
   types (probe `CreateUnit` at rect 110, then removed), the book is an item type (`CreateItem`), every profession and
@@ -76,21 +76,26 @@ Validation, all at load:
   the map (units of every player slot). Any problem is one `error` (shown in chat as `Lua error:`) and no profession
   triggers are registered.
 
-| id | Tier | From | To | Book | Mentor | Min level | Skills (level requirement) |
+| id | Tier | From | To | Book | Mentor | Min level | Skills (save order) |
 |---|---|---|---|---|---|---|---|
-| berserk | 1 | H004 Orc | H00B Berserk | I001 | `h01L` Mentor of the Combat Arts (-1289, 1427) | 10 | A012 Rage Strike (12), A00V Weakening Scream (15), A013 Rage of the Berserker |
-| shaman | 1 | H004 Orc | H00F Shaman | I002 | `h007` Mentor of the Spirits (-68, -1819) | 10 | A00T Lightning Strike, A01R Combat Balance (12), A017 Inspiration (15) |
+| berserk | 1 | H004 Orc | H00B Berserk | I001 | `h01L` Mentor of the Combat Arts (-1289, 1427) | 10 | A012 Rage Strike, A00V Weakening Scream, A013 Rage of the Berserker |
+| shaman | 1 | H004 Orc | H00F Shaman | I002 | `h007` Mentor of the Spirits (-68, -1819) | 10 | A00T Lightning Strike, A01R Combat Balance, A017 Inspiration |
 | warlock | 1 | H001 Man | H00J Warlock | I003 | `h02G` Mentor of the Dark Arts (626, 4798) | 10 | A01I Curse, A01J Magic of Darkness, A01K Deception of Death |
 | enchantress | 1 | H00K Elfie | H00E Enchantress | I00Z | `h01K` Mentor of the Prophecy Arts (-1754, 1410) | 10 | A016 Magic of Light, A01O Stream of Light, A01P Magical Gift |
+| knight | 1 | H001 Man | H00A Knight | I004 | `h01L` Combat Arts (shared with berserk; legacy rect 100) | 10 | A009 Shield Strike, A008 Steel Armor, A00Q Call of Courage |
+| battle_druid | 1 | H002 Elf | H00D Battle Druid | I00X | `h01O` Mentor of the Wrath (-8857, -10327; rect 108) | 10 | A01B Druid Armour, A01D Battle Fury, A01E Spirit of Struggle |
+| druid | 1 | H002 Elf | H00G Druid | I00S | `h02F` Mentor of the Nature (-1636, -6659; rect 111) | 10 | A00R Regeneration, A01H Storm Magic, A00W Magic of the Forest |
+| mage | 1 | H002 Elf | H00H Mage | I00V | `h006` Mentor of the Magical Arts (-1071, 5015; rect 109) | 10 | A01M Fire Magic, A01G Ice Magic, A018 Regeneration of Magic |
+| archer | 1 | H00K Elfie | H00I Archer | I00U | `h02H` Mentor of the Archery (-2076, 4438; rect 106) | 10 | A01N Arrow Fan, A01L Archery, A01F Spiked Net |
+| cursed | 1 | H00K Elfie | H00L Cursed | I00Y | `h01R` Necromancer Ker'Sul (3923, -12433; rect 107) | 10 | A01C Death Scream, A019 Scream of Terror, A01A Obsession |
 
 Rows and each `skills` list are append only: save v2 stores skill levels in this order. `mentor` is the unit type of
 the mentor (the preplaced units have no `gg_unit_*` globals, and `src/generated/` stays machine output), found at init
 by enumeration; `Professions.mentorOf(profession)` returns the unit. Several rows may share a mentor (the first one
-whose checks pass wins). Not yet in the table (books exist, legacy rects listed for reference): Knight
-H001 → H00A (I004, rect 100, Combat Arts `h01L`), Bard H00K → H00C (I00W, 105), Archer H00K → H00I (I00U, 106), Cursed H00K → H00L
-(I00Y, 107), Battle Druid H002 → H00D (I00X, 108), Mage H002 → H00H (I00V, 109), Druid H002 → H00G (I00S, 111);
-their hero types have no skills to grant yet. Other mentor units on the map: `h006` Magical Arts, `h02H` Archery,
-`h01S` Unholy One, `h02E` Sentinels, `h01O` Wrath, `h02F` Nature, `uktg` Necromancers.
+whose checks pass wins). The 2026-11-29 rows took the mentor placed inside (or within 150 of) the legacy `Proff1_*`
+trigger rect; `h01S` Mentor of the Unholy One is not placed on the map, so Cursed uses `h01R` (inside rect 107). Not yet
+in the table: Bard H00K → H00C (I00W, rect 105, `h02E` Sentinels), only 2 skills exist. Other mentor units on the map:
+`uktg` Necromancers.
 
 Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per distinct mentor):
 1. Only the player's hero (`udg_HeroPlayer[pid]`) counts; pets and other units are ignored, and so is a hero that
@@ -108,16 +113,15 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
    `Items.refresh` (spell/heal power, set tiers), grants skills, orders a shown pet to follow, selects the hero, pans
    the owner's camera and plays the ReviveHuman effect. Base hero skills are not carried over (profession heroes have
    an empty `uhab`), as before.
-4. `Professions.grantSkills(hero)` adds every skill whose requirement is at most the hero level; the rest wait in a
-   per-unit list (cleared on deindex) and are added with a "New skill: <name>" message on `EVENT_PLAYER_HERO_LEVEL`.
-   The object data still carries the old `R000` requirement on A012/A01R (12) and A00V/A017 (15): wc3-forge cannot
-   edit fields here (see `backlog.md`), and the requirement matches the table, so it is redundant, not conflicting.
-   `R000` itself stays (A049 on Elfie and A02D also require it; `Update Hero Level Req` keeps it at the hero level).
+4. `Professions.grantSkills(hero)` adds every skill of the row at level 1 (owner decision 2026-11-29: all skills when
+   the profession is taken, no unlock levels; skills already held keep their level). The old `R000` requirement on
+   A012/A01R/A00V/A017 was removed from object data with `objedit`; `R000` itself stays (A049 on Elfie and A02D require
+   it; `SkillBooks` keeps it at the hero level).
 - `BASE_SKILLS` (same file, append only, validated by `Professions.compileBaseSkills`): the learnable `uhab` skills of each
   base hero in save order. `Professions.savedSkills(heroTypeId)` returns the list save v2 stores (profession `skills` or
   the base row, empty otherwise) and whether they are learned with skill points (base) or granted (profession).
 - Other API: `Professions.of(heroTypeId)` (profession of a hero type or nil), `Professions.list`, `Professions.baseList`,
-  `Professions.unlockedSkills(profession, level)`, `Professions.message(reason, profession)`,
+  `Professions.message(reason, profession)`,
   `Professions.skillLevels(hero)` (current skill levels in row order, 0 = not held; nil for a base hero).
 - Skills grow only through skill books (`SkillBooks`, `systems/game_systems.md`, "Skill books").
 - Other API: `Professions.MENTOR_RANGE`, `Professions.mentorOf(profession)`, `Professions.byMentor(list)` (rows grouped by
@@ -125,10 +129,11 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
 - Tests: `tests/professions_test.lua` (each compile and verify rule, choice, requirement split, swap order with stubbed
   natives, the case generator), `autotest/tests/professions.lua`, generated per row from
   `autotest/profession_cases.lua` (`ProfessionCases.build`, pure): `profession_<id>` (walk next to the mentor:
-  level, XP, slots and gap, charges, binding, a level-5 item kept, spell/heal power, set abilities, skills by
-  requirement, pet, selection), `profession_<id>_rejections` (wrong base, level below `minLevel`, no book; the
-  expected message is what `Professions.choose` reports for the mentor's candidates), `profession_<id>_skill_unlocks`
-  (rows with requirements above `minLevel`); plus `profession_verify_reports_missing_objects`,
+  level, XP, slots and gap, charges, binding, a level-5 item kept, spell/heal power, set abilities, all skills at
+  level 1, pet, selection), `profession_<id>_rejections` (wrong base, level below `minLevel`, no book; the
+  expected message is what `Professions.choose` reports for the mentor's candidates), `profession_<id>_skills`
+  (swap at `minLevel`: every skill at level 1 with at least 3 data levels, unchanged after a level-up); plus
+  `save_load_v2_tier1_rows` (save/load of every row with a book level), `profession_verify_reports_missing_objects`,
   `profession_pet_near_mentor_ignored`, the A01K / A016 casts, `stats_profession_swap` / `sets_profession_swap`.
 
 ### How to add a profession
@@ -139,11 +144,11 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
    `systems/save_load/save_load.lua` (append only) so it survives save/load.
 3. Hero type: the profession hero unit (empty `uhab`; skills are granted by code); append it to `HERO_TYPES` in
    `save_load.lua`.
-4. Row: append `{id, tier, from = {...}, to, book, mentor, minLevel, skills = {...}, requirements = {...}}` to
+4. Row: append `{id, tier, from = {...}, to, book, mentor, minLevel, skills = {...}}` to
    `PROFESSIONS`. Tier 1 starts from base heroes (`BASE_SKILLS`), tier n from tier n - 1 profession heroes. Skills
    with a scripted effect also need a `Spells.register` handler (`heroes/spells/`).
 5. Run `python3 tools/build.py`, `python3 tools/test.py`, then the autotests `profession_<id>`,
-   `profession_<id>_rejections` (and `_skill_unlocks` if it has requirements above `minLevel`) plus
+   `profession_<id>_rejections`, `profession_<id>_skills` plus
    `profession_verify_reports_missing_objects`. They exist for the new row without writing any test code; a cast test
    for a scripted skill is the only test to write by hand.
 ## Hero respawn
@@ -195,7 +200,8 @@ NORMAL ("Spells") attack type with magic damage.
 | A016 | Magic of Light | H00E Enchantress (profession) | `spells/enchantress.lua` | non-enemy target: heal (75 + 25 lvl) x (HP + 1); enemy (only undead can be targeted by the Holy Light base): nothing | `Heal.apply` |
 
 Abilities with object data only (no trigger): A006, A02Z, A02U, A012, A00V, A013, A01R, A017, A01I (Curse, Acid Bomb
-base), A01J (Magic of Darkness, Storm Bolt base), A01O (Stream of Light, Healing Wave base), A01P (Magical Gift).
+base), A01J (Magic of Darkness, Storm Bolt base), A01O (Stream of Light, Healing Wave base), A01P (Magical Gift), and
+the 18 skills of Knight, Battle Druid, Druid, Mage, Archer and Cursed (known data/tooltip gaps in `backlog.md`).
 Profession skills are added by `Professions.grantSkills`.
 
 Padshii (Fallen `H000`) was deleted in block 7 (owner decision): its 7 triggers, the preplaced level 35 unit and the

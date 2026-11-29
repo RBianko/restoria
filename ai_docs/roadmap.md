@@ -193,11 +193,15 @@ Done 2026-11-28: pet, pick, hero respawn, creep respawn, quests (+ NecromsSpell/
 From the "Suspicious code" sections of `systems/*.md`: leaked locations/rects/groups/effects in pet, pick, respawn, quests, bosses, teleport, vote kick. Fix a system at a time, replacing YDLOC locals with Lua locals, `--fast` autotests after each.
 
 ## Owner decisions log
+- 2026-11-29:
+  - A profession grants all its skills at once when taken (level 10); the per-skill unlock levels (Berserk A012 12 / A00V 15, Shaman A01R 12 / A017 15) and their `R000` object-data requirement are gone. Skills grow only by books.
+  - Skill books will go up to level 5 (books 4 and 5 come later; `backlog.md`).
+  - Tier-1 professions Knight, Battle Druid, Druid, Mage, Archer and Cursed are wired; Bard waits for a third skill.
 - 2026-11-28: heal numbers ON; delete Padshii; Warlock and Enchantress are the finished first professions; release and `DEV_MODE` later; Taro'zulag phase 1 at 90 % max HP.
 - 2026-11-28 (second round):
   - Block 3: floating `+N` only for scripted heals; no polling of regeneration or object-data potions.
   - Block 5: craft counts ingredients in the hero's 6 slots plus the pet's open bag.
-  - Block 7: the skill requirement R000 moves into the profession data table.
+  - Block 7: the skill requirement R000 moves into the profession data table (superseded 2026-11-29: no unlock levels).
   - Block 8: books stay a dialog (one book per tier, choose a skill); skills grow only via books; fix the "grows every 5 levels" tooltips in block 8.
   - Mana Strike stays at the corrected (lower) damage; spell power from duplicate items stacks; the empty `YDHT` hashtable is deleted (done in block 3); Huntress/I01Q shared A02V stays as is; Noaru Banish, vote-kick `ORPGamer` and its threshold stay untouched.
 - 2026-11-28 (third round):

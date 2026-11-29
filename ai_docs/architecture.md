@@ -30,7 +30,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | `world/` | Weather, ambient effects | `systems/quests_and_world.md` |
 | `game/` | Intro and info board, multiboard, difficulty, player events | `systems/quests_and_world.md` |
 | `commands/` | Chat commands (owner `-aloha` set, player commands, `-atk` debug) | `systems/heroes.md` |
-| `heroes/` | Hero pick, professions (`Professions`: data rows, swap flow, skill level requirements), respawn, pet, per-hero spells | `systems/heroes.md` |
+| `heroes/` | Hero pick, professions (`Professions`: data rows, swap flow, skill grant), respawn, pet, per-hero spells | `systems/heroes.md` |
 | `quests/` | Quest framework setup, quests 1–11, `QuestKit` (data-driven quests, Frozen Valley), secrets, Azus buff | `systems/quests_and_world.md` |
 | `bosses/` | Vulfern and Bernaoz (`Boss.define` entries), Taro'zulag, Amatista and Noaru (`sovuh.lua`) (`Boss.define` entries), Ovo | `systems/bosses.md` |
 | `systems/` | `Items` (single item pickup/drop dispatcher, binding, equipment rules), save/load, bag, item drops, item sets, exp/gold, spell power, creep respawn, craft (`Craft`: recipe data, hero + pet open bag matching), teleport, damage text, skill books (`SkillBooks`: book tiers, per-player dialog, refunds), vote kick | `systems/game_systems.md` |

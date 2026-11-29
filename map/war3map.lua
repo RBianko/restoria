@@ -10438,25 +10438,18 @@ do
 	local PROBE = "h01T"
 
 	-- Append only, and append only inside each skills list: save v2 stores skill levels in this order.
-	-- requirements[skill] is the hero level that unlocks a skill (was the R000 tech requirement).
 	-- mentor is the unit type of the one preplaced unit that teaches the profession.
 	local PROFESSIONS = {
-		{
-			id = "berserk", tier = 1, from = {"H004"}, to = "H00B", book = "I001", mentor = "h01L", minLevel = 10,
-			skills = {"A012", "A00V", "A013"}, requirements = {A012 = 12, A00V = 15},
-		},
-		{
-			id = "shaman", tier = 1, from = {"H004"}, to = "H00F", book = "I002", mentor = "h007", minLevel = 10,
-			skills = {"A00T", "A01R", "A017"}, requirements = {A01R = 12, A017 = 15},
-		},
-		{
-			id = "warlock", tier = 1, from = {"H001"}, to = "H00J", book = "I003", mentor = "h02G", minLevel = 10,
-			skills = {"A01I", "A01J", "A01K"},
-		},
-		{
-			id = "enchantress", tier = 1, from = {"H00K"}, to = "H00E", book = "I00Z", mentor = "h01K", minLevel = 10,
-			skills = {"A016", "A01O", "A01P"},
-		},
+		{id = "berserk", tier = 1, from = {"H004"}, to = "H00B", book = "I001", mentor = "h01L", minLevel = 10, skills = {"A012", "A00V", "A013"}},
+		{id = "shaman", tier = 1, from = {"H004"}, to = "H00F", book = "I002", mentor = "h007", minLevel = 10, skills = {"A00T", "A01R", "A017"}},
+		{id = "warlock", tier = 1, from = {"H001"}, to = "H00J", book = "I003", mentor = "h02G", minLevel = 10, skills = {"A01I", "A01J", "A01K"}},
+		{id = "enchantress", tier = 1, from = {"H00K"}, to = "H00E", book = "I00Z", mentor = "h01K", minLevel = 10, skills = {"A016", "A01O", "A01P"}},
+		{id = "knight", tier = 1, from = {"H001"}, to = "H00A", book = "I004", mentor = "h01L", minLevel = 10, skills = {"A009", "A008", "A00Q"}},
+		{id = "battle_druid", tier = 1, from = {"H002"}, to = "H00D", book = "I00X", mentor = "h01O", minLevel = 10, skills = {"A01B", "A01D", "A01E"}},
+		{id = "druid", tier = 1, from = {"H002"}, to = "H00G", book = "I00S", mentor = "h02F", minLevel = 10, skills = {"A00R", "A01H", "A00W"}},
+		{id = "mage", tier = 1, from = {"H002"}, to = "H00H", book = "I00V", mentor = "h006", minLevel = 10, skills = {"A01M", "A01G", "A018"}},
+		{id = "archer", tier = 1, from = {"H00K"}, to = "H00I", book = "I00U", mentor = "h02H", minLevel = 10, skills = {"A01N", "A01L", "A01F"}},
+		{id = "cursed", tier = 1, from = {"H00K"}, to = "H00L", book = "I00Y", mentor = "h01R", minLevel = 10, skills = {"A01C", "A019", "A01A"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -10533,7 +10526,9 @@ do
 			if type(row.skills) ~= "table" or #row.skills == 0 then
 				error(name .. ": no skills", 2)
 			end
-			local requirements = row.requirements or {}
+			if row.requirements ~= nil then
+				error(name .. ": requirements are gone, a profession grants every skill when taken", 2)
+			end
 			local seen = {}
 			for j = 1, #row.skills do
 				local code = row.skills[j]
@@ -10544,16 +10539,7 @@ do
 					error(name .. ": skill " .. code .. " listed twice", 2)
 				end
 				seen[code] = true
-				local level = requirements[code] or 0
-				if level ~= 0 and not isPositiveInteger(level) then
-					error(name .. ": requirement of " .. code .. " must be a positive integer", 2)
-				end
-				profession.skills[j] = {code = code, id = FourCC(code), level = level}
-			end
-			for code in pairs(requirements) do
-				if not seen[code] then
-					error(name .. ": requirement for " .. tostring(code) .. ", which is not one of its skills", 2)
-				end
+				profession.skills[j] = {code = code, id = FourCC(code)}
 			end
 			byId[row.id] = profession
 			byTarget[row.to] = profession
@@ -10605,7 +10591,7 @@ do
 					error(name .. ": skill " .. code .. " listed twice", 2)
 				end
 				seen[code] = true
-				entry.skills[j] = {code = code, id = FourCC(code), level = 0}
+				entry.skills[j] = {code = code, id = FourCC(code)}
 			end
 			byHero[row.hero] = entry
 			list[i] = entry
@@ -10731,19 +10717,6 @@ do
 		return nil, reason, closest
 	end
 
-	function Professions.unlockedSkills(profession, level)
-		local now, later = {}, {}
-		for i = 1, #profession.skills do
-			local skill = profession.skills[i]
-			if level >= skill.level then
-				now[#now + 1] = skill
-			else
-				later[#later + 1] = skill
-			end
-		end
-		return now, later
-	end
-
 	-- Current levels of the hero's profession skills in the row's skills order (0 = not held); nil for a base hero.
 	function Professions.skillLevels(hero)
 		local profession = byHero[GetUnitTypeId(hero)]
@@ -10757,45 +10730,16 @@ do
 		return levels
 	end
 
-	local locked = {}
-
-	local function announce(hero, skill)
-		DisplayTimedTextToPlayer(GetOwningPlayer(hero), 0, 0, 10.00, "|cffffcc00New skill:|r " .. GetObjectName(skill.id))
-	end
-
 	function Professions.grantSkills(hero)
 		local profession = byHero[GetUnitTypeId(hero)]
 		if profession == nil then
 			return
 		end
-		local now, later = Professions.unlockedSkills(profession, GetHeroLevel(hero))
-		for i = 1, #now do
-			if GetUnitAbilityLevel(hero, now[i].id) == 0 then
-				UnitAddAbility(hero, now[i].id)
+		for i = 1, #profession.skills do
+			if GetUnitAbilityLevel(hero, profession.skills[i].id) == 0 then
+				UnitAddAbility(hero, profession.skills[i].id)
 			end
 		end
-		locked[hero] = #later > 0 and later or nil
-	end
-
-	local function unlock(hero)
-		local pending = locked[hero]
-		if pending == nil then
-			return
-		end
-		local level = GetHeroLevel(hero)
-		local still = {}
-		for i = 1, #pending do
-			local skill = pending[i]
-			if level >= skill.level then
-				if GetUnitAbilityLevel(hero, skill.id) == 0 then
-					UnitAddAbility(hero, skill.id)
-				end
-				announce(hero, skill)
-			else
-				still[#still + 1] = skill
-			end
-		end
-		locked[hero] = #still > 0 and still or nil
 	end
 
 	local function heldItem(unit, itemId)
@@ -10970,9 +10914,6 @@ do
 	end
 
 	function Professions.init()
-		OnUnitDeindex(function()
-			locked[GetIndexedUnit()] = nil
-		end)
 		local problems, mentors = Professions.verifyInGame(professions, Professions.baseList)
 		if #problems > 0 then
 			error(table.concat(problems, "; "))
@@ -10988,10 +10929,6 @@ do
 			end)
 		end
 	end
-
-	Events.onUnit(EVENT_PLAYER_HERO_LEVEL, function(hero)
-		unlock(hero)
-	end)
 end
 -- Trigger: Respawn
 function Trig_RespawnConditions()
@@ -14577,8 +14514,6 @@ do
 					return false
 				end
 				points = points + level
-			elseif level > 0 and data.level < skill.level then
-				return false
 			end
 		end
 		return points <= data.level
@@ -14747,7 +14682,7 @@ do
 		if GetLocalPlayer() == p then
 			PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0.10)
 		end
-		-- One level at a time so level-up triggers (skill requirements) fire for every level.
+		-- One level at a time so level-up triggers (tech R000) fire for every level.
 		while GetHeroLevel(hero) < data.level do
 			SetHeroLevel(hero, GetHeroLevel(hero) + 1, false)
 		end
@@ -16691,7 +16626,7 @@ do
 
 	Events.onUnit(EVENT_PLAYER_UNIT_USE_ITEM, onUse)
 
-	-- Object data still gates A049, A02D and the profession skills on tech R000 at the hero's level.
+	-- Object data still gates A049 and A02D on tech R000 at the hero's level.
 	Events.onUnit(EVENT_PLAYER_HERO_LEVEL, function(hero)
 		if GetUnitTypeId(hero) ~= PET then
 			SetPlayerTechResearchedSwap(FourCC("R000"), GetUnitLevel(hero), GetOwningPlayer(hero))

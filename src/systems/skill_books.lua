@@ -192,7 +192,7 @@ do
 
 	Events.onUnit(EVENT_PLAYER_UNIT_USE_ITEM, onUse)
 
-	-- Object data still gates A049, A02D and the profession skills on tech R000 at the hero's level.
+	-- Object data still gates A049 and A02D on tech R000 at the hero's level.
 	Events.onUnit(EVENT_PLAYER_HERO_LEVEL, function(hero)
 		if GetUnitTypeId(hero) ~= PET then
 			SetPlayerTechResearchedSwap(FourCC("R000"), GetUnitLevel(hero), GetOwningPlayer(hero))

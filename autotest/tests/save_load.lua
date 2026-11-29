@@ -130,6 +130,22 @@ do
 		AT_Equal(GetHeroSkillPoints(loaded), 4, "unspent points kept")
 	end)
 
+	AT_Test("save_load_v2_tier1_rows", function()
+		for i = 1, #Professions.list do
+			local profession = Professions.list[i]
+			local hero = newPlayerHero(profession.code, profession.minLevel)
+			local codes, expected = {}, {}
+			for j = 1, #profession.skills do
+				codes[j] = profession.skills[j].code
+				expected[j] = j == 2 and 2 or 1
+			end
+			SetUnitAbilityLevel(hero, profession.skills[2].id, 2)
+			local loaded = load(save())
+			AT_Equal(GetUnitTypeId(loaded), profession.toId, profession.id .. " hero type")
+			AT_Equal(levelsOf(loaded, codes), table.concat(expected), profession.id .. " skill levels")
+		end
+	end)
+
 	AT_Test("save_load_v1_code_migrates", function()
 		local hero = newPlayerHero("H00J", 20)
 		SetUnitAbilityLevel(hero, FourCC("A01I"), 3)
@@ -153,9 +169,10 @@ do
 		AT_Equal(levelsOf(loaded, WARLOCK), "543", "every skill at its max level")
 		expectFail("A01K above its 3 levels", withSlots({2, number, 20, 0, 0, 3, 1, 1, 4}))
 		expectFail("count above the skill list", withSlots({2, number, 20, 0, 0, 4, 1, 1, 1, 1}))
-		local berserk = newPlayerHero("H00B", 11)
+		newPlayerHero("H00B", 10)
 		local berserkNumber = SaveCodec.decode(save(), GetPlayerName(P))[2]
-		expectFail("A012 locked until 12", withSlots({2, berserkNumber, 11, 0, 0, 3, 1, 0, 1}))
+		local berserk = load(SaveCodec.encode(withSlots({2, berserkNumber, 10, 0, 0, 3, 2, 1, 3}), GetPlayerName(P)))
+		AT_Equal(levelsOf(berserk, {"A012", "A00V", "A013"}), "213", "no Berserk skill is locked at level 10")
 		local elf = newPlayerHero("H002", 4)
 		local elfNumber = SaveCodec.decode(save(), GetPlayerName(P))[2]
 		expectFail("base level 3 needs hero level 5", withSlots({2, elfNumber, 4, 0, 0, 2, 3, 0}))

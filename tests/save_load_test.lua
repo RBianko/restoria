@@ -27,6 +27,8 @@ function PreloadGenEnd(path) shown.path = path end
 -- Level counts from object data; base skills need hero level 1 + 2 (n - 1) per level, one skill point per hero level.
 local MAX_LEVELS = {
 	A012 = 3, A00V = 3, A013 = 3, A00T = 3, A01R = 3, A017 = 3, A01I = 5, A01J = 4, A01K = 3, A016 = 5, A01O = 4, A01P = 3,
+	A009 = 5, A008 = 4, A00Q = 3, A01B = 5, A01D = 4, A01E = 3, A00R = 4, A01H = 5, A00W = 3, A01M = 5, A01G = 5, A018 = 3,
+	A01N = 5, A01L = 4, A01F = 3, A01C = 5, A019 = 4, A01A = 3,
 	A005 = 5, A006 = 5, A02Z = 5, A02U = 5, A000 = 5, A001 = 5, A01S = 5, A003 = 5,
 }
 local units, items = {}, {}
@@ -232,6 +234,15 @@ warlock.abilities.A01J, warlock.abilities.A01K = 3, 3
 local warlockLoaded = loadOk(save())
 assert(warlockLoaded.type == FourCC("H00J") and levels(warlockLoaded, WARLOCK) == "133", "Warlock levels: " .. levels(warlockLoaded, WARLOCK))
 
+local KNIGHT = {"A009", "A008", "A00Q"}
+local knight = newHero("H00A", 10, 2500)
+Professions.grantSkills(knight)
+knight.abilities.A008, knight.abilities.A00Q = 3, 2
+local knightValues = SaveCodec.decode(save(), "Tester")
+assert(knightValues ~= nil and knightValues[2] == 8 and knightValues[6] == 3, "Knight saves hero 8 with three skills")
+local knightLoaded = loadOk(SaveCodec.encode(knightValues, "Tester"))
+assert(knightLoaded.type == FourCC("H00A") and levels(knightLoaded, KNIGHT) == "132", "Knight levels: " .. levels(knightLoaded, KNIGHT))
+
 local ELF = {"A01S", "A003"}
 local elf = newHero("H002", 9, 4000)
 for _ = 1, 3 do SelectHeroSkill(elf, FourCC("A01S")) end
@@ -266,17 +277,14 @@ assert(parse({2, 3, 9, 0, 0, 2, 5, 0}) ~= nil, "base level 5 at hero level 9")
 assert(parse({2, 3, 8, 0, 0, 2, 5, 0}) == nil, "base level 5 needs hero level 9")
 assert(parse({2, 3, 9, 0, 0, 2, 5, 4}) ~= nil, "9 learned levels at hero level 9")
 assert(parse({2, 3, 9, 0, 0, 2, 5, 5}) == nil, "10 learned levels at hero level 9")
-assert(parse({2, 7, 14, 0, 0, 3, 3, 0, 3}) ~= nil, "A00V locked below 15 at 0")
-assert(parse({2, 7, 14, 0, 0, 3, 3, 1, 3}) == nil, "A00V locked below 15 above 0")
+assert(parse({2, 7, 10, 0, 0, 3, 3, 3, 3}) ~= nil, "no profession skill is locked by hero level")
 
 expectFail("level above max", encoded({2, 15, 20, 0, 0, 3, 1, 1, 4}))
-expectFail("locked skill above 0", encoded({2, 7, 11, 0, 0, 3, 1, 0, 1}))
-expectFail("unlocked at 12, saved at 11", encoded({2, 7, 11, 0, 0, 1, 1}))
 expectFail("count above the hero's list", encoded({2, 7, 17, 0, 0, 4, 1, 1, 1, 1}))
 expectFail("base level needs a higher hero level", encoded({2, 3, 4, 0, 0, 2, 3, 0}))
 expectFail("base levels above skill points", encoded({2, 3, 5, 0, 0, 2, 3, 3}))
 expectFail("base level above max", encoded({2, 3, 125, 0, 0, 2, 6, 0}))
-expectFail("skills on a hero without a list", encoded({2, 8, 20, 0, 0, 1, 1}))
+expectFail("skills on a hero without a list", encoded({2, 6, 20, 0, 0, 1, 1}))
 assert(expectFail("unknown version", encoded({3, 7, 17, 0, 0, 0})):find("another map version"), "version message")
 assert(expectFail("bad skills", encoded({2, 15, 20, 0, 0, 3, 1, 1, 4})):find("invalid skill levels"), "skill message")
 expectFail("tampered", V2_BERSERK:sub(1, -2) .. (V2_BERSERK:sub(-1) == "a" and "b" or "a"))

@@ -136,7 +136,7 @@ do
 			AT_Equal(abilityLevels(hero, SET_ABILITIES), sets, "Bandit set A04Z,A02V levels")
 			for i = 1, #profession.skills do
 				local skill = profession.skills[i]
-				AT_Equal(GetUnitAbilityLevel(hero, skill.id), case.level >= skill.level and 1 or 0, skill.code .. " level")
+				AT_Equal(GetUnitAbilityLevel(hero, skill.id), 1, skill.code .. " level")
 			end
 			AT_Equal(udg_PetHero[1], hero, "pet follows the new hero")
 			local pet = udg_Pet[1]
@@ -165,25 +165,23 @@ do
 		end)
 	end
 
-	local function unlockTest(profession, case)
+	-- Every skill at once at the min level, at least the 3 levels books reach, and nothing changes on level-up.
+	local function skillsTest(profession, case)
 		withHero(case.base, case.level, function(old)
 			give(old, profession.book)
 			walkToMentor(old, profession)
 			local hero = waitSwap(old)
 			AT_Check(hero ~= nil, "no swap into " .. profession.code .. " at level " .. case.level)
-			local function expectSkills(level)
-				for i = 1, #profession.skills do
-					local skill = profession.skills[i]
-					AT_Equal(GetUnitAbilityLevel(hero, skill.id), level >= skill.level and 1 or 0, skill.code .. " at level " .. level)
-				end
+			local codes = {}
+			for i = 1, #profession.skills do
+				local skill = profession.skills[i]
+				codes[i] = skill.code
+				AT_Equal(GetUnitAbilityLevel(hero, skill.id), 1, skill.code .. " at level " .. case.level)
+				AT_Check(SkillBooks.maxLevel(hero, skill.id) >= 3, skill.code .. " has " .. SkillBooks.maxLevel(hero, skill.id) .. " levels, books need 3")
 			end
-			expectSkills(case.level)
-			for i = 1, #case.levels do
-				local since = #AT_Messages
-				SetHeroLevel(hero, case.levels[i], false)
-				expectSkills(case.levels[i])
-				AT_Check(AT_MessagesSince(since, "New skill") ~= nil, "unlock at level " .. case.levels[i] .. " not announced")
-			end
+			local before = abilityLevels(hero, codes)
+			SetHeroLevel(hero, case.level + 6, false)
+			AT_Equal(abilityLevels(hero, codes), before, "skill levels after level-up")
 		end)
 	end
 
@@ -199,11 +197,9 @@ do
 				rejectionTest(profession, cases.rejections[j])
 			end
 		end)
-		if cases.unlocks ~= nil then
-			AT_Test("profession_" .. profession.id .. "_skill_unlocks", function()
-				unlockTest(profession, cases.unlocks)
-			end)
-		end
+		AT_Test("profession_" .. profession.id .. "_skills", function()
+			skillsTest(profession, cases.skills)
+		end)
 	end
 
 	AT_Test("profession_verify_reports_missing_objects", function()
@@ -290,7 +286,15 @@ do
 				AT_Check(text:find("Upgraded with Spellbooks.", 1, true) ~= nil, "A01K tooltip " .. level .. " lacks the Spellbooks line")
 			end
 		end
-		AT_Check(not BlzGetAbilityExtendedTooltip(FourCC("A01I"), 0):find("Grows every", 1, true), "A01I still grows every 5 levels")
+		for i = 1, #Professions.list do
+			local skills = Professions.list[i].skills
+			for j = 1, #skills do
+				for level = 0, 4 do
+					local text = BlzGetAbilityExtendedTooltip(skills[j].id, level) or ""
+					AT_Check(not text:find("Grows every", 1, true), skills[j].code .. " tooltip " .. level .. " still grows every 5 levels")
+				end
+			end
+		end
 		AT_Equal(GetLocalizedString("TRIGSTR_5634"), "Only profession heroes can use this Spellbook.", "skill book refusal message")
 		local x, y = remoteSpot()
 		local padshii = CreateUnit(P, FourCC("H000"), x, y, 0)

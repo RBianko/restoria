@@ -3,13 +3,7 @@ local root = arg[1]
 function FourCC(s) return string.unpack(">I4", s) end
 local function code(id) return string.pack(">I4", id) end
 bj_MAX_INVENTORY = 6
-EVENT_PLAYER_HERO_LEVEL = "hero level"
-
-local levelHandler = nil
-Events = {onUnit = function(event, handler)
-	assert(event == EVENT_PLAYER_HERO_LEVEL, "unexpected event")
-	levelHandler = handler
-end}
+Events = {onUnit = function() error("professions register no unit events") end}
 
 local log = {}
 local function note(text) log[#log + 1] = text end
@@ -101,9 +95,19 @@ Items = {refresh = function(u) note("refresh " .. u.code) end}
 dofile(root .. "/src/heroes/professions.lua")
 
 local list = Professions.list
-assert(#list == 4, "four professions")
+assert(#list == 10, "ten professions")
 local berserk, shaman, warlock, enchantress = list[1], list[2], list[3], list[4]
 assert(berserk.id == "berserk" and warlock.code == "H00J" and enchantress.book == "I00Z", "rows in table order")
+local wired = {
+	{"knight", "H001", "H00A", "I004", "h01L"}, {"battle_druid", "H002", "H00D", "I00X", "h01O"},
+	{"druid", "H002", "H00G", "I00S", "h02F"}, {"mage", "H002", "H00H", "I00V", "h006"},
+	{"archer", "H00K", "H00I", "I00U", "h02H"}, {"cursed", "H00K", "H00L", "I00Y", "h01R"},
+}
+for i = 1, #wired do
+	local p, w = list[4 + i], wired[i]
+	assert(p.id == w[1] and p.from[1] == w[2] and p.code == w[3] and p.book == w[4] and p.mentor == w[5], "row " .. (4 + i) .. " is " .. w[1])
+	assert(p.tier == 1 and p.minLevel == 10 and #p.skills == 3, w[1] .. ": tier 1, level 10, three skills")
+end
 assert(Professions.of(FourCC("H00E")) == enchantress, "lookup by hero type")
 assert(Professions.of(FourCC("H004")) == nil, "a base hero has no profession")
 
@@ -123,8 +127,7 @@ assert(compileError({row(), row({id = "y"})}):find("already the hero"), "duplica
 assert(compileError({row({book = "A001"})}):find("book"), "book must be an item")
 assert(compileError({row({skills = {"A012", "A012"}})}):find("listed twice"), "duplicate skill")
 assert(compileError({row({skills = {}})}):find("no skills"), "no skills")
-assert(compileError({row({requirements = {A013 = 12}})}):find("not one of its skills"), "requirement for a foreign skill")
-assert(compileError({row({requirements = {A012 = 1.5}})}):find("positive integer"), "fractional requirement")
+assert(compileError({row({requirements = {A012 = 12}})}):find("requirements are gone"), "per-skill unlock levels are rejected")
 assert(compileError({row({mentor = "gg_unit_h01L"})}):find("mentor is not a unit rawcode"), "mentor rawcode")
 assert(compileError({row({mentor = 42})}):find("mentor is not a unit rawcode"), "mentor not a string")
 assert(compileError({row(), row({id = "y", to = "H00F"})}):find("already teaches x to H004 for book I001"), "same mentor, base and book")
@@ -170,7 +173,7 @@ assert(Professions.check(berserk, ORC, 9, has("I001")) == "level", "below the mi
 assert(Professions.check(berserk, ORC, 10, has("I002")) == "book", "missing book")
 assert(Professions.check(berserk, ORC, 10, has("I001")) == nil, "all checks pass")
 
-local knight = Professions.compile({row({id = "knight", from = {"H001"}, to = "H00A", book = "I004", skills = {"A005"}})})[1]
+local knight = list[5]
 local shared = {berserk, knight}
 assert(Professions.choose(shared, MAN, 10, has("I004")) == knight, "second candidate of a shared rect")
 local none, reason, closest = Professions.choose(shared, MAN, 10, has("I001"))
@@ -178,19 +181,12 @@ assert(none == nil and reason == "book" and closest == knight, "reason comes fro
 none, reason, closest = Professions.choose(shared, FourCC("H002"), 30, has("I001"))
 assert(reason == "base" and closest == berserk, "no candidate for this base: first candidate")
 
-local now, later = Professions.unlockedSkills(berserk, 10)
-assert(#now == 1 and now[1].code == "A013" and #later == 2, "level 10 Berserk: only A013")
-now, later = Professions.unlockedSkills(berserk, 12)
-assert(#now == 2 and later[1].code == "A00V", "level 12 Berserk: A012 too")
-now, later = Professions.unlockedSkills(berserk, 15)
-assert(#now == 3 and #later == 0, "level 15 Berserk: all skills")
-
 assert(Professions.message("base", warlock):find("H001"), "base message names the base hero")
 assert(Professions.message("level", warlock):find("level 10"), "level message names the level")
 assert(Professions.message("book", warlock):find("I003"), "book message names the book")
 
 local orc = newUnit(player, "H004", 100, 200, 90)
-orc.level, orc.xp = 11, 1234
+orc.level, orc.xp = 10, 1234
 local book = {code = "I001"}
 local potion = {code = "I00B", requires = 1, charges = 3}
 local branch = {code = "I00H", requires = 5}
@@ -200,30 +196,24 @@ local pet = newUnit(player, "U002", 0, 0, 0)
 udg_Pet[1], udg_PetShow[1] = pet, 1
 
 local hero = Professions.swap(orc, berserk)
-assert(hero.code == "H00B" and hero.level == 11 and hero.xp == 1234, "type, level and XP kept")
+assert(hero.code == "H00B" and hero.level == 10 and hero.xp == 1234, "type, level and XP kept")
 assert(hero.x == 100 and hero.y == 200 and hero.facing == 90, "same position and facing")
 assert(orc.removed, "old hero removed")
 assert(udg_HeroPlayer[1] == hero and udg_PetHero[1] == hero, "hero globals point at the new hero")
 assert(hero.slots[0] == potion and hero.slots[3] == branch and hero.slots[1] == nil, "items keep their slots, the book is gone")
 assert(potion.charges == 3, "charges kept (same item object)")
-local firstItem, levelSet = indexOf("add item"), indexOf("level 11")
+local firstItem, levelSet = indexOf("add item"), indexOf("level 10")
 assert(levelSet ~= nil and firstItem ~= nil and levelSet < firstItem, "level is set before any item moves")
 assert(indexOf("destroy item I001") < firstItem, "book removed before the items move")
 assert(indexOf("refresh H00B") > indexOf("add item I00H"), "item stats refreshed after the move")
-assert(hero.abilities["A013"] == 1 and hero.abilities["A012"] == nil and hero.abilities["A00V"] == nil, "only A013 below level 12")
+assert(hero.abilities["A012"] == 1 and hero.abilities["A00V"] == 1 and hero.abilities["A013"] == 1, "all three skills at level 10")
 assert(indexOf("pet follows H00B") ~= nil, "pet ordered to follow the new hero")
 assert(indexOf("select H00B") ~= nil, "new hero selected")
 
-hero.level = 12
-levelHandler(hero)
-assert(hero.abilities["A012"] == 1 and hero.abilities["A00V"] == nil, "A012 unlocked at 12")
-assert(messages[#messages]:find("A012"), "unlock announced")
-hero.level = 16
-levelHandler(hero)
-assert(hero.abilities["A00V"] == 1, "A00V unlocked at 15+")
-local count = #messages
-levelHandler(hero)
-assert(#messages == count, "nothing left to unlock")
+hero.abilities["A012"] = 2
+Professions.grantSkills(hero)
+assert(hero.abilities["A012"] == 2, "granting again keeps book levels")
+hero.abilities["A012"] = 1
 
 local man = newUnit(player, "H001", 0, 0, 0)
 man.level, man.xp = 20, 5000
@@ -249,6 +239,8 @@ local function codes(skills)
 end
 local savedOrder = {
 	H00B = "A012,A00V,A013", H00F = "A00T,A01R,A017", H00J = "A01I,A01J,A01K", H00E = "A016,A01O,A01P",
+	H00A = "A009,A008,A00Q", H00D = "A01B,A01D,A01E", H00G = "A00R,A01H,A00W", H00H = "A01M,A01G,A018",
+	H00I = "A01N,A01L,A01F", H00L = "A01C,A019,A01A",
 	H001 = "A005,A006", H004 = "A02Z,A02U", H00K = "A000,A001", H002 = "A01S,A003",
 }
 for heroCode, expected in pairs(savedOrder) do
@@ -256,7 +248,7 @@ for heroCode, expected in pairs(savedOrder) do
 end
 assert(select(2, Professions.savedSkills(FourCC("H001"))) == true, "base skills are learned with points")
 assert(select(2, Professions.savedSkills(FourCC("H00J"))) == false, "profession skills are granted")
-assert(#Professions.savedSkills(FourCC("H00A")) == 0, "a hero without a row saves no skills")
+assert(#Professions.savedSkills(FourCC("H00C")) == 0, "a hero without a row saves no skills")
 
 local function baseError(rows)
 	local ok, err = pcall(Professions.compileBaseSkills, rows, list)
@@ -281,13 +273,16 @@ local function rejectionsOf(cases)
 end
 local berserkCases = ProfessionCases.build(berserk, list, Professions.baseList)
 assert(berserkCases.swap.base == "H004" and berserkCases.swap.level == 20, "swap from the first base at level 20")
-assert(rejectionsOf(berserkCases) == "wrong base:H001@20[I001]->base/berserk low level:H004@9[I001]->level/berserk no book:H004@10[]->book/berserk", rejectionsOf(berserkCases))
-assert(berserkCases.unlocks.level == 10 and table.concat(berserkCases.unlocks.levels, ",") == "12,15", "unlock levels 12, 15")
-assert(ProfessionCases.build(warlock, list, Professions.baseList).unlocks == nil, "no unlock test without requirements")
+assert(rejectionsOf(berserkCases) == "wrong base:H00K@20[I001]->base/berserk low level:H004@9[I001]->level/berserk no book:H004@10[]->book/berserk", rejectionsOf(berserkCases))
+assert(berserkCases.skills.base == "H004" and berserkCases.skills.level == 10, "skills case at the min level")
 for i = 1, #list do
 	local cases = ProfessionCases.build(list[i], list, Professions.baseList)
 	assert(#cases.rejections == 3, list[i].id .. ": three rejection cases")
+	assert(cases.skills.level == list[i].minLevel, list[i].id .. ": skills case")
 end
+local knightCases = ProfessionCases.build(knight, list, Professions.baseList)
+assert(rejectionsOf(knightCases):find("no book:H001@10[]->book/knight", 1, true), "knight shares h01L with berserk: " .. rejectionsOf(knightCases))
+assert(rejectionsOf(knightCases):find("wrong base:H00K@20[I004]->base/berserk", 1, true), "knight wrong base skips Orc and Man: " .. rejectionsOf(knightCases))
 
 local sharedList = Professions.compile({
 	row({id = "orcish", to = "H00B"}),
