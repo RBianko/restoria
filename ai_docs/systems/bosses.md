@@ -27,6 +27,7 @@ ordinary creep/add, not the boss.
 | Bernaoz (`bernaoz.lua`) | `n00G` "Bernaoz, Ancient Beast" | not a global (units.lua:605, at -9802,-9048) | open world, `gg_rct_Rect_039` | open-world, respawns |
 | Taro'zulag (`taro_zulag.lua`) | `n00N` "Taro'zulag, The Forest Hunter" | `gg_unit_n00N_0152` (units.lua:611) | open world, `gg_rct_Rect_040`, next to gate rect `gg_rct_5lvlinst_enter` | open-world, respawns |
 | Cospar (`cospar.lua`) | `n000` "Cospar, Bandits Lord" | not a global (units.lua:573, at -12596,-6105) | open world (Bandit Camps), `gg_rct_CosparHome` | open-world, respawns |
+| Askara (`askara.lua`) | `ndqp` "Askara, The Demoness Supreme" | not a global (units.lua:791, at -13375,-10997) | open world (Ice Hills), `gg_rct_AskaraHome` | open-world, respawns |
 | Amatista (`amatista.lua`) | `n00E` "Amatista, Black Queen" (Spider model) | not used (`gg_unit_n00E_0787` is only the preplaced unit; code uses `Boss.unit("amatista")`) | instance `gg_rct_AmatistaArea` | instance, respawns |
 | Noaru (`sovuh.lua`) | `n008` "Noaru, Arcane Singer" | not used (`gg_unit_n008_0180` is only the preplaced unit; code uses `Boss.unit("noaru")`) | instance `gg_rct_SovuhArea` | instance, respawns |
 | Ovo (`ovo.lua`) | `n00I` "Ovo" | `gg_unit_n00I_0434` (units.lua:778, stored at -29447,29309) | summoned to `gg_rct________________053` by rune puzzle | puzzle-summon, no fight script |
@@ -34,7 +35,7 @@ ordinary creep/add, not the boss.
 All boss units are owned by `Player(PLAYER_NEUTRAL_AGGRESSIVE)`.
 `udg_BossPPL`, `udg_BossPhase`, `udg_SovuhCount` and `udg_RandomNumber` are unused; they stay declared only because the generated `InitGlobals` writes them.
 
-Open-world bosses (Vulfern, Bernaoz, Taro'zulag, Cospar) are `Boss.define` entries: a fight starts on player damage, they reset home at full HP when no hero is within 1500 for 10 s, then the generic death loot + 240 s respawn.
+Open-world bosses (Vulfern, Bernaoz, Taro'zulag, Cospar, Askara) are `Boss.define` entries: a fight starts on player damage, they reset home at full HP when no hero is within 1500 for 10 s, then the generic death loot + 240 s respawn.
 
 ## Vulfern (`n004`) - `src/bosses/vulfern.lua`
 
@@ -86,6 +87,15 @@ Alfa boss 1 (`ai_docs/alfa_bosses.md`). Level 35, 3675 HP, stock abilities ACsh 
 Phase `adds` at life < 50 %: 1 `n00J` Bandit + 1 `n00K` Burgal (`fight:spawn`) 150 to the boss's left and right, ordered `851983` (attack-move) to the boss position; once per fight, removed on reset, re-armed by reset and respawn. `n000` is excluded from the creep respawn snapshot (`creep_respawn.lua`), as are the next alfa bosses `ndqp`, `nsw3`, `nfov`.
 Tests: `cospar_phase_adds`, `cospar_reset_clears_adds`, `cospar_respawn_240s` (slow; reuses the `boss_kill` death when the timer already fired).
 
+## Askara (`ndqp`) - `src/bosses/askara.lua`
+
+Alfa boss 2 (`ai_docs/alfa_bosses.md`). Stock `ndqp` with map overrides: level 45, 5500 HP, damage 145 + 2d9 (avg 155), armor 18 (`objedit`). `Boss.define` id `askara`: home `gg_rct_AskaraHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 1.09, respawn 240 s, leash 1500 / 10 s, no `loot`.
+`tuning` (tests shorten it through `Boss.get("askara").tuning`): `silenceEvery` 12 s, `silenceFor` 3 s.
+- Target: `Events.onUnit(ATTACKED)` stores the unit the bound boss attacks as `fight.target`.
+- Silence (fight `every(silenceEvery)` from the start, event `silence`): only when the target is a living hero within 900 of the boss. An `h01T` dummy (`fight:dummy`, 2 s) at the target casts stock `ANsi` Silence (0 mana, no cooldown). The engine ignores runtime duration/area fields of this ability (verified: fields read back 3.0 / 50, buff lasted 11 s), so a plain timer removes `BNsi` from other units within 500 of the cast point after 0.2 s and from the target after `silenceFor`; this timer is not fight-owned, so a reset never leaves the hero silenced longer.
+- Phase `shade` at life < 50 %: 1 `nerw` Eredar Warlock (stock demon caster, level 40 in this map; the stock Shade `ushd` has no attack) `fight:spawn` 150 in front of the boss, ordered to attack the target hero (else attack-move to the boss); once per fight, removed on reset, re-armed by reset and respawn.
+Tests: `askara_stats`, `askara_silences_target`, `askara_phase_shade`, `askara_reset_clears_shade`, `askara_respawn_240s` (slow; reuses the `boss_kill` death when the timer already fired).
+
 ## Amatista (`n00E`) - `src/bosses/amatista.lua`
 
 `Boss.define` id `amatista`: home `gg_rct________________064` facing 332.63, respawn 240 s, arena `gg_rct_AmatistaArea` (21568..24384, 992..3136) with the portal `gg_rct_AmatistaEnter` (overworld, next to circle `gg_unit_ncp3_0437`) → `gg_rct_AmatistaEntrase` (inside the arena), `tempAbilities = {"A040"}`. No exit trigger exists in code (how heroes leave is unverified). The fight starts when the first user hero lands in the arena and resets home at full HP when the last one leaves or dies there.
@@ -132,7 +142,7 @@ So 4 runes light, touching a 5th distinct rune runs `ovo7runSkills` (208-225): d
 
 - `IDBInit` (item_drop.lua:144-217, any death): for boss types `udg_IDB_Boss[1..5]` prints separators (TRIGSTR_3842/3888/3889 = dashed line, TRIGSTR_3764 = "Your reward:"), "Congratulations! You killed: <name>", then rolls each of up to 10 items independently (`GetRandomInt(1,100) <= chance`) at the death point and prints each item name.
 - `Unit0000xx_DropItems` tables are attached only to the preplaced Vulfern/Bernaoz/Taro units and destroy themselves after the first death; respawned units roll the same sets from `Boss.define` `loot` (see the `Boss` module). Amatista has no per-unit loot (only `Trophy` + IDB).
-- Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Amatista respawns after 240 s at `gg_rct________________064` (facing 332.63); Noaru after 240 s at `gg_rct_SovuhResp` (facing 293.32); Cospar after 240 s at `gg_rct_CosparHome` (facing 196.71). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
+- Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Amatista respawns after 240 s at `gg_rct________________064` (facing 332.63); Noaru after 240 s at `gg_rct_SovuhResp` (facing 293.32); Cospar after 240 s at `gg_rct_CosparHome` (facing 196.71); Askara after 240 s at `gg_rct_AskaraHome` (facing 1.09). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
 
 ## Suspicious code
 

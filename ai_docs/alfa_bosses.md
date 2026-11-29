@@ -28,9 +28,10 @@ Ice Hills is a 40+ zone, so its bosses sit above Cospar.
 - Phase at 50 % life: calls 1 Bandit (`n00J`) and 1 Burgal (`n00K`) next to it; adds are fight-owned (removed on reset).
 - Done: `src/bosses/cospar.lua`, home `gg_rct_CosparHome`, tests `cospar_phase_adds`, `cospar_reset_clears_adds`, `cospar_respawn_240s`.
 
-## [ ] 2. Askara "The Demoness Supreme" (Ice Hills)
+## [x] 2. Askara "The Demoness Supreme" (Ice Hills)
 - Every ~12 s silences its current target for 3 s.
 - Phase at 50 % life: summons 1 shade add.
+- Done: stats via `objedit` (`ulev` 45, `uhpm` 5500, `ua1b` 145 + `ua1d` 2 x `ua1s` 9 = avg 155, `udef` 18), `src/bosses/askara.lua`, home `gg_rct_AskaraHome`; silence = `h01T` dummy casting stock `ANsi`, trimmed by script to the target and 3 s; shade = stock Eredar Warlock `nerw` (level 40 in this map; the stock Shade `ushd` has no attack). Tests `askara_stats`, `askara_silences_target`, `askara_phase_shade`, `askara_reset_clears_shade`, `askara_respawn_240s`.
 
 ## [ ] 3. Cronk "Hound of the Hounds" (Ice Hills)
 - Phases at 66 % and 33 % life: 2 wolves each.

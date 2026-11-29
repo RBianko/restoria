@@ -521,7 +521,7 @@ do
 
 	local function killBosses()
 		local since = #BT_Events
-		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar"}) do
+		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar", "askara"}) do
 			if Boss.get(id).state == Boss.DEAD then
 				Boss.respawn(id)
 			end
@@ -529,7 +529,7 @@ do
 			AT_Equal(#BT_EventsSince(since, id, "death"), 1, id .. " death events")
 		end
 		AT_Wait(1)
-		for _, code in ipairs({"n004", "n00G", "n00N", "n000"}) do
+		for _, code in ipairs({"n004", "n00G", "n00N", "n000", "ndqp"}) do
 			AT_Equal(#BT_UnitsOf(AGGRO, code), 0, code .. " still alive")
 		end
 		bossKillTime = AT_Now()
@@ -1715,6 +1715,225 @@ do
 			AT_Wait(0.5)
 			AT_Equal(phasesSince(since), 1, "phases of the timed respawn")
 			checkTracked(def.fight, "timed respawn")
+		end)
+	end, {slow = true})
+end
+
+do
+	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
+	local SILENCE_BUFF = FourCC("BNsi")
+	local shieldHero = false
+
+	Damage.onBefore(function(event)
+		if shieldHero and event.target == BT_Hero() then
+			event.amount = 0
+		end
+	end)
+
+	local function askara()
+		return Boss.get("askara")
+	end
+
+	local function phasesSince(since)
+		local n = 0
+		for _, e in ipairs(BT_EventsSince(since, "askara")) do
+			if e.what:sub(1, 6) == "phase:" then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	local function nearCount()
+		return BT_Leftovers({"nerw"}, askara().homeX, askara().homeY, 1500)
+	end
+
+	local function trackedShades(fight)
+		local found = {}
+		for _, u in ipairs(fight and fight.units or {}) do
+			if GetUnitTypeId(u) == FourCC("nerw") then
+				found[#found + 1] = u
+			end
+		end
+		return found
+	end
+
+	local function checkShade(fight, label)
+		local shades = trackedShades(fight)
+		AT_Equal(#shades, 1, label .. ": tracked shades")
+		for _, u in ipairs(shades) do
+			AT_Equal(GetUnitLevel(u), 40, label .. ": shade level")
+			AT_Check(BT_Distance(u, GetUnitX(askara().unit), GetUnitY(askara().unit)) < 500, label .. ": shade spawned away from the boss")
+		end
+		return shades
+	end
+
+	-- The hero stands paused next to the boss, vulnerable so it can be attacked and silenced, but every hit on it is zeroed.
+	local function askaraFight(fn, tuning)
+		local def = askara()
+		if def.state == Boss.DEAD then
+			Boss.respawn("askara")
+		end
+		Boss.reset("askara")
+		local saved = def.tuning
+		def.tuning = {silenceEvery = 600.00, silenceFor = 3.00}
+		for k, v in pairs(tuning or {}) do
+			def.tuning[k] = v
+		end
+		local pet, petShow = udg_Pet[1], udg_PetShow[1]
+		udg_PetShow[1] = 0
+		if pet then
+			SetUnitPosition(pet, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
+			PauseUnit(pet, true)
+		end
+		local h = BT_Hero()
+		shieldHero = true
+		SetUnitInvulnerable(h, false)
+		BT_Enter("askara")
+		PauseUnit(h, true)
+		AT_Wait(0.5)
+		local ok, err = pcall(fn, def)
+		PauseUnit(h, false)
+		Boss.reset("askara")
+		BT_Leave()
+		def.tuning = saved
+		UnitRemoveBuffs(h, false, true)
+		SetUnitInvulnerable(h, true)
+		shieldHero = false
+		if pet then
+			PauseUnit(pet, false)
+		end
+		udg_PetShow[1] = petShow
+		AT_Wait(0.5)
+		AT_Check(ok, err)
+	end
+
+	AT_Test("askara_stats", function()
+		local u = askara().unit
+		AT_Equal(GetUnitLevel(u), 45, "level")
+		AT_Equal(BlzGetUnitMaxHP(u), 5500, "max HP")
+		AT_Equal(BlzGetUnitBaseDamage(u, 0), 145, "base damage")
+		AT_Equal(BlzGetUnitDiceNumber(u, 0), 2, "damage dice")
+		AT_Equal(BlzGetUnitDiceSides(u, 0), 9, "damage sides")
+		local armor = BlzGetUnitArmor(u)
+		AT_Log("INFO askara armor " .. string.format("%.2f", armor))
+		AT_Check(math.abs(armor - 18) < 0.5, "armor " .. armor)
+	end)
+
+	AT_Test("askara_silences_target", function()
+		askaraFight(function(def)
+			local h = BT_Hero()
+			local since = #BT_Events
+			BT_DamageTo("askara", 0.90)
+			AT_Check(AT_WaitUntil(function() return def.fight ~= nil and def.fight.target == h end, 6), "boss never attacked the hero")
+			AT_Check(AT_WaitUntil(function() return #BT_EventsSince(since, "askara", "silence") > 0 end, 6), "no silence cast")
+			AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(h, SILENCE_BUFF) > 0 end, 1.5, 0.05), "silence did not land on the hero")
+			local landed = AT_Now()
+			AT_Wait(2.5)
+			AT_Check(GetUnitAbilityLevel(h, SILENCE_BUFF) > 0, "silence gone before 3 s")
+			AT_WaitUntil(function() return GetUnitAbilityLevel(h, SILENCE_BUFF) == 0 end, 1.5, 0.05)
+			local lasted = AT_Now() - landed
+			AT_Log("INFO askara silence lasted " .. string.format("%.1f", lasted) .. " s")
+			AT_Check(lasted < 3.8, "silence still on after 4 s")
+		end, {silenceEvery = 5.00, silenceFor = 3.00})
+	end)
+
+	AT_Test("askara_phase_shade", function()
+		askaraFight(function(def)
+			local since = #BT_Events
+			local before = nearCount()
+			BT_DamageTo("askara", 0.70)
+			AT_Wait(0.5)
+			AT_Equal(def.state, Boss.ACTIVE, "state after damage")
+			AT_Equal(phasesSince(since), 0, "phases above 50 %")
+			AT_Equal(nearCount(), before, "shades above 50 %")
+			BT_DamageTo("askara", 0.50)
+			AT_Wait(0.5)
+			AT_Equal(#BT_EventsSince(since, "askara", "phase:shade"), 1, "phase events at 50 %")
+			checkShade(def.fight, "at 50 %")
+			AT_Equal(nearCount(), before + 1, "shades near the boss at 50 %")
+			BT_DamageTo("askara", 0.20)
+			AT_Wait(0.5)
+			SetWidgetLife(def.unit, GetUnitState(def.unit, UNIT_STATE_MAX_LIFE))
+			BT_DamageTo("askara", 0.40)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(since), 1, "phases after more damage and a heal")
+			checkShade(def.fight, "after more damage")
+			AT_Equal(nearCount(), before + 1, "shades near the boss after more damage")
+		end)
+	end)
+
+	AT_Test("askara_reset_clears_shade", function()
+		askaraFight(function(def)
+			local since = #BT_Events
+			local before = nearCount()
+			BT_DamageTo("askara", 0.50)
+			AT_Wait(0.5)
+			local shades = checkShade(def.fight, "before leaving")
+			local left = AT_Now()
+			BT_Leave()
+			AT_Wait(8)
+			AT_Equal(def.state, Boss.ACTIVE, "state 8 s after the hero left")
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 6), "no leash reset 14 s after the hero left")
+			AT_Wait(0.5)
+			AT_Log("INFO askara leash reset after " .. string.format("%.1f", AT_Now() - left) .. " s")
+			AT_Equal(#BT_EventsSince(since, "askara", "reset"), 1, "reset events")
+			for i, u in ipairs(shades) do
+				AT_Equal(GetUnitTypeId(u), 0, "shade " .. i .. " not removed")
+			end
+			AT_Equal(nearCount(), before, "shades near the boss after reset")
+			local boss = def.unit
+			AT_Check(GetWidgetLife(boss) >= GetUnitState(boss, UNIT_STATE_MAX_LIFE) * 0.99, "boss HP not restored: " .. GetWidgetLife(boss))
+			AT_Check(BT_AtHome("askara"), "boss not home")
+			BT_Enter("askara")
+			local again = #BT_Events
+			BT_DamageTo("askara", 0.50)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(again), 1, "phase re-armed after reset")
+		end)
+	end)
+
+	-- Manual Boss.respawn calls follow their death at once, so only a ~240 s gap proves the timer.
+	local function timedRespawn()
+		local death, pending = nil, false
+		for _, e in ipairs(BT_EventsSince(0, "askara")) do
+			if e.what == "death" then
+				death, pending = e, true
+			elseif e.what == "respawn" and pending then
+				pending = false
+				local gap = e.t - death.t
+				if gap > 238 and gap < 243 then
+					return gap, false
+				end
+			end
+		end
+		return nil, pending
+	end
+
+	AT_Test("askara_respawn_240s", function()
+		local gap, pending = timedRespawn()
+		if gap == nil then
+			if not pending then
+				BT_Kill("askara")
+			end
+			AT_Log("INFO waiting up to 250 s for the askara respawn")
+			AT_WaitUntil(function() return askara().state ~= Boss.DEAD end, 250, 1)
+			gap = timedRespawn()
+		end
+		AT_Check(gap ~= nil, "no askara respawn about 240 s after its death")
+		AT_Log("INFO askara respawned " .. string.format("%.1f", gap) .. " s after its death")
+		AT_Equal(#BT_UnitsOf(AGGRO, "ndqp"), 1, "ndqp respawned count")
+		local def = askara()
+		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of askara is not the new Askara")
+		AT_Equal(def.state, Boss.IDLE, "state after the timed respawn")
+		AT_Check(BT_AtHome("askara"), "respawned boss not home")
+		AT_Equal(BlzGetUnitMaxHP(def.unit), 5500, "respawned max HP")
+		askaraFight(function()
+			local since = #BT_Events
+			BT_DamageTo("askara", 0.50)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(since), 1, "phases of the timed respawn")
+			checkShade(def.fight, "timed respawn")
 		end)
 	end, {slow = true})
 end
