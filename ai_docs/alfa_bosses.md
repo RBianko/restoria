@@ -1,0 +1,40 @@
+# Alfa 0.9 bosses
+
+Owner decisions 2026-11-29. Built on `core/boss.lua` (see `boss_framework.md`, `systems/bosses.md`). One boss per session, in the order below; tick it off here and in `handoff.md`.
+
+Status legend: `[ ]` open, `[~]` in progress, `[x]` done.
+
+## Common rules
+- Open-world bosses: `leash = {radius = 1500, after = 10}`, `respawn = 240`, a new home rect per boss created with wc3-forge at the preplaced position.
+- Add the boss rawcode to the creep respawn exclusion list (`systems/creep_respawn.lua`), otherwise the creep system respawns it as a normal creep next to the `Boss.respawn` copy.
+- **No loot for now** (owner): no `loot`, no drop table. Loot comes with the items block.
+- **Few adds** (owner): at most 2 adds per wave, at most 2 waves per fight.
+- Prefer no new object data for abilities: scripted damage/effects or a dummy casting a stock ability. New object data only through the wc3-forge + `objedit repair` route in `CLAUDE.md`.
+- Stat changes through `python -I tools/objedit.py`; `objedit diffgit . HEAD` must show only the intended fields.
+- Every mechanic gets an in-game autotest in `autotest/tests/bosses.lua` (`<boss>_<behaviour>`), plus reset and respawn tests like Vulfern's.
+
+## Stats
+Ice Hills is a 40+ zone, so its bosses sit above Cospar.
+
+| Boss | Rawcode | Level | HP | Damage (avg) | Armor |
+|---|---|---|---|---|---|
+| Cospar | `n000` | 35 (keep) | 3675 (keep) | 129 (keep) | 15 (keep) |
+| Askara | `ndqp` | 45 | 5500 | ~155 | 18 |
+| Cronk | `nsw3` | 45 | 5000 | ~140, fast attack | 16 |
+| Balar | `nfov` | 45 | 6500 | ~180 | 22 |
+
+## [x] 1. Cospar "Bandits Lord" (Bandit Camps)
+- Keeps its Shockwave, Command Aura, Inner Fire.
+- Phase at 50 % life: calls 1 Bandit (`n00J`) and 1 Burgal (`n00K`) next to it; adds are fight-owned (removed on reset).
+- Done: `src/bosses/cospar.lua`, home `gg_rct_CosparHome`, tests `cospar_phase_adds`, `cospar_reset_clears_adds`, `cospar_respawn_240s`.
+
+## [ ] 2. Askara "The Demoness Supreme" (Ice Hills)
+- Every ~12 s silences its current target for 3 s.
+- Phase at 50 % life: summons 1 shade add.
+
+## [ ] 3. Cronk "Hound of the Hounds" (Ice Hills)
+- Phases at 66 % and 33 % life: 2 wolves each.
+
+## [ ] 4. Balar "Ice Berserk" (Ice Hills)
+- Frost Nova on a nearby hero every ~15 s.
+- Phase at 30 % life: enrage, +50 % attack speed until reset or death. No adds.

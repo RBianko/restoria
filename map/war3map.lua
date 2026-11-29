@@ -1634,6 +1634,7 @@ gg_rct_Rect_080 = nil
 gg_rct_Rect_081 = nil
 gg_rct_Rect_082 = nil
 gg_rct_Rect_083 = nil
+gg_rct_CosparHome = nil
 gg_trg_RainInForest = nil
 gg_trg_PustoshWater = nil
 gg_trg_NecromsSpell = nil
@@ -9610,6 +9611,7 @@ function CreateRegions()
 	gg_rct_Rect_081 = Rect(-11424.0, 736.0, -11200.0, 960.0)
 	gg_rct_Rect_082 = Rect(-17056.0, 3936.0, -16864.0, 4096.0)
 	gg_rct_Rect_083 = Rect(-18944.0, -9472.0, -18816.0, -9344.0)
+	gg_rct_CosparHome = Rect(-12672.0, -6176.0, -12544.0, -6048.0)
 end
 -- Trigger: RainInForest
 function Trig_RainInForestActions()
@@ -13673,6 +13675,31 @@ function InitTrig_OvoSkills()
 	gg_trg_OvoSkills = CreateTrigger()
 	TriggerAddAction(gg_trg_OvoSkills, Trig_OvoSkillsActions)
 end
+do
+	local function callBandits(fight)
+		local boss = fight.def.unit
+		local x, y, facing = GetUnitX(boss), GetUnitY(boss), GetUnitFacing(boss)
+		for i, addType in ipairs({"n00J", "n00K"}) do
+			local side = i == 1 and 90.00 or -90.00
+			local angle = math.rad(facing + side)
+			local add = fight:spawn(addType, x + 150.00 * math.cos(angle), y + 150.00 * math.sin(angle), facing)
+			IssuePointOrderById(add, 851983, x, y)
+		end
+	end
+
+	Boss.define{
+		id = "cospar",
+		type = "n000",
+		name = "|cff573d13Cospar|r",
+		home = "gg_rct_CosparHome",
+		facing = 196.71,
+		respawn = 240.00,
+		leash = {radius = 1500.00, after = 10.00},
+		phases = {
+			{id = "adds", atLife = 0.50, run = callBandits},
+		},
+	}
+end
 -- Save code codec; pure Lua so it can be tested outside the game.
 SaveCodec = {}
 
@@ -14971,7 +14998,7 @@ end
 -- Выберается каждый юнит из юнитов игроков, юниты которых способны на возрождение.
 -- Если юнит не является владельцем способности, не позволяющей ему возрождаться - создаётся новый тип возрождаемого юнита а целочисленное значение выбранного юнита принимает роль индексации на его ячейку в системе.
 function Trig_Respmob_avtostartFunc002Func001A()
-	if ((((((((((((((((GetUnitTypeId(GetEnumUnit()) ~= FourCC("n004")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00G"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00E"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n008"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00I"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00N"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Y"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00W"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00X"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("e002"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n010"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Z"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n011"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n012"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n013"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n014"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n015")) then
+	if ((((((((((((((((GetUnitTypeId(GetEnumUnit()) ~= FourCC("n004")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00G"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00E"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n008"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00I"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00N"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Y"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00W"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00X"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("e002"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n010"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Z"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n011"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n012"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n013"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n014"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n015")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n000")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("ndqp")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("nsw3")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("nfov")) then
 		udg_Respmob_avto_unit_int = udg_Respmob_avto_unit_int + 1
 		CreepRespawnSlot[GetEnumUnit()] = udg_Respmob_avto_unit_int
 		udg_Respmob_baza_angle[udg_Respmob_avto_unit_int] = GetUnitFacing(GetEnumUnit())

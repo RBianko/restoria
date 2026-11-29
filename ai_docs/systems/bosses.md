@@ -26,6 +26,7 @@ ordinary creep/add, not the boss.
 | Vulfern (`vulfern.lua`) | `n004` "Wolfern, Predator" | not a global (units.lua:553, at -2112,-13780) | open world, respawn rect `gg_rct_Rect_020` | open-world, respawns |
 | Bernaoz (`bernaoz.lua`) | `n00G` "Bernaoz, Ancient Beast" | not a global (units.lua:605, at -9802,-9048) | open world, `gg_rct_Rect_039` | open-world, respawns |
 | Taro'zulag (`taro_zulag.lua`) | `n00N` "Taro'zulag, The Forest Hunter" | `gg_unit_n00N_0152` (units.lua:611) | open world, `gg_rct_Rect_040`, next to gate rect `gg_rct_5lvlinst_enter` | open-world, respawns |
+| Cospar (`cospar.lua`) | `n000` "Cospar, Bandits Lord" | not a global (units.lua:573, at -12596,-6105) | open world (Bandit Camps), `gg_rct_CosparHome` | open-world, respawns |
 | Amatista (`amatista.lua`) | `n00E` "Amatista, Black Queen" (Spider model) | not used (`gg_unit_n00E_0787` is only the preplaced unit; code uses `Boss.unit("amatista")`) | instance `gg_rct_AmatistaArea` | instance, respawns |
 | Noaru (`sovuh.lua`) | `n008` "Noaru, Arcane Singer" | not used (`gg_unit_n008_0180` is only the preplaced unit; code uses `Boss.unit("noaru")`) | instance `gg_rct_SovuhArea` | instance, respawns |
 | Ovo (`ovo.lua`) | `n00I` "Ovo" | `gg_unit_n00I_0434` (units.lua:778, stored at -29447,29309) | summoned to `gg_rct________________053` by rune puzzle | puzzle-summon, no fight script |
@@ -33,7 +34,7 @@ ordinary creep/add, not the boss.
 All boss units are owned by `Player(PLAYER_NEUTRAL_AGGRESSIVE)`.
 `udg_BossPPL`, `udg_BossPhase`, `udg_SovuhCount` and `udg_RandomNumber` are unused; they stay declared only because the generated `InitGlobals` writes them.
 
-Open-world bosses (Vulfern, Bernaoz, Taro'zulag) are `Boss.define` entries: a fight starts on player damage, they reset home at full HP when no hero is within 1500 for 10 s, then the generic death loot + 240 s respawn.
+Open-world bosses (Vulfern, Bernaoz, Taro'zulag, Cospar) are `Boss.define` entries: a fight starts on player damage, they reset home at full HP when no hero is within 1500 for 10 s, then the generic death loot + 240 s respawn.
 
 ## Vulfern (`n004`) - `src/bosses/vulfern.lua`
 
@@ -78,6 +79,12 @@ Each phase spawns 1 `n010` Troll Berserk + 1 `n00Z` Troll shaman (`fight:spawn`)
 Reset (leash): boss home at full HP, adds removed. Death (`onDeath`): "Этого не может быть!..", `EnableTrigger(gg_trg_OpenGates)`, adds stay alive as in the legacy trigger until the boss respawns, which removes them.
 Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "The key to the East Gate" opens gate `gg_dest_B004_12312`. `loot` (= preplaced `Unit000155_DropItems`): I029 Gold Coin 50/75/50/50/25%, then I019 100%, so every Taro, preplaced or respawned, drops the key.
 IDB table 3: I01M 35%, I01N 35%, I02C Forest Hunter's Axe 30%, I01P 40%, I01J 75%, I01I 75%, I00U 50%, I00V 50%, I003 50%, I020 47%.
+
+## Cospar (`n000`) - `src/bosses/cospar.lua`
+
+Alfa boss 1 (`ai_docs/alfa_bosses.md`). Level 35, 3675 HP, stock abilities ACsh Shockwave, ACac Command Aura, ACif Inner Fire (no script). `Boss.define` id `cospar`: home `gg_rct_CosparHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 196.71, respawn 240 s, leash 1500 / 10 s, no `loot`.
+Phase `adds` at life < 50 %: 1 `n00J` Bandit + 1 `n00K` Burgal (`fight:spawn`) 150 to the boss's left and right, ordered `851983` (attack-move) to the boss position; once per fight, removed on reset, re-armed by reset and respawn. `n000` is excluded from the creep respawn snapshot (`creep_respawn.lua`), as are the next alfa bosses `ndqp`, `nsw3`, `nfov`.
+Tests: `cospar_phase_adds`, `cospar_reset_clears_adds`, `cospar_respawn_240s` (slow; reuses the `boss_kill` death when the timer already fired).
 
 ## Amatista (`n00E`) - `src/bosses/amatista.lua`
 
@@ -125,7 +132,7 @@ So 4 runes light, touching a 5th distinct rune runs `ovo7runSkills` (208-225): d
 
 - `IDBInit` (item_drop.lua:144-217, any death): for boss types `udg_IDB_Boss[1..5]` prints separators (TRIGSTR_3842/3888/3889 = dashed line, TRIGSTR_3764 = "Your reward:"), "Congratulations! You killed: <name>", then rolls each of up to 10 items independently (`GetRandomInt(1,100) <= chance`) at the death point and prints each item name.
 - `Unit0000xx_DropItems` tables are attached only to the preplaced Vulfern/Bernaoz/Taro units and destroy themselves after the first death; respawned units roll the same sets from `Boss.define` `loot` (see the `Boss` module). Amatista has no per-unit loot (only `Trophy` + IDB).
-- Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Amatista respawns after 240 s at `gg_rct________________064` (facing 332.63); Noaru after 240 s at `gg_rct_SovuhResp` (facing 293.32). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
+- Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Amatista respawns after 240 s at `gg_rct________________064` (facing 332.63); Noaru after 240 s at `gg_rct_SovuhResp` (facing 293.32); Cospar after 240 s at `gg_rct_CosparHome` (facing 196.71). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
 
 ## Suspicious code
 

@@ -521,12 +521,15 @@ do
 
 	local function killBosses()
 		local since = #BT_Events
-		for _, id in ipairs({"vulfern", "bernaoz", "taro"}) do
+		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar"}) do
+			if Boss.get(id).state == Boss.DEAD then
+				Boss.respawn(id)
+			end
 			BT_Kill(id)
 			AT_Equal(#BT_EventsSince(since, id, "death"), 1, id .. " death events")
 		end
 		AT_Wait(1)
-		for _, code in ipairs({"n004", "n00G", "n00N"}) do
+		for _, code in ipairs({"n004", "n00G", "n00N", "n000"}) do
 			AT_Equal(#BT_UnitsOf(AGGRO, code), 0, code .. " still alive")
 		end
 		bossKillTime = AT_Now()
@@ -1533,5 +1536,185 @@ do
 				AT_Check(math.abs(dt - 35 * i) < 0.5, "bird " .. i .. " at " .. dt .. " s")
 			end
 		end, {tpEvery = 22.00, birdEvery = 35.00, waveStep = 5.00})
+	end, {slow = true})
+end
+
+do
+	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
+	local ADD_TYPES = {"n00J", "n00K"}
+
+	local function cospar()
+		return Boss.get("cospar")
+	end
+
+	local function phasesSince(since)
+		local n = 0
+		for _, e in ipairs(BT_EventsSince(since, "cospar")) do
+			if e.what:sub(1, 6) == "phase:" then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	local function nearCount()
+		return BT_Leftovers(ADD_TYPES, cospar().homeX, cospar().homeY, 1500)
+	end
+
+	local function trackedAdds(fight)
+		local found = {}
+		for _, u in ipairs(fight and fight.units or {}) do
+			local id = GetUnitTypeId(u)
+			if id == FourCC("n00J") or id == FourCC("n00K") then
+				found[#found + 1] = u
+			end
+		end
+		return found
+	end
+
+	local function checkTracked(fight, label)
+		local adds = trackedAdds(fight)
+		AT_Equal(#adds, 2, label .. ": tracked adds")
+		AT_Equal(#fight.units, 2, label .. ": tracked units")
+		local bandits, burgals = 0, 0
+		for _, u in ipairs(adds) do
+			if GetUnitTypeId(u) == FourCC("n00J") then
+				bandits = bandits + 1
+			else
+				burgals = burgals + 1
+			end
+			AT_Check(BT_Distance(u, GetUnitX(cospar().unit), GetUnitY(cospar().unit)) < 500, label .. ": add spawned away from the boss")
+		end
+		AT_Equal(bandits, 1, label .. ": n00J adds")
+		AT_Equal(burgals, 1, label .. ": n00K adds")
+		return adds
+	end
+
+	-- The hero stands paused and invulnerable next to the boss and its pet is parked, so nothing damages the boss by itself.
+	local function cosparFight(fn)
+		local def = cospar()
+		if def.state == Boss.DEAD then
+			Boss.respawn("cospar")
+		end
+		Boss.reset("cospar")
+		local pet, petShow = udg_Pet[1], udg_PetShow[1]
+		udg_PetShow[1] = 0
+		if pet then
+			SetUnitPosition(pet, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
+			PauseUnit(pet, true)
+		end
+		local h = BT_Hero()
+		SetUnitInvulnerable(h, true)
+		BT_Enter("cospar")
+		PauseUnit(h, true)
+		AT_Wait(0.5)
+		local ok, err = pcall(fn, def)
+		PauseUnit(h, false)
+		Boss.reset("cospar")
+		BT_Leave()
+		if pet then
+			PauseUnit(pet, false)
+		end
+		udg_PetShow[1] = petShow
+		AT_Wait(0.5)
+		AT_Check(ok, err)
+	end
+
+	AT_Test("cospar_phase_adds", function()
+		cosparFight(function(def)
+			local since = #BT_Events
+			local before = nearCount()
+			BT_DamageTo("cospar", 0.70)
+			AT_Wait(0.5)
+			AT_Equal(def.state, Boss.ACTIVE, "state after damage")
+			AT_Equal(#BT_EventsSince(since, "cospar", "start"), 1, "fight start events")
+			AT_Equal(phasesSince(since), 0, "phases above 50 %")
+			AT_Equal(nearCount(), before, "adds above 50 %")
+			BT_DamageTo("cospar", 0.50)
+			AT_Wait(0.5)
+			AT_Equal(#BT_EventsSince(since, "cospar", "phase:adds"), 1, "phase events at 50 %")
+			checkTracked(def.fight, "at 50 %")
+			AT_Equal(nearCount(), before + 2, "adds near the boss at 50 %")
+			BT_DamageTo("cospar", 0.20)
+			AT_Wait(0.5)
+			SetWidgetLife(def.unit, GetUnitState(def.unit, UNIT_STATE_MAX_LIFE))
+			BT_DamageTo("cospar", 0.40)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(since), 1, "phases after more damage and a heal")
+			checkTracked(def.fight, "after more damage")
+		end)
+	end)
+
+	AT_Test("cospar_reset_clears_adds", function()
+		cosparFight(function(def)
+			local since = #BT_Events
+			local before = nearCount()
+			BT_DamageTo("cospar", 0.50)
+			AT_Wait(0.5)
+			local adds = checkTracked(def.fight, "before leaving")
+			local left = AT_Now()
+			BT_Leave()
+			AT_Wait(8)
+			AT_Equal(def.state, Boss.ACTIVE, "state 8 s after the hero left")
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 6), "no leash reset 14 s after the hero left")
+			AT_Wait(0.5)
+			AT_Log("INFO cospar leash reset after " .. string.format("%.1f", AT_Now() - left) .. " s")
+			AT_Equal(#BT_EventsSince(since, "cospar", "reset"), 1, "reset events")
+			for i, u in ipairs(adds) do
+				AT_Equal(GetUnitTypeId(u), 0, "add " .. i .. " not removed")
+			end
+			AT_Equal(nearCount(), before, "adds near the boss after reset")
+			local boss = def.unit
+			AT_Check(GetWidgetLife(boss) >= GetUnitState(boss, UNIT_STATE_MAX_LIFE) * 0.99, "boss HP not restored: " .. GetWidgetLife(boss))
+			AT_Check(BT_AtHome("cospar"), "boss not home")
+			BT_Enter("cospar")
+			local again = #BT_Events
+			BT_DamageTo("cospar", 0.50)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(again), 1, "phase re-armed after reset")
+		end)
+	end)
+
+	-- Manual Boss.respawn calls follow their death at once, so only a ~240 s gap proves the timer.
+	local function timedRespawn()
+		local death, pending = nil, false
+		for _, e in ipairs(BT_EventsSince(0, "cospar")) do
+			if e.what == "death" then
+				death, pending = e, true
+			elseif e.what == "respawn" and pending then
+				pending = false
+				local gap = e.t - death.t
+				if gap > 238 and gap < 243 then
+					return gap, false
+				end
+			end
+		end
+		return nil, pending
+	end
+
+	AT_Test("cospar_respawn_240s", function()
+		local gap, pending = timedRespawn()
+		if gap == nil then
+			if not pending then
+				BT_Kill("cospar")
+			end
+			AT_Log("INFO waiting up to 250 s for the cospar respawn")
+			AT_WaitUntil(function() return cospar().state ~= Boss.DEAD end, 250, 1)
+			gap = timedRespawn()
+		end
+		AT_Check(gap ~= nil, "no cospar respawn about 240 s after its death")
+		AT_Log("INFO cospar respawned " .. string.format("%.1f", gap) .. " s after its death")
+		AT_Equal(#BT_UnitsOf(AGGRO, "n000"), 1, "n000 respawned count")
+		local def = cospar()
+		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of cospar is not the new Cospar")
+		AT_Equal(def.state, Boss.IDLE, "state after the timed respawn")
+		AT_Check(BT_AtHome("cospar"), "respawned boss not home")
+		cosparFight(function()
+			local since = #BT_Events
+			BT_DamageTo("cospar", 0.50)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(since), 1, "phases of the timed respawn")
+			checkTracked(def.fight, "timed respawn")
+		end)
 	end, {slow = true})
 end
