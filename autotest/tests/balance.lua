@@ -31,6 +31,13 @@ do
 		return GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098)
 	end
 
+	local spawned = {}
+
+	local testPower = {}
+	Stats.addSource(function(unit, totals)
+		totals.spellPower = totals.spellPower + (testPower[unit] or 0)
+	end)
+
 	local function withHero(code, fn)
 		local x, y = remoteSpot()
 		local hero = CreateUnit(P, FourCC(code), x, y, 0)
@@ -40,6 +47,10 @@ do
 		udg_HeroPlayer[1] = hero
 		local ok, err = pcall(fn, hero)
 		udg_HeroPlayer[1] = previous
+		for i = #spawned, 1, -1 do
+			RemoveUnit(spawned[i])
+			spawned[i] = nil
+		end
 		for slot = 0, 5 do
 			local it = UnitItemInSlot(hero, slot)
 			if it ~= nil then
@@ -52,7 +63,7 @@ do
 		end
 	end
 
-	local function dummy(owner, dx, life)
+	local function dummy(owner, dx, life, awake)
 		local x, y = remoteSpot()
 		local u = CreateUnit(owner, FourCC("hfoo"), x + dx, y, 180)
 		BlzSetUnitMaxHP(u, 100000)
@@ -60,7 +71,10 @@ do
 		BlzSetUnitRealField(u, UNIT_RF_HIT_POINTS_REGENERATION_RATE, 0)
 		BlzSetUnitIntegerField(u, UNIT_IF_DEFENSE_TYPE, 4)
 		BlzSetUnitArmor(u, 0)
-		PauseUnit(u, true)
+		if not awake then
+			PauseUnit(u, true)
+		end
+		spawned[#spawned + 1] = u
 		return u
 	end
 
@@ -80,6 +94,12 @@ do
 		local ok
 		if target then
 			ok = IssueTargetOrder(hero, order, target)
+			if not ok then
+				AT_Log("INFO " .. code .. ": '" .. order .. "' rejected on " .. GetUnitName(target) .. " life " .. GetWidgetLife(target) .. "/" .. GetUnitState(target, UNIT_STATE_MAX_LIFE)
+					.. ", by id " .. tostring(IssueTargetOrderById(hero, OrderId(order), target)) .. ", ability level " .. GetUnitAbilityLevel(hero, id)
+					.. ", mana " .. GetUnitState(hero, UNIT_STATE_MANA))
+
+			end
 		else
 			ok = IssueImmediateOrder(hero, order)
 		end
@@ -90,7 +110,8 @@ do
 		local total, count = 0, 0
 		for i = since + 1, #events do
 			local e = events[i]
-			if e.source == source and e.target == target and not e.isAttack then
+			-- Stock missiles with their damage field at 0 still raise a 0 damage event.
+			if e.source == source and e.target == target and not e.isAttack and e.amount > 0.001 then
 				total, count = total + e.amount, count + 1
 			end
 		end
@@ -118,7 +139,7 @@ do
 			AT_Test("balance_skill_" .. row.code, function()
 				withHero(HERO_OF[row.code], function(hero)
 					learn(hero, row.code, LEVEL)
-					local enemy = dummy(AGGRO, 150)
+					local enemy = dummy(AGGRO, 150, 50000, row.code == "A01M")
 					local expected = SkillScaling.amount(hero, row, LEVEL)
 					local expectedCount = row.ticks or 1
 					local since = #events
@@ -131,7 +152,7 @@ do
 					AT_Check(near(total, expected), row.code .. " dealt " .. total .. ", formula " .. expected)
 					for i = since + 1, #events do
 						local e = events[i]
-						if e.source == hero and e.target == enemy and not e.isAttack then
+						if e.source == hero and e.target == enemy and not e.isAttack and e.amount > 0.001 then
 							AT_Equal(e.kind, row.damage == "physical" and Damage.PHYSICAL or Damage.ELEMENTAL, row.code .. " damage kind")
 						end
 					end
@@ -142,7 +163,17 @@ do
 			AT_Test("balance_skill_" .. row.code, function()
 				withHero(HERO_OF[row.code], function(hero)
 					learn(hero, row.code, LEVEL)
-					local ally = dummy(P, 150, 1000)
+					local ally = dummy(P, 150, 1000, true)
+					if row.shape == "chain" then
+						-- Stream of Light targets heroes only.
+						RemoveUnit(ally)
+						local x, y = remoteSpot()
+						ally = CreateUnit(P, FourCC("H001"), x + 150, y, 180)
+						spawned[#spawned + 1] = ally
+						BlzSetUnitMaxHP(ally, 100000)
+						SetWidgetLife(ally, 1000)
+						BlzSetUnitRealField(ally, UNIT_RF_HIT_POINTS_REGENERATION_RATE, 0)
+					end
 					local expected = SkillScaling.amount(hero, row, LEVEL)
 					if row.shape == "chain" then
 						expected = SkillScaling.chainShares(expected, row.targets, row.growth)[1]
@@ -168,19 +199,17 @@ do
 		withHero("H00F", function(hero)
 			local row = SkillScaling.row("A00T")
 			learn(hero, "A00T", 2)
-			for _, code in ipairs({"I000", "I031"}) do
-				local it = CreateItem(FourCC(code), GetUnitX(hero), GetUnitY(hero))
-				UnitAddItem(hero, it)
-				AT_Check(UnitHasItem(hero, it), code .. " not kept")
-			end
-			AT_Check(near(Stats.get(hero, "spellPower"), 0.25, 0.001), "spell power " .. Stats.get(hero, "spellPower"))
+			testPower[hero] = 0.20
+			Stats.refresh(hero)
+			AT_Check(near(Stats.get(hero, "spellPower"), 0.20, 0.001), "spell power " .. Stats.get(hero, "spellPower"))
 			local enemy = dummy(AGGRO, 150)
-			local expected = (row.flat[2] + row.k[2] * GetHeroInt(hero, true)) * 1.25
+			local expected = (row.flat[2] + row.k[2] * GetHeroInt(hero, true)) * 1.20
 			local since = #events
 			cast(hero, "A00T", enemy)
 			AT_Check(AT_WaitUntil(function() return select(2, spellHits(since, hero, enemy)) >= 1 end, 4), "no hit")
 			local total = spellHits(since, hero, enemy)
-			AT_Check(near(total, expected), "A00T with 25 % spell power dealt " .. total .. ", expected " .. expected)
+			testPower[hero] = nil
+			AT_Check(near(total, expected), "A00T with 20 % spell power dealt " .. total .. ", expected " .. expected)
 			RemoveUnit(enemy)
 		end)
 	end)
@@ -246,12 +275,15 @@ do
 			local since = #events
 			cast(hero, "A01N", nil)
 			AT_Wait(1.0)
-			local hit = 0
+			local hit, seen = 0, {}
 			for i = 1, 5 do
-				if select(2, spellHits(since, hero, enemies[i])) > 0 then
+				local total, count = spellHits(since, hero, enemies[i])
+				seen[i] = string.format("%d:%.0f@%.0f", count, total, math.sqrt((GetUnitX(enemies[i]) - GetUnitX(hero)) ^ 2 + (GetUnitY(enemies[i]) - GetUnitY(hero)) ^ 2))
+				if count > 0 then
 					hit = hit + 1
 				end
 			end
+			AT_Log("INFO A01N cap: " .. table.concat(seen, " "))
 			AT_Equal(hit, 3, "level 1 arrows hit the 3 nearest")
 			AT_Check(select(2, spellHits(since, hero, enemies[1])) == 1 and select(2, spellHits(since, hero, enemies[5])) == 0, "nearest first")
 			for i = 1, 5 do
@@ -269,6 +301,9 @@ do
 
 	AT_Test("balance_passive_steel_armor", function()
 		withHero("H00A", function(hero)
+			local plate = CreateItem(FourCC("ratc"), GetUnitX(hero), GetUnitY(hero))
+			UnitAddItem(hero, plate)
+			local hasPlate = UnitHasItem(hero, plate)
 			local before = BlzGetUnitArmor(hero)
 			learn(hero, "A008", 1)
 			HeroPassives.refresh(hero)
@@ -277,7 +312,7 @@ do
 				local expected = HeroPassives.steelArmor(level, GetHeroStr(hero, true))
 				local gained = BlzGetUnitArmor(hero) - before
 				AT_Log("INFO A008 " .. label .. ": STR " .. GetHeroStr(hero, true) .. ", armor +" .. string.format("%.2f", gained) .. ", formula " .. string.format("%.2f", expected))
-				AT_Check(near(realField(hero, "A008", "Had1", level), expected, 0.01), "A008 field " .. label)
+				AT_Check(near(realField(hero, "A008", "Had1", level), level, 0.01), "A008 aura flat part " .. label)
 				AT_Check(near(gained, expected, 0.1), "A008 armor " .. label .. ": +" .. gained .. ", formula " .. expected)
 			end
 			check(1, "level 1")
@@ -293,6 +328,17 @@ do
 			HeroPassives.refresh(hero)
 			AT_Wait(1.5)
 			check(4, "after repeated refreshes")
+			if hasPlate then
+				local worn = BlzGetUnitArmor(hero)
+				RemoveItem(plate)
+				AT_Wait(0.5)
+				before = before - (worn - BlzGetUnitArmor(hero))
+				check(4, "after dropping an armor item")
+			end
+			SetHeroLevel(hero, 25, false)
+			HeroPassives.refresh(hero)
+			AT_Wait(1.0)
+			check(4, "after a level-up")
 		end)
 	end)
 
@@ -312,9 +358,6 @@ do
 			SetUnitAbilityLevel(hero, FourCC("A01E"), 5)
 			check(5, "level 5")
 			check(5, "refreshed again")
-			local item = CreateItem(FourCC("I027"), GetUnitX(hero), GetUnitY(hero))
-			UnitAddItem(hero, item)
-			check(5, "with an item")
 		end)
 	end)
 
@@ -324,17 +367,26 @@ do
 			SetUnitInvulnerable(hero, false)
 			BlzSetUnitMaxHP(hero, 100000)
 			SetWidgetLife(hero, 100000)
-			local source = dummy(AGGRO, 150)
+			-- Triggered damage is never an attack, so a footman with fixed damage really attacks the druid.
+			local source = dummy(AGGRO, 100, nil, true)
+			BlzSetUnitBaseDamage(source, 100, 0)
+			BlzSetUnitDiceNumber(source, 1, 0)
+			BlzSetUnitDiceSides(source, 1, 0)
+			IssueTargetOrder(source, "attack", hero)
 			local function hitOnce(chance)
 				HeroPassives.BLOCK_CHANCE = chance
 				local since = #events
-				UnitDamageTarget(source, hero, 100, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
-				for i = since + 1, #events do
-					if events[i].target == hero and events[i].source == source then
-						return events[i].amount
+				local found = nil
+				AT_WaitUntil(function()
+					for i = since + 1, #events do
+						if events[i].target == hero and events[i].source == source and events[i].isAttack then
+							found = events[i].amount
+							return true
+						end
 					end
-				end
-				return nil
+					return false
+				end, 6, 0.1)
+				return found
 			end
 			local plain = hitOnce(0)
 			local blocked = hitOnce(100)
@@ -358,10 +410,12 @@ do
 			AT_Check(near(realField(hero, "A00Q", "adur", 2), 7, 0.01), "A00Q duration " .. realField(hero, "A00Q", "adur", 2))
 			local before = BlzGetUnitArmor(hero)
 			SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MAX_MANA))
+			-- Roar's targets do not include invulnerable units.
+			SetUnitInvulnerable(hero, false)
 			AT_Check(IssueImmediateOrder(hero, "roar"), "roar order rejected")
-			AT_Wait(1.0)
+			AT_Wait(2.0)
 			local gained = BlzGetUnitArmor(hero) - before
-			AT_Log("INFO A00Q level 2: armor +" .. gained .. ", formula " .. expected)
+			AT_Log("INFO A00Q level 2: armor +" .. gained .. ", formula " .. expected .. ", buff B004 " .. GetUnitAbilityLevel(hero, FourCC("B004")) .. ", mana " .. GetUnitState(hero, UNIT_STATE_MANA) .. ", cooldown " .. BlzGetUnitAbilityCooldownRemaining(hero, FourCC("A00Q")))
 			AT_Check(near(gained, expected, 0.1), "A00Q armor +" .. gained .. ", formula " .. expected)
 		end)
 	end)

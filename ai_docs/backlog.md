@@ -15,6 +15,8 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - Balance 2026-11-29 (skill formulas, boss HP, VP armor), left open:
   - Frozen Valley items (block 3) must follow the new armor rule: 15 VP per armor point, at most item level / 5 + 2 armor per item (`systems/game_systems.md`). Existing items keep their armor.
   - Absolute boss mechanics were not rescaled with the new boss HP: Noaru bird kill −150 life and bird arrival +500, Amatista cocoon 350 + 200 per hero, Cronk wolves 1800 HP; owner to decide whether they become fractions.
+  - **A01M Fire Magic and A00R Regeneration (both `Arej` Rejuvenation copies) cannot be cast by order**: `IssueTargetOrder(hero, "rejuvination", target)` and the order id are refused on any target (enemy/ally/self, wounded, unpaused); only an immediate order is accepted and it casts nothing (`balance_skill_A01M`, `balance_skill_A00R` fail). Their scripts (DoT/HoT shapes, proven by A01I/A00W/A01F/A01R) never run. Probably uncastable in game too; check the cast type in the editor, or rebase them on another ability (e.g. Acid Bomb / Inner Fire like their siblings). Their target lists were also invalid (`enemy`, `vuln`, `invu`) and were fixed to `ground,enemies,neutral,organic` / `air,ground,friend,self,vulnerable,invulnerable,organic`.
+  - A01O Stream of Light targets heroes only (`atar` has `hero`), as before.
   - A05T backstab relies on the Wind Walk buff still being on when `EVENT_PLAYER_UNIT_ATTACKED` fires (checked by `balance_skill_A05T_backstab`).
   - The proposal also changed stuns of A009 (0.5..1.5 s) and A01J (1..1.5 s) and the cooldowns of A01I (8), A01D (15), A01N L5 (7), A016 (5), A00R (12) besides the ones the owner listed; applied as in `proposal_skills.csv`.
 

@@ -261,12 +261,14 @@ L2/L4 are in the rows. AoE targets: alive enemies, not hidden, not structures, n
 attack to start while the Wind Walk buff is on (`EVENT_PLAYER_UNIT_ATTACKED`) and land within 3 s.
 
 Passives and buffs (same decision):
-- A008 Steel Armor: armor `level + 0.04 x STR` (Had1, set per hero), A00Q Call of Courage: `round(level + 1 + 0.02 x STR)`
-  armor for 7 s (Roa2 per hero; duration data 10 → 7 to match the tooltip), A01E Spirit of Struggle: `+8/10/12/14/16 %` of
-  base STR (Istr, rounded; base STR so the bonus never feeds itself). `HeroPassives.refresh(hero)` recomputes them from the
-  hero's current stats and skill level (no add/subtract): on `Items.onChanged`, hero level-up and a 1 s tick over
-  `udg_HeroPlayer`; a field changes only when its value or level changed, and Istr/Had1 re-apply by stepping the ability level
-  away and back.
+- A008 Steel Armor: armor `level + 0.04 x STR`. The Devotion Aura base reads only object data (verified: a per-unit Had1,
+  a level step and even re-adding the ability keep the object value), so Had1 holds the flat part (1..5) and the STR part goes
+  into the hero's base defense (`UNIT_RF_DEFENSE`), tracking only what the script added (survives item and level changes,
+  `balance_passive_steel_armor`). A00Q Call of Courage: `round(level + 1 + 0.02 x STR)` armor for 7 s (Roa2 per hero, read at
+  cast; duration data 10 → 7 to match the tooltip; Roar does not affect invulnerable units). A01E Spirit of Struggle:
+  `+8/10/12/14/16 %` of base STR (Istr, rounded; base STR so the bonus never feeds itself; applied by stepping the ability level
+  away and back). `HeroPassives.refresh(hero)` recomputes all of them from the hero's current stats and skill level: on
+  `Items.onChanged`, hero level-up and a 1 s tick over `udg_HeroPlayer`; nothing changes when value and level are the same.
 - A01B Druid Armour: 25 % (`HeroPassives.BLOCK_CHANCE`) of attacks on the druid lose `5/7.5/10/12.5/15 + 0.1 x STR`, never
   below 3 (`Damage.onBefore`); the stock Hardened Skin fields Ssk1/Ssk3 are 0.
 - Object data only: A012 Rage Strike crit x1.5/1.75/2/2.25/2.5 at 20 % (Ocr2; flat Ocr3 0), A017 Inspiration +10..18 %

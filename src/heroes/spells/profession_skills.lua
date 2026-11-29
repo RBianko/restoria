@@ -25,7 +25,7 @@ do
 		local tick = 0
 		TimerStart(t, row.duration / row.ticks, true, function()
 			tick = tick + 1
-			if tick >= row.ticks or not fn() then
+			if not fn() or tick >= row.ticks then
 				PauseTimer(t)
 				DestroyTimer(t)
 			end
@@ -149,15 +149,15 @@ do
 		for i = 1, row.targets do
 			Heal.apply(caster, current, shares[i])
 			healed[current] = true
-			local next = unitsNear(GetUnitX(current), GetUnitY(current), radius, function(u)
+			local bounce = unitsNear(GetUnitX(current), GetUnitY(current), radius, function(u)
 				return not healed[u] and UnitAlive(u) and not IsUnitEnemy(u, owner) and not IsUnitHidden(u)
 					and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
 					and GetUnitState(u, UNIT_STATE_LIFE) < GetUnitState(u, UNIT_STATE_MAX_LIFE)
 			end)[1]
-			if next == nil then
+			if bounce == nil then
 				return
 			end
-			current = next.unit
+			current = bounce.unit
 		end
 	end
 

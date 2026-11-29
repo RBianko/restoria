@@ -11332,7 +11332,11 @@ do
 	end
 
 	function HeroPassives.steelArmor(level, str)
-		return level + 0.04 * str
+		return level + HeroPassives.steelArmorFromStr(str)
+	end
+
+	function HeroPassives.steelArmorFromStr(str)
+		return 0.04 * str
 	end
 
 	function HeroPassives.courage(level, str)
@@ -11350,14 +11354,12 @@ do
 		return math.max(amount - block, minimum)
 	end
 
-	-- In this order: Spirit of Struggle changes STR, the others read it. Base STR keeps the bonus from feeding itself.
+	-- In this order: Spirit of Struggle changes STR, the others (and Steel Armor after them) read it. Base STR keeps the bonus from feeding itself.
 	local FIELDS = {
 		{code = "A01E", field = "Istr", int = true, reapply = true, value = function(hero, level)
 			return HeroPassives.spiritBonus(level, GetHeroStr(hero, false))
 		end},
-		{code = "A008", field = "Had1", reapply = true, value = function(hero, level)
-			return HeroPassives.steelArmor(level, GetHeroStr(hero, true))
-		end},
+
 		{code = "A00Q", field = "Roa2", int = true, value = function(hero, level)
 			return HeroPassives.courage(level, GetHeroStr(hero, true))
 		end},
@@ -11366,14 +11368,27 @@ do
 		FIELDS[i].id = FourCC(FIELDS[i].code)
 	end
 	local DRUID_ARMOUR = FourCC("A01B")
+	local STEEL_ARMOR = FourCC("A008")
 
 	local applied = {}
 
-	-- Stat bonuses and auras take a new field value only when the ability level changes, so step away and back.
+	-- A stat bonus takes a new field value only when the ability level changes, so step away and back.
 	local function reapply(hero, id, level)
 		local other = level < 5 and level + 1 or level - 1
 		SetUnitAbilityLevel(hero, id, other)
 		SetUnitAbilityLevel(hero, id, level)
+	end
+
+	-- Steel Armor's aura reads its object data (the flat part, level), never a per-unit field, so the STR part goes into
+	-- the unit's base defense; only the part added here is ever taken back.
+	local function refreshSteelArmor(hero, state)
+		local level = GetUnitAbilityLevel(hero, STEEL_ARMOR)
+		local bonus = level > 0 and HeroPassives.steelArmorFromStr(GetHeroStr(hero, true)) or 0.00
+		local old = state.steelArmor or 0.00
+		if bonus ~= old then
+			BlzSetUnitRealField(hero, UNIT_RF_DEFENSE, BlzGetUnitRealField(hero, UNIT_RF_DEFENSE) - old + bonus)
+			state.steelArmor = bonus
+		end
 	end
 
 	function HeroPassives.refresh(hero)
@@ -11392,6 +11407,7 @@ do
 				local value = row.value(hero, level)
 				local last = state[row.code]
 				if last == nil or last.level ~= level or last.value ~= value then
+
 					local ability = BlzGetUnitAbility(hero, row.id)
 					if row.int then
 						BlzSetAbilityIntegerLevelField(ability, row.handle, level - 1, value)
@@ -11401,10 +11417,12 @@ do
 					if row.reapply then
 						reapply(hero, row.id, level)
 					end
+
 					state[row.code] = {level = level, value = value}
 				end
 			end
 		end
+		refreshSteelArmor(hero, state)
 	end
 
 	local function onBeforeDamage(event)
@@ -11498,7 +11516,7 @@ do
 		local tick = 0
 		TimerStart(t, row.duration / row.ticks, true, function()
 			tick = tick + 1
-			if tick >= row.ticks or not fn() then
+			if not fn() or tick >= row.ticks then
 				PauseTimer(t)
 				DestroyTimer(t)
 			end
@@ -11622,15 +11640,15 @@ do
 		for i = 1, row.targets do
 			Heal.apply(caster, current, shares[i])
 			healed[current] = true
-			local next = unitsNear(GetUnitX(current), GetUnitY(current), radius, function(u)
+			local bounce = unitsNear(GetUnitX(current), GetUnitY(current), radius, function(u)
 				return not healed[u] and UnitAlive(u) and not IsUnitEnemy(u, owner) and not IsUnitHidden(u)
 					and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
 					and GetUnitState(u, UNIT_STATE_LIFE) < GetUnitState(u, UNIT_STATE_MAX_LIFE)
 			end)[1]
-			if next == nil then
+			if bounce == nil then
 				return
 			end
-			current = next.unit
+			current = bounce.unit
 		end
 	end
 
