@@ -245,9 +245,9 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town po
 | Dialog (rect) | Buttons → rect |
 |---|---|
 | 1 Great Forest (`TeleportT1`) | Wolf Forest→T1t1, Deep Forest→T1t2, Poisonous Lands→T1t3, Magic Grove→T1t4, Middlestone→T1T2 |
-| 2 Middlestone (`TeleportT2`) | Bandit Camps→TP_bandits, Great Forest→T2T1, Ice Hills→TP_iceHills |
+| 2 Middlestone (`TeleportT2`) | Bandit Camps→TP_bandits, Great Forest→T2T1, Frozen Valley (35-45 level)→TP_iceHills |
 | 3 Teleport to World (`Rect_010*` ×7, loading area) | Great Forest→T2T1, Middlestone→T1T2 |
-| 4 Ice Hills (`Rect_083`) | Middlestone→T1T2 |
+| 4 Frozen Valley (`Rect_083`) | Middlestone→T1T2 |
 
 ## Damage / heal printers
 

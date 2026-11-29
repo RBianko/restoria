@@ -139,6 +139,20 @@ items dropped at map center, marks stored in `udg_Q_Mark[N]` instead of `[udg_Qu
 - **AzusBuff** (`azus_buff.lua:18`): any unit uses item `I005` "Stone of Life" inside a 300x300 rect around Azus while
   `udg_AzusBuff` -> Azus casts `"innerfire"` on that unit (the ability on h01P is object data, unverified).
 
+## Zones
+
+### Frozen Valley (35-45, former Ice Hills)
+Plan: `ai_docs/frozen_valley.md`. Town `gg_rct_Rect_083` (-18880,-9408); teleport arrival from Middlestone `gg_rct_TP_iceHills` (button TRIGSTR_5498 "Frozen Valley (35-45 level)", dialog title TRIGSTR_5499 "Frozen Valley"; rect and trigger names keep the old `IceHills` spelling). Creeps (Neutral Aggressive, preplaced in `generated/units.lua`, respawned by `systems/creep_respawn.lua` like any creep), area x -18040..-10770, y -18180..-8570; the variants replace the originals south of y -14500 (towards Balar):
+
+| Type | Name | Level | HP | Damage | Armor | Count |
+|---|---|---|---|---|---|---|
+| `ngh2` | Cold Ghost (ranged) | 35 | 525 | 93 + 1d11 (avg 99), cd 1.8 | 4 | 17 |
+| `ndmu` | The Fallen Guardian (melee) | 37 | 800 | 68 + 2d2 (avg 71), cd 1.3 | 7 | 16 |
+| `n019` | Frost Wraith (custom, from `ngh2`) | 40 | 670 | 120 + 1d11 (avg 126), cd 1.8 | 6 | 13 |
+| `n01A` | Frostbound Guardian (custom, from `ndmu`) | 42 | 1025 | 88 + 2d2 (avg 91), cd 1.3 | 9 | 8 |
+
+Scaled from the Bandit Camps creeps (`n00J` L32 630 HP, DPS 43, armor 5; `n00K` L33 475 HP, DPS 50, armor 3) by about +5 % HP and DPS per level, +1 armor per 2.5 levels. World bosses Askara (L37), Cronk (L41), Balar (L45): `systems/bosses.md`. Test: `frozen_valley_creeps` (`autotest/tests/frozen_valley.lua`).
+
 ## World / environment (`src/world/environment.lua`)
 
 | Trigger | When | Effect |

@@ -52,4 +52,5 @@ Workflow for an object edit or a new object in wc3-forge:
    ```
    or all at once in PowerShell: `foreach ($e in 'w3u','w3t','w3b','w3d','w3a','w3h','w3q') { python -I tools/objedit.py repair map/war3map.$e --ref HEAD --write }`.
 3. `python -I tools/objedit.py diffgit . HEAD` must show only the intended changes; fix any `unknown field type` entry by hand.
+   - wc3-forge 1.0.7 writes the name, tint, scale and art fields of a new custom unit into a new `map/war3mapSkin.w3u` (and `missileart` as `ua2m`, attack 2), not into `war3map.w3u`. Create the unit in wc3-forge with no field edits, save, repair, set every field with `objedit set --type`, delete `war3mapSkin.w3u`, then `map_open map/` again so wc3-forge does not write it back.
 4. Check the change in game.

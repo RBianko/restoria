@@ -2,6 +2,7 @@ harness.lua
 profession_cases.lua
 tests/smoke.lua
 tests/gameplay.lua
+tests/frozen_valley.lua
 tests/core_events.lua
 tests/damage.lua
 tests/engine_facts.lua

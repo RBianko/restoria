@@ -27,9 +27,9 @@ ordinary creep/add, not the boss.
 | Bernaoz (`bernaoz.lua`) | `n00G` "Bernaoz, Ancient Beast" | not a global (units.lua:605, at -9802,-9048) | open world, `gg_rct_Rect_039` | open-world, respawns |
 | Taro'zulag (`taro_zulag.lua`) | `n00N` "Taro'zulag, The Forest Hunter" | `gg_unit_n00N_0152` (units.lua:611) | open world, `gg_rct_Rect_040`, next to gate rect `gg_rct_5lvlinst_enter` | open-world, respawns |
 | Cospar (`cospar.lua`) | `n000` "Cospar, Bandits Lord" | not a global (units.lua:573, at -12596,-6105) | open world (Bandit Camps), `gg_rct_CosparHome` | open-world, respawns |
-| Askara (`askara.lua`) | `ndqp` "Askara, The Demoness Supreme" | not a global (units.lua:791, at -13375,-10997) | open world (Ice Hills), `gg_rct_AskaraHome` | open-world, respawns |
-| Cronk (`cronk.lua`) | `nsw3` "Cronk, Hound of the Hounds" | not a global (units.lua:786, at -17871,-12911) | open world (Ice Hills), `gg_rct_CronkHome` | open-world, respawns |
-| Balar (`balar.lua`) | `nfov` "Balar, Ice Berserk" | not a global (units.lua:785, at -18042,-15799) | open world (Ice Hills), `gg_rct_BalarHome` | open-world, respawns |
+| Askara (`askara.lua`) | `ndqp` "Askara, The Demoness Supreme" | not a global (units.lua:791, at -13375,-10997) | open world (Frozen Valley), `gg_rct_AskaraHome` | open-world, respawns |
+| Cronk (`cronk.lua`) | `nsw3` "Cronk, Hound of the Hounds" | not a global (units.lua:786, at -17871,-12911) | open world (Frozen Valley), `gg_rct_CronkHome` | open-world, respawns |
+| Balar (`balar.lua`) | `nfov` "Balar, Ice Berserk" | not a global (units.lua:785, at -18042,-15799) | open world (Frozen Valley), `gg_rct_BalarHome` | open-world, respawns |
 | Amatista (`amatista.lua`) | `n00E` "Amatista, Black Queen" (Spider model) | not used (`gg_unit_n00E_0787` is only the preplaced unit; code uses `Boss.unit("amatista")`) | instance `gg_rct_AmatistaArea` | instance, respawns |
 | Noaru (`sovuh.lua`) | `n008` "Noaru, Arcane Singer" | not used (`gg_unit_n008_0180` is only the preplaced unit; code uses `Boss.unit("noaru")`) | instance `gg_rct_SovuhArea` | instance, respawns |
 | Ovo (`ovo.lua`) | `n00I` "Ovo" | `gg_unit_n00I_0434` (units.lua:778, stored at -29447,29309) | summoned to `gg_rct________________053` by rune puzzle | puzzle-summon, no fight script |
@@ -91,7 +91,7 @@ Tests: `cospar_phase_adds`, `cospar_reset_clears_adds`, `cospar_respawn_240s` (s
 
 ## Askara (`ndqp`) - `src/bosses/askara.lua`
 
-Alfa boss 2 (`ai_docs/alfa_bosses.md`). Stock `ndqp` with map overrides: level 45, 5500 HP, damage 145 + 2d9 (avg 155), armor 18 (`objedit`). `Boss.define` id `askara`: home `gg_rct_AskaraHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 1.09, respawn 240 s, leash 1500 / 10 s, no `loot`.
+Alfa boss 2 (`ai_docs/alfa_bosses.md`). Stock `ndqp` with map overrides: level 37, 4200 HP, damage 130 + 2d9 (avg 140), armor 16 (`objedit`; Frozen Valley rescale, was 45 / 5500 / 155 / 18). `Boss.define` id `askara`: home `gg_rct_AskaraHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 1.09, respawn 240 s, leash 1500 / 10 s, no `loot`.
 `tuning` (tests shorten it through `Boss.get("askara").tuning`): `silenceEvery` 12 s, `silenceFor` 3 s.
 - Target: `Events.onUnit(ATTACKED)` stores the unit the bound boss attacks as `fight.target`.
 - Silence (fight `every(silenceEvery)` from the start, event `silence`): only when the target is a living hero within 900 of the boss. An `h01T` dummy (`fight:dummy`, 2 s) at the target casts stock `ANsi` Silence (0 mana, no cooldown). The engine ignores runtime duration/area fields of this ability (verified: fields read back 3.0 / 50, buff lasted 11 s), so a plain timer removes `BNsi` from other units within 500 of the cast point after 0.2 s and from the target after `silenceFor`; this timer is not fight-owned, so a reset never leaves the hero silenced longer.
@@ -100,7 +100,7 @@ Tests: `askara_stats`, `askara_silences_target`, `askara_phase_shade`, `askara_r
 
 ## Cronk (`nsw3`) - `src/bosses/cronk.lua`
 
-Alfa boss 3 (`ai_docs/alfa_bosses.md`). Stock `nsw3` (Greater Spirit Beast model, abilities `Afbb`, `Ambb`; no Summoned classification) with map overrides: level 45, 5000 HP, damage 130 + 2d9 (avg 140), armor 16, attack cooldown 0.8 s (stock 1.0) (`objedit`). A dead `nsw3` leaves no corpse (the handle is gone at once). `Boss.define` id `cronk`: home `gg_rct_CronkHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 23.25, respawn 240 s, leash 1500 / 10 s, no `loot`.
+Alfa boss 3 (`ai_docs/alfa_bosses.md`). Stock `nsw3` (Greater Spirit Beast model, abilities `Afbb`, `Ambb`; no Summoned classification) with map overrides: level 41, 5000 HP, damage 140 + 2d9 (avg 150), armor 18 (Frozen Valley rescale, was 45 / 140 / 16), attack cooldown 0.8 s (stock 1.0) (`objedit`). A dead `nsw3` leaves no corpse (the handle is gone at once). `Boss.define` id `cronk`: home `gg_rct_CronkHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 23.25, respawn 240 s, leash 1500 / 10 s, no `loot`.
 - Target: `Events.onUnit(ATTACKED)` stores the unit the bound boss attacks as `fight.target`.
 - Phases `wolves66` (life < 66 %) and `wolves33` (life < 33 %): each `fight:spawn`s 2 stock `nwwd` Dire Frost Wolves (plain creep, no timed life, not dispellable) 150 to the boss's left and right, max HP set to 1800 and base damage to 70 by script (stock level 6: 750 HP, 28 + 1d5), ordered to attack the living target (else attack-move to the boss). One hit crossing both thresholds spawns all 4; once per fight, removed on reset, re-armed by reset and respawn.
 Tests: `cronk_stats` (checks a passive stand-in `nsw3` when Cronk is dead), `cronk_phase_wolves`, `cronk_reset_clears_wolves`, `cronk_respawn_240s` (slow; reuses the `boss_kill` death when the timer already fired).

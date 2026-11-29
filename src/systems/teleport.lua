@@ -68,7 +68,7 @@ function Trig_Teleport_InitActions()
 	udg_TeleportDbT3[2] = GetLastCreatedButtonBJ()
 	DialogAddButtonBJ(udg_TeleportDT[3], "TRIGSTR_4777")
 	udg_TeleportDbT3[9] = GetLastCreatedButtonBJ()
-	-- Ice Hills
+	-- Frozen Valley
 	DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5500")
 	udg_TeleportDbT4[1] = GetLastCreatedButtonBJ()
 	DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5503")

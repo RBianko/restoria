@@ -1810,14 +1810,14 @@ do
 
 	AT_Test("askara_stats", function()
 		local u = askara().unit
-		AT_Equal(GetUnitLevel(u), 45, "level")
-		AT_Equal(BlzGetUnitMaxHP(u), 5500, "max HP")
-		AT_Equal(BlzGetUnitBaseDamage(u, 0), 145, "base damage")
+		AT_Equal(GetUnitLevel(u), 37, "level")
+		AT_Equal(BlzGetUnitMaxHP(u), 4200, "max HP")
+		AT_Equal(BlzGetUnitBaseDamage(u, 0), 130, "base damage")
 		AT_Equal(BlzGetUnitDiceNumber(u, 0), 2, "damage dice")
 		AT_Equal(BlzGetUnitDiceSides(u, 0), 9, "damage sides")
 		local armor = BlzGetUnitArmor(u)
 		AT_Log("INFO askara armor " .. string.format("%.2f", armor))
-		AT_Check(math.abs(armor - 18) < 0.5, "armor " .. armor)
+		AT_Check(math.abs(armor - 16) < 0.5, "armor " .. armor)
 	end)
 
 	AT_Test("askara_silences_target", function()
@@ -1927,7 +1927,7 @@ do
 		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of askara is not the new Askara")
 		AT_Equal(def.state, Boss.IDLE, "state after the timed respawn")
 		AT_Check(BT_AtHome("askara"), "respawned boss not home")
-		AT_Equal(BlzGetUnitMaxHP(def.unit), 5500, "respawned max HP")
+		AT_Equal(BlzGetUnitMaxHP(def.unit), 4200, "respawned max HP")
 		askaraFight(function()
 			local since = #BT_Events
 			BT_DamageTo("askara", 0.50)
@@ -2015,14 +2015,14 @@ do
 	end
 
 	local function checkStats(u)
-		AT_Equal(GetUnitLevel(u), 45, "level")
+		AT_Equal(GetUnitLevel(u), 41, "level")
 		AT_Equal(BlzGetUnitMaxHP(u), 5000, "max HP")
-		AT_Equal(BlzGetUnitBaseDamage(u, 0), 130, "base damage")
+		AT_Equal(BlzGetUnitBaseDamage(u, 0), 140, "base damage")
 		AT_Equal(BlzGetUnitDiceNumber(u, 0), 2, "damage dice")
 		AT_Equal(BlzGetUnitDiceSides(u, 0), 9, "damage sides")
 		local armor = BlzGetUnitArmor(u)
 		AT_Log("INFO cronk armor " .. string.format("%.2f", armor))
-		AT_Check(math.abs(armor - 16) < 0.5, "armor " .. armor)
+		AT_Check(math.abs(armor - 18) < 0.5, "armor " .. armor)
 		local cooldown = BlzGetUnitAttackCooldown(u, 0)
 		AT_Log("INFO cronk attack cooldown " .. string.format("%.2f", cooldown))
 		AT_Check(math.abs(cooldown - 0.80) < 0.01, "attack cooldown " .. cooldown)
