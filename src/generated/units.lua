@@ -423,6 +423,7 @@ function CreateUnitsForPlayer8()
 	u = CreateUnit(p, FourCC("efon"), -1804.2, -7940.0, 23.827)
 	SetUnitColor(u, ConvertPlayerColor(10))
 	gg_unit_h029_0757 = CreateUnit(p, FourCC("h029"), 86.3, 4601.3, 205.450)
+	u = CreateUnit(p, FourCC("H000"), 22770.0, -26890.0, 270.000)
 end
 
 function CreateNeutralHostileBuildings()

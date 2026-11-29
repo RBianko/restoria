@@ -15,6 +15,7 @@ Run it with `python -I` from the repo root. The file kind comes from the extensi
 | `set <file> <obj> <field> <level> <value>` | change one entry (preview unless `--write`) |
 | `delete-field <file> <obj> <field> [level]` | remove one level, or every level when the level is omitted |
 | `delete-object <file> <obj>` | remove one custom or original-modified object record |
+| `copy-object <file> <obj> --ref <rev\|file\|rev:path>` | append one object record from a reference unchanged (restore a deleted object from git history); refused if the id exists |
 
 Rules of `set`:
 - An existing entry keeps its stored type and data pointer; `--type` that disagrees is refused (delete the field first to change its type).
@@ -32,7 +33,7 @@ custom:A01K<-ACdc aret lvl=0 data=0 set=0: (absent) -> string='Learn Deception o
 (preview; pass --write to save)
 ```
 
-Not supported: creating new objects (use wc3-forge + `repair`, below), changing an entry's type or data pointer in place, and field-name/metadata lookups (fields are raw 4-letter ids such as `aret`, `atp1`, `Udc1`). Tests: `tests/objedit_test.py` (run by `python3 tools/test.py`, or alone with `python -I tests/objedit_test.py`); `tests/fixtures/forge_base.w3a` + `forge_save2.w3a` are a real wc3-forge save (two tooltip edits) and its base.
+Not supported: creating new objects other than copies from a reference (use wc3-forge + `repair`, below), changing an entry's type or data pointer in place, and field-name/metadata lookups (fields are raw 4-letter ids such as `aret`, `atp1`, `Udc1`). Tests: `tests/objedit_test.py` (run by `python3 tools/test.py`, or alone with `python -I tests/objedit_test.py`); `tests/fixtures/forge_base.w3a` + `forge_save2.w3a` are a real wc3-forge save (two tooltip edits) and its base.
 
 ### `repair`: object edits made in wc3-forge
 

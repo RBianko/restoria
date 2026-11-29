@@ -297,9 +297,9 @@ do
 		end
 		AT_Equal(GetLocalizedString("TRIGSTR_5634"), "Only profession heroes can use this Spellbook.", "skill book refusal message")
 		local x, y = remoteSpot()
-		local padshii = CreateUnit(P, FourCC("H000"), x, y, 0)
-		AT_Check(padshii == nil, "H000 still exists")
-		if padshii then RemoveUnit(padshii) end
+		local fallen = CreateUnit(P, FourCC("H000"), x, y, 0)
+		AT_Check(fallen ~= nil and IsHeroUnitId(FourCC("H000")), "restored Fallen H000 is not a hero type")
+		if fallen then RemoveUnit(fallen) end
 	end)
 
 	AT_Test("profession_enchantress_a016_cast", function()

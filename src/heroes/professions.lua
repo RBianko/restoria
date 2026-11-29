@@ -19,6 +19,7 @@ do
 		{id = "mage", tier = 1, from = {"H002"}, to = "H00H", book = "I00V", mentor = "h006", minLevel = 10, skills = {"A01M", "A01G", "A018"}},
 		{id = "archer", tier = 1, from = {"H00K"}, to = "H00I", book = "I00U", mentor = "h02H", minLevel = 10, skills = {"A01N", "A01L", "A01F"}},
 		{id = "cursed", tier = 1, from = {"H00K"}, to = "H00L", book = "I00Y", mentor = "h01R", minLevel = 10, skills = {"A01C", "A019", "A01A"}},
+		{id = "bard", tier = 1, from = {"H00K"}, to = "H00C", book = "I00W", mentor = "h02E", minLevel = 10, skills = {"A015", "A00S", "AOwk"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE

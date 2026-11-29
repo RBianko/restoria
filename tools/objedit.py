@@ -7,6 +7,7 @@
   python -I tools/objedit.py set <file> <objId> <field> <level> <value> [--type T] [--data N] [--set N] [--wts] [--write]
   python -I tools/objedit.py delete-object <file> <objId> [--write]
   python -I tools/objedit.py delete-field <file> <objId> <field> [level] [--write]
+  python -I tools/objedit.py copy-object <file> <objId> --ref <rev|file|rev:path> [--write]
   python -I tools/objedit.py repair <file> --ref <rev|file|rev:path> [--write]
 
 Without --write the edit is only previewed as a typed diff. See ai_docs/tools.md.
@@ -334,6 +335,22 @@ def op_delete_object(f, args):
     idx = list(f.objects()).index(o)
     f.tables[o.table].remove(o)
     del exp[idx]
+    return exp
+
+
+def op_copy_object(f, args):
+    ref = parse(read_ref(args.file, args.ref), f.ext)
+    src = find_object(ref, args.obj)
+    taken = [o.key for o in f.objects() if o.user_id == src.user_id]
+    if taken:
+        raise EditError(f"{src.user_id} already exists: {', '.join(taken)}")
+    if f.ver < 3 and len(src.sets) != 1:
+        raise EditError(f"{src.key} has {len(src.sets)} sets; a version {f.ver} file holds one")
+    exp = typed(f)
+    o = copy.deepcopy(src)
+    f.tables[o.table].append(o)
+    idx = list(f.objects()).index(o)
+    exp.insert(idx, typed(ObjFile(f.ver, f.ext, {"orig": [], "custom": [o]}))[0])
     return exp
 
 
@@ -773,6 +790,12 @@ def main(argv=None):
     p.add_argument("obj")
     p.add_argument("--write", action="store_true")
 
+    p = sub.add_parser("copy-object", help="copy one object record from a reference (e.g. a git revision)")
+    p.add_argument("file")
+    p.add_argument("obj")
+    p.add_argument("--ref", required=True, help="reference file, git revision or rev:path")
+    p.add_argument("--write", action="store_true")
+
     p = sub.add_parser("delete-field")
     p.add_argument("file")
     p.add_argument("obj")
@@ -810,6 +833,8 @@ def main(argv=None):
             run_object_edit(args.file, args, op_delete_object)
         elif args.cmd == "delete-field":
             run_object_edit(args.file, args, op_delete_field)
+        elif args.cmd == "copy-object":
+            run_object_edit(args.file, args, op_copy_object)
     except EditError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

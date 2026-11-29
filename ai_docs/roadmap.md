@@ -197,6 +197,7 @@ From the "Suspicious code" sections of `systems/*.md`: leaked locations/rects/gr
   - A profession grants all its skills at once when taken (level 10); the per-skill unlock levels (Berserk A012 12 / A00V 15, Shaman A01R 12 / A017 15) and their `R000` object-data requirement are gone. Skills grow only by books.
   - Skill books will go up to level 5 (books 4 and 5 come later; `backlog.md`).
   - Tier-1 professions Knight, Battle Druid, Druid, Mage, Archer and Cursed are wired; Bard waits for a third skill.
+  - Second round: Bard is wired with the default Wind Walk (`AOwk`) as its third skill; the gallery heroes get their tree names (Guardian, Crusader, Rider, Destroyer, Stormcaster, Soul Warden, Keeper, Fury, Summoner, Elder Druid, Archwizard, Elementalist, Damned, High Priest, Vengeance, Hunter); Fallen (former Padshii `H000`) is restored as object data and a gallery unit, its code and tier-2 row come later.
 - 2026-11-28: heal numbers ON; delete Padshii; Warlock and Enchantress are the finished first professions; release and `DEV_MODE` later; Taro'zulag phase 1 at 90 % max HP.
 - 2026-11-28 (second round):
   - Block 3: floating `+N` only for scripted heals; no polling of regeneration or object-data potions.

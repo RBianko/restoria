@@ -100,6 +100,23 @@ class Edits(unittest.TestCase):
         self.edit("delete-object", self.dir / "war3map.w3a", "A01K")
         self.assertEqual(self.typed_diff("war3map.w3a"), ["- object custom:A01K<-ACdc (39 mods)"])
 
+    def test_copy_object_restores_a_deleted_record(self):
+        f = self.dir / "war3map.w3a"
+        original = f.read_bytes()
+        ref = self.dir / "ref.w3a"
+        ref.write_bytes(original)
+        self.edit("delete-object", f, "A01K")
+        code, _, err = run("copy-object", f, "A01X", "--ref", ref, "--write")
+        self.assertEqual(code, 2)
+        self.assertIn("not found", err)
+        self.edit("copy-object", f, "A01K", "--ref", ref)
+        self.assertIn(self.typed_diff("war3map.w3a"), ([], ["object order changed"]))
+        mods = dict(objedit.typed(objedit.parse(f.read_bytes(), "w3a")))["custom:A01K<-ACdc"]
+        self.assertEqual(mods, dict(objedit.typed(objedit.parse(original, "w3a")))["custom:A01K<-ACdc"])
+        code, _, err = run("copy-object", f, "A01K", "--ref", ref, "--write")
+        self.assertEqual(code, 2)
+        self.assertIn("already exists", err)
+
     def test_wts_edit_changes_one_string_only(self):
         wts = self.dir / "war3map.wts"
         old = wts.read_bytes()

@@ -6,7 +6,8 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 Every bug from the first pass is fixed (see below). The "Suspicious code" sections of `systems/*.md` were written before these fixes and also list minor leaks (locations, effects, groups) and smells that are still open; check them against the code before acting.
 
 - Professions (2026-11-29, tier-1 wiring):
-  - Bard (H00C, book I00W, mentor `h02E` Sentinels at legacy rect 105) is not wired: it has only 2 skills; it needs a third.
+  - ~~Bard is not wired~~ (wired 2026-11-29 with stock Wind Walk `AOwk` as its third skill). `AOwk` has 3 levels: before books 4/5, replace it with a custom Wind Walk copy with 5 levels (append-only skills list: swap the code in place only together with a save-version bump, or keep `AOwk` and cap it at 3).
+  - Fallen `H000` (tier 2 after Knight): object data restored and one unit in the gallery, but the Padshii skill code (deleted in block 7, see `git log -- src/heroes/skills/padshii.lua`) and a tier-2 profession row are not done; the gallery also lacks the Orc Warcrafter (`nchw` placeholder) and its Archon (`odkt`), and Dreadhunt is only a stock `Umal`.
   - Skill books for levels 4 and 5 do not exist yet (only `I02Y` tier 2, `I035` tier 3).
   - Skills with only 3 data levels need levels 4-5 before those books: A00Q, A00W, A018, A01A, A01E, A01F, A01K, A01P, and Berserk/Shaman A012, A00V, A013, A00T, A01R, A017; with 4 levels (need level 5): A008, A00R, A019, A01D, A01J, A01L, A01O.
   - Object data vs tooltip, not checked in game: A01H Storm Magic has no level 1 damage (`Htb1` falls back to the Storm Bolt default, tooltip 150) and no level 5 entry; A00R Regeneration heals 100/150/200/250 in total, tooltip says 150/180/220/260; A01M Fire Magic is Rejuvenation with negative healing on enemies (unverified that it damages); A008 Steel Armor: the alfa_test Knight trigger also gave +STR, not ported (the tooltip only promises armor).

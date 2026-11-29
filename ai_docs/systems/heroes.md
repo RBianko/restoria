@@ -88,14 +88,39 @@ Validation, all at load:
 | mage | 1 | H002 Elf | H00H Mage | I00V | `h006` Mentor of the Magical Arts (-1071, 5015; rect 109) | 10 | A01M Fire Magic, A01G Ice Magic, A018 Regeneration of Magic |
 | archer | 1 | H00K Elfie | H00I Archer | I00U | `h02H` Mentor of the Archery (-2076, 4438; rect 106) | 10 | A01N Arrow Fan, A01L Archery, A01F Spiked Net |
 | cursed | 1 | H00K Elfie | H00L Cursed | I00Y | `h01R` Necromancer Ker'Sul (3923, -12433; rect 107) | 10 | A01C Death Scream, A019 Scream of Terror, A01A Obsession |
+| bard | 1 | H00K Elfie | H00C Bard | I00W | `h02E` Sentinels (809, 489; inside rect 105) | 10 | A015 Hiking Aura, A00S Cleansing Intelligence, `AOwk` Wind Walk (stock, 3 levels) |
 
 Rows and each `skills` list are append only: save v2 stores skill levels in this order. `mentor` is the unit type of
 the mentor (the preplaced units have no `gg_unit_*` globals, and `src/generated/` stays machine output), found at init
 by enumeration; `Professions.mentorOf(profession)` returns the unit. Several rows may share a mentor (the first one
 whose checks pass wins). The 2026-11-29 rows took the mentor placed inside (or within 150 of) the legacy `Proff1_*`
-trigger rect; `h01S` Mentor of the Unholy One is not placed on the map, so Cursed uses `h01R` (inside rect 107). Not yet
-in the table: Bard H00K → H00C (I00W, rect 105, `h02E` Sentinels), only 2 skills exist. Other mentor units on the map:
-`uktg` Necromancers.
+trigger rect; `h01S` Mentor of the Unholy One is not placed on the map, so Cursed uses `h01R` (inside rect 107). Bard
+(2026-11-29, second round) uses `h02E` (inside rect 105) and the stock Blademaster Wind Walk `AOwk` as its third skill
+(owner: default wind walk for now; 3 levels, so books 4/5 need a 5-level copy, `backlog.md`). Other mentor units on the
+map: `uktg` Necromancers.
+
+### Hero gallery
+Player 8 units at x 22700..29200, y -26360..-27130 show the profession tree by position: base row y ≈ -26380, tier 1
+≈ -26650, tier 2 ≈ -26880, tier 3 ≈ -27100. Names set 2026-11-29 with `objedit` (inline `unam`/`upro`, or the
+`war3map.wts` text when the field was already a `TRIGSTR`; stock Harf/Ewrd got `unam`/`upro` on their existing
+original-modified records, they are used nowhere else). Checked in game by the `gallery_names` autotest.
+
+| Tree | Tier | Unit | Name | Position |
+|---|---|---|---|---|
+| Human | 2 | `H000` | Fallen (restored, see below) | (22770, -26890) |
+| Human | 2 | `H00M` / `H00P` / `H003` | Defender / Paladin / Overlord | x 23162 / 23553 / 23940 |
+| Human | 3 | `H00O` | Guardian (was unnamed) | (23176, -27123) |
+| Human | 3 | `Harf` (stock Arthas) | Crusader | (23407, -27100) |
+| Human | 3 | `H010` / `H014` | Phoenix Knight / Doomcryer | x 23681 / 23943 |
+| Orc | 2 | `nchw` (stock) / `H00S` / `H00N` | missing Warcrafter slot / The Seer / Rider (was unnamed) | x 24702 / 24961 / 25349 |
+| Orc | 3 | `odkt` (stock) / `H015` / `H011` | Archon slot (under the Warcrafter) / Stormcaster (was "3Lord of Spirits") / Destroyer (was unnamed) | x 24703 / 24970 / 25354 |
+| Elf | 2 | `H00X` / `H00T` / `H00U` | Soul Warden / Keeper (both were unnamed) / Sorcerer | x 25977 / 26357 / 26876 |
+| Elf | 3 | `H00Y` / `H01A` / `H018` / `H017` / `H016` | Fury / Summoner / Elder Druid (were unnamed) / Archwizard (was "Medium") / Elementalist (was "3Elementalist") | x 25976 .. 27009 |
+| High Elf | 2 | `even` (stock) / `H00Q` / `H00V` / `H00W` / `H023` | Avatar of Vengeance / Herald / Prophet / Sniper / Damned (was "3") | x 27746 .. 29194 |
+| High Elf | 3 | `espv` (stock) / `Ewrd` (stock Warden) / `H00Z` / `H012` / `H019` / `U004` | Spirit of Vengeance / Vengeance / Hunter (was unnamed) / High Priest (was unnamed) / Hawkeye / Ghost Hunter | x 27642 .. 28939 |
+
+`Umal` (stock Mal'Ganis, (23063, -26503)) stands far left of the Human tree between rows; it is the likely Dreadhunt
+(tier 3 under Fallen), not renamed. `even`/`espv` stand left of Herald's children and were left alone.
 
 Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per distinct mentor):
 1. Only the player's hero (`udg_HeroPlayer[pid]`) counts; pets and other units are ignored, and so is a hero that
@@ -205,8 +230,10 @@ the 18 skills of Knight, Battle Druid, Druid, Mage, Archer and Cursed (known dat
 Profession skills are added by `Professions.grantSkills`.
 
 Padshii (Fallen `H000`) was deleted in block 7 (owner decision): its 7 triggers, the preplaced level 35 unit and the
-`udg_Skill_padshii*` globals. Its object data (H000, A04J/A04K/A04M/A04N/A04U, A04O–A04S, A04C, buffs B01D/B01E) was
-deleted later with `tools/objedit.py`; B01B/B01C, A04L and R000 stay (used elsewhere or harmless).
+`udg_Skill_padshii*` globals; its object data went in a402957. On 2026-11-29 (owner: Fallen is the tier 2 after Knight)
+the object data came back byte for byte from `a402957~1` with `objedit copy-object` (H000; A04C, A04J, A04K, A04M,
+A04N, A04O–A04S, A04U; buffs B01D, B01E; `unam`/`upro` already read Fallen in `war3map.wts`) and one level 1 H000 stands
+in the gallery. The Padshii Lua code is not restored and Fallen is no profession row yet (`backlog.md`).
 B01B and B01C stay in any case (A04E on H00M and A049 on Elfie use them); A04L is an unreferenced default spellbook.
 
 ### Attack damage (`core/stats.lua`)

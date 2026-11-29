@@ -8685,6 +8685,7 @@ function CreateUnitsForPlayer8()
 	u = CreateUnit(p, FourCC("efon"), -1804.2, -7940.0, 23.827)
 	SetUnitColor(u, ConvertPlayerColor(10))
 	gg_unit_h029_0757 = CreateUnit(p, FourCC("h029"), 86.3, 4601.3, 205.450)
+	u = CreateUnit(p, FourCC("H000"), 22770.0, -26890.0, 270.000)
 end
 
 function CreateNeutralHostileBuildings()
@@ -10450,6 +10451,7 @@ do
 		{id = "mage", tier = 1, from = {"H002"}, to = "H00H", book = "I00V", mentor = "h006", minLevel = 10, skills = {"A01M", "A01G", "A018"}},
 		{id = "archer", tier = 1, from = {"H00K"}, to = "H00I", book = "I00U", mentor = "h02H", minLevel = 10, skills = {"A01N", "A01L", "A01F"}},
 		{id = "cursed", tier = 1, from = {"H00K"}, to = "H00L", book = "I00Y", mentor = "h01R", minLevel = 10, skills = {"A01C", "A019", "A01A"}},
+		{id = "bard", tier = 1, from = {"H00K"}, to = "H00C", book = "I00W", mentor = "h02E", minLevel = 10, skills = {"A015", "A00S", "AOwk"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE

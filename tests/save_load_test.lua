@@ -28,7 +28,7 @@ function PreloadGenEnd(path) shown.path = path end
 local MAX_LEVELS = {
 	A012 = 3, A00V = 3, A013 = 3, A00T = 3, A01R = 3, A017 = 3, A01I = 5, A01J = 4, A01K = 3, A016 = 5, A01O = 4, A01P = 3,
 	A009 = 5, A008 = 4, A00Q = 3, A01B = 5, A01D = 4, A01E = 3, A00R = 4, A01H = 5, A00W = 3, A01M = 5, A01G = 5, A018 = 3,
-	A01N = 5, A01L = 4, A01F = 3, A01C = 5, A019 = 4, A01A = 3,
+	A01N = 5, A01L = 4, A01F = 3, A01C = 5, A019 = 4, A01A = 3, A015 = 4, A00S = 3, AOwk = 3,
 	A005 = 5, A006 = 5, A02Z = 5, A02U = 5, A000 = 5, A001 = 5, A01S = 5, A003 = 5,
 }
 local units, items = {}, {}
@@ -243,6 +243,15 @@ assert(knightValues ~= nil and knightValues[2] == 8 and knightValues[6] == 3, "K
 local knightLoaded = loadOk(SaveCodec.encode(knightValues, "Tester"))
 assert(knightLoaded.type == FourCC("H00A") and levels(knightLoaded, KNIGHT) == "132", "Knight levels: " .. levels(knightLoaded, KNIGHT))
 
+local BARD = {"A015", "A00S", "AOwk"}
+local bard = newHero("H00C", 10, 2500)
+Professions.grantSkills(bard)
+bard.abilities.A015, bard.abilities.AOwk = 4, 3
+local bardValues = SaveCodec.decode(save(), "Tester")
+assert(bardValues ~= nil and bardValues[2] == 6 and bardValues[6] == 3, "Bard saves hero 6 with three skills")
+local bardLoaded = loadOk(SaveCodec.encode(bardValues, "Tester"))
+assert(bardLoaded.type == FourCC("H00C") and levels(bardLoaded, BARD) == "413", "Bard levels: " .. levels(bardLoaded, BARD))
+
 local ELF = {"A01S", "A003"}
 local elf = newHero("H002", 9, 4000)
 for _ = 1, 3 do SelectHeroSkill(elf, FourCC("A01S")) end
@@ -284,7 +293,7 @@ expectFail("count above the hero's list", encoded({2, 7, 17, 0, 0, 4, 1, 1, 1, 1
 expectFail("base level needs a higher hero level", encoded({2, 3, 4, 0, 0, 2, 3, 0}))
 expectFail("base levels above skill points", encoded({2, 3, 5, 0, 0, 2, 3, 3}))
 expectFail("base level above max", encoded({2, 3, 125, 0, 0, 2, 6, 0}))
-expectFail("skills on a hero without a list", encoded({2, 6, 20, 0, 0, 1, 1}))
+expectFail("stock Wind Walk above its 3 levels", encoded({2, 6, 10, 0, 0, 3, 1, 1, 4}))
 assert(expectFail("unknown version", encoded({3, 7, 17, 0, 0, 0})):find("another map version"), "version message")
 assert(expectFail("bad skills", encoded({2, 15, 20, 0, 0, 3, 1, 1, 4})):find("invalid skill levels"), "skill message")
 expectFail("tampered", V2_BERSERK:sub(1, -2) .. (V2_BERSERK:sub(-1) == "a" and "b" or "a"))

@@ -95,13 +95,14 @@ Items = {refresh = function(u) note("refresh " .. u.code) end}
 dofile(root .. "/src/heroes/professions.lua")
 
 local list = Professions.list
-assert(#list == 10, "ten professions")
+assert(#list == 11, "eleven professions")
 local berserk, shaman, warlock, enchantress = list[1], list[2], list[3], list[4]
 assert(berserk.id == "berserk" and warlock.code == "H00J" and enchantress.book == "I00Z", "rows in table order")
 local wired = {
 	{"knight", "H001", "H00A", "I004", "h01L"}, {"battle_druid", "H002", "H00D", "I00X", "h01O"},
 	{"druid", "H002", "H00G", "I00S", "h02F"}, {"mage", "H002", "H00H", "I00V", "h006"},
 	{"archer", "H00K", "H00I", "I00U", "h02H"}, {"cursed", "H00K", "H00L", "I00Y", "h01R"},
+	{"bard", "H00K", "H00C", "I00W", "h02E"},
 }
 for i = 1, #wired do
 	local p, w = list[4 + i], wired[i]
@@ -240,7 +241,7 @@ end
 local savedOrder = {
 	H00B = "A012,A00V,A013", H00F = "A00T,A01R,A017", H00J = "A01I,A01J,A01K", H00E = "A016,A01O,A01P",
 	H00A = "A009,A008,A00Q", H00D = "A01B,A01D,A01E", H00G = "A00R,A01H,A00W", H00H = "A01M,A01G,A018",
-	H00I = "A01N,A01L,A01F", H00L = "A01C,A019,A01A",
+	H00I = "A01N,A01L,A01F", H00L = "A01C,A019,A01A", H00C = "A015,A00S,AOwk",
 	H001 = "A005,A006", H004 = "A02Z,A02U", H00K = "A000,A001", H002 = "A01S,A003",
 }
 for heroCode, expected in pairs(savedOrder) do
@@ -248,7 +249,7 @@ for heroCode, expected in pairs(savedOrder) do
 end
 assert(select(2, Professions.savedSkills(FourCC("H001"))) == true, "base skills are learned with points")
 assert(select(2, Professions.savedSkills(FourCC("H00J"))) == false, "profession skills are granted")
-assert(#Professions.savedSkills(FourCC("H00C")) == 0, "a hero without a row saves no skills")
+assert(#Professions.savedSkills(FourCC("H000")) == 0, "a hero without a row saves no skills")
 
 local function baseError(rows)
 	local ok, err = pcall(Professions.compileBaseSkills, rows, list)

@@ -711,7 +711,7 @@ STRING 1874
 STRING 1875
 // Units: H023 (3), Name (Name)
 {
-3
+Damned
 }
 
 STRING 1876
@@ -1713,13 +1713,13 @@ STRING 2186
 STRING 2193
 // Units: H015 (3Lord of Spirits), Name (Name)
 {
-3Lord of Spirits
+Stormcaster
 }
 
 STRING 2194
 // Units: H015 (3Lord of Spirits), Propernames (Proper Names)
 {
-|cffffcc00Spirit Lord
+|cffffcc00Stormcaster|r
 }
 
 STRING 2196
@@ -1731,7 +1731,7 @@ STRING 2196
 STRING 2197
 // Units: H017 (Medium), Propernames (Proper Names)
 {
-|cffffcc00Medium|r
+|cffffcc00Archwizard|r
 }
 
 STRING 2198
@@ -2967,7 +2967,7 @@ cffffffcc00Ability is unavailable
 STRING 2562
 // Units: H016 (3Elementalist), Name (Name)
 {
-3Elementalist
+Elementalist
 }
 
 STRING 2588
@@ -10070,7 +10070,7 @@ STRING 5010
 STRING 5011
 // Units: H017 (Medium), Name (Name)
 {
-Medium
+Archwizard
 }
 
 STRING 5012
