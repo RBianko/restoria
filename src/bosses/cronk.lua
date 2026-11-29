@@ -34,6 +34,7 @@ do
 	local def = Boss.define{
 		id = "cronk",
 		type = "nsw3",
+		level = 41,
 		name = "|cFF705098Cronk|r",
 		home = "gg_rct_CronkHome",
 		facing = 23.25,

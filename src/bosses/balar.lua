@@ -77,6 +77,7 @@ do
 	def = Boss.define{
 		id = "balar",
 		type = "nfov",
+		level = 45,
 		name = "|cFF982803Balar|r",
 		home = "gg_rct_BalarHome",
 		facing = 15.73,

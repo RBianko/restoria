@@ -7,6 +7,7 @@ do
 	Boss.define{
 		id = "amatista",
 		type = "n00E",
+		level = 20,
 		name = "|cFF4D4464Amatista|r",
 		home = "gg_rct________________064",
 		facing = 332.63,

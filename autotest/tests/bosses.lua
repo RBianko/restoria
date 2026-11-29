@@ -195,17 +195,22 @@ do
 		AT_Wait(0.5)
 	end
 
+	-- Taro's phases were 1750 and 850 HP of its old 2515 max HP; they are fractions since boss HP scales.
+	local function taroAt(hp)
+		return taroMaxLife() * hp / 2515
+	end
+
 	local function taroStepwise()
 		taroHitTo(taroMaxLife() * 0.90)
-		taroHitTo(1750)
-		taroHitTo(850)
+		taroHitTo(taroAt(1750))
+		taroHitTo(taroAt(850))
 	end
 
 	local function taroOneHit()
 		local boss = Boss.unit("taro")
 		SetWidgetLife(boss, taroMaxLife())
 		UnitDamageTarget(BT_Hero(), boss, taroMaxLife() - 100, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
-		AT_Check(UnitAlive(boss) and GetWidgetLife(boss) < 850, "one hit did not leave the boss between 0 and 850: " .. GetWidgetLife(boss))
+		AT_Check(UnitAlive(boss) and GetWidgetLife(boss) < taroAt(850), "one hit did not leave the boss below the last phase: " .. GetWidgetLife(boss))
 		AT_Wait(0.5)
 	end
 
@@ -403,7 +408,7 @@ do
 		taroFight(function()
 			local since = #BT_Events
 			local b0, s0 = taroAdds()
-			local steps = {{taroMaxLife() * 0.90, "adds1"}, {1750, "adds1,adds2"}, {850, "adds1,adds2,adds3"}}
+			local steps = {{taroMaxLife() * 0.90, "adds1"}, {taroAt(1750), "adds1,adds2"}, {taroAt(850), "adds1,adds2,adds3"}}
 			for i, step in ipairs(steps) do
 				taroHitTo(step[1])
 				AT_Equal(taroPhasesSince(since), step[2], "phases after step " .. i)
@@ -433,7 +438,7 @@ do
 			local id = "taro"
 			local since = #BT_Events
 			local b0, s0 = taroAdds()
-			taroHitTo(1750)
+			taroHitTo(taroAt(1750))
 			AT_Equal(taroPhasesSince(since), "adds1,adds2", "phases before leaving")
 			local adds = taroFightUnits()
 			AT_Equal(#adds, 4, "tracked adds")
@@ -1132,8 +1137,13 @@ do
 		UnitDamageTarget(BT_Hero(), boss, 30, true, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
 	end
 
+	local function ultimateHp()
+		local def = Boss.get("noaru")
+		return def.phases[1].atLife * GetUnitState(def.unit, UNIT_STATE_MAX_LIFE)
+	end
+
 	local function ultimate(since, gen)
-		hitTo(1000)
+		hitTo(ultimateHp())
 		AT_Check(awaitEvent(since, "phase:ultimate", gen, 1), "no ultimate below 1000 HP")
 		AT_Check(awaitEvent(since, "banish", gen, 1.5), "Banish did not land")
 	end
@@ -1266,17 +1276,18 @@ do
 		BT_NoaruFight(function(def, gen)
 			local since = #BT_Events
 			local boss = def.unit
-			SetWidgetLife(boss, 3000)
+			local ult = ultimateHp()
+			SetWidgetLife(boss, ult + 2000)
 			KillUnit(Noaru.bird(def.fight))
 			AT_Check(awaitEvent(since, "bird_killed", gen, 1), "bird kill not noticed")
-			AT_Check(math.abs(GetWidgetLife(boss) - 2850) < 5, "boss life after the kill " .. GetWidgetLife(boss))
+			AT_Check(math.abs(GetWidgetLife(boss) - (ult + 1850)) < 5, "boss life after the kill " .. GetWidgetLife(boss))
 			AT_Wait(0.3)
-			AT_Equal(#events(since, "phase:ultimate"), 0, "ultimate above 1000 HP")
-			SetWidgetLife(boss, 1100)
+			AT_Equal(#events(since, "phase:ultimate"), 0, "ultimate above its threshold")
+			SetWidgetLife(boss, ult + 100)
 			KillUnit(Noaru.bird(def.fight))
 			AT_Check(awaitEvent(since, "bird_killed", gen, 1, 2), "second bird kill not noticed")
 			AT_Check(awaitEvent(since, "phase:ultimate", gen, 1), "a bird kill crossing 1000 HP did not start the ultimate")
-			AT_Check(GetWidgetLife(boss) < 1000, "boss life " .. GetWidgetLife(boss))
+			AT_Check(GetWidgetLife(boss) < ult, "boss life " .. GetWidgetLife(boss))
 		end)
 	end)
 
@@ -1311,7 +1322,7 @@ do
 			local since = #BT_Events
 			local boss = def.unit
 			local dummies = #BT_UnitsOf(AGGRO, "h01T")
-			hitTo(1000)
+			hitTo(ultimateHp())
 			AT_Check(awaitEvent(since, "phase:ultimate", gen, 1), "no ultimate")
 			AT_Check(awaitEvent(since, "banish", gen, 1.5), "Banish did not land: " .. tostring((events(since, "banish_missed", gen)[1] or {}).what))
 			local delay = events(since, "banish", gen)[1].t - events(since, "phase:ultimate", gen)[1].t
@@ -1811,7 +1822,7 @@ do
 	AT_Test("askara_stats", function()
 		local u = askara().unit
 		AT_Equal(GetUnitLevel(u), 37, "level")
-		AT_Equal(BlzGetUnitMaxHP(u), 4200, "max HP")
+		AT_Equal(BlzGetUnitMaxHP(u), Boss.baseHp(37), "max HP")
 		AT_Equal(BlzGetUnitBaseDamage(u, 0), 130, "base damage")
 		AT_Equal(BlzGetUnitDiceNumber(u, 0), 2, "damage dice")
 		AT_Equal(BlzGetUnitDiceSides(u, 0), 9, "damage sides")
@@ -1927,7 +1938,7 @@ do
 		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of askara is not the new Askara")
 		AT_Equal(def.state, Boss.IDLE, "state after the timed respawn")
 		AT_Check(BT_AtHome("askara"), "respawned boss not home")
-		AT_Equal(BlzGetUnitMaxHP(def.unit), 4200, "respawned max HP")
+		AT_Equal(BlzGetUnitMaxHP(def.unit), Boss.baseHp(37), "respawned max HP")
 		askaraFight(function()
 			local since = #BT_Events
 			BT_DamageTo("askara", 0.50)
@@ -2016,8 +2027,8 @@ do
 
 	local function checkStats(u)
 		AT_Equal(GetUnitLevel(u), 41, "level")
-		AT_Equal(BlzGetUnitMaxHP(u), 5000, "max HP")
-		AT_Equal(BlzGetUnitBaseDamage(u, 0), 140, "base damage")
+		AT_Equal(BlzGetUnitMaxHP(u), Boss.baseHp(41), "max HP")
+		AT_Equal(BlzGetUnitBaseDamage(u, 0), 118, "base damage")
 		AT_Equal(BlzGetUnitDiceNumber(u, 0), 2, "damage dice")
 		AT_Equal(BlzGetUnitDiceSides(u, 0), 9, "damage sides")
 		local armor = BlzGetUnitArmor(u)
@@ -2145,7 +2156,7 @@ do
 		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of cronk is not the new Cronk")
 		AT_Equal(def.state, Boss.IDLE, "state after the timed respawn")
 		AT_Check(BT_AtHome("cronk"), "respawned boss not home")
-		AT_Equal(BlzGetUnitMaxHP(def.unit), 5000, "respawned max HP")
+		AT_Equal(BlzGetUnitMaxHP(def.unit), Boss.baseHp(41), "respawned max HP")
 		cronkFight(function()
 			local since = #BT_Events
 			BT_DamageTo("cronk", 0.25)
@@ -2235,7 +2246,7 @@ do
 
 	local function checkStats(u)
 		AT_Equal(GetUnitLevel(u), 45, "level")
-		AT_Equal(BlzGetUnitMaxHP(u), 6500, "max HP")
+		AT_Equal(BlzGetUnitMaxHP(u), Boss.baseHp(45), "max HP")
 		AT_Equal(BlzGetUnitBaseDamage(u, 0), 170, "base damage")
 		AT_Equal(BlzGetUnitDiceNumber(u, 0), 2, "damage dice")
 		AT_Equal(BlzGetUnitDiceSides(u, 0), 9, "damage sides")
@@ -2372,7 +2383,7 @@ do
 		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of balar is not the new Balar")
 		AT_Equal(def.state, Boss.IDLE, "state after the timed respawn")
 		AT_Check(BT_AtHome("balar"), "respawned boss not home")
-		AT_Equal(BlzGetUnitMaxHP(def.unit), 6500, "respawned max HP")
+		AT_Equal(BlzGetUnitMaxHP(def.unit), Boss.baseHp(45), "respawned max HP")
 		checkCooldown(BASE_COOLDOWN, "timed respawn")
 		balarFight(function()
 			local since = #BT_Events

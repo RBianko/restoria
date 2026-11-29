@@ -47,6 +47,36 @@ do
 		return count
 	end
 
+	-- 20 creeps of the boss level (creep HP = 20 L + 60), times (n + 1) / 2 for n playing users.
+	function Boss.baseHp(level)
+		return 20 * (20 * level + 60)
+	end
+
+	function Boss.maxHp(level, players)
+		return math.floor(Boss.baseHp(level) * (math.max(players, 1) + 1) / 2 + 0.5)
+	end
+
+	function Boss.playingUsers()
+		local count = 0
+		for i = 0, bj_MAX_PLAYERS - 1 do
+			local p = Player(i)
+			if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(p) == MAP_CONTROL_USER then
+				count = count + 1
+			end
+		end
+		return count
+	end
+
+	-- Applied whenever the boss stands idle at full life (init, reset, respawn), never mid-fight.
+	local function applyHp(def)
+		if def.level == nil then
+			return
+		end
+		def.hp = Boss.maxHp(def.level, Boss.playingUsers())
+		BlzSetUnitMaxHP(def.unit, def.hp)
+		SetUnitState(def.unit, UNIT_STATE_LIFE, def.hp)
+	end
+
 	function Boss.countHeroes(rect, ignored)
 		return countIn(function(g) GroupEnumUnitsInRect(g, rect, nil) end, ignored)
 	end
@@ -221,6 +251,7 @@ do
 		for i = 1, #def.tempAbilityIds do
 			UnitRemoveAbility(u, def.tempAbilityIds[i])
 		end
+		applyHp(def)
 		SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_MAX_LIFE))
 		SetUnitState(u, UNIT_STATE_MANA, GetUnitState(u, UNIT_STATE_MAX_MANA))
 	end
@@ -409,6 +440,7 @@ do
 		def.unit = findUnit(def)
 		def.preplaced = def.unit
 		byUnit[def.unit] = def
+		applyHp(def)
 		if def.arena then
 			def.arenaRect = resolve(def, def.arena.rect)
 			watchArena(def)
@@ -431,6 +463,7 @@ do
 		assert(type(def.id) == "string" and byId[def.id] == nil, "Boss.define: missing or duplicate id " .. tostring(def.id))
 		assert(type(def.type) == "string", "Boss.define " .. def.id .. ": type must be a rawcode string")
 		assert(type(def.home) == "string", "Boss.define " .. def.id .. ": home must be a rect global name")
+		assert(def.level == nil or (math.type(def.level) == "integer" and def.level > 0), "Boss.define " .. def.id .. ": level must be a positive integer")
 		for i = 1, #(def.phases or {}) do
 			local phase = def.phases[i]
 			assert(phase.id and (phase.atLife or phase.atHP) and type(phase.run) == "function", "Boss.define " .. def.id .. ": bad phase " .. i)
@@ -495,6 +528,7 @@ do
 		end
 		byUnit[def.unit] = def
 		def.state = Boss.IDLE
+		applyHp(def)
 		if def.name then
 			DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned: " .. def.name .. " |cffffcc00!|r")
 		end

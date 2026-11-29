@@ -8,6 +8,7 @@ do
 	Boss.define{
 		id = "noaru",
 		type = "n008",
+		level = 27,
 		name = "|cffff9040Noaru|r",
 		home = "gg_rct_SovuhResp",
 		facing = 293.32,
@@ -26,7 +27,7 @@ do
 			banishWait = 1.00,
 		},
 		phases = {
-			{id = "ultimate", atHP = 1000.00, run = function(fight)
+			{id = "ultimate", atLife = 1000 / 4325, run = function(fight)
 				Noaru.ultimate(fight)
 			end},
 		},

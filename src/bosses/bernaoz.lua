@@ -1,6 +1,7 @@
 Boss.define{
 	id = "bernaoz",
 	type = "n00G",
+	level = 10,
 	name = "|cFF4F4F2BBernaoz|r",
 	home = "gg_rct_Rect_039",
 	facing = 45.00,

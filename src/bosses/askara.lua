@@ -65,6 +65,7 @@ do
 	local def = Boss.define{
 		id = "askara",
 		type = "ndqp",
+		level = 37,
 		name = "|cFF5A788CAskara|r",
 		home = "gg_rct_AskaraHome",
 		facing = 1.09,

@@ -515,5 +515,36 @@ traveller.x, traveller.y = 39050, 0
 regionEvent(owlExit, EVENT_GAME_ENTER_REGION, traveller)
 check(traveller.x == -8000 and pans[#pans] == 0 and owlDef.state == Boss.DEAD, "an always-open portal works while the boss is dead")
 
+check(Boss.baseHp(5) == 3200 and Boss.baseHp(12) == 6000 and Boss.baseHp(45) == 19200, "base HP is 20 creeps of the boss level")
+check(Boss.maxHp(12, 1) == 6000 and Boss.maxHp(12, 3) == 12000 and Boss.maxHp(12, 5) == 18000, "HP x (n + 1) / 2")
+check(Boss.maxHp(12, 0) == 6000 and Boss.maxHp(27, 2) == 18000, "no players counts as one; 2 players x 1.5")
+check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", level = 2.5}), "fractional level rejected")
+check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", level = 0}), "level 0 rejected")
+
+local playing = {[0] = true}
+PLAYER_SLOT_STATE_PLAYING, PLAYER_SLOT_STATE_EMPTY = "playing", "empty"
+bj_MAX_PLAYERS = 24
+function GetPlayerSlotState(p) return playing[p.id] and PLAYER_SLOT_STATE_PLAYING or PLAYER_SLOT_STATE_EMPTY end
+function BlzSetUnitMaxHP(u, hp) u.maxLife = hp end
+gg_rct_GolemHome = rect(49900, -100, 50100, 100)
+local golem = CreateUnit(AGGRO, "n0G1", 50000, 0, 0)
+local golemDef = Boss.define{id = "golem", type = "n0G1", level = 12, home = "gg_rct_GolemHome", respawn = 240,
+	phases = {{id = "late", atLife = 850 / 2515, run = phase("late")}}}
+check(golem.maxLife == 6000 and golem.life == 6000 and golemDef.hp == 6000, "one player: base HP at bind")
+playing[1], playing[2], playing[13] = true, true, true
+hit(hero, golem, 100)
+check(golemDef.state == Boss.ACTIVE and golem.maxLife == 6000, "the fight start keeps the HP it was armed with")
+Boss.reset("golem")
+check(golem.maxLife == 12000 and golem.life == 12000, "three users (a computer slot does not count): x2 after a reset")
+log = {}
+hit(hero, golem, 12000 - 12000 * 850 / 2515 + 1)
+advance(0)
+check(table.concat(log, ",") == "late@2", "a fraction threshold scales with the new max HP: " .. table.concat(log, ","))
+playing[3], playing[4] = true, true
+kill(golem)
+local reborn = Boss.respawn("golem")
+check(reborn.maxLife == 18000 and reborn.life == 18000, "five users: x3 on respawn")
+check(Boss.unit("wolf") and Boss.get("wolf").hp == nil, "bosses without a level keep their object data HP")
+
 print("BOSS_OK")
 

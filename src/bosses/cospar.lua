@@ -13,6 +13,7 @@ do
 	Boss.define{
 		id = "cospar",
 		type = "n000",
+		level = 35,
 		name = "|cff573d13Cospar|r",
 		home = "gg_rct_CosparHome",
 		facing = 196.71,

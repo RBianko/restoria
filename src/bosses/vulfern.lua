@@ -1,6 +1,7 @@
 Boss.define{
 	id = "vulfern",
 	type = "n004",
+	level = 5,
 	name = "|cFF5B5B5EWolfern|r",
 	home = "gg_rct_Rect_020",
 	facing = 90.00,
