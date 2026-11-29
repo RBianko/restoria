@@ -111,6 +111,7 @@ gg_rct_Rect_083 = nil
 gg_rct_CosparHome = nil
 gg_rct_AskaraHome = nil
 gg_rct_CronkHome = nil
+gg_rct_BalarHome = nil
 gg_trg_RainInForest = nil
 gg_trg_PustoshWater = nil
 gg_trg_NecromsSpell = nil

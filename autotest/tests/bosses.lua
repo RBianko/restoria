@@ -521,7 +521,7 @@ do
 
 	local function killBosses()
 		local since = #BT_Events
-		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar", "askara", "cronk"}) do
+		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar", "askara", "cronk", "balar"}) do
 			if Boss.get(id).state == Boss.DEAD then
 				Boss.respawn(id)
 			end
@@ -529,7 +529,7 @@ do
 			AT_Equal(#BT_EventsSince(since, id, "death"), 1, id .. " death events")
 		end
 		AT_Wait(1)
-		for _, code in ipairs({"n004", "n00G", "n00N", "n000", "ndqp", "nsw3"}) do
+		for _, code in ipairs({"n004", "n00G", "n00N", "n000", "ndqp", "nsw3", "nfov"}) do
 			AT_Equal(#BT_UnitsOf(AGGRO, code), 0, code .. " still alive")
 		end
 		bossKillTime = AT_Now()
@@ -2152,6 +2152,234 @@ do
 			AT_Wait(0.5)
 			AT_Equal(phasesSince(since), 2, "phases of the timed respawn")
 			checkWolves(def.fight, 4, "timed respawn")
+		end)
+	end, {slow = true})
+end
+
+do
+	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
+	local BASE_COOLDOWN = 1.35
+	local shieldHero = false
+	local heroHits = {}
+
+	-- Runs after the boss module's handlers, so a frost nova dummy hit is seen already zeroed.
+	Damage.onBefore(function(event)
+		if shieldHero and event.target == BT_Hero() then
+			heroHits[#heroHits + 1] = {source = event.source, amount = event.amount, kind = event.kind, isAttack = event.isAttack}
+			event.amount = 0
+		end
+	end)
+
+	local function balar()
+		return Boss.get("balar")
+	end
+
+	local function phasesSince(since)
+		local n = 0
+		for _, e in ipairs(BT_EventsSince(since, "balar")) do
+			if e.what:sub(1, 6) == "phase:" then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	local function cooldown()
+		return BlzGetUnitAttackCooldown(balar().unit, 0)
+	end
+
+	local function checkCooldown(expected, label)
+		local value = cooldown()
+		AT_Check(math.abs(value - expected) < 0.01, label .. ": attack cooldown " .. value .. ", expected " .. expected)
+	end
+
+	local function balarFight(fn, tuning)
+		local def = balar()
+		if def.state == Boss.DEAD then
+			Boss.respawn("balar")
+		end
+		Boss.reset("balar")
+		local saved = def.tuning
+		def.tuning = {novaEvery = 600.00, novaRange = 800.00, novaDamage = 250.00, enrageSpeed = 1.50}
+		for k, v in pairs(tuning or {}) do
+			def.tuning[k] = v
+		end
+		local pet, petShow = udg_Pet[1], udg_PetShow[1]
+		udg_PetShow[1] = 0
+		if pet then
+			SetUnitPosition(pet, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
+			PauseUnit(pet, true)
+		end
+		local h = BT_Hero()
+		heroHits = {}
+		shieldHero = true
+		SetUnitInvulnerable(h, false)
+		BT_Enter("balar")
+		PauseUnit(h, true)
+		AT_Wait(0.5)
+		local ok, err = pcall(fn, def)
+		PauseUnit(h, false)
+		Boss.reset("balar")
+		BT_Leave()
+		def.tuning = saved
+		UnitRemoveBuffs(h, false, true)
+		SetUnitInvulnerable(h, true)
+		shieldHero = false
+		if pet then
+			PauseUnit(pet, false)
+		end
+		udg_PetShow[1] = petShow
+		AT_Wait(0.5)
+		AT_Check(ok, err)
+	end
+
+	local function checkStats(u)
+		AT_Equal(GetUnitLevel(u), 45, "level")
+		AT_Equal(BlzGetUnitMaxHP(u), 6500, "max HP")
+		AT_Equal(BlzGetUnitBaseDamage(u, 0), 170, "base damage")
+		AT_Equal(BlzGetUnitDiceNumber(u, 0), 2, "damage dice")
+		AT_Equal(BlzGetUnitDiceSides(u, 0), 9, "damage sides")
+		local armor = BlzGetUnitArmor(u)
+		AT_Log("INFO balar armor " .. string.format("%.2f", armor))
+		AT_Check(math.abs(armor - 22) < 0.5, "armor " .. armor)
+		local value = BlzGetUnitAttackCooldown(u, 0)
+		AT_Check(math.abs(value - BASE_COOLDOWN) < 0.01, "attack cooldown " .. value)
+		for _, code in ipairs({"Acht", "ACce", "ACvp"}) do
+			AT_Check(GetUnitAbilityLevel(u, FourCC(code)) > 0, "stock ability " .. code .. " missing")
+		end
+	end
+
+	AT_Test("balar_stats", function()
+		local u, temp = balar().unit, nil
+		if not UnitAlive(u) then
+			temp = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("nfov"), GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage), 0.00)
+			u = temp
+		end
+		local ok, err = pcall(checkStats, u)
+		if temp then
+			RemoveUnit(temp)
+		end
+		AT_Check(ok, err)
+	end)
+
+	AT_Test("balar_frost_nova", function()
+		balarFight(function(def)
+			local h = BT_Hero()
+			local since = #BT_Events
+			BT_DamageTo("balar", 0.90)
+			AT_Check(AT_WaitUntil(function() return #BT_EventsSince(since, "balar", "frostnova") > 0 end, 6), "no frost nova cast")
+			AT_Wait(0.5)
+			local nova, dummyHits, dummyDamage = nil, 0, 0
+			for _, hit in ipairs(heroHits) do
+				if hit.source == def.unit and hit.kind == Damage.ELEMENTAL then
+					nova = nova or hit
+				elseif GetUnitTypeId(hit.source) == FourCC("h01T") then
+					dummyHits = dummyHits + 1
+					dummyDamage = dummyDamage + hit.amount
+				end
+			end
+			AT_Check(nova ~= nil, "no elemental hit from the boss on the hero")
+			AT_Log("INFO balar frost nova dealt " .. string.format("%.1f", nova.amount) .. " of 250 to the hero, dummy hits " .. dummyHits)
+			AT_Check(nova.amount >= 100 and nova.amount <= 250, "frost nova damage " .. nova.amount)
+			AT_Equal(dummyDamage, 0, "stock nova damage")
+			AT_Equal(#BT_EventsSince(since, "balar", "frostnova"), 1, "frost novas in 3.5 s")
+		end, {novaEvery = 3.00})
+	end)
+
+	AT_Test("balar_enrage_once", function()
+		balarFight(function(def)
+			local since = #BT_Events
+			checkCooldown(BASE_COOLDOWN, "idle")
+			BT_DamageTo("balar", 0.35)
+			AT_Wait(0.5)
+			AT_Equal(def.state, Boss.ACTIVE, "state after damage")
+			AT_Equal(phasesSince(since), 0, "phases above 30 %")
+			checkCooldown(BASE_COOLDOWN, "above 30 %")
+			BT_DamageTo("balar", 0.25)
+			AT_Wait(0.5)
+			AT_Equal(#BT_EventsSince(since, "balar", "phase:enrage"), 1, "enrage events at 30 %")
+			checkCooldown(BASE_COOLDOWN / 1.5, "at 30 %")
+			AT_Equal(#def.fight.effects, 2, "enrage effects")
+			SetWidgetLife(def.unit, GetUnitState(def.unit, UNIT_STATE_MAX_LIFE))
+			BT_DamageTo("balar", 0.20)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(since), 1, "phases after a heal and more damage")
+			checkCooldown(BASE_COOLDOWN / 1.5, "after a heal and more damage")
+			BT_Kill("balar")
+			Boss.respawn("balar")
+			checkCooldown(BASE_COOLDOWN, "respawn after an enraged death")
+		end)
+	end)
+
+	AT_Test("balar_reset_restores_cooldown", function()
+		balarFight(function(def)
+			local since = #BT_Events
+			BT_DamageTo("balar", 0.25)
+			AT_Wait(0.5)
+			checkCooldown(BASE_COOLDOWN / 1.5, "enraged")
+			local left = AT_Now()
+			BT_Leave()
+			AT_Wait(8)
+			AT_Equal(def.state, Boss.ACTIVE, "state 8 s after the hero left")
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 6), "no leash reset 14 s after the hero left")
+			AT_Wait(0.5)
+			AT_Log("INFO balar leash reset after " .. string.format("%.1f", AT_Now() - left) .. " s")
+			AT_Equal(#BT_EventsSince(since, "balar", "reset"), 1, "reset events")
+			checkCooldown(BASE_COOLDOWN, "after reset")
+			local boss = def.unit
+			AT_Check(GetWidgetLife(boss) >= GetUnitState(boss, UNIT_STATE_MAX_LIFE) * 0.99, "boss HP not restored: " .. GetWidgetLife(boss))
+			AT_Check(BT_AtHome("balar"), "boss not home")
+			BT_Enter("balar")
+			local again = #BT_Events
+			BT_DamageTo("balar", 0.25)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(again), 1, "enrage re-armed after reset")
+			checkCooldown(BASE_COOLDOWN / 1.5, "enraged again after reset")
+		end)
+	end)
+
+	-- Manual Boss.respawn calls follow their death at once, so only a ~240 s gap proves the timer.
+	local function timedRespawn()
+		local death, pending = nil, false
+		for _, e in ipairs(BT_EventsSince(0, "balar")) do
+			if e.what == "death" then
+				death, pending = e, true
+			elseif e.what == "respawn" and pending then
+				pending = false
+				local gap = e.t - death.t
+				if gap > 238 and gap < 243 then
+					return gap, false
+				end
+			end
+		end
+		return nil, pending
+	end
+
+	AT_Test("balar_respawn_240s", function()
+		local gap, pending = timedRespawn()
+		if gap == nil then
+			if not pending then
+				BT_Kill("balar")
+			end
+			AT_Log("INFO waiting up to 250 s for the balar respawn")
+			AT_WaitUntil(function() return balar().state ~= Boss.DEAD end, 250, 1)
+			gap = timedRespawn()
+		end
+		AT_Check(gap ~= nil, "no balar respawn about 240 s after its death")
+		AT_Log("INFO balar respawned " .. string.format("%.1f", gap) .. " s after its death")
+		AT_Equal(#BT_UnitsOf(AGGRO, "nfov"), 1, "nfov respawned count")
+		local def = balar()
+		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of balar is not the new Balar")
+		AT_Equal(def.state, Boss.IDLE, "state after the timed respawn")
+		AT_Check(BT_AtHome("balar"), "respawned boss not home")
+		AT_Equal(BlzGetUnitMaxHP(def.unit), 6500, "respawned max HP")
+		checkCooldown(BASE_COOLDOWN, "timed respawn")
+		balarFight(function()
+			local since = #BT_Events
+			BT_DamageTo("balar", 0.25)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(since), 1, "phases of the timed respawn")
+			checkCooldown(BASE_COOLDOWN / 1.5, "timed respawn enraged")
 		end)
 	end, {slow = true})
 end

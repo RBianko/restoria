@@ -157,4 +157,5 @@ function CreateRegions()
 	gg_rct_CosparHome = Rect(-12672.0, -6176.0, -12544.0, -6048.0)
 	gg_rct_AskaraHome = Rect(-13440.0, -11072.0, -13312.0, -10944.0)
 	gg_rct_CronkHome = Rect(-17936.0, -12976.0, -17808.0, -12848.0)
+	gg_rct_BalarHome = Rect(-18112.0, -15856.0, -17984.0, -15728.0)
 end
