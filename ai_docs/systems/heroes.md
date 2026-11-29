@@ -150,7 +150,7 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
   `Professions.message(reason, profession)`,
   `Professions.skillLevels(hero)` (current skill levels in row order, 0 = not held; nil for a base hero).
 - Skills grow only through skill books (`SkillBooks`, `systems/game_systems.md`, "Skill books"), up to level 5; every
-  profession skill has 5 data levels, the numbers per level are in `../skill_levels.md`.
+  profession skill has 5 data levels, the numbers per level are in the owner's Claude Docs project page (https://claude.ai/artifact/1FVkXFUCaBWyuMiEZCENJb), tab "Скиллы по уровням".
 - Other API: `Professions.MENTOR_RANGE`, `Professions.mentorOf(profession)`, `Professions.byMentor(list)` (rows grouped by
   mentor in table order), `Professions.verify(list, baseList, exists)`, `Professions.verifyInGame(list, baseList)`.
 - Tests: `tests/professions_test.lua` (each compile and verify rule, choice, requirement split, swap order with stubbed

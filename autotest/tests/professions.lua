@@ -335,6 +335,9 @@ do
 		for level, damage in ipairs({150, 200, 250, 300, 350}) do
 			AT_Check(near(real("A01H", "Htb1", level), damage), "A01H deals " .. real("A01H", "Htb1", level) .. " at " .. level .. ", tooltip " .. damage)
 		end
+		for level, stun in ipairs({1, 1, 1.5, 1.5, 1.5}) do
+			AT_Check(near(real("A01H", "ahdu", level), stun), "A01H hero stun " .. real("A01H", "ahdu", level) .. " at " .. level)
+		end
 		for level, damage in ipairs({100, 150, 200, 250, 300}) do
 			AT_Check(near(real("A01J", "Htb1", level), damage), "A01J deals " .. real("A01J", "Htb1", level) .. " at " .. level)
 		end

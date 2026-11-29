@@ -266,7 +266,7 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town po
 ## Skill books (`skill_books.lua`, block 8)
 
 Owner rule: profession skills grow only through books (one book per tier, the player picks the skill), up to level 5;
-every profession skill has 5 data levels (numbers in `../skill_levels.md`).
+every profession skill has 5 data levels (numbers in the owner's Claude Docs project page (https://claude.ai/artifact/1FVkXFUCaBWyuMiEZCENJb), tab "Скиллы по уровням").
 - `BOOKS` rows `{item, tier}`: `I02Y` tier 2, `I035` tier 3, `I037` tier 4, `I038` tier 5 (required hero level 15 / 20 /
   25 / 30 = the item's hit points, checked by `Items` on pickup; gold 500 / 750 / 1000 / 1250). A book of tier n raises one
   profession skill from level n - 1 to n. All four are in save/load `ITEM_TYPES` (appended 2026-11-29).
