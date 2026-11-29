@@ -125,6 +125,9 @@ do
 		else
 			q.state = QuestKit.COMPLETED
 		end
+		if q.onComplete then
+			q.onComplete(q, hero)
+		end
 	end
 
 	-- One action per approach: turn in everything that is done, otherwise start the first open quest.

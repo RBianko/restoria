@@ -58,9 +58,11 @@ function DestroyEffect(e) e.destroyed = true end
 
 dofile(root .. "/src/quests/quest_kit.lua")
 
+local bossCompleted = 0
 QuestKit.giver{id = "g", type = "nwzd", x = 0, y = 0}
 QuestKit.define{id = "boss", giver = "g", name = "Boss", tag = "Raid", objective = "Kill boss", icon = "", creep = "Boss",
-	kill = {"nboss"}, count = 1, level = 45, gold = 100, exp = 1000, startText = "boss start", endText = "boss end"}
+	kill = {"nboss"}, count = 1, level = 45, gold = 100, exp = 1000, startText = "boss start", endText = "boss end",
+	onComplete = function() bossCompleted = bossCompleted + 1 end}
 QuestKit.define{id = "rep", giver = "g", name = "Rep", tag = "Repeatable", objective = "Kill ghosts", icon = "", creep = "Ghosts",
 	kill = {"ngh2", "n019"}, count = 3, perPlayer = true, repeatable = true, level = 45, gold = 50, exp = 500, startText = "rep start", endText = "rep end"}
 
@@ -91,6 +93,7 @@ QuestKit.onDeath({code = "n019"}, nil)
 QuestKit.onDeath({code = "nboss"}, killer)
 assert(rep.kills == 2 and said("You killed|r 1/5 Ghosts") and not said("2/5"), "both ghost types count, killer optional")
 assert(boss.state == QuestKit.DONE and boss.item.text == "Come back for your reward", "boss objective done")
+assert(bossCompleted == 0, "onComplete waits for the turn-in")
 assert(QuestKit.giverMark("g") == "war3mapImported\\QuestYellow1.mdx", "ready mark")
 for _ = 1, 5 do
 	QuestKit.onDeath({code = "ngh2"}, killer)
@@ -99,6 +102,7 @@ assert(rep.kills == 5 and rep.state == QuestKit.DONE, "kills capped at total")
 
 QuestKit.approach("g", hero)
 assert(boss.state == QuestKit.COMPLETED and boss.handle.completed, "boss quest completed")
+assert(bossCompleted == 1, "onComplete runs on the turn-in")
 assert(rep.state == QuestKit.IDLE and rep.kills == 0, "repeatable reset")
 assert(players[0].gold == 150 and hero.xp == 1500, "hero paid for both quests")
 assert(players[1].gold == 150 and friend.xp == 1500, "party member in window paid without being near")
@@ -115,5 +119,5 @@ assert(players[0].gold == 200 and players[1].gold == 150, "out-of-window hero no
 assert(said("range, no reward"), "out-of-window message")
 
 QuestKit.approach("g", hero)
-assert(boss.state == QuestKit.COMPLETED, "one-shot quest not restarted")
+assert(boss.state == QuestKit.COMPLETED and bossCompleted == 1, "one-shot quest not restarted")
 print("QUEST_KIT_OK")

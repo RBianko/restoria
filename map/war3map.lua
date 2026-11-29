@@ -12406,7 +12406,6 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 	if udg_Quest_Part[udg_Quest_Number] == 4 then
 		-- DYNAMIC
 		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4934")
-		DisplayTimedTextToForce(GetPlayersAll(), 120.00, "TRIGSTR_4935")
 		-- STATIC
 		DisableTrigger(GetTriggeringTrigger())
 		udg_Quest_Part[udg_Quest_Number] = 3
@@ -12821,6 +12820,9 @@ do
 		else
 			q.state = QuestKit.COMPLETED
 		end
+		if q.onComplete then
+			q.onComplete(q, hero)
+		end
 	end
 
 	-- One action per approach: turn in everything that is done, otherwise start the first open quest.
@@ -12980,6 +12982,9 @@ QuestKit.define{
 	exp = 9000,
 	startText = "|cffffcc00Dark Wizard|r: Deep in the south of the valley sleeps |cFF982803Balar|r, the heart of this endless winter. His frost freezes everything that comes close, and his rage grows as he bleeds. Gather your strongest allies and end him.",
 	endText = "|cffffcc00Dark Wizard|r: You have done the impossible! With |cFF982803Balar|r fallen, the Frozen Valley may see spring one day. Accept this reward, heroes of Restoria.",
+	onComplete = function()
+		DisplayTimedTextToForce(GetPlayersAll(), 120.00, "|cffffcc00ORPGamer|r: Well played! Alpha test completed, stay tuned for updates...\n\nMail me at |cffffcc00restoria.orpg@gmail.com|r with your feedback!\n\nGood luck, have fun!")
+	end,
 }
 
 QuestKit.define{

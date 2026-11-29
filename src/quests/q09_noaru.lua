@@ -40,7 +40,6 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 	if udg_Quest_Part[udg_Quest_Number] == 4 then
 		-- DYNAMIC
 		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4934")
-		DisplayTimedTextToForce(GetPlayersAll(), 120.00, "TRIGSTR_4935")
 		-- STATIC
 		DisableTrigger(GetTriggeringTrigger())
 		udg_Quest_Part[udg_Quest_Number] = 3

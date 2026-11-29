@@ -52,6 +52,9 @@ QuestKit.define{
 	exp = 9000,
 	startText = "|cffffcc00Dark Wizard|r: Deep in the south of the valley sleeps |cFF982803Balar|r, the heart of this endless winter. His frost freezes everything that comes close, and his rage grows as he bleeds. Gather your strongest allies and end him.",
 	endText = "|cffffcc00Dark Wizard|r: You have done the impossible! With |cFF982803Balar|r fallen, the Frozen Valley may see spring one day. Accept this reward, heroes of Restoria.",
+	onComplete = function()
+		DisplayTimedTextToForce(GetPlayersAll(), 120.00, "|cffffcc00ORPGamer|r: Well played! Alpha test completed, stay tuned for updates...\n\nMail me at |cffffcc00restoria.orpg@gmail.com|r with your feedback!\n\nGood luck, have fun!")
+	end,
 }
 
 QuestKit.define{

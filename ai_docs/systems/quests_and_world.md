@@ -112,7 +112,7 @@ N = `udg_PlayersCount` at 2 s.
 | 6 | Wild Forest [Raid] | Eydirsgul | Q5 completed | start drops I02D "ancient rune" at `gg_rct_Eidirsgul`; kill n00G Bernaoz x1 | 250 / 500 | 0-20 | I00K, I015, I01L, I01P, I01P (slot 4 lost, see bugs) | `Quest_6_beorn` q04_06:370; on finish "!" on King + portal-to-Middlestone text |
 | 7 | Spider Queen [Raid] | King | Q6 completed or carries I02K | kill n00E Amatista x1 | 550 / 1550 | 10-30 | I00J, I00L, I01O (slot 4 lost) | `Quest_7_Amatista` q07:1; start "!" on Priestess, finish "!" on King for Q9 |
 | 8 | Spider Venom [Repeatable] | Priestess | Q7 Part >= 1 | kill n00D Poisonous spider x(3+N) | 450 / 1200 | 10-30 | I02E, I02F, I01M, I01N, I020 | `Quest_8_Poison` q08:1 |
-| 9 | Battle Plans [Raid] | King | Q7 completed or carries I02J | prt1 King (Part 1) -> prt2 Eydirsgul, hero lvl <= 35 (Part 2, "Find the Stranger") -> prt3 Stranger, lvl <= 35 (Part 3, sets `Type_Creeps` = n008 Noaru x1) -> onKill Part 4 -> back to King | 1100 / 5500 | 20-40 | I02B, I02M, I028, I027, I02O, I021 | `Quest_9_Noaru_prt_1/2/3` q09; finish prints "Alpha test completed" (TRIGSTR_4935) for 120 s |
+| 9 | Battle Plans [Raid] | King | Q7 completed or carries I02J | prt1 King (Part 1) -> prt2 Eydirsgul, hero lvl <= 35 (Part 2, "Find the Stranger") -> prt3 Stranger, lvl <= 35 (Part 3, sets `Type_Creeps` = n008 Noaru x1) -> onKill Part 4 -> back to King | 1100 / 5500 | 20-40 | I02B, I02M, I028, I027, I02O, I021 | `Quest_9_Noaru_prt_1/2/3` q09 |
 | 10 | Mysterious Energy [Repeatable] | Rilai | Q9 Part >= 1 | kill n006 Sowuh x(5+N) | 650 / 2500 | 15-35 | I01S, I02R, I02T, I02V, I01T, I025 | `Quest_10_Sovuhi_Energy` q10_11:1 |
 | 11 | Mysterious Rage [Repeatable] | Garr | Q9 Part >= 1 | kill n003 Wild Owl x(8+N) | 650 / 2500 | 15-35 | I022, I01A, I02W, I02Q, I02X, I02S | `Quest_11_Sovuhi_Rage` q10_11:165 |
 
@@ -140,7 +140,7 @@ items dropped at map center, marks stored in `udg_Q_Mark[N]` instead of `[udg_Qu
 New quests are rows, not copied GUI triggers. The legacy quests 1-11 stay on the GUI arrays above; QuestKit quests do not use `udg_Quest_*`, `Number_Total_Quest` or Quest onKill.
 
 - `QuestKit.giver{id, type, x, y}`: an existing preplaced unit, found in `QuestKit.init` (from `trigger_init.lua`, right after Quest onKill) as the unit of `type` nearest to `(x, y)` within 64. One in-range trigger (150) per giver; heroes only, not the `U002` pet.
-- `QuestKit.define{id, giver, name, tag, objective, icon, creep, kill = {types}, count, perPlayer, repeatable, level, gold, exp, startText, endText}`: `kill` may list several unit types; total = `count` (+ `udg_PlayersCount` at accept time when `perPlayer`).
+- `QuestKit.define{id, giver, name, tag, objective, icon, creep, kill = {types}, count, perPlayer, repeatable, level, gold, exp, startText, endText, onComplete}`: `kill` may list several unit types; total = `count` (+ `udg_PlayersCount` at accept time when `perPlayer`); the optional `onComplete(quest, hero)` runs at the end of every turn-in.
 - State per quest: `IDLE` 0 -> `ACTIVE` 1 -> `DONE` 2 -> `COMPLETED` 3 (repeatables go back to `IDLE` with 0 kills).
 - One action per approach: turn in every `DONE` quest of the giver; only if nothing was turned in, start the first `IDLE` quest in row order (or show the level message for it). So a repeatable is retaken on the next approach.
 - Same rules as the GUI quests: progress is global (one state per quest for all players); any death of a listed type counts while `ACTIVE`, the "You killed X/Y" line goes to the killer's allies (no line without a killer); level window `[level-20, level]` to accept; on turn-in every PLAYING player 1..7 whose hero is in the window gets gold + XP wherever it is, others get "Your level is outside this quest's range, no reward.". No item rolls (items come with block 3 of `frozen_valley.md`).
@@ -159,7 +159,7 @@ Giver: the preplaced stock `nwzd` (Dark Wizard) of Player 9 (index 8, the NPC ow
 | 18 | `fv_ghosts` | Restless Spirits [Repeatable] | kill `ngh2` Cold Ghost or `n019` Frost Wraith | 8 + N | 900 / 4000 |
 | 19 | `fv_guardians` | Fallen Watch [Repeatable] | kill `ndmu` Fallen Guardian or `n01A` Frostbound Guardian | 6 + N | 1000 / 4500 |
 
-The boss quests are one-shot and available from the start (no chain, no trophy). Tests: `frozen_valley_quest_askara` (accept, kill, ready mark, reward, not restartable), `frozen_valley_quest_ghosts` (both types count, reward, retake) in `autotest/tests/frozen_valley.lua`.
+The boss quests are one-shot and available from the start (no chain, no trophy). Turning in `balar` ends the alpha: its `onComplete` shows the "Alpha test completed" message to everyone for 120 s (it was on the Q9 turn-in before Frozen Valley existed). Tests: `frozen_valley_quest_askara` (accept, kill, ready mark, reward, not restartable), `frozen_valley_quest_ghosts` (both types count, reward, retake), `frozen_valley_quest_balar_ends_alpha` (reward and the message) in `autotest/tests/frozen_valley.lua`.
 
 ## OpenGates, Secrets, Azus
 
@@ -280,5 +280,5 @@ New quests: add a `QuestKit.define` row (and a `QuestKit.giver` if the NPC has n
     `GetPlayersAll()`, including slots with no `udg_HeroPlayer`.
 
 ### Leftovers in strings
-17. TRIGSTR_4935 (Q9 finish) and TRIGSTR_4926 (Old) are developer "Alfa test completed, mail me" messages with e-mail addresses.
-    Typos: "Aydirsgul" (4903/4910), "Tthe" (4936/4945), "Pristess" (unit name h02D).
+17. TRIGSTR_4926 (Old) is a developer "Alfa test completed, mail me" message with an e-mail address; the live one is the `balar` row's `onComplete`.
+    Typos left only in strings of the dead Old triggers: "Aydirsgul" (4903), "Tthe" (4936).

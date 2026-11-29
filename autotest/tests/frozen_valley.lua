@@ -156,4 +156,15 @@ do
 			AT_Equal(q.kills, 1, "retaken quest counts again")
 		end)
 	end)
+
+	AT_Test("frozen_valley_quest_balar_ends_alpha", function()
+		withQuestHero(function(h)
+			local q = take(h, "balar")
+			killAsHero(h, "nfov")
+			AT_Equal(q.state, QuestKit.DONE, "balar objective")
+			local mark = #AT_Messages
+			turnIn(h, q, 1800, QuestKit.COMPLETED)
+			AT_Check(AT_MessagesSince(mark, "Alpha test completed") ~= nil, "alpha message after the Balar turn-in")
+		end)
+	end)
 end
