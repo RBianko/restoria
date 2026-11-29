@@ -8,11 +8,11 @@ do
 	local MARK_READY = "war3mapImported\\QuestYellow1.mdx"
 	local REWARD_TEXT = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold"
 	local NEW_QUEST = "|cffffcc00New Quest|r"
-	local COME_BACK = "|cFF999999Come back for you reward.|r"
-	local COME_BACK_ITEM = "Come back for reward."
+	local COME_BACK = "|cFF999999Come back for your reward.|r"
+	local COME_BACK_ITEM = "Come back for your reward"
 	local QUEST_DONE = "|cff00ff00Quest completed!|r"
-	local LEVEL_WRONG = "|cFF77BBFFYour level is incorrect for this Quest.|r"
-	local LEVEL_WRONG_REWARD = "|cFF77BBFFYour level is incorrect to get reward.|r"
+	local LEVEL_WRONG = "|cFF77BBFFYour level is outside this quest's range.|r"
+	local LEVEL_WRONG_REWARD = "|cFF77BBFFYour level is outside this quest's range, no reward.|r"
 
 	QuestKit.IDLE, QuestKit.ACTIVE, QuestKit.DONE, QuestKit.COMPLETED = 0, 1, 2, 3
 

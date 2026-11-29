@@ -207,7 +207,7 @@ function Trig_Quest_5_beorn_actionActions()
 		return
 	end
 	udg_Kills_Actual[quest] = udg_Kills_Actual[quest] + 1
-	udg_Kills_Message = "|cffffcc00Вы зачаровали|r " .. I2S(udg_Kills_Actual[quest]) .. "/" .. I2S(udg_Kills_Total[quest]) .. " " .. udg_Creep_Name[quest]
+	udg_Kills_Message = "|cffffcc00You enchanted|r " .. I2S(udg_Kills_Actual[quest]) .. "/" .. I2S(udg_Kills_Total[quest]) .. " " .. udg_Creep_Name[quest]
 	local allies = CreateForce()
 	ForceEnumAllies(allies, GetOwningPlayer(caster), nil)
 	DisplayTextToForce(allies, udg_Kills_Message)

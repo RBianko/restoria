@@ -14,8 +14,8 @@ QuestKit.define{
 	level = 45,
 	gold = 1300,
 	exp = 6500,
-	startText = "|cffffcc00Wizard|r: Heroes, the Frozen Valley has lost its voice. |cFF5A788CAskara|r, a demoness who came with the frost, steals every word spoken near her lair and calls the dead to her side. Silence her for good, and the valley may speak again.",
-	endText = "|cffffcc00Wizard|r: |cFF5A788CAskara|r is gone, and I hear the wind again. You have my thanks, brave heroes. Take this reward, you have earned it.",
+	startText = "|cffffcc00Dark Wizard|r: Heroes, the Frozen Valley has lost its voice. |cFF5A788CAskara|r, a demoness who came with the frost, steals every word spoken near her lair and calls the dead to her side. Silence her for good, and the valley may speak again.",
+	endText = "|cffffcc00Dark Wizard|r: |cFF5A788CAskara|r is gone, and I hear the wind again. You have my thanks, heroes. Take this reward, you have earned it.",
 }
 
 QuestKit.define{
@@ -32,8 +32,8 @@ QuestKit.define{
 	level = 45,
 	gold = 1500,
 	exp = 7500,
-	startText = "|cffffcc00Wizard|r: Hear that howling? |cFF705098Cronk|r leads the wolves of the Frozen Valley, and when he is wounded his pack comes running. Hunt him down before the pack grows bold enough to reach the town.",
-	endText = "|cffffcc00Wizard|r: The howling has stopped. Without |cFF705098Cronk|r the wolves will scatter. Well done, heroes, here is your reward.",
+	startText = "|cffffcc00Dark Wizard|r: Hear that howling? |cFF705098Cronk|r leads the wolves of the Frozen Valley, and when he is wounded his pack comes running. Hunt him down before the pack grows bold enough to reach the town.",
+	endText = "|cffffcc00Dark Wizard|r: The howling has stopped. Without |cFF705098Cronk|r the wolves will scatter. Well done, heroes, here is your reward.",
 }
 
 QuestKit.define{
@@ -50,17 +50,17 @@ QuestKit.define{
 	level = 45,
 	gold = 1800,
 	exp = 9000,
-	startText = "|cffffcc00Wizard|r: Deep in the south of the valley sleeps |cFF982803Balar|r, the heart of this endless winter. His frost freezes everything that comes close, and his rage grows as he bleeds. Gather your strongest allies and end him.",
-	endText = "|cffffcc00Wizard|r: You have done the impossible! With |cFF982803Balar|r fallen, the Frozen Valley may see spring one day. Accept this reward, heroes of Restoria.",
+	startText = "|cffffcc00Dark Wizard|r: Deep in the south of the valley sleeps |cFF982803Balar|r, the heart of this endless winter. His frost freezes everything that comes close, and his rage grows as he bleeds. Gather your strongest allies and end him.",
+	endText = "|cffffcc00Dark Wizard|r: You have done the impossible! With |cFF982803Balar|r fallen, the Frozen Valley may see spring one day. Accept this reward, heroes of Restoria.",
 }
 
 QuestKit.define{
 	id = "fv_ghosts",
 	plan = 18,
 	giver = "frozen_valley",
-	name = "Restless spirits",
+	name = "Restless Spirits",
 	tag = "|cFF999999Repeatable|r",
-	objective = "Kill: |cffffcc00Cold Ghosts|r and |cffffcc00Frost Wraiths|r",
+	objective = "Kill |cffffcc00Cold Ghosts|r and |cffffcc00Frost Wraiths|r",
 	icon = "ReplaceableTextures\\CommandButtons\\BTNBansheeRanger.blp",
 	creep = "|cffffcc00Ghosts|r |cFF999999(Ectoplasm)|r",
 	kill = {"ngh2", "n019"},
@@ -70,17 +70,17 @@ QuestKit.define{
 	level = 45,
 	gold = 900,
 	exp = 4000,
-	startText = "|cffffcc00Wizard|r: The ghosts of the Frozen Valley never rest. Cold Ghosts and Frost Wraiths drift through the hills and freeze anyone who strays from the road. Thin their numbers and bring me their |cffffcc00Ectoplasm|r.",
-	endText = "|cffffcc00Wizard|r: Fine work. The road is safer for a while, but the spirits always return. Come back when you are ready to hunt again.",
+	startText = "|cffffcc00Dark Wizard|r: The ghosts of the Frozen Valley never rest. Cold Ghosts and Frost Wraiths drift through the hills and freeze anyone who strays from the road. Thin their numbers and bring me their |cffffcc00Ectoplasm|r.",
+	endText = "|cffffcc00Dark Wizard|r: Fine work. The road is safer for a while, but the spirits always return. Come back when you are ready to hunt again.",
 }
 
 QuestKit.define{
 	id = "fv_guardians",
 	plan = 19,
 	giver = "frozen_valley",
-	name = "Fallen watch",
+	name = "Fallen Watch",
 	tag = "|cFF999999Repeatable|r",
-	objective = "Kill: |cffffcc00Fallen Guardians|r and |cffffcc00Frostbound Guardians|r",
+	objective = "Kill |cffffcc00Fallen Guardians|r and |cffffcc00Frostbound Guardians|r",
 	icon = "ReplaceableTextures\\CommandButtons\\BTNRevenant.blp",
 	creep = "|cffffcc00Guardians|r |cFF999999(Frozen Shards)|r",
 	kill = {"ndmu", "n01A"},
@@ -90,6 +90,6 @@ QuestKit.define{
 	level = 45,
 	gold = 1000,
 	exp = 4500,
-	startText = "|cffffcc00Wizard|r: Once these guardians watched over the valley. Now the frost holds them, and they strike down every traveller. Free them from their watch and bring me their |cffffcc00Frozen Shards|r.",
-	endText = "|cffffcc00Wizard|r: The watch grows thinner. Thank you, heroes. The frost will raise new guardians soon, so come back again.",
+	startText = "|cffffcc00Dark Wizard|r: Once these guardians watched over the valley. Now the frost holds them, and they strike down every traveller. Free them from their watch and bring me their |cffffcc00Frozen Shards|r.",
+	endText = "|cffffcc00Dark Wizard|r: The watch grows thinner. Thank you, heroes. The frost will raise new guardians soon, so come back again.",
 }

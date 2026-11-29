@@ -74,7 +74,7 @@ local boss, rep = QuestKit.get("boss"), QuestKit.get("rep")
 
 local low = {code = "H001", level = 10, owner = players[0]}
 QuestKit.approach("g", low)
-assert(boss.state == QuestKit.IDLE and said("incorrect for this Quest"), "level 10 is outside 25-45")
+assert(boss.state == QuestKit.IDLE and said("outside this quest's range."), "level 10 is outside 25-45")
 
 QuestKit.approach("g", hero)
 assert(boss.state == QuestKit.ACTIVE and rep.state == QuestKit.IDLE, "one quest per approach, in order")
@@ -90,7 +90,7 @@ QuestKit.onDeath({code = "ngh2"}, killer)
 QuestKit.onDeath({code = "n019"}, nil)
 QuestKit.onDeath({code = "nboss"}, killer)
 assert(rep.kills == 2 and said("You killed|r 1/5 Ghosts") and not said("2/5"), "both ghost types count, killer optional")
-assert(boss.state == QuestKit.DONE and boss.item.text == "Come back for reward.", "boss objective done")
+assert(boss.state == QuestKit.DONE and boss.item.text == "Come back for your reward", "boss objective done")
 assert(QuestKit.giverMark("g") == "war3mapImported\\QuestYellow1.mdx", "ready mark")
 for _ = 1, 5 do
 	QuestKit.onDeath({code = "ngh2"}, killer)
@@ -112,7 +112,7 @@ end
 messages = {}
 QuestKit.approach("g", hero)
 assert(players[0].gold == 200 and players[1].gold == 150, "out-of-window hero not paid")
-assert(said("incorrect to get reward"), "out-of-window message")
+assert(said("range, no reward"), "out-of-window message")
 
 QuestKit.approach("g", hero)
 assert(boss.state == QuestKit.COMPLETED, "one-shot quest not restarted")

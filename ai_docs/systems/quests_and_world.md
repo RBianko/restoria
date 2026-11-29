@@ -47,7 +47,7 @@ Text marked "(unverified)" is inferred, not read from code.
   `Quest_DescriptionR` (objective line), `Quest_Icon`, `Creep_Name`, `Type_Creeps` (unit type to kill), `Kills_Total`,
   `Reward_Gold`, `Reward_Exp`, `Reward_Item1..6`. Also written but never read anywhere: `Item_As_a_Reward`, `Charges_Item1..6`, `Reward_Lumber`.
 - Runtime arrays: `udg_Quest[]` (quest handle), `udg_Quest_Req[]` (current quest item), `udg_Quest_Part[]` (state), `udg_Kills_Actual[]`, `udg_Q_Mark[]` (overhead effect).
-- Global messages: `udg_New_Quest_Message`, `udg_Complete_Quest_Message` ("Come back for you reward."), `udg_End_Quest_Message`, `udg_Quest_DescriptionR_End`.
+- Global messages: `udg_New_Quest_Message`, `udg_Complete_Quest_Message` ("Come back for your reward."), `udg_End_Quest_Message`, `udg_Quest_DescriptionR_End`.
 - `Kills_Total` uses `udg_PlayersCount` once at 2 s (e.g. `5 + udg_PlayersCount`); it is never recomputed.
 - Progress is **global, shared by all players** (one `Quest_Part` per quest, quest log entries are global).
 
@@ -59,10 +59,10 @@ Quest 9 uses extra steps (1 -> 2 -> 3 -> 4, see table). Repeatable quests reset 
 - Event: `TriggerRegisterUnitInRangeSimple(trg, 150, <giver unit>)`.
 - Condition: hero, not `U002` (Pet), plus a prerequisite (previous quest completed / trophy item / other quest's part).
 - Action, `Part == 0`: if entering hero level is in `[Reward_Lvl-20, Reward_Lvl]` -> set Part 1, NPC dialogue (TRIGSTR),
-  swap mark, `CreateQuestBJ` + `CreateQuestItemBJ`; else "Your level is incorrect for this Quest."
+  swap mark, `CreateQuestBJ` + `CreateQuestItemBJ`; else "Your level is outside this quest's range."
 - Action, `Part == 2`: disable own trigger (not for repeatables), Part 3, complete quest, then reward:
   for players 1..7 that are PLAYING and whose `udg_HeroPlayer[i]` level is in the same window -> gold + XP (no distance check);
-  others get "Your level is incorrect to get reward.". Then 70 % chance to drop ONE of `Reward_Item1..6` (`GetRandomInt(1,6)`)
+  others get "Your level is outside this quest's range, no reward.". Then 70 % chance to drop ONE of `Reward_Item1..6` (`GetRandomInt(1,6)`)
   at the triggering hero; empty slots drop nothing.
 - Repeatable (Q8, Q10, Q11): after reward `TriggerSleepAction(1)`, new "!" mark, `Part = 0`, `Kills_Actual = 0`.
 - Several triggers share one NPC and fire on the same approach in registration order, so finishing Q1 can immediately start Q2
@@ -71,7 +71,7 @@ Quest 9 uses extra steps (1 -> 2 -> 3 -> 4, see table). Repeatable quests reset 
 ### Kill tracking: `Trig_Quest_onKillActions` (`events.lua:4`)
 Any unit death. For each quest 1..11: if dying type == `Type_Creeps` and `Part >= 1` and `Kills_Actual < Kills_Total` ->
 increment, print "You killed X/Y <Creep_Name>" to allies of the killer's owner. On reaching total: mark -> `QuestYellow1.mdx`,
-quest item completed, new item "Come back for reward.", `Part += 1` (1->2, or 3->4 for Quest 9).
+quest item completed, new item "Come back for your reward", `Part += 1` (1->2, or 3->4 for Quest 9).
 Quest 5 does not use it (`Type_Creeps` = 0); it counts spell casts in `Trig_Quest_5_beorn_actionActions`.
 
 ### Messages
@@ -91,10 +91,16 @@ Amatista n00E -> `I02J` (opens Q9). The giver trigger consumes the trophy on sta
 
 ## Quest table
 
-Givers: Kerso = `gg_unit_h02I_0246` "Peasant Kerso" (dialogue "Farmer"); Eydirsgul = `gg_unit_h01Q_0026` "Nature's Guardian";
-King = `gg_unit_h02A_0101` "King Alred"; Priestess = `gg_unit_h02D_0001`; Rilai = `gg_unit_h02C_0245` "Ice Mage Rilai" (dialogue "Jaina");
-Garr = `gg_unit_h005_0030` "Stonebeard Garr" (dialogue "Gnome"); Stranger = `gg_unit_h009_0164` "Druid Stranger" (dialogue "Wanderer").
+Givers: Kerso = `gg_unit_h02I_0246` "Peasant Kerso"; Eydirsgul = `gg_unit_h01Q_0026` "Nature's Guardian Eydirsgul";
+King = `gg_unit_h02A_0101` "King Alred"; Priestess = `gg_unit_h02D_0001` "Priestess of the Moon"; Rilai = `gg_unit_h02C_0245` "Ice Mage Rilai";
+Garr = `gg_unit_h005_0030` "Stonebeard Garr"; Stranger = `gg_unit_h009_0164` "Druid Stranger".
 N = `udg_PlayersCount` at 2 s.
+
+### Text conventions
+- Dialogue lines live in `war3map.wts` (legacy quests, `TRIGSTR_n` in the giver triggers) or in the `QuestKit` rows. Names, tags, objectives and counter names of the legacy quests are literals in `setup.lua`.
+- The speaker label is the giver's name as its unit shows it, in gold: `|cffffcc00Kerso|r:`, `Eydirsgul`, `King Alred`, `Priestess of the Moon`, `Rilai`, `Garr`, `Stranger`, `Dark Wizard`.
+- A line is 2-4 plain sentences, at most 280 characters (the original editor cut longer ones at 299, mid-sentence), ASCII apostrophes, no dashes. It names the target and the trophy in the unit's own spelling (`Wolfern`, `Sowuh`, `Poisonous Lands`) and claims nothing the mechanics do not do. The Stranger's line is the Noaru fight hint (birds heal him, the ultimate ends with its 5 adds); keep it true when that fight changes.
+- Quest names are in title case; an objective is `Kill X` / `Collect X` with no colon and no full stop.
 
 | # | Name [tag] | Giver | Prerequisite | Objective | Gold / XP | Lvl | Item pool | Trigger(s) |
 |---|---|---|---|---|---|---|---|---|
@@ -105,10 +111,10 @@ N = `udg_PlayersCount` at 2 s.
 | 5 | Wild Forest [Part 2] | Eydirsgul | Q4 completed | start drops I011 "Wand of Healing"; cast A02Q (Polymorph base) on n007 Evil beorn x3 | 200 / 350 | 0-20 | I00A | `Quest_5_beorn` q04_06:179; `Quest_5_beorn_action` q04_06:337 (target killed, wand removed on completion) |
 | 6 | Wild Forest [Raid] | Eydirsgul | Q5 completed | start drops I02D "ancient rune" at `gg_rct_Eidirsgul`; kill n00G Bernaoz x1 | 250 / 500 | 0-20 | I00K, I015, I01L, I01P, I01P (slot 4 lost, see bugs) | `Quest_6_beorn` q04_06:370; on finish "!" on King + portal-to-Middlestone text |
 | 7 | Spider Queen [Raid] | King | Q6 completed or carries I02K | kill n00E Amatista x1 | 550 / 1550 | 10-30 | I00J, I00L, I01O (slot 4 lost) | `Quest_7_Amatista` q07:1; start "!" on Priestess, finish "!" on King for Q9 |
-| 8 | Spiders venom [Repeatable] | Priestess | Q7 Part >= 1 | kill n00D Poisonous spider x(3+N) | 450 / 1200 | 10-30 | I02E, I02F, I01M, I01N, I020 | `Quest_8_Poison` q08:1 |
-| 9 | Battle plans [Raid] | King | Q7 completed or carries I02J | prt1 King (Part 1) -> prt2 Eydirsgul, hero lvl <= 35 (Part 2, "Find the Wanderer") -> prt3 Stranger, lvl <= 35 (Part 3, sets `Type_Creeps` = n008 Noaru x1) -> onKill Part 4 -> back to King | 1100 / 5500 | 20-40 | I02B, I02M, I028, I027, I02O, I021 | `Quest_9_Noaru_prt_1/2/3` q09; finish prints "Alfa test completed" (TRIGSTR_4935) for 120 s |
-| 10 | Mystery energy [Repeatable] | Rilai | Q9 Part >= 1 | kill n006 Sowuh x(5+N) | 650 / 2500 | 15-35 | I01S, I02R, I02T, I02V, I01T, I025 | `Quest_10_Sovuhi_Energy` q10_11:1 |
-| 11 | Mystery rage [Repeatable] | Garr | Q9 Part >= 1 | kill n003 Wild Owl x(8+N) | 650 / 2500 | 15-35 | I022, I01A, I02W, I02Q, I02X, I02S | `Quest_11_Sovuhi_Rage` q10_11:165 |
+| 8 | Spider Venom [Repeatable] | Priestess | Q7 Part >= 1 | kill n00D Poisonous spider x(3+N) | 450 / 1200 | 10-30 | I02E, I02F, I01M, I01N, I020 | `Quest_8_Poison` q08:1 |
+| 9 | Battle Plans [Raid] | King | Q7 completed or carries I02J | prt1 King (Part 1) -> prt2 Eydirsgul, hero lvl <= 35 (Part 2, "Find the Stranger") -> prt3 Stranger, lvl <= 35 (Part 3, sets `Type_Creeps` = n008 Noaru x1) -> onKill Part 4 -> back to King | 1100 / 5500 | 20-40 | I02B, I02M, I028, I027, I02O, I021 | `Quest_9_Noaru_prt_1/2/3` q09; finish prints "Alpha test completed" (TRIGSTR_4935) for 120 s |
+| 10 | Mysterious Energy [Repeatable] | Rilai | Q9 Part >= 1 | kill n006 Sowuh x(5+N) | 650 / 2500 | 15-35 | I01S, I02R, I02T, I02V, I01T, I025 | `Quest_10_Sovuhi_Energy` q10_11:1 |
+| 11 | Mysterious Rage [Repeatable] | Garr | Q9 Part >= 1 | kill n003 Wild Owl x(8+N) | 650 / 2500 | 15-35 | I022, I01A, I02W, I02Q, I02X, I02S | `Quest_11_Sovuhi_Rage` q10_11:165 |
 
 Q9 prt1 start also puts "?" on Eydirsgul (stored in `udg_Q_Mark[udg_Quest_Index[91]]` = slot 0) and "!" on Rilai and Garr.
 
@@ -137,21 +143,21 @@ New quests are rows, not copied GUI triggers. The legacy quests 1-11 stay on the
 - `QuestKit.define{id, giver, name, tag, objective, icon, creep, kill = {types}, count, perPlayer, repeatable, level, gold, exp, startText, endText}`: `kill` may list several unit types; total = `count` (+ `udg_PlayersCount` at accept time when `perPlayer`).
 - State per quest: `IDLE` 0 -> `ACTIVE` 1 -> `DONE` 2 -> `COMPLETED` 3 (repeatables go back to `IDLE` with 0 kills).
 - One action per approach: turn in every `DONE` quest of the giver; only if nothing was turned in, start the first `IDLE` quest in row order (or show the level message for it). So a repeatable is retaken on the next approach.
-- Same rules as the GUI quests: progress is global (one state per quest for all players); any death of a listed type counts while `ACTIVE`, the "You killed X/Y" line goes to the killer's allies (no line without a killer); level window `[level-20, level]` to accept; on turn-in every PLAYING player 1..7 whose hero is in the window gets gold + XP wherever it is, others get "Your level is incorrect to get reward.". No item rolls (items come with block 3 of `frozen_valley.md`).
+- Same rules as the GUI quests: progress is global (one state per quest for all players); any death of a listed type counts while `ACTIVE`, the "You killed X/Y" line goes to the killer's allies (no line without a killer); level window `[level-20, level]` to accept; on turn-in every PLAYING player 1..7 whose hero is in the window gets gold + XP wherever it is, others get "Your level is outside this quest's range, no reward.". No item rolls (items come with block 3 of `frozen_valley.md`).
 - One mark per giver, recomputed from its quests: ready (`QuestYellow1.mdx`) > available (`QuestYellow0.mdx`) > in progress (`QuestYellow1_Portrait.mdx`) > none.
-- F9 entry per accept (`CreateQuest`, the previous one of the same quest destroyed), title `name [tag]`, description "Reward: Experience, Gold", objective item, then "Come back for reward." when done.
+- F9 entry per accept (`CreateQuest`, the previous one of the same quest destroyed), title `name [tag]`, description "Reward: Experience, Gold", objective item, then "Come back for your reward" when done.
 - API for tests: `QuestKit.get(id)` (the row with `state`, `kills`, `total`), `QuestKit.approach(giverId, hero)`, `QuestKit.onDeath(dying, killer)`, `QuestKit.giverUnit(id)`, `QuestKit.giverMark(id)`. Plain-Lua test `tests/quest_kit_test.lua`.
 
 ### Frozen Valley quests (`src/quests/frozen_valley.lua`)
-Giver: the preplaced stock `nwzd` (Dark Wizard) of Player 9 (index 8, the NPC owner) at (-18466.5, -8899.8), next to the town teleporter `gg_unit_h021_0324`; dialogue speaker "Wizard". No map or object data change. Plan numbers [12]-[14] (Bandit Camps quests) do not exist in code, so rewards are scaled from the highest existing ones (Q9 1100 / 5500, Q10/Q11 650 / 2500). All rows: level 45 (window 25-45).
+Giver: the preplaced stock `nwzd` (Dark Wizard) of Player 9 (index 8, the NPC owner) at (-18466.5, -8899.8), next to the town teleporter `gg_unit_h021_0324`; dialogue speaker "Dark Wizard". No map or object data change. Plan numbers [12]-[14] (Bandit Camps quests) do not exist in code, so rewards are scaled from the highest existing ones (Q9 1100 / 5500, Q10/Q11 650 / 2500). All rows: level 45 (window 25-45).
 
 | Plan | id | Name [tag] | Objective | Count | Gold / XP |
 |---|---|---|---|---|---|
 | 15 | `askara` | Voice of the Valley [Raid] | kill `ndqp` Askara | 1 | 1300 / 6500 |
 | 16 | `cronk` | Pack Leader [Raid] | kill `nsw3` Cronk | 1 | 1500 / 7500 |
 | 17 | `balar` | Heart of Winter [Raid] | kill `nfov` Balar | 1 | 1800 / 9000 |
-| 18 | `fv_ghosts` | Restless spirits [Repeatable] | kill `ngh2` Cold Ghost or `n019` Frost Wraith | 8 + N | 900 / 4000 |
-| 19 | `fv_guardians` | Fallen watch [Repeatable] | kill `ndmu` Fallen Guardian or `n01A` Frostbound Guardian | 6 + N | 1000 / 4500 |
+| 18 | `fv_ghosts` | Restless Spirits [Repeatable] | kill `ngh2` Cold Ghost or `n019` Frost Wraith | 8 + N | 900 / 4000 |
+| 19 | `fv_guardians` | Fallen Watch [Repeatable] | kill `ndmu` Fallen Guardian or `n01A` Frostbound Guardian | 6 + N | 1000 / 4500 |
 
 The boss quests are one-shot and available from the start (no chain, no trophy). Tests: `frozen_valley_quest_askara` (accept, kill, ready mark, reward, not restartable), `frozen_valley_quest_ghosts` (both types count, reward, retake) in `autotest/tests/frozen_valley.lua`.
 

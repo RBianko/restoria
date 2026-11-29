@@ -3589,7 +3589,7 @@ W
 
 STRING 2841
 {
-|cffffcc00Farmer|r: We found out who's behind this, it's the leader of the pack, |cffffcc00Wulfern|r, if you kill him, the pack will fall apart and won't be able to survive much longer.
+|cffffcc00Kerso|r: Now we know who is behind all this: |cffffcc00Wolfern|r, the leader of the pack. Kill him and the pack will fall apart. He is no ordinary wolf, so do not hunt him alone.
 }
 
 STRING 2849
@@ -6475,19 +6475,17 @@ STRING 3907
 
 STRING 3928
 {
-Eydirsgul |cffffcc00Ancient|r: Go to the Magic Grove and face Noaru, but beware—his mastery of arcane forces makes him a formidable foe. Proceed with utmost caution. 
-Before you confront him, seek the |cffffcc00Wanderer|r, a reclusive sage who roams the grove’s edges. He alone knows the secret to defeating Noaru.
+|cffffcc00Eydirsgul|r: So the King has sent you about Noaru. Be careful, heroes: he commands the magic of the whole grove. Before you face him, find the |cffffcc00Stranger|r, a druid who keeps to the edge of the Magic Grove. Only he knows how Noaru can be beaten.
 }
 
 STRING 3929
 {
-Find the Wanderer
+Find the |cffffcc00Stranger|r
 }
 
 STRING 3930
 {
-|cffffcc00Unnamed|r: His wisdom confirms my fears—Noaru’s strength lies in his connection to the grove’s ley lines.
-...the Wanderer’s guidance is clear: you must disrupt his rituals at the grove’s heart to weaken him. 
+|cffffcc00Stranger|r: So Eydirsgul fears what I fear. Listen: kill the spirit birds before they reach |cffffcc00Noaru|r, for they heal him. Near death he turns into a spirit and calls down the stars, and no weapon can touch him until the five servants he summons are dead.
 }
 
 STRING 3931
@@ -9512,38 +9510,38 @@ Mentor of the |cffffcc00Archery|r
 
 STRING 4872
 {
-|cffffcc00Farmer |r: Greetings, I hear you are a good warrior?! By our lands there are aggressive wolves, you will help us a lot if you kill some of them.
+|cffffcc00Kerso|r: You look like you can fight, stranger. |cffffcc00Forest wolves|r have come right up to our fields, and we cannot work the land. Thin the pack and I will pay what I can.
 }
 
 STRING 4873
 {
-|cFF77BBFFYour level is incorrect for this Quest.|r
+|cFF77BBFFYour level is outside this quest's range.|r
 }
 
 STRING 4875
 {
-|cffffcc00Farmer |r: Greetings, I hear you are a good warrior?! By our lands there are aggressive wolves, you will help us a lot if you kill some of them.
+|cffffcc00Kerso|r: That helped, but the pack is still here. The |cffffcc00Old wolves|r lead the hunts, and the young ones follow them. Kill the old ones and the rest may lose heart.
 }
 
 STRING 4877
 {
-|cFF77BBFFYour level is incorrect to get reward.|r
+|cFF77BBFFYour level is outside this quest's range, no reward.|r
 
 }
 
 STRING 4883
 {
-|cFF77BBFFYour level is incorrect for this Quest.|r
+|cFF77BBFFYour level is outside this quest's range.|r
 }
 
 STRING 4884
 {
-|cFF77BBFFYour level is incorrect for this Quest.|r
+|cFF77BBFFYour level is outside this quest's range.|r
 }
 
 STRING 4887
 {
-|cffffcc00Farmer|r: Great work! Now you can talk to Nature's Guardian, for the further plans.
+|cffffcc00Kerso|r: Wolfern is dead! The fields are ours again, thank you. Now go and speak to |cffffcc00Eydirsgul|r, the Nature's Guardian, who has work for someone like you.
 }
 
 STRING 4888
@@ -9553,12 +9551,12 @@ Eydirsgul |cffffcc00Ancient|r: Strange beasts live in these woods, but whatever 
 
 STRING 4894
 {
-|cFF77BBFFYour level is incorrect for this Quest.|r
+|cFF77BBFFYour level is outside this quest's range.|r
 }
 
 STRING 4895
 {
-Eydirsgul |cffffcc00Ancient|r: Strange beasts live in these woods, but whatever they are they are very aggressive, bring their blood so we know what we are dealing with. Remember, you have to kill the youngest of them.
+|cffffcc00Eydirsgul|r: Strange beasts have come to these woods, and they attack everything they see. I must know what they are. Kill the young ones, the |cffffcc00Beorns|r, and bring me their |cFFC22700blood|r.
 }
 
 STRING 4897
@@ -9568,12 +9566,12 @@ Eydirsgul |cffffcc00Ancient|r: This can't be! They're mutated night elves! Here,
 
 STRING 4898
 {
-|cFF77BBFFYour level is incorrect for this Quest.|r
+|cFF77BBFFYour level is outside this quest's range.|r
 }
 
 STRING 4901
 {
-Eydirsgul |cffffcc00Ancient|r: This can't be! They're mutated night elves! Here, take this |cffffcc00 rod|r, you must try to save them!
+|cffffcc00Eydirsgul|r: This cannot be! This is the blood of night elves, twisted into beasts. Take this |cffffcc00Wand of Healing|r and use it on three |cffffcc00Evil beorns|r. Perhaps they can still be saved.
 }
 
 STRING 4902
@@ -9593,22 +9591,22 @@ Eydirsgul |cffffcc00Ancient|r: It's not working...? Well, clearly, that's what I
 
 STRING 4905
 {
-|cFF77BBFFYour level is incorrect for this Quest.|r
+|cFF77BBFFYour level is outside this quest's range.|r
 }
 
 STRING 4908
 {
-Eydirsgul |cffffcc00Ancient|r: It's not working...? Well, clearly, that's what I was afraid of.... My eagle scouts report seeing a huge beorn in the depths of the forests, I think it is the same beast that was here a long time ago, and it has returned! According to the legends, his name is |cffffcc
+|cffffcc00Eydirsgul|r: The wand does not work... I feared as much. My eagles have seen a huge beorn deep in the forest. I think it is the beast of the old legends, returned: |cffffcc00Bernaoz|r. Take my rune, find him and kill him.
 }
 
 STRING 4909
 {
-Eydirsgul the Ancient: You made it through...? Excellent! I never doubted you in the slightest. Unfortunately, it is an uninvited threat to our world. Lately, more and more evil things have been appearing. It's up to you to find out what's behind it. Or who?
+|cffffcc00Eydirsgul|r: Bernaoz is dead? I never doubted you. But a beast like him does not wake without a reason. More and more evil is stirring in our world, and someone has to find out what is behind it. Or who.
 }
 
 STRING 4910
 {
-Aydirsgul |cffffcc00Ancient|r: Go through the portal, it will take you to |cFF77BBFFMiddlestone|r, there you must find the |cffffcc00King|r, and tell him everything you have encountered here. Also, in this castle you can find |cffffcc00mentors |r and learn new abilities!
+|cffffcc00Eydirsgul|r: Take the portal to |cFF77BBFFMiddlestone|r, find the |cffffcc00King|r and tell him what you have seen here. In his castle you will also find |cffffcc00mentors|r who can teach you new abilities.
 }
 
 STRING 4911
@@ -9623,17 +9621,17 @@ STRING 4912
 
 STRING 4913
 {
-|cFF77BBFFYour level is incorrect for this Quest.|r
+|cFF77BBFFYour level is outside this quest's range.|r
 }
 
 STRING 4916
 {
-|cffffcc00King|r: Brave adventurers, a grave shadow looms over our realm. The |cFF4D4464Amatista|r |cff999999Black Queen|r, a sorceress of unparalleled malice, has claimed the ancient lair deep within the Poison Lands. Her dark magic corrupts the land, and her minions terrorize our people. Seek out
+|cffffcc00King Alred|r: Heroes, a shadow lies over my realm. |cFF4D4464Amatista|r, the |cff999999Black Queen|r, has made her lair deep in the Poisonous Lands. Her brood poisons the land and hunts my people. Enter her lair and kill her.
 }
 
 STRING 4917
 {
-|cffffcc00King|r: You have done it, brave heroes! |cFF4D4464Amatista|r |cff999999Black Queen|r has been banished from our realm. The Great Forest is free of her dark influence, and the people of Middlestone can live without fear. Your valor has saved us all. Accept this |cffffcc00Gifts|r as a token
+|cffffcc00King Alred|r: You have done it! |cFF4D4464Amatista|r is dead, and the Poisonous Lands will heal in time. The people of Middlestone can live without fear. Accept these |cffffcc00gifts|r with my thanks.
 }
 
 STRING 4918
@@ -9648,17 +9646,17 @@ STRING 4919
 
 STRING 4920
 {
-|cFF77BBFFYour level is incorrect for this Quest.|r
+|cFF77BBFFYour level is outside this quest's range.|r
 }
 
 STRING 4923
 {
-|cffffcc00Priestess of the Moon|r: Heroes, the Poisonous Lands harbors a growing menace. Vile spiders, spawned by the Black Queen Amatista’s dark magic, infest the shadows of her lair. Their venomous webs choke the sacred groves, threatening our connection to Elune. Slay these creatures and bring
+|cffffcc00Priestess of the Moon|r: Heroes, the |cffffcc00Poisonous spiders|r of Amatista's brood are spreading through the Poisonous Lands. Their webs choke the sacred groves and cut us off from Elune. Kill them and bring me their |cffffcc00Venom Sacs|r.
 }
 
 STRING 4924
 {
-|cffffcc00Priestess of the Moon|r: You’ve returned with the venom sacs! Elune’s light shines brighter already. But the spiders’ numbers are greater than I feared, and their broodmother lurks deeper within the hollow...
+|cffffcc00Priestess of the Moon|r: You have brought the venom sacs! Elune's light shines a little brighter already. But there are more spiders than I feared. Come back when you are ready to hunt again.
 }
 
 STRING 4925
@@ -9687,26 +9685,26 @@ STRING 4928
 
 STRING 4929
 {
-|cFF77BBFFYour level is incorrect for this Quest.|r
+|cFF77BBFFYour level is outside this quest's range.|r
 }
 
 STRING 4933
 {
-|cffffcc00King|r: Valiant heroes, a new threat stirs in the Magic Grove. The malevolent sorcerer Noaru has claimed dominion over its enchanted glades, twisting its magic to his will. His power grows unchecked, endangering all of Middlestone. Find |cffffcc00Eidirsgul|r and learn what must be done.
+|cffffcc00King Alred|r: Heroes, a new threat rises in the Magic Grove. |cffffcc00Noaru|r, the Arcane Singer, has claimed the grove and bends its magic to his will. His power grows every day. Go to |cffffcc00Eydirsgul|r and learn how he can be stopped.
 }
 
 STRING 4934
 {
-|cffffcc00King|r: The deed is done! Noaru lies defeated, and the Magic Grove is free from his corruption. The Wanderer’s counsel proved true, and your bravery has restored balance to the land. The people of Middlestone owe you a great debt. Let this victory strengthen your resolve for the trials 
+|cffffcc00King Alred|r: It is done! Noaru has fallen, and the Magic Grove is free. The Stranger's advice was true, and your courage did the rest. Middlestone is in your debt. Take this reward, you will need it for what lies ahead.
 }
 
 STRING 4935
 {
-|cffffcc00ORPGamer|r: Well Played! Alfa test completed, stay tuned for updated...
+|cffffcc00ORPGamer|r: Well played! Alpha test completed, stay tuned for updates...
 
-Mail me at |cffffcc00restoria.orpg@gmail.com|r For you feedback!
+Mail me at |cffffcc00restoria.orpg@gmail.com|r with your feedback!
 
-Good Luck, Have Fun!
+Good luck, have fun!
 }
 
 STRING 4936
@@ -9731,32 +9729,32 @@ STRING 4939
 
 STRING 4940
 {
-|cFF77BBFFYour level is incorrect for this Quest.|r
+|cFF77BBFFYour level is outside this quest's range.|r
 }
 
 STRING 4944
 {
-|cffffcc00Jaina|r: Heroes, the Magic Grove hides a sinister presence. A vile creature known as Sowuh, a corrupted treant born from Noaru’s foul magic, rampages through the sacred glades. Its roots poison the grove’s lifeblood, threatening to wither its ancient trees. Hunt down Sowuh and bring m
+|cffffcc00Rilai|r: Heroes, I need your help. The |cffffcc00Sowuh|r of the Magic Grove are full of a strange energy that Noaru's magic left in them, and it drives them to attack. Hunt them and bring me their |cffffcc00Blighted Cores|r so I can study it.
 }
 
 STRING 4945
 {
-|cffffcc00Jaina|r: Tthe Magic Grove breathes freely once more! Your courage has purged Sowuh’s taint, restoring harmony to these sacred lands. The spirits of the grove are grateful, as am I. May your path remain ever clear, brave adventurers!
+|cffffcc00Rilai|r: These cores still hum with power... Thank you, heroes, the grove is a little calmer now. But the Sowuh are many. Come back when you are ready to hunt again.
 }
 
 STRING 4946
 {
-|cFF77BBFFYour level is incorrect for this Quest.|r
+|cFF77BBFFYour level is outside this quest's range.|r
 }
 
 STRING 4950
 {
-|cffffcc00Gnome|r: Greetings, adventurers! The Magic Grove is plagued by a menacing creature, the Evil Owl, twisted by Noaru’s dark sorcery. Its piercing cries disrupt the grove’s harmony, and its talons shred the ancient canopies. Track this beast and bring me its |cffffcc00Tainted Feathers|r 
+|cffffcc00Garr|r: Greetings, adventurers! The |cffffcc00Wild Owls|r of the Magic Grove have gone mad with rage since Noaru came, and they tear at everything that moves. Hunt them and bring me their |cffffcc00Tainted Feathers|r. I want to know what drives them.
 }
 
 STRING 4951
 {
-|cffffcc00Gnome|r: Incredible work! The Evil Owl’s terror has ended. The Magic Grove’s serenity is restored, thanks to your ingenuity and bravery. The forest’s creatures owe you much, as do I. Safe travels, heroes!
+|cffffcc00Garr|r: Fine feathers, and foul ones too! Good work, heroes. The owls will be back, so come again when you are ready for another hunt.
 }
 
 STRING 4953
@@ -9773,61 +9771,61 @@ STRING 4954
 
 STRING 4955
 {
-|cFF77BBFFYour level is incorrect to get reward.|r
+|cFF77BBFFYour level is outside this quest's range, no reward.|r
 
 }
 
 STRING 4956
 {
-|cFF77BBFFYour level is incorrect to get reward.|r
+|cFF77BBFFYour level is outside this quest's range, no reward.|r
 
 }
 
 STRING 4957
 {
-|cFF77BBFFYour level is incorrect to get reward.|r
+|cFF77BBFFYour level is outside this quest's range, no reward.|r
 
 }
 
 STRING 4958
 {
-|cFF77BBFFYour level is incorrect to get reward.|r
+|cFF77BBFFYour level is outside this quest's range, no reward.|r
 
 }
 
 STRING 4959
 {
-|cFF77BBFFYour level is incorrect to get reward.|r
+|cFF77BBFFYour level is outside this quest's range, no reward.|r
 
 }
 
 STRING 4960
 {
-|cFF77BBFFYour level is incorrect to get reward.|r
+|cFF77BBFFYour level is outside this quest's range, no reward.|r
 
 }
 
 STRING 4961
 {
-|cFF77BBFFYour level is incorrect to get reward.|r
+|cFF77BBFFYour level is outside this quest's range, no reward.|r
 
 }
 
 STRING 4962
 {
-|cFF77BBFFYour level is incorrect to get reward.|r
+|cFF77BBFFYour level is outside this quest's range, no reward.|r
 
 }
 
 STRING 4963
 {
-|cFF77BBFFYour level is incorrect to get reward.|r
+|cFF77BBFFYour level is outside this quest's range, no reward.|r
 
 }
 
 STRING 4964
 {
-|cFF77BBFFYour level is incorrect to get reward.|r
+|cFF77BBFFYour level is outside this quest's range, no reward.|r
 
 }
 
@@ -12179,7 +12177,7 @@ Prince |cffffcc00Noah|r
 STRING 5372
 // Units: h02D (Pristess of the |cffffcc00Moon|r), Name (Name)
 {
-Pristess of the |cffffcc00Moon|r
+Priestess of the |cffffcc00Moon|r
 }
 
 STRING 5373

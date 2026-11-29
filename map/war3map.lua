@@ -11290,10 +11290,10 @@ function Trig_Setup_SystemActions()
 	-- put here the message that is displayed to the player when he gets a new quest.
 	udg_New_Quest_Message = "|cffffcc00New Quest|r"
 	-- put here the message that is displayed to the player when he kill all the required monsters.
-	udg_Complete_Quest_Message = "|cFF999999Come back for you reward.|r"
+	udg_Complete_Quest_Message = "|cFF999999Come back for your reward.|r"
 	-- put here the message that is displayed to the player when he complete the mission and get your reward.
 	udg_End_Quest_Message = "|cff00ff00Quest completed!|r"
-	udg_Quest_DescriptionR_End = "Come back for reward."
+	udg_Quest_DescriptionR_End = "Come back for your reward"
 	-- don't mess
 	bj_forLoopAIndex = 1
 	bj_forLoopAIndexEnd = udg_Number_Total_Quest
@@ -11351,7 +11351,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	-- put here the description that will appear in the menu of quests.
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF4FAD00Part 1|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Forest wolves|r."
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Forest wolves|r"
 	-- put here the path of the icon that will be used in the quest within the f9 menu.
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNTimberWolf.blp"
 	-- insert here the name that will appear on the creep count.
@@ -11393,7 +11393,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Wolves"
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFFFF9040Part 2|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Old wolves|r."
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Old wolves|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNTimberWolf.blp"
 	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Old wolves|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n005")
@@ -11425,7 +11425,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Wild Forest"
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Items (5th Level)|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF4FAD00Part 1|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Get |cFFC22700blood of|r |cffffcc00Beorn|r."
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Collect the |cFFC22700blood|r of |cffffcc00Beorns|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNFurbolg.blp"
 	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Beorns|r |cFF999999(blood)|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n009")
@@ -11442,9 +11442,9 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Wild Forest"
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Items (5th Level)|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFFFF9040Part 2|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Enchant 3 |cffffcc00Evil beorns|r."
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Use the wand on 3 |cffffcc00Evil beorns|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNFurbolg.blp"
-	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Beorns|r |cFF999999(tried to enchant)|r"
+	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Evil beorns|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = GetUnitTypeId(nil)
 	udg_Kills_Total[udg_Quest_Index[udg_Quest_Number]] = 3
 	udg_Reward_Gold[udg_Quest_Index[udg_Quest_Number]] = 200
@@ -11458,7 +11458,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Wild Forest"
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Items (5-10th Level)|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFFC22700Raid|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill: |cffffcc00Bernaoz|r"
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Bernaoz|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNFurbolg.blp"
 	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Bernaoz|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n00G")
@@ -11495,10 +11495,10 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Number = 8
 	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h02D_0001
 	udg_Quest_Reward_Lvl[udg_Quest_Index[udg_Quest_Number]] = 30
-	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Spiders venom"
-	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recepies|r"
+	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Spider Venom"
+	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recipes|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF999999Repeatable|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cFFffcc00Poisonous spiders|r, and get their venom."
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cFFffcc00Poisonous spiders|r and collect their venom"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNCorrosiveBreath.blp"
 	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cFFffcc00Poisonous spiders|r |cFF999999(Venom Sacs)|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n00D")
@@ -11515,9 +11515,9 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Number = 9
 	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h02A_0101
 	udg_Quest_Reward_Lvl[udg_Quest_Index[udg_Quest_Number]] = 40
-	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Battle plans"
+	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Battle Plans"
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Set items|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Talk to Eydirsgul"
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Talk to |cffffcc00Eydirsgul|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFFC22700Raid|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNScout.blp"
 	udg_Reward_Gold[udg_Quest_Index[udg_Quest_Number]] = 1100
@@ -11533,10 +11533,10 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Number = 10
 	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h02C_0245
 	udg_Quest_Reward_Lvl[udg_Quest_Index[udg_Quest_Number]] = 35
-	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Mystery energy"
-	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recepies|r"
+	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Mysterious Energy"
+	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recipes|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF999999Repeatable|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill: |cffffcc00Sowuh|r"
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Sowuh|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNOwlBear.blp"
 	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Sowuh|r |cFF999999(Blighted Core)|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n006")
@@ -11569,11 +11569,11 @@ function Trig_Setup_Quests_11_to_20Actions()
 	-- insert here the quest name.
 	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h005_0030
 	udg_Quest_Reward_Lvl[udg_Quest_Index[udg_Quest_Number]] = 35
-	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Mystery rage"
+	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Mysterious Rage"
 	-- put here the description that will appear in the menu of quests.
-	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recepies|r"
+	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recipes|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF999999Repeatable|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill: |cFFffcc00Wild Owls|r"
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cFFffcc00Wild Owls|r"
 	-- put here the path of the icon that will be used in the quest within the f9 menu.
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNOwlBear.blp"
 	-- insert here the name that will appear on the creep count.
@@ -12058,7 +12058,7 @@ function Trig_Quest_5_beorn_actionActions()
 		return
 	end
 	udg_Kills_Actual[quest] = udg_Kills_Actual[quest] + 1
-	udg_Kills_Message = "|cffffcc00Вы зачаровали|r " .. I2S(udg_Kills_Actual[quest]) .. "/" .. I2S(udg_Kills_Total[quest]) .. " " .. udg_Creep_Name[quest]
+	udg_Kills_Message = "|cffffcc00You enchanted|r " .. I2S(udg_Kills_Actual[quest]) .. "/" .. I2S(udg_Kills_Total[quest]) .. " " .. udg_Creep_Name[quest]
 	local allies = CreateForce()
 	ForceEnumAllies(allies, GetOwningPlayer(caster), nil)
 	DisplayTextToForce(allies, udg_Kills_Message)
@@ -12704,11 +12704,11 @@ do
 	local MARK_READY = "war3mapImported\\QuestYellow1.mdx"
 	local REWARD_TEXT = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold"
 	local NEW_QUEST = "|cffffcc00New Quest|r"
-	local COME_BACK = "|cFF999999Come back for you reward.|r"
-	local COME_BACK_ITEM = "Come back for reward."
+	local COME_BACK = "|cFF999999Come back for your reward.|r"
+	local COME_BACK_ITEM = "Come back for your reward"
 	local QUEST_DONE = "|cff00ff00Quest completed!|r"
-	local LEVEL_WRONG = "|cFF77BBFFYour level is incorrect for this Quest.|r"
-	local LEVEL_WRONG_REWARD = "|cFF77BBFFYour level is incorrect to get reward.|r"
+	local LEVEL_WRONG = "|cFF77BBFFYour level is outside this quest's range.|r"
+	local LEVEL_WRONG_REWARD = "|cFF77BBFFYour level is outside this quest's range, no reward.|r"
 
 	QuestKit.IDLE, QuestKit.ACTIVE, QuestKit.DONE, QuestKit.COMPLETED = 0, 1, 2, 3
 
@@ -12942,8 +12942,8 @@ QuestKit.define{
 	level = 45,
 	gold = 1300,
 	exp = 6500,
-	startText = "|cffffcc00Wizard|r: Heroes, the Frozen Valley has lost its voice. |cFF5A788CAskara|r, a demoness who came with the frost, steals every word spoken near her lair and calls the dead to her side. Silence her for good, and the valley may speak again.",
-	endText = "|cffffcc00Wizard|r: |cFF5A788CAskara|r is gone, and I hear the wind again. You have my thanks, brave heroes. Take this reward, you have earned it.",
+	startText = "|cffffcc00Dark Wizard|r: Heroes, the Frozen Valley has lost its voice. |cFF5A788CAskara|r, a demoness who came with the frost, steals every word spoken near her lair and calls the dead to her side. Silence her for good, and the valley may speak again.",
+	endText = "|cffffcc00Dark Wizard|r: |cFF5A788CAskara|r is gone, and I hear the wind again. You have my thanks, heroes. Take this reward, you have earned it.",
 }
 
 QuestKit.define{
@@ -12960,8 +12960,8 @@ QuestKit.define{
 	level = 45,
 	gold = 1500,
 	exp = 7500,
-	startText = "|cffffcc00Wizard|r: Hear that howling? |cFF705098Cronk|r leads the wolves of the Frozen Valley, and when he is wounded his pack comes running. Hunt him down before the pack grows bold enough to reach the town.",
-	endText = "|cffffcc00Wizard|r: The howling has stopped. Without |cFF705098Cronk|r the wolves will scatter. Well done, heroes, here is your reward.",
+	startText = "|cffffcc00Dark Wizard|r: Hear that howling? |cFF705098Cronk|r leads the wolves of the Frozen Valley, and when he is wounded his pack comes running. Hunt him down before the pack grows bold enough to reach the town.",
+	endText = "|cffffcc00Dark Wizard|r: The howling has stopped. Without |cFF705098Cronk|r the wolves will scatter. Well done, heroes, here is your reward.",
 }
 
 QuestKit.define{
@@ -12978,17 +12978,17 @@ QuestKit.define{
 	level = 45,
 	gold = 1800,
 	exp = 9000,
-	startText = "|cffffcc00Wizard|r: Deep in the south of the valley sleeps |cFF982803Balar|r, the heart of this endless winter. His frost freezes everything that comes close, and his rage grows as he bleeds. Gather your strongest allies and end him.",
-	endText = "|cffffcc00Wizard|r: You have done the impossible! With |cFF982803Balar|r fallen, the Frozen Valley may see spring one day. Accept this reward, heroes of Restoria.",
+	startText = "|cffffcc00Dark Wizard|r: Deep in the south of the valley sleeps |cFF982803Balar|r, the heart of this endless winter. His frost freezes everything that comes close, and his rage grows as he bleeds. Gather your strongest allies and end him.",
+	endText = "|cffffcc00Dark Wizard|r: You have done the impossible! With |cFF982803Balar|r fallen, the Frozen Valley may see spring one day. Accept this reward, heroes of Restoria.",
 }
 
 QuestKit.define{
 	id = "fv_ghosts",
 	plan = 18,
 	giver = "frozen_valley",
-	name = "Restless spirits",
+	name = "Restless Spirits",
 	tag = "|cFF999999Repeatable|r",
-	objective = "Kill: |cffffcc00Cold Ghosts|r and |cffffcc00Frost Wraiths|r",
+	objective = "Kill |cffffcc00Cold Ghosts|r and |cffffcc00Frost Wraiths|r",
 	icon = "ReplaceableTextures\\CommandButtons\\BTNBansheeRanger.blp",
 	creep = "|cffffcc00Ghosts|r |cFF999999(Ectoplasm)|r",
 	kill = {"ngh2", "n019"},
@@ -12998,17 +12998,17 @@ QuestKit.define{
 	level = 45,
 	gold = 900,
 	exp = 4000,
-	startText = "|cffffcc00Wizard|r: The ghosts of the Frozen Valley never rest. Cold Ghosts and Frost Wraiths drift through the hills and freeze anyone who strays from the road. Thin their numbers and bring me their |cffffcc00Ectoplasm|r.",
-	endText = "|cffffcc00Wizard|r: Fine work. The road is safer for a while, but the spirits always return. Come back when you are ready to hunt again.",
+	startText = "|cffffcc00Dark Wizard|r: The ghosts of the Frozen Valley never rest. Cold Ghosts and Frost Wraiths drift through the hills and freeze anyone who strays from the road. Thin their numbers and bring me their |cffffcc00Ectoplasm|r.",
+	endText = "|cffffcc00Dark Wizard|r: Fine work. The road is safer for a while, but the spirits always return. Come back when you are ready to hunt again.",
 }
 
 QuestKit.define{
 	id = "fv_guardians",
 	plan = 19,
 	giver = "frozen_valley",
-	name = "Fallen watch",
+	name = "Fallen Watch",
 	tag = "|cFF999999Repeatable|r",
-	objective = "Kill: |cffffcc00Fallen Guardians|r and |cffffcc00Frostbound Guardians|r",
+	objective = "Kill |cffffcc00Fallen Guardians|r and |cffffcc00Frostbound Guardians|r",
 	icon = "ReplaceableTextures\\CommandButtons\\BTNRevenant.blp",
 	creep = "|cffffcc00Guardians|r |cFF999999(Frozen Shards)|r",
 	kill = {"ndmu", "n01A"},
@@ -13018,8 +13018,8 @@ QuestKit.define{
 	level = 45,
 	gold = 1000,
 	exp = 4500,
-	startText = "|cffffcc00Wizard|r: Once these guardians watched over the valley. Now the frost holds them, and they strike down every traveller. Free them from their watch and bring me their |cffffcc00Frozen Shards|r.",
-	endText = "|cffffcc00Wizard|r: The watch grows thinner. Thank you, heroes. The frost will raise new guardians soon, so come back again.",
+	startText = "|cffffcc00Dark Wizard|r: Once these guardians watched over the valley. Now the frost holds them, and they strike down every traveller. Free them from their watch and bring me their |cffffcc00Frozen Shards|r.",
+	endText = "|cffffcc00Dark Wizard|r: The watch grows thinner. Thank you, heroes. The frost will raise new guardians soon, so come back again.",
 }
 -- Trigger: Quest onKill
 --

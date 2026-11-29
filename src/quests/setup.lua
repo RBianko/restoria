@@ -39,10 +39,10 @@ function Trig_Setup_SystemActions()
 	-- put here the message that is displayed to the player when he gets a new quest.
 	udg_New_Quest_Message = "|cffffcc00New Quest|r"
 	-- put here the message that is displayed to the player when he kill all the required monsters.
-	udg_Complete_Quest_Message = "|cFF999999Come back for you reward.|r"
+	udg_Complete_Quest_Message = "|cFF999999Come back for your reward.|r"
 	-- put here the message that is displayed to the player when he complete the mission and get your reward.
 	udg_End_Quest_Message = "|cff00ff00Quest completed!|r"
-	udg_Quest_DescriptionR_End = "Come back for reward."
+	udg_Quest_DescriptionR_End = "Come back for your reward"
 	-- don't mess
 	bj_forLoopAIndex = 1
 	bj_forLoopAIndexEnd = udg_Number_Total_Quest
@@ -100,7 +100,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	-- put here the description that will appear in the menu of quests.
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF4FAD00Part 1|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Forest wolves|r."
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Forest wolves|r"
 	-- put here the path of the icon that will be used in the quest within the f9 menu.
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNTimberWolf.blp"
 	-- insert here the name that will appear on the creep count.
@@ -142,7 +142,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Wolves"
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFFFF9040Part 2|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Old wolves|r."
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Old wolves|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNTimberWolf.blp"
 	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Old wolves|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n005")
@@ -174,7 +174,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Wild Forest"
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Items (5th Level)|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF4FAD00Part 1|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Get |cFFC22700blood of|r |cffffcc00Beorn|r."
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Collect the |cFFC22700blood|r of |cffffcc00Beorns|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNFurbolg.blp"
 	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Beorns|r |cFF999999(blood)|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n009")
@@ -191,9 +191,9 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Wild Forest"
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Items (5th Level)|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFFFF9040Part 2|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Enchant 3 |cffffcc00Evil beorns|r."
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Use the wand on 3 |cffffcc00Evil beorns|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNFurbolg.blp"
-	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Beorns|r |cFF999999(tried to enchant)|r"
+	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Evil beorns|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = GetUnitTypeId(nil)
 	udg_Kills_Total[udg_Quest_Index[udg_Quest_Number]] = 3
 	udg_Reward_Gold[udg_Quest_Index[udg_Quest_Number]] = 200
@@ -207,7 +207,7 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Wild Forest"
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Items (5-10th Level)|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFFC22700Raid|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill: |cffffcc00Bernaoz|r"
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Bernaoz|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNFurbolg.blp"
 	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Bernaoz|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n00G")
@@ -244,10 +244,10 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Number = 8
 	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h02D_0001
 	udg_Quest_Reward_Lvl[udg_Quest_Index[udg_Quest_Number]] = 30
-	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Spiders venom"
-	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recepies|r"
+	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Spider Venom"
+	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recipes|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF999999Repeatable|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cFFffcc00Poisonous spiders|r, and get their venom."
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cFFffcc00Poisonous spiders|r and collect their venom"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNCorrosiveBreath.blp"
 	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cFFffcc00Poisonous spiders|r |cFF999999(Venom Sacs)|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n00D")
@@ -264,9 +264,9 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Number = 9
 	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h02A_0101
 	udg_Quest_Reward_Lvl[udg_Quest_Index[udg_Quest_Number]] = 40
-	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Battle plans"
+	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Battle Plans"
 	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Set items|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Talk to Eydirsgul"
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Talk to |cffffcc00Eydirsgul|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFFC22700Raid|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNScout.blp"
 	udg_Reward_Gold[udg_Quest_Index[udg_Quest_Number]] = 1100
@@ -282,10 +282,10 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Quest_Number = 10
 	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h02C_0245
 	udg_Quest_Reward_Lvl[udg_Quest_Index[udg_Quest_Number]] = 35
-	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Mystery energy"
-	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recepies|r"
+	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Mysterious Energy"
+	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recipes|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF999999Repeatable|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill: |cffffcc00Sowuh|r"
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Sowuh|r"
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNOwlBear.blp"
 	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Sowuh|r |cFF999999(Blighted Core)|r"
 	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n006")
@@ -318,11 +318,11 @@ function Trig_Setup_Quests_11_to_20Actions()
 	-- insert here the quest name.
 	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h005_0030
 	udg_Quest_Reward_Lvl[udg_Quest_Index[udg_Quest_Number]] = 35
-	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Mystery rage"
+	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Mysterious Rage"
 	-- put here the description that will appear in the menu of quests.
-	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recepies|r"
+	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recipes|r"
 	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF999999Repeatable|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill: |cFFffcc00Wild Owls|r"
+	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cFFffcc00Wild Owls|r"
 	-- put here the path of the icon that will be used in the quest within the f9 menu.
 	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNOwlBear.blp"
 	-- insert here the name that will appear on the creep count.
