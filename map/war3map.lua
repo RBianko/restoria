@@ -12755,6 +12755,333 @@ function InitTrig_Quest_11_Sovuhi_Rage()
 	TriggerAddCondition(gg_trg_Quest_11_Sovuhi_Rage, Condition(Trig_Quest_11_Sovuhi_RageConditions))
 	TriggerAddAction(gg_trg_Quest_11_Sovuhi_Rage, Trig_Quest_11_Sovuhi_RageActions)
 end
+QuestKit = {}
+
+do
+	local RANGE = 150.00
+	local LEVEL_WINDOW = 20
+	local MARK_AVAILABLE = "war3mapImported\\QuestYellow0.mdx"
+	local MARK_ACTIVE = "war3mapImported\\QuestYellow1_Portrait.mdx"
+	local MARK_READY = "war3mapImported\\QuestYellow1.mdx"
+	local REWARD_TEXT = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold"
+	local NEW_QUEST = "|cffffcc00New Quest|r"
+	local COME_BACK = "|cFF999999Come back for you reward.|r"
+	local COME_BACK_ITEM = "Come back for reward."
+	local QUEST_DONE = "|cff00ff00Quest completed!|r"
+	local LEVEL_WRONG = "|cFF77BBFFYour level is incorrect for this Quest.|r"
+	local LEVEL_WRONG_REWARD = "|cFF77BBFFYour level is incorrect to get reward.|r"
+
+	QuestKit.IDLE, QuestKit.ACTIVE, QuestKit.DONE, QuestKit.COMPLETED = 0, 1, 2, 3
+
+	local givers = {}
+	local giverById = {}
+	local quests = {}
+	local questById = {}
+
+	function QuestKit.giver(def)
+		assert(type(def.id) == "string" and giverById[def.id] == nil, "QuestKit.giver: missing or duplicate id " .. tostring(def.id))
+		def.quests = {}
+		givers[#givers + 1] = def
+		giverById[def.id] = def
+		return def
+	end
+
+	function QuestKit.define(def)
+		assert(type(def.id) == "string" and questById[def.id] == nil, "QuestKit.define: missing or duplicate id " .. tostring(def.id))
+		local giver = giverById[def.giver]
+		assert(giver, "QuestKit.define " .. def.id .. ": unknown giver " .. tostring(def.giver))
+		assert(type(def.count) == "number" and type(def.kill) == "table", "QuestKit.define " .. def.id .. ": needs count and kill")
+		def.giverDef = giver
+		def.killIds = {}
+		for i = 1, #def.kill do
+			def.killIds[FourCC(def.kill[i])] = true
+		end
+		def.state = QuestKit.IDLE
+		def.kills = 0
+		def.total = 0
+		giver.quests[#giver.quests + 1] = def
+		quests[#quests + 1] = def
+		questById[def.id] = def
+		return def
+	end
+
+	local function title(q)
+		return q.name .. " [" .. q.tag .. "]"
+	end
+
+	local function inWindow(q, hero)
+		local level = GetHeroLevel(hero)
+		return level >= q.level - LEVEL_WINDOW and level <= q.level
+	end
+
+	local function levelLine(q)
+		return "(Level |cffffcc00" .. (q.level - LEVEL_WINDOW) .. "-" .. q.level .. "|r) " .. title(q)
+	end
+
+	local function refreshMark(giver)
+		if giver.mark then
+			DestroyEffect(giver.mark)
+			giver.mark = nil
+		end
+		local ready, available, active = false, false, false
+		for i = 1, #giver.quests do
+			local state = giver.quests[i].state
+			ready = ready or state == QuestKit.DONE
+			available = available or state == QuestKit.IDLE
+			active = active or state == QuestKit.ACTIVE
+		end
+		local model = (ready and MARK_READY) or (available and MARK_AVAILABLE) or (active and MARK_ACTIVE) or nil
+		if model and giver.unit then
+			giver.mark = AddSpecialEffectTarget(model, giver.unit, "overhead")
+		end
+		giver.markModel = model
+	end
+
+	local function start(q, hero)
+		q.state = QuestKit.ACTIVE
+		q.kills = 0
+		q.total = q.count + (q.perPlayer and udg_PlayersCount or 0)
+		if q.handle then
+			DestroyQuest(q.handle)
+		end
+		q.handle = CreateQuest()
+		QuestSetTitle(q.handle, title(q))
+		QuestSetDescription(q.handle, REWARD_TEXT)
+		QuestSetIconPath(q.handle, q.icon)
+		QuestSetRequired(q.handle, false)
+		QuestSetDiscovered(q.handle, true)
+		q.item = QuestCreateItem(q.handle)
+		QuestItemSetDescription(q.item, q.objective)
+		FlashQuestDialogButton()
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, q.startText)
+		QuestMessageAllies(GetOwningPlayer(hero), bj_QUESTMESSAGE_DISCOVERED, NEW_QUEST .. ": " .. title(q))
+	end
+
+	local function reward(q, hero)
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, q.endText)
+		QuestSetCompleted(q.handle, true)
+		QuestItemSetCompleted(q.item, true)
+		QuestMessageAllies(GetOwningPlayer(hero), bj_QUESTMESSAGE_UPDATED, QUEST_DONE)
+		-- Shared progress: every playing hero in the level window is paid, wherever it is (same as the GUI quests).
+		for i = 1, 7 do
+			local p = Player(i - 1)
+			if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING then
+				local h = udg_HeroPlayer[i]
+				if h and inWindow(q, h) then
+					SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + q.gold)
+					AddHeroXP(h, q.exp, true)
+				else
+					QuestMessageBJ(QuestPlayerForce(p), bj_QUESTMESSAGE_DISCOVERED, levelLine(q))
+					DisplayTextToForce(QuestPlayerForce(p), LEVEL_WRONG_REWARD)
+				end
+			end
+		end
+		if q.repeatable then
+			q.state = QuestKit.IDLE
+			q.kills = 0
+		else
+			q.state = QuestKit.COMPLETED
+		end
+	end
+
+	-- One action per approach: turn in everything that is done, otherwise start the first open quest.
+	function QuestKit.approach(giverId, hero)
+		local giver = giverById[giverId]
+		local turnedIn = false
+		for i = 1, #giver.quests do
+			local q = giver.quests[i]
+			if q.state == QuestKit.DONE then
+				reward(q, hero)
+				turnedIn = true
+			end
+		end
+		if not turnedIn then
+			for i = 1, #giver.quests do
+				local q = giver.quests[i]
+				if q.state == QuestKit.IDLE then
+					if inWindow(q, hero) then
+						start(q, hero)
+					else
+						local force = QuestPlayerForce(GetOwningPlayer(hero))
+						QuestMessageBJ(force, bj_QUESTMESSAGE_DISCOVERED, levelLine(q))
+						DisplayTextToForce(force, LEVEL_WRONG)
+					end
+					break
+				end
+			end
+		end
+		refreshMark(giver)
+	end
+
+	function QuestKit.onDeath(dying, killer)
+		local typeId = GetUnitTypeId(dying)
+		for i = 1, #quests do
+			local q = quests[i]
+			if q.state == QuestKit.ACTIVE and q.killIds[typeId] and q.kills < q.total then
+				q.kills = q.kills + 1
+				local owner = killer and GetOwningPlayer(killer)
+				if owner then
+					DisplayTextToAllies(owner, "|cffffcc00You killed|r " .. q.kills .. "/" .. q.total .. " " .. q.creep)
+				end
+				if q.kills == q.total then
+					q.state = QuestKit.DONE
+					QuestItemSetCompleted(q.item, true)
+					q.item = QuestCreateItem(q.handle)
+					QuestItemSetDescription(q.item, COME_BACK_ITEM)
+					if owner then
+						QuestMessageAllies(owner, bj_QUESTMESSAGE_UPDATED, COME_BACK)
+					end
+					refreshMark(q.giverDef)
+				end
+			end
+		end
+	end
+
+	function QuestKit.get(id)
+		return questById[id]
+	end
+
+	function QuestKit.giverUnit(id)
+		return giverById[id].unit
+	end
+
+	function QuestKit.giverMark(id)
+		return giverById[id].markModel
+	end
+
+	local function findGiver(giver)
+		local best, bestDistance = nil, 64.00
+		local g = CreateGroup()
+		GroupEnumUnitsInRange(g, giver.x, giver.y, bestDistance, nil)
+		ForGroup(g, function()
+			local u = GetEnumUnit()
+			if GetUnitTypeId(u) == FourCC(giver.type) then
+				local dx, dy = GetUnitX(u) - giver.x, GetUnitY(u) - giver.y
+				local d = math.sqrt(dx * dx + dy * dy)
+				if d <= bestDistance then
+					best, bestDistance = u, d
+				end
+			end
+		end)
+		DestroyGroup(g)
+		return best
+	end
+
+	function QuestKit.init()
+		for i = 1, #givers do
+			local giver = givers[i]
+			giver.unit = findGiver(giver)
+			assert(giver.unit, "QuestKit: giver " .. giver.id .. " (" .. giver.type .. ") not found")
+			local t = CreateTrigger()
+			TriggerRegisterUnitInRange(t, giver.unit, RANGE, nil)
+			TriggerAddAction(t, function()
+				local hero = GetTriggerUnit()
+				if IsUnitType(hero, UNIT_TYPE_HERO) and GetUnitTypeId(hero) ~= FourCC("U002") then
+					QuestKit.approach(giver.id, hero)
+				end
+			end)
+			refreshMark(giver)
+		end
+		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(dying)
+			QuestKit.onDeath(dying, GetKillingUnit())
+		end)
+	end
+end
+QuestKit.giver{id = "frozen_valley", type = "nwzd", x = -18466.5, y = -8899.8}
+
+QuestKit.define{
+	id = "askara",
+	plan = 15,
+	giver = "frozen_valley",
+	name = "Voice of the Valley",
+	tag = "|cFFC22700Raid|r",
+	objective = "Kill |cFF5A788CAskara|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNSilence.blp",
+	creep = "|cFF5A788CAskara|r",
+	kill = {"ndqp"},
+	count = 1,
+	level = 45,
+	gold = 1300,
+	exp = 6500,
+	startText = "|cffffcc00Wizard|r: Heroes, the Frozen Valley has lost its voice. |cFF5A788CAskara|r, a demoness who came with the frost, steals every word spoken near her lair and calls the dead to her side. Silence her for good, and the valley may speak again.",
+	endText = "|cffffcc00Wizard|r: |cFF5A788CAskara|r is gone, and I hear the wind again. You have my thanks, brave heroes. Take this reward, you have earned it.",
+}
+
+QuestKit.define{
+	id = "cronk",
+	plan = 16,
+	giver = "frozen_valley",
+	name = "Pack Leader",
+	tag = "|cFFC22700Raid|r",
+	objective = "Kill |cFF705098Cronk|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNSpiritWolf.blp",
+	creep = "|cFF705098Cronk|r",
+	kill = {"nsw3"},
+	count = 1,
+	level = 45,
+	gold = 1500,
+	exp = 7500,
+	startText = "|cffffcc00Wizard|r: Hear that howling? |cFF705098Cronk|r leads the wolves of the Frozen Valley, and when he is wounded his pack comes running. Hunt him down before the pack grows bold enough to reach the town.",
+	endText = "|cffffcc00Wizard|r: The howling has stopped. Without |cFF705098Cronk|r the wolves will scatter. Well done, heroes, here is your reward.",
+}
+
+QuestKit.define{
+	id = "balar",
+	plan = 17,
+	giver = "frozen_valley",
+	name = "Heart of Winter",
+	tag = "|cFFC22700Raid|r",
+	objective = "Kill |cFF982803Balar|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNGlacier.blp",
+	creep = "|cFF982803Balar|r",
+	kill = {"nfov"},
+	count = 1,
+	level = 45,
+	gold = 1800,
+	exp = 9000,
+	startText = "|cffffcc00Wizard|r: Deep in the south of the valley sleeps |cFF982803Balar|r, the heart of this endless winter. His frost freezes everything that comes close, and his rage grows as he bleeds. Gather your strongest allies and end him.",
+	endText = "|cffffcc00Wizard|r: You have done the impossible! With |cFF982803Balar|r fallen, the Frozen Valley may see spring one day. Accept this reward, heroes of Restoria.",
+}
+
+QuestKit.define{
+	id = "fv_ghosts",
+	plan = 18,
+	giver = "frozen_valley",
+	name = "Restless spirits",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Kill: |cffffcc00Cold Ghosts|r and |cffffcc00Frost Wraiths|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNBansheeRanger.blp",
+	creep = "|cffffcc00Ghosts|r |cFF999999(Ectoplasm)|r",
+	kill = {"ngh2", "n019"},
+	count = 8,
+	perPlayer = true,
+	repeatable = true,
+	level = 45,
+	gold = 900,
+	exp = 4000,
+	startText = "|cffffcc00Wizard|r: The ghosts of the Frozen Valley never rest. Cold Ghosts and Frost Wraiths drift through the hills and freeze anyone who strays from the road. Thin their numbers and bring me their |cffffcc00Ectoplasm|r.",
+	endText = "|cffffcc00Wizard|r: Fine work. The road is safer for a while, but the spirits always return. Come back when you are ready to hunt again.",
+}
+
+QuestKit.define{
+	id = "fv_guardians",
+	plan = 19,
+	giver = "frozen_valley",
+	name = "Fallen watch",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Kill: |cffffcc00Fallen Guardians|r and |cffffcc00Frostbound Guardians|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNRevenant.blp",
+	creep = "|cffffcc00Guardians|r |cFF999999(Frozen Shards)|r",
+	kill = {"ndmu", "n01A"},
+	count = 6,
+	perPlayer = true,
+	repeatable = true,
+	level = 45,
+	gold = 1000,
+	exp = 4500,
+	startText = "|cffffcc00Wizard|r: Once these guardians watched over the valley. Now the frost holds them, and they strike down every traveller. Free them from their watch and bring me their |cffffcc00Frozen Shards|r.",
+	endText = "|cffffcc00Wizard|r: The watch grows thinner. Thank you, heroes. The frost will raise new guardians soon, so come back again.",
+}
 -- Trigger: Quest onKill
 --
 -- By: Felipe Gormadoc
@@ -16915,6 +17242,7 @@ function InitCustomTriggers()
 	InitTrig_Quest_10_Sovuhi_Energy()
 	InitTrig_Quest_11_Sovuhi_Rage()
 	InitTrig_Quest_onKill()
+	SafeCall(QuestKit.init)
 	InitTrig_OpenGates()
 	InitTrig_SecretAdd()
 	InitTrig_Azus()

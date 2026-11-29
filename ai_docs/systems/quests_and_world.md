@@ -16,6 +16,8 @@ Text marked "(unverified)" is inferred, not read from code.
 | `src/quests/q08_poison.lua` | Quest 8 Poison (+Old) |
 | `src/quests/q09_noaru.lua` | Quest 9 Noaru prt 1 (+Old), prt 2, prt 3 |
 | `src/quests/q10_11_sovuhi.lua` | Quest 10 Sovuhi Energy (+Old), Quest 11 Sovuhi Rage (+Old) |
+| `src/quests/quest_kit.lua` | `QuestKit`: data-driven quests (no GUI arrays, no TRIGSTR), see "QuestKit" below |
+| `src/quests/frozen_valley.lua` | Frozen Valley quests [15]-[19] as `QuestKit` rows |
 | `src/quests/secrets.lua` | SecretAdd |
 | `src/quests/azus_buff.lua` | Azus, AzusBuff |
 | `src/world/environment.lua` | RainInForest, PustoshWater, NecromsSpell, TeleporterAnimation, PetsStayNear, SaveLoad Horse, DundeonCircles |
@@ -127,6 +129,32 @@ Each `InitTrig_*_Old` calls `DisableTrigger` and nothing in `src/` ever enables 
 Old design: level window `Reward_Lvl[N]-10` (raw index), rewards every hero in the playable map via `ForGroupBJ`,
 items dropped at map center, marks stored in `udg_Q_Mark[N]` instead of `[udg_Quest_Index[N]]`.
 
+## QuestKit (`src/quests/quest_kit.lua`)
+
+New quests are rows, not copied GUI triggers. The legacy quests 1-11 stay on the GUI arrays above; QuestKit quests do not use `udg_Quest_*`, `Number_Total_Quest` or Quest onKill.
+
+- `QuestKit.giver{id, type, x, y}`: an existing preplaced unit, found in `QuestKit.init` (from `trigger_init.lua`, right after Quest onKill) as the unit of `type` nearest to `(x, y)` within 64. One in-range trigger (150) per giver; heroes only, not the `U002` pet.
+- `QuestKit.define{id, giver, name, tag, objective, icon, creep, kill = {types}, count, perPlayer, repeatable, level, gold, exp, startText, endText}`: `kill` may list several unit types; total = `count` (+ `udg_PlayersCount` at accept time when `perPlayer`).
+- State per quest: `IDLE` 0 -> `ACTIVE` 1 -> `DONE` 2 -> `COMPLETED` 3 (repeatables go back to `IDLE` with 0 kills).
+- One action per approach: turn in every `DONE` quest of the giver; only if nothing was turned in, start the first `IDLE` quest in row order (or show the level message for it). So a repeatable is retaken on the next approach.
+- Same rules as the GUI quests: progress is global (one state per quest for all players); any death of a listed type counts while `ACTIVE`, the "You killed X/Y" line goes to the killer's allies (no line without a killer); level window `[level-20, level]` to accept; on turn-in every PLAYING player 1..7 whose hero is in the window gets gold + XP wherever it is, others get "Your level is incorrect to get reward.". No item rolls (items come with block 3 of `frozen_valley.md`).
+- One mark per giver, recomputed from its quests: ready (`QuestYellow1.mdx`) > available (`QuestYellow0.mdx`) > in progress (`QuestYellow1_Portrait.mdx`) > none.
+- F9 entry per accept (`CreateQuest`, the previous one of the same quest destroyed), title `name [tag]`, description "Reward: Experience, Gold", objective item, then "Come back for reward." when done.
+- API for tests: `QuestKit.get(id)` (the row with `state`, `kills`, `total`), `QuestKit.approach(giverId, hero)`, `QuestKit.onDeath(dying, killer)`, `QuestKit.giverUnit(id)`, `QuestKit.giverMark(id)`. Plain-Lua test `tests/quest_kit_test.lua`.
+
+### Frozen Valley quests (`src/quests/frozen_valley.lua`)
+Giver: the preplaced stock `nwzd` (Dark Wizard) of Player 9 (index 8, the NPC owner) at (-18466.5, -8899.8), next to the town teleporter `gg_unit_h021_0324`; dialogue speaker "Wizard". No map or object data change. Plan numbers [12]-[14] (Bandit Camps quests) do not exist in code, so rewards are scaled from the highest existing ones (Q9 1100 / 5500, Q10/Q11 650 / 2500). All rows: level 45 (window 25-45).
+
+| Plan | id | Name [tag] | Objective | Count | Gold / XP |
+|---|---|---|---|---|---|
+| 15 | `askara` | Voice of the Valley [Raid] | kill `ndqp` Askara | 1 | 1300 / 6500 |
+| 16 | `cronk` | Pack Leader [Raid] | kill `nsw3` Cronk | 1 | 1500 / 7500 |
+| 17 | `balar` | Heart of Winter [Raid] | kill `nfov` Balar | 1 | 1800 / 9000 |
+| 18 | `fv_ghosts` | Restless spirits [Repeatable] | kill `ngh2` Cold Ghost or `n019` Frost Wraith | 8 + N | 900 / 4000 |
+| 19 | `fv_guardians` | Fallen watch [Repeatable] | kill `ndmu` Fallen Guardian or `n01A` Frostbound Guardian | 6 + N | 1000 / 4500 |
+
+The boss quests are one-shot and available from the start (no chain, no trophy). Tests: `frozen_valley_quest_askara` (accept, kill, ready mark, reward, not restartable), `frozen_valley_quest_ghosts` (both types count, reward, retake) in `autotest/tests/frozen_valley.lua`.
+
 ## OpenGates, Secrets, Azus
 
 - **OpenGates** (`events.lua:36`): disabled at init; enabled by Taro'zulag's `onDeath` (`src/bosses/taro_zulag.lua`).
@@ -197,6 +225,7 @@ Scaled from the Bandit Camps creeps (`n00J` L32 630 HP, DPS 43, armor 5; `n00K` 
   (vote-kick "Kick Requirements", `src/systems/vote_kick.lua:58`), removes all units of the leaver.
 
 ## How to add or modify a quest
+New quests: add a `QuestKit.define` row (and a `QuestKit.giver` if the NPC has none), see "QuestKit". The steps below are for the legacy GUI quests.
 1. Add config block in `setup.lua` (`udg_Quest_Number = n`, all arrays keyed by `udg_Quest_Index[udg_Quest_Number]`), bump `udg_Number_Total_Quest`.
    `Quest_Index` is filled only for 1..`Number_Total_Quest`.
 2. Copy a giver trigger (Q8 for repeatable, Q3 for one-shot), change giver unit, prerequisite and TRIGSTR dialogue; add `InitTrig_*` to `src/main/trigger_init.lua`.

@@ -61,4 +61,99 @@ do
 		end
 		checkRespawn("n019")
 	end)
+
+	local P = Player(0)
+	local GIVER = "frozen_valley"
+
+	local function withQuestHero(fn)
+		local h = udg_HeroPlayer[1]
+		local level, x, y = GetHeroLevel(h), GetUnitX(h), GetUnitY(h)
+		local gold = GetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD)
+		if level < 40 then
+			SetHeroLevel(h, 40, false)
+		end
+		local ok, err = pcall(fn, h)
+		if GetHeroLevel(h) > level then
+			UnitStripHeroLevel(h, GetHeroLevel(h) - level)
+		end
+		SetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD, gold)
+		SetUnitPosition(h, x, y)
+		if not ok then
+			error(err, 0)
+		end
+	end
+
+	local function approach(h, q, wanted)
+		local giver = QuestKit.giverUnit(GIVER)
+		local gx, gy = GetUnitX(giver), GetUnitY(giver)
+		SetUnitPosition(h, gx + 700, gy)
+		AT_Wait(0.5)
+		local before = q.state
+		SetUnitPosition(h, gx + 100, gy)
+		AT_WaitUntil(function() return q.state == wanted end, 3)
+		return q.state ~= before
+	end
+
+	local function take(h, id)
+		local q = QuestKit.get(id)
+		for _ = 1, 5 do
+			if q.state == QuestKit.ACTIVE then
+				break
+			end
+			approach(h, q, QuestKit.ACTIVE)
+		end
+		AT_Equal(q.state, QuestKit.ACTIVE, id .. " not taken")
+		return q
+	end
+
+	local function killAsHero(h, code)
+		local giver = QuestKit.giverUnit(GIVER)
+		local u = CreateUnit(AGGRO, FourCC(code), GetUnitX(giver) + 400, GetUnitY(giver) - 300, 0)
+		PauseUnit(u, true)
+		SetWidgetLife(u, 1)
+		UnitDamageTarget(h, u, 100000, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
+		AT_Check(AT_WaitUntil(function() return not UnitAlive(u) end, 2), code .. " did not die")
+	end
+
+	local function turnIn(h, q, gold, after)
+		local goldBefore = GetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD)
+		local xpBefore = GetHeroXP(h)
+		AT_Check(approach(h, q, after), q.id .. " not turned in")
+		AT_Equal(GetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD) - goldBefore, gold, q.id .. " gold reward")
+		AT_Log("INFO " .. q.id .. " xp +" .. (GetHeroXP(h) - xpBefore))
+		AT_Check(GetHeroXP(h) > xpBefore, q.id .. " no XP reward")
+	end
+
+	AT_Test("frozen_valley_quest_askara", function()
+		withQuestHero(function(h)
+			AT_Log("INFO giver " .. GetUnitName(QuestKit.giverUnit(GIVER)))
+			local q = take(h, "askara")
+			AT_Equal(q.total, 1, "askara kill count")
+			local mark = #AT_Messages
+			killAsHero(h, "ndqp")
+			AT_Equal(q.state, QuestKit.DONE, "askara objective")
+			AT_Check(AT_MessagesSince(mark, "1/1") ~= nil, "kill progress message")
+			AT_Equal(QuestKit.giverMark(GIVER), "war3mapImported\\QuestYellow1.mdx", "ready mark")
+			turnIn(h, q, 1300, QuestKit.COMPLETED)
+			approach(h, q, QuestKit.ACTIVE)
+			AT_Equal(q.state, QuestKit.COMPLETED, "askara quest is one-shot")
+		end)
+	end)
+
+	AT_Test("frozen_valley_quest_ghosts", function()
+		withQuestHero(function(h)
+			local q = take(h, "fv_ghosts")
+			AT_Equal(q.total, 8 + udg_PlayersCount, "ghost kill count")
+			for i = 1, q.total do
+				killAsHero(h, i % 2 == 0 and "n019" or "ngh2")
+			end
+			AT_Equal(q.kills, q.total, "ghost kills")
+			AT_Equal(q.state, QuestKit.DONE, "ghost objective")
+			turnIn(h, q, 900, QuestKit.IDLE)
+			AT_Equal(q.kills, 0, "ghost kills reset")
+			AT_Check(approach(h, q, QuestKit.ACTIVE), "ghost quest not retaken")
+			killAsHero(h, "n019")
+			AT_Equal(q.kills, 1, "retaken quest counts again")
+		end)
+	end)
 end
