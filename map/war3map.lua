@@ -9203,6 +9203,8 @@ function CreateNeutralPassiveBuildings()
 	SetUnitColor(gg_unit_n00R_0776, ConvertPlayerColor(8))
 	gg_unit_n00S_0777 = CreateUnit(p, FourCC("n00S"), -1344.0, 4288.0, 270.000)
 	SetUnitColor(gg_unit_n00S_0777, ConvertPlayerColor(11))
+	u = CreateUnit(p, FourCC("n01B"), -18240.0, -9344.0, 270.000)
+	SetUnitColor(u, ConvertPlayerColor(0))
 end
 
 function CreateNeutralPassive()
@@ -10451,7 +10453,7 @@ do
 		{id = "mage", tier = 1, from = {"H002"}, to = "H00H", book = "I00V", mentor = "h006", minLevel = 10, skills = {"A01M", "A01G", "A018"}},
 		{id = "archer", tier = 1, from = {"H00K"}, to = "H00I", book = "I00U", mentor = "h02H", minLevel = 10, skills = {"A01N", "A01L", "A01F"}},
 		{id = "cursed", tier = 1, from = {"H00K"}, to = "H00L", book = "I00Y", mentor = "h01R", minLevel = 10, skills = {"A01C", "A019", "A01A"}},
-		{id = "bard", tier = 1, from = {"H00K"}, to = "H00C", book = "I00W", mentor = "h02E", minLevel = 10, skills = {"A015", "A00S", "AOwk"}},
+		{id = "bard", tier = 1, from = {"H00K"}, to = "H00C", book = "I00W", mentor = "h02E", minLevel = 10, skills = {"A015", "A00S", "A05T"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -14430,7 +14432,7 @@ do
 		"I01T", "I025", "I01M", "I02F", "I01F", "I01I", "I01Y", "I01W", "I01G", "I01J",
 		"I01X", "I023", "I01K", "I016", "I01H", "I01V", "I01U", "I02Q", "I02W", "I02X",
 		"I022", "I01A", "I02S", "I018", "I01B", "I01C", "I01D", "I01Z", "I029", "I02J",
-		"I02K", "I02L", "I031",
+		"I02K", "I02L", "I031", "I02Y", "I035", "I037", "I038",
 	}
 
 	local heroIds, heroIndex, itemIds, itemIndex = {}, {}, {}, {}
@@ -16453,6 +16455,8 @@ do
 	local BOOKS = {
 		{item = "I02Y", tier = 2},
 		{item = "I035", tier = 3},
+		{item = "I037", tier = 4},
+		{item = "I038", tier = 5},
 	}
 
 	local tierOf = {}

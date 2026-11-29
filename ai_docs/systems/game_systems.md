@@ -265,9 +265,14 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town po
 
 ## Skill books (`skill_books.lua`, block 8)
 
-Owner rule: profession skills grow only through books (one book per tier, the player picks the skill).
-- `BOOKS` rows `{item, tier}`: `I02Y` tier 2, `I035` tier 3 (item level 15 / 20 = required hero level, checked by `Items`
-  on pickup). A book of tier n raises one profession skill from level n - 1 to n.
+Owner rule: profession skills grow only through books (one book per tier, the player picks the skill), up to level 5;
+every profession skill has 5 data levels (numbers in `../skill_levels.md`).
+- `BOOKS` rows `{item, tier}`: `I02Y` tier 2, `I035` tier 3, `I037` tier 4, `I038` tier 5 (required hero level 15 / 20 /
+  25 / 30 = the item's hit points, checked by `Items` on pickup; gold 500 / 750 / 1000 / 1250). A book of tier n raises one
+  profession skill from level n - 1 to n. All four are in save/load `ITEM_TYPES` (appended 2026-11-29).
+- Vendors: `n018` Dormat Spellbooks Vendor in the start town (-1984, 2688) sells `I02Y`, `I035` (its list also names
+  `I036`, which does not exist); `n01B` Frozen Valley Spellbooks Vendor (copy of `n018`, neutral passive, (-18240, -9344),
+  east of the town teleport) sells `I02Y`, `I035`, `I037`, `I038`. Boss drops of books are planned, not done.
 - On `EVENT_PLAYER_UNIT_USE_ITEM` with a book: candidates = the using hero's `Professions.of(type).skills` (row order) whose
   current level is `tier - 1` and whose ability has at least `tier` levels (`SkillBooks.maxLevel`: `ABILITY_IF_LEVELS` of the
   unit's ability). Not a profession hero (base heroes, pets) → `TRIGSTR_5634` "Only profession heroes can use this Spellbook."; no candidate
@@ -287,6 +292,8 @@ Owner rule: profession skills grow only through books (one book per tier, the pl
   (Elfie) and A02D; the profession skills A012/A01R/A00V/A017 lost their `R000` requirement (2026-11-29).
 - Tests: `tests/skill_books_test.lua`, `autotest/tests/skill_books.lua`. Dialog clicks cannot be faked by natives, so the
   autotests pass the real buttons of the shown dialog to `SkillBooks.click` (the click trigger itself is untested).
+  `IssueNeutralImmediateOrderById` purchases are rejected at both vendors, so `skill_books_frozen_valley_shop` checks the
+  vendor's type, owner, name and place but not its sell list (that is object data, `objedit get map/war3map.w3u n01B usei`).
 
 ## Vote kick (`vote_kick.lua`)
 

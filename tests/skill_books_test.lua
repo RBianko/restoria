@@ -15,7 +15,7 @@ end}
 
 dofile(root .. "/src/heroes/professions.lua")
 
-local maxLevels = {A012 = 3, A00V = 3, A013 = 3, A01I = 5, A01J = 4, A01K = 3}
+local maxLevels = {A012 = 5, A00V = 5, A013 = 5, A01I = 5, A01J = 5, A01K = 5}
 local messages, displayed, timers, techs = {}, {}, {}, {}
 local manipulated = nil
 local bound = {}
@@ -76,11 +76,16 @@ local function codes(list)
 end
 
 assert(SkillBooks.tierOf(FourCC("I02Y")) == 2 and SkillBooks.tierOf(FourCC("I035")) == 3, "book tiers")
+assert(SkillBooks.tierOf(FourCC("I037")) == 4 and SkillBooks.tierOf(FourCC("I038")) == 5, "books IV and V")
 assert(SkillBooks.tierOf(FourCC("I001")) == nil, "a profession book is no skill book")
 
 assert(codes(SkillBooks.candidates(warlock, 2, levels({A01I = 1, A01J = 2, A01K = 1}), maxOf)) == "A01I,A01K", "tier 2: level 1 skills in row order")
 assert(codes(SkillBooks.candidates(warlock, 3, levels({A01I = 1, A01J = 2, A01K = 1}), maxOf)) == "A01J", "tier 3: level 2 skills")
-assert(codes(SkillBooks.candidates(warlock, 5, levels({A01I = 4, A01J = 4, A01K = 4}), maxOf)) == "A01I", "tier 5: A01J (4 levels) and A01K (3) are at max")
+assert(codes(SkillBooks.candidates(warlock, 4, levels({A01I = 3, A01J = 4, A01K = 3}), maxOf)) == "A01I,A01K", "tier 4: level 3 skills")
+assert(codes(SkillBooks.candidates(warlock, 5, levels({A01I = 4, A01J = 5, A01K = 4}), maxOf)) == "A01I,A01K", "tier 5: level 4 skills")
+local function shortMax(id) return code(id) == "A01K" and 3 or 5 end
+assert(codes(SkillBooks.candidates(warlock, 4, levels({A01I = 3, A01J = 3, A01K = 3}), shortMax)) == "A01I,A01J", "tier 4 skips a 3-level skill")
+assert(codes(SkillBooks.candidates(warlock, 6, levels({A01I = 5, A01J = 5, A01K = 5}), maxOf)) == "", "no tier above 5")
 assert(codes(SkillBooks.candidates(warlock, 2, levels({}), maxOf)) == "", "locked or missing skills (level 0) never qualify")
 local list, reason = SkillBooks.plan(nil, 2, levels({}), maxOf)
 assert(list == nil and reason == "profession", "base heroes and pets: refund, profession message")
@@ -180,6 +185,20 @@ local first = SkillBooks.pending(red)
 count = #redHero.items
 use(redHero, {code = "I035", charges = 1})
 assert(SkillBooks.pending(red) ~= first and #redHero.items == count + 1, "a second book refunds the first")
+
+local veteran = hero(red, "H00J", {A01I = 3, A01J = 1, A01K = 2})
+udg_HeroPlayer[1] = veteran
+use(veteran, {code = "I037", charges = 1})
+state = SkillBooks.pending(red)
+assert(state.tier == 4 and #state.skills == 1 and state.skills[1].code == "A01I", "book IV lists the level 3 skill")
+assert(SkillBooks.click(red, state.buttons[1]).code == "A01I" and veteran.abilities.A01I == 4, "book IV raises 3 -> 4")
+use(veteran, {code = "I038", charges = 1})
+state = SkillBooks.pending(red)
+assert(state.tier == 5 and SkillBooks.click(red, state.buttons[1]).code == "A01I" and veteran.abilities.A01I == 5, "book V raises 4 -> 5")
+use(veteran, {code = "I038", charges = 1})
+assert(SkillBooks.pending(red) == nil and messages[#messages].text == "TRIGSTR_5635", "book V refused when no skill is at level 4")
+runTimers()
+assert(veteran.items[#veteran.items].code == "I038", "refused book V refunded")
 
 for _, handler in ipairs(handlers[EVENT_PLAYER_HERO_LEVEL]) do handler(redHero) end
 assert(techs[red] == 20, "R000 follows the hero level")

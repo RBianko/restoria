@@ -79,9 +79,9 @@ class Edits(unittest.TestCase):
         self.assertEqual(self.typed_diff("war3map.w3a"), [])
 
     def test_new_level_copies_data_pointer(self):
-        self.edit("set", self.dir / "war3map.w3a", "A01K", "Udc1", 4, "300", "--type", "unreal")
+        self.edit("set", self.dir / "war3map.w3a", "A01K", "Udc1", 6, "400", "--type", "unreal")
         self.assertEqual(self.typed_diff("war3map.w3a"),
-                         ["custom:A01K<-ACdc Udc1 lvl=4 data=1 set=0: (absent) -> unreal=300.0"])
+                         ["custom:A01K<-ACdc Udc1 lvl=6 data=1 set=0: (absent) -> unreal=400.0"])
 
     def test_preview_does_not_write(self):
         f = self.dir / "war3map.w3u"
@@ -98,7 +98,7 @@ class Edits(unittest.TestCase):
 
     def test_delete_object(self):
         self.edit("delete-object", self.dir / "war3map.w3a", "A01K")
-        self.assertEqual(self.typed_diff("war3map.w3a"), ["- object custom:A01K<-ACdc (39 mods)"])
+        self.assertEqual(self.typed_diff("war3map.w3a"), ["- object custom:A01K<-ACdc (53 mods)"])
 
     def test_copy_object_restores_a_deleted_record(self):
         f = self.dir / "war3map.w3a"

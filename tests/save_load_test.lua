@@ -26,9 +26,9 @@ function PreloadGenEnd(path) shown.path = path end
 
 -- Level counts from object data; base skills need hero level 1 + 2 (n - 1) per level, one skill point per hero level.
 local MAX_LEVELS = {
-	A012 = 3, A00V = 3, A013 = 3, A00T = 3, A01R = 3, A017 = 3, A01I = 5, A01J = 4, A01K = 3, A016 = 5, A01O = 4, A01P = 3,
-	A009 = 5, A008 = 4, A00Q = 3, A01B = 5, A01D = 4, A01E = 3, A00R = 4, A01H = 5, A00W = 3, A01M = 5, A01G = 5, A018 = 3,
-	A01N = 5, A01L = 4, A01F = 3, A01C = 5, A019 = 4, A01A = 3, A015 = 4, A00S = 3, AOwk = 3,
+	A012 = 5, A00V = 5, A013 = 5, A00T = 5, A01R = 5, A017 = 5, A01I = 5, A01J = 5, A01K = 5, A016 = 5, A01O = 5, A01P = 5,
+	A009 = 5, A008 = 5, A00Q = 5, A01B = 5, A01D = 5, A01E = 5, A00R = 5, A01H = 5, A00W = 5, A01M = 5, A01G = 5, A018 = 5,
+	A01N = 5, A01L = 5, A01F = 5, A01C = 5, A019 = 5, A01A = 5, A015 = 5, A00S = 5, A05T = 5,
 	A005 = 5, A006 = 5, A02Z = 5, A02U = 5, A000 = 5, A001 = 5, A01S = 5, A003 = 5,
 }
 local units, items = {}, {}
@@ -230,9 +230,21 @@ assert(levels(loadOk(V2_BERSERK), BERSERK) == "321", "literal v2 code still load
 local WARLOCK = {"A01I", "A01J", "A01K"}
 local warlock = newHero("H00J", 20, 9000)
 Professions.grantSkills(warlock)
-warlock.abilities.A01J, warlock.abilities.A01K = 3, 3
+warlock.abilities.A01J, warlock.abilities.A01K = 3, 5
 local warlockLoaded = loadOk(save())
-assert(warlockLoaded.type == FourCC("H00J") and levels(warlockLoaded, WARLOCK) == "133", "Warlock levels: " .. levels(warlockLoaded, WARLOCK))
+assert(warlockLoaded.type == FourCC("H00J") and levels(warlockLoaded, WARLOCK) == "135", "Warlock levels: " .. levels(warlockLoaded, WARLOCK))
+
+local reader = newHero("H00J", 30, 20000)
+Professions.grantSkills(reader)
+reader.abilities.A01I, reader.abilities.A01J, reader.abilities.A01K = 5, 5, 4
+reader.slots[0] = CreateItem(FourCC("I037"), 0, 0)
+reader.slots[1] = CreateItem(FourCC("I038"), 0, 0)
+reader.slots[1].charges = 2
+bags[3] = CreateItem(FourCC("I02Y"), 0, 0)
+bags[4] = CreateItem(FourCC("I035"), 0, 0)
+local readerLoaded = loadOk(save())
+assert(levels(readerLoaded, WARLOCK) == "554", "level 5 skills round-trip: " .. levels(readerLoaded, WARLOCK))
+assert(liveItems() == "I02Y:0,I035:0,I037:0,I038:2", "skill books round-trip: " .. liveItems())
 
 local KNIGHT = {"A009", "A008", "A00Q"}
 local knight = newHero("H00A", 10, 2500)
@@ -243,14 +255,14 @@ assert(knightValues ~= nil and knightValues[2] == 8 and knightValues[6] == 3, "K
 local knightLoaded = loadOk(SaveCodec.encode(knightValues, "Tester"))
 assert(knightLoaded.type == FourCC("H00A") and levels(knightLoaded, KNIGHT) == "132", "Knight levels: " .. levels(knightLoaded, KNIGHT))
 
-local BARD = {"A015", "A00S", "AOwk"}
+local BARD = {"A015", "A00S", "A05T"}
 local bard = newHero("H00C", 10, 2500)
 Professions.grantSkills(bard)
-bard.abilities.A015, bard.abilities.AOwk = 4, 3
+bard.abilities.A015, bard.abilities.A05T = 4, 5
 local bardValues = SaveCodec.decode(save(), "Tester")
 assert(bardValues ~= nil and bardValues[2] == 6 and bardValues[6] == 3, "Bard saves hero 6 with three skills")
 local bardLoaded = loadOk(SaveCodec.encode(bardValues, "Tester"))
-assert(bardLoaded.type == FourCC("H00C") and levels(bardLoaded, BARD) == "413", "Bard levels: " .. levels(bardLoaded, BARD))
+assert(bardLoaded.type == FourCC("H00C") and levels(bardLoaded, BARD) == "415", "Bard levels: " .. levels(bardLoaded, BARD))
 
 local ELF = {"A01S", "A003"}
 local elf = newHero("H002", 9, 4000)
@@ -278,7 +290,7 @@ local function parse(list)
 	return SaveLoad.parse(out, function(id) return MAX_LEVELS[code(id)] end)
 end
 
-assert(parse({2, 7, 17, 0, 0, 3, 3, 3, 3}) ~= nil, "every Berserk skill at its max level")
+assert(parse({2, 7, 17, 0, 0, 3, 5, 5, 5}) ~= nil, "every Berserk skill at its max level 5")
 local short = parse({2, 7, 17, 0, 0, 2, 3, 1})
 assert(short ~= nil and #short.skills == 2, "a shorter list (skills appended later) loads")
 assert(parse({2, 7, 17, 0, 0, 0}) ~= nil, "an empty skill list loads")
@@ -288,14 +300,14 @@ assert(parse({2, 3, 9, 0, 0, 2, 5, 4}) ~= nil, "9 learned levels at hero level 9
 assert(parse({2, 3, 9, 0, 0, 2, 5, 5}) == nil, "10 learned levels at hero level 9")
 assert(parse({2, 7, 10, 0, 0, 3, 3, 3, 3}) ~= nil, "no profession skill is locked by hero level")
 
-expectFail("level above max", encoded({2, 15, 20, 0, 0, 3, 1, 1, 4}))
+expectFail("level above max", encoded({2, 15, 20, 0, 0, 3, 1, 1, 6}))
 expectFail("count above the hero's list", encoded({2, 7, 17, 0, 0, 4, 1, 1, 1, 1}))
 expectFail("base level needs a higher hero level", encoded({2, 3, 4, 0, 0, 2, 3, 0}))
 expectFail("base levels above skill points", encoded({2, 3, 5, 0, 0, 2, 3, 3}))
 expectFail("base level above max", encoded({2, 3, 125, 0, 0, 2, 6, 0}))
-expectFail("stock Wind Walk above its 3 levels", encoded({2, 6, 10, 0, 0, 3, 1, 1, 4}))
+expectFail("Wind Walk above its 5 levels", encoded({2, 6, 10, 0, 0, 3, 1, 1, 6}))
 assert(expectFail("unknown version", encoded({3, 7, 17, 0, 0, 0})):find("another map version"), "version message")
-assert(expectFail("bad skills", encoded({2, 15, 20, 0, 0, 3, 1, 1, 4})):find("invalid skill levels"), "skill message")
+assert(expectFail("bad skills", encoded({2, 15, 20, 0, 0, 3, 1, 1, 6})):find("invalid skill levels"), "skill message")
 expectFail("tampered", V2_BERSERK:sub(1, -2) .. (V2_BERSERK:sub(-1) == "a" and "b" or "a"))
 expectFail("empty", "")
 p.name = "Thief"

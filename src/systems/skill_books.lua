@@ -12,6 +12,8 @@ do
 	local BOOKS = {
 		{item = "I02Y", tier = 2},
 		{item = "I035", tier = 3},
+		{item = "I037", tier = 4},
+		{item = "I038", tier = 5},
 	}
 
 	local tierOf = {}

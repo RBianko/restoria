@@ -165,7 +165,7 @@ do
 		end)
 	end
 
-	-- Every skill at once at the min level, at least the 3 levels books reach, and nothing changes on level-up.
+	-- Every skill at once at the min level, the 5 levels books reach, and nothing changes on level-up.
 	local function skillsTest(profession, case)
 		withHero(case.base, case.level, function(old)
 			give(old, profession.book)
@@ -177,7 +177,7 @@ do
 				local skill = profession.skills[i]
 				codes[i] = skill.code
 				AT_Equal(GetUnitAbilityLevel(hero, skill.id), 1, skill.code .. " at level " .. case.level)
-				AT_Check(SkillBooks.maxLevel(hero, skill.id) >= 3, skill.code .. " has " .. SkillBooks.maxLevel(hero, skill.id) .. " levels, books need 3")
+				AT_Equal(SkillBooks.maxLevel(hero, skill.id), 5, skill.code .. " levels (books reach 5)")
 			end
 			local before = abilityLevels(hero, codes)
 			SetHeroLevel(hero, case.level + 6, false)
@@ -290,8 +290,15 @@ do
 			local skills = Professions.list[i].skills
 			for j = 1, #skills do
 				for level = 0, 4 do
+					local code = skills[j].code
 					local text = BlzGetAbilityExtendedTooltip(skills[j].id, level) or ""
-					AT_Check(not text:find("Grows every", 1, true), skills[j].code .. " tooltip " .. level .. " still grows every 5 levels")
+					AT_Check(not text:find("Grows every", 1, true), code .. " tooltip " .. level .. " still grows every 5 levels")
+					AT_Check(text ~= "", code .. " has no extended tooltip at level " .. (level + 1))
+					if level < 4 then
+						AT_Check(text:find("Upgraded with Spellbooks.", 1, true) ~= nil, code .. " tooltip " .. (level + 1) .. " lacks the Spellbooks line")
+					end
+					local tip = BlzGetAbilityTooltip(skills[j].id, level) or ""
+					AT_Check(tip:find("Level " .. (level + 1) .. " of 5", 1, true) ~= nil, code .. " title " .. (level + 1) .. ": " .. tip)
 				end
 			end
 		end
@@ -300,6 +307,41 @@ do
 		local fallen = CreateUnit(P, FourCC("H000"), x, y, 0)
 		AT_Check(fallen ~= nil and IsHeroUnitId(FourCC("H000")), "restored Fallen H000 is not a hero type")
 		if fallen then RemoveUnit(fallen) end
+	end)
+
+	AT_Test("profession_skill_data_levels", function()
+		local x, y = remoteSpot()
+		local probe = CreateUnit(P, FourCC("H00C"), x, y, 0)
+		local function real(code, field, level)
+			local id = FourCC(code)
+			if GetUnitAbilityLevel(probe, id) == 0 then
+				UnitAddAbility(probe, id)
+			end
+			SetUnitAbilityLevel(probe, id, level)
+			return BlzGetAbilityRealLevelField(BlzGetUnitAbility(probe, id), ConvertAbilityRealLevelField(FourCC(field)), level - 1)
+		end
+		local function near(a, b) return math.abs(a - b) < 0.01 end
+		local bard = professionById("bard")
+		AT_Equal(bard.skills[3].code, "A05T", "Bard's third skill is the Wind Walk copy")
+		AT_Equal(GetAbilityName(FourCC("A05T")), "Wind Walk", "A05T name")
+		for level, values in ipairs({{0.1, 40, 20}, {0.4, 70, 35}, {0.7, 100, 50}, {1.0, 130, 65}, {1.3, 160, 80}}) do
+			AT_Check(near(real("A05T", "Owk2", level), values[1]), "A05T move bonus at " .. level)
+			AT_Check(near(real("A05T", "Owk3", level), values[2]), "A05T backstab at " .. level)
+			AT_Check(near(real("A05T", "ahdu", level), values[3]), "A05T hero duration at " .. level)
+		end
+		for level, heal in ipairs({150, 180, 220, 260, 300}) do
+			AT_Check(near(real("A00R", "Rej1", level), heal), "A00R heals " .. real("A00R", "Rej1", level) .. " at " .. level .. ", tooltip " .. heal)
+		end
+		for level, damage in ipairs({150, 200, 250, 300, 350}) do
+			AT_Check(near(real("A01H", "Htb1", level), damage), "A01H deals " .. real("A01H", "Htb1", level) .. " at " .. level .. ", tooltip " .. damage)
+		end
+		for level, damage in ipairs({100, 150, 200, 250, 300}) do
+			AT_Check(near(real("A01J", "Htb1", level), damage), "A01J deals " .. real("A01J", "Htb1", level) .. " at " .. level)
+		end
+		for level, armor in ipairs({5, 7, 9, 12, 15}) do
+			AT_Check(near(real("A008", "Had1", level), armor), "A008 armor at " .. level)
+		end
+		RemoveUnit(probe)
 	end)
 
 	AT_Test("profession_enchantress_a016_cast", function()

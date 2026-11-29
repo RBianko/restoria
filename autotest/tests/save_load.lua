@@ -114,6 +114,23 @@ do
 		AT_Equal(udg_PetShow[1], 1, "pet shown")
 	end)
 
+	AT_Test("save_load_v2_level5_and_books", function()
+		local hero = newPlayerHero("H00J", 30)
+		readBook(hero, "I02Y", "A01J")
+		readBook(hero, "I035", "A01J")
+		readBook(hero, "I037", "A01J")
+		readBook(hero, "I038", "A01J")
+		AT_Equal(levelsOf(hero, WARLOCK), "151", "A01J read to level 5")
+		give(hero, "I037")
+		give(hero, "I038")
+		local values = SaveCodec.decode(save(), GetPlayerName(P))
+		AT_Equal(values[8], 5, "saved A01J level")
+		local loaded = load(SaveCodec.encode(values, GetPlayerName(P)))
+		AT_Equal(levelsOf(loaded, WARLOCK), "151", "loaded level 5")
+		AT_Equal(boundOnGround(gg_rct_LoadingAreaRed, "I037"), 1, "book IV saved")
+		AT_Equal(boundOnGround(gg_rct_LoadingAreaRed, "I038"), 1, "book V saved")
+	end)
+
 	AT_Test("save_load_v2_base_skills", function()
 		local elf = newPlayerHero("H002", 9)
 		for _ = 1, 3 do
@@ -165,9 +182,9 @@ do
 	AT_Test("save_load_v2_limits", function()
 		newPlayerHero("H00J", 20)
 		local number = SaveCodec.decode(save(), GetPlayerName(P))[2]
-		local loaded = load(SaveCodec.encode(withSlots({2, number, 20, 0, 0, 3, 5, 4, 3}), GetPlayerName(P)))
-		AT_Equal(levelsOf(loaded, WARLOCK), "543", "every skill at its max level")
-		expectFail("A01K above its 3 levels", withSlots({2, number, 20, 0, 0, 3, 1, 1, 4}))
+		local loaded = load(SaveCodec.encode(withSlots({2, number, 20, 0, 0, 3, 5, 5, 5}), GetPlayerName(P)))
+		AT_Equal(levelsOf(loaded, WARLOCK), "555", "every skill at its max level 5")
+		expectFail("A01K above its 5 levels", withSlots({2, number, 20, 0, 0, 3, 1, 1, 6}))
 		expectFail("count above the skill list", withSlots({2, number, 20, 0, 0, 4, 1, 1, 1, 1}))
 		newPlayerHero("H00B", 10)
 		local berserkNumber = SaveCodec.decode(save(), GetPlayerName(P))[2]

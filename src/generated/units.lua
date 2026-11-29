@@ -941,6 +941,8 @@ function CreateNeutralPassiveBuildings()
 	SetUnitColor(gg_unit_n00R_0776, ConvertPlayerColor(8))
 	gg_unit_n00S_0777 = CreateUnit(p, FourCC("n00S"), -1344.0, 4288.0, 270.000)
 	SetUnitColor(gg_unit_n00S_0777, ConvertPlayerColor(11))
+	u = CreateUnit(p, FourCC("n01B"), -18240.0, -9344.0, 270.000)
+	SetUnitColor(u, ConvertPlayerColor(0))
 end
 
 function CreateNeutralPassive()

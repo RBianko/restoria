@@ -88,15 +88,16 @@ Validation, all at load:
 | mage | 1 | H002 Elf | H00H Mage | I00V | `h006` Mentor of the Magical Arts (-1071, 5015; rect 109) | 10 | A01M Fire Magic, A01G Ice Magic, A018 Regeneration of Magic |
 | archer | 1 | H00K Elfie | H00I Archer | I00U | `h02H` Mentor of the Archery (-2076, 4438; rect 106) | 10 | A01N Arrow Fan, A01L Archery, A01F Spiked Net |
 | cursed | 1 | H00K Elfie | H00L Cursed | I00Y | `h01R` Necromancer Ker'Sul (3923, -12433; rect 107) | 10 | A01C Death Scream, A019 Scream of Terror, A01A Obsession |
-| bard | 1 | H00K Elfie | H00C Bard | I00W | `h02E` Sentinels (809, 489; inside rect 105) | 10 | A015 Hiking Aura, A00S Cleansing Intelligence, `AOwk` Wind Walk (stock, 3 levels) |
+| bard | 1 | H00K Elfie | H00C Bard | I00W | `h02E` Sentinels (809, 489; inside rect 105) | 10 | A015 Hiking Aura, A00S Cleansing Intelligence, A05T Wind Walk (5-level copy of stock `AOwk`) |
 
 Rows and each `skills` list are append only: save v2 stores skill levels in this order. `mentor` is the unit type of
 the mentor (the preplaced units have no `gg_unit_*` globals, and `src/generated/` stays machine output), found at init
 by enumeration; `Professions.mentorOf(profession)` returns the unit. Several rows may share a mentor (the first one
 whose checks pass wins). The 2026-11-29 rows took the mentor placed inside (or within 150 of) the legacy `Proff1_*`
 trigger rect; `h01S` Mentor of the Unholy One is not placed on the map, so Cursed uses `h01R` (inside rect 107). Bard
-(2026-11-29, second round) uses `h02E` (inside rect 105) and the stock Blademaster Wind Walk `AOwk` as its third skill
-(owner: default wind walk for now; 3 levels, so books 4/5 need a 5-level copy, `backlog.md`). Other mentor units on the
+(2026-11-29, second round) uses `h02E` (inside rect 105); its third skill was the stock Blademaster Wind Walk `AOwk`
+(owner: default wind walk for now) and is now `A05T`, a 5-level copy (stock values for levels 1-3, extrapolated 4-5) in
+the same position of the skills list (save v2 stores levels by position; Bard was never released with `AOwk`). Other mentor units on the
 map: `uktg` Necromancers.
 
 ### Hero gallery
@@ -148,7 +149,8 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
 - Other API: `Professions.of(heroTypeId)` (profession of a hero type or nil), `Professions.list`, `Professions.baseList`,
   `Professions.message(reason, profession)`,
   `Professions.skillLevels(hero)` (current skill levels in row order, 0 = not held; nil for a base hero).
-- Skills grow only through skill books (`SkillBooks`, `systems/game_systems.md`, "Skill books").
+- Skills grow only through skill books (`SkillBooks`, `systems/game_systems.md`, "Skill books"), up to level 5; every
+  profession skill has 5 data levels, the numbers per level are in `../skill_levels.md`.
 - Other API: `Professions.MENTOR_RANGE`, `Professions.mentorOf(profession)`, `Professions.byMentor(list)` (rows grouped by
   mentor in table order), `Professions.verify(list, baseList, exists)`, `Professions.verifyInGame(list, baseList)`.
 - Tests: `tests/professions_test.lua` (each compile and verify rule, choice, requirement split, swap order with stubbed
