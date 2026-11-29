@@ -4,8 +4,8 @@
 
 In-game measurement of time to kill, time to die, heal output and boss fights, built only into the autotest build (never into `map/war3map.lua`).
 
-Run (Windows, game installed; same device rules as the autotests, ~15 min, do not touch the PC):
-1. `python tools/autotest.py prepare --bench` (`--only bench_pads` or `--only bench_bosses` for one half).
+Run (Windows, game installed; same device rules as the autotests, ~7 min per run, do not touch the PC):
+1. `python tools/autotest.py prepare --bench --players N` (`--only bench_pads` or `--only bench_bosses` for one half). `--players` makes `Difficulty.players()` return N from map init on (hostile damage, creep HP on the pads, boss HP); without it the build plays as the 1 real user. `--boss-hp X` and `--hostile-damage Y` replace the Difficulty factors of that player count for a what-if run.
 2. wc3-forge `map_open .autotest/map`, `map_save_as .autotest/restoria_autotest.w3x`, `map_open map/`.
 3. `python -u tools/autotest.py run --timeout 2400`. Rows land in `.autotest/bench_results.csv` (all rows, kind first) and `.autotest/bench_<kind>.csv` with headers (`loadout`, `ttk`, `ttd`, `heal`, `boss`, `bossseries`, `bosscasts`, `skill`, `pad`).
 
@@ -14,9 +14,9 @@ How it works:
 - Pads: up to 32 spots in the empty areas of `BenchData.AREAS`, kept when walkable, treeless and with no unit within 1600; fights run in parallel, one per pad.
 - Heroes: Player 0 units at the scenario level (XP suspended), base skills learned with skill points, profession skills at `BenchData.professionSkillLevel`, items from `BenchData.LOADOUTS` added through the `Items` dispatcher while the hero stands in as `udg_HeroPlayer[1]` (level and slot rules, item sets); `Stats.get` is wrapped the same way, so spell/heal power apply as for the player's hero.
 - Rotation: every 0.1 s cast each allowed skill that is off cooldown with mana (by order id on the target, the hero or the healed ally), else attack. Casts are counted on spell effect; the test fails if an eligible skill was never cast.
-- Scenarios: `bench_pads` (TTK with skills and auto only vs the zone creep of each level, TTD vs 1 and 3 creeps with the hero unable to attack, Knight also with its defensive skills, heal output on a damaged Knight), `bench_bosses` (each `Boss.define` boss at home vs tank Knight + Berserk + Enchantress at the boss level; other Neutral Hostile units within 1800 of the boss and in its arena are removed first).
+- Scenarios: `bench_pads` (TTK with skills and auto only vs the zone creep of each level, the creep standing at the hero's attack range so ranged heroes open first, TTD vs 1 and 3 creeps with the hero unable to attack, Knight also with its defensive skills, heal output on a damaged Knight), `bench_bosses` (each `Boss.define` boss at home vs the parties of `BenchData.PARTIES[players]` one after another, at the boss level: three solo heroes for 1 player, tank Knight + Berserk + Enchantress for 3; other Neutral Hostile units within 1800 of the boss and in its arena are removed first; `BenchData.FOCUS` names the add the damage dealers kill first, e.g. Noaru's bird, while a party's tank stays on the boss). Owner 2026-11-30: the boss rows are not a balance reference (the bots cast on cooldown and ignore phases); balance by `--only bench_pads` for 3 players, the player count the map is designed around (3 to 7), and tune bosses after play tests.
 - Damage and heal events carry no ability id, so a hero's non-attack damage and scripted heals go to its last cast skill (set on `SPELL_CAST`; a DoT tick after another cast is misattributed); `other_dmg` is creep life lost outside damage events (negative = creep regeneration). Heal HPS comes from the patient's life inflow minus its measured regeneration, so object-data heals count too.
-- `BenchData.KNOWN_UNCASTABLE` (A01M, A00R) are logged with zero casts instead of failing the bench. `bench_map` prints a whole-map pad survey (`MAP <y> <letters>`: P usable, w unwalkable, t trees, u units) for choosing `BenchData.AREAS`.
+- `BenchData.KNOWN_UNCASTABLE` (empty now) lists skills logged with zero casts instead of failing the bench. `bench_map` prints a whole-map pad survey (`MAP <y> <letters>`: P usable, w unwalkable, t trees, u units) for choosing `BenchData.AREAS`.
 
 ## `tools/objedit.py`: object data editor
 

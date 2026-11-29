@@ -60,6 +60,11 @@ def selection_header(args):
         if not args.bench:
             sys.exit("--players needs --bench")
         lines.append(f"AT_Players = {args.players}")
+    for flag, name in ((args.boss_hp, "AT_BossHp"), (args.hostile_damage, "AT_HostileDamage")):
+        if flag:
+            if not args.bench:
+                sys.exit("--boss-hp and --hostile-damage need --bench")
+            lines.append(f"{name} = {flag}")
     return "".join(line + "\n" for line in lines)
 
 
@@ -67,7 +72,7 @@ def selection_header(args):
 BENCH_ORDERS = {
     "AHtb": ("thunderbolt", "enemy"), "ANab": ("acidbomb", "enemy"), "AOcl": ("chainlightning", "enemy"),
     "ACdc": ("deathcoil", "enemy"), "Acri": ("cripple", "enemy"), "AEer": ("entanglingroots", "enemy"),
-    "ANso": ("soulburn", "enemy"),
+    "ANso": ("soulburn", "enemy"), "AEsh": ("shadowstrike", "enemy"),
     "Acht": ("howlofterror", "self"), "ANht": ("howlofterror", "self"), "Absk": ("berserk", "self"),
     "Aroa": ("roar", "self"), "AOws": ("stomp", "self"), "AOwk": ("windwalk", "self"), "AEfk": ("fanofknives", "self"),
     "AHhb": ("holybolt", "heal"), "AOhw": ("healingwave", "heal"), "Arej": ("rejuvination", "heal"),
@@ -292,6 +297,8 @@ def main():
     prep.add_argument("--fast", action="store_true", help="skip tests marked {slow = true}")
     prep.add_argument("--bench", action="store_true", help="build the balance bench instead of the tests (run it with --timeout 2400)")
     prep.add_argument("--players", type=int, choices=range(1, 8), help="with --bench: Difficulty and boss HP as for N playing users")
+    prep.add_argument("--boss-hp", type=float, help="with --bench: what-if Difficulty boss HP factor for the benched player count")
+    prep.add_argument("--hostile-damage", type=float, help="with --bench: what-if Difficulty hostile damage factor for the benched player count")
     prep.set_defaults(func=prepare)
     p = sub.add_parser("run")
     p.add_argument("w3x", nargs="?", default=str(DEFAULT_W3X))

@@ -19,17 +19,17 @@ Design and migration plan: `ai_docs/boss_framework.md` (B1 done: Vulfern, Bernao
   PLAYING). Applied with `BlzSetUnitMaxHP` + full life whenever the boss is armed idle: at init, on reset and on respawn, so a
   fight never changes size mid-way and the next fight follows players who joined or left. Boss damage is not scaled.
   The factor (n + 1) / 2 is `Difficulty.TABLE.bossHp[n]` and n is `Difficulty.players()` (`core/difficulty.lua`, single source since 2026-11-29). Object data `uhpm` holds the one-player base. Phase thresholds are fractions (`atLife`); `atHP` still works but no boss uses it.
-- HP shares (owner decision 2026-11-29): every mechanic that used to add, remove or size HP in absolute numbers is a share of the boss's **current** max HP read at fight time (`BossShares.of(id, key)`, `bosses/shares.lua`; pure `BossShares.amount(fraction, maxLife)` rounds). Share = old number / old max HP, so the feel at the old HP is kept; per-hero terms are taken at one hero, since the boss max HP already scales with players. Adds sized this way scale with the same (n + 1) / 2 player factor. Damage dealt to players (Balar's nova, wolf damage) stays absolute. Tests: `tests/boss_test.lua` (1 and 3 players), autotests `noaru_bird_reaches_end`, `noaru_bird_killed_share`, `amatista_egg_killed_early_no_spiders`, `amatista_mark_heal_share`, `cronk_phase_wolves`.
+- HP shares (owner decision 2026-11-29): every mechanic that used to add, remove or size HP in absolute numbers is a share of the boss's **current** max HP read at fight time (`BossShares.of(id, key)`, `bosses/shares.lua`; pure `BossShares.amount(fraction, maxLife)` rounds). Boss-pool effects (heals and losses of the boss's own life, phase thresholds) use share = old number / old max HP, so they keep their proportion of the fight. Add HP (bird, cocoon, wolves; owner 2026-11-30: the first version sized them against the old max HP too, which made them 3 times thicker) uses share = old number / one-player max HP now (`BossShares.BASE_MAX_HP`), so an add has its old HP for one player and grows only with the (n + 1) / 2 player factor; per-hero terms are taken at one hero. Damage dealt to players (Balar's nova, wolf damage) stays absolute. Tests: `tests/boss_test.lua` (1 and 3 players), autotests `noaru_bird_reaches_end`, `noaru_bird_killed_share`, `amatista_egg_killed_early_no_spiders`, `amatista_mark_heal_share`, `cronk_phase_wolves`.
 
-  | Mechanic | Old | Old max HP | Share | 1 player | 3 players |
+  | Mechanic | Old | Share of | Share | 1 player | 3 players |
   |---|---|---|---|---|---|
-  | Noaru bird HP | 400 + 200 x heroes (600) | 4325 | 0.1387 | 1665 | 3329 |
+  | Noaru bird HP | 400 + 200 x heroes (600) | 12000 (now) | 0.05 | 600 | 1200 |
   | Noaru bird arrival heals the boss | 500 | 4325 | 0.1156 | 1387 | 2775 |
   | Noaru bird killed: boss loses | 150 | 4325 | 0.0347 | 416 | 832 |
   | Noaru ultimate threshold | 1000 HP | 4325 | 0.2312 (`atLife`) | 2775 | 5549 |
-  | Amatista cocoon HP | 350 + 200 x heroes (550) | 3150 | 0.1746 | 1606 | 3213 |
+  | Amatista cocoon HP | 350 + 200 x heroes (550) | 9200 (now) | 0.0598 | 550 | 1100 |
   | Amatista mark heal per attack | 150 | 3150 | 0.0476 | 438 | 876 |
-  | Cronk wolf HP (each) | 1800 | 5000 | 0.36 | 6336 | 12672 |
+  | Cronk wolf HP (each) | 1800 | 17600 (now) | 0.1023 | 1800 | 3600 |
 
   Taro'zulag's thresholds were already shares (1750 / 2515, 850 / 2515).
 
@@ -150,7 +150,7 @@ Tests: `balar_stats` (checks a passive stand-in `nfov` when Balar is dead), `bal
 Fight (`Amatista.start`, all handles owned by the fight):
 1. Start: patrol to `AmatistaEntrase`; poison every `poisonEvery`; a 0.1 s check for the center visit; the egg cycle as one `fight:run` coroutine.
 2. Egg cycle, repeated: wait `eggDelay`; pick one of `gg_rct_Amatista_spawnEgg1..4`; add `A040` Wind Walk, order `windwalk`, then `move` to the rect center every 1 s until the boss is inside the rect. After `walkTimeout` it gives up (A040 and buffs removed, `stop`) and the cycle starts over.
-3. Arrival: remove A040 + positive buffs, hold, "spell" anim, 0.15 s, `e002` Cocoon (`fight:spawn`) at the rect center with max HP and life `BossShares` `eggLife` (550 / 3150 of the boss max HP: 1606 for one player), web effect; 0.15 s, then `move` to `gg_rct_Amatista_center`.
+3. Arrival: remove A040 + positive buffs, hold, "spell" anim, 0.15 s, `e002` Cocoon (`fight:spawn`) at the rect center with max HP and life `BossShares` `eggLife` (550 / 9200 of the boss max HP: 550 for one player), web effect; 0.15 s, then `move` to `gg_rct_Amatista_center`.
 4. Hatch: `hatchDelay` after the egg (polled every 0.1 s, so a killed egg is noticed at once), then `n014`, `n015`, `n014`, `n015` (`fight:spawn`, blood effect) `spiderStep` apart while the egg lives; then the egg is killed. Egg dead (hatched or killed): web destroyed, the boss attacks the killer (if any), back to step 2. One egg at a time by construction.
 5. Center: the first time the boss stands in `Amatista_center` after laying an egg (until the next run starts): remove buff `B01A`, list living enemies in the arena, ensnare a random one. `Spells.register("A03Z")`: when the boss itself casts it, up to 3 more random enemies from that list get an `h01T` dummy (`fight:dummy`, 5 s) with `A03Z` (`Amatista.ensnareMore`).
 6. Poison (`Amatista.poison`): `h01T` dummy (`fight:spawn`) at a random living enemy in the arena, OrbVenom effect, bottle + slow effects (tracked), `A042` Immolation; after 5 s the dummy is removed and the effects destroyed.

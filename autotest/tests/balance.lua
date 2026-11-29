@@ -482,7 +482,7 @@ do
 			AT_Check(near(at("A017", "Cri3", level), -v, 0.001), "A017 bonus at " .. level)
 			AT_Check(near(at("A017", "adur", level), 8, 0.01) and near(at("A017", "acdn", level), 16, 0.01), "A017 duration/cooldown at " .. level)
 		end
-		for level, v in ipairs({0.10, 0.125, 0.15, 0.175, 0.20}) do
+		for level, v in ipairs({0.20, 0.25, 0.30, 0.35, 0.40}) do
 			AT_Check(near(at("A01L", "Cac1", level), v, 0.001), "A01L bonus at " .. level)
 		end
 		for level, v in ipairs({-3, -4, -5, -6, -7}) do

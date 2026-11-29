@@ -13,7 +13,11 @@ BenchData.ROLES = {
 BenchData.TTK_ROLES = {"knight", "berserk", "warlock", "mage", "archer"}
 BenchData.TTD_ROLES = {"knight", "berserk", "warlock", "mage", "enchantress", "archer"}
 BenchData.HEAL_ROLES = {"enchantress", "druid"}
-BenchData.PARTY = {tank = "knight", dps = "berserk", healer = "enchantress"}
+-- Boss parties by player count, fought one after another; slots are tank, dps, healer.
+BenchData.PARTIES = {
+	[1] = {{"knight"}, {"berserk"}, {"mage"}},
+	[3] = {{"knight", "berserk", "enchantress"}},
+}
 
 -- One zone per level with the strongest creep of that zone a hero of the level fights.
 BenchData.ZONES = {
@@ -26,8 +30,15 @@ BenchData.ZONES = {
 	{level = 42, zone = "Frozen Valley", creep = "n01A"},
 }
 
--- Rejuvenation copies the engine refuses to cast by order (known); their zero casts are logged, not failed.
-BenchData.KNOWN_UNCASTABLE = {A01M = true, A00R = true}
+-- Adds the damage dealers kill first, as players would; the tank of a party stays on the boss.
+BenchData.FOCUS = {
+	noaru = function(def)
+		return def.fight and def.fight.bird
+	end,
+}
+
+-- Skills the engine refuses to cast by order: their zero casts are logged, not failed.
+BenchData.KNOWN_UNCASTABLE = {}
 
 BenchData.BOSSES ={"vulfern", "bernaoz", "taro", "amatista", "noaru", "cospar", "askara", "cronk", "balar"}
 

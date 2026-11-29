@@ -522,9 +522,9 @@ check(Boss.maxHp(12, 0) == 6000 and Boss.maxHp(27, 2) == 18000, "no players coun
 dofile(arg[1] .. "/src/bosses/shares.lua")
 local SHARE_LEVELS = {noaru = 27, amatista = 20, cronk = 41}
 local SHARE_EXPECTED = {
-	noaru = {birdLife = {1665, 3329}, birdHeal = {1387, 2775}, birdKill = {416, 832}},
-	amatista = {eggLife = {1606, 3213}, markHeal = {438, 876}},
-	cronk = {wolfLife = {6336, 12672}},
+	noaru = {birdLife = {600, 1200}, birdHeal = {1387, 2775}, birdKill = {416, 832}},
+	amatista = {eggLife = {550, 1100}, markHeal = {438, 876}},
+	cronk = {wolfLife = {1800, 3600}},
 }
 for id, keys in pairs(SHARE_EXPECTED) do
 	for key, values in pairs(keys) do
@@ -533,7 +533,10 @@ for id, keys in pairs(SHARE_EXPECTED) do
 		check(BossShares.amount(fraction, Boss.maxHp(SHARE_LEVELS[id], 3)) == values[2], id .. "." .. key .. " for 3 players: " .. BossShares.amount(fraction, Boss.maxHp(SHARE_LEVELS[id], 3)))
 	end
 end
-check(BossShares.amount(BossShares.noaru.birdHeal, BossShares.OLD_MAX_HP.noaru) == 500 and BossShares.amount(BossShares.cronk.wolfLife, 5000) == 1800, "old max HP gives the old numbers")
+check(BossShares.amount(BossShares.noaru.birdHeal, BossShares.OLD_MAX_HP.noaru) == 500 and BossShares.amount(BossShares.amatista.markHeal, 3150) == 150, "old max HP gives the old boss-pool numbers")
+for id, level in pairs(SHARE_LEVELS) do
+	check(BossShares.BASE_MAX_HP[id] == Boss.baseHp(level), id .. ": add HP is taken against the one-player boss HP")
+end
 
 check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", level = 2.5}), "fractional level rejected")
 check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", level = 0}), "level 0 rejected")

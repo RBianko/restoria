@@ -231,7 +231,7 @@ A013, A012, A00V, A017, A01L, A018, A01P, A019, A01A, A015, A00S. Profession ski
 ### Profession skill formulas (balance, owner decision 2026-11-29)
 Every damage or heal profession skill is scripted: `amount = (flat + k x stat) x (1 + spellPower)` for damage and
 `(flat + k x stat)` passed to `Heal.apply` (which adds `x (1 + healPower)`) for heals. Rows live in `SkillScaling.ROWS`
-(`heroes/skill_scaling.lua`, numbers from the balance proposal `proposal_skills.csv`), handlers by shape in
+(`heroes/skill_scaling.lua`, numbers from the balance proposal `proposal_skills.csv`; the 12 caster and Archer damage rows are the proposal x 1.5 since the 2026-11-30 bench, flat rounded to 5 and k to 0.05), handlers by shape in
 `heroes/spells/profession_skills.lua`. Stat = the caster's STR/AGI/INT with bonuses, read at cast (DoT/HoT amounts are
 snapshot at cast). The stock damage/heal field of each ability is 0 (`objedit`), so only the script deals or heals; the stock
 stun, slow, root, missile and buff visuals stay. Tooltips (`aub1`) show the formula, e.g. "deals 35 + 0.75 x INT damage".
@@ -239,19 +239,19 @@ stun, slow, root, missile and buff visuals stay. Tooltips (`aub1`) show the form
 | Skill | Hero | Shape | Kind | Stat | L1 | L3 | L5 | CD | Stock field zeroed |
 |---|---|---|---|---|---|---|---|---|---|
 | A009 Shield Strike | Knight | nuke, stun 0.5/0.75/1/1.25/1.5 s | physical | STR | 50 + 1.15 | 85 + 1.4 | 120 + 1.45 | 10 | Htb1 |
-| A01J Magic of Darkness | Warlock | nuke, stun 1/1/1.25/1.25/1.5 s | elemental | INT | 40 + 0.85 | 70 + 1.0 | 95 + 1.05 | 12 | Htb1 |
-| A01K Deception of Death | Warlock | enemy nuke + caster heal of half the base (no spell power, heal power applies) | elemental | INT | 45 + 0.95 | 80 + 1.15 | 115 + 1.2 | 12 | Udc1 |
-| A01I Curse | Warlock | DoT 3 s, 3 ticks; stock slow | elemental | INT | 35 + 0.75 | 65 + 0.9 | 90 + 1.0 | 8 | Nab4 |
-| A00T Lightning Strike | Shaman | nuke | elemental | INT | 35 + 0.75 | 65 + 0.9 | 90 + 1.0 | 7 | (Ocl1 was 0) |
-| A01H Storm Magic | Druid | nuke, stun 1/1/1.5/1.5/1.5 s (owner) | elemental | INT | 30 + 0.65 | 55 + 0.8 | 80 + 0.9 | 9 | Htb1 |
-| A00W Magic of the Forest | Druid | DoT 5 s, 5 ticks | elemental | INT | 55 + 1.2 | 100 + 1.5 | 150 + 1.65 | 15 | Nab4 |
-| A01M Fire Magic | Mage | DoT 3 s, 3 ticks; Shadow Strike base (`AEsh`, order `shadowstrike`, fire missile, B00K fire buff), no slow | elemental | INT | 45 + 1.0 | 85 + 1.2 | 120 + 1.3 | 8 | Esh1..Esh5 |
-| A01G Ice Magic | Mage | nuke; stock slow | elemental | INT | 40 + 0.9 | 75 + 1.05 | 105 + 1.15 | 8 | Nab4 |
-| A01F Spiked Net | Archer | DoT 1.5 s, 3 ticks; stock root | physical | AGI | 45 + 1.15 | 85 + 1.45 | 120 + 1.65 | 12 | Eer1 |
-| A01N Arrow Fan | Archer | AoE per target, nearest 3/4/5/6/7 enemies in the ability's area | physical | AGI | 20 + 0.45 | 35 + 0.6 | 50 + 0.65 | 7 | Efk1 |
+| A01J Magic of Darkness | Warlock | nuke, stun 1/1/1.25/1.25/1.5 s | elemental | INT | 60 + 1.3 | 105 + 1.5 | 145 + 1.6 | 12 | Htb1 |
+| A01K Deception of Death | Warlock | enemy nuke + caster heal of half the base (no spell power, heal power applies) | elemental | INT | 70 + 1.45 | 120 + 1.75 | 175 + 1.8 | 12 | Udc1 |
+| A01I Curse | Warlock | DoT 3 s, 3 ticks; stock slow | elemental | INT | 55 + 1.15 | 100 + 1.35 | 135 + 1.5 | 8 | Nab4 |
+| A00T Lightning Strike | Shaman | nuke | elemental | INT | 55 + 1.15 | 100 + 1.35 | 135 + 1.5 | 7 | (Ocl1 was 0) |
+| A01H Storm Magic | Druid | nuke, stun 1/1/1.5/1.5/1.5 s (owner) | elemental | INT | 45 + 1 | 85 + 1.2 | 120 + 1.35 | 9 | Htb1 |
+| A00W Magic of the Forest | Druid | DoT 5 s, 5 ticks | elemental | INT | 85 + 1.8 | 150 + 2.25 | 225 + 2.5 | 15 | Nab4 |
+| A01M Fire Magic | Mage | DoT 3 s, 3 ticks; Shadow Strike base (`AEsh`, order `shadowstrike`, fire missile, B00K fire buff), no slow | elemental | INT | 70 + 1.5 | 130 + 1.8 | 180 + 1.95 | 8 | Esh1..Esh5 |
+| A01G Ice Magic | Mage | nuke; stock slow | elemental | INT | 60 + 1.35 | 115 + 1.6 | 160 + 1.75 | 8 | Nab4 |
+| A01F Spiked Net | Archer | DoT 1.5 s, 3 ticks; stock root | physical | AGI | 70 + 1.75 | 130 + 2.2 | 180 + 2.5 | 12 | Eer1 |
+| A01N Arrow Fan | Archer | AoE per target, nearest 3/4/5/6/7 enemies in the ability's area | physical | AGI | 30 + 0.7 | 55 + 0.9 | 75 + 1 | 7 | Efk1 |
 | A01D Battle Fury | Battle Druid | AoE per target in the ability's area; stock stun 1 s | physical | STR | 35 + 0.7 | 70 + 0.85 | 100 + 0.85 | 15 | Wrs1 |
-| A01C Death Scream | Cursed | AoE per target in the ability's area | elemental | INT | 25 + 0.55 | 50 + 0.65 | 70 + 0.7 | 10 | Efk1 |
-| A05T Wind Walk | Bard | backstab: first attack started under `BOwk` gets a bonus hit | physical | INT | 40 + 0.95 | 75 + 1.15 | 105 + 1.25 | 8 | Owk3 |
+| A01C Death Scream | Cursed | AoE per target in the ability's area | elemental | INT | 40 + 0.85 | 75 + 1 | 105 + 1.05 | 10 | Efk1 |
+| A05T Wind Walk | Bard | backstab: first attack started under `BOwk` gets a bonus hit | physical | INT | 60 + 1.45 | 115 + 1.75 | 160 + 1.9 | 8 | Owk3 |
 | A016 Magic of Light | Enchantress | heal (enemy undead targets: nothing) | heal | INT | 45 + 0.95 | 80 + 1.15 | 110 + 1.25 | 5 | (Hhb1 was 0) |
 | A01O Stream of Light | Enchantress | chain heal, total split 1 : 1.2 : 1.44 over the target and the 2 nearest injured allies (ability area) | heal | INT | 85 + 1.95 | 160 + 2.3 | 225 + 2.45 | 10 | Ocl1 |
 | A00R Regeneration | Druid | HoT 7 s, 7 ticks; Inner Fire base (`Ainf`, order `innerfire`, ally or self) | heal | INT | 90 + 1.9 | 155 + 2.3 | 225 + 2.45 | 12 | Inf1, Inf2, Inf4 |
@@ -272,7 +272,7 @@ Passives and buffs (same decision):
 - A01B Druid Armour: 25 % (`HeroPassives.BLOCK_CHANCE`) of attacks on the druid lose `5/7.5/10/12.5/15 + 0.1 x STR`, never
   below 3 (`Damage.onBefore`); the stock Hardened Skin fields Ssk1/Ssk3 are 0.
 - Object data only: A012 Rage Strike crit x1.5/1.75/2/2.25/2.5 at 20 % (Ocr2; flat Ocr3 0), A017 Inspiration +10..18 %
-  damage taken by the target for 8 s, CD 16, A01L Archery +10/12.5/15/17.5/20 %, A00V Weakening Scream −3..−7 armor.
+  damage taken by the target for 8 s, CD 16, A01L Archery +20/25/30/35/40 % (back to the pre-balance values on 2026-11-30: the Archer's attack killed a zone creep in 7 to 13 s for 3 players and lost to it at level 42), A00V Weakening Scream −3..−7 armor.
 - Tests: `tests/skill_scaling_test.lua` (rows against the proposal, spell power stacking, chain shares, passive formulas);
   autotests `balance_skill_<code>` (each skill at level 3 on a dummy: formula amount, hit count, damage kind, no stock hit or
   heal), `balance_skill_spell_power`, `balance_skill_A05T_backstab`, `balance_aoe_only_enemies`, `balance_arrow_fan_target_cap`,

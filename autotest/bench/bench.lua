@@ -1,5 +1,23 @@
 -- Balance bench, appended only to `tools/autotest.py prepare --bench` builds. Rows go to the result file as BENCH,... lines.
 Bench = {}
+AT_Players = AT_Players or nil
+
+-- `prepare --bench --players N`: Difficulty and boss HP see N playing users from map init on.
+if AT_Players then
+	Difficulty.players = function()
+		return AT_Players
+	end
+end
+
+-- `prepare --bench --boss-hp X --hostile-damage Y`: what-if Difficulty factors for the benched player count.
+AT_BossHp = AT_BossHp or nil
+AT_HostileDamage = AT_HostileDamage or nil
+if AT_BossHp then
+	Difficulty.TABLE.bossHp[AT_Players or 1] = AT_BossHp
+end
+if AT_HostileDamage then
+	Difficulty.TABLE.hostileDamage[AT_Players or 1] = AT_HostileDamage
+end
 
 do
 	local P = Player(0)
@@ -201,8 +219,11 @@ do
 		local skills = {}
 		for i = 1, #list do
 			local data = BenchSkills[list[i].code] or {kind = "unknown"}
+			local row = SkillScaling.row(list[i].code)
+			-- Scripted heals on a buff base (Inner Fire HoTs) go to the wounded ally, not to the caster.
+			local kind = row and row.kind == "heal" and data.kind == "buff" and "heal" or data.kind
 			skills[i] = {
-				code = list[i].code, id = list[i].id, kind = data.kind, level = GetUnitAbilityLevel(u, list[i].id),
+				code = list[i].code, id = list[i].id, kind = kind, level = GetUnitAbilityLevel(u, list[i].id),
 				orderId = data.order and OrderId(data.order) or 0,
 			}
 		end
@@ -301,6 +322,9 @@ do
 
 	local function spawnCreep(code, x, y, facing)
 		local c = CreateUnit(AGGRO, FourCC(code), x, y, facing)
+		local hp = Difficulty.creepMaxHp(BlzGetUnitMaxHP(c), Difficulty.current())
+		BlzSetUnitMaxHP(c, hp)
+		SetWidgetLife(c, hp)
 		UnitAddSleepPerm(c, false)
 		UnitWakeUp(c)
 		SetUnitAcquireRange(c, 500)
@@ -382,8 +406,9 @@ do
 				end
 			end
 		end
-		if attackable(target) and current ~= orderAttack then
+		if attackable(target) and (current ~= orderAttack or rec.attacking ~= target) then
 			IssueTargetOrderById(u, orderAttack, target)
+			rec.attacking = target
 		end
 	end
 
@@ -514,7 +539,9 @@ do
 
 	local function ttk(pad, roleId, zone, mode)
 		local rec = Bench.makeHero(roleId, zone.level, pad.x - 100, pad.y, 0)
-		local creep = spawnCreep(zone.creep, pad.x + 100, pad.y, 180)
+		-- A ranged hero opens from its attack range, as a player would.
+		local reach = math.max(200, math.min(BlzGetUnitWeaponRealField(rec.unit, UNIT_WEAPON_RF_ATTACK_RANGE, 0), 700) - 50)
+		local creep = spawnCreep(zone.creep, pad.x - 100 + reach, pad.y, 180)
 		rec.enemy = creep
 		local creepMax = GetUnitState(creep, UNIT_STATE_MAX_LIFE)
 		local heroMax = GetUnitState(rec.unit, UNIT_STATE_MAX_LIFE)
@@ -538,7 +565,7 @@ do
 		local heroLeft = UnitAlive(rec.unit) and GetWidgetLife(rec.unit) or 0
 		log("ttk", roleId, zone.level, rec.code, zone.creep, mode, outcome, fmt(t), int(creepMax), int(rec.auto), int(skillDamage),
 			int(creepMax - creepLeft - rec.auto - skillDamage), int(rec.mana), int(100 * (heroMax - heroLeft) / heroMax),
-			skillSummary(rec, rec.spell))
+			skillSummary(rec, rec.spell), int(reach))
 		removeHero(rec)
 		RemoveUnit(creep)
 	end
@@ -668,26 +695,27 @@ do
 		return math.floor(100 * GetWidgetLife(u) / GetUnitState(u, UNIT_STATE_MAX_LIFE) + 0.5)
 	end
 
-	local function boss(pad, id)
+	-- Party slots are tank, dps, healer; a shorter party fills them from the left (a solo hero is the "tank").
+	local function boss(pad, id, roles)
 		local def = Boss.get(id)
 		if def.state == Boss.DEAD then
 			Boss.respawn(id)
 		end
 		local bossUnit = def.unit
 		local level = GetUnitLevel(bossUnit)
-		local roles = BenchData.PARTY
-		local party = {
-			Bench.makeHero(roles.tank, level, pad.x - 200, pad.y, 0),
-			Bench.makeHero(roles.dps, level, pad.x, pad.y + 200, 0),
-			Bench.makeHero(roles.healer, level, pad.x + 200, pad.y, 0),
-		}
+		local size = #roles
+		local partyName = table.concat(roles, "+")
+		local party = {}
+		for i = 1, size do
+			party[i] = Bench.makeHero(roles[i], level, pad.x - 400 + 200 * i, pad.y, 0)
+		end
 		local tank, dps, healer = party[1], party[2], party[3]
 		local regen = {}
-		for i = 1, 3 do
+		for i = 1, size do
 			SetWidgetLife(party[i].unit, 0.5 * GetUnitState(party[i].unit, UNIT_STATE_MAX_LIFE))
 		end
 		sleep(3)
-		for i = 1, 3 do
+		for i = 1, size do
 			local u = party[i].unit
 			regen[i] = (GetWidgetLife(u) - 0.5 * GetUnitState(u, UNIT_STATE_MAX_LIFE)) / 3
 			SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_MAX_LIFE))
@@ -696,21 +724,19 @@ do
 		end
 		local cleared = clearAround(def)
 		local x, y = GetUnitX(bossUnit), GetUnitY(bossUnit)
+		local spots = {{120, 0}, {250, 150}, {300, -150}}
 		if def.arenaRect then
 			x, y = GetRectCenterX(def.arenaRect), GetRectCenterY(def.arenaRect)
-			SetUnitPosition(tank.unit, x, y)
-			SetUnitPosition(dps.unit, x + 100, y + 100)
-			SetUnitPosition(healer.unit, x - 300, y)
-		else
-			SetUnitPosition(tank.unit, x + 120, y)
-			SetUnitPosition(dps.unit, x + 250, y + 150)
-			SetUnitPosition(healer.unit, x + 300, y - 150)
+			spots = {{0, 0}, {100, 100}, {-300, 0}}
+		end
+		for i = 1, size do
+			SetUnitPosition(party[i].unit, x + spots[i][1], y + spots[i][2])
 		end
 		local bossMax = GetUnitState(bossUnit, UNIT_STATE_MAX_LIFE)
 		local diedAt = {}
 		local lowest = function()
 			local best, bestFraction = nil, 0.92
-			for i = 1, 3 do
+			for i = 1, size do
 				local u = party[i].unit
 				if UnitAlive(u) then
 					local fraction = GetWidgetLife(u) / GetUnitState(u, UNIT_STATE_MAX_LIFE)
@@ -730,20 +756,29 @@ do
 		while AT_Now() - start < BOSS_TIMEOUT do
 			local t = AT_Now() - start
 			local target = bossTarget(bossUnit, tank.unit)
-			rotate(tank, target, tankOpts)
-			if t >= 2 then
-				rotate(dps, target, tankOpts)
+			local focus = BenchData.FOCUS[id] and BenchData.FOCUS[id](def)
+			local dpsTarget = attackable(focus) and focus or target
+			rotate(tank, size == 1 and dpsTarget or target, tankOpts)
+			if dps and t >= 2 then
+				rotate(dps, dpsTarget, tankOpts)
 			end
-			rotate(healer, target, healerOpts)
+			if healer then
+				rotate(healer, dpsTarget, healerOpts)
+			end
 			if t >= nextSample then
-				log("bossseries", id, fmt(t), lifePct(tank.unit), lifePct(dps.unit), lifePct(healer.unit), lifePct(bossUnit),
-					OrderId2String(GetUnitCurrentOrder(healer.unit)) or "-", int(distance(healer.unit, bossUnit)))
+				log("bossseries", id, partyName, fmt(t), lifePct(tank.unit), dps and lifePct(dps.unit) or "-", healer and lifePct(healer.unit) or "-",
+					lifePct(bossUnit), healer and OrderId2String(GetUnitCurrentOrder(healer.unit)) or "-",
+					healer and int(distance(healer.unit, bossUnit)) or "-")
 				nextSample = nextSample + 10
 			end
 			sleep(TICK)
-			for i = 1, 3 do
+			local dead = 0
+			for i = 1, size do
 				if diedAt[i] == nil and not UnitAlive(party[i].unit) then
 					diedAt[i] = AT_Now() - start
+				end
+				if diedAt[i] then
+					dead = dead + 1
 				end
 			end
 			if def.state == Boss.ACTIVE then
@@ -755,17 +790,18 @@ do
 			elseif started and def.state == Boss.IDLE then
 				outcome = "reset"
 				break
-			elseif diedAt[1] and diedAt[2] and diedAt[3] then
+			elseif dead == size then
 				outcome = "wipe"
 				break
 			end
 		end
 		local t = AT_Now() - start
 		local bossLeft = UnitAlive(bossUnit) and GetWidgetLife(bossUnit) or 0
-		local toBoss, taken, inflow, regenTotal = {}, 0, 0, 0
-		for i = 1, 3 do
+		local toBoss, taken, inflow, regenTotal, dealt = {0, 0, 0}, 0, 0, 0, 0
+		for i = 1, size do
 			local m = party[i]
 			toBoss[i] = m.auto + sum(m.spell)
+			dealt = dealt + toBoss[i]
 			taken = taken + m.taken
 			local left = UnitAlive(m.unit) and GetWidgetLife(m.unit) or 0
 			inflow = inflow + left - GetUnitState(m.unit, UNIT_STATE_MAX_LIFE) + m.taken
@@ -773,18 +809,30 @@ do
 		end
 		local deaths = {}
 		local names = {"tank", "dps", "healer"}
-		for i = 1, 3 do
+		for i = 1, size do
 			if diedAt[i] then
 				deaths[#deaths + 1] = names[i] .. "@" .. fmt(diedAt[i])
 			end
 		end
 		log("boss", id, level, outcome, fmt(t), int(100 * bossLeft / bossMax), int(bossMax), int(toBoss[1]), int(toBoss[2]), int(toBoss[3]),
-			fmt((toBoss[1] + toBoss[2] + toBoss[3]) / t), int(tank.taken), fmt(tank.taken / t), int(taken),
-			fmt((inflow - regenTotal) / t), int(sum(healer.healed)), #deaths > 0 and table.concat(deaths, " ") or "-", cleared, Boss.playingUsers())
-		log("bosscasts", id, "tank " .. skillSummary(tank, tank.spell), "dps " .. skillSummary(dps, dps.spell),
-			"healer " .. skillSummary(healer, healer.healed))
-		for i = 1, 3 do
+			fmt(dealt / t), int(tank.taken), fmt(tank.taken / t), int(taken),
+			fmt((inflow - regenTotal) / t), healer and int(sum(healer.healed)) or 0, #deaths > 0 and table.concat(deaths, " ") or "-", cleared,
+			Boss.playingUsers(), partyName)
+		log("bosscasts", id, partyName, "tank " .. skillSummary(tank, tank.spell), "dps " .. (dps and skillSummary(dps, dps.spell) or "-"),
+			"healer " .. (healer and skillSummary(healer, healer.healed) or "-"))
+		for i = 1, size do
 			removeHero(party[i])
+		end
+		if def.state == Boss.ACTIVE then
+			Boss.reset(id)
+		end
+	end
+
+	local function bossSeries(pad, id, parties)
+		for i = 1, #parties do
+			boss(pad, id, parties[i])
+			cleanPad(pad)
+			sleep(1)
 		end
 	end
 
@@ -853,7 +901,7 @@ do
 		orderAttack = OrderId("attack")
 		resetTotals()
 		header("loadout", "role,level,hero,item_tier,items,rejected,spell_power,heal_power,max_hp,max_mana,armor,attack,attack_cd,str,agi,int,skill_levels")
-		header("ttk", "role,level,hero,creep,mode,outcome,time,creep_hp,auto_dmg,skill_dmg,other_dmg,mana_spent,hero_hp_lost_pct,skills(dmg/casts)")
+		header("ttk", "role,level,hero,creep,mode,outcome,time,creep_hp,auto_dmg,skill_dmg,other_dmg,mana_spent,hero_hp_lost_pct,skills(dmg/casts),start_distance")
 		header("ttd", "role,level,hero,creep,creeps,defense,outcome,time,hp_lost,max_hp,armor,incoming_dps,skills(-/casts)")
 		header("heal", "role,level,hero,patient,time,hps,scripted_heal,patient_regen,mana_spent,mana_left,max_mana,skills(scripted/casts)")
 		local jobs = {}
@@ -883,14 +931,16 @@ do
 	AT_Test("bench_bosses", function()
 		orderAttack = OrderId("attack")
 		resetTotals()
-		header("boss", "boss,level,outcome,time,boss_hp_left_pct,boss_max_hp,tank_dmg,dps_dmg,healer_dmg,party_dps,tank_taken,tank_incoming_dps,party_taken,heal_hps,scripted_heal,deaths,cleared_units,players")
-		header("bossseries", "boss,t,tank_pct,dps_pct,healer_pct,boss_pct,healer_order,healer_distance")
-		header("bosscasts", "boss,tank,dps,healer")
+		header("boss", "boss,level,outcome,time,boss_hp_left_pct,boss_max_hp,tank_dmg,dps_dmg,healer_dmg,party_dps,tank_taken,tank_incoming_dps,party_taken,heal_hps,scripted_heal,deaths,cleared_units,players,party")
+		header("bossseries", "boss,party,t,tank_pct,dps_pct,healer_pct,boss_pct,healer_order,healer_distance")
+		header("bosscasts", "boss,party,tank,dps,healer")
+		local parties = BenchData.PARTIES[Difficulty.current()]
+		AT_Check(parties ~= nil, "no bench party for " .. Difficulty.current() .. " players")
 		local jobs = {}
 		for _, id in ipairs(BenchData.BOSSES) do
-			jobs[#jobs + 1] = job(boss, id)
+			jobs[#jobs + 1] = job(bossSeries, id, parties)
 		end
-		AT_Check(runJobs(jobs, BOSS_TIMEOUT + 120), "boss fights did not finish")
+		AT_Check(runJobs(jobs, (BOSS_TIMEOUT + 30) * #parties + 120), "boss fights did not finish")
 		checkCasts()
 	end)
 end
