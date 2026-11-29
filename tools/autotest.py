@@ -56,6 +56,10 @@ def selection_header(args):
         lines.append("AT_Only = {" + ", ".join(f'["{n}"] = true' for n in names) + "}")
     if args.fast:
         lines.append("AT_SkipSlow = true")
+    if args.players:
+        if not args.bench:
+            sys.exit("--players needs --bench")
+        lines.append(f"AT_Players = {args.players}")
     return "".join(line + "\n" for line in lines)
 
 
@@ -205,6 +209,21 @@ def write_bench(lines):
     print(f"bench: {len(rows)} rows -> {WORK / 'bench_results.csv'}")
 
 
+def timing_report(lines, wall):
+    times = []
+    for line in joined(lines):
+        m = re.match(r"(?:PASS|FAIL) (\S+) \((\d+\.\d) s\)", line)
+        if m:
+            times.append((float(m.group(2)), m.group(1)))
+    if not times:
+        return
+    total = sum(t for t, _ in times)
+    ratio = f", {wall:.0f} s wall (game time x{total / wall:.2f})" if wall else ""
+    print(f"timing: {len(times)} tests, {total:.0f} s game{ratio}; slowest:")
+    for t, name in sorted(times, reverse=True)[:15]:
+        print(f"  {t:6.1f}  {name}")
+
+
 def run(args):
     w3x = Path(args.w3x).resolve()
     if not w3x.exists():
@@ -221,6 +240,7 @@ def run(args):
     last_focus = 0.0
     lines = []
     shown = 0
+    begun = ended = None
     try:
         while time.time() < deadline:
             if proc.poll() is not None:
@@ -242,7 +262,10 @@ def run(args):
                 for line in lines[shown:]:
                     print(line, flush=True)
                 shown = len(lines)
+                if begun is None and any(l.startswith("BEGIN ") for l in lines):
+                    begun = now
                 if any(l.startswith("DONE ") for l in lines):
+                    ended = now
                     break
             time.sleep(1)
         else:
@@ -253,7 +276,8 @@ def run(args):
             proc.wait()
             print("game stopped")
     write_bench(lines)
-    done = [l for l in lines if l.startswith("DONE ")]
+    timing_report(lines, ended - begun if begun and ended else None)
+    done =[l for l in lines if l.startswith("DONE ")]
     if not done:
         sys.exit(2)
     ok = re.search(r"failed=0 luaerrors=0", done[-1]) is not None
@@ -265,8 +289,9 @@ def main():
     sub = parser.add_subparsers(dest="cmd", required=True)
     prep = sub.add_parser("prepare")
     prep.add_argument("--only", help="comma-separated test names (boot and pick_human always run)")
-    prep.add_argument("--fast", action="store_true", help="skip slow tests (boss respawn wait)")
+    prep.add_argument("--fast", action="store_true", help="skip tests marked {slow = true}")
     prep.add_argument("--bench", action="store_true", help="build the balance bench instead of the tests (run it with --timeout 2400)")
+    prep.add_argument("--players", type=int, choices=range(1, 8), help="with --bench: Difficulty and boss HP as for N playing users")
     prep.set_defaults(func=prepare)
     p = sub.add_parser("run")
     p.add_argument("w3x", nargs="?", default=str(DEFAULT_W3X))

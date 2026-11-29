@@ -26,18 +26,18 @@ Frozen Valley (former Ice Hills) is the 35-45 zone, so its bosses sit above Cosp
 ## [x] 1. Cospar "Bandits Lord" (Bandit Camps)
 - Keeps its Shockwave, Command Aura, Inner Fire.
 - Phase at 50 % life: calls 1 Bandit (`n00J`) and 1 Burgal (`n00K`) next to it; adds are fight-owned (removed on reset).
-- Done: `src/bosses/cospar.lua`, home `gg_rct_CosparHome`, tests `cospar_phase_adds`, `cospar_reset_clears_adds`, `cospar_respawn_240s`.
+- Done: `src/bosses/cospar.lua`, home `gg_rct_CosparHome`, tests `cospar_phase_adds`, `cospar_reset_clears_adds`, `cospar_respawn_timer`.
 
 ## [x] 2. Askara "The Demoness Supreme" (Frozen Valley)
 - Every ~12 s silences its current target for 3 s.
 - Phase at 50 % life: summons 1 shade add.
-- Done: stats via `objedit` (`ulev` 45, `uhpm` 5500, `ua1b` 145 + `ua1d` 2 x `ua1s` 9 = avg 155, `udef` 18), `src/bosses/askara.lua`, home `gg_rct_AskaraHome`; silence = `h01T` dummy casting stock `ANsi`, trimmed by script to the target and 3 s; shade = stock Eredar Warlock `nerw` (level 40 in this map; the stock Shade `ushd` has no attack). Tests `askara_stats`, `askara_silences_target`, `askara_phase_shade`, `askara_reset_clears_shade`, `askara_respawn_240s`.
+- Done: stats via `objedit` (`ulev` 45, `uhpm` 5500, `ua1b` 145 + `ua1d` 2 x `ua1s` 9 = avg 155, `udef` 18), `src/bosses/askara.lua`, home `gg_rct_AskaraHome`; silence = `h01T` dummy casting stock `ANsi`, trimmed by script to the target and 3 s; shade = stock Eredar Warlock `nerw` (level 40 in this map; the stock Shade `ushd` has no attack). Tests `askara_stats`, `askara_silences_target`, `askara_phase_shade`, `askara_reset_clears_shade`, `askara_respawn_timer`.
 
 ## [x] 3. Cronk "Hound of the Hounds" (Frozen Valley)
 - Phases at 66 % and 33 % life: 2 wolves each.
-- Done: stats via `objedit` (`ulev` 45, `uhpm` 5000, `ua1b` 130 + `ua1d` 2 x `ua1s` 9 = avg 140, `udef` 16, `ua1c` 0.8 s instead of the stock 1.0), `src/bosses/cronk.lua`, home `gg_rct_CronkHome`; stock `nsw3` has no Summoned classification, nothing to clear. Wolves = stock Dire Frost Wolf `nwwd` (plain creep, no timed life), HP raised to 1800 and base damage to 70 by script at spawn. Tests `cronk_stats`, `cronk_phase_wolves`, `cronk_reset_clears_wolves`, `cronk_respawn_240s`.
+- Done: stats via `objedit` (`ulev` 45, `uhpm` 5000, `ua1b` 130 + `ua1d` 2 x `ua1s` 9 = avg 140, `udef` 16, `ua1c` 0.8 s instead of the stock 1.0), `src/bosses/cronk.lua`, home `gg_rct_CronkHome`; stock `nsw3` has no Summoned classification, nothing to clear. Wolves = stock Dire Frost Wolf `nwwd` (plain creep, no timed life), HP raised to 1800 and base damage to 70 by script at spawn. Tests `cronk_stats`, `cronk_phase_wolves`, `cronk_reset_clears_wolves`, `cronk_respawn_timer`.
 
 ## [x] 4. Balar "Ice Berserk" (Frozen Valley)
 - Frost Nova on a nearby hero every ~15 s.
 - Phase at 30 % life: enrage, +50 % attack speed until reset or death. No adds.
-- Done: stats via `objedit` (`ulev` 45, `uhpm` 6500, `ua1b` 170 + `ua1d` 2 x `ua1s` 9 = avg 180, `udef` 22); stock abilities `Acht`, `ACce`, `ACvp` kept. `src/bosses/balar.lua`, home `gg_rct_BalarHome`; Frost Nova = `h01T` dummy casting stock `ACfn` on the target hero (else nearest hero within 800) for the visual and slow, its own damage zeroed, the boss deals 250 elemental damage on the cast; enrage = attack cooldown 1.35 -> 0.90 s plus Bloodlust hand effects, the base cooldown restored on reset, death and respawn. Tests `balar_stats`, `balar_frost_nova`, `balar_enrage_once`, `balar_reset_restores_cooldown`, `balar_respawn_240s`.
+- Done: stats via `objedit` (`ulev` 45, `uhpm` 6500, `ua1b` 170 + `ua1d` 2 x `ua1s` 9 = avg 180, `udef` 22); stock abilities `Acht`, `ACce`, `ACvp` kept. `src/bosses/balar.lua`, home `gg_rct_BalarHome`; Frost Nova = `h01T` dummy casting stock `ACfn` on the target hero (else nearest hero within 800) for the visual and slow, its own damage zeroed, the boss deals 250 elemental damage on the cast; enrage = attack cooldown 1.35 -> 0.90 s plus Bloodlust hand effects, the base cooldown restored on reset, death and respawn. Tests `balar_stats`, `balar_frost_nova`, `balar_enrage_once`, `balar_reset_restores_cooldown`, `balar_respawn_timer`.

@@ -117,7 +117,7 @@ IDB table 3: I01M 35%, I01N 35%, I02C Forest Hunter's Axe 30%, I01P 40%, I01J 75
 
 Alfa boss 1 (`ai_docs/alfa_bosses.md`). Level 35, 3675 HP, stock abilities ACsh Shockwave, ACac Command Aura, ACif Inner Fire (no script). `Boss.define` id `cospar`: home `gg_rct_CosparHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 196.71, respawn 240 s, leash 1500 / 10 s, no `loot`.
 Phase `adds` at life < 50 %: 1 `n00J` Bandit + 1 `n00K` Burgal (`fight:spawn`) 150 to the boss's left and right, ordered `851983` (attack-move) to the boss position; once per fight, removed on reset, re-armed by reset and respawn. `n000` is excluded from the creep respawn snapshot (`creep_respawn.lua`), as are the next alfa bosses `ndqp`, `nsw3`, `nfov`.
-Tests: `cospar_phase_adds`, `cospar_reset_clears_adds`, `cospar_respawn_240s` (slow; reuses the `boss_kill` death when the timer already fired).
+Tests: `cospar_phase_adds`, `cospar_reset_clears_adds`, `cospar_respawn_timer`.
 
 ## Askara (`ndqp`) - `src/bosses/askara.lua`
 
@@ -126,21 +126,21 @@ Alfa boss 2 (`ai_docs/alfa_bosses.md`). Stock `ndqp` with map overrides: level 3
 - Target: `Events.onUnit(ATTACKED)` stores the unit the bound boss attacks as `fight.target`.
 - Silence (fight `every(silenceEvery)` from the start, event `silence`): only when the target is a living hero within 900 of the boss. An `h01T` dummy (`fight:dummy`, 2 s) at the target casts stock `ANsi` Silence (0 mana, no cooldown). The engine ignores runtime duration/area fields of this ability (verified: fields read back 3.0 / 50, buff lasted 11 s), so a plain timer removes `BNsi` from other units within 500 of the cast point after 0.2 s and from the target after `silenceFor`; this timer is not fight-owned, so a reset never leaves the hero silenced longer.
 - Phase `shade` at life < 50 %: 1 `nerw` Eredar Warlock (stock demon caster, level 40 in this map; the stock Shade `ushd` has no attack) `fight:spawn` 150 in front of the boss, ordered to attack the target hero (else attack-move to the boss); once per fight, removed on reset, re-armed by reset and respawn.
-Tests: `askara_stats`, `askara_silences_target`, `askara_phase_shade`, `askara_reset_clears_shade`, `askara_respawn_240s` (slow; reuses the `boss_kill` death when the timer already fired).
+Tests: `askara_stats`, `askara_silences_target`, `askara_phase_shade`, `askara_reset_clears_shade`, `askara_respawn_timer`.
 
 ## Cronk (`nsw3`) - `src/bosses/cronk.lua`
 
 Alfa boss 3 (`ai_docs/alfa_bosses.md`). Stock `nsw3` (Greater Spirit Beast model, abilities `Afbb`, `Ambb`; no Summoned classification) with map overrides: level 41, 17600 HP (base HP, scaled by players; was 5000), damage 118 + 2d9 (avg 128, raw DPS 160 = 2.5 x creep DPS at 41; was 140, DPS 188), armor 18 (Frozen Valley rescale, was 45 / 140 / 16), attack cooldown 0.8 s (stock 1.0) (`objedit`). A dead `nsw3` leaves no corpse (the handle is gone at once). `Boss.define` id `cronk`: home `gg_rct_CronkHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 23.25, respawn 240 s, leash 1500 / 10 s, no `loot`.
 - Target: `Events.onUnit(ATTACKED)` stores the unit the bound boss attacks as `fight.target`.
 - Phases `wolves66` (life < 66 %) and `wolves33` (life < 33 %): each `fight:spawn`s 2 stock `nwwd` Dire Frost Wolves (plain creep, no timed life, not dispellable) 150 to the boss's left and right, max HP set to 1800 / 5000 of the boss max HP (6336 for one player, 12672 for three) and base damage to 70 by script (stock level 6: 750 HP, 28 + 1d5), ordered to attack the living target (else attack-move to the boss). One hit crossing both thresholds spawns all 4; once per fight, removed on reset, re-armed by reset and respawn.
-Tests: `cronk_stats` (checks a passive stand-in `nsw3` when Cronk is dead), `cronk_phase_wolves`, `cronk_reset_clears_wolves`, `cronk_respawn_240s` (slow; reuses the `boss_kill` death when the timer already fired).
+Tests: `cronk_stats` (checks a passive stand-in `nsw3` when Cronk is dead), `cronk_phase_wolves`, `cronk_reset_clears_wolves`, `cronk_respawn_timer`.
 ## Balar (`nfov`) - `src/bosses/balar.lua`
 
 Alfa boss 4 (`ai_docs/alfa_bosses.md`). Stock `nfov` (blue Felguard model, chaos attack, abilities `Acht` Howl of Terror, `ACce` Cleaving Attack, `ACvp` Vampiric Aura, all kept; attack cooldown 1.35 s) with map overrides: level 45, 19200 HP (base HP, scaled by players; was 6500), damage 170 + 2d9 (avg 180), armor 22 (`objedit`). `Boss.define` id `balar`: home `gg_rct_BalarHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 15.73, respawn 240 s, leash 1500 / 10 s, no `loot`, no adds.
 - Target: `Events.onUnit(ATTACKED)` stores the unit the bound boss attacks as `fight.target`.
 - Frost Nova every `tuning.novaEvery` (15 s): on `fight.target` if it is a living user hero within `novaRange` (800), else the nearest such hero. A fight-owned `h01T` dummy at the hero casts stock `ACfn` for the visual and slow; its own damage is zeroed in `Damage.onBefore`, and on its spell effect (`Spells.register("ACfn")`) the boss deals `novaDamage` (250) as `Damage.ELEMENTAL` (250 lands in full on a hero) and emits `frostnova`.
 - Phase `enrage` at life < 30 %: attack cooldown / `enrageSpeed` (1.5, so 1.35 -> 0.90 s) via `BlzSetUnitAttackCooldown`, plus 2 fight-owned Bloodlust effects on the hands. The base cooldown is read at the first fight start; `onReset`, `onDeath` and `onRespawn` put it back, since a reset keeps runtime unit fields.
-Tests: `balar_stats` (checks a passive stand-in `nfov` when Balar is dead), `balar_frost_nova`, `balar_enrage_once`, `balar_reset_restores_cooldown`, `balar_respawn_240s` (slow).
+Tests: `balar_stats` (checks a passive stand-in `nfov` when Balar is dead), `balar_frost_nova`, `balar_enrage_once`, `balar_reset_restores_cooldown`, `balar_respawn_timer`.
 ## Amatista (`n00E`) - `src/bosses/amatista.lua`
 
 `Boss.define` id `amatista`: home `gg_rct________________064` facing 332.63, respawn 240 s, arena `gg_rct_AmatistaArea` (21568..24384, 992..3136) with the portal `gg_rct_AmatistaEnter` (overworld, next to circle `gg_unit_ncp3_0437`) → `gg_rct_AmatistaEntrase` (inside the arena), `tempAbilities = {"A040"}`. No exit trigger exists in code (how heroes leave is unverified). The fight starts when the first user hero lands in the arena and resets home at full HP when the last one leaves or dies there.

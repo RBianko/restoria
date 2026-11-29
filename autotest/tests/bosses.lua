@@ -96,10 +96,58 @@ function BT_AtHome(id)
 	return BT_Distance(def.unit, def.homeX, def.homeY) < 200
 end
 
+BT_RESPAWN = 5.00
+BT_LEASH = 3.00
+
+-- Timer tests shorten only their own boss for their own duration; boss_timer_data pins the production values.
+function BT_ShortTimers(id, fn)
+	local def = Boss.get(id)
+	local respawn, after = def.respawn, def.leash and def.leash.after
+	def.respawn = BT_RESPAWN
+	if def.leash then
+		def.leash.after = BT_LEASH
+	end
+	local ok, err = pcall(fn, def)
+	def.respawn = respawn
+	if def.leash then
+		def.leash.after = after
+	end
+	if not ok then
+		error(err, 0)
+	end
+end
+
+function BT_AwaitLeashReset(id)
+	BT_ShortTimers(id, function(def)
+		local after = def.leash.after
+		local left = AT_Now()
+		BT_Leave()
+		AT_Wait(after - 2)
+		AT_Equal(def.state, Boss.ACTIVE, id .. " state " .. (after - 2) .. " s after the hero left")
+		AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 4), id .. ": no leash reset " .. (after + 2) .. " s after the hero left")
+		local gap = AT_Now() - left
+		AT_Log("INFO " .. id .. " leash reset after " .. string.format("%.1f", gap) .. " s")
+		AT_Check(gap > after - 1.1 and gap < after + 0.6, id .. " leash reset after " .. gap .. " s, expected about " .. after)
+	end)
+end
+
+function BT_TimedRespawn(id)
+	if Boss.get(id).state == Boss.DEAD then
+		Boss.respawn(id)
+	end
+	BT_ShortTimers(id, function(def)
+		local since = #BT_Events
+		BT_Kill(id)
+		AT_Check(AT_WaitUntil(function() return def.state ~= Boss.DEAD end, BT_RESPAWN + 2, 0.1), "no " .. id .. " respawn by its timer")
+		local gap = BT_EventsSince(since, id, "respawn")[1].t - BT_EventsSince(since, id, "death")[1].t
+		AT_Log("INFO " .. id .. " respawned " .. string.format("%.1f", gap) .. " s after its death")
+		AT_Check(math.abs(gap - BT_RESPAWN) < 0.2, id .. " respawned after " .. gap .. " s, expected " .. BT_RESPAWN)
+	end)
+end
+
 do
 	local P = Player(0)
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
-	local bossKillTime = nil
 
 	local function castObserved(u, order)
 		local seen = false
@@ -390,16 +438,13 @@ do
 		BT_DamageTo(id, 0.7)
 		AT_Equal(#BT_EventsSince(since, id, "start"), 1, "fight start events")
 		AT_Equal(Boss.get(id).state, Boss.ACTIVE, "state after damage")
-		AT_Wait(3)
-		AT_Equal(Boss.get(id).state, Boss.ACTIVE, "state with a hero nearby")
-		local left = AT_Now()
-		BT_Leave()
-		AT_Wait(8)
-		AT_Equal(Boss.get(id).state, Boss.ACTIVE, "state 8 s after the hero left")
-		AT_Check(AT_WaitUntil(function() return Boss.get(id).state == Boss.IDLE end, 5), "no leash reset 13 s after the hero left")
+		BT_ShortTimers(id, function()
+			AT_Wait(BT_LEASH + 1.5)
+			AT_Equal(Boss.get(id).state, Boss.ACTIVE, "state with a hero nearby")
+		end)
+		BT_AwaitLeashReset(id)
 		local resets = BT_EventsSince(since, id, "reset")
 		AT_Equal(#resets, 1, "reset events")
-		AT_Log("INFO leash reset after " .. string.format("%.1f", AT_Now() - left) .. " s")
 		AT_Check(GetWidgetLife(boss) >= maxLife * 0.99, "boss HP not restored: " .. GetWidgetLife(boss) .. "/" .. maxLife)
 		AT_Check(BT_AtHome(id), "boss not home")
 	end)
@@ -442,13 +487,8 @@ do
 			AT_Equal(taroPhasesSince(since), "adds1,adds2", "phases before leaving")
 			local adds = taroFightUnits()
 			AT_Equal(#adds, 4, "tracked adds")
-			local left = AT_Now()
-			BT_Leave()
-			AT_Wait(8)
-			AT_Equal(Boss.get(id).state, Boss.ACTIVE, "state 8 s after the hero left")
-			AT_Check(AT_WaitUntil(function() return Boss.get(id).state == Boss.IDLE end, 6), "no leash reset 14 s after the hero left")
+			BT_AwaitLeashReset(id)
 			AT_Wait(0.5)
-			AT_Log("INFO taro leash reset after " .. string.format("%.1f", AT_Now() - left) .. " s")
 			AT_Equal(#BT_EventsSince(since, id, "reset"), 1, "reset events")
 			for i, u in ipairs(adds) do
 				AT_Equal(GetUnitTypeId(u), 0, "add " .. i .. " not removed")
@@ -537,19 +577,22 @@ do
 		for _, code in ipairs({"n004", "n00G", "n00N", "n000", "ndqp", "nsw3", "nfov"}) do
 			AT_Equal(#BT_UnitsOf(AGGRO, code), 0, code .. " still alive")
 		end
-		bossKillTime = AT_Now()
 	end
 
 	AT_Test("boss_kill", killBosses)
 
-	AT_Test("boss_respawn_240s", function()
-		if bossKillTime == nil then
-			killBosses()
+	AT_Test("boss_timer_data", function()
+		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar", "askara", "cronk", "balar", "amatista", "noaru"}) do
+			AT_Equal(Boss.get(id).respawn, 240, id .. " respawn")
 		end
-		local remaining = bossKillTime + 245 - AT_Now()
-		if remaining > 0 then
-			AT_Log("INFO waiting " .. math.floor(remaining) .. " s for boss respawn")
-			AT_Wait(remaining)
+		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar", "askara", "cronk", "balar"}) do
+			AT_Equal(Boss.get(id).leash.after, 10, id .. " leash")
+		end
+	end)
+
+	AT_Test("boss_respawn_timer", function()
+		for _, id in ipairs({"vulfern", "bernaoz", "taro"}) do
+			BT_TimedRespawn(id)
 		end
 		for _, code in ipairs({"n004", "n00G", "n00N"}) do
 			AT_Equal(#BT_UnitsOf(AGGRO, code), 1, code .. " respawned count")
@@ -562,7 +605,7 @@ do
 			AT_Equal(taroPhasesSince(since), "adds1", "phases of the timed respawn")
 			checkTaroAdds(1, 1, "timed respawn")
 		end)
-	end, {slow = true})
+	end)
 
 	AT_Test("vulfern_respawn_rearms", function()
 		local boss = respawnFresh("vulfern")
@@ -1550,7 +1593,10 @@ do
 		end)
 	end)
 
-	AT_Test("noaru_natural_timers", function()
+	AT_Test("noaru_timer_cadence", function()
+		local TP, BIRD = 5.00, 8.00
+		AT_Equal(noaru().tuning.tpEvery, 22, "production teleport period")
+		AT_Equal(noaru().tuning.birdEvery, 35, "production bird period")
 		BT_NoaruFight(function(def, gen)
 			local start = events(0, "start", gen)[1].t
 			local since = #BT_Events
@@ -1560,19 +1606,19 @@ do
 					KillUnit(bird)
 				end
 				return #events(since, "bird", gen) >= 2 and #events(since, "tp", gen) >= 3
-			end, 75, 0.2)
+			end, 20, 0.2)
 			local tps, birds = events(since, "tp", gen), events(since, "bird", gen)
-			AT_Check(#tps >= 3 and #birds >= 2, "teleports " .. #tps .. ", birds " .. #birds .. " in 75 s")
+			AT_Check(#tps >= 3 and #birds >= 2, "teleports " .. #tps .. ", birds " .. #birds .. " in 20 s")
 			for i = 1, 3 do
 				local dt = tps[i].t - start
-				AT_Check(math.abs(dt - 22 * i) < 0.5, "teleport " .. i .. " at " .. dt .. " s")
+				AT_Check(math.abs(dt - TP * i) < 0.5, "teleport " .. i .. " at " .. dt .. " s")
 			end
 			for i = 1, 2 do
 				local dt = birds[i].t - start
-				AT_Check(math.abs(dt - 35 * i) < 0.5, "bird " .. i .. " at " .. dt .. " s")
+				AT_Check(math.abs(dt - BIRD * i) < 0.5, "bird " .. i .. " at " .. dt .. " s")
 			end
-		end, {tpEvery = 22.00, birdEvery = 35.00, waveStep = 5.00})
-	end, {slow = true})
+		end, {tpEvery = TP, birdEvery = BIRD, waveStep = 5.00})
+	end)
 end
 
 do
@@ -1688,13 +1734,8 @@ do
 			BT_DamageTo("cospar", 0.50)
 			AT_Wait(0.5)
 			local adds = checkTracked(def.fight, "before leaving")
-			local left = AT_Now()
-			BT_Leave()
-			AT_Wait(8)
-			AT_Equal(def.state, Boss.ACTIVE, "state 8 s after the hero left")
-			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 6), "no leash reset 14 s after the hero left")
+			BT_AwaitLeashReset("cospar")
 			AT_Wait(0.5)
-			AT_Log("INFO cospar leash reset after " .. string.format("%.1f", AT_Now() - left) .. " s")
 			AT_Equal(#BT_EventsSince(since, "cospar", "reset"), 1, "reset events")
 			for i, u in ipairs(adds) do
 				AT_Equal(GetUnitTypeId(u), 0, "add " .. i .. " not removed")
@@ -1711,35 +1752,8 @@ do
 		end)
 	end)
 
-	-- Manual Boss.respawn calls follow their death at once, so only a ~240 s gap proves the timer.
-	local function timedRespawn()
-		local death, pending = nil, false
-		for _, e in ipairs(BT_EventsSince(0, "cospar")) do
-			if e.what == "death" then
-				death, pending = e, true
-			elseif e.what == "respawn" and pending then
-				pending = false
-				local gap = e.t - death.t
-				if gap > 238 and gap < 243 then
-					return gap, false
-				end
-			end
-		end
-		return nil, pending
-	end
-
-	AT_Test("cospar_respawn_240s", function()
-		local gap, pending = timedRespawn()
-		if gap == nil then
-			if not pending then
-				BT_Kill("cospar")
-			end
-			AT_Log("INFO waiting up to 250 s for the cospar respawn")
-			AT_WaitUntil(function() return cospar().state ~= Boss.DEAD end, 250, 1)
-			gap = timedRespawn()
-		end
-		AT_Check(gap ~= nil, "no cospar respawn about 240 s after its death")
-		AT_Log("INFO cospar respawned " .. string.format("%.1f", gap) .. " s after its death")
+	AT_Test("cospar_respawn_timer", function()
+		BT_TimedRespawn("cospar")
 		AT_Equal(#BT_UnitsOf(AGGRO, "n000"), 1, "n000 respawned count")
 		local def = cospar()
 		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of cospar is not the new Cospar")
@@ -1752,7 +1766,7 @@ do
 			AT_Equal(phasesSince(since), 1, "phases of the timed respawn")
 			checkTracked(def.fight, "timed respawn")
 		end)
-	end, {slow = true})
+	end)
 end
 
 do
@@ -1906,13 +1920,8 @@ do
 			BT_DamageTo("askara", 0.50)
 			AT_Wait(0.5)
 			local shades = checkShade(def.fight, "before leaving")
-			local left = AT_Now()
-			BT_Leave()
-			AT_Wait(8)
-			AT_Equal(def.state, Boss.ACTIVE, "state 8 s after the hero left")
-			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 6), "no leash reset 14 s after the hero left")
+			BT_AwaitLeashReset("askara")
 			AT_Wait(0.5)
-			AT_Log("INFO askara leash reset after " .. string.format("%.1f", AT_Now() - left) .. " s")
 			AT_Equal(#BT_EventsSince(since, "askara", "reset"), 1, "reset events")
 			for i, u in ipairs(shades) do
 				AT_Equal(GetUnitTypeId(u), 0, "shade " .. i .. " not removed")
@@ -1929,35 +1938,8 @@ do
 		end)
 	end)
 
-	-- Manual Boss.respawn calls follow their death at once, so only a ~240 s gap proves the timer.
-	local function timedRespawn()
-		local death, pending = nil, false
-		for _, e in ipairs(BT_EventsSince(0, "askara")) do
-			if e.what == "death" then
-				death, pending = e, true
-			elseif e.what == "respawn" and pending then
-				pending = false
-				local gap = e.t - death.t
-				if gap > 238 and gap < 243 then
-					return gap, false
-				end
-			end
-		end
-		return nil, pending
-	end
-
-	AT_Test("askara_respawn_240s", function()
-		local gap, pending = timedRespawn()
-		if gap == nil then
-			if not pending then
-				BT_Kill("askara")
-			end
-			AT_Log("INFO waiting up to 250 s for the askara respawn")
-			AT_WaitUntil(function() return askara().state ~= Boss.DEAD end, 250, 1)
-			gap = timedRespawn()
-		end
-		AT_Check(gap ~= nil, "no askara respawn about 240 s after its death")
-		AT_Log("INFO askara respawned " .. string.format("%.1f", gap) .. " s after its death")
+	AT_Test("askara_respawn_timer", function()
+		BT_TimedRespawn("askara")
 		AT_Equal(#BT_UnitsOf(AGGRO, "ndqp"), 1, "ndqp respawned count")
 		local def = askara()
 		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of askara is not the new Askara")
@@ -1971,7 +1953,7 @@ do
 			AT_Equal(phasesSince(since), 1, "phases of the timed respawn")
 			checkShade(def.fight, "timed respawn")
 		end)
-	end, {slow = true})
+	end)
 end
 
 do
@@ -2124,13 +2106,8 @@ do
 			BT_DamageTo("cronk", 0.25)
 			AT_Wait(0.5)
 			local wolves = checkWolves(def.fight, 4, "before leaving")
-			local left = AT_Now()
-			BT_Leave()
-			AT_Wait(8)
-			AT_Equal(def.state, Boss.ACTIVE, "state 8 s after the hero left")
-			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 6), "no leash reset 14 s after the hero left")
+			BT_AwaitLeashReset("cronk")
 			AT_Wait(0.5)
-			AT_Log("INFO cronk leash reset after " .. string.format("%.1f", AT_Now() - left) .. " s")
 			AT_Equal(#BT_EventsSince(since, "cronk", "reset"), 1, "reset events")
 			for i, u in ipairs(wolves) do
 				AT_Equal(GetUnitTypeId(u), 0, "wolf " .. i .. " not removed")
@@ -2148,35 +2125,8 @@ do
 		end)
 	end)
 
-	-- Manual Boss.respawn calls follow their death at once, so only a ~240 s gap proves the timer.
-	local function timedRespawn()
-		local death, pending = nil, false
-		for _, e in ipairs(BT_EventsSince(0, "cronk")) do
-			if e.what == "death" then
-				death, pending = e, true
-			elseif e.what == "respawn" and pending then
-				pending = false
-				local gap = e.t - death.t
-				if gap > 238 and gap < 243 then
-					return gap, false
-				end
-			end
-		end
-		return nil, pending
-	end
-
-	AT_Test("cronk_respawn_240s", function()
-		local gap, pending = timedRespawn()
-		if gap == nil then
-			if not pending then
-				BT_Kill("cronk")
-			end
-			AT_Log("INFO waiting up to 250 s for the cronk respawn")
-			AT_WaitUntil(function() return cronk().state ~= Boss.DEAD end, 250, 1)
-			gap = timedRespawn()
-		end
-		AT_Check(gap ~= nil, "no cronk respawn about 240 s after its death")
-		AT_Log("INFO cronk respawned " .. string.format("%.1f", gap) .. " s after its death")
+	AT_Test("cronk_respawn_timer", function()
+		BT_TimedRespawn("cronk")
 		AT_Equal(#BT_UnitsOf(AGGRO, "nsw3"), 1, "nsw3 respawned count")
 		local def = cronk()
 		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of cronk is not the new Cronk")
@@ -2190,7 +2140,7 @@ do
 			AT_Equal(phasesSince(since), 2, "phases of the timed respawn")
 			checkWolves(def.fight, 4, "timed respawn")
 		end)
-	end, {slow = true})
+	end)
 end
 
 do
@@ -2354,13 +2304,8 @@ do
 			BT_DamageTo("balar", 0.25)
 			AT_Wait(0.5)
 			checkCooldown(BASE_COOLDOWN / 1.5, "enraged")
-			local left = AT_Now()
-			BT_Leave()
-			AT_Wait(8)
-			AT_Equal(def.state, Boss.ACTIVE, "state 8 s after the hero left")
-			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 6), "no leash reset 14 s after the hero left")
+			BT_AwaitLeashReset("balar")
 			AT_Wait(0.5)
-			AT_Log("INFO balar leash reset after " .. string.format("%.1f", AT_Now() - left) .. " s")
 			AT_Equal(#BT_EventsSince(since, "balar", "reset"), 1, "reset events")
 			checkCooldown(BASE_COOLDOWN, "after reset")
 			local boss = def.unit
@@ -2375,35 +2320,8 @@ do
 		end)
 	end)
 
-	-- Manual Boss.respawn calls follow their death at once, so only a ~240 s gap proves the timer.
-	local function timedRespawn()
-		local death, pending = nil, false
-		for _, e in ipairs(BT_EventsSince(0, "balar")) do
-			if e.what == "death" then
-				death, pending = e, true
-			elseif e.what == "respawn" and pending then
-				pending = false
-				local gap = e.t - death.t
-				if gap > 238 and gap < 243 then
-					return gap, false
-				end
-			end
-		end
-		return nil, pending
-	end
-
-	AT_Test("balar_respawn_240s", function()
-		local gap, pending = timedRespawn()
-		if gap == nil then
-			if not pending then
-				BT_Kill("balar")
-			end
-			AT_Log("INFO waiting up to 250 s for the balar respawn")
-			AT_WaitUntil(function() return balar().state ~= Boss.DEAD end, 250, 1)
-			gap = timedRespawn()
-		end
-		AT_Check(gap ~= nil, "no balar respawn about 240 s after its death")
-		AT_Log("INFO balar respawned " .. string.format("%.1f", gap) .. " s after its death")
+	AT_Test("balar_respawn_timer", function()
+		BT_TimedRespawn("balar")
 		AT_Equal(#BT_UnitsOf(AGGRO, "nfov"), 1, "nfov respawned count")
 		local def = balar()
 		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of balar is not the new Balar")
@@ -2418,5 +2336,5 @@ do
 			AT_Equal(phasesSince(since), 1, "phases of the timed respawn")
 			checkCooldown(BASE_COOLDOWN / 1.5, "timed respawn enraged")
 		end)
-	end, {slow = true})
+	end)
 end

@@ -198,16 +198,18 @@ do
 		for _, test in ipairs(tests) do
 			currentTest = test.name
 			local errorsBefore = #luaErrors
+			local started = AT_Now()
 			local ok, err = pcall(test.fn)
 			if ok and #luaErrors > errorsBefore then
 				ok, err = false, (#luaErrors - errorsBefore) .. " Lua error(s) during test"
 			end
+			local took = string.format(" (%.1f s)", AT_Now() - started)
 			if ok then
 				passed = passed + 1
-				AT_Log("PASS " .. test.name)
+				AT_Log("PASS " .. test.name .. took)
 			else
 				failed = failed + 1
-				AT_Log("FAIL " .. test.name .. ": " .. tostring(err))
+				AT_Log("FAIL " .. test.name .. took .. ": " .. tostring(err))
 			end
 		end
 		currentTest = "after tests"
