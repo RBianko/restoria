@@ -7,7 +7,7 @@ Last updated 2026-11-28, Windows session (roadmap block 9; the roadmap is comple
 - The map runs on Lua. Its logic lives in `src/` (96 modules), built into `map/war3map.lua` by `tools/build.py`.
 - Every item of the first bug pass is fixed; see `backlog.md` ("Fixed during the refactor") for the list and the two open owner decisions.
 - None of the fixes after test build 5 have been verified in game yet. The macOS machine had no Warcraft III install, so all in-game testing was done by the owner on Windows from packaged `.w3x` files.
-- Branch `alfa-bosses`: the alfa 0.9 boss plan in `alfa_bosses.md`; done: Cospar (boss 1, 50 % phase with 2 adds), Askara (boss 2, 45/5500 HP stats, 12 s target silence, 50 % shade add); next: Cronk.
+- Branch `alfa-bosses`: the alfa 0.9 boss plan in `alfa_bosses.md`; done: Cospar (boss 1, 50 % phase with 2 adds), Askara (boss 2, 45/5500 HP stats, 12 s target silence, 50 % shade add), Cronk (boss 3, 45/5000 HP, 0.8 s attack, 2 wolves at 66 % and 33 %); next: Balar.
 - `DEV_MODE = true` in `src/core/config.lua`: PK test commands (`-g 5000`, `-ls 10`, `-r`, `-ci`, `-cu`, `-invul`, `-k`, `-testlist 1`…) and `-atk` are on for every player. Set it to `false` for public releases.
 
 ## What was done, in order

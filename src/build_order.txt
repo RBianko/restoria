@@ -83,6 +83,7 @@ bosses/sovuh.lua
 bosses/ovo.lua
 bosses/cospar.lua
 bosses/askara.lua
+bosses/cronk.lua
 
 systems/save_load/codec.lua
 systems/save_load/save_load.lua

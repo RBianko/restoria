@@ -521,7 +521,7 @@ do
 
 	local function killBosses()
 		local since = #BT_Events
-		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar", "askara"}) do
+		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar", "askara", "cronk"}) do
 			if Boss.get(id).state == Boss.DEAD then
 				Boss.respawn(id)
 			end
@@ -529,7 +529,7 @@ do
 			AT_Equal(#BT_EventsSince(since, id, "death"), 1, id .. " death events")
 		end
 		AT_Wait(1)
-		for _, code in ipairs({"n004", "n00G", "n00N", "n000", "ndqp"}) do
+		for _, code in ipairs({"n004", "n00G", "n00N", "n000", "ndqp", "nsw3"}) do
 			AT_Equal(#BT_UnitsOf(AGGRO, code), 0, code .. " still alive")
 		end
 		bossKillTime = AT_Now()
@@ -1934,6 +1934,224 @@ do
 			AT_Wait(0.5)
 			AT_Equal(phasesSince(since), 1, "phases of the timed respawn")
 			checkShade(def.fight, "timed respawn")
+		end)
+	end, {slow = true})
+end
+
+do
+	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
+	local WOLF = "nwwd"
+
+	local function cronk()
+		return Boss.get("cronk")
+	end
+
+	local function phasesSince(since)
+		local n = 0
+		for _, e in ipairs(BT_EventsSince(since, "cronk")) do
+			if e.what:sub(1, 6) == "phase:" then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	local function nearCount()
+		return BT_Leftovers({WOLF}, cronk().homeX, cronk().homeY, 1500)
+	end
+
+	local function trackedWolves(fight)
+		local found = {}
+		for _, u in ipairs(fight and fight.units or {}) do
+			if GetUnitTypeId(u) == FourCC(WOLF) then
+				found[#found + 1] = u
+			end
+		end
+		return found
+	end
+
+	local function checkWolves(fight, count, label)
+		local wolves = trackedWolves(fight)
+		AT_Equal(#wolves, count, label .. ": tracked wolves")
+		AT_Equal(#fight.units, count, label .. ": tracked units")
+		for _, u in ipairs(wolves) do
+			AT_Check(UnitAlive(u), label .. ": wolf dead")
+			AT_Equal(BlzGetUnitMaxHP(u), 1800, label .. ": wolf max HP")
+			AT_Equal(BlzGetUnitBaseDamage(u, 0), 70, label .. ": wolf base damage")
+			AT_Check(not IsUnitType(u, UNIT_TYPE_SUMMONED), label .. ": wolf is summoned")
+			AT_Check(BT_Distance(u, GetUnitX(cronk().unit), GetUnitY(cronk().unit)) < 600, label .. ": wolf spawned away from the boss")
+		end
+		return wolves
+	end
+
+	-- The hero stands paused and invulnerable next to the boss and its pet is parked, so nothing damages the boss by itself.
+	local function cronkFight(fn)
+		local def = cronk()
+		if def.state == Boss.DEAD then
+			Boss.respawn("cronk")
+		end
+		Boss.reset("cronk")
+		local pet, petShow = udg_Pet[1], udg_PetShow[1]
+		udg_PetShow[1] = 0
+		if pet then
+			SetUnitPosition(pet, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
+			PauseUnit(pet, true)
+		end
+		local h = BT_Hero()
+		SetUnitInvulnerable(h, true)
+		BT_Enter("cronk")
+		PauseUnit(h, true)
+		AT_Wait(0.5)
+		local ok, err = pcall(fn, def)
+		PauseUnit(h, false)
+		Boss.reset("cronk")
+		BT_Leave()
+		if pet then
+			PauseUnit(pet, false)
+		end
+		udg_PetShow[1] = petShow
+		AT_Wait(0.5)
+		AT_Check(ok, err)
+	end
+
+	local function checkStats(u)
+		AT_Equal(GetUnitLevel(u), 45, "level")
+		AT_Equal(BlzGetUnitMaxHP(u), 5000, "max HP")
+		AT_Equal(BlzGetUnitBaseDamage(u, 0), 130, "base damage")
+		AT_Equal(BlzGetUnitDiceNumber(u, 0), 2, "damage dice")
+		AT_Equal(BlzGetUnitDiceSides(u, 0), 9, "damage sides")
+		local armor = BlzGetUnitArmor(u)
+		AT_Log("INFO cronk armor " .. string.format("%.2f", armor))
+		AT_Check(math.abs(armor - 16) < 0.5, "armor " .. armor)
+		local cooldown = BlzGetUnitAttackCooldown(u, 0)
+		AT_Log("INFO cronk attack cooldown " .. string.format("%.2f", cooldown))
+		AT_Check(math.abs(cooldown - 0.80) < 0.01, "attack cooldown " .. cooldown)
+		AT_Check(not IsUnitType(u, UNIT_TYPE_SUMMONED), "cronk is summoned")
+	end
+
+	-- A dead Cronk leaves no corpse, so a stand-in is checked while boss_kill's respawn timer runs.
+	AT_Test("cronk_stats", function()
+		local u, temp = cronk().unit, nil
+		if not UnitAlive(u) then
+			temp = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("nsw3"), GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage), 0.00)
+			u = temp
+		end
+		local ok, err = pcall(checkStats, u)
+		if temp then
+			RemoveUnit(temp)
+		end
+		AT_Check(ok, err)
+	end)
+
+	AT_Test("cronk_phase_wolves", function()
+		cronkFight(function(def)
+			local since = #BT_Events
+			local before = nearCount()
+			BT_DamageTo("cronk", 0.70)
+			AT_Wait(0.5)
+			AT_Equal(def.state, Boss.ACTIVE, "state after damage")
+			AT_Equal(#BT_EventsSince(since, "cronk", "start"), 1, "fight start events")
+			AT_Equal(phasesSince(since), 0, "phases above 66 %")
+			AT_Equal(nearCount(), before, "wolves above 66 %")
+			BT_DamageTo("cronk", 0.60)
+			AT_Wait(0.5)
+			AT_Equal(#BT_EventsSince(since, "cronk", "phase:wolves66"), 1, "phase events at 66 %")
+			AT_Equal(phasesSince(since), 1, "phases at 66 %")
+			checkWolves(def.fight, 2, "at 66 %")
+			AT_Equal(nearCount(), before + 2, "wolves near the boss at 66 %")
+			BT_DamageTo("cronk", 0.45)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(since), 1, "phases between 66 % and 33 %")
+			checkWolves(def.fight, 2, "between 66 % and 33 %")
+			BT_DamageTo("cronk", 0.25)
+			AT_Wait(0.5)
+			AT_Equal(#BT_EventsSince(since, "cronk", "phase:wolves33"), 1, "phase events at 33 %")
+			AT_Equal(phasesSince(since), 2, "phases at 33 %")
+			checkWolves(def.fight, 4, "at 33 %")
+			AT_Equal(nearCount(), before + 4, "wolves near the boss at 33 %")
+			BT_DamageTo("cronk", 0.10)
+			AT_Wait(0.5)
+			SetWidgetLife(def.unit, GetUnitState(def.unit, UNIT_STATE_MAX_LIFE))
+			BT_DamageTo("cronk", 0.20)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(since), 2, "phases after more damage and a heal")
+			checkWolves(def.fight, 4, "after more damage")
+			AT_Equal(nearCount(), before + 4, "wolves near the boss after more damage")
+		end)
+	end)
+
+	AT_Test("cronk_reset_clears_wolves", function()
+		cronkFight(function(def)
+			local since = #BT_Events
+			local before = nearCount()
+			BT_DamageTo("cronk", 0.25)
+			AT_Wait(0.5)
+			local wolves = checkWolves(def.fight, 4, "before leaving")
+			local left = AT_Now()
+			BT_Leave()
+			AT_Wait(8)
+			AT_Equal(def.state, Boss.ACTIVE, "state 8 s after the hero left")
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.IDLE end, 6), "no leash reset 14 s after the hero left")
+			AT_Wait(0.5)
+			AT_Log("INFO cronk leash reset after " .. string.format("%.1f", AT_Now() - left) .. " s")
+			AT_Equal(#BT_EventsSince(since, "cronk", "reset"), 1, "reset events")
+			for i, u in ipairs(wolves) do
+				AT_Equal(GetUnitTypeId(u), 0, "wolf " .. i .. " not removed")
+			end
+			AT_Equal(nearCount(), before, "wolves near the boss after reset")
+			local boss = def.unit
+			AT_Check(GetWidgetLife(boss) >= GetUnitState(boss, UNIT_STATE_MAX_LIFE) * 0.99, "boss HP not restored: " .. GetWidgetLife(boss))
+			AT_Check(BT_AtHome("cronk"), "boss not home")
+			BT_Enter("cronk")
+			local again = #BT_Events
+			BT_DamageTo("cronk", 0.60)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(again), 1, "phase re-armed after reset")
+			checkWolves(def.fight, 2, "after reset")
+		end)
+	end)
+
+	-- Manual Boss.respawn calls follow their death at once, so only a ~240 s gap proves the timer.
+	local function timedRespawn()
+		local death, pending = nil, false
+		for _, e in ipairs(BT_EventsSince(0, "cronk")) do
+			if e.what == "death" then
+				death, pending = e, true
+			elseif e.what == "respawn" and pending then
+				pending = false
+				local gap = e.t - death.t
+				if gap > 238 and gap < 243 then
+					return gap, false
+				end
+			end
+		end
+		return nil, pending
+	end
+
+	AT_Test("cronk_respawn_240s", function()
+		local gap, pending = timedRespawn()
+		if gap == nil then
+			if not pending then
+				BT_Kill("cronk")
+			end
+			AT_Log("INFO waiting up to 250 s for the cronk respawn")
+			AT_WaitUntil(function() return cronk().state ~= Boss.DEAD end, 250, 1)
+			gap = timedRespawn()
+		end
+		AT_Check(gap ~= nil, "no cronk respawn about 240 s after its death")
+		AT_Log("INFO cronk respawned " .. string.format("%.1f", gap) .. " s after its death")
+		AT_Equal(#BT_UnitsOf(AGGRO, "nsw3"), 1, "nsw3 respawned count")
+		local def = cronk()
+		AT_Check(UnitAlive(def.unit) and def.unit ~= def.preplaced, "Boss unit of cronk is not the new Cronk")
+		AT_Equal(def.state, Boss.IDLE, "state after the timed respawn")
+		AT_Check(BT_AtHome("cronk"), "respawned boss not home")
+		AT_Equal(BlzGetUnitMaxHP(def.unit), 5000, "respawned max HP")
+		cronkFight(function()
+			local since = #BT_Events
+			BT_DamageTo("cronk", 0.25)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(since), 2, "phases of the timed respawn")
+			checkWolves(def.fight, 4, "timed respawn")
 		end)
 	end, {slow = true})
 end
