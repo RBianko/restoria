@@ -80,6 +80,7 @@ function Trig_Respmob_avtostartFunc002Func001A()
 		udg_Respmob_baza_timer_life[udg_Respmob_avto_unit_int] = 0.00
 		udg_Respmob_baza_type[udg_Respmob_avto_unit_int] = GetUnitTypeId(GetEnumUnit())
 		udg_Respmob_baza_unit[udg_Respmob_avto_unit_int] = GetEnumUnit()
+		Difficulty.addCreep(GetEnumUnit())
 	end
 end
 
@@ -157,10 +158,12 @@ end
 -- Trigger: Respmob life
 function Trig_Respmob_lifeActions()
 	CreepRespawnSlot[udg_Respmob_baza_unit[udg_Respmob_A]] = nil
+	Difficulty.removeCreep(udg_Respmob_baza_unit[udg_Respmob_A])
 	RemoveUnit(udg_Respmob_baza_unit[udg_Respmob_A])
 	CreateNUnitsAtLoc(1, udg_Respmob_baza_type[udg_Respmob_A], udg_Respmob_baza_pleer[udg_Respmob_A], udg_Respmob_baza_location[udg_Respmob_A], udg_Respmob_baza_angle[udg_Respmob_A])
 	udg_Respmob_baza_unit[udg_Respmob_A] = GetLastCreatedUnit()
 	CreepRespawnSlot[GetLastCreatedUnit()] = udg_Respmob_A
+	Difficulty.addCreep(GetLastCreatedUnit())
 	udg_Respmob_baza_timer_life[udg_Respmob_A] = 0.00
 end
 

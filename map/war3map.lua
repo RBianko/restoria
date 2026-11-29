@@ -548,6 +548,126 @@ do
 		return BlzGetUnitBaseDamage(unit, 0) + dice * (sides + 1) / 2.0 + Stats.attackBonus(unit)
 	end
 end
+Difficulty = {
+	MAX_PLAYERS = 7,
+	CHECK_EVERY = 60.00,
+	TABLE = {
+		hostileDamage = {0.70, 0.85, 1.00, 1.00, 1.10, 1.15, 1.20},
+		bossHp = {1.00, 1.50, 2.00, 2.50, 3.00, 3.50, 4.00},
+		creepHp = {1.00, 1.00, 1.10, 1.20, 1.30, 1.40, 1.50},
+	},
+}
+
+do
+	local current = nil
+	local creeps = {}
+
+	local function clamp(n)
+		return math.max(1, math.min(Difficulty.MAX_PLAYERS, math.floor(n or 1)))
+	end
+
+	function Difficulty.factor(name, n)
+		return Difficulty.TABLE[name][clamp(n)]
+	end
+
+	function Difficulty.players()
+		local count = 0
+		for i = 0, bj_MAX_PLAYERS - 1 do
+			local p = Player(i)
+			if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(p) == MAP_CONTROL_USER then
+				count = count + 1
+			end
+		end
+		return count
+	end
+
+	function Difficulty.current()
+		if current == nil then
+			current = clamp(Difficulty.players())
+		end
+		return current
+	end
+
+	-- Hostile = owned by a non-user player that is an enemy of the user who owns the target.
+	function Difficulty.hostileScale(sourceOwner, targetOwner, n)
+		if GetPlayerController(targetOwner) ~= MAP_CONTROL_USER or GetPlayerController(sourceOwner) == MAP_CONTROL_USER then
+			return 1.00
+		end
+		if not IsPlayerEnemy(sourceOwner, targetOwner) then
+			return 1.00
+		end
+		return Difficulty.factor("hostileDamage", n)
+	end
+
+	function Difficulty.onBeforeDamage(event)
+		if event.source == nil or event.target == nil then
+			return
+		end
+		local scale = Difficulty.hostileScale(GetOwningPlayer(event.source), GetOwningPlayer(event.target), Difficulty.current())
+		if scale ~= 1.00 then
+			event.amount = event.amount * scale
+		end
+	end
+
+	function Difficulty.creepMaxHp(base, n)
+		return math.floor(base * Difficulty.factor("creepHp", n) + 0.5)
+	end
+
+	-- Keeps the life proportion; the base is the unit's max HP when it was first registered.
+	local function rescale(u, creep, n)
+		local hp = Difficulty.creepMaxHp(creep.base, n)
+		if hp == creep.hp or not UnitAlive(u) then
+			return
+		end
+		local ratio = GetWidgetLife(u) / BlzGetUnitMaxHP(u)
+		BlzSetUnitMaxHP(u, hp)
+		SetWidgetLife(u, math.max(1.00, ratio * hp))
+		creep.hp = hp
+	end
+
+	function Difficulty.addCreep(u)
+		local base = BlzGetUnitMaxHP(u)
+		local creep = {base = base, hp = base}
+		creeps[u] = creep
+		rescale(u, creep, Difficulty.current())
+	end
+
+	function Difficulty.removeCreep(u)
+		creeps[u] = nil
+	end
+
+	function Difficulty.creepBase(u)
+		return creeps[u] and creeps[u].base
+	end
+
+	-- Sets the player count and rescales living registered creeps; tests pass n to simulate other counts.
+	function Difficulty.update(n)
+		current = clamp(n or Difficulty.players())
+		udg_PlayersCount = current
+		for u, creep in pairs(creeps) do
+			rescale(u, creep, current)
+		end
+	end
+
+	function Difficulty.init()
+		Difficulty.update()
+		Damage.onBefore(Difficulty.onBeforeDamage)
+		local t = CreateTrigger()
+		for i = 0, bj_MAX_PLAYERS - 1 do
+			TriggerRegisterPlayerEvent(t, Player(i), EVENT_PLAYER_LEAVE)
+		end
+		-- The leaving slot may still read as playing during the event.
+		local later = CreateTimer()
+		TriggerAddAction(t, function()
+			TimerStart(later, 1.00, false, function()
+				Difficulty.update()
+			end)
+		end)
+		TimerStart(CreateTimer(), Difficulty.CHECK_EVERY, true, function()
+			Difficulty.update()
+		end)
+	end
+end
 Boss = {
 	IDLE = "idle",
 	ACTIVE = "active",
@@ -597,24 +717,17 @@ do
 		return count
 	end
 
-	-- 20 creeps of the boss level (creep HP = 20 L + 60), times (n + 1) / 2 for n playing users.
+	-- 20 creeps of the boss level (creep HP = 20 L + 60), times the Difficulty boss factor for n playing users.
 	function Boss.baseHp(level)
 		return 20 * (20 * level + 60)
 	end
 
 	function Boss.maxHp(level, players)
-		return math.floor(Boss.baseHp(level) * (math.max(players, 1) + 1) / 2 + 0.5)
+		return math.floor(Boss.baseHp(level) * Difficulty.factor("bossHp", players) + 0.5)
 	end
 
 	function Boss.playingUsers()
-		local count = 0
-		for i = 0, bj_MAX_PLAYERS - 1 do
-			local p = Player(i)
-			if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(p) == MAP_CONTROL_USER then
-				count = count + 1
-			end
-		end
-		return count
+		return Difficulty.players()
 	end
 
 	-- Applied whenever the boss stands idle at full life (init, reset, respawn), never mid-fight.
@@ -9795,16 +9908,7 @@ end
 -- Trigger: Introduction Info
 function Trig_Introduction_InfoActions()
 	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "TRIGSTR_4412")
-	udg_PlayersCount = 0
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING then
-			udg_PlayersCount = udg_PlayersCount + 1
-		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
-	end
+	Difficulty.update()
 end
 
 function InitTrig_Introduction_Info()
@@ -9905,50 +10009,6 @@ function InitTrig_Players_multiboard_update()
 	gg_trg_Players_multiboard_update = CreateTrigger()
 	TriggerRegisterTimerEventPeriodic(gg_trg_Players_multiboard_update, 3.00)
 	TriggerAddAction(gg_trg_Players_multiboard_update, Trig_Players_multiboard_updateActions)
-end
--- Trigger: Difficulty Init
-function Trig_Difficulty_InitActions()
-	UnitAddAbilityBJ(FourCC("A04F"), gg_unit_nina_0795)
-	UnitAddAbilityBJ(FourCC("A04V"), gg_unit_nina_0795)
-	ConditionalTriggerExecute(gg_trg_Difficulty_Set)
-end
-
-function InitTrig_Difficulty_Init()
-	gg_trg_Difficulty_Init = CreateTrigger()
-	TriggerRegisterTimerEventSingle(gg_trg_Difficulty_Init, 1.00)
-	TriggerAddAction(gg_trg_Difficulty_Init, Trig_Difficulty_InitActions)
-end
-
--- Trigger: Difficulty Loop
-function Trig_Difficulty_LoopActions()
-	ConditionalTriggerExecute(gg_trg_Difficulty_Set)
-end
-
-function InitTrig_Difficulty_Loop()
-	gg_trg_Difficulty_Loop = CreateTrigger()
-	TriggerRegisterTimerEventPeriodic(gg_trg_Difficulty_Loop, 60.00)
-	TriggerAddAction(gg_trg_Difficulty_Loop, Trig_Difficulty_LoopActions)
-end
-
--- Trigger: Difficulty Set
-function Trig_Difficulty_SetActions()
-	udg_PlayersCount = 0
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING then
-			udg_PlayersCount = udg_PlayersCount + 1
-		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
-	end
-	SetUnitAbilityLevelSwapped(FourCC("A04F"), gg_unit_nina_0795, udg_PlayersCount)
-	SetUnitAbilityLevelSwapped(FourCC("A04V"), gg_unit_nina_0795, udg_PlayersCount)
-end
-
-function InitTrig_Difficulty_Set()
-	gg_trg_Difficulty_Set = CreateTrigger()
-	TriggerAddAction(gg_trg_Difficulty_Set, Trig_Difficulty_SetActions)
 end
 -- Trigger: Party
 function Trig_PartyFunc001Func001A()
@@ -16035,6 +16095,7 @@ function Trig_Respmob_avtostartFunc002Func001A()
 		udg_Respmob_baza_timer_life[udg_Respmob_avto_unit_int] = 0.00
 		udg_Respmob_baza_type[udg_Respmob_avto_unit_int] = GetUnitTypeId(GetEnumUnit())
 		udg_Respmob_baza_unit[udg_Respmob_avto_unit_int] = GetEnumUnit()
+		Difficulty.addCreep(GetEnumUnit())
 	end
 end
 
@@ -16112,10 +16173,12 @@ end
 -- Trigger: Respmob life
 function Trig_Respmob_lifeActions()
 	CreepRespawnSlot[udg_Respmob_baza_unit[udg_Respmob_A]] = nil
+	Difficulty.removeCreep(udg_Respmob_baza_unit[udg_Respmob_A])
 	RemoveUnit(udg_Respmob_baza_unit[udg_Respmob_A])
 	CreateNUnitsAtLoc(1, udg_Respmob_baza_type[udg_Respmob_A], udg_Respmob_baza_pleer[udg_Respmob_A], udg_Respmob_baza_location[udg_Respmob_A], udg_Respmob_baza_angle[udg_Respmob_A])
 	udg_Respmob_baza_unit[udg_Respmob_A] = GetLastCreatedUnit()
 	CreepRespawnSlot[GetLastCreatedUnit()] = udg_Respmob_A
+	Difficulty.addCreep(GetLastCreatedUnit())
 	udg_Respmob_baza_timer_life[udg_Respmob_A] = 0.00
 end
 
@@ -17617,9 +17680,7 @@ function InitCustomTriggers()
 	InitTrig_time()
 	InitTrig_gameinfo()
 	InitTrig_siucide()
-	InitTrig_Difficulty_Init()
-	InitTrig_Difficulty_Loop()
-	InitTrig_Difficulty_Set()
+	SafeCall(Difficulty.init)
 	InitTrig_Party()
 	InitTrig_Friendly_fire()
 	InitTrig_Leave()

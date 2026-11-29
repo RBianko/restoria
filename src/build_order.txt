@@ -9,6 +9,7 @@ core/spells.lua
 core/damage.lua
 core/heal.lua
 core/stats.lua
+core/difficulty.lua
 core/boss.lua
 bosses/shares.lua
 
@@ -48,7 +49,6 @@ generated/regions.lua
 world/environment.lua
 game/intro.lua
 game/multiboard.lua
-game/difficulty.lua
 game/player_events.lua
 commands/owner.lua
 commands/player.lua

@@ -18,7 +18,7 @@ Design and migration plan: `ai_docs/boss_framework.md` (B1 done: Vulfern, Bernao
   `baseHp = 20 x creep HP at the boss level = 20 x (20 N + 60)`, n = `Boss.playingUsers()` (user-controlled slots in state
   PLAYING). Applied with `BlzSetUnitMaxHP` + full life whenever the boss is armed idle: at init, on reset and on respawn, so a
   fight never changes size mid-way and the next fight follows players who joined or left. Boss damage is not scaled.
-  Object data `uhpm` holds the one-player base. Phase thresholds are fractions (`atLife`); `atHP` still works but no boss uses it.
+  The factor (n + 1) / 2 is `Difficulty.TABLE.bossHp[n]` and n is `Difficulty.players()` (`core/difficulty.lua`, single source since 2026-11-29). Object data `uhpm` holds the one-player base. Phase thresholds are fractions (`atLife`); `atHP` still works but no boss uses it.
 - HP shares (owner decision 2026-11-29): every mechanic that used to add, remove or size HP in absolute numbers is a share of the boss's **current** max HP read at fight time (`BossShares.of(id, key)`, `bosses/shares.lua`; pure `BossShares.amount(fraction, maxLife)` rounds). Share = old number / old max HP, so the feel at the old HP is kept; per-hero terms are taken at one hero, since the boss max HP already scales with players. Adds sized this way scale with the same (n + 1) / 2 player factor. Damage dealt to players (Balar's nova, wolf damage) stays absolute. Tests: `tests/boss_test.lua` (1 and 3 players), autotests `noaru_bird_reaches_end`, `noaru_bird_killed_share`, `amatista_egg_killed_early_no_spiders`, `amatista_mark_heal_share`, `cronk_phase_wolves`.
 
   | Mechanic | Old | Old max HP | Share | 1 player | 3 players |

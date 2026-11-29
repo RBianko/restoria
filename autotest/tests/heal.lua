@@ -210,7 +210,7 @@ do
 				return #heals > before
 			end, 8, 0.5)
 			local h = heals[before + 1]
-			AT_Check(h ~= nil and h.source == boss and h.target == boss and near(h.healed, 150), "life steal heal " .. tostring(h and h.healed)
+			AT_Check(h ~= nil and h.source == boss and h.target == boss and near(h.healed, BossShares.of("amatista", "markHeal")), "life steal heal " .. tostring(h and h.healed)
 				.. " state=" .. tostring(def.state) .. " marked=" .. tostring(def.fight ~= nil and def.fight.mark == victim)
 				.. " order=" .. GetUnitCurrentOrder(boss) .. " victim=" .. tostring(UnitAlive(victim)))
 		end)
@@ -226,15 +226,16 @@ do
 	AT_Test("heal_noaru_bird", function()
 		BT_NoaruFight(function(def)
 			local boss = def.unit
-			SetWidgetLife(boss, GetUnitState(boss, UNIT_STATE_MAX_LIFE) - 1000)
+			local heal = BossShares.of("noaru", "birdHeal")
+			SetWidgetLife(boss, GetUnitState(boss, UNIT_STATE_MAX_LIFE) - heal - 1000)
 			local before, textsBefore = #heals, #healTexts
 			BT_FlyBird(Noaru.bird(def.fight))
 			AT_Check(AT_WaitUntil(function() return #heals > before end, 2), "no Heal.apply when the bird arrived")
 			local h = heals[before + 1]
-			AT_Check(h.source == boss and h.target == boss and near(h.healed, 500), "Noaru heal " .. tostring(h.healed))
+			AT_Check(h.source == boss and h.target == boss and near(h.healed, heal), "Noaru heal " .. tostring(h.healed))
 			local texts = textsOver(boss, textsBefore)
 			AT_Equal(#texts, 1, "heal texts over the boss")
-			AT_Equal(texts[1].text, "+500", "heal text over the boss")
+			AT_Equal(texts[1].text, "+" .. heal, "heal text over the boss")
 		end)
 	end)
 

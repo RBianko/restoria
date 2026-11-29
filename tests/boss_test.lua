@@ -164,6 +164,7 @@ Events = {onUnit = function(event, fn)
 end}
 Damage = {onAfter = function(fn) damageHandlers[#damageHandlers + 1] = fn end}
 
+dofile(arg[1] .. "/src/core/difficulty.lua")
 dofile(arg[1] .. "/src/core/boss.lua")
 
 local function kill(u)

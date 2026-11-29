@@ -1,16 +1,7 @@
 -- Trigger: Introduction Info
 function Trig_Introduction_InfoActions()
 	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "TRIGSTR_4412")
-	udg_PlayersCount = 0
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING then
-			udg_PlayersCount = udg_PlayersCount + 1
-		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
-	end
+	Difficulty.update()
 end
 
 function InitTrig_Introduction_Info()
