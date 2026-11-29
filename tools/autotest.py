@@ -1,7 +1,9 @@
 """In-game autotests.
 
 prepare: build war3map.lua plus autotest/ modules into .autotest/map (a copy of map/), ready for wc3-forge map_save_as.
-run:     launch Warcraft III on the packaged .w3x, wait for the result file the harness writes, stop the game, print results.
+         --bench builds the balance bench (autotest/bench_order.txt) instead of the tests.
+run:     launch Warcraft III on the packaged .w3x, wait for the result file the harness writes, stop the game, print results;
+         BENCH rows also go to .autotest/bench_results.csv and .autotest/bench_<kind>.csv.
 """
 import argparse
 import ctypes
@@ -13,6 +15,7 @@ import sys
 import time
 from pathlib import Path
 
+import objedit
 from build import build, check_sources, luac_check, read_order
 from lint import find_problems
 
@@ -37,9 +40,9 @@ def result_file():
     return documents_dir() / "Warcraft III" / "CustomMapData" / RESULT_NAME
 
 
-def read_autotest_order():
+def read_autotest_order(name="build_order.txt"):
     entries = []
-    for raw in (AUTOTEST / "build_order.txt").read_text(encoding="utf-8").splitlines():
+    for raw in (AUTOTEST / name).read_text(encoding="utf-8").splitlines():
         line = raw.split("#", 1)[0].strip()
         if line:
             entries.append(line)
@@ -56,13 +59,58 @@ def selection_header(args):
     return "".join(line + "\n" for line in lines)
 
 
+# Base ability -> (order string, how the bench casts it); passive bases are never ordered.
+BENCH_ORDERS = {
+    "AHtb": ("thunderbolt", "enemy"), "ANab": ("acidbomb", "enemy"), "AOcl": ("chainlightning", "enemy"),
+    "ACdc": ("deathcoil", "enemy"), "Acri": ("cripple", "enemy"), "AEer": ("entanglingroots", "enemy"),
+    "ANso": ("soulburn", "enemy"),
+    "Acht": ("howlofterror", "self"), "ANht": ("howlofterror", "self"), "Absk": ("berserk", "self"),
+    "Aroa": ("roar", "self"), "AOws": ("stomp", "self"), "AOwk": ("windwalk", "self"), "AEfk": ("fanofknives", "self"),
+    "AHhb": ("holybolt", "heal"), "AOhw": ("healingwave", "heal"), "Arej": ("rejuvination", "heal"),
+    "Ainf": ("innerfire", "buff"), "ANmr": ("mindrot", "buff"),
+    "AHad": (None, "passive"), "AOcr": (None, "passive"), "Ansk": (None, "passive"), "Aamk": (None, "passive"),
+    "AHab": (None, "passive"), "AOae": (None, "passive"), "ACac": (None, "passive"),
+}
+
+
+def first_value(obj, field):
+    for _flag, mods in obj.sets:
+        for m in mods:
+            if objedit.show_id(m.fid) == field:
+                return m.value
+    return None
+
+
+def bench_skill_table():
+    """BenchSkills from map/war3map.w3a: order and cast kind per custom ability, from its base ability."""
+    _, f = objedit.load(str(ROOT / "map" / "war3map.w3a"))
+    rows = []
+    for o in f.objects():
+        if o.table == "orig":
+            continue
+        base = objedit.show_id(o.oid)
+        if base not in BENCH_ORDERS:
+            continue
+        order, kind = BENCH_ORDERS[base]
+        # Negative Rejuvenation burns an enemy; negative Mind Rot gives mana to an ally.
+        if base == "Arej" and (first_value(o, "Rej1") or 0) < 0:
+            kind = "enemy"
+        if base == "ANmr" and (first_value(o, "Nmr1") or 0) >= 0:
+            kind = "enemy"
+        order_text = f'"{order}"' if order else "nil"
+        rows.append(f'\t["{objedit.show_id(o.nid)}"] = {{order = {order_text}, kind = "{kind}", base = "{base}"}},')
+    return "BenchSkills = {\n" + "\n".join(rows) + "\n}\n"
+
+
 def prepare(args):
     entries = read_order()
     errors = check_sources(entries)
     if errors:
         sys.exit("\n".join(errors))
     text = build(entries) + selection_header(args)
-    for p in read_autotest_order():
+    if args.bench:
+        text += bench_skill_table()
+    for p in read_autotest_order("bench_order.txt" if args.bench else "build_order.txt"):
         part = (AUTOTEST / p).read_text(encoding="utf-8")
         text += part if part.endswith("\n") else part + "\n"
     if not luac_check(text):
@@ -125,6 +173,38 @@ def parse_results(path):
     return re.findall(r'call Preload\( "(.*)" \)', raw)
 
 
+def joined(lines):
+    """AT_Log splits lines over 200 characters into a line plus "  "-prefixed continuations."""
+    out = []
+    for line in lines:
+        if line.startswith("  ") and out:
+            out[-1] += line[2:]
+        else:
+            out.append(line)
+    return out
+
+
+def write_bench(lines):
+    rows = [l[len("BENCH,"):] for l in joined(lines) if l.startswith("BENCH,")]
+    if not rows:
+        return
+    heads = {}
+    for l in joined(lines):
+        if l.startswith("BENCHHEAD,"):
+            kind, cols = l[len("BENCHHEAD,"):].split(",", 1)
+            heads[kind] = cols
+    (WORK / "bench_results.csv").write_text("".join(r + "\n" for r in rows), encoding="utf-8")
+    by_kind = {}
+    for r in rows:
+        kind, rest = r.split(",", 1)
+        by_kind.setdefault(kind, []).append(rest)
+    for kind, kind_rows in by_kind.items():
+        head = heads.get(kind)
+        body = ([head] if head else []) + kind_rows
+        (WORK / f"bench_{kind}.csv").write_text("".join(r + "\n" for r in body), encoding="utf-8")
+    print(f"bench: {len(rows)} rows -> {WORK / 'bench_results.csv'}")
+
+
 def run(args):
     w3x = Path(args.w3x).resolve()
     if not w3x.exists():
@@ -172,6 +252,7 @@ def run(args):
             proc.kill()
             proc.wait()
             print("game stopped")
+    write_bench(lines)
     done = [l for l in lines if l.startswith("DONE ")]
     if not done:
         sys.exit(2)
@@ -185,6 +266,7 @@ def main():
     prep = sub.add_parser("prepare")
     prep.add_argument("--only", help="comma-separated test names (boot and pick_human always run)")
     prep.add_argument("--fast", action="store_true", help="skip slow tests (boss respawn wait)")
+    prep.add_argument("--bench", action="store_true", help="build the balance bench instead of the tests (run it with --timeout 2400)")
     prep.set_defaults(func=prepare)
     p = sub.add_parser("run")
     p.add_argument("w3x", nargs="?", default=str(DEFAULT_W3X))

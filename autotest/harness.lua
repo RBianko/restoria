@@ -18,13 +18,20 @@ do
 		PreloadGenEnd(RESULT_FILE)
 	end
 
-	function AT_Log(text)
+	-- deferred = true skips the file rewrite; the next AT_Flush or plain AT_Log writes it.
+	function AT_Log(text, deferred)
 		text = tostring(text):gsub('"', "'"):gsub("[\r\n]", " | ")
 		while #text > 200 do
 			lines[#lines + 1] = text:sub(1, 200)
 			text = "  " .. text:sub(201)
 		end
 		lines[#lines + 1] = text
+		if not deferred then
+			flush()
+		end
+	end
+
+	function AT_Flush()
 		flush()
 	end
 

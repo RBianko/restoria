@@ -1,5 +1,23 @@
 # Tools
 
+## Balance bench (`autotest/bench/`)
+
+In-game measurement of time to kill, time to die, heal output and boss fights, built only into the autotest build (never into `map/war3map.lua`).
+
+Run (Windows, game installed; same device rules as the autotests, ~15 min, do not touch the PC):
+1. `python tools/autotest.py prepare --bench` (`--only bench_pads` or `--only bench_bosses` for one half).
+2. wc3-forge `map_open .autotest/map`, `map_save_as .autotest/restoria_autotest.w3x`, `map_open map/`.
+3. `python -u tools/autotest.py run --timeout 2400`. Rows land in `.autotest/bench_results.csv` (all rows, kind first) and `.autotest/bench_<kind>.csv` with headers (`loadout`, `ttk`, `ttd`, `heal`, `boss`, `bossseries`, `bosscasts`, `skill`, `pad`).
+
+How it works:
+- `prepare --bench` appends `autotest/bench_order.txt` (harness + `bench/data.lua` + `bench/bench.lua`) and a generated `BenchSkills` table: order string and cast kind (`enemy`, `self`, `heal`, `buff`, `passive`) of every custom ability, from its base ability in `war3map.w3a` (`BENCH_ORDERS` in `tools/autotest.py`).
+- Pads: up to 32 spots in the empty areas of `BenchData.AREAS`, kept when walkable, treeless and with no unit within 1600; fights run in parallel, one per pad.
+- Heroes: Player 0 units at the scenario level (XP suspended), base skills learned with skill points, profession skills at `BenchData.professionSkillLevel`, items from `BenchData.LOADOUTS` added through the `Items` dispatcher while the hero stands in as `udg_HeroPlayer[1]` (level and slot rules, item sets); `Stats.get` is wrapped the same way, so spell/heal power apply as for the player's hero.
+- Rotation: every 0.1 s cast each allowed skill that is off cooldown with mana (by order id on the target, the hero or the healed ally), else attack. Casts are counted on spell effect; the test fails if an eligible skill was never cast.
+- Scenarios: `bench_pads` (TTK with skills and auto only vs the zone creep of each level, TTD vs 1 and 3 creeps with the hero unable to attack, Knight also with its defensive skills, heal output on a damaged Knight), `bench_bosses` (each `Boss.define` boss at home vs tank Knight + Berserk + Enchantress at the boss level; other Neutral Hostile units within 1800 of the boss and in its arena are removed first).
+- Damage and heal events carry no ability id, so a hero's non-attack damage and scripted heals go to its last cast skill (set on `SPELL_CAST`; a DoT tick after another cast is misattributed); `other_dmg` is creep life lost outside damage events (negative = creep regeneration). Heal HPS comes from the patient's life inflow minus its measured regeneration, so object-data heals count too.
+- `BenchData.KNOWN_UNCASTABLE` (A01M, A00R) are logged with zero casts instead of failing the bench. `bench_map` prints a whole-map pad survey (`MAP <y> <letters>`: P usable, w unwalkable, t trees, u units) for choosing `BenchData.AREAS`.
+
 ## `tools/objedit.py`: object data editor
 
 wc3-forge 1.0.7 rewrites a whole object file on save and guesses value types (unreal → int/real, string → int), so object edits go through `tools/objedit.py`, or through wc3-forge followed by `objedit repair` (below). It parses the 7 object files (`w3u w3t w3b w3d w3a w3h w3q`, format versions 1–3), keeps every value as its raw stored bytes and type, and re-serializes byte-exact; only the requested entries change.
