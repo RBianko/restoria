@@ -186,7 +186,7 @@ defining an item twice or an unknown stat errors at load.
   switch, so handlers already see the new values. Values are cached per unit object; the cache is dropped on UnitDex
   deindex, and a unit without a cache computes on first read.
 - Hero swaps need nothing extra: a new hero (profession, `-load`) has its own cache, and the hero check happens on read.
-- Consumers: `heroes/spells/{elf,high_elf,shaman}.lua` multiply damage by `(spellPower + 1)`, `Heal.apply` multiplies every scripted heal by `(healPower + 1)` of its source.
+- Consumers: `heroes/spells/{elf,high_elf}.lua` and `SkillScaling.amount` (every profession damage skill, `heroes/skill_scaling.lua`) multiply damage by `(spellPower + 1)`, `Heal.apply` multiplies every scripted heal by `(healPower + 1)` of its source.
 - Tests: `tests/stats_test.lua`, `autotest/tests/stats.lua` (pickup/drop, duplicates, pet bag switch, recipe 13 consuming
   I00B, profession swap, `-load`).
 
@@ -355,3 +355,9 @@ Other systems:
 21. YDWE locals where still left (`commands/player.lua`) keep raising `ydl_localvar_step` by 3
     per run and never lower it. `GetHandleId(trigger) * step` passes 2^31 after roughly 700 runs. Hex keys
     `0x8…`-`0xF…` are > int32 in Lua. Hashtable keys stay consistent only if the runtime truncates Lua integers to int32 the same way on Save and Load (unverified).
+
+## Item Value Points: armor (owner decision 2026-11-29)
+Items are balanced with the Value Points system of the owner's design doc (budget `10 + 4 x item level` VP per item; set
+bonus = 50 % of one item's VP). Armor is expensive: **15 VP per armor point**, and one item carries at most
+**item level / 5 + 2** armor (level 35: 9, level 40: 10). Existing items are not changed; new items (Frozen Valley block 3
+first) follow the rule.

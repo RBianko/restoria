@@ -61,7 +61,7 @@ class Edits(unittest.TestCase):
         f = self.dir / "war3map.w3a"
         self.edit("set", f, "A01K", "Udc1", 2, "210")
         self.assertEqual(self.typed_diff("war3map.w3a"),
-                         ["custom:A01K<-ACdc Udc1 lvl=2 data=1 set=0: unreal=200.0 -> unreal=210.0"])
+                         ["custom:A01K<-ACdc Udc1 lvl=2 data=1 set=0: unreal=0.0 -> unreal=210.0"])
 
     def test_set_new_field_needs_type(self):
         f = self.dir / "war3map.w3a"
@@ -207,7 +207,7 @@ class Repair(unittest.TestCase):
         self.repair(path, MAP / "war3map.w3a")
         self.assertEqual(objedit.diff_typed(objedit.typed(objedit.parse(data, "w3a")),
                                             objedit.typed(objedit.parse(path.read_bytes(), "w3a"))),
-                         ["custom:A01K<-ACdc Udc1 lvl=2 data=1 set=0: unreal=200.0 -> unreal=210.0"])
+                         ["custom:A01K<-ACdc Udc1 lvl=2 data=1 set=0: unreal=0.0 -> unreal=210.0"])
 
     def test_new_object_fields_take_table_types(self):
         data = (MAP / "war3map.w3a").read_bytes()

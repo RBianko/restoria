@@ -24,7 +24,7 @@ Status legend: `[ ]` open, `[~]` in progress, `[x]` done.
 - Done: new `QuestKit` (`src/quests/quest_kit.lua`, rows in `src/quests/frozen_valley.lua`) with the GUI quests' rules; giver the preplaced `nwzd` Dark Wizard at (-18466,-8900) by the town teleporter, no map change. Bandit Camps quests [12]-[14] do not exist, so rewards scale from Q9/Q10/Q11: Askara 1300/6500, Cronk 1500/7500, Balar 1800/9000 (one-shot), ghosts `ngh2`+`n019` 8+N 900/4000, guardians `ndmu`+`n01A` 6+N 1000/4500 (repeatable); level window 25-45, no items. Details in `systems/quests_and_world.md`. Tests `quest_kit_test.lua`, `frozen_valley_quest_askara`, `frozen_valley_quest_ghosts`.
 
 ## [ ] 3. Items and recipes
-- Item levels 35 (6 non-set items) and 40 (3 sets), balanced with the Value Points system from the owner's design doc (35: 150 VP, 40: 170 VP per item; set bonus = 50 % of one item's VP).
+- Item levels 35 (6 non-set items) and 40 (3 sets), balanced with the Value Points system from the owner's design doc (35: 150 VP, 40: 170 VP per item; set bonus = 50 % of one item's VP). Armor costs 15 VP per point, at most item level / 5 + 2 per item (owner 2026-11-29, `systems/game_systems.md`).
 - Recipes for the zone (`Craft` rows) and drops from the zone's creeps and bosses (boss `loot`).
 - The list is generated first and approved by the owner before object data is created.
 

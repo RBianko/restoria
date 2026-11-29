@@ -11,7 +11,12 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - ~~Skill books for levels 4 and 5 do not exist yet~~ (`I037` tier 4, `I038` tier 5, sold with `I02Y`/`I035` by the Frozen Valley vendor `n01B`, 2026-11-29). Boss drops of books are still to do.
   - ~~Skills with only 3 or 4 data levels~~ (all 33 profession skills have 5 levels since 2026-11-29; 23 extended by extrapolation, numbers for owner review in the owner's Claude Docs project page (https://claude.ai/artifact/1FVkXFUCaBWyuMiEZCENJb), tab "Скиллы по уровням").
   - Object data vs tooltip: ~~A01H Storm Magic has no level 1 damage and no level 5 entry~~ (data now 150/200/250/300/350 like the tooltip; stun 1/1/1.5/1.5/1.5 s in data and tooltip, owner 2026-11-29); ~~A00R Regeneration heals 100/150/200/250~~ (data now 150/180/220/260/300 like the tooltip); ~~A00S cooldown 15/10/5 vs tooltip 12/10/8~~ (data follows the tooltip); A01M Fire Magic is Rejuvenation with negative healing on enemies (unverified that it damages); A008 Steel Armor: the alfa_test Knight trigger also gave +STR, not ported (the tooltip only promises armor).
-  - The 18 new skills are verified in game only for grant and level count, not cast.
+  - ~~The 18 new skills are verified in game only for grant and level count, not cast~~ (balance 2026-11-29: every damage/heal skill is scripted and cast-tested, `balance_skill_<code>`). ~~A01M Fire Magic is Rejuvenation with negative healing (unverified that it damages)~~ (scripted DoT).
+- Balance 2026-11-29 (skill formulas, boss HP, VP armor), left open:
+  - Frozen Valley items (block 3) must follow the new armor rule: 15 VP per armor point, at most item level / 5 + 2 armor per item (`systems/game_systems.md`). Existing items keep their armor.
+  - Absolute boss mechanics were not rescaled with the new boss HP: Noaru bird kill −150 life and bird arrival +500, Amatista cocoon 350 + 200 per hero, Cronk wolves 1800 HP; owner to decide whether they become fractions.
+  - A05T backstab relies on the Wind Walk buff still being on when `EVENT_PLAYER_UNIT_ATTACKED` fires (checked by `balance_skill_A05T_backstab`).
+  - The proposal also changed stuns of A009 (0.5..1.5 s) and A01J (1..1.5 s) and the cooldowns of A01I (8), A01D (15), A01N L5 (7), A016 (5), A00R (12) besides the ones the owner listed; applied as in `proposal_skills.csv`.
 
 ## Decisions for the owner
 - A01K Deception of Death: ~~the tooltip says cooldown 18 s, the object data has 12 s~~ (tooltip fixed to 12 s via `objedit`). A01K's scripted half of the damage and A016's heal amount ignore spell power, matching their tooltips' plain numbers (A016's heal still gets heal power through `Heal.apply`).

@@ -193,6 +193,11 @@ Done 2026-11-28: pet, pick, hero respawn, creep respawn, quests (+ NecromsSpell/
 From the "Suspicious code" sections of `systems/*.md`: leaked locations/rects/groups/effects in pet, pick, respawn, quests, bosses, teleport, vote kick. Fix a system at a time, replacing YDLOC locals with Lua locals, `--fast` autotests after each.
 
 ## Owner decisions log
+- 2026-11-29 (balance):
+  - Every damage/heal profession skill: `(flat + k x stat) x (1 + spellPower)` (heals: `x (1 + healPower)`), numbers per level from the balance proposal; stock damage fields zeroed, tooltips show the formula; passives A008/A00Q/A01B/A01E scale with STR and are recomputed, A012 crit x1.5..2.5, A017 10..18 % / 8 s / CD 16, A01L 10..20 %, A00V −3..−7.
+  - Boss HP = 20 x creep HP at the boss level (creep HP = 20 L + 60) x (n + 1) / 2 for n playing users; boss damage not scaled; absolute phase thresholds become fractions. Cronk damage 140 → 118 (raw DPS 160).
+  - Spider `n00C` HP 125 → 360, Wild Owl `n003` DPS 18 → ~40.
+  - Item Value Points: armor costs 15 VP per point, at most item level / 5 + 2 per item; existing items unchanged.
 - 2026-11-29:
   - A profession grants all its skills at once when taken (level 10); the per-skill unlock levels (Berserk A012 12 / A00V 15, Shaman A01R 12 / A017 15) and their `R000` object-data requirement are gone. Skills grow only by books.
   - Skill books will go up to level 5 (books 4 and 5 come later; `backlog.md`).

@@ -264,13 +264,15 @@ do
 			local before = #heals
 			AT_Check(cast(hero, FourCC("A01K"), "deathcoil", enemy), "deathcoil order rejected")
 			AT_Check(AT_WaitUntil(function() return #heals > before end, 6), "no caster heal")
-			AT_WaitUntil(function() return GetWidgetLife(enemy) < lifeBefore - 140 end, 3)
+			AT_Wait(1)
 			local h = heals[before + 1]
+			local row = SkillScaling.row("A01K")
+			local damage = SkillScaling.amount(hero, row, 1)
 			AT_Equal(h.target, hero, "A01K heals the caster")
-			AT_Check(math.abs(h.amount - 75) < 0.01, "A01K level 1 heal " .. h.amount)
+			AT_Check(math.abs(h.amount - damage / 2) < 0.01, "A01K level 1 heal " .. h.amount .. " ~= half of " .. damage)
 			local lost = lifeBefore - GetWidgetLife(enemy)
-			AT_Log("INFO A01K level 1 damage to hfoo = " .. lost)
-			AT_Check(lost >= 140 and lost <= 160, "A01K dealt " .. lost .. ", tooltip 150")
+			AT_Log("INFO A01K level 1 damage to hfoo = " .. lost .. ", formula " .. damage)
+			AT_Check(math.abs(lost - damage) <= 0.05 * damage, "A01K dealt " .. lost .. ", formula " .. damage)
 			RemoveUnit(enemy)
 		end)
 	end)
@@ -326,24 +328,14 @@ do
 		AT_Equal(GetAbilityName(FourCC("A05T")), "Wind Walk", "A05T name")
 		for level, values in ipairs({{0.1, 40, 20}, {0.4, 70, 35}, {0.7, 100, 50}, {1.0, 130, 65}, {1.3, 160, 80}}) do
 			AT_Check(near(real("A05T", "Owk2", level), values[1]), "A05T move bonus at " .. level)
-			AT_Check(near(real("A05T", "Owk3", level), values[2]), "A05T backstab at " .. level)
+			AT_Check(near(real("A05T", "Owk3", level), 0), "A05T stock backstab zeroed at " .. level)
 			AT_Check(near(real("A05T", "ahdu", level), values[3]), "A05T hero duration at " .. level)
 		end
-		for level, heal in ipairs({150, 180, 220, 260, 300}) do
-			AT_Check(near(real("A00R", "Rej1", level), heal), "A00R heals " .. real("A00R", "Rej1", level) .. " at " .. level .. ", tooltip " .. heal)
-		end
-		for level, damage in ipairs({150, 200, 250, 300, 350}) do
-			AT_Check(near(real("A01H", "Htb1", level), damage), "A01H deals " .. real("A01H", "Htb1", level) .. " at " .. level .. ", tooltip " .. damage)
-		end
+
 		for level, stun in ipairs({1, 1, 1.5, 1.5, 1.5}) do
 			AT_Check(near(real("A01H", "ahdu", level), stun), "A01H hero stun " .. real("A01H", "ahdu", level) .. " at " .. level)
 		end
-		for level, damage in ipairs({100, 150, 200, 250, 300}) do
-			AT_Check(near(real("A01J", "Htb1", level), damage), "A01J deals " .. real("A01J", "Htb1", level) .. " at " .. level)
-		end
-		for level, armor in ipairs({5, 7, 9, 12, 15}) do
-			AT_Check(near(real("A008", "Had1", level), armor), "A008 armor at " .. level)
-		end
+
 		RemoveUnit(probe)
 	end)
 
@@ -358,7 +350,8 @@ do
 			local before = #heals
 			AT_Check(cast(hero, FourCC("A016"), "holybolt", ally), "holybolt on an ally rejected")
 			AT_Check(AT_WaitUntil(function() return #heals > before end, 6), "no heal on the ally")
-			AT_Check(heals[before + 1].target == ally and math.abs(heals[before + 1].amount - 100) < 0.01, "A016 level 1 heal " .. heals[before + 1].amount)
+			local expected = SkillScaling.amount(hero, SkillScaling.row("A016"), 1)
+			AT_Check(heals[before + 1].target == ally and math.abs(heals[before + 1].amount - expected) < 0.01, "A016 level 1 heal " .. heals[before + 1].amount .. " ~= " .. expected)
 			RemoveUnit(ally)
 			local undead = dummy(AGGRO, "ugho", 200)
 			local lifeBefore = GetWidgetLife(undead)

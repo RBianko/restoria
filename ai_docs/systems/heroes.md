@@ -23,7 +23,9 @@ Reading tips:
 | `src/heroes/professions.lua` | `Professions` module (data table, swap flow, skill grant); no GUI triggers |
 | `src/heroes/respawn.lua` | Respawn |
 | `src/heroes/pet.lua` | PetToggleShow, PetTPNear, PetFollow, PetAfraidAttack, PetAfraidAttaced, PetAfraidCast, PetSyncHP, PetPotions, PetTPTown, PetLevel, PetHeroDead |
-| `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A00T, A000, A01K (`warlock.lua`), A016 (`enchantress.lua`) |
+| `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A000; `profession_skills.lua`: the 18 scripted profession skills from `SkillScaling` rows |
+| `src/heroes/skill_scaling.lua` | `SkillScaling` data rows and formula (pure) |
+| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields; A01B block) |
 | `src/commands/owner.lua` | ORPGamer, Gold, Heal, ms, fog, foggy |
 | `src/commands/player.lua` | roll, delete item, clear, zoom, time loop, time, gameinfo, siucide |
 | `src/commands/atk_debug.lua` | `InitAtkDebugCommand` (Lua-only, not a GUI trigger) |
@@ -222,14 +224,57 @@ NORMAL ("Spells") attack type with magic damage.
 | A003 | Nature Strike | H002 Elf | `spells/elf.lua` | (STR + AGI + INT) x (0.8 + 0.2 lvl) x (SP + 1), after distance / 800 s | `Damage.deal` elemental |
 | A001 | Magical strike | H00K Elfie | `spells/high_elf.lua` | (INT + 10 lvl) x (SP + 1) | `Damage.deal` elemental |
 | A000 | Weak healing | H00K Elfie | `spells/high_elf.lua` | (INT + 10 lvl) x (HP + 1) | `Heal.apply` |
-| A00T | Lightning Strike | H00F Shaman (profession) | `spells/shaman.lua` | (INT x (0.5 + 0.5 lvl) + 50 + 50 lvl) x (SP + 1) | `Damage.deal` elemental |
-| A01K | Deception of Death | H00J Warlock (profession) | `spells/warlock.lua` | enemy target: 50 + 25 lvl elemental (the Death Coil object data deals the other half, so 150/200/250 in total as the tooltip says); caster +(50 + 25 lvl) x (HP + 1) | `Damage.deal` / `Heal.apply` |
-| A016 | Magic of Light | H00E Enchantress (profession) | `spells/enchantress.lua` | non-enemy target: heal (75 + 25 lvl) x (HP + 1); enemy (only undead can be targeted by the Holy Light base): nothing | `Heal.apply` |
 
-Abilities with object data only (no trigger): A006, A02Z, A02U, A012, A00V, A013, A01R, A017, A01I (Curse, Acid Bomb
-base), A01J (Magic of Darkness, Storm Bolt base), A01O (Stream of Light, Healing Wave base), A01P (Magical Gift), and
-the 18 skills of Knight, Battle Druid, Druid, Mage, Archer and Cursed (known data/tooltip gaps in `backlog.md`).
-Profession skills are added by `Professions.grantSkills`.
+Profession skills: see "Profession skill formulas" below. Abilities with object data only (no script): A006, A02Z, A02U,
+A013, A012, A00V, A017, A01L, A018, A01P, A019, A01A, A015, A00S. Profession skills are added by `Professions.grantSkills`.
+
+### Profession skill formulas (balance, owner decision 2026-11-29)
+Every damage or heal profession skill is scripted: `amount = (flat + k x stat) x (1 + spellPower)` for damage and
+`(flat + k x stat)` passed to `Heal.apply` (which adds `x (1 + healPower)`) for heals. Rows live in `SkillScaling.ROWS`
+(`heroes/skill_scaling.lua`, numbers from the balance proposal `proposal_skills.csv`), handlers by shape in
+`heroes/spells/profession_skills.lua`. Stat = the caster's STR/AGI/INT with bonuses, read at cast (DoT/HoT amounts are
+snapshot at cast). The stock damage/heal field of each ability is 0 (`objedit`), so only the script deals or heals; the stock
+stun, slow, root, missile and buff visuals stay. Tooltips (`aub1`) show the formula, e.g. "deals 35 + 0.75 x INT damage".
+
+| Skill | Hero | Shape | Kind | Stat | L1 | L3 | L5 | CD | Stock field zeroed |
+|---|---|---|---|---|---|---|---|---|---|
+| A009 Shield Strike | Knight | nuke, stun 0.5/0.75/1/1.25/1.5 s | physical | STR | 50 + 1.15 | 85 + 1.4 | 120 + 1.45 | 10 | Htb1 |
+| A01J Magic of Darkness | Warlock | nuke, stun 1/1/1.25/1.25/1.5 s | elemental | INT | 40 + 0.85 | 70 + 1.0 | 95 + 1.05 | 12 | Htb1 |
+| A01K Deception of Death | Warlock | enemy nuke + caster heal of half the base (no spell power, heal power applies) | elemental | INT | 45 + 0.95 | 80 + 1.15 | 115 + 1.2 | 12 | Udc1 |
+| A01I Curse | Warlock | DoT 3 s, 3 ticks; stock slow | elemental | INT | 35 + 0.75 | 65 + 0.9 | 90 + 1.0 | 8 | Nab4 |
+| A00T Lightning Strike | Shaman | nuke | elemental | INT | 35 + 0.75 | 65 + 0.9 | 90 + 1.0 | 7 | (Ocl1 was 0) |
+| A01H Storm Magic | Druid | nuke, stun 1/1/1.5/1.5/1.5 s (owner) | elemental | INT | 30 + 0.65 | 55 + 0.8 | 80 + 0.9 | 9 | Htb1 |
+| A00W Magic of the Forest | Druid | DoT 5 s, 5 ticks | elemental | INT | 55 + 1.2 | 100 + 1.5 | 150 + 1.65 | 15 | Nab4 |
+| A01M Fire Magic | Mage | DoT 3 s, 3 ticks | elemental | INT | 45 + 1.0 | 85 + 1.2 | 120 + 1.3 | 8 | Rej1 |
+| A01G Ice Magic | Mage | nuke; stock slow | elemental | INT | 40 + 0.9 | 75 + 1.05 | 105 + 1.15 | 8 | Nab4 |
+| A01F Spiked Net | Archer | DoT 1.5 s, 3 ticks; stock root | physical | AGI | 45 + 1.15 | 85 + 1.45 | 120 + 1.65 | 12 | Eer1 |
+| A01N Arrow Fan | Archer | AoE per target, nearest 3/4/5/6/7 enemies in the ability's area | physical | AGI | 20 + 0.45 | 35 + 0.6 | 50 + 0.65 | 7 | Efk1 |
+| A01D Battle Fury | Battle Druid | AoE per target in the ability's area; stock stun 1 s | physical | STR | 35 + 0.7 | 70 + 0.85 | 100 + 0.85 | 15 | Wrs1 |
+| A01C Death Scream | Cursed | AoE per target in the ability's area | elemental | INT | 25 + 0.55 | 50 + 0.65 | 70 + 0.7 | 10 | Efk1 |
+| A05T Wind Walk | Bard | backstab: first attack started under `BOwk` gets a bonus hit | physical | INT | 40 + 0.95 | 75 + 1.15 | 105 + 1.25 | 8 | Owk3 |
+| A016 Magic of Light | Enchantress | heal (enemy undead targets: nothing) | heal | INT | 45 + 0.95 | 80 + 1.15 | 110 + 1.25 | 5 | (Hhb1 was 0) |
+| A01O Stream of Light | Enchantress | chain heal, total split 1 : 1.2 : 1.44 over the target and the 2 nearest injured allies (ability area) | heal | INT | 85 + 1.95 | 160 + 2.3 | 225 + 2.45 | 10 | Ocl1 |
+| A00R Regeneration | Druid | HoT 7 s, 7 ticks | heal | INT | 90 + 1.9 | 155 + 2.3 | 225 + 2.45 | 12 | Rej1 |
+| A01R Combat Balance | Shaman | HoT 10 s, 10 ticks | heal | INT | 65 + 1.45 | 125 + 1.75 | 180 + 1.95 | 15 | Inf4 |
+
+L2/L4 are in the rows. AoE targets: alive enemies, not hidden, not structures, not magic immune. A05T: the bonus needs the
+attack to start while the Wind Walk buff is on (`EVENT_PLAYER_UNIT_ATTACKED`) and land within 3 s.
+
+Passives and buffs (same decision):
+- A008 Steel Armor: armor `level + 0.04 x STR` (Had1, set per hero), A00Q Call of Courage: `round(level + 1 + 0.02 x STR)`
+  armor for 7 s (Roa2 per hero; duration data 10 → 7 to match the tooltip), A01E Spirit of Struggle: `+8/10/12/14/16 %` of
+  base STR (Istr, rounded; base STR so the bonus never feeds itself). `HeroPassives.refresh(hero)` recomputes them from the
+  hero's current stats and skill level (no add/subtract): on `Items.onChanged`, hero level-up and a 1 s tick over
+  `udg_HeroPlayer`; a field changes only when its value or level changed, and Istr/Had1 re-apply by stepping the ability level
+  away and back.
+- A01B Druid Armour: 25 % (`HeroPassives.BLOCK_CHANCE`) of attacks on the druid lose `5/7.5/10/12.5/15 + 0.1 x STR`, never
+  below 3 (`Damage.onBefore`); the stock Hardened Skin fields Ssk1/Ssk3 are 0.
+- Object data only: A012 Rage Strike crit x1.5/1.75/2/2.25/2.5 at 20 % (Ocr2; flat Ocr3 0), A017 Inspiration +10..18 %
+  damage taken by the target for 8 s, CD 16, A01L Archery +10/12.5/15/17.5/20 %, A00V Weakening Scream −3..−7 armor.
+- Tests: `tests/skill_scaling_test.lua` (rows against the proposal, spell power stacking, chain shares, passive formulas);
+  autotests `balance_skill_<code>` (each skill at level 3 on a dummy: formula amount, hit count, damage kind, no stock hit or
+  heal), `balance_skill_spell_power`, `balance_skill_A05T_backstab`, `balance_aoe_only_enemies`, `balance_arrow_fan_target_cap`,
+  `balance_passive_*`, `balance_call_of_courage`, `balance_skill_object_data`.
 
 Padshii (Fallen `H000`) was deleted in block 7 (owner decision): its 7 triggers, the preplaced level 35 unit and the
 `udg_Skill_padshii*` globals; its object data went in a402957. On 2026-11-29 (owner: Fallen is the tier 2 after Knight)

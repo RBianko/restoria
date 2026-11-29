@@ -7,13 +7,30 @@ the preplaced-unit item tables in `src/generated/unit_item_tables.lua`.
 Design and migration plan: `ai_docs/boss_framework.md` (B1 done: Vulfern, Bernaoz, respawn of the open-world bosses; B2 done: Taro'zulag; B3 done: Amatista; B4 done: Noaru; the boss rewrite is complete).
 
 ## `Boss` module (`core/boss.lua`)
-- `Boss.define{id, type, home, facing, name, respawn, leash, arena, sweep, tempAbilities, keepAddsOnDeath, loot, carry, phases, tuning, onStart, onReset, onDeath, onRespawn}` at file root. Handles do not exist there, so `home` and `arena.rect` are rect global names (`"gg_rct_Rect_020"`) resolved in `Boss.init`; the unit is the one living Neutral Aggressive unit of `type` at init (init fails loudly otherwise).
+- `Boss.define{id, type, level, home, facing, name, respawn, leash, arena, sweep, tempAbilities, keepAddsOnDeath, loot, carry, phases, tuning, onStart, onReset, onDeath, onRespawn}` at file root. Handles do not exist there, so `home` and `arena.rect` are rect global names (`"gg_rct_Rect_020"`) resolved in `Boss.init`; the unit is the one living Neutral Aggressive unit of `type` at init (init fails loudly otherwise).
 - States `Boss.IDLE` → `ACTIVE` → (reset) `IDLE`; `IDLE`/`ACTIVE` → `DEAD` → (respawn) `IDLE`. Open-world start: first damage from a user-controlled player's unit (`Damage.onAfter`). Arena start: a user hero enters `arena.rect`; arena reset: leave or hero death leaves no living user hero inside (`Boss.countHeroes`). `arena.portals = {{from, to, pan, always}}` (rect global names): a hero (not the `U002` pet) entering `from` is moved to the center of `to` and its owner's camera follows over `pan` seconds (default 0); closed while the boss is dead unless `always`. Leash (`{radius, after}`): checked every `Boss.LEASH_TICK` (1 s) around the boss; no user hero (pets excluded) within `radius` for `after` seconds → reset.
 - Each start creates a `fight` with `gen = def.gen` (incremented per start). `fight:spawn/track/dummy/effect/after/every/run(fn(wait))/alive()`; timers only fire while `fight:alive()`, `wait` of an ended fight never returns. `fight:destroy(effect)` destroys a tracked effect early and stops tracking it; `fight:emit(what)` sends a custom `Boss.onEvent` event tagged with the fight's own generation (also after it ended, so tests can spot stale code).
 - Reset/death: destroy fight timers, `RemoveUnit` tracked units, destroy tracked effects, remove `sweep` types (in the arena rect, or within the leash radius of home), then the hook. With `keepAddsOnDeath = true` a death keeps the tracked units and skips the sweep; `Boss.respawn` removes the ones still there. `RemoveUnit` shows only from the next frame (same-frame enumeration still finds the unit). Reset also moves the boss home, `stop`, vulnerable, removes buffs and `tempAbilities`, refills life and mana silently.
 - Phases `{id, atLife = fraction | atHP = hp, run = fn(fight)}`: once per fight, from `Damage.onAfter` with `life - amount`; every threshold one hit crosses runs in table order on a 0 s fight timer; lethal hits fire none. `Boss.check(id)` after scripted life changes.
 - Death (one `Events.onUnit(DEATH)` handler) starts the `respawn` timer; `Boss.respawn(id)` (also used by tests) creates the unit at home, gives it the `carry` items in slots 0.., rebinds `def.unit`, prints "BOSS Respawned: <name> !", calls `onRespawn(def, unit)`.
 - Respawn loot (owner decision 2026-11-29: a respawned boss drops what the preplaced one drops). `def.preplaced` is the unit bound at init; its own generated table (`generated/unit_item_tables.lua`, attached in `generated/units.lua`, destroyed after the first death) handles it, so the module never rolls for it. Every other unit of the boss rolls `loot = {{item, chance}, ...}` on death: one independent roll per entry, through `RandomDistReset/AddItem/Choose` + `UnitDropItem` exactly like the generated table (chance % the item, the rest nothing; hidden units drop nothing). `carry = {item, ...}` replicates preplaced inventory (`UnitAddItemToSlotById` in `generated/units.lua`); the preplaced items are added before any trigger exists, so `Items` validators (level, hero class) never saw them, and they skip non-player units so the respawned boss keeps them too. Type-based drops (`IDBInit`, `Trophy`) already fire for every unit of the type and stay out of `loot`.
+- HP scaling (owner decision 2026-11-29): `level = N` in `Boss.define` sets max HP to `Boss.maxHp(N, n) = Boss.baseHp(N) x (n + 1) / 2`,
+  `baseHp = 20 x creep HP at the boss level = 20 x (20 N + 60)`, n = `Boss.playingUsers()` (user-controlled slots in state
+  PLAYING). Applied with `BlzSetUnitMaxHP` + full life whenever the boss is armed idle: at init, on reset and on respawn, so a
+  fight never changes size mid-way and the next fight follows players who joined or left. Boss damage is not scaled.
+  Object data `uhpm` holds the one-player base. Phase thresholds are fractions (`atLife`); `atHP` still works but no boss uses it.
+
+  | Boss | Level | 1 player | 3 players | 5 players | Old HP |
+  |---|---|---|---|---|---|
+  | Vulfern | 5 | 3200 | 6400 | 9600 | 750 (stock) |
+  | Bernaoz | 10 | 5200 | 10400 | 15600 | 1950 |
+  | Taro'zulag | 12 | 6000 | 12000 | 18000 | 2515 |
+  | Amatista | 20 | 9200 | 18400 | 27600 | 3150 |
+  | Noaru | 27 | 12000 | 24000 | 36000 | 4325 |
+  | Cospar | 35 | 15200 | 30400 | 45600 | 3675 |
+  | Askara | 37 | 16000 | 32000 | 48000 | 4200 |
+  | Cronk | 41 | 17600 | 35200 | 52800 | 5000 |
+  | Balar | 45 | 19200 | 38400 | 57600 | 6500 |
 - `Boss.get(id)`, `Boss.unit(id)`, `Boss.reset(id)`, `Boss.onEvent(fn)` (`{id, gen, what = "start"|"phase:<id>"|"reset"|"death"|"respawn", t}`), `Boss.countHeroes(rect, ignored)`, `Boss.countHeroesInRange(x, y, radius, ignored)`.
 
 Naming trap: `sovuh.lua` and the `Sovuh*` rects belong to the boss **Noaru** (`n008`). `n006` "Sowuh" is an
@@ -74,9 +91,9 @@ Preplaced at (2755,-6603) with `bloodluston` order (units.lua:612). `Boss.define
 
 | Phase | Threshold | Floating text (5 s, fade 4 s) |
 |---|---|---|
-| `adds1` | life < 90 % of max (2263 of 2515; was 2900, unreachable) | "Ахахахах!! Давайте поиграем!!! УБИТЬ ИХ!" |
-| `adds2` | life < 1750 | "Вы все еще здесь?! В АТАКУ!" |
-| `adds3` | life < 850 | "А теперь, решающий бой! УНИЧТОЖИТЬ!" |
+| `adds1` | life < 90 % of max (was 2900, unreachable) | "Ахахахах!! Давайте поиграем!!! УБИТЬ ИХ!" |
+| `adds2` | life < 1750 / 2515 of max (was 1750 HP of the old 2515) | "Вы все еще здесь?! В АТАКУ!" |
+| `adds3` | life < 850 / 2515 of max (was 850 HP) | "А теперь, решающий бой! УНИЧТОЖИТЬ!" |
 
 Each phase spawns 1 `n010` Troll Berserk + 1 `n00Z` Troll shaman (`fight:spawn`) at the center of `gg_rct________________113`, both ordered `851990` (patrol) to the boss position: 3 waves = 6 adds per fight. Phases fire once per fight in order (one hit crossing several fires them all); a reset or respawn re-arms them.
 Reset (leash): boss home at full HP, adds removed. Death (`onDeath`): "Этого не может быть!..", `EnableTrigger(gg_trg_OpenGates)`, adds stay alive as in the legacy trigger until the boss respawns, which removes them.
@@ -91,7 +108,7 @@ Tests: `cospar_phase_adds`, `cospar_reset_clears_adds`, `cospar_respawn_240s` (s
 
 ## Askara (`ndqp`) - `src/bosses/askara.lua`
 
-Alfa boss 2 (`ai_docs/alfa_bosses.md`). Stock `ndqp` with map overrides: level 37, 4200 HP, damage 130 + 2d9 (avg 140), armor 16 (`objedit`; Frozen Valley rescale, was 45 / 5500 / 155 / 18). `Boss.define` id `askara`: home `gg_rct_AskaraHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 1.09, respawn 240 s, leash 1500 / 10 s, no `loot`.
+Alfa boss 2 (`ai_docs/alfa_bosses.md`). Stock `ndqp` with map overrides: level 37, 16000 HP (base HP, scaled by players; was 4200), damage 130 + 2d9 (avg 140), armor 16 (`objedit`; Frozen Valley rescale, was 45 / 5500 / 155 / 18). `Boss.define` id `askara`: home `gg_rct_AskaraHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 1.09, respawn 240 s, leash 1500 / 10 s, no `loot`.
 `tuning` (tests shorten it through `Boss.get("askara").tuning`): `silenceEvery` 12 s, `silenceFor` 3 s.
 - Target: `Events.onUnit(ATTACKED)` stores the unit the bound boss attacks as `fight.target`.
 - Silence (fight `every(silenceEvery)` from the start, event `silence`): only when the target is a living hero within 900 of the boss. An `h01T` dummy (`fight:dummy`, 2 s) at the target casts stock `ANsi` Silence (0 mana, no cooldown). The engine ignores runtime duration/area fields of this ability (verified: fields read back 3.0 / 50, buff lasted 11 s), so a plain timer removes `BNsi` from other units within 500 of the cast point after 0.2 s and from the target after `silenceFor`; this timer is not fight-owned, so a reset never leaves the hero silenced longer.
@@ -100,13 +117,13 @@ Tests: `askara_stats`, `askara_silences_target`, `askara_phase_shade`, `askara_r
 
 ## Cronk (`nsw3`) - `src/bosses/cronk.lua`
 
-Alfa boss 3 (`ai_docs/alfa_bosses.md`). Stock `nsw3` (Greater Spirit Beast model, abilities `Afbb`, `Ambb`; no Summoned classification) with map overrides: level 41, 5000 HP, damage 140 + 2d9 (avg 150), armor 18 (Frozen Valley rescale, was 45 / 140 / 16), attack cooldown 0.8 s (stock 1.0) (`objedit`). A dead `nsw3` leaves no corpse (the handle is gone at once). `Boss.define` id `cronk`: home `gg_rct_CronkHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 23.25, respawn 240 s, leash 1500 / 10 s, no `loot`.
+Alfa boss 3 (`ai_docs/alfa_bosses.md`). Stock `nsw3` (Greater Spirit Beast model, abilities `Afbb`, `Ambb`; no Summoned classification) with map overrides: level 41, 17600 HP (base HP, scaled by players; was 5000), damage 118 + 2d9 (avg 128, raw DPS 160 = 2.5 x creep DPS at 41; was 140, DPS 188), armor 18 (Frozen Valley rescale, was 45 / 140 / 16), attack cooldown 0.8 s (stock 1.0) (`objedit`). A dead `nsw3` leaves no corpse (the handle is gone at once). `Boss.define` id `cronk`: home `gg_rct_CronkHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 23.25, respawn 240 s, leash 1500 / 10 s, no `loot`.
 - Target: `Events.onUnit(ATTACKED)` stores the unit the bound boss attacks as `fight.target`.
 - Phases `wolves66` (life < 66 %) and `wolves33` (life < 33 %): each `fight:spawn`s 2 stock `nwwd` Dire Frost Wolves (plain creep, no timed life, not dispellable) 150 to the boss's left and right, max HP set to 1800 and base damage to 70 by script (stock level 6: 750 HP, 28 + 1d5), ordered to attack the living target (else attack-move to the boss). One hit crossing both thresholds spawns all 4; once per fight, removed on reset, re-armed by reset and respawn.
 Tests: `cronk_stats` (checks a passive stand-in `nsw3` when Cronk is dead), `cronk_phase_wolves`, `cronk_reset_clears_wolves`, `cronk_respawn_240s` (slow; reuses the `boss_kill` death when the timer already fired).
 ## Balar (`nfov`) - `src/bosses/balar.lua`
 
-Alfa boss 4 (`ai_docs/alfa_bosses.md`). Stock `nfov` (blue Felguard model, chaos attack, abilities `Acht` Howl of Terror, `ACce` Cleaving Attack, `ACvp` Vampiric Aura, all kept; attack cooldown 1.35 s) with map overrides: level 45, 6500 HP, damage 170 + 2d9 (avg 180), armor 22 (`objedit`). `Boss.define` id `balar`: home `gg_rct_BalarHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 15.73, respawn 240 s, leash 1500 / 10 s, no `loot`, no adds.
+Alfa boss 4 (`ai_docs/alfa_bosses.md`). Stock `nfov` (blue Felguard model, chaos attack, abilities `Acht` Howl of Terror, `ACce` Cleaving Attack, `ACvp` Vampiric Aura, all kept; attack cooldown 1.35 s) with map overrides: level 45, 19200 HP (base HP, scaled by players; was 6500), damage 170 + 2d9 (avg 180), armor 22 (`objedit`). `Boss.define` id `balar`: home `gg_rct_BalarHome` (128x128 rect on the preplaced spot, made with wc3-forge) facing 15.73, respawn 240 s, leash 1500 / 10 s, no `loot`, no adds.
 - Target: `Events.onUnit(ATTACKED)` stores the unit the bound boss attacks as `fight.target`.
 - Frost Nova every `tuning.novaEvery` (15 s): on `fight.target` if it is a living user hero within `novaRange` (800), else the nearest such hero. A fight-owned `h01T` dummy at the hero casts stock `ACfn` for the visual and slow; its own damage is zeroed in `Damage.onBefore`, and on its spell effect (`Spells.register("ACfn")`) the boss deals `novaDamage` (250) as `Damage.ELEMENTAL` (250 lands in full on a hero) and emits `frostnova`.
 - Phase `enrage` at life < 30 %: attack cooldown / `enrageSpeed` (1.5, so 1.35 -> 0.90 s) via `BlzSetUnitAttackCooldown`, plus 2 fight-owned Bloodlust effects on the hands. The base cooldown is read at the first fight start; `onReset`, `onDeath` and `onRespawn` put it back, since a reset keeps runtime unit fields.
@@ -141,7 +158,7 @@ Fight (`Noaru.start`, every unit owned by the fight):
 1. Start: patrol to `_097`; fight `every(tpEvery)` teleport and `every(birdEvery)` bird, both counted from the fight start.
 2. Teleport (`Noaru.teleport`): skipped during the ultimate (`tp_skip`). Boss hidden in `_110` (pet storage rect) with a Blink effect, 0.5 s → `n00X` Sphere of the Spirit (`fight:spawn`) at the old spot, 1 s → reappears at a random corner, unless the ultimate started meanwhile (it placed the boss in the center). `n00X` death: WispExplode effect.
 3. Bird (`Noaru.bird`): only when the fight holds no bird. `n00L` at a random point of `_096` with life `400 + 200 × heroes in the arena`; a fight coroutine orders it (`move`) through `_091.._095` and back to `_096`, polling every 0.1 s. Arrival: bird removed, boss `+500` (`Heal.apply`), 50/50 `n00W` or `n00Y` add at `_096`. Killed: boss −150 life (silent) and `Boss.check("noaru")`, so a kill can start the ultimate.
-4. Ultimate (phase `ultimate`, `atHP = 1000`, once per fight): boss to `_096` facing 270, ThunderClap; an `h01T` dummy (`fight:dummy`, 3 s) casts Banish (`AHbn`, map data: 0 mana, ~infinite duration, movement −1000 %) on the boss; after the `BHbn` buff is on (about 0.4 s, at most `banishWait`) the boss becomes invulnerable, gets `A02T` Starfall and casts it; then 5 adds `waveStep` apart at `_091.._095` (solo `udg_PlayerNumber == 1`: n006, n003, n006, n00W, n00Y; group: n003, n006, n003, n00Y, n00W). It ends when these 5 adds are dead (bird adds do not count): all buffs (Banish too) removed, vulnerable, `stop`, `A02T` removed; teleports resume on the next tick. Birds keep coming during the ultimate.
+4. Ultimate (phase `ultimate`, `atLife = 1000 / 4325`, i.e. the old 1000 HP of 4325, once per fight): boss to `_096` facing 270, ThunderClap; an `h01T` dummy (`fight:dummy`, 3 s) casts Banish (`AHbn`, map data: 0 mana, ~infinite duration, movement −1000 %) on the boss; after the `BHbn` buff is on (about 0.4 s, at most `banishWait`) the boss becomes invulnerable, gets `A02T` Starfall and casts it; then 5 adds `waveStep` apart at `_091.._095` (solo `udg_PlayerNumber == 1`: n006, n003, n006, n00W, n00Y; group: n003, n006, n003, n00Y, n00W). It ends when these 5 adds are dead (bird adds do not count): all buffs (Banish too) removed, vulnerable, `stop`, `A02T` removed; teleports resume on the next tick. Birds keep coming during the ultimate.
 
 Custom events (`fight:emit`): `tp`, `sphere`, `tp_land`, `tp_skip`, `bird`, `bird_end`, `bird_killed`, `banish` / `banish_missed`, `wave:<type>`, `ultimate_end`.
 Reset (core): timers and coroutines stop, spheres, birds, adds and the dummy removed, boss home with full life/mana, vulnerable, buffs and `A02T` removed. Death: the same cleanup, circle `ncp3_0325` red, entry portals closed until the respawn (240 s or `Boss.respawn("noaru")`), which turns the circle green again.

@@ -597,6 +597,36 @@ do
 		return count
 	end
 
+	-- 20 creeps of the boss level (creep HP = 20 L + 60), times (n + 1) / 2 for n playing users.
+	function Boss.baseHp(level)
+		return 20 * (20 * level + 60)
+	end
+
+	function Boss.maxHp(level, players)
+		return math.floor(Boss.baseHp(level) * (math.max(players, 1) + 1) / 2 + 0.5)
+	end
+
+	function Boss.playingUsers()
+		local count = 0
+		for i = 0, bj_MAX_PLAYERS - 1 do
+			local p = Player(i)
+			if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(p) == MAP_CONTROL_USER then
+				count = count + 1
+			end
+		end
+		return count
+	end
+
+	-- Applied whenever the boss stands idle at full life (init, reset, respawn), never mid-fight.
+	local function applyHp(def)
+		if def.level == nil then
+			return
+		end
+		def.hp = Boss.maxHp(def.level, Boss.playingUsers())
+		BlzSetUnitMaxHP(def.unit, def.hp)
+		SetUnitState(def.unit, UNIT_STATE_LIFE, def.hp)
+	end
+
 	function Boss.countHeroes(rect, ignored)
 		return countIn(function(g) GroupEnumUnitsInRect(g, rect, nil) end, ignored)
 	end
@@ -771,6 +801,7 @@ do
 		for i = 1, #def.tempAbilityIds do
 			UnitRemoveAbility(u, def.tempAbilityIds[i])
 		end
+		applyHp(def)
 		SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_MAX_LIFE))
 		SetUnitState(u, UNIT_STATE_MANA, GetUnitState(u, UNIT_STATE_MAX_MANA))
 	end
@@ -959,6 +990,7 @@ do
 		def.unit = findUnit(def)
 		def.preplaced = def.unit
 		byUnit[def.unit] = def
+		applyHp(def)
 		if def.arena then
 			def.arenaRect = resolve(def, def.arena.rect)
 			watchArena(def)
@@ -981,6 +1013,7 @@ do
 		assert(type(def.id) == "string" and byId[def.id] == nil, "Boss.define: missing or duplicate id " .. tostring(def.id))
 		assert(type(def.type) == "string", "Boss.define " .. def.id .. ": type must be a rawcode string")
 		assert(type(def.home) == "string", "Boss.define " .. def.id .. ": home must be a rect global name")
+		assert(def.level == nil or (math.type(def.level) == "integer" and def.level > 0), "Boss.define " .. def.id .. ": level must be a positive integer")
 		for i = 1, #(def.phases or {}) do
 			local phase = def.phases[i]
 			assert(phase.id and (phase.atLife or phase.atHP) and type(phase.run) == "function", "Boss.define " .. def.id .. ": bad phase " .. i)
@@ -1045,6 +1078,7 @@ do
 		end
 		byUnit[def.unit] = def
 		def.state = Boss.IDLE
+		applyHp(def)
 		if def.name then
 			DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned: " .. def.name .. " |cffffcc00!|r")
 		end
@@ -11206,6 +11240,211 @@ function InitTrig_PetHeroDead()
 	TriggerAddCondition(gg_trg_PetHeroDead, Condition(Trig_PetHeroDeadConditions))
 	TriggerAddAction(gg_trg_PetHeroDead, Trig_PetHeroDeadActions)
 end
+SkillScaling = {}
+
+do
+	local ROWS = {
+		{code = "A009", kind = "damage", shape = "nuke", stat = "STR", damage = "physical", flat = {50, 70, 85, 100, 120}, k = {1.15, 1.30, 1.40, 1.45, 1.45}},
+		{code = "A01J", kind = "damage", shape = "nuke", stat = "INT", flat = {40, 55, 70, 85, 95}, k = {0.85, 0.95, 1.00, 1.05, 1.05}},
+		{code = "A01K", kind = "damage", shape = "drain", stat = "INT", flat = {45, 65, 80, 95, 115}, k = {0.95, 1.05, 1.15, 1.20, 1.20}, selfHeal = 0.5},
+		{code = "A01I", kind = "damage", shape = "dot", stat = "INT", flat = {35, 50, 65, 75, 90}, k = {0.75, 0.85, 0.90, 0.95, 1.00}, duration = 3, ticks = 3},
+		{code = "A00T", kind = "damage", shape = "nuke", stat = "INT", flat = {35, 50, 65, 80, 90}, k = {0.75, 0.85, 0.90, 0.95, 1.00}},
+		{code = "A01H", kind = "damage", shape = "nuke", stat = "INT", flat = {30, 45, 55, 70, 80}, k = {0.65, 0.75, 0.80, 0.85, 0.90}},
+		{code = "A00W", kind = "damage", shape = "dot", stat = "INT", flat = {55, 80, 100, 130, 150}, k = {1.20, 1.40, 1.50, 1.55, 1.65}, duration = 5, ticks = 5},
+		{code = "A01M", kind = "damage", shape = "dot", stat = "INT", flat = {45, 65, 85, 105, 120}, k = {1.00, 1.15, 1.20, 1.25, 1.30}, duration = 3, ticks = 3},
+		{code = "A01G", kind = "damage", shape = "nuke", stat = "INT", flat = {40, 55, 75, 90, 105}, k = {0.90, 1.00, 1.05, 1.10, 1.15}},
+		{code = "A01F", kind = "damage", shape = "dot", stat = "AGI", damage = "physical", flat = {45, 65, 85, 105, 120}, k = {1.15, 1.35, 1.45, 1.55, 1.65}, duration = 1.5, ticks = 3},
+		{code = "A01N", kind = "damage", shape = "aoe", stat = "AGI", damage = "physical", flat = {20, 25, 35, 40, 50}, k = {0.45, 0.55, 0.60, 0.65, 0.65}, maxTargets = {3, 4, 5, 6, 7}},
+		{code = "A01D", kind = "damage", shape = "aoe", stat = "STR", damage = "physical", flat = {35, 50, 70, 80, 100}, k = {0.70, 0.85, 0.85, 0.90, 0.85}},
+		{code = "A01C", kind = "damage", shape = "aoe", stat = "INT", flat = {25, 35, 50, 60, 70}, k = {0.55, 0.65, 0.65, 0.70, 0.70}},
+		{code = "A05T", kind = "damage", shape = "backstab", stat = "INT", damage = "physical", flat = {40, 55, 75, 90, 105}, k = {0.95, 1.10, 1.15, 1.20, 1.25}},
+		{code = "A016", kind = "heal", shape = "heal", stat = "INT", flat = {45, 60, 80, 95, 110}, k = {0.95, 1.10, 1.15, 1.20, 1.25}},
+		{code = "A01O", kind = "heal", shape = "chain", stat = "INT", flat = {85, 125, 160, 190, 225}, k = {1.95, 2.15, 2.30, 2.40, 2.45}, targets = 3, growth = 1.2},
+		{code = "A00R", kind = "heal", shape = "hot", stat = "INT", flat = {90, 120, 155, 190, 225}, k = {1.90, 2.15, 2.30, 2.40, 2.45}, duration = 7, ticks = 7},
+		{code = "A01R", kind = "heal", shape = "hot", stat = "INT", flat = {65, 95, 125, 155, 180}, k = {1.45, 1.65, 1.75, 1.85, 1.95}, duration = 10, ticks = 10},
+	}
+
+	local STATS = {STR = true, AGI = true, INT = true}
+	local byCode = {}
+	for i = 1, #ROWS do
+		local row = ROWS[i]
+		assert(byCode[row.code] == nil, "SkillScaling: " .. row.code .. " listed twice")
+		assert(STATS[row.stat], "SkillScaling: " .. row.code .. " has no stat")
+		assert(#row.flat == 5 and #row.k == 5, "SkillScaling: " .. row.code .. " needs 5 levels")
+		assert(row.shape ~= "dot" and row.shape ~= "hot" or (row.duration and row.ticks), "SkillScaling: " .. row.code .. " needs duration and ticks")
+		byCode[row.code] = row
+	end
+
+	SkillScaling.ROWS = ROWS
+
+	function SkillScaling.row(code)
+		return byCode[code]
+	end
+
+	-- Heals return the base amount: Heal.apply adds heal power itself.
+	function SkillScaling.compute(row, level, statValue, spellPower)
+		local amount = row.flat[level] + row.k[level] * statValue
+		if row.kind == "damage" then
+			amount = amount * (1.00 + (spellPower or 0.00))
+		end
+		return amount
+	end
+
+	function SkillScaling.statOf(unit, stat)
+		if stat == "STR" then
+			return GetHeroStr(unit, true)
+		elseif stat == "AGI" then
+			return GetHeroAgi(unit, true)
+		end
+		return GetHeroInt(unit, true)
+	end
+
+	function SkillScaling.amount(caster, row, level)
+		local power = row.kind == "damage" and Stats.get(caster, "spellPower") or 0.00
+		return SkillScaling.compute(row, level, SkillScaling.statOf(caster, row.stat), power)
+	end
+
+	-- Shares of a chain heal: each target gets growth times the previous one, all of them sum to the total.
+	function SkillScaling.chainShares(total, targets, growth)
+		local weights, sum = {}, 0.00
+		for i = 1, targets do
+			weights[i] = growth ^ (i - 1)
+			sum = sum + weights[i]
+		end
+		for i = 1, targets do
+			weights[i] = total * weights[i] / sum
+		end
+		return weights
+	end
+end
+HeroPassives = {
+	TICK = 1.00,
+	BLOCK_CHANCE = 25,
+	BLOCK_MINIMUM = 3.00,
+}
+
+do
+	local SPIRIT_OF_STRUGGLE = {0.08, 0.10, 0.12, 0.14, 0.16}
+	local DRUID_BLOCK = {5.0, 7.5, 10.0, 12.5, 15.0}
+
+	function HeroPassives.spiritBonus(level, baseStr)
+		return math.floor(SPIRIT_OF_STRUGGLE[level] * baseStr + 0.5)
+	end
+
+	function HeroPassives.steelArmor(level, str)
+		return level + 0.04 * str
+	end
+
+	function HeroPassives.courage(level, str)
+		return math.floor(level + 1 + 0.02 * str + 0.5)
+	end
+
+	function HeroPassives.druidBlock(level, str)
+		return DRUID_BLOCK[level] + 0.10 * str
+	end
+
+	function HeroPassives.blocked(amount, block, minimum)
+		if amount <= minimum then
+			return amount
+		end
+		return math.max(amount - block, minimum)
+	end
+
+	-- In this order: Spirit of Struggle changes STR, the others read it. Base STR keeps the bonus from feeding itself.
+	local FIELDS = {
+		{code = "A01E", field = "Istr", int = true, reapply = true, value = function(hero, level)
+			return HeroPassives.spiritBonus(level, GetHeroStr(hero, false))
+		end},
+		{code = "A008", field = "Had1", reapply = true, value = function(hero, level)
+			return HeroPassives.steelArmor(level, GetHeroStr(hero, true))
+		end},
+		{code = "A00Q", field = "Roa2", int = true, value = function(hero, level)
+			return HeroPassives.courage(level, GetHeroStr(hero, true))
+		end},
+	}
+	for i = 1, #FIELDS do
+		FIELDS[i].id = FourCC(FIELDS[i].code)
+	end
+	local DRUID_ARMOUR = FourCC("A01B")
+
+	local applied = {}
+
+	-- Stat bonuses and auras take a new field value only when the ability level changes, so step away and back.
+	local function reapply(hero, id, level)
+		local other = level < 5 and level + 1 or level - 1
+		SetUnitAbilityLevel(hero, id, other)
+		SetUnitAbilityLevel(hero, id, level)
+	end
+
+	function HeroPassives.refresh(hero)
+		if hero == nil or GetUnitTypeId(hero) == 0 then
+			return
+		end
+		local state = applied[hero]
+		if state == nil then
+			state = {}
+			applied[hero] = state
+		end
+		for i = 1, #FIELDS do
+			local row = FIELDS[i]
+			local level = GetUnitAbilityLevel(hero, row.id)
+			if level > 0 then
+				local value = row.value(hero, level)
+				local last = state[row.code]
+				if last == nil or last.level ~= level or last.value ~= value then
+					local ability = BlzGetUnitAbility(hero, row.id)
+					if row.int then
+						BlzSetAbilityIntegerLevelField(ability, row.handle, level - 1, value)
+					else
+						BlzSetAbilityRealLevelField(ability, row.handle, level - 1, value)
+					end
+					if row.reapply then
+						reapply(hero, row.id, level)
+					end
+					state[row.code] = {level = level, value = value}
+				end
+			end
+		end
+	end
+
+	local function onBeforeDamage(event)
+		if not event.isAttack or event.target == nil then
+			return
+		end
+		local level = GetUnitAbilityLevel(event.target, DRUID_ARMOUR)
+		if level == 0 or GetRandomInt(1, 100) > HeroPassives.BLOCK_CHANCE then
+			return
+		end
+		event.amount = HeroPassives.blocked(event.amount, HeroPassives.druidBlock(level, GetHeroStr(event.target, true)), HeroPassives.BLOCK_MINIMUM)
+	end
+
+	local function refreshHeroes()
+		for i = 1, 7 do
+			local hero = udg_HeroPlayer[i]
+			if hero ~= nil and UnitAlive(hero) then
+				HeroPassives.refresh(hero)
+			end
+		end
+	end
+
+	function HeroPassives.init()
+		for i = 1, #FIELDS do
+			local row = FIELDS[i]
+			if row.int then
+				row.handle = ConvertAbilityIntegerLevelField(FourCC(row.field))
+			else
+				row.handle = ConvertAbilityRealLevelField(FourCC(row.field))
+			end
+		end
+		Damage.onBefore(onBeforeDamage)
+		Items.onChanged(HeroPassives.refresh)
+		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, HeroPassives.refresh)
+		OnUnitDeindex(function()
+			applied[GetIndexedUnit()] = nil
+		end)
+		TimerStart(CreateTimer(), HeroPassives.TICK, true, refreshHeroes)
+	end
+end
 Spells.register("A005", function(caster, target)
 	Damage.deal(caster, target, BlzGetUnitArmor(caster) * 10, Damage.PHYSICAL)
 end)
@@ -11224,13 +11463,6 @@ Spells.register("A003", function(caster, target, level)
 		Damage.deal(caster, target, damage, Damage.ELEMENTAL)
 	end)
 end)
--- Holy Light base: the engine also lets enemy undead be targeted; the spell only heals, so they are left alone.
-Spells.register("A016", function(caster, target, level)
-	if target == nil or IsUnitEnemy(target, GetOwningPlayer(caster)) then
-		return
-	end
-	Heal.apply(caster, target, 75.00 + 25.00 * level)
-end)
 Spells.register("A001", function(caster, target, level)
 	local base = GetHeroInt(caster, true) + 10.00 * level
 	Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
@@ -11239,18 +11471,204 @@ end)
 Spells.register("A000", function(caster, target, level)
 	Heal.apply(caster, target, GetHeroInt(caster, true) + 10.00 * level)
 end)
-Spells.register("A00T", function(caster, target, level)
-	local base = GetHeroInt(caster, true) * (0.50 + 0.50 * level) + 50.00 + 50.00 * level
-	Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
-end)
--- Death Coil object data deals half its 150/200/250 to living targets; the trigger adds the other half the tooltip promises.
-Spells.register("A01K", function(caster, target, level)
-	local amount = 50.00 + 25.00 * level
-	if target ~= nil and target ~= caster and IsUnitEnemy(target, GetOwningPlayer(caster)) then
-		Damage.deal(caster, target, amount, Damage.ELEMENTAL)
+do
+	local BACKSTAB_WINDOW = 3.00
+	local scratch = nil
+	local clock = nil
+	local backstabs = {}
+
+	local function now()
+		if clock == nil then
+			clock = CreateTimer()
+			TimerStart(clock, 1000000.00, false, nil)
+		end
+		return TimerGetElapsed(clock)
 	end
-	Heal.apply(caster, caster, amount)
-end)
+
+	local function kindOf(row)
+		return row.damage == "physical" and Damage.PHYSICAL or Damage.ELEMENTAL
+	end
+
+	local function isEnemy(caster, target)
+		return target ~= nil and UnitAlive(target) and IsUnitEnemy(target, GetOwningPlayer(caster))
+	end
+
+	local function overTime(row, fn)
+		local t = CreateTimer()
+		local tick = 0
+		TimerStart(t, row.duration / row.ticks, true, function()
+			tick = tick + 1
+			if tick >= row.ticks or not fn() then
+				PauseTimer(t)
+				DestroyTimer(t)
+			end
+		end)
+	end
+
+	local function areaOf(caster, row, level, fallback)
+		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		return radius > 0 and radius or fallback
+	end
+
+	local function distance2(a, x, y)
+		local dx, dy = GetUnitX(a) - x, GetUnitY(a) - y
+		return dx * dx + dy * dy
+	end
+
+	-- Enumeration order is the same on every client, and so is a stable sort of it by distance.
+	local function unitsNear(x, y, radius, keep)
+		if scratch == nil then
+			scratch = CreateGroup()
+		end
+		local list = {}
+		GroupEnumUnitsInRange(scratch, x, y, radius, nil)
+		ForGroup(scratch, function()
+			local u = GetEnumUnit()
+			if keep(u) then
+				list[#list + 1] = {unit = u, d = distance2(u, x, y), n = #list}
+			end
+		end)
+		GroupClear(scratch)
+		table.sort(list, function(a, b)
+			if a.d ~= b.d then
+				return a.d < b.d
+			end
+			return a.n < b.n
+		end)
+		return list
+	end
+
+	local function aoeTarget(caster)
+		local owner = GetOwningPlayer(caster)
+		return function(u)
+			return UnitAlive(u) and IsUnitEnemy(u, owner) and not IsUnitHidden(u)
+				and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE)
+		end
+	end
+
+	local SHAPES = {}
+
+	function SHAPES.nuke(row, caster, target, level)
+		if isEnemy(caster, target) then
+			Damage.deal(caster, target, SkillScaling.amount(caster, row, level), kindOf(row))
+		end
+	end
+
+	function SHAPES.dot(row, caster, target, level)
+		if not isEnemy(caster, target) then
+			return
+		end
+		local perTick = SkillScaling.amount(caster, row, level) / row.ticks
+		local kind = kindOf(row)
+		overTime(row, function()
+			if not UnitAlive(target) then
+				return false
+			end
+			Damage.deal(caster, target, perTick, kind)
+			return true
+		end)
+	end
+
+	function SHAPES.aoe(row, caster, target, level)
+		local amount = SkillScaling.amount(caster, row, level)
+		local kind = kindOf(row)
+		local list = unitsNear(GetUnitX(caster), GetUnitY(caster), areaOf(caster, row, level, 250.00), aoeTarget(caster))
+		local count = row.maxTargets and math.min(#list, row.maxTargets[level]) or #list
+		for i = 1, count do
+			Damage.deal(caster, list[i].unit, amount, kind)
+		end
+	end
+
+	-- Death Coil also lets the Warlock target himself; the self-heal comes either way, without spell power.
+	function SHAPES.drain(row, caster, target, level)
+		if target ~= caster and isEnemy(caster, target) then
+			Damage.deal(caster, target, SkillScaling.amount(caster, row, level), kindOf(row))
+		end
+		local base = SkillScaling.compute(row, level, SkillScaling.statOf(caster, row.stat), 0.00)
+		Heal.apply(caster, caster, base * row.selfHeal)
+	end
+
+	-- Holy Light base: the engine also lets enemy undead be targeted; the spell only heals, so they are left alone.
+	function SHAPES.heal(row, caster, target, level)
+		if target == nil or IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		Heal.apply(caster, target, SkillScaling.amount(caster, row, level))
+	end
+
+	function SHAPES.hot(row, caster, target, level)
+		if target == nil or not UnitAlive(target) then
+			return
+		end
+		local perTick = SkillScaling.amount(caster, row, level) / row.ticks
+		overTime(row, function()
+			if not UnitAlive(target) then
+				return false
+			end
+			Heal.apply(caster, target, perTick)
+			return true
+		end)
+	end
+
+	function SHAPES.chain(row, caster, target, level)
+		if target == nil or IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local shares = SkillScaling.chainShares(SkillScaling.amount(caster, row, level), row.targets, row.growth)
+		local radius = areaOf(caster, row, level, 500.00)
+		local owner = GetOwningPlayer(caster)
+		local healed = {}
+		local current = target
+		for i = 1, row.targets do
+			Heal.apply(caster, current, shares[i])
+			healed[current] = true
+			local next = unitsNear(GetUnitX(current), GetUnitY(current), radius, function(u)
+				return not healed[u] and UnitAlive(u) and not IsUnitEnemy(u, owner) and not IsUnitHidden(u)
+					and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
+					and GetUnitState(u, UNIT_STATE_LIFE) < GetUnitState(u, UNIT_STATE_MAX_LIFE)
+			end)[1]
+			if next == nil then
+				return
+			end
+			current = next.unit
+		end
+	end
+
+	-- Wind Walk breaks when the attack lands, so the buff is checked when the attack starts and the bonus follows the hit.
+	local function onAttacked(target)
+		local attacker = GetAttacker()
+		local row = SkillScaling.row("A05T")
+		local level = GetUnitAbilityLevel(attacker, row.id)
+		if level > 0 and GetUnitAbilityLevel(attacker, FourCC("BOwk")) > 0 then
+			backstabs[attacker] = {target = target, level = level, at = now()}
+		end
+	end
+
+	local function onDamage(event)
+		local pending = backstabs[event.source]
+		if pending == nil or not event.isAttack or pending.target ~= event.target then
+			return
+		end
+		backstabs[event.source] = nil
+		if now() - pending.at <= BACKSTAB_WINDOW then
+			local row = SkillScaling.row("A05T")
+			Damage.deal(event.source, event.target, SkillScaling.amount(event.source, row, pending.level), kindOf(row))
+		end
+	end
+
+	for i = 1, #SkillScaling.ROWS do
+		local row = SkillScaling.ROWS[i]
+		row.id = FourCC(row.code)
+		local shape = SHAPES[row.shape]
+		if shape then
+			Spells.register(row.code, function(caster, target, level)
+				shape(row, caster, target, level)
+			end)
+		end
+	end
+	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)
+	Damage.onAfter(onDamage)
+end
 do
 	local playerForces = {}
 
@@ -13131,6 +13549,7 @@ end
 Boss.define{
 	id = "vulfern",
 	type = "n004",
+	level = 5,
 	name = "|cFF5B5B5EWolfern|r",
 	home = "gg_rct_Rect_020",
 	facing = 90.00,
@@ -13174,6 +13593,7 @@ end
 Boss.define{
 	id = "bernaoz",
 	type = "n00G",
+	level = 10,
 	name = "|cFF4F4F2BBernaoz|r",
 	home = "gg_rct_Rect_039",
 	facing = 45.00,
@@ -13233,6 +13653,7 @@ do
 	Boss.define{
 		id = "taro",
 		type = "n00N",
+		level = 12,
 		name = "|cFF5A8A10Taro'zulag|r",
 		home = "gg_rct_Rect_040",
 		facing = 290.00,
@@ -13243,8 +13664,8 @@ do
 		phases = {
 			-- The original 2900 was above the boss's 2515 max HP, so phase 1 never fired.
 			{id = "adds1", atLife = 0.90, run = wave("|cFF5A8A10Ахахахах!! Давайте поиграем!!! |cFFD70000УБИТЬ ИХ!")},
-			{id = "adds2", atHP = 1750.00, run = wave("|cFF5A8A10Вы все еще здесь?! |cFFD70000В АТАКУ!")},
-			{id = "adds3", atHP = 850.00, run = wave("|cFF5A8A10А теперь, решающий бой! |cFFD70000УНИЧТОЖИТЬ!")},
+			{id = "adds2", atLife = 1750 / 2515, run = wave("|cFF5A8A10Вы все еще здесь?! |cFFD70000В АТАКУ!")},
+			{id = "adds3", atLife = 850 / 2515, run = wave("|cFF5A8A10А теперь, решающий бой! |cFFD70000УНИЧТОЖИТЬ!")},
 		},
 		onDeath = function()
 			say(Boss.unit("taro"), "|cFF5A8A10Этого не может быть!..|cFFD70000 ")
@@ -13261,6 +13682,7 @@ do
 	Boss.define{
 		id = "amatista",
 		type = "n00E",
+		level = 20,
 		name = "|cFF4D4464Amatista|r",
 		home = "gg_rct________________064",
 		facing = 332.63,
@@ -13512,6 +13934,7 @@ do
 	Boss.define{
 		id = "noaru",
 		type = "n008",
+		level = 27,
 		name = "|cffff9040Noaru|r",
 		home = "gg_rct_SovuhResp",
 		facing = 293.32,
@@ -13530,7 +13953,7 @@ do
 			banishWait = 1.00,
 		},
 		phases = {
-			{id = "ultimate", atHP = 1000.00, run = function(fight)
+			{id = "ultimate", atLife = 1000 / 4325, run = function(fight)
 				Noaru.ultimate(fight)
 			end},
 		},
@@ -13969,6 +14392,7 @@ do
 	Boss.define{
 		id = "cospar",
 		type = "n000",
+		level = 35,
 		name = "|cff573d13Cospar|r",
 		home = "gg_rct_CosparHome",
 		facing = 196.71,
@@ -14046,6 +14470,7 @@ do
 	local def = Boss.define{
 		id = "askara",
 		type = "ndqp",
+		level = 37,
 		name = "|cFF5A788CAskara|r",
 		home = "gg_rct_AskaraHome",
 		facing = 1.09,
@@ -14105,6 +14530,7 @@ do
 	local def = Boss.define{
 		id = "cronk",
 		type = "nsw3",
+		level = 41,
 		name = "|cFF705098Cronk|r",
 		home = "gg_rct_CronkHome",
 		facing = 23.25,
@@ -14202,6 +14628,7 @@ do
 	def = Boss.define{
 		id = "balar",
 		type = "nfov",
+		level = 45,
 		name = "|cFF982803Balar|r",
 		home = "gg_rct_BalarHome",
 		facing = 15.73,
@@ -17221,6 +17648,7 @@ function InitCustomTriggers()
 	InitTrig_Bound_Setup()
 	Stats.init()
 	Items.init()
+	SafeCall(HeroPassives.init)
 	SafeCall(Craft.init)
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()
