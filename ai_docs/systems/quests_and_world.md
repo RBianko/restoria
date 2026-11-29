@@ -23,7 +23,7 @@ Text marked "(unverified)" is inferred, not read from code.
 | `src/world/environment.lua` | RainInForest, PustoshWater, NecromsSpell, TeleporterAnimation, PetsStayNear, SaveLoad Horse, DundeonCircles |
 | `src/game/intro.lua` | Introduction Info, Info board content, Hash (dead) |
 | `src/game/multiboard.lua` | Players multiboard init / update |
-| `src/game/difficulty.lua` | Difficulty Init / Loop / Set |
+| `src/core/difficulty.lua` | `Difficulty` module (no GUI triggers left) |
 | `src/game/player_events.lua` | Party, Friendly fire, Leave |
 
 ## Startup timeline
@@ -31,9 +31,9 @@ Text marked "(unverified)" is inferred, not read from code.
 | When | What |
 |---|---|
 | map init (`RunInitializationTriggers`) | PustoshWater, SaveLoad Horse, DundeonCircles, Introduction Info (computes `udg_PlayersCount`), Info board content, SecretAdd |
-| 1.0 s | RainInForest, Players multiboard init, Difficulty Init |
+| 1.0 s | RainInForest, Players multiboard init |
 | 2.0 s | Setup System -> Setup Quests 1 to 10 -> 11 to 20 -> QMarks |
-| every 1.17 / 2.1 / 3 / 15 / 60 s | TeleporterAnimation / NecromsSpell / multiboard update + Party / PetsStayNear / Difficulty Loop |
+| every 1.17 / 2.1 / 3 / 15 / 60 s | TeleporterAnimation / NecromsSpell / multiboard update + Party / PetsStayNear / `Difficulty.update` |
 
 `udg_Hash = InitHashtableBJ()` is inlined in `src/main/trigger_init.lua`; `InitTrig_Hash` (`intro.lua:42`) is never called.
 
@@ -216,11 +216,21 @@ Scaled from the Bandit Camps creeps (`n00J` L32 630 HP, DPS 43, armor 5; `n00K` 
   see Item Lvl in `src/systems/equipment.lua:84`).
 - `Trig_PartyActions` also calls `MultiboardDisplayBJ(true, ...)` every 3 s.
 
-### Difficulty (`difficulty.lua`)
-- Not chosen by players: difficulty = `udg_PlayersCount` (PLAYING slots 1..7), recomputed by `Trig_Difficulty_SetActions`.
-- Init at 1 s adds `A04F` "Complexity SET DMG" (tooltips from Trueshot Aura) and `A04V` "Complexity SET AS" (tooltips from Endurance Aura)
-  to `gg_unit_nina_0795`, owned by Neutral Aggressive at (-27775, 29283); ability level = player count. Re-run every 60 s.
-- Aura range and values live in object data (unverified: global-range aura buffing creeps).
+### Difficulty (`core/difficulty.lua`, owner decision 2026-11-29)
+- `Difficulty` module, one table keyed by n = playing user slots (`Difficulty.players()`: user-controlled slots in state PLAYING, clamped to 1..7). `Difficulty.init()` (from `trigger_init.lua`) counts at once, again 1 s after any player leaves and every 60 s (`Difficulty.update`); `udg_PlayersCount` follows n (quest kill totals and the multiboard read it; `Introduction Info` calls `Difficulty.update` instead of its own count, which also counted computer slots).
+
+  | n | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+  |---|---|---|---|---|---|---|---|
+  | `hostileDamage` | 0.7 | 0.85 | 1.0 | 1.0 | 1.1 | 1.15 | 1.2 |
+  | `bossHp` = (n + 1) / 2 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 |
+  | `creepHp` | 1 | 1 | 1.1 | 1.2 | 1.3 | 1.4 | 1.5 |
+
+- Hostile damage: one `Damage.onBefore` handler multiplies every damage event whose target is owned by a user and whose source is owned by a non-user enemy of that user (attacks melee or ranged, spells, boss scripts and `Damage.deal` alike, each event once). Registered at init, after Balar's root handler (which zeroes the stock nova) and before `HeroPassives` (Druid Armour blocks from the scaled hit).
+- Boss HP: `Boss.maxHp` = `Boss.baseHp` x `bossHp[n]`, `Boss.playingUsers` = `Difficulty.players` (single source; applied when the boss is idle, see `bosses.md`).
+- Creep HP: the creep set is the creep respawn set (`CreepRespawnSlot`, so no bosses, boss adds or dummies). `Difficulty.addCreep` registers a unit with its current max HP as base and sets `base x creepHp[n]` (rounded) keeping the life proportion: preplaced creeps when the respawn system starts, every respawned creep when it is created. When n changes, living registered creeps are rescaled from their base (no compounding); dead ones are skipped until they respawn.
+- No attack speed scaling.
+- Replaced (2026-11-29): `A04F` "Complexity SET DMG" (Trueshot `AEar` copy, area 99999, Ear1 −60/−30/−20/−10/0/+10/+20 % base attack damage by level, Ear2 melee flag = 1 so melee too) and `A04V` "Complexity SET AS" (Endurance `AOae` copy, area 99999, attack speed −30/−5/0/0/+10/(stock)/+20 %, movement 0) on the Neutral Aggressive dummy `gg_unit_nina_0795`, level = PLAYING slots 1..7 (computers too). As auras of a Neutral Aggressive unit they buffed every Neutral Aggressive unit on the map (creeps and bosses), attacks only, not spells or scripted damage. The abilities are no longer added; their object data stays (unused).
+- Tests: `tests/difficulty_test.lua`, `tests/boss_test.lua`; autotests `difficulty_hostile_melee_damage`, `difficulty_hostile_ranged_damage`, `difficulty_old_auras_gone`, `difficulty_boss_hp_factor`, `difficulty_creep_hp_factor`.
 - The only other player-count scaling in this area is `Kills_Total` (fixed at 2 s).
 
 ### Player events (`player_events.lua`)

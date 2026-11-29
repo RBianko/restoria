@@ -117,6 +117,17 @@ class Edits(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("already exists", err)
 
+    def test_rebase_changes_only_the_base(self):
+        f = self.dir / "war3map.w3a"
+        original = dict(objedit.typed(objedit.parse(f.read_bytes(), "w3a")))["custom:A01K<-ACdc"]
+        self.edit("rebase", f, "A01K", "AEsh")
+        self.assertEqual(self.typed_diff("war3map.w3a"),
+                         ["- object custom:A01K<-ACdc (53 mods)", "+ object custom:A01K<-AEsh (53 mods)"])
+        self.assertEqual(dict(objedit.typed(objedit.parse(f.read_bytes(), "w3a")))["custom:A01K<-AEsh"], original)
+        code, _, err = run("rebase", f, "A01K", "AEsh", "--write")
+        self.assertEqual(code, 2)
+        self.assertIn("already has base", err)
+
     def test_wts_edit_changes_one_string_only(self):
         wts = self.dir / "war3map.wts"
         old = wts.read_bytes()

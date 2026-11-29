@@ -245,7 +245,7 @@ stun, slow, root, missile and buff visuals stay. Tooltips (`aub1`) show the form
 | A00T Lightning Strike | Shaman | nuke | elemental | INT | 35 + 0.75 | 65 + 0.9 | 90 + 1.0 | 7 | (Ocl1 was 0) |
 | A01H Storm Magic | Druid | nuke, stun 1/1/1.5/1.5/1.5 s (owner) | elemental | INT | 30 + 0.65 | 55 + 0.8 | 80 + 0.9 | 9 | Htb1 |
 | A00W Magic of the Forest | Druid | DoT 5 s, 5 ticks | elemental | INT | 55 + 1.2 | 100 + 1.5 | 150 + 1.65 | 15 | Nab4 |
-| A01M Fire Magic | Mage | DoT 3 s, 3 ticks | elemental | INT | 45 + 1.0 | 85 + 1.2 | 120 + 1.3 | 8 | Rej1 |
+| A01M Fire Magic | Mage | DoT 3 s, 3 ticks; Shadow Strike base (`AEsh`, order `shadowstrike`, fire missile, B00K fire buff), no slow | elemental | INT | 45 + 1.0 | 85 + 1.2 | 120 + 1.3 | 8 | Esh1..Esh5 |
 | A01G Ice Magic | Mage | nuke; stock slow | elemental | INT | 40 + 0.9 | 75 + 1.05 | 105 + 1.15 | 8 | Nab4 |
 | A01F Spiked Net | Archer | DoT 1.5 s, 3 ticks; stock root | physical | AGI | 45 + 1.15 | 85 + 1.45 | 120 + 1.65 | 12 | Eer1 |
 | A01N Arrow Fan | Archer | AoE per target, nearest 3/4/5/6/7 enemies in the ability's area | physical | AGI | 20 + 0.45 | 35 + 0.6 | 50 + 0.65 | 7 | Efk1 |
@@ -254,10 +254,10 @@ stun, slow, root, missile and buff visuals stay. Tooltips (`aub1`) show the form
 | A05T Wind Walk | Bard | backstab: first attack started under `BOwk` gets a bonus hit | physical | INT | 40 + 0.95 | 75 + 1.15 | 105 + 1.25 | 8 | Owk3 |
 | A016 Magic of Light | Enchantress | heal (enemy undead targets: nothing) | heal | INT | 45 + 0.95 | 80 + 1.15 | 110 + 1.25 | 5 | (Hhb1 was 0) |
 | A01O Stream of Light | Enchantress | chain heal, total split 1 : 1.2 : 1.44 over the target and the 2 nearest injured allies (ability area) | heal | INT | 85 + 1.95 | 160 + 2.3 | 225 + 2.45 | 10 | Ocl1 |
-| A00R Regeneration | Druid | HoT 7 s, 7 ticks | heal | INT | 90 + 1.9 | 155 + 2.3 | 225 + 2.45 | 12 | Rej1 |
+| A00R Regeneration | Druid | HoT 7 s, 7 ticks; Inner Fire base (`Ainf`, order `innerfire`, ally or self) | heal | INT | 90 + 1.9 | 155 + 2.3 | 225 + 2.45 | 12 | Inf1, Inf2, Inf4 |
 | A01R Combat Balance | Shaman | HoT 10 s, 10 ticks | heal | INT | 65 + 1.45 | 125 + 1.75 | 180 + 1.95 | 15 | Inf4 |
 
-L2/L4 are in the rows. AoE targets: alive enemies, not hidden, not structures, not magic immune. A05T: the bonus needs the
+L2/L4 are in the rows. A01M and A00R were stock Rejuvenation (`Arej`) copies that no order could cast; on 2026-11-29 they were rebased in place with `objedit rebase` (same ids, so save v2 positions, hotkeys, icons, tooltips, cooldowns and mana stay), the `Rej*` fields deleted and the new base's damage, slow, armor and regen fields set to 0 for all 5 levels. AoE targets: alive enemies, not hidden, not structures, not magic immune. A05T: the bonus needs the
 attack to start while the Wind Walk buff is on (`EVENT_PLAYER_UNIT_ATTACKED`) and land within 3 s.
 
 Passives and buffs (same decision):
@@ -276,7 +276,7 @@ Passives and buffs (same decision):
 - Tests: `tests/skill_scaling_test.lua` (rows against the proposal, spell power stacking, chain shares, passive formulas);
   autotests `balance_skill_<code>` (each skill at level 3 on a dummy: formula amount, hit count, damage kind, no stock hit or
   heal), `balance_skill_spell_power`, `balance_skill_A05T_backstab`, `balance_aoe_only_enemies`, `balance_arrow_fan_target_cap`,
-  `balance_passive_*`, `balance_call_of_courage`, `balance_skill_object_data`.
+  `balance_passive_*`, `balance_call_of_courage`, `balance_skill_object_data`, `balance_skill_A00R_self`, `balance_skill_A01M_rejects_allies`.
 
 Padshii (Fallen `H000`) was deleted in block 7 (owner decision): its 7 triggers, the preplaced level 35 unit and the
 `udg_Skill_padshii*` globals; its object data went in a402957. On 2026-11-29 (owner: Fallen is the tier 2 after Knight)

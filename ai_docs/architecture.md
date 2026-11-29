@@ -28,7 +28,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | `generated/` | Machine output; do not hand-edit except to fix a real bug: `gg_*` handle variables, JassHelper globals and struct init, `InitGlobals`, preplaced units/items/destructables/regions, unit drop tables | — |
 | `libs/` | vJASS libraries: YDWE helpers and YDWE save/load hashtables, PK framework (custom stats, test commands, map init), Table, TimerUtils, UnitDex, Inventory/Bag/FullInventory, OrderIds/OrderType, PlayerUtils, VectorT, event registration helpers | `systems/libs.md` |
 | `world/` | Weather, ambient effects | `systems/quests_and_world.md` |
-| `game/` | Intro and info board, multiboard, difficulty, player events | `systems/quests_and_world.md` |
+| `game/` | Intro and info board, multiboard, player events (difficulty: `core/difficulty.lua`) | `systems/quests_and_world.md` |
 | `commands/` | Chat commands (owner `-aloha` set, player commands, `-atk` debug) | `systems/heroes.md` |
 | `heroes/` | Hero pick, professions (`Professions`: data rows, swap flow, skill grant), respawn, pet, per-hero spells, profession skill formulas (`SkillScaling` rows + `spells/profession_skills.lua`), STR passives (`HeroPassives`) | `systems/heroes.md` |
 | `quests/` | Quest framework setup, quests 1–11, `QuestKit` (data-driven quests, Frozen Valley), secrets, Azus buff | `systems/quests_and_world.md` |

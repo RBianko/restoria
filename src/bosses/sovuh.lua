@@ -27,7 +27,7 @@ do
 			banishWait = 1.00,
 		},
 		phases = {
-			{id = "ultimate", atLife = 1000 / 4325, run = function(fight)
+			{id = "ultimate", atLife = 1000 / BossShares.OLD_MAX_HP.noaru, run = function(fight)
 				Noaru.ultimate(fight)
 			end},
 		},
@@ -86,7 +86,7 @@ do
 		DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl", GetUnitX(bird), GetUnitY(bird)))
 		RemoveUnit(bird)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Avatar\\AvatarCaster.mdl", boss, "chest"))
-		Heal.apply(boss, boss, 500.00)
+		Heal.apply(boss, boss, BossShares.of("noaru", "birdHeal"))
 		local x, y = center(gg_rct________________096)
 		if GetRandomInt(1, 2) == 1 then
 			DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Demon\\DemonBoltImpact\\DemonBoltImpact.mdl", fight:spawn("n00W", x, y), "chest"))
@@ -99,7 +99,7 @@ do
 	local function birdKilled(fight)
 		local boss = fight.def.unit
 		fight.bird = nil
-		SetUnitState(boss, UNIT_STATE_LIFE, math.max(0.00, GetWidgetLife(boss) - 150.00))
+		SetUnitState(boss, UNIT_STATE_LIFE, math.max(0.00, GetWidgetLife(boss) - BossShares.of("noaru", "birdKill")))
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl", boss, "chest"))
 		fight:emit("bird_killed")
 		Boss.check("noaru")
@@ -128,7 +128,9 @@ do
 		end
 		local r = gg_rct________________096
 		local bird = fight:spawn("n00L", GetRandomReal(GetRectMinX(r), GetRectMaxX(r)), GetRandomReal(GetRectMinY(r), GetRectMaxY(r)))
-		SetUnitState(bird, UNIT_STATE_LIFE, 400.00 + Boss.countHeroes(gg_rct_SovuhArea) * 200.00)
+		local life = BossShares.of("noaru", "birdLife")
+		BlzSetUnitMaxHP(bird, life)
+		SetUnitState(bird, UNIT_STATE_LIFE, life)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\NightElf\\Taunt\\TauntCaster.mdl", bird, "origin"))
 		fight.bird = bird
 		fight:emit("bird")

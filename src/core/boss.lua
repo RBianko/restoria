@@ -47,24 +47,17 @@ do
 		return count
 	end
 
-	-- 20 creeps of the boss level (creep HP = 20 L + 60), times (n + 1) / 2 for n playing users.
+	-- 20 creeps of the boss level (creep HP = 20 L + 60), times the Difficulty boss factor for n playing users.
 	function Boss.baseHp(level)
 		return 20 * (20 * level + 60)
 	end
 
 	function Boss.maxHp(level, players)
-		return math.floor(Boss.baseHp(level) * (math.max(players, 1) + 1) / 2 + 0.5)
+		return math.floor(Boss.baseHp(level) * Difficulty.factor("bossHp", players) + 0.5)
 	end
 
 	function Boss.playingUsers()
-		local count = 0
-		for i = 0, bj_MAX_PLAYERS - 1 do
-			local p = Player(i)
-			if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(p) == MAP_CONTROL_USER then
-				count = count + 1
-			end
-		end
-		return count
+		return Difficulty.players()
 	end
 
 	-- Applied whenever the boss stands idle at full life (init, reset, respawn), never mid-fight.
