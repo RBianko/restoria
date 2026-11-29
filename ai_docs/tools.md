@@ -16,6 +16,7 @@ Run it with `python -I` from the repo root. The file kind comes from the extensi
 | `delete-field <file> <obj> <field> [level]` | remove one level, or every level when the level is omitted |
 | `delete-object <file> <obj>` | remove one custom or original-modified object record |
 | `copy-object <file> <obj> --ref <rev\|file\|rev:path>` | append one object record from a reference unchanged (restore a deleted object from git history); refused if the id exists |
+| `rebase <file> <obj> <base>` | change the base (original id) of a custom object, fields untouched; delete the old base's data fields and set the new base's with `set --type --data` (A01M → `AEsh`, A00R → `Ainf`) |
 
 Rules of `set`:
 - An existing entry keeps its stored type and data pointer; `--type` that disagrees is refused (delete the field first to change its type).

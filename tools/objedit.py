@@ -354,6 +354,20 @@ def op_copy_object(f, args):
     return exp
 
 
+def op_rebase(f, args):
+    o = find_object(f, args.obj)
+    if o.table != "custom":
+        raise EditError(f"{o.key} is not a custom object; only custom objects have a base")
+    base = to_id(args.base)
+    if base == o.oid:
+        raise EditError(f"{o.key} already has base {args.base}")
+    exp = typed(f)
+    idx = list(f.objects()).index(o)
+    o.oid = base
+    exp[idx] = (o.key, exp[idx][1])
+    return exp
+
+
 def op_delete_field(f, args):
     o = find_object(f, args.obj)
     hits = find_mods(f, o, args.field, args.level if f.leveled else None, args.data, args.set)
@@ -796,6 +810,12 @@ def main(argv=None):
     p.add_argument("--ref", required=True, help="reference file, git revision or rev:path")
     p.add_argument("--write", action="store_true")
 
+    p = sub.add_parser("rebase", help="change the base (original id) of a custom object; its fields stay as they are")
+    p.add_argument("file")
+    p.add_argument("obj")
+    p.add_argument("base")
+    p.add_argument("--write", action="store_true")
+
     p = sub.add_parser("delete-field")
     p.add_argument("file")
     p.add_argument("obj")
@@ -835,6 +855,8 @@ def main(argv=None):
             run_object_edit(args.file, args, op_delete_field)
         elif args.cmd == "copy-object":
             run_object_edit(args.file, args, op_copy_object)
+        elif args.cmd == "rebase":
+            run_object_edit(args.file, args, op_rebase)
     except EditError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
