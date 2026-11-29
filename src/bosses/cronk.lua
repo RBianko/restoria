@@ -1,6 +1,5 @@
 do
 	local WOLF = "nwwd"
-	local WOLF_HP = 1800
 	local WOLF_DAMAGE = 70
 
 	local function liveTarget(fight)
@@ -11,17 +10,18 @@ do
 		return nil
 	end
 
-	-- Stock Dire Frost Wolves are level 6; their HP and damage are raised to fit the 40+ zone.
+	-- Stock Dire Frost Wolves are level 6; their HP (a share of the boss's) and damage are raised to fit the 40+ zone.
 	local function callWolves(fight)
 		local boss = fight.def.unit
 		local x, y, facing = GetUnitX(boss), GetUnitY(boss), GetUnitFacing(boss)
 		local target = liveTarget(fight)
+		local life = BossShares.of("cronk", "wolfLife")
 		for i = 1, 2 do
 			local side = i == 1 and 90.00 or -90.00
 			local angle = math.rad(facing + side)
 			local wolf = fight:spawn(WOLF, x + 150.00 * math.cos(angle), y + 150.00 * math.sin(angle), facing)
-			BlzSetUnitMaxHP(wolf, WOLF_HP)
-			SetUnitState(wolf, UNIT_STATE_LIFE, WOLF_HP)
+			BlzSetUnitMaxHP(wolf, life)
+			SetUnitState(wolf, UNIT_STATE_LIFE, life)
 			BlzSetUnitBaseDamage(wolf, WOLF_DAMAGE, 0)
 			if target then
 				IssueTargetOrder(wolf, "attack", target)

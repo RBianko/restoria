@@ -518,6 +518,22 @@ check(traveller.x == -8000 and pans[#pans] == 0 and owlDef.state == Boss.DEAD, "
 check(Boss.baseHp(5) == 3200 and Boss.baseHp(12) == 6000 and Boss.baseHp(45) == 19200, "base HP is 20 creeps of the boss level")
 check(Boss.maxHp(12, 1) == 6000 and Boss.maxHp(12, 3) == 12000 and Boss.maxHp(12, 5) == 18000, "HP x (n + 1) / 2")
 check(Boss.maxHp(12, 0) == 6000 and Boss.maxHp(27, 2) == 18000, "no players counts as one; 2 players x 1.5")
+dofile(arg[1] .. "/src/bosses/shares.lua")
+local SHARE_LEVELS = {noaru = 27, amatista = 20, cronk = 41}
+local SHARE_EXPECTED = {
+	noaru = {birdLife = {1665, 3329}, birdHeal = {1387, 2775}, birdKill = {416, 832}},
+	amatista = {eggLife = {1606, 3213}, markHeal = {438, 876}},
+	cronk = {wolfLife = {6336, 12672}},
+}
+for id, keys in pairs(SHARE_EXPECTED) do
+	for key, values in pairs(keys) do
+		local fraction = BossShares[id][key]
+		check(BossShares.amount(fraction, Boss.maxHp(SHARE_LEVELS[id], 1)) == values[1], id .. "." .. key .. " for 1 player: " .. BossShares.amount(fraction, Boss.maxHp(SHARE_LEVELS[id], 1)))
+		check(BossShares.amount(fraction, Boss.maxHp(SHARE_LEVELS[id], 3)) == values[2], id .. "." .. key .. " for 3 players: " .. BossShares.amount(fraction, Boss.maxHp(SHARE_LEVELS[id], 3)))
+	end
+end
+check(BossShares.amount(BossShares.noaru.birdHeal, BossShares.OLD_MAX_HP.noaru) == 500 and BossShares.amount(BossShares.cronk.wolfLife, 5000) == 1800, "old max HP gives the old numbers")
+
 check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", level = 2.5}), "fractional level rejected")
 check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", level = 0}), "level 0 rejected")
 

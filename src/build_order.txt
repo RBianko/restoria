@@ -10,6 +10,7 @@ core/damage.lua
 core/heal.lua
 core/stats.lua
 core/boss.lua
+bosses/shares.lua
 
 globals/gui_variables.lua
 generated/handle_variables.lua

@@ -1114,6 +1114,26 @@ do
 		end
 	end
 end
+BossShares = {}
+
+do
+	-- Boss max HP when these mechanics were tuned in absolute HP; each share keeps old number / old max HP.
+	local OLD = {noaru = 4325, amatista = 3150, cronk = 5000}
+	BossShares.OLD_MAX_HP = OLD
+
+	-- Old per-hero terms (bird 400 + 200, egg 350 + 200 per hero) are taken at one hero: the boss max HP already scales with players.
+	BossShares.noaru = {birdLife = 600 / OLD.noaru, birdHeal = 500 / OLD.noaru, birdKill = 150 / OLD.noaru}
+	BossShares.amatista = {eggLife = 550 / OLD.amatista, markHeal = 150 / OLD.amatista}
+	BossShares.cronk = {wolfLife = 1800 / OLD.cronk}
+
+	function BossShares.amount(fraction, maxLife)
+		return math.floor(fraction * maxLife + 0.5)
+	end
+
+	function BossShares.of(id, key)
+		return BossShares.amount(BossShares[id][key], BlzGetUnitMaxHP(Boss.get(id).unit))
+	end
+end
 udg_ReviveHeroSeconds = {}
 udg_DeathTimer = {}
 udg_Hash = nil
@@ -13845,7 +13865,9 @@ do
 		wait(0.15)
 		local egg = fight:spawn("e002", GetRectCenterX(rect), GetRectCenterY(rect))
 		local x, y = GetUnitX(egg), GetUnitY(egg)
-		SetUnitState(egg, UNIT_STATE_LIFE, 350.00 + Boss.countHeroes(gg_rct_AmatistaArea) * 200.00)
+		local life = BossShares.of("amatista", "eggLife")
+		BlzSetUnitMaxHP(egg, life)
+		SetUnitState(egg, UNIT_STATE_LIFE, life)
 		fight.egg, fight.eggKiller = egg, nil
 		local web = fight:effect(AddSpecialEffect("Abilities\\Spells\\Undead\\Web\\WebTarget.mdl", x, y))
 		fight:emit("egg")
@@ -13908,6 +13930,11 @@ do
 		fight:run(eggCycle(fight))
 	end
 
+	function Amatista.drain(boss)
+		Heal.apply(boss, boss, BossShares.of("amatista", "markHeal"))
+		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl", boss, "chest"))
+	end
+
 	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(u)
 		local fight = Boss.get("amatista").fight
 		if fight and u == fight.egg then
@@ -13922,8 +13949,7 @@ do
 			return
 		end
 		if target == fight.mark then
-			Heal.apply(boss, boss, 150.00)
-			DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl", boss, "chest"))
+			Amatista.drain(boss)
 		elseif fight.mark == nil and GetRandomInt(1, 100) <= def.tuning.markChance then
 			fight.mark = target
 			local parasite = fight:effect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Parasite\\ParasiteTarget.mdl", target, "overhead"))
@@ -13971,7 +13997,7 @@ do
 			banishWait = 1.00,
 		},
 		phases = {
-			{id = "ultimate", atLife = 1000 / 4325, run = function(fight)
+			{id = "ultimate", atLife = 1000 / BossShares.OLD_MAX_HP.noaru, run = function(fight)
 				Noaru.ultimate(fight)
 			end},
 		},
@@ -14030,7 +14056,7 @@ do
 		DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl", GetUnitX(bird), GetUnitY(bird)))
 		RemoveUnit(bird)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Avatar\\AvatarCaster.mdl", boss, "chest"))
-		Heal.apply(boss, boss, 500.00)
+		Heal.apply(boss, boss, BossShares.of("noaru", "birdHeal"))
 		local x, y = center(gg_rct________________096)
 		if GetRandomInt(1, 2) == 1 then
 			DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Demon\\DemonBoltImpact\\DemonBoltImpact.mdl", fight:spawn("n00W", x, y), "chest"))
@@ -14043,7 +14069,7 @@ do
 	local function birdKilled(fight)
 		local boss = fight.def.unit
 		fight.bird = nil
-		SetUnitState(boss, UNIT_STATE_LIFE, math.max(0.00, GetWidgetLife(boss) - 150.00))
+		SetUnitState(boss, UNIT_STATE_LIFE, math.max(0.00, GetWidgetLife(boss) - BossShares.of("noaru", "birdKill")))
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl", boss, "chest"))
 		fight:emit("bird_killed")
 		Boss.check("noaru")
@@ -14072,7 +14098,9 @@ do
 		end
 		local r = gg_rct________________096
 		local bird = fight:spawn("n00L", GetRandomReal(GetRectMinX(r), GetRectMaxX(r)), GetRandomReal(GetRectMinY(r), GetRectMaxY(r)))
-		SetUnitState(bird, UNIT_STATE_LIFE, 400.00 + Boss.countHeroes(gg_rct_SovuhArea) * 200.00)
+		local life = BossShares.of("noaru", "birdLife")
+		BlzSetUnitMaxHP(bird, life)
+		SetUnitState(bird, UNIT_STATE_LIFE, life)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\NightElf\\Taunt\\TauntCaster.mdl", bird, "origin"))
 		fight.bird = bird
 		fight:emit("bird")
@@ -14514,7 +14542,6 @@ do
 end
 do
 	local WOLF = "nwwd"
-	local WOLF_HP = 1800
 	local WOLF_DAMAGE = 70
 
 	local function liveTarget(fight)
@@ -14525,17 +14552,18 @@ do
 		return nil
 	end
 
-	-- Stock Dire Frost Wolves are level 6; their HP and damage are raised to fit the 40+ zone.
+	-- Stock Dire Frost Wolves are level 6; their HP (a share of the boss's) and damage are raised to fit the 40+ zone.
 	local function callWolves(fight)
 		local boss = fight.def.unit
 		local x, y, facing = GetUnitX(boss), GetUnitY(boss), GetUnitFacing(boss)
 		local target = liveTarget(fight)
+		local life = BossShares.of("cronk", "wolfLife")
 		for i = 1, 2 do
 			local side = i == 1 and 90.00 or -90.00
 			local angle = math.rad(facing + side)
 			local wolf = fight:spawn(WOLF, x + 150.00 * math.cos(angle), y + 150.00 * math.sin(angle), facing)
-			BlzSetUnitMaxHP(wolf, WOLF_HP)
-			SetUnitState(wolf, UNIT_STATE_LIFE, WOLF_HP)
+			BlzSetUnitMaxHP(wolf, life)
+			SetUnitState(wolf, UNIT_STATE_LIFE, life)
 			BlzSetUnitBaseDamage(wolf, WOLF_DAMAGE, 0)
 			if target then
 				IssueTargetOrder(wolf, "attack", target)

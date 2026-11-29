@@ -152,7 +152,9 @@ do
 		wait(0.15)
 		local egg = fight:spawn("e002", GetRectCenterX(rect), GetRectCenterY(rect))
 		local x, y = GetUnitX(egg), GetUnitY(egg)
-		SetUnitState(egg, UNIT_STATE_LIFE, 350.00 + Boss.countHeroes(gg_rct_AmatistaArea) * 200.00)
+		local life = BossShares.of("amatista", "eggLife")
+		BlzSetUnitMaxHP(egg, life)
+		SetUnitState(egg, UNIT_STATE_LIFE, life)
 		fight.egg, fight.eggKiller = egg, nil
 		local web = fight:effect(AddSpecialEffect("Abilities\\Spells\\Undead\\Web\\WebTarget.mdl", x, y))
 		fight:emit("egg")
@@ -215,6 +217,11 @@ do
 		fight:run(eggCycle(fight))
 	end
 
+	function Amatista.drain(boss)
+		Heal.apply(boss, boss, BossShares.of("amatista", "markHeal"))
+		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl", boss, "chest"))
+	end
+
 	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(u)
 		local fight = Boss.get("amatista").fight
 		if fight and u == fight.egg then
@@ -229,8 +236,7 @@ do
 			return
 		end
 		if target == fight.mark then
-			Heal.apply(boss, boss, 150.00)
-			DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl", boss, "chest"))
+			Amatista.drain(boss)
 		elseif fight.mark == nil and GetRandomInt(1, 100) <= def.tuning.markChance then
 			fight.mark = target
 			local parasite = fight:effect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Parasite\\ParasiteTarget.mdl", target, "overhead"))
