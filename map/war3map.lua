@@ -684,8 +684,8 @@ do
 	local clock = nil
 	local started = false
 
-	local function emit(def, what, gen)
-		local event = {id = def.id, gen = gen or def.gen, what = what, t = clock and TimerGetElapsed(clock) or 0}
+	local function emit(def, what, gen, data)
+		local event = {id = def.id, gen = gen or def.gen, what = what, t = clock and TimerGetElapsed(clock) or 0, data = data}
 		for i = 1, #listeners do
 			SafeCall(listeners[i], event)
 		end
@@ -702,6 +702,12 @@ do
 			and UnitAlive(u)
 			and GetUnitTypeId(u) ~= FourCC("U002")
 			and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER
+	end
+
+	Boss.isPlayerHero = isPlayerHero
+
+	function Boss.now()
+		return clock and TimerGetElapsed(clock) or 0
 	end
 
 	local function countIn(enumerate, ignored)
@@ -750,9 +756,10 @@ do
 
 	local Fight = {}
 	Fight.__index = Fight
+	Boss.Fight = Fight
 
 	local function newFight(def)
-		return setmetatable({def = def, gen = def.gen, fired = {}, units = {}, effects = {}, timers = {}, timerSlot = {}}, Fight)
+		return setmetatable({def = def, gen = def.gen, fired = {}, units = {}, effects = {}, timers = {}, timerSlot = {}, ending = {}}, Fight)
 	end
 
 	function Fight:alive()
@@ -781,8 +788,13 @@ do
 	end
 
 	-- Tagged with this fight's generation even after it ended, so tests can spot stale code.
-	function Fight:emit(what)
-		emit(self.def, what, self.gen)
+	function Fight:emit(what, data)
+		emit(self.def, what, self.gen, data)
+	end
+
+	-- Runs once on reset or death, after the fight timers stop and before its units and effects go.
+	function Fight:onEnd(fn)
+		self.ending[#self.ending + 1] = fn
 	end
 
 	function Fight:destroy(e)
@@ -831,6 +843,14 @@ do
 		return startTimer(self, seconds, true, fn)
 	end
 
+	function Fight:cancel(t)
+		if t ~= nil and self.timerSlot[t] ~= nil then
+			forget(self, t)
+			PauseTimer(t)
+			DestroyTimer(t)
+		end
+	end
+
 	-- wait() of a fight that has ended never returns, so code after it cannot touch the next fight.
 	function Fight:run(fn)
 		local co = coroutine.create(fn)
@@ -872,6 +892,11 @@ do
 			DestroyTimer(fight.timers[i])
 		end
 		fight.timers, fight.timerSlot = {}, {}
+		local ending = fight.ending
+		fight.ending = {}
+		for i = 1, #ending do
+			SafeCall(ending[i])
+		end
 		for i = 1, #fight.effects do
 			DestroyEffect(fight.effects[i])
 		end
@@ -1197,6 +1222,12 @@ do
 		clock = CreateTimer()
 		TimerStart(clock, 1000000.00, false, nil)
 		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
+		Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function(target)
+			local def = byUnit[GetAttacker()]
+			if def and def.fight then
+				def.fight.target = target
+			end
+		end)
 		Damage.onAfter(onDamage)
 		for i = 1, #defs do
 			defs[i].homeRect = resolve(defs[i], defs[i].home)
@@ -1204,6 +1235,524 @@ do
 		for i = 1, #defs do
 			bind(defs[i])
 		end
+	end
+end
+BossGeo = {}
+
+do
+	function BossGeo.dist(ax, ay, bx, by)
+		local dx, dy = bx - ax, by - ay
+		return math.sqrt(dx * dx + dy * dy)
+	end
+
+	function BossGeo.polar(x, y, distance, degrees)
+		local a = math.rad(degrees)
+		return x + distance * math.cos(a), y + distance * math.sin(a)
+	end
+
+	function BossGeo.angleTo(ax, ay, bx, by)
+		return math.deg(math.atan(by - ay, bx - ax))
+	end
+
+	-- Smallest difference between two angles in degrees, 0..180.
+	function BossGeo.angleDiff(a, b)
+		local d = (a - b) % 360
+		if d > 180 then
+			d = 360 - d
+		end
+		return d
+	end
+
+	function BossGeo.distToSegment(px, py, ax, ay, bx, by)
+		local dx, dy = bx - ax, by - ay
+		local len2 = dx * dx + dy * dy
+		if len2 == 0 then
+			return BossGeo.dist(px, py, ax, ay)
+		end
+		local t = ((px - ax) * dx + (py - ay) * dy) / len2
+		t = math.max(0, math.min(1, t))
+		return BossGeo.dist(px, py, ax + t * dx, ay + t * dy)
+	end
+
+	function BossGeo.inCone(px, py, ox, oy, facing, angle, length)
+		local d = BossGeo.dist(ox, oy, px, py)
+		if d > length then
+			return false
+		end
+		if d == 0 then
+			return true
+		end
+		return BossGeo.angleDiff(BossGeo.angleTo(ox, oy, px, py), facing) <= angle / 2
+	end
+
+	function BossGeo.split(total, count)
+		if count <= 0 then
+			return 0
+		end
+		return total / count
+	end
+
+	function BossGeo.ringPoints(x, y, radius, spacing)
+		local n = math.max(8, math.ceil(2 * math.pi * radius / spacing))
+		local points = {}
+		for i = 0, n - 1 do
+			local px, py = BossGeo.polar(x, y, radius, 360 * i / n)
+			points[#points + 1] = {x = px, y = py}
+		end
+		return points
+	end
+
+	function BossGeo.linePoints(ax, ay, bx, by, count)
+		local points = {}
+		for i = 0, count - 1 do
+			local t = count == 1 and 0.5 or i / (count - 1)
+			points[#points + 1] = {x = ax + (bx - ax) * t, y = ay + (by - ay) * t}
+		end
+		return points
+	end
+
+	function BossGeo.conePoints(x, y, facing, angle, length, rays, perRay)
+		local points = {}
+		for r = 0, rays - 1 do
+			local a = rays == 1 and facing or facing - angle / 2 + angle * r / (rays - 1)
+			for i = 1, perRay do
+				local px, py = BossGeo.polar(x, y, length * i / perRay, a)
+				points[#points + 1] = {x = px, y = py}
+			end
+		end
+		return points
+	end
+
+	-- random(lo, hi) returns an integer in lo..hi, like GetRandomInt.
+	function BossGeo.shuffle(list, random)
+		for i = #list, 2, -1 do
+			local j = random(1, i)
+			list[i], list[j] = list[j], list[i]
+		end
+		return list
+	end
+
+	-- candidates: {{unit, dist}}; opts: count, avoid (a unit picked only to fill up), strict (never fill with avoid), farthest.
+	function BossGeo.pick(candidates, opts, random)
+		local pool, spare = {}, {}
+		for i = 1, #candidates do
+			local c = candidates[i]
+			if opts.avoid ~= nil and c.unit == opts.avoid then
+				spare[#spare + 1] = c
+			else
+				pool[#pool + 1] = c
+			end
+		end
+		if opts.farthest then
+			table.sort(pool, function(a, b) return a.dist > b.dist end)
+		else
+			BossGeo.shuffle(pool, random)
+		end
+		if not opts.strict then
+			for i = 1, #spare do
+				pool[#pool + 1] = spare[i]
+			end
+		end
+		local picked = {}
+		for i = 1, math.min(opts.count or 1, #pool) do
+			picked[i] = pool[i].unit
+		end
+		return picked
+	end
+
+	function BossGeo.pairCount(n)
+		if n >= 5 then
+			return 2
+		elseif n >= 2 then
+			return 1
+		end
+		return 0
+	end
+
+	-- The avoided unit (the boss's target) is linked only when no pair can be made without it.
+	function BossGeo.pickPairs(units, avoid, random)
+		local others, hasAvoid = {}, false
+		for i = 1, #units do
+			if units[i] == avoid then
+				hasAvoid = true
+			else
+				others[#others + 1] = units[i]
+			end
+		end
+		BossGeo.shuffle(others, random)
+		local count = math.min(BossGeo.pairCount(#units), math.floor(#others / 2))
+		if count == 0 and #units >= 2 and hasAvoid then
+			others[#others + 1] = avoid
+			count = 1
+		end
+		local linked = {}
+		for i = 1, count do
+			linked[i] = {others[2 * i - 1], others[2 * i]}
+		end
+		return linked
+	end
+
+	function BossGeo.product(list, key)
+		local p = 1
+		for i = 1, #list do
+			p = p * list[i][key]
+		end
+		return p
+	end
+
+	function BossGeo.absorb(amount, left)
+		local taken = math.min(amount, left)
+		return amount - taken, left - taken
+	end
+
+	function BossGeo.reflect(amount, ratio, perHit, left)
+		return math.max(0, math.min(amount * ratio, perHit, left))
+	end
+end
+BossFx = {
+	-- Ground circles as a tinted image when true, else a ring of special effects; flip once fact_image_circle shows images render.
+	USE_IMAGES = false,
+	IMAGE = "ReplaceableTextures\\Selection\\SpellAreaOfEffect.blp",
+	RING_SPACING = 60.00,
+	MOVE_EVERY = 0.10,
+	STYLES = {
+		red = {model = "Abilities\\Weapons\\RedDragonBreath\\RedDragonMissile.mdl", scale = 0.60, color = {255, 50, 50}},
+		flash = {model = "Abilities\\Weapons\\FireBallMissile\\FireBallMissile.mdl", scale = 0.70, color = {255, 210, 40}},
+		purple = {model = "Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl", scale = 0.60, color = {170, 60, 255}},
+		white = {model = "Abilities\\Weapons\\FrostWyrmMissile\\FrostWyrmMissile.mdl", scale = 0.60, color = {200, 230, 255}},
+	},
+}
+
+-- Elemental damage a hero really loses per point dealt; Boss.hit divides by it so a share lands as written (fact_elemental_landed_on_hero).
+Boss.LANDED = 1.00
+Boss.RANGE = 1400.00
+
+do
+	local Fight = Boss.Fight
+	local live = {mark = 0, lightning = 0, tag = 0, hold = 0, modifier = 0, shield = 0}
+	local holds = {}
+	local modifiers = {}
+	local shields = {}
+	local scratch = nil
+	local spot = nil
+
+	local function removeFrom(list, obj)
+		for i = #list, 1, -1 do
+			if list[i] == obj then
+				table.remove(list, i)
+				return
+			end
+		end
+	end
+
+	-- Everything a fight creates here is released on remove() or, at the latest, when the fight ends.
+	local function own(fight, kind, obj, release)
+		if fight.owned == nil then
+			fight.owned = {}
+			fight:onEnd(function()
+				local list = {table.unpack(fight.owned)}
+				for i = #list, 1, -1 do
+					list[i]:remove()
+				end
+			end)
+		end
+		fight.owned[#fight.owned + 1] = obj
+		live[kind] = live[kind] + 1
+		function obj:remove()
+			if self.gone then
+				return
+			end
+			self.gone = true
+			live[kind] = live[kind] - 1
+			removeFrom(fight.owned, self)
+			release(self)
+		end
+		return obj
+	end
+
+	local function expire(fight, obj, seconds)
+		if seconds then
+			fight:after(seconds, function()
+				obj:remove()
+			end)
+		end
+		return obj
+	end
+
+	function BossFx.live(kind)
+		return live[kind]
+	end
+
+	function BossFx.point(x, y)
+		return {x = x, y = y, isPoint = true}
+	end
+
+	local function styleOf(style)
+		return BossFx.STYLES[style] or BossFx.STYLES.red
+	end
+
+	local function effectsAt(points, style)
+		local s = styleOf(style)
+		local list = {}
+		for i = 1, #points do
+			local e = AddSpecialEffect(s.model, points[i].x, points[i].y)
+			BlzSetSpecialEffectScale(e, s.scale)
+			list[i] = e
+		end
+		return list
+	end
+
+	local function mark(fight, effects, image, seconds)
+		local m = own(fight, "mark", {effects = effects, image = image}, function(o)
+			for i = 1, #o.effects do
+				-- Missile models play an explosion as their death animation.
+				BlzSetSpecialEffectAlpha(o.effects[i], 0)
+				DestroyEffect(o.effects[i])
+			end
+			if o.image then
+				ShowImage(o.image, false)
+				DestroyImage(o.image)
+			end
+		end)
+		return expire(fight, m, seconds)
+	end
+
+	local function circleImage(x, y, radius, style)
+		local c = styleOf(style).color
+		local img = CreateImage(BossFx.IMAGE, radius * 2, radius * 2, 0, x - radius, y - radius, 0, 0, 0, 0, 2)
+		SetImageRenderAlways(img, true)
+		SetImageConstantHeight(img, false, 0)
+		SetImageColor(img, c[1], c[2], c[3], 255)
+		ShowImage(img, true)
+		return img
+	end
+
+	function BossFx.circle(fight, x, y, radius, seconds, style)
+		if BossFx.USE_IMAGES then
+			return mark(fight, {}, circleImage(x, y, radius, style), seconds)
+		end
+		return mark(fight, effectsAt(BossGeo.ringPoints(x, y, radius, BossFx.RING_SPACING), style), nil, seconds)
+	end
+
+	function BossFx.line(fight, ax, ay, bx, by, seconds, style, count)
+		count = count or math.max(2, math.ceil(BossGeo.dist(ax, ay, bx, by) / BossFx.RING_SPACING) + 1)
+		return mark(fight, effectsAt(BossGeo.linePoints(ax, ay, bx, by, count), style), nil, seconds)
+	end
+
+	function BossFx.cone(fight, x, y, facing, angle, length, seconds, style, rays, perRay)
+		return mark(fight, effectsAt(BossGeo.conePoints(x, y, facing, angle, length, rays or 5, perRay or 3), style), nil, seconds)
+	end
+
+	local function groundZ(x, y)
+		if spot == nil then
+			spot = Location(x, y)
+		else
+			MoveLocation(spot, x, y)
+		end
+		return GetLocationZ(spot)
+	end
+
+	local function coords(p)
+		if type(p) == "table" and p.isPoint then
+			return p.x, p.y, groundZ(p.x, p.y) + 40.00
+		end
+		return GetUnitX(p), GetUnitY(p), BlzGetUnitZ(p) + 60.00
+	end
+
+	local function moveBeams(fight)
+		for i = 1, #fight.beams do
+			local beam = fight.beams[i]
+			local ax, ay, az = coords(beam.a)
+			local bx, by, bz = coords(beam.b)
+			MoveLightningEx(beam.bolt, true, ax, ay, az, bx, by, bz)
+		end
+	end
+
+	-- a and b are units or BossFx.point(x, y); the beam follows moving units.
+	function Fight:lightning(code, a, b)
+		local ax, ay, az = coords(a)
+		local bx, by, bz = coords(b)
+		local bolt = AddLightningEx(code, true, ax, ay, az, bx, by, bz)
+		if self.beams == nil then
+			self.beams = {}
+			self:every(BossFx.MOVE_EVERY, function()
+				moveBeams(self)
+			end)
+		end
+		local beam = own(self, "lightning", {bolt = bolt, a = a, b = b}, function(o)
+			removeFrom(self.beams, o)
+			DestroyLightning(o.bolt)
+		end)
+		self.beams[#self.beams + 1] = beam
+		return beam
+	end
+
+	-- text is a string or a function returning one, re-read every `every` seconds.
+	function Fight:textTag(unit, text, every, seconds, size)
+		local tag = CreateTextTag()
+		local function refresh()
+			SetTextTagText(tag, type(text) == "function" and text() or text, size or 0.024)
+			SetTextTagPosUnit(tag, unit, 120.00)
+		end
+		refresh()
+		SetTextTagPermanent(tag, true)
+		SetTextTagVisibility(tag, true)
+		local t = every and self:every(every, refresh)
+		local obj = own(self, "tag", {tag = tag}, function(o)
+			self:cancel(t)
+			DestroyTextTag(o.tag)
+		end)
+		return expire(self, obj, seconds)
+	end
+
+	-- Pauses are counted per unit, so overlapping holds from several mechanics release in any order.
+	function Fight:pause(unit, seconds)
+		local n = holds[unit] or 0
+		holds[unit] = n + 1
+		if n == 0 then
+			BlzPauseUnitEx(unit, true)
+		end
+		local obj = own(self, "hold", {unit = unit}, function(o)
+			local left = holds[o.unit] - 1
+			if left > 0 then
+				holds[o.unit] = left
+			else
+				holds[o.unit] = nil
+				BlzPauseUnitEx(o.unit, false)
+			end
+		end)
+		return expire(self, obj, seconds)
+	end
+
+	function BossFx.paused(unit)
+		return holds[unit] ~= nil
+	end
+
+	local function attach(registry, kind, fight, unit, obj, seconds)
+		local list = registry[unit] or {}
+		registry[unit] = list
+		list[#list + 1] = obj
+		own(fight, kind, obj, function(o)
+			removeFrom(list, o)
+			if #list == 0 and registry[unit] == list then
+				registry[unit] = nil
+			end
+		end)
+		return expire(fight, obj, seconds)
+	end
+
+	-- opts: unit, taken (damage taken multiplier), seconds.
+	function Fight:modifier(opts)
+		return attach(modifiers, "modifier", self, opts.unit, {unit = opts.unit, taken = opts.taken or 1.00}, opts.seconds)
+	end
+
+	-- opts: unit, amount (absorbed before life), seconds, onBreak (run on a 0 s fight timer when the pool is empty).
+	function Fight:shield(opts)
+		return attach(shields, "shield", self, opts.unit, {unit = opts.unit, amount = opts.amount, left = opts.amount, onBreak = opts.onBreak, fight = self}, opts.seconds)
+	end
+
+	function BossFx.taken(unit)
+		local list = modifiers[unit]
+		return list and BossGeo.product(list, "taken") or 1.00
+	end
+
+	function BossFx.shieldLeft(unit)
+		local left = 0
+		for _, s in ipairs(shields[unit] or {}) do
+			left = left + s.left
+		end
+		return left
+	end
+
+	function BossFx.onBeforeDamage(event)
+		local u = event.target
+		local list = modifiers[u]
+		if list then
+			event.amount = event.amount * BossGeo.product(list, "taken")
+		end
+		local pools = shields[u]
+		if pools == nil or event.amount <= 0 then
+			return
+		end
+		local copy = {table.unpack(pools)}
+		for i = 1, #copy do
+			local s = copy[i]
+			event.amount, s.left = BossGeo.absorb(event.amount, s.left)
+			if s.left <= 0 then
+				s:remove()
+				if s.onBreak then
+					s.fight:after(0.00, s.onBreak)
+				end
+			end
+			if event.amount <= 0 then
+				return
+			end
+		end
+	end
+
+	Damage.onBefore(BossFx.onBeforeDamage)
+
+	function Boss.heroesIn(x, y, radius, ignored)
+		if scratch == nil then
+			scratch = CreateGroup()
+		end
+		local found = {}
+		GroupEnumUnitsInRange(scratch, x, y, radius, nil)
+		ForGroup(scratch, function()
+			local u = GetEnumUnit()
+			if u ~= ignored and Boss.isPlayerHero(u) then
+				found[#found + 1] = u
+			end
+		end)
+		GroupClear(scratch)
+		return found
+	end
+
+	-- opts: count, avoidTarget, strict, farthest, range, x, y (default: around the boss).
+	function Boss.pickHeroes(fight, opts)
+		opts = opts or {}
+		local boss = fight.def.unit
+		local x, y = opts.x or GetUnitX(boss), opts.y or GetUnitY(boss)
+		local heroes = Boss.heroesIn(x, y, opts.range or Boss.RANGE)
+		local candidates = {}
+		for i = 1, #heroes do
+			local u = heroes[i]
+			candidates[i] = {unit = u, dist = BossGeo.dist(x, y, GetUnitX(u), GetUnitY(u))}
+		end
+		local avoid = nil
+		if opts.avoidTarget then
+			avoid = fight.target
+		end
+		return BossGeo.pick(candidates, {count = opts.count or 1, avoid = avoid, strict = opts.strict, farthest = opts.farthest}, GetRandomInt)
+	end
+
+	local function strike(fight, heroes, amountOf, what, source)
+		source = source or fight.def.unit
+		local hit = {}
+		for i = 1, #heroes do
+			local u = heroes[i]
+			if UnitAlive(u) then
+				Damage.deal(source, u, amountOf(u) / Boss.LANDED, Damage.ELEMENTAL)
+				hit[#hit + 1] = u
+			end
+		end
+		if what and #hit > 0 then
+			fight:emit(what .. "_hit", {count = #hit, heroes = hit, source = source})
+		end
+		return hit
+	end
+
+	-- share of each hero's max HP as elemental damage; what = nil emits nothing.
+	function Boss.hit(fight, heroes, share, what, source)
+		return strike(fight, heroes, function(u)
+			return share * BlzGetUnitMaxHP(u)
+		end, what, source)
+	end
+
+	function Boss.hitFlat(fight, heroes, amount, what, source)
+		return strike(fight, heroes, function()
+			return amount
+		end, what, source)
 	end
 end
 BossShares = {}
@@ -1214,13 +1763,15 @@ do
 	BossShares.OLD_MAX_HP = OLD
 
 	-- One-player boss max HP now (Boss.baseHp of the boss level): add HP keeps its old number for one player and only grows with players.
-	local BASE = {noaru = 12000, amatista = 9200, cronk = 17600}
+	local BASE = {noaru = 12000, amatista = 9200, cronk = 17600, cospar = 15200}
 	BossShares.BASE_MAX_HP = BASE
 
 	-- Old per-hero terms (bird 400 + 200, egg 350 + 200 per hero) are taken at one hero: the boss max HP already scales with players.
 	BossShares.noaru = {birdLife = 600 / BASE.noaru, birdHeal = 500 / OLD.noaru, birdKill = 150 / OLD.noaru}
 	BossShares.amatista = {eggLife = 550 / BASE.amatista, markHeal = 150 / OLD.amatista}
 	BossShares.cronk = {wolfLife = 1800 / BASE.cronk}
+	BossShares.cospar = {assassinLife = 600 / BASE.cospar, chargeBoss = 0.03}
+	BossShares.askara = {tormentHeal = 0.02}
 
 	function BossShares.amount(fraction, maxLife)
 		return math.floor(fraction * maxLife + 0.5)
@@ -14261,19 +14812,26 @@ function InitTrig_OvoSkills()
 	gg_trg_OvoSkills = CreateTrigger()
 	TriggerAddAction(gg_trg_OvoSkills, Trig_OvoSkillsActions)
 end
-do
-	local function callBandits(fight)
-		local boss = fight.def.unit
-		local x, y, facing = GetUnitX(boss), GetUnitY(boss), GetUnitFacing(boss)
-		for i, addType in ipairs({"n00J", "n00K"}) do
-			local side = i == 1 and 90.00 or -90.00
-			local angle = math.rad(facing + side)
-			local add = fight:spawn(addType, x + 150.00 * math.cos(angle), y + 150.00 * math.sin(angle), facing)
-			IssuePointOrderById(add, 851983, x, y)
-		end
-	end
+Cospar = {}
 
-	Boss.define{
+do
+	local MINE = "Units\\Creeps\\GoblinLandMine\\GoblinLandMine.mdl"
+	local FUSE = "Abilities\\Spells\\Other\\BreathOfFire\\BreathOfFireDamage.mdl"
+	local DUST = "Objects\\Spawnmodels\\Undead\\ImpaleTargetDust\\ImpaleTargetDust.mdl"
+	local BLAST = "Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl"
+	local SMOKE = "Objects\\Spawnmodels\\Other\\ToonBoom\\ToonBoom.mdl"
+	local DAZE = "Abilities\\Spells\\Human\\Thunderclap\\ThunderclapTarget.mdl"
+	local EXPOSED = "Abilities\\Spells\\Undead\\UnholyFrenzy\\UnholyFrenzyTarget.mdl"
+	local DROP_IN = "Abilities\\Spells\\Orc\\MirrorImage\\MirrorImageCaster.mdl"
+	local SHOOTER = "nass"
+	local AIM_BEAM = "AFOD"
+	local WAR_CRY = "|cffff4040Ко мне, ребята!|r"
+	local TICK = 0.10
+	local FLASH = 2.00
+	local SPREAD_MIN, SPREAD_MAX = 300.00, 700.00
+	local RIDGE_ANGLE = 60.00
+
+	local def = Boss.define{
 		id = "cospar",
 		type = "n000",
 		level = 35,
@@ -14282,74 +14840,267 @@ do
 		facing = 196.71,
 		respawn = 240.00,
 		leash = {radius = 1500.00, after = 10.00},
-		phases = {
-			{id = "adds", atLife = 0.50, run = callBandits},
+		tuning = {
+			chargeFirst = 8.00,
+			chargeEvery = 22.00,
+			chargeFuse = 7.00,
+			chargeRadius = 300.00,
+			chargeShare = 0.45,
+			defuseRadius = 120.00,
+			defuseTime = 1.50,
+			dazeTime = 3.00,
+			exposeTaken = 1.25,
+			exposeTime = 6.00,
+			chargeEveryLate = 14.00,
+			chargeFuseLate = 5.00,
+			ambushDistance = 800.00,
+			aimEvery = 9.00,
+			aimTime = 4.00,
+			aimShare = 0.40,
+			flinchShare = 0.25,
 		},
+		phases = {
+			{id = "ambush1", atLife = 0.60, run = function(fight)
+				Cospar.ambush(fight)
+			end},
+			{id = "ambush2", atLife = 0.30, run = function(fight)
+				fight.late = true
+				Cospar.ambush(fight)
+			end},
+		},
+		onStart = function(fight)
+			Cospar.start(fight)
+		end,
 	}
-end
-do
-	local SILENCE = FourCC("ANsi")
-	local SILENCE_BUFF = FourCC("BNsi")
-	local SILENCE_RANGE = 900.00
-	local SILENCE_SCRUB = 500.00
 
-	local function liveHero(fight)
-		local target = fight.target
-		if target and UnitAlive(target) and IsUnitType(target, UNIT_TYPE_HERO) then
-			return target
+	local function removeFrom(list, item)
+		for i = #list, 1, -1 do
+			if list[i] == item then
+				table.remove(list, i)
+				return
+			end
 		end
-		return nil
 	end
 
-	local function silenceTarget(fight)
-		local target = liveHero(fight)
+	-- Tests replace this to place charges on purpose.
+	function Cospar.spots(fight, count)
+		local boss = fight.def.unit
+		local bx, by = GetUnitX(boss), GetUnitY(boss)
+		local spots = {}
+		local first = Boss.pickHeroes(fight, {avoidTarget = true, strict = true})[1]
+		if first then
+			spots[1] = {x = GetUnitX(first), y = GetUnitY(first)}
+		end
+		while #spots < count do
+			local x, y = BossGeo.polar(bx, by, GetRandomReal(SPREAD_MIN, SPREAD_MAX), GetRandomReal(0.00, 360.00))
+			spots[#spots + 1] = {x = x, y = y}
+		end
+		return spots
+	end
+
+	function Cospar.chargeCount(heroes)
+		return 2 + heroes // 3
+	end
+
+	local function placeCharge(fight, x, y)
+		local tuning = fight.def.tuning
+		local fuse = fight.late and tuning.chargeFuseLate or tuning.chargeFuse
+		DestroyEffect(AddSpecialEffect(DUST, x, y))
+		local c = {x = x, y = y, standing = 0.00, blowsAt = Boss.now() + fuse}
+		c.mine = fight:effect(AddSpecialEffect(MINE, x, y))
+		c.spark = fight:effect(AddSpecialEffect(FUSE, x, y))
+		c.circle = BossFx.circle(fight, x, y, tuning.chargeRadius, nil, "red")
+		fight.charges[#fight.charges + 1] = c
+		fight:emit("charge", {charge = c, x = x, y = y})
+	end
+
+	function Cospar.volley(fight)
+		local boss = fight.def.unit
+		local n = #Boss.heroesIn(GetUnitX(boss), GetUnitY(boss), Boss.RANGE)
+		if n == 0 then
+			return
+		end
+		SetUnitAnimation(boss, "spell")
+		local spots = Cospar.spots(fight, Cospar.chargeCount(n))
+		for i = 1, #spots do
+			placeCharge(fight, spots[i].x, spots[i].y)
+		end
+	end
+
+	local function clearCharge(fight, c)
+		removeFrom(fight.charges, c)
+		fight:destroy(c.mine)
+		fight:destroy(c.spark)
+		c.circle:remove()
+		if c.flash then
+			c.flash:remove()
+		end
+	end
+
+	local function daze(fight)
+		local boss = fight.def.unit
+		local tuning = fight.def.tuning
+		SetUnitState(boss, UNIT_STATE_LIFE, math.max(1.00, GetWidgetLife(boss) - BossShares.of("cospar", "chargeBoss")))
+		fight:pause(boss, tuning.dazeTime)
+		local stun = fight:effect(AddSpecialEffectTarget(DAZE, boss, "overhead"))
+		fight:after(tuning.dazeTime, function()
+			fight:destroy(stun)
+		end)
+		-- One Exposed at a time: a second blast refreshes it instead of stacking.
+		if fight.exposed then
+			fight.exposed:remove()
+			fight:destroy(fight.exposedArt)
+		end
+		fight.exposed = fight:modifier{unit = boss, taken = tuning.exposeTaken, seconds = tuning.exposeTime}
+		local glow = fight:effect(AddSpecialEffectTarget(EXPOSED, boss, "chest"))
+		fight.exposedArt = glow
+		fight:after(tuning.exposeTime, function()
+			fight:destroy(glow)
+		end)
+		fight:emit("cospar_dazed")
+		Boss.check("cospar")
+	end
+
+	local function blast(fight, c)
+		local tuning = fight.def.tuning
+		local boss = fight.def.unit
+		DestroyEffect(AddSpecialEffect(BLAST, c.x, c.y))
+		local hit = Boss.hit(fight, Boss.heroesIn(c.x, c.y, tuning.chargeRadius), tuning.chargeShare, "charge")
+		fight:emit("charge_blast", {charge = c, count = #hit})
+		if UnitAlive(boss) and BossGeo.dist(GetUnitX(boss), GetUnitY(boss), c.x, c.y) <= tuning.chargeRadius then
+			daze(fight)
+		end
+	end
+
+	local function tickCharges(fight)
+		local tuning = fight.def.tuning
+		local now = Boss.now()
+		local list = {table.unpack(fight.charges)}
+		for i = 1, #list do
+			local c = list[i]
+			if tuning.defuseRadius > 0 and #Boss.heroesIn(c.x, c.y, tuning.defuseRadius) > 0 then
+				c.standing = c.standing + TICK
+			end
+			if c.standing >= tuning.defuseTime - 0.001 then
+				clearCharge(fight, c)
+				DestroyEffect(AddSpecialEffect(SMOKE, c.x, c.y))
+				fight:emit("charge_defused", {charge = c})
+			elseif now >= c.blowsAt - 0.001 then
+				clearCharge(fight, c)
+				blast(fight, c)
+			elseif c.flash == nil and now >= c.blowsAt - FLASH then
+				c.flash = BossFx.circle(fight, c.x, c.y, tuning.chargeRadius - 40.00, nil, "flash")
+			end
+		end
+	end
+
+	local function endAim(fight, a)
+		fight.aims[a.shooter] = nil
+		fight:cancel(a.timer)
+		a.beam:remove()
+	end
+
+	local function aim(fight, shooter)
+		if not UnitAlive(shooter) or fight.aims[shooter] then
+			return
+		end
+		local target = Boss.pickHeroes(fight, {avoidTarget = true})[1]
 		if target == nil then
 			return
 		end
-		local boss = fight.def.unit
-		local x, y = GetUnitX(target), GetUnitY(target)
-		local dx, dy = x - GetUnitX(boss), y - GetUnitY(boss)
-		if dx * dx + dy * dy > SILENCE_RANGE * SILENCE_RANGE then
-			return
-		end
-		local seconds = fight.def.tuning.silenceFor
-		local dummy = fight:dummy("h01T", x, y, 2.00)
-		UnitAddAbility(dummy, SILENCE)
-		BlzSetUnitAbilityManaCost(dummy, SILENCE, 0, 0)
-		BlzSetUnitAbilityCooldown(dummy, SILENCE, 0, 0.00)
-		IssuePointOrder(dummy, "silence", x, y)
-		-- Runtime duration/area fields of a stock Silence are ignored, so the buff is trimmed by script: target only, for silenceFor.
-		local t = CreateTimer()
-		TimerStart(t, 0.20, false, function()
-			local g = CreateGroup()
-			GroupEnumUnitsInRange(g, x, y, SILENCE_SCRUB, nil)
-			ForGroup(g, function()
-				local u = GetEnumUnit()
-				if u ~= target then
-					UnitRemoveAbility(u, SILENCE_BUFF)
-				end
-			end)
-			DestroyGroup(g)
-			TimerStart(t, math.max(seconds - 0.20, 0.00), false, function()
-				UnitRemoveAbility(target, SILENCE_BUFF)
-				DestroyTimer(t)
-			end)
+		local aimTime = fight.def.tuning.aimTime
+		fight.aimSeq = fight.aimSeq + 1
+		local a = {id = fight.aimSeq, shooter = shooter, target = target, taken = 0.00}
+		a.beam = fight:lightning(AIM_BEAM, shooter, target)
+		fight.aims[shooter] = a
+		fight:emit("aim", {aim = a.id, shooter = shooter, target = target})
+		a.timer = fight:after(aimTime, function()
+			if fight.aims[shooter] ~= a then
+				return
+			end
+			endAim(fight, a)
+			if UnitAlive(shooter) and UnitAlive(target) then
+				Boss.hit(fight, {target}, fight.def.tuning.aimShare, nil, shooter)
+				fight:emit("aim_hit", {aim = a.id, shooter = shooter, target = target})
+			end
 		end)
-		fight:emit("silence")
 	end
 
-	local function summonShade(fight)
-		local boss = fight.def.unit
-		local x, y, facing = GetUnitX(boss), GetUnitY(boss), GetUnitFacing(boss)
-		local angle = math.rad(facing)
-		local add = fight:spawn("nerw", x + 150.00 * math.cos(angle), y + 150.00 * math.sin(angle), facing)
-		local target = liveHero(fight)
-		if target then
-			IssueTargetOrder(add, "attack", target)
-		else
-			IssuePointOrderById(add, 851983, x, y)
+	function Cospar.ambush(fight)
+		local tuning = fight.def.tuning
+		fight:textTag(def.unit, WAR_CRY, nil, 3.00)
+		local life = BossShares.of("cospar", "assassinLife")
+		for _, side in ipairs({RIDGE_ANGLE, -RIDGE_ANGLE}) do
+			local angle = def.facing + side
+			local x, y = BossGeo.polar(def.homeX, def.homeY, tuning.ambushDistance, angle)
+			DestroyEffect(AddSpecialEffect(DROP_IN, x, y))
+			local u = fight:spawn(SHOOTER, x, y, angle + 180.00)
+			BlzSetUnitMaxHP(u, life)
+			SetUnitState(u, UNIT_STATE_LIFE, life)
+			SetUnitMoveSpeed(u, 0.00)
+			IssueImmediateOrder(u, "holdposition")
+			fight.shooters[#fight.shooters + 1] = u
+			fight:every(tuning.aimEvery, function()
+				aim(fight, u)
+			end)
 		end
+		fight:emit("ambush")
 	end
+
+	function Cospar.start(fight)
+		fight.charges, fight.aims, fight.shooters, fight.aimSeq = {}, {}, {}, 0
+		fight:every(TICK, function()
+			tickCharges(fight)
+		end)
+		fight:run(function(wait)
+			wait(fight.def.tuning.chargeFirst)
+			while true do
+				Cospar.volley(fight)
+				local tuning = fight.def.tuning
+				wait(fight.late and tuning.chargeEveryLate or tuning.chargeEvery)
+			end
+		end)
+	end
+
+	Damage.onAfter(function(event)
+		local fight = def.fight
+		local a = fight and fight.aims[event.target]
+		if a == nil then
+			return
+		end
+		a.taken = a.taken + event.amount
+		if a.taken >= fight.def.tuning.flinchShare * BlzGetUnitMaxHP(a.shooter) then
+			endAim(fight, a)
+			fight:emit("aim_broken", {aim = a.id, shooter = a.shooter})
+		end
+	end)
+
+	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(u)
+		local fight = def.fight
+		local a = fight and fight.aims[u]
+		if a then
+			endAim(fight, a)
+		end
+	end)
+end
+Askara = {}
+
+do
+	local SILENCE = FourCC("ANsi")
+	local SILENCE_BUFF = FourCC("BNsi")
+	local SILENCE_SCRUB = 500.00
+	local CHAIN = "SPLK"
+	local LINK_ART = "Abilities\\Spells\\Undead\\Possession\\PossessionTarget.mdl"
+	local ANCHOR_ART = "Units\\Undead\\Shade\\Shade.mdl"
+	local CAST_ART = "Abilities\\Spells\\Undead\\DarkRitual\\DarkRitualTarget.mdl"
+	local SNAP_ART = "Abilities\\Spells\\Undead\\FrostArmor\\FrostArmorDamage.mdl"
+	local TORMENT_ART = "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
+	local WAIL_ART = "Abilities\\Spells\\Other\\HowlOfTerror\\HowlCaster.mdl"
+	local WARN_ART = "Abilities\\Spells\\Orc\\Bloodlust\\BloodlustTarget.mdl"
+	local MIRROR_ART = "Abilities\\Spells\\Items\\SpellShieldAmulet\\SpellShieldCaster.mdl"
+	local TICK = 0.10
+	local ANCHOR_DISTANCE = 300.00
+	local tinted = {}
 
 	local def = Boss.define{
 		id = "askara",
@@ -14360,22 +15111,308 @@ do
 		facing = 1.09,
 		respawn = 240.00,
 		leash = {radius = 1500.00, after = 10.00},
-		tuning = {silenceEvery = 12.00, silenceFor = 3.00},
+		tuning = {
+			linkFirst = 12.00,
+			linkEvery = 30.00,
+			linkTime = 8.00,
+			linkBreak = 650.00,
+			snapShare = 0.10,
+			tormentShare = 0.45,
+			linkEveryLate = 18.00,
+			linkBreakLate = 550.00,
+			wailFirst = 6.00,
+			wailEvery = 20.00,
+			wailCast = 2.00,
+			wailRadius = 500.00,
+			wailShare = 0.20,
+			silenceFor = 3.00,
+			mirrorEvery = 25.00,
+			mirrorWarn = 1.50,
+			mirrorTime = 5.00,
+			mirrorReflect = 0.50,
+			mirrorCap = 0.12,
+			mirrorHeroCap = 0.30,
+		},
 		phases = {
-			{id = "shade", atLife = 0.50, run = summonShade},
+			{id = "mirror", atLife = 0.50, run = function(fight)
+				fight:every(fight.def.tuning.mirrorEvery, function()
+					Askara.mirror(fight)
+				end)
+			end},
+			{id = "torment", atLife = 0.20, run = function(fight)
+				fight.late = true
+			end},
 		},
 		onStart = function(fight)
-			fight:every(fight.def.tuning.silenceEvery, function()
-				silenceTarget(fight)
-			end)
+			Askara.start(fight)
 		end,
 	}
 
-	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function(target)
-		local fight = def.fight
-		if fight and GetAttacker() == def.unit then
-			fight.target = target
+	local function removeFrom(list, item)
+		for i = #list, 1, -1 do
+			if list[i] == item then
+				table.remove(list, i)
+				return
+			end
 		end
+	end
+
+	local function tint(boss, on)
+		if on and not tinted[boss] then
+			tinted[boss] = {
+				BlzGetUnitIntegerField(boss, UNIT_IF_TINTING_COLOR_RED),
+				BlzGetUnitIntegerField(boss, UNIT_IF_TINTING_COLOR_GREEN),
+				BlzGetUnitIntegerField(boss, UNIT_IF_TINTING_COLOR_BLUE),
+				BlzGetUnitIntegerField(boss, UNIT_IF_TINTING_COLOR_ALPHA),
+			}
+			SetUnitVertexColor(boss, 255, 80, 80, 255)
+		elseif not on and tinted[boss] then
+			local c = tinted[boss]
+			tinted[boss] = nil
+			-- A tint field the engine does not fill would read 0 and make her invisible.
+			if c[4] <= 0 or c[1] + c[2] + c[3] == 0 then
+				c = {255, 255, 255, 255}
+			end
+			SetUnitVertexColor(boss, c[1], c[2], c[3], c[4])
+		end
+	end
+
+	function Askara.tinted(boss)
+		return tinted[boss] ~= nil
+	end
+
+	-- Runtime duration/area fields of a stock Silence are ignored, so the buff is trimmed by script: hit heroes only, for silenceFor.
+	local function silence(fight, heroes)
+		if #heroes == 0 then
+			return
+		end
+		local seconds = fight.def.tuning.silenceFor
+		local hit, points = {}, {}
+		for i = 1, #heroes do
+			local h = heroes[i]
+			local x, y = GetUnitX(h), GetUnitY(h)
+			hit[h] = true
+			points[i] = {x = x, y = y}
+			local dummy = fight:dummy("h01T", x, y, 2.00)
+			UnitAddAbility(dummy, SILENCE)
+			BlzSetUnitAbilityManaCost(dummy, SILENCE, 0, 0)
+			BlzSetUnitAbilityCooldown(dummy, SILENCE, 0, 0.00)
+			IssuePointOrder(dummy, "silence", x, y)
+		end
+		-- Not fight-owned, so a reset never leaves a hero silenced longer.
+		local t = CreateTimer()
+		TimerStart(t, 0.20, false, function()
+			local g = CreateGroup()
+			for i = 1, #points do
+				GroupEnumUnitsInRange(g, points[i].x, points[i].y, SILENCE_SCRUB, nil)
+				ForGroup(g, function()
+					local u = GetEnumUnit()
+					if not hit[u] then
+						UnitRemoveAbility(u, SILENCE_BUFF)
+					end
+				end)
+				GroupClear(g)
+			end
+			DestroyGroup(g)
+			TimerStart(t, math.max(seconds - 0.20, 0.00), false, function()
+				for i = 1, #heroes do
+					UnitRemoveAbility(heroes[i], SILENCE_BUFF)
+				end
+				DestroyTimer(t)
+			end)
+		end)
+	end
+
+	local function linkedHeroes(l)
+		if l.anchor then
+			return {l.a}
+		end
+		return {l.a, l.b}
+	end
+
+	local function newLink(fight, a, b, anchor)
+		local l = {a = a, b = b, anchor = anchor, endsAt = Boss.now() + fight.def.tuning.linkTime}
+		l.beam = fight:lightning(CHAIN, a, b)
+		l.arts = {fight:effect(AddSpecialEffectTarget(LINK_ART, a, "overhead"))}
+		if anchor then
+			l.arts[2] = fight:effect(AddSpecialEffect(ANCHOR_ART, b.x, b.y))
+		else
+			l.arts[2] = fight:effect(AddSpecialEffectTarget(LINK_ART, b, "overhead"))
+		end
+		fight.links[#fight.links + 1] = l
+		return l
+	end
+
+	local function endLink(fight, l)
+		removeFrom(fight.links, l)
+		l.beam:remove()
+		for i = 1, #l.arts do
+			fight:destroy(l.arts[i])
+		end
+	end
+
+	function Askara.link(fight)
+		local boss = fight.def.unit
+		local heroes = Boss.heroesIn(GetUnitX(boss), GetUnitY(boss), Boss.RANGE)
+		if #heroes == 0 then
+			return
+		end
+		SetUnitAnimation(boss, "spell")
+		DestroyEffect(AddSpecialEffectTarget(CAST_ART, boss, "origin"))
+		-- A lone hero is chained to a Shade anchor it has to run away from.
+		if #heroes == 1 then
+			local h = heroes[1]
+			local x, y = BossGeo.polar(GetUnitX(h), GetUnitY(h), ANCHOR_DISTANCE, GetRandomReal(0.00, 360.00))
+			newLink(fight, h, BossFx.point(x, y), true)
+			fight:emit("link", {a = h, x = x, y = y, anchor = true, target = fight.target})
+			return
+		end
+		local linked = BossGeo.pickPairs(heroes, fight.target, GetRandomInt)
+		for i = 1, #linked do
+			newLink(fight, linked[i][1], linked[i][2], false)
+			fight:emit("link", {a = linked[i][1], b = linked[i][2], target = fight.target})
+		end
+	end
+
+	local function tickLinks(fight)
+		local tuning = fight.def.tuning
+		local boss = fight.def.unit
+		local breakAt = fight.late and tuning.linkBreakLate or tuning.linkBreak
+		local now = Boss.now()
+		local list = {table.unpack(fight.links)}
+		for i = 1, #list do
+			local l = list[i]
+			local heroes = linkedHeroes(l)
+			local ax, ay = GetUnitX(l.a), GetUnitY(l.a)
+			local bx, by
+			if l.anchor then
+				bx, by = l.b.x, l.b.y
+			else
+				bx, by = GetUnitX(l.b), GetUnitY(l.b)
+			end
+			if not UnitAlive(l.a) or (not l.anchor and not UnitAlive(l.b)) then
+				endLink(fight, l)
+			elseif BossGeo.dist(ax, ay, bx, by) > breakAt then
+				endLink(fight, l)
+				DestroyEffect(AddSpecialEffect(SNAP_ART, ax, ay))
+				DestroyEffect(AddSpecialEffect(SNAP_ART, bx, by))
+				Boss.hit(fight, heroes, tuning.snapShare)
+				fight:emit("link_snap", {heroes = heroes})
+			elseif now >= l.endsAt - 0.001 then
+				endLink(fight, l)
+				for j = 1, #heroes do
+					DestroyEffect(AddSpecialEffectTarget(TORMENT_ART, heroes[j], "chest"))
+				end
+				Boss.hit(fight, heroes, tuning.tormentShare)
+				local healed = Heal.apply(boss, boss, BossShares.of("askara", "tormentHeal") * #heroes)
+				fight:emit("torment", {heroes = heroes, healed = healed})
+			end
+		end
+	end
+
+	-- A wail that would land within 1 s of a Torment is skipped, so the two never hit together.
+	local function tormentNear(fight, at)
+		for i = 1, #fight.links do
+			if math.abs(fight.links[i].endsAt - at) < 1.00 then
+				return true
+			end
+		end
+		return false
+	end
+
+	function Askara.wail(fight)
+		local boss = fight.def.unit
+		local tuning = fight.def.tuning
+		if tormentNear(fight, Boss.now() + tuning.wailCast) then
+			fight:emit("wail_skipped")
+			return
+		end
+		local x, y = GetUnitX(boss), GetUnitY(boss)
+		IssueImmediateOrder(boss, "holdposition")
+		SetUnitAnimation(boss, "spell")
+		BossFx.circle(fight, x, y, tuning.wailRadius, tuning.wailCast, "purple")
+		fight:emit("wail")
+		fight:after(tuning.wailCast, function()
+			DestroyEffect(AddSpecialEffect(WAIL_ART, x, y))
+			silence(fight, Boss.hit(fight, Boss.heroesIn(x, y, tuning.wailRadius), tuning.wailShare, "wail"))
+			IssueImmediateOrder(boss, "stop")
+			local target = fight.target
+			if target and UnitAlive(target) then
+				IssueTargetOrder(boss, "attack", target)
+			end
+		end)
+	end
+
+	function Askara.mirror(fight)
+		if fight.mirrorBusy then
+			return
+		end
+		fight.mirrorBusy = true
+		fight:run(function(wait)
+			local boss = fight.def.unit
+			tint(boss, true)
+			local warn = fight:effect(AddSpecialEffectTarget(WARN_ART, boss, "chest"))
+			fight:emit("mirror_warn")
+			wait(fight.def.tuning.mirrorWarn)
+			fight.mirror = {taken = {}}
+			local shield = fight:effect(AddSpecialEffectTarget(MIRROR_ART, boss, "origin"))
+			fight:emit("mirror")
+			wait(fight.def.tuning.mirrorTime)
+			fight.mirror = nil
+			fight:destroy(warn)
+			fight:destroy(shield)
+			tint(boss, false)
+			fight.mirrorBusy = false
+			fight:emit("mirror_end")
+		end)
+	end
+
+	function Askara.start(fight)
+		local boss = fight.def.unit
+		fight.links = {}
+		fight:onEnd(function()
+			tint(boss, false)
+		end)
+		fight:every(TICK, function()
+			tickLinks(fight)
+		end)
+		fight:run(function(wait)
+			wait(fight.def.tuning.linkFirst)
+			while true do
+				Askara.link(fight)
+				local tuning = fight.def.tuning
+				wait(fight.late and tuning.linkEveryLate or tuning.linkEvery)
+			end
+		end)
+		fight:run(function(wait)
+			wait(fight.def.tuning.wailFirst)
+			while true do
+				Askara.wail(fight)
+				wait(fight.def.tuning.wailEvery)
+			end
+		end)
+	end
+
+	-- A reflected hit comes from the boss, not a hero, so it never reflects again.
+	Damage.onAfter(function(event)
+		local fight = def.fight
+		if fight == nil or fight.mirror == nil or event.target ~= def.unit then
+			return
+		end
+		local source = event.source
+		if source == nil or not Boss.isPlayerHero(source) then
+			return
+		end
+		local tuning = def.tuning
+		local maxHp = BlzGetUnitMaxHP(source)
+		local taken = fight.mirror.taken[source] or 0.00
+		local back = BossGeo.reflect(event.amount, tuning.mirrorReflect, tuning.mirrorCap * maxHp, tuning.mirrorHeroCap * maxHp - taken)
+		if back <= 0 then
+			return
+		end
+		fight.mirror.taken[source] = taken + back
+		Boss.hitFlat(fight, {source}, back)
+		fight:emit("mirror_reflect", {hero = source, amount = back})
 	end)
 end
 do
@@ -14411,7 +15448,7 @@ do
 		end
 	end
 
-	local def = Boss.define{
+	Boss.define{
 		id = "cronk",
 		type = "nsw3",
 		level = 41,
@@ -14425,13 +15462,6 @@ do
 			{id = "wolves33", atLife = 0.33, run = callWolves},
 		},
 	}
-
-	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function(target)
-		local fight = def.fight
-		if fight and GetAttacker() == def.unit then
-			fight.target = target
-		end
-	end)
 end
 do
 	local NOVA = FourCC("ACfn")
@@ -14557,13 +15587,6 @@ do
 		if fight:alive() and UnitAlive(cast.target) and UnitAlive(fight.def.unit) then
 			Damage.deal(fight.def.unit, cast.target, fight.def.tuning.novaDamage, Damage.ELEMENTAL)
 			fight:emit("frostnova")
-		end
-	end)
-
-	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function(target)
-		local fight = def.fight
-		if fight and GetAttacker() == def.unit then
-			fight.target = target
 		end
 	end)
 end
