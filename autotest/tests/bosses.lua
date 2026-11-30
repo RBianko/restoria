@@ -206,7 +206,7 @@ end
 
 function BT_LiveFx()
 	local counts = {}
-	for _, kind in ipairs({"mark", "lightning", "tag", "hold", "modifier", "shield"}) do
+	for _, kind in ipairs({"mark", "lightning", "tag", "hold", "modifier", "shield", "slow"}) do
 		counts[kind] = BossFx.live(kind)
 	end
 	return counts
@@ -2355,6 +2355,14 @@ end
 do
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
 	local WOLF = "nwwd"
+	local QUIET = {huntFirst = 600.00, breathFirst = 600.00}
+	local lastOnBoss = nil
+
+	Damage.onAfter(function(event)
+		if event.target == Boss.unit("cronk") and event.source == BT_Hero() then
+			lastOnBoss = event.amount
+		end
+	end)
 
 	local function cronk()
 		return Boss.get("cronk")
@@ -2399,34 +2407,55 @@ do
 		return wolves
 	end
 
-	-- The hero stands paused and invulnerable next to the boss and its pet is parked, so nothing damages the boss by itself.
-	local function cronkFight(fn)
-		local def = cronk()
-		if def.state == Boss.DEAD then
-			Boss.respawn("cronk")
-		end
-		Boss.reset("cronk")
-		local pet, petShow = udg_Pet[1], udg_PetShow[1]
-		udg_PetShow[1] = 0
-		if pet then
-			SetUnitPosition(pet, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
-			PauseUnit(pet, true)
-		end
+	local function cronkFight(fn, tuning)
+		BT_MechanicsFight("cronk", QUIET, tuning, fn)
+	end
+
+	local function probeHit()
+		lastOnBoss = nil
+		UnitDamageTarget(BT_Hero(), Boss.unit("cronk"), 100, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
+		AT_Check(lastOnBoss ~= nil and lastOnBoss > 0, "probe hit on Cronk not seen")
+		return lastOnBoss
+	end
+
+	local function walkable(x, y)
+		return not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY)
+	end
+
+	-- A direction from the boss, away from the test hero, open for `distance` so the leap is not cut short by terrain.
+	local function openAngle(bx, by, distance)
 		local h = BT_Hero()
-		SetUnitInvulnerable(h, true)
-		BT_Enter("cronk")
-		PauseUnit(h, true)
-		AT_Wait(0.5)
-		local ok, err = pcall(fn, def)
-		PauseUnit(h, false)
-		Boss.reset("cronk")
-		BT_Leave()
-		if pet then
-			PauseUnit(pet, false)
+		local away = BossGeo.angleTo(GetUnitX(h), GetUnitY(h), bx, by)
+		for _, offset in ipairs({0, 40, -40, 80, -80, 120, -120}) do
+			local angle = away + offset
+			local ex, ey = BossGeo.polar(bx, by, distance, angle)
+			local rx, ry = BossGeo.reach(bx, by, ex, ey, 25.00, function(x, y) return not walkable(x, y) end)
+			if BossGeo.dist(rx, ry, ex, ey) < 1 then
+				return angle
+			end
 		end
-		udg_PetShow[1] = petShow
-		AT_Wait(0.5)
-		AT_Check(ok, err)
+		AT_Log("INFO cronk: no open line of " .. distance .. " away from the hero, using straight away")
+		return away
+	end
+
+	local function sidestep(lock, distance)
+		local along = BossGeo.angleTo(lock.x1, lock.y1, lock.x2, lock.y2)
+		for _, side in ipairs({90, -90}) do
+			local x, y = BossGeo.polar(lock.x2, lock.y2, distance, along + side)
+			if walkable(x, y) then
+				return x, y
+			end
+		end
+		return BossGeo.polar(lock.x2, lock.y2, distance, along + 90)
+	end
+
+	local function has(list, u)
+		for _, v in ipairs(list or {}) do
+			if v == u then
+				return true
+			end
+		end
+		return false
 	end
 
 	local function checkStats(u)
@@ -2462,6 +2491,7 @@ do
 		cronkFight(function(def)
 			local since = #BT_Events
 			local before = nearCount()
+			local beams = BossFx.live("lightning")
 			BT_DamageTo("cronk", 0.70)
 			AT_Wait(0.5)
 			AT_Equal(def.state, Boss.ACTIVE, "state after damage")
@@ -2474,6 +2504,7 @@ do
 			AT_Equal(phasesSince(since), 1, "phases at 66 %")
 			checkWolves(def.fight, 2, "at 66 %")
 			AT_Equal(nearCount(), before + 2, "wolves near the boss at 66 %")
+			AT_Equal(BossFx.live("lightning"), beams + 1, "pack chains at 66 %")
 			BT_DamageTo("cronk", 0.45)
 			AT_Wait(0.5)
 			AT_Equal(phasesSince(since), 1, "phases between 66 % and 33 %")
@@ -2484,12 +2515,16 @@ do
 			AT_Equal(phasesSince(since), 2, "phases at 33 %")
 			checkWolves(def.fight, 4, "at 33 %")
 			AT_Equal(nearCount(), before + 4, "wolves near the boss at 33 %")
+			AT_Equal(BossFx.live("lightning"), beams + 2, "pack chains at 33 %")
+			AT_Check(not def.fight.late, "frenzy before 20 %")
 			BT_DamageTo("cronk", 0.10)
 			AT_Wait(0.5)
+			AT_Equal(#BT_EventsSince(since, "cronk", "phase:frenzy"), 1, "phase events at 20 %")
+			AT_Check(def.fight.late == true, "hunt cadence not switched at 20 %")
 			SetWidgetLife(def.unit, GetUnitState(def.unit, UNIT_STATE_MAX_LIFE))
 			BT_DamageTo("cronk", 0.20)
 			AT_Wait(0.5)
-			AT_Equal(phasesSince(since), 2, "phases after more damage and a heal")
+			AT_Equal(phasesSince(since), 3, "phases after more damage and a heal")
 			checkWolves(def.fight, 4, "after more damage")
 			AT_Equal(nearCount(), before + 4, "wolves near the boss after more damage")
 		end)
@@ -2521,6 +2556,203 @@ do
 		end)
 	end)
 
+	AT_Test("cronk_hunt_prey_and_miss", function()
+		cronkFight(function(def)
+			local boss = def.unit
+			PauseUnit(boss, true)
+			local bx, by = GetUnitX(boss), GetUnitY(boss)
+			local px, py = BossGeo.polar(bx, by, 900, openAngle(bx, by, 900))
+			local prey = BT_ExtraHero("H001", px, py, {vulnerable = true})
+			local since, dealt = #BT_Events, #AT_Damage
+			BT_DamageTo("cronk", 0.90)
+			local base = probeHit()
+			local hunt = BT_WaitEvent(since, "cronk", "hunt", 2)
+			AT_Check(hunt ~= nil, "no hunt")
+			AT_Equal(hunt.data.prey, prey, "prey (the hero at 900, not the one at 300)")
+			local lock = BT_WaitEvent(since, "cronk", "hunt_lock", 2.5)
+			AT_Check(lock ~= nil, "no lock")
+			AT_Log("INFO cronk locked line " .. string.format("%.0f", BossGeo.dist(lock.data.x1, lock.data.y1, lock.data.x2, lock.data.y2)) .. " long, prey " .. string.format("%.0f", BT_Distance(prey, lock.data.x2, lock.data.y2)) .. " from its end")
+			SetUnitPosition(prey, sidestep(lock.data, 400))
+			local miss = BT_WaitEvent(since, "cronk", "hunt_miss", 2.5)
+			AT_Check(miss ~= nil, "a sidestepped leap was not a miss")
+			AT_Equal(#BT_EventsSince(since, "cronk", "hunt_hit"), 0, "hunt hits")
+			AT_Equal(#BT_DealtTo(dealt, prey, boss) + #BT_DealtTo(dealt, BT_Hero(), boss), 0, "leap damage on heroes")
+			AT_Check(BT_Distance(boss, lock.data.x2, lock.data.y2) < 60, "boss did not land at the locked end: " .. string.format("%.0f", BT_Distance(boss, lock.data.x2, lock.data.y2)))
+			AT_Check(not Cronk.pathingOff(boss), "pathing still off after landing")
+			AT_Check(BossFx.paused(boss), "winded boss not rooted")
+			AT_Check(math.abs(BossFx.taken(boss) - 1.25) < 0.001, "damage taken multiplier " .. BossFx.taken(boss))
+			local winded = probeHit()
+			AT_Log("INFO cronk winded hit " .. string.format("%.1f", winded) .. " vs " .. string.format("%.1f", base))
+			AT_Check(math.abs(winded / base - 1.25) < 0.03, "winded hit x" .. winded / base .. ", expected 1.25")
+			AT_Wait(1.5 + 0.3)
+			AT_Check(not BossFx.paused(boss), "boss still rooted after windedTime")
+			AT_Wait(1.5)
+			AT_Equal(BossFx.taken(boss), 1.00, "damage taken after Winded")
+		end, {huntFirst = 0.50, huntEvery = 60.00, huntTrack = 1.00, windedTime = 1.50, windedFor = 3.00})
+	end)
+
+	AT_Test("cronk_hunt_hit", function()
+		cronkFight(function(def)
+			local h, boss = BT_Hero(), def.unit
+			PauseUnit(boss, true)
+			local bx, by = GetUnitX(boss), GetUnitY(boss)
+			local px, py = BossGeo.polar(bx, by, 700, openAngle(bx, by, 700))
+			local prey = BT_ExtraHero("H001", px, py, {vulnerable = true})
+			local speed = GetUnitMoveSpeed(prey)
+			BT_Full(prey)
+			local before, dealt = GetWidgetLife(prey), #AT_Damage
+			local since = #BT_Events
+			BT_DamageTo("cronk", 0.90)
+			local lock = BT_WaitEvent(since, "cronk", "hunt_lock", 3)
+			AT_Check(lock ~= nil and lock.data.prey == prey, "the far hero was not locked")
+			local hit = BT_WaitEvent(since, "cronk", "hunt_hit", 2.5)
+			AT_Check(hit ~= nil, "a prey that stayed was not hit")
+			AT_Check(has(hit.data.land, prey), "prey not in the landing hits")
+			AT_Check(not has(hit.data.land, h) and not has(hit.data.path, h), "the hero beside the boss was hit")
+			AT_Equal(#BT_EventsSince(since, "cronk", "hunt_miss"), 0, "misses")
+			AT_Wait(0.05)
+			BT_CheckShare(BT_LostShare(prey, before), 0.50, "landing")
+			AT_Equal(#BT_DealtTo(dealt, prey, boss), 1, "hits on the prey (landing only, not the path too)")
+			local slowed = GetUnitMoveSpeed(prey)
+			AT_Log("INFO cronk slow " .. string.format("%.0f", slowed) .. " of " .. string.format("%.0f", speed))
+			AT_Check(BossFx.slowed(prey) and math.abs(slowed - speed * 0.60) < 1, "prey move speed " .. slowed .. ", expected " .. speed * 0.60)
+			AT_Check(not BossFx.paused(boss), "a hit leaves him rooted")
+			AT_Wait(1.5 + 0.3)
+			AT_Check(not BossFx.slowed(prey), "slow still on after slowFor")
+			AT_Equal(GetUnitMoveSpeed(prey), speed, "prey move speed after the slow")
+		end, {huntFirst = 0.50, huntEvery = 60.00, huntTrack = 1.00, slowFor = 1.50})
+	end)
+
+	AT_Test("cronk_breath_cone", function()
+		cronkFight(function(def)
+			local h, boss = BT_Hero(), def.unit
+			PauseUnit(boss, true)
+			local since, dealt = #BT_Events, #AT_Damage
+			BT_DamageTo("cronk", 0.90)
+			local breath = BT_WaitEvent(since, "cronk", "breath", 2)
+			AT_Check(breath ~= nil, "no breath")
+			local x, y, facing = breath.data.x, breath.data.y, breath.data.facing
+			local front = BT_ExtraHero("H001", BossGeo.polar(x, y, 250, facing), {vulnerable = true})
+			local back = BT_ExtraHero("H001", BossGeo.polar(x, y, 250, facing + 180), {vulnerable = true})
+			SetUnitPosition(h, BossGeo.polar(x, y, 700, facing + 180))
+			BT_Full(front)
+			BT_Full(back)
+			local before, backBefore = GetWidgetLife(front), GetWidgetLife(back)
+			local hit = BT_WaitEvent(since, "cronk", "breath_hit", 1.5)
+			AT_Check(hit ~= nil, "the breath hit nobody")
+			AT_Log("INFO cronk breath after " .. string.format("%.2f", hit.t - breath.t) .. " s")
+			AT_Check(math.abs(hit.t - breath.t - 1.0) < 0.2, "breath landed after " .. (hit.t - breath.t) .. " s, expected 1")
+			AT_Equal(hit.data.count, 1, "heroes in the cone")
+			AT_Equal(hit.data.heroes[1], front, "hero in the cone")
+			AT_Wait(0.05)
+			BT_CheckShare(BT_LostShare(front, before), 0.45, "breath, hero in front")
+			AT_Equal(#BT_DealtTo(dealt, back), 0, "hits on the hero behind")
+			AT_Equal(#BT_DealtTo(dealt, h), 0, "hits on the hero far behind")
+			AT_Check(GetWidgetLife(back) >= backBefore - 1, "the hero behind lost life")
+		end, {breathFirst = 0.50, breathEvery = 60.00, breathWarn = 1.00})
+	end)
+
+	AT_Test("cronk_pack_revive", function()
+		cronkFight(function(def)
+			local since = #BT_Events
+			local beams = BossFx.live("lightning")
+			BT_DamageTo("cronk", 0.60)
+			AT_Wait(0.5)
+			local wolves = checkWolves(def.fight, 2, "wave")
+			AT_Equal(BossFx.live("lightning"), beams + 1, "chain between the wolves")
+			local killedAt = Boss.now()
+			KillUnit(wolves[1])
+			AT_Wait(0.1)
+			AT_Equal(BossFx.live("lightning"), beams, "chain after a wolf died")
+			local revived = BT_WaitEvent(since, "cronk", "pack_revive", 1.5)
+			AT_Check(revived ~= nil, "the dead wolf did not come back")
+			AT_Log("INFO cronk wolf revived " .. string.format("%.2f", revived.t - killedAt) .. " s after its death")
+			AT_Check(math.abs(revived.t - killedAt - 1.0) < 0.2, "revived after " .. (revived.t - killedAt) .. " s, expected 1")
+			local wolf = revived.data.wolf
+			AT_Check(UnitAlive(wolf) and GetUnitTypeId(wolf) == FourCC(WOLF), "revived wolf not alive")
+			AT_Equal(BlzGetUnitMaxHP(wolf), BossShares.of("cronk", "wolfLife"), "revived wolf max HP")
+			AT_Check(math.abs(GetWidgetLife(wolf) - 0.5 * BlzGetUnitMaxHP(wolf)) < 2, "revived wolf life " .. GetWidgetLife(wolf))
+			AT_Check(BT_Distance(wolf, GetUnitX(wolves[2]), GetUnitY(wolves[2])) < 300, "revived wolf not beside its partner")
+			AT_Equal(BossFx.live("lightning"), beams + 1, "chain after the revive")
+			local afterFirst = #BT_Events
+			KillUnit(wolf)
+			local second = BT_WaitEvent(afterFirst, "cronk", "pack_revive", 1.5)
+			AT_Check(second ~= nil and second.data.revives == 2, "no second revive")
+			local third = #BT_Events
+			KillUnit(second.data.wolf)
+			AT_Wait(1.5)
+			AT_Equal(#BT_EventsSince(third, "cronk", "pack_revive"), 0, "revives past 2 in a wave")
+			KillUnit(wolves[2])
+			AT_Wait(0.2)
+			AT_Equal(#BT_EventsSince(since, "cronk", "pack_broken"), 0, "pack broken by deaths more than the window apart")
+			AT_Equal(BossFx.taken(def.unit), 1.00, "damage taken without a Grieving Howl")
+		end, {packRevive = 1.00})
+	end)
+
+	AT_Test("cronk_pack_broken", function()
+		cronkFight(function(def)
+			local since = #BT_Events
+			BT_DamageTo("cronk", 0.90)
+			local base = probeHit()
+			BT_DamageTo("cronk", 0.60)
+			AT_Wait(0.5)
+			local wolves = checkWolves(def.fight, 2, "wave")
+			KillUnit(wolves[1])
+			AT_Wait(0.3)
+			KillUnit(wolves[2])
+			local broken = BT_WaitEvent(since, "cronk", "pack_broken", 0.5)
+			AT_Check(broken ~= nil, "two wolves dead within the window did not break the pack")
+			AT_Check(math.abs(BossFx.taken(def.unit) - 1.20) < 0.001, "damage taken multiplier " .. BossFx.taken(def.unit))
+			local grief = probeHit()
+			AT_Log("INFO cronk grief hit " .. string.format("%.1f", grief) .. " vs " .. string.format("%.1f", base))
+			AT_Check(math.abs(grief / base - 1.20) < 0.03, "grief hit x" .. grief / base .. ", expected 1.2")
+			AT_Wait(1.5)
+			AT_Equal(#BT_EventsSince(since, "cronk", "pack_revive"), 0, "revives after a broken pack")
+			for _, u in ipairs(trackedWolves(def.fight)) do
+				AT_Check(not UnitAlive(u), "a wolf came back after a broken pack")
+			end
+			AT_Wait(1.0)
+			AT_Equal(BossFx.taken(def.unit), 1.00, "damage taken after the Grieving Howl")
+		end, {packRevive = 1.00, griefFor = 2.00})
+	end)
+
+	AT_Test("cronk_reset_clears_all", function()
+		cronkFight(function(def)
+			local h, boss = BT_Hero(), def.unit
+			local speed = GetUnitMoveSpeed(h)
+			local fx = BT_LiveFx()
+			local before = nearCount()
+			local since = #BT_Events
+			BT_DamageTo("cronk", 0.60)
+			local hit = BT_WaitEvent(since, "cronk", "hunt_hit", 3)
+			AT_Check(hit ~= nil and has(hit.data.land, h), "the first leap did not land on the lone hero")
+			AT_Check(BossFx.slowed(h) and GetUnitMoveSpeed(h) < speed, "hero not slowed")
+			def.tuning.leapTime = 30.00
+			local lock = BT_WaitEvent(#BT_Events, "cronk", "hunt_lock", 3)
+			AT_Check(lock ~= nil, "no second hunt")
+			AT_Wait(0.6)
+			AT_Check(Cronk.pathingOff(boss), "not mid-leap before the reset")
+			AT_Check(BossFx.live("lightning") > fx.lightning and #trackedWolves(def.fight) == 2, "no chained wolves before the reset")
+			local gen = def.fight.gen
+			BT_AwaitLeashReset("cronk")
+			local resetAt = #BT_Events
+			AT_Wait(0.5)
+			for kind, n in pairs(fx) do
+				AT_Equal(BossFx.live(kind), n, kind .. " left after reset")
+			end
+			AT_Check(not Cronk.pathingOff(boss), "pathing off after reset")
+			AT_Check(not BossFx.paused(boss), "boss held after reset")
+			AT_Equal(GetUnitMoveSpeed(h), speed, "hero move speed after reset")
+			AT_Equal(nearCount(), before, "wolves near home after reset")
+			AT_Check(BT_AtHome("cronk"), "boss not home after reset")
+			AT_Wait(1.0)
+			for _, e in ipairs(BT_EventsSince(resetAt, "cronk")) do
+				AT_Check(e.gen ~= gen, "the reset fight still emits " .. e.what)
+			end
+			AT_Check(BT_AtHome("cronk"), "the stale leap still moves the boss")
+		end, {huntFirst = 0.50, huntEvery = 2.50, huntTrack = 0.50, huntLock = 0.30, leapTime = 0.30, slowFor = 60.00})
+	end)
+
 	AT_Test("cronk_respawn_timer", function()
 		BT_TimedRespawn("cronk")
 		AT_Equal(#BT_UnitsOf(AGGRO, "nsw3"), 1, "nsw3 respawned count")
@@ -2542,8 +2774,11 @@ end
 do
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
 	local BASE_COOLDOWN = 1.35
+	local QUIET = {novaEvery = 600.00, avalancheFirst = 600.00, shellPerHero = 0.00}
+	local SHELL = {shellPerHero = 400.00}
 	local shieldHero = false
 	local heroHits = {}
+	local lastOnBoss = nil
 
 	-- Runs after the boss module's handlers, so a frost nova dummy hit is seen already zeroed.
 	Damage.onBefore(function(event)
@@ -2553,18 +2788,18 @@ do
 		end
 	end)
 
+	Damage.onAfter(function(event)
+		if event.target == Boss.unit("balar") and event.source == BT_Hero() then
+			lastOnBoss = event.amount
+		end
+	end)
+
 	local function balar()
 		return Boss.get("balar")
 	end
 
-	local function phasesSince(since)
-		local n = 0
-		for _, e in ipairs(BT_EventsSince(since, "balar")) do
-			if e.what:sub(1, 6) == "phase:" then
-				n = n + 1
-			end
-		end
-		return n
+	local function phaseCount(since, id)
+		return #BT_EventsSince(since, "balar", "phase:" .. id)
 	end
 
 	local function cooldown()
@@ -2576,6 +2811,7 @@ do
 		AT_Check(math.abs(value - expected) < 0.01, label .. ": attack cooldown " .. value .. ", expected " .. expected)
 	end
 
+	-- The kept-behaviour tests: hero shielded (every hit recorded and zeroed), shells off, no avalanche.
 	local function balarFight(fn, tuning)
 		local def = balar()
 		if def.state == Boss.DEAD then
@@ -2583,9 +2819,11 @@ do
 		end
 		Boss.reset("balar")
 		local saved = def.tuning
-		def.tuning = {novaEvery = 600.00, novaRange = 800.00, novaDamage = 250.00, enrageSpeed = 1.50}
-		for k, v in pairs(tuning or {}) do
-			def.tuning[k] = v
+		def.tuning = {}
+		for _, source in ipairs({saved, QUIET, tuning or {}}) do
+			for k, v in pairs(source) do
+				def.tuning[k] = v
+			end
 		end
 		local pet, petShow = udg_Pet[1], udg_PetShow[1]
 		udg_PetShow[1] = 0
@@ -2614,6 +2852,27 @@ do
 		udg_PetShow[1] = petShow
 		AT_Wait(0.5)
 		AT_Check(ok, err)
+	end
+
+	local function mechanicsFight(fn, tuning)
+		BT_MechanicsFight("balar", QUIET, tuning, fn)
+	end
+
+	local function strike(amount)
+		lastOnBoss = nil
+		UnitDamageTarget(BT_Hero(), Boss.unit("balar"), amount, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
+		AT_Check(lastOnBoss ~= nil, "strike on Balar not seen")
+		return lastOnBoss
+	end
+
+	local function merged(...)
+		local result = {}
+		for _, source in ipairs({...}) do
+			for k, v in pairs(source) do
+				result[k] = v
+			end
+		end
+		return result
 	end
 
 	local function checkStats(u)
@@ -2676,17 +2935,18 @@ do
 			BT_DamageTo("balar", 0.35)
 			AT_Wait(0.5)
 			AT_Equal(def.state, Boss.ACTIVE, "state after damage")
-			AT_Equal(phasesSince(since), 0, "phases above 30 %")
+			AT_Equal(phaseCount(since, "enrage"), 0, "enrage above 30 %")
 			checkCooldown(BASE_COOLDOWN, "above 30 %")
 			BT_DamageTo("balar", 0.25)
 			AT_Wait(0.5)
-			AT_Equal(#BT_EventsSince(since, "balar", "phase:enrage"), 1, "enrage events at 30 %")
+			AT_Equal(phaseCount(since, "enrage"), 1, "enrage events at 30 %")
+			AT_Check(def.fight.late == true, "avalanche cadence not switched at 30 %")
 			checkCooldown(BASE_COOLDOWN / 1.5, "at 30 %")
 			AT_Equal(#def.fight.effects, 2, "enrage effects")
 			SetWidgetLife(def.unit, GetUnitState(def.unit, UNIT_STATE_MAX_LIFE))
 			BT_DamageTo("balar", 0.20)
 			AT_Wait(0.5)
-			AT_Equal(phasesSince(since), 1, "phases after a heal and more damage")
+			AT_Equal(phaseCount(since, "enrage"), 1, "enrage after a heal and more damage")
 			checkCooldown(BASE_COOLDOWN / 1.5, "after a heal and more damage")
 			BT_Kill("balar")
 			Boss.respawn("balar")
@@ -2711,9 +2971,156 @@ do
 			local again = #BT_Events
 			BT_DamageTo("balar", 0.25)
 			AT_Wait(0.5)
-			AT_Equal(phasesSince(again), 1, "enrage re-armed after reset")
+			AT_Equal(phaseCount(again, "enrage"), 1, "enrage re-armed after reset")
 			checkCooldown(BASE_COOLDOWN / 1.5, "enraged again after reset")
 		end)
+	end)
+
+	AT_Test("balar_shell_absorbs_and_breaks", function()
+		mechanicsFight(function(def)
+			local h, boss = BT_Hero(), def.unit
+			PauseUnit(boss, true)
+			BT_ExtraHero("H001", GetUnitX(h), GetUnitY(h) + 150)
+			local tags = BossFx.live("tag")
+			local since = #BT_Events
+			BT_DamageTo("balar", 0.78)
+			AT_Wait(0.3)
+			AT_Equal(#BT_EventsSince(since, "balar", "shell"), 0, "shells above 75 %")
+			local base = strike(100)
+			BT_DamageTo("balar", 0.74)
+			local shell = BT_WaitEvent(since, "balar", "shell", 1)
+			AT_Check(shell ~= nil, "no shell at 75 %")
+			AT_Equal(shell.data.heroes, 2, "heroes counted for the shell")
+			AT_Equal(shell.data.amount, 800, "shell for two heroes")
+			AT_Equal(BossFx.shieldLeft(boss), 800, "shield pool")
+			AT_Check(BossFx.paused(boss), "boss not held while channelling")
+			AT_Equal(BossFx.live("tag"), tags + 1, "shell text tags")
+			local life = GetWidgetLife(boss)
+			AT_Equal(strike(200), 0, "a hit on the shell reached his life")
+			AT_Check(math.abs(GetWidgetLife(boss) - life) < 20, "boss life moved under the shell: " .. (GetWidgetLife(boss) - life))
+			AT_Check(BossFx.shieldLeft(boss) < 800, "the shell did not drain")
+			for _ = 1, 20 do
+				if BossFx.shieldLeft(boss) <= 0 then
+					break
+				end
+				strike(200)
+			end
+			local broken = BT_WaitEvent(since, "balar", "shell_broken", 0.5)
+			AT_Check(broken ~= nil, "800 damage did not break the shell")
+			AT_Log("INFO balar shell broke " .. string.format("%.2f", broken.t - shell.t) .. " s after it rose")
+			AT_Check(BossFx.paused(boss), "boss not stunned after the shell broke")
+			AT_Equal(BossFx.live("tag"), tags, "shell text tags after the break")
+			AT_Check(math.abs(BossFx.taken(boss) - 1.30) < 0.001, "damage taken multiplier " .. BossFx.taken(boss))
+			local shattered = strike(100)
+			AT_Log("INFO balar shattered hit " .. string.format("%.1f", shattered) .. " vs " .. string.format("%.1f", base))
+			AT_Check(math.abs(shattered / base - 1.30) < 0.03, "shattered hit x" .. shattered / base .. ", expected 1.3")
+			AT_Wait(1.5 + 0.3)
+			AT_Check(not BossFx.paused(boss), "boss still stunned after shatteredStun")
+			AT_Wait(1.5)
+			AT_Equal(#BT_EventsSince(since, "balar", "glacial_shatter"), 0, "glacial shatter after a broken shell")
+			AT_Equal(BossFx.taken(boss), 1.00, "damage taken after Shattered")
+		end, merged(SHELL, {shellCast = 3.00, shatteredStun = 1.50, shatteredFor = 3.00}))
+	end)
+
+	AT_Test("balar_shell_fails", function()
+		mechanicsFight(function(def)
+			local h, boss = BT_Hero(), def.unit
+			PauseUnit(boss, true)
+			local since = #BT_Events
+			BT_DamageTo("balar", 0.74)
+			local shell = BT_WaitEvent(since, "balar", "shell", 1)
+			AT_Check(shell ~= nil, "no shell at 75 %")
+			AT_Equal(shell.data.amount, 800, "shell for one hero (at least two counted)")
+			BT_Full(h)
+			local before = GetWidgetLife(h)
+			local shatter = BT_WaitEvent(since, "balar", "glacial_shatter", 2.5)
+			AT_Check(shatter ~= nil, "an unbroken shell did not shatter")
+			AT_Check(math.abs(shatter.t - shell.t - 1.5) < 0.2, "shatter after " .. (shatter.t - shell.t) .. " s, expected 1.5")
+			AT_Equal(shatter.data.count, 1, "heroes hit by the shatter")
+			AT_Wait(0.05)
+			BT_CheckShare(BT_LostShare(h, before), 0.55, "glacial shatter")
+			AT_Check(BossFx.paused(h), "hero not frozen")
+			AT_Check(not BossFx.paused(boss), "boss still held after the shell")
+			AT_Equal(BossFx.shieldLeft(boss), 0, "shell left after the shatter")
+			AT_Wait(1.0 + 0.3)
+			AT_Check(not BossFx.paused(h), "hero still frozen after freezeTime")
+		end, merged(SHELL, {shellCast = 1.50, freezeTime = 1.00}))
+	end)
+
+	AT_Test("balar_avalanche_split", function()
+		mechanicsFight(function(def)
+			local h, boss = BT_Hero(), def.unit
+			PauseUnit(boss, true)
+			BT_GuardAll[h] = true
+			local since, dealt = #BT_Events, #AT_Damage
+			BT_DamageTo("balar", 0.90)
+			local avalanche = BT_WaitEvent(since, "balar", "avalanche", 1.5)
+			AT_Check(avalanche ~= nil, "no avalanche")
+			AT_Equal(avalanche.data.count, 1, "circles for one hero")
+			local hit = BT_WaitEvent(since, "balar", "avalanche_hit", 1.5)
+			AT_Check(hit ~= nil, "the avalanche missed the lone hero")
+			AT_Equal(hit.data.count, 1, "heroes under the avalanche")
+			local hits = BT_DealtTo(dealt, h, boss)
+			AT_Equal(#hits, 1, "avalanche hits on the lone hero")
+			AT_Check(math.abs(hits[1].amount * Boss.LANDED - 1000) < 1, "lone hero dealt " .. hits[1].amount .. ", expected 1000")
+			BT_GuardAll[h] = nil
+			local e1 = BT_ExtraHero("H001", GetUnitX(h) + 60, GetUnitY(h), {vulnerable = true})
+			local e2 = BT_ExtraHero("H001", GetUnitX(h), GetUnitY(h) + 60, {vulnerable = true})
+			BT_Full(h)
+			BT_Full(e1)
+			BT_Full(e2)
+			local before = GetWidgetLife(e1)
+			local from, dealtFrom = #BT_Events, #AT_Damage
+			local stacked = BT_WaitEvent(from, "balar", "avalanche_hit", 4.5)
+			AT_Check(stacked ~= nil, "no second avalanche")
+			AT_Equal(stacked.data.count, 3, "heroes under the stacked avalanche")
+			for _, u in ipairs({h, e1, e2}) do
+				local list = BT_DealtTo(dealtFrom, u, boss)
+				AT_Equal(#list, 1, "stacked avalanche hits per hero")
+				AT_Check(math.abs(list[1].amount * Boss.LANDED - 1000 / 3) < 1, "stacked hero dealt " .. list[1].amount .. ", expected 333")
+			end
+			AT_Wait(0.05)
+			BT_CheckShare(BT_LostShare(e1, before), (1000 / 3) / BlzGetUnitMaxHP(e1), "stacked avalanche")
+		end, {avalancheFirst = 0.50, avalancheEvery = 3.00, avalancheWarn = 1.00})
+	end)
+
+	AT_Test("balar_reset_clears_all", function()
+		mechanicsFight(function(def)
+			local h, boss = BT_Hero(), def.unit
+			PauseUnit(boss, true)
+			local fx = BT_LiveFx()
+			local since = #BT_Events
+			BT_DamageTo("balar", 0.74)
+			AT_Check(BT_WaitEvent(since, "balar", "glacial_shatter", 2.5) ~= nil, "the first shell did not shatter")
+			AT_Check(BossFx.paused(h), "hero not frozen")
+			def.tuning.shellCast = 60.00
+			local shellFrom = #BT_Events
+			BT_DamageTo("balar", 0.49)
+			AT_Check(BT_WaitEvent(shellFrom, "balar", "shell", 1) ~= nil, "no second shell at 50 %")
+			AT_Check(BossFx.paused(boss) and BossFx.shieldLeft(boss) > 0 and BossFx.live("tag") > fx.tag, "shell not up before the reset")
+			local gen = def.fight.gen
+			BT_AwaitLeashReset("balar")
+			local resetAt = #BT_Events
+			AT_Wait(0.5)
+			for kind, n in pairs(fx) do
+				AT_Equal(BossFx.live(kind), n, kind .. " left after reset")
+			end
+			AT_Check(not BossFx.paused(boss), "boss held after reset")
+			AT_Check(not BossFx.paused(h), "hero still frozen after reset")
+			AT_Equal(BossFx.shieldLeft(boss), 0, "shell after reset")
+			AT_Equal(BossFx.taken(boss), 1.00, "damage taken after reset")
+			AT_Wait(1.0)
+			for _, e in ipairs(BT_EventsSince(resetAt, "balar")) do
+				AT_Check(e.gen ~= gen, "the reset fight still emits " .. e.what)
+			end
+			BT_Enter("balar")
+			local again = #BT_Events
+			BT_DamageTo("balar", 0.90)
+			AT_Wait(0.3)
+			AT_Equal(#BT_EventsSince(again, "balar", "start"), 1, "next fight start")
+			AT_Equal(BossFx.shieldLeft(boss), 0, "shell in the next fight")
+			AT_Check(strike(100) > 0, "a hit in the next fight is absorbed")
+		end, merged(SHELL, {shellCast = 1.00, freezeTime = 60.00}))
 	end)
 
 	AT_Test("balar_respawn_timer", function()
@@ -2729,7 +3136,7 @@ do
 			local since = #BT_Events
 			BT_DamageTo("balar", 0.25)
 			AT_Wait(0.5)
-			AT_Equal(phasesSince(since), 1, "phases of the timed respawn")
+			AT_Equal(phaseCount(since, "enrage"), 1, "enrage of the timed respawn")
 			checkCooldown(BASE_COOLDOWN / 1.5, "timed respawn enraged")
 		end)
 	end)

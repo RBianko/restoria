@@ -18,8 +18,9 @@ Boss.RANGE = 1400.00
 
 do
 	local Fight = Boss.Fight
-	local live = {mark = 0, lightning = 0, tag = 0, hold = 0, modifier = 0, shield = 0}
+	local live = {mark = 0, lightning = 0, tag = 0, hold = 0, modifier = 0, shield = 0, slow = 0}
 	local holds = {}
+	local slows = {}
 	local modifiers = {}
 	local shields = {}
 	local scratch = nil
@@ -76,6 +77,14 @@ do
 		return {x = x, y = y, isPoint = true}
 	end
 
+	local function groundZ(x, y)
+		if spot == nil then
+			spot = Location(x, y)
+		else
+			MoveLocation(spot, x, y)
+		end
+		return GetLocationZ(spot)
+	end
 	local function styleOf(style)
 		return BossFx.STYLES[style] or BossFx.STYLES.red
 	end
@@ -131,15 +140,18 @@ do
 	function BossFx.cone(fight, x, y, facing, angle, length, seconds, style, rays, perRay)
 		return mark(fight, effectsAt(BossGeo.conePoints(x, y, facing, angle, length, rays or 5, perRay or 3), style), nil, seconds)
 	end
-
-	local function groundZ(x, y)
-		if spot == nil then
-			spot = Location(x, y)
-		else
-			MoveLocation(spot, x, y)
+	-- Spreads the effects of a BossFx.line mark evenly over a new segment.
+	function BossFx.moveLine(m, ax, ay, bx, by)
+		if m.gone then
+			return
 		end
-		return GetLocationZ(spot)
+		local points = BossGeo.linePoints(ax, ay, bx, by, #m.effects)
+		for i = 1, #m.effects do
+			local p = points[i]
+			BlzSetSpecialEffectPosition(m.effects[i], p.x, p.y, groundZ(p.x, p.y))
+		end
 	end
+
 
 	local function coords(p)
 		if type(p) == "table" and p.isPoint then
@@ -215,6 +227,32 @@ do
 
 	function BossFx.paused(unit)
 		return holds[unit] ~= nil
+	end
+	-- Slows are counted per unit: the speed read at the first one is put back when the last one ends.
+	function Fight:slow(opts)
+		local u = opts.unit
+		local s = slows[u]
+		if s == nil then
+			s = {base = GetUnitMoveSpeed(u), list = {}}
+			slows[u] = s
+		end
+		local obj = {unit = u, keep = 1.00 - opts.by}
+		s.list[#s.list + 1] = obj
+		SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
+		own(self, "slow", obj, function(o)
+			removeFrom(s.list, o)
+			if #s.list == 0 then
+				slows[u] = nil
+				SetUnitMoveSpeed(u, s.base)
+			else
+				SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
+			end
+		end)
+		return expire(self, obj, opts.seconds)
+	end
+
+	function BossFx.slowed(unit)
+		return slows[unit] ~= nil
 	end
 
 	local function attach(registry, kind, fight, unit, obj, seconds)

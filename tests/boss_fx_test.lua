@@ -80,6 +80,8 @@ function UnitRemoveAbility() return true end
 function GetUnitState(u, which) return u[which] end
 function SetUnitState(u, which, value) u[which] = value end
 function GetWidgetLife(u) return u.life end
+function GetUnitMoveSpeed(u) return u.speed or 300 end
+function SetUnitMoveSpeed(u, s) u.speed = s end
 function BlzGetUnitMaxHP(u) return u.maxLife end
 
 local scratchUnits = nil
@@ -123,6 +125,7 @@ end
 function BlzSetSpecialEffectScale(e, s) e.scale = s end
 function BlzSetSpecialEffectAlpha(e, a) e.alpha = a end
 function DestroyEffect(e) e.destroyed = (e.destroyed or 0) + 1 end
+function BlzSetSpecialEffectPosition(e, x, y, z) e.x, e.y, e.moved = x, y, (e.moved or 0) + 1 end
 
 local images = {}
 function CreateImage(file, sx, sy, sz, x, y, z, ox, oy, oz, kind)
@@ -308,6 +311,23 @@ check(#line.effects == 11, "line every 60: " .. #line.effects)
 local cone = BossFx.cone(fight, 0, 0, 0, 90, 450, nil, "white")
 check(#cone.effects == 15, "cone 5 rays x 3")
 
+local trail = BossFx.line(fight, 0, 0, 700, 0, nil, "white", 8)
+BossFx.moveLine(trail, 0, 0, 0, 350)
+check(#trail.effects == 8 and near(trail.effects[8].y, 350) and near(trail.effects[8].x, 0) and near(trail.effects[1].y, 0) and near(trail.effects[5].y, 200), "moveLine spreads the same effects over the new segment")
+trail:remove()
+BossFx.moveLine(trail, 0, 0, 0, 999)
+check(near(trail.effects[8].y, 350), "a removed line is not moved")
+
+tank.speed = 320
+local slowA = fight:slow{unit = tank, by = 0.40, seconds = 3}
+check(near(tank.speed, 192) and BossFx.slowed(tank) and BossFx.live("slow") == 1, "a slow cuts move speed by its share")
+local slowB = fight:slow{unit = tank, by = 0.50}
+check(near(tank.speed, 96), "two slows multiply")
+advance(3)
+check(slowA.gone and near(tank.speed, 160), "an expired slow leaves the other")
+slowB:remove()
+check(near(tank.speed, 320) and not BossFx.slowed(tank) and BossFx.live("slow") == 0, "the speed read at the first slow comes back")
+
 local count = 0
 local tag = fight:textTag(ogre, function()
 	count = count + 1
@@ -327,13 +347,15 @@ fight:pause(ogre, nil)
 fight:modifier{unit = ogre, taken = 2}
 fight:shield{unit = ogre, amount = 100}
 local beam2 = fight:lightning("SPLK", tank, mage)
+fight:slow{unit = mage, by = 0.40, seconds = 30}
 local tag2 = fight:textTag(ogre, "x")
 check(BossFx.paused(mage) and BossFx.live("hold") == 2, "holds before reset")
 Boss.reset("ogre")
 check(not BossFx.paused(mage) and not BossFx.paused(ogre) and lastHold.gone, "reset releases every hold")
 check(BossFx.taken(ogre) == 1 and BossFx.shieldLeft(ogre) == 0, "reset drops modifiers and shields")
 check(beam2.gone and bolts[2].destroyed == 1 and tag2.gone and disc.image.destroyed == 1 and line.gone and cone.gone, "reset removes beams, tags and marks")
-for _, kind in ipairs({"mark", "lightning", "tag", "hold", "modifier", "shield"}) do
+check(near(mage.speed, 300), "reset restores move speed")
+for _, kind in ipairs({"mark", "lightning", "tag", "hold", "modifier", "shield", "slow"}) do
 	check(BossFx.live(kind) == 0, kind .. " left after reset: " .. BossFx.live(kind))
 end
 check(near(hit(tank, ogre, 100), 100), "no modifier after reset")
