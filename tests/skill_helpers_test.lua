@@ -360,14 +360,18 @@ function SetUnitAbilityLevel(u, id, l) u.abilities[code(id)] = l end
 function IssueTargetOrder(u, order, target) cast = {unit = u, order = order, target = target}; return true end
 function IssuePointOrder(u, order, x, y) cast = {unit = u, order = order, x = x, y = y}; return true end
 function IssueImmediateOrder(u, order) cast = {unit = u, order = order}; return true end
+function BlzSetUnitAbilityManaCost(u, id, l, v) u.manaCost = u.manaCost or {}; u.manaCost[code(id) .. l] = v end
+function BlzSetUnitAbilityCooldown(u, id, l, v) u.cooldown = u.cooldown or {}; u.cooldown[code(id) .. l] = v end
 local sorcerer = unit({name = "sorcerer", x = 0, y = 0, owner = me})
 local mob = unit({name = "mob", x = 0, y = 200, owner = foe})
 local ok, dummy = DummyCast.target(sorcerer, "A0S1", 2, "thunderbolt", mob)
 assert(ok and cast.unit == dummy and cast.target == mob and cast.order == "thunderbolt", "dummy ordered on the target")
 assert(dummy.typeCode == "h01T" and dummy.owner == me and dummy.abilities.A0S1 == 2 and near(dummy.facing, 90), "dummy of the caster's owner, ability at level 2, facing the target")
 assert(dummy.timedLife == DummyCast.LIFE, "dummy expires on its own")
+assert(dummy.manaCost.A0S11 == 0 and dummy.cooldown.A0S11 == 0, "the cast level (index 1) costs no mana and has no cooldown")
 ok, dummy = DummyCast.point(sorcerer, "A0S2", 1, "flamestrike", 100, 0)
 assert(ok and cast.x == 100 and dummy.abilities.A0S2 == 1 and near(dummy.facing, 0), "point cast")
+assert(dummy.manaCost.A0S20 == 0 and dummy.cooldown.A0S20 == 0, "level 1 is index 0")
 ok, dummy = DummyCast.instant(sorcerer, "A0S3", 1, "stomp", 50, 60)
 assert(ok and cast.order == "stomp" and dummy.x == 50 and dummy.y == 60, "instant cast at a point")
 
