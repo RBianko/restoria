@@ -12,6 +12,21 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Needs eyes on screen: the effect models (stock paths, none seen in game): prey mark `Other\HowlOfTerror\HowlTarget`, winded stars (now `Human\Thunderclap\ThunderclapTarget`, replaced the unsure `Orc\StasisTrap\StasisTotemTarget`), revive `Orc\FeralSpirit\feralspirittarget`, ice block `Undead\FreezingBreath\FreezingBreathTargetArt`, shattered glow `Undead\FrostArmor\FrostArmorTarget`, the `LEAS` wolf chain; and whether the game font draws the Cyrillic shell tag `ЛЁД %` (the `Ё` in particular).
 - Difficulty (2026-11-29): ~~player-count difficulty by global auras A04F/A04V on a Neutral Aggressive dummy (attacks of hostile units only; attack speed too)~~ replaced by the `Difficulty` module (`systems/quests_and_world.md`). Open: A04F/A04V and their buffs B01F/B01G are unused object data (delete with `objedit delete-object` when convenient); creep HP scaling covers only the creep respawn set, so scripted spawns outside it (quest and event units) stay at their object HP.
 - ~~Tier-2 core (branch `tier2-core`, 2026-11-30): unverified in game~~ (merged, every `tier2_*`, `helper_*` and `fact_tier2_*` test passes in game 2026-11-30; facts in `libs.md`). Found: `DummyCast` dummies spawn with 0 mana (fixed: the cast level costs nothing); stock cleave ignores `BlzSetEventDamage`, so Momentum must hit cleave targets by script.
+- Tier-2 slice (2026-11-30: Rider, Sorcerer, Prophet, Defender live; `systems/heroes.md` "Tier-2 professions"), open:
+  - Needs eyes on screen: the four mentor spots (chosen from the pathing map and doodad list, walkability checked by
+    `tier2_mentors_placed_and_sell_books`; the owner may move them), the Sanctuary ground effect
+    (`NightElf\Tranquility\Tranquility.mdl`), the Crushing Blow / Shield Charge / Flamestrike effects, Shield Wall without
+    the Immolation flames (buff `B2D1` art cleared), the Trample / Elemental Burst stock art with 0.01 s stun.
+  - Frost Nova uses the stock frost slow (gameplay constants), not the design's 40 % for 3 s.
+  - Resurrection ignores the boss "hero died" logic; a boss fight that counts living heroes sees the revived one again
+    at once.
+  - Personal transition quests (`questDone`) and the 45+ town that should sell Book II are not done; every tier-2
+    mentor sells Book I and Book II meanwhile.
+  - ~~Some saves gave no code (Lua error in the codec checksum, 32-bit floats)~~ (fixed 2026-11-30, integer-only
+    checksum; the result is the same as before wherever the old float path worked, so earlier codes still load unless
+    the old path had already gone wrong for them).
+  - `A04E`, `A04A`, `A048`, `A04B` (old `H00M` hero abilities) and `A000,A005,A002,A003,A006` on `H00N` were only
+    removed from the hero lists; the ability objects stay (some are used elsewhere).
 - Professions (2026-11-29, tier-1 wiring):
   - ~~Bard is not wired~~ (wired 2026-11-29 with stock Wind Walk `AOwk` as its third skill). ~~`AOwk` has 3 levels~~ (replaced in place by the 5-level copy `A05T`; Bard was never released with `AOwk`, so no save-version bump).
   - Fallen `H000` (tier 2 after Knight): object data restored and one unit in the gallery, but the Padshii skill code (deleted in block 7, see `git log -- src/heroes/skills/padshii.lua`) and a tier-2 profession row are not done; the Orc Warcrafter, its Archon and Dreadhunt are stock gallery units (`nchw`, `odkt`, `Umal`) renamed only, not custom heroes.

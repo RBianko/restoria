@@ -166,6 +166,26 @@ do
 		end
 	end)
 
+	-- 32-bit WC3 Lua: a negative hash once broke the checksum for some codes (no code at all on -save).
+	AT_Test("save_codec_many_codes_round_trip", function()
+		local failed = 0
+		for n = 1, 1500 do
+			local values = {2, GetRandomInt(1, 19), GetRandomInt(1, 60), GetRandomInt(0, 900000), GetRandomInt(0, 100000), 4}
+			for _ = 1, 4 + 27 do
+				values[#values + 1] = GetRandomInt(0, 5)
+			end
+			local ok, code = pcall(SaveCodec.encode, values, "Tester" .. n % 7)
+			local back = ok and SaveCodec.decode(code, "Tester" .. n % 7) or nil
+			if back == nil or table.concat(back, ",") ~= table.concat(values, ",") then
+				failed = failed + 1
+				if failed <= 3 then
+					AT_Log("INFO codec failure " .. n .. ": " .. tostring(code) .. " for " .. table.concat(values, ","))
+				end
+			end
+		end
+		AT_Equal(failed, 0, "codes that do not round-trip")
+	end)
+
 	AT_Test("save_load_v2_tier2_rows", function()
 		for i = 1, #Professions.list do
 			local profession = Professions.list[i]

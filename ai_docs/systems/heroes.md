@@ -182,9 +182,8 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
    `profession_verify_reports_missing_objects`. They exist for the new row without writing any test code; a cast test
    for a scripted skill is the only test to write by hand.
 
-### Tier 2 (code ready, no live row yet; design: `design/tier2_skills.md` sections 1, 2)
-Tier-2 rows live in `TIER2_PROFESSIONS` (same file, empty until the tier-2 heroes, abilities, mentors and books exist;
-compiled together with `PROFESSIONS`). Row shape, example:
+### Tier 2 (design: `design/tier2_skills.md` sections 1, 2; live rows below in "Tier-2 professions")
+Tier-2 rows live in `TIER2_PROFESSIONS` (same file, compiled together with `PROFESSIONS`). Row shape, example:
 
 ```lua
 {id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h0xx", minLevel = 40,
