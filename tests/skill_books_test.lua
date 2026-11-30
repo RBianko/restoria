@@ -205,4 +205,61 @@ assert(techs[red] == 20, "R000 follows the hero level")
 for _, handler in ipairs(handlers[EVENT_PLAYER_HERO_LEVEL]) do handler(hero(red, "U002", {})) end
 assert(techs[red] == 20, "the pet does not set R000")
 
+-- Tier-2 books on fixture rows: their item types do not exist yet.
+assert(SkillBooks.bookOf(FourCC("I02Y")).skillTier == 1, "tier-1 books carry skillTier 1")
+local function booksError(rows)
+	local ok, err = pcall(SkillBooks.compile, rows)
+	assert(not ok, "book compile should fail")
+	return err
+end
+assert(booksError({{item = "I02Y", tier = 2, skillTier = 1}, {item = "I02Y", tier = 3, skillTier = 1}}):find("listed twice"), "book twice")
+assert(booksError({{item = "I02Y", tier = 0, skillTier = 1}}):find("tier must be 1 to 5"), "tier 0")
+assert(booksError({{item = "I02Y", tier = 2}}):find("skillTier"), "skillTier required")
+assert(booksError({{item = "A02Y", tier = 2, skillTier = 1}}):find("item rawcode"), "item rawcode")
+
+function UnitAddAbility(u, id) u.abilities[code(id)] = 1; return true end
+for _, c in ipairs({"A009", "A008", "A00Q", "A0U1", "A0N1", "A0N2", "A0N3", "A0P1", "A0P2", "A0P3"}) do maxLevels[c] = 5 end
+local fixture = Professions.compile({
+	{id = "knight", tier = 1, from = {"H001"}, to = "H00A", book = "I004", mentor = "h01L", minLevel = 10, skills = {"A009", "A008", "A00Q"}},
+	{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h0T1", minLevel = 40,
+		skills = {"A0U1", "A0N1", "A0N2", "A0N3"}, inherits = {A0U1 = "A008"}, granted = {"A0U1", "A0N1"}},
+	{id = "paladin", tier = 2, from = {"H00A"}, to = "H00P", mentor = "h0T2", minLevel = 40,
+		skills = {"A00Q", "A0P1", "A0P2", "A0P3"}, granted = {"A00Q", "A0P1"}},
+})
+local productionList, productionBase = Professions.list, Professions.baseList
+Professions.install(fixture, productionBase)
+SkillBooks.install({
+	{item = "I02Y", tier = 2, skillTier = 1}, {item = "I035", tier = 3, skillTier = 1},
+	{item = "I037", tier = 4, skillTier = 1}, {item = "I038", tier = 5, skillTier = 1},
+	{item = "I0B1", tier = 1, skillTier = 2}, {item = "I0B2", tier = 2, skillTier = 2},
+})
+local defender, paladin = fixture[2], fixture[3]
+local function noLevels(id) return 0 end
+assert(codes(SkillBooks.candidates(defender, 1, levels({A0U1 = 2, A0N1 = 1}), noLevels, 2)) == "A0N2,A0N3", "Book I: unlearned tier-2 skills, no level count needed")
+assert(codes(SkillBooks.candidates(defender, 2, levels({A0U1 = 1, A0N1 = 1, A0N2 = 1}), maxOf, 2)) == "A0U1,A0N1,A0N2", "Book II: tier-2 skills at 1, the upgrade too")
+assert(codes(SkillBooks.candidates(paladin, 2, levels({A00Q = 1, A0P1 = 1}), maxOf, 1)) == "A00Q", "tier-1 book: only the kept skill")
+assert(codes(SkillBooks.candidates(paladin, 2, levels({A00Q = 1, A0P1 = 1}), maxOf, 2)) == "A0P1", "tier-2 book never touches the kept skill")
+assert(codes(SkillBooks.candidates(paladin, 1, levels({A00Q = 3, A0P1 = 1}), maxOf, 1)) == "", "tier-1 skills are never learned from 0")
+assert(codes(SkillBooks.candidates(warlock, 2, levels({A01I = 1, A01J = 1, A01K = 1}), maxOf, 2)) == "", "a tier-2 book on a tier-1 hero: none")
+
+local green = {id = 3}
+local defenderHero = hero(green, "H00M", {A0U1 = 2, A0N1 = 1})
+udg_HeroPlayer[3] = defenderHero
+use(defenderHero, {code = "I0B1", charges = 1})
+state = SkillBooks.pending(green)
+assert(state ~= nil and state.tier == 1 and state.dialog.message == "Select skill to learn", "Book I dialog")
+assert(#state.skills == 2 and state.dialog.buttons[1].text == "A0N2" and state.dialog.buttons[3].text == "TRIGSTR_5632", "two unlearned skills plus Cancel")
+assert(SkillBooks.click(green, state.buttons[2]).code == "A0N3", "learns A0N3")
+assert(defenderHero.abilities.A0N3 == 1 and defenderHero.abilities.A0N2 == nil, "A0N3 added at level 1, A0N2 still unlearned")
+use(defenderHero, {code = "I0B2", charges = 1})
+state = SkillBooks.pending(green)
+assert(state.tier == 2 and codes(state.skills) == "A0N1,A0N3", "Book II: the level 1 tier-2 skills")
+assert(SkillBooks.click(green, state.buttons[1]).code == "A0N1" and defenderHero.abilities.A0N1 == 2, "Book II raises 1 -> 2")
+before = #messages
+use(defenderHero, {code = "I02Y", charges = 1})
+assert(SkillBooks.pending(green) == nil and messages[#messages].text == "TRIGSTR_5635", "a tier-1 book finds nothing on a Defender")
+runTimers()
+assert(defenderHero.items[#defenderHero.items].code == "I02Y", "refunded")
+
+Professions.install(productionList, productionBase)
 print("SKILL_BOOKS_OK")

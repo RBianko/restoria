@@ -1,16 +1,6 @@
 do
 	local BACKSTAB_WINDOW = 3.00
-	local scratch = nil
-	local clock = nil
 	local backstabs = {}
-
-	local function now()
-		if clock == nil then
-			clock = CreateTimer()
-			TimerStart(clock, 1000000.00, false, nil)
-		end
-		return TimerGetElapsed(clock)
-	end
 
 	local function kindOf(row)
 		return row.damage == "physical" and Damage.PHYSICAL or Damage.ELEMENTAL
@@ -35,42 +25,6 @@ do
 	local function areaOf(caster, row, level, fallback)
 		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
 		return radius > 0 and radius or fallback
-	end
-
-	local function distance2(a, x, y)
-		local dx, dy = GetUnitX(a) - x, GetUnitY(a) - y
-		return dx * dx + dy * dy
-	end
-
-	-- Enumeration order is the same on every client, and so is a stable sort of it by distance.
-	local function unitsNear(x, y, radius, keep)
-		if scratch == nil then
-			scratch = CreateGroup()
-		end
-		local list = {}
-		GroupEnumUnitsInRange(scratch, x, y, radius, nil)
-		ForGroup(scratch, function()
-			local u = GetEnumUnit()
-			if keep(u) then
-				list[#list + 1] = {unit = u, d = distance2(u, x, y), n = #list}
-			end
-		end)
-		GroupClear(scratch)
-		table.sort(list, function(a, b)
-			if a.d ~= b.d then
-				return a.d < b.d
-			end
-			return a.n < b.n
-		end)
-		return list
-	end
-
-	local function aoeTarget(caster)
-		local owner = GetOwningPlayer(caster)
-		return function(u)
-			return UnitAlive(u) and IsUnitEnemy(u, owner) and not IsUnitHidden(u)
-				and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE)
-		end
 	end
 
 	local SHAPES = {}
@@ -99,7 +53,7 @@ do
 	function SHAPES.aoe(row, caster, target, level)
 		local amount = SkillScaling.amount(caster, row, level)
 		local kind = kindOf(row)
-		local list = unitsNear(GetUnitX(caster), GetUnitY(caster), areaOf(caster, row, level, 250.00), aoeTarget(caster))
+		local list = Targets.near(GetUnitX(caster), GetUnitY(caster), areaOf(caster, row, level, 250.00), Targets.enemiesOf(caster))
 		local count = row.maxTargets and math.min(#list, row.maxTargets[level]) or #list
 		for i = 1, count do
 			Damage.deal(caster, list[i].unit, amount, kind)
@@ -149,7 +103,7 @@ do
 		for i = 1, row.targets do
 			Heal.apply(caster, current, shares[i])
 			healed[current] = true
-			local bounce = unitsNear(GetUnitX(current), GetUnitY(current), radius, function(u)
+			local bounce = Targets.near(GetUnitX(current), GetUnitY(current), radius, function(u)
 				return not healed[u] and UnitAlive(u) and not IsUnitEnemy(u, owner) and not IsUnitHidden(u)
 					and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
 					and GetUnitState(u, UNIT_STATE_LIFE) < GetUnitState(u, UNIT_STATE_MAX_LIFE)
@@ -167,7 +121,7 @@ do
 		local row = SkillScaling.row("A05T")
 		local level = GetUnitAbilityLevel(attacker, row.id)
 		if level > 0 and GetUnitAbilityLevel(attacker, FourCC("BOwk")) > 0 then
-			backstabs[attacker] = {target = target, level = level, at = now()}
+			backstabs[attacker] = {target = target, level = level, at = Clock.now()}
 		end
 	end
 
@@ -177,7 +131,7 @@ do
 			return
 		end
 		backstabs[event.source] = nil
-		if now() - pending.at <= BACKSTAB_WINDOW then
+		if Clock.now() - pending.at <= BACKSTAB_WINDOW then
 			local row = SkillScaling.row("A05T")
 			Damage.deal(event.source, event.target, SkillScaling.amount(event.source, row, pending.level), kindOf(row))
 		end

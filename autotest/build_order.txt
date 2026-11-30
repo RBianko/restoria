@@ -7,6 +7,7 @@ tests/gallery.lua
 tests/core_events.lua
 tests/damage.lua
 tests/engine_facts.lua
+tests/skill_helpers.lua
 tests/items.lua
 tests/craft.lua
 tests/drops.lua
@@ -17,6 +18,7 @@ tests/professions.lua
 tests/balance.lua
 tests/difficulty.lua
 tests/skill_books.lua
+tests/tier2.lua
 tests/save_load.lua
 tests/bosses.lua
 

@@ -205,18 +205,17 @@ do
 		return maxLevels[abilityId] or 0
 	end
 
-	-- Profession skills are granted at level 1 first; base skills are learned with the hero's skill points.
+	-- Base skills are learned with the hero's skill points; a profession skill saved at 0 stays unlearned.
 	local function restoreSkills(hero, levels)
 		Professions.grantSkills(hero)
 		local skills, learned = Professions.savedSkills(GetUnitTypeId(hero))
+		if not learned then
+			Professions.applyLevels(hero, levels)
+			return
+		end
 		for i = 1, #levels do
-			local id, level = skills[i].id, levels[i]
-			if learned then
-				for _ = 1, level do
-					SelectHeroSkill(hero, id)
-				end
-			elseif level > 0 and GetUnitAbilityLevel(hero, id) > 0 then
-				SetUnitAbilityLevel(hero, id, level)
+			for _ = 1, levels[i] do
+				SelectHeroSkill(hero, skills[i].id)
 			end
 		end
 	end

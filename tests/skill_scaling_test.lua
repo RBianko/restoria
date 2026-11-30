@@ -86,4 +86,43 @@ check(near(HeroPassives.blocked(100, 13.5, 3), 86.5), "block subtracts")
 check(near(HeroPassives.blocked(10, 13.5, 3), 3), "never below the minimum")
 check(near(HeroPassives.blocked(2, 13.5, 3), 2), "hits under the minimum stay")
 
+local function list(t) return table.concat(t, ",") end
+check(list(SkillScaling.curveFlat(95)) == "95,105,120,130,140", "flat +12 % of L1 per level, round 5: " .. list(SkillScaling.curveFlat(95)))
+check(list(SkillScaling.curveFlat(125)) == "125,140,155,170,185", "Holy Shock heal flat: " .. list(SkillScaling.curveFlat(125)))
+check(list(SkillScaling.curveK(1.75, "INT")) == "1.75,1.8,1.85,1.9,1.95", "k >= 0.5: +0.05 per level")
+check(list(SkillScaling.curveK(0.08, "INT")) == "0.08,0.09,0.1,0.11,0.12", "k < 0.5: +0.01 per level")
+check(list(SkillScaling.curveK(3.5, "ARMOR")) == "3.5,3.5,3.5,3.5,3.5", "armor k stays flat")
+check(list(SkillScaling.curveK(0.95, "ATK")) == "0.95,0.95,0.95,0.95,0.95", "ATK k stays flat")
+check(list(SkillScaling.linear(20, 25)) == "20,25,30,35,40", "percentages keep the L1 -> L2 step")
+
+local fixtures = {
+	{code = "A0D1", kind = "damage", stat = "ATK", damage = "physical", flat = 145, k = 0.95,
+		second = {kind = "heal", stat = "STR", flat = 40, k = 0.4}},
+	{code = "A0D2", kind = "damage", stat = "ARMOR", damage = "physical", flat = 160, k = 3.5},
+	{code = "A0D3", kind = "damage", stat = "AGI", damage = "physical", flat = 170, k = 1.0, terms = {{stat = "ATK", k = 0.5}}},
+	{code = "A0D4", kind = "damage", stat = "STR", flat = 95, k = 0.8, second = {kind = "heal", stat = "INT", flat = 125, k = 1.75}},
+}
+local compiled = SkillScaling.compile(fixtures)
+check(list(compiled.A0D1.flat) == "145,160,180,195,215" and list(compiled.A0D1.k) == "0.95,0.95,0.95,0.95,0.95", "ATK row expanded")
+check(list(compiled.A0D1.second.flat) == "40,45,50,55,60" and list(compiled.A0D1.second.k) == "0.4,0.41,0.42,0.43,0.44", "second set expanded")
+check(compiled.A0D4.flat[2] == 105 and near(compiled.A0D4.k[2], 0.85) and compiled.A0D4.second.flat[2] == 140 and near(compiled.A0D4.second.k[2], 1.8), "Holy Shock L2 as in the design table")
+check(compiled.A0D2.flat[2] == 180 and compiled.A0D2.k[2] == 3.5, "Shield Charge L2 as in the design table")
+function Stats.attackDamage(u) return u.atk end
+function BlzGetUnitArmor(u) return u.armor end
+local fallen = {str = 100, agi = 10, int = 20, atk = 150, armor = 45, spellPower = 0.10}
+check(near(SkillScaling.amount(fallen, compiled.A0D1, 1), (145 + 0.95 * 150) * 1.10), "ATK stat source with spell power")
+check(near(SkillScaling.amount(fallen, compiled.A0D1, 1, "second"), 40 + 0.4 * 100), "second set: heal from STR, no spell power")
+check(near(SkillScaling.amount(fallen, compiled.A0D2, 2), (180 + 3.5 * 45) * 1.10), "ARMOR stat source")
+check(near(SkillScaling.amount(fallen, compiled.A0D3, 1), (170 + 1.0 * 10 + 0.5 * 150) * 1.10), "extra stat term")
+local function compileError(rows)
+	local ok, err = pcall(SkillScaling.compile, rows)
+	check(not ok, "compile should fail")
+	return err
+end
+check(compileError({{code = "A0E1", kind = "damage", stat = "LUCK", flat = 1, k = 1}}):find("unknown stat"), "unknown stat")
+check(compileError({{code = "A0E1", kind = "damage", stat = "INT", flat = {1, 2}, k = 1}}):find("5 levels"), "short level list")
+check(compileError({{code = "A0E1", kind = "damage", stat = "INT", flat = 1, k = 1, second = {kind = "mana", stat = "INT", flat = 1, k = 1}}}):find("kind"), "second set kind")
+check(compileError({{code = "A0E1", kind = "damage", stat = "INT", flat = 1, k = 1, terms = {{stat = "HP", k = 1}}}}):find("unknown stat"), "term stat")
+check(compileError({{code = "A0E1", kind = "damage", stat = "INT", flat = 1, k = 1}, {code = "A0E1", kind = "damage", stat = "INT", flat = 1, k = 1}}):find("twice"), "duplicate")
+
 print("SKILL_SCALING_OK")
