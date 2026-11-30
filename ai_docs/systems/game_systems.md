@@ -172,15 +172,15 @@ validated at load (one buff per piece count, an item in one set only, unique too
 ## Save / Load (`save_load/`)
 
 Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/save_codec_test.lua`, `tests/save_load_test.lua`
-(v1 and v2 literal codes, round trips per hero kind, rejections), `autotest/tests/save_load.lua` and `save_load` in `gameplay.lua`.
+(v1 and v2 literal codes, round trips per hero kind, rejections, a tier-2 fixture row with unlearned skills), `autotest/tests/save_load.lua` and `save_load` in `gameplay.lua`.
 
 - `codec.lua` (`SaveCodec.encode(values, owner)` / `SaveCodec.decode(code, owner)`): pure Lua. A list of non-negative integers becomes a code over a 56-char alphabet without look-alikes (`l I O 0 1`). Each number is variable length: lower-half digits end a number, upper-half digits continue it. Six check digits hold a 32-bit FNV-1a checksum of the payload seeded with the player name (all arithmetic masked to 32 bits), then every digit is shifted by an LCG keystream seeded from the name. Codes are grouped by 4 with `-`; spaces and `-` are ignored on input. Decoding never loops unbounded and rejects foreign characters, codes over 400 chars, wrong checksums and dangling continuation digits.
 - `save_load.lua` (`InitSaveLoad`, called from `main/trigger_init.lua`): `-save` / `-load <code>` for players 1–7.
 - Format version 2 (block 9), in order: `2`, hero number, hero level, hero total XP, gold, skill count `n`, `n` skill levels, then 6 hero slots and 3 pet bags × 7 slots; each slot is `0` (empty) or `item number, charges`. Hero and item numbers are positions in `HERO_TYPES` / `ITEM_TYPES`: append new entries at the end, never reorder. Bump `FORMAT_VERSION` when the layout changes.
-- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned or still locked).
+- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned: a tier-2 skill before its Tier-2 Book I, a base skill not bought). A tier-2 hero type must be appended to `HERO_TYPES` before its row goes live.
 - Save binds every saved item to the saving player (`Items.bind`, see Equipment) and writes the code to `RestoriaORPG\<name>  <hero> (<level>).txt` for that player only.
 - Load validates (`SaveLoad.parse(values, maxLevelOf)`, before anything is removed): level 1–125, gold ≤ 1,000,000, charges ≤ 1000, known hero/item numbers, exact length; `n` at most the hero's list (a shorter list, from before skills were appended, leaves the rest at defaults); every level at most the ability's level count; a base skill at level `k` needs hero level `1 + 2 (k - 1)` (gameplay constant level skip, no base skill overrides it) and the base levels together at most the hero level (one skill point per level). Failures print `Load failed: invalid code` / `invalid skill levels` / `code from another map version`. Level counts come from `ABILITY_IF_LEVELS`, measured once in `InitSaveLoad` on a dummy `h01T` (unlearned skills are on no unit).
-- Then it removes the player's units and the ground items bound to them, creates the hero at `LoadingAreaRed*` and levels it one level at a time (so level-up triggers fire) before restoring XP, restores skills (`Professions.grantSkills`, then `SetUnitAbilityLevel` for granted profession skills; `SelectHeroSkill` repeated for base skills, so unspent skill points stay right), creates the pet `U002` at hero level + 5 with 2 bags and orders it to follow, sets gold, drops the saved items, bound to the player, at the hero and pet spots, and calls `Items.refresh(hero)`.
+- Then it removes the player's units and the ground items bound to them, creates the hero at `LoadingAreaRed*` and levels it one level at a time (so level-up triggers fire) before restoring XP, restores skills (`Professions.grantSkills` for the granted ones at 1, then `Professions.applyLevels`: each saved level above 0 is added if missing and set, a 0 stays unlearned; `SelectHeroSkill` repeated for base skills, so unspent skill points stay right), creates the pet `U002` at hero level + 5 with 2 bags and orders it to follow, sets gold, drops the saved items, bound to the player, at the hero and pet spots, and calls `Items.refresh(hero)`.
 - Version 1 codes (no skill count or levels) still load: profession skills at their defaults via `grantSkills`, base skills unlearned with all points free.
 - Not saved: stats from tomes, quest progress.
 
@@ -310,20 +310,25 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town po
 
 Owner rule: profession skills grow only through books (one book per tier, the player picks the skill), up to level 5;
 every profession skill has 5 data levels (numbers in the owner's Claude Docs project page (https://claude.ai/artifact/1FVkXFUCaBWyuMiEZCENJb), tab "Скиллы по уровням").
-- `BOOKS` rows `{item, tier}`: `I02Y` tier 2, `I035` tier 3, `I037` tier 4, `I038` tier 5 (required hero level 15 / 20 /
+- `BOOKS` rows `{item, tier, skillTier}` (validated by `SkillBooks.compile`, made live by `SkillBooks.install(rows)`, production rows in `SkillBooks.ROWS`): `I02Y` tier 2, `I035` tier 3, `I037` tier 4, `I038` tier 5, all `skillTier = 1` (required hero level 15 / 20 /
   25 / 30 = the item's hit points, checked by `Items` on pickup; gold 500 / 750 / 1000 / 1250). A book of tier n raises one
   profession skill from level n - 1 to n. All four are in save/load `ITEM_TYPES` (appended 2026-11-29).
 - Vendors: `n018` Dormat Spellbooks Vendor in the start town (-1984, 2688) sells `I02Y`, `I035` (its list also names
   `I036`, which does not exist); `n01B` Frozen Valley Spellbooks Vendor (copy of `n018`, neutral passive, (-18240, -9344),
   east of the town teleport) sells `I02Y`, `I035`, `I037`, `I038`. Boss drops of books are planned, not done.
-- On `EVENT_PLAYER_UNIT_USE_ITEM` with a book: candidates = the using hero's `Professions.of(type).skills` (row order) whose
-  current level is `tier - 1` and whose ability has at least `tier` levels (`SkillBooks.maxLevel`: `ABILITY_IF_LEVELS` of the
+- Tier 2 (no item types yet, so no rows; tested on fixtures): *Tier-2 Book I* `{tier = 1, skillTier = 2}` learns a tier-2 skill
+  the hero lacks (`UnitAddAbility`, dialog "Select skill to learn"), *Tier-2 Book II* `{tier = 2, skillTier = 2}` raises one 1 → 2.
+  A skill's tier comes from its profession row (a kept tier-1 skill stays tier 1), so tier-1 books never touch tier-2
+  skills and tier-2 books never touch kept ones. Both item types must also go into `ITEM_TYPES` (save/load).
+- On `EVENT_PLAYER_UNIT_USE_ITEM` with a book: candidates = the using hero's `Professions.of(type).skills` (row order) of the
+  book's `skillTier` whose current level is `tier - 1` and whose ability has at least `tier` levels (not checked for tier 1:
+  an unlearned skill is on no unit) (`SkillBooks.maxLevel`: `ABILITY_IF_LEVELS` of the
   unit's ability). Not a profession hero (base heroes, pets) → `TRIGSTR_5634` "Only profession heroes can use this Spellbook."; no candidate
   → `TRIGSTR_5635`; both refund the book, no dialog.
 - Otherwise the player's own dialog (one `DialogCreate` per player, made on first use, with its own click trigger) lists the
   candidates plus Cancel; state lives in `pending[player]` (`SkillBooks.pending(player)`). Another book used while a dialog is
   open refunds the first one.
-- Click (`SkillBooks.click(player, button)`): a candidate button sets that skill to `tier` on the hero that used the book only
+- Click (`SkillBooks.click(player, button)`): a candidate button sets that skill to `tier` (tier 1 adds it) on the hero that used the book only
   (re-checked: the hero still exists and the skill is still at `tier - 1`), with an effect and a chat line. Cancel, an unknown
   button or a failed re-check refunds the book. No fallback skill.
 - Refund: the used charge goes back onto the same item when charges remained; otherwise a new book with 1 charge, bound to the
@@ -333,7 +338,7 @@ every profession skill has 5 data levels (numbers in the owner's Claude Docs pro
 - Save v2 stores the book levels (see Save / Load); `SkillBooks.maxLevel` also measures level counts for load validation.
 - Tech `R000` (same file): on hero level-up (not pets) its level follows the hero level. Object data still requires it on A049
   (Elfie) and A02D; the profession skills A012/A01R/A00V/A017 lost their `R000` requirement (2026-11-29).
-- Tests: `tests/skill_books_test.lua`, `autotest/tests/skill_books.lua`. Dialog clicks cannot be faked by natives, so the
+- Tests: `tests/skill_books_test.lua` (also tier-2 fixture books), `autotest/tests/skill_books.lua`, `tier2_book_learn_fixture` (`autotest/tests/tier2.lua`). Dialog clicks cannot be faked by natives, so the
   autotests pass the real buttons of the shown dialog to `SkillBooks.click` (the click trigger itself is untested).
   `IssueNeutralImmediateOrderById` purchases are rejected at both vendors, so `skill_books_frozen_valley_shop` checks the
   vendor's type, owner, name and place but not its sell list (that is object data, `objedit get map/war3map.w3u n01B usei`).
