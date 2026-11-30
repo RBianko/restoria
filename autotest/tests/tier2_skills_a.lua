@@ -361,6 +361,142 @@ do
 		end)
 	end)
 
+	-- Overlord
+	local function lifeLost(u)
+		return BlzGetUnitMaxHP(u) - GetWidgetLife(u)
+	end
+
+	AT_Test("balance_skill_A2O1_soul_siphon", function()
+		local row = SkillScaling.row("A2O1")
+		for level = 1, 2 do
+			withHero("H003", 45, function(hero)
+				sturdy(hero)
+				SetWidgetLife(hero, 50000)
+				learn(hero, "A2O1", level)
+				local enemy = dummy(AGGRO, 400)
+				local total = SkillScaling.amount(hero, row, level)
+				local since, healSince = #events, #heals
+				castTarget(hero, "A2O1", "drain", enemy)
+				AT_Wait(4.8)
+				local got, healed = hits(since, hero, enemy), healsTo(healSince, hero, hero)
+				AT_Log("INFO A2O1 level " .. level .. ": " .. string.format("%.1f", sum(got)) .. " in " .. #got .. ", life lost "
+					.. string.format("%.1f", lifeLost(enemy)) .. ", heals " .. #healed .. ", formula " .. string.format("%.1f", total))
+				AT_Equal(#got, 8, "eight ticks in a full channel")
+				AT_Check(near(sum(got), total), "Soul Siphon total " .. sum(got))
+				AT_Check(near(lifeLost(enemy), sum(got), 1.0), "no stock drain on top: life lost " .. lifeLost(enemy))
+				AT_Equal(got[1].kind, Damage.ELEMENTAL, "elemental")
+				AT_Equal(#healed, 8, "a self-heal per tick")
+				AT_Check(near(healed[1].amount, total / 8 * 0.4), "self-heal 40 % of a tick: " .. healed[1].amount)
+				since = #events
+				castTarget(hero, "A2O1", "drain", enemy)
+				AT_Wait(1.2)
+				IssueImmediateOrder(hero, "stop")
+				AT_Wait(2.0)
+				local stopped = #hits(since, hero, enemy)
+				AT_Log("INFO A2O1 stopped after 1.2 s: " .. stopped .. " ticks")
+				AT_Check(stopped >= 1 and stopped <= 3, "a stopped channel stops ticking: " .. stopped)
+			end)
+		end
+	end)
+
+	AT_Test("tier2_overlord_siphon_breaks_at_range", function()
+		withHero("H003", 45, function(hero)
+			sturdy(hero)
+			learn(hero, "A2O1", 1)
+			local enemy = dummy(AGGRO, 400)
+			local since = #events
+			castTarget(hero, "A2O1", "drain", enemy)
+			AT_Wait(1.2)
+			SetUnitPosition(enemy, GetUnitX(hero) + 950, GetUnitY(hero))
+			AT_Wait(2.5)
+			local count = #hits(since, hero, enemy)
+			AT_Log("INFO A2O1 target moved to 950: " .. count .. " ticks, order " .. GetUnitCurrentOrder(hero))
+			AT_Check(count >= 1 and count <= 3, "ticks stop beyond 800: " .. count)
+		end)
+	end)
+
+	AT_Test("balance_skill_A2O2_hex_of_decay", function()
+		local row = SkillScaling.row("A2O2")
+		withHero("H003", 45, function(hero)
+			sturdy(hero)
+			learn(hero, "A2O2", 2)
+			local enemy = dummy(AGGRO, 400)
+			local total = SkillScaling.amount(hero, row, 2)
+			local since = #events
+			castTarget(hero, "A2O2", "shadowstrike", enemy)
+			AT_Wait(12.8)
+			local got = hits(since, hero, enemy)
+			AT_Log("INFO A2O2 level 2: " .. string.format("%.1f", sum(got)) .. " in " .. #got .. ", life lost " .. string.format("%.1f", lifeLost(enemy)) .. ", formula " .. string.format("%.1f", total))
+			AT_Equal(#got, 12, "twelve ticks")
+			AT_Check(near(sum(got), total), "Hex total " .. sum(got))
+			AT_Check(near(lifeLost(enemy), sum(got), 1.0), "no stock Shadow Strike damage on top")
+			AT_Equal(got[1].kind, Damage.ELEMENTAL, "elemental")
+		end)
+	end)
+
+	AT_Test("tier2_overlord_hex_jumps", function()
+		local row = SkillScaling.row("A2O2")
+		withHero("H003", 45, function(hero)
+			sturdy(hero)
+			learn(hero, "A2O2", 1)
+			local first = dummy(AGGRO, 400)
+			local second = dummy(AGGRO, 400, 250)
+			local far = dummy(AGGRO, 400, -700)
+			local perTick = SkillScaling.amount(hero, row, 1) / 12
+			local since = #events
+			castTarget(hero, "A2O2", "shadowstrike", first)
+			AT_Wait(4.5)
+			local before = #hits(since, hero, first)
+			KillUnit(first)
+			AT_Wait(8.6)
+			local moved = hits(since, hero, second)
+			AT_Log("INFO A2O2 jump: " .. before .. " ticks on the first, " .. #moved .. " on the second, " .. #hits(since, hero, far) .. " on the far one")
+			AT_Equal(before + #moved, 12, "the jumped hex keeps the remaining ticks")
+			AT_Check(#moved >= 7, "the second enemy takes the rest")
+			AT_Check(near(moved[1].amount, perTick), "same tick size after the jump")
+			AT_Equal(#hits(since, hero, far), 0, "the far enemy is untouched")
+			local lonely = dummy(AGGRO, 400, 0)
+			since = #events
+			castTarget(hero, "A2O2", "shadowstrike", lonely)
+			AT_Wait(2.5)
+			KillUnit(lonely)
+			KillUnit(second)
+			AT_Wait(2.0)
+			AT_Equal(Overlord.hexOf(far, hero), nil, "no enemy within 450: the hex ends")
+		end)
+	end)
+
+	AT_Test("balance_skill_A2O3_dread_radiance", function()
+		local row = SkillScaling.row("A2O3")
+		for level = 1, 2 do
+			withHero("H003", 45, function(hero)
+				learn(hero, "A2O3", level)
+				local near1, near2 = dummy(AGGRO, 250), dummy(AGGRO, 0, 250)
+				local outside = dummy(AGGRO, -400)
+				local since = #events
+				AT_Wait(3.3)
+				local a, b = hits(since, hero, near1), hits(since, hero, near2)
+				local expected = SkillScaling.amount(hero, row, level)
+				AT_Log("INFO A2O3 level " .. level .. ": " .. #a .. " and " .. #b .. " ticks of " .. string.format("%.1f", a[1] and a[1].amount or -1) .. ", formula " .. string.format("%.1f", expected))
+				AT_Check(#a >= 3 and #a <= 4 and #b >= 3 and #b <= 4, "a tick per second")
+				AT_Check(near(a[1].amount, expected), "Dread Radiance tick " .. (a[1] and a[1].amount or -1))
+				AT_Equal(a[1].kind, Damage.ELEMENTAL, "elemental")
+				AT_Equal(#hits(since, hero, outside), 0, "an enemy at 400 is outside")
+			end)
+		end
+	end)
+
+	AT_Test("tier2_overlord_object_data", function()
+		withHero("H003", 45, function(hero)
+			for level = 1, 5 do
+				for i = 1, 5 do
+					AT_Check(near(field(hero, "A2O2", "Esh" .. i, level), 0, 0.001), "Hex stock Esh" .. i .. " 0 at " .. level)
+				end
+				AT_Check(near(field(hero, "A2O3", "Eev1", level), 0, 0.001), "Dread Radiance evasion 0 at " .. level)
+			end
+		end)
+	end)
+
 	AT_Test("tier2_fallen_object_data", function()
 		withHero("H000", 45, function(hero)
 			AT_Equal(GetHeroStr(hero, false) > GetHeroAgi(hero, false), true, "Fallen is a STR hero")

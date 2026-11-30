@@ -234,6 +234,7 @@ branches' new `A0xx` objects cannot collide).
 | defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-1170, 2115) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | A2D1, A2D2 | U A2D1 ← A008 |
 | fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-445, 720) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest | A2F1, A2F2 | U A2F1 ← A009 |
 | paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (710, 1425) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | A00Q, A2L1 | K A00Q |
+| overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (505, 4110) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | A01I, A2O1 | K A01I |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -304,6 +305,15 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   heals that hero `30 + 0.5 x INT` / `35 + 0.55 x INT` (the Paladin's INT and heal power); the Paladin's own attacks
   never use his brand. Its `Istr`/`Iint` get +4 / 5 % of base STR and INT through `HeroPassives` (rows keyed by code and
   field now). CD 6 / 12, mana 45, 50 / 55, 60.
+- **Overlord** (`heroes/spells/overlord.lua`, `Overlord`): A2O1 Soul Siphon (`ANdr` Life Drain, order `drain`, range 600,
+  Ndr1/2/4/5 0, duration 4.25 s so the 8th tick lands inside the channel): `Channel.track` ticks every 0.5 s while the
+  order holds, 8 ticks of `(285 + 2.35 x INT) / 8` / `(320 + 2.4 x INT) / 8` elemental, each healing the Overlord 40 %
+  of the tick; a target beyond 800 ends it (the Overlord is ordered to stop). A2O2 Hex of Decay (`AEsh` copied from A01M,
+  stock damage 0, buff `B2O1`, 12 s): 12 ticks of `(275 + 2.3 x INT) / 12` / `(310 + 2.35 x INT) / 12` elemental; when the
+  target dies the hex moves with its remaining ticks to the nearest enemy within 450 that has none of this Overlord's
+  hexes, else it ends; a recast on the same target restarts it. A2O3 Dread Radiance (passive icon, `AEev` 0 %): every
+  1 s each player hero with it deals `10 + 0.08 x INT` / `11 + 0.09 x INT` elemental to every enemy within 300 / 325.
+  CD 12 / 10, mana 80, 90 / 60, 70.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

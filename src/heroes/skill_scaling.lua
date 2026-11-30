@@ -40,6 +40,9 @@ do
 		{code = "A2L2", tier = 2, kind = "damage", shape = "seal", stat = "STR", flat = 125, k = 1.05, duration = 6, ticks = 6,
 			second = {kind = "heal", stat = "INT", flat = 190, k = 2.60}},
 		{code = "A2L3", tier = 2, kind = "heal", shape = "brand", stat = "INT", flat = {30, 35, 40, 45, 50}, k = {0.50, 0.55, 0.60, 0.65, 0.70}},
+		{code = "A2O1", tier = 2, kind = "damage", shape = "siphon", stat = "INT", flat = 285, k = 2.35},
+		{code = "A2O2", tier = 2, kind = "damage", shape = "hex", stat = "INT", flat = 275, k = 2.30, duration = 12, ticks = 12},
+		{code = "A2O3", tier = 2, kind = "damage", shape = "radiance", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}

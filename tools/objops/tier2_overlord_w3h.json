@@ -1,0 +1,39 @@
+[
+ {
+  "op": "new",
+  "obj": "B2O1",
+  "base": "BEsh"
+ },
+ {
+  "op": "set",
+  "obj": "B2O1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Hex of Decay"
+ },
+ {
+  "op": "set",
+  "obj": "B2O1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Hex of Decay"
+ },
+ {
+  "op": "set",
+  "obj": "B2O1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Takes damage over time; the hex jumps when the unit dies."
+ },
+ {
+  "op": "set",
+  "obj": "B2O1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDeathAndDecay.blp"
+ }
+]

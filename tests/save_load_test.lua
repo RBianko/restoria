@@ -32,6 +32,7 @@ local MAX_LEVELS = {
 	A005 = 5, A006 = 5, A02Z = 5, A02U = 5, A000 = 5, A001 = 5, A01S = 5, A003 = 5,
 	A2R1 = 5, A2R2 = 5, A2R3 = 5, A2S1 = 5, A2S2 = 5, A2S3 = 5, A2S4 = 5, A2P1 = 5, A2P2 = 5, A2P3 = 5, A2D1 = 5, A2D2 = 5, A2D3 = 5, A2D4 = 5,
 	A2F1 = 5, A2F2 = 5, A2F3 = 5, A2F4 = 5, A2L1 = 5, A2L2 = 5, A2L3 = 5,
+	A2O1 = 5, A2O2 = 5, A2O3 = 5,
 }
 local units, items = {}, {}
 function CreateUnit(p, id, x, y) local u = handle("unit", {owner = p, type = id, level = 1, xp = 0, slots = {}, abilities = {}}); units[#units + 1] = u; return u end
@@ -325,6 +326,7 @@ local LIVE_TIER2 = {
 	{hero = "H00M", number = 19, skills = {"A2D1", "A2D2", "A2D3", "A2D4"}},
 	{hero = "H000", number = 20, skills = {"A2F1", "A2F2", "A2F3", "A2F4"}},
 	{hero = "H00P", number = 21, skills = {"A00Q", "A2L1", "A2L2", "A2L3"}},
+	{hero = "H003", number = 22, skills = {"A01I", "A2O1", "A2O2", "A2O3"}},
 }
 for _, t in ipairs(LIVE_TIER2) do
 	for _, c in ipairs(t.skills) do MAX_LEVELS[c] = MAX_LEVELS[c] or 5 end

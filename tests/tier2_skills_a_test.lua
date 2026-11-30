@@ -52,4 +52,12 @@ check(HeroPassives.brandBonus(1, 50) == 2 and HeroPassives.brandBonus(2, 50) == 
 check(registered.A2L1 and registered.A2L2, "Paladin spells registered")
 check(#after == 2, "Brand of Light listens after damage")
 
+-- Overlord: Soul Siphon in 8 ticks, Hex of Decay in 12, Dread Radiance range grows by 25.
+unitEvents = 0
+dofile(root .. "/src/heroes/spells/overlord.lua")
+check(near(Overlord.siphonTick(800), 100), "Soul Siphon: total / 8 per tick")
+check(SkillScaling.row("A2O2").ticks == 12 and SkillScaling.row("A2O2").duration == 12, "Hex of Decay: 12 ticks over 12 s")
+check(Overlord.radianceRange(1) == 300 and Overlord.radianceRange(2) == 325, "Dread Radiance range 300 / 325")
+check(registered.A2O1 and registered.A2O2 and unitEvents == 1, "Overlord spells registered, one death listener for the hex jump")
+
 print("TIER2_SKILLS_A_OK")

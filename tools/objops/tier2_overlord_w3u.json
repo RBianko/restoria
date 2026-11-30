@@ -1,0 +1,32 @@
+[
+ {
+  "op": "new",
+  "obj": "h2M7",
+  "base": "hfoo",
+  "like": "h2M4"
+ },
+ {
+  "op": "set",
+  "obj": "h2M7",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Mentor of the |cffffcc00Overlords|r"
+ },
+ {
+  "op": "set",
+  "obj": "h2M7",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "units\\undead\\Necromancer\\Necromancer.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "h2M7",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNNecromancer.blp"
+ }
+]
