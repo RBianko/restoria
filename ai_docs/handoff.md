@@ -8,7 +8,7 @@ Last updated 2026-11-30, Windows session. Read this first (start at "Next sessio
 
 Why: the owner edits terrain, placement and object data in World Editor (next: he moves The Deadly Way zone to the area around Grif's new spot). With World Editor's output as the canonical `map/`, an owner save comes back as exactly his edits.
 
-State: branch `we-formats` (from `alfa-bosses` `f640d6a`), not merged, nothing pushed. Full in-game suite on it: 444/446, no Lua errors; the two failures were test faults, fixed and rerun green with all twelve \grif_*\ tests (Grif at its new spot): \great_eastern_gate_placed_once\ asserted life > 0 (the gate has 0 max life on the old branch too), \dw_placed_counts\ still looked for Grif inside the island rect.
+State: branch `we-formats` (from `alfa-bosses` `f640d6a`), not merged, nothing pushed. Full in-game suite on it: 444/446, no Lua errors; the two failures were test faults, fixed and rerun green with all twelve `grif_*` tests (Grif at its new spot): `great_eastern_gate_placed_once` asserted life > 0 (the gate has 0 max life on the old branch too), `dw_placed_counts` still looked for Grif inside the island rect.
 
 Done (2026-11-30):
 - Checks: two World Editor saves in a row are byte-identical; World Editor opens only archives; the game does not load a map folder through `-loadfile` (main menu), so `tools/mpq.py` packs archives (World Editor and the game both open them; boot autotest on it).
