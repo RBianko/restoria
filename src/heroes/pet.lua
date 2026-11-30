@@ -107,7 +107,7 @@ function Trig_PetAfraidAttackConditions()
 end
 
 function Trig_PetAfraidAttackActions()
-	petRunAway(GetOwningPlayer(GetAttackedUnitBJ()), "TRIGSTR_4413")
+	petRunAway(GetOwningPlayer(GetAttackedUnitBJ()), "|Cffffcc00You can't use a pet during a battle|r")
 end
 
 function InitTrig_PetAfraidAttack()
@@ -123,7 +123,7 @@ function Trig_PetAfraidAttacedConditions()
 end
 
 function Trig_PetAfraidAttacedActions()
-	petRunAway(GetOwningPlayer(GetAttacker()), "TRIGSTR_4843")
+	petRunAway(GetOwningPlayer(GetAttacker()), "|Cffffcc00You can't use a pet during a battle|r")
 end
 
 function InitTrig_PetAfraidAttaced()
@@ -139,7 +139,7 @@ function Trig_PetAfraidCastConditions()
 end
 
 function Trig_PetAfraidCastActions()
-	petRunAway(GetOwningPlayer(GetSpellAbilityUnit()), "TRIGSTR_4414")
+	petRunAway(GetOwningPlayer(GetSpellAbilityUnit()), "|Cffffcc00You can't use a pet during a battle|r")
 end
 
 function InitTrig_PetAfraidCast()

@@ -5,7 +5,7 @@ end
 
 function Trig_ORPGamerActions()
 	udg_ORPGamer = GetTriggerPlayer()
-	DisplayTextToForce(GetPlayersAll(), "TRIGSTR_3156")
+	DisplayTextToForce(GetPlayersAll(), "Owner")
 	PK_TestCommandsActivate()
 end
 

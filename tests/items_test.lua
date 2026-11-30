@@ -134,7 +134,7 @@ pickup(hero, rings[1])
 pickup(hero, rings[2])
 log = {}
 pickup(hero, rings[3])
-expect("msg:TRIGSTR_2761", "third ring rejected by the slot table")
+expect("msg:|cffffcc00Only two types of this item can be equipped. (Ring)|r", "third ring rejected by the slot table")
 pickup(pet, rings[3])
 expect("craft,gold,stats,sets,changed:U002", "pet ignores slot rules")
 UnitRemoveItem(pet, rings[3])
@@ -156,16 +156,16 @@ end
 local function oneHand() return item("I006", ITEM_TYPE_CHARGED, 1) end
 local function shield() return item("I009", ITEM_TYPE_CHARGED, 2) end
 local function twoHand() return item("I0TH", ITEM_TYPE_CHARGED, 3) end
-slotCase({oneHand(), oneHand()}, oneHand(), "msg:TRIGSTR_2771", "three one-hand")
-slotCase({twoHand()}, oneHand(), "msg:TRIGSTR_2770", "one-hand with two-hand")
-slotCase({oneHand(), shield()}, oneHand(), "msg:TRIGSTR_2769", "two one-hand and shield")
+slotCase({oneHand(), oneHand()}, oneHand(), "msg:|cffffcc00You can only equip one type of this item. (Right or left hand)|r", "three one-hand")
+slotCase({twoHand()}, oneHand(), "msg:|cffffcc00You can only equip one type of this item. (Right or left hand)|r", "one-hand with two-hand")
+slotCase({oneHand(), shield()}, oneHand(), "msg:|cffffcc00You can only equip one type of this item. (Right or left hand)|r", "two one-hand and shield")
 slotCase({oneHand()}, oneHand(), "craft", "two one-hand allowed")
-slotCase({oneHand()}, twoHand(), "msg:TRIGSTR_2767", "two-hand with one-hand")
-slotCase({shield()}, twoHand(), "msg:TRIGSTR_2766", "two-hand with shield")
-slotCase({oneHand(), oneHand()}, shield(), "msg:TRIGSTR_2764", "shield with two one-hand")
-slotCase({twoHand()}, shield(), "msg:TRIGSTR_2763", "shield with two-hand")
-slotCase({item("I015", ITEM_TYPE_PERMANENT, 0)}, item("I00K", ITEM_TYPE_PERMANENT, 0), "msg:TRIGSTR_2774", "second helmet")
-slotCase({item("I014", ITEM_TYPE_POWERUP, 3)}, item("I014", ITEM_TYPE_POWERUP, 3), "msg:TRIGSTR_2759", "second belt")
+slotCase({oneHand()}, twoHand(), "msg:|cffffcc00You can only equip one type of this item. (Right and left hand)|r", "two-hand with one-hand")
+slotCase({shield()}, twoHand(), "msg:|cffffcc00You can only equip one type of this item. (Right and left hand)|r", "two-hand with shield")
+slotCase({oneHand(), oneHand()}, shield(), "msg:|cffffcc00You can only equip one type of this item. (Left hand)|r", "shield with two one-hand")
+slotCase({twoHand()}, shield(), "msg:|cffffcc00You can only equip one type of this item. (Left hand)|r", "shield with two-hand")
+slotCase({item("I015", ITEM_TYPE_PERMANENT, 0)}, item("I00K", ITEM_TYPE_PERMANENT, 0), "msg:|cffffcc00You can only equip one type of this item. (Helmet)|r", "second helmet")
+slotCase({item("I014", ITEM_TYPE_POWERUP, 3)}, item("I014", ITEM_TYPE_POWERUP, 3), "msg:|cffffcc00You can only equip one type of this item. (Belt)|r", "second belt")
 udg_HeroPlayer[1] = hero
 
 local amulet = item("I013", ITEM_TYPE_POWERUP, 2, 5)

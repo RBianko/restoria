@@ -12,7 +12,7 @@ function Trig_Quest_1_wolfActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4872")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00Kerso|r: You look like you can fight, stranger. |cffffcc00Forest wolves|r have come right up to our fields, and we cannot work the land. Thin the pack and I will pay what I can.")
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
@@ -24,7 +24,7 @@ function Trig_Quest_1_wolfActions()
 			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4873")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	if udg_Quest_Part[udg_Quest_Number] == 2 then
@@ -46,7 +46,7 @@ function Trig_Quest_1_wolfActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4877")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -75,7 +75,7 @@ function Trig_Quest_2_wolfActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4875")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00Kerso|r: That helped, but the pack is still here. The |cffffcc00Old wolves|r lead the hunts, and the young ones follow them. Kill the old ones and the rest may lose heart.")
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
 			-- STATIC
@@ -86,7 +86,7 @@ function Trig_Quest_2_wolfActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4883")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
@@ -109,7 +109,7 @@ function Trig_Quest_2_wolfActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4955")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -159,7 +159,7 @@ function Trig_Quest_3_wolfActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_2841")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00Kerso|r: Now we know who is behind all this: |cffffcc00Wolfern|r, the leader of the pack. Kill him and the pack will fall apart. He is no ordinary wolf, so do not hunt him alone.")
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
 			-- STATIC
@@ -170,13 +170,13 @@ function Trig_Quest_3_wolfActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4884")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
 	if udg_Quest_Part[udg_Quest_Number] == 2 then
 		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4887")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00Kerso|r: Wolfern is dead! The fields are ours again, thank you. Now go and speak to |cffffcc00Eydirsgul|r, the Nature's Guardian, who has work for someone like you.")
 		DestroyEffect(udg_Q_Mark[udg_Quest_Index[4]])
 		AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[4]], "war3mapImported\\QuestYellow0.mdx")
 		udg_Q_Mark[udg_Quest_Index[4]] = bj_lastCreatedEffect
@@ -197,7 +197,7 @@ function Trig_Quest_3_wolfActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4956")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end

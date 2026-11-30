@@ -12,7 +12,7 @@ function Trig_Quest_8_PoisonActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4923")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Priestess of the Moon|r: Heroes, the |cffffcc00Poisonous spiders|r of Amatista's brood are spreading through the Poisonous Lands. Their webs choke the sacred groves and cut us off from Elune. Kill them and bring me their |cffffcc00Venom Sacs|r.")
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
@@ -27,13 +27,13 @@ function Trig_Quest_8_PoisonActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4920")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
 	if udg_Quest_Part[udg_Quest_Number] == 2 then
 		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4924")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Priestess of the Moon|r: You have brought the venom sacs! Elune's light shines a little brighter already. But there are more spiders than I feared. Come back when you are ready to hunt again.")
 		-- STATIC
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
@@ -50,7 +50,7 @@ function Trig_Quest_8_PoisonActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4961")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end

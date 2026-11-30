@@ -12,7 +12,7 @@ function Trig_Quest_7_AmatistaActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4916")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00King Alred|r: Heroes, a shadow lies over my realm. |cFF4D4464Amatista|r, the |cff999999Black Queen|r, has made her lair deep in the Poisonous Lands. Her brood poisons the land and hunts my people. Enter her lair and kill her.")
 			UnitRemoveItemSwapped(GetItemOfTypeFromUnitBJ(GetTriggerUnit(), FourCC("I02K")), GetTriggerUnit())
 			RemoveItem(GetLastRemovedItem())
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[8]])
@@ -29,13 +29,13 @@ function Trig_Quest_7_AmatistaActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4913")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
 	if udg_Quest_Part[udg_Quest_Number] == 2 then
 		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4917")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00King Alred|r: You have done it! |cFF4D4464Amatista|r is dead, and the Poisonous Lands will heal in time. The people of Middlestone can live without fear. Accept these |cffffcc00gifts|r with my thanks.")
 		AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[9]], "war3mapImported\\QuestYellow0.mdx")
 		udg_Q_Mark[udg_Quest_Index[9]] = bj_lastCreatedEffect
 		-- STATIC
@@ -55,7 +55,7 @@ function Trig_Quest_7_AmatistaActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4960")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end

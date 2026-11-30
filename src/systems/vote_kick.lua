@@ -197,7 +197,7 @@ function Trig_VKCommandsActions()
 			if ((SubStringBJ(GetEventPlayerChatString(), 7, 9) == I2S(GetConvertedPlayerId(GetTriggerPlayer()))) or (SubStringBJ(GetEventPlayerChatString(), 7, 22) == GetPlayerName(GetTriggerPlayer()))) or (SubStringBJ(GetEventPlayerChatString(), 7, 1023) == udg_VKColors[GetForLoopIndexB()]) then
 				if udg_VKSetup[4] >= 1 then
 					udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-					DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3865")
+					DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You can't kick yourself.|r")
 					DestroyForce(udg_TempForce)
 				end
 				return
@@ -212,7 +212,7 @@ function Trig_VKCommandsActions()
 						while true do
 							if bj_forLoopBIndex > bj_forLoopBIndexEnd then break end
 							if (GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING) and (((SubStringBJ(GetEventPlayerChatString(), 7, 22) == GetPlayerName(ConvertedPlayer(GetForLoopIndexA()))) or (SubStringBJ(GetEventPlayerChatString(), 7, 9) == I2S(GetForLoopIndexA()))) or (SubStringBJ(GetEventPlayerChatString(), 7, 1023) == udg_VKColors[GetForLoopIndexB()])) then
-								CustomDefeatBJ(ConvertedPlayer(GetForLoopIndexA()), "TRIGSTR_3861")
+								CustomDefeatBJ(ConvertedPlayer(GetForLoopIndexA()), "You got kicked!")
 								if udg_VKSetup[4] >= 1 then
 									udg_TempForce = YDWEGetPlayersByMapControlNull(MAP_CONTROL_USER)
 									DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00The player|r " .. (GetPlayerName(ConvertedPlayer(GetForLoopIndexA())) .. " |cffffff00has been kicked.|r"))
@@ -223,7 +223,7 @@ function Trig_VKCommandsActions()
 								if GetForLoopIndexA() == udg_VKSetup[10] then
 									if udg_VKSetup[4] >= 1 then
 										udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3860")
+										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00Requested kick could not be preformed.|r")
 										DestroyForce(udg_TempForce)
 									end
 									return
@@ -258,10 +258,10 @@ function Trig_VKCommandsActions()
 									udg_VKMultiboard = GetLastCreatedMultiboard()
 									-- Row 1
 									YDWEMultiboardSetItemStyleBJNull(udg_VKMultiboard, 1, 1, true, false)
-									YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 1, "TRIGSTR_3863")
+									YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 1, "|cff00ff00Yes|r: 1")
 									-- Row 2
 									YDWEMultiboardSetItemStyleBJNull(udg_VKMultiboard, 1, 2, true, false)
-									YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 2, "TRIGSTR_3864")
+									YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 2, "|cffff0000No|r: 0")
 								end
 								StartTimerBJ(udg_VKTime, false, I2R(udg_VKSetup[0]))
 								udg_VKTime = GetLastCreatedTimerBJ()
@@ -279,7 +279,7 @@ function Trig_VKCommandsActions()
 								if GetForLoopIndexA() == udg_VKSetup[10] then
 									if udg_VKSetup[4] >= 1 then
 										udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3862")
+										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00Requested kick could not be preformed.|r")
 										DestroyForce(udg_TempForce)
 									end
 									return
@@ -305,7 +305,7 @@ function Trig_VKCommandsActions()
 			udg_VKCheck = true
 			if udg_VKSetup[4] >= 1 then
 				udg_TempForce = YDWEGetPlayersByMapControlNull(MAP_CONTROL_USER)
-				DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3873")
+				DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00The kick session has been aborted.|r")
 				DestroyForce(udg_TempForce)
 			end
 			return
@@ -314,13 +314,13 @@ function Trig_VKCommandsActions()
 				if GetTriggerPlayer() == ConvertedPlayer(udg_VKSetup[8]) then
 					if udg_VKSetup[4] >= 1 then
 						udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-						DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3867")
+						DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00No kick session can be aborted.|r")
 						DestroyForce(udg_TempForce)
 					end
 				else
 					if udg_VKSetup[4] >= 1 then
 						udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-						DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3866")
+						DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You can't abort a kick session.|r")
 						DestroyForce(udg_TempForce)
 					end
 				end
@@ -339,7 +339,7 @@ function Trig_VKCommandsActions()
 							DestroyForce(udg_TempForce)
 						else
 							udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-							DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3872")
+							DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00Your vote has been added.|r")
 							DestroyForce(udg_TempForce)
 						end
 					end
@@ -358,7 +358,7 @@ function Trig_VKCommandsActions()
 								DestroyForce(udg_TempForce)
 							else
 								udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-								DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3871")
+								DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00Your vote has been added.|r")
 								DestroyForce(udg_TempForce)
 							end
 						end
@@ -369,20 +369,20 @@ function Trig_VKCommandsActions()
 								if udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] == udg_VKSetup[14] then
 									if udg_VKSetup[4] >= 1 then
 										udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3869")
+										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You've used all your votes.|r")
 										DestroyForce(udg_TempForce)
 									end
 								else
 									if udg_VKSetup[4] >= 1 then
 										udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3868")
+										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You can't vote on your own kick session.|r")
 										DestroyForce(udg_TempForce)
 									end
 								end
 							else
 								if udg_VKSetup[4] >= 1 then
 									udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-									DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3870")
+									DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You can't vote now.|r")
 									DestroyForce(udg_TempForce)
 								end
 							end
@@ -395,12 +395,12 @@ function Trig_VKCommandsActions()
 	end
 	if ((udg_VKSetup[4] >= 1) and (SubStringBJ(GetEventPlayerChatString(), 2, 6) == "kick ")) and (udg_VKCheck == false) then
 		udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-		DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3875")
+		DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You can't start a new kick session at the moment.|r")
 		DestroyForce(udg_TempForce)
 	else
 		if (udg_VKSetup[4] >= 1) and (udg_VKSetup[13] >= 1) then
 			udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-			DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3874")
+			DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00Invalid command.|r")
 			DestroyForce(udg_TempForce)
 		end
 	end
@@ -443,7 +443,7 @@ function Trig_VKEndKickActions()
 		DestroyMultiboard(udg_VKMultiboard)
 	end
 	if udg_VKVotes[0] == (udg_VKSetup[5] - 1) then
-		CustomDefeatBJ(udg_VKPlayers[1], "TRIGSTR_3876")
+		CustomDefeatBJ(udg_VKPlayers[1], "You got kicked!")
 		if udg_VKSetup[12] >= 1 then
 			udg_TempGroup = YDWEGetUnitsOfPlayerMatchingNull(udg_VKPlayers[1], nil)
 			ForGroupBJ(udg_TempGroup, Trig_VKEndKickFunc004Func004Func002002)

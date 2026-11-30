@@ -5,7 +5,7 @@ end
 
 function Trig_AzusActions()
 	udg_AzusBuff = true
-	DisplayTextToForce(GetPlayersAll(), "TRIGSTR_2628")
+	DisplayTextToForce(GetPlayersAll(), "Azus |cffffcc00Tree of Eternity|r: Thank you!")
 end
 
 function InitTrig_Azus()

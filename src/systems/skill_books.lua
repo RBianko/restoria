@@ -3,8 +3,8 @@ SkillBooks = {}
 do
 	local PET = FourCC("U002")
 	local LEVEL_UP_EFFECT = "Abilities\\Spells\\Items\\AIam\\AIamTarget.mdl"
-	local CANCEL = "TRIGSTR_5632"
-	local MESSAGES = {profession = "TRIGSTR_5634", none = "TRIGSTR_5635"}
+	local CANCEL = "Cancel"
+	local MESSAGES = {profession = "Only profession heroes can use this Spellbook.", none = "|cff999999None of your skills can be upgraded with this Spellbook..."}
 	-- The dialog lists every candidate plus Cancel; more than this would not fit, so such a profession fails at load.
 	local MAX_CHOICES = 7
 

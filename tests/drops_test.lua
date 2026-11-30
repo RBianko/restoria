@@ -197,7 +197,7 @@ shown = {}
 onDeath(bosses.vulfern.unit)
 check(#created == 12, "a bound boss drops every entry with all rolls hitting: " .. #created)
 check(shown[2] == "|cffffcc00Congratulations! You killed: Boss vulfern |cffffcc00!|r", "boss announcement: " .. tostring(shown[2]))
-check(#shown == 5 + 12 and shown[5] == "name:I02A" and shown[#shown] == "TRIGSTR_3889", "every dropped item is announced")
+check(#shown == 5 + 12 and shown[5] == "name:I02A" and shown[#shown] == "|cffffcc00--------------------------------------------|r", "every dropped item is announced")
 udg_Quest_Part[3] = 1
 created = {}
 onDeath(bosses.vulfern.unit)

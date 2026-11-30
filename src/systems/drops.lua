@@ -222,14 +222,14 @@ do
 
 	local function announce(name, items)
 		local all = GetPlayersAll()
-		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3842")
+		DisplayTimedTextToForce(all, 30.00, "|cffffcc00--------------------------------------------|r")
 		DisplayTimedTextToForce(all, 30.00, "|cffffcc00Congratulations! You killed: " .. name .. " |cffffcc00!|r")
-		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3888")
-		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3764")
+		DisplayTimedTextToForce(all, 30.00, "|cffffcc00--------------------------------------------|r")
+		DisplayTimedTextToForce(all, 30.00, "|cffffcc00Your reward:|r")
 		for i = 1, #items do
 			DisplayTimedTextToForce(all, 30.00, GetItemName(items[i]))
 		end
-		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3889")
+		DisplayTimedTextToForce(all, 30.00, "|cffffcc00--------------------------------------------|r")
 	end
 
 	local creepByType = {}

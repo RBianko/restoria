@@ -121,7 +121,7 @@ do
 			AT_Equal(levelsOf(defender, codes), "2,2,0,1", "A01G 1 -> 2")
 			local since = #AT_Messages
 			AT_Equal(use("I02Y"), nil, "a tier-1 book has nothing to raise on a tier-2 hero")
-			AT_Check(AT_MessagesSince(since, "TRIGSTR_5635") ~= nil, "none message")
+			AT_Check(AT_MessagesSince(since, "|cff999999None of your skills can be upgraded with this Spellbook...") ~= nil, "none message")
 			AT_Wait(0.2)
 		end)
 	end)

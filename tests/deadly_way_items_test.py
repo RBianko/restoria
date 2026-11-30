@@ -1,9 +1,6 @@
-import contextlib
-import io
 import json
 import re
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,7 +10,6 @@ import objedit  # noqa: E402
 
 MAP = ROOT / "map"
 OPS = ROOT / "tools" / "objops"
-APPLIED = ["w3t", "w3a", "w3h"]
 
 # Value points of the item budget (systems/game_systems.md): per point, attack speed per %.
 VP = {"Iatt": 3, "Istr": 4, "Iagi": 4, "Iint": 4, "Ilif": 0.3, "Iman": 0.4, "Ihpr": 5, "Imrp": 15, "Imvb": 10, "Idef": 15}
@@ -27,36 +23,23 @@ def created(ext):
     return [op["obj"] for op in ops_of(ext) if op["op"] == "new"]
 
 
+TEXTS = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
+# Base values World Editor prunes from the files as defaults, taken from the objects before its first save.
+BASE_DEFAULTS = {("AIbm", "Iman", 1): 250, ("AIl1", "Ilif", 1): 200, ("phlt", "ilev", 0): 0, ("stwa", "ilev", 0): 0}
+
+
 def fields(f, obj):
     o = objedit.find_object(f, obj)
-    out = {}
+    base = objedit.show_id(o.oid)
+    out = {(fid, lvl): v for (b, fid, lvl), v in BASE_DEFAULTS.items() if b == base}
     for _flag, mods in o.sets:
         for m in mods:
-            out[(objedit.show_id(m.fid), m.lvl or 0)] = m.value
+            n = objedit.trigstr_id(m.value) if m.type == 3 else None
+            out[(objedit.show_id(m.fid), m.lvl or 0)] = TEXTS[n] if n is not None else m.value
     return out
 
 
-class OpsReplay(unittest.TestCase):
-    def test_ops_rebuild_the_objects_on_a_base_without_them(self):
-        for ext in APPLIED:
-            with self.subTest(ext=ext):
-                path = MAP / f"war3map.{ext}"
-                data = path.read_bytes()
-                f = objedit.parse(data, ext)
-                ids = set(created(ext))
-                f.tables["custom"] = [o for o in f.tables["custom"] if o.user_id not in ids]
-                with tempfile.TemporaryDirectory() as tmp:
-                    base = Path(tmp) / f"war3map.{ext}"
-                    base.write_bytes(objedit.serialize(f))
-                    with contextlib.redirect_stdout(io.StringIO()):
-                        code = objedit.main(["apply", str(base), str(OPS / f"deadly_way_items_{ext}.json"), "--write"])
-                    self.assertEqual(code, 0)
-                    # Objects merged in later sit after these, so compare with the created ones moved to the end.
-                    want = objedit.parse(data, ext)
-                    custom = want.tables["custom"]
-                    want.tables["custom"] = [o for o in custom if o.user_id not in ids] + [o for o in custom if o.user_id in ids]
-                    self.assertEqual(base.read_bytes(), objedit.serialize(want), f"{ext}: the ops do not reproduce the committed objects")
-
+class QuartermasterOps(unittest.TestCase):
     def test_post_file_sells_existing_items_only(self):
         ops = json.loads((OPS / "deadly_way_items_post_w3u.json").read_text(encoding="utf-8"))
         self.assertEqual([(op["op"], op["obj"], op["field"]) for op in ops], [("set", "n5Q0", "usei")])

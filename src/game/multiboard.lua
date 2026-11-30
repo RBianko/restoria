@@ -1,6 +1,6 @@
 -- Trigger: Players multiboard init
 function Trig_Players_multiboard_initActions()
-	CreateMultiboardBJ(4, udg_PlayersCount, "TRIGSTR_4853")
+	CreateMultiboardBJ(4, udg_PlayersCount, "|cFF63A98DRestoria|r Beginners")
 	udg_MultiboardPlayers = GetLastCreatedMultiboard()
 	udg_MultiboardIndex = 1
 	bj_forLoopAIndex = 1

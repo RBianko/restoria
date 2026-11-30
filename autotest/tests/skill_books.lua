@@ -186,7 +186,7 @@ do
 			local since = #AT_Messages
 			AT_Check(UnitUseItem(knight, book(knight, "I038")), "could not use the second I038")
 			AT_Equal(SkillBooks.pending(RED), nil, "book V dialog with no level 4 skill")
-			AT_Check(AT_MessagesSince(since, "TRIGSTR_5635") ~= nil, "no 'none' message for book V")
+			AT_Check(AT_MessagesSince(since, "|cff999999None of your skills can be upgraded with this Spellbook...") ~= nil, "no 'none' message for book V")
 			AT_Wait(0.1)
 			AT_Check(heldBook(knight, "I038") ~= nil, "refused book V not refunded")
 			AT_Equal(levelsOf(knight, KNIGHT), "335", "levels unchanged by a refused book")
@@ -194,7 +194,7 @@ do
 			since = #AT_Messages
 			AT_Check(UnitUseItem(early, book(early, "I037")), "could not use I037 on level 2 skills")
 			AT_Equal(SkillBooks.pending(RED), nil, "book IV dialog for level 2 skills")
-			AT_Check(AT_MessagesSince(since, "TRIGSTR_5635") ~= nil, "no 'none' message for the wrong tier")
+			AT_Check(AT_MessagesSince(since, "|cff999999None of your skills can be upgraded with this Spellbook...") ~= nil, "no 'none' message for the wrong tier")
 			AT_Wait(0.1)
 			AT_Check(heldBook(early, "I037") ~= nil, "wrong-tier book IV not refunded")
 
@@ -256,7 +256,7 @@ do
 			local since = #AT_Messages
 			AT_Check(UnitUseItem(red, book(red, "I02Y")), "could not use I02Y")
 			AT_Equal(SkillBooks.pending(RED), nil, "dialog shown without candidates")
-			AT_Check(AT_MessagesSince(since, "TRIGSTR_5635") ~= nil, "no 'none of your skills' message")
+			AT_Check(AT_MessagesSince(since, "|cff999999None of your skills can be upgraded with this Spellbook...") ~= nil, "no 'none of your skills' message")
 			AT_Wait(0.1)
 			local refund = heldBook(red, "I02Y")
 			AT_Check(refund ~= nil, "I02Y not refunded")
@@ -265,7 +265,7 @@ do
 
 			since = #AT_Messages
 			AT_Check(UnitUseItem(base, book(base, "I02Y")), "base hero could not use I02Y")
-			AT_Check(AT_MessagesSince(since, "TRIGSTR_5634") ~= nil, "no 'profession classes only' message")
+			AT_Check(AT_MessagesSince(since, "Only profession heroes can use this Spellbook.") ~= nil, "no 'profession classes only' message")
 			AT_Wait(0.1)
 			AT_Check(heldBook(base, "I02Y") ~= nil, "base hero not refunded")
 		end)

@@ -318,7 +318,6 @@ do
 				end
 			end
 		end
-		AT_Equal(GetLocalizedString("TRIGSTR_5634"), "Only profession heroes can use this Spellbook.", "skill book refusal message")
 		local x, y = remoteSpot()
 		local fallen = CreateUnit(P, FourCC("H000"), x, y, 0)
 		AT_Check(fallen ~= nil and IsHeroUnitId(FourCC("H000")), "restored Fallen H000 is not a hero type")

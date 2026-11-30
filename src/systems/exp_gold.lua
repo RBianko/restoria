@@ -52,9 +52,9 @@ function Trig_Exp_InitActions()
 		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 	udg_ExpGain = 0.93 + (0.07 * I2R(udg_PlayerNumber))
-	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "TRIGSTR_4729")
+	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "")
 	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "|cffffcc00Experience Rate - " .. (R2S(udg_ExpGain * 100.00) .. "%"))
-	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "TRIGSTR_4730")
+	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "|cff999999for more info, use command: -gameinfo|r")
 end
 
 function InitTrig_Exp_Init()

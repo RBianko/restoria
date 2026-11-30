@@ -10,7 +10,7 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4933")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00King Alred|r: Heroes, a new threat rises in the Magic Grove. |cffffcc00Noaru|r, the Arcane Singer, has claimed the grove and bends its magic to his will. His power grows every day. Go to |cffffcc00Eydirsgul|r and learn how he can be stopped.")
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[7]])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
@@ -33,13 +33,13 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4929")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
 	if udg_Quest_Part[udg_Quest_Number] == 4 then
 		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4934")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00King Alred|r: It is done! Noaru has fallen, and the Magic Grove is free. The Stranger's advice was true, and your courage did the rest. Middlestone is in your debt. Take this reward, you will need it for what lies ahead.")
 		-- STATIC
 		DisableTrigger(GetTriggeringTrigger())
 		udg_Quest_Part[udg_Quest_Number] = 3
@@ -57,7 +57,7 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4962")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -102,9 +102,9 @@ function Trig_Quest_9_Noaru_prt_2Actions()
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[91]])
 			AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h009_0164, "war3mapImported\\QuestYellow1.mdx")
 			udg_Q_Mark[udg_Quest_Index[91]] = bj_lastCreatedEffect
-			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_3928")
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Eydirsgul|r: So the King has sent you about Noaru. Be careful, heroes: he commands the magic of the whole grove. Before you face him, find the |cffffcc00Stranger|r, a druid who keeps to the edge of the Magic Grove. Only he knows how Noaru can be beaten.")
 			QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[9]], true)
-			CreateQuestItemBJ(udg_Quest[udg_Quest_Index[9]], "TRIGSTR_3929")
+			CreateQuestItemBJ(udg_Quest[udg_Quest_Index[9]], "Find the |cffffcc00Stranger|r")
 			udg_Quest_Req[udg_Quest_Index[9]] = GetLastCreatedQuestItemBJ()
 		end
 	end
@@ -126,8 +126,8 @@ function Trig_Quest_9_Noaru_prt_3Actions()
 			udg_Quest_Part[udg_Quest_Index[9]] = 3
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[91]])
 			QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[9]], true)
-			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_3930")
-			CreateQuestItemBJ(udg_Quest[udg_Quest_Index[9]], "TRIGSTR_3931")
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Stranger|r: So Eydirsgul fears what I fear. Listen: kill the spirit birds before they reach |cffffcc00Noaru|r, for they heal him. Near death he turns into a spirit and calls down the stars, and no weapon can touch him until the five servants he summons are dead.")
+			CreateQuestItemBJ(udg_Quest[udg_Quest_Index[9]], "Kill |cffffcc00Noaru|r")
 			udg_Quest_Req[udg_Quest_Index[9]] = GetLastCreatedQuestItemBJ()
 			udg_Type_Creeps[udg_Quest_Index[9]] = FourCC("n008")
 			udg_Kills_Total[udg_Quest_Index[9]] = 1

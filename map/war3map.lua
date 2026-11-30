@@ -9675,10 +9675,16 @@ function Unit000513_DropItems()
 	DestroyTrigger(GetTriggeringTrigger())
 end
 function CreateAllDestructables()
-	local d = nil
-	local t = nil
-	local life = 0.0
-	gg_dest_B004_12312 = CreateDestructable(FourCC("B004"), 2688.0, -6016.0, 270.000, 1.000, 0)
+	local r = Rect(2624.0, -6080.0, 2752.0, -5952.0)
+	EnumDestructablesInRect(r, nil, function()
+		if GetDestructableTypeId(GetEnumDestructable()) == FourCC("B004") then
+			gg_dest_B004_12312 = GetEnumDestructable()
+		end
+	end)
+	RemoveRect(r)
+	if gg_dest_B004_12312 == nil then
+		print("|cffff0000Lua error: the Great Eastern Gate B004 is not placed at (2688, -6016)|r")
+	end
 end
 function CreateAllItems()
 	local itemID = 0
@@ -11829,7 +11835,7 @@ do
 end
 -- Trigger: Introduction Info
 function Trig_Introduction_InfoActions()
-	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "TRIGSTR_4412")
+	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "Welcome to the |cFF63A98DRestoria ORPG|r Alfa\nCreated by |cffffcc00ORPGamer|r\n\nJoin Discord Community channel - |cffffcc00discord.gg/EEheePmYSa|r, thank you for playing!\nGood luck and Have fun")
 	Difficulty.update()
 end
 
@@ -11840,12 +11846,12 @@ end
 
 -- Trigger: Info board content
 function Trig_Info_board_contentActions()
-	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "TRIGSTR_3214", "TRIGSTR_3215", "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOff.blp")
-	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "TRIGSTR_4733")
-	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "TRIGSTR_4721", "TRIGSTR_4722", "ReplaceableTextures\\CommandButtons\\BTNSpellBookBLS.blp")
-	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "TRIGSTR_4734")
-	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "TRIGSTR_4723", "TRIGSTR_4724", "ReplaceableTextures\\CommandButtons\\BTNTreeOfLife.blp")
-	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "TRIGSTR_4735")
+	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "Commands\n", "|cffffcc00-zoom 1000-2500|r - camera distance (-zm - for 2200 distance)\n|cffffcc00-roll|r - random 1-100 number\n|cffffcc00-clear|r - clear messages from the screen\n|cffffcc00-time|r - game time\n|cffffcc00-gameinfo|r - exp and gold gain information\n|cffffcc00-kick name/1-7/red-yellow|r - kick poll, you must all vote ''yes'' for kick", "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOff.blp")
+	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "|cFF999999Feel free yo use this commands:|r")
+	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "Save/Load", "|cffffcc00-savel|r - to save your progress |cFF999999(bound all items to hero)|r\n|cffffcc00-load <code>|r - load hero\n\n|cFF999999Save or Load as many time as you want|r", "ReplaceableTextures\\CommandButtons\\BTNSpellBookBLS.blp")
+	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "|cFF999999Very basic save/load system that we used to have at Warcraft 3.|r\nYou can find your saved codes at |cffffcc00Warcraft 3/RestoriaORPG/|r folder")
+	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "|cFF63A98DRestoria ORPG", "Leave your feedback!\n\n|cFF63A98DRestoria ORPG|r - Good luck, have fun", "ReplaceableTextures\\CommandButtons\\BTNTreeOfLife.blp")
+	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "Created by |cffffcc00ORPGamer|r\nJoin Discord Community channel - |cffffcc00discord.gg/EEheePmYSa|r")
 	SetTimeOfDay(12.00)
 	udg_VKSetup[1] = 3
 	udg_VKSetup[4] = 1
@@ -11864,7 +11870,7 @@ function InitTrig_Hash()
 end
 -- Trigger: Players multiboard init
 function Trig_Players_multiboard_initActions()
-	CreateMultiboardBJ(4, udg_PlayersCount, "TRIGSTR_4853")
+	CreateMultiboardBJ(4, udg_PlayersCount, "|cFF63A98DRestoria|r Beginners")
 	udg_MultiboardPlayers = GetLastCreatedMultiboard()
 	udg_MultiboardIndex = 1
 	bj_forLoopAIndex = 1
@@ -12013,7 +12019,7 @@ end
 
 function Trig_ORPGamerActions()
 	udg_ORPGamer = GetTriggerPlayer()
-	DisplayTextToForce(GetPlayersAll(), "TRIGSTR_3156")
+	DisplayTextToForce(GetPlayersAll(), "Owner")
 	PK_TestCommandsActivate()
 end
 
@@ -12294,18 +12300,18 @@ function Trig_gameinfoConditions()
 end
 
 function Trig_gameinfoActions()
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4818")
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4831")
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4832")
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4833")
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4834")
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4835")
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4836")
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4837")
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4838")
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4839")
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4840")
-	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "TRIGSTR_4841")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "|cffffcc00--------------------------------------------------------------------------------|r")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "Gold and Experience are distributed to all heroes in the area of 900 from a killed enemy.")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "Experience gained = ((Random number between 2 and 5) + ((Enemy Max HP + Enemy Max Mp) / 15) + (Enemy Level)) x Experience Rating) x Experience Rating")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "Experience rating = 0.93 + 0.07 for each player.")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "Experience is only given for enemies with a difference of 5 levels.\nFor each Level difference between hero and enemy, experience is reduced by 10%.")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "|cffffcc00--------------------------------------------------------------------------------|r")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "Gold is given for each enemy killed according to the following fomula:")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "For enemies from 1 to 10 Level - (Random number from 1 to 2) + (Enemy Level / 2)\nFor enemies from 11 to 20 Level - (Random number from 2 to 3) + (Enemy Level / 2)\nFor enemies between 21 and 30 Level - (Random number between 3 and 5) + (Enemy Level / 2)\nFor enemies between 31 and 40 Level - (Random number between 5 and 7) + (Enemy Level / 2)")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "Gold for Gold Coins - (Random number between 10 and 15) + (Hero Level x 2)")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "|cffffcc00--------------------------------------------------------------------------------|r")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "|cff999999Enemy statistics is also based on Players count: damage and attack speed is adjusted.|r")
+	DisplayTimedTextToForce(YDWEGetForceOfPlayerNull(GetTriggerPlayer()), 120.00, "|cffffcc00--------------------------------------------------------------------------------|r")
 end
 
 function InitTrig_gameinfo()
@@ -13402,7 +13408,7 @@ function Trig_PetAfraidAttackConditions()
 end
 
 function Trig_PetAfraidAttackActions()
-	petRunAway(GetOwningPlayer(GetAttackedUnitBJ()), "TRIGSTR_4413")
+	petRunAway(GetOwningPlayer(GetAttackedUnitBJ()), "|Cffffcc00You can't use a pet during a battle|r")
 end
 
 function InitTrig_PetAfraidAttack()
@@ -13418,7 +13424,7 @@ function Trig_PetAfraidAttacedConditions()
 end
 
 function Trig_PetAfraidAttacedActions()
-	petRunAway(GetOwningPlayer(GetAttacker()), "TRIGSTR_4843")
+	petRunAway(GetOwningPlayer(GetAttacker()), "|Cffffcc00You can't use a pet during a battle|r")
 end
 
 function InitTrig_PetAfraidAttaced()
@@ -13434,7 +13440,7 @@ function Trig_PetAfraidCastConditions()
 end
 
 function Trig_PetAfraidCastActions()
-	petRunAway(GetOwningPlayer(GetSpellAbilityUnit()), "TRIGSTR_4414")
+	petRunAway(GetOwningPlayer(GetSpellAbilityUnit()), "|Cffffcc00You can't use a pet during a battle|r")
 end
 
 function InitTrig_PetAfraidCast()
@@ -16952,7 +16958,7 @@ function Trig_Quest_1_wolfActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4872")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00Kerso|r: You look like you can fight, stranger. |cffffcc00Forest wolves|r have come right up to our fields, and we cannot work the land. Thin the pack and I will pay what I can.")
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
@@ -16964,7 +16970,7 @@ function Trig_Quest_1_wolfActions()
 			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4873")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	if udg_Quest_Part[udg_Quest_Number] == 2 then
@@ -16986,7 +16992,7 @@ function Trig_Quest_1_wolfActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4877")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -17015,7 +17021,7 @@ function Trig_Quest_2_wolfActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4875")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00Kerso|r: That helped, but the pack is still here. The |cffffcc00Old wolves|r lead the hunts, and the young ones follow them. Kill the old ones and the rest may lose heart.")
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
 			-- STATIC
@@ -17026,7 +17032,7 @@ function Trig_Quest_2_wolfActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4883")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
@@ -17049,7 +17055,7 @@ function Trig_Quest_2_wolfActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4955")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -17099,7 +17105,7 @@ function Trig_Quest_3_wolfActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_2841")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00Kerso|r: Now we know who is behind all this: |cffffcc00Wolfern|r, the leader of the pack. Kill him and the pack will fall apart. He is no ordinary wolf, so do not hunt him alone.")
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
 			-- STATIC
@@ -17110,13 +17116,13 @@ function Trig_Quest_3_wolfActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4884")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
 	if udg_Quest_Part[udg_Quest_Number] == 2 then
 		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4887")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00Kerso|r: Wolfern is dead! The fields are ours again, thank you. Now go and speak to |cffffcc00Eydirsgul|r, the Nature's Guardian, who has work for someone like you.")
 		DestroyEffect(udg_Q_Mark[udg_Quest_Index[4]])
 		AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[4]], "war3mapImported\\QuestYellow0.mdx")
 		udg_Q_Mark[udg_Quest_Index[4]] = bj_lastCreatedEffect
@@ -17137,7 +17143,7 @@ function Trig_Quest_3_wolfActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4956")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -17186,7 +17192,7 @@ function Trig_Quest_4_beornActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4895")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Eydirsgul|r: Strange beasts have come to these woods, and they attack everything they see. I must know what they are. Kill the young ones, the |cffffcc00Beorns|r, and bring me their |cFFC22700blood|r.")
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
@@ -17200,7 +17206,7 @@ function Trig_Quest_4_beornActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4894")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
@@ -17224,7 +17230,7 @@ function Trig_Quest_4_beornActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4957")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -17295,7 +17301,7 @@ function Trig_Quest_5_beornActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4901")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Eydirsgul|r: This cannot be! This is the blood of night elves, twisted into beasts. Take this |cffffcc00Wand of Healing|r and use it on three |cffffcc00Evil beorns|r. Perhaps they can still be saved.")
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
@@ -17308,7 +17314,7 @@ function Trig_Quest_5_beornActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4898")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
@@ -17332,7 +17338,7 @@ function Trig_Quest_5_beornActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4958")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -17423,7 +17429,7 @@ function Trig_Quest_6_beornActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4908")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Eydirsgul|r: The wand does not work... I feared as much. My eagles have seen a huge beorn deep in the forest. I think it is the beast of the old legends, returned: |cffffcc00Bernaoz|r. Take my rune, find him and kill him.")
 			SetUnitAnimation(gg_unit_h01Q_0026, "spell")
 			DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Items\\ResourceItems\\ResourceEffectTarget.mdl", GetRectCenterX(gg_rct_Eidirsgul), GetRectCenterY(gg_rct_Eidirsgul)))
 			CreateItem(FourCC("I02D"), GetRectCenterX(gg_rct_Eidirsgul), GetRectCenterY(gg_rct_Eidirsgul))
@@ -17439,7 +17445,7 @@ function Trig_Quest_6_beornActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4905")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
@@ -17448,8 +17454,8 @@ function Trig_Quest_6_beornActions()
 		DestroyEffect(udg_Q_Mark[udg_Quest_Index[7]])
 		AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[7]], "war3mapImported\\QuestYellow0.mdx")
 		udg_Q_Mark[udg_Quest_Index[7]] = bj_lastCreatedEffect
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_COMPLETED, "TRIGSTR_4909")
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_COMPLETED, "TRIGSTR_4910")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_COMPLETED, "|cffffcc00Eydirsgul|r: Bernaoz is dead? I never doubted you. But a beast like him does not wake without a reason. More and more evil is stirring in our world, and someone has to find out what is behind it. Or who.")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_COMPLETED, "|cffffcc00Eydirsgul|r: Take the portal to |cFF77BBFFMiddlestone|r, find the |cffffcc00King|r and tell him what you have seen here. In his castle you will also find |cffffcc00mentors|r who can teach you new abilities.")
 		-- STATIC
 		DisableTrigger(GetTriggeringTrigger())
 		udg_Quest_Part[udg_Quest_Number] = 3
@@ -17467,7 +17473,7 @@ function Trig_Quest_6_beornActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4959")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -17516,7 +17522,7 @@ function Trig_Quest_7_AmatistaActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4916")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00King Alred|r: Heroes, a shadow lies over my realm. |cFF4D4464Amatista|r, the |cff999999Black Queen|r, has made her lair deep in the Poisonous Lands. Her brood poisons the land and hunts my people. Enter her lair and kill her.")
 			UnitRemoveItemSwapped(GetItemOfTypeFromUnitBJ(GetTriggerUnit(), FourCC("I02K")), GetTriggerUnit())
 			RemoveItem(GetLastRemovedItem())
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[8]])
@@ -17533,13 +17539,13 @@ function Trig_Quest_7_AmatistaActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4913")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
 	if udg_Quest_Part[udg_Quest_Number] == 2 then
 		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4917")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00King Alred|r: You have done it! |cFF4D4464Amatista|r is dead, and the Poisonous Lands will heal in time. The people of Middlestone can live without fear. Accept these |cffffcc00gifts|r with my thanks.")
 		AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[9]], "war3mapImported\\QuestYellow0.mdx")
 		udg_Q_Mark[udg_Quest_Index[9]] = bj_lastCreatedEffect
 		-- STATIC
@@ -17559,7 +17565,7 @@ function Trig_Quest_7_AmatistaActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4960")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -17608,7 +17614,7 @@ function Trig_Quest_8_PoisonActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4923")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Priestess of the Moon|r: Heroes, the |cffffcc00Poisonous spiders|r of Amatista's brood are spreading through the Poisonous Lands. Their webs choke the sacred groves and cut us off from Elune. Kill them and bring me their |cffffcc00Venom Sacs|r.")
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
@@ -17623,13 +17629,13 @@ function Trig_Quest_8_PoisonActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4920")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
 	if udg_Quest_Part[udg_Quest_Number] == 2 then
 		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4924")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Priestess of the Moon|r: You have brought the venom sacs! Elune's light shines a little brighter already. But there are more spiders than I feared. Come back when you are ready to hunt again.")
 		-- STATIC
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
@@ -17646,7 +17652,7 @@ function Trig_Quest_8_PoisonActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4961")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -17699,7 +17705,7 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4933")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00King Alred|r: Heroes, a new threat rises in the Magic Grove. |cffffcc00Noaru|r, the Arcane Singer, has claimed the grove and bends its magic to his will. His power grows every day. Go to |cffffcc00Eydirsgul|r and learn how he can be stopped.")
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[7]])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
@@ -17722,13 +17728,13 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4929")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
 	if udg_Quest_Part[udg_Quest_Number] == 4 then
 		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "TRIGSTR_4934")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00King Alred|r: It is done! Noaru has fallen, and the Magic Grove is free. The Stranger's advice was true, and your courage did the rest. Middlestone is in your debt. Take this reward, you will need it for what lies ahead.")
 		-- STATIC
 		DisableTrigger(GetTriggeringTrigger())
 		udg_Quest_Part[udg_Quest_Number] = 3
@@ -17746,7 +17752,7 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4962")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -17791,9 +17797,9 @@ function Trig_Quest_9_Noaru_prt_2Actions()
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[91]])
 			AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h009_0164, "war3mapImported\\QuestYellow1.mdx")
 			udg_Q_Mark[udg_Quest_Index[91]] = bj_lastCreatedEffect
-			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_3928")
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Eydirsgul|r: So the King has sent you about Noaru. Be careful, heroes: he commands the magic of the whole grove. Before you face him, find the |cffffcc00Stranger|r, a druid who keeps to the edge of the Magic Grove. Only he knows how Noaru can be beaten.")
 			QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[9]], true)
-			CreateQuestItemBJ(udg_Quest[udg_Quest_Index[9]], "TRIGSTR_3929")
+			CreateQuestItemBJ(udg_Quest[udg_Quest_Index[9]], "Find the |cffffcc00Stranger|r")
 			udg_Quest_Req[udg_Quest_Index[9]] = GetLastCreatedQuestItemBJ()
 		end
 	end
@@ -17815,8 +17821,8 @@ function Trig_Quest_9_Noaru_prt_3Actions()
 			udg_Quest_Part[udg_Quest_Index[9]] = 3
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[91]])
 			QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Index[9]], true)
-			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_3930")
-			CreateQuestItemBJ(udg_Quest[udg_Quest_Index[9]], "TRIGSTR_3931")
+			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Stranger|r: So Eydirsgul fears what I fear. Listen: kill the spirit birds before they reach |cffffcc00Noaru|r, for they heal him. Near death he turns into a spirit and calls down the stars, and no weapon can touch him until the five servants he summons are dead.")
+			CreateQuestItemBJ(udg_Quest[udg_Quest_Index[9]], "Kill |cffffcc00Noaru|r")
 			udg_Quest_Req[udg_Quest_Index[9]] = GetLastCreatedQuestItemBJ()
 			udg_Type_Creeps[udg_Quest_Index[9]] = FourCC("n008")
 			udg_Kills_Total[udg_Quest_Index[9]] = 1
@@ -17843,7 +17849,7 @@ function Trig_Quest_10_Sovuhi_EnergyActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4944")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Rilai|r: Heroes, I need your help. The |cffffcc00Sowuh|r of the Magic Grove are full of a strange energy that Noaru's magic left in them, and it drives them to attack. Hunt them and bring me their |cffffcc00Blighted Cores|r so I can study it.")
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
@@ -17858,13 +17864,13 @@ function Trig_Quest_10_Sovuhi_EnergyActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4940")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
 	if udg_Quest_Part[udg_Quest_Number] == 2 then
 		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4945")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Rilai|r: These cores still hum with power... Thank you, heroes, the grove is a little calmer now. But the Sowuh are many. Come back when you are ready to hunt again.")
 		-- STATIC
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
@@ -17881,7 +17887,7 @@ function Trig_Quest_10_Sovuhi_EnergyActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4963")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -17937,7 +17943,7 @@ function Trig_Quest_11_Sovuhi_RageActions()
 		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4950")
+			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Garr|r: Greetings, adventurers! The |cffffcc00Wild Owls|r of the Magic Grove have gone mad with rage since Noaru came, and they tear at everything that moves. Hunt them and bring me their |cffffcc00Tainted Feathers|r. I want to know what drives them.")
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
@@ -17952,13 +17958,13 @@ function Trig_Quest_11_Sovuhi_RageActions()
 			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
 		else
 			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "TRIGSTR_4946")
+			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
 		end
 	end
 	-- COMPLETE QUEST
 	if udg_Quest_Part[udg_Quest_Number] == 2 then
 		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "TRIGSTR_4951")
+		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Garr|r: Fine feathers, and foul ones too! Good work, heroes. The owls will be back, so come again when you are ready for another hunt.")
 		-- STATIC
 		udg_Quest_Part[udg_Quest_Number] = 3
 		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
@@ -17975,7 +17981,7 @@ function Trig_Quest_11_Sovuhi_RageActions()
 				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
 			else
 				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "TRIGSTR_4964")
+				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
 			end
 			bj_forLoopAIndex = bj_forLoopAIndex + 1
 		end
@@ -19295,7 +19301,7 @@ end
 
 function Trig_AzusActions()
 	udg_AzusBuff = true
-	DisplayTextToForce(GetPlayersAll(), "TRIGSTR_2628")
+	DisplayTextToForce(GetPlayersAll(), "Azus |cffffcc00Tree of Eternity|r: Thank you!")
 end
 
 function InitTrig_Azus()
@@ -22746,14 +22752,14 @@ do
 
 	local function announce(name, items)
 		local all = GetPlayersAll()
-		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3842")
+		DisplayTimedTextToForce(all, 30.00, "|cffffcc00--------------------------------------------|r")
 		DisplayTimedTextToForce(all, 30.00, "|cffffcc00Congratulations! You killed: " .. name .. " |cffffcc00!|r")
-		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3888")
-		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3764")
+		DisplayTimedTextToForce(all, 30.00, "|cffffcc00--------------------------------------------|r")
+		DisplayTimedTextToForce(all, 30.00, "|cffffcc00Your reward:|r")
 		for i = 1, #items do
 			DisplayTimedTextToForce(all, 30.00, GetItemName(items[i]))
 		end
-		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3889")
+		DisplayTimedTextToForce(all, 30.00, "|cffffcc00--------------------------------------------|r")
 	end
 
 	local creepByType = {}
@@ -23149,9 +23155,9 @@ function Trig_Exp_InitActions()
 		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 	udg_ExpGain = 0.93 + (0.07 * I2R(udg_PlayerNumber))
-	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "TRIGSTR_4729")
+	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "")
 	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "|cffffcc00Experience Rate - " .. (R2S(udg_ExpGain * 100.00) .. "%"))
-	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "TRIGSTR_4730")
+	DisplayTimedTextToForce(GetPlayersAll(), 60.00, "|cff999999for more info, use command: -gameinfo|r")
 end
 
 function InitTrig_Exp_Init()
@@ -23793,29 +23799,29 @@ do
 
 	-- Counts include the picked item; the first rule whose counts are all reached rejects it.
 	local EQUIPMENT_RULES = {
-		helmet = {{need = {{"helmet", 2}}, message = "TRIGSTR_2774"}},
-		chest = {{need = {{"chest", 2}}, message = "TRIGSTR_2773"}},
-		boots = {{need = {{"boots", 2}}, message = "TRIGSTR_2772"}},
-		cloak = {{need = {{"cloak", 2}}, message = "TRIGSTR_2758"}},
+		helmet = {{need = {{"helmet", 2}}, message = "|cffffcc00You can only equip one type of this item. (Helmet)|r"}},
+		chest = {{need = {{"chest", 2}}, message = "|cffffcc00Only one type of this item can be equipped. (Chest)|r"}},
+		boots = {{need = {{"boots", 2}}, message = "|cffffcc00Only one type of this item can be equipped. (Boots)|r"}},
+		cloak = {{need = {{"cloak", 2}}, message = "|cffffcc00You can only equip one type of this item. (Cloak)|r"}},
 		oneHand = {
-			{need = {{"oneHand", 3}}, message = "TRIGSTR_2771"},
-			{need = {{"twoHand", 1}}, message = "TRIGSTR_2770"},
-			{need = {{"oneHand", 2}, {"shield", 1}}, message = "TRIGSTR_2769"},
+			{need = {{"oneHand", 3}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
+			{need = {{"twoHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
+			{need = {{"oneHand", 2}, {"shield", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
 		},
 		twoHand = {
-			{need = {{"twoHand", 2}}, message = "TRIGSTR_2768"},
-			{need = {{"oneHand", 1}}, message = "TRIGSTR_2767"},
-			{need = {{"shield", 1}}, message = "TRIGSTR_2766"},
+			{need = {{"twoHand", 2}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
+			{need = {{"oneHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
+			{need = {{"shield", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
 		},
 		shield = {
-			{need = {{"shield", 2}}, message = "TRIGSTR_2765"},
-			{need = {{"oneHand", 2}}, message = "TRIGSTR_2764"},
-			{need = {{"twoHand", 1}}, message = "TRIGSTR_2763"},
+			{need = {{"shield", 2}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
+			{need = {{"oneHand", 2}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
+			{need = {{"twoHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
 		},
-		gloves = {{need = {{"gloves", 2}}, message = "TRIGSTR_2762"}},
-		ring = {{need = {{"ring", 3}}, message = "TRIGSTR_2761"}},
-		amulet = {{need = {{"amulet", 2}}, message = "TRIGSTR_2760"}},
-		belt = {{need = {{"belt", 2}}, message = "TRIGSTR_2759"}},
+		gloves = {{need = {{"gloves", 2}}, message = "|cffffcc00You can only equip one type of this item. (Gloves)|r"}},
+		ring = {{need = {{"ring", 3}}, message = "|cffffcc00Only two types of this item can be equipped. (Ring)|r"}},
+		amulet = {{need = {{"amulet", 2}}, message = "|cffffcc00You can only equip one type of this item. (Amulet)|r"}},
+		belt = {{need = {{"belt", 2}}, message = "|cffffcc00You can only equip one type of this item. (Belt)|r"}},
 	}
 
 	local HERO_ONLY_ITEMS = {
@@ -24398,49 +24404,49 @@ function Trig_Teleport_InitActions()
 	DialogClear(udg_TeleportDT[2])
 	DialogClear(udg_TeleportDT[3])
 	DialogClear(udg_TeleportDT[4])
-	DialogSetMessage(udg_TeleportDT[1], "TRIGSTR_4390")
-	DialogSetMessage(udg_TeleportDT[2], "TRIGSTR_4403")
-	DialogSetMessage(udg_TeleportDT[3], "TRIGSTR_4775")
-	DialogSetMessage(udg_TeleportDT[4], "TRIGSTR_5499")
+	DialogSetMessage(udg_TeleportDT[1], "Great Forest")
+	DialogSetMessage(udg_TeleportDT[2], "Middlestone")
+	DialogSetMessage(udg_TeleportDT[3], "Teleport to World")
+	DialogSetMessage(udg_TeleportDT[4], "Frozen Valley")
 	-- The Great Forst
-	DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4391")
+	DialogAddButtonBJ(udg_TeleportDT[1], "Wolf Forest (5th level)")
 	udg_TeleportDbT1[1] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4392")
+	DialogAddButtonBJ(udg_TeleportDT[1], "Deep Forest (10th level)")
 	udg_TeleportDbT1[2] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4395")
+	DialogAddButtonBJ(udg_TeleportDT[1], "Poisonous Lands (15th level)")
 	udg_TeleportDbT1[3] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4394")
+	DialogAddButtonBJ(udg_TeleportDT[1], "Magic Grove (20th level)")
 	udg_TeleportDbT1[4] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4396")
+	DialogAddButtonBJ(udg_TeleportDT[1], "Town: Middlestone")
 	udg_TeleportDbT1[5] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[1], "TRIGSTR_4393")
+	DialogAddButtonBJ(udg_TeleportDT[1], "Cancel")
 	udg_TeleportDbT1[9] = GetLastCreatedButtonBJ()
 	-- Middlestone
-	DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_4404")
+	DialogAddButtonBJ(udg_TeleportDT[2], "Bandit Camps (30th level)")
 	udg_TeleportDbT2[1] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_5446")
+	DialogAddButtonBJ(udg_TeleportDT[2], "Town: The Great Forest")
 	udg_TeleportDbT2[2] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_5498")
+	DialogAddButtonBJ(udg_TeleportDT[2], "Frozen Valley (35-45 level)")
 	udg_TeleportDbT2[3] = GetLastCreatedButtonBJ()
 	if gg_rct_TP_deadlyWay ~= nil then
 		udg_TeleportDbT2[4] = DialogAddButton(udg_TeleportDT[2], DEADLY_WAY_BUTTON, 0)
 	end
-	DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_4405")
+	DialogAddButtonBJ(udg_TeleportDT[2], "Cancel")
 	udg_TeleportDbT2[9] = GetLastCreatedButtonBJ()
 	-- Load Zone
-	DialogAddButtonBJ(udg_TeleportDT[3], "TRIGSTR_4776")
+	DialogAddButtonBJ(udg_TeleportDT[3], "Town: The Great Forest")
 	udg_TeleportDbT3[1] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[3], "TRIGSTR_4778")
+	DialogAddButtonBJ(udg_TeleportDT[3], "Town: Middlestone")
 	udg_TeleportDbT3[2] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[3], "TRIGSTR_4777")
+	DialogAddButtonBJ(udg_TeleportDT[3], "Cancel")
 	udg_TeleportDbT3[9] = GetLastCreatedButtonBJ()
 	-- Frozen Valley
-	DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5500")
+	DialogAddButtonBJ(udg_TeleportDT[4], "Town: Middlestone")
 	udg_TeleportDbT4[1] = GetLastCreatedButtonBJ()
 	if gg_rct_TP_deadlyWay ~= nil then
 		udg_TeleportDbT4[2] = DialogAddButton(udg_TeleportDT[4], DEADLY_WAY_BUTTON, 0)
 	end
-	DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5503")
+	DialogAddButtonBJ(udg_TeleportDT[4], "Cancel")
 	udg_TeleportDbT4[9] = GetLastCreatedButtonBJ()
 	-- The Deadly Way
 	DialogClear(udg_TeleportDT[5])
@@ -24682,8 +24688,8 @@ SkillBooks = {}
 do
 	local PET = FourCC("U002")
 	local LEVEL_UP_EFFECT = "Abilities\\Spells\\Items\\AIam\\AIamTarget.mdl"
-	local CANCEL = "TRIGSTR_5632"
-	local MESSAGES = {profession = "TRIGSTR_5634", none = "TRIGSTR_5635"}
+	local CANCEL = "Cancel"
+	local MESSAGES = {profession = "Only profession heroes can use this Spellbook.", none = "|cff999999None of your skills can be upgraded with this Spellbook..."}
 	-- The dialog lists every candidate plus Cancel; more than this would not fit, so such a profession fails at load.
 	local MAX_CHOICES = 7
 
@@ -25120,7 +25126,7 @@ function Trig_VKCommandsActions()
 			if ((SubStringBJ(GetEventPlayerChatString(), 7, 9) == I2S(GetConvertedPlayerId(GetTriggerPlayer()))) or (SubStringBJ(GetEventPlayerChatString(), 7, 22) == GetPlayerName(GetTriggerPlayer()))) or (SubStringBJ(GetEventPlayerChatString(), 7, 1023) == udg_VKColors[GetForLoopIndexB()]) then
 				if udg_VKSetup[4] >= 1 then
 					udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-					DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3865")
+					DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You can't kick yourself.|r")
 					DestroyForce(udg_TempForce)
 				end
 				return
@@ -25135,7 +25141,7 @@ function Trig_VKCommandsActions()
 						while true do
 							if bj_forLoopBIndex > bj_forLoopBIndexEnd then break end
 							if (GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING) and (((SubStringBJ(GetEventPlayerChatString(), 7, 22) == GetPlayerName(ConvertedPlayer(GetForLoopIndexA()))) or (SubStringBJ(GetEventPlayerChatString(), 7, 9) == I2S(GetForLoopIndexA()))) or (SubStringBJ(GetEventPlayerChatString(), 7, 1023) == udg_VKColors[GetForLoopIndexB()])) then
-								CustomDefeatBJ(ConvertedPlayer(GetForLoopIndexA()), "TRIGSTR_3861")
+								CustomDefeatBJ(ConvertedPlayer(GetForLoopIndexA()), "You got kicked!")
 								if udg_VKSetup[4] >= 1 then
 									udg_TempForce = YDWEGetPlayersByMapControlNull(MAP_CONTROL_USER)
 									DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00The player|r " .. (GetPlayerName(ConvertedPlayer(GetForLoopIndexA())) .. " |cffffff00has been kicked.|r"))
@@ -25146,7 +25152,7 @@ function Trig_VKCommandsActions()
 								if GetForLoopIndexA() == udg_VKSetup[10] then
 									if udg_VKSetup[4] >= 1 then
 										udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3860")
+										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00Requested kick could not be preformed.|r")
 										DestroyForce(udg_TempForce)
 									end
 									return
@@ -25181,10 +25187,10 @@ function Trig_VKCommandsActions()
 									udg_VKMultiboard = GetLastCreatedMultiboard()
 									-- Row 1
 									YDWEMultiboardSetItemStyleBJNull(udg_VKMultiboard, 1, 1, true, false)
-									YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 1, "TRIGSTR_3863")
+									YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 1, "|cff00ff00Yes|r: 1")
 									-- Row 2
 									YDWEMultiboardSetItemStyleBJNull(udg_VKMultiboard, 1, 2, true, false)
-									YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 2, "TRIGSTR_3864")
+									YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 2, "|cffff0000No|r: 0")
 								end
 								StartTimerBJ(udg_VKTime, false, I2R(udg_VKSetup[0]))
 								udg_VKTime = GetLastCreatedTimerBJ()
@@ -25202,7 +25208,7 @@ function Trig_VKCommandsActions()
 								if GetForLoopIndexA() == udg_VKSetup[10] then
 									if udg_VKSetup[4] >= 1 then
 										udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3862")
+										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00Requested kick could not be preformed.|r")
 										DestroyForce(udg_TempForce)
 									end
 									return
@@ -25228,7 +25234,7 @@ function Trig_VKCommandsActions()
 			udg_VKCheck = true
 			if udg_VKSetup[4] >= 1 then
 				udg_TempForce = YDWEGetPlayersByMapControlNull(MAP_CONTROL_USER)
-				DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3873")
+				DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00The kick session has been aborted.|r")
 				DestroyForce(udg_TempForce)
 			end
 			return
@@ -25237,13 +25243,13 @@ function Trig_VKCommandsActions()
 				if GetTriggerPlayer() == ConvertedPlayer(udg_VKSetup[8]) then
 					if udg_VKSetup[4] >= 1 then
 						udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-						DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3867")
+						DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00No kick session can be aborted.|r")
 						DestroyForce(udg_TempForce)
 					end
 				else
 					if udg_VKSetup[4] >= 1 then
 						udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-						DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3866")
+						DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You can't abort a kick session.|r")
 						DestroyForce(udg_TempForce)
 					end
 				end
@@ -25262,7 +25268,7 @@ function Trig_VKCommandsActions()
 							DestroyForce(udg_TempForce)
 						else
 							udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-							DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3872")
+							DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00Your vote has been added.|r")
 							DestroyForce(udg_TempForce)
 						end
 					end
@@ -25281,7 +25287,7 @@ function Trig_VKCommandsActions()
 								DestroyForce(udg_TempForce)
 							else
 								udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-								DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3871")
+								DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00Your vote has been added.|r")
 								DestroyForce(udg_TempForce)
 							end
 						end
@@ -25292,20 +25298,20 @@ function Trig_VKCommandsActions()
 								if udg_VKVoted[GetConvertedPlayerId(GetTriggerPlayer())] == udg_VKSetup[14] then
 									if udg_VKSetup[4] >= 1 then
 										udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3869")
+										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You've used all your votes.|r")
 										DestroyForce(udg_TempForce)
 									end
 								else
 									if udg_VKSetup[4] >= 1 then
 										udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3868")
+										DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You can't vote on your own kick session.|r")
 										DestroyForce(udg_TempForce)
 									end
 								end
 							else
 								if udg_VKSetup[4] >= 1 then
 									udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-									DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3870")
+									DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You can't vote now.|r")
 									DestroyForce(udg_TempForce)
 								end
 							end
@@ -25318,12 +25324,12 @@ function Trig_VKCommandsActions()
 	end
 	if ((udg_VKSetup[4] >= 1) and (SubStringBJ(GetEventPlayerChatString(), 2, 6) == "kick ")) and (udg_VKCheck == false) then
 		udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-		DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3875")
+		DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00You can't start a new kick session at the moment.|r")
 		DestroyForce(udg_TempForce)
 	else
 		if (udg_VKSetup[4] >= 1) and (udg_VKSetup[13] >= 1) then
 			udg_TempForce = YDWEGetForceOfPlayerNull(GetTriggerPlayer())
-			DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "TRIGSTR_3874")
+			DisplayTimedTextToForce(udg_TempForce, I2R(udg_VKSetup[1]), "|cffffff00Invalid command.|r")
 			DestroyForce(udg_TempForce)
 		end
 	end
@@ -25366,7 +25372,7 @@ function Trig_VKEndKickActions()
 		DestroyMultiboard(udg_VKMultiboard)
 	end
 	if udg_VKVotes[0] == (udg_VKSetup[5] - 1) then
-		CustomDefeatBJ(udg_VKPlayers[1], "TRIGSTR_3876")
+		CustomDefeatBJ(udg_VKPlayers[1], "You got kicked!")
 		if udg_VKSetup[12] >= 1 then
 			udg_TempGroup = YDWEGetUnitsOfPlayerMatchingNull(udg_VKPlayers[1], nil)
 			ForGroupBJ(udg_TempGroup, Trig_VKEndKickFunc004Func004Func002002)

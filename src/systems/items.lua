@@ -21,29 +21,29 @@ do
 
 	-- Counts include the picked item; the first rule whose counts are all reached rejects it.
 	local EQUIPMENT_RULES = {
-		helmet = {{need = {{"helmet", 2}}, message = "TRIGSTR_2774"}},
-		chest = {{need = {{"chest", 2}}, message = "TRIGSTR_2773"}},
-		boots = {{need = {{"boots", 2}}, message = "TRIGSTR_2772"}},
-		cloak = {{need = {{"cloak", 2}}, message = "TRIGSTR_2758"}},
+		helmet = {{need = {{"helmet", 2}}, message = "|cffffcc00You can only equip one type of this item. (Helmet)|r"}},
+		chest = {{need = {{"chest", 2}}, message = "|cffffcc00Only one type of this item can be equipped. (Chest)|r"}},
+		boots = {{need = {{"boots", 2}}, message = "|cffffcc00Only one type of this item can be equipped. (Boots)|r"}},
+		cloak = {{need = {{"cloak", 2}}, message = "|cffffcc00You can only equip one type of this item. (Cloak)|r"}},
 		oneHand = {
-			{need = {{"oneHand", 3}}, message = "TRIGSTR_2771"},
-			{need = {{"twoHand", 1}}, message = "TRIGSTR_2770"},
-			{need = {{"oneHand", 2}, {"shield", 1}}, message = "TRIGSTR_2769"},
+			{need = {{"oneHand", 3}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
+			{need = {{"twoHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
+			{need = {{"oneHand", 2}, {"shield", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
 		},
 		twoHand = {
-			{need = {{"twoHand", 2}}, message = "TRIGSTR_2768"},
-			{need = {{"oneHand", 1}}, message = "TRIGSTR_2767"},
-			{need = {{"shield", 1}}, message = "TRIGSTR_2766"},
+			{need = {{"twoHand", 2}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
+			{need = {{"oneHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
+			{need = {{"shield", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
 		},
 		shield = {
-			{need = {{"shield", 2}}, message = "TRIGSTR_2765"},
-			{need = {{"oneHand", 2}}, message = "TRIGSTR_2764"},
-			{need = {{"twoHand", 1}}, message = "TRIGSTR_2763"},
+			{need = {{"shield", 2}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
+			{need = {{"oneHand", 2}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
+			{need = {{"twoHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
 		},
-		gloves = {{need = {{"gloves", 2}}, message = "TRIGSTR_2762"}},
-		ring = {{need = {{"ring", 3}}, message = "TRIGSTR_2761"}},
-		amulet = {{need = {{"amulet", 2}}, message = "TRIGSTR_2760"}},
-		belt = {{need = {{"belt", 2}}, message = "TRIGSTR_2759"}},
+		gloves = {{need = {{"gloves", 2}}, message = "|cffffcc00You can only equip one type of this item. (Gloves)|r"}},
+		ring = {{need = {{"ring", 3}}, message = "|cffffcc00Only two types of this item can be equipped. (Ring)|r"}},
+		amulet = {{need = {{"amulet", 2}}, message = "|cffffcc00You can only equip one type of this item. (Amulet)|r"}},
+		belt = {{need = {{"belt", 2}}, message = "|cffffcc00You can only equip one type of this item. (Belt)|r"}},
 	}
 
 	local HERO_ONLY_ITEMS = {

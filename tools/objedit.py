@@ -8,11 +8,12 @@
   python -I tools/objedit.py delete-object <file> <objId> [--write]
   python -I tools/objedit.py delete-field <file> <objId> <field> [level] [--write]
   python -I tools/objedit.py copy-object <file> <objId> --ref <rev|file|rev:path> [--write]
-  python -I tools/objedit.py repair <file> --ref <rev|file|rev:path> [--write]
   python -I tools/objedit.py new <file> <newId> <base> [--like <objId>] [--write]
   python -I tools/objedit.py apply <file> <ops.json> [--write]
 
 Without --write the edit is only previewed as a typed diff. See ai_docs/tools.md.
+A map's war3map.<ext> is read together with its war3mapSkin.<ext> as one file; edits go back to the file
+World Editor keeps each field in (SKIN_FIELDS).
 """
 import argparse
 import copy
@@ -29,6 +30,18 @@ TYPE_CODES = {v: k for k, v in TYPES.items()}
 TABLES = ("orig", "custom")
 ZERO_ID = b"\0\0\0\0"
 TRIGSTR_RE = re.compile(r"^TRIGSTR_(\d+)$")
+# Fields World Editor 2.0 writes to war3mapSkin.<ext>, taken from its save of this map; anything else stays in war3map.<ext>.
+SKIN_FIELDS = {
+    "w3u": set("ua1m uaap ualp uani ubpr uclb uclg uclr ucun ucut uerd uhot uico uma1 umdl umxp umxr unam unsf upro upru "
+               "usca uscb ushb ushh ushr ushu ushw ushx ushy uslz usnd uspa ussc ussi utip uubs uuch uver".split()),
+    "w3t": set("iclb iclg iclr ides ifil iico isca uhot unam utip utub".split()),
+    "w3a": set("aani aart abpx abpy acap acat aeat aefs ahky alig amac amat anam ansf arar aret arhk arpx arpy arut asat "
+               "aspt ata0 ata1 atac atat atp1 auar aub1 auhk aut1 auu1".split()),
+    "w3h": set("fart feat fnam fnsf fsat fspd fspt fta0 fta1 ftac ftat ftip fube".split()),
+    "w3b": set("bfil bfxr bgsc bmas bmis bnam bptx bshd btxf bvcb bvcg bvcr".split()),
+    "w3d": set(),
+    "w3q": set("ghk1 gnam".split()),
+}
 
 
 class EditError(Exception):
@@ -62,8 +75,8 @@ class Obj:
 
 
 class ObjFile:
-    def __init__(self, ver, ext, tables):
-        self.ver, self.ext, self.tables = ver, ext, tables
+    def __init__(self, ver, ext, tables, skin=False):
+        self.ver, self.ext, self.tables, self.skin = ver, ext, tables, skin
 
     @property
     def leveled(self):
@@ -245,10 +258,69 @@ def diff_typed(a, b, label=""):
     return out
 
 
+def skin_path(path, ext):
+    folder, name = os.path.split(str(path))
+    if name.lower() != f"war3map.{ext}":
+        return None
+    return os.path.join(folder, f"war3mapSkin.{ext}")
+
+
+def is_skin(ext, fid):
+    return show_id(fid) in SKIN_FIELDS[ext]
+
+
+def merge(main, skin):
+    if [o.key for o in main.objects()] != [o.key for o in skin.objects()]:
+        raise EditError("war3map and war3mapSkin files list different objects")
+    for o, s in zip(main.objects(), skin.objects()):
+        if [flag for flag, _ in o.sets] != [flag for flag, _ in s.sets]:
+            raise EditError(f"{o.key}: war3map and war3mapSkin sets differ")
+        for (_, mods), (_, extra) in zip(o.sets, s.sets):
+            mods.extend(extra)
+    main.skin = True
+    return main
+
+
+def split(f):
+    def part(want):
+        tables = {t: [Obj(o.table, o.oid, o.nid, [[flag, [m for m in mods if is_skin(f.ext, m.fid) == want]]
+                                                   for flag, mods in o.sets]) for o in f.tables[t]] for t in TABLES}
+        return ObjFile(f.ver, f.ext, tables)
+    return part(False), part(True)
+
+
+def encode(f):
+    if not f.skin:
+        return serialize(f)
+    main, skin = split(f)
+    return serialize(main), serialize(skin)
+
+
+def decode(data, ext):
+    if isinstance(data, tuple):
+        return merge(parse(data[0], ext), parse(data[1], ext))
+    return parse(data, ext)
+
+
+def canon(entries, ext):
+    """Typed entries with each set's war3map fields before its war3mapSkin fields, the order a pair re-reads in."""
+    out = []
+    for k, mods in entries:
+        flags = list(dict.fromkeys(e[0] for e in mods))
+        out.append((k, sorted(mods, key=lambda e: (flags.index(e[0]), e[1] in SKIN_FIELDS[ext]))))
+    return out
+
+
 def load(path, ext=None):
+    ext = file_ext(str(path), ext)
     with open(path, "rb") as fh:
         data = fh.read()
-    return data, parse(data, file_ext(path, ext))
+    sp = skin_path(path, ext)
+    if sp is None or not os.path.exists(sp):
+        return data, parse(data, ext)
+    with open(sp, "rb") as fh:
+        skin = fh.read()
+    return (data, skin), merge(parse(data, ext), parse(skin, ext))
 
 
 def find_object(f, obj_id):
@@ -341,7 +413,7 @@ def op_delete_object(f, args):
 
 
 def op_copy_object(f, args):
-    ref = parse(read_ref(args.file, args.ref), f.ext)
+    ref = load_ref(args.file, args.ref, f.ext)
     src = find_object(ref, args.obj)
     taken = [o.key for o in f.objects() if o.user_id == src.user_id]
     if taken:
@@ -385,9 +457,8 @@ def run_ops(path, args):
     with open(args.ops, encoding="utf-8") as fh:
         ops = json.load(fh)
     data, f = load(path, args.ext)
+    check_round_trip(path, f, data)
     before = typed(f)
-    if serialize(f) != data:
-        raise EditError(f"{path} does not round-trip byte-exact; refusing to edit")
     expected = before
     for i, spec in enumerate(ops):
         ns = argparse.Namespace(obj=spec.get("obj"), base=spec.get("base"), like=spec.get("like"),
@@ -405,8 +476,9 @@ def run_ops(path, args):
                 raise EditError(f"unknown op {spec['op']!r}")
         except EditError as e:
             raise EditError(f"op {i} {spec}: {e}")
-    out = serialize(f)
-    after = typed(parse(out, f.ext))
+    expected = canon(expected, f.ext)
+    out = encode(f)
+    after = canon(typed(decode(out, f.ext)), f.ext)
     if after != expected:
         raise EditError("re-parsed output differs from the intended edit; nothing written:\n"
                         + "\n".join(diff_typed(expected, after, "unexpected")))
@@ -414,7 +486,7 @@ def run_ops(path, args):
     print(f"{len(ops)} ops, {len(changes)} changed entries")
     if args.write and changes:
         write_checked(path, data, out)
-        print(f"written {path}")
+        print(f"written {written(path, data, out)}")
     elif not args.write:
         print("\n".join(changes[:200]))
         print("(preview; pass --write to save)")
@@ -447,24 +519,52 @@ def op_delete_field(f, args):
     return exp
 
 
+def check_round_trip(path, f, data):
+    if encode(f) == data:
+        return
+    if f.skin:
+        fids = lambda raw: {show_id(m.fid) for o in parse(raw, f.ext).objects() for _, ms in o.sets for m in ms}
+        moved = sorted(fids(data[0]) & SKIN_FIELDS[f.ext]) + sorted(fids(data[1]) - SKIN_FIELDS[f.ext])
+        if moved:
+            raise EditError(f"{path}: fields stored in the other file than SKIN_FIELDS says: {', '.join(moved)}; "
+                            "update SKIN_FIELDS from the World Editor save")
+    raise EditError(f"{path} does not round-trip byte-exact; refusing to edit")
+
+
 def write_checked(path, original, new_bytes):
-    with open(path, "rb") as fh:
-        if fh.read() != original:
-            raise EditError(f"{path} changed on disk while editing; nothing written")
-    tmp = path + ".objedit.tmp"
-    with open(tmp, "wb") as fh:
-        fh.write(new_bytes)
-    os.replace(tmp, path)
+    path = str(path)
+    if isinstance(original, tuple):
+        paths = [path, skin_path(path, file_ext(path))]
+        pairs = list(zip(paths, original, new_bytes))
+    else:
+        pairs = [(path, original, new_bytes)]
+    for p, old, _ in pairs:
+        with open(p, "rb") as fh:
+            if fh.read() != old:
+                raise EditError(f"{p} changed on disk while editing; nothing written")
+    for p, old, new in pairs:
+        if new == old:
+            continue
+        tmp = p + ".objedit.tmp"
+        with open(tmp, "wb") as fh:
+            fh.write(new)
+        os.replace(tmp, p)
+
+
+def written(path, original, new_bytes):
+    if not isinstance(original, tuple):
+        return str(path)
+    names = [str(path), skin_path(str(path), file_ext(str(path)))]
+    return ", ".join(n for n, old, new in zip(names, original, new_bytes) if old != new)
 
 
 def run_object_edit(path, args, op):
     data, f = load(path, args.ext)
+    check_round_trip(path, f, data)
     before = typed(f)
-    if serialize(f) != data:
-        raise EditError(f"{path} does not round-trip byte-exact; refusing to edit")
-    expected = op(f, args)
-    out = serialize(f)
-    after = typed(parse(out, f.ext))
+    expected = canon(op(f, args), f.ext)
+    out = encode(f)
+    after = canon(typed(decode(out, f.ext)), f.ext)
     changes = diff_typed(before, after)
     if after != expected:
         raise EditError("re-parsed output differs from the intended edit; nothing written:\n"
@@ -475,7 +575,7 @@ def run_object_edit(path, args, op):
     print("\n".join(changes))
     if args.write:
         write_checked(path, data, out)
-        print(f"written {path}")
+        print(f"written {written(path, data, out)}")
     else:
         print("(preview; pass --write to save)")
 
@@ -548,185 +648,14 @@ def run_wts_edit(obj_path, args):
         print("(preview; pass --write to save)")
 
 
-def parse_number(text):
-    s = text.strip()
-    if not s or "_" in s:
-        return None
-    try:
-        return int(s, 10)
-    except ValueError:
-        pass
-    try:
-        v = float(s)
-    except ValueError:
-        return None
-    return v if v == v and abs(v) != float("inf") else None
-
-
-def f32(v):
-    return struct.pack("<f", v)
-
-
 def format_real(v):
     for p in range(10):
         s = f"{v:.{p}f}"
         if "." in s:
             s = s.rstrip("0").rstrip(".")
-        if f32(float(s)) == f32(v):
+        if struct.pack("<f", float(s)) == struct.pack("<f", v):
             return s
     return repr(v)
-
-
-def same_value(t1, raw1, t2, raw2):
-    if t1 == t2 and raw1 == raw2:
-        return True
-    if t1 == 3 and t2 == 3:
-        return False
-    if t1 == 3 or t2 == 3:
-        text, nt, nraw = (raw1, t2, raw2) if t1 == 3 else (raw2, t1, raw1)
-        n = parse_number(text.decode("utf-8", "replace"))
-        if n is None:
-            return False
-        if nt == 0:
-            return n == decode_value(0, nraw)
-        try:
-            return f32(n) == nraw or float(n) == decode_value(nt, nraw)
-        except OverflowError:
-            return False
-    return decode_value(t1, raw1) == decode_value(t2, raw2)
-
-
-def convert_raw(t, raw, to_t):
-    """Re-encode a value in another type; EditError when it cannot be represented."""
-    if t == to_t:
-        return raw
-    v = decode_value(t, raw)
-    where = f"{TYPES[t]}={v!r} as {TYPES[to_t]}"
-    if to_t == 3:
-        return (str(v) if t == 0 else format_real(v)).encode("utf-8")
-    if t == 3:
-        n = parse_number(v)
-        if n is None:
-            raise EditError(f"cannot store {where}")
-        v = n
-    if to_t == 0:
-        if float(v) != int(v):
-            raise EditError(f"cannot store {where}: not an integer")
-        try:
-            return struct.pack("<i", int(v))
-        except struct.error as e:
-            raise EditError(f"cannot store {where}: {e}")
-    try:
-        return f32(float(v))
-    except OverflowError as e:
-        raise EditError(f"cannot store {where}: {e}")
-
-
-def keyed_objects(f):
-    res, count = {}, {}
-    for o in f.objects():
-        n = count[o.key] = count.get(o.key, 0) + 1
-        res[(o.key, n)] = o
-    return res
-
-
-def keyed_mods(o):
-    res, count = {}, {}
-    for flag, mods in o.sets:
-        for m in mods:
-            base = (flag, m.fid, m.lvl, m.dat)
-            n = count[base] = count.get(base, 0) + 1
-            res[base + (n,)] = m
-    return res
-
-
-def type_table(f):
-    counts = {}
-    for o in f.objects():
-        for _flag, mods in o.sets:
-            for m in mods:
-                c = counts.setdefault(m.fid, {})
-                c[m.type] = c.get(m.type, 0) + 1
-    return {fid: max(c, key=c.get) for fid, c in counts.items()}
-
-
-def repair(cur, ref):
-    """Rewrite cur in place with ref's types, encodings and order; return stats and notes."""
-    if cur.ext != ref.ext:
-        raise EditError(f"kinds differ: {cur.ext} vs {ref.ext}")
-    types = type_table(ref)
-    st = {"restored": 0, "reordered": 0, "kept": 0, "retyped_new": 0, "unknown": 0}
-    notes = []
-    ref_objs = keyed_objects(ref)
-    ref_pos = {k: i for i, k in enumerate(ref_objs)}
-    cur_objs = keyed_objects(cur)
-    for (key, n), o in cur_objs.items():
-        r = ref_objs.get((key, n))
-        rmods = keyed_mods(r) if r else {}
-        before_order = list(keyed_mods(o))
-        fixed = {}
-        for mk, m in keyed_mods(o).items():
-            rm = rmods.get(mk)
-            fid = show_id(m.fid)
-            if rm is not None:
-                if m.type == rm.type and m.raw == rm.raw:
-                    fixed[mk] = Mod(m.fid, m.type, m.lvl, m.dat, m.raw, rm.end)
-                elif same_value(m.type, m.raw, rm.type, rm.raw):
-                    fixed[mk] = Mod(m.fid, rm.type, m.lvl, m.dat, rm.raw, rm.end)
-                    st["restored"] += 1
-                else:
-                    try:
-                        raw = convert_raw(m.type, m.raw, rm.type)
-                    except EditError as e:
-                        raise EditError(f"{key} {fid} lvl={m.lvl}: {e}")
-                    fixed[mk] = Mod(m.fid, rm.type, m.lvl, m.dat, raw, rm.end)
-                    st["kept"] += 1
-                continue
-            want = types.get(m.fid)
-            if want is None:
-                st["unknown"] += 1
-                notes.append(f"unknown field type, left as {TYPES[m.type]}: {key} {fid} lvl={m.lvl} = {m.value!r}")
-                fixed[mk] = m
-            elif want != m.type:
-                try:
-                    raw = convert_raw(m.type, m.raw, want)
-                except EditError as e:
-                    raise EditError(f"{key} {fid} lvl={m.lvl} (new field): {e}")
-                notes.append(f"new field retyped: {key} {fid} lvl={m.lvl} {TYPES[m.type]}={m.value!r}"
-                             f" -> {TYPES[want]}={decode_value(want, raw)!r}")
-                fixed[mk] = Mod(m.fid, want, m.lvl, m.dat, raw, m.end)
-                st["retyped_new"] += 1
-            else:
-                fixed[mk] = m
-        if r is not None:
-            ref_flags = [flag for flag, _ in r.sets]
-            ref_order = {mk: i for i, mk in enumerate(rmods)}
-            cur_flags = [flag for flag, _ in o.sets]
-            flags = [fl for fl in ref_flags if fl in cur_flags] + [fl for fl in cur_flags if fl not in ref_flags]
-            new_sets = []
-            for fl in flags:
-                ks = [mk for mk in fixed if mk[0] == fl]
-                ks.sort(key=lambda mk: (0, ref_order[mk]) if mk in ref_order else (1, 0))
-                new_sets.append([fl, [fixed[mk] for mk in ks]])
-            o.sets = new_sets
-        else:
-            o.sets = [[fl, [fixed[mk] for mk in fixed if mk[0] == fl]] for fl, _ in o.sets]
-        if list(keyed_mods(o)) != before_order:
-            st["reordered"] += 1
-    for table in TABLES:
-        objs = cur.tables[table]
-        keys = {id(o): k for k, o in cur_objs.items()}
-        order = sorted(range(len(objs)), key=lambda i: (ref_pos.get(keys[id(objs[i])], len(ref_pos)), i))
-        if order != list(range(len(objs))):
-            st["reordered"] += 1
-            cur.tables[table] = [objs[i] for i in order]
-    if cur.ver != ref.ver:
-        if ref.ver >= 3 or all(len(o.sets) == 1 and o.sets[0][0] == 0 for o in cur.objects()):
-            notes.append(f"file version restored: {cur.ver} -> {ref.ver}")
-            cur.ver = ref.ver
-        else:
-            notes.append(f"file version kept at {cur.ver} (reference has {ref.ver}; sets do not fit)")
-    return st, notes
 
 
 def read_ref(path, spec):
@@ -750,31 +679,45 @@ def read_ref(path, spec):
     return res.stdout
 
 
-def cmd_repair(args):
-    data, cur = load(args.file, args.ext)
-    ref_data = read_ref(args.file, args.ref)
-    ref = parse(ref_data, cur.ext)
-    st, notes = repair(cur, ref)
-    out = serialize(cur)
-    after = parse(out, cur.ext)
-    if serialize(after) != out:
-        raise EditError("repaired output does not round-trip; nothing written")
-    for n in notes:
-        print(n)
-    remaining = diff_typed(typed(ref), typed(after))
-    print("remaining differences vs reference:" if remaining else "remaining differences vs reference: none")
-    for line in remaining:
-        print("  " + line)
-    print(f"restored types/encodings {st['restored']}, reordered {st['reordered']}, kept changes {st['kept']}, "
-          f"new fields retyped {st['retyped_new']}, unknown fields {st['unknown']}")
-    if out == data:
-        print("no change")
-        return
-    if args.write:
-        write_checked(args.file, data, out)
-        print(f"written {args.file}")
-    else:
-        print("(preview; pass --write to save)")
+def load_ref(path, spec, ext):
+    main = parse(read_ref(path, spec), ext)
+    sp = skin_path(path, ext)
+    if sp is None:
+        return main
+    if os.path.isfile(spec):
+        ref_skin = skin_path(spec, ext)
+        if ref_skin is None or not os.path.exists(ref_skin):
+            return main
+        sp, spec = ref_skin, ref_skin
+    elif ":" in spec:
+        rev, rel = spec.split(":", 1)
+        folder, name = rel.rsplit("/", 1) if "/" in rel else ("", rel)
+        if name.lower() != f"war3map.{ext}":
+            return main
+        spec = f"{rev}:{folder + '/' if folder else ''}war3mapSkin.{ext}"
+    try:
+        skin = read_ref(sp, spec)
+    except EditError:
+        return main
+    return merge(main, parse(skin, ext))
+
+
+def resolved(entries, texts):
+    out = []
+    for k, mods in entries:
+        res = []
+        for e in mods:
+            n = trigstr_id(e[5].decode("utf-8", "replace")) if e[4] == "string" else None
+            if n is not None and n in texts:
+                e = e[:5] + (texts[n].replace("\r\n", "\n").encode("utf-8"),)
+            res.append(e)
+        out.append((k, res))
+    return out
+
+
+def git_show(repo, obj):
+    res = subprocess.run(["git", "-C", repo, "show", obj], capture_output=True)
+    return res.stdout if res.returncode == 0 else b""
 
 
 def cmd_get(args):
@@ -801,17 +744,21 @@ def cmd_get(args):
 def cmd_diffgit(args):
     exts = args.exts.split(",") if args.exts else OBJECT_EXTS
     total = 0
+    wts = os.path.join(args.repo, "map", "war3map.wts")
+    old_texts = wts_texts(git_show(args.repo, f"{args.rev}:map/war3map.wts"))
+    new_texts = wts_texts(open(wts, "rb").read()) if os.path.exists(wts) else {}
     for ext in exts:
-        rel = f"map/war3map.{ext}"
-        path = os.path.join(args.repo, rel)
-        old = subprocess.run(["git", "-C", args.repo, "show", f"{args.rev}:{rel}"], capture_output=True).stdout
-        new = open(path, "rb").read() if os.path.exists(path) else b""
+        path = os.path.join(args.repo, "map", f"war3map.{ext}")
+        old = (git_show(args.repo, f"{args.rev}:map/war3map.{ext}"), git_show(args.repo, f"{args.rev}:map/war3mapSkin.{ext}"))
+        old = old if old[1] else old[0]
+        new = load(path, ext)[0] if os.path.exists(path) else b""
         if not old and not new:
             continue
         if old == new:
             print(f"{ext}: byte-identical")
             continue
-        changes = diff_typed(typed(parse(old, ext)), typed(parse(new, ext)), ext)
+        changes = diff_typed(resolved(canon(typed(decode(old, ext)), ext), old_texts),
+                             resolved(canon(typed(decode(new, ext)), ext), new_texts), ext)
         print("\n".join(changes))
         print(f"{ext}: {'typed-equal (bytes differ)' if not changes else f'{len(changes)} typed differences'}")
         total += len(changes)
@@ -841,11 +788,6 @@ def main(argv=None):
         p.add_argument("--wts-file", help="war3map.wts path (default: next to the object file)")
         if write:
             p.add_argument("--write", action="store_true", help="save the change (default: preview)")
-
-    p = sub.add_parser("repair", help="undo wc3-forge type guessing against a reference")
-    p.add_argument("file")
-    p.add_argument("--ref", required=True, help="reference file, git revision (HEAD) or rev:path")
-    p.add_argument("--write", action="store_true")
 
     p = sub.add_parser("get")
     p.add_argument("file")
@@ -908,13 +850,11 @@ def main(argv=None):
             print("\n".join(dump_lines(f)))
         elif args.cmd == "diff":
             ext = file_ext(args.new, args.ext)
-            changes = diff_typed(typed(load(args.old, ext)[1]), typed(load(args.new, ext)[1]))
+            changes = diff_typed(canon(typed(load(args.old, ext)[1]), ext), canon(typed(load(args.new, ext)[1]), ext))
             print("\n".join(changes) if changes else "typed-equal")
             return 1 if changes else 0
         elif args.cmd == "diffgit":
             return cmd_diffgit(args)
-        elif args.cmd == "repair":
-            cmd_repair(args)
         elif args.cmd == "get":
             cmd_get(args)
         elif args.cmd == "set":
