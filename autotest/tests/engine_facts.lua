@@ -264,23 +264,25 @@ do
 		local side = target(AGGRO, 110, 60)
 		PauseUnit(main, true)
 		PauseUnit(side, true)
-		local seen = {}
-		local hook = function(e)
-			if e.source == hero and e.target == main and e.isAttack and seen.main == nil then
-				seen.main = e.amount
-				e.amount = e.amount * 2
-			elseif e.source == hero and e.target == side and seen.side == nil then
-				seen.side = e.amount
-				seen.sideAttack = e.isAttack
+		local function swing(factor)
+			local mains, sides = {}, {}
+			damageHook = function(e)
+				if e.source == hero and e.target == main and e.isAttack then
+					mains[#mains + 1] = string.format("%.2f", e.amount)
+					e.amount = e.amount * factor
+				elseif e.source == hero and e.target == side then
+					sides[#sides + 1] = string.format("%.2f", e.amount)
+				end
 			end
+			AT_Wait(5)
+			damageHook = nil
+			return string.format("x%d: main hits %s, splash hits %s", factor, table.concat(mains, " "), table.concat(sides, " "))
 		end
-		damageHook = hook
 		IssueTargetOrder(hero, "attack", main)
-		AT_WaitUntil(function() return seen.main ~= nil and seen.side ~= nil end, 4)
-		damageHook = nil
-		fact("Cleaving Attack ANca splash vs a doubled main hit", "main original " .. tostring(seen.main) .. " set to "
-			.. tostring(seen.main and seen.main * 2) .. ", splash " .. tostring(seen.side) .. " (isAttack " .. tostring(seen.sideAttack)
-			.. "); splash follows BlzSetEventDamage if it is about the doubled value times the cleave share")
+		local plain = swing(1)
+		local doubled = swing(2)
+		fact("Cleaving Attack ANca splash, plain hit then a doubled main hit", plain .. "; " .. doubled
+			.. "; splash follows BlzSetEventDamage if the second splash is about twice the first")
 		RemoveUnit(hero)
 		RemoveUnit(main)
 		RemoveUnit(side)
@@ -336,6 +338,7 @@ do
 		local hero = CreateUnit(P, FourCC("H001"), x, y, 0)
 		SetUnitInvulnerable(hero, true)
 		UnitAddAbility(hero, FourCC("ANdr"))
+		BlzSetUnitAbilityManaCost(hero, FourCC("ANdr"), 0, 0)
 		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MAX_MANA))
 		local enemy = target(AGGRO, 300)
 		PauseUnit(enemy, true)
@@ -374,12 +377,12 @@ do
 		local ally = target(P, 200)
 		local enemyCaster = CreateUnit(AGGRO, FourCC("hfoo"), x - 200, y, 0)
 		PauseUnit(enemyCaster, true)
-		DummyCast.target(source, "Ainf", 1, "innerfire", ally)
+		DummyCast.target(source, "ACbl", 1, "bloodlust", ally)
 		DummyCast.target(enemyCaster, "Aslo", 1, "slow", ally)
 		AT_Wait(1)
-		local before = "Binf " .. GetUnitAbilityLevel(ally, FourCC("Binf")) .. ", Bslo " .. GetUnitAbilityLevel(ally, FourCC("Bslo"))
+		local before = "Bblo " .. GetUnitAbilityLevel(ally, FourCC("Bblo")) .. ", Bslo " .. GetUnitAbilityLevel(ally, FourCC("Bslo"))
 		UnitRemoveBuffs(ally, false, true)
-		fact("UnitRemoveBuffs(u, false, true)", "before: " .. before .. "; after: Binf " .. GetUnitAbilityLevel(ally, FourCC("Binf")) .. ", Bslo " .. GetUnitAbilityLevel(ally, FourCC("Bslo")))
+		fact("UnitRemoveBuffs(u, false, true)", "before: " .. before .. "; after: Bblo " .. GetUnitAbilityLevel(ally, FourCC("Bblo")) .. ", Bslo " .. GetUnitAbilityLevel(ally, FourCC("Bslo")))
 		RemoveUnit(source)
 		RemoveUnit(ally)
 		RemoveUnit(enemyCaster)

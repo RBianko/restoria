@@ -61,6 +61,8 @@ do
 			AT_Equal(GetPlayerState(Player(0), PLAYER_STATE_RESOURCE_GOLD), gold, "helper gives no gold")
 			AT_Equal(GetHeroXP(h), xp, "helper gives no XP")
 			AT_Check(udg_Respmob_baza_timer_life[slot] > 0, "the last link's death starts the timer")
+			-- Respmob never respawns a creep on a spot a user player sees.
+			SetUnitPosition(h, hx, hy)
 
 			udg_Respmob_baza_timer_life[slot] = math.max(udg_Respmob_gametime, 0.01)
 			local back = AT_WaitUntil(function()

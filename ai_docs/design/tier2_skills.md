@@ -432,15 +432,16 @@ Lineage: **K Scream of Terror (A019)** (enemies' attack −%). Dropped: Death Sc
 New unit types needed by skills: War Banner, Thunder Cloud ward, Storm Totem, Grove Guardian treant, Hawk, a Sanctuary
 ward (or effect only). New item types: Tier-2 Book I and II.
 
-## 6. Engine points to verify (autotest facts before building on them)
+## 6. Engine points (verified in game 2026-11-30, `fact_tier2_*`; details in `systems/libs.md`)
 
-- `BlzSetUnitArmor` / `BlzSetUnitMaxHP` deltas survive item changes and level-ups (Trample, hawk, Bulwark).
-- Stock Great Cleave splashes the amount after `BlzSetEventDamage` (Momentum).
-- `ReviveHero` on a dead hero away from the village while the `Respawn` trigger sleeps (Resurrection).
-- Immolation toggle with 0 drain stays on indefinitely and its buff is readable (Shield Wall, Fallen Stance).
-- `GetUnitCurrentOrder` during a Life Drain channel equals its order id (Soul Siphon).
-- Tornado Slow Aura `Aasl` on a player-owned ward affects only enemies (Thunder Cloud).
-- `UnitRemoveBuffs(u, false, true)` removes only negative buffs (Rallying Verse).
+- `UnitDeltas` armor / max HP deltas survive item changes and level-ups: yes (Trample, hawk, Bulwark).
+- Stock cleave splashes the amount after `BlzSetEventDamage`: **no**, the splash follows the original hit, so Momentum's
+  Crushing Blow bonus must be dealt to the cleave targets by script.
+- `ReviveHero` while the `Respawn` trigger sleeps: works, and the hero stays at the revive point (Resurrection).
+- Immolation with drain 0 set per unit (`Eim2`): stays on (only the activation cost is paid), buff `BEim` readable (Shield Wall, Fallen Stance).
+- `GetUnitCurrentOrder` during a Life Drain channel equals `OrderId("drain")`: yes (Soul Siphon).
+- Tornado Slow Aura `Aasl` on a player-owned unit slows only enemies: yes (Thunder Cloud).
+- `UnitRemoveBuffs(u, false, true)` removes only negative buffs: yes (Rallying Verse).
 
 ## 7. Implementation order and effort
 

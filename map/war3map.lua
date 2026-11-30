@@ -1242,6 +1242,9 @@ do
 		if level > 1 then
 			SetUnitAbilityLevel(dummy, id, level)
 		end
+		-- h01T spawns with 0 mana, so a stock spell with a mana cost is rejected unless the cost is zeroed.
+		BlzSetUnitAbilityManaCost(dummy, id, level - 1, 0)
+		BlzSetUnitAbilityCooldown(dummy, id, level - 1, 0)
 		UnitApplyTimedLife(dummy, TIMED_LIFE, DummyCast.LIFE)
 		return dummy
 	end

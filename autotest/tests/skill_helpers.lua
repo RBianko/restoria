@@ -142,6 +142,7 @@ do
 		local hero = make(P, "H001", 0)
 		SetUnitInvulnerable(hero, true)
 		UnitAddAbility(hero, FourCC("ANdr"))
+		BlzSetUnitAbilityManaCost(hero, FourCC("ANdr"), 0, 0)
 		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MAX_MANA))
 		local enemy = dummy(AGGRO, 300)
 		AT_Check(IssueTargetOrder(hero, "drain", enemy), "drain order rejected")
@@ -155,7 +156,8 @@ do
 		AT_Equal(ticks, 4, "ticks")
 		IssueImmediateOrder(hero, "stop")
 		reason = nil
-		IssueTargetOrder(hero, "drain", enemy)
+		BlzEndUnitAbilityCooldown(hero, FourCC("ANdr"))
+		AT_Check(IssueTargetOrder(hero, "drain", enemy), "second drain order rejected")
 		AT_Wait(0.1)
 		Channel.track(hero, {interval = 0.5, ticks = 8, target = enemy, onEnd = function(n, why) reason = why end})
 		AT_Wait(0.6)
