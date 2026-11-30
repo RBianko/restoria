@@ -53,6 +53,25 @@ do
 		return total / count
 	end
 
+	-- Farthest point from a towards b reached in `step` samples before the first blocked(x, y); a itself is never tested.
+	function BossGeo.reach(ax, ay, bx, by, step, blocked)
+		local length = BossGeo.dist(ax, ay, bx, by)
+		if length == 0 then
+			return ax, ay
+		end
+		local rx, ry = ax, ay
+		local d = 0
+		while d < length do
+			d = math.min(d + step, length)
+			local x, y = ax + (bx - ax) * d / length, ay + (by - ay) * d / length
+			if blocked(x, y) then
+				break
+			end
+			rx, ry = x, y
+		end
+		return rx, ry
+	end
+
 	function BossGeo.ringPoints(x, y, radius, spacing)
 		local n = math.max(8, math.ceil(2 * math.pi * radius / spacing))
 		local points = {}

@@ -1,47 +1,73 @@
+Balar = {}
+
 do
 	local NOVA = FourCC("ACfn")
 	local ENRAGE_ART = "Abilities\\Spells\\Orc\\Bloodlust\\BloodlustTarget.mdl"
+	local ROAR = "Abilities\\Spells\\NightElf\\BattleRoar\\RoarCaster.mdl"
+	local ICE_BLOCK = "Abilities\\Spells\\Undead\\FreezingBreath\\FreezingBreathTargetArt.mdl"
+	local SHARDS = "Abilities\\Spells\\Undead\\FrostNova\\FrostNovaTarget.mdl"
+	local STUN_ART = "Abilities\\Spells\\Human\\Thunderclap\\ThunderclapTarget.mdl"
+	local SHATTERED_ART = "Abilities\\Spells\\Undead\\FrostArmor\\FrostArmorTarget.mdl"
+	local GLACIAL_ART = "Abilities\\Spells\\Undead\\FrostNova\\FrostNovaTarget.mdl"
+	local SNOW = "Abilities\\Spells\\Human\\Blizzard\\BlizzardTarget.mdl"
+	local SHATTER_RANGE = 1500.00
+	local TAG_EVERY = 0.20
+	local RING_START, RING_GROW = 150.00, 60.00
 	local novaTargets = {}
 	local novaDummies = {}
 	local def = nil
 
-	local function isTargetHero(u)
-		return IsUnitType(u, UNIT_TYPE_HERO)
-			and UnitAlive(u)
-			and GetUnitTypeId(u) ~= FourCC("U002")
-			and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER
+	function Balar.shellSize(heroes, tuning)
+		if tuning.shellPerHero <= 0 then
+			return 0
+		end
+		return tuning.shellPerHero * math.max(heroes, tuning.shellMinHeroes)
+	end
+
+	function Balar.shellText(left, total)
+		return string.format("ЛЁД %d %%", math.ceil(100 * math.max(left, 0) / total - 0.001))
+	end
+
+	function Balar.avalancheCount(heroes)
+		if heroes >= 5 then
+			return 2
+		elseif heroes >= 1 then
+			return 1
+		end
+		return 0
+	end
+
+	function Balar.avalancheEvery(tuning, late)
+		return late and tuning.avalancheEveryLate or tuning.avalancheEvery
 	end
 
 	local function inRange(boss, u, range)
-		local dx, dy = GetUnitX(u) - GetUnitX(boss), GetUnitY(u) - GetUnitY(boss)
-		return dx * dx + dy * dy <= range * range
+		return BossGeo.dist(GetUnitX(boss), GetUnitY(boss), GetUnitX(u), GetUnitY(u)) <= range
 	end
 
 	local function novaTarget(fight)
 		local boss = fight.def.unit
 		local range = fight.def.tuning.novaRange
 		local target = fight.target
-		if target and isTargetHero(target) and inRange(boss, target, range) then
+		if target and Boss.isPlayerHero(target) and inRange(boss, target, range) then
 			return target
 		end
 		local best, bestDist = nil, nil
-		local g = CreateGroup()
-		GroupEnumUnitsInRange(g, GetUnitX(boss), GetUnitY(boss), range, nil)
-		ForGroup(g, function()
-			local u = GetEnumUnit()
-			if isTargetHero(u) then
-				local dx, dy = GetUnitX(u) - GetUnitX(boss), GetUnitY(u) - GetUnitY(boss)
-				local dist = dx * dx + dy * dy
-				if bestDist == nil or dist < bestDist then
-					best, bestDist = u, dist
-				end
+		local heroes = Boss.heroesIn(GetUnitX(boss), GetUnitY(boss), range)
+		for i = 1, #heroes do
+			local u = heroes[i]
+			local dist = BossGeo.dist(GetUnitX(boss), GetUnitY(boss), GetUnitX(u), GetUnitY(u))
+			if bestDist == nil or dist < bestDist then
+				best, bestDist = u, dist
 			end
-		end)
-		DestroyGroup(g)
+		end
 		return best
 	end
 
 	local function frostNova(fight)
+		if fight.shell then
+			return
+		end
 		local target = novaTarget(fight)
 		if target == nil then
 			return
@@ -69,9 +95,154 @@ do
 
 	local function enrage(fight)
 		local boss = fight.def.unit
+		fight.late = true
 		BlzSetUnitAttackCooldown(boss, def.baseCooldown / fight.def.tuning.enrageSpeed, 0)
 		fight:effect(AddSpecialEffectTarget(ENRAGE_ART, boss, "hand left"))
 		fight:effect(AddSpecialEffectTarget(ENRAGE_ART, boss, "hand right"))
+	end
+
+	local function endShell(fight, s)
+		fight.shell = nil
+		fight:cancel(s.timer)
+		fight:cancel(s.ring)
+		s.tag:remove()
+		s.pool:remove()
+		fight:destroy(s.art)
+	end
+
+	local function shattered(fight, s)
+		if fight.shell ~= s then
+			return
+		end
+		local boss = fight.def.unit
+		local tuning = fight.def.tuning
+		endShell(fight, s)
+		fight:pause(boss, tuning.shatteredStun)
+		s.hold:remove()
+		DestroyEffect(AddSpecialEffectTarget(SHARDS, boss, "origin"))
+		local stun = fight:effect(AddSpecialEffectTarget(STUN_ART, boss, "overhead"))
+		fight:after(tuning.shatteredStun, function()
+			fight:destroy(stun)
+		end)
+		if fight.exposed then
+			fight.exposed:remove()
+		end
+		fight.exposed = fight:modifier{unit = boss, taken = tuning.shatteredTaken, seconds = tuning.shatteredFor}
+		local glow = fight:effect(AddSpecialEffectTarget(SHATTERED_ART, boss, "chest"))
+		fight:after(tuning.shatteredFor, function()
+			fight:destroy(glow)
+		end)
+		fight:emit("shell_broken")
+	end
+
+	local function glacialShatter(fight, s)
+		if fight.shell ~= s then
+			return
+		end
+		local boss = fight.def.unit
+		local tuning = fight.def.tuning
+		endShell(fight, s)
+		s.hold:remove()
+		local x, y = GetUnitX(boss), GetUnitY(boss)
+		DestroyEffect(AddSpecialEffect(SHARDS, x, y))
+		local hit = Boss.hit(fight, Boss.heroesIn(x, y, SHATTER_RANGE), tuning.shatterShare)
+		for i = 1, #hit do
+			local h = hit[i]
+			if UnitAlive(h) then
+				fight:pause(h, tuning.freezeTime)
+				local art = fight:effect(AddSpecialEffectTarget(ICE_BLOCK, h, "origin"))
+				fight:after(tuning.freezeTime, function()
+					fight:destroy(art)
+				end)
+			end
+		end
+		fight:emit("glacial_shatter", {count = #hit, heroes = hit})
+	end
+
+	-- A shell phase that fires while a shell is up is spent, not queued.
+	function Balar.shell(fight)
+		if fight.shell then
+			fight:emit("shell_skipped")
+			return
+		end
+		local boss = fight.def.unit
+		local tuning = fight.def.tuning
+		local x, y = GetUnitX(boss), GetUnitY(boss)
+		local heroes = #Boss.heroesIn(x, y, tuning.shellRange)
+		local amount = Balar.shellSize(heroes, tuning)
+		if amount <= 0 then
+			return
+		end
+		local s = {amount = amount}
+		fight.shell = s
+		DestroyEffect(AddSpecialEffectTarget(ROAR, boss, "origin"))
+		s.hold = fight:pause(boss)
+		s.art = fight:effect(AddSpecialEffectTarget(ICE_BLOCK, boss, "origin"))
+		s.pool = fight:shield{unit = boss, amount = amount, onBreak = function()
+			shattered(fight, s)
+		end}
+		s.tag = fight:textTag(boss, function()
+			return Balar.shellText(s.pool.left, amount)
+		end, TAG_EVERY)
+		local grown = 0
+		s.ring = fight:every(1.00, function()
+			grown = grown + 1
+			BossFx.circle(fight, x, y, RING_START + RING_GROW * grown, 1.00, "white")
+		end)
+		s.timer = fight:after(tuning.shellCast, function()
+			glacialShatter(fight, s)
+		end)
+		fight:emit("shell", {amount = amount, heroes = heroes})
+	end
+
+	local function avalancheLands(fight, x, y)
+		local tuning = fight.def.tuning
+		DestroyEffect(AddSpecialEffect(GLACIAL_ART, x, y))
+		for i = 0, 2 do
+			local sx, sy = BossGeo.polar(x, y, tuning.avalancheRadius * 0.5, 120 * i)
+			DestroyEffect(AddSpecialEffect(SNOW, sx, sy))
+		end
+		local heroes = Boss.heroesIn(x, y, tuning.avalancheRadius)
+		Boss.hitFlat(fight, heroes, BossGeo.split(tuning.avalancheTotal, #heroes), "avalanche")
+	end
+
+	-- Paused during a shell; circles already on the ground still land.
+	function Balar.avalanche(fight)
+		if fight.shell then
+			return
+		end
+		local boss = fight.def.unit
+		local tuning = fight.def.tuning
+		local count = Balar.avalancheCount(#Boss.heroesIn(GetUnitX(boss), GetUnitY(boss), Boss.RANGE))
+		local picked = Boss.pickHeroes(fight, {count = count, avoidTarget = true})
+		if #picked == 0 then
+			return
+		end
+		local spots = {}
+		for i = 1, #picked do
+			local x, y = GetUnitX(picked[i]), GetUnitY(picked[i])
+			spots[i] = {x = x, y = y}
+			BossFx.circle(fight, x, y, tuning.avalancheRadius, tuning.avalancheWarn, "white")
+			DestroyEffect(AddSpecialEffect(SNOW, x, y))
+			fight:after(tuning.avalancheWarn, function()
+				avalancheLands(fight, x, y)
+			end)
+		end
+		fight:emit("avalanche", {count = #spots, spots = spots})
+	end
+
+	function Balar.start(fight)
+		def.baseCooldown = def.baseCooldown or BlzGetUnitAttackCooldown(def.unit, 0)
+		fight:every(def.tuning.novaEvery, function()
+			frostNova(fight)
+		end)
+		fight:run(function(wait)
+			wait(fight.def.tuning.avalancheFirst)
+			while true do
+				Balar.avalanche(fight)
+				wait(Balar.avalancheEvery(fight.def.tuning, fight.late))
+			end
+		end)
 	end
 
 	def = Boss.define{
@@ -83,15 +254,41 @@ do
 		facing = 15.73,
 		respawn = 240.00,
 		leash = {radius = 1500.00, after = 10.00},
-		tuning = {novaEvery = 15.00, novaRange = 800.00, novaDamage = 250.00, enrageSpeed = 1.50},
+		tuning = {
+			novaEvery = 15.00,
+			novaRange = 800.00,
+			novaDamage = 250.00,
+			enrageSpeed = 1.50,
+			shellPerHero = 400.00,
+			shellMinHeroes = 2,
+			shellRange = 1200.00,
+			shellCast = 8.00,
+			shatteredStun = 4.00,
+			shatteredTaken = 1.30,
+			shatteredFor = 8.00,
+			shatterShare = 0.55,
+			freezeTime = 2.00,
+			avalancheFirst = 9.00,
+			avalancheEvery = 18.00,
+			avalancheWarn = 3.00,
+			avalancheRadius = 280.00,
+			avalancheTotal = 1000.00,
+			avalancheEveryLate = 12.00,
+		},
 		phases = {
+			{id = "shell75", atLife = 0.75, run = function(fight)
+				Balar.shell(fight)
+			end},
+			{id = "shell50", atLife = 0.50, run = function(fight)
+				Balar.shell(fight)
+			end},
 			{id = "enrage", atLife = 0.30, run = enrage},
+			{id = "shell25", atLife = 0.25, run = function(fight)
+				Balar.shell(fight)
+			end},
 		},
 		onStart = function(fight)
-			def.baseCooldown = def.baseCooldown or BlzGetUnitAttackCooldown(def.unit, 0)
-			fight:every(def.tuning.novaEvery, function()
-				frostNova(fight)
-			end)
+			Balar.start(fight)
 		end,
 		-- A reset keeps runtime unit fields, so the enraged attack cooldown has to be put back by hand.
 		onReset = function()
