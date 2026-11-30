@@ -14611,29 +14611,110 @@ do
 
 	QuestKit.IDLE, QuestKit.ACTIVE, QuestKit.DONE, QuestKit.COMPLETED = 0, 1, 2, 3
 
+	local ROW_KEYS = {
+		id = true, plan = true, giver = true, name = true, tag = true, objective = true, icon = true, creep = true,
+		kill = true, count = true, visit = true, collect = true, perPlayer = true, repeatable = true,
+		level = true, minLevel = true, gold = true, exp = true, items = true, startText = true, endText = true, onComplete = true,
+	}
+	local COLLECT_KEYS = {item = true, count = true, from = true, chance = true}
+
 	local givers = {}
 	local giverById = {}
 	local quests = {}
 	local questById = {}
 
+	QuestKit.random = function()
+		return GetRandomReal(0.00, 100.00)
+	end
+
+	local function isCode(code)
+		return type(code) == "string" and code:match("^%w%w%w%w$") ~= nil
+	end
+
+	local function isChance(chance)
+		return type(chance) == "number" and chance > 0 and chance <= 100
+	end
+
 	function QuestKit.giver(def)
 		assert(type(def.id) == "string" and giverById[def.id] == nil, "QuestKit.giver: missing or duplicate id " .. tostring(def.id))
 		def.quests = {}
+		def.visits = {}
 		givers[#givers + 1] = def
 		giverById[def.id] = def
 		return def
 	end
 
+	local function compileCollect(c, name)
+		assert(type(c) == "table", name .. ": collect must be a table")
+		for key in pairs(c) do
+			assert(COLLECT_KEYS[key], name .. ": unknown collect field " .. tostring(key))
+		end
+		assert(isCode(c.item), name .. ": collect item " .. tostring(c.item) .. " is not a rawcode")
+		assert(math.type(c.count) == "integer" and c.count >= 1, name .. ": collect count must be a positive integer")
+		local from = nil
+		if c.from ~= nil then
+			assert(type(c.from) == "table" and #c.from > 0, name .. ": collect from must list unit types")
+			assert(isChance(c.chance), name .. ": collect chance must be above 0 and at most 100")
+			from = {}
+			for i = 1, #c.from do
+				assert(isCode(c.from[i]), name .. ": collect from " .. tostring(c.from[i]) .. " is not a rawcode")
+				from[FourCC(c.from[i])] = true
+			end
+		else
+			assert(c.chance == nil, name .. ": collect chance needs from")
+		end
+		return {code = c.item, typeId = FourCC(c.item), count = c.count, from = from, chance = c.chance}
+	end
+
+	local function compileItems(items, name)
+		assert(type(items) == "table" and #items > 0, name .. ": items must list {item, chance} entries")
+		local list, sum = {}, 0
+		for i = 1, #items do
+			local entry = items[i]
+			assert(type(entry) == "table" and isCode(entry[1]), name .. ": items entry " .. i .. " is not an item rawcode")
+			assert(isChance(entry[2]) and entry[3] == nil, name .. ": items entry " .. i .. " chance must be above 0 and at most 100")
+			sum = sum + entry[2]
+			list[i] = {code = entry[1], typeId = FourCC(entry[1]), chance = entry[2]}
+		end
+		assert(sum <= 100, name .. ": items chances add up to more than 100")
+		return list
+	end
+
 	function QuestKit.define(def)
 		assert(type(def.id) == "string" and questById[def.id] == nil, "QuestKit.define: missing or duplicate id " .. tostring(def.id))
-		local giver = giverById[def.giver]
-		assert(giver, "QuestKit.define " .. def.id .. ": unknown giver " .. tostring(def.giver))
-		assert(type(def.count) == "number" and type(def.kill) == "table", "QuestKit.define " .. def.id .. ": needs count and kill")
-		def.giverDef = giver
-		def.killIds = {}
-		for i = 1, #def.kill do
-			def.killIds[FourCC(def.kill[i])] = true
+		local name = "QuestKit.define " .. def.id
+		for key in pairs(def) do
+			assert(ROW_KEYS[key], name .. ": unknown field " .. tostring(key))
 		end
+		local giver = giverById[def.giver]
+		assert(giver, name .. ": unknown giver " .. tostring(def.giver))
+		local objectives = (def.kill ~= nil and 1 or 0) + (def.visit ~= nil and 1 or 0) + (def.collect ~= nil and 1 or 0)
+		assert(objectives == 1, name .. ": needs exactly one of kill, visit, collect")
+		assert(math.type(def.level) == "integer", name .. ": level must be an integer")
+		def.minLevel = def.minLevel or def.level - LEVEL_WINDOW
+		assert(math.type(def.minLevel) == "integer" and def.minLevel <= def.level, name .. ": minLevel must be an integer not above level")
+		def.killIds = {}
+		if def.kill ~= nil then
+			assert(type(def.count) == "number" and type(def.kill) == "table", name .. ": needs count and kill")
+			for i = 1, #def.kill do
+				def.killIds[FourCC(def.kill[i])] = true
+			end
+		else
+			assert(def.count == nil, name .. ": count belongs to kill quests")
+		end
+		if def.visit ~= nil then
+			local target = giverById[def.visit]
+			assert(target and target ~= giver, name .. ": visit must name another giver, not " .. tostring(def.visit))
+			assert(not def.perPlayer, name .. ": perPlayer does not apply to visit")
+			target.visits[#target.visits + 1] = def
+		end
+		if def.collect ~= nil then
+			def.collectRow = compileCollect(def.collect, name)
+		end
+		if def.items ~= nil then
+			def.rewardItems = compileItems(def.items, name)
+		end
+		def.giverDef = giver
 		def.state = QuestKit.IDLE
 		def.kills = 0
 		def.total = 0
@@ -14643,17 +14724,49 @@ do
 		return def
 	end
 
+	-- One random number over the summed chances: at most one item, exactly the listed chance each.
+	function QuestKit.rollItem(list, random)
+		if list == nil then
+			return nil
+		end
+		local r, upTo = random(), 0
+		for i = 1, #list do
+			upTo = upTo + list[i].chance
+			if r <= upTo then
+				return list[i]
+			end
+		end
+		return nil
+	end
+
+	-- Charges are taken in slot order; an item with 0 charges counts as one.
+	function QuestKit.takePlan(slots, typeId, count)
+		local held, plan = 0, {}
+		for i = 1, #slots do
+			local entry = slots[i]
+			if entry.typeId == typeId then
+				local units = math.max(entry.charges, 1)
+				local take = math.min(units, count - held)
+				if take > 0 then
+					plan[#plan + 1] = {slot = entry, take = take, remove = take == units}
+				end
+				held = held + units
+			end
+		end
+		return held >= count and plan or nil, held
+	end
+
 	local function title(q)
 		return q.name .. " [" .. q.tag .. "]"
 	end
 
 	local function inWindow(q, hero)
 		local level = GetHeroLevel(hero)
-		return level >= q.level - LEVEL_WINDOW and level <= q.level
+		return level >= q.minLevel and level <= q.level
 	end
 
 	local function levelLine(q)
-		return "(Level |cffffcc00" .. (q.level - LEVEL_WINDOW) .. "-" .. q.level .. "|r) " .. title(q)
+		return "(Level |cffffcc00" .. q.minLevel .. "-" .. q.level .. "|r) " .. title(q)
 	end
 
 	local function refreshMark(giver)
@@ -14668,6 +14781,9 @@ do
 			available = available or state == QuestKit.IDLE
 			active = active or state == QuestKit.ACTIVE
 		end
+		for i = 1, #giver.visits do
+			ready = ready or giver.visits[i].state == QuestKit.ACTIVE
+		end
 		local model = (ready and MARK_READY) or (available and MARK_AVAILABLE) or (active and MARK_ACTIVE) or nil
 		if model and giver.unit then
 			giver.mark = AddSpecialEffectTarget(model, giver.unit, "overhead")
@@ -14675,10 +14791,15 @@ do
 		giver.markModel = model
 	end
 
+	local function goal(q)
+		local base = (q.visit and 1) or (q.collectRow and q.collectRow.count) or q.count
+		return base + (q.perPlayer and udg_PlayersCount or 0)
+	end
+
 	local function start(q, hero)
 		q.state = QuestKit.ACTIVE
 		q.kills = 0
-		q.total = q.count + (q.perPlayer and udg_PlayersCount or 0)
+		q.total = goal(q)
 		if q.handle then
 			DestroyQuest(q.handle)
 		end
@@ -14714,6 +14835,10 @@ do
 				end
 			end
 		end
+		local won = QuestKit.rollItem(q.rewardItems, QuestKit.random)
+		if won then
+			Items.bind(CreateItem(won.typeId, GetUnitX(hero), GetUnitY(hero)), GetOwningPlayer(hero))
+		end
 		if q.repeatable then
 			q.state = QuestKit.IDLE
 			q.kills = 0
@@ -14725,39 +14850,102 @@ do
 		end
 	end
 
-	-- One action per approach: turn in everything that is done, otherwise start the first open quest.
+	local function addSlots(slots, unit)
+		if unit == nil then
+			return
+		end
+		for slot = 0, bj_MAX_INVENTORY - 1 do
+			local item = UnitItemInSlot(unit, slot)
+			if item ~= nil then
+				slots[#slots + 1] = {typeId = GetItemTypeId(item), charges = GetItemCharges(item), item = item}
+			end
+		end
+	end
+
+	-- The turning-in hero's slots, then its pet's open bag (as Craft counts them).
+	local function handIn(q, hero)
+		local owner = GetOwningPlayer(hero)
+		local slots = {}
+		addSlots(slots, hero)
+		addSlots(slots, udg_Pet[GetConvertedPlayerId(owner)])
+		local plan, held = QuestKit.takePlan(slots, q.collectRow.typeId, q.total)
+		if plan == nil then
+			DisplayTextToAllies(owner, "|cffffcc00You have|r " .. held .. "/" .. q.total .. " " .. q.creep)
+			return false
+		end
+		for i = 1, #plan do
+			local step = plan[i]
+			if step.remove then
+				RemoveItem(step.slot.item)
+			else
+				SetItemCharges(step.slot.item, GetItemCharges(step.slot.item) - step.take)
+			end
+		end
+		q.kills = q.total
+		return true
+	end
+
+	-- One-shot rows before repeatables, so a repeatable never blocks a chain; the first one in the hero's window starts.
+	local function nextQuest(giver, hero)
+		local first = nil
+		for pass = 1, 2 do
+			for i = 1, #giver.quests do
+				local q = giver.quests[i]
+				if q.state == QuestKit.IDLE and (q.repeatable == true) == (pass == 2) then
+					first = first or q
+					if inWindow(q, hero) then
+						return q
+					end
+				end
+			end
+		end
+		return nil, first
+	end
+
+	-- One action per approach: turn in everything that is done, otherwise start the next open quest.
 	function QuestKit.approach(giverId, hero)
 		local giver = giverById[giverId]
+		local touched = {giver}
 		local turnedIn = false
+		for i = 1, #giver.visits do
+			local q = giver.visits[i]
+			if q.state == QuestKit.ACTIVE then
+				q.kills = q.total
+				reward(q, hero)
+				turnedIn = true
+				touched[#touched + 1] = q.giverDef
+			end
+		end
 		for i = 1, #giver.quests do
 			local q = giver.quests[i]
-			if q.state == QuestKit.DONE then
+			if q.state == QuestKit.DONE or (q.state == QuestKit.ACTIVE and q.collectRow and handIn(q, hero)) then
 				reward(q, hero)
 				turnedIn = true
 			end
 		end
 		if not turnedIn then
-			for i = 1, #giver.quests do
-				local q = giver.quests[i]
-				if q.state == QuestKit.IDLE then
-					if inWindow(q, hero) then
-						start(q, hero)
-					else
-						local force = QuestPlayerForce(GetOwningPlayer(hero))
-						QuestMessageBJ(force, bj_QUESTMESSAGE_DISCOVERED, levelLine(q))
-						DisplayTextToForce(force, LEVEL_WRONG)
-					end
-					break
-				end
+			local q, outside = nextQuest(giver, hero)
+			if q then
+				start(q, hero)
+			elseif outside then
+				local force = QuestPlayerForce(GetOwningPlayer(hero))
+				QuestMessageBJ(force, bj_QUESTMESSAGE_DISCOVERED, levelLine(outside))
+				DisplayTextToForce(force, LEVEL_WRONG)
 			end
 		end
-		refreshMark(giver)
+		for i = 1, #touched do
+			refreshMark(touched[i])
+		end
 	end
 
 	function QuestKit.onDeath(dying, killer)
 		local typeId = GetUnitTypeId(dying)
 		for i = 1, #quests do
 			local q = quests[i]
+			local c = q.collectRow
+			if q.state == QuestKit.ACTIVE and c and c.from and c.from[typeId] and not IsUnitHidden(dying) and QuestKit.random() <= c.chance then
+				CreateItem(c.typeId, GetUnitX(dying), GetUnitY(dying))
+			end
 			if q.state == QuestKit.ACTIVE and q.killIds[typeId] and q.kills < q.total then
 				q.kills = q.kills + 1
 				local owner = killer and GetOwningPlayer(killer)
@@ -14808,7 +14996,38 @@ do
 		return best
 	end
 
+	function QuestKit.unknownItems(probe)
+		local unknown, checked = {}, {}
+		local function check(entry)
+			if not checked[entry.code] then
+				checked[entry.code] = true
+				if not probe(entry.typeId) then
+					unknown[#unknown + 1] = entry.code
+				end
+			end
+		end
+		for i = 1, #quests do
+			local q = quests[i]
+			if q.collectRow then
+				check(q.collectRow)
+			end
+			for j = 1, #(q.rewardItems or {}) do
+				check(q.rewardItems[j])
+			end
+		end
+		return unknown
+	end
+
 	function QuestKit.init()
+		local unknown = QuestKit.unknownItems(function(typeId)
+			local item = CreateItem(typeId, 0, 0)
+			if item == nil then
+				return false
+			end
+			RemoveItem(item)
+			return true
+		end)
+		assert(#unknown == 0, "QuestKit: unknown item types " .. table.concat(unknown, ", "))
 		for i = 1, #givers do
 			local giver = givers[i]
 			giver.unit = findGiver(giver)
@@ -16640,6 +16859,26 @@ do
 		end
 	end)
 end
+GrifRules = {}
+
+-- Rootbind targets for n heroes in range; the tank is never bound when another hero can be.
+function GrifRules.binds(n, phase)
+	if n <= 0 then
+		return 0
+	end
+	local count = (n <= 3 and 1) or (n <= 5 and 2) or 3
+	if phase >= 2 then
+		count = count + 1
+	end
+	return math.min(count, n >= 2 and n - 1 or n)
+end
+
+function GrifRules.deadfallCircles(n, phase)
+	if n <= 0 then
+		return 0
+	end
+	return phase >= 3 and 2 * n or n
+end
 -- Save code codec; pure Lua so it can be tested outside the game.
 SaveCodec = {}
 
@@ -17693,6 +17932,47 @@ do
 		end)
 	end
 end
+ExpGold = {}
+
+do
+	-- Bounty gold of a creep of level L in (previous upTo, upTo]: rand(low, high) + L / divisor; none above the last bracket.
+	ExpGold.BOUNTY = {
+		{upTo = 10, low = 1.00, high = 2.00, divisor = 2.00},
+		{upTo = 20, low = 4.00, high = 5.00, divisor = 1.80},
+		{upTo = 30, low = 7.00, high = 9.00, divisor = 1.60},
+		{upTo = 40, low = 12.00, high = 15.00, divisor = 1.40},
+		{upTo = 60, low = 16.00, high = 20.00, divisor = 1.30},
+	}
+
+	-- Neutral Aggressive types that give no XP and no gold: wisps, boss adds, chests, creep chain helpers.
+	local excluded = {}
+
+	function ExpGold.exclude(code)
+		excluded[FourCC(code)] = true
+	end
+
+	function ExpGold.excluded(typeId)
+		return excluded[typeId] == true
+	end
+
+	for _, code in ipairs({"n00X", "n011", "n012", "n013", "n014", "n015", "e002", "h024", "h027", "h028", "h026", "h025", "uplg", "n00L"}) do
+		ExpGold.exclude(code)
+	end
+
+	function ExpGold.bounty(level, random)
+		if level <= 0 then
+			return 0.00
+		end
+		for i = 1, #ExpGold.BOUNTY do
+			local b = ExpGold.BOUNTY[i]
+			if level <= b.upTo then
+				return random(b.low, b.high) + level / b.divisor
+			end
+		end
+		return 0.00
+	end
+end
+
 -- Trigger: Exp Init
 function Trig_Exp_InitActions()
 	-- The rate of experience gain can depend on the number of players in the game
@@ -17718,7 +17998,7 @@ end
 
 -- Trigger: Exp onDie Lisener
 function Trig_Exp_onDie_LisenerConditions()
-	return (((((((((((((((IsUnitType(GetDyingUnit(), UNIT_TYPE_HERO) == false) and (GetOwningPlayer(GetDyingUnit()) == Player(PLAYER_NEUTRAL_AGGRESSIVE))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n00X"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n011"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n012"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n013"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n014"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n015"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("e002"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h024"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h027"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h028"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h026"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h025"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("uplg"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n00L"))
+	return IsUnitType(GetDyingUnit(), UNIT_TYPE_HERO) == false and GetOwningPlayer(GetDyingUnit()) == Player(PLAYER_NEUTRAL_AGGRESSIVE) and not ExpGold.excluded(GetUnitTypeId(GetDyingUnit()))
 end
 
 function Trig_Exp_onDie_LisenerFunc021002003()
@@ -17775,24 +18055,7 @@ function Trig_Exp_onDie_LisenerActions()
 	udg_TempUnit1 = GetDyingUnit()
 	udg_TempPoint[2] = GetUnitLoc(udg_TempUnit1)
 	-- Setting the gold gained by the kill.
-	if (GetUnitLevel(udg_TempUnit1) > 0) and (GetUnitLevel(udg_TempUnit1) <= 10) then
-		udg_Bounty = GetRandomReal(1.00, 2.00) + (I2R(GetUnitLevel(udg_TempUnit1)) / 2.00)
-	else
-		if (GetUnitLevel(udg_TempUnit1) > 10) and (GetUnitLevel(udg_TempUnit1) <= 20) then
-			udg_Bounty = GetRandomReal(4.00, 5.00) + (I2R(GetUnitLevel(udg_TempUnit1)) / 1.80)
-		else
-			if (GetUnitLevel(udg_TempUnit1) > 20) and (GetUnitLevel(udg_TempUnit1) <= 30) then
-				udg_Bounty = GetRandomReal(7.00, 9.00) + (I2R(GetUnitLevel(udg_TempUnit1)) / 1.60)
-			else
-				if (GetUnitLevel(udg_TempUnit1) > 30) and (GetUnitLevel(udg_TempUnit1) <= 40) then
-					udg_Bounty = GetRandomReal(12.00, 15.00) + (I2R(GetUnitLevel(udg_TempUnit1)) / 1.40)
-				else
-					udg_Bounty = 0.00
-					-- Aaaaand until you want
-				end
-			end
-		end
-	end
+	udg_Bounty = ExpGold.bounty(GetUnitLevel(udg_TempUnit1), GetRandomReal)
 	udg_BountyExpGroup = YDWEGetUnitsInRangeOfLocMatchingNull(900.00, udg_TempPoint[2], Condition(Trig_Exp_onDie_LisenerFunc021002003))
 	-- Setting the exp gained by the kill.
 	udg_ExpPoint = GetRandomInt(R2I(GetUnitLevel(udg_TempUnit1) / 2), GetUnitLevel(udg_TempUnit1)) + ((R2I((R2I(GetUnitStateSwap(UNIT_STATE_MAX_LIFE, udg_TempUnit1)) + R2I(GetUnitStateSwap(UNIT_STATE_MAX_MANA, udg_TempUnit1))) / 15)) + (GetUnitLevel(udg_TempUnit1) * 2))
@@ -17862,6 +18125,60 @@ Stats.define("I03S", {spellPower = 0.06})
 Stats.define("I03W", {spellPower = 0.08})
 -- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
 CreepRespawnSlot = {}
+CreepRespawn = {}
+
+do
+	local noSlot = {}
+
+	function CreepRespawn.exclude(code)
+		noSlot[FourCC(code)] = true
+	end
+
+	function CreepRespawn.excluded(typeId)
+		return noSlot[typeId] == true
+	end
+
+	-- Bosses, boss adds and chests never get a slot of their own.
+	for _, code in ipairs({"n004", "n00G", "n00E", "n008", "n00I", "n00N", "n00Y", "n00W", "n00X", "e002", "n010", "n00Z", "n011", "n012", "n013", "n014", "n015", "n000", "ndqp", "nsw3", "nfov"}) do
+		CreepRespawn.exclude(code)
+	end
+
+	-- A creep chain helper (spawned by a creep's death, e.g. a bone pile): no slot of its own, no XP, no gold, no drop row.
+	function CreepRespawn.helper(code)
+		CreepRespawn.exclude(code)
+		ExpGold.exclude(code)
+		for i = 1, #((Drops and Drops.creeps) or {}) do
+			assert(Drops.creeps[i].unit ~= code, "CreepRespawn.helper: " .. code .. " has a Drops row")
+		end
+	end
+
+	function CreepRespawn.slotOf(unit)
+		return CreepRespawnSlot[unit]
+	end
+
+	function CreepRespawn.died(unit, now)
+		local slot = CreepRespawnSlot[unit]
+		if slot ~= nil then
+			udg_Respmob_baza_timer_life[slot] = now + udg_Respmob_baza_timelife[slot]
+		end
+		return slot
+	end
+
+	-- The slot follows a scripted chain (creep -> helper -> risen unit); its timer runs only once the last link is dead.
+	function CreepRespawn.handOff(from, to)
+		local slot = CreepRespawnSlot[from]
+		if slot == nil or to == nil or CreepRespawnSlot[to] ~= nil then
+			return nil
+		end
+		CreepRespawnSlot[from] = nil
+		CreepRespawnSlot[to] = slot
+		udg_Respmob_baza_unit[slot] = to
+		udg_Respmob_baza_timer_life[slot] = 0.00
+		Difficulty.removeCreep(from)
+		Difficulty.addCreep(to)
+		return slot
+	end
+end
 
 -- Trigger: Respmob start
 function Trig_Respmob_startActions()
@@ -17932,7 +18249,7 @@ end
 -- Выберается каждый юнит из юнитов игроков, юниты которых способны на возрождение.
 -- Если юнит не является владельцем способности, не позволяющей ему возрождаться - создаётся новый тип возрождаемого юнита а целочисленное значение выбранного юнита принимает роль индексации на его ячейку в системе.
 function Trig_Respmob_avtostartFunc002Func001A()
-	if ((((((((((((((((GetUnitTypeId(GetEnumUnit()) ~= FourCC("n004")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00G"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00E"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n008"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00I"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00N"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Y"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00W"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00X"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("e002"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n010"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Z"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n011"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n012"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n013"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n014"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n015")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n000")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("ndqp")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("nsw3")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("nfov")) then
+	if not CreepRespawn.excluded(GetUnitTypeId(GetEnumUnit())) then
 		udg_Respmob_avto_unit_int = udg_Respmob_avto_unit_int + 1
 		CreepRespawnSlot[GetEnumUnit()] = udg_Respmob_avto_unit_int
 		udg_Respmob_baza_angle[udg_Respmob_avto_unit_int] = GetUnitFacing(GetEnumUnit())
@@ -18005,8 +18322,7 @@ function Trig_Respmob_deadConditions()
 end
 
 function Trig_Respmob_deadActions()
-	local slot = CreepRespawnSlot[GetDyingUnit()]
-	udg_Respmob_baza_timer_life[slot] = udg_Respmob_gametime + udg_Respmob_baza_timelife[slot]
+	CreepRespawn.died(GetDyingUnit(), udg_Respmob_gametime)
 end
 
 function InitTrig_Respmob_dead()
