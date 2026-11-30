@@ -23,6 +23,7 @@ do
 	}
 
 	-- Same append-only rules; a skill also in the parent row is kept with its level, only granted ones come with the swap.
+	-- ult is saved after the skills, so a row with an ult never gets a fifth regular skill.
 	local TIER2_PROFESSIONS = {
 		{id = "rider", tier = 2, from = {"H00B"}, to = "H00N", mentor = "h2M1", minLevel = 40,
 			skills = {"A013", "A2R1", "A2R2", "A2R3"}},
@@ -31,7 +32,7 @@ do
 		{id = "prophet", tier = 2, from = {"H00E"}, to = "H00V", mentor = "h2M3", minLevel = 40,
 			skills = {"A016", "A2P1", "A2P2", "A2P3"}},
 		{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h2M4", minLevel = 40,
-			skills = {"A2D1", "A2D2", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}},
+			skills = {"A2D1", "A2D5", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}, ult = "A2D6"},
 		{id = "fallen", tier = 2, from = {"H00A"}, to = "H000", mentor = "h2M5", minLevel = 40,
 			skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, inherits = {A2F1 = "A009"}},
 		{id = "paladin", tier = 2, from = {"H00A"}, to = "H00P", mentor = "h2M6", minLevel = 40,
@@ -174,6 +175,23 @@ do
 				end
 				skill.parent = parent
 				skill.parentId = FourCC(parent)
+			end
+			profession.saved = {}
+			for j = 1, #profession.skills do
+				profession.saved[j] = profession.skills[j]
+			end
+			if row.ult ~= nil then
+				if row.tier < 2 then
+					error(name .. ": only tier 2 and up has an ult", 2)
+				end
+				if not isRawcode(row.ult, "A") then
+					error(name .. ": ult " .. tostring(row.ult) .. " is not an ability rawcode", 2)
+				end
+				if seen[row.ult] then
+					error(name .. ": ult " .. row.ult .. " is also a regular skill", 2)
+				end
+				profession.ult = {code = row.ult, id = FourCC(row.ult), tier = row.tier, ultimate = true}
+				profession.saved[#profession.saved + 1] = profession.ult
 			end
 			byId[row.id] = profession
 			byTarget[row.to] = profession
@@ -324,7 +342,7 @@ do
 			end
 			local placed = exists.mentors(profession.mentor)
 			need(placed == 1, name .. ": mentor " .. profession.mentor .. " is placed " .. placed .. " times on the map, needs exactly 1")
-			skills(name, profession.skills)
+			skills(name, profession.saved)
 		end
 		for i = 1, #baseList do
 			local name = "Professions: base skills of " .. baseList[i].code
@@ -386,7 +404,7 @@ do
 	function Professions.savedSkills(heroTypeId)
 		local profession = byHero[heroTypeId]
 		if profession ~= nil then
-			return profession.skills, false
+			return profession.saved, false
 		end
 		local base = baseByHero[heroTypeId]
 		if base ~= nil then
@@ -451,9 +469,13 @@ do
 			end
 			levels[i] = level
 		end
+		if profession.ult ~= nil then
+			levels[#profession.skills + 1] = 0
+		end
 		return levels
 	end
 
+	-- levels in savedSkills order; a missing ult level (older save codes) leaves the ult locked.
 	function Professions.applyLevels(hero, levels)
 		local profession = byHero[GetUnitTypeId(hero)]
 		if profession == nil then
@@ -470,6 +492,16 @@ do
 				end
 			end
 		end
+		if profession.ult ~= nil then
+			Ultimates.set(hero, levels[#profession.skills + 1] or 0)
+		end
+	end
+
+	function Professions.levelOf(hero, skill)
+		if skill.ultimate then
+			return Ultimates.level(hero)
+		end
+		return GetUnitAbilityLevel(hero, skill.id)
 	end
 
 	-- Current levels of the hero's profession skills in the row's skills order (0 = not held); nil for a base hero.
@@ -495,6 +527,9 @@ do
 			if skill.granted and GetUnitAbilityLevel(hero, skill.id) == 0 then
 				UnitAddAbility(hero, skill.id)
 			end
+		end
+		if profession.ult ~= nil and GetUnitAbilityLevel(hero, profession.ult.id) == 0 then
+			Ultimates.set(hero, 0)
 		end
 	end
 

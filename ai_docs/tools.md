@@ -43,7 +43,7 @@ Run it with `python -I` from the repo root. The file kind comes from the extensi
 | `delete-object <file> <obj>` | remove one custom or original-modified object record |
 | `copy-object <file> <obj> --ref <rev\|file\|rev:path>` | append one object record from a reference unchanged (restore a deleted object from git history); refused if the id exists |
 | `new <file> <newid> <base> [--like <obj>]` | add a custom object with a stock base: empty (stock defaults) or with a copy of another object's fields from the same file; refused if the id exists |
-| `apply <file> <ops.json>` | run a JSON list of `{"op": "new"\|"set"\|"delete-field", ...}` (same keys as the commands: `obj`, `base`, `like`, `field`, `level`, `type`, `value`, `data`) in one checked write; any failing op writes nothing |
+| `apply <file> <ops.json>` | run a JSON list of `{"op": "new"\|"set"\|"delete-field"\|"delete-object", ...}` (same keys as the commands: `obj`, `base`, `like`, `field`, `level`, `type`, `value`, `data`) in one checked write; any failing op writes nothing |
 | `rebase <file> <obj> <base>` | change the base (original id) of a custom object, fields untouched; delete the old base's data fields and set the new base's with `set --type --data` (A01M → `AEsh`, A00R → `Ainf`) |
 
 Rules of `set`:

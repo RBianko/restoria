@@ -1,0 +1,51 @@
+[
+ {
+  "op": "new",
+  "obj": "R2U0",
+  "base": "Rhgb"
+ },
+ {
+  "op": "set",
+  "obj": "R2U0",
+  "field": "glvl",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "R2U0",
+  "field": "gnam",
+  "level": 1,
+  "type": "string",
+  "value": "Ultimate Tome (level 50)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "R2U0",
+  "field": "greq",
+  "level": 1,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "R2U0",
+  "field": "ghk1",
+  "level": 1,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "R2U0",
+  "field": "gar1",
+  "level": 1,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNTomeRed.blp",
+  "data": 0
+ }
+]

@@ -1,0 +1,196 @@
+[
+ {
+  "op": "new",
+  "obj": "I2B3",
+  "base": "texp",
+  "like": "I2B2"
+ },
+ {
+  "op": "set",
+  "obj": "I2B3",
+  "field": "ihtp",
+  "level": 0,
+  "type": "int",
+  "value": 55
+ },
+ {
+  "op": "set",
+  "obj": "I2B3",
+  "field": "igol",
+  "level": 0,
+  "type": "int",
+  "value": 4500
+ },
+ {
+  "op": "set",
+  "obj": "I2B3",
+  "field": "utip",
+  "level": 0,
+  "type": "string",
+  "value": "Tier-2 |cff40a0ffSpellbook III|r (55th level)"
+ },
+ {
+  "op": "set",
+  "obj": "I2B3",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Tier-2 |cff40a0ffSpellbook III|r (55th level)"
+ },
+ {
+  "op": "set",
+  "obj": "I2B3",
+  "field": "ides",
+  "level": 0,
+  "type": "string",
+  "value": "Use and select a |cffffcc00Level 3|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r"
+ },
+ {
+  "op": "set",
+  "obj": "I2B3",
+  "field": "utub",
+  "level": 0,
+  "type": "string",
+  "value": "Use and select a |cffffcc00Level 3|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r"
+ },
+ {
+  "op": "new",
+  "obj": "I2B4",
+  "base": "texp",
+  "like": "I2B2"
+ },
+ {
+  "op": "set",
+  "obj": "I2B4",
+  "field": "ihtp",
+  "level": 0,
+  "type": "int",
+  "value": 60
+ },
+ {
+  "op": "set",
+  "obj": "I2B4",
+  "field": "igol",
+  "level": 0,
+  "type": "int",
+  "value": 5500
+ },
+ {
+  "op": "set",
+  "obj": "I2B4",
+  "field": "utip",
+  "level": 0,
+  "type": "string",
+  "value": "Tier-2 |cff40a0ffSpellbook IV|r (60th level)"
+ },
+ {
+  "op": "set",
+  "obj": "I2B4",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Tier-2 |cff40a0ffSpellbook IV|r (60th level)"
+ },
+ {
+  "op": "set",
+  "obj": "I2B4",
+  "field": "ides",
+  "level": 0,
+  "type": "string",
+  "value": "Use and select a |cffffcc00Level 4|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r"
+ },
+ {
+  "op": "set",
+  "obj": "I2B4",
+  "field": "utub",
+  "level": 0,
+  "type": "string",
+  "value": "Use and select a |cffffcc00Level 4|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r"
+ },
+ {
+  "op": "new",
+  "obj": "I2U1",
+  "base": "texp",
+  "like": "I2B2"
+ },
+ {
+  "op": "set",
+  "obj": "I2U1",
+  "field": "ihtp",
+  "level": 0,
+  "type": "int",
+  "value": 45
+ },
+ {
+  "op": "set",
+  "obj": "I2U1",
+  "field": "igol",
+  "level": 0,
+  "type": "int",
+  "value": 2000
+ },
+ {
+  "op": "set",
+  "obj": "I2U1",
+  "field": "iper",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "I2U1",
+  "field": "iuse",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "I2U1",
+  "field": "utip",
+  "level": 0,
+  "type": "string",
+  "value": "|cffff8000Ultimate Tome|r"
+ },
+ {
+  "op": "set",
+  "obj": "I2U1",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "|cffff8000Ultimate Tome|r"
+ },
+ {
+  "op": "set",
+  "obj": "I2U1",
+  "field": "ides",
+  "level": 0,
+  "type": "string",
+  "value": "Use at hero level |cffffcc0050|r to unlock your tier-2 ultimate, at |cffffcc0055|r and |cffffcc0060|r to raise it. Kept when it cannot be used yet.|n|cff999999Only tier-2 profession classes|r"
+ },
+ {
+  "op": "set",
+  "obj": "I2U1",
+  "field": "utub",
+  "level": 0,
+  "type": "string",
+  "value": "Use at hero level |cffffcc0050|r to unlock your tier-2 ultimate, at |cffffcc0055|r and |cffffcc0060|r to raise it. Kept when it cannot be used yet.|n|cff999999Only tier-2 profession classes|r"
+ },
+ {
+  "op": "set",
+  "obj": "I2U1",
+  "field": "iico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNTomeRed.blp"
+ },
+ {
+  "op": "set",
+  "obj": "I2U1",
+  "field": "ifil",
+  "level": 0,
+  "type": "string",
+  "value": "Objects\\InventoryItems\\tomeRed\\tomeRed.mdl"
+ }
+]

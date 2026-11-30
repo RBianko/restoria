@@ -44,7 +44,7 @@ do
 		"I041", "I042", "I043", "I2B1", "I2B2", "I500", "I501", "I502", "I503", "I504",
 		"I505", "I506", "I510", "I511", "I512", "I513", "I514", "I515", "I516", "I517",
 		"I518", "I520", "I521", "I522", "I530", "I531", "I532", "I540", "I541", "I542",
-		"I543", "I544", "I550", "I551", "I552",
+		"I543", "I544", "I550", "I551", "I552", "I2B3", "I2B4", "I2U1",
 	}
 	SaveLoad.ITEM_TYPES = ITEM_TYPES
 
@@ -92,7 +92,7 @@ do
 			#skills,
 		}
 		for i = 1, #skills do
-			values[#values + 1] = GetUnitAbilityLevel(hero, skills[i].id)
+			values[#values + 1] = Professions.levelOf(hero, skills[i])
 		end
 		for slot = 0, HERO_SLOTS - 1 do
 			local it = UnitItemInSlot(hero, slot)
@@ -249,7 +249,7 @@ do
 			end
 		end
 		for i = 1, #Professions.list do
-			measure(Professions.list[i].skills)
+			measure(Professions.list[i].saved)
 		end
 		for i = 1, #Professions.baseList do
 			measure(Professions.baseList[i].skills)

@@ -171,6 +171,9 @@ class Edits(unittest.TestCase):
             "custom:A01K<-ACdc Udc1 lvl=1 data=1 set=0: unreal=0.0 -> unreal=210.0",
             "+ object custom:Az93<-AEev (2 mods)",
         ])
+        ops.write_text('[{"op": "delete-object", "obj": "Az93"}]', encoding="utf-8")
+        self.edit("apply", f, ops)
+        self.assertEqual(self.typed_diff("war3map.w3a"), ["custom:A01K<-ACdc Udc1 lvl=1 data=1 set=0: unreal=0.0 -> unreal=210.0"])
         ops.write_text('[{"op": "set", "obj": "Az99", "field": "Eev1", "level": 1, "value": 0}]', encoding="utf-8")
         before = f.read_bytes()
         code, _, err = run("apply", f, ops, "--write")

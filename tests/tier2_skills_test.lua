@@ -71,7 +71,9 @@ for i = 0, 9 do
 end
 check(procs == 5, "10 hits 0.3 s apart: a proc every 0.6 s = 5, got " .. procs)
 check(Defender.bulwarkLife(1060, 60, 1) == 60 and Defender.bulwarkLife(1080, 60, 2) == 82, "Bulwark +6 % / +8 % of the HP without its own bonus")
-check(registered.A2D3, "Shield Charge registered")
+check(registered.A2D3 and registered.A2D5 and registered.A2D6, "Shield Charge, Shield Slam and the Shield Wall ultimate registered")
+check(#Defender.WALL_DURATION == 3 and Defender.WALL_REDUCTION[3] == 0.35 and Defender.WALL_SHARE[1] == 0.20, "Shield Wall ultimate: 3 levels")
+check(Defender.SLAM_WEAKEN[5] == 0.28 and Defender.SLAM_STUN[5] == 1.5, "Shield Slam weaken and stun by level")
 check(#before == 2 and #after == 2, "damage handlers: Sanctuary and Shield Wall before, Momentum and Retribution after")
 
 print("TIER2_SKILLS_OK")

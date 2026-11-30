@@ -1,6 +1,12 @@
 Defender = {
 	WALL_RANGE = 400.00,
 	WALL_ATTACK = 0.75,
+	WALL_REDUCTION = {0.25, 0.30, 0.35},
+	WALL_SHARE = {0.20, 0.25, 0.30},
+	WALL_DURATION = {10.00, 12.00, 14.00},
+	SLAM_WEAKEN = {0.20, 0.22, 0.24, 0.26, 0.28},
+	SLAM_STUN = {1.00, 1.00, 1.25, 1.25, 1.50},
+	SLAM_WEAKEN_TIME = 6.00,
 	CHARGE_GAP = 90.00,
 	CHARGE_TIME = 0.30,
 	TAUNT_STEP = 1.00,
@@ -10,17 +16,17 @@ Defender = {
 }
 
 do
-	local SHIELD_WALL = FourCC("A2D2")
-	local STANCE = FourCC("B2D1")
 	local RETRIBUTION = FourCC("A2D4")
 	local ORDER_ATTACK = 851983
 	local CHARGE_EFFECT = "Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl"
-	local REDUCTION = {0.20, 0.25, 0.30, 0.35, 0.40}
-	local SHARE = {0.15, 0.20, 0.25, 0.30, 0.35}
+	local SLAM_EFFECT = "Abilities\\Spells\\Human\\Thunderclap\\ThunderclapTarget.mdl"
+	local SLAM_STUN = "A2D7"
+	local WEAKENED = "shield_slam"
 	local TAUNT = {3.0, 3.5, 4.0, 4.5, 5.0}
 	local BULWARK_HP = {0.06, 0.08, 0.10, 0.12, 0.14}
 	local redirecting = false
 	local lastProc = {}
+	local walls = {}
 
 	function Defender.wallSplit(amount, share)
 		local moved = amount * share
@@ -35,8 +41,22 @@ do
 		return math.floor((maxLife - ownDelta) * BULWARK_HP[level] + 0.5)
 	end
 
+	-- The wall is timed here; the buff is only the visual, so a dispel cannot end it early.
+	local function wallOf(unit)
+		local wall = unit ~= nil and walls[unit] or nil
+		if wall ~= nil and wall.ends > Clock.now() and UnitAlive(unit) then
+			return wall
+		end
+		return nil
+	end
+
 	local function inStance(unit)
-		return unit ~= nil and GetUnitAbilityLevel(unit, STANCE) > 0 and UnitAlive(unit)
+		return wallOf(unit) ~= nil
+	end
+
+	function Defender.wallLeft(unit)
+		local wall = wallOf(unit)
+		return wall ~= nil and wall.ends - Clock.now() or 0
 	end
 
 	local function isPlayerHero(unit)
@@ -63,11 +83,16 @@ do
 		if target == nil then
 			return
 		end
-		if inStance(target) then
-			event.amount = event.amount * (1.00 - REDUCTION[GetUnitAbilityLevel(target, SHIELD_WALL)])
+		local wall = wallOf(target)
+		if wall ~= nil then
+			event.amount = event.amount * (1.00 - Defender.WALL_REDUCTION[wall.level])
 		end
 		if event.isAttack and inStance(source) then
 			event.amount = event.amount * Defender.WALL_ATTACK
+		end
+		local weakened = source ~= nil and not redirecting and SkillMarks.get(source, WEAKENED) or nil
+		if weakened ~= nil then
+			event.amount = event.amount * (1.00 - weakened.data.weaken)
 		end
 		-- A shared hit is never shared again.
 		if redirecting or source == nil or event.amount <= 0 or not isPlayerHero(target) or not IsUnitEnemy(source, GetOwningPlayer(target)) then
@@ -77,7 +102,7 @@ do
 		if guard == nil then
 			return
 		end
-		local kept, moved = Defender.wallSplit(event.amount, SHARE[GetUnitAbilityLevel(guard, SHIELD_WALL)])
+		local kept, moved = Defender.wallSplit(event.amount, Defender.WALL_SHARE[walls[guard].level])
 		event.amount = kept
 		redirecting = true
 		SafeCall(Damage.deal, source, guard, moved, Damage.PHYSICAL)
@@ -162,6 +187,24 @@ do
 		end})
 	end
 
+	local function shieldWall(caster, _, level)
+		walls[caster] = {level = level, ends = Clock.now() + Defender.WALL_DURATION[level]}
+	end
+
+	local function shieldSlam(caster, target, level)
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		DestroyEffect(AddSpecialEffectTarget(SLAM_EFFECT, target, "origin"))
+		Damage.deal(caster, target, SkillScaling.amount(caster, SkillScaling.row("A2D5"), level), Damage.PHYSICAL)
+		if not UnitAlive(target) then
+			return
+		end
+		DummyCast.target(caster, SLAM_STUN, level, "creepthunderbolt", target)
+		local mark = SkillMarks.add(target, WEAKENED, {duration = Defender.SLAM_WEAKEN_TIME})
+		mark.data.weaken = Defender.SLAM_WEAKEN[level]
+	end
+
 	-- Bulwark: Had1 holds the flat armor; the STR part and the max HP share are tracked deltas.
 	function Defender.refreshBulwark(hero)
 		local level = GetUnitAbilityLevel(hero, FourCC("A2D1"))
@@ -175,12 +218,18 @@ do
 	end
 
 	Spells.register("A2D3", shieldCharge)
+	Spells.register("A2D5", shieldSlam)
+	Spells.register("A2D6", shieldWall)
 	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
 
 	function Defender.init()
+		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(unit)
+			walls[unit] = nil
+		end)
 		OnUnitDeindex(function()
 			lastProc[GetIndexedUnit()] = nil
+			walls[GetIndexedUnit()] = nil
 		end)
 	end
 end

@@ -144,6 +144,7 @@ rejects(base{id = "e7", kill = {"n001"}, count = 1, minLevel = 56}, "minLevel mu
 rejects(base{id = "e8", kill = {"n001"}, count = 1, items = {{"I0XX", 0}}}, "chance must be above 0")
 rejects(base{id = "e9", kill = {"n001"}, count = 1, items = {{"I01", 10}}}, "is not an item rawcode")
 rejects(base{id = "e10", kill = {"n001"}, count = 1, items = {{"I001", 60}, {"I002", 50}}}, "add up to more than 100")
+rejects(base{id = "e11", kill = {"n001"}, count = 1, heroItem = "I01"}, "heroItem I01 is not an item rawcode")
 rejects(base{id = "e11", collect = {item = "I0SV", count = 0}}, "collect count must be a positive integer")
 rejects(base{id = "e12", collect = {item = "I0SV", count = 2, from = {"n001"}}}, "collect chance must be above 0")
 rejects(base{id = "e13", collect = {item = "I0SV", count = 2, chance = 35}}, "collect chance needs from")
@@ -192,7 +193,9 @@ local road = QuestKit.define(base{id = "road", giver = "a", visit = "b", minLeve
 local sap = QuestKit.define(base{id = "sap", giver = "b", collect = {item = "I0SV", count = 3, from = {"n0G1", "n0G2"}, chance = 35},
 	gold = 100, exp = 10, items = {{"I0A1", 10}, {"I0A2", 10}, {"I0A3", 10}}})
 local farm = QuestKit.define(base{id = "farm", giver = "b", repeatable = true, collect = {item = "I0GD", count = 4}, gold = 10, exp = 1})
-local cull = QuestKit.define(base{id = "cull", giver = "b", kill = {"n0G1"}, count = 1, gold = 1, exp = 1})
+local cull = QuestKit.define(base{id = "cull", giver = "b", kill = {"n0G1"}, count = 1, gold = 1, exp = 1, heroItem = "I0HT"})
+local given = {}
+function UnitAddItem(u, it) given[#given + 1] = {unit = u, item = it}; return true end
 assert(road.minLevel == 45 and sap.minLevel == 35 and QuestKit.get("boss").minLevel == 25, "minLevel defaults to level - 20")
 
 local probed = {}
@@ -200,7 +203,7 @@ local unknown = QuestKit.unknownItems(function(typeId)
 	probed[#probed + 1] = typeId
 	return typeId ~= FourCC("I0A2")
 end)
-assert(#unknown == 1 and unknown[1] == "I0A2" and #probed == 5, "init check lists unknown reward and collect items once each")
+assert(#unknown == 1 and unknown[1] == "I0A2" and #probed == 6, "init check lists unknown reward, hero and collect items once each")
 
 hero.level, hero.xp, friend.level, friend.xp = 44, 0, 50, 0
 players[0].gold, players[1].gold = 0, 0
@@ -247,8 +250,13 @@ QuestKit.approach("b", hero)
 assert(sap.state == QuestKit.COMPLETED and cull.state == QuestKit.COMPLETED, "collect and kill quests turned in together")
 assert(hero.slots[1] == nil and pet.slots[1] == nil and stack.charges == 4, "hero slots first, then the pet bag, 3 charges taken")
 assert(players[0].gold == 101, "gold for both quests")
-local drop = created[#created]
+local drop = nil
+for _, it in ipairs(created) do
+	if it.code ~= "I0HT" then drop = it end
+end
 assert(drop.code == "I0A3" and bound[drop] == players[0], "roll 25 gives the third item, bound to the turning-in player")
+assert(#given == 2 and given[1].unit == hero and given[2].unit == friend, "heroItem goes to every paid hero")
+assert(given[1].item.code == "I0HT" and bound[given[1].item] == players[0] and bound[given[2].item] == players[1], "each bound to its own player")
 
 farm.collectRow.count = 4
 QuestKit.approach("b", hero)

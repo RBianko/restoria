@@ -16,6 +16,8 @@ do
 		{item = "I038", tier = 5, skillTier = 1},
 		{item = "I2B1", tier = 2, skillTier = 2},
 		{item = "I2B2", tier = 3, skillTier = 2},
+		{item = "I2B3", tier = 4, skillTier = 2},
+		{item = "I2B4", tier = 5, skillTier = 2},
 	}
 
 	function SkillBooks.compile(rows)

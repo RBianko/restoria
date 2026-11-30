@@ -203,12 +203,44 @@ do
 				end
 				AT_Equal(levelsOf(hero, codes), table.concat(expected), profession.id .. " setup")
 				local code = save()
-				AT_Equal(SaveCodec.decode(code, GetPlayerName(P))[6], #codes, profession.id .. " skill count")
+				AT_Equal(SaveCodec.decode(code, GetPlayerName(P))[6], #profession.saved, profession.id .. " skill count")
 				local loaded = load(code)
 				AT_Equal(GetUnitTypeId(loaded), profession.toId, profession.id .. " hero type")
 				AT_Equal(levelsOf(loaded, codes), table.concat(expected), profession.id .. " skill levels with an unread one at 0")
 			end
 		end
+	end)
+
+	AT_Test("save_load_v2_tier2_ult", function()
+		local DEFENDER = {"A2D1", "A2D5", "A2D3", "A2D4", "A2D6"}
+		local tech = FourCC(Ultimates.TECH)
+		local hero = newPlayerHero("H00M", 55)
+		AT_Equal(levelsOf(hero, DEFENDER), "11111", "granted, ult locked at ability level 1")
+		Ultimates.set(hero, 2)
+		SetUnitAbilityLevel(hero, FourCC("A2D5"), 3)
+		local values = SaveCodec.decode(save(), GetPlayerName(P))
+		AT_Equal(values[6], 5, "four skills and the ult")
+		AT_Equal(values[11], 2, "saved ult level")
+		local loaded = load(SaveCodec.encode(values, GetPlayerName(P)))
+		AT_Equal(levelsOf(loaded, DEFENDER), "13112", "loaded levels")
+		AT_Equal(Ultimates.level(loaded), 2, "ult level after load")
+		AT_Equal(GetPlayerTechCount(P, tech, true), 1, "unlock tech after load")
+		local old = {}
+		for i = 1, 5 do
+			old[i] = values[i]
+		end
+		old[6] = 4
+		for i = 7, 10 do
+			old[i] = values[i]
+		end
+		for i = 12, #values do
+			old[#old + 1] = values[i]
+		end
+		local migrated = load(SaveCodec.encode(old, GetPlayerName(P)))
+		AT_Equal(levelsOf(migrated, DEFENDER), "13111", "a code from before the ult: Shield Slam keeps the old slot level, ult at 1")
+		AT_Check(Ultimates.locked(migrated), "ult locked after an old code")
+		AT_Equal(GetPlayerTechCount(P, tech, true), 0, "unlock tech taken back")
+		expectFail("ult above its 3 levels", withSlots({2, values[2], 60, 0, 0, 5, 1, 1, 1, 1, 4}))
 	end)
 
 	AT_Test("save_load_v1_code_migrates", function()

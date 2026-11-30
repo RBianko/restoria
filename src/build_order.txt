@@ -67,6 +67,7 @@ commands/atk_debug.lua
 
 heroes/pick.lua
 heroes/professions.lua
+heroes/ultimates.lua
 heroes/respawn.lua
 heroes/pet.lua
 heroes/skill_scaling.lua

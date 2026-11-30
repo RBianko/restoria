@@ -11,7 +11,8 @@ skill ideas: owner doc tab "Классы"; budget language: tab "Баланс"; 
 ## 0. Revision 2: ultimates and kit changes (owner comments 2026-11-30 afternoon)
 
 Supersedes every older line below that disagrees. Owner comments are on the doc tab "Tier-2 скиллы — черновик";
-the design choices that fill the gaps are the main session's.
+the design choices that fill the gaps are the main session's. Status: 0.1 and the Defender row built (0.3); the other
+rows of 0.2 open.
 
 ### 0.1 Progression
 - At level 40 the tier-2 hero gets **all 4 regular skills at level 1** (as built) **plus the ultimate, locked**.
@@ -52,6 +53,24 @@ Caster multiplier × 1.5 is already inside the numbers below.
 
 - The ★ "signature granted on transition" idea is gone (everything regular is granted); the ultimate is the signature.
 - Every ultimate is an active skill with a cooldown; numbers above are L1 / L2 / L3.
+
+### 0.3 Built (branch `tier2-ult-core`, 2026-11-30)
+Built: the ultimate core of 0.1 (locked ult at the swap, Ultimate Tome, its two sources, save), Books III and IV, and the
+Defender row of 0.2. Not built yet: the ultimates and kit changes of the other 13 professions (their rows have no `ult`).
+Code and the recipe for the next ultimates: `systems/heroes.md` "Tier-2 ultimates".
+As built:
+- Lock: the owner's idea works. Every ult has `areq` on the upgrade `R2U0` "Ultimate Tome (level 50)"; the script
+  researches it for the player when the ult is learned and takes it back (`BlzDecPlayerTechResearched`) when the
+  player's hero has a locked ult. Measured in game: the order is refused while locked, cast once researched, refused
+  again after the decrease (`libs.md`); a screen capture during the test shows the button dark, then bright.
+- The ult button is at (2, 1), key D (the regular skills keep Q W E R).
+- Ultimate Tome `I2U1`: not perishable and without charges, so a refused use needs no refund; picked up from hero level 45.
+- Save: the ult level is the last saved skill level. Defender codes from before revision 2 load with Shield Wall's
+  level on Shield Slam (same slot, the books paid for that slot are kept) and the ult locked.
+- Defender: Shield Wall is a new object `A2D6` (`Absk`, timed in Lua, buff `B2D2` only shows it); the toggle `A2D2` and
+  buff `B2D1` are deleted. Shield Slam `A2D5` is `ANcl` (order `slow`, range 200) with the stun from a dummy Storm Bolt
+  copy `A2D7`; the weaken is a mark on the target that cuts every hit it deals (attacks and spells).
+- Books III/IV: also sold by the Gravewatch Spellbooks Vendor `n5B0` (Book II's other seller).
 
 ## 1. Kit structure and progression
 

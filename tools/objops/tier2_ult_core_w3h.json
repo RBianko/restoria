@@ -1,0 +1,51 @@
+[
+ {
+  "op": "delete-object",
+  "obj": "B2D1"
+ },
+ {
+  "op": "new",
+  "obj": "B2D2",
+  "base": "Bbsk"
+ },
+ {
+  "op": "set",
+  "obj": "B2D2",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Shield Wall"
+ },
+ {
+  "op": "set",
+  "obj": "B2D2",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Shield Wall"
+ },
+ {
+  "op": "set",
+  "obj": "B2D2",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Takes less damage and shields nearby allied heroes; deals less attack damage."
+ },
+ {
+  "op": "set",
+  "obj": "B2D2",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDefend.blp"
+ },
+ {
+  "op": "set",
+  "obj": "B2D2",
+  "field": "ftat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ }
+]
