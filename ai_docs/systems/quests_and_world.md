@@ -85,7 +85,7 @@ Quest 5 does not use it (`Type_Creeps` = 0); it counts spell casts in `Trig_Ques
 - Initial marks (`setup.lua:35-48`): Q1 Kerso, Q4 Eydirsgul, Q7 King, Q8 Priestess, Q10 Rilai, Q11 Garr, plus unstored marks on
   `gg_unit_h02B_0480` (Prince Noah) and `gg_unit_h029_0757` (Erida) which have no quest in script.
 
-### Trophies (`src/systems/item_drop.lua`, trigger Trophy)
+### Trophies (`src/systems/drops.lua`, `when` entries of the boss rows)
 Boss deaths drop a trophy if the matching quest is not started: Wolfern n004 -> `I02L` (opens Q4), Bernaoz n00G -> `I02K` (opens Q7),
 Amatista n00E -> `I02J` (opens Q9). The giver trigger consumes the trophy on start. This lets players skip a chain.
 
@@ -164,7 +164,7 @@ The boss quests are one-shot and available from the start (no chain, no trophy).
 ## OpenGates, Secrets, Azus
 
 - **OpenGates** (`events.lua:36`): disabled at init; enabled by Taro'zulag's `onDeath` (`src/bosses/taro_zulag.lua`).
-  Taro'zulag `gg_unit_n00N_0152` drops `I019` "The key to the East Gate" (100 %, `Unit000155_DropItems`). Any unit entering
+  Taro'zulag `gg_unit_n00N_0152` drops `I019` "The key to the East Gate" (100 % on every kill, `Drops` row `taro`). Any unit entering
   `gg_rct_5lvlinst_enter` with I019 in any slot opens `gg_dest_B004_12312` "Great Eastern Gate". Key is not consumed, gate never closes.
 - **SecretAdd** (`secrets.lua`): runs at init, `SetUnitInvulnerable(gg_unit_n00F_0106, true)` ("The bloody wolf", Neutral Aggressive).
   Nothing in `src/` ever makes it vulnerable again. That is the whole "Secrets" module.

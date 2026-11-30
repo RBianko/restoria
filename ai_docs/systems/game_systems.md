@@ -1,6 +1,6 @@
 # Game systems (`src/systems/**`)
 
-Scope: items (pickup/drop dispatcher), bag, item_drop, item_sets, save_load, exp_gold, equipment, item_stats, creep_respawn
+Scope: items (pickup/drop dispatcher), bag, drops, item_sets, save_load, exp_gold, equipment, item_stats, creep_respawn
 (minus the three boss `Resp *` triggers), craft, teleport, damage_printer,
 skill_books, vote_kick. Libraries are documented separately; this file covers how systems use them.
 Original JASS: `source/triggers/<Name>.j`; CodeGen library: `source/custom/000_map_header.j`.
@@ -12,7 +12,7 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 |---|---|---|
 | `bag.lua` | Inventory, Inventory Bags, Full Inventory Order, StackConfig, SplitConfig | Comment headers only. Logic is in `libs/inventory/*`; `InitTrig_*` are "Function not found" in `main/trigger_init.lua:166-170` |
 | `items.lua` | (Lua) `Items` module | pickup/drop/shop sell via `Events.onUnit` |
-| `item_drop.lua` | Trophy, IDBSetup, IDBInit, IDSetup, IDInit; `GoldCoin_OnPickup` | unit death; called by `Items` |
+| `drops.lua` | (Lua) `Drops`: creep and boss drop tables (replaced Trophy, IDBSetup, IDBInit, IDSetup, IDInit and the preplaced boss tables); `GoldCoin_OnPickup` | unit death via `Events.onUnit`; `GoldCoin_OnPickup` called by `Items` |
 | `item_sets.lua` | (Lua) `ItemSets`: set data table, tier recompute | `ItemSets.refresh(unit, leaving)` called by `Items` |
 | `save_load/codegen.lua` | (library) `CodeGen_*` | called by triggers below |
 | `save_load/triggers.lua` | CodeGen Init, CodeGen Save, CodeGen Load | `-save`, `-load <code>` |
@@ -26,9 +26,8 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `skill_books.lua` | (Lua) `SkillBooks` (block 8; replaced Update Hero Level Req, Level up spellbook used, Level up skill selected) | item use, per-player dialog click, hero level |
 | `vote_kick.lua` | VKSetup, VKRefresh, VKCommands, VKEndKick | any chat starting with `-` |
 
-Init-time triggers run from `RunInitializationTriggers` (`main/trigger_init.lua:252-276`) in this order:
-IDBSetup, IDSetup, CodeGen_Init, Exp_Init, Bound_Setup,
-Respmob_start, Configuration, VKSetup.
+Init-time triggers run from `RunInitializationTriggers` (`main/trigger_init.lua`) in this order:
+CodeGen_Init, Exp_Init, Bound_Setup, Respmob_start, Configuration, VKSetup. `SafeCall(Drops.init)` runs from `InitCustomTriggers` after `Boss.init`.
 Teleport Init runs on a 0.00 s timer. `ItemSets.init()` (hides the set tooltip spellbooks, deindex hook), `Stats.init()` (deindex hook), `Items.init()` (binding sweep timer) and `SafeCall(Craft.init)` (recipe item types exist) run from `InitCustomTriggers`.
 
 ## Item pickup pipeline (`items.lua`, block 4)
@@ -67,17 +66,61 @@ drop/pickup events. `s__Bag_setCurrentBag` wraps the switch in `Items.whileSwitc
 Items moved into a closed bag by FullInventory (`s__Inventory_addItem` when the 6 slots are full) never fire a pickup,
 so they are not validated until they are picked up again.
 
-## Item drop (`item_drop.lua`)
+## Drops (`drops.lua`, items block part 1, 2026-11-30)
 
-- **Boss loot (IDBSetup/IDBInit)**: `udg_IDB_Count=5`; per boss `udg_IDB_Boss[i]`, `udg_IDB_BossName[i]`,
-  `udg_IDB_Item1..10[i]` + `udg_IDB_Chance1..10[i]` (percent). On death of a matching type each slot rolls
-  independently (`GetRandomInt(1,100) <= chance`), item created at the corpse, name announced to all.
-  Bosses: 1 `n004` Wolfern, 2 `n00G` Bernaoz, 3 `n00N` Taro'zulag, 4 `n00E` Amatista, 5 `n008` Noaru.
-- **Creep loot (IDSetup/IDInit)**: `udg_ID_Mob[i]`, `udg_ID_Item1..5[i]`, `udg_ID_Chance1..5[i]`. Rolls are a
-  cascade: slot N is rolled only if slot N-1 failed, so at most one item per kill.
-- **Trophy**: quest items `I02K` (Bernaoz `n00G`, if `udg_Quest_Part[udg_Quest_Index[6]]==0`), `I02J` (Amatista `n00E`, index 7),
-  `I02L` (Wolfern `n004`, index 3). Depends on quest state from `src/quests/**`.
-- `udg_IDB_Boss[1..3]` is reused by `Resb RB Lisener` (creep_respawn) for 240 s boss respawn timers `udg_RB_Resp_Timer[1..3]`.
+All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handler, registered by `Drops.init`.
+- **Data**: `ZONES = {{zone, creeps = {{unit, items, pick}}}}` and `BOSSES = {{boss = "<Boss.define id>", items, pick}}`.
+  An item entry is `{"I01F", 5}` (fixed item, chance in percent, fractions allowed), or `{make = "<maker>", chance = 5}`
+  (an item produced by a function, see below); either may carry `when = function() return bool end`, checked at death
+  time (quest trophies). `pick = "one"` (creep default): entries roll in order and the first hit is the only drop (the
+  legacy cascade, at most one item per kill); `pick = "each"` (boss default): every entry rolls on its own.
+- **Validation at load** (`Drops.compile`, errors stop the map script like `Craft`): rawcode shape, chance in (0, 100],
+  unknown entry fields, a unit in two rows, duplicate zone names or boss ids, bad `pick`/`when`/make shape.
+  **At init** (`Drops.verify`, `SafeCall`, prints `Lua error:` and registers no drops): every item type exists
+  (`CreateItem` probe), every creep unit type exists (`CreateUnit` probe in the pet storage rect `_110`), every boss id
+  is a `Boss.define`, every `make` names a registered maker.
+- **Roll** (pure, `Drops.roll(entries, pick, random)`): an entry hits when `random() <= chance`; `random` is
+  `Drops.random` = `GetRandomReal(0, 100)` in game (tests replace it). An entry whose `when` is false is skipped without a roll.
+- **Death**: hidden units drop nothing. A boss row matches only the unit currently bound to that boss
+  (`Boss.get(id).unit`: the preplaced unit and every respawn, never a stand-in of the same type); its items are created at
+  the death point and announced to all (dashed line, `Congratulations! You killed: <Boss.define name> !`, "Your reward:",
+  one line per dropped item, dashed line). A creep row matches by unit type (any owner, also boss adds of that type);
+  a drop plays the FlakTarget effect at the death point.
+- **Makers** (extension point for random-affix items): `Drops.maker(name, function(x, y, dyingUnit) return item end)` at file
+  root; the maker creates the item itself (e.g. a base item plus rolled affixes) and returns it. `Drops.spawn(hits, x, y, source)`
+  creates fixed items or calls makers. No production maker exists yet; tests register one.
+- Introspection for tests: `Drops.creeps` (compiled creep rows with `zone`, `unit`, `entries`), `Drops.bosses`.
+- Not in `drops.lua`: per-unit tables of four other preplaced units stay generated (`generated/unit_item_tables.lua`, attached in
+  `generated/units.lua`, the preplaced unit only, gone after its first death or respawn): `n00H` at (-440, -6092) I00S 100 %,
+  `njgb` at (4709, 89) `kymn` 100 %, `njg1` at (644, -3333) `modt` 1 %, `osw1` at (-180, -1990) I002 50 %. Quest reward rolls
+  live in the quest code (`systems/quests_and_world.md`).
+
+| Zone | Creep | Items (chance %, pick one) |
+|---|---|---|
+| Wolf Forest | `n001` Forest wolf | I01F 5, I00F 5, I00I 5 |
+| | `n002` Big wolf | I00C 5, I008 5, I00G 5 |
+| | `n005` Old Wolf | I01F 4, I00A 5, I015 5 |
+| Deep Forest | `n009` Beorn | I01F 5, I00H 5, I00D 6 |
+| | `n007` Evil beorn | I01F 10, I00J 5, I02C 5, I01P 5 |
+| | `n00H` Beorn Shaman | I01H 5, I018 10, I00B 5, I000 5 |
+| Poisonous Lands | `n00C` Spider | I02H 5, I01L 5, I00B 5, I000 5 |
+| | `n00D` Poisonous spider | I01O 5, I02G 5, I02E 5, I00L 5 |
+| Magic Grove | `n006` Sowuh | I02N 5, I024 5, I027 5, I01E 5 |
+| | `n003` Wild Owl | I02O 5, I01Q 5, I021 5, I026 5 |
+
+Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) and Frozen Valley creeps have no drops yet.
+Boss rows (pick each; trophies only while their quest is not started): `systems/bosses.md`, "Loot and respawn".
+
+**Frozen Valley drops (next task)**: the L35 items and materials go into a new `{zone = "Frozen Valley", creeps = {...}}` row for
+`ngh2`, `ndmu`, `n019`, `n01A`; the boss uniques and L40 set pieces into new `BOSSES` rows `askara`, `cronk`, `balar`
+(the `Boss.define` ids; they get the kill announcement as soon as they have a row). Random-affix items, when they come, are a
+`Drops.maker` plus `{make = ..., chance = ...}` entries in the same rows.
+
+Legacy (removed 2026-11-30) and its bugs, for the record: `IDSetup` set `udg_ID_Count = 8`, so `n006` and `n003` (rows 9-10) never
+dropped; typos left `n001` item 3 (`ID_Chance3[2]` instead of `[1]`), `n00D` items 3 and 4 (`Chance2[8]`, `Chance4[7]`) and the
+third item of rows 9-10 at chance 0; `Item5`/`Chance5` were never set; `udg_ID_Place` leaked when nothing dropped. Boss loot came
+from three places: `IDBInit` (type-based, every kill), the preplaced unit's generated table (first kill only) and `Boss.define`
+`loot` (respawns only, a copy of the generated table); `Trophy` was a fourth trigger.
 
 ## Item sets (`item_sets.lua`, block 6)
 
@@ -331,10 +374,9 @@ Other systems:
     state by the unit object, cleared on deindex; item binding moved to `Items` (block 4).
 11. `exp_gold.lua:33-58` — `udg_ExpPointR` is multiplied in place inside the group loop. Penalties compound across heroes, and
     one hero more than 5 levels away zeroes exp for every hero after it. Gold is paid regardless.
-12. `item_drop.lua:221-313` — `udg_ID_Count = 8` so mobs 9-10 (n006 Sowuh, n003 Wild Owl) never drop. Typos: `:229`
-    `ID_Chance3[2]` (mob 1 item 3 never drops), `:291` `Chance2[8]` instead of 3, `:293` `Chance4[7]` instead of 8,
-    `:301`/`:311` `Chance2` instead of 3. `Item5`/`Chance5` are never set.
-13. `item_drop.lua:328-362` — `udg_ID_Place` is removed only when something drops, so it leaks on most kills. `:5,8,11` Trophy leaks `GetUnitLoc`.
+12. ~~`item_drop.lua` — `udg_ID_Count = 8` so mobs 9-10 (n006 Sowuh, n003 Wild Owl) never dropped; chance typos left four items at 0~~
+    (fixed 2026-11-30: `Drops` rows, see Drops).
+13. ~~`item_drop.lua` — `udg_ID_Place` and Trophy leaked locations~~ (`Drops` uses coordinates).
     ~~`creep_respawn.lua` leaks a timer per boss death~~ (fixed with the boss respawn); ~~its init leaks a force and a group~~ (block 10).
 14. ~~Wietlol ISS: asymmetric buff keys, duplicate pieces counted, shared A02V stripped when one of two sets dropped~~ — fixed in
     block 6 (`ItemSets`).

@@ -1,19 +1,18 @@
 # Bosses
 
 Scope: `src/core/boss.lua` (the `Boss` module: fight state, fight-owned handles, leash, phases, respawn) and `src/bosses/*.lua`.
-Boss loot lives in `src/systems/item_drop.lua` (`Trophy`, `IDBSetup`, `IDBInit`) and in
-the preplaced-unit item tables in `src/generated/unit_item_tables.lua`.
+Boss loot lives in `src/systems/drops.lua` (`Drops`, `BOSSES` rows keyed by `Boss.define` id; see "Loot and respawn").
 `Boss.init()` runs from `src/main/trigger_init.lua` where the Vulfern/Bernaoz triggers used to be; every boss is a `Boss.define` entry, no legacy boss trigger is left.
 Design and migration plan: `ai_docs/boss_framework.md` (B1 done: Vulfern, Bernaoz, respawn of the open-world bosses; B2 done: Taro'zulag; B3 done: Amatista; B4 done: Noaru; the boss rewrite is complete).
 
 ## `Boss` module (`core/boss.lua`)
-- `Boss.define{id, type, level, home, facing, name, respawn, leash, arena, sweep, tempAbilities, keepAddsOnDeath, loot, carry, phases, tuning, onStart, onReset, onDeath, onRespawn}` at file root. Handles do not exist there, so `home` and `arena.rect` are rect global names (`"gg_rct_Rect_020"`) resolved in `Boss.init`; the unit is the one living Neutral Aggressive unit of `type` at init (init fails loudly otherwise).
+- `Boss.define{id, type, level, home, facing, name, respawn, leash, arena, sweep, tempAbilities, keepAddsOnDeath, carry, phases, tuning, onStart, onReset, onDeath, onRespawn}` at file root. Handles do not exist there, so `home` and `arena.rect` are rect global names (`"gg_rct_Rect_020"`) resolved in `Boss.init`; the unit is the one living Neutral Aggressive unit of `type` at init (init fails loudly otherwise).
 - States `Boss.IDLE` → `ACTIVE` → (reset) `IDLE`; `IDLE`/`ACTIVE` → `DEAD` → (respawn) `IDLE`. Open-world start: first damage from a user-controlled player's unit (`Damage.onAfter`). Arena start: a user hero enters `arena.rect`; arena reset: leave or hero death leaves no living user hero inside (`Boss.countHeroes`). `arena.portals = {{from, to, pan, always}}` (rect global names): a hero (not the `U002` pet) entering `from` is moved to the center of `to` and its owner's camera follows over `pan` seconds (default 0); closed while the boss is dead unless `always`. Leash (`{radius, after}`): checked every `Boss.LEASH_TICK` (1 s) around the boss; no user hero (pets excluded) within `radius` for `after` seconds → reset.
 - Each start creates a `fight` with `gen = def.gen` (incremented per start). `fight:spawn/track/dummy/effect/after/every/run(fn(wait))/alive()`; timers only fire while `fight:alive()`, `wait` of an ended fight never returns. `fight:destroy(effect)` destroys a tracked effect early and stops tracking it; `fight:emit(what)` sends a custom `Boss.onEvent` event tagged with the fight's own generation (also after it ended, so tests can spot stale code).
 - Reset/death: destroy fight timers, `RemoveUnit` tracked units, destroy tracked effects, remove `sweep` types (in the arena rect, or within the leash radius of home), then the hook. With `keepAddsOnDeath = true` a death keeps the tracked units and skips the sweep; `Boss.respawn` removes the ones still there. `RemoveUnit` shows only from the next frame (same-frame enumeration still finds the unit). Reset also moves the boss home, `stop`, vulnerable, removes buffs and `tempAbilities`, refills life and mana silently.
 - Phases `{id, atLife = fraction | atHP = hp, run = fn(fight)}`: once per fight, from `Damage.onAfter` with `life - amount`; every threshold one hit crosses runs in table order on a 0 s fight timer; lethal hits fire none. `Boss.check(id)` after scripted life changes.
 - Death (one `Events.onUnit(DEATH)` handler) starts the `respawn` timer; `Boss.respawn(id)` (also used by tests) creates the unit at home, gives it the `carry` items in slots 0.., rebinds `def.unit`, prints "BOSS Respawned: <name> !", calls `onRespawn(def, unit)`.
-- Respawn loot (owner decision 2026-11-29: a respawned boss drops what the preplaced one drops). `def.preplaced` is the unit bound at init; its own generated table (`generated/unit_item_tables.lua`, attached in `generated/units.lua`, destroyed after the first death) handles it, so the module never rolls for it. Every other unit of the boss rolls `loot = {{item, chance}, ...}` on death: one independent roll per entry, through `RandomDistReset/AddItem/Choose` + `UnitDropItem` exactly like the generated table (chance % the item, the rest nothing; hidden units drop nothing). `carry = {item, ...}` replicates preplaced inventory (`UnitAddItemToSlotById` in `generated/units.lua`); the preplaced items are added before any trigger exists, so `Items` validators (level, hero class) never saw them, and they skip non-player units so the respawned boss keeps them too. Type-based drops (`IDBInit`, `Trophy`) already fire for every unit of the type and stay out of `loot`.
+- Loot is not a `Boss.define` field any more (2026-11-30; `loot` there fails at load): every kill of the bound unit, the preplaced one included, rolls its `Drops` boss row once (`systems/drops.lua`, "Loot and respawn" below). `def.preplaced` is still the unit bound at init (tests use it). `carry = {item, ...}` replicates preplaced inventory (`UnitAddItemToSlotById` in `generated/units.lua`); the preplaced items are added before any trigger exists, so `Items` validators (level, hero class) never saw them, and they skip non-player units so the respawned boss keeps them too.
 - HP scaling (owner decision 2026-11-29): `level = N` in `Boss.define` sets max HP to `Boss.maxHp(N, n) = Boss.baseHp(N) x (n + 1) / 2`,
   `baseHp = 20 x creep HP at the boss level = 20 x (20 N + 60)`, n = `Boss.playingUsers()` (user-controlled slots in state
   PLAYING). Applied with `BlzSetUnitMaxHP` + full life whenever the boss is armed idle: at init, on reset and on respawn, so a
@@ -79,11 +78,9 @@ Open-world bosses (Vulfern, Bernaoz, Taro'zulag, Cospar, Askara, Cronk, Balar) a
 | `Events.onUnit(ATTACKED)` | the boss itself is attacked | orders the boss `berserk`, then to attack a random living enemy unit of a user-controlled player within 512 of itself (no order if none) |
 
 Net effect: every time Vulfern is attacked it tries berserk and switches to a random player unit in 512 range. Other `n004` units and other `A02S` casters are ignored.
-Loot: `Trophy` drops `I02L` "The Wolfern Trophy" if `udg_Quest_Part[udg_Quest_Index[3]] == 0` (item_drop.lua:10);
+Loot (`Drops` row `vulfern`): I02A Heart of Wulfern 15%, I00K 55%, I02U 45%, I020 35%, I00Y 2%, I01H 85%, I01F 85%, I01J 35%, I029 Gold Coin 70%, I029 50%, I001 "Book Of Profession: Berserk" 100%, and the trophy `I02L` 100% while `udg_Quest_Part[udg_Quest_Index[3]] == 0`;
 I02L is accepted instead of Quest 3 completion by Quest 4 (`quests/q04_06_beorn.lua:5,101`).
 Quest 3 kill target is `n004` (`quests/setup.lua`, `Type_Creeps`).
-IDB table 1: I02A Heart of Wulfern 15%, I00K 55%, I02U 45%, I020 35%, I00Y 2%, I01H 85%, I01F 85%, I01J 35%.
-`loot` (= preplaced `Unit000025_DropItems`): I029 Gold Coin 70%, I029 50%, I001 "Book Of Profession: Berserk" 100%.
 
 ## Bernaoz (`n00G`) - `src/bosses/bernaoz.lua`
 
@@ -94,9 +91,7 @@ IDB table 1: I02A Heart of Wulfern 15%, I00K 55%, I02U 45%, I020 35%, I00Y 2%, I
 | `Events.onUnit(ATTACKED)` | the boss itself is attacked | orders it `berserk` (its `A03P` "Berserk", verified by `bernaoz_aura_lasts_9s`) |
 | `Spells.register("A03P")` | the boss itself casts `A03P` | adds `A03Q` Vampiric Aura for 9 s (a recast extends it); other casters get nothing |
 
-Loot: `Trophy` drops `I02K` "The Bernaoz Trophy" if `Quest_Part[Quest_Index[6]] == 0`; I02K substitutes Quest 6 completion for Quest 7 Amatista (`quests/q07_amatista.lua:5,106`).
-IDB table 2: I012 Paw of Bernaos 25%, I00B 45%, I00L 45%, I01M 65%, I020 65%, I00S 50%, I004 50%, I00W 50%, I01J 85%, I01K 35%.
-`loot` (= preplaced `Unit000166_DropItems`): I029 100%, then three I029 50% rolls.
+Loot (`Drops` row `bernaoz`): I012 Paw of Bernaos 25%, I00B 45%, I00L 45%, I01M 65%, I020 65%, I00S 50%, I004 50%, I00W 50%, I01J 85%, I01K 35%, I029 100%, three I029 50%, and the trophy `I02K` while `Quest_Part[Quest_Index[6]] == 0`; I02K substitutes Quest 6 completion for Quest 7 Amatista (`quests/q07_amatista.lua:5,106`).
 
 ## Taro'zulag (`n00N`, `gg_unit_n00N_0152`) - `src/bosses/taro_zulag.lua`
 
@@ -110,8 +105,7 @@ Preplaced at (2755,-6603) with `bloodluston` order (units.lua:612). `Boss.define
 
 Each phase spawns 1 `n010` Troll Berserk + 1 `n00Z` Troll shaman (`fight:spawn`) at the center of `gg_rct________________113`, both ordered `851990` (patrol) to the boss position: 3 waves = 6 adds per fight. Phases fire once per fight in order (one hit crossing several fires them all); a reset or respawn re-arms them.
 Reset (leash): boss home at full HP, adds removed. Death (`onDeath`): "Этого не может быть!..", `EnableTrigger(gg_trg_OpenGates)`, adds stay alive as in the legacy trigger until the boss respawns, which removes them.
-Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "The key to the East Gate" opens gate `gg_dest_B004_12312`. `loot` (= preplaced `Unit000155_DropItems`): I029 Gold Coin 50/75/50/50/25%, then I019 100%, so every Taro, preplaced or respawned, drops the key.
-IDB table 3: I01M 35%, I01N 35%, I02C Forest Hunter's Axe 30%, I01P 40%, I01J 75%, I01I 75%, I00U 50%, I00V 50%, I003 50%, I020 47%.
+Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "The key to the East Gate" opens gate `gg_dest_B004_12312`. Loot (`Drops` row `taro`): I01M 35%, I01N 35%, I02C Forest Hunter's Axe 30%, I01P 40%, I01J 75%, I01I 75%, I00U 50%, I00V 50%, I003 50%, I020 47%, I029 Gold Coin 50/75/50/50/25%, I019 100%, so every Taro kill drops the key.
 
 ## Cospar (`n000`) - `src/bosses/cospar.lua`
 
@@ -157,12 +151,12 @@ Fight (`Amatista.start`, all handles owned by the fight):
 7. Life-steal mark (`Events.onUnit(ATTACKED)`, only the boss unit, only during a fight): an attack on the marked unit heals the boss 150 / 3150 of its max HP (`Amatista.drain`, `Heal.apply`; 438 for one player) with a VampiricAura effect; otherwise with no mark, `markChance` % to mark the target for `markTime` s (Parasite effect).
 
 Custom events (`fight:emit`): `run`, `walk_timeout`, `egg`, `spider:n014|n015`, `egg_dead`, `center`, `poison`, `mark`.
-Reset (core): coroutine and timers stop, eggs, spiders (also outside the arena), dummies and effects removed, boss home with full HP/mana, A040 and buffs removed. Death: the same cleanup, circle `ncp3_0437` red, portal closed until the respawn (240 s or `Boss.respawn("amatista")`), which turns the circle green again.Loot: `Trophy` drops `I02J` "The Amatista Trophy" if `Quest_Part[Quest_Index[7]] == 0`; I02J substitutes Quest 7 for Quest 9 Noaru (`quests/q09_noaru.lua:3,113`). Quest 7 kill target `n00E`.
-IDB table 4: I02G 35%, I02H 35%, I020 45%, I025 25%, I02Q 25%, I022 25%, I02P Sting of Amatistsa 20%, I02I 35%, I020 25% (duplicate), I02R 25%.
+Reset (core): coroutine and timers stop, eggs, spiders (also outside the arena), dummies and effects removed, boss home with full HP/mana, A040 and buffs removed. Death: the same cleanup, circle `ncp3_0437` red, portal closed until the respawn (240 s or `Boss.respawn("amatista")`), which turns the circle green again.
+Loot (`Drops` row `amatista`): I02G 35%, I02H 35%, I020 45%, I025 25%, I02Q 25%, I022 25%, I02P Sting of Amatistsa 20%, I02I 35%, I020 25% (a second I020 roll, kept), I02R 25%, and the trophy `I02J` while `Quest_Part[Quest_Index[7]] == 0`; I02J substitutes Quest 7 for Quest 9 Noaru (`quests/q09_noaru.lua:3,113`). Quest 7 kill target `n00E`.
 
 ## Noaru (`n008`) - `src/bosses/sovuh.lua`
 
-`Boss.define` id `noaru`: home `gg_rct_SovuhResp` facing 293.32, respawn 240 s, arena `gg_rct_SovuhArea` (19616..21120, -448..1216), `tempAbilities = {"A02T"}`. `gg_unit_n008_0180` is only the preplaced unit; code uses `Boss.unit("noaru")`. It carries `I013` Amulet and `I007` Cloak of Noaru (units.lua:636-637), and so does every respawned unit (`carry`). The engine does not drop them on death (verified in game, `noaru_respawn_drops_loot`): they only add their stats to the boss and vanish with the corpse. Players get I013/I007 only from the IDB table (20% / 25%).
+`Boss.define` id `noaru`: home `gg_rct_SovuhResp` facing 293.32, respawn 240 s, arena `gg_rct_SovuhArea` (19616..21120, -448..1216), `tempAbilities = {"A02T"}`. `gg_unit_n008_0180` is only the preplaced unit; code uses `Boss.unit("noaru")`. It carries `I013` Amulet and `I007` Cloak of Noaru (units.lua:636-637), and so does every respawned unit (`carry`). The engine does not drop them on death (verified in game, `noaru_respawn_drops_loot`): they only add their stats to the boss and vanish with the corpse. Players get I013/I007 only from its `Drops` row (20% / 25%).
 Portals (core `arena.portals`): `SovuhEnter` (overworld, next to circle `gg_unit_ncp3_0325`) → `SovuhIn` (hall outside the arena); `Sovuh1` (arena corner) → `_097` with a 0.2 s camera pan; both closed while the boss is dead. Exit `SovuhLeave` → `HeroSpawn1stVillage` is `always = true` (open while dead). Arena points: `_091.._095` (5 corners), `_096` (center), `_097` (arrival/patrol).
 
 `tuning` (tests shorten it through `Boss.get("noaru").tuning`): `tpEvery` 22 s, `birdEvery` 35 s, `waveStep` 5 s, `banishWait` 1 s.
@@ -175,7 +169,7 @@ Fight (`Noaru.start`, every unit owned by the fight):
 
 Custom events (`fight:emit`): `tp`, `sphere`, `tp_land`, `tp_skip`, `bird`, `bird_end`, `bird_killed`, `banish` / `banish_missed`, `wave:<type>`, `ultimate_end`.
 Reset (core): timers and coroutines stop, spheres, birds, adds and the dummy removed, boss home with full life/mana, vulnerable, buffs and `A02T` removed. Death: the same cleanup, circle `ncp3_0325` red, entry portals closed until the respawn (240 s or `Boss.respawn("noaru")`), which turns the circle green again.
-Quest 9 Noaru prt 3 sets kill target `n008` (`quests/q09_noaru.lua:215`). IDB table 5: I027, I02M, I01E, I01Q, I024, I02O, I026, I028, I007 at 25%, I013 at 20%.
+Quest 9 Noaru prt 3 sets kill target `n008` (`quests/q09_noaru.lua:215`). Loot (`Drops` row `noaru`): I027, I02M, I01E, I01Q, I024, I02O, I026, I028, I007 at 25%, I013 at 20%.
 ## Ovo (`n00I`, `gg_unit_n00I_0434`) - `src/bosses/ovo.lua`
 
 Rune puzzle near the Noaru instance: 7 rune rects `_046` earth, `_047` arcane, `_048` fire, `_049` life, `_050` dark, `_051` water, `_052` wind (comments in code).
@@ -185,8 +179,8 @@ So 4 runes light, touching a 5th distinct rune runs `ovo7runSkills` (208-225): d
 
 ## Loot and respawn (shared)
 
-- `IDBInit` (item_drop.lua:144-217, any death): for boss types `udg_IDB_Boss[1..5]` prints separators (TRIGSTR_3842/3888/3889 = dashed line, TRIGSTR_3764 = "Your reward:"), "Congratulations! You killed: <name>", then rolls each of up to 10 items independently (`GetRandomInt(1,100) <= chance`) at the death point and prints each item name.
-- `Unit0000xx_DropItems` tables are attached only to the preplaced Vulfern/Bernaoz/Taro units and destroy themselves after the first death; respawned units roll the same sets from `Boss.define` `loot` (see the `Boss` module). Amatista has no per-unit loot (only `Trophy` + IDB).
+- `Drops` (`systems/drops.lua`, `systems/game_systems.md` "Drops"): one `BOSSES` row per boss id, every entry rolled on its own (`pick = "each"`), for every death of the unit bound to that boss (first kill and respawns alike, exactly once per kill; stand-ins of the boss type drop nothing). Items land at the death point; the kill prints separators (TRIGSTR_3842/3888/3889 = dashed line, TRIGSTR_3764 = "Your reward:"), "Congratulations! You killed: <Boss.define name> !" and the name of every dropped item. Rows: Vulfern, Bernaoz, Taro'zulag, Amatista, Noaru; Cospar, Askara, Cronk, Balar have none yet (no kill message either).
+- The legacy sources it replaced (2026-11-30): `IDBInit` (type-based, every kill), `Trophy`, the preplaced Vulfern/Bernaoz/Taro tables in `generated/unit_item_tables.lua` (first kill only) and `Boss.define` `loot` (respawns only).
 - Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Amatista respawns after 240 s at `gg_rct________________064` (facing 332.63); Noaru after 240 s at `gg_rct_SovuhResp` (facing 293.32); Cospar after 240 s at `gg_rct_CosparHome` (facing 196.71); Askara after 240 s at `gg_rct_AskaraHome` (facing 1.09); Cronk after 240 s at `gg_rct_CronkHome` (facing 23.25); Balar after 240 s at `gg_rct_BalarHome` (facing 15.73). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
 
 ## Suspicious code
@@ -217,4 +211,4 @@ Dead code / debug leftovers
 17. ~~Debug messages shown to every player~~ Removed.
 18. `EnterOvo` is never enabled (`ovo.lua:13`), and its target `_114` equals the `SovuhLeave` rect, which would bounce the hero to the village. `OvoSkills` is empty (`ovo.lua:228`). `udg_Sovuh7run[]`, `udg_Rune7owner[]` (ovo.lua) are written but never read. `Sovuh7runCount` and the runes never reset.
 19. ~~Missing nil guards: nil Ensnare targets with fewer than 4 enemies (`goToCenter`, `AmatistaShakle`)~~ (fixed: only existing enemies are ensnared). ~~Poison spawns its dummy at (0, 0) with no enemy in the area~~ (block 10: skipped). ~~`Vulfern1` can pick itself or neutral units~~ (fixed: living enemy units of user players only).
-20. Amatista IDB table lists `I020` twice (item_drop.lua:98,110).
+20. Amatista's loot rolls `I020` twice (45 % and 25 %); kept as two rolls in `Drops` (could be intended).

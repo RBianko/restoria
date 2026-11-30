@@ -344,54 +344,64 @@ do
 		return table.concat(codes, ",")
 	end
 
-	-- Every RandomDist roll picks its item, and the type-based IDB/Trophy drops are off, so both deaths are deterministic.
+	local function lootRow(id)
+		for _, row in ipairs(Drops.bosses) do
+			if row.boss == id then
+				return row
+			end
+		end
+	end
+
+	local function expectedLoot(id)
+		local expected = {}
+		for _, entry in ipairs(lootRow(id).entries) do
+			if entry.when == nil or entry.when() then
+				expected[#expected + 1] = entry.code
+			end
+		end
+		table.sort(expected)
+		return table.concat(expected, ",")
+	end
+
+	-- Every Drops roll hits, so each kill must drop its whole row exactly once, the first kill included.
 	local function checkRespawnLoot(id)
 		local def = Boss.get(id)
 		AT_Check(def.unit == def.preplaced and UnitAlive(def.unit), id .. ": the preplaced boss is gone; this test must run before the others kill it")
-		local natives = {RandomDistReset, RandomDistAddItem, RandomDistChoose}
-		local idbOn, trophyOn, gatesOn = IsTriggerEnabled(gg_trg_IDBInit), IsTriggerEnabled(gg_trg_Trophy), IsTriggerEnabled(gg_trg_OpenGates)
-		local dist = {}
-		RandomDistReset = function()
-			dist = {}
+		local native = Drops.random
+		local gatesOn = IsTriggerEnabled(gg_trg_OpenGates)
+		Drops.random = function()
+			return 0
 		end
-		RandomDistAddItem = function(itemId, weight)
-			dist[#dist + 1] = itemId
-		end
-		RandomDistChoose = function()
-			for _, itemId in ipairs(dist) do
-				if itemId ~= -1 then
-					return itemId
-				end
-			end
-			return -1
-		end
-		DisableTrigger(gg_trg_IDBInit)
-		DisableTrigger(gg_trg_Trophy)
 		local ok, err = pcall(function()
 			BT_Leave()
-			local expected = {}
-			for _, roll in ipairs(def.loot) do
-				expected[#expected + 1] = roll[1]
-			end
-			table.sort(expected)
 			local carry = table.concat(def.carry, ",")
 			AT_Equal(carried(def.unit), carry, id .. " preplaced inventory")
+			local expected = expectedLoot(id)
+			-- The harness may capture one force message more than once (BJ wrapper and native), so count a probe first.
+			local function count(since, text)
+				local n = 0
+				for i = since + 1, #AT_Messages do
+					if AT_Messages[i]:find(text, 1, true) then
+						n = n + 1
+					end
+				end
+				return n
+			end
+			local probe = #AT_Messages
+			DisplayTimedTextToForce(GetPlayersAll(), 0.01, "AT drop probe")
+			local perMessage = count(probe, "AT drop probe")
+			local mark = #AT_Messages
 			local original = killForLoot(id)
 			AT_Log("INFO " .. id .. " preplaced drops: [" .. original .. "]")
-			AT_Equal(original, table.concat(expected, ","), id .. " preplaced drops")
+			AT_Equal(original, expected, id .. " preplaced drops")
+			AT_Equal(count(mark, "Congratulations! You killed:"), perMessage, id .. " kill announcements")
 			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned")
 			AT_Wait(0.5)
 			AT_Equal(carried(def.unit), carry, id .. " respawned inventory")
-			AT_Equal(killForLoot(id), original, id .. " respawned drops")
+			AT_Equal(killForLoot(id), expectedLoot(id), id .. " respawned drops")
 			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned after the second kill")
 		end)
-		RandomDistReset, RandomDistAddItem, RandomDistChoose = natives[1], natives[2], natives[3]
-		if idbOn then
-			EnableTrigger(gg_trg_IDBInit)
-		end
-		if trophyOn then
-			EnableTrigger(gg_trg_Trophy)
-		end
+		Drops.random = native
 		if not gatesOn then
 			DisableTrigger(gg_trg_OpenGates)
 		end

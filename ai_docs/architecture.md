@@ -17,7 +17,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | Undefined globals and dangling `ExecuteFunc("name")` against the WC3 API list in `tools/api/wc3_globals.txt` | `tools/lint.py` (run by build) |
 | Prove a pure refactor equivalent | `tools/compare_scripts.py old.lua new.lua` |
 | Map an in-game error line back to `src/` | `tools/where.py` |
-| Plain-Lua tests of engine-independent code (variable events, safe callbacks, core `Events`/`Spells` dispatch, `Damage` engine (handler order, amount changes, nesting, depth guard), `Items` dispatcher (validation order, slot rules, bag switch suppression, binding sweep), `Professions` (table validation, checks, swap order, skill levels), `SkillBooks` (candidates by tier and max level, per-player dialogs, refunds), `Boss` (state machine, leash timing, once-only phases, stale waits, cleanup, respawn rebinding), save codec and save/load flow with mocked natives) | `python3 tools/test.py` |
+| Plain-Lua tests of engine-independent code (variable events, safe callbacks, core `Events`/`Spells` dispatch, `Damage` engine (handler order, amount changes, nesting, depth guard), `Items` dispatcher (validation order, slot rules, bag switch suppression, binding sweep), `Professions` (table validation, checks, swap order, skill levels), `SkillBooks` (candidates by tier and max level, per-player dialogs, refunds), `Boss` (state machine, leash timing, once-only phases, stale waits, cleanup, respawn rebinding), `Drops` (table validation, pick one/each rolls, death handler, maker entries), save codec and save/load flow with mocked natives) | `python3 tools/test.py` |
 | Read, diff and edit object data (`war3map.w3a/w3u/...`) and `war3map.wts` texts with types preserved (see `tools.md`) | `tools/objedit.py` |
 
 ## Directory map (`src/`)
@@ -25,7 +25,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | --- | --- | --- |
 | `core/` | Hand-written runtime fixes for Lua mode: `DEV_MODE` switch, variable-event shim, pcall-guarded callbacks with in-game error reporting (`SafeCall`), boolexpr cache, safe `StartTimerBJ`, deferred library handles, `UnitAlive`. Core APIs for new code: `Events` (`events.lua`), `Spells` (`spells.lua`), the damage engine `Damage` (`damage.lua`), `Stats` (attack damage; spell/heal power recomputed from the hero's items), `Heal` (scripted heals with heal power and green `+N`), `Boss` (`boss.lua`: boss definitions, fight state and fight-owned handles, leash, once-only phases, respawn) | `style.md`, `systems/libs.md` |
 | `globals/gui_variables.lua` | All `udg_*` GUI variables (declared nil/defaults; `InitGlobals` fills them) | — |
-| `generated/` | Machine output; do not hand-edit except to fix a real bug: `gg_*` handle variables, JassHelper globals and struct init, `InitGlobals`, preplaced units/items/destructables/regions, unit drop tables | — |
+| `generated/` | Machine output; do not hand-edit except to fix a real bug: `gg_*` handle variables, JassHelper globals and struct init, `InitGlobals`, preplaced units/items/destructables/regions, unit drop tables of four preplaced non-boss units (the boss tables were removed for `Drops`) | — |
 | `libs/` | vJASS libraries: YDWE helpers and YDWE save/load hashtables, PK framework (custom stats, test commands, map init), Table, TimerUtils, UnitDex, Inventory/Bag/FullInventory, OrderIds/OrderType, PlayerUtils, VectorT, event registration helpers | `systems/libs.md` |
 | `world/` | Weather, ambient effects | `systems/quests_and_world.md` |
 | `game/` | Intro and info board, multiboard, player events (difficulty: `core/difficulty.lua`) | `systems/quests_and_world.md` |
@@ -33,7 +33,7 @@ The map was built in YDWE (a Windows-only World Editor fork) as GUI triggers plu
 | `heroes/` | Hero pick, professions (`Professions`: data rows, swap flow, skill grant), respawn, pet, per-hero spells, profession skill formulas (`SkillScaling` rows + `spells/profession_skills.lua`), STR passives (`HeroPassives`) | `systems/heroes.md` |
 | `quests/` | Quest framework setup, quests 1–11, `QuestKit` (data-driven quests, Frozen Valley), secrets, Azus buff | `systems/quests_and_world.md` |
 | `bosses/` | Vulfern and Bernaoz (`Boss.define` entries), Taro'zulag, Amatista and Noaru (`sovuh.lua`) (`Boss.define` entries), Ovo | `systems/bosses.md` |
-| `systems/` | `Items` (single item pickup/drop dispatcher, binding, equipment rules), save/load, bag, item drops, item sets, exp/gold, spell power, creep respawn, craft (`Craft`: recipe data, hero + pet open bag matching), teleport, damage text, skill books (`SkillBooks`: book tiers, per-player dialog, refunds), vote kick | `systems/game_systems.md` |
+| `systems/` | `Items` (single item pickup/drop dispatcher, binding, equipment rules), save/load, bag, item drops (`Drops`: creep rows per zone and boss rows, validated at load and init, maker hook for generated items), item sets, exp/gold, spell power, creep respawn, craft (`Craft`: recipe data, hero + pet open bag matching), teleport, damage text, skill books (`SkillBooks`: book tiers, per-player dialog, refunds), vote kick | `systems/game_systems.md` |
 | `main/` | `trigger_init.lua` (every `InitTrig_*` call and init-time triggers), player slots/teams, `main`, `config` | — |
 
 ## Startup order

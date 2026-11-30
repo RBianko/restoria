@@ -29,7 +29,6 @@ do
 		respawn = 240.00,
 		leash = {radius = 1500.00, after = 10.00},
 		keepAddsOnDeath = true,
-		loot = {{"I029", 50}, {"I029", 75}, {"I029", 50}, {"I029", 50}, {"I029", 25}, {"I019", 100}},
 		phases = {
 			-- The original 2900 was above the boss's 2515 max HP, so phase 1 never fired.
 			{id = "adds1", atLife = 0.90, run = wave("|cFF5A8A10Ахахахах!! Давайте поиграем!!! |cFFD70000УБИТЬ ИХ!")},

@@ -64,5 +64,6 @@ B4 as built (the boss rewrite is complete):
 Respawn loot (follow-up, owner decision 2026-11-29: a respawned boss drops what the original drops):
 - New core fields `loot = {{item, chance}, ...}` (one independent `RandomDist` roll per entry, `UnitDropItem` on death, skipped for `def.preplaced` and hidden units) and `carry = {item, ...}` (slots given on respawn). The preplaced unit keeps its generated table, so it never double-drops. Data: Vulfern `I029 70, I029 50, I001 100`; Bernaoz `I029 100, I029 50 ×3`; Taro `I029 50/75/50/50/25, I019 100` (replaces its ad-hoc I019 code); Noaru `carry = {"I013", "I007"}` (not dropped on death by the engine, original or respawned); Amatista none. IDB/Trophy are type-based and already applied to respawns.
 - Tests: `vulfern|bernaoz|taro|amatista|noaru_respawn_drops_loot` (first in `bosses.lua`: kill the preplaced boss with every roll forced to its item and IDB/Trophy off, respawn, kill, same item list; inventory checked for `carry`).
+- Superseded 2026-11-30: `loot` moved out of `Boss.define` into `Drops` boss rows (`systems/drops.lua`), which roll for every kill of the bound unit; the same tests now force `Drops.random` and expect the whole row once per kill.
 
 Each block ends with build, `tools/test.py` and the autotests of the touched bosses green, docs and backlog updated.

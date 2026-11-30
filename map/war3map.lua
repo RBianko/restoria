@@ -994,26 +994,9 @@ do
 		end
 	end
 
-	-- The preplaced unit drops its own generated table (unit_item_tables.lua); rolling it here too would double the loot.
-	local function dropLoot(def, u)
-		if u == def.preplaced or IsUnitHidden(u) then
-			return
-		end
-		for i = 1, #def.loot do
-			local id, chance = def.loot[i][1], def.loot[i][2]
-			RandomDistReset()
-			RandomDistAddItem(FourCC(id), chance)
-			if chance < 100 then
-				RandomDistAddItem(-1, 100 - chance)
-			end
-			UnitDropItem(u, RandomDistChoose())
-		end
-	end
-
 	local function onBossDeath(def)
 		local fight = cleanup(def, def.keepAddsOnDeath)
 		def.state = Boss.DEAD
-		dropLoot(def, def.unit)
 		emit(def, "death")
 		hook(def.onDeath, fight)
 		if def.respawn then
@@ -1131,11 +1114,7 @@ do
 			local phase = def.phases[i]
 			assert(phase.id and (phase.atLife or phase.atHP) and type(phase.run) == "function", "Boss.define " .. def.id .. ": bad phase " .. i)
 		end
-		def.loot = def.loot or {}
-		for i = 1, #def.loot do
-			local roll = def.loot[i]
-			assert(type(roll[1]) == "string" and type(roll[2]) == "number" and roll[2] > 0 and roll[2] <= 100, "Boss.define " .. def.id .. ": bad loot " .. i)
-		end
+		assert(def.loot == nil, "Boss.define " .. def.id .. ": loot lives in Drops (systems/drops.lua)")
 		def.carry = def.carry or {}
 		def.typeId = FourCC(def.type)
 		def.facing = def.facing or bj_UNIT_FACING
@@ -8089,56 +8068,6 @@ function InitGlobals()
 	udg_Proff_count = 0
 	udg_type_physical = "physical"
 end
-function Unit000025_DropItems()
-	local trigWidget = nil
-	local trigUnit = nil
-	local itemID = 0
-	local canDrop = true
-	trigWidget = bj_lastDyingWidget
-	if trigWidget == nil then
-		trigUnit = GetTriggerUnit()
-	end
-	if trigUnit ~= nil then
-		canDrop = not IsUnitHidden(trigUnit)
-		if canDrop and (GetChangingUnit() ~= nil) then
-			canDrop = GetChangingUnitPrevOwner() == Player(PLAYER_NEUTRAL_AGGRESSIVE)
-		end
-	end
-	if canDrop then
-		-- Item set 0
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I029"), 70)
-		RandomDistAddItem(-1, 30)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-		-- Item set 1
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I029"), 50)
-		RandomDistAddItem(-1, 50)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-		-- Item set 2
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I001"), 100)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-	end
-	bj_lastDyingWidget = nil
-	DestroyTrigger(GetTriggeringTrigger())
-end
-
 function Unit000041_DropItems()
 	local trigWidget = nil
 	local trigUnit = nil
@@ -8158,146 +8087,6 @@ function Unit000041_DropItems()
 		-- Item set 0
 		RandomDistReset()
 		RandomDistAddItem(FourCC("I00S"), 100)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-	end
-	bj_lastDyingWidget = nil
-	DestroyTrigger(GetTriggeringTrigger())
-end
-
-function Unit000155_DropItems()
-	local trigWidget = nil
-	local trigUnit = nil
-	local itemID = 0
-	local canDrop = true
-	trigWidget = bj_lastDyingWidget
-	if trigWidget == nil then
-		trigUnit = GetTriggerUnit()
-	end
-	if trigUnit ~= nil then
-		canDrop = not IsUnitHidden(trigUnit)
-		if canDrop and (GetChangingUnit() ~= nil) then
-			canDrop = GetChangingUnitPrevOwner() == Player(PLAYER_NEUTRAL_AGGRESSIVE)
-		end
-	end
-	if canDrop then
-		-- Item set 0
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I029"), 50)
-		RandomDistAddItem(-1, 50)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-		-- Item set 1
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I029"), 75)
-		RandomDistAddItem(-1, 25)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-		-- Item set 2
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I029"), 50)
-		RandomDistAddItem(-1, 50)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-		-- Item set 3
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I029"), 50)
-		RandomDistAddItem(-1, 50)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-		-- Item set 4
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I029"), 25)
-		RandomDistAddItem(-1, 75)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-		-- Item set 5
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I019"), 100)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-	end
-	bj_lastDyingWidget = nil
-	DestroyTrigger(GetTriggeringTrigger())
-end
-
-function Unit000166_DropItems()
-	local trigWidget = nil
-	local trigUnit = nil
-	local itemID = 0
-	local canDrop = true
-	trigWidget = bj_lastDyingWidget
-	if trigWidget == nil then
-		trigUnit = GetTriggerUnit()
-	end
-	if trigUnit ~= nil then
-		canDrop = not IsUnitHidden(trigUnit)
-		if canDrop and (GetChangingUnit() ~= nil) then
-			canDrop = GetChangingUnitPrevOwner() == Player(PLAYER_NEUTRAL_AGGRESSIVE)
-		end
-	end
-	if canDrop then
-		-- Item set 0
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I029"), 100)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-		-- Item set 1
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I029"), 50)
-		RandomDistAddItem(-1, 50)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-		-- Item set 2
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I029"), 50)
-		RandomDistAddItem(-1, 50)
-		itemID = RandomDistChoose()
-		if trigUnit ~= nil then
-			UnitDropItem(trigUnit, itemID)
-		else
-			WidgetDropItem(trigWidget, itemID)
-		end
-		-- Item set 3
-		RandomDistReset()
-		RandomDistAddItem(FourCC("I029"), 50)
-		RandomDistAddItem(-1, 50)
 		itemID = RandomDistChoose()
 		if trigUnit ~= nil then
 			UnitDropItem(trigUnit, itemID)
@@ -8984,10 +8773,6 @@ function CreateNeutralHostile()
 	IssueImmediateOrder(u, "")
 	IssueImmediateOrder(u, "")
 	IssueImmediateOrder(u, "")
-	t = CreateTrigger()
-	TriggerRegisterUnitEvent(t, u, EVENT_UNIT_DEATH)
-	TriggerRegisterUnitEvent(t, u, EVENT_UNIT_CHANGE_OWNER)
-	TriggerAddAction(t, Unit000025_DropItems)
 	u = CreateUnit(p, FourCC("n001"), -3055.3, -11100.9, 58.328)
 	u = CreateUnit(p, FourCC("n001"), -4777.2, -12054.2, 170.315)
 	u = CreateUnit(p, FourCC("n00H"), -8015.7, -10091.9, 251.397)
@@ -9033,17 +8818,9 @@ function CreateNeutralHostile()
 	u = CreateUnit(p, FourCC("n00C"), 2445.0, -13393.0, 338.763)
 	u = CreateUnit(p, FourCC("n00D"), 3568.7, -13626.0, 172.275)
 	u = CreateUnit(p, FourCC("n00G"), -9802.6, -9048.0, 47.660)
-	t = CreateTrigger()
-	TriggerRegisterUnitEvent(t, u, EVENT_UNIT_DEATH)
-	TriggerRegisterUnitEvent(t, u, EVENT_UNIT_CHANGE_OWNER)
-	TriggerAddAction(t, Unit000166_DropItems)
 	u = CreateUnit(p, FourCC("n003"), -6673.9, -15455.0, 275.703)
 	gg_unit_n00N_0152 = CreateUnit(p, FourCC("n00N"), 2755.7, -6603.3, 323.500)
 	IssueImmediateOrder(gg_unit_n00N_0152, "bloodluston")
-	t = CreateTrigger()
-	TriggerRegisterUnitEvent(t, gg_unit_n00N_0152, EVENT_UNIT_DEATH)
-	TriggerRegisterUnitEvent(t, gg_unit_n00N_0152, EVENT_UNIT_CHANGE_OWNER)
-	TriggerAddAction(t, Unit000155_DropItems)
 	u = CreateUnit(p, FourCC("n00C"), 3427.7, -13467.3, 352.364)
 	u = CreateUnit(p, FourCC("n00J"), -17666.8, -3061.2, 276.732)
 	u = CreateUnit(p, FourCC("n00C"), 487.8, -16714.3, 81.455)
@@ -13657,7 +13434,6 @@ Boss.define{
 	facing = 90.00,
 	respawn = 240.00,
 	leash = {radius = 1500.00, after = 10.00},
-	loot = {{"I029", 70}, {"I029", 50}, {"I001", 100}},
 }
 
 do
@@ -13702,7 +13478,6 @@ Boss.define{
 	respawn = 240.00,
 	leash = {radius = 1500.00, after = 10.00},
 	tempAbilities = {"A03Q"},
-	loot = {{"I029", 100}, {"I029", 50}, {"I029", 50}, {"I029", 50}},
 }
 
 do
@@ -13762,7 +13537,6 @@ do
 		respawn = 240.00,
 		leash = {radius = 1500.00, after = 10.00},
 		keepAddsOnDeath = true,
-		loot = {{"I029", 50}, {"I029", 75}, {"I029", 50}, {"I029", 50}, {"I029", 25}, {"I019", 100}},
 		phases = {
 			-- The original 2900 was above the boss's 2515 max HP, so phase 1 never fired.
 			{id = "adds1", atLife = 0.90, run = wave("|cFF5A8A10Ахахахах!! Давайте поиграем!!! |cFFD70000УБИТЬ ИХ!")},
@@ -15299,382 +15073,308 @@ end
 --TESH.alwaysfold=0
 -- Trigger: Inventory SplitConfig
 --TESH.scrollpos=0
---TESH.alwaysfold=0
--- Trigger: Trophy
-function Trig_TrophyActions()
-	if (GetUnitTypeId(GetDyingUnit()) == FourCC("n00G")) and (udg_Quest_Part[udg_Quest_Index[6]] == 0) then
-		CreateItemLoc(FourCC("I02K"), GetUnitLoc(GetDyingUnit()))
-	else
-		if (GetUnitTypeId(GetDyingUnit()) == FourCC("n00E")) and (udg_Quest_Part[udg_Quest_Index[7]] == 0) then
-			CreateItemLoc(FourCC("I02J"), GetUnitLoc(GetDyingUnit()))
-		else
-			if (GetUnitTypeId(GetDyingUnit()) == FourCC("n004")) and (udg_Quest_Part[udg_Quest_Index[3]] == 0) then
-				CreateItemLoc(FourCC("I02L"), GetUnitLoc(GetDyingUnit()))
-			end
+Drops = {}
+
+do
+	local CREEP_EFFECT = "Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl"
+
+	local function questNotStarted(index)
+		return function()
+			return udg_Quest_Part[udg_Quest_Index[index]] == 0
 		end
 	end
-end
 
-function InitTrig_Trophy()
-	gg_trg_Trophy = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_Trophy, EVENT_PLAYER_UNIT_DEATH)
-	TriggerAddAction(gg_trg_Trophy, Trig_TrophyActions)
-end
+	-- pick "one": entries roll in order and the first hit is the only drop; pick "each": every entry rolls on its own.
+	-- An entry is {item, chance} or {make = name, chance = n}; `when` gates it at death time.
+	local ZONES = {
+		{zone = "Wolf Forest", creeps = {
+			{unit = "n001", items = {{"I01F", 5}, {"I00F", 5}, {"I00I", 5}}},
+			{unit = "n002", items = {{"I00C", 5}, {"I008", 5}, {"I00G", 5}}},
+			{unit = "n005", items = {{"I01F", 4}, {"I00A", 5}, {"I015", 5}}},
+		}},
+		{zone = "Deep Forest", creeps = {
+			{unit = "n009", items = {{"I01F", 5}, {"I00H", 5}, {"I00D", 6}}},
+			{unit = "n007", items = {{"I01F", 10}, {"I00J", 5}, {"I02C", 5}, {"I01P", 5}}},
+			{unit = "n00H", items = {{"I01H", 5}, {"I018", 10}, {"I00B", 5}, {"I000", 5}}},
+		}},
+		{zone = "Poisonous Lands", creeps = {
+			{unit = "n00C", items = {{"I02H", 5}, {"I01L", 5}, {"I00B", 5}, {"I000", 5}}},
+			{unit = "n00D", items = {{"I01O", 5}, {"I02G", 5}, {"I02E", 5}, {"I00L", 5}}},
+		}},
+		{zone = "Magic Grove", creeps = {
+			{unit = "n006", items = {{"I02N", 5}, {"I024", 5}, {"I027", 5}, {"I01E", 5}}},
+			{unit = "n003", items = {{"I02O", 5}, {"I01Q", 5}, {"I021", 5}, {"I026", 5}}},
+		}},
+	}
 
--- Trigger: IDBSetup
-function Trig_IDBSetupActions()
-	udg_IDB_Count = 5
-	-- 1
-	udg_IDB_Boss[1] = FourCC("n004")
-	udg_IDB_BossName[1] = "|cFF5B5B5EWolfern|r"
-	udg_IDB_Item1[1] = FourCC("I02A")
-	udg_IDB_Chance1[1] = 15
-	udg_IDB_Item2[1] = FourCC("I00K")
-	udg_IDB_Chance2[1] = 55
-	udg_IDB_Item3[1] = FourCC("I02U")
-	udg_IDB_Chance3[1] = 45
-	udg_IDB_Item4[1] = FourCC("I020")
-	udg_IDB_Chance4[1] = 35
-	udg_IDB_Item5[1] = FourCC("I00Y")
-	udg_IDB_Chance5[1] = 2
-	udg_IDB_Item6[1] = FourCC("I01H")
-	udg_IDB_Chance6[1] = 85
-	udg_IDB_Item7[1] = FourCC("I01F")
-	udg_IDB_Chance7[1] = 85
-	udg_IDB_Item8[1] = FourCC("I01J")
-	udg_IDB_Chance8[1] = 35
-	-- 2
-	udg_IDB_Boss[2] = FourCC("n00G")
-	udg_IDB_BossName[2] = "|cFF4F4F2BBernaoz|r"
-	udg_IDB_Item1[2] = FourCC("I012")
-	udg_IDB_Chance1[2] = 25
-	udg_IDB_Item2[2] = FourCC("I00B")
-	udg_IDB_Chance2[2] = 45
-	udg_IDB_Item3[2] = FourCC("I00L")
-	udg_IDB_Chance3[2] = 45
-	udg_IDB_Item4[2] = FourCC("I01M")
-	udg_IDB_Chance4[2] = 65
-	udg_IDB_Item5[2] = FourCC("I020")
-	udg_IDB_Chance5[2] = 65
-	udg_IDB_Item6[2] = FourCC("I00S")
-	udg_IDB_Chance6[2] = 50
-	udg_IDB_Item7[2] = FourCC("I004")
-	udg_IDB_Chance7[2] = 50
-	udg_IDB_Item8[2] = FourCC("I00W")
-	udg_IDB_Chance8[2] = 50
-	udg_IDB_Item9[2] = FourCC("I01J")
-	udg_IDB_Chance9[2] = 85
-	udg_IDB_Item10[2] = FourCC("I01K")
-	udg_IDB_Chance10[2] = 35
-	-- 3
-	udg_IDB_Boss[3] = FourCC("n00N")
-	udg_IDB_BossName[3] = "|cFF5A8A10Taro'zulag|r"
-	udg_IDB_Item1[3] = FourCC("I01M")
-	udg_IDB_Chance1[3] = 35
-	udg_IDB_Item2[3] = FourCC("I01N")
-	udg_IDB_Chance2[3] = 35
-	udg_IDB_Item3[3] = FourCC("I02C")
-	udg_IDB_Chance3[3] = 30
-	udg_IDB_Item4[3] = FourCC("I01P")
-	udg_IDB_Chance4[3] = 40
-	udg_IDB_Item5[3] = FourCC("I01J")
-	udg_IDB_Chance5[3] = 75
-	udg_IDB_Item6[3] = FourCC("I01I")
-	udg_IDB_Chance6[3] = 75
-	udg_IDB_Item7[3] = FourCC("I00U")
-	udg_IDB_Chance7[3] = 50
-	udg_IDB_Item8[3] = FourCC("I00V")
-	udg_IDB_Chance8[3] = 50
-	udg_IDB_Item9[3] = FourCC("I003")
-	udg_IDB_Chance9[3] = 50
-	udg_IDB_Item10[3] = FourCC("I020")
-	udg_IDB_Chance10[3] = 47
-	-- 4
-	udg_IDB_Boss[4] = FourCC("n00E")
-	udg_IDB_BossName[4] = "|cFF4D4464Amatista|r"
-	udg_IDB_Item1[4] = FourCC("I02G")
-	udg_IDB_Chance1[4] = 35
-	udg_IDB_Item2[4] = FourCC("I02H")
-	udg_IDB_Chance2[4] = 35
-	udg_IDB_Item3[4] = FourCC("I020")
-	udg_IDB_Chance3[4] = 45
-	udg_IDB_Item4[4] = FourCC("I025")
-	udg_IDB_Chance4[4] = 25
-	udg_IDB_Item5[4] = FourCC("I02Q")
-	udg_IDB_Chance5[4] = 25
-	udg_IDB_Item6[4] = FourCC("I022")
-	udg_IDB_Chance6[4] = 25
-	udg_IDB_Item7[4] = FourCC("I02P")
-	udg_IDB_Chance7[4] = 20
-	udg_IDB_Item8[4] = FourCC("I02I")
-	udg_IDB_Chance8[4] = 35
-	udg_IDB_Item9[4] = FourCC("I020")
-	udg_IDB_Chance9[4] = 25
-	udg_IDB_Item10[4] = FourCC("I02R")
-	udg_IDB_Chance10[4] = 25
-	-- 5
-	udg_IDB_Boss[5] = FourCC("n008")
-	udg_IDB_BossName[5] = "|cFFFF9040Noaru|r"
-	udg_IDB_Item1[5] = FourCC("I027")
-	udg_IDB_Chance1[5] = 25
-	udg_IDB_Item2[5] = FourCC("I02M")
-	udg_IDB_Chance2[5] = 25
-	udg_IDB_Item3[5] = FourCC("I01E")
-	udg_IDB_Chance3[5] = 25
-	udg_IDB_Item4[5] = FourCC("I01Q")
-	udg_IDB_Chance4[5] = 25
-	udg_IDB_Item5[5] = FourCC("I024")
-	udg_IDB_Chance5[5] = 25
-	udg_IDB_Item6[5] = FourCC("I02O")
-	udg_IDB_Chance6[5] = 25
-	udg_IDB_Item7[5] = FourCC("I026")
-	udg_IDB_Chance7[5] = 25
-	udg_IDB_Item8[5] = FourCC("I028")
-	udg_IDB_Chance8[5] = 25
-	udg_IDB_Item9[5] = FourCC("I007")
-	udg_IDB_Chance9[5] = 25
-	udg_IDB_Item10[5] = FourCC("I013")
-	udg_IDB_Chance10[5] = 20
-end
+	local BOSSES = {
+		{boss = "vulfern", items = {
+			{"I02A", 15}, {"I00K", 55}, {"I02U", 45}, {"I020", 35}, {"I00Y", 2}, {"I01H", 85}, {"I01F", 85}, {"I01J", 35},
+			{"I029", 70}, {"I029", 50}, {"I001", 100},
+			{"I02L", 100, when = questNotStarted(3)},
+		}},
+		{boss = "bernaoz", items = {
+			{"I012", 25}, {"I00B", 45}, {"I00L", 45}, {"I01M", 65}, {"I020", 65}, {"I00S", 50}, {"I004", 50}, {"I00W", 50}, {"I01J", 85}, {"I01K", 35},
+			{"I029", 100}, {"I029", 50}, {"I029", 50}, {"I029", 50},
+			{"I02K", 100, when = questNotStarted(6)},
+		}},
+		{boss = "taro", items = {
+			{"I01M", 35}, {"I01N", 35}, {"I02C", 30}, {"I01P", 40}, {"I01J", 75}, {"I01I", 75}, {"I00U", 50}, {"I00V", 50}, {"I003", 50}, {"I020", 47},
+			{"I029", 50}, {"I029", 75}, {"I029", 50}, {"I029", 50}, {"I029", 25}, {"I019", 100},
+		}},
+		{boss = "amatista", items = {
+			{"I02G", 35}, {"I02H", 35}, {"I020", 45}, {"I025", 25}, {"I02Q", 25}, {"I022", 25}, {"I02P", 20}, {"I02I", 35}, {"I020", 25}, {"I02R", 25},
+			{"I02J", 100, when = questNotStarted(7)},
+		}},
+		{boss = "noaru", items = {
+			{"I027", 25}, {"I02M", 25}, {"I01E", 25}, {"I01Q", 25}, {"I024", 25}, {"I02O", 25}, {"I026", 25}, {"I028", 25}, {"I007", 25}, {"I013", 20},
+		}},
+	}
 
-function InitTrig_IDBSetup()
-	gg_trg_IDBSetup = CreateTrigger()
-	TriggerAddAction(gg_trg_IDBSetup, Trig_IDBSetupActions)
-end
-
--- Trigger: IDBInit
-function Trig_IDBInitActions()
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = udg_IDB_Count
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if GetUnitTypeId(GetDyingUnit()) == udg_IDB_Boss[GetForLoopIndexA()] then
-			DisplayTimedTextToForce(GetPlayersAll(), 30.00, "TRIGSTR_3842")
-			DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00Congratulations!" .. (" You killed: " .. (udg_IDB_BossName[GetForLoopIndexA()] .. " |cffffcc00!|r")))
-			DisplayTimedTextToForce(GetPlayersAll(), 30.00, "TRIGSTR_3888")
-			DisplayTimedTextToForce(GetPlayersAll(), 30, "TRIGSTR_3764")
-			udg_IDB_Place = GetUnitLoc(GetDyingUnit())
-			udg_ID_Random = GetRandomInt(1, 100)
-			if udg_ID_Random <= udg_IDB_Chance1[GetForLoopIndexA()] then
-				CreateItemLoc(udg_IDB_Item1[GetForLoopIndexA()], udg_IDB_Place)
-				DisplayTimedTextToForce(GetPlayersAll(), 30, GetItemName(GetLastCreatedItem()))
-			end
-			udg_ID_Random = GetRandomInt(1, 100)
-			if udg_ID_Random <= udg_IDB_Chance2[GetForLoopIndexA()] then
-				CreateItemLoc(udg_IDB_Item2[GetForLoopIndexA()], udg_IDB_Place)
-				DisplayTimedTextToForce(GetPlayersAll(), 30, GetItemName(GetLastCreatedItem()))
-			end
-			udg_ID_Random = GetRandomInt(1, 100)
-			if udg_ID_Random <= udg_IDB_Chance3[GetForLoopIndexA()] then
-				CreateItemLoc(udg_IDB_Item3[GetForLoopIndexA()], udg_IDB_Place)
-				DisplayTimedTextToForce(GetPlayersAll(), 30, GetItemName(GetLastCreatedItem()))
-			end
-			udg_ID_Random = GetRandomInt(1, 100)
-			if udg_ID_Random <= udg_IDB_Chance4[GetForLoopIndexA()] then
-				CreateItemLoc(udg_IDB_Item4[GetForLoopIndexA()], udg_IDB_Place)
-				DisplayTimedTextToForce(GetPlayersAll(), 30, GetItemName(GetLastCreatedItem()))
-			end
-			udg_ID_Random = GetRandomInt(1, 100)
-			if udg_ID_Random <= udg_IDB_Chance5[GetForLoopIndexA()] then
-				CreateItemLoc(udg_IDB_Item5[GetForLoopIndexA()], udg_IDB_Place)
-				DisplayTimedTextToForce(GetPlayersAll(), 30, GetItemName(GetLastCreatedItem()))
-			end
-			udg_ID_Random = GetRandomInt(1, 100)
-			if udg_ID_Random <= udg_IDB_Chance6[GetForLoopIndexA()] then
-				CreateItemLoc(udg_IDB_Item6[GetForLoopIndexA()], udg_IDB_Place)
-				DisplayTimedTextToForce(GetPlayersAll(), 30, GetItemName(GetLastCreatedItem()))
-			end
-			udg_ID_Random = GetRandomInt(1, 100)
-			if udg_ID_Random <= udg_IDB_Chance7[GetForLoopIndexA()] then
-				CreateItemLoc(udg_IDB_Item7[GetForLoopIndexA()], udg_IDB_Place)
-				DisplayTimedTextToForce(GetPlayersAll(), 30, GetItemName(GetLastCreatedItem()))
-			end
-			udg_ID_Random = GetRandomInt(1, 100)
-			if udg_ID_Random <= udg_IDB_Chance8[GetForLoopIndexA()] then
-				CreateItemLoc(udg_IDB_Item8[GetForLoopIndexA()], udg_IDB_Place)
-				DisplayTimedTextToForce(GetPlayersAll(), 30, GetItemName(GetLastCreatedItem()))
-			end
-			udg_ID_Random = GetRandomInt(1, 100)
-			if udg_ID_Random <= udg_IDB_Chance9[GetForLoopIndexA()] then
-				CreateItemLoc(udg_IDB_Item9[GetForLoopIndexA()], udg_IDB_Place)
-				DisplayTimedTextToForce(GetPlayersAll(), 30, GetItemName(GetLastCreatedItem()))
-			end
-			udg_ID_Random = GetRandomInt(1, 100)
-			if udg_ID_Random <= udg_IDB_Chance10[GetForLoopIndexA()] then
-				CreateItemLoc(udg_IDB_Item10[GetForLoopIndexA()], udg_IDB_Place)
-				DisplayTimedTextToForce(GetPlayersAll(), 30, GetItemName(GetLastCreatedItem()))
-			end
-			DisplayTimedTextToForce(GetPlayersAll(), 30.00, "TRIGSTR_3889")
-			RemoveLocation(udg_IDB_Place)
-		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+	local function isCode(code)
+		return type(code) == "string" and code:match("^%w%w%w%w$") ~= nil
 	end
-end
 
-function InitTrig_IDBInit()
-	gg_trg_IDBInit = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_IDBInit, EVENT_PLAYER_UNIT_DEATH)
-	TriggerAddAction(gg_trg_IDBInit, Trig_IDBInitActions)
-end
+	local ENTRY_KEYS = {[1] = true, [2] = true, make = true, chance = true, when = true}
 
--- Trigger: IDSetup
-function Trig_IDSetupActions()
-	udg_ID_Count = 8
-	-- 1
-	udg_ID_Mob[1] = FourCC("n001")
-	udg_ID_Item1[1] = FourCC("I01F")
-	udg_ID_Chance1[1] = 5
-	udg_ID_Item2[1] = FourCC("I00F")
-	udg_ID_Chance2[1] = 5
-	udg_ID_Item3[1] = FourCC("I00I")
-	udg_ID_Chance3[2] = 5
-	-- 2
-	udg_ID_Mob[2] = FourCC("n002")
-	udg_ID_Item1[2] = FourCC("I00C")
-	udg_ID_Chance1[2] = 5
-	udg_ID_Item2[2] = FourCC("I008")
-	udg_ID_Chance2[2] = 5
-	udg_ID_Item3[2] = FourCC("I00G")
-	udg_ID_Chance3[2] = 5
-	-- 3
-	udg_ID_Mob[3] = FourCC("n005")
-	udg_ID_Item1[3] = FourCC("I01F")
-	udg_ID_Chance1[3] = 4
-	udg_ID_Item2[3] = FourCC("I00A")
-	udg_ID_Chance2[3] = 5
-	udg_ID_Item3[3] = FourCC("I015")
-	udg_ID_Chance3[3] = 5
-	-- 4
-	udg_ID_Mob[4] = FourCC("n009")
-	udg_ID_Item1[4] = FourCC("I01F")
-	udg_ID_Chance1[4] = 5
-	udg_ID_Item2[4] = FourCC("I00H")
-	udg_ID_Chance2[4] = 5
-	udg_ID_Item3[4] = FourCC("I00D")
-	udg_ID_Chance3[4] = 6
-	-- 5
-	udg_ID_Mob[5] = FourCC("n007")
-	udg_ID_Item1[5] = FourCC("I01F")
-	udg_ID_Chance1[5] = 10
-	udg_ID_Item2[5] = FourCC("I00J")
-	udg_ID_Chance2[5] = 5
-	udg_ID_Item3[5] = FourCC("I02C")
-	udg_ID_Chance3[5] = 5
-	udg_ID_Item4[5] = FourCC("I01P")
-	udg_ID_Chance4[5] = 5
-	-- 6
-	udg_ID_Mob[6] = FourCC("n00H")
-	udg_ID_Item1[6] = FourCC("I01H")
-	udg_ID_Chance1[6] = 5
-	udg_ID_Item2[6] = FourCC("I018")
-	udg_ID_Chance2[6] = 10
-	udg_ID_Item3[6] = FourCC("I00B")
-	udg_ID_Chance3[6] = 5
-	udg_ID_Item4[6] = FourCC("I000")
-	udg_ID_Chance4[6] = 5
-	-- 7
-	udg_ID_Mob[7] = FourCC("n00C")
-	udg_ID_Item1[7] = FourCC("I02H")
-	udg_ID_Chance1[7] = 5
-	udg_ID_Item2[7] = FourCC("I01L")
-	udg_ID_Chance2[7] = 5
-	udg_ID_Item3[7] = FourCC("I00B")
-	udg_ID_Chance3[7] = 5
-	udg_ID_Item4[7] = FourCC("I000")
-	udg_ID_Chance4[7] = 5
-	-- 8
-	udg_ID_Mob[8] = FourCC("n00D")
-	udg_ID_Item1[8] = FourCC("I01O")
-	udg_ID_Chance1[8] = 5
-	udg_ID_Item2[8] = FourCC("I02G")
-	udg_ID_Chance2[8] = 5
-	udg_ID_Item3[8] = FourCC("I02E")
-	udg_ID_Chance2[8] = 5
-	udg_ID_Item4[8] = FourCC("I00L")
-	udg_ID_Chance4[7] = 5
-	-- 9
-	udg_ID_Mob[9] = FourCC("n006")
-	udg_ID_Item1[9] = FourCC("I02N")
-	udg_ID_Chance1[9] = 5
-	udg_ID_Item2[9] = FourCC("I024")
-	udg_ID_Chance2[9] = 5
-	udg_ID_Item3[9] = FourCC("I027")
-	udg_ID_Chance2[9] = 5
-	udg_ID_Item4[9] = FourCC("I01E")
-	udg_ID_Chance4[9] = 5
-	-- 10
-	udg_ID_Mob[10] = FourCC("n003")
-	udg_ID_Item1[10] = FourCC("I02O")
-	udg_ID_Chance1[10] = 5
-	udg_ID_Item2[10] = FourCC("I01Q")
-	udg_ID_Chance2[10] = 5
-	udg_ID_Item3[10] = FourCC("I021")
-	udg_ID_Chance2[10] = 5
-	udg_ID_Item4[10] = FourCC("I026")
-	udg_ID_Chance4[10] = 5
-end
-
-function InitTrig_IDSetup()
-	gg_trg_IDSetup = CreateTrigger()
-	TriggerAddAction(gg_trg_IDSetup, Trig_IDSetupActions)
-end
-
--- Trigger: IDInit
-function Trig_IDInitActions()
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = udg_ID_Count
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if GetUnitTypeId(GetDyingUnit()) == udg_ID_Mob[GetForLoopIndexA()] then
-			udg_ID_Place = GetUnitLoc(GetDyingUnit())
-			udg_ID_Random = GetRandomInt(1, 100)
-			if udg_ID_Random <= udg_ID_Chance1[GetForLoopIndexA()] then
-				AddSpecialEffectLocBJ(udg_ID_Place, "Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl")
-				DestroyEffect(bj_lastCreatedEffect)
-				CreateItemLoc(udg_ID_Item1[GetForLoopIndexA()], udg_ID_Place)
-				RemoveLocation(udg_ID_Place)
+	function Drops.compileItems(items, name)
+		if type(items) ~= "table" or #items == 0 then
+			error(name .. ": no items", 2)
+		end
+		local list = {}
+		for i = 1, #items do
+			local entry = items[i]
+			local label = name .. " item " .. i
+			for key in pairs(entry) do
+				if not ENTRY_KEYS[key] then
+					error(label .. ": unknown field " .. tostring(key), 2)
+				end
+			end
+			local compiled = {when = entry.when}
+			if entry.make ~= nil then
+				if type(entry.make) ~= "string" or entry[1] ~= nil or entry[2] ~= nil then
+					error(label .. ": a make entry is {make = name, chance = n}", 2)
+				end
+				compiled.make, compiled.chance = entry.make, entry.chance
 			else
-				udg_ID_Random = GetRandomInt(1, 100)
-				if udg_ID_Random <= udg_ID_Chance2[GetForLoopIndexA()] then
-					AddSpecialEffectLocBJ(udg_ID_Place, "Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl")
-					DestroyEffect(bj_lastCreatedEffect)
-					CreateItemLoc(udg_ID_Item2[GetForLoopIndexA()], udg_ID_Place)
-					RemoveLocation(udg_ID_Place)
-				else
-					udg_ID_Random = GetRandomInt(1, 100)
-					if udg_ID_Random <= udg_ID_Chance3[GetForLoopIndexA()] then
-						AddSpecialEffectLocBJ(udg_ID_Place, "Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl")
-						DestroyEffect(bj_lastCreatedEffect)
-						CreateItemLoc(udg_ID_Item3[GetForLoopIndexA()], udg_ID_Place)
-						RemoveLocation(udg_ID_Place)
-					else
-						udg_ID_Random = GetRandomInt(1, 100)
-						if udg_ID_Random <= udg_ID_Chance4[GetForLoopIndexA()] then
-							AddSpecialEffectLocBJ(udg_ID_Place, "Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl")
-							DestroyEffect(bj_lastCreatedEffect)
-							CreateItemLoc(udg_ID_Item4[GetForLoopIndexA()], udg_ID_Place)
-							RemoveLocation(udg_ID_Place)
-						else
-							udg_ID_Random = GetRandomInt(1, 100)
-							if udg_ID_Random <= udg_ID_Chance5[GetForLoopIndexA()] then
-								AddSpecialEffectLocBJ(udg_ID_Place, "Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl")
-								DestroyEffect(bj_lastCreatedEffect)
-								CreateItemLoc(udg_ID_Item5[GetForLoopIndexA()], udg_ID_Place)
-								RemoveLocation(udg_ID_Place)
-							end
-						end
-					end
+				if not isCode(entry[1]) or entry.chance ~= nil then
+					error(label .. ": " .. tostring(entry[1]) .. " is not an item rawcode", 2)
+				end
+				compiled.code, compiled.typeId, compiled.chance = entry[1], FourCC(entry[1]), entry[2]
+			end
+			if type(compiled.chance) ~= "number" or compiled.chance <= 0 or compiled.chance > 100 then
+				error(label .. ": chance must be above 0 and at most 100", 2)
+			end
+			if compiled.when ~= nil and type(compiled.when) ~= "function" then
+				error(label .. ": when must be a function", 2)
+			end
+			list[i] = compiled
+		end
+		return list
+	end
+
+	local function pickOf(row, default, name)
+		local pick = row.pick or default
+		if pick ~= "one" and pick ~= "each" then
+			error(name .. ": pick must be \"one\" or \"each\"", 3)
+		end
+		return pick
+	end
+
+	function Drops.compile(zones, bosses)
+		local creeps, byUnit, zoneNames = {}, {}, {}
+		for i = 1, #zones do
+			local zone = zones[i]
+			if type(zone.zone) ~= "string" or zoneNames[zone.zone] then
+				error("Drops: zone " .. i .. " has no name or a duplicate name " .. tostring(zone.zone), 2)
+			end
+			zoneNames[zone.zone] = true
+			for j = 1, #(zone.creeps or {}) do
+				local row = zone.creeps[j]
+				local name = "Drops: " .. zone.zone .. " " .. tostring(row.unit)
+				if not isCode(row.unit) then
+					error(name .. ": unit is not a rawcode", 2)
+				end
+				if byUnit[row.unit] then
+					error(name .. ": unit listed twice", 2)
+				end
+				local compiled = {zone = zone.zone, unit = row.unit, typeId = FourCC(row.unit), pick = pickOf(row, "one", name), entries = Drops.compileItems(row.items, name)}
+				byUnit[row.unit] = compiled
+				creeps[#creeps + 1] = compiled
+			end
+		end
+		local bossRows, byBoss = {}, {}
+		for i = 1, #bosses do
+			local row = bosses[i]
+			local name = "Drops: boss " .. tostring(row.boss)
+			if type(row.boss) ~= "string" or byBoss[row.boss] then
+				error(name .. ": missing or duplicate boss id", 2)
+			end
+			local compiled = {boss = row.boss, pick = pickOf(row, "each", name), entries = Drops.compileItems(row.items, name)}
+			byBoss[row.boss] = compiled
+			bossRows[#bossRows + 1] = compiled
+		end
+		return creeps, bossRows
+	end
+
+	Drops.creeps, Drops.bosses = Drops.compile(ZONES, BOSSES)
+
+	-- random() returns a number in [0, 100]; an entry hits when it is at most the chance.
+	function Drops.roll(entries, pick, random)
+		local hits = {}
+		for i = 1, #entries do
+			local entry = entries[i]
+			if (entry.when == nil or entry.when()) and random() <= entry.chance then
+				hits[#hits + 1] = entry
+				if pick == "one" then
+					break
 				end
 			end
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+		return hits
 	end
-end
 
-function InitTrig_IDInit()
-	gg_trg_IDInit = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_IDInit, EVENT_PLAYER_UNIT_DEATH)
-	TriggerAddAction(gg_trg_IDInit, Trig_IDInitActions)
+	Drops.random = function()
+		return GetRandomReal(0.00, 100.00)
+	end
+
+	local makers = {}
+
+	-- A maker creates the item itself (e.g. a base item with rolled affixes) and returns it.
+	function Drops.maker(name, fn)
+		assert(type(name) == "string" and type(fn) == "function", "Drops.maker: name and function expected")
+		assert(makers[name] == nil, "Drops.maker: " .. name .. " registered twice")
+		makers[name] = fn
+	end
+
+	function Drops.spawn(hits, x, y, source)
+		local items = {}
+		for i = 1, #hits do
+			local entry = hits[i]
+			local item
+			if entry.make then
+				item = makers[entry.make](x, y, source)
+			else
+				item = CreateItem(entry.typeId, x, y)
+			end
+			if item ~= nil then
+				items[#items + 1] = item
+			end
+		end
+		return items
+	end
+
+	local function announce(name, items)
+		local all = GetPlayersAll()
+		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3842")
+		DisplayTimedTextToForce(all, 30.00, "|cffffcc00Congratulations! You killed: " .. name .. " |cffffcc00!|r")
+		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3888")
+		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3764")
+		for i = 1, #items do
+			DisplayTimedTextToForce(all, 30.00, GetItemName(items[i]))
+		end
+		DisplayTimedTextToForce(all, 30.00, "TRIGSTR_3889")
+	end
+
+	local creepByType = {}
+
+	local function onDeath(u)
+		if IsUnitHidden(u) then
+			return
+		end
+		local x, y = GetUnitX(u), GetUnitY(u)
+		for i = 1, #Drops.bosses do
+			local row = Drops.bosses[i]
+			if row.def.unit == u then
+				local items = Drops.spawn(Drops.roll(row.entries, row.pick, Drops.random), x, y, u)
+				announce(row.def.name or GetUnitName(u), items)
+				return
+			end
+		end
+		local row = creepByType[GetUnitTypeId(u)]
+		if row ~= nil then
+			local items = Drops.spawn(Drops.roll(row.entries, row.pick, Drops.random), x, y, u)
+			if #items > 0 then
+				DestroyEffect(AddSpecialEffect(CREEP_EFFECT, x, y))
+			end
+		end
+	end
+
+	function Drops.verify(creeps, bosses, exists)
+		local problems = {}
+		local function entries(name, list)
+			for i = 1, #list do
+				local entry = list[i]
+				if entry.make then
+					if makers[entry.make] == nil then
+						problems[#problems + 1] = name .. ": no maker " .. entry.make
+					end
+				elseif not exists.item(entry.code) then
+					problems[#problems + 1] = name .. ": " .. entry.code .. " is not an item type"
+				end
+			end
+		end
+		for i = 1, #creeps do
+			local name = "Drops: " .. creeps[i].zone .. " " .. creeps[i].unit
+			if not exists.unit(creeps[i].unit) then
+				problems[#problems + 1] = name .. ": not a unit type"
+			end
+			entries(name, creeps[i].entries)
+		end
+		for i = 1, #bosses do
+			local name = "Drops: boss " .. bosses[i].boss
+			if not exists.boss(bosses[i].boss) then
+				problems[#problems + 1] = name .. ": no Boss.define with this id"
+			end
+			entries(name, bosses[i].entries)
+		end
+		return problems
+	end
+
+	local function memo(probe)
+		local known = {}
+		return function(code)
+			if known[code] == nil then
+				known[code] = probe(code)
+			end
+			return known[code]
+		end
+	end
+
+	function Drops.init()
+		local x, y = GetRectCenterX(gg_rct________________110), GetRectCenterY(gg_rct________________110)
+		local problems = Drops.verify(Drops.creeps, Drops.bosses, {
+			item = memo(function(code)
+				local item = CreateItem(FourCC(code), x, y)
+				if item == nil then
+					return false
+				end
+				RemoveItem(item)
+				return true
+			end),
+			unit = memo(function(code)
+				local unit = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC(code), x, y, bj_UNIT_FACING)
+				if unit == nil then
+					return false
+				end
+				RemoveUnit(unit)
+				return true
+			end),
+			boss = function(id)
+				return Boss.get(id) ~= nil
+			end,
+		})
+		if #problems > 0 then
+			error(table.concat(problems, "; "))
+		end
+		for i = 1, #Drops.creeps do
+			creepByType[Drops.creeps[i].typeId] = Drops.creeps[i]
+		end
+		for i = 1, #Drops.bosses do
+			Drops.bosses[i].def = Boss.get(Drops.bosses[i].boss)
+		end
+		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
+	end
 end
 
 function GoldCoin_OnPickup(unit, item)
@@ -17747,11 +17447,7 @@ function InitCustomTriggers()
 	--Function not found: call InitTrig_Inventory_Full_Inventory_Order()
 	--Function not found: call InitTrig_Inventory_StackConfig()
 	--Function not found: call InitTrig_Inventory_SplitConfig()
-	InitTrig_Trophy()
-	InitTrig_IDBSetup()
-	InitTrig_IDBInit()
-	InitTrig_IDSetup()
-	InitTrig_IDInit()
+	SafeCall(Drops.init)
 	ItemSets.init()
 	InitSaveLoad()
 	InitTrig_Exp_Init()
@@ -17803,8 +17499,6 @@ function RunInitializationTriggers()
 	ConditionalTriggerExecute(gg_trg_Info_board_content)
 	ConditionalTriggerExecute(gg_trg_Spawn_Souls)
 	ConditionalTriggerExecute(gg_trg_SecretAdd)
-	ConditionalTriggerExecute(gg_trg_IDBSetup)
-	ConditionalTriggerExecute(gg_trg_IDSetup)
 	ConditionalTriggerExecute(gg_trg_Exp_Init)
 	ConditionalTriggerExecute(gg_trg_Bound_Setup)
 	ConditionalTriggerExecute(gg_trg_Respmob_start)

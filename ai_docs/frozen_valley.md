@@ -25,7 +25,7 @@ Status legend: `[ ]` open, `[~]` in progress, `[x]` done.
 
 ## [ ] 3. Items and recipes
 - Item levels 35 (6 non-set items) and 40 (3 sets), balanced with the Value Points system from the owner's design doc (35: 150 VP, 40: 170 VP per item; set bonus = 50 % of one item's VP). Armor costs 15 VP per point, at most item level / 5 + 2 per item (owner 2026-11-29, `systems/game_systems.md`).
-- Recipes for the zone (`Craft` rows) and drops from the zone's creeps and bosses (boss `loot`).
+- Recipes for the zone (`Craft` rows) and drops from the zone's creeps and bosses: a `Frozen Valley` zone row and `askara`/`cronk`/`balar` boss rows in `Drops` (`systems/drops.lua`, see `systems/game_systems.md` "Drops"; the drop system rewrite is done, 2026-11-30).
 - The list is generated first and approved by the owner before object data is created.
 
 ## [ ] 4. Second profession
