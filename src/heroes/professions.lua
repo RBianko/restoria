@@ -38,6 +38,8 @@ do
 			skills = {"A00Q", "A2L1", "A2L2", "A2L3"}, granted = {"A00Q", "A2L1"}},
 		{id = "overlord", tier = 2, from = {"H00J"}, to = "H003", mentor = "h2M7", minLevel = 40,
 			skills = {"A01I", "A2O1", "A2O2", "A2O3"}, granted = {"A01I", "A2O1"}},
+		{id = "warcrafter", tier = 2, from = {"H00F"}, to = "H2W0", mentor = "h2M8", minLevel = 40,
+			skills = {"A01R", "A2W1", "A2W2", "A2W3"}, granted = {"A01R", "A2W1"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE

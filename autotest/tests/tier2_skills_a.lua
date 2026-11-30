@@ -497,6 +497,142 @@ do
 		end)
 	end)
 
+	-- Warcrafter
+	local function landed(source, target, amount)
+		local since = #events
+		Damage.deal(source, target, amount, Damage.ELEMENTAL)
+		local e = eventOn(since, source, target)
+		return e and e.amount or -1
+	end
+
+	AT_Test("balance_skill_A2W1_war_banner", function()
+		for level = 1, 2 do
+			withHero("H2W0", 45, function(hero)
+				sturdy(hero)
+				learn(hero, "A2W1", level)
+				local x, y = T.remoteSpot()
+				local friend = dummy(P, 300, 100)
+				local stranger = dummy(P, -900, 0)
+				local enemy = dummy(AGGRO, 150, -150)
+				local armor = BlzGetUnitArmor(friend)
+				local plain = landed(stranger, enemy, 100)
+				castPoint(hero, "A2W1", "healingward", x + 200, y)
+				AT_Check(AT_WaitUntil(function() return Zones.covering(hero, "war_banner", true) ~= nil end, 2), "no banner zone")
+				AT_Wait(1.5)
+				local inside, outside = landed(hero, enemy, 100), landed(stranger, enemy, 100)
+				local gained = BlzGetUnitArmor(friend) - armor
+				AT_Log("INFO A2W1 level " .. level .. ": inside " .. string.format("%.1f", inside) .. ", outside " .. string.format("%.1f", outside)
+					.. " (plain " .. string.format("%.1f", plain) .. "), armor +" .. string.format("%.2f", gained))
+				AT_Check(near(inside, plain * (1 + Warcrafter.bannerBonus(level)), 0.05), "banner damage bonus")
+				AT_Check(near(outside, plain, 0.05), "no bonus at 1100 from the banner")
+				AT_Check(near(gained, ({3, 4})[level], 0.01), "banner armor aura +" .. ({3, 4})[level] .. ", got " .. gained)
+				AT_Wait(11.0)
+				AT_Equal(Zones.covering(hero, "war_banner", true), nil, "the banner is gone after 12 s")
+				AT_Check(near(landed(hero, enemy, 100), plain, 0.05), "no bonus after the banner")
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2W2_thunder_cloud", function()
+		local row = SkillScaling.row("A2W2")
+		for level = 1, 2 do
+			withHero("H2W0", 45, function(hero)
+				sturdy(hero)
+				learn(hero, "A2W2", level)
+				local enemy = dummy(AGGRO, 400, 0)
+				local outside = dummy(AGGRO, 400, 400)
+				local default = GetUnitDefaultMoveSpeed(enemy)
+				local expected = SkillScaling.amount(hero, row, level)
+				local since = #events
+				castPoint(hero, "A2W2", "monsoon", GetUnitX(enemy), GetUnitY(enemy))
+				AT_Wait(1.5)
+				local speed = GetUnitMoveSpeed(enemy)
+				AT_Log("INFO A2W2 level " .. level .. ": move speed " .. speed .. " of " .. default .. ", buff " .. GetUnitAbilityLevel(enemy, FourCC("B2W2"))
+					.. "/" .. GetUnitAbilityLevel(enemy, FourCC("Basl")))
+				AT_Check(speed < default, "enemy inside is slowed")
+				AT_Wait(5.0)
+				local got = hits(since, hero, enemy)
+				AT_Log("INFO A2W2 level " .. level .. ": " .. #got .. " zaps of " .. string.format("%.1f", got[1] and got[1].amount or -1) .. ", formula " .. string.format("%.1f", expected))
+				AT_Equal(#got, 6, "six zaps on the only enemy inside")
+				AT_Check(near(got[1].amount, expected), "zap " .. (got[1] and got[1].amount or -1))
+				AT_Equal(got[1].kind, Damage.ELEMENTAL, "elemental")
+				AT_Equal(#hits(since, hero, outside), 0, "an enemy 400 away is not zapped")
+				AT_Wait(1.0)
+				AT_Check(GetUnitMoveSpeed(enemy) >= default - 0.5, "slow gone with the cloud: " .. GetUnitMoveSpeed(enemy))
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2W3_spirit_link", function()
+		for level = 1, 2 do
+			withHero("H2W0", 45, function(hero)
+				sturdy(hero)
+				learn(hero, "A2W3", level)
+				withAlly("H001", 200, function(ally)
+					SetUnitInvulnerable(ally, false)
+					local P3 = Player(2)
+					SetPlayerAllianceStateBJ(P, P3, bj_ALLIANCE_ALLIED)
+					SetPlayerAllianceStateBJ(P3, P, bj_ALLIANCE_ALLIED)
+					SetPlayerAllianceStateBJ(Player(1), P3, bj_ALLIANCE_ALLIED)
+					SetPlayerAllianceStateBJ(P3, Player(1), bj_ALLIANCE_ALLIED)
+					local x, y = T.remoteSpot()
+					local third = CreateUnit(P3, FourCC("H001"), x - 200, y, 0)
+					T.spawned[#T.spawned + 1] = third
+					BlzSetUnitMaxHP(third, 100000)
+					SetWidgetLife(third, 50000)
+					BlzSetUnitRealField(third, UNIT_RF_HIT_POINTS_REGENERATION_RATE, 0)
+					BlzSetUnitRealField(hero, UNIT_RF_HIT_POINTS_REGENERATION_RATE, 0)
+					local previous = udg_HeroPlayer[3]
+					udg_HeroPlayer[3] = third
+					local ok, err = pcall(function()
+						local enemy = dummy(AGGRO, 600)
+						local scale = Difficulty.hostileScale(AGGRO, Player(1), Difficulty.current())
+						castNow(hero, "A2W3", "spiritlink")
+						AT_Check(AT_WaitUntil(function() return Warcrafter.linkOf(ally) ~= nil end, 2), "no link on the ally")
+						AT_Equal(#Warcrafter.linkOf(hero).members, 3, "three linked heroes")
+						local lifeHero, lifeThird = GetWidgetLife(hero), GetWidgetLife(third)
+						local got = landed(enemy, ally, 300)
+						local each = 300 * scale * (1 - Warcrafter.linkReduction(level)) / 3
+						AT_Log("INFO A2W3 level " .. level .. ": ally took " .. string.format("%.1f", got) .. ", Warcrafter " .. string.format("%.1f", lifeHero - GetWidgetLife(hero))
+							.. ", third " .. string.format("%.1f", lifeThird - GetWidgetLife(third)) .. ", expected " .. string.format("%.1f", each) .. " each")
+						AT_Check(near(got, each, 0.1), "the hit target keeps a third")
+						AT_Check(near(lifeHero - GetWidgetLife(hero), each, 0.5), "the Warcrafter takes a third")
+						AT_Check(near(lifeThird - GetWidgetLife(third), each, 0.5), "the third hero takes a third")
+						SetWidgetLife(third, 21)
+						got = landed(enemy, ally, 300)
+						AT_Check(near(GetWidgetLife(third), 1, 0.5), "a linked hero is never taken below 1 HP: " .. GetWidgetLife(third))
+						AT_Check(got > each + 1, "what the low hero cannot take stays on the target")
+						SetWidgetLife(third, 50000)
+						AT_Wait(Warcrafter.linkTime(level) + 0.3)
+						AT_Equal(Warcrafter.linkOf(ally), nil, "the link ended")
+						AT_Check(near(landed(enemy, ally, 300), 300 * scale, 0.1), "full hit after the link")
+					end)
+					udg_HeroPlayer[3] = previous
+					if not ok then
+						error(err, 0)
+					end
+				end)
+			end)
+		end
+	end)
+
+	AT_Test("tier2_warcrafter_objects", function()
+		AT_Check(IsHeroUnitId(FourCC("H2W0")), "H2W0 is a hero type")
+		withHero("H2W0", 45, function(hero)
+			AT_Equal(GetUnitName(hero), "Warcrafter", "hero name")
+			AT_Check(GetHeroInt(hero, false) > GetHeroStr(hero, false), "Warcrafter is an INT hero")
+			local x, y = T.remoteSpot()
+			for _, code in ipairs({"n2W1", "n2W2"}) do
+				local u = CreateUnit(P, FourCC(code), x, y, 0)
+				AT_Check(u ~= nil, code .. " exists")
+				T.spawned[#T.spawned + 1] = u
+			end
+			for level = 1, 5 do
+				AT_Check(near(field(hero, "A2W4", "Had1", level), level + 2, 0.001), "banner aura armor at " .. level)
+			end
+		end)
+	end)
+
 	AT_Test("tier2_fallen_object_data", function()
 		withHero("H000", 45, function(hero)
 			AT_Equal(GetHeroStr(hero, false) > GetHeroAgi(hero, false), true, "Fallen is a STR hero")

@@ -235,6 +235,7 @@ branches' new `A0xx` objects cannot collide).
 | fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-445, 720) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest | A2F1, A2F2 | U A2F1 ← A009 |
 | paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (710, 1425) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | A00Q, A2L1 | K A00Q |
 | overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (505, 4110) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | A01I, A2O1 | K A01I |
+| warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-485, -1320) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link | A01R, A2W1 | K A01R |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -314,6 +315,19 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   hexes, else it ends; a recast on the same target restarts it. A2O3 Dread Radiance (passive icon, `AEev` 0 %): every
   1 s each player hero with it deals `10 + 0.08 x INT` / `11 + 0.09 x INT` elemental to every enemy within 300 / 325.
   CD 12 / 10, mana 80, 90 / 60, 70.
+- **Warcrafter** (`heroes/spells/warcrafter.lua`, `Warcrafter`; hero `H2W0` is new: a copy of H00S (`Hblm`, INT) with
+  name Warcrafter and the fel orc warlock model `units\demon\ChaosWarlock\ChaosWarlock.mdl`; the gallery `nchw` stays
+  as it is): A2W1 War Banner (`ANcl` point, order `healingward`, range 600): a `Zones` zone (tag `war_banner`, r 450,
+  12 s) with ward `n2W1` (copy of the `h01T` dummy with a banner model, `Avul,Aloc,A2W4`); `A2W4` (`AHad` copy, not a
+  hero ability, Had1 3..7 by level, allies, buff `B2W1`) gives the armor, set to the skill level on the ward; damage of
+  any allied unit standing inside is x 1.10 / 1.12 (`Damage.onBefore`, attacks and spells). A2W2 Thunder Cloud (`ANcl`
+  point, order `monsoon`, range 700): zone r 250, 6 s, ward `n2W2` with `A2W5` (`Aasl` copy, Slo1 25 / 30 % move, Slo2
+  15 / 20 % attack speed, buff `B2W2`); every 1 s one random enemy inside takes `20 + 0.2 x INT` / `25 + 0.25 x INT`
+  elemental (amount read at the cast) with a lightning. A2W3 Spirit Link (`ANcl` no target, order `spiritlink`): links
+  the Warcrafter and the nearest 4 allied player heroes within 600 for 6 / 8 s; damage from an enemy to a member is
+  reduced by 0 / 10 % and split evenly between the living members by `SetWidgetLife` (registered in `Warcrafter.init`,
+  after Difficulty; never below 1 HP, what a member cannot take stays on the target; a hero is in one link at a time).
+  CD 25 / 16 / 40, mana 75 / 70 / 100.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

@@ -1,0 +1,76 @@
+[
+ {
+  "op": "new",
+  "obj": "B2W1",
+  "base": "BHad"
+ },
+ {
+  "op": "set",
+  "obj": "B2W1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "War Banner"
+ },
+ {
+  "op": "set",
+  "obj": "B2W1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "War Banner"
+ },
+ {
+  "op": "set",
+  "obj": "B2W1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Deals more damage and has more armor."
+ },
+ {
+  "op": "set",
+  "obj": "B2W1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNOrcBattleStandard.blp"
+ },
+ {
+  "op": "new",
+  "obj": "B2W2",
+  "base": "Basl"
+ },
+ {
+  "op": "set",
+  "obj": "B2W2",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Thunder Cloud"
+ },
+ {
+  "op": "set",
+  "obj": "B2W2",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Thunder Cloud"
+ },
+ {
+  "op": "set",
+  "obj": "B2W2",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Moves and attacks slower."
+ },
+ {
+  "op": "set",
+  "obj": "B2W2",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNMonsoon.blp"
+ }
+]

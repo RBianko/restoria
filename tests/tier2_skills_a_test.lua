@@ -60,4 +60,18 @@ check(SkillScaling.row("A2O2").ticks == 12 and SkillScaling.row("A2O2").duration
 check(Overlord.radianceRange(1) == 300 and Overlord.radianceRange(2) == 325, "Dread Radiance range 300 / 325")
 check(registered.A2O1 and registered.A2O2 and unitEvents == 1, "Overlord spells registered, one death listener for the hex jump")
 
+-- Warcrafter: Spirit Link splits evenly and never takes a member below 1 HP; the banner and link numbers grow per level.
+before = {}
+dofile(root .. "/src/heroes/spells/warcrafter.lua")
+local kept, taken = Warcrafter.split(300, {1000, 1000})
+check(near(kept, 100) and near(taken[1], 100) and near(taken[2], 100), "300 among three: 100 each")
+kept, taken = Warcrafter.split(300, {50, 1000})
+check(near(kept, 150) and near(taken[1], 50) and near(taken[2], 100), "a member with 51 HP gives 50, the rest stays on the target")
+kept, taken = Warcrafter.split(90, {})
+check(near(kept, 90) and #taken == 0, "alone: nothing moves")
+check(near(Warcrafter.bannerBonus(1), 0.10) and near(Warcrafter.bannerBonus(2), 0.12), "banner +10 / 12 %")
+check(Warcrafter.linkTime(1) == 6 and Warcrafter.linkTime(2) == 8 and Warcrafter.linkReduction(1) == 0 and near(Warcrafter.linkReduction(2), 0.10), "link 6 / 8 s, -0 / 10 %")
+check(registered.A2W1 and registered.A2W2 and registered.A2W3, "Warcrafter spells registered")
+check(#before == 1, "only the banner registers at load; the link registers in init, after Difficulty")
+
 print("TIER2_SKILLS_A_OK")

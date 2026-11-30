@@ -10566,6 +10566,7 @@ function CreateNeutralPassive()
 	u = CreateUnit(p, FourCC("h2M5"), -445.0, 720.0, 270.000)
 	u = CreateUnit(p, FourCC("h2M6"), 710.0, 1425.0, 180.000)
 	u = CreateUnit(p, FourCC("h2M7"), 505.0, 4110.0, 90.000)
+	u = CreateUnit(p, FourCC("h2M8"), -485.0, -1320.0, 300.000)
 	gg_unit_h02J_0161 = CreateUnit(p, FourCC("h02J"), 23680.3, 28378.5, 221.529)
 	SetUnitColor(gg_unit_h02J_0161, ConvertPlayerColor(0))
 	gg_unit_h009_0164 = CreateUnit(p, FourCC("h009"), 21441.7, -365.4, 258.397)
@@ -11770,6 +11771,8 @@ do
 			skills = {"A00Q", "A2L1", "A2L2", "A2L3"}, granted = {"A00Q", "A2L1"}},
 		{id = "overlord", tier = 2, from = {"H00J"}, to = "H003", mentor = "h2M7", minLevel = 40,
 			skills = {"A01I", "A2O1", "A2O2", "A2O3"}, granted = {"A01I", "A2O1"}},
+		{id = "warcrafter", tier = 2, from = {"H00F"}, to = "H2W0", mentor = "h2M8", minLevel = 40,
+			skills = {"A01R", "A2W1", "A2W2", "A2W3"}, granted = {"A01R", "A2W1"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -12817,6 +12820,7 @@ do
 		{code = "A2O1", tier = 2, kind = "damage", shape = "siphon", stat = "INT", flat = 285, k = 2.35},
 		{code = "A2O2", tier = 2, kind = "damage", shape = "hex", stat = "INT", flat = 275, k = 2.30, duration = 12, ticks = 12},
 		{code = "A2O3", tier = 2, kind = "damage", shape = "radiance", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
+		{code = "A2W2", tier = 2, kind = "damage", shape = "cloud", stat = "INT", flat = {20, 25, 30, 35, 40}, k = {0.20, 0.25, 0.30, 0.35, 0.40}},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
@@ -14376,6 +14380,200 @@ do
 					end
 				end
 			end
+		end)
+	end
+end
+Warcrafter = {
+	BANNER_TIME = 12.00,
+	BANNER_RANGE = 450.00,
+	CLOUD_TIME = 6.00,
+	CLOUD_RANGE = 250.00,
+	CLOUD_HEIGHT = 350.00,
+	LINK_RANGE = 600.00,
+	LINK_MAX = 5,
+}
+
+do
+	local BANNER_AURA = FourCC("A2W4")
+	local CLOUD_AURA = FourCC("A2W5")
+	local BANNER_BONUS = {0.10, 0.12, 0.14, 0.16, 0.18}
+	local LINK_TIME = {6.00, 8.00, 10.00, 12.00, 14.00}
+	local LINK_REDUCTION = {0.00, 0.10, 0.12, 0.14, 0.16}
+	local ZAP_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local LINK_EFFECT = "Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkTarget.mdl"
+	local links = {}
+
+	function Warcrafter.bannerBonus(level)
+		return BANNER_BONUS[level]
+	end
+
+	function Warcrafter.linkTime(level)
+		return LINK_TIME[level]
+	end
+
+	function Warcrafter.linkReduction(level)
+		return LINK_REDUCTION[level]
+	end
+
+	-- available[i]: life another member can give (above 1 HP); what they cannot take stays on the target.
+	function Warcrafter.split(amount, available)
+		local share = amount / (#available + 1)
+		local kept, taken = amount, {}
+		for i = 1, #available do
+			taken[i] = math.max(0.00, math.min(share, available[i]))
+			kept = kept - taken[i]
+		end
+		return kept, taken
+	end
+
+	local function warBanner(caster, _, level, x, y)
+		local zone = Zones.start({
+			owner = caster, x = x, y = y, radius = Warcrafter.BANNER_RANGE, duration = Warcrafter.BANNER_TIME,
+			tag = "war_banner", ward = "n2W1", data = {bonus = BANNER_BONUS[level]},
+		})
+		if zone.ward ~= nil then
+			SetUnitAbilityLevel(zone.ward, BANNER_AURA, level)
+		end
+	end
+
+	local function onBeforeBanner(event)
+		local source = event.source
+		if source == nil or event.amount <= 0 or IsUnitType(source, UNIT_TYPE_STRUCTURE) then
+			return
+		end
+		local zone = Zones.covering(source, "war_banner", true)
+		if zone ~= nil then
+			event.amount = event.amount * (1.00 + zone.data.bonus)
+		end
+	end
+
+	local function zap(caster, zone, amount)
+		local list = Zones.units(zone, Targets.enemiesOf(caster))
+		if #list == 0 or GetUnitTypeId(caster) == 0 then
+			return
+		end
+		local pick = list[GetRandomInt(1, #list)].unit
+		local bolt = AddLightningEx("CLPB", true, zone.x, zone.y, Warcrafter.CLOUD_HEIGHT, GetUnitX(pick), GetUnitY(pick), 60.00)
+		local t = CreateTimer()
+		TimerStart(t, 0.25, false, function()
+			DestroyLightning(bolt)
+			DestroyTimer(t)
+		end)
+		DestroyEffect(AddSpecialEffectTarget(ZAP_EFFECT, pick, "origin"))
+		Damage.deal(caster, pick, amount, Damage.ELEMENTAL)
+	end
+
+	local function thunderCloud(caster, _, level, x, y)
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2W2"), level)
+		local zone = Zones.start({
+			owner = caster, x = x, y = y, radius = Warcrafter.CLOUD_RANGE, duration = Warcrafter.CLOUD_TIME, interval = 1.00,
+			tag = "thunder_cloud", ward = "n2W2",
+			onTick = function(z)
+				zap(caster, z, amount)
+			end,
+		})
+		if zone.ward ~= nil then
+			SetUnitAbilityLevel(zone.ward, CLOUD_AURA, level)
+		end
+	end
+
+	function Warcrafter.linkOf(unit)
+		local link = links[unit]
+		if link == nil or link.ended then
+			return nil
+		end
+		return link
+	end
+
+	local function endLink(link)
+		if link.ended then
+			return
+		end
+		link.ended = true
+		for i = 1, #link.members do
+			if links[link.members[i]] == link then
+				links[link.members[i]] = nil
+			end
+		end
+		for i = 1, #link.effects do
+			DestroyEffect(link.effects[i])
+		end
+	end
+
+	local function spiritLink(caster, _, level)
+		local owner = GetOwningPlayer(caster)
+		local candidates = {}
+		for i = 1, 7 do
+			local hero = udg_HeroPlayer[i]
+			if hero ~= nil and hero ~= caster and UnitAlive(hero) and not IsUnitEnemy(hero, owner) then
+				local dx, dy = GetUnitX(hero) - GetUnitX(caster), GetUnitY(hero) - GetUnitY(caster)
+				local d = dx * dx + dy * dy
+				if d <= Warcrafter.LINK_RANGE * Warcrafter.LINK_RANGE then
+					candidates[#candidates + 1] = {unit = hero, d = d, n = #candidates}
+				end
+			end
+		end
+		Targets.sort(candidates)
+		local link = {members = {caster}, reduction = LINK_REDUCTION[level], effects = {}}
+		for i = 1, math.min(#candidates, Warcrafter.LINK_MAX - 1) do
+			link.members[#link.members + 1] = candidates[i].unit
+		end
+		for i = 1, #link.members do
+			local member = link.members[i]
+			local old = links[member]
+			if old ~= nil and old ~= link then
+				for j = #old.members, 1, -1 do
+					if old.members[j] == member then
+						table.remove(old.members, j)
+					end
+				end
+			end
+			links[member] = link
+			link.effects[#link.effects + 1] = AddSpecialEffectTarget(LINK_EFFECT, member, "chest")
+		end
+		local t = CreateTimer()
+		TimerStart(t, LINK_TIME[level], false, function()
+			DestroyTimer(t)
+			endLink(link)
+		end)
+	end
+
+	-- Registered after Difficulty, so the shares move the damage as it lands; a life change is never damage again.
+	local function onBeforeLink(event)
+		local target, source = event.target, event.source
+		if target == nil or event.amount <= 0 then
+			return
+		end
+		local link = Warcrafter.linkOf(target)
+		if link == nil or (source ~= nil and not IsUnitEnemy(source, GetOwningPlayer(target))) then
+			return
+		end
+		local others, available = {}, {}
+		for i = 1, #link.members do
+			local member = link.members[i]
+			if member ~= target and UnitAlive(member) then
+				others[#others + 1] = member
+				available[#available + 1] = GetWidgetLife(member) - 1.00
+			end
+		end
+		local kept, taken = Warcrafter.split(event.amount * (1.00 - link.reduction), available)
+		for i = 1, #others do
+			if taken[i] > 0 then
+				SetWidgetLife(others[i], GetWidgetLife(others[i]) - taken[i])
+			end
+		end
+		event.amount = kept
+	end
+
+	Spells.register("A2W1", warBanner)
+	Spells.register("A2W2", thunderCloud)
+	Spells.register("A2W3", spiritLink)
+	Damage.onBefore(onBeforeBanner)
+
+	function Warcrafter.init()
+		Damage.onBefore(onBeforeLink)
+		OnUnitDeindex(function()
+			links[GetIndexedUnit()] = nil
 		end)
 	end
 end
@@ -18832,6 +19030,7 @@ do
 		"H000",
 		"H00P",
 		"H003",
+		"H2W0",
 	}
 	local ITEM_TYPES = {
 		"I00B", "I007", "I00J", "I01L", "I02H", "I008", "I015", "I00K", "I027", "I02M",
@@ -21912,6 +22111,7 @@ function InitCustomTriggers()
 	SafeCall(Fallen.init)
 	SafeCall(Paladin.init)
 	SafeCall(Overlord.init)
+	SafeCall(Warcrafter.init)
 	SafeCall(Craft.init)
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()
