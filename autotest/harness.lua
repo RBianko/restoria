@@ -78,6 +78,13 @@ do
 		return code
 	end
 
+	-- Tests that swap a hero into tier 2 skip its personal transition quest; call it before walking to the mentor.
+	function AT_Tier2QuestDone(hero, profession)
+		if profession.tier >= 2 then
+			Tier2Quests.complete(GetOwningPlayer(hero), profession.id)
+		end
+	end
+
 	local clock = nil
 	function AT_Now()
 		return clock and TimerGetElapsed(clock) or 0

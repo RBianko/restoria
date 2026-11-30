@@ -67,6 +67,7 @@ do
 	local function walkToMentor(unit, profession)
 		local mentor = Professions.mentorOf(profession)
 		AT_Check(mentor ~= nil, "no mentor unit for " .. profession.id)
+		AT_Tier2QuestDone(unit, profession)
 		SetUnitPosition(unit, GetUnitX(mentor) + 100, GetUnitY(mentor))
 		local dx, dy = GetUnitX(unit) - GetUnitX(mentor), GetUnitY(unit) - GetUnitY(mentor)
 		AT_Check(dx * dx + dy * dy < Professions.MENTOR_RANGE * Professions.MENTOR_RANGE, "pathing pushed " .. GetUnitName(unit) .. " out of the mentor's range")

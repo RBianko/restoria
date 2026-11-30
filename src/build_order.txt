@@ -100,6 +100,7 @@ quests/q10_11_sovuhi.lua
 quests/quest_kit.lua
 quests/frozen_valley.lua
 quests/deadly_way.lua
+quests/tier2_transition.lua
 quests/events.lua
 quests/secrets.lua
 quests/azus_buff.lua

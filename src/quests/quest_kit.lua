@@ -161,6 +161,92 @@ do
 		return held >= count and plan or nil, held
 	end
 
+	local OBJECTIVE_KEYS = {kill = true, collect = true, count = true, label = true}
+
+	-- Objectives of a personal quest, all tracked at once: kill = {types} or collect = "<item>", count, label.
+	function QuestKit.compileObjectives(list, name)
+		assert(type(list) == "table" and #list > 0, name .. ": objectives must be a non-empty list")
+		local out = {}
+		for i = 1, #list do
+			local o = list[i]
+			local where = name .. ": objective " .. i
+			assert(type(o) == "table", where .. " must be a table")
+			for key in pairs(o) do
+				assert(OBJECTIVE_KEYS[key], where .. ": unknown field " .. tostring(key))
+			end
+			assert(type(o.label) == "string" and o.label ~= "", where .. ": label must be a non-empty string")
+			assert(math.type(o.count) == "integer" and o.count >= 1, where .. ": count must be a positive integer")
+			assert((o.kill ~= nil) ~= (o.collect ~= nil), where .. ": needs exactly one of kill, collect")
+			local entry = {label = o.label, count = o.count}
+			if o.kill ~= nil then
+				assert(type(o.kill) == "table" and #o.kill > 0, where .. ": kill must list unit types")
+				entry.killIds = {}
+				for j = 1, #o.kill do
+					assert(isCode(o.kill[j]), where .. ": kill " .. tostring(o.kill[j]) .. " is not a rawcode")
+					entry.killIds[FourCC(o.kill[j])] = true
+				end
+			else
+				assert(isCode(o.collect), where .. ": collect " .. tostring(o.collect) .. " is not a rawcode")
+				entry.code = o.collect
+				entry.typeId = FourCC(o.collect)
+			end
+			out[i] = entry
+		end
+		return out
+	end
+
+	function QuestKit.newProgress(objectives)
+		local counts = {}
+		for i = 1, #objectives do
+			counts[i] = 0
+		end
+		return {counts = counts}
+	end
+
+	-- One death counts once: for the first unfinished kill objective that lists its type. Returns that index.
+	function QuestKit.creditKill(objectives, progress, typeId)
+		for i = 1, #objectives do
+			local o = objectives[i]
+			if o.killIds ~= nil and o.killIds[typeId] and progress.counts[i] < o.count then
+				progress.counts[i] = progress.counts[i] + 1
+				return i
+			end
+		end
+		return nil
+	end
+
+	-- Hands in every collect objective the slots fully cover; returns the removal plans and the handed-in indices.
+	function QuestKit.handInObjectives(objectives, progress, slots)
+		local plans, handed = {}, {}
+		for i = 1, #objectives do
+			local o = objectives[i]
+			if o.typeId ~= nil and progress.counts[i] < o.count then
+				local plan = QuestKit.takePlan(slots, o.typeId, o.count)
+				if plan ~= nil then
+					progress.counts[i] = o.count
+					handed[#handed + 1] = i
+					for j = 1, #plan do
+						plans[#plans + 1] = plan[j]
+						plan[j].slot.charges = math.max(plan[j].slot.charges, 1) - plan[j].take
+						if plan[j].remove then
+							plan[j].slot.typeId = nil
+						end
+					end
+				end
+			end
+		end
+		return plans, handed
+	end
+
+	function QuestKit.objectivesDone(objectives, progress)
+		for i = 1, #objectives do
+			if progress.counts[i] < objectives[i].count then
+				return false
+			end
+		end
+		return true
+	end
+
 	local function title(q)
 		return q.name .. " [" .. q.tag .. "]"
 	end

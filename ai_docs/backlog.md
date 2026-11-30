@@ -23,8 +23,10 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Frost Nova uses the stock frost slow (gameplay constants), not the design's 40 % for 3 s.
   - Resurrection ignores the boss "hero died" logic; a boss fight that counts living heroes sees the revived one again
     at once.
-  - Personal transition quests (`questDone`) and the 45+ town that should sell Book II are not done; every tier-2
-    mentor sells Book I and Book II meanwhile.
+  - ~~Personal transition quests (`questDone`) are not done~~ (`Tier2Quests`, merged and green in game 2026-11-30;
+    open: the F9 entry hidden from other players with `QuestSetEnabled(handle, GetLocalPlayer() == owner)` needs a
+    multiplayer check). The 45+ town that should sell Book II is not done; every tier-2 mentor sells Book I and Book II
+    meanwhile.
   - ~~Some saves gave no code (Lua error in the codec checksum, 32-bit floats)~~ (fixed 2026-11-30, integer-only
     checksum; the result is the same as before wherever the old float path worked, so earlier codes still load unless
     the old path had already gone wrong for them).

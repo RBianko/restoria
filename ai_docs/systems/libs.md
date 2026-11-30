@@ -259,6 +259,8 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | Buff timers on a paused unit? | Stand still: entangling roots (2 s) and creep slow (2 s) were still on paused test dummies 2.5 s later and gone 2.2 s after `PauseUnit(u, false)`. Duration tests must unpause the target. |
 | `SetUnitScale` and `UNIT_RF_SCALING_VALUE`? | `SetUnitScale` alone did not change what `BlzGetUnitRealField(u, UNIT_RF_SCALING_VALUE)` reads; Spirit Form writes both (reads 1.0 → 1.3). |
 | Recasting an Inner Fire (`Ainf`) copy on the same target? | After a cast the hero keeps the `innerfire` order (852066); `BlzEndUnitAbilityCooldown` plus the same `IssueTargetOrder` then casts nothing until a `stop` comes first (Lifebloom stacks test). The stock buff on the target does not block it. |
+| `UnitAddItem` of a second stack of a charged item the hero already holds (`I03I`, 2026-11-30)? | Merges: the held item gets the charges (4 + 9 = 13) and the new item is removed at once (`GetItemTypeId` 0, `UnitHasItem` false). |
+| `KillUnit` without a killer near a hero (tier-2 quests)? | Fires the death event with no killing unit; `Tier2Quests` credits it by distance (heroes within 1500), and that works in game. |
 | Physical script damage on shredded armor? | Negative armor raises it as usual: the hawk's 31.0 hit lands 32.9 at armor -1 (`Damage.deal` `PHYSICAL`). |
 
 ### YDLOC "local variables"
