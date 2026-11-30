@@ -2,6 +2,7 @@ Boss = {
 	IDLE = "idle",
 	ACTIVE = "active",
 	DEAD = "dead",
+	ABSENT = "absent",
 	LEASH_TICK = 1.00,
 }
 
@@ -422,7 +423,7 @@ do
 		end)
 	end
 
-	local function findUnit(def)
+	local function living(def)
 		local found = {}
 		GroupEnumUnitsOfPlayer(scratch, Player(PLAYER_NEUTRAL_AGGRESSIVE), nil)
 		ForGroup(scratch, function()
@@ -432,6 +433,11 @@ do
 			end
 		end)
 		GroupClear(scratch)
+		return found
+	end
+
+	local function findUnit(def)
+		local found = living(def)
 		assert(#found == 1, "Boss " .. def.id .. ": expected one living " .. def.type .. ", found " .. #found)
 		return found[1]
 	end
@@ -449,6 +455,16 @@ do
 				watchPortal(def, def.arena.portals[i])
 			end
 		end
+	end
+
+	-- An optional boss whose rect or unit is not on the map yet stays ABSENT: never bound, never fights.
+	local function arm(def)
+		if def.optional and (_G[def.home] == nil or #living(def) ~= 1) then
+			def.state = Boss.ABSENT
+			return
+		end
+		def.homeRect = resolve(def, def.home)
+		bind(def)
 	end
 
 	local function ids(list)
@@ -481,8 +497,7 @@ do
 		defs[#defs + 1] = def
 		byId[def.id] = def
 		if started then
-			def.homeRect = resolve(def, def.home)
-			bind(def)
+			arm(def)
 		end
 		return def
 	end
@@ -569,10 +584,7 @@ do
 		end)
 		Damage.onAfter(onDamage)
 		for i = 1, #defs do
-			defs[i].homeRect = resolve(defs[i], defs[i].home)
-		end
-		for i = 1, #defs do
-			bind(defs[i])
+			arm(defs[i])
 		end
 	end
 end
