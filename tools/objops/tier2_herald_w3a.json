@@ -1,0 +1,1760 @@
+[
+ {
+  "op": "new",
+  "obj": "A2H1",
+  "base": "AOwk"
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Ambush"
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNAmbush.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "Q"
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Ambush [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Ambush [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Ambush [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Ambush [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Ambush [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Turns invisible for |cffffcc0020|r sec. and moves |cffffcc0030%|r faster. The first attack out of it deals |cffffcc00170 + 1 x AGI + 0.5 x ATK|r bonus physical damage and Exposes the target for 6 sec.: allies' attacks on it deal 10% more, and the Herald's always crit.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Turns invisible for |cffffcc0025|r sec. and moves |cffffcc0040%|r faster. The first attack out of it deals |cffffcc00190 + 1.05 x AGI + 0.5 x ATK|r bonus physical damage and Exposes the target for 6 sec.: allies' attacks on it deal 10% more, and the Herald's always crit.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Turns invisible for |cffffcc0030|r sec. and moves |cffffcc0050%|r faster. The first attack out of it deals |cffffcc00210 + 1.1 x AGI + 0.5 x ATK|r bonus physical damage and Exposes the target for 6 sec.: allies' attacks on it deal 10% more, and the Herald's always crit.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Turns invisible for |cffffcc0035|r sec. and moves |cffffcc0060%|r faster. The first attack out of it deals |cffffcc00230 + 1.15 x AGI + 0.5 x ATK|r bonus physical damage and Exposes the target for 6 sec.: allies' attacks on it deal 10% more, and the Herald's always crit.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Turns invisible for |cffffcc0040|r sec. and moves |cffffcc0070%|r faster. The first attack out of it deals |cffffcc00250 + 1.2 x AGI + 0.5 x ATK|r bonus physical damage and Exposes the target for 6 sec.: allies' attacks on it deal 10% more, and the Herald's always crit.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.6,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.6,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.6,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.6,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.6,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk2",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.3,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk2",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.4,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk2",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.5,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk2",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.6000000000000001,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk2",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.7000000000000002,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk3",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk3",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk3",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk3",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "Owk3",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 20.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "adur",
+  "level": 2,
+  "type": "unreal",
+  "value": 25.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "adur",
+  "level": 3,
+  "type": "unreal",
+  "value": 30.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "adur",
+  "level": 4,
+  "type": "unreal",
+  "value": 35.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "adur",
+  "level": 5,
+  "type": "unreal",
+  "value": 40.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 20.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "ahdu",
+  "level": 2,
+  "type": "unreal",
+  "value": 25.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "ahdu",
+  "level": 3,
+  "type": "unreal",
+  "value": 30.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "ahdu",
+  "level": 4,
+  "type": "unreal",
+  "value": 35.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H1",
+  "field": "ahdu",
+  "level": 5,
+  "type": "unreal",
+  "value": 40.0,
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2H2",
+  "base": "AOae"
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "War Song"
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDrum.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "War Song [|cffffcc00Level 1 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "War Song [|cffffcc00Level 2 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "War Song [|cffffcc00Level 3 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "War Song [|cffffcc00Level 4 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "War Song [|cffffcc00Level 5 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Allies within 600 move |cffffcc008%|r and attack |cffffcc0010%|r faster. For 4 sec. after an Ambush attack the song doubles.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Allies within 600 move |cffffcc0010%|r and attack |cffffcc0012%|r faster. For 4 sec. after an Ambush attack the song doubles.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Allies within 600 move |cffffcc0012%|r and attack |cffffcc0014%|r faster. For 4 sec. after an Ambush attack the song doubles.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Allies within 600 move |cffffcc0014%|r and attack |cffffcc0016%|r faster. For 4 sec. after an Ambush attack the song doubles.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Allies within 600 move |cffffcc0016%|r and attack |cffffcc0018%|r faster. For 4 sec. after an Ambush attack the song doubles.|n|cFF77BBFFPassive ability|r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "Oae1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.08,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "Oae1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.1,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "Oae1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.12000000000000001,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "Oae1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.14,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "Oae1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.16000000000000003,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "Oae2",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "Oae2",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.12,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "Oae2",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.13999999999999999,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "Oae2",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.15999999999999998,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "Oae2",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.17999999999999997,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "aare",
+  "level": 4,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "aare",
+  "level": 5,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B2H1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "abuf",
+  "level": 2,
+  "type": "string",
+  "value": "B2H1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "abuf",
+  "level": 3,
+  "type": "string",
+  "value": "B2H1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "abuf",
+  "level": 4,
+  "type": "string",
+  "value": "B2H1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H2",
+  "field": "abuf",
+  "level": 5,
+  "type": "string",
+  "value": "B2H1",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2H5",
+  "base": "AOae"
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "War Song crescendo (hidden)"
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": -11
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "Oae1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.08,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "Oae1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.1,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "Oae1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.12000000000000001,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "Oae1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.14,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "Oae1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.16000000000000003,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "Oae2",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "Oae2",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.12,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "Oae2",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.13999999999999999,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "Oae2",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.15999999999999998,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "Oae2",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.17999999999999997,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "aare",
+  "level": 4,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "aare",
+  "level": 5,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B2H2",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "abuf",
+  "level": 2,
+  "type": "string",
+  "value": "B2H2",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "abuf",
+  "level": 3,
+  "type": "string",
+  "value": "B2H2",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "abuf",
+  "level": 4,
+  "type": "string",
+  "value": "B2H2",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H5",
+  "field": "abuf",
+  "level": 5,
+  "type": "string",
+  "value": "B2H2",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2H3",
+  "base": "AEev"
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Lethal Precision"
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\PassiveButtons\\PASBTNCriticalStrike.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Lethal Precision [|cffffcc00Level 1 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Lethal Precision [|cffffcc00Level 2 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Lethal Precision [|cffffcc00Level 3 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Lethal Precision [|cffffcc00Level 4 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Lethal Precision [|cffffcc00Level 5 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Attacks have a |cffffcc0015%|r chance to crit for |cffffcc00x (1.6 + 0.003 x AGI)|r damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Attacks have a |cffffcc0018%|r chance to crit for |cffffcc00x (1.6 + 0.003 x AGI)|r damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Attacks have a |cffffcc0021%|r chance to crit for |cffffcc00x (1.6 + 0.003 x AGI)|r damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Attacks have a |cffffcc0024%|r chance to crit for |cffffcc00x (1.6 + 0.003 x AGI)|r damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Attacks have a |cffffcc0027%|r chance to crit for |cffffcc00x (1.6 + 0.003 x AGI)|r damage.|n|cFF77BBFFPassive ability|r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "Eev1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "Eev1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "Eev1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "Eev1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H3",
+  "field": "Eev1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "new",
+  "obj": "A2H4",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Rallying Verse"
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNBattleRoar.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "R"
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Rallying Verse [|cffffcc00Level 1 of 5|r] (|cffffcc00R|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Rallying Verse [|cffffcc00Level 2 of 5|r] (|cffffcc00R|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Rallying Verse [|cffffcc00Level 3 of 5|r] (|cffffcc00R|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Rallying Verse [|cffffcc00Level 4 of 5|r] (|cffffcc00R|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Rallying Verse [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Removes negative buffs from allies within 400 and gives them |cffffcc0015%|r more damage for |cffffcc004|r sec.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Removes negative buffs from allies within 400 and gives them |cffffcc0020%|r more damage for |cffffcc005|r sec.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Removes negative buffs from allies within 400 and gives them |cffffcc0025%|r more damage for |cffffcc006|r sec.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Removes negative buffs from allies within 400 and gives them |cffffcc0030%|r more damage for |cffffcc007|r sec.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Removes negative buffs from allies within 400 and gives them |cffffcc0035%|r more damage for |cffffcc008|r sec.|n|cFF77BBFFCooldown|r: 18 sec.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 18.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 18.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 18.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 18.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 18.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 70,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 70,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 70,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 70,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 70,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl2",
+  "level": 4,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl2",
+  "level": 5,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl3",
+  "level": 4,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl3",
+  "level": 5,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl4",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl4",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl5",
+  "level": 4,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl5",
+  "level": 5,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl6",
+  "level": 4,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "Ncl6",
+  "level": 5,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aare",
+  "level": 4,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aare",
+  "level": 5,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "spell"
+ }
+]

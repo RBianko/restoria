@@ -234,6 +234,7 @@ branches' new `A0xx` objects cannot collide).
 | defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-1170, 2115) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | A2D1, A2D2 | U A2D1 ← A008 |
 | soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-9485, -10690) | A01B Druid Armour, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form | A01B, A2U1 | K A01B |
 | keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-1830, -5550) | A2K1 Lifebloom, A2K2 Grove Guardian, A2K3 Thornbind, A2K4 Barkskin | A2K1, A2K2 | U A2K1 ← A00R |
+| herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (685, 1205) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse | A2H1, A2H2 | U A2H1 ← A05T |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -298,6 +299,17 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   A2K4 Barkskin (`ANcl` ally target, order `antimagicshell`, range 600; an `Ainf` copy would share Lifebloom's
   `innerfire` order): 10 s, 15 / 18 % less damage taken, Lifebloom ticks and blooms on it x 1.25. CD 4 / 45 / 10 / 18,
   mana 40, 45 / 120 / 55, 60 / 50.
+- **Herald** (`heroes/spells/herald.lua`, `Herald`; `H00Q` is AGI now: primary `AGI`, AGI 20 + 0.75, STR 13 + 1.0, INT
+  9 + 0.5 per level (the Bard's numbers with AGI and INT swapped); its old `uhab` `A000,A005,A002,A003,A006` is empty):
+  A2H1 Ambush (`AOwk` copy of A05T, stock backstab 0, invisibility 20 / 25 s, +30 / 40 % speed): the first attack out
+  of it (buff `BOwk` read on the attack event, bonus on its damage, 3 s window) deals `170 + 1.0 x AGI + 0.5 x ATK` /
+  `190 + 1.05 x AGI + 0.5 x ATK` physical and Exposes the target 6 s (mark `exposed`): the Herald's attacks on it always
+  crit, allied attacks deal x 1.1; it also starts Crescendo. A2H2 War Song (`AOae`, buff `B2H1`, r 600): +8 / 10 % move
+  and +10 / 12 % attack speed; Crescendo adds the hidden `A2H5` (same aura, buff `B2H2`, button off the card) at the
+  same level for 4 s (removed only if the add succeeded). A2H3 Lethal Precision (passive icon, `AEev` 0 %): 15 / 18 %
+  of attacks crit for x (1.6 + 0.003 x AGI), red floating number. A2H4 Rallying Verse (`ANcl` no target, order `roar`):
+  allies within 400 lose negative buffs (`UnitRemoveBuffs(u, false, true)`) and deal +15 / 20 % damage (attacks and
+  spells, mark `rallied`) for 4 / 5 s. CD 10 / 18, mana 60 / 70.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

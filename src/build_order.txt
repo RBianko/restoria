@@ -80,6 +80,7 @@ heroes/spells/prophet.lua
 heroes/spells/defender.lua
 heroes/spells/soul_warden.lua
 heroes/spells/keeper.lua
+heroes/spells/herald.lua
 
 quests/setup.lua
 quests/q01_03_wolf.lua

@@ -78,6 +78,7 @@ local TIER2 = {
 	A2P1 = {20, 22, 0.20, 0.22}, A2D3 = {160, 180, 3.5, 3.5}, A2D4 = {15, 17, 0.10, 0.12},
 	A2U1 = {130, 145, 1.10, 1.15}, A2U2 = {130, 145, 1.05, 1.10},
 	A2K1 = {105, 120, 0.85, 0.90}, A2K2 = {6, 7, 0.06, 0.07}, A2K3 = {195, 220, 1.65, 1.70},
+	A2H1 = {170, 190, 1.00, 1.05},
 }
 for _, row in ipairs(SkillScaling.ROWS) do
 	if row.tier == 2 then
@@ -92,6 +93,8 @@ for _, row in ipairs(SkillScaling.ROWS) do
 end
 check(table.concat(SkillScaling.row("A2R2").armor, ",") == "-4,-5,-6,-7,-8", "Trample armor shred")
 local burnSet = SkillScaling.row("A2S1").second
+local ambushAtk = SkillScaling.row("A2H1").terms[1]
+check(ambushAtk.stat == "ATK" and near(ambushAtk.k[1], 0.5) and near(ambushAtk.k[5], 0.5), "Ambush 0.5 x ATK on every level")
 local bloomSet = SkillScaling.row("A2K1").second
 check(bloomSet.flat[1] == 50 and bloomSet.flat[2] == 55 and near(bloomSet.k[1], 0.40) and near(bloomSet.k[2], 0.45), "Lifebloom bloom 50 + 0.4 / 55 + 0.45 x INT")
 check(burnSet.flat[1] == 80 and burnSet.flat[2] == 90 and near(burnSet.k[1], 0.65) and near(burnSet.k[2], 0.70), "Flamestrike burn 80 + 0.65 / 90 + 0.7 x INT")

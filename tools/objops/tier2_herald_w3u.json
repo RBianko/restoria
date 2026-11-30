@@ -1,0 +1,96 @@
+[
+ {
+  "op": "set",
+  "obj": "H00Q",
+  "field": "uhab",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "H00Q",
+  "field": "upra",
+  "level": 0,
+  "type": "string",
+  "value": "AGI"
+ },
+ {
+  "op": "set",
+  "obj": "H00Q",
+  "field": "uagi",
+  "level": 0,
+  "type": "int",
+  "value": 20
+ },
+ {
+  "op": "set",
+  "obj": "H00Q",
+  "field": "ustr",
+  "level": 0,
+  "type": "int",
+  "value": 13
+ },
+ {
+  "op": "set",
+  "obj": "H00Q",
+  "field": "uint",
+  "level": 0,
+  "type": "int",
+  "value": 9
+ },
+ {
+  "op": "set",
+  "obj": "H00Q",
+  "field": "uagp",
+  "level": 0,
+  "type": "unreal",
+  "value": 0.75
+ },
+ {
+  "op": "set",
+  "obj": "H00Q",
+  "field": "ustp",
+  "level": 0,
+  "type": "unreal",
+  "value": 1.0
+ },
+ {
+  "op": "set",
+  "obj": "H00Q",
+  "field": "uinp",
+  "level": 0,
+  "type": "unreal",
+  "value": 0.5
+ },
+ {
+  "op": "new",
+  "obj": "h2MC",
+  "base": "hfoo",
+  "like": "h2M1"
+ },
+ {
+  "op": "set",
+  "obj": "h2MC",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Mentor of the |cffffcc00Heralds|r"
+ },
+ {
+  "op": "set",
+  "obj": "h2MC",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "units\\creeps\\watcher\\watcher.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "h2MC",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNAssassin.blp"
+ }
+]

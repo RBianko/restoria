@@ -102,6 +102,7 @@ local TIER2 = {
 	{id = "defender", from = "H00A", to = "H00M", mentor = "h2M4", skills = "A2D1,A2D2,A2D3,A2D4", granted = "A2D1,A2D2", upgrade = "A2D1<A008"},
 	{id = "soul_warden", from = "H00D", to = "H00X", mentor = "h2MA", skills = "A01B,A2U1,A2U2,A2U3", granted = "A01B,A2U1", kept = "A01B"},
 	{id = "keeper", from = "H00G", to = "H00T", mentor = "h2MB", skills = "A2K1,A2K2,A2K3,A2K4", granted = "A2K1,A2K2", upgrade = "A2K1<A00R"},
+	{id = "herald", from = "H00C", to = "H00Q", mentor = "h2MC", skills = "A2H1,A2H2,A2H3,A2H4", granted = "A2H1,A2H2", upgrade = "A2H1<A05T"},
 }
 assert(#list == 11 + #TIER2, "eleven tier-1 professions plus the live tier-2 rows")
 for i = 1, #TIER2 do

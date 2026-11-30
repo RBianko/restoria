@@ -321,4 +321,138 @@ do
 			end
 		end)
 	end)
+
+	-- Herald
+	local function fixedAttack(u, damage)
+		BlzSetUnitBaseDamage(u, damage, 0)
+		BlzSetUnitDiceNumber(u, 1, 0)
+		BlzSetUnitDiceSides(u, 1, 0)
+	end
+
+	-- Attacks until count more attack hits from attacker on target land; the target is invulnerable in between.
+	local function attacksOn(attacker, target, count, timeout)
+		local since = #events
+		SetUnitInvulnerable(target, false)
+		IssueTargetOrder(attacker, "attack", target)
+		AT_WaitUntil(function() return #hits(since, attacker, target, true) >= count end, timeout or 10, 0.05)
+		IssueImmediateOrder(attacker, "stop")
+		SetUnitInvulnerable(target, true)
+		return hits(since, attacker, target, true), since
+	end
+
+	local function ambush(hero, enemy)
+		castNow(hero, "A2H1", "windwalk")
+		AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(hero, FourCC("BOwk")) > 0 end, 2), "no Wind Walk buff")
+		AT_Wait(0.7)
+		return attacksOn(hero, enemy, 1, 6)
+	end
+
+	AT_Test("balance_skill_A2H1_ambush", function()
+		local row = SkillScaling.row("A2H1")
+		for level = 1, 2 do
+			withHero("H00Q", function(hero)
+				learn(hero, "A2H1", level)
+				fixedAttack(hero, 60)
+				local enemy = dummy(AGGRO, 120)
+				SetUnitInvulnerable(enemy, true)
+				local plain = attacksOn(hero, enemy, 1)[1].amount
+				local expected = SkillScaling.amount(hero, row, level)
+				local _, since = ambush(hero, enemy)
+				AT_Wait(0.3)
+				local bonus = hits(since, hero, enemy, false)
+				AT_Log("INFO A2H1 level " .. level .. ": bonus " .. string.format("%.1f", sum(bonus)) .. " in " .. #bonus .. ", formula " .. string.format("%.1f", expected) .. " (ATK " .. string.format("%.1f", Stats.attackDamage(hero)) .. ")")
+				AT_Equal(#bonus, 1, "one Ambush bonus (stock backstab is 0)")
+				AT_Check(near(sum(bonus), expected), "Ambush " .. sum(bonus) .. ", formula " .. expected)
+				AT_Equal(bonus[1].kind, Damage.PHYSICAL, "physical")
+				AT_Check(SkillMarks.get(enemy, "exposed", hero) ~= nil, "target Exposed")
+				local crit = attacksOn(hero, enemy, 1)[1].amount
+				local multiplier = Herald.critMultiplier(GetHeroAgi(hero, true))
+				AT_Log("INFO A2H1 Exposed crit: " .. string.format("%.1f", crit) .. ", plain " .. string.format("%.1f", plain) .. " x " .. string.format("%.3f", multiplier))
+				AT_Check(near(crit, plain * multiplier, 0.5), "the Herald crits his Exposed target")
+				AT_Wait(Herald.EXPOSE_TIME)
+				AT_Check(SkillMarks.get(enemy, "exposed") == nil, "Exposed over after 6 s")
+			end)
+		end
+	end)
+
+	AT_Test("tier2_herald_exposed_ally_bonus_and_crescendo", function()
+		withHero("H00Q", function(hero)
+			learn(hero, "A2H1", 1)
+			learn(hero, "A2H2", 2)
+			fixedAttack(hero, 60)
+			local enemy = dummy(AGGRO, 120)
+			SetUnitInvulnerable(enemy, true)
+			local footman = dummy(P, 60, 120, {awake = true})
+			fixedAttack(footman, 40)
+			local plain = attacksOn(footman, enemy, 1)[1].amount
+			AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(footman, FourCC("B2H1")) > 0 end, 3), "War Song buff on the ally next to the Herald")
+			ambush(hero, enemy)
+			AT_Wait(0.2)
+			AT_Equal(GetUnitAbilityLevel(hero, FourCC("A2H5")), 2, "Crescendo aura at the War Song level")
+			AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(footman, FourCC("B2H2")) > 0 end, 2), "no Crescendo buff on the ally")
+			local exposed = attacksOn(footman, enemy, 1)[1].amount
+			AT_Log("INFO Exposed: ally attack " .. string.format("%.1f -> %.1f", plain, exposed))
+			AT_Check(near(exposed, plain * (1 + Herald.EXPOSE_BONUS), 0.3), "an ally's attack on an Exposed target x 1.1")
+			AT_Wait(Herald.CRESCENDO_TIME)
+			AT_Equal(GetUnitAbilityLevel(hero, FourCC("A2H5")), 0, "Crescendo removed after 4 s")
+		end)
+	end)
+
+	AT_Test("balance_passive_A2H3_lethal_precision", function()
+		withHero("H00Q", function(hero)
+			learn(hero, "A2H3", 2)
+			fixedAttack(hero, 60)
+			BlzSetUnitAttackCooldown(hero, 0.3, 0)
+			local enemy = dummy(AGGRO, 120)
+			local list = attacksOn(hero, enemy, 30, 20)
+			local low, crits, multiplier = math.huge, 0, Herald.critMultiplier(GetHeroAgi(hero, true))
+			for _, e in ipairs(list) do
+				low = math.min(low, e.amount)
+			end
+			for _, e in ipairs(list) do
+				if e.amount > low * 1.2 then
+					crits = crits + 1
+					AT_Check(near(e.amount, low * multiplier, 0.5), "crit " .. e.amount .. ", expected " .. low * multiplier)
+				end
+			end
+			AT_Log("INFO A2H3: " .. crits .. " crits in " .. #list .. " attacks (18 %), multiplier " .. string.format("%.3f", multiplier))
+			AT_Check(#list >= 30 and crits >= 1 and crits <= 15, "crit count " .. crits .. " of " .. #list)
+		end)
+	end)
+
+	AT_Test("balance_skill_A2H4_rallying_verse", function()
+		for level = 1, 2 do
+			withHero("H00Q", function(hero)
+				learn(hero, "A2H4", level)
+				local friend = dummy(P, 200, 0, {awake = true})
+				local far = dummy(P, 600, 0, {awake = true})
+				local enemy = dummy(AGGRO, 300, 300)
+				DummyCast.target(enemy, "A2S6", 1, "creepthunderbolt", friend)
+				AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(friend, FourCC("BPSE")) > 0 end, 2), "setup: ally not stunned")
+				local before = landed(friend, enemy)
+				castNow(hero, "A2H4", "roar")
+				AT_Check(AT_WaitUntil(function() return SkillMarks.get(friend, "rallied") ~= nil end, 2), "Rallying Verse did not reach the ally")
+				AT_Equal(GetUnitAbilityLevel(friend, FourCC("BPSE")), 0, "the stun was removed")
+				local bonus, duration = Herald.rally(level)
+				local after = landed(friend, enemy)
+				AT_Log("INFO A2H4 level " .. level .. ": ally hit " .. string.format("%.1f -> %.1f", before, after))
+				AT_Check(near(after, before * (1 + bonus), 0.05), "rallied ally deals x " .. (1 + bonus))
+				AT_Equal(SkillMarks.get(far, "rallied"), nil, "ally at 600 rallied")
+				AT_Wait(duration + 0.2)
+				AT_Check(near(landed(friend, enemy), before, 0.05), "bonus over")
+			end)
+		end
+	end)
+
+	AT_Test("tier2_herald_object_data", function()
+		withHero("H00Q", function(hero)
+			AT_Check(GetHeroAgi(hero, false) > GetHeroInt(hero, false) and near(GetHeroAgi(hero, false), 20 + 0.75 * 44, 1.01), "Herald AGI at 45: " .. GetHeroAgi(hero, false))
+			for level = 1, 5 do
+				AT_Check(near(abilityReal(hero, "A2H1", "Owk3", level), 0, 0.001), "Ambush stock backstab 0 at " .. level)
+				AT_Check(near(abilityReal(hero, "A2H1", "Owk2", level), 0.20 + 0.10 * level, 0.001), "Ambush speed at " .. level)
+				AT_Check(near(abilityReal(hero, "A2H2", "Oae1", level), 0.06 + 0.02 * level, 0.001), "War Song move speed at " .. level)
+				AT_Check(near(abilityReal(hero, "A2H3", "Eev1", level), 0, 0.001), "Lethal Precision evasion 0 at " .. level)
+			end
+		end)
+	end)
 end

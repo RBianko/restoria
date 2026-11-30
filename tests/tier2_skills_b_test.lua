@@ -276,4 +276,85 @@ do
 	check(not treant.alive and Keeper.treantOf(keeper) == summons[2], "a second grove replaces the first treant")
 end
 
+-- Herald
+local unitEvents = {}
+Events.onUnit = function(event, fn) unitEvents[event] = fn end
+EVENT_PLAYER_UNIT_ATTACKED = "attacked"
+local attacker, roll = nil, 0.99
+function GetAttacker() return attacker end
+function GetRandomReal() return roll end
+function CreateTextTag() return {} end
+function SetTextTagText() end
+function SetTextTagPosUnit() end
+function SetTextTagColor() end
+function SetTextTagVelocity() end
+function SetTextTagPermanent() end
+function SetTextTagLifespan() end
+function SetTextTagFadepoint() end
+function I2S(n) return tostring(n) end
+function R2I(x) return math.floor(x) end
+function UnitAddAbility(u, id) if u.abilities[id] then return false end u.abilities[id] = 1; return true end
+function SetUnitAbilityLevel(u, id, level) u.abilities[id] = level end
+local cleansed = {}
+function UnitRemoveBuffs(u, positive, negative) cleansed[#cleansed + 1] = {unit = u, positive = positive, negative = negative} end
+Stats.attackDamage = function(u) return u.atk or 0 end
+dofile(root .. "/src/heroes/spells/herald.lua")
+check(registered.A2H4 and unitEvents.attacked, "Herald: Rallying Verse and the attack hook registered")
+check(Herald.attackFactor(true, false, false, 2) == 2 and Herald.attackFactor(false, false, true, 2) == 2, "own Exposed or a roll crits")
+check(near(Herald.attackFactor(false, true, false, 2), 1.1) and Herald.attackFactor(false, false, false, 2) == 1, "an ally's attack on Exposed x 1.1")
+check(near(Herald.critMultiplier(100), 1.9), "crit 1.6 + 0.003 x AGI")
+
+reset()
+now = 0.0
+do
+	local herald = unit(0, 0, 0, {agi = 100, hero = true})
+	herald.atk = 80
+	local friend = unit(1, 100, 0, {hero = true})
+	local target = unit(5, 80, 0, {life = 100000})
+	herald.abilities.A2H1, herald.abilities.A2H2, herald.abilities.BOwk = 1, 1, 1
+	attacker = herald
+	unitEvents.attacked(target)
+	herald.abilities.BOwk = nil
+	dealt = {}
+	check(near(attack(herald, target, 50), 50), "the Ambush attack itself is plain")
+	local bonus = SkillScaling.amount(herald, SkillScaling.row("A2H1"), 1)
+	check(near(bonus, 170 + 1.0 * 100 + 0.5 * 80), "Ambush bonus 170 + AGI + 0.5 x ATK")
+	check(#dealt == 2 and near(dealt[2].amount, bonus) and dealt[2].kind == Damage.PHYSICAL, "Ambush bonus dealt after the attack")
+	check(SkillMarks.get(target, "exposed", herald) ~= nil, "target Exposed")
+	check(herald.abilities.A2H5 == 1 and Herald.crescendoOn(herald), "Crescendo aura added")
+	check(near(attack(herald, target, 50), 50 * 1.9), "the Herald always crits his Exposed target")
+	check(near(attack(friend, target, 50), 55), "an ally hits it 10 % harder")
+	attacker = herald
+	unitEvents.attacked(target)
+	check(near(attack(herald, target, 50), 50 * 1.9) and #dealt == 5, "no second Ambush bonus without Wind Walk")
+	advance(4.1)
+	check(herald.abilities.A2H5 == nil and not Herald.crescendoOn(herald), "Crescendo removed after 4 s")
+	advance(6.1)
+	check(near(attack(herald, target, 50), 50), "Exposed over after 6 s")
+	herald.abilities.A2H3 = 2
+	roll = 0.17
+	check(near(attack(herald, target, 50), 95), "Lethal Precision level 2 crits at 18 %")
+	roll = 0.19
+	check(near(attack(herald, target, 50), 50), "a roll over 18 % does not crit")
+
+	friend.abilities.A2H2 = 1
+	friend.abilities.A2H5 = 1
+	attacker = friend
+	friend.abilities.A2H1, friend.abilities.BOwk = 1, 1
+	unitEvents.attacked(target)
+	friend.abilities.BOwk = nil
+	attack(friend, target, 10)
+	check(friend.abilities.A2H5 == 1 and Herald.crescendoOn(friend), "a Herald who already had the hidden aura keeps it")
+	advance(now + 4.1)
+	check(friend.abilities.A2H5 == 1, "only an aura added by Crescendo is removed")
+	advance(now + 2.1)
+
+	local far = unit(1, 900, 0, {hero = true})
+	registered.A2H4(herald, nil, 1)
+	check(#cleansed == 2 and cleansed[1].negative == true and cleansed[1].positive == false, "negative buffs removed from the two allies within 400")
+	check(near(attack(friend, target, 100), 115) and near(attack(far, target, 100), 100), "rallied ally +15 %, the far one not")
+	advance(now + 4.1)
+	check(near(attack(friend, target, 100), 100), "rally over after 4 s")
+end
+
 print("TIER2_SKILLS_B_OK")
