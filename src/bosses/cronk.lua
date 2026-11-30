@@ -8,7 +8,7 @@ do
 	local PREY_MARK = "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl"
 	local LAND_ART = "Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl"
 	local SLOW_ART = "Abilities\\Spells\\Human\\Slow\\SlowTarget.mdl"
-	local WINDED_ART = "Abilities\\Spells\\Orc\\StasisTrap\\StasisTotemTarget.mdl"
+	local WINDED_ART = "Abilities\\Spells\\Human\\Thunderclap\\ThunderclapTarget.mdl"
 	local FROST_HIT = "Abilities\\Spells\\Undead\\FrostNova\\FrostNovaTarget.mdl"
 	local GLOW = "Abilities\\Spells\\Orc\\Bloodlust\\BloodlustTarget.mdl"
 	local REVIVE_ART = "Abilities\\Spells\\Orc\\FeralSpirit\\feralspirittarget.mdl"

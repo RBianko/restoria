@@ -2632,8 +2632,10 @@ do
 			local breath = BT_WaitEvent(since, "cronk", "breath", 2)
 			AT_Check(breath ~= nil, "no breath")
 			local x, y, facing = breath.data.x, breath.data.y, breath.data.facing
-			local front = BT_ExtraHero("H001", BossGeo.polar(x, y, 250, facing), {vulnerable = true})
-			local back = BT_ExtraHero("H001", BossGeo.polar(x, y, 250, facing + 180), {vulnerable = true})
+			local fx, fy = BossGeo.polar(x, y, 250, facing)
+			local bx, by = BossGeo.polar(x, y, 250, facing + 180)
+			local front = BT_ExtraHero("H001", fx, fy, {vulnerable = true})
+			local back = BT_ExtraHero("H001", bx, by, {vulnerable = true})
 			SetUnitPosition(h, BossGeo.polar(x, y, 700, facing + 180))
 			BT_Full(front)
 			BT_Full(back)
