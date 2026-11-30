@@ -68,4 +68,14 @@ local corpse = unit(0, 100)
 healed = Heal.apply(priest, corpse, 50)
 assert(healed == 0 and corpse.life == 0 and #tags == 0, "dead units are not healed")
 
+function SafeCall(fn, ...) return fn(...) end
+local seen = {}
+Heal.onApplied(function(source, target, amount) seen[#seen + 1] = {source = source, target = target, amount = amount} end)
+local patient = unit(500, 1000)
+Heal.apply(priest, patient, 100)
+assert(#seen == 1 and seen[1].source == priest and seen[1].target == patient and near(seen[1].amount, 125), "handlers get the healed amount")
+Heal.apply(priest, unit(100, 100), 100)
+Heal.apply(priest, corpse, 100)
+assert(#seen == 1, "no handler call when nothing was healed")
+
 print("HEAL_OK")

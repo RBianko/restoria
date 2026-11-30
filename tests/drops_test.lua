@@ -36,7 +36,7 @@ local function bossRow(id)
 	end
 end
 
-check(#Drops.creeps == 14, "14 creep rows, got " .. #Drops.creeps)
+check(#Drops.creeps == 19, "19 creep rows, got " .. #Drops.creeps)
 for _, unit in ipairs({"ngh2", "ndmu", "n019", "n01A"}) do
 	local first = row(unit).entries[1]
 	check(row(unit).zone == "Frozen Valley" and first.code == "I03I" and first.independent, unit .. " rolls Frost Shard on its own")
@@ -54,8 +54,8 @@ check(codes(row("n006").entries) == "I02N,I024,I027,I01E", "n006 Sowuh drops")
 check(codes(row("n003").entries) == "I02O,I01Q,I021,I026", "n003 Wild Owl drops")
 check(row("n006").zone == "Magic Grove" and row("n001").zone == "Wolf Forest", "zones")
 
-local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 10, askara = 8, cronk = 9, balar = 8}
-check(#Drops.bosses == 8, "8 boss rows")
+local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 10, askara = 8, cronk = 9, balar = 8, grif = 16}
+check(#Drops.bosses == 9, "9 boss rows")
 for id, n in pairs(bossCounts) do
 	local r = bossRow(id)
 	check(r ~= nil and #r.entries == n and r.pick == "each", id .. " boss row has " .. n .. " independent entries")
@@ -129,12 +129,14 @@ near("I01F", 0.05)
 near("I00F", 0.95 * 0.05)
 near("I00I", 0.95 * 0.95 * 0.05)
 
-local problems = Drops.verify(
-	{{zone = "Z", unit = "nbad", entries = Drops.compileItems({{"Ibad", 5}, {make = "missing", chance = 5}}, "t")}},
-	{{boss = "ghost", entries = Drops.compileItems({{"I001", 5}}, "t")}},
+local badCreep = {zone = "Z", unit = "nbad", entries = Drops.compileItems({{"Ibad", 5}, {make = "missing", chance = 5}}, "t")}
+local goodCreep = {zone = "Z", unit = "ngod", entries = Drops.compileItems({{"I001", 5}}, "t")}
+local badBoss = {boss = "ghost", entries = Drops.compileItems({{"I001", 5}}, "t")}
+local problems, broken = Drops.verify({badCreep, goodCreep}, {badBoss},
 	{item = function(c) return c ~= "Ibad" end, unit = function(c) return c ~= "nbad" end, boss = function(id) return id ~= "ghost" end})
 local text = table.concat(problems, "; ")
 check(#problems == 4, "4 problems: " .. text)
+check(broken[badCreep] and broken[badBoss] and not broken[goodCreep], "only the rows with a problem are broken")
 check(text:find("Ibad is not an item type", 1, true) and text:find("nbad: not a unit type", 1, true)
 	and text:find("no maker missing", 1, true) and text:find("no Boss.define with this id", 1, true), text)
 
@@ -207,5 +209,31 @@ check(#created == 0, "another unit of a boss type drops nothing")
 local hits = Drops.roll(Drops.compileItems({{make = "example", chance = 100}, {"I001", 100}}, "t"), "each", Drops.random)
 local items = Drops.spawn(hits, 5, 6, "killer")
 check(#items == 2 and items[1].code == "I0AF" and made[1].x == 5 and made[1].source == "killer", "a make entry drops the item its maker creates")
+
+created = {}
+onDeath(bosses.grif.unit)
+check(#created == 16, "Grif drops every entry with all rolls hitting")
+created = {}
+onDeath({typeId = "n5C7", x = 0, y = 0})
+check(#created == 3 and created[1].code == "I540" and created[2].code == "I540" and created[3].code == "I510",
+	"an Abomination rolls Grave Dust twice beside the equipment cascade")
+
+-- A zone whose objects are missing (another lane's creeps, a boss not defined yet) must not cost the other zones their loot.
+bosses.grif = nil
+local missingUnits = {n5C1 = true}
+function CreateUnit(owner, id, x, y, f)
+	if missingUnits[id] then return nil end
+	return {typeId = id}
+end
+local okInit, initErr = pcall(Drops.init)
+check(not okInit and tostring(initErr):find("rows skipped", 1, true) and tostring(initErr):find("grif", 1, true)
+	and tostring(initErr):find("n5C1: not a unit type", 1, true), "init reports the skipped rows: " .. tostring(initErr))
+check(not bossRow("grif").live and not row("n5C1").live and row("n5C4").live and bossRow("balar").live, "only broken rows are off")
+created = {}
+onDeath({typeId = "n003", x = 1, y = 1})
+check(#created == 1, "other zones still drop after a skipped row")
+created = {}
+onDeath({typeId = "n5C1", x = 1, y = 1})
+check(#created == 0, "a skipped creep row drops nothing")
 
 print("DROPS_OK")

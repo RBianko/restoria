@@ -37,6 +37,13 @@ do
 			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I03R", 0.75}, {"I03U", 0.75}, {"I03B", 0.5}}},
 			{unit = "n01A", items = {{"I03I", 16, independent = true}, {"I03N", 0.75}, {"I03U", 0.75}, {"I039", 0.5}}},
 		}},
+		{zone = "The Deadly Way", creeps = {
+			{unit = "n5C1", items = {{"I540", 12, independent = true}, {"I502", 1}, {"I500", 1}, {"I506", 0.5}}},
+			{unit = "n5C4", items = {{"I540", 12, independent = true}, {"I541", 10, independent = true}, {"I516", 0.75}, {"I503", 1}, {"I506", 0.5}}},
+			{unit = "n5C5", items = {{"I540", 14, independent = true}, {"I504", 1}, {"I505", 1}, {"I501", 0.5}}},
+			{unit = "n5C6", items = {{"I540", 14, independent = true}, {"I542", 10, independent = true}, {"I513", 0.75}, {"I504", 0.5}, {"I505", 0.5}}},
+			{unit = "n5C7", items = {{"I540", 20, independent = true}, {"I540", 20, independent = true}, {"I510", 1}, {"I501", 1}, {"I500", 0.5}}},
+		}},
 	}
 
 	local BOSSES = {
@@ -69,6 +76,11 @@ do
 		}},
 		{boss = "balar", items = {
 			{"I03L", 100}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I03P", 25}, {"I03Y", 10}, {"I029", 100}, {"I029", 50},
+		}},
+		{boss = "grif", items = {
+			{"I543", 100}, {"I543", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100},
+			{"I512", 20}, {"I514", 20}, {"I518", 20}, {"I520", 10}, {"I521", 10}, {"I522", 8},
+			{"I029", 100}, {"I029", 100}, {"I029", 50},
 		}},
 	}
 
@@ -229,7 +241,7 @@ do
 		local x, y = GetUnitX(u), GetUnitY(u)
 		for i = 1, #Drops.bosses do
 			local row = Drops.bosses[i]
-			if row.def.unit == u then
+			if row.def ~= nil and row.def.unit == u then
 				local items = Drops.spawn(Drops.roll(row.entries, row.pick, Drops.random), x, y, u)
 				announce(row.def.name or GetUnitName(u), items)
 				return
@@ -244,35 +256,40 @@ do
 		end
 	end
 
+	-- Returns the problems and the set of rows that have one; the other rows stay usable.
 	function Drops.verify(creeps, bosses, exists)
-		local problems = {}
-		local function entries(name, list)
-			for i = 1, #list do
-				local entry = list[i]
+		local problems, broken = {}, {}
+		local function report(row, text)
+			problems[#problems + 1] = text
+			broken[row] = true
+		end
+		local function entries(row, name)
+			for i = 1, #row.entries do
+				local entry = row.entries[i]
 				if entry.make then
 					if makers[entry.make] == nil then
-						problems[#problems + 1] = name .. ": no maker " .. entry.make
+						report(row, name .. ": no maker " .. entry.make)
 					end
 				elseif not exists.item(entry.code) then
-					problems[#problems + 1] = name .. ": " .. entry.code .. " is not an item type"
+					report(row, name .. ": " .. entry.code .. " is not an item type")
 				end
 			end
 		end
 		for i = 1, #creeps do
 			local name = "Drops: " .. creeps[i].zone .. " " .. creeps[i].unit
 			if not exists.unit(creeps[i].unit) then
-				problems[#problems + 1] = name .. ": not a unit type"
+				report(creeps[i], name .. ": not a unit type")
 			end
-			entries(name, creeps[i].entries)
+			entries(creeps[i], name)
 		end
 		for i = 1, #bosses do
 			local name = "Drops: boss " .. bosses[i].boss
 			if not exists.boss(bosses[i].boss) then
-				problems[#problems + 1] = name .. ": no Boss.define with this id"
+				report(bosses[i], name .. ": no Boss.define with this id")
 			end
-			entries(name, bosses[i].entries)
+			entries(bosses[i], name)
 		end
-		return problems
+		return problems, broken
 	end
 
 	local function memo(probe)
@@ -287,7 +304,7 @@ do
 
 	function Drops.init()
 		local x, y = GetRectCenterX(gg_rct________________110), GetRectCenterY(gg_rct________________110)
-		local problems = Drops.verify(Drops.creeps, Drops.bosses, {
+		local problems, broken = Drops.verify(Drops.creeps, Drops.bosses, {
 			item = memo(function(code)
 				local item = CreateItem(FourCC(code), x, y)
 				if item == nil then
@@ -308,16 +325,20 @@ do
 				return Boss.get(id) ~= nil
 			end,
 		})
-		if #problems > 0 then
-			error(table.concat(problems, "; "))
-		end
 		for i = 1, #Drops.creeps do
-			creepByType[Drops.creeps[i].typeId] = Drops.creeps[i]
+			local row = Drops.creeps[i]
+			row.live = not broken[row]
+			creepByType[row.typeId] = row.live and row or nil
 		end
 		for i = 1, #Drops.bosses do
-			Drops.bosses[i].def = Boss.get(Drops.bosses[i].boss)
+			local row = Drops.bosses[i]
+			row.live = not broken[row]
+			row.def = row.live and Boss.get(row.boss) or nil
 		end
 		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
+		if #problems > 0 then
+			error("rows skipped: " .. table.concat(problems, "; "))
+		end
 	end
 end
 

@@ -1,0 +1,230 @@
+local root = arg[1]
+
+function FourCC(s) return s end
+udg_Quest_Index, udg_Quest_Part = {}, {}
+
+local function check(ok, message)
+	if not ok then
+		error(message, 2)
+	end
+end
+
+local function unescape(value)
+	if value:sub(1, 1) ~= "\"" then
+		return tonumber(value)
+	end
+	return (value:sub(2, -2):gsub("\\(.)", {["\\"] = "\\", ["\""] = "\""}))
+end
+
+-- One op per line, as tools/objops files are written.
+local function readOps(name)
+	local objects, order = {}, {}
+	for line in io.lines(root .. "/tools/objops/" .. name) do
+		local obj, base, like = line:match('^{"op": "new", "obj": "(%w+)", "base": "(%w+)", "like": "(%w+)"}')
+		if obj then
+			check(objects[obj] == nil, name .. ": " .. obj .. " created twice")
+			objects[obj] = {base = base, like = like, fields = {}}
+			order[#order + 1] = obj
+		end
+		local sobj, field, level, value = line:match('^{"op": "set", "obj": "(%w+)", "field": "(%w+)", "level": (%d+), "value": (.-)}?,?$')
+		if sobj then
+			value = value:gsub("}$", ""):gsub(", \"type\": \"%w+\"$", "")
+			local o = objects[sobj]
+			check(o ~= nil, name .. ": set on " .. sobj .. " before its new op")
+			o.fields[field .. ":" .. level] = unescape(value)
+		end
+	end
+	return objects, order
+end
+
+local items, itemOrder = readOps("deadly_way_items_w3t.json")
+local abilities = readOps("deadly_way_items_w3a.json")
+local buffs = readOps("deadly_way_items_w3h.json")
+check(#itemOrder == 30, "30 new items, got " .. #itemOrder)
+
+local function field(o, f, level) return o.fields[f .. ":" .. (level or 0)] end
+local EXISTING = {I01K = true, I01I = true, I01J = true, I029 = true}
+local function isItem(code) return items[code] ~= nil or EXISTING[code] end
+
+local statRows = {}
+Stats = {addSource = function() end, define = function(code, row) statRows[code] = row end}
+dofile(root .. "/src/systems/drops.lua")
+dofile(root .. "/src/systems/item_sets.lua")
+dofile(root .. "/src/systems/craft.lua")
+dofile(root .. "/src/systems/item_stats.lua")
+dofile(root .. "/src/systems/unique_items.lua")
+dofile(root .. "/src/systems/save_load/save_load.lua")
+
+for _, code in ipairs(itemOrder) do
+	local o = items[code]
+	local name = field(o, "unam")
+	check(type(name) == "string" and type(field(o, "ides")) == "string" and type(field(o, "igol")) == "number", code .. " has a name, a text and a price")
+	if field(o, "ihtp") ~= nil and name:find("level%)") then
+		local level = tonumber(name:match("%((%d+)%a%a level%)"))
+		if not name:find("Recipe", 1, true) then
+			check(field(o, "ihtp") == level, code .. " required level " .. tostring(field(o, "ihtp")) .. " differs from its name")
+		end
+	end
+	check(field(o, "unam") == field(o, "utip") and field(o, "ides") == field(o, "utub"), code .. " tooltip copies")
+end
+
+-- Save codes: every new item appended once, in creation order, right after the tier-2 books.
+local saved = SaveLoad.ITEM_TYPES
+local at = nil
+for i, code in ipairs(saved) do
+	if code == "I2B2" then at = i end
+end
+check(at == 135, "I2B2 keeps save number 135")
+for i, code in ipairs(itemOrder) do
+	check(saved[at + i] == code, "save number " .. (at + i) .. " is " .. tostring(saved[at + i]) .. ", expected " .. code)
+end
+check(#saved == at + #itemOrder, "nothing else appended")
+
+-- Drops: the zone's creeps and Grif.
+local zoneRows = {}
+for _, r in ipairs(Drops.creeps) do
+	if r.zone == "The Deadly Way" then
+		zoneRows[r.unit] = r
+	end
+end
+for _, unit in ipairs({"n5C1", "n5C4", "n5C5", "n5C6", "n5C7"}) do
+	local r = zoneRows[unit]
+	check(r ~= nil and r.pick == "one", unit .. " has a creep row")
+	local cascade = 0
+	for _, e in ipairs(r.entries) do
+		check(isItem(e.code), unit .. ": " .. e.code .. " is not created")
+		if e.independent then
+			check(e.code == "I540" or e.code == "I541" or e.code == "I542", unit .. ": only materials roll on their own")
+		else
+			check(field(items[e.code], "ihtp") >= 45, unit .. ": equipment is of the zone")
+			cascade = cascade + e.chance
+		end
+	end
+	check(cascade > 0 and cascade <= 3, unit .. ": equipment cascade adds up to " .. cascade .. " %")
+	check(r.entries[1].code == "I540", unit .. ": every creep of the zone rolls Grave Dust first")
+end
+check(zoneRows.n5C2 == nil and zoneRows.n5C3 == nil, "Bone Pile and Risen Bonewalker are helpers without drops")
+check(#zoneRows.n5C7.entries == 5 and zoneRows.n5C7.entries[2].code == "I540", "the elite Abomination rolls Grave Dust twice")
+
+local grif
+for _, r in ipairs(Drops.bosses) do
+	if r.boss == "grif" then grif = r end
+end
+check(grif ~= nil and grif.pick == "each", "Grif boss row rolls every entry")
+local count = {}
+for _, e in ipairs(grif.entries) do
+	check(isItem(e.code), "grif: " .. e.code .. " is not created")
+	count[e.code] = (count[e.code] or 0) + 1
+end
+check(count.I543 == 2 and count.I540 == 5 and count.I029 == 3, "Grif materials and coins")
+for _, code in ipairs({"I520", "I521", "I522"}) do
+	check(count[code] == 1, "Grif drops unique " .. code)
+end
+
+-- Item sets: rows, tooltip objects and set-only bonuses.
+local itemAbilities = {}
+for _, code in ipairs(itemOrder) do
+	for id in (field(items[code], "iabi") or ""):gmatch("%w+") do
+		itemAbilities[id] = true
+	end
+end
+local zoneSets = {["Gravewatch Bulwark"] = true, ["Mourning Weave"] = true, ["Ghoulhide"] = true}
+local found = 0
+for _, row in ipairs(ItemSets.ROWS) do
+	if zoneSets[row.name] then
+		found = found + 1
+		local book = abilities[row.tooltip]
+		check(book ~= nil and field(book, "anam") == "The " .. row.name .. " Set", row.name .. " tooltip spellbook")
+		for level = 1, 3 do
+			local auraId = field(book, "spb1", level)
+			local aura = abilities[auraId]
+			check(aura ~= nil and field(aura, "abuf", 1) == row.buffs[level], row.name .. " level " .. level .. " aura shows its buff")
+			check(buffs[row.buffs[level]] ~= nil and field(buffs[row.buffs[level]], "fnsf") == tostring(level), row.name .. " buff " .. level)
+		end
+		for _, code in ipairs(row.items) do
+			check(items[code] ~= nil and field(items[code], "ihtp") == 50, row.name .. ": " .. code .. " is a level 50 piece")
+			check(field(items[code], "ides"):find("Set: " .. row.name, 1, true), code .. " names its set")
+		end
+		for _, tier in pairs(row.tiers) do
+			for _, id in ipairs(type(tier) == "table" and tier or {tier}) do
+				check(abilities[id] ~= nil, row.name .. ": tier ability " .. id .. " is not created")
+				check(not itemAbilities[id], row.name .. ": " .. id .. " is also on an item")
+			end
+		end
+	end
+end
+check(found == 3, "three Deadly Way sets")
+
+-- Attack bonus abilities must be listed for Stats.attackBonus.
+local statsSource = io.open(root .. "/src/core/stats.lua"):read("a")
+for id, o in pairs(abilities) do
+	if o.base == "AItc" then
+		check(statsSource:find('"' .. id .. '"', 1, true), id .. " is an attack bonus and must be in the Stats attack list")
+	end
+end
+
+-- Recipes: each recipe item crafts the item its name promises, from created materials.
+local byName = {}
+for _, code in ipairs(itemOrder) do
+	local plain = field(items[code], "unam"):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+	byName[plain] = code
+end
+for _, recipeCode in ipairs({"I550", "I551", "I552"}) do
+	local promised = field(items[recipeCode], "unam"):match("%[Recipe%]|r (.+)$")
+	local result = byName[promised]
+	check(result ~= nil, recipeCode .. " promises an unknown item " .. tostring(promised))
+	local recipe
+	for _, r in ipairs(Craft.recipes) do
+		if r.code == result then recipe = r end
+	end
+	check(recipe ~= nil and recipe.needs[1].code == recipeCode and recipe.needs[1].count == 1, result .. " is crafted with " .. recipeCode)
+	for _, need in ipairs(recipe.needs) do
+		check(isItem(need.code), result .. ": ingredient " .. need.code .. " is not created")
+	end
+end
+
+-- Spell and heal power rows and unique codes point at created items.
+for code, row in pairs(statRows) do
+	if code:sub(1, 2) == "I5" then
+		check(items[code] ~= nil, "Stats row for missing item " .. code)
+		local text = field(items[code], "ides")
+		if row.spellPower then
+			check(text:find("+" .. math.floor(row.spellPower * 100 + 0.5) .. "%|r Spell power", 1, true), code .. " tooltip shows its spell power")
+		end
+		if row.healPower then
+			check(text:find("+" .. math.floor(row.healPower * 100 + 0.5) .. "%|r Heal power", 1, true), code .. " tooltip shows its heal power")
+		end
+	end
+end
+for _, key in ipairs({"HEARTWOOD", "GROVE_RING", "ROOTRENDER"}) do
+	local o = items[UniqueItems[key]]
+	check(o ~= nil and field(o, "ihtp") == 55 and field(o, "ides"):find("Unique", 1, true), key .. " is a level 55 unique item")
+end
+
+-- Quest rows.
+dofile(root .. "/src/quests/quest_kit.lua")
+dofile(root .. "/src/quests/frozen_valley.lua")
+dofile(root .. "/src/quests/deadly_way.lua")
+local ids = {"dw_road", "dw_bones", "dw_choir", "dw_grif", "dw_skeletons", "dw_sap", "dw_carrion", "dw_dust"}
+for _, id in ipairs(ids) do
+	local q = QuestKit.get(id)
+	check(q ~= nil and q.minLevel == 45 and q.level == 55, id .. ": window 45-55")
+	for _, text in ipairs({q.startText, q.endText}) do
+		local plain = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+		check(#plain <= 280, id .. ": a line is " .. #plain .. " characters")
+		check(not plain:find("%-%-") and not plain:find(" %- "), id .. ": no dashes")
+	end
+	for _, entry in ipairs(q.rewardItems or {}) do
+		check(items[entry.code] ~= nil, id .. ": reward " .. entry.code .. " is not created")
+	end
+	if q.collectRow then
+		check(items[q.collectRow.code] ~= nil, id .. ": collect item " .. q.collectRow.code .. " is not created")
+	end
+end
+check(QuestKit.get("dw_road").visit == "dw_halvar" and QuestKit.get("dw_road").giverDef.id == "frozen_valley", "the chain starts at the Frozen Valley giver")
+check(QuestKit.get("dw_sap").collectRow.chance == 35 and QuestKit.get("dw_sap").collectRow.count == 8, "Black Sap: 8 vials at 35 %")
+check(QuestKit.get("dw_dust").collectRow.from == nil and QuestKit.get("dw_dust").repeatable, "Grave Dust is collected from the inventory")
+local grifQuest = QuestKit.get("dw_grif")
+check(#grifQuest.rewardItems == 3 and grifQuest.exp == 28000 and grifQuest.kill[1] == "n5G0", "the boss quest")
+
+print("DEADLY_WAY_ITEMS_OK")

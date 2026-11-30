@@ -44,7 +44,7 @@ Stats = {addSource = function(f) statsSource = f end}
 
 dofile(root .. "/src/systems/item_sets.lua")
 ItemSets.init()
-assert(#disabled == 14, "tooltips disabled for every player: " .. #disabled)
+assert(#disabled == 20, "tooltips disabled for every player: " .. #disabled)
 assert(statsSource == ItemSets.addStats, "set stats registered as a Stats source")
 
 local function unit(owner, ...)

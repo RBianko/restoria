@@ -15,7 +15,15 @@ do
 			tiers = {[2] = {"A06Q"}}, stats = {[2] = {spellPower = 0.05}, [3] = {spellPower = 0.04, healPower = 0.04}}},
 		{name = "Packleader's", tooltip = "A06X", buffs = {"B01Z", "B020", "B021"}, items = {"I03T", "I03U", "I03V"},
 			tiers = {[2] = {"A06R", "A06S"}, [3] = {"A06T", "A06U"}}},
+		{name = "Gravewatch Bulwark", tooltip = "A5IR", buffs = {"B5I0", "B5I1", "B5I2"}, items = {"I510", "I511", "I512"},
+			tiers = {[2] = {"A5IG", "A5IH"}, [3] = {"A5II", "A5IJ", "A5IK"}}},
+		{name = "Mourning Weave", tooltip = "A5IS", buffs = {"B5I3", "B5I4", "B5I5"}, items = {"I513", "I514", "I515"},
+			tiers = {[3] = {"A5IL", "A5IM"}}, stats = {[2] = {spellPower = 0.05, healPower = 0.05}}},
+		{name = "Ghoulhide", tooltip = "A5IT", buffs = {"B5I6", "B5I7", "B5I8"}, items = {"I516", "I517", "I518"},
+			tiers = {[2] = {"A5IN", "A5IO"}, [3] = {"A5IP", "A5IQ"}}},
 	}
+
+	ItemSets.ROWS = SETS
 
 	local sets = {}
 	local bonuses = {}

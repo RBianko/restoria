@@ -18,6 +18,7 @@ Text marked "(unverified)" is inferred, not read from code.
 | `src/quests/q10_11_sovuhi.lua` | Quest 10 Sovuhi Energy (+Old), Quest 11 Sovuhi Rage (+Old) |
 | `src/quests/quest_kit.lua` | `QuestKit`: data-driven quests (no GUI arrays, no TRIGSTR), see "QuestKit" below |
 | `src/quests/frozen_valley.lua` | Frozen Valley quests [15]-[19] as `QuestKit` rows |
+| `src/quests/deadly_way.lua` | The Deadly Way quests [20]-[22] as `QuestKit` rows (givers found by type) |
 | `src/quests/secrets.lua` | SecretAdd |
 | `src/quests/azus_buff.lua` | Azus, AzusBuff |
 | `src/world/environment.lua` | RainInForest, PustoshWater, NecromsSpell, TeleporterAnimation, PetsStayNear, SaveLoad Horse, DundeonCircles |
@@ -140,7 +141,8 @@ items dropped at map center, marks stored in `udg_Q_Mark[N]` instead of `[udg_Qu
 
 New quests are rows, not copied GUI triggers. The legacy quests 1-11 stay on the GUI arrays above; QuestKit quests do not use `udg_Quest_*`, `Number_Total_Quest` or Quest onKill.
 
-- `QuestKit.giver{id, type, x, y}`: an existing preplaced unit, found in `QuestKit.init` (from `trigger_init.lua`, right after Quest onKill) as the unit of `type` nearest to `(x, y)` within 64. One in-range trigger (150) per giver; heroes only, not the `U002` pet.
+- `QuestKit.giver{id, type, x, y}`: an existing preplaced unit, found in `QuestKit.init` (from `trigger_init.lua`, right after Quest onKill) as the unit of `type` nearest to `(x, y)` within 64; without `x`/`y` it is the (first) unit of that type anywhere in the playable map (one NPC per type, used by The Deadly Way givers, whose placement belongs to another lane). One in-range trigger (150) per giver; heroes only, not the `U002` pet.
+- A giver that is not on the map does not break the others (2026-11-30): `QuestKit.init` registers every found giver and the death handler, marks every quest whose `visit` target is missing as `blocked` (never offered, no available mark; `QuestKit.blockUnreachable`), then raises one `Lua error:` naming the missing givers (their own quests simply never start). Test: `tests/quest_kit_init_test.lua`.
 - `QuestKit.define{id, plan, giver, name, tag, objective, icon, creep, <objective>, perPlayer, repeatable, level, minLevel, gold, exp, items, startText, endText, onComplete}`; the optional `onComplete(quest, hero)` runs at the end of every turn-in. Exactly one objective:
   - `kill = {types}, count`: `kill` may list several unit types; total = `count` (+ `udg_PlayersCount` at accept time when `perPlayer`). Credit is by exact unit type.
   - `visit = "<giver id>"` (another giver): while `ACTIVE`, any hero walking up to that giver turns the quest in there (no `DONE` step). That giver shows the ready mark while the visit is open. No `count`, no `perPlayer`.
@@ -153,7 +155,7 @@ New quests are rows, not copied GUI triggers. The legacy quests 1-11 stay on the
 - Same rules as the GUI quests: progress is global (one state per quest for all players); any death of a listed type counts while `ACTIVE`, the "You killed X/Y" line goes to the killer's allies (no line without a killer); on turn-in every PLAYING player 1..7 whose hero is in the window gets gold + XP wherever it is, others get "Your level is outside this quest's range, no reward.".
 - One mark per giver, recomputed from its quests: ready (`QuestYellow1.mdx`) > available (`QuestYellow0.mdx`) > in progress (`QuestYellow1_Portrait.mdx`) > none.
 - F9 entry per accept (`CreateQuest`, the previous one of the same quest destroyed), title `name [tag]`, description "Reward: Experience, Gold", objective item, then "Come back for your reward" when done.
-- API for tests: `QuestKit.get(id)` (the row with `state`, `kills`, `total`, `minLevel`, `collectRow`, `rewardItems`), `QuestKit.approach(giverId, hero)`, `QuestKit.onDeath(dying, killer)`, `QuestKit.giverUnit(id)`, `QuestKit.giverMark(id)`, `QuestKit.random` (replaceable), `QuestKit.rollItem`, `QuestKit.takePlan(slots, typeId, count)`, `QuestKit.unknownItems(probe)`. Plain-Lua test `tests/quest_kit_test.lua` (visit, collect, minLevel and items on fixture rows; no production row uses them yet, unverified in game).
+- API for tests: `QuestKit.get(id)` (the row with `state`, `kills`, `total`, `minLevel`, `collectRow`, `rewardItems`), `QuestKit.approach(giverId, hero)`, `QuestKit.onDeath(dying, killer)`, `QuestKit.giverUnit(id)`, `QuestKit.giverMark(id)`, `QuestKit.random` (replaceable), `QuestKit.rollItem`, `QuestKit.takePlan(slots, typeId, count)`, `QuestKit.unknownItems(probe)`. Plain-Lua test `tests/quest_kit_test.lua` (visit, collect, minLevel and items on fixture rows; production rows: The Deadly Way, below; unverified in game).
 
 ### Frozen Valley quests (`src/quests/frozen_valley.lua`)
 Giver: the preplaced stock `nwzd` (Dark Wizard) of Player 9 (index 8, the NPC owner) at (-18466.5, -8899.8), next to the town teleporter `gg_unit_h021_0324`; dialogue speaker "Dark Wizard". No map or object data change. Plan numbers [12]-[14] (Bandit Camps quests) do not exist in code, so rewards are scaled from the highest existing ones (Q9 1100 / 5500, Q10/Q11 650 / 2500). All rows: level 45 (window 25-45).
@@ -167,6 +169,22 @@ Giver: the preplaced stock `nwzd` (Dark Wizard) of Player 9 (index 8, the NPC ow
 | 19 | `fv_guardians` | Fallen Watch [Repeatable] | kill `ndmu` Fallen Guardian or `n01A` Frostbound Guardian | 6 + N | 1000 / 4500 |
 
 The boss quests are one-shot and available from the start (no chain, no trophy). Turning in `balar` ends the alpha: its `onComplete` shows the "Alpha test completed" message to everyone for 120 s (it was on the Q9 turn-in before Frozen Valley existed). Tests: `frozen_valley_quest_askara` (accept, kill, ready mark, reward, not restartable), `frozen_valley_quest_ghosts` (both types count, reward, retake), `frozen_valley_quest_balar_ends_alpha` (reward and the message) in `autotest/tests/frozen_valley.lua`.
+
+### The Deadly Way quests (`src/quests/deadly_way.lua`, 2026-11-30)
+Givers by type, no coordinates: `dw_halvar` Warden Halvar `h5H0`, `dw_maelin` Sister Maelin `h5M0` (unit types and placement by the game lane; until they exist `QuestKit.init` reports them and their quests stay off). All rows `minLevel = 45`, `level = 55`; N = `udg_PlayersCount` at accept time. Creep types `n5C1`-`n5C7` and Grif `n5G0` come from the game lane. Items roll once on turn-in (`items`), bound to the turning-in player.
+
+| Plan | id | Giver | Name [tag] | Objective | Count | Gold / XP | Item roll |
+|---|---|---|---|---|---|---|---|
+| 20a | `dw_road` | `frozen_valley` (Dark Wizard) | The Deadly Way [Part 1] | visit `dw_halvar` | 1 | 600 / 4000 | none |
+| 20b | `dw_bones` | `dw_halvar` | Restless Bones [Part 2] | kill `n5C2` Bone Pile | 6 + N | 1200 / 7000 | I502 Bonecarver 15 % |
+| 20c | `dw_choir` | `dw_halvar` | Silence the Choir [Part 3] | kill `n5C5` Necrotic Acolyte | 5 + N | 1300 / 7500 | I504 Rotwood Staff 15 % |
+| 20 | `dw_grif` | `dw_halvar` | The Fallen Tree [Raid] | kill `n5G0` Grif | 1 | 3000 / 28000 | I512 / I514 / I518 10 % each |
+| 21 | `dw_skeletons` | `dw_halvar` | Bones of the Way [Repeatable] | kill `n5C1` Bonewalker | 8 + N | 1200 / 6000 | none |
+| 20d | `dw_sap` | `dw_maelin` | Black Sap [Part 4] | collect 8 I544 Black Sap Vial, dropped by `n5C4`/`n5C7` at 35 % while active | 8 | 1500 / 8500 | I505 Wailing Censer 15 % |
+| 22 | `dw_carrion` | `dw_maelin` | Carrion Hunt [Repeatable] | kill `n5C4` Plague Ghoul or `n5C6` Wailing Banshee | 8 + N | 1400 / 7000 | none |
+| 22a | `dw_dust` | `dw_maelin` | Grave Dust [Repeatable] | collect 20 I540 Grave Dust (from the inventory) | 20 | 1000 / 5000 | none |
+
+`dw_road` sits after the three Frozen Valley boss rows of the Dark Wizard; a hero above 45 is outside their window, so it is offered at once. The "Alpha test completed" message stays on `balar` until the zone ships. Tests: `tests/deadly_way_items_test.lua` (rows, windows, text length, reward and collect items exist), autotests `dw_quest_road_visit`, `dw_quest_bones_reward_item`, `dw_quest_sap_collect`, `dw_quest_dust_repeatable` in `autotest/tests/deadly_way_items.lua` (written, not yet run in game).
 
 ## OpenGates, Secrets, Azus
 

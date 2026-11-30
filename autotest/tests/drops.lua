@@ -63,26 +63,34 @@ do
 		end)
 	end
 
+	local function checkRow(row)
+		for k, entry in ipairs(row.entries) do
+			local rolls = {}
+			for i = 1, k - 1 do
+				rolls[i] = 101
+			end
+			rolls[k] = 0
+			local got
+			DT_WithRolls(rolls, function()
+				got = killCreep(row.unit)
+			end)
+			AT_Equal(got, entry.code, row.zone .. " " .. row.unit .. " item " .. k)
+		end
+		local none
+		DT_WithRolls({}, function()
+			none = killCreep(row.unit)
+		end)
+		AT_Equal(none, "", row.unit .. " with every roll missing")
+		AT_Log("INFO " .. row.unit .. " drops " .. #row.entries .. " items", true)
+	end
+
 	AT_Test("drops_creep_rows", function()
 		for _, row in ipairs(Drops.creeps) do
-			for k, entry in ipairs(row.entries) do
-				local rolls = {}
-				for i = 1, k - 1 do
-					rolls[i] = 101
-				end
-				rolls[k] = 0
-				local got
-				DT_WithRolls(rolls, function()
-					got = killCreep(row.unit)
-				end)
-				AT_Equal(got, entry.code, row.zone .. " " .. row.unit .. " item " .. k)
+			if row.live then
+				checkRow(row)
+			else
+				AT_Log("INFO " .. row.unit .. " skipped: its row is off (missing object)", true)
 			end
-			local none
-			DT_WithRolls({}, function()
-				none = killCreep(row.unit)
-			end)
-			AT_Equal(none, "", row.unit .. " with every roll missing")
-			AT_Log("INFO " .. row.unit .. " drops " .. #row.entries .. " items", true)
 		end
 	end)
 

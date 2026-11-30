@@ -18,6 +18,7 @@ do
 	local attackBonusAbilities = {
 		"AItg", "AIth", "AIti", "AItj", "AItk", "AItl", "AItn", "AItc", "AItf", "AIt6", "AIt9", "AItx",
 		"A01V", "A02K", "A02V", "A02W", "A03J", "A03K", "A05K", "A05V", "A06C", "A06K", "A06R", "A079",
+		"A5I9", "A5IA", "A5IN",
 	}
 	local isAttackBonus = nil
 

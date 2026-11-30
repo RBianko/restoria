@@ -78,9 +78,11 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
   `independent = true` rolls on its own inside a "one" row and never ends the cascade (Frost Shard beside the equipment).
 - **Validation at load** (`Drops.compile`, errors stop the map script like `Craft`): rawcode shape, chance in (0, 100],
   unknown entry fields, a unit in two rows, duplicate zone names or boss ids, bad `pick`/`when`/make shape.
-  **At init** (`Drops.verify`, `SafeCall`, prints `Lua error:` and registers no drops): every item type exists
-  (`CreateItem` probe), every creep unit type exists (`CreateUnit` probe in the pet storage rect `_110`), every boss id
-  is a `Boss.define`, every `make` names a registered maker.
+  **At init** (`Drops.verify`, `SafeCall`): every item type exists (`CreateItem` probe), every creep unit type exists
+  (`CreateUnit` probe in the pet storage rect `_110`), every boss id is a `Boss.define`, every `make` names a registered
+  maker. Since 2026-11-30 (third zone) a problem switches off only its own row: `Drops.verify` returns the problems and the
+  set of broken rows, `Drops.init` installs every other row (`row.live = true`) and then raises one `Lua error:` listing
+  the skipped rows. So a zone whose creeps or boss come from another branch never costs the other zones their loot.
 - **Roll** (pure, `Drops.roll(entries, pick, random)`): an entry hits when `random() <= chance`; `random` is
   `Drops.random` = `GetRandomReal(0, 100)` in game (tests replace it). An entry whose `when` is false is skipped without a roll.
 - **Death**: hidden units drop nothing. A boss row matches only the unit currently bound to that boss
@@ -113,11 +115,19 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
 | | `ndmu` Fallen Guardian | I03I 12 independent; I039 1, I03A 1, I03D 0.5 |
 | | `n019` Frost Wraith | I03I 14 independent; I03R 0.75, I03U 0.75, I03B 0.5 |
 | | `n01A` Frostbound Guardian | I03I 16 independent; I03N 0.75, I03U 0.75, I039 0.5 |
+| The Deadly Way | `n5C1` Bonewalker | I540 12 independent; I502 1, I500 1, I506 0.5 |
+| | `n5C4` Plague Ghoul | I540 12, I541 10 independent; I516 0.75, I503 1, I506 0.5 |
+| | `n5C5` Necrotic Acolyte | I540 14 independent; I504 1, I505 1, I501 0.5 |
+| | `n5C6` Wailing Banshee | I540 14, I542 10 independent; I513 0.75, I504 0.5, I505 0.5 |
+| | `n5C7` Plague Abomination | I540 20, I540 20 independent; I510 1, I501 1, I500 0.5 |
 
-Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) have no drops yet.
+The Deadly Way creep types come from the game lane; the helpers `n5C2` Bone Pile and `n5C3` Risen Bonewalker have no row
+(`CreepRespawn.helper` forbids it). Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) have no drops yet.
 Boss rows (pick each; trophies only while their quest is not started): `systems/bosses.md`, "Loot and respawn". Frozen Valley
 bosses (items block, 2026-11-30): `askara` I03J 100, 3 x I03I 100, I03Q 25, I03W 12, I029 100 / 50; `cronk` I03K 100 / 50,
-3 x I03I 100, I03T 25, I03X 12, I029 100 / 50; `balar` I03L 100, 3 x I03I 100, I03P 25, I03Y 10, I029 100 / 50. Random-affix items, when they come, are a `Drops.maker` plus
+3 x I03I 100, I03T 25, I03X 12, I029 100 / 50; `balar` I03L 100, 3 x I03I 100, I03P 25, I03Y 10, I029 100 / 50. The Deadly Way
+boss (2026-11-30, `design/location_45.md`): `grif` 2 x I543 100, 5 x I540 100, I512 20, I514 20, I518 20, I520 10, I521 10,
+I522 8, I029 100 / 100 / 50 (Boss.define `grif` comes from the game lane). Random-affix items, when they come, are a `Drops.maker` plus
 `{make = ..., chance = ...}` entries in the same rows.
 
 Legacy (removed 2026-11-30) and its bugs, for the record: `IDSetup` set `udg_ID_Count = 8`, so `n006` and `n003` (rows 9-10) never
@@ -143,6 +153,9 @@ validated at load (one buff per piece count, an item in one set only, unique too
 | Frostbound `A06V` | I03N I03O I03P | A06M armor 3 + A06N HP 150 / A06O STR 10 + A06P HP/s 8 | B01T B01U B01V |
 | Askara's `A06W` | I03Q I03R I03S | A06Q MP 100 + spell power .05 / spell power .04 + heal power .04 | B01W B01X B01Y |
 | Packleader's `A06X` | I03T I03U I03V | A06R damage 15 + A06S AGI 10 / A06T AGI 8 + A06U attack speed 5 % | B01Z B020 B021 |
+| Gravewatch Bulwark `A5IR` | I510 I511 I512 | A5IG armor 3 + A5IH HP 200 / A5II STR 12 + A5IJ HP/s 6 + A5IK HP 100 | B5I0 B5I1 B5I2 |
+| Mourning Weave `A5IS` | I513 I514 I515 | spell power .05 + heal power .05 / A5IL INT 15 + A5IM MP/s 3 | B5I3 B5I4 B5I5 |
+| Ghoulhide `A5IT` | I516 I517 I518 | A5IN damage 20 + A5IO AGI 12 / A5IP attack speed 6 % + A5IQ AGI 10 | B5I6 B5I7 B5I8 |
 
 - **Pieces** = distinct item types of a set in the hero's 6 slots (`udg_HeroPlayer[pid]` only; duplicates, pets and other
   units do not count; the item being dropped is skipped). `ItemSets.pieces(unit, leaving)` returns `{[setName] = pieces}`.
@@ -165,7 +178,9 @@ validated at load (one buff per piece count, an item in one set only, unique too
 ### Adding a set (wc3-forge recipe)
 Create the objects bare in wc3-forge and fill every field with `objedit`, as in `ai_docs/tools.md` ("New items and abilities"); the
 Frozen Valley sets (2026-11-30) were made that way: the spellbook, auras and buffs copy every entry of A04Z / A052 / B01I and
-change name, spell list, buff and texts.
+change name, spell list, buff and texts. Without wc3-forge (The Deadly Way sets, 2026-11-30) the same objects come from an ops
+file: `objedit apply` with `{"op": "new", "obj": ..., "base": ..., "like": "<A06V | A06Y | B01T>"}` and `set` ops for name,
+`spb1` per level, `abuf`, `fube`, `fnsf` (`tools/objops/deadly_way_items_w3a.json`, `_w3h.json`).
 1. Bonus abilities: `objects_abilities_create_custom` from an item bonus base (`AItc` attack, `AIx4` attributes, `AId5`
    armor, `AIl1` life, `AIbm` mana) or reuse an existing one (A02V etc.); set the amount (`Iatt`, `Istr`/`Iagi`/`Iint`,
    `Idef`, `Ilif`, `Iman`) and the name/suffix. A new attack bonus ability must also be listed in `attackBonusAbilities` (`core/stats.lua`).
@@ -186,7 +201,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 - `codec.lua` (`SaveCodec.encode(values, owner)` / `SaveCodec.decode(code, owner)`): pure Lua. A list of non-negative integers becomes a code over a 56-char alphabet without look-alikes (`l I O 0 1`). Each number is variable length: lower-half digits end a number, upper-half digits continue it. Six check digits hold a 32-bit FNV-1a checksum of the payload seeded with the player name (all arithmetic masked to 32 bits), then every digit is shifted by an LCG keystream seeded from the name. Codes are grouped by 4 with `-`; spaces and `-` are ignored on input. Decoding never loops unbounded and rejects foreign characters, codes over 400 chars, wrong checksums and dangling continuation digits.
 - `save_load.lua` (`InitSaveLoad`, called from `main/trigger_init.lua`): `-save` / `-load <code>` for players 1–7.
 - Format version 2 (block 9), in order: `2`, hero number, hero level, hero total XP, gold, skill count `n`, `n` skill levels, then 6 hero slots and 3 pet bags × 7 slots; each slot is `0` (empty) or `item number, charges`. Hero and item numbers are positions in `HERO_TYPES` / `ITEM_TYPES`: append new entries at the end, never reorder. Bump `FORMAT_VERSION` when the layout changes.
-- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned: a tier-2 skill before its Tier-2 Book I, a base skill not bought). A tier-2 hero type must be appended to `HERO_TYPES` before its row goes live. Tier-2 heroes appended 2026-11-30 (numbers 16-19, permanent): `H00N` Rider, `H00U` Sorcerer, `H00V` Prophet, `H00M` Defender; tier-2 books `I2B1` / `I2B2` are the last `ITEM_TYPES` entries.
+- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned: a tier-2 skill before its Tier-2 Book I, a base skill not bought). A tier-2 hero type must be appended to `HERO_TYPES` before its row goes live. Tier-2 heroes appended 2026-11-30 (numbers 16-19, permanent): `H00N` Rider, `H00U` Sorcerer, `H00V` Prophet, `H00M` Defender; tier-2 books `I2B1` / `I2B2` (numbers 134-135) are followed by The Deadly Way items I500-I552 (numbers 136-165, 2026-11-30, in creation order; `SaveLoad.ITEM_TYPES` is exposed for the data test).
 - Save binds every saved item to the saving player (`Items.bind`, see Equipment) and writes the code to `RestoriaORPG\<name>  <hero> (<level>).txt` for that player only.
 - Load validates (`SaveLoad.parse(values, maxLevelOf)`, before anything is removed): level 1–125, gold ≤ 1,000,000, charges ≤ 1000, known hero/item numbers, exact length; `n` at most the hero's list (a shorter list, from before skills were appended, leaves the rest at defaults); every level at most the ability's level count; a base skill at level `k` needs hero level `1 + 2 (k - 1)` (gameplay constant level skip, no base skill overrides it) and the base levels together at most the hero level (one skill point per level). Failures print `Load failed: invalid code` / `invalid skill levels` / `code from another map version`. Level counts come from `ABILITY_IF_LEVELS`, measured once in `InitSaveLoad` on a dummy `h01T` (unlearned skills are on no unit).
 - Then it removes the player's units and the ground items bound to them, creates the hero at `LoadingAreaRed*` and levels it one level at a time (so level-up triggers fire) before restoring XP, restores skills (`Professions.grantSkills` for the granted ones at 1, then `Professions.applyLevels`: each saved level above 0 is added if missing and set, a 0 stays unlearned; `SelectHeroSkill` repeated for base skills, so unspent skill points stay right), creates the pet `U002` at hero level + 5 with 2 bags and orders it to follow, sets gold, drops the saved items, bound to the player, at the hero and pet spots, and calls `Items.refresh(hero)`.
@@ -223,21 +238,30 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 
   Pets and other units carry anything that passes the bound and level checks.
 - **Hero-only items**: `HERO_ONLY_ITEMS`, one entry: `I013` Amulet of Noaru for `H00G` Druid.
-- **Unique items** (validator 5, `UNIQUE_ITEMS`: I03W, I03X, I03Y): the player's hero holds at most one of them in its slots
+- **Unique items** (validator 5, `UNIQUE_ITEMS`: I03W, I03X, I03Y, I520, I521, I522): the player's hero holds at most one of them in its slots
   (a second copy of the same one included); the pet carries any. Effects live in `systems/unique_items.lua` (`UniqueItems`):
   Seal of the Demoness "Hush" (`Damage.onAfter`: non-attack damage above 0 by the hero holding I03W on a living enemy rolls
   `UniqueItems.random() <= 10`, silences the target for 2 s with a dummy `ANsi` like Askara, then 8 s cooldown per hero; pure
   `UniqueItems.hushRoll/hushReady`); Collar of the Hound "Call of the Pack" (item ability A06J, Feral Spirit: 2 `nwwg` for 30 s,
   90 s cooldown; `EVENT_PLAYER_UNIT_SUMMON` sets them to 1000 HP and 45 average damage when the summoner holds I03X);
   Frostrage "Frostbite" (stock `AIob` Orb of Frost on the item; `Items.onChanged` sets its bonus damage `Idam` to 0).
-  Tests: `tests/unique_items_test.lua`, `tests/items_test.lua`, `autotest/tests/fv_items.lua`.
+  Grif's uniques (The Deadly Way, 2026-11-30, numbers in `UniqueItems.SAP/BARKSKIN/SPLINTER`): Heartwood of Grif I520
+  "Living Sap" (`Heal.onApplied`: a scripted heal whose source is the hero holding I520 also heals 25 % of the healed amount
+  in 5 ticks over 5 s; the ticks heal with no source, so heal power does not apply twice and they never start another Living
+  Sap); Ring of the Withered Grove I521 "Barkskin" (`Damage.onAfter`: a hit that leaves the holder alive below 35 % max HP gives
+  +8 armor for 6 s (`UnitDeltas.timed`) and heals 15 % max HP in 6 ticks (`Heal.apply` from the hero), 60 s cooldown per hero;
+  pure `UniqueItems.barkskinReady`); Rootrender I522 "Splinter" (`Damage.onAfter`, attacks of the holder on enemies: every 5th
+  deals 60 + 1.0 x STR physical (`Damage.deal`) to every enemy within 250 of the target, target included, and roots the non-boss
+  ones for 1 s with prop window 0, counted per unit, restored to `GetUnitDefaultPropWindow`; pure `UniqueItems.splinterStep`,
+  `splinterDamage`, `UniqueItems.rooted(unit)` for tests).
+  Tests: `tests/unique_items_test.lua`, `tests/items_test.lua`, `autotest/tests/fv_items.lua`, `autotest/tests/deadly_way_items.lua`.
 - A new rule is a table row; a new validation is a function in `VALIDATORS` (order = list order).
 - Validators run only for units of user-controlled players: a respawned boss (Neutral Hostile, level 0) must keep the items `Boss` gives it (Noaru's `I013`/`I007`); the pickup still runs craft, gold and the change notifications.
 
 ## Spell / heal power (`item_stats.lua`, `core/stats.lua`, block 2)
 
 Item values are `Stats.define(itemCode, {spellPower = ..., healPower = ...})` rows in `item_stats.lua`
-(spell power: I00H .05, I000 .10, I031 .06, I02M .02, I03B .08, I03R .10, I03S .06, I03W .08; heal power: I00H .05, I02G .10, I00B .10, I03C .08). Set tiers add
+(spell power: I00H .05, I000 .10, I031 .06, I02M .02, I03B .08, I03R .10, I03S .06, I03W .08, I504 .09, I513 .05, I515 .08; heal power: I00H .05, I02G .10, I00B .10, I03C .08, I505 .09, I514 .09, I515 .05, I520 .10). Set tiers add
 theirs through `Stats.addSource(ItemSets.addStats)`; a source gets `(unit, totals, leaving)`.. A new item is one row;
 defining an item twice or an unknown stat errors at load.
 
@@ -300,6 +324,7 @@ The compiled list is `Craft.recipes`.
 | 12-18 | I02B, I02M, I02O, I02N, I027, I028, I026 | each: one unique component (I02Q..I02X, I02S) + I020 + resources |
 | 19 | I03E Signet of the Frozen Heart | I03M recipe, 8 I03I Frost Shard, 2 I020 |
 | 20-22 | I03S Askara's Pendant, I03V Packleader's Grips, I03O Frostbound Cuirass | recipe I03Z / I040 / I041 + boss material (I03J 1 / I03K 2 / I03L 1) + I03I 6 / 6 / 8 + Cloth 3 / Leather 4 / Steel 5 |
+| 23-25 | I511 Bulwark Plate, I515 Mourning Sigil, I517 Ghoulfang Grips | recipe I550 / I551 / I552 + material (I543 Rotted Heartwood 1 / I542 Ectoplasm 4 / I541 Ghoul Claw 4) + I540 Grave Dust 10 / 8 / 8 + Steel 6 / Cloth 4 / Leather 5 |
 
 ## Teleport (`teleport.lua`)
 
@@ -325,7 +350,8 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town po
   "healPower"))` (0 for anything but a player's hero, and for a nil source), capped at max life by the engine; dead targets
   are skipped. It prints a green `+N` of the actually healed amount (rounded; nothing when it rounds to 0) for all players
   and returns the healed amount. Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet potion I017,
-  Amatista life steal, Noaru bird +500. Boss resets, pet HP sync, regeneration and object-data potions do not print (owner
+  Amatista life steal, Noaru bird +500. `Heal.onApplied(handler)` runs `handler(source, target, healed)` (`SafeCall`) after every
+  heal that restored life (Living Sap of I520). Boss resets, pet HP sync, regeneration and object-data potions do not print (owner
   decision: no polling). The Bribe Heal Event (`heal_printer.lua`, 0.05 s loop, `udg_NextHeal*`, `gg_trg_Heal_Unit`) is gone.
   Tests: `tests/heal_test.lua`, `autotest/tests/heal.lua`.
 
@@ -432,4 +458,7 @@ Items are balanced with the Value Points system of the owner's design doc (budge
 bonus = 50 % of one item's VP). Armor is expensive: **15 VP per armor point**, and one item carries at most
 **item level / 5 + 2** armor (level 35: 9, level 40: 10). New items follow the rule; the level 15-25 items were brought to it
 in the items block C (2026-11-30, `frozen_valley.md`). Two-handed weapons (Charged level 3) get 1.8 x the budget (a one-hand
-weapon plus a shield's worth, minus the shield's defensive share): I042 level 25 198 VP, I043 level 35 275 VP.
+weapon plus a shield's worth, minus the shield's defensive share): I042 level 25 198 VP, I043 level 35 275 VP. Boss uniques sit
+at the budget of their level + 5 (Grif's level 55 uniques: 250, two-hand 450). `tests/deadly_way_items_test.py` recomputes the VP
+of every Deadly Way item from its abilities in `war3map.w3a` and its `item_stats.lua` row and checks the ± 10 % window, the armor
+cap and that the tooltip shows every number.

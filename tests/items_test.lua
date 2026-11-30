@@ -245,5 +245,6 @@ UnitRemoveItem(bigPet, axe)
 pickup(wearer, axe)
 assert(UnitHasItem(wearer, axe), "unique item accepted once the other one is gone")
 assert(Items.isUnique(FourCC("I03X")) and not Items.isUnique(FourCC("I00A")), "unique list")
+assert(Items.isUnique(FourCC("I520")) and Items.isUnique(FourCC("I521")) and Items.isUnique(FourCC("I522")), "Grif's uniques")
 
 print("ITEMS_OK")

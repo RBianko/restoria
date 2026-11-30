@@ -182,6 +182,8 @@ Every test but `grif_data` logs `INFO SKIP <name>` and passes while Grif is abse
 
 ## 4. Quests (`QuestKit`, `src/quests/deadly_way.lua`)
 
+Built 2026-11-30 (items lane, not yet checked in game): all eight rows below in `src/quests/deadly_way.lua` with the real ids (`DW1` = `n5C1`, `DW2` = `n5C4`, `DW3` = `n5C5`, `DW4` = `n5C6`, `DW5` = `n5C7`, `DW6` = `n5C2`, `DW8` = `n5G0`; Halvar `h5H0`, Maelin `h5M0`, found by type), item ids Bonecarver I502, Rotwood Staff I504, Wailing Censer I505, Black Sap Vial I544, Grave Dust I540, boss pieces I512 / I514 / I518. Table and tests: `systems/quests_and_world.md`.
+
 ### QuestKit extensions needed (small, data-driven, plain-Lua tested)
 - `minLevel`: lower bound of the accept window (default `level - 20`); used so a level 30 hero cannot start the chain. Rewards keep the same window.
 - `visit = "<giver id>"`: the objective is to walk up to that giver while the quest is ACTIVE; the turn-in happens there.
@@ -256,12 +258,58 @@ QuestKit.define{
 
 ## 5. Items (Claude Docs "Frozen Valley — черновик" format)
 
+### Built (items lane, 2026-11-30, not yet checked in game)
+Object data from ops files (`tools/objops/deadly_way_items_w3t.json`, `_w3a.json`, `_w3h.json`, applied in that order; `deadly_way_items_post_w3u.json` sets the Quartermaster `n5Q0` sell list and is applied only after the game lane's units are merged). Lua: `Drops` zone "The Deadly Way" and boss row `grif`, `ItemSets` rows, `Craft` rows 23-25, `item_stats.lua` rows, `UniqueItems` (Living Sap, Barkskin, Splinter), save `ITEM_TYPES` 136-165, `src/quests/deadly_way.lua` (section 4 rows). Details: `systems/game_systems.md`, `systems/quests_and_world.md`.
+
+| Id | Item | Lvl | Slot | Stats | Source |
+|---|---|---|---|---|---|
+| I500 | Gravewarden Helm | 45 | head | armor 6, STR 10, HP 200 | Bonewalker 1 %, Abomination 0.5 % |
+| I501 | Ossuary Greataxe | 45 | two-hand | attack 60, STR 20, AS 8 % | Acolyte 0.5 %, Abomination 1 % |
+| I502 | Bonecarver | 45 | one-hand | attack 35, STR 10, AS 4 % | Bonewalker 1 %, `dw_bones` 15 % |
+| I503 | Deadeye Longbow | 45 | left hand | attack 30, AGI 12, AS 5 % | Ghoul 1 % |
+| I504 | Rotwood Staff | 45 | one-hand | spell power 9 %, INT 12, MP 125 | Acolyte 1 %, Banshee 0.5 %, `dw_choir` 15 % |
+| I505 | Wailing Censer | 45 | left hand | heal power 9 %, INT 10, MP 150 | Acolyte 1 %, Banshee 0.5 %, `dw_sap` 15 % |
+| I506 | Shroudstep Boots | 45 | shoes | MS 10, INT 10, MP 150 | Bonewalker 0.5 %, Ghoul 0.5 % |
+| I510 | Bulwark Tower Shield | 50 | left hand | armor 7, HP 250, STR 7 | Abomination 1 % |
+| I511 | Bulwark Plate | 50 | chest | armor 6, HP 300, HP/s 5 | recipe I550 |
+| I512 | Bulwark Girdle | 50 | belt | STR 15, HP 350, armor 3 | Grif 20 %, `dw_grif` 10 % |
+| I513 | Mourning Cowl | 50 | head | INT 14, MP 250, spell power 5 % | Banshee 0.75 % |
+| I514 | Mourning Robe | 50 | chest | INT 15, HP 200, heal power 9 % | Grif 20 %, `dw_grif` 10 % |
+| I515 | Mourning Sigil | 50 | neck | spell power 8 %, heal power 5 %, MP/s 2, INT 10 | recipe I551 |
+| I516 | Ghoulhide Jerkin | 50 | chest | AGI 15, HP 250, AS 7 % | Ghoul 0.75 % |
+| I517 | Ghoulfang Grips | 50 | gloves | AGI 12, AS 9 %, attack 20 | recipe I552 |
+| I518 | Ghoulhide Boots | 50 | shoes | MS 10, AGI 15, HP 150 | Grif 20 %, `dw_grif` 10 % |
+| I520 | Heartwood of Grif (unique) | 55 | left hand | heal power 10 %, INT 15, HP 250; Living Sap | Grif 10 % |
+| I521 | Ring of the Withered Grove (unique) | 55 | ring | stats 10, HP 300, HP/s 8; Barkskin | Grif 10 % |
+| I522 | Rootrender, Grif's Splinter (unique) | 55 | two-hand | attack 80, STR 25, AS 10 %; Splinter | Grif 8 % |
+| I530 | Mourner's Shroud | 45 | cloak | STR 12, HP 350, armor 2 | Quartermaster 4000 |
+| I531 | Gravewatch Signet | 45 | ring | stats 6, MP 200, HP 150 | Quartermaster 4000 |
+| I532 | Ashen Gauntlets | 50 | gloves | STR 18, AS 12 % | Quartermaster 4500 |
+| I540 | Grave Dust (stacks, sells 60) | | material | | every creep 12-20 % (Abomination twice), Grif 5 x 100 % |
+| I541 / I542 | Ghoul Claw / Ectoplasm (stack) | | material | | Ghoul 10 % / Banshee 10 % |
+| I543 | Rotted Heartwood | | material | | Grif 2 x 100 % |
+| I544 | Black Sap Vial | | quest item | | `dw_sap` only, Ghoul / Abomination 35 % while active |
+| I550-I552 | [Recipe] Bulwark Plate / Mourning Sigil / Ghoulfang Grips | | recipe | | Quartermaster 2200 each |
+
+New abilities A5I0-A5IZ, A5J0-A5J2 (bonuses, set-only bonuses, 3 tooltip spellbooks, 9 tooltip auras), buffs B5I0-B5I8. The Quartermaster list (post file): I530, I531, I532, I550, I551, I552 and the elixirs I017, I018.
+
+Deviations from the draft below (items lane decisions, owner to confirm):
+1. **Shroudstep Boots** are caster boots (MS 10, INT 10, MP 150 = 200 VP) instead of MS 10 / AGI 10 / HP 150: the draft made them a near copy of Ghoulhide Boots, and a level 45 caster had no boots at all.
+2. **Barkskin** also heals 15 % of max HP over its 6 s (heal power applies): +8 armor alone is a weak answer to the burst that takes a hero below 35 % at level 55.
+3. **Splinter** hits every enemy within 250 of the target, the target included; the "root" keeps a unit from moving (prop window 0) but lets it attack, for 1 s; bosses are never rooted.
+4. **Living Sap** returns 25 % of the life actually healed (overheal gives nothing), in 5 ticks of 1 s; heals by other sources (potions, regeneration) do not count.
+5. Prices (`igol`): level 45 drops 3200 (two-hand 5600), level 50 set pieces 3500, uniques 5000; Grave Dust sells for 60, the other materials for 0.
+6. The givers are found by unit type (`h5H0`, `h5M0`), not by coordinates; a missing giver or creep type turns off only its own quests or drop row (QuestKit and `Drops` changes, see the systems docs).
+7. The "Alpha test completed" message stays on `balar` until the zone ships (open question 8).
+
 Rules: budget `10 + 4 x item level` VP, window ± 10 %; armor 15 VP per point, at most `level / 5 + 2` per item; set bonus per tier = 50 % of one item's VP. VP prices as used in the Frozen Valley draft: Attack 3, Str/Agi/Int 4, all Stats 10, HP 0.3, MP 0.4, HP/s 5, MP/s 15, attack speed 10 per %, move speed 10, spell power and heal power 10 per %, armor 15.
 - Level 45: budget 190, window 171-209, armor ≤ 11. Level 50: budget 210, window 189-231, armor ≤ 12.
 - **Two-hand weapons (D)**: a two-hand fills both hand slots (`EQUIPMENT_RULES`: no one-hand, no shield), so it gets 180 % of the budget: level 45 → 342, window 308-376.
 - **Uniques (D)**: the Frozen Valley uniques sit at about the budget of their level + 5 (Seal 37 → 180, Collar 41 → 204, Frostrage 45 → 228); Grif's uniques at level 55 → **250, window 225-275**; the unique two-hand 180 % → 450.
 
 ### Level 45, no set (7 items)
+Draft tables below as written before the build; the built list above wins where they differ.
+
 | Item | Slot | Role | Stats (VP) | Total |
 |---|---|---|---|---|
 | Gravewarden Helm | Head | tank | Armor 6 (90), Str 10 (40), HP 200 (60) | 190 |
