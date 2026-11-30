@@ -215,14 +215,13 @@ do
 		for level = 1, 3 do
 			withUlt("H00N", "A2R4", level, function(hero)
 				numbers(hero, "A2R4", level, ({90, 80, 70})[level], 120)
-				AT_Check(near(abilityReal(hero, "A2R4", "Oww1", level), 0, 0.001), "stock damage 0")
 				local duration = abilityReal(hero, "A2R4", "ahdu", level)
 				AT_Check(near(duration, 4 + level, 0.01), "spin " .. duration .. " s at " .. level)
 				local inside = dummy(AGGRO, 200)
 				local outside = dummy(AGGRO, 450)
 				local expected = SkillScaling.amount(hero, row, level)
 				local since = #events
-				castNow(hero, "A2R4", "whirlwind")
+				castNow(hero, "A2R4", "roar")
 				AT_Check(AT_WaitUntil(function() return Rider.whirling(hero) end, 2), "Whirlwind did not start")
 				local started = Clock.now()
 				if level == 1 then
@@ -231,10 +230,16 @@ do
 					AT_Check(IssuePointOrder(hero, "move", x0, y0 + 100), "move order refused while spinning")
 					AT_Wait(1.0)
 					local moved = math.abs(GetUnitY(hero) - y0)
-					AT_Log("INFO A2R4 moved " .. string.format("%.0f", moved) .. " while spinning, BOww " .. GetUnitAbilityLevel(hero, FourCC("BOww")))
+					AT_Log("INFO A2R4 moved " .. string.format("%.0f", moved) .. " while spinning")
 					AT_Check(moved > 50, "the Rider did not move while spinning")
+					local attackSince = #events
+					IssueTargetOrder(hero, "attack", inside)
+					AT_Check(AT_WaitUntil(function() return #hits(attackSince, hero, inside, true) >= 1 end, 3, 0.05), "the Rider did not attack while spinning")
+					IssueImmediateOrder(hero, "stop")
 					SetUnitInvulnerable(hero, false)
-					AT_Log("FACT Bladestorm AOww with Oww2 0: magic immune " .. tostring(IsUnitType(hero, UNIT_TYPE_MAGIC_IMMUNE)) .. ", an elemental 100 on the spinning hero lands " .. landed(outside, hero) .. ", a physical 100 " .. (function() local s = #events; Damage.deal(outside, hero, 100, Damage.PHYSICAL); local e = eventOn(s, outside, hero); return e and e.amount or -1 end)())
+					local elemental = landed(outside, hero)
+					AT_Log("INFO A2R4 spinning: magic immune " .. tostring(IsUnitType(hero, UNIT_TYPE_MAGIC_IMMUNE)) .. ", an elemental 100 lands " .. elemental)
+					AT_Check(not IsUnitType(hero, UNIT_TYPE_MAGIC_IMMUNE) and elemental > 0, "an elemental hit on the spinning Rider must land")
 					SetUnitInvulnerable(hero, true)
 				end
 				AT_Wait(duration - (Clock.now() - started) + 0.7)

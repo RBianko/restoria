@@ -14238,6 +14238,7 @@ do
 	local MOMENTUM = FourCC("A2R1")
 	local CLEAVE = FourCC("A2R3")
 	local cleaveFactor = nil
+	local WHIRL_EFFECT = "Abilities\\Spells\\NightElf\\Cyclone\\CycloneTarget.mdl"
 	local CRUSH_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
 	local states = {}
 	local whirls = {}
@@ -14340,7 +14341,7 @@ do
 		return whirls[unit] ~= nil
 	end
 
-	-- The stock spin deals nothing; the pulses are the damage and stop when the Rider dies.
+	-- No stock spin (Bladestorm makes the hero spell immune): an effect shows it, the pulses are the damage.
 	local function whirlwind(caster, _, level)
 		local row = SkillScaling.row("A2R4")
 		local ability = BlzGetUnitAbility(caster, row.id)
@@ -14348,11 +14349,13 @@ do
 		local pulses = Rider.whirlPulses(BlzGetAbilityRealLevelField(ability, ABILITY_RLF_DURATION_HERO, level - 1))
 		local old = whirls[caster]
 		if old ~= nil then
-			PauseTimer(old)
-			DestroyTimer(old)
+			PauseTimer(old.timer)
+			DestroyTimer(old.timer)
+			DestroyEffect(old.effect)
 		end
 		local t = CreateTimer()
-		whirls[caster] = t
+		local whirl = {timer = t, effect = AddSpecialEffectTarget(WHIRL_EFFECT, caster, "origin")}
+		whirls[caster] = whirl
 		local done = 0
 		TimerStart(t, Rider.WHIRL_STEP, true, function()
 			done = done + 1
@@ -14366,7 +14369,8 @@ do
 			if done >= pulses or not UnitAlive(caster) then
 				PauseTimer(t)
 				DestroyTimer(t)
-				if whirls[caster] == t then
+				DestroyEffect(whirl.effect)
+				if whirls[caster] == whirl then
 					whirls[caster] = nil
 				end
 			end

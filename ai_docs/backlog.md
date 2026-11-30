@@ -48,11 +48,9 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     `B8M1`; the Plague Nova cast (`DeathandDecayTarget`) and the plague cloud over its targets (`PlagueCloudtarget`); the
     Maelstrom ward (Thunder Cloud's fog model, not scaled to the 400 radius); the Meteor telegraph ring, the Infernal
     birth model timing against the 1.5 s landing, and the burning ground (`LargeBuildingFire1`); Deadeye's red aim line;
-    Whirlwind's spin animation while moving; the Final Crescendo buff (`Bbsk` copy, check no red berserk glow).
-  - Owner decision: Whirlwind keeps Bladestorm's stock spell immunity even with `Oww2` 0 (measured: magic immune, an
-    elemental hit fires no damage event at all, a physical one lands), so boss elemental hits do nothing to the Rider for
-    5-7 s every 70-90 s, and allied scripted buffs that check magic immunity skip him. Keep (it is the Blademaster's
-    ult) or move Whirlwind off `AOww` (e.g. an `ANcl` with a scripted spin animation).
+    Whirlwind's Cyclone effect on the Rider while he moves and attacks; the Final Crescendo buff (`Bbsk` copy, check no red berserk glow).
+  - ~~Whirlwind on Bladestorm `AOww` made the Rider magic immune~~ (orchestrator decision: rebased onto `ANcl`; the
+    spin is a Cyclone target effect on the Rider, check it on screen).
   - The unlock tech `R2U0` is per player: a player holding two tier-2 heroes at once would share one lock state (not
     possible in normal play).
 - Tier-2 batch A (2026-11-30, branch `tier2-batch-a`: Fallen, Paladin, Overlord, Warcrafter, The Seer), open:

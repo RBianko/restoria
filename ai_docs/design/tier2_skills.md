@@ -80,8 +80,9 @@ The ultimates of Overlord, Warcrafter, The Seer, Rider, Sorcerer, Herald, Sniper
 - Requiem fears non-boss **creeps**: enemy heroes are skipped too, as Wail does.
 - Deadeye is a channel (moving cancels the aim, the cooldown is spent) and its shot is elemental damage, the kind that
   ignores armor (a magic-immune target takes nothing).
-- Whirlwind: the stock Bladestorm with damage 0 and magic damage reduction 0; the pulses read STR at each pulse. The Rider
-  stays spell immune during the spin (stock Bladestorm; elemental hits do not reach him): owner decision in `backlog.md`.
+- Whirlwind is not the Bladestorm `AOww` base of 0.2: Bladestorm made the Rider magic immune (boss elemental hits
+  would miss him). It is an `ANcl` with a Cyclone effect on the Rider, who moves and attacks during the 5-7 s; the pulses
+  read STR at each pulse.
 - Plague Nova's death heal goes through `Heal.apply` (heal power adds to the 5 %); one heal per plagued death.
 - War Drums buffs every allied unit within 900 (pets and summons too), not only heroes.
 - Meteor's stun is a creep Storm Bolt from a dummy at the Sorcerer (missile speed 5000), so it lands a moment after the hit.
