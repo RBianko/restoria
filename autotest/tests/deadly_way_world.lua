@@ -123,6 +123,40 @@ do
 		end
 	end)
 
+	AT_Test("dw_waygates", function()
+		local routes = {
+			{x = -6602.8, y = -3393.3, to = gg_rct_DW_tp2_out},
+			{x = -7945.3, y = 1316.2, to = gg_rct_DW_tp1_out},
+			{x = -9754.3, y = 2184.1, to = gg_rct_DW_tp4out},
+			{x = -10690.5, y = 3365.4, to = gg_rct_DW_tp3out},
+			{x = -16868.4, y = 3812.8, to = gg_rct_DW_tp6_out},
+			{x = -11160.3, y = 752.3, to = nil},
+		}
+		local gates = inRect(gg_rct_DeadlyWay, "h008")
+		local south = inRect(gg_rct_DeadlyWaySouth, "h008")
+		for i = 1, #south do
+			gates[#gates + 1] = south[i]
+		end
+		AT_Equal(#gates, #routes, "Way Gates in the zone")
+		for _, route in ipairs(routes) do
+			local gate = nil
+			for i = 1, #gates do
+				if near(gates[i], route.x, route.y, 16) then
+					gate = gates[i]
+				end
+			end
+			AT_Check(gate ~= nil, "no Way Gate at " .. route.x .. ", " .. route.y)
+			if route.to == nil then
+				AT_Check(not WaygateIsActive(gate), "the one-way end at " .. route.x .. " is active")
+				AT_Equal(GetPlayerId(GetOwningPlayer(gate)), PLAYER_NEUTRAL_PASSIVE, "one-way end owner")
+			else
+				AT_Check(WaygateIsActive(gate), "Way Gate at " .. route.x .. " is not active")
+				AT_Check(RectContainsCoords(route.to, WaygateGetDestinationX(gate), WaygateGetDestinationY(gate)),
+					"Way Gate at " .. route.x .. " leads elsewhere")
+			end
+		end
+	end)
+
 	AT_Test("dw_respawn_gravewatch", function()
 		local h = udg_HeroPlayer[1]
 		AT_Equal(Respawn.spawnRect(-15000, 3700), gg_rct_GravewatchRespawn, "spawn for a death in the zone")

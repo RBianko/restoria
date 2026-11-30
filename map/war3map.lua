@@ -3256,12 +3256,16 @@ gg_rct_Rect_063 = nil
 gg_rct_Rect_074 = nil
 gg_rct_TP_iceHills = nil
 gg_rct_Rect_076 = nil
-gg_rct_Rect_077 = nil
-gg_rct_Rect_078 = nil
-gg_rct_Rect_079 = nil
-gg_rct_Rect_080 = nil
-gg_rct_Rect_081 = nil
-gg_rct_Rect_082 = nil
+gg_rct_DW_tp2_in = nil
+gg_rct_DW_tp1_in = nil
+gg_rct_DW_tp3_in = nil
+gg_rct_DW_tp4_in = nil
+gg_rct_DW_tp6_out = nil
+gg_rct_DW_tp5_in = nil
+gg_rct_DW_tp1_out = nil
+gg_rct_DW_tp2_out = nil
+gg_rct_DW_tp3out = nil
+gg_rct_DW_tp4out = nil
 gg_rct_Rect_083 = nil
 gg_rct_CosparHome = nil
 gg_rct_AskaraHome = nil
@@ -10721,23 +10725,22 @@ function CreateNeutralPassive()
 	u = CreateUnit(p, FourCC("nmed"), -3600.7, -13085.0, 285.260)
 	SetUnitState(u, UNIT_STATE_MANA, 35)
 	u = CreateUnit(p, FourCC("h008"), -6602.8, -3393.3, 217.110)
-	WaygateSetDestination(u, GetRectCenterX(gg_rct_Rect_077), GetRectCenterY(gg_rct_Rect_077))
+	WaygateSetDestination(u, GetRectCenterX(gg_rct_DW_tp2_out), GetRectCenterY(gg_rct_DW_tp2_out))
 	WaygateActivate(u, true)
 	u = CreateUnit(p, FourCC("h008"), -9754.3, 2184.1, 294.520)
-	WaygateSetDestination(u, GetRectCenterX(gg_rct_Rect_080), GetRectCenterY(gg_rct_Rect_080))
+	WaygateSetDestination(u, GetRectCenterX(gg_rct_DW_tp4out), GetRectCenterY(gg_rct_DW_tp4out))
 	WaygateActivate(u, true)
 	u = CreateUnit(p, FourCC("h008"), -7945.3, 1316.2, 266.310)
-	WaygateSetDestination(u, GetRectCenterX(gg_rct_Rect_078), GetRectCenterY(gg_rct_Rect_078))
+	WaygateSetDestination(u, GetRectCenterX(gg_rct_DW_tp1_out), GetRectCenterY(gg_rct_DW_tp1_out))
 	WaygateActivate(u, true)
 	u = CreateUnit(p, FourCC("h008"), -10690.5, 3365.4, 195.080)
-	WaygateSetDestination(u, GetRectCenterX(gg_rct_Rect_079), GetRectCenterY(gg_rct_Rect_079))
+	WaygateSetDestination(u, GetRectCenterX(gg_rct_DW_tp3out), GetRectCenterY(gg_rct_DW_tp3out))
 	WaygateActivate(u, true)
 	u = CreateUnit(p, FourCC("h008"), -16868.4, 3812.8, 116.910)
-	WaygateSetDestination(u, GetRectCenterX(gg_rct_Rect_081), GetRectCenterY(gg_rct_Rect_081))
+	WaygateSetDestination(u, GetRectCenterX(gg_rct_DW_tp6_out), GetRectCenterY(gg_rct_DW_tp6_out))
 	WaygateActivate(u, true)
 	u = CreateUnit(p, FourCC("h008"), -11160.3, 752.3, 167.610)
-	WaygateSetDestination(u, GetRectCenterX(gg_rct_Rect_082), GetRectCenterY(gg_rct_Rect_082))
-	WaygateActivate(u, true)
+	WaygateActivate(u, false)
 	u = CreateUnit(p, FourCC("osw1"), -180.3, -1990.0, 132.690)
 	t = CreateTrigger()
 	TriggerRegisterUnitEvent(t, u, EVENT_UNIT_DEATH)
@@ -11082,22 +11085,26 @@ function CreateRegions()
 	gg_rct_Rect_076 = Rect(-21792.0, -20320.0, -10336.0, -7520.0)
 	we = AddWeatherEffect(gg_rct_Rect_076, FourCC("SNls"))
 	EnableWeatherEffect(we, true)
-	gg_rct_Rect_077 = Rect(-8096.0, 1024.0, -7872.0, 1248.0)
-	gg_rct_Rect_078 = Rect(-6976.0, -3488.0, -6752.0, -3296.0)
-	gg_rct_Rect_079 = Rect(-9824.0, 1824.0, -9600.0, 2048.0)
-	gg_rct_Rect_080 = Rect(-10976.0, 3168.0, -10784.0, 3360.0)
-	gg_rct_Rect_081 = Rect(-11424.0, 736.0, -11200.0, 960.0)
-	gg_rct_Rect_082 = Rect(-17056.0, 3936.0, -16864.0, 4096.0)
+	gg_rct_DW_tp2_in = Rect(-8192.0, 1184.0, -7776.0, 1344.0)
+	gg_rct_DW_tp1_in = Rect(-6784.0, -3488.0, -6400.0, -3232.0)
+	gg_rct_DW_tp3_in = Rect(-9920.0, 2080.0, -9568.0, 2304.0)
+	gg_rct_DW_tp4_in = Rect(-10848.0, 3200.0, -10464.0, 3520.0)
+	gg_rct_DW_tp6_out = Rect(-11456.0, 768.0, -11200.0, 1056.0)
+	gg_rct_DW_tp5_in = Rect(-17024.0, 3744.0, -16704.0, 3968.0)
+	gg_rct_DW_tp1_out = Rect(-7040.0, -3488.0, -6816.0, -3232.0)
+	gg_rct_DW_tp2_out = Rect(-8192.0, 896.0, -7776.0, 1120.0)
+	gg_rct_DW_tp3out = Rect(-9888.0, 1792.0, -9536.0, 2016.0)
+	gg_rct_DW_tp4out = Rect(-11136.0, 3040.0, -10912.0, 3296.0)
 	gg_rct_Rect_083 = Rect(-18944.0, -9472.0, -18816.0, -9344.0)
 	gg_rct_CosparHome = Rect(-12672.0, -6176.0, -12544.0, -6048.0)
 	gg_rct_AskaraHome = Rect(-13440.0, -11072.0, -13312.0, -10944.0)
 	gg_rct_CronkHome = Rect(-17936.0, -12976.0, -17808.0, -12848.0)
 	gg_rct_BalarHome = Rect(-18112.0, -15856.0, -17984.0, -15728.0)
-	gg_rct_TP_deadlyWay = Rect(-9600.0, 416.0, -9408.0, 576.0)
-	gg_rct_DeadlyWayTeleport = Rect(-7776.0, 336.0, -7648.0, 464.0)
-	gg_rct_DeadlyWay = Rect(-17920.0, -1280.0, -7168.0, 6272.0)
-	gg_rct_DeadlyWaySouth = Rect(-10496.0, -3712.0, -7168.0, -1280.0)
-	gg_rct_GravewatchRespawn = Rect(-9888.0, 384.0, -9696.0, 576.0)
+	gg_rct_TP_deadlyWay = Rect(-9120.0, 288.0, -8544.0, 576.0)
+	gg_rct_DeadlyWayTeleport = Rect(-7584.0, 192.0, -7488.0, 384.0)
+	gg_rct_DeadlyWay = Rect(-17920.0, -1024.0, -7168.0, 6272.0)
+	gg_rct_DeadlyWaySouth = Rect(-10496.0, -3712.0, -6336.0, -992.0)
+	gg_rct_GravewatchRespawn = Rect(-8928.0, 352.0, -8736.0, 544.0)
 	gg_rct_GrifHome = Rect(-15264.0, 2848.0, -15136.0, 2976.0)
 end
 -- Trigger: RainInForest
