@@ -488,7 +488,8 @@ Autotests `balance_skill_<code>_*` in `autotest/tests/tier2_rev2_ults.lua` plus 
   strips `B8E1` from enemies within r + 200. One Maelstrom per Seer (`Seer.maelstromOf`).
 - **Rider A2R4 Whirlwind** (`AOww` Bladestorm, order `whirlwind`, Oww1 damage 0, Oww2 magic damage reduction 0, aare 300,
   5 / 6 / 7 s, CD 90 / 80 / 70, mana 120): the stock spin (he can move) plus a 0.5 s timer: `ahdu x 2` pulses of
-  `50 + 0.45 x STR` / `56 + 0.5` / `62 + 0.55` physical on every enemy within 300; stops early on his death.
+  `50 + 0.45 x STR` / `56 + 0.5` / `62 + 0.55` physical on every enemy within 300; stops early on his death. The
+  Rider is magic immune during the spin despite Oww2 0 (`libs.md`).
 - **Sorcerer A2S5 Meteor** (`ANcl` point, order `blizzard`, range 900, aare 350, CD 90 / 80 / 70, mana 200): sets Fire at
   the cast; a ring of red effects (`BossFx.STYLES.red`, `BossGeo.ringPoints`) and the Infernal birth model mark the spot
   for 1.5 s; then enemies inside take `450 + 3.6 x INT` / `510 + 3.7` / `570 + 3.8` elemental and a 1.5 s stun (`DummyCast`

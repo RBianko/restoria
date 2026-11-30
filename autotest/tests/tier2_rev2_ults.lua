@@ -258,6 +258,7 @@ do
 			withUlt("H00U", "A2S5", level, function(hero)
 				numbers(hero, "A2S5", level, ({90, 80, 70})[level], 200)
 				AT_Check(near(abilityReal(hero, "A2S5", "aare", level), 350, 0.01), "radius at " .. level)
+				BlzSetUnitWeaponBooleanField(hero, UNIT_WEAPON_BF_ATTACKS_ENABLED, 0, false)
 				local a = dummy(AGGRO, 500, 0, {awake = true})
 				local leaver = dummy(AGGRO, 500, 150)
 				local out = dummy(AGGRO, 900, 0)
@@ -282,6 +283,8 @@ do
 				AT_Check(AT_WaitUntil(function() return IsUnitType(a, UNIT_TYPE_STUNNED) or GetUnitAbilityLevel(a, FourCC("BPSE")) > 0 end, 1.0, 0.05), "no stun")
 				AT_Check(near(abilityReal(hero, "A2S7", "ahdu", 1), 1.5, 0.01), "stun 1.5 s")
 				if level == 1 then
+					PauseUnit(a, true)
+					AT_Check(Zones.covering(a, "meteor_fire") ~= nil, "no burning ground under the enemy")
 					AT_Wait(Sorcerer.METEOR_BURN_TIME + 0.3)
 					local burns = hits(since, hero, a)
 					local burnTotal = sum(burns) - got[1].amount
