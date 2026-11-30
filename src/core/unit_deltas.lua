@@ -42,6 +42,20 @@ do
 				end
 			end,
 		},
+		attackCooldown = {
+			read = function(u) return BlzGetUnitAttackCooldown(u, 0) end,
+			write = function(u, value) BlzSetUnitAttackCooldown(u, value, 0) end,
+		},
+		-- Creeps only: on a hero the getter also counts the primary attribute bonus.
+		baseDamage = {
+			integer = true,
+			read = function(u) return BlzGetUnitBaseDamage(u, 0) end,
+			write = function(u, value) BlzSetUnitBaseDamage(u, value, 0) end,
+		},
+		moveSpeed = {
+			read = function(u) return GetUnitMoveSpeed(u) end,
+			write = function(u, value) SetUnitMoveSpeed(u, value) end,
+		},
 	}
 
 	local ledgers = {}
@@ -96,6 +110,12 @@ do
 	function UnitDeltas.total(unit, field)
 		local ledger = ledgerOf(unit, field, false)
 		return ledger ~= nil and ledger.total or 0
+	end
+
+	function UnitDeltas.base(unit, field)
+		local spec = FIELDS[field]
+		assert(spec ~= nil, "UnitDeltas: unknown field " .. tostring(field))
+		return spec.read(unit) - UnitDeltas.total(unit, field)
 	end
 
 	function UnitDeltas.timed(unit, field, amount, duration)

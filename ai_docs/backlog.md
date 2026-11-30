@@ -5,6 +5,8 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Open
 Every bug from the first pass is fixed (see below). The "Suspicious code" sections of `systems/*.md` were written before these fixes and also list minor leaks (locations, effects, groups) and smells that are still open; check them against the code before acting.
 
+- Branch `deadly-way-creeps` (2026-11-30: `DeadlyWayCreeps`, `UnitDeltas` fields `attackCooldown`/`baseDamage`/`moveSpeed`) is plain-tested only, unverified in game: its eight `dw_*` autotests are written but not run; the type table stays empty until the object pass.
+
 - ~~Boss mechanics (2026-11-30, branch `boss-mechanics`): the B5 toolkit and the Cospar/Askara redesign are unverified in game~~ (merged and verified in game 2026-11-30: every `cospar_*` / `askara_*` test and the five `fact_*` probes pass; `Boss.LANDED` stays 1.00, `BossFx.USE_IMAGES` stays false). Open, needs eyes on screen: whether the image circle renders (`fact_image_circle` only proves the handle), and how the effect models look (goblin mine, fuse spark, shade anchor, ring missiles, `SPLK` / `AFOD` beams); every path is a stock asset path.
 - ~~Branch `location-core` (2026-11-30: QuestKit `visit`/`collect`/`minLevel`/`items`, bounty bracket 41-60, `CreepRespawn.handOff`/`helper`, `GrifRules`) is plain-tested only, unverified in game~~ (merged, its six autotests pass in game 2026-11-30; `GrifRules` has no in-game use yet).
 - ~~Cronk and Balar (branch `boss-mechanics-2`) are unverified in game~~ (merged, every `cronk_*` / `balar_*` test passes in game 2026-11-30: the leap lands on the locked end with pathing back on, the hunt slow takes H001 250 to 150 and restores 250). Open:
