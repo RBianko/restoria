@@ -27,12 +27,12 @@ Short list from raid design practice (WoW/FFXIV encounters, WC3 boss maps), appl
 
 Theme: the lord of the bandit camps fights dirty: black-powder charges, crossbowmen on the ridges, his own Shockwave and war cries. The party learns to turn his tools against him.
 
-Keep: stock Shockwave (`ACsh`), Command Aura (`ACac`), Inner Fire (`ACif`), stats, leash, respawn. Drop: the 50 % Bandit + Burgal add phase (replaced by Ambush, which still stays within 2 waves × 2 adds).
+Keep: Command Aura (`ACac`), Inner Fire (`ACif`), stats, leash, respawn; Shockwave stays but is scripted with a precast (below; the stock `ACsh` is gone from the unit). Drop: the 50 % Bandit + Burgal add phase (replaced by Ambush, which still stays within 2 waves × 2 adds).
 
 Phase plan:
 | Phase | From | What changes |
 |---|---|---|
-| 1 | 100 % | Powder Charges every 22 s |
+| 1 | 100 % | Powder Charges every 22 s; Shockwave every 13 s, kept clear of the throws |
 | 2 | 60 % | Ambush wave 1 (2 crossbowmen) |
 | 3 | 30 % | Ambush wave 2; "Burn the camp": charges every 14 s, fuse 5 s |
 
@@ -53,6 +53,14 @@ Phase plan:
 - Answers: kill them (HP = 600 for one player, 1200 for three: share `assassinLife` of the one-player base like the Noaru bird), or flinch them: damage equal to 25 % of a shooter's max HP during its aim breaks the shot (beam snaps, "aim_broken"). Ranged damage dealers' job; the healer covers a missed shot.
 - `tuning`: `ambushDistance = 800`, `aimEvery = 9`, `aimTime = 4`, `aimShare = 0.40`, `flinchShare = 0.25`. Share: `BossShares.cospar.assassinLife = 600 / 15200` (base max HP).
 - Build: phases `ambush1` (`atLife = 0.60`) and `ambush2` (`0.30`, also sets `fight.late = true` for the charge cadence); `fight:spawn("nass", ...)`, HP by script, `fight:lightning`; per-shooter `fight:every(aimEvery)`; damage accounting in `Damage.onAfter` keyed by shooter. Events: `ambush`, `aim`, `aim_broken`, `aim_hit`.
+
+### Shockwave (as built 2026-11-30, branch `cospar-shockwave`)
+Owner: "I never saw him use it; give it a precast of a couple of seconds so players can step away." Cause: the stock `ACsh` (level 1: 75 damage, 800 long, cooldown 8 s, 100 mana of 1000) was cast by the creep AI about every 8.5 s against moving heroes (measured in game; never against paused ones), with no warning, a 0.3 s cast point and the small Wand of Neutralization missile as its art (`amat` of the map's `ACsh`), and 75 is 4-10 % of a level 35 hero, so it went unnoticed.
+- Seen: every 13 s (first at 14 s) Cospar stops, turns to a random hero within 800 that is not his target and freezes for 2 s while two red dotted lines mark a band 800 long and 250 wide from him towards that hero. Then he swings ("spell") and the stock Shockwave wave runs down the band at 1050/s.
+- Answer: step out of the band during the 2 s; the line is locked when it appears. Failure: 30 % of max HP (`waveShare`, between the hunt path 0.25 and the aimed bolt 0.40; the stock 75 was too small to be worth a dodge). Each hero is hit once.
+- Never with a volley: a wave that would still run within 1.5 s of the next throw waits until 1.5 s after it; a volley waits for a running wave; a dazed Cospar does not start one. In production the waves come 13-17 s apart.
+- `tuning`: `waveFirst = 14`, `waveEvery = 13`, `waveWarn = 2`, `waveLength = 800`, `waveWidth = 125` (half width), `waveSpeed = 1050`, `waveShare = 0.30`, `waveGap = 1.5`. Events: `shockwave`, `shockwave_fire`, `shockwave_hit`, `shockwave_end`.
+- Tests: `cospar_shockwave_data` (production numbers, no `ACsh`), `cospar_shockwave_cadence` (first at `waveFirst`, then `waveEvery`; 1.5 s after a volley that was due in its window), `cospar_shockwave_telegraph_hit` (2.00 s precast, first hit 2.31 s after the telegraph, heroes in the band hit once for 0.30 x 0.7 = 0.21 of max HP with one player, a hero moved 400 aside during the precast untouched, hold released), `cospar_shockwave_reset_clears` (leash reset and death during the precast: no edges, holds or fire left); plain `boss_kits_test.lua` (`Cospar.inBand`, `Cospar.waveDelay`, 250 s of the production schedule never overlap a throw).
 
 ### Tests (`autotest/tests/bosses.lua`, short tuning)
 - `cospar_charges_volley` (`chargeFirst = 0.5`, `chargeEvery = 30`, `chargeFuse = 2`): one hero, 2 charges, `charge_blast` × 2 after ~2 s, hero inside a circle loses ~45 % of its max HP, hero outside takes nothing.

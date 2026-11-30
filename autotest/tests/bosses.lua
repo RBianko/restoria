@@ -1762,7 +1762,7 @@ end
 
 do
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
-	local QUIET = {chargeFirst = 600.00, aimEvery = 600.00}
+	local QUIET = {chargeFirst = 600.00, aimEvery = 600.00, waveFirst = 600.00}
 	local SHOOTER = "nass"
 	local lastOnBoss = nil
 
@@ -1834,6 +1834,148 @@ do
 		AT_Check(lastOnBoss ~= nil and lastOnBoss > 0, "probe hit on Cospar not seen")
 		return lastOnBoss
 	end
+
+	local function lineUp(def)
+		local h, boss = BT_Hero(), def.unit
+		PauseUnit(boss, true)
+		local bx, by = GetUnitX(boss), GetUnitY(boss)
+		local dir = BossGeo.angleTo(bx, by, GetUnitX(h), GetUnitY(h))
+		local sx, sy = BossGeo.polar(bx, by, 500, dir)
+		local mx, my = BossGeo.polar(bx, by, 700, dir)
+		return h, BT_ExtraHero("H001", sx, sy, {vulnerable = true}), BT_ExtraHero("H001", mx, my, {vulnerable = true}), dir
+	end
+
+	local function firedBy(since, gen)
+		for _, e in ipairs(BT_EventsSince(since, "cospar", "shockwave_fire")) do
+			if e.gen == gen then
+				return true
+			end
+		end
+		return false
+	end
+
+	AT_Test("cospar_shockwave_data", function()
+		local def = cospar()
+		local t = def.tuning
+		AT_Equal(t.waveFirst, 14, "first Shockwave")
+		AT_Equal(t.waveEvery, 13, "Shockwave cadence")
+		AT_Equal(t.waveWarn, 2, "Shockwave precast")
+		AT_Equal(t.waveGap, 1.5, "Shockwave gap to a volley")
+		AT_Equal(t.waveLength, 800, "Shockwave length")
+		AT_Equal(t.waveWidth, 125, "Shockwave half width")
+		AT_Equal(t.waveShare, 0.30, "Shockwave share")
+		AT_Equal(GetUnitAbilityLevel(def.unit, FourCC("ACsh")), 0, "stock Shockwave on Cospar")
+	end)
+
+	AT_Test("cospar_shockwave_cadence", function()
+		cosparFight(function()
+			lineUp(cospar())
+			local since = #BT_Events
+			BT_DamageTo("cospar", 0.90)
+			local start = BT_WaitEvent(since, "cospar", "start", 1)
+			AT_Check(start ~= nil, "no fight start")
+			AT_Check(AT_WaitUntil(function() return #BT_EventsSince(since, "cospar", "shockwave") >= 2 end, 5, 0.05), "fewer than two Shockwaves in 5 s")
+			local waves = BT_EventsSince(since, "cospar", "shockwave")
+			local first, gap = waves[1].t - start.t, waves[2].t - waves[1].t
+			AT_Log("INFO cospar first Shockwave " .. string.format("%.2f", first) .. " s, next " .. string.format("%.2f", gap) .. " s")
+			AT_Check(math.abs(first - 0.5) < 0.2, "first Shockwave after " .. first .. " s, expected 0.5")
+			AT_Check(math.abs(gap - 2.5) < 0.2, "Shockwaves " .. gap .. " s apart, expected 2.5")
+		end, {waveFirst = 0.50, waveEvery = 2.50, waveWarn = 0.50})
+		cosparFight(function()
+			lineUp(cospar())
+			local since = #BT_Events
+			BT_DamageTo("cospar", 0.90)
+			local wave = BT_WaitEvent(since, "cospar", "shockwave", 5)
+			AT_Check(wave ~= nil, "no Shockwave around a volley")
+			local volley = BT_EventsSince(since, "cospar", "charge")[1]
+			AT_Check(volley ~= nil and volley.t < wave.t, "the volley did not come first")
+			local after = wave.t - volley.t
+			AT_Log("INFO cospar Shockwave " .. string.format("%.2f", after) .. " s after a volley")
+			AT_Check(math.abs(after - 1.5) < 0.25, "Shockwave " .. after .. " s after a volley, expected 1.5")
+		end, {waveFirst = 1.00, waveEvery = 30.00, waveWarn = 0.50, chargeFirst = 2.00, chargeEvery = 30.00, chargeFuse = 30.00})
+	end)
+
+	AT_Test("cospar_shockwave_telegraph_hit", function()
+		cosparFight(function(def)
+			local h, stay, mover, dir = lineUp(def)
+			local boss = def.unit
+			local marks = BossFx.live("mark")
+			local since, dealt = #BT_Events, #AT_Damage
+			BT_DamageTo("cospar", 0.90)
+			local wave = BT_WaitEvent(since, "cospar", "shockwave", 2)
+			AT_Check(wave ~= nil, "no Shockwave")
+			local d = wave.data
+			AT_Check(d.target == h or d.target == stay or d.target == mover, "Shockwave aimed at a stranger")
+			local angle = BossGeo.angleTo(d.x1, d.y1, d.x2, d.y2)
+			AT_Log("INFO cospar Shockwave line at " .. string.format("%.1f", angle) .. ", heroes placed at " .. string.format("%.1f", dir))
+			AT_Equal(BossFx.live("mark"), marks + 2, "telegraph edges")
+			AT_Check(BossFx.paused(boss), "Cospar not held during the precast")
+			-- Placement pushes units off exact spots, so the test puts them on the locked line by coordinates.
+			for _, p in ipairs({{h, 300, 0}, {stay, 500, 0}, {mover, 700, 400}}) do
+				local x, y = BossGeo.polar(d.x1, d.y1, p[2], angle)
+				x, y = BossGeo.polar(x, y, p[3], angle + 90)
+				SetUnitX(p[1], x)
+				SetUnitY(p[1], y)
+			end
+			for _, u in ipairs({h, stay, mover}) do
+				BT_Full(u)
+			end
+			local before = GetWidgetLife(stay)
+			local fire = BT_WaitEvent(since, "cospar", "shockwave_fire", 2.5)
+			AT_Check(fire ~= nil, "Shockwave did not fire")
+			local warn = fire.t - wave.t
+			AT_Log("INFO cospar Shockwave precast " .. string.format("%.2f", warn) .. " s")
+			AT_Check(math.abs(warn - 2.0) < 0.15, "precast " .. warn .. " s, expected 2")
+			AT_Equal(BossFx.live("mark"), marks, "telegraph left after the fire")
+			local done = BT_WaitEvent(since, "cospar", "shockwave_end", 1.5)
+			AT_Check(done ~= nil, "the wave did not end")
+			local first = BT_EventsSince(since, "cospar", "shockwave_hit")[1]
+			AT_Check(first ~= nil, "no Shockwave hit")
+			local lag = first.t - wave.t
+			AT_Log("INFO cospar Shockwave first hit " .. string.format("%.2f", lag) .. " s after the telegraph")
+			AT_Check(lag > 1.95 and lag < 2.8, "first hit " .. lag .. " s after the telegraph")
+			AT_Equal(#BT_DealtTo(dealt, h, boss), 1, "hits on the hero in front")
+			AT_Equal(#BT_DealtTo(dealt, stay, boss), 1, "hits on the hero who stayed on the line")
+			AT_Equal(#BT_DealtTo(dealt, mover, boss), 0, "hits on the hero who stepped off")
+			AT_Check(GetWidgetLife(mover) >= BlzGetUnitMaxHP(mover) - 1, "the hero who stepped off lost life")
+			BT_CheckShare(BT_LostShare(stay, before), 0.30, "Shockwave on the line")
+			AT_Equal(done.data.count, 2, "heroes hit by the wave")
+			AT_Check(not BossFx.paused(boss), "Cospar still held after the wave")
+		end, {waveFirst = 0.50, waveEvery = 30.00})
+	end)
+
+	AT_Test("cospar_shockwave_reset_clears", function()
+		local tuning = {waveFirst = 0.50, waveEvery = 30.00, waveWarn = 30.00}
+		cosparFight(function(def)
+			local boss = def.unit
+			local fx = BT_LiveFx()
+			local since = #BT_Events
+			BT_DamageTo("cospar", 0.90)
+			AT_Check(BT_WaitEvent(since, "cospar", "shockwave", 2) ~= nil, "no Shockwave")
+			AT_Check(BossFx.live("mark") > fx.mark and BossFx.paused(boss), "no telegraph or hold before the reset")
+			local gen = def.fight.gen
+			BT_AwaitLeashReset("cospar")
+			AT_Wait(0.5)
+			AT_Equal(BossFx.live("mark"), fx.mark, "telegraph left after reset")
+			AT_Equal(BossFx.live("hold"), fx.hold, "holds left after reset")
+			AT_Check(not BossFx.paused(boss), "Cospar held after reset")
+			AT_Check(not firedBy(since, gen), "the reset fight fired its Shockwave")
+		end, tuning)
+		cosparFight(function(def)
+			local fx = BT_LiveFx()
+			local since = #BT_Events
+			BT_DamageTo("cospar", 0.90)
+			AT_Check(BT_WaitEvent(since, "cospar", "shockwave", 2) ~= nil, "no Shockwave before the kill")
+			local gen = def.fight.gen
+			BT_Kill("cospar")
+			AT_Wait(0.5)
+			AT_Equal(BossFx.live("mark"), fx.mark, "telegraph left after death")
+			AT_Equal(BossFx.live("hold"), fx.hold, "holds left after death")
+			AT_Check(not firedBy(since, gen), "the dead fight fired its Shockwave")
+			Boss.respawn("cospar")
+			AT_Wait(0.5)
+		end, tuning)
+	end)
 
 	AT_Test("cospar_charges_volley", function()
 		cosparFight(function(def)

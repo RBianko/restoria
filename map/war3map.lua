@@ -2385,6 +2385,8 @@ do
 		end
 		return GetLocationZ(spot)
 	end
+	BossFx.groundZ = groundZ
+
 	local function styleOf(style)
 		return BossFx.STYLES[style] or BossFx.STYLES.red
 	end
@@ -20161,10 +20163,12 @@ do
 	local DAZE = "Abilities\\Spells\\Human\\Thunderclap\\ThunderclapTarget.mdl"
 	local EXPOSED = "Abilities\\Spells\\Undead\\UnholyFrenzy\\UnholyFrenzyTarget.mdl"
 	local DROP_IN = "Abilities\\Spells\\Orc\\MirrorImage\\MirrorImageCaster.mdl"
+	local WAVE = "Abilities\\Spells\\Orc\\Shockwave\\ShockwaveMissile.mdl"
 	local SHOOTER = "nass"
 	local AIM_BEAM = "AFOD"
 	local WAR_CRY = "|cffff4040Ко мне, ребята!|r"
 	local TICK = 0.10
+	local WAVE_STEP = 0.05
 	local FLASH = 2.00
 	local SPREAD_MIN, SPREAD_MAX = 300.00, 700.00
 	local RIDGE_ANGLE = 60.00
@@ -20196,6 +20200,14 @@ do
 			aimTime = 4.00,
 			aimShare = 0.40,
 			flinchShare = 0.25,
+			waveFirst = 14.00,
+			waveEvery = 13.00,
+			waveWarn = 2.00,
+			waveLength = 800.00,
+			waveWidth = 125.00,
+			waveSpeed = 1050.00,
+			waveShare = 0.30,
+			waveGap = 1.50,
 		},
 		phases = {
 			{id = "ambush1", atLife = 0.60, run = function(fight)
@@ -20385,17 +20397,125 @@ do
 		fight:emit("ambush")
 	end
 
+	function Cospar.inBand(px, py, ax, ay, bx, by, width)
+		local dx, dy = bx - ax, by - ay
+		local length = math.sqrt(dx * dx + dy * dy)
+		if length <= 0 then
+			return false
+		end
+		local along = ((px - ax) * dx + (py - ay) * dy) / length
+		local side = math.abs((px - ax) * dy - (py - ay) * dx) / length
+		return along >= 0 and along <= length and side <= width
+	end
+
+	-- A wave never runs while a volley is thrown: its precast and travel keep waveGap clear of every throw.
+	function Cospar.waveDelay(now, lastVolley, nextVolley, tuning)
+		local busy = tuning.waveWarn + tuning.waveLength / tuning.waveSpeed
+		if nextVolley and nextVolley - now < busy + tuning.waveGap then
+			return nextVolley + tuning.waveGap - now
+		end
+		if lastVolley and now - lastVolley < tuning.waveGap then
+			return lastVolley + tuning.waveGap - now
+		end
+		return 0.00
+	end
+
+	local function sweep(fight, ax, ay, angle, from, to, hit)
+		local tuning = fight.def.tuning
+		local fx, fy = BossGeo.polar(ax, ay, from, angle)
+		local tx, ty = BossGeo.polar(ax, ay, to, angle)
+		local fresh = {}
+		local found = Boss.heroesIn((fx + tx) / 2, (fy + ty) / 2, (to - from) / 2 + tuning.waveWidth)
+		for i = 1, #found do
+			local h = found[i]
+			if not hit[h] and Cospar.inBand(GetUnitX(h), GetUnitY(h), fx, fy, tx, ty, tuning.waveWidth) then
+				hit[h] = true
+				fresh[#fresh + 1] = h
+			end
+		end
+		return Boss.hit(fight, fresh, tuning.waveShare, "shockwave")
+	end
+
+	-- The line is locked when the telegraph appears, so a hero who steps off it during the precast is safe.
+	local function shockwave(fight, wait)
+		local boss = fight.def.unit
+		local tuning = fight.def.tuning
+		local target = Boss.pickHeroes(fight, {avoidTarget = true, range = tuning.waveLength})[1]
+		if target == nil then
+			return
+		end
+		fight.wave = true
+		local ax, ay = GetUnitX(boss), GetUnitY(boss)
+		local angle = BossGeo.angleTo(ax, ay, GetUnitX(target), GetUnitY(target))
+		local bx, by = BossGeo.polar(ax, ay, tuning.waveLength, angle)
+		IssueImmediateOrder(boss, "stop")
+		BlzSetUnitFacingEx(boss, angle)
+		local hold = fight:pause(boss)
+		local edges = {}
+		for _, side in ipairs({90.00, -90.00}) do
+			local sx, sy = BossGeo.polar(ax, ay, tuning.waveWidth, angle + side)
+			local ex, ey = BossGeo.polar(bx, by, tuning.waveWidth, angle + side)
+			edges[#edges + 1] = BossFx.line(fight, sx, sy, ex, ey, nil, "red")
+		end
+		fight:emit("shockwave", {target = target, x1 = ax, y1 = ay, x2 = bx, y2 = by})
+		wait(tuning.waveWarn)
+		for i = 1, #edges do
+			edges[i]:remove()
+		end
+		hold:remove()
+		SetUnitAnimation(boss, "spell")
+		fight:emit("shockwave_fire")
+		local missile = fight:effect(AddSpecialEffect(WAVE, ax, ay))
+		BlzSetSpecialEffectYaw(missile, math.rad(angle))
+		local travel = tuning.waveLength / tuning.waveSpeed
+		local hit, count, done, reach = {}, 0, 0.00, 0.00
+		repeat
+			wait(WAVE_STEP)
+			done = math.min(travel, done + WAVE_STEP)
+			local was = reach
+			reach = tuning.waveLength * done / travel
+			local mx, my = BossGeo.polar(ax, ay, reach, angle)
+			BlzSetSpecialEffectPosition(missile, mx, my, BossFx.groundZ(mx, my))
+			count = count + #sweep(fight, ax, ay, angle, was, reach, hit)
+		until done >= travel - 0.001
+		fight:destroy(missile)
+		fight.wave = false
+		fight:emit("shockwave_end", {count = count})
+	end
+
 	function Cospar.start(fight)
+		local tuning = fight.def.tuning
 		fight.charges, fight.aims, fight.shooters, fight.aimSeq = {}, {}, {}, 0
+		fight.nextVolley = Boss.now() + tuning.chargeFirst
 		fight:every(TICK, function()
 			tickCharges(fight)
 		end)
 		fight:run(function(wait)
 			wait(fight.def.tuning.chargeFirst)
 			while true do
+				while fight.wave do
+					wait(TICK)
+				end
 				Cospar.volley(fight)
-				local tuning = fight.def.tuning
-				wait(fight.late and tuning.chargeEveryLate or tuning.chargeEvery)
+				local t = fight.def.tuning
+				local every = fight.late and t.chargeEveryLate or t.chargeEvery
+				fight.lastVolley, fight.nextVolley = Boss.now(), Boss.now() + every
+				wait(every)
+			end
+		end)
+		fight:run(function(wait)
+			wait(fight.def.tuning.waveFirst)
+			while true do
+				while true do
+					local delay = Cospar.waveDelay(Boss.now(), fight.lastVolley, fight.nextVolley, fight.def.tuning)
+					if delay <= 0 and not BossFx.paused(fight.def.unit) then
+						break
+					end
+					wait(math.max(delay, TICK))
+				end
+				local started = Boss.now()
+				shockwave(fight, wait)
+				wait(math.max(TICK, fight.def.tuning.waveEvery - (Boss.now() - started)))
 			end
 		end)
 	end

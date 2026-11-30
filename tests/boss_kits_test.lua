@@ -8,6 +8,7 @@ Spells = {register = function() end}
 dofile(arg[1] .. "/src/core/boss_geo.lua")
 dofile(arg[1] .. "/src/bosses/cronk.lua")
 dofile(arg[1] .. "/src/bosses/balar.lua")
+dofile(arg[1] .. "/src/bosses/cospar.lua")
 
 local function check(condition, message)
 	if not condition then
@@ -78,5 +79,57 @@ check(Balar.shellText(1200, 1200) == "ЛЁД 100 %" and Balar.shellText(0, 1200)
 check(Balar.avalancheCount(0) == 0 and Balar.avalancheCount(1) == 1 and Balar.avalancheCount(4) == 1 and Balar.avalancheCount(5) == 2 and Balar.avalancheCount(7) == 2, "two circles from 5 heroes")
 check(Balar.avalancheEvery(balar, false) == 18 and Balar.avalancheEvery(balar, true) == 12, "avalanche cadence switches at 30 %")
 check(BossGeo.split(1000, 3) * 3 == 1000, "avalanche split")
+
+check(Cospar.inBand(400, 100, 0, 0, 800, 0, 125), "a hero 100 beside the line is on it")
+check(not Cospar.inBand(400, 150, 0, 0, 800, 0, 125), "a hero 150 beside the line is off it")
+check(not Cospar.inBand(-50, 0, 0, 0, 800, 0, 125), "behind Cospar is off the line")
+check(not Cospar.inBand(850, 0, 0, 0, 800, 0, 125), "past the end is off the line")
+check(Cospar.inBand(0, -125, 0, 0, 0, -800, 125) and not Cospar.inBand(0, 0, 0, 0, 0, 0, 125), "any direction; an empty segment hits nobody")
+
+local cospar = {chargeFirst = 8, chargeEvery = 22, waveFirst = 14, waveEvery = 13, waveWarn = 2, waveLength = 800, waveSpeed = 1050, waveGap = 1.5}
+local busy = cospar.waveWarn + cospar.waveLength / cospar.waveSpeed
+check(Cospar.waveDelay(14, 8, 30, cospar) == 0, "a wave between volleys starts at once")
+check(math.abs(Cospar.waveDelay(27, 8, 30, cospar) - 4.5) < 1e-9, "a wave due just before a volley waits until 1.5 s after it")
+check(math.abs(Cospar.waveDelay(30.5, 30, 52, cospar) - 1.0) < 1e-9, "a wave right after a volley waits out the gap")
+check(Cospar.waveDelay(1, nil, 8, cospar) == 0 and Cospar.waveDelay(1, nil, nil, cospar) == 0, "no volley known")
+
+local volleys = {}
+for t = cospar.chargeFirst, 300, cospar.chargeEvery do
+	volleys[#volleys + 1] = t
+end
+local function around(t)
+	local last, next = nil, nil
+	for _, v in ipairs(volleys) do
+		if v <= t then
+			last = v
+		elseif next == nil then
+			next = v
+		end
+	end
+	return last, next
+end
+local waves, t = {}, cospar.waveFirst
+while t < 250 do
+	while true do
+		local last, next = around(t)
+		local delay = Cospar.waveDelay(t, last, next, cospar)
+		if delay <= 0 then
+			break
+		end
+		t = t + math.max(delay, 0.1)
+	end
+	waves[#waves + 1] = t
+	t = t + cospar.waveEvery
+end
+for i, w in ipairs(waves) do
+	for _, v in ipairs(volleys) do
+		check(v < w - cospar.waveGap + 1e-9 or v >= w + busy + cospar.waveGap - 1e-9, "production wave at " .. w .. " overlaps the volley at " .. v)
+	end
+	if i > 1 then
+		local gap = w - waves[i - 1]
+		check(gap >= cospar.waveEvery - 1e-9 and gap <= cospar.waveEvery + busy + 2 * cospar.waveGap, "production waves " .. gap .. " s apart")
+	end
+end
+check(#waves >= 16, "production cadence: " .. #waves .. " waves in 250 s")
 
 print("BOSS_KITS_OK")

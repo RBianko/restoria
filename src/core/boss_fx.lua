@@ -85,6 +85,8 @@ do
 		end
 		return GetLocationZ(spot)
 	end
+	BossFx.groundZ = groundZ
+
 	local function styleOf(style)
 		return BossFx.STYLES[style] or BossFx.STYLES.red
 	end
