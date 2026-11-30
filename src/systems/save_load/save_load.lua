@@ -18,7 +18,8 @@ do
 	-- Append only: a value's position is its number inside save codes.
 	local HERO_TYPES = {
 		"H001", "H004", "H002", "H00K", "H00D", "H00C", "H00B", "H00A",
-		"H00I", "H00L", "H00G", "H00E", "H00H", "H00F", "H00J",
+		"H00I", "H00L", "H00G", "H00E", "H00H", "H00F", "H00J", "H00N", "H00U", "H00V",
+		"H00M",
 	}
 	local ITEM_TYPES = {
 		"I00B", "I007", "I00J", "I01L", "I02H", "I008", "I015", "I00K", "I027", "I02M",
@@ -34,7 +35,7 @@ do
 		"I033", "I034", "I039", "I03A", "I03B", "I03C", "I03D", "I03E", "I03F", "I03G",
 		"I03H", "I03I", "I03J", "I03K", "I03L", "I03M", "I03N", "I03O", "I03P", "I03Q",
 		"I03R", "I03S", "I03T", "I03U", "I03V", "I03W", "I03X", "I03Y", "I03Z", "I040",
-		"I041", "I042", "I043",
+		"I041", "I042", "I043", "I2B1", "I2B2",
 	}
 
 	local heroIds, heroIndex, itemIds, itemIndex = {}, {}, {}, {}

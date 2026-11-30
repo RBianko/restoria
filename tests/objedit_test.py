@@ -117,6 +117,37 @@ class Edits(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("already exists", err)
 
+    def test_new_object_empty_or_like(self):
+        f = self.dir / "war3map.w3a"
+        self.edit("new", f, "Az91", "AEev")
+        self.edit("new", f, "Az92", "ACdc", "--like", "A01K")
+        diff = self.typed_diff("war3map.w3a")
+        self.assertEqual(diff, ["+ object custom:Az91<-AEev (0 mods)", "+ object custom:Az92<-ACdc (53 mods)"])
+        objs = dict(objedit.typed(objedit.parse(f.read_bytes(), "w3a")))
+        self.assertEqual(objs["custom:Az92<-ACdc"], objs["custom:A01K<-ACdc"])
+        code, _, err = run("new", f, "A01K", "ACdc", "--write")
+        self.assertEqual(code, 2)
+        self.assertIn("already exists", err)
+
+    def test_apply_runs_ops_in_one_write(self):
+        f = self.dir / "war3map.w3a"
+        ops = self.dir / "ops.json"
+        ops.write_text('[{"op": "new", "obj": "Az93", "base": "AEev"},'
+                       ' {"op": "set", "obj": "Az93", "field": "Eev1", "level": 1, "type": "unreal", "value": 0, "data": 1},'
+                       ' {"op": "set", "obj": "Az93", "field": "Eev1", "level": 2, "type": "unreal", "value": 0},'
+                       ' {"op": "set", "obj": "A01K", "field": "Udc1", "level": 2, "value": 210}]', encoding="utf-8")
+        self.edit("apply", f, ops)
+        self.assertEqual(self.typed_diff("war3map.w3a"), [
+            "custom:A01K<-ACdc Udc1 lvl=2 data=1 set=0: unreal=0.0 -> unreal=210.0",
+            "+ object custom:Az93<-AEev (2 mods)",
+        ])
+        ops.write_text('[{"op": "set", "obj": "Az99", "field": "Eev1", "level": 1, "value": 0}]', encoding="utf-8")
+        before = f.read_bytes()
+        code, _, err = run("apply", f, ops, "--write")
+        self.assertEqual(code, 2)
+        self.assertIn("not found", err)
+        self.assertEqual(f.read_bytes(), before)
+
     def test_rebase_changes_only_the_base(self):
         f = self.dir / "war3map.w3a"
         original = dict(objedit.typed(objedit.parse(f.read_bytes(), "w3a")))["custom:A01K<-ACdc"]

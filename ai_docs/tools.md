@@ -34,6 +34,8 @@ Run it with `python -I` from the repo root. The file kind comes from the extensi
 | `delete-field <file> <obj> <field> [level]` | remove one level, or every level when the level is omitted |
 | `delete-object <file> <obj>` | remove one custom or original-modified object record |
 | `copy-object <file> <obj> --ref <rev\|file\|rev:path>` | append one object record from a reference unchanged (restore a deleted object from git history); refused if the id exists |
+| `new <file> <newid> <base> [--like <obj>]` | add a custom object with a stock base: empty (stock defaults) or with a copy of another object's fields from the same file; refused if the id exists |
+| `apply <file> <ops.json>` | run a JSON list of `{"op": "new"\|"set"\|"delete-field", ...}` (same keys as the commands: `obj`, `base`, `like`, `field`, `level`, `type`, `value`, `data`) in one checked write; any failing op writes nothing |
 | `rebase <file> <obj> <base>` | change the base (original id) of a custom object, fields untouched; delete the old base's data fields and set the new base's with `set --type --data` (A01M → `AEsh`, A00R → `Ainf`) |
 
 Rules of `set`:
@@ -52,7 +54,9 @@ custom:A01K<-ACdc aret lvl=0 data=0 set=0: (absent) -> string='Learn Deception o
 (preview; pass --write to save)
 ```
 
-Not supported: creating new objects other than copies from a reference (use wc3-forge + `repair`, below), changing an entry's type or data pointer in place, and field-name/metadata lookups (fields are raw 4-letter ids such as `aret`, `atp1`, `Udc1`). Tests: `tests/objedit_test.py` (run by `python3 tools/test.py`, or alone with `python -I tests/objedit_test.py`); `tests/fixtures/forge_base.w3a` + `forge_save2.w3a` are a real wc3-forge save (two tooltip edits) and its base.
+New objects (since 2026-11-30, tier-2 slice): `new` + `set`/`apply` build them without wc3-forge, so no type guessing and no `repair`; data pointers of ability data fields are the digit of the field id (`Eim2` data 2), as on existing objects. wc3-forge is then only needed to place units: `map_open map/` again first (it keeps object data in memory and would write its stale copy back), snapshot the object files, `units_create`, `map_save`, and check that only `war3mapUnits.doo` changed.
+
+Not supported: changing an entry's type or data pointer in place, and field-name/metadata lookups (fields are raw 4-letter ids such as `aret`, `atp1`, `Udc1`). Tests: `tests/objedit_test.py` (run by `python3 tools/test.py`, or alone with `python -I tests/objedit_test.py`); `tests/fixtures/forge_base.w3a` + `forge_save2.w3a` are a real wc3-forge save (two tooltip edits) and its base.
 
 ### `repair`: object edits made in wc3-forge
 

@@ -9,6 +9,8 @@
   python -I tools/objedit.py delete-field <file> <objId> <field> [level] [--write]
   python -I tools/objedit.py copy-object <file> <objId> --ref <rev|file|rev:path> [--write]
   python -I tools/objedit.py repair <file> --ref <rev|file|rev:path> [--write]
+  python -I tools/objedit.py new <file> <newId> <base> [--like <objId>] [--write]
+  python -I tools/objedit.py apply <file> <ops.json> [--write]
 
 Without --write the edit is only previewed as a typed diff. See ai_docs/tools.md.
 """
@@ -352,6 +354,70 @@ def op_copy_object(f, args):
     idx = list(f.objects()).index(o)
     exp.insert(idx, typed(ObjFile(f.ver, f.ext, {"orig": [], "custom": [o]}))[0])
     return exp
+
+
+def op_new(f, args):
+    nid = to_id(args.obj)
+    taken = [o.key for o in f.objects() if o.user_id == args.obj]
+    if taken:
+        raise EditError(f"{args.obj} already exists: {', '.join(taken)}")
+    sets = []
+    if args.like:
+        src = find_object(f, args.like)
+        sets = copy.deepcopy(src.sets)
+        for _flag, mods in sets:
+            for m in mods:
+                if m.end == src.nid and src.nid != ZERO_ID:
+                    m.end = nid
+    else:
+        sets = [[0, []]]
+    exp = typed(f)
+    o = Obj("custom", to_id(args.base), nid, sets)
+    f.tables["custom"].append(o)
+    idx = list(f.objects()).index(o)
+    exp.insert(idx, typed(ObjFile(f.ver, f.ext, {"orig": [], "custom": [o]}))[0])
+    return exp
+
+
+def run_ops(path, args):
+    """Applies a JSON list of new/set/delete-field operations to one file in a single checked write."""
+    import json
+    with open(args.ops, encoding="utf-8") as fh:
+        ops = json.load(fh)
+    data, f = load(path, args.ext)
+    before = typed(f)
+    if serialize(f) != data:
+        raise EditError(f"{path} does not round-trip byte-exact; refusing to edit")
+    expected = before
+    for i, spec in enumerate(ops):
+        ns = argparse.Namespace(obj=spec.get("obj"), base=spec.get("base"), like=spec.get("like"),
+                                field=spec.get("field"), level=spec.get("level", 0), type=spec.get("type"),
+                                value=None if spec.get("value") is None else str(spec["value"]),
+                                data=spec.get("data"), set=spec.get("set"), ext=args.ext)
+        try:
+            if spec["op"] == "new":
+                expected = op_new(f, ns)
+            elif spec["op"] == "set":
+                expected = op_set(f, ns)
+            elif spec["op"] == "delete-field":
+                expected = op_delete_field(f, ns)
+            else:
+                raise EditError(f"unknown op {spec['op']!r}")
+        except EditError as e:
+            raise EditError(f"op {i} {spec}: {e}")
+    out = serialize(f)
+    after = typed(parse(out, f.ext))
+    if after != expected:
+        raise EditError("re-parsed output differs from the intended edit; nothing written:\n"
+                        + "\n".join(diff_typed(expected, after, "unexpected")))
+    changes = diff_typed(before, after)
+    print(f"{len(ops)} ops, {len(changes)} changed entries")
+    if args.write and changes:
+        write_checked(path, data, out)
+        print(f"written {path}")
+    elif not args.write:
+        print("\n".join(changes[:200]))
+        print("(preview; pass --write to save)")
 
 
 def op_rebase(f, args):
@@ -810,6 +876,18 @@ def main(argv=None):
     p.add_argument("--ref", required=True, help="reference file, git revision or rev:path")
     p.add_argument("--write", action="store_true")
 
+    p = sub.add_parser("new", help="add an empty custom object with a stock base, or a copy of another object's fields")
+    p.add_argument("file")
+    p.add_argument("obj")
+    p.add_argument("base")
+    p.add_argument("--like", help="copy the fields of this object of the same file")
+    common(p)
+
+    p = sub.add_parser("apply", help="apply a JSON list of new/set/delete-field operations in one checked write")
+    p.add_argument("file")
+    p.add_argument("ops")
+    common(p)
+
     p = sub.add_parser("rebase", help="change the base (original id) of a custom object; its fields stay as they are")
     p.add_argument("file")
     p.add_argument("obj")
@@ -857,6 +935,10 @@ def main(argv=None):
             run_object_edit(args.file, args, op_copy_object)
         elif args.cmd == "rebase":
             run_object_edit(args.file, args, op_rebase)
+        elif args.cmd == "new":
+            run_object_edit(args.file, args, op_new)
+        elif args.cmd == "apply":
+            run_ops(args.file, args)
     except EditError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
