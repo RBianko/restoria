@@ -89,7 +89,7 @@ do
 			if row.live then
 				checkRow(row)
 			else
-				AT_Log("INFO " .. row.unit .. " skipped: its row is off (missing object)", true)
+				AT_Check(false, row.unit .. " drop row is off (missing object)")
 			end
 		end
 	end)

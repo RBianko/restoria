@@ -31,6 +31,11 @@ do
 		return GetRectCenterX(gg_rct_HeroSpawn1stVillage) + 300, GetRectCenterY(gg_rct_HeroSpawn1stVillage) - 300
 	end
 
+	-- The village fountain's aura heals a patient to full within seconds.
+	local function farSpot()
+		return GetRectCenterX(gg_rct________________110), GetRectCenterY(gg_rct________________110)
+	end
+
 	local function give(hero, code, charges)
 		local x, y = spot()
 		local it = CreateItem(FourCC(code), x, y)
@@ -51,12 +56,9 @@ do
 		return nil
 	end
 
-	-- Creates a unit of a type another lane owns; nil (and a log line) when the map does not have it yet.
 	local function tryUnit(owner, code, x, y)
 		local u = CreateUnit(owner, FourCC(code), x, y, 0)
-		if u == nil then
-			AT_Log("INFO skipped: unit type " .. code .. " does not exist in this map", true)
-		end
+		AT_Check(u ~= nil, "unit type " .. code .. " does not exist in this map")
 		return u
 	end
 
@@ -167,8 +169,8 @@ do
 	AT_Test("dw_unique_living_sap", function()
 		FV_WithHero(55, function(hero)
 			give(hero, UniqueItems.HEARTWOOD)
-			local x, y = spot()
-			local patient = CreateUnit(P, FourCC("hfoo"), x + 150, y, 0)
+			local x, y = farSpot()
+			local patient = CreateUnit(P, FourCC("hfoo"), x, y, 0)
 			BlzSetUnitMaxHP(patient, 20000)
 			SetUnitState(patient, UNIT_STATE_LIFE, 1000)
 			local healed = Heal.apply(hero, patient, 1000)
@@ -184,8 +186,8 @@ do
 	AT_Test("dw_unique_living_sap_does_not_chain", function()
 		FV_WithHero(55, function(hero)
 			give(hero, UniqueItems.HEARTWOOD)
-			local x, y = spot()
-			local patient = CreateUnit(P, FourCC("hfoo"), x + 150, y, 0)
+			local x, y = farSpot()
+			local patient = CreateUnit(P, FourCC("hfoo"), x, y, 0)
 			BlzSetUnitMaxHP(patient, 20000)
 			SetUnitState(patient, UNIT_STATE_LIFE, 1000)
 			Heal.apply(nil, patient, 1000)
@@ -317,21 +319,21 @@ do
 				end
 			end
 		end
-		AT_Log("INFO Deadly Way creep rows checked: " .. rows, true)
+		AT_Equal(rows, 5,"Deadly Way creep rows checked")
 	end)
 
 	AT_Test("dw_grif_loot_row", function()
 		local def = Boss.get("grif")
-		if def == nil then
-			AT_Log("INFO skipped: no Boss.define grif in this map", true)
-			return
-		end
+		AT_Check(def ~= nil, "no Boss.define grif in this map")
+		local rows = 0
 		for _, row in ipairs(Drops.bosses) do
 			if row.boss == "grif" then
+				rows = rows + 1
 				AT_Check(row.live and row.def == def, "Grif loot row is not bound to the boss")
 				AT_Equal(#row.entries, 16, "Grif loot entries")
 			end
 		end
+		AT_Equal(rows, 1, "Grif loot rows")
 	end)
 
 	local function withQuestHero(fn)
@@ -381,10 +383,8 @@ do
 	end
 
 	AT_Test("dw_quest_road_visit", function()
-		if QuestKit.giverUnit("dw_halvar") == nil then
-			AT_Log("INFO skipped: Warden Halvar is not on the map", true)
-			return
-		end
+		AT_Check(QuestKit.giverUnit("dw_halvar") ~= nil, "Warden Halvar is not on the map")
+		AT_Check(QuestKit.giverUnit("dw_maelin") ~= nil, "Maelin is not on the map")
 		withQuestHero(function(h)
 			local q = startAt("frozen_valley", h, "dw_road")
 			AT_Equal(QuestKit.giverMark("dw_halvar"), "war3mapImported\\QuestYellow1.mdx", "Halvar shows the visit as ready")

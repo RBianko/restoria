@@ -16449,6 +16449,9 @@ do
 			local q, outside = nextQuest(giver, hero)
 			if q then
 				start(q, hero)
+				if q.visit then
+					touched[#touched + 1] = giverById[q.visit]
+				end
 			elseif outside then
 				local force = QuestPlayerForce(GetOwningPlayer(hero))
 				QuestMessageBJ(force, bj_QUESTMESSAGE_DISCOVERED, levelLine(outside))

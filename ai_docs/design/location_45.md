@@ -182,7 +182,7 @@ Every test but `grif_data` logs `INFO SKIP <name>` and passes while Grif is abse
 
 ## 4. Quests (`QuestKit`, `src/quests/deadly_way.lua`)
 
-Built 2026-11-30 (items lane, not yet checked in game): all eight rows below in `src/quests/deadly_way.lua` with the real ids (`DW1` = `n5C1`, `DW2` = `n5C4`, `DW3` = `n5C5`, `DW4` = `n5C6`, `DW5` = `n5C7`, `DW6` = `n5C2`, `DW8` = `n5G0`; Halvar `h5H0`, Maelin `h5M0`, found by type), item ids Bonecarver I502, Rotwood Staff I504, Wailing Censer I505, Black Sap Vial I544, Grave Dust I540, boss pieces I512 / I514 / I518. Table and tests: `systems/quests_and_world.md`.
+Built 2026-11-30 (items lane; verified in game 2026-11-30, every `dw_*` items test passes): all eight rows below in `src/quests/deadly_way.lua` with the real ids (`DW1` = `n5C1`, `DW2` = `n5C4`, `DW3` = `n5C5`, `DW4` = `n5C6`, `DW5` = `n5C7`, `DW6` = `n5C2`, `DW8` = `n5G0`; Halvar `h5H0`, Maelin `h5M0`, found by type), item ids Bonecarver I502, Rotwood Staff I504, Wailing Censer I505, Black Sap Vial I544, Grave Dust I540, boss pieces I512 / I514 / I518. Table and tests: `systems/quests_and_world.md`.
 
 ### QuestKit extensions needed (small, data-driven, plain-Lua tested)
 - `minLevel`: lower bound of the accept window (default `level - 20`); used so a level 30 hero cannot start the chain. Rewards keep the same window.
@@ -258,7 +258,7 @@ QuestKit.define{
 
 ## 5. Items (Claude Docs "Frozen Valley — черновик" format)
 
-### Built (items lane, 2026-11-30, not yet checked in game)
+### Built (items lane, 2026-11-30; verified in game after the merge)
 Object data from ops files (`tools/objops/deadly_way_items_w3t.json`, `_w3a.json`, `_w3h.json`, applied in that order; `deadly_way_items_post_w3u.json` sets the Quartermaster `n5Q0` sell list and is applied only after the game lane's units are merged). Lua: `Drops` zone "The Deadly Way" and boss row `grif`, `ItemSets` rows, `Craft` rows 23-25, `item_stats.lua` rows, `UniqueItems` (Living Sap, Barkskin, Splinter), save `ITEM_TYPES` 136-165, `src/quests/deadly_way.lua` (section 4 rows). Details: `systems/game_systems.md`, `systems/quests_and_world.md`.
 
 | Id | Item | Lvl | Slot | Stats | Source |

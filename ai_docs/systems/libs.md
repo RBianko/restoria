@@ -248,7 +248,7 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | `AddLightningEx` / `MoveLightningEx` on a walking unit? | `SPLK` returns a handle, `MoveLightningEx` returns true on every 0.1 s tick, `DestroyLightning` true (`fact_move_lightning`). |
 | `SetUnitX/Y` with pathing off on an attacking unit? | Keeps its order (851983 attack before and after) and keeps attacking (`fact_set_xy_pathing_off_keeps_target`). |
 | Landed `Damage.ELEMENTAL` on a hero (H001, armor 2)? | Full from Neutral Passive (100 of 100); from Neutral Aggressive 70 = the `Difficulty` hostile damage factor for one player; `PHYSICAL` 89.3 (armor). So `Boss.LANDED` = 1.00 and boss shares land as share x Difficulty factor (`fact_elemental_landed_on_hero`). |
-| Village spawn area regeneration | Units near `gg_rct_HeroSpawn1stVillage` regenerate about 200 HP/s (even Neutral Aggressive ones); measure spell damage elsewhere (the autotests use `gg_rct________________098`). |
+| Village spawn area regeneration | Units near `gg_rct_HeroSpawn1stVillage` regenerate about 200 HP/s (even Neutral Aggressive ones); measure spell damage elsewhere (the autotests use `gg_rct________________098`). The source is the invisible fountain `n00V` (`nfoh` copy, `ANre`) at (576, -9536): a 20 000 HP patient there went from 2000 to full in 5 s, so heal tests need a far spot too. |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses

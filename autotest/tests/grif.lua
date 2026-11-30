@@ -13,14 +13,10 @@ do
 		return Boss.get("grif")
 	end
 
-	-- Grif is optional: until the unit and gg_rct_GrifHome are on the map, every fight test passes with a SKIP line.
 	local function grifTest(name, fn, options)
 		AT_Test(name, function()
 			local def = grif()
-			if def == nil or def.state == Boss.ABSENT then
-				AT_Log("INFO SKIP " .. name .. ": Grif (n5G0) or gg_rct_GrifHome is not on the map")
-				return
-			end
+			AT_Check(def ~= nil and def.state ~= Boss.ABSENT, "Grif (n5G0) or gg_rct_GrifHome is not on the map")
 			fn()
 		end, options)
 	end
