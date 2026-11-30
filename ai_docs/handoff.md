@@ -10,6 +10,12 @@ Why: the owner wants to edit terrain, placement and object data in World Editor 
 
 State: branch `alfa-bosses`, HEAD `da8fb70` + this handoff commit, tree clean, nothing pushed; last full in-game suite 445/445 at `ddc2fa0` (before the World Editor import; not rerun after Grif moved). Test build for the owner: `C:\Users\Lenovo\Downloads\claude\restoria\restoria_test9.w3x` (built at `ddc2fa0`). The copy the owner saved in World Editor: `C:\Users\Lenovo\Downloads\claude\restoria\restoria_we_edit.w3x` (its edits are already in `map/`).
 
+Phase 0 results (2026-11-30): passed, no fallback.
+- No-op save: the owner saved `restoria_we_phase0.w3x` (packaged by wc3-forge from HEAD `f640d6a`) in World Editor, then "Save As" `restoria_we_phase0_b.w3x` without edits: the two archives are byte-identical (same SHA-256, 4 003 335 bytes). A no-op save adds no noise.
+- Folder or archive: World Editor opens only archive files, not map folders. The cycle is a packed `.w3x` that a tool unpacks into `map/` wholesale.
+- Game without wc3-forge: `-loadfile` on a map folder (a directory named `*.w3x`, the boot autotest build) drops to the main menu, twice; the same build packed by wc3-forge passes boot 2/2. We need our own MPQ packer.
+- `tools/we_import/mpq_extract.py` needs `mpyq`, which is not installed here; the planned MPQ module (read and write, no third-party package) replaces it.
+
 Phase 0, three cheap checks before anything is migrated (if one fails, stop and take the fallback below):
 1. A no-op World Editor save is stable. Package a fresh copy from HEAD, the owner opens it in World Editor and saves it (first save), then opens that file and "Save As" a second file without edits. Extract both with `tools/we_import/mpq_extract.py`: the data files must be byte-identical between the two saves; list whatever is not (it would be permanent noise).
 2. Folder or archive. Does World Editor open and save a map folder (a directory named `*.w3x`) in place? If yes, the owner edits the repo's map folder directly; if not, the cycle is a packed `.w3x` that a tool unpacks into `map/` wholesale.
