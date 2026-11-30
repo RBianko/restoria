@@ -8099,13 +8099,13 @@ STRING 4538
 STRING 4539
 // Items: I01E (|cff00f000Warlord's Helmet|r (15th level)), Description (Description)
 {
-|cff77bbffHead|r|n|cffffcc00[Stats]|r|n|cff00f000+5|r armor|n|cff00f000+3|r Stats|n|cff00f000+3|r Strength
+|cff77bbffHead|r|n|cffffcc00[Stats]|r|n|cff00f000+3|r Armor|n|cff00f000+3|r Strength|n|cff00f000+50|r HP
 }
 
 STRING 4540
 // Items: I01E (|cff00f000Warlord's Helmet|r (15th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffHead|r|n|cffffcc00[Stats]|r|n|cff00f000+5|r armor|n|cff00f000+3|r Stats|n|cff00f000+3|r Strength
+|cff77bbffHead|r|n|cffffcc00[Stats]|r|n|cff00f000+3|r Armor|n|cff00f000+3|r Strength|n|cff00f000+50|r HP
 }
 
 STRING 4545
@@ -8135,13 +8135,13 @@ STRING 4549
 STRING 4550
 // Items: I021 (|cff00f000Warlord's Shield|r (20th level)), Description (Description)
 {
-|cff77bbffLeft hand |r|n|cffffcc00[Stats]|r|n|cff00f000+150|r HP|n|cff00f000+8|r armor|n|cff00f000+3|r Strength
+|cff77bbffLeft Hand|r|n|cffffcc00[Stats]|r|n|cff00f000+4|r Armor|n|cff00f000+3|r Strength|n|cff00f000+50|r HP
 }
 
 STRING 4551
 // Items: I021 (|cff00f000Warlord's Shield|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffLeft hand |r|n|cffffcc00[Stats]|r|n|cff00f000+150|r HP|n|cff00f000+8|r armor|n|cff00f000+3|r Strength
+|cff77bbffLeft Hand|r|n|cffffcc00[Stats]|r|n|cff00f000+4|r Armor|n|cff00f000+3|r Strength|n|cff00f000+50|r HP
 }
 
 STRING 4552
@@ -8153,7 +8153,7 @@ STRING 4552
 STRING 4553
 // Items: I024 (|cff00f000Huntress's Quiver|r (15th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffSpine|r|n|cffffcc00[Stats]|r|n|cff00f000+3|r Stats|n|cff00f000+3|r Agility
+|cff77bbffSpine|r|n|cffffcc00[Stats]|r|n|cff00f000+5|r Agility|n|cff00f000+3|r Stats|n|cff00f000+50|r HP
 }
 
 STRING 4554
@@ -8165,7 +8165,7 @@ STRING 4554
 STRING 4555
 // Items: I024 (|cff00f000Huntress's Quiver|r (15th level)), Description (Description)
 {
-|cff77bbffSpine|r|n|cffffcc00[Stats]|r|n|cff00f000+3|r Stats|n|cff00f000+3|r Agility
+|cff77bbffSpine|r|n|cffffcc00[Stats]|r|n|cff00f000+5|r Agility|n|cff00f000+3|r Stats|n|cff00f000+50|r HP
 }
 
 STRING 4556
@@ -8207,13 +8207,13 @@ STRING 4561
 STRING 4562
 // Items: I027 (|cff00f000Bandit's Helmet|r (20th level)), Description (Description)
 {
-|cff77bbffHead|r|n|cffffcc00[Stats]|r|n|cff00f000+8|r Strength|n|cff00f000+3|r Agility
+|cff77bbffHead|r|n|cffffcc00[Stats]|r|n|cff00f000+8|r Strength|n|cff00f000+3|r Agility|n|cff00f000+150|r HP
 }
 
 STRING 4563
 // Items: I027 (|cff00f000Bandit's Helmet|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffHead|r|n|cffffcc00[Stats]|r|n|cff00f000+8|r Strength|n|cff00f000+3|r Agility
+|cff77bbffHead|r|n|cffffcc00[Stats]|r|n|cff00f000+8|r Strength|n|cff00f000+3|r Agility|n|cff00f000+150|r HP
 }
 
 STRING 4564
@@ -8225,7 +8225,7 @@ STRING 4564
 STRING 4565
 // Items: I028 (|cff00f000Bandit's axe|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffWeapons |r|n|cffffcc00[Stats]|r|n|cff00f000+10|r damage|n|cff00f000+5|r Strength|n|cffff1717-2|r Intelligence
+|cff77bbffWeapons|r|n|cffffcc00[Stats]|r|n|cff00f000+20|r Attack|n|cff00f000+8|r Strength
 }
 
 STRING 4566
@@ -8237,19 +8237,19 @@ STRING 4566
 STRING 4567
 // Items: I028 (|cff00f000Bandit's axe|r (20th level)), Description (Description)
 {
-|cff77bbffWeapons |r|n|cffffcc00[Stats]|r|n|cff00f000+10|r damage|n|cff00f000+5|r Strength|n|cffff1717-2|r Intelligence
+|cff77bbffWeapons|r|n|cffffcc00[Stats]|r|n|cff00f000+20|r Attack|n|cff00f000+8|r Strength
 }
 
 STRING 4570
 // Items: I02B (|cff00f000Warlord's State|r (20th level)), Description (Description)
 {
-|cff77bbffBreast|r|n|cffffcc00[Stats]|r|n|cff00f000+150|r HP|n|cff00f000+7|r armor
+|cff77bbffBreast|r|n|cffffcc00[Stats]|r|n|cff00f000+4|r Armor|n|cff00f000+100|r HP
 }
 
 STRING 4571
 // Items: I02B (|cff00f000Warlord's State|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffBreast|r|n|cffffcc00[Stats]|r|n|cff00f000+150|r HP|n|cff00f000+7|r armor
+|cff77bbffBreast|r|n|cffffcc00[Stats]|r|n|cff00f000+4|r Armor|n|cff00f000+100|r HP
 }
 
 STRING 4572
@@ -8291,13 +8291,13 @@ STRING 4579
 STRING 4580
 // Items: I02O (|cff00f000Ring of Sage's Wisdom|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffRing|r|n|cffffcc00[Stats]|r|n|cff00f000+50|r MP|n|cff00f000+5|r Intelligence|n|cffff1717-2|r Strength
+|cff77bbffRing|r|n|cffffcc00[Stats]|r|n|cff00f000+8|r Intelligence|n|cff00f000+100|r MP|n|cff00f000+1|r MP/s
 }
 
 STRING 4581
 // Items: I02O (|cff00f000Ring of Sage's Wisdom|r (20th level)), Description (Description)
 {
-|cff77bbffRing|r|n|cffffcc00[Stats]|r|n|cff00f000+50|r MP|n|cff00f000+5|r Intelligence|n|cffff1717-2|r Strength
+|cff77bbffRing|r|n|cffffcc00[Stats]|r|n|cff00f000+8|r Intelligence|n|cff00f000+100|r MP|n|cff00f000+1|r MP/s
 }
 
 STRING 4582
@@ -8483,7 +8483,7 @@ STRING 4622
 STRING 4623
 // Items: I01Q (|cff00f000Huntress's Battle Bow|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffLeft hand|r|n|cffffcc00[Stats]|r|n|cff00f000+15|r damage|n|cff00f000+8|r Agility
+|cff77bbffLeft Hand|r|n|cffffcc00[Stats]|r|n|cff00f000+20|r Attack|n|cff00f000+6|r Agility
 }
 
 STRING 4624
@@ -8495,7 +8495,7 @@ STRING 4624
 STRING 4625
 // Items: I01Q (|cff00f000Huntress's Battle Bow|r (20th level)), Description (Description)
 {
-|cff77bbffLeft hand|r|n|cffffcc00[Stats]|r|n|cff00f000+15|r damage|n|cff00f000+8|r Agility
+|cff77bbffLeft Hand|r|n|cffffcc00[Stats]|r|n|cff00f000+20|r Attack|n|cff00f000+6|r Agility
 }
 
 STRING 4626
@@ -8525,13 +8525,13 @@ STRING 4629
 STRING 4630
 // Items: I02N (|cff00f000Sage's Girdles|r (15th level)), Description (Description)
 {
-|cff77bbffShoes|r|n|cffffcc00[Stats]|r|n|cff00f000+3|r Intelligence|n|cff00f000+3|r Stats
+|cff77bbffShoes|r|n|cffffcc00[Stats]|r|n|cff00f000+3|r Stats|n|cff00f000+5|r Intelligence|n|cff00f000+50|r MP
 }
 
 STRING 4631
 // Items: I02N (|cff00f000Sage's Girdles|r (15th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffShoes|r|n|cffffcc00[Stats]|r|n|cff00f000+3|r Intelligence|n|cff00f000+3|r Stats
+|cff77bbffShoes|r|n|cffffcc00[Stats]|r|n|cff00f000+3|r Stats|n|cff00f000+5|r Intelligence|n|cff00f000+50|r MP
 }
 
 STRING 4632
@@ -8591,7 +8591,7 @@ STRING 4643
 STRING 4644
 // Buffs/Effects: B01P (SET WARLORD), Buffubertip (Tooltip - Extended)
 {
-|cFFFFCC002 items:|cFF00F000 +10|r armor|n|cFF9999993 items:|r|cFF00F000 +150|r HP
+|cFFFFCC002 items:|r |cFF00F000+3|r armor|n|cFF9999993 items:|r |cFF00F000+150|r HP
 }
 
 STRING 4645
@@ -8609,7 +8609,7 @@ STRING 4646
 STRING 4647
 // Buffs/Effects: B01H (SET WARLORD), Buffubertip (Tooltip - Extended)
 {
-|cFF9999992 items:|cFF00F000 +10|r armor|n|cFF9999993 items:|r|cFF00F000 +150|r HP
+|cFF9999992 items:|r |cFF00F000+3|r armor|n|cFF9999993 items:|r |cFF00F000+150|r HP
 }
 
 STRING 4648
@@ -8633,7 +8633,7 @@ STRING 4650
 STRING 4651
 // Buffs/Effects: B01O (SET WARLORD), Buffubertip (Tooltip - Extended)
 {
-|cFFFFCC002 items:|cFF00F000 +10|r armor|n|cFFFFCC003 items:|r|cFF00F000 +150|r HP
+|cFFFFCC002 items:|r |cFF00F000+3|r armor|n|cFFFFCC003 items:|r |cFF00F000+150|r HP
 }
 
 STRING 4652
@@ -8807,19 +8807,19 @@ STRING 4683
 STRING 4684
 // Buffs/Effects: B01L (SET SAGE), Buffubertip (Tooltip - Extended)
 {
-|cFF9999992 items:|cFF00F000 +5 |rIntellegence|n|cFF9999993 items:|r|cFF00F000 +100|r MP
+|cFF9999992 items:|r |cFF00F000+5|r Intelligence, |cFF00F000+2%|r Spell power|n|cFF9999993 items:|r |cFF00F000+100|r MP
 }
 
 STRING 4685
 // Buffs/Effects: B01M (SET SAGE), Buffubertip (Tooltip - Extended)
 {
-|cFFFFCC002 items:|cFF00F000 +5 |rIntellegence|n|cFF9999993 items:|r|cFF00F000 +100|r MP
+|cFFFFCC002 items:|r |cFF00F000+5|r Intelligence, |cFF00F000+2%|r Spell power|n|cFF9999993 items:|r |cFF00F000+100|r MP
 }
 
 STRING 4686
 // Buffs/Effects: B01N (SET SAGE), Buffubertip (Tooltip - Extended)
 {
-|cFFFFCC002 items:|cFF00F000 +5 |rIntellegence|n|cFFFFCC003 items:|r|cFF00F000 +100|r MP
+|cFFFFCC002 items:|r |cFF00F000+5|r Intelligence, |cFF00F000+2%|r Spell power|n|cFFFFCC003 items:|r |cFF00F000+100|r MP
 }
 
 STRING 4687
@@ -12298,13 +12298,13 @@ STRING 5397
 STRING 5398
 // Items: I02Z (|cff00f000Ironclad Bastion|r (25th level)), Description (Description)
 {
-|cff77bbffLeft Hand|r|n|cffffcc00[Stats]|r|n|cff00f000+15|r Armor|n|cff00f000+8|r Strength|n|cff00f000+100|r HP
+|cff77bbffLeft Hand|r|n|cffffcc00[Stats]|r|n|cff00f000+4|r Armor|n|cff00f000+5|r Strength|n|cff00f000+100|r HP
 }
 
 STRING 5399
 // Items: I02Z (|cff00f000Ironclad Bastion|r (25th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffLeft Hand|r|n|cffffcc00[Stats]|r|n|cff00f000+15|r Armor|n|cff00f000+8|r Strength|n|cff00f000+100|r HP
+|cff77bbffLeft Hand|r|n|cffffcc00[Stats]|r|n|cff00f000+4|r Armor|n|cff00f000+5|r Strength|n|cff00f000+100|r HP
 }
 
 STRING 5400
@@ -12316,7 +12316,7 @@ STRING 5400
 STRING 5401
 // Items: I030 (|cff00f000Bladestorm Edge|r (25th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffWeapons|r|n|cffffcc00[Stats]|r|n|cff00f000+20|r Attack|n|cff00f000+6|r Agility|n|cff00f000+2|r HP/s
+|cff77bbffWeapons|r|n|cffffcc00[Stats]|r|n|cff00f000+20|r Attack|n|cff00f000+5|r Agility|n|cff00f000+3%|r attack speed
 }
 
 STRING 5402
@@ -12328,7 +12328,7 @@ STRING 5402
 STRING 5403
 // Items: I030 (|cff00f000Bladestorm Edge|r (25th level)), Description (Description)
 {
-|cff77bbffWeapons|r|n|cffffcc00[Stats]|r|n|cff00f000+20|r Attack|n|cff00f000+6|r Agility|n|cff00f000+2|r HP/s
+|cff77bbffWeapons|r|n|cffffcc00[Stats]|r|n|cff00f000+20|r Attack|n|cff00f000+5|r Agility|n|cff00f000+3%|r attack speed
 }
 
 STRING 5404
@@ -12358,13 +12358,13 @@ STRING 5409
 STRING 5410
 // Items: I032 (|cff00f000Dawnlight Chalice|r (25th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffNeck|r|n|cffffcc00[Stats]|r|n|cff00f000+8|r Intelligence|n|cff00f000+100|r MP|n|cff00f000+1.5|r MP/s|n|cff00f000+100|r HP
+|cff77bbffNeck|r|n|cffffcc00[Stats]|r|n|cff00f000+8|r Intelligence|n|cff00f000+75|r MP|n|cff00f000+1|r MP/s|n|cff00f000+100|r HP
 }
 
 STRING 5411
 // Items: I032 (|cff00f000Dawnlight Chalice|r (25th level)), Description (Description)
 {
-|cff77bbffNeck|r|n|cffffcc00[Stats]|r|n|cff00f000+8|r Intelligence|n|cff00f000+100|r MP|n|cff00f000+1.5|r MP/s|n|cff00f000+100|r HP
+|cff77bbffNeck|r|n|cffffcc00[Stats]|r|n|cff00f000+8|r Intelligence|n|cff00f000+75|r MP|n|cff00f000+1|r MP/s|n|cff00f000+100|r HP
 }
 
 STRING 5412
@@ -12406,13 +12406,13 @@ STRING 5417
 STRING 5418
 // Items: I034 (|cff00f000Windstrider Boots|r (25th level)), Description (Description)
 {
-|cff77bbffShoes|r|n|cffffcc00[Stats]|r|n|cff00f000+10|r Move Speed|n|cff00f000+5|r Agility|n|cff00f000+100|r HP
+|cff77bbffShoes|r|n|cffffcc00[Stats]|r|n|cff00f000+5|r Move Speed|n|cff00f000+5|r Agility|n|cff00f000+150|r HP
 }
 
 STRING 5419
 // Items: I034 (|cff00f000Windstrider Boots|r (25th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffShoes|r|n|cffffcc00[Stats]|r|n|cff00f000+10|r Move Speed|n|cff00f000+5|r Agility|n|cff00f000+100|r HP
+|cff77bbffShoes|r|n|cffffcc00[Stats]|r|n|cff00f000+5|r Move Speed|n|cff00f000+5|r Agility|n|cff00f000+150|r HP
 }
 
 STRING 5420
@@ -12672,25 +12672,25 @@ STRING 5476
 STRING 5477
 // Items: I02M (|cff00f000Cloak of the Sage|r (20th level)), Description (Description)
 {
-|cff77bbffBreast|r|n|cffffcc00[Stats]|r|n|cff00f000+100|r HP|n|cff00f000+150|r MP|n|cff00f000+20%|r Spell power
+|cff77bbffBreast|r|n|cffffcc00[Stats]|r|n|cff00f000+100|r HP|n|cff00f000+100|r MP|n|cff00f000+2%|r Spell power
 }
 
 STRING 5478
 // Items: I02M (|cff00f000Cloak of the Sage|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffBreast|r|n|cffffcc00[Stats]|r|n|cff00f000+100|r HP|n|cff00f000+150|r MP|n|cff00f000+20%|r Spell power
+|cff77bbffBreast|r|n|cffffcc00[Stats]|r|n|cff00f000+100|r HP|n|cff00f000+100|r MP|n|cff00f000+2%|r Spell power
 }
 
 STRING 5479
 // Items: I031 (|cff00f000Starweave Scepter|r (25th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffWeapons|r|n|cffffcc00[Stats]|r|n|cff00f000+15%|r Spell power|n|cff00f000+150|r MP|n|cff00f000+1.5|r MP/s
+|cff77bbffWeapons|r|n|cffffcc00[Stats]|r|n|cff00f000+6%|r Spell power|n|cff00f000+100|r MP|n|cff00f000+1|r MP/s
 }
 
 STRING 5480
 // Items: I031 (|cff00f000Starweave Scepter|r (25th level)), Description (Description)
 {
-|cff77bbffWeapons|r|n|cffffcc00[Stats]|r|n|cff00f000+15%|r Spell power|n|cff00f000+150|r MP|n|cff00f000+1.5|r MP/s
+|cff77bbffWeapons|r|n|cffffcc00[Stats]|r|n|cff00f000+6%|r Spell power|n|cff00f000+100|r MP|n|cff00f000+1|r MP/s
 }
 
 STRING 5481

@@ -93,7 +93,7 @@ do
 		return table.concat(out, ",")
 	end
 
-	local SET_ABILITIES = {"A04Z", "A02V"}
+	local SET_ABILITIES = {"A04Z", "A03K"}
 
 	local function swapTest(profession, case)
 		withHero(case.base, case.level, function(old)
@@ -133,7 +133,7 @@ do
 			AT_Equal(GetItemCharges(potion), 2, "potion charges")
 			AT_Equal(Items.ownerOf(branch), P, "binding kept")
 			AT_Check(math.abs(Stats.get(hero, "spellPower") - sp) < 0.001 and math.abs(Stats.get(hero, "healPower") - hp) < 0.001, "spell/heal power " .. Stats.get(hero, "spellPower") .. "/" .. Stats.get(hero, "healPower") .. " ~= " .. sp .. "/" .. hp)
-			AT_Equal(abilityLevels(hero, SET_ABILITIES), sets, "Bandit set A04Z,A02V levels")
+			AT_Equal(abilityLevels(hero, SET_ABILITIES), sets, "Bandit set A04Z,A03K levels")
 			for i = 1, #profession.skills do
 				local skill = profession.skills[i]
 				AT_Equal(GetUnitAbilityLevel(hero, skill.id), 1, skill.code .. " level")

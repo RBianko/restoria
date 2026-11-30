@@ -23,7 +23,7 @@ Status legend: `[ ]` open, `[~]` in progress, `[x]` done.
 - Built on the existing quest system in `src/quests/` (same giver flow, texts, rewards scaled from the Bandit Camps quests).
 - Done: new `QuestKit` (`src/quests/quest_kit.lua`, rows in `src/quests/frozen_valley.lua`) with the GUI quests' rules; giver the preplaced `nwzd` Dark Wizard at (-18466,-8900) by the town teleporter, no map change. Bandit Camps quests [12]-[14] do not exist, so rewards scale from Q9/Q10/Q11: Askara 1300/6500, Cronk 1500/7500, Balar 1800/9000 (one-shot), ghosts `ngh2`+`n019` 8+N 900/4000, guardians `ndmu`+`n01A` 6+N 1000/4500 (repeatable); level window 25-45, no items. Details in `systems/quests_and_world.md`. Tests `quest_kit_test.lua`, `frozen_valley_quest_askara`, `frozen_valley_quest_ghosts`.
 
-## [~] 3. Items and recipes
+## [x] 3. Items and recipes
 Approved list: owner doc tab "Frozen Valley — черновик". Done in parts, one object-data block per commit:
 - [x] A (2026-11-30): L35 items I039 Rimeguard Helm, I03A Frostfang Cleaver, I03B Glacial Spire (spell power .08), I03C Wintersong
   Orb (heal power .08), I03D Hoarfrost Treads, I03E Signet of the Frozen Heart (recipe only); shop items at `n01B` I03F Frostweave
@@ -39,7 +39,15 @@ Approved list: owner doc tab "Frozen Valley — черновик". Done in parts
   set abilities A06M-A06U); uniques I03W Seal of the Demoness (L37, Hush), I03X Collar of the Hound (L41, Call of the Pack A06J),
   I03Y Frostrage, Axe of Balar (L45, stock Orb of Frost), one unique per hero; item bonus abilities A062-A06K; recipes sold at
   `n01B` (11 of 12 slots); drops per the tab. Tests `fv_sets_tiers`, `fv_unique_*`, `fv_set_recipes`.
-- [ ] C: L25 rework to VP, L15-20 sets to VP, two-hand weapons for Berserks.
+- [x] C (2026-11-30): L25 items per the tab (I02Z armor 4 / STR 5 / HP 100; I030 attack 20 / AGI 5 / attack speed 3 %, level 20 ->
+  25, 1750 gold; I031 spell power .06 / MP 100 / MP/s 1, 1750; I032 INT 8 / MP 75 / MP/s 1 / HP 100; I034 MS 5 / AGI 5 / HP 150,
+  1800; I033 unchanged); L15-20 sets brought into their VP windows (L15 63-77, L20 81-99, armor cap 5 / 6; bonuses ~40-45 VP):
+  I027 STR 8 / AGI 3 / HP 150, I028 attack 20 / STR 8, I02M HP 100 / MP 100 / spell power .02, I02N stats 3 / INT 5 / MP 50,
+  I02O INT 8 / MP 100 / MP/s 1, I01E armor 3 / STR 3 / HP 50, I02B armor 4 / HP 100, I021 armor 4 / STR 3 / HP 50, I01Q attack 20
+  / AGI 6, I024 AGI 5 / stats 3 / HP 50 (I026, I01R already in window); set bonuses on set-only abilities: Bandit A03K, Sage A045 +
+  spell power .02 / A044, Warlord A03T armor 3 (was A00X armor 9), Huntress A03J damage 15; two-handed weapons for Berserks I042
+  Executioner's Greataxe (L25, attack 40 / STR 12 / attack speed 3 %, 3200 gold at `n016`) and I043 Glacierbreaker Maul (L35,
+  attack 55 / STR 15 / attack speed 5 %, 5400 gold at `n01B`); new abilities A077 (MP/s 1), A078 (MS 5), A079 (damage 55).
 - Item levels 35 (6 non-set items) and 40 (3 sets), balanced with the Value Points system from the owner's design doc (35: 150 VP, 40: 170 VP per item; set bonus = 50 % of one item's VP). Armor costs 15 VP per point, at most item level / 5 + 2 per item (owner 2026-11-29, `systems/game_systems.md`).
 - Recipes for the zone (`Craft` rows) and drops from the zone's creeps and bosses: a `Frozen Valley` zone row and `askara`/`cronk`/`balar` boss rows in `Drops` (`systems/drops.lua`, see `systems/game_systems.md` "Drops"; the drop system rewrite is done, 2026-11-30).
 - The list is generated first and approved by the owner before object data is created.

@@ -34,7 +34,7 @@ do
 		"I033", "I034", "I039", "I03A", "I03B", "I03C", "I03D", "I03E", "I03F", "I03G",
 		"I03H", "I03I", "I03J", "I03K", "I03L", "I03M", "I03N", "I03O", "I03P", "I03Q",
 		"I03R", "I03S", "I03T", "I03U", "I03V", "I03W", "I03X", "I03Y", "I03Z", "I040",
-		"I041",
+		"I041", "I042", "I043",
 	}
 
 	local heroIds, heroIndex, itemIds, itemIndex = {}, {}, {}, {}

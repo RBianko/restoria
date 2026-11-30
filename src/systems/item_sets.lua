@@ -4,10 +4,11 @@ do
 	-- tiers[n] (one ability or a list) and stats[n] (spell/heal power) are granted from n distinct pieces up (cumulative);
 	-- buffs[n] is the tooltip aura's buff at tooltip level n.
 	local SETS = {
-		{name = "Bandit", tooltip = "A04Z", buffs = {"B01I", "B01K", "B01J"}, items = {"I027", "I028", "I026"}, tiers = {[2] = "A02V", [3] = "A03L"}},
-		{name = "Sage", tooltip = "A02G", buffs = {"B01L", "B01M", "B01N"}, items = {"I02M", "I02N", "I02O"}, tiers = {[2] = "A00G", [3] = "A00L"}},
-		{name = "Warlord", tooltip = "A054", buffs = {"B01H", "B01P", "B01O"}, items = {"I01E", "I02B", "I021"}, tiers = {[2] = "A00X", [3] = "A03R"}},
-		{name = "Huntress", tooltip = "A058", buffs = {"B01Q", "B01R", "B01S"}, items = {"I01Q", "I024", "I01R"}, tiers = {[2] = "A02V", [3] = "A05C"}},
+		{name = "Bandit", tooltip = "A04Z", buffs = {"B01I", "B01K", "B01J"}, items = {"I027", "I028", "I026"}, tiers = {[2] = "A03K", [3] = "A03L"}},
+		{name = "Sage", tooltip = "A02G", buffs = {"B01L", "B01M", "B01N"}, items = {"I02M", "I02N", "I02O"},
+			tiers = {[2] = "A045", [3] = "A044"}, stats = {[2] = {spellPower = 0.02}}},
+		{name = "Warlord", tooltip = "A054", buffs = {"B01H", "B01P", "B01O"}, items = {"I01E", "I02B", "I021"}, tiers = {[2] = "A03T", [3] = "A03R"}},
+		{name = "Huntress", tooltip = "A058", buffs = {"B01Q", "B01R", "B01S"}, items = {"I01Q", "I024", "I01R"}, tiers = {[2] = "A03J", [3] = "A05C"}},
 		{name = "Frostbound", tooltip = "A06V", buffs = {"B01T", "B01U", "B01V"}, items = {"I03N", "I03O", "I03P"},
 			tiers = {[2] = {"A06M", "A06N"}, [3] = {"A06O", "A06P"}}},
 		{name = "Askara's", tooltip = "A06W", buffs = {"B01W", "B01X", "B01Y"}, items = {"I03Q", "I03R", "I03S"},
@@ -161,7 +162,7 @@ do
 		for i = 1, #bonuses do
 			local id = bonuses[i]
 			if wanted[id] and not state.abilities[id] then
-				-- Fails while an item gives the same ability (I01Q has A02V); a leaving item takes it away right after this event.
+				-- Fails while an item gives the same ability; a leaving item takes it away right after this event.
 				if UnitAddAbility(unit, id) then
 					state.abilities[id] = true
 				elseif leaving ~= nil then

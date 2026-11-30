@@ -53,13 +53,13 @@ hero.slots[2] = nil
 hero.slots[5] = {code = "I02M"}
 check(hero, 0.05, 0.15, "cached until the dispatcher refreshes")
 Stats.refresh(hero)
-check(hero, 0.25, 0.15, "refresh recomputes from the slots")
+check(hero, 0.07, 0.15, "refresh recomputes from the slots")
 
 local swapped = unit(players[1], "I031", "I00B")
 Stats.refresh(swapped)
 check(swapped, 0, 0, "items picked up before the unit becomes the hero do not count yet")
 udg_HeroPlayer[1] = swapped
-check(swapped, 0.15, 0.10, "new hero reads its items as soon as it is assigned")
+check(swapped, 0.06, 0.10, "new hero reads its items as soon as it is assigned")
 check(hero, 0, 0, "replaced hero reads 0")
 
 local fresh = unit(players[2], "I00H")

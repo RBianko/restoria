@@ -136,10 +136,10 @@ validated at load (one buff per piece count, an item in one set only, unique too
 
 | Set (tooltip) | Items | 2 pc / 3 pc | Tooltip buffs (level 1/2/3) |
 |---|---|---|---|
-| Bandit `A04Z` | I027 I028 I026 | A02V !Damage +15 / A03L !Strength +10 | B01I B01K B01J |
-| Sage `A02G` | I02M I02N I02O | A00G !!Intelligence +5 / A00L !Mp +100 | B01L B01M B01N |
-| Warlord `A054` | I01E I02B I021 | A00X !Armor +9 / A03R !Hp +150 | B01H B01P B01O |
-| Huntress `A058` | I01Q I024 I01R | A02V !Damage +15 / A05C !!Agility +10 | B01Q B01R B01S |
+| Bandit `A04Z` | I027 I028 I026 | A03K damage 15 / A03L STR 10 | B01I B01K B01J |
+| Sage `A02G` | I02M I02N I02O | A045 INT 5 + spell power .02 / A044 MP 100 | B01L B01M B01N |
+| Warlord `A054` | I01E I02B I021 | A03T armor 3 / A03R HP 150 | B01H B01P B01O |
+| Huntress `A058` | I01Q I024 I01R | A03J damage 15 / A05C AGI 10 | B01Q B01R B01S |
 | Frostbound `A06V` | I03N I03O I03P | A06M armor 3 + A06N HP 150 / A06O STR 10 + A06P HP/s 8 | B01T B01U B01V |
 | Askara's `A06W` | I03Q I03R I03S | A06Q MP 100 + spell power .05 / spell power .04 + heal power .04 | B01W B01X B01Y |
 | Packleader's `A06X` | I03T I03U I03V | A06R damage 15 + A06S AGI 10 / A06T AGI 8 + A06U attack speed 5 % | B01Z B020 B021 |
@@ -156,10 +156,10 @@ validated at load (one buff per piece count, an item in one set only, unique too
   difference in `SETS` order. An ability is held while any set grants it (Bandit and Huntress share A02V: one copy, kept
   while either set is at 2). Granted abilities and tooltip levels are tracked per unit object (`granted[unit]`, cleared on
   deindex); only abilities the system added are ever removed.
-- **Item with the same ability**: I01Q carries A02V as an item ability. `UnitAddAbility` fails while an item gives the same
-  id, and `UnitRemoveAbility` would strip the item's copy (see `libs.md`, Lua runtime facts). So the set's A02V is not
-  added on top of I01Q's (Huntress 2 pc with I01Q gives +15, not +30), and when I01Q leaves while the set still grants
-  A02V, a 0 s timer refreshes once the item's copy is gone.
+- **Item with the same ability**: `UnitAddAbility` fails while an item gives the same id, and `UnitRemoveAbility` would strip
+  the item's copy (see `libs.md`, Lua runtime facts), so set bonuses use set-only abilities (since the items block C,
+  2026-11-30: Bandit/Huntress no longer share the item ability A02V, Sage no longer uses A00G/A00L of its own pieces). The
+  guard stays: such a bonus is not added on top of the item's copy, and a 0 s timer refreshes once the leaving item's copy is gone.
 - Tests: `tests/item_sets_test.lua`, `autotest/tests/item_sets.lua`.
 
 ### Adding a set (wc3-forge recipe)
@@ -237,7 +237,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 ## Spell / heal power (`item_stats.lua`, `core/stats.lua`, block 2)
 
 Item values are `Stats.define(itemCode, {spellPower = ..., healPower = ...})` rows in `item_stats.lua`
-(spell power: I00H .05, I000 .10, I031 .15, I02M .20, I03B .08, I03R .10, I03S .06, I03W .08; heal power: I00H .05, I02G .10, I00B .10, I03C .08). Set tiers add
+(spell power: I00H .05, I000 .10, I031 .06, I02M .02, I03B .08, I03R .10, I03S .06, I03W .08; heal power: I00H .05, I02G .10, I00B .10, I03C .08). Set tiers add
 theirs through `Stats.addSource(ItemSets.addStats)`; a source gets `(unit, totals, leaving)`.. A new item is one row;
 defining an item twice or an unknown stat errors at load.
 
@@ -421,5 +421,6 @@ Other systems:
 ## Item Value Points: armor (owner decision 2026-11-29)
 Items are balanced with the Value Points system of the owner's design doc (budget `10 + 4 x item level` VP per item; set
 bonus = 50 % of one item's VP). Armor is expensive: **15 VP per armor point**, and one item carries at most
-**item level / 5 + 2** armor (level 35: 9, level 40: 10). Existing items are not changed; new items (Frozen Valley block 3
-first) follow the rule.
+**item level / 5 + 2** armor (level 35: 9, level 40: 10). New items follow the rule; the level 15-25 items were brought to it
+in the items block C (2026-11-30, `frozen_valley.md`). Two-handed weapons (Charged level 3) get 1.8 x the budget (a one-hand
+weapon plus a shield's worth, minus the shield's defensive share): I042 level 25 198 VP, I043 level 35 275 VP.

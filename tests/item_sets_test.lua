@@ -84,30 +84,30 @@ check(hero, "A04Z", "a duplicate piece does not count")
 
 hero.slots[3] = {code = "I028"}
 ItemSets.refresh(hero)
-check(hero, "A02V,A04Z:2", "two distinct pieces: 2-piece bonus")
+check(hero, "A03K,A04Z:2", "two distinct pieces: 2-piece bonus")
 
 hero.slots[4] = {code = "I026"}
 ItemSets.refresh(hero)
-check(hero, "A02V,A03L,A04Z:3", "three pieces: both bonuses (cumulative)")
+check(hero, "A03K,A03L,A04Z:3", "three pieces: both bonuses (cumulative)")
 assert(ItemSets.pieces(hero).Bandit == 3, "Bandit pieces")
 
 ItemSets.refresh(hero, hero.slots[4])
-check(hero, "A02V,A04Z:2", "leaving item is not counted while still in its slot")
+check(hero, "A03K,A04Z:2", "leaving item is not counted while still in its slot")
 assert(removedBuffs[#removedBuffs] == "B01J", "old tooltip level buff removed: " .. tostring(removedBuffs[#removedBuffs]))
 hero.slots[4] = nil
 
 hero.slots[5] = {code = "I01Q"}
 hero.slots[6] = {code = "I024"}
 ItemSets.refresh(hero)
-check(hero, "A02V,A04Z:2,A058:2", "Bandit and Huntress both at 2 share one A02V")
+check(hero, "A03J,A03K,A04Z:2,A058:2", "Bandit and Huntress at 2 each grant their own bonus")
 
 hero.slots[3] = nil
 ItemSets.refresh(hero)
-check(hero, "A02V,A04Z,A058:2", "Bandit down to 1: A02V kept, Huntress still grants it")
+check(hero, "A03J,A04Z,A058:2", "Bandit down to 1: its bonus removed, Huntress keeps its own")
 
 hero.slots[5] = nil
 ItemSets.refresh(hero)
-check(hero, "A04Z,A058", "no set at 2 pieces: A02V removed")
+check(hero, "A04Z,A058", "no set at 2 pieces: bonuses removed")
 
 hero.slots[1], hero.slots[2], hero.slots[6] = nil, nil, nil
 ItemSets.refresh(hero)
@@ -118,23 +118,23 @@ ItemSets.refresh(pet)
 check(pet, "", "a unit that is not the hero gets nothing")
 
 local foreign = unit(players[1], "I01E", "I02B")
-foreign.abilities["A00X"] = 1
+foreign.abilities["A03T"] = 1
 udg_HeroPlayer[1] = foreign
 ItemSets.refresh(foreign)
 foreign.slots[2] = nil
 ItemSets.refresh(foreign)
-check(foreign, "A00X,A054", "an ability the unit already had is never removed by sets")
+check(foreign, "A03T,A054", "an ability the unit already had is never removed by sets")
 
 local old = unit(players[2], "I02M", "I02N", "I02O")
 udg_HeroPlayer[2] = old
 ItemSets.refresh(old)
-check(old, "A00G,A00L,A02G:3", "full Sage set")
+check(old, "A02G:3,A044,A045", "full Sage set")
 local swapped = unit(players[2], "I02M", "I02N", "I02O")
 ItemSets.refresh(swapped)
 check(swapped, "", "items picked up before the unit becomes the hero do not count")
 udg_HeroPlayer[2] = swapped
 ItemSets.refresh(swapped)
-check(swapped, "A00G,A00L,A02G:3", "refresh after the swap grants the set")
+check(swapped, "A02G:3,A044,A045", "refresh after the swap grants the set")
 ItemSets.refresh(old)
 check(old, "", "the replaced hero loses its set on refresh")
 
@@ -144,21 +144,21 @@ function DestroyTimer() end
 function TimerStart(t, timeout, periodic, f) timers[#timers + 1] = f end
 
 local hunter = unit(players[1], "I01Q", "I024", "I01R")
-hunter.abilities["A02V"] = 1
+hunter.abilities["A03J"] = 1
 udg_HeroPlayer[1] = hunter
 ItemSets.refresh(hunter)
-check(hunter, "A02V,A058:3,A05C", "A02V already given by the I01Q item: not added again")
+check(hunter, "A03J,A058:3,A05C", "an ability the unit already has from an item is not added again")
 assert(#timers == 0, "no retry without a leaving item")
 ItemSets.refresh(hunter, hunter.slots[1])
-check(hunter, "A02V,A058:2", "I01Q leaving: its A02V is still there during the drop event")
+check(hunter, "A03J,A058:2", "the item leaving: its copy is still there during the drop event")
 assert(#timers == 1, "retry scheduled after the drop event")
 hunter.slots[1] = nil
-hunter.abilities["A02V"] = nil
+hunter.abilities["A03J"] = nil
 timers[1]()
-check(hunter, "A02V,A058:2", "retry grants the set's A02V once the item's copy is gone")
+check(hunter, "A03J,A058:2", "retry grants the set's copy once the item's is gone")
 hunter.slots[2] = nil
 ItemSets.refresh(hunter)
-check(hunter, "A058", "below 2 pieces: the set's A02V removed")
+check(hunter, "A058", "below 2 pieces: the set's copy removed")
 
 local frost = unit(players[1], "I03N", "I03O")
 udg_HeroPlayer[1] = frost
@@ -192,6 +192,6 @@ indexed = swapped
 deindex()
 swapped.abilities = {}
 ItemSets.refresh(swapped)
-check(swapped, "A00G,A00L,A02G:3", "deindex forgets the unit's state")
+check(swapped, "A02G:3,A044,A045", "deindex forgets the unit's state")
 
 print("ITEM_SETS_OK")

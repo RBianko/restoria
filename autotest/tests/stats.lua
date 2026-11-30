@@ -135,7 +135,7 @@ do
 		end
 		AT_Check(holds(hero, "I02M") ~= nil, "recipe 13 did not craft I02M")
 		AT_Check(holds(hero, "I00B") == nil, "I00B not consumed")
-		expectStats(hero, 0.20, 0, "after the craft")
+		expectStats(hero, 0.02, 0, "after the craft")
 	end
 
 	AT_Test("stats_recipe_consumes_held_item", function()

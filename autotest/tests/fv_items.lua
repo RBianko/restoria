@@ -24,6 +24,23 @@ do
 		{code = "I03W", level = 37, int = 12, mana = 125, spellPower = 0.08},
 		{code = "I03X", level = 41, agi = 15, life = 250, armor = 4, abilities = {"A06J"}},
 		{code = "I03Y", level = 45, attack = 40, str = 15, abilities = {"A02I", "AIob"}},
+		{code = "I042", level = 25, attack = 40, str = 12, abilities = {"A060"}},
+		{code = "I043", level = 35, attack = 55, str = 15, abilities = {"A02I"}},
+		{code = "I02Z", level = 25, armor = 4, str = 5, life = 100},
+		{code = "I030", level = 25, attack = 20, agi = 5, abilities = {"A060"}},
+		{code = "I031", level = 25, mana = 100, spellPower = 0.06, abilities = {"A077"}},
+		{code = "I032", level = 25, int = 8, mana = 75, life = 100, abilities = {"A077"}},
+		{code = "I034", level = 25, moveSpeed = 5, agi = 5, life = 150},
+		{code = "I027", level = 20, str = 8, agi = 3, life = 150},
+		{code = "I028", level = 20, attack = 20, str = 8},
+		{code = "I02M", level = 20, life = 100, mana = 100, spellPower = 0.02},
+		{code = "I02N", level = 15, str = 3, agi = 3, int = 8, mana = 50},
+		{code = "I02O", level = 20, int = 8, mana = 100, abilities = {"A077"}},
+		{code = "I01E", level = 15, armor = 3, str = 3, life = 50},
+		{code = "I02B", level = 20, armor = 4, life = 100},
+		{code = "I021", level = 20, armor = 4, str = 3, life = 50},
+		{code = "I01Q", level = 20, attack = 20, agi = 6},
+		{code = "I024", level = 15, agi = 8, str = 3, int = 3, life = 50},
 	}
 
 	local function spot()
@@ -311,5 +328,22 @@ do
 				AT_Check(Items.ownerOf(found) == P, case.result .. " not bound")
 			end)
 		end
+	end)
+	AT_Test("fv_two_hand_slot", function()
+		FV_WithHero(40, function(hero)
+			local x, y = spot()
+			local sword = CreateItem(FourCC("I030"), x, y)
+			UnitAddItem(hero, sword)
+			local axe = CreateItem(FourCC("I042"), x, y)
+			UnitAddItem(hero, axe)
+			AT_Check(not UnitHasItem(hero, axe), "two-hand weapon kept beside a one-hand weapon")
+			RemoveItem(sword)
+			UnitAddItem(hero, axe)
+			AT_Check(UnitHasItem(hero, axe), "two-hand weapon refused with free hands")
+			local shield = CreateItem(FourCC("I02Z"), x, y)
+			UnitAddItem(hero, shield)
+			AT_Check(not UnitHasItem(hero, shield), "shield kept beside a two-hand weapon")
+			RemoveItem(shield)
+		end)
 	end)
 end
