@@ -27,9 +27,23 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     the old path had already gone wrong for them).
   - `A04E`, `A04A`, `A048`, `A04B` (old `H00M` hero abilities) and `A000,A005,A002,A003,A006` on `H00N` were only
     removed from the hero lists; the ability objects stay (some are used elsewhere).
+- Tier-2 batch A (2026-11-30, branch `tier2-batch-a`: Fallen, Paladin, Overlord, Warcrafter, The Seer; built without the
+  game), open:
+  - Nothing of it has run in game: run `--only` the `tier2_skills_a` tests, `profession_<id>*`, `tier2_mentors_placed_and_sell_books`,
+    `tier2_books_on_real_rows`, `save_load_v2_tier2_rows`. Engine assumptions to check first are listed per skill in the
+    branch report (Life Drain `Ndr*` and Impale `Uim*` field ids, Tornado Slow Aura `Slo1`/`Slo2`, an `AHad`/`Aasl` aura on
+    a locust ward, `ANcl` orders `holybolt`/`innerfire`/`healingward`/`monsoon`/`spiritlink`/`chainlightning`/`stasistrap`).
+  - Mentors `h2M5`..`h2M9` are created only by `src/generated/units.lua`; `war3mapUnits.doo` still lacks them.
+  - Guessed art paths (a wrong one shows a placeholder, nothing breaks): Warcrafter / `h2M8` model
+    `units\demon\ChaosWarlock\ChaosWarlock.mdl` and icon `BTNChaosWarlock.blp`, War Banner ward model
+    `Objects\InventoryItems\BattleStandard\BattleStandard.mdl`, Thunder Cloud ward model `CloudOfFog.mdl`, icon
+    `BTNOrcBattleStandard.blp`.
+  - The Fallen mentor model is the Ghoul, like the restored H000 (Padshii art); the owner may want a better Fallen model.
+  - The Padshii abilities (`A04C`, `A04J`, `A04K`, `A04M`, `A04N`, `A04O`-`A04S`, `A04U`) and the old H00P abilities
+    (`A04I`, `A047`, `A04H`, `A04G`) are unused now; delete them once nothing else needs them.
 - Professions (2026-11-29, tier-1 wiring):
   - ~~Bard is not wired~~ (wired 2026-11-29 with stock Wind Walk `AOwk` as its third skill). ~~`AOwk` has 3 levels~~ (replaced in place by the 5-level copy `A05T`; Bard was never released with `AOwk`, so no save-version bump).
-  - Fallen `H000` (tier 2 after Knight): object data restored and one unit in the gallery, but the Padshii skill code (deleted in block 7, see `git log -- src/heroes/skills/padshii.lua`) and a tier-2 profession row are not done; the Orc Warcrafter, its Archon and Dreadhunt are stock gallery units (`nchw`, `odkt`, `Umal`) renamed only, not custom heroes.
+  - ~~Fallen `H000` has no profession row~~ (tier-2 batch A: Fallen and the Warcrafter hero `H2W0` exist as rows; the Padshii code stays deleted). The gallery units `nchw` (Warcrafter), `odkt` (Archon) and `Umal` (Dreadhunt) are still stock units renamed only; the gallery Warcrafter could become `H2W0`.
   - ~~Skill books for levels 4 and 5 do not exist yet~~ (`I037` tier 4, `I038` tier 5, sold with `I02Y`/`I035` by the Frozen Valley vendor `n01B`, 2026-11-29). Boss drops of books are still to do.
   - ~~Skills with only 3 or 4 data levels~~ (all 33 profession skills have 5 levels since 2026-11-29; 23 extended by extrapolation, numbers for owner review in the owner's Claude Docs project page (https://claude.ai/artifact/1FVkXFUCaBWyuMiEZCENJb), tab "Скиллы по уровням").
   - Object data vs tooltip: ~~A01H Storm Magic has no level 1 damage and no level 5 entry~~ (data now 150/200/250/300/350 like the tooltip; stun 1/1/1.5/1.5/1.5 s in data and tooltip, owner 2026-11-29); ~~A00R Regeneration heals 100/150/200/250~~ (data now 150/180/220/260/300 like the tooltip); ~~A00S cooldown 15/10/5 vs tooltip 12/10/8~~ (data follows the tooltip); ~~A01M Fire Magic is Rejuvenation with negative healing on enemies~~ (Shadow Strike base, scripted DoT); A008 Steel Armor: the alfa_test Knight trigger also gave +STR, not ported (the tooltip only promises armor).
