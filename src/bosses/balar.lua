@@ -124,11 +124,4 @@ do
 			fight:emit("frostnova")
 		end
 	end)
-
-	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function(target)
-		local fight = def.fight
-		if fight and GetAttacker() == def.unit then
-			fight.target = target
-		end
-	end)
 end

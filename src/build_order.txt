@@ -11,6 +11,8 @@ core/heal.lua
 core/stats.lua
 core/difficulty.lua
 core/boss.lua
+core/boss_geo.lua
+core/boss_fx.lua
 bosses/shares.lua
 
 globals/gui_variables.lua

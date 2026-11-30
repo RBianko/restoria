@@ -1,0 +1,346 @@
+BossFx = {
+	-- Ground circles as a tinted image when true, else a ring of special effects; flip once fact_image_circle shows images render.
+	USE_IMAGES = false,
+	IMAGE = "ReplaceableTextures\\Selection\\SpellAreaOfEffect.blp",
+	RING_SPACING = 60.00,
+	MOVE_EVERY = 0.10,
+	STYLES = {
+		red = {model = "Abilities\\Weapons\\RedDragonBreath\\RedDragonMissile.mdl", scale = 0.60, color = {255, 50, 50}},
+		flash = {model = "Abilities\\Weapons\\FireBallMissile\\FireBallMissile.mdl", scale = 0.70, color = {255, 210, 40}},
+		purple = {model = "Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl", scale = 0.60, color = {170, 60, 255}},
+		white = {model = "Abilities\\Weapons\\FrostWyrmMissile\\FrostWyrmMissile.mdl", scale = 0.60, color = {200, 230, 255}},
+	},
+}
+
+-- Elemental damage a hero really loses per point dealt; Boss.hit divides by it so a share lands as written (fact_elemental_landed_on_hero).
+Boss.LANDED = 1.00
+Boss.RANGE = 1400.00
+
+do
+	local Fight = Boss.Fight
+	local live = {mark = 0, lightning = 0, tag = 0, hold = 0, modifier = 0, shield = 0}
+	local holds = {}
+	local modifiers = {}
+	local shields = {}
+	local scratch = nil
+	local spot = nil
+
+	local function removeFrom(list, obj)
+		for i = #list, 1, -1 do
+			if list[i] == obj then
+				table.remove(list, i)
+				return
+			end
+		end
+	end
+
+	-- Everything a fight creates here is released on remove() or, at the latest, when the fight ends.
+	local function own(fight, kind, obj, release)
+		if fight.owned == nil then
+			fight.owned = {}
+			fight:onEnd(function()
+				local list = {table.unpack(fight.owned)}
+				for i = #list, 1, -1 do
+					list[i]:remove()
+				end
+			end)
+		end
+		fight.owned[#fight.owned + 1] = obj
+		live[kind] = live[kind] + 1
+		function obj:remove()
+			if self.gone then
+				return
+			end
+			self.gone = true
+			live[kind] = live[kind] - 1
+			removeFrom(fight.owned, self)
+			release(self)
+		end
+		return obj
+	end
+
+	local function expire(fight, obj, seconds)
+		if seconds then
+			fight:after(seconds, function()
+				obj:remove()
+			end)
+		end
+		return obj
+	end
+
+	function BossFx.live(kind)
+		return live[kind]
+	end
+
+	function BossFx.point(x, y)
+		return {x = x, y = y, isPoint = true}
+	end
+
+	local function styleOf(style)
+		return BossFx.STYLES[style] or BossFx.STYLES.red
+	end
+
+	local function effectsAt(points, style)
+		local s = styleOf(style)
+		local list = {}
+		for i = 1, #points do
+			local e = AddSpecialEffect(s.model, points[i].x, points[i].y)
+			BlzSetSpecialEffectScale(e, s.scale)
+			list[i] = e
+		end
+		return list
+	end
+
+	local function mark(fight, effects, image, seconds)
+		local m = own(fight, "mark", {effects = effects, image = image}, function(o)
+			for i = 1, #o.effects do
+				-- Missile models play an explosion as their death animation.
+				BlzSetSpecialEffectAlpha(o.effects[i], 0)
+				DestroyEffect(o.effects[i])
+			end
+			if o.image then
+				ShowImage(o.image, false)
+				DestroyImage(o.image)
+			end
+		end)
+		return expire(fight, m, seconds)
+	end
+
+	local function circleImage(x, y, radius, style)
+		local c = styleOf(style).color
+		local img = CreateImage(BossFx.IMAGE, radius * 2, radius * 2, 0, x - radius, y - radius, 0, 0, 0, 0, 2)
+		SetImageRenderAlways(img, true)
+		SetImageConstantHeight(img, false, 0)
+		SetImageColor(img, c[1], c[2], c[3], 255)
+		ShowImage(img, true)
+		return img
+	end
+
+	function BossFx.circle(fight, x, y, radius, seconds, style)
+		if BossFx.USE_IMAGES then
+			return mark(fight, {}, circleImage(x, y, radius, style), seconds)
+		end
+		return mark(fight, effectsAt(BossGeo.ringPoints(x, y, radius, BossFx.RING_SPACING), style), nil, seconds)
+	end
+
+	function BossFx.line(fight, ax, ay, bx, by, seconds, style, count)
+		count = count or math.max(2, math.ceil(BossGeo.dist(ax, ay, bx, by) / BossFx.RING_SPACING) + 1)
+		return mark(fight, effectsAt(BossGeo.linePoints(ax, ay, bx, by, count), style), nil, seconds)
+	end
+
+	function BossFx.cone(fight, x, y, facing, angle, length, seconds, style, rays, perRay)
+		return mark(fight, effectsAt(BossGeo.conePoints(x, y, facing, angle, length, rays or 5, perRay or 3), style), nil, seconds)
+	end
+
+	local function groundZ(x, y)
+		if spot == nil then
+			spot = Location(x, y)
+		else
+			MoveLocation(spot, x, y)
+		end
+		return GetLocationZ(spot)
+	end
+
+	local function coords(p)
+		if type(p) == "table" and p.isPoint then
+			return p.x, p.y, groundZ(p.x, p.y) + 40.00
+		end
+		return GetUnitX(p), GetUnitY(p), BlzGetUnitZ(p) + 60.00
+	end
+
+	local function moveBeams(fight)
+		for i = 1, #fight.beams do
+			local beam = fight.beams[i]
+			local ax, ay, az = coords(beam.a)
+			local bx, by, bz = coords(beam.b)
+			MoveLightningEx(beam.bolt, true, ax, ay, az, bx, by, bz)
+		end
+	end
+
+	-- a and b are units or BossFx.point(x, y); the beam follows moving units.
+	function Fight:lightning(code, a, b)
+		local ax, ay, az = coords(a)
+		local bx, by, bz = coords(b)
+		local bolt = AddLightningEx(code, true, ax, ay, az, bx, by, bz)
+		if self.beams == nil then
+			self.beams = {}
+			self:every(BossFx.MOVE_EVERY, function()
+				moveBeams(self)
+			end)
+		end
+		local beam = own(self, "lightning", {bolt = bolt, a = a, b = b}, function(o)
+			removeFrom(self.beams, o)
+			DestroyLightning(o.bolt)
+		end)
+		self.beams[#self.beams + 1] = beam
+		return beam
+	end
+
+	-- text is a string or a function returning one, re-read every `every` seconds.
+	function Fight:textTag(unit, text, every, seconds, size)
+		local tag = CreateTextTag()
+		local function refresh()
+			SetTextTagText(tag, type(text) == "function" and text() or text, size or 0.024)
+			SetTextTagPosUnit(tag, unit, 120.00)
+		end
+		refresh()
+		SetTextTagPermanent(tag, true)
+		SetTextTagVisibility(tag, true)
+		local t = every and self:every(every, refresh)
+		local obj = own(self, "tag", {tag = tag}, function(o)
+			self:cancel(t)
+			DestroyTextTag(o.tag)
+		end)
+		return expire(self, obj, seconds)
+	end
+
+	-- Pauses are counted per unit, so overlapping holds from several mechanics release in any order.
+	function Fight:pause(unit, seconds)
+		local n = holds[unit] or 0
+		holds[unit] = n + 1
+		if n == 0 then
+			BlzPauseUnitEx(unit, true)
+		end
+		local obj = own(self, "hold", {unit = unit}, function(o)
+			local left = holds[o.unit] - 1
+			if left > 0 then
+				holds[o.unit] = left
+			else
+				holds[o.unit] = nil
+				BlzPauseUnitEx(o.unit, false)
+			end
+		end)
+		return expire(self, obj, seconds)
+	end
+
+	function BossFx.paused(unit)
+		return holds[unit] ~= nil
+	end
+
+	local function attach(registry, kind, fight, unit, obj, seconds)
+		local list = registry[unit] or {}
+		registry[unit] = list
+		list[#list + 1] = obj
+		own(fight, kind, obj, function(o)
+			removeFrom(list, o)
+			if #list == 0 and registry[unit] == list then
+				registry[unit] = nil
+			end
+		end)
+		return expire(fight, obj, seconds)
+	end
+
+	-- opts: unit, taken (damage taken multiplier), seconds.
+	function Fight:modifier(opts)
+		return attach(modifiers, "modifier", self, opts.unit, {unit = opts.unit, taken = opts.taken or 1.00}, opts.seconds)
+	end
+
+	-- opts: unit, amount (absorbed before life), seconds, onBreak (run on a 0 s fight timer when the pool is empty).
+	function Fight:shield(opts)
+		return attach(shields, "shield", self, opts.unit, {unit = opts.unit, amount = opts.amount, left = opts.amount, onBreak = opts.onBreak, fight = self}, opts.seconds)
+	end
+
+	function BossFx.taken(unit)
+		local list = modifiers[unit]
+		return list and BossGeo.product(list, "taken") or 1.00
+	end
+
+	function BossFx.shieldLeft(unit)
+		local left = 0
+		for _, s in ipairs(shields[unit] or {}) do
+			left = left + s.left
+		end
+		return left
+	end
+
+	function BossFx.onBeforeDamage(event)
+		local u = event.target
+		local list = modifiers[u]
+		if list then
+			event.amount = event.amount * BossGeo.product(list, "taken")
+		end
+		local pools = shields[u]
+		if pools == nil or event.amount <= 0 then
+			return
+		end
+		local copy = {table.unpack(pools)}
+		for i = 1, #copy do
+			local s = copy[i]
+			event.amount, s.left = BossGeo.absorb(event.amount, s.left)
+			if s.left <= 0 then
+				s:remove()
+				if s.onBreak then
+					s.fight:after(0.00, s.onBreak)
+				end
+			end
+			if event.amount <= 0 then
+				return
+			end
+		end
+	end
+
+	Damage.onBefore(BossFx.onBeforeDamage)
+
+	function Boss.heroesIn(x, y, radius, ignored)
+		if scratch == nil then
+			scratch = CreateGroup()
+		end
+		local found = {}
+		GroupEnumUnitsInRange(scratch, x, y, radius, nil)
+		ForGroup(scratch, function()
+			local u = GetEnumUnit()
+			if u ~= ignored and Boss.isPlayerHero(u) then
+				found[#found + 1] = u
+			end
+		end)
+		GroupClear(scratch)
+		return found
+	end
+
+	-- opts: count, avoidTarget, strict, farthest, range, x, y (default: around the boss).
+	function Boss.pickHeroes(fight, opts)
+		opts = opts or {}
+		local boss = fight.def.unit
+		local x, y = opts.x or GetUnitX(boss), opts.y or GetUnitY(boss)
+		local heroes = Boss.heroesIn(x, y, opts.range or Boss.RANGE)
+		local candidates = {}
+		for i = 1, #heroes do
+			local u = heroes[i]
+			candidates[i] = {unit = u, dist = BossGeo.dist(x, y, GetUnitX(u), GetUnitY(u))}
+		end
+		local avoid = nil
+		if opts.avoidTarget then
+			avoid = fight.target
+		end
+		return BossGeo.pick(candidates, {count = opts.count or 1, avoid = avoid, strict = opts.strict, farthest = opts.farthest}, GetRandomInt)
+	end
+
+	local function strike(fight, heroes, amountOf, what, source)
+		source = source or fight.def.unit
+		local hit = {}
+		for i = 1, #heroes do
+			local u = heroes[i]
+			if UnitAlive(u) then
+				Damage.deal(source, u, amountOf(u) / Boss.LANDED, Damage.ELEMENTAL)
+				hit[#hit + 1] = u
+			end
+		end
+		if what and #hit > 0 then
+			fight:emit(what .. "_hit", {count = #hit, heroes = hit, source = source})
+		end
+		return hit
+	end
+
+	-- share of each hero's max HP as elemental damage; what = nil emits nothing.
+	function Boss.hit(fight, heroes, share, what, source)
+		return strike(fight, heroes, function(u)
+			return share * BlzGetUnitMaxHP(u)
+		end, what, source)
+	end
+
+	function Boss.hitFlat(fight, heroes, amount, what, source)
+		return strike(fight, heroes, function()
+			return amount
+		end, what, source)
+	end
+end
