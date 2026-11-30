@@ -26,6 +26,7 @@ tests/tier2_skills.lua
 tests/tier2_skills_a.lua
 tests/tier2_skills_b.lua
 tests/tier2_ult.lua
+tests/tier2_rev2_melee.lua
 tests/tier2_quests.lua
 tests/save_load.lua
 tests/bosses.lua

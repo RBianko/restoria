@@ -54,7 +54,7 @@ Details and the struct `onInit` order: `systems/libs.md`, "Init sequence".
 - Never iterate a table with `pairs` where the order affects game state (desync); use arrays and `ipairs`.
 - Never create handles at file root.
 - Items: react to inventory changes with `Items.onChanged(function(unit) end)` (after validation, craft and derived stats); bind with `Items.bind(item, player)`, read with `Items.ownerOf(item)`; a new equipment or hero-only rule is a row in `systems/items.lua`, a new recipe a row in `RECIPES` (`systems/craft.lua`). Never add another pickup/drop trigger.
-- Damage: deal it with `Damage.deal`; react with `Damage.onBefore` (may change `event.amount`) / `Damage.onAfter`, which get `{source, target, amount, kind, isAttack, isSpell}` (`systems/libs.md`, "core/damage.lua").
+- Damage: deal it with `Damage.deal`; react with `Damage.onBefore` (may change `event.amount`), `Damage.onFinal` (runs after every `onBefore`: floors and caps) / `Damage.onAfter`, which get `{source, target, amount, kind, isAttack, isSpell}` (`systems/libs.md`, "core/damage.lua").
 
 ## Lua-mode risks still in the code
 - `GetHandleId` values are recycled at garbage-collection time, which can differ between players; hashtables keyed by handle ids (YDLOC, Table, TimerUtils; item sets and spell power until blocks 6 and 2) can return stale data on one client (the autotest saw no reuse within 2 s, and map code cannot force a collection: `collectgarbage` is nil). Replace them system by system when rewriting.

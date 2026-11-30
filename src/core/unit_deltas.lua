@@ -46,7 +46,7 @@ do
 			read = function(u) return BlzGetUnitAttackCooldown(u, 0) end,
 			write = function(u, value) BlzSetUnitAttackCooldown(u, value, 0) end,
 		},
-		-- Creeps only: on a hero the getter also counts the primary attribute bonus.
+		-- On a hero the getter and the setter both count the primary attribute bonus, so a delta still adds up.
 		baseDamage = {
 			integer = true,
 			read = function(u) return BlzGetUnitBaseDamage(u, 0) end,

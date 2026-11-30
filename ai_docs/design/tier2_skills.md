@@ -11,8 +11,8 @@ skill ideas: owner doc tab "Классы"; budget language: tab "Баланс"; 
 ## 0. Revision 2: ultimates and kit changes (owner comments 2026-11-30 afternoon)
 
 Supersedes every older line below that disagrees. Owner comments are on the doc tab "Tier-2 скиллы — черновик";
-the design choices that fill the gaps are the main session's. Status: 0.1 and the Defender row built (0.3); the other
-rows of 0.2 open.
+the design choices that fill the gaps are the main session's. Status: 0.1 and the Defender row built (0.3); Fallen and
+Soul Warden built (0.4); the other rows of 0.2 open.
 
 ### 0.1 Progression
 - At level 40 the tier-2 hero gets **all 4 regular skills at level 1** (as built) **plus the ultimate, locked**.
@@ -71,6 +71,32 @@ As built:
   buff `B2D1` are deleted. Shield Slam `A2D5` is `ANcl` (order `slow`, range 200) with the stun from a dummy Storm Bolt
   copy `A2D7`; the weaken is a mark on the target that cuts every hit it deals (attacks and spells).
 - Books III/IV: also sold by the Gravewatch Spellbooks Vendor `n5B0` (Book II's other seller).
+
+### 0.4 Built: Fallen and Soul Warden (branch `tier2-rev2-melee`, 2026-11-30)
+Code and numbers as built: `systems/heroes.md` "Tier-2 professions" (Fallen, Soul Warden). Object changes:
+`tools/objops/tier2_rev2_melee_<w3a|w3h|w3u>.json`. As built:
+- Fallen: Wrath's +12 % damage taken is flat over the levels (the row lists it apart from the growing shares); AS
+  15..23 %, MS 10..18 %, self-hit 10..18 %, Ward heal 10..18 % (+2 per level). The self-hit and the Ward heal use the
+  hit as landed (after block, armor and every damage modifier). Souls: +1 % attack damage counts for attacks only.
+- Deathless Rage is an `ANcl` (order `roar`), not an `Absk`: the Fallen already has Blood Pact on `berserk`, and two
+  `Absk` copies on one hero share that order. The floor runs in the new `Damage.onFinal` phase (after every
+  `onBefore`, so after `Difficulty` and Spirit Link). The heal-back counts the damage he would have taken (before the
+  floor); counting only what landed would heal almost nothing once he sits at 1 HP.
+- Soul Warden stats: STR 12 + 0.5, AGI 6 + 0.25, INT 10 + 0.4 per level, base damage 0 and dice 1d1 (all of the white
+  attack is from the stats). Level 40: STR 31, AGI 15, INT 25, attack 36 (was 37: STR 51, base 5, 2d6). Growth alone
+  could not do it: with the old base and dice the stat sum must be about 51 at level 40 (STR about 23); clearing base and
+  dice lets it be 71. The lower STR and INT would cost 300 HP and 60 mana at level 40 (an INT hero with 125 mana could
+  not cast the 150-mana ultimate at 50), so base HP `uhpm` 1 → 301 and base mana `umpm` 0 → 60 keep the level-40 HP (766) and
+  mana (185) as before; per level he now gains 7.5 HP and 2 mana instead of 15 and 3.75.
+- Mode is read live (STR >= AGI Bear); Spirit Form keeps the mode of its cast. Shown as buffs `B6U1` / `B6U2` (hidden
+  self auras) and a floating text on the change. Bear in Spirit Form: block chance +15 points (25 % → 40 % at level 1,
+  the as-built 40 %). Wolf Spirit Form: lifesteal 15..23 % (+2 per level, the row gives L1 only), AS and MS flat.
+- Rend and the bleed: the Warden's bleed ticks also get the Rend bonus. Maul's Bear stun is a dummy creep Storm Bolt
+  (`A2U8`, 0.5 s).
+- Spirit Beast: bear attack `30 + 0.3 x STR` and wolf HP `600 + 6 x AGI` are decisions (the row gives bear HP and wolf
+  attack only). Units `n6U1` (`ngz1` copy) and `n6U2` (`osw1` copy), tinted blue.
+- Save: Primal Balance replaces Druid Armour at index 1 (Defender precedent): old Soul Warden codes load Druid
+  Armour's level (1-5, tier-1 books could have raised it) onto Primal Balance; the ult loads locked.
 
 ## 1. Kit structure and progression
 

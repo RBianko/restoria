@@ -1,0 +1,78 @@
+[
+ {
+  "op": "new",
+  "obj": "B6U1",
+  "base": "BHad",
+  "like": "B2W1"
+ },
+ {
+  "op": "set",
+  "obj": "B6U1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Bear Mode"
+ },
+ {
+  "op": "set",
+  "obj": "B6U1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Bear Mode"
+ },
+ {
+  "op": "set",
+  "obj": "B6U1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "STR is at least AGI: Primal Balance blocks, Spirit Leap binds, Maul stuns, Spirit Form hardens, Spirit Beast calls a bear."
+ },
+ {
+  "op": "set",
+  "obj": "B6U1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNGrizzlyBear.blp"
+ },
+ {
+  "op": "new",
+  "obj": "B6U2",
+  "base": "BHad",
+  "like": "B2W1"
+ },
+ {
+  "op": "set",
+  "obj": "B6U2",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Wolf Mode"
+ },
+ {
+  "op": "set",
+  "obj": "B6U2",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Wolf Mode"
+ },
+ {
+  "op": "set",
+  "obj": "B6U2",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "AGI is above STR: Primal Balance dodges and speeds attacks, Spirit Leap rends, Maul bleeds, Spirit Form hastes and leeches, Spirit Beast calls two wolves."
+ },
+ {
+  "op": "set",
+  "obj": "B6U2",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNSpiritWolf.blp"
+ }
+]

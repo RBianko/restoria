@@ -49,8 +49,8 @@ do
 		{code = "A2E2", tier = 2, kind = "damage", shape = "earthsplitter", stat = "INT", flat = 170, k = 1.40},
 		{code = "A2E3", tier = 2, kind = "damage", shape = "stormshield", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
 		{code = "A2E4", tier = 2, kind = "damage", shape = "stormtotem", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.15, 0.17, 0.19, 0.21, 0.23}},
-		{code = "A2U1", tier = 2, kind = "damage", shape = "leap", stat = "STR", damage = "physical", flat = 130, k = 1.10},
-		{code = "A2U2", tier = 2, kind = "damage", shape = "maul", stat = "STR", damage = "physical", flat = 130, k = 1.05},
+		{code = "A2U1", tier = 2, kind = "damage", shape = "leap", stat = "S", damage = "physical", flat = 130, k = 1.10},
+		{code = "A2U2", tier = 2, kind = "damage", shape = "maul", stat = "S", damage = "physical", flat = 130, k = 1.05},
 		{code = "A2K1", tier = 2, kind = "heal", shape = "lifebloom", stat = "INT", flat = 105, k = 0.85,
 			second = {kind = "heal", stat = "INT", flat = 50, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
 		{code = "A2K2", tier = 2, kind = "heal", shape = "grove", stat = "INT", flat = {6, 7, 8, 9, 10}, k = {0.06, 0.07, 0.08, 0.09, 0.10}},
@@ -64,7 +64,8 @@ do
 		{code = "A2M2", tier = 2, kind = "damage", shape = "spirit_drain", stat = "INT", flat = 275, k = 2.30},
 	}
 
-	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
+	-- S is the higher of STR and AGI (Soul Warden).
+	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true, S = true}
 	-- Attack damage and armor grow on their own, so their coefficients stay flat over the levels.
 	local GROWS_ALONE = {ATK = true, ARMOR = true}
 	local KINDS = {damage = true, heal = true}
@@ -187,6 +188,8 @@ do
 			return Stats.attackDamage(unit)
 		elseif stat == "ARMOR" then
 			return BlzGetUnitArmor(unit)
+		elseif stat == "S" then
+			return math.max(GetHeroStr(unit, true), GetHeroAgi(unit, true))
 		end
 		return GetHeroInt(unit, true)
 	end

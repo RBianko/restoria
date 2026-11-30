@@ -1,0 +1,1438 @@
+[
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Wrath (on): attacks deal |cffffcc00+15%|r damage, |cffffcc00+15%|r attack speed and |cffffcc00+10%|r move speed; the Fallen takes |cffffcc0012%|r more damage and each attack costs him |cffffcc0010%|r of the damage it dealt (never below 1 HP).|nWard (off): he takes |cffffcc0012%|r less damage and every hit on him heals him |cffffcc0010%|r of what it dealt.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "auu1",
+  "level": 1,
+  "type": "string",
+  "value": "Return to Ward: less damage taken, hits on him heal him, Dark Strike heals twice as much."
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc003|r, all fade |cffffcc0060 sec.|r after the last). Each soul gives |cffffcc00+1%|r attack speed, attack damage and move speed. Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Wrath (on): attacks deal |cffffcc00+18%|r damage, |cffffcc00+17%|r attack speed and |cffffcc00+12%|r move speed; the Fallen takes |cffffcc0012%|r more damage and each attack costs him |cffffcc0012%|r of the damage it dealt (never below 1 HP).|nWard (off): he takes |cffffcc0015%|r less damage and every hit on him heals him |cffffcc0012%|r of what it dealt.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "auu1",
+  "level": 2,
+  "type": "string",
+  "value": "Return to Ward: less damage taken, hits on him heal him, Dark Strike heals twice as much."
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc004|r, all fade |cffffcc0060 sec.|r after the last). Each soul gives |cffffcc00+1%|r attack speed, attack damage and move speed. Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Wrath (on): attacks deal |cffffcc00+21%|r damage, |cffffcc00+19%|r attack speed and |cffffcc00+14%|r move speed; the Fallen takes |cffffcc0012%|r more damage and each attack costs him |cffffcc0014%|r of the damage it dealt (never below 1 HP).|nWard (off): he takes |cffffcc0018%|r less damage and every hit on him heals him |cffffcc0014%|r of what it dealt.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "auu1",
+  "level": 3,
+  "type": "string",
+  "value": "Return to Ward: less damage taken, hits on him heal him, Dark Strike heals twice as much."
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc005|r, all fade |cffffcc0060 sec.|r after the last). Each soul gives |cffffcc00+1%|r attack speed, attack damage and move speed. Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Wrath (on): attacks deal |cffffcc00+24%|r damage, |cffffcc00+21%|r attack speed and |cffffcc00+16%|r move speed; the Fallen takes |cffffcc0012%|r more damage and each attack costs him |cffffcc0016%|r of the damage it dealt (never below 1 HP).|nWard (off): he takes |cffffcc0021%|r less damage and every hit on him heals him |cffffcc0016%|r of what it dealt.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "auu1",
+  "level": 4,
+  "type": "string",
+  "value": "Return to Ward: less damage taken, hits on him heal him, Dark Strike heals twice as much."
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc006|r, all fade |cffffcc0060 sec.|r after the last). Each soul gives |cffffcc00+1%|r attack speed, attack damage and move speed. Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Wrath (on): attacks deal |cffffcc00+27%|r damage, |cffffcc00+23%|r attack speed and |cffffcc00+18%|r move speed; the Fallen takes |cffffcc0012%|r more damage and each attack costs him |cffffcc0018%|r of the damage it dealt (never below 1 HP).|nWard (off): he takes |cffffcc0024%|r less damage and every hit on him heals him |cffffcc0018%|r of what it dealt.|n|cFF77BBFFCooldown|r: 2 sec."
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "auu1",
+  "level": 5,
+  "type": "string",
+  "value": "Return to Ward: less damage taken, hits on him heal him, Dark Strike heals twice as much."
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc007|r, all fade |cffffcc0060 sec.|r after the last). Each soul gives |cffffcc00+1%|r attack speed, attack damage and move speed. Dark Strike spends them.|n|cFF77BBFFPassive ability|r"
+ },
+ {
+  "op": "new",
+  "obj": "A2F5",
+  "base": "ANcl",
+  "like": "A2N3"
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "acdn",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "acdn",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "amcs",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "amcs",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "Ncl1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "Ncl1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "Ncl3",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "Ncl3",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "Ncl4",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "Ncl4",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "Ncl5",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "Ncl5",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "Ncl6",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "Ncl6",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "atp1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "atp1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "aub1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2F5",
+  "field": "aub1",
+  "level": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0"
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Deathless Rage"
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNUnholyFrenzy.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 120.0
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 100
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "roar"
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Deathless Rage [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "For |cffffcc008 sec.|r the Fallen's life cannot drop below 1. When it ends he heals |cffffcc0030%|r of the damage he took during it.|n|cFF77BBFFCooldown|r: 120 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it."
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 105.0
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 100
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "roar"
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Deathless Rage [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "For |cffffcc009 sec.|r the Fallen's life cannot drop below 1. When it ends he heals |cffffcc0040%|r of the damage he took during it.|n|cFF77BBFFCooldown|r: 105 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it."
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 90.0
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 100
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "roar"
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Deathless Rage [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2F5",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "For |cffffcc0010 sec.|r the Fallen's life cannot drop below 1. When it ends he heals |cffffcc0050%|r of the damage he took during it.|n|cFF77BBFFCooldown|r: 90 sec."
+ },
+ {
+  "op": "new",
+  "obj": "A2U4",
+  "base": "AEev",
+  "like": "A2F4"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Primal Balance"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\PassiveButtons\\PASBTNHardenedSkin.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Primal Balance [|cffffcc00Level 1 of 5|r]"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0025%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+10%|r attack speed and |cffffcc008%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Primal Balance [|cffffcc00Level 2 of 5|r]"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0027%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+12%|r attack speed and |cffffcc009%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Primal Balance [|cffffcc00Level 3 of 5|r]"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0029%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+14%|r attack speed and |cffffcc0010%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Primal Balance [|cffffcc00Level 4 of 5|r]"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0031%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+16%|r attack speed and |cffffcc0011%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Primal Balance [|cffffcc00Level 5 of 5|r]"
+ },
+ {
+  "op": "set",
+  "obj": "A2U4",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0033%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+18%|r attack speed and |cffffcc0012%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Leaps to a point: enemies within 200 take |cffffcc00130 + 1.1 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0020%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0015%|r more damage from the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Leaps to a point: enemies within 200 take |cffffcc00145 + 1.15 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0025%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0017%|r more damage from the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Leaps to a point: enemies within 200 take |cffffcc00160 + 1.2 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0030%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0019%|r more damage from the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Leaps to a point: enemies within 200 take |cffffcc00175 + 1.25 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0035%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0021%|r more damage from the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Leaps to a point: enemies within 200 take |cffffcc00190 + 1.3 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0040%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0023%|r more damage from the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec."
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Deals |cffffcc00130 + 1.05 x S|r damage to an enemy (S = the higher of STR and AGI).|nBear: stuns it for |cffffcc000.5 sec.|r; in Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nWolf: it bleeds for |cffffcc0040%|r of the hit over |cffffcc004 sec.|r, |cffffcc00x 1.5|r on a Rent target.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Deals |cffffcc00145 + 1.1 x S|r damage to an enemy (S = the higher of STR and AGI).|nBear: stuns it for |cffffcc000.5 sec.|r; in Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nWolf: it bleeds for |cffffcc0040%|r of the hit over |cffffcc004 sec.|r, |cffffcc00x 1.5|r on a Rent target.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Deals |cffffcc00160 + 1.15 x S|r damage to an enemy (S = the higher of STR and AGI).|nBear: stuns it for |cffffcc000.5 sec.|r; in Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nWolf: it bleeds for |cffffcc0040%|r of the hit over |cffffcc004 sec.|r, |cffffcc00x 1.5|r on a Rent target.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Deals |cffffcc00175 + 1.2 x S|r damage to an enemy (S = the higher of STR and AGI).|nBear: stuns it for |cffffcc000.5 sec.|r; in Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nWolf: it bleeds for |cffffcc0040%|r of the hit over |cffffcc004 sec.|r, |cffffcc00x 1.5|r on a Rent target.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Deals |cffffcc00190 + 1.25 x S|r damage to an enemy (S = the higher of STR and AGI).|nBear: stuns it for |cffffcc000.5 sec.|r; in Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nWolf: it bleeds for |cffffcc0040%|r of the hit over |cffffcc004 sec.|r, |cffffcc00x 1.5|r on a Rent target.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec."
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0020%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0015%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0025%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0017%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0030%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0019%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0035%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0021%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0040%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0023%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec."
+ },
+ {
+  "op": "new",
+  "obj": "A2U5",
+  "base": "ANcl",
+  "like": "A2N3"
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "acdn",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "acdn",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "amcs",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "amcs",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "Ncl1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "Ncl1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "Ncl3",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "Ncl3",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "Ncl4",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "Ncl4",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "Ncl5",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "Ncl5",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "Ncl6",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "Ncl6",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "atp1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "atp1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "aub1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U5",
+  "field": "aub1",
+  "level": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0"
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Spirit Beast"
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNBearForm.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 120.0
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Spirit Beast [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Calls spirit beasts for |cffffcc0020 sec.|r|nBear: a spirit bear with |cffffcc001500 + 15 x STR|r HP; enemies within 300 of it attack it every |cffffcc003 sec.|r|nWolf: two spirit wolves that attack for |cffffcc0040 + 0.4 x AGI|r each.|n|cFF77BBFFCooldown|r: 120 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it."
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 105.0
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Spirit Beast [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Calls spirit beasts for |cffffcc0025 sec.|r|nBear: a spirit bear with |cffffcc001500 + 15 x STR|r HP; enemies within 300 of it attack it every |cffffcc003 sec.|r|nWolf: two spirit wolves that attack for |cffffcc0040 + 0.4 x AGI|r each.|n|cFF77BBFFCooldown|r: 105 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it."
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 90.0
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Spirit Beast [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2U5",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Calls spirit beasts for |cffffcc0030 sec.|r|nBear: a spirit bear with |cffffcc001500 + 15 x STR|r HP; enemies within 300 of it attack it every |cffffcc003 sec.|r|nWolf: two spirit wolves that attack for |cffffcc0040 + 0.4 x AGI|r each.|n|cFF77BBFFCooldown|r: 90 sec."
+ },
+ {
+  "op": "new",
+  "obj": "A2U6",
+  "base": "AHad",
+  "like": "A2W4"
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "Had1",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "Had1",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "Had1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "Had1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "aare",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "aare",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "aare",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "aare",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "atar",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "atar",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "atar",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "atar",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "abuf",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "abuf",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "abuf",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U6",
+  "field": "abuf",
+  "level": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U6",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U6",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Bear Mode (hidden)"
+ },
+ {
+  "op": "set",
+  "obj": "A2U6",
+  "field": "Had1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0
+ },
+ {
+  "op": "set",
+  "obj": "A2U6",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0
+ },
+ {
+  "op": "set",
+  "obj": "A2U6",
+  "field": "atar",
+  "level": 1,
+  "type": "string",
+  "value": "hero,invulnerable,self,vulnerable"
+ },
+ {
+  "op": "set",
+  "obj": "A2U6",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B6U1"
+ },
+ {
+  "op": "set",
+  "obj": "A2U6",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U6",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": -11
+ },
+ {
+  "op": "new",
+  "obj": "A2U7",
+  "base": "AHad",
+  "like": "A2W4"
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "Had1",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "Had1",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "Had1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "Had1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "aare",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "aare",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "aare",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "aare",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "atar",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "atar",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "atar",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "atar",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "abuf",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "abuf",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "abuf",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U7",
+  "field": "abuf",
+  "level": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U7",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U7",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Wolf Mode (hidden)"
+ },
+ {
+  "op": "set",
+  "obj": "A2U7",
+  "field": "Had1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0
+ },
+ {
+  "op": "set",
+  "obj": "A2U7",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0
+ },
+ {
+  "op": "set",
+  "obj": "A2U7",
+  "field": "atar",
+  "level": 1,
+  "type": "string",
+  "value": "hero,invulnerable,self,vulnerable"
+ },
+ {
+  "op": "set",
+  "obj": "A2U7",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B6U2"
+ },
+ {
+  "op": "set",
+  "obj": "A2U7",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U7",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": -11
+ },
+ {
+  "op": "new",
+  "obj": "A2U8",
+  "base": "ACtb",
+  "like": "A2D7"
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "Ctb1",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "aran",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "amcs",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "acdn",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "adur",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "ahdu",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "Ctb1",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "aran",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "amcs",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "acdn",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "adur",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "ahdu",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "Ctb1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "aran",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "amcs",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "acdn",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "adur",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "ahdu",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "Ctb1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "aran",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "amcs",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "acdn",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "adur",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2U8",
+  "field": "ahdu",
+  "level": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U8",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U8",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Maul stun (dummy)"
+ },
+ {
+  "op": "set",
+  "obj": "A2U8",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.5
+ },
+ {
+  "op": "set",
+  "obj": "A2U8",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.5
+ }
+]
