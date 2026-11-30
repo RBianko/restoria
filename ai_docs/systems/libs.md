@@ -249,6 +249,10 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | `SetUnitX/Y` with pathing off on an attacking unit? | Keeps its order (851983 attack before and after) and keeps attacking (`fact_set_xy_pathing_off_keeps_target`). |
 | Landed `Damage.ELEMENTAL` on a hero (H001, armor 2)? | Full from Neutral Passive (100 of 100); from Neutral Aggressive 70 = the `Difficulty` hostile damage factor for one player; `PHYSICAL` 89.3 (armor). So `Boss.LANDED` = 1.00 and boss shares land as share x Difficulty factor (`fact_elemental_landed_on_hero`). |
 | Village spawn area regeneration | Units near `gg_rct_HeroSpawn1stVillage` regenerate about 200 HP/s (even Neutral Aggressive ones); measure spell damage elsewhere (the autotests use `gg_rct________________098`). The source is the invisible fountain `n00V` (`nfoh` copy, `ANre`) at (576, -9536): a 20 000 HP patient there went from 2000 to full in 5 s, so heal tests need a far spot too. |
+| Life Drain (`ANdr`) copy with `Ndr1` (life drained per second) 0? | The `drain` order is refused (string and id, enemy paused or awake); any `Ndr1` > 0 is accepted, `Ndr2`/`Ndr4` do not matter. A2O1 uses 0.0001, which leaves no measurable life loss (`balance_skill_A2O1_soul_siphon`, 2026-11-30). |
+| Lightning Shield (`Alsh`) on a hero? | Refused (`lightningshield`, even the stock ability on any target) until the copy's `areq` is cleared: the stock tech requirement blocks the order. Clear `areq` on every copy of a stock unit ability with a requirement. |
+| Tornado Slow Aura (`Aasl`) `Slo1`/`Slo2` sign? | Signed factors: +0.25 made a 270 unit run 337.5; -0.25 slows it to 202.5. The aura works from a locust ward (`n2W2`) at the level set with `SetUnitAbilityLevel`. |
+| Aura buff after its ward dies? | Still on the unit 1.5 s after the ward's death (Thunder Cloud); remove the buff by script when the zone ends. |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses

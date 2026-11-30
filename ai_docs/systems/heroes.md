@@ -233,7 +233,7 @@ branches' new `A0xx` objects cannot collide).
 | prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-2590, 1560) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | A016, A2P1 | K A016 |
 | defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-1170, 2115) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | A2D1, A2D2 | U A2D1 ← A008 |
 | fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-445, 720) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest | A2F1, A2F2 | U A2F1 ← A009 |
-| paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (710, 1425) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | A00Q, A2L1 | K A00Q |
+| paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (1000, 2000) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | A00Q, A2L1 | K A00Q |
 | overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (505, 4110) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | A01I, A2O1 | K A01I |
 | warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-485, -1320) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link | A01R, A2W1 | K A01R |
 | seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (630, -1820) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem | A2E1, A2E2 | U A2E1 ← A00T |
@@ -308,7 +308,7 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   never use his brand. Its `Istr`/`Iint` get +4 / 5 % of base STR and INT through `HeroPassives` (rows keyed by code and
   field now). CD 6 / 12, mana 45, 50 / 55, 60.
 - **Overlord** (`heroes/spells/overlord.lua`, `Overlord`): A2O1 Soul Siphon (`ANdr` Life Drain, order `drain`, range 600,
-  Ndr1/2/4/5 0, duration 4.25 s so the 8th tick lands inside the channel): `Channel.track` ticks every 0.5 s while the
+  Ndr2/4/5 0, Ndr1 0.0001 (at 0 the engine refuses the order), duration 4.25 s so the 8th tick lands inside the channel): `Channel.track` ticks every 0.5 s while the
   order holds, 8 ticks of `(285 + 2.35 x INT) / 8` / `(320 + 2.4 x INT) / 8` elemental, each healing the Overlord 40 %
   of the tick; a target beyond 800 ends it (the Overlord is ordered to stop). A2O2 Hex of Decay (`AEsh` copied from A01M,
   stock damage 0, buff `B2O1`, 12 s): 12 ticks of `(275 + 2.3 x INT) / 12` / `(310 + 2.35 x INT) / 12` elemental; when the
@@ -322,9 +322,9 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   12 s) with ward `n2W1` (copy of the `h01T` dummy with a banner model, `Avul,Aloc,A2W4`); `A2W4` (`AHad` copy, not a
   hero ability, Had1 3..7 by level, allies, buff `B2W1`) gives the armor, set to the skill level on the ward; damage of
   any allied unit standing inside is x 1.10 / 1.12 (`Damage.onBefore`, attacks and spells). A2W2 Thunder Cloud (`ANcl`
-  point, order `monsoon`, range 700): zone r 250, 6 s, ward `n2W2` with `A2W5` (`Aasl` copy, Slo1 25 / 30 % move, Slo2
+  point, order `monsoon`, range 700): zone r 250, 6 s, ward `n2W2` with `A2W5` (`Aasl` copy, Slo1 -25 / -30 % move (signed: a positive factor speeds up), Slo2 -
   15 / 20 % attack speed, buff `B2W2`); every 1 s one random enemy inside takes `20 + 0.2 x INT` / `25 + 0.25 x INT`
-  elemental (amount read at the cast) with a lightning. A2W3 Spirit Link (`ANcl` no target, order `spiritlink`): links
+  elemental (amount read at the cast) with a lightning; the cloud's end removes `B2W2` from enemies around it (an aura buff outlives its ward). A2W3 Spirit Link (`ANcl` no target, order `spiritlink`): links
   the Warcrafter and the nearest 4 allied player heroes within 600 for 6 / 8 s; damage from an enemy to a member is
   reduced by 0 / 10 % and split evenly between the living members by `SetWidgetLife` (registered in `Warcrafter.init`,
   after Difficulty; never below 1 HP, what a member cannot take stays on the target; a hero is in one link at a time).
@@ -335,7 +335,7 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   adds 1 Static. A2E2 Earthsplitter (`AUim` Impale, order `impale`, Uim3 damage 0, Uim1 800, stun 0.75 s from the stock
   wave): enemies within 125 of the 800 line from the Seer toward the target point take `170 + 1.4 x INT` /
   `190 + 1.45 x INT` elemental x (1 + 0.2 per Static of this Seer), the Static is spent (`Targets.line`). A2E3 Storm
-  Shield (`Alsh`, order `lightningshield`, Lsh1 0, ally or self, buff `B2E1`, 8 s): a `Zones` zone following the ally
+  Shield (`Alsh`, order `lightningshield`, Lsh1 0, `areq` cleared, ally or self, buff `B2E1`, 8 s): a `Zones` zone following the ally
   (r 200) deals `10 + 0.08 x INT` / `11 + 0.09 x INT` elemental per second to enemies inside and adds 1 Static every
   2 s; a recast on the same ally replaces it. A2E4 Storm Totem (`ANcl` point, order `stasistrap`, range 700): ward
   `n2E1` (stock Stasis Ward `otot` model, `Avul,Aloc` only) for 15 s, every 1.5 s zaps the nearest enemy within 600 for

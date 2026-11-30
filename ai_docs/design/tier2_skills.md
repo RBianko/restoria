@@ -200,7 +200,7 @@ Lineage: **K Curse (A01I)** (the "short DoT" of the owner's list). Dropped: Magi
 - Budget: shares 0.30 + 0.35 + 0.12 per target, plus Curse; × 1.5. Synergy: Rider/Seer AoE finishes targets so Hex
   jumps; Damned Doom Brand counts the Overlord's DoT ticks as his one proc.
 - As built (batch A): the Life Drain object lasts 4.25 s so the 8th tick lands inside the channel; the self-heal goes
-  through `Heal.apply` (heal power applies). Hex jumps only to an enemy without this Overlord's hex; a recast on the same
+  through `Heal.apply` (heal power applies); the copy keeps `Ndr1` 0.0001 because the engine refuses `drain` at 0 (in game 2026-11-30). Hex jumps only to an enemy without this Overlord's hex; a recast on the same
   target restarts it. Dread Radiance also hits sleeping creeps the Overlord walks past (it pulls them).
 
 ### 4.5 Warcrafter (Shaman → no hero unit yet) — support, buffs, INT
@@ -231,7 +231,7 @@ a tier-2 hero, `nchw` model, empty `uhab`) is needed before the row can exist (`
 - As built (batch A): the hero is `H2W0` (copy of H00S, fel orc warlock model). The banner bonus counts for any allied
   unit inside (pets, summons), not only heroes. Spirit Link: L3-5 last 10 / 12 / 14 s and cut 12 / 14 / 16 %; only damage
   from enemies is shared; the Warcrafter alone still gets the cut. Thunder Cloud L3-5 slow 35 / 40 / 45 % move,
-  25 / 30 / 35 % attack, zap 30 / 35 / 40 + 0.3 / 0.35 / 0.4 x INT.
+  25 / 30 / 35 % attack, zap 30 / 35 / 40 + 0.3 / 0.35 / 0.4 x INT. The slow fields are negative (positive values sped enemies up) and the slow buff is removed when the cloud ends.
 
 ### 4.6 The Seer (Shaman → `H00S`) — caster, zone control, INT
 Lineage: **U Chain Lightning ← A00T Lightning Strike**. Dropped: Combat Balance, Inspiration.
@@ -256,7 +256,7 @@ Lineage: **U Chain Lightning ← A00T Lightning Strike**. Dropped: Combat Balanc
   zone summons. Test: totem alone zaps 10 times in 15 s; CL near it produces a second chain.
 - As built (batch A): Chain Lightning bounces 2 / 3 / 3 / 4 / 4 times. Static belongs to the Seer who applied it. The
   Earthsplitter damage lands at the cast, the stun with the stock wave. One totem per Seer (a new one replaces it); the
-  totem's echo also adds Static. The totem ward uses the stock Stasis Ward model.
+  totem's echo also adds Static. The totem ward uses the stock Stasis Ward model. Storm Shield has `areq` cleared (the stock requirement refused the order on heroes).
 
 ### 4.7 Rider (Berserk → `H00N`) — melee DPS, AoE, STR
 Lineage: **K Rage of the Berserker (A013)** (owner's "buff +AS +MS"). Dropped: Rage Strike, Weakening Scream (its

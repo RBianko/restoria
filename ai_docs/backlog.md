@@ -30,13 +30,14 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     the old path had already gone wrong for them).
   - `A04E`, `A04A`, `A048`, `A04B` (old `H00M` hero abilities) and `A000,A005,A002,A003,A006` on `H00N` were only
     removed from the hero lists; the ability objects stay (some are used elsewhere).
-- Tier-2 batch A (2026-11-30, branch `tier2-batch-a`: Fallen, Paladin, Overlord, Warcrafter, The Seer; built without the
-  game), open:
-  - Nothing of it has run in game: run `--only` the `tier2_skills_a` tests, `profession_<id>*`, `tier2_mentors_placed_and_sell_books`,
-    `tier2_books_on_real_rows`, `save_load_v2_tier2_rows`. Engine assumptions to check first are listed per skill in the
-    branch report (Life Drain `Ndr*` and Impale `Uim*` field ids, Tornado Slow Aura `Slo1`/`Slo2`, an `AHad`/`Aasl` aura on
-    a locust ward, `ANcl` orders `holybolt`/`innerfire`/`healingward`/`monsoon`/`spiritlink`/`chainlightning`/`stasistrap`).
-  - Mentors `h2M5`..`h2M9` are created only by `src/generated/units.lua`; `war3mapUnits.doo` still lacks them.
+- Tier-2 batch A (2026-11-30, branch `tier2-batch-a`: Fallen, Paladin, Overlord, Warcrafter, The Seer), open:
+  - ~~Nothing of it has run in game~~ (merged; every `tier2_skills_a` test, the generated `profession_*` tests of the five
+    rows, `tier2_books_on_real_rows`, `tier2_mentors_placed_and_sell_books` and the save tests pass in game 2026-11-30 after
+    object fixes: A2O1 `Ndr1` 0.0001 (`drain` is refused at 0), A2W5 `Slo1`/`Slo2` negative (positive sped enemies up),
+    A2E3 `areq` cleared (the stock requirement refused `lightningshield`); code: the Thunder Cloud slow buff is removed
+    when the cloud ends). The attack-speed part of the Thunder Cloud slow is set but not measured.
+  - ~~Mentors `h2M5`..`h2M9` only in `src/generated/units.lua`~~ (also in `war3mapUnits.doo`; `h2M6` moved to (1000, 2000),
+    650+ from every mentor incl. batch B's `h2MC` (685, 1205)). Needs eyes on screen: the five spots.
   - Guessed art paths (a wrong one shows a placeholder, nothing breaks): Warcrafter / `h2M8` model
     `units\demon\ChaosWarlock\ChaosWarlock.mdl` and icon `BTNChaosWarlock.blp`, War Banner ward model
     `Objects\InventoryItems\BattleStandard\BattleStandard.mdl`, Thunder Cloud ward model `CloudOfFog.mdl`, icon

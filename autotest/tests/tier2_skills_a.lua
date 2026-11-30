@@ -203,6 +203,8 @@ do
 	AT_Test("tier2_fallen_soul_harvest", function()
 		withHero("H000", 45, function(hero)
 			sturdy(hero)
+			-- An idle hero would attack the hostile dummies and refresh their last hit.
+			PauseUnit(hero, true)
 			learn(hero, "A2F4", 1)
 			local function victim(dx, dy)
 				local u = dummy(AGGRO, dx, dy, {maxLife = 50})
@@ -233,6 +235,7 @@ do
 			Fallen.SOUL_LIFE = life
 			AT_Wait(1.5)
 			AT_Equal(Fallen.souls(hero), 0, "souls fade together after the last one's time")
+			PauseUnit(hero, false)
 		end)
 	end)
 
@@ -320,6 +323,8 @@ do
 				withAlly("H001", 250, function(ally)
 					local enemy = dummy(AGGRO, 120)
 					SetUnitInvulnerable(enemy, true)
+					-- The idle ally would hit the target between the Paladin's attacks and use the brand.
+					PauseUnit(ally, true)
 					local ok, err = pcall(function()
 						Paladin.roll = function() return true end
 						attackTimes(hero, enemy, 1)
@@ -329,6 +334,7 @@ do
 						AT_Check(Paladin.branded(enemy), "the Paladin's own attack does not use his brand")
 						local since = #heals
 						SetUnitInvulnerable(enemy, false)
+						PauseUnit(ally, false)
 						IssueTargetOrder(ally, "attack", enemy)
 						AT_Check(AT_WaitUntil(function() return #healsTo(since, hero, ally) >= 1 end, 6), "the ally's attack did not use the brand")
 						IssueImmediateOrder(ally, "stop")
@@ -424,7 +430,11 @@ do
 			local total = SkillScaling.amount(hero, row, 2)
 			local since = #events
 			castTarget(hero, "A2O2", "shadowstrike", enemy)
-			AT_Wait(12.8)
+			AT_Wait(0.6)
+			-- The ranged Overlord would keep shooting the dummy and add attack damage to the life lost.
+			PauseUnit(hero, true)
+			AT_Wait(12.2)
+			PauseUnit(hero, false)
 			local got = hits(since, hero, enemy)
 			AT_Log("INFO A2O2 level 2: " .. string.format("%.1f", sum(got)) .. " in " .. #got .. ", life lost " .. string.format("%.1f", lifeLost(enemy)) .. ", formula " .. string.format("%.1f", total))
 			AT_Equal(#got, 12, "twelve ticks")
@@ -706,7 +716,12 @@ do
 					local since = #events
 					castTarget(hero, "A2E3", "lightningshield", ally)
 					AT_Check(AT_WaitUntil(function() return Seer.shieldOf(ally) ~= nil end, 2), "no Storm Shield on the ally")
+					-- Idle, both would attack the dummy and add attack damage to its life lost.
+					PauseUnit(hero, true)
+					PauseUnit(ally, true)
 					AT_Wait(8.5)
+					PauseUnit(hero, false)
+					PauseUnit(ally, false)
 					local got = hits(since, hero, close)
 					AT_Log("INFO A2E3 level " .. level .. ": " .. #got .. " ticks of " .. string.format("%.1f", got[1] and got[1].amount or -1)
 						.. ", formula " .. string.format("%.1f", amount) .. ", Static " .. Seer.static(close, hero))

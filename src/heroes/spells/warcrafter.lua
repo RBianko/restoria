@@ -11,6 +11,7 @@ Warcrafter = {
 do
 	local BANNER_AURA = FourCC("A2W4")
 	local CLOUD_AURA = FourCC("A2W5")
+	local CLOUD_BUFF = FourCC("B2W2")
 	local BANNER_BONUS = {0.10, 0.12, 0.14, 0.16, 0.18}
 	local LINK_TIME = {6.00, 8.00, 10.00, 12.00, 14.00}
 	local LINK_REDUCTION = {0.00, 0.10, 0.12, 0.14, 0.16}
@@ -85,6 +86,13 @@ do
 			tag = "thunder_cloud", ward = "n2W2",
 			onTick = function(z)
 				zap(caster, z, amount)
+			end,
+			-- An aura buff outlives its removed ward by up to 2 s; the slow must end with the cloud.
+			onEnd = function(z)
+				local list = Targets.near(z.x, z.y, z.radius + 200.00, Targets.enemiesOf(caster))
+				for i = 1, #list do
+					UnitRemoveAbility(list[i].unit, CLOUD_BUFF)
+				end
 			end,
 		})
 		if zone.ward ~= nil then
