@@ -1,0 +1,157 @@
+[
+ {
+  "op": "set",
+  "obj": "H00W",
+  "field": "upra",
+  "level": 0,
+  "type": "string",
+  "value": "AGI"
+ },
+ {
+  "op": "set",
+  "obj": "H00W",
+  "field": "uagi",
+  "level": 0,
+  "type": "int",
+  "value": 20
+ },
+ {
+  "op": "set",
+  "obj": "H00W",
+  "field": "ustr",
+  "level": 0,
+  "type": "int",
+  "value": 9
+ },
+ {
+  "op": "set",
+  "obj": "H00W",
+  "field": "uint",
+  "level": 0,
+  "type": "int",
+  "value": 13
+ },
+ {
+  "op": "set",
+  "obj": "H00W",
+  "field": "uagp",
+  "level": 0,
+  "type": "unreal",
+  "value": 1.0
+ },
+ {
+  "op": "set",
+  "obj": "H00W",
+  "field": "uinp",
+  "level": 0,
+  "type": "unreal",
+  "value": 0.5
+ },
+ {
+  "op": "new",
+  "obj": "h2MD",
+  "base": "hfoo",
+  "like": "h2M1"
+ },
+ {
+  "op": "set",
+  "obj": "h2MD",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Mentor of the |cffffcc00Snipers|r"
+ },
+ {
+  "op": "set",
+  "obj": "h2MD",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "units\\nightelf\\Archer\\Archer.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "h2MD",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNArcher.blp"
+ },
+ {
+  "op": "new",
+  "obj": "n2N1",
+  "base": "hgry"
+ },
+ {
+  "op": "set",
+  "obj": "n2N1",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Hawk"
+ },
+ {
+  "op": "set",
+  "obj": "n2N1",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "units\\creeps\\WarEagle\\WarEagle.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "n2N1",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNWarEagle.blp"
+ },
+ {
+  "op": "set",
+  "obj": "n2N1",
+  "field": "uabi",
+  "level": 0,
+  "type": "string",
+  "value": "Avul"
+ },
+ {
+  "op": "set",
+  "obj": "n2N1",
+  "field": "upgr",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "n2N1",
+  "field": "ufoo",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "n2N1",
+  "field": "usca",
+  "level": 0,
+  "type": "real",
+  "value": 1.0
+ },
+ {
+  "op": "set",
+  "obj": "n2N1",
+  "field": "ua1c",
+  "level": 0,
+  "type": "unreal",
+  "value": 1.0
+ },
+ {
+  "op": "set",
+  "obj": "n2N1",
+  "field": "ua1m",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Weapons\\WardenMissile\\WardenMissile.mdl"
+ }
+]

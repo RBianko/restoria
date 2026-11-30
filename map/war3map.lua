@@ -10823,6 +10823,7 @@ function CreateNeutralPassive()
 	u = CreateUnit(p, FourCC("h2MA"), -9485.0, -10690.0, 270.000)
 	u = CreateUnit(p, FourCC("h2MB"), -1830.0, -5550.0, 270.000)
 	u = CreateUnit(p, FourCC("h2MC"), 685.0, 1205.0, 270.000)
+	u = CreateUnit(p, FourCC("h2MD"), -2510.0, 4955.0, 270.000)
 end
 
 function CreatePlayerBuildings()
@@ -11806,6 +11807,8 @@ do
 			skills = {"A2K1", "A2K2", "A2K3", "A2K4"}, inherits = {A2K1 = "A00R"}, granted = {"A2K1", "A2K2"}},
 		{id = "herald", tier = 2, from = {"H00C"}, to = "H00Q", mentor = "h2MC", minLevel = 40,
 			skills = {"A2H1", "A2H2", "A2H3", "A2H4"}, inherits = {A2H1 = "A05T"}, granted = {"A2H1", "A2H2"}},
+		{id = "sniper", tier = 2, from = {"H00I"}, to = "H00W", mentor = "h2MD", minLevel = 40,
+			skills = {"A01L", "A2N1", "A2N2", "A2N3"}, granted = {"A01L", "A2N1"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -12851,6 +12854,9 @@ do
 		{code = "A2K3", tier = 2, kind = "damage", shape = "thornbind", stat = "INT", flat = 195, k = 1.65},
 		{code = "A2H1", tier = 2, kind = "damage", shape = "ambush", stat = "AGI", damage = "physical", flat = 170, k = 1.00,
 			terms = {{stat = "ATK", k = 0.50}}},
+		{code = "A2N1", tier = 2, kind = "damage", shape = "piercing", stat = "AGI", damage = "physical", flat = 250, k = 2.05},
+		{code = "A2N2", tier = 2, kind = "damage", shape = "fallback", stat = "AGI", damage = "physical", flat = 190, k = 1.55},
+		{code = "A2N3", tier = 2, kind = "damage", shape = "hawk", stat = "AGI", damage = "physical", flat = {15, 17, 19, 21, 23}, k = {0.25, 0.27, 0.29, 0.31, 0.33}},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
@@ -14534,6 +14540,214 @@ do
 			local unit = GetIndexedUnit()
 			pending[unit] = nil
 			endCrescendo(unit)
+		end)
+	end
+end
+Sniper = {
+	SHOT_LENGTH = 1000.00,
+	SHOT_HALF_WIDTH = 100.00,
+	SHOT_FALLOFF = 0.80,
+	LEAP_TIME = 0.25,
+	SLOW_RADIUS = 250.00,
+	EMPOWER_TIME = 4.00,
+	HAWK_TIME = 45.00,
+	HAWK_STEP = 0.50,
+	HAWK_LEASH = 500.00,
+	SHRED_TIME = 6.00,
+}
+
+do
+	local SLOW = "A2N4"
+	local HAWK = "n2N1"
+	local SHRED = "hawk_shred"
+	local SHRED_MAX = {3, 4, 5, 6, 7}
+	local EMPOWER_EFFECT = "Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl"
+	local SHOT_EFFECT = "Abilities\\Weapons\\MoonPriestessMissile\\MoonPriestessMissile.mdl"
+	local empowered = {}
+	local hawks = {}
+	local hawkList = {}
+	local hawkOf = {}
+	local lastTarget = {}
+	local hawkTimer = nil
+
+	-- The n-th enemy along the line (1-based) takes 20 % less than the one before.
+	function Sniper.falloff(n)
+		return Sniper.SHOT_FALLOFF ^ (n - 1)
+	end
+
+	function Sniper.shredMax(level)
+		return SHRED_MAX[level]
+	end
+
+	function Sniper.shotEnd(x, y, tx, ty, facing)
+		local dx, dy = tx - x, ty - y
+		local length = math.sqrt(dx * dx + dy * dy)
+		if length < 1.00 then
+			dx, dy, length = math.cos(facing), math.sin(facing), 1.00
+		end
+		return x + dx / length * Sniper.SHOT_LENGTH, y + dy / length * Sniper.SHOT_LENGTH
+	end
+
+	function Sniper.empowered(unit)
+		local e = empowered[unit]
+		return e ~= nil and e.ends > Clock.now()
+	end
+
+	function Sniper.hawkOf(sniper)
+		return hawkOf[sniper]
+	end
+
+	local function piercingShot(caster, target, level, x, y)
+		if target ~= nil then
+			x, y = GetUnitX(target), GetUnitY(target)
+		end
+		local cx, cy = GetUnitX(caster), GetUnitY(caster)
+		local ex, ey = Sniper.shotEnd(cx, cy, x, y, GetUnitFacing(caster) * bj_DEGTORAD)
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2N1"), level)
+		local list = Targets.line(cx, cy, ex, ey, Sniper.SHOT_HALF_WIDTH, Targets.enemiesOf(caster))
+		for i = 1, #list do
+			local u = list[i].unit
+			DestroyEffect(AddSpecialEffectTarget(SHOT_EFFECT, u, "chest"))
+			Damage.deal(caster, u, amount * Sniper.falloff(i), Damage.PHYSICAL)
+		end
+	end
+
+	local function fallBack(caster, _, level, x, y)
+		local list = Targets.near(GetUnitX(caster), GetUnitY(caster), Sniper.SLOW_RADIUS, Targets.enemiesOf(caster))
+		for i = 1, #list do
+			DummyCast.target(caster, SLOW, 1, "slow", list[i].unit)
+		end
+		empowered[caster] = {ends = Clock.now() + Sniper.EMPOWER_TIME, level = level}
+		Dash.move(caster, x, y, {duration = Sniper.LEAP_TIME})
+	end
+
+	local function shred(sniper, target, level)
+		local key = "hawk " .. GetHandleId(sniper)
+		local mark = SkillMarks.add(target, SHRED, {owner = sniper, max = SHRED_MAX[level], duration = Sniper.SHRED_TIME, onExpire = function()
+			if GetUnitTypeId(target) ~= 0 then
+				UnitDeltas.set(target, key, "armor", 0)
+			end
+		end})
+		UnitDeltas.set(target, key, "armor", -mark.stacks)
+	end
+
+	local function onBeforeDamage(event)
+		if event.isAttack and hawks[event.source] ~= nil then
+			event.amount = 0.00
+		end
+	end
+
+	-- The hawk's own hit is zeroed; the Sniper deals the scripted hit so kill credit and spell power are his.
+	local function onAfterDamage(event)
+		local source, target = event.source, event.target
+		if not event.isAttack or source == nil or target == nil then
+			return
+		end
+		local hawk = hawks[source]
+		if hawk ~= nil then
+			if UnitAlive(hawk.sniper) and UnitAlive(target) then
+				Damage.deal(hawk.sniper, target, SkillScaling.amount(hawk.sniper, SkillScaling.row("A2N3"), hawk.level), Damage.PHYSICAL)
+				if UnitAlive(target) then
+					shred(hawk.sniper, target, hawk.level)
+				end
+			end
+			return
+		end
+		local e = empowered[source]
+		if e == nil or not IsUnitEnemy(target, GetOwningPlayer(source)) then
+			return
+		end
+		empowered[source] = nil
+		if e.ends > Clock.now() then
+			DestroyEffect(AddSpecialEffectTarget(EMPOWER_EFFECT, target, "origin"))
+			Damage.deal(source, target, SkillScaling.amount(source, SkillScaling.row("A2N2"), e.level), Damage.PHYSICAL)
+		end
+	end
+
+	local function onAttacked(target)
+		local attacker = GetAttacker()
+		if hawkOf[attacker] ~= nil then
+			lastTarget[attacker] = target
+		end
+	end
+
+	local function dismiss(hawk)
+		local h = hawks[hawk]
+		if h == nil then
+			return
+		end
+		hawks[hawk] = nil
+		for i = #hawkList, 1, -1 do
+			if hawkList[i] == hawk then
+				table.remove(hawkList, i)
+			end
+		end
+		if hawkOf[h.sniper] == hawk then
+			hawkOf[h.sniper] = nil
+		end
+		if UnitAlive(hawk) then
+			KillUnit(hawk)
+		end
+	end
+
+	-- An array, not pairs(): orders must go out in the same order on every client.
+	local function steer()
+		for i = #hawkList, 1, -1 do
+			local hawk = hawkList[i]
+			local h = hawks[hawk]
+			local sniper = h.sniper
+			if not UnitAlive(hawk) or not UnitAlive(sniper) then
+				dismiss(hawk)
+			else
+				local target = lastTarget[sniper]
+				if target ~= nil and UnitAlive(target) and IsUnitEnemy(target, GetOwningPlayer(sniper)) then
+					if h.target ~= target or GetUnitCurrentOrder(hawk) ~= OrderId("attack") then
+						h.target = target
+						IssueTargetOrder(hawk, "attack", target)
+					end
+				else
+					lastTarget[sniper] = nil
+					h.target = nil
+					local dx, dy = GetUnitX(hawk) - GetUnitX(sniper), GetUnitY(hawk) - GetUnitY(sniper)
+					if dx * dx + dy * dy > Sniper.HAWK_LEASH * Sniper.HAWK_LEASH then
+						IssueTargetOrder(hawk, "move", sniper)
+					end
+				end
+			end
+		end
+	end
+
+	local function hawkCompanion(caster, _, level)
+		local old = hawkOf[caster]
+		if old ~= nil then
+			dismiss(old)
+		end
+		local hawk = Zones.summon(GetOwningPlayer(caster), HAWK, GetUnitX(caster), GetUnitY(caster), Sniper.HAWK_TIME)
+		hawks[hawk] = {sniper = caster, level = level}
+		hawkList[#hawkList + 1] = hawk
+		hawkOf[caster] = hawk
+		if hawkTimer == nil then
+			hawkTimer = CreateTimer()
+			TimerStart(hawkTimer, Sniper.HAWK_STEP, true, steer)
+		end
+		steer()
+	end
+
+	Spells.register("A2N1", piercingShot)
+	Spells.register("A2N2", fallBack)
+	Spells.register("A2N3", hawkCompanion)
+	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)
+	Damage.onBefore(onBeforeDamage)
+	Damage.onAfter(onAfterDamage)
+
+	function Sniper.init()
+		OnUnitDeindex(function()
+			local unit = GetIndexedUnit()
+			empowered[unit] = nil
+			lastTarget[unit] = nil
+			if hawks[unit] ~= nil then
+				dismiss(unit)
+			end
 		end)
 	end
 end
@@ -18987,7 +19201,7 @@ do
 		"H001", "H004", "H002", "H00K", "H00D", "H00C", "H00B", "H00A",
 		"H00I", "H00L", "H00G", "H00E", "H00H", "H00F", "H00J", "H00N", "H00U", "H00V",
 		"H00M",
-		"H00X", "H00T", "H00Q",
+		"H00X", "H00T", "H00Q", "H00W",
 	}
 	local ITEM_TYPES = {
 		"I00B", "I007", "I00J", "I01L", "I02H", "I008", "I015", "I00K", "I027", "I02M",
@@ -22068,6 +22282,7 @@ function InitCustomTriggers()
 	SafeCall(SoulWarden.init)
 	SafeCall(Keeper.init)
 	SafeCall(Herald.init)
+	SafeCall(Sniper.init)
 	SafeCall(Craft.init)
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()

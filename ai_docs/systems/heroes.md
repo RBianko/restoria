@@ -235,6 +235,7 @@ branches' new `A0xx` objects cannot collide).
 | soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-9485, -10690) | A01B Druid Armour, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form | A01B, A2U1 | K A01B |
 | keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-1830, -5550) | A2K1 Lifebloom, A2K2 Grove Guardian, A2K3 Thornbind, A2K4 Barkskin | A2K1, A2K2 | U A2K1 ← A00R |
 | herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (685, 1205) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse | A2H1, A2H2 | U A2H1 ← A05T |
+| sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-2510, 4955) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion | A01L, A2N1 | K A01L |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -310,6 +311,18 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   of attacks crit for x (1.6 + 0.003 x AGI), red floating number. A2H4 Rallying Verse (`ANcl` no target, order `roar`):
   allies within 400 lose negative buffs (`UnitRemoveBuffs(u, false, true)`) and deal +15 / 20 % damage (attacks and
   spells, mark `rallied`) for 4 / 5 s. CD 10 / 18, mana 60 / 70.
+- **Sniper** (`heroes/spells/sniper.lua`, `Sniper`; `H00W` was an `Hblm` copy with INT primary: now `AGI`, AGI 20 + 1.0,
+  STR 9 + 0.75, INT 13 + 0.5 per level): A2N1 Piercing Shot (`AUcs`, stock damage 0, distance 1000, missile art Moon
+  Priestess arrow; not Shockwave, which fells trees): enemies within 100 of the 1000 line toward the target point take
+  `250 + 2.05 x AGI` / `280 + 2.1 x AGI` physical, the n-th along the line x 0.8^(n-1) (`Targets.line`). A2N2 Fall Back
+  (`ANcl` point, order `rainoffire`, range 400): enemies within 250 of the start get a `DummyCast` of `A2N4` (`ACsw`
+  copy, 40 % move slow, 2 s), then a 0.25 s `Dash` slide to the point; the next attack on an enemy within 4 s adds
+  `190 + 1.55 x AGI` / `215 + 1.6 x AGI` physical. A2N3 Hawk Companion (`ANcl` no target, order `spiritwolf`): hawk
+  `n2N1` (`hgry` copy, War Eagle model, `Avul`, attack every 1 s) for 45 s; every 0.5 s it is ordered onto the last unit
+  the Sniper attacked, or back to him beyond 500; its own hits are zeroed and the Sniper deals `15 + 0.25 x AGI` /
+  `17 + 0.27 x AGI` physical instead (kill credit, spell power), plus -1 armor per hit (mark `hawk_shred`, max 3 / 4,
+  `UnitDeltas` key per Sniper, all back 6 s after the last hit); a new cast replaces the hawk. CD 9 / 12 / 50, mana 50,
+  55 / 40 / 75.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

@@ -192,6 +192,7 @@ function KillUnit(u) u.alive = false end
 local summons, zones = {}, {}
 Zones = {
 	summon = function(owner, code, x, y, duration, stats)
+		stats = stats or {}
 		local u = unit(owner, x, y, {life = stats.life})
 		u.code, u.damage, u.duration = code, stats.damage, duration
 		summons[#summons + 1] = u
@@ -355,6 +356,86 @@ do
 	check(near(attack(friend, target, 100), 115) and near(attack(far, target, 100), 100), "rallied ally +15 %, the far one not")
 	advance(now + 4.1)
 	check(near(attack(friend, target, 100), 100), "rally over after 4 s")
+end
+
+-- Sniper
+bj_DEGTORAD = math.pi / 180
+function GetUnitFacing(u) return u.facing or 0 end
+function GetHandleId(u) for i, v in ipairs(units) do if v == u then return i end end return 0 end
+function OrderId(s) return s end
+function GetUnitCurrentOrder(u) return u.order end
+local orders = {}
+function IssueTargetOrder(u, order, target) u.order = order; orders[#orders + 1] = {unit = u, order = order, target = target}; return true end
+function Targets.line(x1, y1, x2, y2, halfWidth, keep)
+	local dx, dy = x2 - x1, y2 - y1
+	local length = math.sqrt(dx * dx + dy * dy)
+	local list = {}
+	for _, u in ipairs(units) do
+		local d2, t = Targets.segmentDistance2(u.x, u.y, x1, y1, x2, y2)
+		if d2 <= halfWidth * halfWidth and keep(u) then
+			list[#list + 1] = {unit = u, d = t * length, n = #list}
+		end
+	end
+	return Targets.sort(list)
+end
+local casts = {}
+DummyCast = {target = function(source, code, level, order, target) casts[#casts + 1] = {code = code, order = order, target = target}; return true end}
+local deltas = {}
+UnitDeltas = {set = function(u, key, field, amount) deltas[#deltas + 1] = {unit = u, key = key, field = field, amount = amount}; u.armorDelta = amount end}
+dofile(root .. "/src/heroes/spells/sniper.lua")
+check(registered.A2N1 and registered.A2N2 and registered.A2N3, "Sniper skills registered")
+check(Sniper.falloff(1) == 1 and near(Sniper.falloff(2), 0.8) and near(Sniper.falloff(3), 0.64), "falloff 20 % per enemy")
+local sx, sy = Sniper.shotEnd(0, 0, 100, 0, 0)
+check(near(sx, 1000) and near(sy, 0), "the shot runs 1000 toward the point")
+
+reset()
+now = 0.0
+do
+	local sniper = unit(0, 0, 0, {agi = 100, hero = true})
+	local a = unit(5, 200, 0, {life = 100000})
+	local b = unit(5, 400, 50, {life = 100000})
+	local c = unit(5, 900, -50, {life = 100000})
+	local off = unit(5, 400, 300, {life = 100000})
+	local behind = unit(5, -200, 0, {life = 100000})
+	registered.A2N1(sniper, nil, 1, 300, 0)
+	local shot = SkillScaling.amount(sniper, SkillScaling.row("A2N1"), 1)
+	check(near(shot, 250 + 2.05 * 100), "Piercing Shot amount")
+	check(#dealt == 3 and dealt[1].target == a and dealt[2].target == b and dealt[3].target == c, "three enemies on the line in order")
+	check(near(dealt[1].amount, shot) and near(dealt[2].amount, shot * 0.8) and near(dealt[3].amount, shot * 0.64) and dealt[1].kind == Damage.PHYSICAL, "100 %, 80 %, 64 %")
+
+	dealt = {}
+	registered.A2N2(sniper, nil, 1, -300, 0)
+	check(#casts == 2 and casts[1].code == "A2N4" and casts[1].order == "slow", "two enemies within 250 of the start slowed: " .. #casts)
+	check(sniper.x == -300 and Sniper.empowered(sniper), "leaps back, next attack empowered")
+	attack(sniper, a, 30)
+	local fb = SkillScaling.amount(sniper, SkillScaling.row("A2N2"), 1)
+	check(#dealt == 2 and near(dealt[2].amount, fb) and not Sniper.empowered(sniper), "the next attack adds the Fall Back bonus once")
+	attack(sniper, a, 30)
+	check(#dealt == 3, "only one empowered attack")
+	registered.A2N2(sniper, nil, 1, -350, 0)
+	advance(4.1)
+	dealt = {}
+	attack(sniper, a, 30)
+	check(#dealt == 1, "the empowerment expires after 4 s")
+
+	registered.A2N3(sniper, nil, 1)
+	local hawk = Sniper.hawkOf(sniper)
+	check(hawk ~= nil and hawk.code == "n2N1" and hawk.duration == 45, "hawk summoned for 45 s")
+	attacker = sniper
+	unitEvents.attacked(a)
+	advance(now + 0.5)
+	check(orders[#orders].unit == hawk and orders[#orders].order == "attack" and orders[#orders].target == a, "hawk attacks the Sniper's target")
+	dealt = {}
+	local per = SkillScaling.amount(sniper, SkillScaling.row("A2N3"), 1)
+	check(attack(hawk, a, 12) == 0, "the hawk's own hit is zeroed")
+	check(#dealt == 2 and dealt[2].source == sniper and near(dealt[2].amount, per), "the Sniper deals the hawk hit")
+	check(a.armorDelta == -1, "one armor shred")
+	for _ = 1, 3 do attack(hawk, a, 12) end
+	check(a.armorDelta == -3, "shred capped at 3 on level 1: " .. a.armorDelta)
+	advance(now + 6.1)
+	check(a.armorDelta == 0, "armor back 6 s after the last hit")
+	registered.A2N3(sniper, nil, 1)
+	check(not hawk.alive and Sniper.hawkOf(sniper) ~= hawk, "a new hawk replaces the old one")
 end
 
 print("TIER2_SKILLS_B_OK")

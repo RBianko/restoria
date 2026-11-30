@@ -81,6 +81,7 @@ heroes/spells/defender.lua
 heroes/spells/soul_warden.lua
 heroes/spells/keeper.lua
 heroes/spells/herald.lua
+heroes/spells/sniper.lua
 
 quests/setup.lua
 quests/q01_03_wolf.lua

@@ -455,4 +455,105 @@ do
 			end
 		end)
 	end)
+
+	-- Sniper
+	AT_Test("balance_skill_A2N1_piercing_shot", function()
+		local row = SkillScaling.row("A2N1")
+		for level = 1, 2 do
+			withHero("H00W", function(hero)
+				learn(hero, "A2N1", level)
+				local line = {dummy(AGGRO, 300), dummy(AGGRO, 500, 40), dummy(AGGRO, 700, -40)}
+				local off = dummy(AGGRO, 500, 300)
+				local expected = SkillScaling.amount(hero, row, level)
+				local since = #events
+				castPoint(hero, "A2N1", "carrionswarm", GetUnitX(line[1]), GetUnitY(line[1]))
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, line[3]) >= 1 end, 3), "the third enemy on the line was not hit")
+				AT_Wait(1.0)
+				for i = 1, 3 do
+					local got = hits(since, hero, line[i])
+					local want = expected * Sniper.falloff(i)
+					AT_Log("INFO A2N1 level " .. level .. " enemy " .. i .. ": " .. string.format("%.1f", sum(got)) .. " in " .. #got .. ", formula " .. string.format("%.1f", want))
+					AT_Equal(#got, 1, "one hit on enemy " .. i .. " (stock swarm damage is 0)")
+					AT_Check(near(sum(got), want), "enemy " .. i .. ": " .. sum(got) .. ", expected " .. want)
+					AT_Equal(got[1].kind, Damage.PHYSICAL, "physical")
+				end
+				AT_Equal(#hits(since, hero, off), 0, "enemy 300 off the line hit")
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2N2_fall_back", function()
+		local row = SkillScaling.row("A2N2")
+		for level = 1, 2 do
+			withHero("H00W", function(hero)
+				learn(hero, "A2N2", level)
+				fixedAttack(hero, 50)
+				local near1 = dummy(AGGRO, 150)
+				local far = dummy(AGGRO, 450, 200)
+				local x0, y0 = GetUnitX(hero), GetUnitY(hero)
+				local since = #events
+				castPoint(hero, "A2N2", "rainoffire", x0 - 350, y0)
+				AT_Check(AT_WaitUntil(function() return Sniper.empowered(hero) end, 2), "Fall Back did not fire")
+				AT_Wait(0.5)
+				local dx, dy = GetUnitX(hero) - (x0 - 350), GetUnitY(hero) - y0
+				AT_Log("INFO A2N2 level " .. level .. ": landed " .. string.format("%.0f", math.sqrt(dx * dx + dy * dy)) .. " from the point")
+				AT_Check(math.sqrt(dx * dx + dy * dy) < 60, "the Sniper did not reach the point")
+				AT_Check(GetUnitAbilityLevel(near1, FourCC("Bslo")) > 0, "enemy at the start not slowed")
+				AT_Equal(GetUnitAbilityLevel(far, FourCC("Bslo")), 0, "enemy 500 away slowed")
+				attacksOn(hero, near1, 1, 6)
+				AT_Wait(0.2)
+				local bonus = hits(since, hero, near1, false)
+				local expected = SkillScaling.amount(hero, row, level)
+				AT_Log("INFO A2N2 level " .. level .. ": bonus " .. string.format("%.1f", sum(bonus)) .. ", formula " .. string.format("%.1f", expected))
+				AT_Equal(#bonus, 1, "one empowered bonus")
+				AT_Check(near(sum(bonus), expected), "Fall Back bonus " .. sum(bonus) .. ", formula " .. expected)
+				AT_Check(not Sniper.empowered(hero), "empowerment spent")
+				AT_Wait(2.0)
+				AT_Equal(GetUnitAbilityLevel(near1, FourCC("Bslo")), 0, "slow over after 2 s")
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2N3_hawk_companion", function()
+		local row = SkillScaling.row("A2N3")
+		withHero("H00W", function(hero)
+			learn(hero, "A2N3", 1)
+			local enemy = dummy(AGGRO, 450)
+			local armor = BlzGetUnitArmor(enemy)
+			castNow(hero, "A2N3", "spiritwolf")
+			AT_Check(AT_WaitUntil(function() return Sniper.hawkOf(hero) ~= nil end, 2), "no hawk")
+			local hawk = Sniper.hawkOf(hero)
+			AT_Equal(GetUnitTypeId(hawk), FourCC("n2N1"), "hawk type")
+			AT_Check(GetUnitAbilityLevel(hawk, FourCC("Avul")) > 0, "hawk invulnerable")
+			local since = #events
+			IssueTargetOrder(hero, "attack", enemy)
+			AT_WaitUntil(function() return #hits(since, hero, enemy, true) >= 1 end, 4, 0.05)
+			IssueImmediateOrder(hero, "stop")
+			PauseUnit(hero, true)
+			local per = SkillScaling.amount(hero, row, 1)
+			AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy, false) >= 4 end, 15), "the hawk did not hit 4 times: " .. #hits(since, hero, enemy, false))
+			local scripted = hits(since, hero, enemy, false)
+			AT_Log("INFO A2N3: " .. #scripted .. " hawk hits of " .. string.format("%.1f", scripted[1].amount) .. ", formula " .. string.format("%.1f", per) .. ", armor " .. BlzGetUnitArmor(enemy))
+			for _, e in ipairs(scripted) do
+				AT_Check(near(e.amount, per, 0.5) and e.kind == Damage.PHYSICAL, "hawk hit " .. e.amount .. ", formula " .. per)
+			end
+			AT_Equal(#hits(since, hawk, enemy, true), 0, "the hawk's own hit landed with damage")
+			AT_Check(near(BlzGetUnitArmor(enemy), armor - Sniper.shredMax(1), 0.01), "armor shred capped at 3: " .. BlzGetUnitArmor(enemy))
+			PauseUnit(hero, false)
+			KillUnit(hawk)
+			AT_Wait(Sniper.SHRED_TIME + 0.3)
+			AT_Check(near(BlzGetUnitArmor(enemy), armor, 0.01), "armor back 6 s after the last hit: " .. BlzGetUnitArmor(enemy))
+		end)
+	end)
+
+	AT_Test("tier2_sniper_object_data", function()
+		withHero("H00W", function(hero)
+			AT_Check(GetHeroAgi(hero, false) > GetHeroInt(hero, false), "Sniper AGI above INT at 45: " .. GetHeroAgi(hero, false) .. " / " .. GetHeroInt(hero, false))
+			for level = 1, 5 do
+				AT_Check(near(abilityReal(hero, "A2N1", "Ucs1", level), 0, 0.001), "Piercing Shot stock damage 0 at " .. level)
+				AT_Check(near(abilityReal(hero, "A2N1", "Ucs3", level), 1000, 0.01), "Piercing Shot distance at " .. level)
+			end
+			AT_Check(near(abilityReal(hero, "A2N4", "Slo1", 1), 0.4, 0.001), "Fall Back slow 40 %")
+		end)
+	end)
 end

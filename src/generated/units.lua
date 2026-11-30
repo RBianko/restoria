@@ -1169,6 +1169,7 @@ function CreateNeutralPassive()
 	u = CreateUnit(p, FourCC("h2MA"), -9485.0, -10690.0, 270.000)
 	u = CreateUnit(p, FourCC("h2MB"), -1830.0, -5550.0, 270.000)
 	u = CreateUnit(p, FourCC("h2MC"), 685.0, 1205.0, 270.000)
+	u = CreateUnit(p, FourCC("h2MD"), -2510.0, 4955.0, 270.000)
 end
 
 function CreatePlayerBuildings()
