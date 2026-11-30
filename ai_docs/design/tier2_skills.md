@@ -1,8 +1,9 @@
 # Tier-2 profession skills (design draft, 2026-11-30)
 
 Status: design; the core of sections 1, 2 and 7 is in code, and the first slice is live (2026-11-30: Rider, Sorcerer,
-Prophet, Defender; as built, with deviations, in `systems/heroes.md` "Tier-2 professions"). The other ten kits are
-design only. Written while the owner was away; every point marked **[decision]** was
+Prophet, Defender; as built, with deviations, in `systems/heroes.md` "Tier-2 professions"); batch A (Fallen, Paladin,
+Overlord, Warcrafter, The Seer) is in code too, not yet run in game, deviations marked "As built" in its sections. The
+other five kits are design only. Written while the owner was away; every point marked **[decision]** was
 decided without him and is listed again in "Open questions for the owner". Source of the professions and their rough
 skill ideas: owner doc tab "Классы"; budget language: tab "Баланс"; tier-1 numbers: `src/heroes/skill_scaling.lua`
 (the source of truth; the table in `systems/heroes.md` is partly older than the 2026-11-30 retune).
@@ -145,6 +146,9 @@ otherwise new objects, and remove the old ones from `H000`'s `uhab`.
   Souls shown as a floating "+1 soul" and an orbiting effect per soul. Passive icon: `AEev` 0 %.
   Test: two dummies killed by the Fallen → 2 souls; a kill 4 s after his last hit → none.
 - Synergy: Rider/Sorcerer AoE feed souls; Fallen is the second frontliner when Defender is absent.
+- As built (batch A): H000 became a STR hero (it was AGI). The toggle is named Wrath Stance (on = Wrath, off = Ward).
+  Dark Strike is an `ANcl` unit target (order `thunderbolt`), not a Storm Bolt copy. A soul comes from any damage of the
+  Fallen (spells too) whoever kills; souls show as floating text, no orbiting effect. Blood Pact costs no mana.
 
 ### 4.3 Paladin (Knight → `H00P`) — battle healer, STR primary, INT secondary
 Lineage: **K Call of Courage (A00Q)**. Dropped: Shield Strike, Steel Armor.
@@ -167,6 +171,10 @@ Lineage: **K Call of Courage (A00Q)**. Dropped: Shield Strike, Steel Armor.
   feeds itself). Test: force the proc (chance 100 % in test data or a test hook), another hero's attack heals him.
 - Synergy: melee party (Rider, Herald, Fallen) consumes brands; Call of Courage still the party armor shout.
   Overlap: Seal ally HoT vs Keeper Lifebloom — Seal is one non-stacking HoT on a 12 s CD.
+- As built (batch A): Holy Shock and Seal are `ANcl` unit targets (orders `holybolt`, `innerfire`). One Seal per unit, a
+  recast replaces it. The Paladin's own attacks never use his brand, so it stays a party mechanic (a solo Paladin gets
+  only the stat part); one brand per target; the heal uses the Paladin's INT at the moment it pays out. Brand L3-5 heal
+  40 / 45 / 50 + 0.6 / 0.65 / 0.7 x INT.
 
 ### 4.4 Overlord (Warlock → `H003`) — caster, DoT, INT
 Lineage: **K Curse (A01I)** (the "short DoT" of the owner's list). Dropped: Magic of Darkness, Deception of Death.
@@ -191,6 +199,9 @@ Lineage: **K Curse (A01I)** (the "short DoT" of the owner's list). Dropped: Magi
   in 3 s, one at 400 takes none.
 - Budget: shares 0.30 + 0.35 + 0.12 per target, plus Curse; × 1.5. Synergy: Rider/Seer AoE finishes targets so Hex
   jumps; Damned Doom Brand counts the Overlord's DoT ticks as his one proc.
+- As built (batch A): the Life Drain object lasts 4.25 s so the 8th tick lands inside the channel; the self-heal goes
+  through `Heal.apply` (heal power applies). Hex jumps only to an enemy without this Overlord's hex; a recast on the same
+  target restarts it. Dread Radiance also hits sleeping creeps the Overlord walks past (it pulls them).
 
 ### 4.5 Warcrafter (Shaman → no hero unit yet) — support, buffs, INT
 Lineage: **K Combat Balance (A01R)** (owner's "buff HP regen"). Dropped: Lightning Strike, Inspiration.
@@ -217,6 +228,10 @@ a tier-2 hero, `nchw` model, empty `uhab`) is needed before the row can exist (`
   what could not be shared). Life change, not damage: no recursion, no kill credit issues. Owner's 4th idea "teaser?"
   was unclear; Spirit Link replaces it [decision]. Test: 3 linked heroes, one takes 300 → each loses 100.
 - Synergy: banner + Rider/Herald melee; cloud slows packs for Sorcerer's delayed Flamestrike; link before boss novas.
+- As built (batch A): the hero is `H2W0` (copy of H00S, fel orc warlock model). The banner bonus counts for any allied
+  unit inside (pets, summons), not only heroes. Spirit Link: L3-5 last 10 / 12 / 14 s and cut 12 / 14 / 16 %; only damage
+  from enemies is shared; the Warcrafter alone still gets the cut. Thunder Cloud L3-5 slow 35 / 40 / 45 % move,
+  25 / 30 / 35 % attack, zap 30 / 35 / 40 + 0.3 / 0.35 / 0.4 x INT.
 
 ### 4.6 The Seer (Shaman → `H00S`) — caster, zone control, INT
 Lineage: **U Chain Lightning ← A00T Lightning Strike**. Dropped: Combat Balance, Inspiration.
@@ -239,6 +254,9 @@ Lineage: **U Chain Lightning ← A00T Lightning Strike**. Dropped: Combat Balanc
 - Storm Totem: point target, ward unit (timed life 15 s); 1.5 s zap timer; the echo hooks the Chain Lightning handler.
   Overlap check: War Banner (Warcrafter) buffs, Storm Totem damages, Grove Guardian (Keeper) heals — three different
   zone summons. Test: totem alone zaps 10 times in 15 s; CL near it produces a second chain.
+- As built (batch A): Chain Lightning bounces 2 / 3 / 3 / 4 / 4 times. Static belongs to the Seer who applied it. The
+  Earthsplitter damage lands at the cast, the stun with the stock wave. One totem per Seer (a new one replaces it); the
+  totem's echo also adds Static. The totem ward uses the stock Stasis Ward model.
 
 ### 4.7 Rider (Berserk → `H00N`) — melee DPS, AoE, STR
 Lineage: **K Rage of the Berserker (A013)** (owner's "buff +AS +MS"). Dropped: Rage Strike, Weakening Scream (its
@@ -424,8 +442,8 @@ Lineage: **K Scream of Terror (A019)** (enemies' attack −%). Dropped: Death Sc
 
 | Profession | Hero | Problem |
 |---|---|---|
-| Warcrafter | `nchw` | Stock creep renamed; needs a custom hero unit (model `nchw`) |
-| Fallen | `H000` | Object data back, Padshii abilities in it; no code, no row; decide reuse or removal of A04* |
+| Warcrafter | `nchw` | ~~Stock creep renamed~~: hero `H2W0` created (batch A); the gallery still shows `nchw` |
+| Fallen | `H000` | ~~No code, no row~~: row and fresh A2F* abilities (batch A); the A04* objects are unused |
 | Defender | `H00M` | Has `A04E` (uses B01B/B01C); confirm it is not a learnable `uhab` skill |
 | Herald | `H00Q` | Primary attribute must be AGI for this kit (Bard is INT) |
 | All 14 | — | Tier-2 mentors (new unit types), quests and books are separate tasks (`handoff.md` item 3) |

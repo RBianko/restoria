@@ -1,0 +1,146 @@
+[
+ {
+  "op": "new",
+  "obj": "H2W0",
+  "base": "Hblm",
+  "like": "H00S"
+ },
+ {
+  "op": "set",
+  "obj": "H2W0",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Warcrafter"
+ },
+ {
+  "op": "set",
+  "obj": "H2W0",
+  "field": "upro",
+  "level": 0,
+  "type": "string",
+  "value": "|cffffcc00Warcrafter|r"
+ },
+ {
+  "op": "set",
+  "obj": "H2W0",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "units\\demon\\ChaosWarlock\\ChaosWarlock.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "H2W0",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNChaosWarlock.blp"
+ },
+ {
+  "op": "new",
+  "obj": "n2W1",
+  "base": "hpea",
+  "like": "h01T"
+ },
+ {
+  "op": "set",
+  "obj": "n2W1",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "War Banner"
+ },
+ {
+  "op": "set",
+  "obj": "n2W1",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "Objects\\InventoryItems\\BattleStandard\\BattleStandard.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "n2W1",
+  "field": "uabi",
+  "level": 0,
+  "type": "string",
+  "value": "Avul,Aloc,A2W4"
+ },
+ {
+  "op": "set",
+  "obj": "n2W1",
+  "field": "umvs",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "new",
+  "obj": "n2W2",
+  "base": "hpea",
+  "like": "h01T"
+ },
+ {
+  "op": "set",
+  "obj": "n2W2",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Thunder Cloud"
+ },
+ {
+  "op": "set",
+  "obj": "n2W2",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Spells\\Human\\CloudOfFog\\CloudOfFog.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "n2W2",
+  "field": "uabi",
+  "level": 0,
+  "type": "string",
+  "value": "Avul,Aloc,A2W5"
+ },
+ {
+  "op": "set",
+  "obj": "n2W2",
+  "field": "umvs",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "new",
+  "obj": "h2M8",
+  "base": "hfoo",
+  "like": "h2M4"
+ },
+ {
+  "op": "set",
+  "obj": "h2M8",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Mentor of the |cffffcc00Warcrafters|r"
+ },
+ {
+  "op": "set",
+  "obj": "h2M8",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "units\\demon\\ChaosWarlock\\ChaosWarlock.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "h2M8",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNChaosWarlock.blp"
+ }
+]

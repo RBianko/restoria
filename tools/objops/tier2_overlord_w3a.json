@@ -1,0 +1,1177 @@
+[
+ {
+  "op": "new",
+  "obj": "A2O1",
+  "base": "ANdr"
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Soul Siphon"
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNLifeDrain.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "W"
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Soul Siphon [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Channels up to 4 sec. on an enemy: |cffffcc00285 + 2.35 x INT|r damage in total, a tick every 0.5 sec.; the Overlord heals |cffffcc0040%|r of it. Breaks beyond 800 range.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Soul Siphon [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Channels up to 4 sec. on an enemy: |cffffcc00320 + 2.4 x INT|r damage in total, a tick every 0.5 sec.; the Overlord heals |cffffcc0040%|r of it. Breaks beyond 800 range.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Soul Siphon [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Channels up to 4 sec. on an enemy: |cffffcc00355 + 2.45 x INT|r damage in total, a tick every 0.5 sec.; the Overlord heals |cffffcc0040%|r of it. Breaks beyond 800 range.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Soul Siphon [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Channels up to 4 sec. on an enemy: |cffffcc00390 + 2.5 x INT|r damage in total, a tick every 0.5 sec.; the Overlord heals |cffffcc0040%|r of it. Breaks beyond 800 range.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Soul Siphon [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Channels up to 4 sec. on an enemy: |cffffcc00420 + 2.55 x INT|r damage in total, a tick every 0.5 sec.; the Overlord heals |cffffcc0040%|r of it. Breaks beyond 800 range.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 80,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 90,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 100,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 110,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 120,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr2",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr2",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr2",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr2",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr2",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr4",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr4",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr5",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr5",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr5",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr5",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "Ndr5",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 4.25,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "adur",
+  "level": 2,
+  "type": "unreal",
+  "value": 4.25,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "adur",
+  "level": 3,
+  "type": "unreal",
+  "value": 4.25,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "adur",
+  "level": 4,
+  "type": "unreal",
+  "value": 4.25,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "adur",
+  "level": 5,
+  "type": "unreal",
+  "value": 4.25,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 4.25,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "ahdu",
+  "level": 2,
+  "type": "unreal",
+  "value": 4.25,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "ahdu",
+  "level": 3,
+  "type": "unreal",
+  "value": 4.25,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "ahdu",
+  "level": 4,
+  "type": "unreal",
+  "value": 4.25,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "ahdu",
+  "level": 5,
+  "type": "unreal",
+  "value": 4.25,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "aran",
+  "level": 4,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "aran",
+  "level": 5,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "atar",
+  "level": 1,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "atar",
+  "level": 2,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "atar",
+  "level": 3,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "atar",
+  "level": 4,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O1",
+  "field": "atar",
+  "level": 5,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2O2",
+  "base": "AEsh",
+  "like": "A01M"
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Hex of Decay"
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDeathAndDecay.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "E"
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Hex of Decay [|cffffcc00Level 1 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Hexes an enemy for 12 sec.: |cffffcc00275 + 2.3 x INT|r damage over the time. When the target dies, the hex jumps to the nearest enemy within 450 with the rest of its time and damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Hex of Decay [|cffffcc00Level 2 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Hexes an enemy for 12 sec.: |cffffcc00310 + 2.35 x INT|r damage over the time. When the target dies, the hex jumps to the nearest enemy within 450 with the rest of its time and damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Hex of Decay [|cffffcc00Level 3 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Hexes an enemy for 12 sec.: |cffffcc00340 + 2.4 x INT|r damage over the time. When the target dies, the hex jumps to the nearest enemy within 450 with the rest of its time and damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Hex of Decay [|cffffcc00Level 4 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Hexes an enemy for 12 sec.: |cffffcc00375 + 2.45 x INT|r damage over the time. When the target dies, the hex jumps to the nearest enemy within 450 with the rest of its time and damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Hex of Decay [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Hexes an enemy for 12 sec.: |cffffcc00405 + 2.5 x INT|r damage over the time. When the target dies, the hex jumps to the nearest enemy within 450 with the rest of its time and damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 70,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 80,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 90,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 100,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "adur",
+  "level": 2,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "adur",
+  "level": 3,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "adur",
+  "level": 4,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "adur",
+  "level": 5,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "ahdu",
+  "level": 2,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "ahdu",
+  "level": 3,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "ahdu",
+  "level": 4,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "ahdu",
+  "level": 5,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "aran",
+  "level": 4,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "aran",
+  "level": 5,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B2O1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "abuf",
+  "level": 2,
+  "type": "string",
+  "value": "B2O1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "abuf",
+  "level": 3,
+  "type": "string",
+  "value": "B2O1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "abuf",
+  "level": 4,
+  "type": "string",
+  "value": "B2O1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "abuf",
+  "level": 5,
+  "type": "string",
+  "value": "B2O1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O2",
+  "field": "amat",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl"
+ },
+ {
+  "op": "new",
+  "obj": "A2O3",
+  "base": "AEev",
+  "like": "A2D4"
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Dread Radiance"
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNUnholyAura.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Dread Radiance [|cffffcc00Level 1 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Enemies within |cffffcc00300|r of the Overlord take |cffffcc0010 + 0.08 x INT|r damage every second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Dread Radiance [|cffffcc00Level 2 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Enemies within |cffffcc00325|r of the Overlord take |cffffcc0011 + 0.09 x INT|r damage every second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Dread Radiance [|cffffcc00Level 3 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Enemies within |cffffcc00350|r of the Overlord take |cffffcc0012 + 0.1 x INT|r damage every second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Dread Radiance [|cffffcc00Level 4 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Enemies within |cffffcc00375|r of the Overlord take |cffffcc0013 + 0.11 x INT|r damage every second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Dread Radiance [|cffffcc00Level 5 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O3",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Enemies within |cffffcc00400|r of the Overlord take |cffffcc0014 + 0.12 x INT|r damage every second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r",
+  "data": 0
+ }
+]

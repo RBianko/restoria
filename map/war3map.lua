@@ -10681,6 +10681,11 @@ function CreateNeutralPassive()
 	u = CreateUnit(p, FourCC("ewsp"), -1878.1, -6605.5, 177.248)
 	u = CreateUnit(p, FourCC("ewsp"), -1458.0, -6738.2, 114.404)
 	u = CreateUnit(p, FourCC("h007"), -67.9, -1819.1, 156.406)
+	u = CreateUnit(p, FourCC("h2M5"), -445.0, 720.0, 270.000)
+	u = CreateUnit(p, FourCC("h2M6"), 710.0, 1425.0, 180.000)
+	u = CreateUnit(p, FourCC("h2M7"), 505.0, 4110.0, 90.000)
+	u = CreateUnit(p, FourCC("h2M8"), -485.0, -1320.0, 300.000)
+	u = CreateUnit(p, FourCC("h2M9"), 630.0, -1820.0, 180.000)
 	gg_unit_h02J_0161 = CreateUnit(p, FourCC("h02J"), 23680.3, 28378.5, 221.529)
 	SetUnitColor(gg_unit_h02J_0161, ConvertPlayerColor(0))
 	gg_unit_h009_0164 = CreateUnit(p, FourCC("h009"), 21441.7, -365.4, 258.397)
@@ -12477,6 +12482,16 @@ do
 			skills = {"A016", "A2P1", "A2P2", "A2P3"}, granted = {"A016", "A2P1"}},
 		{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h2M4", minLevel = 40,
 			skills = {"A2D1", "A2D2", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}, granted = {"A2D1", "A2D2"}},
+		{id = "fallen", tier = 2, from = {"H00A"}, to = "H000", mentor = "h2M5", minLevel = 40,
+			skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, inherits = {A2F1 = "A009"}, granted = {"A2F1", "A2F2"}},
+		{id = "paladin", tier = 2, from = {"H00A"}, to = "H00P", mentor = "h2M6", minLevel = 40,
+			skills = {"A00Q", "A2L1", "A2L2", "A2L3"}, granted = {"A00Q", "A2L1"}},
+		{id = "overlord", tier = 2, from = {"H00J"}, to = "H003", mentor = "h2M7", minLevel = 40,
+			skills = {"A01I", "A2O1", "A2O2", "A2O3"}, granted = {"A01I", "A2O1"}},
+		{id = "warcrafter", tier = 2, from = {"H00F"}, to = "H2W0", mentor = "h2M8", minLevel = 40,
+			skills = {"A01R", "A2W1", "A2W2", "A2W3"}, granted = {"A01R", "A2W1"}},
+		{id = "seer", tier = 2, from = {"H00F"}, to = "H00S", mentor = "h2M9", minLevel = 40,
+			skills = {"A2E1", "A2E2", "A2E3", "A2E4"}, inherits = {A2E1 = "A00T"}, granted = {"A2E1", "A2E2"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -13527,6 +13542,21 @@ do
 		{code = "A2D3", tier = 2, kind = "damage", shape = "charge", stat = "ARMOR", damage = "physical", flat = 160, k = 3.5},
 		{code = "A2D4", tier = 2, kind = "damage", shape = "retribution", stat = "STR", flat = {15, 17, 19, 21, 23}, k = {0.10, 0.12, 0.14, 0.16, 0.18}},
 		{code = "A2P1", tier = 2, kind = "heal", shape = "sanctuary", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.20, 0.22, 0.24, 0.26, 0.28}},
+		{code = "A2F1", tier = 2, kind = "damage", shape = "darkstrike", stat = "ATK", damage = "physical", flat = {145, 165, 180, 195, 215}, k = 0.95,
+			second = {kind = "heal", stat = "STR", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
+		{code = "A2L1", tier = 2, kind = "damage", shape = "holyshock", stat = "STR", flat = 95, k = 0.80,
+			second = {kind = "heal", stat = "INT", flat = 125, k = 1.75}},
+		{code = "A2L2", tier = 2, kind = "damage", shape = "seal", stat = "STR", flat = 125, k = 1.05, duration = 6, ticks = 6,
+			second = {kind = "heal", stat = "INT", flat = 190, k = 2.60}},
+		{code = "A2L3", tier = 2, kind = "heal", shape = "brand", stat = "INT", flat = {30, 35, 40, 45, 50}, k = {0.50, 0.55, 0.60, 0.65, 0.70}},
+		{code = "A2O1", tier = 2, kind = "damage", shape = "siphon", stat = "INT", flat = 285, k = 2.35},
+		{code = "A2O2", tier = 2, kind = "damage", shape = "hex", stat = "INT", flat = 275, k = 2.30, duration = 12, ticks = 12},
+		{code = "A2O3", tier = 2, kind = "damage", shape = "radiance", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
+		{code = "A2W2", tier = 2, kind = "damage", shape = "cloud", stat = "INT", flat = {20, 25, 30, 35, 40}, k = {0.20, 0.25, 0.30, 0.35, 0.40}},
+		{code = "A2E1", tier = 2, kind = "damage", shape = "chainlightning", stat = "INT", flat = 220, k = 1.85},
+		{code = "A2E2", tier = 2, kind = "damage", shape = "earthsplitter", stat = "INT", flat = 170, k = 1.40},
+		{code = "A2E3", tier = 2, kind = "damage", shape = "stormshield", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
+		{code = "A2E4", tier = 2, kind = "damage", shape = "stormtotem", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.15, 0.17, 0.19, 0.21, 0.23}},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
@@ -13691,9 +13721,14 @@ HeroPassives = {
 do
 	local SPIRIT_OF_STRUGGLE = {0.08, 0.10, 0.12, 0.14, 0.16}
 	local DRUID_BLOCK = {5.0, 7.5, 10.0, 12.5, 15.0}
+	local BRAND_OF_LIGHT = {0.04, 0.05, 0.06, 0.07, 0.08}
 
 	function HeroPassives.spiritBonus(level, baseStr)
 		return math.floor(SPIRIT_OF_STRUGGLE[level] * baseStr + 0.5)
+	end
+
+	function HeroPassives.brandBonus(level, base)
+		return math.floor(BRAND_OF_LIGHT[level] * base + 0.5)
 	end
 
 	function HeroPassives.steelArmor(level, str)
@@ -13719,10 +13754,16 @@ do
 		return math.max(amount - block, minimum)
 	end
 
-	-- In this order: Spirit of Struggle changes STR, the others (and Steel Armor after them) read it. Base STR keeps the bonus from feeding itself.
+	-- In this order: Spirit of Struggle and Brand of Light change stats, the others (and Steel Armor after them) read them. Base stats keep a bonus from feeding itself.
 	local FIELDS = {
 		{code = "A01E", field = "Istr", int = true, reapply = true, value = function(hero, level)
 			return HeroPassives.spiritBonus(level, GetHeroStr(hero, false))
+		end},
+		{code = "A2L3", field = "Istr", int = true, reapply = true, value = function(hero, level)
+			return HeroPassives.brandBonus(level, GetHeroStr(hero, false))
+		end},
+		{code = "A2L3", field = "Iint", int = true, reapply = true, value = function(hero, level)
+			return HeroPassives.brandBonus(level, GetHeroInt(hero, false))
 		end},
 
 		{code = "A00Q", field = "Roa2", int = true, value = function(hero, level)
@@ -13766,7 +13807,8 @@ do
 			local level = GetUnitAbilityLevel(hero, row.id)
 			if level > 0 then
 				local value = row.value(hero, level)
-				local last = state[row.code]
+				local key = row.code .. row.field
+				local last = state[key]
 				if last == nil or last.level ~= level or last.value ~= value then
 
 					local ability = BlzGetUnitAbility(hero, row.id)
@@ -13779,7 +13821,7 @@ do
 						reapply(hero, row.id, level)
 					end
 
-					state[row.code] = {level = level, value = value}
+					state[key] = {level = level, value = value}
 				end
 			end
 		end
@@ -14660,6 +14702,836 @@ do
 	function Defender.init()
 		OnUnitDeindex(function()
 			lastProc[GetIndexedUnit()] = nil
+		end)
+	end
+end
+Fallen = {
+	WRATH_STRIKE = 0.30,
+	WARD_HEAL = 2.00,
+	PER_SOUL = 0.15,
+	HP_COST = 0.15,
+	SOUL_WINDOW = 3.00,
+	SOUL_LIFE = 20.00,
+}
+
+do
+	local STANCE = FourCC("A2F2")
+	local PACT = FourCC("A2F3")
+	local HARVEST = FourCC("A2F4")
+	local WRATH = FourCC("B2F1")
+	local PACT_BUFF = FourCC("B2F2")
+	local SOULS = "fallen_soul"
+	local STRIKE_EFFECT = "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
+	local SOUL_EFFECT = "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
+	local WRATH_ATTACK = {0.15, 0.18, 0.21, 0.24, 0.27}
+	local WARD_REDUCTION = {0.12, 0.15, 0.18, 0.21, 0.24}
+	local LIFESTEAL = {0.20, 0.25, 0.30, 0.35, 0.40}
+	local MAX_SOULS = {3, 4, 5, 6, 7}
+	local lastHit = {}
+
+	-- Returns the damage and the self-heal of one Dark Strike.
+	function Fallen.strike(damage, heal, wrath, souls)
+		local soul = 1.00 + Fallen.PER_SOUL * souls
+		if wrath then
+			return damage * (1.00 + Fallen.WRATH_STRIKE) * soul, heal * soul
+		end
+		return damage * soul, heal * Fallen.WARD_HEAL * soul
+	end
+
+	function Fallen.pactLife(life)
+		return math.max(1.00, life * (1.00 - Fallen.HP_COST))
+	end
+
+	function Fallen.soulFrom(hit, now)
+		return hit ~= nil and now - hit.at <= Fallen.SOUL_WINDOW
+	end
+
+	function Fallen.wrathBonus(level)
+		return WRATH_ATTACK[level]
+	end
+
+	function Fallen.wardReduction(level)
+		return WARD_REDUCTION[level]
+	end
+
+	function Fallen.lifesteal(level)
+		return LIFESTEAL[level]
+	end
+
+	function Fallen.maxSouls(level)
+		return MAX_SOULS[level]
+	end
+
+	function Fallen.inWrath(unit)
+		return GetUnitAbilityLevel(unit, WRATH) > 0
+	end
+
+	function Fallen.souls(unit)
+		return SkillMarks.stacks(unit, SOULS)
+	end
+
+	-- Ward is the stance whenever Wrath (the toggle buff) is off.
+	local function onBeforeDamage(event)
+		local source, target = event.source, event.target
+		if target ~= nil then
+			local level = GetUnitAbilityLevel(target, STANCE)
+			if level > 0 and not Fallen.inWrath(target) then
+				event.amount = event.amount * (1.00 - WARD_REDUCTION[level])
+			end
+		end
+		if event.isAttack and source ~= nil then
+			local level = GetUnitAbilityLevel(source, STANCE)
+			if level > 0 and Fallen.inWrath(source) then
+				event.amount = event.amount * (1.00 + WRATH_ATTACK[level])
+			end
+		end
+	end
+
+	local function onAfterDamage(event)
+		local source, target = event.source, event.target
+		if source == nil or target == nil or event.amount <= 0 then
+			return
+		end
+		if event.isAttack and GetUnitAbilityLevel(source, PACT_BUFF) > 0 then
+			local level = GetUnitAbilityLevel(source, PACT)
+			if level > 0 then
+				Heal.apply(source, source, event.amount * LIFESTEAL[level])
+			end
+		end
+		if GetUnitAbilityLevel(source, HARVEST) > 0 and IsUnitEnemy(target, GetOwningPlayer(source)) then
+			lastHit[target] = {fallen = source, at = Clock.now()}
+		end
+	end
+
+	local function showSoul(fallen, souls)
+		local tag = CreateTextTag()
+		SetTextTagText(tag, "+1 soul (" .. souls .. ")", 0.023)
+		SetTextTagPosUnit(tag, fallen, 40.00)
+		SetTextTagColor(tag, 170, 140, 255, 255)
+		SetTextTagVelocity(tag, 0.00, 0.03)
+		SetTextTagPermanent(tag, false)
+		SetTextTagLifespan(tag, 2.00)
+		SetTextTagFadepoint(tag, 1.00)
+	end
+
+	local function onDeath(dying)
+		local hit = lastHit[dying]
+		lastHit[dying] = nil
+		if not Fallen.soulFrom(hit, Clock.now()) then
+			return
+		end
+		local fallen = hit.fallen
+		local level = GetUnitAbilityLevel(fallen, HARVEST)
+		if level == 0 or not UnitAlive(fallen) then
+			return
+		end
+		local mark = SkillMarks.add(fallen, SOULS, {stacks = 1, max = MAX_SOULS[level], duration = Fallen.SOUL_LIFE})
+		DestroyEffect(AddSpecialEffectTarget(SOUL_EFFECT, fallen, "chest"))
+		showSoul(fallen, mark.stacks)
+	end
+
+	local function darkStrike(caster, target, level)
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local row = SkillScaling.row("A2F1")
+		local souls = SkillMarks.consume(caster, SOULS)
+		local damage, heal = Fallen.strike(SkillScaling.amount(caster, row, level), SkillScaling.amount(caster, row, level, "second"),
+			Fallen.inWrath(caster), souls)
+		DestroyEffect(AddSpecialEffectTarget(STRIKE_EFFECT, target, "chest"))
+		Damage.deal(caster, target, damage, Damage.PHYSICAL)
+		Heal.apply(caster, caster, heal)
+	end
+
+	-- The life price is not damage: nothing reacts to it and it never kills.
+	local function bloodPact(caster)
+		SetWidgetLife(caster, Fallen.pactLife(GetWidgetLife(caster)))
+	end
+
+	Spells.register("A2F1", darkStrike)
+	Spells.register("A2F3", bloodPact)
+	Damage.onBefore(onBeforeDamage)
+	Damage.onAfter(onAfterDamage)
+	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
+
+	function Fallen.init()
+		OnUnitDeindex(function()
+			lastHit[GetIndexedUnit()] = nil
+		end)
+	end
+end
+Paladin = {
+	BRAND_TIME = 5.00,
+}
+
+do
+	local BRAND = FourCC("A2L3")
+	local BRAND_MARK = "paladin_brand"
+	local CHANCE = {20, 22, 24, 26, 28}
+	local HOLY_EFFECT = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"
+	local BRAND_EFFECT = "Abilities\\Spells\\Human\\InnerFire\\InnerFireTarget.mdl"
+	local seals = {}
+
+	function Paladin.chance(level)
+		return CHANCE[level]
+	end
+
+	-- Tests replace it to force or block the brand.
+	function Paladin.roll(chance)
+		return GetRandomInt(1, 100) <= chance
+	end
+
+	local function valid(target)
+		return target ~= nil and UnitAlive(target) and not IsUnitType(target, UNIT_TYPE_STRUCTURE)
+	end
+
+	local function holyShock(caster, target, level)
+		if not valid(target) then
+			return
+		end
+		local row = SkillScaling.row("A2L1")
+		DestroyEffect(AddSpecialEffectTarget(HOLY_EFFECT, target, "origin"))
+		if IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			Damage.deal(caster, target, SkillScaling.amount(caster, row, level), Damage.ELEMENTAL)
+		else
+			Heal.apply(caster, target, SkillScaling.amount(caster, row, level, "second"))
+		end
+	end
+
+	function Paladin.sealOf(unit)
+		return seals[unit]
+	end
+
+	-- One Seal per unit: a new one replaces the old.
+	local function seal(caster, target, level)
+		if not valid(target) then
+			return
+		end
+		local row = SkillScaling.row("A2L2")
+		local enemy = IsUnitEnemy(target, GetOwningPlayer(caster))
+		local total = enemy and SkillScaling.amount(caster, row, level) or SkillScaling.amount(caster, row, level, "second")
+		local perTick = total / row.ticks
+		local old = seals[target]
+		if old ~= nil then
+			PauseTimer(old.timer)
+			DestroyTimer(old.timer)
+		end
+		local state = {timer = CreateTimer(), done = 0, enemy = enemy}
+		seals[target] = state
+		TimerStart(state.timer, row.duration / row.ticks, true, function()
+			state.done = state.done + 1
+			local live = UnitAlive(target) and GetUnitTypeId(caster) ~= 0
+			if live then
+				if enemy then
+					Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+				else
+					Heal.apply(caster, target, perTick)
+				end
+			end
+			if state.done >= row.ticks or not live then
+				PauseTimer(state.timer)
+				DestroyTimer(state.timer)
+				if seals[target] == state then
+					seals[target] = nil
+				end
+			end
+		end)
+	end
+
+	local function isPlayerHero(unit)
+		return unit == udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(unit))]
+	end
+
+	-- The brand pays out to another allied hero's attack; the attack that brands never pays itself.
+	local function onAfterDamage(event)
+		local source, target = event.source, event.target
+		if not event.isAttack or source == nil or target == nil or not IsUnitEnemy(target, GetOwningPlayer(source)) then
+			return
+		end
+		local mark = SkillMarks.get(target, BRAND_MARK)
+		if mark ~= nil and mark.owner ~= source and isPlayerHero(source) and GetUnitTypeId(mark.owner) ~= 0
+			and not IsUnitEnemy(source, GetOwningPlayer(mark.owner)) then
+			SkillMarks.consume(target, BRAND_MARK, mark.owner)
+			Heal.apply(mark.owner, source, SkillScaling.amount(mark.owner, SkillScaling.row("A2L3"), mark.data.level))
+		end
+		local level = GetUnitAbilityLevel(source, BRAND)
+		if level > 0 and Paladin.roll(CHANCE[level]) then
+			SkillMarks.add(target, BRAND_MARK, {owner = source, max = 1, duration = Paladin.BRAND_TIME, data = {level = level}})
+			DestroyEffect(AddSpecialEffectTarget(BRAND_EFFECT, target, "overhead"))
+		end
+	end
+
+	function Paladin.branded(unit)
+		return SkillMarks.get(unit, BRAND_MARK) ~= nil
+	end
+
+	Spells.register("A2L1", holyShock)
+	Spells.register("A2L2", seal)
+	Damage.onAfter(onAfterDamage)
+
+	function Paladin.init()
+		OnUnitDeindex(function()
+			seals[GetIndexedUnit()] = nil
+		end)
+	end
+end
+Overlord = {
+	SIPHON_STEP = 0.50,
+	SIPHON_TICKS = 8,
+	SIPHON_RANGE = 800.00,
+	SIPHON_HEAL = 0.40,
+	HEX_STEP = 1.00,
+	HEX_JUMP = 450.00,
+	RADIANCE_STEP = 1.00,
+}
+
+do
+	local RADIANCE = FourCC("A2O3")
+	local RADIANCE_RANGE = {300, 325, 350, 375, 400}
+	local JUMP_EFFECT = "Abilities\\Spells\\Undead\\AnimateDead\\AnimateDeadTarget.mdl"
+	local RADIANCE_EFFECT = "Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl"
+	local hexes = {}
+
+	function Overlord.radianceRange(level)
+		return RADIANCE_RANGE[level]
+	end
+
+	function Overlord.siphonTick(total)
+		return total / Overlord.SIPHON_TICKS
+	end
+
+	local function soulSiphon(caster, target, level)
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local perTick = Overlord.siphonTick(SkillScaling.amount(caster, SkillScaling.row("A2O1"), level))
+		local drain = OrderId("drain")
+		Channel.track(caster, {
+			interval = Overlord.SIPHON_STEP, ticks = Overlord.SIPHON_TICKS, order = drain, target = target,
+			breakRange = Overlord.SIPHON_RANGE,
+			onTick = function()
+				Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+				Heal.apply(caster, caster, perTick * Overlord.SIPHON_HEAL)
+			end,
+			onEnd = function(_, reason)
+				if reason == "range" and GetUnitCurrentOrder(caster) == drain then
+					IssueImmediateOrder(caster, "stop")
+				end
+			end,
+		})
+	end
+
+	function Overlord.hexOf(unit, caster)
+		for i = 1, #hexes do
+			local hex = hexes[i]
+			if hex.target == unit and (caster == nil or hex.caster == caster) then
+				return hex
+			end
+		end
+		return nil
+	end
+
+	local function endHex(hex)
+		if hex.ended then
+			return
+		end
+		hex.ended = true
+		PauseTimer(hex.timer)
+		DestroyTimer(hex.timer)
+		for i = #hexes, 1, -1 do
+			if hexes[i] == hex then
+				table.remove(hexes, i)
+			end
+		end
+	end
+
+	local function hexOfDecay(caster, target, level)
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local row = SkillScaling.row("A2O2")
+		local old = Overlord.hexOf(target, caster)
+		if old ~= nil then
+			endHex(old)
+		end
+		local hex = {caster = caster, target = target, left = row.ticks, perTick = SkillScaling.amount(caster, row, level) / row.ticks, timer = CreateTimer()}
+		hexes[#hexes + 1] = hex
+		TimerStart(hex.timer, row.duration / row.ticks, true, function()
+			if GetUnitTypeId(hex.caster) == 0 or not UnitAlive(hex.target) then
+				endHex(hex)
+				return
+			end
+			hex.left = hex.left - 1
+			Damage.deal(hex.caster, hex.target, hex.perTick, Damage.ELEMENTAL)
+			if hex.left <= 0 then
+				endHex(hex)
+			end
+		end)
+	end
+
+	-- The hex moves with its remaining ticks to the nearest enemy that does not carry this Overlord's hex yet.
+	local function onDeath(dying)
+		local moving = {}
+		for i = 1, #hexes do
+			if hexes[i].target == dying then
+				moving[#moving + 1] = hexes[i]
+			end
+		end
+		for i = 1, #moving do
+			local hex = moving[i]
+			local enemy = Targets.enemiesOf(hex.caster)
+			local next = Targets.near(GetUnitX(dying), GetUnitY(dying), Overlord.HEX_JUMP, function(u)
+				return u ~= dying and enemy(u) and Overlord.hexOf(u, hex.caster) == nil
+			end)[1]
+			if next == nil or hex.left <= 0 or GetUnitTypeId(hex.caster) == 0 then
+				endHex(hex)
+			else
+				hex.target = next.unit
+				DestroyEffect(AddSpecialEffectTarget(JUMP_EFFECT, next.unit, "origin"))
+			end
+		end
+	end
+
+	local function radiate(hero, level)
+		local amount = SkillScaling.amount(hero, SkillScaling.row("A2O3"), level)
+		local list = Targets.near(GetUnitX(hero), GetUnitY(hero), RADIANCE_RANGE[level], Targets.enemiesOf(hero))
+		for i = 1, #list do
+			DestroyEffect(AddSpecialEffectTarget(RADIANCE_EFFECT, list[i].unit, "chest"))
+			Damage.deal(hero, list[i].unit, amount, Damage.ELEMENTAL)
+		end
+	end
+
+	Spells.register("A2O1", soulSiphon)
+	Spells.register("A2O2", hexOfDecay)
+	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
+
+	function Overlord.init()
+		TimerStart(CreateTimer(), Overlord.RADIANCE_STEP, true, function()
+			for i = 1, 7 do
+				local hero = udg_HeroPlayer[i]
+				if hero ~= nil and UnitAlive(hero) then
+					local level = GetUnitAbilityLevel(hero, RADIANCE)
+					if level > 0 then
+						radiate(hero, level)
+					end
+				end
+			end
+		end)
+	end
+end
+Warcrafter = {
+	BANNER_TIME = 12.00,
+	BANNER_RANGE = 450.00,
+	CLOUD_TIME = 6.00,
+	CLOUD_RANGE = 250.00,
+	CLOUD_HEIGHT = 350.00,
+	LINK_RANGE = 600.00,
+	LINK_MAX = 5,
+}
+
+do
+	local BANNER_AURA = FourCC("A2W4")
+	local CLOUD_AURA = FourCC("A2W5")
+	local BANNER_BONUS = {0.10, 0.12, 0.14, 0.16, 0.18}
+	local LINK_TIME = {6.00, 8.00, 10.00, 12.00, 14.00}
+	local LINK_REDUCTION = {0.00, 0.10, 0.12, 0.14, 0.16}
+	local ZAP_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local LINK_EFFECT = "Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkTarget.mdl"
+	local links = {}
+
+	function Warcrafter.bannerBonus(level)
+		return BANNER_BONUS[level]
+	end
+
+	function Warcrafter.linkTime(level)
+		return LINK_TIME[level]
+	end
+
+	function Warcrafter.linkReduction(level)
+		return LINK_REDUCTION[level]
+	end
+
+	-- available[i]: life another member can give (above 1 HP); what they cannot take stays on the target.
+	function Warcrafter.split(amount, available)
+		local share = amount / (#available + 1)
+		local kept, taken = amount, {}
+		for i = 1, #available do
+			taken[i] = math.max(0.00, math.min(share, available[i]))
+			kept = kept - taken[i]
+		end
+		return kept, taken
+	end
+
+	local function warBanner(caster, _, level, x, y)
+		local zone = Zones.start({
+			owner = caster, x = x, y = y, radius = Warcrafter.BANNER_RANGE, duration = Warcrafter.BANNER_TIME,
+			tag = "war_banner", ward = "n2W1", data = {bonus = BANNER_BONUS[level]},
+		})
+		if zone.ward ~= nil then
+			SetUnitAbilityLevel(zone.ward, BANNER_AURA, level)
+		end
+	end
+
+	local function onBeforeBanner(event)
+		local source = event.source
+		if source == nil or event.amount <= 0 or IsUnitType(source, UNIT_TYPE_STRUCTURE) then
+			return
+		end
+		local zone = Zones.covering(source, "war_banner", true)
+		if zone ~= nil then
+			event.amount = event.amount * (1.00 + zone.data.bonus)
+		end
+	end
+
+	local function zap(caster, zone, amount)
+		local list = Zones.units(zone, Targets.enemiesOf(caster))
+		if #list == 0 or GetUnitTypeId(caster) == 0 then
+			return
+		end
+		local pick = list[GetRandomInt(1, #list)].unit
+		local bolt = AddLightningEx("CLPB", true, zone.x, zone.y, Warcrafter.CLOUD_HEIGHT, GetUnitX(pick), GetUnitY(pick), 60.00)
+		local t = CreateTimer()
+		TimerStart(t, 0.25, false, function()
+			DestroyLightning(bolt)
+			DestroyTimer(t)
+		end)
+		DestroyEffect(AddSpecialEffectTarget(ZAP_EFFECT, pick, "origin"))
+		Damage.deal(caster, pick, amount, Damage.ELEMENTAL)
+	end
+
+	local function thunderCloud(caster, _, level, x, y)
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2W2"), level)
+		local zone = Zones.start({
+			owner = caster, x = x, y = y, radius = Warcrafter.CLOUD_RANGE, duration = Warcrafter.CLOUD_TIME, interval = 1.00,
+			tag = "thunder_cloud", ward = "n2W2",
+			onTick = function(z)
+				zap(caster, z, amount)
+			end,
+		})
+		if zone.ward ~= nil then
+			SetUnitAbilityLevel(zone.ward, CLOUD_AURA, level)
+		end
+	end
+
+	function Warcrafter.linkOf(unit)
+		local link = links[unit]
+		if link == nil or link.ended then
+			return nil
+		end
+		return link
+	end
+
+	local function endLink(link)
+		if link.ended then
+			return
+		end
+		link.ended = true
+		for i = 1, #link.members do
+			if links[link.members[i]] == link then
+				links[link.members[i]] = nil
+			end
+		end
+		for i = 1, #link.effects do
+			DestroyEffect(link.effects[i])
+		end
+	end
+
+	local function spiritLink(caster, _, level)
+		local owner = GetOwningPlayer(caster)
+		local candidates = {}
+		for i = 1, 7 do
+			local hero = udg_HeroPlayer[i]
+			if hero ~= nil and hero ~= caster and UnitAlive(hero) and not IsUnitEnemy(hero, owner) then
+				local dx, dy = GetUnitX(hero) - GetUnitX(caster), GetUnitY(hero) - GetUnitY(caster)
+				local d = dx * dx + dy * dy
+				if d <= Warcrafter.LINK_RANGE * Warcrafter.LINK_RANGE then
+					candidates[#candidates + 1] = {unit = hero, d = d, n = #candidates}
+				end
+			end
+		end
+		Targets.sort(candidates)
+		local link = {members = {caster}, reduction = LINK_REDUCTION[level], effects = {}}
+		for i = 1, math.min(#candidates, Warcrafter.LINK_MAX - 1) do
+			link.members[#link.members + 1] = candidates[i].unit
+		end
+		for i = 1, #link.members do
+			local member = link.members[i]
+			local old = links[member]
+			if old ~= nil and old ~= link then
+				for j = #old.members, 1, -1 do
+					if old.members[j] == member then
+						table.remove(old.members, j)
+					end
+				end
+			end
+			links[member] = link
+			link.effects[#link.effects + 1] = AddSpecialEffectTarget(LINK_EFFECT, member, "chest")
+		end
+		local t = CreateTimer()
+		TimerStart(t, LINK_TIME[level], false, function()
+			DestroyTimer(t)
+			endLink(link)
+		end)
+	end
+
+	-- Registered after Difficulty, so the shares move the damage as it lands; a life change is never damage again.
+	local function onBeforeLink(event)
+		local target, source = event.target, event.source
+		if target == nil or event.amount <= 0 then
+			return
+		end
+		local link = Warcrafter.linkOf(target)
+		if link == nil or (source ~= nil and not IsUnitEnemy(source, GetOwningPlayer(target))) then
+			return
+		end
+		local others, available = {}, {}
+		for i = 1, #link.members do
+			local member = link.members[i]
+			if member ~= target and UnitAlive(member) then
+				others[#others + 1] = member
+				available[#available + 1] = GetWidgetLife(member) - 1.00
+			end
+		end
+		local kept, taken = Warcrafter.split(event.amount * (1.00 - link.reduction), available)
+		for i = 1, #others do
+			if taken[i] > 0 then
+				SetWidgetLife(others[i], GetWidgetLife(others[i]) - taken[i])
+			end
+		end
+		event.amount = kept
+	end
+
+	Spells.register("A2W1", warBanner)
+	Spells.register("A2W2", thunderCloud)
+	Spells.register("A2W3", spiritLink)
+	Damage.onBefore(onBeforeBanner)
+
+	function Warcrafter.init()
+		Damage.onBefore(onBeforeLink)
+		OnUnitDeindex(function()
+			links[GetIndexedUnit()] = nil
+		end)
+	end
+end
+Seer = {
+	BOUNCE_RANGE = 500.00,
+	FALLOFF = 0.25,
+	STATIC_MAX = 3,
+	STATIC_TIME = 8.00,
+	SPLIT_LENGTH = 800.00,
+	SPLIT_HALF_WIDTH = 125.00,
+	PER_STATIC = 0.20,
+	SHIELD_RANGE = 200.00,
+	SHIELD_TIME = 8.00,
+	TOTEM_TIME = 15.00,
+	TOTEM_STEP = 1.50,
+	TOTEM_RANGE = 600.00,
+	ECHO_RANGE = 800.00,
+	ECHO = 0.50,
+}
+
+do
+	local BOUNCES = {2, 3, 3, 4, 4}
+	local STATIC = "seer_static"
+	local HIT_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local shields = {}
+	local totems = {}
+
+	function Seer.bounces(level)
+		return BOUNCES[level]
+	end
+
+	-- Share of the base amount for each hit of one chain: 1, 0.75, 0.5625, ...
+	function Seer.chainShares(bounces)
+		local out, share = {}, 1.00
+		for i = 1, bounces + 1 do
+			out[i] = share
+			share = share * (1.00 - Seer.FALLOFF)
+		end
+		return out
+	end
+
+	function Seer.splitMultiplier(static)
+		return 1.00 + Seer.PER_STATIC * static
+	end
+
+	function Seer.static(unit, seer)
+		return SkillMarks.stacks(unit, STATIC, seer)
+	end
+
+	local function addStatic(unit, seer)
+		if UnitAlive(unit) then
+			SkillMarks.add(unit, STATIC, {owner = seer, stacks = 1, max = Seer.STATIC_MAX, duration = Seer.STATIC_TIME})
+		end
+	end
+
+	local function bolt(x, y, z, target)
+		local lightning = AddLightningEx("CLPB", true, x, y, z, GetUnitX(target), GetUnitY(target), 60.00)
+		local t = CreateTimer()
+		TimerStart(t, 0.25, false, function()
+			DestroyLightning(lightning)
+			DestroyTimer(t)
+		end)
+		DestroyEffect(AddSpecialEffectTarget(HIT_EFFECT, target, "origin"))
+	end
+
+	local function chain(caster, first, amount, bounces, x, y, z)
+		local enemy = Targets.enemiesOf(caster)
+		local shares = Seer.chainShares(bounces)
+		local hit = {}
+		local current = first
+		for i = 1, #shares do
+			bolt(x, y, z, current)
+			hit[current] = true
+			Damage.deal(caster, current, amount * shares[i], Damage.ELEMENTAL)
+			addStatic(current, caster)
+			x, y, z = GetUnitX(current), GetUnitY(current), 60.00
+			local next = Targets.near(x, y, Seer.BOUNCE_RANGE, function(u)
+				return not hit[u] and enemy(u)
+			end)[1]
+			if next == nil then
+				return
+			end
+			current = next.unit
+		end
+	end
+
+	local function liveTotem(caster)
+		local zone = totems[caster]
+		if zone == nil or zone.stopped then
+			return nil
+		end
+		return zone
+	end
+
+	-- A live totem of the Seer within ECHO_RANGE of him casts a weaker copy from itself.
+	local function chainLightning(caster, target, level)
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2E1"), level)
+		local tx, ty = GetUnitX(target), GetUnitY(target)
+		chain(caster, target, amount, BOUNCES[level], GetUnitX(caster), GetUnitY(caster), 80.00)
+		local totem = liveTotem(caster)
+		if totem == nil then
+			return
+		end
+		local dx, dy = totem.x - GetUnitX(caster), totem.y - GetUnitY(caster)
+		if dx * dx + dy * dy > Seer.ECHO_RANGE * Seer.ECHO_RANGE then
+			return
+		end
+		local first = target
+		if not UnitAlive(first) then
+			local next = Targets.near(tx, ty, Seer.BOUNCE_RANGE, Targets.enemiesOf(caster))[1]
+			first = next and next.unit
+		end
+		if first ~= nil then
+			chain(caster, first, amount * Seer.ECHO, BOUNCES[level], totem.x, totem.y, 120.00)
+		end
+	end
+
+	function Seer.splitLine(caster, x, y)
+		local cx, cy = GetUnitX(caster), GetUnitY(caster)
+		local dx, dy = x - cx, y - cy
+		local length = math.sqrt(dx * dx + dy * dy)
+		if length < 1.00 then
+			local facing = GetUnitFacing(caster) * bj_DEGTORAD
+			dx, dy, length = Cos(facing), Sin(facing), 1.00
+		end
+		return cx, cy, cx + dx / length * Seer.SPLIT_LENGTH, cy + dy / length * Seer.SPLIT_LENGTH
+	end
+
+	local function earthsplitter(caster, target, level, x, y)
+		if target ~= nil then
+			x, y = GetUnitX(target), GetUnitY(target)
+		end
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2E2"), level)
+		local x1, y1, x2, y2 = Seer.splitLine(caster, x, y)
+		local list = Targets.line(x1, y1, x2, y2, Seer.SPLIT_HALF_WIDTH, Targets.enemiesOf(caster))
+		for i = 1, #list do
+			local u = list[i].unit
+			local static = SkillMarks.consume(u, STATIC, caster)
+			Damage.deal(caster, u, amount * Seer.splitMultiplier(static), Damage.ELEMENTAL)
+		end
+	end
+
+	function Seer.shieldOf(unit)
+		local zone = shields[unit]
+		if zone == nil or zone.stopped then
+			return nil
+		end
+		return zone
+	end
+
+	local function stormShield(caster, target, level)
+		if target == nil or not UnitAlive(target) or IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local old = Seer.shieldOf(target)
+		if old ~= nil then
+			Zones.stop(old)
+		end
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2E3"), level)
+		shields[target] = Zones.start({
+			owner = caster, follow = target, radius = Seer.SHIELD_RANGE, duration = Seer.SHIELD_TIME, interval = 1.00,
+			tag = "storm_shield",
+			onTick = function(zone)
+				if GetUnitTypeId(caster) == 0 then
+					return
+				end
+				local list = Zones.units(zone, Targets.enemiesOf(caster))
+				for i = 1, #list do
+					Damage.deal(caster, list[i].unit, amount, Damage.ELEMENTAL)
+					if zone.ticks % 2 == 0 then
+						addStatic(list[i].unit, caster)
+					end
+				end
+			end,
+		})
+	end
+
+	function Seer.totemOf(caster)
+		return liveTotem(caster)
+	end
+
+	local function stormTotem(caster, _, level, x, y)
+		local old = liveTotem(caster)
+		if old ~= nil then
+			Zones.stop(old)
+		end
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2E4"), level)
+		local zone = Zones.start({
+			owner = caster, x = x, y = y, radius = Seer.TOTEM_RANGE, duration = Seer.TOTEM_TIME, interval = Seer.TOTEM_STEP,
+			tag = "storm_totem", ward = "n2E1",
+			onTick = function(z)
+				if GetUnitTypeId(caster) == 0 then
+					return
+				end
+				local nearest = Zones.units(z, Targets.enemiesOf(caster))[1]
+				if nearest ~= nil then
+					bolt(z.x, z.y, 120.00, nearest.unit)
+					Damage.deal(caster, nearest.unit, amount, Damage.ELEMENTAL)
+				end
+			end,
+			onEnd = function(z)
+				if totems[caster] == z then
+					totems[caster] = nil
+				end
+			end,
+		})
+		totems[caster] = zone
+	end
+
+	Spells.register("A2E1", chainLightning)
+	Spells.register("A2E2", earthsplitter)
+	Spells.register("A2E3", stormShield)
+	Spells.register("A2E4", stormTotem)
+
+	function Seer.init()
+		OnUnitDeindex(function()
+			local u = GetIndexedUnit()
+			shields[u] = nil
+			totems[u] = nil
 		end)
 	end
 end
@@ -19802,6 +20674,11 @@ do
 		"H001", "H004", "H002", "H00K", "H00D", "H00C", "H00B", "H00A",
 		"H00I", "H00L", "H00G", "H00E", "H00H", "H00F", "H00J", "H00N", "H00U", "H00V",
 		"H00M",
+		"H000",
+		"H00P",
+		"H003",
+		"H2W0",
+		"H00S",
 	}
 	local ITEM_TYPES = {
 		"I00B", "I007", "I00J", "I01L", "I02H", "I008", "I015", "I00K", "I027", "I02M",
@@ -23127,6 +24004,11 @@ function InitCustomTriggers()
 	SafeCall(Sorcerer.init)
 	SafeCall(Prophet.init)
 	SafeCall(Defender.init)
+	SafeCall(Fallen.init)
+	SafeCall(Paladin.init)
+	SafeCall(Overlord.init)
+	SafeCall(Warcrafter.init)
+	SafeCall(Seer.init)
 	SafeCall(Craft.init)
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()

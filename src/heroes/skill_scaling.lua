@@ -33,6 +33,21 @@ do
 		{code = "A2D3", tier = 2, kind = "damage", shape = "charge", stat = "ARMOR", damage = "physical", flat = 160, k = 3.5},
 		{code = "A2D4", tier = 2, kind = "damage", shape = "retribution", stat = "STR", flat = {15, 17, 19, 21, 23}, k = {0.10, 0.12, 0.14, 0.16, 0.18}},
 		{code = "A2P1", tier = 2, kind = "heal", shape = "sanctuary", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.20, 0.22, 0.24, 0.26, 0.28}},
+		{code = "A2F1", tier = 2, kind = "damage", shape = "darkstrike", stat = "ATK", damage = "physical", flat = {145, 165, 180, 195, 215}, k = 0.95,
+			second = {kind = "heal", stat = "STR", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
+		{code = "A2L1", tier = 2, kind = "damage", shape = "holyshock", stat = "STR", flat = 95, k = 0.80,
+			second = {kind = "heal", stat = "INT", flat = 125, k = 1.75}},
+		{code = "A2L2", tier = 2, kind = "damage", shape = "seal", stat = "STR", flat = 125, k = 1.05, duration = 6, ticks = 6,
+			second = {kind = "heal", stat = "INT", flat = 190, k = 2.60}},
+		{code = "A2L3", tier = 2, kind = "heal", shape = "brand", stat = "INT", flat = {30, 35, 40, 45, 50}, k = {0.50, 0.55, 0.60, 0.65, 0.70}},
+		{code = "A2O1", tier = 2, kind = "damage", shape = "siphon", stat = "INT", flat = 285, k = 2.35},
+		{code = "A2O2", tier = 2, kind = "damage", shape = "hex", stat = "INT", flat = 275, k = 2.30, duration = 12, ticks = 12},
+		{code = "A2O3", tier = 2, kind = "damage", shape = "radiance", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
+		{code = "A2W2", tier = 2, kind = "damage", shape = "cloud", stat = "INT", flat = {20, 25, 30, 35, 40}, k = {0.20, 0.25, 0.30, 0.35, 0.40}},
+		{code = "A2E1", tier = 2, kind = "damage", shape = "chainlightning", stat = "INT", flat = 220, k = 1.85},
+		{code = "A2E2", tier = 2, kind = "damage", shape = "earthsplitter", stat = "INT", flat = 170, k = 1.40},
+		{code = "A2E3", tier = 2, kind = "damage", shape = "stormshield", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
+		{code = "A2E4", tier = 2, kind = "damage", shape = "stormtotem", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.15, 0.17, 0.19, 0.21, 0.23}},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}

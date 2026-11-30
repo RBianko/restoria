@@ -232,6 +232,11 @@ branches' new `A0xx` objects cannot collide).
 | sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-745, 5580) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | A2S1, A2S2 | U A2S1 ← A01M |
 | prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-2590, 1560) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | A016, A2P1 | K A016 |
 | defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-1170, 2115) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | A2D1, A2D2 | U A2D1 ← A008 |
+| fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-445, 720) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest | A2F1, A2F2 | U A2F1 ← A009 |
+| paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (710, 1425) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | A00Q, A2L1 | K A00Q |
+| overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (505, 4110) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | A01I, A2O1 | K A01I |
+| warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-485, -1320) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link | A01R, A2W1 | K A01R |
+| seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (630, -1820) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem | A2E1, A2E2 | U A2E1 ← A00T |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -275,6 +280,68 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   Defender every 1 s for 3 / 3.5 s (heroes and `Boss.isBoss` units are skipped). A2D4 Retribution (passive icon, `AEev`
   0 %): an enemy's attack from within 250 deals `15 + 0.1 x STR` / `17 + 0.12 x STR` elemental back, once per 0.5 s
   per attacker. CD 12 / mana 60, 65 for the charge.
+
+Batch A (Fallen, Paladin, Overlord, Warcrafter, The Seer; built without the game, unverified in game until the
+`tier2_skills_a` autotests have run): object data comes from ops files `tools/objops/tier2_<id>_<w3a|w3h|w3u>.json`
+(`objedit apply`, in the order fallen, paladin, overlord, warcrafter, seer; each file only adds objects or changes this
+batch's heroes). Their mentors exist only in `src/generated/units.lua` so far (the `war3mapUnits.doo` copy is for the
+game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
+- **Fallen** (`heroes/spells/fallen.lua`, `Fallen`; H000 is a STR hero now: `upra` STR, STR 23 / AGI 14, AGI growth
+  0.75): A2F1 Dark Strike (`ANcl` unit target, order `thunderbolt`, range 200): physical `145 + 0.95 x ATK` /
+  `165 + 0.95 x ATK` and a self-heal of `40 + 0.4 x STR` / `45 + 0.45 x STR` (`Heal.apply`); Wrath x 1.3 damage, Ward
+  x 2 heal, each soul +15 % to both, the strike spends all souls. A2F2 Wrath Stance (`AEim` toggle copied from Shield
+  Wall, buff `B2F1`, CD 2, no mana): on = Wrath, attacks +15 / 18 %; off = Ward, the Fallen takes 12 / 15 % less damage
+  (`Damage.onBefore`). A2F3 Blood Pact (`Absk`, order `berserk`, buff `B2F2`, bsk2 +30 / 35 % attack speed, bsk1 and bsk3
+  0, 8 / 9 s, CD 20, no mana): costs 15 % of the current life (`SetWidgetLife`, never below 1); attacks under the buff
+  heal 20 / 25 % of the damage they deal. A2F4 Soul Harvest (passive icon, `AEev` 0 %): an enemy that dies within 3 s
+  of any damage from the Fallen (whoever lands the kill) gives a soul (`SkillMarks` `fallen_soul`, at most 3 / 4, all
+  fade 20 s after the last one), shown as floating text. CD 8 / mana 50, 55 for Dark Strike. The Padshii `A04*` objects
+  stay untouched and unused.
+- **Paladin** (`heroes/spells/paladin.lua`, `Paladin`; H00P `uhab` emptied, it held `A04I,A047,A04H,A04G`): A2L1 Holy
+  Shock (`ANcl` unit target, order `holybolt`, range 700, friend/enemy/self): ally or self healed `125 + 1.75 x INT` /
+  `140 + 1.8 x INT`, enemy takes `95 + 0.8 x STR` / `105 + 0.85 x STR` elemental; structures ignored. A2L2 Seal (`ANcl`
+  unit target, order `innerfire`, range 600): 6 ticks over 6 s, enemy `125 + 1.05 x STR` / `140 + 1.1 x STR` elemental
+  in total, ally `190 + 2.6 x INT` / `215 + 2.65 x INT` healed in total; one Seal per unit, a new one replaces the old.
+  A2L3 Brand of Light (`Aamk` copied from A01E, no buff): the Paladin's attacks brand the target for 5 s at 20 / 22 %
+  (`SkillMarks` `paladin_brand`, `Paladin.roll` is the test hook); the next attack on it by another allied player hero
+  heals that hero `30 + 0.5 x INT` / `35 + 0.55 x INT` (the Paladin's INT and heal power); the Paladin's own attacks
+  never use his brand. Its `Istr`/`Iint` get +4 / 5 % of base STR and INT through `HeroPassives` (rows keyed by code and
+  field now). CD 6 / 12, mana 45, 50 / 55, 60.
+- **Overlord** (`heroes/spells/overlord.lua`, `Overlord`): A2O1 Soul Siphon (`ANdr` Life Drain, order `drain`, range 600,
+  Ndr1/2/4/5 0, duration 4.25 s so the 8th tick lands inside the channel): `Channel.track` ticks every 0.5 s while the
+  order holds, 8 ticks of `(285 + 2.35 x INT) / 8` / `(320 + 2.4 x INT) / 8` elemental, each healing the Overlord 40 %
+  of the tick; a target beyond 800 ends it (the Overlord is ordered to stop). A2O2 Hex of Decay (`AEsh` copied from A01M,
+  stock damage 0, buff `B2O1`, 12 s): 12 ticks of `(275 + 2.3 x INT) / 12` / `(310 + 2.35 x INT) / 12` elemental; when the
+  target dies the hex moves with its remaining ticks to the nearest enemy within 450 that has none of this Overlord's
+  hexes, else it ends; a recast on the same target restarts it. A2O3 Dread Radiance (passive icon, `AEev` 0 %): every
+  1 s each player hero with it deals `10 + 0.08 x INT` / `11 + 0.09 x INT` elemental to every enemy within 300 / 325.
+  CD 12 / 10, mana 80, 90 / 60, 70.
+- **Warcrafter** (`heroes/spells/warcrafter.lua`, `Warcrafter`; hero `H2W0` is new: a copy of H00S (`Hblm`, INT) with
+  name Warcrafter and the fel orc warlock model `units\demon\ChaosWarlock\ChaosWarlock.mdl`; the gallery `nchw` stays
+  as it is): A2W1 War Banner (`ANcl` point, order `healingward`, range 600): a `Zones` zone (tag `war_banner`, r 450,
+  12 s) with ward `n2W1` (copy of the `h01T` dummy with a banner model, `Avul,Aloc,A2W4`); `A2W4` (`AHad` copy, not a
+  hero ability, Had1 3..7 by level, allies, buff `B2W1`) gives the armor, set to the skill level on the ward; damage of
+  any allied unit standing inside is x 1.10 / 1.12 (`Damage.onBefore`, attacks and spells). A2W2 Thunder Cloud (`ANcl`
+  point, order `monsoon`, range 700): zone r 250, 6 s, ward `n2W2` with `A2W5` (`Aasl` copy, Slo1 25 / 30 % move, Slo2
+  15 / 20 % attack speed, buff `B2W2`); every 1 s one random enemy inside takes `20 + 0.2 x INT` / `25 + 0.25 x INT`
+  elemental (amount read at the cast) with a lightning. A2W3 Spirit Link (`ANcl` no target, order `spiritlink`): links
+  the Warcrafter and the nearest 4 allied player heroes within 600 for 6 / 8 s; damage from an enemy to a member is
+  reduced by 0 / 10 % and split evenly between the living members by `SetWidgetLife` (registered in `Warcrafter.init`,
+  after Difficulty; never below 1 HP, what a member cannot take stays on the target; a hero is in one link at a time).
+  CD 25 / 16 / 40, mana 75 / 70 / 100.
+- **The Seer** (`heroes/spells/seer.lua`, `Seer`; Static = `SkillMarks` `seer_static` owned by the Seer, at most 3, 8 s):
+  A2E1 Chain Lightning (`ANcl` unit target, order `chainlightning`, range 700): `220 + 1.85 x INT` / `245 + 1.9 x INT`
+  elemental, then 2 / 3 bounces (L3-5: 3, 4, 4) to the nearest enemy not hit yet within 500, each 25 % weaker; every hit
+  adds 1 Static. A2E2 Earthsplitter (`AUim` Impale, order `impale`, Uim3 damage 0, Uim1 800, stun 0.75 s from the stock
+  wave): enemies within 125 of the 800 line from the Seer toward the target point take `170 + 1.4 x INT` /
+  `190 + 1.45 x INT` elemental x (1 + 0.2 per Static of this Seer), the Static is spent (`Targets.line`). A2E3 Storm
+  Shield (`Alsh`, order `lightningshield`, Lsh1 0, ally or self, buff `B2E1`, 8 s): a `Zones` zone following the ally
+  (r 200) deals `10 + 0.08 x INT` / `11 + 0.09 x INT` elemental per second to enemies inside and adds 1 Static every
+  2 s; a recast on the same ally replaces it. A2E4 Storm Totem (`ANcl` point, order `stasistrap`, range 700): ward
+  `n2E1` (stock Stasis Ward `otot` model, `Avul,Aloc` only) for 15 s, every 1.5 s zaps the nearest enemy within 600 for
+  `20 + 0.15 x INT` / `22 + 0.17 x INT`; while it stands within 800 of the Seer, each Chain Lightning also starts a 50 %
+  copy from the totem at the same target (it adds Static too); one totem per Seer, a new one replaces the old.
+  CD 8 / 12 / 15 / 30, mana 50, 55 / 75, 85 / 60 / 90.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

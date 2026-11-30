@@ -79,6 +79,11 @@ heroes/spells/rider.lua
 heroes/spells/sorcerer.lua
 heroes/spells/prophet.lua
 heroes/spells/defender.lua
+heroes/spells/fallen.lua
+heroes/spells/paladin.lua
+heroes/spells/overlord.lua
+heroes/spells/warcrafter.lua
+heroes/spells/seer.lua
 
 quests/setup.lua
 quests/q01_03_wolf.lua

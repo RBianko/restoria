@@ -1,0 +1,77 @@
+[
+ {
+  "op": "new",
+  "obj": "B2F1",
+  "base": "BEim",
+  "like": "B2D1"
+ },
+ {
+  "op": "set",
+  "obj": "B2F1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Wrath"
+ },
+ {
+  "op": "set",
+  "obj": "B2F1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Wrath"
+ },
+ {
+  "op": "set",
+  "obj": "B2F1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Attacks deal more damage; Dark Strike hits harder."
+ },
+ {
+  "op": "set",
+  "obj": "B2F1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNUnholyFrenzy.blp"
+ },
+ {
+  "op": "new",
+  "obj": "B2F2",
+  "base": "Bbsk"
+ },
+ {
+  "op": "set",
+  "obj": "B2F2",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Blood Pact"
+ },
+ {
+  "op": "set",
+  "obj": "B2F2",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Blood Pact"
+ },
+ {
+  "op": "set",
+  "obj": "B2F2",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Attacks faster; attacks heal."
+ },
+ {
+  "op": "set",
+  "obj": "B2F2",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNBloodLustOn.blp"
+ }
+]

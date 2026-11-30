@@ -1,0 +1,40 @@
+[
+ {
+  "op": "set",
+  "obj": "H00P",
+  "field": "uhab",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "new",
+  "obj": "h2M6",
+  "base": "hfoo",
+  "like": "h2M4"
+ },
+ {
+  "op": "set",
+  "obj": "h2M6",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Mentor of the |cffffcc00Paladins|r"
+ },
+ {
+  "op": "set",
+  "obj": "h2M6",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "units\\human\\Arthas\\Arthas.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "h2M6",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNArthas.blp"
+ }
+]

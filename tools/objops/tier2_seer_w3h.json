@@ -1,0 +1,39 @@
+[
+ {
+  "op": "new",
+  "obj": "B2E1",
+  "base": "Blsh"
+ },
+ {
+  "op": "set",
+  "obj": "B2E1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Storm Shield"
+ },
+ {
+  "op": "set",
+  "obj": "B2E1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Storm Shield"
+ },
+ {
+  "op": "set",
+  "obj": "B2E1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Lightning strikes nearby enemies."
+ },
+ {
+  "op": "set",
+  "obj": "B2E1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNLightningShield.blp"
+ }
+]
