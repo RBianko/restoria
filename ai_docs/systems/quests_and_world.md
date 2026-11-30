@@ -18,6 +18,7 @@ Text marked "(unverified)" is inferred, not read from code.
 | `src/quests/q10_11_sovuhi.lua` | Quest 10 Sovuhi Energy (+Old), Quest 11 Sovuhi Rage (+Old) |
 | `src/quests/quest_kit.lua` | `QuestKit`: data-driven quests (no GUI arrays, no TRIGSTR), see "QuestKit" below |
 | `src/quests/frozen_valley.lua` | Frozen Valley quests [15]-[19] as `QuestKit` rows |
+| `src/quests/tier2_transition.lua` | `Tier2Quests`: personal tier-2 transition quests, see "Tier-2 transition quests" |
 | `src/quests/secrets.lua` | SecretAdd |
 | `src/quests/azus_buff.lua` | Azus, AzusBuff |
 | `src/world/environment.lua` | RainInForest, PustoshWater, NecromsSpell, TeleporterAnimation, PetsStayNear, SaveLoad Horse, DundeonCircles |
@@ -168,6 +169,43 @@ Giver: the preplaced stock `nwzd` (Dark Wizard) of Player 9 (index 8, the NPC ow
 
 The boss quests are one-shot and available from the start (no chain, no trophy). Turning in `balar` ends the alpha: its `onComplete` shows the "Alpha test completed" message to everyone for 120 s (it was on the Q9 turn-in before Frozen Valley existed). Tests: `frozen_valley_quest_askara` (accept, kill, ready mark, reward, not restartable), `frozen_valley_quest_ghosts` (both types count, reward, retake), `frozen_valley_quest_balar_ends_alpha` (reward and the message) in `autotest/tests/frozen_valley.lua`.
 
+### Personal objectives (`QuestKit`, pure)
+For per-player quests (no giver, no shared state): `QuestKit.compileObjectives(list, name)` validates
+`{kill = {types} | collect = "<item>", count, label}` rows (unknown field, not exactly one kind, count not a positive
+integer, bad rawcode, empty list → `assert` with the row name); `QuestKit.newProgress(objectives)` -> `{counts}`;
+`QuestKit.creditKill(objectives, progress, typeId)` counts one death for the first unfinished kill objective listing the
+type (returns its index); `QuestKit.handInObjectives(objectives, progress, slots)` hands in every collect objective the
+slots fully cover (one slot entry never pays two objectives) and returns the removal plans (as `takePlan`) and the
+handed-in indices; `QuestKit.objectivesDone(objectives, progress)`. Tested in `tests/tier2_quests_test.lua`.
+
+### Tier-2 transition quests (`src/quests/tier2_transition.lua`, 2026-11-30)
+Design and the 14 rows: `design/tier2_quests.md`. One row per tier-2 profession id in `QUESTS` (`id`, `name`, `icon`,
+`objectives`, `startText`, `endText`), compiled at load (`Tier2Quests.compile`). Flow and gate: `systems/heroes.md`
+"Tier 2".
+- Gate: `Tier2Quests.install(professions)` sets `questDone` on every row of tier 2 or more without one (once, at load, on
+  `Professions.list`). `Tier2Quests.atMentor(profession, hero)` is that hook: no record → start (mentor start line, "New
+  Quest", objective lines, F9 entry) and refuse; record completed → open; else hand in collect objectives from the hero's
+  slots then the pet's open bag, and if all objectives are done finish (end line, "Quest completed!") and open, otherwise
+  list the open objectives and refuse. A row without a quest is refused.
+- State: `records[player id][profession id] = {progress, completed, handle, items}`, in memory only (not saved; a new
+  game restarts the quests, `-load` in the same game keeps them). Several quests per player may be open.
+- Kill credit (`Tier2Quests.onDeath(dying, killer)`, from `Tier2Quests.init` on every unit death): not hidden; for the
+  killer's owner and every player whose hero is alive within 1500 of the death; every open quest of that player gets
+  `QuestKit.creditKill`, a progress line and, when everything is done, "Return to your mentor.".
+- F9: one quest handle per player and quest, `QuestSetEnabled(handle, GetLocalPlayer() == owner)` so only the owner sees
+  it (unverified in game); objective items show `x/N` and complete themselves.
+- `Tier2Quests.init()` (from `trigger_init.lua` after `QuestKit.init`): probes the collect items (`I032`, `I033`, `I03I`)
+  with `CreateItem`, registers the death handler and, with `DEV_MODE`, the chat command `-t2q` (finish the player's open
+  transition quests).
+- API: `get(id)`, `list`, `record(player, id)`, `atMentor`, `onDeath`, `complete(player, id)` (bypass), `reset(player,
+  id)` (drops the record and its F9 entry), `install`, `unknownItems(probe)`.
+- Tests: `tests/tier2_quests_test.lua` (data of all 14, gating, start/progress/turn-in, party credit, hand-in order,
+  bypass, reset, a row without a quest); autotests in `autotest/tests/tier2_quests.lua` (written, not yet run in game):
+  `tier2_quest_every_row_gated`, `tier2_quest_gate_<id>` per live tier-2 row (refused and started on the first visit,
+  refused while open, swap after `complete`), `tier2_quest_level40_notice`, `tier2_quest_sorcerer_played` (50 real
+  `n006` deaths near the hero, far and other types ignored, swap at the mentor), `tier2_quest_defender_played` (credited
+  death of a spawned Askara, swap), `tier2_quest_dev_command`, `tier2_quest_collect_hand_in` (13 Frost Shards, 10 taken).
+
 ## OpenGates, Secrets, Azus
 
 - **OpenGates** (`events.lua:36`): disabled at init; enabled by Taro'zulag's `onDeath` (`src/bosses/taro_zulag.lua`).
@@ -284,7 +322,7 @@ Design: `design/location_45.md`. The island is walkable paint only (no cliffs or
   (vote-kick "Kick Requirements", `src/systems/vote_kick.lua:58`), removes all units of the leaver.
 
 ## How to add or modify a quest
-New quests: add a `QuestKit.define` row (and a `QuestKit.giver` if the NPC has none), see "QuestKit". The steps below are for the legacy GUI quests.
+New quests: add a `QuestKit.define` row (and a `QuestKit.giver` if the NPC has none), see "QuestKit". A transition quest for a new tier-2 profession: a row in `Tier2Quests` `QUESTS` with the profession's id. The steps below are for the legacy GUI quests.
 1. Add config block in `setup.lua` (`udg_Quest_Number = n`, all arrays keyed by `udg_Quest_Index[udg_Quest_Number]`), bump `udg_Number_Total_Quest`.
    `Quest_Index` is filled only for 1..`Number_Total_Quest`.
 2. Copy a giver trigger (Q8 for repeatable, Q3 for one-shot), change giver unit, prerequisite and TRIGSTR dialogue; add `InitTrig_*` to `src/main/trigger_init.lua`.

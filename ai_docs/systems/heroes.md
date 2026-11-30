@@ -204,7 +204,12 @@ Tier-2 rows live in `TIER2_PROFESSIONS` (same file, compiled together with `PROF
   is unchanged (every skill granted at 1).
 - Checks at the tier-2 mentor: base (the tier-1 hero), level, book (only if the row has one), then the quest hook
   (`Professions.check(..., questDone)`, reason `"quest"`, message "<Profession>: <mentor name> has a task for you
-  first."). The quest hook is the only place the personal quests plug in.
+  first."). The quest hook is the only place the personal quests plug in: `Tier2Quests.install(Professions.list)`
+  (`quests/tier2_transition.lua`, at load) sets `questDone` on every row of tier 2 or more that has none, by profession
+  id, so new rows are gated without editing them; the hook starts the quest on the first visit, hands in collect
+  objectives and finishes the quest when everything is done, so the swap happens on that same visit
+  (`systems/quests_and_world.md` "Tier-2 transition quests", design `design/tier2_quests.md`). Tests that swap through a
+  mentor call `AT_Tier2QuestDone(hero, profession)` (harness) first.
 - Mentor chain: on reaching `minLevel` (hero level-up event, registered in `Professions.init`) the player's hero gets
   "You can become <tier 2>. Return to <tier-1 mentor name>." once per hero and row (`Professions.newlyReady`, pure).
   At its own tier-1 mentor a hero whose next tier is open gets "To become <tier 2>, find <tier-2 mentor name>." per
@@ -213,7 +218,8 @@ Tier-2 rows live in `TIER2_PROFESSIONS` (same file, compiled together with `PROF
 - `Professions.install(list, baseList)` makes compiled rows live (lookups by hero type, `Professions.nextOf(heroTypeId)`
   = next-tier rows from a profession hero); tests use it for fixture rows. `grantSkills` adds only granted skills.
 - Adding a tier-2 profession: objects (hero with empty `uhab`, 4 abilities with 5 levels, mentor unit placed once),
-  append the hero to `HERO_TYPES` (save/load), a row in `TIER2_PROFESSIONS`, `SkillScaling` rows for scripted skills.
+  append the hero to `HERO_TYPES` (save/load), a row in `TIER2_PROFESSIONS`, `SkillScaling` rows for scripted skills,
+  and a transition quest row with the same id in `Tier2Quests` (without one the mentor always refuses).
   The generated autotests (`profession_<id>`, `_rejections`, `_skills`) handle bookless rows and check the K/U levels;
   `tier2_swap_fixture`, `tier2_book_learn_fixture`, `tier2_level_notice_and_mentor_guide_fixture`
   (`autotest/tests/tier2.lua`) prove the flow on stand-in rows (real H00M/H00P and tier-1 abilities).
@@ -222,8 +228,8 @@ Tier-2 rows live in `TIER2_PROFESSIONS` (same file, compiled together with `PROF
 Mentors are `hfoo` copies of the parent's tier-1 mentor with the tier-2 hero's model, owned by Neutral Passive, with
 `Apit`/`Aneu` and `usei = I2B1,I2B2` (both tier-2 books, Book II only until the 45+ town). Placed by the agent (the owner
 may move them; code finds them by type): in `war3mapUnits.doo` and in `src/generated/units.lua` (`CreateNeutralPassive`;
-the Lua map creates preplaced units from the script, not from the .doo). No row has a book; `questDone` is the default
-(no personal quest yet). Ability ids `A2<profession letter><n>`, buffs `B2..`, mentors `h2M<n>` (own id range, so other
+the Lua map creates preplaced units from the script, not from the .doo). No row has a book and no row sets `questDone`;
+`Tier2Quests` gates every one with its personal transition quest. Ability ids `A2<profession letter><n>`, buffs `B2..`, mentors `h2M<n>` (own id range, so other
 branches' new `A0xx` objects cannot collide).
 
 | id | From | To | Mentor (x, y) | Skills (save order) | Granted on the swap | K / U |

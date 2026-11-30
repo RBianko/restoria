@@ -22,6 +22,7 @@ tests/difficulty.lua
 tests/skill_books.lua
 tests/tier2.lua
 tests/tier2_skills.lua
+tests/tier2_quests.lua
 tests/save_load.lua
 tests/bosses.lua
 tests/deadly_way.lua
