@@ -1,0 +1,1739 @@
+[
+ {
+  "op": "new",
+  "obj": "A2U1",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Spirit Leap"
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNSpiritOfVengeance.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "W"
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Spirit Leap [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Spirit Leap [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Spirit Leap [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Spirit Leap [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Spirit Leap [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Leaps to a point (range 700): enemies within 200 of the landing take |cffffcc00130 + 1.1 x STR|r physical damage and become Spirit Bound for 6 sec.: they deal |cffffcc0020%|r less damage to anyone but the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Leaps to a point (range 700): enemies within 200 of the landing take |cffffcc00145 + 1.15 x STR|r physical damage and become Spirit Bound for 6 sec.: they deal |cffffcc0025%|r less damage to anyone but the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Leaps to a point (range 700): enemies within 200 of the landing take |cffffcc00160 + 1.2 x STR|r physical damage and become Spirit Bound for 6 sec.: they deal |cffffcc0030%|r less damage to anyone but the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Leaps to a point (range 700): enemies within 200 of the landing take |cffffcc00175 + 1.25 x STR|r physical damage and become Spirit Bound for 6 sec.: they deal |cffffcc0035%|r less damage to anyone but the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Leaps to a point (range 700): enemies within 200 of the landing take |cffffcc00190 + 1.3 x STR|r physical damage and become Spirit Bound for 6 sec.: they deal |cffffcc0040%|r less damage to anyone but the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 14.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 14.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 14.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 14.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 14.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 2,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 2,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 2,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl2",
+  "level": 4,
+  "type": "int",
+  "value": 2,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl2",
+  "level": 5,
+  "type": "int",
+  "value": 2,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 3,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 3,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 3,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl3",
+  "level": 4,
+  "type": "int",
+  "value": 3,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl3",
+  "level": 5,
+  "type": "int",
+  "value": 3,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl4",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl4",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl5",
+  "level": 4,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl5",
+  "level": 5,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "earthquake",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "earthquake",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "earthquake",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl6",
+  "level": 4,
+  "type": "string",
+  "value": "earthquake",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "Ncl6",
+  "level": 5,
+  "type": "string",
+  "value": "earthquake",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aare",
+  "level": 4,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aare",
+  "level": 5,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 700.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 700.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 700.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aran",
+  "level": 4,
+  "type": "unreal",
+  "value": 700.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aran",
+  "level": 5,
+  "type": "unreal",
+  "value": 700.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "spell"
+ },
+ {
+  "op": "new",
+  "obj": "A2U2",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Maul"
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNBash.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "E"
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Maul [|cffffcc00Level 1 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Maul [|cffffcc00Level 2 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Maul [|cffffcc00Level 3 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Maul [|cffffcc00Level 4 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Maul [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Mauls an enemy for |cffffcc00130 + 1.05 x STR|r physical damage. In Spirit Form every other enemy within 300 that the Soul Warden has Spirit Bound takes |cffffcc0060%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Mauls an enemy for |cffffcc00145 + 1.1 x STR|r physical damage. In Spirit Form every other enemy within 300 that the Soul Warden has Spirit Bound takes |cffffcc0060%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Mauls an enemy for |cffffcc00160 + 1.15 x STR|r physical damage. In Spirit Form every other enemy within 300 that the Soul Warden has Spirit Bound takes |cffffcc0060%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Mauls an enemy for |cffffcc00175 + 1.2 x STR|r physical damage. In Spirit Form every other enemy within 300 that the Soul Warden has Spirit Bound takes |cffffcc0060%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Mauls an enemy for |cffffcc00190 + 1.25 x STR|r physical damage. In Spirit Form every other enemy within 300 that the Soul Warden has Spirit Bound takes |cffffcc0060%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 7.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 7.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 7.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 7.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 7.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 35,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 40,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 45,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 50,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 55,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl2",
+  "level": 4,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl2",
+  "level": 5,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl3",
+  "level": 4,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl3",
+  "level": 5,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl4",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl4",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl5",
+  "level": 4,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl5",
+  "level": 5,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "parasite",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "parasite",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "parasite",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl6",
+  "level": 4,
+  "type": "string",
+  "value": "parasite",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "Ncl6",
+  "level": 5,
+  "type": "string",
+  "value": "parasite",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aran",
+  "level": 4,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aran",
+  "level": 5,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "atar",
+  "level": 1,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "atar",
+  "level": 2,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "atar",
+  "level": 3,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "atar",
+  "level": 4,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "atar",
+  "level": 5,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "attack"
+ },
+ {
+  "op": "new",
+  "obj": "A2U3",
+  "base": "Absk"
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Spirit Form"
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNSpiritWalkerAdeptTraining.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "R"
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Spirit Form [|cffffcc00Level 1 of 5|r] (|cffffcc00R|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Spirit Form [|cffffcc00Level 2 of 5|r] (|cffffcc00R|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Spirit Form [|cffffcc00Level 3 of 5|r] (|cffffcc00R|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Spirit Form [|cffffcc00Level 4 of 5|r] (|cffffcc00R|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Spirit Form [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "For 15 sec. the Soul Warden grows, takes |cffffcc0020%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance instead of 25%.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "For 15 sec. the Soul Warden grows, takes |cffffcc0025%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance instead of 25%.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "For 15 sec. the Soul Warden grows, takes |cffffcc0030%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance instead of 25%.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "For 15 sec. the Soul Warden grows, takes |cffffcc0035%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance instead of 25%.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "For 15 sec. the Soul Warden grows, takes |cffffcc0040%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance instead of 25%.|n|cFF77BBFFCooldown|r: 45 sec.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 45.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 45.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 45.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 45.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 45.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 100,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 100,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 100,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 100,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 100,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk2",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk2",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk2",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk2",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk2",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk3",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk3",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk3",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk3",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "bsk3",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 15.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "adur",
+  "level": 2,
+  "type": "unreal",
+  "value": 15.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "adur",
+  "level": 3,
+  "type": "unreal",
+  "value": 15.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "adur",
+  "level": 4,
+  "type": "unreal",
+  "value": 15.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "adur",
+  "level": 5,
+  "type": "unreal",
+  "value": 15.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 15.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "ahdu",
+  "level": 2,
+  "type": "unreal",
+  "value": 15.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "ahdu",
+  "level": 3,
+  "type": "unreal",
+  "value": 15.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "ahdu",
+  "level": 4,
+  "type": "unreal",
+  "value": 15.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "ahdu",
+  "level": 5,
+  "type": "unreal",
+  "value": 15.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B2U1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "abuf",
+  "level": 2,
+  "type": "string",
+  "value": "B2U1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "abuf",
+  "level": 3,
+  "type": "string",
+  "value": "B2U1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "abuf",
+  "level": 4,
+  "type": "string",
+  "value": "B2U1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "abuf",
+  "level": 5,
+  "type": "string",
+  "value": "B2U1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2U3",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ }
+]

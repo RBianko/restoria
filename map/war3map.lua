@@ -10784,6 +10784,7 @@ function CreateNeutralPassive()
 	u = CreateUnit(p, FourCC("h2M2"), -745.0, 5580.0, 240.642)
 	u = CreateUnit(p, FourCC("h2M3"), -2590.0, 1560.0, 0.000)
 	u = CreateUnit(p, FourCC("h2M4"), -1170.0, 2115.0, 269.290)
+	u = CreateUnit(p, FourCC("h2MA"), -9485.0, -10690.0, 270.000)
 end
 
 function CreatePlayerBuildings()
@@ -11761,6 +11762,8 @@ do
 			skills = {"A016", "A2P1", "A2P2", "A2P3"}, granted = {"A016", "A2P1"}},
 		{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h2M4", minLevel = 40,
 			skills = {"A2D1", "A2D2", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}, granted = {"A2D1", "A2D2"}},
+		{id = "soul_warden", tier = 2, from = {"H00D"}, to = "H00X", mentor = "h2MA", minLevel = 40,
+			skills = {"A01B", "A2U1", "A2U2", "A2U3"}, granted = {"A01B", "A2U1"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -12798,6 +12801,8 @@ do
 		{code = "A2D3", tier = 2, kind = "damage", shape = "charge", stat = "ARMOR", damage = "physical", flat = 160, k = 3.5},
 		{code = "A2D4", tier = 2, kind = "damage", shape = "retribution", stat = "STR", flat = {15, 17, 19, 21, 23}, k = {0.10, 0.12, 0.14, 0.16, 0.18}},
 		{code = "A2P1", tier = 2, kind = "heal", shape = "sanctuary", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.20, 0.22, 0.24, 0.26, 0.28}},
+		{code = "A2U1", tier = 2, kind = "damage", shape = "leap", stat = "STR", damage = "physical", flat = 130, k = 1.10},
+		{code = "A2U2", tier = 2, kind = "damage", shape = "maul", stat = "STR", damage = "physical", flat = 130, k = 1.05},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
@@ -13063,7 +13068,7 @@ do
 			return
 		end
 		local level = GetUnitAbilityLevel(event.target, DRUID_ARMOUR)
-		if level == 0 or GetRandomInt(1, 100) > HeroPassives.BLOCK_CHANCE then
+		if level == 0 or GetRandomInt(1, 100) > SoulWarden.blockChance(event.target) then
 			return
 		end
 		event.amount = HeroPassives.blocked(event.amount, HeroPassives.druidBlock(level, GetHeroStr(event.target, true)), HeroPassives.BLOCK_MINIMUM)
@@ -13931,6 +13936,161 @@ do
 	function Defender.init()
 		OnUnitDeindex(function()
 			lastProc[GetIndexedUnit()] = nil
+		end)
+	end
+end
+SoulWarden = {
+	LEAP_TIME = 0.35,
+	LEAP_HEIGHT = 160.00,
+	BOUND_TIME = 6.00,
+	MAUL_RANGE = 300.00,
+	MAUL_SPLASH = 0.60,
+	FORM_TIME = 15.00,
+	FORM_SCALE = 1.30,
+	FORM_BLOCK = 40,
+}
+
+do
+	local BOUND = "spirit_bound"
+	local BOUND_REDUCTION = {0.20, 0.25, 0.30, 0.35, 0.40}
+	local FORM_REDUCTION = {0.20, 0.25, 0.30, 0.35, 0.40}
+	local LEAP_EFFECT = "Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl"
+	local BOUND_EFFECT = "Abilities\\Spells\\NightElf\\SpiritOfVengeance\\SpiritOfVengeanceBirthMissile.mdl"
+	local MAUL_EFFECT = "Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl"
+	local forms = {}
+
+	-- Spirit Bound: a bound source hits anyone but a Warden that bound it for less.
+	function SoulWarden.boundFactor(reduction, targetBoundIt)
+		if reduction == nil or targetBoundIt then
+			return 1.00
+		end
+		return 1.00 - reduction
+	end
+
+	function SoulWarden.formReduction(level)
+		return FORM_REDUCTION[level]
+	end
+
+	function SoulWarden.boundReduction(level)
+		return BOUND_REDUCTION[level]
+	end
+
+	function SoulWarden.inForm(unit)
+		local form = forms[unit]
+		return form ~= nil and form.ends > Clock.now()
+	end
+
+	function SoulWarden.blockChance(unit)
+		if SoulWarden.inForm(unit) then
+			return SoulWarden.FORM_BLOCK
+		end
+		return HeroPassives.BLOCK_CHANCE
+	end
+
+	local function bind(warden, target, level)
+		local mark = SkillMarks.add(target, BOUND, {owner = warden, max = 1, duration = SoulWarden.BOUND_TIME})
+		mark.data.reduction = BOUND_REDUCTION[level]
+		DestroyEffect(AddSpecialEffectTarget(BOUND_EFFECT, target, "overhead"))
+	end
+
+	local function areaOf(caster, id, level, fallback)
+		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		return radius > 0 and radius or fallback
+	end
+
+	local function spiritLeap(caster, _, level, x, y)
+		local row = SkillScaling.row("A2U1")
+		local radius = areaOf(caster, row.id, level, 200.00)
+		Dash.move(caster, x, y, {duration = SoulWarden.LEAP_TIME, height = SoulWarden.LEAP_HEIGHT, onLand = function(unit, lx, ly)
+			DestroyEffect(AddSpecialEffect(LEAP_EFFECT, lx, ly))
+			local amount = SkillScaling.amount(unit, row, level)
+			local list = Targets.near(lx, ly, radius, Targets.enemiesOf(unit))
+			for i = 1, #list do
+				local u = list[i].unit
+				Damage.deal(unit, u, amount, Damage.PHYSICAL)
+				if UnitAlive(u) then
+					bind(unit, u, level)
+				end
+			end
+		end})
+	end
+
+	local function maul(caster, target, level)
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2U2"), level)
+		DestroyEffect(AddSpecialEffectTarget(MAUL_EFFECT, target, "origin"))
+		Damage.deal(caster, target, amount, Damage.PHYSICAL)
+		if not SoulWarden.inForm(caster) then
+			return
+		end
+		local enemies = Targets.enemiesOf(caster)
+		local list = Targets.near(GetUnitX(caster), GetUnitY(caster), SoulWarden.MAUL_RANGE, function(u)
+			return u ~= target and enemies(u) and SkillMarks.get(u, BOUND, caster) ~= nil
+		end)
+		for i = 1, #list do
+			Damage.deal(caster, list[i].unit, amount * SoulWarden.MAUL_SPLASH, Damage.PHYSICAL)
+		end
+	end
+
+	local function endForm(unit)
+		local form = forms[unit]
+		if form == nil then
+			return
+		end
+		forms[unit] = nil
+		DestroyTimer(form.timer)
+		if GetUnitTypeId(unit) ~= 0 then
+			SetUnitScale(unit, form.scale, form.scale, form.scale)
+		end
+	end
+
+	local function spiritForm(caster, _, level)
+		local form = forms[caster]
+		if form == nil then
+			local scale = BlzGetUnitRealField(caster, UNIT_RF_SCALING_VALUE)
+			form = {scale = scale, timer = CreateTimer()}
+			forms[caster] = form
+			local grown = scale * SoulWarden.FORM_SCALE
+			SetUnitScale(caster, grown, grown, grown)
+		end
+		form.ends = Clock.now() + SoulWarden.FORM_TIME
+		form.reduction = FORM_REDUCTION[level]
+		TimerStart(form.timer, SoulWarden.FORM_TIME, false, function()
+			endForm(caster)
+		end)
+	end
+
+	local function onBeforeDamage(event)
+		local source, target = event.source, event.target
+		if target == nil then
+			return
+		end
+		if SoulWarden.inForm(target) then
+			event.amount = event.amount * (1.00 - forms[target].reduction)
+		end
+		if source == nil then
+			return
+		end
+		local mark = SkillMarks.get(source, BOUND)
+		if mark ~= nil then
+			event.amount = event.amount * SoulWarden.boundFactor(mark.data.reduction, SkillMarks.get(source, BOUND, target) ~= nil)
+		end
+	end
+
+	Spells.register("A2U1", spiritLeap)
+	Spells.register("A2U2", maul)
+	Spells.register("A2U3", spiritForm)
+	Damage.onBefore(onBeforeDamage)
+
+	function SoulWarden.init()
+		OnUnitDeindex(function()
+			local unit = GetIndexedUnit()
+			if forms[unit] ~= nil then
+				DestroyTimer(forms[unit].timer)
+				forms[unit] = nil
+			end
 		end)
 	end
 end
@@ -18384,6 +18544,7 @@ do
 		"H001", "H004", "H002", "H00K", "H00D", "H00C", "H00B", "H00A",
 		"H00I", "H00L", "H00G", "H00E", "H00H", "H00F", "H00J", "H00N", "H00U", "H00V",
 		"H00M",
+		"H00X",
 	}
 	local ITEM_TYPES = {
 		"I00B", "I007", "I00J", "I01L", "I02H", "I008", "I015", "I00K", "I027", "I02M",
@@ -21461,6 +21622,7 @@ function InitCustomTriggers()
 	SafeCall(Sorcerer.init)
 	SafeCall(Prophet.init)
 	SafeCall(Defender.init)
+	SafeCall(SoulWarden.init)
 	SafeCall(Craft.init)
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()

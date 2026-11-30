@@ -31,6 +31,7 @@ local MAX_LEVELS = {
 	A01N = 5, A01L = 5, A01F = 5, A01C = 5, A019 = 5, A01A = 5, A015 = 5, A00S = 5, A05T = 5,
 	A005 = 5, A006 = 5, A02Z = 5, A02U = 5, A000 = 5, A001 = 5, A01S = 5, A003 = 5,
 	A2R1 = 5, A2R2 = 5, A2R3 = 5, A2S1 = 5, A2S2 = 5, A2S3 = 5, A2S4 = 5, A2P1 = 5, A2P2 = 5, A2P3 = 5, A2D1 = 5, A2D2 = 5, A2D3 = 5, A2D4 = 5,
+	A2U1 = 5, A2U2 = 5, A2U3 = 5,
 }
 local units, items = {}, {}
 function CreateUnit(p, id, x, y) local u = handle("unit", {owner = p, type = id, level = 1, xp = 0, slots = {}, abilities = {}}); units[#units + 1] = u; return u end
@@ -331,6 +332,25 @@ for _, t in ipairs(LIVE_TIER2) do
 	hero.abilities[t.skills[3]] = 1
 	local values = SaveCodec.decode(save(), "Tester")
 	assert(values[2] == t.number and values[6] == 4, t.hero .. " saves as hero " .. t.number .. " with four skills: " .. values[2])
+	local loaded = loadOk(SaveCodec.encode(values, "Tester"))
+	assert(loaded.type == FourCC(t.hero) and levels(loaded, t.skills) == "3110", t.hero .. " levels: " .. levels(loaded, t.skills))
+	assert(loaded.abilities[t.skills[4]] == nil, t.hero .. ": the unread skill stays unlearned")
+end
+
+-- Second tier-2 batch: numbers after the first live rows (another batch may sit before them), one number per hero.
+local BATCH_B = {
+	{hero = "H00X", skills = {"A01B", "A2U1", "A2U2", "A2U3"}},
+}
+local batchNumbers = {}
+for _, t in ipairs(BATCH_B) do
+	for _, c in ipairs(t.skills) do MAX_LEVELS[c] = MAX_LEVELS[c] or 5 end
+	local hero = newHero(t.hero, 45, 120000)
+	Professions.grantSkills(hero)
+	hero.abilities[t.skills[1]] = 3
+	hero.abilities[t.skills[3]] = 1
+	local values = SaveCodec.decode(save(), "Tester")
+	assert(values[2] > 19 and batchNumbers[values[2]] == nil and values[6] == 4, t.hero .. " saves as its own hero number after 19 with four skills: " .. values[2])
+	batchNumbers[values[2]] = t.hero
 	local loaded = loadOk(SaveCodec.encode(values, "Tester"))
 	assert(loaded.type == FourCC(t.hero) and levels(loaded, t.skills) == "3110", t.hero .. " levels: " .. levels(loaded, t.skills))
 	assert(loaded.abilities[t.skills[4]] == nil, t.hero .. ": the unread skill stays unlearned")

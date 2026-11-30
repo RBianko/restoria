@@ -232,6 +232,7 @@ branches' new `A0xx` objects cannot collide).
 | sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-745, 5580) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | A2S1, A2S2 | U A2S1 ← A01M |
 | prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-2590, 1560) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | A016, A2P1 | K A016 |
 | defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-1170, 2115) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | A2D1, A2D2 | U A2D1 ← A008 |
+| soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-9485, -10690) | A01B Druid Armour, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form | A01B, A2U1 | K A01B |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -275,6 +276,14 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   Defender every 1 s for 3 / 3.5 s (heroes and `Boss.isBoss` units are skipped). A2D4 Retribution (passive icon, `AEev`
   0 %): an enemy's attack from within 250 deals `15 + 0.1 x STR` / `17 + 0.12 x STR` elemental back, once per 0.5 s
   per attacker. CD 12 / mana 60, 65 for the charge.
+- **Soul Warden** (`heroes/spells/soul_warden.lua`, `SoulWarden`; `H00X` had `A01S` in `uhab`, now empty): A2U1 Spirit Leap
+  (`ANcl` point, order `earthquake`, range 700, r 200): `Dash` arc 0.35 s (height 160) to the point; enemies within 200 of
+  the landing take `130 + 1.1 x STR` / `145 + 1.15 x STR` physical and are Spirit Bound for 6 s (mark `spirit_bound`,
+  owner the Warden): their damage to anyone but a Warden that bound them is x (1 - 20 / 25 %) (`Damage.onBefore`).
+  A2U2 Maul (`ANcl` unit, order `parasite`, range 200): `130 + 1.05 x STR` / `145 + 1.1 x STR` physical; in Spirit Form
+  every other enemy within 300 of the Warden that he bound takes 60 % of it. A2U3 Spirit Form (`Absk`, bsk1-3 0, buff
+  `B2U1`, requirement cleared, order `berserk`): 15 s, takes 20 / 25 % less, model x 1.3, Druid Armour's block chance
+  40 % instead of 25 (`SoulWarden.blockChance`, read by `HeroPassives`). CD 14 / 7 / 45, mana 60 / 35, 40 / 100.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

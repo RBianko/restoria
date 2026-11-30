@@ -108,7 +108,7 @@ do
 			return
 		end
 		local level = GetUnitAbilityLevel(event.target, DRUID_ARMOUR)
-		if level == 0 or GetRandomInt(1, 100) > HeroPassives.BLOCK_CHANCE then
+		if level == 0 or GetRandomInt(1, 100) > SoulWarden.blockChance(event.target) then
 			return
 		end
 		event.amount = HeroPassives.blocked(event.amount, HeroPassives.druidBlock(level, GetHeroStr(event.target, true)), HeroPassives.BLOCK_MINIMUM)
