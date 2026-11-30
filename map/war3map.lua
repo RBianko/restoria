@@ -11635,7 +11635,13 @@ do
 			c.taken = c.taken + event.amount
 			if DeadlyWayCreeps.mendBroken(c.taken, BlzGetUnitMaxHP(u)) then
 				c.broken = true
-				IssueImmediateOrder(u, "stop")
+				endChannel(u)
+				-- "stop" does not end a Channel cast; removing the ability does (it is re-added on the next try).
+				after(0.00, function()
+					if UnitAlive(u) and GetUnitCurrentOrder(u) == OrderId(active.mendOrder) then
+						UnitRemoveAbility(u, active.mendSpell)
+					end
+				end)
 			end
 		end
 		aggro(u, nil)
