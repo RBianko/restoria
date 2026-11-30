@@ -30,6 +30,9 @@ local function teleportByButton(dialog, destinations)
 end
 
 -- Trigger: Teleport Init
+DEADLY_WAY_BUTTON = "The Deadly Way (45-55 level)"
+udg_TeleportDbT5 = {}
+
 function Trig_Teleport_InitActions()
 	DialogClear(udg_TeleportDT[1])
 	DialogClear(udg_TeleportDT[2])
@@ -59,6 +62,9 @@ function Trig_Teleport_InitActions()
 	udg_TeleportDbT2[2] = GetLastCreatedButtonBJ()
 	DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_5498")
 	udg_TeleportDbT2[3] = GetLastCreatedButtonBJ()
+	if gg_rct_TP_deadlyWay ~= nil then
+		udg_TeleportDbT2[4] = DialogAddButton(udg_TeleportDT[2], DEADLY_WAY_BUTTON, 0)
+	end
 	DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_4405")
 	udg_TeleportDbT2[9] = GetLastCreatedButtonBJ()
 	-- Load Zone
@@ -71,8 +77,17 @@ function Trig_Teleport_InitActions()
 	-- Frozen Valley
 	DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5500")
 	udg_TeleportDbT4[1] = GetLastCreatedButtonBJ()
+	if gg_rct_TP_deadlyWay ~= nil then
+		udg_TeleportDbT4[2] = DialogAddButton(udg_TeleportDT[4], DEADLY_WAY_BUTTON, 0)
+	end
 	DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5503")
 	udg_TeleportDbT4[9] = GetLastCreatedButtonBJ()
+	-- The Deadly Way
+	DialogClear(udg_TeleportDT[5])
+	DialogSetMessage(udg_TeleportDT[5], "The Deadly Way")
+	udg_TeleportDbT5[1] = DialogAddButton(udg_TeleportDT[5], "Town: Middlestone", 0)
+	udg_TeleportDbT5[2] = DialogAddButton(udg_TeleportDT[5], "Frozen Valley (35-45 level)", 0)
+	udg_TeleportDbT5[9] = DialogAddButton(udg_TeleportDT[5], "Cancel", 0)
 end
 
 function InitTrig_Teleport_Init()
@@ -138,6 +153,7 @@ function Trig_Teleport_Middlestone_moveActions()
 		{udg_TeleportDbT2[1], gg_rct_TP_bandits},
 		{udg_TeleportDbT2[2], gg_rct_TeleportT2T1},
 		{udg_TeleportDbT2[3], gg_rct_TP_iceHills},
+		{udg_TeleportDbT2[4], gg_rct_TP_deadlyWay},
 	})
 end
 
@@ -208,6 +224,7 @@ end
 function Trig_Teleport_IceHills_moveActions()
 	teleportByButton(udg_TeleportDT[4], {
 		{udg_TeleportDbT4[1], gg_rct_TeleportT1T2},
+		{udg_TeleportDbT4[2], gg_rct_TP_deadlyWay},
 	})
 end
 
@@ -215,4 +232,32 @@ function InitTrig_Teleport_IceHills_move()
 	gg_trg_Teleport_IceHills_move = CreateTrigger()
 	TriggerRegisterDialogEvent(gg_trg_Teleport_IceHills_move, udg_TeleportDT[4])
 	TriggerAddAction(gg_trg_Teleport_IceHills_move, Trig_Teleport_IceHills_moveActions)
+end
+
+function Trig_Teleport_DeadlyWay_dialogActions()
+	if GetEnteringUnit() ~= udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] then
+		return
+	end
+	IssueImmediateOrder(GetEnteringUnit(), "stop")
+	DialogDisplay(GetOwningPlayer(GetEnteringUnit()), udg_TeleportDT[5], true)
+end
+
+function Trig_Teleport_DeadlyWay_moveActions()
+	teleportByButton(udg_TeleportDT[5], {
+		{udg_TeleportDbT5[1], gg_rct_TeleportT1T2},
+		{udg_TeleportDbT5[2], gg_rct_TP_iceHills},
+	})
+end
+
+-- Without the zone's rects (provisional placement) the enter trigger is skipped, so boot never depends on them.
+function InitTrig_Teleport_DeadlyWay()
+	gg_trg_Teleport_DeadlyWay_move = CreateTrigger()
+	TriggerRegisterDialogEvent(gg_trg_Teleport_DeadlyWay_move, udg_TeleportDT[5])
+	TriggerAddAction(gg_trg_Teleport_DeadlyWay_move, Trig_Teleport_DeadlyWay_moveActions)
+	if gg_rct_DeadlyWayTeleport == nil then
+		return
+	end
+	gg_trg_Teleport_DeadlyWay_dialog = CreateTrigger()
+	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Teleport_DeadlyWay_dialog, gg_rct_DeadlyWayTeleport)
+	TriggerAddAction(gg_trg_Teleport_DeadlyWay_dialog, Trig_Teleport_DeadlyWay_dialogActions)
 end

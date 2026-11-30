@@ -3204,6 +3204,11 @@ gg_rct_CosparHome = nil
 gg_rct_AskaraHome = nil
 gg_rct_CronkHome = nil
 gg_rct_BalarHome = nil
+gg_rct_TP_deadlyWay = nil
+gg_rct_DeadlyWayTeleport = nil
+gg_rct_DeadlyWay = nil
+gg_rct_GravewatchRespawn = nil
+gg_rct_GrifHome = nil
 gg_trg_RainInForest = nil
 gg_trg_PustoshWater = nil
 gg_trg_NecromsSpell = nil
@@ -3475,6 +3480,7 @@ gg_unit_h01Q_0026 = nil
 gg_unit_h02J_0161 = nil
 gg_unit_h02J_0462 = nil
 gg_unit_h021_0324 = nil
+gg_unit_h021_0884 = nil
 gg_unit_h02D_0001 = nil
 gg_unit_n00S_0777 = nil
 gg_unit_n00Q_0775 = nil
@@ -10062,6 +10068,10 @@ function CreateUnitsForPlayer8()
 	SetUnitColor(u, ConvertPlayerColor(10))
 	gg_unit_h029_0757 = CreateUnit(p, FourCC("h029"), 86.3, 4601.3, 205.450)
 	u = CreateUnit(p, FourCC("H000"), 22770.0, -26890.0, 270.000)
+	u = CreateUnit(p, FourCC("h5H0"), -12750.0, -23300.0, 270.000)
+	u = CreateUnit(p, FourCC("h5M0"), -13050.0, -23300.0, 270.000)
+	gg_unit_h021_0884 = CreateUnit(p, FourCC("h021"), -12740.0, -22990.0, 200.535)
+	SetUnitColor(gg_unit_h021_0884, ConvertPlayerColor(2))
 end
 
 function CreateNeutralHostileBuildings()
@@ -10532,6 +10542,65 @@ function CreateNeutralHostile()
 	u = CreateUnit(p, FourCC("n007"), -3892.9, -15695.3, 105.890)
 	u = CreateUnit(p, FourCC("n007"), -2785.2, -16408.7, 80.595)
 	gg_unit_nina_0795 = CreateUnit(p, FourCC("nina"), -27775.8, 29283.8, 274.080)
+	u = CreateUnit(p, FourCC("n5C1"), -14500.0, -26350.0, 61.526)
+	u = CreateUnit(p, FourCC("n5C1"), -14587.0, -26500.0, 61.526)
+	u = CreateUnit(p, FourCC("n5C1"), -14413.0, -26500.0, 61.526)
+	u = CreateUnit(p, FourCC("n5C1"), -16050.0, -27350.0, 51.429)
+	u = CreateUnit(p, FourCC("n5C1"), -16137.0, -27500.0, 51.429)
+	u = CreateUnit(p, FourCC("n5C1"), -15963.0, -27500.0, 51.429)
+	u = CreateUnit(p, FourCC("n5C1"), -12950.0, -27350.0, 89.275)
+	u = CreateUnit(p, FourCC("n5C1"), -13037.0, -27500.0, 89.275)
+	u = CreateUnit(p, FourCC("n5C1"), -12863.0, -27500.0, 89.275)
+	u = CreateUnit(p, FourCC("n5C1"), -12950.0, -25350.0, 88.531)
+	u = CreateUnit(p, FourCC("n5C1"), -13037.0, -25500.0, 88.531)
+	u = CreateUnit(p, FourCC("n5C1"), -12863.0, -25500.0, 88.531)
+	u = CreateUnit(p, FourCC("n5C1"), -15700.0, -26250.0, 45.507)
+	u = CreateUnit(p, FourCC("n5C1"), -15787.0, -26400.0, 45.507)
+	u = CreateUnit(p, FourCC("n5C5"), -15613.0, -26400.0, 45.507)
+	u = CreateUnit(p, FourCC("n5C1"), -14950.0, -27350.0, 62.571)
+	u = CreateUnit(p, FourCC("n5C1"), -15037.0, -27500.0, 62.571)
+	u = CreateUnit(p, FourCC("n5C5"), -14863.0, -27500.0, 62.571)
+	u = CreateUnit(p, FourCC("n5C1"), -13400.0, -26350.0, 80.380)
+	u = CreateUnit(p, FourCC("n5C1"), -13487.0, -26500.0, 80.380)
+	u = CreateUnit(p, FourCC("n5C5"), -13313.0, -26500.0, 80.380)
+	u = CreateUnit(p, FourCC("n5C4"), -10050.0, -24200.0, 164.320)
+	u = CreateUnit(p, FourCC("n5C4"), -10137.0, -24350.0, 164.320)
+	u = CreateUnit(p, FourCC("n5C4"), -9963.0, -24350.0, 164.320)
+	u = CreateUnit(p, FourCC("n5C4"), -11250.0, -24850.0, 138.691)
+	u = CreateUnit(p, FourCC("n5C4"), -11337.0, -25000.0, 138.691)
+	u = CreateUnit(p, FourCC("n5C4"), -11163.0, -25000.0, 138.691)
+	u = CreateUnit(p, FourCC("n5C4"), -8850.0, -24700.0, 162.204)
+	u = CreateUnit(p, FourCC("n5C4"), -8937.0, -24850.0, 162.204)
+	u = CreateUnit(p, FourCC("n5C4"), -8763.0, -24850.0, 162.204)
+	u = CreateUnit(p, FourCC("n5C4"), -11100.0, -23650.0, 172.093)
+	u = CreateUnit(p, FourCC("n5C4"), -11187.0, -23800.0, 172.093)
+	u = CreateUnit(p, FourCC("n5C5"), -11013.0, -23800.0, 172.093)
+	u = CreateUnit(p, FourCC("n5C4"), -9050.0, -23550.0, 177.769)
+	u = CreateUnit(p, FourCC("n5C4"), -9137.0, -23700.0, 177.769)
+	u = CreateUnit(p, FourCC("n5C5"), -8963.0, -23700.0, 177.769)
+	u = CreateUnit(p, FourCC("n5C4"), -9600.0, -24850.0, 156.280)
+	u = CreateUnit(p, FourCC("n5C4"), -9687.0, -25000.0, 156.280)
+	u = CreateUnit(p, FourCC("n5C5"), -9513.0, -25000.0, 156.280)
+	u = CreateUnit(p, FourCC("n5C6"), -10590.0, -25950.0, 134.409)
+	u = CreateUnit(p, FourCC("n5C6"), -10410.0, -25950.0, 134.409)
+	u = CreateUnit(p, FourCC("n5C6"), -11940.0, -26500.0, 109.290)
+	u = CreateUnit(p, FourCC("n5C6"), -11760.0, -26500.0, 109.290)
+	u = CreateUnit(p, FourCC("n5C6"), -9290.0, -26450.0, 141.435)
+	u = CreateUnit(p, FourCC("n5C6"), -9110.0, -26450.0, 141.435)
+	u = CreateUnit(p, FourCC("n5C6"), -12090.0, -25550.0, 113.703)
+	u = CreateUnit(p, FourCC("n5C6"), -11910.0, -25550.0, 113.703)
+	u = CreateUnit(p, FourCC("n5C6"), -9790.0, -25800.0, 144.293)
+	u = CreateUnit(p, FourCC("n5C5"), -9610.0, -25800.0, 144.293)
+	u = CreateUnit(p, FourCC("n5C6"), -11390.0, -25900.0, 123.690)
+	u = CreateUnit(p, FourCC("n5C5"), -11210.0, -25900.0, 123.690)
+	u = CreateUnit(p, FourCC("n5C7"), -13800.0, -28550.0, 79.895)
+	u = CreateUnit(p, FourCC("n5C7"), -12550.0, -29100.0, 93.576)
+	u = CreateUnit(p, FourCC("n5C7"), -14800.0, -28450.0, 69.001)
+	u = CreateUnit(p, FourCC("n5C7"), -12850.0, -28300.0, 90.597)
+	u = CreateUnit(p, FourCC("n5C7"), -14250.0, -27850.0, 72.759)
+	u = CreateUnit(p, FourCC("n5C7"), -13590.0, -27900.0, 82.235)
+	u = CreateUnit(p, FourCC("n5C5"), -13410.0, -27900.0, 82.235)
+	u = CreateUnit(p, FourCC("n5G0"), -10900.0, -27900.0, 135.000)
 end
 
 function CreateNeutralPassiveBuildings()
@@ -10569,6 +10638,8 @@ function CreateNeutralPassiveBuildings()
 	SetUnitColor(gg_unit_n00S_0777, ConvertPlayerColor(11))
 	u = CreateUnit(p, FourCC("n01B"), -18240.0, -9344.0, 270.000)
 	SetUnitColor(u, ConvertPlayerColor(0))
+	u = CreateUnit(p, FourCC("n5Q0"), -13248.0, -23616.0, 270.000)
+	u = CreateUnit(p, FourCC("n5B0"), -12544.0, -23616.0, 270.000)
 end
 
 function CreateNeutralPassive()
@@ -10989,6 +11060,11 @@ function CreateRegions()
 	gg_rct_AskaraHome = Rect(-13440.0, -11072.0, -13312.0, -10944.0)
 	gg_rct_CronkHome = Rect(-17936.0, -12976.0, -17808.0, -12848.0)
 	gg_rct_BalarHome = Rect(-18112.0, -15856.0, -17984.0, -15728.0)
+	gg_rct_TP_deadlyWay = Rect(-12992.0, -23808.0, -12800.0, -23648.0)
+	gg_rct_DeadlyWayTeleport = Rect(-12960.0, -23040.0, -12832.0, -22912.0)
+	gg_rct_DeadlyWay = Rect(-16704.0, -29888.0, -8320.0, -22528.0)
+	gg_rct_GravewatchRespawn = Rect(-13120.0, -23584.0, -12928.0, -23392.0)
+	gg_rct_GrifHome = Rect(-10964.0, -27964.0, -10836.0, -27836.0)
 end
 -- Trigger: RainInForest
 function Trig_RainInForestActions()
@@ -11051,6 +11127,9 @@ function Trig_TeleporterAnimationActions()
 	SetUnitAnimation(gg_unit_h021_0252, "spell attack")
 	SetUnitAnimation(gg_unit_h021_0253, "spell attack")
 	SetUnitAnimation(gg_unit_h021_0324, "spell attack")
+	if gg_unit_h021_0884 ~= nil then
+		SetUnitAnimation(gg_unit_h021_0884, "spell attack")
+	end
 end
 
 function InitTrig_TeleporterAnimation()
@@ -11107,8 +11186,17 @@ function InitTrig_DundeonCircles()
 	TriggerAddAction(gg_trg_DundeonCircles, Trig_DundeonCirclesActions)
 end
 DeadlyWayCreeps = {
-	-- Empty until the object pass creates the unit types: nothing runs while it is.
-	TYPES = {},
+	TYPES = {
+		bonewalker = "n5C1",
+		bonePile = "n5C2",
+		risen = "n5C3",
+		ghoul = "n5C4",
+		acolyte = "n5C5",
+		mendSpell = "A5C1",
+		mendOrder = "unholyfrenzy",
+		banshee = "n5C6",
+		abomination = "n5C7",
+	},
 	TUNING = {
 		riseDelay = 6.00,
 		riseLife = 0.50,
@@ -13078,6 +13166,18 @@ do
 		PauseTimer(death.timer)
 	end
 
+	local function inside(r, x, y)
+		return r ~= nil and x >= GetRectMinX(r) and x <= GetRectMaxX(r) and y >= GetRectMinY(r) and y <= GetRectMaxY(r)
+	end
+
+	-- A hero who dies inside a zone rect revives at that zone's spawn; a zone with a missing rect is skipped.
+	function Respawn.spawnRect(x, y)
+		if gg_rct_GravewatchRespawn ~= nil and inside(gg_rct_DeadlyWay, x, y) then
+			return gg_rct_GravewatchRespawn
+		end
+		return gg_rct_HeroSpawn1stVillage
+	end
+
 	function Respawn.pending(hero)
 		local death = deaths[GetConvertedPlayerId(GetOwningPlayer(hero))]
 		return death ~= nil and death.hero == hero and not death.done
@@ -13091,6 +13191,7 @@ do
 		local hero = GetDyingUnit()
 		local owner = GetOwningPlayer(hero)
 		local i = GetConvertedPlayerId(owner)
+		local spawn = Respawn.spawnRect(GetUnitX(hero), GetUnitY(hero))
 		StartTimerBJ(udg_ReviveHeroSeconds[i], false, 10.00)
 		udg_DeathTimer[i] = CreateTimerDialogBJ(GetLastCreatedTimerBJ(), GetPlayerName(owner))
 		TimerDialogDisplayForPlayerBJ(true, udg_DeathTimer[i], owner)
@@ -13105,7 +13206,7 @@ do
 		if UnitAlive(hero) then
 			return
 		end
-		ReviveHero(hero, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage), true)
+		ReviveHero(hero, GetRectCenterX(spawn), GetRectCenterY(spawn), true)
 		if GetLocalPlayer() == owner then
 			PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 1.00)
 		end
@@ -20080,7 +20181,7 @@ do
 	end
 
 	-- Bosses, boss adds and chests never get a slot of their own.
-	for _, code in ipairs({"n004", "n00G", "n00E", "n008", "n00I", "n00N", "n00Y", "n00W", "n00X", "e002", "n010", "n00Z", "n011", "n012", "n013", "n014", "n015", "n000", "ndqp", "nsw3", "nfov"}) do
+	for _, code in ipairs({"n004", "n00G", "n00E", "n008", "n00I", "n00N", "n00Y", "n00W", "n00X", "e002", "n010", "n00Z", "n011", "n012", "n013", "n014", "n015", "n000", "ndqp", "nsw3", "nfov", "n5G0"}) do
 		CreepRespawn.exclude(code)
 	end
 
@@ -20999,6 +21100,9 @@ local function teleportByButton(dialog, destinations)
 end
 
 -- Trigger: Teleport Init
+DEADLY_WAY_BUTTON = "The Deadly Way (45-55 level)"
+udg_TeleportDbT5 = {}
+
 function Trig_Teleport_InitActions()
 	DialogClear(udg_TeleportDT[1])
 	DialogClear(udg_TeleportDT[2])
@@ -21028,6 +21132,9 @@ function Trig_Teleport_InitActions()
 	udg_TeleportDbT2[2] = GetLastCreatedButtonBJ()
 	DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_5498")
 	udg_TeleportDbT2[3] = GetLastCreatedButtonBJ()
+	if gg_rct_TP_deadlyWay ~= nil then
+		udg_TeleportDbT2[4] = DialogAddButton(udg_TeleportDT[2], DEADLY_WAY_BUTTON, 0)
+	end
 	DialogAddButtonBJ(udg_TeleportDT[2], "TRIGSTR_4405")
 	udg_TeleportDbT2[9] = GetLastCreatedButtonBJ()
 	-- Load Zone
@@ -21040,8 +21147,17 @@ function Trig_Teleport_InitActions()
 	-- Frozen Valley
 	DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5500")
 	udg_TeleportDbT4[1] = GetLastCreatedButtonBJ()
+	if gg_rct_TP_deadlyWay ~= nil then
+		udg_TeleportDbT4[2] = DialogAddButton(udg_TeleportDT[4], DEADLY_WAY_BUTTON, 0)
+	end
 	DialogAddButtonBJ(udg_TeleportDT[4], "TRIGSTR_5503")
 	udg_TeleportDbT4[9] = GetLastCreatedButtonBJ()
+	-- The Deadly Way
+	DialogClear(udg_TeleportDT[5])
+	DialogSetMessage(udg_TeleportDT[5], "The Deadly Way")
+	udg_TeleportDbT5[1] = DialogAddButton(udg_TeleportDT[5], "Town: Middlestone", 0)
+	udg_TeleportDbT5[2] = DialogAddButton(udg_TeleportDT[5], "Frozen Valley (35-45 level)", 0)
+	udg_TeleportDbT5[9] = DialogAddButton(udg_TeleportDT[5], "Cancel", 0)
 end
 
 function InitTrig_Teleport_Init()
@@ -21107,6 +21223,7 @@ function Trig_Teleport_Middlestone_moveActions()
 		{udg_TeleportDbT2[1], gg_rct_TP_bandits},
 		{udg_TeleportDbT2[2], gg_rct_TeleportT2T1},
 		{udg_TeleportDbT2[3], gg_rct_TP_iceHills},
+		{udg_TeleportDbT2[4], gg_rct_TP_deadlyWay},
 	})
 end
 
@@ -21177,6 +21294,7 @@ end
 function Trig_Teleport_IceHills_moveActions()
 	teleportByButton(udg_TeleportDT[4], {
 		{udg_TeleportDbT4[1], gg_rct_TeleportT1T2},
+		{udg_TeleportDbT4[2], gg_rct_TP_deadlyWay},
 	})
 end
 
@@ -21184,6 +21302,34 @@ function InitTrig_Teleport_IceHills_move()
 	gg_trg_Teleport_IceHills_move = CreateTrigger()
 	TriggerRegisterDialogEvent(gg_trg_Teleport_IceHills_move, udg_TeleportDT[4])
 	TriggerAddAction(gg_trg_Teleport_IceHills_move, Trig_Teleport_IceHills_moveActions)
+end
+
+function Trig_Teleport_DeadlyWay_dialogActions()
+	if GetEnteringUnit() ~= udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(GetEnteringUnit()))] then
+		return
+	end
+	IssueImmediateOrder(GetEnteringUnit(), "stop")
+	DialogDisplay(GetOwningPlayer(GetEnteringUnit()), udg_TeleportDT[5], true)
+end
+
+function Trig_Teleport_DeadlyWay_moveActions()
+	teleportByButton(udg_TeleportDT[5], {
+		{udg_TeleportDbT5[1], gg_rct_TeleportT1T2},
+		{udg_TeleportDbT5[2], gg_rct_TP_iceHills},
+	})
+end
+
+-- Without the zone's rects (provisional placement) the enter trigger is skipped, so boot never depends on them.
+function InitTrig_Teleport_DeadlyWay()
+	gg_trg_Teleport_DeadlyWay_move = CreateTrigger()
+	TriggerRegisterDialogEvent(gg_trg_Teleport_DeadlyWay_move, udg_TeleportDT[5])
+	TriggerAddAction(gg_trg_Teleport_DeadlyWay_move, Trig_Teleport_DeadlyWay_moveActions)
+	if gg_rct_DeadlyWayTeleport == nil then
+		return
+	end
+	gg_trg_Teleport_DeadlyWay_dialog = CreateTrigger()
+	YDWETriggerRegisterEnterRectSimpleNull(gg_trg_Teleport_DeadlyWay_dialog, gg_rct_DeadlyWayTeleport)
+	TriggerAddAction(gg_trg_Teleport_DeadlyWay_dialog, Trig_Teleport_DeadlyWay_dialogActions)
 end
 -- Trigger: Configuration
 --
@@ -22081,6 +22227,7 @@ function InitCustomTriggers()
 	InitTrig_Teleport_Loading_move()
 	InitTrig_Teleport_IceHills_dialog()
 	InitTrig_Teleport_IceHills_move()
+	InitTrig_Teleport_DeadlyWay()
 	InitTrig_Configuration()
 	--Function not found: call InitTrig_OrderType()
 	--Function not found: call InitTrig_OrderIds()

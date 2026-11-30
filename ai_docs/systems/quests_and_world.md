@@ -195,7 +195,7 @@ Plan: `ai_docs/frozen_valley.md`. Town `gg_rct_Rect_083` (-18880,-9408); telepor
 Scaled from the Bandit Camps creeps (`n00J` L32 630 HP, DPS 43, armor 5; `n00K` L33 475 HP, DPS 50, armor 3) by about +5 % HP and DPS per level, +1 armor per 2.5 levels. World bosses Askara (L37), Cronk (L41), Balar (L45): `systems/bosses.md`. Test: `frozen_valley_creeps` (`autotest/tests/frozen_valley.lua`).
 
 ### Deadly Way creeps (`src/world/deadly_way_creeps.lua`, 2026-11-30)
-Design: `design/location_45.md` section 2. The unit types do not exist yet, so the module is driven by a type table that is **empty in production**: nothing runs until the object pass fills it in. Branch `deadly-way-creeps`, not yet verified in game.
+Design: `design/location_45.md` section 2. The module is driven by the type table `DeadlyWayCreeps.TYPES`; production values (object pass 2026-11-30): `bonewalker = "n5C1"`, `bonePile = "n5C2"`, `risen = "n5C3"`, `ghoul = "n5C4"`, `acolyte = "n5C5"`, `mendSpell = "A5C1"` (copy of `ANcl`: target none, follow-through 2.5 s, Ncl5 0, order `unholyfrenzy`), `banshee = "n5C6"`, `abomination = "n5C7"`. Verified in game.
 
 Type table `DeadlyWayCreeps.TYPES` (every key optional; one unit code per role):
 
@@ -208,7 +208,7 @@ Type table `DeadlyWayCreeps.TYPES` (every key optional; one unit code per role):
 | `banshee` | unit code | `DW4` |
 | `abomination` | unit code | `DW5` |
 
-**Turning it on (object pass):** create the unit types and the `ANcl` copy (target type **None**, follow-through 2.5 s, no art; the module draws the beam itself), then write their codes into `TYPES`, e.g. `TYPES = {bonewalker = "n0xx", bonePile = "n0xx", risen = "n0xx", ghoul = "n0xx", acolyte = "n0xx", mendSpell = "A0xx", banshee = "n0xx", abomination = "n0xx"}`. `DeadlyWayCreeps.init()` (from `trigger_init.lua`, after the Respmob inits) validates the table with `DeadlyWayCreeps.compile` (unknown key, malformed code, one code in two roles, an incomplete chain, `mendSpell`/`mendOrder` without `acolyte` → error with the key) and registers `bonePile` and `risen` with `CreepRespawn.helper` (no slot, XP, gold or drop row). Without `mendSpell` the module adds stock `ANcl` to the acolyte and sets its fields at runtime; an ability already on the unit is used as it is.
+`DeadlyWayCreeps.init()` (from `trigger_init.lua`, after the Respmob inits) validates the table with `DeadlyWayCreeps.compile` (unknown key, malformed code, one code in two roles, an incomplete chain, `mendSpell`/`mendOrder` without `acolyte` → error with the key) and registers `bonePile` and `risen` with `CreepRespawn.helper` (no slot, XP, gold or drop row). Without `mendSpell` the module adds stock `ANcl` to the acolyte and sets its fields at runtime; an ability already on the unit is used as it is.
 
 Behaviours (numbers in `DeadlyWayCreeps.TUNING`; shares are of the victim's max HP; hero damage is `Damage.deal` elemental, so `Difficulty` scales it):
 - **Reassemble**: a `bonewalker` death spawns a `bonePile` on the spot with a "Reassembling..." tag; the respawn slot moves to it (`CreepRespawn.handOff`). After 6 s a living pile is replaced by a `risen` unit at 50 % life (slot handed off again, the pile removed without a death event). A destroyed pile or a dead risen unit ends the chain, and its death starts the slot's respawn timer, so the creep comes back once.
@@ -220,7 +220,15 @@ Behaviours (numbers in `DeadlyWayCreeps.TUNING`; shares are of the victim's max 
 
 API: `DeadlyWayCreeps.init()`, `install(types)` (tests install a stock-type table and `install(DeadlyWayCreeps.TYPES)` afterwards), `active()` (the installed table), `channeling(unit)` (mend target or nil). Pure, in `tests/deadly_way_creeps_test.lua`: `compile`, `chainStep(link, event)`, `frenzyDeltas(baseCooldown, baseDamage, stacks)`, `mendBroken(taken, maxLife)`, `pickMend(candidates)`, `wailDamage(maxLife, heroesHit)`, `pickWailTarget(attacked, candidates, random)`, `burstDamage(maxLife)`.
 
-Autotests (`autotest/tests/deadly_way.lua`, pass in game 2026-11-30; stock stand-ins, quiet spot `gg_rct________________098`): `dw_bonewalker_reassembles`, `dw_bonepile_killed_no_rise`, `dw_bonewalker_respawn_once` (walker `n019` on a preplaced respawn slot, pile `nsog`, risen `nsoc`), `dw_ghoul_frenzy_stacks` (`ugho`), `dw_acolyte_heal_completes`, `dw_acolyte_interrupted_by_damage` (`unec` with runtime `ANcl`), `dw_banshee_wail_scales` (`uban`), `dw_abomination_burst` (`uabo`).
+Autotests (`autotest/tests/deadly_way.lua`, real types, pass in game 2026-11-30; creeps spawned on the quiet spot `gg_rct________________098`): `dw_bonewalker_reassembles`, `dw_bonepile_killed_no_rise`, `dw_bonewalker_respawn_once` (a placed `n5C1` with its respawn slot), `dw_ghoul_frenzy_stacks`, `dw_acolyte_heal_completes`, `dw_acolyte_interrupted_by_damage`, `dw_banshee_wail_scales`, `dw_abomination_burst`.
+
+### The Deadly Way zone (45-55, provisional placement 2026-11-30)
+Design: `design/location_45.md`. The island is walkable paint only (no cliffs or doodads yet); everything below was placed by an agent so the zone is playable before the owner terraforms, and every spot may move (move the `.doo` unit and its line in `generated/units.lua`, or the rect in wc3-forge and `generated/regions.lua`).
+- Units (in `war3mapUnits.doo` and `generated/units.lua`): 58 creeps (Neutral Aggressive, 25 packs: Boneyard west, Carrion Fields north-east, Weeping Hollow east, Rotroot Barrens south), Grif `n5G0` on `gg_rct_GrifHome`; Player 9 (index 8): Warden Halvar `h5H0` (-12750, -23300), Sister Maelin `h5M0` (-13050, -23300), teleport assistant `gg_unit_h021_0884` (-12740, -22990); Neutral Passive: Gravewatch Quartermaster `n5Q0` (-13248, -23616, sells `I017`, `I018`; the items agent appends the zone shop items and recipes), Gravewatch Spellbooks Vendor `n5B0` (-12544, -23616, sells `I2B1`, `I2B2`). Halvar, Maelin and the assistant carry `Avul`; the two shops are invulnerable as `ngme` copies.
+- Rects: `gg_rct_DeadlyWay` (-16704, -29888)..(-8320, -22528) (whole island; its north-west corner also covers an empty tail of the Balar plateau), `gg_rct_GravewatchRespawn` (town centre), `gg_rct_TP_deadlyWay` (teleport arrival), `gg_rct_DeadlyWayTeleport` (dialog trigger next to the assistant), `gg_rct_GrifHome` (128 x 128 at -10900, -27900).
+- Travel (`systems/teleport.lua`): button "The Deadly Way (45-55 level)" in dialog 2 (Middlestone, `udg_TeleportDbT2[4]`) and dialog 4 (Frozen Valley, `udg_TeleportDbT4[2]`), both to `gg_rct_TP_deadlyWay`, added only when that rect exists. Dialog 5 `udg_TeleportDT[5]` "The Deadly Way" on `gg_rct_DeadlyWayTeleport` (`InitTrig_Teleport_DeadlyWay`; enter trigger skipped without the rect): "Town: Middlestone" → `gg_rct_TeleportT1T2`, "Frozen Valley (35-45 level)" → `gg_rct_TP_iceHills`, Cancel.
+- Respawn (`heroes/respawn.lua`): `Respawn.spawnRect(x, y)` picks the revive rect by the death spot: inside `gg_rct_DeadlyWay` → `gg_rct_GravewatchRespawn`, else `gg_rct_HeroSpawn1stVillage`; a missing rect falls back to the village.
+- Autotests (`autotest/tests/deadly_way_world.lua`, pass in game): `dw_placed_counts` (counts, owners, respawn slots, invulnerable NPCs, Grif on its home rect), `dw_teleport_round_trip` (both zone buttons, the dialog 5 enter trigger, both return buttons; clicks run the move actions with patched `GetTriggerPlayer`/`GetClickedButton`), `dw_respawn_gravewatch` (the main hero killed in the zone revives at Gravewatch). Not tested in game: buying from the vendors (`IssueNeutralImmediateOrderById` is rejected even for the old `n01B`, see `libs.md`).
 
 ## World / environment (`src/world/environment.lua`)
 
@@ -229,7 +237,7 @@ Autotests (`autotest/tests/deadly_way.lua`, pass in game 2026-11-30; stock stand
 | RainInForest | 1 s once | weather `RLlr` in `gg_rct_RainInForest1/2`, `RAlr` in `gg_rct_DruEffect`; `SetMapMusicRandomBJ("music")` |
 | PustoshWater | init | `SetWaterBaseColorBJ(55, 85, 65, 0)` (map-wide water tint) |
 | NecromsSpell | every 2.1 s | 4 preplaced `h01M` "Dami_Environment" units play "stand channel", a random one "spell attack", DeathCoil fx at `gg_rct________________029` |
-| TeleporterAnimation | every 1.17 s | 3 `h021` teleport assistants play "spell attack" |
+| TeleporterAnimation | every 1.17 s | 4 `h021` teleport assistants play "spell attack" (the Gravewatch one only when placed) |
 | PetsStayNear | every 15 s | critters nech/nfro/ndog/nrac move near profession NPCs (Vissarion, Corlian, Tormir, Lais) |
 | SaveLoad Horse | init | 7 `h02J` Pack Horses colored red..green (player colors 1-7) |
 | DundeonCircles | init | 2 `ncp3` circles colored green |

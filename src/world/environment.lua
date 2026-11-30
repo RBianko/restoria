@@ -59,6 +59,9 @@ function Trig_TeleporterAnimationActions()
 	SetUnitAnimation(gg_unit_h021_0252, "spell attack")
 	SetUnitAnimation(gg_unit_h021_0253, "spell attack")
 	SetUnitAnimation(gg_unit_h021_0324, "spell attack")
+	if gg_unit_h021_0884 ~= nil then
+		SetUnitAnimation(gg_unit_h021_0884, "spell attack")
+	end
 end
 
 function InitTrig_TeleporterAnimation()

@@ -1,8 +1,9 @@
 do
 	local P = Player(0)
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
-	local WALKER, PILE, RISEN = "n019", "nsog", "nsoc"
-	local CHAIN = {bonewalker = WALKER, bonePile = PILE, risen = RISEN}
+	local DW = DeadlyWayCreeps.TYPES
+	local WALKER, PILE, RISEN = DW.bonewalker, DW.bonePile, DW.risen
+	local GHOUL, ACOLYTE, BANSHEE, ABOMINATION = DW.ghoul, DW.acolyte, DW.banshee, DW.abomination
 	local T = DeadlyWayCreeps.TUNING
 	local spawned = {}
 	local hits = {}
@@ -37,11 +38,6 @@ do
 		return h
 	end
 
-	local function strip(u, codes)
-		for i = 1, #codes do
-			UnitRemoveAbility(u, FourCC(codes[i]))
-		end
-	end
 
 	local function living(code, x, y, radius)
 		local found = {}
@@ -80,7 +76,9 @@ do
 	local function withTypes(name, types, fn)
 		AT_Test(name, function()
 			local ok, err = pcall(function()
-				DeadlyWayCreeps.install(types)
+				if types ~= nil then
+					DeadlyWayCreeps.install(types)
+				end
 				fn()
 			end)
 			local restored, restoreErr = pcall(DeadlyWayCreeps.install, DeadlyWayCreeps.TYPES)
@@ -94,11 +92,11 @@ do
 				error(err, 0)
 			end
 			AT_Check(restored, "production table not restored: " .. tostring(restoreErr))
-			AT_Check(next(DeadlyWayCreeps.active()) == nil, "production table is not empty")
+			AT_Equal(DeadlyWayCreeps.active(), DeadlyWayCreeps.TYPES, "production table installed")
 		end)
 	end
 
-	withTypes("dw_bonewalker_reassembles", CHAIN, function()
+	withTypes("dw_bonewalker_reassembles", nil, function()
 		local x, y = spot()
 		local walker = make(AGGRO, WALKER, x, y)
 		KillUnit(walker)
@@ -123,7 +121,7 @@ do
 		AT_Equal(#living(PILE, x, y, 200) + #living(RISEN, x, y, 200), 0, "a risen bonewalker must die for good")
 	end)
 
-	withTypes("dw_bonepile_killed_no_rise", CHAIN, function()
+	withTypes("dw_bonepile_killed_no_rise", nil, function()
 		local x, y = spot()
 		local walker = make(AGGRO, WALKER, x, y)
 		KillUnit(walker)
@@ -138,7 +136,7 @@ do
 		AT_Equal(#living(RISEN, x, y, 200), 0, "a destroyed pile must not rise")
 	end)
 
-	withTypes("dw_bonewalker_respawn_once", CHAIN, function()
+	withTypes("dw_bonewalker_respawn_once", nil, function()
 		local creeps = {}
 		local g = CreateGroup()
 		GroupEnumUnitsOfPlayer(g, AGGRO, nil)
@@ -205,11 +203,11 @@ do
 		end
 	end)
 
-	withTypes("dw_ghoul_frenzy_stacks", {ghoul = "ugho"}, function()
+	withTypes("dw_ghoul_frenzy_stacks", nil, function()
 		local x, y = spot()
 		local ghouls = {}
 		local function ghoul(dx, dy)
-			local u = make(AGGRO, "ugho", x + dx, y + dy)
+			local u = make(AGGRO, GHOUL, x + dx, y + dy)
 			PauseUnit(u, true)
 			return u
 		end
@@ -256,8 +254,7 @@ do
 		local x, y = spot()
 		local h = hero(x - 450, y)
 		SetUnitInvulnerable(h, true)
-		local acolyte = tough(make(AGGRO, "unec", x, y), 3000)
-		strip(acolyte, {"Arai", "Auhf", "Acri"})
+		local acolyte = tough(make(AGGRO, ACOLYTE, x, y), 3000)
 		local ally = tough(make(AGGRO, "hfoo", x + 150, y), 1000)
 		SetWidgetLife(ally, 400)
 		PauseUnit(ally, true)
@@ -268,7 +265,7 @@ do
 		return h, acolyte, ally
 	end
 
-	withTypes("dw_acolyte_heal_completes", {acolyte = "unec"}, function()
+	withTypes("dw_acolyte_heal_completes", nil, function()
 		local _, acolyte, ally = acolyteSetup()
 		AT_Check(AT_WaitUntil(function() return DeadlyWayCreeps.channeling(acolyte) == nil end, T.mendChannel + 1.5, 0.05), "channel never ended")
 		AT_Wait(0.1)
@@ -277,7 +274,7 @@ do
 		AT_Check(math.abs(life - (400 + T.mendHeal * 1000)) < 5, "ally life " .. life .. ", want " .. (400 + T.mendHeal * 1000))
 	end)
 
-	withTypes("dw_acolyte_interrupted_by_damage", {acolyte = "unec"}, function()
+	withTypes("dw_acolyte_interrupted_by_damage", nil, function()
 		local h, acolyte, ally = acolyteSetup()
 		UnitDamageTarget(h, acolyte, 60, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
 		AT_Wait(0.2)
@@ -291,12 +288,11 @@ do
 		AT_Check(math.abs(GetWidgetLife(ally) - 400) < 1, "interrupted mend healed: ally life " .. GetWidgetLife(ally))
 	end)
 
-	withTypes("dw_banshee_wail_scales", {banshee = "uban"}, function()
+	withTypes("dw_banshee_wail_scales", nil, function()
 		local x, y = spot()
 		local a = hero(x, y)
 		local b = hero(x + 100, y)
-		local banshee = make(AGGRO, "uban", x + 450, y)
-		strip(banshee, {"Acrs", "Apos", "Aams"})
+		local banshee = make(AGGRO, BANSHEE, x + 450, y)
 		local factor = Difficulty.factor("hostileDamage", Difficulty.current())
 		local since = #hits
 		IssueTargetOrder(banshee, "attack", a)
@@ -316,13 +312,12 @@ do
 		AT_Equal(#hitsOn(b, since), 0, "a hero outside the circle was hit")
 	end)
 
-	withTypes("dw_abomination_burst", {abomination = "uabo"}, function()
+	withTypes("dw_abomination_burst", nil, function()
 		local x, y = spot()
 		local inside = hero(x + 150, y)
 		local outside = hero(x + 600, y)
 		local speed = GetUnitMoveSpeed(inside)
-		local abomination = make(AGGRO, "uabo", x, y)
-		strip(abomination, {"Aap1", "Acn2"})
+		local abomination = make(AGGRO, ABOMINATION, x, y)
 		PauseUnit(abomination, true)
 		local factor = Difficulty.factor("hostileDamage", Difficulty.current())
 		local since = #hits
