@@ -45,8 +45,8 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     `Objects\InventoryItems\BattleStandard\BattleStandard.mdl`, Thunder Cloud ward model `CloudOfFog.mdl`, icon
     `BTNOrcBattleStandard.blp`.
   - The Fallen mentor model is the Ghoul, like the restored H000 (Padshii art); the owner may want a better Fallen model.
-  - The Padshii abilities (`A04C`, `A04J`, `A04K`, `A04M`, `A04N`, `A04O`-`A04S`, `A04U`) and the old H00P abilities
-    (`A04I`, `A047`, `A04H`, `A04G`) are unused now; delete them once nothing else needs them.
+  - ~~The Padshii abilities (`A04C`, `A04J`, `A04K`, `A04M`, `A04N`, `A04O`-`A04S`, `A04U`) and the old H00P abilities
+    (`A04I`, `A047`, `A04H`, `A04G`) are unused now~~ (deleted 2026-11-30 with buffs `B01D`/`B01E`, owner decision).
 - Tier-2 batch B (2026-11-30, branch `tier2-batch-b`: Soul Warden, Keeper, Herald, Sniper, Damned), open:
   - ~~Nothing of it has run in game~~ (merged; every `tier2_skills_b` test, the generated `profession_*` tests of the five
     rows, `tier2_books_on_real_rows`, `tier2_mentors_placed_and_sell_books` and the save tests pass in game 2026-11-30;

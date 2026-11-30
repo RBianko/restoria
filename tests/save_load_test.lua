@@ -319,7 +319,7 @@ p.name = "Thief"
 expectFail("other player's v2 code", V2_BERSERK)
 expectFail("other player's v1 code", V1_BERSERK)
 
--- Live tier-2 rows: hero numbers 16.. in HERO_TYPES order, a Book I skill not read yet saves as 0.
+-- Live tier-2 rows: hero numbers 16.. in HERO_TYPES order, every skill granted at 1.
 p.name = "Tester"
 local LIVE_TIER2 = {
 	{hero = "H00N", number = 16, skills = {"A013", "A2R1", "A2R2", "A2R3"}},
@@ -337,12 +337,11 @@ for _, t in ipairs(LIVE_TIER2) do
 	local hero = newHero(t.hero, 45, 120000)
 	Professions.grantSkills(hero)
 	hero.abilities[t.skills[1]] = 3
-	hero.abilities[t.skills[3]] = 1
+	hero.abilities[t.skills[3]] = 2
 	local values = SaveCodec.decode(save(), "Tester")
 	assert(values[2] == t.number and values[6] == 4, t.hero .. " saves as hero " .. t.number .. " with four skills: " .. values[2])
 	local loaded = loadOk(SaveCodec.encode(values, "Tester"))
-	assert(loaded.type == FourCC(t.hero) and levels(loaded, t.skills) == "3110", t.hero .. " levels: " .. levels(loaded, t.skills))
-	assert(loaded.abilities[t.skills[4]] == nil, t.hero .. ": the unread skill stays unlearned")
+	assert(loaded.type == FourCC(t.hero) and levels(loaded, t.skills) == "3121", t.hero .. " levels: " .. levels(loaded, t.skills))
 end
 
 -- Second tier-2 batch: hero numbers 25-29, after batch A's 20-24.
@@ -359,13 +358,12 @@ for i, t in ipairs(BATCH_B) do
 	local hero = newHero(t.hero, 45, 120000)
 	Professions.grantSkills(hero)
 	hero.abilities[t.skills[1]] = 3
-	hero.abilities[t.skills[3]] = 1
+	hero.abilities[t.skills[3]] = 2
 	local values = SaveCodec.decode(save(), "Tester")
 	assert(values[2] == 24 + i and batchNumbers[values[2]] == nil and values[6] == 4, t.hero .. " saves as hero number " .. (24 + i) .. " with four skills: " .. values[2])
 	batchNumbers[values[2]] = t.hero
 	local loaded = loadOk(SaveCodec.encode(values, "Tester"))
-	assert(loaded.type == FourCC(t.hero) and levels(loaded, t.skills) == "3110", t.hero .. " levels: " .. levels(loaded, t.skills))
-	assert(loaded.abilities[t.skills[4]] == nil, t.hero .. ": the unread skill stays unlearned")
+	assert(loaded.type == FourCC(t.hero) and levels(loaded, t.skills) == "3121", t.hero .. " levels: " .. levels(loaded, t.skills))
 end
 
 -- Tier 2 on a fixture row (H00J stands in for a tier-2 hero type): unlearned skills save as level 0 and stay unlearned.

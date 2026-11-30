@@ -12484,33 +12484,33 @@ do
 	-- Same append-only rules; a skill also in the parent row is kept with its level, only granted ones come with the swap.
 	local TIER2_PROFESSIONS = {
 		{id = "rider", tier = 2, from = {"H00B"}, to = "H00N", mentor = "h2M1", minLevel = 40,
-			skills = {"A013", "A2R1", "A2R2", "A2R3"}, granted = {"A013", "A2R1"}},
+			skills = {"A013", "A2R1", "A2R2", "A2R3"}},
 		{id = "sorcerer", tier = 2, from = {"H00H"}, to = "H00U", mentor = "h2M2", minLevel = 40,
-			skills = {"A2S1", "A2S2", "A2S3", "A2S4"}, inherits = {A2S1 = "A01M"}, granted = {"A2S1", "A2S2"}},
+			skills = {"A2S1", "A2S2", "A2S3", "A2S4"}, inherits = {A2S1 = "A01M"}},
 		{id = "prophet", tier = 2, from = {"H00E"}, to = "H00V", mentor = "h2M3", minLevel = 40,
-			skills = {"A016", "A2P1", "A2P2", "A2P3"}, granted = {"A016", "A2P1"}},
+			skills = {"A016", "A2P1", "A2P2", "A2P3"}},
 		{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h2M4", minLevel = 40,
-			skills = {"A2D1", "A2D2", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}, granted = {"A2D1", "A2D2"}},
+			skills = {"A2D1", "A2D2", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}},
 		{id = "fallen", tier = 2, from = {"H00A"}, to = "H000", mentor = "h2M5", minLevel = 40,
-			skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, inherits = {A2F1 = "A009"}, granted = {"A2F1", "A2F2"}},
+			skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, inherits = {A2F1 = "A009"}},
 		{id = "paladin", tier = 2, from = {"H00A"}, to = "H00P", mentor = "h2M6", minLevel = 40,
-			skills = {"A00Q", "A2L1", "A2L2", "A2L3"}, granted = {"A00Q", "A2L1"}},
+			skills = {"A00Q", "A2L1", "A2L2", "A2L3"}},
 		{id = "overlord", tier = 2, from = {"H00J"}, to = "H003", mentor = "h2M7", minLevel = 40,
-			skills = {"A01I", "A2O1", "A2O2", "A2O3"}, granted = {"A01I", "A2O1"}},
+			skills = {"A01I", "A2O1", "A2O2", "A2O3"}},
 		{id = "warcrafter", tier = 2, from = {"H00F"}, to = "H2W0", mentor = "h2M8", minLevel = 40,
-			skills = {"A01R", "A2W1", "A2W2", "A2W3"}, granted = {"A01R", "A2W1"}},
+			skills = {"A01R", "A2W1", "A2W2", "A2W3"}},
 		{id = "seer", tier = 2, from = {"H00F"}, to = "H00S", mentor = "h2M9", minLevel = 40,
-			skills = {"A2E1", "A2E2", "A2E3", "A2E4"}, inherits = {A2E1 = "A00T"}, granted = {"A2E1", "A2E2"}},
+			skills = {"A2E1", "A2E2", "A2E3", "A2E4"}, inherits = {A2E1 = "A00T"}},
 		{id = "soul_warden", tier = 2, from = {"H00D"}, to = "H00X", mentor = "h2MA", minLevel = 40,
-			skills = {"A01B", "A2U1", "A2U2", "A2U3"}, granted = {"A01B", "A2U1"}},
+			skills = {"A01B", "A2U1", "A2U2", "A2U3"}},
 		{id = "keeper", tier = 2, from = {"H00G"}, to = "H00T", mentor = "h2MB", minLevel = 40,
-			skills = {"A2K1", "A2K2", "A2K3", "A2K4"}, inherits = {A2K1 = "A00R"}, granted = {"A2K1", "A2K2"}},
+			skills = {"A2K1", "A2K2", "A2K3", "A2K4"}, inherits = {A2K1 = "A00R"}},
 		{id = "herald", tier = 2, from = {"H00C"}, to = "H00Q", mentor = "h2MC", minLevel = 40,
-			skills = {"A2H1", "A2H2", "A2H3", "A2H4"}, inherits = {A2H1 = "A05T"}, granted = {"A2H1", "A2H2"}},
+			skills = {"A2H1", "A2H2", "A2H3", "A2H4"}, inherits = {A2H1 = "A05T"}},
 		{id = "sniper", tier = 2, from = {"H00I"}, to = "H00W", mentor = "h2MD", minLevel = 40,
-			skills = {"A01L", "A2N1", "A2N2", "A2N3"}, granted = {"A01L", "A2N1"}},
+			skills = {"A01L", "A2N1", "A2N2", "A2N3"}},
 		{id = "damned", tier = 2, from = {"H00L"}, to = "H023", mentor = "h2ME", minLevel = 40,
-			skills = {"A019", "A2M1", "A2M2", "A2M3"}, granted = {"A019", "A2M1"}},
+			skills = {"A019", "A2M1", "A2M2", "A2M3"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -18638,9 +18638,6 @@ QuestKit.define{
 	exp = 9000,
 	startText = "|cffffcc00Dark Wizard|r: Deep in the south of the valley sleeps |cFF982803Balar|r, the heart of this endless winter. His frost freezes everything that comes close, and his rage grows as he bleeds. Gather your strongest allies and end him.",
 	endText = "|cffffcc00Dark Wizard|r: You have done the impossible! With |cFF982803Balar|r fallen, the Frozen Valley may see spring one day. Accept this reward, heroes of Restoria.",
-	onComplete = function()
-		DisplayTimedTextToForce(GetPlayersAll(), 120.00, "|cffffcc00ORPGamer|r: Well played! Alpha test completed, stay tuned for updates...\n\nMail me at |cffffcc00restoria.orpg@gmail.com|r with your feedback!\n\nGood luck, have fun!")
-	end,
 }
 
 QuestKit.define{
@@ -18762,6 +18759,9 @@ QuestKit.define{
 	items = {{"I512", 10}, {"I514", 10}, {"I518", 10}},
 	startText = "|cffffcc00Warden Halvar|r: The sap comes from |cFF6B8E23Grif|r, an Eternity Tree that fell to the plague. Its roots grab anyone who stands close and drink them dry, so run when they reach for you. Cut the rot at its heart.",
 	endText = "|cffffcc00Warden Halvar|r: The Withered Heart is silent. Without Grif's sap the dead will weaken. Gravewatch owes you everything, heroes.",
+	onComplete = function()
+		DisplayTimedTextToForce(GetPlayersAll(), 120.00, "|cffffcc00ORPGamer|r: Well played! Alpha test completed, stay tuned for updates...\n\nMail me at |cffffcc00restoria.orpg@gmail.com|r with your feedback!\n\nGood luck, have fun!")
+	end,
 }
 
 QuestKit.define{
@@ -18896,8 +18896,8 @@ do
 			startText = "A Keeper tends life even where winter rules. Bring me 10 Frost Shards from the Frozen Valley, and I will teach you to make them bloom.",
 			endText = "Even ice can grow under your hands. You are a Keeper now."},
 		{id = "sorcerer", name = "Wild Energy", icon = "ReplaceableTextures\\CommandButtons\\BTNWispSplode.blp",
-			objectives = {{kill = {"n006"}, count = 50, label = "Sowuh"}},
-			startText = "The Sowuh hold wild energy that a Sorcerer must learn to master. Destroy 50 of them and feel their power flow into you. They return to their woods quickly.",
+			objectives = {{kill = {"n006", "n003"}, count = 50, label = "Sowuh or Wild Owls"}},
+			startText = "The owls of the Magic Grove hold wild energy that a Sorcerer must learn to master. Destroy 50 Sowuh or Wild Owls and feel their power flow into you. They return to their woods quickly.",
 			endText = "The wild energy obeys you. You are a Sorcerer now."},
 		{id = "herald", name = "The Dawnlight Chalice", icon = "ReplaceableTextures\\CommandButtons\\BTNPotionOfRestoration.blp",
 			objectives = {{collect = "I032", count = 1, label = "Dawnlight Chalice"}},
@@ -24682,8 +24682,8 @@ do
 		{item = "I035", tier = 3, skillTier = 1},
 		{item = "I037", tier = 4, skillTier = 1},
 		{item = "I038", tier = 5, skillTier = 1},
-		{item = "I2B1", tier = 1, skillTier = 2},
-		{item = "I2B2", tier = 2, skillTier = 2},
+		{item = "I2B1", tier = 2, skillTier = 2},
+		{item = "I2B2", tier = 3, skillTier = 2},
 	}
 
 	function SkillBooks.compile(rows)

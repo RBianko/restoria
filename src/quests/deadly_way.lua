@@ -78,6 +78,9 @@ QuestKit.define{
 	items = {{"I512", 10}, {"I514", 10}, {"I518", 10}},
 	startText = "|cffffcc00Warden Halvar|r: The sap comes from |cFF6B8E23Grif|r, an Eternity Tree that fell to the plague. Its roots grab anyone who stands close and drink them dry, so run when they reach for you. Cut the rot at its heart.",
 	endText = "|cffffcc00Warden Halvar|r: The Withered Heart is silent. Without Grif's sap the dead will weaken. Gravewatch owes you everything, heroes.",
+	onComplete = function()
+		DisplayTimedTextToForce(GetPlayersAll(), 120.00, "|cffffcc00ORPGamer|r: Well played! Alpha test completed, stay tuned for updates...\n\nMail me at |cffffcc00restoria.orpg@gmail.com|r with your feedback!\n\nGood luck, have fun!")
+	end,
 }
 
 QuestKit.define{

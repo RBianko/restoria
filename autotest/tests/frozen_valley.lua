@@ -157,14 +157,14 @@ do
 		end)
 	end)
 
-	AT_Test("frozen_valley_quest_balar_ends_alpha", function()
+	AT_Test("frozen_valley_quest_balar", function()
 		withQuestHero(function(h)
 			local q = take(h, "balar")
 			killAsHero(h, "nfov")
 			AT_Equal(q.state, QuestKit.DONE, "balar objective")
 			local mark = #AT_Messages
 			turnIn(h, q, 1800, QuestKit.COMPLETED)
-			AT_Check(AT_MessagesSince(mark, "Alpha test completed") ~= nil, "alpha message after the Balar turn-in")
+			AT_Check(AT_MessagesSince(mark, "Alpha test completed") == nil, "alpha message moved to Grif")
 		end)
 	end)
 end

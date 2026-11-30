@@ -120,13 +120,14 @@ assert(sorcerer.questDone(hero) == false and #logs == 1, "second visit does not 
 assert(said(P, "(0/50)"), "progress line on a visit")
 
 local sowuh = {code = "n006", x = 100, y = 0}
-for _ = 1, 49 do
+for _ = 1, 48 do
 	Tier2Quests.onDeath(sowuh, nil)
 end
-assert(record.progress.counts[1] == 49, "deaths near the hero count without a killer")
+Tier2Quests.onDeath({code = "n003", x = 100, y = 0}, nil)
+assert(record.progress.counts[1] == 49, "Sowuh and Wild Owl deaths near the hero count without a killer")
 Tier2Quests.onDeath({code = "n006", x = 5000, y = 0}, nil)
 Tier2Quests.onDeath({code = "n006", x = 100, y = 0, hidden = true}, nil)
-Tier2Quests.onDeath({code = "n003", x = 100, y = 0}, nil)
+Tier2Quests.onDeath({code = "n001", x = 100, y = 0}, nil)
 assert(record.progress.counts[1] == 49, "far, hidden and other types do not count")
 assert(Tier2Quests.record(P2, "sorcerer") == nil, "a friend without the quest gets nothing")
 Tier2Quests.onDeath({code = "n006", x = 5000, y = 0}, {owner = P})

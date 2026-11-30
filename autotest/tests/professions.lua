@@ -101,7 +101,7 @@ do
 		withHero(case.base, case.level, function(old)
 			AddHeroXP(old, 37, false)
 			local book = profession.book ~= nil and give(old, profession.book) or nil
-			local bookSlot = book == nil and give(old, "I2B1") or nil
+			local bookSlot = book == nil and give(old, "I02Y") or nil
 			local helmet = give(old, "I027")
 			local filler = give(old, "I00B")
 			local blade = give(old, "I028")

@@ -132,7 +132,7 @@ do
 			SetUnitPosition(old, x, y)
 			local goal = quest.objectives[1].count
 			for n = 1, goal - 1 do
-				local sowuh = CreateUnit(AGGRO, FourCC("n006"), x + 200, y, 0)
+				local sowuh = CreateUnit(AGGRO, FourCC(n % 2 == 0 and "n003" or "n006"), x + 200, y, 0)
 				KillUnit(sowuh)
 				if n % 10 == 0 then
 					AT_Wait(0.1)
@@ -142,7 +142,7 @@ do
 			AT_Equal(record.progress.counts[1], goal - 1, "deaths near the hero")
 			local far = CreateUnit(AGGRO, FourCC("n006"), x + 2500, y, 0)
 			KillUnit(far)
-			local other = CreateUnit(AGGRO, FourCC("n003"), x + 200, y, 0)
+			local other = CreateUnit(AGGRO, FourCC("n001"), x + 200, y, 0)
 			KillUnit(other)
 			AT_Wait(0.3)
 			AT_Equal(record.progress.counts[1], goal - 1, "a far death or another type counted")

@@ -154,7 +154,7 @@ do
 				local x, y = mx + 200 * Cos(a * bj_DEGTORAD), my + 200 * Sin(a * bj_DEGTORAD)
 				AT_Check(not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY), profession.id .. " mentor: ground at " .. a .. " deg not walkable")
 			end
-			withHero(profession.code, 45, function(hero)
+			withHero(profession.code, 50, function(hero)
 				local pet = udg_Pet[1]
 				local px, py = 0, 0
 				if pet ~= nil then
@@ -192,7 +192,7 @@ do
 
 	AT_Test("tier2_books_on_real_rows", function()
 		for _, profession in ipairs(tier2Rows()) do
-			withHero(profession.code, 45, function(hero)
+			withHero(profession.code, 50, function(hero)
 				Professions.grantSkills(hero)
 				local function use(code)
 					local it = CreateItem(FourCC(code), GetUnitX(hero), GetUnitY(hero))
@@ -202,28 +202,26 @@ do
 					AT_Check(UnitUseItem(hero, it), "could not use " .. code)
 					return SkillBooks.pending(P)
 				end
-				local unlearned, firstNew = {}, nil
+				local tier2 = {}
 				for _, skill in ipairs(profession.skills) do
-					if not skill.granted then
-						unlearned[#unlearned + 1] = skill.code
-					elseif not skill.kept and firstNew == nil then
-						firstNew = skill
+					AT_Equal(GetUnitAbilityLevel(hero, skill.id), 1, profession.id .. ": " .. skill.code .. " granted at 1")
+					if not skill.kept then
+						tier2[#tier2 + 1] = skill.code
 					end
 				end
 				local state = use("I2B1")
-				AT_Check(state ~= nil and state.tier == 1, profession.id .. ": no Book I dialog")
+				AT_Check(state ~= nil and state.tier == 2, profession.id .. ": no Book I dialog")
 				local offered = {}
 				for i = 1, #state.skills do
 					offered[i] = state.skills[i].code
 				end
-				AT_Equal(table.concat(offered, ","), table.concat(unlearned, ","), profession.id .. ": Book I offers the unlearned tier-2 skills")
-				local learned = SkillBooks.click(P, state.buttons[1])
-				AT_Equal(GetUnitAbilityLevel(hero, learned.id), 1, profession.id .. ": " .. learned.code .. " learned")
-				state = use("I2B2")
-				AT_Check(state ~= nil and state.tier == 2, profession.id .. ": no Book II dialog")
+				AT_Equal(table.concat(offered, ","), table.concat(tier2, ","), profession.id .. ": Book I offers the level 1 tier-2 skills")
 				local raised = SkillBooks.click(P, state.buttons[1])
-				AT_Equal(raised.code, firstNew.code, profession.id .. ": Book II first choice")
 				AT_Equal(GetUnitAbilityLevel(hero, raised.id), 2, profession.id .. ": " .. raised.code .. " raised to 2")
+				state = use("I2B2")
+				AT_Check(state ~= nil and state.tier == 3 and #state.skills == 1, profession.id .. ": Book II offers the level 2 skill")
+				AT_Equal(SkillBooks.click(P, state.buttons[1]).code, raised.code, profession.id .. ": Book II choice")
+				AT_Equal(GetUnitAbilityLevel(hero, raised.id), 3, profession.id .. ": " .. raised.code .. " raised to 3")
 				AT_Wait(0.2)
 			end)
 		end

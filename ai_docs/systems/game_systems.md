@@ -365,9 +365,9 @@ every profession skill has 5 data levels (numbers in the owner's Claude Docs pro
 - Vendors: `n018` Dormat Spellbooks Vendor in the start town (-1984, 2688) sells `I02Y`, `I035` (its list also names
   `I036`, which does not exist); `n01B` Frozen Valley Spellbooks Vendor (copy of `n018`, neutral passive, (-18240, -9344),
   east of the town teleport) sells `I02Y`, `I035`, `I037`, `I038`. Boss drops of books are planned, not done.
-- Tier 2 (2026-11-30): *Tier-2 Book I* `I2B1` `{tier = 1, skillTier = 2}` learns a tier-2 skill the hero lacks
-  (`UnitAddAbility`, dialog "Select skill to learn"; level 40, 2500 gold), *Tier-2 Book II* `I2B2` `{tier = 2, skillTier = 2}`
-  raises one 1 → 2 (level 45, 3500 gold). Both are `texp` copies of `I038` and in `ITEM_TYPES`. Every tier-2 mentor sells
+- Tier 2 (owner decision 2026-11-30: every tier-2 skill comes at level 1 with the profession at 40, books start at 45):
+  *Tier-2 Book I* `I2B1` `{tier = 2, skillTier = 2}` raises a tier-2 skill 1 → 2 (level 45, 2500 gold), *Tier-2 Book II*
+  `I2B2` `{tier = 3, skillTier = 2}` raises one 2 → 3 (level 50, 3500 gold); books III-V follow at 55 / 60 / 65. Both are `texp` copies of `I038` and in `ITEM_TYPES`. Every tier-2 mentor sells
   both (Book II there only until the level 45+ town exists). A skill's tier comes from its profession row (a kept tier-1
   skill stays tier 1), so tier-1 books never touch tier-2 skills and tier-2 books never touch kept ones.
 - On `EVENT_PLAYER_UNIT_USE_ITEM` with a book: candidates = the using hero's `Professions.of(type).skills` (row order) of the

@@ -459,4 +459,17 @@ do
 		end)
 		reset("dw_sap", "dw_carrion", "dw_dust")
 	end)
+
+	AT_Test("dw_quest_grif_ends_alpha", function()
+		withQuestHero(function(h)
+			reset("dw_bones", "dw_choir", "dw_grif", "dw_skeletons")
+			local q = startAt("dw_halvar", h, "dw_grif")
+			q.kills, q.state = q.total, QuestKit.DONE
+			QuestKit.random = function() return 101 end
+			local mark = #AT_Messages
+			turnIn("dw_halvar", h, q, 3000, QuestKit.COMPLETED)
+			AT_Check(AT_MessagesSince(mark, "Alpha test completed") ~= nil, "alpha message after the Grif turn-in")
+		end)
+		reset("dw_bones", "dw_choir", "dw_grif", "dw_skeletons")
+	end)
 end

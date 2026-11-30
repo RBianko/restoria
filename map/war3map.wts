@@ -14799,49 +14799,49 @@ STRING 6250
 STRING 6251
 // Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (40th level)), Tip (Tooltip - Basic)
 {
-Tier-2 |cff40a0ffSpellbook I|r (40th level)
+Tier-2 |cff40a0ffSpellbook I|r (45th level)
 }
 
 STRING 6252
 // Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (40th level)), Name (Name)
 {
-Tier-2 |cff40a0ffSpellbook I|r (40th level)
+Tier-2 |cff40a0ffSpellbook I|r (45th level)
 }
 
 STRING 6253
 // Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (40th level)), Description (Description)
 {
-Use and select a tier-2 skill to |cffffcc00learn|r.|n|cff999999Only tier-2 profession classes|r
+Use and select a |cffffcc00Level 1|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
 }
 
 STRING 6254
 // Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (40th level)), Ubertip (Tooltip - Extended)
 {
-Use and select a tier-2 skill to |cffffcc00learn|r.|n|cff999999Only tier-2 profession classes|r
+Use and select a |cffffcc00Level 1|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
 }
 
 STRING 6255
 // Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (45th level)), Tip (Tooltip - Basic)
 {
-Tier-2 |cff40a0ffSpellbook II|r (45th level)
+Tier-2 |cff40a0ffSpellbook II|r (50th level)
 }
 
 STRING 6256
 // Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (45th level)), Name (Name)
 {
-Tier-2 |cff40a0ffSpellbook II|r (45th level)
+Tier-2 |cff40a0ffSpellbook II|r (50th level)
 }
 
 STRING 6257
 // Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (45th level)), Description (Description)
 {
-Use and select a |cffffcc00Level 1|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+Use and select a |cffffcc00Level 2|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
 }
 
 STRING 6258
 // Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (45th level)), Ubertip (Tooltip - Extended)
 {
-Use and select a |cffffcc00Level 1|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+Use and select a |cffffcc00Level 2|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
 }
 
 STRING 6259

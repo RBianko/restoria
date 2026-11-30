@@ -189,7 +189,7 @@ Tier-2 rows live in `TIER2_PROFESSIONS` (same file, compiled together with `PROF
 {id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h0xx", minLevel = 40,
 	skills = {"A0x1", "A0x2", "A0x3", "A0x4"},     -- lineage skill first, then N1 (signature), N2, N3; append only (save v2)
 	inherits = {A0x1 = "A008"},                     -- U: A0x1 replaces the parent's A008
-	granted = {"A0x1", "A0x2"},                     -- given on the swap; N2/N3 come from Tier-2 Book I
+	granted = {"A0x1", "A0x2"},                     -- optional, default every skill (live rows grant all four)
 	questDone = function(hero) return true end}     -- optional; book = "I0xx" optional too
 ```
 
@@ -225,6 +225,9 @@ Tier-2 rows live in `TIER2_PROFESSIONS` (same file, compiled together with `PROF
   (`autotest/tests/tier2.lua`) prove the flow on stand-in rows (real H00M/H00P and tier-1 abilities).
 
 ### Tier-2 professions (live rows, 2026-11-30)
+Owner decision 2026-11-30: no live row sets `granted`, so the swap gives all four skills at level 1 (U at 2 by the rule
+above, K at its level); Tier-2 Book I (level 45) raises a tier-2 skill 1 → 2, Book II (level 50) 2 → 3. The partial
+`granted` mechanism stays for fixtures (`autotest/tests/tier2.lua`).
 Mentors are `hfoo` copies of the parent's tier-1 mentor with the tier-2 hero's model, owned by Neutral Passive, with
 `Apit`/`Aneu` and `usei = I2B1,I2B2` (both tier-2 books, Book II only until the 45+ town). Placed by the agent (the owner
 may move them; code finds them by type): in `war3mapUnits.doo` and in `src/generated/units.lua` (`CreateNeutralPassive`;

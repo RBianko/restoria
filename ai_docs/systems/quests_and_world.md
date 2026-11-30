@@ -169,7 +169,7 @@ Giver: the preplaced stock `nwzd` (Dark Wizard) of Player 9 (index 8, the NPC ow
 | 18 | `fv_ghosts` | Restless Spirits [Repeatable] | kill `ngh2` Cold Ghost or `n019` Frost Wraith | 8 + N | 900 / 4000 |
 | 19 | `fv_guardians` | Fallen Watch [Repeatable] | kill `ndmu` Fallen Guardian or `n01A` Frostbound Guardian | 6 + N | 1000 / 4500 |
 
-The boss quests are one-shot and available from the start (no chain, no trophy). Turning in `balar` ends the alpha: its `onComplete` shows the "Alpha test completed" message to everyone for 120 s (it was on the Q9 turn-in before Frozen Valley existed). Tests: `frozen_valley_quest_askara` (accept, kill, ready mark, reward, not restartable), `frozen_valley_quest_ghosts` (both types count, reward, retake), `frozen_valley_quest_balar_ends_alpha` (reward and the message) in `autotest/tests/frozen_valley.lua`.
+The boss quests are one-shot and available from the start (no chain, no trophy). The "Alpha test completed" message moved from `balar` to `dw_grif` (owner, 2026-11-30). Tests: `frozen_valley_quest_askara` (accept, kill, ready mark, reward, not restartable), `frozen_valley_quest_ghosts` (both types count, reward, retake), `frozen_valley_quest_balar` (reward, no alpha message) in `autotest/tests/frozen_valley.lua`.
 
 ### The Deadly Way quests (`src/quests/deadly_way.lua`, 2026-11-30)
 Givers by type, no coordinates: `dw_halvar` Warden Halvar `h5H0`, `dw_maelin` Sister Maelin `h5M0` (unit types and placement by the game lane; until they exist `QuestKit.init` reports them and their quests stay off). All rows `minLevel = 45`, `level = 55`; N = `udg_PlayersCount` at accept time. Creep types `n5C1`-`n5C7` and Grif `n5G0` come from the game lane. Items roll once on turn-in (`items`), bound to the turning-in player.
@@ -185,7 +185,7 @@ Givers by type, no coordinates: `dw_halvar` Warden Halvar `h5H0`, `dw_maelin` Si
 | 22 | `dw_carrion` | `dw_maelin` | Carrion Hunt [Repeatable] | kill `n5C4` Plague Ghoul or `n5C6` Wailing Banshee | 8 + N | 1400 / 7000 | none |
 | 22a | `dw_dust` | `dw_maelin` | Grave Dust [Repeatable] | collect 20 I540 Grave Dust (from the inventory) | 20 | 1000 / 5000 | none |
 
-`dw_road` sits after the three Frozen Valley boss rows of the Dark Wizard; a hero above 45 is outside their window, so it is offered at once. The "Alpha test completed" message stays on `balar` until the zone ships. Tests: `tests/deadly_way_items_test.lua` (rows, windows, text length, reward and collect items exist), autotests `dw_quest_road_visit`, `dw_quest_bones_reward_item`, `dw_quest_sap_collect`, `dw_quest_dust_repeatable` in `autotest/tests/deadly_way_items.lua` (written, not yet run in game).
+`dw_road` sits after the three Frozen Valley boss rows of the Dark Wizard; a hero above 45 is outside their window, so it is offered at once. Turning in `dw_grif` ends the alpha: its `onComplete` shows the "Alpha test completed" message to everyone for 120 s. Tests: `tests/deadly_way_items_test.lua` (rows, windows, text length, reward and collect items exist), autotests `dw_quest_road_visit`, `dw_quest_bones_reward_item`, `dw_quest_sap_collect`, `dw_quest_dust_repeatable`, `dw_quest_grif_ends_alpha` in `autotest/tests/deadly_way_items.lua` (written, not yet run in game).
 ### Personal objectives (`QuestKit`, pure)
 For per-player quests (no giver, no shared state): `QuestKit.compileObjectives(list, name)` validates
 `{kill = {types} | collect = "<item>", count, label}` rows (unknown field, not exactly one kind, count not a positive

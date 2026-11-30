@@ -39,7 +39,7 @@ Unit and item ids are the ones on the map today. Kill counts are per player (per
 | Rider (Berserk) | Run with the Pack | kill `nsw3` Cronk (boss, L41) | убить cronk | the pack-leader fantasy of the mounted AoE fighter |
 | Soul Warden (Battle Druid) | Spirits of the Road | kill 30 bandits: `n00J` Bandit or `n00K` Burgal (Bandit Camps, 100 placed) | убить 30 бандитов (любых) | the initiator gathers the spirits of robbed travellers |
 | Keeper (Druid) | Shards of Winter | bring 10 `I03I` Frost Shard (Frozen Valley creeps drop them at 10-16 %, bosses 3 each) | 10 Frost Shard | the HoT healer makes winter bloom |
-| Sorcerer (Mage) | Wild Energy | kill 50 `n006` Sowuh (8 placed, respawn) | убить 50 совухов | the burst caster masters wild energy |
+| Sorcerer (Mage) | Wild Energy | kill 50 `n006` Sowuh or `n003` Wild Owls (8 + 15 placed, respawn; owner 2026-11-30: every owl of the grove counts) | убить 50 совухов | the burst caster masters wild energy |
 | Herald (Bard) | The Dawnlight Chalice | bring 1 `I032` Dawnlight Chalice (L25 shop item, 1750 gold) | купить и отдать Dawnlight chalice | the stealth duelist carries the first light |
 | Prophet (Enchantress) | The Bandit Lord | kill `n000` Cospar (boss) | убить Cospar | the healer sees a tyrant's end (and keeps the party alive through it) |
 | Sniper (Archer) | Marksman's Mark | kill 20 `n00K` Burgal (34 placed) | убить 20 бандитов Burgal | target practice for the ranged DPS |
