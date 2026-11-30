@@ -452,7 +452,7 @@ def op_new(f, args):
 
 
 def run_ops(path, args):
-    """Applies a JSON list of new/set/delete-field operations to one file in a single checked write."""
+    """Applies a JSON list of new/set/delete-field/delete-object operations to one file in a single checked write."""
     import json
     with open(args.ops, encoding="utf-8") as fh:
         ops = json.load(fh)
@@ -472,6 +472,8 @@ def run_ops(path, args):
                 expected = op_set(f, ns)
             elif spec["op"] == "delete-field":
                 expected = op_delete_field(f, ns)
+            elif spec["op"] == "delete-object":
+                expected = op_delete_object(f, ns)
             else:
                 raise EditError(f"unknown op {spec['op']!r}")
         except EditError as e:
