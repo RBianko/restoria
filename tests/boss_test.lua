@@ -235,9 +235,21 @@ check(not pcall(Boss.define, {id = "wolf", type = "n004", home = "gg_rct_WolfHom
 check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", phases = {{id = "p"}}}), "phase without threshold rejected")
 check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", loot = {{"I029", 50}}}), "loot outside Drops rejected")
 
+gg_rct_TreeHome = rect(20000, -100, 20100, 100)
+Boss.define{id = "norect", type = "n5G0", home = "gg_rct_NoSuchRect", optional = true}
+Boss.define{id = "nounit", type = "n5G0", home = "gg_rct_TreeHome", optional = true}
+
 Boss.init()
 local def = Boss.get("wolf")
 check(Boss.unit("wolf") == wolf and def.state == Boss.IDLE, "boss bound and idle")
+for _, id in ipairs({"norect", "nounit"}) do
+	check(Boss.get(id).state == Boss.ABSENT and Boss.unit(id) == nil, id .. ": an optional boss missing from the map stays absent")
+	Boss.reset(id)
+	check(Boss.respawn(id) == nil and Boss.get(id).state == Boss.ABSENT, id .. ": reset and respawn leave an absent boss alone")
+end
+local lateTree = CreateUnit(AGGRO, "n5G1", 20050, 0, 0)
+Boss.define{id = "late", type = "n5G1", home = "gg_rct_TreeHome", optional = true}
+check(Boss.unit("late") == lateTree and Boss.get("late").state == Boss.IDLE, "an optional boss defined after init binds when it is on the map")
 check(Boss.countHeroes(gg_rct_SpiderArena) == 1, "count heroes in arena")
 
 hit(neutral, wolf, 10)

@@ -121,9 +121,10 @@ All behaviours live in one module, `src/world/deadly_way_creeps.lua` (new, liste
 - **Seen**: Grif's roots crack the ground under a hero (red root effect at the feet, 1.5 s) and the name is shouted in red ("Grif's roots reach for <hero>!"); then a dark green drain beam (`fight:lightning("DRAL", boss, hero)`) binds the hero to the tree.
 - **Rule**: a bound hero is slowed 30 % and loses **3 % of max HP per second** (`Boss.hit` share, elemental); for every bound hero Grif heals **0.4 % of its max HP per second** (`BossShares`). The root **snaps** when the hero gets **1 000** away from Grif.
 - **Counterplay**: the bound hero runs out at once (a melee hero needs about 3-4 s, a ranged one 1-2 s); the healer covers the drain; in phase 2 the snap leaves a Blight Pool (below), so the hero runs away from the group, to the edge.
-- **Failure**: not snapped in **8 s** → the root takes hold: the hero takes **30 % of max HP** and is rooted for 2 s (a dummy casts stock Entangling Roots `AEer` with damage zeroed), and Grif heals **3 % of its max HP**. One mistake hurts; two in a row with no healer can kill a caster.
+- **Failure**: not snapped in **8 s** → the root takes hold: the hero takes **30 % of max HP** and is rooted for 2 s (`fight:pause` with the Entangling Roots art; built without the `AEer` dummy), and Grif heals **3 % of its max HP**. One mistake hurts; two in a row with no healer can kill a caster.
 - **Targets**: `Boss.pickHeroes(fight, {count = T, avoidTarget = true})`; T by heroes in range n: 1 (n ≤ 3), 2 (n 4-5), 3 (n 6-7), +1 in phase 2, never more than n - 1 when n ≥ 2 (the tank is never bound).
 - **Cadence**: first at 8 s, then every 20 s; every 15 s from phase 2.
+- **Reward (added when built)**: every snap tears a root out of the tree: **Torn Root**, Grif takes **x1.15 damage for 6 s** (refreshed, not stacked). The spec had no success window; the principles ask for one, and it makes a fast snap worth more than standing in the drain under a healer.
 
 ### Supporting abilities
 1. **Deadfall** (dodge): every 12 s (8 s in phase 3) a falling-branch circle (radius 200, `BossFx.circle`, 2 s warning) under each hero in range; phase 3 adds one random extra circle per hero. Impact: **25 % of max HP** and a 1 s stun to each hero inside each circle (overlapping circles stack, so standing together hurts).
@@ -138,41 +139,36 @@ All behaviours live in one module, `src/world/deadly_way_creeps.lua` (new, liste
 | 2 Uprooted | 60-25 % | mobile melee | T + 1 binds every 15 s | every 12 s | on every snap |
 | 3 The Last Root | under 25 % | walks back to the arena centre (pathing off, 3 s), roots again, ranged | T + 1 every 15 s | every 8 s, + 1 extra circle per hero | on every snap, pools no longer expire |
 
-- Soft enrage = phase 3 (the same mechanics, faster). Hard enrage **(D)**: at 420 s after the start (about 2 x the expected 3-player fight of 180-240 s) Grif's attack damage doubles.
+- Soft enrage = phase 3 (the same mechanics, faster). ~~Hard enrage at 420 s~~ dropped when built **(D)**: the boss principles ask for a soft enrage instead of a hard timer, and phase 3 (permanent pools, double circles) already ends long fights.
 - No adds (owner rule "few adds"; this fight needs none).
 
-### Build on `Boss.define` (`src/bosses/grif.lua`)
-```lua
-Boss.define{
-	id = "grif", type = "<DW8>", level = 55, home = "gg_rct_GrifHome", facing = 135,
-	name = "Grif, the Fallen Tree", respawn = 240, leash = {radius = 1500, after = 10},
-	tuning = {
-		bindFirst = 8, bindEvery = 20, bindEveryLate = 15, bindWarn = 1.5, bindFail = 8, snapRange = 1000,
-		drainShare = 0.03, healShare = 0.004, failShare = 0.30, failHealShare = 0.03, bindSlow = 0.30,
-		fallEvery = 12, fallEveryLast = 8, fallWarn = 2, fallRadius = 200, fallShare = 0.25,
-		poolRadius = 250, poolShare = 0.08, poolLife = 15, poolMax = 6, enrageAt = 420,
-	},
-	loot = { --[[ section 5 ]] },
-	phases = {
-		{id = "uproot", atLife = 0.60, run = uproot},
-		{id = "lastroot", atLife = 0.25, run = lastRoot},
-	},
-	onStart = start, onReset = restoreRooted, onDeath = restoreRooted, onRespawn = restoreRooted,
-}
-```
-- `restoreRooted`: move speed 0, attack range 700, cooldown 1.6, rooted animation; binds, pools, slows and roots are fight-owned (`fight:lightning`, `fight:onEnd`), so a reset leaves nothing behind.
-- Rootbind: `fight:every(bindEvery)` → warn (`fight:after(bindWarn)`) → bind; one `fight:every(0.1)` tick checks distance, drains every 1 s, and fails at `bindFail`. Pure `GrifRules.binds(n, phase)` (bind count) and `GrifRules.deadfallCircles(n, phase)` get plain-Lua tests.
-- Events (`fight:emit`): `bind_warn`, `bind`, `bind_snap`, `bind_fail`, `deadfall`, `deadfall_hit`, `pool`, `uproot`, `lastroot`, `enrage`.
+### As built (`src/bosses/grif.lua`, 2026-11-30, branch `grif-boss`; autotests written, not run in game)
+Full reference: `systems/bosses.md` "Grif". Deviations from the spec above:
+- Unit type `n5G0` (agreed id; the map lane creates it from `ncap` and places it with `gg_rct_GrifHome`), not a `DW8` placeholder. `Boss.define` has the new `optional = true`: while the unit or the rect is missing, Grif is `Boss.ABSENT`, the map boots and every other boss works; a `Drops` row `grif` is still accepted.
+- Loot is the `Drops` row `grif` (items lane), not a `loot` field.
+- Rooted is a propulsion window of 0 (`SetUnitPropWindow`), not move speed 0: the object keeps move speed 200 for phase 2. Range and cooldown are set by script at every stance change (700 / 1.6 rooted, 150 / 1.4 uprooted).
+- Failure root: `fight:pause` with roots art instead of a stock `AEer` dummy cast. No new object data at all.
+- Added Torn Root (snap reward, x1.15 damage taken for 6 s). Dropped the hard enrage.
+- Deadfall first fall at 5 s (`fallFirst`, the spec had none); the phase 3 extra circle lands 250-450 from its hero. A hero hit by two circles takes both shares but one stun.
+- Drain: one tick per full second bound (8 ticks in a failed bind, the last on the fail tick: 24 % + 30 %).
+- Pool damage ticks once per second for every pool a hero stands in; a direct `Grif.pool` call is the test hook.
+- Events: `bind_warn {heroes, target, n}`, `bind {hero}`, `bind_drain {hero, healed}`, `bind_snap {hero, x, y}`, `bind_fail {hero, healed}`, `deadfall {count, spots}`, `deadfall_hit {count, heroes}`, `pool {x, y, count}`, `pool_hit`, `uproot`, `lastroot` (plus the core `phase:uproot`, `phase:lastroot`).
+- Pure rules (`GrifRules`, `tests/grif_rules_test.lua`): `binds`, `deadfallCircles`, `bindEvery`, `fallEvery`, `newBind` / `tickBind` (snap, drains, fail), `addPool` (cap).
 
-### Autotests (`autotest/tests/bosses.lua`, short tuning through `Boss.get("grif").tuning`)
-- `grif_stats`: level, max HP for the current n, damage, armor, rooted (move speed 0).
-- `grif_bind_snap`: a bound hero moved 1 100 away → `bind_snap`, no `bind_fail`, the drain stops, Grif's life does not rise after the snap.
-- `grif_bind_fail`: a bound hero held in place → `bind_fail` after `bindFail`, hero lost at least the fail share, Grif healed by `failHealShare` of max HP (± rounding).
-- `grif_bind_count`: plain-Lua `GrifRules.binds` for n = 1..7 and both phases; in game with 2 extra heroes (`BT_ExtraHero`) the tank target is never bound.
-- `grif_deadfall`: a hero moved out of the circle during the warning takes 0; one that stays takes the share and is stunned.
-- `grif_uproot`: crossing 60 % sets move speed > 0 and range 150; `grif_lastroot`: under 25 % Grif is back within 200 of the centre, rooted, `fallEvery` = `fallEveryLast`.
-- `grif_pools`: in phase 2 a snap leaves a pool that damages a hero standing in it; never more than `poolMax`.
-- `grif_reset_clears_all`: reset mid-bind and with pools: no lightning, no pool, no slow left, rooted, full HP; `grif_respawn_timer` like the others.
+### Autotests (`autotest/tests/grif.lua`, short tuning through `BT_MechanicsFight`)
+Every test but `grif_data` logs `INFO SKIP <name>` and passes while Grif is absent.
+- `grif_data`: production tuning, `BossShares.grif`, respawn 240, leash 10, `optional`, `n5G0` excluded from creep respawn.
+- `grif_stats`: level 55, max HP for the current n, 295 + 2d9, armor 26, object move speed at least 150, on its home rect, rooted stance (propulsion window 0, range 700 on weapon index 0 or 1, cooldown 1.6).
+- `grif_bind_snap`: warning, bind (beam, slow), a drain heals Grif, the hero moved 1 100 away snaps it: beam and slow gone, Torn Root on and off after `tornFor`, no pool in phase 1, no drain or fail afterwards, Grif's life does not rise.
+- `grif_bind_fail`: a 2 s bind held: two drains and the fail on the hero, Grif grows by 2 x `bindHeal` + `failHeal`, the hero held `failRoot`.
+- `grif_bind_spares_tank`: three heroes, phase 1: one bind per warning, never the target.
+- `grif_deadfall`: two circles for two heroes; the one who stepped out takes nothing, the other the share and the stun.
+- `grif_uproot`: rooted Grif does not walk to a hero at 900; at 60 % held for `uprootTime`, then uprooted stance and it chases its target.
+- `grif_lastroot`: at 25 % it slides back within 200 of home, rooted stance, pathing on, phase 3 cadences.
+- `grif_pools`: a phase 2 snap leaves a pool at the hero, a tick deals `poolShare` x max HP; at most `poolMax` pools and circles.
+- `grif_pool_expires`: a pool goes after `poolLife`; a phase 3 pool stays.
+- `grif_reset_clears_all`: reset mid-bind with pools and circles: nothing left, no stale events, rooted, full life, home, uproot re-armed.
+- `grif_respawn_timer`: timed respawn, new unit rooted, phases re-armed.
 - Creep behaviours get their own tests in `autotest/tests/deadly_way.lua`: `dw_bonewalker_reassembles`, `dw_bonepile_killed_no_rise`, `dw_bonewalker_respawn_once` (slot hand-off), `dw_ghoul_frenzy_stacks`, `dw_acolyte_heal_completes`, `dw_acolyte_interrupted_by_damage`, `dw_banshee_wail_scales`, `dw_abomination_burst`. They spawn the creeps on a test pad, so they need no terrain.
 
 ## 4. Quests (`QuestKit`, `src/quests/deadly_way.lua`)
@@ -411,6 +407,6 @@ Total agent work about 4 days after the dependencies, plus the owner's terrain.
 4. Tier-2 books "level 1 and 2" = Tier-2 Book I (learn a tier-2 skill, hero level 45, 2500) and Book II (skill 1→2, level 50, 3500), as in `tier2_skills.md`. Levels and prices right, or Book I from level 40?
 5. Creeps above level 40 give 0 bounty gold today; add a 41-60 bracket (about 52-60 gold)?
 6. Two-hand weapons at 180 % of the item budget; uniques at the budget of level + 5 (250 at 55)?
-7. Grif's damage 190 raw DPS instead of the curve's 219, hard enrage at 7 min: fine to start, tune after a play test?
+7. Grif's damage 190 raw DPS instead of the curve's 219, no hard enrage (dropped when built; phase 3 is the soft enrage), Torn Root x1.15 on every snap: fine to start, tune after a play test?
 8. Move the "Alpha test completed" message from Balar to Grif when this zone ships?
 9. Bone Piles and Risen Bonewalkers give no XP and no loot: OK?

@@ -15,6 +15,7 @@ do
 	BossShares.cronk = {wolfLife = 1800 / BASE.cronk}
 	BossShares.cospar = {assassinLife = 600 / BASE.cospar, chargeBoss = 0.03}
 	BossShares.askara = {tormentHeal = 0.02}
+	BossShares.grif = {bindHeal = 0.004, failHeal = 0.03}
 
 	function BossShares.amount(fraction, maxLife)
 		return math.floor(fraction * maxLife + 0.5)
