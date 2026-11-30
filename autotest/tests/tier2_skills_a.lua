@@ -633,6 +633,134 @@ do
 		end)
 	end)
 
+	-- The Seer
+	AT_Test("balance_skill_A2E1_chain_lightning", function()
+		local row = SkillScaling.row("A2E1")
+		for level = 1, 2 do
+			withHero("H00S", 45, function(hero)
+				sturdy(hero)
+				learn(hero, "A2E1", level)
+				local line = {dummy(AGGRO, 400), dummy(AGGRO, 700), dummy(AGGRO, 1000), dummy(AGGRO, 1300)}
+				local amount = SkillScaling.amount(hero, row, level)
+				local since = #events
+				castTarget(hero, "A2E1", "chainlightning", line[1])
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, line[1]) >= 1 end, 3), "Chain Lightning did not hit")
+				AT_Wait(0.3)
+				local shares = Seer.chainShares(Seer.bounces(level))
+				local got = {}
+				for i = 1, 4 do
+					got[i] = sum(hits(since, hero, line[i]))
+				end
+				AT_Log("INFO A2E1 level " .. level .. ": " .. string.format("%.1f / %.1f / %.1f / %.1f", got[1], got[2], got[3], got[4]) .. ", formula " .. string.format("%.1f", amount))
+				for i = 1, 4 do
+					local expected = shares[i] and amount * shares[i] or 0
+					AT_Check(near(got[i], expected), "hit " .. i .. ": " .. got[i] .. ", expected " .. expected)
+					AT_Equal(Seer.static(line[i], hero), shares[i] and 1 or 0, "Static on target " .. i)
+					AT_Check(near(lifeLost(line[i]), got[i], 1.0), "no stock damage on target " .. i)
+				end
+				AT_Equal(hits(since, hero, line[1])[1].kind, Damage.ELEMENTAL, "elemental")
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2E2_earthsplitter", function()
+		local row = SkillScaling.row("A2E2")
+		for level = 1, 2 do
+			withHero("H00S", 45, function(hero)
+				sturdy(hero)
+				learn(hero, "A2E2", level)
+				local x, y = T.remoteSpot()
+				local plain = dummy(AGGRO, 400)
+				local charged = dummy(AGGRO, 650)
+				local aside = dummy(AGGRO, 500, 250)
+				local beyond = dummy(AGGRO, 950)
+				SkillMarks.add(charged, "seer_static", {owner = hero, stacks = 2, max = 3, duration = 8})
+				local amount = SkillScaling.amount(hero, row, level)
+				local since = #events
+				castPoint(hero, "A2E2", "impale", x + 500, y)
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, plain) >= 1 end, 3), "Earthsplitter did not hit")
+				AT_Wait(1.0)
+				local a, b = sum(hits(since, hero, plain)), sum(hits(since, hero, charged))
+				AT_Log("INFO A2E2 level " .. level .. ": " .. string.format("%.1f, with 2 Static %.1f", a, b) .. ", formula " .. string.format("%.1f", amount)
+					.. ", life lost " .. string.format("%.1f", lifeLost(plain)))
+				AT_Check(near(a, amount), "plain hit " .. a)
+				AT_Check(near(b, amount * 1.4), "two Static: x 1.4, got " .. b)
+				AT_Equal(Seer.static(charged, hero), 0, "Static spent")
+				AT_Equal(#hits(since, hero, aside), 0, "an enemy 250 off the line is missed")
+				AT_Equal(#hits(since, hero, beyond), 0, "an enemy 950 away is beyond the line")
+				AT_Check(near(lifeLost(plain), a, 1.0), "no stock Impale damage")
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2E3_storm_shield", function()
+		local row = SkillScaling.row("A2E3")
+		for level = 1, 2 do
+			withHero("H00S", 45, function(hero)
+				sturdy(hero)
+				learn(hero, "A2E3", level)
+				withAlly("H001", 200, function(ally)
+					local close = dummy(AGGRO, 350)
+					local far = dummy(AGGRO, 650)
+					local amount = SkillScaling.amount(hero, row, level)
+					local since = #events
+					castTarget(hero, "A2E3", "lightningshield", ally)
+					AT_Check(AT_WaitUntil(function() return Seer.shieldOf(ally) ~= nil end, 2), "no Storm Shield on the ally")
+					AT_Wait(8.5)
+					local got = hits(since, hero, close)
+					AT_Log("INFO A2E3 level " .. level .. ": " .. #got .. " ticks of " .. string.format("%.1f", got[1] and got[1].amount or -1)
+						.. ", formula " .. string.format("%.1f", amount) .. ", Static " .. Seer.static(close, hero))
+					AT_Equal(#got, 8, "eight ticks")
+					AT_Check(near(got[1].amount, amount), "Storm Shield tick " .. (got[1] and got[1].amount or -1))
+					AT_Equal(Seer.static(close, hero), 3, "Static every 2 s, capped at 3")
+					AT_Equal(#hits(since, hero, far), 0, "an enemy 450 from the ally is outside")
+					AT_Check(near(lifeLost(close), sum(got), 1.0), "no stock Lightning Shield damage")
+				end)
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2E4_storm_totem", function()
+		local row = SkillScaling.row("A2E4")
+		withHero("H00S", 45, function(hero)
+			sturdy(hero)
+			learn(hero, "A2E4", 1)
+			learn(hero, "A2E1", 1)
+			local x, y = T.remoteSpot()
+			local zapped = dummy(AGGRO, 300, 400)
+			local chained = dummy(AGGRO, -400, 0)
+			local zap = SkillScaling.amount(hero, row, 1)
+			local since = #events
+			castPoint(hero, "A2E4", "stasistrap", x + 300, y)
+			AT_Check(AT_WaitUntil(function() return Seer.totemOf(hero) ~= nil end, 2), "no totem")
+			local totem = Seer.totemOf(hero)
+			AT_Check(totem.ward ~= nil and GetUnitTypeId(totem.ward) == FourCC("n2E1"), "totem ward n2E1")
+			AT_Wait(1.0)
+			local chain = SkillScaling.amount(hero, SkillScaling.row("A2E1"), 1)
+			local before = #events
+			castTarget(hero, "A2E1", "chainlightning", chained)
+			AT_Check(AT_WaitUntil(function() return #hits(before, hero, chained) >= 2 end, 3), "no echo from the totem")
+			local both = hits(before, hero, chained)
+			AT_Log("INFO A2E4 echo: " .. #both .. " hits " .. string.format("%.1f + %.1f", both[1].amount, both[2] and both[2].amount or -1) .. ", formula " .. string.format("%.1f", chain))
+			AT_Check(near(both[1].amount, chain) and near(both[2].amount, chain * 0.5), "Chain Lightning and a 50 % echo")
+			AT_Wait(14.0)
+			local zaps = hits(since, hero, zapped)
+			AT_Log("INFO A2E4: " .. #zaps .. " zaps of " .. string.format("%.1f", zaps[1] and zaps[1].amount or -1) .. ", formula " .. string.format("%.1f", zap))
+			AT_Equal(#zaps, 10, "ten zaps in 15 s")
+			AT_Check(near(zaps[1].amount, zap), "zap " .. (zaps[1] and zaps[1].amount or -1))
+			AT_Equal(Seer.totemOf(hero), nil, "the totem is gone")
+		end)
+	end)
+
+	AT_Test("tier2_seer_object_data", function()
+		withHero("H00S", 45, function(hero)
+			for level = 1, 5 do
+				AT_Check(near(field(hero, "A2E2", "Uim3", level), 0, 0.001), "Earthsplitter stock damage 0 at " .. level)
+				AT_Check(near(field(hero, "A2E3", "Lsh1", level), 0, 0.001), "Storm Shield stock damage 0 at " .. level)
+			end
+		end)
+	end)
+
 	AT_Test("tier2_fallen_object_data", function()
 		withHero("H000", 45, function(hero)
 			AT_Equal(GetHeroStr(hero, false) > GetHeroAgi(hero, false), true, "Fallen is a STR hero")

@@ -74,4 +74,21 @@ check(Warcrafter.linkTime(1) == 6 and Warcrafter.linkTime(2) == 8 and Warcrafter
 check(registered.A2W1 and registered.A2W2 and registered.A2W3, "Warcrafter spells registered")
 check(#before == 1, "only the banner registers at load; the link registers in init, after Difficulty")
 
+-- The Seer: each bounce 25 % weaker, Earthsplitter +20 % per Static, the line runs 800 from the caster.
+dofile(root .. "/src/heroes/spells/seer.lua")
+local shares = Seer.chainShares(2)
+check(#shares == 3 and near(shares[1], 1) and near(shares[2], 0.75) and near(shares[3], 0.5625), "chain 100 / 75 / 56 %")
+check(Seer.bounces(1) == 2 and Seer.bounces(2) == 3, "2 / 3 bounces")
+check(near(Seer.splitMultiplier(0), 1) and near(Seer.splitMultiplier(2), 1.4) and near(Seer.splitMultiplier(3), 1.6), "Static x 1.2 each")
+function GetUnitX() return 100 end
+function GetUnitY() return 50 end
+function GetUnitFacing() return 90 end
+bj_DEGTORAD = math.pi / 180
+Cos, Sin = math.cos, math.sin
+local x1, y1, x2, y2 = Seer.splitLine({}, 500, 50)
+check(near(x1, 100) and near(y1, 50) and near(x2, 900) and near(y2, 50), "the line runs 800 toward the target point")
+x1, y1, x2, y2 = Seer.splitLine({}, 100, 50)
+check(math.abs(x2 - 100) < 1e-6 and math.abs(y2 - 850) < 1e-6, "a point under the caster uses his facing")
+check(registered.A2E1 and registered.A2E2 and registered.A2E3 and registered.A2E4, "Seer spells registered")
+
 print("TIER2_SKILLS_A_OK")

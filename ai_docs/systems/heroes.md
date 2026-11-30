@@ -236,6 +236,7 @@ branches' new `A0xx` objects cannot collide).
 | paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (710, 1425) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | A00Q, A2L1 | K A00Q |
 | overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (505, 4110) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | A01I, A2O1 | K A01I |
 | warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-485, -1320) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link | A01R, A2W1 | K A01R |
+| seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (630, -1820) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem | A2E1, A2E2 | U A2E1 ← A00T |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -328,6 +329,19 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   reduced by 0 / 10 % and split evenly between the living members by `SetWidgetLife` (registered in `Warcrafter.init`,
   after Difficulty; never below 1 HP, what a member cannot take stays on the target; a hero is in one link at a time).
   CD 25 / 16 / 40, mana 75 / 70 / 100.
+- **The Seer** (`heroes/spells/seer.lua`, `Seer`; Static = `SkillMarks` `seer_static` owned by the Seer, at most 3, 8 s):
+  A2E1 Chain Lightning (`ANcl` unit target, order `chainlightning`, range 700): `220 + 1.85 x INT` / `245 + 1.9 x INT`
+  elemental, then 2 / 3 bounces (L3-5: 3, 4, 4) to the nearest enemy not hit yet within 500, each 25 % weaker; every hit
+  adds 1 Static. A2E2 Earthsplitter (`AUim` Impale, order `impale`, Uim3 damage 0, Uim1 800, stun 0.75 s from the stock
+  wave): enemies within 125 of the 800 line from the Seer toward the target point take `170 + 1.4 x INT` /
+  `190 + 1.45 x INT` elemental x (1 + 0.2 per Static of this Seer), the Static is spent (`Targets.line`). A2E3 Storm
+  Shield (`Alsh`, order `lightningshield`, Lsh1 0, ally or self, buff `B2E1`, 8 s): a `Zones` zone following the ally
+  (r 200) deals `10 + 0.08 x INT` / `11 + 0.09 x INT` elemental per second to enemies inside and adds 1 Static every
+  2 s; a recast on the same ally replaces it. A2E4 Storm Totem (`ANcl` point, order `stasistrap`, range 700): ward
+  `n2E1` (stock Stasis Ward `otot` model, `Avul,Aloc` only) for 15 s, every 1.5 s zaps the nearest enemy within 600 for
+  `20 + 0.15 x INT` / `22 + 0.17 x INT`; while it stands within 800 of the Seer, each Chain Lightning also starts a 50 %
+  copy from the totem at the same target (it adds Static too); one totem per Seer, a new one replaces the old.
+  CD 8 / 12 / 15 / 30, mana 50, 55 / 75, 85 / 60 / 90.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

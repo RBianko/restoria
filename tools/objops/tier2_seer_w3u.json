@@ -1,0 +1,53 @@
+[
+ {
+  "op": "new",
+  "obj": "n2E1",
+  "base": "otot"
+ },
+ {
+  "op": "set",
+  "obj": "n2E1",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Storm Totem"
+ },
+ {
+  "op": "set",
+  "obj": "n2E1",
+  "field": "uabi",
+  "level": 0,
+  "type": "string",
+  "value": "Avul,Aloc"
+ },
+ {
+  "op": "new",
+  "obj": "h2M9",
+  "base": "hfoo",
+  "like": "h2M4"
+ },
+ {
+  "op": "set",
+  "obj": "h2M9",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Mentor of the |cffffcc00Seers|r"
+ },
+ {
+  "op": "set",
+  "obj": "h2M9",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "units\\orc\\HeroFarSeer\\HeroFarSeer.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "h2M9",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNHeroFarseer.blp"
+ }
+]

@@ -10567,6 +10567,7 @@ function CreateNeutralPassive()
 	u = CreateUnit(p, FourCC("h2M6"), 710.0, 1425.0, 180.000)
 	u = CreateUnit(p, FourCC("h2M7"), 505.0, 4110.0, 90.000)
 	u = CreateUnit(p, FourCC("h2M8"), -485.0, -1320.0, 300.000)
+	u = CreateUnit(p, FourCC("h2M9"), 630.0, -1820.0, 180.000)
 	gg_unit_h02J_0161 = CreateUnit(p, FourCC("h02J"), 23680.3, 28378.5, 221.529)
 	SetUnitColor(gg_unit_h02J_0161, ConvertPlayerColor(0))
 	gg_unit_h009_0164 = CreateUnit(p, FourCC("h009"), 21441.7, -365.4, 258.397)
@@ -11773,6 +11774,8 @@ do
 			skills = {"A01I", "A2O1", "A2O2", "A2O3"}, granted = {"A01I", "A2O1"}},
 		{id = "warcrafter", tier = 2, from = {"H00F"}, to = "H2W0", mentor = "h2M8", minLevel = 40,
 			skills = {"A01R", "A2W1", "A2W2", "A2W3"}, granted = {"A01R", "A2W1"}},
+		{id = "seer", tier = 2, from = {"H00F"}, to = "H00S", mentor = "h2M9", minLevel = 40,
+			skills = {"A2E1", "A2E2", "A2E3", "A2E4"}, inherits = {A2E1 = "A00T"}, granted = {"A2E1", "A2E2"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -12821,6 +12824,10 @@ do
 		{code = "A2O2", tier = 2, kind = "damage", shape = "hex", stat = "INT", flat = 275, k = 2.30, duration = 12, ticks = 12},
 		{code = "A2O3", tier = 2, kind = "damage", shape = "radiance", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
 		{code = "A2W2", tier = 2, kind = "damage", shape = "cloud", stat = "INT", flat = {20, 25, 30, 35, 40}, k = {0.20, 0.25, 0.30, 0.35, 0.40}},
+		{code = "A2E1", tier = 2, kind = "damage", shape = "chainlightning", stat = "INT", flat = 220, k = 1.85},
+		{code = "A2E2", tier = 2, kind = "damage", shape = "earthsplitter", stat = "INT", flat = 170, k = 1.40},
+		{code = "A2E3", tier = 2, kind = "damage", shape = "stormshield", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
+		{code = "A2E4", tier = 2, kind = "damage", shape = "stormtotem", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.15, 0.17, 0.19, 0.21, 0.23}},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
@@ -14574,6 +14581,228 @@ do
 		Damage.onBefore(onBeforeLink)
 		OnUnitDeindex(function()
 			links[GetIndexedUnit()] = nil
+		end)
+	end
+end
+Seer = {
+	BOUNCE_RANGE = 500.00,
+	FALLOFF = 0.25,
+	STATIC_MAX = 3,
+	STATIC_TIME = 8.00,
+	SPLIT_LENGTH = 800.00,
+	SPLIT_HALF_WIDTH = 125.00,
+	PER_STATIC = 0.20,
+	SHIELD_RANGE = 200.00,
+	SHIELD_TIME = 8.00,
+	TOTEM_TIME = 15.00,
+	TOTEM_STEP = 1.50,
+	TOTEM_RANGE = 600.00,
+	ECHO_RANGE = 800.00,
+	ECHO = 0.50,
+}
+
+do
+	local BOUNCES = {2, 3, 3, 4, 4}
+	local STATIC = "seer_static"
+	local HIT_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local shields = {}
+	local totems = {}
+
+	function Seer.bounces(level)
+		return BOUNCES[level]
+	end
+
+	-- Share of the base amount for each hit of one chain: 1, 0.75, 0.5625, ...
+	function Seer.chainShares(bounces)
+		local out, share = {}, 1.00
+		for i = 1, bounces + 1 do
+			out[i] = share
+			share = share * (1.00 - Seer.FALLOFF)
+		end
+		return out
+	end
+
+	function Seer.splitMultiplier(static)
+		return 1.00 + Seer.PER_STATIC * static
+	end
+
+	function Seer.static(unit, seer)
+		return SkillMarks.stacks(unit, STATIC, seer)
+	end
+
+	local function addStatic(unit, seer)
+		if UnitAlive(unit) then
+			SkillMarks.add(unit, STATIC, {owner = seer, stacks = 1, max = Seer.STATIC_MAX, duration = Seer.STATIC_TIME})
+		end
+	end
+
+	local function bolt(x, y, z, target)
+		local lightning = AddLightningEx("CLPB", true, x, y, z, GetUnitX(target), GetUnitY(target), 60.00)
+		local t = CreateTimer()
+		TimerStart(t, 0.25, false, function()
+			DestroyLightning(lightning)
+			DestroyTimer(t)
+		end)
+		DestroyEffect(AddSpecialEffectTarget(HIT_EFFECT, target, "origin"))
+	end
+
+	local function chain(caster, first, amount, bounces, x, y, z)
+		local enemy = Targets.enemiesOf(caster)
+		local shares = Seer.chainShares(bounces)
+		local hit = {}
+		local current = first
+		for i = 1, #shares do
+			bolt(x, y, z, current)
+			hit[current] = true
+			Damage.deal(caster, current, amount * shares[i], Damage.ELEMENTAL)
+			addStatic(current, caster)
+			x, y, z = GetUnitX(current), GetUnitY(current), 60.00
+			local next = Targets.near(x, y, Seer.BOUNCE_RANGE, function(u)
+				return not hit[u] and enemy(u)
+			end)[1]
+			if next == nil then
+				return
+			end
+			current = next.unit
+		end
+	end
+
+	local function liveTotem(caster)
+		local zone = totems[caster]
+		if zone == nil or zone.stopped then
+			return nil
+		end
+		return zone
+	end
+
+	-- A live totem of the Seer within ECHO_RANGE of him casts a weaker copy from itself.
+	local function chainLightning(caster, target, level)
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2E1"), level)
+		local tx, ty = GetUnitX(target), GetUnitY(target)
+		chain(caster, target, amount, BOUNCES[level], GetUnitX(caster), GetUnitY(caster), 80.00)
+		local totem = liveTotem(caster)
+		if totem == nil then
+			return
+		end
+		local dx, dy = totem.x - GetUnitX(caster), totem.y - GetUnitY(caster)
+		if dx * dx + dy * dy > Seer.ECHO_RANGE * Seer.ECHO_RANGE then
+			return
+		end
+		local first = target
+		if not UnitAlive(first) then
+			local next = Targets.near(tx, ty, Seer.BOUNCE_RANGE, Targets.enemiesOf(caster))[1]
+			first = next and next.unit
+		end
+		if first ~= nil then
+			chain(caster, first, amount * Seer.ECHO, BOUNCES[level], totem.x, totem.y, 120.00)
+		end
+	end
+
+	function Seer.splitLine(caster, x, y)
+		local cx, cy = GetUnitX(caster), GetUnitY(caster)
+		local dx, dy = x - cx, y - cy
+		local length = math.sqrt(dx * dx + dy * dy)
+		if length < 1.00 then
+			local facing = GetUnitFacing(caster) * bj_DEGTORAD
+			dx, dy, length = Cos(facing), Sin(facing), 1.00
+		end
+		return cx, cy, cx + dx / length * Seer.SPLIT_LENGTH, cy + dy / length * Seer.SPLIT_LENGTH
+	end
+
+	local function earthsplitter(caster, target, level, x, y)
+		if target ~= nil then
+			x, y = GetUnitX(target), GetUnitY(target)
+		end
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2E2"), level)
+		local x1, y1, x2, y2 = Seer.splitLine(caster, x, y)
+		local list = Targets.line(x1, y1, x2, y2, Seer.SPLIT_HALF_WIDTH, Targets.enemiesOf(caster))
+		for i = 1, #list do
+			local u = list[i].unit
+			local static = SkillMarks.consume(u, STATIC, caster)
+			Damage.deal(caster, u, amount * Seer.splitMultiplier(static), Damage.ELEMENTAL)
+		end
+	end
+
+	function Seer.shieldOf(unit)
+		local zone = shields[unit]
+		if zone == nil or zone.stopped then
+			return nil
+		end
+		return zone
+	end
+
+	local function stormShield(caster, target, level)
+		if target == nil or not UnitAlive(target) or IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local old = Seer.shieldOf(target)
+		if old ~= nil then
+			Zones.stop(old)
+		end
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2E3"), level)
+		shields[target] = Zones.start({
+			owner = caster, follow = target, radius = Seer.SHIELD_RANGE, duration = Seer.SHIELD_TIME, interval = 1.00,
+			tag = "storm_shield",
+			onTick = function(zone)
+				if GetUnitTypeId(caster) == 0 then
+					return
+				end
+				local list = Zones.units(zone, Targets.enemiesOf(caster))
+				for i = 1, #list do
+					Damage.deal(caster, list[i].unit, amount, Damage.ELEMENTAL)
+					if zone.ticks % 2 == 0 then
+						addStatic(list[i].unit, caster)
+					end
+				end
+			end,
+		})
+	end
+
+	function Seer.totemOf(caster)
+		return liveTotem(caster)
+	end
+
+	local function stormTotem(caster, _, level, x, y)
+		local old = liveTotem(caster)
+		if old ~= nil then
+			Zones.stop(old)
+		end
+		local amount = SkillScaling.amount(caster, SkillScaling.row("A2E4"), level)
+		local zone = Zones.start({
+			owner = caster, x = x, y = y, radius = Seer.TOTEM_RANGE, duration = Seer.TOTEM_TIME, interval = Seer.TOTEM_STEP,
+			tag = "storm_totem", ward = "n2E1",
+			onTick = function(z)
+				if GetUnitTypeId(caster) == 0 then
+					return
+				end
+				local nearest = Zones.units(z, Targets.enemiesOf(caster))[1]
+				if nearest ~= nil then
+					bolt(z.x, z.y, 120.00, nearest.unit)
+					Damage.deal(caster, nearest.unit, amount, Damage.ELEMENTAL)
+				end
+			end,
+			onEnd = function(z)
+				if totems[caster] == z then
+					totems[caster] = nil
+				end
+			end,
+		})
+		totems[caster] = zone
+	end
+
+	Spells.register("A2E1", chainLightning)
+	Spells.register("A2E2", earthsplitter)
+	Spells.register("A2E3", stormShield)
+	Spells.register("A2E4", stormTotem)
+
+	function Seer.init()
+		OnUnitDeindex(function()
+			local u = GetIndexedUnit()
+			shields[u] = nil
+			totems[u] = nil
 		end)
 	end
 end
@@ -19031,6 +19260,7 @@ do
 		"H00P",
 		"H003",
 		"H2W0",
+		"H00S",
 	}
 	local ITEM_TYPES = {
 		"I00B", "I007", "I00J", "I01L", "I02H", "I008", "I015", "I00K", "I027", "I02M",
@@ -22112,6 +22342,7 @@ function InitCustomTriggers()
 	SafeCall(Paladin.init)
 	SafeCall(Overlord.init)
 	SafeCall(Warcrafter.init)
+	SafeCall(Seer.init)
 	SafeCall(Craft.init)
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()
