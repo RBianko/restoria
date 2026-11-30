@@ -23,7 +23,18 @@ Status legend: `[ ]` open, `[~]` in progress, `[x]` done.
 - Built on the existing quest system in `src/quests/` (same giver flow, texts, rewards scaled from the Bandit Camps quests).
 - Done: new `QuestKit` (`src/quests/quest_kit.lua`, rows in `src/quests/frozen_valley.lua`) with the GUI quests' rules; giver the preplaced `nwzd` Dark Wizard at (-18466,-8900) by the town teleporter, no map change. Bandit Camps quests [12]-[14] do not exist, so rewards scale from Q9/Q10/Q11: Askara 1300/6500, Cronk 1500/7500, Balar 1800/9000 (one-shot), ghosts `ngh2`+`n019` 8+N 900/4000, guardians `ndmu`+`n01A` 6+N 1000/4500 (repeatable); level window 25-45, no items. Details in `systems/quests_and_world.md`. Tests `quest_kit_test.lua`, `frozen_valley_quest_askara`, `frozen_valley_quest_ghosts`.
 
-## [ ] 3. Items and recipes
+## [~] 3. Items and recipes
+Approved list: owner doc tab "Frozen Valley — черновик". Done in parts, one object-data block per commit:
+- [x] A (2026-11-30): L35 items I039 Rimeguard Helm, I03A Frostfang Cleaver, I03B Glacial Spire (spell power .08), I03C Wintersong
+  Orb (heal power .08), I03D Hoarfrost Treads, I03E Signet of the Frozen Heart (recipe only); shop items at `n01B` I03F Frostweave
+  Hood, I03G Glacier Mantle (cloak), I03H Rimehide Gauntlets (L40) for 3000 / 3000 / 3600; materials I03I Frost Shard (stacks),
+  I03J Askara's Silent Veil, I03K Cronk's Fang, I03L Balar's Frozen Heart; recipe I03M (1500, also sold at `n01B`); new bonus
+  abilities A05U (armor 5), A05V (damage 30, in `Stats` attack list), A05W/A05X (STR 12/15), A05Y (stats 8), A05Z (MP 250),
+  A060/A061 (attack speed 3 %/10 %); `Drops` rows for the four creeps and three bosses (set pieces and uniques come with B);
+  all appended to save `ITEM_TYPES` (with the L25 items I02Z, I030, I032-I034, which were missing). Tests `fv_items_*`,
+  `askara/cronk/balar_respawn_drops_loot`.
+- [ ] B: L40 sets (Frostbound, Askara's, Packleader's), uniques, their recipes and drops.
+- [ ] C: L25 rework to VP, L15-20 sets to VP, two-hand weapons for Berserks.
 - Item levels 35 (6 non-set items) and 40 (3 sets), balanced with the Value Points system from the owner's design doc (35: 150 VP, 40: 170 VP per item; set bonus = 50 % of one item's VP). Armor costs 15 VP per point, at most item level / 5 + 2 per item (owner 2026-11-29, `systems/game_systems.md`).
 - Recipes for the zone (`Craft` rows) and drops from the zone's creeps and bosses: a `Frozen Valley` zone row and `askara`/`cronk`/`balar` boss rows in `Drops` (`systems/drops.lua`, see `systems/game_systems.md` "Drops"; the drop system rewrite is done, 2026-11-30).
 - The list is generated first and approved by the owner before object data is created.

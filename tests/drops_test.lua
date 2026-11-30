@@ -36,7 +36,13 @@ local function bossRow(id)
 	end
 end
 
-check(#Drops.creeps == 10, "10 creep rows, got " .. #Drops.creeps)
+check(#Drops.creeps == 14, "14 creep rows, got " .. #Drops.creeps)
+for _, unit in ipairs({"ngh2", "ndmu", "n019", "n01A"}) do
+	local first = row(unit).entries[1]
+	check(row(unit).zone == "Frozen Valley" and first.code == "I03I" and first.independent, unit .. " rolls Frost Shard on its own")
+end
+check(codes(row("ngh2").entries) == "I03I,I03B,I03C,I03D", "Cold Ghost drops")
+check(codes(row("ndmu").entries) == "I03I,I039,I03A,I03D" and row("ndmu").entries[4].chance == 0.5, "Fallen Guardian drops")
 for _, r in ipairs(Drops.creeps) do
 	check(r.pick == "one", r.unit .. " creep rows drop at most one item")
 end
@@ -46,8 +52,8 @@ check(codes(row("n006").entries) == "I02N,I024,I027,I01E", "n006 Sowuh drops")
 check(codes(row("n003").entries) == "I02O,I01Q,I021,I026", "n003 Wild Owl drops")
 check(row("n006").zone == "Magic Grove" and row("n001").zone == "Wolf Forest", "zones")
 
-local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 10}
-check(#Drops.bosses == 5, "5 boss rows")
+local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 10, askara = 6, cronk = 7, balar = 6}
+check(#Drops.bosses == 8, "8 boss rows")
 for id, n in pairs(bossCounts) do
 	local r = bossRow(id)
 	check(r ~= nil and #r.entries == n and r.pick == "each", id .. " boss row has " .. n .. " independent entries")
@@ -101,6 +107,12 @@ check(codes(Drops.roll(gated, "each", seq({0, 0}))) == "I001,I002", "when true")
 open = false
 local rolls = 0
 check(codes(Drops.roll(gated, "each", function() rolls = rolls + 1 return 0 end)) == "I002" and rolls == 1, "when false skips the entry without a roll")
+local mixed = Drops.compileItems({{"I001", 10, independent = true}, {"I002", 5}, {"I003", 5}, {"I004", 10, independent = true}}, "t")
+check(codes(Drops.roll(mixed, "one", seq({0, 0, 0}))) == "I001,I002,I004", "independent entries roll beside the cascade")
+rolls = 0
+check(codes(Drops.roll(mixed, "one", function() rolls = rolls + 1 return 101 end)) == "" and rolls == 4, "all miss rolls every entry")
+check(codes(Drops.roll(mixed, "one", seq({101, 101, 0, 101}))) == "I003", "an independent miss leaves the cascade going")
+expectError(function() Drops.compileItems({{"I001", 5, independent = 1}}, "t") end, "independent must be true", "bad independent")
 
 math.randomseed(7)
 local counts, trials = {}, 200000

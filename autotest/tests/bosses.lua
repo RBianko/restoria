@@ -374,7 +374,7 @@ do
 		end
 		local ok, err = pcall(function()
 			BT_Leave()
-			local carry = table.concat(def.carry, ",")
+			local carry = table.concat(def.carry or {}, ",")
 			AT_Equal(carried(def.unit), carry, id .. " preplaced inventory")
 			local expected = expectedLoot(id)
 			-- The harness may capture one force message more than once (BJ wrapper and native), so count a probe first.
@@ -408,7 +408,7 @@ do
 		AT_Check(ok, err)
 	end
 
-	for _, id in ipairs({"vulfern", "bernaoz", "taro", "amatista", "noaru"}) do
+	for _, id in ipairs({"vulfern", "bernaoz", "taro", "amatista", "noaru", "askara", "cronk", "balar"}) do
 		AT_Test(id .. "_respawn_drops_loot", function()
 			checkRespawnLoot(id)
 		end)

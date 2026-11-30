@@ -73,7 +73,8 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
   An item entry is `{"I01F", 5}` (fixed item, chance in percent, fractions allowed), or `{make = "<maker>", chance = 5}`
   (an item produced by a function, see below); either may carry `when = function() return bool end`, checked at death
   time (quest trophies). `pick = "one"` (creep default): entries roll in order and the first hit is the only drop (the
-  legacy cascade, at most one item per kill); `pick = "each"` (boss default): every entry rolls on its own.
+  legacy cascade, at most one item per kill); `pick = "each"` (boss default): every entry rolls on its own. An entry with
+  `independent = true` rolls on its own inside a "one" row and never ends the cascade (Frost Shard beside the equipment).
 - **Validation at load** (`Drops.compile`, errors stop the map script like `Craft`): rawcode shape, chance in (0, 100],
   unknown entry fields, a unit in two rows, duplicate zone names or boss ids, bad `pick`/`when`/make shape.
   **At init** (`Drops.verify`, `SafeCall`, prints `Lua error:` and registers no drops): every item type exists
@@ -107,14 +108,16 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
 | | `n00D` Poisonous spider | I01O 5, I02G 5, I02E 5, I00L 5 |
 | Magic Grove | `n006` Sowuh | I02N 5, I024 5, I027 5, I01E 5 |
 | | `n003` Wild Owl | I02O 5, I01Q 5, I021 5, I026 5 |
+| Frozen Valley | `ngh2` Cold Ghost | I03I 10 independent; I03B 1, I03C 1, I03D 1 |
+| | `ndmu` Fallen Guardian | I03I 12 independent; I039 1, I03A 1, I03D 0.5 |
+| | `n019` Frost Wraith | I03I 14 independent; I03B 0.5 |
+| | `n01A` Frostbound Guardian | I03I 16 independent; I039 0.5 |
 
-Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) and Frozen Valley creeps have no drops yet.
-Boss rows (pick each; trophies only while their quest is not started): `systems/bosses.md`, "Loot and respawn".
-
-**Frozen Valley drops (next task)**: the L35 items and materials go into a new `{zone = "Frozen Valley", creeps = {...}}` row for
-`ngh2`, `ndmu`, `n019`, `n01A`; the boss uniques and L40 set pieces into new `BOSSES` rows `askara`, `cronk`, `balar`
-(the `Boss.define` ids; they get the kill announcement as soon as they have a row). Random-affix items, when they come, are a
-`Drops.maker` plus `{make = ..., chance = ...}` entries in the same rows.
+Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) have no drops yet.
+Boss rows (pick each; trophies only while their quest is not started): `systems/bosses.md`, "Loot and respawn". Frozen Valley
+bosses (items block, 2026-11-30): `askara` I03J 100, 3 x I03I 100, I029 100 / 50; `cronk` I03K 100 / 50, 3 x I03I 100,
+I029 100 / 50; `balar` I03L 100, 3 x I03I 100, I029 100 / 50. Random-affix items, when they come, are a `Drops.maker` plus
+`{make = ..., chance = ...}` entries in the same rows.
 
 Legacy (removed 2026-11-30) and its bugs, for the record: `IDSetup` set `udg_ID_Count = 8`, so `n006` and `n003` (rows 9-10) never
 dropped; typos left `n001` item 3 (`ID_Chance3[2]` instead of `[1]`), `n00D` items 3 and 4 (`Chance2[8]`, `Chance4[7]`) and the
@@ -220,7 +223,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 ## Spell / heal power (`item_stats.lua`, `core/stats.lua`, block 2)
 
 Item values are `Stats.define(itemCode, {spellPower = ..., healPower = ...})` rows in `item_stats.lua`
-(spell power: I00H .05, I000 .10, I031 .15, I02M .20; heal power: I00H .05, I02G .10, I00B .10). A new item is one row;
+(spell power: I00H .05, I000 .10, I031 .15, I02M .20, I03B .08; heal power: I00H .05, I02G .10, I00B .10, I03C .08). A new item is one row;
 defining an item twice or an unknown stat errors at load.
 
 - `Stats.get(unit, stat)` returns the sum over the unit's 6 slots (duplicates stack) plus any `Stats.addSource` contribution,
@@ -277,6 +280,7 @@ The compiled list is `Craft.recipes`.
 | 4 | I01E Warlord's Helmet | 2 I01K, I01I, I01J, I00K, I022, I020 |
 | 5-10 | I01L, I01O, I01Q, I01R, I021, I024 | see `RECIPES` in `craft.lua` |
 | 12-18 | I02B, I02M, I02O, I02N, I027, I028, I026 | each: one unique component (I02Q..I02X, I02S) + I020 + resources |
+| 19 | I03E Signet of the Frozen Heart | I03M recipe, 8 I03I Frost Shard, 2 I020 |
 
 ## Teleport (`teleport.lua`)
 

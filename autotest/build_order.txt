@@ -12,6 +12,7 @@ tests/craft.lua
 tests/drops.lua
 tests/stats.lua
 tests/item_sets.lua
+tests/fv_items.lua
 tests/heal.lua
 tests/professions.lua
 tests/balance.lua

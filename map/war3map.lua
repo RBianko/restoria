@@ -421,7 +421,7 @@ do
 	-- ABILITY_ILF_ATTACK_BONUS reads the first data field of any ability, so only Item Damage Bonus based ones (AItg family) count.
 	local attackBonusAbilities = {
 		"AItg", "AIth", "AIti", "AItj", "AItk", "AItl", "AItn", "AItc", "AItf", "AIt6", "AIt9", "AItx",
-		"A01V", "A02K", "A02V", "A02W", "A03J", "A03K", "A05K",
+		"A01V", "A02K", "A02V", "A02W", "A03J", "A03K", "A05K", "A05V",
 	}
 	local isAttackBonus = nil
 
@@ -14743,7 +14743,9 @@ do
 		"I01T", "I025", "I01M", "I02F", "I01F", "I01I", "I01Y", "I01W", "I01G", "I01J",
 		"I01X", "I023", "I01K", "I016", "I01H", "I01V", "I01U", "I02Q", "I02W", "I02X",
 		"I022", "I01A", "I02S", "I018", "I01B", "I01C", "I01D", "I01Z", "I029", "I02J",
-		"I02K", "I02L", "I031", "I02Y", "I035", "I037", "I038",
+		"I02K", "I02L", "I031", "I02Y", "I035", "I037", "I038", "I02Z", "I030", "I032",
+		"I033", "I034", "I039", "I03A", "I03B", "I03C", "I03D", "I03E", "I03F", "I03G",
+		"I03H", "I03I", "I03J", "I03K", "I03L", "I03M",
 	}
 
 	local heroIds, heroIndex, itemIds, itemIndex = {}, {}, {}, {}
@@ -15085,7 +15087,8 @@ do
 	end
 
 	-- pick "one": entries roll in order and the first hit is the only drop; pick "each": every entry rolls on its own.
-	-- An entry is {item, chance} or {make = name, chance = n}; `when` gates it at death time.
+	-- An entry is {item, chance} or {make = name, chance = n}; `when` gates it at death time;
+	-- `independent = true` rolls on its own and never ends a "one" cascade.
 	local ZONES = {
 		{zone = "Wolf Forest", creeps = {
 			{unit = "n001", items = {{"I01F", 5}, {"I00F", 5}, {"I00I", 5}}},
@@ -15104,6 +15107,12 @@ do
 		{zone = "Magic Grove", creeps = {
 			{unit = "n006", items = {{"I02N", 5}, {"I024", 5}, {"I027", 5}, {"I01E", 5}}},
 			{unit = "n003", items = {{"I02O", 5}, {"I01Q", 5}, {"I021", 5}, {"I026", 5}}},
+		}},
+		{zone = "Frozen Valley", creeps = {
+			{unit = "ngh2", items = {{"I03I", 10, independent = true}, {"I03B", 1}, {"I03C", 1}, {"I03D", 1}}},
+			{unit = "ndmu", items = {{"I03I", 12, independent = true}, {"I039", 1}, {"I03A", 1}, {"I03D", 0.5}}},
+			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I03B", 0.5}}},
+			{unit = "n01A", items = {{"I03I", 16, independent = true}, {"I039", 0.5}}},
 		}},
 	}
 
@@ -15129,13 +15138,22 @@ do
 		{boss = "noaru", items = {
 			{"I027", 25}, {"I02M", 25}, {"I01E", 25}, {"I01Q", 25}, {"I024", 25}, {"I02O", 25}, {"I026", 25}, {"I028", 25}, {"I007", 25}, {"I013", 20},
 		}},
+		{boss = "askara", items = {
+			{"I03J", 100}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I029", 100}, {"I029", 50},
+		}},
+		{boss = "cronk", items = {
+			{"I03K", 100}, {"I03K", 50}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I029", 100}, {"I029", 50},
+		}},
+		{boss = "balar", items = {
+			{"I03L", 100}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I029", 100}, {"I029", 50},
+		}},
 	}
 
 	local function isCode(code)
 		return type(code) == "string" and code:match("^%w%w%w%w$") ~= nil
 	end
 
-	local ENTRY_KEYS = {[1] = true, [2] = true, make = true, chance = true, when = true}
+	local ENTRY_KEYS = {[1] = true, [2] = true, make = true, chance = true, when = true, independent = true}
 
 	function Drops.compileItems(items, name)
 		if type(items) ~= "table" or #items == 0 then
@@ -15150,7 +15168,10 @@ do
 					error(label .. ": unknown field " .. tostring(key), 2)
 				end
 			end
-			local compiled = {when = entry.when}
+			local compiled = {when = entry.when, independent = entry.independent}
+			if entry.independent ~= nil and entry.independent ~= true then
+				error(label .. ": independent must be true or absent", 2)
+			end
 			if entry.make ~= nil then
 				if type(entry.make) ~= "string" or entry[1] ~= nil or entry[2] ~= nil then
 					error(label .. ": a make entry is {make = name, chance = n}", 2)
@@ -15222,13 +15243,13 @@ do
 	-- random() returns a number in [0, 100]; an entry hits when it is at most the chance.
 	function Drops.roll(entries, pick, random)
 		local hits = {}
+		local picked = false
 		for i = 1, #entries do
 			local entry = entries[i]
-			if (entry.when == nil or entry.when()) and random() <= entry.chance then
+			local cascades = pick == "one" and not entry.independent
+			if not (cascades and picked) and (entry.when == nil or entry.when()) and random() <= entry.chance then
 				hits[#hits + 1] = entry
-				if pick == "one" then
-					break
-				end
+				picked = picked or cascades
 			end
 		end
 		return hits
@@ -15717,6 +15738,8 @@ Stats.define("I031", {spellPower = 0.15})
 Stats.define("I02M", {spellPower = 0.20})
 Stats.define("I02G", {healPower = 0.10})
 Stats.define("I00B", {healPower = 0.10})
+Stats.define("I03B", {spellPower = 0.08})
+Stats.define("I03C", {healPower = 0.08})
 -- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
 CreepRespawnSlot = {}
 
@@ -15928,6 +15951,7 @@ do
 		{result = "I027", needs = {{"I02W", 1}, {"I01J", 4}, {"I01I", 2}, {"I020", 2}, {"I00K", 1}, {"I01K", 2}}},
 		{result = "I028", needs = {{"I02X", 1}, {"I023", 3}, {"I01V", 1}, {"I020", 1}, {"I006", 1}, {"I01K", 3}}},
 		{result = "I026", needs = {{"I02Q", 1}, {"I01J", 3}, {"I016", 2}, {"I020", 1}, {"I00F", 1}}},
+		{result = "I03E", needs = {{"I03M", 1}, {"I03I", 8}, {"I020", 2}}},
 	}
 
 	local function isRawcode(code)
