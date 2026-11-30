@@ -1,0 +1,195 @@
+[
+ {
+  "op": "new",
+  "obj": "B8W1",
+  "base": "Bblo"
+ },
+ {
+  "op": "set",
+  "obj": "B8W1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "War Drums"
+ },
+ {
+  "op": "set",
+  "obj": "B8W1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "War Drums"
+ },
+ {
+  "op": "set",
+  "obj": "B8W1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Attacks and moves faster and deals more damage."
+ },
+ {
+  "op": "set",
+  "obj": "B8W1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNBloodLustOn.blp"
+ },
+ {
+  "op": "new",
+  "obj": "B8E1",
+  "base": "Basl"
+ },
+ {
+  "op": "set",
+  "obj": "B8E1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Maelstrom"
+ },
+ {
+  "op": "set",
+  "obj": "B8E1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Maelstrom"
+ },
+ {
+  "op": "set",
+  "obj": "B8E1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Moves slower."
+ },
+ {
+  "op": "set",
+  "obj": "B8E1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNCyclone.blp"
+ },
+ {
+  "op": "new",
+  "obj": "B8H1",
+  "base": "Bbsk"
+ },
+ {
+  "op": "set",
+  "obj": "B8H1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Final Crescendo"
+ },
+ {
+  "op": "set",
+  "obj": "B8H1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Final Crescendo"
+ },
+ {
+  "op": "set",
+  "obj": "B8H1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Every attack is a critical hit; War Song is tripled."
+ },
+ {
+  "op": "set",
+  "obj": "B8H1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNCommand.blp"
+ },
+ {
+  "op": "set",
+  "obj": "B8H1",
+  "field": "ftat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "new",
+  "obj": "B8H2",
+  "base": "BOae"
+ },
+ {
+  "op": "set",
+  "obj": "B8H2",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "War Song finale"
+ },
+ {
+  "op": "set",
+  "obj": "B8H2",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "War Song finale"
+ },
+ {
+  "op": "set",
+  "obj": "B8H2",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Moves and attacks even faster."
+ },
+ {
+  "op": "set",
+  "obj": "B8H2",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDrum.blp"
+ },
+ {
+  "op": "new",
+  "obj": "B8M1",
+  "base": "Bslo"
+ },
+ {
+  "op": "set",
+  "obj": "B8M1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Requiem"
+ },
+ {
+  "op": "set",
+  "obj": "B8M1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Requiem"
+ },
+ {
+  "op": "set",
+  "obj": "B8M1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Takes more damage and moves slower."
+ },
+ {
+  "op": "set",
+  "obj": "B8M1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDeathAndDecay.blp"
+ }
+]

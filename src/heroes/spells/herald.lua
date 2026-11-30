@@ -13,6 +13,9 @@ do
 	local WAR_SONG = FourCC("A2H2")
 	local PRECISION = FourCC("A2H3")
 	local CRESCENDO = FourCC("A2H5")
+	local RALLYING_VERSE = FourCC("A2H4")
+	local FINALE_AURA = FourCC("A2H7")
+	local FINALE_TIME = {10.00, 12.00, 14.00}
 	local WIND_WALK_BUFF = FourCC("BOwk")
 	local EXPOSED = "exposed"
 	local RALLIED = "rallied"
@@ -23,6 +26,7 @@ do
 	local RALLY_EFFECT = "Abilities\\Spells\\Other\\GeneralAuraTarget\\GeneralAuraTarget.mdl"
 	local pending = {}
 	local crescendos = {}
+	local finales = {}
 
 	function Herald.critMultiplier(agi)
 		return Herald.CRIT_BASE + Herald.CRIT_AGI * agi
@@ -75,20 +79,22 @@ do
 	end
 
 	-- A second, hidden copy of the aura with its own buff doubles War Song; only a copy added here is removed.
-	local function crescendo(herald)
+	local function crescendo(herald, duration)
 		local level = GetUnitAbilityLevel(herald, WAR_SONG)
 		if level == 0 then
 			return
 		end
+		local now = Clock.now()
 		local c = crescendos[herald]
 		if c == nil then
-			c = {timer = CreateTimer(), added = UnitAddAbility(herald, CRESCENDO)}
+			c = {timer = CreateTimer(), added = UnitAddAbility(herald, CRESCENDO), ends = now}
 			crescendos[herald] = c
 		end
 		if c.added then
 			SetUnitAbilityLevel(herald, CRESCENDO, level)
 		end
-		TimerStart(c.timer, Herald.CRESCENDO_TIME, false, function()
+		c.ends = math.max(c.ends, now + duration)
+		TimerStart(c.timer, c.ends - now, false, function()
 			endCrescendo(herald)
 		end)
 	end
@@ -118,8 +124,9 @@ do
 		local exposed = SkillMarks.get(target, EXPOSED)
 		local byAlly = exposed ~= nil and not bySource and IsUnitAlly(source, GetOwningPlayer(exposed.owner))
 		local level = GetUnitAbilityLevel(source, PRECISION)
-		local crit = level > 0 and GetRandomReal(0.00, 1.00) < CRIT_CHANCE[level]
-		local isHerald = bySource or level > 0
+		local finale = finales[source] ~= nil
+		local crit = finale or (level > 0 and GetRandomReal(0.00, 1.00) < CRIT_CHANCE[level])
+		local isHerald = bySource or level > 0 or finale
 		local factor = Herald.attackFactor(bySource, byAlly, crit, isHerald and Herald.critMultiplier(GetHeroAgi(source, true)) or 1.00)
 		if factor ~= 1.00 then
 			event.amount = event.amount * factor
@@ -144,7 +151,7 @@ do
 		if UnitAlive(target) then
 			SkillMarks.add(target, EXPOSED, {owner = herald, max = 1, duration = Herald.EXPOSE_TIME})
 		end
-		crescendo(herald)
+		crescendo(herald, Herald.CRESCENDO_TIME)
 	end
 
 	local function rallyingVerse(caster, _, level)
@@ -158,7 +165,45 @@ do
 		end
 	end
 
+	function Herald.finaleLeft(unit)
+		local f = finales[unit]
+		return f ~= nil and math.max(0.00, f.ends - Clock.now()) or 0.00
+	end
+
+	local function endFinale(unit)
+		local f = finales[unit]
+		if f == nil then
+			return
+		end
+		finales[unit] = nil
+		DestroyTimer(f.timer)
+		if f.added and GetUnitTypeId(unit) ~= 0 then
+			UnitRemoveAbility(unit, FINALE_AURA)
+		end
+	end
+
+	-- War Song x 3 = its own aura, the Crescendo copy kept up for the whole finale, and a third copy.
+	local function finalCrescendo(herald, _, level)
+		local duration = FINALE_TIME[level]
+		endFinale(herald)
+		local song = GetUnitAbilityLevel(herald, WAR_SONG)
+		local f = {timer = CreateTimer(), ends = Clock.now() + duration, added = song > 0 and UnitAddAbility(herald, FINALE_AURA)}
+		if f.added then
+			SetUnitAbilityLevel(herald, FINALE_AURA, song)
+		end
+		finales[herald] = f
+		TimerStart(f.timer, duration, false, function()
+			endFinale(herald)
+		end)
+		crescendo(herald, duration)
+		local verse = GetUnitAbilityLevel(herald, RALLYING_VERSE)
+		if verse > 0 then
+			rallyingVerse(herald, nil, verse)
+		end
+	end
+
 	Spells.register("A2H4", rallyingVerse)
+	Spells.register("A2H6", finalCrescendo)
 	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)
 	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
@@ -168,6 +213,7 @@ do
 			local unit = GetIndexedUnit()
 			pending[unit] = nil
 			endCrescendo(unit)
+			endFinale(unit)
 		end)
 	end
 end

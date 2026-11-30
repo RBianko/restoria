@@ -244,20 +244,20 @@ merged into `alfa-bosses` and verified in game 2026-11-30 (`h2ME` moved off a sp
 
 | id | From | To | Mentor (x, y) | Skills (save order) | Granted on the swap | K / U |
 |---|---|---|---|---|---|---|
-| rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-6688, 3552) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave | all four | K A013 |
-| sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-6038, 3552) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | all four | U A2S1 ← A01M |
+| rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-6688, 3552) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave; ult A2R4 Whirlwind | all four, ult locked | K A013 |
+| sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-6038, 3552) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura; ult A2S5 Meteor | all four, ult locked | U A2S1 ← A01M |
 | prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-5388, 3552) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | all four | K A016 |
 | defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-4738, 3552) | A2D1 Bulwark, A2D5 Shield Slam, A2D3 Shield Charge, A2D4 Retribution; ult A2D6 Shield Wall | all four, ult locked | U A2D1 ← A008 |
 | fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-4088, 3552) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest; ult A2F5 Deathless Rage | all four, ult locked | U A2F1 ← A009 |
 | paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (-6688, 4202) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | all four | K A00Q |
-| overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (-6038, 4202) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | all four | K A01I |
-| warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-5388, 4202) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link | all four | K A01R |
-| seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (-4738, 4202) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem | all four | U A2E1 ← A00T |
+| overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (-6038, 4202) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance; ult A2O4 Plague Nova | all four, ult locked | K A01I |
+| warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-5388, 4202) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link; ult A2W6 War Drums | all four, ult locked | K A01R |
+| seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (-4738, 4202) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem; ult A2E5 Maelstrom | all four, ult locked | U A2E1 ← A00T |
 | soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-4088, 4202) | A2U4 Primal Balance, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form; ult A2U5 Spirit Beast | all four, ult locked | U A2U4 ← A01B |
 | keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-6688, 4852) | A2K1 Lifebloom, A2K2 Grove Guardian, A2K3 Thornbind, A2K4 Barkskin | all four | U A2K1 ← A00R |
-| herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (-6038, 4852) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse | all four | U A2H1 ← A05T |
-| sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-5388, 4852) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion | all four | K A01L |
-| damned | H00L Cursed | H023 Damned | `h2ME` Mentor of the Damned (-4738, 4852) | A019 Scream of Terror, A2M1 Doom Brand, A2M2 Drain Spirit, A2M3 Wail of the Damned | all four | K A019 |
+| herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (-6038, 4852) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse; ult A2H6 Final Crescendo | all four, ult locked | U A2H1 ← A05T |
+| sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-5388, 4852) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion; ult A2N5 Deadeye | all four, ult locked | K A01L |
+| damned | H00L Cursed | H023 Damned | `h2ME` Mentor of the Damned (-4738, 4852) | A019 Scream of Terror, A2M1 Doom Brand, A2M2 Drain Spirit, A2M3 Wail of the Damned; ult A2M4 Requiem | all four, ult locked | K A019 |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -475,8 +475,9 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   CD 8 / 12 / 15 / 30, mana 50, 55 / 75, 85 / 60 / 90.
 
 ### Tier-2 ultimates (`heroes/ultimates.lua`, `Ultimates`; design `design/tier2_skills.md` 0.1)
-A tier-2 row may name a fifth skill, its ultimate: `ult = "<ability>"` (Defender: `A2D6` Shield Wall; Fallen: `A2F5`
-Deathless Rage; Soul Warden: `A2U5` Spirit Beast). Compiled into `profession.ult = {code, id, tier, ultimate = true}`; `profession.saved` is `skills`
+A tier-2 row may name a fifth skill, its ultimate: `ult = "<ability>"` (Defender `A2D6` Shield Wall, Fallen `A2F5`
+Deathless Rage, Soul Warden `A2U5` Spirit Beast, and the eight rows of "Ultimates of revision 2" below; the other rows
+have none yet). Compiled into `profession.ult = {code, id, tier, ultimate = true}`; `profession.saved` is `skills`
 plus the ult last.
 - Locked state: the swap (`Professions.applyLevels` via `transitionLevels`, ult level 0) and `grantSkills` put the ult on
   the hero at ability level 1, locked. Every ult object has `areq = R2U0` (upgrade "Ultimate Tome (level 50)", a `Rhgb`
@@ -501,6 +502,45 @@ plus the ult last.
   `fact_ult_requirement_lock`, `tier2_ult_tome_refused_and_kept`, `tier2_ult_tome_learns_and_raises`,
   `save_load_v2_tier2_ult`, the generated `profession_<id>` / `_skills` (ult locked after the swap, 3 data levels),
   `dw_grif_loot_row`, `dw_quest_grif_ends_alpha`.
+
+#### Ultimates of revision 2 (branch `tier2-rev2-ults`, 2026-11-30)
+Objects from `tools/objops/tier2_rev2_ults_<w3a|w3h|w3u>.json`. Every ult: 3 levels, `areq` `R2U0`, button (2, 1) key D,
+numbers L1 / L2 / L3; damage rows are in `SkillScaling.ROWS` with levels 4-5 repeating level 3 (row shape only).
+Autotests `balance_skill_<code>_*` in `autotest/tests/tier2_rev2_ults.lua` plus `tier2_overlord_plague_death_heals`.
+- **Overlord A2O4 Plague Nova** (`ANcl` no target, order `roar`, aare 500, CD 90 / 80 / 70, mana 200): enemies within 500
+  get mark `plague` (10.5 s) and 10 ticks of 1 s of `(400 + 3 x INT) / 10` / `460 + 3.1` / `520 + 3.2` elemental (one timer
+  per cast, amount read at the cast). A unit dying with the mark heals the mark's Overlord `Heal.apply` of 5 % of his max
+  HP (death handler of `overlord.lua`, the mark is removed so a death pays once).
+- **Warcrafter A2W6 War Drums** (`ANcl` no target, order `roar`, CD 90, mana 150): every allied unit within 900 (the
+  Warcrafter too) gets a `DummyCast` of `A2W7` (`ACbl` creep Bloodlust copy, Blo1 attack speed 0.25 / 0.30 / 0.35, Blo2
+  move speed 0.15 / 0.18 / 0.21, Blo3 0, 12 s, buff `B8W1`) and mark `war_drums` (12 s): its damage, attacks and spells,
+  is x 1.10 / 1.12 / 1.14 (`Damage.onBefore`, registered at load).
+- **The Seer A2E5 Maelstrom** (`ANcl` point, order `blizzard`, range 800, aare 400, CD 90, mana 175): a `Zones` zone (tag
+  `maelstrom`, 6 s, ticks every 0.5 s) with ward `n8E1` (copy of the Thunder Cloud ward, `Avul,Aloc,A2E6`); `A2E6` is an
+  `Aasl` copy, 1 level, Slo1 -0.30 move, Slo2 0, r 400, buff `B8E1`. Each tick zaps one random enemy inside (`GetRandomInt`)
+  for `45 + 0.4 x INT` / `50 + 0.45` / `55 + 0.5` elemental (read at the cast) and adds 1 Static; 12 zaps in all. The end
+  strips `B8E1` from enemies within r + 200. One Maelstrom per Seer (`Seer.maelstromOf`).
+- **Rider A2R4 Whirlwind** (`ANcl` no target, order `roar`, aare 300, ahdu 5 / 6 / 7 s, CD 90 / 80 / 70, mana 120; not
+  Bladestorm `AOww`, which makes the hero magic immune, `libs.md`): a Cyclone target effect on the Rider and a 0.5 s timer:
+  `ahdu x 2` pulses of `50 + 0.45 x STR` / `56 + 0.5` / `62 + 0.55` physical on every enemy within 300; he moves and attacks
+  freely meanwhile; stops early on his death.
+- **Sorcerer A2S5 Meteor** (`ANcl` point, order `blizzard`, range 900, aare 350, CD 90 / 80 / 70, mana 200): sets Fire at
+  the cast; a ring of red effects (`BossFx.STYLES.red`, `BossGeo.ringPoints`) and the Infernal birth model mark the spot
+  for 1.5 s; then enemies inside take `450 + 3.6 x INT` / `510 + 3.7` / `570 + 3.8` elemental and a 1.5 s stun (`DummyCast`
+  of `A2S7`, `ACtb` copy of `A2S6` with 1.5 s), and a `Zones` zone (tag `meteor_fire`, 4 s, 1 s ticks) burns enemies inside
+  for 25 % of the impact over the 4 ticks. Only who stands in the circle when it lands is hit.
+- **Herald A2H6 Final Crescendo** (`Absk`, order `berserk`, bsk1-3 0, buff `B8H1` as the visual, 10 / 12 / 14 s timed in
+  Lua, CD 90 / 80 / 70, mana 120): War Song x 3 = War Song, the Crescendo copy `A2H5` kept for the whole time (Crescendo
+  now tracks its end, so a 4 s Crescendo inside the finale never cuts it short) and a third hidden copy `A2H7` (`AOae`
+  copy of `A2H5`, buff `B8H2`), both at the War Song level; every attack of the Herald crits (x `1.6 + 0.003 x AGI`, red
+  number); Rallying Verse runs once at its level at the start (the Herald is rallied too). `Herald.finaleLeft`.
+- **Sniper A2N5 Deadeye** (`ANcl` unit, order `thunderbolt`, range 1800, follow-through Ncl1 1.5 s, Ncl5 0, CD 60 / 50 / 40,
+  mana 100): a red `SPLK` lightning (`SetLightningColor`) follows Sniper and target every 0.05 s; on `SPELL_ENDCAST` after
+  at least 1.35 s (the Prophet's rule) with both alive, the target takes `500 + 4 x AGI` / `575 + 4.1` / `650 + 4.2`
+  **elemental**, which ignores armor (`libs.md`); a move order breaks the aim and nothing fires. `Sniper.aimOf`.
+- **Damned A2M4 Requiem** (`ANcl` no target, order `roar`, CD 90 / 80 / 70, mana 175): enemies within 600 get mark `requiem`
+  (8 s, damage taken x 1.20 / 1.25 / 1.30, stacks with Wail) and a `DummyCast` of `A2M5` (`ACsw` copy of `A2N4`, 30 % move
+  slow, 8 s, buff `B8M1`); non-hero, non-boss ones flee 2 s with the Wail fear code.
 
 #### How to add a tier-2 ultimate
 1. Ability (ops file under `tools/objops/`, `objedit apply`): 3 levels; `areq` `R2U0`; button `abpx` 2, `abpy` 1, `ahky`

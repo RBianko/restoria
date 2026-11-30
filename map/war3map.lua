@@ -12495,9 +12495,9 @@ do
 	-- ult is saved after the skills, so a row with an ult never gets a fifth regular skill.
 	local TIER2_PROFESSIONS = {
 		{id = "rider", tier = 2, from = {"H00B"}, to = "H00N", mentor = "h2M1", minLevel = 40,
-			skills = {"A013", "A2R1", "A2R2", "A2R3"}},
+			skills = {"A013", "A2R1", "A2R2", "A2R3"}, ult = "A2R4"},
 		{id = "sorcerer", tier = 2, from = {"H00H"}, to = "H00U", mentor = "h2M2", minLevel = 40,
-			skills = {"A2S1", "A2S2", "A2S3", "A2S4"}, inherits = {A2S1 = "A01M"}},
+			skills = {"A2S1", "A2S2", "A2S3", "A2S4"}, inherits = {A2S1 = "A01M"}, ult = "A2S5"},
 		{id = "prophet", tier = 2, from = {"H00E"}, to = "H00V", mentor = "h2M3", minLevel = 40,
 			skills = {"A016", "A2P1", "A2P2", "A2P3"}},
 		{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h2M4", minLevel = 40,
@@ -12507,21 +12507,21 @@ do
 		{id = "paladin", tier = 2, from = {"H00A"}, to = "H00P", mentor = "h2M6", minLevel = 40,
 			skills = {"A00Q", "A2L1", "A2L2", "A2L3"}},
 		{id = "overlord", tier = 2, from = {"H00J"}, to = "H003", mentor = "h2M7", minLevel = 40,
-			skills = {"A01I", "A2O1", "A2O2", "A2O3"}},
+			skills = {"A01I", "A2O1", "A2O2", "A2O3"}, ult = "A2O4"},
 		{id = "warcrafter", tier = 2, from = {"H00F"}, to = "H2W0", mentor = "h2M8", minLevel = 40,
-			skills = {"A01R", "A2W1", "A2W2", "A2W3"}},
+			skills = {"A01R", "A2W1", "A2W2", "A2W3"}, ult = "A2W6"},
 		{id = "seer", tier = 2, from = {"H00F"}, to = "H00S", mentor = "h2M9", minLevel = 40,
-			skills = {"A2E1", "A2E2", "A2E3", "A2E4"}, inherits = {A2E1 = "A00T"}},
+			skills = {"A2E1", "A2E2", "A2E3", "A2E4"}, inherits = {A2E1 = "A00T"}, ult = "A2E5"},
 		{id = "soul_warden", tier = 2, from = {"H00D"}, to = "H00X", mentor = "h2MA", minLevel = 40,
 			skills = {"A2U4", "A2U1", "A2U2", "A2U3"}, inherits = {A2U4 = "A01B"}, ult = "A2U5"},
 		{id = "keeper", tier = 2, from = {"H00G"}, to = "H00T", mentor = "h2MB", minLevel = 40,
 			skills = {"A2K1", "A2K2", "A2K3", "A2K4"}, inherits = {A2K1 = "A00R"}},
 		{id = "herald", tier = 2, from = {"H00C"}, to = "H00Q", mentor = "h2MC", minLevel = 40,
-			skills = {"A2H1", "A2H2", "A2H3", "A2H4"}, inherits = {A2H1 = "A05T"}},
+			skills = {"A2H1", "A2H2", "A2H3", "A2H4"}, inherits = {A2H1 = "A05T"}, ult = "A2H6"},
 		{id = "sniper", tier = 2, from = {"H00I"}, to = "H00W", mentor = "h2MD", minLevel = 40,
-			skills = {"A01L", "A2N1", "A2N2", "A2N3"}},
+			skills = {"A01L", "A2N1", "A2N2", "A2N3"}, ult = "A2N5"},
 		{id = "damned", tier = 2, from = {"H00L"}, to = "H023", mentor = "h2ME", minLevel = 40,
-			skills = {"A019", "A2M1", "A2M2", "A2M3"}},
+			skills = {"A019", "A2M1", "A2M2", "A2M3"}, ult = "A2M4"},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -13742,6 +13742,12 @@ do
 		{code = "A2N3", tier = 2, kind = "damage", shape = "hawk", stat = "AGI", damage = "physical", flat = {15, 17, 19, 21, 23}, k = {0.25, 0.27, 0.29, 0.31, 0.33}},
 		{code = "A2M1", tier = 2, kind = "damage", shape = "brand", stat = "INT", flat = 50, k = {0.45, 0.50, 0.55, 0.60, 0.65}},
 		{code = "A2M2", tier = 2, kind = "damage", shape = "spirit_drain", stat = "INT", flat = 275, k = 2.30},
+		-- Ultimates have 3 levels; levels 4-5 repeat level 3 only to keep the row shape.
+		{code = "A2O4", tier = 2, kind = "damage", shape = "plague", stat = "INT", flat = {400, 460, 520, 520, 520}, k = {3.0, 3.1, 3.2, 3.2, 3.2}},
+		{code = "A2E5", tier = 2, kind = "damage", shape = "maelstrom", stat = "INT", flat = {45, 50, 55, 55, 55}, k = {0.40, 0.45, 0.50, 0.50, 0.50}},
+		{code = "A2R4", tier = 2, kind = "damage", shape = "whirlwind", stat = "STR", damage = "physical", flat = {50, 56, 62, 62, 62}, k = {0.45, 0.50, 0.55, 0.55, 0.55}},
+		{code = "A2S5", tier = 2, kind = "damage", shape = "meteor", stat = "INT", flat = {450, 510, 570, 570, 570}, k = {3.6, 3.7, 3.8, 3.8, 3.8}},
+		{code = "A2N5", tier = 2, kind = "damage", shape = "deadeye", stat = "AGI", flat = {500, 575, 650, 650, 650}, k = {4.0, 4.1, 4.2, 4.2, 4.2}},
 	}
 
 	-- S is the higher of STR and AGI (Soul Warden).
@@ -14238,14 +14244,17 @@ end
 Rider = {
 	MAX_STACKS = 5,
 	WINDOW = 3.00,
+	WHIRL_STEP = 0.50,
 }
 
 do
 	local MOMENTUM = FourCC("A2R1")
 	local CLEAVE = FourCC("A2R3")
 	local cleaveFactor = nil
+	local WHIRL_EFFECT = "Abilities\\Spells\\NightElf\\Cyclone\\CycloneTarget.mdl"
 	local CRUSH_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
 	local states = {}
+	local whirls = {}
 
 	-- The attack that finds the stacks full is the Crushing Blow; it resets them instead of adding one.
 	function Rider.step(state, now)
@@ -14337,7 +14346,52 @@ do
 		end
 	end
 
+	function Rider.whirlPulses(duration)
+		return math.floor(duration / Rider.WHIRL_STEP + 0.5)
+	end
+
+	function Rider.whirling(unit)
+		return whirls[unit] ~= nil
+	end
+
+	-- No stock spin (Bladestorm makes the hero spell immune): an effect shows it, the pulses are the damage.
+	local function whirlwind(caster, _, level)
+		local row = SkillScaling.row("A2R4")
+		local ability = BlzGetUnitAbility(caster, row.id)
+		local radius = BlzGetAbilityRealLevelField(ability, ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		local pulses = Rider.whirlPulses(BlzGetAbilityRealLevelField(ability, ABILITY_RLF_DURATION_HERO, level - 1))
+		local old = whirls[caster]
+		if old ~= nil then
+			PauseTimer(old.timer)
+			DestroyTimer(old.timer)
+			DestroyEffect(old.effect)
+		end
+		local t = CreateTimer()
+		local whirl = {timer = t, effect = AddSpecialEffectTarget(WHIRL_EFFECT, caster, "origin")}
+		whirls[caster] = whirl
+		local done = 0
+		TimerStart(t, Rider.WHIRL_STEP, true, function()
+			done = done + 1
+			if UnitAlive(caster) then
+				local amount = SkillScaling.amount(caster, row, level)
+				local list = Targets.near(GetUnitX(caster), GetUnitY(caster), radius, Targets.enemiesOf(caster))
+				for i = 1, #list do
+					Damage.deal(caster, list[i].unit, amount, Damage.PHYSICAL)
+				end
+			end
+			if done >= pulses or not UnitAlive(caster) then
+				PauseTimer(t)
+				DestroyTimer(t)
+				DestroyEffect(whirl.effect)
+				if whirls[caster] == whirl then
+					whirls[caster] = nil
+				end
+			end
+		end)
+	end
+
 	Spells.register("A2R2", trample)
+	Spells.register("A2R4", whirlwind)
 	Damage.onAfter(onDamage)
 
 	function Rider.init()
@@ -14360,13 +14414,20 @@ Sorcerer = {
 	CHILL_TIME = 3.00,
 	MAX_ALLIES = 4,
 	AURA_RANGE = 900.00,
+	METEOR_DELAY = 1.50,
+	METEOR_BURN = 0.25,
+	METEOR_BURN_TIME = 4.00,
+	METEOR_BURN_TICKS = 4,
 }
 
 do
 	local ARCANE_AURA = FourCC("A2S4")
 	local BURST_STUN = "A2S6"
 	local FLAME_EFFECT = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl"
-	local AURA_POWER = {0.03, 0.04, 0.05, 0.06, 0.07}
+	local METEOR_STUN = "A2S7"
+	local METEOR_EFFECT = "Units\\Demon\\Infernal\\InfernalBirth.mdl"
+	local GROUND_FIRE = "Environment\\LargeBuildingFire\\LargeBuildingFire1.mdl"
+	local AURA_POWER ={0.03, 0.04, 0.05, 0.06, 0.07}
 	local attunement = {}
 
 	-- Thermal Shock: fire on a chilled enemy or frost on a burning one.
@@ -14509,7 +14570,68 @@ do
 		return count
 	end
 
+	local function telegraph(x, y, radius)
+		local style = BossFx.STYLES.red
+		local points = BossGeo.ringPoints(x, y, radius, BossFx.RING_SPACING)
+		local list = {}
+		for i = 1, #points do
+			list[i] = AddSpecialEffect(style.model, points[i].x, points[i].y)
+			BlzSetSpecialEffectScale(list[i], style.scale)
+		end
+		return list
+	end
+
+	-- Missile models explode on death; hidden first, the ring just vanishes.
+	local function clearTelegraph(list)
+		for i = 1, #list do
+			BlzSetSpecialEffectAlpha(list[i], 0)
+			DestroyEffect(list[i])
+		end
+	end
+
+	-- Only enemies inside the circle when it lands are hit.
+	local function meteor(caster, _, level, x, y)
+		local row = SkillScaling.row("A2S5")
+		attunement[caster] = Sorcerer.FIRE
+		local radius = areaOf(caster, row.id, level)
+		local ring = telegraph(x, y, radius)
+		local falling = AddSpecialEffect(METEOR_EFFECT, x, y)
+		local t = CreateTimer()
+		TimerStart(t, Sorcerer.METEOR_DELAY, false, function()
+			DestroyTimer(t)
+			clearTelegraph(ring)
+			DestroyEffect(falling)
+			if GetUnitTypeId(caster) == 0 then
+				return
+			end
+			local impact = SkillScaling.amount(caster, row, level)
+			local list = Targets.near(x, y, radius, Targets.enemiesOf(caster))
+			for i = 1, #list do
+				local u = list[i].unit
+				Damage.deal(caster, u, impact, Damage.ELEMENTAL)
+				if UnitAlive(u) then
+					DummyCast.target(caster, METEOR_STUN, 1, "creepthunderbolt", u)
+				end
+			end
+			local perTick = impact * Sorcerer.METEOR_BURN / Sorcerer.METEOR_BURN_TICKS
+			Zones.start({
+				owner = caster, x = x, y = y, radius = radius, duration = Sorcerer.METEOR_BURN_TIME,
+				interval = Sorcerer.METEOR_BURN_TIME / Sorcerer.METEOR_BURN_TICKS, tag = "meteor_fire", effect = GROUND_FIRE,
+				onTick = function(zone)
+					if GetUnitTypeId(caster) == 0 then
+						return
+					end
+					local inside = Zones.units(zone, Targets.enemiesOf(caster))
+					for i = 1, #inside do
+						Damage.deal(caster, inside[i].unit, perTick, Damage.ELEMENTAL)
+					end
+				end,
+			})
+		end)
+	end
+
 	Spells.register("A2S1", flamestrike)
+	Spells.register("A2S5", meteor)
 	Spells.register("A2S2", elementalBurst)
 	Spells.register("A2S3", frostNova)
 
@@ -15367,6 +15489,10 @@ Overlord = {
 	HEX_STEP = 1.00,
 	HEX_JUMP = 450.00,
 	RADIANCE_STEP = 1.00,
+	PLAGUE_TIME = 10.00,
+	PLAGUE_TICKS = 10,
+	PLAGUE_RANGE = 500.00,
+	PLAGUE_HEAL = 0.05,
 }
 
 do
@@ -15374,6 +15500,9 @@ do
 	local RADIANCE_RANGE = {300, 325, 350, 375, 400}
 	local JUMP_EFFECT = "Abilities\\Spells\\Undead\\AnimateDead\\AnimateDeadTarget.mdl"
 	local RADIANCE_EFFECT = "Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl"
+	local PLAGUE_EFFECT = "Abilities\\Spells\\Undead\\DeathandDecay\\DeathandDecayTarget.mdl"
+	local PLAGUE_TARGET_EFFECT = "Abilities\\Spells\\Undead\\PlagueCloud\\PlagueCloudtarget.mdl"
+	local PLAGUE = "plague"
 	local hexes = {}
 
 	function Overlord.radianceRange(level)
@@ -15453,8 +15582,50 @@ do
 		end)
 	end
 
+	-- The mark outlives the last tick, so a kill by the last tick still heals.
+	local function plagueNova(caster, _, level)
+		local perTick = SkillScaling.amount(caster, SkillScaling.row("A2O4"), level) / Overlord.PLAGUE_TICKS
+		local x, y = GetUnitX(caster), GetUnitY(caster)
+		DestroyEffect(AddSpecialEffect(PLAGUE_EFFECT, x, y))
+		local list = Targets.near(x, y, Overlord.PLAGUE_RANGE, Targets.enemiesOf(caster))
+		if #list == 0 then
+			return
+		end
+		local victims = {}
+		for i = 1, #list do
+			local u = list[i].unit
+			SkillMarks.add(u, PLAGUE, {owner = caster, max = 1, duration = Overlord.PLAGUE_TIME + 0.50})
+			victims[i] = {unit = u, effect = AddSpecialEffectTarget(PLAGUE_TARGET_EFFECT, u, "overhead")}
+		end
+		local t = CreateTimer()
+		local tick = 0
+		TimerStart(t, Overlord.PLAGUE_TIME / Overlord.PLAGUE_TICKS, true, function()
+			tick = tick + 1
+			local gone = GetUnitTypeId(caster) == 0
+			for i = 1, #victims do
+				if not gone and UnitAlive(victims[i].unit) then
+					Damage.deal(caster, victims[i].unit, perTick, Damage.ELEMENTAL)
+				end
+			end
+			if gone or tick >= Overlord.PLAGUE_TICKS then
+				for i = 1, #victims do
+					DestroyEffect(victims[i].effect)
+				end
+				PauseTimer(t)
+				DestroyTimer(t)
+			end
+		end)
+	end
+
 	-- The hex moves with its remaining ticks to the nearest enemy that does not carry this Overlord's hex yet.
 	local function onDeath(dying)
+		local plague = SkillMarks.get(dying, PLAGUE)
+		if plague ~= nil then
+			SkillMarks.remove(dying, PLAGUE, plague.owner)
+			if UnitAlive(plague.owner) then
+				Heal.apply(plague.owner, plague.owner, BlzGetUnitMaxHP(plague.owner) * Overlord.PLAGUE_HEAL)
+			end
+		end
 		local moving = {}
 		for i = 1, #hexes do
 			if hexes[i].target == dying then
@@ -15487,6 +15658,7 @@ do
 
 	Spells.register("A2O1", soulSiphon)
 	Spells.register("A2O2", hexOfDecay)
+	Spells.register("A2O4", plagueNova)
 	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
 
 	function Overlord.init()
@@ -15511,6 +15683,8 @@ Warcrafter = {
 	CLOUD_HEIGHT = 350.00,
 	LINK_RANGE = 600.00,
 	LINK_MAX = 5,
+	DRUMS_RANGE = 900.00,
+	DRUMS_TIME = 12.00,
 }
 
 do
@@ -15521,6 +15695,9 @@ do
 	local LINK_TIME = {6.00, 8.00, 10.00, 12.00, 14.00}
 	local LINK_REDUCTION = {0.00, 0.10, 0.12, 0.14, 0.16}
 	local ZAP_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local DRUMS_DUMMY = "A2W7"
+	local DRUMS = "war_drums"
+	local DRUMS_DAMAGE = {0.10, 0.12, 0.14}
 	local LINK_EFFECT = "Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkTarget.mdl"
 	local links = {}
 
@@ -15693,7 +15870,34 @@ do
 		event.amount = kept
 	end
 
+	function Warcrafter.drumsDamage(level)
+		return DRUMS_DAMAGE[level]
+	end
+
+	local function warDrums(caster, _, level)
+		local list = Targets.near(GetUnitX(caster), GetUnitY(caster), Warcrafter.DRUMS_RANGE, Targets.alliesOf(caster))
+		for i = 1, #list do
+			local u = list[i].unit
+			DummyCast.target(caster, DRUMS_DUMMY, level, "bloodlust", u)
+			local mark = SkillMarks.add(u, DRUMS, {owner = caster, max = 1, duration = Warcrafter.DRUMS_TIME})
+			mark.data.bonus = DRUMS_DAMAGE[level]
+		end
+	end
+
+	local function onBeforeDrums(event)
+		local source = event.source
+		if source == nil or event.amount <= 0 then
+			return
+		end
+		local mark = SkillMarks.get(source, DRUMS)
+		if mark ~= nil then
+			event.amount = event.amount * (1.00 + mark.data.bonus)
+		end
+	end
+
 	Spells.register("A2W1", warBanner)
+	Spells.register("A2W6", warDrums)
+	Damage.onBefore(onBeforeDrums)
 	Spells.register("A2W2", thunderCloud)
 	Spells.register("A2W3", spiritLink)
 	Damage.onBefore(onBeforeBanner)
@@ -15720,14 +15924,19 @@ Seer = {
 	TOTEM_RANGE = 600.00,
 	ECHO_RANGE = 800.00,
 	ECHO = 0.50,
+	MAELSTROM_TIME = 6.00,
+	MAELSTROM_STEP = 0.50,
+	MAELSTROM_HEIGHT = 300.00,
 }
 
 do
 	local BOUNCES = {2, 3, 3, 4, 4}
 	local STATIC = "seer_static"
 	local HIT_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local MAELSTROM_BUFF = FourCC("B8E1")
 	local shields = {}
 	local totems = {}
+	local maelstroms = {}
 
 	function Seer.bounces(level)
 		return BOUNCES[level]
@@ -15914,7 +16123,53 @@ do
 		totems[caster] = zone
 	end
 
+	function Seer.maelstromOf(caster)
+		local zone = maelstroms[caster]
+		if zone == nil or zone.stopped then
+			return nil
+		end
+		return zone
+	end
+
+	-- The slow is the ward's aura, whose buff outlives the ward, so the end strips it.
+	local function maelstrom(caster, _, level, x, y)
+		local row = SkillScaling.row("A2E5")
+		local amount = SkillScaling.amount(caster, row, level)
+		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		local old = Seer.maelstromOf(caster)
+		if old ~= nil then
+			Zones.stop(old)
+		end
+		maelstroms[caster] = Zones.start({
+			owner = caster, x = x, y = y, radius = radius, duration = Seer.MAELSTROM_TIME, interval = Seer.MAELSTROM_STEP,
+			tag = "maelstrom", ward = "n8E1",
+			onTick = function(zone)
+				if GetUnitTypeId(caster) == 0 then
+					return
+				end
+				local list = Zones.units(zone, Targets.enemiesOf(caster))
+				if #list == 0 then
+					return
+				end
+				local pick = list[GetRandomInt(1, #list)].unit
+				bolt(zone.x, zone.y, Seer.MAELSTROM_HEIGHT, pick)
+				Damage.deal(caster, pick, amount, Damage.ELEMENTAL)
+				addStatic(pick, caster)
+			end,
+			onEnd = function(zone)
+				if maelstroms[caster] == zone then
+					maelstroms[caster] = nil
+				end
+				local list = Targets.near(zone.x, zone.y, zone.radius + 200.00, Targets.enemiesOf(caster))
+				for i = 1, #list do
+					UnitRemoveAbility(list[i].unit, MAELSTROM_BUFF)
+				end
+			end,
+		})
+	end
+
 	Spells.register("A2E1", chainLightning)
+	Spells.register("A2E5", maelstrom)
 	Spells.register("A2E2", earthsplitter)
 	Spells.register("A2E3", stormShield)
 	Spells.register("A2E4", stormTotem)
@@ -15924,6 +16179,7 @@ do
 			local u = GetIndexedUnit()
 			shields[u] = nil
 			totems[u] = nil
+			maelstroms[u] = nil
 		end)
 	end
 end
@@ -16634,6 +16890,9 @@ do
 	local WAR_SONG = FourCC("A2H2")
 	local PRECISION = FourCC("A2H3")
 	local CRESCENDO = FourCC("A2H5")
+	local RALLYING_VERSE = FourCC("A2H4")
+	local FINALE_AURA = FourCC("A2H7")
+	local FINALE_TIME = {10.00, 12.00, 14.00}
 	local WIND_WALK_BUFF = FourCC("BOwk")
 	local EXPOSED = "exposed"
 	local RALLIED = "rallied"
@@ -16644,6 +16903,7 @@ do
 	local RALLY_EFFECT = "Abilities\\Spells\\Other\\GeneralAuraTarget\\GeneralAuraTarget.mdl"
 	local pending = {}
 	local crescendos = {}
+	local finales = {}
 
 	function Herald.critMultiplier(agi)
 		return Herald.CRIT_BASE + Herald.CRIT_AGI * agi
@@ -16696,20 +16956,22 @@ do
 	end
 
 	-- A second, hidden copy of the aura with its own buff doubles War Song; only a copy added here is removed.
-	local function crescendo(herald)
+	local function crescendo(herald, duration)
 		local level = GetUnitAbilityLevel(herald, WAR_SONG)
 		if level == 0 then
 			return
 		end
+		local now = Clock.now()
 		local c = crescendos[herald]
 		if c == nil then
-			c = {timer = CreateTimer(), added = UnitAddAbility(herald, CRESCENDO)}
+			c = {timer = CreateTimer(), added = UnitAddAbility(herald, CRESCENDO), ends = now}
 			crescendos[herald] = c
 		end
 		if c.added then
 			SetUnitAbilityLevel(herald, CRESCENDO, level)
 		end
-		TimerStart(c.timer, Herald.CRESCENDO_TIME, false, function()
+		c.ends = math.max(c.ends, now + duration)
+		TimerStart(c.timer, c.ends - now, false, function()
 			endCrescendo(herald)
 		end)
 	end
@@ -16739,8 +17001,9 @@ do
 		local exposed = SkillMarks.get(target, EXPOSED)
 		local byAlly = exposed ~= nil and not bySource and IsUnitAlly(source, GetOwningPlayer(exposed.owner))
 		local level = GetUnitAbilityLevel(source, PRECISION)
-		local crit = level > 0 and GetRandomReal(0.00, 1.00) < CRIT_CHANCE[level]
-		local isHerald = bySource or level > 0
+		local finale = finales[source] ~= nil
+		local crit = finale or (level > 0 and GetRandomReal(0.00, 1.00) < CRIT_CHANCE[level])
+		local isHerald = bySource or level > 0 or finale
 		local factor = Herald.attackFactor(bySource, byAlly, crit, isHerald and Herald.critMultiplier(GetHeroAgi(source, true)) or 1.00)
 		if factor ~= 1.00 then
 			event.amount = event.amount * factor
@@ -16765,7 +17028,7 @@ do
 		if UnitAlive(target) then
 			SkillMarks.add(target, EXPOSED, {owner = herald, max = 1, duration = Herald.EXPOSE_TIME})
 		end
-		crescendo(herald)
+		crescendo(herald, Herald.CRESCENDO_TIME)
 	end
 
 	local function rallyingVerse(caster, _, level)
@@ -16779,7 +17042,45 @@ do
 		end
 	end
 
+	function Herald.finaleLeft(unit)
+		local f = finales[unit]
+		return f ~= nil and math.max(0.00, f.ends - Clock.now()) or 0.00
+	end
+
+	local function endFinale(unit)
+		local f = finales[unit]
+		if f == nil then
+			return
+		end
+		finales[unit] = nil
+		DestroyTimer(f.timer)
+		if f.added and GetUnitTypeId(unit) ~= 0 then
+			UnitRemoveAbility(unit, FINALE_AURA)
+		end
+	end
+
+	-- War Song x 3 = its own aura, the Crescendo copy kept up for the whole finale, and a third copy.
+	local function finalCrescendo(herald, _, level)
+		local duration = FINALE_TIME[level]
+		endFinale(herald)
+		local song = GetUnitAbilityLevel(herald, WAR_SONG)
+		local f = {timer = CreateTimer(), ends = Clock.now() + duration, added = song > 0 and UnitAddAbility(herald, FINALE_AURA)}
+		if f.added then
+			SetUnitAbilityLevel(herald, FINALE_AURA, song)
+		end
+		finales[herald] = f
+		TimerStart(f.timer, duration, false, function()
+			endFinale(herald)
+		end)
+		crescendo(herald, duration)
+		local verse = GetUnitAbilityLevel(herald, RALLYING_VERSE)
+		if verse > 0 then
+			rallyingVerse(herald, nil, verse)
+		end
+	end
+
 	Spells.register("A2H4", rallyingVerse)
+	Spells.register("A2H6", finalCrescendo)
 	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)
 	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
@@ -16789,6 +17090,7 @@ do
 			local unit = GetIndexedUnit()
 			pending[unit] = nil
 			endCrescendo(unit)
+			endFinale(unit)
 		end)
 	end
 end
@@ -16803,6 +17105,8 @@ Sniper = {
 	HAWK_STEP = 0.50,
 	HAWK_LEASH = 500.00,
 	SHRED_TIME = 6.00,
+	AIM_TIME = 1.50,
+	AIM_SLACK = 0.15,
 }
 
 do
@@ -16812,6 +17116,10 @@ do
 	local SHRED_MAX = {3, 4, 5, 6, 7}
 	local EMPOWER_EFFECT = "Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl"
 	local SHOT_EFFECT = "Abilities\\Weapons\\MoonPriestessMissile\\MoonPriestessMissile.mdl"
+	local DEADEYE = FourCC("A2N5")
+	local AIM_LINE = "SPLK"
+	local DEADEYE_EFFECT = "Abilities\\Weapons\\Mortar\\MortarMissile.mdl"
+	local aims = {}
 	local empowered = {}
 	local hawks = {}
 	local hawkList = {}
@@ -16982,7 +17290,58 @@ do
 		steer()
 	end
 
+	function Sniper.aimed(started, ended)
+		return ended - started >= Sniper.AIM_TIME - Sniper.AIM_SLACK
+	end
+
+	function Sniper.aimOf(caster)
+		return aims[caster]
+	end
+
+	local function stopAim(caster)
+		local aim = aims[caster]
+		if aim == nil then
+			return
+		end
+		aims[caster] = nil
+		PauseTimer(aim.timer)
+		DestroyTimer(aim.timer)
+		DestroyLightning(aim.line)
+	end
+
+	local function deadeye(caster, target, level)
+		stopAim(caster)
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local line = AddLightningEx(AIM_LINE, true, GetUnitX(caster), GetUnitY(caster), BlzGetUnitZ(caster) + 60.00,
+			GetUnitX(target), GetUnitY(target), BlzGetUnitZ(target) + 60.00)
+		SetLightningColor(line, 1.00, 0.10, 0.10, 1.00)
+		local aim = {target = target, level = level, started = Clock.now(), line = line, timer = CreateTimer()}
+		aims[caster] = aim
+		TimerStart(aim.timer, 0.05, true, function()
+			MoveLightningEx(line, true, GetUnitX(caster), GetUnitY(caster), BlzGetUnitZ(caster) + 60.00,
+				GetUnitX(target), GetUnitY(target), BlzGetUnitZ(target) + 60.00)
+		end)
+	end
+
+	-- The channel's end-cast time tells a finished aim from a broken one; only a full aim fires.
+	local function onEndCast(caster)
+		if GetSpellAbilityId() ~= DEADEYE then
+			return
+		end
+		local aim = aims[caster]
+		stopAim(caster)
+		if aim == nil or not UnitAlive(caster) or not UnitAlive(aim.target) or not Sniper.aimed(aim.started, Clock.now()) then
+			return
+		end
+		DestroyEffect(AddSpecialEffectTarget(DEADEYE_EFFECT, aim.target, "chest"))
+		Damage.deal(caster, aim.target, SkillScaling.amount(caster, SkillScaling.row("A2N5"), aim.level), Damage.ELEMENTAL)
+	end
+
 	Spells.register("A2N1", piercingShot)
+	Spells.register("A2N5", deadeye)
+	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_ENDCAST, onEndCast)
 	Spells.register("A2N2", fallBack)
 	Spells.register("A2N3", hawkCompanion)
 	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)
@@ -16994,6 +17353,7 @@ do
 			local unit = GetIndexedUnit()
 			empowered[unit] = nil
 			lastTarget[unit] = nil
+			stopAim(unit)
 			if hawks[unit] ~= nil then
 				dismiss(unit)
 			end
@@ -17010,6 +17370,9 @@ Damned = {
 	WAIL_TIME = 5.00,
 	FEAR_STEP = 0.20,
 	FEAR_RUN = 300.00,
+	REQUIEM_RANGE = 600.00,
+	REQUIEM_TIME = 8.00,
+	REQUIEM_FEAR = 2.00,
 }
 
 do
@@ -17018,6 +17381,10 @@ do
 	local BRAND_HEROES = {4, 5, 6, 7, 7}
 	local FEAR = {1.50, 1.75, 2.00, 2.25, 2.50}
 	local WAIL_BONUS = {0.12, 0.15, 0.18, 0.21, 0.24}
+	local REQUIEM = "requiem"
+	local REQUIEM_SLOW = "A2M5"
+	local REQUIEM_BONUS = {0.20, 0.25, 0.30}
+	local REQUIEM_EFFECT = "Abilities\\Spells\\Undead\\DeathandDecay\\DeathandDecayTarget.mdl"
 	local BRAND_EFFECT = "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl"
 	local BRAND_HIT_EFFECT = "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
 	local WAIL_EFFECT = "Abilities\\Spells\\Undead\\HowlOfTerror\\HowlCaster.mdl"
@@ -17194,6 +17561,25 @@ do
 		end
 	end
 
+	function Damned.requiem(level)
+		return REQUIEM_BONUS[level]
+	end
+
+	local function requiem(caster, _, level)
+		local x, y = GetUnitX(caster), GetUnitY(caster)
+		DestroyEffect(AddSpecialEffect(REQUIEM_EFFECT, x, y))
+		local list = Targets.near(x, y, Damned.REQUIEM_RANGE, Targets.enemiesOf(caster))
+		for i = 1, #list do
+			local u = list[i].unit
+			local mark = SkillMarks.add(u, REQUIEM, {owner = caster, max = 1, duration = Damned.REQUIEM_TIME})
+			mark.data.bonus = math.max(mark.data.bonus or 0.00, REQUIEM_BONUS[level])
+			DummyCast.target(caster, REQUIEM_SLOW, 1, "slow", u)
+			if not IsUnitType(u, UNIT_TYPE_HERO) and not Boss.isBoss(u) then
+				fear(u, x, y, Damned.REQUIEM_FEAR)
+			end
+		end
+	end
+
 	local function onBeforeDamage(event)
 		local source, target = event.source, event.target
 		if source ~= nil and event.isAttack and Damned.feared(source) then
@@ -17207,11 +17593,16 @@ do
 		if mark ~= nil then
 			event.amount = event.amount * (1.00 + mark.data.bonus)
 		end
+		local doomed = SkillMarks.get(target, REQUIEM)
+		if doomed ~= nil then
+			event.amount = event.amount * (1.00 + doomed.data.bonus)
+		end
 	end
 
 	Spells.register("A2M1", doomBrand)
 	Spells.register("A2M2", drainSpirit)
 	Spells.register("A2M3", wail)
+	Spells.register("A2M4", requiem)
 	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
 

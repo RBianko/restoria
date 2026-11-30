@@ -9,6 +9,8 @@ Sniper = {
 	HAWK_STEP = 0.50,
 	HAWK_LEASH = 500.00,
 	SHRED_TIME = 6.00,
+	AIM_TIME = 1.50,
+	AIM_SLACK = 0.15,
 }
 
 do
@@ -18,6 +20,10 @@ do
 	local SHRED_MAX = {3, 4, 5, 6, 7}
 	local EMPOWER_EFFECT = "Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl"
 	local SHOT_EFFECT = "Abilities\\Weapons\\MoonPriestessMissile\\MoonPriestessMissile.mdl"
+	local DEADEYE = FourCC("A2N5")
+	local AIM_LINE = "SPLK"
+	local DEADEYE_EFFECT = "Abilities\\Weapons\\Mortar\\MortarMissile.mdl"
+	local aims = {}
 	local empowered = {}
 	local hawks = {}
 	local hawkList = {}
@@ -188,7 +194,58 @@ do
 		steer()
 	end
 
+	function Sniper.aimed(started, ended)
+		return ended - started >= Sniper.AIM_TIME - Sniper.AIM_SLACK
+	end
+
+	function Sniper.aimOf(caster)
+		return aims[caster]
+	end
+
+	local function stopAim(caster)
+		local aim = aims[caster]
+		if aim == nil then
+			return
+		end
+		aims[caster] = nil
+		PauseTimer(aim.timer)
+		DestroyTimer(aim.timer)
+		DestroyLightning(aim.line)
+	end
+
+	local function deadeye(caster, target, level)
+		stopAim(caster)
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local line = AddLightningEx(AIM_LINE, true, GetUnitX(caster), GetUnitY(caster), BlzGetUnitZ(caster) + 60.00,
+			GetUnitX(target), GetUnitY(target), BlzGetUnitZ(target) + 60.00)
+		SetLightningColor(line, 1.00, 0.10, 0.10, 1.00)
+		local aim = {target = target, level = level, started = Clock.now(), line = line, timer = CreateTimer()}
+		aims[caster] = aim
+		TimerStart(aim.timer, 0.05, true, function()
+			MoveLightningEx(line, true, GetUnitX(caster), GetUnitY(caster), BlzGetUnitZ(caster) + 60.00,
+				GetUnitX(target), GetUnitY(target), BlzGetUnitZ(target) + 60.00)
+		end)
+	end
+
+	-- The channel's end-cast time tells a finished aim from a broken one; only a full aim fires.
+	local function onEndCast(caster)
+		if GetSpellAbilityId() ~= DEADEYE then
+			return
+		end
+		local aim = aims[caster]
+		stopAim(caster)
+		if aim == nil or not UnitAlive(caster) or not UnitAlive(aim.target) or not Sniper.aimed(aim.started, Clock.now()) then
+			return
+		end
+		DestroyEffect(AddSpecialEffectTarget(DEADEYE_EFFECT, aim.target, "chest"))
+		Damage.deal(caster, aim.target, SkillScaling.amount(caster, SkillScaling.row("A2N5"), aim.level), Damage.ELEMENTAL)
+	end
+
 	Spells.register("A2N1", piercingShot)
+	Spells.register("A2N5", deadeye)
+	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_ENDCAST, onEndCast)
 	Spells.register("A2N2", fallBack)
 	Spells.register("A2N3", hawkCompanion)
 	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)
@@ -200,6 +257,7 @@ do
 			local unit = GetIndexedUnit()
 			empowered[unit] = nil
 			lastTarget[unit] = nil
+			stopAim(unit)
 			if hawks[unit] ~= nil then
 				dismiss(unit)
 			end

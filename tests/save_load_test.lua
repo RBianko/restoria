@@ -35,6 +35,7 @@ local MAX_LEVELS = {
 	A2O1 = 5, A2O2 = 5, A2O3 = 5, A2W1 = 5, A2W2 = 5, A2W3 = 5,
 	A2E1 = 5, A2E2 = 5, A2E3 = 5, A2E4 = 5,
 	A2U1 = 5, A2U2 = 5, A2U3 = 5, A2K1 = 5, A2K2 = 5, A2K3 = 5, A2K4 = 5, A2H1 = 5, A2H2 = 5, A2H3 = 5, A2H4 = 5, A2N1 = 5, A2N2 = 5, A2N3 = 5, A2M1 = 5, A2M2 = 5, A2M3 = 5,
+	A2R4 = 3, A2S5 = 3, A2O4 = 3, A2W6 = 3, A2E5 = 3, A2H6 = 3, A2N5 = 3, A2M4 = 3,
 }
 local units, items = {}, {}
 function CreateUnit(p, id, x, y) local u = handle("unit", {owner = p, type = id, level = 1, xp = 0, slots = {}, abilities = {}}); units[#units + 1] = u; return u end
@@ -327,15 +328,15 @@ expectFail("other player's v1 code", V1_BERSERK)
 -- Live tier-2 rows: hero numbers 16.. in HERO_TYPES order, every skill granted at 1.
 p.name = "Tester"
 local LIVE_TIER2 = {
-	{hero = "H00N", number = 16, skills = {"A013", "A2R1", "A2R2", "A2R3"}},
-	{hero = "H00U", number = 17, skills = {"A2S1", "A2S2", "A2S3", "A2S4"}},
+	{hero = "H00N", number = 16, skills = {"A013", "A2R1", "A2R2", "A2R3"}, ult = true},
+	{hero = "H00U", number = 17, skills = {"A2S1", "A2S2", "A2S3", "A2S4"}, ult = true},
 	{hero = "H00V", number = 18, skills = {"A016", "A2P1", "A2P2", "A2P3"}},
 	{hero = "H00M", number = 19, skills = {"A2D1", "A2D5", "A2D3", "A2D4"}, ult = true},
 	{hero = "H000", number = 20, skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, ult = true},
 	{hero = "H00P", number = 21, skills = {"A00Q", "A2L1", "A2L2", "A2L3"}},
-	{hero = "H003", number = 22, skills = {"A01I", "A2O1", "A2O2", "A2O3"}},
-	{hero = "H2W0", number = 23, skills = {"A01R", "A2W1", "A2W2", "A2W3"}},
-	{hero = "H00S", number = 24, skills = {"A2E1", "A2E2", "A2E3", "A2E4"}},
+	{hero = "H003", number = 22, skills = {"A01I", "A2O1", "A2O2", "A2O3"}, ult = true},
+	{hero = "H2W0", number = 23, skills = {"A01R", "A2W1", "A2W2", "A2W3"}, ult = true},
+	{hero = "H00S", number = 24, skills = {"A2E1", "A2E2", "A2E3", "A2E4"}, ult = true},
 }
 for _, t in ipairs(LIVE_TIER2) do
 	for _, c in ipairs(t.skills) do MAX_LEVELS[c] = MAX_LEVELS[c] or 5 end
@@ -353,9 +354,9 @@ end
 local BATCH_B = {
 	{hero = "H00X", skills = {"A2U4", "A2U1", "A2U2", "A2U3"}, ult = true},
 	{hero = "H00T", skills = {"A2K1", "A2K2", "A2K3", "A2K4"}},
-	{hero = "H00Q", skills = {"A2H1", "A2H2", "A2H3", "A2H4"}},
-	{hero = "H00W", skills = {"A01L", "A2N1", "A2N2", "A2N3"}},
-	{hero = "H023", skills = {"A019", "A2M1", "A2M2", "A2M3"}},
+	{hero = "H00Q", skills = {"A2H1", "A2H2", "A2H3", "A2H4"}, ult = true},
+	{hero = "H00W", skills = {"A01L", "A2N1", "A2N2", "A2N3"}, ult = true},
+	{hero = "H023", skills = {"A019", "A2M1", "A2M2", "A2M3"}, ult = true},
 }
 local batchNumbers = {}
 for i, t in ipairs(BATCH_B) do

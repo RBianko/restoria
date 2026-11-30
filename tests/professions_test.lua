@@ -96,20 +96,20 @@ dofile(root .. "/src/heroes/professions.lua")
 
 local list = Professions.list
 local TIER2 = {
-	{id = "rider", from = "H00B", to = "H00N", mentor = "h2M1", skills = "A013,A2R1,A2R2,A2R3", granted = "A013,A2R1,A2R2,A2R3", kept = "A013"},
-	{id = "sorcerer", from = "H00H", to = "H00U", mentor = "h2M2", skills = "A2S1,A2S2,A2S3,A2S4", granted = "A2S1,A2S2,A2S3,A2S4", upgrade = "A2S1<A01M"},
+	{id = "rider", from = "H00B", to = "H00N", mentor = "h2M1", skills = "A013,A2R1,A2R2,A2R3", granted = "A013,A2R1,A2R2,A2R3", kept = "A013", ult = "A2R4"},
+	{id = "sorcerer", from = "H00H", to = "H00U", mentor = "h2M2", skills = "A2S1,A2S2,A2S3,A2S4", granted = "A2S1,A2S2,A2S3,A2S4", upgrade = "A2S1<A01M", ult = "A2S5"},
 	{id = "prophet", from = "H00E", to = "H00V", mentor = "h2M3", skills = "A016,A2P1,A2P2,A2P3", granted = "A016,A2P1,A2P2,A2P3", kept = "A016"},
 	{id = "defender", from = "H00A", to = "H00M", mentor = "h2M4", skills = "A2D1,A2D5,A2D3,A2D4", granted = "A2D1,A2D5,A2D3,A2D4", upgrade = "A2D1<A008", ult = "A2D6"},
 	{id = "fallen", from = "H00A", to = "H000", mentor = "h2M5", skills = "A2F1,A2F2,A2F3,A2F4", granted = "A2F1,A2F2,A2F3,A2F4", upgrade = "A2F1<A009", ult = "A2F5"},
 	{id = "paladin", from = "H00A", to = "H00P", mentor = "h2M6", skills = "A00Q,A2L1,A2L2,A2L3", granted = "A00Q,A2L1,A2L2,A2L3", kept = "A00Q"},
-	{id = "overlord", from = "H00J", to = "H003", mentor = "h2M7", skills = "A01I,A2O1,A2O2,A2O3", granted = "A01I,A2O1,A2O2,A2O3", kept = "A01I"},
-	{id = "warcrafter", from = "H00F", to = "H2W0", mentor = "h2M8", skills = "A01R,A2W1,A2W2,A2W3", granted = "A01R,A2W1,A2W2,A2W3", kept = "A01R"},
-	{id = "seer", from = "H00F", to = "H00S", mentor = "h2M9", skills = "A2E1,A2E2,A2E3,A2E4", granted = "A2E1,A2E2,A2E3,A2E4", upgrade = "A2E1<A00T"},
+	{id = "overlord", from = "H00J", to = "H003", mentor = "h2M7", skills = "A01I,A2O1,A2O2,A2O3", granted = "A01I,A2O1,A2O2,A2O3", kept = "A01I", ult = "A2O4"},
+	{id = "warcrafter", from = "H00F", to = "H2W0", mentor = "h2M8", skills = "A01R,A2W1,A2W2,A2W3", granted = "A01R,A2W1,A2W2,A2W3", kept = "A01R", ult = "A2W6"},
+	{id = "seer", from = "H00F", to = "H00S", mentor = "h2M9", skills = "A2E1,A2E2,A2E3,A2E4", granted = "A2E1,A2E2,A2E3,A2E4", upgrade = "A2E1<A00T", ult = "A2E5"},
 	{id = "soul_warden", from = "H00D", to = "H00X", mentor = "h2MA", skills = "A2U4,A2U1,A2U2,A2U3", granted = "A2U4,A2U1,A2U2,A2U3", upgrade = "A2U4<A01B", ult = "A2U5"},
 	{id = "keeper", from = "H00G", to = "H00T", mentor = "h2MB", skills = "A2K1,A2K2,A2K3,A2K4", granted = "A2K1,A2K2,A2K3,A2K4", upgrade = "A2K1<A00R"},
-	{id = "herald", from = "H00C", to = "H00Q", mentor = "h2MC", skills = "A2H1,A2H2,A2H3,A2H4", granted = "A2H1,A2H2,A2H3,A2H4", upgrade = "A2H1<A05T"},
-	{id = "sniper", from = "H00I", to = "H00W", mentor = "h2MD", skills = "A01L,A2N1,A2N2,A2N3", granted = "A01L,A2N1,A2N2,A2N3", kept = "A01L"},
-	{id = "damned", from = "H00L", to = "H023", mentor = "h2ME", skills = "A019,A2M1,A2M2,A2M3", granted = "A019,A2M1,A2M2,A2M3", kept = "A019"},
+	{id = "herald", from = "H00C", to = "H00Q", mentor = "h2MC", skills = "A2H1,A2H2,A2H3,A2H4", granted = "A2H1,A2H2,A2H3,A2H4", upgrade = "A2H1<A05T", ult = "A2H6"},
+	{id = "sniper", from = "H00I", to = "H00W", mentor = "h2MD", skills = "A01L,A2N1,A2N2,A2N3", granted = "A01L,A2N1,A2N2,A2N3", kept = "A01L", ult = "A2N5"},
+	{id = "damned", from = "H00L", to = "H023", mentor = "h2ME", skills = "A019,A2M1,A2M2,A2M3", granted = "A019,A2M1,A2M2,A2M3", kept = "A019", ult = "A2M4"},
 }
 assert(#list == 11 + #TIER2, "eleven tier-1 professions plus the live tier-2 rows")
 for i = 1, #TIER2 do

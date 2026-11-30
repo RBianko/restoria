@@ -1,0 +1,3811 @@
+[
+ {
+  "op": "new",
+  "obj": "A2O4",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0"
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Plague Nova"
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNPlagueCloud.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "spell"
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 90.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 200,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Plague Nova [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Releases a plague on enemies within 500: |cffffcc00400 + 3 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 80.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 200,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Plague Nova [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Releases a plague on enemies within 500: |cffffcc00460 + 3.1 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 70.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 200,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Plague Nova [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2O4",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Releases a plague on enemies within 500: |cffffcc00520 + 3.2 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 70 sec.",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2W6",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0"
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "War Drums"
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNBloodLustOn.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "spell"
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Spells\\NightElf\\BattleRoar\\RoarCaster.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 90.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 150,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 900.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "War Drums [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Allies within 900 get |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed and deal |cffffcc00+10%|r damage for |cffffcc0012 sec.|r|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 90.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 150,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 900.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "War Drums [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Allies within 900 get |cffffcc00+30%|r attack speed, |cffffcc00+18%|r move speed and deal |cffffcc00+12%|r damage for |cffffcc0012 sec.|r|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 90.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 150,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 900.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "War Drums [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W6",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Allies within 900 get |cffffcc00+35%|r attack speed, |cffffcc00+21%|r move speed and deal |cffffcc00+14%|r damage for |cffffcc0012 sec.|r|n|cFF77BBFFCooldown|r: 90 sec.",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2W7",
+  "base": "ACbl"
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "War Drums (dummy)"
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "Blo1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.25,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "Blo2",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.15,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "Blo3",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 1500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B8W1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "Blo1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.3,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "Blo2",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.18,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "Blo3",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "adur",
+  "level": 2,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "ahdu",
+  "level": 2,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 1500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "abuf",
+  "level": 2,
+  "type": "string",
+  "value": "B8W1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "Blo1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.35,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "Blo2",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.21,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "Blo3",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "adur",
+  "level": 3,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "ahdu",
+  "level": 3,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 1500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2W7",
+  "field": "abuf",
+  "level": 3,
+  "type": "string",
+  "value": "B8W1",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2E5",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0"
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Maelstrom"
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNCyclone.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "spell"
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 90.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 175,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 2,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 3,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "blizzard",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 800.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Maelstrom [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0045 + 0.4 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 90.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 175,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 2,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 3,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "blizzard",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 800.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Maelstrom [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0050 + 0.45 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 90.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 175,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 2,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 3,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "blizzard",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 800.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Maelstrom [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2E5",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0055 + 0.5 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2E6",
+  "base": "Aasl",
+  "like": "A2W5"
+ },
+ {
+  "op": "set",
+  "obj": "A2E6",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2E6",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Maelstrom (slow)"
+ },
+ {
+  "op": "set",
+  "obj": "A2E6",
+  "field": "Slo1",
+  "level": 1,
+  "type": "unreal",
+  "value": -0.3
+ },
+ {
+  "op": "set",
+  "obj": "A2E6",
+  "field": "Slo2",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0
+ },
+ {
+  "op": "set",
+  "obj": "A2E6",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 400.0
+ },
+ {
+  "op": "set",
+  "obj": "A2E6",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B8E1"
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "Slo1",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "Slo2",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "aare",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "abuf",
+  "level": 2
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "Slo1",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "Slo2",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "aare",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "abuf",
+  "level": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "Slo1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "Slo2",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "aare",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "abuf",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "Slo1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "Slo2",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "aare",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2E6",
+  "field": "abuf",
+  "level": 5
+ },
+ {
+  "op": "new",
+  "obj": "A2R4",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0"
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Whirlwind"
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNWhirlwind.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 90.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 120,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 300.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 5.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 5.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Whirlwind [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Spins for |cffffcc005 sec.|r and can move and attack meanwhile: |cffffcc002|r times per second enemies within 300 take |cffffcc0050 + 0.45 x STR|r damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 80.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 120,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 300.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "adur",
+  "level": 2,
+  "type": "unreal",
+  "value": 6.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "ahdu",
+  "level": 2,
+  "type": "unreal",
+  "value": 6.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Whirlwind [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Spins for |cffffcc006 sec.|r and can move and attack meanwhile: |cffffcc002|r times per second enemies within 300 take |cffffcc0056 + 0.5 x STR|r damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 70.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 120,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 300.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "adur",
+  "level": 3,
+  "type": "unreal",
+  "value": 7.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "ahdu",
+  "level": 3,
+  "type": "unreal",
+  "value": 7.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Whirlwind [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Spins for |cffffcc007 sec.|r and can move and attack meanwhile: |cffffcc002|r times per second enemies within 300 take |cffffcc0062 + 0.55 x STR|r damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 70 sec.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "spell",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2R4",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "new",
+  "obj": "A2S5",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0"
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Meteor"
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNInfernal.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "spell"
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 90.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 200,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 2,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 3,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "blizzard",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 350.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 900.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Meteor [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00450 + 3.6 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 80.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 200,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 2,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 3,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "blizzard",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 350.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 900.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Meteor [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00510 + 3.7 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 70.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 200,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 2,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 3,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "blizzard",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 350.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 900.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Meteor [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2S5",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00570 + 3.8 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 70 sec.",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2S7",
+  "base": "ACtb",
+  "like": "A2S6"
+ },
+ {
+  "op": "set",
+  "obj": "A2S7",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Meteor stun (dummy)"
+ },
+ {
+  "op": "set",
+  "obj": "A2S7",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 1.5
+ },
+ {
+  "op": "set",
+  "obj": "A2S7",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 1.5
+ },
+ {
+  "op": "new",
+  "obj": "A2H6",
+  "base": "Absk"
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0"
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Final Crescendo"
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNCommand.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 90.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 120,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "bsk1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "bsk2",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "bsk3",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B8H1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Final Crescendo [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "For |cffffcc0010 sec.|r War Song is |cffffcc00tripled|r and every attack of the Herald is a critical hit. Rallying Verse fires once at the start.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 80.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 120,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "bsk1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "bsk2",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "bsk3",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "adur",
+  "level": 2,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "ahdu",
+  "level": 2,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "abuf",
+  "level": 2,
+  "type": "string",
+  "value": "B8H1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Final Crescendo [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "For |cffffcc0012 sec.|r War Song is |cffffcc00tripled|r and every attack of the Herald is a critical hit. Rallying Verse fires once at the start.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 70.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 120,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "bsk1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "bsk2",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "bsk3",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "adur",
+  "level": 3,
+  "type": "unreal",
+  "value": 14.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "ahdu",
+  "level": 3,
+  "type": "unreal",
+  "value": 14.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "abuf",
+  "level": 3,
+  "type": "string",
+  "value": "B8H1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Final Crescendo [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2H6",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "For |cffffcc0014 sec.|r War Song is |cffffcc00tripled|r and every attack of the Herald is a critical hit. Rallying Verse fires once at the start.|n|cFF77BBFFCooldown|r: 70 sec.",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2H7",
+  "base": "AOae",
+  "like": "A2H5"
+ },
+ {
+  "op": "set",
+  "obj": "A2H7",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "War Song finale (hidden)"
+ },
+ {
+  "op": "set",
+  "obj": "A2H7",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B8H2"
+ },
+ {
+  "op": "set",
+  "obj": "A2H7",
+  "field": "abuf",
+  "level": 2,
+  "type": "string",
+  "value": "B8H2"
+ },
+ {
+  "op": "set",
+  "obj": "A2H7",
+  "field": "abuf",
+  "level": 3,
+  "type": "string",
+  "value": "B8H2"
+ },
+ {
+  "op": "set",
+  "obj": "A2H7",
+  "field": "abuf",
+  "level": 4,
+  "type": "string",
+  "value": "B8H2"
+ },
+ {
+  "op": "set",
+  "obj": "A2H7",
+  "field": "abuf",
+  "level": 5,
+  "type": "string",
+  "value": "B8H2"
+ },
+ {
+  "op": "new",
+  "obj": "A2N5",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0"
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Deadeye"
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNMarksmanship.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "spell"
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 60.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 100,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 1.5,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "thunderbolt",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 1800.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "atar",
+  "level": 1,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Deadeye [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Aims at an enemy for |cffffcc001.5 sec.|r, then fires a shot for |cffffcc00500 + 4 x AGI|r damage that ignores armor. Moving cancels the aim.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 60 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 50.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 100,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 1.5,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "thunderbolt",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 1800.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "atar",
+  "level": 2,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Deadeye [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Aims at an enemy for |cffffcc001.5 sec.|r, then fires a shot for |cffffcc00575 + 4.1 x AGI|r damage that ignores armor. Moving cancels the aim.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 40.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 100,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 1.5,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "thunderbolt",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 1800.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "atar",
+  "level": 3,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Deadeye [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2N5",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Aims at an enemy for |cffffcc001.5 sec.|r, then fires a shot for |cffffcc00650 + 4.2 x AGI|r damage that ignores armor. Moving cancels the aim.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 40 sec.",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2M4",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0"
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Requiem"
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDeathAndDecay.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "spell"
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Spells\\Undead\\HowlOfTerror\\HowlCaster.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 90.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 175,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Requiem [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Enemies within 600 take |cffffcc00+20%|r damage for |cffffcc008 sec.|r and are slowed by |cffffcc0030%|r; creeps that are not bosses flee for |cffffcc002 sec.|r|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 80.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 175,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Requiem [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Enemies within 600 take |cffffcc00+25%|r damage for |cffffcc008 sec.|r and are slowed by |cffffcc0030%|r; creeps that are not bosses flee for |cffffcc002 sec.|r|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 70.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 175,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "roar",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 600.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Requiem [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2M4",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Enemies within 600 take |cffffcc00+30%|r damage for |cffffcc008 sec.|r and are slowed by |cffffcc0030%|r; creeps that are not bosses flee for |cffffcc002 sec.|r|n|cFF77BBFFCooldown|r: 70 sec.",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2M5",
+  "base": "ACsw",
+  "like": "A2N4"
+ },
+ {
+  "op": "set",
+  "obj": "A2M5",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Requiem slow (dummy)"
+ },
+ {
+  "op": "set",
+  "obj": "A2M5",
+  "field": "Slo1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.3
+ },
+ {
+  "op": "set",
+  "obj": "A2M5",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 8.0
+ },
+ {
+  "op": "set",
+  "obj": "A2M5",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 8.0
+ },
+ {
+  "op": "set",
+  "obj": "A2M5",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B8M1",
+  "data": 0
+ }
+]

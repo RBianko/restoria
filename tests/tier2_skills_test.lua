@@ -36,6 +36,8 @@ Rider.step(state, 20.0)
 check(Rider.take(state, 23.5) == 0, "expired stacks are worth nothing")
 check(near(Rider.trampleMultiplier(3, 0.10), 1.3), "3 stacks: x 1.3")
 check(registered.A2R2 ~= nil, "Trample registered")
+check(registered.A2R4 ~= nil, "Whirlwind ultimate registered")
+check(Rider.whirlPulses(5) == 10 and Rider.whirlPulses(6) == 12 and Rider.whirlPulses(7) == 14, "Whirlwind: 2 pulses per second")
 
 -- Sorcerer: Thermal Shock only for the opposite element; the burst spends the attunement by its kind.
 dofile(root .. "/src/heroes/spells/sorcerer.lua")
@@ -48,7 +50,7 @@ check(m == 1.00 and burn == 0, "frost burst: plain damage, the stun comes from a
 m, burn = Sorcerer.burst(nil)
 check(near(m, 1.25) and burn == 0, "no attunement: +25 %")
 check(near(Sorcerer.auraPower(1, 2), 0.06) and near(Sorcerer.auraPower(2, 6), 0.16), "Arcane Aura 3 / 4 % per ally, at most 4")
-check(registered.A2S1 and registered.A2S2 and registered.A2S3, "Sorcerer spells registered")
+check(registered.A2S1 and registered.A2S2 and registered.A2S3 and registered.A2S5, "Sorcerer spells and the Meteor ultimate registered")
 
 -- Prophet: Wellspring gives back the cost up to the cap; Sanctuary's reduction grows by the L1 -> L2 step.
 dofile(root .. "/src/heroes/spells/prophet.lua")

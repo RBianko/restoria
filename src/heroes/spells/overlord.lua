@@ -6,6 +6,10 @@ Overlord = {
 	HEX_STEP = 1.00,
 	HEX_JUMP = 450.00,
 	RADIANCE_STEP = 1.00,
+	PLAGUE_TIME = 10.00,
+	PLAGUE_TICKS = 10,
+	PLAGUE_RANGE = 500.00,
+	PLAGUE_HEAL = 0.05,
 }
 
 do
@@ -13,6 +17,9 @@ do
 	local RADIANCE_RANGE = {300, 325, 350, 375, 400}
 	local JUMP_EFFECT = "Abilities\\Spells\\Undead\\AnimateDead\\AnimateDeadTarget.mdl"
 	local RADIANCE_EFFECT = "Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl"
+	local PLAGUE_EFFECT = "Abilities\\Spells\\Undead\\DeathandDecay\\DeathandDecayTarget.mdl"
+	local PLAGUE_TARGET_EFFECT = "Abilities\\Spells\\Undead\\PlagueCloud\\PlagueCloudtarget.mdl"
+	local PLAGUE = "plague"
 	local hexes = {}
 
 	function Overlord.radianceRange(level)
@@ -92,8 +99,50 @@ do
 		end)
 	end
 
+	-- The mark outlives the last tick, so a kill by the last tick still heals.
+	local function plagueNova(caster, _, level)
+		local perTick = SkillScaling.amount(caster, SkillScaling.row("A2O4"), level) / Overlord.PLAGUE_TICKS
+		local x, y = GetUnitX(caster), GetUnitY(caster)
+		DestroyEffect(AddSpecialEffect(PLAGUE_EFFECT, x, y))
+		local list = Targets.near(x, y, Overlord.PLAGUE_RANGE, Targets.enemiesOf(caster))
+		if #list == 0 then
+			return
+		end
+		local victims = {}
+		for i = 1, #list do
+			local u = list[i].unit
+			SkillMarks.add(u, PLAGUE, {owner = caster, max = 1, duration = Overlord.PLAGUE_TIME + 0.50})
+			victims[i] = {unit = u, effect = AddSpecialEffectTarget(PLAGUE_TARGET_EFFECT, u, "overhead")}
+		end
+		local t = CreateTimer()
+		local tick = 0
+		TimerStart(t, Overlord.PLAGUE_TIME / Overlord.PLAGUE_TICKS, true, function()
+			tick = tick + 1
+			local gone = GetUnitTypeId(caster) == 0
+			for i = 1, #victims do
+				if not gone and UnitAlive(victims[i].unit) then
+					Damage.deal(caster, victims[i].unit, perTick, Damage.ELEMENTAL)
+				end
+			end
+			if gone or tick >= Overlord.PLAGUE_TICKS then
+				for i = 1, #victims do
+					DestroyEffect(victims[i].effect)
+				end
+				PauseTimer(t)
+				DestroyTimer(t)
+			end
+		end)
+	end
+
 	-- The hex moves with its remaining ticks to the nearest enemy that does not carry this Overlord's hex yet.
 	local function onDeath(dying)
+		local plague = SkillMarks.get(dying, PLAGUE)
+		if plague ~= nil then
+			SkillMarks.remove(dying, PLAGUE, plague.owner)
+			if UnitAlive(plague.owner) then
+				Heal.apply(plague.owner, plague.owner, BlzGetUnitMaxHP(plague.owner) * Overlord.PLAGUE_HEAL)
+			end
+		end
 		local moving = {}
 		for i = 1, #hexes do
 			if hexes[i].target == dying then
@@ -126,6 +175,7 @@ do
 
 	Spells.register("A2O1", soulSiphon)
 	Spells.register("A2O2", hexOfDecay)
+	Spells.register("A2O4", plagueNova)
 	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
 
 	function Overlord.init()

@@ -86,12 +86,22 @@ do
 			gone = useTome(hero, it)
 			AT_Check(not gone, "a second try used it up")
 		end)
-		Tier2Test.withHero("H00N", 60, function(hero)
-			Professions.grantSkills(hero)
-			local it = giveTome(hero)
-			local gone, said = useTome(hero, it)
-			AT_Check(not gone and said ~= nil and said:find("has no ultimate yet", 1, true) ~= nil, "a row without an ult: " .. tostring(said))
-		end)
+		local plain = nil
+		for _, profession in ipairs(Professions.list) do
+			if plain == nil and profession.tier == 2 and profession.ult == nil then
+				plain = profession
+			end
+		end
+		if plain ~= nil then
+			Tier2Test.withHero(plain.code, 60, function(hero)
+				Professions.grantSkills(hero)
+				local it = giveTome(hero)
+				local gone, said = useTome(hero, it)
+				AT_Check(not gone and said ~= nil and said:find("has no ultimate yet", 1, true) ~= nil, "a row without an ult: " .. tostring(said))
+			end)
+		else
+			AT_Equal(select(2, Ultimates.plan({tier = 2}, 0, 60)), "none", "a tier-2 row without an ult")
+		end
 		Tier2Test.withHero("H00A", 60, function(hero)
 			local it = giveTome(hero)
 			local gone, said = useTome(hero, it)
