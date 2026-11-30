@@ -224,7 +224,12 @@ Mentors are `hfoo` copies of the parent's tier-1 mentor with the tier-2 hero's m
 may move them; code finds them by type): in `war3mapUnits.doo` and in `src/generated/units.lua` (`CreateNeutralPassive`;
 the Lua map creates preplaced units from the script, not from the .doo). No row has a book; `questDone` is the default
 (no personal quest yet). Ability ids `A2<profession letter><n>`, buffs `B2..`, mentors `h2M<n>` (own id range, so other
-branches' new `A0xx` objects cannot collide).
+branches' new `A0xx` objects cannot collide). The second batch (Soul Warden `U`, Keeper `K`, Herald `H`, Sniper `N`,
+Damned `M`; mentors `h2MA`..`h2ME`, summons `n2K1` treant and `n2N1` hawk) is built only from ops files
+`tools/objops/tier2_<id>_<w3a|w3h|w3u>.json`, applied in the order soul_warden, keeper, herald, sniper, damned with
+`python -I tools/objedit.py apply map/war3map.<ext> <ops>`; on top of the first slice's objects they reproduce the
+committed binaries byte for byte. Mentor placement for that batch is only in `src/generated/units.lua` (not yet in
+`war3mapUnits.doo`).
 
 | id | From | To | Mentor (x, y) | Skills (save order) | Granted on the swap | K / U |
 |---|---|---|---|---|---|---|
@@ -342,7 +347,7 @@ Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `aut
 | Module | API |
 |---|---|
 | `Clock` | `Clock.now()`: game seconds (one shared 1e6 s timer). |
-| `Targets` | `near(x, y, radius, keep)` and `line(x1, y1, x2, y2, halfWidth, keep)` return `{unit, d, n}` sorted by distance (along the line for `line`), ties in enumeration order; filters `enemiesOf(caster)` (alive, enemy, visible, not structure or magic immune), `alliesOf(caster)`; pure `segmentDistance2(px, py, ax, ay, bx, by) -> d2, t`, `sort(list)`, `pointBefore(ax, ay, bx, by, gap)`. |
+| `Targets` | `near(x, y, radius, keep)` and `line(x1, y1, x2, y2, halfWidth, keep)` return `{unit, d, n}` sorted by distance (along the line for `line`), ties in enumeration order; filters `enemiesOf(caster)` (alive, enemy, visible, not structure or magic immune), `alliesOf(caster)`; `mostInjuredHero(caster, radius)` (allied player hero, the caster included, with the lowest HP share under full); pure `segmentDistance2(px, py, ax, ay, bx, by) -> d2, t`, `sort(list)`, `pointBefore(ax, ay, bx, by, gap)`, `lowestShare(entries)`. |
 | `SkillMarks` | `add(target, name, {owner, stacks, max, duration, data, onExpire})` (stacks add up to `max`, each add refreshes `duration`), `get(target, name, owner)` (owner nil: the oldest live mark of any owner), `stacks`, `consume -> stacks` (no onExpire), `remove`, `clear(target)`; expiries swept every 0.1 s while any wait, marks dropped on UnitDex deindex. `newStore(now)` is the pure store. |
 | `UnitDeltas` | `set(unit, key, "armor"/"maxLife", amount)` sets what source `key` adds (0 takes it back, only that amount; armor via `UNIT_RF_DEFENSE`, max life keeps the life share), `get`, `total`, `timed(unit, field, amount, duration) -> undo`. `newLedger()` is the pure part. |
 | `Dash` | `move(unit, x, y, {duration = 0.3, height, onLand(unit, x, y, stopped)})`: slide (stops before the first unwalkable step) or arc (`height` > 0, lands on the last walkable point), unit paused with `BlzPauseUnitEx` meanwhile. Pure `path`, `arcHeight`, `stopIndex`. |

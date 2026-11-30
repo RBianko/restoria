@@ -126,7 +126,9 @@ abilities it added to every unit are gone; the two ability objects stay in the o
 - `Damage.deal(source, target, amount, kind)`: `Damage.PHYSICAL` = `ATTACK_TYPE_MELEE` + `DAMAGE_TYPE_NORMAL`
   (armor and the "Normal" row of the damage table apply), `Damage.ELEMENTAL` = `ATTACK_TYPE_NORMAL` +
   `DAMAGE_TYPE_MAGIC` (armor ignored, "Spells" row applies). The kind is attached to the hit it causes
-  (same source and target, first event inside the call); every other hit is `PHYSICAL`.
+  (same source and target, first event inside the call); every other hit is `PHYSICAL`. It returns
+  `UnitDamageTarget`'s result and the amount that hit landed with after every `onBefore` handler (0 when no event
+  fired), which Thornbind and Drain Spirit heal from.
 - Nesting: damage dealt inside a handler runs its own event synchronously; the outer event object is a
   separate table, and `BlzSetEventDamage` after the nested hit still applies to the outer hit (autotest
   `damage_nested_restores_outer`). Depth guard: at `Damage.MAX_DEPTH` (8) nested events handlers are skipped

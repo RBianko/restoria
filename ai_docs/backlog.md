@@ -27,6 +27,18 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     the old path had already gone wrong for them).
   - `A04E`, `A04A`, `A048`, `A04B` (old `H00M` hero abilities) and `A000,A005,A002,A003,A006` on `H00N` were only
     removed from the hero lists; the ability objects stay (some are used elsewhere).
+- Tier-2 batch B (2026-11-30, branch `tier2-batch-b`: Soul Warden, Keeper, Herald, Sniper, Damned) is plain-tested only,
+  never run in game. Open:
+  - The five mentors `h2MA`..`h2ME` exist only in `src/generated/units.lua`; mirror them into `war3mapUnits.doo` with
+    wc3-forge (coordinates in `systems/heroes.md`) and check the spots on screen.
+  - Unverified engine points: the `ANcl` order strings `earthquake`, `parasite`, `forceofnature`, `antimagicshell`,
+    `roar`, `rainoffire`, `spiritwolf`, `doom`, `soulburn`, `starfall`; `Absk` with the requirement cleared on a hero;
+    the `AUcs` data fields `Ucs1`-`Ucs4` as unreal; creep Slow `ACsw` (order `slow`, buff `Bslo`) by `DummyCast`; the
+    hidden aura `A2H5` (button y -11) stacking with `A2H2` through its own buff; `hgry` as the hawk base (attack 1 s, War
+    Eagle model, missile art); `GetUnitAbilityLevel(u, 'BOwk')` on an `AOwk` copy that keeps the stock buff.
+  - Needs eyes on screen: Spirit Leap arc and landing, Spirit Form scale, Barkskin/Lifebloom/bloom effects, the treant,
+    the Piercing Shot missile (`MoonPriestessMissile`), the hawk, the Drain Spirit `DRAL` tether, the crit text.
+  - Gallery units `H00X`, `H00Q`, `H023` lost their `uhab` lists with the hero data (they never used them).
 - Professions (2026-11-29, tier-1 wiring):
   - ~~Bard is not wired~~ (wired 2026-11-29 with stock Wind Walk `AOwk` as its third skill). ~~`AOwk` has 3 levels~~ (replaced in place by the 5-level copy `A05T`; Bard was never released with `AOwk`, so no save-version bump).
   - Fallen `H000` (tier 2 after Knight): object data restored and one unit in the gallery, but the Padshii skill code (deleted in block 7, see `git log -- src/heroes/skills/padshii.lua`) and a tier-2 profession row are not done; the Orc Warcrafter, its Archon and Dreadhunt are stock gallery units (`nchw`, `odkt`, `Umal`) renamed only, not custom heroes.

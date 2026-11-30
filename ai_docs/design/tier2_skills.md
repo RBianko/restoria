@@ -1,8 +1,9 @@
 # Tier-2 profession skills (design draft, 2026-11-30)
 
 Status: design; the core of sections 1, 2 and 7 is in code, and the first slice is live (2026-11-30: Rider, Sorcerer,
-Prophet, Defender; as built, with deviations, in `systems/heroes.md` "Tier-2 professions"). The other ten kits are
-design only. Written while the owner was away; every point marked **[decision]** was
+Prophet, Defender; as built, with deviations, in `systems/heroes.md` "Tier-2 professions"). Batch B (Soul Warden,
+Keeper, Herald, Sniper, Damned) is in code, not yet run in game; its deviations are the "As built" notes in 4.8, 4.9,
+4.11, 4.13, 4.14. The other five kits are design only. Written while the owner was away; every point marked **[decision]** was
 decided without him and is listed again in "Open questions for the owner". Source of the professions and their rough
 skill ideas: owner doc tab "Классы"; budget language: tab "Баланс"; tier-1 numbers: `src/heroes/skill_scaling.lua`
 (the source of truth; the table in `systems/heroes.md` is partly older than the 2026-11-30 retune).
@@ -281,6 +282,10 @@ Lineage: **K Druid Armour (A01B)**. Dropped: Battle Fury, Spirit of Struggle.
   morph may drop abilities added with `UnitAddAbility`) and not Avatar (spell immunity blocks friendly heals).
   `Damage.onBefore` reduction, `SetUnitScale` 1.3 and back, the A01B handler reads 40 % while the buff is on.
   Test: hit of 100 → 80 in form; block chance read as 40.
+- As built [decision]: Maul is an `ANcl` (no stock Storm Bolt projectile to keep in sync). Spirit Form is timed in Lua
+  (the `Absk` buff is only the visual, so a purge cannot desync it). Spirit Bound cuts every hit of the bound enemy
+  (attacks and spells) on anyone but a Warden that bound it. Maul's splash needs the enemy bound by this Warden and
+  within 300 of him. L3-5: bound and form reduction +5 % per level.
 
 ### 4.9 Keeper (Druid → `H00T`) — healer, HoT and summon, INT
 Lineage: **U Lifebloom ← A00R Regeneration**. Dropped: Storm Magic, Magic of the Forest.
@@ -302,6 +307,13 @@ Lineage: **U Lifebloom ← A00R Regeneration**. Dropped: Storm Magic, Magic of t
   `BlzSetUnitMaxHP` / `BlzSetUnitBaseDamage`, timed life; aura ticks via `Heal.apply(keeper, ally, x)`. Test: HP and
   damage from INT; an injured ally at 300 gains 6 ticks in 6 s.
 - Overlap: Paladin Seal HoT (single, no stacks); Prophet is the burst healer, Keeper the steady one.
+- As built [decision]: Barkskin is an `ANcl` ally target, not `Ainf` (two `Ainf` copies on one hero share the
+  `innerfire` order). The low-HP bloom fires when a hit would leave the ally under 35 %, before the hit lands (so it
+  can save him from a killing blow), and ends that Lifebloom (no second bloom). Bloom k 0.40 / 0.45 / 0.50 ... (the
+  table's L2 0.45 is off the +0.01 curve). Thornbind heals 50 % of what landed; "most injured" = lowest HP share among
+  allied player heroes within 700, the Keeper included. Grove Guardian: one treant per Keeper (a recast replaces it),
+  heals only injured allies, treant L2-5 = +50 HP and +2 attack per level (the table gives L1 only), heal per second
+  6 / 7 / 8 / 9 / 10 + 0.06 / 0.07 / ... x INT (the curve rounds the flat 6 to 5).
 
 ### 4.10 Sorcerer (Mage → `H00U`) — caster, burst AoE, INT
 Lineage: **U Flamestrike ← A01M Fire Magic**. Dropped: Ice Magic, Regeneration of Magic (its mana role moves into
@@ -353,6 +365,10 @@ attribute in object data.
   damage × 1.15.
 - Overlap: Rider is AoE sustained, Herald single-target burst; Exposed vs Damned Doom Brand differ (crit + 10 % vs one
   bonus per hero).
+- As built [decision]: `H00Q` is AGI with the Bard's numbers, AGI and INT swapped (AGI 20 + 0.75 per level, INT 9 +
+  0.5). The Herald crits his own Exposed target even before Lethal Precision is learned (x (1.6 + 0.003 x AGI)); the
+  +10 % is for the other allies' attacks. Rallying Verse's bonus covers attacks and spells; L3-5 +5 % and +1 s per level.
+  Crescendo is a hidden second Endurance Aura copy (`A2H5`, own buff) at War Song's level for 4 s.
 
 ### 4.12 Prophet (Enchantress → `H00V`) — healer, direct, INT
 Lineage: **K Magic of Light (A016)** (owner's "heal target"). Dropped: Stream of Light, Magical Gift.
@@ -396,6 +412,11 @@ Bench note: Archer skills cost attack time. The kit is built so skills are insta
   `IssueTargetOrder(hawk, "attack", lastTarget[sniper])` (from `EVENT_PLAYER_UNIT_ATTACKED`); hawk damage scripted in
   `Damage.onBefore` (base damage 0 → set amount); armor shred with tracked `BlzSetUnitArmor` deltas. Not the storage pet
   `U002` (it flees combat by design). Test: hawk hits the Sniper's target; armor −3 after 3 hits, back after 6 s.
+- As built [decision]: `H00W` (an `Hblm` copy, INT primary) is AGI now, AGI 20 + 1.0 and INT 13 + 0.5 per level.
+  Piercing Shot is a Carrion Swarm `AUcs` copy (Shockwave fells trees). The Fall Back slow is a creep Slow `ACsw` copy
+  cast by `DummyCast` (stock spells cast by the dummy need their upgrades). The hawk's engine hit is zeroed and the
+  Sniper deals the scripted hit (kill credit, spell power, Doom Brand counts it as his); its shred stacks share one
+  6 s timer refreshed by each hit. Hawk numbers L1-5: 15 / 17 / 19 / 21 / 23 + 0.25 / 0.27 / ... x AGI, max shred 3-7.
 
 ### 4.14 Damned (Cursed → `H023`) — support, debuffs and control, INT
 Lineage: **K Scream of Terror (A019)** (enemies' attack −%). Dropped: Death Scream, Obsession.
@@ -419,6 +440,11 @@ Lineage: **K Scream of Terror (A019)** (enemies' attack −%). Dropped: Death Sc
   deals no damage for 1.5 s; takes × 1.12 for 5 s.
 - Overlap: Overlord's Soul Siphon heals himself (DPS), Drain Spirit heals allies (support). Inspiration (Shaman tier 1)
   and Wail both raise damage taken; they multiply.
+- As built [decision]: Doom Brand's bonus is fixed at the cast (with the Damned's spell power); the Damned's own hits
+  count; the cap is 4 / 5 / 6 / 7 / 7 heroes (7 players at most); k 0.45 / 0.50 / ... (the table's L2 is off the curve).
+  Drain Spirit heals by what landed; a recast replaces the running drain. Wail: heroes do not flee either (enemy heroes
+  do not exist in PvE, and a forced move on one would feel bad in a future PvP mode); a feared unit's attacks deal 0.
+  `H023` (a stock Jaina copy) got an empty `uhab` (it had Jaina's learnable skills) and lost its 12312 base mana.
 
 ## 5. Missing objects and models
 
