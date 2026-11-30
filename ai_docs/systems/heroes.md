@@ -228,8 +228,8 @@ branches' new `A0xx` objects cannot collide). The second batch (Soul Warden `U`,
 Damned `M`; mentors `h2MA`..`h2ME`, summons `n2K1` treant and `n2N1` hawk) is built only from ops files
 `tools/objops/tier2_<id>_<w3a|w3h|w3u>.json`, applied in the order soul_warden, keeper, herald, sniper, damned with
 `python -I tools/objedit.py apply map/war3map.<ext> <ops>`; on top of the first slice's objects they reproduce the
-committed binaries byte for byte. Mentor placement for that batch is only in `src/generated/units.lua` (not yet in
-`war3mapUnits.doo`).
+committed binaries byte for byte. Its mentors are in `war3mapUnits.doo` and `src/generated/units.lua` like the others;
+merged into `alfa-bosses` and verified in game 2026-11-30 (`h2ME` moved off a spider camp to (3000, -12250)).
 
 | id | From | To | Mentor (x, y) | Skills (save order) | Granted on the swap | K / U |
 |---|---|---|---|---|---|---|
@@ -246,7 +246,7 @@ committed binaries byte for byte. Mentor placement for that batch is only in `sr
 | keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-1830, -5550) | A2K1 Lifebloom, A2K2 Grove Guardian, A2K3 Thornbind, A2K4 Barkskin | A2K1, A2K2 | U A2K1 ← A00R |
 | herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (685, 1205) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse | A2H1, A2H2 | U A2H1 ← A05T |
 | sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-2510, 4955) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion | A01L, A2N1 | K A01L |
-| damned | H00L Cursed | H023 Damned | `h2ME` Mentor of the Damned (3490, -12950) | A019 Scream of Terror, A2M1 Doom Brand, A2M2 Drain Spirit, A2M3 Wail of the Damned | A019, A2M1 | K A019 |
+| damned | H00L Cursed | H023 Damned | `h2ME` Mentor of the Damned (3000, -12250) | A019 Scream of Terror, A2M1 Doom Brand, A2M2 Drain Spirit, A2M3 Wail of the Damned | A019, A2M1 | K A019 |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -296,7 +296,7 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   owner the Warden): their damage to anyone but a Warden that bound them is x (1 - 20 / 25 %) (`Damage.onBefore`).
   A2U2 Maul (`ANcl` unit, order `parasite`, range 200): `130 + 1.05 x STR` / `145 + 1.1 x STR` physical; in Spirit Form
   every other enemy within 300 of the Warden that he bound takes 60 % of it. A2U3 Spirit Form (`Absk`, bsk1-3 0, buff
-  `B2U1`, requirement cleared, order `berserk`): 15 s, takes 20 / 25 % less, model x 1.3, Druid Armour's block chance
+  `B2U1`, requirement cleared, order `berserk`): 15 s, takes 20 / 25 % less, model x 1.3 (`SetUnitScale` plus `UNIT_RF_SCALING_VALUE`), Druid Armour's block chance
   40 % instead of 25 (`SoulWarden.blockChance`, read by `HeroPassives`). CD 14 / 7 / 45, mana 60 / 35, 40 / 100.
 - **Keeper** (`heroes/spells/keeper.lua`, `Keeper`): A2K1 Lifebloom (`Ainf`, Inf fields 0, requirement cleared, buff `B2K1`,
   8 s, range 600): one 1 s tick per target of `(105 + 0.85 x INT) / 8` / `(120 + 0.9 x INT) / 8` per stack, up to 3

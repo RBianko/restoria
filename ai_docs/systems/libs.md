@@ -255,6 +255,11 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | Lightning Shield (`Alsh`) on a hero? | Refused (`lightningshield`, even the stock ability on any target) until the copy's `areq` is cleared: the stock tech requirement blocks the order. Clear `areq` on every copy of a stock unit ability with a requirement. |
 | Tornado Slow Aura (`Aasl`) `Slo1`/`Slo2` sign? | Signed factors: +0.25 made a 270 unit run 337.5; -0.25 slows it to 202.5. The aura works from a locust ward (`n2W2`) at the level set with `SetUnitAbilityLevel`. |
 | Aura buff after its ward dies? | Still on the unit 1.5 s after the ward's death (Thunder Cloud); remove the buff by script when the zone ends. |
+| `ANcl` order strings (tier-2 batch B, 2026-11-30)? | Accepted on hero copies: `earthquake`, `parasite`, `forceofnature`, `antimagicshell`, `roar`, `rainoffire`, `spiritwolf`, `doom`, `soulburn`, `starfall` (all `tier2_skills_b` tests). `Absk` on a hero casts (`berserk`) with `areq` cleared and bsk1-3 0; `AUcs` copies take Ucs1-Ucs4 as unreal; the creep Slow copy `A2N4` (`ACsw`, order `slow`, buff `Bslo`) works from `DummyCast`. |
+| Buff timers on a paused unit? | Stand still: entangling roots (2 s) and creep slow (2 s) were still on paused test dummies 2.5 s later and gone 2.2 s after `PauseUnit(u, false)`. Duration tests must unpause the target. |
+| `SetUnitScale` and `UNIT_RF_SCALING_VALUE`? | `SetUnitScale` alone did not change what `BlzGetUnitRealField(u, UNIT_RF_SCALING_VALUE)` reads; Spirit Form writes both (reads 1.0 → 1.3). |
+| Recasting an Inner Fire (`Ainf`) copy on the same target? | After a cast the hero keeps the `innerfire` order (852066); `BlzEndUnitAbilityCooldown` plus the same `IssueTargetOrder` then casts nothing until a `stop` comes first (Lifebloom stacks test). The stock buff on the target does not block it. |
+| Physical script damage on shredded armor? | Negative armor raises it as usual: the hawk's 31.0 hit lands 32.9 at armor -1 (`Damage.deal` `PHYSICAL`). |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses

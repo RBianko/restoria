@@ -125,6 +125,7 @@ do
 			AT_Equal(SoulWarden.blockChance(hero), HeroPassives.BLOCK_CHANCE, "block chance before the form")
 			castNow(hero, "A2U3", "berserk")
 			AT_Check(AT_WaitUntil(function() return SoulWarden.inForm(hero) end, 2), "Spirit Form did not start")
+			AT_Log("INFO A2U3 scale " .. scale .. " -> " .. BlzGetUnitRealField(hero, UNIT_RF_SCALING_VALUE))
 			AT_Check(near(BlzGetUnitRealField(hero, UNIT_RF_SCALING_VALUE), scale * SoulWarden.FORM_SCALE, 0.01), "model scale in the form")
 			AT_Equal(SoulWarden.blockChance(hero), 40, "Druid Armour block chance in the form")
 			local inForm = landed(free, hero)
@@ -197,9 +198,12 @@ do
 				AT_Equal(count, 9, "eight ticks and a bloom")
 				AT_Check(near(total, 8 * perTick + bloom, 1.0), "Lifebloom healed " .. total .. ", formula " .. (8 * perTick + bloom))
 				since = #T.heals
-				for _ = 1, 3 do
+				for i = 1, 3 do
+					IssueImmediateOrder(hero, "stop")
 					castTarget(hero, "A2K1", "innerfire", friend)
 					AT_Wait(0.8)
+					local state = Keeper.bloomOf(friend)
+					AT_Log("INFO A2K1 cast " .. i .. ": stacks " .. tostring(state and state.stacks) .. ", order " .. GetUnitCurrentOrder(hero) .. ", buff " .. GetUnitAbilityLevel(friend, FourCC("B2K1")) .. ", cd " .. BlzGetUnitAbilityCooldownRemaining(hero, FourCC("A2K1")))
 				end
 				AT_Equal(Keeper.bloomOf(friend) and Keeper.bloomOf(friend).stacks, 3, "three casts, three stacks")
 				local before = #T.heals
@@ -250,6 +254,8 @@ do
 					AT_Equal(got[1].kind, Damage.ELEMENTAL, "elemental")
 					AT_Check(near(healed, sum(got) * Keeper.THORN_SHARE, 1.0), "half the damage heals the injured hero")
 					AT_Check(GetUnitAbilityLevel(enemy, FourCC("BEer")) > 0, "enemy rooted")
+					-- Buff timers stand still on a paused unit.
+					PauseUnit(enemy, false)
 					AT_Wait(2.2)
 					AT_Equal(GetUnitAbilityLevel(enemy, FourCC("BEer")), 0, "root over after 2 s")
 				end)
@@ -508,7 +514,8 @@ do
 				AT_Equal(#bonus, 1, "one empowered bonus")
 				AT_Check(near(sum(bonus), expected), "Fall Back bonus " .. sum(bonus) .. ", formula " .. expected)
 				AT_Check(not Sniper.empowered(hero), "empowerment spent")
-				AT_Wait(2.0)
+				PauseUnit(near1, false)
+				AT_Wait(2.2)
 				AT_Equal(GetUnitAbilityLevel(near1, FourCC("Bslo")), 0, "slow over after 2 s")
 			end)
 		end
@@ -534,8 +541,10 @@ do
 			AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy, false) >= 4 end, 15), "the hawk did not hit 4 times: " .. #hits(since, hero, enemy, false))
 			local scripted = hits(since, hero, enemy, false)
 			AT_Log("INFO A2N3: " .. #scripted .. " hawk hits of " .. string.format("%.1f", scripted[1].amount) .. ", formula " .. string.format("%.1f", per) .. ", armor " .. BlzGetUnitArmor(enemy))
+			AT_Check(near(scripted[1].amount, per, 0.5), "first hawk hit " .. scripted[1].amount .. ", formula " .. per)
+			local shredded = per * (2 - 0.94 ^ Sniper.shredMax(1))
 			for _, e in ipairs(scripted) do
-				AT_Check(near(e.amount, per, 0.5) and e.kind == Damage.PHYSICAL, "hawk hit " .. e.amount .. ", formula " .. per)
+				AT_Check(e.amount > per - 0.5 and e.amount < shredded + 0.5 and e.kind == Damage.PHYSICAL, "hawk hit " .. e.amount .. ", formula " .. per .. " up to " .. shredded .. " on shredded armor")
 			end
 			AT_Equal(#hits(since, hawk, enemy, true), 0, "the hawk's own hit landed with damage")
 			AT_Check(near(BlzGetUnitArmor(enemy), armor - Sniper.shredMax(1), 0.01), "armor shred capped at 3: " .. BlzGetUnitArmor(enemy))

@@ -93,6 +93,12 @@ do
 		end
 	end
 
+	-- SetUnitScale alone leaves UNIT_RF_SCALING_VALUE at the object value, so the next read would lose the form.
+	local function setScale(unit, scale)
+		SetUnitScale(unit, scale, scale, scale)
+		BlzSetUnitRealField(unit, UNIT_RF_SCALING_VALUE, scale)
+	end
+
 	local function endForm(unit)
 		local form = forms[unit]
 		if form == nil then
@@ -101,7 +107,7 @@ do
 		forms[unit] = nil
 		DestroyTimer(form.timer)
 		if GetUnitTypeId(unit) ~= 0 then
-			SetUnitScale(unit, form.scale, form.scale, form.scale)
+			setScale(unit, form.scale)
 		end
 	end
 
@@ -111,8 +117,7 @@ do
 			local scale = BlzGetUnitRealField(caster, UNIT_RF_SCALING_VALUE)
 			form = {scale = scale, timer = CreateTimer()}
 			forms[caster] = form
-			local grown = scale * SoulWarden.FORM_SCALE
-			SetUnitScale(caster, grown, grown, grown)
+			setScale(caster, scale * SoulWarden.FORM_SCALE)
 		end
 		form.ends = Clock.now() + SoulWarden.FORM_TIME
 		form.reduction = FORM_REDUCTION[level]

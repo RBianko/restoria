@@ -38,6 +38,7 @@ function BlzGetUnitAbility(u, id) return {unit = u, id = id} end
 function BlzGetAbilityRealLevelField() return 0 end
 function BlzGetUnitRealField(u) return u.scale end
 function SetUnitScale(u, s) u.scale = s end
+function BlzSetUnitRealField(u, _, v) u.scale = v end
 function DestroyEffect() end
 function AddSpecialEffect() return {} end
 function AddSpecialEffectTarget() return {} end
