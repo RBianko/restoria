@@ -115,6 +115,7 @@ gg_rct_BalarHome = nil
 gg_rct_TP_deadlyWay = nil
 gg_rct_DeadlyWayTeleport = nil
 gg_rct_DeadlyWay = nil
+gg_rct_DeadlyWaySouth = nil
 gg_rct_GravewatchRespawn = nil
 gg_rct_GrifHome = nil
 gg_trg_RainInForest = nil

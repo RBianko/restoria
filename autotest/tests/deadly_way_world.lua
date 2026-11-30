@@ -1,11 +1,11 @@
 do
 	local P = Player(0)
 	local PLACED = {
-		{code = "n5C1", count = 18, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
-		{code = "n5C4", count = 15, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
-		{code = "n5C5", count = 9, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
-		{code = "n5C6", count = 10, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
-		{code = "n5C7", count = 6, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
+		{code = "n5C1", count = 4, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
+		{code = "n5C4", count = 10, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
+		{code = "n5C5", count = 8, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
+		{code = "n5C6", count = 6, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
+		{code = "n5C7", count = 4, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
 		{code = "h5H0", count = 1, owner = 8, invulnerable = true},
 		{code = "h5M0", count = 1, owner = 8, invulnerable = true},
 		{code = "h021", count = 1, owner = 8, invulnerable = true},
@@ -32,7 +32,12 @@ do
 	end
 
 	local function inZone(code)
-		return inRect(gg_rct_DeadlyWay, code)
+		local list = inRect(gg_rct_DeadlyWay, code)
+		local south = inRect(gg_rct_DeadlyWaySouth, code)
+		for i = 1, #south do
+			list[#list + 1] = south[i]
+		end
+		return list
 	end
 
 	local function near(u, x, y, radius)
@@ -58,7 +63,7 @@ do
 
 	AT_Test("dw_placed_counts", function()
 		AT_Check(gg_rct_DeadlyWay ~= nil and gg_rct_GrifHome ~= nil and gg_rct_TP_deadlyWay ~= nil
-			and gg_rct_DeadlyWayTeleport ~= nil and gg_rct_GravewatchRespawn ~= nil, "a Deadly Way rect is missing")
+			and gg_rct_DeadlyWayTeleport ~= nil and gg_rct_GravewatchRespawn ~= nil and gg_rct_DeadlyWaySouth ~= nil, "a Deadly Way rect is missing")
 		for i = 1, #PLACED do
 			local row = PLACED[i]
 			local list = inZone(row.code)
@@ -120,7 +125,9 @@ do
 
 	AT_Test("dw_respawn_gravewatch", function()
 		local h = udg_HeroPlayer[1]
-		AT_Equal(Respawn.spawnRect(-12000, -26000), gg_rct_GravewatchRespawn, "spawn for a death in the zone")
+		AT_Equal(Respawn.spawnRect(-15000, 3700), gg_rct_GravewatchRespawn, "spawn for a death in the zone")
+		AT_Equal(Respawn.spawnRect(-9000, -2500), gg_rct_GravewatchRespawn, "spawn for a death in the south part")
+		AT_Equal(Respawn.spawnRect(-15104, -2048), gg_rct_HeroSpawn1stVillage, "spawn for a death in the bandit camp")
 		AT_Equal(Respawn.spawnRect(GetRectCenterX(gg_rct_Rect_083), GetRectCenterY(gg_rct_Rect_083)), gg_rct_HeroSpawn1stVillage, "spawn outside the zone")
 		local ok, err = pcall(function()
 			SetUnitPosition(h, center(gg_rct_TP_deadlyWay))

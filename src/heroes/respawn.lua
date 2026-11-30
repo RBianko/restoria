@@ -21,7 +21,7 @@ do
 
 	-- A hero who dies inside a zone rect revives at that zone's spawn; a zone with a missing rect is skipped.
 	function Respawn.spawnRect(x, y)
-		if gg_rct_GravewatchRespawn ~= nil and inside(gg_rct_DeadlyWay, x, y) then
+		if gg_rct_GravewatchRespawn ~= nil and (inside(gg_rct_DeadlyWay, x, y) or inside(gg_rct_DeadlyWaySouth, x, y)) then
 			return gg_rct_GravewatchRespawn
 		end
 		return gg_rct_HeroSpawn1stVillage
