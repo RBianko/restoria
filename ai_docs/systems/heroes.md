@@ -242,20 +242,20 @@ merged into `alfa-bosses` and verified in game 2026-11-30 (`h2ME` moved off a sp
 
 | id | From | To | Mentor (x, y) | Skills (save order) | Granted on the swap | K / U |
 |---|---|---|---|---|---|---|
-| rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-1690, 735) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave | A013, A2R1 | K A013 |
-| sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-745, 5580) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | A2S1, A2S2 | U A2S1 ← A01M |
-| prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-2590, 1560) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | A016, A2P1 | K A016 |
-| defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-1170, 2115) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | A2D1, A2D2 | U A2D1 ← A008 |
-| fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-445, 720) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest | A2F1, A2F2 | U A2F1 ← A009 |
-| paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (1000, 2000) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | A00Q, A2L1 | K A00Q |
-| overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (505, 4110) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | A01I, A2O1 | K A01I |
-| warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-485, -1320) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link | A01R, A2W1 | K A01R |
-| seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (630, -1820) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem | A2E1, A2E2 | U A2E1 ← A00T |
-| soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-9485, -10690) | A01B Druid Armour, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form | A01B, A2U1 | K A01B |
-| keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-1830, -5550) | A2K1 Lifebloom, A2K2 Grove Guardian, A2K3 Thornbind, A2K4 Barkskin | A2K1, A2K2 | U A2K1 ← A00R |
-| herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (685, 1205) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse | A2H1, A2H2 | U A2H1 ← A05T |
-| sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-2510, 4955) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion | A01L, A2N1 | K A01L |
-| damned | H00L Cursed | H023 Damned | `h2ME` Mentor of the Damned (3000, -12250) | A019 Scream of Terror, A2M1 Doom Brand, A2M2 Drain Spirit, A2M3 Wail of the Damned | A019, A2M1 | K A019 |
+| rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-6688, 3552) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave | all four | K A013 |
+| sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-6038, 3552) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | all four | U A2S1 ← A01M |
+| prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-5388, 3552) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | all four | K A016 |
+| defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-4738, 3552) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | all four | U A2D1 ← A008 |
+| fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-4088, 3552) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest | all four | U A2F1 ← A009 |
+| paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (-6688, 4202) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | all four | K A00Q |
+| overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (-6038, 4202) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | all four | K A01I |
+| warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-5388, 4202) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link | all four | K A01R |
+| seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (-4738, 4202) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem | all four | U A2E1 ← A00T |
+| soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-4088, 4202) | A01B Druid Armour, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form | all four | K A01B |
+| keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-6688, 4852) | A2K1 Lifebloom, A2K2 Grove Guardian, A2K3 Thornbind, A2K4 Barkskin | all four | U A2K1 ← A00R |
+| herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (-6038, 4852) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse | all four | U A2H1 ← A05T |
+| sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-5388, 4852) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion | all four | K A01L |
+| damned | H00L Cursed | H023 Damned | `h2ME` Mentor of the Damned (-4738, 4852) | A019 Scream of Terror, A2M1 Doom Brand, A2M2 Drain Spirit, A2M3 Wail of the Damned | all four | K A019 |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
