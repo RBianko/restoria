@@ -71,17 +71,17 @@ for _, row in ipairs(SkillScaling.ROWS) do
 	end
 end
 
--- Tier-2 rows: levels 1 and 2 exactly as the design tables, levels 3-5 never below the level before.
+-- Tier-2 rows: levels 1 and 2 exactly as the design tables, the later ones (3 for an ultimate) never below the level before.
 local TIER2 = {
 	A2R1 = {40, 45, 0.40, 0.45}, A2R2 = {95, 105, 0.80, 0.85},
 	A2S1 = {140, 155, 1.20, 1.25}, A2S2 = {200, 225, 1.65, 1.70}, A2S3 = {130, 145, 1.05, 1.10},
-	A2P1 = {20, 22, 0.20, 0.22}, A2D3 = {160, 180, 3.5, 3.5}, A2D4 = {15, 17, 0.10, 0.12}, A2D5 = {120, 135, 3.0, 3.0},
-	A2F1 = {145, 165, 0.95, 0.95}, A2L1 = {95, 105, 0.80, 0.85}, A2L2 = {125, 140, 1.05, 1.10}, A2L3 = {30, 35, 0.50, 0.55},
+	A2P1 = {20, 22, 0.20, 0.22}, A2P4 = {80, 90, 0.70, 0.75}, A2D3 = {160, 180, 3.5, 3.5}, A2D4 = {15, 17, 0.10, 0.12}, A2D5 = {120, 135, 3.0, 3.0},
+	A2F1 = {145, 165, 0.95, 0.95}, A2L1 = {95, 105, 0.80, 0.85}, A2L2 = {125, 140, 1.05, 1.10}, A2L3 = {30, 35, 0.50, 0.55}, A2L4 = {300, 350, 3.0, 3.1},
 	A2O1 = {285, 320, 2.35, 2.40}, A2O2 = {275, 310, 2.30, 2.35}, A2O3 = {10, 11, 0.08, 0.09},
 	A2W2 = {20, 25, 0.20, 0.25}, A2E1 = {220, 245, 1.85, 1.90}, A2E2 = {170, 190, 1.40, 1.45}, A2E3 = {10, 11, 0.08, 0.09},
 	A2E4 = {20, 22, 0.15, 0.17},
 	A2U1 = {130, 145, 1.10, 1.15}, A2U2 = {130, 145, 1.05, 1.10},
-	A2K1 = {105, 120, 0.85, 0.90}, A2K2 = {6, 7, 0.06, 0.07}, A2K3 = {195, 220, 1.65, 1.70},
+	A2K1 = {105, 120, 0.85, 0.90}, A2K2 = {10, 12, 0.10, 0.12}, A2K5 = {180, 200, 1.50, 1.55}, A2K3 = {195, 220, 1.65, 1.70},
 	A2H1 = {170, 190, 1.00, 1.05},
 	A2N1 = {250, 280, 2.05, 2.10}, A2N2 = {190, 215, 1.55, 1.60}, A2N3 = {15, 17, 0.25, 0.27},
 	A2M1 = {50, 55, 0.45, 0.50}, A2M2 = {275, 310, 2.30, 2.35},
@@ -94,7 +94,7 @@ for _, row in ipairs(SkillScaling.ROWS) do
 		check(d ~= nil, row.code .. " has no design numbers in this test")
 		check(row.flat[1] == d[1] and row.flat[2] == d[2] and near(row.k[1], d[3]) and near(row.k[2], d[4]),
 			row.code .. " L1/L2: " .. row.flat[1] .. "+" .. row.k[1] .. ", " .. row.flat[2] .. "+" .. row.k[2])
-		for n = 3, 5 do
+		for n = 3, #row.flat do
 			check(row.flat[n] >= row.flat[n - 1] and row.k[n] >= row.k[n - 1] - 1e-9, row.code .. " level " .. n .. " grows")
 		end
 	end

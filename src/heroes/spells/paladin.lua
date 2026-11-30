@@ -1,5 +1,6 @@
 Paladin = {
 	BRAND_TIME = 5.00,
+	AEGIS_TIME = {3.00, 3.50, 4.00},
 }
 
 do
@@ -8,7 +9,10 @@ do
 	local CHANCE = {20, 22, 24, 26, 28}
 	local HOLY_EFFECT = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"
 	local BRAND_EFFECT = "Abilities\\Spells\\Human\\InnerFire\\InnerFireTarget.mdl"
+	local AEGIS_EFFECT = "Abilities\\Spells\\Human\\DivineShield\\DivineShieldTarget.mdl"
+	local AEGIS_HEAL_EFFECT = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"
 	local seals = {}
+	local aegises = {}
 
 	function Paladin.chance(level)
 		return CHANCE[level]
@@ -103,13 +107,59 @@ do
 		return SkillMarks.get(unit, BRAND_MARK) ~= nil
 	end
 
+	function Paladin.aegisLeft(unit)
+		local aegis = aegises[unit]
+		return aegis ~= nil and math.max(0, aegis.ends - Clock.now()) or 0
+	end
+
+	local function endAegis(target, aegis)
+		if aegises[target] == aegis then
+			aegises[target] = nil
+		end
+		DestroyTimer(aegis.timer)
+		DestroyEffect(aegis.effect)
+	end
+
+	-- The heal comes when the immunity ends, with the Paladin's INT at that moment; a recast restarts it.
+	local function divineAegis(caster, target, level)
+		if target == nil or not UnitAlive(target) or IsUnitEnemy(target, GetOwningPlayer(caster)) or not IsUnitType(target, UNIT_TYPE_HERO) then
+			return
+		end
+		local old = aegises[target]
+		if old ~= nil then
+			endAegis(target, old)
+		end
+		local duration = Paladin.AEGIS_TIME[level]
+		local aegis = {ends = Clock.now() + duration, timer = CreateTimer(), effect = AddSpecialEffectTarget(AEGIS_EFFECT, target, "origin")}
+		aegises[target] = aegis
+		TimerStart(aegis.timer, duration, false, function()
+			endAegis(target, aegis)
+			if UnitAlive(target) and GetUnitTypeId(caster) ~= 0 then
+				DestroyEffect(AddSpecialEffectTarget(AEGIS_HEAL_EFFECT, target, "origin"))
+				Heal.apply(caster, target, SkillScaling.amount(caster, SkillScaling.row("A2L4"), level))
+			end
+		end)
+	end
+
+	local function onBeforeDamage(event)
+		if event.target ~= nil and Paladin.aegisLeft(event.target) > 0 then
+			event.amount = 0
+		end
+	end
+
 	Spells.register("A2L1", holyShock)
 	Spells.register("A2L2", seal)
+	Spells.register("A2L4", divineAegis)
+	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
 
 	function Paladin.init()
 		OnUnitDeindex(function()
-			seals[GetIndexedUnit()] = nil
+			local unit = GetIndexedUnit()
+			seals[unit] = nil
+			if aegises[unit] ~= nil then
+				endAegis(unit, aegises[unit])
+			end
 		end)
 	end
 end

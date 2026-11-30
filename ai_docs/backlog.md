@@ -60,6 +60,14 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     Fallen's head; the Rend blood art; that the Warden's attack on the hero panel reads about 36 at level 40.
   - Balance to watch in play: the Soul Warden lost about 20 STR at level 40 to keep the attack (HP and mana kept by
     `uhpm`/`umpm`, see `systems/heroes.md`); Wolf mode needs about +17 AGI over STR from items at level 40.
+- Tier-2 revision 2, healers (branch `tier2-rev2-healers`, 2026-11-30: Keeper, Prophet, Paladin), open:
+  - Needs eyes on screen: the icons `BTNLocustSwarm.blp` (Insect Swarm), `BTNReplenishHealth.blp` (Holy Nova) and
+    `BTNDivineIntervention.blp` (Divine Aegis) (a wrong path shows the green square); the Insect Swarm art (stock
+    Silence area art from the dummy, Carrion Swarm hit per tick) and the 250 targeting circle; the Holy Nova art
+    (Resurrect caster art at the Prophet, Holy Bolt on each target); the Divine Shield model on an aegis target and that it
+    goes away at the end; the dark ult buttons of Grove Guardian, Resurrection and Divine Aegis.
+  - Divine Aegis does not block life taken with `SetWidgetLife` (Spirit Link's share, Blood Pact); a Spirit Link member
+    under the aegis still loses its share when another member is hit.
 - Tier-2 batch A (2026-11-30, branch `tier2-batch-a`: Fallen, Paladin, Overlord, Warcrafter, The Seer), open:
   - ~~Nothing of it has run in game~~ (merged; every `tier2_skills_a` test, the generated `profession_*` tests of the five
     rows, `tier2_books_on_real_rows`, `tier2_mentors_placed_and_sell_books` and the save tests pass in game 2026-11-30 after

@@ -11,9 +11,8 @@ skill ideas: owner doc tab "Классы"; budget language: tab "Баланс"; 
 ## 0. Revision 2: ultimates and kit changes (owner comments 2026-11-30 afternoon)
 
 Supersedes every older line below that disagrees. Owner comments are on the doc tab "Tier-2 скиллы — черновик";
-the design choices that fill the gaps are the main session's. Status: 0.1 and the Defender row built (0.3); Fallen and
-Soul Warden built (0.4); the ultimates of Overlord, Warcrafter, The Seer, Rider, Sorcerer, Herald, Sniper and Damned
-built (0.5); the other rows of 0.2 open.
+the design choices that fill the gaps are the main session's. Status: every row of 0.2 is built: 0.1 and the
+Defender row (0.3), Fallen and Soul Warden (0.4), the eight ultimates (0.5), Keeper, Prophet and Paladin (0.6).
 
 ### 0.1 Progression
 - At level 40 the tier-2 hero gets **all 4 regular skills at level 1** (as built) **plus the ultimate, locked**.
@@ -113,6 +112,29 @@ The ultimates of Overlord, Warcrafter, The Seer, Rider, Sorcerer, Herald, Sniper
 - War Drums buffs every allied unit within 900 (pets and summons too), not only heroes.
 - Meteor's stun is a creep Storm Bolt from a dummy at the Sorcerer (missile speed 5000), so it lands a moment after the hit.
 - Final Crescendo's Rallying Verse also rallies the Herald himself (as the regular Rallying Verse does).
+
+### 0.6 Built: healers (branch `tier2-rev2-healers`, 2026-11-30)
+Keeper, Prophet and Paladin rows of 0.2. Code and numbers per level: `systems/heroes.md` "Tier-2 professions"; object
+changes: `tools/objops/tier2_rev2_healers_w3a.json` (no buffs or units needed).
+As built:
+- Save positions (Defender precedent): the new regular skill takes the index of the skill that became the ult, and its
+  button slot. Keeper `A2K1, A2K5 Insect Swarm, A2K3, A2K4` + ult `A2K2`; Prophet `A016, A2P1, A2P2, A2P4 Holy Nova` +
+  ult `A2P3`; Paladin's four are unchanged + ult `A2L4`. A code from before revision 2 loads the old Grove Guardian /
+  Resurrection level onto Insect Swarm / Holy Nova and the ult locked.
+- Grove Guardian and Resurrection keep their rawcodes (`A2K2`, `A2P3`; same `ANcl` base), cut to 3 levels. Divine Aegis
+  is a new `ANcl` ally-hero target `A2L4`.
+- Grove Guardian: the design gives no treant attack; it keeps the old curve at the matching hero level, 24 / 26 / 28 +
+  0.25 x INT. The landing heal is the same at every level (150 + 1.5 x INT) and goes to injured allied units within 400
+  of the point, the Keeper included.
+- Insect Swarm: the DoT and the silence hit the enemies inside at the cast; the DoT follows them out of the circle.
+  The silence is a dummy cast of the stock hero Silence `ANsi` (copy `A2K6`), constant 2 s on every level (the design
+  gives one value). Cast range 700. The engine puts the silence buff only on units that have a spell, so plain melee
+  creeps show no buff (`libs.md`).
+- Holy Nova heals injured allied units (the Prophet too), not only heroes; order `roar` (free on the Prophet).
+- Divine Aegis blocks hits that go through `Damage` (every attack and scripted spell); life taken with `SetWidgetLife`
+  (Warcrafter's Spirit Link share, the Fallen's Blood Pact) is not blocked. The heal reads the Paladin's INT when the
+  immunity ends.
+- `SkillScaling` rows of an ult take `levels = 3` (Grove Guardian `A2K2`, Divine Aegis `A2L4`).
 
 ## 1. Kit structure and progression
 

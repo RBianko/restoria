@@ -58,7 +58,8 @@ check(Prophet.refund(70, 150) == 70 and Prophet.refund(260, 200) == 200 and Prop
 check(near(Prophet.reduction(1), 0.10) and near(Prophet.reduction(2), 0.12), "Sanctuary -10 / -12 %")
 check(Prophet.completed(10.0, 13.0) and Prophet.completed(10.0, 12.9), "a channel that ran its 3 s revives")
 check(not Prophet.completed(10.0, 11.0), "a channel stopped after 1 s revives nobody")
-check(registered.A2P1 and registered.A2P2 and registered.A2P3, "Prophet spells registered")
+check(registered.A2P1 and registered.A2P2 and registered.A2P3 and registered.A2P4, "Prophet spells and the Resurrection ultimate registered")
+check(#Prophet.REVIVE_SHARE == 3 and Prophet.REVIVE_SHARE[3] == 0.50, "Resurrection ultimate: 30 / 40 / 50 %")
 
 -- Defender: Shield Wall splits a hit, Retribution procs once per 0.5 s per attacker, Bulwark HP ignores its own bonus.
 dofile(root .. "/src/heroes/spells/defender.lua")

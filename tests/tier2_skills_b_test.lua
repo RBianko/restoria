@@ -307,13 +307,15 @@ Zones = {
 	units = function(zone, keep) return Targets.near(zone.follow.x, zone.follow.y, zone.radius, keep) end,
 }
 dofile(root .. "/src/heroes/spells/keeper.lua")
-check(registered.A2K1 and registered.A2K2 and registered.A2K3 and registered.A2K4, "Keeper skills registered")
+check(registered.A2K1 and registered.A2K2 and registered.A2K3 and registered.A2K4 and registered.A2K5, "Keeper skills registered")
 local stackState = {}
 for i = 1, 4 do Keeper.addStack(stackState, i, 10, 20) end
 check(stackState.stacks == 3 and stackState.ends == 4 + 8, "stacks cap at 3, each cast restarts 8 s")
 check(Keeper.dropsLow(1000, 700, 1000) and not Keeper.dropsLow(1000, 600, 1000), "35 % threshold after the hit")
 local tl, ta = Keeper.treantStats(1, 100)
-check(tl == 1000 and near(ta, 45), "treant 400 + 6 x INT HP, 20 + 0.25 x INT attack")
+check(tl == 1400 and near(ta, 49), "treant 600 + 8 x INT HP, 24 + 0.25 x INT attack")
+tl = Keeper.treantStats(3, 100)
+check(tl == 1600 and Keeper.groveTime(1) == 30 and Keeper.groveTime(3) == 40, "treant +100 HP per ult level, 30 / 35 / 40 s")
 
 reset()
 now = 0.0
@@ -369,15 +371,21 @@ do
 	check(near(dealt[#dealt].amount, thorn) and dealt[#dealt].kind == Damage.ELEMENTAL, "Thornbind damage")
 	check(#healed == 1 and healed[1].target == ally and near(healed[1].amount, thorn * 0.5), "half of it heals the most injured hero")
 
+	healed = {}
 	registered.A2K2(keeper, nil, 1, 250, 0)
 	local treant = summons[1]
-	check(treant.code == "n2K1" and treant.life == 1000 and near(treant.damage, 45) and treant.duration == 25, "treant summoned with INT stats")
+	check(treant.code == "n2K1" and treant.life == 1400 and near(treant.damage, 49) and treant.duration == 30, "treant summoned with INT stats")
+	local landing = SkillScaling.amount(keeper, SkillScaling.row("A2K2"), 1, "second")
+	check(near(landing, 150 + 1.5 * 100) and #healed == 2 and near(healed[1].amount, landing) and near(healed[2].amount, landing),
+		"the landing heals the two injured allies within 400 (not the enemy, not the treant): " .. #healed)
+	ally.life = 1000
 	healed = {}
 	zones[1].onTick(zones[1])
 	local regen = SkillScaling.amount(keeper, SkillScaling.row("A2K2"), 1)
 	local onAlly = 0
 	for _, h in ipairs(healed) do if h.target == ally then onAlly = onAlly + 1; check(near(h.amount, regen), "grove tick") end end
-	check(onAlly == 1 and near(regen, 6 + 0.06 * 100), "the injured ally in range heals once per tick")
+	check(onAlly == 1 and near(regen, 10 + 0.1 * 100), "the injured ally in range heals once per tick")
+	check(near(SkillScaling.amount(keeper, SkillScaling.row("A2K2"), 3), 14 + 0.14 * 100), "grove regen at ult level 3")
 	registered.A2K2(keeper, nil, 1, 250, 0)
 	check(not treant.alive and Keeper.treantOf(keeper) == summons[2], "a second grove replaces the first treant")
 end
@@ -615,6 +623,99 @@ do
 	check(near(attack(friend, creep, 100), 112), "still takes more damage")
 	advance(now + 3.5)
 	check(near(attack(friend, creep, 100), 100), "damage bonus over after 5 s")
+end
+
+-- Healers, revision 2: Insect Swarm, Holy Nova, Divine Aegis
+local areas = {A2K5 = 250, A2P4 = 450}
+function BlzGetAbilityRealLevelField(ability) return areas[ability.id] or 0 end
+DummyCast.point = function(source, code, level, order, x, y) casts[#casts + 1] = {code = code, order = order, x = x, y = y}; return true end
+EVENT_PLAYER_UNIT_SPELL_EFFECT, EVENT_PLAYER_UNIT_SPELL_ENDCAST = "effect", "endcast"
+Zones.covering = function() return nil end
+
+local function hitsOn(target)
+	local list = {}
+	for _, e in ipairs(dealt) do
+		if e.target == target then list[#list + 1] = e end
+	end
+	return list
+end
+
+reset()
+now = 0.0
+do
+	local keeper = unit(0, 0, 0, {int = 100, hero = true})
+	local e1 = unit(5, 500, 0, {life = 100000})
+	local e2 = unit(5, 650, 100, {life = 100000})
+	local far = unit(5, 900, 0, {life = 100000})
+	local friend = unit(1, 520, 0, {life = 100000})
+	casts = {}
+	registered.A2K5(keeper, nil, 1, 500, 0)
+	local total = SkillScaling.amount(keeper, SkillScaling.row("A2K5"), 1)
+	check(near(total, 180 + 1.5 * 100), "Insect Swarm total 180 + 1.5 x INT")
+	check(#casts == 1 and casts[1].code == Keeper.SWARM_SILENCE and casts[1].order == "silence" and casts[1].x == 500, "one silence cast on the point")
+	check(#dealt == 0, "nothing lands at the cast")
+	advance(6.05)
+	local onE1, onE2 = hitsOn(e1), hitsOn(e2)
+	check(#onE1 == 6 and #onE2 == 6 and near(onE1[1].amount, total / 6) and onE1[1].kind == Damage.ELEMENTAL, "six ticks of a sixth on both enemies inside")
+	check(#hitsOn(far) == 0 and #hitsOn(friend) == 0, "the enemy at 400 and the ally are untouched")
+	check(Keeper.swarmOf(e1) == nil, "swarm over after 6 s")
+	dealt = {}
+	registered.A2K5(keeper, nil, 1, 500, 0)
+	advance(now + 2.05)
+	registered.A2K5(keeper, nil, 1, 500, 0)
+	advance(now + 6.05)
+	check(#hitsOn(e1) == 8, "a recast replaces the swarm: 2 + 6 ticks, got " .. #hitsOn(e1))
+end
+
+dofile(root .. "/src/heroes/spells/prophet.lua")
+check(registered.A2P4, "Holy Nova registered")
+reset()
+now = 0.0
+do
+	local prophet = unit(0, 0, 0, {int = 100, hero = true, life = 500, max = 1000})
+	local friend = unit(1, 300, 0, {life = 400, max = 1000})
+	local full = unit(1, -300, 0, {life = 1000})
+	local outside = unit(1, 600, 0, {life = 400, max = 1000})
+	local enemy = unit(5, 0, 400, {life = 100000})
+	local enemyFar = unit(5, 0, 500, {life = 100000})
+	registered.A2P4(prophet, nil, 1)
+	local row = SkillScaling.row("A2P4")
+	local heal, damage = SkillScaling.amount(prophet, row, 1, "second"), SkillScaling.amount(prophet, row, 1)
+	check(near(heal, 120 + 1.0 * 100) and near(damage, 80 + 0.7 * 100), "Holy Nova numbers")
+	check(#healed == 2 and near(healed[1].amount, heal) and near(healed[2].amount, heal), "the Prophet and the injured ally within 450 heal: " .. #healed)
+	check(#hitsOn(enemy) == 1 and near(hitsOn(enemy)[1].amount, damage) and hitsOn(enemy)[1].kind == Damage.ELEMENTAL, "the enemy within 450 takes the damage")
+	check(#hitsOn(enemyFar) == 0 and full.life == 1000 and outside.life == 400, "nothing beyond 450")
+end
+
+dofile(root .. "/src/heroes/spells/paladin.lua")
+check(registered.A2L4, "Divine Aegis registered")
+reset()
+now = 0.0
+do
+	local paladin = unit(0, 0, 0, {int = 100, hero = true})
+	local friend = unit(1, 200, 0, {hero = true, life = 500, max = 5000})
+	local creep = unit(1, 100, 0, {life = 100})
+	local enemy = unit(5, 300, 0, {life = 100000})
+	registered.A2L4(paladin, creep, 1)
+	registered.A2L4(paladin, enemy, 1)
+	check(Paladin.aegisLeft(creep) == 0 and Paladin.aegisLeft(enemy) == 0, "only an allied hero gets the aegis")
+	registered.A2L4(paladin, friend, 1)
+	check(near(Paladin.aegisLeft(friend), 3.0), "3 s at level 1")
+	check(attack(enemy, friend, 300) == 0, "an attack lands 0")
+	Damage.deal(enemy, friend, 300, Damage.ELEMENTAL)
+	check(friend.life == 500, "a spell lands 0")
+	healed = {}
+	advance(2.9)
+	check(#healed == 0, "no heal before the end")
+	advance(3.05)
+	check(Paladin.aegisLeft(friend) == 0 and #healed == 1 and healed[1].target == friend and near(healed[1].amount, 300 + 3.0 * 100), "healed 300 + 3 x INT at the end")
+	check(near(attack(enemy, friend, 100), 100), "damage lands again")
+	healed = {}
+	registered.A2L4(paladin, paladin, 3)
+	advance(now + 3.9)
+	check(attack(enemy, paladin, 100) == 0 and #healed == 0, "level 3 still on at 3.9 s")
+	advance(now + 0.2)
+	check(#healed == 1 and near(healed[1].amount, 400 + 3.2 * 100), "level 3: 4 s, then 400 + 3.2 x INT")
 end
 
 print("TIER2_SKILLS_B_OK")

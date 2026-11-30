@@ -61,7 +61,7 @@ check(brand.kind == "heal" and brand.flat[2] == 35, "Brand heal 30 / 35 + INT")
 check(Paladin.chance(1) == 20 and Paladin.chance(2) == 22, "brand chance 20 / 22 %")
 dofile(root .. "/src/heroes/passives.lua")
 check(HeroPassives.brandBonus(1, 50) == 2 and HeroPassives.brandBonus(2, 50) == 3 and HeroPassives.brandBonus(5, 100) == 8, "Brand of Light +4..8 % base stats, rounded")
-check(registered.A2L1 and registered.A2L2, "Paladin spells registered")
+check(registered.A2L1 and registered.A2L2 and registered.A2L4, "Paladin spells and the Divine Aegis ultimate registered")
 check(#after == 2, "Brand of Light listens after damage")
 
 -- Overlord: Soul Siphon in 8 ticks, Hex of Decay in 12, Dread Radiance range grows by 25.

@@ -284,6 +284,37 @@ do
 		AT_Equal(GetPlayerTechCount(P, tech, true), 0, "unlock tech taken back")
 	end)
 
+	AT_Test("save_load_v2_tier2_healers", function()
+		local tech = FourCC(Ultimates.TECH)
+		local rows = {
+			{hero = "H00T", skills = {"A2K1", "A2K5", "A2K3", "A2K4", "A2K2"}, old = {1, 3, 1, 1}, oldLevels = "13111"},
+			{hero = "H00V", skills = {"A016", "A2P1", "A2P2", "A2P4", "A2P3"}, old = {1, 1, 1, 3}, oldLevels = "11131"},
+			{hero = "H00P", skills = {"A00Q", "A2L1", "A2L2", "A2L3", "A2L4"}, old = {2, 1, 3, 1}, oldLevels = "21311"},
+		}
+		for _, t in ipairs(rows) do
+			local hero = newPlayerHero(t.hero, 60)
+			AT_Equal(levelsOf(hero, t.skills), "11111", t.hero .. ": granted, ult on the card at 1")
+			AT_Check(Ultimates.locked(hero), t.hero .. ": ult locked")
+			Ultimates.set(hero, 3)
+			SetUnitAbilityLevel(hero, FourCC(t.skills[2]), 4)
+			local values = SaveCodec.decode(save(), GetPlayerName(P))
+			AT_Equal(values[6], 5, t.hero .. ": four skills and the ult")
+			AT_Equal(values[11], 3, t.hero .. ": saved ult level")
+			local loaded = load(SaveCodec.encode(values, GetPlayerName(P)))
+			AT_Equal(levelsOf(loaded, t.skills), "14113", t.hero .. ": loaded levels")
+			AT_Equal(Ultimates.level(loaded), 3, t.hero .. ": ult level after load")
+			AT_Equal(GetPlayerTechCount(P, tech, true), 1, t.hero .. ": unlock tech after load")
+			local old = {values[1], values[2], values[3], values[4], values[5], 4, t.old[1], t.old[2], t.old[3], t.old[4]}
+			for i = 12, #values do
+				old[#old + 1] = values[i]
+			end
+			local migrated = load(SaveCodec.encode(old, GetPlayerName(P)))
+			AT_Equal(levelsOf(migrated, t.skills), t.oldLevels, t.hero .. ": a code from before revision 2 keeps the slot levels, ult at 1")
+			AT_Check(Ultimates.locked(migrated), t.hero .. ": ult locked after an old code")
+			AT_Equal(GetPlayerTechCount(P, tech, true), 0, t.hero .. ": unlock tech taken back")
+		end
+	end)
+
 	AT_Test("save_load_v1_code_migrates", function()
 		local hero = newPlayerHero("H00J", 20)
 		SetUnitAbilityLevel(hero, FourCC("A01I"), 3)
