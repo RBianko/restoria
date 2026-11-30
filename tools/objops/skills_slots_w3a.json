@@ -1,0 +1,210 @@
+[
+ {
+  "op": "set",
+  "obj": "A00Q",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "A009",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2L1",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2L2",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A01R",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "A00T",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2W1",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A01L",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "A01N",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2N1",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A019",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "A01C",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2M1",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A00R",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A01M",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A05T",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "Q"
+ },
+ {
+  "op": "set",
+  "obj": "A00R",
+  "field": "aoro",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A00R",
+  "field": "aorf",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A049",
+  "field": "aoro",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A049",
+  "field": "aorf",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A002",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A002",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A002",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A5C1",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A5C1",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "A5C1",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ }
+]

@@ -261,12 +261,16 @@ merged into `alfa-bosses` and verified in game 2026-11-30 (`h2ME` moved off a sp
 both lists are empty now, like every profession hero.
 
 Object data rules for tier-2 skills (2026-11-30, owner review; ops `tools/objops/tier2_polish_w3a.json`):
-- Command card: each kit fills Q W E R (`abpx` 0-3, `abpy` 2) once; the hotkey (`ahky`) and the `(Q)`.. in the title follow
-  the slot. A K skill keeps its tier-1 slot and the new skills take the other three.
+- Command card (owner decision): a tier-2 kit's skills sit in Q W E R in the order of the row's `skills` (`abpx` = index,
+  `abpy` 2), so a K skill is on Q; its tier-1 kit gives Q to the K skill and moves the skill that held Q to the freed
+  slot (Knight A00Q/A009, Shaman A01R/A00T, Archer A01L/A01N, Cursed A019/A01C, ops `tools/objops/skills_slots_w3a.json`).
+  Every row uses each slot once and the hotkey (`ahky`) and the `(Q)`.. in the title follow the slot (autotest
+  `skill_command_card_slots`).
 - Stock Channel `ANcl` puts the Death Pact spiral on the caster, the target and the effect point; every `ANcl` copy sets
   `acat`, `atat` and `aeat` (empty where the script draws the effect; Resurrection, Seal, Rallying Verse, Hawk Companion,
   Grove Guardian and Spirit Link get a stock cast effect).
-- `Ainf` copies (A2K1 Lifebloom, A2P2 Wellspring, like the owner's A01R) have autocast; empty `aoro`/`aorf` remove it, so
+- `Ainf` copies (A2K1 Lifebloom, A2P2 Wellspring, A00R Regeneration, the base-hero A049, like the owner's A01R) have
+  autocast; empty `aoro`/`aorf` remove it, so
   the button no longer jumps to the stock turn-off slot (2, 2) with the turn-off tooltip.
 - Tooltips (`aub1`) follow the owner's tier-1 style: one or two short sentences, every number highlighted
   (`|cffffcc00..|r`), formula as `flat + k x STAT` (the `balance` autotest looks for it), then the power line, the

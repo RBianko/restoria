@@ -543,7 +543,7 @@ W
 STRING 1819
 // Abilities: A01R (Combat balance), Hotkey (Hotkey - Normal)
 {
-W
+Q
 }
 
 STRING 1822
@@ -573,7 +573,7 @@ Q
 STRING 1831
 // Abilities: A01N (A fan of arrows), Hotkey (Hotkey - Normal)
 {
-Q
+W
 }
 
 STRING 1842
@@ -915,19 +915,19 @@ STRING 1919
 STRING 1931
 // Abilities: A009 (Shield strike), Tip (Tooltip - Normal)
 {
-Shield Strike [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
+Shield Strike [|cffffcc00Level 1 of 5|r] (|cffffcc00E|r)
 }
 
 STRING 1932
 // Abilities: A009 (Shield strike), Tip (Tooltip - Normal)
 {
-Shield Strike [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
+Shield Strike [|cffffcc00Level 2 of 5|r] (|cffffcc00E|r)
 }
 
 STRING 1933
 // Abilities: A009 (Shield strike), Tip (Tooltip - Normal)
 {
-Shield Strike [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
+Shield Strike [|cffffcc00Level 3 of 5|r] (|cffffcc00E|r)
 }
 
 STRING 1937
@@ -939,13 +939,13 @@ Shield strike
 STRING 1938
 // Abilities: A009 (Shield strike), Tip (Tooltip - Normal)
 {
-Shield Strike [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
+Shield Strike [|cffffcc00Level 4 of 5|r] (|cffffcc00E|r)
 }
 
 STRING 1939
 // Abilities: A009 (Shield strike), Tip (Tooltip - Normal)
 {
-Shield Strike [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
+Shield Strike [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 }
 
 STRING 1942
@@ -1191,7 +1191,7 @@ STRING 2071
 STRING 2081
 // Abilities: A01C (Death Scream), Hotkey (Hotkey - Normal)
 {
-Q
+W
 }
 
 STRING 2082
@@ -1665,19 +1665,19 @@ STRING 2294
 STRING 2295
 // Abilities: A01C (Death Scream), Tip (Tooltip - Normal)
 {
-Death Scream [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
+Death Scream [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2296
 // Abilities: A01C (Death Scream), Tip (Tooltip - Normal)
 {
-Death Scream [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
+Death Scream [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2297
 // Abilities: A01C (Death Scream), Tip (Tooltip - Normal)
 {
-Death Scream [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
+Death Scream [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2301
@@ -1689,13 +1689,13 @@ STRING 2301
 STRING 2302
 // Abilities: A01C (Death Scream), Tip (Tooltip - Normal)
 {
-Death Scream [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
+Death Scream [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2303
 // Abilities: A01C (Death Scream), Tip (Tooltip - Normal)
 {
-Death Scream [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
+Death Scream [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2312
@@ -1749,7 +1749,7 @@ Storm Magic [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 STRING 2327
 // Abilities: A00T (Lightning Strike), Hotkey (Hotkey - Normal)
 {
-Q
+W
 }
 
 STRING 2328
@@ -1797,25 +1797,25 @@ STRING 2340
 STRING 2341
 // Abilities: A009 (Shield strike), Hotkey (Hotkey - Normal)
 {
-Q
+E
 }
 
 STRING 2342
 // Abilities: A01N (A fan of arrows), Tip (Tooltip - Normal)
 {
-Arrow Fan [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
+Arrow Fan [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2343
 // Abilities: A01N (A fan of arrows), Tip (Tooltip - Normal)
 {
-Arrow Fan [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
+Arrow Fan [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2344
 // Abilities: A01N (A fan of arrows), Tip (Tooltip - Normal)
 {
-Arrow Fan [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
+Arrow Fan [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2348
@@ -1827,13 +1827,13 @@ STRING 2348
 STRING 2349
 // Abilities: A01N (A fan of arrows), Tip (Tooltip - Normal)
 {
-Arrow Fan [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
+Arrow Fan [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2350
 // Abilities: A01N (A fan of arrows), Tip (Tooltip - Normal)
 {
-Arrow Fan [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
+Arrow Fan [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2353
@@ -2109,7 +2109,7 @@ Fire Magic [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 STRING 2473
 // Abilities: A019 (Scream of terror), Hotkey (Hotkey - Normal)
 {
-W
+Q
 }
 
 STRING 2474
@@ -6453,7 +6453,7 @@ Blood Reaper [|cffffcc00Level 3|r] (|cffffcc00Q|r)
 STRING 4378
 // Abilities: A00Q (A call to courage), Hotkey (Hotkey - Normal)
 {
-E
+Q
 }
 
 STRING 4379
@@ -15567,19 +15567,19 @@ STRING 6378
 STRING 6379
 // Abilities: A01R (Combat balance), Tip (Tooltip - Normal)
 {
-Combat Balance [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
+Combat Balance [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6380
 // Abilities: A01R (Combat balance), Tip (Tooltip - Normal)
 {
-Combat Balance [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
+Combat Balance [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6381
 // Abilities: A01R (Combat balance), Tip (Tooltip - Normal)
 {
-Combat Balance [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
+Combat Balance [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6382
@@ -15603,13 +15603,13 @@ The Shaman restores |cffffcc00125 + 1.75 x INT|r HP to an allied hero over |cfff
 STRING 6385
 // Abilities: A01R (Combat balance), Tip (Tooltip - Normal)
 {
-Combat Balance [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
+Combat Balance [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6386
 // Abilities: A01R (Combat balance), Tip (Tooltip - Normal)
 {
-Combat Balance [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
+Combat Balance [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6387
@@ -16377,25 +16377,25 @@ While under the effects of the possession, the enemy cannot cast a spell for |cf
 STRING 6514
 // Abilities: A019 (Scream of terror), Tip (Tooltip - Normal)
 {
-Scream of Terror [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
+Scream of Terror [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6515
 // Abilities: A019 (Scream of terror), Tip (Tooltip - Normal)
 {
-Scream of Terror [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
+Scream of Terror [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6516
 // Abilities: A019 (Scream of terror), Tip (Tooltip - Normal)
 {
-Scream of Terror [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
+Scream of Terror [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6517
 // Abilities: A019 (Scream of terror), Tip (Tooltip - Normal)
 {
-Scream of Terror [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
+Scream of Terror [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6518
@@ -16425,7 +16425,7 @@ The Cursed One utters a terrible scream that reduces the attack power of enemies
 STRING 6522
 // Abilities: A019 (Scream of terror), Tip (Tooltip - Normal)
 {
-Scream of Terror [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
+Scream of Terror [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6523
@@ -16899,19 +16899,19 @@ Shout reduces the armour of opponents by |cffffcc007|r for 5 sec.|n|cFF77BBFFCoo
 STRING 6601
 // Abilities: A00T (Lightning Strike), Tip (Tooltip - Normal)
 {
-Lightning Strike [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
+Lightning Strike [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 6602
 // Abilities: A00T (Lightning Strike), Tip (Tooltip - Normal)
 {
-Lightning Strike [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
+Lightning Strike [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 6603
 // Abilities: A00T (Lightning Strike), Tip (Tooltip - Normal)
 {
-Lightning Strike [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
+Lightning Strike [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 6604
@@ -16935,13 +16935,13 @@ Lightning strike hits the enemy and deals |cffffcc00100 + 1.35 x INT|r damage.|n
 STRING 6607
 // Abilities: A00T (Lightning Strike), Tip (Tooltip - Normal)
 {
-Lightning Strike [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
+Lightning Strike [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 6608
 // Abilities: A00T (Lightning Strike), Tip (Tooltip - Normal)
 {
-Lightning Strike [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
+Lightning Strike [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 6609
@@ -17079,19 +17079,19 @@ Restores |cffffcc00225 + 2.45 x INT|r HP over |cffffcc007 sec.|r|nHeal power inc
 STRING 6631
 // Abilities: A00Q (A call to courage), Tip (Tooltip - Normal)
 {
-Call of Courage [|cffffcc00Level 1 of 5|r] (|cffffcc00E|r)
+Call of Courage [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6632
 // Abilities: A00Q (A call to courage), Tip (Tooltip - Normal)
 {
-Call of Courage [|cffffcc00Level 2 of 5|r] (|cffffcc00E|r)
+Call of Courage [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6633
 // Abilities: A00Q (A call to courage), Tip (Tooltip - Normal)
 {
-Call of Courage [|cffffcc00Level 3 of 5|r] (|cffffcc00E|r)
+Call of Courage [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6634
@@ -17115,13 +17115,13 @@ Hero increases armour of all allies by |cffffcc004 + 0.02 x STR|r for 7 sec.|n|c
 STRING 6637
 // Abilities: A00Q (A call to courage), Tip (Tooltip - Normal)
 {
-Call of Courage [|cffffcc00Level 4 of 5|r] (|cffffcc00E|r)
+Call of Courage [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6638
 // Abilities: A00Q (A call to courage), Tip (Tooltip - Normal)
 {
-Call of Courage [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
+Call of Courage [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6639
@@ -17235,7 +17235,7 @@ Wind Walk
 STRING 6657
 // Abilities: A05T (Wind Walk), Tip (Tooltip - Normal)
 {
-Wind Walk [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
+Wind Walk [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6658
@@ -17247,7 +17247,7 @@ The Bard becomes invisible, moves through units and moves |cffffcc0010%|r faster
 STRING 6659
 // Abilities: A05T (Wind Walk), Tip (Tooltip - Normal)
 {
-Wind Walk [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
+Wind Walk [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6660
@@ -17259,7 +17259,7 @@ The Bard becomes invisible, moves through units and moves |cffffcc0040%|r faster
 STRING 6661
 // Abilities: A05T (Wind Walk), Tip (Tooltip - Normal)
 {
-Wind Walk [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
+Wind Walk [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6662
@@ -17271,7 +17271,7 @@ The Bard becomes invisible, moves through units and moves |cffffcc0070%|r faster
 STRING 6663
 // Abilities: A05T (Wind Walk), Tip (Tooltip - Normal)
 {
-Wind Walk [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
+Wind Walk [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6664
@@ -17283,7 +17283,7 @@ The Bard becomes invisible, moves through units and moves |cffffcc00100%|r faste
 STRING 6665
 // Abilities: A05T (Wind Walk), Tip (Tooltip - Normal)
 {
-Wind Walk [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
+Wind Walk [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6666
@@ -19971,13 +19971,13 @@ Holy Shock
 STRING 7113
 // Abilities: A2L1 (Holy Shock), Hotkey (Hotkey - Normal)
 {
-Q
+W
 }
 
 STRING 7114
 // Abilities: A2L1 (Holy Shock), Tip (Tooltip - Normal)
 {
-Holy Shock [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
+Holy Shock [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7115
@@ -19989,7 +19989,7 @@ Ally: heals |cffffcc00125 + 1.75 x INT|r.|nEnemy: deals |cffffcc0095 + 0.8 x STR
 STRING 7116
 // Abilities: A2L1 (Holy Shock), Tip (Tooltip - Normal)
 {
-Holy Shock [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
+Holy Shock [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7117
@@ -20001,7 +20001,7 @@ Ally: heals |cffffcc00140 + 1.8 x INT|r.|nEnemy: deals |cffffcc00105 + 0.85 x ST
 STRING 7118
 // Abilities: A2L1 (Holy Shock), Tip (Tooltip - Normal)
 {
-Holy Shock [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
+Holy Shock [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7119
@@ -20013,7 +20013,7 @@ Ally: heals |cffffcc00155 + 1.85 x INT|r.|nEnemy: deals |cffffcc00120 + 0.9 x ST
 STRING 7120
 // Abilities: A2L1 (Holy Shock), Tip (Tooltip - Normal)
 {
-Holy Shock [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
+Holy Shock [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7121
@@ -20025,7 +20025,7 @@ Ally: heals |cffffcc00170 + 1.9 x INT|r.|nEnemy: deals |cffffcc00130 + 0.95 x ST
 STRING 7122
 // Abilities: A2L1 (Holy Shock), Tip (Tooltip - Normal)
 {
-Holy Shock [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
+Holy Shock [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7123
@@ -20043,13 +20043,13 @@ Seal
 STRING 7125
 // Abilities: A2L2 (Seal), Hotkey (Hotkey - Normal)
 {
-W
+E
 }
 
 STRING 7126
 // Abilities: A2L2 (Seal), Tip (Tooltip - Normal)
 {
-Seal [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
+Seal [|cffffcc00Level 1 of 5|r] (|cffffcc00E|r)
 }
 
 STRING 7127
@@ -20061,7 +20061,7 @@ Seals a unit for |cffffcc006 sec.|r|nEnemy: |cffffcc00125 + 1.05 x STR|r damage 
 STRING 7128
 // Abilities: A2L2 (Seal), Tip (Tooltip - Normal)
 {
-Seal [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
+Seal [|cffffcc00Level 2 of 5|r] (|cffffcc00E|r)
 }
 
 STRING 7129
@@ -20073,7 +20073,7 @@ Seals a unit for |cffffcc006 sec.|r|nEnemy: |cffffcc00140 + 1.1 x STR|r damage o
 STRING 7130
 // Abilities: A2L2 (Seal), Tip (Tooltip - Normal)
 {
-Seal [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
+Seal [|cffffcc00Level 3 of 5|r] (|cffffcc00E|r)
 }
 
 STRING 7131
@@ -20085,7 +20085,7 @@ Seals a unit for |cffffcc006 sec.|r|nEnemy: |cffffcc00155 + 1.15 x STR|r damage 
 STRING 7132
 // Abilities: A2L2 (Seal), Tip (Tooltip - Normal)
 {
-Seal [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
+Seal [|cffffcc00Level 4 of 5|r] (|cffffcc00E|r)
 }
 
 STRING 7133
@@ -20097,7 +20097,7 @@ Seals a unit for |cffffcc006 sec.|r|nEnemy: |cffffcc00170 + 1.2 x STR|r damage o
 STRING 7134
 // Abilities: A2L2 (Seal), Tip (Tooltip - Normal)
 {
-Seal [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
+Seal [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 }
 
 STRING 7135
@@ -20403,13 +20403,13 @@ War Banner
 STRING 7185
 // Abilities: A2W1 (War Banner), Hotkey (Hotkey - Normal)
 {
-Q
+W
 }
 
 STRING 7186
 // Abilities: A2W1 (War Banner), Tip (Tooltip - Normal)
 {
-War Banner [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
+War Banner [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7187
@@ -20421,7 +20421,7 @@ Plants a banner for |cffffcc0012 sec.|r: allies within 450 deal |cffffcc00+10%|r
 STRING 7188
 // Abilities: A2W1 (War Banner), Tip (Tooltip - Normal)
 {
-War Banner [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
+War Banner [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7189
@@ -20433,7 +20433,7 @@ Plants a banner for |cffffcc0012 sec.|r: allies within 450 deal |cffffcc00+12%|r
 STRING 7190
 // Abilities: A2W1 (War Banner), Tip (Tooltip - Normal)
 {
-War Banner [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
+War Banner [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7191
@@ -20445,7 +20445,7 @@ Plants a banner for |cffffcc0012 sec.|r: allies within 450 deal |cffffcc00+14%|r
 STRING 7192
 // Abilities: A2W1 (War Banner), Tip (Tooltip - Normal)
 {
-War Banner [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
+War Banner [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7193
@@ -20457,7 +20457,7 @@ Plants a banner for |cffffcc0012 sec.|r: allies within 450 deal |cffffcc00+16%|r
 STRING 7194
 // Abilities: A2W1 (War Banner), Tip (Tooltip - Normal)
 {
-War Banner [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
+War Banner [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7195
@@ -21705,37 +21705,37 @@ Piercing Shot
 STRING 7402
 // Abilities: A2N1 (Piercing Shot), Hotkey (Hotkey - Normal)
 {
-Q
+W
 }
 
 STRING 7403
 // Abilities: A2N1 (Piercing Shot), Tip (Tooltip - Normal)
 {
-Piercing Shot [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
+Piercing Shot [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7404
 // Abilities: A2N1 (Piercing Shot), Tip (Tooltip - Normal)
 {
-Piercing Shot [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
+Piercing Shot [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7405
 // Abilities: A2N1 (Piercing Shot), Tip (Tooltip - Normal)
 {
-Piercing Shot [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
+Piercing Shot [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7406
 // Abilities: A2N1 (Piercing Shot), Tip (Tooltip - Normal)
 {
-Piercing Shot [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
+Piercing Shot [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7407
 // Abilities: A2N1 (Piercing Shot), Tip (Tooltip - Normal)
 {
-Piercing Shot [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
+Piercing Shot [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7408
@@ -21927,37 +21927,37 @@ Doom Brand
 STRING 7439
 // Abilities: A2M1 (Doom Brand), Hotkey (Hotkey - Normal)
 {
-Q
+W
 }
 
 STRING 7440
 // Abilities: A2M1 (Doom Brand), Tip (Tooltip - Normal)
 {
-Doom Brand [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
+Doom Brand [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7441
 // Abilities: A2M1 (Doom Brand), Tip (Tooltip - Normal)
 {
-Doom Brand [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
+Doom Brand [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7442
 // Abilities: A2M1 (Doom Brand), Tip (Tooltip - Normal)
 {
-Doom Brand [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
+Doom Brand [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7443
 // Abilities: A2M1 (Doom Brand), Tip (Tooltip - Normal)
 {
-Doom Brand [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
+Doom Brand [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7444
 // Abilities: A2M1 (Doom Brand), Tip (Tooltip - Normal)
 {
-Doom Brand [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
+Doom Brand [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 7445

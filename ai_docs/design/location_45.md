@@ -92,7 +92,7 @@ All behaviours live in one module, `src/world/deadly_way_creeps.lua` (new, liste
 3. **Necrotic Acolyte: Unholy Mending** (answer: interrupt or burst the caster first).
    - Every 10 s (first 3 s after it is attacked), if a Neutral Aggressive ally within 600 (itself included) is under 60 % life, or a Bone Pile is within 600: a 2.5 s channel with a green beam to the target (`fight`-free: a plain lightning owned by the module).
    - Completed: the ally heals 35 % of its max HP (`Heal.apply`), or the pile becomes a Risen Bonewalker at once.
-   - Interrupted by any stun or silence (engine) or by taking 12 % of its max HP during the channel (script orders `stop`). Build: the acolyte casts a copy of stock Channel `ANcl` (2.5 s follow-through, no stock effect); the result runs on `EVENT_UNIT_SPELL_FINISH` only.
+   - Interrupted by any stun or silence (engine) or by taking 12 % of its max HP during the channel (script orders `stop`). Build: the acolyte casts a copy of stock Channel `ANcl` (2.5 s follow-through; the stock Death Pact art replaced by a Death Coil flash on the target); the result runs on `EVENT_UNIT_SPELL_FINISH` only.
 4. **Wailing Banshee: Keening Wail** (answer: spread out).
    - Every 12 s (first 4 s after aggro): picks the hero it attacks (else a random hero within 700), marks the ground there with a 300-radius purple circle (`BossFx.circle`) and casts for 1.5 s.
    - Then every hero inside takes **8 % of max HP x heroes hit** (one hero 8 %, two 16 % each, three 24 % each), `Damage.deal` elemental from the banshee.

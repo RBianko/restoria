@@ -291,6 +291,29 @@ do
 		end)
 	end)
 
+	AT_Test("skill_command_card_slots", function()
+		local keys = "QWER"
+		for i = 1, #Professions.list do
+			local profession = Professions.list[i]
+			local used = {}
+			for j = 1, #profession.skills do
+				local skill = profession.skills[j]
+				local x, y = BlzGetAbilityPosX(skill.id), BlzGetAbilityPosY(skill.id)
+				local where = profession.id .. " " .. skill.code .. " at (" .. x .. ", " .. y .. ")"
+				AT_Check(y == 2, where .. " is not on the bottom row")
+				AT_Check(used[x] == nil, where .. " shares the slot with " .. tostring(used[x]))
+				used[x] = skill.code
+				if profession.tier == 2 then
+					AT_Check(x == j - 1, where .. " should be in slot " .. j)
+				end
+				local key = (BlzGetAbilityTooltip(skill.id, 0) or ""):match("%(|cffffcc00(%a)|r%)")
+				if key ~= nil then
+					AT_Check(key == keys:sub(x + 1, x + 1), where .. " title says " .. key)
+				end
+			end
+		end
+	end)
+
 	AT_Test("object_data_texts", function()
 		local a01k = FourCC("A01K")
 		for level = 0, 2 do
