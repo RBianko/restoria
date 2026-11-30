@@ -45,6 +45,7 @@ Pickup, in order (a rejected item stops the chain: nothing later runs for it, an
 | 2 level | required hero level = item life (HP); `GetHeroLevel < life` → dropped, floating text `Required Level: N` | any unit (non-heroes have level 0) |
 | 3 slots | `EQUIPMENT_SLOTS` / `EQUIPMENT_RULES` tables (see Equipment) → dropped, `TRIGSTR_2758..2774` to the owner | only `udg_HeroPlayer[pid]` |
 | 4 hero class | `HERO_ONLY_ITEMS` (`I013` → `H00G` Druid) → dropped, `This item can only be equipped by Druid` to the owner | all but pets `U002` |
+| 4b unique | `UNIQUE_ITEMS` (I03W, I03X, I03Y): another one already in the hero's slots → dropped, `You can equip only one Unique item.` | only `udg_HeroPlayer[pid]` |
 | 5 craft | `Craft.run(unit)` (see Craft): the hero and the pet craft together into the hero | any unit |
 | 6 gold coin | `GoldCoin_OnPickup`: `I029` gives rand(10..15) + 2 × unit level gold | any unit |
 | 7 notify | `Stats.refresh(unit)`, `ItemSets.refresh(unit)`, then `Items.onChanged` handlers | any unit (stats and sets count only for the hero) |
@@ -110,13 +111,13 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
 | | `n003` Wild Owl | I02O 5, I01Q 5, I021 5, I026 5 |
 | Frozen Valley | `ngh2` Cold Ghost | I03I 10 independent; I03B 1, I03C 1, I03D 1 |
 | | `ndmu` Fallen Guardian | I03I 12 independent; I039 1, I03A 1, I03D 0.5 |
-| | `n019` Frost Wraith | I03I 14 independent; I03B 0.5 |
-| | `n01A` Frostbound Guardian | I03I 16 independent; I039 0.5 |
+| | `n019` Frost Wraith | I03I 14 independent; I03R 0.75, I03U 0.75, I03B 0.5 |
+| | `n01A` Frostbound Guardian | I03I 16 independent; I03N 0.75, I03U 0.75, I039 0.5 |
 
 Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) have no drops yet.
 Boss rows (pick each; trophies only while their quest is not started): `systems/bosses.md`, "Loot and respawn". Frozen Valley
-bosses (items block, 2026-11-30): `askara` I03J 100, 3 x I03I 100, I029 100 / 50; `cronk` I03K 100 / 50, 3 x I03I 100,
-I029 100 / 50; `balar` I03L 100, 3 x I03I 100, I029 100 / 50. Random-affix items, when they come, are a `Drops.maker` plus
+bosses (items block, 2026-11-30): `askara` I03J 100, 3 x I03I 100, I03Q 25, I03W 12, I029 100 / 50; `cronk` I03K 100 / 50,
+3 x I03I 100, I03T 25, I03X 12, I029 100 / 50; `balar` I03L 100, 3 x I03I 100, I03P 25, I03Y 10, I029 100 / 50. Random-affix items, when they come, are a `Drops.maker` plus
 `{make = ..., chance = ...}` entries in the same rows.
 
 Legacy (removed 2026-11-30) and its bugs, for the record: `IDSetup` set `udg_ID_Count = 8`, so `n006` and `n003` (rows 9-10) never
@@ -128,8 +129,10 @@ from three places: `IDBInit` (type-based, every kill), the preplaced unit's gene
 ## Item sets (`item_sets.lua`, block 6)
 
 Data: the `SETS` table, one row per set
-`{name, tooltip = "A04Z", buffs = {"B01I", "B01K", "B01J"}, items = {...}, tiers = {[2] = "A02V", [3] = "A03L"}}`,
-validated at load (one buff per piece count, an item in one set only, unique tooltips, no tier above the piece count).
+`{name, tooltip = "A04Z", buffs = {"B01I", "B01K", "B01J"}, items = {...}, tiers = {[2] = "A02V", [3] = {"A03L", ...}}, stats = {[2] = {spellPower = 0.05}}}`,
+validated at load (one buff per piece count, an item in one set only, unique tooltips, no tier above the piece count, stats only
+`spellPower`/`healPower`). A tier is one ability or a list; `stats[n]` adds spell/heal power from n pieces up (cumulative), read by
+`Stats` through `ItemSets.addStats(unit, totals, leaving)`.
 
 | Set (tooltip) | Items | 2 pc / 3 pc | Tooltip buffs (level 1/2/3) |
 |---|---|---|---|
@@ -137,6 +140,9 @@ validated at load (one buff per piece count, an item in one set only, unique too
 | Sage `A02G` | I02M I02N I02O | A00G !!Intelligence +5 / A00L !Mp +100 | B01L B01M B01N |
 | Warlord `A054` | I01E I02B I021 | A00X !Armor +9 / A03R !Hp +150 | B01H B01P B01O |
 | Huntress `A058` | I01Q I024 I01R | A02V !Damage +15 / A05C !!Agility +10 | B01Q B01R B01S |
+| Frostbound `A06V` | I03N I03O I03P | A06M armor 3 + A06N HP 150 / A06O STR 10 + A06P HP/s 8 | B01T B01U B01V |
+| Askara's `A06W` | I03Q I03R I03S | A06Q MP 100 + spell power .05 / spell power .04 + heal power .04 | B01W B01X B01Y |
+| Packleader's `A06X` | I03T I03U I03V | A06R damage 15 + A06S AGI 10 / A06T AGI 8 + A06U attack speed 5 % | B01Z B020 B021 |
 
 - **Pieces** = distinct item types of a set in the hero's 6 slots (`udg_HeroPlayer[pid]` only; duplicates, pets and other
   units do not count; the item being dropped is skipped). `ItemSets.pieces(unit, leaving)` returns `{[setName] = pieces}`.
@@ -157,9 +163,9 @@ validated at load (one buff per piece count, an item in one set only, unique too
 - Tests: `tests/item_sets_test.lua`, `autotest/tests/item_sets.lua`.
 
 ### Adding a set (wc3-forge recipe)
-**Blocked on the current Windows wc3-forge (v1.0.7, block 7):** it has no object metadata (`objects_*_fields_meta` returns `[]`, `set_field` fails with "unknown field ... not in AbilityMetaData.slk") and any `map_save` after an object edit rewrites every real/string field of `w3a`/`w3u`/`w3h` with a type guessed from the value (`4096.0` becomes an integer, a name `"12"` an integer). Do not save object edits until that is fixed; check with a typed dump of the file. Wrap the MCP edits in `history_begin_group` / `history_end_group`, then `map_save`. Look up column names with
-`objects_abilities_fields_meta` / `objects_buffs_fields_meta`; check the result with `objects_abilities_get`
-(or dump `war3map.w3a`, the get tool may return no fields for custom objects).
+Create the objects bare in wc3-forge and fill every field with `objedit`, as in `ai_docs/tools.md` ("New items and abilities"); the
+Frozen Valley sets (2026-11-30) were made that way: the spellbook, auras and buffs copy every entry of A04Z / A052 / B01I and
+change name, spell list, buff and texts.
 1. Bonus abilities: `objects_abilities_create_custom` from an item bonus base (`AItc` attack, `AIx4` attributes, `AId5`
    armor, `AIl1` life, `AIbm` mana) or reuse an existing one (A02V etc.); set the amount (`Iatt`, `Istr`/`Iagi`/`Iint`,
    `Idef`, `Ilif`, `Iman`) and the name/suffix. A new attack bonus ability must also be listed in `attackBonusAbilities` (`core/stats.lua`).
@@ -217,13 +223,22 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 
   Pets and other units carry anything that passes the bound and level checks.
 - **Hero-only items**: `HERO_ONLY_ITEMS`, one entry: `I013` Amulet of Noaru for `H00G` Druid.
+- **Unique items** (validator 5, `UNIQUE_ITEMS`: I03W, I03X, I03Y): the player's hero holds at most one of them in its slots
+  (a second copy of the same one included); the pet carries any. Effects live in `systems/unique_items.lua` (`UniqueItems`):
+  Seal of the Demoness "Hush" (`Damage.onAfter`: non-attack damage above 0 by the hero holding I03W on a living enemy rolls
+  `UniqueItems.random() <= 10`, silences the target for 2 s with a dummy `ANsi` like Askara, then 8 s cooldown per hero; pure
+  `UniqueItems.hushRoll/hushReady`); Collar of the Hound "Call of the Pack" (item ability A06J, Feral Spirit: 2 `nwwg` for 30 s,
+  90 s cooldown; `EVENT_PLAYER_UNIT_SUMMON` sets them to 1000 HP and 45 average damage when the summoner holds I03X);
+  Frostrage "Frostbite" (stock `AIob` Orb of Frost on the item; `Items.onChanged` sets its bonus damage `Idam` to 0).
+  Tests: `tests/unique_items_test.lua`, `tests/items_test.lua`, `autotest/tests/fv_items.lua`.
 - A new rule is a table row; a new validation is a function in `VALIDATORS` (order = list order).
 - Validators run only for units of user-controlled players: a respawned boss (Neutral Hostile, level 0) must keep the items `Boss` gives it (Noaru's `I013`/`I007`); the pickup still runs craft, gold and the change notifications.
 
 ## Spell / heal power (`item_stats.lua`, `core/stats.lua`, block 2)
 
 Item values are `Stats.define(itemCode, {spellPower = ..., healPower = ...})` rows in `item_stats.lua`
-(spell power: I00H .05, I000 .10, I031 .15, I02M .20, I03B .08; heal power: I00H .05, I02G .10, I00B .10, I03C .08). A new item is one row;
+(spell power: I00H .05, I000 .10, I031 .15, I02M .20, I03B .08, I03R .10, I03S .06, I03W .08; heal power: I00H .05, I02G .10, I00B .10, I03C .08). Set tiers add
+theirs through `Stats.addSource(ItemSets.addStats)`; a source gets `(unit, totals, leaving)`.. A new item is one row;
 defining an item twice or an unknown stat errors at load.
 
 - `Stats.get(unit, stat)` returns the sum over the unit's 6 slots (duplicates stack) plus any `Stats.addSource` contribution,
@@ -281,6 +296,7 @@ The compiled list is `Craft.recipes`.
 | 5-10 | I01L, I01O, I01Q, I01R, I021, I024 | see `RECIPES` in `craft.lua` |
 | 12-18 | I02B, I02M, I02O, I02N, I027, I028, I026 | each: one unique component (I02Q..I02X, I02S) + I020 + resources |
 | 19 | I03E Signet of the Frozen Heart | I03M recipe, 8 I03I Frost Shard, 2 I020 |
+| 20-22 | I03S Askara's Pendant, I03V Packleader's Grips, I03O Frostbound Cuirass | recipe I03Z / I040 / I041 + boss material (I03J 1 / I03K 2 / I03L 1) + I03I 6 / 6 / 8 + Cloth 3 / Leather 4 / Steel 5 |
 
 ## Teleport (`teleport.lua`)
 

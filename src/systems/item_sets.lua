@@ -1,12 +1,19 @@
 ItemSets = {}
 
 do
-	-- tiers[n] is granted from n distinct pieces up (cumulative); buffs[n] is the tooltip aura's buff at tooltip level n.
+	-- tiers[n] (one ability or a list) and stats[n] (spell/heal power) are granted from n distinct pieces up (cumulative);
+	-- buffs[n] is the tooltip aura's buff at tooltip level n.
 	local SETS = {
 		{name = "Bandit", tooltip = "A04Z", buffs = {"B01I", "B01K", "B01J"}, items = {"I027", "I028", "I026"}, tiers = {[2] = "A02V", [3] = "A03L"}},
 		{name = "Sage", tooltip = "A02G", buffs = {"B01L", "B01M", "B01N"}, items = {"I02M", "I02N", "I02O"}, tiers = {[2] = "A00G", [3] = "A00L"}},
 		{name = "Warlord", tooltip = "A054", buffs = {"B01H", "B01P", "B01O"}, items = {"I01E", "I02B", "I021"}, tiers = {[2] = "A00X", [3] = "A03R"}},
 		{name = "Huntress", tooltip = "A058", buffs = {"B01Q", "B01R", "B01S"}, items = {"I01Q", "I024", "I01R"}, tiers = {[2] = "A02V", [3] = "A05C"}},
+		{name = "Frostbound", tooltip = "A06V", buffs = {"B01T", "B01U", "B01V"}, items = {"I03N", "I03O", "I03P"},
+			tiers = {[2] = {"A06M", "A06N"}, [3] = {"A06O", "A06P"}}},
+		{name = "Askara's", tooltip = "A06W", buffs = {"B01W", "B01X", "B01Y"}, items = {"I03Q", "I03R", "I03S"},
+			tiers = {[2] = {"A06Q"}}, stats = {[2] = {spellPower = 0.05}, [3] = {spellPower = 0.04, healPower = 0.04}}},
+		{name = "Packleader's", tooltip = "A06X", buffs = {"B01Z", "B020", "B021"}, items = {"I03T", "I03U", "I03V"},
+			tiers = {[2] = {"A06R", "A06S"}, [3] = {"A06T", "A06U"}}},
 	}
 
 	local sets = {}
@@ -24,7 +31,7 @@ do
 				error("ItemSets: tooltip " .. row.tooltip .. " used by " .. tooltipOwner[row.tooltip] .. " and " .. row.name, 2)
 			end
 			tooltipOwner[row.tooltip] = row.name
-			local set = {name = row.name, tooltip = FourCC(row.tooltip), buffs = {}, items = {}, tiers = {}}
+			local set = {name = row.name, tooltip = FourCC(row.tooltip), buffs = {}, items = {}, tiers = {}, stats = {}}
 			for j = 1, #row.items do
 				local code = row.items[j]
 				if itemOwner[code] ~= nil then
@@ -36,18 +43,36 @@ do
 			end
 			local tierCount = 0
 			for pieces = 1, #row.items do
-				local code = row.tiers[pieces]
-				if code ~= nil then
+				local codes = row.tiers[pieces]
+				if type(codes) == "string" then
+					codes = {codes}
+				end
+				if codes ~= nil then
 					tierCount = tierCount + 1
-					local id = FourCC(code)
-					set.tiers[#set.tiers + 1] = {pieces = pieces, ability = id}
-					if not isBonus[id] then
-						isBonus[id] = true
-						bonuses[#bonuses + 1] = id
+					for k = 1, #codes do
+						local id = FourCC(codes[k])
+						set.tiers[#set.tiers + 1] = {pieces = pieces, ability = id}
+						if not isBonus[id] then
+							isBonus[id] = true
+							bonuses[#bonuses + 1] = id
+						end
 					end
+				end
+				local stats = (row.stats or {})[pieces]
+				if stats ~= nil then
+					tierCount = tierCount + 1
+					for stat, value in pairs(stats) do
+						if stat ~= "spellPower" and stat ~= "healPower" or type(value) ~= "number" then
+							error("ItemSets: " .. row.name .. " has a bad stat " .. tostring(stat), 2)
+						end
+					end
+					set.stats[#set.stats + 1] = {pieces = pieces, values = stats}
 				end
 			end
 			for _ in pairs(row.tiers) do
+				tierCount = tierCount - 1
+			end
+			for _ in pairs(row.stats or {}) do
 				tierCount = tierCount - 1
 			end
 			if tierCount ~= 0 then
@@ -158,6 +183,23 @@ do
 			end)
 		end
 	end
+
+	-- Spell and heal power of the set tiers, read by Stats on every recompute.
+	function ItemSets.addStats(unit, totals, leaving)
+		local counts = ItemSets.pieces(unit, leaving)
+		for i = 1, #sets do
+			local set = sets[i]
+			for j = 1, #set.stats do
+				if counts[set.name] >= set.stats[j].pieces then
+					for stat, value in pairs(set.stats[j].values) do
+						totals[stat] = totals[stat] + value
+					end
+				end
+			end
+		end
+	end
+
+	Stats.addSource(ItemSets.addStats)
 
 	function ItemSets.init()
 		for i = 1, #sets do

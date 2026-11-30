@@ -12,6 +12,18 @@ do
 		{code = "I03F", level = 35, int = 10, mana = 250},
 		{code = "I03G", level = 35, str = 12, life = 300},
 		{code = "I03H", level = 40, str = 15, abilities = {"A061"}},
+		{code = "I03N", level = 40, armor = 6, life = 200, str = 5},
+		{code = "I03O", level = 40, armor = 5, life = 250, abilities = {"A065"}},
+		{code = "I03P", level = 40, str = 12, life = 300, armor = 2},
+		{code = "I03Q", level = 40, int = 12, mana = 200, life = 150},
+		{code = "I03R", level = 40, int = 10, spellPower = 0.10, abilities = {"A069"}},
+		{code = "I03S", level = 40, int = 10, mana = 100, spellPower = 0.06, abilities = {"A069"}},
+		{code = "I03T", level = 40, attack = 30, agi = 10, abilities = {"A06B"}},
+		{code = "I03U", level = 40, attack = 25, agi = 8, abilities = {"A06E"}},
+		{code = "I03V", level = 40, agi = 12, life = 150, abilities = {"A06G"}},
+		{code = "I03W", level = 37, int = 12, mana = 125, spellPower = 0.08},
+		{code = "I03X", level = 41, agi = 15, life = 250, armor = 4, abilities = {"A06J"}},
+		{code = "I03Y", level = 45, attack = 40, str = 15, abilities = {"A02I", "AIob"}},
 	}
 
 	local function spot()
@@ -130,5 +142,174 @@ do
 			AT_Check(Items.ownerOf(signet) == P, "Signet not bound to the crafter")
 			AT_Check(GetItemTypeId(shards) == 0, "shards not consumed")
 		end)
+	end)
+	local function specOf(code)
+		for _, spec in ipairs(FV_ITEMS) do
+			if spec.code == code then
+				return spec
+			end
+		end
+	end
+
+	local function plus(a, b)
+		local sum = {abilities = {}}
+		for _, t in ipairs({a, b}) do
+			for k, v in pairs(t) do
+				if k == "abilities" then
+					for _, code in ipairs(v) do
+						sum.abilities[#sum.abilities + 1] = code
+					end
+				elseif type(v) == "number" and k ~= "level" then
+					sum[k] = (sum[k] or 0) + v
+				end
+			end
+		end
+		return sum
+	end
+
+	local SET_CASES = {
+		{name = "Frostbound", tooltip = "A06V", items = {"I03N", "I03O", "I03P"},
+			tiers = {[2] = {armor = 3, life = 150, abilities = {"A06M", "A06N"}}, [3] = {str = 10, abilities = {"A06O", "A06P"}}}},
+		{name = "Askara's", tooltip = "A06W", items = {"I03Q", "I03R", "I03S"},
+			tiers = {[2] = {mana = 100, spellPower = 0.05, abilities = {"A06Q"}}, [3] = {spellPower = 0.04, healPower = 0.04}}},
+		{name = "Packleader's", tooltip = "A06X", items = {"I03T", "I03U", "I03V"},
+			tiers = {[2] = {attack = 15, agi = 10, abilities = {"A06R", "A06S"}}, [3] = {agi = 8, abilities = {"A06T", "A06U"}}}},
+	}
+
+	AT_Test("fv_sets_tiers", function()
+		for _, case in ipairs(SET_CASES) do
+			FV_WithHero(40, function(hero)
+				local rates = FV_AttributeRates(hero)
+				local x, y = spot()
+				for pieces = 1, 3 do
+					local before = FV_Snapshot(hero)
+					local it = CreateItem(FourCC(case.items[pieces]), x, y)
+					UnitAddItem(hero, it)
+					AT_Check(UnitHasItem(hero, it), case.items[pieces] .. " refused")
+					FV_CheckGains(hero, before, plus(specOf(case.items[pieces]), case.tiers[pieces] or {}), rates, case.name .. " " .. pieces .. " pieces")
+					AT_Equal(GetUnitAbilityLevel(hero, FourCC(case.tooltip)), pieces, case.name .. " tooltip level")
+				end
+				AT_Equal(ItemSets.pieces(hero)[case.name], 3, case.name .. " pieces")
+			end)
+		end
+	end)
+
+	AT_Test("fv_unique_one_per_hero", function()
+		FV_WithHero(50, function(hero)
+			local x, y = spot()
+			local seal = CreateItem(FourCC("I03W"), x, y)
+			UnitAddItem(hero, seal)
+			AT_Check(UnitHasItem(hero, seal), "Seal refused")
+			local since = #AT_Messages
+			local collar = CreateItem(FourCC("I03X"), x, y)
+			UnitAddItem(hero, collar)
+			AT_Check(not UnitHasItem(hero, collar), "second unique item kept")
+			AT_Check(AT_MessagesSince(since, "only one") ~= nil, "no unique message")
+			RemoveItem(seal)
+			UnitAddItem(hero, collar)
+			AT_Check(UnitHasItem(hero, collar), "Collar refused after the Seal left")
+		end)
+	end)
+
+	local function hostile(code, x, y)
+		local u = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC(code), x, y, 0)
+		BlzSetUnitMaxHP(u, 100000)
+		SetUnitState(u, UNIT_STATE_LIFE, 100000)
+		return u
+	end
+
+	AT_Test("fv_unique_hush", function()
+		FV_WithHero(50, function(hero)
+			local x, y = spot()
+			UnitAddItem(hero, CreateItem(FourCC("I03W"), x, y))
+			local target = hostile("ngh2", x + 150, y)
+			PauseUnit(target, true)
+			local native = UniqueItems.random
+			UniqueItems.random = function() return 0 end
+			local ok, err = pcall(function()
+				Damage.deal(hero, target, 10, Damage.ELEMENTAL)
+				AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(target, FourCC("BNsi")) > 0 end, 1.0), "spell damage did not silence")
+				AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(target, FourCC("BNsi")) == 0 end, 3.0), "silence lasted over 2 s")
+				Damage.deal(hero, target, 10, Damage.ELEMENTAL)
+				AT_Wait(0.5)
+				AT_Equal(GetUnitAbilityLevel(target, FourCC("BNsi")), 0, "silenced again inside the 8 s cooldown")
+			end)
+			UniqueItems.random = native
+			RemoveUnit(target)
+			AT_Check(ok, err)
+		end)
+	end)
+
+	AT_Test("fv_unique_call_of_the_pack", function()
+		FV_WithHero(50, function(hero)
+			local x, y = spot()
+			local collar = CreateItem(FourCC("I03X"), x, y)
+			UnitAddItem(hero, collar)
+			AT_Check(UnitUseItem(hero, collar), "Collar could not be used")
+			local wolves = {}
+			AT_WaitUntil(function()
+				wolves = {}
+				local g = CreateGroup()
+				GroupEnumUnitsInRange(g, GetUnitX(hero), GetUnitY(hero), 600, nil)
+				ForGroup(g, function()
+					local u = GetEnumUnit()
+					if GetUnitTypeId(u) == FourCC(UniqueItems.PACK.unit) and GetOwningPlayer(u) == P and UnitAlive(u) then
+						wolves[#wolves + 1] = u
+					end
+				end)
+				DestroyGroup(g)
+				return #wolves >= 2
+			end, 2.0)
+			AT_Equal(#wolves, 2, "frost wolves summoned")
+			for _, u in ipairs(wolves) do
+				AT_Equal(BlzGetUnitMaxHP(u), UniqueItems.PACK.life, "wolf max life")
+				AT_Equal(Stats.attackDamage(u), UniqueItems.PACK.damage + 0.0, "wolf average damage")
+				RemoveUnit(u)
+			end
+		end)
+	end)
+
+	AT_Test("fv_unique_frostbite", function()
+		FV_WithHero(50, function(hero)
+			local x, y = spot()
+			local axe = CreateItem(FourCC("I03Y"), x, y)
+			UnitAddItem(hero, axe)
+			local orb = BlzGetItemAbility(axe, FourCC("AIob"))
+			AT_Check(orb ~= nil, "Frostrage has no Orb of Frost")
+			AT_Equal(BlzGetAbilityRealLevelField(orb, ABILITY_RLF_DAMAGE_BONUS_IDAM, 0), 0.0, "orb bonus damage")
+			local target = hostile("ngh2", x + 120, y)
+			PauseUnit(target, true)
+			IssueTargetOrder(hero, "attack", target)
+			local slowed = AT_WaitUntil(function() return GetUnitAbilityLevel(target, FourCC("Bfro")) > 0 end, 6.0)
+			RemoveUnit(target)
+			AT_Check(slowed, "attacks did not slow the target")
+		end)
+	end)
+
+	AT_Test("fv_set_recipes", function()
+		local cases = {
+			{result = "I03S", needs = {{"I03Z", 0}, {"I03J", 0}, {"I03I", 6}, {"I01I", 3}}},
+			{result = "I03V", needs = {{"I040", 0}, {"I03K", 2}, {"I03I", 6}, {"I01J", 4}}},
+			{result = "I03O", needs = {{"I041", 0}, {"I03L", 0}, {"I03I", 8}, {"I01K", 5}}},
+		}
+		for _, case in ipairs(cases) do
+			FV_WithHero(40, function(hero)
+				local x, y = spot()
+				for _, need in ipairs(case.needs) do
+					local it = CreateItem(FourCC(need[1]), x, y)
+					SetItemCharges(it, need[2])
+					UnitAddItem(hero, it)
+				end
+				local found = nil
+				for slot = 0, 5 do
+					local it = UnitItemInSlot(hero, slot)
+					if it ~= nil and GetItemTypeId(it) == FourCC(case.result) then
+						found = it
+					end
+				end
+				AT_Check(found ~= nil, case.result .. " not crafted")
+				AT_Check(Items.ownerOf(found) == P, case.result .. " not bound")
+			end)
+		end
 	end)
 end

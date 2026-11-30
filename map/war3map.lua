@@ -421,7 +421,7 @@ do
 	-- ABILITY_ILF_ATTACK_BONUS reads the first data field of any ability, so only Item Damage Bonus based ones (AItg family) count.
 	local attackBonusAbilities = {
 		"AItg", "AIth", "AIti", "AItj", "AItk", "AItl", "AItn", "AItc", "AItf", "AIt6", "AIt9", "AItx",
-		"A01V", "A02K", "A02V", "A02W", "A03J", "A03K", "A05K", "A05V",
+		"A01V", "A02K", "A02V", "A02W", "A03J", "A03K", "A05K", "A05V", "A06C", "A06K", "A06R",
 	}
 	local isAttackBonus = nil
 
@@ -454,7 +454,7 @@ do
 			end
 		end
 		for i = 1, #sources do
-			sources[i](unit, totals)
+			sources[i](unit, totals, leaving)
 		end
 		return totals
 	end
@@ -14745,7 +14745,9 @@ do
 		"I022", "I01A", "I02S", "I018", "I01B", "I01C", "I01D", "I01Z", "I029", "I02J",
 		"I02K", "I02L", "I031", "I02Y", "I035", "I037", "I038", "I02Z", "I030", "I032",
 		"I033", "I034", "I039", "I03A", "I03B", "I03C", "I03D", "I03E", "I03F", "I03G",
-		"I03H", "I03I", "I03J", "I03K", "I03L", "I03M",
+		"I03H", "I03I", "I03J", "I03K", "I03L", "I03M", "I03N", "I03O", "I03P", "I03Q",
+		"I03R", "I03S", "I03T", "I03U", "I03V", "I03W", "I03X", "I03Y", "I03Z", "I040",
+		"I041",
 	}
 
 	local heroIds, heroIndex, itemIds, itemIndex = {}, {}, {}, {}
@@ -15111,8 +15113,8 @@ do
 		{zone = "Frozen Valley", creeps = {
 			{unit = "ngh2", items = {{"I03I", 10, independent = true}, {"I03B", 1}, {"I03C", 1}, {"I03D", 1}}},
 			{unit = "ndmu", items = {{"I03I", 12, independent = true}, {"I039", 1}, {"I03A", 1}, {"I03D", 0.5}}},
-			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I03B", 0.5}}},
-			{unit = "n01A", items = {{"I03I", 16, independent = true}, {"I039", 0.5}}},
+			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I03R", 0.75}, {"I03U", 0.75}, {"I03B", 0.5}}},
+			{unit = "n01A", items = {{"I03I", 16, independent = true}, {"I03N", 0.75}, {"I03U", 0.75}, {"I039", 0.5}}},
 		}},
 	}
 
@@ -15139,13 +15141,13 @@ do
 			{"I027", 25}, {"I02M", 25}, {"I01E", 25}, {"I01Q", 25}, {"I024", 25}, {"I02O", 25}, {"I026", 25}, {"I028", 25}, {"I007", 25}, {"I013", 20},
 		}},
 		{boss = "askara", items = {
-			{"I03J", 100}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I029", 100}, {"I029", 50},
+			{"I03J", 100}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I03Q", 25}, {"I03W", 12}, {"I029", 100}, {"I029", 50},
 		}},
 		{boss = "cronk", items = {
-			{"I03K", 100}, {"I03K", 50}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I029", 100}, {"I029", 50},
+			{"I03K", 100}, {"I03K", 50}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I03T", 25}, {"I03X", 12}, {"I029", 100}, {"I029", 50},
 		}},
 		{boss = "balar", items = {
-			{"I03L", 100}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I029", 100}, {"I029", 50},
+			{"I03L", 100}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I03P", 25}, {"I03Y", 10}, {"I029", 100}, {"I029", 50},
 		}},
 	}
 
@@ -15407,12 +15409,19 @@ end
 ItemSets = {}
 
 do
-	-- tiers[n] is granted from n distinct pieces up (cumulative); buffs[n] is the tooltip aura's buff at tooltip level n.
+	-- tiers[n] (one ability or a list) and stats[n] (spell/heal power) are granted from n distinct pieces up (cumulative);
+	-- buffs[n] is the tooltip aura's buff at tooltip level n.
 	local SETS = {
 		{name = "Bandit", tooltip = "A04Z", buffs = {"B01I", "B01K", "B01J"}, items = {"I027", "I028", "I026"}, tiers = {[2] = "A02V", [3] = "A03L"}},
 		{name = "Sage", tooltip = "A02G", buffs = {"B01L", "B01M", "B01N"}, items = {"I02M", "I02N", "I02O"}, tiers = {[2] = "A00G", [3] = "A00L"}},
 		{name = "Warlord", tooltip = "A054", buffs = {"B01H", "B01P", "B01O"}, items = {"I01E", "I02B", "I021"}, tiers = {[2] = "A00X", [3] = "A03R"}},
 		{name = "Huntress", tooltip = "A058", buffs = {"B01Q", "B01R", "B01S"}, items = {"I01Q", "I024", "I01R"}, tiers = {[2] = "A02V", [3] = "A05C"}},
+		{name = "Frostbound", tooltip = "A06V", buffs = {"B01T", "B01U", "B01V"}, items = {"I03N", "I03O", "I03P"},
+			tiers = {[2] = {"A06M", "A06N"}, [3] = {"A06O", "A06P"}}},
+		{name = "Askara's", tooltip = "A06W", buffs = {"B01W", "B01X", "B01Y"}, items = {"I03Q", "I03R", "I03S"},
+			tiers = {[2] = {"A06Q"}}, stats = {[2] = {spellPower = 0.05}, [3] = {spellPower = 0.04, healPower = 0.04}}},
+		{name = "Packleader's", tooltip = "A06X", buffs = {"B01Z", "B020", "B021"}, items = {"I03T", "I03U", "I03V"},
+			tiers = {[2] = {"A06R", "A06S"}, [3] = {"A06T", "A06U"}}},
 	}
 
 	local sets = {}
@@ -15430,7 +15439,7 @@ do
 				error("ItemSets: tooltip " .. row.tooltip .. " used by " .. tooltipOwner[row.tooltip] .. " and " .. row.name, 2)
 			end
 			tooltipOwner[row.tooltip] = row.name
-			local set = {name = row.name, tooltip = FourCC(row.tooltip), buffs = {}, items = {}, tiers = {}}
+			local set = {name = row.name, tooltip = FourCC(row.tooltip), buffs = {}, items = {}, tiers = {}, stats = {}}
 			for j = 1, #row.items do
 				local code = row.items[j]
 				if itemOwner[code] ~= nil then
@@ -15442,18 +15451,36 @@ do
 			end
 			local tierCount = 0
 			for pieces = 1, #row.items do
-				local code = row.tiers[pieces]
-				if code ~= nil then
+				local codes = row.tiers[pieces]
+				if type(codes) == "string" then
+					codes = {codes}
+				end
+				if codes ~= nil then
 					tierCount = tierCount + 1
-					local id = FourCC(code)
-					set.tiers[#set.tiers + 1] = {pieces = pieces, ability = id}
-					if not isBonus[id] then
-						isBonus[id] = true
-						bonuses[#bonuses + 1] = id
+					for k = 1, #codes do
+						local id = FourCC(codes[k])
+						set.tiers[#set.tiers + 1] = {pieces = pieces, ability = id}
+						if not isBonus[id] then
+							isBonus[id] = true
+							bonuses[#bonuses + 1] = id
+						end
 					end
+				end
+				local stats = (row.stats or {})[pieces]
+				if stats ~= nil then
+					tierCount = tierCount + 1
+					for stat, value in pairs(stats) do
+						if stat ~= "spellPower" and stat ~= "healPower" or type(value) ~= "number" then
+							error("ItemSets: " .. row.name .. " has a bad stat " .. tostring(stat), 2)
+						end
+					end
+					set.stats[#set.stats + 1] = {pieces = pieces, values = stats}
 				end
 			end
 			for _ in pairs(row.tiers) do
+				tierCount = tierCount - 1
+			end
+			for _ in pairs(row.stats or {}) do
 				tierCount = tierCount - 1
 			end
 			if tierCount ~= 0 then
@@ -15564,6 +15591,23 @@ do
 			end)
 		end
 	end
+
+	-- Spell and heal power of the set tiers, read by Stats on every recompute.
+	function ItemSets.addStats(unit, totals, leaving)
+		local counts = ItemSets.pieces(unit, leaving)
+		for i = 1, #sets do
+			local set = sets[i]
+			for j = 1, #set.stats do
+				if counts[set.name] >= set.stats[j].pieces then
+					for stat, value in pairs(set.stats[j].values) do
+						totals[stat] = totals[stat] + value
+					end
+				end
+			end
+		end
+	end
+
+	Stats.addSource(ItemSets.addStats)
 
 	function ItemSets.init()
 		for i = 1, #sets do
@@ -15740,6 +15784,9 @@ Stats.define("I02G", {healPower = 0.10})
 Stats.define("I00B", {healPower = 0.10})
 Stats.define("I03B", {spellPower = 0.08})
 Stats.define("I03C", {healPower = 0.08})
+Stats.define("I03R", {spellPower = 0.10})
+Stats.define("I03S", {spellPower = 0.06})
+Stats.define("I03W", {spellPower = 0.08})
 -- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
 CreepRespawnSlot = {}
 
@@ -15952,6 +15999,9 @@ do
 		{result = "I028", needs = {{"I02X", 1}, {"I023", 3}, {"I01V", 1}, {"I020", 1}, {"I006", 1}, {"I01K", 3}}},
 		{result = "I026", needs = {{"I02Q", 1}, {"I01J", 3}, {"I016", 2}, {"I020", 1}, {"I00F", 1}}},
 		{result = "I03E", needs = {{"I03M", 1}, {"I03I", 8}, {"I020", 2}}},
+		{result = "I03S", needs = {{"I03Z", 1}, {"I03J", 1}, {"I03I", 6}, {"I01I", 3}}},
+		{result = "I03V", needs = {{"I040", 1}, {"I03K", 2}, {"I03I", 6}, {"I01J", 4}}},
+		{result = "I03O", needs = {{"I041", 1}, {"I03L", 1}, {"I03I", 8}, {"I01K", 5}}},
 	}
 
 	local function isRawcode(code)
@@ -16211,7 +16261,11 @@ do
 		{item = "I013", hero = "H00G", heroName = "Druid"},
 	}
 
+	-- A hero carries at most one of these in its slots.
+	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y"}
+
 	local heroOnly = nil
+	local unique = nil
 	local boundTo = {}
 	local boundItems = {}
 	local switching = {}
@@ -16323,7 +16377,34 @@ do
 		return false
 	end
 
-	local VALIDATORS = {checkBound, checkLevel, checkEquipmentSlots, checkHeroClass}
+	function Items.isUnique(typeId)
+		if unique == nil then
+			unique = {}
+			for i = 1, #UNIQUE_ITEMS do
+				unique[FourCC(UNIQUE_ITEMS[i])] = true
+			end
+		end
+		return unique[typeId] == true
+	end
+
+	local function checkUnique(unit, item)
+		local owner = GetOwningPlayer(unit)
+		if unit ~= udg_HeroPlayer[GetConvertedPlayerId(owner)] or not Items.isUnique(GetItemTypeId(item)) then
+			return true
+		end
+		for i = 0, bj_MAX_INVENTORY - 1 do
+			local held = UnitItemInSlot(unit, i)
+			if held ~= nil and held ~= item and Items.isUnique(GetItemTypeId(held)) then
+				reject(unit, item, function()
+					DisplayTextToPlayer(owner, 0, 0, GOLD .. "You can equip only one |cffff8000Unique|r" .. GOLD .. " item.|r")
+				end)
+				return false
+			end
+		end
+		return true
+	end
+
+	local VALIDATORS = {checkBound, checkLevel, checkEquipmentSlots, checkHeroClass, checkUnique}
 
 	local function notify(unit, leaving)
 		Stats.refresh(unit, leaving)
@@ -16430,6 +16511,131 @@ do
 	Events.onUnit(EVENT_PLAYER_UNIT_SELL_ITEM, function()
 		Items.bind(GetSoldItem(), GetOwningPlayer(GetBuyingUnit()))
 	end)
+end
+UniqueItems = {
+	SEAL = "I03W",
+	COLLAR = "I03X",
+	FROSTRAGE = "I03Y",
+	HUSH = {chance = 10, seconds = 2.00, cooldown = 8.00, scrub = 500.00},
+	PACK = {unit = "nwwg", life = 1000, damage = 45},
+}
+
+do
+	local SILENCE = FourCC("ANsi")
+	local SILENCE_BUFF = FourCC("BNsi")
+	local FROST_ORB = FourCC("AIob")
+	local cooling = {}
+
+	local function holds(unit, code)
+		local id = FourCC(code)
+		for slot = 0, bj_MAX_INVENTORY - 1 do
+			local item = UnitItemInSlot(unit, slot)
+			if item ~= nil and GetItemTypeId(item) == id then
+				return item
+			end
+		end
+		return nil
+	end
+
+	local function isHero(unit)
+		return unit ~= nil and unit == udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(unit))]
+	end
+
+	-- roll is in [0, 100]; a hit puts the holder on cooldown until UniqueItems.hushReady(state, holder).
+	function UniqueItems.hushRoll(state, holder, roll)
+		if state[holder] or roll > UniqueItems.HUSH.chance then
+			return false
+		end
+		state[holder] = true
+		return true
+	end
+
+	function UniqueItems.hushReady(state, holder)
+		state[holder] = nil
+	end
+
+	UniqueItems.random = function()
+		return GetRandomReal(0.00, 100.00)
+	end
+
+	local function silence(source, target)
+		local hush = UniqueItems.HUSH
+		local x, y = GetUnitX(target), GetUnitY(target)
+		local dummy = CreateUnit(GetOwningPlayer(source), FourCC("h01T"), x, y, 0.00)
+		UnitApplyTimedLife(dummy, FourCC("BTLF"), 2.00)
+		UnitAddAbility(dummy, SILENCE)
+		BlzSetUnitAbilityManaCost(dummy, SILENCE, 0, 0)
+		BlzSetUnitAbilityCooldown(dummy, SILENCE, 0, 0.00)
+		IssuePointOrder(dummy, "silence", x, y)
+		-- Stock Silence ignores runtime duration and area, so the buff is trimmed to the target and to HUSH.seconds by script.
+		local t = CreateTimer()
+		TimerStart(t, 0.20, false, function()
+			local g = CreateGroup()
+			GroupEnumUnitsInRange(g, x, y, hush.scrub, nil)
+			ForGroup(g, function()
+				local u = GetEnumUnit()
+				if u ~= target then
+					UnitRemoveAbility(u, SILENCE_BUFF)
+				end
+			end)
+			DestroyGroup(g)
+			TimerStart(t, math.max(hush.seconds - 0.20, 0.00), false, function()
+				UnitRemoveAbility(target, SILENCE_BUFF)
+				DestroyTimer(t)
+			end)
+		end)
+	end
+
+	local function onDamage(event)
+		local source, target = event.source, event.target
+		if not event.isSpell or event.amount <= 0 or not isHero(source) or holds(source, UniqueItems.SEAL) == nil then
+			return
+		end
+		if not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(source)) or IsUnitType(target, UNIT_TYPE_STRUCTURE) then
+			return
+		end
+		if UniqueItems.hushRoll(cooling, source, UniqueItems.random()) then
+			silence(source, target)
+			local t = CreateTimer()
+			TimerStart(t, UniqueItems.HUSH.cooldown, false, function()
+				DestroyTimer(t)
+				UniqueItems.hushReady(cooling, source)
+			end)
+		end
+	end
+
+	local function onSummon()
+		local summoned, summoner = GetSummonedUnit(), GetSummoningUnit()
+		local pack = UniqueItems.PACK
+		if GetUnitTypeId(summoned) ~= FourCC(pack.unit) or holds(summoner, UniqueItems.COLLAR) == nil then
+			return
+		end
+		BlzSetUnitMaxHP(summoned, pack.life)
+		SetUnitState(summoned, UNIT_STATE_LIFE, pack.life)
+		BlzSetUnitDiceNumber(summoned, 1, 0)
+		BlzSetUnitDiceSides(summoned, 1, 0)
+		BlzSetUnitBaseDamage(summoned, pack.damage - 1, 0)
+	end
+
+	-- The stock Orb of Frost carries bonus damage the item's stat budget does not include.
+	local function onItemsChanged(unit)
+		local item = holds(unit, UniqueItems.FROSTRAGE)
+		if item ~= nil then
+			local ability = BlzGetItemAbility(item, FROST_ORB)
+			if ability ~= nil then
+				BlzSetAbilityRealLevelField(ability, ABILITY_RLF_DAMAGE_BONUS_IDAM, 0, 0.00)
+			end
+		end
+	end
+
+	function UniqueItems.init()
+		Damage.onAfter(onDamage)
+		Events.onUnit(EVENT_PLAYER_UNIT_SUMMON, onSummon)
+		Items.onChanged(onItemsChanged)
+		OnUnitDeindex(function()
+			cooling[GetIndexedUnit()] = nil
+		end)
+	end
 end
 --But you may use a few functions within the system to your pleasing >:D
 function TeleportPlayerHeroes(p, r)
@@ -17479,6 +17685,7 @@ function InitCustomTriggers()
 	InitTrig_Bound_Setup()
 	Stats.init()
 	Items.init()
+	UniqueItems.init()
 	SafeCall(HeroPassives.init)
 	SafeCall(Craft.init)
 	InitTrig_Respmob_start()

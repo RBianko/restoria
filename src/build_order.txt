@@ -100,6 +100,7 @@ systems/item_stats.lua
 systems/creep_respawn.lua
 systems/craft.lua
 systems/items.lua
+systems/unique_items.lua
 systems/teleport.lua
 systems/damage_printer.lua
 systems/skill_books.lua

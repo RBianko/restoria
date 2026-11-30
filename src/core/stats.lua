@@ -17,7 +17,7 @@ do
 	-- ABILITY_ILF_ATTACK_BONUS reads the first data field of any ability, so only Item Damage Bonus based ones (AItg family) count.
 	local attackBonusAbilities = {
 		"AItg", "AIth", "AIti", "AItj", "AItk", "AItl", "AItn", "AItc", "AItf", "AIt6", "AIt9", "AItx",
-		"A01V", "A02K", "A02V", "A02W", "A03J", "A03K", "A05K", "A05V",
+		"A01V", "A02K", "A02V", "A02W", "A03J", "A03K", "A05K", "A05V", "A06C", "A06K", "A06R",
 	}
 	local isAttackBonus = nil
 
@@ -50,7 +50,7 @@ do
 			end
 		end
 		for i = 1, #sources do
-			sources[i](unit, totals)
+			sources[i](unit, totals, leaving)
 		end
 		return totals
 	end

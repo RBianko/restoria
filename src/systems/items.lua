@@ -50,7 +50,11 @@ do
 		{item = "I013", hero = "H00G", heroName = "Druid"},
 	}
 
+	-- A hero carries at most one of these in its slots.
+	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y"}
+
 	local heroOnly = nil
+	local unique = nil
 	local boundTo = {}
 	local boundItems = {}
 	local switching = {}
@@ -162,7 +166,34 @@ do
 		return false
 	end
 
-	local VALIDATORS = {checkBound, checkLevel, checkEquipmentSlots, checkHeroClass}
+	function Items.isUnique(typeId)
+		if unique == nil then
+			unique = {}
+			for i = 1, #UNIQUE_ITEMS do
+				unique[FourCC(UNIQUE_ITEMS[i])] = true
+			end
+		end
+		return unique[typeId] == true
+	end
+
+	local function checkUnique(unit, item)
+		local owner = GetOwningPlayer(unit)
+		if unit ~= udg_HeroPlayer[GetConvertedPlayerId(owner)] or not Items.isUnique(GetItemTypeId(item)) then
+			return true
+		end
+		for i = 0, bj_MAX_INVENTORY - 1 do
+			local held = UnitItemInSlot(unit, i)
+			if held ~= nil and held ~= item and Items.isUnique(GetItemTypeId(held)) then
+				reject(unit, item, function()
+					DisplayTextToPlayer(owner, 0, 0, GOLD .. "You can equip only one |cffff8000Unique|r" .. GOLD .. " item.|r")
+				end)
+				return false
+			end
+		end
+		return true
+	end
+
+	local VALIDATORS = {checkBound, checkLevel, checkEquipmentSlots, checkHeroClass, checkUnique}
 
 	local function notify(unit, leaving)
 		Stats.refresh(unit, leaving)

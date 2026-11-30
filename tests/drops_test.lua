@@ -43,6 +43,8 @@ for _, unit in ipairs({"ngh2", "ndmu", "n019", "n01A"}) do
 end
 check(codes(row("ngh2").entries) == "I03I,I03B,I03C,I03D", "Cold Ghost drops")
 check(codes(row("ndmu").entries) == "I03I,I039,I03A,I03D" and row("ndmu").entries[4].chance == 0.5, "Fallen Guardian drops")
+check(codes(row("n019").entries) == "I03I,I03R,I03U,I03B" and row("n019").entries[2].chance == 0.75, "Frost Wraith drops")
+check(codes(row("n01A").entries) == "I03I,I03N,I03U,I039", "Frostbound Guardian drops")
 for _, r in ipairs(Drops.creeps) do
 	check(r.pick == "one", r.unit .. " creep rows drop at most one item")
 end
@@ -52,7 +54,7 @@ check(codes(row("n006").entries) == "I02N,I024,I027,I01E", "n006 Sowuh drops")
 check(codes(row("n003").entries) == "I02O,I01Q,I021,I026", "n003 Wild Owl drops")
 check(row("n006").zone == "Magic Grove" and row("n001").zone == "Wolf Forest", "zones")
 
-local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 10, askara = 6, cronk = 7, balar = 6}
+local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 10, askara = 8, cronk = 9, balar = 8}
 check(#Drops.bosses == 8, "8 boss rows")
 for id, n in pairs(bossCounts) do
 	local r = bossRow(id)

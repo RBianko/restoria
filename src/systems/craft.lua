@@ -24,6 +24,9 @@ do
 		{result = "I028", needs = {{"I02X", 1}, {"I023", 3}, {"I01V", 1}, {"I020", 1}, {"I006", 1}, {"I01K", 3}}},
 		{result = "I026", needs = {{"I02Q", 1}, {"I01J", 3}, {"I016", 2}, {"I020", 1}, {"I00F", 1}}},
 		{result = "I03E", needs = {{"I03M", 1}, {"I03I", 8}, {"I020", 2}}},
+		{result = "I03S", needs = {{"I03Z", 1}, {"I03J", 1}, {"I03I", 6}, {"I01I", 3}}},
+		{result = "I03V", needs = {{"I040", 1}, {"I03K", 2}, {"I03I", 6}, {"I01J", 4}}},
+		{result = "I03O", needs = {{"I041", 1}, {"I03L", 1}, {"I03I", 8}, {"I01K", 5}}},
 	}
 
 	local function isRawcode(code)

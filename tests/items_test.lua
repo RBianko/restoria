@@ -222,4 +222,28 @@ function GetBuyingUnit() return druid end
 handlers.sell({type = "n000"})
 assert(Items.ownerOf(shopItem) == players[2], "shop purchase binds to the buyer")
 
+local wearer = unit("H001", players[1], 99)
+udg_HeroPlayer[1] = wearer
+local seal = item("I03W", ITEM_TYPE_POWERUP, 1, 37)
+pickup(wearer, seal)
+assert(UnitHasItem(wearer, seal), "first unique item accepted")
+log = {}
+local axe = item("I03Y", ITEM_TYPE_CHARGED, 1, 45)
+pickup(wearer, axe)
+assert(not UnitHasItem(wearer, axe), "a second unique item is refused")
+expect("msg:|cffffcc00You can equip only one |cffff8000Unique|r|cffffcc00 item.|r", "unique message")
+local seal2 = item("I03W", ITEM_TYPE_POWERUP, 1, 37)
+pickup(wearer, seal2)
+assert(not UnitHasItem(wearer, seal2), "a second copy of the same unique item is refused")
+log = {}
+local bigPet = unit("U002", players[1], 99)
+pickup(bigPet, axe)
+assert(UnitHasItem(bigPet, axe), "the pet carries a unique item regardless")
+UnitRemoveItem(wearer, seal)
+log = {}
+UnitRemoveItem(bigPet, axe)
+pickup(wearer, axe)
+assert(UnitHasItem(wearer, axe), "unique item accepted once the other one is gone")
+assert(Items.isUnique(FourCC("I03X")) and not Items.isUnique(FourCC("I00A")), "unique list")
+
 print("ITEMS_OK")

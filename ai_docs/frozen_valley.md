@@ -33,7 +33,12 @@ Approved list: owner doc tab "Frozen Valley — черновик". Done in parts
   A060/A061 (attack speed 3 %/10 %); `Drops` rows for the four creeps and three bosses (set pieces and uniques come with B);
   all appended to save `ITEM_TYPES` (with the L25 items I02Z, I030, I032-I034, which were missing). Tests `fv_items_*`,
   `askara/cronk/balar_respawn_drops_loot`.
-- [ ] B: L40 sets (Frostbound, Askara's, Packleader's), uniques, their recipes and drops.
+- [x] B (2026-11-30): sets Frostbound I03N Aegis / I03O Cuirass (recipe I041) / I03P Girdle, Askara's I03Q Shroud / I03R
+  Hushwand / I03S Pendant (recipe I03Z), Packleader's I03T Longbow / I03U Arrows / I03V Grips (recipe I040), set bonuses with
+  several abilities and spell/heal power (`ItemSets` rows, tooltip spellbooks A06V-A06X, auras A06Y-A076, buffs B01T-B021,
+  set abilities A06M-A06U); uniques I03W Seal of the Demoness (L37, Hush), I03X Collar of the Hound (L41, Call of the Pack A06J),
+  I03Y Frostrage, Axe of Balar (L45, stock Orb of Frost), one unique per hero; item bonus abilities A062-A06K; recipes sold at
+  `n01B` (11 of 12 slots); drops per the tab. Tests `fv_sets_tiers`, `fv_unique_*`, `fv_set_recipes`.
 - [ ] C: L25 rework to VP, L15-20 sets to VP, two-hand weapons for Berserks.
 - Item levels 35 (6 non-set items) and 40 (3 sets), balanced with the Value Points system from the owner's design doc (35: 150 VP, 40: 170 VP per item; set bonus = 50 % of one item's VP). Armor costs 15 VP per point, at most item level / 5 + 2 per item (owner 2026-11-29, `systems/game_systems.md`).
 - Recipes for the zone (`Craft` rows) and drops from the zone's creeps and bosses: a `Frozen Valley` zone row and `askara`/`cronk`/`balar` boss rows in `Drops` (`systems/drops.lua`, see `systems/game_systems.md` "Drops"; the drop system rewrite is done, 2026-11-30).

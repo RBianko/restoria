@@ -39,9 +39,13 @@ function UnitRemoveAbility(u, id)
 end
 function SetUnitAbilityLevel(u, id, level) u.abilities[code(id)] = level end
 
+local statsSource = nil
+Stats = {addSource = function(f) statsSource = f end}
+
 dofile(root .. "/src/systems/item_sets.lua")
 ItemSets.init()
-assert(#disabled == 8, "tooltips disabled for every player: " .. #disabled)
+assert(#disabled == 14, "tooltips disabled for every player: " .. #disabled)
+assert(statsSource == ItemSets.addStats, "set stats registered as a Stats source")
 
 local function unit(owner, ...)
 	local u = {owner = owner, slots = {}, abilities = {}}
@@ -155,6 +159,34 @@ check(hunter, "A02V,A058:2", "retry grants the set's A02V once the item's copy i
 hunter.slots[2] = nil
 ItemSets.refresh(hunter)
 check(hunter, "A058", "below 2 pieces: the set's A02V removed")
+
+local frost = unit(players[1], "I03N", "I03O")
+udg_HeroPlayer[1] = frost
+ItemSets.refresh(frost)
+check(frost, "A06M,A06N,A06V:2", "Frostbound 2 pieces: both 2-piece abilities")
+frost.slots[3] = {code = "I03P"}
+ItemSets.refresh(frost)
+check(frost, "A06M,A06N,A06O,A06P,A06V:3", "Frostbound 3 pieces: all four abilities")
+ItemSets.refresh(frost, frost.slots[3])
+check(frost, "A06M,A06N,A06V:2", "Frostbound 3-piece abilities leave with the third piece")
+
+local function power(u, leaving)
+	local totals = {spellPower = 0.0, healPower = 0.0}
+	ItemSets.addStats(u, totals, leaving)
+	return totals
+end
+local caster = unit(players[1], "I03Q")
+udg_HeroPlayer[1] = caster
+assert(power(caster).spellPower == 0, "one Askara piece: no set power")
+caster.slots[2] = {code = "I03R"}
+ItemSets.refresh(caster)
+check(caster, "A06Q,A06W:2", "Askara's 2 pieces: MP ability")
+assert(math.abs(power(caster).spellPower - 0.05) < 1e-9 and power(caster).healPower == 0, "Askara's 2 pieces: +5 % spell power")
+caster.slots[3] = {code = "I03S"}
+local full = power(caster)
+assert(math.abs(full.spellPower - 0.09) < 1e-9 and math.abs(full.healPower - 0.04) < 1e-9, "Askara's 3 pieces: cumulative power")
+assert(math.abs(power(caster, caster.slots[3]).spellPower - 0.05) < 1e-9, "leaving piece not counted for power")
+assert(power(unit(players[2], "I03Q", "I03R", "I03S")).spellPower == 0, "power only for the player's hero")
 
 indexed = swapped
 deindex()

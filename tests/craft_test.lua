@@ -70,9 +70,10 @@ expectError({{result = "I001", needs = {{"I002", 1}, {"I003", 2}}}, {result = "I
 expectError({{result = "I001", needs = {{"I001", 1}}}}, "recipe cycle", "result is its own ingredient")
 expectError({{result = "I001", needs = {{"I002", 1}}}, {result = "I002", needs = {{"I001", 1}}}}, "recipe cycle", "two-recipe cycle")
 
-assert(#Craft.recipes == 19, "19 recipes, got " .. #Craft.recipes)
+assert(#Craft.recipes == 22, "22 recipes, got " .. #Craft.recipes)
 assert(Craft.recipes[1].code == "I01J" and Craft.recipes[18].code == "I026", "recipe order kept")
 assert(Craft.recipes[19].code == "I03E" and #Craft.recipes[19].needs == 3, "Signet of the Frozen Heart recipe")
+assert(Craft.recipes[20].code == "I03S" and Craft.recipes[21].code == "I03V" and Craft.recipes[22].code == "I03O", "Frozen Valley set recipes")
 
 local function slots(list)
 	local out = {}
