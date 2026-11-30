@@ -120,7 +120,8 @@ abilities it added to every unit are gone; the two ability objects stay in the o
   The event fires after armor and the attack-type table, before life changes.
 - Per hit the engine builds `event = {source, target, amount, kind, isAttack, isSpell}`, runs every
   `Damage.onBefore(fn(event))` handler in registration order (they may change `event.amount`; negative is
-  clamped to 0), applies it with `BlzSetEventDamage` if it changed, then runs every `Damage.onAfter(fn(event))`.
+  clamped to 0), then every `Damage.onFinal(fn(event))` handler (registered at any time, they still run after all of`n  `onBefore`: floors and caps on the final amount, Deathless Rage), applies it with `BlzSetEventDamage` if it changed,
+  then runs every `Damage.onAfter(fn(event))`.
   Handlers run through `SafeCall`. There are no event globals.
 - `isAttack` = `BlzGetEventIsAttack()`, `isSpell = not isAttack`.
 - `Damage.deal(source, target, amount, kind)`: `Damage.PHYSICAL` = `ATTACK_TYPE_MELEE` + `DAMAGE_TYPE_NORMAL`
@@ -217,6 +218,7 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | `BlzGetUnitArmor` includes bonus armor? | Yes: H001 base 2, with Ring of Protection `rde1` 4, plus `AId5` 9. |
 | `BlzGetAbilityIntegerLevelField(a, ABILITY_ILF_ATTACK_BONUS, ...)` on non-attack-bonus abilities? | Returns the ability's first data field whatever it means: H001 alone gives 6 (`AInv`, its slot count); with this map's `ratc` 606 (`AItx` 200, `AId0` 100, `A02X` 300, and `A02X` is a life bonus based on `AIl1`). `Stats.attackBonus` therefore counts only a whitelist of attack-bonus abilities (200 with `ratc`). |
 | `BlzGetUnitBaseDamage` includes the primary attribute bonus? | Yes (block 1): H001 object base 5 + STR 12 × 0.5 → 11; its attacks hit base + 1d3 + 200 (`ratc`) = 212–214. |
+| `BlzSetUnitBaseDamage` on a hero (2026-11-30, `fact_hero_base_damage_setter`)? | Symmetric with the getter: `set(get)` leaves `get` unchanged (H001 11 → 11), so the setter also counts the primary bonus and `UnitDeltas` `baseDamage` works on heroes (Primal Balance). The bonus is `floor(0.5 x primary)`: STR 13 / 14 read 11 / 12 on base 5. |
 | `BlzSetEventDamage` after a nested `UnitDamageTarget` inside a `DAMAGED` handler? | Applies to the outer hit (outer lost the set 33, inner its own 50). |
 | `BlzSetUnitIntegerField(u, UNIT_IF_DEFENSE_TYPE, n)` | Works; `n` follows the misc-data order (4 normal, 5 hero, 6 divine). |
 | `UnitAddAbility` / `UnitRemoveAbility` with an id an item already gives (I01Q has A02V)? | Block 6, `sets_fact_item_ability_overlap`: item first → `UnitAddAbility` returns false (bonus stays 15), and `UnitRemoveAbility` returns true and strips the item's copy (bonus 0 while the item is still held). Unit first → picking up the item adds a second copy (bonus 30, two entries); `UnitRemoveAbility` removes one copy. Only remove abilities you added. |

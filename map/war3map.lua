@@ -299,6 +299,7 @@ Damage = {
 do
 	local beforeHandlers = {}
 	local afterHandlers = {}
+	local finalHandlers = {}
 	local pending = nil
 	local depth = 0
 
@@ -334,6 +335,7 @@ do
 		}
 		depth = depth + 1
 		runAll(beforeHandlers, event)
+		runAll(finalHandlers, event)
 		if event.amount < 0 then
 			event.amount = 0
 		end
@@ -350,6 +352,12 @@ do
 	function Damage.onBefore(handler)
 		assert(type(handler) == "function", "Damage.onBefore: handler must be a function")
 		beforeHandlers[#beforeHandlers + 1] = handler
+	end
+
+	-- Runs after every onBefore handler, whenever it was registered: for floors and caps on the final amount.
+	function Damage.onFinal(handler)
+		assert(type(handler) == "function", "Damage.onFinal: handler must be a function")
+		finalHandlers[#finalHandlers + 1] = handler
 	end
 
 	function Damage.onAfter(handler)
@@ -975,7 +983,7 @@ do
 			read = function(u) return BlzGetUnitAttackCooldown(u, 0) end,
 			write = function(u, value) BlzSetUnitAttackCooldown(u, value, 0) end,
 		},
-		-- Creeps only: on a hero the getter also counts the primary attribute bonus.
+		-- On a hero the getter and the setter both count the primary attribute bonus, so a delta still adds up.
 		baseDamage = {
 			integer = true,
 			read = function(u) return BlzGetUnitBaseDamage(u, 0) end,
@@ -12495,7 +12503,7 @@ do
 		{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h2M4", minLevel = 40,
 			skills = {"A2D1", "A2D5", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}, ult = "A2D6"},
 		{id = "fallen", tier = 2, from = {"H00A"}, to = "H000", mentor = "h2M5", minLevel = 40,
-			skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, inherits = {A2F1 = "A009"}},
+			skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, inherits = {A2F1 = "A009"}, ult = "A2F5"},
 		{id = "paladin", tier = 2, from = {"H00A"}, to = "H00P", mentor = "h2M6", minLevel = 40,
 			skills = {"A00Q", "A2L1", "A2L2", "A2L3"}},
 		{id = "overlord", tier = 2, from = {"H00J"}, to = "H003", mentor = "h2M7", minLevel = 40,
@@ -12505,7 +12513,7 @@ do
 		{id = "seer", tier = 2, from = {"H00F"}, to = "H00S", mentor = "h2M9", minLevel = 40,
 			skills = {"A2E1", "A2E2", "A2E3", "A2E4"}, inherits = {A2E1 = "A00T"}},
 		{id = "soul_warden", tier = 2, from = {"H00D"}, to = "H00X", mentor = "h2MA", minLevel = 40,
-			skills = {"A01B", "A2U1", "A2U2", "A2U3"}},
+			skills = {"A2U4", "A2U1", "A2U2", "A2U3"}, inherits = {A2U4 = "A01B"}, ult = "A2U5"},
 		{id = "keeper", tier = 2, from = {"H00G"}, to = "H00T", mentor = "h2MB", minLevel = 40,
 			skills = {"A2K1", "A2K2", "A2K3", "A2K4"}, inherits = {A2K1 = "A00R"}},
 		{id = "herald", tier = 2, from = {"H00C"}, to = "H00Q", mentor = "h2MC", minLevel = 40,
@@ -13721,8 +13729,8 @@ do
 		{code = "A2E2", tier = 2, kind = "damage", shape = "earthsplitter", stat = "INT", flat = 170, k = 1.40},
 		{code = "A2E3", tier = 2, kind = "damage", shape = "stormshield", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
 		{code = "A2E4", tier = 2, kind = "damage", shape = "stormtotem", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.15, 0.17, 0.19, 0.21, 0.23}},
-		{code = "A2U1", tier = 2, kind = "damage", shape = "leap", stat = "STR", damage = "physical", flat = 130, k = 1.10},
-		{code = "A2U2", tier = 2, kind = "damage", shape = "maul", stat = "STR", damage = "physical", flat = 130, k = 1.05},
+		{code = "A2U1", tier = 2, kind = "damage", shape = "leap", stat = "S", damage = "physical", flat = 130, k = 1.10},
+		{code = "A2U2", tier = 2, kind = "damage", shape = "maul", stat = "S", damage = "physical", flat = 130, k = 1.05},
 		{code = "A2K1", tier = 2, kind = "heal", shape = "lifebloom", stat = "INT", flat = 105, k = 0.85,
 			second = {kind = "heal", stat = "INT", flat = 50, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
 		{code = "A2K2", tier = 2, kind = "heal", shape = "grove", stat = "INT", flat = {6, 7, 8, 9, 10}, k = {0.06, 0.07, 0.08, 0.09, 0.10}},
@@ -13736,7 +13744,8 @@ do
 		{code = "A2M2", tier = 2, kind = "damage", shape = "spirit_drain", stat = "INT", flat = 275, k = 2.30},
 	}
 
-	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
+	-- S is the higher of STR and AGI (Soul Warden).
+	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true, S = true}
 	-- Attack damage and armor grow on their own, so their coefficients stay flat over the levels.
 	local GROWS_ALONE = {ATK = true, ARMOR = true}
 	local KINDS = {damage = true, heal = true}
@@ -13859,6 +13868,8 @@ do
 			return Stats.attackDamage(unit)
 		elseif stat == "ARMOR" then
 			return BlzGetUnitArmor(unit)
+		elseif stat == "S" then
+			return math.max(GetHeroStr(unit, true), GetHeroAgi(unit, true))
 		end
 		return GetHeroInt(unit, true)
 	end
@@ -14004,6 +14015,8 @@ do
 		end
 		refreshSteelArmor(hero)
 		Defender.refreshBulwark(hero)
+		Fallen.refresh(hero)
+		SoulWarden.refresh(hero)
 	end
 
 	local function onBeforeDamage(event)
@@ -14011,7 +14024,7 @@ do
 			return
 		end
 		local level = GetUnitAbilityLevel(event.target, DRUID_ARMOUR)
-		if level == 0 or GetRandomInt(1, 100) > SoulWarden.blockChance(event.target) then
+		if level == 0 or GetRandomInt(1, 100) > HeroPassives.BLOCK_CHANCE then
 			return
 		end
 		event.amount = HeroPassives.blocked(event.amount, HeroPassives.druidBlock(level, GetHeroStr(event.target, true)), HeroPassives.BLOCK_MINIMUM)
@@ -14937,7 +14950,11 @@ Fallen = {
 	PER_SOUL = 0.15,
 	HP_COST = 0.15,
 	SOUL_WINDOW = 3.00,
-	SOUL_LIFE = 20.00,
+	SOUL_LIFE = 60.00,
+	SOUL_BONUS = 0.01,
+	WRATH_TAKEN = 0.12,
+	RAGE_DURATION = {8.00, 9.00, 10.00},
+	RAGE_HEAL = {0.30, 0.40, 0.50},
 }
 
 do
@@ -14949,11 +14966,17 @@ do
 	local SOULS = "fallen_soul"
 	local STRIKE_EFFECT = "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
 	local SOUL_EFFECT = "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
+	local RAGE_EFFECT = "Abilities\\Spells\\Undead\\UnholyFrenzy\\UnholyFrenzyTarget.mdl"
 	local WRATH_ATTACK = {0.15, 0.18, 0.21, 0.24, 0.27}
+	local WRATH_SPEED = {0.15, 0.17, 0.19, 0.21, 0.23}
+	local WRATH_MOVE = {0.10, 0.12, 0.14, 0.16, 0.18}
+	local WRATH_SELF_HIT = {0.10, 0.12, 0.14, 0.16, 0.18}
 	local WARD_REDUCTION = {0.12, 0.15, 0.18, 0.21, 0.24}
+	local WARD_LEECH = {0.10, 0.12, 0.14, 0.16, 0.18}
 	local LIFESTEAL = {0.20, 0.25, 0.30, 0.35, 0.40}
 	local MAX_SOULS = {3, 4, 5, 6, 7}
 	local lastHit = {}
+	local rages = {}
 
 	-- Returns the damage and the self-heal of one Dark Strike.
 	function Fallen.strike(damage, heal, wrath, souls)
@@ -14968,16 +14991,49 @@ do
 		return math.max(1.00, life * (1.00 - Fallen.HP_COST))
 	end
 
+	-- The Wrath self-hit is a life cost, never a kill.
+	function Fallen.selfHitLife(life, dealt, share)
+		return math.max(1.00, life - dealt * share)
+	end
+
 	function Fallen.soulFrom(hit, now)
 		return hit ~= nil and now - hit.at <= Fallen.SOUL_WINDOW
+	end
+
+	function Fallen.speeds(level, wrath, souls)
+		local attack, move = Fallen.SOUL_BONUS * souls, Fallen.SOUL_BONUS * souls
+		if level > 0 and wrath then
+			attack, move = attack + WRATH_SPEED[level], move + WRATH_MOVE[level]
+		end
+		return attack, move
+	end
+
+	function Fallen.rageFloor(amount, life)
+		return math.min(amount, math.max(life - 1.00, 0.00))
 	end
 
 	function Fallen.wrathBonus(level)
 		return WRATH_ATTACK[level]
 	end
 
+	function Fallen.wrathSpeed(level)
+		return WRATH_SPEED[level]
+	end
+
+	function Fallen.wrathMove(level)
+		return WRATH_MOVE[level]
+	end
+
+	function Fallen.selfHit(level)
+		return WRATH_SELF_HIT[level]
+	end
+
 	function Fallen.wardReduction(level)
 		return WARD_REDUCTION[level]
+	end
+
+	function Fallen.wardLeech(level)
+		return WARD_LEECH[level]
 	end
 
 	function Fallen.lifesteal(level)
@@ -14996,13 +15052,38 @@ do
 		return SkillMarks.stacks(unit, SOULS)
 	end
 
+	function Fallen.raging(unit)
+		local rage = rages[unit]
+		return rage ~= nil and rage.ends > Clock.now()
+	end
+
+	function Fallen.rageTaken(unit)
+		local rage = rages[unit]
+		return rage ~= nil and rage.taken or 0
+	end
+
+	function Fallen.refresh(hero)
+		local level = GetUnitAbilityLevel(hero, STANCE)
+		local attack, move = Fallen.speeds(level, level > 0 and Fallen.inWrath(hero), Fallen.souls(hero))
+		if attack == 0 and UnitDeltas.get(hero, "A2F2", "attackCooldown") == 0 and UnitDeltas.get(hero, "A2F2", "moveSpeed") == 0 then
+			return
+		end
+		local cooldown = UnitDeltas.base(hero, "attackCooldown")
+		UnitDeltas.set(hero, "A2F2", "attackCooldown", cooldown / (1.00 + attack) - cooldown)
+		UnitDeltas.set(hero, "A2F2", "moveSpeed", UnitDeltas.base(hero, "moveSpeed") * move)
+	end
+
 	-- Ward is the stance whenever Wrath (the toggle buff) is off.
 	local function onBeforeDamage(event)
 		local source, target = event.source, event.target
 		if target ~= nil then
 			local level = GetUnitAbilityLevel(target, STANCE)
-			if level > 0 and not Fallen.inWrath(target) then
-				event.amount = event.amount * (1.00 - WARD_REDUCTION[level])
+			if level > 0 then
+				if Fallen.inWrath(target) then
+					event.amount = event.amount * (1.00 + Fallen.WRATH_TAKEN)
+				else
+					event.amount = event.amount * (1.00 - WARD_REDUCTION[level])
+				end
 			end
 		end
 		if event.isAttack and source ~= nil then
@@ -15010,7 +15091,21 @@ do
 			if level > 0 and Fallen.inWrath(source) then
 				event.amount = event.amount * (1.00 + WRATH_ATTACK[level])
 			end
+			local souls = Fallen.souls(source)
+			if souls > 0 then
+				event.amount = event.amount * (1.00 + Fallen.SOUL_BONUS * souls)
+			end
 		end
+	end
+
+	-- What he would have taken counts for the heal-back, the floor only keeps him alive.
+	local function onFinalDamage(event)
+		local target = event.target
+		if target == nil or not Fallen.raging(target) or event.amount <= 0 then
+			return
+		end
+		rages[target].taken = rages[target].taken + event.amount
+		event.amount = Fallen.rageFloor(event.amount, GetWidgetLife(target))
 	end
 
 	local function onAfterDamage(event)
@@ -15018,10 +15113,20 @@ do
 		if source == nil or target == nil or event.amount <= 0 then
 			return
 		end
-		if event.isAttack and GetUnitAbilityLevel(source, PACT_BUFF) > 0 then
-			local level = GetUnitAbilityLevel(source, PACT)
-			if level > 0 then
-				Heal.apply(source, source, event.amount * LIFESTEAL[level])
+		local ward = GetUnitAbilityLevel(target, STANCE)
+		if ward > 0 and not Fallen.inWrath(target) and UnitAlive(target) then
+			Heal.apply(target, target, event.amount * WARD_LEECH[ward])
+		end
+		if event.isAttack then
+			local wrath = GetUnitAbilityLevel(source, STANCE)
+			if wrath > 0 and Fallen.inWrath(source) and UnitAlive(source) then
+				SetWidgetLife(source, Fallen.selfHitLife(GetWidgetLife(source), event.amount, WRATH_SELF_HIT[wrath]))
+			end
+			if GetUnitAbilityLevel(source, PACT_BUFF) > 0 then
+				local level = GetUnitAbilityLevel(source, PACT)
+				if level > 0 then
+					Heal.apply(source, source, event.amount * LIFESTEAL[level])
+				end
 			end
 		end
 		if GetUnitAbilityLevel(source, HARVEST) > 0 and IsUnitEnemy(target, GetOwningPlayer(source)) then
@@ -15040,7 +15145,16 @@ do
 		SetTextTagFadepoint(tag, 1.00)
 	end
 
+	local function dropRage(unit)
+		if rages[unit] ~= nil then
+			DestroyTimer(rages[unit].timer)
+			DestroyEffect(rages[unit].effect)
+			rages[unit] = nil
+		end
+	end
+
 	local function onDeath(dying)
+		dropRage(dying)
 		local hit = lastHit[dying]
 		lastHit[dying] = nil
 		if not Fallen.soulFrom(hit, Clock.now()) then
@@ -15051,9 +15165,12 @@ do
 		if level == 0 or not UnitAlive(fallen) then
 			return
 		end
-		local mark = SkillMarks.add(fallen, SOULS, {stacks = 1, max = MAX_SOULS[level], duration = Fallen.SOUL_LIFE})
+		local mark = SkillMarks.add(fallen, SOULS, {stacks = 1, max = MAX_SOULS[level], duration = Fallen.SOUL_LIFE, onExpire = function()
+			Fallen.refresh(fallen)
+		end})
 		DestroyEffect(AddSpecialEffectTarget(SOUL_EFFECT, fallen, "chest"))
 		showSoul(fallen, mark.stacks)
+		Fallen.refresh(fallen)
 	end
 
 	local function darkStrike(caster, target, level)
@@ -15062,6 +15179,7 @@ do
 		end
 		local row = SkillScaling.row("A2F1")
 		local souls = SkillMarks.consume(caster, SOULS)
+		Fallen.refresh(caster)
 		local damage, heal = Fallen.strike(SkillScaling.amount(caster, row, level), SkillScaling.amount(caster, row, level, "second"),
 			Fallen.inWrath(caster), souls)
 		DestroyEffect(AddSpecialEffectTarget(STRIKE_EFFECT, target, "chest"))
@@ -15074,15 +15192,55 @@ do
 		SetWidgetLife(caster, Fallen.pactLife(GetWidgetLife(caster)))
 	end
 
+	local function endRage(unit)
+		local rage = rages[unit]
+		if rage == nil then
+			return
+		end
+		rages[unit] = nil
+		DestroyTimer(rage.timer)
+		DestroyEffect(rage.effect)
+		if UnitAlive(unit) and rage.taken > 0 then
+			Heal.apply(unit, unit, rage.taken * Fallen.RAGE_HEAL[rage.level])
+		end
+	end
+
+	local function deathlessRage(caster, _, level)
+		endRage(caster)
+		local rage = {level = level, taken = 0.00, ends = Clock.now() + Fallen.RAGE_DURATION[level], timer = CreateTimer(),
+			effect = AddSpecialEffectTarget(RAGE_EFFECT, caster, "overhead")}
+		rages[caster] = rage
+		TimerStart(rage.timer, Fallen.RAGE_DURATION[level], false, function()
+			endRage(caster)
+		end)
+	end
+
+	local function onOrder(unit)
+		local order = GetIssuedOrderId()
+		if (order ~= OrderId("immolation") and order ~= OrderId("unimmolation")) or GetUnitAbilityLevel(unit, STANCE) == 0 then
+			return
+		end
+		local t = CreateTimer()
+		TimerStart(t, 0.10, false, function()
+			DestroyTimer(t)
+			Fallen.refresh(unit)
+		end)
+	end
+
 	Spells.register("A2F1", darkStrike)
 	Spells.register("A2F3", bloodPact)
+	Spells.register("A2F5", deathlessRage)
 	Damage.onBefore(onBeforeDamage)
+	Damage.onFinal(onFinalDamage)
 	Damage.onAfter(onAfterDamage)
 	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
+	Events.onUnit(EVENT_PLAYER_UNIT_ISSUED_ORDER, onOrder)
 
 	function Fallen.init()
 		OnUnitDeindex(function()
-			lastHit[GetIndexedUnit()] = nil
+			local unit = GetIndexedUnit()
+			lastHit[unit] = nil
+			dropRage(unit)
 		end)
 	end
 end
@@ -15773,23 +15931,74 @@ SoulWarden = {
 	LEAP_TIME = 0.35,
 	LEAP_HEIGHT = 160.00,
 	BOUND_TIME = 6.00,
+	REND_TIME = 6.00,
 	MAUL_RANGE = 300.00,
 	MAUL_SPLASH = 0.60,
+	MAUL_STUN = "A2U8",
+	BLEED_SHARE = 0.40,
+	BLEED_RENT = 1.50,
+	BLEED_TICKS = 4,
 	FORM_TIME = 15.00,
 	FORM_SCALE = 1.30,
-	FORM_BLOCK = 40,
+	FORM_BLOCK = 15,
+	FORM_WOLF_SPEED = 0.25,
+	FORM_WOLF_MOVE = 0.15,
+	BLOCK_FLAT = 20.00,
+	BLOCK_STR = 0.25,
+	BLOCK_MINIMUM = 3.00,
+	PRIMAL_SHARE = 0.50,
+	BEAST_TAUNT = 300.00,
+	BEAST_TAUNT_STEP = 3.00,
+	BEAST_LEASH = 700.00,
+	BEAST_DURATION = {20.00, 25.00, 30.00},
+	BEAR = "n6U1",
+	WOLF = "n6U2",
 }
 
 do
+	local PRIMAL = FourCC("A2U4")
 	local BOUND = "spirit_bound"
+	local REND = "spirit_rend"
+	local BEAR_AURA = FourCC("A2U6")
+	local WOLF_AURA = FourCC("A2U7")
 	local BOUND_REDUCTION = {0.20, 0.25, 0.30, 0.35, 0.40}
+	local REND_BONUS = {0.15, 0.17, 0.19, 0.21, 0.23}
 	local FORM_REDUCTION = {0.20, 0.25, 0.30, 0.35, 0.40}
+	local FORM_LIFESTEAL = {0.15, 0.17, 0.19, 0.21, 0.23}
+	local BLOCK_CHANCE = {25, 27, 29, 31, 33}
+	local WOLF_SPEED = {0.10, 0.12, 0.14, 0.16, 0.18}
+	local DODGE_CHANCE = {8, 9, 10, 11, 12}
 	local LEAP_EFFECT = "Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl"
 	local BOUND_EFFECT = "Abilities\\Spells\\NightElf\\SpiritOfVengeance\\SpiritOfVengeanceBirthMissile.mdl"
+	local REND_EFFECT = "Objects\\Spawnmodels\\Critters\\Albatross\\CritterBloodAlbatross.mdl"
 	local MAUL_EFFECT = "Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl"
+	local BEAST_EFFECT = "Abilities\\Spells\\Orc\\FeralSpirit\\feralspirittarget.mdl"
+	local ORDER_ATTACK = 851983
 	local forms = {}
+	local modes = {}
+	local beasts = {}
 
-	-- Spirit Bound: a bound source hits anyone but a Warden that bound it for less.
+	function SoulWarden.roll(chance)
+		return GetRandomInt(1, 100) <= chance
+	end
+
+	-- Primal Balance: base damage that makes every STR, AGI and INT point worth 0.5 attack, minus what the engine gives for the primary.
+	function SoulWarden.primalDelta(str, agi, int, engineBonus)
+		return math.floor(SoulWarden.PRIMAL_SHARE * (str + agi + int)) - engineBonus
+	end
+
+	function SoulWarden.modeOf(str, agi)
+		return str >= agi and "bear" or "wolf"
+	end
+
+	function SoulWarden.mode(unit)
+		return SoulWarden.modeOf(GetHeroStr(unit, true), GetHeroAgi(unit, true))
+	end
+
+	function SoulWarden.speedDelta(cooldown, bonus)
+		return cooldown / (1.00 + bonus) - cooldown
+	end
+
 	function SoulWarden.boundFactor(reduction, targetBoundIt)
 		if reduction == nil or targetBoundIt then
 			return 1.00
@@ -15805,22 +16014,121 @@ do
 		return BOUND_REDUCTION[level]
 	end
 
-	function SoulWarden.inForm(unit)
+	function SoulWarden.rendBonus(level)
+		return REND_BONUS[level]
+	end
+
+	function SoulWarden.formLifesteal(level)
+		return FORM_LIFESTEAL[level]
+	end
+
+	function SoulWarden.wolfSpeed(level)
+		return WOLF_SPEED[level]
+	end
+
+	function SoulWarden.dodgeChance(level)
+		return DODGE_CHANCE[level]
+	end
+
+	function SoulWarden.block(str)
+		return SoulWarden.BLOCK_FLAT + SoulWarden.BLOCK_STR * str
+	end
+
+	function SoulWarden.formOf(unit)
 		local form = forms[unit]
-		return form ~= nil and form.ends > Clock.now()
+		if form ~= nil and form.ends > Clock.now() then
+			return form
+		end
+		return nil
+	end
+
+	function SoulWarden.inForm(unit)
+		return SoulWarden.formOf(unit) ~= nil
 	end
 
 	function SoulWarden.blockChance(unit)
-		if SoulWarden.inForm(unit) then
-			return SoulWarden.FORM_BLOCK
+		local level = GetUnitAbilityLevel(unit, PRIMAL)
+		if level == 0 then
+			return 0
 		end
-		return HeroPassives.BLOCK_CHANCE
+		local form = SoulWarden.formOf(unit)
+		return BLOCK_CHANCE[level] + ((form ~= nil and form.mode == "bear") and SoulWarden.FORM_BLOCK or 0)
+	end
+
+	function SoulWarden.beastsOf(unit)
+		local list = beasts[unit]
+		return list ~= nil and list.units or {}
+	end
+
+	local function floating(unit, text, r, g, b)
+		local tag = CreateTextTag()
+		SetTextTagText(tag, text, 0.023)
+		SetTextTagPosUnit(tag, unit, 40.00)
+		SetTextTagColor(tag, r, g, b, 255)
+		SetTextTagVelocity(tag, 0.00, 0.03)
+		SetTextTagPermanent(tag, false)
+		SetTextTagLifespan(tag, 2.00)
+		SetTextTagFadepoint(tag, 1.00)
+	end
+
+	local function showMode(hero, mode)
+		local shown = modes[hero]
+		if shown == mode then
+			return
+		end
+		if shown ~= nil then
+			UnitRemoveAbility(hero, shown == "bear" and BEAR_AURA or WOLF_AURA)
+		end
+		modes[hero] = mode
+		if mode == nil then
+			return
+		end
+		UnitAddAbility(hero, mode == "bear" and BEAR_AURA or WOLF_AURA)
+		if mode == "bear" then
+			floating(hero, "Bear mode", 200, 150, 80)
+		else
+			floating(hero, "Wolf mode", 140, 200, 255)
+		end
+	end
+
+	function SoulWarden.refresh(hero)
+		local level = GetUnitAbilityLevel(hero, PRIMAL)
+		if level == 0 then
+			if modes[hero] ~= nil or UnitDeltas.get(hero, "A2U4", "baseDamage") ~= 0 then
+				UnitDeltas.set(hero, "A2U4", "baseDamage", 0)
+				UnitDeltas.set(hero, "A2U4", "attackCooldown", 0)
+				UnitDeltas.set(hero, "A2U4", "moveSpeed", 0)
+				showMode(hero, nil)
+			end
+			return
+		end
+		local str, agi, int = GetHeroStr(hero, true), GetHeroAgi(hero, true), GetHeroInt(hero, true)
+		local mode = SoulWarden.modeOf(str, agi)
+		UnitDeltas.set(hero, "A2U4", "baseDamage", SoulWarden.primalDelta(str, agi, int, math.floor(Stats.primaryAttributeDamage(hero))))
+		local speed, move = 0.00, 0.00
+		if mode == "wolf" then
+			speed = WOLF_SPEED[level]
+		end
+		local form = SoulWarden.formOf(hero)
+		if form ~= nil and form.mode == "wolf" then
+			speed = speed + SoulWarden.FORM_WOLF_SPEED
+			move = SoulWarden.FORM_WOLF_MOVE
+		end
+		UnitDeltas.set(hero, "A2U4", "attackCooldown", SoulWarden.speedDelta(UnitDeltas.base(hero, "attackCooldown"), speed))
+		UnitDeltas.set(hero, "A2U4", "moveSpeed", UnitDeltas.base(hero, "moveSpeed") * move)
+		showMode(hero, mode)
 	end
 
 	local function bind(warden, target, level)
 		local mark = SkillMarks.add(target, BOUND, {owner = warden, max = 1, duration = SoulWarden.BOUND_TIME})
 		mark.data.reduction = BOUND_REDUCTION[level]
 		DestroyEffect(AddSpecialEffectTarget(BOUND_EFFECT, target, "overhead"))
+	end
+
+	local function rend(warden, target, level)
+		local mark = SkillMarks.add(target, REND, {owner = warden, max = 1, duration = SoulWarden.REND_TIME})
+		mark.data.bonus = REND_BONUS[level]
+		DestroyEffect(AddSpecialEffectTarget(REND_EFFECT, target, "chest"))
 	end
 
 	local function areaOf(caster, id, level, fallback)
@@ -15834,15 +16142,36 @@ do
 		Dash.move(caster, x, y, {duration = SoulWarden.LEAP_TIME, height = SoulWarden.LEAP_HEIGHT, onLand = function(unit, lx, ly)
 			DestroyEffect(AddSpecialEffect(LEAP_EFFECT, lx, ly))
 			local amount = SkillScaling.amount(unit, row, level)
+			local mode = SoulWarden.mode(unit)
 			local list = Targets.near(lx, ly, radius, Targets.enemiesOf(unit))
 			for i = 1, #list do
 				local u = list[i].unit
 				Damage.deal(unit, u, amount, Damage.PHYSICAL)
 				if UnitAlive(u) then
-					bind(unit, u, level)
+					if mode == "bear" then
+						bind(unit, u, level)
+					else
+						rend(unit, u, level)
+					end
 				end
 			end
 		end})
+	end
+
+	local function bleed(caster, target, total)
+		local tick = total / SoulWarden.BLEED_TICKS
+		local done = 0
+		local t = CreateTimer()
+		TimerStart(t, 1.00, true, function()
+			done = done + 1
+			if UnitAlive(target) and GetUnitTypeId(caster) ~= 0 then
+				Damage.deal(caster, target, tick, Damage.PHYSICAL)
+			end
+			if done >= SoulWarden.BLEED_TICKS or not UnitAlive(target) then
+				PauseTimer(t)
+				DestroyTimer(t)
+			end
+		end)
 	end
 
 	local function maul(caster, target, level)
@@ -15850,9 +16179,21 @@ do
 			return
 		end
 		local amount = SkillScaling.amount(caster, SkillScaling.row("A2U2"), level)
+		local mode = SoulWarden.mode(caster)
+		local rent = SkillMarks.get(target, REND, caster) ~= nil
 		DestroyEffect(AddSpecialEffectTarget(MAUL_EFFECT, target, "origin"))
 		Damage.deal(caster, target, amount, Damage.PHYSICAL)
-		if not SoulWarden.inForm(caster) then
+		if mode == "wolf" then
+			if UnitAlive(target) then
+				bleed(caster, target, amount * SoulWarden.BLEED_SHARE * (rent and SoulWarden.BLEED_RENT or 1.00))
+			end
+			return
+		end
+		if UnitAlive(target) then
+			DummyCast.target(caster, SoulWarden.MAUL_STUN, 1, "creepthunderbolt", target)
+		end
+		local form = SoulWarden.formOf(caster)
+		if form == nil or form.mode ~= "bear" then
 			return
 		end
 		local enemies = Targets.enemiesOf(caster)
@@ -15878,22 +16219,106 @@ do
 		forms[unit] = nil
 		DestroyTimer(form.timer)
 		if GetUnitTypeId(unit) ~= 0 then
-			setScale(unit, form.scale)
+			if form.scaled then
+				setScale(unit, form.scale)
+			end
+			SoulWarden.refresh(unit)
 		end
 	end
 
 	local function spiritForm(caster, _, level)
 		local form = forms[caster]
 		if form == nil then
-			local scale = BlzGetUnitRealField(caster, UNIT_RF_SCALING_VALUE)
-			form = {scale = scale, timer = CreateTimer()}
+			form = {scale = BlzGetUnitRealField(caster, UNIT_RF_SCALING_VALUE), timer = CreateTimer()}
 			forms[caster] = form
-			setScale(caster, scale * SoulWarden.FORM_SCALE)
 		end
+		form.mode = SoulWarden.mode(caster)
+		form.level = level
 		form.ends = Clock.now() + SoulWarden.FORM_TIME
-		form.reduction = FORM_REDUCTION[level]
+		if form.mode == "bear" and not form.scaled then
+			form.scaled = true
+			setScale(caster, form.scale * SoulWarden.FORM_SCALE)
+		elseif form.mode == "wolf" and form.scaled then
+			form.scaled = false
+			setScale(caster, form.scale)
+		end
 		TimerStart(form.timer, SoulWarden.FORM_TIME, false, function()
 			endForm(caster)
+		end)
+		SoulWarden.refresh(caster)
+	end
+
+	local function clearBeasts(warden)
+		local list = beasts[warden]
+		if list == nil then
+			return
+		end
+		beasts[warden] = nil
+		DestroyTimer(list.timer)
+		for i = 1, #list.units do
+			if UnitAlive(list.units[i]) then
+				KillUnit(list.units[i])
+			end
+		end
+	end
+
+	local function taunt(bear)
+		local list = Targets.near(GetUnitX(bear), GetUnitY(bear), SoulWarden.BEAST_TAUNT, Targets.enemiesOf(bear))
+		for i = 1, #list do
+			local u = list[i].unit
+			if not IsUnitType(u, UNIT_TYPE_HERO) and not Boss.isBoss(u) then
+				IssueTargetOrderById(u, ORDER_ATTACK, bear)
+			end
+		end
+	end
+
+	function SoulWarden.beastStats(mode, str, agi)
+		if mode == "bear" then
+			return {life = 1500 + 15 * str, damage = 30 + 0.3 * str}, 1
+		end
+		return {life = 600 + 6 * agi, damage = 40 + 0.4 * agi}, 2
+	end
+
+	local function spiritBeast(caster, _, level)
+		clearBeasts(caster)
+		local mode = SoulWarden.mode(caster)
+		local stats, count = SoulWarden.beastStats(mode, GetHeroStr(caster, true), GetHeroAgi(caster, true))
+		local code = mode == "bear" and SoulWarden.BEAR or SoulWarden.WOLF
+		local duration = SoulWarden.BEAST_DURATION[level]
+		local list = {mode = mode, units = {}, timer = CreateTimer(), steps = 0}
+		beasts[caster] = list
+		local facing = GetUnitFacing(caster) * bj_DEGTORAD
+		for i = 1, count do
+			local side = count == 1 and 0 or (i == 1 and -1 or 1)
+			local x = GetUnitX(caster) + 120 * Cos(facing) - 80 * side * Sin(facing)
+			local y = GetUnitY(caster) + 120 * Sin(facing) + 80 * side * Cos(facing)
+			-- One average point of the unit's 1d1 dice is part of the attack.
+			local u = Zones.summon(GetOwningPlayer(caster), code, x, y, duration, {life = stats.life, damage = stats.damage - 1})
+			DestroyEffect(AddSpecialEffect(BEAST_EFFECT, x, y))
+			list.units[#list.units + 1] = u
+		end
+		if mode == "bear" then
+			taunt(list.units[1])
+		end
+		TimerStart(list.timer, 1.00, true, function()
+			list.steps = list.steps + 1
+			local alive = 0
+			for i = 1, #list.units do
+				local u = list.units[i]
+				if UnitAlive(u) then
+					alive = alive + 1
+					local dx, dy = GetUnitX(u) - GetUnitX(caster), GetUnitY(u) - GetUnitY(caster)
+					if dx * dx + dy * dy > SoulWarden.BEAST_LEASH * SoulWarden.BEAST_LEASH then
+						IssuePointOrder(u, "attack", GetUnitX(caster), GetUnitY(caster))
+					end
+					if list.mode == "bear" and list.steps % math.floor(SoulWarden.BEAST_TAUNT_STEP + 0.5) == 0 then
+						taunt(u)
+					end
+				end
+			end
+			if alive == 0 or not UnitAlive(caster) then
+				clearBeasts(caster)
+			end
 		end)
 	end
 
@@ -15902,8 +16327,9 @@ do
 		if target == nil then
 			return
 		end
-		if SoulWarden.inForm(target) then
-			event.amount = event.amount * (1.00 - forms[target].reduction)
+		local form = SoulWarden.formOf(target)
+		if form ~= nil and form.mode == "bear" then
+			event.amount = event.amount * (1.00 - FORM_REDUCTION[form.level])
 		end
 		if source == nil then
 			return
@@ -15912,19 +16338,61 @@ do
 		if mark ~= nil then
 			event.amount = event.amount * SoulWarden.boundFactor(mark.data.reduction, SkillMarks.get(source, BOUND, target) ~= nil)
 		end
+		local rent = SkillMarks.get(target, REND, source)
+		if rent ~= nil then
+			event.amount = event.amount * (1.00 + rent.data.bonus)
+		end
+	end
+
+	-- Registered in init, after Difficulty, so the block takes a flat amount off the final hit like Druid Armour.
+	local function onPrimalBalance(event)
+		local target = event.target
+		if not event.isAttack or target == nil or event.amount <= 0 then
+			return
+		end
+		local level = GetUnitAbilityLevel(target, PRIMAL)
+		if level == 0 then
+			return
+		end
+		if SoulWarden.mode(target) == "bear" then
+			if SoulWarden.roll(SoulWarden.blockChance(target)) then
+				event.amount = HeroPassives.blocked(event.amount, SoulWarden.block(GetHeroStr(target, true)), SoulWarden.BLOCK_MINIMUM)
+			end
+		elseif SoulWarden.roll(DODGE_CHANCE[level]) then
+			event.amount = 0.00
+			floating(target, "dodge", 140, 200, 255)
+		end
+	end
+
+	local function onAfterDamage(event)
+		local source = event.source
+		if not event.isAttack or source == nil or event.amount <= 0 then
+			return
+		end
+		local form = SoulWarden.formOf(source)
+		if form ~= nil and form.mode == "wolf" then
+			Heal.apply(source, source, event.amount * FORM_LIFESTEAL[form.level])
+		end
 	end
 
 	Spells.register("A2U1", spiritLeap)
 	Spells.register("A2U2", maul)
 	Spells.register("A2U3", spiritForm)
+	Spells.register("A2U5", spiritBeast)
 	Damage.onBefore(onBeforeDamage)
+	Damage.onAfter(onAfterDamage)
 
 	function SoulWarden.init()
+		Damage.onBefore(onPrimalBalance)
 		OnUnitDeindex(function()
 			local unit = GetIndexedUnit()
 			if forms[unit] ~= nil then
 				DestroyTimer(forms[unit].timer)
 				forms[unit] = nil
+			end
+			modes[unit] = nil
+			if beasts[unit] ~= nil then
+				clearBeasts(unit)
 			end
 		end)
 	end

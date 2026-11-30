@@ -30,7 +30,7 @@ local MAX_LEVELS = {
 	A009 = 5, A008 = 5, A00Q = 5, A01B = 5, A01D = 5, A01E = 5, A00R = 5, A01H = 5, A00W = 5, A01M = 5, A01G = 5, A018 = 5,
 	A01N = 5, A01L = 5, A01F = 5, A01C = 5, A019 = 5, A01A = 5, A015 = 5, A00S = 5, A05T = 5,
 	A005 = 5, A006 = 5, A02Z = 5, A02U = 5, A000 = 5, A001 = 5, A01S = 5, A003 = 5,
-	A2R1 = 5, A2R2 = 5, A2R3 = 5, A2S1 = 5, A2S2 = 5, A2S3 = 5, A2S4 = 5, A2P1 = 5, A2P2 = 5, A2P3 = 5, A2D1 = 5, A2D5 = 5, A2D3 = 5, A2D4 = 5, A2D6 = 3,
+	A2R1 = 5, A2R2 = 5, A2R3 = 5, A2S1 = 5, A2S2 = 5, A2S3 = 5, A2S4 = 5, A2P1 = 5, A2P2 = 5, A2P3 = 5, A2D1 = 5, A2D5 = 5, A2D3 = 5, A2D4 = 5, A2D6 = 3, A2F5 = 3, A2U4 = 5, A2U5 = 3,
 	A2F1 = 5, A2F2 = 5, A2F3 = 5, A2F4 = 5, A2L1 = 5, A2L2 = 5, A2L3 = 5,
 	A2O1 = 5, A2O2 = 5, A2O3 = 5, A2W1 = 5, A2W2 = 5, A2W3 = 5,
 	A2E1 = 5, A2E2 = 5, A2E3 = 5, A2E4 = 5,
@@ -331,7 +331,7 @@ local LIVE_TIER2 = {
 	{hero = "H00U", number = 17, skills = {"A2S1", "A2S2", "A2S3", "A2S4"}},
 	{hero = "H00V", number = 18, skills = {"A016", "A2P1", "A2P2", "A2P3"}},
 	{hero = "H00M", number = 19, skills = {"A2D1", "A2D5", "A2D3", "A2D4"}, ult = true},
-	{hero = "H000", number = 20, skills = {"A2F1", "A2F2", "A2F3", "A2F4"}},
+	{hero = "H000", number = 20, skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, ult = true},
 	{hero = "H00P", number = 21, skills = {"A00Q", "A2L1", "A2L2", "A2L3"}},
 	{hero = "H003", number = 22, skills = {"A01I", "A2O1", "A2O2", "A2O3"}},
 	{hero = "H2W0", number = 23, skills = {"A01R", "A2W1", "A2W2", "A2W3"}},
@@ -351,7 +351,7 @@ end
 
 -- Second tier-2 batch: hero numbers 25-29, after batch A's 20-24.
 local BATCH_B = {
-	{hero = "H00X", skills = {"A01B", "A2U1", "A2U2", "A2U3"}},
+	{hero = "H00X", skills = {"A2U4", "A2U1", "A2U2", "A2U3"}, ult = true},
 	{hero = "H00T", skills = {"A2K1", "A2K2", "A2K3", "A2K4"}},
 	{hero = "H00Q", skills = {"A2H1", "A2H2", "A2H3", "A2H4"}},
 	{hero = "H00W", skills = {"A01L", "A2N1", "A2N2", "A2N3"}},
@@ -365,7 +365,7 @@ for i, t in ipairs(BATCH_B) do
 	hero.abilities[t.skills[1]] = 3
 	hero.abilities[t.skills[3]] = 2
 	local values = SaveCodec.decode(save(), "Tester")
-	assert(values[2] == 24 + i and batchNumbers[values[2]] == nil and values[6] == 4, t.hero .. " saves as hero number " .. (24 + i) .. " with four skills: " .. values[2])
+	assert(values[2] == 24 + i and batchNumbers[values[2]] == nil and values[6] == (t.ult and 5 or 4), t.hero .. " saves as hero number " .. (24 + i) .. " with its skills: " .. values[2])
 	batchNumbers[values[2]] = t.hero
 	local loaded = loadOk(SaveCodec.encode(values, "Tester"))
 	assert(loaded.type == FourCC(t.hero) and levels(loaded, t.skills) == "3121", t.hero .. " levels: " .. levels(loaded, t.skills))
@@ -385,6 +385,8 @@ assert(levels(defenderLoaded, DEFENDER) == "13112" and Ultimates.level(defenderL
 local oldDefender = loadOk(encoded({2, 19, 50, 0, 0, 4, 1, 3, 1, 1}))
 assert(levels(oldDefender, DEFENDER) == "13111" and Ultimates.level(oldDefender) == 0 and tech[p] == 0, "a four-skill Defender code: old Shield Wall level on Shield Slam, ult locked")
 expectFail("ult above its 3 levels", encoded({2, 19, 60, 0, 0, 5, 1, 1, 1, 1, 4}))
+local oldWarden = loadOk(encoded({2, 25, 50, 0, 0, 4, 4, 1, 2, 1}))
+assert(levels(oldWarden, {"A2U4", "A2U1", "A2U2", "A2U3", "A2U5"}) == "41211" and Ultimates.level(oldWarden) == 0, "a Soul Warden code from before: Druid Armour's level on Primal Balance, ult locked")
 
 -- Tier 2 on a fixture row (H00J stands in for a tier-2 hero type): unlearned skills save as level 0 and stay unlearned.
 p.name = "Tester"

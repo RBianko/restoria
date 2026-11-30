@@ -147,44 +147,148 @@ local function reset()
 end
 
 -- Soul Warden
+local wardenDeltas, stuns, summoned, rolls = {}, {}, {}, true
+UnitDeltas = {
+	set = function(u, key, field, amount) wardenDeltas[u] = wardenDeltas[u] or {}; wardenDeltas[u][key .. field] = amount end,
+	get = function(u, key, field) return (wardenDeltas[u] or {})[key .. field] or 0 end,
+	base = function(u, field) return field == "attackCooldown" and 2.0 or 250 end,
+}
+Stats.primaryAttributeDamage = function(u) return u.int * 0.5 end
+DummyCast = {target = function(source, code, level, order, target) stuns[#stuns + 1] = {code = code, order = order, target = target}; return true end}
+Boss = {isBoss = function(u) return u.boss == true end}
+Zones = {summon = function(owner, code, x, y, duration, stats)
+	local u = unit(owner, x, y, {life = stats.life})
+	u.code, u.damage, u.duration = code, stats.damage, duration
+	summoned[#summoned + 1] = u
+	return u
+end}
+function UnitAddAbility(u, id) if u.abilities[id] then return false end u.abilities[id] = 1; return true end
+function UnitRemoveAbility(u, id) u.abilities[id] = nil end
+function KillUnit(u) u.alive = false end
+function CreateTextTag() return {} end
+function SetTextTagText() end
+function SetTextTagPosUnit() end
+function SetTextTagColor() end
+function SetTextTagVelocity() end
+function SetTextTagPermanent() end
+function SetTextTagLifespan() end
+function SetTextTagFadepoint() end
+function GetUnitFacing() return 0 end
+function Cos(a) return math.cos(a) end
+function Sin(a) return math.sin(a) end
+bj_DEGTORAD = math.pi / 180
+function IssueTargetOrderById(u, order, target) u.ordered = target end
+function IssuePointOrder() return true end
+HeroPassives.blocked = function(amount, block, minimum)
+	if amount <= minimum then return amount end
+	return math.max(amount - block, minimum)
+end
 dofile(root .. "/src/heroes/spells/soul_warden.lua")
-check(registered.A2U1 and registered.A2U2 and registered.A2U3, "Soul Warden skills registered")
+SoulWarden.init()
+SoulWarden.roll = function() return rolls end
+check(registered.A2U1 and registered.A2U2 and registered.A2U3 and registered.A2U5, "Soul Warden skills registered")
 check(SoulWarden.boundFactor(0.20, false) == 0.80 and SoulWarden.boundFactor(0.20, true) == 1.00 and SoulWarden.boundFactor(nil, false) == 1.00, "bound factor")
+check(SoulWarden.primalDelta(31, 15, 25, 12) == 35 - 12 and SoulWarden.primalDelta(30, 30, 31, 15) == 45 - 15, "Primal Balance: 0.5 per stat point minus the engine's primary bonus")
+check(SoulWarden.modeOf(30, 30) == "bear" and SoulWarden.modeOf(30, 31) == "wolf", "STR >= AGI is Bear, else Wolf")
+check(near(SoulWarden.speedDelta(2.0, 0.25), 1.6 - 2.0), "attack speed +25 % shortens the cooldown to 1 / 1.25")
+check(near(SoulWarden.block(100), 45) and SoulWarden.dodgeChance(1) == 8 and SoulWarden.dodgeChance(5) == 12 and near(SoulWarden.wolfSpeed(5), 0.18), "Primal Balance numbers")
+check(near(SoulWarden.rendBonus(1), 0.15) and near(SoulWarden.rendBonus(5), 0.23) and near(SoulWarden.formLifesteal(2), 0.17), "Rend and Wolf form lifesteal grow 2 % per level")
+local bearStats, bears = SoulWarden.beastStats("bear", 100, 40)
+local wolfStats, wolves = SoulWarden.beastStats("wolf", 40, 100)
+check(bears == 1 and bearStats.life == 3000 and wolves == 2 and near(wolfStats.damage, 80), "Spirit Beast: one bear 1500 + 15 x STR HP, two wolves 40 + 0.4 x AGI")
 
 reset()
 do
-	local warden = unit(0, 0, 0, {str = 120, hero = true})
+	local bear = unit(0, 0, 0, {str = 120, agi = 60, int = 50, hero = true})
+	bear.abilities.A2U4 = 1
 	local ally = unit(1, 50, 0, {hero = true})
 	local e1 = unit(5, 400, 0, {life = 100000})
 	local e2 = unit(5, 450, 100, {life = 100000})
 	local far = unit(5, 900, 0, {life = 100000})
-	registered.A2U1(warden, nil, 1, 400, 50)
-	local leap = SkillScaling.amount(warden, SkillScaling.row("A2U1"), 1)
-	check(near(leap, 130 + 1.1 * 120), "leap amount")
+	SoulWarden.refresh(bear)
+	check(bear.abilities.A2U6 == 1 and bear.abilities.A2U7 == nil and UnitDeltas.get(bear, "A2U4", "baseDamage") == 115 - 25, "Bear mode shown, attack delta")
+	registered.A2U1(bear, nil, 1, 400, 50)
+	local leap = SkillScaling.amount(bear, SkillScaling.row("A2U1"), 1)
+	check(near(leap, 130 + 1.1 * 120), "leap amount from S = STR")
 	check(#dealt == 2 and near(dealt[1].amount, leap) and dealt[1].kind == Damage.PHYSICAL, "leap hits the two enemies near the landing: " .. #dealt)
-	check(SkillMarks.get(e1, "spirit_bound", warden) ~= nil and SkillMarks.get(far, "spirit_bound") == nil, "landing enemies bound, far one not")
+	check(SkillMarks.get(e1, "spirit_bound", bear) ~= nil and SkillMarks.get(e1, "spirit_rend") == nil and SkillMarks.get(far, "spirit_bound") == nil, "Bear: landing enemies bound, far one not")
 	check(near(attack(e1, ally, 100), 80), "bound enemy hits an ally for 80")
-	check(near(attack(e1, warden, 100), 100), "bound enemy hits the Warden for 100")
-	check(near(attack(far, ally, 100), 100), "unbound enemy unchanged")
+	rolls = false
+	check(near(attack(e1, bear, 100), 100), "bound enemy hits the Warden for 100")
+	rolls = true
+	check(near(attack(far, bear, 100), 100 - SoulWarden.block(120)), "Bear block: 20 + 0.25 x STR")
+	check(SoulWarden.blockChance(bear) == 25, "Bear block chance 25 %")
 	advance(6.1)
+	rolls = false
 	check(near(attack(e1, ally, 100), 100), "bond over after 6 s")
 
 	dealt = {}
-	registered.A2U1(warden, nil, 2, 420, 0)
-	local maul = SkillScaling.amount(warden, SkillScaling.row("A2U2"), 1)
+	local maul = SkillScaling.amount(bear, SkillScaling.row("A2U2"), 1)
+	registered.A2U2(bear, e1, 1)
+	check(#dealt == 1 and near(dealt[1].amount, maul) and #stuns == 1 and stuns[1].code == "A2U8" and stuns[1].target == e1, "Bear Maul: hit and stun")
+	registered.A2U1(bear, nil, 2, 420, 0)
+	registered.A2U3(bear, nil, 1)
+	check(SoulWarden.inForm(bear) and near(bear.scale, 1.3) and SoulWarden.blockChance(bear) == 40, "Bear form: model grows, block chance 40")
+	check(near(attack(far, bear, 100), 80), "Bear form: 100 -> 80")
 	dealt = {}
-	registered.A2U2(warden, e1, 1)
-	check(#dealt == 1 and near(dealt[1].amount, maul), "Maul out of form hits only the target")
-	registered.A2U3(warden, nil, 1)
-	check(SoulWarden.inForm(warden) and near(warden.scale, 1.3), "Spirit Form on, model grows")
-	check(SoulWarden.blockChance(warden) == 40 and SoulWarden.blockChance(ally) == 25, "block chance 40 in form")
-	check(near(attack(far, warden, 100), 80), "form: 100 -> 80")
-	dealt = {}
-	registered.A2U2(warden, e1, 1)
-	check(#dealt == 2 and near(dealt[2].amount, maul * 0.6) and dealt[2].target == e2, "Maul in form also hits the other bound enemy for 60 %")
+	registered.A2U2(bear, e1, 1)
+	check(#dealt == 2 and near(dealt[2].amount, maul * 0.6) and dealt[2].target == e2, "Bear Maul in form also hits the other bound enemy for 60 %")
 	advance(now + 15.1)
-	check(not SoulWarden.inForm(warden) and near(warden.scale, 1.0), "form over after 15 s, scale back")
-	check(near(attack(far, warden, 100), 100), "no reduction after the form")
+	check(not SoulWarden.inForm(bear) and near(bear.scale, 1.0) and near(attack(far, bear, 100), 100), "form over after 15 s")
+
+	registered.A2U5(bear, nil, 1)
+	check(#summoned == 1 and summoned[1].code == SoulWarden.BEAR and summoned[1].life == 1500 + 15 * 120 and summoned[1].duration == 20, "Spirit Beast in Bear mode: one bear")
+	check(e1.ordered == summoned[1] and e2.ordered == summoned[1] and far.ordered == nil, "the bear taunts enemies within 300 at once")
+	e1.ordered = nil
+	advance(now + 2.05)
+	check(e1.ordered == nil, "no taunt before 3 s")
+	advance(now + 1.0)
+	check(e1.ordered == summoned[1], "taunt repeats every 3 s")
+end
+
+reset()
+summoned = {}
+do
+	local wolf = unit(0, 0, 0, {str = 60, agi = 120, int = 50, hero = true})
+	wolf.abilities.A2U4 = 2
+	local e1 = unit(5, 400, 0, {life = 100000})
+	local e2 = unit(5, 450, 100, {life = 100000})
+	SoulWarden.refresh(wolf)
+	check(wolf.abilities.A2U7 == 1 and wolf.abilities.A2U6 == nil, "Wolf mode shown")
+	check(near(UnitDeltas.get(wolf, "A2U4", "attackCooldown"), 2.0 / 1.12 - 2.0), "Wolf L2: +12 % attack speed")
+	rolls = true
+	check(attack(e1, wolf, 100) == 0, "Wolf dodges an attack")
+	rolls = false
+	check(near(attack(e1, wolf, 100), 100), "no dodge on a failed roll")
+	registered.A2U1(wolf, nil, 1, 400, 50)
+	check(SkillMarks.get(e1, "spirit_rend", wolf) ~= nil and SkillMarks.get(e1, "spirit_bound") == nil, "Wolf leap rends instead of binding")
+	check(near(attack(wolf, e1, 100), 115), "a rent enemy takes 15 % more from the Warden")
+	dealt = {}
+	local maul = SkillScaling.amount(wolf, SkillScaling.row("A2U2"), 1)
+	registered.A2U2(wolf, e1, 1)
+	check(#stuns == 0 or stuns[#stuns].target ~= e1, "Wolf Maul does not stun")
+	advance(now + 4.05)
+	local bled = 0
+	for i = 2, #dealt do bled = bled + dealt[i].amount end
+	check(#dealt == 5 and near(bled, maul * 0.4 * 1.5 * 1.15), "bleed: 4 ticks of 40 % x 1.5 on a rent target (rend applies): " .. bled)
+	registered.A2U3(wolf, nil, 1)
+	check(SoulWarden.inForm(wolf) and near(wolf.scale, 1.0) and SoulWarden.blockChance(wolf) == 27, "Wolf form keeps the scale")
+	check(near(UnitDeltas.get(wolf, "A2U4", "attackCooldown"), 2.0 / (1 + 0.12 + 0.25) - 2.0) and near(UnitDeltas.get(wolf, "A2U4", "moveSpeed"), 250 * 0.15), "Wolf form: +25 % attack speed, +15 % move speed")
+	healed = {}
+	attack(wolf, e2, 200)
+	check(#healed == 1 and near(healed[1].amount, 200 * 1.15 * 0.15), "Wolf form lifesteal 15 % of the landed hit")
+	rolls = false
+	check(near(attack(e2, wolf, 100), 100), "Wolf form takes full damage")
+	advance(now + 15.1)
+	check(near(UnitDeltas.get(wolf, "A2U4", "attackCooldown"), 2.0 / 1.12 - 2.0) and UnitDeltas.get(wolf, "A2U4", "moveSpeed") == 0, "speeds back after the form")
+	registered.A2U5(wolf, nil, 2)
+	check(#summoned == 2 and summoned[1].code == SoulWarden.WOLF and near(summoned[1].damage, 40 + 0.4 * 120 - 1) and summoned[1].duration == 25, "Spirit Beast in Wolf mode: two wolves")
+	wolf.agi = 50
+	SoulWarden.refresh(wolf)
+	check(wolf.abilities.A2U6 == 1 and wolf.abilities.A2U7 == nil and UnitDeltas.get(wolf, "A2U4", "attackCooldown") == 0, "AGI drops below STR: back to Bear")
+	wolf.abilities.A2U4 = nil
+	SoulWarden.refresh(wolf)
+	check(wolf.abilities.A2U6 == nil and UnitDeltas.get(wolf, "A2U4", "baseDamage") == 0, "without Primal Balance nothing stays")
 end
 
 -- Keeper

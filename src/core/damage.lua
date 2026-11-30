@@ -7,6 +7,7 @@ Damage = {
 do
 	local beforeHandlers = {}
 	local afterHandlers = {}
+	local finalHandlers = {}
 	local pending = nil
 	local depth = 0
 
@@ -42,6 +43,7 @@ do
 		}
 		depth = depth + 1
 		runAll(beforeHandlers, event)
+		runAll(finalHandlers, event)
 		if event.amount < 0 then
 			event.amount = 0
 		end
@@ -58,6 +60,12 @@ do
 	function Damage.onBefore(handler)
 		assert(type(handler) == "function", "Damage.onBefore: handler must be a function")
 		beforeHandlers[#beforeHandlers + 1] = handler
+	end
+
+	-- Runs after every onBefore handler, whenever it was registered: for floors and caps on the final amount.
+	function Damage.onFinal(handler)
+		assert(type(handler) == "function", "Damage.onFinal: handler must be a function")
+		finalHandlers[#finalHandlers + 1] = handler
 	end
 
 	function Damage.onAfter(handler)

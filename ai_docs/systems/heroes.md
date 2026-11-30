@@ -25,7 +25,7 @@ Reading tips:
 | `src/heroes/pet.lua` | PetToggleShow, PetTPNear, PetFollow, PetAfraidAttack, PetAfraidAttaced, PetAfraidCast, PetSyncHP, PetPotions, PetTPTown, PetLevel, PetHeroDead |
 | `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A000; `profession_skills.lua`: the 18 scripted profession skills from `SkillScaling` rows |
 | `src/heroes/skill_scaling.lua` | `SkillScaling` data rows, formula, tier-2 level curve (pure) |
-| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields; A01B block); Steel Armor's STR part is a `UnitDeltas` source |
+| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields; A01B block); Steel Armor's STR part is a `UnitDeltas` source; its refresh also runs Bulwark, the Fallen's speed deltas and Primal Balance |
 | `src/core/{clock,targets,marks,unit_deltas,dash,zones,dummy_cast,channel}.lua` | Shared skill helpers for tier-2 kits (see "Skill helpers" below) |
 | `src/commands/owner.lua` | ORPGamer, Gold, Heal, ms, fog, foggy |
 | `src/commands/player.lua` | roll, delete item, clear, zoom, time loop, time, gameinfo, siucide |
@@ -248,12 +248,12 @@ merged into `alfa-bosses` and verified in game 2026-11-30 (`h2ME` moved off a sp
 | sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-6038, 3552) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | all four | U A2S1 ← A01M |
 | prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-5388, 3552) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | all four | K A016 |
 | defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-4738, 3552) | A2D1 Bulwark, A2D5 Shield Slam, A2D3 Shield Charge, A2D4 Retribution; ult A2D6 Shield Wall | all four, ult locked | U A2D1 ← A008 |
-| fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-4088, 3552) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest | all four | U A2F1 ← A009 |
+| fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-4088, 3552) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest; ult A2F5 Deathless Rage | all four, ult locked | U A2F1 ← A009 |
 | paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (-6688, 4202) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | all four | K A00Q |
 | overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (-6038, 4202) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | all four | K A01I |
 | warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-5388, 4202) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link | all four | K A01R |
 | seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (-4738, 4202) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem | all four | U A2E1 ← A00T |
-| soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-4088, 4202) | A01B Druid Armour, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form | all four | K A01B |
+| soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-4088, 4202) | A2U4 Primal Balance, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form; ult A2U5 Spirit Beast | all four, ult locked | U A2U4 ← A01B |
 | keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-6688, 4852) | A2K1 Lifebloom, A2K2 Grove Guardian, A2K3 Thornbind, A2K4 Barkskin | all four | U A2K1 ← A00R |
 | herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (-6038, 4852) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse | all four | U A2H1 ← A05T |
 | sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-5388, 4852) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion | all four | K A01L |
@@ -323,14 +323,36 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   (his armor and wall apply; a module flag keeps the nested hit from being shared again or weakened twice). All in
   `Damage.onBefore` registered at file load, so before `Difficulty`. The wall ends early on his death. The old toggle
   `A2D2` and its buff `B2D1` are deleted.
-- **Soul Warden** (`heroes/spells/soul_warden.lua`, `SoulWarden`; `H00X` had `A01S` in `uhab`, now empty): A2U1 Spirit Leap
-  (`ANcl` point, order `earthquake`, range 700, r 200): `Dash` arc 0.35 s (height 160) to the point; enemies within 200 of
-  the landing take `130 + 1.1 x STR` / `145 + 1.15 x STR` physical and are Spirit Bound for 6 s (mark `spirit_bound`,
-  owner the Warden): their damage to anyone but a Warden that bound them is x (1 - 20 / 25 %) (`Damage.onBefore`).
-  A2U2 Maul (`ANcl` unit, order `parasite`, range 200): `130 + 1.05 x STR` / `145 + 1.1 x STR` physical; in Spirit Form
-  every other enemy within 300 of the Warden that he bound takes 60 % of it. A2U3 Spirit Form (`Absk`, bsk1-3 0, buff
-  `B2U1`, requirement cleared, order `berserk`): 15 s, takes 20 / 25 % less, model x 1.3 (`SetUnitScale` plus `UNIT_RF_SCALING_VALUE`), Druid Armour's block chance
-  40 % instead of 25 (`SoulWarden.blockChance`, read by `HeroPassives`). CD 14 / 7 / 45, mana 60 / 35, 40 / 100.
+- **Soul Warden** (`heroes/spells/soul_warden.lua`, `SoulWarden`; revision 2). `H00X` is an INT hero now: `upra` INT,
+  STR 12 + 0.5, AGI 6 + 0.25, INT 10 + 0.4 per level, base damage `ua1b` 0 and dice 1d1 (was STR 12 + 1.0, AGI 5 + 0.5,
+  INT 8 + 0.75, base 5, 2d6), so at level 40 (STR 31, AGI 15, INT 25) the attack is 36 against 37 before; the whole
+  white attack comes from the stats. Base HP `uhpm` 301 and mana `umpm` 60 keep the level-40 HP 766 and mana 185. **Mode** = Bear while STR >= AGI, else Wolf (`SoulWarden.mode`, read live); every
+  skill scales from `S` = max(STR, AGI) (`SkillScaling` stat source `S`). **A2U4 Primal Balance** (lineage U ← A01B
+  Druid Armour, passive icon `AEev` 0 %, slot Q): every STR, AGI and INT point is 0.5 attack: `HeroPassives.refresh`
+  (1 s tick, item changes, level-up) sets the base damage delta `floor(0.5 x (STR + AGI + INT)) - floor(0.5 x INT)` as
+  `UnitDeltas` key `A2U4` (a hero's base damage getter and setter both include the primary bonus, `libs.md`). It shows
+  the mode as a buff: hidden self auras `A2U6` (buff `B6U1` Bear Mode) / `A2U7` (`B6U2` Wolf Mode), off the card, plus
+  a floating "Bear mode" / "Wolf mode" on a change. Bear: 25 / 27 / 29 / 31 / 33 % of attacks on him lose
+  `20 + 0.25 x STR` (never below 3). Wolf: +10..18 % attack speed (attack cooldown delta, key `A2U4`) and 8..12 % of
+  attacks on him deal 0 ("dodge" text). `SoulWarden.roll(chance)` is the test hook. A2U1 Spirit Leap (`ANcl` point,
+  order `earthquake`, range 700, r 200): `Dash` arc 0.35 s to the point; enemies within 200 take `130 + 1.1 x S` /
+  `145 + 1.15 x S` physical; Bear: Spirit Bound 6 s (mark `spirit_bound`: their damage to anyone but a Warden that bound
+  them is x (1 - 20..40 %)); Wolf: Rent 6 s (mark `spirit_rend`: they take +15..23 % from that Warden, attacks and
+  spells). A2U2 Maul (`ANcl` unit, order `parasite`, range 200): `130 + 1.05 x S` / `145 + 1.1 x S` physical; Bear: a
+  0.5 s stun (`DummyCast` of `A2U8`, an `ACtb` copy, buff `BPSE`) and, in a Bear Spirit Form, 60 % to every other enemy
+  within 300 he bound; Wolf: a bleed of 40 % of the computed hit in 4 ticks over 4 s, x 1.5 on a target he rent (the
+  ticks also get the Rend bonus). A2U3 Spirit Form (`Absk`, order `berserk`, 15 s timed in Lua, mode taken at the cast):
+  Bear: takes 20..40 % less, model x 1.3, block chance +15 points (40 % at level 1); Wolf: +25 % attack speed, +15 %
+  move speed (`UnitDeltas` key `A2U4`), attacks heal him 15 / 17 / 19 / 21 / 23 % of their landed damage, no scale and no
+  reduction. CD 14 / 7 / 45, mana 60 / 35, 40 / 100. **Ultimate A2U5 Spirit Beast** (`ANcl` no target, order
+  `spiritwolf`, 3 levels, (2, 1) D, CD 120 / 105 / 90, mana 150): for 20 / 25 / 30 s (timed life); Bear: one spirit bear
+  `n6U1` (`ngz1` copy) with `1500 + 15 x STR` HP and `30 + 0.3 x STR` attack, which orders non-hero, non-boss enemies
+  within 300 to attack it at the cast and every 3 s; Wolf: two spirit wolves `n6U2` (`osw1` copies) with
+  `600 + 6 x AGI` HP and `40 + 0.4 x AGI` attack each (base damage minus the 1d1 dice). The beasts come back toward the
+  Warden (attack-move) beyond 700; a new cast kills the old ones. Bear attack and wolf HP are decisions (the spec gives
+  only bear HP and wolf attack).
+  Save: Primal Balance took Druid Armour's index 1 in `skills` (the Defender precedent), so a code from before loads
+  Druid Armour's level onto Primal Balance and the ult locked; Druid Armour itself stays only on the Battle Druid.
 - **Keeper** (`heroes/spells/keeper.lua`, `Keeper`): A2K1 Lifebloom (`Ainf`, Inf fields 0, requirement cleared, buff `B2K1`,
   8 s, range 600): one 1 s tick per target of `(105 + 0.85 x INT) / 8` / `(120 + 0.9 x INT) / 8` per stack, up to 3
   stacks (each cast adds one, restarts the 8 s and takes the latest numbers); it blooms for `50 + 0.4 x INT` /
@@ -392,9 +414,20 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   (`Damage.onBefore`). A2F3 Blood Pact (`Absk`, order `berserk`, buff `B2F2`, bsk2 +30 / 35 % attack speed, bsk1 and bsk3
   0, 8 / 9 s, CD 20, no mana): costs 15 % of the current life (`SetWidgetLife`, never below 1); attacks under the buff
   heal 20 / 25 % of the damage they deal. A2F4 Soul Harvest (passive icon, `AEev` 0 %): an enemy that dies within 3 s
-  of any damage from the Fallen (whoever lands the kill) gives a soul (`SkillMarks` `fallen_soul`, at most 3 / 4, all
-  fade 20 s after the last one), shown as floating text. CD 8 / mana 50, 55 for Dark Strike. The Padshii `A04*` objects
+  of any damage from the Fallen (whoever lands the kill) gives a soul (`SkillMarks` `fallen_soul`, at most 3..7, all
+  fade 60 s after the last one), shown as floating text. CD 8 / mana 50, 55 for Dark Strike. The Padshii `A04*` objects
   stay untouched and unused.
+  Revision 2: Wrath also gives +15 / 17 / 19 / 21 / 23 % attack speed and +10..18 % move speed (attack cooldown and
+  move speed deltas, `UnitDeltas` key `A2F2`, recomputed 0.1 s after an `immolation` / `unimmolation` order, on a soul
+  change and on the 1 s `HeroPassives` tick), the Fallen takes +12 % damage in Wrath, and each of his attacks costs him
+  10..18 % of the damage it landed (`SetWidgetLife` after the hit, never below 1 HP, not damage). Ward also heals him
+  10..18 % of every hit he takes, as landed after block and armor (`Damage.onAfter`, `Heal.apply`, heal power applies).
+  Each soul gives +1 % attack speed, +1 % attack damage (attacks only, `Damage.onBefore`) and +1 % move speed (same
+  deltas as Wrath). **Ultimate A2F5 Deathless Rage** (`ANcl` no target, order `roar`: an `Absk` copy would share
+  Blood Pact's `berserk` order; 3 levels, (2, 1) D, CD 120 / 105 / 90, mana 100): for 8 / 9 / 10 s (timed in Lua,
+  Unholy Frenzy art over his head) a hit can take him to 1 HP but not below (`Damage.onFinal`, after every
+  `onBefore` handler incl. `Difficulty` and Spirit Link); when it ends he heals 30 / 40 / 50 % of the damage he would
+  have taken during it (the amounts before the floor). Death by other means ends it.
 - **Paladin** (`heroes/spells/paladin.lua`, `Paladin`; H00P `uhab` emptied, it held `A04I,A047,A04H,A04G`): A2L1 Holy
   Shock (`ANcl` unit target, order `holybolt`, range 700, friend/enemy/self): ally or self healed `125 + 1.75 x INT` /
   `140 + 1.8 x INT`, enemy takes `95 + 0.8 x STR` / `105 + 0.85 x STR` elemental; structures ignored. A2L2 Seal (`ANcl`
@@ -442,8 +475,8 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   CD 8 / 12 / 15 / 30, mana 50, 55 / 75, 85 / 60 / 90.
 
 ### Tier-2 ultimates (`heroes/ultimates.lua`, `Ultimates`; design `design/tier2_skills.md` 0.1)
-A tier-2 row may name a fifth skill, its ultimate: `ult = "<ability>"` (Defender: `A2D6` Shield Wall; the other 13 rows
-have none yet). Compiled into `profession.ult = {code, id, tier, ultimate = true}`; `profession.saved` is `skills`
+A tier-2 row may name a fifth skill, its ultimate: `ult = "<ability>"` (Defender: `A2D6` Shield Wall; Fallen: `A2F5`
+Deathless Rage; Soul Warden: `A2U5` Spirit Beast). Compiled into `profession.ult = {code, id, tier, ultimate = true}`; `profession.saved` is `skills`
 plus the ult last.
 - Locked state: the swap (`Professions.applyLevels` via `transitionLevels`, ult level 0) and `grantSkills` put the ult on
   the hero at ability level 1, locked. Every ult object has `areq = R2U0` (upgrade "Ultimate Tome (level 50)", a `Rhgb`
@@ -497,7 +530,7 @@ Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `aut
 | `DummyCast` | `target(source, abilityCode, level, order, target)`, `point(..., x, y)`, `instant(..., x, y)` -> `ok, dummy`: an `h01T` dummy of the source's owner (invulnerable, locust, no model, 999999 mana, slow turn so it is created facing the target), timed life `DummyCast.LIFE` 3 s. The ability's cast range must cover the distance. |
 | `Channel` | `track(caster, {interval, ticks, order, target, breakRange, onTick(n) -> false stops, onEnd(n, reason)})`: ticks while the caster's current order is the channel's (read at the call); reasons `done`, `died`, `interrupted`, `lost`, `range`, `stopped`. Pure `step(state)`. |
 
-`SkillScaling` for tier 2: stat sources `ATK` (`Stats.attackDamage`) and `ARMOR` (`BlzGetUnitArmor`); `terms = {{stat,
+`SkillScaling` for tier 2: stat sources `ATK` (`Stats.attackDamage`), `ARMOR` (`BlzGetUnitArmor`) and `S` (the higher of STR and AGI, Soul Warden); `terms = {{stat,
 k}}` add more stat parts to one amount (Ambush: AGI + 0.5 ATK); `second = {kind, stat, flat, k}` is a second number
 set read with `SkillScaling.amount(caster, row, level, "second")` (ally heal of Holy Shock, self-heal of Dark Strike,
 burn of Flamestrike). A number instead of a 5-level list for `flat` or `k` is level 1 and the rest follows the

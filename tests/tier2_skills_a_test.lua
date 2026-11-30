@@ -1,11 +1,12 @@
 local root = arg[1]
 function FourCC(s) return s end
-local registered, before, after, unitEvents = {}, {}, {}, 0
+local registered, before, after, final, unitEvents = {}, {}, {}, {}, 0
 Spells = {register = function(code, fn) registered[code] = fn end}
 Damage = {
 	PHYSICAL = "physical", ELEMENTAL = "elemental",
 	onBefore = function(fn) before[#before + 1] = fn end,
 	onAfter = function(fn) after[#after + 1] = fn end,
+	onFinal = function(fn) final[#final + 1] = fn end,
 }
 Events = {onUnit = function() unitEvents = unitEvents + 1 end}
 
@@ -36,8 +37,19 @@ check(near(Fallen.lifesteal(1), 0.20) and near(Fallen.lifesteal(2), 0.25) and Fa
 local strike = SkillScaling.row("A2F1")
 check(strike.stat == "ATK" and near(strike.k[5], 0.95) and strike.second.kind == "heal" and strike.second.stat == "STR", "Dark Strike: ATK damage, STR heal")
 check(strike.second.flat[1] == 40 and strike.second.flat[2] == 45 and near(strike.second.k[2], 0.45), "Dark Strike heal 40 + 0.4 / 45 + 0.45 x STR")
-check(registered.A2F1 and registered.A2F3, "Fallen spells registered")
-check(#before == 1 and #after == 1 and unitEvents == 1, "Fallen: stance before, lifesteal and soul hits after, one death listener")
+check(near(Fallen.selfHitLife(500, 100, 0.10), 490) and near(Fallen.selfHitLife(5, 100, 0.10), 1), "Wrath self-hit: share of the damage dealt, never below 1 HP")
+local as, ms = Fallen.speeds(1, true, 0)
+check(near(as, 0.15) and near(ms, 0.10), "Wrath L1: +15 % attack speed, +10 % move speed")
+as, ms = Fallen.speeds(2, true, 3)
+check(near(as, 0.17 + 0.03) and near(ms, 0.12 + 0.03), "Wrath L2 plus three souls")
+as, ms = Fallen.speeds(5, false, 2)
+check(near(as, 0.02) and near(ms, 0.02), "Ward: only the souls")
+check(near(Fallen.wrathSpeed(5), 0.23) and near(Fallen.wrathMove(5), 0.18) and near(Fallen.selfHit(5), 0.18) and near(Fallen.wardLeech(5), 0.18), "L5 shares +2 % per level")
+check(near(Fallen.WRATH_TAKEN, 0.12) and Fallen.SOUL_LIFE == 60 and Fallen.maxSouls(5) == 7, "Wrath +12 % taken, souls last 60 s, max 7")
+check(near(Fallen.rageFloor(300, 200), 199) and near(Fallen.rageFloor(50, 200), 50) and near(Fallen.rageFloor(50, 0.5), 0), "Deathless Rage keeps 1 HP")
+check(Fallen.RAGE_DURATION[3] == 10 and near(Fallen.RAGE_HEAL[1], 0.30), "rage 8-10 s, heal 30-50 %")
+check(registered.A2F1 and registered.A2F3 and registered.A2F5, "Fallen spells registered")
+check(#before == 1 and #after == 1 and #final == 1 and unitEvents == 2, "Fallen: stance before, rage floor final, leech and soul hits after, death and order listeners")
 
 -- Paladin: Holy Shock and Seal carry an enemy set (STR damage) and an ally set (INT heal); Brand of Light adds base stats.
 dofile(root .. "/src/heroes/spells/paladin.lua")

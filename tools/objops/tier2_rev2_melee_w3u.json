@@ -1,0 +1,252 @@
+[
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "upra",
+  "level": 0,
+  "type": "string",
+  "value": "INT"
+ },
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "ustr",
+  "level": 0,
+  "type": "int",
+  "value": 12
+ },
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "uagi",
+  "level": 0,
+  "type": "int",
+  "value": 6
+ },
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "uint",
+  "level": 0,
+  "type": "int",
+  "value": 10
+ },
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "ustp",
+  "level": 0,
+  "type": "unreal",
+  "value": 0.5
+ },
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "uagp",
+  "level": 0,
+  "type": "unreal",
+  "value": 0.25
+ },
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "uinp",
+  "level": 0,
+  "type": "unreal",
+  "value": 0.4
+ },
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "ua1b",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "ua1d",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "ua1s",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "uhpm",
+  "level": 0,
+  "type": "int",
+  "value": 301
+ },
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "umpm",
+  "level": 0,
+  "type": "int",
+  "value": 60
+ },
+ {
+  "op": "new",
+  "obj": "n6U1",
+  "base": "ngz1"
+ },
+ {
+  "op": "set",
+  "obj": "n6U1",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Spirit Bear"
+ },
+ {
+  "op": "set",
+  "obj": "n6U1",
+  "field": "uabi",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "n6U1",
+  "field": "upgr",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "n6U1",
+  "field": "ufoo",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "n6U1",
+  "field": "ua1d",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "n6U1",
+  "field": "ua1s",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "n6U1",
+  "field": "uclr",
+  "level": 0,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "n6U1",
+  "field": "uclg",
+  "level": 0,
+  "type": "int",
+  "value": 200
+ },
+ {
+  "op": "set",
+  "obj": "n6U1",
+  "field": "uclb",
+  "level": 0,
+  "type": "int",
+  "value": 255
+ },
+ {
+  "op": "new",
+  "obj": "n6U2",
+  "base": "osw1"
+ },
+ {
+  "op": "set",
+  "obj": "n6U2",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Spirit Wolf"
+ },
+ {
+  "op": "set",
+  "obj": "n6U2",
+  "field": "uabi",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "n6U2",
+  "field": "upgr",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "n6U2",
+  "field": "ufoo",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "n6U2",
+  "field": "ua1d",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "n6U2",
+  "field": "ua1s",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "n6U2",
+  "field": "uclr",
+  "level": 0,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "n6U2",
+  "field": "uclg",
+  "level": 0,
+  "type": "int",
+  "value": 200
+ },
+ {
+  "op": "set",
+  "obj": "n6U2",
+  "field": "uclb",
+  "level": 0,
+  "type": "int",
+  "value": 255
+ }
+]

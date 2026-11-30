@@ -42,6 +42,13 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - The other 13 tier-2 rows have no ultimate yet (follow-up agents, `design/tier2_skills.md` 0.2).
   - The unlock tech `R2U0` is per player: a player holding two tier-2 heroes at once would share one lock state (not
     possible in normal play).
+- Tier-2 revision 2, Fallen and Soul Warden (branch `tier2-rev2-melee`, 2026-11-30), open:
+  - Needs eyes on screen: the Bear Mode / Wolf Mode buff icons (`BTNGrizzlyBear`, `BTNSpiritWolf`) on the Warden's buff
+    bar and the floating "Bear mode" / "Wolf mode" / "dodge" texts; the Primal Balance icon `PASBTNHardenedSkin`; the
+    spirit bear (`ngz1` model) and wolves (`osw1`) and their blue tint; the Deathless Rage Unholy Frenzy art over the
+    Fallen's head; the Rend blood art; that the Warden's attack on the hero panel reads about 36 at level 40.
+  - Balance to watch in play: the Soul Warden lost about 20 STR at level 40 to keep the attack (HP and mana kept by
+    `uhpm`/`umpm`, see `systems/heroes.md`); Wolf mode needs about +17 AGI over STR from items at level 40.
 - Tier-2 batch A (2026-11-30, branch `tier2-batch-a`: Fallen, Paladin, Overlord, Warcrafter, The Seer), open:
   - ~~Nothing of it has run in game~~ (merged; every `tier2_skills_a` test, the generated `profession_*` tests of the five
     rows, `tier2_books_on_real_rows`, `tier2_mentors_placed_and_sell_books` and the save tests pass in game 2026-11-30 after

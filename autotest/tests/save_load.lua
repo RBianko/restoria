@@ -243,6 +243,47 @@ do
 		expectFail("ult above its 3 levels", withSlots({2, values[2], 60, 0, 0, 5, 1, 1, 1, 1, 4}))
 	end)
 
+	AT_Test("save_load_v2_fallen_and_warden_ult", function()
+		local tech = FourCC(Ultimates.TECH)
+		local FALLEN = {"A2F1", "A2F2", "A2F3", "A2F4", "A2F5"}
+		local fallen = newPlayerHero("H000", 55)
+		AT_Equal(levelsOf(fallen, FALLEN), "11111", "Fallen granted, Deathless Rage locked at ability level 1")
+		Ultimates.set(fallen, 2)
+		SetUnitAbilityLevel(fallen, FourCC("A2F2"), 3)
+		local values = SaveCodec.decode(save(), GetPlayerName(P))
+		AT_Equal(values[6], 5, "Fallen: four skills and the ult")
+		local loaded = load(SaveCodec.encode(values, GetPlayerName(P)))
+		AT_Equal(levelsOf(loaded, FALLEN), "13112", "Fallen loaded levels")
+		AT_Equal(Ultimates.level(loaded), 2, "Deathless Rage level after load")
+		local WARDEN = {"A2U4", "A2U1", "A2U2", "A2U3", "A2U5"}
+		local warden = newPlayerHero("H00X", 50)
+		AT_Equal(levelsOf(warden, WARDEN), "11111", "Soul Warden granted, Spirit Beast locked")
+		AT_Equal(GetUnitAbilityLevel(warden, FourCC("A01B")), 0, "no Druid Armour on the Soul Warden")
+		Ultimates.set(warden, 1)
+		SetUnitAbilityLevel(warden, FourCC("A2U4"), 3)
+		values = SaveCodec.decode(save(), GetPlayerName(P))
+		loaded = load(SaveCodec.encode(values, GetPlayerName(P)))
+		AT_Equal(levelsOf(loaded, WARDEN), "31111", "Soul Warden loaded levels")
+		AT_Equal(Ultimates.level(loaded), 1, "Spirit Beast level after load")
+		AT_Equal(GetPlayerTechCount(P, tech, true), 1, "unlock tech after load")
+		local old = {}
+		for i = 1, 5 do
+			old[i] = values[i]
+		end
+		old[6] = 4
+		old[7] = 4
+		for i = 8, 10 do
+			old[i] = values[i]
+		end
+		for i = 12, #values do
+			old[#old + 1] = values[i]
+		end
+		local migrated = load(SaveCodec.encode(old, GetPlayerName(P)))
+		AT_Equal(levelsOf(migrated, WARDEN), "41111", "a code from before: Druid Armour's level 4 on Primal Balance, ult at 1")
+		AT_Check(Ultimates.locked(migrated), "Spirit Beast locked after an old code")
+		AT_Equal(GetPlayerTechCount(P, tech, true), 0, "unlock tech taken back")
+	end)
+
 	AT_Test("save_load_v1_code_migrates", function()
 		local hero = newPlayerHero("H00J", 20)
 		SetUnitAbilityLevel(hero, FourCC("A01I"), 3)

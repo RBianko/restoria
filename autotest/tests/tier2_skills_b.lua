@@ -112,7 +112,7 @@ do
 			learn(hero, "A2U1", 1)
 			learn(hero, "A2U2", 1)
 			learn(hero, "A2U3", 1)
-			learn(hero, "A01B", 1)
+			learn(hero, "A2U4", 1)
 			local enemy = dummy(AGGRO, 450)
 			local bound = dummy(AGGRO, 450, 150)
 			local free = dummy(AGGRO, 330, -180)
@@ -122,12 +122,12 @@ do
 			AT_Wait(0.3)
 			SetUnitInvulnerable(hero, false)
 			local plain = landed(free, hero)
-			AT_Equal(SoulWarden.blockChance(hero), HeroPassives.BLOCK_CHANCE, "block chance before the form")
+			AT_Equal(SoulWarden.blockChance(hero), 25, "block chance before the form")
 			castNow(hero, "A2U3", "berserk")
 			AT_Check(AT_WaitUntil(function() return SoulWarden.inForm(hero) end, 2), "Spirit Form did not start")
 			AT_Log("INFO A2U3 scale " .. scale .. " -> " .. BlzGetUnitRealField(hero, UNIT_RF_SCALING_VALUE))
 			AT_Check(near(BlzGetUnitRealField(hero, UNIT_RF_SCALING_VALUE), scale * SoulWarden.FORM_SCALE, 0.01), "model scale in the form")
-			AT_Equal(SoulWarden.blockChance(hero), 40, "Druid Armour block chance in the form")
+			AT_Equal(SoulWarden.blockChance(hero), 40, "Primal Balance block chance in the form")
 			local inForm = landed(free, hero)
 			AT_Log("INFO A2U3: hit " .. string.format("%.1f -> %.1f", plain, inForm))
 			AT_Check(near(inForm, plain * (1 - SoulWarden.formReduction(1)), 0.05), "form takes 20 % less")
@@ -146,6 +146,10 @@ do
 
 	AT_Test("tier2_soul_warden_object_data", function()
 		withHero("H00X", function(hero)
+			AT_Equal(BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE), 2, "Soul Warden is an INT hero")
+			for level = 1, 5 do
+				AT_Check(near(abilityReal(hero, "A2U4", "Eev1", level), 0, 0.001), "Primal Balance evasion 0 at " .. level)
+			end
 			for level = 1, 5 do
 				for _, field in ipairs({"bsk1", "bsk2", "bsk3"}) do
 					AT_Check(near(abilityReal(hero, "A2U3", field, level), 0, 0.001), "Spirit Form " .. field .. " 0 at " .. level)

@@ -165,7 +165,7 @@ do
 					.. ", attack " .. string.format("%.1f / %.1f / %.1f", plainAttack, wardAttack, wrathAttack))
 				AT_Check(near(wardHit, plainHit * (1 - Fallen.wardReduction(level)), 0.05), "Ward reduces damage taken")
 				AT_Check(near(wardAttack, plainAttack, 0.05), "Ward leaves attacks alone")
-				AT_Check(near(wrathHit, plainHit, 0.05), "Wrath takes full damage")
+				AT_Check(near(wrathHit, plainHit * (1 + Fallen.WRATH_TAKEN), 0.05), "Wrath takes 12 % more damage")
 				AT_Check(near(wrathAttack, plainAttack * (1 + Fallen.wrathBonus(level)), 0.05), "Wrath attacks hit harder")
 				wrath(hero, false)
 			end)
