@@ -58,7 +58,7 @@ dofile(root .. "/src/heroes/spells/overlord.lua")
 check(near(Overlord.siphonTick(800), 100), "Soul Siphon: total / 8 per tick")
 check(SkillScaling.row("A2O2").ticks == 12 and SkillScaling.row("A2O2").duration == 12, "Hex of Decay: 12 ticks over 12 s")
 check(Overlord.radianceRange(1) == 300 and Overlord.radianceRange(2) == 325, "Dread Radiance range 300 / 325")
-check(registered.A2O1 and registered.A2O2 and unitEvents == 1, "Overlord spells registered, one death listener for the hex jump")
+check(registered.A2O1 and registered.A2O2 and registered.A2O4 and unitEvents == 1, "Overlord spells registered, one death listener for the hex jump")
 
 -- Warcrafter: Spirit Link splits evenly and never takes a member below 1 HP; the banner and link numbers grow per level.
 before = {}
@@ -72,7 +72,8 @@ check(near(kept, 90) and #taken == 0, "alone: nothing moves")
 check(near(Warcrafter.bannerBonus(1), 0.10) and near(Warcrafter.bannerBonus(2), 0.12), "banner +10 / 12 %")
 check(Warcrafter.linkTime(1) == 6 and Warcrafter.linkTime(2) == 8 and Warcrafter.linkReduction(1) == 0 and near(Warcrafter.linkReduction(2), 0.10), "link 6 / 8 s, -0 / 10 %")
 check(registered.A2W1 and registered.A2W2 and registered.A2W3, "Warcrafter spells registered")
-check(#before == 1, "only the banner registers at load; the link registers in init, after Difficulty")
+check(registered.A2W6 ~= nil and near(Warcrafter.drumsDamage(1), 0.10) and near(Warcrafter.drumsDamage(3), 0.14), "War Drums ultimate registered, +10 / 14 % damage")
+check(#before == 2, "the banner and War Drums register at load; the link registers in init, after Difficulty")
 
 -- The Seer: each bounce 25 % weaker, Earthsplitter +20 % per Static, the line runs 800 from the caster.
 dofile(root .. "/src/heroes/spells/seer.lua")

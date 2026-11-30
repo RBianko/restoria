@@ -8,6 +8,9 @@ Damned = {
 	WAIL_TIME = 5.00,
 	FEAR_STEP = 0.20,
 	FEAR_RUN = 300.00,
+	REQUIEM_RANGE = 600.00,
+	REQUIEM_TIME = 8.00,
+	REQUIEM_FEAR = 2.00,
 }
 
 do
@@ -16,6 +19,10 @@ do
 	local BRAND_HEROES = {4, 5, 6, 7, 7}
 	local FEAR = {1.50, 1.75, 2.00, 2.25, 2.50}
 	local WAIL_BONUS = {0.12, 0.15, 0.18, 0.21, 0.24}
+	local REQUIEM = "requiem"
+	local REQUIEM_SLOW = "A2M5"
+	local REQUIEM_BONUS = {0.20, 0.25, 0.30}
+	local REQUIEM_EFFECT = "Abilities\\Spells\\Undead\\DeathandDecay\\DeathandDecayTarget.mdl"
 	local BRAND_EFFECT = "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl"
 	local BRAND_HIT_EFFECT = "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
 	local WAIL_EFFECT = "Abilities\\Spells\\Undead\\HowlOfTerror\\HowlCaster.mdl"
@@ -192,6 +199,25 @@ do
 		end
 	end
 
+	function Damned.requiem(level)
+		return REQUIEM_BONUS[level]
+	end
+
+	local function requiem(caster, _, level)
+		local x, y = GetUnitX(caster), GetUnitY(caster)
+		DestroyEffect(AddSpecialEffect(REQUIEM_EFFECT, x, y))
+		local list = Targets.near(x, y, Damned.REQUIEM_RANGE, Targets.enemiesOf(caster))
+		for i = 1, #list do
+			local u = list[i].unit
+			local mark = SkillMarks.add(u, REQUIEM, {owner = caster, max = 1, duration = Damned.REQUIEM_TIME})
+			mark.data.bonus = math.max(mark.data.bonus or 0.00, REQUIEM_BONUS[level])
+			DummyCast.target(caster, REQUIEM_SLOW, 1, "slow", u)
+			if not IsUnitType(u, UNIT_TYPE_HERO) and not Boss.isBoss(u) then
+				fear(u, x, y, Damned.REQUIEM_FEAR)
+			end
+		end
+	end
+
 	local function onBeforeDamage(event)
 		local source, target = event.source, event.target
 		if source ~= nil and event.isAttack and Damned.feared(source) then
@@ -205,11 +231,16 @@ do
 		if mark ~= nil then
 			event.amount = event.amount * (1.00 + mark.data.bonus)
 		end
+		local doomed = SkillMarks.get(target, REQUIEM)
+		if doomed ~= nil then
+			event.amount = event.amount * (1.00 + doomed.data.bonus)
+		end
 	end
 
 	Spells.register("A2M1", doomBrand)
 	Spells.register("A2M2", drainSpirit)
 	Spells.register("A2M3", wail)
+	Spells.register("A2M4", requiem)
 	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
 

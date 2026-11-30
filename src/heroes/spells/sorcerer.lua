@@ -11,13 +11,20 @@ Sorcerer = {
 	CHILL_TIME = 3.00,
 	MAX_ALLIES = 4,
 	AURA_RANGE = 900.00,
+	METEOR_DELAY = 1.50,
+	METEOR_BURN = 0.25,
+	METEOR_BURN_TIME = 4.00,
+	METEOR_BURN_TICKS = 4,
 }
 
 do
 	local ARCANE_AURA = FourCC("A2S4")
 	local BURST_STUN = "A2S6"
 	local FLAME_EFFECT = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl"
-	local AURA_POWER = {0.03, 0.04, 0.05, 0.06, 0.07}
+	local METEOR_STUN = "A2S7"
+	local METEOR_EFFECT = "Units\\Demon\\Infernal\\InfernalBirth.mdl"
+	local GROUND_FIRE = "Environment\\LargeBuildingFire\\LargeBuildingFire1.mdl"
+	local AURA_POWER ={0.03, 0.04, 0.05, 0.06, 0.07}
 	local attunement = {}
 
 	-- Thermal Shock: fire on a chilled enemy or frost on a burning one.
@@ -160,7 +167,68 @@ do
 		return count
 	end
 
+	local function telegraph(x, y, radius)
+		local style = BossFx.STYLES.red
+		local points = BossGeo.ringPoints(x, y, radius, BossFx.RING_SPACING)
+		local list = {}
+		for i = 1, #points do
+			list[i] = AddSpecialEffect(style.model, points[i].x, points[i].y)
+			BlzSetSpecialEffectScale(list[i], style.scale)
+		end
+		return list
+	end
+
+	-- Missile models explode on death; hidden first, the ring just vanishes.
+	local function clearTelegraph(list)
+		for i = 1, #list do
+			BlzSetSpecialEffectAlpha(list[i], 0)
+			DestroyEffect(list[i])
+		end
+	end
+
+	-- Only enemies inside the circle when it lands are hit.
+	local function meteor(caster, _, level, x, y)
+		local row = SkillScaling.row("A2S5")
+		attunement[caster] = Sorcerer.FIRE
+		local radius = areaOf(caster, row.id, level)
+		local ring = telegraph(x, y, radius)
+		local falling = AddSpecialEffect(METEOR_EFFECT, x, y)
+		local t = CreateTimer()
+		TimerStart(t, Sorcerer.METEOR_DELAY, false, function()
+			DestroyTimer(t)
+			clearTelegraph(ring)
+			DestroyEffect(falling)
+			if GetUnitTypeId(caster) == 0 then
+				return
+			end
+			local impact = SkillScaling.amount(caster, row, level)
+			local list = Targets.near(x, y, radius, Targets.enemiesOf(caster))
+			for i = 1, #list do
+				local u = list[i].unit
+				Damage.deal(caster, u, impact, Damage.ELEMENTAL)
+				if UnitAlive(u) then
+					DummyCast.target(caster, METEOR_STUN, 1, "creepthunderbolt", u)
+				end
+			end
+			local perTick = impact * Sorcerer.METEOR_BURN / Sorcerer.METEOR_BURN_TICKS
+			Zones.start({
+				owner = caster, x = x, y = y, radius = radius, duration = Sorcerer.METEOR_BURN_TIME,
+				interval = Sorcerer.METEOR_BURN_TIME / Sorcerer.METEOR_BURN_TICKS, tag = "meteor_fire", effect = GROUND_FIRE,
+				onTick = function(zone)
+					if GetUnitTypeId(caster) == 0 then
+						return
+					end
+					local inside = Zones.units(zone, Targets.enemiesOf(caster))
+					for i = 1, #inside do
+						Damage.deal(caster, inside[i].unit, perTick, Damage.ELEMENTAL)
+					end
+				end,
+			})
+		end)
+	end
+
 	Spells.register("A2S1", flamestrike)
+	Spells.register("A2S5", meteor)
 	Spells.register("A2S2", elementalBurst)
 	Spells.register("A2S3", frostNova)
 

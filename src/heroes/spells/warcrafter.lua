@@ -6,6 +6,8 @@ Warcrafter = {
 	CLOUD_HEIGHT = 350.00,
 	LINK_RANGE = 600.00,
 	LINK_MAX = 5,
+	DRUMS_RANGE = 900.00,
+	DRUMS_TIME = 12.00,
 }
 
 do
@@ -16,6 +18,9 @@ do
 	local LINK_TIME = {6.00, 8.00, 10.00, 12.00, 14.00}
 	local LINK_REDUCTION = {0.00, 0.10, 0.12, 0.14, 0.16}
 	local ZAP_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local DRUMS_DUMMY = "A2W7"
+	local DRUMS = "war_drums"
+	local DRUMS_DAMAGE = {0.10, 0.12, 0.14}
 	local LINK_EFFECT = "Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkTarget.mdl"
 	local links = {}
 
@@ -188,7 +193,34 @@ do
 		event.amount = kept
 	end
 
+	function Warcrafter.drumsDamage(level)
+		return DRUMS_DAMAGE[level]
+	end
+
+	local function warDrums(caster, _, level)
+		local list = Targets.near(GetUnitX(caster), GetUnitY(caster), Warcrafter.DRUMS_RANGE, Targets.alliesOf(caster))
+		for i = 1, #list do
+			local u = list[i].unit
+			DummyCast.target(caster, DRUMS_DUMMY, level, "bloodlust", u)
+			local mark = SkillMarks.add(u, DRUMS, {owner = caster, max = 1, duration = Warcrafter.DRUMS_TIME})
+			mark.data.bonus = DRUMS_DAMAGE[level]
+		end
+	end
+
+	local function onBeforeDrums(event)
+		local source = event.source
+		if source == nil or event.amount <= 0 then
+			return
+		end
+		local mark = SkillMarks.get(source, DRUMS)
+		if mark ~= nil then
+			event.amount = event.amount * (1.00 + mark.data.bonus)
+		end
+	end
+
 	Spells.register("A2W1", warBanner)
+	Spells.register("A2W6", warDrums)
+	Damage.onBefore(onBeforeDrums)
 	Spells.register("A2W2", thunderCloud)
 	Spells.register("A2W3", spiritLink)
 	Damage.onBefore(onBeforeBanner)

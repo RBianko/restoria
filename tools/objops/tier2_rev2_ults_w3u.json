@@ -1,0 +1,24 @@
+[
+ {
+  "op": "new",
+  "obj": "n8E1",
+  "base": "hpea",
+  "like": "n2W2"
+ },
+ {
+  "op": "set",
+  "obj": "n8E1",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Maelstrom"
+ },
+ {
+  "op": "set",
+  "obj": "n8E1",
+  "field": "uabi",
+  "level": 0,
+  "type": "string",
+  "value": "Avul,Aloc,A2E6"
+ }
+]

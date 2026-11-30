@@ -1,6 +1,7 @@
 Rider = {
 	MAX_STACKS = 5,
 	WINDOW = 3.00,
+	WHIRL_STEP = 0.50,
 }
 
 do
@@ -9,6 +10,7 @@ do
 	local cleaveFactor = nil
 	local CRUSH_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
 	local states = {}
+	local whirls = {}
 
 	-- The attack that finds the stacks full is the Crushing Blow; it resets them instead of adding one.
 	function Rider.step(state, now)
@@ -100,7 +102,49 @@ do
 		end
 	end
 
+	function Rider.whirlPulses(duration)
+		return math.floor(duration / Rider.WHIRL_STEP + 0.5)
+	end
+
+	function Rider.whirling(unit)
+		return whirls[unit] ~= nil
+	end
+
+	-- The stock spin deals nothing; the pulses are the damage and stop when the Rider dies.
+	local function whirlwind(caster, _, level)
+		local row = SkillScaling.row("A2R4")
+		local ability = BlzGetUnitAbility(caster, row.id)
+		local radius = BlzGetAbilityRealLevelField(ability, ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		local pulses = Rider.whirlPulses(BlzGetAbilityRealLevelField(ability, ABILITY_RLF_DURATION_HERO, level - 1))
+		local old = whirls[caster]
+		if old ~= nil then
+			PauseTimer(old)
+			DestroyTimer(old)
+		end
+		local t = CreateTimer()
+		whirls[caster] = t
+		local done = 0
+		TimerStart(t, Rider.WHIRL_STEP, true, function()
+			done = done + 1
+			if UnitAlive(caster) then
+				local amount = SkillScaling.amount(caster, row, level)
+				local list = Targets.near(GetUnitX(caster), GetUnitY(caster), radius, Targets.enemiesOf(caster))
+				for i = 1, #list do
+					Damage.deal(caster, list[i].unit, amount, Damage.PHYSICAL)
+				end
+			end
+			if done >= pulses or not UnitAlive(caster) then
+				PauseTimer(t)
+				DestroyTimer(t)
+				if whirls[caster] == t then
+					whirls[caster] = nil
+				end
+			end
+		end)
+	end
+
 	Spells.register("A2R2", trample)
+	Spells.register("A2R4", whirlwind)
 	Damage.onAfter(onDamage)
 
 	function Rider.init()

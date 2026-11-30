@@ -282,6 +282,7 @@ end
 local unitEvents = {}
 Events.onUnit = function(event, fn) unitEvents[event] = fn end
 EVENT_PLAYER_UNIT_ATTACKED = "attacked"
+EVENT_PLAYER_UNIT_SPELL_ENDCAST = "endcast"
 local attacker, roll = nil, 0.99
 function GetAttacker() return attacker end
 function GetRandomReal() return roll end

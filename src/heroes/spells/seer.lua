@@ -13,14 +13,19 @@ Seer = {
 	TOTEM_RANGE = 600.00,
 	ECHO_RANGE = 800.00,
 	ECHO = 0.50,
+	MAELSTROM_TIME = 6.00,
+	MAELSTROM_STEP = 0.50,
+	MAELSTROM_HEIGHT = 300.00,
 }
 
 do
 	local BOUNCES = {2, 3, 3, 4, 4}
 	local STATIC = "seer_static"
 	local HIT_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local MAELSTROM_BUFF = FourCC("B8E1")
 	local shields = {}
 	local totems = {}
+	local maelstroms = {}
 
 	function Seer.bounces(level)
 		return BOUNCES[level]
@@ -207,7 +212,53 @@ do
 		totems[caster] = zone
 	end
 
+	function Seer.maelstromOf(caster)
+		local zone = maelstroms[caster]
+		if zone == nil or zone.stopped then
+			return nil
+		end
+		return zone
+	end
+
+	-- The slow is the ward's aura, whose buff outlives the ward, so the end strips it.
+	local function maelstrom(caster, _, level, x, y)
+		local row = SkillScaling.row("A2E5")
+		local amount = SkillScaling.amount(caster, row, level)
+		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		local old = Seer.maelstromOf(caster)
+		if old ~= nil then
+			Zones.stop(old)
+		end
+		maelstroms[caster] = Zones.start({
+			owner = caster, x = x, y = y, radius = radius, duration = Seer.MAELSTROM_TIME, interval = Seer.MAELSTROM_STEP,
+			tag = "maelstrom", ward = "n8E1",
+			onTick = function(zone)
+				if GetUnitTypeId(caster) == 0 then
+					return
+				end
+				local list = Zones.units(zone, Targets.enemiesOf(caster))
+				if #list == 0 then
+					return
+				end
+				local pick = list[GetRandomInt(1, #list)].unit
+				bolt(zone.x, zone.y, Seer.MAELSTROM_HEIGHT, pick)
+				Damage.deal(caster, pick, amount, Damage.ELEMENTAL)
+				addStatic(pick, caster)
+			end,
+			onEnd = function(zone)
+				if maelstroms[caster] == zone then
+					maelstroms[caster] = nil
+				end
+				local list = Targets.near(zone.x, zone.y, zone.radius + 200.00, Targets.enemiesOf(caster))
+				for i = 1, #list do
+					UnitRemoveAbility(list[i].unit, MAELSTROM_BUFF)
+				end
+			end,
+		})
+	end
+
 	Spells.register("A2E1", chainLightning)
+	Spells.register("A2E5", maelstrom)
 	Spells.register("A2E2", earthsplitter)
 	Spells.register("A2E3", stormShield)
 	Spells.register("A2E4", stormTotem)
@@ -217,6 +268,7 @@ do
 			local u = GetIndexedUnit()
 			shields[u] = nil
 			totems[u] = nil
+			maelstroms[u] = nil
 		end)
 	end
 end

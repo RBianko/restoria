@@ -39,7 +39,18 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     Wall buff `B2D2` (a `Bbsk` copy with no art; check no red berserk glow).
   - ~~Bulwark `A2D1` showed the green missing-icon square (`PASBTNDefend.blp` does not exist)~~ (field removed, the stock
     Devotion Aura passive icon shows).
-  - The other 13 tier-2 rows have no ultimate yet (follow-up agents, `design/tier2_skills.md` 0.2).
+  - The other 13 tier-2 rows have no ultimate yet (follow-up agents, `design/tier2_skills.md` 0.2). Eight of them are
+    done on `tier2-rev2-ults` (below).
+- Tier-2 ultimates of revision 2 (branch `tier2-rev2-ults`, 2026-11-30: Plague Nova, War Drums, Maelstrom, Whirlwind,
+  Meteor, Final Crescendo, Deadeye, Requiem), open:
+  - Needs eyes on screen: the eight ult icons (`BTNPlagueCloud`, `BTNBloodLustOn`, `BTNCyclone`, `BTNWhirlwind`,
+    `BTNInfernal`, `BTNCommand`, `BTNMarksmanship`, `BTNDeathAndDecay`) and the buff icons `B8W1`, `B8E1`, `B8H1`, `B8H2`,
+    `B8M1`; the Plague Nova cast (`DeathandDecayTarget`) and the plague cloud over its targets (`PlagueCloudtarget`); the
+    Maelstrom ward (Thunder Cloud's fog model, not scaled to the 400 radius); the Meteor telegraph ring, the Infernal
+    birth model timing against the 1.5 s landing, and the burning ground (`LargeBuildingFire1`); Deadeye's red aim line;
+    Whirlwind's spin animation while moving; the Final Crescendo buff (`Bbsk` copy, check no red berserk glow).
+  - Bladestorm's stock spell immunity: whether `Oww2` 0 lets elemental damage through is logged by the Whirlwind test
+    (FACT line); if the Rider stays immune, bosses' elemental hits do nothing to him for 5-7 s.
   - The unlock tech `R2U0` is per player: a player holding two tier-2 heroes at once would share one lock state (not
     possible in normal play).
 - Tier-2 batch A (2026-11-30, branch `tier2-batch-a`: Fallen, Paladin, Overlord, Warcrafter, The Seer), open:

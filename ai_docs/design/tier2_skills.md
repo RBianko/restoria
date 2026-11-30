@@ -11,8 +11,9 @@ skill ideas: owner doc tab "Классы"; budget language: tab "Баланс"; 
 ## 0. Revision 2: ultimates and kit changes (owner comments 2026-11-30 afternoon)
 
 Supersedes every older line below that disagrees. Owner comments are on the doc tab "Tier-2 скиллы — черновик";
-the design choices that fill the gaps are the main session's. Status: 0.1 and the Defender row built (0.3); the other
-rows of 0.2 open.
+the design choices that fill the gaps are the main session's. Status: 0.1 and the Defender row built (0.3); the
+ultimates of Overlord, Warcrafter, The Seer, Rider, Sorcerer, Herald, Sniper and Damned built (0.4); the other rows of
+0.2 open.
 
 ### 0.1 Progression
 - At level 40 the tier-2 hero gets **all 4 regular skills at level 1** (as built) **plus the ultimate, locked**.
@@ -71,6 +72,19 @@ As built:
   buff `B2D1` are deleted. Shield Slam `A2D5` is `ANcl` (order `slow`, range 200) with the stun from a dummy Storm Bolt
   copy `A2D7`; the weaken is a mark on the target that cuts every hit it deals (attacks and spells).
 - Books III/IV: also sold by the Gravewatch Spellbooks Vendor `n5B0` (Book II's other seller).
+
+### 0.4 Built (branch `tier2-rev2-ults`, 2026-11-30): eight ultimates
+The ultimates of Overlord, Warcrafter, The Seer, Rider, Sorcerer, Herald, Sniper and Damned, with the numbers of 0.2
+(code and objects: `systems/heroes.md` "Ultimates of revision 2"). Their regular kits are unchanged. As built:
+- Slows (Maelstrom, Requiem) are 30 % movement only; attack speed is not slowed.
+- Requiem fears non-boss **creeps**: enemy heroes are skipped too, as Wail does.
+- Deadeye is a channel (moving cancels the aim, the cooldown is spent) and its shot is elemental damage, the kind that
+  ignores armor (a magic-immune target takes nothing).
+- Whirlwind: the stock Bladestorm with damage 0 and magic damage reduction 0; the pulses read STR at each pulse.
+- Plague Nova's death heal goes through `Heal.apply` (heal power adds to the 5 %); one heal per plagued death.
+- War Drums buffs every allied unit within 900 (pets and summons too), not only heroes.
+- Meteor's stun is a creep Storm Bolt from a dummy at the Sorcerer (missile speed 5000), so it lands a moment after the hit.
+- Final Crescendo's Rallying Verse also rallies the Herald himself (as the regular Rallying Verse does).
 
 ## 1. Kit structure and progression
 
