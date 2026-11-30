@@ -58,7 +58,13 @@ function BenchData.professionSkillLevel(level)
 	return 5
 end
 
+-- No items exist between level 25 and the Frozen Valley's 35 and 40.
 function BenchData.itemTier(level)
+	if level >= 40 then
+		return 40
+	elseif level >= 35 then
+		return 35
+	end
 	return math.min(25, 5 * math.floor(level / 5))
 end
 
@@ -70,6 +76,8 @@ BenchData.LOADOUTS = {
 		[15] = {"I01E", "I02H", "I009", "I02I", "I00L", "I014"},
 		[20] = {"I01E", "I02B", "I021", "I02I", "I00L", "I014"},
 		[25] = {"I01E", "I02B", "I02Z", "I02I", "I033", "I014"},
+		[35] = {"I039", "I02B", "I02Z", "I03A", "I03G", "I03E"},
+		[40] = {"I039", "I03O", "I03N", "I03A", "I03P", "I03E"},
 	},
 	melee = {
 		[5] = {"I00K", "I008", "I006", "I00G", "I00A", "I02A"},
@@ -77,6 +85,8 @@ BenchData.LOADOUTS = {
 		[15] = {"I01E", "I02H", "I02I", "I02C", "I012", "I014"},
 		[20] = {"I027", "I028", "I026", "I02I", "I014", "I02P"},
 		[25] = {"I027", "I028", "I026", "I030", "I014", "I02P"},
+		[35] = {"I039", "I043", "I03G", "I026", "I03E", "I014"},
+		[40] = {"I039", "I043", "I03G", "I03H", "I03E", "I014"},
 	},
 	caster = {
 		[5] = {"I015", "I008", "I00H", "I02U", "I00F", "I02A"},
@@ -84,6 +94,8 @@ BenchData.LOADOUTS = {
 		[15] = {"I02N", "I00B", "I000", "I02G", "I01O", "I02A"},
 		[20] = {"I02M", "I02N", "I02O", "I000", "I02G", "I01O"},
 		[25] = {"I02M", "I02N", "I02O", "I031", "I000", "I032"},
+		[35] = {"I03B", "I000", "I03F", "I02M", "I03W", "I03E"},
+		[40] = {"I03Q", "I03R", "I03S", "I03F", "I000", "I03W"},
 	},
 	healer = {
 		[5] = {"I015", "I008", "I00H", "I02U", "I00F", "I02A"},
@@ -91,6 +103,8 @@ BenchData.LOADOUTS = {
 		[15] = {"I00B", "I02G", "I00H", "I01O", "I02N", "I02A"},
 		[20] = {"I00B", "I02G", "I00H", "I01O", "I02N", "I02O"},
 		[25] = {"I00B", "I02G", "I00H", "I01O", "I02N", "I032"},
+		[35] = {"I03C", "I02G", "I00B", "I03F", "I03E", "I032"},
+		[40] = {"I03C", "I02G", "I00B", "I03F", "I03E", "I03S"},
 	},
 	ranged = {
 		[5] = {"I00K", "I008", "I00I", "I00G", "I00D", "I02A"},
@@ -98,6 +112,8 @@ BenchData.LOADOUTS = {
 		[15] = {"I024", "I01L", "I00I", "I01P", "I012", "I02P"},
 		[20] = {"I01Q", "I024", "I01R", "I01L", "I012", "I02P"},
 		[25] = {"I01Q", "I024", "I01R", "I034", "I012", "I02P"},
+		[35] = {"I01Q", "I024", "I01R", "I03D", "I03E", "I02P"},
+		[40] = {"I03T", "I03U", "I03V", "I03D", "I03E", "I03X"},
 	},
 }
 
