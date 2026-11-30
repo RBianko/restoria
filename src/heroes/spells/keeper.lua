@@ -8,23 +8,26 @@ Keeper = {
 	THORN_SHARE = 0.50,
 	THORN_RANGE = 700.00,
 	GROVE_RANGE = 400.00,
-	TREANT_LIFE_INT = 6.00,
+	TREANT_LIFE_INT = 8.00,
 	TREANT_ATTACK_INT = 0.25,
+	SWARM_SILENCE = "A2K6",
 }
 
 do
 	local BLOOM_BUFF = FourCC("B2K1")
 	local BARK_REDUCTION = {0.15, 0.18, 0.21, 0.24, 0.27}
-	local GROVE_TIME = {25, 30, 35, 40, 45}
-	local TREANT_LIFE = {400, 450, 500, 550, 600}
-	local TREANT_ATTACK = {20, 22, 24, 26, 28}
+	local GROVE_TIME = {30, 35, 40}
+	local TREANT_LIFE = {600, 700, 800}
+	local TREANT_ATTACK = {24, 26, 28}
 	local BLOOM_EFFECT = "Abilities\\Spells\\NightElf\\Tranquility\\TranquilityTarget.mdl"
 	local BARK_EFFECT = "Abilities\\Spells\\NightElf\\Barkskin\\BarkSkinTarget.mdl"
 	local THORN_EFFECT = "Abilities\\Spells\\NightElf\\EntanglingRoots\\EntanglingRootsTarget.mdl"
 	local GROVE_EFFECT = "Abilities\\Spells\\NightElf\\Rejuvenation\\RejuvenationTarget.mdl"
+	local SWARM_EFFECT = "Abilities\\Spells\\Undead\\CarrionSwarm\\CarrionSwarmDamage.mdl"
 	local blooms = {}
 	local barks = {}
 	local treants = {}
+	local swarms = {}
 
 	-- Each cast adds a stack up to the cap and restarts the time; the latest cast sets the amounts.
 	function Keeper.addStack(state, now, perTick, bloom)
@@ -185,6 +188,15 @@ do
 		treants[caster] = treant
 		local row = SkillScaling.row("A2K2")
 		local radius = Keeper.GROVE_RANGE
+		local landing = SkillScaling.amount(caster, row, level, "second")
+		local near = Targets.near(x, y, radius, Targets.alliesOf(caster))
+		for i = 1, #near do
+			local u = near[i].unit
+			if u ~= treant and GetWidgetLife(u) < GetUnitState(u, UNIT_STATE_MAX_LIFE) then
+				DestroyEffect(AddSpecialEffectTarget(GROVE_EFFECT, u, "origin"))
+				Heal.apply(caster, u, landing)
+			end
+		end
 		Zones.start({
 			owner = caster, x = x, y = y, radius = radius, duration = duration, interval = 1.00, follow = treant, tag = "grove",
 			onTick = function(zone)
@@ -201,10 +213,54 @@ do
 		})
 	end
 
+	function Keeper.swarmOf(unit)
+		return swarms[unit]
+	end
+
+	local function endSwarm(target, state)
+		if swarms[target] == state then
+			swarms[target] = nil
+		end
+		PauseTimer(state.timer)
+		DestroyTimer(state.timer)
+	end
+
+	-- One swarm per enemy: a new one replaces the old.
+	local function insectSwarm(caster, _, level, x, y)
+		local row = SkillScaling.row("A2K5")
+		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		local perTick = SkillScaling.amount(caster, row, level) / row.ticks
+		local list = Targets.near(x, y, radius, Targets.enemiesOf(caster))
+		if #list > 0 then
+			DummyCast.point(caster, Keeper.SWARM_SILENCE, 1, "silence", x, y)
+		end
+		for i = 1, #list do
+			local target = list[i].unit
+			local old = swarms[target]
+			if old ~= nil then
+				endSwarm(target, old)
+			end
+			local state = {timer = CreateTimer(), done = 0}
+			swarms[target] = state
+			TimerStart(state.timer, row.duration / row.ticks, true, function()
+				state.done = state.done + 1
+				local live = UnitAlive(target) and GetUnitTypeId(caster) ~= 0
+				if live then
+					DestroyEffect(AddSpecialEffectTarget(SWARM_EFFECT, target, "chest"))
+					Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+				end
+				if state.done >= row.ticks or not live then
+					endSwarm(target, state)
+				end
+			end)
+		end
+	end
+
 	Spells.register("A2K1", lifebloom)
 	Spells.register("A2K2", grove)
 	Spells.register("A2K3", thornbind)
 	Spells.register("A2K4", barkskin)
+	Spells.register("A2K5", insectSwarm)
 	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
 
@@ -217,6 +273,9 @@ do
 			end
 			endBark(unit)
 			treants[unit] = nil
+			if swarms[unit] ~= nil then
+				endSwarm(unit, swarms[unit])
+			end
 		end)
 	end
 end

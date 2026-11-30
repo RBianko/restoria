@@ -246,15 +246,15 @@ merged into `alfa-bosses` and verified in game 2026-11-30 (`h2ME` moved off a sp
 |---|---|---|---|---|---|---|
 | rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-6688, 3552) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave | all four | K A013 |
 | sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-6038, 3552) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | all four | U A2S1 ← A01M |
-| prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-5388, 3552) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | all four | K A016 |
+| prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-5388, 3552) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P4 Holy Nova; ult A2P3 Resurrection | all four, ult locked | K A016 |
 | defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-4738, 3552) | A2D1 Bulwark, A2D5 Shield Slam, A2D3 Shield Charge, A2D4 Retribution; ult A2D6 Shield Wall | all four, ult locked | U A2D1 ← A008 |
 | fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-4088, 3552) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest | all four | U A2F1 ← A009 |
-| paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (-6688, 4202) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | all four | K A00Q |
+| paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (-6688, 4202) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light; ult A2L4 Divine Aegis | all four, ult locked | K A00Q |
 | overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (-6038, 4202) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | all four | K A01I |
 | warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-5388, 4202) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link | all four | K A01R |
 | seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (-4738, 4202) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem | all four | U A2E1 ← A00T |
 | soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-4088, 4202) | A01B Druid Armour, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form | all four | K A01B |
-| keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-6688, 4852) | A2K1 Lifebloom, A2K2 Grove Guardian, A2K3 Thornbind, A2K4 Barkskin | all four | U A2K1 ← A00R |
+| keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-6688, 4852) | A2K1 Lifebloom, A2K5 Insect Swarm, A2K3 Thornbind, A2K4 Barkskin; ult A2K2 Grove Guardian | all four, ult locked | U A2K1 ← A00R |
 | herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (-6038, 4852) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse | all four | U A2H1 ← A05T |
 | sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-5388, 4852) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion | all four | K A01L |
 | damned | H00L Cursed | H023 Damned | `h2ME` Mentor of the Damned (-4738, 4852) | A019 Scream of Terror, A2M1 Doom Brand, A2M2 Drain Spirit, A2M3 Wail of the Damned | all four | K A019 |
@@ -301,10 +301,14 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   6 ticks) and take 10 / 12 % less damage (`Damage.onBefore`, `Zones.covering`). A2P2 Wellspring (`Ainf`, all Inf fields
   0, requirement cleared, buff `B2P1`, 10 s on an ally or self): +3 / 4 mana per second (0.5 s ticks) and the first spell
   the ally casts in that time gets its mana cost back, at most 150 / 200 (spell effect event, Wellspring itself excluded).
-  A2P3 Resurrection (`ANcl` point, order `resurrection`, 3 s follow-through, Ncl5 0 so a move order cancels it): when
-  the channel ends after the full 3 s (end-cast time, `Prophet.completed`), every dead allied player hero within 300 of
-  the point is revived where it fell with 30 / 40 % HP and mana and its pending village respawn is cancelled
-  (`Respawn.revived`). CD 20 / 25 / 150, 120 (L3-5: 105, 90, 75); mana 110 / 50 / 150.
+  A2P4 Holy Nova (revision 2, `ANcl` no target, order `roar`, r 450 from `aare`, CD 9, mana 70, slot R where Resurrection
+  was): injured allied units within 450 (the Prophet too) heal `120 + 1.0 x INT` (L2-5 by the curve: 135 + 1.05 ..
+  180 + 1.2), enemies within 450 take `80 + 0.7 x INT` (90 + 0.75 .. 120 + 0.9) elemental. **Ultimate A2P3
+  Resurrection** (same object, now 3 levels, `areq` `R2U0`, button (2, 1) key D; `ANcl` point, order `resurrection`, 3 s
+  follow-through, Ncl5 0 so a move order cancels it): when the channel ends after the full 3 s (end-cast time,
+  `Prophet.completed`), every dead allied player hero within 300 of the point is revived where it fell with 30 / 40 /
+  50 % HP and mana (`Prophet.REVIVE_SHARE`) and its pending village respawn is cancelled (`Respawn.revived`).
+  CD 20 / 25 / 9, mana 110 / 50 / 70; ult CD 150 / 120 / 90, mana 150.
 - **Defender** (`heroes/spells/defender.lua`, `Defender`; pilot of the ultimates, revision 2): A2D1 Bulwark (copy of
   A008, Devotion Aura self only): Had1 holds the flat armor 4 / 5, `HeroPassives.refresh` adds `0.05 x STR` armor and
   +6 / 8 % max HP as `UnitDeltas` (the HP share is taken from the max HP without its own bonus). A2D5 Shield Slam
@@ -335,15 +339,22 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   8 s, range 600): one 1 s tick per target of `(105 + 0.85 x INT) / 8` / `(120 + 0.9 x INT) / 8` per stack, up to 3
   stacks (each cast adds one, restarts the 8 s and takes the latest numbers); it blooms for `50 + 0.4 x INT` /
   `55 + 0.45 x INT` per stack when the time runs out, or at once when a hit would leave the ally under 35 % of max HP
-  (`Damage.onAfter`, before the hit lands, so a bloom can save him; that ends the Lifebloom). A2K2 Grove Guardian (`ANcl`
-  point, order `forceofnature`): treant `n2K1` (`efon` copy) for 25 / 30 s with `400 + 6 x INT` / `450 + 6 x INT` HP and
-  `20 + 0.25 x INT` / `22 + 0.25 x INT` base damage (`Zones.summon`); a `Zones` zone following it heals injured allies
-  within 400 by `6 + 0.06 x INT` / `7 + 0.07 x INT` per second; a new cast kills the old treant. A2K3 Thornbind (`AEer`,
+  (`Damage.onAfter`, before the hit lands, so a bloom can save him; that ends the Lifebloom). A2K5 Insect Swarm
+  (revision 2, `ANcl` point, order `carrionswarm`, r 250 from `aare`, range 700, CD 12, mana 70, slot W where Grove
+  Guardian was): enemies within 250 of the point get one `DummyCast` of `A2K6` (`ANsi` Silence copy, 1 level, r 250,
+  2 s, buff `BNsi`) and a 6-tick DoT of `180 + 1.5 x INT` (L2-5 by the curve: 200 + 1.55 .. 265 + 1.7) elemental in
+  total, read at the cast; one swarm per enemy, a new one replaces it. **Ultimate A2K2 Grove Guardian** (same object,
+  now 3 levels, `areq` `R2U0`, button (2, 1) key D; `ANcl` point, order `forceofnature`, CD 90 / 80 / 70, mana 150):
+  treant `n2K1` (`efon` copy) for 30 / 35 / 40 s with `600 / 700 / 800 + 8 x INT` HP and `24 / 26 / 28 + 0.25 x INT`
+  base damage (`Zones.summon`; the attack is not in the design, these are the old L3-L5 values at hero 50-60); when it
+  lands, injured allies within 400 of the point heal `150 + 1.5 x INT` (row `second`); a `Zones` zone following it heals
+  injured allies within 400 by `10 + 0.10` / `12 + 0.12` / `14 + 0.14 x INT` per second; a new cast kills the old
+  treant. A2K3 Thornbind (`AEer`,
   Eer1 0, root 2 s): `195 + 1.65 x INT` / `220 + 1.7 x INT` elemental; 50 % of what landed (`Damage.deal`'s second
   result) heals the allied player hero with the lowest HP share within 700 of the Keeper (`Targets.mostInjuredHero`).
   A2K4 Barkskin (`ANcl` ally target, order `antimagicshell`, range 600; an `Ainf` copy would share Lifebloom's
-  `innerfire` order): 10 s, 15 / 18 % less damage taken, Lifebloom ticks and blooms on it x 1.25. CD 4 / 45 / 10 / 18,
-  mana 40, 45 / 120 / 55, 60 / 50.
+  `innerfire` order): 10 s, 15 / 18 % less damage taken, Lifebloom ticks and blooms on it x 1.25. CD 4 / 12 / 10 / 18,
+  mana 40, 45 / 70 / 55, 60 / 50.
 - **Herald** (`heroes/spells/herald.lua`, `Herald`; `H00Q` is AGI now: primary `AGI`, AGI 20 + 0.75, STR 13 + 1.0, INT
   9 + 0.5 per level (the Bard's numbers with AGI and INT swapped); its old `uhab` `A000,A005,A002,A003,A006` is empty):
   A2H1 Ambush (`AOwk` copy of A05T, stock backstab 0, invisibility 20 / 25 s, +30 / 40 % speed): the first attack out
@@ -404,7 +415,13 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   (`SkillMarks` `paladin_brand`, `Paladin.roll` is the test hook); the next attack on it by another allied player hero
   heals that hero `30 + 0.5 x INT` / `35 + 0.55 x INT` (the Paladin's INT and heal power); the Paladin's own attacks
   never use his brand. Its `Istr`/`Iint` get +4 / 5 % of base STR and INT through `HeroPassives` (rows keyed by code and
-  field now). CD 6 / 12, mana 45, 50 / 55, 60.
+  field now). CD 6 / 12, mana 45, 50 / 55, 60. **Ultimate A2L4 Divine Aegis** (revision 2; `ANcl` unit target, order
+  `antimagicshell`, range 700, targets `air,friend,ground,hero,self,vulnerable,invulnerable`, 3 levels, `areq` `R2U0`,
+  button (2, 1) key D, CD 120 / 105 / 90, mana 150): an allied hero or the Paladin takes no damage for 3 / 3.5 / 4 s
+  (`Damage.onBefore` sets every hit to 0, attacks and spells; `Paladin.aegisLeft`; Divine Shield model on the target),
+  then heals `300 + 3.0` / `350 + 3.1` / `400 + 3.2 x INT` (the Paladin's INT and heal power when it ends; no heal if the
+  target died or the Paladin was removed). A recast on the same target restarts it. Life lost outside `Damage` (Spirit
+  Link's `SetWidgetLife` share, Blood Pact) is not blocked.
 - **Overlord** (`heroes/spells/overlord.lua`, `Overlord`): A2O1 Soul Siphon (`ANdr` Life Drain, order `drain`, range 600,
   Ndr2/4/5 0, Ndr1 0.0001 (at 0 the engine refuses the order), duration 4.25 s so the 8th tick lands inside the channel): `Channel.track` ticks every 0.5 s while the
   order holds, 8 ticks of `(285 + 2.35 x INT) / 8` / `(320 + 2.4 x INT) / 8` elemental, each healing the Overlord 40 %
@@ -442,8 +459,8 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   CD 8 / 12 / 15 / 30, mana 50, 55 / 75, 85 / 60 / 90.
 
 ### Tier-2 ultimates (`heroes/ultimates.lua`, `Ultimates`; design `design/tier2_skills.md` 0.1)
-A tier-2 row may name a fifth skill, its ultimate: `ult = "<ability>"` (Defender: `A2D6` Shield Wall; the other 13 rows
-have none yet). Compiled into `profession.ult = {code, id, tier, ultimate = true}`; `profession.saved` is `skills`
+A tier-2 row may name a fifth skill, its ultimate: `ult = "<ability>"` (Defender `A2D6` Shield Wall, Keeper `A2K2` Grove
+Guardian, Prophet `A2P3` Resurrection, Paladin `A2L4` Divine Aegis; rows without one have no `ult` yet). Compiled into `profession.ult = {code, id, tier, ultimate = true}`; `profession.saved` is `skills`
 plus the ult last.
 - Locked state: the swap (`Professions.applyLevels` via `transitionLevels`, ult level 0) and `grantSkills` put the ult on
   the hero at ability level 1, locked. Every ult object has `areq = R2U0` (upgrade "Ultimate Tome (level 50)", a `Rhgb`
@@ -463,6 +480,9 @@ plus the ult last.
 - Save v2: the ult level is the last saved skill level (`Professions.levelOf` reads `Ultimates.level` for it). A code
   saved before the row had an ult has one level less, so the ult loads locked; a level above the ability's 3 data levels
   fails the load. Because the ult is saved after the skills, a row with an ult never gets a fifth regular skill.
+  When a regular skill became the ult, the new regular skill took its position, so an old code gives the new skill the
+  old one's level (books paid for that slot are kept): Shield Slam ← Shield Wall, Insect Swarm ← Grove Guardian, Holy
+  Nova ← Resurrection (`save_load_v2_tier2_ult`, `save_load_v2_tier2_healers`).
 - Command card: the ult sits at (2, 1), key D (`skill_command_card_slots` checks it).
 - Tests: `tests/professions_test.lua` (compile rules, swap, plan), `tests/save_load_test.lua`, autotests
   `fact_ult_requirement_lock`, `tier2_ult_tome_refused_and_kept`, `tier2_ult_tome_learns_and_raises`,
@@ -478,7 +498,10 @@ plus the ult last.
 2. Row: add `ult = "<code>"` to the row in `TIER2_PROFESSIONS`. If an existing regular skill becomes the ult (Keeper's
    Grove Guardian, Prophet's Resurrection), put the new regular skill at that skill's position in `skills`, so old save
    codes give the new skill the old one's level, and give the new skill the freed button slot.
-3. Effect: `Spells.register("<code>", fn)` in the profession's spell file; read the level from the event (1-3).
+   An existing skill that becomes the ult may keep its rawcode (Grove Guardian `A2K2`, Resurrection `A2P3`): set `alev`
+   3 and delete its level 4-5 fields; save codes store levels by position, not by rawcode.
+3. Effect: `Spells.register("<code>", fn)` in the profession's spell file; read the level from the event (1-3). A
+   `SkillScaling` row for an ult sets `levels = 3` and lists its three values (`flat`, `k`, and `second` if any).
 4. Tests: the generated profession tests and `skill_command_card_slots` cover the lock, the slot and the tooltip lines
    for free; write a cast test for the effect with `Ultimates.set(hero, level)` before the cast (a plain
    `UnitAddAbility` leaves it locked), and update the row's line in `tests/professions_test.lua` (`ult = "<code>"`) and

@@ -1,0 +1,1546 @@
+[
+ {
+  "op": "new",
+  "obj": "A2K5",
+  "base": "ANcl",
+  "like": "A2K2"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 12.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 70
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "carrionswarm"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 250.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 700.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Insect Swarm [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "A swarm falls on a point: enemies within 250 are silenced for |cffffcc002 sec.|r and take |cffffcc00180 + 1.5 x INT|r damage over |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 12.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 70
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "carrionswarm"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 250.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 700.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Insect Swarm [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "A swarm falls on a point: enemies within 250 are silenced for |cffffcc002 sec.|r and take |cffffcc00200 + 1.55 x INT|r damage over |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 12.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 70
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "carrionswarm"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 250.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 700.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Insect Swarm [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "A swarm falls on a point: enemies within 250 are silenced for |cffffcc002 sec.|r and take |cffffcc00225 + 1.6 x INT|r damage over |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 12.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 70
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "Ncl6",
+  "level": 4,
+  "type": "string",
+  "value": "carrionswarm"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aare",
+  "level": 4,
+  "type": "unreal",
+  "value": 250.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aran",
+  "level": 4,
+  "type": "unreal",
+  "value": 700.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Insect Swarm [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "A swarm falls on a point: enemies within 250 are silenced for |cffffcc002 sec.|r and take |cffffcc00245 + 1.65 x INT|r damage over |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 12.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 70
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "Ncl6",
+  "level": 5,
+  "type": "string",
+  "value": "carrionswarm"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aare",
+  "level": 5,
+  "type": "unreal",
+  "value": 250.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aran",
+  "level": 5,
+  "type": "unreal",
+  "value": 700.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Insect Swarm [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "A swarm falls on a point: enemies within 250 are silenced for |cffffcc002 sec.|r and take |cffffcc00265 + 1.7 x INT|r damage over |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec."
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Insect Swarm"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNLocustSwarm.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "W"
+ },
+ {
+  "op": "set",
+  "obj": "A2K5",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "new",
+  "obj": "A2K6",
+  "base": "ANsi"
+ },
+ {
+  "op": "set",
+  "obj": "A2K6",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2K6",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Insect Swarm silence (dummy)"
+ },
+ {
+  "op": "set",
+  "obj": "A2K6",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 250.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2K6",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 2.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2K6",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 2.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2K6",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 1500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2K6",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2K6",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "acdn",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "amcs",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl2",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl3",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl4",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl5",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl6",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "aare",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "aran",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "atp1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "aub1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "acdn",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "amcs",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl2",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl3",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl4",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl5",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "Ncl6",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "aare",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "aran",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "atp1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2K2",
+  "field": "aub1",
+  "level": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 90.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Grove Guardian [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Summons a treant for |cffffcc0030 sec.|r (|cffffcc00600 + 8 x INT|r HP, attack |cffffcc0024 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0010 + 0.1 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it."
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 80.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Grove Guardian [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Summons a treant for |cffffcc0035 sec.|r (|cffffcc00700 + 8 x INT|r HP, attack |cffffcc0026 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0012 + 0.12 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it."
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 70.0
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Grove Guardian [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Summons a treant for |cffffcc0040 sec.|r (|cffffcc00800 + 8 x INT|r HP, attack |cffffcc0028 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0014 + 0.14 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 70 sec."
+ },
+ {
+  "op": "new",
+  "obj": "A2P4",
+  "base": "ANcl",
+  "like": "A2H4"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 9.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 70
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 450.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Holy Nova [|cffffcc00Level 1 of 5|r] (|cffffcc00R|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "A burst of light around the Prophet: allies within 450 heal |cffffcc00120 + 1 x INT|r, enemies within 450 take |cffffcc0080 + 0.7 x INT|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 9.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 70
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 450.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Holy Nova [|cffffcc00Level 2 of 5|r] (|cffffcc00R|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "A burst of light around the Prophet: allies within 450 heal |cffffcc00135 + 1.05 x INT|r, enemies within 450 take |cffffcc0090 + 0.75 x INT|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 9.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 70
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 450.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Holy Nova [|cffffcc00Level 3 of 5|r] (|cffffcc00R|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "A burst of light around the Prophet: allies within 450 heal |cffffcc00150 + 1.1 x INT|r, enemies within 450 take |cffffcc00100 + 0.8 x INT|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 9.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 70
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "aare",
+  "level": 4,
+  "type": "unreal",
+  "value": 450.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Holy Nova [|cffffcc00Level 4 of 5|r] (|cffffcc00R|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "A burst of light around the Prophet: allies within 450 heal |cffffcc00165 + 1.15 x INT|r, enemies within 450 take |cffffcc00110 + 0.85 x INT|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 9.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 70
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "aare",
+  "level": 5,
+  "type": "unreal",
+  "value": 450.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Holy Nova [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "A burst of light around the Prophet: allies within 450 heal |cffffcc00180 + 1.2 x INT|r, enemies within 450 take |cffffcc00120 + 0.9 x INT|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 9 sec."
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Holy Nova"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNReplenishHealth.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "R"
+ },
+ {
+  "op": "set",
+  "obj": "A2P4",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "acdn",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "amcs",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl2",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl3",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl4",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl5",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl6",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "aare",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "aran",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "atp1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "aub1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "acdn",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "amcs",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl2",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl3",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl4",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl5",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "Ncl6",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "aare",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "aran",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "atp1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2P3",
+  "field": "aub1",
+  "level": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 150.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Resurrection [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0030%|r HP and mana.|n|cFF77BBFFCooldown|r: 150 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it."
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 120.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Resurrection [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0040%|r HP and mana.|n|cFF77BBFFCooldown|r: 120 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it."
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 90.0
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Resurrection [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0050%|r HP and mana.|n|cFF77BBFFCooldown|r: 90 sec."
+ },
+ {
+  "op": "new",
+  "obj": "A2L4",
+  "base": "ANcl",
+  "like": "A2L1"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "antimagicshell"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "atar",
+  "level": 1,
+  "type": "string",
+  "value": "air,friend,ground,hero,self,vulnerable,invulnerable"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "antimagicshell"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "atar",
+  "level": 2,
+  "type": "string",
+  "value": "air,friend,ground,hero,self,vulnerable,invulnerable"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "antimagicshell"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "atar",
+  "level": 3,
+  "type": "string",
+  "value": "air,friend,ground,hero,self,vulnerable,invulnerable"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Divine Aegis"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDivineIntervention.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "acdn",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "amcs",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl2",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl3",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl4",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl5",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl6",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "aran",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "atar",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "atp1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "aub1",
+  "level": 4
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "acdn",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "amcs",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl2",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl3",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl4",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl5",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "Ncl6",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "aran",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "atar",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "atp1",
+  "level": 5
+ },
+ {
+  "op": "delete-field",
+  "obj": "A2L4",
+  "field": "aub1",
+  "level": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "areq",
+  "level": 0,
+  "type": "string",
+  "value": "R2U0",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "D"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 120.0
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Divine Aegis [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "An allied hero or the Paladin takes no damage for |cffffcc003 sec.|r, then heals |cffffcc00300 + 3 x INT|r.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 120 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it."
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 105.0
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Divine Aegis [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "An allied hero or the Paladin takes no damage for |cffffcc003.5 sec.|r, then heals |cffffcc00350 + 3.1 x INT|r.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 105 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it."
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 90.0
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 150
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Divine Aegis [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)"
+ },
+ {
+  "op": "set",
+  "obj": "A2L4",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "An allied hero or the Paladin takes no damage for |cffffcc004 sec.|r, then heals |cffffcc00400 + 3.2 x INT|r.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 90 sec."
+ }
+]

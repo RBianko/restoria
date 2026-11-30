@@ -289,12 +289,24 @@ do
 
 	AT_Test("balance_skill_A2K2_grove_guardian", function()
 		local row = SkillScaling.row("A2K2")
-		for level = 1, 2 do
+		local id = FourCC("A2K2")
+		local cooldowns = {90, 80, 70}
+		for level = 1, 3 do
 			withHero("H00T", function(hero)
-				learn(hero, "A2K2", level)
 				local x, y = GetUnitX(hero) + 350, GetUnitY(hero)
+				if level == 1 then
+					Ultimates.set(hero, 0)
+					ready(hero, "A2K2")
+					AT_Check(not IssuePointOrder(hero, "forceofnature", x, y), "Grove Guardian cast while locked")
+					AT_Wait(0.3)
+					AT_Equal(Keeper.treantOf(hero), nil, "a locked ultimate summoned a treant")
+				end
+				Ultimates.set(hero, level)
+				AT_Check(near(BlzGetUnitAbilityCooldown(hero, id, level - 1), cooldowns[level], 0.01), "cooldown at " .. level .. ": " .. BlzGetUnitAbilityCooldown(hero, id, level - 1))
+				AT_Equal(BlzGetUnitAbilityManaCost(hero, id, level - 1), 150, "mana at " .. level)
 				local inside = ally(350, 250, 1000, 100000)
 				local outside = ally(350, 650, 1000, 100000)
+				local landingSince = #T.heals
 				castPoint(hero, "A2K2", "forceofnature", x, y)
 				AT_Check(AT_WaitUntil(function() return Keeper.treantOf(hero) ~= nil end, 3), "no treant")
 				local treant = Keeper.treantOf(hero)
@@ -305,6 +317,12 @@ do
 				AT_Equal(GetUnitTypeId(treant), FourCC("n2K1"), "treant type")
 				AT_Equal(BlzGetUnitMaxHP(treant), math.floor(life + 0.5), "treant HP from INT")
 				AT_Equal(BlzGetUnitBaseDamage(treant, 0), math.floor(attack + 0.5), "treant base damage from INT")
+				local landing = SkillScaling.amount(hero, row, level, "second")
+				local landed, landedCount = T.healsOn(landingSince, hero, inside)
+				AT_Log("INFO A2K2 level " .. level .. ": landing heal " .. string.format("%.1f", landed) .. ", formula " .. string.format("%.1f", landing) .. ", treant HP " .. BlzGetUnitMaxHP(treant))
+				AT_Equal(landedCount, 1, "one landing heal on the ally at 250")
+				AT_Check(near(landed, landing, 0.5), "landing heal " .. landed .. ", formula " .. landing)
+				AT_Equal(select(2, T.healsOn(landingSince, hero, outside)), 0, "landing heal on the ally at 650")
 				local since = #T.heals
 				AT_Wait(6.2)
 				local per = SkillScaling.amount(hero, row, level)
@@ -317,9 +335,56 @@ do
 		end
 	end)
 
+	AT_Test("balance_skill_A2K5_insect_swarm", function()
+		local row = SkillScaling.row("A2K5")
+		local SILENCE = FourCC("BNsi")
+		local SPELL = FourCC("A2S6")
+		local function caster(dx, dy, awake)
+			local u = dummy(AGGRO, dx, dy, {awake = awake})
+			UnitAddAbility(u, SPELL)
+			BlzSetUnitAbilityManaCost(u, SPELL, 0, 0)
+			return u
+		end
+		for _, level in ipairs({1, 3, 5}) do
+			withHero("H00T", function(hero)
+				learn(hero, "A2K5", level)
+				local e1 = caster(450, 0, true)
+				local e2 = caster(450, 150, true)
+				local plain = dummy(AGGRO, 380, -60, {awake = true})
+				local far = caster(450, 480)
+				local victim = dummy(P, 650, 0)
+				local total = SkillScaling.amount(hero, row, level)
+				local since = #events
+				local castAt = Clock.now()
+				castPoint(hero, "A2K5", "carrionswarm", GetUnitX(e1), GetUnitY(e1) + 75)
+				AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(e1, SILENCE) > 0 end, 2, 0.05), "the enemy at the point is not silenced")
+				local silencedAt = Clock.now()
+				AT_Check(GetUnitAbilityLevel(e2, SILENCE) > 0, "the second enemy inside is not silenced")
+				AT_Equal(GetUnitAbilityLevel(far, SILENCE), 0, "the enemy at 405 is silenced")
+				AT_Check(not IssueTargetOrder(e1, "creepthunderbolt", victim), "a silenced enemy could cast")
+				IssueImmediateOrder(e1, "stop")
+				AT_Log("INFO A2K5 level " .. level .. ": enemy without spells inside, BNsi " .. GetUnitAbilityLevel(plain, SILENCE) .. ", swarm " .. tostring(Keeper.swarmOf(plain) ~= nil))
+				AT_WaitUntil(function() return GetUnitAbilityLevel(e1, SILENCE) == 0 end, 4, 0.05)
+				local silence = Clock.now() - silencedAt
+				AT_Wait(math.max(0, 6.5 - (Clock.now() - castAt)))
+				local got = hits(since, hero, e1)
+				AT_Log("INFO A2K5 level " .. level .. ": " .. string.format("%.1f", sum(got)) .. " in " .. #got .. ", formula " .. string.format("%.1f", total) .. ", silence " .. string.format("%.2f", silence) .. " s")
+				AT_Check(near(silence, 2.0, 0.35), "silence " .. silence .. " s, expected 2")
+				AT_Equal(#got, 6, "six ticks")
+				AT_Check(near(sum(got), total, 1.0), "Insect Swarm " .. sum(got) .. ", formula " .. total)
+				AT_Equal(got[1].kind, Damage.ELEMENTAL, "elemental")
+				AT_Equal(#hits(since, hero, e2), 6, "six ticks on the second enemy")
+				AT_Equal(#hits(since, hero, plain), 6, "six ticks on the enemy without spells")
+				AT_Equal(#hits(since, hero, far), 0, "the enemy outside took damage")
+			end)
+		end
+	end)
+
 	AT_Test("tier2_keeper_object_data", function()
 		withHero("H00T", function(hero)
 			for level = 1, 5 do
+				AT_Check(near(abilityReal(hero, "A2K5", "aare", level), 250, 0.01), "Insect Swarm radius at " .. level)
+				AT_Check(near(abilityReal(hero, "A2K5", "acdn", level), 12, 0.01), "Insect Swarm cooldown at " .. level)
 				AT_Check(near(abilityReal(hero, "A2K3", "Eer1", level), 0, 0.001), "Thornbind stock damage 0 at " .. level)
 				AT_Check(near(abilityReal(hero, "A2K3", "adur", level), 2, 0.01), "Thornbind root 2 s at " .. level)
 				AT_Check(near(abilityReal(hero, "A2K1", "Inf1", level), 0, 0.001), "Lifebloom stock Inner Fire 0 at " .. level)

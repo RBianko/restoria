@@ -34,6 +34,8 @@ do
 		{code = "A2D5", tier = 2, kind = "damage", shape = "slam", stat = "ARMOR", damage = "physical", flat = 120, k = 3.0},
 		{code = "A2D4", tier = 2, kind = "damage", shape = "retribution", stat = "STR", flat = {15, 17, 19, 21, 23}, k = {0.10, 0.12, 0.14, 0.16, 0.18}},
 		{code = "A2P1", tier = 2, kind = "heal", shape = "sanctuary", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.20, 0.22, 0.24, 0.26, 0.28}},
+		{code = "A2P4", tier = 2, kind = "damage", shape = "holynova", stat = "INT", flat = 80, k = 0.70,
+			second = {kind = "heal", stat = "INT", flat = 120, k = 1.00}},
 		{code = "A2F1", tier = 2, kind = "damage", shape = "darkstrike", stat = "ATK", damage = "physical", flat = {145, 165, 180, 195, 215}, k = 0.95,
 			second = {kind = "heal", stat = "STR", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
 		{code = "A2L1", tier = 2, kind = "damage", shape = "holyshock", stat = "STR", flat = 95, k = 0.80,
@@ -41,6 +43,7 @@ do
 		{code = "A2L2", tier = 2, kind = "damage", shape = "seal", stat = "STR", flat = 125, k = 1.05, duration = 6, ticks = 6,
 			second = {kind = "heal", stat = "INT", flat = 190, k = 2.60}},
 		{code = "A2L3", tier = 2, kind = "heal", shape = "brand", stat = "INT", flat = {30, 35, 40, 45, 50}, k = {0.50, 0.55, 0.60, 0.65, 0.70}},
+		{code = "A2L4", tier = 2, levels = 3, kind = "heal", shape = "aegis", stat = "INT", flat = {300, 350, 400}, k = {3.0, 3.1, 3.2}},
 		{code = "A2O1", tier = 2, kind = "damage", shape = "siphon", stat = "INT", flat = 285, k = 2.35},
 		{code = "A2O2", tier = 2, kind = "damage", shape = "hex", stat = "INT", flat = 275, k = 2.30, duration = 12, ticks = 12},
 		{code = "A2O3", tier = 2, kind = "damage", shape = "radiance", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
@@ -53,7 +56,9 @@ do
 		{code = "A2U2", tier = 2, kind = "damage", shape = "maul", stat = "STR", damage = "physical", flat = 130, k = 1.05},
 		{code = "A2K1", tier = 2, kind = "heal", shape = "lifebloom", stat = "INT", flat = 105, k = 0.85,
 			second = {kind = "heal", stat = "INT", flat = 50, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
-		{code = "A2K2", tier = 2, kind = "heal", shape = "grove", stat = "INT", flat = {6, 7, 8, 9, 10}, k = {0.06, 0.07, 0.08, 0.09, 0.10}},
+		{code = "A2K2", tier = 2, levels = 3, kind = "heal", shape = "grove", stat = "INT", flat = {10, 12, 14}, k = {0.10, 0.12, 0.14},
+			second = {kind = "heal", stat = "INT", flat = {150, 150, 150}, k = {1.50, 1.50, 1.50}}},
+		{code = "A2K5", tier = 2, kind = "damage", shape = "swarm", stat = "INT", flat = 180, k = 1.50, duration = 6, ticks = 6},
 		{code = "A2K3", tier = 2, kind = "damage", shape = "thornbind", stat = "INT", flat = 195, k = 1.65},
 		{code = "A2H1", tier = 2, kind = "damage", shape = "ambush", stat = "AGI", damage = "physical", flat = 170, k = 1.00,
 			terms = {{stat = "ATK", k = 0.50}}},
@@ -103,8 +108,8 @@ do
 		return out
 	end
 
-	-- A number for flat or k is its level 1 value; the tier-2 curve gives the rest.
-	local function compileSet(set, name)
+	-- A number for flat or k is its level 1 value; the tier-2 curve gives the rest. Ultimates list their 3 levels.
+	local function compileSet(set, name, levels)
 		if not KINDS[set.kind] then
 			error(name .. ": kind must be damage or heal", 3)
 		end
@@ -117,8 +122,8 @@ do
 		if type(set.k) == "number" then
 			set.k = SkillScaling.curveK(set.k, set.stat)
 		end
-		if type(set.flat) ~= "table" or type(set.k) ~= "table" or #set.flat ~= SkillScaling.LEVELS or #set.k ~= SkillScaling.LEVELS then
-			error(name .. ": needs " .. SkillScaling.LEVELS .. " levels", 3)
+		if type(set.flat) ~= "table" or type(set.k) ~= "table" or #set.flat ~= levels or #set.k ~= levels then
+			error(name .. ": needs " .. levels .. " levels", 3)
 		end
 		set.terms = set.terms or {}
 		for i = 1, #set.terms do
@@ -129,8 +134,8 @@ do
 			if type(term.k) == "number" then
 				term.k = SkillScaling.curveK(term.k, term.stat)
 			end
-			if type(term.k) ~= "table" or #term.k ~= SkillScaling.LEVELS then
-				error(name .. ": term " .. i .. " needs " .. SkillScaling.LEVELS .. " levels", 3)
+			if type(term.k) ~= "table" or #term.k ~= levels then
+				error(name .. ": term " .. i .. " needs " .. levels .. " levels", 3)
 			end
 		end
 	end
@@ -143,9 +148,10 @@ do
 			if byCode[row.code] ~= nil then
 				error(name .. " listed twice", 2)
 			end
-			compileSet(row, name)
+			local levels = row.levels or SkillScaling.LEVELS
+			compileSet(row, name, levels)
 			if row.second ~= nil then
-				compileSet(row.second, name .. " second set")
+				compileSet(row.second, name .. " second set", levels)
 			end
 			if (row.shape == "dot" or row.shape == "hot") and not (row.duration and row.ticks) then
 				error(name .. " needs duration and ticks", 2)

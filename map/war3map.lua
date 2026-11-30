@@ -12491,13 +12491,13 @@ do
 		{id = "sorcerer", tier = 2, from = {"H00H"}, to = "H00U", mentor = "h2M2", minLevel = 40,
 			skills = {"A2S1", "A2S2", "A2S3", "A2S4"}, inherits = {A2S1 = "A01M"}},
 		{id = "prophet", tier = 2, from = {"H00E"}, to = "H00V", mentor = "h2M3", minLevel = 40,
-			skills = {"A016", "A2P1", "A2P2", "A2P3"}},
+			skills = {"A016", "A2P1", "A2P2", "A2P4"}, ult = "A2P3"},
 		{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h2M4", minLevel = 40,
 			skills = {"A2D1", "A2D5", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}, ult = "A2D6"},
 		{id = "fallen", tier = 2, from = {"H00A"}, to = "H000", mentor = "h2M5", minLevel = 40,
 			skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, inherits = {A2F1 = "A009"}},
 		{id = "paladin", tier = 2, from = {"H00A"}, to = "H00P", mentor = "h2M6", minLevel = 40,
-			skills = {"A00Q", "A2L1", "A2L2", "A2L3"}},
+			skills = {"A00Q", "A2L1", "A2L2", "A2L3"}, ult = "A2L4"},
 		{id = "overlord", tier = 2, from = {"H00J"}, to = "H003", mentor = "h2M7", minLevel = 40,
 			skills = {"A01I", "A2O1", "A2O2", "A2O3"}},
 		{id = "warcrafter", tier = 2, from = {"H00F"}, to = "H2W0", mentor = "h2M8", minLevel = 40,
@@ -12507,7 +12507,7 @@ do
 		{id = "soul_warden", tier = 2, from = {"H00D"}, to = "H00X", mentor = "h2MA", minLevel = 40,
 			skills = {"A01B", "A2U1", "A2U2", "A2U3"}},
 		{id = "keeper", tier = 2, from = {"H00G"}, to = "H00T", mentor = "h2MB", minLevel = 40,
-			skills = {"A2K1", "A2K2", "A2K3", "A2K4"}, inherits = {A2K1 = "A00R"}},
+			skills = {"A2K1", "A2K5", "A2K3", "A2K4"}, inherits = {A2K1 = "A00R"}, ult = "A2K2"},
 		{id = "herald", tier = 2, from = {"H00C"}, to = "H00Q", mentor = "h2MC", minLevel = 40,
 			skills = {"A2H1", "A2H2", "A2H3", "A2H4"}, inherits = {A2H1 = "A05T"}},
 		{id = "sniper", tier = 2, from = {"H00I"}, to = "H00W", mentor = "h2MD", minLevel = 40,
@@ -13706,6 +13706,8 @@ do
 		{code = "A2D5", tier = 2, kind = "damage", shape = "slam", stat = "ARMOR", damage = "physical", flat = 120, k = 3.0},
 		{code = "A2D4", tier = 2, kind = "damage", shape = "retribution", stat = "STR", flat = {15, 17, 19, 21, 23}, k = {0.10, 0.12, 0.14, 0.16, 0.18}},
 		{code = "A2P1", tier = 2, kind = "heal", shape = "sanctuary", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.20, 0.22, 0.24, 0.26, 0.28}},
+		{code = "A2P4", tier = 2, kind = "damage", shape = "holynova", stat = "INT", flat = 80, k = 0.70,
+			second = {kind = "heal", stat = "INT", flat = 120, k = 1.00}},
 		{code = "A2F1", tier = 2, kind = "damage", shape = "darkstrike", stat = "ATK", damage = "physical", flat = {145, 165, 180, 195, 215}, k = 0.95,
 			second = {kind = "heal", stat = "STR", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
 		{code = "A2L1", tier = 2, kind = "damage", shape = "holyshock", stat = "STR", flat = 95, k = 0.80,
@@ -13713,6 +13715,7 @@ do
 		{code = "A2L2", tier = 2, kind = "damage", shape = "seal", stat = "STR", flat = 125, k = 1.05, duration = 6, ticks = 6,
 			second = {kind = "heal", stat = "INT", flat = 190, k = 2.60}},
 		{code = "A2L3", tier = 2, kind = "heal", shape = "brand", stat = "INT", flat = {30, 35, 40, 45, 50}, k = {0.50, 0.55, 0.60, 0.65, 0.70}},
+		{code = "A2L4", tier = 2, levels = 3, kind = "heal", shape = "aegis", stat = "INT", flat = {300, 350, 400}, k = {3.0, 3.1, 3.2}},
 		{code = "A2O1", tier = 2, kind = "damage", shape = "siphon", stat = "INT", flat = 285, k = 2.35},
 		{code = "A2O2", tier = 2, kind = "damage", shape = "hex", stat = "INT", flat = 275, k = 2.30, duration = 12, ticks = 12},
 		{code = "A2O3", tier = 2, kind = "damage", shape = "radiance", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
@@ -13725,7 +13728,9 @@ do
 		{code = "A2U2", tier = 2, kind = "damage", shape = "maul", stat = "STR", damage = "physical", flat = 130, k = 1.05},
 		{code = "A2K1", tier = 2, kind = "heal", shape = "lifebloom", stat = "INT", flat = 105, k = 0.85,
 			second = {kind = "heal", stat = "INT", flat = 50, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
-		{code = "A2K2", tier = 2, kind = "heal", shape = "grove", stat = "INT", flat = {6, 7, 8, 9, 10}, k = {0.06, 0.07, 0.08, 0.09, 0.10}},
+		{code = "A2K2", tier = 2, levels = 3, kind = "heal", shape = "grove", stat = "INT", flat = {10, 12, 14}, k = {0.10, 0.12, 0.14},
+			second = {kind = "heal", stat = "INT", flat = {150, 150, 150}, k = {1.50, 1.50, 1.50}}},
+		{code = "A2K5", tier = 2, kind = "damage", shape = "swarm", stat = "INT", flat = 180, k = 1.50, duration = 6, ticks = 6},
 		{code = "A2K3", tier = 2, kind = "damage", shape = "thornbind", stat = "INT", flat = 195, k = 1.65},
 		{code = "A2H1", tier = 2, kind = "damage", shape = "ambush", stat = "AGI", damage = "physical", flat = 170, k = 1.00,
 			terms = {{stat = "ATK", k = 0.50}}},
@@ -13775,8 +13780,8 @@ do
 		return out
 	end
 
-	-- A number for flat or k is its level 1 value; the tier-2 curve gives the rest.
-	local function compileSet(set, name)
+	-- A number for flat or k is its level 1 value; the tier-2 curve gives the rest. Ultimates list their 3 levels.
+	local function compileSet(set, name, levels)
 		if not KINDS[set.kind] then
 			error(name .. ": kind must be damage or heal", 3)
 		end
@@ -13789,8 +13794,8 @@ do
 		if type(set.k) == "number" then
 			set.k = SkillScaling.curveK(set.k, set.stat)
 		end
-		if type(set.flat) ~= "table" or type(set.k) ~= "table" or #set.flat ~= SkillScaling.LEVELS or #set.k ~= SkillScaling.LEVELS then
-			error(name .. ": needs " .. SkillScaling.LEVELS .. " levels", 3)
+		if type(set.flat) ~= "table" or type(set.k) ~= "table" or #set.flat ~= levels or #set.k ~= levels then
+			error(name .. ": needs " .. levels .. " levels", 3)
 		end
 		set.terms = set.terms or {}
 		for i = 1, #set.terms do
@@ -13801,8 +13806,8 @@ do
 			if type(term.k) == "number" then
 				term.k = SkillScaling.curveK(term.k, term.stat)
 			end
-			if type(term.k) ~= "table" or #term.k ~= SkillScaling.LEVELS then
-				error(name .. ": term " .. i .. " needs " .. SkillScaling.LEVELS .. " levels", 3)
+			if type(term.k) ~= "table" or #term.k ~= levels then
+				error(name .. ": term " .. i .. " needs " .. levels .. " levels", 3)
 			end
 		end
 	end
@@ -13815,9 +13820,10 @@ do
 			if byCode[row.code] ~= nil then
 				error(name .. " listed twice", 2)
 			end
-			compileSet(row, name)
+			local levels = row.levels or SkillScaling.LEVELS
+			compileSet(row, name, levels)
 			if row.second ~= nil then
-				compileSet(row.second, name .. " second set")
+				compileSet(row.second, name .. " second set", levels)
 			end
 			if (row.shape == "dot" or row.shape == "hot") and not (row.duration and row.ticks) then
 				error(name .. " needs duration and ticks", 2)
@@ -14526,6 +14532,7 @@ Prophet = {
 	REGEN_STEP = 0.50,
 	CHANNEL_TIME = 3.00,
 	CHANNEL_SLACK = 0.15,
+	REVIVE_SHARE = {0.30, 0.40, 0.50},
 }
 
 do
@@ -14537,7 +14544,9 @@ do
 	local REDUCTION = {0.10, 0.12, 0.14, 0.16, 0.18}
 	local REGEN = {3, 4, 5, 6, 7}
 	local CAP = {150, 200, 250, 300, 350}
-	local REVIVE_SHARE = {0.30, 0.40, 0.50, 0.60, 0.70}
+	local NOVA_EFFECT = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"
+	local NOVA_CASTER = "Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl"
+	local REVIVE_SHARE = Prophet.REVIVE_SHARE
 	local springs = {}
 
 	function Prophet.refund(cost, cap)
@@ -14682,9 +14691,32 @@ do
 		end
 	end
 
+	local function holyNova(caster, _, level)
+		local row = SkillScaling.row("A2P4")
+		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		local x, y = GetUnitX(caster), GetUnitY(caster)
+		DestroyEffect(AddSpecialEffect(NOVA_CASTER, x, y))
+		local heal = SkillScaling.amount(caster, row, level, "second")
+		local allies = Targets.near(x, y, radius, Targets.alliesOf(caster))
+		for i = 1, #allies do
+			local u = allies[i].unit
+			if GetWidgetLife(u) < GetUnitState(u, UNIT_STATE_MAX_LIFE) then
+				DestroyEffect(AddSpecialEffectTarget(NOVA_EFFECT, u, "origin"))
+				Heal.apply(caster, u, heal)
+			end
+		end
+		local damage = SkillScaling.amount(caster, row, level)
+		local enemies = Targets.near(x, y, radius, Targets.enemiesOf(caster))
+		for i = 1, #enemies do
+			DestroyEffect(AddSpecialEffectTarget(NOVA_EFFECT, enemies[i].unit, "origin"))
+			Damage.deal(caster, enemies[i].unit, damage, Damage.ELEMENTAL)
+		end
+	end
+
 	Spells.register("A2P1", sanctuary)
 	Spells.register("A2P2", wellspring)
 	Spells.register("A2P3", resurrection)
+	Spells.register("A2P4", holyNova)
 	Damage.onBefore(onBeforeDamage)
 	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_EFFECT, onSpell)
 	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_ENDCAST, onEndCast)
@@ -15088,6 +15120,7 @@ do
 end
 Paladin = {
 	BRAND_TIME = 5.00,
+	AEGIS_TIME = {3.00, 3.50, 4.00},
 }
 
 do
@@ -15096,7 +15129,10 @@ do
 	local CHANCE = {20, 22, 24, 26, 28}
 	local HOLY_EFFECT = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"
 	local BRAND_EFFECT = "Abilities\\Spells\\Human\\InnerFire\\InnerFireTarget.mdl"
+	local AEGIS_EFFECT = "Abilities\\Spells\\Human\\DivineShield\\DivineShieldTarget.mdl"
+	local AEGIS_HEAL_EFFECT = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"
 	local seals = {}
+	local aegises = {}
 
 	function Paladin.chance(level)
 		return CHANCE[level]
@@ -15191,13 +15227,59 @@ do
 		return SkillMarks.get(unit, BRAND_MARK) ~= nil
 	end
 
+	function Paladin.aegisLeft(unit)
+		local aegis = aegises[unit]
+		return aegis ~= nil and math.max(0, aegis.ends - Clock.now()) or 0
+	end
+
+	local function endAegis(target, aegis)
+		if aegises[target] == aegis then
+			aegises[target] = nil
+		end
+		DestroyTimer(aegis.timer)
+		DestroyEffect(aegis.effect)
+	end
+
+	-- The heal comes when the immunity ends, with the Paladin's INT at that moment; a recast restarts it.
+	local function divineAegis(caster, target, level)
+		if target == nil or not UnitAlive(target) or IsUnitEnemy(target, GetOwningPlayer(caster)) or not IsUnitType(target, UNIT_TYPE_HERO) then
+			return
+		end
+		local old = aegises[target]
+		if old ~= nil then
+			endAegis(target, old)
+		end
+		local duration = Paladin.AEGIS_TIME[level]
+		local aegis = {ends = Clock.now() + duration, timer = CreateTimer(), effect = AddSpecialEffectTarget(AEGIS_EFFECT, target, "origin")}
+		aegises[target] = aegis
+		TimerStart(aegis.timer, duration, false, function()
+			endAegis(target, aegis)
+			if UnitAlive(target) and GetUnitTypeId(caster) ~= 0 then
+				DestroyEffect(AddSpecialEffectTarget(AEGIS_HEAL_EFFECT, target, "origin"))
+				Heal.apply(caster, target, SkillScaling.amount(caster, SkillScaling.row("A2L4"), level))
+			end
+		end)
+	end
+
+	local function onBeforeDamage(event)
+		if event.target ~= nil and Paladin.aegisLeft(event.target) > 0 then
+			event.amount = 0
+		end
+	end
+
 	Spells.register("A2L1", holyShock)
 	Spells.register("A2L2", seal)
+	Spells.register("A2L4", divineAegis)
+	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
 
 	function Paladin.init()
 		OnUnitDeindex(function()
-			seals[GetIndexedUnit()] = nil
+			local unit = GetIndexedUnit()
+			seals[unit] = nil
+			if aegises[unit] ~= nil then
+				endAegis(unit, aegises[unit])
+			end
 		end)
 	end
 end
@@ -15939,23 +16021,26 @@ Keeper = {
 	THORN_SHARE = 0.50,
 	THORN_RANGE = 700.00,
 	GROVE_RANGE = 400.00,
-	TREANT_LIFE_INT = 6.00,
+	TREANT_LIFE_INT = 8.00,
 	TREANT_ATTACK_INT = 0.25,
+	SWARM_SILENCE = "A2K6",
 }
 
 do
 	local BLOOM_BUFF = FourCC("B2K1")
 	local BARK_REDUCTION = {0.15, 0.18, 0.21, 0.24, 0.27}
-	local GROVE_TIME = {25, 30, 35, 40, 45}
-	local TREANT_LIFE = {400, 450, 500, 550, 600}
-	local TREANT_ATTACK = {20, 22, 24, 26, 28}
+	local GROVE_TIME = {30, 35, 40}
+	local TREANT_LIFE = {600, 700, 800}
+	local TREANT_ATTACK = {24, 26, 28}
 	local BLOOM_EFFECT = "Abilities\\Spells\\NightElf\\Tranquility\\TranquilityTarget.mdl"
 	local BARK_EFFECT = "Abilities\\Spells\\NightElf\\Barkskin\\BarkSkinTarget.mdl"
 	local THORN_EFFECT = "Abilities\\Spells\\NightElf\\EntanglingRoots\\EntanglingRootsTarget.mdl"
 	local GROVE_EFFECT = "Abilities\\Spells\\NightElf\\Rejuvenation\\RejuvenationTarget.mdl"
+	local SWARM_EFFECT = "Abilities\\Spells\\Undead\\CarrionSwarm\\CarrionSwarmDamage.mdl"
 	local blooms = {}
 	local barks = {}
 	local treants = {}
+	local swarms = {}
 
 	-- Each cast adds a stack up to the cap and restarts the time; the latest cast sets the amounts.
 	function Keeper.addStack(state, now, perTick, bloom)
@@ -16116,6 +16201,15 @@ do
 		treants[caster] = treant
 		local row = SkillScaling.row("A2K2")
 		local radius = Keeper.GROVE_RANGE
+		local landing = SkillScaling.amount(caster, row, level, "second")
+		local near = Targets.near(x, y, radius, Targets.alliesOf(caster))
+		for i = 1, #near do
+			local u = near[i].unit
+			if u ~= treant and GetWidgetLife(u) < GetUnitState(u, UNIT_STATE_MAX_LIFE) then
+				DestroyEffect(AddSpecialEffectTarget(GROVE_EFFECT, u, "origin"))
+				Heal.apply(caster, u, landing)
+			end
+		end
 		Zones.start({
 			owner = caster, x = x, y = y, radius = radius, duration = duration, interval = 1.00, follow = treant, tag = "grove",
 			onTick = function(zone)
@@ -16132,10 +16226,54 @@ do
 		})
 	end
 
+	function Keeper.swarmOf(unit)
+		return swarms[unit]
+	end
+
+	local function endSwarm(target, state)
+		if swarms[target] == state then
+			swarms[target] = nil
+		end
+		PauseTimer(state.timer)
+		DestroyTimer(state.timer)
+	end
+
+	-- One swarm per enemy: a new one replaces the old.
+	local function insectSwarm(caster, _, level, x, y)
+		local row = SkillScaling.row("A2K5")
+		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		local perTick = SkillScaling.amount(caster, row, level) / row.ticks
+		local list = Targets.near(x, y, radius, Targets.enemiesOf(caster))
+		if #list > 0 then
+			DummyCast.point(caster, Keeper.SWARM_SILENCE, 1, "silence", x, y)
+		end
+		for i = 1, #list do
+			local target = list[i].unit
+			local old = swarms[target]
+			if old ~= nil then
+				endSwarm(target, old)
+			end
+			local state = {timer = CreateTimer(), done = 0}
+			swarms[target] = state
+			TimerStart(state.timer, row.duration / row.ticks, true, function()
+				state.done = state.done + 1
+				local live = UnitAlive(target) and GetUnitTypeId(caster) ~= 0
+				if live then
+					DestroyEffect(AddSpecialEffectTarget(SWARM_EFFECT, target, "chest"))
+					Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+				end
+				if state.done >= row.ticks or not live then
+					endSwarm(target, state)
+				end
+			end)
+		end
+	end
+
 	Spells.register("A2K1", lifebloom)
 	Spells.register("A2K2", grove)
 	Spells.register("A2K3", thornbind)
 	Spells.register("A2K4", barkskin)
+	Spells.register("A2K5", insectSwarm)
 	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
 
@@ -16148,6 +16286,9 @@ do
 			end
 			endBark(unit)
 			treants[unit] = nil
+			if swarms[unit] ~= nil then
+				endSwarm(unit, swarms[unit])
+			end
 		end)
 	end
 end

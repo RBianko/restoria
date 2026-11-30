@@ -4,6 +4,7 @@ Prophet = {
 	REGEN_STEP = 0.50,
 	CHANNEL_TIME = 3.00,
 	CHANNEL_SLACK = 0.15,
+	REVIVE_SHARE = {0.30, 0.40, 0.50},
 }
 
 do
@@ -15,7 +16,9 @@ do
 	local REDUCTION = {0.10, 0.12, 0.14, 0.16, 0.18}
 	local REGEN = {3, 4, 5, 6, 7}
 	local CAP = {150, 200, 250, 300, 350}
-	local REVIVE_SHARE = {0.30, 0.40, 0.50, 0.60, 0.70}
+	local NOVA_EFFECT = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"
+	local NOVA_CASTER = "Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl"
+	local REVIVE_SHARE = Prophet.REVIVE_SHARE
 	local springs = {}
 
 	function Prophet.refund(cost, cap)
@@ -160,9 +163,32 @@ do
 		end
 	end
 
+	local function holyNova(caster, _, level)
+		local row = SkillScaling.row("A2P4")
+		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		local x, y = GetUnitX(caster), GetUnitY(caster)
+		DestroyEffect(AddSpecialEffect(NOVA_CASTER, x, y))
+		local heal = SkillScaling.amount(caster, row, level, "second")
+		local allies = Targets.near(x, y, radius, Targets.alliesOf(caster))
+		for i = 1, #allies do
+			local u = allies[i].unit
+			if GetWidgetLife(u) < GetUnitState(u, UNIT_STATE_MAX_LIFE) then
+				DestroyEffect(AddSpecialEffectTarget(NOVA_EFFECT, u, "origin"))
+				Heal.apply(caster, u, heal)
+			end
+		end
+		local damage = SkillScaling.amount(caster, row, level)
+		local enemies = Targets.near(x, y, radius, Targets.enemiesOf(caster))
+		for i = 1, #enemies do
+			DestroyEffect(AddSpecialEffectTarget(NOVA_EFFECT, enemies[i].unit, "origin"))
+			Damage.deal(caster, enemies[i].unit, damage, Damage.ELEMENTAL)
+		end
+	end
+
 	Spells.register("A2P1", sanctuary)
 	Spells.register("A2P2", wellspring)
 	Spells.register("A2P3", resurrection)
+	Spells.register("A2P4", holyNova)
 	Damage.onBefore(onBeforeDamage)
 	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_EFFECT, onSpell)
 	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_ENDCAST, onEndCast)

@@ -594,8 +594,8 @@ do
 		local P2 = Player(1)
 		SetPlayerAllianceStateBJ(P, P2, bj_ALLIANCE_ALLIED)
 		SetPlayerAllianceStateBJ(P2, P, bj_ALLIANCE_ALLIED)
-		withHero("H00V", 45, function(hero)
-			learn(hero, "A2P3", 1)
+		withHero("H00V", 50, function(hero)
+			Ultimates.set(hero, 1)
 			BlzSetUnitMaxMana(hero, 1000)
 			local x, y = remoteSpot()
 			local friend = CreateUnit(P2, FourCC("H001"), x + 300, y, 0)
@@ -637,6 +637,83 @@ do
 			end
 		end)
 	end, {slow = true})
+
+	AT_Test("balance_skill_A2P3_resurrection_ult_levels", function()
+		local P2 = Player(1)
+		SetPlayerAllianceStateBJ(P, P2, bj_ALLIANCE_ALLIED)
+		SetPlayerAllianceStateBJ(P2, P, bj_ALLIANCE_ALLIED)
+		local id = FourCC("A2P3")
+		local cooldowns = {150, 120, 90}
+		withHero("H00V", 60, function(hero)
+			BlzSetUnitMaxMana(hero, 1000)
+			local x, y = remoteSpot()
+			local friend = CreateUnit(P2, FourCC("H001"), x + 300, y, 0)
+			spawned[#spawned + 1] = friend
+			SetHeroLevel(friend, 30, false)
+			local previous = udg_HeroPlayer[2]
+			udg_HeroPlayer[2] = friend
+			local ok, err = pcall(function()
+				local fx, fy = GetUnitX(friend), GetUnitY(friend)
+				KillUnit(friend)
+				AT_Wait(0.5)
+				Ultimates.set(hero, 0)
+				ready(hero, "A2P3")
+				AT_Check(not IssuePointOrder(hero, "resurrection", fx, fy), "Resurrection cast while locked")
+				for level = 1, 3 do
+					Ultimates.set(hero, level)
+					AT_Check(near(BlzGetUnitAbilityCooldown(hero, id, level - 1), cooldowns[level], 0.01), "cooldown at " .. level .. ": " .. BlzGetUnitAbilityCooldown(hero, id, level - 1))
+					AT_Equal(BlzGetUnitAbilityManaCost(hero, id, level - 1), 150, "mana at " .. level)
+					if UnitAlive(friend) then
+						KillUnit(friend)
+						AT_Wait(0.5)
+					end
+					castPoint(hero, "A2P3", "resurrection", GetUnitX(friend), GetUnitY(friend))
+					AT_Check(AT_WaitUntil(function() return UnitAlive(friend) end, 4.5), "not revived at level " .. level)
+					local hp = GetWidgetLife(friend) / GetUnitState(friend, UNIT_STATE_MAX_LIFE)
+					local mana = GetUnitState(friend, UNIT_STATE_MANA) / math.max(1, GetUnitState(friend, UNIT_STATE_MAX_MANA))
+					AT_Log("INFO A2P3 level " .. level .. ": revived with " .. string.format("%.2f HP, %.2f mana", hp, mana))
+					AT_Check(near(hp, Prophet.REVIVE_SHARE[level], 0.02), "HP share " .. hp .. " at " .. level)
+					AT_Check(GetUnitState(friend, UNIT_STATE_MAX_MANA) <= 0 or near(mana, Prophet.REVIVE_SHARE[level], 0.02), "mana share " .. mana .. " at " .. level)
+				end
+			end)
+			udg_HeroPlayer[2] = previous
+			if not ok then
+				error(err, 0)
+			end
+		end)
+	end)
+
+	AT_Test("balance_skill_A2P4_holy_nova", function()
+		local row = SkillScaling.row("A2P4")
+		local id = FourCC("A2P4")
+		for _, level in ipairs({1, 3, 5}) do
+			withHero("H00V", 45, function(hero)
+				learn(hero, "A2P4", level)
+				BlzSetUnitMaxMana(hero, 1000)
+				AT_Check(near(BlzGetUnitAbilityCooldown(hero, id, level - 1), 9, 0.01), "cooldown at " .. level)
+				AT_Equal(BlzGetUnitAbilityManaCost(hero, id, level - 1), 70, "mana at " .. level)
+				local inside = ally("hfoo", 300, 0)
+				local outside = ally("hfoo", 560, 0)
+				local enemy = dummy(AGGRO, 0, 400)
+				local far = dummy(AGGRO, 0, 520)
+				local heal, damage = SkillScaling.amount(hero, row, level, "second"), SkillScaling.amount(hero, row, level)
+				local since, healSince = #events, #heals
+				castNow(hero, "A2P4", "roar")
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 2), "Holy Nova did not hit")
+				AT_Wait(0.2)
+				local got = hits(since, hero, enemy)
+				local healed, count = healsOn(healSince, hero, inside)
+				AT_Log("INFO A2P4 level " .. level .. ": damage " .. string.format("%.1f", sum(got)) .. " (formula " .. string.format("%.1f", damage) .. "), heal " .. string.format("%.1f", healed) .. " (formula " .. string.format("%.1f", heal) .. ")")
+				AT_Equal(#got, 1, "one hit on the enemy at 400")
+				AT_Check(near(sum(got), damage), "Holy Nova damage " .. sum(got))
+				AT_Equal(got[1].kind, Damage.ELEMENTAL, "holy damage is elemental")
+				AT_Equal(count, 1, "one heal on the ally at 300")
+				AT_Check(near(healed, heal), "Holy Nova heal " .. healed)
+				AT_Equal(#hits(since, hero, far), 0, "the enemy at 520 was hit")
+				AT_Equal(select(2, healsOn(healSince, hero, outside)), 0, "the ally at 560 was healed")
+			end)
+		end
+	end)
 
 	-- Defender
 	local function defenderHero(fn)

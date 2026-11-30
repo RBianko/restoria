@@ -367,6 +367,59 @@ do
 		end)
 	end)
 
+	AT_Test("balance_skill_A2L4_divine_aegis", function()
+		local row = SkillScaling.row("A2L4")
+		local id = FourCC("A2L4")
+		local cooldowns = {120, 105, 90}
+		local function landed(source, target)
+			local since = #events
+			Damage.deal(source, target, 100, Damage.ELEMENTAL)
+			local e = eventOn(since, source, target)
+			return e and e.amount or 0
+		end
+		for level = 1, 3 do
+			withHero("H00P", 55, function(hero)
+				sturdy(hero)
+				withAlly("H001", 300, function(ally)
+					SetWidgetLife(ally, 20000)
+					if level == 1 then
+						Ultimates.set(hero, 0)
+						ready(hero, "A2L4")
+						AT_Check(not IssueTargetOrder(hero, "antimagicshell", ally), "Divine Aegis cast while locked")
+					end
+					Ultimates.set(hero, level)
+					AT_Check(near(BlzGetUnitAbilityCooldown(hero, id, level - 1), cooldowns[level], 0.01), "cooldown at " .. level .. ": " .. BlzGetUnitAbilityCooldown(hero, id, level - 1))
+					AT_Equal(BlzGetUnitAbilityManaCost(hero, id, level - 1), 150, "mana at " .. level)
+					local enemy = dummy(AGGRO, 600)
+					local plain = landed(enemy, ally)
+					local target = level == 3 and hero or ally
+					if target == hero then
+						SetUnitInvulnerable(hero, false)
+						plain = landed(enemy, hero)
+					end
+					local since = #heals
+					castTarget(hero, "A2L4", "antimagicshell", target)
+					AT_Check(AT_WaitUntil(function() return Paladin.aegisLeft(target) > 0 end, 2), "no aegis on the target")
+					local started = Clock.now()
+					local life = GetWidgetLife(target)
+					local shielded = landed(enemy, target)
+					AT_Check(shielded <= 0.001 and GetWidgetLife(target) >= life, "a hit under the aegis landed " .. shielded)
+					local duration = Paladin.AEGIS_TIME[level]
+					AT_Check(AT_WaitUntil(function() return #healsTo(since, hero, target) >= 1 end, duration + 1.0, 0.05), "no heal at the end")
+					local lasted = Clock.now() - started
+					local healed = healsTo(since, hero, target)
+					local expected = SkillScaling.amount(hero, row, level)
+					AT_Log("INFO A2L4 level " .. level .. ": immune " .. string.format("%.2f", lasted) .. " s, heal " .. string.format("%.1f", healed[1].amount) .. ", formula " .. string.format("%.1f", expected))
+					AT_Check(near(lasted, duration, 0.3), "aegis lasted " .. lasted .. " s, expected " .. duration)
+					AT_Equal(#healed, 1, "one heal")
+					AT_Check(near(healed[1].amount, expected, 1.0), "aegis heal " .. healed[1].amount)
+					AT_Check(near(landed(enemy, target), plain, 0.05), "damage lands again after the aegis")
+					SetUnitInvulnerable(hero, true)
+				end)
+			end)
+		end
+	end)
+
 	-- Overlord
 	local function lifeLost(u)
 		return BlzGetUnitMaxHP(u) - GetWidgetLife(u)
