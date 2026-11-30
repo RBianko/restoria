@@ -226,10 +226,12 @@ Tier-2 rows live in `TIER2_PROFESSIONS` (same file, compiled together with `PROF
 
 ### Tier-2 professions (live rows, 2026-11-30)
 Owner decision 2026-11-30: no live row sets `granted`, so the swap gives all four skills at level 1 (U at 2 by the rule
-above, K at its level); Tier-2 Book I (level 45) raises a tier-2 skill 1 → 2, Book II (level 50) 2 → 3. The partial
+above, K at its level); Tier-2 Book I (level 45) raises a tier-2 skill 1 → 2, Book II (level 50) 2 → 3, Book III `I2B3`
+(level 55, 4500) 3 → 4, Book IV `I2B4` (level 60, 5500) 4 → 5 (revision 2; sold by every tier-2 mentor and the
+Gravewatch Spellbooks Vendor `n5B0`, like Books I-II). A row with an `ult` also gets its ultimate, locked (see "Tier-2 ultimates"). The partial
 `granted` mechanism stays for fixtures (`autotest/tests/tier2.lua`).
 Mentors are `hfoo` copies of the parent's tier-1 mentor with the tier-2 hero's model, owned by Neutral Passive, with
-`Apit`/`Aneu` and `usei = I2B1,I2B2` (both tier-2 books, Book II only until the 45+ town). Placed by the agent (the owner
+`Apit`/`Aneu` and `usei = I2B1,I2B2,I2B3,I2B4` (all four tier-2 books). Placed by the agent (the owner
 may move them; code finds them by type): in `war3mapUnits.doo` and in `src/generated/units.lua` (`CreateNeutralPassive`;
 the Lua map creates preplaced units from the script, not from the .doo). No row has a book and no row sets `questDone`;
 `Tier2Quests` gates every one with its personal transition quest. Ability ids `A2<profession letter><n>`, buffs `B2..`, mentors `h2M<n>` (own id range, so other
@@ -245,7 +247,7 @@ merged into `alfa-bosses` and verified in game 2026-11-30 (`h2ME` moved off a sp
 | rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-6688, 3552) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave | all four | K A013 |
 | sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-6038, 3552) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | all four | U A2S1 ← A01M |
 | prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-5388, 3552) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | all four | K A016 |
-| defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-4738, 3552) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | all four | U A2D1 ← A008 |
+| defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-4738, 3552) | A2D1 Bulwark, A2D5 Shield Slam, A2D3 Shield Charge, A2D4 Retribution; ult A2D6 Shield Wall | all four, ult locked | U A2D1 ← A008 |
 | fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-4088, 3552) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest | all four | U A2F1 ← A009 |
 | paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (-6688, 4202) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | all four | K A00Q |
 | overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (-6038, 4202) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | all four | K A01I |
@@ -303,18 +305,24 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   the channel ends after the full 3 s (end-cast time, `Prophet.completed`), every dead allied player hero within 300 of
   the point is revived where it fell with 30 / 40 % HP and mana and its pending village respawn is cancelled
   (`Respawn.revived`). CD 20 / 25 / 150, 120 (L3-5: 105, 90, 75); mana 110 / 50 / 150.
-- **Defender** (`heroes/spells/defender.lua`, `Defender`): A2D1 Bulwark (copy of A008, Devotion Aura self only): Had1
-  holds the flat armor 4 / 5, `HeroPassives.refresh` adds `0.05 x STR` armor and +6 / 8 % max HP as `UnitDeltas`
-  (the HP share is taken from the max HP without its own bonus). A2D2 Shield Wall (`AEim` toggle, damage/drain/buffer
-  0, no art, buff `B2D1`, CD 3, no mana): `Damage.onBefore` (registered at file load, so before `Difficulty`): the
-  Defender in stance takes 20 / 25 % less and his attacks deal x 0.75; a hit from an enemy on another allied player
-  hero within 400 keeps 1 - 15 / 20 % and the share is dealt to the Defender as a physical hit from the same source
-  (his armor and stance apply; a module flag keeps the nested hit from being shared again). A2D3 Shield Charge (`ANcl`
-  unit target, order `thunderbolt`, range 700): `Dash` slide 0.3 s to 90 short of the target, then the target and
-  enemies within 250 of it take `160 + 3.5 x ARMOR` / `180 + 3.5 x ARMOR` physical and are ordered to attack the
-  Defender every 1 s for 3 / 3.5 s (heroes and `Boss.isBoss` units are skipped). A2D4 Retribution (passive icon, `AEev`
-  0 %): an enemy's attack from within 250 deals `15 + 0.1 x STR` / `17 + 0.12 x STR` elemental back, once per 0.5 s
-  per attacker. CD 12 / mana 60, 65 for the charge.
+- **Defender** (`heroes/spells/defender.lua`, `Defender`; pilot of the ultimates, revision 2): A2D1 Bulwark (copy of
+  A008, Devotion Aura self only): Had1 holds the flat armor 4 / 5, `HeroPassives.refresh` adds `0.05 x STR` armor and
+  +6 / 8 % max HP as `UnitDeltas` (the HP share is taken from the max HP without its own bonus). A2D5 Shield Slam
+  (`ANcl` unit target, order `slow`, range 200, CD 10, mana 50, slot W where Shield Wall was): `120 + 3 x ARMOR` /
+  `135 + 3 x ARMOR` physical (curve: 150 / 165 / 180), a stun of 1 / 1 / 1.25 / 1.25 / 1.5 s (`DummyCast` of `A2D7`, an
+  `ACtb` copy with 5 levels and 0 damage) and the target deals 20 / 22 / 24 / 26 / 28 % less damage for 6 s (mark
+  `shield_slam`, one per target, `Damage.onBefore` on every hit it deals). A2D3 Shield Charge (`ANcl` unit target, order
+  `thunderbolt`, range 700): `Dash` slide 0.3 s to 90 short of the target, then the target and enemies within 250 of it
+  take `160 + 3.5 x ARMOR` / `180 + 3.5 x ARMOR` physical and are ordered to attack the Defender every 1 s for 3 / 3.5 s
+  (heroes and `Boss.isBoss` units are skipped). A2D4 Retribution (passive icon, `AEev` 0 %): an enemy's attack from
+  within 250 deals `15 + 0.1 x STR` / `17 + 0.12 x STR` elemental back, once per 0.5 s per attacker. CD 12 / mana 60, 65
+  for the charge. **Ultimate A2D6 Shield Wall** (`Absk`, bsk1-3 0, 3 levels, buff `B2D2` (a `Bbsk` copy, no art) as the
+  visual, button (2, 1) key D, CD 90 / 80 / 70, mana 100): for 10 / 12 / 14 s (timed in Lua, `Defender.wallLeft`) the
+  Defender takes 25 / 30 / 35 % less damage and his attacks deal x 0.75; a hit from an enemy on another allied player
+  hero within 400 keeps 1 - 20 / 25 / 30 % and the share is dealt to the Defender as a physical hit from the same source
+  (his armor and wall apply; a module flag keeps the nested hit from being shared again or weakened twice). All in
+  `Damage.onBefore` registered at file load, so before `Difficulty`. The wall ends early on his death. The old toggle
+  `A2D2` and its buff `B2D1` are deleted.
 - **Soul Warden** (`heroes/spells/soul_warden.lua`, `SoulWarden`; `H00X` had `A01S` in `uhab`, now empty): A2U1 Spirit Leap
   (`ANcl` point, order `earthquake`, range 700, r 200): `Dash` arc 0.35 s (height 160) to the point; enemies within 200 of
   the landing take `130 + 1.1 x STR` / `145 + 1.15 x STR` physical and are Spirit Bound for 6 s (mark `spirit_bound`,
@@ -433,6 +441,48 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   copy from the totem at the same target (it adds Static too); one totem per Seer, a new one replaces the old.
   CD 8 / 12 / 15 / 30, mana 50, 55 / 75, 85 / 60 / 90.
 
+### Tier-2 ultimates (`heroes/ultimates.lua`, `Ultimates`; design `design/tier2_skills.md` 0.1)
+A tier-2 row may name a fifth skill, its ultimate: `ult = "<ability>"` (Defender: `A2D6` Shield Wall; the other 13 rows
+have none yet). Compiled into `profession.ult = {code, id, tier, ultimate = true}`; `profession.saved` is `skills`
+plus the ult last.
+- Locked state: the swap (`Professions.applyLevels` via `transitionLevels`, ult level 0) and `grantSkills` put the ult on
+  the hero at ability level 1, locked. Every ult object has `areq = R2U0` (upgrade "Ultimate Tome (level 50)", a `Rhgb`
+  copy no unit uses, so it has no effect of its own): the button is dark with the stock "Requires" line and the order is
+  refused until the player has the tech. `Ultimates.set(hero, level)` adds the ability, sets its level (at least 1),
+  stores the level (0 = locked) and researches the tech for level > 0 or takes it back with
+  `BlzDecPlayerTechResearched` for 0. The tech is per player: fine with one hero per player, and every swap or load
+  calls `set` for the new hero. Engine facts in `libs.md` ("An ability with `areq` on an unresearched custom upgrade").
+- Ultimate Tome `I2U1` (`texp` copy, not perishable, 0 charges, pick-up level 45, bound like any drop; save
+  `ITEM_TYPES` 168): on use `Ultimates.plan(profession, level, heroLevel)` gives the next level when the hero is a tier-2
+  profession hero with an ult and has hero level `Ultimates.LEVELS` = 50 / 55 / 60 for ult level 1 / 2 / 3; then the
+  tome is removed. Otherwise a message ("Only tier-2 profession heroes can use the Ultimate Tome.", "<hero> has no
+  ultimate yet.", "<ult> needs hero level N for the next Ultimate Tome.", "<ult> is already at its highest level.") and
+  the tome stays (it is never consumed by the engine).
+- Sources: the `dw_grif` quest gives one to every hero it pays (`QuestKit` row key `heroItem`, bound to that player,
+  into the inventory or at the hero's feet), and Grif drops one at 25 % per kill (`Drops` boss row).
+- Save v2: the ult level is the last saved skill level (`Professions.levelOf` reads `Ultimates.level` for it). A code
+  saved before the row had an ult has one level less, so the ult loads locked; a level above the ability's 3 data levels
+  fails the load. Because the ult is saved after the skills, a row with an ult never gets a fifth regular skill.
+- Command card: the ult sits at (2, 1), key D (`skill_command_card_slots` checks it).
+- Tests: `tests/professions_test.lua` (compile rules, swap, plan), `tests/save_load_test.lua`, autotests
+  `fact_ult_requirement_lock`, `tier2_ult_tome_refused_and_kept`, `tier2_ult_tome_learns_and_raises`,
+  `save_load_v2_tier2_ult`, the generated `profession_<id>` / `_skills` (ult locked after the swap, 3 data levels),
+  `dw_grif_loot_row`, `dw_quest_grif_ends_alpha`.
+
+#### How to add a tier-2 ultimate
+1. Ability (ops file under `tools/objops/`, `objedit apply`): 3 levels; `areq` `R2U0`; button `abpx` 2, `abpy` 1, `ahky`
+   D, title `<Name> [|cffffcc00Ultimate, Level n of 3|r] (|cffffcc00D|r)`; the level 1 tooltip ends with
+   "|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.", level 2 with
+   "|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it." (copy `A2D6`'s tooltips for the style). A base
+   with its own stock requirement is fine, `areq` replaces it.
+2. Row: add `ult = "<code>"` to the row in `TIER2_PROFESSIONS`. If an existing regular skill becomes the ult (Keeper's
+   Grove Guardian, Prophet's Resurrection), put the new regular skill at that skill's position in `skills`, so old save
+   codes give the new skill the old one's level, and give the new skill the freed button slot.
+3. Effect: `Spells.register("<code>", fn)` in the profession's spell file; read the level from the event (1-3).
+4. Tests: the generated profession tests and `skill_command_card_slots` cover the lock, the slot and the tooltip lines
+   for free; write a cast test for the effect with `Ultimates.set(hero, level)` before the cast (a plain
+   `UnitAddAbility` leaves it locked), and update the row's line in `tests/professions_test.lua` (`ult = "<code>"`) and
+   the hero's skill count in `tests/save_load_test.lua` / `save_load_v2_tier2_rows` if a list is hard-coded.
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.
 

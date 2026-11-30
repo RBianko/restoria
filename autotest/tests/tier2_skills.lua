@@ -154,7 +154,7 @@ do
 				local x, y = mx + 200 * Cos(a * bj_DEGTORAD), my + 200 * Sin(a * bj_DEGTORAD)
 				AT_Check(not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY), profession.id .. " mentor: ground at " .. a .. " deg not walkable")
 			end
-			withHero(profession.code, 50, function(hero)
+			withHero(profession.code, 60, function(hero)
 				local pet = udg_Pet[1]
 				local px, py = 0, 0
 				if pet ~= nil then
@@ -167,7 +167,7 @@ do
 				local dx, dy = GetUnitX(hero) - mx, GetUnitY(hero) - my
 				AT_Check(dx * dx + dy * dy < 300 * 300, profession.id .. ": hero pushed away from the mentor")
 				SetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD, 20000)
-				for _, book in ipairs({"I2B1", "I2B2"}) do
+				for _, book in ipairs({"I2B1", "I2B2", "I2B3", "I2B4"}) do
 					local interact = IssueNeutralTargetOrder(P, mentor, "neutralinteract", hero)
 					local ordered = IssueNeutralImmediateOrderById(P, mentor, FourCC(book))
 					if not ordered then
@@ -192,7 +192,7 @@ do
 
 	AT_Test("tier2_books_on_real_rows", function()
 		for _, profession in ipairs(tier2Rows()) do
-			withHero(profession.code, 50, function(hero)
+			withHero(profession.code, 60, function(hero)
 				Professions.grantSkills(hero)
 				local function use(code)
 					local it = CreateItem(FourCC(code), GetUnitX(hero), GetUnitY(hero))
@@ -222,6 +222,17 @@ do
 				AT_Check(state ~= nil and state.tier == 3 and #state.skills == 1, profession.id .. ": Book II offers the level 2 skill")
 				AT_Equal(SkillBooks.click(P, state.buttons[1]).code, raised.code, profession.id .. ": Book II choice")
 				AT_Equal(GetUnitAbilityLevel(hero, raised.id), 3, profession.id .. ": " .. raised.code .. " raised to 3")
+				for _, step in ipairs({{book = "I2B3", tier = 4}, {book = "I2B4", tier = 5}}) do
+					state = use(step.book)
+					AT_Check(state ~= nil and state.tier == step.tier and #state.skills == 1, profession.id .. ": " .. step.book .. " offers the level " .. (step.tier - 1) .. " skill")
+					AT_Equal(SkillBooks.click(P, state.buttons[1]).code, raised.code, profession.id .. ": " .. step.book .. " choice")
+					AT_Equal(GetUnitAbilityLevel(hero, raised.id), step.tier, profession.id .. ": " .. raised.code .. " raised to " .. step.tier)
+				end
+				for _, skill in ipairs(profession.skills) do
+					if not skill.kept then
+						AT_Equal(SkillBooks.maxLevel(hero, skill.id), 5, profession.id .. ": " .. skill.code .. " has 5 data levels")
+					end
+				end
 				AT_Wait(0.2)
 			end)
 		end
@@ -646,19 +657,25 @@ do
 		return nil
 	end
 
-	local function stance(hero, on)
-		IssueImmediateOrder(hero, on and "immolation" or "unimmolation")
-		AT_Check(AT_WaitUntil(function() return (GetUnitAbilityLevel(hero, FourCC("B2D2")) > 0 or GetUnitAbilityLevel(hero, FourCC("B2D1")) > 0) == on end, 2), "Shield Wall stance " .. tostring(on))
+	local function wallUp(hero, level)
+		Ultimates.set(hero, level)
+		castNow(hero, "A2D6", "berserk")
+		AT_Check(AT_WaitUntil(function() return Defender.wallLeft(hero) > 0 end, 2), "Shield Wall did not start")
+		AT_Check(GetUnitAbilityLevel(hero, FourCC("B2D2")) > 0, "Shield Wall buff not shown")
 	end
 
-	AT_Test("balance_skill_A2D2_shield_wall", function()
-		local reduction, share = {0.20, 0.25}, {0.15, 0.20}
+	AT_Test("balance_skill_A2D6_shield_wall", function()
+		local reduction, share = Defender.WALL_REDUCTION, Defender.WALL_SHARE
+		local cooldowns = {90, 80, 70}
 		local P2 = Player(1)
 		SetPlayerAllianceStateBJ(P, P2, bj_ALLIANCE_ALLIED)
 		SetPlayerAllianceStateBJ(P2, P, bj_ALLIANCE_ALLIED)
-		for level = 1, 2 do
+		for level = 1, 3 do
 			defenderHero(function(hero)
-				learn(hero, "A2D2", level)
+				Ultimates.set(hero, level)
+				local id = FourCC("A2D6")
+				AT_Check(near(BlzGetUnitAbilityCooldown(hero, id, level - 1), cooldowns[level], 0.01), "cooldown at " .. level .. ": " .. BlzGetUnitAbilityCooldown(hero, id, level - 1))
+				AT_Equal(BlzGetUnitAbilityManaCost(hero, id, level - 1), 100, "mana at " .. level)
 				SetUnitInvulnerable(hero, false)
 				local x, y = remoteSpot()
 				local enemy = dummy(AGGRO, 600)
@@ -680,13 +697,13 @@ do
 				local since = #events
 				Damage.deal(enemy, hero, 100, Damage.ELEMENTAL)
 				local plainHit = eventOn(since, enemy, hero).amount
-				stance(hero, true)
-				AT_Equal(GetUnitState(hero, UNIT_STATE_MANA) > 0, true, "stance keeps mana")
+				local started = Clock.now()
+				wallUp(hero, level)
 				since = #events
 				Damage.deal(enemy, hero, 100, Damage.ELEMENTAL)
 				local wallHit = eventOn(since, enemy, hero).amount
 				local wallAttack = attackOnce()
-				AT_Log("INFO A2D2 level " .. level .. ": hit " .. string.format("%.1f -> %.1f", plainHit, wallHit) .. ", attack " .. tostring(plainAttack) .. " -> " .. tostring(wallAttack))
+				AT_Log("INFO A2D6 level " .. level .. ": hit " .. string.format("%.1f -> %.1f", plainHit, wallHit) .. ", attack " .. tostring(plainAttack) .. " -> " .. tostring(wallAttack))
 				AT_Check(near(wallHit, plainHit * (1 - reduction[level]), 0.05), "Shield Wall reduction")
 				AT_Check(plainAttack ~= nil and wallAttack ~= nil and near(wallAttack, plainAttack * 0.75, 0.05), "attack x 0.75 in the stance")
 				local friend = CreateUnit(P2, FourCC("H001"), GetUnitX(hero) + 200, GetUnitY(hero), 0)
@@ -703,7 +720,7 @@ do
 					Damage.deal(enemy, friend, 100, Damage.ELEMENTAL)
 					local onFriend = eventOn(since, enemy, friend)
 					local onGuard = eventOn(since, enemy, hero)
-					AT_Log("INFO A2D2 level " .. level .. " share: friend " .. tostring(onFriend and onFriend.amount) .. ", Defender " .. tostring(onGuard and onGuard.amount) .. " (direct " .. string.format("%.2f", reference) .. ")")
+					AT_Log("INFO A2D6 level " .. level .. " share: friend " .. tostring(onFriend and onFriend.amount) .. ", Defender " .. tostring(onGuard and onGuard.amount) .. " (direct " .. string.format("%.2f", reference) .. ")")
 					local scale = Difficulty.hostileScale(AGGRO, P2, Difficulty.current())
 					AT_Check(onFriend ~= nil and near(onFriend.amount, 100 * (1 - share[level]) * scale, 0.05), "ally keeps 1 - share")
 					AT_Check(onGuard ~= nil and onGuard.kind == Damage.PHYSICAL and near(onGuard.amount, reference, 0.05), "Defender takes the share as a physical hit")
@@ -717,12 +734,59 @@ do
 					Damage.deal(enemy, friend, 100, Damage.ELEMENTAL)
 					AT_Check(near(eventOn(since, enemy, friend).amount, 100 * scale, 0.05), "ally at 600 takes the full hit")
 					AT_Equal(eventOn(since, enemy, hero), nil, "no share beyond 400")
+					local left = Defender.wallLeft(hero)
+					local duration = Defender.WALL_DURATION[level]
+					AT_Log("INFO A2D6 level " .. level .. ": " .. string.format("%.2f", left) .. " s left after " .. string.format("%.2f", Clock.now() - started) .. " s, duration " .. duration)
+					AT_Check(near(left + (Clock.now() - started), duration, 0.6), "Shield Wall lasts " .. duration .. " s")
+					AT_Wait(left + 0.3)
+					AT_Equal(Defender.wallLeft(hero), 0, "Shield Wall over")
+					since = #events
+					Damage.deal(enemy, hero, 100, Damage.ELEMENTAL)
+					AT_Check(near(eventOn(since, enemy, hero).amount, plainHit, 0.05), "full damage after the wall ends")
 				end)
 				udg_HeroPlayer[2] = previous
-				stance(hero, false)
 				if not ok then
 					error(err, 0)
 				end
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2D5_shield_slam", function()
+		local row = SkillScaling.row("A2D5")
+		for _, level in ipairs({1, 3, 5}) do
+			defenderHero(function(hero)
+				learn(hero, "A2D5", level)
+				local enemy = dummy(AGGRO, 150, 0, {awake = true})
+				local control = dummy(AGGRO, 700, 0)
+				local friend = dummy(P, 400, 400)
+				local expected = SkillScaling.amount(hero, row, level)
+				local since = #events
+				castTarget(hero, "A2D5", "slow", enemy)
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "Shield Slam did not hit")
+				local slammed = Clock.now()
+				local function stunned()
+					return IsUnitType(enemy, UNIT_TYPE_STUNNED) or GetUnitAbilityLevel(enemy, FourCC("BPSE")) > 0
+				end
+				AT_Check(AT_WaitUntil(stunned, 1.0, 0.05), "no stun")
+				local stunFrom = Clock.now()
+				local got = hits(since, hero, enemy)
+				AT_Equal(#got, 1, "one hit")
+				AT_Check(near(got[1].amount, expected, 1.0), "Shield Slam " .. got[1].amount .. ", formula " .. expected)
+				AT_Equal(got[1].kind, Damage.PHYSICAL, "physical")
+				local function dealt(source)
+					local before = #events
+					Damage.deal(source, friend, 100, Damage.ELEMENTAL)
+					return eventOn(before, source, friend).amount
+				end
+				local weak, plain = dealt(enemy), dealt(control)
+				AT_Check(near(weak, plain * (1 - Defender.SLAM_WEAKEN[level]), 0.05), "weakened " .. weak .. " vs " .. plain)
+				AT_WaitUntil(function() return not stunned() end, 3, 0.05)
+				local stun = Clock.now() - stunFrom
+				AT_Log("INFO A2D5 level " .. level .. ": " .. string.format("%.1f", expected) .. " damage, stun " .. string.format("%.2f", stun) .. " s, weakened " .. string.format("%.1f -> %.1f", plain, weak))
+				AT_Check(near(stun, Defender.SLAM_STUN[level], 0.3), "stun " .. stun .. " s, expected " .. Defender.SLAM_STUN[level])
+				AT_Wait(Defender.SLAM_WEAKEN_TIME + 0.3 - (Clock.now() - slammed))
+				AT_Check(near(dealt(enemy), dealt(control), 0.05), "weaken over after 6 s")
 			end)
 		end
 	end)

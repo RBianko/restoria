@@ -99,7 +99,7 @@ local TIER2 = {
 	{id = "rider", from = "H00B", to = "H00N", mentor = "h2M1", skills = "A013,A2R1,A2R2,A2R3", granted = "A013,A2R1,A2R2,A2R3", kept = "A013"},
 	{id = "sorcerer", from = "H00H", to = "H00U", mentor = "h2M2", skills = "A2S1,A2S2,A2S3,A2S4", granted = "A2S1,A2S2,A2S3,A2S4", upgrade = "A2S1<A01M"},
 	{id = "prophet", from = "H00E", to = "H00V", mentor = "h2M3", skills = "A016,A2P1,A2P2,A2P3", granted = "A016,A2P1,A2P2,A2P3", kept = "A016"},
-	{id = "defender", from = "H00A", to = "H00M", mentor = "h2M4", skills = "A2D1,A2D2,A2D3,A2D4", granted = "A2D1,A2D2,A2D3,A2D4", upgrade = "A2D1<A008"},
+	{id = "defender", from = "H00A", to = "H00M", mentor = "h2M4", skills = "A2D1,A2D5,A2D3,A2D4", granted = "A2D1,A2D5,A2D3,A2D4", upgrade = "A2D1<A008", ult = "A2D6"},
 	{id = "fallen", from = "H00A", to = "H000", mentor = "h2M5", skills = "A2F1,A2F2,A2F3,A2F4", granted = "A2F1,A2F2,A2F3,A2F4", upgrade = "A2F1<A009"},
 	{id = "paladin", from = "H00A", to = "H00P", mentor = "h2M6", skills = "A00Q,A2L1,A2L2,A2L3", granted = "A00Q,A2L1,A2L2,A2L3", kept = "A00Q"},
 	{id = "overlord", from = "H00J", to = "H003", mentor = "h2M7", skills = "A01I,A2O1,A2O2,A2O3", granted = "A01I,A2O1,A2O2,A2O3", kept = "A01I"},
@@ -126,6 +126,8 @@ for i = 1, #TIER2 do
 	assert(p.id == w.id and p.tier == 2 and p.from[1] == w.from and p.code == w.to and p.mentor == w.mentor and p.minLevel == 40 and p.book == nil, "tier-2 row " .. w.id)
 	assert(table.concat(skills, ",") == w.skills and table.concat(granted, ",") == w.granted, w.id .. " skills and granted")
 	assert(table.concat(kept, ",") == (w.kept or "") and table.concat(upgrades, ",") == (w.upgrade or ""), w.id .. " kept/upgrade: " .. table.concat(kept, ",") .. " / " .. table.concat(upgrades, ","))
+	assert((p.ult and p.ult.code) == w.ult, w.id .. " ult")
+	assert(#p.saved == #p.skills + (w.ult and 1 or 0) and (w.ult == nil or p.saved[#p.saved] == p.ult), w.id .. ": the ult is saved after the skills")
 	local isNext = false
 	for _, n in ipairs(Professions.nextOf(FourCC(w.from))) do
 		isNext = isNext or n == p
@@ -440,6 +442,48 @@ knight2.level, knight2.abilities = 40, {A009 = 1, A008 = 1, A00Q = 4}
 udg_HeroPlayer[1] = knight2
 local paladinHero = Professions.swap(knight2, paladin)
 assert(paladinHero.abilities.A00Q == 4 and paladinHero.abilities.A0P1 == 1 and paladinHero.abilities.A0P2 == nil, "kept skill at its level")
+
+-- Ultimate on a fixture row: compile rules, locked by the swap, saved last, the tome's plan.
+assert(tier2Error(function(r) r[2].ult = "A0N1" end):find("also a regular skill"), "ult listed in skills")
+assert(tier2Error(function(r) r[2].ult = "B0X1" end):find("not an ability rawcode"), "ult rawcode")
+assert(tier2Error(function(r) r[1].ult = "A0X1" end):find("only tier 2"), "tier 1 has no ult")
+local tech = {}
+function GetPlayerTechCount(p) return tech[p] or 0 end
+function SetPlayerTechResearched(p, _, level) tech[p] = level end
+function BlzDecPlayerTechResearched(p, _, levels) tech[p] = (tech[p] or 0) - levels end
+function GetAbilityName(id) return code(id) end
+dofile(root .. "/src/heroes/ultimates.lua")
+local ultFixture = Professions.compile(tier2Rows(function(r) r[2].ult = "A0X1" end))
+local ultDefender = ultFixture[2]
+assert(ultDefender.ult.code == "A0X1" and ultDefender.ult.ultimate and #ultDefender.saved == 5 and ultDefender.saved[5] == ultDefender.ult, "ult saved after the four skills")
+assert(joined(Professions.transitionLevels(ultDefender, levelsOf({A008 = 3}))) == "2,1,0,0,0", "the swap leaves the ult locked")
+Professions.install(ultFixture, Professions.baseList)
+local knight3 = newUnit(player, "H00A", 0, 0, 0)
+knight3.level, knight3.abilities = 50, {A008 = 1}
+udg_HeroPlayer[1] = knight3
+tech[player] = 1
+local ultHero = Professions.swap(knight3, ultDefender)
+assert(ultHero.abilities.A0X1 == 1 and Ultimates.level(ultHero) == 0 and Ultimates.locked(ultHero), "ult on the card at 1, locked")
+assert(tech[player] == 0, "the swap takes the unlock tech back")
+assert(Professions.levelOf(ultHero, ultDefender.ult) == 0 and Professions.levelOf(ultHero, ultDefender.skills[1]) == 1, "saved levels: ult 0")
+Ultimates.set(ultHero, 2)
+assert(ultHero.abilities.A0X1 == 2 and tech[player] == 1 and not Ultimates.locked(ultHero), "ult level 2 unlocks")
+Professions.applyLevels(ultHero, {1, 1, 1, 1})
+assert(Ultimates.level(ultHero) == 0 and ultHero.abilities.A0X1 == 1 and tech[player] == 0, "a code without the ult level loads it locked")
+Professions.applyLevels(ultHero, {1, 1, 1, 1, 3})
+assert(Ultimates.level(ultHero) == 3 and ultHero.abilities.A0X1 == 3, "a saved ult level comes back")
+local function plan(profession, current, level)
+	local nextLevel, reason, need = Ultimates.plan(profession, current, level)
+	return tostring(nextLevel) .. "/" .. tostring(reason) .. "/" .. tostring(need)
+end
+assert(plan(nil, 0, 60) == "nil/profession/nil" and plan(ultFixture[1], 0, 60) == "nil/profession/nil", "tier 1 and base heroes cannot use the tome")
+assert(plan(ultFixture[3], 0, 60) == "nil/none/nil", "a row without an ult")
+assert(plan(ultDefender, 0, 49) == "nil/level/50" and plan(ultDefender, 0, 50) == "1/nil/nil", "learned at 50")
+assert(plan(ultDefender, 1, 54) == "nil/level/55" and plan(ultDefender, 1, 55) == "2/nil/nil", "level 2 at 55")
+assert(plan(ultDefender, 2, 59) == "nil/level/60" and plan(ultDefender, 2, 60) == "3/nil/nil", "level 3 at 60")
+assert(plan(ultDefender, 3, 80) == "nil/max/nil", "no fourth level")
+assert(Ultimates.message("level", ultDefender, 55):find("A0X1|r needs hero level 55", 1, true), "level message names the ult")
+Professions.install(fixture, Professions.baseList)
 
 local cases2 = ProfessionCases.build(defender, fixture, Professions.baseList)
 assert(#cases2.rejections == 2, "bookless row: wrong base and low level only: " .. rejectionsOf(cases2))

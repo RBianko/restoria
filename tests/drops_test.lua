@@ -54,13 +54,15 @@ check(codes(row("n006").entries) == "I02N,I024,I027,I01E", "n006 Sowuh drops")
 check(codes(row("n003").entries) == "I02O,I01Q,I021,I026", "n003 Wild Owl drops")
 check(row("n006").zone == "Magic Grove" and row("n001").zone == "Wolf Forest", "zones")
 
-local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 10, askara = 8, cronk = 9, balar = 8, grif = 16}
+local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 10, askara = 8, cronk = 9, balar = 8, grif = 17}
 check(#Drops.bosses == 9, "9 boss rows")
 for id, n in pairs(bossCounts) do
 	local r = bossRow(id)
 	check(r ~= nil and #r.entries == n and r.pick == "each", id .. " boss row has " .. n .. " independent entries")
 end
 check(codes(bossRow("taro").entries):find("I019", 1, true), "Taro drops the gate key")
+local tome = bossRow("grif").entries[17]
+check(tome.code == "I2U1" and tome.chance == 25, "Grif drops an Ultimate Tome at 25 %")
 check(codes(bossRow("vulfern").entries):find("I001", 1, true), "Vulfern drops the Berserk book")
 
 local function expectError(fn, pattern, label)
@@ -212,7 +214,7 @@ check(#items == 2 and items[1].code == "I0AF" and made[1].x == 5 and made[1].sou
 
 created = {}
 onDeath(bosses.grif.unit)
-check(#created == 16, "Grif drops every entry with all rolls hitting")
+check(#created == 17, "Grif drops every entry with all rolls hitting")
 created = {}
 onDeath({typeId = "n5C7", x = 0, y = 0})
 check(#created == 3 and created[1].code == "I540" and created[2].code == "I540" and created[3].code == "I510",

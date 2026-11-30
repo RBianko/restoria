@@ -147,6 +147,11 @@ do
 				local skill = profession.skills[i]
 				AT_Equal(GetUnitAbilityLevel(hero, skill.id), expected[i], skill.code .. " level")
 			end
+			if profession.ult ~= nil then
+				AT_Equal(GetUnitAbilityLevel(hero, profession.ult.id), 1, profession.ult.code .. " on the command card")
+				AT_Check(Ultimates.locked(hero), profession.ult.code .. " locked after the swap")
+				AT_Equal(GetPlayerTechCount(P, FourCC(Ultimates.TECH), true), 0, "unlock tech after the swap")
+			end
 			AT_Equal(udg_PetHero[1], hero, "pet follows the new hero")
 			local pet = udg_Pet[1]
 			local dx, dy = GetUnitX(pet) - GetUnitX(hero), GetUnitY(pet) - GetUnitY(hero)
@@ -192,6 +197,10 @@ do
 				if expected[i] > 0 then
 					AT_Equal(SkillBooks.maxLevel(hero, skill.id), 5, skill.code .. " levels (books reach 5)")
 				end
+			end
+			if profession.ult ~= nil then
+				AT_Equal(SkillBooks.maxLevel(hero, profession.ult.id), #Ultimates.LEVELS, profession.ult.code .. " levels (tomes reach " .. #Ultimates.LEVELS .. ")")
+				codes[#codes + 1] = profession.ult.code
 			end
 			local before = abilityLevels(hero, codes)
 			SetHeroLevel(hero, case.level + 6, false)
@@ -310,6 +319,16 @@ do
 				if key ~= nil then
 					AT_Check(key == keys:sub(x + 1, x + 1), where .. " title says " .. key)
 				end
+			end
+			local ult = profession.ult
+			if ult ~= nil then
+				local where = profession.id .. " ult " .. ult.code .. " at (" .. BlzGetAbilityPosX(ult.id) .. ", " .. BlzGetAbilityPosY(ult.id) .. ")"
+				AT_Check(BlzGetAbilityPosX(ult.id) == 2 and BlzGetAbilityPosY(ult.id) == 1, where .. " is not at (2, 1)")
+				AT_Equal((BlzGetAbilityTooltip(ult.id, 0) or ""):match("%(|cffffcc00(%a)|r%)"), "D", where .. " title key")
+				for level = 0, #Ultimates.LEVELS - 2 do
+					AT_Check((BlzGetAbilityExtendedTooltip(ult.id, level) or ""):find("Ultimate Tome", 1, true) ~= nil, where .. " tooltip " .. (level + 1) .. " does not name the Ultimate Tome")
+				end
+				AT_Check((BlzGetAbilityExtendedTooltip(ult.id, 0) or ""):find("unlocks at hero level 50", 1, true) ~= nil, where .. " locked tooltip does not say level 50")
 			end
 		end
 	end)

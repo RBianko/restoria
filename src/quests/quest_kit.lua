@@ -20,6 +20,7 @@ do
 		id = true, plan = true, giver = true, name = true, tag = true, objective = true, icon = true, creep = true,
 		kill = true, count = true, visit = true, collect = true, perPlayer = true, repeatable = true,
 		level = true, minLevel = true, gold = true, exp = true, items = true, startText = true, endText = true, onComplete = true,
+		heroItem = true,
 	}
 	local COLLECT_KEYS = {item = true, count = true, from = true, chance = true}
 
@@ -118,6 +119,10 @@ do
 		end
 		if def.items ~= nil then
 			def.rewardItems = compileItems(def.items, name)
+		end
+		if def.heroItem ~= nil then
+			assert(isCode(def.heroItem), name .. ": heroItem " .. tostring(def.heroItem) .. " is not an item rawcode")
+			def.heroItemId = FourCC(def.heroItem)
 		end
 		def.giverDef = giver
 		def.state = QuestKit.IDLE
@@ -320,6 +325,11 @@ do
 				if h and inWindow(q, h) then
 					SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + q.gold)
 					AddHeroXP(h, q.exp, true)
+					if q.heroItemId ~= nil then
+						local it = CreateItem(q.heroItemId, GetUnitX(h), GetUnitY(h))
+						Items.bind(it, p)
+						UnitAddItem(h, it)
+					end
 				else
 					QuestMessageBJ(QuestPlayerForce(p), bj_QUESTMESSAGE_DISCOVERED, levelLine(q))
 					DisplayTextToForce(QuestPlayerForce(p), LEVEL_WRONG_REWARD)
@@ -533,6 +543,9 @@ do
 			end
 			for j = 1, #(q.rewardItems or {}) do
 				check(q.rewardItems[j])
+			end
+			if q.heroItemId ~= nil then
+				check({code = q.heroItem, typeId = q.heroItemId})
 			end
 		end
 		return unknown

@@ -263,6 +263,7 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | `UnitAddItem` of a second stack of a charged item the hero already holds (`I03I`, 2026-11-30)? | Merges: the held item gets the charges (4 + 9 = 13) and the new item is removed at once (`GetItemTypeId` 0, `UnitHasItem` false). |
 | `KillUnit` without a killer near a hero (tier-2 quests)? | Fires the death event with no killing unit; `Tier2Quests` credits it by distance (heroes within 1500), and that works in game. |
 | Physical script damage on shredded armor? | Negative armor raises it as usual: the hawk's 31.0 hit lands 32.9 at armor -1 (`Damage.deal` `PHYSICAL`). |
+| An ability with `areq` on an unresearched custom upgrade, added to a hero by `UnitAddAbility` (tier-2 ultimate lock, `fact_ult_requirement_lock`, 2026-11-30)? | Locked: the `berserk` order of the `Absk` copy A2D6 is refused and no buff comes. `SetPlayerTechResearched(p, R2U0, 1)` unlocks it at once (cast, buff `B2D2`); `BlzDecPlayerTechResearched(p, R2U0, 1)` brings the tech count back to 0 and the order is refused again. A screen capture of the command card shows the button dark while locked and bright after the research. The lock is per player, not per unit. `BlzUnitDisableAbility(u, id, true, false)` also refuses the order and `(false, false)` restores it (the fallback, unused). |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses

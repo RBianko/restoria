@@ -12482,6 +12482,7 @@ do
 	}
 
 	-- Same append-only rules; a skill also in the parent row is kept with its level, only granted ones come with the swap.
+	-- ult is saved after the skills, so a row with an ult never gets a fifth regular skill.
 	local TIER2_PROFESSIONS = {
 		{id = "rider", tier = 2, from = {"H00B"}, to = "H00N", mentor = "h2M1", minLevel = 40,
 			skills = {"A013", "A2R1", "A2R2", "A2R3"}},
@@ -12490,7 +12491,7 @@ do
 		{id = "prophet", tier = 2, from = {"H00E"}, to = "H00V", mentor = "h2M3", minLevel = 40,
 			skills = {"A016", "A2P1", "A2P2", "A2P3"}},
 		{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h2M4", minLevel = 40,
-			skills = {"A2D1", "A2D2", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}},
+			skills = {"A2D1", "A2D5", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}, ult = "A2D6"},
 		{id = "fallen", tier = 2, from = {"H00A"}, to = "H000", mentor = "h2M5", minLevel = 40,
 			skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, inherits = {A2F1 = "A009"}},
 		{id = "paladin", tier = 2, from = {"H00A"}, to = "H00P", mentor = "h2M6", minLevel = 40,
@@ -12633,6 +12634,23 @@ do
 				end
 				skill.parent = parent
 				skill.parentId = FourCC(parent)
+			end
+			profession.saved = {}
+			for j = 1, #profession.skills do
+				profession.saved[j] = profession.skills[j]
+			end
+			if row.ult ~= nil then
+				if row.tier < 2 then
+					error(name .. ": only tier 2 and up has an ult", 2)
+				end
+				if not isRawcode(row.ult, "A") then
+					error(name .. ": ult " .. tostring(row.ult) .. " is not an ability rawcode", 2)
+				end
+				if seen[row.ult] then
+					error(name .. ": ult " .. row.ult .. " is also a regular skill", 2)
+				end
+				profession.ult = {code = row.ult, id = FourCC(row.ult), tier = row.tier, ultimate = true}
+				profession.saved[#profession.saved + 1] = profession.ult
 			end
 			byId[row.id] = profession
 			byTarget[row.to] = profession
@@ -12783,7 +12801,7 @@ do
 			end
 			local placed = exists.mentors(profession.mentor)
 			need(placed == 1, name .. ": mentor " .. profession.mentor .. " is placed " .. placed .. " times on the map, needs exactly 1")
-			skills(name, profession.skills)
+			skills(name, profession.saved)
 		end
 		for i = 1, #baseList do
 			local name = "Professions: base skills of " .. baseList[i].code
@@ -12845,7 +12863,7 @@ do
 	function Professions.savedSkills(heroTypeId)
 		local profession = byHero[heroTypeId]
 		if profession ~= nil then
-			return profession.skills, false
+			return profession.saved, false
 		end
 		local base = baseByHero[heroTypeId]
 		if base ~= nil then
@@ -12910,9 +12928,13 @@ do
 			end
 			levels[i] = level
 		end
+		if profession.ult ~= nil then
+			levels[#profession.skills + 1] = 0
+		end
 		return levels
 	end
 
+	-- levels in savedSkills order; a missing ult level (older save codes) leaves the ult locked.
 	function Professions.applyLevels(hero, levels)
 		local profession = byHero[GetUnitTypeId(hero)]
 		if profession == nil then
@@ -12929,6 +12951,16 @@ do
 				end
 			end
 		end
+		if profession.ult ~= nil then
+			Ultimates.set(hero, levels[#profession.skills + 1] or 0)
+		end
+	end
+
+	function Professions.levelOf(hero, skill)
+		if skill.ultimate then
+			return Ultimates.level(hero)
+		end
+		return GetUnitAbilityLevel(hero, skill.id)
 	end
 
 	-- Current levels of the hero's profession skills in the row's skills order (0 = not held); nil for a base hero.
@@ -12954,6 +12986,9 @@ do
 			if skill.granted and GetUnitAbilityLevel(hero, skill.id) == 0 then
 				UnitAddAbility(hero, skill.id)
 			end
+		end
+		if profession.ult ~= nil and GetUnitAbilityLevel(hero, profession.ult.id) == 0 then
+			Ultimates.set(hero, 0)
 		end
 	end
 
@@ -13207,6 +13242,113 @@ do
 		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, onLevel)
 		OnUnitDeindex(function()
 			told[GetIndexedUnit()] = nil
+		end)
+	end
+end
+Ultimates = {
+	TOME = "I2U1",
+	TECH = "R2U0",
+	-- Hero level the Ultimate Tome needs for ultimate level n.
+	LEVELS = {50, 55, 60},
+}
+
+do
+	local TOME = FourCC(Ultimates.TOME)
+	local TECH = FourCC(Ultimates.TECH)
+	local LEARN_EFFECT = "Abilities\\Spells\\Items\\AIam\\AIamTarget.mdl"
+	local levels = {}
+
+	-- The next ultimate level a tome gives, or nil and why: "profession", "none", "max" or "level" (plus the hero level needed).
+	function Ultimates.plan(profession, current, heroLevel)
+		if profession == nil or profession.tier < 2 then
+			return nil, "profession"
+		end
+		if profession.ult == nil then
+			return nil, "none"
+		end
+		local nextLevel = current + 1
+		if nextLevel > #Ultimates.LEVELS then
+			return nil, "max"
+		end
+		if heroLevel < Ultimates.LEVELS[nextLevel] then
+			return nil, "level", Ultimates.LEVELS[nextLevel]
+		end
+		return nextLevel
+	end
+
+	function Ultimates.message(reason, profession, value)
+		if reason == "profession" then
+			return "Only tier-2 profession heroes can use the Ultimate Tome."
+		elseif reason == "none" then
+			return "|cffffcc00" .. GetObjectName(profession.toId) .. "|r has no ultimate yet."
+		end
+		local name = "|cffffcc00" .. GetAbilityName(profession.ult.id) .. "|r"
+		if reason == "max" then
+			return name .. " is already at its highest level."
+		elseif reason == "level" then
+			return name .. " needs hero level " .. value .. " for the next Ultimate Tome."
+		elseif reason == "learned" then
+			return name .. " is now level " .. value .. "."
+		end
+		error("Ultimates.message: unknown reason " .. tostring(reason))
+	end
+
+	-- 0 = locked: the ability stays on the hero at level 1, dark until the tome is used.
+	function Ultimates.level(hero)
+		return levels[hero] or 0
+	end
+
+	function Ultimates.locked(hero)
+		local profession = Professions.of(GetUnitTypeId(hero))
+		return profession ~= nil and profession.ult ~= nil and Ultimates.level(hero) == 0
+	end
+
+	-- The lock is the player's tech requirement, so it follows the player's one hero.
+	local function syncTech(player, unlocked)
+		local have = GetPlayerTechCount(player, TECH, true)
+		if unlocked and have == 0 then
+			SetPlayerTechResearched(player, TECH, 1)
+		elseif not unlocked and have > 0 then
+			BlzDecPlayerTechResearched(player, TECH, have)
+		end
+	end
+
+	function Ultimates.set(hero, level)
+		local profession = Professions.of(GetUnitTypeId(hero))
+		if profession == nil or profession.ult == nil then
+			return
+		end
+		local id = profession.ult.id
+		if GetUnitAbilityLevel(hero, id) == 0 then
+			UnitAddAbility(hero, id)
+		end
+		SetUnitAbilityLevel(hero, id, math.max(level, 1))
+		levels[hero] = level
+		syncTech(GetOwningPlayer(hero), level > 0)
+	end
+
+	local function onUse(unit)
+		local item = GetManipulatedItem()
+		if GetItemTypeId(item) ~= TOME then
+			return
+		end
+		local player = GetOwningPlayer(unit)
+		local profession = Professions.of(GetUnitTypeId(unit))
+		local nextLevel, reason, need = Ultimates.plan(profession, Ultimates.level(unit), GetHeroLevel(unit))
+		if nextLevel == nil then
+			DisplayTimedTextToPlayer(player, 0, 0, 20.00, Ultimates.message(reason, profession, need))
+			return
+		end
+		RemoveItem(item)
+		Ultimates.set(unit, nextLevel)
+		DestroyEffect(AddSpecialEffectTarget(LEARN_EFFECT, unit, "origin"))
+		DisplayTimedTextToPlayer(player, 0, 0, 20.00, Ultimates.message("learned", profession, nextLevel))
+	end
+
+	function Ultimates.init()
+		Events.onUnit(EVENT_PLAYER_UNIT_USE_ITEM, onUse)
+		OnUnitDeindex(function()
+			levels[GetIndexedUnit()] = nil
 		end)
 	end
 end
@@ -13559,6 +13701,7 @@ do
 		{code = "A2S2", tier = 2, kind = "damage", shape = "burst", stat = "INT", flat = 200, k = 1.65},
 		{code = "A2S3", tier = 2, kind = "damage", shape = "nova", stat = "INT", flat = 130, k = 1.05},
 		{code = "A2D3", tier = 2, kind = "damage", shape = "charge", stat = "ARMOR", damage = "physical", flat = 160, k = 3.5},
+		{code = "A2D5", tier = 2, kind = "damage", shape = "slam", stat = "ARMOR", damage = "physical", flat = 120, k = 3.0},
 		{code = "A2D4", tier = 2, kind = "damage", shape = "retribution", stat = "STR", flat = {15, 17, 19, 21, 23}, k = {0.10, 0.12, 0.14, 0.16, 0.18}},
 		{code = "A2P1", tier = 2, kind = "heal", shape = "sanctuary", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.20, 0.22, 0.24, 0.26, 0.28}},
 		{code = "A2F1", tier = 2, kind = "damage", shape = "darkstrike", stat = "ATK", damage = "physical", flat = {145, 165, 180, 195, 215}, k = 0.95,
@@ -14554,6 +14697,12 @@ end
 Defender = {
 	WALL_RANGE = 400.00,
 	WALL_ATTACK = 0.75,
+	WALL_REDUCTION = {0.25, 0.30, 0.35},
+	WALL_SHARE = {0.20, 0.25, 0.30},
+	WALL_DURATION = {10.00, 12.00, 14.00},
+	SLAM_WEAKEN = {0.20, 0.22, 0.24, 0.26, 0.28},
+	SLAM_STUN = {1.00, 1.00, 1.25, 1.25, 1.50},
+	SLAM_WEAKEN_TIME = 6.00,
 	CHARGE_GAP = 90.00,
 	CHARGE_TIME = 0.30,
 	TAUNT_STEP = 1.00,
@@ -14563,17 +14712,17 @@ Defender = {
 }
 
 do
-	local SHIELD_WALL = FourCC("A2D2")
-	local STANCE = FourCC("B2D1")
 	local RETRIBUTION = FourCC("A2D4")
 	local ORDER_ATTACK = 851983
 	local CHARGE_EFFECT = "Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl"
-	local REDUCTION = {0.20, 0.25, 0.30, 0.35, 0.40}
-	local SHARE = {0.15, 0.20, 0.25, 0.30, 0.35}
+	local SLAM_EFFECT = "Abilities\\Spells\\Human\\Thunderclap\\ThunderclapTarget.mdl"
+	local SLAM_STUN = "A2D7"
+	local WEAKENED = "shield_slam"
 	local TAUNT = {3.0, 3.5, 4.0, 4.5, 5.0}
 	local BULWARK_HP = {0.06, 0.08, 0.10, 0.12, 0.14}
 	local redirecting = false
 	local lastProc = {}
+	local walls = {}
 
 	function Defender.wallSplit(amount, share)
 		local moved = amount * share
@@ -14588,8 +14737,22 @@ do
 		return math.floor((maxLife - ownDelta) * BULWARK_HP[level] + 0.5)
 	end
 
+	-- The wall is timed here; the buff is only the visual, so a dispel cannot end it early.
+	local function wallOf(unit)
+		local wall = unit ~= nil and walls[unit] or nil
+		if wall ~= nil and wall.ends > Clock.now() and UnitAlive(unit) then
+			return wall
+		end
+		return nil
+	end
+
 	local function inStance(unit)
-		return unit ~= nil and GetUnitAbilityLevel(unit, STANCE) > 0 and UnitAlive(unit)
+		return wallOf(unit) ~= nil
+	end
+
+	function Defender.wallLeft(unit)
+		local wall = wallOf(unit)
+		return wall ~= nil and wall.ends - Clock.now() or 0
 	end
 
 	local function isPlayerHero(unit)
@@ -14616,11 +14779,16 @@ do
 		if target == nil then
 			return
 		end
-		if inStance(target) then
-			event.amount = event.amount * (1.00 - REDUCTION[GetUnitAbilityLevel(target, SHIELD_WALL)])
+		local wall = wallOf(target)
+		if wall ~= nil then
+			event.amount = event.amount * (1.00 - Defender.WALL_REDUCTION[wall.level])
 		end
 		if event.isAttack and inStance(source) then
 			event.amount = event.amount * Defender.WALL_ATTACK
+		end
+		local weakened = source ~= nil and not redirecting and SkillMarks.get(source, WEAKENED) or nil
+		if weakened ~= nil then
+			event.amount = event.amount * (1.00 - weakened.data.weaken)
 		end
 		-- A shared hit is never shared again.
 		if redirecting or source == nil or event.amount <= 0 or not isPlayerHero(target) or not IsUnitEnemy(source, GetOwningPlayer(target)) then
@@ -14630,7 +14798,7 @@ do
 		if guard == nil then
 			return
 		end
-		local kept, moved = Defender.wallSplit(event.amount, SHARE[GetUnitAbilityLevel(guard, SHIELD_WALL)])
+		local kept, moved = Defender.wallSplit(event.amount, Defender.WALL_SHARE[walls[guard].level])
 		event.amount = kept
 		redirecting = true
 		SafeCall(Damage.deal, source, guard, moved, Damage.PHYSICAL)
@@ -14715,6 +14883,24 @@ do
 		end})
 	end
 
+	local function shieldWall(caster, _, level)
+		walls[caster] = {level = level, ends = Clock.now() + Defender.WALL_DURATION[level]}
+	end
+
+	local function shieldSlam(caster, target, level)
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		DestroyEffect(AddSpecialEffectTarget(SLAM_EFFECT, target, "origin"))
+		Damage.deal(caster, target, SkillScaling.amount(caster, SkillScaling.row("A2D5"), level), Damage.PHYSICAL)
+		if not UnitAlive(target) then
+			return
+		end
+		DummyCast.target(caster, SLAM_STUN, level, "creepthunderbolt", target)
+		local mark = SkillMarks.add(target, WEAKENED, {duration = Defender.SLAM_WEAKEN_TIME})
+		mark.data.weaken = Defender.SLAM_WEAKEN[level]
+	end
+
 	-- Bulwark: Had1 holds the flat armor; the STR part and the max HP share are tracked deltas.
 	function Defender.refreshBulwark(hero)
 		local level = GetUnitAbilityLevel(hero, FourCC("A2D1"))
@@ -14728,12 +14914,18 @@ do
 	end
 
 	Spells.register("A2D3", shieldCharge)
+	Spells.register("A2D5", shieldSlam)
+	Spells.register("A2D6", shieldWall)
 	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
 
 	function Defender.init()
+		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(unit)
+			walls[unit] = nil
+		end)
 		OnUnitDeindex(function()
 			lastProc[GetIndexedUnit()] = nil
+			walls[GetIndexedUnit()] = nil
 		end)
 	end
 end
@@ -18027,6 +18219,7 @@ do
 		id = true, plan = true, giver = true, name = true, tag = true, objective = true, icon = true, creep = true,
 		kill = true, count = true, visit = true, collect = true, perPlayer = true, repeatable = true,
 		level = true, minLevel = true, gold = true, exp = true, items = true, startText = true, endText = true, onComplete = true,
+		heroItem = true,
 	}
 	local COLLECT_KEYS = {item = true, count = true, from = true, chance = true}
 
@@ -18125,6 +18318,10 @@ do
 		end
 		if def.items ~= nil then
 			def.rewardItems = compileItems(def.items, name)
+		end
+		if def.heroItem ~= nil then
+			assert(isCode(def.heroItem), name .. ": heroItem " .. tostring(def.heroItem) .. " is not an item rawcode")
+			def.heroItemId = FourCC(def.heroItem)
 		end
 		def.giverDef = giver
 		def.state = QuestKit.IDLE
@@ -18327,6 +18524,11 @@ do
 				if h and inWindow(q, h) then
 					SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + q.gold)
 					AddHeroXP(h, q.exp, true)
+					if q.heroItemId ~= nil then
+						local it = CreateItem(q.heroItemId, GetUnitX(h), GetUnitY(h))
+						Items.bind(it, p)
+						UnitAddItem(h, it)
+					end
 				else
 					QuestMessageBJ(QuestPlayerForce(p), bj_QUESTMESSAGE_DISCOVERED, levelLine(q))
 					DisplayTextToForce(QuestPlayerForce(p), LEVEL_WRONG_REWARD)
@@ -18540,6 +18742,9 @@ do
 			end
 			for j = 1, #(q.rewardItems or {}) do
 				check(q.rewardItems[j])
+			end
+			if q.heroItemId ~= nil then
+				check({code = q.heroItem, typeId = q.heroItemId})
 			end
 		end
 		return unknown
@@ -18757,6 +18962,7 @@ QuestKit.define{
 	gold = 3000,
 	exp = 28000,
 	items = {{"I512", 10}, {"I514", 10}, {"I518", 10}},
+	heroItem = "I2U1",
 	startText = "|cffffcc00Warden Halvar|r: The sap comes from |cFF6B8E23Grif|r, an Eternity Tree that fell to the plague. Its roots grab anyone who stands close and drink them dry, so run when they reach for you. Cut the rot at its heart.",
 	endText = "|cffffcc00Warden Halvar|r: The Withered Heart is silent. Without Grif's sap the dead will weaken. Gravewatch owes you everything, heroes.",
 	onComplete = function()
@@ -22181,7 +22387,7 @@ do
 		"I041", "I042", "I043", "I2B1", "I2B2", "I500", "I501", "I502", "I503", "I504",
 		"I505", "I506", "I510", "I511", "I512", "I513", "I514", "I515", "I516", "I517",
 		"I518", "I520", "I521", "I522", "I530", "I531", "I532", "I540", "I541", "I542",
-		"I543", "I544", "I550", "I551", "I552",
+		"I543", "I544", "I550", "I551", "I552", "I2B3", "I2B4", "I2U1",
 	}
 	SaveLoad.ITEM_TYPES = ITEM_TYPES
 
@@ -22229,7 +22435,7 @@ do
 			#skills,
 		}
 		for i = 1, #skills do
-			values[#values + 1] = GetUnitAbilityLevel(hero, skills[i].id)
+			values[#values + 1] = Professions.levelOf(hero, skills[i])
 		end
 		for slot = 0, HERO_SLOTS - 1 do
 			local it = UnitItemInSlot(hero, slot)
@@ -22386,7 +22592,7 @@ do
 			end
 		end
 		for i = 1, #Professions.list do
-			measure(Professions.list[i].skills)
+			measure(Professions.list[i].saved)
 		end
 		for i = 1, #Professions.baseList do
 			measure(Professions.baseList[i].skills)
@@ -22593,7 +22799,7 @@ do
 		{boss = "grif", items = {
 			{"I543", 100}, {"I543", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100},
 			{"I512", 20}, {"I514", 20}, {"I518", 20}, {"I520", 10}, {"I521", 10}, {"I522", 8},
-			{"I029", 100}, {"I029", 100}, {"I029", 50},
+			{"I029", 100}, {"I029", 100}, {"I029", 50}, {"I2U1", 25},
 		}},
 	}
 
@@ -24684,6 +24890,8 @@ do
 		{item = "I038", tier = 5, skillTier = 1},
 		{item = "I2B1", tier = 2, skillTier = 2},
 		{item = "I2B2", tier = 3, skillTier = 2},
+		{item = "I2B3", tier = 4, skillTier = 2},
+		{item = "I2B4", tier = 5, skillTier = 2},
 	}
 
 	function SkillBooks.compile(rows)
@@ -25420,6 +25628,7 @@ function InitCustomTriggers()
 	InitTrig_Pick_MageElf()
 	InitTrig_Pick_Elf()
 	SafeCall(Professions.init)
+	SafeCall(Ultimates.init)
 	InitTrig_Respawn()
 	InitTrig_PetToggleShow()
 	InitTrig_PetTPNear()

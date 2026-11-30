@@ -24,6 +24,14 @@ Next:
 
 Owner comments on the doc tab "Ночь 30.11" carried into the map (2026-11-30, day): all four tier-2 skills granted at 1 on the swap, Tier-2 Book I at level 45 raises 1 → 2 and Book II at 50 raises 2 → 3; the Sorcerer quest counts Sowuh `n006` and Wild Owls `n003`; the "Alpha test completed" message is on the Grif quest `dw_grif`; Padshii/old Paladin abilities `A04*` and buffs `B01D`/`B01E` deleted. All 14 tier-2 mentors stand in one spot for the owner to place (his ask): a 5 x 3 grid from (-6688, 3552), step 650 (a mentor's range is 300, so closer would touch two; the first spot near the shaman town had trees, which `war3map.wpm` does not show), facing 270, in `war3mapUnits.doo` (owner-approved scripted patch of x, y and angle only, checked with `units_diff.py`) and in `src/generated/units.lua`. Autotests touched: `tier2_books_on_real_rows`, `tier2_mentors_placed_and_sell_books`, `tier2_quest_sorcerer_played`, `frozen_valley_quest_balar`, `dw_quest_grif_ends_alpha`, `profession_*`, `save_load_v2_tier2_rows`.
 
+Tier-2 revision 2, core (branch `tier2-ult-core`, 2026-11-30, agent): ultimates as a 5th skill per tier-2 row
+(`ult = "<code>"`, `heroes/ultimates.lua`), locked at the swap by a techtree requirement on `R2U0` and unlocked/raised by
+the Ultimate Tome `I2U1` at hero level 50 / 55 / 60 (sources: `dw_grif` reward to every paid hero, Grif 25 %), saved as the
+last skill level; Tier-2 Books III `I2B3` / IV `I2B4` (55 / 60); Defender is the pilot (Shield Wall is the ult `A2D6`, new
+Shield Slam `A2D5`). The other 13 rows get their ultimates from two follow-up agents ("How to add a tier-2 ultimate" in
+`systems/heroes.md`). Object changes: `tools/objops/tier2_ult_core_<w3a|w3h|w3q|w3t|w3u>.json` (`objedit apply` now also
+takes `delete-object`). The lock was checked in game by orders and by a screen capture of the command card (dark, then bright).
+
 Also open from 2026-11-30:
 - Owner will move The Deadly Way: creeps, town, rects, teleport and respawn coordinates follow his placement; `gg_rct_DeadlyWay`, the town rects and `autotest/tests/deadly_way_world.lua` assume the island today. Grif already stands at (-15195, 2916); its fight has not been run in game there (arena needs a flat walkable radius of about 1100, leash 1500).
 - The mentor `h2M1` faces 1 degree in `war3mapUnits.doo` and 57.3 in `src/generated/units.lua`: a World Editor read quirk, not an owner edit; the generator (next step 2) will take the doo value.

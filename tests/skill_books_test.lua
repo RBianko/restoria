@@ -80,6 +80,8 @@ assert(SkillBooks.tierOf(FourCC("I037")) == 4 and SkillBooks.tierOf(FourCC("I038
 assert(SkillBooks.tierOf(FourCC("I001")) == nil, "a profession book is no skill book")
 assert(SkillBooks.bookOf(FourCC("I2B1")).tier == 2 and SkillBooks.bookOf(FourCC("I2B1")).skillTier == 2, "tier-2 Book I raises 1 -> 2")
 assert(SkillBooks.bookOf(FourCC("I2B2")).tier == 3 and SkillBooks.bookOf(FourCC("I2B2")).skillTier == 2, "tier-2 Book II raises 2 -> 3")
+assert(SkillBooks.bookOf(FourCC("I2B3")).tier == 4 and SkillBooks.bookOf(FourCC("I2B3")).skillTier == 2, "tier-2 Book III raises 3 -> 4")
+assert(SkillBooks.bookOf(FourCC("I2B4")).tier == 5 and SkillBooks.bookOf(FourCC("I2B4")).skillTier == 2, "tier-2 Book IV raises 4 -> 5")
 
 assert(codes(SkillBooks.candidates(warlock, 2, levels({A01I = 1, A01J = 2, A01K = 1}), maxOf)) == "A01I,A01K", "tier 2: level 1 skills in row order")
 assert(codes(SkillBooks.candidates(warlock, 3, levels({A01I = 1, A01J = 2, A01K = 1}), maxOf)) == "A01J", "tier 3: level 2 skills")

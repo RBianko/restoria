@@ -330,7 +330,9 @@ do
 			if row.boss == "grif" then
 				rows = rows + 1
 				AT_Check(row.live and row.def == def, "Grif loot row is not bound to the boss")
-				AT_Equal(#row.entries, 16, "Grif loot entries")
+				AT_Equal(#row.entries, 17, "Grif loot entries")
+				local tome = row.entries[17]
+				AT_Check(tome.code == Ultimates.TOME and tome.chance == 25, "Grif drops an Ultimate Tome at 25 %")
 			end
 		end
 		AT_Equal(rows, 1, "Grif loot rows")
@@ -469,6 +471,10 @@ do
 			local mark = #AT_Messages
 			turnIn("dw_halvar", h, q, 3000, QuestKit.COMPLETED)
 			AT_Check(AT_MessagesSince(mark, "Alpha test completed") ~= nil, "alpha message after the Grif turn-in")
+			local tome = held(h, Ultimates.TOME)
+			AT_Check(tome ~= nil, "no Ultimate Tome for the completing hero")
+			AT_Equal(Items.ownerOf(tome), P, "the tome is bound to its player")
+			RemoveItem(tome)
 		end)
 		reset("dw_bones", "dw_choir", "dw_grif", "dw_skeletons")
 	end)

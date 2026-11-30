@@ -43,7 +43,7 @@ local buffs = readOps("deadly_way_items_w3h.json")
 check(#itemOrder == 30, "30 new items, got " .. #itemOrder)
 
 local function field(o, f, level) return o.fields[f .. ":" .. (level or 0)] end
-local EXISTING = {I01K = true, I01I = true, I01J = true, I029 = true}
+local EXISTING = {I01K = true, I01I = true, I01J = true, I029 = true, I2U1 = true}
 local function isItem(code) return items[code] ~= nil or EXISTING[code] end
 
 local statRows = {}
@@ -78,7 +78,11 @@ check(at == 135, "I2B2 keeps save number 135")
 for i, code in ipairs(itemOrder) do
 	check(saved[at + i] == code, "save number " .. (at + i) .. " is " .. tostring(saved[at + i]) .. ", expected " .. code)
 end
-check(#saved == at + #itemOrder, "nothing else appended")
+local later = {"I2B3", "I2B4", "I2U1"}
+for i, code in ipairs(later) do
+	check(saved[at + #itemOrder + i] == code, "tier-2 books III, IV and the Ultimate Tome after the zone items: " .. tostring(saved[at + #itemOrder + i]))
+end
+check(#saved == at + #itemOrder + #later, "nothing else appended")
 
 -- Drops: the zone's creeps and Grif.
 local zoneRows = {}

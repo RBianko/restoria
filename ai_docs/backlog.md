@@ -18,8 +18,8 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - Tier-2 slice (2026-11-30: Rider, Sorcerer, Prophet, Defender live; `systems/heroes.md` "Tier-2 professions"), open:
   - Needs eyes on screen: the four mentor spots (chosen from the pathing map and doodad list, walkability checked by
     `tier2_mentors_placed_and_sell_books`; the owner may move them), the Sanctuary ground effect
-    (`NightElf\Tranquility\Tranquility.mdl`), the Crushing Blow / Shield Charge / Flamestrike effects, Shield Wall without
-    the Immolation flames (buff `B2D1` art cleared), the Trample / Elemental Burst stock art with 0.01 s stun.
+    (`NightElf\Tranquility\Tranquility.mdl`), the Crushing Blow / Shield Charge / Flamestrike effects, ~~Shield Wall
+    without the Immolation flames~~ (the toggle is gone, revision 2), the Trample / Elemental Burst stock art with 0.01 s stun.
   - Frost Nova uses the stock frost slow (gameplay constants), not the design's 40 % for 3 s.
   - Resurrection ignores the boss "hero died" logic; a boss fight that counts living heroes sees the revived one again
     at once.
@@ -32,6 +32,15 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     the old path had already gone wrong for them).
   - `A04E`, `A04A`, `A048`, `A04B` (old `H00M` hero abilities) and `A000,A005,A002,A003,A006` on `H00N` were only
     removed from the hero lists; the ability objects stay (some are used elsewhere).
+- Tier-2 revision 2 core (branch `tier2-ult-core`, 2026-11-30), open:
+  - Needs eyes on screen: the stock "Requires: Ultimate Tome (level 50)" tooltip line (the dark button itself was seen on
+    a screen capture), the Ultimate Tome's `tomeRed` model and icon, the Thunderclap hit art of Shield Slam, the Shield
+    Wall buff `B2D2` (a `Bbsk` copy with no art; check no red berserk glow).
+  - ~~Bulwark `A2D1` showed the green missing-icon square (`PASBTNDefend.blp` does not exist)~~ (field removed, the stock
+    Devotion Aura passive icon shows).
+  - The other 13 tier-2 rows have no ultimate yet (follow-up agents, `design/tier2_skills.md` 0.2).
+  - The unlock tech `R2U0` is per player: a player holding two tier-2 heroes at once would share one lock state (not
+    possible in normal play).
 - Tier-2 batch A (2026-11-30, branch `tier2-batch-a`: Fallen, Paladin, Overlord, Warcrafter, The Seer), open:
   - ~~Nothing of it has run in game~~ (merged; every `tier2_skills_a` test, the generated `profession_*` tests of the five
     rows, `tier2_books_on_real_rows`, `tier2_mentors_placed_and_sell_books` and the save tests pass in game 2026-11-30 after
