@@ -24,7 +24,7 @@ Frozen Valley (former Ice Hills) is the 35-45 zone, so its bosses sit above Cosp
 | Balar | `nfov` | 45 | 6500 | 180 (170 + 2d9) | 22 |
 
 ## [x] 1. Cospar "Bandits Lord" (Bandit Camps)
-- Keeps its Shockwave, Command Aura, Inner Fire.
+- Keeps its Shockwave, Command Aura, Inner Fire (Shockwave scripted with a 2 s line telegraph since 2026-11-30, `design/boss_mechanics.md`).
 - Phase at 50 % life: calls 1 Bandit (`n00J`) and 1 Burgal (`n00K`) next to it; adds are fight-owned (removed on reset).
 - Done: `src/bosses/cospar.lua`, home `gg_rct_CosparHome`, tests `cospar_phase_adds`, `cospar_reset_clears_adds`, `cospar_respawn_timer`.
 - Redesign 2026-11-30 (branch `boss-mechanics`, `design/boss_mechanics.md`, autotests pass in game 2026-11-30, visuals not reviewed): the 50 % adds are gone; Powder Charges (signature: defuse, or drag Cospar in for a daze and +25 % damage taken) and two Ambush waves of 2 `nass` crossbowmen at 60 % and 30 % (aimed bolts, flinch by damage). Tests `cospar_charges_volley`, `cospar_charge_defuse`, `cospar_charge_dazes_boss`, `cospar_ambush_phases`, `cospar_reset_clears_all`, `cospar_respawn_timer`.
