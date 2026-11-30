@@ -100,12 +100,16 @@ do
 		withHero(case.base, case.level, function(old)
 			AddHeroXP(old, 37, false)
 			local book = profession.book ~= nil and give(old, profession.book) or nil
+			local bookSlot = book == nil and give(old, "I2B1") or nil
 			local helmet = give(old, "I027")
 			local filler = give(old, "I00B")
 			local blade = give(old, "I028")
 			local potion = give(old, "I017", 2)
 			local branch = give(old, "I00H")
 			RemoveItem(filler)
+			if bookSlot ~= nil then
+				RemoveItem(bookSlot)
+			end
 			Items.bind(branch, P)
 			local slots = {[1] = helmet, [3] = blade, [4] = potion, [5] = branch}
 			for slot = 1, 5 do

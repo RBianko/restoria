@@ -219,6 +219,27 @@ compiled together with `PROFESSIONS`). Row shape, example:
   `tier2_swap_fixture`, `tier2_book_learn_fixture`, `tier2_level_notice_and_mentor_guide_fixture`
   (`autotest/tests/tier2.lua`) prove the flow on stand-in rows (real H00M/H00P and tier-1 abilities).
 
+### Tier-2 professions (live rows, 2026-11-30)
+Mentors are `hfoo` copies of the parent's tier-1 mentor with the tier-2 hero's model, owned by Neutral Passive, with
+`Apit`/`Aneu` and `usei = I2B1,I2B2` (both tier-2 books, Book II only until the 45+ town). Placed by the agent (the owner
+may move them; code finds them by type): in `war3mapUnits.doo` and in `src/generated/units.lua` (`CreateNeutralPassive`;
+the Lua map creates preplaced units from the script, not from the .doo). No row has a book; `questDone` is the default
+(no personal quest yet). Ability ids `A2<profession letter><n>`, buffs `B2..`, mentors `h2M<n>` (own id range, so other
+branches' new `A0xx` objects cannot collide).
+
+| id | From | To | Mentor (x, y) | Skills (save order) | Granted on the swap | K / U |
+|---|---|---|---|---|---|---|
+| rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-1690, 735) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave | A013, A2R1 | K A013 |
+
+Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
+- **Rider** (`heroes/spells/rider.lua`, `Rider`): A2R1 Momentum (passive icon, `AEev` 0 %): each attack on an enemy adds a
+  stack (max 5, lost 3 s after the last attack); the attack that finds 5 stacks is the Crushing Blow: a scripted
+  physical hit of `40 + 0.4 x STR` / `45 + 0.45 x STR` (spell power applies) on the target and, with Cleave learned,
+  `bonus x nca1` on every other enemy within the cleave radius of the target (stock cleave ignores `BlzSetEventDamage`);
+  the stacks reset. A2R2 Trample (`AOws`, stock damage and terrain deformation 0, stun 0.01 s): enemies within 300 take
+  `95 + 0.8 x STR` / `105 + 0.85 x STR` physical, x (1 + 0.1 per Momentum stack, all spent) and lose 4 / 5 armor for 6 s
+  (`UnitDeltas.timed`). A2R3 Cleave (`ANca`, object data only): 25 / 30 % within 200. CD 10 / mana 50, 55.
+
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.
 

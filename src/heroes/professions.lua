@@ -23,7 +23,10 @@ do
 	}
 
 	-- Same append-only rules; a skill also in the parent row is kept with its level, only granted ones come with the swap.
-	local TIER2_PROFESSIONS = {}
+	local TIER2_PROFESSIONS = {
+		{id = "rider", tier = 2, from = {"H00B"}, to = "H00N", mentor = "h2M1", minLevel = 40,
+			skills = {"A013", "A2R1", "A2R2", "A2R3"}, granted = {"A013", "A2R1"}},
+	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
 	-- An upgraded skill starts at UPGRADE_LEVEL when its parent was at UPGRADE_FROM or more, else at 1.

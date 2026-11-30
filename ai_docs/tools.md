@@ -54,7 +54,7 @@ custom:A01K<-ACdc aret lvl=0 data=0 set=0: (absent) -> string='Learn Deception o
 (preview; pass --write to save)
 ```
 
-New objects (since 2026-11-30, tier-2 slice): `new` + `set`/`apply` build them without wc3-forge, so no type guessing and no `repair`; data pointers of ability data fields are the digit of the field id (`Eim2` data 2), as on existing objects. wc3-forge is then only needed to place units: `map_open map/` again first (it keeps object data in memory and would write its stale copy back), snapshot the object files, `units_create`, `map_save`, and check that only `war3mapUnits.doo` changed.
+New objects (since 2026-11-30, tier-2 slice): `new` + `set`/`apply` build them without wc3-forge, so no type guessing and no `repair`; data pointers of ability data fields are the digit of the field id (`Eim2` data 2), as on existing objects. wc3-forge is then only needed to place units: `map_open map/` again first (it keeps object data in memory and would write its stale copy back), snapshot the object files, `units_create`, `map_save`, and check that only `war3mapUnits.doo` changed. The Lua map script creates preplaced units itself (`src/generated/units.lua`, `CreateAllUnits`), so a unit placed only in the .doo does not exist in game: add the same `CreateUnit` line to the matching player function there (facing in degrees).
 
 Not supported: changing an entry's type or data pointer in place, and field-name/metadata lookups (fields are raw 4-letter ids such as `aret`, `atp1`, `Udc1`). Tests: `tests/objedit_test.py` (run by `python3 tools/test.py`, or alone with `python -I tests/objedit_test.py`); `tests/fixtures/forge_base.w3a` + `forge_save2.w3a` are a real wc3-forge save (two tooltip edits) and its base.
 

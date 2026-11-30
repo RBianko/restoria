@@ -150,6 +150,9 @@ do
 	AT_Test("save_load_v2_tier1_rows", function()
 		for i = 1, #Professions.list do
 			local profession = Professions.list[i]
+			if profession.tier > 1 then
+				break
+			end
 			local hero = newPlayerHero(profession.code, profession.minLevel)
 			local codes, expected = {}, {}
 			for j = 1, #profession.skills do
@@ -160,6 +163,31 @@ do
 			local loaded = load(save())
 			AT_Equal(GetUnitTypeId(loaded), profession.toId, profession.id .. " hero type")
 			AT_Equal(levelsOf(loaded, codes), table.concat(expected), profession.id .. " skill levels")
+		end
+	end)
+
+	AT_Test("save_load_v2_tier2_rows", function()
+		for i = 1, #Professions.list do
+			local profession = Professions.list[i]
+			if profession.tier == 2 then
+				local hero = newPlayerHero(profession.code, 45)
+				local codes, expected = {}, {}
+				for j = 1, #profession.skills do
+					codes[j] = profession.skills[j].code
+					expected[j] = profession.skills[j].granted and 1 or 0
+				end
+				local book = profession.skills[#profession.skills]
+				if not book.granted then
+					UnitAddAbility(hero, book.id)
+					expected[#expected] = 1
+				end
+				AT_Equal(levelsOf(hero, codes), table.concat(expected), profession.id .. " setup")
+				local code = save()
+				AT_Equal(SaveCodec.decode(code, GetPlayerName(P))[6], #codes, profession.id .. " skill count")
+				local loaded = load(code)
+				AT_Equal(GetUnitTypeId(loaded), profession.toId, profession.id .. " hero type")
+				AT_Equal(levelsOf(loaded, codes), table.concat(expected), profession.id .. " skill levels with an unread one at 0")
+			end
 		end
 	end)
 

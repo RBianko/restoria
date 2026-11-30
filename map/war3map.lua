@@ -10771,6 +10771,10 @@ function CreateNeutralPassive()
 	u = CreateUnit(p, FourCC("nvdg"), 11923.9, 21339.5, 247.838)
 	u = CreateUnit(p, FourCC("uswb"), 12529.0, 21512.1, 270.331)
 	SetUnitState(u, UNIT_STATE_MANA, 0)
+	u = CreateUnit(p, FourCC("h2M1"), -1690.0, 735.0, 57.296)
+	u = CreateUnit(p, FourCC("h2M2"), -745.0, 5580.0, 240.642)
+	u = CreateUnit(p, FourCC("h2M3"), -2590.0, 1560.0, 0.000)
+	u = CreateUnit(p, FourCC("h2M4"), -1170.0, 2115.0, 269.290)
 end
 
 function CreatePlayerBuildings()
@@ -11739,7 +11743,10 @@ do
 	}
 
 	-- Same append-only rules; a skill also in the parent row is kept with its level, only granted ones come with the swap.
-	local TIER2_PROFESSIONS = {}
+	local TIER2_PROFESSIONS = {
+		{id = "rider", tier = 2, from = {"H00B"}, to = "H00N", mentor = "h2M1", minLevel = 40,
+			skills = {"A013", "A2R1", "A2R2", "A2R3"}, granted = {"A013", "A2R1"}},
+	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
 	-- An upgraded skill starts at UPGRADE_LEVEL when its parent was at UPGRADE_FROM or more, else at 1.
@@ -12734,6 +12741,10 @@ do
 		{code = "A01O", kind = "heal", shape = "chain", stat = "INT", flat = {85, 125, 160, 190, 225}, k = {1.95, 2.15, 2.30, 2.40, 2.45}, targets = 3, growth = 1.2},
 		{code = "A00R", kind = "heal", shape = "hot", stat = "INT", flat = {90, 120, 155, 190, 225}, k = {1.90, 2.15, 2.30, 2.40, 2.45}, duration = 7, ticks = 7},
 		{code = "A01R", kind = "heal", shape = "hot", stat = "INT", flat = {65, 95, 125, 155, 180}, k = {1.45, 1.65, 1.75, 1.85, 1.95}, duration = 10, ticks = 10},
+		-- Tier 2: levels 1-2 as designed, 3-5 by the tier-2 curve (a list where level 2 is off the curve).
+		{code = "A2R1", tier = 2, kind = "damage", shape = "momentum", stat = "STR", damage = "physical", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}},
+		{code = "A2R2", tier = 2, kind = "damage", shape = "trample", stat = "STR", damage = "physical", flat = 95, k = 0.80,
+			armor = {-4, -5, -6, -7, -8}, shred = 6, perStack = 0.10},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
@@ -13208,6 +13219,118 @@ do
 	end
 	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)
 	Damage.onAfter(onDamage)
+end
+Rider = {
+	MAX_STACKS = 5,
+	WINDOW = 3.00,
+}
+
+do
+	local MOMENTUM = FourCC("A2R1")
+	local CLEAVE = FourCC("A2R3")
+	local cleaveFactor = nil
+	local CRUSH_EFFECT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local states = {}
+
+	-- The attack that finds the stacks full is the Crushing Blow; it resets them instead of adding one.
+	function Rider.step(state, now)
+		if state.at == nil or now - state.at > Rider.WINDOW then
+			state.stacks = 0
+		end
+		state.at = now
+		if state.stacks >= Rider.MAX_STACKS then
+			state.stacks = 0
+			return true
+		end
+		state.stacks = state.stacks + 1
+		return false
+	end
+
+	function Rider.take(state, now)
+		local stacks = 0
+		if state.at ~= nil and now - state.at <= Rider.WINDOW then
+			stacks = state.stacks
+		end
+		state.stacks = 0
+		return stacks
+	end
+
+	function Rider.trampleMultiplier(stacks, perStack)
+		return 1.00 + perStack * stacks
+	end
+
+	local function stateOf(unit)
+		local state = states[unit]
+		if state == nil then
+			state = {stacks = 0}
+			states[unit] = state
+		end
+		return state
+	end
+
+	function Rider.stacks(unit)
+		local state = states[unit]
+		if state == nil or state.at == nil or Clock.now() - state.at > Rider.WINDOW then
+			return 0
+		end
+		return state.stacks
+	end
+
+	-- Stock cleave splashes the original hit only, so the bonus reaches the cleave targets by script.
+	local function crush(rider, target, level)
+		local row = SkillScaling.row("A2R1")
+		local bonus = SkillScaling.amount(rider, row, level)
+		DestroyEffect(AddSpecialEffectTarget(CRUSH_EFFECT, target, "origin"))
+		Damage.deal(rider, target, bonus, Damage.PHYSICAL)
+		local cleave = GetUnitAbilityLevel(rider, CLEAVE)
+		if cleave == 0 then
+			return
+		end
+		local ability = BlzGetUnitAbility(rider, CLEAVE)
+		local factor = BlzGetAbilityRealLevelField(ability, cleaveFactor, cleave - 1)
+		local radius = BlzGetAbilityRealLevelField(ability, ABILITY_RLF_AREA_OF_EFFECT, cleave - 1)
+		local list = Targets.near(GetUnitX(target), GetUnitY(target), radius, Targets.enemiesOf(rider))
+		for i = 1, #list do
+			if list[i].unit ~= target then
+				Damage.deal(rider, list[i].unit, bonus * factor, Damage.PHYSICAL)
+			end
+		end
+	end
+
+	local function onDamage(event)
+		if not event.isAttack or event.source == nil then
+			return
+		end
+		local level = GetUnitAbilityLevel(event.source, MOMENTUM)
+		if level == 0 or not IsUnitEnemy(event.target, GetOwningPlayer(event.source)) then
+			return
+		end
+		if Rider.step(stateOf(event.source), Clock.now()) then
+			crush(event.source, event.target, level)
+		end
+	end
+
+	local function trample(caster, _, level)
+		local row = SkillScaling.row("A2R2")
+		local stacks = Rider.take(stateOf(caster), Clock.now())
+		local amount = SkillScaling.amount(caster, row, level) * Rider.trampleMultiplier(stacks, row.perStack)
+		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		local list = Targets.near(GetUnitX(caster), GetUnitY(caster), radius, Targets.enemiesOf(caster))
+		for i = 1, #list do
+			Damage.deal(caster, list[i].unit, amount, Damage.PHYSICAL)
+			UnitDeltas.timed(list[i].unit, "armor", row.armor[level], row.shred)
+		end
+	end
+
+	Spells.register("A2R2", trample)
+	Damage.onAfter(onDamage)
+
+	function Rider.init()
+		cleaveFactor = ConvertAbilityRealLevelField(FourCC("nca1"))
+		OnUnitDeindex(function()
+			states[GetIndexedUnit()] = nil
+		end)
+	end
 end
 do
 	local playerForces = {}
@@ -20728,6 +20851,7 @@ function InitCustomTriggers()
 	Items.init()
 	UniqueItems.init()
 	SafeCall(HeroPassives.init)
+	SafeCall(Rider.init)
 	SafeCall(Craft.init)
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()

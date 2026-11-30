@@ -135,7 +135,7 @@ do
 
 	-- Every scripted skill: one cast at level 3 deals or heals the formula amount, and nothing else lands (no stock double-dip).
 	for _, row in ipairs(SkillScaling.ROWS) do
-		if row.kind == "damage" and row.shape ~= "backstab" then
+		if row.tier == nil and row.kind == "damage" and row.shape ~= "backstab" then
 			AT_Test("balance_skill_" .. row.code, function()
 				withHero(HERO_OF[row.code], function(hero)
 					learn(hero, row.code, LEVEL)
@@ -159,7 +159,7 @@ do
 					RemoveUnit(enemy)
 				end)
 			end)
-		elseif row.kind == "heal" then
+		elseif row.tier == nil and row.kind == "heal" then
 			AT_Test("balance_skill_" .. row.code, function()
 				withHero(HERO_OF[row.code], function(hero)
 					learn(hero, row.code, LEVEL)
@@ -462,7 +462,7 @@ do
 			A00W = {"Nab4"}, A009 = {"Htb1"}, A01D = {"Wrs1"}, A01F = {"Eer1"}, A01N = {"Efk1"}, A01C = {"Efk1"}, A05T = {"Owk3"},
 			A016 = {"Hhb1"}, A01O = {"Ocl1"}, A00R = {"Inf1", "Inf4"}, A01R = {"Inf4"}, A00T = {"Ocl1"}}
 		for _, row in ipairs(SkillScaling.ROWS) do
-			for level = 1, 5 do
+			for level = 1, (cooldowns[row.code] and 5 or 0) do
 				AT_Check(near(at(row.code, "acdn", level), cooldowns[row.code], 0.01), row.code .. " cooldown at " .. level .. ": " .. at(row.code, "acdn", level))
 				for _, field in ipairs(zeroed[row.code]) do
 					AT_Check(near(at(row.code, field, level), 0, 0.01), row.code .. " stock " .. field .. " at " .. level .. ": " .. at(row.code, field, level))

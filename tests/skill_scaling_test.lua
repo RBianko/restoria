@@ -19,7 +19,11 @@ local function check(condition, message)
 	end
 end
 
-check(#SkillScaling.ROWS == 18, "18 scripted damage and heal skills")
+local tier1Rows = 0
+for _, row in ipairs(SkillScaling.ROWS) do
+	if row.tier == nil then tier1Rows = tier1Rows + 1 end
+end
+check(tier1Rows == 18, "18 scripted tier-1 damage and heal skills")
 local A00T = SkillScaling.row("A00T")
 check(near(SkillScaling.compute(A00T, 1, 47, 0), 55 + 1.15 * 47), "A00T level 1: 55 + 1.15 x INT")
 check(near(SkillScaling.compute(A00T, 5, 93, 0), 135 + 1.5 * 93), "A00T level 5: 135 + 1.5 x INT")
@@ -55,7 +59,7 @@ local noPower = {A009 = true, A01H = true, A00W = true, A01F = true, A01N = true
 -- Caster and Archer damage rows are the proposal x 1.5, the Mage's two x 2.2 (2026-11-30 bench), rounded to 5 and 0.05.
 local retuned = {A01J = 1.5, A01K = 1.5, A01I = 1.5, A00T = 1.5, A01H = 1.5, A00W = 1.5, A01M = 2.2, A01G = 2.2, A01F = 1.5, A01N = 1.5, A01C = 1.5, A05T = 1.5}
 for _, row in ipairs(SkillScaling.ROWS) do
-	for i, level in ipairs({1, 3, 5}) do
+	for i, level in ipairs(row.tier == nil and {1, 3, 5} or {}) do
 		local power = noPower[row.code] and 0 or powers[i]
 		local value = SkillScaling.compute(row, level, stats[row.code][i], power)
 		if row.kind == "heal" then
@@ -66,6 +70,23 @@ for _, row in ipairs(SkillScaling.ROWS) do
 		check(math.abs(value - target) <= tolerance, row.code .. " level " .. level .. ": " .. value .. " vs target " .. target)
 	end
 end
+
+-- Tier-2 rows: levels 1 and 2 exactly as the design tables, levels 3-5 never below the level before.
+local TIER2 = {
+	A2R1 = {40, 45, 0.40, 0.45}, A2R2 = {95, 105, 0.80, 0.85},
+}
+for _, row in ipairs(SkillScaling.ROWS) do
+	if row.tier == 2 then
+		local d = TIER2[row.code]
+		check(d ~= nil, row.code .. " has no design numbers in this test")
+		check(row.flat[1] == d[1] and row.flat[2] == d[2] and near(row.k[1], d[3]) and near(row.k[2], d[4]),
+			row.code .. " L1/L2: " .. row.flat[1] .. "+" .. row.k[1] .. ", " .. row.flat[2] .. "+" .. row.k[2])
+		for n = 3, 5 do
+			check(row.flat[n] >= row.flat[n - 1] and row.k[n] >= row.k[n - 1] - 1e-9, row.code .. " level " .. n .. " grows")
+		end
+	end
+end
+check(table.concat(SkillScaling.row("A2R2").armor, ",") == "-4,-5,-6,-7,-8", "Trample armor shred")
 
 local shares = SkillScaling.chainShares(364, 3, 1.2)
 check(near(shares[1], 100) and near(shares[2], 120) and near(shares[3], 144), "chain shares grow 20 % per target and sum to the total")

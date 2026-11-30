@@ -95,7 +95,26 @@ Items = {refresh = function(u) note("refresh " .. u.code) end}
 dofile(root .. "/src/heroes/professions.lua")
 
 local list = Professions.list
-assert(#list == 11, "eleven professions")
+local TIER2 = {
+	{id = "rider", from = "H00B", to = "H00N", mentor = "h2M1", skills = "A013,A2R1,A2R2,A2R3", granted = "A013,A2R1", kept = "A013"},
+}
+assert(#list == 11 + #TIER2, "eleven tier-1 professions plus the live tier-2 rows")
+for i = 1, #TIER2 do
+	local p, w = list[11 + i], TIER2[i]
+	local skills, granted, kept, upgrades = {}, {}, {}, {}
+	for j = 1, #p.skills do
+		local s = p.skills[j]
+		skills[j] = s.code
+		if s.granted then granted[#granted + 1] = s.code end
+		if s.kept then kept[#kept + 1] = s.code end
+		if s.parent then upgrades[#upgrades + 1] = s.code .. "<" .. s.parent end
+		assert(s.kept or s.tier == 2, w.id .. ": new skill " .. s.code .. " is tier 2")
+	end
+	assert(p.id == w.id and p.tier == 2 and p.from[1] == w.from and p.code == w.to and p.mentor == w.mentor and p.minLevel == 40 and p.book == nil, "tier-2 row " .. w.id)
+	assert(table.concat(skills, ",") == w.skills and table.concat(granted, ",") == w.granted, w.id .. " skills and granted")
+	assert(table.concat(kept, ",") == (w.kept or "") and table.concat(upgrades, ",") == (w.upgrade or ""), w.id .. " kept/upgrade: " .. table.concat(kept, ",") .. " / " .. table.concat(upgrades, ","))
+	assert(Professions.nextOf(FourCC(w.from))[1] == p, w.id .. " is the next tier of " .. w.from)
+end
 local berserk, shaman, warlock, enchantress = list[1], list[2], list[3], list[4]
 assert(berserk.id == "berserk" and warlock.code == "H00J" and enchantress.book == "I00Z", "rows in table order")
 local wired = {
@@ -278,7 +297,7 @@ assert(rejectionsOf(berserkCases) == "wrong base:H00K@20[I001]->base/berserk low
 assert(berserkCases.skills.base == "H004" and berserkCases.skills.level == 10, "skills case at the min level")
 for i = 1, #list do
 	local cases = ProfessionCases.build(list[i], list, Professions.baseList)
-	assert(#cases.rejections == 3, list[i].id .. ": three rejection cases")
+	assert(#cases.rejections == (list[i].book ~= nil and 3 or 2), list[i].id .. ": rejection cases (no book case for a bookless row)")
 	assert(cases.skills.level == list[i].minLevel, list[i].id .. ": skills case")
 end
 local knightCases = ProfessionCases.build(knight, list, Professions.baseList)

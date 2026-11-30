@@ -1162,6 +1162,10 @@ function CreateNeutralPassive()
 	u = CreateUnit(p, FourCC("nvdg"), 11923.9, 21339.5, 247.838)
 	u = CreateUnit(p, FourCC("uswb"), 12529.0, 21512.1, 270.331)
 	SetUnitState(u, UNIT_STATE_MANA, 0)
+	u = CreateUnit(p, FourCC("h2M1"), -1690.0, 735.0, 57.296)
+	u = CreateUnit(p, FourCC("h2M2"), -745.0, 5580.0, 240.642)
+	u = CreateUnit(p, FourCC("h2M3"), -2590.0, 1560.0, 0.000)
+	u = CreateUnit(p, FourCC("h2M4"), -1170.0, 2115.0, 269.290)
 end
 
 function CreatePlayerBuildings()
