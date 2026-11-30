@@ -385,6 +385,155 @@ do
 		RemoveUnit(enemyCaster)
 	end)
 
+	local PASSIVE = Player(PLAYER_NEUTRAL_PASSIVE)
+	local probe = nil
+
+	Damage.onAfter(function(event)
+		if probe and event.target == probe.target then
+			probe.seen[#probe.seen + 1] = event.amount
+		end
+	end)
+
+	-- Boss mechanics probes log what they see and never fail: the verification pass reads them and sets BossFx.USE_IMAGES / Boss.LANDED.
+	local function probeFact(name, fn)
+		local ok, err = pcall(fn)
+		if not ok then
+			fact(name .. " probe error", err)
+		end
+	end
+
+	local function quietSpot()
+		return GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098)
+	end
+
+	AT_Test("fact_image_circle", function()
+		probeFact("image circle", function()
+			local x, y = spot()
+			PanCameraToTimed(x, y, 0.00)
+			local img = CreateImage(BossFx.IMAGE, 600.00, 600.00, 0.00, x - 300.00, y - 300.00, 0.00, 0.00, 0.00, 0.00, 2)
+			fact("CreateImage SpellAreaOfEffect type 2 handle id", img and GetHandleId(img) or "nil")
+			SetImageRenderAlways(img, true)
+			SetImageConstantHeight(img, false, 0.00)
+			SetImageColor(img, 255, 50, 50, 255)
+			ShowImage(img, true)
+			AT_Wait(2.00)
+			ShowImage(img, false)
+			DestroyImage(img)
+			fact("image circle (red, radius 300) was shown for 2 s at", string.format("%.0f, %.0f; check it on screen", x, y))
+		end)
+	end)
+
+	AT_Test("fact_pause_ex_nesting", function()
+		probeFact("BlzPauseUnitEx", function()
+			local x, y = spot()
+			local u = CreateUnit(PASSIVE, FourCC("hfoo"), x, y, 0.00)
+			local function moves()
+				SetUnitPosition(u, x, y)
+				IssuePointOrder(u, "move", x + 400.00, y)
+				AT_Wait(1.00)
+				local dx, dy = GetUnitX(u) - x, GetUnitY(u) - y
+				IssueImmediateOrder(u, "stop")
+				return math.sqrt(dx * dx + dy * dy) > 50.00
+			end
+			BlzPauseUnitEx(u, true)
+			BlzPauseUnitEx(u, true)
+			BlzPauseUnitEx(u, false)
+			fact("BlzPauseUnitEx true,true,false: IsUnitPaused / moves", tostring(IsUnitPaused(u)) .. " / " .. tostring(moves()))
+			BlzPauseUnitEx(u, false)
+			fact("then false again: IsUnitPaused / moves", tostring(IsUnitPaused(u)) .. " / " .. tostring(moves()))
+			BlzPauseUnitEx(u, true)
+			PauseUnit(u, false)
+			fact("BlzPauseUnitEx true then PauseUnit false: IsUnitPaused / moves", tostring(IsUnitPaused(u)) .. " / " .. tostring(moves()))
+			BlzPauseUnitEx(u, false)
+			RemoveUnit(u)
+		end)
+	end)
+
+	AT_Test("fact_move_lightning", function()
+		probeFact("lightning", function()
+			local x, y = spot()
+			local u = CreateUnit(PASSIVE, FourCC("hfoo"), x, y, 0.00)
+			local bolt = AddLightningEx("SPLK", true, x, y, 60.00, x + 300.00, y, 60.00)
+			fact("AddLightningEx SPLK handle id", bolt and GetHandleId(bolt) or "nil")
+			IssuePointOrder(u, "move", x + 400.00, y + 400.00)
+			local moved = true
+			for _ = 1, 10 do
+				AT_Wait(0.10)
+				moved = moved and MoveLightningEx(bolt, true, GetUnitX(u), GetUnitY(u), BlzGetUnitZ(u) + 60.00, x + 300.00, y, 60.00)
+			end
+			fact("MoveLightningEx on a walking unit returned true every tick", moved)
+			fact("unit walked while the beam followed", string.format("%.0f", math.sqrt((GetUnitX(u) - x) ^ 2 + (GetUnitY(u) - y) ^ 2)))
+			fact("DestroyLightning returned", DestroyLightning(bolt))
+			RemoveUnit(u)
+		end)
+	end)
+
+	AT_Test("fact_set_xy_pathing_off_keeps_target", function()
+		probeFact("SetUnitX/Y", function()
+			local x, y = quietSpot()
+			local victim = CreateUnit(P, FourCC("hfoo"), x, y, 0.00)
+			SetUnitInvulnerable(victim, false)
+			BlzSetUnitMaxHP(victim, 100000)
+			SetWidgetLife(victim, 100000)
+			PauseUnit(victim, true)
+			local hunter = CreateUnit(AGGRO, FourCC("hfoo"), x + 150.00, y, 180.00)
+			local attacks = 0
+			local t = listen(EVENT_PLAYER_UNIT_ATTACKED, P, function()
+				if GetAttacker() == hunter then
+					attacks = attacks + 1
+				end
+			end)
+			IssueTargetOrder(hunter, "attack", victim)
+			AT_Wait(2.00)
+			local before = attacks
+			local order = GetUnitCurrentOrder(hunter)
+			SetUnitPathing(hunter, false)
+			for i = 1, 10 do
+				SetUnitX(hunter, x + 150.00 + 30.00 * i)
+				SetUnitY(hunter, y + 20.00 * i)
+				AT_Wait(0.03)
+			end
+			SetUnitPathing(hunter, true)
+			local orderAfter = GetUnitCurrentOrder(hunter)
+			AT_Wait(3.00)
+			fact("SetUnitX/Y with pathing off: order before / after, attacks before / 3 s after", order .. " / " .. orderAfter .. ", " .. before .. " / " .. (attacks - before))
+			DestroyTrigger(t)
+			RemoveUnit(hunter)
+			RemoveUnit(victim)
+		end)
+	end)
+
+	AT_Test("fact_elemental_landed_on_hero", function()
+		probeFact("landed elemental", function()
+			local x, y = quietSpot()
+			local hero = CreateUnit(P, FourCC("H001"), x, y, 0.00)
+			SetUnitInvulnerable(hero, false)
+			PauseUnit(hero, true)
+			local aggro = CreateUnit(AGGRO, FourCC("hfoo"), x + 200.00, y, 0.00)
+			PauseUnit(aggro, true)
+			local passive = CreateUnit(PASSIVE, FourCC("hfoo"), x - 200.00, y, 0.00)
+			local function measure(source, kind)
+				SetWidgetLife(hero, BlzGetUnitMaxHP(hero))
+				probe = {target = hero, seen = {}}
+				local before = GetWidgetLife(hero)
+				Damage.deal(source, hero, 100.00, kind)
+				local lost = before - GetWidgetLife(hero)
+				local seen = probe.seen[#probe.seen]
+				probe = nil
+				return string.format("life lost %.2f, event amount %s", lost, seen and string.format("%.2f", seen) or "none")
+			end
+			fact("hero H001 max HP / armor", BlzGetUnitMaxHP(hero) .. " / " .. string.format("%.1f", BlzGetUnitArmor(hero)))
+			fact("Damage.deal 100 ELEMENTAL from Neutral Passive", measure(passive, Damage.ELEMENTAL))
+			fact("Damage.deal 100 ELEMENTAL from Neutral Aggressive", measure(aggro, Damage.ELEMENTAL))
+			fact("Damage.deal 100 PHYSICAL from Neutral Passive", measure(passive, Damage.PHYSICAL))
+			fact("IsPlayerEnemy(aggressive, P0) / (passive, P0)", tostring(IsPlayerEnemy(AGGRO, P)) .. " / " .. tostring(IsPlayerEnemy(PASSIVE, P)))
+			fact("Difficulty.current / hostileDamage factor / Boss.LANDED", Difficulty.current() .. " / " .. Difficulty.factor("hostileDamage", Difficulty.current()) .. " / " .. Boss.LANDED)
+			RemoveUnit(hero)
+			RemoveUnit(aggro)
+			RemoveUnit(passive)
+		end)
+	end)
+
 	AT_Test("fact_armor_includes_bonus", function()
 		local u = carrier()
 		local base = BlzGetUnitArmor(u)

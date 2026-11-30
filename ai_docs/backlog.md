@@ -5,6 +5,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Open
 Every bug from the first pass is fixed (see below). The "Suspicious code" sections of `systems/*.md` were written before these fixes and also list minor leaks (locations, effects, groups) and smells that are still open; check them against the code before acting.
 
+- Boss mechanics (2026-11-30, branch `boss-mechanics`): the B5 toolkit and the Cospar/Askara redesign are unverified in game; run `fact_*` probes (image circle, `BlzPauseUnitEx`, lightning, `SetUnitX/Y`, landed elemental) and the `cospar_*` / `askara_*` autotests, then set `BossFx.USE_IMAGES` and `Boss.LANDED` from the logged facts and check the model paths (goblin mine, spark, shade anchor, ring missiles) on screen.
 - Difficulty (2026-11-29): ~~player-count difficulty by global auras A04F/A04V on a Neutral Aggressive dummy (attacks of hostile units only; attack speed too)~~ replaced by the `Difficulty` module (`systems/quests_and_world.md`). Open: A04F/A04V and their buffs B01F/B01G are unused object data (delete with `objedit delete-object` when convenient); creep HP scaling covers only the creep respawn set, so scripted spawns outside it (quest and event units) stay at their object HP.
 - Tier-2 core (branch `tier2-core`, 2026-11-30): tier-2 profession flow, save v2 level 0, tier-2 books, skill helpers and the engine-fact probes are written and plain-tested but unverified in game (autotests `tier2_*`, `helper_*`, `fact_tier2_*` never run).
 - Professions (2026-11-29, tier-1 wiring):

@@ -14,8 +14,8 @@ do
 	local clock = nil
 	local started = false
 
-	local function emit(def, what, gen)
-		local event = {id = def.id, gen = gen or def.gen, what = what, t = clock and TimerGetElapsed(clock) or 0}
+	local function emit(def, what, gen, data)
+		local event = {id = def.id, gen = gen or def.gen, what = what, t = clock and TimerGetElapsed(clock) or 0, data = data}
 		for i = 1, #listeners do
 			SafeCall(listeners[i], event)
 		end
@@ -32,6 +32,12 @@ do
 			and UnitAlive(u)
 			and GetUnitTypeId(u) ~= FourCC("U002")
 			and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER
+	end
+
+	Boss.isPlayerHero = isPlayerHero
+
+	function Boss.now()
+		return clock and TimerGetElapsed(clock) or 0
 	end
 
 	local function countIn(enumerate, ignored)
@@ -80,9 +86,10 @@ do
 
 	local Fight = {}
 	Fight.__index = Fight
+	Boss.Fight = Fight
 
 	local function newFight(def)
-		return setmetatable({def = def, gen = def.gen, fired = {}, units = {}, effects = {}, timers = {}, timerSlot = {}}, Fight)
+		return setmetatable({def = def, gen = def.gen, fired = {}, units = {}, effects = {}, timers = {}, timerSlot = {}, ending = {}}, Fight)
 	end
 
 	function Fight:alive()
@@ -111,8 +118,13 @@ do
 	end
 
 	-- Tagged with this fight's generation even after it ended, so tests can spot stale code.
-	function Fight:emit(what)
-		emit(self.def, what, self.gen)
+	function Fight:emit(what, data)
+		emit(self.def, what, self.gen, data)
+	end
+
+	-- Runs once on reset or death, after the fight timers stop and before its units and effects go.
+	function Fight:onEnd(fn)
+		self.ending[#self.ending + 1] = fn
 	end
 
 	function Fight:destroy(e)
@@ -161,6 +173,14 @@ do
 		return startTimer(self, seconds, true, fn)
 	end
 
+	function Fight:cancel(t)
+		if t ~= nil and self.timerSlot[t] ~= nil then
+			forget(self, t)
+			PauseTimer(t)
+			DestroyTimer(t)
+		end
+	end
+
 	-- wait() of a fight that has ended never returns, so code after it cannot touch the next fight.
 	function Fight:run(fn)
 		local co = coroutine.create(fn)
@@ -202,6 +222,11 @@ do
 			DestroyTimer(fight.timers[i])
 		end
 		fight.timers, fight.timerSlot = {}, {}
+		local ending = fight.ending
+		fight.ending = {}
+		for i = 1, #ending do
+			SafeCall(ending[i])
+		end
 		for i = 1, #fight.effects do
 			DestroyEffect(fight.effects[i])
 		end
@@ -527,6 +552,12 @@ do
 		clock = CreateTimer()
 		TimerStart(clock, 1000000.00, false, nil)
 		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
+		Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function(target)
+			local def = byUnit[GetAttacker()]
+			if def and def.fight then
+				def.fight.target = target
+			end
+		end)
 		Damage.onAfter(onDamage)
 		for i = 1, #defs do
 			defs[i].homeRect = resolve(defs[i], defs[i].home)

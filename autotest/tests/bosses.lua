@@ -145,6 +145,135 @@ function BT_TimedRespawn(id)
 	end)
 end
 
+BT_Guarded = {}
+BT_GuardAll = {}
+BT_Extras = {}
+
+-- Guarded test heroes take only scripted elemental hits (boss mechanics); attacks and stock spells are zeroed.
+Damage.onBefore(function(event)
+	local u = event.target
+	if BT_GuardAll[u] or (BT_Guarded[u] and event.kind ~= Damage.ELEMENTAL) then
+		event.amount = 0
+	end
+end)
+
+-- A user hero for Player(0), paused and invulnerable unless opts say otherwise; BT_MechanicsFight removes it.
+function BT_ExtraHero(typeCode, x, y, opts)
+	opts = opts or {}
+	local u = CreateUnit(Player(0), FourCC(typeCode or "H001"), x, y, 0.00)
+	SetUnitInvulnerable(u, not opts.vulnerable)
+	if opts.paused ~= false then
+		PauseUnit(u, true)
+	end
+	BT_Guarded[u] = true
+	BT_Extras[#BT_Extras + 1] = u
+	return u
+end
+
+function BT_RemoveExtraHeroes()
+	for _, u in ipairs(BT_Extras) do
+		BT_Guarded[u] = nil
+		BT_GuardAll[u] = nil
+		RemoveUnit(u)
+	end
+	BT_Extras = {}
+end
+
+function BT_Full(u)
+	SetWidgetLife(u, BlzGetUnitMaxHP(u))
+end
+
+function BT_LostShare(u, before)
+	return (before - GetWidgetLife(u)) / BlzGetUnitMaxHP(u)
+end
+
+-- A share lands times hostileDamage (0.7 for one player) and the engine's elemental ratio, so the band is wide; the log has the exact value.
+function BT_CheckShare(lost, share, label)
+	AT_Log("INFO " .. label .. " lost " .. string.format("%.3f", lost) .. " of max HP for share " .. share)
+	AT_Check(lost >= share * 0.55 and lost <= share * 1.05, label .. ": lost " .. lost .. " of max HP, expected about " .. share)
+end
+
+function BT_DealtTo(index, target, source)
+	local found = {}
+	for i = index + 1, #AT_Damage do
+		local d = AT_Damage[i]
+		if d.target == target and (source == nil or d.source == source) then
+			found[#found + 1] = d
+		end
+	end
+	return found
+end
+
+function BT_LiveFx()
+	local counts = {}
+	for _, kind in ipairs({"mark", "lightning", "tag", "hold", "modifier", "shield"}) do
+		counts[kind] = BossFx.live(kind)
+	end
+	return counts
+end
+
+function BT_WaitEvent(since, id, what, timeout, match)
+	local found = nil
+	AT_WaitUntil(function()
+		for _, e in ipairs(BT_EventsSince(since, id, what)) do
+			if match == nil or match(e) then
+				found = e
+				return true
+			end
+		end
+		return false
+	end, timeout, 0.05)
+	return found
+end
+
+-- The hero stands paused next to the boss, vulnerable but guarded; tuning = production values, then quiet, then overrides.
+function BT_MechanicsFight(id, quiet, overrides, fn)
+	local def = Boss.get(id)
+	if def.state == Boss.DEAD then
+		Boss.respawn(id)
+	end
+	Boss.reset(id)
+	local saved = def.tuning
+	local tuning = {}
+	for _, source in ipairs({saved, quiet, overrides or {}}) do
+		for k, v in pairs(source) do
+			tuning[k] = v
+		end
+	end
+	def.tuning = tuning
+	local pet, petShow = udg_Pet[1], udg_PetShow[1]
+	udg_PetShow[1] = 0
+	if pet then
+		SetUnitPosition(pet, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
+		PauseUnit(pet, true)
+	end
+	local h = BT_Hero()
+	BT_Guarded[h] = true
+	SetUnitInvulnerable(h, false)
+	BT_Full(h)
+	BT_Enter(id)
+	PauseUnit(h, true)
+	AT_Wait(0.5)
+	local ok, err = pcall(fn, def)
+	PauseUnit(h, false)
+	PauseUnit(def.unit, false)
+	Boss.reset(id)
+	BT_Leave()
+	BT_RemoveExtraHeroes()
+	def.tuning = saved
+	UnitRemoveBuffs(h, false, true)
+	BT_Full(h)
+	SetUnitInvulnerable(h, true)
+	BT_Guarded[h] = nil
+	BT_GuardAll[h] = nil
+	if pet then
+		PauseUnit(pet, false)
+	end
+	udg_PetShow[1] = petShow
+	AT_Wait(0.5)
+	AT_Check(ok, err)
+end
+
 do
 	local P = Player(0)
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
@@ -1633,7 +1762,15 @@ end
 
 do
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
-	local ADD_TYPES = {"n00J", "n00K"}
+	local QUIET = {chargeFirst = 600.00, aimEvery = 600.00}
+	local SHOOTER = "nass"
+	local lastOnBoss = nil
+
+	Damage.onAfter(function(event)
+		if event.target == Boss.unit("cospar") and event.source == BT_Hero() then
+			lastOnBoss = event.amount
+		end
+	end)
 
 	local function cospar()
 		return Boss.get("cospar")
@@ -1649,117 +1786,271 @@ do
 		return n
 	end
 
-	local function nearCount()
-		return BT_Leftovers(ADD_TYPES, cospar().homeX, cospar().homeY, 1500)
+	local function nearShooters()
+		return BT_Leftovers({SHOOTER}, cospar().homeX, cospar().homeY, 1500)
 	end
 
-	local function trackedAdds(fight)
+	local function shooters(fight)
 		local found = {}
 		for _, u in ipairs(fight and fight.units or {}) do
-			local id = GetUnitTypeId(u)
-			if id == FourCC("n00J") or id == FourCC("n00K") then
+			if GetUnitTypeId(u) == FourCC(SHOOTER) and UnitAlive(u) then
 				found[#found + 1] = u
 			end
 		end
 		return found
 	end
 
-	local function checkTracked(fight, label)
-		local adds = trackedAdds(fight)
-		AT_Equal(#adds, 2, label .. ": tracked adds")
-		AT_Equal(#fight.units, 2, label .. ": tracked units")
-		local bandits, burgals = 0, 0
-		for _, u in ipairs(adds) do
-			if GetUnitTypeId(u) == FourCC("n00J") then
-				bandits = bandits + 1
-			else
-				burgals = burgals + 1
-			end
-			AT_Check(BT_Distance(u, GetUnitX(cospar().unit), GetUnitY(cospar().unit)) < 500, label .. ": add spawned away from the boss")
-		end
-		AT_Equal(bandits, 1, label .. ": n00J adds")
-		AT_Equal(burgals, 1, label .. ": n00K adds")
-		return adds
-	end
-
-	-- The hero stands paused and invulnerable next to the boss and its pet is parked, so nothing damages the boss by itself.
-	local function cosparFight(fn)
+	local function checkShooters(fight, count, label)
+		local list = shooters(fight)
+		AT_Equal(#list, count, label .. ": tracked shooters")
 		local def = cospar()
-		if def.state == Boss.DEAD then
-			Boss.respawn("cospar")
+		for _, u in ipairs(list) do
+			local d = BT_Distance(u, def.homeX, def.homeY)
+			AT_Check(d > 650 and d < 950, label .. ": shooter " .. string.format("%.0f", d) .. " from home, expected about 800")
+			local side = BossGeo.angleDiff(BossGeo.angleTo(def.homeX, def.homeY, GetUnitX(u), GetUnitY(u)), def.facing)
+			AT_Check(math.abs(side - 60) < 20, label .. ": shooter " .. string.format("%.0f", side) .. " degrees off the home facing, expected 60")
+			AT_Equal(BlzGetUnitMaxHP(u), BossShares.of("cospar", "assassinLife"), label .. ": shooter max HP")
 		end
-		Boss.reset("cospar")
-		local pet, petShow = udg_Pet[1], udg_PetShow[1]
-		udg_PetShow[1] = 0
-		if pet then
-			SetUnitPosition(pet, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
-			PauseUnit(pet, true)
-		end
-		local h = BT_Hero()
-		SetUnitInvulnerable(h, true)
-		BT_Enter("cospar")
-		PauseUnit(h, true)
-		AT_Wait(0.5)
-		local ok, err = pcall(fn, def)
-		PauseUnit(h, false)
-		Boss.reset("cospar")
-		BT_Leave()
-		if pet then
-			PauseUnit(pet, false)
-		end
-		udg_PetShow[1] = petShow
-		AT_Wait(0.5)
-		AT_Check(ok, err)
+		return list
 	end
 
-	AT_Test("cospar_phase_adds", function()
+	local function cosparFight(fn, tuning)
+		BT_MechanicsFight("cospar", QUIET, tuning, fn)
+	end
+
+	local function withSpots(make, fn)
+		local original = Cospar.spots
+		Cospar.spots = make
+		local ok, err = pcall(fn)
+		Cospar.spots = original
+		if not ok then
+			error(err, 0)
+		end
+	end
+
+	local function probeHit()
+		lastOnBoss = nil
+		UnitDamageTarget(BT_Hero(), Boss.unit("cospar"), 100, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
+		AT_Check(lastOnBoss ~= nil and lastOnBoss > 0, "probe hit on Cospar not seen")
+		return lastOnBoss
+	end
+
+	AT_Test("cospar_charges_volley", function()
 		cosparFight(function(def)
-			local since = #BT_Events
-			local before = nearCount()
-			BT_DamageTo("cospar", 0.70)
-			AT_Wait(0.5)
-			AT_Equal(def.state, Boss.ACTIVE, "state after damage")
-			AT_Equal(#BT_EventsSince(since, "cospar", "start"), 1, "fight start events")
-			AT_Equal(phasesSince(since), 0, "phases above 50 %")
-			AT_Equal(nearCount(), before, "adds above 50 %")
-			BT_DamageTo("cospar", 0.50)
-			AT_Wait(0.5)
-			AT_Equal(#BT_EventsSince(since, "cospar", "phase:adds"), 1, "phase events at 50 %")
-			checkTracked(def.fight, "at 50 %")
-			AT_Equal(nearCount(), before + 2, "adds near the boss at 50 %")
-			BT_DamageTo("cospar", 0.20)
-			AT_Wait(0.5)
-			SetWidgetLife(def.unit, GetUnitState(def.unit, UNIT_STATE_MAX_LIFE))
-			BT_DamageTo("cospar", 0.40)
-			AT_Wait(0.5)
-			AT_Equal(phasesSince(since), 1, "phases after more damage and a heal")
-			checkTracked(def.fight, "after more damage")
-		end)
+			local h, boss = BT_Hero(), def.unit
+			PauseUnit(boss, true)
+			local bx, by = GetUnitX(boss), GetUnitY(boss)
+			local hx, hy = GetUnitX(h), GetUnitY(h)
+			local dir = BossGeo.angleTo(bx, by, hx, hy)
+			local inX, inY = BossGeo.polar(hx, hy, 270, dir)
+			local emptyX, emptyY = BossGeo.polar(bx, by, 600, dir + 180)
+			local ox, oy = BossGeo.polar(hx, hy, 500, dir + 90)
+			local other = BT_ExtraHero("H001", ox, oy, {vulnerable = true})
+			local asked = nil
+			withSpots(function(_, count)
+				asked = count
+				return {{x = inX, y = inY}, {x = emptyX, y = emptyY}}
+			end, function()
+				local since, dealt = #BT_Events, #AT_Damage
+				BT_DamageTo("cospar", 0.90)
+				AT_Check(BT_WaitEvent(since, "cospar", "charge", 2) ~= nil, "no volley")
+				AT_Wait(0.05)
+				local charges = BT_EventsSince(since, "cospar", "charge")
+				AT_Equal(asked, 2, "charges asked for two heroes")
+				AT_Equal(#charges, 2, "charges placed")
+				BT_Full(h)
+				BT_Full(other)
+				local before, otherBefore = GetWidgetLife(h), GetWidgetLife(other)
+				AT_Check(AT_WaitUntil(function() return #BT_EventsSince(since, "cospar", "charge_blast") >= 2 end, 3, 0.05), "charges did not blow")
+				local blasts = BT_EventsSince(since, "cospar", "charge_blast")
+				local fuse = blasts[1].t - charges[1].t
+				AT_Log("INFO cospar charge fuse " .. string.format("%.2f", fuse) .. " s")
+				AT_Check(math.abs(fuse - 2) < 0.3, "fuse " .. fuse .. " s, expected 2")
+				AT_Wait(0.1)
+				BT_CheckShare(BT_LostShare(h, before), 0.45, "hero inside a circle")
+				local hits = BT_DealtTo(dealt, h, boss)
+				AT_Equal(#hits, 1, "blast hits on the hero inside")
+				AT_Check(math.abs(hits[1].amount * Boss.LANDED - 0.45 * BlzGetUnitMaxHP(h)) < 1, "dealt " .. hits[1].amount .. " for 45 % of " .. BlzGetUnitMaxHP(h))
+				AT_Equal(#BT_DealtTo(dealt, other), 0, "hits on the hero outside")
+				AT_Check(GetWidgetLife(other) >= otherBefore - 1, "the hero outside lost life")
+				AT_Equal(#BT_EventsSince(since, "cospar", "cospar_dazed"), 0, "boss dazed by a far charge")
+				AT_Equal(#def.fight.charges, 0, "charges left after the blasts")
+			end)
+		end, {chargeFirst = 0.50, chargeEvery = 30.00, chargeFuse = 2.00})
 	end)
 
-	AT_Test("cospar_reset_clears_adds", function()
+	AT_Test("cospar_charge_defuse", function()
 		cosparFight(function(def)
-			local since = #BT_Events
-			local before = nearCount()
-			BT_DamageTo("cospar", 0.50)
-			AT_Wait(0.5)
-			local adds = checkTracked(def.fight, "before leaving")
-			BT_AwaitLeashReset("cospar")
-			AT_Wait(0.5)
-			AT_Equal(#BT_EventsSince(since, "cospar", "reset"), 1, "reset events")
-			for i, u in ipairs(adds) do
-				AT_Equal(GetUnitTypeId(u), 0, "add " .. i .. " not removed")
-			end
-			AT_Equal(nearCount(), before, "adds near the boss after reset")
+			local h, boss = BT_Hero(), def.unit
+			PauseUnit(boss, true)
+			local bx, by = GetUnitX(boss), GetUnitY(boss)
+			local dir = BossGeo.angleTo(bx, by, GetUnitX(h), GetUnitY(h))
+			local emptyX, emptyY = BossGeo.polar(bx, by, 600, dir + 180)
+			withSpots(function()
+				return {{x = GetUnitX(h), y = GetUnitY(h)}, {x = emptyX, y = emptyY}}
+			end, function()
+				local since, dealt = #BT_Events, #AT_Damage
+				BT_DamageTo("cospar", 0.90)
+				local first = BT_WaitEvent(since, "cospar", "charge", 2)
+				AT_Check(first ~= nil, "no volley")
+				local defused = BT_WaitEvent(since, "cospar", "charge_defused", 2.5)
+				AT_Check(defused ~= nil, "charge under the hero not defused")
+				AT_Check(defused.data.charge == first.data.charge, "the wrong charge was defused")
+				local took = defused.t - first.t
+				AT_Log("INFO cospar defuse took " .. string.format("%.2f", took) .. " s")
+				AT_Check(math.abs(took - 1.5) < 0.25, "defused after " .. took .. " s, expected 1.5")
+				local blast = BT_WaitEvent(since, "cospar", "charge_blast", 2)
+				AT_Check(blast ~= nil and blast.data.count == 0, "the empty charge did not blow alone")
+				AT_Equal(#BT_EventsSince(since, "cospar", "charge_blast"), 1, "blasts")
+				AT_Equal(#BT_DealtTo(dealt, h, boss), 0, "blast hits on the hero")
+			end)
+		end, {chargeFirst = 0.50, chargeEvery = 30.00, chargeFuse = 3.00})
+	end)
+
+	AT_Test("cospar_charge_dazes_boss", function()
+		cosparFight(function(def)
 			local boss = def.unit
-			AT_Check(GetWidgetLife(boss) >= GetUnitState(boss, UNIT_STATE_MAX_LIFE) * 0.99, "boss HP not restored: " .. GetWidgetLife(boss))
-			AT_Check(BT_AtHome("cospar"), "boss not home")
-			BT_Enter("cospar")
-			local again = #BT_Events
-			BT_DamageTo("cospar", 0.50)
+			withSpots(function(fight)
+				local b = fight.def.unit
+				local x, y = BossGeo.polar(GetUnitX(b), GetUnitY(b), 900, 0)
+				return {{x = GetUnitX(b), y = GetUnitY(b)}, {x = x, y = y}}
+			end, function()
+				local since = #BT_Events
+				BT_DamageTo("cospar", 0.90)
+				local base = probeHit()
+				AT_Check(BT_WaitEvent(since, "cospar", "charge", 2) ~= nil, "no volley")
+				local lifeBefore = GetWidgetLife(boss)
+				local dazed = BT_WaitEvent(since, "cospar", "cospar_dazed", 2.5)
+				AT_Check(dazed ~= nil, "boss not dazed by a charge under it")
+				local drop = lifeBefore - GetWidgetLife(boss)
+				local expected = BossShares.of("cospar", "chargeBoss")
+				AT_Log("INFO cospar charge took " .. string.format("%.0f", drop) .. " of " .. expected .. " boss life")
+				AT_Check(math.abs(drop - expected) < 0.005 * BlzGetUnitMaxHP(boss), "boss lost " .. drop .. ", expected " .. expected)
+				AT_Check(BossFx.paused(boss), "boss not held")
+				AT_Log("INFO cospar dazed: IsUnitPaused " .. tostring(IsUnitPaused(boss)))
+				AT_Check(math.abs(BossFx.taken(boss) - 1.25) < 0.001, "damage taken multiplier " .. BossFx.taken(boss))
+				local exposed = probeHit()
+				AT_Log("INFO cospar exposed hit " .. string.format("%.1f", exposed) .. " vs " .. string.format("%.1f", base))
+				AT_Check(math.abs(exposed / base - 1.25) < 0.03, "exposed hit x" .. exposed / base .. ", expected 1.25")
+				AT_Wait(1.5 + 0.3)
+				AT_Check(not BossFx.paused(boss), "boss still held after the daze")
+				AT_Wait(1.0)
+				AT_Equal(BossFx.taken(boss), 1.00, "damage taken after Exposed")
+				AT_Check(math.abs(probeHit() / base - 1) < 0.03, "hit after Exposed is not back to normal")
+			end)
+		end, {chargeFirst = 1.00, chargeEvery = 30.00, chargeFuse = 1.50, defuseRadius = 0.00, dazeTime = 1.50, exposeTime = 2.50})
+	end)
+
+	AT_Test("cospar_ambush_phases", function()
+		cosparFight(function(def)
+			local h = BT_Hero()
+			local since = #BT_Events
+			local before = nearShooters()
+			local tags = BossFx.live("tag")
+			BT_DamageTo("cospar", 0.61)
 			AT_Wait(0.5)
-			AT_Equal(phasesSince(again), 1, "phase re-armed after reset")
-		end)
+			AT_Equal(def.state, Boss.ACTIVE, "state after damage")
+			AT_Equal(phasesSince(since), 0, "phases above 60 %")
+			AT_Equal(nearShooters(), before, "shooters above 60 %")
+			BT_DamageTo("cospar", 0.59)
+			AT_Wait(0.5)
+			AT_Equal(#BT_EventsSince(since, "cospar", "phase:ambush1"), 1, "phase events at 60 %")
+			AT_Equal(#BT_EventsSince(since, "cospar", "ambush"), 1, "ambush events at 60 %")
+			AT_Equal(BossFx.live("tag"), tags + 1, "war cry text tags")
+			local list = checkShooters(def.fight, 2, "at 60 %")
+			AT_Equal(BlzGetUnitMaxHP(list[1]), 600, "shooter max HP for one player")
+			AT_Equal(nearShooters(), before + 2, "shooters near home at 60 %")
+
+			local aim = BT_WaitEvent(since, "cospar", "aim", 2)
+			AT_Check(aim ~= nil, "no aim")
+			AT_Equal(aim.data.target, h, "aim target with one hero")
+			BT_Full(h)
+			local lifeBefore, dealt, hitsFrom = GetWidgetLife(h), #AT_Damage, #BT_Events
+			local hit = BT_WaitEvent(since, "cospar", "aim_hit", 2, function(e) return e.data.aim == aim.data.aim end)
+			AT_Check(hit ~= nil, "aim " .. aim.data.aim .. " did not shoot")
+			AT_Wait(0.05)
+			local shots = #BT_EventsSince(hitsFrom, "cospar", "aim_hit")
+			BT_CheckShare(BT_LostShare(h, lifeBefore) / math.max(shots, 1), 0.40, "aimed bolt")
+			local bolts = BT_DealtTo(dealt, h, aim.data.shooter)
+			AT_Check(#bolts >= 1, "no bolt from the shooter")
+			AT_Check(math.abs(bolts[1].amount * Boss.LANDED - 0.40 * BlzGetUnitMaxHP(h)) < 1, "bolt dealt " .. bolts[1].amount)
+
+			BT_GuardAll[h] = true
+			def.tuning.aimTime = 2.00
+			local flinchFrom = #BT_Events
+			local second = BT_WaitEvent(flinchFrom, "cospar", "aim", 2.5)
+			AT_Check(second ~= nil, "no second aim")
+			local shooter = second.data.shooter
+			UnitDamageTarget(h, shooter, BlzGetUnitMaxHP(shooter) * 0.60, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
+			local broken = BT_WaitEvent(flinchFrom, "cospar", "aim_broken", 0.5, function(e) return e.data.aim == second.data.aim end)
+			AT_Check(broken ~= nil, "a heavy hit did not break the aim")
+			local current = def.fight.aims[shooter]
+			AT_Check(current == nil or current.id ~= second.data.aim, "the broken aim is still held")
+			AT_Wait(2.3)
+			for _, e in ipairs(BT_EventsSince(flinchFrom, "cospar", "aim_hit")) do
+				AT_Check(e.data.aim ~= second.data.aim, "the broken aim still shot")
+			end
+			BT_GuardAll[h] = nil
+
+			BT_DamageTo("cospar", 0.29)
+			AT_Wait(0.5)
+			AT_Equal(#BT_EventsSince(since, "cospar", "phase:ambush2"), 1, "phase events at 30 %")
+			AT_Equal(#BT_EventsSince(since, "cospar", "ambush"), 2, "ambush events at 30 %")
+			checkShooters(def.fight, 4, "at 30 %")
+			AT_Check(def.fight.late == true, "late cadence not switched on at 30 %")
+			SetWidgetLife(def.unit, GetUnitState(def.unit, UNIT_STATE_MAX_LIFE))
+			BT_DamageTo("cospar", 0.20)
+			AT_Wait(0.5)
+			AT_Equal(phasesSince(since), 2, "phases after a heal and more damage")
+		end, {aimEvery = 1.00, aimTime = 1.00})
+	end)
+
+	AT_Test("cospar_reset_clears_all", function()
+		cosparFight(function(def)
+			local boss = def.unit
+			local calls = 0
+			withSpots(function(fight)
+				calls = calls + 1
+				local b = fight.def.unit
+				local fx, fy = BossGeo.polar(def.homeX, def.homeY, 700, def.facing + 180)
+				if calls == 1 then
+					return {{x = GetUnitX(b), y = GetUnitY(b)}, {x = fx, y = fy}}
+				end
+				return {{x = fx, y = fy}}
+			end, function()
+				local fx = BT_LiveFx()
+				local since = #BT_Events
+				BT_DamageTo("cospar", 0.59)
+				AT_Check(BT_WaitEvent(since, "cospar", "cospar_dazed", 3) ~= nil, "boss not dazed")
+				def.tuning.chargeFuse = 30.00
+				local dazedAt = #BT_Events
+				AT_Check(BT_WaitEvent(dazedAt, "cospar", "charge", 2.5) ~= nil, "no charge after the daze")
+				AT_Check(BT_WaitEvent(since, "cospar", "aim", 2) ~= nil, "no aim")
+				AT_Check(#def.fight.charges > 0 and BossFx.paused(boss) and BossFx.taken(boss) > 1, "charge, hold and Exposed not all live before the reset")
+				AT_Check(BossFx.live("lightning") > fx.lightning and BossFx.live("mark") > fx.mark, "no beam or circle before the reset")
+				local gen = def.fight.gen
+				BT_AwaitLeashReset("cospar")
+				local resetAt = #BT_Events
+				AT_Wait(0.5)
+				for kind, n in pairs(fx) do
+					AT_Equal(BossFx.live(kind), n, kind .. " left after reset")
+				end
+				AT_Check(not BossFx.paused(boss), "boss held after reset")
+				AT_Equal(BossFx.taken(boss), 1.00, "damage taken after reset")
+				AT_Equal(nearShooters(), 0, "shooters near home after reset")
+				AT_Wait(1.0)
+				for _, e in ipairs(BT_EventsSince(resetAt, "cospar")) do
+					AT_Check(e.gen ~= gen, "the reset fight still emits " .. e.what)
+				end
+				IssuePointOrder(boss, "move", def.homeX + 300, def.homeY)
+				AT_Wait(1.0)
+				local moved = BT_Distance(boss, def.homeX, def.homeY)
+				AT_Log("INFO cospar after reset: IsUnitPaused " .. tostring(IsUnitPaused(boss)) .. ", moved " .. string.format("%.0f", moved))
+				SetUnitPosition(boss, def.homeX, def.homeY)
+				IssueImmediateOrder(boss, "stop")
+				AT_Check(moved > 50, "boss cannot move after reset")
+			end)
+		end, {chargeFirst = 0.50, chargeEvery = 1.50, chargeFuse = 1.00, defuseRadius = 0.00, dazeTime = 30.00, exposeTime = 30.00, aimEvery = 1.00, aimTime = 30.00})
 	end)
 
 	AT_Test("cospar_respawn_timer", function()
@@ -1774,7 +2065,7 @@ do
 			BT_DamageTo("cospar", 0.50)
 			AT_Wait(0.5)
 			AT_Equal(phasesSince(since), 1, "phases of the timed respawn")
-			checkTracked(def.fight, "timed respawn")
+			checkShooters(def.fight, 2, "timed respawn")
 		end)
 	end)
 end
@@ -1782,11 +2073,12 @@ end
 do
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
 	local SILENCE_BUFF = FourCC("BNsi")
-	local shieldHero = false
+	local QUIET = {linkFirst = 600.00, wailFirst = 600.00, mirrorEvery = 600.00}
+	local lastOnBoss = nil
 
-	Damage.onBefore(function(event)
-		if shieldHero and event.target == BT_Hero() then
-			event.amount = 0
+	Damage.onAfter(function(event)
+		if event.target == Boss.unit("askara") and event.source == BT_Hero() then
+			lastOnBoss = event.amount
 		end
 	end)
 
@@ -1804,68 +2096,34 @@ do
 		return n
 	end
 
-	local function nearCount()
-		return BT_Leftovers({"nerw"}, askara().homeX, askara().homeY, 1500)
+	local function askaraFight(fn, tuning)
+		BT_MechanicsFight("askara", QUIET, tuning, fn)
 	end
 
-	local function trackedShades(fight)
-		local found = {}
-		for _, u in ipairs(fight and fight.units or {}) do
-			if GetUnitTypeId(u) == FourCC("nerw") then
-				found[#found + 1] = u
+	-- Boss life goes back to 45 % after each strike, so no strike crosses a phase.
+	local function strike(amount)
+		local boss = Boss.unit("askara")
+		lastOnBoss = nil
+		UnitDamageTarget(BT_Hero(), boss, amount, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
+		SetWidgetLife(boss, GetUnitState(boss, UNIT_STATE_MAX_LIFE) * 0.45)
+		AT_Check(lastOnBoss ~= nil, "strike on Askara not seen")
+		return lastOnBoss
+	end
+
+	local function reflected(index)
+		local list = {}
+		for _, d in ipairs(BT_DealtTo(index, BT_Hero(), Boss.unit("askara"))) do
+			if d.kind == Damage.ELEMENTAL then
+				list[#list + 1] = d.amount * Boss.LANDED
 			end
 		end
-		return found
+		return list
 	end
 
-	local function checkShade(fight, label)
-		local shades = trackedShades(fight)
-		AT_Equal(#shades, 1, label .. ": tracked shades")
-		for _, u in ipairs(shades) do
-			AT_Equal(GetUnitLevel(u), 40, label .. ": shade level")
-			AT_Check(BT_Distance(u, GetUnitX(askara().unit), GetUnitY(askara().unit)) < 500, label .. ": shade spawned away from the boss")
-		end
-		return shades
-	end
-
-	-- The hero stands paused next to the boss, vulnerable so it can be attacked and silenced, but every hit on it is zeroed.
-	local function askaraFight(fn, tuning)
-		local def = askara()
-		if def.state == Boss.DEAD then
-			Boss.respawn("askara")
-		end
-		Boss.reset("askara")
-		local saved = def.tuning
-		def.tuning = {silenceEvery = 600.00, silenceFor = 3.00}
-		for k, v in pairs(tuning or {}) do
-			def.tuning[k] = v
-		end
-		local pet, petShow = udg_Pet[1], udg_PetShow[1]
-		udg_PetShow[1] = 0
-		if pet then
-			SetUnitPosition(pet, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
-			PauseUnit(pet, true)
-		end
-		local h = BT_Hero()
-		shieldHero = true
-		SetUnitInvulnerable(h, false)
-		BT_Enter("askara")
-		PauseUnit(h, true)
-		AT_Wait(0.5)
-		local ok, err = pcall(fn, def)
-		PauseUnit(h, false)
-		Boss.reset("askara")
-		BT_Leave()
-		def.tuning = saved
-		UnitRemoveBuffs(h, false, true)
-		SetUnitInvulnerable(h, true)
-		shieldHero = false
-		if pet then
-			PauseUnit(pet, false)
-		end
-		udg_PetShow[1] = petShow
-		AT_Wait(0.5)
-		AT_Check(ok, err)
+	local function pairHeroes()
+		local boss = askara().unit
+		local x, y = GetUnitX(boss), GetUnitY(boss)
+		return BT_ExtraHero("H001", x - 200, y + 150, {vulnerable = true}), BT_ExtraHero("H001", x - 200, y - 150, {vulnerable = true})
 	end
 
 	AT_Test("askara_stats", function()
@@ -1880,72 +2138,200 @@ do
 		AT_Check(math.abs(armor - 16) < 0.5, "armor " .. armor)
 	end)
 
-	AT_Test("askara_silences_target", function()
+	AT_Test("askara_soul_link_snap", function()
 		askaraFight(function(def)
 			local h = BT_Hero()
+			local e1, e2 = pairHeroes()
 			local since = #BT_Events
 			BT_DamageTo("askara", 0.90)
-			AT_Check(AT_WaitUntil(function() return def.fight ~= nil and def.fight.target == h end, 6), "boss never attacked the hero")
-			AT_Check(AT_WaitUntil(function() return #BT_EventsSince(since, "askara", "silence") > 0 end, 6), "no silence cast")
-			AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(h, SILENCE_BUFF) > 0 end, 1.5, 0.05), "silence did not land on the hero")
-			local landed = AT_Now()
-			AT_Wait(2.5)
-			AT_Check(GetUnitAbilityLevel(h, SILENCE_BUFF) > 0, "silence gone before 3 s")
-			AT_WaitUntil(function() return GetUnitAbilityLevel(h, SILENCE_BUFF) == 0 end, 1.5, 0.05)
-			local lasted = AT_Now() - landed
-			AT_Log("INFO askara silence lasted " .. string.format("%.1f", lasted) .. " s")
-			AT_Check(lasted < 3.8, "silence still on after 4 s")
-		end, {silenceEvery = 5.00, silenceFor = 3.00})
+			AT_Check(AT_WaitUntil(function() return def.fight ~= nil and def.fight.target ~= nil end, 2.4, 0.1), "boss attacked nobody")
+			local link = BT_WaitEvent(since, "askara", "link", 3)
+			AT_Check(link ~= nil, "no soul link")
+			local a, b, target = link.data.a, link.data.b, link.data.target
+			AT_Check(a ~= nil and b ~= nil and a ~= b, "link is not a pair")
+			AT_Check(a ~= target and b ~= target, "the boss's target was linked while a pair without it existed")
+			for _, u in ipairs({a, b}) do
+				AT_Check(u == h or u == e1 or u == e2, "linked a unit that is not a test hero")
+			end
+			AT_Equal(#BT_EventsSince(since, "askara", "link"), 1, "pairs for three heroes")
+			BT_Full(a)
+			BT_Full(b)
+			local beforeA, beforeB = GetWidgetLife(a), GetWidgetLife(b)
+			SetUnitPosition(a, GetUnitX(b) + 800, GetUnitY(b))
+			AT_Check(BT_WaitEvent(since, "askara", "link_snap", 0.6) ~= nil, "stretched chain did not snap")
+			AT_Wait(0.05)
+			BT_CheckShare(BT_LostShare(a, beforeA), 0.10, "snap, moved hero")
+			BT_CheckShare(BT_LostShare(b, beforeB), 0.10, "snap, other hero")
+			AT_Wait(3.5)
+			AT_Equal(#BT_EventsSince(since, "askara", "torment"), 0, "torments after a snap")
+		end, {linkFirst = 2.50, linkTime = 3.00})
 	end)
 
-	AT_Test("askara_phase_shade", function()
+	AT_Test("askara_soul_link_torment", function()
+		askaraFight(function(def)
+			local boss = def.unit
+			pairHeroes()
+			local since = #BT_Events
+			BT_DamageTo("askara", 0.90)
+			local link = BT_WaitEvent(since, "askara", "link", 3.5)
+			AT_Check(link ~= nil, "no soul link")
+			local a, b = link.data.a, link.data.b
+			BT_Full(a)
+			BT_Full(b)
+			local beforeA, beforeB, bossBefore = GetWidgetLife(a), GetWidgetLife(b), GetWidgetLife(boss)
+			local torment = BT_WaitEvent(since, "askara", "torment", 2)
+			AT_Check(torment ~= nil, "linked heroes that stayed together got no torment")
+			AT_Wait(0.05)
+			BT_CheckShare(BT_LostShare(a, beforeA), 0.45, "torment, first hero")
+			BT_CheckShare(BT_LostShare(b, beforeB), 0.45, "torment, second hero")
+			local expected = 2 * BossShares.of("askara", "tormentHeal")
+			local grew = GetWidgetLife(boss) - bossBefore
+			AT_Log("INFO askara torment healed " .. string.format("%.0f", grew) .. " of " .. expected)
+			AT_Check(math.abs(grew - expected) < 0.005 * BlzGetUnitMaxHP(boss), "boss grew " .. grew .. ", expected " .. expected)
+		end, {linkFirst = 2.50, linkTime = 1.00})
+	end)
+
+	AT_Test("askara_solo_anchor", function()
+		askaraFight(function(def)
+			local h = BT_Hero()
+			local beams = BossFx.live("lightning")
+			local since = #BT_Events
+			BT_DamageTo("askara", 0.90)
+			local link = BT_WaitEvent(since, "askara", "link", 2)
+			AT_Check(link ~= nil, "no soul link")
+			AT_Check(link.data.anchor == true and link.data.a == h, "a lone hero is not chained to an anchor")
+			AT_Equal(BossFx.live("lightning"), beams + 1, "anchor chains")
+			BT_Full(h)
+			local before = GetWidgetLife(h)
+			local away = BossGeo.angleTo(link.data.x, link.data.y, GetUnitX(h), GetUnitY(h))
+			SetUnitPosition(h, BossGeo.polar(link.data.x, link.data.y, 800, away))
+			AT_Check(BT_WaitEvent(since, "askara", "link_snap", 0.6) ~= nil, "moving away from the anchor did not snap the chain")
+			AT_Wait(0.05)
+			BT_CheckShare(BT_LostShare(h, before), 0.10, "anchor snap")
+			AT_Equal(BossFx.live("lightning"), beams, "chains after the snap")
+		end, {linkFirst = 1.00, linkTime = 5.00})
+	end)
+
+	AT_Test("askara_wail", function()
+		askaraFight(function(def)
+			local h, boss = BT_Hero(), def.unit
+			local dir = BossGeo.angleTo(GetUnitX(h), GetUnitY(h), GetUnitX(boss), GetUnitY(boss))
+			local fx, fy = BossGeo.polar(GetUnitX(boss), GetUnitY(boss), 800, dir)
+			local far = BT_ExtraHero("H001", fx, fy, {vulnerable = true})
+			BT_Full(h)
+			BT_Full(far)
+			local before, farBefore, dealt = GetWidgetLife(h), GetWidgetLife(far), #AT_Damage
+			local since = #BT_Events
+			BT_DamageTo("askara", 0.90)
+			AT_Check(BT_WaitEvent(since, "askara", "wail", 1.5) ~= nil, "no wail")
+			local hit = BT_WaitEvent(since, "askara", "wail_hit", 1.5)
+			AT_Check(hit ~= nil, "the wail hit nobody")
+			AT_Equal(hit.data.count, 1, "heroes hit by the wail")
+			AT_Equal(hit.data.heroes[1], h, "hero hit by the wail")
+			AT_Wait(0.05)
+			BT_CheckShare(BT_LostShare(h, before), 0.20, "wail")
+			AT_Equal(#BT_DealtTo(dealt, far), 0, "hits on the hero at 800")
+			AT_Check(GetWidgetLife(far) >= farBefore - 1, "the hero at 800 lost life")
+			AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(h, SILENCE_BUFF) > 0 end, 1.0, 0.05), "silence did not land on the hero")
+			local landed = AT_Now()
+			AT_Wait(2.3)
+			AT_Check(GetUnitAbilityLevel(h, SILENCE_BUFF) > 0, "silence gone before 3 s")
+			AT_Equal(GetUnitAbilityLevel(far, SILENCE_BUFF), 0, "silence on the hero at 800")
+			AT_WaitUntil(function() return GetUnitAbilityLevel(h, SILENCE_BUFF) == 0 end, 1.5, 0.05)
+			local lasted = AT_Now() - landed
+			AT_Log("INFO askara wail silence lasted " .. string.format("%.1f", lasted) .. " s")
+			AT_Check(lasted < 3.8, "silence still on after 4 s")
+		end, {wailFirst = 0.50, wailCast = 1.00})
+	end)
+
+	AT_Test("askara_mirror", function()
+		askaraFight(function(def)
+			local h, boss = BT_Hero(), def.unit
+			local maxHp = BlzGetUnitMaxHP(h)
+			local since = #BT_Events
+			BT_DamageTo("askara", 0.45)
+			AT_Check(BT_WaitEvent(since, "askara", "mirror_warn", 2) ~= nil, "no mirror warning")
+			AT_Check(Askara.tinted(boss), "boss not tinted during the warning")
+			local index = #AT_Damage
+			strike(1000)
+			AT_Equal(#reflected(index), 0, "reflects during the warning")
+			AT_Check(BT_WaitEvent(since, "askara", "mirror", 1) ~= nil, "no mirror")
+			BT_Full(h)
+			index = #AT_Damage
+			local small = strike(40)
+			local back = reflected(index)
+			AT_Equal(#back, 1, "reflects of a small hit")
+			AT_Check(math.abs(back[1] - 0.5 * small) < 0.05, "small hit " .. small .. " reflected " .. back[1])
+			local total = back[1]
+			for i = 1, 3 do
+				index = #AT_Damage
+				strike(2000)
+				back = reflected(index)
+				AT_Equal(#back, 1, "reflects of big hit " .. i)
+				AT_Check(back[1] <= 0.12 * maxHp + 0.05, "big hit " .. i .. " reflected " .. back[1] .. ", cap " .. 0.12 * maxHp)
+				total = total + back[1]
+				BT_Full(h)
+			end
+			AT_Check(math.abs(total - 0.30 * maxHp) < 0.1, "a mirror reflected " .. total .. " in all, expected " .. 0.30 * maxHp)
+			index = #AT_Damage
+			strike(2000)
+			AT_Equal(#reflected(index), 0, "reflects past 30 % of max HP")
+			AT_Check(BT_WaitEvent(since, "askara", "mirror_end", 3.5) ~= nil, "mirror did not end")
+			AT_Check(not Askara.tinted(boss), "boss tinted after the mirror")
+			index = #AT_Damage
+			strike(1000)
+			AT_Equal(#reflected(index), 0, "reflects after the mirror")
+		end, {mirrorEvery = 1.00, mirrorWarn = 0.50, mirrorTime = 3.00})
+	end)
+
+	AT_Test("askara_phases", function()
 		askaraFight(function(def)
 			local since = #BT_Events
-			local before = nearCount()
+			local warlocks = BT_Leftovers({"nerw"}, def.homeX, def.homeY, 1500)
 			BT_DamageTo("askara", 0.70)
 			AT_Wait(0.5)
 			AT_Equal(def.state, Boss.ACTIVE, "state after damage")
 			AT_Equal(phasesSince(since), 0, "phases above 50 %")
-			AT_Equal(nearCount(), before, "shades above 50 %")
 			BT_DamageTo("askara", 0.50)
 			AT_Wait(0.5)
-			AT_Equal(#BT_EventsSince(since, "askara", "phase:shade"), 1, "phase events at 50 %")
-			checkShade(def.fight, "at 50 %")
-			AT_Equal(nearCount(), before + 1, "shades near the boss at 50 %")
-			BT_DamageTo("askara", 0.20)
+			AT_Equal(#BT_EventsSince(since, "askara", "phase:mirror"), 1, "phase events at 50 %")
+			AT_Equal(BT_Leftovers({"nerw"}, def.homeX, def.homeY, 1500), warlocks, "warlock adds")
+			AT_Equal(#def.fight.units, 0, "units spawned by the fight")
+			BT_DamageTo("askara", 0.19)
 			AT_Wait(0.5)
+			AT_Equal(#BT_EventsSince(since, "askara", "phase:torment"), 1, "phase events at 20 %")
+			AT_Check(def.fight.late == true, "late cadence not switched on at 20 %")
 			SetWidgetLife(def.unit, GetUnitState(def.unit, UNIT_STATE_MAX_LIFE))
-			BT_DamageTo("askara", 0.40)
+			BT_DamageTo("askara", 0.10)
 			AT_Wait(0.5)
-			AT_Equal(phasesSince(since), 1, "phases after more damage and a heal")
-			checkShade(def.fight, "after more damage")
-			AT_Equal(nearCount(), before + 1, "shades near the boss after more damage")
+			AT_Equal(phasesSince(since), 2, "phases after a heal and more damage")
 		end)
 	end)
 
-	AT_Test("askara_reset_clears_shade", function()
+	AT_Test("askara_reset_clears_all", function()
 		askaraFight(function(def)
+			local boss = def.unit
+			local fx = BT_LiveFx()
 			local since = #BT_Events
-			local before = nearCount()
-			BT_DamageTo("askara", 0.50)
-			AT_Wait(0.5)
-			local shades = checkShade(def.fight, "before leaving")
+			BT_DamageTo("askara", 0.45)
+			AT_Check(BT_WaitEvent(since, "askara", "link", 2) ~= nil, "no soul link")
+			AT_Check(BT_WaitEvent(since, "askara", "mirror", 2) ~= nil, "no mirror")
+			AT_Check(Askara.tinted(boss), "boss not tinted in the mirror")
+			AT_Check(BossFx.live("lightning") > fx.lightning, "no chain before the reset")
 			BT_AwaitLeashReset("askara")
 			AT_Wait(0.5)
-			AT_Equal(#BT_EventsSince(since, "askara", "reset"), 1, "reset events")
-			for i, u in ipairs(shades) do
-				AT_Equal(GetUnitTypeId(u), 0, "shade " .. i .. " not removed")
+			for kind, n in pairs(fx) do
+				AT_Equal(BossFx.live(kind), n, kind .. " left after reset")
 			end
-			AT_Equal(nearCount(), before, "shades near the boss after reset")
-			local boss = def.unit
-			AT_Check(GetWidgetLife(boss) >= GetUnitState(boss, UNIT_STATE_MAX_LIFE) * 0.99, "boss HP not restored: " .. GetWidgetLife(boss))
-			AT_Check(BT_AtHome("askara"), "boss not home")
+			AT_Check(not Askara.tinted(boss), "boss still tinted after reset")
+			AT_Log("INFO askara tint fields after reset " .. BlzGetUnitIntegerField(boss, UNIT_IF_TINTING_COLOR_RED) .. "/" .. BlzGetUnitIntegerField(boss, UNIT_IF_TINTING_COLOR_GREEN) .. "/" .. BlzGetUnitIntegerField(boss, UNIT_IF_TINTING_COLOR_BLUE) .. "/" .. BlzGetUnitIntegerField(boss, UNIT_IF_TINTING_COLOR_ALPHA))
+			AT_Check(def.fight == nil, "fight still set after reset")
 			BT_Enter("askara")
-			local again = #BT_Events
-			BT_DamageTo("askara", 0.50)
-			AT_Wait(0.5)
-			AT_Equal(phasesSince(again), 1, "phase re-armed after reset")
-		end)
+			local index = #AT_Damage
+			strike(1000)
+			AT_Wait(0.2)
+			AT_Equal(#reflected(index), 0, "reflects after reset")
+		end, {linkFirst = 1.00, linkTime = 60.00, linkBreak = 100000.00, mirrorEvery = 1.00, mirrorWarn = 0.20, mirrorTime = 60.00})
 	end)
 
 	AT_Test("askara_respawn_timer", function()
@@ -1961,7 +2347,7 @@ do
 			BT_DamageTo("askara", 0.50)
 			AT_Wait(0.5)
 			AT_Equal(phasesSince(since), 1, "phases of the timed respawn")
-			checkShade(def.fight, "timed respawn")
+			AT_Equal(#BT_EventsSince(since, "askara", "phase:mirror"), 1, "mirror phase of the timed respawn")
 		end)
 	end)
 end

@@ -143,11 +143,20 @@ local errors = {}
 dofile(arg[1] .. "/src/core/safe_callbacks.lua")
 LuaErrorHook = function(message) errors[#errors + 1] = message end
 
-local deathHandlers, damageHandlers = {}, {}
+local deathHandlers, damageHandlers, attackHandlers = {}, {}, {}
+EVENT_PLAYER_UNIT_ATTACKED = "attacked"
 Events = {onUnit = function(event, fn)
-	assert(event == EVENT_PLAYER_UNIT_DEATH, "only DEATH is used")
-	deathHandlers[#deathHandlers + 1] = fn
+	assert(event == EVENT_PLAYER_UNIT_DEATH or event == EVENT_PLAYER_UNIT_ATTACKED, "only DEATH and ATTACKED are used")
+	local list = event == EVENT_PLAYER_UNIT_DEATH and deathHandlers or attackHandlers
+	list[#list + 1] = fn
 end}
+local attacker = nil
+function GetAttacker() return attacker end
+local function attack(source, target)
+	attacker = source
+	for _, fn in ipairs(attackHandlers) do fn(target) end
+	attacker = nil
+end
 Damage = {onAfter = function(fn) damageHandlers[#damageHandlers + 1] = fn end}
 
 dofile(arg[1] .. "/src/core/difficulty.lua")
@@ -248,6 +257,20 @@ advance(0)
 check(#log == 0, "phases fire once per fight")
 
 local fight = def.fight
+attack(hero, wolf)
+check(fight.target == nil, "an attack on the boss is not its target")
+attack(wolf, hero)
+check(fight.target == hero, "the core tracks the unit the boss attacks")
+local ended = {}
+fight:onEnd(function() ended[#ended + 1] = "a" end)
+fight:onEnd(function() error("cleanup boom") end)
+fight:onEnd(function() ended[#ended + 1] = "c:" .. tostring(fight:alive()) end)
+local cancelled = 0
+local cancelMe = fight:every(1, function() cancelled = cancelled + 1 end)
+advance(1)
+fight:cancel(cancelMe)
+advance(3)
+check(cancelled == 1, "a cancelled timer stops: " .. cancelled)
 local add = fight:spawn("add1", 10, 10)
 local dummy = fight:dummy("h01T", 20, 20, 3)
 check(dummy.timedLife == 3 and dummy.owner == AGGRO, "dummy has timed life")
@@ -272,6 +295,10 @@ check(everyRuns == 4, "every runs while the fight lives: " .. everyRuns)
 advance(1)
 check(def.state == Boss.IDLE and def.fight == nil, "leash resets after 10 s without a hero in range")
 check(events[#events] == "wolf:reset:1" and hooks.reset == fight, "reset event and hook")
+check(table.concat(ended, ",") == "a,c:false", "onEnd runs once per fight in order, after the fight died: " .. table.concat(ended, ","))
+check(#errors == 1 and errors[1]:find("cleanup boom", 1, true), "an onEnd error is reported and the rest still run")
+errors = {}
+LuaErrorHook = function(message) errors[#errors + 1] = message end
 check(wolf.x == 0 and wolf.y == 0 and wolf.facing == 90, "boss moved home")
 check(wolf.life == 1000 and wolf.mana == 100, "life and mana refilled")
 check(wolf.orders[#wolf.orders] == "stop" and not wolf.invulnerable and wolf.buffsRemoved == 1, "stopped, vulnerable, buffs removed")
@@ -310,6 +337,8 @@ hero.x = 500
 hit(hero, wolf, 50)
 local fight3 = def.fight
 local add3 = fight3:spawn("add1", 10, 10)
+local endedOnDeath = 0
+fight3:onEnd(function() endedOnDeath = endedOnDeath + 1 end)
 local waitedThrough = false
 fight3:run(function(wait)
 	wait(1)
@@ -322,6 +351,7 @@ check(def.state == Boss.DEAD and wolf.dead, "lethal hit kills")
 advance(0)
 check(#log == 0, "a lethal hit fires no phases")
 check(hooks.death == fight3 and add3.removed, "death cleans up and passes the fight")
+check(endedOnDeath == 1, "onEnd runs on death")
 check(events[#events] == "wolf:death:3", events[#events])
 
 hit(hero, wolf, 10)
@@ -494,11 +524,12 @@ check(Boss.baseHp(5) == 3200 and Boss.baseHp(12) == 6000 and Boss.baseHp(45) == 
 check(Boss.maxHp(12, 1) == 6000 and Boss.maxHp(12, 3) == 12000 and Boss.maxHp(12, 5) == 18000, "HP x (n + 1) / 2")
 check(Boss.maxHp(12, 0) == 6000 and Boss.maxHp(27, 2) == 18000, "no players counts as one; 2 players x 1.5")
 dofile(arg[1] .. "/src/bosses/shares.lua")
-local SHARE_LEVELS = {noaru = 27, amatista = 20, cronk = 41}
+local SHARE_LEVELS = {noaru = 27, amatista = 20, cronk = 41, cospar = 35}
 local SHARE_EXPECTED = {
 	noaru = {birdLife = {600, 1200}, birdHeal = {1387, 2775}, birdKill = {416, 832}},
 	amatista = {eggLife = {550, 1100}, markHeal = {438, 876}},
 	cronk = {wolfLife = {1800, 3600}},
+	cospar = {assassinLife = {600, 1200}, chargeBoss = {456, 912}},
 }
 for id, keys in pairs(SHARE_EXPECTED) do
 	for key, values in pairs(keys) do

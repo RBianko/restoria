@@ -31,7 +31,7 @@ do
 		end
 	end
 
-	local def = Boss.define{
+	Boss.define{
 		id = "cronk",
 		type = "nsw3",
 		level = 41,
@@ -45,11 +45,4 @@ do
 			{id = "wolves33", atLife = 0.33, run = callWolves},
 		},
 	}
-
-	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function(target)
-		local fight = def.fight
-		if fight and GetAttacker() == def.unit then
-			fight.target = target
-		end
-	end)
 end
