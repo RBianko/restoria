@@ -30,6 +30,7 @@ do
 			second = {kind = "damage", stat = "INT", flat = 80, k = 0.65}},
 		{code = "A2S2", tier = 2, kind = "damage", shape = "burst", stat = "INT", flat = 200, k = 1.65},
 		{code = "A2S3", tier = 2, kind = "damage", shape = "nova", stat = "INT", flat = 130, k = 1.05},
+		{code = "A2P1", tier = 2, kind = "heal", shape = "sanctuary", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.20, 0.22, 0.24, 0.26, 0.28}},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}

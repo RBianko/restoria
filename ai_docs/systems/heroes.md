@@ -231,6 +231,7 @@ branches' new `A0xx` objects cannot collide).
 |---|---|---|---|---|---|---|
 | rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-1690, 735) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave | A013, A2R1 | K A013 |
 | sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-745, 5580) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | A2S1, A2S2 | U A2S1 ← A01M |
+| prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-2590, 1560) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | A016, A2P1 | K A016 |
 
 Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
 - **Rider** (`heroes/spells/rider.lua`, `Rider`): A2R1 Momentum (passive icon, `AEev` 0 %): each attack on an enemy adds a
@@ -250,6 +251,15 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   Frost stuns 1 s (one `DummyCast` of `A2S6`, an `ACtb` copy with 0 damage, per enemy), none x 1.25; the attunement is
   spent. A2S4 Arcane Aura (`AHab`, Hab1 0.75 / 1.0 mana/s absolute, r 900): +3 / 4 % spell power per allied player hero
   within 900, at most 4 (`Stats.addSource`, refreshed every 1 s). CD 10 / 14 / 9, mana 80, 90 / 90, 100 / 70, 80.
+- **Prophet** (`heroes/spells/prophet.lua`, `Prophet`): A2P1 Sanctuary (`ANcl` point, order `blizzard`, r 300, 6 s
+  `Zones` zone tagged `sanctuary`): allies inside heal `20 + 0.2 x INT` / `22 + 0.22 x INT` per second (`Heal.apply`,
+  6 ticks) and take 10 / 12 % less damage (`Damage.onBefore`, `Zones.covering`). A2P2 Wellspring (`Ainf`, all Inf fields
+  0, requirement cleared, buff `B2P1`, 10 s on an ally or self): +3 / 4 mana per second (0.5 s ticks) and the first spell
+  the ally casts in that time gets its mana cost back, at most 150 / 200 (spell effect event, Wellspring itself excluded).
+  A2P3 Resurrection (`ANcl` point, order `resurrection`, 3 s follow-through, Ncl5 0 so a move order cancels it): when
+  the channel ends after the full 3 s (end-cast time, `Prophet.completed`), every dead allied player hero within 300 of
+  the point is revived where it fell with 30 / 40 % HP and mana and its pending village respawn is cancelled
+  (`Respawn.revived`). CD 20 / 25 / 150, 120 (L3-5: 105, 90, 75); mana 110 / 50 / 150.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.
@@ -278,6 +288,10 @@ ATK/ARMOR); `SkillScaling.linear(v1, v2)` extends percentages, durations and cap
 Starts `udg_ReviveHeroSeconds[pid]` (10 s), shows a timer dialog titled with the player name to that
 player (`udg_DeathTimer[pid]`), `TriggerSleepAction(10)`, destroys the dialog, `ReviveHeroLoc` at the
 center of `gg_rct_HeroSpawn1stVillage` with effect, pans camera and selects. Fixed 10 s, no level scaling.
+Since the Prophet (2026-11-30) each death is a record per player: `Respawn.revived(hero)` (called by Resurrection)
+destroys the dialog at once and the sleeping action then returns without moving the hero; a newer death replaces the
+record, and a hero alive when the sleep ends is left alone. `Respawn.pending(hero)` tells whether the village respawn
+is still to come.
 `PetHeroDead` runs on the same death (see pet).
 
 ## Pet system (`pet.lua`)

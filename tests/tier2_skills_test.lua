@@ -50,4 +50,12 @@ check(near(m, 1.25) and burn == 0, "no attunement: +25 %")
 check(near(Sorcerer.auraPower(1, 2), 0.06) and near(Sorcerer.auraPower(2, 6), 0.16), "Arcane Aura 3 / 4 % per ally, at most 4")
 check(registered.A2S1 and registered.A2S2 and registered.A2S3, "Sorcerer spells registered")
 
+-- Prophet: Wellspring gives back the cost up to the cap; Sanctuary's reduction grows by the L1 -> L2 step.
+dofile(root .. "/src/heroes/spells/prophet.lua")
+check(Prophet.refund(70, 150) == 70 and Prophet.refund(260, 200) == 200 and Prophet.refund(0, 150) == 0, "refund capped")
+check(near(Prophet.reduction(1), 0.10) and near(Prophet.reduction(2), 0.12), "Sanctuary -10 / -12 %")
+check(Prophet.completed(10.0, 13.0) and Prophet.completed(10.0, 12.9), "a channel that ran its 3 s revives")
+check(not Prophet.completed(10.0, 11.0), "a channel stopped after 1 s revives nobody")
+check(registered.A2P1 and registered.A2P2 and registered.A2P3, "Prophet spells registered")
+
 print("TIER2_SKILLS_OK")

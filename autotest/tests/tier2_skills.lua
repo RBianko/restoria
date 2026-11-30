@@ -18,6 +18,10 @@ do
 	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_EFFECT, function(caster)
 		spellEffects[caster] = (spellEffects[caster] or 0) + 1
 	end)
+	local endCasts = {}
+	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_ENDCAST, function(caster)
+		endCasts[#endCasts + 1] = string.format("%s@%.2f", GetObjectName(GetSpellAbilityId()), Clock.now())
+	end)
 
 	local function remoteSpot()
 		return GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098)
@@ -502,6 +506,128 @@ do
 			end
 		end)
 	end)
+
+	-- Prophet
+	local function ally(code, dx, dy)
+		local u = dummy(P, dx, dy, {code = code, life = 1000, awake = true})
+		BlzSetUnitRealField(u, UNIT_RF_MANA_REGENERATION, 0)
+		return u
+	end
+
+	AT_Test("balance_skill_A2P1_sanctuary", function()
+		local row = SkillScaling.row("A2P1")
+		for level = 1, 2 do
+			withHero("H00V", 45, function(hero)
+				learn(hero, "A2P1", level)
+				BlzSetUnitMaxMana(hero, 1000)
+				local inside = ally("hfoo", 300, 0)
+				local outside = ally("hfoo", 300, 450)
+				local per = SkillScaling.amount(hero, row, level)
+				local since = #heals
+				castPoint(hero, "A2P1", "blizzard", GetUnitX(inside), GetUnitY(inside))
+				AT_Wait(1.5)
+				local before = #events
+				Damage.deal(hero, inside, 100, Damage.ELEMENTAL)
+				Damage.deal(hero, outside, 100, Damage.ELEMENTAL)
+				local hitIn, hitOut = nil, nil
+				for i = before + 1, #events do
+					if events[i].target == inside then hitIn = events[i].amount end
+					if events[i].target == outside then hitOut = events[i].amount end
+				end
+				AT_Log("INFO A2P1 level " .. level .. ": hit inside " .. tostring(hitIn) .. ", outside " .. tostring(hitOut))
+				AT_Check(hitIn ~= nil and hitOut ~= nil and near(hitIn, hitOut * (1 - Prophet.reduction(level)), 0.01), "Sanctuary reduction " .. tostring(hitIn) .. " vs " .. tostring(hitOut))
+				AT_Wait(5.5)
+				local total, count = healsOn(since, hero, inside)
+				AT_Log("INFO A2P1 level " .. level .. ": healed " .. string.format("%.1f", total) .. " in " .. count .. ", formula 6 x " .. string.format("%.1f", per))
+				AT_Equal(count, 6, "six ticks inside")
+				AT_Check(near(total, 6 * per), "Sanctuary healed " .. total .. ", formula " .. 6 * per)
+				AT_Equal(select(2, healsOn(since, hero, outside)), 0, "ally outside healed")
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2P2_wellspring", function()
+		local regen = {3, 4}
+		for level = 1, 2 do
+			withHero("H00V", 45, function(hero)
+				learn(hero, "A2P2", level)
+				BlzSetUnitMaxMana(hero, 1000)
+				local friend = ally("H00U", 200, 0)
+				SetHeroLevel(friend, 45, false)
+				learn(friend, "A2S2", 1)
+				BlzSetUnitMaxMana(friend, 1000)
+				BlzSetUnitRealField(friend, UNIT_RF_MANA_REGENERATION, 0)
+				SetUnitState(friend, UNIT_STATE_MANA, 100)
+				AT_Wait(4.0)
+				local natural = GetUnitState(friend, UNIT_STATE_MANA) - 100
+				castTarget(hero, "A2P2", "innerfire", friend)
+				AT_Check(AT_WaitUntil(function() return Prophet.springOf(friend) ~= nil end, 2), "no Wellspring on the ally")
+				local start = GetUnitState(friend, UNIT_STATE_MANA)
+				AT_Wait(4.0)
+				local gained = GetUnitState(friend, UNIT_STATE_MANA) - start - natural
+				AT_Log("INFO A2P2 level " .. level .. ": mana +" .. string.format("%.1f", gained) .. " in 4 s above the natural " .. string.format("%.1f", natural))
+				AT_Check(near(gained, 4 * regen[level], regen[level] * 0.6), "Wellspring regen " .. gained .. " in 4 s, expected about " .. 4 * regen[level])
+				local enemy = dummy(AGGRO, 350)
+				BlzEndUnitAbilityCooldown(friend, FourCC("A2S2"))
+				local manaBefore = GetUnitState(friend, UNIT_STATE_MANA)
+				AT_Check(IssueImmediateOrder(friend, "thunderclap"), "ally burst rejected")
+				AT_Check(AT_WaitUntil(function() return Prophet.springOf(friend).used end, 3), "no refund")
+				AT_Wait(0.2)
+				local net = GetUnitState(friend, UNIT_STATE_MANA) - manaBefore
+				AT_Log("INFO A2P2 refund: mana change over the 90-mana cast " .. string.format("%.1f", net))
+				AT_Check(net > -1, "the 90-mana spell was not refunded: " .. net)
+				RemoveUnit(enemy)
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2P3_resurrection", function()
+		local P2 = Player(1)
+		SetPlayerAllianceStateBJ(P, P2, bj_ALLIANCE_ALLIED)
+		SetPlayerAllianceStateBJ(P2, P, bj_ALLIANCE_ALLIED)
+		withHero("H00V", 45, function(hero)
+			learn(hero, "A2P3", 1)
+			BlzSetUnitMaxMana(hero, 1000)
+			local x, y = remoteSpot()
+			local friend = CreateUnit(P2, FourCC("H001"), x + 300, y, 0)
+			spawned[#spawned + 1] = friend
+			SetHeroLevel(friend, 30, false)
+			local previous = udg_HeroPlayer[2]
+			udg_HeroPlayer[2] = friend
+			local ok, err = pcall(function()
+				local fx, fy = GetUnitX(friend), GetUnitY(friend)
+				KillUnit(friend)
+				AT_Wait(0.5)
+				AT_Check(Respawn.pending(friend), "respawn not pending after the death")
+				castPoint(hero, "A2P3", "resurrection", fx, fy)
+				AT_Check(AT_WaitUntil(function() return UnitAlive(friend) end, 4.5), "not revived")
+				local share = GetWidgetLife(friend) / GetUnitState(friend, UNIT_STATE_MAX_LIFE)
+				AT_Log("INFO A2P3: revived at " .. string.format("%.0f, %.0f", GetUnitX(friend), GetUnitY(friend)) .. " with " .. string.format("%.2f", share) .. " HP")
+				AT_Check(near(share, 0.30, 0.02), "HP share " .. share)
+				AT_Check(not Respawn.pending(friend), "the village respawn is still pending")
+				AT_Wait(8.0)
+				local dx, dy = GetUnitX(friend) - fx, GetUnitY(friend) - fy
+				AT_Check(UnitAlive(friend) and dx * dx + dy * dy < 100 * 100, "moved after the respawn timer ended: " .. math.sqrt(dx * dx + dy * dy))
+				KillUnit(friend)
+				AT_Wait(0.5)
+				BlzEndUnitAbilityCooldown(hero, FourCC("A2P3"))
+				castPoint(hero, "A2P3", "resurrection", GetUnitX(friend), GetUnitY(friend))
+				AT_Wait(1.0)
+				local orderBefore = GetUnitCurrentOrder(hero)
+				local stopped = IssuePointOrder(hero, "move", GetUnitX(hero) - 300, GetUnitY(hero))
+				AT_Log("INFO A2P3 move order at " .. string.format("%.2f", Clock.now()) .. ": order before " .. orderBefore .. ", move " .. tostring(stopped) .. ", order after " .. GetUnitCurrentOrder(hero) .. ", alive " .. tostring(UnitAlive(friend)))
+				AT_Wait(3.0)
+				AT_Log("INFO A2P3 end casts " .. table.concat(endCasts, " "))
+				AT_Check(not UnitAlive(friend), "an interrupted channel revived the hero")
+				AT_Check(Respawn.pending(friend), "the village respawn must still come")
+				AT_Check(AT_WaitUntil(function() return UnitAlive(friend) end, 8), "village respawn did not happen")
+			end)
+			udg_HeroPlayer[2] = previous
+			if not ok then
+				error(err, 0)
+			end
+		end)
+	end, {slow = true})
 
 	AT_Test("tier2_rider_object_data", function()
 		withHero("H00N", 45, function(hero)
