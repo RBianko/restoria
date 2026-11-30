@@ -154,4 +154,171 @@ do
 			end
 		end)
 	end)
+
+	-- Keeper
+	local function ally(dx, dy, life, maxLife)
+		local u = dummy(P, dx, dy or 0, {life = life or 1000, maxLife = maxLife, awake = true})
+		return u
+	end
+
+	-- A second player's hero, allied, registered as udg_HeroPlayer[2] for the duration of fn.
+	local function withFriendHero(hero, dx, dy, fn)
+		local P2 = Player(1)
+		SetPlayerAllianceStateBJ(P, P2, bj_ALLIANCE_ALLIED)
+		SetPlayerAllianceStateBJ(P2, P, bj_ALLIANCE_ALLIED)
+		local friend = CreateUnit(P2, FourCC("H001"), GetUnitX(hero) + dx, GetUnitY(hero) + (dy or 0), 0)
+		T.spawned[#T.spawned + 1] = friend
+		SetHeroLevel(friend, 30, false)
+		BlzSetUnitMaxHP(friend, 10000)
+		BlzSetUnitRealField(friend, UNIT_RF_HIT_POINTS_REGENERATION_RATE, 0)
+		local previous = udg_HeroPlayer[2]
+		udg_HeroPlayer[2] = friend
+		local ok, err = pcall(fn, friend)
+		udg_HeroPlayer[2] = previous
+		if not ok then
+			error(err, 0)
+		end
+	end
+
+	AT_Test("balance_skill_A2K1_lifebloom", function()
+		local row = SkillScaling.row("A2K1")
+		for level = 1, 2 do
+			withHero("H00T", function(hero)
+				learn(hero, "A2K1", level)
+				local friend = ally(200, 0, 1000, 100000)
+				local perTick = SkillScaling.amount(hero, row, level) / 8
+				local bloom = SkillScaling.amount(hero, row, level, "second")
+				local since = #T.heals
+				castTarget(hero, "A2K1", "innerfire", friend)
+				AT_Check(AT_WaitUntil(function() return Keeper.bloomOf(friend) ~= nil end, 2), "no Lifebloom on the ally")
+				AT_Check(AT_WaitUntil(function() return Keeper.bloomOf(friend) == nil end, 9.5), "Lifebloom did not bloom after 8 s")
+				local total, count = T.healsOn(since, hero, friend)
+				AT_Log("INFO A2K1 level " .. level .. ": " .. string.format("%.1f", total) .. " in " .. count .. ", formula 8 x " .. string.format("%.1f + %.1f", perTick, bloom))
+				AT_Equal(count, 9, "eight ticks and a bloom")
+				AT_Check(near(total, 8 * perTick + bloom, 1.0), "Lifebloom healed " .. total .. ", formula " .. (8 * perTick + bloom))
+				since = #T.heals
+				for _ = 1, 3 do
+					castTarget(hero, "A2K1", "innerfire", friend)
+					AT_Wait(0.8)
+				end
+				AT_Equal(Keeper.bloomOf(friend) and Keeper.bloomOf(friend).stacks, 3, "three casts, three stacks")
+				local before = #T.heals
+				AT_Wait(1.1)
+				local tick = T.heals[#T.heals]
+				AT_Check(#T.heals > before and tick.target == friend and near(tick.amount, 3 * perTick, 0.5), "a tick with 3 stacks: " .. tostring(tick and tick.amount))
+			end)
+		end
+	end)
+
+	AT_Test("tier2_keeper_lifebloom_blooms_at_low_life", function()
+		withHero("H00T", function(hero)
+			learn(hero, "A2K1", 1)
+			local friend = ally(200, 0, 1000, 1000)
+			castTarget(hero, "A2K1", "innerfire", friend)
+			AT_Check(AT_WaitUntil(function() return Keeper.bloomOf(friend) ~= nil end, 2), "no Lifebloom on the ally")
+			local since = #T.heals
+			Damage.deal(hero, friend, 400, Damage.ELEMENTAL)
+			AT_Equal(select(2, T.healsOn(since, hero, friend)), 0, "a hit leaving 60 % bloomed")
+			Damage.deal(hero, friend, 300, Damage.ELEMENTAL)
+			local total, count = T.healsOn(since, hero, friend)
+			AT_Log("INFO A2K1 low-life bloom: " .. string.format("%.1f", total) .. " in " .. count .. ", life now " .. string.format("%.0f", GetWidgetLife(friend)))
+			AT_Equal(count, 1, "the hit under 35 % blooms once")
+			AT_Check(near(total, SkillScaling.amount(hero, SkillScaling.row("A2K1"), 1, "second"), 1.0), "bloom of one stack")
+			AT_Equal(Keeper.bloomOf(friend), nil, "Lifebloom ended with the bloom")
+			AT_Equal(GetUnitAbilityLevel(friend, FourCC("B2K1")), 0, "buff removed with the early bloom")
+		end)
+	end)
+
+	AT_Test("balance_skill_A2K3_thornbind", function()
+		local row = SkillScaling.row("A2K3")
+		for level = 1, 2 do
+			withHero("H00T", function(hero)
+				learn(hero, "A2K3", level)
+				withFriendHero(hero, 250, 0, function(friend)
+					SetWidgetLife(friend, 2000)
+					local enemy = dummy(AGGRO, 400)
+					local expected = SkillScaling.amount(hero, row, level)
+					local since, healsSince = #events, #T.heals
+					castTarget(hero, "A2K3", "entanglingroots", enemy)
+					AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "Thornbind did not hit")
+					AT_Wait(0.3)
+					local got = hits(since, hero, enemy)
+					local healed = T.healsOn(healsSince, hero, friend)
+					AT_Log("INFO A2K3 level " .. level .. ": " .. string.format("%.1f", sum(got)) .. ", formula " .. string.format("%.1f", expected) .. ", heal on the injured hero " .. string.format("%.1f", healed))
+					AT_Equal(#got, 1, "one hit (stock roots deal 0)")
+					AT_Check(near(sum(got), expected), "Thornbind " .. sum(got) .. ", formula " .. expected)
+					AT_Equal(got[1].kind, Damage.ELEMENTAL, "elemental")
+					AT_Check(near(healed, sum(got) * Keeper.THORN_SHARE, 1.0), "half the damage heals the injured hero")
+					AT_Check(GetUnitAbilityLevel(enemy, FourCC("BEer")) > 0, "enemy rooted")
+					AT_Wait(2.2)
+					AT_Equal(GetUnitAbilityLevel(enemy, FourCC("BEer")), 0, "root over after 2 s")
+				end)
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2K4_barkskin", function()
+		for level = 1, 2 do
+			withHero("H00T", function(hero)
+				learn(hero, "A2K4", level)
+				learn(hero, "A2K1", 1)
+				local friend = ally(200, 0, 1000, 100000)
+				local enemy = dummy(AGGRO, 500)
+				local plain = landed(enemy, friend)
+				castTarget(hero, "A2K4", "antimagicshell", friend)
+				AT_Check(AT_WaitUntil(function() return Keeper.barked(friend) end, 2), "no Barkskin on the ally")
+				local barked = landed(enemy, friend)
+				AT_Log("INFO A2K4 level " .. level .. ": hit " .. string.format("%.1f -> %.1f", plain, barked))
+				AT_Check(near(barked, plain * (1 - Keeper.barkReduction(level)), 0.05), "Barkskin reduction")
+				local since = #T.heals
+				castTarget(hero, "A2K1", "innerfire", friend)
+				AT_Wait(1.8)
+				local tick = SkillScaling.amount(hero, SkillScaling.row("A2K1"), 1) / 8
+				AT_Check(near(T.healsOn(since, hero, friend), tick * Keeper.BARK_HEAL, 0.5), "Lifebloom tick on a barked ally x 1.25")
+				AT_Wait(Keeper.BARK_TIME)
+				AT_Check(not Keeper.barked(friend), "Barkskin over after 10 s")
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2K2_grove_guardian", function()
+		local row = SkillScaling.row("A2K2")
+		for level = 1, 2 do
+			withHero("H00T", function(hero)
+				learn(hero, "A2K2", level)
+				local x, y = GetUnitX(hero) + 350, GetUnitY(hero)
+				local inside = ally(350, 250, 1000, 100000)
+				local outside = ally(350, 650, 1000, 100000)
+				castPoint(hero, "A2K2", "forceofnature", x, y)
+				AT_Check(AT_WaitUntil(function() return Keeper.treantOf(hero) ~= nil end, 3), "no treant")
+				local treant = Keeper.treantOf(hero)
+				T.spawned[#T.spawned + 1] = treant
+				SetUnitInvulnerable(treant, true)
+				PauseUnit(treant, true)
+				local life, attack = Keeper.treantStats(level, GetHeroInt(hero, true))
+				AT_Equal(GetUnitTypeId(treant), FourCC("n2K1"), "treant type")
+				AT_Equal(BlzGetUnitMaxHP(treant), math.floor(life + 0.5), "treant HP from INT")
+				AT_Equal(BlzGetUnitBaseDamage(treant, 0), math.floor(attack + 0.5), "treant base damage from INT")
+				local since = #T.heals
+				AT_Wait(6.2)
+				local per = SkillScaling.amount(hero, row, level)
+				local total, count = T.healsOn(since, hero, inside)
+				AT_Log("INFO A2K2 level " .. level .. ": " .. string.format("%.1f", total) .. " in " .. count .. ", formula " .. string.format("%.1f", per) .. " per second")
+				AT_Check(count >= 6 and count <= 7, "one tick per second on the ally at 250: " .. count)
+				AT_Check(near(total, count * per, 0.5), "grove heal " .. total .. ", formula " .. count .. " x " .. per)
+				AT_Equal(select(2, T.healsOn(since, hero, outside)), 0, "ally at 650 healed")
+			end)
+		end
+	end)
+
+	AT_Test("tier2_keeper_object_data", function()
+		withHero("H00T", function(hero)
+			for level = 1, 5 do
+				AT_Check(near(abilityReal(hero, "A2K3", "Eer1", level), 0, 0.001), "Thornbind stock damage 0 at " .. level)
+				AT_Check(near(abilityReal(hero, "A2K3", "adur", level), 2, 0.01), "Thornbind root 2 s at " .. level)
+				AT_Check(near(abilityReal(hero, "A2K1", "Inf1", level), 0, 0.001), "Lifebloom stock Inner Fire 0 at " .. level)
+				AT_Check(near(abilityReal(hero, "A2K1", "adur", level), 8, 0.01), "Lifebloom 8 s at " .. level)
+			end
+		end)
+	end)
 end

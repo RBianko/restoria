@@ -110,6 +110,9 @@ local px, py = Targets.pointBefore(0, 0, 300, 400, 100)
 assert(near(px, 240) and near(py, 320), "100 short of the target")
 px, py = Targets.pointBefore(0, 0, 30, 40, 100)
 assert(px == 0 and py == 0, "already closer than the gap")
+assert(Targets.lowestShare({{unit = "a", life = 500, max = 1000}, {unit = "b", life = 300, max = 400}, {unit = "c", life = 200, max = 1000}}) == "c", "lowest life share wins")
+assert(Targets.lowestShare({{unit = "a", life = 100, max = 100}, {unit = "b", life = 50, max = 50}}) == nil, "nobody injured: nil")
+assert(Targets.lowestShare({{unit = "a", life = 40, max = 100}, {unit = "b", life = 20, max = 50}}) == "a", "tie keeps list order")
 
 local me, foe = {id = 1}, {id = 2}
 local caster = unit({name = "caster", x = 0, y = 0, owner = me})

@@ -91,12 +91,12 @@ function Damage.deal(source, target, amount, kind)
 	local event = {source = source, target = target, amount = amount, kind = kind, isAttack = false, isSpell = true}
 	for _, fn in ipairs(before) do fn(event) end
 	dealt[#dealt + 1] = event
+	for _, fn in ipairs(after) do fn(event) end
 	target.life = target.life - event.amount
 	if target.life <= 0 then
 		target.life, target.alive = 0, false
 	end
-	for _, fn in ipairs(after) do fn(event) end
-	return true
+	return true, event.amount
 end
 local function attack(source, target, amount)
 	local event = {source = source, target = target, amount = amount, kind = Damage.PHYSICAL, isAttack = true, isSpell = false}
@@ -184,6 +184,96 @@ do
 	advance(now + 15.1)
 	check(not SoulWarden.inForm(warden) and near(warden.scale, 1.0), "form over after 15 s, scale back")
 	check(near(attack(far, warden, 100), 100), "no reduction after the form")
+end
+
+-- Keeper
+function UnitRemoveAbility(u, id) u.abilities[id] = nil end
+function KillUnit(u) u.alive = false end
+local summons, zones = {}, {}
+Zones = {
+	summon = function(owner, code, x, y, duration, stats)
+		local u = unit(owner, x, y, {life = stats.life})
+		u.code, u.damage, u.duration = code, stats.damage, duration
+		summons[#summons + 1] = u
+		return u
+	end,
+	start = function(opts) zones[#zones + 1] = opts; return opts end,
+	units = function(zone, keep) return Targets.near(zone.follow.x, zone.follow.y, zone.radius, keep) end,
+}
+dofile(root .. "/src/heroes/spells/keeper.lua")
+check(registered.A2K1 and registered.A2K2 and registered.A2K3 and registered.A2K4, "Keeper skills registered")
+local stackState = {}
+for i = 1, 4 do Keeper.addStack(stackState, i, 10, 20) end
+check(stackState.stacks == 3 and stackState.ends == 4 + 8, "stacks cap at 3, each cast restarts 8 s")
+check(Keeper.dropsLow(1000, 700, 1000) and not Keeper.dropsLow(1000, 600, 1000), "35 % threshold after the hit")
+local tl, ta = Keeper.treantStats(1, 100)
+check(tl == 1000 and near(ta, 45), "treant 400 + 6 x INT HP, 20 + 0.25 x INT attack")
+
+reset()
+now = 0.0
+do
+	local keeper = unit(0, 0, 0, {int = 100, hero = true})
+	local ally = unit(1, 200, 0, {life = 400, max = 2000, hero = true})
+	local enemy = unit(5, 300, 0, {life = 100000})
+	udg_HeroPlayer[1], udg_HeroPlayer[2] = keeper, ally
+	local row = SkillScaling.row("A2K1")
+	local perStack = SkillScaling.amount(keeper, row, 1) / 8
+	local bloomStack = SkillScaling.amount(keeper, row, 1, "second")
+	check(near(perStack * 8, 105 + 0.85 * 100) and near(bloomStack, 50 + 0.4 * 100), "Lifebloom numbers")
+	registered.A2K1(keeper, ally, 1)
+	advance(1.0)
+	check(#healed == 1 and near(healed[1].amount, perStack), "one stack ticks once a second")
+	registered.A2K1(keeper, ally, 1)
+	registered.A2K1(keeper, ally, 1)
+	registered.A2K1(keeper, ally, 1)
+	healed = {}
+	advance(2.0)
+	check(#healed == 1 and near(healed[1].amount, 3 * perStack), "three stacks tick x 3: " .. tostring(healed[1] and healed[1].amount))
+	healed = {}
+	advance(9.5)
+	local ticks, bloomed = 0, 0
+	for _, h in ipairs(healed) do
+		if near(h.amount, 3 * perStack) then ticks = ticks + 1 elseif near(h.amount, 3 * bloomStack) then bloomed = bloomed + 1 end
+	end
+	check(ticks == 7 and bloomed == 1 and Keeper.bloomOf(ally) == nil, "ticks to the end, then one bloom of 3 stacks: " .. ticks .. "/" .. bloomed)
+
+	ally.life = 2000
+	registered.A2K1(keeper, ally, 1)
+	healed = {}
+	Damage.deal(enemy, ally, 1000, Damage.ELEMENTAL)
+	check(#healed == 0 and Keeper.bloomOf(ally) ~= nil, "a hit leaving 50 % does not bloom")
+	Damage.deal(enemy, ally, 400, Damage.ELEMENTAL)
+	check(#healed == 1 and near(healed[1].amount, bloomStack) and Keeper.bloomOf(ally) == nil, "dropping under 35 % blooms once")
+	Damage.deal(enemy, ally, 100, Damage.ELEMENTAL)
+	check(#healed == 1, "no second bloom")
+
+	registered.A2K4(keeper, ally, 1)
+	check(Keeper.barked(ally) and near(attack(enemy, ally, 100), 85), "Barkskin: 100 -> 85")
+	registered.A2K1(keeper, ally, 1)
+	healed = {}
+	advance(now + 1.0)
+	check(near(healed[1].amount, perStack * Keeper.BARK_HEAL), "Lifebloom on a barked ally heals x 1.25")
+	advance(now + 10.0)
+	check(not Keeper.barked(ally) and near(attack(enemy, ally, 100), 100), "Barkskin over after 10 s")
+
+	ally.life, keeper.life = 1000, 900
+	healed = {}
+	registered.A2K3(keeper, enemy, 1)
+	local thorn = SkillScaling.amount(keeper, SkillScaling.row("A2K3"), 1)
+	check(near(dealt[#dealt].amount, thorn) and dealt[#dealt].kind == Damage.ELEMENTAL, "Thornbind damage")
+	check(#healed == 1 and healed[1].target == ally and near(healed[1].amount, thorn * 0.5), "half of it heals the most injured hero")
+
+	registered.A2K2(keeper, nil, 1, 250, 0)
+	local treant = summons[1]
+	check(treant.code == "n2K1" and treant.life == 1000 and near(treant.damage, 45) and treant.duration == 25, "treant summoned with INT stats")
+	healed = {}
+	zones[1].onTick(zones[1])
+	local regen = SkillScaling.amount(keeper, SkillScaling.row("A2K2"), 1)
+	local onAlly = 0
+	for _, h in ipairs(healed) do if h.target == ally then onAlly = onAlly + 1; check(near(h.amount, regen), "grove tick") end end
+	check(onAlly == 1 and near(regen, 6 + 0.06 * 100), "the injured ally in range heals once per tick")
+	registered.A2K2(keeper, nil, 1, 250, 0)
+	check(not treant.alive and Keeper.treantOf(keeper) == summons[2], "a second grove replaces the first treant")
 end
 
 print("TIER2_SKILLS_B_OK")

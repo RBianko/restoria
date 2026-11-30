@@ -233,6 +233,7 @@ branches' new `A0xx` objects cannot collide).
 | prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-2590, 1560) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | A016, A2P1 | K A016 |
 | defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-1170, 2115) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | A2D1, A2D2 | U A2D1 ← A008 |
 | soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-9485, -10690) | A01B Druid Armour, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form | A01B, A2U1 | K A01B |
+| keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-1830, -5550) | A2K1 Lifebloom, A2K2 Grove Guardian, A2K3 Thornbind, A2K4 Barkskin | A2K1, A2K2 | U A2K1 ← A00R |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -284,6 +285,19 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   every other enemy within 300 of the Warden that he bound takes 60 % of it. A2U3 Spirit Form (`Absk`, bsk1-3 0, buff
   `B2U1`, requirement cleared, order `berserk`): 15 s, takes 20 / 25 % less, model x 1.3, Druid Armour's block chance
   40 % instead of 25 (`SoulWarden.blockChance`, read by `HeroPassives`). CD 14 / 7 / 45, mana 60 / 35, 40 / 100.
+- **Keeper** (`heroes/spells/keeper.lua`, `Keeper`): A2K1 Lifebloom (`Ainf`, Inf fields 0, requirement cleared, buff `B2K1`,
+  8 s, range 600): one 1 s tick per target of `(105 + 0.85 x INT) / 8` / `(120 + 0.9 x INT) / 8` per stack, up to 3
+  stacks (each cast adds one, restarts the 8 s and takes the latest numbers); it blooms for `50 + 0.4 x INT` /
+  `55 + 0.45 x INT` per stack when the time runs out, or at once when a hit would leave the ally under 35 % of max HP
+  (`Damage.onAfter`, before the hit lands, so a bloom can save him; that ends the Lifebloom). A2K2 Grove Guardian (`ANcl`
+  point, order `forceofnature`): treant `n2K1` (`efon` copy) for 25 / 30 s with `400 + 6 x INT` / `450 + 6 x INT` HP and
+  `20 + 0.25 x INT` / `22 + 0.25 x INT` base damage (`Zones.summon`); a `Zones` zone following it heals injured allies
+  within 400 by `6 + 0.06 x INT` / `7 + 0.07 x INT` per second; a new cast kills the old treant. A2K3 Thornbind (`AEer`,
+  Eer1 0, root 2 s): `195 + 1.65 x INT` / `220 + 1.7 x INT` elemental; 50 % of what landed (`Damage.deal`'s second
+  result) heals the allied player hero with the lowest HP share within 700 of the Keeper (`Targets.mostInjuredHero`).
+  A2K4 Barkskin (`ANcl` ally target, order `antimagicshell`, range 600; an `Ainf` copy would share Lifebloom's
+  `innerfire` order): 10 s, 15 / 18 % less damage taken, Lifebloom ticks and blooms on it x 1.25. CD 4 / 45 / 10 / 18,
+  mana 40, 45 / 120 / 55, 60 / 50.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

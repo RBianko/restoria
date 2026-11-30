@@ -16,12 +16,12 @@ do
 		end
 	end
 
-	local function kindOf(source, target)
+	local function claim(source, target)
 		if pending ~= nil and not pending.used and pending.source == source and pending.target == target then
 			pending.used = true
-			return pending.kind
+			return pending
 		end
-		return Damage.PHYSICAL
+		return nil
 	end
 
 	local function onDamaged()
@@ -31,11 +31,12 @@ do
 		local source, target = GetEventDamageSource(), BlzGetEventDamageTarget()
 		local isAttack = BlzGetEventIsAttack()
 		local original = GetEventDamage()
+		local own = claim(source, target)
 		local event = {
 			source = source,
 			target = target,
 			amount = original,
-			kind = kindOf(source, target),
+			kind = own ~= nil and own.kind or Damage.PHYSICAL,
 			isAttack = isAttack,
 			isSpell = not isAttack,
 		}
@@ -46,6 +47,9 @@ do
 		end
 		if event.amount ~= original then
 			BlzSetEventDamage(event.amount)
+		end
+		if own ~= nil then
+			own.landed = event.amount
 		end
 		runAll(afterHandlers, event)
 		depth = depth - 1
@@ -62,6 +66,7 @@ do
 	end
 
 	-- Physical uses MELEE + NORMAL (armor applies), elemental NORMAL ("Spells") + MAGIC, like the legacy spells.
+	-- The second result is the amount the hit landed with after every onBefore handler (0 if no event fired).
 	function Damage.deal(source, target, amount, kind)
 		kind = kind or Damage.PHYSICAL
 		if depth >= Damage.MAX_DEPTH then
@@ -72,10 +77,11 @@ do
 			attackType, damageType = ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC
 		end
 		local outer = pending
-		pending = {source = source, target = target, kind = kind}
+		local own = {source = source, target = target, kind = kind, landed = 0.00}
+		pending = own
 		local dealt = UnitDamageTarget(source, target, amount, false, false, attackType, damageType, WEAPON_TYPE_WHOKNOWS)
 		pending = outer
-		return dealt
+		return dealt, own.landed
 	end
 
 	function Damage.init()
