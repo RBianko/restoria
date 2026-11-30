@@ -8,6 +8,51 @@ decided without him and is listed again in "Open questions for the owner". Sourc
 skill ideas: owner doc tab "Классы"; budget language: tab "Баланс"; tier-1 numbers: `src/heroes/skill_scaling.lua`
 (the source of truth; the table in `systems/heroes.md` is partly older than the 2026-11-30 retune).
 
+## 0. Revision 2: ultimates and kit changes (owner comments 2026-11-30 afternoon)
+
+Supersedes every older line below that disagrees. Owner comments are on the doc tab "Tier-2 скиллы — черновик";
+the design choices that fill the gaps are the main session's.
+
+### 0.1 Progression
+- At level 40 the tier-2 hero gets **all 4 regular skills at level 1** (as built) **plus the ultimate, locked**.
+- Regular skills have **5 levels**: Tier-2 Book I (hero 45) 1 → 2, Book II (50) 2 → 3, **Book III (55) 3 → 4, Book IV
+  (60) 4 → 5** (new items, sold where Book II is sold; prices 4500 / 5500). Kept tier-1 skills (K) still use tier-1 books.
+- **Ultimate = 5th skill, 3 levels.** From the transition it sits on the command card **dark (disabled)**; its tooltip
+  says "Unlocks at level 50 with an Ultimate Tome". Owner idea for the dark icon: a techtree requirement (`areq`) on a
+  hidden upgrade (name it so the stock "Requires:" line reads well, e.g. "Ultimate Tome (level 50)") that the script
+  researches for the player when the ultimate is learned. Fallback if the requirement does not darken an already added
+  ability in game: `BlzUnitDisableAbility(hero, id, true, false)`. Pick by an in-game probe, record the fact in `libs.md`.
+- **Ultimate Tome** (one new item type for every profession, persists in inventory and in the save code): used by a
+  tier-2 hero at level ≥ 50 learns the ultimate (locked → 1), a second one at ≥ 55 raises it to 2, a third at ≥ 60 to 3.
+  Used too early, or by a hero without a tier-2 profession, or at max level: message, the item is not consumed.
+- Tome sources: `dw_grif` quest completion gives one to every completing player; Grif drops one at 25 % per kill.
+- Save: the ultimate's level is stored like any profession skill (0 = locked). Append-only rules hold; old codes load
+  with the ultimate locked.
+
+### 0.2 Kit changes
+Numbers: regular skills L1-L5 at hero 40-60 by the section-2 scaling rule; ultimates L1-L3 at hero 50 / 55 / 60.
+Caster multiplier × 1.5 is already inside the numbers below.
+
+| Profession | Change |
+|---|---|
+| Defender | **Shield Wall becomes the ultimate**: active, no target, lasts 10 / 12 / 14 s, CD 90 / 80 / 70, mana 100. Effect kept: takes −25 / −30 / −35 % damage, deals −25 % attack damage, takes 20 / 25 / 30 % of the damage allied heroes within 400 receive. The toggle is gone. **New regular: Shield Slam** — enemy target, melee range: physical 120 + 3 × ARM, stun 1 s, the target deals −20 % damage for 6 s; CD 10, mana 50 (stun 1 / 1 / 1.25 / 1.25 / 1.5 s, weaken 20-28 % by +2 per level). |
+| Fallen | **Wrath** adds +15 % attack speed and +10 % move speed, the Fallen takes **+12 %** damage (mirror of Ward), and every attack hurts him for 10 % of the damage it dealt (anti-lifesteal, never below 1 HP). **Ward** adds: every hit on him heals him for 10 % of the damage **after** block and armor (`Damage.onAfter`, final amount). L2-5: AS/MS/self-hit/heal shares +2 % per level. **Soul Harvest**: a soul lasts **60 s** (all refresh on a new soul) and each soul gives +1 % attack speed, +1 % attack damage, +1 % move speed; max souls 3-7. Dark Strike still spends them. **Ultimate: Deathless Rage** — 8 / 9 / 10 s: his life cannot drop below 1; when it ends he heals 30 / 40 / 50 % of the damage taken during it; CD 120 / 105 / 90, mana 100. |
+| Soul Warden | **Primary INT.** New lineage skill **Primal Balance** (U ← Druid Armour, passive): every point of STR, AGI and INT gives exactly 0.5 attack (base-damage delta = 0.5 × (STR + AGI + INT) − the engine's primary INT bonus, tracked like `UnitDeltas`, recomputed on the 1 s `HeroPassives` tick). **Mode** = STR ≥ AGI → **Bear** (tank), else **Wolf** (DD); show the mode (buff icon or floating text on change). Primal Balance itself: Bear — 25-33 % chance to block 20 + 0.25 × STR of an attack; Wolf — +10-18 % attack speed and 8-12 % dodge. All skills scale from **S = max(STR, AGI)**: **Spirit Leap** 130 + 1.1 × S; Bear: Spirit Bound (as built); Wolf: Rend, targets take +15-23 % damage from the Warden for 6 s. **Maul** 130 + 1.05 × S; Bear: 0.5 s stun + the Spirit Form splash (as built); Wolf: bleed 40 % of the hit over 4 s, ×1.5 on a Rended target. **Spirit Form** 15 s; Bear: as built; Wolf: +25 % AS, +15 % MS, 15 % lifesteal. Stat growth: pick so the level-40 attack stays within ±10 % of today's. **Ultimate: Spirit Beast** — 20 / 25 / 30 s; Bear: one spirit bear (HP 1500 + 15 × STR, taunts non-boss enemies within 300 every 3 s); Wolf: two spirit wolves (attack 40 + 0.4 × AGI each); CD 120 / 105 / 90, mana 150. |
+| Keeper | Owner: half healer, half DD — 2 heal/buff + 2 DD/disable. Lifebloom and Barkskin (heal/buff), Thornbind (DD/disable, as built). **Grove Guardian becomes the ultimate**: treant 30 / 35 / 40 s, HP 600 + 8 × INT (+100 per level), regen aura 10 + 0.10 / 12 + 0.12 / 14 + 0.14 × INT HP/s, and a heal of 150 + 1.5 × INT on allies within 400 when it lands; CD 90 / 80 / 70, mana 150. **New regular: Insect Swarm** — point, r 250: DoT 6 s, total 180 + 1.5 × INT, and silence 2 s (`DummyCast` of a Silence copy); CD 12, mana 70. |
+| Prophet | **Resurrection becomes the ultimate**: 30 / 40 / 50 % HP and mana, CD 150 / 120 / 90, channel 3 s. **New regular: Holy Nova** — no target, r 450: heals allied units 120 + 1.0 × INT, damages enemies 80 + 0.7 × INT; CD 9, mana 70. |
+| Paladin | **Ultimate: Divine Aegis** — ally hero or self: immune to damage 3 / 3.5 / 4 s, then healed 300 + 3.0 / 350 + 3.1 / 400 + 3.2 × INT; CD 120 / 105 / 90, mana 150. |
+| Overlord | **Ultimate: Plague Nova** — enemies within 500: DoT 10 s, total 400 + 3.0 / 460 + 3.1 / 520 + 3.2 × INT; an enemy that dies with Plague on it heals the Overlord 5 % of his max HP; CD 90 / 80 / 70, mana 200. |
+| Warcrafter | **Ultimate: War Drums** — allies within 900 for 12 s: +25 / 30 / 35 % attack speed, +15 / 18 / 21 % move speed, +10 / 12 / 14 % damage; CD 90, mana 150. |
+| The Seer | **Ultimate: Maelstrom** — point, r 400, 6 s: 2 zaps per second on random enemies inside, 45 + 0.40 / 50 + 0.45 / 55 + 0.50 × INT each, every zap adds 1 Static, enemies inside slowed 30 %; CD 90, mana 175. |
+| Rider | **Ultimate: Whirlwind** — 5 / 6 / 7 s spin (Bladestorm `AOww` base, its damage 0), he can move; 2 pulses per second, r 300, 50 + 0.45 / 56 + 0.50 / 62 + 0.55 × STR to each enemy; CD 90 / 80 / 70, mana 120. |
+| Sorcerer | **Ultimate: Meteor** — point, lands after 1.5 s (telegraph circle), r 350: 450 + 3.6 / 510 + 3.7 / 570 + 3.8 × INT, stun 1.5 s, burning ground 4 s for 25 % more; sets attunement Fire; CD 90 / 80 / 70, mana 200. |
+| Herald | **Ultimate: Final Crescendo** — 10 / 12 / 14 s: War Song triples (as Crescendo), every Herald attack crits, Rallying Verse fires once at the start; CD 90 / 80 / 70, mana 120. |
+| Sniper | **Ultimate: Deadeye** — enemy up to 1800: 1.5 s aim (red line), then a shot for 500 + 4.0 / 575 + 4.1 / 650 + 4.2 × AGI that ignores armor; CD 60 / 50 / 40, mana 100. |
+| Damned | **Ultimate: Requiem** — enemies within 600: +20 / 25 / 30 % damage taken for 8 s, slowed 30 %, non-boss enemies feared 2 s; CD 90 / 80 / 70, mana 175. |
+
+- The ★ "signature granted on transition" idea is gone (everything regular is granted); the ultimate is the signature.
+- Every ultimate is an active skill with a cooldown; numbers above are L1 / L2 / L3.
+
 ## 1. Kit structure and progression
 
 - **Kit = 4 skills** per tier-2 profession (the owner's table lists 3 to 5 ideas per profession, mostly 4). [decision]
