@@ -233,6 +233,7 @@ branches' new `A0xx` objects cannot collide).
 | prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-2590, 1560) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | A016, A2P1 | K A016 |
 | defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-1170, 2115) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | A2D1, A2D2 | U A2D1 ← A008 |
 | fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-445, 720) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest | A2F1, A2F2 | U A2F1 ← A009 |
+| paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (710, 1425) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light | A00Q, A2L1 | K A00Q |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -293,6 +294,16 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   of any damage from the Fallen (whoever lands the kill) gives a soul (`SkillMarks` `fallen_soul`, at most 3 / 4, all
   fade 20 s after the last one), shown as floating text. CD 8 / mana 50, 55 for Dark Strike. The Padshii `A04*` objects
   stay untouched and unused.
+- **Paladin** (`heroes/spells/paladin.lua`, `Paladin`; H00P `uhab` emptied, it held `A04I,A047,A04H,A04G`): A2L1 Holy
+  Shock (`ANcl` unit target, order `holybolt`, range 700, friend/enemy/self): ally or self healed `125 + 1.75 x INT` /
+  `140 + 1.8 x INT`, enemy takes `95 + 0.8 x STR` / `105 + 0.85 x STR` elemental; structures ignored. A2L2 Seal (`ANcl`
+  unit target, order `innerfire`, range 600): 6 ticks over 6 s, enemy `125 + 1.05 x STR` / `140 + 1.1 x STR` elemental
+  in total, ally `190 + 2.6 x INT` / `215 + 2.65 x INT` healed in total; one Seal per unit, a new one replaces the old.
+  A2L3 Brand of Light (`Aamk` copied from A01E, no buff): the Paladin's attacks brand the target for 5 s at 20 / 22 %
+  (`SkillMarks` `paladin_brand`, `Paladin.roll` is the test hook); the next attack on it by another allied player hero
+  heals that hero `30 + 0.5 x INT` / `35 + 0.55 x INT` (the Paladin's INT and heal power); the Paladin's own attacks
+  never use his brand. Its `Istr`/`Iint` get +4 / 5 % of base STR and INT through `HeroPassives` (rows keyed by code and
+  field now). CD 6 / 12, mana 45, 50 / 55, 60.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

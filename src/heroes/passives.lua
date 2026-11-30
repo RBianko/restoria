@@ -7,9 +7,14 @@ HeroPassives = {
 do
 	local SPIRIT_OF_STRUGGLE = {0.08, 0.10, 0.12, 0.14, 0.16}
 	local DRUID_BLOCK = {5.0, 7.5, 10.0, 12.5, 15.0}
+	local BRAND_OF_LIGHT = {0.04, 0.05, 0.06, 0.07, 0.08}
 
 	function HeroPassives.spiritBonus(level, baseStr)
 		return math.floor(SPIRIT_OF_STRUGGLE[level] * baseStr + 0.5)
+	end
+
+	function HeroPassives.brandBonus(level, base)
+		return math.floor(BRAND_OF_LIGHT[level] * base + 0.5)
 	end
 
 	function HeroPassives.steelArmor(level, str)
@@ -35,10 +40,16 @@ do
 		return math.max(amount - block, minimum)
 	end
 
-	-- In this order: Spirit of Struggle changes STR, the others (and Steel Armor after them) read it. Base STR keeps the bonus from feeding itself.
+	-- In this order: Spirit of Struggle and Brand of Light change stats, the others (and Steel Armor after them) read them. Base stats keep a bonus from feeding itself.
 	local FIELDS = {
 		{code = "A01E", field = "Istr", int = true, reapply = true, value = function(hero, level)
 			return HeroPassives.spiritBonus(level, GetHeroStr(hero, false))
+		end},
+		{code = "A2L3", field = "Istr", int = true, reapply = true, value = function(hero, level)
+			return HeroPassives.brandBonus(level, GetHeroStr(hero, false))
+		end},
+		{code = "A2L3", field = "Iint", int = true, reapply = true, value = function(hero, level)
+			return HeroPassives.brandBonus(level, GetHeroInt(hero, false))
 		end},
 
 		{code = "A00Q", field = "Roa2", int = true, value = function(hero, level)
@@ -82,7 +93,8 @@ do
 			local level = GetUnitAbilityLevel(hero, row.id)
 			if level > 0 then
 				local value = row.value(hero, level)
-				local last = state[row.code]
+				local key = row.code .. row.field
+				local last = state[key]
 				if last == nil or last.level ~= level or last.value ~= value then
 
 					local ability = BlzGetUnitAbility(hero, row.id)
@@ -95,7 +107,7 @@ do
 						reapply(hero, row.id, level)
 					end
 
-					state[row.code] = {level = level, value = value}
+					state[key] = {level = level, value = value}
 				end
 			end
 		end

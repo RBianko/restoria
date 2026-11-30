@@ -35,6 +35,11 @@ do
 		{code = "A2P1", tier = 2, kind = "heal", shape = "sanctuary", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.20, 0.22, 0.24, 0.26, 0.28}},
 		{code = "A2F1", tier = 2, kind = "damage", shape = "darkstrike", stat = "ATK", damage = "physical", flat = {145, 165, 180, 195, 215}, k = 0.95,
 			second = {kind = "heal", stat = "STR", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
+		{code = "A2L1", tier = 2, kind = "damage", shape = "holyshock", stat = "STR", flat = 95, k = 0.80,
+			second = {kind = "heal", stat = "INT", flat = 125, k = 1.75}},
+		{code = "A2L2", tier = 2, kind = "damage", shape = "seal", stat = "STR", flat = 125, k = 1.05, duration = 6, ticks = 6,
+			second = {kind = "heal", stat = "INT", flat = 190, k = 2.60}},
+		{code = "A2L3", tier = 2, kind = "heal", shape = "brand", stat = "INT", flat = {30, 35, 40, 45, 50}, k = {0.50, 0.55, 0.60, 0.65, 0.70}},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}

@@ -39,4 +39,17 @@ check(strike.second.flat[1] == 40 and strike.second.flat[2] == 45 and near(strik
 check(registered.A2F1 and registered.A2F3, "Fallen spells registered")
 check(#before == 1 and #after == 1 and unitEvents == 1, "Fallen: stance before, lifesteal and soul hits after, one death listener")
 
+-- Paladin: Holy Shock and Seal carry an enemy set (STR damage) and an ally set (INT heal); Brand of Light adds base stats.
+dofile(root .. "/src/heroes/spells/paladin.lua")
+local shock, sealRow, brand = SkillScaling.row("A2L1"), SkillScaling.row("A2L2"), SkillScaling.row("A2L3")
+check(shock.stat == "STR" and shock.second.kind == "heal" and shock.second.stat == "INT", "Holy Shock: STR damage, INT heal")
+check(shock.second.flat[1] == 125 and shock.second.flat[2] == 140 and near(shock.second.k[2], 1.80), "Holy Shock heal 125 + 1.75 / 140 + 1.8 x INT")
+check(sealRow.duration == 6 and sealRow.ticks == 6 and sealRow.second.flat[2] == 215 and near(sealRow.second.k[2], 2.65), "Seal HoT 190 / 215, 6 ticks")
+check(brand.kind == "heal" and brand.flat[2] == 35, "Brand heal 30 / 35 + INT")
+check(Paladin.chance(1) == 20 and Paladin.chance(2) == 22, "brand chance 20 / 22 %")
+dofile(root .. "/src/heroes/passives.lua")
+check(HeroPassives.brandBonus(1, 50) == 2 and HeroPassives.brandBonus(2, 50) == 3 and HeroPassives.brandBonus(5, 100) == 8, "Brand of Light +4..8 % base stats, rounded")
+check(registered.A2L1 and registered.A2L2, "Paladin spells registered")
+check(#after == 2, "Brand of Light listens after damage")
+
 print("TIER2_SKILLS_A_OK")

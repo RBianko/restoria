@@ -10564,6 +10564,7 @@ function CreateNeutralPassive()
 	u = CreateUnit(p, FourCC("ewsp"), -1458.0, -6738.2, 114.404)
 	u = CreateUnit(p, FourCC("h007"), -67.9, -1819.1, 156.406)
 	u = CreateUnit(p, FourCC("h2M5"), -445.0, 720.0, 270.000)
+	u = CreateUnit(p, FourCC("h2M6"), 710.0, 1425.0, 180.000)
 	gg_unit_h02J_0161 = CreateUnit(p, FourCC("h02J"), 23680.3, 28378.5, 221.529)
 	SetUnitColor(gg_unit_h02J_0161, ConvertPlayerColor(0))
 	gg_unit_h009_0164 = CreateUnit(p, FourCC("h009"), 21441.7, -365.4, 258.397)
@@ -11764,6 +11765,8 @@ do
 			skills = {"A2D1", "A2D2", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}, granted = {"A2D1", "A2D2"}},
 		{id = "fallen", tier = 2, from = {"H00A"}, to = "H000", mentor = "h2M5", minLevel = 40,
 			skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, inherits = {A2F1 = "A009"}, granted = {"A2F1", "A2F2"}},
+		{id = "paladin", tier = 2, from = {"H00A"}, to = "H00P", mentor = "h2M6", minLevel = 40,
+			skills = {"A00Q", "A2L1", "A2L2", "A2L3"}, granted = {"A00Q", "A2L1"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -12803,6 +12806,11 @@ do
 		{code = "A2P1", tier = 2, kind = "heal", shape = "sanctuary", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.20, 0.22, 0.24, 0.26, 0.28}},
 		{code = "A2F1", tier = 2, kind = "damage", shape = "darkstrike", stat = "ATK", damage = "physical", flat = {145, 165, 180, 195, 215}, k = 0.95,
 			second = {kind = "heal", stat = "STR", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
+		{code = "A2L1", tier = 2, kind = "damage", shape = "holyshock", stat = "STR", flat = 95, k = 0.80,
+			second = {kind = "heal", stat = "INT", flat = 125, k = 1.75}},
+		{code = "A2L2", tier = 2, kind = "damage", shape = "seal", stat = "STR", flat = 125, k = 1.05, duration = 6, ticks = 6,
+			second = {kind = "heal", stat = "INT", flat = 190, k = 2.60}},
+		{code = "A2L3", tier = 2, kind = "heal", shape = "brand", stat = "INT", flat = {30, 35, 40, 45, 50}, k = {0.50, 0.55, 0.60, 0.65, 0.70}},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
@@ -12967,9 +12975,14 @@ HeroPassives = {
 do
 	local SPIRIT_OF_STRUGGLE = {0.08, 0.10, 0.12, 0.14, 0.16}
 	local DRUID_BLOCK = {5.0, 7.5, 10.0, 12.5, 15.0}
+	local BRAND_OF_LIGHT = {0.04, 0.05, 0.06, 0.07, 0.08}
 
 	function HeroPassives.spiritBonus(level, baseStr)
 		return math.floor(SPIRIT_OF_STRUGGLE[level] * baseStr + 0.5)
+	end
+
+	function HeroPassives.brandBonus(level, base)
+		return math.floor(BRAND_OF_LIGHT[level] * base + 0.5)
 	end
 
 	function HeroPassives.steelArmor(level, str)
@@ -12995,10 +13008,16 @@ do
 		return math.max(amount - block, minimum)
 	end
 
-	-- In this order: Spirit of Struggle changes STR, the others (and Steel Armor after them) read it. Base STR keeps the bonus from feeding itself.
+	-- In this order: Spirit of Struggle and Brand of Light change stats, the others (and Steel Armor after them) read them. Base stats keep a bonus from feeding itself.
 	local FIELDS = {
 		{code = "A01E", field = "Istr", int = true, reapply = true, value = function(hero, level)
 			return HeroPassives.spiritBonus(level, GetHeroStr(hero, false))
+		end},
+		{code = "A2L3", field = "Istr", int = true, reapply = true, value = function(hero, level)
+			return HeroPassives.brandBonus(level, GetHeroStr(hero, false))
+		end},
+		{code = "A2L3", field = "Iint", int = true, reapply = true, value = function(hero, level)
+			return HeroPassives.brandBonus(level, GetHeroInt(hero, false))
 		end},
 
 		{code = "A00Q", field = "Roa2", int = true, value = function(hero, level)
@@ -13042,7 +13061,8 @@ do
 			local level = GetUnitAbilityLevel(hero, row.id)
 			if level > 0 then
 				local value = row.value(hero, level)
-				local last = state[row.code]
+				local key = row.code .. row.field
+				local last = state[key]
 				if last == nil or last.level ~= level or last.value ~= value then
 
 					local ability = BlzGetUnitAbility(hero, row.id)
@@ -13055,7 +13075,7 @@ do
 						reapply(hero, row.id, level)
 					end
 
-					state[row.code] = {level = level, value = value}
+					state[key] = {level = level, value = value}
 				end
 			end
 		end
@@ -14091,6 +14111,121 @@ do
 	function Fallen.init()
 		OnUnitDeindex(function()
 			lastHit[GetIndexedUnit()] = nil
+		end)
+	end
+end
+Paladin = {
+	BRAND_TIME = 5.00,
+}
+
+do
+	local BRAND = FourCC("A2L3")
+	local BRAND_MARK = "paladin_brand"
+	local CHANCE = {20, 22, 24, 26, 28}
+	local HOLY_EFFECT = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"
+	local BRAND_EFFECT = "Abilities\\Spells\\Human\\InnerFire\\InnerFireTarget.mdl"
+	local seals = {}
+
+	function Paladin.chance(level)
+		return CHANCE[level]
+	end
+
+	-- Tests replace it to force or block the brand.
+	function Paladin.roll(chance)
+		return GetRandomInt(1, 100) <= chance
+	end
+
+	local function valid(target)
+		return target ~= nil and UnitAlive(target) and not IsUnitType(target, UNIT_TYPE_STRUCTURE)
+	end
+
+	local function holyShock(caster, target, level)
+		if not valid(target) then
+			return
+		end
+		local row = SkillScaling.row("A2L1")
+		DestroyEffect(AddSpecialEffectTarget(HOLY_EFFECT, target, "origin"))
+		if IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			Damage.deal(caster, target, SkillScaling.amount(caster, row, level), Damage.ELEMENTAL)
+		else
+			Heal.apply(caster, target, SkillScaling.amount(caster, row, level, "second"))
+		end
+	end
+
+	function Paladin.sealOf(unit)
+		return seals[unit]
+	end
+
+	-- One Seal per unit: a new one replaces the old.
+	local function seal(caster, target, level)
+		if not valid(target) then
+			return
+		end
+		local row = SkillScaling.row("A2L2")
+		local enemy = IsUnitEnemy(target, GetOwningPlayer(caster))
+		local total = enemy and SkillScaling.amount(caster, row, level) or SkillScaling.amount(caster, row, level, "second")
+		local perTick = total / row.ticks
+		local old = seals[target]
+		if old ~= nil then
+			PauseTimer(old.timer)
+			DestroyTimer(old.timer)
+		end
+		local state = {timer = CreateTimer(), done = 0, enemy = enemy}
+		seals[target] = state
+		TimerStart(state.timer, row.duration / row.ticks, true, function()
+			state.done = state.done + 1
+			local live = UnitAlive(target) and GetUnitTypeId(caster) ~= 0
+			if live then
+				if enemy then
+					Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+				else
+					Heal.apply(caster, target, perTick)
+				end
+			end
+			if state.done >= row.ticks or not live then
+				PauseTimer(state.timer)
+				DestroyTimer(state.timer)
+				if seals[target] == state then
+					seals[target] = nil
+				end
+			end
+		end)
+	end
+
+	local function isPlayerHero(unit)
+		return unit == udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(unit))]
+	end
+
+	-- The brand pays out to another allied hero's attack; the attack that brands never pays itself.
+	local function onAfterDamage(event)
+		local source, target = event.source, event.target
+		if not event.isAttack or source == nil or target == nil or not IsUnitEnemy(target, GetOwningPlayer(source)) then
+			return
+		end
+		local mark = SkillMarks.get(target, BRAND_MARK)
+		if mark ~= nil and mark.owner ~= source and isPlayerHero(source) and GetUnitTypeId(mark.owner) ~= 0
+			and not IsUnitEnemy(source, GetOwningPlayer(mark.owner)) then
+			SkillMarks.consume(target, BRAND_MARK, mark.owner)
+			Heal.apply(mark.owner, source, SkillScaling.amount(mark.owner, SkillScaling.row("A2L3"), mark.data.level))
+		end
+		local level = GetUnitAbilityLevel(source, BRAND)
+		if level > 0 and Paladin.roll(CHANCE[level]) then
+			SkillMarks.add(target, BRAND_MARK, {owner = source, max = 1, duration = Paladin.BRAND_TIME, data = {level = level}})
+			DestroyEffect(AddSpecialEffectTarget(BRAND_EFFECT, target, "overhead"))
+		end
+	end
+
+	function Paladin.branded(unit)
+		return SkillMarks.get(unit, BRAND_MARK) ~= nil
+	end
+
+	Spells.register("A2L1", holyShock)
+	Spells.register("A2L2", seal)
+	Damage.onAfter(onAfterDamage)
+
+	function Paladin.init()
+		OnUnitDeindex(function()
+			seals[GetIndexedUnit()] = nil
 		end)
 	end
 end
@@ -18545,6 +18680,7 @@ do
 		"H00I", "H00L", "H00G", "H00E", "H00H", "H00F", "H00J", "H00N", "H00U", "H00V",
 		"H00M",
 		"H000",
+		"H00P",
 	}
 	local ITEM_TYPES = {
 		"I00B", "I007", "I00J", "I01L", "I02H", "I008", "I015", "I00K", "I027", "I02M",
@@ -21623,6 +21759,7 @@ function InitCustomTriggers()
 	SafeCall(Prophet.init)
 	SafeCall(Defender.init)
 	SafeCall(Fallen.init)
+	SafeCall(Paladin.init)
 	SafeCall(Craft.init)
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()

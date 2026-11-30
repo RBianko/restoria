@@ -236,6 +236,131 @@ do
 		end)
 	end)
 
+	-- Paladin
+	AT_Test("balance_skill_A2L1_holy_shock", function()
+		local row = SkillScaling.row("A2L1")
+		for level = 1, 2 do
+			withHero("H00P", 45, function(hero)
+				sturdy(hero)
+				learn(hero, "A2L1", level)
+				withAlly("H001", 300, function(ally)
+					local heal, damage = SkillScaling.amount(hero, row, level, "second"), SkillScaling.amount(hero, row, level)
+					local since = #heals
+					castTarget(hero, "A2L1", "holybolt", ally)
+					AT_Check(AT_WaitUntil(function() return #healsTo(since, hero, ally) >= 1 end, 3), "Holy Shock did not heal the ally")
+					local healed = healsTo(since, hero, ally)
+					AT_Log("INFO A2L1 level " .. level .. ": heal " .. string.format("%.1f", healed[1].amount) .. ", formula " .. string.format("%.1f", heal))
+					AT_Equal(#healed, 1, "one heal")
+					AT_Check(near(healed[1].amount, heal), "Holy Shock heal " .. healed[1].amount)
+					local enemy = dummy(AGGRO, 400)
+					local before = #events
+					castTarget(hero, "A2L1", "holybolt", enemy)
+					AT_Check(AT_WaitUntil(function() return #hits(before, hero, enemy) >= 1 end, 3), "Holy Shock did not hit the enemy")
+					AT_Wait(0.2)
+					local got = hits(before, hero, enemy)
+					AT_Log("INFO A2L1 level " .. level .. ": damage " .. string.format("%.1f", sum(got)) .. ", formula " .. string.format("%.1f", damage))
+					AT_Equal(#got, 1, "one hit")
+					AT_Check(near(sum(got), damage), "Holy Shock damage " .. sum(got))
+					AT_Equal(got[1].kind, Damage.ELEMENTAL, "holy damage is elemental")
+					since = #heals
+					castTarget(hero, "A2L1", "holybolt", hero)
+					AT_Check(AT_WaitUntil(function() return #healsTo(since, hero, hero) >= 1 end, 3), "Holy Shock on self")
+				end)
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2L2_seal", function()
+		local row = SkillScaling.row("A2L2")
+		for level = 1, 2 do
+			withHero("H00P", 45, function(hero)
+				sturdy(hero)
+				learn(hero, "A2L2", level)
+				withAlly("H001", 300, function(ally)
+					local enemy = dummy(AGGRO, 400)
+					local damage, heal = SkillScaling.amount(hero, row, level), SkillScaling.amount(hero, row, level, "second")
+					local since, healSince = #events, #heals
+					castTarget(hero, "A2L2", "innerfire", enemy)
+					AT_Wait(0.5)
+					castTarget(hero, "A2L2", "innerfire", ally)
+					AT_Wait(6.8)
+					local got, healed = hits(since, hero, enemy), healsTo(healSince, hero, ally)
+					local healTotal = 0
+					for _, h in ipairs(healed) do
+						healTotal = healTotal + h.amount
+					end
+					AT_Log("INFO A2L2 level " .. level .. ": DoT " .. string.format("%.1f", sum(got)) .. " in " .. #got .. ", HoT "
+						.. string.format("%.1f", healTotal) .. " in " .. #healed .. ", formula " .. string.format("%.1f / %.1f", damage, heal))
+					AT_Equal(#got, 6, "six DoT ticks")
+					AT_Check(near(sum(got), damage), "Seal DoT total " .. sum(got))
+					AT_Equal(got[1].kind, Damage.ELEMENTAL, "holy damage is elemental")
+					AT_Equal(#healed, 6, "six HoT ticks")
+					AT_Check(near(healTotal, heal), "Seal HoT total " .. healTotal)
+					since = #events
+					castTarget(hero, "A2L2", "innerfire", enemy)
+					AT_Wait(2.3)
+					castTarget(hero, "A2L2", "innerfire", enemy)
+					AT_Wait(6.8)
+					local twice = hits(since, hero, enemy)
+					AT_Log("INFO A2L2 recast after 2 s: " .. #twice .. " ticks")
+					AT_Equal(#twice, 8, "a recast replaces the Seal: 2 ticks of the first, 6 of the second")
+				end)
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2L3_brand_of_light", function()
+		local row = SkillScaling.row("A2L3")
+		local roll = Paladin.roll
+		for level = 1, 2 do
+			withHero("H00P", 45, function(hero)
+				sturdy(hero)
+				fixedAttack(hero, 50)
+				learn(hero, "A2L3", level)
+				withAlly("H001", 250, function(ally)
+					local enemy = dummy(AGGRO, 120)
+					SetUnitInvulnerable(enemy, true)
+					local ok, err = pcall(function()
+						Paladin.roll = function() return true end
+						attackTimes(hero, enemy, 1)
+						AT_Check(Paladin.branded(enemy), "the Paladin's attack brands")
+						Paladin.roll = function() return false end
+						attackTimes(hero, enemy, 1)
+						AT_Check(Paladin.branded(enemy), "the Paladin's own attack does not use his brand")
+						local since = #heals
+						SetUnitInvulnerable(enemy, false)
+						IssueTargetOrder(ally, "attack", enemy)
+						AT_Check(AT_WaitUntil(function() return #healsTo(since, hero, ally) >= 1 end, 6), "the ally's attack did not use the brand")
+						IssueImmediateOrder(ally, "stop")
+						SetUnitInvulnerable(enemy, true)
+						local healed = healsTo(since, hero, ally)
+						local expected = SkillScaling.amount(hero, row, level)
+						AT_Log("INFO A2L3 level " .. level .. ": brand heal " .. string.format("%.1f", healed[1].amount) .. ", formula " .. string.format("%.1f", expected))
+						AT_Check(near(healed[1].amount, expected), "brand heal " .. healed[1].amount)
+						AT_Check(not Paladin.branded(enemy), "the brand is used up")
+					end)
+					Paladin.roll = roll
+					if not ok then
+						error(err, 0)
+					end
+				end)
+				HeroPassives.refresh(hero)
+				local str, int = GetHeroStr(hero, false), GetHeroInt(hero, false)
+				AT_Equal(GetHeroStr(hero, true) - str, HeroPassives.brandBonus(level, str), "STR bonus")
+				AT_Equal(GetHeroInt(hero, true) - int, HeroPassives.brandBonus(level, int), "INT bonus")
+			end)
+		end
+	end)
+
+	AT_Test("tier2_paladin_object_data", function()
+		withHero("H00P", 45, function(hero)
+			for _, code in ipairs({"A04I", "A047", "A04H", "A04G"}) do
+				AT_Equal(GetUnitAbilityLevel(hero, FourCC(code)), 0, "H00P has no old " .. code)
+			end
+			AT_Check(GetHeroStr(hero, false) > GetHeroInt(hero, false), "Paladin is a STR hero")
+		end)
+	end)
+
 	AT_Test("tier2_fallen_object_data", function()
 		withHero("H000", 45, function(hero)
 			AT_Equal(GetHeroStr(hero, false) > GetHeroAgi(hero, false), true, "Fallen is a STR hero")
