@@ -74,6 +74,7 @@ end
 -- Tier-2 rows: levels 1 and 2 exactly as the design tables, levels 3-5 never below the level before.
 local TIER2 = {
 	A2R1 = {40, 45, 0.40, 0.45}, A2R2 = {95, 105, 0.80, 0.85},
+	A2S1 = {140, 155, 1.20, 1.25}, A2S2 = {200, 225, 1.65, 1.70}, A2S3 = {130, 145, 1.05, 1.10},
 }
 for _, row in ipairs(SkillScaling.ROWS) do
 	if row.tier == 2 then
@@ -87,6 +88,8 @@ for _, row in ipairs(SkillScaling.ROWS) do
 	end
 end
 check(table.concat(SkillScaling.row("A2R2").armor, ",") == "-4,-5,-6,-7,-8", "Trample armor shred")
+local burnSet = SkillScaling.row("A2S1").second
+check(burnSet.flat[1] == 80 and burnSet.flat[2] == 90 and near(burnSet.k[1], 0.65) and near(burnSet.k[2], 0.70), "Flamestrike burn 80 + 0.65 / 90 + 0.7 x INT")
 
 local shares = SkillScaling.chainShares(364, 3, 1.2)
 check(near(shares[1], 100) and near(shares[2], 120) and near(shares[3], 144), "chain shares grow 20 % per target and sum to the total")

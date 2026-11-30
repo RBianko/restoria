@@ -37,4 +37,17 @@ check(Rider.take(state, 23.5) == 0, "expired stacks are worth nothing")
 check(near(Rider.trampleMultiplier(3, 0.10), 1.3), "3 stacks: x 1.3")
 check(registered.A2R2 ~= nil, "Trample registered")
 
+-- Sorcerer: Thermal Shock only for the opposite element; the burst spends the attunement by its kind.
+dofile(root .. "/src/heroes/spells/sorcerer.lua")
+check(Sorcerer.shock(Sorcerer.FIRE, false, true) == 1.30 and Sorcerer.shock(Sorcerer.FROST, true, false) == 1.30, "thermal shock")
+check(Sorcerer.shock(Sorcerer.FIRE, true, false) == 1.00 and Sorcerer.shock(Sorcerer.FROST, false, true) == 1.00, "same element: no shock")
+local m, burn = Sorcerer.burst(Sorcerer.FIRE)
+check(m == 1.00 and near(burn, 0.30), "fire burst: plain damage plus a 30 % burn")
+m, burn = Sorcerer.burst(Sorcerer.FROST)
+check(m == 1.00 and burn == 0, "frost burst: plain damage, the stun comes from a dummy")
+m, burn = Sorcerer.burst(nil)
+check(near(m, 1.25) and burn == 0, "no attunement: +25 %")
+check(near(Sorcerer.auraPower(1, 2), 0.06) and near(Sorcerer.auraPower(2, 6), 0.16), "Arcane Aura 3 / 4 % per ally, at most 4")
+check(registered.A2S1 and registered.A2S2 and registered.A2S3, "Sorcerer spells registered")
+
 print("TIER2_SKILLS_OK")

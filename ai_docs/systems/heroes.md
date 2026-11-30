@@ -230,6 +230,7 @@ branches' new `A0xx` objects cannot collide).
 | id | From | To | Mentor (x, y) | Skills (save order) | Granted on the swap | K / U |
 |---|---|---|---|---|---|---|
 | rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-1690, 735) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave | A013, A2R1 | K A013 |
+| sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-745, 5580) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | A2S1, A2S2 | U A2S1 ← A01M |
 
 Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
 - **Rider** (`heroes/spells/rider.lua`, `Rider`): A2R1 Momentum (passive icon, `AEev` 0 %): each attack on an enemy adds a
@@ -239,6 +240,16 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   the stacks reset. A2R2 Trample (`AOws`, stock damage and terrain deformation 0, stun 0.01 s): enemies within 300 take
   `95 + 0.8 x STR` / `105 + 0.85 x STR` physical, x (1 + 0.1 per Momentum stack, all spent) and lose 4 / 5 armor for 6 s
   (`UnitDeltas.timed`). A2R3 Cleave (`ANca`, object data only): 25 / 30 % within 200. CD 10 / mana 50, 55.
+- **Sorcerer** (`heroes/spells/sorcerer.lua`, `Sorcerer`; attunement per Sorcerer, `Sorcerer.attune` for tests): A2S1
+  Flamestrike (`AHfs`, stock damage 0): after 0.8 s enemies within 225 of the point take `140 + 1.2 x INT` /
+  `155 + 1.25 x INT` and a 3-tick burn of `80 + 0.65 x INT` / `90 + 0.7 x INT` (row `second` set); sets Fire. A2S3 Frost
+  Nova (`AUfn`, stock damage 0, stock frost slow 3 s): `130 + 1.05 x INT` / `145 + 1.1 x INT` to the target (x 1.5) and
+  enemies within 250; sets Frost. Thermal Shock x 1.3: Flamestrike on a target chilled by Frost Nova (mark
+  `sorcerer_chill`, 3 s), Frost Nova on a burning one (`sorcerer_burn`, 3 s). A2S2 Elemental Burst (`AHtc`, stock damage
+  and slow 0): enemies within 300 take `200 + 1.65 x INT` / `225 + 1.7 x INT`; Fire adds a 3-tick burn of 30 % of it,
+  Frost stuns 1 s (one `DummyCast` of `A2S6`, an `ACtb` copy with 0 damage, per enemy), none x 1.25; the attunement is
+  spent. A2S4 Arcane Aura (`AHab`, Hab1 0.75 / 1.0 mana/s absolute, r 900): +3 / 4 % spell power per allied player hero
+  within 900, at most 4 (`Stats.addSource`, refreshed every 1 s). CD 10 / 14 / 9, mana 80, 90 / 90, 100 / 70, 80.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

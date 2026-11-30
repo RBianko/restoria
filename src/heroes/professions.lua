@@ -26,6 +26,8 @@ do
 	local TIER2_PROFESSIONS = {
 		{id = "rider", tier = 2, from = {"H00B"}, to = "H00N", mentor = "h2M1", minLevel = 40,
 			skills = {"A013", "A2R1", "A2R2", "A2R3"}, granted = {"A013", "A2R1"}},
+		{id = "sorcerer", tier = 2, from = {"H00H"}, to = "H00U", mentor = "h2M2", minLevel = 40,
+			skills = {"A2S1", "A2S2", "A2S3", "A2S4"}, inherits = {A2S1 = "A01M"}, granted = {"A2S1", "A2S2"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE

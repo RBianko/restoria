@@ -11746,6 +11746,8 @@ do
 	local TIER2_PROFESSIONS = {
 		{id = "rider", tier = 2, from = {"H00B"}, to = "H00N", mentor = "h2M1", minLevel = 40,
 			skills = {"A013", "A2R1", "A2R2", "A2R3"}, granted = {"A013", "A2R1"}},
+		{id = "sorcerer", tier = 2, from = {"H00H"}, to = "H00U", mentor = "h2M2", minLevel = 40,
+			skills = {"A2S1", "A2S2", "A2S3", "A2S4"}, inherits = {A2S1 = "A01M"}, granted = {"A2S1", "A2S2"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -12745,6 +12747,10 @@ do
 		{code = "A2R1", tier = 2, kind = "damage", shape = "momentum", stat = "STR", damage = "physical", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}},
 		{code = "A2R2", tier = 2, kind = "damage", shape = "trample", stat = "STR", damage = "physical", flat = 95, k = 0.80,
 			armor = {-4, -5, -6, -7, -8}, shred = 6, perStack = 0.10},
+		{code = "A2S1", tier = 2, kind = "damage", shape = "flamestrike", stat = "INT", flat = 140, k = 1.20,
+			second = {kind = "damage", stat = "INT", flat = 80, k = 0.65}},
+		{code = "A2S2", tier = 2, kind = "damage", shape = "burst", stat = "INT", flat = 200, k = 1.65},
+		{code = "A2S3", tier = 2, kind = "damage", shape = "nova", stat = "INT", flat = 130, k = 1.05},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
@@ -13329,6 +13335,192 @@ do
 		cleaveFactor = ConvertAbilityRealLevelField(FourCC("nca1"))
 		OnUnitDeindex(function()
 			states[GetIndexedUnit()] = nil
+		end)
+	end
+end
+Sorcerer = {
+	FIRE = "fire",
+	FROST = "frost",
+	THERMAL_SHOCK = 1.30,
+	NOVA_MAIN = 1.50,
+	BURST_PLAIN = 1.25,
+	BURST_BURN = 0.30,
+	FLAME_DELAY = 0.80,
+	BURN_TIME = 3.00,
+	BURN_TICKS = 3,
+	CHILL_TIME = 3.00,
+	MAX_ALLIES = 4,
+	AURA_RANGE = 900.00,
+}
+
+do
+	local ARCANE_AURA = FourCC("A2S4")
+	local BURST_STUN = "A2S6"
+	local FLAME_EFFECT = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl"
+	local AURA_POWER = {0.03, 0.04, 0.05, 0.06, 0.07}
+	local attunement = {}
+
+	-- Thermal Shock: fire on a chilled enemy or frost on a burning one.
+	function Sorcerer.shock(element, burning, chilled)
+		if (element == Sorcerer.FIRE and chilled) or (element == Sorcerer.FROST and burning) then
+			return Sorcerer.THERMAL_SHOCK
+		end
+		return 1.00
+	end
+
+	-- Returns the damage multiplier and the burn share of one Elemental Burst for the attunement it spends.
+	function Sorcerer.burst(element)
+		if element == Sorcerer.FIRE then
+			return 1.00, Sorcerer.BURST_BURN
+		elseif element == Sorcerer.FROST then
+			return 1.00, 0.00
+		end
+		return Sorcerer.BURST_PLAIN, 0.00
+	end
+
+	function Sorcerer.auraPower(level, allies)
+		return AURA_POWER[level] * math.min(allies, Sorcerer.MAX_ALLIES)
+	end
+
+	function Sorcerer.attunement(unit)
+		return attunement[unit]
+	end
+
+	function Sorcerer.attune(unit, element)
+		attunement[unit] = element
+	end
+
+	local function burning(u)
+		return SkillMarks.get(u, "sorcerer_burn") ~= nil
+	end
+
+	local function chilled(u)
+		return SkillMarks.get(u, "sorcerer_chill") ~= nil
+	end
+
+	local function burn(caster, target, total)
+		SkillMarks.add(target, "sorcerer_burn", {duration = Sorcerer.BURN_TIME})
+		local perTick = total / Sorcerer.BURN_TICKS
+		local t = CreateTimer()
+		local tick = 0
+		TimerStart(t, Sorcerer.BURN_TIME / Sorcerer.BURN_TICKS, true, function()
+			tick = tick + 1
+			if UnitAlive(target) then
+				Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+			end
+			if tick >= Sorcerer.BURN_TICKS or not UnitAlive(target) then
+				PauseTimer(t)
+				DestroyTimer(t)
+			end
+		end)
+	end
+
+	local function areaOf(caster, id, level)
+		return BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+	end
+
+	local function flamestrike(caster, _, level, x, y)
+		local row = SkillScaling.row("A2S1")
+		attunement[caster] = Sorcerer.FIRE
+		local radius = areaOf(caster, row.id, level)
+		local t = CreateTimer()
+		TimerStart(t, Sorcerer.FLAME_DELAY, false, function()
+			DestroyTimer(t)
+			if GetUnitTypeId(caster) == 0 then
+				return
+			end
+			DestroyEffect(AddSpecialEffect(FLAME_EFFECT, x, y))
+			local impact = SkillScaling.amount(caster, row, level)
+			local burnTotal = SkillScaling.amount(caster, row, level, "second")
+			local list = Targets.near(x, y, radius, Targets.enemiesOf(caster))
+			for i = 1, #list do
+				local u = list[i].unit
+				Damage.deal(caster, u, impact * Sorcerer.shock(Sorcerer.FIRE, false, chilled(u)), Damage.ELEMENTAL)
+				if UnitAlive(u) then
+					burn(caster, u, burnTotal)
+				end
+			end
+		end)
+	end
+
+	local function frostNova(caster, target, level)
+		if target == nil or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local row = SkillScaling.row("A2S3")
+		attunement[caster] = Sorcerer.FROST
+		local amount = SkillScaling.amount(caster, row, level)
+		local list = Targets.near(GetUnitX(target), GetUnitY(target), areaOf(caster, row.id, level), Targets.enemiesOf(caster))
+		local hitMain = false
+		for i = 1, #list do
+			local u = list[i].unit
+			local main = u == target and Sorcerer.NOVA_MAIN or 1.00
+			hitMain = hitMain or u == target
+			Damage.deal(caster, u, amount * main * Sorcerer.shock(Sorcerer.FROST, burning(u), false), Damage.ELEMENTAL)
+			SkillMarks.add(u, "sorcerer_chill", {duration = Sorcerer.CHILL_TIME})
+		end
+		if not hitMain and UnitAlive(target) then
+			Damage.deal(caster, target, amount * Sorcerer.NOVA_MAIN * Sorcerer.shock(Sorcerer.FROST, burning(target), false), Damage.ELEMENTAL)
+			SkillMarks.add(target, "sorcerer_chill", {duration = Sorcerer.CHILL_TIME})
+		end
+	end
+
+	local function elementalBurst(caster, _, level)
+		local row = SkillScaling.row("A2S2")
+		local element = attunement[caster]
+		attunement[caster] = nil
+		local multiplier, burnShare = Sorcerer.burst(element)
+		local amount = SkillScaling.amount(caster, row, level) * multiplier
+		local x, y = GetUnitX(caster), GetUnitY(caster)
+		local list = Targets.near(x, y, areaOf(caster, row.id, level), Targets.enemiesOf(caster))
+		for i = 1, #list do
+			local u = list[i].unit
+			Damage.deal(caster, u, amount, Damage.ELEMENTAL)
+			if burnShare > 0 and UnitAlive(u) then
+				burn(caster, u, amount * burnShare)
+			end
+			if element == Sorcerer.FROST and UnitAlive(u) then
+				Sorcerer.lastStun = DummyCast.target(caster, BURST_STUN, 1, "creepthunderbolt", u)
+			end
+		end
+	end
+
+	local function alliedHeroesNear(hero)
+		local owner = GetOwningPlayer(hero)
+		local count = 0
+		for i = 1, 7 do
+			local other = udg_HeroPlayer[i]
+			if other ~= nil and other ~= hero and UnitAlive(other) and not IsUnitEnemy(other, owner) then
+				local dx, dy = GetUnitX(other) - GetUnitX(hero), GetUnitY(other) - GetUnitY(hero)
+				if dx * dx + dy * dy <= Sorcerer.AURA_RANGE * Sorcerer.AURA_RANGE then
+					count = count + 1
+				end
+			end
+		end
+		return count
+	end
+
+	Spells.register("A2S1", flamestrike)
+	Spells.register("A2S2", elementalBurst)
+	Spells.register("A2S3", frostNova)
+
+	function Sorcerer.init()
+		Stats.addSource(function(unit, totals)
+			local level = GetUnitAbilityLevel(unit, ARCANE_AURA)
+			if level > 0 then
+				totals.spellPower = totals.spellPower + Sorcerer.auraPower(level, alliedHeroesNear(unit))
+			end
+		end)
+		OnUnitDeindex(function()
+			attunement[GetIndexedUnit()] = nil
+		end)
+		TimerStart(CreateTimer(), 1.00, true, function()
+			for i = 1, 7 do
+				local hero = udg_HeroPlayer[i]
+				if hero ~= nil and GetUnitAbilityLevel(hero, ARCANE_AURA) > 0 then
+					Stats.refresh(hero)
+				end
+			end
 		end)
 	end
 end
@@ -20852,6 +21044,7 @@ function InitCustomTriggers()
 	UniqueItems.init()
 	SafeCall(HeroPassives.init)
 	SafeCall(Rider.init)
+	SafeCall(Sorcerer.init)
 	SafeCall(Craft.init)
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()

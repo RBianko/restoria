@@ -14,6 +14,11 @@ do
 		return healed
 	end
 
+	local spellEffects = {}
+	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_EFFECT, function(caster)
+		spellEffects[caster] = (spellEffects[caster] or 0) + 1
+	end)
+
 	local function remoteSpot()
 		return GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098)
 	end
@@ -146,15 +151,36 @@ do
 				AT_Check(not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY), profession.id .. " mentor: ground at " .. a .. " deg not walkable")
 			end
 			withHero(profession.code, 45, function(hero)
+				local pet = udg_Pet[1]
+				local px, py = 0, 0
+				if pet ~= nil then
+					px, py = GetUnitX(pet), GetUnitY(pet)
+					SetUnitPosition(pet, remoteSpot())
+				end
 				SetUnitPosition(hero, mx + 150, my)
+				SelectUnitForPlayerSingle(hero, P)
 				AT_Wait(0.3)
 				local dx, dy = GetUnitX(hero) - mx, GetUnitY(hero) - my
 				AT_Check(dx * dx + dy * dy < 300 * 300, profession.id .. ": hero pushed away from the mentor")
 				SetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD, 20000)
 				for _, book in ipairs({"I2B1", "I2B2"}) do
-					IssueNeutralTargetOrder(P, mentor, "neutralinteract", hero)
+					local interact = IssueNeutralTargetOrder(P, mentor, "neutralinteract", hero)
 					local ordered = IssueNeutralImmediateOrderById(P, mentor, FourCC(book))
+					if not ordered then
+						AT_Log("INFO buy " .. book .. ": interact " .. tostring(interact) .. ", Apit " .. GetUnitAbilityLevel(mentor, FourCC("Apit"))
+							.. ", Aneu " .. GetUnitAbilityLevel(mentor, FourCC("Aneu")) .. ", owner " .. GetPlayerId(GetOwningPlayer(mentor))
+							.. ", gold " .. GetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD) .. ", visible " .. tostring(IsUnitVisible(mentor, P)))
+						AT_WaitUntil(function()
+							IssueNeutralTargetOrder(P, mentor, "neutralinteract", hero)
+							ordered = IssueNeutralImmediateOrderById(P, mentor, FourCC(book))
+							return ordered
+						end, 60, 1.0)
+						AT_Log("INFO buy " .. book .. " at game time " .. string.format("%.0f", Clock.now()) .. ": " .. tostring(ordered))
+					end
 					AT_Check(AT_WaitUntil(function() return UnitHasItemOfTypeBJ(hero, FourCC(book)) end, 2), profession.id .. " mentor did not sell " .. book .. " (order " .. tostring(ordered) .. ")")
+				end
+				if pet ~= nil then
+					SetUnitPosition(pet, px, py)
 				end
 			end)
 		end
@@ -302,6 +328,179 @@ do
 				AT_Equal(Rider.stacks(hero), 0, "Trample spent the stacks")
 			end)
 		end
+	end)
+
+	-- Sorcerer
+	local function castPoint(hero, code, order, x, y)
+		ready(hero, code)
+		AT_Check(IssuePointOrder(hero, order, x, y), code .. ": '" .. order .. "' rejected")
+	end
+
+	local function castTarget(hero, code, order, target)
+		ready(hero, code)
+		AT_Check(IssueTargetOrder(hero, order, target), code .. ": '" .. order .. "' rejected")
+	end
+
+	local function castNow(hero, code, order)
+		IssueImmediateOrder(hero, "stop")
+		ready(hero, code)
+		local id = FourCC(code)
+		AT_Check(IssueImmediateOrder(hero, order), code .. ": '" .. order .. "' rejected; mana " .. GetUnitState(hero, UNIT_STATE_MANA)
+			.. ", cost " .. BlzGetUnitAbilityManaCost(hero, id, GetUnitAbilityLevel(hero, id) - 1) .. ", cooldown "
+			.. BlzGetUnitAbilityCooldownRemaining(hero, id) .. ", order " .. GetUnitCurrentOrder(hero) .. ", paused " .. tostring(IsUnitPaused(hero))
+			.. ", stunned " .. GetUnitAbilityLevel(hero, FourCC("BSTN")))
+	end
+
+	AT_Test("balance_skill_A2S1_flamestrike", function()
+		local row = SkillScaling.row("A2S1")
+		for level = 1, 2 do
+			withHero("H00U", 45, function(hero)
+				learn(hero, "A2S1", level)
+				local enemy = dummy(AGGRO, 400)
+				local runner = dummy(AGGRO, 450, 60)
+				local impact = SkillScaling.amount(hero, row, level)
+				local burn = SkillScaling.amount(hero, row, level, "second")
+				local since = #events
+				castPoint(hero, "A2S1", "flamestrike", GetUnitX(enemy), GetUnitY(enemy))
+				AT_Check(AT_WaitUntil(function() return Sorcerer.attunement(hero) == Sorcerer.FIRE end, 2), "attunement not Fire")
+				AT_Wait(0.4)
+				SetUnitPosition(runner, GetUnitX(runner) + 600, GetUnitY(runner))
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 4 end, 6), "impact + 3 burn ticks: " .. #hits(since, hero, enemy))
+				AT_Wait(1.2)
+				local got = hits(since, hero, enemy)
+				AT_Log("INFO A2S1 level " .. level .. ": " .. string.format("%.1f", sum(got)) .. " in " .. #got .. ", formula " .. string.format("%.1f + %.1f", impact, burn))
+				AT_Equal(#got, 4, "impact and three burn ticks (a stock hit would add one)")
+				AT_Check(near(got[1].amount, impact), "impact " .. got[1].amount .. ", formula " .. impact)
+				AT_Check(near(sum(got) - got[1].amount, burn), "burn " .. (sum(got) - got[1].amount) .. ", formula " .. burn)
+				AT_Equal(got[1].kind, Damage.ELEMENTAL, "Flamestrike is elemental")
+				AT_Equal(#hits(since, hero, runner), 0, "an enemy that walked out was hit")
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2S3_frost_nova", function()
+		local row = SkillScaling.row("A2S3")
+		for level = 1, 2 do
+			withHero("H00U", 45, function(hero)
+				learn(hero, "A2S3", level)
+				local enemy = dummy(AGGRO, 400)
+				local side = dummy(AGGRO, 400, 150)
+				local far = dummy(AGGRO, 400, 400)
+				local amount = SkillScaling.amount(hero, row, level)
+				local since = #events
+				castTarget(hero, "A2S3", "frostnova", enemy)
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, side) >= 1 end, 3), "side target not hit")
+				AT_Wait(0.5)
+				local main, other = hits(since, hero, enemy), hits(since, hero, side)
+				AT_Log("INFO A2S3 level " .. level .. ": main " .. string.format("%.1f", sum(main)) .. ", side " .. string.format("%.1f", sum(other)) .. ", formula " .. string.format("%.1f", amount))
+				AT_Equal(#main, 1, "one hit on the target")
+				AT_Check(near(sum(main), amount * 1.5), "main " .. sum(main) .. ", formula x 1.5 " .. amount * 1.5)
+				AT_Equal(#other, 1, "one hit on the side target")
+				AT_Check(near(sum(other), amount), "side " .. sum(other) .. ", formula " .. amount)
+				AT_Equal(#hits(since, hero, far), 0, "enemy at 400 from the target hit")
+				AT_Equal(main[1].kind, Damage.ELEMENTAL, "Frost Nova is elemental")
+				AT_Equal(Sorcerer.attunement(hero), Sorcerer.FROST, "attunement Frost")
+			end)
+		end
+	end)
+
+	AT_Test("tier2_sorcerer_thermal_shock", function()
+		withHero("H00U", 45, function(hero)
+			learn(hero, "A2S1", 1)
+			learn(hero, "A2S3", 1)
+			local enemy = dummy(AGGRO, 400)
+			local nova = SkillScaling.amount(hero, SkillScaling.row("A2S3"), 1)
+			local impact = SkillScaling.amount(hero, SkillScaling.row("A2S1"), 1)
+			castTarget(hero, "A2S3", "frostnova", enemy)
+			AT_Wait(1.0)
+			local since = #events
+			castPoint(hero, "A2S1", "flamestrike", GetUnitX(enemy), GetUnitY(enemy))
+			AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "Flamestrike did not hit")
+			local shocked = hits(since, hero, enemy)[1].amount
+			AT_Log("INFO thermal shock: Flamestrike on a chilled enemy " .. string.format("%.1f", shocked) .. ", plain " .. string.format("%.1f", impact))
+			AT_Check(near(shocked, impact * 1.3), "Flamestrike on a slowed enemy x 1.3: " .. shocked)
+			AT_Wait(0.5)
+			since = #events
+			castTarget(hero, "A2S3", "frostnova", enemy)
+			AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "Frost Nova did not hit")
+			local novaHit = 0
+			for _, e in ipairs(hits(since, hero, enemy)) do
+				if near(e.amount, nova * 1.5 * 1.3) then
+					novaHit = novaHit + 1
+				end
+			end
+			AT_Equal(novaHit, 1, "Frost Nova on a burning target x 1.3 (main x 1.5)")
+		end)
+	end)
+
+	AT_Test("balance_skill_A2S2_elemental_burst", function()
+		local row = SkillScaling.row("A2S2")
+		for level = 1, 2 do
+			withHero("H00U", 45, function(hero)
+				learn(hero, "A2S2", level)
+				learn(hero, "A2S1", 1)
+				learn(hero, "A2S3", 1)
+				local enemy = dummy(AGGRO, 150)
+				local far = dummy(AGGRO, 650)
+				local amount = SkillScaling.amount(hero, row, level)
+				local since = #events
+				castNow(hero, "A2S2", "thunderclap")
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "plain burst did not hit")
+				AT_Wait(0.3)
+				local plain = hits(since, hero, enemy)
+				AT_Log("INFO A2S2 level " .. level .. " plain: " .. string.format("%.1f", sum(plain)) .. ", formula x 1.25 " .. string.format("%.1f", amount * 1.25))
+				AT_Equal(#plain, 1, "one plain hit")
+				AT_Check(near(sum(plain), amount * 1.25), "no attunement: x 1.25")
+				AT_Equal(#hits(since, hero, far), 0, "enemy at 650 hit")
+				AT_Wait(1.0)
+				Sorcerer.attune(hero, Sorcerer.FIRE)
+				since = #events
+				castNow(hero, "A2S2", "thunderclap")
+				local okFire = AT_WaitUntil(function() return #hits(since, hero, enemy) >= 4 end, 5)
+				local dx, dy = GetUnitX(enemy) - GetUnitX(hero), GetUnitY(enemy) - GetUnitY(hero)
+				AT_Check(okFire, "fire burst: hit + 3 burn ticks, got " .. #hits(since, hero, enemy) .. ", effects " .. (spellEffects[hero] or 0)
+					.. ", distance " .. math.sqrt(dx * dx + dy * dy) .. ", enemy alive " .. tostring(UnitAlive(enemy)) .. ", order " .. GetUnitCurrentOrder(hero))
+				AT_Wait(0.5)
+				local fire = hits(since, hero, enemy)
+				AT_Check(near(fire[1].amount, amount) and near(sum(fire) - fire[1].amount, amount * 0.3), "fire burst " .. fire[1].amount .. " + burn " .. (sum(fire) - fire[1].amount))
+				AT_Equal(Sorcerer.attunement(hero), nil, "attunement spent")
+				AT_Wait(1.0)
+				Sorcerer.attune(hero, Sorcerer.FROST)
+				since = #events
+				PauseUnit(enemy, false)
+				castNow(hero, "A2S2", "thunderclap")
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "frost burst did not hit")
+				AT_Check(AT_WaitUntil(function() return IsUnitType(enemy, UNIT_TYPE_STUNNED) or GetUnitAbilityLevel(enemy, FourCC("BPSE")) > 0 end, 1.5),
+					"frost burst: no stun (dummy stomp " .. tostring(Sorcerer.lastStun) .. ")")
+				AT_Check(near(sum(hits(since, hero, enemy)), amount), "frost burst plain damage")
+				AT_Wait(1.3)
+				AT_Check(not IsUnitType(enemy, UNIT_TYPE_STUNNED) and GetUnitAbilityLevel(enemy, FourCC("BPSE")) == 0, "stun over after 1 s")
+			end)
+		end
+	end)
+
+	AT_Test("tier2_sorcerer_arcane_aura", function()
+		withHero("H00U", 45, function(hero)
+			learn(hero, "A2S4", 2)
+			local x, y = remoteSpot()
+			local ally = CreateUnit(P, FourCC("H001"), x + 300, y, 0)
+			spawned[#spawned + 1] = ally
+			local previous = udg_HeroPlayer[2]
+			udg_HeroPlayer[2] = ally
+			local ok, err = pcall(function()
+				Stats.refresh(hero)
+				AT_Check(near(Stats.get(hero, "spellPower"), 0.04, 0.0001), "one allied hero at 300: +4 % spell power, got " .. Stats.get(hero, "spellPower"))
+				SetUnitPosition(ally, x + 1500, y)
+				AT_Wait(1.2)
+				AT_Check(near(Stats.get(hero, "spellPower"), 0, 0.0001), "ally out of range: 0, got " .. Stats.get(hero, "spellPower"))
+				local regen = BlzGetAbilityRealLevelField(BlzGetUnitAbility(hero, FourCC("A2S4")), ConvertAbilityRealLevelField(FourCC("Hab1")), 1)
+				AT_Check(near(regen, 1.0, 0.001), "Hab1 level 2: " .. regen)
+			end)
+			udg_HeroPlayer[2] = previous
+			if not ok then
+				error(err, 0)
+			end
+		end)
 	end)
 
 	AT_Test("tier2_rider_object_data", function()

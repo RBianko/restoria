@@ -233,6 +233,10 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | `UnitRemoveBuffs(u, false, true)`? | Removes negative buffs only: `Bslo` gone, `Bblo` (creep Bloodlust `ACbl`) kept. Stock `Ainf` Inner Fire cast by a dummy never lands (it needs the Priest training upgrade); use creep abilities (`AC**`) for dummy casts. |
 | Dummy `h01T` mana? | Spawns with 0 mana (max 999999 fills by regen later), so a stock spell with a mana cost is rejected right after `CreateUnit`; `DummyCast` zeroes the cost and cooldown of its level. |
 | `BlzPauseUnitEx` nesting? | Counted (`fact_pause_ex_nesting`): true, true, false → still cannot move; a second false frees it. `IsUnitPaused` stays false throughout, and `PauseUnit(u, false)` does not release a `BlzPauseUnitEx` hold. Always pair true/false. |
+| Creep abilities by `DummyCast` (2026-11-30, tier-2 Sorcerer)? | Creep Storm Bolt `ACtb` and copies take the order `creepthunderbolt` (`thunderbolt` is rejected), stun buff `BPSE`; `ACws` could not even be added to `h01T`. |
+| Buying from a unit shop (`Apit`/`Aneu`, Neutral Passive) with `IssueNeutralImmediateOrderById`? | Rejected right after the hero is moved next to the shop; the same order about 1 s later succeeds (`tier2_mentors_placed_and_sell_books` retries each second). |
+| Preplaced units in this Lua map? | Created by `src/generated/units.lua` (`CreateAllUnits`), not from `war3mapUnits.doo`: a unit placed with wc3-forge alone does not exist in game. |
+| A Neutral Aggressive unit hit by an invulnerable hero? | Walks away (it cannot attack back): skill tests that need the target in place keep it paused. |
 | `CreateImage` (`SpellAreaOfEffect.blp`, type 2)? | Returns a handle; whether it renders was not checked on screen, so `BossFx.USE_IMAGES` stays false (ring of effects). |
 | `AddLightningEx` / `MoveLightningEx` on a walking unit? | `SPLK` returns a handle, `MoveLightningEx` returns true on every 0.1 s tick, `DestroyLightning` true (`fact_move_lightning`). |
 | `SetUnitX/Y` with pathing off on an attacking unit? | Keeps its order (851983 attack before and after) and keeps attacking (`fact_set_xy_pathing_off_keeps_target`). |

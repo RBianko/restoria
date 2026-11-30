@@ -75,6 +75,7 @@ heroes/spells/elf.lua
 heroes/spells/high_elf.lua
 heroes/spells/profession_skills.lua
 heroes/spells/rider.lua
+heroes/spells/sorcerer.lua
 
 quests/setup.lua
 quests/q01_03_wolf.lua
