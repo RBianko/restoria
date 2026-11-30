@@ -57,6 +57,7 @@ generated/units.lua
 generated/regions.lua
 
 world/environment.lua
+world/deadly_way_creeps.lua
 game/intro.lua
 game/multiboard.lua
 game/player_events.lua

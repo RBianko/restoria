@@ -21,6 +21,7 @@ Text marked "(unverified)" is inferred, not read from code.
 | `src/quests/secrets.lua` | SecretAdd |
 | `src/quests/azus_buff.lua` | Azus, AzusBuff |
 | `src/world/environment.lua` | RainInForest, PustoshWater, NecromsSpell, TeleporterAnimation, PetsStayNear, SaveLoad Horse, DundeonCircles |
+| `src/world/deadly_way_creeps.lua` | `DeadlyWayCreeps`: the five creep behaviours of The Deadly Way (Lua only, see "Deadly Way creeps") |
 | `src/game/intro.lua` | Introduction Info, Info board content, Hash (dead) |
 | `src/game/multiboard.lua` | Players multiboard init / update |
 | `src/core/difficulty.lua` | `Difficulty` module (no GUI triggers left) |
@@ -192,6 +193,34 @@ Plan: `ai_docs/frozen_valley.md`. Town `gg_rct_Rect_083` (-18880,-9408); telepor
 | `n01A` | Frostbound Guardian (custom, from `ndmu`) | 42 | 1025 | 88 + 2d2 (avg 91), cd 1.3 | 9 | 8 |
 
 Scaled from the Bandit Camps creeps (`n00J` L32 630 HP, DPS 43, armor 5; `n00K` L33 475 HP, DPS 50, armor 3) by about +5 % HP and DPS per level, +1 armor per 2.5 levels. World bosses Askara (L37), Cronk (L41), Balar (L45): `systems/bosses.md`. Test: `frozen_valley_creeps` (`autotest/tests/frozen_valley.lua`).
+
+### Deadly Way creeps (`src/world/deadly_way_creeps.lua`, 2026-11-30)
+Design: `design/location_45.md` section 2. The unit types do not exist yet, so the module is driven by a type table that is **empty in production**: nothing runs until the object pass fills it in. Branch `deadly-way-creeps`, not yet verified in game.
+
+Type table `DeadlyWayCreeps.TYPES` (every key optional; one unit code per role):
+
+| Key | Value | Design id |
+|---|---|---|
+| `bonewalker`, `bonePile`, `risen` | unit codes, all three or none | `DW1`, `DW6`, `DW7` |
+| `ghoul` | unit code | `DW2` |
+| `acolyte` | unit code | `DW3` |
+| `mendSpell`, `mendOrder` | Unholy Mending ability code (default stock `ANcl`) and its order string (default `"channel"`); only with `acolyte` | ability copy of `ANcl` |
+| `banshee` | unit code | `DW4` |
+| `abomination` | unit code | `DW5` |
+
+**Turning it on (object pass):** create the unit types and the `ANcl` copy (target type **None**, follow-through 2.5 s, no art; the module draws the beam itself), then write their codes into `TYPES`, e.g. `TYPES = {bonewalker = "n0xx", bonePile = "n0xx", risen = "n0xx", ghoul = "n0xx", acolyte = "n0xx", mendSpell = "A0xx", banshee = "n0xx", abomination = "n0xx"}`. `DeadlyWayCreeps.init()` (from `trigger_init.lua`, after the Respmob inits) validates the table with `DeadlyWayCreeps.compile` (unknown key, malformed code, one code in two roles, an incomplete chain, `mendSpell`/`mendOrder` without `acolyte` → error with the key) and registers `bonePile` and `risen` with `CreepRespawn.helper` (no slot, XP, gold or drop row). Without `mendSpell` the module adds stock `ANcl` to the acolyte and sets its fields at runtime; an ability already on the unit is used as it is.
+
+Behaviours (numbers in `DeadlyWayCreeps.TUNING`; shares are of the victim's max HP; hero damage is `Damage.deal` elemental, so `Difficulty` scales it):
+- **Reassemble**: a `bonewalker` death spawns a `bonePile` on the spot with a "Reassembling..." tag; the respawn slot moves to it (`CreepRespawn.handOff`). After 6 s a living pile is replaced by a `risen` unit at 50 % life (slot handed off again, the pile removed without a death event). A destroyed pile or a dead risen unit ends the chain, and its death starts the slot's respawn timer, so the creep comes back once.
+- **Bloodfrenzy**: a `ghoul` death gives every living ghoul within 600 a stack (`SkillMarks` mark `dw_frenzy`, max 3, 12 s, refreshed): attack cooldown = base / (1 + 0.2 x stacks), base damage + round(base x 0.15 x stacks), as `UnitDeltas` fields `attackCooldown` / `baseDamage` under one key, so expiry and death take back exactly what was added. Bloodlust effect on both hands.
+- **Unholy Mending**: an `acolyte` that is attacked or damaged by an enemy starts a loop: first try after 3 s, then every 10 s. Target: the most wounded Neutral Aggressive unit of its owner within 600 under 60 % life (itself included), else the nearest bone pile. The acolyte gets the no-target channel order; a green beam (`HWPB`) follows the target. `EVENT_PLAYER_UNIT_SPELL_FINISH` completes it: heal 35 % of the ally's max HP (`Heal.apply`) or raise the pile at once. Stun or silence end the channel in the engine; damage of 12 % of the acolyte's max HP during the channel orders `stop`.
+- **Keening Wail**: a `banshee` that attacks or is attacked/damaged starts a loop: first after 4 s, then every 12 s. Target: the hero it last attacked if within 700, else a random player hero within 700 (`GetRandomInt` over the distance-sorted list). A 300 ring of purple effects marks the hero's spot; the banshee is held (`BlzPauseUnitEx`) for 1.5 s, then every player hero inside takes 8 % x heroes inside. A dead banshee cancels the wail.
+- **Bile Burst**: an `abomination` death marks a 300 ring of green effects for 2 s, then every player hero inside takes 30 % and is slowed 30 % for 3 s (`UnitDeltas` field `moveSpeed`, key `dw_bile`, refreshed, not stacked). The corpse deals the damage (an `h01T` dummy if the corpse is gone).
+- Ability loops stop when the creep dies, loses its role or no player hero is within 1 200; the next attack re-arms them. Player hero = alive hero of a user-controlled player, not the `U002` pet.
+
+API: `DeadlyWayCreeps.init()`, `install(types)` (tests install a stock-type table and `install(DeadlyWayCreeps.TYPES)` afterwards), `active()` (the installed table), `channeling(unit)` (mend target or nil). Pure, in `tests/deadly_way_creeps_test.lua`: `compile`, `chainStep(link, event)`, `frenzyDeltas(baseCooldown, baseDamage, stacks)`, `mendBroken(taken, maxLife)`, `pickMend(candidates)`, `wailDamage(maxLife, heroesHit)`, `pickWailTarget(attacked, candidates, random)`, `burstDamage(maxLife)`.
+
+Autotests (`autotest/tests/deadly_way.lua`, written, not yet run; stock stand-ins, quiet spot `gg_rct________________098`): `dw_bonewalker_reassembles`, `dw_bonepile_killed_no_rise`, `dw_bonewalker_respawn_once` (walker `n019` on a preplaced respawn slot, pile `nsog`, risen `nsoc`), `dw_ghoul_frenzy_stacks` (`ugho`), `dw_acolyte_heal_completes`, `dw_acolyte_interrupted_by_damage` (`unec` with runtime `ANcl`), `dw_banshee_wail_scales` (`uban`), `dw_abomination_burst` (`uabo`).
 
 ## World / environment (`src/world/environment.lua`)
 
