@@ -438,4 +438,77 @@ do
 	check(not hawk.alive and Sniper.hawkOf(sniper) ~= hawk, "a new hawk replaces the old one")
 end
 
+-- Damned
+function GetConvertedPlayerId(p) return p + 1 end
+function AddLightningEx() return {} end
+function MoveLightningEx() return true end
+function DestroyLightning() end
+function BlzGetUnitZ() return 0 end
+function IssuePointOrder(u, order, x, y) u.order = order; u.moveTo = {x, y}; return true end
+function IssueImmediateOrder(u, order) u.order = order; return true end
+Boss = {isBoss = function(u) return u.boss == true end}
+dofile(root .. "/src/heroes/spells/damned.lua")
+check(registered.A2M1 and registered.A2M2 and registered.A2M3, "Damned skills registered")
+local brandData = {seen = {}, count = 0, max = 2}
+check(Damned.brandHit(brandData, "a") and not Damned.brandHit(brandData, "a") and Damned.brandHit(brandData, "b") and not Damned.brandHit(brandData, "c"), "one bonus per hero, up to the cap")
+local fx, fy = Damned.fleePoint(0, 0, 100, 0, 300)
+check(near(fx, 400) and near(fy, 0), "flee away from the Damned")
+
+reset()
+now = 0.0
+do
+	local damned = unit(0, 0, 0, {int = 100, hero = true})
+	local friend = unit(1, 100, 0, {hero = true, life = 500, max = 1000})
+	local creep = unit(5, 200, 0, {life = 100000})
+	local boss = unit(5, 250, 50, {life = 100000})
+	boss.boss = true
+	local pet = unit(0, 50, 50)
+	udg_HeroPlayer[1], udg_HeroPlayer[2] = damned, friend
+	local brand = SkillScaling.amount(damned, SkillScaling.row("A2M1"), 1)
+	check(near(brand, 50 + 0.45 * 100), "Doom Brand bonus")
+	registered.A2M1(damned, creep, 1)
+	dealt = {}
+	attack(friend, creep, 10)
+	check(#dealt == 2 and dealt[2].source == damned and near(dealt[2].amount, brand) and dealt[2].kind == Damage.ELEMENTAL, "the first hero hit adds the bonus from the Damned")
+	attack(friend, creep, 10)
+	check(#dealt == 3, "the same hero twice: one bonus")
+	attack(pet, creep, 10)
+	check(#dealt == 4, "a non-hero unit earns no bonus")
+	Damage.deal(damned, creep, 10, Damage.ELEMENTAL)
+	check(#dealt == 6 and near(dealt[6].amount, brand), "the Damned's own spell counts as his hit")
+	advance(10.1)
+	dealt = {}
+	local other = unit(3, 0, 300, {hero = true})
+	udg_HeroPlayer[4] = other
+	attack(other, creep, 10)
+	check(#dealt == 1, "brand over after 10 s")
+
+	local total = SkillScaling.amount(damned, SkillScaling.row("A2M2"), 1)
+	check(near(total, 275 + 2.3 * 100), "Drain Spirit total")
+	healed, dealt = {}, {}
+	registered.A2M2(damned, creep, 1)
+	advance(now + 5.05)
+	check(#dealt == 5 and near(dealt[1].amount, total / 5), "five ticks of a fifth: " .. #dealt)
+	check(#healed == 5 and healed[1].target == friend and near(healed[1].amount, total / 5), "each tick heals the most injured hero by the damage")
+	check(Damned.drainOf(damned) == nil, "drain over after 5 ticks")
+	dealt = {}
+	registered.A2M2(damned, creep, 1)
+	advance(now + 1.05)
+	creep.x = 900
+	advance(now + 2.0)
+	check(#dealt == 1 and Damned.drainOf(damned) == nil, "moving beyond 750 breaks the drain")
+	creep.x = 200
+
+	registered.A2M3(damned, nil, 1)
+	check(Damned.feared(creep) and creep.order == "move" and creep.moveTo[1] > 200, "the creep flees")
+	check(not Damned.feared(boss), "a boss does not flee")
+	check(attack(creep, friend, 100) == 0, "a fleeing creep deals no attack damage")
+	check(near(attack(friend, boss, 100), 112), "a wailed boss takes 12 % more")
+	advance(now + 1.6)
+	check(not Damned.feared(creep) and creep.order == "stop" and near(attack(creep, friend, 100), 100), "fear over after 1.5 s")
+	check(near(attack(friend, creep, 100), 112), "still takes more damage")
+	advance(now + 3.5)
+	check(near(attack(friend, creep, 100), 100), "damage bonus over after 5 s")
+end
+
 print("TIER2_SKILLS_B_OK")

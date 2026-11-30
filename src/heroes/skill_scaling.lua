@@ -44,6 +44,8 @@ do
 		{code = "A2N1", tier = 2, kind = "damage", shape = "piercing", stat = "AGI", damage = "physical", flat = 250, k = 2.05},
 		{code = "A2N2", tier = 2, kind = "damage", shape = "fallback", stat = "AGI", damage = "physical", flat = 190, k = 1.55},
 		{code = "A2N3", tier = 2, kind = "damage", shape = "hawk", stat = "AGI", damage = "physical", flat = {15, 17, 19, 21, 23}, k = {0.25, 0.27, 0.29, 0.31, 0.33}},
+		{code = "A2M1", tier = 2, kind = "damage", shape = "brand", stat = "INT", flat = 50, k = {0.45, 0.50, 0.55, 0.60, 0.65}},
+		{code = "A2M2", tier = 2, kind = "damage", shape = "spirit_drain", stat = "INT", flat = 275, k = 2.30},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}

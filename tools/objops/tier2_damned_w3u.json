@@ -1,0 +1,45 @@
+[
+ {
+  "op": "set",
+  "obj": "H023",
+  "field": "uhab",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "delete-field",
+  "obj": "H023",
+  "field": "umpm"
+ },
+ {
+  "op": "new",
+  "obj": "h2ME",
+  "base": "hfoo",
+  "like": "h2M1"
+ },
+ {
+  "op": "set",
+  "obj": "h2ME",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Mentor of the |cffffcc00Damned|r"
+ },
+ {
+  "op": "set",
+  "obj": "h2ME",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "war3mapImported\\Dark Elven Sorceress.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "h2ME",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNSorceress.blp"
+ }
+]

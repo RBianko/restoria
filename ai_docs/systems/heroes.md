@@ -236,6 +236,7 @@ branches' new `A0xx` objects cannot collide).
 | keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-1830, -5550) | A2K1 Lifebloom, A2K2 Grove Guardian, A2K3 Thornbind, A2K4 Barkskin | A2K1, A2K2 | U A2K1 ← A00R |
 | herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (685, 1205) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse | A2H1, A2H2 | U A2H1 ← A05T |
 | sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-2510, 4955) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion | A01L, A2N1 | K A01L |
+| damned | H00L Cursed | H023 Damned | `h2ME` Mentor of the Damned (3490, -12950) | A019 Scream of Terror, A2M1 Doom Brand, A2M2 Drain Spirit, A2M3 Wail of the Damned | A019, A2M1 | K A019 |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -323,6 +324,17 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   `17 + 0.27 x AGI` physical instead (kill credit, spell power), plus -1 armor per hit (mark `hawk_shred`, max 3 / 4,
   `UnitDeltas` key per Sniper, all back 6 s after the last hit); a new cast replaces the hawk. CD 9 / 12 / 50, mana 50,
   55 / 40 / 75.
+- **Damned** (`heroes/spells/damned.lua`, `Damned`; `H023` is a stock Jaina copy: its default `uhab` is now empty and its
+  base mana 12312 removed): A2M1 Doom Brand (`ANcl` unit, order `doom`, range 700): mark `doom_brand` for 10 s; the first
+  hit (attack or spell, amount > 0, `Damage.onAfter`) from each distinct allied player hero (the Damned too) on it adds
+  `50 + 0.45 x INT` / `55 + 0.5 x INT` elemental from the Damned (taken at the cast with his spell power; the nested hit
+  never counts), for 4 / 5 heroes. A2M2 Drain Spirit (`ANcl` unit, order `soulburn`, range 600; not a channel, the
+  Damned may move): `DRAL` tether moved every 0.1 s, 5 ticks of a fifth of `275 + 2.3 x INT` / `310 + 2.35 x INT`
+  elemental, each healing `Targets.mostInjuredHero` within 600 of the Damned by what landed; ends beyond 750 or on a
+  death; a new cast replaces the drain. A2M3 Wail of the Damned (`ANcl` no target, order `starfall`): enemies within 400
+  take +12 / 15 % damage for 5 s (mark `wailed`), and the non-hero, non-boss ones flee for 1.5 / 1.75 s (a move order
+  300 away from the Damned every 0.2 s, `stop` at the end; their attacks deal 0 meanwhile). CD 12 / 14 / 22, mana 40 /
+  70 / 90.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

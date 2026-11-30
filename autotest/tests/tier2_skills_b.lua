@@ -556,4 +556,108 @@ do
 			AT_Check(near(abilityReal(hero, "A2N4", "Slo1", 1), 0.4, 0.001), "Fall Back slow 40 %")
 		end)
 	end)
+
+	-- Damned
+	AT_Test("balance_skill_A2M1_doom_brand", function()
+		local row = SkillScaling.row("A2M1")
+		for level = 1, 2 do
+			withHero("H023", function(hero)
+				learn(hero, "A2M1", level)
+				withFriendHero(hero, 200, 0, function(friend)
+					local enemy = dummy(AGGRO, 450)
+					local expected = SkillScaling.amount(hero, row, level)
+					castTarget(hero, "A2M1", "doom", enemy)
+					AT_Check(AT_WaitUntil(function() return SkillMarks.get(enemy, "doom_brand", hero) ~= nil end, 3), "no Doom Brand on the enemy")
+					local since = #events
+					Damage.deal(friend, enemy, 10, Damage.ELEMENTAL)
+					Damage.deal(friend, enemy, 10, Damage.ELEMENTAL)
+					Damage.deal(hero, enemy, 10, Damage.ELEMENTAL)
+					local bonus = {}
+					for _, e in ipairs(hits(since, hero, enemy)) do
+						if near(e.amount, expected) then
+							bonus[#bonus + 1] = e
+						end
+					end
+					AT_Log("INFO A2M1 level " .. level .. ": " .. #bonus .. " bonuses of " .. string.format("%.1f", expected) .. " from 3 hits by 2 heroes")
+					AT_Equal(#bonus, 2, "one bonus per distinct hero")
+					AT_Equal(bonus[1].kind, Damage.ELEMENTAL, "elemental")
+				end)
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2M2_drain_spirit", function()
+		local row = SkillScaling.row("A2M2")
+		for level = 1, 2 do
+			withHero("H023", function(hero)
+				learn(hero, "A2M2", level)
+				withFriendHero(hero, 200, 0, function(friend)
+					SetWidgetLife(friend, 1000)
+					local enemy = dummy(AGGRO, 450)
+					local total = SkillScaling.amount(hero, row, level)
+					local since, healsSince = #events, #T.heals
+					castTarget(hero, "A2M2", "soulburn", enemy)
+					AT_Check(AT_WaitUntil(function() return Damned.drainOf(hero) ~= nil end, 2), "Drain Spirit did not start")
+					AT_Check(AT_WaitUntil(function() return Damned.drainOf(hero) == nil end, 6.5), "Drain Spirit still on after 6 s")
+					local got = hits(since, hero, enemy)
+					local healed, count = T.healsOn(healsSince, hero, friend)
+					AT_Log("INFO A2M2 level " .. level .. ": " .. string.format("%.1f", sum(got)) .. " in " .. #got .. ", formula " .. string.format("%.1f", total) .. ", healed " .. string.format("%.1f", healed) .. " in " .. count)
+					AT_Equal(#got, 5, "five ticks")
+					AT_Check(near(sum(got), total, 1.0), "Drain Spirit total " .. sum(got) .. ", formula " .. total)
+					AT_Equal(count, 5, "five heals on the injured hero")
+					AT_Check(near(healed, sum(got), 1.0), "heals the damage dealt")
+					since = #events
+					castTarget(hero, "A2M2", "soulburn", enemy)
+					AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "second drain did not tick")
+					SetUnitPosition(hero, GetUnitX(enemy) - 900, GetUnitY(enemy))
+					AT_Wait(0.3)
+					AT_Equal(Damned.drainOf(hero), nil, "drain broken beyond 750")
+					local ticks = #hits(since, hero, enemy)
+					AT_Wait(1.5)
+					AT_Equal(#hits(since, hero, enemy), ticks, "no tick after the break")
+				end)
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2M3_wail", function()
+		for level = 1, 2 do
+			withHero("H023", function(hero)
+				learn(hero, "A2M3", level)
+				local bait = dummy(P, 250, 0, {awake = true})
+				local creep = dummy(AGGRO, 300, 0, {awake = true})
+				fixedAttack(creep, 20)
+				IssueTargetOrder(creep, "attack", bait)
+				local fearTime, bonus = Damned.wail(level)
+				local plain = landed(bait, creep)
+				AT_Wait(1.0)
+				local x0, y0 = GetUnitX(creep), GetUnitY(creep)
+				local hx, hy = GetUnitX(hero), GetUnitY(hero)
+				castNow(hero, "A2M3", "starfall")
+				AT_Check(AT_WaitUntil(function() return Damned.feared(creep) end, 2), "the creep was not feared")
+				local since = #events
+				AT_Wait(fearTime - 0.3)
+				local d0 = (x0 - hx) ^ 2 + (y0 - hy) ^ 2
+				local d1 = (GetUnitX(creep) - hx) ^ 2 + (GetUnitY(creep) - hy) ^ 2
+				AT_Log("INFO A2M3 level " .. level .. ": creep moved from " .. string.format("%.0f to %.0f", math.sqrt(d0), math.sqrt(d1)) .. " from the Damned")
+				AT_Check(d1 > d0 + 100 * 100, "the creep did not run away")
+				AT_Equal(#hits(since, creep, bait, true), 0, "a feared creep landed an attack")
+				local wailed = landed(bait, creep)
+				AT_Check(near(wailed, plain * (1 + bonus), 0.05), "wailed creep takes x " .. (1 + bonus) .. ": " .. wailed .. " vs " .. plain)
+				AT_Wait(0.6)
+				AT_Check(not Damned.feared(creep), "fear over")
+				AT_Wait(Damned.WAIL_TIME - fearTime)
+				AT_Check(near(landed(bait, creep), plain, 0.05), "damage bonus over after 5 s")
+			end)
+		end
+	end)
+
+	AT_Test("tier2_damned_object_data", function()
+		T.withHero("H023", 45, function(hero)
+			AT_Check(BlzGetUnitMaxMana(hero) < 5000, "Damned base mana fixed: " .. BlzGetUnitMaxMana(hero))
+			for level = 1, 5 do
+				AT_Check(near(abilityReal(hero, "A2M3", "aare", level), 400, 0.01), "Wail radius at " .. level)
+			end
+		end)
+	end)
 end

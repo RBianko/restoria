@@ -40,6 +40,8 @@ do
 			skills = {"A2H1", "A2H2", "A2H3", "A2H4"}, inherits = {A2H1 = "A05T"}, granted = {"A2H1", "A2H2"}},
 		{id = "sniper", tier = 2, from = {"H00I"}, to = "H00W", mentor = "h2MD", minLevel = 40,
 			skills = {"A01L", "A2N1", "A2N2", "A2N3"}, granted = {"A01L", "A2N1"}},
+		{id = "damned", tier = 2, from = {"H00L"}, to = "H023", mentor = "h2ME", minLevel = 40,
+			skills = {"A019", "A2M1", "A2M2", "A2M3"}, granted = {"A019", "A2M1"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
