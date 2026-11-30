@@ -629,6 +629,221 @@ do
 		end)
 	end, {slow = true})
 
+	-- Defender
+	local function defenderHero(fn)
+		withHero("H00M", 45, function(hero)
+			BlzSetUnitMaxHP(hero, 100000)
+			SetWidgetLife(hero, 100000)
+			BlzSetUnitMaxMana(hero, 1000)
+			fn(hero)
+		end)
+	end
+
+	local function eventOn(since, source, target)
+		for i = since + 1, #events do
+			if events[i].source == source and events[i].target == target then
+				return events[i]
+			end
+		end
+		return nil
+	end
+
+	local function stance(hero, on)
+		IssueImmediateOrder(hero, on and "immolation" or "unimmolation")
+		AT_Check(AT_WaitUntil(function() return (GetUnitAbilityLevel(hero, FourCC("B2D2")) > 0 or GetUnitAbilityLevel(hero, FourCC("B2D1")) > 0) == on end, 2), "Shield Wall stance " .. tostring(on))
+	end
+
+	AT_Test("balance_skill_A2D2_shield_wall", function()
+		local reduction, share = {0.20, 0.25}, {0.15, 0.20}
+		local P2 = Player(1)
+		SetPlayerAllianceStateBJ(P, P2, bj_ALLIANCE_ALLIED)
+		SetPlayerAllianceStateBJ(P2, P, bj_ALLIANCE_ALLIED)
+		for level = 1, 2 do
+			defenderHero(function(hero)
+				learn(hero, "A2D2", level)
+				SetUnitInvulnerable(hero, false)
+				local x, y = remoteSpot()
+				local enemy = dummy(AGGRO, 600)
+				local target = dummy(AGGRO, 120)
+				BlzSetUnitBaseDamage(hero, 99, 0)
+				BlzSetUnitDiceNumber(hero, 1, 0)
+				BlzSetUnitDiceSides(hero, 1, 0)
+				local function attackOnce()
+					local since = #events
+					SetUnitInvulnerable(target, false)
+					IssueTargetOrder(hero, "attack", target)
+					AT_WaitUntil(function() return #hits(since, hero, target, true) >= 1 end, 4, 0.05)
+					IssueImmediateOrder(hero, "stop")
+					SetUnitInvulnerable(target, true)
+					local list = hits(since, hero, target, true)
+					return list[1] and list[1].amount
+				end
+				local plainAttack = attackOnce()
+				local since = #events
+				Damage.deal(enemy, hero, 100, Damage.ELEMENTAL)
+				local plainHit = eventOn(since, enemy, hero).amount
+				stance(hero, true)
+				AT_Equal(GetUnitState(hero, UNIT_STATE_MANA) > 0, true, "stance keeps mana")
+				since = #events
+				Damage.deal(enemy, hero, 100, Damage.ELEMENTAL)
+				local wallHit = eventOn(since, enemy, hero).amount
+				local wallAttack = attackOnce()
+				AT_Log("INFO A2D2 level " .. level .. ": hit " .. string.format("%.1f -> %.1f", plainHit, wallHit) .. ", attack " .. tostring(plainAttack) .. " -> " .. tostring(wallAttack))
+				AT_Check(near(wallHit, plainHit * (1 - reduction[level]), 0.05), "Shield Wall reduction")
+				AT_Check(plainAttack ~= nil and wallAttack ~= nil and near(wallAttack, plainAttack * 0.75, 0.05), "attack x 0.75 in the stance")
+				local friend = CreateUnit(P2, FourCC("H001"), GetUnitX(hero) + 200, GetUnitY(hero), 0)
+				spawned[#spawned + 1] = friend
+				BlzSetUnitMaxHP(friend, 100000)
+				SetWidgetLife(friend, 100000)
+				local previous = udg_HeroPlayer[2]
+				udg_HeroPlayer[2] = friend
+				local ok, err = pcall(function()
+					since = #events
+					Damage.deal(enemy, hero, 100 * share[level], Damage.PHYSICAL)
+					local reference = eventOn(since, enemy, hero).amount
+					since = #events
+					Damage.deal(enemy, friend, 100, Damage.ELEMENTAL)
+					local onFriend = eventOn(since, enemy, friend)
+					local onGuard = eventOn(since, enemy, hero)
+					AT_Log("INFO A2D2 level " .. level .. " share: friend " .. tostring(onFriend and onFriend.amount) .. ", Defender " .. tostring(onGuard and onGuard.amount) .. " (direct " .. string.format("%.2f", reference) .. ")")
+					local scale = Difficulty.hostileScale(AGGRO, P2, Difficulty.current())
+					AT_Check(onFriend ~= nil and near(onFriend.amount, 100 * (1 - share[level]) * scale, 0.05), "ally keeps 1 - share")
+					AT_Check(onGuard ~= nil and onGuard.kind == Damage.PHYSICAL and near(onGuard.amount, reference, 0.05), "Defender takes the share as a physical hit")
+					local guardHits = 0
+					for i = since + 1, #events do
+						if events[i].target == hero then guardHits = guardHits + 1 end
+					end
+					AT_Equal(guardHits, 1, "the shared hit is not shared again")
+					SetUnitPosition(friend, GetUnitX(hero) + 600, GetUnitY(hero))
+					since = #events
+					Damage.deal(enemy, friend, 100, Damage.ELEMENTAL)
+					AT_Check(near(eventOn(since, enemy, friend).amount, 100 * scale, 0.05), "ally at 600 takes the full hit")
+					AT_Equal(eventOn(since, enemy, hero), nil, "no share beyond 400")
+				end)
+				udg_HeroPlayer[2] = previous
+				stance(hero, false)
+				if not ok then
+					error(err, 0)
+				end
+			end)
+		end
+	end)
+
+	AT_Test("balance_skill_A2D3_shield_charge", function()
+		local row = SkillScaling.row("A2D3")
+		for level = 1, 2 do
+			defenderHero(function(hero)
+				learn(hero, "A2D3", level)
+				local enemy = dummy(AGGRO, 500)
+				local side = dummy(AGGRO, 500, 150)
+				local far = dummy(AGGRO, 500, 450)
+				local expected = SkillScaling.amount(hero, row, level)
+				local since = #events
+				castTarget(hero, "A2D3", "thunderbolt", enemy)
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "Shield Charge did not hit")
+				AT_Wait(0.2)
+				local dx, dy = GetUnitX(enemy) - GetUnitX(hero), GetUnitY(enemy) - GetUnitY(hero)
+				local got = hits(since, hero, enemy)
+				AT_Log("INFO A2D3 level " .. level .. ": " .. string.format("%.1f", sum(got)) .. ", formula " .. string.format("%.1f", expected) .. " (armor " .. BlzGetUnitArmor(hero) .. "), distance after " .. string.format("%.0f", math.sqrt(dx * dx + dy * dy)))
+				AT_Check(math.sqrt(dx * dx + dy * dy) < 200, "the Defender did not reach the target")
+				AT_Equal(#got, 1, "one hit on the target")
+				AT_Check(near(sum(got), expected, 1.0), "Shield Charge " .. sum(got) .. ", formula " .. expected)
+				AT_Equal(got[1].kind, Damage.PHYSICAL, "physical")
+				AT_Equal(#hits(since, hero, side), 1, "enemy within 250 of the target hit")
+				AT_Equal(#hits(since, hero, far), 0, "enemy at 450 from the target hit")
+			end)
+		end
+	end)
+
+	AT_Test("tier2_defender_taunt", function()
+		defenderHero(function(hero)
+			learn(hero, "A2D3", 1)
+			SetUnitInvulnerable(hero, false)
+			local bait = dummy(P, 700, 0, {awake = true})
+			local a = dummy(AGGRO, 760, 60, {awake = true})
+			local b = dummy(AGGRO, 760, -60, {awake = true})
+			IssueTargetOrder(a, "attack", bait)
+			IssueTargetOrder(b, "attack", bait)
+			AT_Wait(1.0)
+			castTarget(hero, "A2D3", "thunderbolt", a)
+			AT_Wait(1.5)
+			local since = #events
+			AT_Wait(2.0)
+			local onHero, onBait = 0, 0
+			for i = since + 1, #events do
+				local e = events[i]
+				if e.isAttack and (e.source == a or e.source == b) then
+					if e.target == hero then onHero = onHero + 1 elseif e.target == bait then onBait = onBait + 1 end
+				end
+			end
+			AT_Log("INFO A2D3 taunt: attacks on the Defender " .. onHero .. ", on the bait " .. onBait)
+			AT_Check(onHero >= 2 and onBait == 0, "taunted units attack the Defender")
+		end)
+	end)
+
+	AT_Test("balance_skill_A2D4_retribution", function()
+		local row = SkillScaling.row("A2D4")
+		for level = 1, 2 do
+			defenderHero(function(hero)
+				learn(hero, "A2D4", level)
+				SetUnitInvulnerable(hero, false)
+				local attacker = dummy(AGGRO, 100, 0, {awake = true})
+				BlzSetUnitAttackCooldown(attacker, 0.3, 0)
+				local expected = SkillScaling.amount(hero, row, level)
+				local since = #events
+				IssueTargetOrder(attacker, "attack", hero)
+				AT_Wait(3.0)
+				local attacks, procs = {}, {}
+				for i = since + 1, #events do
+					local e = events[i]
+					if e.source == attacker and e.target == hero and e.isAttack then
+						attacks[#attacks + 1] = i
+					elseif e.source == hero and e.target == attacker and not e.isAttack and e.amount > 0.001 then
+						procs[#procs + 1] = e
+					end
+				end
+				AT_Log("INFO A2D4 level " .. level .. ": " .. #attacks .. " attacks, " .. #procs .. " procs of " .. (procs[1] and string.format("%.1f", procs[1].amount) or "-") .. ", formula " .. string.format("%.1f", expected))
+				AT_Check(#attacks >= 6, "attacker too slow: " .. #attacks)
+				AT_Check(#procs >= 3 and #procs < #attacks, "procs limited to one per 0.5 s: " .. #procs .. " of " .. #attacks)
+				for _, e in ipairs(procs) do
+					AT_Check(near(e.amount, expected), "Retribution " .. e.amount .. ", formula " .. expected)
+					AT_Equal(e.kind, Damage.ELEMENTAL, "elemental")
+				end
+			end)
+		end
+	end)
+
+	AT_Test("balance_passive_A2D1_bulwark", function()
+		defenderHero(function(hero)
+			BlzSetUnitMaxHP(hero, 2000)
+			SetWidgetLife(hero, 2000)
+			local armor, life = BlzGetUnitArmor(hero), BlzGetUnitMaxHP(hero)
+			learn(hero, "A2D1", 1)
+			HeroPassives.refresh(hero)
+			AT_Wait(1.5)
+			local function check(level, label)
+				local expectedArmor = level + 3 + 0.05 * GetHeroStr(hero, true)
+				local gained = BlzGetUnitArmor(hero) - armor
+				AT_Log("INFO A2D1 " .. label .. ": armor +" .. string.format("%.2f", gained) .. " (formula " .. string.format("%.2f", expectedArmor) .. "), max HP " .. BlzGetUnitMaxHP(hero) .. " from " .. life)
+				AT_Check(near(gained, expectedArmor, 0.1), "Bulwark armor " .. label)
+				local bonus = UnitDeltas.get(hero, "A2D1", "maxLife")
+				local base = BlzGetUnitMaxHP(hero) - bonus
+				AT_Equal(bonus, math.floor(base * ({0.06, 0.08})[level] + 0.5), "Bulwark max HP bonus " .. label .. " on " .. base)
+				if label == "level 1" then
+					AT_Equal(base, life, "base max HP unchanged")
+				end
+			end
+			check(1, "level 1")
+			SetHeroStr(hero, GetHeroStr(hero, false) + 20, true)
+			HeroPassives.refresh(hero)
+			check(1, "STR +20")
+			SetUnitAbilityLevel(hero, FourCC("A2D1"), 2)
+			HeroPassives.refresh(hero)
+			AT_Wait(1.5)
+			check(2, "level 2")
+		end)
+	end)
+
 	AT_Test("tier2_rider_object_data", function()
 		withHero("H00N", 45, function(hero)
 			local function real(code, field, level)

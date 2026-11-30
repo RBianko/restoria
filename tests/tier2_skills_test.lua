@@ -58,4 +58,20 @@ check(Prophet.completed(10.0, 13.0) and Prophet.completed(10.0, 12.9), "a channe
 check(not Prophet.completed(10.0, 11.0), "a channel stopped after 1 s revives nobody")
 check(registered.A2P1 and registered.A2P2 and registered.A2P3, "Prophet spells registered")
 
+-- Defender: Shield Wall splits a hit, Retribution procs once per 0.5 s per attacker, Bulwark HP ignores its own bonus.
+dofile(root .. "/src/heroes/spells/defender.lua")
+local kept, moved = Defender.wallSplit(100, 0.15)
+check(near(kept, 85) and near(moved, 15), "100 shared 15 %: 85 kept, 15 to the Defender")
+local procs, last = 0, nil
+for i = 0, 9 do
+	local t = i * 0.3
+	if Defender.retributionReady(last, t) then
+		procs, last = procs + 1, t
+	end
+end
+check(procs == 5, "10 hits 0.3 s apart: a proc every 0.6 s = 5, got " .. procs)
+check(Defender.bulwarkLife(1060, 60, 1) == 60 and Defender.bulwarkLife(1080, 60, 2) == 82, "Bulwark +6 % / +8 % of the HP without its own bonus")
+check(registered.A2D3, "Shield Charge registered")
+check(#before == 2 and #after == 2, "damage handlers: Sanctuary and Shield Wall before, Momentum and Retribution after")
+
 print("TIER2_SKILLS_OK")

@@ -491,6 +491,15 @@ do
 		return byId[id]
 	end
 
+	function Boss.isBoss(unit)
+		for i = 1, #defs do
+			if defs[i].unit == unit then
+				return true
+			end
+		end
+		return false
+	end
+
 	function Boss.unit(id)
 		local def = byId[id]
 		return def and def.unit

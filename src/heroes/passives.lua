@@ -100,6 +100,7 @@ do
 			end
 		end
 		refreshSteelArmor(hero)
+		Defender.refreshBulwark(hero)
 	end
 
 	local function onBeforeDamage(event)

@@ -232,6 +232,10 @@ branches' new `A0xx` objects cannot collide).
 | rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-1690, 735) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave | A013, A2R1 | K A013 |
 | sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-745, 5580) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | A2S1, A2S2 | U A2S1 ← A01M |
 | prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-2590, 1560) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | A016, A2P1 | K A016 |
+| defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-1170, 2115) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | A2D1, A2D2 | U A2D1 ← A008 |
+
+`H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
+both lists are empty now, like every profession hero.
 
 Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
 - **Rider** (`heroes/spells/rider.lua`, `Rider`): A2R1 Momentum (passive icon, `AEev` 0 %): each attack on an enemy adds a
@@ -260,6 +264,18 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   the channel ends after the full 3 s (end-cast time, `Prophet.completed`), every dead allied player hero within 300 of
   the point is revived where it fell with 30 / 40 % HP and mana and its pending village respawn is cancelled
   (`Respawn.revived`). CD 20 / 25 / 150, 120 (L3-5: 105, 90, 75); mana 110 / 50 / 150.
+- **Defender** (`heroes/spells/defender.lua`, `Defender`): A2D1 Bulwark (copy of A008, Devotion Aura self only): Had1
+  holds the flat armor 4 / 5, `HeroPassives.refresh` adds `0.05 x STR` armor and +6 / 8 % max HP as `UnitDeltas`
+  (the HP share is taken from the max HP without its own bonus). A2D2 Shield Wall (`AEim` toggle, damage/drain/buffer
+  0, no art, buff `B2D1`, CD 3, no mana): `Damage.onBefore` (registered at file load, so before `Difficulty`): the
+  Defender in stance takes 20 / 25 % less and his attacks deal x 0.75; a hit from an enemy on another allied player
+  hero within 400 keeps 1 - 15 / 20 % and the share is dealt to the Defender as a physical hit from the same source
+  (his armor and stance apply; a module flag keeps the nested hit from being shared again). A2D3 Shield Charge (`ANcl`
+  unit target, order `thunderbolt`, range 700): `Dash` slide 0.3 s to 90 short of the target, then the target and
+  enemies within 250 of it take `160 + 3.5 x ARMOR` / `180 + 3.5 x ARMOR` physical and are ordered to attack the
+  Defender every 1 s for 3 / 3.5 s (heroes and `Boss.isBoss` units are skipped). A2D4 Retribution (passive icon, `AEev`
+  0 %): an enemy's attack from within 250 deals `15 + 0.1 x STR` / `17 + 0.12 x STR` elemental back, once per 0.5 s
+  per attacker. CD 12 / mana 60, 65 for the charge.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.
