@@ -260,6 +260,18 @@ merged into `alfa-bosses` and verified in game 2026-11-30 (`h2ME` moved off a sp
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
 
+Object data rules for tier-2 skills (2026-11-30, owner review; ops `tools/objops/tier2_polish_w3a.json`):
+- Command card: each kit fills Q W E R (`abpx` 0-3, `abpy` 2) once; the hotkey (`ahky`) and the `(Q)`.. in the title follow
+  the slot. A K skill keeps its tier-1 slot and the new skills take the other three.
+- Stock Channel `ANcl` puts the Death Pact spiral on the caster, the target and the effect point; every `ANcl` copy sets
+  `acat`, `atat` and `aeat` (empty where the script draws the effect; Resurrection, Seal, Rallying Verse, Hawk Companion,
+  Grove Guardian and Spirit Link get a stock cast effect).
+- `Ainf` copies (A2K1 Lifebloom, A2P2 Wellspring, like the owner's A01R) have autocast; empty `aoro`/`aorf` remove it, so
+  the button no longer jumps to the stock turn-off slot (2, 2) with the turn-off tooltip.
+- Tooltips (`aub1`) follow the owner's tier-1 style: one or two short sentences, every number highlighted
+  (`|cffffcc00..|r`), formula as `flat + k x STAT` (the `balance` autotest looks for it), then the power line, the
+  cooldown or "Passive ability", and "Upgraded with Spellbooks." on levels 1-4.
+
 Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
 - **Rider** (`heroes/spells/rider.lua`, `Rider`): A2R1 Momentum (passive icon, `AEev` 0 %): each attack on an enemy adds a
   stack (max 5, lost 3 s after the last attack); the attack that finds 5 stacks is the Crushing Blow: a scripted

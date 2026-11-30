@@ -1,0 +1,538 @@
+[
+ {
+  "op": "set",
+  "obj": "A2P1",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2P1",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2P1",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2P3",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2D3",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2D3",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2D3",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2L1",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2L1",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2L1",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2L2",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2L2",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Spells\\Human\\DispelMagic\\DispelMagicTarget.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "A2L2",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2W1",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2W1",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2W1",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2W2",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2W2",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2W2",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2W3",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkZapTarget.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "A2W3",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2W3",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2E1",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2E1",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2E1",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2E4",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2E4",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2E4",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2U1",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2U2",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2K2",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": "Objects\\Spawnmodels\\NightElf\\EntBirthTarget\\EntBirthTarget.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "A2K4",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2K4",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2K4",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Spells\\NightElf\\BattleRoar\\RoarCaster.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2H4",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2N2",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2N2",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2N2",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2N3",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Spells\\Orc\\FeralSpirit\\feralspirittarget.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "A2N3",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2N3",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2M1",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2M1",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2M1",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2M2",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2M2",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2M2",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2M3",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2M3",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2M3",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2P2",
+  "field": "aoro",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2P2",
+  "field": "aorf",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2K1",
+  "field": "aoro",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A2K1",
+  "field": "aorf",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ }
+]

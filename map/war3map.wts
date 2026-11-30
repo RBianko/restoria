@@ -16377,25 +16377,25 @@ While under the effects of the possession, the enemy cannot cast a spell for |cf
 STRING 6514
 // Abilities: A019 (Scream of terror), Tip (Tooltip - Normal)
 {
-Scream of Terror [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
+Scream of Terror [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 6515
 // Abilities: A019 (Scream of terror), Tip (Tooltip - Normal)
 {
-Scream of Terror [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
+Scream of Terror [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 6516
 // Abilities: A019 (Scream of terror), Tip (Tooltip - Normal)
 {
-Scream of Terror [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
+Scream of Terror [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 6517
 // Abilities: A019 (Scream of terror), Tip (Tooltip - Normal)
 {
-Scream of Terror [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
+Scream of Terror [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 6518
@@ -16425,7 +16425,7 @@ The Cursed One utters a terrible scream that reduces the attack power of enemies
 STRING 6522
 // Abilities: A019 (Scream of terror), Tip (Tooltip - Normal)
 {
-Scream of Terror [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
+Scream of Terror [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 6523
@@ -18027,31 +18027,31 @@ Momentum [|cffffcc00Level 5 of 5|r]
 STRING 6789
 // Abilities: A2R1 (Momentum), Ubertip (Tooltip - Normal - Extended)
 {
-Each attack adds a stack of Momentum (max 5, lost 3 sec. after the last attack). At 5 stacks the next attack is a |cffffcc00Crushing Blow|r: |cffffcc0040 + 0.4 x STR|r bonus physical damage to the target, and the Cleave share of it to the enemies Cleave hits. The stacks reset.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Each attack adds a stack (max |cffffcc005|r, lost after |cffffcc003 sec.|r). At 5 stacks the next attack deals |cffffcc0040 + 0.4 x STR|r bonus damage.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6790
 // Abilities: A2R1 (Momentum), Ubertip (Tooltip - Normal - Extended)
 {
-Each attack adds a stack of Momentum (max 5, lost 3 sec. after the last attack). At 5 stacks the next attack is a |cffffcc00Crushing Blow|r: |cffffcc0045 + 0.45 x STR|r bonus physical damage to the target, and the Cleave share of it to the enemies Cleave hits. The stacks reset.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Each attack adds a stack (max |cffffcc005|r, lost after |cffffcc003 sec.|r). At 5 stacks the next attack deals |cffffcc0045 + 0.45 x STR|r bonus damage.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6791
 // Abilities: A2R1 (Momentum), Ubertip (Tooltip - Normal - Extended)
 {
-Each attack adds a stack of Momentum (max 5, lost 3 sec. after the last attack). At 5 stacks the next attack is a |cffffcc00Crushing Blow|r: |cffffcc0050 + 0.5 x STR|r bonus physical damage to the target, and the Cleave share of it to the enemies Cleave hits. The stacks reset.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Each attack adds a stack (max |cffffcc005|r, lost after |cffffcc003 sec.|r). At 5 stacks the next attack deals |cffffcc0050 + 0.5 x STR|r bonus damage.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6792
 // Abilities: A2R1 (Momentum), Ubertip (Tooltip - Normal - Extended)
 {
-Each attack adds a stack of Momentum (max 5, lost 3 sec. after the last attack). At 5 stacks the next attack is a |cffffcc00Crushing Blow|r: |cffffcc0055 + 0.55 x STR|r bonus physical damage to the target, and the Cleave share of it to the enemies Cleave hits. The stacks reset.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Each attack adds a stack (max |cffffcc005|r, lost after |cffffcc003 sec.|r). At 5 stacks the next attack deals |cffffcc0055 + 0.55 x STR|r bonus damage.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6793
 // Abilities: A2R1 (Momentum), Ubertip (Tooltip - Normal - Extended)
 {
-Each attack adds a stack of Momentum (max 5, lost 3 sec. after the last attack). At 5 stacks the next attack is a |cffffcc00Crushing Blow|r: |cffffcc0060 + 0.6 x STR|r bonus physical damage to the target, and the Cleave share of it to the enemies Cleave hits. The stacks reset.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r
+Each attack adds a stack (max |cffffcc005|r, lost after |cffffcc003 sec.|r). At 5 stacks the next attack deals |cffffcc0060 + 0.6 x STR|r bonus damage.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r
 }
 
 STRING 6794
@@ -18099,31 +18099,31 @@ Trample [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 6801
 // Abilities: A2R2 (Trample), Ubertip (Tooltip - Normal - Extended)
 {
-Stomps the ground: enemies within 300 take |cffffcc0095 + 0.8 x STR|r physical damage and lose |cffffcc004|r armor for 6 sec. Spends all Momentum: |cffffcc00+10%|r damage per stack.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 300 take |cffffcc0095 + 0.8 x STR|r damage and lose |cffffcc004|r armor for |cffffcc006 sec.|r Each Momentum stack spent adds |cffffcc00+10%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6802
 // Abilities: A2R2 (Trample), Ubertip (Tooltip - Normal - Extended)
 {
-Stomps the ground: enemies within 300 take |cffffcc00105 + 0.85 x STR|r physical damage and lose |cffffcc005|r armor for 6 sec. Spends all Momentum: |cffffcc00+10%|r damage per stack.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 300 take |cffffcc00105 + 0.85 x STR|r damage and lose |cffffcc005|r armor for |cffffcc006 sec.|r Each Momentum stack spent adds |cffffcc00+10%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6803
 // Abilities: A2R2 (Trample), Ubertip (Tooltip - Normal - Extended)
 {
-Stomps the ground: enemies within 300 take |cffffcc00120 + 0.9 x STR|r physical damage and lose |cffffcc006|r armor for 6 sec. Spends all Momentum: |cffffcc00+10%|r damage per stack.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 300 take |cffffcc00120 + 0.9 x STR|r damage and lose |cffffcc006|r armor for |cffffcc006 sec.|r Each Momentum stack spent adds |cffffcc00+10%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6804
 // Abilities: A2R2 (Trample), Ubertip (Tooltip - Normal - Extended)
 {
-Stomps the ground: enemies within 300 take |cffffcc00130 + 0.95 x STR|r physical damage and lose |cffffcc007|r armor for 6 sec. Spends all Momentum: |cffffcc00+10%|r damage per stack.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 300 take |cffffcc00130 + 0.95 x STR|r damage and lose |cffffcc007|r armor for |cffffcc006 sec.|r Each Momentum stack spent adds |cffffcc00+10%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6805
 // Abilities: A2R2 (Trample), Ubertip (Tooltip - Normal - Extended)
 {
-Stomps the ground: enemies within 300 take |cffffcc00140 + 1 x STR|r physical damage and lose |cffffcc008|r armor for 6 sec. Spends all Momentum: |cffffcc00+10%|r damage per stack.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.
+Enemies within 300 take |cffffcc00140 + 1 x STR|r damage and lose |cffffcc008|r armor for |cffffcc006 sec.|r Each Momentum stack spent adds |cffffcc00+10%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.
 }
 
 STRING 6806
@@ -18165,31 +18165,31 @@ Cleave [|cffffcc00Level 5 of 5|r]
 STRING 6812
 // Abilities: A2R3 (Cleave), Ubertip (Tooltip - Normal - Extended)
 {
-Attacks splash |cffffcc0025%|r of their damage to enemies within 200 of the target.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Attacks deal |cffffcc0025%|r of their damage to enemies within 200 of the target.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6813
 // Abilities: A2R3 (Cleave), Ubertip (Tooltip - Normal - Extended)
 {
-Attacks splash |cffffcc0030%|r of their damage to enemies within 200 of the target.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Attacks deal |cffffcc0030%|r of their damage to enemies within 200 of the target.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6814
 // Abilities: A2R3 (Cleave), Ubertip (Tooltip - Normal - Extended)
 {
-Attacks splash |cffffcc0035%|r of their damage to enemies within 200 of the target.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Attacks deal |cffffcc0035%|r of their damage to enemies within 200 of the target.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6815
 // Abilities: A2R3 (Cleave), Ubertip (Tooltip - Normal - Extended)
 {
-Attacks splash |cffffcc0040%|r of their damage to enemies within 200 of the target.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Attacks deal |cffffcc0040%|r of their damage to enemies within 200 of the target.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6816
 // Abilities: A2R3 (Cleave), Ubertip (Tooltip - Normal - Extended)
 {
-Attacks splash |cffffcc0045%|r of their damage to enemies within 200 of the target.|n|cFF77BBFFPassive ability|r
+Attacks deal |cffffcc0045%|r of their damage to enemies within 200 of the target.|n|cFF77BBFFPassive ability|r
 }
 
 STRING 6817
@@ -18237,31 +18237,31 @@ Flamestrike [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 STRING 6824
 // Abilities: A2S1 (Flamestrike), Ubertip (Tooltip - Normal - Extended)
 {
-Fire falls on the area after 0.8 sec.: enemies within 225 take |cffffcc00140 + 1.2 x INT|r damage and burn for |cffffcc0080 + 0.65 x INT|r over 3 sec. Sets the attunement to |cffff8040Fire|r.|n|cffffcc00Thermal Shock|r: |cffffcc00+30%|r damage to enemies slowed by Frost Nova.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+After |cffffcc000.8 sec.|r enemies in the area take |cffffcc00140 + 1.2 x INT|r damage and burn for |cffffcc0080 + 0.65 x INT|r over |cffffcc003 sec.|r Sets |cffff8040Fire|r.|nSlowed enemies take |cffffcc00+30%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6825
 // Abilities: A2S1 (Flamestrike), Ubertip (Tooltip - Normal - Extended)
 {
-Fire falls on the area after 0.8 sec.: enemies within 225 take |cffffcc00155 + 1.25 x INT|r damage and burn for |cffffcc0090 + 0.7 x INT|r over 3 sec. Sets the attunement to |cffff8040Fire|r.|n|cffffcc00Thermal Shock|r: |cffffcc00+30%|r damage to enemies slowed by Frost Nova.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+After |cffffcc000.8 sec.|r enemies in the area take |cffffcc00155 + 1.25 x INT|r damage and burn for |cffffcc0090 + 0.7 x INT|r over |cffffcc003 sec.|r Sets |cffff8040Fire|r.|nSlowed enemies take |cffffcc00+30%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6826
 // Abilities: A2S1 (Flamestrike), Ubertip (Tooltip - Normal - Extended)
 {
-Fire falls on the area after 0.8 sec.: enemies within 225 take |cffffcc00175 + 1.3 x INT|r damage and burn for |cffffcc00100 + 0.75 x INT|r over 3 sec. Sets the attunement to |cffff8040Fire|r.|n|cffffcc00Thermal Shock|r: |cffffcc00+30%|r damage to enemies slowed by Frost Nova.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+After |cffffcc000.8 sec.|r enemies in the area take |cffffcc00175 + 1.3 x INT|r damage and burn for |cffffcc00100 + 0.75 x INT|r over |cffffcc003 sec.|r Sets |cffff8040Fire|r.|nSlowed enemies take |cffffcc00+30%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6827
 // Abilities: A2S1 (Flamestrike), Ubertip (Tooltip - Normal - Extended)
 {
-Fire falls on the area after 0.8 sec.: enemies within 225 take |cffffcc00190 + 1.35 x INT|r damage and burn for |cffffcc00110 + 0.8 x INT|r over 3 sec. Sets the attunement to |cffff8040Fire|r.|n|cffffcc00Thermal Shock|r: |cffffcc00+30%|r damage to enemies slowed by Frost Nova.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+After |cffffcc000.8 sec.|r enemies in the area take |cffffcc00190 + 1.35 x INT|r damage and burn for |cffffcc00110 + 0.8 x INT|r over |cffffcc003 sec.|r Sets |cffff8040Fire|r.|nSlowed enemies take |cffffcc00+30%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6828
 // Abilities: A2S1 (Flamestrike), Ubertip (Tooltip - Normal - Extended)
 {
-Fire falls on the area after 0.8 sec.: enemies within 225 take |cffffcc00205 + 1.4 x INT|r damage and burn for |cffffcc00120 + 0.85 x INT|r over 3 sec. Sets the attunement to |cffff8040Fire|r.|n|cffffcc00Thermal Shock|r: |cffffcc00+30%|r damage to enemies slowed by Frost Nova.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.
+After |cffffcc000.8 sec.|r enemies in the area take |cffffcc00205 + 1.4 x INT|r damage and burn for |cffffcc00120 + 0.85 x INT|r over |cffffcc003 sec.|r Sets |cffff8040Fire|r.|nSlowed enemies take |cffffcc00+30%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.
 }
 
 STRING 6829
@@ -18309,31 +18309,31 @@ Elemental Burst [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 STRING 6836
 // Abilities: A2S2 (Elemental Burst), Ubertip (Tooltip - Normal - Extended)
 {
-Blast around the Sorcerer: enemies within 300 take |cffffcc00200 + 1.65 x INT|r damage. Spends the attunement: |cffff8040Fire|r adds a burn of 30% over 3 sec., |cff80c0ffFrost|r stuns for 1 sec., none adds |cffffcc00+25%|r damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 300 take |cffffcc00200 + 1.65 x INT|r damage. Spends the element: |cffff8040Fire|r burns for |cffffcc0030%|r more, |cff80c0ffFrost|r stuns for |cffffcc001 sec.|r, none adds |cffffcc00+25%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6837
 // Abilities: A2S2 (Elemental Burst), Ubertip (Tooltip - Normal - Extended)
 {
-Blast around the Sorcerer: enemies within 300 take |cffffcc00225 + 1.7 x INT|r damage. Spends the attunement: |cffff8040Fire|r adds a burn of 30% over 3 sec., |cff80c0ffFrost|r stuns for 1 sec., none adds |cffffcc00+25%|r damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 300 take |cffffcc00225 + 1.7 x INT|r damage. Spends the element: |cffff8040Fire|r burns for |cffffcc0030%|r more, |cff80c0ffFrost|r stuns for |cffffcc001 sec.|r, none adds |cffffcc00+25%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6838
 // Abilities: A2S2 (Elemental Burst), Ubertip (Tooltip - Normal - Extended)
 {
-Blast around the Sorcerer: enemies within 300 take |cffffcc00250 + 1.75 x INT|r damage. Spends the attunement: |cffff8040Fire|r adds a burn of 30% over 3 sec., |cff80c0ffFrost|r stuns for 1 sec., none adds |cffffcc00+25%|r damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 300 take |cffffcc00250 + 1.75 x INT|r damage. Spends the element: |cffff8040Fire|r burns for |cffffcc0030%|r more, |cff80c0ffFrost|r stuns for |cffffcc001 sec.|r, none adds |cffffcc00+25%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6839
 // Abilities: A2S2 (Elemental Burst), Ubertip (Tooltip - Normal - Extended)
 {
-Blast around the Sorcerer: enemies within 300 take |cffffcc00270 + 1.8 x INT|r damage. Spends the attunement: |cffff8040Fire|r adds a burn of 30% over 3 sec., |cff80c0ffFrost|r stuns for 1 sec., none adds |cffffcc00+25%|r damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 300 take |cffffcc00270 + 1.8 x INT|r damage. Spends the element: |cffff8040Fire|r burns for |cffffcc0030%|r more, |cff80c0ffFrost|r stuns for |cffffcc001 sec.|r, none adds |cffffcc00+25%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6840
 // Abilities: A2S2 (Elemental Burst), Ubertip (Tooltip - Normal - Extended)
 {
-Blast around the Sorcerer: enemies within 300 take |cffffcc00295 + 1.85 x INT|r damage. Spends the attunement: |cffff8040Fire|r adds a burn of 30% over 3 sec., |cff80c0ffFrost|r stuns for 1 sec., none adds |cffffcc00+25%|r damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.
+Enemies within 300 take |cffffcc00295 + 1.85 x INT|r damage. Spends the element: |cffff8040Fire|r burns for |cffffcc0030%|r more, |cff80c0ffFrost|r stuns for |cffffcc001 sec.|r, none adds |cffffcc00+25%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.
 }
 
 STRING 6841
@@ -18381,31 +18381,31 @@ Frost Nova [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 6848
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-Frost blasts the target and enemies within 250: |cffffcc00130 + 1.05 x INT|r damage, |cffffcc00+50%|r on the target, and a frost slow for 3 sec. Sets the attunement to |cff80c0ffFrost|r.|n|cffffcc00Thermal Shock|r: |cffffcc00+30%|r damage to burning enemies.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc00130 + 1.05 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6849
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-Frost blasts the target and enemies within 250: |cffffcc00145 + 1.1 x INT|r damage, |cffffcc00+50%|r on the target, and a frost slow for 3 sec. Sets the attunement to |cff80c0ffFrost|r.|n|cffffcc00Thermal Shock|r: |cffffcc00+30%|r damage to burning enemies.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc00145 + 1.1 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6850
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-Frost blasts the target and enemies within 250: |cffffcc00160 + 1.15 x INT|r damage, |cffffcc00+50%|r on the target, and a frost slow for 3 sec. Sets the attunement to |cff80c0ffFrost|r.|n|cffffcc00Thermal Shock|r: |cffffcc00+30%|r damage to burning enemies.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc00160 + 1.15 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6851
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-Frost blasts the target and enemies within 250: |cffffcc00175 + 1.2 x INT|r damage, |cffffcc00+50%|r on the target, and a frost slow for 3 sec. Sets the attunement to |cff80c0ffFrost|r.|n|cffffcc00Thermal Shock|r: |cffffcc00+30%|r damage to burning enemies.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc00175 + 1.2 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6852
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-Frost blasts the target and enemies within 250: |cffffcc00190 + 1.25 x INT|r damage, |cffffcc00+50%|r on the target, and a frost slow for 3 sec. Sets the attunement to |cff80c0ffFrost|r.|n|cffffcc00Thermal Shock|r: |cffffcc00+30%|r damage to burning enemies.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.
+The target and enemies within 250 take |cffffcc00190 + 1.25 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.
 }
 
 STRING 6853
@@ -18447,31 +18447,31 @@ Arcane Aura [|cffffcc00Level 5 of 5|r]
 STRING 6859
 // Abilities: A2S4 (Arcane Aura), Ubertip (Tooltip - Normal - Extended)
 {
-Allies within 900 regenerate |cffffcc000.75|r mana per second. The Sorcerer gets |cffffcc00+3%|r spell power for each allied hero in range (up to 4).|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 900 regenerate |cffffcc000.75|r mana per second. The Sorcerer gets |cffffcc00+3%|r spell power per allied hero in range (max |cffffcc004|r).|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6860
 // Abilities: A2S4 (Arcane Aura), Ubertip (Tooltip - Normal - Extended)
 {
-Allies within 900 regenerate |cffffcc001|r mana per second. The Sorcerer gets |cffffcc00+4%|r spell power for each allied hero in range (up to 4).|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 900 regenerate |cffffcc001|r mana per second. The Sorcerer gets |cffffcc00+4%|r spell power per allied hero in range (max |cffffcc004|r).|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6861
 // Abilities: A2S4 (Arcane Aura), Ubertip (Tooltip - Normal - Extended)
 {
-Allies within 900 regenerate |cffffcc001.25|r mana per second. The Sorcerer gets |cffffcc00+5%|r spell power for each allied hero in range (up to 4).|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 900 regenerate |cffffcc001.25|r mana per second. The Sorcerer gets |cffffcc00+5%|r spell power per allied hero in range (max |cffffcc004|r).|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6862
 // Abilities: A2S4 (Arcane Aura), Ubertip (Tooltip - Normal - Extended)
 {
-Allies within 900 regenerate |cffffcc001.5|r mana per second. The Sorcerer gets |cffffcc00+6%|r spell power for each allied hero in range (up to 4).|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 900 regenerate |cffffcc001.5|r mana per second. The Sorcerer gets |cffffcc00+6%|r spell power per allied hero in range (max |cffffcc004|r).|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6863
 // Abilities: A2S4 (Arcane Aura), Ubertip (Tooltip - Normal - Extended)
 {
-Allies within 900 regenerate |cffffcc001.75|r mana per second. The Sorcerer gets |cffffcc00+7%|r spell power for each allied hero in range (up to 4).|n|cFF77BBFFPassive ability|r
+Allies within 900 regenerate |cffffcc001.75|r mana per second. The Sorcerer gets |cffffcc00+7%|r spell power per allied hero in range (max |cffffcc004|r).|n|cFF77BBFFPassive ability|r
 }
 
 STRING 6864
@@ -18525,31 +18525,31 @@ Sanctuary [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 STRING 6872
 // Abilities: A2P1 (Sanctuary), Ubertip (Tooltip - Normal - Extended)
 {
-A holy circle (radius 300) for 6 sec.: allies inside heal |cffffcc0020 + 0.2 x INT|r HP every second and take |cffffcc0010%|r less damage.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A holy circle for |cffffcc006 sec.|r: allies inside heal |cffffcc0020 + 0.2 x INT|r HP per second and take |cffffcc0010%|r less damage.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6873
 // Abilities: A2P1 (Sanctuary), Ubertip (Tooltip - Normal - Extended)
 {
-A holy circle (radius 300) for 6 sec.: allies inside heal |cffffcc0022 + 0.22 x INT|r HP every second and take |cffffcc0012%|r less damage.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A holy circle for |cffffcc006 sec.|r: allies inside heal |cffffcc0022 + 0.22 x INT|r HP per second and take |cffffcc0012%|r less damage.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6874
 // Abilities: A2P1 (Sanctuary), Ubertip (Tooltip - Normal - Extended)
 {
-A holy circle (radius 300) for 6 sec.: allies inside heal |cffffcc0024 + 0.24 x INT|r HP every second and take |cffffcc0014%|r less damage.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A holy circle for |cffffcc006 sec.|r: allies inside heal |cffffcc0024 + 0.24 x INT|r HP per second and take |cffffcc0014%|r less damage.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6875
 // Abilities: A2P1 (Sanctuary), Ubertip (Tooltip - Normal - Extended)
 {
-A holy circle (radius 300) for 6 sec.: allies inside heal |cffffcc0026 + 0.26 x INT|r HP every second and take |cffffcc0016%|r less damage.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A holy circle for |cffffcc006 sec.|r: allies inside heal |cffffcc0026 + 0.26 x INT|r HP per second and take |cffffcc0016%|r less damage.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6876
 // Abilities: A2P1 (Sanctuary), Ubertip (Tooltip - Normal - Extended)
 {
-A holy circle (radius 300) for 6 sec.: allies inside heal |cffffcc0028 + 0.28 x INT|r HP every second and take |cffffcc0018%|r less damage.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 20 sec.
+A holy circle for |cffffcc006 sec.|r: allies inside heal |cffffcc0028 + 0.28 x INT|r HP per second and take |cffffcc0018%|r less damage.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 20 sec.
 }
 
 STRING 6877
@@ -18597,31 +18597,31 @@ Wellspring [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 6884
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For 10 sec. the ally regenerates |cffffcc003|r mana per second, and the first spell it casts in that time gives its mana cost back (up to |cffffcc00150|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc003|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00150|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6885
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For 10 sec. the ally regenerates |cffffcc004|r mana per second, and the first spell it casts in that time gives its mana cost back (up to |cffffcc00200|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc004|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00200|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6886
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For 10 sec. the ally regenerates |cffffcc005|r mana per second, and the first spell it casts in that time gives its mana cost back (up to |cffffcc00250|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc005|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00250|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6887
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For 10 sec. the ally regenerates |cffffcc006|r mana per second, and the first spell it casts in that time gives its mana cost back (up to |cffffcc00300|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc006|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00300|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6888
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For 10 sec. the ally regenerates |cffffcc007|r mana per second, and the first spell it casts in that time gives its mana cost back (up to |cffffcc00350|r).|n|cFF77BBFFCooldown|r: 25 sec.
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc007|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00350|r).|n|cFF77BBFFCooldown|r: 25 sec.
 }
 
 STRING 6889
@@ -18669,31 +18669,31 @@ Resurrection [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)
 STRING 6896
 // Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
 {
-Channels for 3 sec. on a point: every dead allied hero within 300 there comes back to life with |cffffcc0030%|r of their HP and mana. Moving or being stunned breaks the channel.|n|cFF77BBFFCooldown|r: 150 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0030%|r HP and mana.|n|cFF77BBFFCooldown|r: 150 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6897
 // Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
 {
-Channels for 3 sec. on a point: every dead allied hero within 300 there comes back to life with |cffffcc0040%|r of their HP and mana. Moving or being stunned breaks the channel.|n|cFF77BBFFCooldown|r: 120 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0040%|r HP and mana.|n|cFF77BBFFCooldown|r: 120 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6898
 // Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
 {
-Channels for 3 sec. on a point: every dead allied hero within 300 there comes back to life with |cffffcc0050%|r of their HP and mana. Moving or being stunned breaks the channel.|n|cFF77BBFFCooldown|r: 105 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0050%|r HP and mana.|n|cFF77BBFFCooldown|r: 105 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6899
 // Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
 {
-Channels for 3 sec. on a point: every dead allied hero within 300 there comes back to life with |cffffcc0060%|r of their HP and mana. Moving or being stunned breaks the channel.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0060%|r HP and mana.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6900
 // Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
 {
-Channels for 3 sec. on a point: every dead allied hero within 300 there comes back to life with |cffffcc0070%|r of their HP and mana. Moving or being stunned breaks the channel.|n|cFF77BBFFCooldown|r: 75 sec.
+Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0070%|r HP and mana.|n|cFF77BBFFCooldown|r: 75 sec.
 }
 
 STRING 6901
@@ -18735,25 +18735,25 @@ Bulwark [|cffffcc00Level 4 of 5|r]
 STRING 6907
 // Abilities: A2D1 (Bulwark), Ubertip (Tooltip - Normal - Extended)
 {
-The Defender gains |cffffcc004 + 0.05 x STR|r armor and |cffffcc00+6%|r max HP.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Hero gains |cffffcc004 + 0.05 x STR|r armor and |cffffcc00+6%|r max HP.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6908
 // Abilities: A2D1 (Bulwark), Ubertip (Tooltip - Normal - Extended)
 {
-The Defender gains |cffffcc005 + 0.05 x STR|r armor and |cffffcc00+8%|r max HP.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Hero gains |cffffcc005 + 0.05 x STR|r armor and |cffffcc00+8%|r max HP.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6909
 // Abilities: A2D1 (Bulwark), Ubertip (Tooltip - Normal - Extended)
 {
-The Defender gains |cffffcc006 + 0.05 x STR|r armor and |cffffcc00+10%|r max HP.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Hero gains |cffffcc006 + 0.05 x STR|r armor and |cffffcc00+10%|r max HP.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6910
 // Abilities: A2D1 (Bulwark), Ubertip (Tooltip - Normal - Extended)
 {
-The Defender gains |cffffcc007 + 0.05 x STR|r armor and |cffffcc00+12%|r max HP.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Hero gains |cffffcc007 + 0.05 x STR|r armor and |cffffcc00+12%|r max HP.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6911
@@ -18765,7 +18765,7 @@ Bulwark [|cffffcc00Level 5 of 5|r]
 STRING 6912
 // Abilities: A2D1 (Bulwark), Ubertip (Tooltip - Normal - Extended)
 {
-The Defender gains |cffffcc008 + 0.05 x STR|r armor and |cffffcc00+14%|r max HP.|n|cFF77BBFFPassive ability|r
+Hero gains |cffffcc008 + 0.05 x STR|r armor and |cffffcc00+14%|r max HP.|n|cFF77BBFFPassive ability|r
 }
 
 STRING 6913
@@ -18813,31 +18813,31 @@ Shield Wall [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 STRING 6920
 // Abilities: A2D2 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
 {
-Stance (toggle). While on, the Defender takes |cffffcc0020%|r less damage and deals 25% less attack damage, and takes |cffffcc0015%|r of the damage allied heroes within 400 of him receive (his armor applies).|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Stance: the Defender takes |cffffcc0020%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0015%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6921
 // Abilities: A2D2 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
 {
-Stance (toggle). While on, the Defender takes |cffffcc0025%|r less damage and deals 25% less attack damage, and takes |cffffcc0020%|r of the damage allied heroes within 400 of him receive (his armor applies).|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Stance: the Defender takes |cffffcc0025%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0020%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6922
 // Abilities: A2D2 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
 {
-Stance (toggle). While on, the Defender takes |cffffcc0030%|r less damage and deals 25% less attack damage, and takes |cffffcc0025%|r of the damage allied heroes within 400 of him receive (his armor applies).|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Stance: the Defender takes |cffffcc0030%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0025%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6923
 // Abilities: A2D2 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
 {
-Stance (toggle). While on, the Defender takes |cffffcc0035%|r less damage and deals 25% less attack damage, and takes |cffffcc0030%|r of the damage allied heroes within 400 of him receive (his armor applies).|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Stance: the Defender takes |cffffcc0035%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0030%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6924
 // Abilities: A2D2 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
 {
-Stance (toggle). While on, the Defender takes |cffffcc0040%|r less damage and deals 25% less attack damage, and takes |cffffcc0035%|r of the damage allied heroes within 400 of him receive (his armor applies).|n|cFF77BBFFCooldown|r: 3 sec.
+Stance: the Defender takes |cffffcc0040%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0035%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 3 sec.
 }
 
 STRING 6925
@@ -18945,31 +18945,31 @@ Shield Charge [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 6942
 // Abilities: A2D3 (Shield Charge), Ubertip (Tooltip - Normal - Extended)
 {
-Charges an enemy (range 700): it and enemies within 250 of it take |cffffcc00160 + 3.5 x ARMOR|r physical damage and attack the Defender for |cffffcc003|r sec. (bosses ignore the taunt).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Charges an enemy: it and enemies within 250 take |cffffcc00160 + 3.5 x ARMOR|r damage and attack the Defender for |cffffcc003 sec.|r Bosses ignore the taunt.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6943
 // Abilities: A2D3 (Shield Charge), Ubertip (Tooltip - Normal - Extended)
 {
-Charges an enemy (range 700): it and enemies within 250 of it take |cffffcc00180 + 3.5 x ARMOR|r physical damage and attack the Defender for |cffffcc003.5|r sec. (bosses ignore the taunt).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Charges an enemy: it and enemies within 250 take |cffffcc00180 + 3.5 x ARMOR|r damage and attack the Defender for |cffffcc003.5 sec.|r Bosses ignore the taunt.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6944
 // Abilities: A2D3 (Shield Charge), Ubertip (Tooltip - Normal - Extended)
 {
-Charges an enemy (range 700): it and enemies within 250 of it take |cffffcc00200 + 3.5 x ARMOR|r physical damage and attack the Defender for |cffffcc004|r sec. (bosses ignore the taunt).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Charges an enemy: it and enemies within 250 take |cffffcc00200 + 3.5 x ARMOR|r damage and attack the Defender for |cffffcc004 sec.|r Bosses ignore the taunt.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6945
 // Abilities: A2D3 (Shield Charge), Ubertip (Tooltip - Normal - Extended)
 {
-Charges an enemy (range 700): it and enemies within 250 of it take |cffffcc00220 + 3.5 x ARMOR|r physical damage and attack the Defender for |cffffcc004.5|r sec. (bosses ignore the taunt).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Charges an enemy: it and enemies within 250 take |cffffcc00220 + 3.5 x ARMOR|r damage and attack the Defender for |cffffcc004.5 sec.|r Bosses ignore the taunt.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6946
 // Abilities: A2D3 (Shield Charge), Ubertip (Tooltip - Normal - Extended)
 {
-Charges an enemy (range 700): it and enemies within 250 of it take |cffffcc00235 + 3.5 x ARMOR|r physical damage and attack the Defender for |cffffcc005|r sec. (bosses ignore the taunt).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.
+Charges an enemy: it and enemies within 250 take |cffffcc00235 + 3.5 x ARMOR|r damage and attack the Defender for |cffffcc005 sec.|r Bosses ignore the taunt.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.
 }
 
 STRING 6947
@@ -19011,31 +19011,31 @@ Retribution [|cffffcc00Level 5 of 5|r]
 STRING 6953
 // Abilities: A2D4 (Retribution), Ubertip (Tooltip - Normal - Extended)
 {
-Melee attackers take |cffffcc0015 + 0.1 x STR|r damage per hit (once per 0.5 sec. per attacker).|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Melee attackers take |cffffcc0015 + 0.1 x STR|r damage per hit (once per |cffffcc000.5 sec.|r).|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6954
 // Abilities: A2D4 (Retribution), Ubertip (Tooltip - Normal - Extended)
 {
-Melee attackers take |cffffcc0017 + 0.12 x STR|r damage per hit (once per 0.5 sec. per attacker).|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Melee attackers take |cffffcc0017 + 0.12 x STR|r damage per hit (once per |cffffcc000.5 sec.|r).|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6955
 // Abilities: A2D4 (Retribution), Ubertip (Tooltip - Normal - Extended)
 {
-Melee attackers take |cffffcc0019 + 0.14 x STR|r damage per hit (once per 0.5 sec. per attacker).|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Melee attackers take |cffffcc0019 + 0.14 x STR|r damage per hit (once per |cffffcc000.5 sec.|r).|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6956
 // Abilities: A2D4 (Retribution), Ubertip (Tooltip - Normal - Extended)
 {
-Melee attackers take |cffffcc0021 + 0.16 x STR|r damage per hit (once per 0.5 sec. per attacker).|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Melee attackers take |cffffcc0021 + 0.16 x STR|r damage per hit (once per |cffffcc000.5 sec.|r).|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6957
 // Abilities: A2D4 (Retribution), Ubertip (Tooltip - Normal - Extended)
 {
-Melee attackers take |cffffcc0023 + 0.18 x STR|r damage per hit (once per 0.5 sec. per attacker).|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r
+Melee attackers take |cffffcc0023 + 0.18 x STR|r damage per hit (once per |cffffcc000.5 sec.|r).|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r
 }
 
 STRING 6958
@@ -19641,7 +19641,7 @@ Dark Strike [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
 STRING 7058
 // Abilities: A2F1 (Dark Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Strikes an enemy in melee range for |cffffcc00145 + 0.95 x ATK|r physical damage and heals the Fallen for |cffffcc0040 + 0.4 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: the heal is doubled. Every soul adds |cffffcc0015%|r to both; the strike spends all souls.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Hits an enemy for |cffffcc00145 + 0.95 x ATK|r damage and heals the Fallen for |cffffcc0040 + 0.4 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: heal |cffffcc00x2|r. Each soul adds |cffffcc00+15%|r and is spent.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7059
@@ -19653,7 +19653,7 @@ Dark Strike [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
 STRING 7060
 // Abilities: A2F1 (Dark Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Strikes an enemy in melee range for |cffffcc00165 + 0.95 x ATK|r physical damage and heals the Fallen for |cffffcc0045 + 0.45 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: the heal is doubled. Every soul adds |cffffcc0015%|r to both; the strike spends all souls.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Hits an enemy for |cffffcc00165 + 0.95 x ATK|r damage and heals the Fallen for |cffffcc0045 + 0.45 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: heal |cffffcc00x2|r. Each soul adds |cffffcc00+15%|r and is spent.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7061
@@ -19665,7 +19665,7 @@ Dark Strike [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
 STRING 7062
 // Abilities: A2F1 (Dark Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Strikes an enemy in melee range for |cffffcc00180 + 0.95 x ATK|r physical damage and heals the Fallen for |cffffcc0050 + 0.5 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: the heal is doubled. Every soul adds |cffffcc0015%|r to both; the strike spends all souls.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Hits an enemy for |cffffcc00180 + 0.95 x ATK|r damage and heals the Fallen for |cffffcc0050 + 0.5 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: heal |cffffcc00x2|r. Each soul adds |cffffcc00+15%|r and is spent.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7063
@@ -19677,7 +19677,7 @@ Dark Strike [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
 STRING 7064
 // Abilities: A2F1 (Dark Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Strikes an enemy in melee range for |cffffcc00195 + 0.95 x ATK|r physical damage and heals the Fallen for |cffffcc0055 + 0.55 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: the heal is doubled. Every soul adds |cffffcc0015%|r to both; the strike spends all souls.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Hits an enemy for |cffffcc00195 + 0.95 x ATK|r damage and heals the Fallen for |cffffcc0055 + 0.55 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: heal |cffffcc00x2|r. Each soul adds |cffffcc00+15%|r and is spent.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7065
@@ -19689,7 +19689,7 @@ Dark Strike [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 STRING 7066
 // Abilities: A2F1 (Dark Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Strikes an enemy in melee range for |cffffcc00215 + 0.95 x ATK|r physical damage and heals the Fallen for |cffffcc0060 + 0.6 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: the heal is doubled. Every soul adds |cffffcc0015%|r to both; the strike spends all souls.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.
+Hits an enemy for |cffffcc00215 + 0.95 x ATK|r damage and heals the Fallen for |cffffcc0060 + 0.6 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: heal |cffffcc00x2|r. Each soul adds |cffffcc00+15%|r and is spent.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.
 }
 
 STRING 7067
@@ -19737,31 +19737,31 @@ Wrath Stance [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 STRING 7074
 // Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
 {
-Toggles the Fallen's stance.|nWrath (on): attacks deal |cffffcc00+15%|r damage and Dark Strike hits |cffffcc0030%|r harder.|nWard (off): the Fallen takes |cffffcc0012%|r less damage and Dark Strike heals twice as much.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Wrath (on): attacks deal |cffffcc00+15%|r damage.|nWard (off): the Fallen takes |cffffcc0012%|r less damage.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7075
 // Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
 {
-Toggles the Fallen's stance.|nWrath (on): attacks deal |cffffcc00+18%|r damage and Dark Strike hits |cffffcc0030%|r harder.|nWard (off): the Fallen takes |cffffcc0015%|r less damage and Dark Strike heals twice as much.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Wrath (on): attacks deal |cffffcc00+18%|r damage.|nWard (off): the Fallen takes |cffffcc0015%|r less damage.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7076
 // Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
 {
-Toggles the Fallen's stance.|nWrath (on): attacks deal |cffffcc00+21%|r damage and Dark Strike hits |cffffcc0030%|r harder.|nWard (off): the Fallen takes |cffffcc0018%|r less damage and Dark Strike heals twice as much.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Wrath (on): attacks deal |cffffcc00+21%|r damage.|nWard (off): the Fallen takes |cffffcc0018%|r less damage.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7077
 // Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
 {
-Toggles the Fallen's stance.|nWrath (on): attacks deal |cffffcc00+24%|r damage and Dark Strike hits |cffffcc0030%|r harder.|nWard (off): the Fallen takes |cffffcc0021%|r less damage and Dark Strike heals twice as much.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Wrath (on): attacks deal |cffffcc00+24%|r damage.|nWard (off): the Fallen takes |cffffcc0021%|r less damage.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7078
 // Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
 {
-Toggles the Fallen's stance.|nWrath (on): attacks deal |cffffcc00+27%|r damage and Dark Strike hits |cffffcc0030%|r harder.|nWard (off): the Fallen takes |cffffcc0024%|r less damage and Dark Strike heals twice as much.|n|cFF77BBFFCooldown|r: 2 sec.
+Wrath (on): attacks deal |cffffcc00+27%|r damage.|nWard (off): the Fallen takes |cffffcc0024%|r less damage.|n|cFF77BBFFCooldown|r: 2 sec.
 }
 
 STRING 7079
@@ -19845,7 +19845,7 @@ Blood Pact [|cffffcc00Level 1 of 5|r] (|cffffcc00E|r)
 STRING 7092
 // Abilities: A2F3 (Blood Pact), Ubertip (Tooltip - Normal - Extended)
 {
-The Fallen pays |cffffcc0015%|r of his current HP. For |cffffcc008|r sec. he attacks |cffffcc0030%|r faster and his attacks heal him for |cffffcc0020%|r of the damage they deal.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Costs |cffffcc0015%|r of current HP. For |cffffcc008 sec.|r the Fallen attacks |cffffcc0030%|r faster and heals for |cffffcc0020%|r of his attack damage.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7093
@@ -19857,7 +19857,7 @@ Blood Pact [|cffffcc00Level 2 of 5|r] (|cffffcc00E|r)
 STRING 7094
 // Abilities: A2F3 (Blood Pact), Ubertip (Tooltip - Normal - Extended)
 {
-The Fallen pays |cffffcc0015%|r of his current HP. For |cffffcc009|r sec. he attacks |cffffcc0035%|r faster and his attacks heal him for |cffffcc0025%|r of the damage they deal.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Costs |cffffcc0015%|r of current HP. For |cffffcc009 sec.|r the Fallen attacks |cffffcc0035%|r faster and heals for |cffffcc0025%|r of his attack damage.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7095
@@ -19869,7 +19869,7 @@ Blood Pact [|cffffcc00Level 3 of 5|r] (|cffffcc00E|r)
 STRING 7096
 // Abilities: A2F3 (Blood Pact), Ubertip (Tooltip - Normal - Extended)
 {
-The Fallen pays |cffffcc0015%|r of his current HP. For |cffffcc0010|r sec. he attacks |cffffcc0040%|r faster and his attacks heal him for |cffffcc0030%|r of the damage they deal.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Costs |cffffcc0015%|r of current HP. For |cffffcc0010 sec.|r the Fallen attacks |cffffcc0040%|r faster and heals for |cffffcc0030%|r of his attack damage.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7097
@@ -19881,7 +19881,7 @@ Blood Pact [|cffffcc00Level 4 of 5|r] (|cffffcc00E|r)
 STRING 7098
 // Abilities: A2F3 (Blood Pact), Ubertip (Tooltip - Normal - Extended)
 {
-The Fallen pays |cffffcc0015%|r of his current HP. For |cffffcc0011|r sec. he attacks |cffffcc0045%|r faster and his attacks heal him for |cffffcc0035%|r of the damage they deal.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Costs |cffffcc0015%|r of current HP. For |cffffcc0011 sec.|r the Fallen attacks |cffffcc0045%|r faster and heals for |cffffcc0035%|r of his attack damage.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7099
@@ -19893,7 +19893,7 @@ Blood Pact [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 7100
 // Abilities: A2F3 (Blood Pact), Ubertip (Tooltip - Normal - Extended)
 {
-The Fallen pays |cffffcc0015%|r of his current HP. For |cffffcc0012|r sec. he attacks |cffffcc0050%|r faster and his attacks heal him for |cffffcc0040%|r of the damage they deal.|n|cFF77BBFFCooldown|r: 20 sec.
+Costs |cffffcc0015%|r of current HP. For |cffffcc0012 sec.|r the Fallen attacks |cffffcc0050%|r faster and heals for |cffffcc0040%|r of his attack damage.|n|cFF77BBFFCooldown|r: 20 sec.
 }
 
 STRING 7101
@@ -19935,31 +19935,31 @@ Soul Harvest [|cffffcc00Level 5 of 5|r]
 STRING 7107
 // Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
 {
-An enemy that dies within 3 sec. of the Fallen's hit gives him a soul (at most |cffffcc003|r; all souls fade 20 sec. after the last one). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc003|r, fade after |cffffcc0020 sec.|r). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7108
 // Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
 {
-An enemy that dies within 3 sec. of the Fallen's hit gives him a soul (at most |cffffcc004|r; all souls fade 20 sec. after the last one). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc004|r, fade after |cffffcc0020 sec.|r). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7109
 // Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
 {
-An enemy that dies within 3 sec. of the Fallen's hit gives him a soul (at most |cffffcc005|r; all souls fade 20 sec. after the last one). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc005|r, fade after |cffffcc0020 sec.|r). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7110
 // Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
 {
-An enemy that dies within 3 sec. of the Fallen's hit gives him a soul (at most |cffffcc006|r; all souls fade 20 sec. after the last one). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc006|r, fade after |cffffcc0020 sec.|r). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7111
 // Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
 {
-An enemy that dies within 3 sec. of the Fallen's hit gives him a soul (at most |cffffcc007|r; all souls fade 20 sec. after the last one). Dark Strike spends them.|n|cFF77BBFFPassive ability|r
+An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc007|r, fade after |cffffcc0020 sec.|r). Dark Strike spends them.|n|cFF77BBFFPassive ability|r
 }
 
 STRING 7112
@@ -19983,7 +19983,7 @@ Holy Shock [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
 STRING 7115
 // Abilities: A2L1 (Holy Shock), Ubertip (Tooltip - Normal - Extended)
 {
-Ally or self: heals |cffffcc00125 + 1.75 x INT|r.|nEnemy: deals |cffffcc0095 + 0.8 x STR|r holy damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 6 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Ally: heals |cffffcc00125 + 1.75 x INT|r.|nEnemy: deals |cffffcc0095 + 0.8 x STR|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 6 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7116
@@ -19995,7 +19995,7 @@ Holy Shock [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
 STRING 7117
 // Abilities: A2L1 (Holy Shock), Ubertip (Tooltip - Normal - Extended)
 {
-Ally or self: heals |cffffcc00140 + 1.8 x INT|r.|nEnemy: deals |cffffcc00105 + 0.85 x STR|r holy damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 6 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Ally: heals |cffffcc00140 + 1.8 x INT|r.|nEnemy: deals |cffffcc00105 + 0.85 x STR|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 6 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7118
@@ -20007,7 +20007,7 @@ Holy Shock [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
 STRING 7119
 // Abilities: A2L1 (Holy Shock), Ubertip (Tooltip - Normal - Extended)
 {
-Ally or self: heals |cffffcc00155 + 1.85 x INT|r.|nEnemy: deals |cffffcc00120 + 0.9 x STR|r holy damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 6 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Ally: heals |cffffcc00155 + 1.85 x INT|r.|nEnemy: deals |cffffcc00120 + 0.9 x STR|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 6 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7120
@@ -20019,7 +20019,7 @@ Holy Shock [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
 STRING 7121
 // Abilities: A2L1 (Holy Shock), Ubertip (Tooltip - Normal - Extended)
 {
-Ally or self: heals |cffffcc00170 + 1.9 x INT|r.|nEnemy: deals |cffffcc00130 + 0.95 x STR|r holy damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 6 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Ally: heals |cffffcc00170 + 1.9 x INT|r.|nEnemy: deals |cffffcc00130 + 0.95 x STR|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 6 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7122
@@ -20031,7 +20031,7 @@ Holy Shock [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 STRING 7123
 // Abilities: A2L1 (Holy Shock), Ubertip (Tooltip - Normal - Extended)
 {
-Ally or self: heals |cffffcc00185 + 1.95 x INT|r.|nEnemy: deals |cffffcc00140 + 1 x STR|r holy damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 6 sec.
+Ally: heals |cffffcc00185 + 1.95 x INT|r.|nEnemy: deals |cffffcc00140 + 1 x STR|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 6 sec.
 }
 
 STRING 7124
@@ -20055,7 +20055,7 @@ Seal [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
 STRING 7127
 // Abilities: A2L2 (Seal), Ubertip (Tooltip - Normal - Extended)
 {
-Seals a unit for 6 sec.|nEnemy: |cffffcc00125 + 1.05 x STR|r holy damage over the time.|nAlly or self: heals |cffffcc00190 + 2.6 x INT|r over the time.|nA new Seal on the same unit replaces the old one.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Seals a unit for |cffffcc006 sec.|r|nEnemy: |cffffcc00125 + 1.05 x STR|r damage over time.|nAlly: heals |cffffcc00190 + 2.6 x INT|r over time.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7128
@@ -20067,7 +20067,7 @@ Seal [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
 STRING 7129
 // Abilities: A2L2 (Seal), Ubertip (Tooltip - Normal - Extended)
 {
-Seals a unit for 6 sec.|nEnemy: |cffffcc00140 + 1.1 x STR|r holy damage over the time.|nAlly or self: heals |cffffcc00215 + 2.65 x INT|r over the time.|nA new Seal on the same unit replaces the old one.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Seals a unit for |cffffcc006 sec.|r|nEnemy: |cffffcc00140 + 1.1 x STR|r damage over time.|nAlly: heals |cffffcc00215 + 2.65 x INT|r over time.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7130
@@ -20079,7 +20079,7 @@ Seal [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
 STRING 7131
 // Abilities: A2L2 (Seal), Ubertip (Tooltip - Normal - Extended)
 {
-Seals a unit for 6 sec.|nEnemy: |cffffcc00155 + 1.15 x STR|r holy damage over the time.|nAlly or self: heals |cffffcc00235 + 2.7 x INT|r over the time.|nA new Seal on the same unit replaces the old one.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Seals a unit for |cffffcc006 sec.|r|nEnemy: |cffffcc00155 + 1.15 x STR|r damage over time.|nAlly: heals |cffffcc00235 + 2.7 x INT|r over time.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7132
@@ -20091,7 +20091,7 @@ Seal [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
 STRING 7133
 // Abilities: A2L2 (Seal), Ubertip (Tooltip - Normal - Extended)
 {
-Seals a unit for 6 sec.|nEnemy: |cffffcc00170 + 1.2 x STR|r holy damage over the time.|nAlly or self: heals |cffffcc00260 + 2.75 x INT|r over the time.|nA new Seal on the same unit replaces the old one.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Seals a unit for |cffffcc006 sec.|r|nEnemy: |cffffcc00170 + 1.2 x STR|r damage over time.|nAlly: heals |cffffcc00260 + 2.75 x INT|r over time.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7134
@@ -20103,7 +20103,7 @@ Seal [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 STRING 7135
 // Abilities: A2L2 (Seal), Ubertip (Tooltip - Normal - Extended)
 {
-Seals a unit for 6 sec.|nEnemy: |cffffcc00185 + 1.25 x STR|r holy damage over the time.|nAlly or self: heals |cffffcc00280 + 2.8 x INT|r over the time.|nA new Seal on the same unit replaces the old one.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 12 sec.
+Seals a unit for |cffffcc006 sec.|r|nEnemy: |cffffcc00185 + 1.25 x STR|r damage over time.|nAlly: heals |cffffcc00280 + 2.8 x INT|r over time.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 12 sec.
 }
 
 STRING 7136
@@ -20139,19 +20139,19 @@ Brand of Light [|cffffcc00Level 3 of 5|r]
 STRING 7141
 // Abilities: A2L3 (Brand of Light), Ubertip (Tooltip - Normal - Extended)
 {
-The Paladin's attacks have a |cffffcc0020%|r chance to brand the target for 5 sec. The next attack of an allied hero on it heals that hero for |cffffcc0030 + 0.5 x INT|r.|nAlso |cffffcc00+4%|r base STR and INT.|nHeal power increases the healing.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Attacks have a |cffffcc0020%|r chance to brand the target for |cffffcc005 sec.|r: the next allied hero attack on it heals that hero for |cffffcc0030 + 0.5 x INT|r.|nHero gains |cffffcc00+4%|r base STR and INT.|nHeal power increases the healing.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7142
 // Abilities: A2L3 (Brand of Light), Ubertip (Tooltip - Normal - Extended)
 {
-The Paladin's attacks have a |cffffcc0022%|r chance to brand the target for 5 sec. The next attack of an allied hero on it heals that hero for |cffffcc0035 + 0.55 x INT|r.|nAlso |cffffcc00+5%|r base STR and INT.|nHeal power increases the healing.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Attacks have a |cffffcc0022%|r chance to brand the target for |cffffcc005 sec.|r: the next allied hero attack on it heals that hero for |cffffcc0035 + 0.55 x INT|r.|nHero gains |cffffcc00+5%|r base STR and INT.|nHeal power increases the healing.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7143
 // Abilities: A2L3 (Brand of Light), Ubertip (Tooltip - Normal - Extended)
 {
-The Paladin's attacks have a |cffffcc0024%|r chance to brand the target for 5 sec. The next attack of an allied hero on it heals that hero for |cffffcc0040 + 0.6 x INT|r.|nAlso |cffffcc00+6%|r base STR and INT.|nHeal power increases the healing.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Attacks have a |cffffcc0024%|r chance to brand the target for |cffffcc005 sec.|r: the next allied hero attack on it heals that hero for |cffffcc0040 + 0.6 x INT|r.|nHero gains |cffffcc00+6%|r base STR and INT.|nHeal power increases the healing.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7144
@@ -20169,13 +20169,13 @@ Brand of Light [|cffffcc00Level 5 of 5|r]
 STRING 7146
 // Abilities: A2L3 (Brand of Light), Ubertip (Tooltip - Normal - Extended)
 {
-The Paladin's attacks have a |cffffcc0026%|r chance to brand the target for 5 sec. The next attack of an allied hero on it heals that hero for |cffffcc0045 + 0.65 x INT|r.|nAlso |cffffcc00+7%|r base STR and INT.|nHeal power increases the healing.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Attacks have a |cffffcc0026%|r chance to brand the target for |cffffcc005 sec.|r: the next allied hero attack on it heals that hero for |cffffcc0045 + 0.65 x INT|r.|nHero gains |cffffcc00+7%|r base STR and INT.|nHeal power increases the healing.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7147
 // Abilities: A2L3 (Brand of Light), Ubertip (Tooltip - Normal - Extended)
 {
-The Paladin's attacks have a |cffffcc0028%|r chance to brand the target for 5 sec. The next attack of an allied hero on it heals that hero for |cffffcc0050 + 0.7 x INT|r.|nAlso |cffffcc00+8%|r base STR and INT.|nHeal power increases the healing.|n|cFF77BBFFPassive ability|r
+Attacks have a |cffffcc0028%|r chance to brand the target for |cffffcc005 sec.|r: the next allied hero attack on it heals that hero for |cffffcc0050 + 0.7 x INT|r.|nHero gains |cffffcc00+8%|r base STR and INT.|nHeal power increases the healing.|n|cFF77BBFFPassive ability|r
 }
 
 STRING 7148
@@ -20199,7 +20199,7 @@ Soul Siphon [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
 STRING 7151
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to 4 sec. on an enemy: |cffffcc00285 + 2.35 x INT|r damage in total, a tick every 0.5 sec.; the Overlord heals |cffffcc0040%|r of it. Breaks beyond 800 range.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Channels up to |cffffcc004 sec.|r: |cffffcc00285 + 2.35 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7152
@@ -20211,7 +20211,7 @@ Soul Siphon [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
 STRING 7153
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to 4 sec. on an enemy: |cffffcc00320 + 2.4 x INT|r damage in total, a tick every 0.5 sec.; the Overlord heals |cffffcc0040%|r of it. Breaks beyond 800 range.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Channels up to |cffffcc004 sec.|r: |cffffcc00320 + 2.4 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7154
@@ -20223,7 +20223,7 @@ Soul Siphon [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
 STRING 7155
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to 4 sec. on an enemy: |cffffcc00355 + 2.45 x INT|r damage in total, a tick every 0.5 sec.; the Overlord heals |cffffcc0040%|r of it. Breaks beyond 800 range.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Channels up to |cffffcc004 sec.|r: |cffffcc00355 + 2.45 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7156
@@ -20235,7 +20235,7 @@ Soul Siphon [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
 STRING 7157
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to 4 sec. on an enemy: |cffffcc00390 + 2.5 x INT|r damage in total, a tick every 0.5 sec.; the Overlord heals |cffffcc0040%|r of it. Breaks beyond 800 range.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Channels up to |cffffcc004 sec.|r: |cffffcc00390 + 2.5 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7158
@@ -20247,7 +20247,7 @@ Soul Siphon [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 STRING 7159
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to 4 sec. on an enemy: |cffffcc00420 + 2.55 x INT|r damage in total, a tick every 0.5 sec.; the Overlord heals |cffffcc0040%|r of it. Breaks beyond 800 range.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.
+Channels up to |cffffcc004 sec.|r: |cffffcc00420 + 2.55 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.
 }
 
 STRING 7160
@@ -20301,31 +20301,31 @@ Hex of Decay [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 7168
 // Abilities: A2O2 (Hex of Decay), Ubertip (Tooltip - Normal - Extended)
 {
-Hexes an enemy for 12 sec.: |cffffcc00275 + 2.3 x INT|r damage over the time. When the target dies, the hex jumps to the nearest enemy within 450 with the rest of its time and damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00275 + 2.3 x INT|r damage over |cffffcc0012 sec.|r If the target dies, the hex jumps to the nearest enemy.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7169
 // Abilities: A2O2 (Hex of Decay), Ubertip (Tooltip - Normal - Extended)
 {
-Hexes an enemy for 12 sec.: |cffffcc00310 + 2.35 x INT|r damage over the time. When the target dies, the hex jumps to the nearest enemy within 450 with the rest of its time and damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00310 + 2.35 x INT|r damage over |cffffcc0012 sec.|r If the target dies, the hex jumps to the nearest enemy.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7170
 // Abilities: A2O2 (Hex of Decay), Ubertip (Tooltip - Normal - Extended)
 {
-Hexes an enemy for 12 sec.: |cffffcc00340 + 2.4 x INT|r damage over the time. When the target dies, the hex jumps to the nearest enemy within 450 with the rest of its time and damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00340 + 2.4 x INT|r damage over |cffffcc0012 sec.|r If the target dies, the hex jumps to the nearest enemy.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7171
 // Abilities: A2O2 (Hex of Decay), Ubertip (Tooltip - Normal - Extended)
 {
-Hexes an enemy for 12 sec.: |cffffcc00375 + 2.45 x INT|r damage over the time. When the target dies, the hex jumps to the nearest enemy within 450 with the rest of its time and damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00375 + 2.45 x INT|r damage over |cffffcc0012 sec.|r If the target dies, the hex jumps to the nearest enemy.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7172
 // Abilities: A2O2 (Hex of Decay), Ubertip (Tooltip - Normal - Extended)
 {
-Hexes an enemy for 12 sec.: |cffffcc00405 + 2.5 x INT|r damage over the time. When the target dies, the hex jumps to the nearest enemy within 450 with the rest of its time and damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.
+Deals |cffffcc00405 + 2.5 x INT|r damage over |cffffcc0012 sec.|r If the target dies, the hex jumps to the nearest enemy.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.
 }
 
 STRING 7173
@@ -20367,31 +20367,31 @@ Dread Radiance [|cffffcc00Level 5 of 5|r]
 STRING 7179
 // Abilities: A2O3 (Dread Radiance), Ubertip (Tooltip - Normal - Extended)
 {
-Enemies within |cffffcc00300|r of the Overlord take |cffffcc0010 + 0.08 x INT|r damage every second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within |cffffcc00300|r take |cffffcc0010 + 0.08 x INT|r damage per second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7180
 // Abilities: A2O3 (Dread Radiance), Ubertip (Tooltip - Normal - Extended)
 {
-Enemies within |cffffcc00325|r of the Overlord take |cffffcc0011 + 0.09 x INT|r damage every second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within |cffffcc00325|r take |cffffcc0011 + 0.09 x INT|r damage per second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7181
 // Abilities: A2O3 (Dread Radiance), Ubertip (Tooltip - Normal - Extended)
 {
-Enemies within |cffffcc00350|r of the Overlord take |cffffcc0012 + 0.1 x INT|r damage every second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within |cffffcc00350|r take |cffffcc0012 + 0.1 x INT|r damage per second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7182
 // Abilities: A2O3 (Dread Radiance), Ubertip (Tooltip - Normal - Extended)
 {
-Enemies within |cffffcc00375|r of the Overlord take |cffffcc0013 + 0.11 x INT|r damage every second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within |cffffcc00375|r take |cffffcc0013 + 0.11 x INT|r damage per second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7183
 // Abilities: A2O3 (Dread Radiance), Ubertip (Tooltip - Normal - Extended)
 {
-Enemies within |cffffcc00400|r of the Overlord take |cffffcc0014 + 0.12 x INT|r damage every second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r
+Enemies within |cffffcc00400|r take |cffffcc0014 + 0.12 x INT|r damage per second.|nSpell power increases the damage.|n|cFF77BBFFPassive ability|r
 }
 
 STRING 7184
@@ -20415,7 +20415,7 @@ War Banner [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
 STRING 7187
 // Abilities: A2W1 (War Banner), Ubertip (Tooltip - Normal - Extended)
 {
-Plants a banner for 12 sec. Allies within 450 of it deal |cffffcc00+10%|r damage and get |cffffcc00+3|r armor.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Plants a banner for |cffffcc0012 sec.|r: allies within 450 deal |cffffcc00+10%|r damage and get |cffffcc00+3|r armor.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7188
@@ -20427,7 +20427,7 @@ War Banner [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
 STRING 7189
 // Abilities: A2W1 (War Banner), Ubertip (Tooltip - Normal - Extended)
 {
-Plants a banner for 12 sec. Allies within 450 of it deal |cffffcc00+12%|r damage and get |cffffcc00+4|r armor.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Plants a banner for |cffffcc0012 sec.|r: allies within 450 deal |cffffcc00+12%|r damage and get |cffffcc00+4|r armor.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7190
@@ -20439,7 +20439,7 @@ War Banner [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
 STRING 7191
 // Abilities: A2W1 (War Banner), Ubertip (Tooltip - Normal - Extended)
 {
-Plants a banner for 12 sec. Allies within 450 of it deal |cffffcc00+14%|r damage and get |cffffcc00+5|r armor.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Plants a banner for |cffffcc0012 sec.|r: allies within 450 deal |cffffcc00+14%|r damage and get |cffffcc00+5|r armor.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7192
@@ -20451,7 +20451,7 @@ War Banner [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
 STRING 7193
 // Abilities: A2W1 (War Banner), Ubertip (Tooltip - Normal - Extended)
 {
-Plants a banner for 12 sec. Allies within 450 of it deal |cffffcc00+16%|r damage and get |cffffcc00+6|r armor.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Plants a banner for |cffffcc0012 sec.|r: allies within 450 deal |cffffcc00+16%|r damage and get |cffffcc00+6|r armor.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7194
@@ -20463,7 +20463,7 @@ War Banner [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 STRING 7195
 // Abilities: A2W1 (War Banner), Ubertip (Tooltip - Normal - Extended)
 {
-Plants a banner for 12 sec. Allies within 450 of it deal |cffffcc00+18%|r damage and get |cffffcc00+7|r armor.|n|cFF77BBFFCooldown|r: 25 sec.
+Plants a banner for |cffffcc0012 sec.|r: allies within 450 deal |cffffcc00+18%|r damage and get |cffffcc00+7|r armor.|n|cFF77BBFFCooldown|r: 25 sec.
 }
 
 STRING 7196
@@ -20493,7 +20493,7 @@ Thunder Cloud [|cffffcc00Level 1 of 5|r] (|cffffcc00E|r)
 STRING 7200
 // Abilities: A2W2 (Thunder Cloud), Ubertip (Tooltip - Normal - Extended)
 {
-A storm cloud over a point for 6 sec. (radius 250): enemies inside move |cffffcc0025%|r and attack |cffffcc0015%|r slower, and every second lightning hits one of them for |cffffcc0020 + 0.2 x INT|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 16 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A cloud for |cffffcc006 sec.|r: enemies inside move |cffffcc0025%|r and attack |cffffcc0015%|r slower. Every second lightning hits one of them for |cffffcc0020 + 0.2 x INT|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 16 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7201
@@ -20505,7 +20505,7 @@ Thunder Cloud [|cffffcc00Level 2 of 5|r] (|cffffcc00E|r)
 STRING 7202
 // Abilities: A2W2 (Thunder Cloud), Ubertip (Tooltip - Normal - Extended)
 {
-A storm cloud over a point for 6 sec. (radius 250): enemies inside move |cffffcc0030%|r and attack |cffffcc0020%|r slower, and every second lightning hits one of them for |cffffcc0025 + 0.25 x INT|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 16 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A cloud for |cffffcc006 sec.|r: enemies inside move |cffffcc0030%|r and attack |cffffcc0020%|r slower. Every second lightning hits one of them for |cffffcc0025 + 0.25 x INT|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 16 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7203
@@ -20517,7 +20517,7 @@ Thunder Cloud [|cffffcc00Level 3 of 5|r] (|cffffcc00E|r)
 STRING 7204
 // Abilities: A2W2 (Thunder Cloud), Ubertip (Tooltip - Normal - Extended)
 {
-A storm cloud over a point for 6 sec. (radius 250): enemies inside move |cffffcc0035%|r and attack |cffffcc0025%|r slower, and every second lightning hits one of them for |cffffcc0030 + 0.3 x INT|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 16 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A cloud for |cffffcc006 sec.|r: enemies inside move |cffffcc0035%|r and attack |cffffcc0025%|r slower. Every second lightning hits one of them for |cffffcc0030 + 0.3 x INT|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 16 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7205
@@ -20529,7 +20529,7 @@ Thunder Cloud [|cffffcc00Level 4 of 5|r] (|cffffcc00E|r)
 STRING 7206
 // Abilities: A2W2 (Thunder Cloud), Ubertip (Tooltip - Normal - Extended)
 {
-A storm cloud over a point for 6 sec. (radius 250): enemies inside move |cffffcc0040%|r and attack |cffffcc0030%|r slower, and every second lightning hits one of them for |cffffcc0035 + 0.35 x INT|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 16 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A cloud for |cffffcc006 sec.|r: enemies inside move |cffffcc0040%|r and attack |cffffcc0030%|r slower. Every second lightning hits one of them for |cffffcc0035 + 0.35 x INT|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 16 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7207
@@ -20541,7 +20541,7 @@ Thunder Cloud [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 7208
 // Abilities: A2W2 (Thunder Cloud), Ubertip (Tooltip - Normal - Extended)
 {
-A storm cloud over a point for 6 sec. (radius 250): enemies inside move |cffffcc0045%|r and attack |cffffcc0035%|r slower, and every second lightning hits one of them for |cffffcc0040 + 0.4 x INT|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 16 sec.
+A cloud for |cffffcc006 sec.|r: enemies inside move |cffffcc0045%|r and attack |cffffcc0035%|r slower. Every second lightning hits one of them for |cffffcc0040 + 0.4 x INT|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 16 sec.
 }
 
 STRING 7209
@@ -20571,7 +20571,7 @@ Spirit Link [|cffffcc00Level 1 of 5|r] (|cffffcc00R|r)
 STRING 7213
 // Abilities: A2W3 (Spirit Link), Ubertip (Tooltip - Normal - Extended)
 {
-Links the Warcrafter and up to 4 allied heroes within 600 for |cffffcc006|r sec.: damage any of them takes is split evenly between the living linked heroes. The link never takes a hero below 1 HP.|n|cFF77BBFFCooldown|r: 40 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Links up to |cffffcc005|r allied heroes within 600 for |cffffcc006 sec.|r: damage taken is split between them. Never drops a hero below 1 HP.|n|cFF77BBFFCooldown|r: 40 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7214
@@ -20583,7 +20583,7 @@ Spirit Link [|cffffcc00Level 2 of 5|r] (|cffffcc00R|r)
 STRING 7215
 // Abilities: A2W3 (Spirit Link), Ubertip (Tooltip - Normal - Extended)
 {
-Links the Warcrafter and up to 4 allied heroes within 600 for |cffffcc008|r sec.: damage any of them takes is split evenly between the living linked heroes and reduced by |cffffcc0010%|r. The link never takes a hero below 1 HP.|n|cFF77BBFFCooldown|r: 40 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Links up to |cffffcc005|r allied heroes within 600 for |cffffcc008 sec.|r: damage taken is split between them and reduced by |cffffcc0010%|r. Never drops a hero below 1 HP.|n|cFF77BBFFCooldown|r: 40 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7216
@@ -20595,7 +20595,7 @@ Spirit Link [|cffffcc00Level 3 of 5|r] (|cffffcc00R|r)
 STRING 7217
 // Abilities: A2W3 (Spirit Link), Ubertip (Tooltip - Normal - Extended)
 {
-Links the Warcrafter and up to 4 allied heroes within 600 for |cffffcc0010|r sec.: damage any of them takes is split evenly between the living linked heroes and reduced by |cffffcc0012%|r. The link never takes a hero below 1 HP.|n|cFF77BBFFCooldown|r: 40 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Links up to |cffffcc005|r allied heroes within 600 for |cffffcc0010 sec.|r: damage taken is split between them and reduced by |cffffcc0012%|r. Never drops a hero below 1 HP.|n|cFF77BBFFCooldown|r: 40 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7218
@@ -20607,7 +20607,7 @@ Spirit Link [|cffffcc00Level 4 of 5|r] (|cffffcc00R|r)
 STRING 7219
 // Abilities: A2W3 (Spirit Link), Ubertip (Tooltip - Normal - Extended)
 {
-Links the Warcrafter and up to 4 allied heroes within 600 for |cffffcc0012|r sec.: damage any of them takes is split evenly between the living linked heroes and reduced by |cffffcc0014%|r. The link never takes a hero below 1 HP.|n|cFF77BBFFCooldown|r: 40 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Links up to |cffffcc005|r allied heroes within 600 for |cffffcc0012 sec.|r: damage taken is split between them and reduced by |cffffcc0014%|r. Never drops a hero below 1 HP.|n|cFF77BBFFCooldown|r: 40 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7220
@@ -20619,7 +20619,7 @@ Spirit Link [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)
 STRING 7221
 // Abilities: A2W3 (Spirit Link), Ubertip (Tooltip - Normal - Extended)
 {
-Links the Warcrafter and up to 4 allied heroes within 600 for |cffffcc0014|r sec.: damage any of them takes is split evenly between the living linked heroes and reduced by |cffffcc0016%|r. The link never takes a hero below 1 HP.|n|cFF77BBFFCooldown|r: 40 sec.
+Links up to |cffffcc005|r allied heroes within 600 for |cffffcc0014 sec.|r: damage taken is split between them and reduced by |cffffcc0016%|r. Never drops a hero below 1 HP.|n|cFF77BBFFCooldown|r: 40 sec.
 }
 
 STRING 7222
@@ -20643,7 +20643,7 @@ Chain Lightning [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)
 STRING 7225
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning hits an enemy for |cffffcc00220 + 1.85 x INT|r and bounces |cffffcc002|r times (range 500), |cffffcc0025%|r weaker each bounce. Every hit adds 1 Static (at most 3, 8 sec.).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00220 + 1.85 x INT|r damage and bounces |cffffcc002|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7226
@@ -20655,7 +20655,7 @@ Chain Lightning [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)
 STRING 7227
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning hits an enemy for |cffffcc00245 + 1.9 x INT|r and bounces |cffffcc003|r times (range 500), |cffffcc0025%|r weaker each bounce. Every hit adds 1 Static (at most 3, 8 sec.).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00245 + 1.9 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7228
@@ -20667,7 +20667,7 @@ Chain Lightning [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)
 STRING 7229
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning hits an enemy for |cffffcc00275 + 1.95 x INT|r and bounces |cffffcc003|r times (range 500), |cffffcc0025%|r weaker each bounce. Every hit adds 1 Static (at most 3, 8 sec.).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00275 + 1.95 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7230
@@ -20679,7 +20679,7 @@ Chain Lightning [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)
 STRING 7231
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning hits an enemy for |cffffcc00300 + 2 x INT|r and bounces |cffffcc004|r times (range 500), |cffffcc0025%|r weaker each bounce. Every hit adds 1 Static (at most 3, 8 sec.).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00300 + 2 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7232
@@ -20691,7 +20691,7 @@ Chain Lightning [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 STRING 7233
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning hits an enemy for |cffffcc00325 + 2.05 x INT|r and bounces |cffffcc004|r times (range 500), |cffffcc0025%|r weaker each bounce. Every hit adds 1 Static (at most 3, 8 sec.).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 8 sec.
+Deals |cffffcc00325 + 2.05 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 8 sec.
 }
 
 STRING 7234
@@ -20715,7 +20715,7 @@ Earthsplitter [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
 STRING 7237
 // Abilities: A2E2 (Earthsplitter), Ubertip (Tooltip - Normal - Extended)
 {
-Splits the earth in a line 800 long and 250 wide: enemies on it take |cffffcc00170 + 1.4 x INT|r damage and are stunned for 0.75 sec. Each Static on a target adds |cffffcc0020%|r and is spent.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies in a line take |cffffcc00170 + 1.4 x INT|r damage and are stunned for |cffffcc000.75 sec.|r Each Static adds |cffffcc00+20%|r and is spent.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7238
@@ -20727,7 +20727,7 @@ Earthsplitter [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
 STRING 7239
 // Abilities: A2E2 (Earthsplitter), Ubertip (Tooltip - Normal - Extended)
 {
-Splits the earth in a line 800 long and 250 wide: enemies on it take |cffffcc00190 + 1.45 x INT|r damage and are stunned for 0.75 sec. Each Static on a target adds |cffffcc0020%|r and is spent.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies in a line take |cffffcc00190 + 1.45 x INT|r damage and are stunned for |cffffcc000.75 sec.|r Each Static adds |cffffcc00+20%|r and is spent.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7240
@@ -20739,7 +20739,7 @@ Earthsplitter [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
 STRING 7241
 // Abilities: A2E2 (Earthsplitter), Ubertip (Tooltip - Normal - Extended)
 {
-Splits the earth in a line 800 long and 250 wide: enemies on it take |cffffcc00210 + 1.5 x INT|r damage and are stunned for 0.75 sec. Each Static on a target adds |cffffcc0020%|r and is spent.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies in a line take |cffffcc00210 + 1.5 x INT|r damage and are stunned for |cffffcc000.75 sec.|r Each Static adds |cffffcc00+20%|r and is spent.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7242
@@ -20751,7 +20751,7 @@ Earthsplitter [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
 STRING 7243
 // Abilities: A2E2 (Earthsplitter), Ubertip (Tooltip - Normal - Extended)
 {
-Splits the earth in a line 800 long and 250 wide: enemies on it take |cffffcc00230 + 1.55 x INT|r damage and are stunned for 0.75 sec. Each Static on a target adds |cffffcc0020%|r and is spent.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies in a line take |cffffcc00230 + 1.55 x INT|r damage and are stunned for |cffffcc000.75 sec.|r Each Static adds |cffffcc00+20%|r and is spent.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7244
@@ -20763,7 +20763,7 @@ Earthsplitter [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 STRING 7245
 // Abilities: A2E2 (Earthsplitter), Ubertip (Tooltip - Normal - Extended)
 {
-Splits the earth in a line 800 long and 250 wide: enemies on it take |cffffcc00250 + 1.6 x INT|r damage and are stunned for 0.75 sec. Each Static on a target adds |cffffcc0020%|r and is spent.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.
+Enemies in a line take |cffffcc00250 + 1.6 x INT|r damage and are stunned for |cffffcc000.75 sec.|r Each Static adds |cffffcc00+20%|r and is spent.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.
 }
 
 STRING 7246
@@ -20787,7 +20787,7 @@ Storm Shield [|cffffcc00Level 1 of 5|r] (|cffffcc00E|r)
 STRING 7249
 // Abilities: A2E3 (Storm Shield), Ubertip (Tooltip - Normal - Extended)
 {
-Shields an ally or self for 8 sec.: enemies within 200 of it take |cffffcc0010 + 0.08 x INT|r damage every second and gain 1 Static every 2 sec.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 15 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shields an ally for |cffffcc008 sec.|r: enemies within 200 take |cffffcc0010 + 0.08 x INT|r damage per second and gain 1 Static every |cffffcc002 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 15 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7250
@@ -20799,7 +20799,7 @@ Storm Shield [|cffffcc00Level 2 of 5|r] (|cffffcc00E|r)
 STRING 7251
 // Abilities: A2E3 (Storm Shield), Ubertip (Tooltip - Normal - Extended)
 {
-Shields an ally or self for 8 sec.: enemies within 200 of it take |cffffcc0011 + 0.09 x INT|r damage every second and gain 1 Static every 2 sec.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 15 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shields an ally for |cffffcc008 sec.|r: enemies within 200 take |cffffcc0011 + 0.09 x INT|r damage per second and gain 1 Static every |cffffcc002 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 15 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7252
@@ -20811,7 +20811,7 @@ Storm Shield [|cffffcc00Level 3 of 5|r] (|cffffcc00E|r)
 STRING 7253
 // Abilities: A2E3 (Storm Shield), Ubertip (Tooltip - Normal - Extended)
 {
-Shields an ally or self for 8 sec.: enemies within 200 of it take |cffffcc0012 + 0.1 x INT|r damage every second and gain 1 Static every 2 sec.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 15 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shields an ally for |cffffcc008 sec.|r: enemies within 200 take |cffffcc0012 + 0.1 x INT|r damage per second and gain 1 Static every |cffffcc002 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 15 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7254
@@ -20823,7 +20823,7 @@ Storm Shield [|cffffcc00Level 4 of 5|r] (|cffffcc00E|r)
 STRING 7255
 // Abilities: A2E3 (Storm Shield), Ubertip (Tooltip - Normal - Extended)
 {
-Shields an ally or self for 8 sec.: enemies within 200 of it take |cffffcc0013 + 0.11 x INT|r damage every second and gain 1 Static every 2 sec.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 15 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shields an ally for |cffffcc008 sec.|r: enemies within 200 take |cffffcc0013 + 0.11 x INT|r damage per second and gain 1 Static every |cffffcc002 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 15 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7256
@@ -20835,7 +20835,7 @@ Storm Shield [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 7257
 // Abilities: A2E3 (Storm Shield), Ubertip (Tooltip - Normal - Extended)
 {
-Shields an ally or self for 8 sec.: enemies within 200 of it take |cffffcc0014 + 0.12 x INT|r damage every second and gain 1 Static every 2 sec.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 15 sec.
+Shields an ally for |cffffcc008 sec.|r: enemies within 200 take |cffffcc0014 + 0.12 x INT|r damage per second and gain 1 Static every |cffffcc002 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 15 sec.
 }
 
 STRING 7258
@@ -20859,7 +20859,7 @@ Storm Totem [|cffffcc00Level 1 of 5|r] (|cffffcc00R|r)
 STRING 7261
 // Abilities: A2E4 (Storm Totem), Ubertip (Tooltip - Normal - Extended)
 {
-Places a totem for 15 sec. Every 1.5 sec. it zaps the nearest enemy within 600 for |cffffcc0020 + 0.15 x INT|r. When the Seer casts Chain Lightning within 800 of it, the totem casts a copy at |cffffcc0050%|r. A new totem replaces the old one.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 30 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A totem for |cffffcc0015 sec.|r zaps the nearest enemy every |cffffcc001.5 sec.|r for |cffffcc0020 + 0.15 x INT|r. Repeats the Seer's Chain Lightning nearby at |cffffcc0050%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 30 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7262
@@ -20871,7 +20871,7 @@ Storm Totem [|cffffcc00Level 2 of 5|r] (|cffffcc00R|r)
 STRING 7263
 // Abilities: A2E4 (Storm Totem), Ubertip (Tooltip - Normal - Extended)
 {
-Places a totem for 15 sec. Every 1.5 sec. it zaps the nearest enemy within 600 for |cffffcc0022 + 0.17 x INT|r. When the Seer casts Chain Lightning within 800 of it, the totem casts a copy at |cffffcc0050%|r. A new totem replaces the old one.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 30 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A totem for |cffffcc0015 sec.|r zaps the nearest enemy every |cffffcc001.5 sec.|r for |cffffcc0022 + 0.17 x INT|r. Repeats the Seer's Chain Lightning nearby at |cffffcc0050%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 30 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7264
@@ -20883,7 +20883,7 @@ Storm Totem [|cffffcc00Level 3 of 5|r] (|cffffcc00R|r)
 STRING 7265
 // Abilities: A2E4 (Storm Totem), Ubertip (Tooltip - Normal - Extended)
 {
-Places a totem for 15 sec. Every 1.5 sec. it zaps the nearest enemy within 600 for |cffffcc0024 + 0.19 x INT|r. When the Seer casts Chain Lightning within 800 of it, the totem casts a copy at |cffffcc0050%|r. A new totem replaces the old one.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 30 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A totem for |cffffcc0015 sec.|r zaps the nearest enemy every |cffffcc001.5 sec.|r for |cffffcc0024 + 0.19 x INT|r. Repeats the Seer's Chain Lightning nearby at |cffffcc0050%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 30 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7266
@@ -20895,7 +20895,7 @@ Storm Totem [|cffffcc00Level 4 of 5|r] (|cffffcc00R|r)
 STRING 7267
 // Abilities: A2E4 (Storm Totem), Ubertip (Tooltip - Normal - Extended)
 {
-Places a totem for 15 sec. Every 1.5 sec. it zaps the nearest enemy within 600 for |cffffcc0026 + 0.21 x INT|r. When the Seer casts Chain Lightning within 800 of it, the totem casts a copy at |cffffcc0050%|r. A new totem replaces the old one.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 30 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A totem for |cffffcc0015 sec.|r zaps the nearest enemy every |cffffcc001.5 sec.|r for |cffffcc0026 + 0.21 x INT|r. Repeats the Seer's Chain Lightning nearby at |cffffcc0050%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 30 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7268
@@ -20907,7 +20907,7 @@ Storm Totem [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)
 STRING 7269
 // Abilities: A2E4 (Storm Totem), Ubertip (Tooltip - Normal - Extended)
 {
-Places a totem for 15 sec. Every 1.5 sec. it zaps the nearest enemy within 600 for |cffffcc0028 + 0.23 x INT|r. When the Seer casts Chain Lightning within 800 of it, the totem casts a copy at |cffffcc0050%|r. A new totem replaces the old one.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 30 sec.
+A totem for |cffffcc0015 sec.|r zaps the nearest enemy every |cffffcc001.5 sec.|r for |cffffcc0028 + 0.23 x INT|r. Repeats the Seer's Chain Lightning nearby at |cffffcc0050%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 30 sec.
 }
 
 STRING 7270
@@ -20955,31 +20955,31 @@ Spirit Leap [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 STRING 7277
 // Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps to a point (range 700): enemies within 200 of the landing take |cffffcc00130 + 1.1 x STR|r physical damage and become Spirit Bound for 6 sec.: they deal |cffffcc0020%|r less damage to anyone but the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps to a point: enemies within 200 take |cffffcc00130 + 1.1 x STR|r damage and are Spirit Bound for |cffffcc006 sec.|r: they deal |cffffcc0020%|r less damage to others.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7278
 // Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps to a point (range 700): enemies within 200 of the landing take |cffffcc00145 + 1.15 x STR|r physical damage and become Spirit Bound for 6 sec.: they deal |cffffcc0025%|r less damage to anyone but the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps to a point: enemies within 200 take |cffffcc00145 + 1.15 x STR|r damage and are Spirit Bound for |cffffcc006 sec.|r: they deal |cffffcc0025%|r less damage to others.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7279
 // Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps to a point (range 700): enemies within 200 of the landing take |cffffcc00160 + 1.2 x STR|r physical damage and become Spirit Bound for 6 sec.: they deal |cffffcc0030%|r less damage to anyone but the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps to a point: enemies within 200 take |cffffcc00160 + 1.2 x STR|r damage and are Spirit Bound for |cffffcc006 sec.|r: they deal |cffffcc0030%|r less damage to others.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7280
 // Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps to a point (range 700): enemies within 200 of the landing take |cffffcc00175 + 1.25 x STR|r physical damage and become Spirit Bound for 6 sec.: they deal |cffffcc0035%|r less damage to anyone but the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps to a point: enemies within 200 take |cffffcc00175 + 1.25 x STR|r damage and are Spirit Bound for |cffffcc006 sec.|r: they deal |cffffcc0035%|r less damage to others.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7281
 // Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps to a point (range 700): enemies within 200 of the landing take |cffffcc00190 + 1.3 x STR|r physical damage and become Spirit Bound for 6 sec.: they deal |cffffcc0040%|r less damage to anyone but the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.
+Leaps to a point: enemies within 200 take |cffffcc00190 + 1.3 x STR|r damage and are Spirit Bound for |cffffcc006 sec.|r: they deal |cffffcc0040%|r less damage to others.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.
 }
 
 STRING 7282
@@ -21027,31 +21027,31 @@ Maul [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 7289
 // Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
 {
-Mauls an enemy for |cffffcc00130 + 1.05 x STR|r physical damage. In Spirit Form every other enemy within 300 that the Soul Warden has Spirit Bound takes |cffffcc0060%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00130 + 1.05 x STR|r damage to an enemy. In Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7290
 // Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
 {
-Mauls an enemy for |cffffcc00145 + 1.1 x STR|r physical damage. In Spirit Form every other enemy within 300 that the Soul Warden has Spirit Bound takes |cffffcc0060%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00145 + 1.1 x STR|r damage to an enemy. In Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7291
 // Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
 {
-Mauls an enemy for |cffffcc00160 + 1.15 x STR|r physical damage. In Spirit Form every other enemy within 300 that the Soul Warden has Spirit Bound takes |cffffcc0060%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00160 + 1.15 x STR|r damage to an enemy. In Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7292
 // Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
 {
-Mauls an enemy for |cffffcc00175 + 1.2 x STR|r physical damage. In Spirit Form every other enemy within 300 that the Soul Warden has Spirit Bound takes |cffffcc0060%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00175 + 1.2 x STR|r damage to an enemy. In Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7293
 // Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
 {
-Mauls an enemy for |cffffcc00190 + 1.25 x STR|r physical damage. In Spirit Form every other enemy within 300 that the Soul Warden has Spirit Bound takes |cffffcc0060%|r of it.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.
+Deals |cffffcc00190 + 1.25 x STR|r damage to an enemy. In Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.
 }
 
 STRING 7294
@@ -21099,31 +21099,31 @@ Spirit Form [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)
 STRING 7301
 // Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
 {
-For 15 sec. the Soul Warden grows, takes |cffffcc0020%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance instead of 25%.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0015 sec.|r the Soul Warden takes |cffffcc0020%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7302
 // Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
 {
-For 15 sec. the Soul Warden grows, takes |cffffcc0025%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance instead of 25%.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0015 sec.|r the Soul Warden takes |cffffcc0025%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7303
 // Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
 {
-For 15 sec. the Soul Warden grows, takes |cffffcc0030%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance instead of 25%.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0015 sec.|r the Soul Warden takes |cffffcc0030%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7304
 // Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
 {
-For 15 sec. the Soul Warden grows, takes |cffffcc0035%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance instead of 25%.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0015 sec.|r the Soul Warden takes |cffffcc0035%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7305
 // Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
 {
-For 15 sec. the Soul Warden grows, takes |cffffcc0040%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance instead of 25%.|n|cFF77BBFFCooldown|r: 45 sec.
+For |cffffcc0015 sec.|r the Soul Warden takes |cffffcc0040%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance.|n|cFF77BBFFCooldown|r: 45 sec.
 }
 
 STRING 7306
@@ -21171,31 +21171,31 @@ Lifebloom [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 STRING 7313
 // Abilities: A2K1 (Lifebloom), Ubertip (Tooltip - Normal - Extended)
 {
-Heals an ally over 8 sec.: |cffffcc00105 + 0.85 x INT|r per stack (up to 3 stacks, each cast adds one and refreshes the time). When it ends, or the first time the ally drops below 35% HP, it blooms: an instant heal of |cffffcc0050 + 0.4 x INT|r per stack.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 4 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Heals an ally for |cffffcc00105 + 0.85 x INT|r over |cffffcc008 sec.|r Stacks up to |cffffcc003|r. At the end or below |cffffcc0035%|r HP it blooms for |cffffcc0050 + 0.4 x INT|r per stack.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 4 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7314
 // Abilities: A2K1 (Lifebloom), Ubertip (Tooltip - Normal - Extended)
 {
-Heals an ally over 8 sec.: |cffffcc00120 + 0.9 x INT|r per stack (up to 3 stacks, each cast adds one and refreshes the time). When it ends, or the first time the ally drops below 35% HP, it blooms: an instant heal of |cffffcc0055 + 0.45 x INT|r per stack.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 4 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Heals an ally for |cffffcc00120 + 0.9 x INT|r over |cffffcc008 sec.|r Stacks up to |cffffcc003|r. At the end or below |cffffcc0035%|r HP it blooms for |cffffcc0055 + 0.45 x INT|r per stack.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 4 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7315
 // Abilities: A2K1 (Lifebloom), Ubertip (Tooltip - Normal - Extended)
 {
-Heals an ally over 8 sec.: |cffffcc00130 + 0.95 x INT|r per stack (up to 3 stacks, each cast adds one and refreshes the time). When it ends, or the first time the ally drops below 35% HP, it blooms: an instant heal of |cffffcc0060 + 0.5 x INT|r per stack.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 4 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Heals an ally for |cffffcc00130 + 0.95 x INT|r over |cffffcc008 sec.|r Stacks up to |cffffcc003|r. At the end or below |cffffcc0035%|r HP it blooms for |cffffcc0060 + 0.5 x INT|r per stack.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 4 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7316
 // Abilities: A2K1 (Lifebloom), Ubertip (Tooltip - Normal - Extended)
 {
-Heals an ally over 8 sec.: |cffffcc00145 + 1 x INT|r per stack (up to 3 stacks, each cast adds one and refreshes the time). When it ends, or the first time the ally drops below 35% HP, it blooms: an instant heal of |cffffcc0070 + 0.55 x INT|r per stack.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 4 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Heals an ally for |cffffcc00145 + 1 x INT|r over |cffffcc008 sec.|r Stacks up to |cffffcc003|r. At the end or below |cffffcc0035%|r HP it blooms for |cffffcc0070 + 0.55 x INT|r per stack.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 4 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7317
 // Abilities: A2K1 (Lifebloom), Ubertip (Tooltip - Normal - Extended)
 {
-Heals an ally over 8 sec.: |cffffcc00155 + 1.05 x INT|r per stack (up to 3 stacks, each cast adds one and refreshes the time). When it ends, or the first time the ally drops below 35% HP, it blooms: an instant heal of |cffffcc0075 + 0.6 x INT|r per stack.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 4 sec.
+Heals an ally for |cffffcc00155 + 1.05 x INT|r over |cffffcc008 sec.|r Stacks up to |cffffcc003|r. At the end or below |cffffcc0035%|r HP it blooms for |cffffcc0075 + 0.6 x INT|r per stack.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 4 sec.
 }
 
 STRING 7318
@@ -21243,31 +21243,31 @@ Grove Guardian [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 STRING 7325
 // Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
 {
-Summons a treant at a point for |cffffcc0025|r sec. (|cffffcc00400 + 6 x INT|r HP, attack |cffffcc0020 + 0.25 x INT|r). Allies within 400 of it regenerate |cffffcc006 + 0.06 x INT|r HP every second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Summons a treant for |cffffcc0025 sec.|r (|cffffcc00400 + 6 x INT|r HP, attack |cffffcc0020 + 0.25 x INT|r). Allies within 400 of it heal |cffffcc006 + 0.06 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7326
 // Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
 {
-Summons a treant at a point for |cffffcc0030|r sec. (|cffffcc00450 + 6 x INT|r HP, attack |cffffcc0022 + 0.25 x INT|r). Allies within 400 of it regenerate |cffffcc007 + 0.07 x INT|r HP every second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Summons a treant for |cffffcc0030 sec.|r (|cffffcc00450 + 6 x INT|r HP, attack |cffffcc0022 + 0.25 x INT|r). Allies within 400 of it heal |cffffcc007 + 0.07 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7327
 // Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
 {
-Summons a treant at a point for |cffffcc0035|r sec. (|cffffcc00500 + 6 x INT|r HP, attack |cffffcc0024 + 0.25 x INT|r). Allies within 400 of it regenerate |cffffcc008 + 0.08 x INT|r HP every second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Summons a treant for |cffffcc0035 sec.|r (|cffffcc00500 + 6 x INT|r HP, attack |cffffcc0024 + 0.25 x INT|r). Allies within 400 of it heal |cffffcc008 + 0.08 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7328
 // Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
 {
-Summons a treant at a point for |cffffcc0040|r sec. (|cffffcc00550 + 6 x INT|r HP, attack |cffffcc0026 + 0.25 x INT|r). Allies within 400 of it regenerate |cffffcc009 + 0.09 x INT|r HP every second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Summons a treant for |cffffcc0040 sec.|r (|cffffcc00550 + 6 x INT|r HP, attack |cffffcc0026 + 0.25 x INT|r). Allies within 400 of it heal |cffffcc009 + 0.09 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7329
 // Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
 {
-Summons a treant at a point for |cffffcc0045|r sec. (|cffffcc00600 + 6 x INT|r HP, attack |cffffcc0028 + 0.25 x INT|r). Allies within 400 of it regenerate |cffffcc0010 + 0.1 x INT|r HP every second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.
+Summons a treant for |cffffcc0045 sec.|r (|cffffcc00600 + 6 x INT|r HP, attack |cffffcc0028 + 0.25 x INT|r). Allies within 400 of it heal |cffffcc0010 + 0.1 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.
 }
 
 STRING 7330
@@ -21315,31 +21315,31 @@ Thornbind [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 7337
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for 2 sec. and deals |cffffcc00195 + 1.65 x INT|r damage. |cffffcc0050%|r of the damage dealt heals the most injured allied hero within 700 of the Keeper.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00195 + 1.65 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7338
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for 2 sec. and deals |cffffcc00220 + 1.7 x INT|r damage. |cffffcc0050%|r of the damage dealt heals the most injured allied hero within 700 of the Keeper.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00220 + 1.7 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7339
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for 2 sec. and deals |cffffcc00240 + 1.75 x INT|r damage. |cffffcc0050%|r of the damage dealt heals the most injured allied hero within 700 of the Keeper.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00240 + 1.75 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7340
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for 2 sec. and deals |cffffcc00265 + 1.8 x INT|r damage. |cffffcc0050%|r of the damage dealt heals the most injured allied hero within 700 of the Keeper.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00265 + 1.8 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7341
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for 2 sec. and deals |cffffcc00290 + 1.85 x INT|r damage. |cffffcc0050%|r of the damage dealt heals the most injured allied hero within 700 of the Keeper.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 10 sec.
+Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00290 + 1.85 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 10 sec.
 }
 
 STRING 7342
@@ -21387,31 +21387,31 @@ Barkskin [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)
 STRING 7349
 // Abilities: A2K4 (Barkskin), Ubertip (Tooltip - Normal - Extended)
 {
-For 10 sec. an ally takes |cffffcc0015%|r less damage, and Lifebloom heals it |cffffcc0025%|r more.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally takes |cffffcc0015%|r less damage and Lifebloom heals it |cffffcc00+25%|r.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7350
 // Abilities: A2K4 (Barkskin), Ubertip (Tooltip - Normal - Extended)
 {
-For 10 sec. an ally takes |cffffcc0018%|r less damage, and Lifebloom heals it |cffffcc0025%|r more.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally takes |cffffcc0018%|r less damage and Lifebloom heals it |cffffcc00+25%|r.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7351
 // Abilities: A2K4 (Barkskin), Ubertip (Tooltip - Normal - Extended)
 {
-For 10 sec. an ally takes |cffffcc0021%|r less damage, and Lifebloom heals it |cffffcc0025%|r more.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally takes |cffffcc0021%|r less damage and Lifebloom heals it |cffffcc00+25%|r.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7352
 // Abilities: A2K4 (Barkskin), Ubertip (Tooltip - Normal - Extended)
 {
-For 10 sec. an ally takes |cffffcc0024%|r less damage, and Lifebloom heals it |cffffcc0025%|r more.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally takes |cffffcc0024%|r less damage and Lifebloom heals it |cffffcc00+25%|r.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7353
 // Abilities: A2K4 (Barkskin), Ubertip (Tooltip - Normal - Extended)
 {
-For 10 sec. an ally takes |cffffcc0027%|r less damage, and Lifebloom heals it |cffffcc0025%|r more.|n|cFF77BBFFCooldown|r: 18 sec.
+For |cffffcc0010 sec.|r an ally takes |cffffcc0027%|r less damage and Lifebloom heals it |cffffcc00+25%|r.|n|cFF77BBFFCooldown|r: 18 sec.
 }
 
 STRING 7354
@@ -21459,31 +21459,31 @@ Ambush [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 STRING 7361
 // Abilities: A2H1 (Ambush), Ubertip (Tooltip - Normal - Extended)
 {
-Turns invisible for |cffffcc0020|r sec. and moves |cffffcc0030%|r faster. The first attack out of it deals |cffffcc00170 + 1 x AGI + 0.5 x ATK|r bonus physical damage and Exposes the target for 6 sec.: allies' attacks on it deal 10% more, and the Herald's always crit.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Invisible for |cffffcc0020 sec.|r with |cffffcc00+30%|r move speed. The first attack deals |cffffcc00170 + 1 x AGI + 0.5 x ATK|r bonus damage and Exposes the target for |cffffcc006 sec.|r: allies' attacks |cffffcc00+10%|r, the Herald always crits.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7362
 // Abilities: A2H1 (Ambush), Ubertip (Tooltip - Normal - Extended)
 {
-Turns invisible for |cffffcc0025|r sec. and moves |cffffcc0040%|r faster. The first attack out of it deals |cffffcc00190 + 1.05 x AGI + 0.5 x ATK|r bonus physical damage and Exposes the target for 6 sec.: allies' attacks on it deal 10% more, and the Herald's always crit.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Invisible for |cffffcc0025 sec.|r with |cffffcc00+40%|r move speed. The first attack deals |cffffcc00190 + 1.05 x AGI + 0.5 x ATK|r bonus damage and Exposes the target for |cffffcc006 sec.|r: allies' attacks |cffffcc00+10%|r, the Herald always crits.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7363
 // Abilities: A2H1 (Ambush), Ubertip (Tooltip - Normal - Extended)
 {
-Turns invisible for |cffffcc0030|r sec. and moves |cffffcc0050%|r faster. The first attack out of it deals |cffffcc00210 + 1.1 x AGI + 0.5 x ATK|r bonus physical damage and Exposes the target for 6 sec.: allies' attacks on it deal 10% more, and the Herald's always crit.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Invisible for |cffffcc0030 sec.|r with |cffffcc00+50%|r move speed. The first attack deals |cffffcc00210 + 1.1 x AGI + 0.5 x ATK|r bonus damage and Exposes the target for |cffffcc006 sec.|r: allies' attacks |cffffcc00+10%|r, the Herald always crits.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7364
 // Abilities: A2H1 (Ambush), Ubertip (Tooltip - Normal - Extended)
 {
-Turns invisible for |cffffcc0035|r sec. and moves |cffffcc0060%|r faster. The first attack out of it deals |cffffcc00230 + 1.15 x AGI + 0.5 x ATK|r bonus physical damage and Exposes the target for 6 sec.: allies' attacks on it deal 10% more, and the Herald's always crit.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Invisible for |cffffcc0035 sec.|r with |cffffcc00+60%|r move speed. The first attack deals |cffffcc00230 + 1.15 x AGI + 0.5 x ATK|r bonus damage and Exposes the target for |cffffcc006 sec.|r: allies' attacks |cffffcc00+10%|r, the Herald always crits.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7365
 // Abilities: A2H1 (Ambush), Ubertip (Tooltip - Normal - Extended)
 {
-Turns invisible for |cffffcc0040|r sec. and moves |cffffcc0070%|r faster. The first attack out of it deals |cffffcc00250 + 1.2 x AGI + 0.5 x ATK|r bonus physical damage and Exposes the target for 6 sec.: allies' attacks on it deal 10% more, and the Herald's always crit.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.
+Invisible for |cffffcc0040 sec.|r with |cffffcc00+70%|r move speed. The first attack deals |cffffcc00250 + 1.2 x AGI + 0.5 x ATK|r bonus damage and Exposes the target for |cffffcc006 sec.|r: allies' attacks |cffffcc00+10%|r, the Herald always crits.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.
 }
 
 STRING 7366
@@ -21525,31 +21525,31 @@ War Song [|cffffcc00Level 5 of 5|r]
 STRING 7372
 // Abilities: A2H2 (War Song), Ubertip (Tooltip - Normal - Extended)
 {
-Allies within 600 move |cffffcc008%|r and attack |cffffcc0010%|r faster. For 4 sec. after an Ambush attack the song doubles.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 600 move |cffffcc008%|r and attack |cffffcc0010%|r faster. Doubled for |cffffcc004 sec.|r after an Ambush hit.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7373
 // Abilities: A2H2 (War Song), Ubertip (Tooltip - Normal - Extended)
 {
-Allies within 600 move |cffffcc0010%|r and attack |cffffcc0012%|r faster. For 4 sec. after an Ambush attack the song doubles.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 600 move |cffffcc0010%|r and attack |cffffcc0012%|r faster. Doubled for |cffffcc004 sec.|r after an Ambush hit.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7374
 // Abilities: A2H2 (War Song), Ubertip (Tooltip - Normal - Extended)
 {
-Allies within 600 move |cffffcc0012%|r and attack |cffffcc0014%|r faster. For 4 sec. after an Ambush attack the song doubles.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 600 move |cffffcc0012%|r and attack |cffffcc0014%|r faster. Doubled for |cffffcc004 sec.|r after an Ambush hit.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7375
 // Abilities: A2H2 (War Song), Ubertip (Tooltip - Normal - Extended)
 {
-Allies within 600 move |cffffcc0014%|r and attack |cffffcc0016%|r faster. For 4 sec. after an Ambush attack the song doubles.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 600 move |cffffcc0014%|r and attack |cffffcc0016%|r faster. Doubled for |cffffcc004 sec.|r after an Ambush hit.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7376
 // Abilities: A2H2 (War Song), Ubertip (Tooltip - Normal - Extended)
 {
-Allies within 600 move |cffffcc0016%|r and attack |cffffcc0018%|r faster. For 4 sec. after an Ambush attack the song doubles.|n|cFF77BBFFPassive ability|r
+Allies within 600 move |cffffcc0016%|r and attack |cffffcc0018%|r faster. Doubled for |cffffcc004 sec.|r after an Ambush hit.|n|cFF77BBFFPassive ability|r
 }
 
 STRING 7377
@@ -21669,31 +21669,31 @@ Rallying Verse [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)
 STRING 7396
 // Abilities: A2H4 (Rallying Verse), Ubertip (Tooltip - Normal - Extended)
 {
-Removes negative buffs from allies within 400 and gives them |cffffcc0015%|r more damage for |cffffcc004|r sec.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 400 lose negative buffs and deal |cffffcc00+15%|r damage for |cffffcc004 sec.|r|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7397
 // Abilities: A2H4 (Rallying Verse), Ubertip (Tooltip - Normal - Extended)
 {
-Removes negative buffs from allies within 400 and gives them |cffffcc0020%|r more damage for |cffffcc005|r sec.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 400 lose negative buffs and deal |cffffcc00+20%|r damage for |cffffcc005 sec.|r|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7398
 // Abilities: A2H4 (Rallying Verse), Ubertip (Tooltip - Normal - Extended)
 {
-Removes negative buffs from allies within 400 and gives them |cffffcc0025%|r more damage for |cffffcc006|r sec.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 400 lose negative buffs and deal |cffffcc00+25%|r damage for |cffffcc006 sec.|r|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7399
 // Abilities: A2H4 (Rallying Verse), Ubertip (Tooltip - Normal - Extended)
 {
-Removes negative buffs from allies within 400 and gives them |cffffcc0030%|r more damage for |cffffcc007|r sec.|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Allies within 400 lose negative buffs and deal |cffffcc00+30%|r damage for |cffffcc007 sec.|r|n|cFF77BBFFCooldown|r: 18 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7400
 // Abilities: A2H4 (Rallying Verse), Ubertip (Tooltip - Normal - Extended)
 {
-Removes negative buffs from allies within 400 and gives them |cffffcc0035%|r more damage for |cffffcc008|r sec.|n|cFF77BBFFCooldown|r: 18 sec.
+Allies within 400 lose negative buffs and deal |cffffcc00+35%|r damage for |cffffcc008 sec.|r|n|cFF77BBFFCooldown|r: 18 sec.
 }
 
 STRING 7401
@@ -21741,31 +21741,31 @@ Piercing Shot [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 STRING 7408
 // Abilities: A2N1 (Piercing Shot), Ubertip (Tooltip - Normal - Extended)
 {
-Shoots through a line 1000 long and 200 wide: the first enemy takes |cffffcc00250 + 2.05 x AGI|r physical damage, every next one 20% less than the one before.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A shot through a line: the first enemy takes |cffffcc00250 + 2.05 x AGI|r damage, each next one |cffffcc0020%|r less.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7409
 // Abilities: A2N1 (Piercing Shot), Ubertip (Tooltip - Normal - Extended)
 {
-Shoots through a line 1000 long and 200 wide: the first enemy takes |cffffcc00280 + 2.1 x AGI|r physical damage, every next one 20% less than the one before.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A shot through a line: the first enemy takes |cffffcc00280 + 2.1 x AGI|r damage, each next one |cffffcc0020%|r less.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7410
 // Abilities: A2N1 (Piercing Shot), Ubertip (Tooltip - Normal - Extended)
 {
-Shoots through a line 1000 long and 200 wide: the first enemy takes |cffffcc00310 + 2.15 x AGI|r physical damage, every next one 20% less than the one before.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A shot through a line: the first enemy takes |cffffcc00310 + 2.15 x AGI|r damage, each next one |cffffcc0020%|r less.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7411
 // Abilities: A2N1 (Piercing Shot), Ubertip (Tooltip - Normal - Extended)
 {
-Shoots through a line 1000 long and 200 wide: the first enemy takes |cffffcc00340 + 2.2 x AGI|r physical damage, every next one 20% less than the one before.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A shot through a line: the first enemy takes |cffffcc00340 + 2.2 x AGI|r damage, each next one |cffffcc0020%|r less.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7412
 // Abilities: A2N1 (Piercing Shot), Ubertip (Tooltip - Normal - Extended)
 {
-Shoots through a line 1000 long and 200 wide: the first enemy takes |cffffcc00370 + 2.25 x AGI|r physical damage, every next one 20% less than the one before.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.
+A shot through a line: the first enemy takes |cffffcc00370 + 2.25 x AGI|r damage, each next one |cffffcc0020%|r less.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 9 sec.
 }
 
 STRING 7413
@@ -21813,31 +21813,31 @@ Fall Back [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 7420
 // Abilities: A2N2 (Fall Back), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps back to a point (range 400). Enemies within 250 of the start are slowed by 40% for 2 sec. The next attack within 4 sec. deals |cffffcc00190 + 1.55 x AGI|r bonus physical damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps back. Enemies near the start are slowed by |cffffcc0040%|r for |cffffcc002 sec.|r The next attack within |cffffcc004 sec.|r deals |cffffcc00190 + 1.55 x AGI|r bonus damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7421
 // Abilities: A2N2 (Fall Back), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps back to a point (range 400). Enemies within 250 of the start are slowed by 40% for 2 sec. The next attack within 4 sec. deals |cffffcc00215 + 1.6 x AGI|r bonus physical damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps back. Enemies near the start are slowed by |cffffcc0040%|r for |cffffcc002 sec.|r The next attack within |cffffcc004 sec.|r deals |cffffcc00215 + 1.6 x AGI|r bonus damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7422
 // Abilities: A2N2 (Fall Back), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps back to a point (range 400). Enemies within 250 of the start are slowed by 40% for 2 sec. The next attack within 4 sec. deals |cffffcc00235 + 1.65 x AGI|r bonus physical damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps back. Enemies near the start are slowed by |cffffcc0040%|r for |cffffcc002 sec.|r The next attack within |cffffcc004 sec.|r deals |cffffcc00235 + 1.65 x AGI|r bonus damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7423
 // Abilities: A2N2 (Fall Back), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps back to a point (range 400). Enemies within 250 of the start are slowed by 40% for 2 sec. The next attack within 4 sec. deals |cffffcc00260 + 1.7 x AGI|r bonus physical damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps back. Enemies near the start are slowed by |cffffcc0040%|r for |cffffcc002 sec.|r The next attack within |cffffcc004 sec.|r deals |cffffcc00260 + 1.7 x AGI|r bonus damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7424
 // Abilities: A2N2 (Fall Back), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps back to a point (range 400). Enemies within 250 of the start are slowed by 40% for 2 sec. The next attack within 4 sec. deals |cffffcc00280 + 1.75 x AGI|r bonus physical damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.
+Leaps back. Enemies near the start are slowed by |cffffcc0040%|r for |cffffcc002 sec.|r The next attack within |cffffcc004 sec.|r deals |cffffcc00280 + 1.75 x AGI|r bonus damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.
 }
 
 STRING 7425
@@ -21885,31 +21885,31 @@ Hawk Companion [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)
 STRING 7432
 // Abilities: A2N3 (Hawk Companion), Ubertip (Tooltip - Normal - Extended)
 {
-Summons an invulnerable hawk for 45 sec. that attacks the Sniper's target: each hit deals |cffffcc0015 + 0.25 x AGI|r physical damage and takes 1 armor for 6 sec. (up to |cffffcc003|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A hawk attacks the Sniper's target for |cffffcc0045 sec.|r: |cffffcc0015 + 0.25 x AGI|r damage per hit, each hit |cffffcc00-1|r armor for |cffffcc006 sec.|r (max |cffffcc00-3|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7433
 // Abilities: A2N3 (Hawk Companion), Ubertip (Tooltip - Normal - Extended)
 {
-Summons an invulnerable hawk for 45 sec. that attacks the Sniper's target: each hit deals |cffffcc0017 + 0.27 x AGI|r physical damage and takes 1 armor for 6 sec. (up to |cffffcc004|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A hawk attacks the Sniper's target for |cffffcc0045 sec.|r: |cffffcc0017 + 0.27 x AGI|r damage per hit, each hit |cffffcc00-1|r armor for |cffffcc006 sec.|r (max |cffffcc00-4|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7434
 // Abilities: A2N3 (Hawk Companion), Ubertip (Tooltip - Normal - Extended)
 {
-Summons an invulnerable hawk for 45 sec. that attacks the Sniper's target: each hit deals |cffffcc0019 + 0.29 x AGI|r physical damage and takes 1 armor for 6 sec. (up to |cffffcc005|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A hawk attacks the Sniper's target for |cffffcc0045 sec.|r: |cffffcc0019 + 0.29 x AGI|r damage per hit, each hit |cffffcc00-1|r armor for |cffffcc006 sec.|r (max |cffffcc00-5|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7435
 // Abilities: A2N3 (Hawk Companion), Ubertip (Tooltip - Normal - Extended)
 {
-Summons an invulnerable hawk for 45 sec. that attacks the Sniper's target: each hit deals |cffffcc0021 + 0.31 x AGI|r physical damage and takes 1 armor for 6 sec. (up to |cffffcc006|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+A hawk attacks the Sniper's target for |cffffcc0045 sec.|r: |cffffcc0021 + 0.31 x AGI|r damage per hit, each hit |cffffcc00-1|r armor for |cffffcc006 sec.|r (max |cffffcc00-6|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7436
 // Abilities: A2N3 (Hawk Companion), Ubertip (Tooltip - Normal - Extended)
 {
-Summons an invulnerable hawk for 45 sec. that attacks the Sniper's target: each hit deals |cffffcc0023 + 0.33 x AGI|r physical damage and takes 1 armor for 6 sec. (up to |cffffcc007|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.
+A hawk attacks the Sniper's target for |cffffcc0045 sec.|r: |cffffcc0023 + 0.33 x AGI|r damage per hit, each hit |cffffcc00-1|r armor for |cffffcc006 sec.|r (max |cffffcc00-7|r).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.
 }
 
 STRING 7437
@@ -21963,31 +21963,31 @@ Doom Brand [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 STRING 7445
 // Abilities: A2M1 (Doom Brand), Ubertip (Tooltip - Normal - Extended)
 {
-Brands an enemy for 10 sec.: the first hit (attack or spell) from each different allied hero deals |cffffcc0050 + 0.45 x INT|r bonus damage, for up to |cffffcc004|r heroes.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Brands an enemy for |cffffcc0010 sec.|r: the first hit from each allied hero deals |cffffcc0050 + 0.45 x INT|r bonus damage (max |cffffcc004|r heroes).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7446
 // Abilities: A2M1 (Doom Brand), Ubertip (Tooltip - Normal - Extended)
 {
-Brands an enemy for 10 sec.: the first hit (attack or spell) from each different allied hero deals |cffffcc0055 + 0.5 x INT|r bonus damage, for up to |cffffcc005|r heroes.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Brands an enemy for |cffffcc0010 sec.|r: the first hit from each allied hero deals |cffffcc0055 + 0.5 x INT|r bonus damage (max |cffffcc005|r heroes).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7447
 // Abilities: A2M1 (Doom Brand), Ubertip (Tooltip - Normal - Extended)
 {
-Brands an enemy for 10 sec.: the first hit (attack or spell) from each different allied hero deals |cffffcc0060 + 0.55 x INT|r bonus damage, for up to |cffffcc006|r heroes.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Brands an enemy for |cffffcc0010 sec.|r: the first hit from each allied hero deals |cffffcc0060 + 0.55 x INT|r bonus damage (max |cffffcc006|r heroes).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7448
 // Abilities: A2M1 (Doom Brand), Ubertip (Tooltip - Normal - Extended)
 {
-Brands an enemy for 10 sec.: the first hit (attack or spell) from each different allied hero deals |cffffcc0070 + 0.6 x INT|r bonus damage, for up to |cffffcc007|r heroes.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Brands an enemy for |cffffcc0010 sec.|r: the first hit from each allied hero deals |cffffcc0070 + 0.6 x INT|r bonus damage (max |cffffcc007|r heroes).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7449
 // Abilities: A2M1 (Doom Brand), Ubertip (Tooltip - Normal - Extended)
 {
-Brands an enemy for 10 sec.: the first hit (attack or spell) from each different allied hero deals |cffffcc0075 + 0.65 x INT|r bonus damage, for up to |cffffcc007|r heroes.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.
+Brands an enemy for |cffffcc0010 sec.|r: the first hit from each allied hero deals |cffffcc0075 + 0.65 x INT|r bonus damage (max |cffffcc007|r heroes).|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.
 }
 
 STRING 7450
@@ -22035,31 +22035,31 @@ Drain Spirit [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 STRING 7457
 // Abilities: A2M2 (Drain Spirit), Ubertip (Tooltip - Normal - Extended)
 {
-Tethers an enemy for 5 sec. (breaks beyond 750): it takes |cffffcc00275 + 2.3 x INT|r damage in total, one tick per second, and each tick heals the allied hero with the lowest HP share within 600 of the Damned by the damage dealt. The Damned may move.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Drains an enemy for |cffffcc005 sec.|r: |cffffcc00275 + 2.3 x INT|r damage in total. Each tick heals the weakest allied hero nearby for the same amount.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7458
 // Abilities: A2M2 (Drain Spirit), Ubertip (Tooltip - Normal - Extended)
 {
-Tethers an enemy for 5 sec. (breaks beyond 750): it takes |cffffcc00310 + 2.35 x INT|r damage in total, one tick per second, and each tick heals the allied hero with the lowest HP share within 600 of the Damned by the damage dealt. The Damned may move.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Drains an enemy for |cffffcc005 sec.|r: |cffffcc00310 + 2.35 x INT|r damage in total. Each tick heals the weakest allied hero nearby for the same amount.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7459
 // Abilities: A2M2 (Drain Spirit), Ubertip (Tooltip - Normal - Extended)
 {
-Tethers an enemy for 5 sec. (breaks beyond 750): it takes |cffffcc00340 + 2.4 x INT|r damage in total, one tick per second, and each tick heals the allied hero with the lowest HP share within 600 of the Damned by the damage dealt. The Damned may move.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Drains an enemy for |cffffcc005 sec.|r: |cffffcc00340 + 2.4 x INT|r damage in total. Each tick heals the weakest allied hero nearby for the same amount.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7460
 // Abilities: A2M2 (Drain Spirit), Ubertip (Tooltip - Normal - Extended)
 {
-Tethers an enemy for 5 sec. (breaks beyond 750): it takes |cffffcc00375 + 2.45 x INT|r damage in total, one tick per second, and each tick heals the allied hero with the lowest HP share within 600 of the Damned by the damage dealt. The Damned may move.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Drains an enemy for |cffffcc005 sec.|r: |cffffcc00375 + 2.45 x INT|r damage in total. Each tick heals the weakest allied hero nearby for the same amount.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7461
 // Abilities: A2M2 (Drain Spirit), Ubertip (Tooltip - Normal - Extended)
 {
-Tethers an enemy for 5 sec. (breaks beyond 750): it takes |cffffcc00405 + 2.5 x INT|r damage in total, one tick per second, and each tick heals the allied hero with the lowest HP share within 600 of the Damned by the damage dealt. The Damned may move.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 14 sec.
+Drains an enemy for |cffffcc005 sec.|r: |cffffcc00405 + 2.5 x INT|r damage in total. Each tick heals the weakest allied hero nearby for the same amount.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 14 sec.
 }
 
 STRING 7462
@@ -22107,31 +22107,31 @@ Wail of the Damned [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)
 STRING 7469
 // Abilities: A2M3 (Wail of the Damned), Ubertip (Tooltip - Normal - Extended)
 {
-Enemies within 400 flee for |cffffcc001.5|r sec. and take |cffffcc0012%|r more damage for 5 sec. Heroes and bosses do not flee.|n|cFF77BBFFCooldown|r: 22 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 400 flee for |cffffcc001.5 sec.|r and take |cffffcc00+12%|r damage for |cffffcc005 sec.|r Bosses do not flee.|n|cFF77BBFFCooldown|r: 22 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7470
 // Abilities: A2M3 (Wail of the Damned), Ubertip (Tooltip - Normal - Extended)
 {
-Enemies within 400 flee for |cffffcc001.75|r sec. and take |cffffcc0015%|r more damage for 5 sec. Heroes and bosses do not flee.|n|cFF77BBFFCooldown|r: 22 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 400 flee for |cffffcc001.75 sec.|r and take |cffffcc00+15%|r damage for |cffffcc005 sec.|r Bosses do not flee.|n|cFF77BBFFCooldown|r: 22 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7471
 // Abilities: A2M3 (Wail of the Damned), Ubertip (Tooltip - Normal - Extended)
 {
-Enemies within 400 flee for |cffffcc002|r sec. and take |cffffcc0018%|r more damage for 5 sec. Heroes and bosses do not flee.|n|cFF77BBFFCooldown|r: 22 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 400 flee for |cffffcc002 sec.|r and take |cffffcc00+18%|r damage for |cffffcc005 sec.|r Bosses do not flee.|n|cFF77BBFFCooldown|r: 22 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7472
 // Abilities: A2M3 (Wail of the Damned), Ubertip (Tooltip - Normal - Extended)
 {
-Enemies within 400 flee for |cffffcc002.25|r sec. and take |cffffcc0021%|r more damage for 5 sec. Heroes and bosses do not flee.|n|cFF77BBFFCooldown|r: 22 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Enemies within 400 flee for |cffffcc002.25 sec.|r and take |cffffcc00+21%|r damage for |cffffcc005 sec.|r Bosses do not flee.|n|cFF77BBFFCooldown|r: 22 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7473
 // Abilities: A2M3 (Wail of the Damned), Ubertip (Tooltip - Normal - Extended)
 {
-Enemies within 400 flee for |cffffcc002.5|r sec. and take |cffffcc0024%|r more damage for 5 sec. Heroes and bosses do not flee.|n|cFF77BBFFCooldown|r: 22 sec.
+Enemies within 400 flee for |cffffcc002.5 sec.|r and take |cffffcc00+24%|r damage for |cffffcc005 sec.|r Bosses do not flee.|n|cFF77BBFFCooldown|r: 22 sec.
 }
 
 STRING 7474
