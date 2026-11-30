@@ -10,6 +10,14 @@ do
 		SetTextTagFadepoint(tag, 1.10)
 	end
 
+	local appliedHandlers = {}
+
+	-- handler(source, target, healed) runs after every heal that restored life.
+	function Heal.onApplied(handler)
+		assert(type(handler) == "function", "Heal.onApplied: handler must be a function")
+		appliedHandlers[#appliedHandlers + 1] = handler
+	end
+
 	-- Units that are not a player's hero (pets, bosses) have no heal power, so their heals stay at the base amount.
 	function Heal.apply(source, target, amount)
 		if target == nil or not UnitAlive(target) then
@@ -22,6 +30,11 @@ do
 		local shown = R2I(healed + 0.50)
 		if shown > 0 then
 			show(target, shown)
+		end
+		if healed > 0 then
+			for i = 1, #appliedHandlers do
+				SafeCall(appliedHandlers[i], source, target, healed)
+			end
 		end
 		return healed
 	end

@@ -183,7 +183,7 @@ do
 		for i = 1, #giver.quests do
 			local state = giver.quests[i].state
 			ready = ready or state == QuestKit.DONE
-			available = available or state == QuestKit.IDLE
+			available = available or (state == QuestKit.IDLE and not giver.quests[i].blocked)
 			active = active or state == QuestKit.ACTIVE
 		end
 		for i = 1, #giver.visits do
@@ -290,13 +290,21 @@ do
 		return true
 	end
 
+	-- A visit to a giver that is not on the map could never be turned in, so such a quest is never offered.
+	function QuestKit.blockUnreachable()
+		for i = 1, #quests do
+			local q = quests[i]
+			q.blocked = q.visit ~= nil and giverById[q.visit].unit == nil or nil
+		end
+	end
+
 	-- One-shot rows before repeatables, so a repeatable never blocks a chain; the first one in the hero's window starts.
 	local function nextQuest(giver, hero)
 		local first = nil
 		for pass = 1, 2 do
 			for i = 1, #giver.quests do
 				local q = giver.quests[i]
-				if q.state == QuestKit.IDLE and (q.repeatable == true) == (pass == 2) then
+				if q.state == QuestKit.IDLE and not q.blocked and (q.repeatable == true) == (pass == 2) then
 					first = first or q
 					if inWindow(q, hero) then
 						return q
@@ -383,7 +391,25 @@ do
 		return giverById[id].markModel
 	end
 
+	local function findByType(code)
+		local found = nil
+		local g = CreateGroup()
+		GroupEnumUnitsInRect(g, bj_mapInitialPlayableArea, nil)
+		ForGroup(g, function()
+			local u = GetEnumUnit()
+			if found == nil and GetUnitTypeId(u) == FourCC(code) then
+				found = u
+			end
+		end)
+		DestroyGroup(g)
+		return found
+	end
+
+	-- Without coordinates the giver is the unit of its type anywhere on the map (one NPC per type).
 	local function findGiver(giver)
+		if giver.x == nil then
+			return findByType(giver.type)
+		end
 		local best, bestDistance = nil, 64.00
 		local g = CreateGroup()
 		GroupEnumUnitsInRange(g, giver.x, giver.y, bestDistance, nil)
@@ -433,22 +459,32 @@ do
 			return true
 		end)
 		assert(#unknown == 0, "QuestKit: unknown item types " .. table.concat(unknown, ", "))
+		local missing = {}
 		for i = 1, #givers do
 			local giver = givers[i]
 			giver.unit = findGiver(giver)
-			assert(giver.unit, "QuestKit: giver " .. giver.id .. " (" .. giver.type .. ") not found")
-			local t = CreateTrigger()
-			TriggerRegisterUnitInRange(t, giver.unit, RANGE, nil)
-			TriggerAddAction(t, function()
-				local hero = GetTriggerUnit()
-				if IsUnitType(hero, UNIT_TYPE_HERO) and GetUnitTypeId(hero) ~= FourCC("U002") then
-					QuestKit.approach(giver.id, hero)
-				end
-			end)
-			refreshMark(giver)
+			if giver.unit == nil then
+				missing[#missing + 1] = giver.id .. " (" .. giver.type .. ")"
+			else
+				local t = CreateTrigger()
+				TriggerRegisterUnitInRange(t, giver.unit, RANGE, nil)
+				TriggerAddAction(t, function()
+					local hero = GetTriggerUnit()
+					if IsUnitType(hero, UNIT_TYPE_HERO) and GetUnitTypeId(hero) ~= FourCC("U002") then
+						QuestKit.approach(giver.id, hero)
+					end
+				end)
+			end
+		end
+		QuestKit.blockUnreachable()
+		for i = 1, #givers do
+			refreshMark(givers[i])
 		end
 		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(dying)
 			QuestKit.onDeath(dying, GetKillingUnit())
 		end)
+		if #missing > 0 then
+			error("QuestKit: givers not found, their quests are off: " .. table.concat(missing, ", "))
+		end
 	end
 end

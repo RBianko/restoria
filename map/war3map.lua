@@ -386,6 +386,14 @@ do
 		SetTextTagFadepoint(tag, 1.10)
 	end
 
+	local appliedHandlers = {}
+
+	-- handler(source, target, healed) runs after every heal that restored life.
+	function Heal.onApplied(handler)
+		assert(type(handler) == "function", "Heal.onApplied: handler must be a function")
+		appliedHandlers[#appliedHandlers + 1] = handler
+	end
+
 	-- Units that are not a player's hero (pets, bosses) have no heal power, so their heals stay at the base amount.
 	function Heal.apply(source, target, amount)
 		if target == nil or not UnitAlive(target) then
@@ -398,6 +406,11 @@ do
 		local shown = R2I(healed + 0.50)
 		if shown > 0 then
 			show(target, shown)
+		end
+		if healed > 0 then
+			for i = 1, #appliedHandlers do
+				SafeCall(appliedHandlers[i], source, target, healed)
+			end
 		end
 		return healed
 	end
@@ -422,6 +435,7 @@ do
 	local attackBonusAbilities = {
 		"AItg", "AIth", "AIti", "AItj", "AItk", "AItl", "AItn", "AItc", "AItf", "AIt6", "AIt9", "AItx",
 		"A01V", "A02K", "A02V", "A02W", "A03J", "A03K", "A05K", "A05V", "A06C", "A06K", "A06R", "A079",
+		"A5I9", "A5IA", "A5IN",
 	}
 	local isAttackBonus = nil
 
@@ -15563,7 +15577,7 @@ do
 		for i = 1, #giver.quests do
 			local state = giver.quests[i].state
 			ready = ready or state == QuestKit.DONE
-			available = available or state == QuestKit.IDLE
+			available = available or (state == QuestKit.IDLE and not giver.quests[i].blocked)
 			active = active or state == QuestKit.ACTIVE
 		end
 		for i = 1, #giver.visits do
@@ -15670,13 +15684,21 @@ do
 		return true
 	end
 
+	-- A visit to a giver that is not on the map could never be turned in, so such a quest is never offered.
+	function QuestKit.blockUnreachable()
+		for i = 1, #quests do
+			local q = quests[i]
+			q.blocked = q.visit ~= nil and giverById[q.visit].unit == nil or nil
+		end
+	end
+
 	-- One-shot rows before repeatables, so a repeatable never blocks a chain; the first one in the hero's window starts.
 	local function nextQuest(giver, hero)
 		local first = nil
 		for pass = 1, 2 do
 			for i = 1, #giver.quests do
 				local q = giver.quests[i]
-				if q.state == QuestKit.IDLE and (q.repeatable == true) == (pass == 2) then
+				if q.state == QuestKit.IDLE and not q.blocked and (q.repeatable == true) == (pass == 2) then
 					first = first or q
 					if inWindow(q, hero) then
 						return q
@@ -15763,7 +15785,25 @@ do
 		return giverById[id].markModel
 	end
 
+	local function findByType(code)
+		local found = nil
+		local g = CreateGroup()
+		GroupEnumUnitsInRect(g, bj_mapInitialPlayableArea, nil)
+		ForGroup(g, function()
+			local u = GetEnumUnit()
+			if found == nil and GetUnitTypeId(u) == FourCC(code) then
+				found = u
+			end
+		end)
+		DestroyGroup(g)
+		return found
+	end
+
+	-- Without coordinates the giver is the unit of its type anywhere on the map (one NPC per type).
 	local function findGiver(giver)
+		if giver.x == nil then
+			return findByType(giver.type)
+		end
 		local best, bestDistance = nil, 64.00
 		local g = CreateGroup()
 		GroupEnumUnitsInRange(g, giver.x, giver.y, bestDistance, nil)
@@ -15813,23 +15853,33 @@ do
 			return true
 		end)
 		assert(#unknown == 0, "QuestKit: unknown item types " .. table.concat(unknown, ", "))
+		local missing = {}
 		for i = 1, #givers do
 			local giver = givers[i]
 			giver.unit = findGiver(giver)
-			assert(giver.unit, "QuestKit: giver " .. giver.id .. " (" .. giver.type .. ") not found")
-			local t = CreateTrigger()
-			TriggerRegisterUnitInRange(t, giver.unit, RANGE, nil)
-			TriggerAddAction(t, function()
-				local hero = GetTriggerUnit()
-				if IsUnitType(hero, UNIT_TYPE_HERO) and GetUnitTypeId(hero) ~= FourCC("U002") then
-					QuestKit.approach(giver.id, hero)
-				end
-			end)
-			refreshMark(giver)
+			if giver.unit == nil then
+				missing[#missing + 1] = giver.id .. " (" .. giver.type .. ")"
+			else
+				local t = CreateTrigger()
+				TriggerRegisterUnitInRange(t, giver.unit, RANGE, nil)
+				TriggerAddAction(t, function()
+					local hero = GetTriggerUnit()
+					if IsUnitType(hero, UNIT_TYPE_HERO) and GetUnitTypeId(hero) ~= FourCC("U002") then
+						QuestKit.approach(giver.id, hero)
+					end
+				end)
+			end
+		end
+		QuestKit.blockUnreachable()
+		for i = 1, #givers do
+			refreshMark(givers[i])
 		end
 		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(dying)
 			QuestKit.onDeath(dying, GetKillingUnit())
 		end)
+		if #missing > 0 then
+			error("QuestKit: givers not found, their quests are off: " .. table.concat(missing, ", "))
+		end
 	end
 end
 QuestKit.giver{id = "frozen_valley", type = "nwzd", x = -18466.5, y = -8899.8}
@@ -15929,6 +15979,167 @@ QuestKit.define{
 	exp = 4500,
 	startText = "|cffffcc00Dark Wizard|r: Once these guardians watched over the valley. Now the frost holds them, and they strike down every traveller. Free them from their watch and bring me their |cffffcc00Frozen Shards|r.",
 	endText = "|cffffcc00Dark Wizard|r: The watch grows thinner. Thank you, heroes. The frost will raise new guardians soon, so come back again.",
+}
+QuestKit.giver{id = "dw_halvar", type = "h5H0"}
+QuestKit.giver{id = "dw_maelin", type = "h5M0"}
+
+QuestKit.define{
+	id = "dw_road",
+	plan = 20,
+	giver = "frozen_valley",
+	name = "The Deadly Way",
+	tag = "|cFFFFCC00Part 1|r",
+	objective = "Find |cffffcc00Warden Halvar|r in Gravewatch",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp",
+	visit = "dw_halvar",
+	minLevel = 45,
+	level = 55,
+	gold = 600,
+	exp = 4000,
+	startText = "|cffffcc00Dark Wizard|r: Balar's winter was not the end of the road. South of his lair the dead walk on a rotting island, and the outpost of Gravewatch holds its shore. Take the teleport and find |cffffcc00Warden Halvar|r there.",
+	endText = "|cffffcc00Warden Halvar|r: The wizard sent you? Good. Gravewatch needs every blade it can get. Rest, then come back to me.",
+}
+
+QuestKit.define{
+	id = "dw_bones",
+	plan = 20,
+	giver = "dw_halvar",
+	name = "Restless Bones",
+	tag = "|cFFFFCC00Part 2|r",
+	objective = "Destroy |cffffcc00Bone Piles|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNSkeletonWarrior.blp",
+	creep = "|cffffcc00Bone Piles|r",
+	kill = {"n5C2"},
+	count = 6,
+	perPlayer = true,
+	minLevel = 45,
+	level = 55,
+	gold = 1200,
+	exp = 7000,
+	items = {{"I502", 15}},
+	startText = "|cffffcc00Warden Halvar|r: The Bonewalkers of the Boneyard do not stay dead. When one falls, its bones crawl back together. Smash the |cffffcc00Bone Piles|r before they rise and the Boneyard will be quiet.",
+	endText = "|cffffcc00Warden Halvar|r: Fewer bones are walking now. You learn fast. Something feeds them, though, and I mean to find out what.",
+}
+
+QuestKit.define{
+	id = "dw_choir",
+	plan = 20,
+	giver = "dw_halvar",
+	name = "Silence the Choir",
+	tag = "|cFFFFCC00Part 3|r",
+	objective = "Kill |cffffcc00Necrotic Acolytes|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNNecromancer.blp",
+	creep = "|cffffcc00Necrotic Acolytes|r",
+	kill = {"n5C5"},
+	count = 5,
+	perPlayer = true,
+	minLevel = 45,
+	level = 55,
+	gold = 1300,
+	exp = 7500,
+	items = {{"I504", 15}},
+	startText = "|cffffcc00Warden Halvar|r: The |cffffcc00Necrotic Acolytes|r chant over the dead and mend every wound we deal. Strike the casters first and break their chant. Without them the dead will fall and stay down.",
+	endText = "|cffffcc00Warden Halvar|r: The chanting has stopped. Sister Maelin says the sap still flows, though. Speak with her.",
+}
+
+QuestKit.define{
+	id = "dw_grif",
+	plan = 20,
+	giver = "dw_halvar",
+	name = "The Fallen Tree",
+	tag = "|cFFC22700Raid|r",
+	objective = "Kill |cFF6B8E23Grif|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNCorruptedAncientProtector.blp",
+	creep = "|cFF6B8E23Grif|r",
+	kill = {"n5G0"},
+	count = 1,
+	minLevel = 45,
+	level = 55,
+	gold = 3000,
+	exp = 28000,
+	items = {{"I512", 10}, {"I514", 10}, {"I518", 10}},
+	startText = "|cffffcc00Warden Halvar|r: The sap comes from |cFF6B8E23Grif|r, an Eternity Tree that fell to the plague. Its roots grab anyone who stands close and drink them dry, so run when they reach for you. Cut the rot at its heart.",
+	endText = "|cffffcc00Warden Halvar|r: The Withered Heart is silent. Without Grif's sap the dead will weaken. Gravewatch owes you everything, heroes.",
+}
+
+QuestKit.define{
+	id = "dw_skeletons",
+	plan = 21,
+	giver = "dw_halvar",
+	name = "Bones of the Way",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Kill |cffffcc00Bonewalkers|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNSkeletonOrc.blp",
+	creep = "|cffffcc00Bonewalkers|r",
+	kill = {"n5C1"},
+	count = 8,
+	perPlayer = true,
+	repeatable = true,
+	minLevel = 45,
+	level = 55,
+	gold = 1200,
+	exp = 6000,
+	startText = "|cffffcc00Warden Halvar|r: The Boneyard never empties. Every night more |cffffcc00Bonewalkers|r climb out of the graves and march on our walls. Cut them down before they reach the palisade.",
+	endText = "|cffffcc00Warden Halvar|r: Good work. The walls hold for another night. Come back when the graves stir again.",
+}
+
+QuestKit.define{
+	id = "dw_sap",
+	plan = 20,
+	giver = "dw_maelin",
+	name = "Black Sap",
+	tag = "|cFFFFCC00Part 4|r",
+	objective = "Collect |cFF6B8E23Black Sap Vials|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNPotionGreenSmall.blp",
+	creep = "|cFF6B8E23Black Sap Vials|r",
+	collect = {item = "I544", count = 8, from = {"n5C4", "n5C7"}, chance = 35},
+	minLevel = 45,
+	level = 55,
+	gold = 1500,
+	exp = 8500,
+	items = {{"I505", 15}},
+	startText = "|cffffcc00Sister Maelin|r: The ghouls and abominations reek of a black sap. If I can study it, I can learn where it comes from. Bring me eight |cFF6B8E23Black Sap Vials|r from the |cffffcc00Plague Ghouls|r and |cffffcc00Plague Abominations|r.",
+	endText = "|cffffcc00Sister Maelin|r: This sap is the blood of a tree, a great one. It can only be Grif, the fallen Eternity Tree. Tell the Warden.",
+}
+
+QuestKit.define{
+	id = "dw_carrion",
+	plan = 22,
+	giver = "dw_maelin",
+	name = "Carrion Hunt",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Kill |cffffcc00Plague Ghouls|r and |cffffcc00Wailing Banshees|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNGhoul.blp",
+	creep = "|cffffcc00Ghouls and Banshees|r",
+	kill = {"n5C4", "n5C6"},
+	count = 8,
+	perPlayer = true,
+	repeatable = true,
+	minLevel = 45,
+	level = 55,
+	gold = 1400,
+	exp = 7000,
+	startText = "|cffffcc00Sister Maelin|r: The |cffffcc00Plague Ghouls|r feed in the fields and the |cffffcc00Wailing Banshees|r sing over them. Thin both, and the sick in Gravewatch may sleep tonight.",
+	endText = "|cffffcc00Sister Maelin|r: The fields are quieter. Thank you. They always come back, so come back too.",
+}
+
+QuestKit.define{
+	id = "dw_dust",
+	plan = 22,
+	giver = "dw_maelin",
+	name = "Grave Dust",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Collect |cffffcc00Grave Dust|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNDustOfAppearance.blp",
+	creep = "|cffffcc00Grave Dust|r",
+	collect = {item = "I540", count = 20},
+	repeatable = true,
+	minLevel = 45,
+	level = 55,
+	gold = 1000,
+	exp = 5000,
+	startText = "|cffffcc00Sister Maelin|r: Grave Dust keeps the wards of Gravewatch burning. Every creature on the island carries some. Bring me twenty pinches and I will pay you well.",
+	endText = "|cffffcc00Sister Maelin|r: The wards will burn bright tonight. I will need more soon.",
 }
 -- Trigger: Quest onKill
 --
@@ -18399,8 +18610,12 @@ do
 		"I033", "I034", "I039", "I03A", "I03B", "I03C", "I03D", "I03E", "I03F", "I03G",
 		"I03H", "I03I", "I03J", "I03K", "I03L", "I03M", "I03N", "I03O", "I03P", "I03Q",
 		"I03R", "I03S", "I03T", "I03U", "I03V", "I03W", "I03X", "I03Y", "I03Z", "I040",
-		"I041", "I042", "I043", "I2B1", "I2B2",
+		"I041", "I042", "I043", "I2B1", "I2B2", "I500", "I501", "I502", "I503", "I504",
+		"I505", "I506", "I510", "I511", "I512", "I513", "I514", "I515", "I516", "I517",
+		"I518", "I520", "I521", "I522", "I530", "I531", "I532", "I540", "I541", "I542",
+		"I543", "I544", "I550", "I551", "I552",
 	}
+	SaveLoad.ITEM_TYPES = ITEM_TYPES
 
 	local heroIds, heroIndex, itemIds, itemIndex = {}, {}, {}, {}
 	local heroSpot, petSpot = {}, {}
@@ -18767,6 +18982,13 @@ do
 			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I03R", 0.75}, {"I03U", 0.75}, {"I03B", 0.5}}},
 			{unit = "n01A", items = {{"I03I", 16, independent = true}, {"I03N", 0.75}, {"I03U", 0.75}, {"I039", 0.5}}},
 		}},
+		{zone = "The Deadly Way", creeps = {
+			{unit = "n5C1", items = {{"I540", 12, independent = true}, {"I502", 1}, {"I500", 1}, {"I506", 0.5}}},
+			{unit = "n5C4", items = {{"I540", 12, independent = true}, {"I541", 10, independent = true}, {"I516", 0.75}, {"I503", 1}, {"I506", 0.5}}},
+			{unit = "n5C5", items = {{"I540", 14, independent = true}, {"I504", 1}, {"I505", 1}, {"I501", 0.5}}},
+			{unit = "n5C6", items = {{"I540", 14, independent = true}, {"I542", 10, independent = true}, {"I513", 0.75}, {"I504", 0.5}, {"I505", 0.5}}},
+			{unit = "n5C7", items = {{"I540", 20, independent = true}, {"I540", 20, independent = true}, {"I510", 1}, {"I501", 1}, {"I500", 0.5}}},
+		}},
 	}
 
 	local BOSSES = {
@@ -18799,6 +19021,11 @@ do
 		}},
 		{boss = "balar", items = {
 			{"I03L", 100}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I03P", 25}, {"I03Y", 10}, {"I029", 100}, {"I029", 50},
+		}},
+		{boss = "grif", items = {
+			{"I543", 100}, {"I543", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100},
+			{"I512", 20}, {"I514", 20}, {"I518", 20}, {"I520", 10}, {"I521", 10}, {"I522", 8},
+			{"I029", 100}, {"I029", 100}, {"I029", 50},
 		}},
 	}
 
@@ -18959,7 +19186,7 @@ do
 		local x, y = GetUnitX(u), GetUnitY(u)
 		for i = 1, #Drops.bosses do
 			local row = Drops.bosses[i]
-			if row.def.unit == u then
+			if row.def ~= nil and row.def.unit == u then
 				local items = Drops.spawn(Drops.roll(row.entries, row.pick, Drops.random), x, y, u)
 				announce(row.def.name or GetUnitName(u), items)
 				return
@@ -18974,35 +19201,40 @@ do
 		end
 	end
 
+	-- Returns the problems and the set of rows that have one; the other rows stay usable.
 	function Drops.verify(creeps, bosses, exists)
-		local problems = {}
-		local function entries(name, list)
-			for i = 1, #list do
-				local entry = list[i]
+		local problems, broken = {}, {}
+		local function report(row, text)
+			problems[#problems + 1] = text
+			broken[row] = true
+		end
+		local function entries(row, name)
+			for i = 1, #row.entries do
+				local entry = row.entries[i]
 				if entry.make then
 					if makers[entry.make] == nil then
-						problems[#problems + 1] = name .. ": no maker " .. entry.make
+						report(row, name .. ": no maker " .. entry.make)
 					end
 				elseif not exists.item(entry.code) then
-					problems[#problems + 1] = name .. ": " .. entry.code .. " is not an item type"
+					report(row, name .. ": " .. entry.code .. " is not an item type")
 				end
 			end
 		end
 		for i = 1, #creeps do
 			local name = "Drops: " .. creeps[i].zone .. " " .. creeps[i].unit
 			if not exists.unit(creeps[i].unit) then
-				problems[#problems + 1] = name .. ": not a unit type"
+				report(creeps[i], name .. ": not a unit type")
 			end
-			entries(name, creeps[i].entries)
+			entries(creeps[i], name)
 		end
 		for i = 1, #bosses do
 			local name = "Drops: boss " .. bosses[i].boss
 			if not exists.boss(bosses[i].boss) then
-				problems[#problems + 1] = name .. ": no Boss.define with this id"
+				report(bosses[i], name .. ": no Boss.define with this id")
 			end
-			entries(name, bosses[i].entries)
+			entries(bosses[i], name)
 		end
-		return problems
+		return problems, broken
 	end
 
 	local function memo(probe)
@@ -19017,7 +19249,7 @@ do
 
 	function Drops.init()
 		local x, y = GetRectCenterX(gg_rct________________110), GetRectCenterY(gg_rct________________110)
-		local problems = Drops.verify(Drops.creeps, Drops.bosses, {
+		local problems, broken = Drops.verify(Drops.creeps, Drops.bosses, {
 			item = memo(function(code)
 				local item = CreateItem(FourCC(code), x, y)
 				if item == nil then
@@ -19038,16 +19270,20 @@ do
 				return Boss.get(id) ~= nil
 			end,
 		})
-		if #problems > 0 then
-			error(table.concat(problems, "; "))
-		end
 		for i = 1, #Drops.creeps do
-			creepByType[Drops.creeps[i].typeId] = Drops.creeps[i]
+			local row = Drops.creeps[i]
+			row.live = not broken[row]
+			creepByType[row.typeId] = row.live and row or nil
 		end
 		for i = 1, #Drops.bosses do
-			Drops.bosses[i].def = Boss.get(Drops.bosses[i].boss)
+			local row = Drops.bosses[i]
+			row.live = not broken[row]
+			row.def = row.live and Boss.get(row.boss) or nil
 		end
 		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
+		if #problems > 0 then
+			error("rows skipped: " .. table.concat(problems, "; "))
+		end
 	end
 end
 
@@ -19074,7 +19310,15 @@ do
 			tiers = {[2] = {"A06Q"}}, stats = {[2] = {spellPower = 0.05}, [3] = {spellPower = 0.04, healPower = 0.04}}},
 		{name = "Packleader's", tooltip = "A06X", buffs = {"B01Z", "B020", "B021"}, items = {"I03T", "I03U", "I03V"},
 			tiers = {[2] = {"A06R", "A06S"}, [3] = {"A06T", "A06U"}}},
+		{name = "Gravewatch Bulwark", tooltip = "A5IR", buffs = {"B5I0", "B5I1", "B5I2"}, items = {"I510", "I511", "I512"},
+			tiers = {[2] = {"A5IG", "A5IH"}, [3] = {"A5II", "A5IJ", "A5IK"}}},
+		{name = "Mourning Weave", tooltip = "A5IS", buffs = {"B5I3", "B5I4", "B5I5"}, items = {"I513", "I514", "I515"},
+			tiers = {[3] = {"A5IL", "A5IM"}}, stats = {[2] = {spellPower = 0.05, healPower = 0.05}}},
+		{name = "Ghoulhide", tooltip = "A5IT", buffs = {"B5I6", "B5I7", "B5I8"}, items = {"I516", "I517", "I518"},
+			tiers = {[2] = {"A5IN", "A5IO"}, [3] = {"A5IP", "A5IQ"}}},
 	}
+
+	ItemSets.ROWS = SETS
 
 	local sets = {}
 	local bonuses = {}
@@ -19463,6 +19707,12 @@ Stats.define("I03C", {healPower = 0.08})
 Stats.define("I03R", {spellPower = 0.10})
 Stats.define("I03S", {spellPower = 0.06})
 Stats.define("I03W", {spellPower = 0.08})
+Stats.define("I504", {spellPower = 0.09})
+Stats.define("I505", {healPower = 0.09})
+Stats.define("I513", {spellPower = 0.05})
+Stats.define("I514", {healPower = 0.09})
+Stats.define("I515", {spellPower = 0.08, healPower = 0.05})
+Stats.define("I520", {healPower = 0.10})
 -- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
 CreepRespawnSlot = {}
 CreepRespawn = {}
@@ -19731,6 +19981,9 @@ do
 		{result = "I03S", needs = {{"I03Z", 1}, {"I03J", 1}, {"I03I", 6}, {"I01I", 3}}},
 		{result = "I03V", needs = {{"I040", 1}, {"I03K", 2}, {"I03I", 6}, {"I01J", 4}}},
 		{result = "I03O", needs = {{"I041", 1}, {"I03L", 1}, {"I03I", 8}, {"I01K", 5}}},
+		{result = "I511", needs = {{"I550", 1}, {"I543", 1}, {"I540", 10}, {"I01K", 6}}},
+		{result = "I515", needs = {{"I551", 1}, {"I542", 4}, {"I540", 8}, {"I01I", 4}}},
+		{result = "I517", needs = {{"I552", 1}, {"I541", 4}, {"I540", 8}, {"I01J", 5}}},
 	}
 
 	local function isRawcode(code)
@@ -19991,7 +20244,7 @@ do
 	}
 
 	-- A hero carries at most one of these in its slots.
-	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y"}
+	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y", "I520", "I521", "I522"}
 
 	local heroOnly = nil
 	local unique = nil
@@ -20247,6 +20500,12 @@ UniqueItems = {
 	FROSTRAGE = "I03Y",
 	HUSH = {chance = 10, seconds = 2.00, cooldown = 8.00, scrub = 500.00},
 	PACK = {unit = "nwwg", life = 1000, damage = 45},
+	HEARTWOOD = "I520",
+	GROVE_RING = "I521",
+	ROOTRENDER = "I522",
+	SAP = {share = 0.25, seconds = 5, ticks = 5},
+	BARKSKIN = {below = 0.35, armor = 8, seconds = 6, ticks = 6, healShare = 0.15, cooldown = 60.00},
+	SPLINTER = {every = 5, base = 60, perStr = 1.00, radius = 250.00, root = 1.00},
 }
 
 do
@@ -20357,12 +20616,166 @@ do
 		end
 	end
 
+	function UniqueItems.sapTick(healed)
+		return healed * UniqueItems.SAP.share / UniqueItems.SAP.ticks
+	end
+
+	-- Fires when a hit leaves the holder alive below the threshold and the cooldown is over.
+	function UniqueItems.barkskinReady(state, holder, lifeAfter, maxLife, now)
+		local b = UniqueItems.BARKSKIN
+		if lifeAfter <= 0.405 or lifeAfter >= maxLife * b.below then
+			return false
+		end
+		if state[holder] ~= nil and now < state[holder] then
+			return false
+		end
+		state[holder] = now + b.cooldown
+		return true
+	end
+
+	function UniqueItems.splinterStep(state, holder)
+		local count = (state[holder] or 0) + 1
+		if count >= UniqueItems.SPLINTER.every then
+			state[holder] = 0
+			return true
+		end
+		state[holder] = count
+		return false
+	end
+
+	function UniqueItems.splinterDamage(strength)
+		return UniqueItems.SPLINTER.base + UniqueItems.SPLINTER.perStr * strength
+	end
+
+	local SAP_EFFECT = "Abilities\\Spells\\Items\\HealingSalve\\HealingSalveTarget.mdl"
+	local BARK_EFFECT = "Abilities\\Spells\\NightElf\\Barkskin\\BarkSkinTarget.mdl"
+	local ROOT_EFFECT = "Abilities\\Spells\\NightElf\\EntanglingRoots\\EntanglingRootsTarget.mdl"
+	local SPLINTER_EFFECT = "Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl"
+	local barkskin = {}
+	local splinters = {}
+	local roots = {}
+
+	local function repeatEvery(seconds, times, fn)
+		local t = CreateTimer()
+		local left = times
+		TimerStart(t, seconds, true, function()
+			left = left - 1
+			fn()
+			if left <= 0 then
+				DestroyTimer(t)
+			end
+		end)
+	end
+
+	local function timedEffect(model, unit, point, seconds)
+		local fx = AddSpecialEffectTarget(model, unit, point)
+		local t = CreateTimer()
+		TimerStart(t, seconds, false, function()
+			DestroyTimer(t)
+			DestroyEffect(fx)
+		end)
+	end
+
+	-- The ticks heal with no source, so they get no heal power twice and never start another Living Sap.
+	local function onHealed(source, target, healed)
+		if source == nil or not isHero(source) or holds(source, UniqueItems.HEARTWOOD) == nil then
+			return
+		end
+		local tick = UniqueItems.sapTick(healed)
+		local sap = UniqueItems.SAP
+		DestroyEffect(AddSpecialEffectTarget(SAP_EFFECT, target, "origin"))
+		repeatEvery(sap.seconds / sap.ticks, sap.ticks, function()
+			Heal.apply(nil, target, tick)
+		end)
+	end
+
+	local function onBarkskin(event)
+		local hero = event.target
+		if event.amount <= 0 or not isHero(hero) or holds(hero, UniqueItems.GROVE_RING) == nil then
+			return
+		end
+		local maxLife = BlzGetUnitMaxHP(hero)
+		if not UniqueItems.barkskinReady(barkskin, hero, GetWidgetLife(hero) - event.amount, maxLife, Clock.now()) then
+			return
+		end
+		local b = UniqueItems.BARKSKIN
+		UnitDeltas.timed(hero, "armor", b.armor, b.seconds)
+		timedEffect(BARK_EFFECT, hero, "chest", b.seconds)
+		local tick = maxLife * b.healShare / b.ticks
+		repeatEvery(b.seconds / b.ticks, b.ticks, function()
+			Heal.apply(hero, hero, tick)
+		end)
+	end
+
+	-- Prop window 0 keeps a unit from moving but not from attacking; holds are counted per unit.
+	-- GetUnitPropWindow reads radians while the setter takes degrees, so the restore uses the default (degrees).
+	local function root(unit, seconds)
+		local held = roots[unit]
+		if held == nil then
+			roots[unit] = {count = 1}
+			SetUnitPropWindow(unit, 0.00)
+		else
+			held.count = held.count + 1
+		end
+		timedEffect(ROOT_EFFECT, unit, "origin", seconds)
+		local t = CreateTimer()
+		TimerStart(t, seconds, false, function()
+			DestroyTimer(t)
+			local h = roots[unit]
+			if h == nil then
+				return
+			end
+			h.count = h.count - 1
+			if h.count <= 0 then
+				roots[unit] = nil
+				if GetUnitTypeId(unit) ~= 0 then
+					SetUnitPropWindow(unit, GetUnitDefaultPropWindow(unit))
+				end
+			end
+		end)
+	end
+
+	function UniqueItems.rooted(unit)
+		return roots[unit] ~= nil
+	end
+
+	local function onSplinter(event)
+		local source, target = event.source, event.target
+		if not event.isAttack or not isHero(source) or holds(source, UniqueItems.ROOTRENDER) == nil then
+			return
+		end
+		if not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(source)) then
+			return
+		end
+		if not UniqueItems.splinterStep(splinters, source) then
+			return
+		end
+		local s = UniqueItems.SPLINTER
+		local amount = UniqueItems.splinterDamage(GetHeroStr(source, true))
+		DestroyEffect(AddSpecialEffectTarget(SPLINTER_EFFECT, target, "origin"))
+		local list = Targets.near(GetUnitX(target), GetUnitY(target), s.radius, Targets.enemiesOf(source))
+		for i = 1, #list do
+			local u = list[i].unit
+			Damage.deal(source, u, amount, Damage.PHYSICAL)
+			if UnitAlive(u) and not Boss.isBoss(u) then
+				root(u, s.root)
+			end
+		end
+	end
+
 	function UniqueItems.init()
 		Damage.onAfter(onDamage)
+		Damage.onAfter(onBarkskin)
+		Damage.onAfter(onSplinter)
+		Heal.onApplied(onHealed)
 		Events.onUnit(EVENT_PLAYER_UNIT_SUMMON, onSummon)
 		Items.onChanged(onItemsChanged)
 		OnUnitDeindex(function()
-			cooling[GetIndexedUnit()] = nil
+			local u = GetIndexedUnit()
+			cooling[u] = nil
+			barkskin[u] = nil
+			splinters[u] = nil
+			roots[u] = nil
 		end)
 	end
 end
