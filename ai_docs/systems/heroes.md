@@ -232,6 +232,7 @@ branches' new `A0xx` objects cannot collide).
 | sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-745, 5580) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura | A2S1, A2S2 | U A2S1 ← A01M |
 | prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-2590, 1560) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P3 Resurrection | A016, A2P1 | K A016 |
 | defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-1170, 2115) | A2D1 Bulwark, A2D2 Shield Wall, A2D3 Shield Charge, A2D4 Retribution | A2D1, A2D2 | U A2D1 ← A008 |
+| fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-445, 720) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest | A2F1, A2F2 | U A2F1 ← A009 |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -275,6 +276,23 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   Defender every 1 s for 3 / 3.5 s (heroes and `Boss.isBoss` units are skipped). A2D4 Retribution (passive icon, `AEev`
   0 %): an enemy's attack from within 250 deals `15 + 0.1 x STR` / `17 + 0.12 x STR` elemental back, once per 0.5 s
   per attacker. CD 12 / mana 60, 65 for the charge.
+
+Batch A (Fallen, Paladin, Overlord, Warcrafter, The Seer; built without the game, unverified in game until the
+`tier2_skills_a` autotests have run): object data comes from ops files `tools/objops/tier2_<id>_<w3a|w3h|w3u>.json`
+(`objedit apply`, in the order fallen, paladin, overlord, warcrafter, seer; each file only adds objects or changes this
+batch's heroes). Their mentors exist only in `src/generated/units.lua` so far (the `war3mapUnits.doo` copy is for the
+game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
+- **Fallen** (`heroes/spells/fallen.lua`, `Fallen`; H000 is a STR hero now: `upra` STR, STR 23 / AGI 14, AGI growth
+  0.75): A2F1 Dark Strike (`ANcl` unit target, order `thunderbolt`, range 200): physical `145 + 0.95 x ATK` /
+  `165 + 0.95 x ATK` and a self-heal of `40 + 0.4 x STR` / `45 + 0.45 x STR` (`Heal.apply`); Wrath x 1.3 damage, Ward
+  x 2 heal, each soul +15 % to both, the strike spends all souls. A2F2 Wrath Stance (`AEim` toggle copied from Shield
+  Wall, buff `B2F1`, CD 2, no mana): on = Wrath, attacks +15 / 18 %; off = Ward, the Fallen takes 12 / 15 % less damage
+  (`Damage.onBefore`). A2F3 Blood Pact (`Absk`, order `berserk`, buff `B2F2`, bsk2 +30 / 35 % attack speed, bsk1 and bsk3
+  0, 8 / 9 s, CD 20, no mana): costs 15 % of the current life (`SetWidgetLife`, never below 1); attacks under the buff
+  heal 20 / 25 % of the damage they deal. A2F4 Soul Harvest (passive icon, `AEev` 0 %): an enemy that dies within 3 s
+  of any damage from the Fallen (whoever lands the kill) gives a soul (`SkillMarks` `fallen_soul`, at most 3 / 4, all
+  fade 20 s after the last one), shown as floating text. CD 8 / mana 50, 55 for Dark Strike. The Padshii `A04*` objects
+  stay untouched and unused.
 
 ### Skill helpers (`src/core/`, for tier-2 kits)
 Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.

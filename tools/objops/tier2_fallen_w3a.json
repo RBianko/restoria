@@ -1,0 +1,1696 @@
+[
+ {
+  "op": "new",
+  "obj": "A2F1",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Dark Strike"
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDeathCoil.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "Q"
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Dark Strike [|cffffcc00Level 1 of 5|r] (|cffffcc00Q|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Strikes an enemy in melee range for |cffffcc00145 + 0.95 x ATK|r physical damage and heals the Fallen for |cffffcc0040 + 0.4 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: the heal is doubled. Every soul adds |cffffcc0015%|r to both; the strike spends all souls.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Dark Strike [|cffffcc00Level 2 of 5|r] (|cffffcc00Q|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Strikes an enemy in melee range for |cffffcc00165 + 0.95 x ATK|r physical damage and heals the Fallen for |cffffcc0045 + 0.45 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: the heal is doubled. Every soul adds |cffffcc0015%|r to both; the strike spends all souls.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Dark Strike [|cffffcc00Level 3 of 5|r] (|cffffcc00Q|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Strikes an enemy in melee range for |cffffcc00180 + 0.95 x ATK|r physical damage and heals the Fallen for |cffffcc0050 + 0.5 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: the heal is doubled. Every soul adds |cffffcc0015%|r to both; the strike spends all souls.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Dark Strike [|cffffcc00Level 4 of 5|r] (|cffffcc00Q|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Strikes an enemy in melee range for |cffffcc00195 + 0.95 x ATK|r physical damage and heals the Fallen for |cffffcc0055 + 0.55 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: the heal is doubled. Every soul adds |cffffcc0015%|r to both; the strike spends all souls.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Dark Strike [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Strikes an enemy in melee range for |cffffcc00215 + 0.95 x ATK|r physical damage and heals the Fallen for |cffffcc0060 + 0.6 x STR|r.|nWrath: |cffffcc00+30%|r damage. Ward: the heal is doubled. Every soul adds |cffffcc0015%|r to both; the strike spends all souls.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 8 sec.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 50,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 55,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 60,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 65,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 70,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl2",
+  "level": 4,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl2",
+  "level": 5,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl3",
+  "level": 4,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl3",
+  "level": 5,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl4",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl4",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl5",
+  "level": 4,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl5",
+  "level": 5,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "thunderbolt",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "thunderbolt",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "thunderbolt",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl6",
+  "level": 4,
+  "type": "string",
+  "value": "thunderbolt",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "Ncl6",
+  "level": 5,
+  "type": "string",
+  "value": "thunderbolt",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aran",
+  "level": 4,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aran",
+  "level": 5,
+  "type": "unreal",
+  "value": 200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aare",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aare",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aare",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aare",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aare",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "atar",
+  "level": 1,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "atar",
+  "level": 2,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "atar",
+  "level": 3,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "atar",
+  "level": 4,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "atar",
+  "level": 5,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F1",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "attack"
+ },
+ {
+  "op": "new",
+  "obj": "A2F2",
+  "base": "AEim",
+  "like": "A2D2"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Wrath Stance"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNUnholyFrenzy.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "W"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Wrath Stance [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Toggles the Fallen's stance.|nWrath (on): attacks deal |cffffcc00+15%|r damage and Dark Strike hits |cffffcc0030%|r harder.|nWard (off): the Fallen takes |cffffcc0012%|r less damage and Dark Strike heals twice as much.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Wrath Stance [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Toggles the Fallen's stance.|nWrath (on): attacks deal |cffffcc00+18%|r damage and Dark Strike hits |cffffcc0030%|r harder.|nWard (off): the Fallen takes |cffffcc0015%|r less damage and Dark Strike heals twice as much.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Wrath Stance [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Toggles the Fallen's stance.|nWrath (on): attacks deal |cffffcc00+21%|r damage and Dark Strike hits |cffffcc0030%|r harder.|nWard (off): the Fallen takes |cffffcc0018%|r less damage and Dark Strike heals twice as much.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Wrath Stance [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Toggles the Fallen's stance.|nWrath (on): attacks deal |cffffcc00+24%|r damage and Dark Strike hits |cffffcc0030%|r harder.|nWard (off): the Fallen takes |cffffcc0021%|r less damage and Dark Strike heals twice as much.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Wrath Stance [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Toggles the Fallen's stance.|nWrath (on): attacks deal |cffffcc00+27%|r damage and Dark Strike hits |cffffcc0030%|r harder.|nWard (off): the Fallen takes |cffffcc0024%|r less damage and Dark Strike heals twice as much.|n|cFF77BBFFCooldown|r: 2 sec.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 2.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 2.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 2.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 2.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 2.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B2F1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "abuf",
+  "level": 2,
+  "type": "string",
+  "value": "B2F1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "abuf",
+  "level": 3,
+  "type": "string",
+  "value": "B2F1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "abuf",
+  "level": 4,
+  "type": "string",
+  "value": "B2F1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "abuf",
+  "level": 5,
+  "type": "string",
+  "value": "B2F1",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "auar",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNUnholyFrenzy.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aut1",
+  "level": 1,
+  "type": "string",
+  "value": "Leave Wrath [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "auu1",
+  "level": 1,
+  "type": "string",
+  "value": "Return to Ward: less damage taken, Dark Strike heals twice as much.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aut1",
+  "level": 2,
+  "type": "string",
+  "value": "Leave Wrath [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "auu1",
+  "level": 2,
+  "type": "string",
+  "value": "Return to Ward: less damage taken, Dark Strike heals twice as much.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aut1",
+  "level": 3,
+  "type": "string",
+  "value": "Leave Wrath [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "auu1",
+  "level": 3,
+  "type": "string",
+  "value": "Return to Ward: less damage taken, Dark Strike heals twice as much.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aut1",
+  "level": 4,
+  "type": "string",
+  "value": "Leave Wrath [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "auu1",
+  "level": 4,
+  "type": "string",
+  "value": "Return to Ward: less damage taken, Dark Strike heals twice as much.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "aut1",
+  "level": 5,
+  "type": "string",
+  "value": "Leave Wrath [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F2",
+  "field": "auu1",
+  "level": 5,
+  "type": "string",
+  "value": "Return to Ward: less damage taken, Dark Strike heals twice as much.",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2F3",
+  "base": "Absk"
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Blood Pact"
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNBloodLustOn.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "ahky",
+  "level": 0,
+  "type": "string",
+  "value": "E"
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Blood Pact [|cffffcc00Level 1 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "The Fallen pays |cffffcc0015%|r of his current HP. For |cffffcc008|r sec. he attacks |cffffcc0030%|r faster and his attacks heal him for |cffffcc0020%|r of the damage they deal.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Blood Pact [|cffffcc00Level 2 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "The Fallen pays |cffffcc0015%|r of his current HP. For |cffffcc009|r sec. he attacks |cffffcc0035%|r faster and his attacks heal him for |cffffcc0025%|r of the damage they deal.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Blood Pact [|cffffcc00Level 3 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "The Fallen pays |cffffcc0015%|r of his current HP. For |cffffcc0010|r sec. he attacks |cffffcc0040%|r faster and his attacks heal him for |cffffcc0030%|r of the damage they deal.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Blood Pact [|cffffcc00Level 4 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "The Fallen pays |cffffcc0015%|r of his current HP. For |cffffcc0011|r sec. he attacks |cffffcc0045%|r faster and his attacks heal him for |cffffcc0035%|r of the damage they deal.|n|cFF77BBFFCooldown|r: 20 sec.|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Blood Pact [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "The Fallen pays |cffffcc0015%|r of his current HP. For |cffffcc0012|r sec. he attacks |cffffcc0050%|r faster and his attacks heal him for |cffffcc0040%|r of the damage they deal.|n|cFF77BBFFCooldown|r: 20 sec.",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 20.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 20.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 20.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 20.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 20.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk2",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.3,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk2",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.35,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk2",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.4,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk2",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.45,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk2",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.5,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk3",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk3",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk3",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk3",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "bsk3",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "adur",
+  "level": 1,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "adur",
+  "level": 2,
+  "type": "unreal",
+  "value": 9.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "adur",
+  "level": 3,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "adur",
+  "level": 4,
+  "type": "unreal",
+  "value": 11.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "adur",
+  "level": 5,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "ahdu",
+  "level": 1,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "ahdu",
+  "level": 2,
+  "type": "unreal",
+  "value": 9.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "ahdu",
+  "level": 3,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "ahdu",
+  "level": 4,
+  "type": "unreal",
+  "value": 11.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "ahdu",
+  "level": 5,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "abuf",
+  "level": 1,
+  "type": "string",
+  "value": "B2F2",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "abuf",
+  "level": 2,
+  "type": "string",
+  "value": "B2F2",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "abuf",
+  "level": 3,
+  "type": "string",
+  "value": "B2F2",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "abuf",
+  "level": 4,
+  "type": "string",
+  "value": "B2F2",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F3",
+  "field": "abuf",
+  "level": 5,
+  "type": "string",
+  "value": "B2F2",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A2F4",
+  "base": "AEev",
+  "like": "A2D4"
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Soul Harvest"
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 5
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\PassiveButtons\\PASBTNVampiricAura.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 3
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "atp1",
+  "level": 1,
+  "type": "string",
+  "value": "Soul Harvest [|cffffcc00Level 1 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "An enemy that dies within 3 sec. of the Fallen's hit gives him a soul (at most |cffffcc003|r; all souls fade 20 sec. after the last one). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "atp1",
+  "level": 2,
+  "type": "string",
+  "value": "Soul Harvest [|cffffcc00Level 2 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "An enemy that dies within 3 sec. of the Fallen's hit gives him a soul (at most |cffffcc004|r; all souls fade 20 sec. after the last one). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "atp1",
+  "level": 3,
+  "type": "string",
+  "value": "Soul Harvest [|cffffcc00Level 3 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "An enemy that dies within 3 sec. of the Fallen's hit gives him a soul (at most |cffffcc005|r; all souls fade 20 sec. after the last one). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "atp1",
+  "level": 4,
+  "type": "string",
+  "value": "Soul Harvest [|cffffcc00Level 4 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "An enemy that dies within 3 sec. of the Fallen's hit gives him a soul (at most |cffffcc006|r; all souls fade 20 sec. after the last one). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "atp1",
+  "level": 5,
+  "type": "string",
+  "value": "Soul Harvest [|cffffcc00Level 5 of 5|r]",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A2F4",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "An enemy that dies within 3 sec. of the Fallen's hit gives him a soul (at most |cffffcc007|r; all souls fade 20 sec. after the last one). Dark Strike spends them.|n|cFF77BBFFPassive ability|r",
+  "data": 0
+ }
+]

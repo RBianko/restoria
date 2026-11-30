@@ -1,0 +1,42 @@
+local root = arg[1]
+function FourCC(s) return s end
+local registered, before, after, unitEvents = {}, {}, {}, 0
+Spells = {register = function(code, fn) registered[code] = fn end}
+Damage = {
+	PHYSICAL = "physical", ELEMENTAL = "elemental",
+	onBefore = function(fn) before[#before + 1] = fn end,
+	onAfter = function(fn) after[#after + 1] = fn end,
+}
+Events = {onUnit = function() unitEvents = unitEvents + 1 end}
+
+dofile(root .. "/src/heroes/skill_scaling.lua")
+
+local function check(condition, message)
+	if not condition then
+		error(message, 2)
+	end
+end
+local function near(a, b) return math.abs(a - b) < 1e-9 end
+
+-- Fallen: Wrath +30 % damage, Ward heal x 2, +15 % per soul to both; Blood Pact costs 15 % of life, never below 1.
+dofile(root .. "/src/heroes/spells/fallen.lua")
+local d, h = Fallen.strike(100, 40, true, 0)
+check(near(d, 130) and near(h, 40), "Wrath: damage x 1.3, plain heal")
+d, h = Fallen.strike(100, 40, false, 0)
+check(near(d, 100) and near(h, 80), "Ward: plain damage, heal x 2")
+d, h = Fallen.strike(100, 40, true, 2)
+check(near(d, 130 * 1.3) and near(h, 40 * 1.3), "two souls: +30 % to both")
+d, h = Fallen.strike(100, 40, false, 3)
+check(near(d, 145) and near(h, 80 * 1.45), "three souls in Ward")
+check(near(Fallen.pactLife(1000), 850) and near(Fallen.pactLife(1.1), 1), "Blood Pact: 15 % of current life, never below 1")
+check(Fallen.soulFrom({at = 10.0}, 13.0) and not Fallen.soulFrom({at = 10.0}, 14.0) and not Fallen.soulFrom(nil, 1.0), "a soul needs a hit within 3 s")
+check(near(Fallen.wrathBonus(1), 0.15) and near(Fallen.wrathBonus(2), 0.18) and near(Fallen.wardReduction(1), 0.12)
+	and near(Fallen.wardReduction(2), 0.15), "stance +15 / 18 % attack, -12 / 15 % taken")
+check(near(Fallen.lifesteal(1), 0.20) and near(Fallen.lifesteal(2), 0.25) and Fallen.maxSouls(1) == 3 and Fallen.maxSouls(2) == 4, "lifesteal and soul cap")
+local strike = SkillScaling.row("A2F1")
+check(strike.stat == "ATK" and near(strike.k[5], 0.95) and strike.second.kind == "heal" and strike.second.stat == "STR", "Dark Strike: ATK damage, STR heal")
+check(strike.second.flat[1] == 40 and strike.second.flat[2] == 45 and near(strike.second.k[2], 0.45), "Dark Strike heal 40 + 0.4 / 45 + 0.45 x STR")
+check(registered.A2F1 and registered.A2F3, "Fallen spells registered")
+check(#before == 1 and #after == 1 and unitEvents == 1, "Fallen: stance before, lifesteal and soul hits after, one death listener")
+
+print("TIER2_SKILLS_A_OK")

@@ -10563,6 +10563,7 @@ function CreateNeutralPassive()
 	u = CreateUnit(p, FourCC("ewsp"), -1878.1, -6605.5, 177.248)
 	u = CreateUnit(p, FourCC("ewsp"), -1458.0, -6738.2, 114.404)
 	u = CreateUnit(p, FourCC("h007"), -67.9, -1819.1, 156.406)
+	u = CreateUnit(p, FourCC("h2M5"), -445.0, 720.0, 270.000)
 	gg_unit_h02J_0161 = CreateUnit(p, FourCC("h02J"), 23680.3, 28378.5, 221.529)
 	SetUnitColor(gg_unit_h02J_0161, ConvertPlayerColor(0))
 	gg_unit_h009_0164 = CreateUnit(p, FourCC("h009"), 21441.7, -365.4, 258.397)
@@ -11761,6 +11762,8 @@ do
 			skills = {"A016", "A2P1", "A2P2", "A2P3"}, granted = {"A016", "A2P1"}},
 		{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h2M4", minLevel = 40,
 			skills = {"A2D1", "A2D2", "A2D3", "A2D4"}, inherits = {A2D1 = "A008"}, granted = {"A2D1", "A2D2"}},
+		{id = "fallen", tier = 2, from = {"H00A"}, to = "H000", mentor = "h2M5", minLevel = 40,
+			skills = {"A2F1", "A2F2", "A2F3", "A2F4"}, inherits = {A2F1 = "A009"}, granted = {"A2F1", "A2F2"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE
@@ -12798,6 +12801,8 @@ do
 		{code = "A2D3", tier = 2, kind = "damage", shape = "charge", stat = "ARMOR", damage = "physical", flat = 160, k = 3.5},
 		{code = "A2D4", tier = 2, kind = "damage", shape = "retribution", stat = "STR", flat = {15, 17, 19, 21, 23}, k = {0.10, 0.12, 0.14, 0.16, 0.18}},
 		{code = "A2P1", tier = 2, kind = "heal", shape = "sanctuary", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.20, 0.22, 0.24, 0.26, 0.28}},
+		{code = "A2F1", tier = 2, kind = "damage", shape = "darkstrike", stat = "ATK", damage = "physical", flat = {145, 165, 180, 195, 215}, k = 0.95,
+			second = {kind = "heal", stat = "STR", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
 	}
 
 	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
@@ -13931,6 +13936,161 @@ do
 	function Defender.init()
 		OnUnitDeindex(function()
 			lastProc[GetIndexedUnit()] = nil
+		end)
+	end
+end
+Fallen = {
+	WRATH_STRIKE = 0.30,
+	WARD_HEAL = 2.00,
+	PER_SOUL = 0.15,
+	HP_COST = 0.15,
+	SOUL_WINDOW = 3.00,
+	SOUL_LIFE = 20.00,
+}
+
+do
+	local STANCE = FourCC("A2F2")
+	local PACT = FourCC("A2F3")
+	local HARVEST = FourCC("A2F4")
+	local WRATH = FourCC("B2F1")
+	local PACT_BUFF = FourCC("B2F2")
+	local SOULS = "fallen_soul"
+	local STRIKE_EFFECT = "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
+	local SOUL_EFFECT = "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl"
+	local WRATH_ATTACK = {0.15, 0.18, 0.21, 0.24, 0.27}
+	local WARD_REDUCTION = {0.12, 0.15, 0.18, 0.21, 0.24}
+	local LIFESTEAL = {0.20, 0.25, 0.30, 0.35, 0.40}
+	local MAX_SOULS = {3, 4, 5, 6, 7}
+	local lastHit = {}
+
+	-- Returns the damage and the self-heal of one Dark Strike.
+	function Fallen.strike(damage, heal, wrath, souls)
+		local soul = 1.00 + Fallen.PER_SOUL * souls
+		if wrath then
+			return damage * (1.00 + Fallen.WRATH_STRIKE) * soul, heal * soul
+		end
+		return damage * soul, heal * Fallen.WARD_HEAL * soul
+	end
+
+	function Fallen.pactLife(life)
+		return math.max(1.00, life * (1.00 - Fallen.HP_COST))
+	end
+
+	function Fallen.soulFrom(hit, now)
+		return hit ~= nil and now - hit.at <= Fallen.SOUL_WINDOW
+	end
+
+	function Fallen.wrathBonus(level)
+		return WRATH_ATTACK[level]
+	end
+
+	function Fallen.wardReduction(level)
+		return WARD_REDUCTION[level]
+	end
+
+	function Fallen.lifesteal(level)
+		return LIFESTEAL[level]
+	end
+
+	function Fallen.maxSouls(level)
+		return MAX_SOULS[level]
+	end
+
+	function Fallen.inWrath(unit)
+		return GetUnitAbilityLevel(unit, WRATH) > 0
+	end
+
+	function Fallen.souls(unit)
+		return SkillMarks.stacks(unit, SOULS)
+	end
+
+	-- Ward is the stance whenever Wrath (the toggle buff) is off.
+	local function onBeforeDamage(event)
+		local source, target = event.source, event.target
+		if target ~= nil then
+			local level = GetUnitAbilityLevel(target, STANCE)
+			if level > 0 and not Fallen.inWrath(target) then
+				event.amount = event.amount * (1.00 - WARD_REDUCTION[level])
+			end
+		end
+		if event.isAttack and source ~= nil then
+			local level = GetUnitAbilityLevel(source, STANCE)
+			if level > 0 and Fallen.inWrath(source) then
+				event.amount = event.amount * (1.00 + WRATH_ATTACK[level])
+			end
+		end
+	end
+
+	local function onAfterDamage(event)
+		local source, target = event.source, event.target
+		if source == nil or target == nil or event.amount <= 0 then
+			return
+		end
+		if event.isAttack and GetUnitAbilityLevel(source, PACT_BUFF) > 0 then
+			local level = GetUnitAbilityLevel(source, PACT)
+			if level > 0 then
+				Heal.apply(source, source, event.amount * LIFESTEAL[level])
+			end
+		end
+		if GetUnitAbilityLevel(source, HARVEST) > 0 and IsUnitEnemy(target, GetOwningPlayer(source)) then
+			lastHit[target] = {fallen = source, at = Clock.now()}
+		end
+	end
+
+	local function showSoul(fallen, souls)
+		local tag = CreateTextTag()
+		SetTextTagText(tag, "+1 soul (" .. souls .. ")", 0.023)
+		SetTextTagPosUnit(tag, fallen, 40.00)
+		SetTextTagColor(tag, 170, 140, 255, 255)
+		SetTextTagVelocity(tag, 0.00, 0.03)
+		SetTextTagPermanent(tag, false)
+		SetTextTagLifespan(tag, 2.00)
+		SetTextTagFadepoint(tag, 1.00)
+	end
+
+	local function onDeath(dying)
+		local hit = lastHit[dying]
+		lastHit[dying] = nil
+		if not Fallen.soulFrom(hit, Clock.now()) then
+			return
+		end
+		local fallen = hit.fallen
+		local level = GetUnitAbilityLevel(fallen, HARVEST)
+		if level == 0 or not UnitAlive(fallen) then
+			return
+		end
+		local mark = SkillMarks.add(fallen, SOULS, {stacks = 1, max = MAX_SOULS[level], duration = Fallen.SOUL_LIFE})
+		DestroyEffect(AddSpecialEffectTarget(SOUL_EFFECT, fallen, "chest"))
+		showSoul(fallen, mark.stacks)
+	end
+
+	local function darkStrike(caster, target, level)
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+			return
+		end
+		local row = SkillScaling.row("A2F1")
+		local souls = SkillMarks.consume(caster, SOULS)
+		local damage, heal = Fallen.strike(SkillScaling.amount(caster, row, level), SkillScaling.amount(caster, row, level, "second"),
+			Fallen.inWrath(caster), souls)
+		DestroyEffect(AddSpecialEffectTarget(STRIKE_EFFECT, target, "chest"))
+		Damage.deal(caster, target, damage, Damage.PHYSICAL)
+		Heal.apply(caster, caster, heal)
+	end
+
+	-- The life price is not damage: nothing reacts to it and it never kills.
+	local function bloodPact(caster)
+		SetWidgetLife(caster, Fallen.pactLife(GetWidgetLife(caster)))
+	end
+
+	Spells.register("A2F1", darkStrike)
+	Spells.register("A2F3", bloodPact)
+	Damage.onBefore(onBeforeDamage)
+	Damage.onAfter(onAfterDamage)
+	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
+
+	function Fallen.init()
+		OnUnitDeindex(function()
+			lastHit[GetIndexedUnit()] = nil
 		end)
 	end
 end
@@ -18384,6 +18544,7 @@ do
 		"H001", "H004", "H002", "H00K", "H00D", "H00C", "H00B", "H00A",
 		"H00I", "H00L", "H00G", "H00E", "H00H", "H00F", "H00J", "H00N", "H00U", "H00V",
 		"H00M",
+		"H000",
 	}
 	local ITEM_TYPES = {
 		"I00B", "I007", "I00J", "I01L", "I02H", "I008", "I015", "I00K", "I027", "I02M",
@@ -21461,6 +21622,7 @@ function InitCustomTriggers()
 	SafeCall(Sorcerer.init)
 	SafeCall(Prophet.init)
 	SafeCall(Defender.init)
+	SafeCall(Fallen.init)
 	SafeCall(Craft.init)
 	InitTrig_Respmob_start()
 	InitTrig_Respmob_start_resp_pleer()

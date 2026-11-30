@@ -1,0 +1,64 @@
+[
+ {
+  "op": "set",
+  "obj": "H000",
+  "field": "upra",
+  "level": 0,
+  "type": "string",
+  "value": "STR"
+ },
+ {
+  "op": "set",
+  "obj": "H000",
+  "field": "ustr",
+  "level": 0,
+  "type": "int",
+  "value": 23
+ },
+ {
+  "op": "set",
+  "obj": "H000",
+  "field": "uagi",
+  "level": 0,
+  "type": "int",
+  "value": 14
+ },
+ {
+  "op": "set",
+  "obj": "H000",
+  "field": "uagp",
+  "level": 0,
+  "type": "unreal",
+  "value": 0.75
+ },
+ {
+  "op": "new",
+  "obj": "h2M5",
+  "base": "hfoo",
+  "like": "h2M4"
+ },
+ {
+  "op": "set",
+  "obj": "h2M5",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Mentor of the |cffffcc00Fallen|r"
+ },
+ {
+  "op": "set",
+  "obj": "h2M5",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "units\\undead\\Ghoul\\Ghoul.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "h2M5",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNGhoul.blp"
+ }
+]

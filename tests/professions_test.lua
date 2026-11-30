@@ -100,6 +100,7 @@ local TIER2 = {
 	{id = "sorcerer", from = "H00H", to = "H00U", mentor = "h2M2", skills = "A2S1,A2S2,A2S3,A2S4", granted = "A2S1,A2S2", upgrade = "A2S1<A01M"},
 	{id = "prophet", from = "H00E", to = "H00V", mentor = "h2M3", skills = "A016,A2P1,A2P2,A2P3", granted = "A016,A2P1", kept = "A016"},
 	{id = "defender", from = "H00A", to = "H00M", mentor = "h2M4", skills = "A2D1,A2D2,A2D3,A2D4", granted = "A2D1,A2D2", upgrade = "A2D1<A008"},
+	{id = "fallen", from = "H00A", to = "H000", mentor = "h2M5", skills = "A2F1,A2F2,A2F3,A2F4", granted = "A2F1,A2F2", upgrade = "A2F1<A009"},
 }
 assert(#list == 11 + #TIER2, "eleven tier-1 professions plus the live tier-2 rows")
 for i = 1, #TIER2 do
@@ -116,7 +117,11 @@ for i = 1, #TIER2 do
 	assert(p.id == w.id and p.tier == 2 and p.from[1] == w.from and p.code == w.to and p.mentor == w.mentor and p.minLevel == 40 and p.book == nil, "tier-2 row " .. w.id)
 	assert(table.concat(skills, ",") == w.skills and table.concat(granted, ",") == w.granted, w.id .. " skills and granted")
 	assert(table.concat(kept, ",") == (w.kept or "") and table.concat(upgrades, ",") == (w.upgrade or ""), w.id .. " kept/upgrade: " .. table.concat(kept, ",") .. " / " .. table.concat(upgrades, ","))
-	assert(Professions.nextOf(FourCC(w.from))[1] == p, w.id .. " is the next tier of " .. w.from)
+	local isNext = false
+	for _, n in ipairs(Professions.nextOf(FourCC(w.from))) do
+		isNext = isNext or n == p
+	end
+	assert(isNext, w.id .. " is a next tier of " .. w.from)
 end
 local berserk, shaman, warlock, enchantress = list[1], list[2], list[3], list[4]
 assert(berserk.id == "berserk" and warlock.code == "H00J" and enchantress.book == "I00Z", "rows in table order")
@@ -271,7 +276,7 @@ for heroCode, expected in pairs(savedOrder) do
 end
 assert(select(2, Professions.savedSkills(FourCC("H001"))) == true, "base skills are learned with points")
 assert(select(2, Professions.savedSkills(FourCC("H00J"))) == false, "profession skills are granted")
-assert(#Professions.savedSkills(FourCC("H000")) == 0, "a hero without a row saves no skills")
+assert(#Professions.savedSkills(FourCC("H00O")) == 0, "a hero without a row saves no skills")
 
 local function baseError(rows)
 	local ok, err = pcall(Professions.compileBaseSkills, rows, list)
