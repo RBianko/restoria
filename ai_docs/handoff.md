@@ -14,7 +14,8 @@ Phase 0 results (2026-11-30): passed, no fallback.
 - No-op save: the owner saved `restoria_we_phase0.w3x` (packaged by wc3-forge from HEAD `f640d6a`) in World Editor, then "Save As" `restoria_we_phase0_b.w3x` without edits: the two archives are byte-identical (same SHA-256, 4 003 335 bytes). A no-op save adds no noise.
 - Folder or archive: World Editor opens only archive files, not map folders. The cycle is a packed `.w3x` that a tool unpacks into `map/` wholesale.
 - Game without wc3-forge: `-loadfile` on a map folder (a directory named `*.w3x`, the boot autotest build) drops to the main menu, twice; the same build packed by wc3-forge passes boot 2/2. We need our own MPQ packer.
-- `tools/we_import/mpq_extract.py` needs `mpyq`, which is not installed here; the planned MPQ module (read and write, no third-party package) replaces it.
+- Done since: `tools/mpq.py` (pack, extract, list; no third-party package, replaces `we_import/mpq_extract.py`); `autotest.py prepare` packs the autotest build itself, test builds are `mpq.py pack map <out>`; boot autotest passes on our archive. wc3-forge is no longer needed to package anything. Open: does World Editor open an archive packed by `mpq.py` (`restoria_mpq_check.w3x` given to the owner)?
+- Phase 1 baseline: `restoria_we_phase0.w3x` is World Editor's save of `map/` at `f640d6a` (map data unchanged since), extract it with `mpq.py extract`.
 
 Phase 0, three cheap checks before anything is migrated (if one fails, stop and take the fallback below):
 1. A no-op World Editor save is stable. Package a fresh copy from HEAD, the owner opens it in World Editor and saves it (first save), then opens that file and "Save As" a second file without edits. Extract both with `tools/we_import/mpq_extract.py`: the data files must be byte-identical between the two saves; list whatever is not (it would be permanent noise).

@@ -26,11 +26,11 @@
 - Wrap each series of MCP edits in `history_begin_group` / `history_end_group`, then `map_save`.
 
 ## Test builds
-- Package with wc3-forge `map_save_as` into `~/Downloads/claude/restoria/<name>.w3x`, verify it by `map_extract_to_folder` into a scratch folder and `diff -rq` against `map/`, then `map_open` the `map/` folder again (save_as repoints the session to the .w3x).
+- Package with `python tools/mpq.py pack map ~/Downloads/claude/restoria/<name>.w3x` (skips `*.bak`), verify it by `python tools/mpq.py extract` into a scratch folder and `diff -rq` against `map/`.
 - After each finished task: build, commit.
 
 ## In-game autotests (Windows, game installed)
 - Tests live in `autotest/` (`harness.lua`, `tests/*.lua`, order in `autotest/build_order.txt`); they are appended only to the autotest build, never to `map/war3map.lua`.
-- Run: `python tools/autotest.py prepare`, then wc3-forge `map_open .autotest/map`, `map_save_as .autotest/restoria_autotest.w3x`, `map_open map/`, then `python -u tools/autotest.py run` (background; ~11 min for the full suite, game time runs at wall-clock speed). It launches the game, presses Space on the loading screen, keeps the game window focused (a single-player game pauses when it loses focus or is minimized, so tell the user not to touch the PC during the run), reads `CustomMapData/restoria_autotest.txt`, stops the game, prints game seconds per test with the 15 slowest; exit 0 = all passed and no Lua errors.
+- Run: `python tools/autotest.py prepare` (builds `.autotest/map` and packs it into `.autotest/restoria_autotest.w3x` with `tools/mpq.py`), then `python -u tools/autotest.py run` (background; ~11 min for the full suite, game time runs at wall-clock speed). It launches the game, presses Space on the loading screen, keeps the game window focused (a single-player game pauses when it loses focus or is minimized, so tell the user not to touch the PC during the run), reads `CustomMapData/restoria_autotest.txt`, stops the game, prints game seconds per test with the 15 slowest; exit 0 = all passed and no Lua errors.
 - Select tests at prepare time: `--fast` skips tests marked `{slow = true}` (none at the moment), `--only a,b` runs just those (`boot` and `pick_human` always run). Run only what a change touches while iterating; the full suite before a test build or merge.
 - Run them after gameplay changes; add a test for every in-game bug fixed; mark tests that wait minutes with `{slow = true}`. Never wait out a production timer: shorten it for the test's own boss (`BT_ShortTimers`, `BT_TimedRespawn`, `BT_AwaitLeashReset`, or `def.tuning`) and pin the production value with a data check (`boss_timer_data`). Use damage (not `SetWidgetLife`) to cross life-event thresholds.

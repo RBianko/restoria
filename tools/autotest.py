@@ -1,6 +1,6 @@
 """In-game autotests.
 
-prepare: build war3map.lua plus autotest/ modules into .autotest/map (a copy of map/), ready for wc3-forge map_save_as.
+prepare: build war3map.lua plus autotest/ modules into .autotest/map (a copy of map/) and pack it into .autotest/restoria_autotest.w3x.
          --bench builds the balance bench (autotest/bench_order.txt) instead of the tests.
 run:     launch Warcraft III on the packaged .w3x, wait for the result file the harness writes, stop the game, print results;
          BENCH rows also go to .autotest/bench_results.csv and .autotest/bench_<kind>.csv.
@@ -15,6 +15,7 @@ import sys
 import time
 from pathlib import Path
 
+import mpq
 import objedit
 from build import build, check_sources, luac_check, read_order
 from lint import find_problems
@@ -131,8 +132,9 @@ def prepare(args):
         shutil.rmtree(MAP_COPY)
     shutil.copytree(ROOT / "map", MAP_COPY)
     (MAP_COPY / "war3map.lua").write_text(text, encoding="utf-8", newline="\n")
-    print(f"prepared {MAP_COPY}")
-    print(f"next: wc3-forge map_open {MAP_COPY}, map_save_as {DEFAULT_W3X}, map_open {ROOT / 'map'}")
+    files = mpq.pack(MAP_COPY, DEFAULT_W3X)
+    print(f"prepared {MAP_COPY} and packed {len(files)} files into {DEFAULT_W3X}")
+    print("next: python -u tools/autotest.py run")
 
 
 def game_window(pid):

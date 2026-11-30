@@ -1,13 +1,19 @@
 # Tools
 
+## Map archives (`tools/mpq.py`)
+
+Reads and writes `.w3x` archives without wc3-forge or third-party packages (tests: `tests/mpq_test.py`).
+- `pack <folder> <out.w3x>`: every file under the folder except `*.bak` (`--exclude` adds patterns); MPQ v1, no 512-byte map header (as World Editor writes it), 4 KB sectors, zlib, sorted `(listfile)`, deterministic output. The game loads it (boot autotest, 2026-11-30); it does not load a map folder through `-loadfile` (drops to the menu).
+- `extract <archive> <folder>`: every file named in the `(listfile)`, including World Editor's encrypted one; prints how many used blocks the listfile does not name (World Editor's `(attributes)`).
+- `list <archive>`: names and sizes.
+
 ## Balance bench (`autotest/bench/`)
 
 In-game measurement of time to kill, time to die, heal output and boss fights, built only into the autotest build (never into `map/war3map.lua`).
 
 Run (Windows, game installed; same device rules as the autotests, ~7 min per run, do not touch the PC):
 1. `python tools/autotest.py prepare --bench --players N` (`--only bench_pads` or `--only bench_bosses` for one half). `--players` makes `Difficulty.players()` return N from map init on (hostile damage, creep HP on the pads, boss HP); without it the build plays as the 1 real user. `--boss-hp X` and `--hostile-damage Y` replace the Difficulty factors of that player count for a what-if run.
-2. wc3-forge `map_open .autotest/map`, `map_save_as .autotest/restoria_autotest.w3x`, `map_open map/`.
-3. `python -u tools/autotest.py run --timeout 2400`. Rows land in `.autotest/bench_results.csv` (all rows, kind first) and `.autotest/bench_<kind>.csv` with headers (`loadout`, `ttk`, `ttd`, `heal`, `boss`, `bossseries`, `bosscasts`, `skill`, `pad`).
+2. `python -u tools/autotest.py run --timeout 2400` (`prepare` already packed `.autotest/restoria_autotest.w3x`). Rows land in `.autotest/bench_results.csv` (all rows, kind first) and `.autotest/bench_<kind>.csv` with headers (`loadout`, `ttk`, `ttd`, `heal`, `boss`, `bossseries`, `bosscasts`, `skill`, `pad`).
 
 How it works:
 - `prepare --bench` appends `autotest/bench_order.txt` (harness + `bench/data.lua` + `bench/bench.lua`) and a generated `BenchSkills` table: order string and cast kind (`enemy`, `self`, `heal`, `buff`, `passive`) of every custom ability, from its base ability in `war3map.w3a` (`BENCH_ORDERS` in `tools/autotest.py`).
@@ -107,7 +113,7 @@ Layouts found by comparing the two versions (not from documentation):
 
 Procedure:
 1. Package a fresh copy from a clean `map/` (wc3-forge `map_save_as`), extract it as the baseline (`map_extract_to_folder`), `map_open map/` again. The owner edits and saves the copy. Do not change map data in `map/` meanwhile.
-2. `python tools/we_import/mpq_extract.py <copy.w3x> <after folder>` (needs `pip install mpyq`).
+2. `python tools/mpq.py extract <copy.w3x> <after folder>`.
 3. Report the real edits, baseline against the saved copy: `objects_diff.py <baseline> <after>` (merges the Skin files, resolves `TRIGSTR`; `REMOVED` rows are default pruning unless the owner reset a field), `units_diff.py`, `doodads_diff.py`, `regions_diff.py`, `terrain_diff.py` (each takes the two files).
 4. Apply only those edits to `map/` in its own formats: terrain with `terrain_down.py <after w3e> map/war3map.w3e <out>` (12 → 11, refuses more than 16 ground textures); pathing with `wpm_merge.py <ours> <theirs> <out> x0 x1 y0 y1` (cells inside the edited box only); object fields with `objedit set`; units and rects with the wc3-forge tools plus `src/generated/units.lua` / `regions.lua`.
 5. Build, plain tests, `objedit diffgit . HEAD`, and compare `map/war3mapUnits.doo` with the copy's through `units_diff.py` (only creation numbers of re-placed units may differ).
