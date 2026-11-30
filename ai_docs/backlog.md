@@ -60,6 +60,9 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     Fallen's head; the Rend blood art; that the Warden's attack on the hero panel reads about 36 at level 40.
   - Balance to watch in play: the Soul Warden lost about 20 STR at level 40 to keep the attack (HP and mana kept by
     `uhpm`/`umpm`, see `systems/heroes.md`); Wolf mode needs about +17 AGI over STR from items at level 40.
+- Flaky in the full suite (2026-11-30, after the revision 2 merges): `grif_bind_spares_tank` failed once with "no
+  rootbind warning" (483/484, no Lua errors); all twelve `grif_*` pass alone (14/14). Suspect state left by an earlier
+  test (order dependent); not investigated.
 - Tier-2 revision 2, healers (branch `tier2-rev2-healers`, 2026-11-30: Keeper, Prophet, Paladin), open:
   - Needs eyes on screen: the icons `BTNLocustSwarm.blp` (Insect Swarm), `BTNReplenishHealth.blp` (Holy Nova) and
     `BTNDivineIntervention.blp` (Divine Aegis) (a wrong path shows the green square); the Insect Swarm art (stock

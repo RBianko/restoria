@@ -32,6 +32,13 @@ Shield Slam `A2D5`). The other 13 rows get their ultimates from two follow-up ag
 `systems/heroes.md`). Object changes: `tools/objops/tier2_ult_core_<w3a|w3h|w3q|w3t|w3u>.json` (`objedit apply` now also
 takes `delete-object`). The lock was checked in game by orders and by a screen capture of the command card (dark, then bright).
 
+Tier-2 revision 2 (2026-11-30 evening, owner comments on the doc tab "Tier-2 скиллы — черновик"): every tier-2 row has a
+locked ultimate (Ultimate Tome `I2U1`, unlock upgrade `R2U0`), Books III/IV `I2B3`/`I2B4`, Fallen/Soul Warden/Keeper/Prophet/
+Defender kit changes (`design/tier2_skills.md` section 0, as built in 0.3-0.6). Cospar's Shockwave is scripted with a 2 s
+telegraph (`systems/bosses.md`). Merged into `main`; full in-game suite 483/484, no Lua errors (one order-dependent Grif
+flake, `backlog.md`). Test build `restoria_tier2_ults.w3x` packed for the owner's visual check; the "needs eyes on
+screen" items are in `backlog.md`.
+
 Also open from 2026-11-30:
 - Owner will move The Deadly Way: creeps, town, rects, teleport and respawn coordinates follow his placement; `gg_rct_DeadlyWay`, the town rects and `autotest/tests/deadly_way_world.lua` assume the island today. Grif already stands at (-15195, 2916); its fight has not been run in game there (arena needs a flat walkable radius of about 1100, leash 1500).
 - The mentor `h2M1` faces 1 degree in `war3mapUnits.doo` and 57.3 in `src/generated/units.lua`: a World Editor read quirk, not an owner edit; the generator (next step 2) will take the doo value.
