@@ -547,4 +547,36 @@ do
 		fact("BlzGetUnitArmor includes bonus armor", "base " .. base .. ", +rde1 item " .. withItem .. ", +AId5 ability " .. withAbility)
 		RemoveUnit(u)
 	end)
+
+	-- Weapon range setter on a one-weapon unit (n5C6, range 600): which index moves which reading, which one attacks use.
+	AT_Test("fact_weapon_range_setter", function()
+		local x, y = spot()
+		local function readings(u)
+			return string.format("%.0f/%.0f", BlzGetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_RANGE, 0), BlzGetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_RANGE, 1))
+		end
+		for _, index in ipairs({0, 1}) do
+			local u = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n5C6"), x, y, 0)
+			local log = "start " .. readings(u)
+			for _, v in ipairs({150, 600, 150, 600, 1000}) do
+				BlzSetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_RANGE, index, v)
+				log = log .. ", set " .. v .. " -> " .. readings(u)
+			end
+			fact("range setter index " .. index, log)
+			RemoveUnit(u)
+		end
+		for _, case in ipairs({{index = 0, range = 1000, at = 900}, {index = 1, range = 1000, at = 900}, {index = 0, range = 150, at = 400}, {index = 1, range = 150, at = 400}}) do
+			local a = CreateUnit(AGGRO, FourCC("n5C6"), x, y, 0)
+			SetUnitPropWindow(a, 0.00)
+			BlzSetUnitWeaponRealField(a, UNIT_WEAPON_RF_ATTACK_RANGE, case.index, case.range)
+			local t = CreateUnit(P, FourCC("hfoo"), x + case.at, y, 180)
+			PauseUnit(t, true)
+			BlzSetUnitMaxHP(t, 100000)
+			SetWidgetLife(t, 100000)
+			IssueTargetOrder(a, "attack", t)
+			AT_Wait(3.0)
+			fact("range index " .. case.index .. " set " .. case.range .. ", target at " .. case.at, "readings " .. readings(a) .. ", target hit " .. tostring(GetWidgetLife(t) < 100000))
+			RemoveUnit(a)
+			RemoveUnit(t)
+		end
+	end)
 end

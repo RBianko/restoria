@@ -160,9 +160,10 @@ do
 			local h = BT_Hero()
 			BT_ExtraHero("H001", GetUnitX(h) + 150, GetUnitY(h) + 150)
 			BT_ExtraHero("H001", GetUnitX(h) + 150, GetUnitY(h) - 150)
-			local since = #BT_Events
 			BT_DamageTo("grif", 0.90)
 			AT_Check(AT_WaitUntil(function() return def.fight ~= nil and def.fight.target ~= nil end, 3, 0.1), "Grif attacked nobody")
+			-- Grif turns before its first attack, so warnings from before that have no target yet.
+			local since = #BT_Events
 			AT_WaitUntil(function() return #BT_EventsSince(since, "grif", "bind_warn") >= 2 end, 4, 0.1)
 			local warns = BT_EventsSince(since, "grif", "bind_warn")
 			AT_Check(#warns >= 1, "no rootbind warning")

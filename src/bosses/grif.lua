@@ -17,7 +17,8 @@ do
 
 	BossFx.STYLES.green = {model = "Abilities\\Weapons\\ChimaeraAcidMissile\\ChimaeraAcidMissile.mdl", scale = 0.60, color = {90, 220, 60}}
 
-	local def = Boss.define{
+	local def = nil
+	def = Boss.define{
 		id = "grif",
 		type = "n5G0",
 		level = 55,
@@ -78,10 +79,11 @@ do
 		end,
 	}
 
-	-- The setter is off by one weapon index in some patches; the unit has one weapon, so both get the value.
+	-- Only the index-1 setter works, and it adds (value - object range) to the effective range read at index 0.
 	local function setRange(u, range)
-		BlzSetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_RANGE, 0, range)
-		BlzSetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_RANGE, 1, range)
+		local current = BlzGetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_RANGE, 0)
+		local base = BlzGetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_RANGE, 1)
+		BlzSetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_RANGE, 1, base + range - current)
 	end
 
 	local function setPathing(u, on)
