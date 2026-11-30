@@ -16,29 +16,110 @@ do
 
 	QuestKit.IDLE, QuestKit.ACTIVE, QuestKit.DONE, QuestKit.COMPLETED = 0, 1, 2, 3
 
+	local ROW_KEYS = {
+		id = true, plan = true, giver = true, name = true, tag = true, objective = true, icon = true, creep = true,
+		kill = true, count = true, visit = true, collect = true, perPlayer = true, repeatable = true,
+		level = true, minLevel = true, gold = true, exp = true, items = true, startText = true, endText = true, onComplete = true,
+	}
+	local COLLECT_KEYS = {item = true, count = true, from = true, chance = true}
+
 	local givers = {}
 	local giverById = {}
 	local quests = {}
 	local questById = {}
 
+	QuestKit.random = function()
+		return GetRandomReal(0.00, 100.00)
+	end
+
+	local function isCode(code)
+		return type(code) == "string" and code:match("^%w%w%w%w$") ~= nil
+	end
+
+	local function isChance(chance)
+		return type(chance) == "number" and chance > 0 and chance <= 100
+	end
+
 	function QuestKit.giver(def)
 		assert(type(def.id) == "string" and giverById[def.id] == nil, "QuestKit.giver: missing or duplicate id " .. tostring(def.id))
 		def.quests = {}
+		def.visits = {}
 		givers[#givers + 1] = def
 		giverById[def.id] = def
 		return def
 	end
 
+	local function compileCollect(c, name)
+		assert(type(c) == "table", name .. ": collect must be a table")
+		for key in pairs(c) do
+			assert(COLLECT_KEYS[key], name .. ": unknown collect field " .. tostring(key))
+		end
+		assert(isCode(c.item), name .. ": collect item " .. tostring(c.item) .. " is not a rawcode")
+		assert(math.type(c.count) == "integer" and c.count >= 1, name .. ": collect count must be a positive integer")
+		local from = nil
+		if c.from ~= nil then
+			assert(type(c.from) == "table" and #c.from > 0, name .. ": collect from must list unit types")
+			assert(isChance(c.chance), name .. ": collect chance must be above 0 and at most 100")
+			from = {}
+			for i = 1, #c.from do
+				assert(isCode(c.from[i]), name .. ": collect from " .. tostring(c.from[i]) .. " is not a rawcode")
+				from[FourCC(c.from[i])] = true
+			end
+		else
+			assert(c.chance == nil, name .. ": collect chance needs from")
+		end
+		return {code = c.item, typeId = FourCC(c.item), count = c.count, from = from, chance = c.chance}
+	end
+
+	local function compileItems(items, name)
+		assert(type(items) == "table" and #items > 0, name .. ": items must list {item, chance} entries")
+		local list, sum = {}, 0
+		for i = 1, #items do
+			local entry = items[i]
+			assert(type(entry) == "table" and isCode(entry[1]), name .. ": items entry " .. i .. " is not an item rawcode")
+			assert(isChance(entry[2]) and entry[3] == nil, name .. ": items entry " .. i .. " chance must be above 0 and at most 100")
+			sum = sum + entry[2]
+			list[i] = {code = entry[1], typeId = FourCC(entry[1]), chance = entry[2]}
+		end
+		assert(sum <= 100, name .. ": items chances add up to more than 100")
+		return list
+	end
+
 	function QuestKit.define(def)
 		assert(type(def.id) == "string" and questById[def.id] == nil, "QuestKit.define: missing or duplicate id " .. tostring(def.id))
-		local giver = giverById[def.giver]
-		assert(giver, "QuestKit.define " .. def.id .. ": unknown giver " .. tostring(def.giver))
-		assert(type(def.count) == "number" and type(def.kill) == "table", "QuestKit.define " .. def.id .. ": needs count and kill")
-		def.giverDef = giver
-		def.killIds = {}
-		for i = 1, #def.kill do
-			def.killIds[FourCC(def.kill[i])] = true
+		local name = "QuestKit.define " .. def.id
+		for key in pairs(def) do
+			assert(ROW_KEYS[key], name .. ": unknown field " .. tostring(key))
 		end
+		local giver = giverById[def.giver]
+		assert(giver, name .. ": unknown giver " .. tostring(def.giver))
+		local objectives = (def.kill ~= nil and 1 or 0) + (def.visit ~= nil and 1 or 0) + (def.collect ~= nil and 1 or 0)
+		assert(objectives == 1, name .. ": needs exactly one of kill, visit, collect")
+		assert(math.type(def.level) == "integer", name .. ": level must be an integer")
+		def.minLevel = def.minLevel or def.level - LEVEL_WINDOW
+		assert(math.type(def.minLevel) == "integer" and def.minLevel <= def.level, name .. ": minLevel must be an integer not above level")
+		def.killIds = {}
+		if def.kill ~= nil then
+			assert(type(def.count) == "number" and type(def.kill) == "table", name .. ": needs count and kill")
+			for i = 1, #def.kill do
+				def.killIds[FourCC(def.kill[i])] = true
+			end
+		else
+			assert(def.count == nil, name .. ": count belongs to kill quests")
+		end
+		if def.visit ~= nil then
+			local target = giverById[def.visit]
+			assert(target and target ~= giver, name .. ": visit must name another giver, not " .. tostring(def.visit))
+			assert(not def.perPlayer, name .. ": perPlayer does not apply to visit")
+			target.visits[#target.visits + 1] = def
+		end
+		if def.collect ~= nil then
+			def.collectRow = compileCollect(def.collect, name)
+		end
+		if def.items ~= nil then
+			def.rewardItems = compileItems(def.items, name)
+		end
+		def.giverDef = giver
 		def.state = QuestKit.IDLE
 		def.kills = 0
 		def.total = 0
@@ -48,17 +129,49 @@ do
 		return def
 	end
 
+	-- One random number over the summed chances: at most one item, exactly the listed chance each.
+	function QuestKit.rollItem(list, random)
+		if list == nil then
+			return nil
+		end
+		local r, upTo = random(), 0
+		for i = 1, #list do
+			upTo = upTo + list[i].chance
+			if r <= upTo then
+				return list[i]
+			end
+		end
+		return nil
+	end
+
+	-- Charges are taken in slot order; an item with 0 charges counts as one.
+	function QuestKit.takePlan(slots, typeId, count)
+		local held, plan = 0, {}
+		for i = 1, #slots do
+			local entry = slots[i]
+			if entry.typeId == typeId then
+				local units = math.max(entry.charges, 1)
+				local take = math.min(units, count - held)
+				if take > 0 then
+					plan[#plan + 1] = {slot = entry, take = take, remove = take == units}
+				end
+				held = held + units
+			end
+		end
+		return held >= count and plan or nil, held
+	end
+
 	local function title(q)
 		return q.name .. " [" .. q.tag .. "]"
 	end
 
 	local function inWindow(q, hero)
 		local level = GetHeroLevel(hero)
-		return level >= q.level - LEVEL_WINDOW and level <= q.level
+		return level >= q.minLevel and level <= q.level
 	end
 
 	local function levelLine(q)
-		return "(Level |cffffcc00" .. (q.level - LEVEL_WINDOW) .. "-" .. q.level .. "|r) " .. title(q)
+		return "(Level |cffffcc00" .. q.minLevel .. "-" .. q.level .. "|r) " .. title(q)
 	end
 
 	local function refreshMark(giver)
@@ -73,6 +186,9 @@ do
 			available = available or state == QuestKit.IDLE
 			active = active or state == QuestKit.ACTIVE
 		end
+		for i = 1, #giver.visits do
+			ready = ready or giver.visits[i].state == QuestKit.ACTIVE
+		end
 		local model = (ready and MARK_READY) or (available and MARK_AVAILABLE) or (active and MARK_ACTIVE) or nil
 		if model and giver.unit then
 			giver.mark = AddSpecialEffectTarget(model, giver.unit, "overhead")
@@ -80,10 +196,15 @@ do
 		giver.markModel = model
 	end
 
+	local function goal(q)
+		local base = (q.visit and 1) or (q.collectRow and q.collectRow.count) or q.count
+		return base + (q.perPlayer and udg_PlayersCount or 0)
+	end
+
 	local function start(q, hero)
 		q.state = QuestKit.ACTIVE
 		q.kills = 0
-		q.total = q.count + (q.perPlayer and udg_PlayersCount or 0)
+		q.total = goal(q)
 		if q.handle then
 			DestroyQuest(q.handle)
 		end
@@ -119,6 +240,10 @@ do
 				end
 			end
 		end
+		local won = QuestKit.rollItem(q.rewardItems, QuestKit.random)
+		if won then
+			Items.bind(CreateItem(won.typeId, GetUnitX(hero), GetUnitY(hero)), GetOwningPlayer(hero))
+		end
 		if q.repeatable then
 			q.state = QuestKit.IDLE
 			q.kills = 0
@@ -130,39 +255,102 @@ do
 		end
 	end
 
-	-- One action per approach: turn in everything that is done, otherwise start the first open quest.
+	local function addSlots(slots, unit)
+		if unit == nil then
+			return
+		end
+		for slot = 0, bj_MAX_INVENTORY - 1 do
+			local item = UnitItemInSlot(unit, slot)
+			if item ~= nil then
+				slots[#slots + 1] = {typeId = GetItemTypeId(item), charges = GetItemCharges(item), item = item}
+			end
+		end
+	end
+
+	-- The turning-in hero's slots, then its pet's open bag (as Craft counts them).
+	local function handIn(q, hero)
+		local owner = GetOwningPlayer(hero)
+		local slots = {}
+		addSlots(slots, hero)
+		addSlots(slots, udg_Pet[GetConvertedPlayerId(owner)])
+		local plan, held = QuestKit.takePlan(slots, q.collectRow.typeId, q.total)
+		if plan == nil then
+			DisplayTextToAllies(owner, "|cffffcc00You have|r " .. held .. "/" .. q.total .. " " .. q.creep)
+			return false
+		end
+		for i = 1, #plan do
+			local step = plan[i]
+			if step.remove then
+				RemoveItem(step.slot.item)
+			else
+				SetItemCharges(step.slot.item, GetItemCharges(step.slot.item) - step.take)
+			end
+		end
+		q.kills = q.total
+		return true
+	end
+
+	-- One-shot rows before repeatables, so a repeatable never blocks a chain; the first one in the hero's window starts.
+	local function nextQuest(giver, hero)
+		local first = nil
+		for pass = 1, 2 do
+			for i = 1, #giver.quests do
+				local q = giver.quests[i]
+				if q.state == QuestKit.IDLE and (q.repeatable == true) == (pass == 2) then
+					first = first or q
+					if inWindow(q, hero) then
+						return q
+					end
+				end
+			end
+		end
+		return nil, first
+	end
+
+	-- One action per approach: turn in everything that is done, otherwise start the next open quest.
 	function QuestKit.approach(giverId, hero)
 		local giver = giverById[giverId]
+		local touched = {giver}
 		local turnedIn = false
+		for i = 1, #giver.visits do
+			local q = giver.visits[i]
+			if q.state == QuestKit.ACTIVE then
+				q.kills = q.total
+				reward(q, hero)
+				turnedIn = true
+				touched[#touched + 1] = q.giverDef
+			end
+		end
 		for i = 1, #giver.quests do
 			local q = giver.quests[i]
-			if q.state == QuestKit.DONE then
+			if q.state == QuestKit.DONE or (q.state == QuestKit.ACTIVE and q.collectRow and handIn(q, hero)) then
 				reward(q, hero)
 				turnedIn = true
 			end
 		end
 		if not turnedIn then
-			for i = 1, #giver.quests do
-				local q = giver.quests[i]
-				if q.state == QuestKit.IDLE then
-					if inWindow(q, hero) then
-						start(q, hero)
-					else
-						local force = QuestPlayerForce(GetOwningPlayer(hero))
-						QuestMessageBJ(force, bj_QUESTMESSAGE_DISCOVERED, levelLine(q))
-						DisplayTextToForce(force, LEVEL_WRONG)
-					end
-					break
-				end
+			local q, outside = nextQuest(giver, hero)
+			if q then
+				start(q, hero)
+			elseif outside then
+				local force = QuestPlayerForce(GetOwningPlayer(hero))
+				QuestMessageBJ(force, bj_QUESTMESSAGE_DISCOVERED, levelLine(outside))
+				DisplayTextToForce(force, LEVEL_WRONG)
 			end
 		end
-		refreshMark(giver)
+		for i = 1, #touched do
+			refreshMark(touched[i])
+		end
 	end
 
 	function QuestKit.onDeath(dying, killer)
 		local typeId = GetUnitTypeId(dying)
 		for i = 1, #quests do
 			local q = quests[i]
+			local c = q.collectRow
+			if q.state == QuestKit.ACTIVE and c and c.from and c.from[typeId] and not IsUnitHidden(dying) and QuestKit.random() <= c.chance then
+				CreateItem(c.typeId, GetUnitX(dying), GetUnitY(dying))
+			end
 			if q.state == QuestKit.ACTIVE and q.killIds[typeId] and q.kills < q.total then
 				q.kills = q.kills + 1
 				local owner = killer and GetOwningPlayer(killer)
@@ -213,7 +401,38 @@ do
 		return best
 	end
 
+	function QuestKit.unknownItems(probe)
+		local unknown, checked = {}, {}
+		local function check(entry)
+			if not checked[entry.code] then
+				checked[entry.code] = true
+				if not probe(entry.typeId) then
+					unknown[#unknown + 1] = entry.code
+				end
+			end
+		end
+		for i = 1, #quests do
+			local q = quests[i]
+			if q.collectRow then
+				check(q.collectRow)
+			end
+			for j = 1, #(q.rewardItems or {}) do
+				check(q.rewardItems[j])
+			end
+		end
+		return unknown
+	end
+
 	function QuestKit.init()
+		local unknown = QuestKit.unknownItems(function(typeId)
+			local item = CreateItem(typeId, 0, 0)
+			if item == nil then
+				return false
+			end
+			RemoveItem(item)
+			return true
+		end)
+		assert(#unknown == 0, "QuestKit: unknown item types " .. table.concat(unknown, ", "))
 		for i = 1, #givers do
 			local giver = givers[i]
 			giver.unit = findGiver(giver)

@@ -5,6 +5,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Open
 Every bug from the first pass is fixed (see below). The "Suspicious code" sections of `systems/*.md` were written before these fixes and also list minor leaks (locations, effects, groups) and smells that are still open; check them against the code before acting.
 
+- Branch `location-core` (2026-11-30: QuestKit `visit`/`collect`/`minLevel`/`items`, bounty bracket 41-60, `CreepRespawn.handOff`/`helper`, `GrifRules`) is plain-tested only, unverified in game; first in-game run: `--only creep_respawn_slot_handoff,frozen_valley_quest_askara,frozen_valley_quest_ghosts,frozen_valley_quest_balar_ends_alpha,frozen_valley_creeps,drops_creep_rows`.
 - Difficulty (2026-11-29): ~~player-count difficulty by global auras A04F/A04V on a Neutral Aggressive dummy (attacks of hostile units only; attack speed too)~~ replaced by the `Difficulty` module (`systems/quests_and_world.md`). Open: A04F/A04V and their buffs B01F/B01G are unused object data (delete with `objedit delete-object` when convenient); creep HP scaling covers only the creep respawn set, so scripted spawns outside it (quest and event units) stay at their object HP.
 - Professions (2026-11-29, tier-1 wiring):
   - ~~Bard is not wired~~ (wired 2026-11-29 with stock Wind Walk `AOwk` as its third skill). ~~`AOwk` has 3 levels~~ (replaced in place by the 5-level copy `A05T`; Bard was never released with `AOwk`, so no save-version bump).

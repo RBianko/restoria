@@ -1,3 +1,44 @@
+ExpGold = {}
+
+do
+	-- Bounty gold of a creep of level L in (previous upTo, upTo]: rand(low, high) + L / divisor; none above the last bracket.
+	ExpGold.BOUNTY = {
+		{upTo = 10, low = 1.00, high = 2.00, divisor = 2.00},
+		{upTo = 20, low = 4.00, high = 5.00, divisor = 1.80},
+		{upTo = 30, low = 7.00, high = 9.00, divisor = 1.60},
+		{upTo = 40, low = 12.00, high = 15.00, divisor = 1.40},
+		{upTo = 60, low = 16.00, high = 20.00, divisor = 1.30},
+	}
+
+	-- Neutral Aggressive types that give no XP and no gold: wisps, boss adds, chests, creep chain helpers.
+	local excluded = {}
+
+	function ExpGold.exclude(code)
+		excluded[FourCC(code)] = true
+	end
+
+	function ExpGold.excluded(typeId)
+		return excluded[typeId] == true
+	end
+
+	for _, code in ipairs({"n00X", "n011", "n012", "n013", "n014", "n015", "e002", "h024", "h027", "h028", "h026", "h025", "uplg", "n00L"}) do
+		ExpGold.exclude(code)
+	end
+
+	function ExpGold.bounty(level, random)
+		if level <= 0 then
+			return 0.00
+		end
+		for i = 1, #ExpGold.BOUNTY do
+			local b = ExpGold.BOUNTY[i]
+			if level <= b.upTo then
+				return random(b.low, b.high) + level / b.divisor
+			end
+		end
+		return 0.00
+	end
+end
+
 -- Trigger: Exp Init
 function Trig_Exp_InitActions()
 	-- The rate of experience gain can depend on the number of players in the game
@@ -23,7 +64,7 @@ end
 
 -- Trigger: Exp onDie Lisener
 function Trig_Exp_onDie_LisenerConditions()
-	return (((((((((((((((IsUnitType(GetDyingUnit(), UNIT_TYPE_HERO) == false) and (GetOwningPlayer(GetDyingUnit()) == Player(PLAYER_NEUTRAL_AGGRESSIVE))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n00X"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n011"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n012"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n013"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n014"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n015"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("e002"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h024"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h027"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h028"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h026"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("h025"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("uplg"))) and (GetUnitTypeId(GetDyingUnit()) ~= FourCC("n00L"))
+	return IsUnitType(GetDyingUnit(), UNIT_TYPE_HERO) == false and GetOwningPlayer(GetDyingUnit()) == Player(PLAYER_NEUTRAL_AGGRESSIVE) and not ExpGold.excluded(GetUnitTypeId(GetDyingUnit()))
 end
 
 function Trig_Exp_onDie_LisenerFunc021002003()
@@ -80,24 +121,7 @@ function Trig_Exp_onDie_LisenerActions()
 	udg_TempUnit1 = GetDyingUnit()
 	udg_TempPoint[2] = GetUnitLoc(udg_TempUnit1)
 	-- Setting the gold gained by the kill.
-	if (GetUnitLevel(udg_TempUnit1) > 0) and (GetUnitLevel(udg_TempUnit1) <= 10) then
-		udg_Bounty = GetRandomReal(1.00, 2.00) + (I2R(GetUnitLevel(udg_TempUnit1)) / 2.00)
-	else
-		if (GetUnitLevel(udg_TempUnit1) > 10) and (GetUnitLevel(udg_TempUnit1) <= 20) then
-			udg_Bounty = GetRandomReal(4.00, 5.00) + (I2R(GetUnitLevel(udg_TempUnit1)) / 1.80)
-		else
-			if (GetUnitLevel(udg_TempUnit1) > 20) and (GetUnitLevel(udg_TempUnit1) <= 30) then
-				udg_Bounty = GetRandomReal(7.00, 9.00) + (I2R(GetUnitLevel(udg_TempUnit1)) / 1.60)
-			else
-				if (GetUnitLevel(udg_TempUnit1) > 30) and (GetUnitLevel(udg_TempUnit1) <= 40) then
-					udg_Bounty = GetRandomReal(12.00, 15.00) + (I2R(GetUnitLevel(udg_TempUnit1)) / 1.40)
-				else
-					udg_Bounty = 0.00
-					-- Aaaaand until you want
-				end
-			end
-		end
-	end
+	udg_Bounty = ExpGold.bounty(GetUnitLevel(udg_TempUnit1), GetRandomReal)
 	udg_BountyExpGroup = YDWEGetUnitsInRangeOfLocMatchingNull(900.00, udg_TempPoint[2], Condition(Trig_Exp_onDie_LisenerFunc021002003))
 	-- Setting the exp gained by the kill.
 	udg_ExpPoint = GetRandomInt(R2I(GetUnitLevel(udg_TempUnit1) / 2), GetUnitLevel(udg_TempUnit1)) + ((R2I((R2I(GetUnitStateSwap(UNIT_STATE_MAX_LIFE, udg_TempUnit1)) + R2I(GetUnitStateSwap(UNIT_STATE_MAX_MANA, udg_TempUnit1))) / 15)) + (GetUnitLevel(udg_TempUnit1) * 2))

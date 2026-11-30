@@ -1,5 +1,59 @@
 -- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
 CreepRespawnSlot = {}
+CreepRespawn = {}
+
+do
+	local noSlot = {}
+
+	function CreepRespawn.exclude(code)
+		noSlot[FourCC(code)] = true
+	end
+
+	function CreepRespawn.excluded(typeId)
+		return noSlot[typeId] == true
+	end
+
+	-- Bosses, boss adds and chests never get a slot of their own.
+	for _, code in ipairs({"n004", "n00G", "n00E", "n008", "n00I", "n00N", "n00Y", "n00W", "n00X", "e002", "n010", "n00Z", "n011", "n012", "n013", "n014", "n015", "n000", "ndqp", "nsw3", "nfov"}) do
+		CreepRespawn.exclude(code)
+	end
+
+	-- A creep chain helper (spawned by a creep's death, e.g. a bone pile): no slot of its own, no XP, no gold, no drop row.
+	function CreepRespawn.helper(code)
+		CreepRespawn.exclude(code)
+		ExpGold.exclude(code)
+		for i = 1, #((Drops and Drops.creeps) or {}) do
+			assert(Drops.creeps[i].unit ~= code, "CreepRespawn.helper: " .. code .. " has a Drops row")
+		end
+	end
+
+	function CreepRespawn.slotOf(unit)
+		return CreepRespawnSlot[unit]
+	end
+
+	function CreepRespawn.died(unit, now)
+		local slot = CreepRespawnSlot[unit]
+		if slot ~= nil then
+			udg_Respmob_baza_timer_life[slot] = now + udg_Respmob_baza_timelife[slot]
+		end
+		return slot
+	end
+
+	-- The slot follows a scripted chain (creep -> helper -> risen unit); its timer runs only once the last link is dead.
+	function CreepRespawn.handOff(from, to)
+		local slot = CreepRespawnSlot[from]
+		if slot == nil or to == nil or CreepRespawnSlot[to] ~= nil then
+			return nil
+		end
+		CreepRespawnSlot[from] = nil
+		CreepRespawnSlot[to] = slot
+		udg_Respmob_baza_unit[slot] = to
+		udg_Respmob_baza_timer_life[slot] = 0.00
+		Difficulty.removeCreep(from)
+		Difficulty.addCreep(to)
+		return slot
+	end
+end
 
 -- Trigger: Respmob start
 function Trig_Respmob_startActions()
@@ -70,7 +124,7 @@ end
 -- Выберается каждый юнит из юнитов игроков, юниты которых способны на возрождение.
 -- Если юнит не является владельцем способности, не позволяющей ему возрождаться - создаётся новый тип возрождаемого юнита а целочисленное значение выбранного юнита принимает роль индексации на его ячейку в системе.
 function Trig_Respmob_avtostartFunc002Func001A()
-	if ((((((((((((((((GetUnitTypeId(GetEnumUnit()) ~= FourCC("n004")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00G"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00E"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n008"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00I"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00N"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Y"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00W"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00X"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("e002"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n010"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n00Z"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n011"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n012"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n013"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n014"))) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n015")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("n000")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("ndqp")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("nsw3")) and (GetUnitTypeId(GetEnumUnit()) ~= FourCC("nfov")) then
+	if not CreepRespawn.excluded(GetUnitTypeId(GetEnumUnit())) then
 		udg_Respmob_avto_unit_int = udg_Respmob_avto_unit_int + 1
 		CreepRespawnSlot[GetEnumUnit()] = udg_Respmob_avto_unit_int
 		udg_Respmob_baza_angle[udg_Respmob_avto_unit_int] = GetUnitFacing(GetEnumUnit())
@@ -143,8 +197,7 @@ function Trig_Respmob_deadConditions()
 end
 
 function Trig_Respmob_deadActions()
-	local slot = CreepRespawnSlot[GetDyingUnit()]
-	udg_Respmob_baza_timer_life[slot] = udg_Respmob_gametime + udg_Respmob_baza_timelife[slot]
+	CreepRespawn.died(GetDyingUnit(), udg_Respmob_gametime)
 end
 
 function InitTrig_Respmob_dead()

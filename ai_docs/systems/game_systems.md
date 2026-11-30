@@ -196,8 +196,8 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 ## Experience and gold (`exp_gold.lua`)
 
 - Exp Init: `udg_PlayerNumber` = user slots 1..7 playing; `udg_ExpGain = 0.93 + 0.07 × players`; announces rate.
-- Exp onDie Lisener: neutral-hostile non-hero deaths, excluding wisps/boss adds/chests (`n00X n011..n015 e002 h024..h028 uplg n00L`).
-  Bounty by creep level: 1-10 `rand(1,2)+L/2`, 11-20 `rand(4,5)+L/1.8`, 21-30 `rand(7,9)+L/1.6`, 31-40 `rand(12,15)+L/1.4`, else 0.
+- Exp onDie Lisener: neutral-hostile non-hero deaths whose type is not `ExpGold.excluded` (wisps/boss adds/chests `n00X n011..n015 e002 h024..h028 uplg n00L`, plus `ExpGold.exclude(code)` / `CreepRespawn.helper(code)` types).
+  Bounty by creep level, rows of `ExpGold.BOUNTY` read by the pure `ExpGold.bounty(level, random)`: 1-10 `rand(1,2)+L/2`, 11-20 `rand(4,5)+L/1.8`, 21-30 `rand(7,9)+L/1.6`, 31-40 `rand(12,15)+L/1.4`, 41-60 `rand(16,20)+L/1.3` (2026-11-30, `design/location_45.md`), else 0. Test: `tests/exp_gold_test.lua` (every bracket edge).
   Exp = `rand(L/2, L) + (maxHP+maxMP)/15 + 2L`, × `udg_ExpGain`. Every enemy-of-creep living non-illusion hero within 900
   gets full bounty gold and exp (not split), except pets `U002`. Level gap penalty 0/±1/±2/±3/±4/±5 = ×1/.95/.90/.85/.80/.75, more → 0.
   Floating `+N Gold`/`+N Exp` shown only to the owner (local text tags).
@@ -255,9 +255,12 @@ defining an item twice or an unknown stat errors at load.
 
 - Respmob start: `udg_Respmob_time=25`, `+0.10 s/level`, check period `udg_Respmob_chastota=5`; resp player list = Neutral Hostile;
   "watching" players = all user-controlled; `udg_Respmob_dont_spell='ANcl'` (never checked).
-- avtostart: each preplaced Neutral Hostile unit except bosses/adds (`n004 n00G n00E n008 n00I n00N n00Y n00W n00X e002 n010 n00Z n011..n015`)
-  gets **`SetUnitUserData(u, slot)`** and arrays `udg_Respmob_baza_{angle,location,pleer,timelife,timer_life,type,unit}[slot]`.
-- dead: `GetUnitUserData(dying) > 0` → `timer_life[ud] = gametime + timelife[ud]`.
+- avtostart: each preplaced Neutral Hostile unit whose type is not `CreepRespawn.excluded` (bosses, adds, chests: `n004 n00G n00E n008 n00I n00N n00Y n00W n00X e002 n010 n00Z n011..n015 n000 ndqp nsw3 nfov`, plus chain helpers)
+  gets a slot in `CreepRespawnSlot[u]` and arrays `udg_Respmob_baza_{angle,location,pleer,timelife,timer_life,type,unit}[slot]`.
+- dead: `CreepRespawn.died(unit, gametime)`: a unit holding a slot → `timer_life[slot] = gametime + timelife[slot]`.
+- Chain hand-off (2026-11-30, for scripted creep chains such as creep → bone pile → risen creep): `CreepRespawn.handOff(from, to)` moves the slot from `from` (dead or alive) to `to`, points `udg_Respmob_baza_unit[slot]` at `to`, sets the slot timer to 0 (cancels a timer the death of `from` already started) and moves the `Difficulty` creep registration. So the timer starts only when the last link dies, and the respawn removes that link and creates the slot's original type once. Returns the slot, or nil when `from` has no slot, `to` is nil or `to` already holds a slot. `CreepRespawn.slotOf(unit)`.
+- Helper types: `CreepRespawn.helper(code)` = no slot of its own (`CreepRespawn.exclude`), no XP and no gold (`ExpGold.exclude`), and an error if the type has a `Drops` creep row. Kill-quest credit is by exact type (QuestKit and the legacy Quest onKill), so a helper never counts as the creep it came from; a quest row that lists the helper type on purpose still counts it. Call it from an init function (not at file root of a module loaded before `creep_respawn.lua`).
+- Tests: `tests/creep_respawn_test.lua` (chain bookkeeping on stubs), autotest `creep_respawn_slot_handoff` (stock `nsog`/`nsoc` stand in for the pile and the risen unit on a preplaced `n019` slot; unverified in game).
 - gametime (every 5 s): `udg_Respmob_gametime += 5`; runs units life unless running. units life: for each due slot, if the spawn
   point is not visible to any user player → Respmob life (remove corpse, create same type/owner/facing, set user data). `TriggerSleepAction(0.10)` per due slot.
 - Resb RB Lisener: boss death → new 240 s timer in `udg_RB_Resp_Timer[1..3]` (consumed by the boss Resp triggers, documented elsewhere).

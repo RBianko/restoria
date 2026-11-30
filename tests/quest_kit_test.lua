@@ -120,4 +120,151 @@ assert(said("range, no reward"), "out-of-window message")
 
 QuestKit.approach("g", hero)
 assert(boss.state == QuestKit.COMPLETED and bossCompleted == 1, "one-shot quest not restarted")
+
+local function rejects(row, pattern)
+	local okDefine, message = pcall(QuestKit.define, row)
+	assert(not okDefine and tostring(message):find(pattern, 1, true), "rejected (" .. pattern .. "): " .. tostring(message))
+end
+local function base(fields)
+	local row = {giver = "g", name = "X", tag = "T", objective = "", icon = "", creep = "", level = 55, gold = 0, exp = 0, startText = "", endText = ""}
+	for k, v in pairs(fields) do
+		row[k] = v
+	end
+	return row
+end
+QuestKit.giver{id = "a", type = "nwzd", x = 0, y = 0}
+QuestKit.giver{id = "b", type = "hcth", x = 0, y = 0}
+rejects(base{id = "e1", kill = {"n001"}, count = 1, mystery = 1}, "unknown field mystery")
+rejects(base{id = "e2", kill = {"n001"}, count = 1, visit = "a"}, "exactly one of kill, visit, collect")
+rejects(base{id = "e3", objective = "none"}, "exactly one of kill, visit, collect")
+rejects(base{id = "e4", visit = "g"}, "visit must name another giver")
+rejects(base{id = "e5", visit = "nope"}, "visit must name another giver")
+rejects(base{id = "e6", visit = "a", count = 2}, "count belongs to kill quests")
+rejects(base{id = "e7", kill = {"n001"}, count = 1, minLevel = 56}, "minLevel must be an integer not above level")
+rejects(base{id = "e8", kill = {"n001"}, count = 1, items = {{"I0XX", 0}}}, "chance must be above 0")
+rejects(base{id = "e9", kill = {"n001"}, count = 1, items = {{"I01", 10}}}, "is not an item rawcode")
+rejects(base{id = "e10", kill = {"n001"}, count = 1, items = {{"I001", 60}, {"I002", 50}}}, "add up to more than 100")
+rejects(base{id = "e11", collect = {item = "I0SV", count = 0}}, "collect count must be a positive integer")
+rejects(base{id = "e12", collect = {item = "I0SV", count = 2, from = {"n001"}}}, "collect chance must be above 0")
+rejects(base{id = "e13", collect = {item = "I0SV", count = 2, chance = 35}}, "collect chance needs from")
+rejects(base{id = "e14", collect = {item = "I0SV", count = 2, amount = 1}}, "unknown collect field amount")
+rejects(base{id = "e15", collect = {item = "I0SV", count = 2, from = {}}, chance = 10}, "unknown field chance")
+rejects(base{id = "e16", visit = "b", perPlayer = true}, "perPlayer does not apply to visit")
+
+udg_Pet = {}
+bj_MAX_INVENTORY = 6
+function GetConvertedPlayerId(p) return p.id + 1 end
+function GetUnitX(u) return u.x or 0 end
+function GetUnitY(u) return u.y or 0 end
+function IsUnitHidden(u) return u.hidden == true end
+function UnitItemInSlot(u, slot) return u.slots and u.slots[slot + 1] end
+function GetItemTypeId(it) return FourCC(it.code) end
+function GetItemCharges(it) return it.charges end
+function SetItemCharges(it, n) it.charges = n end
+local function slotOf(it)
+	for _, u in ipairs({udg_HeroPlayer[1], udg_Pet[1]}) do
+		for s = 1, 6 do
+			if u.slots[s] == it then
+				return u, s
+			end
+		end
+	end
+end
+function RemoveItem(it)
+	local u, s = slotOf(it)
+	if u then
+		u.slots[s] = nil
+	end
+	it.removed = true
+end
+local created = {}
+function CreateItem(typeId, x, y)
+	local it = {code = string.pack(">I4", typeId), x = x, y = y}
+	created[#created + 1] = it
+	return it
+end
+local bound = {}
+Items = {bind = function(it, p) bound[it] = p end}
+local rolls = {}
+QuestKit.random = function() return table.remove(rolls, 1) end
+
+local road = QuestKit.define(base{id = "road", giver = "a", visit = "b", minLevel = 45, gold = 600, exp = 4000})
+local sap = QuestKit.define(base{id = "sap", giver = "b", collect = {item = "I0SV", count = 3, from = {"n0G1", "n0G2"}, chance = 35},
+	gold = 100, exp = 10, items = {{"I0A1", 10}, {"I0A2", 10}, {"I0A3", 10}}})
+local farm = QuestKit.define(base{id = "farm", giver = "b", repeatable = true, collect = {item = "I0GD", count = 4}, gold = 10, exp = 1})
+local cull = QuestKit.define(base{id = "cull", giver = "b", kill = {"n0G1"}, count = 1, gold = 1, exp = 1})
+assert(road.minLevel == 45 and sap.minLevel == 35 and QuestKit.get("boss").minLevel == 25, "minLevel defaults to level - 20")
+
+local probed = {}
+local unknown = QuestKit.unknownItems(function(typeId)
+	probed[#probed + 1] = typeId
+	return typeId ~= FourCC("I0A2")
+end)
+assert(#unknown == 1 and unknown[1] == "I0A2" and #probed == 5, "init check lists unknown reward and collect items once each")
+
+hero.level, hero.xp, friend.level, friend.xp = 44, 0, 50, 0
+players[0].gold, players[1].gold = 0, 0
+messages = {}
+QuestKit.approach("a", hero)
+assert(road.state == QuestKit.IDLE and said("(Level |cffffcc0045-55|r)"), "level 44 is below minLevel 45")
+hero.level = 45
+QuestKit.approach("a", hero)
+assert(road.state == QuestKit.ACTIVE and road.total == 1, "visit quest accepted at minLevel")
+assert(QuestKit.giverMark("a") == "war3mapImported\\QuestYellow1_Portrait.mdx", "giver shows the quest in progress")
+QuestKit.approach("a", hero)
+assert(road.state == QuestKit.ACTIVE and players[0].gold == 0, "visit quest is not turned in at its own giver")
+
+hero.slots, friend.slots = {}, {}
+local pet = {code = "U002", owner = players[0], slots = {}}
+udg_Pet[1] = pet
+QuestKit.approach("b", hero)
+assert(road.state == QuestKit.COMPLETED and players[0].gold == 600 and hero.xp == 4000, "visit turned in at the target giver")
+assert(players[1].gold == 600 and friend.xp == 4000, "party member in window paid for the visit")
+assert(sap.state == QuestKit.IDLE, "a turn-in uses the approach")
+assert(QuestKit.giverMark("a") == nil, "source giver mark cleared after the visit")
+
+QuestKit.approach("b", hero)
+assert(sap.state == QuestKit.ACTIVE and sap.total == 3 and farm.state == QuestKit.IDLE, "collect quest started")
+QuestKit.approach("b", hero)
+assert(cull.state == QuestKit.ACTIVE and farm.state == QuestKit.IDLE, "one-shot rows start before a repeatable listed earlier")
+assert(said("You have|r 0/3"), "collect progress shown when short")
+
+rolls = {35, 36, 1}
+QuestKit.onDeath({code = "n0G1", x = 5, y = 6}, hero)
+QuestKit.onDeath({code = "n0G2"}, hero)
+QuestKit.onDeath({code = "n0G2", hidden = true}, hero)
+QuestKit.onDeath({code = "n001"}, hero)
+assert(#created == 1 and created[1].code == "I0SV" and created[1].x == 5, "quest item drops at the chance, not from hidden or unlisted units")
+assert(cull.state == QuestKit.DONE, "kill quest of the same type still counts")
+
+hero.slots = {{code = "I0SV", charges = 1}}
+pet.slots = {{code = "I0SV", charges = 0}}
+local stack = {code = "I0SV", charges = 5}
+pet.slots[2] = stack
+rolls = {25}
+players[0].gold = 0
+QuestKit.approach("b", hero)
+assert(sap.state == QuestKit.COMPLETED and cull.state == QuestKit.COMPLETED, "collect and kill quests turned in together")
+assert(hero.slots[1] == nil and pet.slots[1] == nil and stack.charges == 4, "hero slots first, then the pet bag, 3 charges taken")
+assert(players[0].gold == 101, "gold for both quests")
+local drop = created[#created]
+assert(drop.code == "I0A3" and bound[drop] == players[0], "roll 25 gives the third item, bound to the turning-in player")
+
+farm.collectRow.count = 4
+QuestKit.approach("b", hero)
+assert(farm.state == QuestKit.ACTIVE and farm.total == 4, "repeatable collect started")
+hero.slots = {{code = "I0GD", charges = 6}}
+QuestKit.approach("b", hero)
+assert(farm.state == QuestKit.IDLE and hero.slots[1].charges == 2, "collect without from takes ordinary items, repeatable resets")
+
+local list = sap.rewardItems
+assert(QuestKit.rollItem(list, function() return 0 end) == list[1], "roll 0 hits the first item")
+assert(QuestKit.rollItem(list, function() return 10 end) == list[1], "roll at the chance hits")
+assert(QuestKit.rollItem(list, function() return 10.01 end) == list[2], "next band")
+assert(QuestKit.rollItem(list, function() return 30.01 end) == nil, "above the summed chances nothing")
+assert(QuestKit.rollItem(nil, function() error("no roll") end) == nil, "no items, no roll")
+local plan, held = QuestKit.takePlan({{typeId = 1, charges = 2}, {typeId = 2, charges = 9}, {typeId = 1, charges = 0}}, 1, 4)
+assert(plan == nil and held == 3, "short plan")
+plan = QuestKit.takePlan({{typeId = 1, charges = 2}, {typeId = 1, charges = 5}}, 1, 4)
+assert(#plan == 2 and plan[1].remove and plan[2].take == 2 and not plan[2].remove, "partial stack kept")
 print("QUEST_KIT_OK")
