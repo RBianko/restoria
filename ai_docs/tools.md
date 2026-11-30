@@ -87,3 +87,27 @@ Workflow for an object edit or a new object in wc3-forge:
 4. Check the change in game.
 
 New items and abilities (Frozen Valley items block, 2026-11-30): create bare objects in wc3-forge (`objects_*_create_custom` with an explicit `id` and a **stock** `base_id`; a custom id as base is stored as the base and breaks the object), no field edits, one `map_save`, `repair`, then set every field with `objedit set --type` (data pointers of ability data fields as on existing objects of the same base, e.g. `AIx4` Iagi 1 / Iint 2 / Istr 3). New objects start from the stock base's defaults: always set `iabi` (stock bases carry abilities such as `AItj`), `ipaw`, `isel`, `ilev`/`ilvo`, `icla`, and `iuse` 1 for stackable materials. The item create call returns the full field map inline (~12k tokens each); run long series from a helper agent.
+
+## World Editor round trip (`tools/we_import/`)
+
+The owner may edit a COPY of the map in World Editor; `map/` itself is never opened or saved there. Tried once on 2026-11-30 (terrain paint, 20 units deleted, Grif moved, one stat).
+
+What a World Editor save does to the copy (measured):
+- Every file moves to the current formats: `w3e` 11 → 12, `war3map.doo` / `war3mapUnits.doo` 8 → 13, `w3r` 5 → 7, `w3i` 28 → 39. wc3-forge 1.0.7 cannot open the result (`w3i` parse error), so nothing is copied back wholesale.
+- `war3map.lua` is regenerated from the empty triggers, `wtg`/`wct`/`w3i` rewritten, `wts` renumbered and grown: never taken.
+- Object files are split into `war3map.<ext>` (gameplay fields) and `war3mapSkin.<ext>` (names, tooltips, art); inline strings become `TRIGSTR_n`; fields equal to the base object's default are pruned (533 entries on the first try, all noise).
+- Neutral players are renumbered (12 → 24 hostile, 15 → 27 passive), HP/mana 0 → -1, rects snap to a 32 grid, placed doodads of unknown types are dropped (19 `ASbl`), `wpm` is rebaked (it also changed in two places the owner did not touch).
+
+Layouts found by comparing the two versions (not from documentation):
+- `w3e` 12: a tile point is 8 bytes; bytes 4-5 are a 16-bit word with the ground texture in the low 6 bits and the old flag nibble (ramp, blight, water, boundary) above it; the rest is unchanged.
+- Units 13: `skin id` (4) + `-1` (4) after the scale, 12 zero bytes after the creation number.
+- Doodads 13: `skin id` (4) + `-1` (4) after the scale, `-1` (4) before the id, then 8 zero bytes, a count and count x 36 bytes.
+- `w3r` 7: 8 zero bytes after each region's colour.
+- The `.w3x` World Editor writes has no 512-byte map header and an encrypted `(listfile)`.
+
+Procedure:
+1. Package a fresh copy from a clean `map/` (wc3-forge `map_save_as`), extract it as the baseline (`map_extract_to_folder`), `map_open map/` again. The owner edits and saves the copy. Do not change map data in `map/` meanwhile.
+2. `python tools/we_import/mpq_extract.py <copy.w3x> <after folder>` (needs `pip install mpyq`).
+3. Report the real edits, baseline against the saved copy: `objects_diff.py <baseline> <after>` (merges the Skin files, resolves `TRIGSTR`; `REMOVED` rows are default pruning unless the owner reset a field), `units_diff.py`, `doodads_diff.py`, `regions_diff.py`, `terrain_diff.py` (each takes the two files).
+4. Apply only those edits to `map/` in its own formats: terrain with `terrain_down.py <after w3e> map/war3map.w3e <out>` (12 → 11, refuses more than 16 ground textures); pathing with `wpm_merge.py <ours> <theirs> <out> x0 x1 y0 y1` (cells inside the edited box only); object fields with `objedit set`; units and rects with the wc3-forge tools plus `src/generated/units.lua` / `regions.lua`.
+5. Build, plain tests, `objedit diffgit . HEAD`, and compare `map/war3mapUnits.doo` with the copy's through `units_diff.py` (only creation numbers of re-placed units may differ).

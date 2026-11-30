@@ -162,5 +162,5 @@ function CreateRegions()
 	gg_rct_DeadlyWayTeleport = Rect(-12960.0, -23040.0, -12832.0, -22912.0)
 	gg_rct_DeadlyWay = Rect(-16704.0, -29888.0, -8320.0, -22528.0)
 	gg_rct_GravewatchRespawn = Rect(-13120.0, -23584.0, -12928.0, -23392.0)
-	gg_rct_GrifHome = Rect(-10964.0, -27964.0, -10836.0, -27836.0)
+	gg_rct_GrifHome = Rect(-15264.0, 2848.0, -15136.0, 2976.0)
 end

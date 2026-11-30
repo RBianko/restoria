@@ -74,7 +74,7 @@ ordinary creep/add, not the boss.
 | Askara (`askara.lua`) | `ndqp` "Askara, The Demoness Supreme" | not a global (units.lua:791, at -13375,-10997) | open world (Frozen Valley), `gg_rct_AskaraHome` | open-world, respawns |
 | Cronk (`cronk.lua`) | `nsw3` "Cronk, Hound of the Hounds" | not a global (units.lua:786, at -17871,-12911) | open world (Frozen Valley), `gg_rct_CronkHome` | open-world, respawns |
 | Balar (`balar.lua`) | `nfov` "Balar, Ice Berserk" | not a global (units.lua:785, at -18042,-15799) | open world (Frozen Valley), `gg_rct_BalarHome` | open-world, respawns |
-| Grif (`grif.lua`) | `n5G0` "Grif, the Fallen Tree" | placed (provisional, arena centre -10900, -27900) | open world (The Deadly Way), `gg_rct_GrifHome` | open-world, respawns, `optional` |
+| Grif (`grif.lua`) | `n5G0` "Grif, the Fallen Tree" | placed by the owner at (-15195, 2916), outside the Deadly Way island, where the decorative fallen tree stood | open world, `gg_rct_GrifHome` | open-world, respawns, `optional` |
 | Amatista (`amatista.lua`) | `n00E` "Amatista, Black Queen" (Spider model) | not used (`gg_unit_n00E_0787` is only the preplaced unit; code uses `Boss.unit("amatista")`) | instance `gg_rct_AmatistaArea` | instance, respawns |
 | Noaru (`sovuh.lua`) | `n008` "Noaru, Arcane Singer" | not used (`gg_unit_n008_0180` is only the preplaced unit; code uses `Boss.unit("noaru")`) | instance `gg_rct_SovuhArea` | instance, respawns |
 | Ovo (`ovo.lua`) | `n00I` "Ovo" | `gg_unit_n00I_0434` (units.lua:778, stored at -29447,29309) | summoned to `gg_rct________________053` by rune puzzle | puzzle-summon, no fight script |
