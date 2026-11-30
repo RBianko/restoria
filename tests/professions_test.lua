@@ -298,4 +298,116 @@ local tier2Cases = ProfessionCases.build(tier2[2], tier2, Professions.baseList)
 assert(tier2Cases.swap.base == "H00B" and tier2Cases.swap.level == 30, "tier 2 swaps from the tier 1 hero at its min level")
 assert(rejectionsOf(tier2Cases):find("wrong base:H001@30", 1, true), "tier 2 wrong base is a base hero")
 
+-- Tier 2 on fixture rows: the production tier-2 table is empty until its objects exist.
+assert(#Professions.nextOf(FourCC("H00A")) == 0, "no live tier-2 row yet")
+function SetUnitAbilityLevel(u, id, level) note("set " .. code(id) .. " " .. level); u.abilities[code(id)] = level end
+local questOpen = {}
+local function tier2Rows(change)
+	local rows = {
+		{id = "knight", tier = 1, from = {"H001"}, to = "H00A", book = "I004", mentor = "h01L", minLevel = 10, skills = {"A009", "A008", "A00Q"}},
+		{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h0T1", minLevel = 40,
+			skills = {"A0U1", "A0N1", "A0N2", "A0N3"}, inherits = {A0U1 = "A008"}, granted = {"A0U1", "A0N1"}},
+		{id = "paladin", tier = 2, from = {"H00A"}, to = "H00P", mentor = "h0T2", minLevel = 40,
+			skills = {"A00Q", "A0P1", "A0P2", "A0P3"}, granted = {"A00Q", "A0P1"},
+			questDone = function(hero) return not questOpen[hero] end},
+	}
+	if change then change(rows) end
+	return rows
+end
+local fixture = Professions.compile(tier2Rows())
+local defender, paladin = fixture[2], fixture[3]
+assert(defender.bookId == nil and defender.book == nil, "a tier-2 row needs no book")
+assert(defender.skills[1].tier == 2 and defender.skills[1].parent == "A008" and defender.skills[1].granted, "upgrade: tier 2, parent, granted")
+assert(not defender.skills[3].granted and defender.skills[3].tier == 2, "N2 waits for a book")
+assert(paladin.skills[1].kept and paladin.skills[1].tier == 1, "kept skill keeps tier 1 (tier-1 books still raise it)")
+assert(paladin.skills[2].tier == 2 and not paladin.skills[2].kept, "new skill is tier 2")
+assert(fixture[1].skills[1].granted and fixture[1].skills[3].granted, "tier 1 grants every skill")
+
+local function tier2Error(change)
+	local ok, err = pcall(Professions.compile, tier2Rows(change))
+	assert(not ok, "tier-2 compile should fail")
+	return err
+end
+assert(tier2Error(function(r) r[2].inherits = {A0U1 = "A012"} end):find("H00A does not have"), "upgrade of a skill the parent lacks")
+assert(tier2Error(function(r) r[2].inherits = {A0X9 = "A008"} end):find("A0X9 is not in skills"), "upgrade not in skills")
+assert(tier2Error(function(r) r[2].inherits = {A0U1 = "B008"} end):find("not an ability rawcode"), "upgrade parent rawcode")
+assert(tier2Error(function(r) r[2].granted = {"A0X9"} end):find("granted skill A0X9 is not in skills"), "granted not in skills")
+assert(tier2Error(function(r) r[2].granted = {} end):find("granted is empty"), "nothing granted")
+assert(tier2Error(function(r) r[3].granted = {"A0P1"} end):find("kept skill A00Q must be granted"), "kept skill not granted")
+assert(tier2Error(function(r) r[3].inherits = {A00Q = "A008"} end):find("cannot also be an upgrade"), "kept and upgrade at once")
+assert(tier2Error(function(r) r[3].questDone = true end):find("questDone must be a function"), "quest hook type")
+assert(tier2Error(function(r) r[1].book = nil end):find("book is not an item rawcode"), "tier 1 still needs a book")
+assert(tier2Error(function(r) r[1].inherits = {A009 = "A005"} end):find("H001 does not have"), "tier 1 cannot upgrade")
+assert(#Professions.compile(tier2Rows(function(r) r[2].book = "I005" end)) == 3, "a tier-2 row may also want a book")
+
+local function levelsOf(old)
+	return function(id) return old[code(id)] or 0 end
+end
+local function joined(t) return table.concat(t, ",") end
+assert(joined(Professions.transitionLevels(defender, levelsOf({A009 = 2, A008 = 3, A00Q = 4}))) == "2,1,0,0", "upgrade at 2 when the parent was 3")
+assert(joined(Professions.transitionLevels(defender, levelsOf({A008 = 5}))) == "2,1,0,0", "upgrade at 2 when the parent was 5")
+assert(joined(Professions.transitionLevels(defender, levelsOf({A008 = 2}))) == "1,1,0,0", "upgrade at 1 when the parent was 2")
+assert(joined(Professions.transitionLevels(paladin, levelsOf({A00Q = 4}))) == "4,1,0,0", "kept skill keeps its level")
+assert(joined(Professions.transitionLevels(paladin, levelsOf({}))) == "1,1,0,0", "kept skill never below 1")
+assert(joined(Professions.transitionLevels(fixture[1], levelsOf({A009 = 3}))) == "1,1,1", "tier 1: every skill at 1")
+
+local productionList, productionBase = Professions.list, Professions.baseList
+Professions.install(fixture, Professions.baseList)
+assert(Professions.of(FourCC("H00M")) == defender, "installed rows are live")
+local next = Professions.nextOf(FourCC("H00A"))
+assert(#next == 2 and next[1] == defender and next[2] == paladin, "next tier of the Knight in table order")
+assert(#Professions.nextOf(FourCC("H00M")) == 0 and #Professions.nextOf(FourCC("H001")) == 0, "only profession heroes have a next tier")
+
+local KNIGHT_ID = FourCC("H00A")
+assert(Professions.check(defender, FourCC("H001"), 45, has()) == "base", "tier 2 needs the tier-1 hero")
+assert(Professions.check(defender, KNIGHT_ID, 39, has()) == "level", "tier 2 below level 40")
+assert(Professions.check(defender, KNIGHT_ID, 40, has()) == nil, "no book needed")
+local questHero = {}
+questOpen[questHero] = true
+local function questOf(hero) return function(p) return p.questDone == nil or p.questDone(hero) end end
+assert(Professions.check(paladin, KNIGHT_ID, 40, has(), questOf(questHero)) == "quest", "quest not done")
+assert(Professions.check(paladin, KNIGHT_ID, 40, has(), questOf({})) == nil, "quest done")
+assert(Professions.check(paladin, KNIGHT_ID, 40, has()) == nil, "no quest check without a hook")
+local picked, why = Professions.choose({paladin}, KNIGHT_ID, 40, has(), questOf(questHero))
+assert(picked == nil and why == "quest", "choose reports the quest")
+
+local told = {}
+assert(#Professions.newlyReady(KNIGHT_ID, 39, told) == 0, "nothing ready at 39")
+local ready = Professions.newlyReady(KNIGHT_ID, 40, told)
+assert(#ready == 2 and ready[1] == defender, "both tier-2 rows ready at 40")
+assert(#Professions.newlyReady(KNIGHT_ID, 41, told) == 0, "told only once")
+assert(Professions.message("ready", defender, FourCC("h01L")):find("Return to h01L", 1, true), "ready message names the current mentor")
+assert(Professions.message("seek", defender):find("find h0T1", 1, true), "seek message names the tier-2 mentor")
+assert(Professions.message("quest", paladin):find("h0T2 has a task", 1, true), "quest message names the mentor")
+assert(verifyProblems(function() end) ~= nil and #Professions.verify(fixture, Professions.baseList, allExist()) == 0, "a bookless row verifies")
+
+local knightHero = newUnit(player, "H00A", 300, 400, 0)
+knightHero.level, knightHero.xp = 41, 90000
+knightHero.abilities = {A009 = 2, A008 = 3, A00Q = 4}
+local kept = {code = "I00B"}
+knightHero.slots[2] = kept
+udg_HeroPlayer[1] = knightHero
+log = {}
+local defenderHero = Professions.swap(knightHero, defender)
+assert(defenderHero.code == "H00M" and defenderHero.level == 41 and defenderHero.xp == 90000, "tier-2 swap keeps level and XP")
+assert(defenderHero.slots[2] == kept and knightHero.removed, "items move, old hero gone")
+assert(defenderHero.abilities.A0U1 == 2 and defenderHero.abilities.A0N1 == 1, "upgrade at 2, signature at 1")
+assert(defenderHero.abilities.A0N2 == nil and defenderHero.abilities.A0N3 == nil, "book skills not granted")
+assert(defenderHero.abilities.A008 == nil and defenderHero.abilities.A009 == nil, "dropped tier-1 skills are gone")
+assert(indexOf("destroy item") == nil, "no book to take")
+assert(joined(Professions.skillLevels(defenderHero)) == "2,1,0,0", "skill levels with 0 for unlearned")
+assert(#Professions.savedSkills(FourCC("H00M")) == 4, "save stores all four")
+Professions.grantSkills(defenderHero)
+assert(defenderHero.abilities.A0N2 == nil and defenderHero.abilities.A0U1 == 2, "granting again adds no book skill and keeps levels")
+
+local knight2 = newUnit(player, "H00A", 0, 0, 0)
+knight2.level, knight2.abilities = 40, {A009 = 1, A008 = 1, A00Q = 4}
+udg_HeroPlayer[1] = knight2
+local paladinHero = Professions.swap(knight2, paladin)
+assert(paladinHero.abilities.A00Q == 4 and paladinHero.abilities.A0P1 == 1 and paladinHero.abilities.A0P2 == nil, "kept skill at its level")
+
+local cases2 = ProfessionCases.build(defender, fixture, Professions.baseList)
+assert(#cases2.rejections == 2, "bookless row: wrong base and low level only: " .. rejectionsOf(cases2))
+Professions.install(productionList, productionBase)
+
 print("PROFESSIONS_OK")

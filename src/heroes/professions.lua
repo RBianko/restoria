@@ -22,7 +22,13 @@ do
 		{id = "bard", tier = 1, from = {"H00K"}, to = "H00C", book = "I00W", mentor = "h02E", minLevel = 10, skills = {"A015", "A00S", "A05T"}},
 	}
 
+	-- Same append-only rules; a skill also in the parent row is kept with its level, only granted ones come with the swap.
+	local TIER2_PROFESSIONS = {}
+
 	Professions.MENTOR_RANGE = MENTOR_RANGE
+	-- An upgraded skill starts at UPGRADE_LEVEL when its parent was at UPGRADE_FROM or more, else at 1.
+	Professions.UPGRADE_FROM = 3
+	Professions.UPGRADE_LEVEL = 2
 
 	-- Append only, also inside each skills list: save v2 stores a base hero's learned skill levels in this order.
 	local BASE_SKILLS = {
@@ -60,8 +66,11 @@ do
 			if byTarget[row.to] ~= nil then
 				error(name .. ": " .. row.to .. " is already the hero of " .. byTarget[row.to].id, 2)
 			end
-			if not isRawcode(row.book, "I") then
+			if (row.book ~= nil or row.tier == 1) and not isRawcode(row.book, "I") then
 				error(name .. ": book is not an item rawcode", 2)
+			end
+			if row.questDone ~= nil and type(row.questDone) ~= "function" then
+				error(name .. ": questDone must be a function", 2)
 			end
 			if type(row.mentor) ~= "string" or #row.mentor ~= 4 or row.mentor:match("^%w+$") == nil then
 				error(name .. ": mentor is not a unit rawcode", 2)
@@ -74,8 +83,8 @@ do
 			end
 			local profession = {
 				index = i, id = row.id, tier = row.tier, code = row.to, toId = FourCC(row.to), book = row.book,
-				bookId = FourCC(row.book), mentor = row.mentor, mentorId = FourCC(row.mentor), minLevel = row.minLevel,
-				from = {}, fromIds = {}, skills = {},
+				bookId = row.book ~= nil and FourCC(row.book) or nil, mentor = row.mentor, mentorId = FourCC(row.mentor),
+				minLevel = row.minLevel, questDone = row.questDone, from = {}, fromIds = {}, skills = {}, skillByCode = {},
 			}
 			for j = 1, #row.from do
 				local code = row.from[j]
@@ -85,9 +94,9 @@ do
 				if code == row.to then
 					error(name .. ": from and to are the same hero", 2)
 				end
-				local key = row.mentor .. " " .. code .. " " .. row.book
+				local key = row.mentor .. " " .. code .. " " .. tostring(row.book)
 				if taught[key] ~= nil then
-					error(name .. ": mentor " .. row.mentor .. " already teaches " .. taught[key] .. " to " .. code .. " for book " .. row.book, 2)
+					error(name .. ": mentor " .. row.mentor .. " already teaches " .. taught[key] .. " to " .. code .. " for book " .. tostring(row.book), 2)
 				end
 				taught[key] = row.id
 				profession.from[j] = code
@@ -109,7 +118,33 @@ do
 					error(name .. ": skill " .. code .. " listed twice", 2)
 				end
 				seen[code] = true
-				profession.skills[j] = {code = code, id = FourCC(code)}
+				profession.skills[j] = {code = code, id = FourCC(code), tier = row.tier}
+				profession.skillByCode[code] = profession.skills[j]
+			end
+			local granted = row.granted or row.skills
+			if type(granted) ~= "table" or #granted == 0 then
+				error(name .. ": granted is empty", 2)
+			end
+			for j = 1, #granted do
+				local skill = profession.skillByCode[granted[j]]
+				if skill == nil then
+					error(name .. ": granted skill " .. tostring(granted[j]) .. " is not in skills", 2)
+				end
+				skill.granted = true
+			end
+			if row.inherits ~= nil and type(row.inherits) ~= "table" then
+				error(name .. ": inherits must be a table", 2)
+			end
+			for upgrade, parent in pairs(row.inherits or {}) do
+				local skill = profession.skillByCode[upgrade]
+				if skill == nil then
+					error(name .. ": inherited skill " .. tostring(upgrade) .. " is not in skills", 2)
+				end
+				if not isRawcode(parent, "A") then
+					error(name .. ": " .. upgrade .. " inherits from " .. tostring(parent) .. ", not an ability rawcode", 2)
+				end
+				skill.parent = parent
+				skill.parentId = FourCC(parent)
 			end
 			byId[row.id] = profession
 			byTarget[row.to] = profession
@@ -123,6 +158,56 @@ do
 				local sourceTier = source ~= nil and source.tier or 0
 				if sourceTier ~= profession.tier - 1 then
 					error("Professions: " .. profession.id .. " (tier " .. profession.tier .. ") cannot start from " .. profession.from[j] .. " (tier " .. sourceTier .. ")", 2)
+				end
+			end
+		end
+		-- Lowest tier first, so a parent's skill tiers are known when a kept skill takes its tier.
+		local order = {}
+		for i = 1, #list do
+			order[i] = list[i]
+		end
+		table.sort(order, function(a, b)
+			if a.tier ~= b.tier then
+				return a.tier < b.tier
+			end
+			return a.index < b.index
+		end)
+		for i = 1, #order do
+			local profession = order[i]
+			local name = "Professions: " .. profession.id
+			for j = 1, #profession.skills do
+				local skill = profession.skills[j]
+				local keptTier = nil
+				for p = 1, #profession.from do
+					local parent = byTarget[profession.from[p]]
+					local same = parent ~= nil and parent.skillByCode[skill.code] or nil
+					if skill.parent ~= nil then
+						if parent == nil or parent.skillByCode[skill.parent] == nil then
+							error(name .. ": " .. skill.code .. " upgrades " .. skill.parent .. ", which " .. profession.from[p] .. " does not have", 2)
+						end
+						if same ~= nil then
+							error(name .. ": " .. skill.code .. " is kept from " .. parent.id .. " and cannot also be an upgrade", 2)
+						end
+					elseif same ~= nil then
+						if keptTier ~= nil and keptTier ~= same.tier then
+							error(name .. ": kept skill " .. skill.code .. " has different tiers in its parents", 2)
+						end
+						keptTier = same.tier
+					end
+				end
+				if keptTier ~= nil then
+					if #profession.from > 1 then
+						for p = 1, #profession.from do
+							if byTarget[profession.from[p]].skillByCode[skill.code] == nil then
+								error(name .. ": kept skill " .. skill.code .. " is missing in " .. profession.from[p], 2)
+							end
+						end
+					end
+					if not skill.granted then
+						error(name .. ": kept skill " .. skill.code .. " must be granted", 2)
+					end
+					skill.kept = true
+					skill.tier = keptTier
 				end
 			end
 		end
@@ -205,7 +290,9 @@ do
 			for j = 1, #profession.from do
 				need(exists.hero(profession.from[j]), name .. ": from " .. profession.from[j] .. " is not a hero type")
 			end
-			need(exists.item(profession.book), name .. ": book " .. profession.book .. " is not an item type")
+			if profession.book ~= nil then
+				need(exists.item(profession.book), name .. ": book " .. profession.book .. " is not an item type")
+			end
 			local placed = exists.mentors(profession.mentor)
 			need(placed == 1, name .. ": mentor " .. profession.mentor .. " is placed " .. placed .. " times on the map, needs exactly 1")
 			skills(name, profession.skills)
@@ -218,23 +305,53 @@ do
 		return problems
 	end
 
-	local professions = Professions.compile(PROFESSIONS)
-	Professions.list = professions
-	Professions.baseList = Professions.compileBaseSkills(BASE_SKILLS, professions)
+	local byHero, baseByHero, nextByHero = {}, {}, {}
 
-	local byHero, baseByHero = {}, {}
-	for i = 1, #professions do
-		byHero[professions[i].toId] = professions[i]
+	function Professions.install(list, baseList)
+		Professions.list = list
+		Professions.baseList = baseList
+		byHero, baseByHero, nextByHero = {}, {}, {}
+		for i = 1, #list do
+			byHero[list[i].toId] = list[i]
+		end
+		for i = 1, #list do
+			local profession = list[i]
+			for j = 1, #profession.fromIds do
+				local parent = byHero[profession.fromIds[j]]
+				if parent ~= nil then
+					local next = nextByHero[parent.toId]
+					if next == nil then
+						next = {}
+						nextByHero[parent.toId] = next
+					end
+					next[#next + 1] = profession
+				end
+			end
+		end
+		for i = 1, #baseList do
+			baseByHero[baseList[i].id] = baseList[i]
+		end
 	end
-	for i = 1, #Professions.baseList do
-		baseByHero[Professions.baseList[i].id] = Professions.baseList[i]
+
+	local rows = {}
+	for i = 1, #PROFESSIONS do
+		rows[#rows + 1] = PROFESSIONS[i]
 	end
+	for i = 1, #TIER2_PROFESSIONS do
+		rows[#rows + 1] = TIER2_PROFESSIONS[i]
+	end
+	local compiled = Professions.compile(rows)
+	Professions.install(compiled, Professions.compileBaseSkills(BASE_SKILLS, compiled))
 
 	function Professions.of(heroTypeId)
 		return byHero[heroTypeId]
 	end
 
 	local NO_SKILLS = {}
+
+	function Professions.nextOf(heroTypeId)
+		return nextByHero[heroTypeId] or NO_SKILLS
+	end
 
 	-- The skills save v2 stores for a hero type, in save order; learned = true for base skills bought with skill points.
 	function Professions.savedSkills(heroTypeId)
@@ -258,25 +375,28 @@ do
 		return false
 	end
 
-	-- First failing check of one profession: "base", "level" or "book"; nil when it can be taken.
-	function Professions.check(profession, heroTypeId, level, hasItem)
+	-- First failing check of one profession: "base", "level", "book" or "quest"; nil when it can be taken.
+	function Professions.check(profession, heroTypeId, level, hasItem, questDone)
 		if not startsFrom(profession, heroTypeId) then
 			return "base"
 		end
 		if level < profession.minLevel then
 			return "level"
 		end
-		if not hasItem(profession.bookId) then
+		if profession.bookId ~= nil and not hasItem(profession.bookId) then
 			return "book"
+		end
+		if questDone ~= nil and not questDone(profession) then
+			return "quest"
 		end
 		return nil
 	end
 
 	-- Candidates share one mentor. The reason reported is the one of the first candidate for this base hero, if any.
-	function Professions.choose(candidates, heroTypeId, level, hasItem)
+	function Professions.choose(candidates, heroTypeId, level, hasItem, questDone)
 		local reason, closest = nil, nil
 		for i = 1, #candidates do
-			local failed = Professions.check(candidates[i], heroTypeId, level, hasItem)
+			local failed = Professions.check(candidates[i], heroTypeId, level, hasItem, questDone)
 			if failed == nil then
 				return candidates[i]
 			end
@@ -285,6 +405,42 @@ do
 			end
 		end
 		return nil, reason, closest
+	end
+
+	function Professions.transitionLevels(profession, oldLevelOf)
+		local levels = {}
+		for i = 1, #profession.skills do
+			local skill = profession.skills[i]
+			local level = 0
+			if skill.granted then
+				level = 1
+				if skill.kept then
+					level = math.max(oldLevelOf(skill.id), 1)
+				elseif skill.parentId ~= nil and oldLevelOf(skill.parentId) >= Professions.UPGRADE_FROM then
+					level = Professions.UPGRADE_LEVEL
+				end
+			end
+			levels[i] = level
+		end
+		return levels
+	end
+
+	function Professions.applyLevels(hero, levels)
+		local profession = byHero[GetUnitTypeId(hero)]
+		if profession == nil then
+			return
+		end
+		for i = 1, #profession.skills do
+			local id, level = profession.skills[i].id, levels[i] or 0
+			if level > 0 then
+				if GetUnitAbilityLevel(hero, id) == 0 then
+					UnitAddAbility(hero, id)
+				end
+				if level > 1 then
+					SetUnitAbilityLevel(hero, id, level)
+				end
+			end
+		end
 	end
 
 	-- Current levels of the hero's profession skills in the row's skills order (0 = not held); nil for a base hero.
@@ -306,8 +462,9 @@ do
 			return
 		end
 		for i = 1, #profession.skills do
-			if GetUnitAbilityLevel(hero, profession.skills[i].id) == 0 then
-				UnitAddAbility(hero, profession.skills[i].id)
+			local skill = profession.skills[i]
+			if skill.granted and GetUnitAbilityLevel(hero, skill.id) == 0 then
+				UnitAddAbility(hero, skill.id)
 			end
 		end
 	end
@@ -330,14 +487,32 @@ do
 		return table.concat(names, " or ")
 	end
 
-	function Professions.message(reason, profession)
+	function Professions.message(reason, profession, mentorId)
 		local title = "|cffffcc00" .. GetObjectName(profession.toId) .. "|r"
 		if reason == "base" then
 			return title .. " can only be learned by: " .. joinNames(profession.from) .. "."
 		elseif reason == "level" then
 			return title .. " requires hero level " .. profession.minLevel .. "."
+		elseif reason == "quest" then
+			return title .. ": " .. GetObjectName(profession.mentorId) .. " has a task for you first."
+		elseif reason == "ready" then
+			return "You can become " .. title .. ". Return to " .. GetObjectName(mentorId) .. "."
+		elseif reason == "seek" then
+			return "To become " .. title .. ", find " .. GetObjectName(profession.mentorId) .. "."
 		end
 		return title .. " requires " .. GetObjectName(profession.bookId) .. " in the hero's inventory."
+	end
+
+	function Professions.newlyReady(heroTypeId, level, told)
+		local ready = {}
+		local next = Professions.nextOf(heroTypeId)
+		for i = 1, #next do
+			if level >= next[i].minLevel and not told[next[i]] then
+				told[next[i]] = true
+				ready[#ready + 1] = next[i]
+			end
+		end
+		return ready
 	end
 
 	function Professions.swap(old, profession)
@@ -345,9 +520,14 @@ do
 		local pid = GetConvertedPlayerId(owner)
 		local x, y, facing = GetUnitX(old), GetUnitY(old), GetUnitFacing(old)
 		local level, xp = GetHeroLevel(old), GetHeroXP(old)
-		local book = heldItem(old, profession.bookId)
-		if book ~= nil then
-			RemoveItem(book)
+		local levels = Professions.transitionLevels(profession, function(id)
+			return GetUnitAbilityLevel(old, id)
+		end)
+		if profession.bookId ~= nil then
+			local book = heldItem(old, profession.bookId)
+			if book ~= nil then
+				RemoveItem(book)
+			end
 		end
 		local hero = CreateUnit(owner, profession.toId, x, y, facing)
 		-- Level before items: a level-1 hero rejects every item that needs a higher level.
@@ -372,7 +552,7 @@ do
 		RemoveUnit(old)
 		SetUnitPosition(hero, x, y)
 		Items.refresh(hero)
-		Professions.grantSkills(hero)
+		Professions.applyLevels(hero, levels)
 		local pet = udg_Pet[pid]
 		if pet ~= nil and udg_PetShow[pid] == 1 then
 			IssueTargetOrderById(pet, ORDER_PATROL, hero)
@@ -385,6 +565,26 @@ do
 		return hero
 	end
 
+	local mentorUnits = {}
+
+	function Professions.mentorOf(profession)
+		return mentorUnits[profession.mentor]
+	end
+
+	local function guide(unit, current)
+		local owner = GetOwningPlayer(unit)
+		local next = Professions.nextOf(current.toId)
+		for i = 1, #next do
+			if GetHeroLevel(unit) >= next[i].minLevel then
+				DisplayTimedTextToPlayer(owner, 0, 0, 30.00, Professions.message("seek", next[i]))
+				local mentor = mentorUnits[next[i].mentor]
+				if mentor ~= nil then
+					PingMinimapForPlayer(owner, GetUnitX(mentor), GetUnitY(mentor), 5.00)
+				end
+			end
+		end
+	end
+
 	local function onEnter(candidates)
 		local unit = GetTriggerUnit()
 		local owner = GetOwningPlayer(unit)
@@ -394,18 +594,40 @@ do
 		-- The swapped-in hero is created next to the mentor and comes into range too.
 		local current = byHero[GetUnitTypeId(unit)]
 		for i = 1, #candidates do
-			if candidates[i] == current then
+			if current ~= nil and candidates[i].toId == current.toId then
+				guide(unit, current)
 				return
 			end
 		end
 		local profession, reason, closest = Professions.choose(candidates, GetUnitTypeId(unit), GetHeroLevel(unit), function(itemId)
 			return heldItem(unit, itemId) ~= nil
+		end, function(candidate)
+			return candidate.questDone == nil or candidate.questDone(unit)
 		end)
 		if profession == nil then
 			DisplayTimedTextToPlayer(owner, 0, 0, 30.00, Professions.message(reason, closest))
 			return
 		end
 		Professions.swap(unit, profession)
+	end
+
+	local told = {}
+
+	local function onLevel(hero)
+		local owner = GetOwningPlayer(hero)
+		local current = byHero[GetUnitTypeId(hero)]
+		if current == nil or hero ~= udg_HeroPlayer[GetConvertedPlayerId(owner)] then
+			return
+		end
+		local seen = told[hero]
+		if seen == nil then
+			seen = {}
+			told[hero] = seen
+		end
+		local ready = Professions.newlyReady(current.toId, GetHeroLevel(hero), seen)
+		for i = 1, #ready do
+			DisplayTimedTextToPlayer(owner, 0, 0, 30.00, Professions.message("ready", ready[i], current.mentorId))
+		end
 	end
 
 	-- Probes object data and the placed mentors; returns the problems and the mentor unit of each mentor type.
@@ -477,19 +699,15 @@ do
 		return problems, mentors
 	end
 
-	local mentorUnits = {}
-
-	function Professions.mentorOf(profession)
-		return mentorUnits[profession.mentor]
-	end
 
 	function Professions.init()
-		local problems, mentors = Professions.verifyInGame(professions, Professions.baseList)
+		local list = Professions.list
+		local problems, mentors = Professions.verifyInGame(list, Professions.baseList)
 		if #problems > 0 then
 			error(table.concat(problems, "; "))
 		end
 		mentorUnits = mentors
-		local groups = Professions.byMentor(professions)
+		local groups = Professions.byMentor(list)
 		for i = 1, #groups do
 			local candidates = groups[i].candidates
 			local trigger = CreateTrigger()
@@ -498,5 +716,9 @@ do
 				onEnter(candidates)
 			end)
 		end
+		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, onLevel)
+		OnUnitDeindex(function()
+			told[GetIndexedUnit()] = nil
+		end)
 	end
 end

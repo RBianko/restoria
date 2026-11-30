@@ -204,6 +204,187 @@ do
 		RemoveUnit(u)
 	end)
 
+	local damageHook = nil
+	Damage.onBefore(function(e)
+		if damageHook ~= nil then
+			damageHook(e)
+		end
+	end)
+
+	local function remote()
+		return GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098)
+	end
+
+	local function target(owner, dx, dy)
+		local x, y = remote()
+		local u = CreateUnit(owner, FourCC("hfoo"), x + dx, y + (dy or 0), 180)
+		BlzSetUnitMaxHP(u, 100000)
+		SetWidgetLife(u, 100000)
+		BlzSetUnitRealField(u, UNIT_RF_HIT_POINTS_REGENERATION_RATE, 0)
+		return u
+	end
+
+	AT_Test("fact_tier2_deltas_survive_items_and_levels", function()
+		local x, y = remote()
+		local plain = CreateUnit(P, FourCC("H001"), x, y, 0)
+		local tracked = CreateUnit(P, FourCC("H001"), x + 100, y, 0)
+		UnitDeltas.set(tracked, "probe", "armor", 5)
+		UnitDeltas.set(tracked, "probe", "maxLife", 200)
+		local function gap()
+			return string.format("armor %+.2f, max life %+d", BlzGetUnitArmor(tracked) - BlzGetUnitArmor(plain), BlzGetUnitMaxHP(tracked) - BlzGetUnitMaxHP(plain))
+		end
+		fact("UnitDeltas armor +5 / max life +200 right after", gap())
+		local items = {}
+		for _, u in ipairs({plain, tracked}) do
+			for _, c in ipairs({"rde1", "prvt"}) do
+				local it = CreateItem(FourCC(c), GetUnitX(u), GetUnitY(u))
+				SetWidgetLife(it, 1)
+				UnitAddItem(u, it)
+				items[#items + 1] = it
+			end
+		end
+		fact("UnitDeltas gap with rde1 + prvt (armor, +HP item) on both", gap())
+		SetHeroLevel(plain, 10, false)
+		SetHeroLevel(tracked, 10, false)
+		fact("UnitDeltas gap after both level to 10", gap())
+		for i = 1, #items do
+			RemoveItem(items[i])
+		end
+		fact("UnitDeltas gap after the items are gone", gap())
+		RemoveUnit(plain)
+		RemoveUnit(tracked)
+	end)
+
+	AT_Test("fact_tier2_cleave_after_set_event_damage", function()
+		local x, y = remote()
+		local hero = CreateUnit(P, FourCC("H001"), x, y, 0)
+		SetUnitInvulnerable(hero, true)
+		UnitAddAbility(hero, FourCC("ANca"))
+		local main = target(AGGRO, 90, 0)
+		local side = target(AGGRO, 110, 60)
+		PauseUnit(main, true)
+		PauseUnit(side, true)
+		local seen = {}
+		local hook = function(e)
+			if e.source == hero and e.target == main and e.isAttack and seen.main == nil then
+				seen.main = e.amount
+				e.amount = e.amount * 2
+			elseif e.source == hero and e.target == side and seen.side == nil then
+				seen.side = e.amount
+				seen.sideAttack = e.isAttack
+			end
+		end
+		damageHook = hook
+		IssueTargetOrder(hero, "attack", main)
+		AT_WaitUntil(function() return seen.main ~= nil and seen.side ~= nil end, 4)
+		damageHook = nil
+		fact("Cleaving Attack ANca splash vs a doubled main hit", "main original " .. tostring(seen.main) .. " set to "
+			.. tostring(seen.main and seen.main * 2) .. ", splash " .. tostring(seen.side) .. " (isAttack " .. tostring(seen.sideAttack)
+			.. "); splash follows BlzSetEventDamage if it is about the doubled value times the cleave share")
+		RemoveUnit(hero)
+		RemoveUnit(main)
+		RemoveUnit(side)
+	end)
+
+	AT_Test("fact_tier2_revive_while_respawn_sleeps", function()
+		local x, y = remote()
+		local hero = CreateUnit(P, FourCC("H001"), x, y, 0)
+		local previous, previousPet = udg_HeroPlayer[1], udg_PetHero[1]
+		udg_HeroPlayer[1] = hero
+		KillUnit(hero)
+		AT_Wait(1)
+		udg_HeroPlayer[1] = previous
+		udg_PetHero[1] = previousPet
+		local revived = ReviveHero(hero, x, y, true)
+		fact("ReviveHero 1 s into the Respawn sleep", "returned " .. tostring(revived) .. ", alive " .. tostring(UnitAlive(hero)))
+		AT_Wait(10)
+		local vx, vy = GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage)
+		local dv = math.sqrt((GetUnitX(hero) - vx) ^ 2 + (GetUnitY(hero) - vy) ^ 2)
+		local dr = math.sqrt((GetUnitX(hero) - x) ^ 2 + (GetUnitY(hero) - y) ^ 2)
+		fact("after the Respawn sleep ends", "alive " .. tostring(UnitAlive(hero)) .. ", distance to the village " .. math.floor(dv) .. ", to the revive point " .. math.floor(dr))
+		RemoveUnit(hero)
+	end)
+
+	AT_Test("fact_tier2_immolation_toggle", function()
+		local x, y = remote()
+		local hero = CreateUnit(P, FourCC("H001"), x, y, 0)
+		SetUnitInvulnerable(hero, true)
+		local id = FourCC("AEim")
+		UnitAddAbility(hero, id)
+		local ability = BlzGetUnitAbility(hero, id)
+		local drain = ConvertAbilityRealLevelField(FourCC("Eim2"))
+		local damage = ConvertAbilityRealLevelField(FourCC("Eim1"))
+		BlzSetAbilityRealLevelField(ability, drain, 0, 0)
+		BlzSetAbilityRealLevelField(ability, damage, 0, 0)
+		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MAX_MANA))
+		local mana = GetUnitState(hero, UNIT_STATE_MANA)
+		local ordered = IssueImmediateOrder(hero, "immolation")
+		AT_Wait(1)
+		local buff = FourCC("BEim")
+		local on1 = GetUnitAbilityLevel(hero, buff)
+		AT_Wait(12)
+		fact("Immolation AEim with drain 0 (per-unit field)", "order " .. tostring(ordered) .. ", BEim after 1 s " .. on1
+			.. ", after 13 s " .. GetUnitAbilityLevel(hero, buff) .. ", mana " .. mana .. " -> " .. GetUnitState(hero, UNIT_STATE_MANA))
+		IssueImmediateOrder(hero, "unimmolation")
+		AT_Wait(0.5)
+		fact("Immolation off", "BEim " .. GetUnitAbilityLevel(hero, buff))
+		RemoveUnit(hero)
+	end)
+
+	AT_Test("fact_tier2_life_drain_current_order", function()
+		local x, y = remote()
+		local hero = CreateUnit(P, FourCC("H001"), x, y, 0)
+		SetUnitInvulnerable(hero, true)
+		UnitAddAbility(hero, FourCC("ANdr"))
+		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MAX_MANA))
+		local enemy = target(AGGRO, 300)
+		PauseUnit(enemy, true)
+		local ordered = IssueTargetOrder(hero, "drain", enemy)
+		local orders = {}
+		for i = 1, 4 do
+			AT_Wait(0.5)
+			orders[i] = GetUnitCurrentOrder(hero)
+		end
+		fact("Life Drain ANdr: GetUnitCurrentOrder every 0.5 s vs OrderId('drain') " .. OrderId("drain"), "order " .. tostring(ordered) .. ": " .. table.concat(orders, " "))
+		RemoveUnit(hero)
+		RemoveUnit(enemy)
+	end)
+
+	AT_Test("fact_tier2_tornado_slow_aura_owner", function()
+		local x, y = remote()
+		local ward = CreateUnit(P, FourCC("hfoo"), x, y, 0)
+		SetUnitInvulnerable(ward, true)
+		PauseUnit(ward, true)
+		UnitAddAbility(ward, FourCC("Aasl"))
+		local enemy = target(AGGRO, 150)
+		local ally = target(P, -150)
+		AT_Wait(1.5)
+		fact("Tornado Slow Aura Aasl on a Player 1 unit: move speed now / default",
+			"enemy " .. GetUnitMoveSpeed(enemy) .. "/" .. GetUnitDefaultMoveSpeed(enemy) .. ", ally " .. GetUnitMoveSpeed(ally) .. "/" .. GetUnitDefaultMoveSpeed(ally)
+			.. ", ally buff Basl " .. GetUnitAbilityLevel(ally, FourCC("Basl")) .. ", enemy buff " .. GetUnitAbilityLevel(enemy, FourCC("Basl")))
+		RemoveUnit(ward)
+		RemoveUnit(enemy)
+		RemoveUnit(ally)
+	end)
+
+	AT_Test("fact_tier2_remove_negative_buffs", function()
+		local x, y = remote()
+		local source = CreateUnit(P, FourCC("H001"), x, y, 0)
+		SetUnitInvulnerable(source, true)
+		local ally = target(P, 200)
+		local enemyCaster = CreateUnit(AGGRO, FourCC("hfoo"), x - 200, y, 0)
+		PauseUnit(enemyCaster, true)
+		DummyCast.target(source, "Ainf", 1, "innerfire", ally)
+		DummyCast.target(enemyCaster, "Aslo", 1, "slow", ally)
+		AT_Wait(1)
+		local before = "Binf " .. GetUnitAbilityLevel(ally, FourCC("Binf")) .. ", Bslo " .. GetUnitAbilityLevel(ally, FourCC("Bslo"))
+		UnitRemoveBuffs(ally, false, true)
+		fact("UnitRemoveBuffs(u, false, true)", "before: " .. before .. "; after: Binf " .. GetUnitAbilityLevel(ally, FourCC("Binf")) .. ", Bslo " .. GetUnitAbilityLevel(ally, FourCC("Bslo")))
+		RemoveUnit(source)
+		RemoveUnit(ally)
+		RemoveUnit(enemyCaster)
+	end)
+
 	AT_Test("fact_armor_includes_bonus", function()
 		local u = carrier()
 		local base = BlzGetUnitArmor(u)

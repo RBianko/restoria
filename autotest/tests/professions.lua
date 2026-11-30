@@ -14,6 +14,7 @@ do
 		if level > 1 then
 			SetHeroLevel(hero, level, false)
 		end
+		Professions.grantSkills(hero)
 		local previous, previousPet, previousShow = udg_HeroPlayer[1], udg_PetHero[1], udg_PetShow[1]
 		udg_HeroPlayer[1] = hero
 		udg_PetHero[1] = hero
@@ -98,7 +99,7 @@ do
 	local function swapTest(profession, case)
 		withHero(case.base, case.level, function(old)
 			AddHeroXP(old, 37, false)
-			local book = give(old, profession.book)
+			local book = profession.book ~= nil and give(old, profession.book) or nil
 			local helmet = give(old, "I027")
 			local filler = give(old, "I00B")
 			local blade = give(old, "I028")
@@ -114,6 +115,7 @@ do
 			end
 			local xp, sp, hp = GetHeroXP(old), Stats.get(old, "spellPower"), Stats.get(old, "healPower")
 			local sets = abilityLevels(old, SET_ABILITIES)
+			local expected = Professions.transitionLevels(profession, function(id) return GetUnitAbilityLevel(old, id) end)
 			udg_PetShow[1] = 1
 			walkToMentor(old, profession)
 			local hero = waitSwap(old)
@@ -122,7 +124,9 @@ do
 			AT_Equal(GetUnitTypeId(old), 0, "old hero removed")
 			AT_Equal(GetHeroLevel(hero), case.level, "level kept")
 			AT_Equal(GetHeroXP(hero), xp, "XP kept")
-			AT_Equal(GetItemTypeId(book), 0, "book consumed")
+			if book ~= nil then
+				AT_Equal(GetItemTypeId(book), 0, "book consumed")
+			end
 			for slot = 1, 5 do
 				if slots[slot] ~= nil then
 					AT_Equal(slotOf(hero, slots[slot]), slot, GetItemName(slots[slot]) .. " slot")
@@ -136,7 +140,7 @@ do
 			AT_Equal(abilityLevels(hero, SET_ABILITIES), sets, "Bandit set A04Z,A03K levels")
 			for i = 1, #profession.skills do
 				local skill = profession.skills[i]
-				AT_Equal(GetUnitAbilityLevel(hero, skill.id), 1, skill.code .. " level")
+				AT_Equal(GetUnitAbilityLevel(hero, skill.id), expected[i], skill.code .. " level")
 			end
 			AT_Equal(udg_PetHero[1], hero, "pet follows the new hero")
 			local pet = udg_Pet[1]
@@ -165,10 +169,13 @@ do
 		end)
 	end
 
-	-- Every skill at once at the min level, the 5 levels books reach, and nothing changes on level-up.
+	-- The granted skills at once at the min level, the 5 levels books reach, and nothing changes on level-up.
 	local function skillsTest(profession, case)
 		withHero(case.base, case.level, function(old)
-			give(old, profession.book)
+			if profession.book ~= nil then
+				give(old, profession.book)
+			end
+			local expected = Professions.transitionLevels(profession, function(id) return GetUnitAbilityLevel(old, id) end)
 			walkToMentor(old, profession)
 			local hero = waitSwap(old)
 			AT_Check(hero ~= nil, "no swap into " .. profession.code .. " at level " .. case.level)
@@ -176,8 +183,10 @@ do
 			for i = 1, #profession.skills do
 				local skill = profession.skills[i]
 				codes[i] = skill.code
-				AT_Equal(GetUnitAbilityLevel(hero, skill.id), 1, skill.code .. " at level " .. case.level)
-				AT_Equal(SkillBooks.maxLevel(hero, skill.id), 5, skill.code .. " levels (books reach 5)")
+				AT_Equal(GetUnitAbilityLevel(hero, skill.id), expected[i], skill.code .. " at level " .. case.level)
+				if expected[i] > 0 then
+					AT_Equal(SkillBooks.maxLevel(hero, skill.id), 5, skill.code .. " levels (books reach 5)")
+				end
 			end
 			local before = abilityLevels(hero, codes)
 			SetHeroLevel(hero, case.level + 6, false)

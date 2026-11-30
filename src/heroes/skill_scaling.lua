@@ -1,4 +1,6 @@
-SkillScaling = {}
+SkillScaling = {
+	LEVELS = 5,
+}
 
 do
 	local ROWS = {
@@ -22,16 +24,98 @@ do
 		{code = "A01R", kind = "heal", shape = "hot", stat = "INT", flat = {65, 95, 125, 155, 180}, k = {1.45, 1.65, 1.75, 1.85, 1.95}, duration = 10, ticks = 10},
 	}
 
-	local STATS = {STR = true, AGI = true, INT = true}
-	local byCode = {}
-	for i = 1, #ROWS do
-		local row = ROWS[i]
-		assert(byCode[row.code] == nil, "SkillScaling: " .. row.code .. " listed twice")
-		assert(STATS[row.stat], "SkillScaling: " .. row.code .. " has no stat")
-		assert(#row.flat == 5 and #row.k == 5, "SkillScaling: " .. row.code .. " needs 5 levels")
-		assert(row.shape ~= "dot" and row.shape ~= "hot" or (row.duration and row.ticks), "SkillScaling: " .. row.code .. " needs duration and ticks")
-		byCode[row.code] = row
+	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
+	-- Attack damage and armor grow on their own, so their coefficients stay flat over the levels.
+	local GROWS_ALONE = {ATK = true, ARMOR = true}
+	local KINDS = {damage = true, heal = true}
+
+	local function round5(x)
+		return math.floor(x / 5 + 0.5) * 5
 	end
+
+	local function round2(x)
+		return math.floor(x * 100 + 0.5) / 100
+	end
+
+	-- Tier-2 levels after the first: flat +12 % of level 1 each (rounded to 5), k +0.05 each (+0.01 below 0.5).
+	function SkillScaling.curveFlat(flat1)
+		local out = {}
+		for n = 1, SkillScaling.LEVELS do
+			out[n] = n == 1 and flat1 or round5(flat1 * (1 + 0.12 * (n - 1)))
+		end
+		return out
+	end
+
+	function SkillScaling.curveK(k1, stat)
+		local step = GROWS_ALONE[stat] and 0 or (k1 >= 0.5 and 0.05 or 0.01)
+		local out = {}
+		for n = 1, SkillScaling.LEVELS do
+			out[n] = round2(k1 + step * (n - 1))
+		end
+		return out
+	end
+
+	function SkillScaling.linear(v1, v2)
+		local out = {}
+		for n = 1, SkillScaling.LEVELS do
+			out[n] = v1 + (v2 - v1) * (n - 1)
+		end
+		return out
+	end
+
+	-- A number for flat or k is its level 1 value; the tier-2 curve gives the rest.
+	local function compileSet(set, name)
+		if not KINDS[set.kind] then
+			error(name .. ": kind must be damage or heal", 3)
+		end
+		if not STATS[set.stat] then
+			error(name .. ": unknown stat " .. tostring(set.stat), 3)
+		end
+		if type(set.flat) == "number" then
+			set.flat = SkillScaling.curveFlat(set.flat)
+		end
+		if type(set.k) == "number" then
+			set.k = SkillScaling.curveK(set.k, set.stat)
+		end
+		if type(set.flat) ~= "table" or type(set.k) ~= "table" or #set.flat ~= SkillScaling.LEVELS or #set.k ~= SkillScaling.LEVELS then
+			error(name .. ": needs " .. SkillScaling.LEVELS .. " levels", 3)
+		end
+		set.terms = set.terms or {}
+		for i = 1, #set.terms do
+			local term = set.terms[i]
+			if not STATS[term.stat] then
+				error(name .. ": term " .. i .. " has an unknown stat " .. tostring(term.stat), 3)
+			end
+			if type(term.k) == "number" then
+				term.k = SkillScaling.curveK(term.k, term.stat)
+			end
+			if type(term.k) ~= "table" or #term.k ~= SkillScaling.LEVELS then
+				error(name .. ": term " .. i .. " needs " .. SkillScaling.LEVELS .. " levels", 3)
+			end
+		end
+	end
+
+	function SkillScaling.compile(rows)
+		local byCode = {}
+		for i = 1, #rows do
+			local row = rows[i]
+			local name = "SkillScaling: " .. tostring(row.code)
+			if byCode[row.code] ~= nil then
+				error(name .. " listed twice", 2)
+			end
+			compileSet(row, name)
+			if row.second ~= nil then
+				compileSet(row.second, name .. " second set")
+			end
+			if (row.shape == "dot" or row.shape == "hot") and not (row.duration and row.ticks) then
+				error(name .. " needs duration and ticks", 2)
+			end
+			byCode[row.code] = row
+		end
+		return byCode
+	end
+
+	local byCode = SkillScaling.compile(ROWS)
 
 	SkillScaling.ROWS = ROWS
 
@@ -40,9 +124,15 @@ do
 	end
 
 	-- Heals return the base amount: Heal.apply adds heal power itself.
-	function SkillScaling.compute(row, level, statValue, spellPower)
-		local amount = row.flat[level] + row.k[level] * statValue
-		if row.kind == "damage" then
+	function SkillScaling.compute(set, level, statValue, spellPower, termValues)
+		local amount = set.flat[level] + set.k[level] * statValue
+		local terms = set.terms
+		if terms ~= nil then
+			for i = 1, #terms do
+				amount = amount + terms[i].k[level] * termValues[i]
+			end
+		end
+		if set.kind == "damage" then
 			amount = amount * (1.00 + (spellPower or 0.00))
 		end
 		return amount
@@ -53,13 +143,25 @@ do
 			return GetHeroStr(unit, true)
 		elseif stat == "AGI" then
 			return GetHeroAgi(unit, true)
+		elseif stat == "ATK" then
+			return Stats.attackDamage(unit)
+		elseif stat == "ARMOR" then
+			return BlzGetUnitArmor(unit)
 		end
 		return GetHeroInt(unit, true)
 	end
 
-	function SkillScaling.amount(caster, row, level)
-		local power = row.kind == "damage" and Stats.get(caster, "spellPower") or 0.00
-		return SkillScaling.compute(row, level, SkillScaling.statOf(caster, row.stat), power)
+	function SkillScaling.amount(caster, row, level, which)
+		local set = which ~= nil and row[which] or row
+		local power = set.kind == "damage" and Stats.get(caster, "spellPower") or 0.00
+		local termValues = nil
+		if #set.terms > 0 then
+			termValues = {}
+			for i = 1, #set.terms do
+				termValues[i] = SkillScaling.statOf(caster, set.terms[i].stat)
+			end
+		end
+		return SkillScaling.compute(set, level, SkillScaling.statOf(caster, set.stat), power, termValues)
 	end
 
 	-- Shares of a chain heal: each target gets growth times the previous one, all of them sum to the total.

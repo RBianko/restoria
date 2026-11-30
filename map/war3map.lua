@@ -548,6 +548,782 @@ do
 		return BlzGetUnitBaseDamage(unit, 0) + dice * (sides + 1) / 2.0 + Stats.attackBonus(unit)
 	end
 end
+Clock = {}
+
+do
+	local timer = nil
+
+	function Clock.now()
+		if timer == nil then
+			timer = CreateTimer()
+			TimerStart(timer, 1000000.00, false, nil)
+		end
+		return TimerGetElapsed(timer)
+	end
+end
+Targets = {}
+
+do
+	local scratch = nil
+
+	function Targets.segmentDistance2(px, py, ax, ay, bx, by)
+		local dx, dy = bx - ax, by - ay
+		local length2 = dx * dx + dy * dy
+		local t = 0.00
+		if length2 > 0 then
+			t = ((px - ax) * dx + (py - ay) * dy) / length2
+			if t < 0 then
+				t = 0.00
+			elseif t > 1 then
+				t = 1.00
+			end
+		end
+		local cx, cy = ax + t * dx - px, ay + t * dy - py
+		return cx * cx + cy * cy, t
+	end
+
+	-- Entries {unit, d, n}: stable by d, ties keep enumeration order (the same on every client).
+	function Targets.sort(list)
+		table.sort(list, function(a, b)
+			if a.d ~= b.d then
+				return a.d < b.d
+			end
+			return a.n < b.n
+		end)
+		return list
+	end
+
+	local function enum(x, y, radius, visit)
+		if scratch == nil then
+			scratch = CreateGroup()
+		end
+		GroupEnumUnitsInRange(scratch, x, y, radius, nil)
+		ForGroup(scratch, function()
+			visit(GetEnumUnit())
+		end)
+		GroupClear(scratch)
+	end
+
+	function Targets.near(x, y, radius, keep)
+		local list = {}
+		enum(x, y, radius, function(u)
+			if keep(u) then
+				local dx, dy = GetUnitX(u) - x, GetUnitY(u) - y
+				list[#list + 1] = {unit = u, d = dx * dx + dy * dy, n = #list}
+			end
+		end)
+		return Targets.sort(list)
+	end
+
+	-- d is the distance along the line from (x1, y1).
+	function Targets.line(x1, y1, x2, y2, halfWidth, keep)
+		local dx, dy = x2 - x1, y2 - y1
+		local length = math.sqrt(dx * dx + dy * dy)
+		local list = {}
+		enum((x1 + x2) / 2, (y1 + y2) / 2, length / 2 + halfWidth, function(u)
+			local d2, t = Targets.segmentDistance2(GetUnitX(u), GetUnitY(u), x1, y1, x2, y2)
+			if d2 <= halfWidth * halfWidth and keep(u) then
+				list[#list + 1] = {unit = u, d = t * length, n = #list}
+			end
+		end)
+		return Targets.sort(list)
+	end
+
+	function Targets.enemiesOf(caster)
+		local owner = GetOwningPlayer(caster)
+		return function(u)
+			return UnitAlive(u) and IsUnitEnemy(u, owner) and not IsUnitHidden(u)
+				and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE)
+		end
+	end
+
+	function Targets.alliesOf(caster)
+		local owner = GetOwningPlayer(caster)
+		return function(u)
+			return UnitAlive(u) and not IsUnitEnemy(u, owner) and not IsUnitHidden(u)
+				and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
+		end
+	end
+
+	function Targets.pointBefore(ax, ay, bx, by, gap)
+		local dx, dy = bx - ax, by - ay
+		local length = math.sqrt(dx * dx + dy * dy)
+		if length <= gap then
+			return ax, ay
+		end
+		local f = (length - gap) / length
+		return ax + dx * f, ay + dy * f
+	end
+end
+SkillMarks = {}
+
+do
+	local SWEEP = 0.10
+
+	-- Expired marks read as absent at once; sweep drops them and calls onExpire.
+	function SkillMarks.newStore(now)
+		local store = {}
+		local byTarget = {}
+		local all = {}
+
+		local function live(mark, t)
+			return mark.stacks > 0 and (mark.expires == nil or mark.expires > t)
+		end
+
+		local function slot(target, name, owner)
+			local names = byTarget[target]
+			local list = names and names[name]
+			if list == nil then
+				return nil, nil
+			end
+			for i = 1, #list do
+				if owner == nil or list[i].owner == owner then
+					return list[i], list
+				end
+			end
+			return nil, list
+		end
+
+		local function drop(mark)
+			mark.stacks = 0
+			local names = byTarget[mark.target]
+			local list = names and names[mark.name]
+			if list == nil then
+				return
+			end
+			for i = #list, 1, -1 do
+				if list[i] == mark then
+					table.remove(list, i)
+				end
+			end
+			if #list == 0 then
+				names[mark.name] = nil
+			end
+		end
+
+		function store.add(target, name, opts)
+			opts = opts or {}
+			local t = now()
+			local mark, list = slot(target, name, opts.owner)
+			if mark ~= nil and not live(mark, t) then
+				drop(mark)
+				mark = nil
+				list = nil
+			end
+			if mark == nil then
+				mark = {target = target, name = name, owner = opts.owner, stacks = 0, data = opts.data or {}}
+				local names = byTarget[target]
+				if names == nil then
+					names = {}
+					byTarget[target] = names
+				end
+				list = names[name]
+				if list == nil then
+					list = {}
+					names[name] = list
+				end
+				list[#list + 1] = mark
+			end
+			mark.stacks = mark.stacks + (opts.stacks or 1)
+			if opts.max ~= nil and mark.stacks > opts.max then
+				mark.stacks = opts.max
+			end
+			if opts.duration ~= nil then
+				mark.expires = t + opts.duration
+				if not mark.queued then
+					mark.queued = true
+					all[#all + 1] = mark
+				end
+			end
+			if opts.onExpire ~= nil then
+				mark.onExpire = opts.onExpire
+			end
+			return mark
+		end
+
+		-- owner nil: the oldest live mark of any owner.
+		function store.get(target, name, owner)
+			local names = byTarget[target]
+			local list = names and names[name]
+			if list == nil then
+				return nil
+			end
+			local t = now()
+			for i = 1, #list do
+				local mark = list[i]
+				if (owner == nil or mark.owner == owner) and live(mark, t) then
+					return mark
+				end
+			end
+			return nil
+		end
+
+		function store.stacks(target, name, owner)
+			local mark = store.get(target, name, owner)
+			return mark ~= nil and mark.stacks or 0
+		end
+
+		-- No onExpire.
+		function store.consume(target, name, owner)
+			local mark = store.get(target, name, owner)
+			if mark == nil then
+				return 0, nil
+			end
+			local stacks = mark.stacks
+			drop(mark)
+			return stacks, mark
+		end
+
+		function store.remove(target, name, owner)
+			store.consume(target, name, owner)
+		end
+
+		function store.clear(target)
+			local names = byTarget[target]
+			if names == nil then
+				return
+			end
+			byTarget[target] = nil
+			for i = 1, #all do
+				if all[i].target == target then
+					all[i].stacks = 0
+				end
+			end
+		end
+
+		-- Returns how many marks still wait for their expiry.
+		function store.sweep()
+			local t = now()
+			local expired, kept = {}, {}
+			for i = 1, #all do
+				local mark = all[i]
+				if mark.stacks > 0 then
+					if mark.expires <= t then
+						expired[#expired + 1] = mark
+					else
+						kept[#kept + 1] = mark
+					end
+				end
+			end
+			all = kept
+			for i = 1, #expired do
+				local mark = expired[i]
+				local stacks = mark.stacks
+				drop(mark)
+				if mark.onExpire ~= nil then
+					mark.stacks = stacks
+					SafeCall(mark.onExpire, mark)
+					mark.stacks = 0
+				end
+			end
+			return #all
+		end
+
+		return store
+	end
+
+	local store = nil
+	local ticking = nil
+
+	local function game()
+		if store == nil then
+			store = SkillMarks.newStore(Clock.now)
+			OnUnitDeindex(function()
+				store.clear(GetIndexedUnit())
+			end)
+		end
+		return store
+	end
+
+	local function startSweep()
+		if ticking ~= nil then
+			return
+		end
+		ticking = CreateTimer()
+		TimerStart(ticking, SWEEP, true, function()
+			if store.sweep() == 0 then
+				PauseTimer(ticking)
+				DestroyTimer(ticking)
+				ticking = nil
+			end
+		end)
+	end
+
+	function SkillMarks.add(target, name, opts)
+		local mark = game().add(target, name, opts)
+		if mark.expires ~= nil then
+			startSweep()
+		end
+		return mark
+	end
+
+	function SkillMarks.get(target, name, owner)
+		return game().get(target, name, owner)
+	end
+
+	function SkillMarks.stacks(target, name, owner)
+		return game().stacks(target, name, owner)
+	end
+
+	function SkillMarks.consume(target, name, owner)
+		return game().consume(target, name, owner)
+	end
+
+	function SkillMarks.remove(target, name, owner)
+		game().remove(target, name, owner)
+	end
+
+	function SkillMarks.clear(target)
+		game().clear(target)
+	end
+end
+UnitDeltas = {}
+
+do
+	-- Only what a source added is ever taken back; items and other scripts changing the same field are left alone.
+	function UnitDeltas.newLedger()
+		local ledger = {total = 0}
+		local amounts = {}
+
+		function ledger.set(key, amount)
+			local change = amount - (amounts[key] or 0)
+			if amount == 0 then
+				amounts[key] = nil
+			else
+				amounts[key] = amount
+			end
+			ledger.total = ledger.total + change
+			return change
+		end
+
+		function ledger.get(key)
+			return amounts[key] or 0
+		end
+
+		return ledger
+	end
+
+	local FIELDS = {
+		armor = {
+			read = function(u) return BlzGetUnitRealField(u, UNIT_RF_DEFENSE) end,
+			write = function(u, value) BlzSetUnitRealField(u, UNIT_RF_DEFENSE, value) end,
+		},
+		-- Max life is an integer; the current life keeps its share of the maximum.
+		maxLife = {
+			integer = true,
+			read = function(u) return BlzGetUnitMaxHP(u) end,
+			write = function(u, value)
+				local before = BlzGetUnitMaxHP(u)
+				local life = GetWidgetLife(u)
+				BlzSetUnitMaxHP(u, value)
+				if before > 0 and life > 0.405 then
+					SetWidgetLife(u, math.max(life * value / before, 1.00))
+				end
+			end,
+		},
+	}
+
+	local ledgers = {}
+	local timedId = 0
+	local watching = false
+
+	local function ledgerOf(unit, field, create)
+		local fields = ledgers[unit]
+		if fields == nil then
+			if not create then
+				return nil
+			end
+			if not watching then
+				watching = true
+				OnUnitDeindex(function()
+					ledgers[GetIndexedUnit()] = nil
+				end)
+			end
+			fields = {}
+			ledgers[unit] = fields
+		end
+		local ledger = fields[field]
+		if ledger == nil and create then
+			ledger = UnitDeltas.newLedger()
+			fields[field] = ledger
+		end
+		return ledger
+	end
+
+	function UnitDeltas.set(unit, key, field, amount)
+		local spec = FIELDS[field]
+		assert(spec ~= nil, "UnitDeltas: unknown field " .. tostring(field))
+		if spec.integer then
+			amount = math.floor(amount + 0.5)
+		end
+		local ledger = ledgerOf(unit, field, amount ~= 0)
+		if ledger == nil then
+			return 0
+		end
+		local change = ledger.set(key, amount)
+		if change ~= 0 then
+			spec.write(unit, spec.read(unit) + change)
+		end
+		return change
+	end
+
+	function UnitDeltas.get(unit, key, field)
+		local ledger = ledgerOf(unit, field, false)
+		return ledger ~= nil and ledger.get(key) or 0
+	end
+
+	function UnitDeltas.total(unit, field)
+		local ledger = ledgerOf(unit, field, false)
+		return ledger ~= nil and ledger.total or 0
+	end
+
+	function UnitDeltas.timed(unit, field, amount, duration)
+		timedId = timedId + 1
+		local key = "timed " .. timedId
+		UnitDeltas.set(unit, key, field, amount)
+		local timer = CreateTimer()
+		local function undo()
+			if timer == nil then
+				return
+			end
+			DestroyTimer(timer)
+			timer = nil
+			if GetUnitTypeId(unit) ~= 0 then
+				UnitDeltas.set(unit, key, field, 0)
+			end
+		end
+		TimerStart(timer, duration, false, undo)
+		return undo
+	end
+end
+Dash = {
+	STEP = 0.03,
+}
+
+do
+	local CROW_FORM = FourCC("Amrf")
+
+	function Dash.path(x0, y0, x1, y1, duration, step)
+		local steps = math.max(1, math.floor(duration / step + 0.5))
+		local points = {}
+		for i = 1, steps do
+			local f = i / steps
+			points[i] = {x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f, f = f}
+		end
+		return points
+	end
+
+	function Dash.arcHeight(f, peak)
+		return 4.00 * peak * f * (1.00 - f)
+	end
+
+	-- A slide stops before the first unwalkable point; an arc flies over and lands on the last walkable one.
+	function Dash.stopIndex(points, walkable, arc)
+		if arc then
+			for i = #points, 1, -1 do
+				if walkable(points[i].x, points[i].y) then
+					return i
+				end
+			end
+			return 0
+		end
+		for i = 1, #points do
+			if not walkable(points[i].x, points[i].y) then
+				return i - 1
+			end
+		end
+		return #points
+	end
+
+	local function walkable(x, y)
+		return not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY)
+	end
+
+	function Dash.move(unit, x, y, opts)
+		opts = opts or {}
+		local duration = opts.duration or 0.30
+		local height = opts.height or 0.00
+		local x0, y0 = GetUnitX(unit), GetUnitY(unit)
+		local points = Dash.path(x0, y0, x, y, duration, Dash.STEP)
+		local last = Dash.stopIndex(points, walkable, height > 0)
+		local stopped = last < #points
+		if height > 0 and stopped and last > 0 then
+			points = Dash.path(x0, y0, points[last].x, points[last].y, duration, Dash.STEP)
+			last = #points
+		end
+		local baseHeight = GetUnitFlyHeight(unit)
+		if height > 0 and UnitAddAbility(unit, CROW_FORM) then
+			UnitRemoveAbility(unit, CROW_FORM)
+		end
+		SetUnitFacing(unit, bj_RADTODEG * Atan2(y - y0, x - x0))
+		BlzPauseUnitEx(unit, true)
+		local timer = CreateTimer()
+		local i = 0
+		local function finish()
+			PauseTimer(timer)
+			DestroyTimer(timer)
+			BlzPauseUnitEx(unit, false)
+			if height > 0 then
+				SetUnitFlyHeight(unit, baseHeight, 0.00)
+			end
+			local ex, ey = GetUnitX(unit), GetUnitY(unit)
+			if opts.onLand ~= nil and UnitAlive(unit) then
+				opts.onLand(unit, ex, ey, stopped)
+			end
+		end
+		if last == 0 then
+			finish()
+			return
+		end
+		TimerStart(timer, Dash.STEP, true, function()
+			i = i + 1
+			if not UnitAlive(unit) then
+				finish()
+				return
+			end
+			local point = points[i]
+			SetUnitX(unit, point.x)
+			SetUnitY(unit, point.y)
+			if height > 0 then
+				SetUnitFlyHeight(unit, baseHeight + Dash.arcHeight(point.f, height), 0.00)
+			end
+			if i >= last then
+				finish()
+			end
+		end)
+	end
+end
+Zones = {}
+
+do
+	local TIMED_LIFE = FourCC("BTLF")
+	local live = {}
+
+	-- The first tick comes one interval after the start.
+	function Zones.tickCount(duration, interval)
+		return math.floor(duration / interval + 0.0001)
+	end
+
+	function Zones.contains(zone, x, y)
+		local dx, dy = x - zone.x, y - zone.y
+		return dx * dx + dy * dy <= zone.radius * zone.radius
+	end
+
+	local function forget(zone)
+		for i = #live, 1, -1 do
+			if live[i] == zone then
+				table.remove(live, i)
+			end
+		end
+	end
+
+	function Zones.stop(zone)
+		if zone.stopped then
+			return
+		end
+		zone.stopped = true
+		forget(zone)
+		if zone.timer ~= nil then
+			PauseTimer(zone.timer)
+			DestroyTimer(zone.timer)
+			zone.timer = nil
+		end
+		if zone.effect ~= nil then
+			DestroyEffect(zone.effect)
+			zone.effect = nil
+		end
+		if zone.ward ~= nil and UnitAlive(zone.ward) then
+			KillUnit(zone.ward)
+		end
+		if zone.onEnd ~= nil then
+			SafeCall(zone.onEnd, zone)
+		end
+	end
+
+	-- A ward or a followed unit ends the zone when it dies.
+	function Zones.start(opts)
+		local zone = {
+			owner = opts.owner, x = opts.x, y = opts.y, radius = opts.radius, tag = opts.tag, follow = opts.follow,
+			onTick = opts.onTick, onEnd = opts.onEnd, ticks = 0, data = opts.data or {},
+		}
+		if zone.follow ~= nil then
+			zone.x, zone.y = GetUnitX(zone.follow), GetUnitY(zone.follow)
+		end
+		local interval = opts.interval or opts.duration
+		zone.maxTicks = Zones.tickCount(opts.duration, interval)
+		if opts.ward ~= nil then
+			zone.ward = CreateUnit(GetOwningPlayer(opts.owner), FourCC(opts.ward), zone.x, zone.y, bj_UNIT_FACING)
+			UnitApplyTimedLife(zone.ward, TIMED_LIFE, opts.duration + 0.10)
+		end
+		if opts.effect ~= nil then
+			zone.effect = AddSpecialEffect(opts.effect, zone.x, zone.y)
+		end
+		live[#live + 1] = zone
+		zone.timer = CreateTimer()
+		TimerStart(zone.timer, interval, true, function()
+			if zone.follow ~= nil then
+				if not UnitAlive(zone.follow) then
+					Zones.stop(zone)
+					return
+				end
+				zone.x, zone.y = GetUnitX(zone.follow), GetUnitY(zone.follow)
+			end
+			if zone.ward ~= nil and not UnitAlive(zone.ward) then
+				Zones.stop(zone)
+				return
+			end
+			zone.ticks = zone.ticks + 1
+			if zone.onTick ~= nil then
+				SafeCall(zone.onTick, zone)
+			end
+			if zone.ticks >= zone.maxTicks then
+				Zones.stop(zone)
+			end
+		end)
+		return zone
+	end
+
+	function Zones.units(zone, keep)
+		if zone.follow ~= nil and UnitAlive(zone.follow) then
+			zone.x, zone.y = GetUnitX(zone.follow), GetUnitY(zone.follow)
+		end
+		return Targets.near(zone.x, zone.y, zone.radius, keep)
+	end
+
+	function Zones.covering(unit, tag, alliedOnly)
+		local x, y = GetUnitX(unit), GetUnitY(unit)
+		for i = 1, #live do
+			local zone = live[i]
+			if zone.tag == tag then
+				if zone.follow ~= nil and UnitAlive(zone.follow) then
+					zone.x, zone.y = GetUnitX(zone.follow), GetUnitY(zone.follow)
+				end
+				if Zones.contains(zone, x, y) and (not alliedOnly or not IsUnitEnemy(unit, GetOwningPlayer(zone.owner))) then
+					return zone
+				end
+			end
+		end
+		return nil
+	end
+
+	-- stats.damage is the base damage, before dice.
+	function Zones.summon(player, code, x, y, duration, stats)
+		local unit = CreateUnit(player, FourCC(code), x, y, bj_UNIT_FACING)
+		stats = stats or {}
+		if stats.life ~= nil then
+			BlzSetUnitMaxHP(unit, math.floor(stats.life + 0.5))
+			SetWidgetLife(unit, stats.life)
+		end
+		if stats.damage ~= nil then
+			BlzSetUnitBaseDamage(unit, math.floor(stats.damage + 0.5), 0)
+		end
+		if stats.armor ~= nil then
+			BlzSetUnitArmor(unit, stats.armor)
+		end
+		if duration ~= nil then
+			UnitApplyTimedLife(unit, TIMED_LIFE, duration)
+		end
+		return unit
+	end
+end
+DummyCast = {
+	LIFE = 3.00,
+}
+
+do
+	local DUMMY = "h01T"
+	local TIMED_LIFE = FourCC("BTLF")
+
+	-- The dummy (invulnerable, locust, no model, 999999 mana) turns slowly, so it is created facing the target.
+	local function dummyFor(source, abilityCode, level, x, y, tx, ty)
+		local id = FourCC(abilityCode)
+		local dummy = CreateUnit(GetOwningPlayer(source), FourCC(DUMMY), x, y, bj_RADTODEG * Atan2(ty - y, tx - x))
+		UnitAddAbility(dummy, id)
+		if level > 1 then
+			SetUnitAbilityLevel(dummy, id, level)
+		end
+		UnitApplyTimedLife(dummy, TIMED_LIFE, DummyCast.LIFE)
+		return dummy
+	end
+
+	function DummyCast.target(source, abilityCode, level, order, target)
+		local x, y = GetUnitX(source), GetUnitY(source)
+		local dummy = dummyFor(source, abilityCode, level, x, y, GetUnitX(target), GetUnitY(target))
+		return IssueTargetOrder(dummy, order, target), dummy
+	end
+
+	function DummyCast.point(source, abilityCode, level, order, x, y)
+		local sx, sy = GetUnitX(source), GetUnitY(source)
+		local dummy = dummyFor(source, abilityCode, level, sx, sy, x, y)
+		return IssuePointOrder(dummy, order, x, y), dummy
+	end
+
+	function DummyCast.instant(source, abilityCode, level, order, x, y)
+		local dummy = dummyFor(source, abilityCode, level, x, y, x + 1, y)
+		return IssueImmediateOrder(dummy, order), dummy
+	end
+end
+Channel = {}
+
+do
+	function Channel.step(state)
+		if not state.casterAlive then
+			return "died"
+		end
+		if state.order ~= state.expected then
+			return "interrupted"
+		end
+		if state.target ~= nil then
+			if not state.targetAlive then
+				return "lost"
+			end
+			if state.breakRange ~= nil and state.distance2 > state.breakRange * state.breakRange then
+				return "range"
+			end
+		end
+		return "tick"
+	end
+
+	-- The channel holds while the caster's current order stays the one it had at this call (call it from the spell effect).
+	function Channel.track(caster, opts)
+		local expected = opts.order or GetUnitCurrentOrder(caster)
+		local target = opts.target
+		local timer = CreateTimer()
+		local done = 0
+		local function finish(reason)
+			PauseTimer(timer)
+			DestroyTimer(timer)
+			if opts.onEnd ~= nil then
+				SafeCall(opts.onEnd, done, reason)
+			end
+		end
+		TimerStart(timer, opts.interval, true, function()
+			local distance2 = 0.00
+			if target ~= nil then
+				local dx, dy = GetUnitX(target) - GetUnitX(caster), GetUnitY(target) - GetUnitY(caster)
+				distance2 = dx * dx + dy * dy
+			end
+			local next = Channel.step({
+				casterAlive = UnitAlive(caster), order = GetUnitCurrentOrder(caster), expected = expected,
+				target = target, targetAlive = target ~= nil and UnitAlive(target), distance2 = distance2,
+				breakRange = opts.breakRange,
+			})
+			if next ~= "tick" then
+				finish(next)
+				return
+			end
+			done = done + 1
+			if opts.onTick ~= nil and SafeCall(opts.onTick, done) == false then
+				finish("stopped")
+				return
+			end
+			if done >= opts.ticks then
+				finish("done")
+			end
+		end)
+		return expected
+	end
+end
 Difficulty = {
 	MAX_PLAYERS = 7,
 	CHECK_EVERY = 60.00,
@@ -10351,7 +11127,13 @@ do
 		{id = "bard", tier = 1, from = {"H00K"}, to = "H00C", book = "I00W", mentor = "h02E", minLevel = 10, skills = {"A015", "A00S", "A05T"}},
 	}
 
+	-- Same append-only rules; a skill also in the parent row is kept with its level, only granted ones come with the swap.
+	local TIER2_PROFESSIONS = {}
+
 	Professions.MENTOR_RANGE = MENTOR_RANGE
+	-- An upgraded skill starts at UPGRADE_LEVEL when its parent was at UPGRADE_FROM or more, else at 1.
+	Professions.UPGRADE_FROM = 3
+	Professions.UPGRADE_LEVEL = 2
 
 	-- Append only, also inside each skills list: save v2 stores a base hero's learned skill levels in this order.
 	local BASE_SKILLS = {
@@ -10389,8 +11171,11 @@ do
 			if byTarget[row.to] ~= nil then
 				error(name .. ": " .. row.to .. " is already the hero of " .. byTarget[row.to].id, 2)
 			end
-			if not isRawcode(row.book, "I") then
+			if (row.book ~= nil or row.tier == 1) and not isRawcode(row.book, "I") then
 				error(name .. ": book is not an item rawcode", 2)
+			end
+			if row.questDone ~= nil and type(row.questDone) ~= "function" then
+				error(name .. ": questDone must be a function", 2)
 			end
 			if type(row.mentor) ~= "string" or #row.mentor ~= 4 or row.mentor:match("^%w+$") == nil then
 				error(name .. ": mentor is not a unit rawcode", 2)
@@ -10403,8 +11188,8 @@ do
 			end
 			local profession = {
 				index = i, id = row.id, tier = row.tier, code = row.to, toId = FourCC(row.to), book = row.book,
-				bookId = FourCC(row.book), mentor = row.mentor, mentorId = FourCC(row.mentor), minLevel = row.minLevel,
-				from = {}, fromIds = {}, skills = {},
+				bookId = row.book ~= nil and FourCC(row.book) or nil, mentor = row.mentor, mentorId = FourCC(row.mentor),
+				minLevel = row.minLevel, questDone = row.questDone, from = {}, fromIds = {}, skills = {}, skillByCode = {},
 			}
 			for j = 1, #row.from do
 				local code = row.from[j]
@@ -10414,9 +11199,9 @@ do
 				if code == row.to then
 					error(name .. ": from and to are the same hero", 2)
 				end
-				local key = row.mentor .. " " .. code .. " " .. row.book
+				local key = row.mentor .. " " .. code .. " " .. tostring(row.book)
 				if taught[key] ~= nil then
-					error(name .. ": mentor " .. row.mentor .. " already teaches " .. taught[key] .. " to " .. code .. " for book " .. row.book, 2)
+					error(name .. ": mentor " .. row.mentor .. " already teaches " .. taught[key] .. " to " .. code .. " for book " .. tostring(row.book), 2)
 				end
 				taught[key] = row.id
 				profession.from[j] = code
@@ -10438,7 +11223,33 @@ do
 					error(name .. ": skill " .. code .. " listed twice", 2)
 				end
 				seen[code] = true
-				profession.skills[j] = {code = code, id = FourCC(code)}
+				profession.skills[j] = {code = code, id = FourCC(code), tier = row.tier}
+				profession.skillByCode[code] = profession.skills[j]
+			end
+			local granted = row.granted or row.skills
+			if type(granted) ~= "table" or #granted == 0 then
+				error(name .. ": granted is empty", 2)
+			end
+			for j = 1, #granted do
+				local skill = profession.skillByCode[granted[j]]
+				if skill == nil then
+					error(name .. ": granted skill " .. tostring(granted[j]) .. " is not in skills", 2)
+				end
+				skill.granted = true
+			end
+			if row.inherits ~= nil and type(row.inherits) ~= "table" then
+				error(name .. ": inherits must be a table", 2)
+			end
+			for upgrade, parent in pairs(row.inherits or {}) do
+				local skill = profession.skillByCode[upgrade]
+				if skill == nil then
+					error(name .. ": inherited skill " .. tostring(upgrade) .. " is not in skills", 2)
+				end
+				if not isRawcode(parent, "A") then
+					error(name .. ": " .. upgrade .. " inherits from " .. tostring(parent) .. ", not an ability rawcode", 2)
+				end
+				skill.parent = parent
+				skill.parentId = FourCC(parent)
 			end
 			byId[row.id] = profession
 			byTarget[row.to] = profession
@@ -10452,6 +11263,56 @@ do
 				local sourceTier = source ~= nil and source.tier or 0
 				if sourceTier ~= profession.tier - 1 then
 					error("Professions: " .. profession.id .. " (tier " .. profession.tier .. ") cannot start from " .. profession.from[j] .. " (tier " .. sourceTier .. ")", 2)
+				end
+			end
+		end
+		-- Lowest tier first, so a parent's skill tiers are known when a kept skill takes its tier.
+		local order = {}
+		for i = 1, #list do
+			order[i] = list[i]
+		end
+		table.sort(order, function(a, b)
+			if a.tier ~= b.tier then
+				return a.tier < b.tier
+			end
+			return a.index < b.index
+		end)
+		for i = 1, #order do
+			local profession = order[i]
+			local name = "Professions: " .. profession.id
+			for j = 1, #profession.skills do
+				local skill = profession.skills[j]
+				local keptTier = nil
+				for p = 1, #profession.from do
+					local parent = byTarget[profession.from[p]]
+					local same = parent ~= nil and parent.skillByCode[skill.code] or nil
+					if skill.parent ~= nil then
+						if parent == nil or parent.skillByCode[skill.parent] == nil then
+							error(name .. ": " .. skill.code .. " upgrades " .. skill.parent .. ", which " .. profession.from[p] .. " does not have", 2)
+						end
+						if same ~= nil then
+							error(name .. ": " .. skill.code .. " is kept from " .. parent.id .. " and cannot also be an upgrade", 2)
+						end
+					elseif same ~= nil then
+						if keptTier ~= nil and keptTier ~= same.tier then
+							error(name .. ": kept skill " .. skill.code .. " has different tiers in its parents", 2)
+						end
+						keptTier = same.tier
+					end
+				end
+				if keptTier ~= nil then
+					if #profession.from > 1 then
+						for p = 1, #profession.from do
+							if byTarget[profession.from[p]].skillByCode[skill.code] == nil then
+								error(name .. ": kept skill " .. skill.code .. " is missing in " .. profession.from[p], 2)
+							end
+						end
+					end
+					if not skill.granted then
+						error(name .. ": kept skill " .. skill.code .. " must be granted", 2)
+					end
+					skill.kept = true
+					skill.tier = keptTier
 				end
 			end
 		end
@@ -10534,7 +11395,9 @@ do
 			for j = 1, #profession.from do
 				need(exists.hero(profession.from[j]), name .. ": from " .. profession.from[j] .. " is not a hero type")
 			end
-			need(exists.item(profession.book), name .. ": book " .. profession.book .. " is not an item type")
+			if profession.book ~= nil then
+				need(exists.item(profession.book), name .. ": book " .. profession.book .. " is not an item type")
+			end
 			local placed = exists.mentors(profession.mentor)
 			need(placed == 1, name .. ": mentor " .. profession.mentor .. " is placed " .. placed .. " times on the map, needs exactly 1")
 			skills(name, profession.skills)
@@ -10547,23 +11410,53 @@ do
 		return problems
 	end
 
-	local professions = Professions.compile(PROFESSIONS)
-	Professions.list = professions
-	Professions.baseList = Professions.compileBaseSkills(BASE_SKILLS, professions)
+	local byHero, baseByHero, nextByHero = {}, {}, {}
 
-	local byHero, baseByHero = {}, {}
-	for i = 1, #professions do
-		byHero[professions[i].toId] = professions[i]
+	function Professions.install(list, baseList)
+		Professions.list = list
+		Professions.baseList = baseList
+		byHero, baseByHero, nextByHero = {}, {}, {}
+		for i = 1, #list do
+			byHero[list[i].toId] = list[i]
+		end
+		for i = 1, #list do
+			local profession = list[i]
+			for j = 1, #profession.fromIds do
+				local parent = byHero[profession.fromIds[j]]
+				if parent ~= nil then
+					local next = nextByHero[parent.toId]
+					if next == nil then
+						next = {}
+						nextByHero[parent.toId] = next
+					end
+					next[#next + 1] = profession
+				end
+			end
+		end
+		for i = 1, #baseList do
+			baseByHero[baseList[i].id] = baseList[i]
+		end
 	end
-	for i = 1, #Professions.baseList do
-		baseByHero[Professions.baseList[i].id] = Professions.baseList[i]
+
+	local rows = {}
+	for i = 1, #PROFESSIONS do
+		rows[#rows + 1] = PROFESSIONS[i]
 	end
+	for i = 1, #TIER2_PROFESSIONS do
+		rows[#rows + 1] = TIER2_PROFESSIONS[i]
+	end
+	local compiled = Professions.compile(rows)
+	Professions.install(compiled, Professions.compileBaseSkills(BASE_SKILLS, compiled))
 
 	function Professions.of(heroTypeId)
 		return byHero[heroTypeId]
 	end
 
 	local NO_SKILLS = {}
+
+	function Professions.nextOf(heroTypeId)
+		return nextByHero[heroTypeId] or NO_SKILLS
+	end
 
 	-- The skills save v2 stores for a hero type, in save order; learned = true for base skills bought with skill points.
 	function Professions.savedSkills(heroTypeId)
@@ -10587,25 +11480,28 @@ do
 		return false
 	end
 
-	-- First failing check of one profession: "base", "level" or "book"; nil when it can be taken.
-	function Professions.check(profession, heroTypeId, level, hasItem)
+	-- First failing check of one profession: "base", "level", "book" or "quest"; nil when it can be taken.
+	function Professions.check(profession, heroTypeId, level, hasItem, questDone)
 		if not startsFrom(profession, heroTypeId) then
 			return "base"
 		end
 		if level < profession.minLevel then
 			return "level"
 		end
-		if not hasItem(profession.bookId) then
+		if profession.bookId ~= nil and not hasItem(profession.bookId) then
 			return "book"
+		end
+		if questDone ~= nil and not questDone(profession) then
+			return "quest"
 		end
 		return nil
 	end
 
 	-- Candidates share one mentor. The reason reported is the one of the first candidate for this base hero, if any.
-	function Professions.choose(candidates, heroTypeId, level, hasItem)
+	function Professions.choose(candidates, heroTypeId, level, hasItem, questDone)
 		local reason, closest = nil, nil
 		for i = 1, #candidates do
-			local failed = Professions.check(candidates[i], heroTypeId, level, hasItem)
+			local failed = Professions.check(candidates[i], heroTypeId, level, hasItem, questDone)
 			if failed == nil then
 				return candidates[i]
 			end
@@ -10614,6 +11510,42 @@ do
 			end
 		end
 		return nil, reason, closest
+	end
+
+	function Professions.transitionLevels(profession, oldLevelOf)
+		local levels = {}
+		for i = 1, #profession.skills do
+			local skill = profession.skills[i]
+			local level = 0
+			if skill.granted then
+				level = 1
+				if skill.kept then
+					level = math.max(oldLevelOf(skill.id), 1)
+				elseif skill.parentId ~= nil and oldLevelOf(skill.parentId) >= Professions.UPGRADE_FROM then
+					level = Professions.UPGRADE_LEVEL
+				end
+			end
+			levels[i] = level
+		end
+		return levels
+	end
+
+	function Professions.applyLevels(hero, levels)
+		local profession = byHero[GetUnitTypeId(hero)]
+		if profession == nil then
+			return
+		end
+		for i = 1, #profession.skills do
+			local id, level = profession.skills[i].id, levels[i] or 0
+			if level > 0 then
+				if GetUnitAbilityLevel(hero, id) == 0 then
+					UnitAddAbility(hero, id)
+				end
+				if level > 1 then
+					SetUnitAbilityLevel(hero, id, level)
+				end
+			end
+		end
 	end
 
 	-- Current levels of the hero's profession skills in the row's skills order (0 = not held); nil for a base hero.
@@ -10635,8 +11567,9 @@ do
 			return
 		end
 		for i = 1, #profession.skills do
-			if GetUnitAbilityLevel(hero, profession.skills[i].id) == 0 then
-				UnitAddAbility(hero, profession.skills[i].id)
+			local skill = profession.skills[i]
+			if skill.granted and GetUnitAbilityLevel(hero, skill.id) == 0 then
+				UnitAddAbility(hero, skill.id)
 			end
 		end
 	end
@@ -10659,14 +11592,32 @@ do
 		return table.concat(names, " or ")
 	end
 
-	function Professions.message(reason, profession)
+	function Professions.message(reason, profession, mentorId)
 		local title = "|cffffcc00" .. GetObjectName(profession.toId) .. "|r"
 		if reason == "base" then
 			return title .. " can only be learned by: " .. joinNames(profession.from) .. "."
 		elseif reason == "level" then
 			return title .. " requires hero level " .. profession.minLevel .. "."
+		elseif reason == "quest" then
+			return title .. ": " .. GetObjectName(profession.mentorId) .. " has a task for you first."
+		elseif reason == "ready" then
+			return "You can become " .. title .. ". Return to " .. GetObjectName(mentorId) .. "."
+		elseif reason == "seek" then
+			return "To become " .. title .. ", find " .. GetObjectName(profession.mentorId) .. "."
 		end
 		return title .. " requires " .. GetObjectName(profession.bookId) .. " in the hero's inventory."
+	end
+
+	function Professions.newlyReady(heroTypeId, level, told)
+		local ready = {}
+		local next = Professions.nextOf(heroTypeId)
+		for i = 1, #next do
+			if level >= next[i].minLevel and not told[next[i]] then
+				told[next[i]] = true
+				ready[#ready + 1] = next[i]
+			end
+		end
+		return ready
 	end
 
 	function Professions.swap(old, profession)
@@ -10674,9 +11625,14 @@ do
 		local pid = GetConvertedPlayerId(owner)
 		local x, y, facing = GetUnitX(old), GetUnitY(old), GetUnitFacing(old)
 		local level, xp = GetHeroLevel(old), GetHeroXP(old)
-		local book = heldItem(old, profession.bookId)
-		if book ~= nil then
-			RemoveItem(book)
+		local levels = Professions.transitionLevels(profession, function(id)
+			return GetUnitAbilityLevel(old, id)
+		end)
+		if profession.bookId ~= nil then
+			local book = heldItem(old, profession.bookId)
+			if book ~= nil then
+				RemoveItem(book)
+			end
 		end
 		local hero = CreateUnit(owner, profession.toId, x, y, facing)
 		-- Level before items: a level-1 hero rejects every item that needs a higher level.
@@ -10701,7 +11657,7 @@ do
 		RemoveUnit(old)
 		SetUnitPosition(hero, x, y)
 		Items.refresh(hero)
-		Professions.grantSkills(hero)
+		Professions.applyLevels(hero, levels)
 		local pet = udg_Pet[pid]
 		if pet ~= nil and udg_PetShow[pid] == 1 then
 			IssueTargetOrderById(pet, ORDER_PATROL, hero)
@@ -10714,6 +11670,26 @@ do
 		return hero
 	end
 
+	local mentorUnits = {}
+
+	function Professions.mentorOf(profession)
+		return mentorUnits[profession.mentor]
+	end
+
+	local function guide(unit, current)
+		local owner = GetOwningPlayer(unit)
+		local next = Professions.nextOf(current.toId)
+		for i = 1, #next do
+			if GetHeroLevel(unit) >= next[i].minLevel then
+				DisplayTimedTextToPlayer(owner, 0, 0, 30.00, Professions.message("seek", next[i]))
+				local mentor = mentorUnits[next[i].mentor]
+				if mentor ~= nil then
+					PingMinimapForPlayer(owner, GetUnitX(mentor), GetUnitY(mentor), 5.00)
+				end
+			end
+		end
+	end
+
 	local function onEnter(candidates)
 		local unit = GetTriggerUnit()
 		local owner = GetOwningPlayer(unit)
@@ -10723,18 +11699,40 @@ do
 		-- The swapped-in hero is created next to the mentor and comes into range too.
 		local current = byHero[GetUnitTypeId(unit)]
 		for i = 1, #candidates do
-			if candidates[i] == current then
+			if current ~= nil and candidates[i].toId == current.toId then
+				guide(unit, current)
 				return
 			end
 		end
 		local profession, reason, closest = Professions.choose(candidates, GetUnitTypeId(unit), GetHeroLevel(unit), function(itemId)
 			return heldItem(unit, itemId) ~= nil
+		end, function(candidate)
+			return candidate.questDone == nil or candidate.questDone(unit)
 		end)
 		if profession == nil then
 			DisplayTimedTextToPlayer(owner, 0, 0, 30.00, Professions.message(reason, closest))
 			return
 		end
 		Professions.swap(unit, profession)
+	end
+
+	local told = {}
+
+	local function onLevel(hero)
+		local owner = GetOwningPlayer(hero)
+		local current = byHero[GetUnitTypeId(hero)]
+		if current == nil or hero ~= udg_HeroPlayer[GetConvertedPlayerId(owner)] then
+			return
+		end
+		local seen = told[hero]
+		if seen == nil then
+			seen = {}
+			told[hero] = seen
+		end
+		local ready = Professions.newlyReady(current.toId, GetHeroLevel(hero), seen)
+		for i = 1, #ready do
+			DisplayTimedTextToPlayer(owner, 0, 0, 30.00, Professions.message("ready", ready[i], current.mentorId))
+		end
 	end
 
 	-- Probes object data and the placed mentors; returns the problems and the mentor unit of each mentor type.
@@ -10806,19 +11804,15 @@ do
 		return problems, mentors
 	end
 
-	local mentorUnits = {}
-
-	function Professions.mentorOf(profession)
-		return mentorUnits[profession.mentor]
-	end
 
 	function Professions.init()
-		local problems, mentors = Professions.verifyInGame(professions, Professions.baseList)
+		local list = Professions.list
+		local problems, mentors = Professions.verifyInGame(list, Professions.baseList)
 		if #problems > 0 then
 			error(table.concat(problems, "; "))
 		end
 		mentorUnits = mentors
-		local groups = Professions.byMentor(professions)
+		local groups = Professions.byMentor(list)
 		for i = 1, #groups do
 			local candidates = groups[i].candidates
 			local trigger = CreateTrigger()
@@ -10827,6 +11821,10 @@ do
 				onEnter(candidates)
 			end)
 		end
+		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, onLevel)
+		OnUnitDeindex(function()
+			told[GetIndexedUnit()] = nil
+		end)
 	end
 end
 -- Trigger: Respawn
@@ -11101,7 +12099,9 @@ function InitTrig_PetHeroDead()
 	TriggerAddCondition(gg_trg_PetHeroDead, Condition(Trig_PetHeroDeadConditions))
 	TriggerAddAction(gg_trg_PetHeroDead, Trig_PetHeroDeadActions)
 end
-SkillScaling = {}
+SkillScaling = {
+	LEVELS = 5,
+}
 
 do
 	local ROWS = {
@@ -11125,16 +12125,98 @@ do
 		{code = "A01R", kind = "heal", shape = "hot", stat = "INT", flat = {65, 95, 125, 155, 180}, k = {1.45, 1.65, 1.75, 1.85, 1.95}, duration = 10, ticks = 10},
 	}
 
-	local STATS = {STR = true, AGI = true, INT = true}
-	local byCode = {}
-	for i = 1, #ROWS do
-		local row = ROWS[i]
-		assert(byCode[row.code] == nil, "SkillScaling: " .. row.code .. " listed twice")
-		assert(STATS[row.stat], "SkillScaling: " .. row.code .. " has no stat")
-		assert(#row.flat == 5 and #row.k == 5, "SkillScaling: " .. row.code .. " needs 5 levels")
-		assert(row.shape ~= "dot" and row.shape ~= "hot" or (row.duration and row.ticks), "SkillScaling: " .. row.code .. " needs duration and ticks")
-		byCode[row.code] = row
+	local STATS = {STR = true, AGI = true, INT = true, ATK = true, ARMOR = true}
+	-- Attack damage and armor grow on their own, so their coefficients stay flat over the levels.
+	local GROWS_ALONE = {ATK = true, ARMOR = true}
+	local KINDS = {damage = true, heal = true}
+
+	local function round5(x)
+		return math.floor(x / 5 + 0.5) * 5
 	end
+
+	local function round2(x)
+		return math.floor(x * 100 + 0.5) / 100
+	end
+
+	-- Tier-2 levels after the first: flat +12 % of level 1 each (rounded to 5), k +0.05 each (+0.01 below 0.5).
+	function SkillScaling.curveFlat(flat1)
+		local out = {}
+		for n = 1, SkillScaling.LEVELS do
+			out[n] = n == 1 and flat1 or round5(flat1 * (1 + 0.12 * (n - 1)))
+		end
+		return out
+	end
+
+	function SkillScaling.curveK(k1, stat)
+		local step = GROWS_ALONE[stat] and 0 or (k1 >= 0.5 and 0.05 or 0.01)
+		local out = {}
+		for n = 1, SkillScaling.LEVELS do
+			out[n] = round2(k1 + step * (n - 1))
+		end
+		return out
+	end
+
+	function SkillScaling.linear(v1, v2)
+		local out = {}
+		for n = 1, SkillScaling.LEVELS do
+			out[n] = v1 + (v2 - v1) * (n - 1)
+		end
+		return out
+	end
+
+	-- A number for flat or k is its level 1 value; the tier-2 curve gives the rest.
+	local function compileSet(set, name)
+		if not KINDS[set.kind] then
+			error(name .. ": kind must be damage or heal", 3)
+		end
+		if not STATS[set.stat] then
+			error(name .. ": unknown stat " .. tostring(set.stat), 3)
+		end
+		if type(set.flat) == "number" then
+			set.flat = SkillScaling.curveFlat(set.flat)
+		end
+		if type(set.k) == "number" then
+			set.k = SkillScaling.curveK(set.k, set.stat)
+		end
+		if type(set.flat) ~= "table" or type(set.k) ~= "table" or #set.flat ~= SkillScaling.LEVELS or #set.k ~= SkillScaling.LEVELS then
+			error(name .. ": needs " .. SkillScaling.LEVELS .. " levels", 3)
+		end
+		set.terms = set.terms or {}
+		for i = 1, #set.terms do
+			local term = set.terms[i]
+			if not STATS[term.stat] then
+				error(name .. ": term " .. i .. " has an unknown stat " .. tostring(term.stat), 3)
+			end
+			if type(term.k) == "number" then
+				term.k = SkillScaling.curveK(term.k, term.stat)
+			end
+			if type(term.k) ~= "table" or #term.k ~= SkillScaling.LEVELS then
+				error(name .. ": term " .. i .. " needs " .. SkillScaling.LEVELS .. " levels", 3)
+			end
+		end
+	end
+
+	function SkillScaling.compile(rows)
+		local byCode = {}
+		for i = 1, #rows do
+			local row = rows[i]
+			local name = "SkillScaling: " .. tostring(row.code)
+			if byCode[row.code] ~= nil then
+				error(name .. " listed twice", 2)
+			end
+			compileSet(row, name)
+			if row.second ~= nil then
+				compileSet(row.second, name .. " second set")
+			end
+			if (row.shape == "dot" or row.shape == "hot") and not (row.duration and row.ticks) then
+				error(name .. " needs duration and ticks", 2)
+			end
+			byCode[row.code] = row
+		end
+		return byCode
+	end
+
+	local byCode = SkillScaling.compile(ROWS)
 
 	SkillScaling.ROWS = ROWS
 
@@ -11143,9 +12225,15 @@ do
 	end
 
 	-- Heals return the base amount: Heal.apply adds heal power itself.
-	function SkillScaling.compute(row, level, statValue, spellPower)
-		local amount = row.flat[level] + row.k[level] * statValue
-		if row.kind == "damage" then
+	function SkillScaling.compute(set, level, statValue, spellPower, termValues)
+		local amount = set.flat[level] + set.k[level] * statValue
+		local terms = set.terms
+		if terms ~= nil then
+			for i = 1, #terms do
+				amount = amount + terms[i].k[level] * termValues[i]
+			end
+		end
+		if set.kind == "damage" then
 			amount = amount * (1.00 + (spellPower or 0.00))
 		end
 		return amount
@@ -11156,13 +12244,25 @@ do
 			return GetHeroStr(unit, true)
 		elseif stat == "AGI" then
 			return GetHeroAgi(unit, true)
+		elseif stat == "ATK" then
+			return Stats.attackDamage(unit)
+		elseif stat == "ARMOR" then
+			return BlzGetUnitArmor(unit)
 		end
 		return GetHeroInt(unit, true)
 	end
 
-	function SkillScaling.amount(caster, row, level)
-		local power = row.kind == "damage" and Stats.get(caster, "spellPower") or 0.00
-		return SkillScaling.compute(row, level, SkillScaling.statOf(caster, row.stat), power)
+	function SkillScaling.amount(caster, row, level, which)
+		local set = which ~= nil and row[which] or row
+		local power = set.kind == "damage" and Stats.get(caster, "spellPower") or 0.00
+		local termValues = nil
+		if #set.terms > 0 then
+			termValues = {}
+			for i = 1, #set.terms do
+				termValues[i] = SkillScaling.statOf(caster, set.terms[i].stat)
+			end
+		end
+		return SkillScaling.compute(set, level, SkillScaling.statOf(caster, set.stat), power, termValues)
 	end
 
 	-- Shares of a chain heal: each target gets growth times the previous one, all of them sum to the total.
@@ -11241,15 +12341,11 @@ do
 	end
 
 	-- Steel Armor's aura reads its object data (the flat part, level), never a per-unit field, so the STR part goes into
-	-- the unit's base defense; only the part added here is ever taken back.
-	local function refreshSteelArmor(hero, state)
+	-- the unit's base defense as a tracked delta.
+	local function refreshSteelArmor(hero)
 		local level = GetUnitAbilityLevel(hero, STEEL_ARMOR)
 		local bonus = level > 0 and HeroPassives.steelArmorFromStr(GetHeroStr(hero, true)) or 0.00
-		local old = state.steelArmor or 0.00
-		if bonus ~= old then
-			BlzSetUnitRealField(hero, UNIT_RF_DEFENSE, BlzGetUnitRealField(hero, UNIT_RF_DEFENSE) - old + bonus)
-			state.steelArmor = bonus
-		end
+		UnitDeltas.set(hero, "A008", "armor", bonus)
 	end
 
 	function HeroPassives.refresh(hero)
@@ -11283,7 +12379,7 @@ do
 				end
 			end
 		end
-		refreshSteelArmor(hero, state)
+		refreshSteelArmor(hero)
 	end
 
 	local function onBeforeDamage(event)
@@ -11352,17 +12448,7 @@ Spells.register("A000", function(caster, target, level)
 end)
 do
 	local BACKSTAB_WINDOW = 3.00
-	local scratch = nil
-	local clock = nil
 	local backstabs = {}
-
-	local function now()
-		if clock == nil then
-			clock = CreateTimer()
-			TimerStart(clock, 1000000.00, false, nil)
-		end
-		return TimerGetElapsed(clock)
-	end
 
 	local function kindOf(row)
 		return row.damage == "physical" and Damage.PHYSICAL or Damage.ELEMENTAL
@@ -11387,42 +12473,6 @@ do
 	local function areaOf(caster, row, level, fallback)
 		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
 		return radius > 0 and radius or fallback
-	end
-
-	local function distance2(a, x, y)
-		local dx, dy = GetUnitX(a) - x, GetUnitY(a) - y
-		return dx * dx + dy * dy
-	end
-
-	-- Enumeration order is the same on every client, and so is a stable sort of it by distance.
-	local function unitsNear(x, y, radius, keep)
-		if scratch == nil then
-			scratch = CreateGroup()
-		end
-		local list = {}
-		GroupEnumUnitsInRange(scratch, x, y, radius, nil)
-		ForGroup(scratch, function()
-			local u = GetEnumUnit()
-			if keep(u) then
-				list[#list + 1] = {unit = u, d = distance2(u, x, y), n = #list}
-			end
-		end)
-		GroupClear(scratch)
-		table.sort(list, function(a, b)
-			if a.d ~= b.d then
-				return a.d < b.d
-			end
-			return a.n < b.n
-		end)
-		return list
-	end
-
-	local function aoeTarget(caster)
-		local owner = GetOwningPlayer(caster)
-		return function(u)
-			return UnitAlive(u) and IsUnitEnemy(u, owner) and not IsUnitHidden(u)
-				and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE)
-		end
 	end
 
 	local SHAPES = {}
@@ -11451,7 +12501,7 @@ do
 	function SHAPES.aoe(row, caster, target, level)
 		local amount = SkillScaling.amount(caster, row, level)
 		local kind = kindOf(row)
-		local list = unitsNear(GetUnitX(caster), GetUnitY(caster), areaOf(caster, row, level, 250.00), aoeTarget(caster))
+		local list = Targets.near(GetUnitX(caster), GetUnitY(caster), areaOf(caster, row, level, 250.00), Targets.enemiesOf(caster))
 		local count = row.maxTargets and math.min(#list, row.maxTargets[level]) or #list
 		for i = 1, count do
 			Damage.deal(caster, list[i].unit, amount, kind)
@@ -11501,7 +12551,7 @@ do
 		for i = 1, row.targets do
 			Heal.apply(caster, current, shares[i])
 			healed[current] = true
-			local bounce = unitsNear(GetUnitX(current), GetUnitY(current), radius, function(u)
+			local bounce = Targets.near(GetUnitX(current), GetUnitY(current), radius, function(u)
 				return not healed[u] and UnitAlive(u) and not IsUnitEnemy(u, owner) and not IsUnitHidden(u)
 					and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
 					and GetUnitState(u, UNIT_STATE_LIFE) < GetUnitState(u, UNIT_STATE_MAX_LIFE)
@@ -11519,7 +12569,7 @@ do
 		local row = SkillScaling.row("A05T")
 		local level = GetUnitAbilityLevel(attacker, row.id)
 		if level > 0 and GetUnitAbilityLevel(attacker, FourCC("BOwk")) > 0 then
-			backstabs[attacker] = {target = target, level = level, at = now()}
+			backstabs[attacker] = {target = target, level = level, at = Clock.now()}
 		end
 	end
 
@@ -11529,7 +12579,7 @@ do
 			return
 		end
 		backstabs[event.source] = nil
-		if now() - pending.at <= BACKSTAB_WINDOW then
+		if Clock.now() - pending.at <= BACKSTAB_WINDOW then
 			local row = SkillScaling.row("A05T")
 			Damage.deal(event.source, event.target, SkillScaling.amount(event.source, row, pending.level), kindOf(row))
 		end
@@ -14922,18 +15972,17 @@ do
 		return maxLevels[abilityId] or 0
 	end
 
-	-- Profession skills are granted at level 1 first; base skills are learned with the hero's skill points.
+	-- Base skills are learned with the hero's skill points; a profession skill saved at 0 stays unlearned.
 	local function restoreSkills(hero, levels)
 		Professions.grantSkills(hero)
 		local skills, learned = Professions.savedSkills(GetUnitTypeId(hero))
+		if not learned then
+			Professions.applyLevels(hero, levels)
+			return
+		end
 		for i = 1, #levels do
-			local id, level = skills[i].id, levels[i]
-			if learned then
-				for _ = 1, level do
-					SelectHeroSkill(hero, id)
-				end
-			elseif level > 0 and GetUnitAbilityLevel(hero, id) > 0 then
-				SetUnitAbilityLevel(hero, id, level)
+			for _ = 1, levels[i] do
+				SelectHeroSkill(hero, skills[i].id)
 			end
 		end
 	end
@@ -16922,18 +17971,45 @@ do
 	-- The dialog lists every candidate plus Cancel; more than this would not fit, so such a profession fails at load.
 	local MAX_CHOICES = 7
 
-	-- A book of tier n raises one profession skill from level n - 1 to n.
+	-- A book of tier n raises one profession skill of skillTier from level n - 1 to n (tier 1 learns it).
 	local BOOKS = {
-		{item = "I02Y", tier = 2},
-		{item = "I035", tier = 3},
-		{item = "I037", tier = 4},
-		{item = "I038", tier = 5},
+		{item = "I02Y", tier = 2, skillTier = 1},
+		{item = "I035", tier = 3, skillTier = 1},
+		{item = "I037", tier = 4, skillTier = 1},
+		{item = "I038", tier = 5, skillTier = 1},
 	}
 
-	local tierOf = {}
-	for i = 1, #BOOKS do
-		tierOf[FourCC(BOOKS[i].item)] = BOOKS[i].tier
+	function SkillBooks.compile(rows)
+		local byItem = {}
+		for i = 1, #rows do
+			local row = rows[i]
+			local name = "SkillBooks: row " .. i .. " (" .. tostring(row.item) .. ")"
+			if type(row.item) ~= "string" or #row.item ~= 4 or row.item:sub(1, 1) ~= "I" then
+				error(name .. ": item is not an item rawcode", 2)
+			end
+			if math.type(row.tier) ~= "integer" or row.tier < 1 or row.tier > 5 then
+				error(name .. ": tier must be 1 to 5", 2)
+			end
+			if math.type(row.skillTier) ~= "integer" or row.skillTier < 1 then
+				error(name .. ": skillTier must be a positive integer", 2)
+			end
+			local id = FourCC(row.item)
+			if byItem[id] ~= nil then
+				error(name .. ": item listed twice", 2)
+			end
+			byItem[id] = {item = row.item, id = id, tier = row.tier, skillTier = row.skillTier}
+		end
+		return byItem
 	end
+
+	local books = {}
+
+	function SkillBooks.install(rows)
+		books = SkillBooks.compile(rows)
+	end
+
+	SkillBooks.ROWS = BOOKS
+	SkillBooks.install(BOOKS)
 
 	for i = 1, #Professions.list do
 		local profession = Professions.list[i]
@@ -16943,14 +18019,21 @@ do
 	end
 
 	function SkillBooks.tierOf(itemTypeId)
-		return tierOf[itemTypeId]
+		local book = books[itemTypeId]
+		return book ~= nil and book.tier or nil
 	end
 
-	function SkillBooks.candidates(profession, tier, levelOf, maxLevelOf)
+	function SkillBooks.bookOf(itemTypeId)
+		return books[itemTypeId]
+	end
+
+	-- A skill at level 0 is not on the unit, so its level count is unknown there; every ability has a level 1.
+	function SkillBooks.candidates(profession, tier, levelOf, maxLevelOf, skillTier)
+		skillTier = skillTier or 1
 		local list = {}
 		for i = 1, #profession.skills do
 			local skill = profession.skills[i]
-			if levelOf(skill.id) == tier - 1 and tier <= maxLevelOf(skill.id) then
+			if skill.tier == skillTier and levelOf(skill.id) == tier - 1 and (tier == 1 or tier <= maxLevelOf(skill.id)) then
 				list[#list + 1] = skill
 			end
 		end
@@ -16958,11 +18041,11 @@ do
 	end
 
 	-- The candidates in profession order, or nil and why the book is refunded ("profession" or "none").
-	function SkillBooks.plan(profession, tier, levelOf, maxLevelOf)
+	function SkillBooks.plan(profession, tier, levelOf, maxLevelOf, skillTier)
 		if profession == nil then
 			return nil, "profession"
 		end
-		local list = SkillBooks.candidates(profession, tier, levelOf, maxLevelOf)
+		local list = SkillBooks.candidates(profession, tier, levelOf, maxLevelOf, skillTier)
 		if #list == 0 then
 			return nil, "none"
 		end
@@ -17041,7 +18124,11 @@ do
 			refund(player, state.book)
 			return nil
 		end
-		SetUnitAbilityLevel(hero, skill.id, state.tier)
+		if state.tier == 1 then
+			UnitAddAbility(hero, skill.id)
+		else
+			SetUnitAbilityLevel(hero, skill.id, state.tier)
+		end
 		DestroyEffect(AddSpecialEffectTarget(LEVEL_UP_EFFECT, hero, "origin"))
 		DisplayTimedTextToPlayer(player, 0, 0, 10.00, "|cffffcc00" .. GetAbilityName(skill.id) .. "|r is now level " .. state.tier .. ".")
 		return skill
@@ -17068,7 +18155,7 @@ do
 	local function show(player, book, tier, skills)
 		local dialog = dialogOf(player)
 		DialogClear(dialog)
-		DialogSetMessage(dialog, "Select skill to upgrade - Level " .. tier)
+		DialogSetMessage(dialog, tier == 1 and "Select skill to learn" or "Select skill to upgrade - Level " .. tier)
 		local state = {dialog = dialog, book = book, tier = tier, skills = skills, buttons = {}}
 		for i = 1, #skills do
 			state.buttons[i] = DialogAddButton(dialog, GetAbilityName(skills[i].id), 0)
@@ -17080,10 +18167,11 @@ do
 
 	local function onUse(unit)
 		local item = GetManipulatedItem()
-		local tier = tierOf[GetItemTypeId(item)]
-		if tier == nil then
+		local row = books[GetItemTypeId(item)]
+		if row == nil then
 			return
 		end
+		local tier = row.tier
 		local player = GetOwningPlayer(unit)
 		local previous = close(player)
 		if previous ~= nil then
@@ -17097,7 +18185,7 @@ do
 			return GetUnitAbilityLevel(unit, id)
 		end, function(id)
 			return SkillBooks.maxLevel(unit, id)
-		end)
+		end, row.skillTier)
 		if skills == nil then
 			DisplayTimedTextToPlayer(player, 0, 0, 30.00, MESSAGES[reason])
 			refundAfterEvent(player, book)

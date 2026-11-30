@@ -64,11 +64,14 @@ do
 				cases.rejections[#cases.rejections + 1] = {name = name, base = base, level = level, books = books, reason = reason, closest = closest}
 			end
 		end
-		reject("wrong base", wrongBase(candidates, list, baseList), swapLevel, {profession.book})
+		local books = {profession.book}
+		reject("wrong base", wrongBase(candidates, list, baseList), swapLevel, books)
 		if profession.minLevel > 1 then
-			reject("low level", profession.from[1], profession.minLevel - 1, {profession.book})
+			reject("low level", profession.from[1], profession.minLevel - 1, books)
 		end
-		reject("no book", profession.from[1], profession.minLevel, {})
+		if profession.book ~= nil then
+			reject("no book", profession.from[1], profession.minLevel, {})
+		end
 		cases.skills = {base = profession.from[1], level = profession.minLevel}
 		return cases
 	end

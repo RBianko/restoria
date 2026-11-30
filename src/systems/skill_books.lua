@@ -8,18 +8,45 @@ do
 	-- The dialog lists every candidate plus Cancel; more than this would not fit, so such a profession fails at load.
 	local MAX_CHOICES = 7
 
-	-- A book of tier n raises one profession skill from level n - 1 to n.
+	-- A book of tier n raises one profession skill of skillTier from level n - 1 to n (tier 1 learns it).
 	local BOOKS = {
-		{item = "I02Y", tier = 2},
-		{item = "I035", tier = 3},
-		{item = "I037", tier = 4},
-		{item = "I038", tier = 5},
+		{item = "I02Y", tier = 2, skillTier = 1},
+		{item = "I035", tier = 3, skillTier = 1},
+		{item = "I037", tier = 4, skillTier = 1},
+		{item = "I038", tier = 5, skillTier = 1},
 	}
 
-	local tierOf = {}
-	for i = 1, #BOOKS do
-		tierOf[FourCC(BOOKS[i].item)] = BOOKS[i].tier
+	function SkillBooks.compile(rows)
+		local byItem = {}
+		for i = 1, #rows do
+			local row = rows[i]
+			local name = "SkillBooks: row " .. i .. " (" .. tostring(row.item) .. ")"
+			if type(row.item) ~= "string" or #row.item ~= 4 or row.item:sub(1, 1) ~= "I" then
+				error(name .. ": item is not an item rawcode", 2)
+			end
+			if math.type(row.tier) ~= "integer" or row.tier < 1 or row.tier > 5 then
+				error(name .. ": tier must be 1 to 5", 2)
+			end
+			if math.type(row.skillTier) ~= "integer" or row.skillTier < 1 then
+				error(name .. ": skillTier must be a positive integer", 2)
+			end
+			local id = FourCC(row.item)
+			if byItem[id] ~= nil then
+				error(name .. ": item listed twice", 2)
+			end
+			byItem[id] = {item = row.item, id = id, tier = row.tier, skillTier = row.skillTier}
+		end
+		return byItem
 	end
+
+	local books = {}
+
+	function SkillBooks.install(rows)
+		books = SkillBooks.compile(rows)
+	end
+
+	SkillBooks.ROWS = BOOKS
+	SkillBooks.install(BOOKS)
 
 	for i = 1, #Professions.list do
 		local profession = Professions.list[i]
@@ -29,14 +56,21 @@ do
 	end
 
 	function SkillBooks.tierOf(itemTypeId)
-		return tierOf[itemTypeId]
+		local book = books[itemTypeId]
+		return book ~= nil and book.tier or nil
 	end
 
-	function SkillBooks.candidates(profession, tier, levelOf, maxLevelOf)
+	function SkillBooks.bookOf(itemTypeId)
+		return books[itemTypeId]
+	end
+
+	-- A skill at level 0 is not on the unit, so its level count is unknown there; every ability has a level 1.
+	function SkillBooks.candidates(profession, tier, levelOf, maxLevelOf, skillTier)
+		skillTier = skillTier or 1
 		local list = {}
 		for i = 1, #profession.skills do
 			local skill = profession.skills[i]
-			if levelOf(skill.id) == tier - 1 and tier <= maxLevelOf(skill.id) then
+			if skill.tier == skillTier and levelOf(skill.id) == tier - 1 and (tier == 1 or tier <= maxLevelOf(skill.id)) then
 				list[#list + 1] = skill
 			end
 		end
@@ -44,11 +78,11 @@ do
 	end
 
 	-- The candidates in profession order, or nil and why the book is refunded ("profession" or "none").
-	function SkillBooks.plan(profession, tier, levelOf, maxLevelOf)
+	function SkillBooks.plan(profession, tier, levelOf, maxLevelOf, skillTier)
 		if profession == nil then
 			return nil, "profession"
 		end
-		local list = SkillBooks.candidates(profession, tier, levelOf, maxLevelOf)
+		local list = SkillBooks.candidates(profession, tier, levelOf, maxLevelOf, skillTier)
 		if #list == 0 then
 			return nil, "none"
 		end
@@ -127,7 +161,11 @@ do
 			refund(player, state.book)
 			return nil
 		end
-		SetUnitAbilityLevel(hero, skill.id, state.tier)
+		if state.tier == 1 then
+			UnitAddAbility(hero, skill.id)
+		else
+			SetUnitAbilityLevel(hero, skill.id, state.tier)
+		end
 		DestroyEffect(AddSpecialEffectTarget(LEVEL_UP_EFFECT, hero, "origin"))
 		DisplayTimedTextToPlayer(player, 0, 0, 10.00, "|cffffcc00" .. GetAbilityName(skill.id) .. "|r is now level " .. state.tier .. ".")
 		return skill
@@ -154,7 +192,7 @@ do
 	local function show(player, book, tier, skills)
 		local dialog = dialogOf(player)
 		DialogClear(dialog)
-		DialogSetMessage(dialog, "Select skill to upgrade - Level " .. tier)
+		DialogSetMessage(dialog, tier == 1 and "Select skill to learn" or "Select skill to upgrade - Level " .. tier)
 		local state = {dialog = dialog, book = book, tier = tier, skills = skills, buttons = {}}
 		for i = 1, #skills do
 			state.buttons[i] = DialogAddButton(dialog, GetAbilityName(skills[i].id), 0)
@@ -166,10 +204,11 @@ do
 
 	local function onUse(unit)
 		local item = GetManipulatedItem()
-		local tier = tierOf[GetItemTypeId(item)]
-		if tier == nil then
+		local row = books[GetItemTypeId(item)]
+		if row == nil then
 			return
 		end
+		local tier = row.tier
 		local player = GetOwningPlayer(unit)
 		local previous = close(player)
 		if previous ~= nil then
@@ -183,7 +222,7 @@ do
 			return GetUnitAbilityLevel(unit, id)
 		end, function(id)
 			return SkillBooks.maxLevel(unit, id)
-		end)
+		end, row.skillTier)
 		if skills == nil then
 			DisplayTimedTextToPlayer(player, 0, 0, 30.00, MESSAGES[reason])
 			refundAfterEvent(player, book)

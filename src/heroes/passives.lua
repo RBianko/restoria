@@ -61,15 +61,11 @@ do
 	end
 
 	-- Steel Armor's aura reads its object data (the flat part, level), never a per-unit field, so the STR part goes into
-	-- the unit's base defense; only the part added here is ever taken back.
-	local function refreshSteelArmor(hero, state)
+	-- the unit's base defense as a tracked delta.
+	local function refreshSteelArmor(hero)
 		local level = GetUnitAbilityLevel(hero, STEEL_ARMOR)
 		local bonus = level > 0 and HeroPassives.steelArmorFromStr(GetHeroStr(hero, true)) or 0.00
-		local old = state.steelArmor or 0.00
-		if bonus ~= old then
-			BlzSetUnitRealField(hero, UNIT_RF_DEFENSE, BlzGetUnitRealField(hero, UNIT_RF_DEFENSE) - old + bonus)
-			state.steelArmor = bonus
-		end
+		UnitDeltas.set(hero, "A008", "armor", bonus)
 	end
 
 	function HeroPassives.refresh(hero)
@@ -103,7 +99,7 @@ do
 				end
 			end
 		end
-		refreshSteelArmor(hero, state)
+		refreshSteelArmor(hero)
 	end
 
 	local function onBeforeDamage(event)

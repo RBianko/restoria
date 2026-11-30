@@ -1,6 +1,7 @@
 # Tier-2 profession skills (design draft, 2026-11-30)
 
-Status: design only, nothing implemented. Written while the owner was away; every point marked **[decision]** was
+Status: design; the core of sections 1, 2 and 7 (tier-2 flow, books, save, shared helpers) is in code with no live row
+(`systems/heroes.md`, "Tier 2" and "Skill helpers"); no tier-2 skill is implemented. Written while the owner was away; every point marked **[decision]** was
 decided without him and is listed again in "Open questions for the owner". Source of the professions and their rough
 skill ideas: owner doc tab "Классы"; budget language: tab "Баланс"; tier-1 numbers: `src/heroes/skill_scaling.lua`
 (the source of truth; the table in `systems/heroes.md` is partly older than the 2026-11-30 retune).

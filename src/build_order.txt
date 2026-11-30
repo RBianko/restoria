@@ -9,6 +9,14 @@ core/spells.lua
 core/damage.lua
 core/heal.lua
 core/stats.lua
+core/clock.lua
+core/targets.lua
+core/marks.lua
+core/unit_deltas.lua
+core/dash.lua
+core/zones.lua
+core/dummy_cast.lua
+core/channel.lua
 core/difficulty.lua
 core/boss.lua
 bosses/shares.lua

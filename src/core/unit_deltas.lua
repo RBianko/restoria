@@ -1,0 +1,119 @@
+UnitDeltas = {}
+
+do
+	-- Only what a source added is ever taken back; items and other scripts changing the same field are left alone.
+	function UnitDeltas.newLedger()
+		local ledger = {total = 0}
+		local amounts = {}
+
+		function ledger.set(key, amount)
+			local change = amount - (amounts[key] or 0)
+			if amount == 0 then
+				amounts[key] = nil
+			else
+				amounts[key] = amount
+			end
+			ledger.total = ledger.total + change
+			return change
+		end
+
+		function ledger.get(key)
+			return amounts[key] or 0
+		end
+
+		return ledger
+	end
+
+	local FIELDS = {
+		armor = {
+			read = function(u) return BlzGetUnitRealField(u, UNIT_RF_DEFENSE) end,
+			write = function(u, value) BlzSetUnitRealField(u, UNIT_RF_DEFENSE, value) end,
+		},
+		-- Max life is an integer; the current life keeps its share of the maximum.
+		maxLife = {
+			integer = true,
+			read = function(u) return BlzGetUnitMaxHP(u) end,
+			write = function(u, value)
+				local before = BlzGetUnitMaxHP(u)
+				local life = GetWidgetLife(u)
+				BlzSetUnitMaxHP(u, value)
+				if before > 0 and life > 0.405 then
+					SetWidgetLife(u, math.max(life * value / before, 1.00))
+				end
+			end,
+		},
+	}
+
+	local ledgers = {}
+	local timedId = 0
+	local watching = false
+
+	local function ledgerOf(unit, field, create)
+		local fields = ledgers[unit]
+		if fields == nil then
+			if not create then
+				return nil
+			end
+			if not watching then
+				watching = true
+				OnUnitDeindex(function()
+					ledgers[GetIndexedUnit()] = nil
+				end)
+			end
+			fields = {}
+			ledgers[unit] = fields
+		end
+		local ledger = fields[field]
+		if ledger == nil and create then
+			ledger = UnitDeltas.newLedger()
+			fields[field] = ledger
+		end
+		return ledger
+	end
+
+	function UnitDeltas.set(unit, key, field, amount)
+		local spec = FIELDS[field]
+		assert(spec ~= nil, "UnitDeltas: unknown field " .. tostring(field))
+		if spec.integer then
+			amount = math.floor(amount + 0.5)
+		end
+		local ledger = ledgerOf(unit, field, amount ~= 0)
+		if ledger == nil then
+			return 0
+		end
+		local change = ledger.set(key, amount)
+		if change ~= 0 then
+			spec.write(unit, spec.read(unit) + change)
+		end
+		return change
+	end
+
+	function UnitDeltas.get(unit, key, field)
+		local ledger = ledgerOf(unit, field, false)
+		return ledger ~= nil and ledger.get(key) or 0
+	end
+
+	function UnitDeltas.total(unit, field)
+		local ledger = ledgerOf(unit, field, false)
+		return ledger ~= nil and ledger.total or 0
+	end
+
+	function UnitDeltas.timed(unit, field, amount, duration)
+		timedId = timedId + 1
+		local key = "timed " .. timedId
+		UnitDeltas.set(unit, key, field, amount)
+		local timer = CreateTimer()
+		local function undo()
+			if timer == nil then
+				return
+			end
+			DestroyTimer(timer)
+			timer = nil
+			if GetUnitTypeId(unit) ~= 0 then
+				UnitDeltas.set(unit, key, field, 0)
+			end
+		end
+		TimerStart(timer, duration, false, undo)
+		return undo
+	end
+end

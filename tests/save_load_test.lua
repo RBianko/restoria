@@ -313,4 +313,30 @@ expectFail("empty", "")
 p.name = "Thief"
 expectFail("other player's v2 code", V2_BERSERK)
 expectFail("other player's v1 code", V1_BERSERK)
+
+-- Tier 2 on a fixture row (H00J stands in for a tier-2 hero type): unlearned skills save as level 0 and stay unlearned.
+p.name = "Tester"
+for _, c in ipairs({"A0U1", "A0N1", "A0N2", "A0N3"}) do MAX_LEVELS[c] = 5 end
+local fixture = Professions.compile({
+	{id = "knight", tier = 1, from = {"H001"}, to = "H00A", book = "I004", mentor = "h01L", minLevel = 10, skills = {"A009", "A008", "A00Q"}},
+	{id = "dark", tier = 2, from = {"H00A"}, to = "H00J", mentor = "h0T1", minLevel = 40,
+		skills = {"A0U1", "A0N1", "A0N2", "A0N3"}, inherits = {A0U1 = "A008"}, granted = {"A0U1", "A0N1"}},
+})
+Professions.install(fixture, Professions.compileBaseSkills({{hero = "H001", skills = {"A005", "A006"}}}, fixture))
+InitSaveLoad()
+local TIER2 = {"A0U1", "A0N1", "A0N2", "A0N3"}
+local fresh = newHero("H00J", 45, 120000)
+Professions.applyLevels(fresh, {2, 1, 0, 0})
+assert(levels(fresh, TIER2) == "2100", "test setup: fresh tier-2 hero")
+local freshValues = SaveCodec.decode(save(), "Tester")
+assert(freshValues[2] == 15 and freshValues[6] == 4 and freshValues[9] == 0 and freshValues[10] == 0, "four levels saved, 0 for the unlearned")
+local freshLoaded = loadOk(SaveCodec.encode(freshValues, "Tester"))
+assert(levels(freshLoaded, TIER2) == "2100", "levels back: " .. levels(freshLoaded, TIER2))
+assert(freshLoaded.abilities.A0N2 == nil and freshLoaded.abilities.A0N3 == nil, "unlearned skills are not added")
+local reader2 = newHero("H00J", 50, 200000)
+Professions.applyLevels(reader2, {2, 2, 1, 0})
+assert(levels(loadOk(save()), TIER2) == "2210", "a skill learned from Book I round-trips")
+assert(levels(loadOk(encoded({2, 15, 45, 0, 0, 4, 0, 0, 0, 0})), TIER2) == "1100", "granted skills saved as 0 still come back at 1")
+assert(levels(loadOk(encoded({2, 15, 45, 0, 0, 2, 2, 1})), TIER2) == "2100", "a shorter list leaves the rest unlearned")
+expectFail("tier-2 level above max", encoded({2, 15, 45, 0, 0, 4, 1, 1, 6, 0}))
 print("SAVE_LOAD_OK")

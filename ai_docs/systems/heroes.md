@@ -24,8 +24,9 @@ Reading tips:
 | `src/heroes/respawn.lua` | Respawn |
 | `src/heroes/pet.lua` | PetToggleShow, PetTPNear, PetFollow, PetAfraidAttack, PetAfraidAttaced, PetAfraidCast, PetSyncHP, PetPotions, PetTPTown, PetLevel, PetHeroDead |
 | `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A000; `profession_skills.lua`: the 18 scripted profession skills from `SkillScaling` rows |
-| `src/heroes/skill_scaling.lua` | `SkillScaling` data rows and formula (pure) |
-| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields; A01B block) |
+| `src/heroes/skill_scaling.lua` | `SkillScaling` data rows, formula, tier-2 level curve (pure) |
+| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields; A01B block); Steel Armor's STR part is a `UnitDeltas` source |
+| `src/core/{clock,targets,marks,unit_deltas,dash,zones,dummy_cast,channel}.lua` | Shared skill helpers for tier-2 kits (see "Skill helpers" below) |
 | `src/commands/owner.lua` | ORPGamer, Gold, Heal, ms, fog, foggy |
 | `src/commands/player.lua` | roll, delete item, clear, zoom, time loop, time, gameinfo, siucide |
 | `src/commands/atk_debug.lua` | `InitAtkDebugCommand` (Lua-only, not a GUI trigger) |
@@ -141,7 +142,7 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
    `Items.refresh` (spell/heal power, set tiers), grants skills, orders a shown pet to follow, selects the hero, pans
    the owner's camera and plays the ReviveHuman effect. Base hero skills are not carried over (profession heroes have
    an empty `uhab`), as before.
-4. `Professions.grantSkills(hero)` adds every skill of the row at level 1 (owner decision 2026-11-29: all skills when
+4. `Professions.grantSkills(hero)` adds every granted skill of the row at level 1 (tier 1: every skill; owner decision 2026-11-29: all skills when
    the profession is taken, no unlock levels; skills already held keep their level). The old `R000` requirement on
    A012/A01R/A00V/A017 was removed from object data with `objedit`; `R000` itself stays (A049 on Elfie and A02D require
    it; `SkillBooks` keeps it at the hero level).
@@ -180,6 +181,65 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
    `profession_<id>_rejections`, `profession_<id>_skills` plus
    `profession_verify_reports_missing_objects`. They exist for the new row without writing any test code; a cast test
    for a scripted skill is the only test to write by hand.
+
+### Tier 2 (code ready, no live row yet; design: `design/tier2_skills.md` sections 1, 2)
+Tier-2 rows live in `TIER2_PROFESSIONS` (same file, empty until the tier-2 heroes, abilities, mentors and books exist;
+compiled together with `PROFESSIONS`). Row shape, example:
+
+```lua
+{id = "defender", tier = 2, from = {"H00A"}, to = "H00M", mentor = "h0xx", minLevel = 40,
+	skills = {"A0x1", "A0x2", "A0x3", "A0x4"},     -- lineage skill first, then N1 (signature), N2, N3; append only (save v2)
+	inherits = {A0x1 = "A008"},                     -- U: A0x1 replaces the parent's A008
+	granted = {"A0x1", "A0x2"},                     -- given on the swap; N2/N3 come from Tier-2 Book I
+	questDone = function(hero) return true end}     -- optional; book = "I0xx" optional too
+```
+
+- **K (kept)**: a skill code that is also in the parent row (Paladin's A00Q). It keeps its rawcode, its level and its tier (1),
+  so tier-1 books still raise it and tier-2 books never do; it must be granted. **U (upgrade)**: a key of `inherits`;
+  the parent skill must be in every `from` row and the upgrade itself must not be. Compile errors cover each rule
+  (`tests/professions_test.lua`). Each compiled skill carries `tier`, `granted`, `kept`, `parent`/`parentId`.
+- Swap levels (`Professions.transitionLevels(profession, oldLevelOf)`, pure): K at its old level (at least 1), U at
+  `UPGRADE_LEVEL` 2 when the old hero had the parent at `UPGRADE_FROM` 3 or more, else 1, any other granted skill 1,
+  the rest 0. `Professions.swap` reads them from the old hero before removing it and applies them with
+  `Professions.applyLevels(hero, levels)`; level, XP, items, binding and pet are handled as for tier 1. A tier-1 swap
+  is unchanged (every skill granted at 1).
+- Checks at the tier-2 mentor: base (the tier-1 hero), level, book (only if the row has one), then the quest hook
+  (`Professions.check(..., questDone)`, reason `"quest"`, message "<Profession>: <mentor name> has a task for you
+  first."). The quest hook is the only place the personal quests plug in.
+- Mentor chain: on reaching `minLevel` (hero level-up event, registered in `Professions.init`) the player's hero gets
+  "You can become <tier 2>. Return to <tier-1 mentor name>." once per hero and row (`Professions.newlyReady`, pure).
+  At its own tier-1 mentor a hero whose next tier is open gets "To become <tier 2>, find <tier-2 mentor name>." per
+  row plus a minimap ping on that mentor; the tier-1 mentor never swaps. The tier-1 visit is guidance only, the
+  tier-2 mentor does not require it (no state to save).
+- `Professions.install(list, baseList)` makes compiled rows live (lookups by hero type, `Professions.nextOf(heroTypeId)`
+  = next-tier rows from a profession hero); tests use it for fixture rows. `grantSkills` adds only granted skills.
+- Adding a tier-2 profession: objects (hero with empty `uhab`, 4 abilities with 5 levels, mentor unit placed once),
+  append the hero to `HERO_TYPES` (save/load), a row in `TIER2_PROFESSIONS`, `SkillScaling` rows for scripted skills.
+  The generated autotests (`profession_<id>`, `_rejections`, `_skills`) handle bookless rows and check the K/U levels;
+  `tier2_swap_fixture`, `tier2_book_learn_fixture`, `tier2_level_notice_and_mentor_guide_fixture`
+  (`autotest/tests/tier2.lua`) prove the flow on stand-in rows (real H00M/H00P and tier-1 abilities).
+
+### Skill helpers (`src/core/`, for tier-2 kits)
+Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `autotest/tests/skill_helpers.lua`.
+
+| Module | API |
+|---|---|
+| `Clock` | `Clock.now()`: game seconds (one shared 1e6 s timer). |
+| `Targets` | `near(x, y, radius, keep)` and `line(x1, y1, x2, y2, halfWidth, keep)` return `{unit, d, n}` sorted by distance (along the line for `line`), ties in enumeration order; filters `enemiesOf(caster)` (alive, enemy, visible, not structure or magic immune), `alliesOf(caster)`; pure `segmentDistance2(px, py, ax, ay, bx, by) -> d2, t`, `sort(list)`, `pointBefore(ax, ay, bx, by, gap)`. |
+| `SkillMarks` | `add(target, name, {owner, stacks, max, duration, data, onExpire})` (stacks add up to `max`, each add refreshes `duration`), `get(target, name, owner)` (owner nil: the oldest live mark of any owner), `stacks`, `consume -> stacks` (no onExpire), `remove`, `clear(target)`; expiries swept every 0.1 s while any wait, marks dropped on UnitDex deindex. `newStore(now)` is the pure store. |
+| `UnitDeltas` | `set(unit, key, "armor"/"maxLife", amount)` sets what source `key` adds (0 takes it back, only that amount; armor via `UNIT_RF_DEFENSE`, max life keeps the life share), `get`, `total`, `timed(unit, field, amount, duration) -> undo`. `newLedger()` is the pure part. |
+| `Dash` | `move(unit, x, y, {duration = 0.3, height, onLand(unit, x, y, stopped)})`: slide (stops before the first unwalkable step) or arc (`height` > 0, lands on the last walkable point), unit paused with `BlzPauseUnitEx` meanwhile. Pure `path`, `arcHeight`, `stopIndex`. |
+| `Zones` | `start({owner, x, y, radius, duration, interval, onTick(zone), onEnd, tag, ward = unit code, follow = unit, effect})`, `units(zone, keep)`, `covering(unit, tag, alliedOnly)`, `stop(zone)`, `summon(player, code, x, y, duration, {life, damage, armor})`; pure `tickCount`, `contains`. |
+| `DummyCast` | `target(source, abilityCode, level, order, target)`, `point(..., x, y)`, `instant(..., x, y)` -> `ok, dummy`: an `h01T` dummy of the source's owner (invulnerable, locust, no model, 999999 mana, slow turn so it is created facing the target), timed life `DummyCast.LIFE` 3 s. The ability's cast range must cover the distance. |
+| `Channel` | `track(caster, {interval, ticks, order, target, breakRange, onTick(n) -> false stops, onEnd(n, reason)})`: ticks while the caster's current order is the channel's (read at the call); reasons `done`, `died`, `interrupted`, `lost`, `range`, `stopped`. Pure `step(state)`. |
+
+`SkillScaling` for tier 2: stat sources `ATK` (`Stats.attackDamage`) and `ARMOR` (`BlzGetUnitArmor`); `terms = {{stat,
+k}}` add more stat parts to one amount (Ambush: AGI + 0.5 ATK); `second = {kind, stat, flat, k}` is a second number
+set read with `SkillScaling.amount(caster, row, level, "second")` (ally heal of Holy Shock, self-heal of Dark Strike,
+burn of Flamestrike). A number instead of a 5-level list for `flat` or `k` is level 1 and the rest follows the
+design's rule (`curveFlat`: +12 % of L1 per level, rounded to 5; `curveK`: +0.05 per level, +0.01 below 0.5, none for
+ATK/ARMOR); `SkillScaling.linear(v1, v2)` extends percentages, durations and caps by the L1 → L2 step.
+`SkillScaling.compile(rows)` validates rows (also fixtures in `tests/skill_scaling_test.lua`).
 ## Hero respawn
 
 `Respawn` (`respawn.lua`), event: any unit death, condition dying unit == `udg_HeroPlayer[pid]`.
@@ -231,7 +291,7 @@ A013, A012, A00V, A017, A01L, A018, A01P, A019, A01A, A015, A00S. Profession ski
 ### Profession skill formulas (balance, owner decision 2026-11-29)
 Every damage or heal profession skill is scripted: `amount = (flat + k x stat) x (1 + spellPower)` for damage and
 `(flat + k x stat)` passed to `Heal.apply` (which adds `x (1 + healPower)`) for heals. Rows live in `SkillScaling.ROWS`
-(`heroes/skill_scaling.lua`, numbers from the balance proposal `proposal_skills.csv`; the 12 caster and Archer damage rows are the proposal x 1.5 since the 2026-11-30 bench, flat rounded to 5 and k to 0.05), handlers by shape in
+(`heroes/skill_scaling.lua`, numbers from the balance proposal `proposal_skills.csv`; the caster and Archer damage rows are the proposal x 1.5 since the 2026-11-30 bench, the Mage's A01M and A01G x 2.2 (only two combat skills), flat rounded to 5 and k to 0.05), handlers by shape in
 `heroes/spells/profession_skills.lua`. Stat = the caster's STR/AGI/INT with bonuses, read at cast (DoT/HoT amounts are
 snapshot at cast). The stock damage/heal field of each ability is 0 (`objedit`), so only the script deals or heals; the stock
 stun, slow, root, missile and buff visuals stay. Tooltips (`aub1`) show the formula, e.g. "deals 35 + 0.75 x INT damage".
@@ -245,8 +305,8 @@ stun, slow, root, missile and buff visuals stay. Tooltips (`aub1`) show the form
 | A00T Lightning Strike | Shaman | nuke | elemental | INT | 55 + 1.15 | 100 + 1.35 | 135 + 1.5 | 7 | (Ocl1 was 0) |
 | A01H Storm Magic | Druid | nuke, stun 1/1/1.5/1.5/1.5 s (owner) | elemental | INT | 45 + 1 | 85 + 1.2 | 120 + 1.35 | 9 | Htb1 |
 | A00W Magic of the Forest | Druid | DoT 5 s, 5 ticks | elemental | INT | 85 + 1.8 | 150 + 2.25 | 225 + 2.5 | 15 | Nab4 |
-| A01M Fire Magic | Mage | DoT 3 s, 3 ticks; Shadow Strike base (`AEsh`, order `shadowstrike`, fire missile, B00K fire buff), no slow | elemental | INT | 70 + 1.5 | 130 + 1.8 | 180 + 1.95 | 8 | Esh1..Esh5 |
-| A01G Ice Magic | Mage | nuke; stock slow | elemental | INT | 60 + 1.35 | 115 + 1.6 | 160 + 1.75 | 8 | Nab4 |
+| A01M Fire Magic | Mage | DoT 3 s, 3 ticks; Shadow Strike base (`AEsh`, order `shadowstrike`, fire missile, B00K fire buff), no slow | elemental | INT | 105 + 2.2 | 190 + 2.65 | 265 + 2.85 | 8 | Esh1..Esh5 |
+| A01G Ice Magic | Mage | nuke; stock slow | elemental | INT | 90 + 2 | 170 + 2.35 | 235 + 2.55 | 8 | Nab4 |
 | A01F Spiked Net | Archer | DoT 1.5 s, 3 ticks; stock root | physical | AGI | 70 + 1.75 | 130 + 2.2 | 180 + 2.5 | 12 | Eer1 |
 | A01N Arrow Fan | Archer | AoE per target, nearest 3/4/5/6/7 enemies in the ability's area | physical | AGI | 30 + 0.7 | 55 + 0.9 | 75 + 1 | 7 | Efk1 |
 | A01D Battle Fury | Battle Druid | AoE per target in the ability's area; stock stun 1 s | physical | STR | 35 + 0.7 | 70 + 0.85 | 100 + 0.85 | 15 | Wrs1 |
