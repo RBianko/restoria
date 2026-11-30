@@ -6,7 +6,6 @@ do
 		{code = "n5C5", count = 9, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
 		{code = "n5C6", count = 10, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
 		{code = "n5C7", count = 6, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = true},
-		{code = "n5G0", count = 1, owner = PLAYER_NEUTRAL_AGGRESSIVE, slot = false},
 		{code = "h5H0", count = 1, owner = 8, invulnerable = true},
 		{code = "h5M0", count = 1, owner = 8, invulnerable = true},
 		{code = "h021", count = 1, owner = 8, invulnerable = true},
@@ -18,10 +17,10 @@ do
 		return GetRectCenterX(r), GetRectCenterY(r)
 	end
 
-	local function inZone(code)
+	local function inRect(r, code)
 		local list = {}
 		local g = CreateGroup()
-		GroupEnumUnitsInRect(g, gg_rct_DeadlyWay, nil)
+		GroupEnumUnitsInRect(g, r, nil)
 		ForGroup(g, function()
 			local u = GetEnumUnit()
 			if GetUnitTypeId(u) == FourCC(code) and UnitAlive(u) then
@@ -30,6 +29,10 @@ do
 		end)
 		DestroyGroup(g)
 		return list
+	end
+
+	local function inZone(code)
+		return inRect(gg_rct_DeadlyWay, code)
 	end
 
 	local function near(u, x, y, radius)
@@ -71,8 +74,12 @@ do
 				end
 			end
 		end
-		local grif = inZone("n5G0")[1]
+		local grifs = inRect(GetWorldBounds(), "n5G0")
+		AT_Equal(#grifs, 1, "Grif units on the map")
+		local grif = grifs[1]
 		AT_Check(RectContainsUnit(gg_rct_GrifHome, grif), "Grif is not on GrifHome")
+		AT_Equal(GetPlayerId(GetOwningPlayer(grif)), PLAYER_NEUTRAL_AGGRESSIVE, "Grif owner")
+		AT_Check(CreepRespawn.slotOf(grif) == nil, "Grif has a creep respawn slot")
 		AT_Equal(GetUnitLevel(grif), 55, "Grif level")
 		AT_Equal(GetUnitLevel(inZone("n5C7")[1]), 52, "Plague Abomination level")
 	end)

@@ -2,7 +2,7 @@
 
 ## Layout
 - `src/` is the map logic: Lua modules concatenated into `map/war3map.lua` in the order of `src/build_order.txt`. Edit `src/`, never `map/war3map.lua`.
-- `map/` is the extracted map folder (terrain, objects, strings, imports). Open it in wc3-forge via Open Map Folder.
+- `map/` is the unpacked map (terrain, objects, strings, imports) in World Editor 2.0 formats; `python tools/mpq.py pack map <out.w3x>` makes a playable or editable archive.
 - `ai_docs/handoff.md` is the current status, the machine setup and the next steps; read it first in a new session.
 - `ai_docs/roadmap.md` is the agreed block plan; take one block per session, follow its principles, tick it off when done.
 - `ai_docs/architecture.md` is the map of the code; `ai_docs/systems/*.md` describe each area; `ai_docs/backlog.md` lists known bugs. Read the relevant doc before changing a system and keep it current; strike fixed items from the backlog.
@@ -19,11 +19,11 @@
 - `map/war3map.lua` starts with `-- WC3FORGE_PRESERVE_SCRIPT` so wc3-forge never regenerates it.
 
 ## Map data rules
-- `map/war3map.wtg` / `war3map.wct` are intentionally empty: the YDWE GUI triggers are gone. Never save the map from World Editor; it would regenerate `war3map.lua` from the empty triggers and wipe all logic.
-- Never let wc3-forge rewrite `map/war3map.w3i` (no `map_info_set`, no Lua conversion): its encoder inlines `TRIGSTR_*` strings and strips their color codes.
-- Object data (`war3map.w3a/w3u/w3t/w3b/w3d/w3h/w3q`): change existing values and their `war3map.wts` texts with `python -I tools/objedit.py` (see `ai_docs/tools.md`). Create objects in wc3-forge, then `map_save` and right away run `python -I tools/objedit.py repair map/war3map.<ext> --ref HEAD --write` for every object file the save touched: wc3-forge 1.0.7 rewrites object files with guessed value types, and the game then reads real ability values and names as 0 or empty. Before an in-game check or a commit, `python -I tools/objedit.py diffgit . HEAD` must show only the intended changes.
-- Edit terrain and placement through the wc3-forge MCP tools; never hand-edit the other binary files in `map/`.
-- Wrap each series of MCP edits in `history_begin_group` / `history_end_group`, then `map_save`.
+- `map/` holds the files exactly as World Editor 2.0 saves them. The owner edits terrain, placement and object data in World Editor on a packed copy; his save comes back into `map/` wholesale except `war3map.lua` (`ai_docs/tools.md` "World Editor round trip"). `war3map.lua` is only ever built from `src/`; `war3map.wtg` / `war3map.wct` are empty on purpose.
+- wc3-forge is no longer used for this map (it cannot read the new formats). Never hand-edit the binary files in `map/`.
+- Strings the Lua code shows are literals in the code, never `TRIGSTR_*`: World Editor drops `wts` strings that no map data references.
+- Units, items and rects are created by `src/generated/*.lua`; carry a unit or rect the owner moved or added into those files. Doodads and destructables come from `war3map.doo`; the script finds placed ones, never creates a second copy.
+- Object data (`war3map.<ext>` + `war3mapSkin.<ext>`, ext `w3a/w3u/w3t/w3b/w3d/w3h/w3q`): edit and create objects with `python -I tools/objedit.py` on `map/war3map.<ext>` (it handles the Skin pair; see `ai_docs/tools.md`). Before an in-game check or a commit, `python -I tools/objedit.py diffgit . HEAD` must show only the intended changes.
 
 ## Test builds
 - Package with `python tools/mpq.py pack map ~/Downloads/claude/restoria/<name>.w3x` (skips `*.bak`), verify it by `python tools/mpq.py extract` into a scratch folder and `diff -rq` against `map/`.

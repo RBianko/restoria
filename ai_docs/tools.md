@@ -26,7 +26,9 @@ How it works:
 
 ## `tools/objedit.py`: object data editor
 
-wc3-forge 1.0.7 rewrites a whole object file on save and guesses value types (unreal → int/real, string → int), so object edits go through `tools/objedit.py`, or through wc3-forge followed by `objedit repair` (below). It parses the 7 object files (`w3u w3t w3b w3d w3a w3h w3q`, format versions 1–3), keeps every value as its raw stored bytes and type, and re-serializes byte-exact; only the requested entries change.
+Object edits go through `tools/objedit.py`. It parses the 7 object files (`w3u w3t w3b w3d w3a w3h w3q`, format versions 1-3), keeps every value as its raw stored bytes and type, and re-serializes byte-exact; only the requested entries change.
+
+World Editor 2.0 splits each kind into `war3map.<ext>` (gameplay fields) and `war3mapSkin.<ext>` (names, tooltips, art, sounds); both list every object and the fields do not overlap. Given `map/war3map.<ext>`, objedit reads the pair as one file and writes each field back to the file `SKIN_FIELDS` (in `objedit.py`, taken from World Editor's save of this map) names; a field outside the list goes to `war3map.<ext>`, and an edit is refused when the pair holds a field in the other file than the list says (update the list from the next World Editor save). New objects are written to both files. World Editor keeps object strings in `war3map.wts` (`TRIGSTR_n` values) and prunes fields equal to the base object's default, so a missing field means the stock value.
 
 Run it with `python -I` from the repo root. The file kind comes from the extension (`--ext w3a` before the command overrides it).
 
@@ -60,60 +62,25 @@ custom:A01K<-ACdc aret lvl=0 data=0 set=0: (absent) -> string='Learn Deception o
 (preview; pass --write to save)
 ```
 
-Ops files: `tools/objops/<block>_<ext>.json` (one op per line) are the source of truth for objects made without wc3-forge. They are applied in file order with `objedit apply map/war3map.<ext> <file> --write` and committed together with the binaries; at a merge the binaries are taken from the target branch and the ops re-applied. A `*_post_*.json` file touches objects of another branch and is applied only after that branch is merged (The Deadly Way: `deadly_way_items_post_w3u.json`, the Quartermaster `n5Q0` sell list). `tests/deadly_way_items_test.py` proves the zone's ops rebuild the committed objects on a base without them.
+Ops files: `tools/objops/*.json` record how the objects of earlier blocks were built (`new` with an explicit `base`, typed `set`s with data pointers, `delete-field`; data pointers of ability data fields are the digit of the field id, `Eim2` data 2). Since World Editor's first save (2026-11-30) they no longer replay byte-exact against `map/` (pruned defaults, strings moved to `wts`). Keep building new objects as an ops file and `apply` it; the next World Editor save prunes and moves strings the same way. New objects start from the stock base's defaults: always set `iabi` (stock bases carry abilities such as `AItj`), `ipaw`, `isel`, `ilev`/`ilvo`, `icla`, and `iuse` 1 for stackable materials.
 
-New objects (since 2026-11-30, tier-2 slice): `new` + `set`/`apply` build them without wc3-forge, so no type guessing and no `repair`; data pointers of ability data fields are the digit of the field id (`Eim2` data 2), as on existing objects. wc3-forge is then only needed to place units: `map_open map/` again first (it keeps object data in memory and would write its stale copy back), snapshot the object files, `units_create`, `map_save`, and check that only `war3mapUnits.doo` changed. The Lua map script creates preplaced units itself (`src/generated/units.lua`, `CreateAllUnits`), so a unit placed only in the .doo does not exist in game: add the same `CreateUnit` line to the matching player function there (facing in degrees).
+Not supported: changing an entry's type or data pointer in place, and field-name/metadata lookups (fields are raw 4-letter ids such as `aret`, `atp1`, `Udc1`). Tests: `tests/objedit_test.py` (run by `python3 tools/test.py`, or alone with `python -I tests/objedit_test.py`).
 
-Ops files as the source of truth (tier-2 batch B): `tools/objops/<name>_<ext>.json` hold every op for one object file
-(`new` with an explicit `base`, then typed `set`s with data pointers, `delete-field`); a branch commits them with the
-binaries, and a merge takes the binaries of the target branch and re-applies the ops in their documented order. An ops
-file may only reference objects that exist on the target branch (`like`) or that earlier ops create.
+## World Editor round trip
 
-Not supported: changing an entry's type or data pointer in place, and field-name/metadata lookups (fields are raw 4-letter ids such as `aret`, `atp1`, `Udc1`). Tests: `tests/objedit_test.py` (run by `python3 tools/test.py`, or alone with `python -I tests/objedit_test.py`); `tests/fixtures/forge_base.w3a` + `forge_save2.w3a` are a real wc3-forge save (two tooltip edits) and its base.
+Since 2026-11-30 `map/` holds the files exactly as World Editor 2.0 saves them. World Editor opens only archives, not folders.
 
-### `repair`: object edits made in wc3-forge
+Cycle:
+1. `python tools/mpq.py pack map C:/Users/Lenovo/Downloads/claude/restoria/<name>.w3x` from a clean `map/`; the owner edits and saves that file. Do not change map data in `map/` meanwhile.
+2. `python tools/mpq.py extract <saved.w3x> <scratch folder>`, then copy every file except `war3map.lua` over `map/` (World Editor regenerates `war3map.lua` from the empty trigger tree; ours is built from `src/`).
+3. Review: `git status`, `objedit diffgit . HEAD` (TRIGSTR values resolved), and `tools/we_import/units_diff.py`, `doodads_diff.py`, `regions_diff.py`, `terrain_diff.py` on the old (`git show HEAD:map/...`) and new files.
+4. Units, items and rects are created by the script (`src/generated/units.lua`, `items.lua`, `regions.lua`), not from the placement files: carry a moved or new unit or rect into those files by hand (facing in degrees). Doodads and destructables are created by the game from `war3map.doo`; the script finds the ones it needs (`src/generated/destructables.lua`).
+5. Build, plain tests, the autotests the change touches.
 
-`repair <file> --ref <rev|file|rev:path> [--write]` undoes wc3-forge's type guessing against a reference (usually `HEAD`; a bare revision reads the same path from git):
-- An entry present in both files with the same set, field, level and data pointer gets the reference's type and raw bytes back when the value is semantically equal (`int 12` = `unreal 12.0`, `int 12` = `string "12"`, `real 1.5` = `string "1.5"`, `int 5` = `string "+5"`).
-- A genuinely changed value is kept but re-encoded in the reference's type (`int 210` → `unreal 210.0`, `int 13` → `string "13"`); a value the type cannot hold (`2.5` as int, `"fast"` as a number) aborts without writing.
-- Objects, sets and fields are put back in the reference's order; new objects and fields go after them in wc3-forge's order. The file version is restored when the sets allow it.
-- New objects and new fields take the most common type of that field id across the reference file. Field ids the reference never uses are left as wc3-forge wrote them and listed as `unknown field type`; fix those with `delete-field` + `set --type` (no WC3 metadata SLKs are readable locally).
+What World Editor does on save (measured on its first save of the old `map/`, commit `9c91053`):
+- Two saves in a row without edits are byte-identical archives.
+- Strings in `wts` that no map data references are dropped, so strings the Lua code shows are literals in the code, never `TRIGSTR_n`.
+- A destructable the old triggers referenced was stored as created by script (flags 0); without triggers World Editor stores it as an ordinary placed one (flags 2), so the game places it and the script must not create a second one.
+- Object fields equal to the base default are pruned, inline object strings move to `wts`, rects snap to a 32 grid, placed doodads of types the editor does not know are dropped (19 `ASbl`), `wpm` is rebaked (92 cells near (-5300, -2000) became shallow water), a unit facing of 1.0 rad came back as 1 degree (`h2M1`).
 
-It prints the notes, the remaining typed differences against the reference and counts (restored types/encodings, reordered, kept changes, new fields retyped, unknown fields). It is idempotent; after it `diff <ref> <file>` shows only the real edits.
-
-Workflow for an object edit or a new object in wc3-forge:
-1. Edit or create in wc3-forge, then `map_save`.
-2. For each object file the save touched (the first object save rewrites all of them):
-   ```
-   python -I tools/objedit.py repair map/war3map.w3a --ref HEAD --write
-   ```
-   or all at once in PowerShell: `foreach ($e in 'w3u','w3t','w3b','w3d','w3a','w3h','w3q') { python -I tools/objedit.py repair map/war3map.$e --ref HEAD --write }`.
-3. `python -I tools/objedit.py diffgit . HEAD` must show only the intended changes; fix any `unknown field type` entry by hand.
-   - wc3-forge 1.0.7 writes the name, tint, scale and art fields of a new custom unit into a new `map/war3mapSkin.w3u` (and `missileart` as `ua2m`, attack 2), not into `war3map.w3u`. Create the unit in wc3-forge with no field edits, save, repair, set every field with `objedit set --type`, delete `war3mapSkin.w3u`, then `map_open map/` again so wc3-forge does not write it back.
-4. Check the change in game.
-
-New items and abilities (Frozen Valley items block, 2026-11-30): create bare objects in wc3-forge (`objects_*_create_custom` with an explicit `id` and a **stock** `base_id`; a custom id as base is stored as the base and breaks the object), no field edits, one `map_save`, `repair`, then set every field with `objedit set --type` (data pointers of ability data fields as on existing objects of the same base, e.g. `AIx4` Iagi 1 / Iint 2 / Istr 3). New objects start from the stock base's defaults: always set `iabi` (stock bases carry abilities such as `AItj`), `ipaw`, `isel`, `ilev`/`ilvo`, `icla`, and `iuse` 1 for stackable materials. The item create call returns the full field map inline (~12k tokens each); run long series from a helper agent.
-
-## World Editor round trip (`tools/we_import/`)
-
-The owner may edit a COPY of the map in World Editor; `map/` itself is never opened or saved there. Tried once on 2026-11-30 (terrain paint, 20 units deleted, Grif moved, one stat).
-
-What a World Editor save does to the copy (measured):
-- Every file moves to the current formats: `w3e` 11 → 12, `war3map.doo` / `war3mapUnits.doo` 8 → 13, `w3r` 5 → 7, `w3i` 28 → 39. wc3-forge 1.0.7 cannot open the result (`w3i` parse error), so nothing is copied back wholesale.
-- `war3map.lua` is regenerated from the empty triggers, `wtg`/`wct`/`w3i` rewritten, `wts` renumbered and grown: never taken.
-- Object files are split into `war3map.<ext>` (gameplay fields) and `war3mapSkin.<ext>` (names, tooltips, art); inline strings become `TRIGSTR_n`; fields equal to the base object's default are pruned (533 entries on the first try, all noise).
-- Neutral players are renumbered (12 → 24 hostile, 15 → 27 passive), HP/mana 0 → -1, rects snap to a 32 grid, placed doodads of unknown types are dropped (19 `ASbl`), `wpm` is rebaked (it also changed in two places the owner did not touch).
-
-Layouts found by comparing the two versions (not from documentation):
-- `w3e` 12: a tile point is 8 bytes; bytes 4-5 are a 16-bit word with the ground texture in the low 6 bits and the old flag nibble (ramp, blight, water, boundary) above it; the rest is unchanged.
-- Units 13: `skin id` (4) + `-1` (4) after the scale, 12 zero bytes after the creation number.
-- Doodads 13: `skin id` (4) + `-1` (4) after the scale, `-1` (4) before the id, then 8 zero bytes, a count and count x 36 bytes.
-- `w3r` 7: 8 zero bytes after each region's colour.
-- The `.w3x` World Editor writes has no 512-byte map header and an encrypted `(listfile)`.
-
-Procedure:
-1. Package a fresh copy from a clean `map/` (wc3-forge `map_save_as`), extract it as the baseline (`map_extract_to_folder`), `map_open map/` again. The owner edits and saves the copy. Do not change map data in `map/` meanwhile.
-2. `python tools/mpq.py extract <copy.w3x> <after folder>`.
-3. Report the real edits, baseline against the saved copy: `objects_diff.py <baseline> <after>` (merges the Skin files, resolves `TRIGSTR`; `REMOVED` rows are default pruning unless the owner reset a field), `units_diff.py`, `doodads_diff.py`, `regions_diff.py`, `terrain_diff.py` (each takes the two files).
-4. Apply only those edits to `map/` in its own formats: terrain with `terrain_down.py <after w3e> map/war3map.w3e <out>` (12 → 11, refuses more than 16 ground textures); pathing with `wpm_merge.py <ours> <theirs> <out> x0 x1 y0 y1` (cells inside the edited box only); object fields with `objedit set`; units and rects with the wc3-forge tools plus `src/generated/units.lua` / `regions.lua`.
-5. Build, plain tests, `objedit diffgit . HEAD`, and compare `map/war3mapUnits.doo` with the copy's through `units_diff.py` (only creation numbers of re-placed units may differ).
+Layouts (from comparing the versions): `w3e` 12 tile points are 8 bytes, bytes 4-5 a 16-bit word with the ground texture in the low 6 bits; units 13 add `skin id` + `-1` after the scale and 12 zero bytes after the creation number; doodads 13 add `skin id` + `-1` after the scale, `-1` before the id, 8 zero bytes, a count and count x 36 bytes; `w3r` 7 adds 8 zero bytes after each region's colour.

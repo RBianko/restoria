@@ -4,46 +4,27 @@ Last updated 2026-11-30, Windows session. Read this first (start at "Next sessio
 
 ## Next session (start here)
 
-### Task: move `map/` to the World Editor formats (owner decision 2026-11-30)
+### Task: `map/` in the World Editor formats (owner decision 2026-11-30)
 
-Why: the owner wants to edit terrain, placement and object data in World Editor (he will move The Deadly Way zone as a whole to the area around Grif's new spot). A World Editor save rewrites every file in newer formats and adds a lot of noise against our old-format `map/` (`tools.md` "World Editor round trip": what it changes, the byte layouts, the first import). Carrying edits back by hand works (commit `da8fb70`) but depends on judgment each time. Decision: make the World Editor output the canonical `map/`, so that after an owner save `git diff` is exactly his edits and nothing is converted or mirrored by hand.
+Why: the owner edits terrain, placement and object data in World Editor (next: he moves The Deadly Way zone to the area around Grif's new spot). With World Editor's output as the canonical `map/`, an owner save comes back as exactly his edits.
 
-State: branch `alfa-bosses`, HEAD `da8fb70` + this handoff commit, tree clean, nothing pushed; last full in-game suite 445/445 at `ddc2fa0` (before the World Editor import; not rerun after Grif moved). Test build for the owner: `C:\Users\Lenovo\Downloads\claude\restoria\restoria_test9.w3x` (built at `ddc2fa0`). The copy the owner saved in World Editor: `C:\Users\Lenovo\Downloads\claude\restoria\restoria_we_edit.w3x` (its edits are already in `map/`).
+State: branch `we-formats` (from `alfa-bosses` `f640d6a`), not merged, nothing pushed. Full in-game suite on it: 444/446, no Lua errors; the two failures were test faults, fixed and rerun green with all twelve \grif_*\ tests (Grif at its new spot): \great_eastern_gate_placed_once\ asserted life > 0 (the gate has 0 max life on the old branch too), \dw_placed_counts\ still looked for Grif inside the island rect.
 
-Phase 0 results (2026-11-30): passed, no fallback.
-- No-op save: the owner saved `restoria_we_phase0.w3x` (packaged by wc3-forge from HEAD `f640d6a`) in World Editor, then "Save As" `restoria_we_phase0_b.w3x` without edits: the two archives are byte-identical (same SHA-256, 4 003 335 bytes). A no-op save adds no noise.
-- Folder or archive: World Editor opens only archive files, not map folders. The cycle is a packed `.w3x` that a tool unpacks into `map/` wholesale.
-- Game without wc3-forge: `-loadfile` on a map folder (a directory named `*.w3x`, the boot autotest build) drops to the main menu, twice; the same build packed by wc3-forge passes boot 2/2. We need our own MPQ packer.
-- Done since: `tools/mpq.py` (pack, extract, list; no third-party package, replaces `we_import/mpq_extract.py`); `autotest.py prepare` packs the autotest build itself, test builds are `mpq.py pack map <out>`; boot autotest passes on our archive. wc3-forge is no longer needed to package anything. Open: does World Editor open an archive packed by `mpq.py` (`restoria_mpq_check.w3x` given to the owner)?
-- Phase 1 baseline: `restoria_we_phase0.w3x` is World Editor's save of `map/` at `f640d6a` (map data unchanged since), extract it with `mpq.py extract`.
+Done (2026-11-30):
+- Checks: two World Editor saves in a row are byte-identical; World Editor opens only archives; the game does not load a map folder through `-loadfile` (main menu), so `tools/mpq.py` packs archives (World Editor and the game both open them; boot autotest on it).
+- `map/` = the owner's no-op World Editor save of `f640d6a` (commit `9c91053`). Proven against the old files: terrain identical, units identical except the `h2M1` facing (1.0 rad came back as 1 degree; the game takes facing from `src/generated/units.lua`, unchanged), objects only lost 530 fields equal to the base default plus the `NSra` doodad entry, 19 unknown `ASbl` doodads dropped, `CronkHome` / `BalarHome` snapped to the 32 grid (16 units), `wpm` rebaked (92 cells near (-5300, -2000) now shallow water; nothing placed there).
+- Two real breakages found and fixed in code: World Editor dropped 356 `wts` strings no map data references, 135 of them shown by the Lua code (teleport dialogs, item rules, vote kick, quests): every `TRIGSTR_*` literal in `src/` and the tests is now the text itself (`config.lua` keeps the two `w3i` ones). The Great Eastern Gate `B004` was created by script and is now an ordinary placed destructable: `CreateAllDestructables` finds it instead of creating a second gate (autotest `great_eastern_gate_placed_once`).
+- Tooling: `objedit` reads `war3map.<ext>` + `war3mapSkin.<ext>` as one file and routes fields by `SKIN_FIELDS`; `diffgit` resolves `TRIGSTR` values; `repair`, `terrain_down.py`, `wpm_merge.py` and the wc3-forge fixtures are gone; the deadly-way ops replay test is retired, its budget test knows the four base defaults it reads. Docs: `CLAUDE.md` map data rules, `tools.md` "World Editor round trip" and objedit sections.
 
-Phase 0, three cheap checks before anything is migrated (if one fails, stop and take the fallback below):
-1. A no-op World Editor save is stable. Package a fresh copy from HEAD, the owner opens it in World Editor and saves it (first save), then opens that file and "Save As" a second file without edits. Extract both with `tools/we_import/mpq_extract.py`: the data files must be byte-identical between the two saves; list whatever is not (it would be permanent noise).
-2. Folder or archive. Does World Editor open and save a map folder (a directory named `*.w3x`) in place? If yes, the owner edits the repo's map folder directly; if not, the cycle is a packed `.w3x` that a tool unpacks into `map/` wholesale.
-3. The game runs a map packaged without wc3-forge (it cannot open the new `w3i`): try `-loadfile` on a map folder first, else write our own MPQ packer (version 1 archive, hash and block tables, `(listfile)`; the reader in `tools/we_import/mpq_extract.py` shows the layout). `tools/autotest.py` and the test builds depend on this.
-
-Phase 1, data:
-- Take the World Editor-saved files as `map/`: `w3e` 12, `war3map.doo` / `war3mapUnits.doo` 13, `w3r` 7, `w3i` 39, `w3c`, `wpm`, `shd`, `mmp`, the object files split into `war3map.<ext>` + `war3mapSkin.<ext>`, `wts` as rewritten, the misc `.txt` files, imports. `war3map.lua` stays a build output of `src/`; `wtg`/`wct` are whatever World Editor writes for an empty trigger tree.
-- Prove nothing real changed with `tools/we_import/*_diff.py` (old `map/` against the new one): objects only lose fields equal to the base default (533 on the first try), units/doodads/regions/terrain show no real change.
-- Look at the known side effects before accepting them: 19 placed `ASbl` doodads and the `w3d` entries of `ASbl` / `NSra` disappear (unknown types for the current game data; check whether their baked pathing mattered), rects snap to a 32 grid (boss home rects move up to 16), `wpm` is rebaked and differed in two places the owner did not touch (around (-6300, -13500) and (-5300, -2000): find out what stands there), neutral players become 24 / 27 in the placement file.
-- Strings: World Editor moves inline object strings into `wts`. Check that every `TRIGSTR_n` the Lua code or the tests read keeps its number and text.
-
-Phase 2, tooling (each with tests, as the existing tools have):
-- `tools/objedit.py`: understand the main/Skin split (read a field from both files, route `set` / `new` / `apply` to the right one, `diffgit` over both). The ops files in `tools/objops/`, their byte-exact replay tests (`tests/deadly_way_items_test.py`, the objedit fixtures) and every plain test that reads object data must be adapted or retired on purpose, not left red.
-- Generate `src/generated/units.lua`, `regions.lua` and the handle variables from `war3mapUnits.doo` / `war3map.w3r` in `tools/build.py` (keep the `gg_unit_*` names by creation number and the per-unit follow-up lines: colour, mana, `unroot`, item tables). First make the generator reproduce today's files from today's data, then switch. The `war3map.lua` World Editor regenerates in the saved copy is a reference for the expected `CreateAllUnits` / `CreateRegions` output. After this a unit or rect moved in World Editor needs no hand edit.
-- Packaging and the autotest runner without wc3-forge (result of check 3); the packer must skip the `*.bak` files that sit in `map/` (ignored by git, but they went into the test builds).
-- Placement by agents: small writers for units 13 and regions 7, or leave placement to the owner.
-- One command for "the owner saved in World Editor": rebuild the script, regenerate the generated modules, run build and plain tests, print the typed diff for review, and fail if a file outside the expected set changed.
-
-Phase 3, gate and docs:
-- The full in-game suite green on the migrated map, and a no-op World Editor save leaves `git diff` empty after the sync command.
-- Rewrite the rules that become wrong: `CLAUDE.md` "Map data rules", "Test builds", "In-game autotests" (never-save-from-World-Editor, wc3-forge packaging and `objedit repair`), `tools.md`, `architecture.md`, this file. wc3-forge is then no longer part of the workflow for this map.
-
-Fallback if phase 0 fails: keep the old formats, normalise `map/` once to what World Editor does anyway (default pruning, rect grid, `ASbl`), and turn `tools/we_import/` into one import command that ends by comparing `map/` with the owner's copy and fails on any leftover difference; it must then also write new doodads and units back in the old formats.
+Next:
+1. Owner test of the cycle with a real edit: `python tools/mpq.py pack map C:/Users/Lenovo/Downloads/claude/restoria/<name>.w3x`, he edits and saves, extract and copy back (`tools.md` cycle). Expect `git diff` to show only his edits.
+2. Generator for `src/generated/units.lua`, `regions.lua` and their handle variables from `war3mapUnits.doo` / `war3map.w3r` in `tools/build.py` (keep `gg_unit_*` names by creation number and the per-unit follow-up lines: colour, mana, `unroot`, item tables; first reproduce today's files, then switch). The `war3map.lua` World Editor writes into its saves is a reference for `CreateAllUnits` / `CreateRegions`. Until then a unit or rect the owner moves is carried into those files by hand.
+3. One sync command for an owner save: extract, copy over `map/` except `war3map.lua`, regenerate, build, plain tests, print the typed diffs, fail on files outside the expected set.
+4. Merge `we-formats` into `alfa-bosses` once the full suite is green on it.
 
 Also open from 2026-11-30:
 - Owner will move The Deadly Way: creeps, town, rects, teleport and respawn coordinates follow his placement; `gg_rct_DeadlyWay`, the town rects and `autotest/tests/deadly_way_world.lua` assume the island today. Grif already stands at (-15195, 2916); its fight has not been run in game there (arena needs a flat walkable radius of about 1100, leash 1500).
-- The mentor `h2M1` faces 1 degree in the owner's copy and 57.3 in `map/`: not carried over, ask if he turned it.
+- The mentor `h2M1` faces 1 degree in `war3mapUnits.doo` and 57.3 in `src/generated/units.lua`: a World Editor read quirk, not an owner edit; the generator (next step 2) will take the doo value.
 - Owner decisions from the night (23 items) are in the Claude Docs page, tab "Ночь 30.11 — отчёт и решения".
 
 ### Earlier notes (state before the task above)
@@ -120,8 +101,7 @@ Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in th
 
 ## Rules that are easy to break
 - Edit `src/`, never `map/war3map.lua`; build after every change.
-- Never save the map from World Editor (empty triggers would wipe the script) and never let wc3-forge rewrite `map/war3map.w3i` (it strips color codes). World Editor is fine for looking at terrain and objects.
-- After `map_save_as`, re-open the `map/` folder in wc3-forge, otherwise later edits go into the `.w3x`.
+- `map/` is World Editor's own output; take an owner save back wholesale except `war3map.lua`, which is built from `src/` only. Strings the code shows are literals, not `TRIGSTR_*`.
 - No handles at script root; no `pairs` over tables whose order affects game state.
 
 ## Plan
