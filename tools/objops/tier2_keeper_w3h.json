@@ -1,0 +1,47 @@
+[
+ {
+  "op": "new",
+  "obj": "B2K1",
+  "base": "Binf"
+ },
+ {
+  "op": "set",
+  "obj": "B2K1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Lifebloom"
+ },
+ {
+  "op": "set",
+  "obj": "B2K1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Lifebloom"
+ },
+ {
+  "op": "set",
+  "obj": "B2K1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Heals over time; blooms when it ends or at low health."
+ },
+ {
+  "op": "set",
+  "obj": "B2K1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNRejuvenation.blp"
+ },
+ {
+  "op": "set",
+  "obj": "B2K1",
+  "field": "ftat",
+  "level": 0,
+  "type": "string",
+  "value": "Abilities\\Spells\\NightElf\\Rejuvenation\\RejuvenationTarget.mdl"
+ }
+]

@@ -45,6 +45,18 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - The Fallen mentor model is the Ghoul, like the restored H000 (Padshii art); the owner may want a better Fallen model.
   - The Padshii abilities (`A04C`, `A04J`, `A04K`, `A04M`, `A04N`, `A04O`-`A04S`, `A04U`) and the old H00P abilities
     (`A04I`, `A047`, `A04H`, `A04G`) are unused now; delete them once nothing else needs them.
+- Tier-2 batch B (2026-11-30, branch `tier2-batch-b`: Soul Warden, Keeper, Herald, Sniper, Damned) is plain-tested only,
+  never run in game. Open:
+  - The five mentors `h2MA`..`h2ME` exist only in `src/generated/units.lua`; mirror them into `war3mapUnits.doo` with
+    wc3-forge (coordinates in `systems/heroes.md`) and check the spots on screen.
+  - Unverified engine points: the `ANcl` order strings `earthquake`, `parasite`, `forceofnature`, `antimagicshell`,
+    `roar`, `rainoffire`, `spiritwolf`, `doom`, `soulburn`, `starfall`; `Absk` with the requirement cleared on a hero;
+    the `AUcs` data fields `Ucs1`-`Ucs4` as unreal; creep Slow `ACsw` (order `slow`, buff `Bslo`) by `DummyCast`; the
+    hidden aura `A2H5` (button y -11) stacking with `A2H2` through its own buff; `hgry` as the hawk base (attack 1 s, War
+    Eagle model, missile art); `GetUnitAbilityLevel(u, 'BOwk')` on an `AOwk` copy that keeps the stock buff.
+  - Needs eyes on screen: Spirit Leap arc and landing, Spirit Form scale, Barkskin/Lifebloom/bloom effects, the treant,
+    the Piercing Shot missile (`MoonPriestessMissile`), the hawk, the Drain Spirit `DRAL` tether, the crit text.
+  - Gallery units `H00X`, `H00Q`, `H023` lost their `uhab` lists with the hero data (they never used them).
 - Professions (2026-11-29, tier-1 wiring):
   - ~~Bard is not wired~~ (wired 2026-11-29 with stock Wind Walk `AOwk` as its third skill). ~~`AOwk` has 3 levels~~ (replaced in place by the 5-level copy `A05T`; Bard was never released with `AOwk`, so no save-version bump).
   - ~~Fallen `H000` has no profession row~~ (tier-2 batch A: Fallen and the Warcrafter hero `H2W0` exist as rows; the Padshii code stays deleted). The gallery units `nchw` (Warcrafter), `odkt` (Archon) and `Umal` (Dreadhunt) are still stock units renamed only; the gallery Warcrafter could become `H2W0`.

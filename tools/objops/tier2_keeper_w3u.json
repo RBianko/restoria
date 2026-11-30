@@ -1,0 +1,61 @@
+[
+ {
+  "op": "new",
+  "obj": "h2MB",
+  "base": "hfoo",
+  "like": "h2M1"
+ },
+ {
+  "op": "set",
+  "obj": "h2MB",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Mentor of the |cffffcc00Keepers|r"
+ },
+ {
+  "op": "set",
+  "obj": "h2MB",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "units\\nightelf\\Furion\\Furion.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "h2MB",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNFurion.blp"
+ },
+ {
+  "op": "new",
+  "obj": "n2K1",
+  "base": "efon"
+ },
+ {
+  "op": "set",
+  "obj": "n2K1",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Grove Guardian"
+ },
+ {
+  "op": "set",
+  "obj": "n2K1",
+  "field": "usca",
+  "level": 0,
+  "type": "real",
+  "value": 1.3
+ },
+ {
+  "op": "set",
+  "obj": "n2K1",
+  "field": "ufoo",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ }
+]

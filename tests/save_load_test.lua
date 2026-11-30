@@ -34,6 +34,7 @@ local MAX_LEVELS = {
 	A2F1 = 5, A2F2 = 5, A2F3 = 5, A2F4 = 5, A2L1 = 5, A2L2 = 5, A2L3 = 5,
 	A2O1 = 5, A2O2 = 5, A2O3 = 5, A2W1 = 5, A2W2 = 5, A2W3 = 5,
 	A2E1 = 5, A2E2 = 5, A2E3 = 5, A2E4 = 5,
+	A2U1 = 5, A2U2 = 5, A2U3 = 5, A2K1 = 5, A2K2 = 5, A2K3 = 5, A2K4 = 5, A2H1 = 5, A2H2 = 5, A2H3 = 5, A2H4 = 5, A2N1 = 5, A2N2 = 5, A2N3 = 5, A2M1 = 5, A2M2 = 5, A2M3 = 5,
 }
 local units, items = {}, {}
 function CreateUnit(p, id, x, y) local u = handle("unit", {owner = p, type = id, level = 1, xp = 0, slots = {}, abilities = {}}); units[#units + 1] = u; return u end
@@ -339,6 +340,29 @@ for _, t in ipairs(LIVE_TIER2) do
 	hero.abilities[t.skills[3]] = 1
 	local values = SaveCodec.decode(save(), "Tester")
 	assert(values[2] == t.number and values[6] == 4, t.hero .. " saves as hero " .. t.number .. " with four skills: " .. values[2])
+	local loaded = loadOk(SaveCodec.encode(values, "Tester"))
+	assert(loaded.type == FourCC(t.hero) and levels(loaded, t.skills) == "3110", t.hero .. " levels: " .. levels(loaded, t.skills))
+	assert(loaded.abilities[t.skills[4]] == nil, t.hero .. ": the unread skill stays unlearned")
+end
+
+-- Second tier-2 batch: hero numbers 25-29, after batch A's 20-24.
+local BATCH_B = {
+	{hero = "H00X", skills = {"A01B", "A2U1", "A2U2", "A2U3"}},
+	{hero = "H00T", skills = {"A2K1", "A2K2", "A2K3", "A2K4"}},
+	{hero = "H00Q", skills = {"A2H1", "A2H2", "A2H3", "A2H4"}},
+	{hero = "H00W", skills = {"A01L", "A2N1", "A2N2", "A2N3"}},
+	{hero = "H023", skills = {"A019", "A2M1", "A2M2", "A2M3"}},
+}
+local batchNumbers = {}
+for i, t in ipairs(BATCH_B) do
+	for _, c in ipairs(t.skills) do MAX_LEVELS[c] = MAX_LEVELS[c] or 5 end
+	local hero = newHero(t.hero, 45, 120000)
+	Professions.grantSkills(hero)
+	hero.abilities[t.skills[1]] = 3
+	hero.abilities[t.skills[3]] = 1
+	local values = SaveCodec.decode(save(), "Tester")
+	assert(values[2] == 24 + i and batchNumbers[values[2]] == nil and values[6] == 4, t.hero .. " saves as hero number " .. (24 + i) .. " with four skills: " .. values[2])
+	batchNumbers[values[2]] = t.hero
 	local loaded = loadOk(SaveCodec.encode(values, "Tester"))
 	assert(loaded.type == FourCC(t.hero) and levels(loaded, t.skills) == "3110", t.hero .. " levels: " .. levels(loaded, t.skills))
 	assert(loaded.abilities[t.skills[4]] == nil, t.hero .. ": the unread skill stays unlearned")

@@ -1,0 +1,40 @@
+[
+ {
+  "op": "set",
+  "obj": "H00X",
+  "field": "uhab",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "new",
+  "obj": "h2MA",
+  "base": "hfoo",
+  "like": "h2M1"
+ },
+ {
+  "op": "set",
+  "obj": "h2MA",
+  "field": "unam",
+  "level": 0,
+  "type": "string",
+  "value": "Mentor of the |cffffcc00Soul Wardens|r"
+ },
+ {
+  "op": "set",
+  "obj": "h2MA",
+  "field": "umdl",
+  "level": 0,
+  "type": "string",
+  "value": "units\\nightelf\\DruidoftheClaw\\DruidoftheClaw.mdl"
+ },
+ {
+  "op": "set",
+  "obj": "h2MA",
+  "field": "uico",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDruidOfTheClaw.blp"
+ }
+]

@@ -84,6 +84,11 @@ heroes/spells/paladin.lua
 heroes/spells/overlord.lua
 heroes/spells/warcrafter.lua
 heroes/spells/seer.lua
+heroes/spells/soul_warden.lua
+heroes/spells/keeper.lua
+heroes/spells/herald.lua
+heroes/spells/sniper.lua
+heroes/spells/damned.lua
 
 quests/setup.lua
 quests/q01_03_wolf.lua

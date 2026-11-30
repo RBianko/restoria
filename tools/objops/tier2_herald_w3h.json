@@ -1,0 +1,76 @@
+[
+ {
+  "op": "new",
+  "obj": "B2H1",
+  "base": "BOae"
+ },
+ {
+  "op": "set",
+  "obj": "B2H1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "War Song"
+ },
+ {
+  "op": "set",
+  "obj": "B2H1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "War Song"
+ },
+ {
+  "op": "set",
+  "obj": "B2H1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Moves and attacks faster."
+ },
+ {
+  "op": "set",
+  "obj": "B2H1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDrum.blp"
+ },
+ {
+  "op": "new",
+  "obj": "B2H2",
+  "base": "BOae"
+ },
+ {
+  "op": "set",
+  "obj": "B2H2",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "War Song crescendo"
+ },
+ {
+  "op": "set",
+  "obj": "B2H2",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "War Song crescendo"
+ },
+ {
+  "op": "set",
+  "obj": "B2H2",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Moves and attacks even faster."
+ },
+ {
+  "op": "set",
+  "obj": "B2H2",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNDrum.blp"
+ }
+]

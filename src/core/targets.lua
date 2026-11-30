@@ -82,6 +82,36 @@ do
 		end
 	end
 
+	-- Entries {unit, life, max}: the lowest life share under full, ties keep list order; nil when all are full.
+	function Targets.lowestShare(entries)
+		local best, bestShare = nil, 1.00
+		for i = 1, #entries do
+			local e = entries[i]
+			local share = e.max > 0 and e.life / e.max or 1.00
+			if share < bestShare then
+				best, bestShare = e.unit, share
+			end
+		end
+		return best
+	end
+
+	-- The allied player hero within radius of the caster (himself included) with the lowest life share.
+	function Targets.mostInjuredHero(caster, radius)
+		local owner = GetOwningPlayer(caster)
+		local x, y = GetUnitX(caster), GetUnitY(caster)
+		local entries = {}
+		for i = 1, 7 do
+			local hero = udg_HeroPlayer[i]
+			if hero ~= nil and UnitAlive(hero) and not IsUnitEnemy(hero, owner) then
+				local dx, dy = GetUnitX(hero) - x, GetUnitY(hero) - y
+				if dx * dx + dy * dy <= radius * radius then
+					entries[#entries + 1] = {unit = hero, life = GetWidgetLife(hero), max = GetUnitState(hero, UNIT_STATE_MAX_LIFE)}
+				end
+			end
+		end
+		return Targets.lowestShare(entries)
+	end
+
 	function Targets.pointBefore(ax, ay, bx, by, gap)
 		local dx, dy = bx - ax, by - ay
 		local length = math.sqrt(dx * dx + dy * dy)

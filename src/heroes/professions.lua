@@ -42,6 +42,16 @@ do
 			skills = {"A01R", "A2W1", "A2W2", "A2W3"}, granted = {"A01R", "A2W1"}},
 		{id = "seer", tier = 2, from = {"H00F"}, to = "H00S", mentor = "h2M9", minLevel = 40,
 			skills = {"A2E1", "A2E2", "A2E3", "A2E4"}, inherits = {A2E1 = "A00T"}, granted = {"A2E1", "A2E2"}},
+		{id = "soul_warden", tier = 2, from = {"H00D"}, to = "H00X", mentor = "h2MA", minLevel = 40,
+			skills = {"A01B", "A2U1", "A2U2", "A2U3"}, granted = {"A01B", "A2U1"}},
+		{id = "keeper", tier = 2, from = {"H00G"}, to = "H00T", mentor = "h2MB", minLevel = 40,
+			skills = {"A2K1", "A2K2", "A2K3", "A2K4"}, inherits = {A2K1 = "A00R"}, granted = {"A2K1", "A2K2"}},
+		{id = "herald", tier = 2, from = {"H00C"}, to = "H00Q", mentor = "h2MC", minLevel = 40,
+			skills = {"A2H1", "A2H2", "A2H3", "A2H4"}, inherits = {A2H1 = "A05T"}, granted = {"A2H1", "A2H2"}},
+		{id = "sniper", tier = 2, from = {"H00I"}, to = "H00W", mentor = "h2MD", minLevel = 40,
+			skills = {"A01L", "A2N1", "A2N2", "A2N3"}, granted = {"A01L", "A2N1"}},
+		{id = "damned", tier = 2, from = {"H00L"}, to = "H023", mentor = "h2ME", minLevel = 40,
+			skills = {"A019", "A2M1", "A2M2", "A2M3"}, granted = {"A019", "A2M1"}},
 	}
 
 	Professions.MENTOR_RANGE = MENTOR_RANGE

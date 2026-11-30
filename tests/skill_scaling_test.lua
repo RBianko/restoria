@@ -80,6 +80,11 @@ local TIER2 = {
 	A2O1 = {285, 320, 2.35, 2.40}, A2O2 = {275, 310, 2.30, 2.35}, A2O3 = {10, 11, 0.08, 0.09},
 	A2W2 = {20, 25, 0.20, 0.25}, A2E1 = {220, 245, 1.85, 1.90}, A2E2 = {170, 190, 1.40, 1.45}, A2E3 = {10, 11, 0.08, 0.09},
 	A2E4 = {20, 22, 0.15, 0.17},
+	A2U1 = {130, 145, 1.10, 1.15}, A2U2 = {130, 145, 1.05, 1.10},
+	A2K1 = {105, 120, 0.85, 0.90}, A2K2 = {6, 7, 0.06, 0.07}, A2K3 = {195, 220, 1.65, 1.70},
+	A2H1 = {170, 190, 1.00, 1.05},
+	A2N1 = {250, 280, 2.05, 2.10}, A2N2 = {190, 215, 1.55, 1.60}, A2N3 = {15, 17, 0.25, 0.27},
+	A2M1 = {50, 55, 0.45, 0.50}, A2M2 = {275, 310, 2.30, 2.35},
 }
 for _, row in ipairs(SkillScaling.ROWS) do
 	if row.tier == 2 then
@@ -94,6 +99,10 @@ for _, row in ipairs(SkillScaling.ROWS) do
 end
 check(table.concat(SkillScaling.row("A2R2").armor, ",") == "-4,-5,-6,-7,-8", "Trample armor shred")
 local burnSet = SkillScaling.row("A2S1").second
+local ambushAtk = SkillScaling.row("A2H1").terms[1]
+check(ambushAtk.stat == "ATK" and near(ambushAtk.k[1], 0.5) and near(ambushAtk.k[5], 0.5), "Ambush 0.5 x ATK on every level")
+local bloomSet = SkillScaling.row("A2K1").second
+check(bloomSet.flat[1] == 50 and bloomSet.flat[2] == 55 and near(bloomSet.k[1], 0.40) and near(bloomSet.k[2], 0.45), "Lifebloom bloom 50 + 0.4 / 55 + 0.45 x INT")
 check(burnSet.flat[1] == 80 and burnSet.flat[2] == 90 and near(burnSet.k[1], 0.65) and near(burnSet.k[2], 0.70), "Flamestrike burn 80 + 0.65 / 90 + 0.7 x INT")
 
 local shares = SkillScaling.chainShares(364, 3, 1.2)

@@ -94,6 +94,10 @@ assert(table.concat(log, ",") == "before1:b:10:elemental,before2:b:20,after:b:20
 assert(applied[1] == "b=20", applied[1])
 
 reset()
+local okDeal, landed = Damage.deal("a", "b", 10, Damage.ELEMENTAL)
+assert(okDeal == true and landed == 20, "Damage.deal returns the landed amount: " .. tostring(landed))
+
+reset()
 rule = function(e) e.amount = -5 end
 Damage.deal("a", "b", 10)
 assert(applied[1] == "b=0", "negative amount clamped: " .. applied[1])

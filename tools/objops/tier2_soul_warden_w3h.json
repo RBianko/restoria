@@ -1,0 +1,39 @@
+[
+ {
+  "op": "new",
+  "obj": "B2U1",
+  "base": "Bbsk"
+ },
+ {
+  "op": "set",
+  "obj": "B2U1",
+  "field": "fnam",
+  "level": 0,
+  "type": "string",
+  "value": "Spirit Form"
+ },
+ {
+  "op": "set",
+  "obj": "B2U1",
+  "field": "ftip",
+  "level": 0,
+  "type": "string",
+  "value": "Spirit Form"
+ },
+ {
+  "op": "set",
+  "obj": "B2U1",
+  "field": "fube",
+  "level": 0,
+  "type": "string",
+  "value": "Takes less damage; Druid Armour blocks more often."
+ },
+ {
+  "op": "set",
+  "obj": "B2U1",
+  "field": "fart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNSpiritWalkerAdeptTraining.blp"
+ }
+]

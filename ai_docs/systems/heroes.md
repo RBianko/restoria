@@ -224,7 +224,12 @@ Mentors are `hfoo` copies of the parent's tier-1 mentor with the tier-2 hero's m
 may move them; code finds them by type): in `war3mapUnits.doo` and in `src/generated/units.lua` (`CreateNeutralPassive`;
 the Lua map creates preplaced units from the script, not from the .doo). No row has a book; `questDone` is the default
 (no personal quest yet). Ability ids `A2<profession letter><n>`, buffs `B2..`, mentors `h2M<n>` (own id range, so other
-branches' new `A0xx` objects cannot collide).
+branches' new `A0xx` objects cannot collide). The second batch (Soul Warden `U`, Keeper `K`, Herald `H`, Sniper `N`,
+Damned `M`; mentors `h2MA`..`h2ME`, summons `n2K1` treant and `n2N1` hawk) is built only from ops files
+`tools/objops/tier2_<id>_<w3a|w3h|w3u>.json`, applied in the order soul_warden, keeper, herald, sniper, damned with
+`python -I tools/objedit.py apply map/war3map.<ext> <ops>`; on top of the first slice's objects they reproduce the
+committed binaries byte for byte. Mentor placement for that batch is only in `src/generated/units.lua` (not yet in
+`war3mapUnits.doo`).
 
 | id | From | To | Mentor (x, y) | Skills (save order) | Granted on the swap | K / U |
 |---|---|---|---|---|---|---|
@@ -237,6 +242,11 @@ branches' new `A0xx` objects cannot collide).
 | overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (505, 4110) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance | A01I, A2O1 | K A01I |
 | warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-485, -1320) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link | A01R, A2W1 | K A01R |
 | seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (630, -1820) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem | A2E1, A2E2 | U A2E1 ← A00T |
+| soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-9485, -10690) | A01B Druid Armour, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form | A01B, A2U1 | K A01B |
+| keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-1830, -5550) | A2K1 Lifebloom, A2K2 Grove Guardian, A2K3 Thornbind, A2K4 Barkskin | A2K1, A2K2 | U A2K1 ← A00R |
+| herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (685, 1205) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse | A2H1, A2H2 | U A2H1 ← A05T |
+| sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-2510, 4955) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion | A01L, A2N1 | K A01L |
+| damned | H00L Cursed | H023 Damned | `h2ME` Mentor of the Damned (3490, -12950) | A019 Scream of Terror, A2M1 Doom Brand, A2M2 Drain Spirit, A2M3 Wail of the Damned | A019, A2M1 | K A019 |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -280,6 +290,61 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   Defender every 1 s for 3 / 3.5 s (heroes and `Boss.isBoss` units are skipped). A2D4 Retribution (passive icon, `AEev`
   0 %): an enemy's attack from within 250 deals `15 + 0.1 x STR` / `17 + 0.12 x STR` elemental back, once per 0.5 s
   per attacker. CD 12 / mana 60, 65 for the charge.
+- **Soul Warden** (`heroes/spells/soul_warden.lua`, `SoulWarden`; `H00X` had `A01S` in `uhab`, now empty): A2U1 Spirit Leap
+  (`ANcl` point, order `earthquake`, range 700, r 200): `Dash` arc 0.35 s (height 160) to the point; enemies within 200 of
+  the landing take `130 + 1.1 x STR` / `145 + 1.15 x STR` physical and are Spirit Bound for 6 s (mark `spirit_bound`,
+  owner the Warden): their damage to anyone but a Warden that bound them is x (1 - 20 / 25 %) (`Damage.onBefore`).
+  A2U2 Maul (`ANcl` unit, order `parasite`, range 200): `130 + 1.05 x STR` / `145 + 1.1 x STR` physical; in Spirit Form
+  every other enemy within 300 of the Warden that he bound takes 60 % of it. A2U3 Spirit Form (`Absk`, bsk1-3 0, buff
+  `B2U1`, requirement cleared, order `berserk`): 15 s, takes 20 / 25 % less, model x 1.3, Druid Armour's block chance
+  40 % instead of 25 (`SoulWarden.blockChance`, read by `HeroPassives`). CD 14 / 7 / 45, mana 60 / 35, 40 / 100.
+- **Keeper** (`heroes/spells/keeper.lua`, `Keeper`): A2K1 Lifebloom (`Ainf`, Inf fields 0, requirement cleared, buff `B2K1`,
+  8 s, range 600): one 1 s tick per target of `(105 + 0.85 x INT) / 8` / `(120 + 0.9 x INT) / 8` per stack, up to 3
+  stacks (each cast adds one, restarts the 8 s and takes the latest numbers); it blooms for `50 + 0.4 x INT` /
+  `55 + 0.45 x INT` per stack when the time runs out, or at once when a hit would leave the ally under 35 % of max HP
+  (`Damage.onAfter`, before the hit lands, so a bloom can save him; that ends the Lifebloom). A2K2 Grove Guardian (`ANcl`
+  point, order `forceofnature`): treant `n2K1` (`efon` copy) for 25 / 30 s with `400 + 6 x INT` / `450 + 6 x INT` HP and
+  `20 + 0.25 x INT` / `22 + 0.25 x INT` base damage (`Zones.summon`); a `Zones` zone following it heals injured allies
+  within 400 by `6 + 0.06 x INT` / `7 + 0.07 x INT` per second; a new cast kills the old treant. A2K3 Thornbind (`AEer`,
+  Eer1 0, root 2 s): `195 + 1.65 x INT` / `220 + 1.7 x INT` elemental; 50 % of what landed (`Damage.deal`'s second
+  result) heals the allied player hero with the lowest HP share within 700 of the Keeper (`Targets.mostInjuredHero`).
+  A2K4 Barkskin (`ANcl` ally target, order `antimagicshell`, range 600; an `Ainf` copy would share Lifebloom's
+  `innerfire` order): 10 s, 15 / 18 % less damage taken, Lifebloom ticks and blooms on it x 1.25. CD 4 / 45 / 10 / 18,
+  mana 40, 45 / 120 / 55, 60 / 50.
+- **Herald** (`heroes/spells/herald.lua`, `Herald`; `H00Q` is AGI now: primary `AGI`, AGI 20 + 0.75, STR 13 + 1.0, INT
+  9 + 0.5 per level (the Bard's numbers with AGI and INT swapped); its old `uhab` `A000,A005,A002,A003,A006` is empty):
+  A2H1 Ambush (`AOwk` copy of A05T, stock backstab 0, invisibility 20 / 25 s, +30 / 40 % speed): the first attack out
+  of it (buff `BOwk` read on the attack event, bonus on its damage, 3 s window) deals `170 + 1.0 x AGI + 0.5 x ATK` /
+  `190 + 1.05 x AGI + 0.5 x ATK` physical and Exposes the target 6 s (mark `exposed`): the Herald's attacks on it always
+  crit, allied attacks deal x 1.1; it also starts Crescendo. A2H2 War Song (`AOae`, buff `B2H1`, r 600): +8 / 10 % move
+  and +10 / 12 % attack speed; Crescendo adds the hidden `A2H5` (same aura, buff `B2H2`, button off the card) at the
+  same level for 4 s (removed only if the add succeeded). A2H3 Lethal Precision (passive icon, `AEev` 0 %): 15 / 18 %
+  of attacks crit for x (1.6 + 0.003 x AGI), red floating number. A2H4 Rallying Verse (`ANcl` no target, order `roar`):
+  allies within 400 lose negative buffs (`UnitRemoveBuffs(u, false, true)`) and deal +15 / 20 % damage (attacks and
+  spells, mark `rallied`) for 4 / 5 s. CD 10 / 18, mana 60 / 70.
+- **Sniper** (`heroes/spells/sniper.lua`, `Sniper`; `H00W` was an `Hblm` copy with INT primary: now `AGI`, AGI 20 + 1.0,
+  STR 9 + 0.75, INT 13 + 0.5 per level): A2N1 Piercing Shot (`AUcs`, stock damage 0, distance 1000, missile art Moon
+  Priestess arrow; not Shockwave, which fells trees): enemies within 100 of the 1000 line toward the target point take
+  `250 + 2.05 x AGI` / `280 + 2.1 x AGI` physical, the n-th along the line x 0.8^(n-1) (`Targets.line`). A2N2 Fall Back
+  (`ANcl` point, order `rainoffire`, range 400): enemies within 250 of the start get a `DummyCast` of `A2N4` (`ACsw`
+  copy, 40 % move slow, 2 s), then a 0.25 s `Dash` slide to the point; the next attack on an enemy within 4 s adds
+  `190 + 1.55 x AGI` / `215 + 1.6 x AGI` physical. A2N3 Hawk Companion (`ANcl` no target, order `spiritwolf`): hawk
+  `n2N1` (`hgry` copy, War Eagle model, `Avul`, attack every 1 s) for 45 s; every 0.5 s it is ordered onto the last unit
+  the Sniper attacked, or back to him beyond 500; its own hits are zeroed and the Sniper deals `15 + 0.25 x AGI` /
+  `17 + 0.27 x AGI` physical instead (kill credit, spell power), plus -1 armor per hit (mark `hawk_shred`, max 3 / 4,
+  `UnitDeltas` key per Sniper, all back 6 s after the last hit); a new cast replaces the hawk. CD 9 / 12 / 50, mana 50,
+  55 / 40 / 75.
+- **Damned** (`heroes/spells/damned.lua`, `Damned`; `H023` is a stock Jaina copy: its default `uhab` is now empty and its
+  base mana 12312 removed): A2M1 Doom Brand (`ANcl` unit, order `doom`, range 700): mark `doom_brand` for 10 s; the first
+  hit (attack or spell, amount > 0, `Damage.onAfter`) from each distinct allied player hero (the Damned too) on it adds
+  `50 + 0.45 x INT` / `55 + 0.5 x INT` elemental from the Damned (taken at the cast with his spell power; the nested hit
+  never counts), for 4 / 5 heroes. A2M2 Drain Spirit (`ANcl` unit, order `soulburn`, range 600; not a channel, the
+  Damned may move): `DRAL` tether moved every 0.1 s, 5 ticks of a fifth of `275 + 2.3 x INT` / `310 + 2.35 x INT`
+  elemental, each healing `Targets.mostInjuredHero` within 600 of the Damned by what landed; ends beyond 750 or on a
+  death; a new cast replaces the drain. A2M3 Wail of the Damned (`ANcl` no target, order `starfall`): enemies within 400
+  take +12 / 15 % damage for 5 s (mark `wailed`), and the non-hero, non-boss ones flee for 1.5 / 1.75 s (a move order
+  300 away from the Damned every 0.2 s, `stop` at the end; their attacks deal 0 meanwhile). CD 12 / 14 / 22, mana 40 /
+  70 / 90.
 
 Batch A (Fallen, Paladin, Overlord, Warcrafter, The Seer; built without the game, unverified in game until the
 `tier2_skills_a` autotests have run): object data comes from ops files `tools/objops/tier2_<id>_<w3a|w3h|w3u>.json`
@@ -349,7 +414,7 @@ Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `aut
 | Module | API |
 |---|---|
 | `Clock` | `Clock.now()`: game seconds (one shared 1e6 s timer). |
-| `Targets` | `near(x, y, radius, keep)` and `line(x1, y1, x2, y2, halfWidth, keep)` return `{unit, d, n}` sorted by distance (along the line for `line`), ties in enumeration order; filters `enemiesOf(caster)` (alive, enemy, visible, not structure or magic immune), `alliesOf(caster)`; pure `segmentDistance2(px, py, ax, ay, bx, by) -> d2, t`, `sort(list)`, `pointBefore(ax, ay, bx, by, gap)`. |
+| `Targets` | `near(x, y, radius, keep)` and `line(x1, y1, x2, y2, halfWidth, keep)` return `{unit, d, n}` sorted by distance (along the line for `line`), ties in enumeration order; filters `enemiesOf(caster)` (alive, enemy, visible, not structure or magic immune), `alliesOf(caster)`; `mostInjuredHero(caster, radius)` (allied player hero, the caster included, with the lowest HP share under full); pure `segmentDistance2(px, py, ax, ay, bx, by) -> d2, t`, `sort(list)`, `pointBefore(ax, ay, bx, by, gap)`, `lowestShare(entries)`. |
 | `SkillMarks` | `add(target, name, {owner, stacks, max, duration, data, onExpire})` (stacks add up to `max`, each add refreshes `duration`), `get(target, name, owner)` (owner nil: the oldest live mark of any owner), `stacks`, `consume -> stacks` (no onExpire), `remove`, `clear(target)`; expiries swept every 0.1 s while any wait, marks dropped on UnitDex deindex. `newStore(now)` is the pure store. |
 | `UnitDeltas` | `set(unit, key, field, amount)` sets what source `key` adds to `field` (0 takes it back, only that amount): `"armor"` (`UNIT_RF_DEFENSE`), `"maxLife"` (keeps the life share), `"attackCooldown"` (attack 1), `"baseDamage"` (attack 1, integer; creeps only, the hero getter includes the primary attribute), `"moveSpeed"`; `get`, `total`, `base(unit, field)` (value without tracked deltas), `timed(unit, field, amount, duration) -> undo`. `newLedger()` is the pure part. |
 | `Dash` | `move(unit, x, y, {duration = 0.3, height, onLand(unit, x, y, stopped)})`: slide (stops before the first unwalkable step) or arc (`height` > 0, lands on the last walkable point), unit paused with `BlzPauseUnitEx` meanwhile. Pure `path`, `arcHeight`, `stopIndex`. |
