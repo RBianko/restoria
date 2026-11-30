@@ -14,7 +14,7 @@ do
 	end
 
 	-- Bosses, boss adds and chests never get a slot of their own.
-	for _, code in ipairs({"n004", "n00G", "n00E", "n008", "n00I", "n00N", "n00Y", "n00W", "n00X", "e002", "n010", "n00Z", "n011", "n012", "n013", "n014", "n015", "n000", "ndqp", "nsw3", "nfov"}) do
+	for _, code in ipairs({"n004", "n00G", "n00E", "n008", "n00I", "n00N", "n00Y", "n00W", "n00X", "e002", "n010", "n00Z", "n011", "n012", "n013", "n014", "n015", "n000", "ndqp", "nsw3", "nfov", "n5G0"}) do
 		CreepRespawn.exclude(code)
 	end
 

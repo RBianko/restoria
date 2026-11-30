@@ -1,6 +1,15 @@
 DeadlyWayCreeps = {
-	-- Empty until the object pass creates the unit types: nothing runs while it is.
-	TYPES = {},
+	TYPES = {
+		bonewalker = "n5C1",
+		bonePile = "n5C2",
+		risen = "n5C3",
+		ghoul = "n5C4",
+		acolyte = "n5C5",
+		mendSpell = "A5C1",
+		mendOrder = "unholyfrenzy",
+		banshee = "n5C6",
+		abomination = "n5C7",
+	},
 	TUNING = {
 		riseDelay = 6.00,
 		riseLife = 0.50,

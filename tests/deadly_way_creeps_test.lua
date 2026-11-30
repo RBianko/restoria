@@ -14,8 +14,10 @@ local function rejects(types, text)
 end
 
 -- the type table
-assert(next(DW.TYPES) == nil, "production table is empty until the object pass")
-local empty = DW.compile(DW.TYPES)
+local prod = DW.compile(DW.TYPES)
+assert(prod.roles[FourCC("n5C1")] == "bonewalker" and prod.roles[FourCC("n5C7")] == "abomination", "production roles")
+assert(prod.mendSpell == FourCC("A5C1") and prod.mendOrder == "unholyfrenzy", "production mend ability and order")
+local empty = DW.compile({})
 assert(next(empty.roles) == nil and empty.mendSpell == FourCC("ANcl") and empty.mendOrder == "channel", "empty table: no roles, stock channel defaults")
 local full = DW.compile({bonewalker = "n0A1", bonePile = "n0A6", risen = "n0A7", ghoul = "n0A2", acolyte = "n0A3",
 	mendSpell = "A0M1", mendOrder = "darkportal", banshee = "n0A4", abomination = "n0A5"})
