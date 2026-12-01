@@ -57,8 +57,8 @@ Safety: every edit re-parses its output and compares it with the input plus exac
 
 Example:
 ```
-python -I tools/objedit.py set map/war3map.w3a A01K aret 0 "Learn Deception of Death [|cffffcc00Level %d|r] (|cffffcc00E|r)" --type string
-custom:A01K<-ACdc aret lvl=0 data=0 set=0: (absent) -> string='Learn Deception of Death [|cffffcc00Level %d|r] (|cffffcc00E|r)'
+python -I tools/objedit.py set map/war3map.w3a A01K aret 0 "Learn Deception of Death [|cffffcc00Level %d|r]" --type string
+custom:A01K<-ACdc aret lvl=0 data=0 set=0: (absent) -> string='Learn Deception of Death [|cffffcc00Level %d|r]'
 (preview; pass --write to save)
 ```
 

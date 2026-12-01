@@ -119,7 +119,7 @@ the `gallery_names` autotest.
 | Human | 3 | `H01D` | Crusader | (23436, -27102) |
 | Human | 3 | `H010` / `H014` | Phoenix Knight / Doomcryer | x 23681 / 23943 |
 | Orc | 2 | `H2W0` / `H00S` / `H00N` | Warcrafter / The Seer / Rider (was unnamed) | x 24700 / 24962 / 25349 |
-| Orc | 3 | `H02K` / `H015` / `H011` | Archorn / Stormcaster (was "3Lord of Spirits") / Destroyer (was unnamed) | x 24705 / 24962 / 25354 |
+| Orc | 3 | `H02K` / `H015` / `H011` | Archon / Stormcaster (was "3Lord of Spirits") / Destroyer (was unnamed) | x 24705 / 24962 / 25354 |
 | Elf | 2 | `H00X` / `H00T` / `H00U` | Wrath / Keeper / Sorcerer | x 25977 / 26372 / 26883 |
 | Elf | 3 | `H00Y` / `H01A` / `H018` / `H017` / `H016` | Fury / Summoner / Elder Druid (were unnamed) / Archwizard (was "Medium") / Elementalist (was "3Elementalist") | x 25976 .. 27009 |
 | High Elf | 2 | `even` (stock) / `H00Q` / `H00V` / `H00W` / `H02L` | Avatar of Vengeance / Herald / Prophet / Sniper / Damned | x 27746 .. 29188 |
@@ -566,9 +566,9 @@ Autotests `balance_skill_<code>_*` in `autotest/tests/tier2_rev2_ults.lua` plus 
 
 #### How to add a tier-2 ultimate
 1. Ability (ops file under `tools/objops/`, `objedit apply`): 3 levels; `areq` `R2U0`; button `abpx` 2, `abpy` 1, `ahky`
-   D, title `<Name> [|cffffcc00Ultimate, Level n of 3|r] (|cffffcc00D|r)`; the level 1 tooltip ends with
-   "|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.", level 2 with
-   "|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it." (copy `A2D6`'s tooltips for the style). A base
+   D, title `<Name> [|cffffcc00Ultimate, Level n of 3|r]` (no hotkey in titles: the game shows it); the tooltips end with
+   "|cffffcc00Upgraded with Ultimate Tome. |r" like the regular skills' Spellbooks line, and name no spell power
+   (owner 2026-12-01; copy `A2D6`'s tooltips for the style). A base
    with its own stock requirement is fine, `areq` replaces it.
 2. Row: add `ult = "<code>"` to the row in `TIER2_PROFESSIONS`. If an existing regular skill becomes the ult (Keeper's
    Grove Guardian, Prophet's Resurrection), put the new regular skill at that skill's position in `skills`, so old save

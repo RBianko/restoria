@@ -301,7 +301,6 @@ do
 	end)
 
 	AT_Test("skill_command_card_slots", function()
-		local keys = "QWER"
 		for i = 1, #Professions.list do
 			local profession = Professions.list[i]
 			local used = {}
@@ -315,20 +314,16 @@ do
 				if profession.tier == 2 then
 					AT_Check(x == j - 1, where .. " should be in slot " .. j)
 				end
-				local key = (BlzGetAbilityTooltip(skill.id, 0) or ""):match("%(|cffffcc00(%a)|r%)")
-				if key ~= nil then
-					AT_Check(key == keys:sub(x + 1, x + 1), where .. " title says " .. key)
-				end
+				AT_Check((BlzGetAbilityTooltip(skill.id, 0) or ""):find("|r)", 1, true) == nil, where .. " title repeats the hotkey")
 			end
 			local ult = profession.ult
 			if ult ~= nil then
 				local where = profession.id .. " ult " .. ult.code .. " at (" .. BlzGetAbilityPosX(ult.id) .. ", " .. BlzGetAbilityPosY(ult.id) .. ")"
 				AT_Check(BlzGetAbilityPosX(ult.id) == 2 and BlzGetAbilityPosY(ult.id) == 1, where .. " is not at (2, 1)")
-				AT_Equal((BlzGetAbilityTooltip(ult.id, 0) or ""):match("%(|cffffcc00(%a)|r%)"), "D", where .. " title key")
+				AT_Check((BlzGetAbilityTooltip(ult.id, 0) or ""):find("|r)", 1, true) == nil, where .. " title repeats the hotkey")
 				for level = 0, #Ultimates.LEVELS - 2 do
 					AT_Check((BlzGetAbilityExtendedTooltip(ult.id, level) or ""):find("Ultimate Tome", 1, true) ~= nil, where .. " tooltip " .. (level + 1) .. " does not name the Ultimate Tome")
 				end
-				AT_Check((BlzGetAbilityExtendedTooltip(ult.id, 0) or ""):find("unlocks at hero level 50", 1, true) ~= nil, where .. " locked tooltip does not say level 50")
 			end
 		end
 	end)
@@ -351,6 +346,7 @@ do
 					local code = skills[j].code
 					local text = BlzGetAbilityExtendedTooltip(skills[j].id, level) or ""
 					AT_Check(not text:find("Grows every", 1, true), code .. " tooltip " .. level .. " still grows every 5 levels")
+					AT_Check(not text:find("Spell power increases", 1, true), code .. " tooltip " .. (level + 1) .. " still names spell power")
 					AT_Check(text ~= "", code .. " has no extended tooltip at level " .. (level + 1))
 					if level < 4 then
 						AT_Check(text:find("Upgraded with Spellbooks.", 1, true) ~= nil, code .. " tooltip " .. (level + 1) .. " lacks the Spellbooks line")

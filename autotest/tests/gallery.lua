@@ -5,7 +5,7 @@ do
 		{"H00X", "Wrath"}, {"H00T", "Keeper"}, {"H00Y", "Fury"}, {"H01A", "Summoner"}, {"H018", "Elder Druid"},
 		{"H017", "Archwizard"}, {"H016", "Elementalist"}, {"H02L", "Damned"}, {"H023", "Doomed"}, {"H012", "High Priest"},
 		{"E001", "Vengeance"}, {"H00Z", "Hunter"}, {"H000", "Fallen"}, {"U005", "Dreadhunt"}, {"H2W0", "Warcrafter"},
-		{"H02K", "Archorn"},
+		{"H02K", "Archon"},
 	}
 
 	local function galleryUnits(code)
