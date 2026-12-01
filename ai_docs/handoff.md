@@ -46,7 +46,9 @@ Grif, the Frozen Valley book vendor `n01B` and their rects moved, 2 `n019` remov
 and rects carried into `src/generated/` by a script over `units_diff.py` (first cut of next step 2). The `damned` row now
 swaps to `H02L` (save `HERO_TYPES` 30); `H023` Doomed has no row yet. `objedit` `SKIN_FIELDS` gained `uabs uawt uhas
 upor gar1` from this save. The full suite now needs `run --timeout 2400` (~32 min, the 900 s default cuts it). Full
-in-game suite: 484/484, no Lua errors. Open: the tier-2 quest texts still call `H00X` "Soul Warden".
+in-game suite: 484/484, no Lua errors.
+
+Owner save of `restoria_tooltips.w3x` imported (2026-12-02): creep `ndrs` added and `ndrd`/`ndrw` moved near (-9000, -5300), mentor `h2M4` moved to (177, 4135), `h2ME` model, 447 doodads and a ground repaint near (-10000, -18700). Test builds are now numbered: `restoria_b001.w3x` is the first; older topic-named builds and the owner saves are kept in `Downloads\claude\restoria\backup\`. The six custom gallery heroes are still player 0 in `war3mapUnits.doo` (the game creates them for player 8 from `units.lua`); the owner sets their owner in World Editor.
 
 Also open from 2026-11-30:
 - Owner will move The Deadly Way: creeps, town, rects, teleport and respawn coordinates follow his placement; `gg_rct_DeadlyWay`, the town rects and `autotest/tests/deadly_way_world.lua` assume the island today. Grif already stands at (-15195, 2916); its fight has not been run in game there (arena needs a flat walkable radius of about 1100, leash 1500).

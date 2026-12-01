@@ -10383,7 +10383,7 @@ STRING 5444
 }
 
 STRING 5445
-// Units: H02K (Archorn), EditorSuffix (Name - Editor Suffix)
+// Units: H02K (Archon), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -21991,13 +21991,13 @@ STRING 7597
 }
 
 STRING 7598
-// Units: H02K (Archorn), Name (Name)
+// Units: H02K (Archon), Name (Name)
 {
 Archon
 }
 
 STRING 7599
-// Units: H02K (Archorn), Propernames (Proper Names)
+// Units: H02K (Archon), Propernames (Proper Names)
 {
 |cffffcc00Archon|r
 }
