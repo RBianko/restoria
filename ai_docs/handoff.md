@@ -39,6 +39,15 @@ telegraph (`systems/bosses.md`). Merged into `main`; full in-game suite 483/484,
 flake, `backlog.md`). Test build `restoria_tier2_ults.w3x` packed for the owner's visual check; the "needs eyes on
 screen" items are in `backlog.md`.
 
+Owner's World Editor save of `restoria_tier2_ults.w3x` imported (2026-12-01): all 14 tier-2 mentors placed across the
+map, gallery stock units replaced by custom `H01D`/`E001`/`U005`/`H2W0`/`H02K` (placed for player 0, moved to player 8
+with the rest of the gallery), renames (`H00D` Soul Warden, `H00X` Wrath, `H023` Doomed, new `H02L` Damned), Cospar,
+Grif, the Frozen Valley book vendor `n01B` and their rects moved, 2 `n019` removed, 483 doodads, terrain repaint. Units
+and rects carried into `src/generated/` by a script over `units_diff.py` (first cut of next step 2). The `damned` row now
+swaps to `H02L` (save `HERO_TYPES` 30); `H023` Doomed has no row yet. `objedit` `SKIN_FIELDS` gained `uabs uawt uhas
+upor gar1` from this save. The full suite now needs `run --timeout 2400` (~32 min, the 900 s default cuts it). Full
+in-game suite: 484/484, no Lua errors. Open: the tier-2 quest texts still call `H00X` "Soul Warden".
+
 Also open from 2026-11-30:
 - Owner will move The Deadly Way: creeps, town, rects, teleport and respawn coordinates follow his placement; `gg_rct_DeadlyWay`, the town rects and `autotest/tests/deadly_way_world.lua` assume the island today. Grif already stands at (-15195, 2916); its fight has not been run in game there (arena needs a flat walkable radius of about 1100, leash 1500).
 - The mentor `h2M1` faces 1 degree in `war3mapUnits.doo` and 57.3 in `src/generated/units.lua`: a World Editor read quirk, not an owner edit; the generator (next step 2) will take the doo value.

@@ -106,25 +106,26 @@ map: `uktg` Necromancers.
 ### Hero gallery
 Player 8 units at x 22700..29200, y -26360..-27130 show the profession tree by position: base row y ≈ -26380, tier 1
 ≈ -26650, tier 2 ≈ -26880, tier 3 ≈ -27100. Names set 2026-11-29 with `objedit` (inline `unam`/`upro`, or the
-`war3map.wts` text when the field was already a `TRIGSTR`; stock Harf/Ewrd got `unam`/`upro` on their existing
-original-modified records, they are used nowhere else). Checked in game by the `gallery_names` autotest.
+`war3map.wts` text when the field was already a `TRIGSTR`). On 2026-12-01 the owner replaced the stock gallery units
+(Harf, Ewrd, Umal, nchw, odkt) with custom ones (`H01D`, `E001`, `U005`, `H2W0`, `H02K`), renamed `H00D` Battle Druid
+to Soul Warden, `H00X` Soul Warden to Wrath and `H023` Damned to Doomed, and added `H02L` Damned. Checked in game by
+the `gallery_names` autotest.
 
 | Tree | Tier | Unit | Name | Position |
 |---|---|---|---|---|
-| Human | 2 | `H000` | Fallen (restored, see below) | (22770, -26890) |
+| Human | 2 | `H000` | Fallen (restored, see below) | (23271, -26558) |
 | Human | 2 | `H00M` / `H00P` / `H003` | Defender / Paladin / Overlord | x 23162 / 23553 / 23940 |
 | Human | 3 | `H00O` | Guardian (was unnamed) | (23176, -27123) |
-| Human | 3 | `Harf` (stock Arthas) | Crusader | (23407, -27100) |
+| Human | 3 | `H01D` | Crusader | (23436, -27102) |
 | Human | 3 | `H010` / `H014` | Phoenix Knight / Doomcryer | x 23681 / 23943 |
-| Orc | 2 | `nchw` (stock fel orc) / `H00S` / `H00N` | Warcrafter (renamed, unit name only) / The Seer / Rider (was unnamed) | x 24702 / 24961 / 25349 |
-| Orc | 3 | `odkt` (stock Drek'Thar) / `H015` / `H011` | Archon (renamed, unit name only) / Stormcaster (was "3Lord of Spirits") / Destroyer (was unnamed) | x 24703 / 24970 / 25354 |
-| Elf | 2 | `H00X` / `H00T` / `H00U` | Soul Warden / Keeper (both were unnamed) / Sorcerer | x 25977 / 26357 / 26876 |
+| Orc | 2 | `H2W0` / `H00S` / `H00N` | Warcrafter / The Seer / Rider (was unnamed) | x 24700 / 24962 / 25349 |
+| Orc | 3 | `H02K` / `H015` / `H011` | Archorn / Stormcaster (was "3Lord of Spirits") / Destroyer (was unnamed) | x 24705 / 24962 / 25354 |
+| Elf | 2 | `H00X` / `H00T` / `H00U` | Wrath / Keeper / Sorcerer | x 25977 / 26372 / 26883 |
 | Elf | 3 | `H00Y` / `H01A` / `H018` / `H017` / `H016` | Fury / Summoner / Elder Druid (were unnamed) / Archwizard (was "Medium") / Elementalist (was "3Elementalist") | x 25976 .. 27009 |
-| High Elf | 2 | `even` (stock) / `H00Q` / `H00V` / `H00W` / `H023` | Avatar of Vengeance / Herald / Prophet / Sniper / Damned (was "3") | x 27746 .. 29194 |
-| High Elf | 3 | `espv` (stock) / `Ewrd` (stock Warden) / `H00Z` / `H012` / `H019` / `U004` | Spirit of Vengeance / Vengeance / Hunter (was unnamed) / High Priest (was unnamed) / Hawkeye / Ghost Hunter | x 27642 .. 28939 |
+| High Elf | 2 | `even` (stock) / `H00Q` / `H00V` / `H00W` / `H02L` | Avatar of Vengeance / Herald / Prophet / Sniper / Damned | x 27746 .. 29188 |
+| High Elf | 3 | `espv` (stock) / `E001` / `H00Z` / `H012` / `H019` / `U004` / `H023` | Spirit of Vengeance / Vengeance / Hunter / High Priest / Hawkeye / Ghost Hunter / Doomed | x 27642 .. 29199 |
 
-`Umal` (stock Mal'Ganis, (23063, -26503)) far left of the Human tree is Dreadhunt (tier 3 under Fallen; owner
-2026-11-29), renamed with a proper name. `even`/`espv` stand left of Herald's children and were left alone.
+`U005` Dreadhunt ((23046, -26486)) far left of the Human tree is tier 3 under Fallen. `even`/`espv` stand left of Herald's children and were left alone.
 
 Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per distinct mentor):
 1. Only the player's hero (`udg_HeroPlayer[pid]`) counts; pets and other units are ignored, and so is a hero that
@@ -244,20 +245,20 @@ merged into `alfa-bosses` and verified in game 2026-11-30 (`h2ME` moved off a sp
 
 | id | From | To | Mentor (x, y) | Skills (save order) | Granted on the swap | K / U |
 |---|---|---|---|---|---|---|
-| rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-6688, 3552) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave; ult A2R4 Whirlwind | all four, ult locked | K A013 |
-| sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-6038, 3552) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura; ult A2S5 Meteor | all four, ult locked | U A2S1 ← A01M |
-| prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (-5388, 3552) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P4 Holy Nova; ult A2P3 Resurrection | all four, ult locked | K A016 |
-| defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-4738, 3552) | A2D1 Bulwark, A2D5 Shield Slam, A2D3 Shield Charge, A2D4 Retribution; ult A2D6 Shield Wall | all four, ult locked | U A2D1 ← A008 |
-| fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-4088, 3552) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest; ult A2F5 Deathless Rage | all four, ult locked | U A2F1 ← A009 |
-| paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (-6688, 4202) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light; ult A2L4 Divine Aegis | all four, ult locked | K A00Q |
-| overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (-6038, 4202) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance; ult A2O4 Plague Nova | all four, ult locked | K A01I |
-| warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-5388, 4202) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link; ult A2W6 War Drums | all four, ult locked | K A01R |
-| seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (-4738, 4202) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem; ult A2E5 Maelstrom | all four, ult locked | U A2E1 ← A00T |
-| soul_warden | H00D Battle Druid | H00X Soul Warden | `h2MA` Mentor of the Soul Wardens (-4088, 4202) | A2U4 Primal Balance, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form; ult A2U5 Spirit Beast | all four, ult locked | U A2U4 ← A01B |
-| keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-6688, 4852) | A2K1 Lifebloom, A2K5 Insect Swarm, A2K3 Thornbind, A2K4 Barkskin; ult A2K2 Grove Guardian | all four, ult locked | U A2K1 ← A00R |
-| herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (-6038, 4852) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse; ult A2H6 Final Crescendo | all four, ult locked | U A2H1 ← A05T |
-| sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-5388, 4852) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion; ult A2N5 Deadeye | all four, ult locked | K A01L |
-| damned | H00L Cursed | H023 Damned | `h2ME` Mentor of the Damned (-4738, 4852) | A019 Scream of Terror, A2M1 Doom Brand, A2M2 Drain Spirit, A2M3 Wail of the Damned; ult A2M4 Requiem | all four, ult locked | K A019 |
+| rider | H00B Berserk | H00N Rider | `h2M1` Mentor of the Riders (-20208, -6135) | A013 Rage of the Berserker, A2R1 Momentum, A2R2 Trample, A2R3 Cleave; ult A2R4 Whirlwind | all four, ult locked | K A013 |
+| sorcerer | H00H Mage | H00U Sorcerer | `h2M2` Mentor of the Sorcery (-6458, -18037) | A2S1 Flamestrike, A2S2 Elemental Burst, A2S3 Frost Nova, A2S4 Arcane Aura; ult A2S5 Meteor | all four, ult locked | U A2S1 ← A01M |
+| prophet | H00E Enchantress | H00V Prophet | `h2M3` Mentor of the Prophets (18356, 18661) | A016 Magic of Light, A2P1 Sanctuary, A2P2 Wellspring, A2P4 Holy Nova; ult A2P3 Resurrection | all four, ult locked | K A016 |
+| defender | H00A Knight | H00M Defender | `h2M4` Mentor of the Defenders (-103, 3755) | A2D1 Bulwark, A2D5 Shield Slam, A2D3 Shield Charge, A2D4 Retribution; ult A2D6 Shield Wall | all four, ult locked | U A2D1 ← A008 |
+| fallen | H00A Knight | H000 Fallen | `h2M5` Mentor of the Fallen (-639, -13882) | A2F1 Dark Strike, A2F2 Wrath Stance, A2F3 Blood Pact, A2F4 Soul Harvest; ult A2F5 Deathless Rage | all four, ult locked | U A2F1 ← A009 |
+| paladin | H00A Knight | H00P Paladin | `h2M6` Mentor of the Paladins (-268, 2471) | A00Q Call of Courage, A2L1 Holy Shock, A2L2 Seal, A2L3 Brand of Light; ult A2L4 Divine Aegis | all four, ult locked | K A00Q |
+| overlord | H00J Warlock | H003 Overlord | `h2M7` Mentor of the Overlords (-13617, -18795) | A01I Curse, A2O1 Soul Siphon, A2O2 Hex of Decay, A2O3 Dread Radiance; ult A2O4 Plague Nova | all four, ult locked | K A01I |
+| warcrafter | H00F Shaman | H2W0 Warcrafter (new) | `h2M8` Mentor of the Warcrafters (-6637, -1860) | A01R Combat Balance, A2W1 War Banner, A2W2 Thunder Cloud, A2W3 Spirit Link; ult A2W6 War Drums | all four, ult locked | K A01R |
+| seer | H00F Shaman | H00S The Seer | `h2M9` Mentor of the Seers (-20020, -5835) | A2E1 Chain Lightning, A2E2 Earthsplitter, A2E3 Storm Shield, A2E4 Storm Totem; ult A2E5 Maelstrom | all four, ult locked | U A2E1 ← A00T |
+| soul_warden | H00D Soul Warden (was Battle Druid) | H00X Wrath (was Soul Warden) | `h2MA` Mentor of the Wrath (-9893, -7108) | A2U4 Primal Balance, A2U1 Spirit Leap, A2U2 Maul, A2U3 Spirit Form; ult A2U5 Spirit Beast | all four, ult locked | U A2U4 ← A01B |
+| keeper | H00G Druid | H00T Keeper | `h2MB` Mentor of the Keepers (-4018, -64) | A2K1 Lifebloom, A2K5 Insect Swarm, A2K3 Thornbind, A2K4 Barkskin; ult A2K2 Grove Guardian | all four, ult locked | U A2K1 ← A00R |
+| herald | H00C Bard | H00Q Herald | `h2MC` Mentor of the Heralds (-20645, -8799) | A2H1 Ambush, A2H2 War Song, A2H3 Lethal Precision, A2H4 Rallying Verse; ult A2H6 Final Crescendo | all four, ult locked | U A2H1 ← A05T |
+| sniper | H00I Archer | H00W Sniper | `h2MD` Mentor of the Snipers (-20637, -8508) | A01L Archery, A2N1 Piercing Shot, A2N2 Fall Back, A2N3 Hawk Companion; ult A2N5 Deadeye | all four, ult locked | K A01L |
+| damned | H00L Cursed | H02L Damned | `h2ME` Mentor of the Damned (-571, -14270) | A019 Scream of Terror, A2M1 Doom Brand, A2M2 Drain Spirit, A2M3 Wail of the Damned; ult A2M4 Requiem | all four, ult locked | K A019 |
 
 `H00N` and `H00M` had learnable `uhab` abilities in their data (`A000,A005,A002,A003,A006` / `A04A,A04E,A048,A04B`);
 both lists are empty now, like every profession hero.
@@ -400,7 +401,7 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   `17 + 0.27 x AGI` physical instead (kill credit, spell power), plus -1 armor per hit (mark `hawk_shred`, max 3 / 4,
   `UnitDeltas` key per Sniper, all back 6 s after the last hit); a new cast replaces the hawk. CD 9 / 12 / 50, mana 50,
   55 / 40 / 75.
-- **Damned** (`heroes/spells/damned.lua`, `Damned`; `H023` is a stock Jaina copy: its default `uhab` is now empty and its
+- **Damned** (`heroes/spells/damned.lua`, `Damned`; `H02L` (was `H023`, now Doomed) is a stock Jaina copy: its default `uhab` is now empty and its
   base mana 12312 removed): A2M1 Doom Brand (`ANcl` unit, order `doom`, range 700): mark `doom_brand` for 10 s; the first
   hit (attack or spell, amount > 0, `Damage.onAfter`) from each distinct allied player hero (the Damned too) on it adds
   `50 + 0.45 x INT` / `55 + 0.5 x INT` elemental from the Damned (taken at the cast with his spell power; the nested hit

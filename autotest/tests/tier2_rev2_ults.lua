@@ -398,7 +398,7 @@ do
 	AT_Test("balance_skill_A2M4_requiem", function()
 		local buff = FourCC("B8M1")
 		for level = 1, 3 do
-			withUlt("H023", "A2M4", level, function(hero)
+			withUlt("H02L", "A2M4", level, function(hero)
 				numbers(hero, "A2M4", level, ({90, 80, 70})[level], 175)
 				local bait = dummy(P, 250, 0, {awake = true})
 				local creep = dummy(AGGRO, 300, 0, {awake = true})

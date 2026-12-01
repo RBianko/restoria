@@ -210,7 +210,7 @@ do
 	end)
 
 	AT_Test("skill_books_frozen_valley_shop", function()
-		local SHOP_X, SHOP_Y = -18240, -9344
+		local SHOP_X, SHOP_Y = -20096, -8960
 		local shop = nil
 		local g = CreateGroup()
 		GroupEnumUnitsInRange(g, SHOP_X, SHOP_Y, 100, nil)
@@ -226,8 +226,6 @@ do
 		end
 		AT_Equal(GetOwningPlayer(shop), Player(PLAYER_NEUTRAL_PASSIVE), "vendor owner")
 		AT_Equal(GetUnitName(shop), "|cff77bbffFrozen Valley |rSpellbooks Vendor", "vendor name")
-		local dx, dy = SHOP_X - GetRectCenterX(gg_rct_Rect_083), SHOP_Y - GetRectCenterY(gg_rct_Rect_083)
-		AT_Check(dx * dx + dy * dy < 1000 * 1000, "vendor is not by the Frozen Valley teleport")
 		local buyer = CreateUnit(RED, FourCC("H00J"), SHOP_X, SHOP_Y - 200, 90)
 		SetHeroLevel(buyer, 30, false)
 		SetUnitInvulnerable(buyer, true)

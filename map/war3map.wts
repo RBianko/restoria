@@ -270,18 +270,6 @@ STRING 1672
 |cffffcc00The timber wolf |r
 }
 
-STRING 1676
-// Units: H001 (Man), EditorSuffix (Name - Editor Suffix)
-{
-0Nov
-}
-
-STRING 1679
-// Units: H002 (Elf), EditorSuffix (Name - Editor Suffix)
-{
-0Nov
-}
-
 STRING 1688
 // Abilities: A000 (Weak healing), Name (Name)
 {
@@ -394,18 +382,6 @@ STRING 1726
 // Units: uktg (Mentor of the Necromancers), Name (Name)
 {
 Mentor of the Necromancers
-}
-
-STRING 1729
-// Units: H004 (Orc), EditorSuffix (Name - Editor Suffix)
-{
-0Nov
-}
-
-STRING 1730
-// Units: H00K (Elfie), EditorSuffix (Name - Editor Suffix)
-{
-0Nov
 }
 
 STRING 1732
@@ -541,7 +517,7 @@ W
 }
 
 STRING 1819
-// Abilities: A01R (Combat balance), Hotkey (Hotkey - Normal)
+// Abilities: A02Z (Weakening Scream), Researchhotkey (Hotkey - Learn)
 {
 Q
 }
@@ -553,25 +529,25 @@ Weakening blow
 }
 
 STRING 1825
-// Abilities: A02Z (Weakening Scream), Researchhotkey (Hotkey - Learn)
-{
-Q
-}
-
-STRING 1826
 // Abilities: A01S (Mana Strike), Hotkey (Hotkey - Normal)
 {
 Q
 }
 
-STRING 1829
+STRING 1826
 // Abilities: A01S (Mana Strike), Researchhotkey (Hotkey - Learn)
 {
 Q
 }
 
+STRING 1829
+// Abilities: A01R (Combat balance), Hotkey (Hotkey - Normal)
+{
+Q
+}
+
 STRING 1831
-// Abilities: A01N (A fan of arrows), Hotkey (Hotkey - Normal)
+// Abilities: A01O (The flow of light), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -637,7 +613,7 @@ STRING 1862
 }
 
 STRING 1863
-// Units: H010 (Phoenix Knight), EditorSuffix (Name - Editor Suffix)
+// Units: H00O (Guardian), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -661,7 +637,7 @@ STRING 1866
 }
 
 STRING 1867
-// Units: H014 (Doomcryer), EditorSuffix (Name - Editor Suffix)
+// Units: H00Y (Fury), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -685,7 +661,7 @@ STRING 1870
 }
 
 STRING 1871
-// Units: H019 (Hawkeye), EditorSuffix (Name - Editor Suffix)
+// Units: H00Z (Hunter), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -709,7 +685,7 @@ STRING 1874
 }
 
 STRING 1875
-// Units: H023 (Damned), Name (Name)
+// Units: H02L (Damned), Name (Name)
 {
 Damned
 }
@@ -853,7 +829,7 @@ STRING 1898
 }
 
 STRING 1899
-// Units: U004 (Ghost Hunter), EditorSuffix (Name - Editor Suffix)
+// Units: H010 (Phoenix Knight), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -1099,7 +1075,7 @@ Curse [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 2026
-// Abilities: A01O (The flow of light), Hotkey (Hotkey - Normal)
+// Abilities: A01N (A fan of arrows), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -1189,19 +1165,19 @@ STRING 2071
 }
 
 STRING 2081
-// Abilities: A01C (Death Scream), Hotkey (Hotkey - Normal)
+// Abilities: A01M (The magic of fire), Hotkey (Hotkey - Normal)
 {
 W
 }
 
 STRING 2082
-// Abilities: A016 (The magic of light), Hotkey (Hotkey - Normal)
+// Abilities: A019 (Scream of terror), Hotkey (Hotkey - Normal)
 {
 Q
 }
 
 STRING 2083
-// Abilities: A013 (Rage of the Berserker), Hotkey (Hotkey - Normal)
+// Abilities: A016 (The magic of light), Hotkey (Hotkey - Normal)
 {
 Q
 }
@@ -1603,7 +1579,7 @@ STRING 2239
 }
 
 STRING 2249
-// Abilities: A01M (The magic of fire), Hotkey (Hotkey - Normal)
+// Abilities: A01J (The magic of darkness), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -1651,7 +1627,7 @@ Druid Armor [|cffffcc00Level 5 of 5|r]
 }
 
 STRING 2279
-// Abilities: A01J (The magic of darkness), Hotkey (Hotkey - Normal)
+// Abilities: A01D (Battle Fury), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -1747,7 +1723,7 @@ Storm Magic [|cffffcc00Level 5 of 5|r] (|cffffcc00Q|r)
 }
 
 STRING 2327
-// Abilities: A00T (Lightning Strike), Hotkey (Hotkey - Normal)
+// Abilities: A01C (Death Scream), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -1759,7 +1735,7 @@ STRING 2328
 }
 
 STRING 2329
-// Abilities: A01D (Battle Fury), Hotkey (Hotkey - Normal)
+// Abilities: A00U (The magic of nature), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -1795,7 +1771,7 @@ STRING 2340
 }
 
 STRING 2341
-// Abilities: A009 (Shield strike), Hotkey (Hotkey - Normal)
+// Abilities: A033 (mag3), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -1837,7 +1813,7 @@ Arrow Fan [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2353
-// Abilities: A005 (Stunning strike), Hotkey (Hotkey - Normal)
+// Abilities: A013 (Rage of the Berserker), Hotkey (Hotkey - Normal)
 {
 Q
 }
@@ -2107,7 +2083,7 @@ Fire Magic [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
 STRING 2473
-// Abilities: A019 (Scream of terror), Hotkey (Hotkey - Normal)
+// Abilities: A00Q (A call to courage), Hotkey (Hotkey - Normal)
 {
 Q
 }
@@ -2125,7 +2101,7 @@ The flow of light
 }
 
 STRING 2489
-// Abilities: A033 (mag3), Hotkey (Hotkey - Normal)
+// Abilities: A032 (mag8), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -2221,7 +2197,7 @@ The battlemaiden loses HP very quickly.
 }
 
 STRING 2545
-// Abilities: A00U (The magic of nature), Hotkey (Hotkey - Normal)
+// Abilities: A00T (Lightning Strike), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -2928,7 +2904,7 @@ STRING 2974
 }
 
 STRING 2978
-// Abilities: A032 (mag8), Hotkey (Hotkey - Normal)
+// Abilities: A01P (Magical gift), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -3288,7 +3264,7 @@ Weakening Scream [|cffffcc00Level %d|r] (|cffffcc00Q|r)
 }
 
 STRING 3116
-// Abilities: A005 (Stunning strike), Researchhotkey (Hotkey - Learn)
+// Abilities: A005 (Stunning strike), Hotkey (Hotkey - Normal)
 {
 Q
 }
@@ -3557,7 +3533,7 @@ W
 }
 
 STRING 3203
-// Abilities: A001 (Magical strike), Hotkey (Hotkey - Normal)
+// Abilities: A005 (Stunning strike), Researchhotkey (Hotkey - Learn)
 {
 Q
 }
@@ -3569,7 +3545,7 @@ R
 }
 
 STRING 3205
-// Abilities: A01P (Magical gift), Hotkey (Hotkey - Normal)
+// Abilities: A01K (The deception of death), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -3581,13 +3557,13 @@ W
 }
 
 STRING 3207
-// Abilities: A001 (Magical strike), Researchhotkey (Hotkey - Learn)
+// Abilities: A001 (Magical strike), Hotkey (Hotkey - Normal)
 {
 Q
 }
 
 STRING 3208
-// Abilities: A01K (The deception of death), Hotkey (Hotkey - Normal)
+// Abilities: A01A (Obsession), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -3629,7 +3605,7 @@ mag7
 }
 
 STRING 3222
-// Abilities: A01A (Obsession), Hotkey (Hotkey - Normal)
+// Abilities: A017 (Inspiration), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -3647,7 +3623,7 @@ mag7
 }
 
 STRING 3225
-// Abilities: A017 (Inspiration), Hotkey (Hotkey - Normal)
+// Abilities: A014 (+AS +MS), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -3665,7 +3641,7 @@ mag7
 }
 
 STRING 3228
-// Abilities: A014 (+AS +MS), Hotkey (Hotkey - Normal)
+// Abilities: A00W (The magic of the forest), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -3683,7 +3659,7 @@ mag7
 }
 
 STRING 3231
-// Abilities: A00W (The magic of the forest), Hotkey (Hotkey - Normal)
+// Abilities: A00V (Weakening Scream), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -3695,7 +3671,7 @@ mag7
 }
 
 STRING 3234
-// Abilities: A00V (Weakening Scream), Hotkey (Hotkey - Normal)
+// Abilities: A00S (Cleansing Intelligence), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -3713,7 +3689,7 @@ mag7
 }
 
 STRING 3237
-// Abilities: A00S (Cleansing Intelligence), Hotkey (Hotkey - Normal)
+// Abilities: A009 (Shield strike), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -5257,7 +5233,7 @@ STRING 3896
 }
 
 STRING 3898
-// Abilities: A04J (21), Hotkey (Hotkey - Normal)
+// Abilities: A001 (Magical strike), Researchhotkey (Hotkey - Learn)
 {
 Q
 }
@@ -5287,7 +5263,7 @@ STRING 3905
 }
 
 STRING 3907
-// Abilities: A05L (!HP/s), EditorSuffix (Editor Suffix)
+// Units: H011 (Destroyer), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -5928,100 +5904,46 @@ STRING 4165
 |cffffcc00Paladin|r
 }
 
-STRING 4169
-// Abilities: A04I (31), Name (Name)
-{
-31
-}
-
-STRING 4170
-// Abilities: A047 (31), Tip (Tooltip - Normal)
-{
-2 [|cffffcc00Level 1|r]
-}
-
 STRING 4173
 // Units: H003 (Overlord), EditorSuffix (Name - Editor Suffix)
 {
 2
 }
 
-STRING 4176
-// Abilities: A047 (31), EditorSuffix (Editor Suffix)
-{
-(PALADIN 2)
-}
-
-STRING 4177
-// Abilities: A04G (34), Name (Name)
-{
-34
-}
-
 STRING 4178
-// Abilities: A04G (34), Tip (Tooltip - Normal)
+// Abilities: A04B (14), Tip (Tooltip - Normal)
 {
 4 [|cffffcc00Level 1|r]
 }
 
 STRING 4181
-// Abilities: A04G (34), Ubertip (Tooltip - Normal - Extended)
+// Abilities: A04B (14), Ubertip (Tooltip - Normal - Extended)
 {
 4
 }
 
-STRING 4184
-// Abilities: A04G (34), EditorSuffix (Editor Suffix)
-{
-(PALADIN 4)
-}
-
-STRING 4185
-// Abilities: A04H (33), Name (Name)
-{
-33
-}
-
 STRING 4186
-// Abilities: A04H (33), Tip (Tooltip - Normal)
+// Abilities: A048 (13), Tip (Tooltip - Normal)
 {
 3 [|cffffcc00Level 1|r]
 }
 
 STRING 4189
-// Abilities: A04H (33), Ubertip (Tooltip - Normal - Extended)
+// Units: H012 (High Priest), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
 
-STRING 4192
-// Abilities: A04H (33), EditorSuffix (Editor Suffix)
-{
-(PALADIN 3)
-}
-
-STRING 4193
-// Abilities: A047 (31), Name (Name)
-{
-31
-}
-
 STRING 4194
-// Abilities: A04I (31), Tip (Tooltip - Normal)
+// Abilities: A04A (11), Tip (Tooltip - Normal)
 {
 1 [|cffffcc00Level 1|r]
 }
 
 STRING 4197
-// Units: H00D (Battle Druid), EditorSuffix (Name - Editor Suffix)
+// Units: H00D (Soul Warden), EditorSuffix (Name - Editor Suffix)
 {
 1
-}
-
-STRING 4200
-// Abilities: A04I (31), EditorSuffix (Editor Suffix)
-{
-(PALADIN 1)
 }
 
 STRING 4201
@@ -6030,14 +5952,8 @@ STRING 4201
 13
 }
 
-STRING 4202
-// Abilities: A048 (13), Tip (Tooltip - Normal)
-{
-3 [|cffffcc00Level 1|r]
-}
-
 STRING 4205
-// Abilities: A048 (13), Ubertip (Tooltip - Normal - Extended)
+// Units: H014 (Doomcryer), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -6066,12 +5982,6 @@ STRING 4217
 11
 }
 
-STRING 4218
-// Abilities: A04A (11), Tip (Tooltip - Normal)
-{
-1 [|cffffcc00Level 1|r]
-}
-
 STRING 4221
 // Units: H00E (Enchantress), EditorSuffix (Name - Editor Suffix)
 {
@@ -6090,14 +6000,8 @@ STRING 4225
 14
 }
 
-STRING 4226
-// Abilities: A04B (14), Tip (Tooltip - Normal)
-{
-4 [|cffffcc00Level 1|r]
-}
-
 STRING 4229
-// Abilities: A04B (14), Ubertip (Tooltip - Normal - Extended)
+// Abilities: A065 (!HP/s), EditorSuffix (Editor Suffix)
 {
 4
 }
@@ -6106,42 +6010,6 @@ STRING 4232
 // Abilities: A04B (14), EditorSuffix (Editor Suffix)
 {
 (OVER RADIO 4)
-}
-
-STRING 4233
-// Abilities: A04U (23), Name (Name)
-{
-23
-}
-
-STRING 4240
-// Abilities: A04U (23), EditorSuffix (Editor Suffix)
-{
-(FALL 3)
-}
-
-STRING 4249
-// Abilities: A04J (21), Name (Name)
-{
-21
-}
-
-STRING 4256
-// Abilities: A04J (21), EditorSuffix (Editor Suffix)
-{
-(FALL 1)
-}
-
-STRING 4257
-// Abilities: A04K (24), Name (Name)
-{
-24
-}
-
-STRING 4264
-// Abilities: A04K (24), EditorSuffix (Editor Suffix)
-{
-(FALL 4)
 }
 
 STRING 4283
@@ -6205,273 +6073,15 @@ STRING 4312
 }
 
 STRING 4319
-// Abilities: A00Z (!Armor), EditorSuffix (Editor Suffix)
+// Units: H015 (Stormcaster), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
 
-STRING 4330
-// Abilities: A04J (21), Ubertip (Tooltip - Normal - Extended)
-{
-|cffffcc00Lust for Vengeance|r: Fallen inflicts |cffffcc00(100 + x1 Agility)|r damage to the target.|n|cffffcc00Bloodlust|r: Heals the Fallen by |cffffcc00(100 + x1 Strength)|r HP.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Grows every 10 levels. |r
-}
-
-STRING 4331
-// Abilities: A04J (21), Ubertip (Tooltip - Normal - Extended)
-{
-|cffffcc00Lust for Vengeance|r: Fallen inflicts |cffffcc00(150 + x1 Agility)|r damage to the target.|n|cffffcc00Bloodlust|r: Heals the Fallen by |cffffcc00(150 + x1 Strength)|r HP.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Grows every 10 levels. |r
-}
-
-STRING 4332
-// Abilities: A04J (21), Ubertip (Tooltip - Normal - Extended)
-{
-|cffffcc00Lust for Vengeance|r: Fallen inflicts |cffffcc00(200 + x1 Agility)|r damage to the target.|n|cffffcc00Bloodlust|r: Heals the Fallen by |cffffcc00(200 + x1 Strength)|r HP.|n|cFF77BBFFCooldown|r: 7 sec.
-}
-
-STRING 4333
-// Abilities: A04M (22 2), Tip (Tooltip - Normal)
-{
-Lust for Vengeance [|cffffcc00Level 1|r] (|cffffcc00W|r)
-}
-
-STRING 4334
-// Abilities: A04M (22 2), Ubertip (Tooltip - Normal - Extended)
-{
-Each attack deals |cffffcc00(x0.25 Agility)|r HP to the Fallen, but deals an additional |cffffcc0050%|r damage.|n|cFF77BBFFPreparation time|r: 3 sec.|n|cffffcc00Grows every 10 levels. |r
-}
-
-STRING 4336
-// Abilities: A04M (22 2), Ubertip (Tooltip - Normal - Extended)
-{
-Each attack deals |cffffcc00(x0.25 Agility)|r HP to the Fallen, but deals an additional |cffffcc0050%|r damage.|n|cFF77BBFFPreparation time|r: 2 sec.|n|cffffcc00Grows every 10 levels. |r
-}
-
-STRING 4337
-// Abilities: A04M (22 2), Ubertip (Tooltip - Normal - Extended)
-{
-Each attack deals |cffffcc00(x0.25 Agility)|r HP to the Fallen, but deals an additional |cffffcc0050%|r damage.|n|cFF77BBFFPreparation time|r: 1 sec.
-}
-
-STRING 4338
-// Abilities: A04M (22 2), Tip (Tooltip - Normal)
-{
-Lust for Vengeance [|cffffcc00Level 2|r] (|cffffcc00W|r)
-}
-
-STRING 4339
-// Abilities: A04M (22 2), Tip (Tooltip - Normal)
-{
-Lust for Vengeance [|cffffcc00Level 3|r] (|cffffcc00W|r)
-}
-
-STRING 4340
-// Abilities: A04N (22 1), Tip (Tooltip - Normal)
-{
-Bloodlust [|cffffcc00Level 1|r] (|cffffcc00W|r)
-}
-
-STRING 4341
-// Abilities: A04N (22 1), Ubertip (Tooltip - Normal - Extended)
-{
-Each attack heals the Fallen by |cffffcc00(x0.25 Strength)|r HP, but deals by |cffffcc0040%|r less damage.|n|cFF77BBFFPreparation time|r: 3 sec.|n|cffffcc00Grows every 10 levels. |r
-}
-
-STRING 4343
-// Abilities: A04N (22 1), Ubertip (Tooltip - Normal - Extended)
-{
-Each attack heals the Fallen by |cffffcc00(x0.25 Strength)|r HP, but deals by |cffffcc0040%|r less damage.|n|cFF77BBFFPreparation time|r: 2 sec.|n|cffffcc00Grows every 10 levels. |r
-}
-
-STRING 4344
-// Abilities: A04N (22 1), Ubertip (Tooltip - Normal - Extended)
-{
-Each attack heals the Fallen by |cffffcc00(x0.25 Strength)|r HP, but deals by |cffffcc0040%|r less damage.|n|cFF77BBFFPreparation time|r: 1 sec.
-}
-
-STRING 4345
-// Abilities: A04N (22 1), Tip (Tooltip - Normal)
-{
-Bloodlust [|cffffcc00Level 2|r] (|cffffcc00W|r)
-}
-
-STRING 4346
-// Abilities: A04N (22 1), Tip (Tooltip - Normal)
-{
-Bloodlust [|cffffcc00Level 3|r] (|cffffcc00W|r)
-}
-
-STRING 4348
-// Abilities: A04M (22 2), Name (Name)
-{
-22 2
-}
-
-STRING 4349
-// Abilities: A04M (22 2), EditorSuffix (Editor Suffix)
-{
-(FALL 2)
-}
-
-STRING 4350
-// Abilities: A04N (22 1), Name (Name)
-{
-22 1
-}
-
-STRING 4351
-// Abilities: A04N (22 1), EditorSuffix (Editor Suffix)
-{
-(FALL 2)
-}
-
-STRING 4354
-// Abilities: A04U (23), Tip (Tooltip - Normal)
-{
-Death Essence [|cffffcc00Level 1|r] (|cffffcc00E|r)
-}
-
-STRING 4355
-// Abilities: A04U (23), Tip (Tooltip - Normal)
-{
-Death Essence [|cffffcc00Level 2|r] (|cffffcc00E|r)
-}
-
-STRING 4356
-// Abilities: A04U (23), Tip (Tooltip - Normal)
-{
-Death Essence [|cffffcc00Level 3|r] (|cffffcc00E|r)
-}
-
-STRING 4360
-// Abilities: A04U (23), Ubertip (Tooltip - Normal - Extended)
-{
-|cffffcc00Lust for Vengeance|r: Fallen steals |cffffcc0020|r damage from the target, also gains |cffffcc0015 Agility|r by 4 sec.|n|cffffcc00Bloodlust|r: Fallen steals |cffffcc0020%|r of the target's attack speed, also gains |cffffcc0015 Strength|r by 4 sec.|n|cFF77BBFFPreparation time|r: 2 sec.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Grows every 10 levels. |r
-}
-
-STRING 4361
-// Abilities: A04U (23), Ubertip (Tooltip - Normal - Extended)
-{
-|cffffcc00Lust for Vengeance|r: Fallen steals |cffffcc0020|r damage from the target, also gains |cffffcc0015 Agility|r by 4 sec.|n|cffffcc00Bloodlust|r: Fallen steals |cffffcc0020%|r of the target's attack speed, also gains |cffffcc0015 Strength|r by 4 sec.|n|cFF77BBFFPreparation time|r: 2 sec.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Grows every 10 levels. |r
-}
-
-STRING 4362
-// Abilities: A04U (23), Ubertip (Tooltip - Normal - Extended)
-{
-|cffffcc00Lust for Vengeance|r: Fallen steals |cffffcc0020|r damage from the target, also gains |cffffcc0015 Agility|r by 4 sec.|n|cffffcc00Bloodlust|r: Fallen steals |cffffcc0020%|r of the target's attack speed, also gains |cffffcc0015 Strength|r by 4 sec.|n|cFF77BBFFPreparation time|r: 2 sec.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Grows every 10 levels. |r
-}
-
-STRING 4363
-// Abilities: A04C (Fallen +20% ace), Name (Name)
-{
-Fallen +20% ace
-}
-
-STRING 4364
-// Abilities: A04O (Fallen +20 attack), Name (Name)
-{
-Fallen +20 attack
-}
-
-STRING 4365
-// Abilities: A04P (Fallen +15Strength), Name (Name)
-{
-Fallen +15Strength
-}
-
-STRING 4366
-// Abilities: A04Q (Fallen +15 catches), Name (Name)
-{
-Fallen +15 catches
-}
-
-STRING 4367
-// Abilities: A04R (Fallen -20% ace), Name (Name)
-{
-Fallen -20% ace
-}
-
-STRING 4368
-// Abilities: A04S (Fallen -20 attack), Name (Name)
-{
-Fallen -20 attack
-}
-
-STRING 4369
-// Buffs/Effects: B01D (!33 2), Bufftip (Tooltip)
-{
-The essence of death
-}
-
-STRING 4370
-// Buffs/Effects: B01D (!33 2), Buffubertip (Tooltip - Extended)
-{
-This unit is under the influence of the Essence of Death.
-}
-
-STRING 4371
-// Buffs/Effects: B01E (!33 1), EditorName (Name (Editor Only))
-{
-!33 1
-}
-
-STRING 4372
-// Buffs/Effects: B01E (!33 1), Bufftip (Tooltip)
-{
-The essence of death
-}
-
-STRING 4373
-// Buffs/Effects: B01E (!33 1), Buffubertip (Tooltip - Extended)
-{
-This unit is under the influence of the Essence of Death.
-}
-
-STRING 4374
-// Buffs/Effects: B01D (!33 2), EditorName (Name (Editor Only))
-{
-!33 2
-}
-
-STRING 4375
-// Abilities: A04J (21), Tip (Tooltip - Normal)
-{
-Blood Reaper [|cffffcc00Level 1|r] (|cffffcc00Q|r)
-}
-
-STRING 4376
-// Abilities: A04J (21), Tip (Tooltip - Normal)
-{
-Blood Reaper [|cffffcc00Level 2|r] (|cffffcc00Q|r)
-}
-
-STRING 4377
-// Abilities: A04J (21), Tip (Tooltip - Normal)
-{
-Blood Reaper [|cffffcc00Level 3|r] (|cffffcc00Q|r)
-}
-
 STRING 4378
-// Abilities: A00Q (A call to courage), Hotkey (Hotkey - Normal)
+// Abilities: A05T (Wind Walk), Hotkey (Hotkey - Normal)
 {
 Q
-}
-
-STRING 4379
-// Abilities: A04K (24), Tip (Tooltip - Normal)
-{
-Blind Rage [|cffffcc00Level 1|r] (|cffffcc00R|r)
-}
-
-STRING 4380
-// Abilities: A04K (24), Tip (Tooltip - Normal)
-{
-Blind Rage [|cffffcc00Level 2|r] (|cffffcc00R|r)
-}
-
-STRING 4381
-// Abilities: A04K (24), Ubertip (Tooltip - Normal - Extended)
-{
-Combat Speed is increased by |cffffcc0020%|r and Hero takes 30 damage per sec, however during the Fury action, the Fallen cannot use other spells.
 }
 
 STRING 4382
@@ -6481,7 +6091,7 @@ Smith |cFF77BBFFTormir |r
 }
 
 STRING 4383
-// Abilities: A04U (23), Hotkey (Hotkey - Normal)
+// Abilities: A2R2 (Trample), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -6642,7 +6252,7 @@ The Bandit's Set
 }
 
 STRING 4492
-// Abilities: A00H (!!!Stats), EditorSuffix (Editor Suffix)
+// Units: H016 (Elementalist), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -7158,7 +6768,7 @@ SET SAGE
 }
 
 STRING 4610
-// Units: H00P (Paladin), EditorSuffix (Name - Editor Suffix)
+// Units: H00N (Rider), EditorSuffix (Name - Editor Suffix)
 {
 2
 }
@@ -7170,7 +6780,7 @@ The Sage's Set
 }
 
 STRING 4614
-// Abilities: A00F (!!Intelligence), EditorSuffix (Editor Suffix)
+// Units: H017 (Archwizard), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -7296,7 +6906,7 @@ The Warlord's Set
 }
 
 STRING 4643
-// Units: H00Q (Herald), EditorSuffix (Name - Editor Suffix)
+// Units: H00P (Paladin), EditorSuffix (Name - Editor Suffix)
 {
 2
 }
@@ -7338,7 +6948,7 @@ The Warlord's Set
 }
 
 STRING 4650
-// Abilities: A00D (!!Strength), EditorSuffix (Editor Suffix)
+// Units: H018 (Elder Druid), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -7374,7 +6984,7 @@ SET HUNTRESS
 }
 
 STRING 4658
-// Units: H00S (The Seer), EditorSuffix (Name - Editor Suffix)
+// Units: H00Q (Herald), EditorSuffix (Name - Editor Suffix)
 {
 2
 }
@@ -7392,7 +7002,7 @@ SET HUNTRESS
 }
 
 STRING 4662
-// Abilities: A00B (!!Agility), EditorSuffix (Editor Suffix)
+// Units: H019 (Hawkeye), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -7649,18 +7259,6 @@ STRING 4716
 Orc
 }
 
-STRING 4717
-// Units: H00D (Battle Druid), Name (Name)
-{
-Battle Druid
-}
-
-STRING 4718
-// Units: H00D (Battle Druid), Propernames (Proper Names)
-{
-|cffffcc00Battle Druid|r
-}
-
 STRING 4719
 // Units: H00K (Elfie), Name (Name)
 {
@@ -7830,13 +7428,13 @@ STRING 4759
 }
 
 STRING 4760
-// Units: H00U (Sorcerer), EditorSuffix (Name - Editor Suffix)
+// Units: H00S (The Seer), EditorSuffix (Name - Editor Suffix)
 {
 2
 }
 
 STRING 4761
-// Units: H00V (Prophet), EditorSuffix (Name - Editor Suffix)
+// Units: H00T (Keeper), EditorSuffix (Name - Editor Suffix)
 {
 2
 }
@@ -7860,55 +7458,55 @@ STRING 4764
 }
 
 STRING 4765
-// Abilities: A04I (31), Ubertip (Tooltip - Normal - Extended)
-{
-1
-}
-
-STRING 4766
-// Units: H00W (Sniper), EditorSuffix (Name - Editor Suffix)
-{
-2
-}
-
-STRING 4767
 // Abilities: A04A (11), Ubertip (Tooltip - Normal - Extended)
 {
 1
 }
 
-STRING 4768
-// Units: H000 (Fallen), EditorSuffix (Name - Editor Suffix)
+STRING 4766
+// Units: H00U (Sorcerer), EditorSuffix (Name - Editor Suffix)
 {
 2
 }
 
-STRING 4769
-// Units: H2W0 (Warcrafter), EditorSuffix (Name - Editor Suffix)
-{
-2
-}
-
-STRING 4770
+STRING 4767
 // Abilities: A03B (mag4), EditorSuffix (Editor Suffix)
 {
 1
 }
 
-STRING 4771
+STRING 4768
+// Units: H00V (Prophet), EditorSuffix (Name - Editor Suffix)
+{
+2
+}
+
+STRING 4769
+// Units: H00W (Sniper), EditorSuffix (Name - Editor Suffix)
+{
+2
+}
+
+STRING 4770
 // Abilities: A004 (!!!Stats), EditorSuffix (Editor Suffix)
 {
 1
 }
 
+STRING 4771
+// Abilities: A077 (!Mp/s), EditorSuffix (Editor Suffix)
+{
+1
+}
+
 STRING 4772
-// Abilities: A047 (31), Ubertip (Tooltip - Normal - Extended)
+// Units: H00X (Wrath), EditorSuffix (Name - Editor Suffix)
 {
 2
 }
 
 STRING 4773
-// Buffs/Effects: B01J (SET BANDIT), EditorSuffix (Editor Suffix)
+// Units: H01A (Summoner), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -7986,31 +7584,31 @@ STRING 4793
 }
 
 STRING 4794
-// Abilities: A077 (!Mp/s), EditorSuffix (Editor Suffix)
-{
-1
-}
-
-STRING 4795
 // Buffs/Effects: B01I (SET BANDIT), EditorSuffix (Editor Suffix)
 {
 1
 }
 
-STRING 4796
+STRING 4795
 // Buffs/Effects: B01L (SET SAGE), EditorSuffix (Editor Suffix)
 {
 1
 }
 
-STRING 4797
+STRING 4796
 // Buffs/Effects: B01H (SET WARLORD), EditorSuffix (Editor Suffix)
 {
 1
 }
 
+STRING 4797
+// Buffs/Effects: B01Q (SET HUNTRESS), EditorSuffix (Editor Suffix)
+{
+1
+}
+
 STRING 4798
-// Abilities: A02L (!HP/s), EditorSuffix (Editor Suffix)
+// Units: H000 (Fallen), EditorSuffix (Name - Editor Suffix)
 {
 2
 }
@@ -9541,18 +9139,6 @@ STRING 5213
 Increases nearby friendly units' movement speed by <AOae,DataA3,%>% and attack rate by <AOae,DataB3,%>%.
 }
 
-STRING 5214
-// Abilities: A04U (23), Researchtip (Tooltip - Learn)
-{
-Learn Mana |cffffcc00B|rurn - [|cffffcc00Level %d|r]
-}
-
-STRING 5215
-// Abilities: A04U (23), Researchubertip (Tooltip - Learn - Extended)
-{
-Sends a bolt of negative energy that burns a target enemy unit's mana. Burned mana combusts, dealing damage to the target equal to the amount of mana burned. |n|n|cffffcc00Level 1|r - Burns up to <AEmb,DataA1> mana. |n|cffffcc00Level 2|r - Burns up to <AEmb,DataA2> mana. |n|cffffcc00Level 3|r - Burns up to <AEmb,DataA3> mana.
-}
-
 STRING 5216
 // Abilities: A04T (Detect Leave), Tip (Tooltip - Normal)
 {
@@ -10439,31 +10025,31 @@ STRING 5376
 }
 
 STRING 5377
-// Buffs/Effects: B01N (SET SAGE), EditorSuffix (Editor Suffix)
+// Units: H023 (Doomed), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
 
 STRING 5378
-// Abilities: A066 (!Armor), EditorSuffix (Editor Suffix)
+// Units: H2W0 (Warcrafter), EditorSuffix (Name - Editor Suffix)
 {
 2
 }
 
 STRING 5379
-// Buffs/Effects: B01O (SET WARLORD), EditorSuffix (Editor Suffix)
+// Units: U004 (Ghost Hunter), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
 
 STRING 5380
-// Abilities: A069 (!Mp/s), EditorSuffix (Editor Suffix)
+// Units: H02L (Damned), EditorSuffix (Name - Editor Suffix)
 {
 2
 }
 
 STRING 5381
-// Buffs/Effects: B01S (SET HUNTRESS), EditorSuffix (Editor Suffix)
+// Units: H01D (Crusader), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -10479,7 +10065,7 @@ STRING 5383
 }
 
 STRING 5384
-// Units: h01O (Mentor of the |cffffcc00Wrath|r), Name (Name)
+// Units: h2MA (Mentor of the |cffffcc00Wrath|r), Name (Name)
 {
 Mentor of the |cffffcc00Wrath|r
 }
@@ -10791,13 +10377,13 @@ STRING 5443
 }
 
 STRING 5444
-// Buffs/Effects: B01K (SET BANDIT), EditorSuffix (Editor Suffix)
+// Abilities: A02L (!HP/s), EditorSuffix (Editor Suffix)
 {
 2
 }
 
 STRING 5445
-// Buffs/Effects: B01V (SET FROSTBOUND), EditorSuffix (Editor Suffix)
+// Units: H02K (Archorn), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -11618,7 +11204,7 @@ Heals a friendly target by |cffffcc001 x INT + 50 |rHP.|n|cff77bbffCooldown|r: 8
 }
 
 STRING 5699
-// Abilities: A04U (23), Researchhotkey (Hotkey - Learn)
+// Abilities: A2S3 (Frost Nova), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -11697,7 +11283,7 @@ STRING 5725
 }
 
 STRING 5727
-// Abilities: A04M (22 2), Hotkey (Hotkey - Normal)
+// Abilities: A2S2 (Elemental Burst), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -13573,7 +13159,7 @@ Hero strikes |cffffcc001.8 x STAT spell|r damage to an enemy.|n|cff77bbffCooldow
 }
 
 STRING 6047
-// Abilities: A04N (22 1), Hotkey (Hotkey - Normal)
+// Abilities: A2P1 (Sanctuary), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -13621,15 +13207,9 @@ Stunning Strike [|cffffcc00Level 5|r] (|cffffcc00Q|r)
 }
 
 STRING 6055
-// Units: Harf (Crusader), Name (Name)
+// Units: H01D (Crusader), Name (Name)
 {
 Crusader
-}
-
-STRING 6056
-// Units: Harf (Crusader), Propernames (Proper Names)
-{
-|cffffcc00Crusader|r
 }
 
 STRING 6057
@@ -13645,15 +13225,9 @@ STRING 6058
 }
 
 STRING 6059
-// Units: Ewrd (Vengeance), Name (Name)
+// Units: E001 (Vengeance), Name (Name)
 {
 Vengeance
-}
-
-STRING 6060
-// Units: Ewrd (Vengeance), Propernames (Proper Names)
-{
-|cffffcc00Vengeance|r
 }
 
 STRING 6061
@@ -13705,13 +13279,13 @@ STRING 6068
 }
 
 STRING 6069
-// Units: H00X (Soul Warden), Name (Name)
+// Units: H00D (Soul Warden), Name (Name)
 {
 Soul Warden
 }
 
 STRING 6070
-// Units: H00X (Soul Warden), Propernames (Proper Names)
+// Units: H00D (Soul Warden), Propernames (Proper Names)
 {
 |cffffcc00Soul Warden|r
 }
@@ -13783,7 +13357,7 @@ STRING 6081
 }
 
 STRING 6082
-// Units: H023 (Damned), Propernames (Proper Names)
+// Units: H02L (Damned), Propernames (Proper Names)
 {
 |cffffcc00Damned|r
 }
@@ -13960,12 +13534,6 @@ STRING 6111
 // Units: h2M9 (Mentor of the |cffffcc00Seers|r), Name (Name)
 {
 Mentor of the |cffffcc00Seers|r
-}
-
-STRING 6112
-// Units: h2MA (Mentor of the |cffffcc00Soul Wardens|r), Name (Name)
-{
-Mentor of the |cffffcc00Soul Wardens|r
 }
 
 STRING 6113
@@ -14797,49 +14365,49 @@ STRING 6250
 }
 
 STRING 6251
-// Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (40th level)), Tip (Tooltip - Basic)
+// Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (45th level)), Tip (Tooltip - Basic)
 {
 Tier-2 |cff40a0ffSpellbook I|r (45th level)
 }
 
 STRING 6252
-// Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (40th level)), Name (Name)
+// Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (45th level)), Name (Name)
 {
 Tier-2 |cff40a0ffSpellbook I|r (45th level)
 }
 
 STRING 6253
-// Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (40th level)), Description (Description)
+// Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (45th level)), Description (Description)
 {
 Use and select a |cffffcc00Level 1|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
 }
 
 STRING 6254
-// Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (40th level)), Ubertip (Tooltip - Extended)
+// Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (45th level)), Ubertip (Tooltip - Extended)
 {
 Use and select a |cffffcc00Level 1|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
 }
 
 STRING 6255
-// Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (45th level)), Tip (Tooltip - Basic)
+// Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (50th level)), Tip (Tooltip - Basic)
 {
 Tier-2 |cff40a0ffSpellbook II|r (50th level)
 }
 
 STRING 6256
-// Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (45th level)), Name (Name)
+// Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (50th level)), Name (Name)
 {
 Tier-2 |cff40a0ffSpellbook II|r (50th level)
 }
 
 STRING 6257
-// Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (45th level)), Description (Description)
+// Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (50th level)), Description (Description)
 {
 Use and select a |cffffcc00Level 2|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
 }
 
 STRING 6258
-// Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (45th level)), Ubertip (Tooltip - Extended)
+// Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (50th level)), Ubertip (Tooltip - Extended)
 {
 Use and select a |cffffcc00Level 2|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
 }
@@ -17431,7 +16999,7 @@ STRING 6689
 }
 
 STRING 6690
-// Abilities: A065 (!HP/s), EditorSuffix (Editor Suffix)
+// Abilities: A06I (!Armor), EditorSuffix (Editor Suffix)
 {
 4
 }
@@ -17572,12 +17140,6 @@ STRING 6713
 // Abilities: A06I (!Armor), Name (Name)
 {
 !Armor
-}
-
-STRING 6714
-// Abilities: A06I (!Armor), EditorSuffix (Editor Suffix)
-{
-4
 }
 
 STRING 6715
@@ -18061,7 +17623,7 @@ Trample
 }
 
 STRING 6795
-// Abilities: A2R2 (Trample), Hotkey (Hotkey - Normal)
+// Abilities: A2P2 (Wellspring), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -18271,7 +17833,7 @@ Elemental Burst
 }
 
 STRING 6830
-// Abilities: A2S2 (Elemental Burst), Hotkey (Hotkey - Normal)
+// Abilities: A2F2 (Wrath Stance), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -18343,7 +17905,7 @@ Frost Nova
 }
 
 STRING 6842
-// Abilities: A2S3 (Frost Nova), Hotkey (Hotkey - Normal)
+// Abilities: A2D3 (Shield Charge), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -18487,7 +18049,7 @@ Sanctuary
 }
 
 STRING 6866
-// Abilities: A2P1 (Sanctuary), Hotkey (Hotkey - Normal)
+// Abilities: A2L1 (Holy Shock), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -18559,7 +18121,7 @@ Wellspring
 }
 
 STRING 6878
-// Abilities: A2P2 (Wellspring), Hotkey (Hotkey - Normal)
+// Abilities: A2F3 (Blood Pact), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -18631,69 +18193,9 @@ Resurrection
 }
 
 STRING 6890
-// Abilities: A2P3 (Resurrection), Hotkey (Hotkey - Normal)
+// Abilities: A2W3 (Spirit Link), Hotkey (Hotkey - Normal)
 {
 R
-}
-
-STRING 6891
-// Abilities: A2P3 (Resurrection), Tip (Tooltip - Normal)
-{
-Resurrection [|cffffcc00Level 1 of 5|r] (|cffffcc00R|r)
-}
-
-STRING 6892
-// Abilities: A2P3 (Resurrection), Tip (Tooltip - Normal)
-{
-Resurrection [|cffffcc00Level 2 of 5|r] (|cffffcc00R|r)
-}
-
-STRING 6893
-// Abilities: A2P3 (Resurrection), Tip (Tooltip - Normal)
-{
-Resurrection [|cffffcc00Level 3 of 5|r] (|cffffcc00R|r)
-}
-
-STRING 6894
-// Abilities: A2P3 (Resurrection), Tip (Tooltip - Normal)
-{
-Resurrection [|cffffcc00Level 4 of 5|r] (|cffffcc00R|r)
-}
-
-STRING 6895
-// Abilities: A2P3 (Resurrection), Tip (Tooltip - Normal)
-{
-Resurrection [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)
-}
-
-STRING 6896
-// Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
-{
-Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0030%|r HP and mana.|n|cFF77BBFFCooldown|r: 150 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 6897
-// Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
-{
-Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0040%|r HP and mana.|n|cFF77BBFFCooldown|r: 120 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 6898
-// Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
-{
-Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0050%|r HP and mana.|n|cFF77BBFFCooldown|r: 105 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 6899
-// Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
-{
-Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0060%|r HP and mana.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 6900
-// Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
-{
-Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0070%|r HP and mana.|n|cFF77BBFFCooldown|r: 75 sec.
 }
 
 STRING 6901
@@ -18769,135 +18271,15 @@ Hero gains |cffffcc008 + 0.05 x STR|r armor and |cffffcc00+14%|r max HP.|n|cFF77
 }
 
 STRING 6913
-// Abilities: A2D2 (Shield Wall), Name (Name)
+// Abilities: A2D6 (Shield Wall), Name (Name)
 {
 Shield Wall
 }
 
 STRING 6914
-// Abilities: A2D2 (Shield Wall), Hotkey (Hotkey - Normal)
+// Abilities: A2O1 (Soul Siphon), Hotkey (Hotkey - Normal)
 {
 W
-}
-
-STRING 6915
-// Abilities: A2D2 (Shield Wall), Tip (Tooltip - Normal)
-{
-Shield Wall [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 6916
-// Abilities: A2D2 (Shield Wall), Tip (Tooltip - Normal)
-{
-Shield Wall [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 6917
-// Abilities: A2D2 (Shield Wall), Tip (Tooltip - Normal)
-{
-Shield Wall [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 6918
-// Abilities: A2D2 (Shield Wall), Tip (Tooltip - Normal)
-{
-Shield Wall [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 6919
-// Abilities: A2D2 (Shield Wall), Tip (Tooltip - Normal)
-{
-Shield Wall [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 6920
-// Abilities: A2D2 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
-{
-Stance: the Defender takes |cffffcc0020%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0015%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 6921
-// Abilities: A2D2 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
-{
-Stance: the Defender takes |cffffcc0025%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0020%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 6922
-// Abilities: A2D2 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
-{
-Stance: the Defender takes |cffffcc0030%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0025%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 6923
-// Abilities: A2D2 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
-{
-Stance: the Defender takes |cffffcc0035%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0030%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 3 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 6924
-// Abilities: A2D2 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
-{
-Stance: the Defender takes |cffffcc0040%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0035%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 3 sec.
-}
-
-STRING 6925
-// Abilities: A2D2 (Shield Wall), Untip (Tooltip - Turn Off)
-{
-Leave Shield Wall [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 6926
-// Abilities: A2D2 (Shield Wall), Untip (Tooltip - Turn Off)
-{
-Leave Shield Wall [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 6927
-// Abilities: A2D2 (Shield Wall), Untip (Tooltip - Turn Off)
-{
-Leave Shield Wall [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 6928
-// Abilities: A2D2 (Shield Wall), Untip (Tooltip - Turn Off)
-{
-Leave Shield Wall [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 6929
-// Abilities: A2D2 (Shield Wall), Untip (Tooltip - Turn Off)
-{
-Leave Shield Wall [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 6930
-// Abilities: A2D2 (Shield Wall), Unubertip (Tooltip - Turn Off - Extended)
-{
-Leave the Shield Wall stance.
-}
-
-STRING 6931
-// Abilities: A2D2 (Shield Wall), Unubertip (Tooltip - Turn Off - Extended)
-{
-Leave the Shield Wall stance.
-}
-
-STRING 6932
-// Abilities: A2D2 (Shield Wall), Unubertip (Tooltip - Turn Off - Extended)
-{
-Leave the Shield Wall stance.
-}
-
-STRING 6933
-// Abilities: A2D2 (Shield Wall), Unubertip (Tooltip - Turn Off - Extended)
-{
-Leave the Shield Wall stance.
-}
-
-STRING 6934
-// Abilities: A2D2 (Shield Wall), Unubertip (Tooltip - Turn Off - Extended)
-{
-Leave the Shield Wall stance.
 }
 
 STRING 6935
@@ -18907,7 +18289,7 @@ Shield Charge
 }
 
 STRING 6936
-// Abilities: A2D3 (Shield Charge), Hotkey (Hotkey - Normal)
+// Abilities: A2L2 (Seal), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -19699,7 +19081,7 @@ Wrath Stance
 }
 
 STRING 7068
-// Abilities: A2F2 (Wrath Stance), Hotkey (Hotkey - Normal)
+// Abilities: A2W1 (War Banner), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -19734,36 +19116,6 @@ STRING 7073
 Wrath Stance [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
-STRING 7074
-// Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
-{
-Wrath (on): attacks deal |cffffcc00+15%|r damage.|nWard (off): the Fallen takes |cffffcc0012%|r less damage.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7075
-// Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
-{
-Wrath (on): attacks deal |cffffcc00+18%|r damage.|nWard (off): the Fallen takes |cffffcc0015%|r less damage.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7076
-// Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
-{
-Wrath (on): attacks deal |cffffcc00+21%|r damage.|nWard (off): the Fallen takes |cffffcc0018%|r less damage.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7077
-// Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
-{
-Wrath (on): attacks deal |cffffcc00+24%|r damage.|nWard (off): the Fallen takes |cffffcc0021%|r less damage.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7078
-// Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
-{
-Wrath (on): attacks deal |cffffcc00+27%|r damage.|nWard (off): the Fallen takes |cffffcc0024%|r less damage.|n|cFF77BBFFCooldown|r: 2 sec.
-}
-
 STRING 7079
 // Abilities: A2F2 (Wrath Stance), Untip (Tooltip - Turn Off)
 {
@@ -19794,36 +19146,6 @@ STRING 7083
 Leave Wrath [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
-STRING 7084
-// Abilities: A2F2 (Wrath Stance), Unubertip (Tooltip - Turn Off - Extended)
-{
-Return to Ward: less damage taken, Dark Strike heals twice as much.
-}
-
-STRING 7085
-// Abilities: A2F2 (Wrath Stance), Unubertip (Tooltip - Turn Off - Extended)
-{
-Return to Ward: less damage taken, Dark Strike heals twice as much.
-}
-
-STRING 7086
-// Abilities: A2F2 (Wrath Stance), Unubertip (Tooltip - Turn Off - Extended)
-{
-Return to Ward: less damage taken, Dark Strike heals twice as much.
-}
-
-STRING 7087
-// Abilities: A2F2 (Wrath Stance), Unubertip (Tooltip - Turn Off - Extended)
-{
-Return to Ward: less damage taken, Dark Strike heals twice as much.
-}
-
-STRING 7088
-// Abilities: A2F2 (Wrath Stance), Unubertip (Tooltip - Turn Off - Extended)
-{
-Return to Ward: less damage taken, Dark Strike heals twice as much.
-}
-
 STRING 7089
 // Abilities: A2F3 (Blood Pact), Name (Name)
 {
@@ -19831,7 +19153,7 @@ Blood Pact
 }
 
 STRING 7090
-// Abilities: A2F3 (Blood Pact), Hotkey (Hotkey - Normal)
+// Abilities: A2O2 (Hex of Decay), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -19932,36 +19254,6 @@ STRING 7106
 Soul Harvest [|cffffcc00Level 5 of 5|r]
 }
 
-STRING 7107
-// Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
-{
-An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc003|r, fade after |cffffcc0020 sec.|r). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7108
-// Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
-{
-An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc004|r, fade after |cffffcc0020 sec.|r). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7109
-// Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
-{
-An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc005|r, fade after |cffffcc0020 sec.|r). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7110
-// Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
-{
-An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc006|r, fade after |cffffcc0020 sec.|r). Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7111
-// Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
-{
-An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc007|r, fade after |cffffcc0020 sec.|r). Dark Strike spends them.|n|cFF77BBFFPassive ability|r
-}
-
 STRING 7112
 // Abilities: A2L1 (Holy Shock), Name (Name)
 {
@@ -19969,7 +19261,7 @@ Holy Shock
 }
 
 STRING 7113
-// Abilities: A2L1 (Holy Shock), Hotkey (Hotkey - Normal)
+// Abilities: A2E2 (Earthsplitter), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -20041,7 +19333,7 @@ Seal
 }
 
 STRING 7125
-// Abilities: A2L2 (Seal), Hotkey (Hotkey - Normal)
+// Abilities: A2W2 (Thunder Cloud), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -20185,7 +19477,7 @@ Soul Siphon
 }
 
 STRING 7149
-// Abilities: A2O1 (Soul Siphon), Hotkey (Hotkey - Normal)
+// Abilities: A2U1 (Spirit Leap), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -20257,7 +19549,7 @@ STRING 7160
 }
 
 STRING 7161
-// Abilities: A2O2 (Hex of Decay), Hotkey (Hotkey - Normal)
+// Abilities: A2E3 (Storm Shield), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -20401,7 +19693,7 @@ War Banner
 }
 
 STRING 7185
-// Abilities: A2W1 (War Banner), Hotkey (Hotkey - Normal)
+// Abilities: A2N1 (Piercing Shot), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -20479,7 +19771,7 @@ Thunder Cloud
 }
 
 STRING 7198
-// Abilities: A2W2 (Thunder Cloud), Hotkey (Hotkey - Normal)
+// Abilities: A2U2 (Maul), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -20557,7 +19849,7 @@ Spirit Link
 }
 
 STRING 7211
-// Abilities: A2W3 (Spirit Link), Hotkey (Hotkey - Normal)
+// Abilities: A2E4 (Storm Totem), Hotkey (Hotkey - Normal)
 {
 R
 }
@@ -20701,7 +19993,7 @@ Earthsplitter
 }
 
 STRING 7235
-// Abilities: A2E2 (Earthsplitter), Hotkey (Hotkey - Normal)
+// Abilities: A2M1 (Doom Brand), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -20773,7 +20065,7 @@ Storm Shield
 }
 
 STRING 7247
-// Abilities: A2E3 (Storm Shield), Hotkey (Hotkey - Normal)
+// Abilities: A2K3 (Thornbind), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -20845,7 +20137,7 @@ Storm Totem
 }
 
 STRING 7259
-// Abilities: A2E4 (Storm Totem), Hotkey (Hotkey - Normal)
+// Abilities: A2U3 (Spirit Form), Hotkey (Hotkey - Normal)
 {
 R
 }
@@ -20917,7 +20209,7 @@ Spirit Leap
 }
 
 STRING 7271
-// Abilities: A2U1 (Spirit Leap), Hotkey (Hotkey - Normal)
+// Abilities: A2D5 (Shield Slam), Hotkey (Hotkey - Normal)
 {
 W
 }
@@ -20952,36 +20244,6 @@ STRING 7276
 Spirit Leap [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
 }
 
-STRING 7277
-// Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
-{
-Leaps to a point: enemies within 200 take |cffffcc00130 + 1.1 x STR|r damage and are Spirit Bound for |cffffcc006 sec.|r: they deal |cffffcc0020%|r less damage to others.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7278
-// Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
-{
-Leaps to a point: enemies within 200 take |cffffcc00145 + 1.15 x STR|r damage and are Spirit Bound for |cffffcc006 sec.|r: they deal |cffffcc0025%|r less damage to others.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7279
-// Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
-{
-Leaps to a point: enemies within 200 take |cffffcc00160 + 1.2 x STR|r damage and are Spirit Bound for |cffffcc006 sec.|r: they deal |cffffcc0030%|r less damage to others.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7280
-// Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
-{
-Leaps to a point: enemies within 200 take |cffffcc00175 + 1.25 x STR|r damage and are Spirit Bound for |cffffcc006 sec.|r: they deal |cffffcc0035%|r less damage to others.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7281
-// Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
-{
-Leaps to a point: enemies within 200 take |cffffcc00190 + 1.3 x STR|r damage and are Spirit Bound for |cffffcc006 sec.|r: they deal |cffffcc0040%|r less damage to others.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.
-}
-
 STRING 7282
 // Abilities: A2U2 (Maul), Name (Name)
 {
@@ -20989,7 +20251,7 @@ Maul
 }
 
 STRING 7283
-// Abilities: A2U2 (Maul), Hotkey (Hotkey - Normal)
+// Abilities: A2N2 (Fall Back), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -21024,36 +20286,6 @@ STRING 7288
 Maul [|cffffcc00Level 5 of 5|r] (|cffffcc00E|r)
 }
 
-STRING 7289
-// Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
-{
-Deals |cffffcc00130 + 1.05 x STR|r damage to an enemy. In Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7290
-// Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
-{
-Deals |cffffcc00145 + 1.1 x STR|r damage to an enemy. In Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7291
-// Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
-{
-Deals |cffffcc00160 + 1.15 x STR|r damage to an enemy. In Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7292
-// Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
-{
-Deals |cffffcc00175 + 1.2 x STR|r damage to an enemy. In Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7293
-// Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
-{
-Deals |cffffcc00190 + 1.25 x STR|r damage to an enemy. In Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.
-}
-
 STRING 7294
 // Abilities: A2U3 (Spirit Form), Name (Name)
 {
@@ -21061,7 +20293,7 @@ Spirit Form
 }
 
 STRING 7295
-// Abilities: A2U3 (Spirit Form), Hotkey (Hotkey - Normal)
+// Abilities: A2K4 (Barkskin), Hotkey (Hotkey - Normal)
 {
 R
 }
@@ -21094,36 +20326,6 @@ STRING 7300
 // Abilities: A2U3 (Spirit Form), Tip (Tooltip - Normal)
 {
 Spirit Form [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)
-}
-
-STRING 7301
-// Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
-{
-For |cffffcc0015 sec.|r the Soul Warden takes |cffffcc0020%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7302
-// Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
-{
-For |cffffcc0015 sec.|r the Soul Warden takes |cffffcc0025%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7303
-// Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
-{
-For |cffffcc0015 sec.|r the Soul Warden takes |cffffcc0030%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7304
-// Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
-{
-For |cffffcc0015 sec.|r the Soul Warden takes |cffffcc0035%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7305
-// Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
-{
-For |cffffcc0015 sec.|r the Soul Warden takes |cffffcc0040%|r less damage and Druid Armour blocks with a |cffffcc0040%|r chance.|n|cFF77BBFFCooldown|r: 45 sec.
 }
 
 STRING 7306
@@ -21205,69 +20407,9 @@ Grove Guardian
 }
 
 STRING 7319
-// Abilities: A2K2 (Grove Guardian), Hotkey (Hotkey - Normal)
+// Abilities: A2K5 (Insect Swarm), Hotkey (Hotkey - Normal)
 {
 W
-}
-
-STRING 7320
-// Abilities: A2K2 (Grove Guardian), Tip (Tooltip - Normal)
-{
-Grove Guardian [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 7321
-// Abilities: A2K2 (Grove Guardian), Tip (Tooltip - Normal)
-{
-Grove Guardian [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 7322
-// Abilities: A2K2 (Grove Guardian), Tip (Tooltip - Normal)
-{
-Grove Guardian [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 7323
-// Abilities: A2K2 (Grove Guardian), Tip (Tooltip - Normal)
-{
-Grove Guardian [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 7324
-// Abilities: A2K2 (Grove Guardian), Tip (Tooltip - Normal)
-{
-Grove Guardian [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
-}
-
-STRING 7325
-// Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
-{
-Summons a treant for |cffffcc0025 sec.|r (|cffffcc00400 + 6 x INT|r HP, attack |cffffcc0020 + 0.25 x INT|r). Allies within 400 of it heal |cffffcc006 + 0.06 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7326
-// Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
-{
-Summons a treant for |cffffcc0030 sec.|r (|cffffcc00450 + 6 x INT|r HP, attack |cffffcc0022 + 0.25 x INT|r). Allies within 400 of it heal |cffffcc007 + 0.07 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7327
-// Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
-{
-Summons a treant for |cffffcc0035 sec.|r (|cffffcc00500 + 6 x INT|r HP, attack |cffffcc0024 + 0.25 x INT|r). Allies within 400 of it heal |cffffcc008 + 0.08 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7328
-// Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
-{
-Summons a treant for |cffffcc0040 sec.|r (|cffffcc00550 + 6 x INT|r HP, attack |cffffcc0026 + 0.25 x INT|r). Allies within 400 of it heal |cffffcc009 + 0.09 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
-}
-
-STRING 7329
-// Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
-{
-Summons a treant for |cffffcc0045 sec.|r (|cffffcc00600 + 6 x INT|r HP, attack |cffffcc0028 + 0.25 x INT|r). Allies within 400 of it heal |cffffcc0010 + 0.1 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 45 sec.
 }
 
 STRING 7330
@@ -21277,7 +20419,7 @@ Thornbind
 }
 
 STRING 7331
-// Abilities: A2K3 (Thornbind), Hotkey (Hotkey - Normal)
+// Abilities: A2M2 (Drain Spirit), Hotkey (Hotkey - Normal)
 {
 E
 }
@@ -21349,7 +20491,7 @@ Barkskin
 }
 
 STRING 7343
-// Abilities: A2K4 (Barkskin), Hotkey (Hotkey - Normal)
+// Abilities: A2H4 (Rallying Verse), Hotkey (Hotkey - Normal)
 {
 R
 }
@@ -21631,7 +20773,7 @@ Rallying Verse
 }
 
 STRING 7390
-// Abilities: A2H4 (Rallying Verse), Hotkey (Hotkey - Normal)
+// Abilities: A2N3 (Hawk Companion), Hotkey (Hotkey - Normal)
 {
 R
 }
@@ -21702,12 +20844,6 @@ STRING 7401
 Piercing Shot
 }
 
-STRING 7402
-// Abilities: A2N1 (Piercing Shot), Hotkey (Hotkey - Normal)
-{
-W
-}
-
 STRING 7403
 // Abilities: A2N1 (Piercing Shot), Tip (Tooltip - Normal)
 {
@@ -21772,12 +20908,6 @@ STRING 7413
 // Abilities: A2N2 (Fall Back), Name (Name)
 {
 Fall Back
-}
-
-STRING 7414
-// Abilities: A2N2 (Fall Back), Hotkey (Hotkey - Normal)
-{
-E
 }
 
 STRING 7415
@@ -21847,7 +20977,7 @@ Hawk Companion
 }
 
 STRING 7426
-// Abilities: A2N3 (Hawk Companion), Hotkey (Hotkey - Normal)
+// Abilities: A2M3 (Wail of the Damned), Hotkey (Hotkey - Normal)
 {
 R
 }
@@ -21924,12 +21054,6 @@ STRING 7438
 Doom Brand
 }
 
-STRING 7439
-// Abilities: A2M1 (Doom Brand), Hotkey (Hotkey - Normal)
-{
-W
-}
-
 STRING 7440
 // Abilities: A2M1 (Doom Brand), Tip (Tooltip - Normal)
 {
@@ -21994,12 +21118,6 @@ STRING 7450
 // Abilities: A2M2 (Drain Spirit), Name (Name)
 {
 Drain Spirit
-}
-
-STRING 7451
-// Abilities: A2M2 (Drain Spirit), Hotkey (Hotkey - Normal)
-{
-E
 }
 
 STRING 7452
@@ -22069,7 +21187,7 @@ Wail of the Damned
 }
 
 STRING 7463
-// Abilities: A2M3 (Wail of the Damned), Hotkey (Hotkey - Normal)
+// Abilities: A2P4 (Holy Nova), Hotkey (Hotkey - Normal)
 {
 R
 }
@@ -22141,25 +21259,25 @@ Fury
 }
 
 STRING 7475
-// Buffs/Effects: B01M (SET SAGE), EditorSuffix (Editor Suffix)
+// Abilities: A066 (!Armor), EditorSuffix (Editor Suffix)
 {
 2
 }
 
 STRING 7476
-// Buffs/Effects: B01P (SET WARLORD), EditorSuffix (Editor Suffix)
+// Abilities: A069 (!Mp/s), EditorSuffix (Editor Suffix)
 {
 2
 }
 
 STRING 7477
-// Buffs/Effects: B01Q (SET HUNTRESS), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B01T (SET FROSTBOUND), EditorSuffix (Editor Suffix)
 {
 1
 }
 
 STRING 7478
-// Buffs/Effects: B01R (SET HUNTRESS), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B01K (SET BANDIT), EditorSuffix (Editor Suffix)
 {
 2
 }
@@ -22183,7 +21301,7 @@ SET FROSTBOUND
 }
 
 STRING 7482
-// Buffs/Effects: B01T (SET FROSTBOUND), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B01W (SET ASKARA), EditorSuffix (Editor Suffix)
 {
 1
 }
@@ -22207,7 +21325,7 @@ SET FROSTBOUND
 }
 
 STRING 7486
-// Buffs/Effects: B01U (SET FROSTBOUND), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B01M (SET SAGE), EditorSuffix (Editor Suffix)
 {
 2
 }
@@ -22249,7 +21367,7 @@ SET ASKARA
 }
 
 STRING 7493
-// Buffs/Effects: B01W (SET ASKARA), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B01Z (SET PACKLEADER), EditorSuffix (Editor Suffix)
 {
 1
 }
@@ -22273,7 +21391,7 @@ SET ASKARA
 }
 
 STRING 7497
-// Buffs/Effects: B01X (SET ASKARA), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B01P (SET WARLORD), EditorSuffix (Editor Suffix)
 {
 2
 }
@@ -22297,7 +21415,7 @@ SET ASKARA
 }
 
 STRING 7501
-// Buffs/Effects: B01Y (SET ASKARA), EditorSuffix (Editor Suffix)
+// Units: E001 (Vengeance), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -22321,7 +21439,7 @@ SET PACKLEADER
 }
 
 STRING 7505
-// Buffs/Effects: B01Z (SET PACKLEADER), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B5I0 (SET GRAVEWATCH), EditorSuffix (Editor Suffix)
 {
 1
 }
@@ -22345,7 +21463,7 @@ SET PACKLEADER
 }
 
 STRING 7509
-// Buffs/Effects: B020 (SET PACKLEADER), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B01R (SET HUNTRESS), EditorSuffix (Editor Suffix)
 {
 2
 }
@@ -22369,7 +21487,7 @@ SET PACKLEADER
 }
 
 STRING 7513
-// Buffs/Effects: B021 (SET PACKLEADER), EditorSuffix (Editor Suffix)
+// Units: U005 (Dreadhunt), EditorSuffix (Name - Editor Suffix)
 {
 3
 }
@@ -22393,19 +21511,19 @@ Regenerates mana; the next spell gives its mana cost back.
 }
 
 STRING 7517
-// Buffs/Effects: B2D1 (Shield Wall), EditorName (Name (Editor Only))
+// Buffs/Effects: B2D2 (Shield Wall), EditorName (Name (Editor Only))
 {
 Shield Wall
 }
 
 STRING 7518
-// Buffs/Effects: B2D1 (Shield Wall), Bufftip (Tooltip)
+// Buffs/Effects: B2D2 (Shield Wall), Bufftip (Tooltip)
 {
 Shield Wall
 }
 
 STRING 7519
-// Buffs/Effects: B2D1 (Shield Wall), Buffubertip (Tooltip - Extended)
+// Buffs/Effects: B2D2 (Shield Wall), Buffubertip (Tooltip - Extended)
 {
 Takes less damage and shields nearby allied heroes; deals less attack damage.
 }
@@ -22429,7 +21547,7 @@ SET GRAVEWATCH
 }
 
 STRING 7523
-// Buffs/Effects: B5I0 (SET GRAVEWATCH), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B5I3 (SET MOURNING), EditorSuffix (Editor Suffix)
 {
 1
 }
@@ -22453,7 +21571,7 @@ SET GRAVEWATCH
 }
 
 STRING 7527
-// Buffs/Effects: B5I1 (SET GRAVEWATCH), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B01U (SET FROSTBOUND), EditorSuffix (Editor Suffix)
 {
 2
 }
@@ -22477,7 +21595,7 @@ SET GRAVEWATCH
 }
 
 STRING 7531
-// Buffs/Effects: B5I2 (SET GRAVEWATCH), EditorSuffix (Editor Suffix)
+// Abilities: A05L (!HP/s), EditorSuffix (Editor Suffix)
 {
 3
 }
@@ -22501,7 +21619,7 @@ SET MOURNING
 }
 
 STRING 7535
-// Buffs/Effects: B5I3 (SET MOURNING), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B5I6 (SET GHOULHIDE), EditorSuffix (Editor Suffix)
 {
 1
 }
@@ -22525,7 +21643,7 @@ SET MOURNING
 }
 
 STRING 7539
-// Buffs/Effects: B5I4 (SET MOURNING), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B01X (SET ASKARA), EditorSuffix (Editor Suffix)
 {
 2
 }
@@ -22549,7 +21667,7 @@ SET MOURNING
 }
 
 STRING 7543
-// Buffs/Effects: B5I5 (SET MOURNING), EditorSuffix (Editor Suffix)
+// Abilities: A048 (13), Ubertip (Tooltip - Normal - Extended)
 {
 3
 }
@@ -22572,12 +21690,6 @@ STRING 7546
 SET GHOULHIDE
 }
 
-STRING 7547
-// Buffs/Effects: B5I6 (SET GHOULHIDE), EditorSuffix (Editor Suffix)
-{
-1
-}
-
 STRING 7548
 // Buffs/Effects: B5I7 (SET GHOULHIDE), Bufftip (Tooltip)
 {
@@ -22597,7 +21709,7 @@ SET GHOULHIDE
 }
 
 STRING 7551
-// Buffs/Effects: B5I7 (SET GHOULHIDE), EditorSuffix (Editor Suffix)
+// Buffs/Effects: B020 (SET PACKLEADER), EditorSuffix (Editor Suffix)
 {
 2
 }
@@ -22621,19 +21733,19 @@ SET GHOULHIDE
 }
 
 STRING 7555
-// Buffs/Effects: B5I8 (SET GHOULHIDE), EditorSuffix (Editor Suffix)
+// Abilities: A00Z (!Armor), EditorSuffix (Editor Suffix)
 {
 3
 }
 
 STRING 7556
-// Buffs/Effects: B2F1 (Wrath), EditorName (Name (Editor Only))
+// Units: H00X (Wrath), Name (Name)
 {
 Wrath
 }
 
 STRING 7557
-// Buffs/Effects: B2F1 (Wrath), Bufftip (Tooltip)
+// Buffs/Effects: B2F1 (Wrath), EditorName (Name (Editor Only))
 {
 Wrath
 }
@@ -22804,5 +21916,1583 @@ STRING 7585
 // Buffs/Effects: B2H2 (War Song crescendo), Buffubertip (Tooltip - Extended)
 {
 Moves and attacks even faster.
+}
+
+STRING 7586
+// Units: H001 (Man), EditorSuffix (Name - Editor Suffix)
+{
+0
+}
+
+STRING 7587
+// Units: H002 (Elf), EditorSuffix (Name - Editor Suffix)
+{
+0
+}
+
+STRING 7588
+// Units: H004 (Orc), EditorSuffix (Name - Editor Suffix)
+{
+0
+}
+
+STRING 7589
+// Units: H00K (Elfie), EditorSuffix (Name - Editor Suffix)
+{
+0
+}
+
+STRING 7590
+// Units: H00X (Wrath), Propernames (Proper Names)
+{
+|cffffcc00Wrath|r
+}
+
+STRING 7591
+// Units: h01O (Mentor of the |cffffcc00Warden|r), Name (Name)
+{
+Mentor of the |cffffcc00Warden|r
+}
+
+STRING 7592
+// Units: H023 (Doomed), Name (Name)
+{
+Doomed
+}
+
+STRING 7593
+// Units: H023 (Doomed), Propernames (Proper Names)
+{
+|cffffcc00Doomed|r
+}
+
+STRING 7594
+// Units: n6U1 (Spirit Bear), Name (Name)
+{
+Spirit Bear
+}
+
+STRING 7595
+// Units: n6U2 (Spirit Wolf), Name (Name)
+{
+Spirit Wolf
+}
+
+STRING 7596
+// Units: n8E1 (Maelstrom), Name (Name)
+{
+Maelstrom
+}
+
+STRING 7597
+// Units: H01D (Crusader), Propernames (Proper Names)
+{
+|cffffcc00Crusader|r
+}
+
+STRING 7598
+// Units: H02K (Archorn), Name (Name)
+{
+Archorn
+}
+
+STRING 7599
+// Units: H02K (Archorn), Propernames (Proper Names)
+{
+|cffffcc00Archorn|r
+}
+
+STRING 7600
+// Units: E001 (Vengeance), Propernames (Proper Names)
+{
+|cffffcc00Vengeance|r
+}
+
+STRING 7601
+// Units: U005 (Dreadhunt), Name (Name)
+{
+Dreadhunt
+}
+
+STRING 7602
+// Units: U005 (Dreadhunt), Propernames (Proper Names)
+{
+|cffffcc00Dreadhunt|r
+}
+
+STRING 7603
+// Items: I2B3 (Tier-2 |cff40a0ffSpellbook III|r (55th level)), Tip (Tooltip - Basic)
+{
+Tier-2 |cff40a0ffSpellbook III|r (55th level)
+}
+
+STRING 7604
+// Items: I2B3 (Tier-2 |cff40a0ffSpellbook III|r (55th level)), Name (Name)
+{
+Tier-2 |cff40a0ffSpellbook III|r (55th level)
+}
+
+STRING 7605
+// Items: I2B3 (Tier-2 |cff40a0ffSpellbook III|r (55th level)), Description (Description)
+{
+Use and select a |cffffcc00Level 3|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+}
+
+STRING 7606
+// Items: I2B3 (Tier-2 |cff40a0ffSpellbook III|r (55th level)), Ubertip (Tooltip - Extended)
+{
+Use and select a |cffffcc00Level 3|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+}
+
+STRING 7607
+// Items: I2B4 (Tier-2 |cff40a0ffSpellbook IV|r (60th level)), Tip (Tooltip - Basic)
+{
+Tier-2 |cff40a0ffSpellbook IV|r (60th level)
+}
+
+STRING 7608
+// Items: I2B4 (Tier-2 |cff40a0ffSpellbook IV|r (60th level)), Name (Name)
+{
+Tier-2 |cff40a0ffSpellbook IV|r (60th level)
+}
+
+STRING 7609
+// Items: I2B4 (Tier-2 |cff40a0ffSpellbook IV|r (60th level)), Description (Description)
+{
+Use and select a |cffffcc00Level 4|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+}
+
+STRING 7610
+// Items: I2B4 (Tier-2 |cff40a0ffSpellbook IV|r (60th level)), Ubertip (Tooltip - Extended)
+{
+Use and select a |cffffcc00Level 4|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+}
+
+STRING 7611
+// Items: I2U1 (|cffff8000Ultimate Tome|r), Tip (Tooltip - Basic)
+{
+|cffff8000Ultimate Tome|r
+}
+
+STRING 7612
+// Items: I2U1 (|cffff8000Ultimate Tome|r), Name (Name)
+{
+|cffff8000Ultimate Tome|r
+}
+
+STRING 7613
+// Items: I2U1 (|cffff8000Ultimate Tome|r), Description (Description)
+{
+Use at hero level |cffffcc0050|r to unlock your tier-2 ultimate, at |cffffcc0055|r and |cffffcc0060|r to raise it. Kept when it cannot be used yet.|n|cff999999Only tier-2 profession classes|r
+}
+
+STRING 7614
+// Items: I2U1 (|cffff8000Ultimate Tome|r), Ubertip (Tooltip - Extended)
+{
+Use at hero level |cffffcc0050|r to unlock your tier-2 ultimate, at |cffffcc0055|r and |cffffcc0060|r to raise it. Kept when it cannot be used yet.|n|cff999999Only tier-2 profession classes|r
+}
+
+STRING 7615
+// Doodads: D02U (purple roots), Name (Name)
+{
+purple roots
+}
+
+STRING 7617
+// Abilities: A00H (!!!Stats), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7618
+// Abilities: A00F (!!Intelligence), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7619
+// Abilities: A00D (!!Strength), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7620
+// Abilities: A00B (!!Agility), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7621
+// Abilities: A2P3 (Resurrection), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7622
+// Abilities: A2P3 (Resurrection), Tip (Tooltip - Normal)
+{
+Resurrection [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7623
+// Abilities: A2P3 (Resurrection), Tip (Tooltip - Normal)
+{
+Resurrection [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7624
+// Abilities: A2P3 (Resurrection), Tip (Tooltip - Normal)
+{
+Resurrection [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7625
+// Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
+{
+Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0030%|r HP and mana.|n|cFF77BBFFCooldown|r: 150 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7626
+// Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
+{
+Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0040%|r HP and mana.|n|cFF77BBFFCooldown|r: 120 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7627
+// Abilities: A2P3 (Resurrection), Ubertip (Tooltip - Normal - Extended)
+{
+Channels |cffffcc003 sec.|r on a point: dead allied heroes within 300 come back with |cffffcc0050%|r HP and mana.|n|cFF77BBFFCooldown|r: 90 sec.
+}
+
+STRING 7628
+// Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
+{
+Wrath (on): attacks deal |cffffcc00+15%|r damage, |cffffcc00+15%|r attack speed and |cffffcc00+10%|r move speed; the Fallen takes |cffffcc0012%|r more damage and each attack costs him |cffffcc0010%|r of the damage it dealt (never below 1 HP).|nWard (off): he takes |cffffcc0012%|r less damage and every hit on him heals him |cffffcc0010%|r of what it dealt.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7629
+// Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
+{
+Wrath (on): attacks deal |cffffcc00+18%|r damage, |cffffcc00+17%|r attack speed and |cffffcc00+12%|r move speed; the Fallen takes |cffffcc0012%|r more damage and each attack costs him |cffffcc0012%|r of the damage it dealt (never below 1 HP).|nWard (off): he takes |cffffcc0015%|r less damage and every hit on him heals him |cffffcc0012%|r of what it dealt.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7630
+// Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
+{
+Wrath (on): attacks deal |cffffcc00+21%|r damage, |cffffcc00+19%|r attack speed and |cffffcc00+14%|r move speed; the Fallen takes |cffffcc0012%|r more damage and each attack costs him |cffffcc0014%|r of the damage it dealt (never below 1 HP).|nWard (off): he takes |cffffcc0018%|r less damage and every hit on him heals him |cffffcc0014%|r of what it dealt.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7631
+// Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
+{
+Wrath (on): attacks deal |cffffcc00+24%|r damage, |cffffcc00+21%|r attack speed and |cffffcc00+16%|r move speed; the Fallen takes |cffffcc0012%|r more damage and each attack costs him |cffffcc0016%|r of the damage it dealt (never below 1 HP).|nWard (off): he takes |cffffcc0021%|r less damage and every hit on him heals him |cffffcc0016%|r of what it dealt.|n|cFF77BBFFCooldown|r: 2 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7632
+// Abilities: A2F2 (Wrath Stance), Ubertip (Tooltip - Normal - Extended)
+{
+Wrath (on): attacks deal |cffffcc00+27%|r damage, |cffffcc00+23%|r attack speed and |cffffcc00+18%|r move speed; the Fallen takes |cffffcc0012%|r more damage and each attack costs him |cffffcc0018%|r of the damage it dealt (never below 1 HP).|nWard (off): he takes |cffffcc0024%|r less damage and every hit on him heals him |cffffcc0018%|r of what it dealt.|n|cFF77BBFFCooldown|r: 2 sec.
+}
+
+STRING 7633
+// Abilities: A2F2 (Wrath Stance), Unubertip (Tooltip - Turn Off - Extended)
+{
+Return to Ward: less damage taken, hits on him heal him, Dark Strike heals twice as much.
+}
+
+STRING 7634
+// Abilities: A2F2 (Wrath Stance), Unubertip (Tooltip - Turn Off - Extended)
+{
+Return to Ward: less damage taken, hits on him heal him, Dark Strike heals twice as much.
+}
+
+STRING 7635
+// Abilities: A2F2 (Wrath Stance), Unubertip (Tooltip - Turn Off - Extended)
+{
+Return to Ward: less damage taken, hits on him heal him, Dark Strike heals twice as much.
+}
+
+STRING 7636
+// Abilities: A2F2 (Wrath Stance), Unubertip (Tooltip - Turn Off - Extended)
+{
+Return to Ward: less damage taken, hits on him heal him, Dark Strike heals twice as much.
+}
+
+STRING 7637
+// Abilities: A2F2 (Wrath Stance), Unubertip (Tooltip - Turn Off - Extended)
+{
+Return to Ward: less damage taken, hits on him heal him, Dark Strike heals twice as much.
+}
+
+STRING 7638
+// Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
+{
+An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc003|r, all fade |cffffcc0060 sec.|r after the last). Each soul gives |cffffcc00+1%|r attack speed, attack damage and move speed. Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7639
+// Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
+{
+An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc004|r, all fade |cffffcc0060 sec.|r after the last). Each soul gives |cffffcc00+1%|r attack speed, attack damage and move speed. Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7640
+// Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
+{
+An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc005|r, all fade |cffffcc0060 sec.|r after the last). Each soul gives |cffffcc00+1%|r attack speed, attack damage and move speed. Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7641
+// Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
+{
+An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc006|r, all fade |cffffcc0060 sec.|r after the last). Each soul gives |cffffcc00+1%|r attack speed, attack damage and move speed. Dark Strike spends them.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7642
+// Abilities: A2F4 (Soul Harvest), Ubertip (Tooltip - Normal - Extended)
+{
+An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (max |cffffcc007|r, all fade |cffffcc0060 sec.|r after the last). Each soul gives |cffffcc00+1%|r attack speed, attack damage and move speed. Dark Strike spends them.|n|cFF77BBFFPassive ability|r
+}
+
+STRING 7643
+// Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
+{
+Leaps to a point: enemies within 200 take |cffffcc00130 + 1.1 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0020%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0015%|r more damage from the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7644
+// Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
+{
+Leaps to a point: enemies within 200 take |cffffcc00145 + 1.15 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0025%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0017%|r more damage from the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7645
+// Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
+{
+Leaps to a point: enemies within 200 take |cffffcc00160 + 1.2 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0030%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0019%|r more damage from the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7646
+// Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
+{
+Leaps to a point: enemies within 200 take |cffffcc00175 + 1.25 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0035%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0021%|r more damage from the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7647
+// Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
+{
+Leaps to a point: enemies within 200 take |cffffcc00190 + 1.3 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0040%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0023%|r more damage from the Soul Warden.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 14 sec.
+}
+
+STRING 7648
+// Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
+{
+Deals |cffffcc00130 + 1.05 x S|r damage to an enemy (S = the higher of STR and AGI).|nBear: stuns it for |cffffcc000.5 sec.|r; in Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nWolf: it bleeds for |cffffcc0040%|r of the hit over |cffffcc004 sec.|r, |cffffcc00x 1.5|r on a Rent target.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7649
+// Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
+{
+Deals |cffffcc00145 + 1.1 x S|r damage to an enemy (S = the higher of STR and AGI).|nBear: stuns it for |cffffcc000.5 sec.|r; in Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nWolf: it bleeds for |cffffcc0040%|r of the hit over |cffffcc004 sec.|r, |cffffcc00x 1.5|r on a Rent target.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7650
+// Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
+{
+Deals |cffffcc00160 + 1.15 x S|r damage to an enemy (S = the higher of STR and AGI).|nBear: stuns it for |cffffcc000.5 sec.|r; in Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nWolf: it bleeds for |cffffcc0040%|r of the hit over |cffffcc004 sec.|r, |cffffcc00x 1.5|r on a Rent target.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7651
+// Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
+{
+Deals |cffffcc00175 + 1.2 x S|r damage to an enemy (S = the higher of STR and AGI).|nBear: stuns it for |cffffcc000.5 sec.|r; in Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nWolf: it bleeds for |cffffcc0040%|r of the hit over |cffffcc004 sec.|r, |cffffcc00x 1.5|r on a Rent target.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7652
+// Abilities: A2U2 (Maul), Ubertip (Tooltip - Normal - Extended)
+{
+Deals |cffffcc00190 + 1.25 x S|r damage to an enemy (S = the higher of STR and AGI).|nBear: stuns it for |cffffcc000.5 sec.|r; in Spirit Form also hits Spirit Bound enemies within 300 for |cffffcc0060%|r.|nWolf: it bleeds for |cffffcc0040%|r of the hit over |cffffcc004 sec.|r, |cffffcc00x 1.5|r on a Rent target.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 7 sec.
+}
+
+STRING 7653
+// Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0020%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0015%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7654
+// Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0025%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0017%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7655
+// Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0030%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0019%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7656
+// Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0035%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0021%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7657
+// Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0040%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0023%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.
+}
+
+STRING 7658
+// Abilities: A2K2 (Grove Guardian), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7659
+// Abilities: A2K2 (Grove Guardian), Tip (Tooltip - Normal)
+{
+Grove Guardian [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7660
+// Abilities: A2K2 (Grove Guardian), Tip (Tooltip - Normal)
+{
+Grove Guardian [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7661
+// Abilities: A2K2 (Grove Guardian), Tip (Tooltip - Normal)
+{
+Grove Guardian [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7662
+// Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
+{
+Summons a treant for |cffffcc0030 sec.|r (|cffffcc00600 + 8 x INT|r HP, attack |cffffcc0024 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0010 + 0.1 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7663
+// Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
+{
+Summons a treant for |cffffcc0035 sec.|r (|cffffcc00700 + 8 x INT|r HP, attack |cffffcc0026 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0012 + 0.12 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7664
+// Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
+{
+Summons a treant for |cffffcc0040 sec.|r (|cffffcc00800 + 8 x INT|r HP, attack |cffffcc0028 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0014 + 0.14 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 70 sec.
+}
+
+STRING 7665
+// Abilities: A2D5 (Shield Slam), Name (Name)
+{
+Shield Slam
+}
+
+STRING 7666
+// Abilities: A2D5 (Shield Slam), Tip (Tooltip - Normal)
+{
+Shield Slam [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
+}
+
+STRING 7667
+// Abilities: A2D5 (Shield Slam), Tip (Tooltip - Normal)
+{
+Shield Slam [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
+}
+
+STRING 7668
+// Abilities: A2D5 (Shield Slam), Tip (Tooltip - Normal)
+{
+Shield Slam [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
+}
+
+STRING 7669
+// Abilities: A2D5 (Shield Slam), Tip (Tooltip - Normal)
+{
+Shield Slam [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
+}
+
+STRING 7670
+// Abilities: A2D5 (Shield Slam), Tip (Tooltip - Normal)
+{
+Shield Slam [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
+}
+
+STRING 7671
+// Abilities: A2D5 (Shield Slam), Ubertip (Tooltip - Normal - Extended)
+{
+Slams an enemy with the shield: |cffffcc00120 + 3 x ARMOR|r damage, a |cffffcc001 sec.|r stun, and the target deals |cffffcc0020%|r less damage for |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7672
+// Abilities: A2D5 (Shield Slam), Ubertip (Tooltip - Normal - Extended)
+{
+Slams an enemy with the shield: |cffffcc00135 + 3 x ARMOR|r damage, a |cffffcc001 sec.|r stun, and the target deals |cffffcc0022%|r less damage for |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7673
+// Abilities: A2D5 (Shield Slam), Ubertip (Tooltip - Normal - Extended)
+{
+Slams an enemy with the shield: |cffffcc00150 + 3 x ARMOR|r damage, a |cffffcc001.25 sec.|r stun, and the target deals |cffffcc0024%|r less damage for |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7674
+// Abilities: A2D5 (Shield Slam), Ubertip (Tooltip - Normal - Extended)
+{
+Slams an enemy with the shield: |cffffcc00165 + 3 x ARMOR|r damage, a |cffffcc001.25 sec.|r stun, and the target deals |cffffcc0026%|r less damage for |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7675
+// Abilities: A2D5 (Shield Slam), Ubertip (Tooltip - Normal - Extended)
+{
+Slams an enemy with the shield: |cffffcc00180 + 3 x ARMOR|r damage, a |cffffcc001.5 sec.|r stun, and the target deals |cffffcc0028%|r less damage for |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 10 sec.
+}
+
+STRING 7676
+// Abilities: A2D7 (Shield Slam stun (dummy)), Name (Name)
+{
+Shield Slam stun (dummy)
+}
+
+STRING 7677
+// Abilities: A2D6 (Shield Wall), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7678
+// Abilities: A2D6 (Shield Wall), Tip (Tooltip - Normal)
+{
+Shield Wall [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7679
+// Abilities: A2D6 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0010 sec.|r the Defender takes |cffffcc0025%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0020%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7680
+// Abilities: A2D6 (Shield Wall), Tip (Tooltip - Normal)
+{
+Shield Wall [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7681
+// Abilities: A2D6 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0012 sec.|r the Defender takes |cffffcc0030%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0025%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7682
+// Abilities: A2D6 (Shield Wall), Tip (Tooltip - Normal)
+{
+Shield Wall [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7683
+// Abilities: A2D6 (Shield Wall), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0014 sec.|r the Defender takes |cffffcc0035%|r less damage and deals |cffffcc0025%|r less attack damage. He takes |cffffcc0030%|r of the damage allied heroes within 400 receive.|n|cFF77BBFFCooldown|r: 70 sec.
+}
+
+STRING 7684
+// Abilities: A2F5 (Deathless Rage), Name (Name)
+{
+Deathless Rage
+}
+
+STRING 7685
+// Abilities: A2F5 (Deathless Rage), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7686
+// Abilities: A2F5 (Deathless Rage), Tip (Tooltip - Normal)
+{
+Deathless Rage [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7687
+// Abilities: A2F5 (Deathless Rage), Tip (Tooltip - Normal)
+{
+Deathless Rage [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7688
+// Abilities: A2F5 (Deathless Rage), Tip (Tooltip - Normal)
+{
+Deathless Rage [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7689
+// Abilities: A2F5 (Deathless Rage), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc008 sec.|r the Fallen's life cannot drop below 1. When it ends he heals |cffffcc0030%|r of the damage he took during it.|n|cFF77BBFFCooldown|r: 120 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7690
+// Abilities: A2F5 (Deathless Rage), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc009 sec.|r the Fallen's life cannot drop below 1. When it ends he heals |cffffcc0040%|r of the damage he took during it.|n|cFF77BBFFCooldown|r: 105 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7691
+// Abilities: A2F5 (Deathless Rage), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0010 sec.|r the Fallen's life cannot drop below 1. When it ends he heals |cffffcc0050%|r of the damage he took during it.|n|cFF77BBFFCooldown|r: 90 sec.
+}
+
+STRING 7692
+// Abilities: A2U4 (Primal Balance), Name (Name)
+{
+Primal Balance
+}
+
+STRING 7693
+// Abilities: A2U4 (Primal Balance), Tip (Tooltip - Normal)
+{
+Primal Balance [|cffffcc00Level 1 of 5|r]
+}
+
+STRING 7694
+// Abilities: A2U4 (Primal Balance), Tip (Tooltip - Normal)
+{
+Primal Balance [|cffffcc00Level 2 of 5|r]
+}
+
+STRING 7695
+// Abilities: A2U4 (Primal Balance), Tip (Tooltip - Normal)
+{
+Primal Balance [|cffffcc00Level 3 of 5|r]
+}
+
+STRING 7696
+// Abilities: A2U4 (Primal Balance), Tip (Tooltip - Normal)
+{
+Primal Balance [|cffffcc00Level 4 of 5|r]
+}
+
+STRING 7697
+// Abilities: A2U4 (Primal Balance), Tip (Tooltip - Normal)
+{
+Primal Balance [|cffffcc00Level 5 of 5|r]
+}
+
+STRING 7698
+// Abilities: A2U4 (Primal Balance), Ubertip (Tooltip - Normal - Extended)
+{
+Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0025%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+10%|r attack speed and |cffffcc008%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7699
+// Abilities: A2U4 (Primal Balance), Ubertip (Tooltip - Normal - Extended)
+{
+Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0027%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+12%|r attack speed and |cffffcc009%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7700
+// Abilities: A2U4 (Primal Balance), Ubertip (Tooltip - Normal - Extended)
+{
+Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0029%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+14%|r attack speed and |cffffcc0010%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7701
+// Abilities: A2U4 (Primal Balance), Ubertip (Tooltip - Normal - Extended)
+{
+Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0031%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+16%|r attack speed and |cffffcc0011%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7702
+// Abilities: A2U4 (Primal Balance), Ubertip (Tooltip - Normal - Extended)
+{
+Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0033%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+18%|r attack speed and |cffffcc0012%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r
+}
+
+STRING 7703
+// Abilities: A2U5 (Spirit Beast), Name (Name)
+{
+Spirit Beast
+}
+
+STRING 7704
+// Abilities: A2U5 (Spirit Beast), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7705
+// Abilities: A2U5 (Spirit Beast), Tip (Tooltip - Normal)
+{
+Spirit Beast [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7706
+// Abilities: A2U5 (Spirit Beast), Tip (Tooltip - Normal)
+{
+Spirit Beast [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7707
+// Abilities: A2U5 (Spirit Beast), Tip (Tooltip - Normal)
+{
+Spirit Beast [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7708
+// Abilities: A2U5 (Spirit Beast), Ubertip (Tooltip - Normal - Extended)
+{
+Calls spirit beasts for |cffffcc0020 sec.|r|nBear: a spirit bear with |cffffcc001500 + 15 x STR|r HP; enemies within 300 of it attack it every |cffffcc003 sec.|r|nWolf: two spirit wolves that attack for |cffffcc0040 + 0.4 x AGI|r each.|n|cFF77BBFFCooldown|r: 120 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7709
+// Abilities: A2U5 (Spirit Beast), Ubertip (Tooltip - Normal - Extended)
+{
+Calls spirit beasts for |cffffcc0025 sec.|r|nBear: a spirit bear with |cffffcc001500 + 15 x STR|r HP; enemies within 300 of it attack it every |cffffcc003 sec.|r|nWolf: two spirit wolves that attack for |cffffcc0040 + 0.4 x AGI|r each.|n|cFF77BBFFCooldown|r: 105 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7710
+// Abilities: A2U5 (Spirit Beast), Ubertip (Tooltip - Normal - Extended)
+{
+Calls spirit beasts for |cffffcc0030 sec.|r|nBear: a spirit bear with |cffffcc001500 + 15 x STR|r HP; enemies within 300 of it attack it every |cffffcc003 sec.|r|nWolf: two spirit wolves that attack for |cffffcc0040 + 0.4 x AGI|r each.|n|cFF77BBFFCooldown|r: 90 sec.
+}
+
+STRING 7711
+// Abilities: A2U6 (Bear Mode (hidden)), Name (Name)
+{
+Bear Mode (hidden)
+}
+
+STRING 7712
+// Abilities: A2U7 (Wolf Mode (hidden)), Name (Name)
+{
+Wolf Mode (hidden)
+}
+
+STRING 7713
+// Abilities: A2U8 (Maul stun (dummy)), Name (Name)
+{
+Maul stun (dummy)
+}
+
+STRING 7714
+// Abilities: A2O4 (Plague Nova), Name (Name)
+{
+Plague Nova
+}
+
+STRING 7715
+// Abilities: A2O4 (Plague Nova), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7716
+// Abilities: A2O4 (Plague Nova), Tip (Tooltip - Normal)
+{
+Plague Nova [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7717
+// Abilities: A2O4 (Plague Nova), Ubertip (Tooltip - Normal - Extended)
+{
+Releases a plague on enemies within 500: |cffffcc00400 + 3 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7718
+// Abilities: A2O4 (Plague Nova), Tip (Tooltip - Normal)
+{
+Plague Nova [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7719
+// Abilities: A2O4 (Plague Nova), Ubertip (Tooltip - Normal - Extended)
+{
+Releases a plague on enemies within 500: |cffffcc00460 + 3.1 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7720
+// Abilities: A2O4 (Plague Nova), Tip (Tooltip - Normal)
+{
+Plague Nova [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7721
+// Abilities: A2O4 (Plague Nova), Ubertip (Tooltip - Normal - Extended)
+{
+Releases a plague on enemies within 500: |cffffcc00520 + 3.2 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 70 sec.
+}
+
+STRING 7722
+// Abilities: A2W6 (War Drums), Name (Name)
+{
+War Drums
+}
+
+STRING 7723
+// Abilities: A2W6 (War Drums), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7724
+// Abilities: A2W6 (War Drums), Tip (Tooltip - Normal)
+{
+War Drums [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7725
+// Abilities: A2W6 (War Drums), Ubertip (Tooltip - Normal - Extended)
+{
+Allies within 900 get |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed and deal |cffffcc00+10%|r damage for |cffffcc0012 sec.|r|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7726
+// Abilities: A2W6 (War Drums), Tip (Tooltip - Normal)
+{
+War Drums [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7727
+// Abilities: A2W6 (War Drums), Ubertip (Tooltip - Normal - Extended)
+{
+Allies within 900 get |cffffcc00+30%|r attack speed, |cffffcc00+18%|r move speed and deal |cffffcc00+12%|r damage for |cffffcc0012 sec.|r|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7728
+// Abilities: A2W6 (War Drums), Tip (Tooltip - Normal)
+{
+War Drums [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7729
+// Abilities: A2W6 (War Drums), Ubertip (Tooltip - Normal - Extended)
+{
+Allies within 900 get |cffffcc00+35%|r attack speed, |cffffcc00+21%|r move speed and deal |cffffcc00+14%|r damage for |cffffcc0012 sec.|r|n|cFF77BBFFCooldown|r: 90 sec.
+}
+
+STRING 7730
+// Abilities: A2W7 (War Drums (dummy)), Name (Name)
+{
+War Drums (dummy)
+}
+
+STRING 7731
+// Abilities: A2E5 (Maelstrom), Name (Name)
+{
+Maelstrom
+}
+
+STRING 7732
+// Abilities: A2E5 (Maelstrom), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7733
+// Abilities: A2E5 (Maelstrom), Tip (Tooltip - Normal)
+{
+Maelstrom [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7734
+// Abilities: A2E5 (Maelstrom), Ubertip (Tooltip - Normal - Extended)
+{
+A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0045 + 0.4 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7735
+// Abilities: A2E5 (Maelstrom), Tip (Tooltip - Normal)
+{
+Maelstrom [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7736
+// Abilities: A2E5 (Maelstrom), Ubertip (Tooltip - Normal - Extended)
+{
+A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0050 + 0.45 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7737
+// Abilities: A2E5 (Maelstrom), Tip (Tooltip - Normal)
+{
+Maelstrom [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7738
+// Abilities: A2E5 (Maelstrom), Ubertip (Tooltip - Normal - Extended)
+{
+A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0055 + 0.5 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.
+}
+
+STRING 7739
+// Abilities: A2E6 (Maelstrom (slow)), Name (Name)
+{
+Maelstrom (slow)
+}
+
+STRING 7740
+// Abilities: A2R4 (Whirlwind), Name (Name)
+{
+Whirlwind
+}
+
+STRING 7741
+// Abilities: A2R4 (Whirlwind), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7742
+// Abilities: A2R4 (Whirlwind), Tip (Tooltip - Normal)
+{
+Whirlwind [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7743
+// Abilities: A2R4 (Whirlwind), Ubertip (Tooltip - Normal - Extended)
+{
+Spins for |cffffcc005 sec.|r and can move and attack meanwhile: |cffffcc002|r times per second enemies within 300 take |cffffcc0050 + 0.45 x STR|r damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7744
+// Abilities: A2R4 (Whirlwind), Tip (Tooltip - Normal)
+{
+Whirlwind [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7745
+// Abilities: A2R4 (Whirlwind), Ubertip (Tooltip - Normal - Extended)
+{
+Spins for |cffffcc006 sec.|r and can move and attack meanwhile: |cffffcc002|r times per second enemies within 300 take |cffffcc0056 + 0.5 x STR|r damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7746
+// Abilities: A2R4 (Whirlwind), Tip (Tooltip - Normal)
+{
+Whirlwind [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7747
+// Abilities: A2R4 (Whirlwind), Ubertip (Tooltip - Normal - Extended)
+{
+Spins for |cffffcc007 sec.|r and can move and attack meanwhile: |cffffcc002|r times per second enemies within 300 take |cffffcc0062 + 0.55 x STR|r damage.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 70 sec.
+}
+
+STRING 7748
+// Abilities: A2S5 (Meteor), Name (Name)
+{
+Meteor
+}
+
+STRING 7749
+// Abilities: A2S5 (Meteor), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7750
+// Abilities: A2S5 (Meteor), Tip (Tooltip - Normal)
+{
+Meteor [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7751
+// Abilities: A2S5 (Meteor), Ubertip (Tooltip - Normal - Extended)
+{
+Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00450 + 3.6 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7752
+// Abilities: A2S5 (Meteor), Tip (Tooltip - Normal)
+{
+Meteor [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7753
+// Abilities: A2S5 (Meteor), Ubertip (Tooltip - Normal - Extended)
+{
+Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00510 + 3.7 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7754
+// Abilities: A2S5 (Meteor), Tip (Tooltip - Normal)
+{
+Meteor [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7755
+// Abilities: A2S5 (Meteor), Ubertip (Tooltip - Normal - Extended)
+{
+Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00570 + 3.8 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 70 sec.
+}
+
+STRING 7756
+// Abilities: A2S7 (Meteor stun (dummy)), Name (Name)
+{
+Meteor stun (dummy)
+}
+
+STRING 7757
+// Abilities: A2H6 (Final Crescendo), Name (Name)
+{
+Final Crescendo
+}
+
+STRING 7758
+// Abilities: A2H6 (Final Crescendo), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7759
+// Abilities: A2H6 (Final Crescendo), Tip (Tooltip - Normal)
+{
+Final Crescendo [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7760
+// Abilities: A2H6 (Final Crescendo), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0010 sec.|r War Song is |cffffcc00tripled|r and every attack of the Herald is a critical hit. Rallying Verse fires once at the start.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7761
+// Abilities: A2H6 (Final Crescendo), Tip (Tooltip - Normal)
+{
+Final Crescendo [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7762
+// Abilities: A2H6 (Final Crescendo), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0012 sec.|r War Song is |cffffcc00tripled|r and every attack of the Herald is a critical hit. Rallying Verse fires once at the start.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7763
+// Abilities: A2H6 (Final Crescendo), Tip (Tooltip - Normal)
+{
+Final Crescendo [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7764
+// Abilities: A2H6 (Final Crescendo), Ubertip (Tooltip - Normal - Extended)
+{
+For |cffffcc0014 sec.|r War Song is |cffffcc00tripled|r and every attack of the Herald is a critical hit. Rallying Verse fires once at the start.|n|cFF77BBFFCooldown|r: 70 sec.
+}
+
+STRING 7765
+// Abilities: A2H7 (War Song finale (hidden)), Name (Name)
+{
+War Song finale (hidden)
+}
+
+STRING 7766
+// Abilities: A2N5 (Deadeye), Name (Name)
+{
+Deadeye
+}
+
+STRING 7767
+// Abilities: A2N5 (Deadeye), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7768
+// Abilities: A2N5 (Deadeye), Tip (Tooltip - Normal)
+{
+Deadeye [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7769
+// Abilities: A2N5 (Deadeye), Ubertip (Tooltip - Normal - Extended)
+{
+Aims at an enemy for |cffffcc001.5 sec.|r, then fires a shot for |cffffcc00500 + 4 x AGI|r damage that ignores armor. Moving cancels the aim.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 60 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7770
+// Abilities: A2N5 (Deadeye), Tip (Tooltip - Normal)
+{
+Deadeye [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7771
+// Abilities: A2N5 (Deadeye), Ubertip (Tooltip - Normal - Extended)
+{
+Aims at an enemy for |cffffcc001.5 sec.|r, then fires a shot for |cffffcc00575 + 4.1 x AGI|r damage that ignores armor. Moving cancels the aim.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 50 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7772
+// Abilities: A2N5 (Deadeye), Tip (Tooltip - Normal)
+{
+Deadeye [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7773
+// Abilities: A2N5 (Deadeye), Ubertip (Tooltip - Normal - Extended)
+{
+Aims at an enemy for |cffffcc001.5 sec.|r, then fires a shot for |cffffcc00650 + 4.2 x AGI|r damage that ignores armor. Moving cancels the aim.|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 40 sec.
+}
+
+STRING 7774
+// Abilities: A2M4 (Requiem), Name (Name)
+{
+Requiem
+}
+
+STRING 7775
+// Abilities: A2M4 (Requiem), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7776
+// Abilities: A2M4 (Requiem), Tip (Tooltip - Normal)
+{
+Requiem [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7777
+// Abilities: A2M4 (Requiem), Ubertip (Tooltip - Normal - Extended)
+{
+Enemies within 600 take |cffffcc00+20%|r damage for |cffffcc008 sec.|r and are slowed by |cffffcc0030%|r; creeps that are not bosses flee for |cffffcc002 sec.|r|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7778
+// Abilities: A2M4 (Requiem), Tip (Tooltip - Normal)
+{
+Requiem [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7779
+// Abilities: A2M4 (Requiem), Ubertip (Tooltip - Normal - Extended)
+{
+Enemies within 600 take |cffffcc00+25%|r damage for |cffffcc008 sec.|r and are slowed by |cffffcc0030%|r; creeps that are not bosses flee for |cffffcc002 sec.|r|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7780
+// Abilities: A2M4 (Requiem), Tip (Tooltip - Normal)
+{
+Requiem [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7781
+// Abilities: A2M4 (Requiem), Ubertip (Tooltip - Normal - Extended)
+{
+Enemies within 600 take |cffffcc00+30%|r damage for |cffffcc008 sec.|r and are slowed by |cffffcc0030%|r; creeps that are not bosses flee for |cffffcc002 sec.|r|n|cFF77BBFFCooldown|r: 70 sec.
+}
+
+STRING 7782
+// Abilities: A2M5 (Requiem slow (dummy)), Name (Name)
+{
+Requiem slow (dummy)
+}
+
+STRING 7783
+// Abilities: A2K5 (Insect Swarm), Name (Name)
+{
+Insect Swarm
+}
+
+STRING 7784
+// Abilities: A2K5 (Insect Swarm), Tip (Tooltip - Normal)
+{
+Insect Swarm [|cffffcc00Level 1 of 5|r] (|cffffcc00W|r)
+}
+
+STRING 7785
+// Abilities: A2K5 (Insect Swarm), Tip (Tooltip - Normal)
+{
+Insect Swarm [|cffffcc00Level 2 of 5|r] (|cffffcc00W|r)
+}
+
+STRING 7786
+// Abilities: A2K5 (Insect Swarm), Tip (Tooltip - Normal)
+{
+Insect Swarm [|cffffcc00Level 3 of 5|r] (|cffffcc00W|r)
+}
+
+STRING 7787
+// Abilities: A2K5 (Insect Swarm), Tip (Tooltip - Normal)
+{
+Insect Swarm [|cffffcc00Level 4 of 5|r] (|cffffcc00W|r)
+}
+
+STRING 7788
+// Abilities: A2K5 (Insect Swarm), Tip (Tooltip - Normal)
+{
+Insect Swarm [|cffffcc00Level 5 of 5|r] (|cffffcc00W|r)
+}
+
+STRING 7789
+// Abilities: A2K5 (Insect Swarm), Ubertip (Tooltip - Normal - Extended)
+{
+A swarm falls on a point: enemies within 250 are silenced for |cffffcc002 sec.|r and take |cffffcc00180 + 1.5 x INT|r damage over |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7790
+// Abilities: A2K5 (Insect Swarm), Ubertip (Tooltip - Normal - Extended)
+{
+A swarm falls on a point: enemies within 250 are silenced for |cffffcc002 sec.|r and take |cffffcc00200 + 1.55 x INT|r damage over |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7791
+// Abilities: A2K5 (Insect Swarm), Ubertip (Tooltip - Normal - Extended)
+{
+A swarm falls on a point: enemies within 250 are silenced for |cffffcc002 sec.|r and take |cffffcc00225 + 1.6 x INT|r damage over |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7792
+// Abilities: A2K5 (Insect Swarm), Ubertip (Tooltip - Normal - Extended)
+{
+A swarm falls on a point: enemies within 250 are silenced for |cffffcc002 sec.|r and take |cffffcc00245 + 1.65 x INT|r damage over |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7793
+// Abilities: A2K5 (Insect Swarm), Ubertip (Tooltip - Normal - Extended)
+{
+A swarm falls on a point: enemies within 250 are silenced for |cffffcc002 sec.|r and take |cffffcc00265 + 1.7 x INT|r damage over |cffffcc006 sec.|r|nSpell power increases the damage.|n|cFF77BBFFCooldown|r: 12 sec.
+}
+
+STRING 7794
+// Abilities: A2K6 (Insect Swarm silence (dummy)), Name (Name)
+{
+Insect Swarm silence (dummy)
+}
+
+STRING 7795
+// Abilities: A2P4 (Holy Nova), Name (Name)
+{
+Holy Nova
+}
+
+STRING 7796
+// Abilities: A2P4 (Holy Nova), Tip (Tooltip - Normal)
+{
+Holy Nova [|cffffcc00Level 1 of 5|r] (|cffffcc00R|r)
+}
+
+STRING 7797
+// Abilities: A2P4 (Holy Nova), Tip (Tooltip - Normal)
+{
+Holy Nova [|cffffcc00Level 2 of 5|r] (|cffffcc00R|r)
+}
+
+STRING 7798
+// Abilities: A2P4 (Holy Nova), Tip (Tooltip - Normal)
+{
+Holy Nova [|cffffcc00Level 3 of 5|r] (|cffffcc00R|r)
+}
+
+STRING 7799
+// Abilities: A2P4 (Holy Nova), Tip (Tooltip - Normal)
+{
+Holy Nova [|cffffcc00Level 4 of 5|r] (|cffffcc00R|r)
+}
+
+STRING 7800
+// Abilities: A2P4 (Holy Nova), Tip (Tooltip - Normal)
+{
+Holy Nova [|cffffcc00Level 5 of 5|r] (|cffffcc00R|r)
+}
+
+STRING 7801
+// Abilities: A2P4 (Holy Nova), Ubertip (Tooltip - Normal - Extended)
+{
+A burst of light around the Prophet: allies within 450 heal |cffffcc00120 + 1 x INT|r, enemies within 450 take |cffffcc0080 + 0.7 x INT|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7802
+// Abilities: A2P4 (Holy Nova), Ubertip (Tooltip - Normal - Extended)
+{
+A burst of light around the Prophet: allies within 450 heal |cffffcc00135 + 1.05 x INT|r, enemies within 450 take |cffffcc0090 + 0.75 x INT|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7803
+// Abilities: A2P4 (Holy Nova), Ubertip (Tooltip - Normal - Extended)
+{
+A burst of light around the Prophet: allies within 450 heal |cffffcc00150 + 1.1 x INT|r, enemies within 450 take |cffffcc00100 + 0.8 x INT|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7804
+// Abilities: A2P4 (Holy Nova), Ubertip (Tooltip - Normal - Extended)
+{
+A burst of light around the Prophet: allies within 450 heal |cffffcc00165 + 1.15 x INT|r, enemies within 450 take |cffffcc00110 + 0.85 x INT|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+}
+
+STRING 7805
+// Abilities: A2P4 (Holy Nova), Ubertip (Tooltip - Normal - Extended)
+{
+A burst of light around the Prophet: allies within 450 heal |cffffcc00180 + 1.2 x INT|r, enemies within 450 take |cffffcc00120 + 0.9 x INT|r damage.|nSpell power increases the damage, heal power the healing.|n|cFF77BBFFCooldown|r: 9 sec.
+}
+
+STRING 7806
+// Abilities: A2L4 (Divine Aegis), Name (Name)
+{
+Divine Aegis
+}
+
+STRING 7807
+// Abilities: A2L4 (Divine Aegis), Hotkey (Hotkey - Normal)
+{
+D
+}
+
+STRING 7808
+// Abilities: A2L4 (Divine Aegis), Tip (Tooltip - Normal)
+{
+Divine Aegis [|cffffcc00Ultimate, Level 1 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7809
+// Abilities: A2L4 (Divine Aegis), Ubertip (Tooltip - Normal - Extended)
+{
+An allied hero or the Paladin takes no damage for |cffffcc003 sec.|r, then heals |cffffcc00300 + 3 x INT|r.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 120 sec.|n|cffffcc00Ultimate:|r unlocks at hero level 50 with an Ultimate Tome; Tomes at 55 and 60 raise it.
+}
+
+STRING 7810
+// Abilities: A2L4 (Divine Aegis), Tip (Tooltip - Normal)
+{
+Divine Aegis [|cffffcc00Ultimate, Level 2 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7811
+// Abilities: A2L4 (Divine Aegis), Ubertip (Tooltip - Normal - Extended)
+{
+An allied hero or the Paladin takes no damage for |cffffcc003.5 sec.|r, then heals |cffffcc00350 + 3.1 x INT|r.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 105 sec.|n|cffffcc00Ultimate:|r an Ultimate Tome at hero level 60 raises it.
+}
+
+STRING 7812
+// Abilities: A2L4 (Divine Aegis), Tip (Tooltip - Normal)
+{
+Divine Aegis [|cffffcc00Ultimate, Level 3 of 3|r] (|cffffcc00D|r)
+}
+
+STRING 7813
+// Abilities: A2L4 (Divine Aegis), Ubertip (Tooltip - Normal - Extended)
+{
+An allied hero or the Paladin takes no damage for |cffffcc004 sec.|r, then heals |cffffcc00400 + 3.2 x INT|r.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 90 sec.
+}
+
+STRING 7814
+// Buffs/Effects: B01J (SET BANDIT), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7815
+// Buffs/Effects: B01N (SET SAGE), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7816
+// Buffs/Effects: B01O (SET WARLORD), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7817
+// Buffs/Effects: B01S (SET HUNTRESS), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7818
+// Buffs/Effects: B01V (SET FROSTBOUND), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7819
+// Buffs/Effects: B01Y (SET ASKARA), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7820
+// Buffs/Effects: B021 (SET PACKLEADER), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7821
+// Buffs/Effects: B5I1 (SET GRAVEWATCH), EditorSuffix (Editor Suffix)
+{
+2
+}
+
+STRING 7822
+// Buffs/Effects: B5I2 (SET GRAVEWATCH), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7823
+// Buffs/Effects: B5I4 (SET MOURNING), EditorSuffix (Editor Suffix)
+{
+2
+}
+
+STRING 7824
+// Buffs/Effects: B5I5 (SET MOURNING), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7825
+// Buffs/Effects: B5I7 (SET GHOULHIDE), EditorSuffix (Editor Suffix)
+{
+2
+}
+
+STRING 7826
+// Buffs/Effects: B5I8 (SET GHOULHIDE), EditorSuffix (Editor Suffix)
+{
+3
+}
+
+STRING 7827
+// Buffs/Effects: B2F1 (Wrath), Bufftip (Tooltip)
+{
+Wrath
+}
+
+STRING 7828
+// Buffs/Effects: B6U1 (Bear Mode), EditorName (Name (Editor Only))
+{
+Bear Mode
+}
+
+STRING 7829
+// Buffs/Effects: B6U1 (Bear Mode), Bufftip (Tooltip)
+{
+Bear Mode
+}
+
+STRING 7830
+// Buffs/Effects: B6U1 (Bear Mode), Buffubertip (Tooltip - Extended)
+{
+STR is at least AGI: Primal Balance blocks, Spirit Leap binds, Maul stuns, Spirit Form hardens, Spirit Beast calls a bear.
+}
+
+STRING 7831
+// Buffs/Effects: B6U2 (Wolf Mode), EditorName (Name (Editor Only))
+{
+Wolf Mode
+}
+
+STRING 7832
+// Buffs/Effects: B6U2 (Wolf Mode), Bufftip (Tooltip)
+{
+Wolf Mode
+}
+
+STRING 7833
+// Buffs/Effects: B6U2 (Wolf Mode), Buffubertip (Tooltip - Extended)
+{
+AGI is above STR: Primal Balance dodges and speeds attacks, Spirit Leap rends, Maul bleeds, Spirit Form hastes and leeches, Spirit Beast calls two wolves.
+}
+
+STRING 7834
+// Buffs/Effects: B8W1 (War Drums), EditorName (Name (Editor Only))
+{
+War Drums
+}
+
+STRING 7835
+// Buffs/Effects: B8W1 (War Drums), Bufftip (Tooltip)
+{
+War Drums
+}
+
+STRING 7836
+// Buffs/Effects: B8W1 (War Drums), Buffubertip (Tooltip - Extended)
+{
+Attacks and moves faster and deals more damage.
+}
+
+STRING 7837
+// Buffs/Effects: B8E1 (Maelstrom), EditorName (Name (Editor Only))
+{
+Maelstrom
+}
+
+STRING 7838
+// Buffs/Effects: B8E1 (Maelstrom), Bufftip (Tooltip)
+{
+Maelstrom
+}
+
+STRING 7839
+// Buffs/Effects: B8E1 (Maelstrom), Buffubertip (Tooltip - Extended)
+{
+Moves slower.
+}
+
+STRING 7840
+// Buffs/Effects: B8H1 (Final Crescendo), EditorName (Name (Editor Only))
+{
+Final Crescendo
+}
+
+STRING 7841
+// Buffs/Effects: B8H1 (Final Crescendo), Bufftip (Tooltip)
+{
+Final Crescendo
+}
+
+STRING 7842
+// Buffs/Effects: B8H1 (Final Crescendo), Buffubertip (Tooltip - Extended)
+{
+Every attack is a critical hit; War Song is tripled.
+}
+
+STRING 7843
+// Buffs/Effects: B8H2 (War Song finale), EditorName (Name (Editor Only))
+{
+War Song finale
+}
+
+STRING 7844
+// Buffs/Effects: B8H2 (War Song finale), Bufftip (Tooltip)
+{
+War Song finale
+}
+
+STRING 7845
+// Buffs/Effects: B8H2 (War Song finale), Buffubertip (Tooltip - Extended)
+{
+Moves and attacks even faster.
+}
+
+STRING 7846
+// Buffs/Effects: B8M1 (Requiem), EditorName (Name (Editor Only))
+{
+Requiem
+}
+
+STRING 7847
+// Buffs/Effects: B8M1 (Requiem), Bufftip (Tooltip)
+{
+Requiem
+}
+
+STRING 7848
+// Buffs/Effects: B8M1 (Requiem), Buffubertip (Tooltip - Extended)
+{
+Takes more damage and moves slower.
+}
+
+STRING 7849
+// Upgrades: R2U0 (Flying Machine Bombs), Name (Name)
+{
+Ultimate Tome (level 50)
 }
 

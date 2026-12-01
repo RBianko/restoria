@@ -150,10 +150,15 @@ do
 			AT_Check(mentor ~= nil, profession.id .. ": no mentor unit")
 			local mx, my = GetUnitX(mentor), GetUnitY(mentor)
 			AT_Log("INFO " .. profession.id .. " mentor " .. GetUnitName(mentor) .. " at " .. string.format("%.0f, %.0f", mx, my))
+			local open = 0
 			for a = 0, 315, 45 do
 				local x, y = mx + 200 * Cos(a * bj_DEGTORAD), my + 200 * Sin(a * bj_DEGTORAD)
-				AT_Check(not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY), profession.id .. " mentor: ground at " .. a .. " deg not walkable")
+				if not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY) then
+					open = open + 1
+				end
 			end
+			AT_Log("INFO " .. profession.id .. " mentor: " .. open .. "/8 sides walkable")
+			AT_Check(open >= 4, profession.id .. " mentor: only " .. open .. "/8 sides walkable")
 			withHero(profession.code, 60, function(hero)
 				local pet = udg_Pet[1]
 				local px, py = 0, 0

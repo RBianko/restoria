@@ -1,10 +1,11 @@
 do
 	local GALLERY = {minX = 22500, maxX = 29500, minY = -27300, maxY = -26300}
 	local NAMES = {
-		{"H00O", "Guardian"}, {"Harf", "Crusader"}, {"H00N", "Rider"}, {"H011", "Destroyer"}, {"H015", "Stormcaster"},
-		{"H00X", "Soul Warden"}, {"H00T", "Keeper"}, {"H00Y", "Fury"}, {"H01A", "Summoner"}, {"H018", "Elder Druid"},
-		{"H017", "Archwizard"}, {"H016", "Elementalist"}, {"H023", "Damned"}, {"H012", "High Priest"},
-		{"Ewrd", "Vengeance"}, {"H00Z", "Hunter"}, {"H000", "Fallen"}, {"Umal", "Dreadhunt"},
+		{"H00O", "Guardian"}, {"H01D", "Crusader"}, {"H00N", "Rider"}, {"H011", "Destroyer"}, {"H015", "Stormcaster"},
+		{"H00X", "Wrath"}, {"H00T", "Keeper"}, {"H00Y", "Fury"}, {"H01A", "Summoner"}, {"H018", "Elder Druid"},
+		{"H017", "Archwizard"}, {"H016", "Elementalist"}, {"H02L", "Damned"}, {"H023", "Doomed"}, {"H012", "High Priest"},
+		{"E001", "Vengeance"}, {"H00Z", "Hunter"}, {"H000", "Fallen"}, {"U005", "Dreadhunt"}, {"H2W0", "Warcrafter"},
+		{"H02K", "Archorn"},
 	}
 
 	local function galleryUnits(code)
@@ -32,13 +33,9 @@ do
 				AT_Equal(GetHeroProperName(units[1]), "|cffffcc00" .. name .. "|r", code .. " proper name")
 			end
 		end
-		for _, entry in ipairs({{"nchw", "Warcrafter"}, {"odkt", "Archon"}}) do
-			AT_Equal(#galleryUnits(entry[1]), 1, entry[1] .. " gallery units")
-			AT_Equal(GetObjectName(FourCC(entry[1])), entry[2], entry[1] .. " unit name")
-		end
 		local fallen = galleryUnits("H000")[1]
 		if fallen ~= nil then
-			AT_Check(math.abs(GetUnitX(fallen) - 22770) < 1 and math.abs(GetUnitY(fallen) + 26890) < 1, "Fallen at its gallery slot")
+			AT_Check(math.abs(GetUnitX(fallen) - 23271.2) < 1 and math.abs(GetUnitY(fallen) + 26557.8) < 1, "Fallen at its gallery slot")
 		end
 	end)
 end

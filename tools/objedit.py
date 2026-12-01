@@ -32,15 +32,16 @@ ZERO_ID = b"\0\0\0\0"
 TRIGSTR_RE = re.compile(r"^TRIGSTR_(\d+)$")
 # Fields World Editor 2.0 writes to war3mapSkin.<ext>, taken from its save of this map; anything else stays in war3map.<ext>.
 SKIN_FIELDS = {
-    "w3u": set("ua1m uaap ualp uani ubpr uclb uclg uclr ucun ucut uerd uhot uico uma1 umdl umxp umxr unam unsf upro upru "
-               "usca uscb ushb ushh ushr ushu ushw ushx ushy uslz usnd uspa ussc ussi utip uubs uuch uver".split()),
+    "w3u": set("ua1m uaap uabs ualp uani uawt ubpr uclb uclg uclr ucun ucut uerd uhas uhot uico uma1 umdl umxp umxr unam "
+               "unsf upor upro upru usca uscb ushb ushh ushr ushu ushw ushx ushy uslz usnd uspa ussc ussi utip uubs uuch "
+               "uver".split()),
     "w3t": set("iclb iclg iclr ides ifil iico isca uhot unam utip utub".split()),
     "w3a": set("aani aart abpx abpy acap acat aeat aefs ahky alig amac amat anam ansf arar aret arhk arpx arpy arut asat "
                "aspt ata0 ata1 atac atat atp1 auar aub1 auhk aut1 auu1".split()),
     "w3h": set("fart feat fnam fnsf fsat fspd fspt fta0 fta1 ftac ftat ftip fube".split()),
     "w3b": set("bfil bfxr bgsc bmas bmis bnam bptx bshd btxf bvcb bvcg bvcr".split()),
     "w3d": set(),
-    "w3q": set("ghk1 gnam".split()),
+    "w3q": set("gar1 ghk1 gnam".split()),
 }
 
 

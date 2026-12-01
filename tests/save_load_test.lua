@@ -356,7 +356,7 @@ local BATCH_B = {
 	{hero = "H00T", skills = {"A2K1", "A2K5", "A2K3", "A2K4"}, ult = true},
 	{hero = "H00Q", skills = {"A2H1", "A2H2", "A2H3", "A2H4"}, ult = true},
 	{hero = "H00W", skills = {"A01L", "A2N1", "A2N2", "A2N3"}, ult = true},
-	{hero = "H023", skills = {"A019", "A2M1", "A2M2", "A2M3"}, ult = true},
+	{hero = "H02L", number = 30, skills = {"A019", "A2M1", "A2M2", "A2M3"}, ult = true},
 }
 local batchNumbers = {}
 for i, t in ipairs(BATCH_B) do
@@ -366,7 +366,8 @@ for i, t in ipairs(BATCH_B) do
 	hero.abilities[t.skills[1]] = 3
 	hero.abilities[t.skills[3]] = 2
 	local values = SaveCodec.decode(save(), "Tester")
-	assert(values[2] == 24 + i and batchNumbers[values[2]] == nil and values[6] == (t.ult and 5 or 4), t.hero .. " saves as hero number " .. (24 + i) .. " with its skills: " .. values[2])
+	local number = t.number or 24 + i
+	assert(values[2] == number and batchNumbers[values[2]] == nil and values[6] == (t.ult and 5 or 4), t.hero .. " saves as hero number " .. number .. " with its skills: " .. values[2])
 	batchNumbers[values[2]] = t.hero
 	local loaded = loadOk(SaveCodec.encode(values, "Tester"))
 	assert(loaded.type == FourCC(t.hero) and levels(loaded, t.skills) == "3121", t.hero .. " levels: " .. levels(loaded, t.skills))

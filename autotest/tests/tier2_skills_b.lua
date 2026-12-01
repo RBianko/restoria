@@ -639,7 +639,7 @@ do
 	AT_Test("balance_skill_A2M1_doom_brand", function()
 		local row = SkillScaling.row("A2M1")
 		for level = 1, 2 do
-			withHero("H023", function(hero)
+			withHero("H02L", function(hero)
 				learn(hero, "A2M1", level)
 				withFriendHero(hero, 200, 0, function(friend)
 					local enemy = dummy(AGGRO, 450)
@@ -667,7 +667,7 @@ do
 	AT_Test("balance_skill_A2M2_drain_spirit", function()
 		local row = SkillScaling.row("A2M2")
 		for level = 1, 2 do
-			withHero("H023", function(hero)
+			withHero("H02L", function(hero)
 				learn(hero, "A2M2", level)
 				withFriendHero(hero, 200, 0, function(friend)
 					SetWidgetLife(friend, 1000)
@@ -700,7 +700,7 @@ do
 
 	AT_Test("balance_skill_A2M3_wail", function()
 		for level = 1, 2 do
-			withHero("H023", function(hero)
+			withHero("H02L", function(hero)
 				learn(hero, "A2M3", level)
 				local bait = dummy(P, 250, 0, {awake = true})
 				local creep = dummy(AGGRO, 300, 0, {awake = true})
@@ -731,7 +731,7 @@ do
 	end)
 
 	AT_Test("tier2_damned_object_data", function()
-		T.withHero("H023", 45, function(hero)
+		T.withHero("H02L", 45, function(hero)
 			AT_Check(BlzGetUnitMaxMana(hero) < 5000, "Damned base mana fixed: " .. BlzGetUnitMaxMana(hero))
 			for level = 1, 5 do
 				AT_Check(near(abilityReal(hero, "A2M3", "aare", level), 400, 0.01), "Wail radius at " .. level)
