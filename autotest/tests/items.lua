@@ -262,17 +262,29 @@ do
 		RemoveItem(recipe)
 	end)
 
+	local function clearSlots(u)
+		for slot = 0, 5 do
+			local it = UnitItemInSlot(u, slot)
+			if it ~= nil then
+				RemoveItem(it)
+			end
+		end
+	end
+
 	AT_Test("items_stacking_limits", function()
 		withHero(99, function(hero)
 			give(hero, "I018", 3)
 			give(hero, "I018", 3)
 			AT_Equal(chargesOf(hero, "I018"), "5,1", "I018 limit 5")
+			clearSlots(hero)
 			give(hero, "I017", 2)
 			give(hero, "I017", 2)
 			AT_Equal(chargesOf(hero, "I017"), "3,1", "I017 limit 3")
+			clearSlots(hero)
 			give(hero, "I56A", 2)
 			give(hero, "I56A", 2)
 			AT_Equal(chargesOf(hero, "I56A"), "3,1", "I56A limit 3")
+			clearSlots(hero)
 			give(hero, "I01F", 20)
 			give(hero, "I01F", 10)
 			AT_Equal(chargesOf(hero, "I01F"), "25,5", "default limit 25")
