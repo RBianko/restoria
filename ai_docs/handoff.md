@@ -8,6 +8,10 @@ Owner-facing docs moved to the Obsidian vault `Restoria ORPG/` (owner, 2026-12-0
 
 Test build `restoria_b005.w3x` (2026-12-03, `~/Downloads/claude/restoria/`) holds everything merged on 2026-12-02/03 (main at 5ca45ff, full in-game suite green on macOS). Branch `feat/quest-leftovers` (Q8/Q10/Q11 on `QuestKit` with level windows, Powder Run, bandit quest reward items) merged (2026-12-03, merge eb9c3c0, full in-game suite green); vault task 57 can be closed. Owner's part: close the three gate bypasses in World Editor (`backlog.md`, picture `gate_bypasses.png`).
 
+### Item names merged and run in game (2026-12-03, game-lane agent)
+
+`main` merged `feat/item-names` (6c03137) with no conflicts; `objedit diffgit` against ae44ed5 shows only `unam`/`utip`/`ides`/`utub` (w3t) and `ftip` (w3h), `war3map.w3i` untouched, no old item name left in `src/ tests/ autotest/ tools/` (only renamer fixtures). Plain tests 45/45; in game on macOS 12/12, no Lua errors (`save_load`, `save_load_stack_charges`, `save_load_no_stack_dupe`, `items_object_identity`, `items_stacking_limits`, `craft_chain_from_result`, the two bandit reward/Powder Run tests, the two chain trophy tests).
+
 ### Quest leftovers merged and run in game (2026-12-03, game-lane agent)
 
 `main` merged `feat/quest-leftovers` (eb9c3c0) with no conflicts: `objedit diffgit` against the pre-merge `main` shows only `I587`-`I58D` (w3t) and `A580` / `A581` (w3a); `ITEM_TYPES` 190-195 = `I588`-`I58D`; `war3map.w3i` untouched. Full in-game suite on macOS: 524/524, no Lua errors (~32 min, `run --timeout 2400`), including the six new tests and every `chain_*`, `amatista_*`, `noaru_*` test (the Q7 / Q9 legacy givers still work without the legacy mob quest code).
