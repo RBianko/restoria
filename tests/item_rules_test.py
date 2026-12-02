@@ -119,7 +119,7 @@ STYLE = item_style.Data()
 
 
 class Quality(unittest.TestCase):
-    def test_names_follow_the_quality_rule(self):
+    def test_names_and_stat_words_follow_the_rules(self):
         self.assertEqual(item_style.lint(STYLE), [])
 
     def test_rule(self):
@@ -132,6 +132,26 @@ class Quality(unittest.TestCase):
         self.assertEqual(STYLE.quality("I502"), "uncommon")
         self.assertEqual(STYLE.quality("I00A"), "common")
         self.assertIsNone(STYLE.quality("I03I"))
+
+
+class Glossary(unittest.TestCase):
+    def test_stat_lines(self):
+        cases = {
+            "|cff00f000+5|r damage|n|cff00f000+3|r armor": "|cff00f000+5|r Damage|n|cff00f000+3|r Armor",
+            "|cff00f000+5%|r attack speed|n+20 Attack|n+1 HP/s|n+75 MP": "|cff00f000+5%|r Attack Speed|n+20 Damage|n+1 Health Regeneration|n+75 Mana",
+            "+3 Stats|n+10 running speed|n+5% of the attack rate|n+6% Spell power": "+3 All Stats|n+10 Movement Speed|n+5% Attack Speed|n+6% Spell Power",
+            "Restores |cffffcc00300|r HP.": "Restores |cffffcc00300|r Health.",
+            "|cffffcc00[Barkskin]|r Falling below |cffffcc0035%|r HP grants |cffffcc00+8|r armor": "|cffffcc00[Barkskin]|r Falling below |cffffcc0035%|r HP grants |cffffcc00+8|r armor",
+            "Attacks slow the target's movement and attack speed.": "Attacks slow the target's movement and attack speed.",
+        }
+        for text, want in cases.items():
+            self.assertEqual(item_style.glossary_text(text), want)
+            self.assertEqual(item_style.glossary_problems(want), [])
+
+    def test_glossary_doc_lists_every_name(self):
+        doc = lua("ai_docs/style.md")
+        for name, _ in item_style.GLOSSARY:
+            self.assertIn(f"| {name} |", doc)
 
 
 TOWNS = {"The Great Forest": (-900, -7900, 3500), "Middlestone": (-700, 3000, 3500),

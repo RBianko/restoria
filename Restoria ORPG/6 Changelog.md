@@ -9,6 +9,7 @@
 | v0.9 | 2026-12-02: item quality by name color: set items rare (blue), shop items and low-level creep drops common (white), other creep and boss drops uncommon (green), boss uniques legendary (orange) |
 | v0.9 | 2026-12-02: Level 2-3 Spellbooks are sold in Middlestone, Level 4-5 only in Icy Hills |
 | v0.9 | 2026-12-02: elixirs of tiers 2-4 (300 / 600 / 1000 HP, 120 / 240 / 400 MP): tier 2 in Middlestone, tier 3 in Icy Hills, tier 4 in Deadway Camp; tier 1 stays in The Great Forest |
+| v0.9 | 2026-12-02: item and set tooltips name stats one way, WoW style: Strength, Armor, Damage, Attack Speed, Movement Speed, Spell Power, Heal Power, Health, Mana, Health/Mana Regeneration, All Stats |
 | v0.9 | added Damage and Heal printing |
 | v0.9 | reworked Beginners skills |
 | v0.9 | reworked 1st profession skills progression — now you get 1st skill at lvl 10, 2nd at lvl 12 and 3rd at lvl 15 |

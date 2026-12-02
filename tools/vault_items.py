@@ -19,6 +19,7 @@ VP_COST = {
     "hp": 0.3, "mp": 0.4, "hp/s": 5, "mp/s": 15,
     "move speed": 10, "running speed": 10,
     "%attack speed": 10, "%spell power": 10, "%spell strength": 10, "%heal power": 10,
+    "all stats": 10, "health": 0.3, "mana": 0.4, "health regeneration": 5, "mana regeneration": 15, "movement speed": 10,
 }
 
 TOWNS = [

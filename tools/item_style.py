@@ -1,7 +1,8 @@
 """Item name quality colors and tooltip stat glossary: rules, lint and ops generation.
 
-python3 -I tools/item_style.py quality   prints an objedit ops list that recolors equipment names by quality
-python3 -I tools/item_style.py lint      prints items whose names break the rules (exit 1 if any)
+python3 -I tools/item_style.py quality    ops that recolor equipment names by quality (w3t)
+python3 -I tools/item_style.py glossary   ops that rename stats in item tooltips (w3t) or, with w3h, set buff texts
+python3 -I tools/item_style.py lint       names and stat words that break the rules (exit 1 if any)
 """
 import json
 import re
@@ -23,6 +24,28 @@ QUALITY_COLORS = {
 COLOR = re.compile(r"\|c[0-9a-fA-F]{8}|\|r")
 LEVEL_SUFFIX = re.compile(r"\s*\((\d+)(?:st|nd|rd|th) level\)\s*$")
 TRASH_LEVEL = 5
+
+GLOSSARY = [
+    ("Attack Speed", ["of the attack rate", "attack speed"]),
+    ("Movement Speed", ["movement speed", "running speed", "move speed"]),
+    ("Spell Power", ["spell power", "spell strength"]),
+    ("Heal Power", ["heal power"]),
+    ("Health Regeneration", ["hp/s", "health regeneration"]),
+    ("Mana Regeneration", ["mp/s", "mana regeneration"]),
+    ("All Stats", ["all stats", "stats"]),
+    ("Strength", ["strength"]),
+    ("Agility", ["agility"]),
+    ("Intelligence", ["intelligence"]),
+    ("Armor", ["armor"]),
+    ("Damage", ["damage", "attack"]),
+    ("Health", ["health", "hp"]),
+    ("Mana", ["mana", "mp"]),
+]
+UNSIGNED_OK = {"Health", "Mana"}
+_TERMS = sorted(((alias, name) for name, aliases in GLOSSARY for alias in aliases), key=lambda t: -len(t[0]))
+_NUMBER = r"(?P<num>(?P<sign>[+-]\s*)?\d+(?:\.\d+)?\s*%?)(?P<close>(?:\|r)?\s*)"
+STAT = re.compile(_NUMBER + "(?P<term>" + "|".join(re.escape(a) for a, _ in _TERMS) + r")(?![\w/])", re.I)
+_CANON = {alias: name for alias, name in _TERMS}
 
 
 def strip_colors(text):
@@ -104,6 +127,50 @@ class Data:
         return (f"{color}{name}|r" if color else name) + suffix
 
 
+PROSE = re.compile(r"^\[[^\]]+\]\s*[A-Za-z]")
+
+
+def _stat_matches(line):
+    if PROSE.match(strip_colors(line).strip()):
+        return []
+    out = []
+    for m in STAT.finditer(line):
+        name = _CANON[m.group("term").lower()]
+        if m.group("sign") or (name in UNSIGNED_OK and "%" not in m.group("num")):
+            out.append((m, name))
+    return out
+
+
+def glossary_text(text):
+    lines = text.split("|n")
+    for i, line in enumerate(lines):
+        for m, name in reversed(_stat_matches(line)):
+            line = line[:m.start("term")] + name + line[m.end("term"):]
+        lines[i] = line
+    return "|n".join(lines)
+
+
+def glossary_problems(text):
+    return [m.group("term") for line in (text or "").split("|n") for m, name in _stat_matches(line) if m.group("term") != name]
+
+
+def glossary_targets(data, ext):
+    if ext == "w3h":
+        texts = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
+        buffs = _objects("w3h", texts)
+        codes = re.findall(r'"(B\w{3})"', " ".join(re.findall(r"buffs = \{([^}]*)\}", _lua("src/systems/item_sets.lua"))))
+        return [(c, f, buffs[c].get(f)) for c in codes for f in ("fube", "ftip")]
+    return [(c, f, data.items[c].get(f)) for c in sorted(data.items) for f in ("ides", "utub")]
+
+
+def glossary_ops(data, ext):
+    ops = []
+    for code, field, text in glossary_targets(data, ext):
+        if text and glossary_text(text) != text:
+            ops.append({"op": "set", "obj": code, "field": field, "level": 0, "value": glossary_text(text)})
+    return ops
+
+
 def quality_ops(data):
     ops = []
     for code in sorted(data.items):
@@ -126,6 +193,10 @@ def lint(data):
             for field in ("unam", "utip"):
                 if data.items[code].get(field) != want:
                     problems.append(f"{code} {field}: {data.items[code].get(field)!r} is not {q} {want!r}")
+    for ext in ("w3t", "w3h"):
+        for code, field, text in glossary_targets(data, ext):
+            for term in glossary_problems(text):
+                problems.append(f"{code} {field}: stat {term!r} is not in the glossary form")
     return problems
 
 
@@ -137,6 +208,9 @@ def main(argv):
     data = Data()
     if argv[1:] == ["quality"]:
         sys.stdout.write(write_ops(quality_ops(data)))
+        return 0
+    if argv[1:2] == ["glossary"]:
+        sys.stdout.write(write_ops(glossary_ops(data, argv[2] if len(argv) > 2 else "w3t")))
         return 0
     if argv[1:] == ["lint"]:
         problems = lint(data)
