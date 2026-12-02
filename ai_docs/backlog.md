@@ -5,6 +5,26 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Open
 Every bug from the first pass is fixed (see below). The "Suspicious code" sections of `systems/*.md` were written before these fixes and also list minor leaks (locations, effects, groups) and smells that are still open; check them against the code before acting.
 
+- Quest chains and zone gates (2026-12-02, branch `feat/quest-chains`, `systems/quests_and_world.md` "Quest chains,
+  trophies and zone gates"): plain-tested; the five `chain_*` autotests and the updated `frozen_valley_quest_*`,
+  `dw_quest_*`, `dw_teleport_round_trip` are written, not yet run in game. Open:
+  - **Every gate has a way round on foot** (pathing map `war3map.wpm` plus the placed trees and pathing blockers, trees
+    and `YTpc` 128 x 128, `YTpb` 64 x 64, a hero needing 2 x 2 cells, each gate blocked as a 640-wide disc; gate
+    footprints are not known, so this is an estimate). Routes found with all three gates shut: Middlestone -> Cospar via
+    (-5520, -3472), (-8368, -3280), (-9904, -1936), (-12592, -1744), (-14704, -976), (-13520, -3184), north of `LTg3`
+    through `gg_rct_DeadlyWaySouth` and along the top of the camps; Cospar -> Icy Hills via (-14544, -5168),
+    (-16784, -7248), (-19344, -7568), (-19664, -8688), west of `ITg2`; Middlestone -> Deadway Camp via (-5520, -3472),
+    (-8368, -3280), (-9168, -2640), (-9168, -1200), (-8336, -592), south and west of `DTg3`. Until the owner closes these
+    in World Editor (cliffs or pathing blockers), the gates only close their own corridor; the teleport buttons are the
+    real lock. Check in game by walking a hero round a shut gate.
+  - Not built: Powder Run (`bc_powder`, needs the Black Powder item), the item rolls of the bandit rows (Roadwarden,
+    Highwayman and Exile items do not exist yet), the port of Q8 / Q10 / Q11 to `QuestKit` with windows 10-20 / 15-27 and
+    without the Q7 / Q9 condition (design section 3).
+  - Needs eyes on screen: the gate open animation (`ModifyGateBJ`) of `LTg3`, `ITg2`, `DTg3`; the trophy icons; King
+    Alred's mark (his `QuestKit` mark is hidden while Q9 is not turned in or Q7 is in progress); the placeholder names
+    "Spirit Warden" (`npn5`) and "Watch Keeper" (`Efur`) given by `rename`.
+  - Edge: Q7 turned in after Q9 puts a stray legacy "!" for Q9 on the King (legacy code). Vault notes not regenerated
+    (`tools/vault_export.py`).
 - The Deadly Way (2026-11-30, provisional placement, see `systems/quests_and_world.md`): not checked on screen: Grif `n5G0` is an `ncap` copy with "Is a Building" off (model, walk animation, selection circle and pathing unverified), the Bone Pile look (Skeletal Orc at 0.7 scale), creep pack spacing on the bare paint. Buying from the Gravewatch vendors is not covered by an autotest (script purchase orders are rejected, `libs.md`). `gg_rct_DeadlyWay` also covers an empty tail of the Balar plateau (x -16 700..-14 850, y -22 530..-23 250): a hero dying there revives in Gravewatch; shrink or split the rect when the owner terraforms.
 - ~~Branch `deadly-way-creeps` (2026-11-30: `DeadlyWayCreeps`, `UnitDeltas` fields `attackCooldown`/`baseDamage`/`moveSpeed`) is plain-tested only, unverified in game~~ (merged; its eight `dw_*` autotests pass in game 2026-11-30 after one fix: a damage break now removes the channel ability, `stop` did not end the cast).
 
