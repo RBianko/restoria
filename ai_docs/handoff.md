@@ -6,7 +6,7 @@ Last updated 2026-12-03, macOS session. Read this first (start at "Next session"
 
 Owner-facing docs moved to the Obsidian vault `Restoria ORPG/` (owner, 2026-12-03): reports, decisions to confirm and design for the owner are written and read only there; the Claude Docs project page mentioned further down is retired.
 
-Test build `restoria_b005.w3x` (2026-12-03, `~/Downloads/claude/restoria/`) holds everything merged on 2026-12-02/03 (main at 5ca45ff, full in-game suite green on macOS). Branch `feat/quest-leftovers` (Q8/Q10/Q11 on `QuestKit` with level windows, Powder Run, bandit quest reward items) merged (2026-12-03, merge eb9c3c0, full in-game suite green); vault task 57 can be closed. Owner's part: close the three gate bypasses in World Editor (`backlog.md`, picture `gate_bypasses.png`).
+Test build `restoria_b006.w3x` (2026-12-03, `~/Downloads/claude/restoria/`) holds everything merged on 2026-12-02/03 incl. quest leftovers and item names (main at 0882fd8; full in-game suite 524/524 on macOS before the item-name merge, 12/12 smoke after). All 26 vault backlog tasks are closed; the owner's report with rulings to confirm is the vault note `Restoria ORPG/1 Обзор/Отчёт 2026-12-03.md`. In progress: cast time for magic skills (design `ai_docs/design/cast_time.md` on branch `feat/cast-core`: probes, `Cast` core, cast bar, Resurrection and Deadeye ports); per-skill cast times (plan steps 3-5) wait for the owner's answers to the six questions in the report. Owner's part: close the three gate bypasses in World Editor (`backlog.md`, picture `gate_bypasses.png`).
 
 ### Item names merged and run in game (2026-12-03, game-lane agent)
 
