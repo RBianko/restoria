@@ -26,14 +26,14 @@ BOSS_ZONES = {
 }
 INSTANCE_BOSSES = {"amatista", "noaru"}
 LEGACY_ZONES = {1: "Wolf Forest", 2: "Wolf Forest", 3: "Wolf Forest", 4: "Deep Forest", 5: "Deep Forest",
-                6: "Deep Forest", 7: "Poisonous Lands", 8: "Poisonous Lands", 9: "Magic Grove",
-                10: "Magic Grove", 11: "Magic Grove"}
+                6: "Deep Forest", 7: "Poisonous Lands", 9: "Magic Grove"}
 LEGACY_PREREQ = {
     2: "Q1 выполнен", 3: "Q2 выполнен", 4: "Q3 выполнен или в инвентаре I02L",
-    5: "Q4 выполнен", 6: "Q5 выполнен", 7: "Q6 выполнен или в инвентаре I02K", 8: "Q7 начат",
-    9: "Q7 выполнен или в инвентаре I02J", 10: "Q9 начат", 11: "Q9 начат",
+    5: "Q4 выполнен", 6: "Q5 выполнен", 7: "Q6 выполнен или в инвентаре I02K",
+    9: "Q7 выполнен или в инвентаре I02J",
 }
 QUESTKIT_FILES = {"src/quests/frozen_valley.lua": "Frozen Valley", "src/quests/deadly_way.lua": "The Deadly Way"}
+QUESTKIT_ZONES = {"spider_venom": "Poisonous Lands", "sowuh_energy": "Magic Grove", "owl_rage": "Magic Grove"}
 QUESTKIT_NUMBERS = {"dw_road": "20a", "dw_bones": "20b", "dw_choir": "20c", "dw_sap": "20d", "dw_dust": "22a"}
 
 LUA_DUMP = r"""
@@ -348,7 +348,7 @@ def export_quests(units, names, mob_names, boss_names, kit_quests, kit_givers):
         write_note("%s/%s.md" % (QUESTS_DIR, note), fm, "\n".join(lines))
     giver_types = {g["id"]: g["type"] for g in kit_givers}
     for q in kit_quests:
-        zone = QUESTKIT_FILES.get(q["__file"])
+        zone = QUESTKIT_ZONES.get(q["id"]) or QUESTKIT_FILES.get(q["__file"])
         tag = strip_colors(q.get("tag", ""))
         note = quest_note_name(q["name"], tag)
         giver_code = giver_types.get(q["giver"])
@@ -394,7 +394,8 @@ def export():
     boss_files = ["src/bosses/shares.lua"] + sorted(
         os.path.join("src/bosses", f) for f in os.listdir(os.path.join(ROOT, "src", "bosses"))
         if f.endswith(".lua") and f != "shares.lua")
-    data = run_lua(["src/systems/drops.lua", *boss_files, "src/quests/frozen_valley.lua", "src/quests/deadly_way.lua"])
+    data = run_lua(["src/systems/drops.lua", *boss_files, "src/quests/frozen_valley.lua", "src/quests/deadly_way.lua",
+                    "src/quests/middlestone.lua"])
     conditions = trophy_conditions()
     mob_names = export_mobs(units, names, data["drops"], conditions)
     boss_names = export_bosses(units, names, data["bosses"], data["drops"], conditions)

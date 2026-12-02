@@ -1,6 +1,6 @@
 # Quest chains, trophies and zone gates (design, 2026-12-02)
 
-Status: implemented 2026-12-02 on branch `feat/quest-chains` as amended by "Owner answers" (no chain stage); as built: `systems/quests_and_world.md` "Quest chains, trophies and zone gates". Not built: Q8 / Q10 / Q11 port, Powder Run, bandit reward items (`backlog.md`). Source: the owner's four `#claude` tasks in `Restoria ORPG/Для Claude.md`
+Status: implemented 2026-12-02 on branch `feat/quest-chains` as amended by "Owner answers" (no chain stage); as built: `systems/quests_and_world.md` "Quest chains, trophies and zone gates". Q8 / Q10 / Q11 ported, Powder Run and the bandit reward items (`I588`-`I58D`) built 2026-12-03. Source: the owner's four `#claude` tasks in `Restoria ORPG/Для Claude.md`
 ("Квесты", from his notes in `1 Обзор/Обзор.md`):
 
 1. Frozen Valley: boss quests as a chain, mob quests from other NPCs; The Deadly Way quest only after the Balar quest.
@@ -53,7 +53,7 @@ Alred ("go to the Dark Wizard"), the same shape as `dw_road`, opens the zone and
 | id | Name [tag] | Objective | Gold / XP | Accept from | Reward window | Item roll |
 |---|---|---|---|---|---|---|
 | `bc_orders` | Sealed Orders [Part 1] | collect 3 Sealed Orders (new quest item) | 900 / 3000 | 25 | 25-35 | none |
-| `bc_cospar` | The Bandit Lord [Raid] | kill `n000` Cospar | 1200 / 5500 | 25 | 25-35 | Roadwarden Bulwark / Highwayman's Dirk / Exile's Prayer Orb 10 % each |
+| `bc_cospar` | The Bandit Lord [Raid] | kill `n000` Cospar | 1200 / 5500 | 25 | 25-35 | Roadwarden Bulwark `I588` / Highwayman's Dirk `I589` / Exile's Prayer Orb `I58A` 10 % each (**done**) |
 | `fv_road` | The Frozen Road [Part 1] | visit the Dark Wizard | 500 / 3000 | 33 | 33-45 | none |
 
 Values from the vault drafts (`4 Локации/Квесты`, 12 and 12d); `fv_road` scaled down from `dw_road` (600 / 4000).
@@ -75,15 +75,15 @@ playing users at accept time.
 
 | Plan / id | Giver | Mobs or items | Count | Window from-to | Gold / XP | Repeat | Zone gate | Status |
 |---|---|---|---|---|---|---|---|---|
-| 8 Spider Venom | Priestess of the Moon `gg_unit_h02D_0001` (Middlestone) | `n00D` Poisonous spider | 3 + N | 10-20 (today 10-30, needs Q7 started) | 450 / 1200 | repeatable | none | not done (still GUI; backlog) |
-| 10 Mysterious Energy | Ice Mage Rilai `gg_unit_h02C_0245` | `n006` Sowuh | 5 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | not done (still GUI; backlog) |
-| 11 Mysterious Rage | Stonebeard Garr `gg_unit_h005_0030` | `n003` Wild Owl | 8 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | not done (still GUI; backlog) |
+| 8 Spider Venom | Priestess of the Moon `gg_unit_h02D_0001` (Middlestone) | `n00D` Poisonous spider | 3 + N | 10-20 (today 10-30, needs Q7 started) | 450 / 1200 | repeatable | none | **done** (`spider_venom`) |
+| 10 Mysterious Energy | Ice Mage Rilai `gg_unit_h02C_0245` | `n006` Sowuh | 5 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | **done** (`sowuh_energy`) |
+| 11 Mysterious Rage | Stonebeard Garr `gg_unit_h005_0030` | `n003` Wild Owl | 8 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | **done** (`owl_rage`) |
 | 12a `bc_draenei` Hired Blades | Prince Noah `gg_unit_h02B_0480` | `ndrd` `ndrf` `ndrw` `ndrs` (any draenei) | 5 | 25-35 | 600 / 1500, Exile's Vestments 15 % | one-shot | Bandit Camps | **done** |
 | 12b `bc_wanted` Wanted Road Bandits | Prince Noah | `n00J` Bandit | 6 + N | 25-35 | 700 / 2000, Highwayman's Gloves 15 % | one-shot | Bandit Camps | **done** |
 | 13 `bc_road` Road Bounty | Prince Noah | `n00J` Bandit | 8 + N | 25-35 | 700 / 2000 | repeatable | Bandit Camps | **done** |
 | 12c `bc_goods` Recovered Goods | Erida `gg_unit_h029_0757` | collect 6 Stolen Goods from `n00K` Burgal, 35 % while active | 6 | 25-35 | 800 / 2500, Roadwarden Hauberk 15 % | one-shot | Bandit Camps | **done** |
 | 14 `bc_burgal` Burgal Bounty | Erida | `n00K` Burgal | 6 + N | 27-35 | 750 / 2200 | repeatable | Bandit Camps | **done** |
-| 14a `bc_powder` Powder Run | Erida | collect 15 Black Powder from the inventory | 15 | 25-35 | 600 / 1800 | repeatable | Bandit Camps | not built (no Black Powder item; backlog) |
+| 14a `bc_powder` Powder Run | Erida | collect 15 Black Powder from the inventory | 15 | 25-35 | 600 / 1800 | repeatable | Bandit Camps | **done** (`I587` drops from `n00J` / `n00K` at 75 % while active) |
 | 18 `fv_ghosts` Restless Spirits | FV town NPC `npn5` (-17597, -8841) | `ngh2` Cold Ghost, `n019` Frost Wraith | 8 + N | 35-45 (today 25-45) | 900 / 4000 | repeatable | Frozen Valley | **done** |
 | 19 `fv_guardians` Fallen Watch | FV town NPC `Efur` (-18009, -8544) | `ndmu` Fallen Guardian, `n01A` Frostbound Guardian | 6 + N | 37-45 (today 25-45) | 1000 / 4500 | repeatable | Frozen Valley | **done** |
 | 21 `dw_skeletons` Bones of the Way | Warden Halvar | `n5C1` Bonewalker | 8 + N | 45-55 | 1200 / 6000 | repeatable | Deadly Way | **done** |
@@ -182,9 +182,9 @@ The other placed gates are not part of this: `B004` Great Eastern Gate (Taro'zul
 | FV rows: `pass` on `askara` / `cronk` / `balar`, mob rows to the `npn5` / `Efur` givers, windows | `src/quests/frozen_valley.lua` | **done** |
 | `dw_road` pass (Balar), `pass.quest` order of 20b / 20c / 20 / 20d | `src/quests/deadly_way.lua` | **done** |
 | Legacy givers Q4, Q7, Q9: trophy search in pet bag, consume only if needed, stage as a pass | `q04_06_beorn.lua`, `q07_amatista.lua`, `q09_noaru.lua` conditions and accept blocks | **done** (no stage) |
-| Q8, Q10, Q11 as QuestKit rows (no Q7 / Q9 condition, new windows) | `q08_poison.lua`, `q10_11_sovuhi.lua` replaced; `setup.lua` arrays and QMarks entries removed | not done (backlog) |
+| Q8, Q10, Q11 as QuestKit rows (no Q7 / Q9 condition, new windows) | `q08_poison.lua`, `q10_11_sovuhi.lua` replaced; `setup.lua` arrays and QMarks entries removed | **done** (`middlestone.lua`) |
 | Trophy drops (`questKitIdle`, Noaru entry, Cospar row) | `src/systems/drops.lua` `BOSSES` | **done** (`Chain.trophyDrops`, one block) |
-| Five trophy items, Sealed Orders, Stolen Goods (Black Powder) | `map/war3map.w3t` via `objedit`; appended to `SaveLoad.ITEM_TYPES` | **done** (`I580`-`I586`; Black Powder not built; trophies not in `ITEM_TYPES`) |
+| Five trophy items, Sealed Orders, Stolen Goods (Black Powder) | `map/war3map.w3t` via `objedit`; appended to `SaveLoad.ITEM_TYPES` | **done** (`I580`-`I587`, Black Powder `I587` 2026-12-03; trophies and quest items not in `ITEM_TYPES`) |
 | Save format 3 (stage), v2 stage from level | `src/systems/save_load/save_load.lua`, `tests/save_load_test.lua` | dropped (owner answer 3) |
 | Gates `LTg3`, `ITg2`, `DTg3` lookup | `src/generated/destructables.lua` (next to `B004`) | **done** (`Chain.GATES`, `chain.lua`) |
 | Zone buttons added on open | `src/systems/teleport.lua` (`Trig_Teleport_InitActions` split into a rebuild per dialog) | **done** |
