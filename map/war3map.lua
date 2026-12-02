@@ -14700,7 +14700,7 @@ do
 		{code = "A2U2", tier = 2, kind = "damage", shape = "maul", stat = "S", damage = "physical", flat = 130, k = 1.05},
 		{code = "A2K1", tier = 2, kind = "heal", shape = "lifebloom", stat = "INT", flat = 105, k = 0.85,
 			second = {kind = "heal", stat = "INT", flat = 50, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
-		{code = "A2K2", tier = 2, levels = 3, kind = "heal", shape = "grove", stat = "INT", flat = {10, 12, 14}, k = {0.10, 0.12, 0.14},
+		{code = "A2K2", tier = 2, levels = 3, kind = "heal", shape = "grove", stat = "INT", flat = {10, 12, 14}, k = {0.10, 0.12, 0.14}, castTime = 2.0,
 			second = {kind = "heal", stat = "INT", flat = {150, 150, 150}, k = {1.50, 1.50, 1.50}}},
 		{code = "A2K5", tier = 2, kind = "damage", shape = "swarm", stat = "INT", flat = 180, k = 1.50, duration = 6, ticks = 6},
 		{code = "A2K3", tier = 2, kind = "damage", shape = "thornbind", stat = "INT", flat = 195, k = 1.65, castTime = 1.5},
@@ -14712,10 +14712,10 @@ do
 		{code = "A2M1", tier = 2, kind = "damage", shape = "brand", stat = "INT", flat = 50, k = {0.45, 0.50, 0.55, 0.60, 0.65}},
 		{code = "A2M2", tier = 2, kind = "damage", shape = "spirit_drain", stat = "INT", flat = 275, k = 2.30},
 		-- Ultimates have 3 levels; levels 4-5 repeat level 3 only to keep the row shape.
-		{code = "A2O4", tier = 2, kind = "damage", shape = "plague", stat = "INT", flat = {400, 460, 520, 520, 520}, k = {3.0, 3.1, 3.2, 3.2, 3.2}},
-		{code = "A2E5", tier = 2, kind = "damage", shape = "maelstrom", stat = "INT", flat = {45, 50, 55, 55, 55}, k = {0.40, 0.45, 0.50, 0.50, 0.50}},
+		{code = "A2O4", tier = 2, kind = "damage", shape = "plague", stat = "INT", flat = {400, 460, 520, 520, 520}, k = {3.0, 3.1, 3.2, 3.2, 3.2}, castTime = 2.0},
+		{code = "A2E5", tier = 2, kind = "damage", shape = "maelstrom", stat = "INT", flat = {45, 50, 55, 55, 55}, k = {0.40, 0.45, 0.50, 0.50, 0.50}, castTime = 2.0},
 		{code = "A2R4", tier = 2, kind = "damage", shape = "whirlwind", stat = "STR", damage = "physical", flat = {50, 56, 62, 62, 62}, k = {0.45, 0.50, 0.55, 0.55, 0.55}},
-		{code = "A2S5", tier = 2, kind = "damage", shape = "meteor", stat = "INT", flat = {450, 510, 570, 570, 570}, k = {3.6, 3.7, 3.8, 3.8, 3.8}},
+		{code = "A2S5", tier = 2, kind = "damage", shape = "meteor", stat = "INT", flat = {450, 510, 570, 570, 570}, k = {3.6, 3.7, 3.8, 3.8, 3.8}, castTime = 2.0},
 		{code = "A2N5", tier = 2, kind = "damage", shape = "deadeye", stat = "AGI", flat = {500, 575, 650, 650, 650}, k = {4.0, 4.1, 4.2, 4.2, 4.2}},
 	}
 
@@ -15639,7 +15639,7 @@ do
 
 	Spells.register("A2S1", flamestrike, {castTime = SkillScaling.row("A2S1").castTime})
 	Cast.on(onFlameCast)
-	Spells.register("A2S5", meteor)
+	Spells.register("A2S5", meteor, {castTime = SkillScaling.row("A2S5").castTime})
 	Spells.register("A2S2", elementalBurst)
 	Spells.register("A2S3", frostNova)
 
@@ -16722,7 +16722,7 @@ do
 
 	Spells.register("A2O1", soulSiphon)
 	Spells.register("A2O2", hexOfDecay)
-	Spells.register("A2O4", plagueNova)
+	Spells.register("A2O4", plagueNova, {castTime = SkillScaling.row("A2O4").castTime})
 	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
 
 	function Overlord.init()
@@ -17233,7 +17233,7 @@ do
 	end
 
 	Spells.register("A2E1", chainLightning, {castTime = SkillScaling.row("A2E1").castTime})
-	Spells.register("A2E5", maelstrom)
+	Spells.register("A2E5", maelstrom, {castTime = SkillScaling.row("A2E5").castTime})
 	Spells.register("A2E2", earthsplitter)
 	Spells.register("A2E3", stormShield)
 	Spells.register("A2E4", stormTotem)
@@ -17979,7 +17979,7 @@ do
 	end
 
 	Spells.register("A2K1", lifebloom)
-	Spells.register("A2K2", grove)
+	Spells.register("A2K2", grove, {castTime = SkillScaling.row("A2K2").castTime})
 	Spells.register("A2K3", thornbind, {castTime = SkillScaling.row("A2K3").castTime})
 	Spells.register("A2K4", barkskin)
 	Spells.register("A2K5", insectSwarm)

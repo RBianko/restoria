@@ -260,7 +260,7 @@ do
 	end
 
 	Spells.register("A2K1", lifebloom)
-	Spells.register("A2K2", grove)
+	Spells.register("A2K2", grove, {castTime = SkillScaling.row("A2K2").castTime})
 	Spells.register("A2K3", thornbind, {castTime = SkillScaling.row("A2K3").castTime})
 	Spells.register("A2K4", barkskin)
 	Spells.register("A2K5", insectSwarm)

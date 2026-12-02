@@ -22371,19 +22371,19 @@ Grove Guardian [|cffffcc00Ultimate, Level 3 of 3|r]
 STRING 7662
 // Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
 {
-Summons a treant for |cffffcc0030 sec.|r (|cffffcc00600 + 8 x INT|r HP, attack |cffffcc0024 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0010 + 0.1 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
+Summons a treant for |cffffcc0030 sec.|r (|cffffcc00600 + 8 x INT|r HP, attack |cffffcc0024 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0010 + 0.1 x INT|r HP per second.|nHeal power increases the healing.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
 }
 
 STRING 7663
 // Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
 {
-Summons a treant for |cffffcc0035 sec.|r (|cffffcc00700 + 8 x INT|r HP, attack |cffffcc0026 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0012 + 0.12 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
+Summons a treant for |cffffcc0035 sec.|r (|cffffcc00700 + 8 x INT|r HP, attack |cffffcc0026 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0012 + 0.12 x INT|r HP per second.|nHeal power increases the healing.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
 }
 
 STRING 7664
 // Abilities: A2K2 (Grove Guardian), Ubertip (Tooltip - Normal - Extended)
 {
-Summons a treant for |cffffcc0040 sec.|r (|cffffcc00800 + 8 x INT|r HP, attack |cffffcc0028 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0014 + 0.14 x INT|r HP per second.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 70 sec.
+Summons a treant for |cffffcc0040 sec.|r (|cffffcc00800 + 8 x INT|r HP, attack |cffffcc0028 + 0.25 x INT|r). It lands healing allies within 400 for |cffffcc00150 + 1.5 x INT|r; while it stands they heal |cffffcc0014 + 0.14 x INT|r HP per second.|nHeal power increases the healing.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 70 sec.
 }
 
 STRING 7665
@@ -22701,7 +22701,7 @@ Plague Nova [|cffffcc00Ultimate, Level 1 of 3|r]
 STRING 7717
 // Abilities: A2O4 (Plague Nova), Ubertip (Tooltip - Normal - Extended)
 {
-Releases a plague on enemies within 500: |cffffcc00400 + 3 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
+Releases a plague on enemies within 500: |cffffcc00400 + 3 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
 }
 
 STRING 7718
@@ -22713,7 +22713,7 @@ Plague Nova [|cffffcc00Ultimate, Level 2 of 3|r]
 STRING 7719
 // Abilities: A2O4 (Plague Nova), Ubertip (Tooltip - Normal - Extended)
 {
-Releases a plague on enemies within 500: |cffffcc00460 + 3.1 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
+Releases a plague on enemies within 500: |cffffcc00460 + 3.1 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
 }
 
 STRING 7720
@@ -22725,7 +22725,7 @@ Plague Nova [|cffffcc00Ultimate, Level 3 of 3|r]
 STRING 7721
 // Abilities: A2O4 (Plague Nova), Ubertip (Tooltip - Normal - Extended)
 {
-Releases a plague on enemies within 500: |cffffcc00520 + 3.2 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|n|cFF77BBFFCooldown|r: 70 sec.
+Releases a plague on enemies within 500: |cffffcc00520 + 3.2 x INT|r damage over |cffffcc0010 sec.|r An enemy that dies with the plague on it heals the Overlord for |cffffcc005%|r of his max HP.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 70 sec.
 }
 
 STRING 7722
@@ -22803,7 +22803,7 @@ Maelstrom [|cffffcc00Ultimate, Level 1 of 3|r]
 STRING 7734
 // Abilities: A2E5 (Maelstrom), Ubertip (Tooltip - Normal - Extended)
 {
-A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0045 + 0.4 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
+A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0045 + 0.4 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
 }
 
 STRING 7735
@@ -22815,7 +22815,7 @@ Maelstrom [|cffffcc00Ultimate, Level 2 of 3|r]
 STRING 7736
 // Abilities: A2E5 (Maelstrom), Ubertip (Tooltip - Normal - Extended)
 {
-A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0050 + 0.45 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
+A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0050 + 0.45 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
 }
 
 STRING 7737
@@ -22827,7 +22827,7 @@ Maelstrom [|cffffcc00Ultimate, Level 3 of 3|r]
 STRING 7738
 // Abilities: A2E5 (Maelstrom), Ubertip (Tooltip - Normal - Extended)
 {
-A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0055 + 0.5 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|n|cFF77BBFFCooldown|r: 90 sec.
+A storm over the area for |cffffcc006 sec.|r: |cffffcc002|r zaps per second on random enemies inside for |cffffcc0055 + 0.5 x INT|r damage each, and every zap adds |cffffcc001|r Static. Enemies inside are slowed by |cffffcc0030%|r.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 90 sec.
 }
 
 STRING 7739
@@ -22905,7 +22905,7 @@ Meteor [|cffffcc00Ultimate, Level 1 of 3|r]
 STRING 7751
 // Abilities: A2S5 (Meteor), Ubertip (Tooltip - Normal - Extended)
 {
-Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00450 + 3.6 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
+Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00450 + 3.6 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 90 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
 }
 
 STRING 7752
@@ -22917,7 +22917,7 @@ Meteor [|cffffcc00Ultimate, Level 2 of 3|r]
 STRING 7753
 // Abilities: A2S5 (Meteor), Ubertip (Tooltip - Normal - Extended)
 {
-Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00510 + 3.7 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
+Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00510 + 3.7 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 80 sec.|n|cffffcc00Upgraded with Ultimate Tome. |r
 }
 
 STRING 7754
@@ -22929,7 +22929,7 @@ Meteor [|cffffcc00Ultimate, Level 3 of 3|r]
 STRING 7755
 // Abilities: A2S5 (Meteor), Ubertip (Tooltip - Normal - Extended)
 {
-Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00570 + 3.8 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|n|cFF77BBFFCooldown|r: 70 sec.
+Calls a meteor that lands after |cffffcc001.5 sec.|r: enemies within 350 take |cffffcc00570 + 3.8 x INT|r damage and are stunned for |cffffcc001.5 sec.|r, and the ground burns for |cffffcc004 sec.|r for |cffffcc0025%|r more. Attunes the Sorcerer to Fire.|nCast time |cffffcc002.0|r s.|n|cFF77BBFFCooldown|r: 70 sec.
 }
 
 STRING 7756

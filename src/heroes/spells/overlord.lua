@@ -175,7 +175,7 @@ do
 
 	Spells.register("A2O1", soulSiphon)
 	Spells.register("A2O2", hexOfDecay)
-	Spells.register("A2O4", plagueNova)
+	Spells.register("A2O4", plagueNova, {castTime = SkillScaling.row("A2O4").castTime})
 	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
 
 	function Overlord.init()

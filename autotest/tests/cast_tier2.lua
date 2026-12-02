@@ -129,6 +129,41 @@ do
 				local amount = SkillScaling.amount(hero, SkillScaling.row("A2K3"), level)
 				AT_Check(near(firstHit(since, hero, target), amount), "Thornbind " .. firstHit(since, hero, target) .. ", formula " .. amount)
 			end},
+		{code = "A2S5", ult = true, hero = "H00U", order = "blizzard", kind = "point", delay = Sorcerer.METEOR_DELAY,
+			setup = function() return dummy(AGGRO, 500) end,
+			landed = function(hero, target, since) return #hits(since, hero, target) > 0 end,
+			verify = function(hero, target, since, _, level)
+				local amount = SkillScaling.amount(hero, SkillScaling.row("A2S5"), level)
+				AT_Check(near(firstHit(since, hero, target), amount), "Meteor " .. firstHit(since, hero, target) .. ", formula " .. amount)
+			end},
+		{code = "A2E5", ult = true, hero = "H00S", order = "blizzard", kind = "point",
+			setup = function() return dummy(AGGRO, 500) end,
+			landed = function(hero) return Seer.maelstromOf(hero) ~= nil end,
+			verify = function(hero, target, since, _, level)
+				local amount = SkillScaling.amount(hero, SkillScaling.row("A2E5"), level)
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, target) > 0 end, 1.0, 0.05), "no zap")
+				AT_Check(near(firstHit(since, hero, target), amount), "Maelstrom zap " .. firstHit(since, hero, target) .. ", formula " .. amount)
+				Zones.stop(Seer.maelstromOf(hero))
+			end},
+		{code = "A2O4", ult = true, hero = "H003", order = "roar", kind = "none",
+			setup = function() return dummy(AGGRO, 300) end,
+			landed = function(hero, target) return SkillMarks.get(target, "plague", hero) ~= nil end,
+			verify = function(hero, target, since, _, level)
+				local tick = SkillScaling.amount(hero, SkillScaling.row("A2O4"), level) / Overlord.PLAGUE_TICKS
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, target) > 0 end, 1.5, 0.05), "no plague tick")
+				AT_Check(near(firstHit(since, hero, target), tick), "Plague tick " .. firstHit(since, hero, target) .. ", formula " .. tick)
+			end},
+		{code = "A2K2", ult = true, hero = "H00T", order = "forceofnature", kind = "point",
+			setup = function() return dummy(P, 350, 0, {life = 1000, maxLife = 100000}) end,
+			landed = function(hero) return Keeper.treantOf(hero) ~= nil end,
+			verify = function(hero, target, _, healsSince, level)
+				local treant = Keeper.treantOf(hero)
+				T.spawned[#T.spawned + 1] = treant
+				PauseUnit(treant, true)
+				local landing = SkillScaling.amount(hero, SkillScaling.row("A2K2"), level, "second")
+				local healed = T.healsOn(healsSince, hero, target)
+				AT_Check(near(healed, landing), "Grove Guardian landing heal " .. healed .. ", formula " .. landing)
+			end},
 	}
 
 	local function specOf(code)
@@ -221,7 +256,7 @@ do
 	end)
 
 	-- Production cast times; tests may scale them with Cast.TIME_SCALE, this pins the shipped values.
-	local PRODUCTION = {A2E1 = 1.5, A2S1 = 1.5, A2K3 = 1.5}
+	local PRODUCTION = {A2E1 = 1.5, A2S1 = 1.5, A2K3 = 1.5, A2S5 = 2.0, A2E5 = 2.0, A2O4 = 2.0, A2K2 = 2.0}
 
 	-- Stock behaviour of the rebased skills, now set on their Channel copies; mana and cooldown are the old values.
 	local REBASED = {

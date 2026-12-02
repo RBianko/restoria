@@ -312,7 +312,7 @@ do
 				local outside = ally(350, 650, 1000, 100000)
 				local landingSince = #T.heals
 				castPoint(hero, "A2K2", "forceofnature", x, y)
-				AT_Check(AT_WaitUntil(function() return Keeper.treantOf(hero) ~= nil end, 3), "no treant")
+				AT_Check(AT_WaitUntil(function() return Keeper.treantOf(hero) ~= nil end, row.castTime + 3), "no treant")
 				local treant = Keeper.treantOf(hero)
 				T.spawned[#T.spawned + 1] = treant
 				SetUnitInvulnerable(treant, true)

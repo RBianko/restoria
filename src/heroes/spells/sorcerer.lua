@@ -266,7 +266,7 @@ do
 
 	Spells.register("A2S1", flamestrike, {castTime = SkillScaling.row("A2S1").castTime})
 	Cast.on(onFlameCast)
-	Spells.register("A2S5", meteor)
+	Spells.register("A2S5", meteor, {castTime = SkillScaling.row("A2S5").castTime})
 	Spells.register("A2S2", elementalBurst)
 	Spells.register("A2S3", frostNova)
 

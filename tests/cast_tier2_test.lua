@@ -10,7 +10,7 @@ Damage = {
 Events = {onUnit = function() end}
 
 dofile(root .. "/src/heroes/skill_scaling.lua")
-for _, file in ipairs({"seer", "sorcerer", "keeper"}) do
+for _, file in ipairs({"seer", "sorcerer", "keeper", "overlord"}) do
 	dofile(root .. "/src/heroes/spells/" .. file .. ".lua")
 end
 
@@ -26,6 +26,10 @@ local CAST = {
 	A2E1 = {time = 1.5, flat = {220, 245}, k = {1.85, 1.90}},
 	A2S1 = {time = 1.5, flat = {140, 155}, k = {1.20, 1.25}, second = {flat = {80}, k = {0.65}}},
 	A2K3 = {time = 1.5, flat = {195, 220}, k = {1.65, 1.70}},
+	A2S5 = {time = 2.0, flat = {450, 510}, k = {3.6, 3.7}},
+	A2E5 = {time = 2.0, flat = {45, 50}, k = {0.40, 0.45}},
+	A2O4 = {time = 2.0, flat = {400, 460}, k = {3.0, 3.1}},
+	A2K2 = {time = 2.0, flat = {10, 12}, k = {0.10, 0.12}, second = {flat = {150}, k = {1.50}}},
 }
 
 for code, want in pairs(CAST) do
@@ -50,5 +54,7 @@ end
 -- Thermal Shock: a Frost Nova chill that was on when Flamestrike began still counts at the landing.
 check(Sorcerer.chilledSince(13.0, 12.5) and Sorcerer.chilledSince(13.0, 13.0), "chill on at the cast start")
 check(not Sorcerer.chilledSince(12.0, 12.5) and not Sorcerer.chilledSince(nil, 12.5), "chill over before the cast")
+
+check(Sorcerer.METEOR_DELAY == 1.50 and Sorcerer.FLAME_DELAY == 0.80, "Meteor still falls 1.5 s, Flamestrike lands 0.8 s after the cast")
 
 print("CAST_TIER2_OK")
