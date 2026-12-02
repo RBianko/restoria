@@ -11,10 +11,9 @@
   "track-changes:insert-comment": [
     {
       "modifiers": [
-        "Mod",
-        "Shift"
+        "Mod"
       ],
-      "key": "M"
+      "key": "R"
     }
   ]
 }
