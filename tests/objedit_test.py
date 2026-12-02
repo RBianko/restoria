@@ -192,6 +192,17 @@ class Edits(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("already has base", err)
 
+    def test_apply_rebase_op(self):
+        f = self.dir / "war3map.w3a"
+        ops = self.dir / "ops.json"
+        ops.write_text('[{"op": "rebase", "obj": "A01K", "base": "ANcl"},'
+                       ' {"op": "delete-field", "obj": "A01K", "field": "Udc1", "level": null}]', encoding="utf-8")
+        self.edit("apply", f, ops)
+        diff = self.typed_diff("war3map.w3a")
+        self.assertIn(f"- object custom:A01K<-ACdc ({A01K_MODS} mods)", diff)
+        self.assertIn("+ object custom:A01K<-ANcl", diff[-1])
+        self.assertNotIn("Udc1", "".join(objedit.dump_lines(merged(f))).split("custom:A01K<-ANcl", 1)[1].split("custom:", 1)[0])
+
     def test_wts_edit_changes_one_string_only(self):
         wts = self.dir / "war3map.wts"
         old = wts.read_bytes()

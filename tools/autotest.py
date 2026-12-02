@@ -105,9 +105,14 @@ def bench_skill_table():
         if o.table == "orig":
             continue
         base = objedit.show_id(o.oid)
-        if base not in BENCH_ORDERS:
+        if base == "ANcl" and first_value(o, "Ncl2") == 1 and first_value(o, "Ncl6"):
+            targets = first_value(o, "atar") or ""
+            friendly = "enemies" not in targets and ("friend" in targets or "allies" in targets)
+            order, kind = first_value(o, "Ncl6"), "heal" if friendly else "enemy"
+        elif base in BENCH_ORDERS:
+            order, kind = BENCH_ORDERS[base]
+        else:
             continue
-        order, kind = BENCH_ORDERS[base]
         # Negative Rejuvenation burns an enemy; negative Mind Rot gives mana to an ally.
         if base == "Arej" and (first_value(o, "Rej1") or 0) < 0:
             kind = "enemy"

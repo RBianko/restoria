@@ -11134,73 +11134,73 @@ Lightning Strike
 STRING 5686
 // Abilities: A001 (Magical strike), Researchubertip (Tooltip - Learn - Extended)
 {
-Magical Lightning Strike deals |cffffcc001 x INT + 10 spell|r damage to an enemy unit.|n|cff77bbffCooldown|r: 8 sec.|n|n|cffffcc00+10 damage per Level.|r
+Magical Lightning Strike deals |cffffcc001 x INT + 10 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.|n|n|cffffcc00+10 damage per Level.|r
 }
 
 STRING 5687
 // Abilities: A001 (Magical strike), Ubertip (Tooltip - Normal - Extended)
 {
-Magical Lightning Strike deals |cffffcc001 x INT + 10 spell|r damage to an enemy unit.|n|cff77bbffCooldown|r: 8 sec.
+Magical Lightning Strike deals |cffffcc001 x INT + 10 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 5688
 // Abilities: A001 (Magical strike), Ubertip (Tooltip - Normal - Extended)
 {
-Magical Lightning Strike deals |cffffcc001 x INT + 20 spell|r damage to an enemy unit.|n|cff77bbffCooldown|r: 8 sec.
+Magical Lightning Strike deals |cffffcc001 x INT + 20 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 5689
 // Abilities: A001 (Magical strike), Ubertip (Tooltip - Normal - Extended)
 {
-Magical Lightning Strike deals |cffffcc001 x INT + 30 spell|r damage to an enemy unit.|n|cff77bbffCooldown|r: 8 sec.
+Magical Lightning Strike deals |cffffcc001 x INT + 30 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 5690
 // Abilities: A001 (Magical strike), Ubertip (Tooltip - Normal - Extended)
 {
-Magical Lightning Strike deals |cffffcc001 x INT + 40 spell|r damage to an enemy unit.|n|cff77bbffCooldown|r: 8 sec.
+Magical Lightning Strike deals |cffffcc001 x INT + 40 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 5691
 // Abilities: A001 (Magical strike), Ubertip (Tooltip - Normal - Extended)
 {
-Magical Lightning Strike deals |cffffcc001 x INT + 50 spell|r damage to an enemy unit.|n|cff77bbffCooldown|r: 8 sec.
+Magical Lightning Strike deals |cffffcc001 x INT + 50 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 5692
 // Abilities: A000 (Weak healing), Researchubertip (Tooltip - Learn - Extended)
 {
-Heals a friendly target by |cffffcc001 x INT + 10 |rHP.|n|cff77bbffCooldown|r: 8 sec.|n|n|cffffcc00+10 healing per Level.|r
+Heals a friendly target by |cffffcc001 x INT + 10 |rHP.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.|n|n|cffffcc00+10 healing per Level.|r
 }
 
 STRING 5693
 // Abilities: A000 (Weak healing), Ubertip (Tooltip - Normal - Extended)
 {
-Heals a friendly target by |cffffcc001 x INT + 10 |rHP.|n|cff77bbffCooldown|r: 8 sec.
+Heals a friendly target by |cffffcc001 x INT + 10 |rHP.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 5694
 // Abilities: A000 (Weak healing), Ubertip (Tooltip - Normal - Extended)
 {
-Heals a friendly target by |cffffcc001 x INT + 20 |rHP.|n|cff77bbffCooldown|r: 8 sec.
+Heals a friendly target by |cffffcc001 x INT + 20 |rHP.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 5695
 // Abilities: A000 (Weak healing), Ubertip (Tooltip - Normal - Extended)
 {
-Heals a friendly target by |cffffcc001 x INT + 30 |rHP.|n|cff77bbffCooldown|r: 8 sec.
+Heals a friendly target by |cffffcc001 x INT + 30 |rHP.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 5696
 // Abilities: A000 (Weak healing), Ubertip (Tooltip - Normal - Extended)
 {
-Heals a friendly target by |cffffcc001 x INT + 40 |rHP.|n|cff77bbffCooldown|r: 8 sec.
+Heals a friendly target by |cffffcc001 x INT + 40 |rHP.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 5697
 // Abilities: A000 (Weak healing), Ubertip (Tooltip - Normal - Extended)
 {
-Heals a friendly target by |cffffcc001 x INT + 50 |rHP.|n|cff77bbffCooldown|r: 8 sec.
+Heals a friendly target by |cffffcc001 x INT + 50 |rHP.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 5699
@@ -13095,7 +13095,7 @@ Nature Strike [|cffffcc00Level %d|r]
 STRING 6036
 // Abilities: A003 (Nature Strike), Researchubertip (Tooltip - Learn - Extended)
 {
-Hero strikes |cffffcc001 x STAT spell|r damage to an enemy.|n|cff77bbffCooldown|r: 10 sec.|n|n|cffffcc00+0.2 x per level|r
+Hero strikes |cffffcc001 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.|n|n|cffffcc00+0.2 x per level|r
 }
 
 STRING 6037
@@ -13131,31 +13131,31 @@ Nature Strike [|cffffcc00Level 5|r]
 STRING 6042
 // Abilities: A003 (Nature Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Hero strikes |cffffcc001 x STAT spell|r damage to an enemy.|n|cff77bbffCooldown|r: 10 sec.
+Hero strikes |cffffcc001 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 6043
 // Abilities: A003 (Nature Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Hero strikes |cffffcc001,2 x STAT spell|r damage to an enemy.|n|cff77bbffCooldown|r: 10 sec.
+Hero strikes |cffffcc001,2 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 6044
 // Abilities: A003 (Nature Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Hero strikes |cffffcc001.4 x STAT spell|r damage to an enemy.|n|cff77bbffCooldown|r: 10 sec.
+Hero strikes |cffffcc001.4 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 6045
 // Abilities: A003 (Nature Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Hero strikes |cffffcc001.6 x STAT spell|r damage to an enemy.|n|cff77bbffCooldown|r: 10 sec.
+Hero strikes |cffffcc001.6 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 6046
 // Abilities: A003 (Nature Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Hero strikes |cffffcc001.8 x STAT spell|r damage to an enemy.|n|cff77bbffCooldown|r: 10 sec.
+Hero strikes |cffffcc001.8 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
 }
 
 STRING 6047

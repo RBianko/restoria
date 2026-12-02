@@ -475,6 +475,8 @@ def run_ops(path, args):
                 expected = op_delete_field(f, ns)
             elif spec["op"] == "delete-object":
                 expected = op_delete_object(f, ns)
+            elif spec["op"] == "rebase":
+                expected = op_rebase(f, ns)
             else:
                 raise EditError(f"unknown op {spec['op']!r}")
         except EditError as e:

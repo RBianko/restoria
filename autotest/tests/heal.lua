@@ -128,7 +128,7 @@ do
 			AT_Check(level >= 1, "A000 not learned")
 			local staff = give(hero, "I02G")
 			local ally = wounded(P, 100)
-			local h = castHeal(hero, "A000", "holybolt", ally)
+			local h = castHeal(hero, "A000", "charm", ally)
 			local expected = (GetHeroInt(hero, true) + 10 * level) * 1.10
 			AT_Log("INFO A000 lvl=" .. level .. " base=" .. h.amount .. " healed=" .. h.healed)
 			AT_Equal(h.target, ally, "A000 target")

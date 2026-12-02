@@ -15040,25 +15040,34 @@ Spells.register("A01S", function(caster, target, level)
 	Damage.deal(caster, target, Stats.attackDamage(caster) * (1.75 + 0.25 * level), Damage.PHYSICAL)
 end)
 
+-- The missile and 0.1 s stun come from the dummy copy A3E1; the damage lands when its missile (800/s) arrives.
 Spells.register("A003", function(caster, target, level)
 	local stats = GetHeroStr(caster, true) + GetHeroAgi(caster, true) + GetHeroInt(caster, true)
 	local damage = stats * (0.80 + 0.20 * level) * (Stats.get(caster, "spellPower") + 1.00)
 	local dx = GetUnitX(target) - GetUnitX(caster)
 	local dy = GetUnitY(target) - GetUnitY(caster)
+	DummyCast.target(caster, "A3E1", level, "thunderbolt", target)
 	local hit = CreateTimer()
 	TimerStart(hit, SquareRoot(dx * dx + dy * dy) / 800.00, false, function()
 		DestroyTimer(hit)
 		Damage.deal(caster, target, damage, Damage.ELEMENTAL)
 	end)
-end)
-Spells.register("A001", function(caster, target, level)
-	local base = GetHeroInt(caster, true) + 10.00 * level
-	Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
-end)
+end, {castTime = 1.00, label = "Nature Strike"})
+do
+	local BOLT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local HEAL = "Abilities\\Spells\\Orc\\HealingWave\\HealingWaveTarget.mdl"
 
-Spells.register("A000", function(caster, target, level)
-	Heal.apply(caster, target, GetHeroInt(caster, true) + 10.00 * level)
-end)
+	Spells.register("A001", function(caster, target, level)
+		local base = GetHeroInt(caster, true) + 10.00 * level
+		DestroyEffect(AddSpecialEffectTarget(BOLT, target, "origin"))
+		Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
+	end, {castTime = 1.00, label = "Magic Strike"})
+
+	Spells.register("A000", function(caster, target, level)
+		DestroyEffect(AddSpecialEffectTarget(HEAL, target, "origin"))
+		Heal.apply(caster, target, GetHeroInt(caster, true) + 10.00 * level)
+	end, {castTime = 1.00, label = "Weak Healing"})
+end
 do
 	local BACKSTAB_WINDOW = 3.00
 	local backstabs = {}

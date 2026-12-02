@@ -1,0 +1,2051 @@
+[
+ {
+  "op": "rebase",
+  "obj": "A000",
+  "base": "ANcl"
+ },
+ {
+  "op": "delete-field",
+  "obj": "A000",
+  "field": "Hhb1",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A000",
+  "field": "amho",
+  "level": null
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "charm",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 8,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acas",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "charm",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 9,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acas",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "charm",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 10,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acas",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl2",
+  "level": 4,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl3",
+  "level": 4,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl4",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl5",
+  "level": 4,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl6",
+  "level": 4,
+  "type": "string",
+  "value": "charm",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aran",
+  "level": 4,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 12,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acas",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl2",
+  "level": 5,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl3",
+  "level": 5,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl4",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl5",
+  "level": 5,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "Ncl6",
+  "level": 5,
+  "type": "string",
+  "value": "charm",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aran",
+  "level": 5,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 15,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acas",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "arpx",
+  "level": 0,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "arpy",
+  "level": 0,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "arlv",
+  "level": 0,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "alsk",
+  "level": 0,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aher",
+  "level": 0,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNHeal.blp",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "arar",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNHeal.blp",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "rebase",
+  "obj": "A001",
+  "base": "ANcl"
+ },
+ {
+  "op": "delete-field",
+  "obj": "A001",
+  "field": "Nab3",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A001",
+  "field": "Nab4",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A001",
+  "field": "Nab5",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A001",
+  "field": "Nab6",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A001",
+  "field": "abuf",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A001",
+  "field": "adur",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A001",
+  "field": "ahdu",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A001",
+  "field": "amat",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A001",
+  "field": "amsp",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A001",
+  "field": "amac",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A001",
+  "field": "alig",
+  "level": null
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "manaburn",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 8,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "acas",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "manaburn",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 9,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "acas",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "manaburn",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 10,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "acas",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl2",
+  "level": 4,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl3",
+  "level": 4,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl4",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl5",
+  "level": 4,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl6",
+  "level": 4,
+  "type": "string",
+  "value": "manaburn",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "aran",
+  "level": 4,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 12,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "acas",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl2",
+  "level": 5,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl3",
+  "level": 5,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl4",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl5",
+  "level": 5,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "Ncl6",
+  "level": 5,
+  "type": "string",
+  "value": "manaburn",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "aran",
+  "level": 5,
+  "type": "unreal",
+  "value": 500.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 15,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "acas",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "arpx",
+  "level": 0,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "arpy",
+  "level": 0,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "arlv",
+  "level": 0,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "alsk",
+  "level": 0,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "aher",
+  "level": 0,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNOrbOfLightning.blp",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "arar",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNOrbOfLightning.blp",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A001",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "new",
+  "obj": "A3E1",
+  "base": "AHtb",
+  "like": "A003"
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Nature Strike stun (dummy)",
+  "data": 0
+ },
+ {
+  "op": "delete-field",
+  "obj": "A3E1",
+  "field": "aub1",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A3E1",
+  "field": "atp1",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A3E1",
+  "field": "aret",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A3E1",
+  "field": "arut",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A3E1",
+  "field": "ahky",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A3E1",
+  "field": "arhk",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A3E1",
+  "field": "ansf",
+  "level": null
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "aher",
+  "level": 0,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 2000.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "acas",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 2000.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "acas",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 2000.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "acas",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "aran",
+  "level": 4,
+  "type": "unreal",
+  "value": 2000.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "acas",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "aran",
+  "level": 5,
+  "type": "unreal",
+  "value": 2000.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3E1",
+  "field": "acas",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "rebase",
+  "obj": "A003",
+  "base": "ANcl"
+ },
+ {
+  "op": "delete-field",
+  "obj": "A003",
+  "field": "Htb1",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A003",
+  "field": "abuf",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A003",
+  "field": "adur",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A003",
+  "field": "ahdu",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A003",
+  "field": "amat",
+  "level": null
+ },
+ {
+  "op": "delete-field",
+  "obj": "A003",
+  "field": "amsp",
+  "level": null
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "drunkenhaze",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 15,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "acas",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "drunkenhaze",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 17,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "acas",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl1",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl2",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl3",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl4",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl5",
+  "level": 3,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl6",
+  "level": 3,
+  "type": "string",
+  "value": "drunkenhaze",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "aran",
+  "level": 3,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 19,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "acas",
+  "level": 3,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl1",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl2",
+  "level": 4,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl3",
+  "level": 4,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl4",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl5",
+  "level": 4,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl6",
+  "level": 4,
+  "type": "string",
+  "value": "drunkenhaze",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "aran",
+  "level": 4,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 21,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "acas",
+  "level": 4,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl1",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl2",
+  "level": 5,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl3",
+  "level": 5,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl4",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl5",
+  "level": 5,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "Ncl6",
+  "level": 5,
+  "type": "string",
+  "value": "drunkenhaze",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 8.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "aran",
+  "level": 5,
+  "type": "unreal",
+  "value": 400.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 23,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "acas",
+  "level": 5,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "abpx",
+  "level": 0,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "abpy",
+  "level": 0,
+  "type": "int",
+  "value": 2,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "arpx",
+  "level": 0,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "arpy",
+  "level": 0,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "arlv",
+  "level": 0,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "alsk",
+  "level": 0,
+  "type": "int",
+  "value": 0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "aher",
+  "level": 0,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNSentinel.blp",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "arar",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNSentinel.blp",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A003",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": "",
+  "data": 0
+ }
+]
