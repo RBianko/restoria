@@ -271,4 +271,26 @@ assert(Items.admitsToBag(stray, item("I00G", ITEM_TYPE_CHARGED, 1, 8)), "a pet w
 assert(Items.admitsToBag(unit("n008", aggressive, 0), item("I00G", ITEM_TYPE_CHARGED, 1, 50)), "non-player units are not checked")
 log = {}
 
+-- Stacking never moves a bound item's charges into an item another player could keep.
+local mine, theirs = players[1], players[2]
+local loose, ownStack, otherStack = item("I03I"), item("I03I"), item("I03I")
+Items.bind(ownStack, mine)
+Items.bind(otherStack, theirs)
+assert(Items.mayStack(mine, ownStack, loose), "a loose stack joins a bound one")
+assert(Items.mayStack(mine, ownStack, item("I03I")) and Items.ownerOf(ownStack) == mine, "a loose stack leaves the binding")
+assert(not Items.mayStack(mine, ownStack, otherStack), "another player's stack never joins mine")
+assert(not Items.mayStack(theirs, ownStack, otherStack), "nor theirs into my bound stack in their bag")
+assert(not Items.mayStack(theirs, loose, ownStack), "my bound stack never joins another player's loose stack")
+assert(Items.mayStack(mine, loose, ownStack), "my bound stack joins my own loose stack")
+Items.stacked(loose, ownStack)
+assert(Items.ownerOf(loose) == mine, "the loose stack takes the binding of the charges it received")
+local alsoLoose = item("I03I")
+Items.stacked(ownStack, alsoLoose)
+assert(Items.ownerOf(ownStack) == mine and Items.ownerOf(alsoLoose) == nil, "loose charges into a bound stack change nothing")
+local listed = {}
+for _, it in ipairs(Items.boundTo(mine)) do listed[it] = true end
+assert(listed[ownStack] and listed[loose] and not listed[otherStack], "items bound to a player")
+loose.removed = true
+for _, it in ipairs(Items.boundTo(mine)) do assert(it ~= loose, "removed items are not listed") end
+
 print("ITEMS_OK")

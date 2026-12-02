@@ -185,6 +185,11 @@ unit the player selected (`PK_TestCommandsUnit[pid]`).
   `Items.whileSwitchingBags` so the item dispatcher ignores them (`systems/game_systems.md`, "Bags").
 - Partial stacking (`s__ItemStack_stackItems`) used to set the new item to `max - old` charges instead of the remainder,
   creating charges (3 + 3 with limit 5 gave 5 + 2); fixed in block 4 (`items_stacking_limits`).
+- Stacking consults `Items.mayStack` / `Items.stacked` (binding rules, `game_systems.md` "Stacking and binding");
+  `s__ItemStack_stackItems(old, new, holder)` takes the holding unit. A drag that fully merged two stacks left the bag mirror
+  at the old slot while the engine moved the item, so the next pickup into that slot unlinked it and the stack vanished on the
+  next bag switch (and from saves); the mirror now follows the drag either way. The split loop over bags reused `max` as its
+  bound (stack limit instead of bag count); fixed.
 - `Inventory__pickup_enabled_p / drop_enabled_p / order_enabled_p` are re-entrancy switches; set them
   false around scripted `UnitAddItem`/`UnitRemoveItem`.
 

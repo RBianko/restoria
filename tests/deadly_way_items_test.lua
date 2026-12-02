@@ -87,7 +87,8 @@ local recipes = {"I044", "I045", "I553", "I554", "I555", "I046", "I047", "I048"}
 for i, code in ipairs(recipes) do
 	check(saved[at + #itemOrder + #later + i] == code, "non-set recipes after the Ultimate Tome: " .. tostring(saved[at + #itemOrder + #later + i]))
 end
-check(#saved == at + #itemOrder + #later + #recipes, "nothing else appended")
+check(saved[at + #itemOrder + #later + #recipes + 1] == "I017", "Elixir of Hp after the non-set recipes")
+check(#saved == at + #itemOrder + #later + #recipes + 1, "nothing else appended")
 
 -- Drops: the zone's creeps and Grif.
 local zoneRows = {}

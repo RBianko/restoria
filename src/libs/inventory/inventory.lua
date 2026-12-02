@@ -173,16 +173,21 @@ function s__ItemStack_isStackable(it)
 	return (GetItemCharges(it) > 0) and (GetItemCharges(it) < s__ItemStack__staticgetindex(GetItemTypeId(it)))
 end
 
+function s__ItemStack_mayStack(holder, held, incoming)
+	return Items.mayStack(GetOwningPlayer(holder), held, incoming)
+end
+
 -- return if item was fully stacked.
-function s__ItemStack_stackItems(oldItem, newItem)
+function s__ItemStack_stackItems(oldItem, newItem, holder)
 	local max = 0
 	local charges_old = 0
 	local charges_new = GetItemCharges(newItem)
-	if ((not s__ItemStack_isStackable(oldItem) or (charges_new < 1)) or (GetItemTypeId(oldItem) ~= GetItemTypeId(newItem))) or (oldItem == nil) then
+	if ((not s__ItemStack_isStackable(oldItem) or (charges_new < 1)) or (GetItemTypeId(oldItem) ~= GetItemTypeId(newItem))) or (oldItem == nil) or not s__ItemStack_mayStack(holder, oldItem, newItem) then
 		return false
 	end
 	max = s__ItemStack__staticgetindex(GetItemTypeId(oldItem))
 	charges_old = GetItemCharges(oldItem)
+	Items.stacked(oldItem, newItem)
 	if (charges_old + charges_new) > max then
 		-- charges is too big, stack only partialy
 		SetItemCharges(newItem, charges_new - (max - charges_old))
@@ -438,7 +443,7 @@ function s__InventoryData_getItemStackableSlot(this, it)
 	iType = GetItemTypeId(it)
 	while true do
 		if i > max then break end
-		if ((iType == GetItemTypeId(LoadItemHandle(Table__ht, s__ItemVector_table[s__InventoryData_item[this]], i))) and s__ItemStack_isStackable(LoadItemHandle(Table__ht, s__ItemVector_table[s__InventoryData_item[this]], i))) and (it ~= LoadItemHandle(Table__ht, s__ItemVector_table[s__InventoryData_item[this]], i)) then
+		if ((iType == GetItemTypeId(LoadItemHandle(Table__ht, s__ItemVector_table[s__InventoryData_item[this]], i))) and s__ItemStack_isStackable(LoadItemHandle(Table__ht, s__ItemVector_table[s__InventoryData_item[this]], i))) and (it ~= LoadItemHandle(Table__ht, s__ItemVector_table[s__InventoryData_item[this]], i)) and s__ItemStack_mayStack(s__UnitDex_Unit[s__InventoryData_inventory[this]], LoadItemHandle(Table__ht, s__ItemVector_table[s__InventoryData_item[this]], i), it) then
 			return i
 		end
 		i = i + 1
@@ -455,7 +460,7 @@ function s__InventoryData_stackItem(this, it)
 	while true do
 		slot = s__InventoryData_getItemStackableSlot(this, it)
 		if slot == -1 then break end
-		s__ItemStack_stackItems(LoadItemHandle(Table__ht, s__ItemVector_table[s__InventoryData_item[this]], slot), it)
+		s__ItemStack_stackItems(LoadItemHandle(Table__ht, s__ItemVector_table[s__InventoryData_item[this]], slot), it, s__UnitDex_Unit[s__InventoryData_inventory[this]])
 		if GetItemTypeId(it) == 0 then
 			return true
 		end
@@ -825,7 +830,7 @@ function s__UnitInventory_getItemStackableSlot(u, it)
 	while true do
 		if i >= max then break end
 		temp = UnitItemInSlot(u, i)
-		if ((GetItemTypeId(temp) == iType) and (it ~= temp)) and s__ItemStack_isStackable(temp) then
+		if ((GetItemTypeId(temp) == iType) and (it ~= temp)) and s__ItemStack_isStackable(temp) and s__ItemStack_mayStack(u, temp, it) then
 			temp = nil
 			return i
 		end
@@ -870,7 +875,7 @@ function s__UnitInventory_stackItem(u, it)
 	while true do
 		slot = s__UnitInventory_getItemStackableSlot(u, it)
 		if slot == -1 then break end
-		s__ItemStack_stackItems(UnitItemInSlot(u, slot), it)
+		s__ItemStack_stackItems(UnitItemInSlot(u, slot), it, u)
 		if GetItemTypeId(it) == 0 then
 			return true
 		end
@@ -933,6 +938,7 @@ function s__UnitInventory_onOrder()
 						slot = s__UnitInventory_getItemStackableSlot(u, itemOrigin)
 						if slot == -1 then break end
 						itemTarget = UnitItemInSlot(u, slot)
+						Items.stacked(itemTarget, itemOrigin)
 						max = s__ItemStack__staticgetindex(GetItemTypeId(itemTarget))
 						if max >= (GetItemCharges(itemTarget) + stackCharges) then
 							SetItemCharges(itemTarget, GetItemCharges(itemTarget) + stackCharges)
@@ -950,13 +956,13 @@ function s__UnitInventory_onOrder()
 					-- try stack with any inventory
 					if IsUnitInGroup(u, s__Inventory_GROUP) then
 						i = 0
-						max = s__Inventory_getInventoryAmount(this)
 						while true do
-							if i > max then break end
+							if i > s__Inventory_getInventoryAmount(this) then break end
 							while true do
 								slot = s__InventoryData_getItemStackableSlot(LoadInteger(Table__ht, s__IntegerVector_table[s__InventoryVector_parent[s__Inventory_inventory[this]]], i), itemOrigin)
 								if slot == -1 then break end
 								itemTarget = LoadItemHandle(Table__ht, s__ItemVector_table[s__InventoryData_item[LoadInteger(Table__ht, s__IntegerVector_table[s__InventoryVector_parent[s__Inventory_inventory[this]]], i)]], slot)
+								Items.stacked(itemTarget, itemOrigin)
 								max = s__ItemStack__staticgetindex(GetItemTypeId(itemTarget))
 								if max >= (GetItemCharges(itemTarget) + stackCharges) then
 									SetItemCharges(itemTarget, GetItemCharges(itemTarget) + stackCharges)
@@ -978,6 +984,7 @@ function s__UnitInventory_onOrder()
 					-- We create the rest of the split and try to find a free slot
 					itemTarget = CreateItem(itemType, GetUnitX(u), GetUnitY(u))
 					SetItemCharges(itemTarget, stackCharges)
+					Items.bind(itemTarget, Items.ownerOf(itemOrigin))
 					-- in current incentory
 					slot = s__UnitInventory_getFreeSlot(u)
 					if slot ~= -1 then
@@ -1017,12 +1024,12 @@ function s__UnitInventory_onOrder()
 				end
 			else
 				-- order was on other slot, try to strack
-				if not s__ItemStack_stackItems(itemOrigin, UnitItemInSlot(u, slotTarget)) then
-					if IsUnitInGroup(u, s__Inventory_GROUP) then
-						Inventory__drop_enabled_p = false
-						s__InventoryData_switchItems(LoadInteger(Table__ht, s__IntegerVector_table[s__InventoryVector_parent[s__Inventory_inventory[this]]], s__Inventory_vectorPos[this]), slotOrigin, slotTarget)
-						Inventory__drop_enabled_p = true
-					end
+				-- The engine still moves the dragged item after a full merge, so the bag mirror follows it either way.
+				s__ItemStack_stackItems(itemOrigin, UnitItemInSlot(u, slotTarget), u)
+				if IsUnitInGroup(u, s__Inventory_GROUP) then
+					Inventory__drop_enabled_p = false
+					s__InventoryData_switchItems(LoadInteger(Table__ht, s__IntegerVector_table[s__InventoryVector_parent[s__Inventory_inventory[this]]], s__Inventory_vectorPos[this]), slotOrigin, slotTarget)
+					Inventory__drop_enabled_p = true
 				end
 			end
 		end

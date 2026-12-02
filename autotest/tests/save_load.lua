@@ -88,6 +88,63 @@ do
 		return count
 	end
 
+	local function giveStack(unit, code, charges)
+		local it = CreateItem(FourCC(code), GetUnitX(unit), GetUnitY(unit))
+		SetItemCharges(it, charges)
+		Items.bind(it, P)
+		UnitAddItem(unit, it)
+		AT_Check(UnitHasItem(unit, it), GetUnitName(unit) .. " refused " .. code)
+		return it
+	end
+
+	local function chargesOnGround(rect, code)
+		local out = {}
+		EnumItemsInRect(rect, nil, function()
+			local it = GetEnumItem()
+			if GetItemTypeId(it) == FourCC(code) and Items.ownerOf(it) == P then
+				out[#out + 1] = GetItemCharges(it)
+			end
+		end)
+		table.sort(out)
+		return table.concat(out, ",")
+	end
+
+	AT_Test("save_load_stack_charges", function()
+		load(save())
+		local hero = newPlayerHero("H00J", 30)
+		local pet = udg_Pet[1]
+		AT_Check(pet ~= nil and UnitAlive(pet), "no pet to carry items")
+		giveStack(hero, "I017", 3)
+		giveStack(hero, "I03I", 0)
+		giveStack(hero, "I03I", 25)
+		giveStack(hero, "I03I", 28)
+		giveStack(hero, "I03I", 17)
+		giveStack(pet, "I03I", 9)
+		giveStack(pet, "I018", 4)
+		load(save())
+		AT_Equal(chargesOnGround(gg_rct_LoadingAreaRed, "I017"), "3", "Elixir of Hp saved with its charges")
+		AT_Equal(chargesOnGround(gg_rct_LoadingAreaRed, "I03I"), "0,17,25,28", "material stacks back with their charges, 0 kept")
+		AT_Equal(chargesOnGround(gg_rct_LoadingAreaRedPet, "I03I"), "9", "pet stack back")
+		AT_Equal(chargesOnGround(gg_rct_LoadingAreaRedPet, "I018"), "4", "pet elixir back")
+	end)
+
+	AT_Test("save_load_no_stack_dupe", function()
+		local hero = newPlayerHero("H00J", 30)
+		local stack = giveStack(hero, "I03I", 12)
+		local code = save()
+		IssueTargetOrderById(hero, s__Bag_SLOT_OFFSET + 0, stack)
+		local piece = UnitItemInSlot(hero, 1)
+		AT_Check(piece ~= nil and GetItemCharges(stack) == 11, "split did not happen")
+		UnitRemoveItem(hero, piece)
+		SetItemPosition(piece, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
+		UnitRemoveItem(hero, stack)
+		SetItemVisible(stack, false)
+		load(code)
+		AT_Equal(GetItemTypeId(piece), 0, "split piece kept after loading the code that holds its charges")
+		AT_Equal(GetItemTypeId(stack), 0, "hidden saved stack kept after the load")
+		AT_Equal(chargesOnGround(gg_rct_LoadingAreaRed, "I03I"), "12", "the code's stack back once")
+	end)
+
 	AT_Test("save_load_v2_warlock_book_levels", function()
 		local hero = newPlayerHero("H00J", 20)
 		AddHeroXP(hero, 37, false)
