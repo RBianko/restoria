@@ -1443,13 +1443,12 @@ CastBar = {
 }
 
 do
-	local CASTING = "replaceabletextures\\teamcolor\\teamcolor04"
-	local DONE = "replaceabletextures\\teamcolor\\teamcolor06"
-	local FAILED = "replaceabletextures\\teamcolor\\teamcolor00"
-	local BACK = "replaceabletextures\\teamcolor\\teamcolor08"
-	local EMPTY_COLOR = "|cff404040"
+	local FILL = "ui\\feedback\\xpbar\\human-bigbar-fill.blp"
+	local BORDER = "ui\\feedback\\xpbar\\human-xpbar-border.blp"
+	local X, Y, W, H = 0.40, 0.19, 0.20, 0.014
+	local EMPTY_COLOR = "|cff8c8c8c"
 	local CELL = "l"
-	local bg, fg, text = nil, nil, nil
+	local bg, fg, done, failed, border, text = nil, nil, nil, nil, nil, nil
 	local shown = {}
 
 	function CastBar.fill(started, deadline, now)
@@ -1474,31 +1473,47 @@ do
 		return string.format("%s  %.1f", label, math.max(0.00, left))
 	end
 
+	local function bar(parent, name, color)
+		local f = BlzCreateFrameByType("SIMPLESTATUSBAR", name, parent, "", 0)
+		if f ~= nil then
+			BlzFrameSetTexture(f, FILL, 0, false)
+			BlzFrameSetVertexColor(f, color)
+			BlzFrameClearAllPoints(f)
+			BlzFrameSetAbsPoint(f, FRAMEPOINT_CENTER, X, Y)
+			BlzFrameSetSize(f, W, H)
+			BlzFrameSetMinMaxValue(f, 0, 100)
+			BlzFrameSetValue(f, 0)
+			BlzFrameSetVisible(f, false)
+		end
+		return f
+	end
+
 	local function create()
-		local console = BlzGetFrameByName("ConsoleUI", 0)
-		bg = BlzCreateFrameByType("SIMPLESTATUSBAR", "RestoriaCastBarBack", console, "", 0)
-		fg = BlzCreateFrameByType("SIMPLESTATUSBAR", "RestoriaCastBar", console, "", 0)
-		text = BlzCreateFrameByType("TEXT", "RestoriaCastBarText", BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), "", 0)
-		if bg ~= nil then
-			BlzFrameSetTexture(bg, BACK, 0, false)
-			BlzFrameSetVertexColor(bg, BlzConvertColor(210, 60, 60, 60))
-			BlzFrameSetSize(bg, 0.20, 0.014)
-			BlzFrameSetAbsPoint(bg, FRAMEPOINT_CENTER, 0.40, 0.19)
-			BlzFrameSetMinMaxValue(bg, 0, 100)
-			BlzFrameSetValue(bg, 100)
-			BlzFrameSetVisible(bg, false)
+		local ui = BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
+		bg = bar(BlzGetFrameByName("ConsoleUI", 0), "RestoriaCastBarBack", BlzConvertColor(230, 45, 45, 45))
+		if bg == nil then
+			return
 		end
-		if fg ~= nil then
-			BlzFrameSetTexture(fg, CASTING, 0, false)
-			BlzFrameSetSize(fg, 0.20, 0.014)
-			BlzFrameSetAbsPoint(fg, FRAMEPOINT_CENTER, 0.40, 0.19)
-			BlzFrameSetMinMaxValue(fg, 0, 100)
-			BlzFrameSetValue(fg, 0)
-			BlzFrameSetVisible(fg, false)
+		BlzFrameSetValue(bg, 100)
+		-- Fills are children of the back: as later siblings they drew under it on screen.
+		fg = bar(bg, "RestoriaCastBar", BlzConvertColor(255, 255, 210, 0))
+		done = bar(bg, "RestoriaCastBarDone", BlzConvertColor(255, 70, 230, 70))
+		failed = bar(bg, "RestoriaCastBarFailed", BlzConvertColor(255, 235, 45, 45))
+		BlzFrameSetValue(done, 100)
+		border = BlzCreateFrameByType("BACKDROP", "RestoriaCastBarBorder", ui, "", 0)
+		if border ~= nil then
+			BlzFrameSetTexture(border, BORDER, 0, true)
+			BlzFrameClearAllPoints(border)
+			BlzFrameSetAbsPoint(border, FRAMEPOINT_CENTER, X, Y)
+			BlzFrameSetSize(border, W + 0.012, H + 0.008)
+			BlzFrameSetEnable(border, false)
+			BlzFrameSetVisible(border, false)
 		end
+		text = BlzCreateFrameByType("TEXT", "RestoriaCastBarText", ui, "", 0)
 		if text ~= nil then
 			BlzFrameSetSize(text, 0.30, 0.02)
-			BlzFrameSetAbsPoint(text, FRAMEPOINT_CENTER, 0.40, 0.208)
+			BlzFrameClearAllPoints(text)
+			BlzFrameSetAbsPoint(text, FRAMEPOINT_CENTER, X, Y + 0.020)
 			BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
 			BlzFrameSetFont(text, "Fonts\\FRIZQT__.TTF", 0.011, 0)
 			BlzFrameSetEnable(text, false)
@@ -1506,23 +1521,26 @@ do
 		end
 	end
 
-	-- Frames exist for every player; only visibility, value, text and texture change inside local blocks.
-	local function screen(owner, visible, value, texture, caption)
-		if GetLocalPlayer() ~= owner then
+	local function show(frame, visible)
+		if frame ~= nil then
+			BlzFrameSetVisible(frame, visible)
+		end
+	end
+
+	-- Frames exist for every player; only visibility, value and text change inside local blocks.
+	local function screen(owner, visible, value, mode, caption)
+		if GetLocalPlayer() ~= owner or bg == nil then
 			return
 		end
-		if bg ~= nil then
-			BlzFrameSetVisible(bg, visible)
+		local active = ({casting = fg, done = done, failed = failed})[mode or "casting"]
+		if value ~= nil and active ~= done then
+			BlzFrameSetValue(active, value)
 		end
-		if fg ~= nil then
-			if texture ~= nil then
-				BlzFrameSetTexture(fg, texture, 0, false)
-			end
-			if value ~= nil then
-				BlzFrameSetValue(fg, value)
-			end
-			BlzFrameSetVisible(fg, visible)
-		end
+		show(bg, visible)
+		show(fg, visible and active == fg)
+		show(done, visible and active == done)
+		show(failed, visible and active == failed)
+		show(border, visible)
 		if text ~= nil then
 			if caption ~= nil then
 				BlzFrameSetText(text, caption)
@@ -1537,7 +1555,7 @@ do
 
 	local function placeTag(state)
 		local caster = state.caster
-		SetTextTagPos(state.tag, GetUnitX(caster) - 40.00, GetUnitY(caster), 230.00)
+		SetTextTagPos(state.tag, GetUnitX(caster) - 105.00, GetUnitY(caster), 230.00)
 		local viewer = GetLocalPlayer()
 		SetTextTagVisibility(state.tag, (CastBar.TAG_FOR_OWNER or viewer ~= state.owner) and IsUnitVisible(caster, viewer))
 	end
@@ -1553,7 +1571,8 @@ do
 			SetTextTagText(state.tag, CastBar.tagText(0, colorOf(state.owner)), 0.018)
 			placeTag(state)
 		end
-		screen(state.owner, true, 0, CASTING, CastBar.label(state.label, state.deadline - state.started))
+		state.fill = 0
+		screen(state.owner, true, 0, "casting", CastBar.label(state.label, state.deadline - state.started))
 	end
 
 	function CastBar.update(state, now)
@@ -1562,7 +1581,8 @@ do
 			SetTextTagText(state.tag, CastBar.tagText(fill, colorOf(state.owner)), 0.018)
 			placeTag(state)
 		end
-		screen(state.owner, true, fill * 100, nil, CastBar.label(state.label, state.deadline - now))
+		state.fill = fill
+		screen(state.owner, true, fill * 100, "casting", CastBar.label(state.label, state.deadline - now))
 	end
 
 	function CastBar.stop(state, reason)
@@ -1573,8 +1593,8 @@ do
 		if state.owner == nil then
 			return
 		end
-		local done = reason == "done"
-		screen(state.owner, true, done and 100 or nil, done and DONE or FAILED, done and state.label or "Interrupted")
+		local finished = reason == "done"
+		screen(state.owner, true, (state.fill or 0) * 100, finished and "done" or "failed", finished and state.label or "Interrupted")
 		local id = GetPlayerId(state.owner)
 		local token = state.barToken
 		local timer = CreateTimer()
@@ -1587,7 +1607,7 @@ do
 	end
 
 	function CastBar.frames()
-		return bg, fg, text
+		return bg, fg, text, done, failed, border
 	end
 
 	function CastBar.init()

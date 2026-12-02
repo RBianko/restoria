@@ -159,18 +159,19 @@ check(near(Cast.pushed(pushedState, 0.5), 0.5) and near(Cast.pushed(pushedState,
 
 check(CastBar.fill(10, 12, 11) == 0.5 and CastBar.fill(10, 12, 9) == 0 and CastBar.fill(10, 12, 13) == 1 and CastBar.fill(10, 10, 10) == 1, "fill")
 check(CastBar.cells(0.5, 20) == 10 and CastBar.cells(0.02, 20) == 0 and CastBar.cells(1.2, 20) == 20, "cells")
-check(CastBar.tagText(0.25, "|cffff0303", 4) == "|cffff0303l|r|cff404040lll|r", "tag text: " .. CastBar.tagText(0.25, "|cffff0303", 4))
+check(CastBar.tagText(0.25, "|cffff0303", 4) == "|cffff0303l|r|cff8c8c8clll|r", "tag text: " .. CastBar.tagText(0.25, "|cffff0303", 4))
 check(CastBar.label("Bolt", 0.72) == "Bolt  0.7" and CastBar.label("Bolt", -1) == "Bolt  0.0", "label")
 
 -- Flow with fake natives.
 local fx = {}
-local fakeFrames = {bg = {}, fg = {}, text = {}}
+local fakeFrames = {bg = {}, fg = {}, done = {}, failed = {}, border = {}, text = {}}
 function BlzGetFrameByName() return {} end
 function BlzGetOriginFrame() return {} end
 local made = 0
-function BlzCreateFrameByType() made = made + 1 return ({fakeFrames.bg, fakeFrames.fg, fakeFrames.text})[made] end
+function BlzCreateFrameByType() made = made + 1 return ({fakeFrames.bg, fakeFrames.fg, fakeFrames.done, fakeFrames.failed, fakeFrames.border, fakeFrames.text})[made] end
 function BlzFrameSetSize() end
 function BlzFrameSetAbsPoint() end
+function BlzFrameClearAllPoints() end
 function BlzFrameSetMinMaxValue() end
 function BlzFrameSetVertexColor() end
 function BlzConvertColor() return 0 end
@@ -181,7 +182,7 @@ local deindex = nil
 function OnUnitDeindex(fn) deindex = fn end
 Cast.init()
 advance(0)
-check(made == 3, "bar frames made at elapsed 0")
+check(made == 6, "bar frames made at elapsed 0")
 
 local effects = {}
 local casts = {}
@@ -212,11 +213,11 @@ check(#effects == 1 and near(fakeFrames.fg.value, 50, 6), "half way: no effect, 
 advance(0.55)
 check(#effects == 2 and effects[2].target == foe and effects[2].level == 1, "effect after the deadline")
 check(Cast.active(hero) == nil and hero.orders[#hero.orders] == "stop" and casts[3] == "A3C1", "hold stopped, onCast at the finish")
-check(events[#events] == "finish:A3C1" and fakeFrames.fg.texture:find("teamcolor06") and tags == 0, "green flash, tag gone")
+check(events[#events] == "finish:A3C1" and fakeFrames.done.visible and not fakeFrames.fg.visible and tags == 0, "green flash, tag gone")
 fire("endcast", hero, "A3C1", foe)
 check(events[#events] == "finish:A3C1" and hero.mana == 460, "the stop's end-cast is ignored")
 advance(0.7)
-check(fakeFrames.fg.visible == false, "bar hidden after the flash")
+check(fakeFrames.fg.visible == false and fakeFrames.done.visible == false and fakeFrames.border.visible == false, "bar hidden after the flash")
 
 local function startCast()
 	hero.cd.A3C1 = 10
@@ -229,7 +230,7 @@ startCast()
 advance(0.3)
 fire("endcast", hero, "A3C1", foe)
 check(Cast.active(hero) == nil and hero.mana == 500 and hero.cd.A3C1 == 0 and events[#events] == "interrupt:cancel", "cancel refunds mana and cooldown")
-check(fakeFrames.text.text == "Interrupted" and fakeFrames.fg.texture:find("teamcolor00"), "red flash")
+check(fakeFrames.text.text == "Interrupted" and fakeFrames.failed.visible and near(fakeFrames.failed.value, 30, 6), "red flash at the reached fill")
 advance(2)
 check(#effects == 2, "no effect after a cancel")
 
