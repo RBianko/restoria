@@ -1,0 +1,86 @@
+---
+type: "equipment"
+rawcode: "I03N"
+level: 40
+slot: "Left Hand"
+set: "[[Frostbound Set]]"
+stats:
+  - "+6 Armor"
+  - "+200 HP"
+  - "+5 Strength"
+vp: 170.0
+gold: 3000
+status: "in_map"
+---
+
+%% generated:start %%
+**Frostbound Aegis (40th level)** `I03N`
+
+```
+Left Hand
+[Stats]
++6 Armor
++200 HP
++5 Strength
+Set: Frostbound
+```
+
+### Откуда
+
+```base
+filters:
+  and:
+    - or:
+        - file.inFolder("4 Локации/Мобы")
+        - file.inFolder("4 Локации/Боссы")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Падает с
+    order:
+      - file.name
+      - level
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("3 Предметы/Магазины")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Продаётся
+    order:
+      - file.name
+      - location
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("4 Локации/Квесты")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Награда за квест
+    order:
+      - file.name
+      - location
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("3 Предметы/Предметы")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Используется в рецептах
+    order:
+      - file.name
+      - level
+```
+%% generated:end %%
+
+## Заметки
+

@@ -1,0 +1,117 @@
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VAULT = os.path.join(ROOT, "Restoria ORPG")
+
+GEN_START = "%% generated:start %%"
+GEN_END = "%% generated:end %%"
+NOTES_HEADER = "## Заметки"
+
+_COLOR = re.compile(r"\|c[0-9a-fA-F]{8}|\|r|\|n")
+_BAD_NAME = re.compile(r'[\\/:*?"<>|#^\[\]]')
+
+
+def strip_colors(text):
+    return _COLOR.sub("", text or "").strip()
+
+
+def tooltip_lines(text):
+    return [strip_colors(part) for part in re.split(r"\|n|\n", text or "") if strip_colors(part)]
+
+
+def safe_name(name):
+    return _BAD_NAME.sub("", strip_colors(name)).strip()
+
+
+def link(name, alias=None):
+    name = safe_name(name)
+    return "[[%s|%s]]" % (name, alias) if alias else "[[%s]]" % name
+
+
+def _scalar(value):
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value) if isinstance(value, float) else str(value)
+    text = str(value)
+    return '"%s"' % text.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def dump_frontmatter(props):
+    lines = ["---"]
+    for key, value in props.items():
+        if value is None:
+            continue
+        if isinstance(value, (list, tuple)):
+            if not value:
+                continue
+            lines.append("%s:" % key)
+            lines.extend("  - %s" % _scalar(v) for v in value)
+        else:
+            lines.append("%s: %s" % (key, _scalar(value)))
+    lines.append("---")
+    return "\n".join(lines) + "\n"
+
+
+def _parse_frontmatter(text):
+    if not text.startswith("---\n"):
+        return {}, [], text
+    end = text.find("\n---\n", 4)
+    if end < 0:
+        return {}, [], text
+    block = text[4:end].split("\n")
+    rest = text[end + 5:]
+    order, props, current = [], {}, None
+    for line in block:
+        if line.startswith("  - ") and current is not None:
+            props[current].append(line[4:])
+            continue
+        m = re.match(r"^([^:\s][^:]*):\s?(.*)$", line)
+        if m:
+            current = m.group(1)
+            order.append(current)
+            props[current] = [] if m.group(2) == "" else m.group(2)
+    return props, order, rest
+
+
+def write_note(rel_path, props, body):
+    """Write a generated note. Generated keys and the generated block are replaced; hand-added
+    frontmatter keys and every line outside the generated block are kept."""
+    path = os.path.join(VAULT, rel_path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    generated = "%s\n%s\n%s\n" % (GEN_START, body.strip("\n"), GEN_END)
+    if not os.path.exists(path):
+        text = dump_frontmatter(props) + "\n" + generated + "\n" + NOTES_HEADER + "\n\n"
+    else:
+        with open(path, encoding="utf-8") as f:
+            old = f.read()
+        old_props, order, rest = _parse_frontmatter(old)
+        head = dump_frontmatter(props)
+        extra = [k for k in order if k not in props]
+        if extra:
+            kept = []
+            for k in extra:
+                v = old_props[k]
+                if isinstance(v, list):
+                    kept.append("%s:" % k)
+                    kept.extend("  - %s" % x for x in v)
+                else:
+                    kept.append("%s: %s" % (k, v))
+            head = head[:-4] + "\n".join(kept) + "\n---\n"
+        start, end = rest.find(GEN_START), rest.find(GEN_END)
+        if start >= 0 and end > start:
+            rest = rest[:start] + generated.rstrip("\n") + rest[end + len(GEN_END):]
+        else:
+            rest = "\n" + generated + rest
+        text = head + rest
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return path
+
+
+def md_table(header, rows):
+    out = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    for row in rows:
+        out.append("| " + " | ".join(str(c).replace("|", "\\|") for c in row) + " |")
+    return "\n".join(out)

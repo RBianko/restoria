@@ -1,0 +1,86 @@
+---
+type: "equipment"
+rawcode: "I513"
+level: 50
+slot: "Head"
+set: "[[Mourning Weave Set]]"
+stats:
+  - "+14 Intelligence"
+  - "+250 MP"
+  - "+5% Spell power"
+vp: 206.0
+gold: 3500
+status: "in_map"
+---
+
+%% generated:start %%
+**Mourning Cowl (50th level)** `I513`
+
+```
+Head
+[Stats]
++14 Intelligence
++250 MP
++5% Spell power
+Set: Mourning Weave
+```
+
+### Откуда
+
+```base
+filters:
+  and:
+    - or:
+        - file.inFolder("4 Локации/Мобы")
+        - file.inFolder("4 Локации/Боссы")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Падает с
+    order:
+      - file.name
+      - level
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("3 Предметы/Магазины")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Продаётся
+    order:
+      - file.name
+      - location
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("4 Локации/Квесты")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Награда за квест
+    order:
+      - file.name
+      - location
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("3 Предметы/Предметы")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Используется в рецептах
+    order:
+      - file.name
+      - level
+```
+%% generated:end %%
+
+## Заметки
+

@@ -6,3 +6,5 @@ __pycache__/
 wc3-forge.log
 .autotest/
 out/
+
+Restoria ORPG/.obsidian/workspace*.json

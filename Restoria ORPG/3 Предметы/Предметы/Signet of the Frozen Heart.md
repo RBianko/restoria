@@ -1,0 +1,96 @@
+---
+type: "equipment"
+rawcode: "I03E"
+level: 35
+slot: "Ring"
+stats:
+  - "+8 Stats"
+  - "+150 HP"
+  - "+5 HP/s"
+vp: 150.0
+gold: 2500
+recipe:
+  - "[[Signet of the Frozen Heart Recipe]]"
+  - "[[Frost Shard]]"
+  - "[[The Reinforcement Stone]]"
+status: "in_map"
+---
+
+%% generated:start %%
+**Signet of the Frozen Heart (35th level)** `I03E`
+
+```
+Ring
+[Stats]
++8 Stats
++150 HP
++5 HP/s
+```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Signet of the Frozen Heart Recipe]] | 1 |
+| [[Frost Shard]] | 8 |
+| [[The Reinforcement Stone]] | 2 |
+
+### Откуда
+
+```base
+filters:
+  and:
+    - or:
+        - file.inFolder("4 Локации/Мобы")
+        - file.inFolder("4 Локации/Боссы")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Падает с
+    order:
+      - file.name
+      - level
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("3 Предметы/Магазины")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Продаётся
+    order:
+      - file.name
+      - location
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("4 Локации/Квесты")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Награда за квест
+    order:
+      - file.name
+      - location
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("3 Предметы/Предметы")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Используется в рецептах
+    order:
+      - file.name
+      - level
+```
+%% generated:end %%
+
+## Заметки
+

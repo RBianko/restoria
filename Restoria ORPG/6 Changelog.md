@@ -1,0 +1,27 @@
+# Changelog
+
+| Версия | Изменение |
+| --- | --- |
+| v0. | changed |
+| v0.9 | added Damage and Heal printing |
+| v0.9 | reworked Beginners skills |
+| v0.9 | reworked 1st profession skills progression — now you get 1st skill at lvl 10, 2nd at lvl 12 and 3rd at lvl 15 |
+| v0.9 | reworked skills upgrade system — now it’s SPELLBOOKS system |
+| v0.9 | added Spell power (all magic damage spells scales with Spell Power) |
+| v0.9 | added Heal power (all heal spells scales with Heal Power) |
+| v0.9 | reworked magic spells, now it calculates as: (Flat damage + Stats damage) \* Spell power (same for Heal power) |
+| v0.9 | added Spell/Heal power attributes for items |
+| v0.9 | edited item drop lists (more items/rec) |
+| v0.9 | NEW: Location — Bandit Camps — 30-35 level hunt |
+| v0.9 | NEW: Location — Ice Hills — 35-45 level town |
+| v0.9 | NEW: Location — Frozen Valley — 35-45 hunt |
+| v0.9 | NEW: Items 25th levels (+New vendor) |
+| v0.9 | small fixes and optimizations |
+| v0.8a | items now bounds on buy from shop |
+| v0.8a | removed hero-select-wisp on load |
+| v0.8a | fixed Beginner High Elf skills cooldown |
+| v0.8a | fixed stackable items limits |
+| v0.8a | fixed instance bosses restart state (on players die/leave area) |
+| v0.8a | removed Amatista invul, now have “invis” (spawn egg phase) |
+| v0.8a | small fixes and optimizations |
+| v0.8a | added Discord channel info |

@@ -84,3 +84,7 @@ What World Editor does on save (measured on its first save of the old `map/`, co
 - Object fields equal to the base default are pruned, inline object strings move to `wts`, rects snap to a 32 grid, placed doodads of types the editor does not know are dropped (19 `ASbl`), `wpm` is rebaked (92 cells near (-5300, -2000) became shallow water), a unit facing of 1.0 rad came back as 1 degree (`h2M1`).
 
 Layouts (from comparing the versions): `w3e` 12 tile points are 8 bytes, bytes 4-5 a 16-bit word with the ground texture in the low 6 bits; units 13 add `skin id` + `-1` after the scale and 12 zero bytes after the creation number; doodads 13 add `skin id` + `-1` after the scale, `-1` before the id, 8 zero bytes, a count and count x 36 bytes; `w3r` 7 adds 8 zero bytes after each region's colour.
+
+## Design vault (Obsidian)
+- `Restoria ORPG/` is the owner's design documentation (Obsidian vault, Russian prose, English entity names): overview, classes, items, locations, balance, changelog. One note per entity; facts live once and other notes link to it, reverse views are embedded Bases.
+- `python3 tools/vault_export.py [world] [items]` regenerates the notes of what is in the map (items, sets, shops from `map/war3map.w3t`/`w3u`; mobs, bosses, drops, quests from `map/` and `src/`). It rewrites only the frontmatter keys it owns and the block between `%% generated:start %%` and `%% generated:end %%`; hand-written text and extra keys survive. Notes with `status: draft` are hand-written and skipped. Run it after changing items, drops, creeps, bosses or quests.
