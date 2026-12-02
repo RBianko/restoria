@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import item_style  # noqa: E402
 import objedit  # noqa: E402
 
 MAP = ROOT / "map"
@@ -112,6 +113,25 @@ class Recipes(unittest.TestCase):
             for code, count in needs[1:]:
                 name = re.sub(r"^\(Resource\) |^The ", "", re.sub(r"\|c\w{8}|\|r", "", ITEMS[code]["unam"])).strip()
                 self.assertIn(f"{name} - {count} p", text, f"{scroll} lists {name}")
+
+
+STYLE = item_style.Data()
+
+
+class Quality(unittest.TestCase):
+    def test_names_follow_the_quality_rule(self):
+        self.assertEqual(item_style.lint(STYLE), [])
+
+    def test_rule(self):
+        self.assertEqual({STYLE.quality(c) for c in SETS}, {"rare"})
+        for shop, goods in STYLE.shops.items():
+            for code in goods:
+                if STYLE.is_equipment(code) and "Unique" not in STYLE.tooltip_lines(code) and code not in SETS:
+                    self.assertEqual(STYLE.quality(code), "common", f"{code} sold by {shop}")
+        self.assertEqual(STYLE.quality("I03W"), "legendary")
+        self.assertEqual(STYLE.quality("I502"), "uncommon")
+        self.assertEqual(STYLE.quality("I00A"), "common")
+        self.assertIsNone(STYLE.quality("I03I"))
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@
 | v0.9 | 2026-12-02: added recipes for non-set items — Glacial Spire, Hoarfrost Treads (35), Ossuary Greataxe, Rotwood Staff, Shroudstep Boots (45) upgrade a shop item; creeps now drop the recipe instead of the item |
 | v0.9 | 2026-12-02: added refined resources (Hardened steel, Quality Leather, Improved wood), crafted in Middlestone from 3 basic ones; all recipes from level 35 need them and more zone materials |
 | v0.9 | 2026-12-02: crafted items (sets included) drop finished only from bosses; creeps drop their recipe (the item itself very rarely, 0.1 %); new recipes for the creep set pieces Frostbound Aegis, Askara's Hushwand, Packleader's Arrows, Bulwark Tower Shield, Mourning Cowl, Ghoulhide Jerkin |
+| v0.9 | 2026-12-02: item quality by name color: set items rare (blue), shop items and low-level creep drops common (white), other creep and boss drops uncommon (green), boss uniques legendary (orange) |
 | v0.9 | added Damage and Heal printing |
 | v0.9 | reworked Beginners skills |
 | v0.9 | reworked 1st profession skills progression — now you get 1st skill at lvl 10, 2nd at lvl 12 and 3rd at lvl 15 |

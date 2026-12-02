@@ -471,3 +471,19 @@ weapon plus a shield's worth, minus the shield's defensive share): I042 level 25
 at the budget of their level + 5 (Grif's level 55 uniques: 250, two-hand 450). `tests/deadly_way_items_test.py` recomputes the VP
 of every Deadly Way item from its abilities in `war3map.w3a` and its `item_stats.lua` row and checks the ± 10 % window, the armor
 cap and that the tooltip shows every number.
+
+## Item quality (owner decision 2026-12-02)
+Quality is the color of the item name (`unam` and `utip`, the level suffix `(Nth level)` stays uncolored); it applies to
+equipment (tooltip has a `[Stats]` or `Unique` line, Magia test items excluded). First matching rule wins:
+
+| Quality | Color | Rule | Items |
+|---|---|---|---|
+| legendary | `ff8000` orange | tooltip has `Unique` (boss uniques) | 6 |
+| rare | `0070dd` blue | piece of an `ItemSets` set | 30 |
+| common | no color (white) | sold by any shop (`usei` of a custom unit), or dropped by creeps at level 5 or less | 29 |
+| uncommon | `00f000` green | everything else: creep drops above level 5, crafted non-set items, boss drops, quest rewards | 28 |
+
+`python3 -I tools/item_style.py quality` prints the ops that recolor names to the rule (2026-12-02:
+`tools/objops/feat-items-shops-quality_w3t.json`), `lint` lists violations; `tests/item_rules_test.py` fails on any. An
+item that starts being sold in a shop becomes common: rerun the generator. Non-equipment keeps its own colors (recipes by
+class, resources grey `(Resource)`, books, quest items).
