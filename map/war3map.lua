@@ -3487,7 +3487,6 @@ gg_trg_PetHeroDead = nil
 gg_trg_Setup_System = nil
 gg_trg_Setup_Quests_QMarks = nil
 gg_trg_Setup_Quests_1_to_10 = nil
-gg_trg_Setup_Quests_11_to_20 = nil
 gg_trg_Quest_1_wolf = nil
 gg_trg_Quest_2_wolf = nil
 gg_trg_Quest_3_wolf = nil
@@ -3497,12 +3496,9 @@ gg_trg_Quest_5_beorn = nil
 gg_trg_Quest_5_beorn_action = nil
 gg_trg_Quest_6_beorn = nil
 gg_trg_Quest_7_Amatista = nil
-gg_trg_Quest_8_Poison = nil
 gg_trg_Quest_9_Noaru_prt_1 = nil
 gg_trg_Quest_9_Noaru_prt_2 = nil
 gg_trg_Quest_9_Noaru_prt_3 = nil
-gg_trg_Quest_10_Sovuhi_Energy = nil
-gg_trg_Quest_11_Sovuhi_Rage = nil
 gg_trg_Quest_onKill = nil
 gg_trg_OpenGates = nil
 gg_trg_SecretAdd = nil
@@ -18362,7 +18358,7 @@ end
 -- By: Felipe Gormadoc
 function Trig_Setup_SystemActions()
 	-- total number of existing quests using this system.
-	udg_Number_Total_Quest = 11
+	udg_Number_Total_Quest = 9
 	-- put here the message that is displayed to the player when he gets a new quest.
 	udg_New_Quest_Message = "|cffffcc00New Quest|r"
 	-- put here the message that is displayed to the player when he kill all the required monsters.
@@ -18379,7 +18375,6 @@ function Trig_Setup_SystemActions()
 		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
 	ConditionalTriggerExecute(gg_trg_Setup_Quests_1_to_10)
-	ConditionalTriggerExecute(gg_trg_Setup_Quests_11_to_20)
 	ConditionalTriggerExecute(gg_trg_Setup_Quests_QMarks)
 end
 
@@ -18397,12 +18392,6 @@ function Trig_Setup_Quests_QMarksActions()
 	udg_Q_Mark[udg_Quest_Index[4]] = bj_lastCreatedEffect
 	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h02A_0101, "war3mapImported\\QuestYellow0_Portrait.mdx")
 	udg_Q_Mark[udg_Quest_Index[7]] = bj_lastCreatedEffect
-	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h02D_0001, "war3mapImported\\QuestYellow0_Portrait.mdx")
-	udg_Q_Mark[udg_Quest_Index[8]] = bj_lastCreatedEffect
-	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h02C_0245, "war3mapImported\\QuestYellow0_Portrait.mdx")
-	udg_Q_Mark[udg_Quest_Index[10]] = bj_lastCreatedEffect
-	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h005_0030, "war3mapImported\\QuestYellow0_Portrait.mdx")
-	udg_Q_Mark[udg_Quest_Index[11]] = bj_lastCreatedEffect
 end
 
 function InitTrig_Setup_Quests_QMarks()
@@ -18565,26 +18554,6 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Reward_Item2[udg_Quest_Index[udg_Quest_Number]] = FourCC("I00L")
 	udg_Reward_Item3[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01O")
 	udg_Reward_Item4[udg_Quest_Index[udg_Quest_Number]] = FourCC("I00L")
-	-- ---------------------------------------------- Quest 8 --------------------------------------------------
-	udg_Quest_Number = 8
-	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h02D_0001
-	udg_Quest_Reward_Lvl[udg_Quest_Index[udg_Quest_Number]] = 30
-	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Spider Venom"
-	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recipes|r"
-	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF999999Repeatable|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cFFffcc00Poisonous spiders|r and collect their venom"
-	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNCorrosiveBreath.blp"
-	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cFFffcc00Poisonous spiders|r |cFF999999(Venom Sacs)|r"
-	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n00D")
-	udg_Kills_Total[udg_Quest_Index[udg_Quest_Number]] = 3 + udg_PlayersCount
-	udg_Reward_Gold[udg_Quest_Index[udg_Quest_Number]] = 450
-	udg_Reward_Exp[udg_Quest_Index[udg_Quest_Number]] = 1200
-	udg_Item_As_a_Reward[udg_Quest_Index[udg_Quest_Number]] = true
-	udg_Reward_Item1[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02E")
-	udg_Reward_Item2[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02F")
-	udg_Reward_Item3[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01M")
-	udg_Reward_Item4[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01N")
-	udg_Reward_Item5[udg_Quest_Index[udg_Quest_Number]] = FourCC("I020")
 	-- ---------------------------------------------- Quest 9 --------------------------------------------------
 	udg_Quest_Number = 9
 	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h02A_0101
@@ -18603,91 +18572,12 @@ function Trig_Setup_Quests_1_to_10Actions()
 	udg_Reward_Item4[udg_Quest_Index[udg_Quest_Number]] = FourCC("I027")
 	udg_Reward_Item5[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02O")
 	udg_Reward_Item6[udg_Quest_Index[udg_Quest_Number]] = FourCC("I021")
-	-- ---------------------------------------------- Quest 10 --------------------------------------------------
-	udg_Quest_Number = 10
-	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h02C_0245
-	udg_Quest_Reward_Lvl[udg_Quest_Index[udg_Quest_Number]] = 35
-	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Mysterious Energy"
-	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recipes|r"
-	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF999999Repeatable|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cffffcc00Sowuh|r"
-	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNOwlBear.blp"
-	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Sowuh|r |cFF999999(Blighted Core)|r"
-	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n006")
-	udg_Kills_Total[udg_Quest_Index[udg_Quest_Number]] = 5 + udg_PlayersCount
-	udg_Reward_Gold[udg_Quest_Index[udg_Quest_Number]] = 650
-	udg_Reward_Exp[udg_Quest_Index[udg_Quest_Number]] = 2500
-	udg_Item_As_a_Reward[udg_Quest_Index[udg_Quest_Number]] = true
-	-- Choose a maximum of 6 items for the quest reward.
-	udg_Reward_Item1[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01S")
-	udg_Reward_Item2[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02R")
-	udg_Reward_Item3[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02T")
-	udg_Reward_Item4[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02V")
-	udg_Reward_Item5[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01T")
-	udg_Reward_Item6[udg_Quest_Index[udg_Quest_Number]] = FourCC("I025")
 end
 
 function InitTrig_Setup_Quests_1_to_10()
 	gg_trg_Setup_Quests_1_to_10 = CreateTrigger()
 	DisableTrigger(gg_trg_Setup_Quests_1_to_10)
 	TriggerAddAction(gg_trg_Setup_Quests_1_to_10, Trig_Setup_Quests_1_to_10Actions)
-end
-
--- Trigger: Setup Quests 11 to 20
---
--- By: Felipe Gormadoc
-function Trig_Setup_Quests_11_to_20Actions()
-	-- ---------------------------------------------- Quest 11 --------------------------------------------------
-	udg_Quest_Number = 11
-	-- choose the item that represents the quest in NPC.
-	-- insert here the quest name.
-	udg_Quest_Giver_Unit[udg_Quest_Index[udg_Quest_Number]] = gg_unit_h005_0030
-	udg_Quest_Reward_Lvl[udg_Quest_Index[udg_Quest_Number]] = 35
-	udg_Quest_Name[udg_Quest_Index[udg_Quest_Number]] = "Mysterious Rage"
-	-- put here the description that will appear in the menu of quests.
-	udg_Quest_Description[udg_Quest_Index[udg_Quest_Number]] = "|cffffcc00Reward|r:|n|cFF660C6EExperience|r|n|cFFFFC850Gold|n|cffffcc00Recipes|r"
-	udg_Quest_Dif[udg_Quest_Index[udg_Quest_Number]] = "|cFF999999Repeatable|r"
-	udg_Quest_DescriptionR[udg_Quest_Index[udg_Quest_Number]] = "Kill |cFFffcc00Wild Owls|r"
-	-- put here the path of the icon that will be used in the quest within the f9 menu.
-	udg_Quest_Icon[udg_Quest_Index[udg_Quest_Number]] = "ReplaceableTextures\\CommandButtons\\BTNOwlBear.blp"
-	-- insert here the name that will appear on the creep count.
-	udg_Creep_Name[udg_Quest_Index[udg_Quest_Number]] = "|cFFffcc00Wild Owls|r |cFF999999(Tainted Feathers)|r"
-	-- Objective Options
-	-- define the kind of creep who should be killed.
-	udg_Type_Creeps[udg_Quest_Index[udg_Quest_Number]] = FourCC("n003")
-	-- and here the amount.
-	udg_Kills_Total[udg_Quest_Index[udg_Quest_Number]] = 8 + udg_PlayersCount
-	-- Reward Options
-	-- the amount of reward in gold
-	udg_Reward_Gold[udg_Quest_Index[udg_Quest_Number]] = 650
-	-- the amount of reward in Lumber
-	udg_Reward_Lumber[udg_Quest_Index[udg_Quest_Number]] = 0
-	-- the amount of reward in Experience.
-	udg_Reward_Exp[udg_Quest_Index[udg_Quest_Number]] = 2500
-	-- Reward Items Options
-	-- items will reward this quest?
-	udg_Item_As_a_Reward[udg_Quest_Index[udg_Quest_Number]] = true
-	-- Choose a maximum of 6 items for the quest reward.
-	udg_Reward_Item1[udg_Quest_Index[udg_Quest_Number]] = FourCC("I022")
-	udg_Reward_Item2[udg_Quest_Index[udg_Quest_Number]] = FourCC("I01A")
-	udg_Reward_Item3[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02W")
-	udg_Reward_Item4[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02Q")
-	udg_Reward_Item5[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02X")
-	udg_Reward_Item6[udg_Quest_Index[udg_Quest_Number]] = FourCC("I02S")
-	-- if the items they possess loads set here.
-	-- if you have no loads, leave the value at 0.
-	udg_Charges_Item1[udg_Quest_Index[udg_Quest_Number]] = 0
-	udg_Charges_Item2[udg_Quest_Index[udg_Quest_Number]] = 0
-	udg_Charges_Item3[udg_Quest_Index[udg_Quest_Number]] = 0
-	udg_Charges_Item4[udg_Quest_Index[udg_Quest_Number]] = 0
-	udg_Charges_Item5[udg_Quest_Index[udg_Quest_Number]] = 0
-	udg_Charges_Item6[udg_Quest_Index[udg_Quest_Number]] = 0
-end
-
-function InitTrig_Setup_Quests_11_to_20()
-	gg_trg_Setup_Quests_11_to_20 = CreateTrigger()
-	DisableTrigger(gg_trg_Setup_Quests_11_to_20)
-	TriggerAddAction(gg_trg_Setup_Quests_11_to_20, Trig_Setup_Quests_11_to_20Actions)
 end
 -- Trigger: Quest 1 wolf
 --
@@ -19268,9 +19158,6 @@ function Trig_Quest_7_AmatistaActions()
 			-- DYNAMIC
 			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00King Alred|r: Heroes, a shadow lies over my realm. |cFF4D4464Amatista|r, the |cff999999Black Queen|r, has made her lair deep in the Poisonous Lands. Her brood poisons the land and hunts my people. Enter her lair and kill her.")
 			Chain.useTrophy(GetTriggerUnit(), "I02K", Chain.legacyDone(6))
-			DestroyEffect(udg_Q_Mark[udg_Quest_Index[8]])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[8]], "war3mapImported\\QuestYellow0.mdx")
-			udg_Q_Mark[udg_Quest_Index[8]] = bj_lastCreatedEffect
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
@@ -19343,99 +19230,6 @@ function InitTrig_Quest_7_Amatista()
 	TriggerAddCondition(gg_trg_Quest_7_Amatista, Condition(Trig_Quest_7_AmatistaConditions))
 	TriggerAddAction(gg_trg_Quest_7_Amatista, Trig_Quest_7_AmatistaActions)
 end
--- Trigger: Quest 8 Poison
---
--- By: Felipe Gormadoc
-function Trig_Quest_8_PoisonConditions()
-	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (udg_Quest_Part[udg_Quest_Index[7]] >= 1)
-end
-
-function Trig_Quest_8_PoisonActions()
-	udg_Quest_Number = udg_Quest_Index[8]
-	-- START QUEST
-	if udg_Quest_Part[udg_Quest_Number] == 0 then
-		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
-			udg_Quest_Part[udg_Quest_Number] = 1
-			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Priestess of the Moon|r: Heroes, the |cffffcc00Poisonous spiders|r of Amatista's brood are spreading through the Poisonous Lands. Their webs choke the sacred groves and cut us off from Elune. Kill them and bring me their |cffffcc00Venom Sacs|r.")
-			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
-			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
-			-- STATIC
-			if udg_Quest[udg_Quest_Number] ~= nil then
-				DestroyQuest(udg_Quest[udg_Quest_Number])
-			end
-			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")), udg_Quest_Description[udg_Quest_Number], udg_Quest_Icon[udg_Quest_Number])
-			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
-			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
-			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-		else
-			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
-		end
-	end
-	-- COMPLETE QUEST
-	if udg_Quest_Part[udg_Quest_Number] == 2 then
-		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Priestess of the Moon|r: You have brought the venom sacs! Elune's light shines a little brighter already. But there are more spiders than I feared. Come back when you are ready to hunt again.")
-		-- STATIC
-		udg_Quest_Part[udg_Quest_Number] = 3
-		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
-		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
-		-- REWARD EXP
-		bj_forLoopAIndex = 1
-		bj_forLoopAIndexEnd = 7
-		while true do
-			if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-			if ((GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING) and (GetHeroLevel(udg_HeroPlayer[GetForLoopIndexA()]) <= udg_Quest_Reward_Lvl[udg_Quest_Number])) and (GetHeroLevel(udg_HeroPlayer[GetForLoopIndexA()]) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
-				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
-				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
-			else
-				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
-			end
-			bj_forLoopAIndex = bj_forLoopAIndex + 1
-		end
-		-- REWARD ITEMS
-		if GetRandomInt(1, 100) <= 70 then
-			udg_TempInt = GetRandomInt(1, 6)
-			if udg_TempInt == 1 then
-				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 2 then
-				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 3 then
-				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 4 then
-				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 5 then
-				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 6 then
-				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-		end
-		-- REPEATABLE
-		TriggerSleepAction(1.00)
-		AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[8]], "war3mapImported\\QuestYellow0.mdx")
-		udg_Q_Mark[udg_Quest_Index[8]] = bj_lastCreatedEffect
-		udg_Quest_Part[udg_Quest_Index[8]] = 0
-		udg_Kills_Actual[udg_Quest_Index[8]] = 0
-	end
-end
-
-function InitTrig_Quest_8_Poison()
-	gg_trg_Quest_8_Poison = CreateTrigger()
-	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_8_Poison, 150.00, gg_unit_h02D_0001)
-	TriggerAddCondition(gg_trg_Quest_8_Poison, Condition(Trig_Quest_8_PoisonConditions))
-	TriggerAddAction(gg_trg_Quest_8_Poison, Trig_Quest_8_PoisonActions)
-end
 -- Trigger: Quest 9 Noaru prt 1
 function Trig_Quest_9_Noaru_prt_1Conditions()
 	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[7]]) == true) or Chain.carries(GetTriggerUnit(), "I02J")) or (udg_Quest_Part[udg_Quest_Index[9]] >= 1))
@@ -19456,12 +19250,6 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 			Chain.useTrophy(GetTriggerUnit(), "I02J", Chain.legacyDone(7))
 			AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h01Q_0026, "war3mapImported\\QuestYellow1.mdx")
 			udg_Q_Mark[udg_Quest_Index[91]] = bj_lastCreatedEffect
-			DestroyEffect(udg_Q_Mark[udg_Quest_Index[10]])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[10]], "war3mapImported\\QuestYellow0.mdx")
-			udg_Q_Mark[udg_Quest_Index[10]] = bj_lastCreatedEffect
-			DestroyEffect(udg_Q_Mark[udg_Quest_Index[11]])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[11]], "war3mapImported\\QuestYellow0.mdx")
-			udg_Q_Mark[udg_Quest_Index[11]] = bj_lastCreatedEffect
 			-- STATIC
 			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")), udg_Quest_Description[udg_Quest_Number], udg_Quest_Icon[udg_Quest_Number])
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
@@ -19577,193 +19365,6 @@ function InitTrig_Quest_9_Noaru_prt_3()
 	gg_trg_Quest_9_Noaru_prt_3 = CreateTrigger()
 	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_9_Noaru_prt_3, 150.00, gg_unit_h009_0164)
 	TriggerAddAction(gg_trg_Quest_9_Noaru_prt_3, Trig_Quest_9_Noaru_prt_3Actions)
-end
--- Trigger: Quest 10 Sovuhi Energy
---
--- By: Felipe Gormadoc
-function Trig_Quest_10_Sovuhi_EnergyConditions()
-	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (udg_Quest_Part[udg_Quest_Index[9]] >= 1)
-end
-
-function Trig_Quest_10_Sovuhi_EnergyActions()
-	udg_Quest_Number = udg_Quest_Index[10]
-	-- START QUEST
-	if udg_Quest_Part[udg_Quest_Number] == 0 then
-		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
-			udg_Quest_Part[udg_Quest_Number] = 1
-			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Rilai|r: Heroes, I need your help. The |cffffcc00Sowuh|r of the Magic Grove are full of a strange energy that Noaru's magic left in them, and it drives them to attack. Hunt them and bring me their |cffffcc00Blighted Cores|r so I can study it.")
-			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
-			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
-			-- STATIC
-			if udg_Quest[udg_Quest_Number] ~= nil then
-				DestroyQuest(udg_Quest[udg_Quest_Number])
-			end
-			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")), udg_Quest_Description[udg_Quest_Number], udg_Quest_Icon[udg_Quest_Number])
-			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
-			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
-			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-		else
-			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
-		end
-	end
-	-- COMPLETE QUEST
-	if udg_Quest_Part[udg_Quest_Number] == 2 then
-		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Rilai|r: These cores still hum with power... Thank you, heroes, the grove is a little calmer now. But the Sowuh are many. Come back when you are ready to hunt again.")
-		-- STATIC
-		udg_Quest_Part[udg_Quest_Number] = 3
-		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
-		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
-		-- REWARD EXP
-		bj_forLoopAIndex = 1
-		bj_forLoopAIndexEnd = 7
-		while true do
-			if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-			if ((GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING) and (GetHeroLevel(udg_HeroPlayer[GetForLoopIndexA()]) <= udg_Quest_Reward_Lvl[udg_Quest_Number])) and (GetHeroLevel(udg_HeroPlayer[GetForLoopIndexA()]) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
-				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
-				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
-			else
-				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
-			end
-			bj_forLoopAIndex = bj_forLoopAIndex + 1
-		end
-		-- REWARD ITEMS
-		if GetRandomInt(1, 100) <= 70 then
-			udg_TempInt = GetRandomInt(1, 6)
-			if udg_TempInt == 1 then
-				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 2 then
-				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 3 then
-				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 4 then
-				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 5 then
-				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 6 then
-				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-		end
-		-- REPEATABLE
-		TriggerSleepAction(1.00)
-		AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[10]], "war3mapImported\\QuestYellow0.mdx")
-		udg_Q_Mark[udg_Quest_Index[10]] = bj_lastCreatedEffect
-		udg_Quest_Part[udg_Quest_Index[10]] = 0
-		udg_Kills_Actual[udg_Quest_Index[10]] = 0
-	end
-end
-
-function InitTrig_Quest_10_Sovuhi_Energy()
-	gg_trg_Quest_10_Sovuhi_Energy = CreateTrigger()
-	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_10_Sovuhi_Energy, 150.00, gg_unit_h02C_0245)
-	TriggerAddCondition(gg_trg_Quest_10_Sovuhi_Energy, Condition(Trig_Quest_10_Sovuhi_EnergyConditions))
-	TriggerAddAction(gg_trg_Quest_10_Sovuhi_Energy, Trig_Quest_10_Sovuhi_EnergyActions)
-end
-
--- Trigger: Quest 11 Sovuhi Rage
---
--- By: Felipe Gormadoc
-function Trig_Quest_11_Sovuhi_RageConditions()
-	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (udg_Quest_Part[udg_Quest_Index[9]] >= 1)
-end
-
-function Trig_Quest_11_Sovuhi_RageActions()
-	udg_Quest_Number = udg_Quest_Index[11]
-	-- START QUEST
-	if udg_Quest_Part[udg_Quest_Number] == 0 then
-		if (GetHeroLevel(GetEnteringUnit()) <= udg_Quest_Reward_Lvl[udg_Quest_Number]) and (GetHeroLevel(GetEnteringUnit()) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
-			udg_Quest_Part[udg_Quest_Number] = 1
-			-- DYNAMIC
-			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Garr|r: Greetings, adventurers! The |cffffcc00Wild Owls|r of the Magic Grove have gone mad with rage since Noaru came, and they tear at everything that moves. Hunt them and bring me their |cffffcc00Tainted Feathers|r. I want to know what drives them.")
-			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
-			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
-			-- STATIC
-			if udg_Quest[udg_Quest_Number] ~= nil then
-				DestroyQuest(udg_Quest[udg_Quest_Number])
-			end
-			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")), udg_Quest_Description[udg_Quest_Number], udg_Quest_Icon[udg_Quest_Number])
-			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
-			CreateQuestItemBJ(GetLastCreatedQuestBJ(), udg_Quest_DescriptionR[udg_Quest_Number])
-			udg_Quest_Req[udg_Quest_Number] = GetLastCreatedQuestItemBJ()
-			QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_DISCOVERED, udg_New_Quest_Message .. (": " .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-		else
-			QuestMessageBJ(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-			DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(GetTriggerUnit())), "|cFF77BBFFYour level is outside this quest's range.|r")
-		end
-	end
-	-- COMPLETE QUEST
-	if udg_Quest_Part[udg_Quest_Number] == 2 then
-		-- DYNAMIC
-		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, "|cffffcc00Garr|r: Fine feathers, and foul ones too! Good work, heroes. The owls will be back, so come again when you are ready for another hunt.")
-		-- STATIC
-		udg_Quest_Part[udg_Quest_Number] = 3
-		QuestSetCompleted(udg_Quest[udg_Quest_Number], true)
-		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
-		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
-		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
-		-- REWARD EXP
-		bj_forLoopAIndex = 1
-		bj_forLoopAIndexEnd = 7
-		while true do
-			if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-			if ((GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING) and (GetHeroLevel(udg_HeroPlayer[GetForLoopIndexA()]) <= udg_Quest_Reward_Lvl[udg_Quest_Number])) and (GetHeroLevel(udg_HeroPlayer[GetForLoopIndexA()]) >= (udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) then
-				AdjustPlayerStateBJ(udg_Reward_Gold[udg_Quest_Number], ConvertedPlayer(GetForLoopIndexA()), PLAYER_STATE_RESOURCE_GOLD)
-				AddHeroXPSwapped(udg_Reward_Exp[udg_Quest_Number], udg_HeroPlayer[GetForLoopIndexA()], true)
-			else
-				QuestMessageBJ(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), bj_QUESTMESSAGE_DISCOVERED, (("(Level |cffffcc00" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number] - 20)) .. (("-" .. I2S(udg_Quest_Reward_Lvl[udg_Quest_Number])) .. "|r) ")) .. ("" .. (udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")))))
-				DisplayTextToForce(QuestPlayerForce(ConvertedPlayer(GetForLoopIndexA())), "|cFF77BBFFYour level is outside this quest's range, no reward.|r\n")
-			end
-			bj_forLoopAIndex = bj_forLoopAIndex + 1
-		end
-		-- REWARD ITEMS
-		if GetRandomInt(1, 100) <= 70 then
-			udg_TempInt = GetRandomInt(1, 6)
-			if udg_TempInt == 1 then
-				CreateItem(udg_Reward_Item1[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 2 then
-				CreateItem(udg_Reward_Item2[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 3 then
-				CreateItem(udg_Reward_Item3[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 4 then
-				CreateItem(udg_Reward_Item4[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 5 then
-				CreateItem(udg_Reward_Item5[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-			if udg_TempInt == 6 then
-				CreateItem(udg_Reward_Item6[udg_Quest_Number], GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()))
-			end
-		end
-		-- REPEATABLE
-		TriggerSleepAction(1.00)
-		AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[11]], "war3mapImported\\QuestYellow0.mdx")
-		udg_Q_Mark[udg_Quest_Index[11]] = bj_lastCreatedEffect
-		udg_Quest_Part[udg_Quest_Index[11]] = 0
-		udg_Kills_Actual[udg_Quest_Index[11]] = 0
-	end
-end
-
-function InitTrig_Quest_11_Sovuhi_Rage()
-	gg_trg_Quest_11_Sovuhi_Rage = CreateTrigger()
-	TriggerRegisterUnitInRangeSimple(gg_trg_Quest_11_Sovuhi_Rage, 150.00, gg_unit_h005_0030)
-	TriggerAddCondition(gg_trg_Quest_11_Sovuhi_Rage, Condition(Trig_Quest_11_Sovuhi_RageConditions))
-	TriggerAddAction(gg_trg_Quest_11_Sovuhi_Rage, Trig_Quest_11_Sovuhi_RageActions)
 end
 QuestKit = {}
 
@@ -20754,6 +20355,75 @@ QuestKit.define{
 	exp = 2200,
 	startText = "|cffffcc00Erida|r: The Burgals still prey on every cart that leaves the city. Drive them off the road again, and I will see that you are paid.",
 	endText = "|cffffcc00Erida|r: The carts got through today. Come back when the Burgals return.",
+}
+QuestKit.giver{id = "priestess", type = "h02D", x = 149.8, y = 4957.4}
+QuestKit.giver{id = "rilai", type = "h02C", x = -447.8, y = 5212.1}
+QuestKit.giver{id = "garr", type = "h005", x = 14.5, y = 5204.3}
+
+QuestKit.define{
+	id = "spider_venom",
+	plan = 8,
+	giver = "priestess",
+	name = "Spider Venom",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Kill |cFFffcc00Poisonous spiders|r and collect their venom",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNCorrosiveBreath.blp",
+	creep = "|cFFffcc00Poisonous spiders|r |cFF999999(Venom Sacs)|r",
+	kill = {"n00D"},
+	count = 3,
+	perPlayer = true,
+	repeatable = true,
+	minLevel = 10,
+	level = 20,
+	gold = 450,
+	exp = 1200,
+	items = {{"I02E", 11.67}, {"I02F", 11.67}, {"I01M", 11.67}, {"I01N", 11.67}, {"I020", 11.67}},
+	startText = "|cffffcc00Priestess of the Moon|r: Heroes, the |cffffcc00Poisonous spiders|r of Amatista's brood are spreading through the Poisonous Lands. Their webs choke the sacred groves and cut us off from Elune. Kill them and bring me their |cffffcc00Venom Sacs|r.",
+	endText = "|cffffcc00Priestess of the Moon|r: You have brought the venom sacs! Elune's light shines a little brighter already. But there are more spiders than I feared. Come back when you are ready to hunt again.",
+}
+
+QuestKit.define{
+	id = "sowuh_energy",
+	plan = 10,
+	giver = "rilai",
+	name = "Mysterious Energy",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Kill |cffffcc00Sowuh|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNOwlBear.blp",
+	creep = "|cffffcc00Sowuh|r |cFF999999(Blighted Core)|r",
+	kill = {"n006"},
+	count = 5,
+	perPlayer = true,
+	repeatable = true,
+	minLevel = 15,
+	level = 27,
+	gold = 650,
+	exp = 2500,
+	items = {{"I01S", 11.67}, {"I02R", 11.67}, {"I02T", 11.67}, {"I02V", 11.67}, {"I01T", 11.67}, {"I025", 11.67}},
+	startText = "|cffffcc00Rilai|r: Heroes, I need your help. The |cffffcc00Sowuh|r of the Magic Grove are full of a strange energy that Noaru's magic left in them, and it drives them to attack. Hunt them and bring me their |cffffcc00Blighted Cores|r so I can study it.",
+	endText = "|cffffcc00Rilai|r: These cores still hum with power... Thank you, heroes, the grove is a little calmer now. But the Sowuh are many. Come back when you are ready to hunt again.",
+}
+
+QuestKit.define{
+	id = "owl_rage",
+	plan = 11,
+	giver = "garr",
+	name = "Mysterious Rage",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Kill |cFFffcc00Wild Owls|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNOwlBear.blp",
+	creep = "|cFFffcc00Wild Owls|r |cFF999999(Tainted Feathers)|r",
+	kill = {"n003"},
+	count = 8,
+	perPlayer = true,
+	repeatable = true,
+	minLevel = 15,
+	level = 27,
+	gold = 650,
+	exp = 2500,
+	items = {{"I022", 11.67}, {"I01A", 11.67}, {"I02W", 11.67}, {"I02Q", 11.67}, {"I02X", 11.67}, {"I02S", 11.67}},
+	startText = "|cffffcc00Garr|r: Greetings, adventurers! The |cffffcc00Wild Owls|r of the Magic Grove have gone mad with rage since Noaru came, and they tear at everything that moves. Hunt them and bring me their |cffffcc00Tainted Feathers|r. I want to know what drives them.",
+	endText = "|cffffcc00Garr|r: Fine feathers, and foul ones too! Good work, heroes. The owls will be back, so come again when you are ready for another hunt.",
 }
 QuestKit.giver{id = "dw_halvar", type = "h5H0"}
 QuestKit.giver{id = "dw_maelin", type = "h5M0"}
@@ -27779,7 +27449,6 @@ function InitCustomTriggers()
 	InitTrig_Setup_System()
 	InitTrig_Setup_Quests_QMarks()
 	InitTrig_Setup_Quests_1_to_10()
-	InitTrig_Setup_Quests_11_to_20()
 	InitTrig_Quest_1_wolf()
 	InitTrig_Quest_2_wolf()
 	InitTrig_Quest_3_wolf()
@@ -27789,12 +27458,9 @@ function InitCustomTriggers()
 	InitTrig_Quest_5_beorn_action()
 	InitTrig_Quest_6_beorn()
 	InitTrig_Quest_7_Amatista()
-	InitTrig_Quest_8_Poison()
 	InitTrig_Quest_9_Noaru_prt_1()
 	InitTrig_Quest_9_Noaru_prt_2()
 	InitTrig_Quest_9_Noaru_prt_3()
-	InitTrig_Quest_10_Sovuhi_Energy()
-	InitTrig_Quest_11_Sovuhi_Rage()
 	InitTrig_Quest_onKill()
 	SafeCall(Chain.init)
 	SafeCall(QuestKit.init)

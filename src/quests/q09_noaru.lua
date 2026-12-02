@@ -18,12 +18,6 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 			Chain.useTrophy(GetTriggerUnit(), "I02J", Chain.legacyDone(7))
 			AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h01Q_0026, "war3mapImported\\QuestYellow1.mdx")
 			udg_Q_Mark[udg_Quest_Index[91]] = bj_lastCreatedEffect
-			DestroyEffect(udg_Q_Mark[udg_Quest_Index[10]])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[10]], "war3mapImported\\QuestYellow0.mdx")
-			udg_Q_Mark[udg_Quest_Index[10]] = bj_lastCreatedEffect
-			DestroyEffect(udg_Q_Mark[udg_Quest_Index[11]])
-			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[11]], "war3mapImported\\QuestYellow0.mdx")
-			udg_Q_Mark[udg_Quest_Index[11]] = bj_lastCreatedEffect
 			-- STATIC
 			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")), udg_Quest_Description[udg_Quest_Number], udg_Quest_Icon[udg_Quest_Number])
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()

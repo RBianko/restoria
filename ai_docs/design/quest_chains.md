@@ -1,6 +1,6 @@
 # Quest chains, trophies and zone gates (design, 2026-12-02)
 
-Status: implemented 2026-12-02 on branch `feat/quest-chains` as amended by "Owner answers" (no chain stage); as built: `systems/quests_and_world.md` "Quest chains, trophies and zone gates". Not built: Q8 / Q10 / Q11 port, Powder Run, bandit reward items (`backlog.md`). Source: the owner's four `#claude` tasks in `Restoria ORPG/Для Claude.md`
+Status: implemented 2026-12-02 on branch `feat/quest-chains` as amended by "Owner answers" (no chain stage); as built: `systems/quests_and_world.md` "Quest chains, trophies and zone gates". Not built: Powder Run, bandit reward items (`backlog.md`). Q8 / Q10 / Q11 ported 2026-12-03. Source: the owner's four `#claude` tasks in `Restoria ORPG/Для Claude.md`
 ("Квесты", from his notes in `1 Обзор/Обзор.md`):
 
 1. Frozen Valley: boss quests as a chain, mob quests from other NPCs; The Deadly Way quest only after the Balar quest.
@@ -75,9 +75,9 @@ playing users at accept time.
 
 | Plan / id | Giver | Mobs or items | Count | Window from-to | Gold / XP | Repeat | Zone gate | Status |
 |---|---|---|---|---|---|---|---|---|
-| 8 Spider Venom | Priestess of the Moon `gg_unit_h02D_0001` (Middlestone) | `n00D` Poisonous spider | 3 + N | 10-20 (today 10-30, needs Q7 started) | 450 / 1200 | repeatable | none | not done (still GUI; backlog) |
-| 10 Mysterious Energy | Ice Mage Rilai `gg_unit_h02C_0245` | `n006` Sowuh | 5 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | not done (still GUI; backlog) |
-| 11 Mysterious Rage | Stonebeard Garr `gg_unit_h005_0030` | `n003` Wild Owl | 8 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | not done (still GUI; backlog) |
+| 8 Spider Venom | Priestess of the Moon `gg_unit_h02D_0001` (Middlestone) | `n00D` Poisonous spider | 3 + N | 10-20 (today 10-30, needs Q7 started) | 450 / 1200 | repeatable | none | **done** (`spider_venom`) |
+| 10 Mysterious Energy | Ice Mage Rilai `gg_unit_h02C_0245` | `n006` Sowuh | 5 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | **done** (`sowuh_energy`) |
+| 11 Mysterious Rage | Stonebeard Garr `gg_unit_h005_0030` | `n003` Wild Owl | 8 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | **done** (`owl_rage`) |
 | 12a `bc_draenei` Hired Blades | Prince Noah `gg_unit_h02B_0480` | `ndrd` `ndrf` `ndrw` `ndrs` (any draenei) | 5 | 25-35 | 600 / 1500, Exile's Vestments 15 % | one-shot | Bandit Camps | **done** |
 | 12b `bc_wanted` Wanted Road Bandits | Prince Noah | `n00J` Bandit | 6 + N | 25-35 | 700 / 2000, Highwayman's Gloves 15 % | one-shot | Bandit Camps | **done** |
 | 13 `bc_road` Road Bounty | Prince Noah | `n00J` Bandit | 8 + N | 25-35 | 700 / 2000 | repeatable | Bandit Camps | **done** |
@@ -182,7 +182,7 @@ The other placed gates are not part of this: `B004` Great Eastern Gate (Taro'zul
 | FV rows: `pass` on `askara` / `cronk` / `balar`, mob rows to the `npn5` / `Efur` givers, windows | `src/quests/frozen_valley.lua` | **done** |
 | `dw_road` pass (Balar), `pass.quest` order of 20b / 20c / 20 / 20d | `src/quests/deadly_way.lua` | **done** |
 | Legacy givers Q4, Q7, Q9: trophy search in pet bag, consume only if needed, stage as a pass | `q04_06_beorn.lua`, `q07_amatista.lua`, `q09_noaru.lua` conditions and accept blocks | **done** (no stage) |
-| Q8, Q10, Q11 as QuestKit rows (no Q7 / Q9 condition, new windows) | `q08_poison.lua`, `q10_11_sovuhi.lua` replaced; `setup.lua` arrays and QMarks entries removed | not done (backlog) |
+| Q8, Q10, Q11 as QuestKit rows (no Q7 / Q9 condition, new windows) | `q08_poison.lua`, `q10_11_sovuhi.lua` replaced; `setup.lua` arrays and QMarks entries removed | **done** (`middlestone.lua`) |
 | Trophy drops (`questKitIdle`, Noaru entry, Cospar row) | `src/systems/drops.lua` `BOSSES` | **done** (`Chain.trophyDrops`, one block) |
 | Five trophy items, Sealed Orders, Stolen Goods (Black Powder) | `map/war3map.w3t` via `objedit`; appended to `SaveLoad.ITEM_TYPES` | **done** (`I580`-`I586`; Black Powder not built; trophies not in `ITEM_TYPES`) |
 | Save format 3 (stage), v2 stage from level | `src/systems/save_load/save_load.lua`, `tests/save_load_test.lua` | dropped (owner answer 3) |

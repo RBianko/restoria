@@ -290,6 +290,7 @@ dofile(root .. "/src/quests/quest_kit.lua")
 dofile(root .. "/src/quests/frozen_valley.lua")
 dofile(root .. "/src/quests/bandit_camps.lua")
 dofile(root .. "/src/quests/deadly_way.lua")
+dofile(root .. "/src/quests/middlestone.lua")
 check(#QuestKit.unknownPasses() == 0, "every pass names a defined quest: " .. table.concat(QuestKit.unknownPasses(), ", "))
 
 local function rowOf(id)
@@ -387,6 +388,68 @@ Chain.open = function(zone) opens[#opens + 1] = zone end
 rowOf("dw_road").onAccept(rowOf("dw_road"))
 Chain.open = realOpen
 check(opens[1] == "the_deadly_way", "The Deadly Way quest opens its zone")
+
+local MIDDLESTONE = {
+	{id = "spider_venom", giver = "priestess", from = 10, to = 20, kill = "n00D", count = 3, gold = 450, exp = 1200, roll = 58.35},
+	{id = "sowuh_energy", giver = "rilai", from = 15, to = 27, kill = "n006", count = 5, gold = 650, exp = 2500, roll = 70.02},
+	{id = "owl_rage", giver = "garr", from = 15, to = 27, kill = "n003", count = 8, gold = 650, exp = 2500, roll = 70.02},
+}
+for _, spec in ipairs(MIDDLESTONE) do
+	local q = rowOf(spec.id)
+	window(spec.id, spec.from, spec.to)
+	check(q.giverDef.id == spec.giver, spec.id .. ": given by " .. spec.giver)
+	check(q.pass == nil and q.zone == nil and not q.acceptAbove, spec.id .. ": no pass, no trophy, no zone")
+	check(q.repeatable and q.perPlayer and q.count == spec.count and #q.kill == 1 and q.kill[1] == spec.kill, spec.id .. ": repeatable kill " .. spec.count .. " + N")
+	check(q.gold == spec.gold and q.exp == spec.exp, spec.id .. ": reward")
+	local sum = 0
+	for _, entry in ipairs(q.rewardItems) do
+		sum = sum + entry.chance
+	end
+	check(math.abs(sum - spec.roll) < 0.001, spec.id .. ": item roll keeps the legacy 70 % over six slots, got " .. sum)
+	plainLines(q)
+end
+
+function CreateItem(typeId, x, y) return {typeId = typeId, x = x, y = y} end
+local bound = {}
+Items = {bind = function(it, p) bound[#bound + 1] = {item = it, owner = p} end}
+function GetUnitX(u) return u.x or 0 end
+function GetUnitY(u) return u.y or 0 end
+QuestKit.random = function() return 101 end
+local venom = rowOf("spider_venom")
+local hunter = {code = "H001", level = 9, owner = players[0], slots = {}}
+udg_HeroPlayer[1] = hunter
+messages = {}
+QuestKit.approach("priestess", hunter)
+check(venom.state == QuestKit.IDLE and said("outside this quest's range"), "Spider Venom refuses a level 9 hero")
+hunter.level = 21
+QuestKit.approach("priestess", hunter)
+check(venom.state == QuestKit.IDLE, "Spider Venom refuses a level 21 hero")
+check(QuestKit.giverMark("priestess") == "war3mapImported\\QuestYellow0.mdx", "the Priestess shows an available mark with no Amatista quest taken")
+hunter.level = 10
+QuestKit.approach("priestess", hunter)
+check(venom.state == QuestKit.ACTIVE and venom.total == 4, "Spider Venom taken at 10 with no Amatista quest, 3 + 1 spiders")
+for _ = 1, 4 do
+	QuestKit.onDeath({code = "n00D"}, hunter)
+end
+check(venom.state == QuestKit.DONE, "four spiders finish it")
+gold = players[0].gold
+QuestKit.random = function() return 0 end
+QuestKit.approach("priestess", hunter)
+check(venom.state == QuestKit.IDLE and players[0].gold == gold + 450 and hunter.xp >= 1200, "turned in, paid, back to idle")
+check(#bound == 1 and bound[1].item.typeId == FourCC("I02E") and bound[1].owner == players[0], "a roll of 0 gives the first legacy reward, bound to the hero's player")
+QuestKit.approach("priestess", hunter)
+check(venom.state == QuestKit.ACTIVE and venom.kills == 0, "taken again on the next approach")
+QuestKit.random = function() return 101 end
+local energy = rowOf("sowuh_energy")
+hunter.level = 28
+QuestKit.approach("rilai", hunter)
+check(energy.state == QuestKit.IDLE, "Mysterious Energy refuses a level 28 hero")
+hunter.level = 15
+QuestKit.approach("rilai", hunter)
+check(energy.state == QuestKit.ACTIVE and energy.total == 6, "Mysterious Energy taken at 15 with no Battle Plans")
+QuestKit.approach("garr", hunter)
+check(rowOf("owl_rage").state == QuestKit.ACTIVE and rowOf("owl_rage").total == 9, "Mysterious Rage taken at 15")
+udg_HeroPlayer[1] = hero
 
 -- The whole boss chain: each step's trophy and boss quest pass the quest that follows it.
 for _, step in ipairs(Chain.STEPS) do
