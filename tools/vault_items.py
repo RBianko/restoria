@@ -255,6 +255,23 @@ def _drop_hidden(names):
         vault_common.load_state().pop(rel, None)
 
 
+def move_renamed(names, folder=ITEMS_DIR):
+    path = os.path.join(vault_common.VAULT, folder)
+    if not os.path.isdir(path):
+        return {}
+    moves = {}
+    for fn in sorted(os.listdir(path)):
+        if not fn.endswith(".md") or _is_hand_note(os.path.join(path, fn)):
+            continue
+        old = fn[:-3]
+        new = names.get(vault_common.prop(vault_common.read_props(os.path.join(folder, fn)), "rawcode"))
+        if new is not None and new != old and vault_common.move_note(os.path.join(folder, fn), os.path.join(folder, new + ".md")):
+            moves[old] = new
+    if moves:
+        vault_common.rewrite_links(moves)
+    return moves
+
+
 def export():
     texts = _texts()
     items = _objects("w3t", texts)
@@ -279,6 +296,8 @@ def export():
 
     _drop_hidden("%s (%s)" % (_display_name(strip_colors(f.get("unam", ""))), code) for code, f in hidden.items())
     _drop_hidden(_display_name(strip_colors(f.get("unam", ""))) for f in hidden.values())
+
+    move_renamed(names)
 
     for code, f in sorted(items.items()):
         if code not in names:

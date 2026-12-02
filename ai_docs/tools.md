@@ -93,3 +93,8 @@ Layouts (from comparing the versions): `w3e` 12 tile points are 8 bytes, bytes 4
 ## Design vault (Obsidian)
 - `Restoria ORPG/` is the owner's design documentation (Obsidian vault, Russian prose, English entity names): overview, classes, items, locations, balance, changelog. One note per entity; facts live once and other notes link to it, reverse views are embedded Bases.
 - `python3 tools/vault_export.py [world] [items]` regenerates the notes of what is in the map (items, sets, shops from `map/war3map.w3t`/`w3u`; mobs, bosses, drops, quests from `map/` and `src/`). It rewrites only the frontmatter keys it owns and the block between `%% generated:start %%` and `%% generated:end %%`; hand-written text and extra keys survive. Notes with `status: draft` are hand-written and skipped. Run it after changing items, drops, creeps, bosses or quests.
+- A renamed item keeps its note: a generated item note whose `rawcode` now has another name moves to the new name (same
+  content, `git mv` when tracked, a case-only rename included), its `.generated.json` state follows, and every `[[Old name]]`
+  wikilink in the vault (folder prefix, `#heading`, `|alias`, `![[embed]]`) is rewritten; the export prints `moved note:`
+  lines. If a note with the new name already exists, nothing moves and it prints `rename skipped`. Test:
+  `tests/vault_rename_test.py`.

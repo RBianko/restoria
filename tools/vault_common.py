@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VAULT = os.path.join(ROOT, "Restoria ORPG")
@@ -11,6 +12,7 @@ NOTES_HEADER = "## Заметки"
 STATE_FILE = ".generated.json"
 
 owner_edits = []
+moved_notes = []
 _state = None
 
 _COLOR = re.compile(r"\|c[0-9a-fA-F]{8}|\|r|\|n")
@@ -225,6 +227,68 @@ def write_note(rel_path, props, body):
     for _, key, from_map, _ in [e for e in owner_edits if e[0] == rel_path]:
         _state[rel_path][key] = from_map
     return path
+
+
+def prop(props, key):
+    value = (props or {}).get(key)
+    return None if value is None or isinstance(value, list) else _norm(value)
+
+
+def _git(*args):
+    try:
+        return subprocess.run(["git", *args], cwd=VAULT, capture_output=True, text=True).returncode == 0
+    except FileNotFoundError:
+        return False
+
+
+def _move_file(old, new):
+    if _git("ls-files", "--error-unmatch", "--", old):
+        tmp = new + ".moving"
+        if _git("mv", "--", old, tmp) and _git("mv", "--", tmp, new):
+            return
+    tmp = os.path.join(VAULT, new + ".moving")
+    os.rename(os.path.join(VAULT, old), tmp)
+    os.rename(tmp, os.path.join(VAULT, new))
+
+
+# A renamed entity keeps its note: same file content under the new name (git mv when tracked), state and links follow.
+def move_note(old_rel, new_rel):
+    old_path, new_path = os.path.join(VAULT, old_rel), os.path.join(VAULT, new_rel)
+    if os.path.exists(new_path) and not os.path.samefile(old_path, new_path):
+        print("rename skipped, both notes exist: %s -> %s" % (old_rel, new_rel))
+        return False
+    _move_file(old_rel, new_rel)
+    state = load_state()
+    if old_rel in state:
+        state[new_rel] = state.pop(old_rel)
+    moved_notes.append((old_rel, new_rel))
+    return True
+
+
+def _link_pattern(name):
+    return re.compile(r"(!?\[\[)((?:[^\]|#\n]*/)?)" + re.escape(name) + r"(?:\.md)?((?:#[^\]|\n]*)?(?:\|[^\]\n]*)?\]\])", re.I)
+
+
+# Any [[old]] wikilink (folder prefix, heading, alias, embed) points at the new note name.
+def rewrite_links(renames):
+    patterns = [(_link_pattern(old), new) for old, new in renames.items()]
+    changed = []
+    for folder, dirs, files in os.walk(VAULT):
+        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+        for name in sorted(files):
+            if not name.endswith((".md", ".canvas")):
+                continue
+            path = os.path.join(folder, name)
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            new_text = text
+            for pattern, new in patterns:
+                new_text = pattern.sub(lambda m: m.group(1) + m.group(2) + new + m.group(3), new_text)
+            if new_text != text:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(new_text)
+                changed.append(os.path.relpath(path, VAULT))
+    return changed
 
 
 def md_table(header, rows):
