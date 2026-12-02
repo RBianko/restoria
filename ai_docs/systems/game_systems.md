@@ -330,17 +330,20 @@ The compiled list is `Craft.recipes`.
 
 ## Teleport (`teleport.lua`)
 
-Four shared dialogs `udg_TeleportDT[1..4]` (created in `generated/init_globals.lua:554`), buttons `udg_TeleportDbT1..4[]`.
+Five shared dialogs `udg_TeleportDT[1..5]` (created in `generated/init_globals.lua:554`), buttons `udg_TeleportDbT1..5[]`.
+Buttons that lead to a town read "Town: <name>" without a level band and are drawn in `WorldZones.TOWN_COLOR` (`|cff66ccff`, light blue) via
+`WorldZones.townButton(name)` (`world/world_zones.lua`); zone buttons keep their plain text and level label.
 Entering a trigger rect with the player's `udg_HeroPlayer` stops it and shows the dialog to that player; a click moves every
 hero of the player except pets to the destination rect center. Level labels in button text are not enforced.
 The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town portal `A04X`); each dialog trigger maps its buttons to rects in a table.
 
 | Dialog (rect) | Buttons → rect |
 |---|---|
-| 1 Great Forest (`TeleportT1`) | Wolf Forest→T1t1, Deep Forest→T1t2, Poisonous Lands→T1t3, Magic Grove→T1t4, Middlestone→T1T2 |
-| 2 Middlestone (`TeleportT2`) | Bandit Camps→TP_bandits, Great Forest→T2T1, Frozen Valley (35-45 level)→TP_iceHills |
-| 3 Teleport to World (`Rect_010*` ×7, loading area) | Great Forest→T2T1, Middlestone→T1T2 |
-| 4 Frozen Valley (`Rect_083`) | Middlestone→T1T2 |
+| 1 Great Forest (`TeleportT1`) | Wolf Forest→T1t1, Deep Forest→T1t2, Poisonous Lands→T1t3, Magic Grove→T1t4, Town: Middlestone→T1T2 |
+| 2 Middlestone (`TeleportT2`) | Bandit Camps→TP_bandits, Town: The Great Forest→T2T1, Town: Icy Hills (`ICY_HILLS_BUTTON`)→TP_iceHills, Town: Deadway Camp (`DEADLY_WAY_BUTTON`)→TP_deadlyWay |
+| 3 Teleport to World (`Rect_010*` ×7, loading area) | Town: The Great Forest→T2T1, Town: Middlestone→T1T2 |
+| 4 Icy Hills (`Rect_083`) | Town: Middlestone→T1T2, Town: Deadway Camp→TP_deadlyWay |
+| 5 Deadway Camp (`DeadlyWayTeleport`) | Town: Middlestone→T1T2, Town: Icy Hills→TP_iceHills |
 
 ## Damage / heal printers
 
