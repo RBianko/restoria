@@ -521,7 +521,9 @@ do
 
 	AT_Test("tier2_herald_object_data", function()
 		withHero("H00Q", function(hero)
-			AT_Check(GetHeroAgi(hero, false) > GetHeroInt(hero, false) and near(GetHeroAgi(hero, false), 20 + 0.75 * 44, 1.01), "Herald AGI at 45: " .. GetHeroAgi(hero, false))
+			local want = HeroStatsTemplate.stats("H00Q", 2, GetHeroLevel(hero))
+			AT_Check(GetHeroAgi(hero, false) > GetHeroInt(hero, false), "Herald AGI " .. GetHeroAgi(hero, false) .. " not above INT " .. GetHeroInt(hero, false))
+			AT_Equal(GetHeroAgi(hero, false), want.AGI, "Herald AGI at " .. GetHeroLevel(hero))
 			for level = 1, 5 do
 				AT_Check(near(abilityReal(hero, "A2H1", "Owk3", level), 0, 0.001), "Ambush stock backstab 0 at " .. level)
 				AT_Check(near(abilityReal(hero, "A2H1", "Owk2", level), 0.20 + 0.10 * level, 0.001), "Ambush speed at " .. level)
