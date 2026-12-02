@@ -76,8 +76,6 @@ function Trig_Setup_Quests_QMarksActions()
 	udg_Q_Mark[udg_Quest_Index[10]] = bj_lastCreatedEffect
 	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h005_0030, "war3mapImported\\QuestYellow0_Portrait.mdx")
 	udg_Q_Mark[udg_Quest_Index[11]] = bj_lastCreatedEffect
-	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h02B_0480, "war3mapImported\\QuestYellow0_Portrait.mdx")
-	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h029_0757, "war3mapImported\\QuestYellow0_Portrait.mdx")
 end
 
 function InitTrig_Setup_Quests_QMarks()

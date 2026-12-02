@@ -285,4 +285,61 @@ for _, step in ipairs(Chain.STEPS) do
 	trophies[step.trophy] = true
 end
 
+-- Production rows
+dofile(root .. "/src/quests/quest_kit.lua")
+dofile(root .. "/src/quests/frozen_valley.lua")
+dofile(root .. "/src/quests/bandit_camps.lua")
+dofile(root .. "/src/quests/deadly_way.lua")
+check(#QuestKit.unknownPasses() == 0, "every pass names a defined quest: " .. table.concat(QuestKit.unknownPasses(), ", "))
+
+local function rowOf(id)
+	local q = QuestKit.get(id)
+	check(q ~= nil, id .. " is defined")
+	return q
+end
+local function window(id, from, to)
+	local q = rowOf(id)
+	check(q.minLevel == from and q.level == to, id .. ": window " .. from .. "-" .. to .. ", got " .. q.minLevel .. "-" .. q.level)
+end
+local function plainLines(q)
+	for _, text in ipairs({q.startText, q.endText}) do
+		local plain = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+		check(#plain <= 280, q.id .. ": a line is " .. #plain .. " characters")
+		check(not plain:find("%-%-") and not plain:find(" %- "), q.id .. ": no dashes")
+	end
+end
+
+local BANDITS = {
+	{id = "bc_orders", giver = "king_alred", from = 25, to = 35, chain = true},
+	{id = "bc_cospar", giver = "king_alred", from = 25, to = 35, chain = true},
+	{id = "fv_road", giver = "king_alred", from = 33, to = 45, chain = true},
+	{id = "bc_draenei", giver = "prince_noah", from = 25, to = 35, zone = "bandit_camps"},
+	{id = "bc_wanted", giver = "prince_noah", from = 25, to = 35, zone = "bandit_camps"},
+	{id = "bc_road", giver = "prince_noah", from = 25, to = 35, zone = "bandit_camps", repeatable = true},
+	{id = "bc_goods", giver = "erida", from = 25, to = 35, zone = "bandit_camps"},
+	{id = "bc_burgal", giver = "erida", from = 27, to = 35, zone = "bandit_camps", repeatable = true},
+}
+for _, spec in ipairs(BANDITS) do
+	local q = rowOf(spec.id)
+	window(spec.id, spec.from, spec.to)
+	check(q.giverDef.id == spec.giver, spec.id .. ": given by " .. spec.giver)
+	check(q.zone == spec.zone, spec.id .. ": zone")
+	check((q.repeatable == true) == (spec.repeatable == true), spec.id .. ": repeatable")
+	check((q.acceptAbove == true) == (spec.chain == true) and (q.pass ~= nil) == (spec.chain == true), spec.id .. ": only chain rows have a pass and accept above the window")
+	plainLines(q)
+end
+check(rowOf("bc_orders").pass.legacy == 9 and rowOf("bc_orders").pass.trophy == "I580", "Sealed Orders opens after Battle Plans or with the Noaru trophy")
+check(rowOf("bc_cospar").pass.quest == "bc_orders" and rowOf("bc_cospar").pass.trophy == nil, "The Bandit Lord follows Sealed Orders")
+check(rowOf("fv_road").pass.quest == "bc_cospar" and rowOf("fv_road").pass.trophy == "I581", "The Frozen Road opens after Cospar or with his trophy")
+check(rowOf("fv_road").visit == "frozen_valley", "The Frozen Road hands the group to the Dark Wizard")
+check(rowOf("bc_orders").collectRow.code == "I585" and rowOf("bc_goods").collectRow.code == "I586", "bandit quest items")
+
+local opens = {}
+local realOpen = Chain.open
+Chain.open = function(zone) opens[#opens + 1] = zone end
+rowOf("bc_orders").onAccept(rowOf("bc_orders"))
+rowOf("fv_road").onAccept(rowOf("fv_road"))
+Chain.open = realOpen
+check(opens[1] == "bandit_camps" and opens[2] == "frozen_valley", "the opening quests open their zones")
+
 print("quest chains: gates, buttons, passes, trophies, windows")

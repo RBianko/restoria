@@ -46,6 +46,7 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
 		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
+		QuestKit.refreshAll()
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
 		bj_forLoopAIndexEnd = 7
