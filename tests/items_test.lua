@@ -247,4 +247,28 @@ assert(UnitHasItem(wearer, axe), "unique item accepted once the other one is gon
 assert(Items.isUnique(FourCC("I03X")) and not Items.isUnique(FourCC("I00A")), "unique list")
 assert(Items.isUnique(FourCC("I520")) and Items.isUnique(FourCC("I521")) and Items.isUnique(FourCC("I522")), "Grif's uniques")
 
+local lowHero = unit("H001", players[1], 3)
+udg_HeroPlayer[1] = lowHero
+local carrier = unit("U002", players[1], 8)
+log = {}
+local sword = item("I00G", ITEM_TYPE_CHARGED, 1, 5)
+pickup(carrier, sword)
+assert(not UnitHasItem(carrier, sword), "a pet at level 8 is held to its level 3 hero")
+expect("text:|cffffcc00Required Level: |cFFD700005", "pet level rejection text")
+assert(not Items.admitsToBag(carrier, sword), "a closed bag refuses what the hero's level cannot use")
+expect("text:|cffffcc00Required Level: |cFFD700005", "bag level rejection text")
+local stone = item("I00B", ITEM_TYPE_MISCELLANEOUS, 0, 3)
+assert(Items.admitsToBag(carrier, stone), "a closed bag takes an item within the hero's level")
+Items.bind(stone, players[2])
+assert(not Items.admitsToBag(carrier, stone), "a closed bag refuses an item bound to another player")
+expect("text:|cffffcc00This item *bound* to: |cBPlayer2|r", "bag bound rejection text")
+lowHero.level = 5
+pickup(carrier, sword)
+assert(UnitHasItem(carrier, sword), "the pet takes it once the hero reaches the level")
+udg_HeroPlayer[1] = nil
+local stray = unit("U002", players[1], 8)
+assert(Items.admitsToBag(stray, item("I00G", ITEM_TYPE_CHARGED, 1, 8)), "a pet without a hero uses its own level")
+assert(Items.admitsToBag(unit("n008", aggressive, 0), item("I00G", ITEM_TYPE_CHARGED, 1, 50)), "non-player units are not checked")
+log = {}
+
 print("ITEMS_OK")

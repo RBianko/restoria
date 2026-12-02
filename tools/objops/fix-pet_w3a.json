@@ -1,0 +1,10 @@
+[
+ {
+  "op": "set",
+  "obj": "A04X",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "|cFF999999Teleports the hero to its respawn point after 5 seconds. The hero cannot move meanwhile; losing health interrupts the teleport.|n|cFF77BBFFCooldown|r: 45 sec."
+ }
+]

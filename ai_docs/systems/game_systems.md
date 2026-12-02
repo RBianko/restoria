@@ -42,7 +42,7 @@ Pickup, in order (a rejected item stops the chain: nothing later runs for it, an
 | Step | What | Applies to |
 |---|---|---|
 | 1 bound | `Items.ownerOf(item)` is another player → dropped, floating text `This item *bound* to: <name>` | any unit |
-| 2 level | required hero level = item life (HP); `GetHeroLevel < life` → dropped, floating text `Required Level: N` | any unit (non-heroes have level 0) |
+| 2 level | required hero level = item life (HP); level `< life` → dropped, floating text `Required Level: N`. The level is the unit's own, except a pet `U002` uses its owner's `udg_HeroPlayer` level (the pet is hero level + 5) | any unit (non-heroes have level 0) |
 | 3 slots | `EQUIPMENT_SLOTS` / `EQUIPMENT_RULES` tables (see Equipment) → dropped, `TRIGSTR_2758..2774` to the owner | only `udg_HeroPlayer[pid]` |
 | 4 hero class | `HERO_ONLY_ITEMS` (`I013` → `H00G` Druid) → dropped, `This item can only be equipped by Druid` to the owner | all but pets `U002` |
 | 4b unique | `UNIQUE_ITEMS` (I03W, I03X, I03Y): another one already in the hero's slots → dropped, `You can equip only one Unique item.` | only `udg_HeroPlayer[pid]` |
@@ -64,8 +64,9 @@ every carried item (`UnitRemoveItem` + hide) and re-adds the next bag's items (`
 drop/pickup events. `s__Bag_setCurrentBag` wraps the switch in `Items.whileSwitchingBags(unit, fn)`:
 - the dispatcher ignores the unit's pickup/drop events during the switch: no validation, craft or gold coin;
 - afterwards the unit is notified once (stats and sets recompute; a pet gets neither), so `Items.onChanged` fires once.
-Items moved into a closed bag by FullInventory (`s__Inventory_addItem` when the 6 slots are full) never fire a pickup,
-so they are not validated until they are picked up again.
+Items moved into a closed bag by FullInventory (`s__Inventory_addItem` when the 6 slots are full) never fire a pickup;
+its pickup callback asks `Items.admitsToBag(unit, item)` first (bound and level checks as above, user-controlled units only):
+a refused item stays on the ground with the same floating text and the unit stops.
 
 ## Drops (`drops.lua`, items block part 1, 2026-11-30)
 
@@ -236,7 +237,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 | charged 3 | two-hand | 2 two-hand; a one-hand; a shield | 2768, 2767, 2766 |
 | power-up 0 / 1 / 2 / 3 | gloves / ring / amulet / belt | 2 gloves / 3 rings / 2 amulets / 2 belts | 2762 / 2761 / 2760 / 2759 |
 
-  Pets and other units carry anything that passes the bound and level checks.
+  Pets and other units carry anything that passes the bound and level checks (a pet with its hero's level).
 - **Hero-only items**: `HERO_ONLY_ITEMS`, one entry: `I013` Amulet of Noaru for `H00G` Druid.
 - **Unique items** (validator 5, `UNIQUE_ITEMS`: I03W, I03X, I03Y, I520, I521, I522): the player's hero holds at most one of them in its slots
   (a second copy of the same one included); the pet carries any. Effects live in `systems/unique_items.lua` (`UniqueItems`):
@@ -333,7 +334,7 @@ The compiled list is `Craft.recipes`.
 Four shared dialogs `udg_TeleportDT[1..4]` (created in `generated/init_globals.lua:554`), buttons `udg_TeleportDbT1..4[]`.
 Entering a trigger rect with the player's `udg_HeroPlayer` stops it and shows the dialog to that player; a click moves every
 hero of the player except pets to the destination rect center. Level labels in button text are not enforced.
-The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town portal `A04X`); each dialog trigger maps its buttons to rects in a table.
+The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's teleport `A04X`, to the hero's respawn rect, see `heroes.md`); each dialog trigger maps its buttons to rects in a table.
 
 | Dialog (rect) | Buttons → rect |
 |---|---|

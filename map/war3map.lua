@@ -8538,7 +8538,7 @@ function s__FullInventory_callback()
 	if s__FullInventory_itemValidate(s__FullInventory_whichItem[this]) then
 		if IsUnitInRangeXY(s__FullInventory_whichUnit[this], s__FullInventory_x[this], s__FullInventory_y[this], s__FullInventory_PICKUP_RANGE) then
 			-- double check with the current x/y of the item, to ensure the item wasn't moved somewhere else, however
-			if IsUnitInRangeXY(s__FullInventory_whichUnit[this], GetItemX(s__FullInventory_whichItem[this]), GetItemY(s__FullInventory_whichItem[this]), s__FullInventory_PICKUP_RANGE + 1) then
+			if IsUnitInRangeXY(s__FullInventory_whichUnit[this], GetItemX(s__FullInventory_whichItem[this]), GetItemY(s__FullInventory_whichItem[this]), s__FullInventory_PICKUP_RANGE + 1) and Items.admitsToBag(s__FullInventory_whichUnit[this], s__FullInventory_whichItem[this]) then
 				s__Inventory_addItem(GetUnitUserData(s__FullInventory_whichUnit[this]), s__FullInventory_whichItem[this])
 			end
 			s__FullInventory_cancel_enabled_p = false
@@ -12377,9 +12377,8 @@ local function pickHero(heroType)
 		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0)
 	end
 	local pet = CreateUnit(owner, FourCC("U002"), GetRectCenterX(r), GetRectCenterY(r), bj_UNIT_FACING)
-	SetHeroLevelBJ(pet, 5, false)
-	SuspendHeroXP(pet, false)
 	udg_Pet[i] = pet
+	PetSyncLevel(pet, hero)
 	s__Bag_setBagAmount(pet, 2)
 	udg_PetShow[i] = 1
 end
@@ -13615,12 +13614,55 @@ function InitTrig_PetPotions()
 end
 
 -- Trigger: PetTPTown
+local PET_TELEPORT = FourCC("A04X")
+local PET_TELEPORT_TICK = 0.10
+local PET_TELEPORT_TICKS = 50
+local PET_TELEPORT_EFFECT = "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTarget.mdl"
+local petTeleporting = {}
+
 function Trig_PetTPTownConditions()
-	return GetSpellAbilityId() == FourCC("A04X")
+	return GetSpellAbilityId() == PET_TELEPORT
 end
 
+-- The hero stands still for 5 s; death, a new hero unit or any lost life cancels and gives the cooldown back.
 function Trig_PetTPTownActions()
-	TeleportPlayerHeroes(GetOwningPlayer(GetTriggerUnit()), gg_rct_TeleportT2T1)
+	local pet = GetTriggerUnit()
+	local owner = GetOwningPlayer(pet)
+	local i = GetConvertedPlayerId(owner)
+	local hero = udg_HeroPlayer[i]
+	if petTeleporting[i] then
+		return
+	end
+	if hero == nil or not UnitAlive(hero) then
+		BlzEndUnitAbilityCooldown(pet, PET_TELEPORT)
+		return
+	end
+	petTeleporting[i] = true
+	BlzPauseUnitEx(hero, true)
+	local fx = AddSpecialEffectTarget(PET_TELEPORT_EFFECT, hero, "origin")
+	local life = GetWidgetLife(hero)
+	local ticks = 0
+	local timer = CreateTimer()
+	TimerStart(timer, PET_TELEPORT_TICK, true, function()
+		ticks = ticks + 1
+		local current = GetWidgetLife(hero)
+		local interrupted = not UnitAlive(hero) or udg_HeroPlayer[i] ~= hero or current < life - 0.5
+		life = math.max(life, current)
+		if not interrupted and ticks < PET_TELEPORT_TICKS then
+			return
+		end
+		PauseTimer(timer)
+		DestroyTimer(timer)
+		DestroyEffect(fx)
+		BlzPauseUnitEx(hero, false)
+		petTeleporting[i] = nil
+		if interrupted then
+			BlzEndUnitAbilityCooldown(pet, PET_TELEPORT)
+			DisplayTextToPlayer(owner, 0, 0, "|cffffcc00Teleport interrupted|r")
+			return
+		end
+		TeleportPlayerHeroes(owner, Respawn.spawnRect(GetUnitX(hero), GetUnitY(hero)))
+	end)
 end
 
 function InitTrig_PetTPTown()
@@ -13635,12 +13677,25 @@ function Trig_PetLevelConditions()
 	return GetLevelingUnit() == udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetLevelingUnit()))]
 end
 
+-- SetHeroLevel does nothing while hero XP is suspended; the pet keeps XP suspended so only its hero levels it.
+function PetSyncLevel(pet, hero)
+	if pet == nil or hero == nil then
+		return
+	end
+	local target = GetHeroLevel(hero) + 5
+	SuspendHeroXP(pet, false)
+	local level = GetHeroLevel(pet)
+	if target > level then
+		SetHeroLevel(pet, target, false)
+	elseif target < level then
+		UnitStripHeroLevel(pet, level - target)
+	end
+	SuspendHeroXP(pet, true)
+end
+
 function Trig_PetLevelActions()
 	local hero = GetLevelingUnit()
-	local pet = udg_Pet[GetConvertedPlayerId(GetOwningPlayer(hero))]
-	SuspendHeroXP(pet, true)
-	SetHeroLevelBJ(pet, GetHeroLevel(hero) + 5, false)
-	SuspendHeroXP(pet, false)
+	PetSyncLevel(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(hero))], hero)
 end
 
 function InitTrig_PetLevel()
@@ -25184,24 +25239,51 @@ do
 		show()
 	end
 
-	local function checkBound(unit, item)
+	-- A pet is held to its hero's level, or it would carry items up to its own higher level.
+	local function levelFor(unit)
+		if GetUnitTypeId(unit) == PET then
+			local hero = udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(unit))]
+			if hero ~= nil then
+				return GetHeroLevel(hero)
+			end
+		end
+		return GetHeroLevel(unit)
+	end
+
+	local function requiredLevel(item)
+		return R2I(GetWidgetLife(item))
+	end
+
+	local function showRequiredLevel(unit, item)
+		floatingText(unit, GOLD .. "Required Level: |cFFD70000" .. I2S(requiredLevel(item)))
+	end
+
+	local function boundText(unit, item)
 		local owner = boundTo[item]
-		if owner == nil or owner == GetOwningPlayer(unit) then
+		floatingText(unit, GOLD .. "This item *bound* to: " .. udg_PlayerColor[GetConvertedPlayerId(owner)] .. GetPlayerName(owner) .. "|r")
+	end
+
+	local function boundToOther(unit, item)
+		local owner = boundTo[item]
+		return owner ~= nil and owner ~= GetOwningPlayer(unit)
+	end
+
+	local function checkBound(unit, item)
+		if not boundToOther(unit, item) then
 			return true
 		end
 		reject(unit, item, function()
-			floatingText(unit, GOLD .. "This item *bound* to: " .. udg_PlayerColor[GetConvertedPlayerId(owner)] .. GetPlayerName(owner) .. "|r")
+			boundText(unit, item)
 		end)
 		return false
 	end
 
 	local function checkLevel(unit, item)
-		local required = R2I(GetWidgetLife(item))
-		if GetHeroLevel(unit) >= required then
+		if levelFor(unit) >= requiredLevel(item) then
 			return true
 		end
 		reject(unit, item, function()
-			floatingText(unit, GOLD .. "Required Level: |cFFD70000" .. I2S(required))
+			showRequiredLevel(unit, item)
 		end)
 		return false
 	end
@@ -25314,6 +25396,22 @@ do
 			return
 		end
 		notify(unit, item)
+	end
+
+	-- FullInventory stores an item straight into a closed bag without a pickup event; it asks here first.
+	function Items.admitsToBag(unit, item)
+		if GetPlayerController(GetOwningPlayer(unit)) ~= MAP_CONTROL_USER then
+			return true
+		end
+		if boundToOther(unit, item) then
+			boundText(unit, item)
+			return false
+		end
+		if levelFor(unit) < requiredLevel(item) then
+			showRequiredLevel(unit, item)
+			return false
+		end
+		return true
 	end
 
 	function Items.onChanged(handler)

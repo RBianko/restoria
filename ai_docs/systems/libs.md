@@ -65,7 +65,7 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
 | `libs/player_utils.lua` | `User` struct, `FORCE_PLAYING`, player colours | nobody outside the lib | struct onInit |
 | `libs/inventory/inventory.lua` | Multi-inventory storage, item stacking/splitting | `systems/save_load/triggers.lua` (inlined) | struct onInits |
 | `libs/inventory/bag.lua` | Bag ability `A04Y` cycles stored inventories | `heroes/pick.lua` (`s__Bag_setBagAmount(udg_DPet, 2)`), `systems/save_load/triggers.lua` | `s__Bag_onInit` |
-| `libs/inventory/full_inventory.lua` | Walk to and pick up item when inventory is full | nobody directly | `s__FullInventory_onInit` |
+| `libs/inventory/full_inventory.lua` | Walk to and pick up item when inventory is full; the store into a closed bag first asks `Items.admitsToBag` | nobody directly | `s__FullInventory_onInit` |
 | `libs/library_trigger_stubs.lua` | Only `--TESH` comments left from library triggers | - | - |
 
 ## Details per library
@@ -226,6 +226,7 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | `CreateItem` with an item type the map lacks? | Returns nil (block 5, `craft_unknown_item_probe`: `IZZZ`), so `Craft.init` probes recipe rawcodes with it. |
 | `UnitAddItem` with a full inventory? | The item is not added and stays where it was (block 5, `craft_full_hero_drops_result`: the craft result created at the hero's feet stays there). |
 | `SetHeroLevel` fires `EVENT_PLAYER_HERO_LEVEL`? | Yes, synchronously (block 7, `profession_skill_level_requirements`: a skill unlocked by the level handler is there right after `SetHeroLevel(hero, 12)`). |
+| `SetHeroLevel` on a hero with suspended XP (`SuspendHeroXP(u, true)`)? | Not yet observed (2026-12-02): taken to do nothing, the cause of the pet not levelling; `PetSyncLevel` lifts the suspension around the change either way. `fact_set_hero_level_while_xp_suspended` logs the answer. |
 | Death Coil (`ACdc`, A01K) damage to a living enemy? | Half its "amount" field: Udc1 150 dealt 75 to a footman (block 7, `profession_warlock_a01k_cast`). |
 | `EVENT_PLAYER_UNIT_USE_ITEM` on a perishable charged item (`UnitUseItem`, skill book `I02Y`, 1 charge by default)? | Block 8 probe: inside the event the charge is already used (1 → 0, 2 → 1) and the item is still in its slot; at 0 charges the engine removes it right after the handlers (a `DROP_ITEM` fires; `UnitUseItem` returns with the item gone). A refund therefore waits for a 0 s timer, or adds a charge back when charges remain. |
 | `UnitDeltas` (`BlzSetUnitArmor` / `BlzSetUnitMaxHP` deltas) after items and level-ups? | Kept (2026-11-30, `fact_tier2_deltas_survive_items_and_levels`): +5 armor / +200 max HP gap unchanged after `rde1` + `prvt`, `SetHeroLevel` 10 and removing the items. |

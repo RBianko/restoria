@@ -46,8 +46,8 @@ called from `src/main/main.lua:22`.
      (Rect 160,-9664 .. 352,-9504); select it.
    - `udg_HeroPlayer[pid] = hero`, `udg_PetHero[pid] = hero`.
    - camera distance 2150, pan to hero.
-   - create pet `U002` at center of `gg_rct_HeroSpawn1stVillage`, set level 5, disable its XP gain;
-     `udg_Pet[pid] = pet`, `udg_DPet = pet`, `s__Bag_setBagAmount(pet, 2)`,
+   - create pet `U002` at center of `gg_rct_HeroSpawn1stVillage`; `udg_Pet[pid] = pet`, `PetSyncLevel(pet, hero)` (level 6);
+     `udg_DPet = pet`, `s__Bag_setBagAmount(pet, 2)`,
      `udg_i = s__Bag_getCurrentBag(pet)`, `udg_PetShow[pid] = 1`.
 
 | Trigger | Rect | Hero | Name (wts) | Base hero abilities (w3u `uhab`) |
@@ -635,8 +635,8 @@ on hero death in `gg_rct________________110` (NW map corner).
 | PetAfraidCast | spell effect | `PetHero` casts on a Neutral Aggressive target -> same |
 | PetSyncHP | every 0.5 s | if hero life >= 5 %: pet life % and mana % = hero's |
 | PetPotions | unit uses item | pet uses I017 Elixir of Hp -> hero +150 HP; I018 Elixir Mp -> hero +50 mana |
-| PetTPTown | spell effect (`EVENT_PLAYER_UNIT_SPELL_EFFECT`) A04X Teleport (`AHds` based, order `divineshield`); a cancelled cast does not teleport | all heroes of the owner except U002 moved to center of `gg_rct_TeleportT2T1`, camera pans |
-| PetLevel | hero level-up of `PetHero` | pet level = hero level + 5 (XP gain toggled on/off around it) |
+| PetTPTown | spell effect (`EVENT_PLAYER_UNIT_SPELL_EFFECT`) A04X Teleport (`AHds` based, order `divineshield`, cooldown 45 s); a cancelled cast does nothing | 5 s channel (since 2026-12-02): `udg_HeroPlayer` is held with `BlzPauseUnitEx` under a MassTeleportTarget effect, polled every 0.1 s. The hero dying, being replaced (profession swap, load) or losing any life cancels it: hero released, A04X cooldown reset, `Teleport interrupted` to the owner. A second cast while channeling, or a cast with a dead hero (cooldown reset), does nothing. At 5 s `TeleportPlayerHeroes(owner, Respawn.spawnRect(hero x, y))`: the respawn rect the hero would revive at from where it stands (Gravewatch inside the Deadly Way, else the first village). Was an instant move to `gg_rct_TeleportT2T1` (Forest). Tooltip `aub1` from `tools/objops/fix-pet_w3a.json`. |
+| PetLevel | hero level-up of `PetHero` | `PetSyncLevel(pet, hero)`: XP suspension lifted, pet level set (or stripped) to hero level + 5, XP suspended again. `SetHeroLevel` is taken to do nothing on a hero with suspended XP (probe `fact_set_hero_level_while_xp_suspended`), so the old order (suspend, set, resume) left the pet at its starting level (fixed 2026-12-02, autotest `pet_levels_with_hero`). Pick uses it too; load sets hero level + 5 before suspending. |
 | PetHeroDead | death of `PetHero` | state 0, pet to rect 110 |
 
 The pet is also a storage bag (`s__Bag_*`, `src/libs/inventory/bag.lua`), 2 bags.

@@ -31,9 +31,8 @@ local function pickHero(heroType)
 		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0)
 	end
 	local pet = CreateUnit(owner, FourCC("U002"), GetRectCenterX(r), GetRectCenterY(r), bj_UNIT_FACING)
-	SetHeroLevelBJ(pet, 5, false)
-	SuspendHeroXP(pet, false)
 	udg_Pet[i] = pet
+	PetSyncLevel(pet, hero)
 	s__Bag_setBagAmount(pet, 2)
 	udg_PetShow[i] = 1
 end
