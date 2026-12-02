@@ -8,19 +8,18 @@ Text marked "(unverified)" is inferred, not read from code.
 
 | File | Triggers |
 |---|---|
-| `src/quests/setup.lua` | Setup System, Setup Quests QMarks, Setup Quests 1 to 10, Setup Quests 11 to 20 |
+| `src/quests/setup.lua` | Setup System, Setup Quests QMarks, Setup Quests 1 to 10 |
 | `src/quests/events.lua` | Quest onKill, OpenGates |
 | `src/quests/q01_03_wolf.lua` | Quest 1/2/3 wolf |
 | `src/quests/q04_06_beorn.lua` | Quest 4 beorn (+Old, +add), Quest 5 beorn (+Old, +action), Quest 6 beorn (+Old) |
 | `src/quests/q07_amatista.lua` | Quest 7 Amatista (+Old) |
-| `src/quests/q08_poison.lua` | Quest 8 Poison (+Old) |
 | `src/quests/q09_noaru.lua` | Quest 9 Noaru prt 1 (+Old), prt 2, prt 3 |
-| `src/quests/q10_11_sovuhi.lua` | Quest 10 Sovuhi Energy (+Old), Quest 11 Sovuhi Rage (+Old) |
 | `src/quests/chain.lua` | `Chain`: the boss chain steps, trophies, zone gates, see "Quest chains, trophies and zone gates" |
 | `src/quests/quest_kit.lua` | `QuestKit`: data-driven quests (no GUI arrays, no TRIGSTR), see "QuestKit" below |
 | `src/quests/frozen_valley.lua` | Frozen Valley quests [15]-[19] as `QuestKit` rows |
 | `src/quests/bandit_camps.lua` | Bandit Camps quests [12]-[14] and The Frozen Road as `QuestKit` rows (King Alred, Prince Noah, Erida) |
 | `src/quests/deadly_way.lua` | The Deadly Way quests [20]-[22] as `QuestKit` rows (givers found by type) |
+| `src/quests/middlestone.lua` | Repeatable mob quests [8], [10], [11] as `QuestKit` rows (Priestess, Rilai, Garr) |
 | `src/quests/tier2_transition.lua` | `Tier2Quests`: personal tier-2 transition quests, see "Tier-2 transition quests" |
 | `src/quests/secrets.lua` | SecretAdd |
 | `src/quests/azus_buff.lua` | Azus, AzusBuff |
@@ -37,7 +36,7 @@ Text marked "(unverified)" is inferred, not read from code.
 |---|---|
 | map init (`RunInitializationTriggers`) | PustoshWater, SaveLoad Horse, DundeonCircles, Introduction Info (computes `udg_PlayersCount`), Info board content, SecretAdd |
 | 1.0 s | RainInForest, Players multiboard init |
-| 2.0 s | Setup System -> Setup Quests 1 to 10 -> 11 to 20 -> QMarks |
+| 2.0 s | Setup System -> Setup Quests 1 to 10 -> QMarks |
 | every 1.17 / 2.1 / 3 / 15 / 60 s | TeleporterAnimation / NecromsSpell / multiboard update + Party / PetsStayNear / `Difficulty.update` |
 
 `udg_Hash = InitHashtableBJ()` is inlined in `src/main/trigger_init.lua`; `InitTrig_Hash` (`intro.lua:42`) is never called.
@@ -45,7 +44,7 @@ Text marked "(unverified)" is inferred, not read from code.
 ## Quest framework ("By: Felipe Gormadoc" GUI quest system)
 
 ### Data model
-- `udg_Number_Total_Quest = 11`. `udg_Quest_Index[n] = 100*n` (n = 1..11). Every per-quest array is keyed by
+- `udg_Number_Total_Quest = 9`. `udg_Quest_Index[n] = 100*n` (n = 1..9; 8 has no config since Q8 moved to `QuestKit`, its arrays stay 0). Every per-quest array is keyed by
   `udg_Quest_Index[n]`, never by `n` (the Old triggers break this rule, see below).
 - Per-quest arrays set in `Trig_Setup_Quests_1_to_10Actions` / `..._11_to_20Actions` (`setup.lua`):
   `Quest_Giver_Unit`, `Quest_Reward_Lvl`, `Quest_Name`, `Quest_Description` (F9 text), `Quest_Dif` (tag: Part 1/Part 2/Raid/Repeatable),
@@ -69,12 +68,11 @@ Quest 9 uses extra steps (1 -> 2 -> 3 -> 4, see table). Repeatable quests reset 
   for players 1..7 that are PLAYING and whose `udg_HeroPlayer[i]` level is in the same window -> gold + XP (no distance check);
   others get "Your level is outside this quest's range, no reward.". Then 70 % chance to drop ONE of `Reward_Item1..6` (`GetRandomInt(1,6)`)
   at the triggering hero; empty slots drop nothing.
-- Repeatable (Q8, Q10, Q11): after reward `TriggerSleepAction(1)`, new "!" mark, `Part = 0`, `Kills_Actual = 0`.
 - Several triggers share one NPC and fire on the same approach in registration order, so finishing Q1 can immediately start Q2
   on the same approach (unverified, depends on engine evaluation order).
 
 ### Kill tracking: `Trig_Quest_onKillActions` (`events.lua:4`)
-Any unit death. For each quest 1..11: if dying type == `Type_Creeps` and `Part >= 1` and `Kills_Actual < Kills_Total` ->
+Any unit death. For each quest 1..9: if dying type == `Type_Creeps` and `Part >= 1` and `Kills_Actual < Kills_Total` ->
 increment, print "You killed X/Y <Creep_Name>" to allies of the killer's owner. On reaching total: mark -> `QuestYellow1.mdx`,
 quest item completed, new item "Come back for your reward", `Part += 1` (1->2, or 3->4 for Quest 9).
 Quest 5 does not use it (`Type_Creeps` = 0); it counts spell casts in `Trig_Quest_5_beorn_actionActions`.
@@ -87,7 +85,7 @@ Quest 5 does not use it (`Type_Creeps` = 0); it counts spell casts in `Trig_Ques
 - `QuestYellow0.mdx` / `QuestYellow0_Portrait.mdx`: available ("!"), set in QMarks and when a chain unlocks the next giver.
 - `QuestYellow1_Portrait.mdx`: quest in progress (set on start).
 - `QuestYellow1.mdx`: ready to turn in (set by onKill / Q5 action / Q9 steps).
-- Initial marks (`setup.lua`): Q1 Kerso, Q4 Eydirsgul, Q7 King, Q8 Priestess, Q10 Rilai, Q11 Garr. Prince Noah and Erida
+- Initial marks (`setup.lua`): Q1 Kerso, Q4 Eydirsgul, Q7 King. The Priestess, Rilai, Garr, Prince Noah and Erida
   have `QuestKit` rows since 2026-12-02 and get their marks from `QuestKit` (the old permanent decorative marks are gone).
 
 ### Trophies
@@ -116,13 +114,13 @@ N = `udg_PlayersCount` at 2 s.
 | 4 | Wild Forest [Part 1] | Eydirsgul | Q3 completed or carries I02L | kill n009 Beorn x(5+N) ("blood") | 200 / 250 | 0-20 | I00K, I00I | `Quest_4_beorn` q04_06:1; `Quest_4_beorn_add` (blood fx on beorn death) |
 | 5 | Wild Forest [Part 2] | Eydirsgul | Q4 completed | start drops I011 "Wand of Healing"; cast A02Q (Polymorph base) on n007 Evil beorn x3 | 200 / 350 | 0-20 | I00A | `Quest_5_beorn` q04_06:179; `Quest_5_beorn_action` q04_06:337 (target killed, wand removed on completion) |
 | 6 | Wild Forest [Raid] | Eydirsgul | Q5 completed | start drops I02D "ancient rune" at `gg_rct_Eidirsgul`; kill n00G Bernaoz x1 | 250 / 500 | 0-20 | I00K, I015, I01L, I01P, I01P (slot 4 lost, see bugs) | `Quest_6_beorn` q04_06:370; on finish "!" on King + portal-to-Middlestone text |
-| 7 | Spider Queen [Raid] | King | Q6 completed or carries I02K | kill n00E Amatista x1 | 550 / 1550 | 10-30 | I00J, I00L, I01O (slot 4 lost) | `Quest_7_Amatista` q07:1; start "!" on Priestess, finish "!" on King for Q9 |
-| 8 | Spider Venom [Repeatable] | Priestess | Q7 Part >= 1 | kill n00D Poisonous spider x(3+N) | 450 / 1200 | 10-30 | I02E, I02F, I01M, I01N, I020 | `Quest_8_Poison` q08:1 |
+| 7 | Spider Queen [Raid] | King | Q6 completed or carries I02K | kill n00E Amatista x1 | 550 / 1550 | 10-30 | I00J, I00L, I01O (slot 4 lost) | `Quest_7_Amatista` q07:1; finish "!" on King for Q9 |
+| 8 | Spider Venom [Repeatable] | Priestess | | | | | | `QuestKit` row `spider_venom` since 2026-12-03, see "Middlestone mob quests" |
 | 9 | Battle Plans [Raid] | King | Q7 completed or carries I02J | prt1 King (Part 1) -> prt2 Eydirsgul, hero lvl <= 35 (Part 2, "Find the Stranger") -> prt3 Stranger, lvl <= 35 (Part 3, sets `Type_Creeps` = n008 Noaru x1) -> onKill Part 4 -> back to King | 1100 / 5500 | 20-40 | I02B, I02M, I028, I027, I02O, I021 | `Quest_9_Noaru_prt_1/2/3` q09 |
-| 10 | Mysterious Energy [Repeatable] | Rilai | Q9 Part >= 1 | kill n006 Sowuh x(5+N) | 650 / 2500 | 15-35 | I01S, I02R, I02T, I02V, I01T, I025 | `Quest_10_Sovuhi_Energy` q10_11:1 |
-| 11 | Mysterious Rage [Repeatable] | Garr | Q9 Part >= 1 | kill n003 Wild Owl x(8+N) | 650 / 2500 | 15-35 | I022, I01A, I02W, I02Q, I02X, I02S | `Quest_11_Sovuhi_Rage` q10_11:165 |
+| 10 | Mysterious Energy [Repeatable] | Rilai | | | | | | `QuestKit` row `sowuh_energy` |
+| 11 | Mysterious Rage [Repeatable] | Garr | | | | | | `QuestKit` row `owl_rage` |
 
-Q9 prt1 start also puts "?" on Eydirsgul (stored in `udg_Q_Mark[udg_Quest_Index[91]]` = slot 0) and "!" on Rilai and Garr.
+Q9 prt1 start also puts "?" on Eydirsgul (stored in `udg_Q_Mark[udg_Quest_Index[91]]` = slot 0).
 
 ### "Old" triggers (all dead)
 Each `InitTrig_*_Old` calls `DisableTrigger` and nothing in `src/` ever enables them (grep `EnableTrigger`).
@@ -133,17 +131,14 @@ Each `InitTrig_*_Old` calls `DisableTrigger` and nothing in `src/` ever enables 
 | Quest_5_beorn_Old | q04_06:266 | gave rune I02D on Q5 finish (new code gives it on Q6 start) |
 | Quest_6_beorn_Old | q04_06:464 | |
 | Quest_7_Amatista_Old | q07:94 | |
-| Quest_8_Poison_Old | q08:92 | always dropped Reward_Item1 + roll |
 | Quest_9_Noaru_prt_1_Old | q09:97 | XP given in 10 chunks |
-| Quest_10_Sovuhi_Energy_Old | q10_11:92 | |
-| Quest_11_Sovuhi_Rage_Old | q10_11:256 | has no event at all (also in original JASS) |
 
 Old design: level window `Reward_Lvl[N]-10` (raw index), rewards every hero in the playable map via `ForGroupBJ`,
 items dropped at map center, marks stored in `udg_Q_Mark[N]` instead of `[udg_Quest_Index[N]]`.
 
 ## QuestKit (`src/quests/quest_kit.lua`)
 
-New quests are rows, not copied GUI triggers. The legacy quests 1-11 stay on the GUI arrays above; QuestKit quests do not use `udg_Quest_*`, `Number_Total_Quest` or Quest onKill.
+New quests are rows, not copied GUI triggers. The legacy quests 1-7 and 9 stay on the GUI arrays above (8, 10 and 11 are rows since 2026-12-03); QuestKit quests do not use `udg_Quest_*`, `Number_Total_Quest` or Quest onKill.
 
 - `QuestKit.giver{id, type, x, y}`: an existing preplaced unit, found in `QuestKit.init` (from `trigger_init.lua`, right after Quest onKill) as the unit of `type` nearest to `(x, y)` within 64; without `x`/`y` it is the (first) unit of that type anywhere in the playable map (one NPC per type, used by The Deadly Way givers, whose placement belongs to another lane). One in-range trigger (150) per giver; heroes only, not the `U002` pet.
 - A giver that is not on the map does not break the others (2026-11-30): `QuestKit.init` registers every found giver and the death handler, marks every quest whose `visit` target is missing as `blocked` (never offered, no available mark; `QuestKit.blockUnreachable`), then raises one `Lua error:` naming the missing givers (their own quests simply never start). Test: `tests/quest_kit_init_test.lua`.
@@ -189,6 +184,23 @@ Givers (Player 9, index 8, the NPC owner, all preplaced in Icy Hills): `frozen_v
 
 The boss quests form the chain (section "Quest chains" below); the group reaches the Dark Wizard through The Frozen Road at King Alred. The "Alpha test completed" message moved from `balar` to `dw_grif` (owner, 2026-11-30). Tests: `frozen_valley_quest_askara` (accept, kill, ready mark, reward, not restartable), `frozen_valley_quest_ghosts` (both types count, reward, retake), `frozen_valley_quest_balar` (reward, no alpha message) in `autotest/tests/frozen_valley.lua`; they set the passes and open the zone they need and put them back.
 
+### Middlestone mob quests (`src/quests/middlestone.lua`, 2026-12-03)
+The legacy GUI quests 8, 10 and 11 as `QuestKit` rows (design `quest_chains.md` section 3): repeatable, offered by level window
+only (no Q7 / Q9 condition, no trophy, no zone), same givers, texts, targets, counts and gold / XP. Givers by type and spot:
+`priestess` `h02D` (149.8, 4957.4), `rilai` `h02C` (-447.8, 5212.1), `garr` `h005` (14.5, 5204.3). N = playing users at accept
+time. The item roll keeps the legacy odds (70 % for one of six slots): 11.67 % per item, bound to the turning-in player (the
+legacy roll was unbound).
+
+| Plan | id | Giver | Name [tag] | Objective | Count | Window | Gold / XP | Item roll (11.67 % each) |
+|---|---|---|---|---|---|---|---|---|
+| 8 | `spider_venom` | Priestess of the Moon | Spider Venom [Repeatable] | kill `n00D` Poisonous spider | 3 + N | 10-20 | 450 / 1200 | I02E, I02F, I01M, I01N, I020 |
+| 10 | `sowuh_energy` | Rilai | Mysterious Energy [Repeatable] | kill `n006` Sowuh | 5 + N | 15-27 | 650 / 2500 | I01S, I02R, I02T, I02V, I01T, I025 |
+| 11 | `owl_rage` | Garr | Mysterious Rage [Repeatable] | kill `n003` Wild Owl | 8 + N | 15-27 | 650 / 2500 | I022, I01A, I02W, I02Q, I02X, I02S |
+
+Tests: `tests/quest_chains_test.lua` (rows, windows, odds, a full cycle at the Priestess), autotests `ms_quest_spider_venom`,
+`ms_quest_sowuh_energy`, `ms_quest_owl_rage` (`autotest/tests/middlestone_quests.lua`: refused below and above the window,
+taken at its lower edge with no chain quest, real kills, ready mark, gold, a forced roll gives the first item, taken again).
+
 ### Bandit Camps quests (`src/quests/bandit_camps.lua`, 2026-12-02)
 Givers in Middlestone (Player 9): `king_alred` `h02A` (-205.3, 5087.4), `prince_noah` `h02B` (-439.3, 4709.6), `erida` `h029` (86.3, 4601.3). Values from the vault drafts 12-14; Roadwarden Hask of the drafts is not used. N = playing users at accept time.
 
@@ -202,8 +214,24 @@ Givers in Middlestone (Player 9): `king_alred` `h02A` (-205.3, 5087.4), `prince_
 | 13 | `bc_road` | Prince Noah | Road Bounty [Repeatable] | kill `n00J` Bandit | 8 + N | 25-35 | zone | 700 / 2000 |
 | 12c | `bc_goods` | Erida | Recovered Goods [Part 3] | collect `I586` Stolen Goods, dropped by `n00K` at 35 % while active | 6 | 25-35 | zone | 800 / 2500 |
 | 14 | `bc_burgal` | Erida | Burgal Bounty [Repeatable] | kill `n00K` Burgal | 6 + N | 27-35 | zone | 750 / 2200 |
+| 14a | `bc_powder` | Erida | Powder Run [Repeatable] | collect `I587` Black Powder, dropped by `n00J` / `n00K` at 75 % while active | 15 | 25-35 | zone | 600 / 1800 |
 
-Not built (backlog): Powder Run (no Black Powder item yet) and the reward item rolls of the drafts (Roadwarden / Highwayman / Exile items do not exist yet). King Alred's legacy Q7 / Q9 in-range triggers fire on the same approach as his `QuestKit` trigger, so turning in Battle Plans may offer Sealed Orders at once; Q9's turn-in calls `QuestKit.refreshAll()` so his mark appears.
+Item rolls on turn-in (`items`, one roll, bound to the turning-in player): `bc_cospar` Roadwarden Bulwark `I588` / Highwayman's Dirk `I589` / Exile's Prayer Orb `I58A` 10 % each, `bc_draenei` Exile's Vestments `I58B` 15 %, `bc_wanted` Highwayman's Gloves `I58C` 15 %, `bc_goods` Roadwarden Hauberk `I58D` 15 %; the other rows roll nothing.
+
+Reward items (2026-12-03, ops `tools/objops/feat-quest-leftovers_{w3a,w3t}.json`): level 30, 130 VP each (Item Value Points), uncommon (green; the vault drafts make them pieces of three sets, not built), unbound until the roll binds them, saved as 190-195.
+
+| Item | Slot | Stats | VP |
+|---|---|---|---|
+| `I588` Roadwarden Bulwark | Left Hand (shield) | +5 Armor (`A580`), +150 Health, +3 Strength | 132 |
+| `I589` Highwayman's Dirk | Weapons (one-hand) | +20 Damage, +8 Agility, +4% Attack Speed | 132 |
+| `I58A` Exile's Prayer Orb | Left Hand | +3% Spell Power, +3% Heal Power (`item_stats.lua`), +8 Intelligence, +100 Mana | 132 |
+| `I58B` Exile's Vestments | Breast | +10 Intelligence, +150 Mana, +100 Health | 130 |
+| `I58C` Highwayman's Gloves | Gloves | +10 Agility, +6% Attack Speed, +100 Health | 130 |
+| `I58D` Roadwarden Hauberk | Breast | +4 Armor, +200 Health, +2 Health Regeneration (`A581`) | 130 |
+
+Tests: `tests/quest_rewards_test.py` (level, name, slot, VP window, armor cap, tooltip numbers, save numbers, the rolls, every quest reward saved), autotests `bc_reward_items_level_and_stats`, `bc_quest_reward_roll` (`autotest/tests/bandit_quests.lua`, not yet run in game).
+
+Black Powder `I587` (2026-12-03) is a quest item like Sealed Orders (a copy of `I544`, stacks to 25, not saved); it drops only while Powder Run is active, so the pouches are farmed alongside Road Bounty and Burgal Bounty. Erida offers Burgal Bounty before Powder Run (row order). Autotest `bc_quest_powder_run` (`autotest/tests/bandit_quests.lua`, not yet run in game). King Alred's legacy Q7 / Q9 in-range triggers fire on the same approach as his `QuestKit` trigger, so turning in Battle Plans may offer Sealed Orders at once; Q9's turn-in calls `QuestKit.refreshAll()` so his mark appears.
 
 ## Quest chains, trophies and zone gates (`src/quests/chain.lua`, 2026-12-02)
 Design: `design/quest_chains.md` with the owner's answers (no saved chain stage). Quests stay global; the chain is the group's.
@@ -222,7 +250,7 @@ Steps (`Chain.STEPS`): `quest` is the boss quest, `next` the first quest of the 
 | balar | `balar` | `balar` | `I584` The Balar Trophy | `dw_road` |
 
 - Pass: the previous boss quest completed in this game, or its trophy carried. Later parts of a step (`bc_cospar`, `askara`, `dw_bones` -> `dw_choir` -> `dw_sap` -> `dw_grif`) pass on the previous part only. Repeatable and one-shot mob quests have no pass, only their level window and their zone.
-- Trophy drop (`drops.lua`, one block that appends an entry to each step's boss row, creating the `cospar` row): 100 %, `when = Chain.trophyDrops(step)`: the boss quest and the `next` quest are both idle (legacy: part 0; a missing row counts as not idle). One trophy per kill on the ground; the trophies are quest items, not in `SaveLoad.ITEM_TYPES` (not saved). Items `I580`-`I584` are `objedit` copies of `I02L`; `I585` Sealed Orders and `I586` Stolen Goods copies of `I544` (ops `tools/objops/feat-quest-chains_w3t.json`).
+- Trophy drop (`drops.lua`, one block that appends an entry to each step's boss row, creating the `cospar` row): 100 %, `when = Chain.trophyDrops(step)`: the boss quest and the `next` quest are both idle (legacy: part 0; a missing row counts as not idle). One trophy per kill on the ground; the trophies are quest items, not in `SaveLoad.ITEM_TYPES` (not saved). Items `I580`-`I584` are `objedit` copies of `I02L`; `I585` Sealed Orders and `I586` Stolen Goods copies of `I544` (ops `tools/objops/feat-quest-chains_w3t.json`), `I587` Black Powder too (`feat-quest-leftovers_w3t.json`).
 - Gates (`Chain.GATES`): placed destructables found by type within 64 of their spot at `Chain.init` (from `trigger_init.lua`, before `QuestKit.init`), made invulnerable and closed; a missing one is a `Lua error:` naming it and its zone opens on foot.
 
   | Zone (world zone id) | Gate | Spot | Opened by accepting |
@@ -425,7 +453,7 @@ Titles: `ZoneTitles.init()` (from `trigger_init.lua`) polls `udg_HeroPlayer[1..7
 New quests: add a `QuestKit.define` row (and a `QuestKit.giver` if the NPC has none), see "QuestKit". A transition quest for a new tier-2 profession: a row in `Tier2Quests` `QUESTS` with the profession's id. The steps below are for the legacy GUI quests.
 1. Add config block in `setup.lua` (`udg_Quest_Number = n`, all arrays keyed by `udg_Quest_Index[udg_Quest_Number]`), bump `udg_Number_Total_Quest`.
    `Quest_Index` is filled only for 1..`Number_Total_Quest`.
-2. Copy a giver trigger (Q8 for repeatable, Q3 for one-shot), change giver unit, prerequisite and TRIGSTR dialogue; add `InitTrig_*` to `src/main/trigger_init.lua`.
+2. Copy a giver trigger (Q3 for one-shot; repeatables are `QuestKit` rows only), change giver unit, prerequisite and TRIGSTR dialogue; add `InitTrig_*` to `src/main/trigger_init.lua`.
 3. Kill objectives need nothing else (onKill handles them); other objectives must set `Part = 2` themselves (see Q5 action).
 4. Add initial mark in QMarks if the quest is available from start.
 
@@ -465,7 +493,7 @@ New quests: add a `QuestKit.define` row (and a `QuestKit.giver` if the NPC has n
 13. `intro.lua:39-44`: `InitTrig_Hash` and `--TESH` comments, never called. `intro.lua:30-31`: `udg_VKSetup[1]/[4]` are overwritten later by
     VKSetup (`vote_kick.lua:19,47`), which runs after Info board content in `RunInitializationTriggers`.
 14. `Item_As_a_Reward`, `Charges_Item1..6`, `Reward_Lumber` are write-only. Q2 runs the item roll with an empty pool.
-15. `q10_11_sovuhi.lua:200-201`: `QuestSetCompleted` called twice; duplicate `-- COMPLETE QUEST` comment in Q10. Q9 completion sets
+15. ~~`q10_11_sovuhi.lua:200-201`: `QuestSetCompleted` called twice~~ (file gone, 2026-12-03). Q9 completion sets
     `Part = 3` after `4` (`q09_noaru.lua`, completion block), harmless because the trigger is disabled.
 16. Party calls `MultiboardDisplayBJ` 7 times per tick inside the loop (`player_events.lua:18`), and iterates every player slot in
     `GetPlayersAll()`, including slots with no `udg_HeroPlayer`.

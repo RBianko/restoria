@@ -93,9 +93,10 @@ for i, code in ipairs(recipes) do
 end
 local base = at + #itemOrder + #later + #recipes
 check(saved[base + 1] == "I017", "Elixir of Hp after the non-set recipes")
-local tail = {"I560", "I561", "I562", "I563", "I564", "I565", "I566", "I567", "I568", "I569", "I56A", "I56B"}
+local tail = {"I560", "I561", "I562", "I563", "I564", "I565", "I566", "I567", "I568", "I569", "I56A", "I56B",
+	"I588", "I589", "I58A", "I58B", "I58C", "I58D"}
 for i, code in ipairs(tail) do
-	check(saved[base + 1 + i] == code, "set piece recipes and elixirs after I017: " .. tostring(saved[base + 1 + i]))
+	check(saved[base + 1 + i] == code, "set piece recipes, elixirs and bandit quest rewards after I017: " .. tostring(saved[base + 1 + i]))
 end
 check(#saved == base + 1 + #tail, "nothing else appended")
 
@@ -208,7 +209,7 @@ end
 
 -- Spell and heal power rows and unique codes point at created items.
 for code, row in pairs(statRows) do
-	if code:sub(1, 2) == "I5" then
+	if code:match("^I5[0-5]") then
 		check(items[code] ~= nil, "Stats row for missing item " .. code)
 		local text = field(items[code], "ides")
 		if row.spellPower then

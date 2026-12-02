@@ -290,6 +290,7 @@ dofile(root .. "/src/quests/quest_kit.lua")
 dofile(root .. "/src/quests/frozen_valley.lua")
 dofile(root .. "/src/quests/bandit_camps.lua")
 dofile(root .. "/src/quests/deadly_way.lua")
+dofile(root .. "/src/quests/middlestone.lua")
 check(#QuestKit.unknownPasses() == 0, "every pass names a defined quest: " .. table.concat(QuestKit.unknownPasses(), ", "))
 
 local function rowOf(id)
@@ -318,6 +319,7 @@ local BANDITS = {
 	{id = "bc_road", giver = "prince_noah", from = 25, to = 35, zone = "bandit_camps", repeatable = true},
 	{id = "bc_goods", giver = "erida", from = 25, to = 35, zone = "bandit_camps"},
 	{id = "bc_burgal", giver = "erida", from = 27, to = 35, zone = "bandit_camps", repeatable = true},
+	{id = "bc_powder", giver = "erida", from = 25, to = 35, zone = "bandit_camps", repeatable = true},
 }
 for _, spec in ipairs(BANDITS) do
 	local q = rowOf(spec.id)
@@ -333,6 +335,18 @@ check(rowOf("bc_cospar").pass.quest == "bc_orders" and rowOf("bc_cospar").pass.t
 check(rowOf("fv_road").pass.quest == "bc_cospar" and rowOf("fv_road").pass.trophy == "I581", "The Frozen Road opens after Cospar or with his trophy")
 check(rowOf("fv_road").visit == "frozen_valley", "The Frozen Road hands the group to the Dark Wizard")
 check(rowOf("bc_orders").collectRow.code == "I585" and rowOf("bc_goods").collectRow.code == "I586", "bandit quest items")
+local function rolled(id, r)
+	local won = QuestKit.rollItem(rowOf(id).rewardItems, function() return r end)
+	return won and won.code
+end
+check(rolled("bc_cospar", 0) == "I588" and rolled("bc_cospar", 15) == "I589" and rolled("bc_cospar", 30) == "I58A" and rolled("bc_cospar", 30.01) == nil,
+	"The Bandit Lord rolls the Bulwark, the Dirk and the Orb at 10 % each")
+check(rolled("bc_draenei", 15) == "I58B" and rolled("bc_wanted", 15) == "I58C" and rolled("bc_goods", 15) == "I58D" and rolled("bc_goods", 15.01) == nil,
+	"Vestments, Gloves and Hauberk at 15 %")
+check(rowOf("bc_orders").rewardItems == nil and rowOf("bc_road").rewardItems == nil and rowOf("bc_powder").rewardItems == nil, "the other bandit rows roll nothing")
+local powder = rowOf("bc_powder").collectRow
+check(powder.code == "I587" and powder.count == 15 and powder.chance == 75 and powder.from[FourCC("n00J")] and powder.from[FourCC("n00K")], "Powder Run: 15 Black Powder from Bandits and Burgals at 75 %")
+check(not rowOf("bc_powder").perPlayer and rowOf("bc_powder").gold == 600 and rowOf("bc_powder").exp == 1800, "Powder Run reward")
 
 local opens = {}
 local realOpen = Chain.open
@@ -387,6 +401,95 @@ Chain.open = function(zone) opens[#opens + 1] = zone end
 rowOf("dw_road").onAccept(rowOf("dw_road"))
 Chain.open = realOpen
 check(opens[1] == "the_deadly_way", "The Deadly Way quest opens its zone")
+
+local MIDDLESTONE = {
+	{id = "spider_venom", giver = "priestess", from = 10, to = 20, kill = "n00D", count = 3, gold = 450, exp = 1200, roll = 58.35},
+	{id = "sowuh_energy", giver = "rilai", from = 15, to = 27, kill = "n006", count = 5, gold = 650, exp = 2500, roll = 70.02},
+	{id = "owl_rage", giver = "garr", from = 15, to = 27, kill = "n003", count = 8, gold = 650, exp = 2500, roll = 70.02},
+}
+for _, spec in ipairs(MIDDLESTONE) do
+	local q = rowOf(spec.id)
+	window(spec.id, spec.from, spec.to)
+	check(q.giverDef.id == spec.giver, spec.id .. ": given by " .. spec.giver)
+	check(q.pass == nil and q.zone == nil and not q.acceptAbove, spec.id .. ": no pass, no trophy, no zone")
+	check(q.repeatable and q.perPlayer and q.count == spec.count and #q.kill == 1 and q.kill[1] == spec.kill, spec.id .. ": repeatable kill " .. spec.count .. " + N")
+	check(q.gold == spec.gold and q.exp == spec.exp, spec.id .. ": reward")
+	local sum = 0
+	for _, entry in ipairs(q.rewardItems) do
+		sum = sum + entry.chance
+	end
+	check(math.abs(sum - spec.roll) < 0.001, spec.id .. ": item roll keeps the legacy 70 % over six slots, got " .. sum)
+	plainLines(q)
+end
+
+function CreateItem(typeId, x, y) return {typeId = typeId, x = x, y = y} end
+local bound = {}
+Items = {bind = function(it, p) bound[#bound + 1] = {item = it, owner = p} end}
+function GetUnitX(u) return u.x or 0 end
+function GetUnitY(u) return u.y or 0 end
+QuestKit.random = function() return 101 end
+local venom = rowOf("spider_venom")
+local hunter = {code = "H001", level = 9, owner = players[0], slots = {}}
+udg_HeroPlayer[1] = hunter
+messages = {}
+QuestKit.approach("priestess", hunter)
+check(venom.state == QuestKit.IDLE and said("outside this quest's range"), "Spider Venom refuses a level 9 hero")
+hunter.level = 21
+QuestKit.approach("priestess", hunter)
+check(venom.state == QuestKit.IDLE, "Spider Venom refuses a level 21 hero")
+check(QuestKit.giverMark("priestess") == "war3mapImported\\QuestYellow0.mdx", "the Priestess shows an available mark with no Amatista quest taken")
+hunter.level = 10
+QuestKit.approach("priestess", hunter)
+check(venom.state == QuestKit.ACTIVE and venom.total == 4, "Spider Venom taken at 10 with no Amatista quest, 3 + 1 spiders")
+for _ = 1, 4 do
+	QuestKit.onDeath({code = "n00D"}, hunter)
+end
+check(venom.state == QuestKit.DONE, "four spiders finish it")
+gold = players[0].gold
+QuestKit.random = function() return 0 end
+QuestKit.approach("priestess", hunter)
+check(venom.state == QuestKit.IDLE and players[0].gold == gold + 450 and hunter.xp >= 1200, "turned in, paid, back to idle")
+check(#bound == 1 and bound[1].item.typeId == FourCC("I02E") and bound[1].owner == players[0], "a roll of 0 gives the first legacy reward, bound to the hero's player")
+QuestKit.approach("priestess", hunter)
+check(venom.state == QuestKit.ACTIVE and venom.kills == 0, "taken again on the next approach")
+QuestKit.random = function() return 101 end
+local energy = rowOf("sowuh_energy")
+hunter.level = 28
+QuestKit.approach("rilai", hunter)
+check(energy.state == QuestKit.IDLE, "Mysterious Energy refuses a level 28 hero")
+hunter.level = 15
+QuestKit.approach("rilai", hunter)
+check(energy.state == QuestKit.ACTIVE and energy.total == 6, "Mysterious Energy taken at 15 with no Battle Plans")
+QuestKit.approach("garr", hunter)
+check(rowOf("owl_rage").state == QuestKit.ACTIVE and rowOf("owl_rage").total == 9, "Mysterious Rage taken at 15")
+
+local created = {}
+function CreateItem(typeId, x, y) local it = {typeId = typeId, x = x, y = y}; created[#created + 1] = it; return it end
+function IsUnitHidden(u) return u.hidden == true end
+Chain.open("bandit_camps")
+local run = rowOf("bc_powder")
+rowOf("bc_goods").state, rowOf("bc_burgal").state = QuestKit.COMPLETED, QuestKit.ACTIVE
+hunter.level = 25
+QuestKit.approach("erida", hunter)
+check(run.state == QuestKit.ACTIVE and run.total == 15, "Powder Run taken at 25, 15 pouches whatever the player count")
+QuestKit.random = function() return 75 end
+QuestKit.onDeath({code = "n00J", x = 5, y = 6}, hunter)
+QuestKit.random = function() return 76 end
+QuestKit.onDeath({code = "n00K"}, hunter)
+QuestKit.random = function() return 0 end
+QuestKit.onDeath({code = "n00D"}, hunter)
+check(#created == 1 and created[1].typeId == FourCC("I587") and created[1].x == 5, "Black Powder drops from a Bandit at a roll of 75, not 76, never from other creeps")
+hunter.slots = {[0] = {code = "I587", charges = 14}}
+QuestKit.random = function() return 101 end
+QuestKit.approach("erida", hunter)
+check(run.state == QuestKit.ACTIVE and not hunter.slots[0].removed and hunter.slots[0].charges == 14, "14 pouches are not enough")
+hunter.slots[0].charges = 16
+gold = players[0].gold
+QuestKit.approach("erida", hunter)
+check(run.state == QuestKit.IDLE and hunter.slots[0].charges == 1 and players[0].gold == gold + 600, "15 pouches turned in and paid, the rest kept")
+QuestKit.approach("erida", hunter)
+check(run.state == QuestKit.ACTIVE and run.kills == 0, "Powder Run taken again")
+udg_HeroPlayer[1] = hero
 
 -- The whole boss chain: each step's trophy and boss quest pass the quest that follows it.
 for _, step in ipairs(Chain.STEPS) do

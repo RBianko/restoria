@@ -46,6 +46,7 @@ QuestKit.define{
 	level = 35,
 	gold = 1200,
 	exp = 5500,
+	items = {{"I588", 10}, {"I589", 10}, {"I58A", 10}},
 	startText = "|cffffcc00King Alred|r: |cFF573D13Cospar|r leads his men himself. He plants powder charges at your feet and calls his crossbowmen from the hills. Go to his camp and end his rule of the road.",
 	endText = "|cffffcc00King Alred|r: The Bandit Lord is dead and the road is safe again. Middlestone thanks you, heroes.",
 }
@@ -88,6 +89,7 @@ QuestKit.define{
 	level = 35,
 	gold = 600,
 	exp = 1500,
+	items = {{"I58B", 15}},
 	startText = "|cffffcc00Prince Noah|r: Exiled draenei guard the eastern road for |cFF573D13Cospar|r. He pays them with a relic he stole from their own people. Without these blades his camp is weaker. Kill five of them.",
 	endText = "|cffffcc00Prince Noah|r: The draenei will think twice before taking his coin again. Well fought.",
 }
@@ -109,6 +111,7 @@ QuestKit.define{
 	level = 35,
 	gold = 700,
 	exp = 2000,
+	items = {{"I58C", 15}},
 	startText = "|cffffcc00Prince Noah|r: My father posted a bounty on the men who rob travellers by the camps. Every merchant on the road knows their faces. Hunt down the |cffffcc00Bandits|r and claim it.",
 	endText = "|cffffcc00Prince Noah|r: The road is quieter already. Here is the bounty, as promised.",
 }
@@ -150,6 +153,7 @@ QuestKit.define{
 	level = 35,
 	gold = 800,
 	exp = 2500,
+	items = {{"I58D", 15}},
 	startText = "|cffffcc00Erida|r: The Burgals raided a caravan bound for Middlestone. The merchant swears he will open a shop here if his wares come back. Take six |cffffcc00Stolen Goods|r from the |cffffcc00Burgals|r.",
 	endText = "|cffffcc00Erida|r: Everything is here. The merchant will be glad, and so am I. Thank you.",
 }
@@ -174,4 +178,24 @@ QuestKit.define{
 	exp = 2200,
 	startText = "|cffffcc00Erida|r: The Burgals still prey on every cart that leaves the city. Drive them off the road again, and I will see that you are paid.",
 	endText = "|cffffcc00Erida|r: The carts got through today. Come back when the Burgals return.",
+}
+
+QuestKit.define{
+	id = "bc_powder",
+	plan = 14,
+	giver = "erida",
+	name = "Powder Run",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Collect |cffffcc00Black Powder|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNBarrel.blp",
+	creep = "|cffffcc00Black Powder|r",
+	collect = {item = "I587", count = 15, from = {"n00J", "n00K"}, chance = 75},
+	repeatable = true,
+	zone = "bandit_camps",
+	minLevel = 25,
+	level = 35,
+	gold = 600,
+	exp = 1800,
+	startText = "|cffffcc00Erida|r: The bandits carry |cffffcc00Black Powder|r for the charges they plant on the road. Every pouch we take is one less blast under a cart. Bring me fifteen from the |cffffcc00Bandits|r and |cffffcc00Burgals|r.",
+	endText = "|cffffcc00Erida|r: Fifteen pouches, and none of them will go off under a cart now. The guards will sink it in the river. Come back if you find more.",
 }
