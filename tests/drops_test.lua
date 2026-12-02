@@ -43,15 +43,15 @@ for _, unit in ipairs({"ngh2", "ndmu", "n019", "n01A"}) do
 end
 check(codes(row("ngh2").entries) == "I03I,I044,I03C,I045", "Cold Ghost drops scrolls of the crafted items")
 check(codes(row("ndmu").entries) == "I03I,I039,I03A,I045" and row("ndmu").entries[4].chance == 0.5, "Fallen Guardian drops")
-check(codes(row("n019").entries) == "I03I,I03R,I03U,I044" and row("n019").entries[2].chance == 0.75, "Frost Wraith drops")
-check(codes(row("n01A").entries) == "I03I,I03N,I03U,I039", "Frostbound Guardian drops")
+check(codes(row("n019").entries) == "I03I,I561,I562,I044,I03R,I03U" and row("n019").entries[2].chance == 0.75, "Frost Wraith drops")
+check(codes(row("n01A").entries) == "I03I,I560,I562,I039,I03N,I03U", "Frostbound Guardian drops")
 for _, r in ipairs(Drops.creeps) do
 	check(r.pick == "one", r.unit .. " creep rows drop at most one item")
 end
 check(codes(row("n001").entries) == "I01F,I00F,I00I" and row("n001").entries[3].chance == 5, "n001 third item rolls at 5 %")
-check(codes(row("n00D").entries) == "I01O,I02G,I02E,I00L" and row("n00D").entries[3].chance == 5 and row("n00D").entries[4].chance == 5, "n00D items 3 and 4 roll at 5 %")
-check(codes(row("n006").entries) == "I02N,I024,I027,I01E", "n006 Sowuh drops")
-check(codes(row("n003").entries) == "I02O,I01Q,I021,I026", "n003 Wild Owl drops")
+check(codes(row("n00D").entries) == "I01N,I02G,I02E,I00L,I01O" and row("n00D").entries[3].chance == 5 and row("n00D").entries[4].chance == 5, "n00D items 3 and 4 roll at 5 %")
+check(codes(row("n006").entries) == "I02R,I025,I02W,I022,I02N,I024,I027,I01E", "n006 Sowuh drops")
+check(codes(row("n003").entries) == "I02T,I01T,I01A,I02Q,I02O,I01Q,I021,I026", "n003 Wild Owl drops")
 check(row("n006").zone == "Magic Grove" and row("n001").zone == "Wolf Forest", "zones")
 
 local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 10, askara = 8, cronk = 9, balar = 8, grif = 17}
@@ -188,7 +188,7 @@ Drops.init()
 
 created = {}
 onDeath({typeId = "n003", x = 10, y = 20})
-check(#created == 1 and created[1].code == "I02O" and created[1].x == 10 and created[1].y == 20 and effects == 1, "a Wild Owl drops its first item at the death point")
+check(#created == 1 and created[1].code == "I02T" and created[1].x == 10 and created[1].y == 20 and effects == 1, "a Wild Owl drops its first item at the death point")
 created = {}
 onDeath({typeId = "n003", x = 10, y = 20, hidden = true})
 check(#created == 0, "a hidden unit drops nothing")
@@ -217,7 +217,7 @@ onDeath(bosses.grif.unit)
 check(#created == 17, "Grif drops every entry with all rolls hitting")
 created = {}
 onDeath({typeId = "n5C7", x = 0, y = 0})
-check(#created == 3 and created[1].code == "I540" and created[2].code == "I540" and created[3].code == "I510",
+check(#created == 3 and created[1].code == "I540" and created[2].code == "I540" and created[3].code == "I563",
 	"an Abomination rolls Grave Dust twice beside the equipment cascade")
 
 -- A zone whose objects are missing (another lane's creeps, a boss not defined yet) must not cost the other zones their loot.

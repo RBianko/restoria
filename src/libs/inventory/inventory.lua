@@ -166,6 +166,12 @@ end
 function s__ItemStack_ItemStackConfig___onInit()
 	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I018"), 5)
 	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I017"), 3)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I566"), 3)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I567"), 5)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I568"), 3)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I569"), 5)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I56A"), 3)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I56B"), 5)
 	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I020"), 5)
 end
 

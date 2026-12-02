@@ -13,6 +13,33 @@ Applies to every system rewritten under `roadmap.md` and to all new code. Legacy
 - **Tests.** Pure logic gets plain-Lua tests in `tests/`; engine behaviour gets an in-game autotest in `autotest/tests/`.
 - **Comments** only where code would be misread otherwise, one short line, no doc blocks or section headers.
 
+## Item tooltips: stat glossary (owner decision 2026-12-02, WoW style)
+A stat after its number is written in Title Case with the full WoW-style name: `+5 Strength`, `+3 Armor`, `+5% Attack Speed`,
+`+150 Health`. One name per stat, no synonyms. Applies to item descriptions and extended tooltips (`ides`, `utub`) and to the
+set tooltip buffs (`fube`); numbers keep their colors. Prose of item effects (a line starting with `[Effect name]` and a
+sentence) stays in sentence case. Unsigned numbers are renamed only for Health and Mana (`Restores 300 Health.`).
+
+| Name | Replaces | Unit |
+|---|---|---|
+| Strength |  | points |
+| Agility |  | points |
+| Intelligence |  | points |
+| All Stats | Stats | points of each attribute |
+| Damage | damage, Attack | attack damage |
+| Armor | armor | points |
+| Attack Speed | attack speed, of the attack rate | % |
+| Movement Speed | Move Speed, running speed | points |
+| Spell Power | Spell power, Spell Strength | % |
+| Heal Power | Heal power | % |
+| Health | HP | points |
+| Mana | MP | points |
+| Health Regeneration | HP/s | per second |
+| Mana Regeneration | MP/s | per second |
+
+`python3 -I tools/item_style.py glossary` (items) and `glossary w3h` (set buffs) print the ops that rename stats to this
+table; `lint` and `tests/item_rules_test.py` fail on any stat word outside it. The table is `GLOSSARY` in that tool: a new stat
+goes in both places. Script strings that show item stats use the same names (none exist on 2026-12-02).
+
 ## Core APIs (`src/core/`)
 | API | Use |
 |---|---|

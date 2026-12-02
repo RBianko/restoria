@@ -170,14 +170,22 @@ function Trig_PetPotionsConditions()
 	return GetTriggerUnit() == udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]
 end
 
+local PET_POTIONS = {
+	[FourCC("I017")] = {life = 150}, [FourCC("I566")] = {life = 300}, [FourCC("I568")] = {life = 600}, [FourCC("I56A")] = {life = 1000},
+	[FourCC("I018")] = {mana = 50}, [FourCC("I567")] = {mana = 120}, [FourCC("I569")] = {mana = 240}, [FourCC("I56B")] = {mana = 400},
+}
+
 function Trig_PetPotionsActions()
 	local hero = udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]
-	local itemId = GetItemTypeId(GetManipulatedItem())
-	if itemId == FourCC("I017") then
-		Heal.apply(GetTriggerUnit(), hero, 150.00)
+	local potion = PET_POTIONS[GetItemTypeId(GetManipulatedItem())]
+	if potion == nil then
+		return
+	end
+	if potion.life then
+		Heal.apply(GetTriggerUnit(), hero, potion.life)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", hero, "chest"))
-	elseif itemId == FourCC("I018") then
-		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MANA) + 50.00)
+	else
+		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MANA) + potion.mana)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Items\\AIma\\AImaTarget.mdl", hero, "chest"))
 	end
 end

@@ -8,6 +8,8 @@ Last updated 2026-11-30, Windows session. Read this first (start at "Next sessio
 
 `main` merged `fix/professions` (Beginner Inner Fire removed, tier-2 food 0, mentor radius 200), `fix/pet` (pet levels, pet pickup level check, pet teleport channel), `fix/stacks` (stack charges saved, I017 = ITEM_TYPES 177, stack dupes), `fix/bosses` (Grif attackable, boss mana 0, boss lines, red AoE circles) and `feat/world-tp` (teleport town buttons, zone titles). The `war3map.w3u` conflict was resolved by main's side plus a replay of `tools/objops/fix-bosses_w3u.json`. Plain tests and `autotest.py prepare` pass; the in-game suite is pending (`backlog.md`).
 
+Then `feat/items-shops` (boss-only crafted drops, quality colors, books and elixirs by town, stat glossary; ITEM_TYPES 178-189 = I560-I56B after I017): `w3a`/`w3u` conflicts resolved by main's side plus a replay of `tools/objops/feat-items-shops-{books_w3u,elixirs_w3a,elixirs_w3u}.json`; `w3t`/`w3h` came from the branch unchanged. Plain tests and `autotest.py prepare` pass; in-game suite pending.
+
 ### Task: `map/` in the World Editor formats (owner decision 2026-11-30)
 
 Why: the owner edits terrain, placement and object data in World Editor (next: he moves The Deadly Way zone to the area around Grif's new spot). With World Editor's output as the canonical `map/`, an owner save comes back as exactly his edits.

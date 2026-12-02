@@ -196,9 +196,9 @@ class Edits(unittest.TestCase):
         wts = self.dir / "war3map.wts"
         old = wts.read_bytes()
         n = objedit.trigstr_id(next(m.value for m in objedit.find_object(
-            merged(MAP / "war3map.w3t"), "I000").sets[0][1]
+            merged(MAP / "war3map.w3t"), "I001").sets[0][1]
             if m.fid == b"unam"))
-        self.edit("set", self.dir / "war3map.w3t", "I000", "unam", 0, "Renamed\nsecond line", "--wts")
+        self.edit("set", self.dir / "war3map.w3t", "I001", "unam", 0, "Renamed\nsecond line", "--wts")
         self.assertEqual(self.typed_diff("war3map.w3t"), [])
         before, after = objedit.wts_texts(old), objedit.wts_texts(wts.read_bytes())
         self.assertEqual(after[n], "Renamed\r\nsecond line")

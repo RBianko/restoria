@@ -119,19 +119,24 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
 | Deep Forest | `n009` Beorn | I01F 5, I00H 5, I00D 6 |
 | | `n007` Evil beorn | I01F 10, I00J 5, I02C 5, I01P 5 |
 | | `n00H` Beorn Shaman | I01H 5, I018 10, I00B 5, I000 5 |
-| Poisonous Lands | `n00C` Spider | I02H 5, I01L 5, I00B 5, I000 5 |
-| | `n00D` Poisonous spider | I01O 5, I02G 5, I02E 5, I00L 5 |
-| Magic Grove | `n006` Sowuh | I02N 5, I024 5, I027 5, I01E 5 |
-| | `n003` Wild Owl | I02O 5, I01Q 5, I021 5, I026 5 |
-| Frozen Valley | `ngh2` Cold Ghost | I03I 10 independent; I03B 1, I03C 1, I03D 1 |
-| | `ndmu` Fallen Guardian | I03I 12 independent; I039 1, I03A 1, I03D 0.5 |
-| | `n019` Frost Wraith | I03I 14 independent; I03R 0.75, I03U 0.75, I03B 0.5 |
-| | `n01A` Frostbound Guardian | I03I 16 independent; I03N 0.75, I03U 0.75, I039 0.5 |
-| The Deadly Way | `n5C1` Bonewalker | I540 12 independent; I502 1, I500 1, I506 0.5 |
-| | `n5C4` Plague Ghoul | I540 12, I541 10 independent; I516 0.75, I503 1, I506 0.5 |
-| | `n5C5` Necrotic Acolyte | I540 14 independent; I504 1, I505 1, I501 0.5 |
-| | `n5C6` Wailing Banshee | I540 14, I542 10 independent; I513 0.75, I504 0.5, I505 0.5 |
-| | `n5C7` Plague Abomination | I540 20, I540 20 independent; I510 1, I501 1, I500 0.5 |
+| Poisonous Lands | `n00C` Spider | I02H 5, I01M 5, I00B 5, I000 5, I01L 0.1 |
+| | `n00D` Poisonous spider | I01N 5, I02G 5, I02E 5, I00L 5, I01O 0.1 |
+| Magic Grove | `n006` Sowuh | recipes I02R 5, I025 5, I02W 5, I022 5; finished I02N, I024, I027, I01E 0.1 each |
+| | `n003` Wild Owl | recipes I02T 5, I01T 5, I01A 5, I02Q 5; finished I02O, I01Q, I021, I026 0.1 each |
+| Frozen Valley | `ngh2` Cold Ghost | I03I 10 independent; I044 1, I03C 1, I045 1 |
+| | `ndmu` Fallen Guardian | I03I 12 independent; I039 1, I03A 1, I045 0.5 |
+| | `n019` Frost Wraith | I03I 14 independent; I561 0.75, I562 0.75, I044 0.5, I03R 0.1, I03U 0.1 |
+| | `n01A` Frostbound Guardian | I03I 16 independent; I560 0.75, I562 0.75, I039 0.5, I03N 0.1, I03U 0.1 |
+| The Deadly Way | `n5C1` Bonewalker | I540 12 independent; I502 1, I500 1, I555 0.5 |
+| | `n5C4` Plague Ghoul | I540 12, I541 10 independent; I565 0.75, I503 1, I555 0.5, I516 0.1 |
+| | `n5C5` Necrotic Acolyte | I540 14 independent; I554 1, I505 1, I553 0.5 |
+| | `n5C6` Wailing Banshee | I540 14, I542 10 independent; I564 0.75, I554 0.5, I505 0.5, I513 0.1 |
+| | `n5C7` Plague Abomination | I540 20, I540 20 independent; I563 1, I553 1, I500 0.5, I510 0.1 |
+
+Crafted items (owner rule 2026-12-02): every `RECIPES` result comes finished only from bosses. A creep row drops the
+recipe scroll instead, and the finished item at 0.1 % (the cap is 0.5 %, `tests/item_rules_test.py`). Set pieces that drop
+from creeps (one per Frozen Valley and Deadly Way set) got their own recipes I560-I565; set pieces that drop only from a boss
+stay boss-only.
 
 The Deadly Way creep types come from the game lane; the helpers `n5C2` Bone Pile and `n5C3` Risen Bonewalker have no row
 (`CreepRespawn.helper` forbids it). Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) have no drops yet.
@@ -339,6 +344,7 @@ The compiled list is `Craft.recipes`.
 | 23-25 | I511 Bulwark Plate, I515 Mourning Sigil, I517 Ghoulfang Grips | recipe I550 / I551 / I552 + material (I543 Rotted Heartwood 1 / I542 Ectoplasm 4 / I541 Ghoul Claw 4) + I540 Grave Dust 14 / 12 / 12 + Hardened steel 4 / Cloth 5 and Improved wood 2 / Quality Leather 4 |
 | 26-30 | non-set upgrades: I03B Glacial Spire, I03D Hoarfrost Treads (L35), I501 Ossuary Greataxe, I504 Rotwood Staff, I506 Shroudstep Boots (L45) | recipe I044 / I045 / I553 / I554 / I555 + shop item (I031 Starweave Scepter / I034 Windstrider Boots / I043 Glacierbreaker Maul / I031 / I034) + Frost Shard 8 / 8 or Grave Dust 14 / 12 / 12 + Improved wood 2 / Quality Leather 2 / Hardened steel 4 / Improved wood 3 / Quality Leather 3 + I020 1. Zone creeps drop the scroll instead of the finished item; L35 scrolls sold by Piligrim Dray `n016`, L45 by the Gravewatch Quartermaster `n5Q0` |
 | 31-33 | refined resources I01Y Hardened steel, I01X Quality Leather, I01W Improved wood | recipe I046 / I047 / I048 (150 gold, Smith Tormir `n00Q` / Leatherman Corlian `n00S` / Lumberjack Vissarion `n00U`) + 3 Steel / 3 Leather / 3 Treated wood + Sharpening Stone 1 / Thread 2 / Sharpening Stone 1. Every L35+ recipe takes one of them |
+| 34-39 | creep set pieces: I03N Frostbound Aegis, I03R Askara's Hushwand, I03U Packleader's Arrows (L40), I510 Bulwark Tower Shield, I513 Mourning Cowl, I516 Ghoulhide Jerkin (L50) | recipe I560-I565 (creep drop only, 1800 / 2200 gold) + Frost Shard 10 or Grave Dust 14 / 12 / 12 + refined resources (Hardened steel 3 + Improved wood 1 / Improved wood 2 + Cloth 3 / Improved wood 2 + Quality Leather 2 / Hardened steel 4 + Improved wood 1 / Cloth 4 + Improved wood 2 / Ghoul Claw 2 + Quality Leather 4) + I020 1 |
 
 ## Teleport (`teleport.lua`)
 
@@ -366,7 +372,7 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's telepor
 - Heal numbers (`core/heal.lua`, block 3): `Heal.apply(source, target, amount)` heals `amount × (1 + Stats.get(source,
   "healPower"))` (0 for anything but a player's hero, and for a nil source), capped at max life by the engine; dead targets
   are skipped. It prints a green `+N` of the actually healed amount (rounded; nothing when it rounds to 0) for all players
-  and returns the healed amount. Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet potion I017,
+  and returns the healed amount. Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet HP elixirs (`PET_POTIONS`),
   Amatista life steal, Noaru bird +500. `Heal.onApplied(handler)` runs `handler(source, target, healed)` (`SafeCall`) after every
   heal that restored life (Living Sap of I520). Boss resets, pet HP sync, regeneration and object-data potions do not print (owner
   decision: no polling). The Bribe Heal Event (`heal_printer.lua`, 0.05 s loop, `udg_NextHeal*`, `gg_trg_Heal_Unit`) is gone.
@@ -379,9 +385,10 @@ every profession skill has 5 data levels (numbers in the owner's Claude Docs pro
 - `BOOKS` rows `{item, tier, skillTier}` (validated by `SkillBooks.compile`, made live by `SkillBooks.install(rows)`, production rows in `SkillBooks.ROWS`): `I02Y` tier 2, `I035` tier 3, `I037` tier 4, `I038` tier 5, all `skillTier = 1` (required hero level 15 / 20 /
   25 / 30 = the item's hit points, checked by `Items` on pickup; gold 500 / 750 / 1000 / 1250). A book of tier n raises one
   profession skill from level n - 1 to n. All four are in save/load `ITEM_TYPES` (appended 2026-11-29).
-- Vendors: `n018` Dormat Spellbooks Vendor in the start town (-1984, 2688) sells `I02Y`, `I035` (its list also names
-  `I036`, which does not exist); `n01B` Frozen Valley Spellbooks Vendor (copy of `n018`, neutral passive, (-18240, -9344),
-  east of the town teleport) sells `I02Y`, `I035`, `I037`, `I038`. Boss drops of books are planned, not done.
+- Vendors (owner rule 2026-12-02: books 2-3 in Middlestone, 4-5 in Icy Hills): `n018` Dormat Spellbooks Vendor in
+  Middlestone (-2048, 2688) sells `I02Y`, `I035`; `n01B` Frozen Valley Spellbooks Vendor (copy of `n018`, neutral passive,
+  (-20096, -8960), the Icy Hills town) sells `I037`, `I038`. `tests/item_rules_test.py` checks the towns by vendor position.
+  Boss drops of books are planned, not done.
 - Tier 2 (owner decision 2026-11-30: every tier-2 skill comes at level 1 with the profession at 40, books start at 45):
   *Tier-2 Book I* `I2B1` `{tier = 2, skillTier = 2}` raises a tier-2 skill 1 → 2 (level 45, 2500 gold), *Tier-2 Book II*
   `I2B2` `{tier = 3, skillTier = 2}` raises one 2 → 3 (level 50, 3500 gold), *Book III* `I2B3` `{tier = 4}` 3 → 4 (level 55,
@@ -480,3 +487,33 @@ weapon plus a shield's worth, minus the shield's defensive share): I042 level 25
 at the budget of their level + 5 (Grif's level 55 uniques: 250, two-hand 450). `tests/deadly_way_items_test.py` recomputes the VP
 of every Deadly Way item from its abilities in `war3map.w3a` and its `item_stats.lua` row and checks the ± 10 % window, the armor
 cap and that the tooltip shows every number.
+
+## Elixirs (owner rule 2026-12-02: tiers by town)
+| Tier | HP / MP item | Restores | Gold | Ability | Sold by |
+|---|---|---|---|---|---|
+| 1 | I017 Elixir of Hp / I018 Elixir Mp | 150 (pet; 125 drunk) / 50 | 15 / 25 | stock AIh1 / AIm1 | Boris `n00B` (The Great Forest), Elaya `n00T` (forest road) |
+| 2 | I566 / I567 Elixir of Hp II / Mp II | 300 / 120 | 45 / 70 | A561 / A562 | Dormat `n018` (Middlestone) |
+| 3 | I568 / I569 Elixir of Hp III / Mp III | 600 / 240 | 100 / 150 | A563 / A564 | Frozen Valley vendor `n01B` (Icy Hills) |
+| 4 | I56A / I56B Elixir of Hp IV / Mp IV | 1000 / 400 | 180 / 270 | A565 / A566 | Gravewatch Quartermaster `n5Q0` (Deadway Camp) |
+
+New tiers are `like` copies of I017 / I018 with their own `AIh1` / `AIm1` copy (`Ihpg` / `Impg`); stack limits 3 (HP) and 5 (MP)
+in `ItemStackConfig` (`libs/inventory/inventory.lua`). No required level (item HP 1), so a pet below the hero's level carries
+them; the town gates the tier. A pet that uses an elixir heals the hero or restores its mana by the same amount
+(`PET_POTIONS` in `heroes/pet.lua`). All six are in save `ITEM_TYPES`. Objects from `tools/objops/feat-items-shops-elixirs_{w3a,w3t,w3u}.json`.
+Tests: `tests/item_rules_test.py` (towns, tooltip = ability = pet amount), autotests `heal_pet_potion_tiers`, `items_stacking_limits`.
+
+## Item quality (owner decision 2026-12-02)
+Quality is the color of the item name (`unam` and `utip`, the level suffix `(Nth level)` stays uncolored); it applies to
+equipment (tooltip has a `[Stats]` or `Unique` line, Magia test items excluded). First matching rule wins:
+
+| Quality | Color | Rule | Items |
+|---|---|---|---|
+| legendary | `ff8000` orange | tooltip has `Unique` (boss uniques) | 6 |
+| rare | `0070dd` blue | piece of an `ItemSets` set | 30 |
+| common | no color (white) | sold by any shop (`usei` of a custom unit), or dropped by creeps at level 5 or less | 29 |
+| uncommon | `00f000` green | everything else: creep drops above level 5, crafted non-set items, boss drops, quest rewards | 28 |
+
+`python3 -I tools/item_style.py quality` prints the ops that recolor names to the rule (2026-12-02:
+`tools/objops/feat-items-shops-quality_w3t.json`), `lint` lists violations; `tests/item_rules_test.py` fails on any. An
+item that starts being sold in a shop becomes common: rerun the generator. Non-equipment keeps its own colors (recipes by
+class, resources grey `(Resource)`, books, quest items).

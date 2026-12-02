@@ -45,6 +45,9 @@ check(#itemOrder == 30, "30 new items, got " .. #itemOrder)
 local function field(o, f, level) return o.fields[f .. ":" .. (level or 0)] end
 local EXISTING = {I01K = true, I01I = true, I01J = true, I01Y = true, I01X = true, I01W = true, I029 = true, I2U1 = true}
 local scrolls = readOps("nonset_recipes_w3t.json")
+for code, o in pairs(readOps("feat-items-shops-recipes_w3t.json")) do
+	scrolls[code] = o
+end
 local function isItem(code) return items[code] ~= nil or EXISTING[code] or scrolls[code] ~= nil end
 
 local statRows = {}
@@ -87,8 +90,13 @@ local recipes = {"I044", "I045", "I553", "I554", "I555", "I046", "I047", "I048"}
 for i, code in ipairs(recipes) do
 	check(saved[at + #itemOrder + #later + i] == code, "non-set recipes after the Ultimate Tome: " .. tostring(saved[at + #itemOrder + #later + i]))
 end
-check(saved[at + #itemOrder + #later + #recipes + 1] == "I017", "Elixir of Hp after the non-set recipes")
-check(#saved == at + #itemOrder + #later + #recipes + 1, "nothing else appended")
+local base = at + #itemOrder + #later + #recipes
+check(saved[base + 1] == "I017", "Elixir of Hp after the non-set recipes")
+local tail = {"I560", "I561", "I562", "I563", "I564", "I565", "I566", "I567", "I568", "I569", "I56A", "I56B"}
+for i, code in ipairs(tail) do
+	check(saved[base + 1 + i] == code, "set piece recipes and elixirs after I017: " .. tostring(saved[base + 1 + i]))
+end
+check(#saved == base + 1 + #tail, "nothing else appended")
 
 -- Drops: the zone's creeps and Grif.
 local zoneRows = {}
@@ -106,7 +114,8 @@ for _, unit in ipairs({"n5C1", "n5C4", "n5C5", "n5C6", "n5C7"}) do
 		if e.independent then
 			check(e.code == "I540" or e.code == "I541" or e.code == "I542", unit .. ": only materials roll on their own")
 		elseif scrolls[e.code] then
-			check(field(scrolls[e.code], "unam"):find("(45th level)", 1, true), unit .. ": " .. e.code .. " is a recipe of the zone")
+			local name = field(scrolls[e.code], "unam")
+			check(name:find("(45th level)", 1, true) or name:find("(50th level)", 1, true), unit .. ": " .. e.code .. " is a recipe of the zone")
 			cascade = cascade + e.chance
 		else
 			check(field(items[e.code], "ihtp") >= 45, unit .. ": equipment is of the zone")
@@ -117,7 +126,7 @@ for _, unit in ipairs({"n5C1", "n5C4", "n5C5", "n5C6", "n5C7"}) do
 	check(r.entries[1].code == "I540", unit .. ": every creep of the zone rolls Grave Dust first")
 end
 check(zoneRows.n5C2 == nil and zoneRows.n5C3 == nil, "Bone Pile and Risen Bonewalker are helpers without drops")
-check(#zoneRows.n5C7.entries == 5 and zoneRows.n5C7.entries[2].code == "I540", "the elite Abomination rolls Grave Dust twice")
+check(#zoneRows.n5C7.entries == 6 and zoneRows.n5C7.entries[2].code == "I540", "the elite Abomination rolls Grave Dust twice")
 
 local grif
 for _, r in ipairs(Drops.bosses) do

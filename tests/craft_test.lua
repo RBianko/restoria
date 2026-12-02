@@ -70,7 +70,7 @@ expectError({{result = "I001", needs = {{"I002", 1}, {"I003", 2}}}, {result = "I
 expectError({{result = "I001", needs = {{"I001", 1}}}}, "recipe cycle", "result is its own ingredient")
 expectError({{result = "I001", needs = {{"I002", 1}}}, {result = "I002", needs = {{"I001", 1}}}}, "recipe cycle", "two-recipe cycle")
 
-assert(#Craft.recipes == 33, "33 recipes, got " .. #Craft.recipes)
+assert(#Craft.recipes == 39, "39 recipes, got " .. #Craft.recipes)
 assert(Craft.recipes[1].code == "I01J" and Craft.recipes[18].code == "I026", "recipe order kept")
 assert(Craft.recipes[19].code == "I03E" and #Craft.recipes[19].needs == 4, "Signet of the Frozen Heart recipe")
 assert(Craft.recipes[20].code == "I03S" and Craft.recipes[21].code == "I03V" and Craft.recipes[22].code == "I03O", "Frozen Valley set recipes")
@@ -84,7 +84,10 @@ for i = 31, 33 do
 	local r = Craft.recipes[i]
 	assert(refined[r.code] == r.needs[2].code and r.needs[2].count == 3, "refined resource " .. r.code .. " from 3 basic ones")
 end
-for i = 19, 30 do
+for i, code in ipairs({"I03N", "I03R", "I03U", "I510", "I513", "I516"}) do
+	assert(Craft.recipes[33 + i].code == code, "set piece recipe " .. code)
+end
+for _, i in ipairs({19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 34, 35, 36, 37, 38, 39}) do
 	local uses = false
 	for _, need in ipairs(Craft.recipes[i].needs) do
 		uses = uses or refined[need.code] ~= nil

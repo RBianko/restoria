@@ -1,0 +1,225 @@
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import item_style  # noqa: E402
+import objedit  # noqa: E402
+
+MAP = ROOT / "map"
+TEXTS = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
+CRAFTED_CREEP_MAX = 0.5
+
+
+def objects(ext):
+    _, f = objedit.load(str(MAP / f"war3map.{ext}"))
+    out = {}
+    for o in f.objects():
+        if o.table != "custom":
+            continue
+        row = {"_base": objedit.show_id(o.oid)}
+        for _flag, mods in o.sets:
+            for m in mods:
+                n = objedit.trigstr_id(m.value) if m.type == 3 else None
+                row[objedit.show_id(m.fid)] = TEXTS[n] if n is not None else m.value
+        out[o.user_id] = row
+    return out
+
+
+def lua(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def entries(body):
+    return [(code, float(chance)) for code, chance in re.findall(r'\{"(\w{4})", ([\d.]+)', body)]
+
+
+def drop_rows():
+    text = lua("src/systems/drops.lua")
+    zones, bosses = text.split("local BOSSES")
+    creeps = {unit: entries(body) for unit, body in re.findall(r'\{unit = "(\w{4})", items = \{(.*)\}\},\n', zones)}
+    boss = {name: entries(body) for name, body in re.findall(r'\{boss = "(\w+)", items = \{(.*?)\n\t\t\}\},', bosses, re.S)}
+    return creeps, boss
+
+
+def recipes():
+    return {r: [(c, int(n)) for c, n in re.findall(r'\{"(\w+)", (\d+)\}', body)]
+            for r, body in re.findall(r'\{result = "(\w+)", needs = \{(.*?)\}\},', lua("src/systems/craft.lua"))}
+
+
+def set_items():
+    out = []
+    for body in re.findall(r'items = \{([^}]*)\}', lua("src/systems/item_sets.lua")):
+        out += re.findall(r'"(\w+)"', body)
+    return out
+
+
+ITEMS = objects("w3t")
+CREEPS, BOSSES = drop_rows()
+RECIPES = recipes()
+SETS = set_items()
+RESOURCES = {code for code, o in ITEMS.items() if o["_base"] == "rat3"}
+
+
+class Drops(unittest.TestCase):
+    def test_rows_parsed(self):
+        self.assertEqual(len(CREEPS), 19)
+        self.assertEqual(len(BOSSES), 9)
+        self.assertEqual(len(SETS), 30)
+
+    def test_crafted_items_from_creeps_only_at_a_very_low_chance(self):
+        for unit, row in CREEPS.items():
+            for code, chance in row:
+                if code in RECIPES and code not in RESOURCES:
+                    self.assertLessEqual(chance, CRAFTED_CREEP_MAX, f"{unit} drops crafted {code} at {chance} %")
+
+    def test_set_items_on_creeps_are_crafted_and_their_recipe_drops_too(self):
+        dropped = {code for row in CREEPS.values() for code, _ in row}
+        for unit, row in CREEPS.items():
+            for code, _ in row:
+                if code in SETS:
+                    self.assertIn(code, RECIPES, f"{unit} drops set item {code} that has no recipe")
+                    scroll = [c for c, _ in RECIPES[code] if ITEMS[c]["_base"] == "iwbr"]
+                    self.assertTrue(set(scroll) & dropped, f"recipe of {code} drops from no creep")
+
+    def test_every_set_item_comes_from_a_boss_or_a_recipe(self):
+        boss_loot = {code for row in BOSSES.values() for code, _ in row}
+        for code in SETS:
+            self.assertTrue(code in boss_loot or code in RECIPES, f"set item {code} has no source")
+
+
+class Recipes(unittest.TestCase):
+    def test_every_recipe_has_exactly_one_scroll(self):
+        for result, needs in RECIPES.items():
+            scrolls = [c for c, _ in needs if ITEMS[c]["_base"] == "iwbr"]
+            self.assertEqual(len(scrolls), 1, f"{result} scrolls {scrolls}")
+            name = ITEMS[scrolls[0]]["unam"]
+            self.assertIn("[Recipe]", name, scrolls[0])
+
+    def test_every_needed_item_exists(self):
+        for result, needs in RECIPES.items():
+            self.assertIn(result, ITEMS)
+            for code, _ in needs:
+                self.assertIn(code, ITEMS, f"{result} needs missing {code}")
+
+    def test_scroll_text_lists_every_ingredient_count(self):
+        for result in ("I03N", "I03R", "I03U", "I510", "I513", "I516"):
+            needs = RECIPES[result]
+            scroll = needs[0][0]
+            text = ITEMS[scroll]["ides"]
+            self.assertIn(re.sub(r"\|c\w{8}|\|r", "", ITEMS[result]["unam"]).split(" (")[0], ITEMS[scroll]["unam"])
+            for code, count in needs[1:]:
+                name = re.sub(r"^\(Resource\) |^The ", "", re.sub(r"\|c\w{8}|\|r", "", ITEMS[code]["unam"])).strip()
+                self.assertIn(f"{name} - {count} p", text, f"{scroll} lists {name}")
+
+
+STYLE = item_style.Data()
+
+
+class Quality(unittest.TestCase):
+    def test_names_and_stat_words_follow_the_rules(self):
+        self.assertEqual(item_style.lint(STYLE), [])
+
+    def test_rule(self):
+        self.assertEqual({STYLE.quality(c) for c in SETS}, {"rare"})
+        for shop, goods in STYLE.shops.items():
+            for code in goods:
+                if STYLE.is_equipment(code) and "Unique" not in STYLE.tooltip_lines(code) and code not in SETS:
+                    self.assertEqual(STYLE.quality(code), "common", f"{code} sold by {shop}")
+        self.assertEqual(STYLE.quality("I03W"), "legendary")
+        self.assertEqual(STYLE.quality("I502"), "uncommon")
+        self.assertEqual(STYLE.quality("I00A"), "common")
+        self.assertIsNone(STYLE.quality("I03I"))
+
+
+class Glossary(unittest.TestCase):
+    def test_stat_lines(self):
+        cases = {
+            "|cff00f000+5|r damage|n|cff00f000+3|r armor": "|cff00f000+5|r Damage|n|cff00f000+3|r Armor",
+            "|cff00f000+5%|r attack speed|n+20 Attack|n+1 HP/s|n+75 MP": "|cff00f000+5%|r Attack Speed|n+20 Damage|n+1 Health Regeneration|n+75 Mana",
+            "+3 Stats|n+10 running speed|n+5% of the attack rate|n+6% Spell power": "+3 All Stats|n+10 Movement Speed|n+5% Attack Speed|n+6% Spell Power",
+            "Restores |cffffcc00300|r HP.": "Restores |cffffcc00300|r Health.",
+            "|cffffcc00[Barkskin]|r Falling below |cffffcc0035%|r HP grants |cffffcc00+8|r armor": "|cffffcc00[Barkskin]|r Falling below |cffffcc0035%|r HP grants |cffffcc00+8|r armor",
+            "Attacks slow the target's movement and attack speed.": "Attacks slow the target's movement and attack speed.",
+        }
+        for text, want in cases.items():
+            self.assertEqual(item_style.glossary_text(text), want)
+            self.assertEqual(item_style.glossary_problems(want), [])
+
+    def test_glossary_doc_lists_every_name(self):
+        doc = lua("ai_docs/style.md")
+        for name, _ in item_style.GLOSSARY:
+            self.assertIn(f"| {name} |", doc)
+
+
+TOWNS = {"The Great Forest": (-900, -7900, 3500), "Middlestone": (-700, 3000, 3500),
+         "Icy Hills": (-19500, -9000, 2500), "Gravewatch": (-8800, 900, 2000)}
+
+
+def placed():
+    out = {}
+    for code, x, y in re.findall(r'CreateUnit\(\s*\w+\s*,\s*FourCC\("(\w{4})"\)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)',
+                                 lua("src/generated/units.lua")):
+        out.setdefault(code, []).append((float(x), float(y)))
+    return out
+
+
+PLACED = placed()
+
+
+def town_of(shop):
+    (x, y), = PLACED[shop]
+    for name, (tx, ty, r) in TOWNS.items():
+        if (x - tx) ** 2 + (y - ty) ** 2 <= r * r:
+            return name
+    return None
+
+
+def sellers(code):
+    return {shop for shop, goods in STYLE.shops.items() if code in goods}
+
+
+class Shops(unittest.TestCase):
+    def test_every_sold_item_exists_and_lists_fit(self):
+        for shop, goods in STYLE.shops.items():
+            self.assertLessEqual(len(goods), 12, shop)
+            for code in goods:
+                self.assertIn(code, ITEMS, f"{shop} sells missing {code}")
+
+    def test_skill_books_by_town(self):
+        for code, town in (("I02Y", "Middlestone"), ("I035", "Middlestone"), ("I037", "Icy Hills"), ("I038", "Icy Hills")):
+            shops = sellers(code)
+            self.assertTrue(shops, f"nobody sells {code}")
+            for shop in shops:
+                self.assertEqual(town_of(shop), town, f"{code} sold by {shop}")
+
+
+    def test_elixir_tiers_by_town(self):
+        tiers = {"The Great Forest": ("I017", "I018"), "Middlestone": ("I566", "I567"),
+                 "Icy Hills": ("I568", "I569"), "Gravewatch": ("I56A", "I56B")}
+        for town, codes in tiers.items():
+            for code in codes:
+                shops = sellers(code)
+                self.assertTrue(shops, f"nobody sells {code}")
+                for shop in shops - {"n00T"}:
+                    self.assertEqual(town_of(shop), town, f"{code} sold by {shop}")
+
+
+class Elixirs(unittest.TestCase):
+    def test_tooltip_ability_and_pet_amounts_agree(self):
+        abilities = objects("w3a")
+        pet = {c: int(n) for c, n in re.findall(r'\[FourCC\("(\w{4})"\)\] = \{\w+ = (\d+)\}', lua("src/heroes/pet.lua"))}
+        self.assertEqual(len(pet), 8)
+        for code, amount in pet.items():
+            shown = int(re.search(r"\|cffffcc00(\d+)\|r", ITEMS[code]["ides"]).group(1))
+            self.assertEqual(shown, amount, code)
+            if code not in ("I017", "I018"):
+                ability = abilities[ITEMS[code]["iabi"]]
+                self.assertEqual(ability.get("Ihpg", ability.get("Impg")), amount, code)
+                self.assertEqual(ITEMS[code]["ihtp"], 1, f"{code}: a pet below the hero's level must carry it")
+
+
+if __name__ == "__main__":
+    unittest.main()

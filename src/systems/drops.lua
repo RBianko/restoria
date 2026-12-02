@@ -12,6 +12,7 @@ do
 	-- pick "one": entries roll in order and the first hit is the only drop; pick "each": every entry rolls on its own.
 	-- An entry is {item, chance} or {make = name, chance = n}; `when` gates it at death time;
 	-- `independent = true` rolls on its own and never ends a "one" cascade.
+	-- Crafted items come finished only from bosses; creeps drop their recipe, the item itself at 0.1 % at most.
 	local ZONES = {
 		{zone = "Wolf Forest", creeps = {
 			{unit = "n001", items = {{"I01F", 5}, {"I00F", 5}, {"I00I", 5}}},
@@ -24,25 +25,25 @@ do
 			{unit = "n00H", items = {{"I01H", 5}, {"I018", 10}, {"I00B", 5}, {"I000", 5}}},
 		}},
 		{zone = "Poisonous Lands", creeps = {
-			{unit = "n00C", items = {{"I02H", 5}, {"I01L", 5}, {"I00B", 5}, {"I000", 5}}},
-			{unit = "n00D", items = {{"I01O", 5}, {"I02G", 5}, {"I02E", 5}, {"I00L", 5}}},
+			{unit = "n00C", items = {{"I02H", 5}, {"I01M", 5}, {"I00B", 5}, {"I000", 5}, {"I01L", 0.1}}},
+			{unit = "n00D", items = {{"I01N", 5}, {"I02G", 5}, {"I02E", 5}, {"I00L", 5}, {"I01O", 0.1}}},
 		}},
 		{zone = "Magic Grove", creeps = {
-			{unit = "n006", items = {{"I02N", 5}, {"I024", 5}, {"I027", 5}, {"I01E", 5}}},
-			{unit = "n003", items = {{"I02O", 5}, {"I01Q", 5}, {"I021", 5}, {"I026", 5}}},
+			{unit = "n006", items = {{"I02R", 5}, {"I025", 5}, {"I02W", 5}, {"I022", 5}, {"I02N", 0.1}, {"I024", 0.1}, {"I027", 0.1}, {"I01E", 0.1}}},
+			{unit = "n003", items = {{"I02T", 5}, {"I01T", 5}, {"I01A", 5}, {"I02Q", 5}, {"I02O", 0.1}, {"I01Q", 0.1}, {"I021", 0.1}, {"I026", 0.1}}},
 		}},
 		{zone = "Frozen Valley", creeps = {
 			{unit = "ngh2", items = {{"I03I", 10, independent = true}, {"I044", 1}, {"I03C", 1}, {"I045", 1}}},
 			{unit = "ndmu", items = {{"I03I", 12, independent = true}, {"I039", 1}, {"I03A", 1}, {"I045", 0.5}}},
-			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I03R", 0.75}, {"I03U", 0.75}, {"I044", 0.5}}},
-			{unit = "n01A", items = {{"I03I", 16, independent = true}, {"I03N", 0.75}, {"I03U", 0.75}, {"I039", 0.5}}},
+			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I561", 0.75}, {"I562", 0.75}, {"I044", 0.5}, {"I03R", 0.1}, {"I03U", 0.1}}},
+			{unit = "n01A", items = {{"I03I", 16, independent = true}, {"I560", 0.75}, {"I562", 0.75}, {"I039", 0.5}, {"I03N", 0.1}, {"I03U", 0.1}}},
 		}},
 		{zone = "The Deadly Way", creeps = {
 			{unit = "n5C1", items = {{"I540", 12, independent = true}, {"I502", 1}, {"I500", 1}, {"I555", 0.5}}},
-			{unit = "n5C4", items = {{"I540", 12, independent = true}, {"I541", 10, independent = true}, {"I516", 0.75}, {"I503", 1}, {"I555", 0.5}}},
+			{unit = "n5C4", items = {{"I540", 12, independent = true}, {"I541", 10, independent = true}, {"I565", 0.75}, {"I503", 1}, {"I555", 0.5}, {"I516", 0.1}}},
 			{unit = "n5C5", items = {{"I540", 14, independent = true}, {"I554", 1}, {"I505", 1}, {"I553", 0.5}}},
-			{unit = "n5C6", items = {{"I540", 14, independent = true}, {"I542", 10, independent = true}, {"I513", 0.75}, {"I554", 0.5}, {"I505", 0.5}}},
-			{unit = "n5C7", items = {{"I540", 20, independent = true}, {"I540", 20, independent = true}, {"I510", 1}, {"I553", 1}, {"I500", 0.5}}},
+			{unit = "n5C6", items = {{"I540", 14, independent = true}, {"I542", 10, independent = true}, {"I564", 0.75}, {"I554", 0.5}, {"I505", 0.5}, {"I513", 0.1}}},
+			{unit = "n5C7", items = {{"I540", 20, independent = true}, {"I540", 20, independent = true}, {"I563", 1}, {"I553", 1}, {"I500", 0.5}, {"I510", 0.1}}},
 		}},
 	}
 

@@ -125,6 +125,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - The proposal also changed stuns of A009 (0.5..1.5 s) and A01J (1..1.5 s) and the cooldowns of A01I (8), A01D (15), A01N L5 (7), A016 (5), A00R (12) besides the ones the owner listed; applied as in `proposal_skills.csv`.
 
 ## Decisions for the owner
+- Elixirs (2026-12-02): tier 1 `I017` heals 125 when the hero drinks it (stock `AIh1` modified to 125) but 150 when the pet uses it (`PET_POTIONS` in `heroes/pet.lua`), and its tooltip says 150; tiers 2-4 use one number everywhere. Pick one value for tier 1. Tier amounts and prices (300 / 600 / 1000 HP, 120 / 240 / 400 MP; 45-270 gold) are a designer pick, not balanced against hero HP.
 - A01K Deception of Death: ~~the tooltip says cooldown 18 s, the object data has 12 s~~ (tooltip fixed to 12 s via `objedit`). A01K's scripted half of the damage and A016's heal amount ignore spell power, matching their tooltips' plain numbers (A016's heal still gets heal power through `Heal.apply`).
 - ~~A loaded profession hero still gets no profession skills until save v2~~ (block 9: save v2 restores profession skills with their book levels and learned base-hero skills).
 - Save v2 checks base-skill levels against the gameplay-constant level skip (level n needs hero level 2n - 1). If a base skill ever gets its own required level or skip in object data, `SKILL_LEVEL_SKIP` in `save_load.lua` must follow, or its codes are rejected.
