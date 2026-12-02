@@ -25,7 +25,11 @@ AUTOTEST = ROOT / "autotest"
 WORK = ROOT / ".autotest"
 MAP_COPY = WORK / "map"
 DEFAULT_W3X = WORK / "restoria_autotest.w3x"
-DEFAULT_GAME = r"C:\Games\Warcraft III\_retail_\x86_64\Warcraft III.exe"
+DEFAULT_GAME = (
+    "/Applications/Warcraft III/_retail_/x86_64/Warcraft III.app/Contents/MacOS/Warcraft III"
+    if sys.platform == "darwin"
+    else r"C:\Games\Warcraft III\_retail_\x86_64\Warcraft III.exe"
+)
 RESULT_NAME = "restoria_autotest.txt"
 
 
@@ -38,6 +42,8 @@ def documents_dir():
 
 
 def result_file():
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Blizzard" / "Warcraft III" / "CustomMapData" / RESULT_NAME
     return documents_dir() / "Warcraft III" / "CustomMapData" / RESULT_NAME
 
 
@@ -155,7 +161,17 @@ def game_window(pid):
     return found[0] if found else None
 
 
+def mac_activate(pid, keystroke=False):
+    script = f'tell application "System Events" to set frontmost of (first process whose unix id is {pid}) to true'
+    if keystroke:
+        script += '\ndelay 0.3\ntell application "System Events" to key code 49'
+    subprocess.run(["osascript", "-e", script], capture_output=True)
+
+
 def keep_focus(pid):
+    if sys.platform == "darwin":
+        mac_activate(pid)
+        return
     hwnd = game_window(pid)
     if hwnd is None:
         return
@@ -168,6 +184,9 @@ def keep_focus(pid):
 
 def press_space(pid):
     """The loading screen waits for a key press; send Space to the game's window."""
+    if sys.platform == "darwin":
+        mac_activate(pid, keystroke=True)
+        return
     hwnd = game_window(pid)
     if hwnd is None:
         return
