@@ -334,7 +334,7 @@ The compiled list is `Craft.recipes`.
 Four shared dialogs `udg_TeleportDT[1..4]` (created in `generated/init_globals.lua:554`), buttons `udg_TeleportDbT1..4[]`.
 Entering a trigger rect with the player's `udg_HeroPlayer` stops it and shows the dialog to that player; a click moves every
 hero of the player except pets to the destination rect center. Level labels in button text are not enforced.
-The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town portal `A04X`); each dialog trigger maps its buttons to rects in a table.
+The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's teleport `A04X`, to the hero's respawn rect, see `heroes.md`); each dialog trigger maps its buttons to rects in a table.
 
 | Dialog (rect) | Buttons → rect |
 |---|---|

@@ -109,4 +109,66 @@ do
 			AT_Check(AT_WaitUntil(function() return s__Inventory_hasItem(data, high) end, 4), "a full pet did not store the item once the hero reached its level")
 		end)
 	end)
+
+	local PET_TELEPORT = FourCC("A04X")
+
+	local function rectDistance(u, r)
+		local dx, dy = GetUnitX(u) - GetRectCenterX(r), GetUnitY(u) - GetRectCenterY(r)
+		return math.sqrt(dx * dx + dy * dy)
+	end
+
+	local function castPetTeleport(pet, hero)
+		udg_PetShow[1] = 1
+		SetUnitPosition(pet, GetUnitX(hero) + 100, GetUnitY(hero))
+		if GetUnitAbilityLevel(pet, PET_TELEPORT) == 0 then
+			SelectHeroSkill(pet, PET_TELEPORT)
+		end
+		AT_Check(GetUnitAbilityLevel(pet, PET_TELEPORT) > 0, "pet has no A04X")
+		SetUnitState(pet, UNIT_STATE_MANA, GetUnitState(pet, UNIT_STATE_MAX_MANA))
+		BlzEndUnitAbilityCooldown(pet, PET_TELEPORT)
+		AT_Check(IssueImmediateOrder(pet, "divineshield"), "A04X order rejected")
+	end
+
+	AT_Test("pet_teleport_channel_to_respawn_point", function()
+		local hero, pet = udg_HeroPlayer[1], udg_Pet[1]
+		local from, to = gg_rct_TeleportT2T1, gg_rct_HeroSpawn1stVillage
+		if gg_rct_DeadlyWay ~= nil and gg_rct_GravewatchRespawn ~= nil then
+			from, to = gg_rct_DeadlyWay, gg_rct_GravewatchRespawn
+		end
+		SetUnitPosition(hero, GetRectCenterX(from), GetRectCenterY(from))
+		local x, y = GetUnitX(hero), GetUnitY(hero)
+		castPetTeleport(pet, hero)
+		AT_Wait(1)
+		IssuePointOrder(hero, "move", x + 600, y)
+		AT_Wait(2)
+		AT_Check(math.abs(GetUnitX(hero) - x) < 5 and math.abs(GetUnitY(hero) - y) < 5, "the hero moved during the channel")
+		AT_Check(rectDistance(hero, to) > 600, "teleported before 5 s")
+		AT_Check(AT_WaitUntil(function() return rectDistance(hero, to) < 300 end, 4), "hero not at the respawn point after the channel")
+		IssuePointOrder(hero, "move", GetUnitX(hero) + 300, GetUnitY(hero))
+		local ax = GetUnitX(hero)
+		AT_Check(AT_WaitUntil(function() return math.abs(GetUnitX(hero) - ax) > 20 end, 3), "hero still held after the teleport")
+		IssueImmediateOrder(hero, "stop")
+		SetUnitPosition(hero, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
+	end)
+
+	AT_Test("pet_teleport_interrupted_by_lost_life", function()
+		local hero, pet = udg_HeroPlayer[1], udg_Pet[1]
+		local forest = gg_rct_TeleportT2T1
+		SetUnitPosition(hero, GetRectCenterX(forest), GetRectCenterY(forest))
+		SetWidgetLife(hero, GetUnitState(hero, UNIT_STATE_MAX_LIFE))
+		local since = #AT_Messages
+		castPetTeleport(pet, hero)
+		AT_Wait(1)
+		SetWidgetLife(hero, GetWidgetLife(hero) - 50)
+		AT_Check(AT_WaitUntil(function() return AT_MessagesSince(since, "Teleport interrupted") ~= nil end, 1), "no interrupt message")
+		AT_Check(BlzGetUnitAbilityCooldownRemaining(pet, PET_TELEPORT) <= 0, "cooldown not given back after the interrupt")
+		local x = GetUnitX(hero)
+		IssuePointOrder(hero, "move", x + 300, GetUnitY(hero))
+		AT_Check(AT_WaitUntil(function() return math.abs(GetUnitX(hero) - x) > 20 end, 3), "hero still held after the interrupt")
+		IssueImmediateOrder(hero, "stop")
+		AT_Wait(5)
+		AT_Check(rectDistance(hero, forest) < 600, "an interrupted teleport still moved the hero")
+		SetWidgetLife(hero, GetUnitState(hero, UNIT_STATE_MAX_LIFE))
+		SetUnitPosition(hero, GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage))
+	end)
 end

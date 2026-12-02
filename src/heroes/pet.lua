@@ -190,12 +190,55 @@ function InitTrig_PetPotions()
 end
 
 -- Trigger: PetTPTown
+local PET_TELEPORT = FourCC("A04X")
+local PET_TELEPORT_TICK = 0.10
+local PET_TELEPORT_TICKS = 50
+local PET_TELEPORT_EFFECT = "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTarget.mdl"
+local petTeleporting = {}
+
 function Trig_PetTPTownConditions()
-	return GetSpellAbilityId() == FourCC("A04X")
+	return GetSpellAbilityId() == PET_TELEPORT
 end
 
+-- The hero stands still for 5 s; death, a new hero unit or any lost life cancels and gives the cooldown back.
 function Trig_PetTPTownActions()
-	TeleportPlayerHeroes(GetOwningPlayer(GetTriggerUnit()), gg_rct_TeleportT2T1)
+	local pet = GetTriggerUnit()
+	local owner = GetOwningPlayer(pet)
+	local i = GetConvertedPlayerId(owner)
+	local hero = udg_HeroPlayer[i]
+	if petTeleporting[i] then
+		return
+	end
+	if hero == nil or not UnitAlive(hero) then
+		BlzEndUnitAbilityCooldown(pet, PET_TELEPORT)
+		return
+	end
+	petTeleporting[i] = true
+	BlzPauseUnitEx(hero, true)
+	local fx = AddSpecialEffectTarget(PET_TELEPORT_EFFECT, hero, "origin")
+	local life = GetWidgetLife(hero)
+	local ticks = 0
+	local timer = CreateTimer()
+	TimerStart(timer, PET_TELEPORT_TICK, true, function()
+		ticks = ticks + 1
+		local current = GetWidgetLife(hero)
+		local interrupted = not UnitAlive(hero) or udg_HeroPlayer[i] ~= hero or current < life - 0.5
+		life = math.max(life, current)
+		if not interrupted and ticks < PET_TELEPORT_TICKS then
+			return
+		end
+		PauseTimer(timer)
+		DestroyTimer(timer)
+		DestroyEffect(fx)
+		BlzPauseUnitEx(hero, false)
+		petTeleporting[i] = nil
+		if interrupted then
+			BlzEndUnitAbilityCooldown(pet, PET_TELEPORT)
+			DisplayTextToPlayer(owner, 0, 0, "|cffffcc00Teleport interrupted|r")
+			return
+		end
+		TeleportPlayerHeroes(owner, Respawn.spawnRect(GetUnitX(hero), GetUnitY(hero)))
+	end)
 end
 
 function InitTrig_PetTPTown()
