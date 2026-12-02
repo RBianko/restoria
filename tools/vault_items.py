@@ -3,6 +3,7 @@ import os
 import re
 
 import objedit as oe
+import vault_common
 from vault_common import GEN_START, ROOT, VAULT, link, md_table, safe_name, strip_colors, tooltip_lines, write_note
 
 MAP = os.path.join(ROOT, "map")
@@ -240,9 +241,23 @@ def item_backrefs(kind):
     return "\n\n".join(parts)
 
 
+# Test items the owner does not want in the docs; they stay in the map.
+HIDDEN_ITEMS = {"I00M", "I00R", "I00T"}
+
+
+def _drop_hidden(names):
+    for name in names:
+        rel = os.path.join(ITEMS_DIR, name + ".md")
+        path = os.path.join(VAULT, rel)
+        if os.path.exists(path) and not _is_hand_note(path):
+            os.remove(path)
+        vault_common.load_state().pop(rel, None)
+
+
 def export():
     texts = _texts()
     items = _objects("w3t", texts)
+    hidden = {code: items.pop(code) for code in HIDDEN_ITEMS if code in items}
     units = _objects("w3u", texts)
     buffs = _objects("w3h", texts)
     sets = _sets()
@@ -261,6 +276,9 @@ def export():
         for code in s["items"]:
             set_of[code] = s["name"] + " Set"
 
+    _drop_hidden("%s (%s)" % (_display_name(strip_colors(f.get("unam", ""))), code) for code, f in hidden.items())
+    _drop_hidden(_display_name(strip_colors(f.get("unam", ""))) for f in hidden.values())
+
     for code, f in sorted(items.items()):
         if code not in names:
             continue
@@ -277,7 +295,7 @@ def export():
         props = {
             "type": kind,
             "rawcode": code,
-            "level": _level(titles[code], lines),
+            "level": (f.get("ihtp") or None) if kind == "equipment" and f.get("ihtp") else _level(titles[code], lines),
             "slot": slot,
             "set": link(set_of[code]) if code in set_of else None,
             "stats": stats or None,

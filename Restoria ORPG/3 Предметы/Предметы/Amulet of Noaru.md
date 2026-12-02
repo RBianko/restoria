@@ -1,7 +1,7 @@
 ---
 type: "equipment"
 rawcode: "I013"
-level: 20
+level: 15
 slot: "Neck"
 stats:
   - "+150 HP"

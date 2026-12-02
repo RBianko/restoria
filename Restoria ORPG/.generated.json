@@ -345,7 +345,7 @@
   "type": "quest"
  },
  "3 Предметы/Предметы/Amulet of Noaru.md": {
-  "level": "20.0",
+  "level": "15.0",
   "rawcode": "I013",
   "slot": "Neck",
   "stats": [
@@ -1431,50 +1431,6 @@
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Magia (I00M).md": {
-  "effects": [
-   "[Place for shard]"
-  ],
-  "rawcode": "I00M",
-  "slot": "Left hand",
-  "stats": [
-   "+750 MP",
-   "+15% Intelligence",
-   "+12% Spell Strength"
-  ],
-  "status": "in_map",
-  "type": "equipment"
- },
- "3 Предметы/Предметы/Magia (I00R).md": {
-  "effects": [
-   "[Fire]"
-  ],
-  "rawcode": "I00R",
-  "slot": "Left hand",
-  "stats": [
-   "+15% Spell Strength",
-   "+750 MP",
-   "+15% Intelligence",
-   "+12% Spell Strength"
-  ],
-  "status": "in_map",
-  "type": "equipment"
- },
- "3 Предметы/Предметы/Magia (I00T).md": {
-  "effects": [
-   "[Earth]"
-  ],
-  "rawcode": "I00T",
-  "slot": "Left hand",
-  "stats": [
-   "+10% HP",
-   "+750 MP",
-   "+15% Intelligence",
-   "+12% Spell Strength"
-  ],
-  "status": "in_map",
-  "type": "equipment"
- },
  "3 Предметы/Предметы/Magic Branch.md": {
   "gold": "550.0",
   "level": "5.0",
@@ -1786,6 +1742,7 @@
  },
  "3 Предметы/Предметы/Rookie gloves.md": {
   "gold": "350.0",
+  "level": "1.0",
   "rawcode": "I00F",
   "slot": "Gloves",
   "stats": [
@@ -1896,7 +1853,7 @@
   "type": "recipe"
  },
  "3 Предметы/Предметы/Scout's Staff.md": {
-  "level": "15.0",
+  "level": "10.0",
   "rawcode": "I02G",
   "slot": "Weapons",
   "stats": [

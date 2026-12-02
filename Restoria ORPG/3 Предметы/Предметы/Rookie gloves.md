@@ -1,6 +1,7 @@
 ---
 type: "equipment"
 rawcode: "I00F"
+level: 1
 slot: "Gloves"
 stats:
   - "+3 Stats"

@@ -1,7 +1,7 @@
 ---
 type: "equipment"
 rawcode: "I03Q"
-level: 41
+level: 40
 slot: "Breast"
 set: "[[Askara's Set]]"
 stats:

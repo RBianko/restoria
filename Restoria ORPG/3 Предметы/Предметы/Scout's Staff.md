@@ -1,7 +1,7 @@
 ---
 type: "equipment"
 rawcode: "I02G"
-level: 15
+level: 10
 slot: "Weapons"
 stats:
   - "+50 MP"
