@@ -10,6 +10,21 @@
 | v0.9 | 2026-12-02: Level 2-3 Spellbooks are sold in Middlestone, Level 4-5 only in Icy Hills |
 | v0.9 | 2026-12-02: elixirs of tiers 2-4 (300 / 600 / 1000 HP, 120 / 240 / 400 MP): tier 2 in Middlestone, tier 3 in Icy Hills, tier 4 in Deadway Camp; tier 1 stays in The Great Forest |
 | v0.9 | 2026-12-02: item and set tooltips name stats one way, WoW style: Strength, Armor, Damage, Attack Speed, Movement Speed, Spell Power, Heal Power, Health, Mana, Health/Mana Regeneration, All Stats |
+| v0.9 | 2026-12-03: pet levels up with its hero again (hero level + 5); a pet cannot pick up items above its hero's level, also with a full bag |
+| v0.9 | 2026-12-03: pet teleport: 5 s cast while the hero stands still (losing health interrupts it), then the hero goes to its respawn point instead of The Great Forest |
+| v0.9 | 2026-12-03: stackable items keep their exact charges through save / load; Elixir of Hp is saved; stack duplication through -load closed (split, merge, giving to an ally, items left in a closed bag) |
+| v0.9 | 2026-12-03: fixed: Beginner High Elf had a stray Inner Fire; tier-2 heroes (Rider and the others) did not revive after death |
+| v0.9 | 2026-12-03: mentors change the profession within 200 of the mentor, with a transformation effect |
+| v0.9 | 2026-12-03: Grif, the Fallen Tree can be attacked (was targeted as a building) |
+| v0.9 | 2026-12-03: bosses have no mana and their spells cost none |
+| v0.9 | 2026-12-03: bosses speak: a line over the boss when heroes approach, on every phase and on death |
+| v0.9 | 2026-12-03: boss AoE is marked by a red circle on the ground; wave attacks are not marked: the boss turns to the strike and calls it out |
+| v0.9 | 2026-12-03: teleport dialogs: towns in light blue; Frozen Valley destination is now Town: Icy Hills, The Deadly Way destination is Town: Deadway Camp |
+| v0.9 | 2026-12-03: entering a zone shows its name in the middle of the screen |
+| v0.9 | 2026-12-03: boss quests form one chain: Wolfern → Bernaoz → Amatista → Noaru → Cospar → Askara → Cronk → Balar → Grif; a boss killed without its quest drops a trophy that lets you take the next boss quest |
+| v0.9 | 2026-12-03: gates and teleport buttons of Bandit Camps, Frozen Valley and The Deadly Way open when the group takes the zone's opening quest (Sealed Orders, The Frozen Road, the Deadly Way road quest after Balar) |
+| v0.9 | 2026-12-03: Middlestone: King Alred gives the bandit boss quests, Prince Noah and Erida the bandit mob quests; Frozen Valley mob quests moved from the Dark Wizard to the Spirit Warden and the Watch Keeper |
+| v0.9 | 2026-12-03: profession stats on one template: every hero starts 21 / 14 / 9 by role; tier 1 gains 2.25 per level, tier 2 gains 3.0; taking a tier-2 profession no longer lowers stats; Wrath: Primal Balance gives 0.25 attack per stat point |
 | v0.9 | added Damage and Heal printing |
 | v0.9 | reworked Beginners skills |
 | v0.9 | reworked 1st profession skills progression — now you get 1st skill at lvl 10, 2nd at lvl 12 and 3rd at lvl 15 |
