@@ -66,9 +66,9 @@ Ops files: `tools/objops/*.json` record how the objects of earlier blocks were b
 
 Not supported: changing an entry's type or data pointer in place, and field-name/metadata lookups (fields are raw 4-letter ids such as `aret`, `atp1`, `Udc1`). Tests: `tests/objedit_test.py` (run by `python3 tools/test.py`, or alone with `python -I tests/objedit_test.py`).
 
-## `tools/item_style.py`: item quality and stat glossary
-Rules from `ai_docs/systems/game_systems.md` ("Item quality") and `ai_docs/style.md` ("Item tooltips"). `quality` and
-`glossary [w3h]` print an objedit ops list for the items (or set buffs) that break the rule (save it under `tools/objops/` and `apply` it),
+## `tools/item_style.py`: item quality, stat glossary and names
+Rules from `ai_docs/systems/game_systems.md` ("Item quality") and `ai_docs/style.md` ("Item tooltips", "Item names").
+`quality`, `glossary [w3h]` and `names [w3h]` print an objedit ops list for the items (or set buffs) that break the rule (save it under `tools/objops/` and `apply` it),
 `lint` prints violations, `report` lists every equipment item with its quality. `tests/item_rules_test.py` runs the lint.
 
 ## World Editor round trip
@@ -93,3 +93,8 @@ Layouts (from comparing the versions): `w3e` 12 tile points are 8 bytes, bytes 4
 ## Design vault (Obsidian)
 - `Restoria ORPG/` is the owner's design documentation (Obsidian vault, Russian prose, English entity names): overview, classes, items, locations, balance, changelog. One note per entity; facts live once and other notes link to it, reverse views are embedded Bases.
 - `python3 tools/vault_export.py [world] [items]` regenerates the notes of what is in the map (items, sets, shops from `map/war3map.w3t`/`w3u`; mobs, bosses, drops, quests from `map/` and `src/`). It rewrites only the frontmatter keys it owns and the block between `%% generated:start %%` and `%% generated:end %%`; hand-written text and extra keys survive. Notes with `status: draft` are hand-written and skipped. Run it after changing items, drops, creeps, bosses or quests.
+- A renamed item keeps its note: a generated item note whose `rawcode` now has another name moves to the new name (same
+  content, `git mv` when tracked, a case-only rename included), its `.generated.json` state follows, and every `[[Old name]]`
+  wikilink in the vault (folder prefix, `#heading`, `|alias`, `![[embed]]`) is rewritten; the export prints `moved note:`
+  lines. If a note with the new name already exists, nothing moves and it prints `rename skipped`. Test:
+  `tests/vault_rename_test.py`.

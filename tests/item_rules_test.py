@@ -111,7 +111,7 @@ class Recipes(unittest.TestCase):
             text = ITEMS[scroll]["ides"]
             self.assertIn(re.sub(r"\|c\w{8}|\|r", "", ITEMS[result]["unam"]).split(" (")[0], ITEMS[scroll]["unam"])
             for code, count in needs[1:]:
-                name = re.sub(r"^\(Resource\) |^The ", "", re.sub(r"\|c\w{8}|\|r", "", ITEMS[code]["unam"])).strip()
+                name = re.sub(r"^\(Resource\) ", "", re.sub(r"\|c\w{8}|\|r", "", ITEMS[code]["unam"])).strip()
                 self.assertIn(f"{name} - {count} p", text, f"{scroll} lists {name}")
 
 
@@ -152,6 +152,56 @@ class Glossary(unittest.TestCase):
         doc = lua("ai_docs/style.md")
         for name, _ in item_style.GLOSSARY:
             self.assertIn(f"| {name} |", doc)
+
+
+class Names(unittest.TestCase):
+    def test_title_case(self):
+        cases = {
+            "Bandit's axe": "Bandit's Axe",
+            "Book Of Profession: Berserk": "Book of Profession: Berserk",
+            "Hoarfrost-bound treads": "Hoarfrost-Bound Treads",
+            "key to the east gate": "Key to the East Gate",
+            "Frostrage, Axe of Balar": "Frostrage, Axe of Balar",
+            "Elixir of Health IV": "Elixir of Health IV",
+            "Ring of the Withered Grove": "Ring of the Withered Grove",
+            "Armor to Live by": "Armor to Live By",
+        }
+        for name, want in cases.items():
+            self.assertEqual(item_style.title_case(name), want)
+
+    def test_name_problems(self):
+        self.assertEqual(item_style.name_problems("Wolfern Trophy"), [])
+        self.assertEqual(item_style.name_problems("The Wolfern Trophy"), ["leading article"])
+        self.assertEqual(item_style.name_problems("A Shard of Ice"), ["leading article"])
+        self.assertTrue(item_style.name_problems("Hardened steel"))
+
+    def test_bare_name(self):
+        self.assertEqual(item_style.bare_name("|cFF999999(Resource)|r Hardened Steel"), "Hardened Steel")
+        self.assertEqual(item_style.bare_name("|cff0070ddWarlord's Shield|r (20th level)"), "Warlord's Shield")
+
+    def test_no_item_name_starts_with_an_article(self):
+        for code, o in ITEMS.items():
+            self.assertIsNone(item_style.LEADING_ARTICLE.match(item_style.bare_name(o["unam"])), code)
+
+    def test_recipe_is_named_after_its_result(self):
+        self.assertEqual(set(STYLE.scrolls), {s for needs in RECIPES.values() for s, _ in needs if ITEMS[s]["_base"] == "iwbr"})
+        for scroll, result in STYLE.scrolls.items():
+            plain = item_style.strip_colors(ITEMS[scroll]["unam"])
+            want = item_style.strip_colors(ITEMS[result]["unam"]).replace(item_style.RESOURCE_TAG, "")
+            self.assertEqual(plain, item_style.RECIPE_TAG + want, scroll)
+
+    def test_every_recipe_has_the_one_recipe_color(self):
+        recipes = [c for c, o in ITEMS.items() if o["_base"] == "iwbr"]
+        self.assertGreaterEqual(len(recipes), 40)
+        for code in recipes:
+            name = ITEMS[code]["unam"]
+            self.assertEqual(re.findall(r"\|c[0-9a-fA-F]{8}", name), [item_style.RECIPE_COLOR], code)
+            self.assertTrue(name.startswith(item_style.RECIPE_COLOR + item_style.RECIPE_TAG), code)
+            self.assertEqual(ITEMS[code]["utip"], name, code)
+
+    def test_names_generator_is_idempotent(self):
+        self.assertEqual(item_style.names_ops(item_style.Data())[0], [])
+        self.assertEqual(item_style.set_name_ops(STYLE), [])
 
 
 TOWNS = {"The Great Forest": (-900, -7900, 3500), "Middlestone": (-700, 3000, 3500),
