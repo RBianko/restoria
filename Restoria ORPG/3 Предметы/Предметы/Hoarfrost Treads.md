@@ -9,6 +9,12 @@ stats:
   - "+100 HP"
 vp: 150.0
 gold: 2500
+recipe:
+  - "[[Hoarfrost Treads Recipe]]"
+  - "[[Windstrider Boots]]"
+  - "[[Frost Shard]]"
+  - "[[Leather]]"
+  - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -22,6 +28,16 @@ Shoes
 +5 Agility
 +100 HP
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Hoarfrost Treads Recipe]] | 1 |
+| [[Windstrider Boots]] | 1 |
+| [[Frost Shard]] | 6 |
+| [[Leather]] | 2 |
+| [[The Reinforcement Stone]] | 1 |
 
 ### Откуда
 

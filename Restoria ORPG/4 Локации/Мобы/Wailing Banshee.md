@@ -13,7 +13,7 @@ drops:
   - "[[Grave Dust]]"
   - "[[Ectoplasm]]"
   - "[[Mourning Cowl]]"
-  - "[[Rotwood Staff]]"
+  - "[[Rotwood Staff Recipe]]"
   - "[[Wailing Censer]]"
 ---
 
@@ -42,7 +42,7 @@ drops:
 | [[Grave Dust]] | 14 % | отдельно |
 | [[Ectoplasm]] | 10 % | отдельно |
 | [[Mourning Cowl]] | 0.75 % |  |
-| [[Rotwood Staff]] | 0.5 % |  |
+| [[Rotwood Staff Recipe]] | 0.5 % |  |
 | [[Wailing Censer]] | 0.5 % |  |
 %% generated:end %%
 

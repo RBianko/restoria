@@ -11,7 +11,7 @@ drops:
   - "[[Frost Shard]]"
   - "[[Rimeguard Helm]]"
   - "[[Frostfang Cleaver]]"
-  - "[[Hoarfrost Treads]]"
+  - "[[Hoarfrost Treads Recipe]]"
 ---
 
 %% generated:start %%
@@ -37,7 +37,7 @@ drops:
 | [[Frost Shard]] | 12 % | отдельно |
 | [[Rimeguard Helm]] | 1 % |  |
 | [[Frostfang Cleaver]] | 1 % |  |
-| [[Hoarfrost Treads]] | 0.5 % |  |
+| [[Hoarfrost Treads Recipe]] | 0.5 % |  |
 %% generated:end %%
 
 ## Заметки

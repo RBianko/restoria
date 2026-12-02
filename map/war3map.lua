@@ -23489,6 +23489,7 @@ do
 		"I505", "I506", "I510", "I511", "I512", "I513", "I514", "I515", "I516", "I517",
 		"I518", "I520", "I521", "I522", "I530", "I531", "I532", "I540", "I541", "I542",
 		"I543", "I544", "I550", "I551", "I552", "I2B3", "I2B4", "I2U1",
+		"I044", "I045", "I553", "I554", "I555",
 	}
 	SaveLoad.ITEM_TYPES = ITEM_TYPES
 
@@ -23852,17 +23853,17 @@ do
 			{unit = "n003", items = {{"I02O", 5}, {"I01Q", 5}, {"I021", 5}, {"I026", 5}}},
 		}},
 		{zone = "Frozen Valley", creeps = {
-			{unit = "ngh2", items = {{"I03I", 10, independent = true}, {"I03B", 1}, {"I03C", 1}, {"I03D", 1}}},
-			{unit = "ndmu", items = {{"I03I", 12, independent = true}, {"I039", 1}, {"I03A", 1}, {"I03D", 0.5}}},
-			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I03R", 0.75}, {"I03U", 0.75}, {"I03B", 0.5}}},
+			{unit = "ngh2", items = {{"I03I", 10, independent = true}, {"I044", 1}, {"I03C", 1}, {"I045", 1}}},
+			{unit = "ndmu", items = {{"I03I", 12, independent = true}, {"I039", 1}, {"I03A", 1}, {"I045", 0.5}}},
+			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I03R", 0.75}, {"I03U", 0.75}, {"I044", 0.5}}},
 			{unit = "n01A", items = {{"I03I", 16, independent = true}, {"I03N", 0.75}, {"I03U", 0.75}, {"I039", 0.5}}},
 		}},
 		{zone = "The Deadly Way", creeps = {
-			{unit = "n5C1", items = {{"I540", 12, independent = true}, {"I502", 1}, {"I500", 1}, {"I506", 0.5}}},
-			{unit = "n5C4", items = {{"I540", 12, independent = true}, {"I541", 10, independent = true}, {"I516", 0.75}, {"I503", 1}, {"I506", 0.5}}},
-			{unit = "n5C5", items = {{"I540", 14, independent = true}, {"I504", 1}, {"I505", 1}, {"I501", 0.5}}},
-			{unit = "n5C6", items = {{"I540", 14, independent = true}, {"I542", 10, independent = true}, {"I513", 0.75}, {"I504", 0.5}, {"I505", 0.5}}},
-			{unit = "n5C7", items = {{"I540", 20, independent = true}, {"I540", 20, independent = true}, {"I510", 1}, {"I501", 1}, {"I500", 0.5}}},
+			{unit = "n5C1", items = {{"I540", 12, independent = true}, {"I502", 1}, {"I500", 1}, {"I555", 0.5}}},
+			{unit = "n5C4", items = {{"I540", 12, independent = true}, {"I541", 10, independent = true}, {"I516", 0.75}, {"I503", 1}, {"I555", 0.5}}},
+			{unit = "n5C5", items = {{"I540", 14, independent = true}, {"I554", 1}, {"I505", 1}, {"I553", 0.5}}},
+			{unit = "n5C6", items = {{"I540", 14, independent = true}, {"I542", 10, independent = true}, {"I513", 0.75}, {"I554", 0.5}, {"I505", 0.5}}},
+			{unit = "n5C7", items = {{"I540", 20, independent = true}, {"I540", 20, independent = true}, {"I510", 1}, {"I553", 1}, {"I500", 0.5}}},
 		}},
 	}
 
@@ -24859,6 +24860,11 @@ do
 		{result = "I511", needs = {{"I550", 1}, {"I543", 1}, {"I540", 10}, {"I01K", 6}}},
 		{result = "I515", needs = {{"I551", 1}, {"I542", 4}, {"I540", 8}, {"I01I", 4}}},
 		{result = "I517", needs = {{"I552", 1}, {"I541", 4}, {"I540", 8}, {"I01J", 5}}},
+		{result = "I03B", needs = {{"I044", 1}, {"I031", 1}, {"I03I", 6}, {"I01I", 2}, {"I020", 1}}},
+		{result = "I03D", needs = {{"I045", 1}, {"I034", 1}, {"I03I", 6}, {"I01J", 2}, {"I020", 1}}},
+		{result = "I501", needs = {{"I553", 1}, {"I043", 1}, {"I540", 10}, {"I01K", 4}, {"I020", 1}}},
+		{result = "I504", needs = {{"I554", 1}, {"I031", 1}, {"I540", 8}, {"I01V", 3}, {"I020", 1}}},
+		{result = "I506", needs = {{"I555", 1}, {"I034", 1}, {"I540", 8}, {"I01J", 3}, {"I020", 1}}},
 	}
 
 	local function isRawcode(code)

@@ -9,6 +9,12 @@ stats:
   - "+150 MP"
 vp: 200.0
 gold: 3200
+recipe:
+  - "[[Shroudstep Boots Recipe]]"
+  - "[[Windstrider Boots]]"
+  - "[[Grave Dust]]"
+  - "[[Leather]]"
+  - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -22,6 +28,16 @@ Shoes
 +10 Intelligence
 +150 MP
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Shroudstep Boots Recipe]] | 1 |
+| [[Windstrider Boots]] | 1 |
+| [[Grave Dust]] | 8 |
+| [[Leather]] | 3 |
+| [[The Reinforcement Stone]] | 1 |
 
 ### Откуда
 

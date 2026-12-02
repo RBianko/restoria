@@ -12,7 +12,7 @@ drops:
   - "[[Grave Dust]]"
   - "[[Bonecarver]]"
   - "[[Gravewarden Helm]]"
-  - "[[Shroudstep Boots]]"
+  - "[[Shroudstep Boots Recipe]]"
 ---
 
 %% generated:start %%
@@ -39,7 +39,7 @@ drops:
 | [[Grave Dust]] | 12 % | отдельно |
 | [[Bonecarver]] | 1 % |  |
 | [[Gravewarden Helm]] | 1 % |  |
-| [[Shroudstep Boots]] | 0.5 % |  |
+| [[Shroudstep Boots Recipe]] | 0.5 % |  |
 %% generated:end %%
 
 ## Заметки

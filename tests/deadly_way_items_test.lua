@@ -44,7 +44,8 @@ check(#itemOrder == 30, "30 new items, got " .. #itemOrder)
 
 local function field(o, f, level) return o.fields[f .. ":" .. (level or 0)] end
 local EXISTING = {I01K = true, I01I = true, I01J = true, I029 = true, I2U1 = true}
-local function isItem(code) return items[code] ~= nil or EXISTING[code] end
+local scrolls = readOps("nonset_recipes_w3t.json")
+local function isItem(code) return items[code] ~= nil or EXISTING[code] or scrolls[code] ~= nil end
 
 local statRows = {}
 Stats = {addSource = function() end, define = function(code, row) statRows[code] = row end}
@@ -82,7 +83,11 @@ local later = {"I2B3", "I2B4", "I2U1"}
 for i, code in ipairs(later) do
 	check(saved[at + #itemOrder + i] == code, "tier-2 books III, IV and the Ultimate Tome after the zone items: " .. tostring(saved[at + #itemOrder + i]))
 end
-check(#saved == at + #itemOrder + #later, "nothing else appended")
+local recipes = {"I044", "I045", "I553", "I554", "I555"}
+for i, code in ipairs(recipes) do
+	check(saved[at + #itemOrder + #later + i] == code, "non-set recipes after the Ultimate Tome: " .. tostring(saved[at + #itemOrder + #later + i]))
+end
+check(#saved == at + #itemOrder + #later + #recipes, "nothing else appended")
 
 -- Drops: the zone's creeps and Grif.
 local zoneRows = {}
@@ -99,6 +104,9 @@ for _, unit in ipairs({"n5C1", "n5C4", "n5C5", "n5C6", "n5C7"}) do
 		check(isItem(e.code), unit .. ": " .. e.code .. " is not created")
 		if e.independent then
 			check(e.code == "I540" or e.code == "I541" or e.code == "I542", unit .. ": only materials roll on their own")
+		elseif scrolls[e.code] then
+			check(field(scrolls[e.code], "unam"):find("(45th level)", 1, true), unit .. ": " .. e.code .. " is a recipe of the zone")
+			cascade = cascade + e.chance
 		else
 			check(field(items[e.code], "ihtp") >= 45, unit .. ": equipment is of the zone")
 			cascade = cascade + e.chance

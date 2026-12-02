@@ -276,6 +276,30 @@ do
 		end
 	end)
 
+	AT_Test("nonset_recipes", function()
+		local cases = {
+			{result = "I03B", needs = {{"I044", 0}, {"I031"}, {"I03I", 6}, {"I01I", 2}, {"I020", 1}}},
+			{result = "I03D", needs = {{"I045", 0}, {"I034"}, {"I03I", 6}, {"I01J", 2}, {"I020", 1}}},
+			{result = "I501", needs = {{"I553", 0}, {"I043"}, {"I540", 10}, {"I01K", 4}, {"I020", 1}}},
+			{result = "I504", needs = {{"I554", 0}, {"I031"}, {"I540", 8}, {"I01V", 3}, {"I020", 1}}},
+			{result = "I506", needs = {{"I555", 0}, {"I034"}, {"I540", 8}, {"I01J", 3}, {"I020", 1}}},
+		}
+		for _, case in ipairs(cases) do
+			FV_WithHero(50, function(hero)
+				for i, need in ipairs(case.needs) do
+					give(hero, need[1], need[2])
+					if i < #case.needs then
+						AT_Check(held(hero, case.result) == nil, case.result .. " crafted before the last ingredient")
+					end
+				end
+				local found = held(hero, case.result)
+				AT_Check(found ~= nil, case.result .. " not crafted")
+				AT_Check(Items.ownerOf(found) == P, case.result .. " not bound")
+				AT_Check(held(hero, case.needs[2][1]) == nil, case.result .. " left its shop item behind")
+			end)
+		end
+	end)
+
 	AT_Test("dw_two_hand_slot", function()
 		FV_WithHero(55, function(hero)
 			local sword = give(hero, "I502")

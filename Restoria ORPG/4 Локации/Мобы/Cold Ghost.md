@@ -11,9 +11,9 @@ abilities:
   - "ACcs"
 drops:
   - "[[Frost Shard]]"
-  - "[[Glacial Spire]]"
+  - "[[Glacial Spire Recipe]]"
   - "[[Wintersong Orb]]"
-  - "[[Hoarfrost Treads]]"
+  - "[[Hoarfrost Treads Recipe]]"
 ---
 
 %% generated:start %%
@@ -38,9 +38,9 @@ drops:
 | Предмет | Шанс | Примечание |
 |---|---|---|
 | [[Frost Shard]] | 10 % | отдельно |
-| [[Glacial Spire]] | 1 % |  |
+| [[Glacial Spire Recipe]] | 1 % |  |
 | [[Wintersong Orb]] | 1 % |  |
-| [[Hoarfrost Treads]] | 1 % |  |
+| [[Hoarfrost Treads Recipe]] | 1 % |  |
 %% generated:end %%
 
 ## Заметки

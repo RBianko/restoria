@@ -325,6 +325,7 @@ The compiled list is `Craft.recipes`.
 | 19 | I03E Signet of the Frozen Heart | I03M recipe, 8 I03I Frost Shard, 2 I020 |
 | 20-22 | I03S Askara's Pendant, I03V Packleader's Grips, I03O Frostbound Cuirass | recipe I03Z / I040 / I041 + boss material (I03J 1 / I03K 2 / I03L 1) + I03I 6 / 6 / 8 + Cloth 3 / Leather 4 / Steel 5 |
 | 23-25 | I511 Bulwark Plate, I515 Mourning Sigil, I517 Ghoulfang Grips | recipe I550 / I551 / I552 + material (I543 Rotted Heartwood 1 / I542 Ectoplasm 4 / I541 Ghoul Claw 4) + I540 Grave Dust 10 / 8 / 8 + Steel 6 / Cloth 4 / Leather 5 |
+| 26-30 | non-set upgrades: I03B Glacial Spire, I03D Hoarfrost Treads (L35), I501 Ossuary Greataxe, I504 Rotwood Staff, I506 Shroudstep Boots (L45) | recipe I044 / I045 / I553 / I554 / I555 + shop item (I031 Starweave Scepter / I034 Windstrider Boots / I043 Glacierbreaker Maul / I031 / I034) + Frost Shard 6 / 6 or Grave Dust 10 / 8 / 8 + Cloth 2 / Leather 2 / Steel 4 / Treated wood 3 / Leather 3 + I020 1. Zone creeps drop the scroll instead of the finished item; L35 scrolls sold by Piligrim Dray `n016`, L45 by the Gravewatch Quartermaster `n5Q0` |
 
 ## Teleport (`teleport.lua`)
 

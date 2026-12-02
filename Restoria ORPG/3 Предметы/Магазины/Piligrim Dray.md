@@ -13,6 +13,8 @@ sells:
   - "[[Dawnlight Chalice]]"
   - "[[Gladiator's Belt]]"
   - "[[Executioner's Greataxe]]"
+  - "[[Glacial Spire Recipe]]"
+  - "[[Hoarfrost Treads Recipe]]"
 status: "in_map"
 ---
 
@@ -35,6 +37,8 @@ status: "in_map"
 | [[Dawnlight Chalice]] | 25 | 1650 |
 | [[Gladiator's Belt]] | 15 | 1890 |
 | [[Executioner's Greataxe]] | 25 | 3200 |
+| [[Glacial Spire Recipe]] | 35 | 1000 |
+| [[Hoarfrost Treads Recipe]] | 35 | 1000 |
 %% generated:end %%
 
 ## Заметки

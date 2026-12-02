@@ -32,17 +32,17 @@ do
 			{unit = "n003", items = {{"I02O", 5}, {"I01Q", 5}, {"I021", 5}, {"I026", 5}}},
 		}},
 		{zone = "Frozen Valley", creeps = {
-			{unit = "ngh2", items = {{"I03I", 10, independent = true}, {"I03B", 1}, {"I03C", 1}, {"I03D", 1}}},
-			{unit = "ndmu", items = {{"I03I", 12, independent = true}, {"I039", 1}, {"I03A", 1}, {"I03D", 0.5}}},
-			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I03R", 0.75}, {"I03U", 0.75}, {"I03B", 0.5}}},
+			{unit = "ngh2", items = {{"I03I", 10, independent = true}, {"I044", 1}, {"I03C", 1}, {"I045", 1}}},
+			{unit = "ndmu", items = {{"I03I", 12, independent = true}, {"I039", 1}, {"I03A", 1}, {"I045", 0.5}}},
+			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I03R", 0.75}, {"I03U", 0.75}, {"I044", 0.5}}},
 			{unit = "n01A", items = {{"I03I", 16, independent = true}, {"I03N", 0.75}, {"I03U", 0.75}, {"I039", 0.5}}},
 		}},
 		{zone = "The Deadly Way", creeps = {
-			{unit = "n5C1", items = {{"I540", 12, independent = true}, {"I502", 1}, {"I500", 1}, {"I506", 0.5}}},
-			{unit = "n5C4", items = {{"I540", 12, independent = true}, {"I541", 10, independent = true}, {"I516", 0.75}, {"I503", 1}, {"I506", 0.5}}},
-			{unit = "n5C5", items = {{"I540", 14, independent = true}, {"I504", 1}, {"I505", 1}, {"I501", 0.5}}},
-			{unit = "n5C6", items = {{"I540", 14, independent = true}, {"I542", 10, independent = true}, {"I513", 0.75}, {"I504", 0.5}, {"I505", 0.5}}},
-			{unit = "n5C7", items = {{"I540", 20, independent = true}, {"I540", 20, independent = true}, {"I510", 1}, {"I501", 1}, {"I500", 0.5}}},
+			{unit = "n5C1", items = {{"I540", 12, independent = true}, {"I502", 1}, {"I500", 1}, {"I555", 0.5}}},
+			{unit = "n5C4", items = {{"I540", 12, independent = true}, {"I541", 10, independent = true}, {"I516", 0.75}, {"I503", 1}, {"I555", 0.5}}},
+			{unit = "n5C5", items = {{"I540", 14, independent = true}, {"I554", 1}, {"I505", 1}, {"I553", 0.5}}},
+			{unit = "n5C6", items = {{"I540", 14, independent = true}, {"I542", 10, independent = true}, {"I513", 0.75}, {"I554", 0.5}, {"I505", 0.5}}},
+			{unit = "n5C7", items = {{"I540", 20, independent = true}, {"I540", 20, independent = true}, {"I510", 1}, {"I553", 1}, {"I500", 0.5}}},
 		}},
 	}
 

@@ -13,7 +13,7 @@ drops:
   - "[[Frost Shard]]"
   - "[[Askara's Hushwand]]"
   - "[[Packleader's Arrows]]"
-  - "[[Glacial Spire]]"
+  - "[[Glacial Spire Recipe]]"
 ---
 
 %% generated:start %%
@@ -40,7 +40,7 @@ drops:
 | [[Frost Shard]] | 14 % | отдельно |
 | [[Askara's Hushwand]] | 0.75 % |  |
 | [[Packleader's Arrows]] | 0.75 % |  |
-| [[Glacial Spire]] | 0.5 % |  |
+| [[Glacial Spire Recipe]] | 0.5 % |  |
 %% generated:end %%
 
 ## Заметки

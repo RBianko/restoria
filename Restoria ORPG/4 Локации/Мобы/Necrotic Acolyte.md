@@ -12,9 +12,9 @@ abilities:
   - "A5C1"
 drops:
   - "[[Grave Dust]]"
-  - "[[Rotwood Staff]]"
+  - "[[Rotwood Staff Recipe]]"
   - "[[Wailing Censer]]"
-  - "[[Ossuary Greataxe]]"
+  - "[[Ossuary Greataxe Recipe]]"
 ---
 
 %% generated:start %%
@@ -40,9 +40,9 @@ drops:
 | Предмет | Шанс | Примечание |
 |---|---|---|
 | [[Grave Dust]] | 14 % | отдельно |
-| [[Rotwood Staff]] | 1 % |  |
+| [[Rotwood Staff Recipe]] | 1 % |  |
 | [[Wailing Censer]] | 1 % |  |
-| [[Ossuary Greataxe]] | 0.5 % |  |
+| [[Ossuary Greataxe Recipe]] | 0.5 % |  |
 %% generated:end %%
 
 ## Заметки

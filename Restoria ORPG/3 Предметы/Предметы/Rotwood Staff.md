@@ -9,6 +9,12 @@ stats:
   - "+125 MP"
 vp: 188.0
 gold: 3200
+recipe:
+  - "[[Rotwood Staff Recipe]]"
+  - "[[Starweave Scepter]]"
+  - "[[Grave Dust]]"
+  - "[[Treated wood]]"
+  - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -22,6 +28,16 @@ Weapons
 +12 Intelligence
 +125 MP
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Rotwood Staff Recipe]] | 1 |
+| [[Starweave Scepter]] | 1 |
+| [[Grave Dust]] | 8 |
+| [[Treated wood]] | 3 |
+| [[The Reinforcement Stone]] | 1 |
 
 ### Откуда
 

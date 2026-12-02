@@ -51,6 +51,9 @@
    "[[Bulwark Plate Recipe]]",
    "[[Mourning Sigil Recipe]]",
    "[[Ghoulfang Grips Recipe]]",
+   "[[Ossuary Greataxe Recipe]]",
+   "[[Rotwood Staff Recipe]]",
+   "[[Shroudstep Boots Recipe]]",
    "[[Elixir of Hp]]",
    "[[Elixir Mp]]"
   ],
@@ -286,7 +289,9 @@
    "[[Runebound Amulet]]",
    "[[Dawnlight Chalice]]",
    "[[Gladiator's Belt]]",
-   "[[Executioner's Greataxe]]"
+   "[[Executioner's Greataxe]]",
+   "[[Glacial Spire Recipe]]",
+   "[[Hoarfrost Treads Recipe]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -1074,10 +1079,25 @@
   "type": "equipment",
   "vp": "205.0"
  },
+ "3 Предметы/Предметы/Glacial Spire Recipe.md": {
+  "gold": "1000.0",
+  "level": "35.0",
+  "rawcode": "I044",
+  "slot": "Weapons",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Glacial Spire.md": {
   "gold": "2500.0",
   "level": "35.0",
   "rawcode": "I03B",
+  "recipe": [
+   "[[Glacial Spire Recipe]]",
+   "[[Starweave Scepter]]",
+   "[[Frost Shard]]",
+   "[[Cloth]]",
+   "[[The Reinforcement Stone]]"
+  ],
   "slot": "Weapons",
   "stats": [
    "+8% Spell power",
@@ -1229,10 +1249,25 @@
   "unique": "true",
   "vp": "235.0"
  },
+ "3 Предметы/Предметы/Hoarfrost Treads Recipe.md": {
+  "gold": "1000.0",
+  "level": "35.0",
+  "rawcode": "I045",
+  "slot": "Shoes",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Hoarfrost Treads.md": {
   "gold": "2500.0",
   "level": "35.0",
   "rawcode": "I03D",
+  "recipe": [
+   "[[Hoarfrost Treads Recipe]]",
+   "[[Windstrider Boots]]",
+   "[[Frost Shard]]",
+   "[[Leather]]",
+   "[[The Reinforcement Stone]]"
+  ],
   "slot": "Shoes",
   "stats": [
    "+10 Move Speed",
@@ -1519,10 +1554,25 @@
   "type": "equipment",
   "vp": "200.0"
  },
+ "3 Предметы/Предметы/Ossuary Greataxe Recipe.md": {
+  "gold": "1600.0",
+  "level": "45.0",
+  "rawcode": "I553",
+  "slot": "Two-Handed",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Ossuary Greataxe.md": {
   "gold": "5600.0",
   "level": "45.0",
   "rawcode": "I501",
+  "recipe": [
+   "[[Ossuary Greataxe Recipe]]",
+   "[[Glacierbreaker Maul]]",
+   "[[Grave Dust]]",
+   "[[Steel]]",
+   "[[The Reinforcement Stone]]"
+  ],
   "slot": "Two-Handed",
   "stats": [
    "+60 Attack",
@@ -1775,10 +1825,25 @@
   "status": "in_map",
   "type": "material"
  },
+ "3 Предметы/Предметы/Rotwood Staff Recipe.md": {
+  "gold": "1400.0",
+  "level": "45.0",
+  "rawcode": "I554",
+  "slot": "Weapons",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Rotwood Staff.md": {
   "gold": "3200.0",
   "level": "45.0",
   "rawcode": "I504",
+  "recipe": [
+   "[[Rotwood Staff Recipe]]",
+   "[[Starweave Scepter]]",
+   "[[Grave Dust]]",
+   "[[Treated wood]]",
+   "[[The Reinforcement Stone]]"
+  ],
   "slot": "Weapons",
   "stats": [
    "+9% Spell power",
@@ -1894,10 +1959,25 @@
   "status": "in_map",
   "type": "material"
  },
+ "3 Предметы/Предметы/Shroudstep Boots Recipe.md": {
+  "gold": "1400.0",
+  "level": "45.0",
+  "rawcode": "I555",
+  "slot": "Shoes",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Shroudstep Boots.md": {
   "gold": "3200.0",
   "level": "45.0",
   "rawcode": "I506",
+  "recipe": [
+   "[[Shroudstep Boots Recipe]]",
+   "[[Windstrider Boots]]",
+   "[[Grave Dust]]",
+   "[[Leather]]",
+   "[[The Reinforcement Stone]]"
+  ],
   "slot": "Shoes",
   "stats": [
    "+10 Move Speed",
@@ -3335,7 +3415,7 @@
    "[[Grave Dust]]",
    "[[Bonecarver]]",
    "[[Gravewarden Helm]]",
-   "[[Shroudstep Boots]]"
+   "[[Shroudstep Boots Recipe]]"
   ],
   "hp": "960.0",
   "level": "45.0",
@@ -3367,9 +3447,9 @@
   "damage": "94+",
   "drops": [
    "[[Frost Shard]]",
-   "[[Glacial Spire]]",
+   "[[Glacial Spire Recipe]]",
    "[[Wintersong Orb]]",
-   "[[Hoarfrost Treads]]"
+   "[[Hoarfrost Treads Recipe]]"
   ],
   "hp": "525.0",
   "level": "35.0",
@@ -3459,7 +3539,7 @@
    "[[Frost Shard]]",
    "[[Askara's Hushwand]]",
    "[[Packleader's Arrows]]",
-   "[[Glacial Spire]]"
+   "[[Glacial Spire Recipe]]"
   ],
   "hp": "670.0",
   "level": "40.0",
@@ -3493,9 +3573,9 @@
   "damage": "137–141",
   "drops": [
    "[[Grave Dust]]",
-   "[[Rotwood Staff]]",
+   "[[Rotwood Staff Recipe]]",
    "[[Wailing Censer]]",
-   "[[Ossuary Greataxe]]"
+   "[[Ossuary Greataxe Recipe]]"
   ],
   "hp": "820.0",
   "level": "48.0",
@@ -3531,7 +3611,7 @@
   "drops": [
    "[[Grave Dust]]",
    "[[Bulwark Tower Shield]]",
-   "[[Ossuary Greataxe]]",
+   "[[Ossuary Greataxe Recipe]]",
    "[[Gravewarden Helm]]"
   ],
   "hp": "1980.0",
@@ -3550,7 +3630,7 @@
    "[[Ghoul Claw]]",
    "[[Ghoulhide Jerkin]]",
    "[[Deadeye Longbow]]",
-   "[[Shroudstep Boots]]"
+   "[[Shroudstep Boots Recipe]]"
   ],
   "hp": "940.0",
   "level": "47.0",
@@ -3638,7 +3718,7 @@
    "[[Frost Shard]]",
    "[[Rimeguard Helm]]",
    "[[Frostfang Cleaver]]",
-   "[[Hoarfrost Treads]]"
+   "[[Hoarfrost Treads Recipe]]"
   ],
   "hp": "800.0",
   "level": "37.0",
@@ -3655,7 +3735,7 @@
    "[[Grave Dust]]",
    "[[Ectoplasm]]",
    "[[Mourning Cowl]]",
-   "[[Rotwood Staff]]",
+   "[[Rotwood Staff Recipe]]",
    "[[Wailing Censer]]"
   ],
   "hp": "850.0",

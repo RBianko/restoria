@@ -9,6 +9,9 @@ sells:
   - "[[Bulwark Plate Recipe]]"
   - "[[Mourning Sigil Recipe]]"
   - "[[Ghoulfang Grips Recipe]]"
+  - "[[Ossuary Greataxe Recipe]]"
+  - "[[Rotwood Staff Recipe]]"
+  - "[[Shroudstep Boots Recipe]]"
   - "[[Elixir of Hp]]"
   - "[[Elixir Mp]]"
 status: "in_map"
@@ -29,6 +32,9 @@ status: "in_map"
 | [[Bulwark Plate Recipe]] | 50 | 2200 |
 | [[Mourning Sigil Recipe]] | 50 | 2200 |
 | [[Ghoulfang Grips Recipe]] | 50 | 2200 |
+| [[Ossuary Greataxe Recipe]] | 45 | 1600 |
+| [[Rotwood Staff Recipe]] | 45 | 1400 |
+| [[Shroudstep Boots Recipe]] | 45 | 1400 |
 | [[Elixir of Hp]] |  | 15 |
 | [[Elixir Mp]] |  | 25 |
 %% generated:end %%

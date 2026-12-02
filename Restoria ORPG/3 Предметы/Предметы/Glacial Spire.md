@@ -9,6 +9,12 @@ stats:
   - "+75 MP"
 vp: 150.0
 gold: 2500
+recipe:
+  - "[[Glacial Spire Recipe]]"
+  - "[[Starweave Scepter]]"
+  - "[[Frost Shard]]"
+  - "[[Cloth]]"
+  - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -22,6 +28,16 @@ Weapons
 +10 Intelligence
 +75 MP
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Glacial Spire Recipe]] | 1 |
+| [[Starweave Scepter]] | 1 |
+| [[Frost Shard]] | 6 |
+| [[Cloth]] | 2 |
+| [[The Reinforcement Stone]] | 1 |
 
 ### Откуда
 

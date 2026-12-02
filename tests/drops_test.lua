@@ -41,9 +41,9 @@ for _, unit in ipairs({"ngh2", "ndmu", "n019", "n01A"}) do
 	local first = row(unit).entries[1]
 	check(row(unit).zone == "Frozen Valley" and first.code == "I03I" and first.independent, unit .. " rolls Frost Shard on its own")
 end
-check(codes(row("ngh2").entries) == "I03I,I03B,I03C,I03D", "Cold Ghost drops")
-check(codes(row("ndmu").entries) == "I03I,I039,I03A,I03D" and row("ndmu").entries[4].chance == 0.5, "Fallen Guardian drops")
-check(codes(row("n019").entries) == "I03I,I03R,I03U,I03B" and row("n019").entries[2].chance == 0.75, "Frost Wraith drops")
+check(codes(row("ngh2").entries) == "I03I,I044,I03C,I045", "Cold Ghost drops scrolls of the crafted items")
+check(codes(row("ndmu").entries) == "I03I,I039,I03A,I045" and row("ndmu").entries[4].chance == 0.5, "Fallen Guardian drops")
+check(codes(row("n019").entries) == "I03I,I03R,I03U,I044" and row("n019").entries[2].chance == 0.75, "Frost Wraith drops")
 check(codes(row("n01A").entries) == "I03I,I03N,I03U,I039", "Frostbound Guardian drops")
 for _, r in ipairs(Drops.creeps) do
 	check(r.pick == "one", r.unit .. " creep rows drop at most one item")

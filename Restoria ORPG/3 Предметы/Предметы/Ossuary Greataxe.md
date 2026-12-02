@@ -9,6 +9,12 @@ stats:
   - "+8% attack speed"
 vp: 340.0
 gold: 5600
+recipe:
+  - "[[Ossuary Greataxe Recipe]]"
+  - "[[Glacierbreaker Maul]]"
+  - "[[Grave Dust]]"
+  - "[[Steel]]"
+  - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -22,6 +28,16 @@ Two-Handed
 +20 Strength
 +8% attack speed
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Ossuary Greataxe Recipe]] | 1 |
+| [[Glacierbreaker Maul]] | 1 |
+| [[Grave Dust]] | 10 |
+| [[Steel]] | 4 |
+| [[The Reinforcement Stone]] | 1 |
 
 ### Откуда
 

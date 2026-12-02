@@ -13,7 +13,7 @@ drops:
   - "[[Ghoul Claw]]"
   - "[[Ghoulhide Jerkin]]"
   - "[[Deadeye Longbow]]"
-  - "[[Shroudstep Boots]]"
+  - "[[Shroudstep Boots Recipe]]"
 ---
 
 %% generated:start %%
@@ -41,7 +41,7 @@ drops:
 | [[Ghoul Claw]] | 10 % | отдельно |
 | [[Ghoulhide Jerkin]] | 0.75 % |  |
 | [[Deadeye Longbow]] | 1 % |  |
-| [[Shroudstep Boots]] | 0.5 % |  |
+| [[Shroudstep Boots Recipe]] | 0.5 % |  |
 %% generated:end %%
 
 ## Заметки

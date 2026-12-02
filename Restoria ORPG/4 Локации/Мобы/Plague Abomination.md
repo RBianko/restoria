@@ -11,7 +11,7 @@ cooldown: 1.6
 drops:
   - "[[Grave Dust]]"
   - "[[Bulwark Tower Shield]]"
-  - "[[Ossuary Greataxe]]"
+  - "[[Ossuary Greataxe Recipe]]"
   - "[[Gravewarden Helm]]"
 ---
 
@@ -39,7 +39,7 @@ drops:
 | [[Grave Dust]] | 20 % | отдельно |
 | [[Grave Dust]] | 20 % | отдельно |
 | [[Bulwark Tower Shield]] | 1 % |  |
-| [[Ossuary Greataxe]] | 1 % |  |
+| [[Ossuary Greataxe Recipe]] | 1 % |  |
 | [[Gravewarden Helm]] | 0.5 % |  |
 %% generated:end %%
 
