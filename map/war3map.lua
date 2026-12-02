@@ -20266,6 +20266,8 @@ do
 	end
 end
 QuestKit.giver{id = "frozen_valley", type = "nwzd", x = -18466.5, y = -8899.8}
+QuestKit.giver{id = "fv_spirits", type = "npn5", x = -17597.1, y = -8841.0, rename = "Spirit Warden"}
+QuestKit.giver{id = "fv_watch", type = "Efur", x = -18009.2, y = -8544.3, rename = "Watch Keeper"}
 
 QuestKit.define{
 	id = "askara",
@@ -20278,6 +20280,8 @@ QuestKit.define{
 	creep = "|cFF5A788CAskara|r",
 	kill = {"ndqp"},
 	count = 1,
+	pass = {quest = "fv_road"},
+	acceptAbove = true,
 	level = 45,
 	gold = 1300,
 	exp = 6500,
@@ -20296,6 +20300,8 @@ QuestKit.define{
 	creep = "|cFF705098Cronk|r",
 	kill = {"nsw3"},
 	count = 1,
+	pass = Chain.pass("askara"),
+	acceptAbove = true,
 	level = 45,
 	gold = 1500,
 	exp = 7500,
@@ -20314,6 +20320,8 @@ QuestKit.define{
 	creep = "|cFF982803Balar|r",
 	kill = {"nfov"},
 	count = 1,
+	pass = Chain.pass("cronk"),
+	acceptAbove = true,
 	level = 45,
 	gold = 1800,
 	exp = 9000,
@@ -20324,7 +20332,7 @@ QuestKit.define{
 QuestKit.define{
 	id = "fv_ghosts",
 	plan = 18,
-	giver = "frozen_valley",
+	giver = "fv_spirits",
 	name = "Restless Spirits",
 	tag = "|cFF999999Repeatable|r",
 	objective = "Kill |cffffcc00Cold Ghosts|r and |cffffcc00Frost Wraiths|r",
@@ -20334,17 +20342,19 @@ QuestKit.define{
 	count = 8,
 	perPlayer = true,
 	repeatable = true,
+	zone = "frozen_valley",
+	minLevel = 35,
 	level = 45,
 	gold = 900,
 	exp = 4000,
-	startText = "|cffffcc00Dark Wizard|r: The ghosts of the Frozen Valley never rest. Cold Ghosts and Frost Wraiths drift through the hills and freeze anyone who strays from the road. Thin their numbers and bring me their |cffffcc00Ectoplasm|r.",
-	endText = "|cffffcc00Dark Wizard|r: Fine work. The road is safer for a while, but the spirits always return. Come back when you are ready to hunt again.",
+	startText = "|cffffcc00Spirit Warden|r: The ghosts of the Frozen Valley never rest. Cold Ghosts and Frost Wraiths drift through the hills and freeze anyone who strays from the road. Thin their numbers and bring me their |cffffcc00Ectoplasm|r.",
+	endText = "|cffffcc00Spirit Warden|r: Fine work. The road is safer for a while, but the spirits always return. Come back when you are ready to hunt again.",
 }
 
 QuestKit.define{
 	id = "fv_guardians",
 	plan = 19,
-	giver = "frozen_valley",
+	giver = "fv_watch",
 	name = "Fallen Watch",
 	tag = "|cFF999999Repeatable|r",
 	objective = "Kill |cffffcc00Fallen Guardians|r and |cffffcc00Frostbound Guardians|r",
@@ -20354,11 +20364,13 @@ QuestKit.define{
 	count = 6,
 	perPlayer = true,
 	repeatable = true,
+	zone = "frozen_valley",
+	minLevel = 37,
 	level = 45,
 	gold = 1000,
 	exp = 4500,
-	startText = "|cffffcc00Dark Wizard|r: Once these guardians watched over the valley. Now the frost holds them, and they strike down every traveller. Free them from their watch and bring me their |cffffcc00Frozen Shards|r.",
-	endText = "|cffffcc00Dark Wizard|r: The watch grows thinner. Thank you, heroes. The frost will raise new guardians soon, so come back again.",
+	startText = "|cffffcc00Watch Keeper|r: Once these guardians watched over the valley. Now the frost holds them, and they strike down every traveller. Free them from their watch and bring me their |cffffcc00Frozen Shards|r.",
+	endText = "|cffffcc00Watch Keeper|r: The watch grows thinner. Thank you, heroes. The frost will raise new guardians soon, so come back again.",
 }
 -- The legacy Q7 / Q9 marks sit on the King until Battle Plans is turned in.
 QuestKit.giver{id = "king_alred", type = "h02A", x = -205.3, y = 5087.4, hideMark = function()

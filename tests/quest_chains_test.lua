@@ -342,4 +342,24 @@ rowOf("fv_road").onAccept(rowOf("fv_road"))
 Chain.open = realOpen
 check(opens[1] == "bandit_camps" and opens[2] == "frozen_valley", "the opening quests open their zones")
 
+local FROZEN = {
+	{id = "askara", giver = "frozen_valley", from = 25, to = 45, pass = "fv_road"},
+	{id = "cronk", giver = "frozen_valley", from = 25, to = 45, pass = "askara", trophy = "I582"},
+	{id = "balar", giver = "frozen_valley", from = 25, to = 45, pass = "cronk", trophy = "I583"},
+	{id = "fv_ghosts", giver = "fv_spirits", from = 35, to = 45, zone = "frozen_valley"},
+	{id = "fv_guardians", giver = "fv_watch", from = 37, to = 45, zone = "frozen_valley"},
+}
+for _, spec in ipairs(FROZEN) do
+	local q = rowOf(spec.id)
+	window(spec.id, spec.from, spec.to)
+	check(q.giverDef.id == spec.giver, spec.id .. ": given by " .. spec.giver)
+	check(q.zone == spec.zone, spec.id .. ": zone")
+	if spec.pass then
+		check(q.pass.quest == spec.pass and q.pass.trophy == spec.trophy and q.acceptAbove, spec.id .. ": chain pass")
+	else
+		check(q.pass == nil and q.repeatable, spec.id .. ": a repeatable needs no pass")
+	end
+	plainLines(q)
+end
+
 print("quest chains: gates, buttons, passes, trophies, windows")
