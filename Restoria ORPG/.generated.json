@@ -1,0 +1,3733 @@
+{
+ "3 Предметы/Магазины/Dormat Spellbooks Vendor.md": {
+  "location": "[[Middlestone]]",
+  "rawcode": "n018",
+  "sells": [
+   "[[Level 2 Spellbook]]",
+   "[[Level 3 Spellbook]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Elaya the Huntress.md": {
+  "rawcode": "n00T",
+  "sells": [
+   "[[Huntress Arrows]]",
+   "[[Elixir of Hp]]",
+   "[[Elixir Mp]]",
+   "[[Huntress Battle Bow Recipe]]",
+   "[[Enhanced Huntress Arrows Recipe]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Frozen Valley Spellbooks Vendor.md": {
+  "location": "[[Город Frozen Valley]]",
+  "rawcode": "n01B",
+  "sells": [
+   "[[Level 2 Spellbook]]",
+   "[[Level 3 Spellbook]]",
+   "[[Level 4 Spellbook]]",
+   "[[Level 5 Spellbook]]",
+   "[[Frostweave Hood]]",
+   "[[Glacier Mantle]]",
+   "[[Rimehide Gauntlets]]",
+   "[[Signet of the Frozen Heart Recipe]]",
+   "[[Askara's Pendant Recipe]]",
+   "[[Packleader's Grips Recipe]]",
+   "[[Frostbound Cuirass Recipe]]",
+   "[[Glacierbreaker Maul]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Gravewatch Quartermaster.md": {
+  "location": "[[Gravewatch]]",
+  "rawcode": "n5Q0",
+  "sells": [
+   "[[Mourner's Shroud]]",
+   "[[Gravewatch Signet]]",
+   "[[Ashen Gauntlets]]",
+   "[[Bulwark Plate Recipe]]",
+   "[[Mourning Sigil Recipe]]",
+   "[[Ghoulfang Grips Recipe]]",
+   "[[Elixir of Hp]]",
+   "[[Elixir Mp]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Gravewatch Spellbooks Vendor.md": {
+  "location": "[[Gravewatch]]",
+  "rawcode": "n5B0",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Leatherman Corlian.md": {
+  "location": "[[Middlestone]]",
+  "rawcode": "n00S",
+  "sells": [
+   "[[Animal skin]]",
+   "[[Torn Cloth]]",
+   "[[Leather]]",
+   "[[Leather Recipe]]",
+   "[[Outlaw Boots Recipe]]",
+   "[[Leather cape]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Local Merchant Boris.md": {
+  "location": "[[The Great Forest]]",
+  "rawcode": "n00B",
+  "sells": [
+   "[[Elixir of Hp]]",
+   "[[Elixir Mp]]",
+   "[[Simple axe]]",
+   "[[Rookie gloves]]",
+   "[[Broken boots]]",
+   "[[Wooden Shield]]",
+   "[[Poor Man's Hood]]",
+   "[[Iron sword]]",
+   "[[Magic Branch]]",
+   "[[Robber's boots]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Lumberjack Vissarion.md": {
+  "location": "[[Middlestone]]",
+  "rawcode": "n00U",
+  "sells": [
+   "[[Wood]]",
+   "[[Treated wood]]",
+   "[[Treated wood Recipe]]",
+   "[[Warlord's Shield Recipe]]",
+   "[[Wooden Shield]]",
+   "[[Wooden bow]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Damned.md": {
+  "rawcode": "h2ME",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Defenders.md": {
+  "location": "[[Middlestone]]",
+  "rawcode": "h2M4",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Fallen.md": {
+  "rawcode": "h2M5",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Heralds.md": {
+  "location": "[[Город Frozen Valley]]",
+  "rawcode": "h2MC",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Keepers.md": {
+  "rawcode": "h2MB",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Overlords.md": {
+  "rawcode": "h2M7",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Paladins.md": {
+  "location": "[[Middlestone]]",
+  "rawcode": "h2M6",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Prophets.md": {
+  "rawcode": "h2M3",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Riders.md": {
+  "rawcode": "h2M1",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Seers.md": {
+  "rawcode": "h2M9",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Snipers.md": {
+  "location": "[[Город Frozen Valley]]",
+  "rawcode": "h2MD",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Sorcery.md": {
+  "rawcode": "h2M2",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Warcrafters.md": {
+  "rawcode": "h2M8",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Mentor of the Wrath.md": {
+  "rawcode": "h2MA",
+  "sells": [
+   "[[Tier-2 Spellbook I]]",
+   "[[Tier-2 Spellbook II]]",
+   "[[Tier-2 Spellbook III]]",
+   "[[Tier-2 Spellbook IV]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Piligrim Dray.md": {
+  "location": "[[Bandit Camps]]",
+  "rawcode": "n016",
+  "sells": [
+   "[[Torn Cloth]]",
+   "[[Cloth]]",
+   "[[Sage's Girdles Recipe]]",
+   "[[Sage's Mantle Recipe]]",
+   "[[Windstrider Boots]]",
+   "[[Starweave Scepter]]",
+   "[[Runebound Amulet]]",
+   "[[Dawnlight Chalice]]",
+   "[[Gladiator's Belt]]",
+   "[[Executioner's Greataxe]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Smith Tormir.md": {
+  "location": "[[Middlestone]]",
+  "rawcode": "n00Q",
+  "sells": [
+   "[[Iron ore]]",
+   "[[Sharpening Stone]]",
+   "[[Steel]]",
+   "[[Steel Recipe]]",
+   "[[Warlord's Helmet Recipe]]",
+   "[[Warrior helmet]]",
+   "[[Iron sword]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/Tailor Lais.md": {
+  "location": "[[Middlestone]]",
+  "rawcode": "n00R",
+  "sells": [
+   "[[Torn Cloth]]",
+   "[[Thread]]",
+   "[[Cloth]]",
+   "[[Cloth Recipe]]",
+   "[[Gloves of Clarity Recipe]]",
+   "[[Poor Man's Hood]]",
+   "[[Apprentice Shirt]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Магазины/The Pedestal of Knowledge.md": {
+  "location": "[[Middlestone]]",
+  "rawcode": "n00M",
+  "sells": [
+   "[[Book Of Profession Berserk]]",
+   "[[Book Of Profession Combat Druid]]",
+   "[[Book Of Profession Enchantress]]",
+   "[[Book Of Profession Bard]]",
+   "[[Book Of Profession Druid]]",
+   "[[Book Of Profession Archer]]",
+   "[[Book Of Profession Mage]]",
+   "[[Book Of Profession Warlock]]",
+   "[[Book Of Profession Knight]]",
+   "[[Book Of Profession Shaman]]"
+  ],
+  "status": "in_map",
+  "type": "shop"
+ },
+ "3 Предметы/Предметы/A shard of ice.md": {
+  "rawcode": "I00Q",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/Amulet of Noaru.md": {
+  "level": "20.0",
+  "rawcode": "I013",
+  "slot": "Neck",
+  "stats": [
+   "+150 HP",
+   "+200 MP",
+   "+5 Stats"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "175.0"
+ },
+ "3 Предметы/Предметы/Animal skin.md": {
+  "gold": "60.0",
+  "rawcode": "I01F",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Apprentice Shirt.md": {
+  "gold": "820.0",
+  "level": "10.0",
+  "rawcode": "I00B",
+  "slot": "Breast",
+  "stats": [
+   "+5 Intelligence",
+   "+50 MP",
+   "+10% Heal power"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "140.0"
+ },
+ "3 Предметы/Предметы/Ashen Gauntlets.md": {
+  "gold": "4500.0",
+  "level": "50.0",
+  "rawcode": "I532",
+  "slot": "Gloves",
+  "stats": [
+   "+18 Strength",
+   "+12% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "192.0"
+ },
+ "3 Предметы/Предметы/Askara's Hushwand.md": {
+  "gold": "3000.0",
+  "level": "40.0",
+  "rawcode": "I03R",
+  "set": "[[Askara's Set]]",
+  "slot": "Weapons",
+  "stats": [
+   "+10% Spell power",
+   "+10 Intelligence",
+   "+2 MP/s"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "170.0"
+ },
+ "3 Предметы/Предметы/Askara's Pendant Recipe.md": {
+  "gold": "1800.0",
+  "level": "40.0",
+  "rawcode": "I03Z",
+  "slot": "Neck",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Askara's Pendant.md": {
+  "gold": "3000.0",
+  "level": "40.0",
+  "rawcode": "I03S",
+  "recipe": [
+   "[[Askara's Pendant Recipe]]",
+   "[[Askara's Silent Veil]]",
+   "[[Frost Shard]]",
+   "[[Cloth]]"
+  ],
+  "set": "[[Askara's Set]]",
+  "slot": "Neck",
+  "stats": [
+   "+6% Spell power",
+   "+10 Intelligence",
+   "+100 MP",
+   "+2 MP/s"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "170.0"
+ },
+ "3 Предметы/Предметы/Askara's Shroud.md": {
+  "gold": "3000.0",
+  "level": "40.0",
+  "rawcode": "I03Q",
+  "set": "[[Askara's Set]]",
+  "slot": "Breast",
+  "stats": [
+   "+12 Intelligence",
+   "+200 MP",
+   "+150 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "173.0"
+ },
+ "3 Предметы/Предметы/Askara's Silent Veil.md": {
+  "rawcode": "I03J",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Balar's Frozen Heart.md": {
+  "rawcode": "I03L",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Bandit Gloves Recipe.md": {
+  "gold": "475.0",
+  "level": "15.0",
+  "rawcode": "I02Q",
+  "slot": "Gloves",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Bandit Helmet Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I02W",
+  "slot": "Head",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Bandit's Axe Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I02X",
+  "slot": "Weapons",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Bandit's Gloves.md": {
+  "gold": "350.0",
+  "level": "15.0",
+  "rawcode": "I026",
+  "recipe": [
+   "[[Bandit Gloves Recipe]]",
+   "[[Leather]]",
+   "[[Thread]]",
+   "[[The Reinforcement Stone]]",
+   "[[Rookie gloves]]"
+  ],
+  "set": "[[Bandit Set]]",
+  "slot": "Gloves",
+  "stats": [
+   "+5 Agility",
+   "+5% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "70.0"
+ },
+ "3 Предметы/Предметы/Bandit's Helmet.md": {
+  "level": "20.0",
+  "rawcode": "I027",
+  "recipe": [
+   "[[Bandit Helmet Recipe]]",
+   "[[Leather]]",
+   "[[Cloth]]",
+   "[[The Reinforcement Stone]]",
+   "[[Warrior helmet]]",
+   "[[Steel]]"
+  ],
+  "set": "[[Bandit Set]]",
+  "slot": "Head",
+  "stats": [
+   "+8 Strength",
+   "+3 Agility",
+   "+150 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "89.0"
+ },
+ "3 Предметы/Предметы/Bandit's axe.md": {
+  "gold": "625.0",
+  "level": "20.0",
+  "rawcode": "I028",
+  "recipe": [
+   "[[Bandit's Axe Recipe]]",
+   "[[Sharpening Stone]]",
+   "[[Treated wood]]",
+   "[[The Reinforcement Stone]]",
+   "[[Simple axe]]",
+   "[[Steel]]"
+  ],
+  "set": "[[Bandit Set]]",
+  "slot": "Weapons",
+  "stats": [
+   "+20 Attack",
+   "+8 Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "92.0"
+ },
+ "3 Предметы/Предметы/Black Sap Vial.md": {
+  "rawcode": "I544",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/Bladestorm Edge.md": {
+  "gold": "1750.0",
+  "level": "25.0",
+  "rawcode": "I030",
+  "slot": "Weapons",
+  "stats": [
+   "+20 Attack",
+   "+5 Agility",
+   "+3% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "110.0"
+ },
+ "3 Предметы/Предметы/Bonecarver.md": {
+  "gold": "3200.0",
+  "level": "45.0",
+  "rawcode": "I502",
+  "slot": "Weapons",
+  "stats": [
+   "+35 Attack",
+   "+10 Strength",
+   "+4% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "185.0"
+ },
+ "3 Предметы/Предметы/Book Of Profession Archer.md": {
+  "level": "10.0",
+  "rawcode": "I00U",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Book Of Profession Bard.md": {
+  "level": "10.0",
+  "rawcode": "I00W",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Book Of Profession Berserk.md": {
+  "level": "10.0",
+  "rawcode": "I001",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Book Of Profession Combat Druid.md": {
+  "level": "10.0",
+  "rawcode": "I00X",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Book Of Profession Cursed.md": {
+  "level": "10.0",
+  "rawcode": "I00Y",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Book Of Profession Druid.md": {
+  "level": "10.0",
+  "rawcode": "I00S",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Book Of Profession Enchantress.md": {
+  "level": "10.0",
+  "rawcode": "I00Z",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Book Of Profession Knight.md": {
+  "level": "10.0",
+  "rawcode": "I004",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Book Of Profession Mage.md": {
+  "level": "10.0",
+  "rawcode": "I00V",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Book Of Profession Shaman.md": {
+  "level": "10.0",
+  "rawcode": "I002",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Book Of Profession Warlock.md": {
+  "level": "10.0",
+  "rawcode": "I003",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Broken boots.md": {
+  "gold": "250.0",
+  "level": "5.0",
+  "rawcode": "I008",
+  "slot": "Shoes",
+  "stats": [
+   "+3 armor",
+   "+5 Agility"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "65.0"
+ },
+ "3 Предметы/Предметы/Bulwark Girdle.md": {
+  "gold": "3500.0",
+  "level": "50.0",
+  "rawcode": "I512",
+  "set": "[[Gravewatch Bulwark Set]]",
+  "slot": "Belt",
+  "stats": [
+   "+15 Strength",
+   "+350 HP",
+   "+3 Armor"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "210.0"
+ },
+ "3 Предметы/Предметы/Bulwark Plate Recipe.md": {
+  "gold": "2200.0",
+  "level": "50.0",
+  "rawcode": "I550",
+  "slot": "Breast",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Bulwark Plate.md": {
+  "gold": "3500.0",
+  "level": "50.0",
+  "rawcode": "I511",
+  "recipe": [
+   "[[Bulwark Plate Recipe]]",
+   "[[Rotted Heartwood]]",
+   "[[Grave Dust]]",
+   "[[Steel]]"
+  ],
+  "set": "[[Gravewatch Bulwark Set]]",
+  "slot": "Breast",
+  "stats": [
+   "+6 Armor",
+   "+300 HP",
+   "+5 HP/s"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "205.0"
+ },
+ "3 Предметы/Предметы/Bulwark Tower Shield.md": {
+  "gold": "3500.0",
+  "level": "50.0",
+  "rawcode": "I510",
+  "set": "[[Gravewatch Bulwark Set]]",
+  "slot": "Left Hand",
+  "stats": [
+   "+7 Armor",
+   "+250 HP",
+   "+7 Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "208.0"
+ },
+ "3 Предметы/Предметы/Catcher's Ring.md": {
+  "level": "5.0",
+  "rawcode": "I00D",
+  "slot": "Ring",
+  "stats": [
+   "+5 Agility"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "20.0"
+ },
+ "3 Предметы/Предметы/Cloak of Noaru.md": {
+  "gold": "200.0",
+  "level": "20.0",
+  "rawcode": "I007",
+  "slot": "Head",
+  "stats": [
+   "+8 Stats"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "80.0"
+ },
+ "3 Предметы/Предметы/Cloak of the Sage.md": {
+  "gold": "820.0",
+  "level": "20.0",
+  "rawcode": "I02M",
+  "recipe": [
+   "[[Sage's Mantle Recipe]]",
+   "[[Thread]]",
+   "[[Cloth]]",
+   "[[The Reinforcement Stone]]",
+   "[[Apprentice Shirt]]"
+  ],
+  "set": "[[Sage Set]]",
+  "slot": "Breast",
+  "stats": [
+   "+100 HP",
+   "+100 MP",
+   "+2% Spell power"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "90.0"
+ },
+ "3 Предметы/Предметы/Cloth Recipe.md": {
+  "rawcode": "I01Z",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Cloth.md": {
+  "gold": "300.0",
+  "rawcode": "I01I",
+  "recipe": [
+   "[[Torn Cloth]]",
+   "[[Cloth Recipe]]",
+   "[[Thread]]"
+  ],
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Collar of the Hound.md": {
+  "effects": [
+   "[Call of the Pack] Summons 2 frost wolves for 30 sec."
+  ],
+  "gold": "4000.0",
+  "level": "41.0",
+  "rawcode": "I03X",
+  "slot": "Neck",
+  "stats": [
+   "+15 Agility",
+   "+250 HP",
+   "+4 Armor"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "unique": "true",
+  "vp": "195.0"
+ },
+ "3 Предметы/Предметы/Cronk's Fang.md": {
+  "rawcode": "I03K",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Dark Blood.md": {
+  "rawcode": "I010",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/Dawnlight Chalice.md": {
+  "gold": "1650.0",
+  "level": "25.0",
+  "rawcode": "I032",
+  "slot": "Neck",
+  "stats": [
+   "+8 Intelligence",
+   "+75 MP",
+   "+1 MP/s",
+   "+100 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "107.0"
+ },
+ "3 Предметы/Предметы/Deadeye Longbow.md": {
+  "gold": "3200.0",
+  "level": "45.0",
+  "rawcode": "I503",
+  "slot": "Left Hand",
+  "stats": [
+   "+30 Attack",
+   "+12 Agility",
+   "+5% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "188.0"
+ },
+ "3 Предметы/Предметы/Earth Shard.md": {
+  "rawcode": "I00P",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/Ectoplasm.md": {
+  "rawcode": "I542",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Elixir Mp.md": {
+  "gold": "25.0",
+  "rawcode": "I018",
+  "status": "in_map",
+  "type": "potion"
+ },
+ "3 Предметы/Предметы/Elixir of Hp.md": {
+  "gold": "15.0",
+  "rawcode": "I017",
+  "status": "in_map",
+  "type": "potion"
+ },
+ "3 Предметы/Предметы/Enhanced Huntress Arrows Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I01S",
+  "slot": "Right hand",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Executioner's Greataxe.md": {
+  "gold": "3200.0",
+  "level": "25.0",
+  "rawcode": "I042",
+  "slot": "Two-Handed",
+  "stats": [
+   "+40 Attack",
+   "+12 Strength",
+   "+3% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "198.0"
+ },
+ "3 Предметы/Предметы/Fire Shard.md": {
+  "rawcode": "I00O",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/Forest Hunter's Axe.md": {
+  "gold": "625.0",
+  "level": "10.0",
+  "rawcode": "I02C",
+  "slot": "Weapons",
+  "stats": [
+   "+5 Strength",
+   "+5 Agility",
+   "+10 running speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "140.0"
+ },
+ "3 Предметы/Предметы/Frost Shard.md": {
+  "rawcode": "I03I",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Frostbound Aegis.md": {
+  "gold": "3000.0",
+  "level": "40.0",
+  "rawcode": "I03N",
+  "set": "[[Frostbound Set]]",
+  "slot": "Left Hand",
+  "stats": [
+   "+6 Armor",
+   "+200 HP",
+   "+5 Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "170.0"
+ },
+ "3 Предметы/Предметы/Frostbound Cuirass Recipe.md": {
+  "gold": "1800.0",
+  "level": "40.0",
+  "rawcode": "I041",
+  "slot": "Breast",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Frostbound Cuirass.md": {
+  "gold": "3000.0",
+  "level": "40.0",
+  "rawcode": "I03O",
+  "recipe": [
+   "[[Frostbound Cuirass Recipe]]",
+   "[[Balar's Frozen Heart]]",
+   "[[Frost Shard]]",
+   "[[Steel]]"
+  ],
+  "set": "[[Frostbound Set]]",
+  "slot": "Breast",
+  "stats": [
+   "+5 Armor",
+   "+250 HP",
+   "+4 HP/s"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "170.0"
+ },
+ "3 Предметы/Предметы/Frostbound Girdle.md": {
+  "gold": "3000.0",
+  "level": "40.0",
+  "rawcode": "I03P",
+  "set": "[[Frostbound Set]]",
+  "slot": "Belt",
+  "stats": [
+   "+12 Strength",
+   "+300 HP",
+   "+2 Armor"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "168.0"
+ },
+ "3 Предметы/Предметы/Frostfang Cleaver.md": {
+  "gold": "2500.0",
+  "level": "35.0",
+  "rawcode": "I03A",
+  "slot": "Weapons",
+  "stats": [
+   "+30 Attack",
+   "+8 Strength",
+   "+3% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "152.0"
+ },
+ "3 Предметы/Предметы/Frostrage, Axe of Balar.md": {
+  "effects": [
+   "[Frostbite] Attacks slow the target's movement and attack speed."
+  ],
+  "gold": "4000.0",
+  "level": "45.0",
+  "rawcode": "I03Y",
+  "slot": "Weapons",
+  "stats": [
+   "+40 Attack",
+   "+15 Strength",
+   "+5% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "unique": "true",
+  "vp": "230.0"
+ },
+ "3 Предметы/Предметы/Frostweave Hood.md": {
+  "gold": "3000.0",
+  "level": "35.0",
+  "rawcode": "I03F",
+  "slot": "Head",
+  "stats": [
+   "+10 Intelligence",
+   "+250 MP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "140.0"
+ },
+ "3 Предметы/Предметы/Ghoul Claw.md": {
+  "rawcode": "I541",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Ghoulfang Grips Recipe.md": {
+  "gold": "2200.0",
+  "level": "50.0",
+  "rawcode": "I552",
+  "slot": "Gloves",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Ghoulfang Grips.md": {
+  "gold": "3500.0",
+  "level": "50.0",
+  "rawcode": "I517",
+  "recipe": [
+   "[[Ghoulfang Grips Recipe]]",
+   "[[Ghoul Claw]]",
+   "[[Grave Dust]]",
+   "[[Leather]]"
+  ],
+  "set": "[[Ghoulhide Set]]",
+  "slot": "Gloves",
+  "stats": [
+   "+12 Agility",
+   "+9% attack speed",
+   "+20 Attack"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "198.0"
+ },
+ "3 Предметы/Предметы/Ghoulhide Boots.md": {
+  "gold": "3500.0",
+  "level": "50.0",
+  "rawcode": "I518",
+  "set": "[[Ghoulhide Set]]",
+  "slot": "Shoes",
+  "stats": [
+   "+10 Move Speed",
+   "+15 Agility",
+   "+150 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "205.0"
+ },
+ "3 Предметы/Предметы/Ghoulhide Jerkin.md": {
+  "gold": "3500.0",
+  "level": "50.0",
+  "rawcode": "I516",
+  "set": "[[Ghoulhide Set]]",
+  "slot": "Breast",
+  "stats": [
+   "+15 Agility",
+   "+250 HP",
+   "+7% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "205.0"
+ },
+ "3 Предметы/Предметы/Glacial Spire.md": {
+  "gold": "2500.0",
+  "level": "35.0",
+  "rawcode": "I03B",
+  "slot": "Weapons",
+  "stats": [
+   "+8% Spell power",
+   "+10 Intelligence",
+   "+75 MP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "150.0"
+ },
+ "3 Предметы/Предметы/Glacier Mantle.md": {
+  "gold": "3000.0",
+  "level": "35.0",
+  "rawcode": "I03G",
+  "slot": "Spine",
+  "stats": [
+   "+12 Strength",
+   "+300 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "138.0"
+ },
+ "3 Предметы/Предметы/Glacierbreaker Maul.md": {
+  "gold": "5400.0",
+  "level": "35.0",
+  "rawcode": "I043",
+  "slot": "Two-Handed",
+  "stats": [
+   "+55 Attack",
+   "+15 Strength",
+   "+5% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "275.0"
+ },
+ "3 Предметы/Предметы/Gladiator's Belt.md": {
+  "gold": "1890.0",
+  "level": "15.0",
+  "rawcode": "I014",
+  "slot": "Belt",
+  "stats": [
+   "+300 HP",
+   "+35 damage"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "195.0"
+ },
+ "3 Предметы/Предметы/Gloves of Clarity Recipe.md": {
+  "gold": "350.0",
+  "rawcode": "I01N",
+  "slot": "Gloves",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Gloves of Clarity.md": {
+  "gold": "350.0",
+  "level": "10.0",
+  "rawcode": "I01O",
+  "recipe": [
+   "[[Elixir Mp]]",
+   "[[Cloth]]",
+   "[[Rookie gloves]]",
+   "[[Gloves of Clarity Recipe]]",
+   "[[Thread]]"
+  ],
+  "slot": "Gloves",
+  "stats": [
+   "+5 Stats"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "50.0"
+ },
+ "3 Предметы/Предметы/Gold Coin.md": {
+  "rawcode": "I029",
+  "status": "in_map",
+  "type": "other"
+ },
+ "3 Предметы/Предметы/Grave Dust.md": {
+  "gold": "60.0",
+  "rawcode": "I540",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Gravewarden Helm.md": {
+  "gold": "3200.0",
+  "level": "45.0",
+  "rawcode": "I500",
+  "slot": "Head",
+  "stats": [
+   "+6 Armor",
+   "+10 Strength",
+   "+200 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "190.0"
+ },
+ "3 Предметы/Предметы/Gravewatch Signet.md": {
+  "gold": "4000.0",
+  "level": "45.0",
+  "rawcode": "I531",
+  "slot": "Ring",
+  "stats": [
+   "+6 Stats",
+   "+200 MP",
+   "+150 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "185.0"
+ },
+ "3 Предметы/Предметы/Hardened steel.md": {
+  "gold": "290.0",
+  "rawcode": "I01Y",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Heart of Wulfern.md": {
+  "level": "5.0",
+  "rawcode": "I02A",
+  "slot": "Amulet",
+  "stats": [
+   "+150 HP",
+   "+10 damage"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "75.0"
+ },
+ "3 Предметы/Предметы/Heartwood of Grif.md": {
+  "effects": [
+   "[Living Sap] Your scripted heals also restore 25% of the healed amount over 5 sec."
+  ],
+  "gold": "5000.0",
+  "level": "55.0",
+  "rawcode": "I520",
+  "slot": "Left Hand",
+  "stats": [
+   "+10% Heal power",
+   "+15 Intelligence",
+   "+250 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "unique": "true",
+  "vp": "235.0"
+ },
+ "3 Предметы/Предметы/Hoarfrost Treads.md": {
+  "gold": "2500.0",
+  "level": "35.0",
+  "rawcode": "I03D",
+  "slot": "Shoes",
+  "stats": [
+   "+10 Move Speed",
+   "+5 Agility",
+   "+100 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "150.0"
+ },
+ "3 Предметы/Предметы/Huntress Arrows.md": {
+  "gold": "725.0",
+  "level": "10.0",
+  "rawcode": "I01P",
+  "slot": "Right hand",
+  "stats": [
+   "+5 damage",
+   "+5 Agility"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "35.0"
+ },
+ "3 Предметы/Предметы/Huntress Battle Bow Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I01T",
+  "slot": "Right hand",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Huntress's Battle Bow.md": {
+  "level": "20.0",
+  "rawcode": "I01Q",
+  "recipe": [
+   "[[Treated wood]]",
+   "[[The Reinforcement Stone]]",
+   "[[Huntress Battle Bow Recipe]]",
+   "[[Wooden bow]]"
+  ],
+  "set": "[[Huntress Set]]",
+  "slot": "Left Hand",
+  "stats": [
+   "+20 Attack",
+   "+6 Agility"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "84.0"
+ },
+ "3 Предметы/Предметы/Huntress's Quiver Recipe.md": {
+  "gold": "425.0",
+  "level": "15.0",
+  "rawcode": "I025",
+  "slot": "Spine",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Huntress's Quiver.md": {
+  "gold": "225.0",
+  "level": "15.0",
+  "rawcode": "I024",
+  "recipe": [
+   "[[Huntress's Quiver Recipe]]",
+   "[[Leather]]",
+   "[[Thread]]",
+   "[[The Reinforcement Stone]]"
+  ],
+  "set": "[[Huntress Set]]",
+  "slot": "Spine",
+  "stats": [
+   "+5 Agility",
+   "+3 Stats",
+   "+50 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "65.0"
+ },
+ "3 Предметы/Предметы/Huntress's enhanced arrows.md": {
+  "gold": "225.0",
+  "level": "20.0",
+  "rawcode": "I01R",
+  "recipe": [
+   "[[Enhanced Huntress Arrows Recipe]]",
+   "[[Huntress Arrows]]",
+   "[[The Reinforcement Stone]]",
+   "[[Wood]]",
+   "[[Sharpening Stone]]"
+  ],
+  "set": "[[Huntress Set]]",
+  "slot": "Right hand",
+  "stats": [
+   "+5 damage",
+   "+3 Agility",
+   "+3 Intelligence",
+   "+5% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "89.0"
+ },
+ "3 Предметы/Предметы/Improved wood.md": {
+  "gold": "250.0",
+  "rawcode": "I01W",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Iron ore.md": {
+  "gold": "75.0",
+  "rawcode": "I01G",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Iron sword.md": {
+  "gold": "525.0",
+  "level": "5.0",
+  "rawcode": "I00G",
+  "slot": "Weapons",
+  "stats": [
+   "+3 Strength",
+   "+3 Agility"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "24.0"
+ },
+ "3 Предметы/Предметы/Ironclad Bastion.md": {
+  "gold": "2550.0",
+  "level": "25.0",
+  "rawcode": "I02Z",
+  "slot": "Left Hand",
+  "stats": [
+   "+4 Armor",
+   "+5 Strength",
+   "+100 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "110.0"
+ },
+ "3 Предметы/Предметы/Leather Recipe.md": {
+  "gold": "40.0",
+  "rawcode": "I01B",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Leather cape.md": {
+  "gold": "725.0",
+  "level": "10.0",
+  "rawcode": "I00J",
+  "slot": "Breast",
+  "stats": [
+   "+5 armor",
+   "+5 Agility",
+   "+3 Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "107.0"
+ },
+ "3 Предметы/Предметы/Leather.md": {
+  "gold": "250.0",
+  "rawcode": "I01J",
+  "recipe": [
+   "[[Animal skin]]",
+   "[[Leather Recipe]]"
+  ],
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Level 2 Spellbook.md": {
+  "level": "15.0",
+  "rawcode": "I02Y",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Level 3 Spellbook.md": {
+  "gold": "750.0",
+  "level": "20.0",
+  "rawcode": "I035",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Level 4 Spellbook.md": {
+  "gold": "1000.0",
+  "level": "25.0",
+  "rawcode": "I037",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Level 5 Spellbook.md": {
+  "gold": "1250.0",
+  "level": "30.0",
+  "rawcode": "I038",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Magia (I00M).md": {
+  "effects": [
+   "[Place for shard]"
+  ],
+  "rawcode": "I00M",
+  "slot": "Left hand",
+  "stats": [
+   "+750 MP",
+   "+15% Intelligence",
+   "+12% Spell Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment"
+ },
+ "3 Предметы/Предметы/Magia (I00R).md": {
+  "effects": [
+   "[Fire]"
+  ],
+  "rawcode": "I00R",
+  "slot": "Left hand",
+  "stats": [
+   "+15% Spell Strength",
+   "+750 MP",
+   "+15% Intelligence",
+   "+12% Spell Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment"
+ },
+ "3 Предметы/Предметы/Magia (I00T).md": {
+  "effects": [
+   "[Earth]"
+  ],
+  "rawcode": "I00T",
+  "slot": "Left hand",
+  "stats": [
+   "+10% HP",
+   "+750 MP",
+   "+15% Intelligence",
+   "+12% Spell Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment"
+ },
+ "3 Предметы/Предметы/Magic Branch.md": {
+  "gold": "550.0",
+  "level": "5.0",
+  "rawcode": "I00H",
+  "slot": "Weapons",
+  "stats": [
+   "+1 Stats",
+   "+5% Spell power",
+   "+5% Heal power"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "110.0"
+ },
+ "3 Предметы/Предметы/Mourner's Shroud.md": {
+  "gold": "4000.0",
+  "level": "45.0",
+  "rawcode": "I530",
+  "slot": "Spine",
+  "stats": [
+   "+12 Strength",
+   "+350 HP",
+   "+2 Armor"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "183.0"
+ },
+ "3 Предметы/Предметы/Mourning Cowl.md": {
+  "gold": "3500.0",
+  "level": "50.0",
+  "rawcode": "I513",
+  "set": "[[Mourning Weave Set]]",
+  "slot": "Head",
+  "stats": [
+   "+14 Intelligence",
+   "+250 MP",
+   "+5% Spell power"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "206.0"
+ },
+ "3 Предметы/Предметы/Mourning Robe.md": {
+  "gold": "3500.0",
+  "level": "50.0",
+  "rawcode": "I514",
+  "set": "[[Mourning Weave Set]]",
+  "slot": "Breast",
+  "stats": [
+   "+15 Intelligence",
+   "+200 HP",
+   "+9% Heal power"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "210.0"
+ },
+ "3 Предметы/Предметы/Mourning Sigil Recipe.md": {
+  "gold": "2200.0",
+  "level": "50.0",
+  "rawcode": "I551",
+  "slot": "Neck",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Mourning Sigil.md": {
+  "gold": "3500.0",
+  "level": "50.0",
+  "rawcode": "I515",
+  "recipe": [
+   "[[Mourning Sigil Recipe]]",
+   "[[Ectoplasm]]",
+   "[[Grave Dust]]",
+   "[[Cloth]]"
+  ],
+  "set": "[[Mourning Weave Set]]",
+  "slot": "Neck",
+  "stats": [
+   "+8% Spell power",
+   "+5% Heal power",
+   "+2 MP/s",
+   "+10 Intelligence"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "200.0"
+ },
+ "3 Предметы/Предметы/Ossuary Greataxe.md": {
+  "gold": "5600.0",
+  "level": "45.0",
+  "rawcode": "I501",
+  "slot": "Two-Handed",
+  "stats": [
+   "+60 Attack",
+   "+20 Strength",
+   "+8% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "340.0"
+ },
+ "3 Предметы/Предметы/Outlaw Boots Recipe.md": {
+  "gold": "350.0",
+  "level": "10.0",
+  "rawcode": "I01M",
+  "slot": "Shoes",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Packleader's Arrows.md": {
+  "gold": "3000.0",
+  "level": "40.0",
+  "rawcode": "I03U",
+  "set": "[[Packleader's Set]]",
+  "slot": "Right hand",
+  "stats": [
+   "+25 Attack",
+   "+8 Agility",
+   "+6% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "167.0"
+ },
+ "3 Предметы/Предметы/Packleader's Grips Recipe.md": {
+  "gold": "1800.0",
+  "level": "40.0",
+  "rawcode": "I040",
+  "slot": "Gloves",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Packleader's Grips.md": {
+  "gold": "3000.0",
+  "level": "40.0",
+  "rawcode": "I03V",
+  "recipe": [
+   "[[Packleader's Grips Recipe]]",
+   "[[Cronk's Fang]]",
+   "[[Frost Shard]]",
+   "[[Leather]]"
+  ],
+  "set": "[[Packleader's Set]]",
+  "slot": "Gloves",
+  "stats": [
+   "+12 Agility",
+   "+8% attack speed",
+   "+150 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "173.0"
+ },
+ "3 Предметы/Предметы/Packleader's Longbow.md": {
+  "gold": "3000.0",
+  "level": "40.0",
+  "rawcode": "I03T",
+  "set": "[[Packleader's Set]]",
+  "slot": "Left Hand",
+  "stats": [
+   "+30 Attack",
+   "+10 Agility",
+   "+4% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "170.0"
+ },
+ "3 Предметы/Предметы/Paw of Bernaos.md": {
+  "gold": "350.0",
+  "level": "10.0",
+  "rawcode": "I012",
+  "slot": "Gloves",
+  "stats": [
+   "+15 damage",
+   "+5 Strength",
+   "+5% of the attack rate"
+  ],
+  "status": "in_map",
+  "type": "equipment"
+ },
+ "3 Предметы/Предметы/Poison Arrows Recipe.md": {
+  "gold": "425.0",
+  "level": "15.0",
+  "rawcode": "I02F",
+  "slot": "Right hand",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Poor Man's Hood.md": {
+  "gold": "200.0",
+  "level": "5.0",
+  "rawcode": "I015",
+  "slot": "Head",
+  "stats": [
+   "+3 Stats"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "30.0"
+ },
+ "3 Предметы/Предметы/Quality Leather.md": {
+  "gold": "250.0",
+  "rawcode": "I01X",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Rimeguard Helm.md": {
+  "gold": "2500.0",
+  "level": "35.0",
+  "rawcode": "I039",
+  "slot": "Head",
+  "stats": [
+   "+5 Armor",
+   "+8 Strength",
+   "+150 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "152.0"
+ },
+ "3 Предметы/Предметы/Rimehide Gauntlets.md": {
+  "gold": "3600.0",
+  "level": "40.0",
+  "rawcode": "I03H",
+  "slot": "Gloves",
+  "stats": [
+   "+15 Strength",
+   "+10% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "160.0"
+ },
+ "3 Предметы/Предметы/Ring of Sage's Wisdom.md": {
+  "level": "20.0",
+  "rawcode": "I02O",
+  "recipe": [
+   "[[Wisdom Ring Recipe]]",
+   "[[Sharpening Stone]]",
+   "[[Steel]]",
+   "[[The Reinforcement Stone]]",
+   "[[Sage Ring]]"
+  ],
+  "set": "[[Sage Set]]",
+  "slot": "Ring",
+  "stats": [
+   "+8 Intelligence",
+   "+100 MP",
+   "+1 MP/s"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "87.0"
+ },
+ "3 Предметы/Предметы/Ring of the Withered Grove.md": {
+  "effects": [
+   "[Barkskin] Falling below 35% HP grants +8 armor and restores 15% of max HP over 6 sec."
+  ],
+  "gold": "5000.0",
+  "level": "55.0",
+  "rawcode": "I521",
+  "slot": "Ring",
+  "stats": [
+   "+10 Stats",
+   "+300 HP",
+   "+8 HP/s"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "unique": "true",
+  "vp": "230.0"
+ },
+ "3 Предметы/Предметы/Robber's boots.md": {
+  "gold": "455.0",
+  "level": "10.0",
+  "rawcode": "I01L",
+  "recipe": [
+   "[[Thread]]",
+   "[[Cloth]]",
+   "[[Leather]]",
+   "[[Broken boots]]",
+   "[[Outlaw Boots Recipe]]"
+  ],
+  "slot": "Shoes",
+  "stats": [
+   "+5 damage",
+   "+3 armor",
+   "+8 Agility"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "92.0"
+ },
+ "3 Предметы/Предметы/Robust leather boots.md": {
+  "gold": "250.0",
+  "level": "15.0",
+  "rawcode": "I02H",
+  "slot": "Shoes",
+  "stats": [
+   "+50 HP",
+   "+3 armor",
+   "+3 Stats"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "90.0"
+ },
+ "3 Предметы/Предметы/Rookie gloves.md": {
+  "gold": "350.0",
+  "rawcode": "I00F",
+  "slot": "Gloves",
+  "stats": [
+   "+3 Stats"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "30.0"
+ },
+ "3 Предметы/Предметы/Rootrender, Grif's Splinter.md": {
+  "effects": [
+   "[Splinter] Every 5th attack deals 60 + 1.0 x STR physical damage to enemies within 250 of the target and roots them for 1 sec. Bosses are not rooted."
+  ],
+  "gold": "5000.0",
+  "level": "55.0",
+  "rawcode": "I522",
+  "slot": "Two-Handed",
+  "stats": [
+   "+80 Attack",
+   "+25 Strength",
+   "+10% attack speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "unique": "true",
+  "vp": "440.0"
+ },
+ "3 Предметы/Предметы/Rotted Heartwood.md": {
+  "rawcode": "I543",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Rotwood Staff.md": {
+  "gold": "3200.0",
+  "level": "45.0",
+  "rawcode": "I504",
+  "slot": "Weapons",
+  "stats": [
+   "+9% Spell power",
+   "+12 Intelligence",
+   "+125 MP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "188.0"
+ },
+ "3 Предметы/Предметы/Runebound Amulet.md": {
+  "gold": "1650.0",
+  "level": "25.0",
+  "rawcode": "I033",
+  "slot": "Neck",
+  "stats": [
+   "+5 Stats",
+   "+100 HP",
+   "+5 HP/s"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "105.0"
+ },
+ "3 Предметы/Предметы/Sage Ring.md": {
+  "level": "5.0",
+  "rawcode": "I02U",
+  "slot": "Ring",
+  "stats": [
+   "+75 MP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "30.0"
+ },
+ "3 Предметы/Предметы/Sage's Girdles Recipe.md": {
+  "gold": "425.0",
+  "level": "15.0",
+  "rawcode": "I02R",
+  "slot": "Shoes",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Sage's Girdles.md": {
+  "gold": "250.0",
+  "level": "15.0",
+  "rawcode": "I02N",
+  "recipe": [
+   "[[Sage's Girdles Recipe]]",
+   "[[Thread]]",
+   "[[Cloth]]",
+   "[[The Reinforcement Stone]]",
+   "[[Broken boots]]"
+  ],
+  "set": "[[Sage Set]]",
+  "slot": "Shoes",
+  "stats": [
+   "+3 Stats",
+   "+5 Intelligence",
+   "+50 MP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "70.0"
+ },
+ "3 Предметы/Предметы/Sage's Mantle Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I02V",
+  "slot": "Breast",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Scout's Staff.md": {
+  "level": "15.0",
+  "rawcode": "I02G",
+  "slot": "Weapons",
+  "stats": [
+   "+50 MP",
+   "+10% Heal power",
+   "+5 Intelligence"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "140.0"
+ },
+ "3 Предметы/Предметы/Seal of the Demoness.md": {
+  "effects": [
+   "[Hush] Spell damage has a 10% chance to silence the target for 2 sec."
+  ],
+  "gold": "4000.0",
+  "level": "37.0",
+  "rawcode": "I03W",
+  "slot": "Ring",
+  "stats": [
+   "+8% Spell power",
+   "+12 Intelligence",
+   "+125 MP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "unique": "true",
+  "vp": "178.0"
+ },
+ "3 Предметы/Предметы/Shard of Darkness.md": {
+  "rawcode": "I00N",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/Sharpening Stone.md": {
+  "gold": "120.0",
+  "rawcode": "I023",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Shroudstep Boots.md": {
+  "gold": "3200.0",
+  "level": "45.0",
+  "rawcode": "I506",
+  "slot": "Shoes",
+  "stats": [
+   "+10 Move Speed",
+   "+10 Intelligence",
+   "+150 MP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "200.0"
+ },
+ "3 Предметы/Предметы/Signet of the Frozen Heart Recipe.md": {
+  "gold": "1500.0",
+  "level": "35.0",
+  "rawcode": "I03M",
+  "slot": "Ring",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Signet of the Frozen Heart.md": {
+  "gold": "2500.0",
+  "level": "35.0",
+  "rawcode": "I03E",
+  "recipe": [
+   "[[Signet of the Frozen Heart Recipe]]",
+   "[[Frost Shard]]",
+   "[[The Reinforcement Stone]]"
+  ],
+  "slot": "Ring",
+  "stats": [
+   "+8 Stats",
+   "+150 HP",
+   "+5 HP/s"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "150.0"
+ },
+ "3 Предметы/Предметы/Simple axe.md": {
+  "gold": "475.0",
+  "level": "5.0",
+  "rawcode": "I006",
+  "slot": "Weapons",
+  "stats": [
+   "+5 damage",
+   "+3 Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "27.0"
+ },
+ "3 Предметы/Предметы/Special Ring.md": {
+  "level": "10.0",
+  "rawcode": "I00L",
+  "slot": "Ring",
+  "stats": [
+   "+150 HP",
+   "+5 Strength",
+   "+5 armor"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "140.0"
+ },
+ "3 Предметы/Предметы/Spider venom.md": {
+  "rawcode": "I02E",
+  "status": "in_map",
+  "type": "other"
+ },
+ "3 Предметы/Предметы/Starweave Scepter.md": {
+  "gold": "1750.0",
+  "level": "25.0",
+  "rawcode": "I031",
+  "slot": "Weapons",
+  "stats": [
+   "+6% Spell power",
+   "+100 MP",
+   "+1 MP/s"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "115.0"
+ },
+ "3 Предметы/Предметы/Steel Recipe.md": {
+  "gold": "90.0",
+  "rawcode": "I01C",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Steel.md": {
+  "gold": "290.0",
+  "rawcode": "I01K",
+  "recipe": [
+   "[[Iron ore]]",
+   "[[Steel Recipe]]"
+  ],
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Sting of Amatistsa.md": {
+  "level": "15.0",
+  "rawcode": "I02P",
+  "slot": "Neck",
+  "stats": [
+   "+15 damage",
+   "+15 Agility"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "105.0"
+ },
+ "3 Предметы/Предметы/Sword of the Wise Knight.md": {
+  "gold": "625.0",
+  "level": "15.0",
+  "rawcode": "I02I",
+  "slot": "Weapons",
+  "stats": [
+   "+15 damage",
+   "+5 Strength",
+   "+3 Intelligence"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "77.0"
+ },
+ "3 Предметы/Предметы/The Amatista Trophy.md": {
+  "rawcode": "I02J",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/The Bernaoz Trophy.md": {
+  "rawcode": "I02K",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/The Lost Ring.md": {
+  "level": "5.0",
+  "rawcode": "I00A",
+  "slot": "Ring",
+  "stats": [
+   "+3 armor",
+   "+3 Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "57.0"
+ },
+ "3 Предметы/Предметы/The Reinforcement Stone.md": {
+  "gold": "75.0",
+  "rawcode": "I020",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/The Stolen Ring.md": {
+  "level": "5.0",
+  "rawcode": "I00C",
+  "slot": "Ring",
+  "stats": [
+   "+50 HP",
+   "+1 HP/s"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "20.0"
+ },
+ "3 Предметы/Предметы/The Stone of Life.md": {
+  "rawcode": "I005",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/The Talisman of the Forest.md": {
+  "rawcode": "I00E",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/The Wand of Healing Quest.md": {
+  "rawcode": "I011",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/The Wolfern Trophy.md": {
+  "rawcode": "I02L",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/The ancient rune of Eydirsgula.md": {
+  "rawcode": "I02D",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/The key to the East Gate.md": {
+  "rawcode": "I019",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/Thread.md": {
+  "gold": "35.0",
+  "rawcode": "I016",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Tier-2 Spellbook I.md": {
+  "gold": "2500.0",
+  "level": "45.0",
+  "rawcode": "I2B1",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Tier-2 Spellbook II.md": {
+  "gold": "3500.0",
+  "level": "50.0",
+  "rawcode": "I2B2",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Tier-2 Spellbook III.md": {
+  "gold": "4500.0",
+  "level": "55.0",
+  "rawcode": "I2B3",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Tier-2 Spellbook IV.md": {
+  "gold": "5500.0",
+  "level": "60.0",
+  "rawcode": "I2B4",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Torn Cloth.md": {
+  "rawcode": "I01H",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Treated wood Recipe.md": {
+  "gold": "45.0",
+  "rawcode": "I01D",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Treated wood.md": {
+  "gold": "275.0",
+  "rawcode": "I01V",
+  "recipe": [
+   "[[Wood]]",
+   "[[Treated wood Recipe]]"
+  ],
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Ultimate Tome.md": {
+  "gold": "2000.0",
+  "rawcode": "I2U1",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Unusual Ball.md": {
+  "level": "10.0",
+  "rawcode": "I000",
+  "slot": "Left hand",
+  "stats": [
+   "+10% Spell power",
+   "+5 Intelligence"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "120.0"
+ },
+ "3 Предметы/Предметы/Wailing Censer.md": {
+  "gold": "3200.0",
+  "level": "45.0",
+  "rawcode": "I505",
+  "slot": "Left Hand",
+  "stats": [
+   "+9% Heal power",
+   "+10 Intelligence",
+   "+150 MP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "190.0"
+ },
+ "3 Предметы/Предметы/Warlord's Helmet Recipe.md": {
+  "gold": "425.0",
+  "level": "15.0",
+  "rawcode": "I022",
+  "slot": "Head",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Warlord's Helmet.md": {
+  "level": "15.0",
+  "rawcode": "I01E",
+  "recipe": [
+   "[[Steel]]",
+   "[[Cloth]]",
+   "[[Leather]]",
+   "[[Warrior helmet]]",
+   "[[Warlord's Helmet Recipe]]",
+   "[[The Reinforcement Stone]]"
+  ],
+  "set": "[[Warlord Set]]",
+  "slot": "Head",
+  "stats": [
+   "+3 Armor",
+   "+3 Strength",
+   "+50 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "72.0"
+ },
+ "3 Предметы/Предметы/Warlord's Shield Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I01A",
+  "slot": "Left hand",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Warlord's Shield.md": {
+  "gold": "550.0",
+  "level": "20.0",
+  "rawcode": "I021",
+  "recipe": [
+   "[[Warlord's Shield Recipe]]",
+   "[[Steel]]",
+   "[[Treated wood]]",
+   "[[The Reinforcement Stone]]",
+   "[[Wooden Shield]]"
+  ],
+  "set": "[[Warlord Set]]",
+  "slot": "Left Hand",
+  "stats": [
+   "+4 Armor",
+   "+3 Strength",
+   "+50 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "87.0"
+ },
+ "3 Предметы/Предметы/Warlord's Stan Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I02S",
+  "slot": "Breast",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Warlord's State.md": {
+  "gold": "820.0",
+  "level": "20.0",
+  "rawcode": "I02B",
+  "recipe": [
+   "[[Warlord's Stan Recipe]]",
+   "[[Steel]]",
+   "[[Cloth]]",
+   "[[The Reinforcement Stone]]",
+   "[[Sharpening Stone]]"
+  ],
+  "set": "[[Warlord Set]]",
+  "slot": "Breast",
+  "stats": [
+   "+4 Armor",
+   "+100 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "90.0"
+ },
+ "3 Предметы/Предметы/Warrior helmet.md": {
+  "gold": "345.0",
+  "level": "5.0",
+  "rawcode": "I00K",
+  "slot": "Head",
+  "stats": [
+   "+3 armor",
+   "+3 Stats"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "75.0"
+ },
+ "3 Предметы/Предметы/Windstrider Boots.md": {
+  "gold": "1800.0",
+  "level": "25.0",
+  "rawcode": "I034",
+  "slot": "Shoes",
+  "stats": [
+   "+5 Move Speed",
+   "+5 Agility",
+   "+150 HP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "115.0"
+ },
+ "3 Предметы/Предметы/Wintersong Orb.md": {
+  "gold": "2500.0",
+  "level": "35.0",
+  "rawcode": "I03C",
+  "slot": "Left Hand",
+  "stats": [
+   "+8% Heal power",
+   "+8 Intelligence",
+   "+100 MP"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "152.0"
+ },
+ "3 Предметы/Предметы/Wisdom Ring Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I02T",
+  "slot": "Right hand",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Wood.md": {
+  "gold": "55.0",
+  "rawcode": "I01U",
+  "status": "in_map",
+  "type": "material"
+ },
+ "3 Предметы/Предметы/Wooden Shield.md": {
+  "gold": "550.0",
+  "level": "5.0",
+  "rawcode": "I009",
+  "slot": "Left hand",
+  "stats": [
+   "+50 HP",
+   "+5 armor"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "90.0"
+ },
+ "3 Предметы/Предметы/Wooden bow.md": {
+  "gold": "550.0",
+  "level": "5.0",
+  "rawcode": "I00I",
+  "slot": "Left hand",
+  "stats": [
+   "+5 damage",
+   "+3 Agility"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "27.0"
+ },
+ "3 Предметы/Сеты/Askara's Set.md": {
+  "bonuses": [
+   "2 items: +5% Spell power, +100 MP",
+   "3 items: +4% Spell power, +4% Heal power"
+  ],
+  "items": [
+   "[[Askara's Shroud]]",
+   "[[Askara's Hushwand]]",
+   "[[Askara's Pendant]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
+ "3 Предметы/Сеты/Bandit Set.md": {
+  "bonuses": [
+   "2 items: +15 damage",
+   "3 items: +10 Strength"
+  ],
+  "items": [
+   "[[Bandit's Helmet]]",
+   "[[Bandit's axe]]",
+   "[[Bandit's Gloves]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
+ "3 Предметы/Сеты/Frostbound Set.md": {
+  "bonuses": [
+   "2 items: +3 Armor, +150 HP",
+   "3 items: +10 Strength, +8 HP/s"
+  ],
+  "items": [
+   "[[Frostbound Aegis]]",
+   "[[Frostbound Cuirass]]",
+   "[[Frostbound Girdle]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
+ "3 Предметы/Сеты/Ghoulhide Set.md": {
+  "bonuses": [
+   "2 items: +20 Attack, +12 Agility",
+   "3 items: +6% attack speed, +10 Agility"
+  ],
+  "items": [
+   "[[Ghoulhide Jerkin]]",
+   "[[Ghoulfang Grips]]",
+   "[[Ghoulhide Boots]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
+ "3 Предметы/Сеты/Gravewatch Bulwark Set.md": {
+  "bonuses": [
+   "2 items: +3 Armor, +200 HP",
+   "3 items: +12 Strength, +6 HP/s, +100 HP"
+  ],
+  "items": [
+   "[[Bulwark Tower Shield]]",
+   "[[Bulwark Plate]]",
+   "[[Bulwark Girdle]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
+ "3 Предметы/Сеты/Huntress Set.md": {
+  "bonuses": [
+   "2 items: +15 damage",
+   "3 items: +10 Agility"
+  ],
+  "items": [
+   "[[Huntress's Battle Bow]]",
+   "[[Huntress's Quiver]]",
+   "[[Huntress's enhanced arrows]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
+ "3 Предметы/Сеты/Mourning Weave Set.md": {
+  "bonuses": [
+   "2 items: +5% Spell power, +5% Heal power",
+   "3 items: +15 Intelligence, +3 MP/s"
+  ],
+  "items": [
+   "[[Mourning Cowl]]",
+   "[[Mourning Robe]]",
+   "[[Mourning Sigil]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
+ "3 Предметы/Сеты/Packleader's Set.md": {
+  "bonuses": [
+   "2 items: +15 Attack, +10 Agility",
+   "3 items: +8 Agility, +5% attack speed"
+  ],
+  "items": [
+   "[[Packleader's Longbow]]",
+   "[[Packleader's Arrows]]",
+   "[[Packleader's Grips]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
+ "3 Предметы/Сеты/Sage Set.md": {
+  "bonuses": [
+   "2 items: +5 Intelligence, +2% Spell power",
+   "3 items: +100 MP"
+  ],
+  "items": [
+   "[[Cloak of the Sage]]",
+   "[[Sage's Girdles]]",
+   "[[Ring of Sage's Wisdom]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
+ "3 Предметы/Сеты/Warlord Set.md": {
+  "bonuses": [
+   "2 items: +3 armor",
+   "3 items: +150 HP"
+  ],
+  "items": [
+   "[[Warlord's Helmet]]",
+   "[[Warlord's State]]",
+   "[[Warlord's Shield]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
+ "4 Локации/Боссы/Amatista.md": {
+  "abilities": [
+   "A03Z",
+   "A02R"
+  ],
+  "armor": "9.0",
+  "boss_id": "amatista",
+  "cooldown": "2.0",
+  "damage": "68–72",
+  "drops": [
+   "[[Scout's Staff]]",
+   "[[Robust leather boots]]",
+   "[[The Reinforcement Stone]]",
+   "[[Huntress's Quiver Recipe]]",
+   "[[Bandit Gloves Recipe]]",
+   "[[Warlord's Helmet Recipe]]",
+   "[[Sting of Amatistsa]]",
+   "[[Sword of the Wise Knight]]",
+   "[[Sage's Girdles Recipe]]",
+   "[[The Amatista Trophy]]"
+  ],
+  "hp": "9200.0",
+  "instance": "true",
+  "level": "20.0",
+  "location": "[[Poisonous Lands]]",
+  "mana": "1900.0",
+  "rawcode": "n00E",
+  "respawn": "240.0",
+  "title": "Amatista, Black Queen",
+  "type": "boss"
+ },
+ "4 Локации/Боссы/Askara.md": {
+  "armor": "16.0",
+  "boss_id": "askara",
+  "damage": "132–148",
+  "drops": [
+   "[[Askara's Silent Veil]]",
+   "[[Frost Shard]]",
+   "[[Askara's Shroud]]",
+   "[[Seal of the Demoness]]",
+   "[[Gold Coin]]"
+  ],
+  "hp": "16000.0",
+  "instance": "false",
+  "level": "37.0",
+  "location": "[[Frozen Valley]]",
+  "rawcode": "ndqp",
+  "respawn": "240.0",
+  "title": "Askara, The Demoness Supreme",
+  "type": "boss"
+ },
+ "4 Локации/Боссы/Balar.md": {
+  "armor": "22.0",
+  "boss_id": "balar",
+  "damage": "172–188",
+  "drops": [
+   "[[Balar's Frozen Heart]]",
+   "[[Frost Shard]]",
+   "[[Frostbound Girdle]]",
+   "[[Frostrage, Axe of Balar]]",
+   "[[Gold Coin]]"
+  ],
+  "hp": "19200.0",
+  "instance": "false",
+  "level": "45.0",
+  "location": "[[Frozen Valley]]",
+  "rawcode": "nfov",
+  "respawn": "240.0",
+  "title": "Balar, Ice Berserk",
+  "type": "boss"
+ },
+ "4 Локации/Боссы/Bernaoz.md": {
+  "abilities": [
+   "Aenw",
+   "ANbh",
+   "A03P"
+  ],
+  "boss_id": "bernaoz",
+  "cooldown": "1.2",
+  "damage": "46–50",
+  "drops": [
+   "[[Paw of Bernaos]]",
+   "[[Apprentice Shirt]]",
+   "[[Special Ring]]",
+   "[[Outlaw Boots Recipe]]",
+   "[[The Reinforcement Stone]]",
+   "[[Book Of Profession Druid]]",
+   "[[Book Of Profession Knight]]",
+   "[[Book Of Profession Bard]]",
+   "[[Leather]]",
+   "[[Steel]]",
+   "[[Gold Coin]]",
+   "[[The Bernaoz Trophy]]"
+  ],
+  "hp": "5200.0",
+  "instance": "false",
+  "level": "10.0",
+  "location": "[[Deep Forest]]",
+  "mana": "1200.0",
+  "rawcode": "n00G",
+  "respawn": "240.0",
+  "title": "Bernaoz, Ancient Beast",
+  "type": "boss"
+ },
+ "4 Локации/Боссы/Cospar.md": {
+  "abilities": [
+   "ACac",
+   "ACif"
+  ],
+  "armor": "15.0",
+  "boss_id": "cospar",
+  "cooldown": "1.4",
+  "damage": "127–131",
+  "hp": "15200.0",
+  "instance": "false",
+  "level": "35.0",
+  "location": "[[Bandit Camps]]",
+  "mana": "1000.0",
+  "rawcode": "n000",
+  "respawn": "240.0",
+  "title": "Cospar, Bandits Lord",
+  "type": "boss"
+ },
+ "4 Локации/Боссы/Cronk.md": {
+  "armor": "18.0",
+  "boss_id": "cronk",
+  "cooldown": "0.8",
+  "damage": "120–136",
+  "drops": [
+   "[[Cronk's Fang]]",
+   "[[Frost Shard]]",
+   "[[Packleader's Longbow]]",
+   "[[Collar of the Hound]]",
+   "[[Gold Coin]]"
+  ],
+  "hp": "17600.0",
+  "instance": "false",
+  "level": "41.0",
+  "location": "[[Frozen Valley]]",
+  "rawcode": "nsw3",
+  "respawn": "240.0",
+  "title": "Cronk, Hound of the Hounds",
+  "type": "boss"
+ },
+ "4 Локации/Боссы/Grif.md": {
+  "armor": "26.0",
+  "boss_id": "grif",
+  "cooldown": "1.6",
+  "damage": "297–313",
+  "drops": [
+   "[[Rotted Heartwood]]",
+   "[[Grave Dust]]",
+   "[[Bulwark Girdle]]",
+   "[[Mourning Robe]]",
+   "[[Ghoulhide Boots]]",
+   "[[Heartwood of Grif]]",
+   "[[Ring of the Withered Grove]]",
+   "[[Rootrender, Grif's Splinter]]",
+   "[[Gold Coin]]",
+   "[[Ultimate Tome]]"
+  ],
+  "hp": "23200.0",
+  "instance": "false",
+  "level": "55.0",
+  "location": "[[The Deadly Way]]",
+  "range": "700.0",
+  "rawcode": "n5G0",
+  "respawn": "240.0",
+  "title": "Grif, the Fallen Tree",
+  "type": "boss"
+ },
+ "4 Локации/Боссы/Noaru.md": {
+  "abilities": [
+   "AInv",
+   "ACcl",
+   "Aenr",
+   "ACbh",
+   "Ambd"
+  ],
+  "armor": "15.0",
+  "boss_id": "noaru",
+  "cooldown": "1.8",
+  "damage": "92+",
+  "drops": [
+   "[[Bandit's Helmet]]",
+   "[[Cloak of the Sage]]",
+   "[[Warlord's Helmet]]",
+   "[[Huntress's Battle Bow]]",
+   "[[Huntress's Quiver]]",
+   "[[Ring of Sage's Wisdom]]",
+   "[[Bandit's Gloves]]",
+   "[[Bandit's axe]]",
+   "[[Cloak of Noaru]]",
+   "[[Amulet of Noaru]]"
+  ],
+  "hp": "12000.0",
+  "instance": "true",
+  "level": "27.0",
+  "location": "[[Magic Grove]]",
+  "mana": "2675.0",
+  "rawcode": "n008",
+  "respawn": "240.0",
+  "title": "Noaru, Arcane Singer",
+  "type": "boss"
+ },
+ "4 Локации/Боссы/Taro'zulag.md": {
+  "abilities": [
+   "ACct",
+   "ACbl",
+   "SCae",
+   "ACat",
+   "ACen"
+  ],
+  "boss_id": "taro",
+  "damage": "66+",
+  "drops": [
+   "[[Outlaw Boots Recipe]]",
+   "[[Gloves of Clarity Recipe]]",
+   "[[Forest Hunter's Axe]]",
+   "[[Huntress Arrows]]",
+   "[[Leather]]",
+   "[[Cloth]]",
+   "[[Book Of Profession Archer]]",
+   "[[Book Of Profession Mage]]",
+   "[[Book Of Profession Warlock]]",
+   "[[The Reinforcement Stone]]",
+   "[[Gold Coin]]",
+   "[[The key to the East Gate]]"
+  ],
+  "hp": "6000.0",
+  "instance": "false",
+  "level": "12.0",
+  "mana": "700.0",
+  "range": "250.0",
+  "rawcode": "n00N",
+  "respawn": "240.0",
+  "title": "Taro'zulag, The Forest Hunter",
+  "type": "boss"
+ },
+ "4 Локации/Боссы/Wolfern.md": {
+  "abilities": [
+   "ACct",
+   "A02O",
+   "A02P",
+   "A02S"
+  ],
+  "armor": "1.0",
+  "boss_id": "vulfern",
+  "cooldown": "1.2",
+  "damage": "27–31",
+  "drops": [
+   "[[Heart of Wulfern]]",
+   "[[Warrior helmet]]",
+   "[[Sage Ring]]",
+   "[[The Reinforcement Stone]]",
+   "[[Book Of Profession Cursed]]",
+   "[[Torn Cloth]]",
+   "[[Animal skin]]",
+   "[[Leather]]",
+   "[[Gold Coin]]",
+   "[[Book Of Profession Berserk]]",
+   "[[The Wolfern Trophy]]"
+  ],
+  "hp": "3200.0",
+  "instance": "false",
+  "level": "5.0",
+  "location": "[[Wolf Forest]]",
+  "mana": "500.0",
+  "rawcode": "n004",
+  "respawn": "240.0",
+  "title": "Wolfern, Predator",
+  "type": "boss"
+ },
+ "4 Локации/Квесты/Battle Plans (Raid).md": {
+  "giver": "King Alred",
+  "gold": "1100.0",
+  "level_max": "40.0",
+  "location": "[[Magic Grove]]",
+  "name": "Battle Plans",
+  "number": "9.0",
+  "repeatable": "false",
+  "rewards": [
+   "[[Warlord's State]]",
+   "[[Cloak of the Sage]]",
+   "[[Bandit's axe]]",
+   "[[Bandit's Helmet]]",
+   "[[Ring of Sage's Wisdom]]",
+   "[[Warlord's Shield]]"
+  ],
+  "status": "implemented",
+  "tag": "Raid",
+  "type": "quest",
+  "xp": "5500.0"
+ },
+ "4 Локации/Квесты/Black Sap (Part 4).md": {
+  "count": "8.0",
+  "giver": "Sister Maelin",
+  "gold": "1500.0",
+  "level_max": "55.0",
+  "level_min": "45.0",
+  "location": "[[The Deadly Way]]",
+  "name": "Black Sap",
+  "number": "20d",
+  "repeatable": "false",
+  "rewards": [
+   "[[Wailing Censer]]"
+  ],
+  "status": "implemented",
+  "tag": "Part 4",
+  "targets": [
+   "[[Black Sap Vial]]",
+   "[[Plague Ghoul]]",
+   "[[Plague Abomination]]"
+  ],
+  "type": "quest",
+  "xp": "8500.0"
+ },
+ "4 Локации/Квесты/Bones of the Way (Repeatable).md": {
+  "count": "8+N",
+  "giver": "Warden Halvar",
+  "gold": "1200.0",
+  "level_max": "55.0",
+  "level_min": "45.0",
+  "location": "[[The Deadly Way]]",
+  "name": "Bones of the Way",
+  "number": "21.0",
+  "repeatable": "true",
+  "status": "implemented",
+  "tag": "Repeatable",
+  "targets": [
+   "[[Bonewalker]]"
+  ],
+  "type": "quest",
+  "xp": "6000.0"
+ },
+ "4 Локации/Квесты/Carrion Hunt (Repeatable).md": {
+  "count": "8+N",
+  "giver": "Sister Maelin",
+  "gold": "1400.0",
+  "level_max": "55.0",
+  "level_min": "45.0",
+  "location": "[[The Deadly Way]]",
+  "name": "Carrion Hunt",
+  "number": "22.0",
+  "repeatable": "true",
+  "status": "implemented",
+  "tag": "Repeatable",
+  "targets": [
+   "[[Plague Ghoul]]",
+   "[[Wailing Banshee]]"
+  ],
+  "type": "quest",
+  "xp": "7000.0"
+ },
+ "4 Локации/Квесты/Fallen Watch (Repeatable).md": {
+  "count": "6+N",
+  "giver": "nwzd",
+  "gold": "1000.0",
+  "level_max": "45.0",
+  "location": "[[Frozen Valley]]",
+  "name": "Fallen Watch",
+  "number": "19.0",
+  "repeatable": "true",
+  "status": "implemented",
+  "tag": "Repeatable",
+  "targets": [
+   "[[The Fallen Guardian]]",
+   "[[Frostbound Guardian]]"
+  ],
+  "type": "quest",
+  "xp": "4500.0"
+ },
+ "4 Локации/Квесты/Grave Dust (Repeatable).md": {
+  "count": "20.0",
+  "giver": "Sister Maelin",
+  "gold": "1000.0",
+  "level_max": "55.0",
+  "level_min": "45.0",
+  "location": "[[The Deadly Way]]",
+  "name": "Grave Dust",
+  "number": "22a",
+  "repeatable": "true",
+  "status": "implemented",
+  "tag": "Repeatable",
+  "targets": [
+   "[[Grave Dust]]"
+  ],
+  "type": "quest",
+  "xp": "5000.0"
+ },
+ "4 Локации/Квесты/Heart of Winter (Raid).md": {
+  "count": "1.0",
+  "giver": "nwzd",
+  "gold": "1800.0",
+  "level_max": "45.0",
+  "location": "[[Frozen Valley]]",
+  "name": "Heart of Winter",
+  "number": "17.0",
+  "repeatable": "false",
+  "status": "implemented",
+  "tag": "Raid",
+  "targets": [
+   "[[Balar]]"
+  ],
+  "type": "quest",
+  "xp": "9000.0"
+ },
+ "4 Локации/Квесты/Mysterious Energy (Repeatable).md": {
+  "count": "5+N",
+  "giver": "Ice Mage Rilai",
+  "gold": "650.0",
+  "level_max": "35.0",
+  "location": "[[Magic Grove]]",
+  "name": "Mysterious Energy",
+  "number": "10.0",
+  "repeatable": "true",
+  "rewards": [
+   "[[Enhanced Huntress Arrows Recipe]]",
+   "[[Sage's Girdles Recipe]]",
+   "[[Wisdom Ring Recipe]]",
+   "[[Sage's Mantle Recipe]]",
+   "[[Huntress Battle Bow Recipe]]",
+   "[[Huntress's Quiver Recipe]]"
+  ],
+  "status": "implemented",
+  "tag": "Repeatable",
+  "targets": [
+   "[[Sowuh]]"
+  ],
+  "type": "quest",
+  "xp": "2500.0"
+ },
+ "4 Локации/Квесты/Mysterious Rage (Repeatable).md": {
+  "count": "8+N",
+  "giver": "Stonebeard Garr",
+  "gold": "650.0",
+  "level_max": "35.0",
+  "location": "[[Magic Grove]]",
+  "name": "Mysterious Rage",
+  "number": "11.0",
+  "repeatable": "true",
+  "rewards": [
+   "[[Warlord's Helmet Recipe]]",
+   "[[Warlord's Shield Recipe]]",
+   "[[Bandit Helmet Recipe]]",
+   "[[Bandit Gloves Recipe]]",
+   "[[Bandit's Axe Recipe]]",
+   "[[Warlord's Stan Recipe]]"
+  ],
+  "status": "implemented",
+  "tag": "Repeatable",
+  "targets": [
+   "[[Wild Owl]]"
+  ],
+  "type": "quest",
+  "xp": "2500.0"
+ },
+ "4 Локации/Квесты/Pack Leader (Raid).md": {
+  "count": "1.0",
+  "giver": "nwzd",
+  "gold": "1500.0",
+  "level_max": "45.0",
+  "location": "[[Frozen Valley]]",
+  "name": "Pack Leader",
+  "number": "16.0",
+  "repeatable": "false",
+  "status": "implemented",
+  "tag": "Raid",
+  "targets": [
+   "[[Cronk]]"
+  ],
+  "type": "quest",
+  "xp": "7500.0"
+ },
+ "4 Локации/Квесты/Restless Bones (Part 2).md": {
+  "count": "6+N",
+  "giver": "Warden Halvar",
+  "gold": "1200.0",
+  "level_max": "55.0",
+  "level_min": "45.0",
+  "location": "[[The Deadly Way]]",
+  "name": "Restless Bones",
+  "number": "20b",
+  "repeatable": "false",
+  "rewards": [
+   "[[Bonecarver]]"
+  ],
+  "status": "implemented",
+  "tag": "Part 2",
+  "targets": [
+   "[[Bone Pile]]"
+  ],
+  "type": "quest",
+  "xp": "7000.0"
+ },
+ "4 Локации/Квесты/Restless Spirits (Repeatable).md": {
+  "count": "8+N",
+  "giver": "nwzd",
+  "gold": "900.0",
+  "level_max": "45.0",
+  "location": "[[Frozen Valley]]",
+  "name": "Restless Spirits",
+  "number": "18.0",
+  "repeatable": "true",
+  "status": "implemented",
+  "tag": "Repeatable",
+  "targets": [
+   "[[Cold Ghost]]",
+   "[[Frost Wraith]]"
+  ],
+  "type": "quest",
+  "xp": "4000.0"
+ },
+ "4 Локации/Квесты/Silence the Choir (Part 3).md": {
+  "count": "5+N",
+  "giver": "Warden Halvar",
+  "gold": "1300.0",
+  "level_max": "55.0",
+  "level_min": "45.0",
+  "location": "[[The Deadly Way]]",
+  "name": "Silence the Choir",
+  "number": "20c",
+  "repeatable": "false",
+  "rewards": [
+   "[[Rotwood Staff]]"
+  ],
+  "status": "implemented",
+  "tag": "Part 3",
+  "targets": [
+   "[[Necrotic Acolyte]]"
+  ],
+  "type": "quest",
+  "xp": "7500.0"
+ },
+ "4 Локации/Квесты/Spider Queen (Raid).md": {
+  "count": "1.0",
+  "giver": "King Alred",
+  "gold": "550.0",
+  "level_max": "30.0",
+  "location": "[[Poisonous Lands]]",
+  "name": "Spider Queen",
+  "number": "7.0",
+  "repeatable": "false",
+  "rewards": [
+   "[[Leather cape]]",
+   "[[Special Ring]]",
+   "[[Gloves of Clarity]]",
+   "[[Special Ring]]"
+  ],
+  "status": "implemented",
+  "tag": "Raid",
+  "targets": [
+   "[[Amatista]]"
+  ],
+  "type": "quest",
+  "xp": "1550.0"
+ },
+ "4 Локации/Квесты/Spider Venom (Repeatable).md": {
+  "count": "3+N",
+  "giver": "Priestess of the Moon",
+  "gold": "450.0",
+  "level_max": "30.0",
+  "location": "[[Poisonous Lands]]",
+  "name": "Spider Venom",
+  "number": "8.0",
+  "repeatable": "true",
+  "rewards": [
+   "[[Spider venom]]",
+   "[[Poison Arrows Recipe]]",
+   "[[Outlaw Boots Recipe]]",
+   "[[Gloves of Clarity Recipe]]",
+   "[[The Reinforcement Stone]]"
+  ],
+  "status": "implemented",
+  "tag": "Repeatable",
+  "targets": [
+   "[[Poisonous spider]]"
+  ],
+  "type": "quest",
+  "xp": "1200.0"
+ },
+ "4 Локации/Квесты/The Deadly Way (Part 1).md": {
+  "giver": "nwzd",
+  "gold": "600.0",
+  "level_max": "55.0",
+  "level_min": "45.0",
+  "location": "[[The Deadly Way]]",
+  "name": "The Deadly Way",
+  "number": "20a",
+  "repeatable": "false",
+  "status": "implemented",
+  "tag": "Part 1",
+  "type": "quest",
+  "xp": "4000.0"
+ },
+ "4 Локации/Квесты/The Fallen Tree (Raid).md": {
+  "count": "1.0",
+  "giver": "Warden Halvar",
+  "gold": "3000.0",
+  "level_max": "55.0",
+  "level_min": "45.0",
+  "location": "[[The Deadly Way]]",
+  "name": "The Fallen Tree",
+  "number": "20.0",
+  "repeatable": "false",
+  "rewards": [
+   "[[Bulwark Girdle]]",
+   "[[Mourning Robe]]",
+   "[[Ghoulhide Boots]]",
+   "[[Ultimate Tome]]"
+  ],
+  "status": "implemented",
+  "tag": "Raid",
+  "targets": [
+   "[[Grif]]"
+  ],
+  "type": "quest",
+  "xp": "28000.0"
+ },
+ "4 Локации/Квесты/Voice of the Valley (Raid).md": {
+  "count": "1.0",
+  "giver": "nwzd",
+  "gold": "1300.0",
+  "level_max": "45.0",
+  "location": "[[Frozen Valley]]",
+  "name": "Voice of the Valley",
+  "number": "15.0",
+  "repeatable": "false",
+  "status": "implemented",
+  "tag": "Raid",
+  "targets": [
+   "[[Askara]]"
+  ],
+  "type": "quest",
+  "xp": "6500.0"
+ },
+ "4 Локации/Квесты/Wild Forest (Part 1).md": {
+  "count": "5+N",
+  "giver": "Nature's Guardian Eydirsgul",
+  "gold": "200.0",
+  "level_max": "20.0",
+  "location": "[[Deep Forest]]",
+  "name": "Wild Forest",
+  "number": "4.0",
+  "repeatable": "false",
+  "rewards": [
+   "[[Warrior helmet]]",
+   "[[Wooden bow]]"
+  ],
+  "status": "implemented",
+  "tag": "Part 1",
+  "targets": [
+   "[[Beorn]]"
+  ],
+  "type": "quest",
+  "xp": "250.0"
+ },
+ "4 Локации/Квесты/Wild Forest (Part 2).md": {
+  "count": "3.0",
+  "giver": "Nature's Guardian Eydirsgul",
+  "gold": "200.0",
+  "level_max": "20.0",
+  "location": "[[Deep Forest]]",
+  "name": "Wild Forest",
+  "number": "5.0",
+  "repeatable": "false",
+  "rewards": [
+   "[[The Lost Ring]]"
+  ],
+  "status": "implemented",
+  "tag": "Part 2",
+  "type": "quest",
+  "xp": "350.0"
+ },
+ "4 Локации/Квесты/Wild Forest (Raid).md": {
+  "count": "1.0",
+  "giver": "Nature's Guardian Eydirsgul",
+  "gold": "250.0",
+  "level_max": "20.0",
+  "location": "[[Deep Forest]]",
+  "name": "Wild Forest",
+  "number": "6.0",
+  "repeatable": "false",
+  "rewards": [
+   "[[Warrior helmet]]",
+   "[[Poor Man's Hood]]",
+   "[[Robber's boots]]",
+   "[[Forest Hunter's Axe]]",
+   "[[Huntress Arrows]]",
+   "[[Huntress Arrows]]"
+  ],
+  "status": "implemented",
+  "tag": "Raid",
+  "targets": [
+   "[[Bernaoz]]"
+  ],
+  "type": "quest",
+  "xp": "500.0"
+ },
+ "4 Локации/Квесты/Wolves (Part 1).md": {
+  "count": "5+N",
+  "giver": "Peasant Kerso",
+  "gold": "100.0",
+  "level_max": "20.0",
+  "location": "[[Wolf Forest]]",
+  "name": "Wolves",
+  "number": "1.0",
+  "repeatable": "false",
+  "status": "implemented",
+  "tag": "Part 1",
+  "targets": [
+   "[[Forest wolf]]"
+  ],
+  "type": "quest",
+  "xp": "100.0"
+ },
+ "4 Локации/Квесты/Wolves (Part 2).md": {
+  "count": "2+N",
+  "giver": "Peasant Kerso",
+  "gold": "150.0",
+  "level_max": "20.0",
+  "location": "[[Wolf Forest]]",
+  "name": "Wolves",
+  "number": "2.0",
+  "repeatable": "false",
+  "status": "implemented",
+  "tag": "Part 2",
+  "targets": [
+   "[[Old Wolf]]"
+  ],
+  "type": "quest",
+  "xp": "150.0"
+ },
+ "4 Локации/Квесты/Wolves (Raid).md": {
+  "count": "1.0",
+  "giver": "Peasant Kerso",
+  "gold": "150.0",
+  "level_max": "20.0",
+  "location": "[[Wolf Forest]]",
+  "name": "Wolves",
+  "number": "3.0",
+  "repeatable": "false",
+  "rewards": [
+   "[[The Stolen Ring]]",
+   "[[Catcher's Ring]]",
+   "[[Broken boots]]"
+  ],
+  "status": "implemented",
+  "tag": "Raid",
+  "targets": [
+   "[[Wolfern]]"
+  ],
+  "type": "quest",
+  "xp": "200.0"
+ },
+ "4 Локации/Мобы/Bandit.md": {
+  "abilities": [
+   "ACcr",
+   "ACen",
+   "ACev"
+  ],
+  "armor": "5.0",
+  "cooldown": "0.9",
+  "count": "61.0",
+  "damage": "38+",
+  "hp": "630.0",
+  "level": "32.0",
+  "location": "[[Bandit Camps]]",
+  "rawcode": "n00J",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Beorn Shaman.md": {
+  "armor": "3.0",
+  "count": "6.0",
+  "damage": "33+",
+  "drops": [
+   "[[Torn Cloth]]",
+   "[[Elixir Mp]]",
+   "[[Apprentice Shirt]]",
+   "[[Unusual Ball]]"
+  ],
+  "hp": "275.0",
+  "level": "8.0",
+  "location": "[[Deep Forest]]",
+  "range": "450.0",
+  "rawcode": "n00H",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Beorn.md": {
+  "abilities": [
+   "Arsk"
+  ],
+  "cooldown": "1.4",
+  "count": "13.0",
+  "damage": "20+",
+  "drops": [
+   "[[Animal skin]]",
+   "[[Magic Branch]]",
+   "[[Catcher's Ring]]"
+  ],
+  "hp": "190.0",
+  "level": "6.0",
+  "location": "[[Deep Forest]]",
+  "mana": "100.0",
+  "rawcode": "n009",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Big wolf.md": {
+  "abilities": [
+   "ACct"
+  ],
+  "armor": "2.0",
+  "cooldown": "1.5",
+  "count": "8.0",
+  "damage": "13+",
+  "drops": [
+   "[[The Stolen Ring]]",
+   "[[Broken boots]]",
+   "[[Iron sword]]"
+  ],
+  "hp": "125.0",
+  "level": "3.0",
+  "location": "[[Wolf Forest]]",
+  "mana": "55.0",
+  "rawcode": "n002",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Bone Pile.md": {
+  "armor": "0.0",
+  "cooldown": "1.5",
+  "damage": "2+",
+  "hp": "240.0",
+  "level": "45.0",
+  "location": "[[The Deadly Way]]",
+  "rawcode": "n5C2",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Bonewalker.md": {
+  "armor": "9.0",
+  "cooldown": "1.5",
+  "count": "4.0",
+  "damage": "107–111",
+  "drops": [
+   "[[Grave Dust]]",
+   "[[Bonecarver]]",
+   "[[Gravewarden Helm]]",
+   "[[Shroudstep Boots]]"
+  ],
+  "hp": "960.0",
+  "level": "45.0",
+  "location": "[[The Deadly Way]]",
+  "rawcode": "n5C1",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Burgal.md": {
+  "abilities": [
+   "Ashm",
+   "Absk"
+  ],
+  "armor": "3.0",
+  "cooldown": "1.3",
+  "count": "31.0",
+  "damage": "63+",
+  "hp": "475.0",
+  "level": "33.0",
+  "location": "[[Bandit Camps]]",
+  "rawcode": "n00K",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Cold Ghost.md": {
+  "abilities": [
+   "ACcs"
+  ],
+  "armor": "4.0",
+  "count": "17.0",
+  "damage": "94+",
+  "drops": [
+   "[[Frost Shard]]",
+   "[[Glacial Spire]]",
+   "[[Wintersong Orb]]",
+   "[[Hoarfrost Treads]]"
+  ],
+  "hp": "525.0",
+  "level": "35.0",
+  "location": "[[Frozen Valley]]",
+  "rawcode": "ngh2",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Draenei Darkslayer.md": {
+  "count": "2.0",
+  "damage": "52+",
+  "level": "30.0",
+  "location": "[[Bandit Camps]]",
+  "rawcode": "ndrd",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Draenei Guardian.md": {
+  "count": "5.0",
+  "damage": "47+",
+  "hp": "640.0",
+  "level": "30.0",
+  "location": "[[Bandit Camps]]",
+  "rawcode": "ndrf",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Draenei Seer.md": {
+  "count": "2.0",
+  "damage": "56+",
+  "level": "32.0",
+  "location": "[[Bandit Camps]]",
+  "rawcode": "ndrs",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Draenei Watcher.md": {
+  "count": "5.0",
+  "damage": "63+",
+  "hp": "500.0",
+  "level": "29.0",
+  "location": "[[Bandit Camps]]",
+  "rawcode": "ndrw",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Evil beorn.md": {
+  "abilities": [
+   "Absk"
+  ],
+  "armor": "5.0",
+  "cooldown": "1.5",
+  "count": "11.0",
+  "damage": "25+",
+  "drops": [
+   "[[Animal skin]]",
+   "[[Leather cape]]",
+   "[[Forest Hunter's Axe]]",
+   "[[Huntress Arrows]]"
+  ],
+  "hp": "315.0",
+  "level": "10.0",
+  "location": "[[Deep Forest]]",
+  "mana": "155.0",
+  "rawcode": "n007",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Forest wolf.md": {
+  "armor": "1.0",
+  "count": "24.0",
+  "damage": "10+",
+  "drops": [
+   "[[Animal skin]]",
+   "[[Rookie gloves]]",
+   "[[Wooden bow]]"
+  ],
+  "hp": "95.0",
+  "level": "1.0",
+  "location": "[[Wolf Forest]]",
+  "mana": "15.0",
+  "rawcode": "n001",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Frost Wraith.md": {
+  "abilities": [
+   "ACcs"
+  ],
+  "armor": "6.0",
+  "count": "9.0",
+  "damage": "121+",
+  "drops": [
+   "[[Frost Shard]]",
+   "[[Askara's Hushwand]]",
+   "[[Packleader's Arrows]]",
+   "[[Glacial Spire]]"
+  ],
+  "hp": "670.0",
+  "level": "40.0",
+  "location": "[[Frozen Valley]]",
+  "rawcode": "n019",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Frostbound Guardian.md": {
+  "armor": "9.0",
+  "count": "6.0",
+  "damage": "89+",
+  "drops": [
+   "[[Frost Shard]]",
+   "[[Frostbound Aegis]]",
+   "[[Packleader's Arrows]]",
+   "[[Rimeguard Helm]]"
+  ],
+  "hp": "1025.0",
+  "level": "42.0",
+  "location": "[[Frozen Valley]]",
+  "rawcode": "n01A",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Necrotic Acolyte.md": {
+  "abilities": [
+   "A5C1"
+  ],
+  "armor": "6.0",
+  "cooldown": "1.8",
+  "count": "8.0",
+  "damage": "137–141",
+  "drops": [
+   "[[Grave Dust]]",
+   "[[Rotwood Staff]]",
+   "[[Wailing Censer]]",
+   "[[Ossuary Greataxe]]"
+  ],
+  "hp": "820.0",
+  "level": "48.0",
+  "location": "[[The Deadly Way]]",
+  "rawcode": "n5C5",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Old Wolf.md": {
+  "abilities": [
+   "A02E",
+   "ACct"
+  ],
+  "armor": "3.0",
+  "cooldown": "1.8",
+  "count": "6.0",
+  "damage": "17–21",
+  "drops": [
+   "[[Animal skin]]",
+   "[[The Lost Ring]]",
+   "[[Poor Man's Hood]]"
+  ],
+  "hp": "165.0",
+  "location": "[[Wolf Forest]]",
+  "mana": "65.0",
+  "rawcode": "n005",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Plague Abomination.md": {
+  "armor": "12.0",
+  "cooldown": "1.6",
+  "count": "4.0",
+  "damage": "158–162",
+  "drops": [
+   "[[Grave Dust]]",
+   "[[Bulwark Tower Shield]]",
+   "[[Ossuary Greataxe]]",
+   "[[Gravewarden Helm]]"
+  ],
+  "hp": "1980.0",
+  "level": "52.0",
+  "location": "[[The Deadly Way]]",
+  "rawcode": "n5C7",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Plague Ghoul.md": {
+  "armor": "9.0",
+  "cooldown": "1.0",
+  "count": "10.0",
+  "damage": "71–73",
+  "drops": [
+   "[[Grave Dust]]",
+   "[[Ghoul Claw]]",
+   "[[Ghoulhide Jerkin]]",
+   "[[Deadeye Longbow]]",
+   "[[Shroudstep Boots]]"
+  ],
+  "hp": "940.0",
+  "level": "47.0",
+  "location": "[[The Deadly Way]]",
+  "rawcode": "n5C4",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Poisonous spider.md": {
+  "abilities": [
+   "A02F",
+   "A02N"
+  ],
+  "armor": "5.0",
+  "count": "7.0",
+  "damage": "32+",
+  "drops": [
+   "[[Gloves of Clarity]]",
+   "[[Scout's Staff]]",
+   "[[Spider venom]]",
+   "[[Special Ring]]"
+  ],
+  "hp": "415.0",
+  "level": "17.0",
+  "location": "[[Poisonous Lands]]",
+  "mana": "100.0",
+  "rawcode": "n00D",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Risen Bonewalker.md": {
+  "armor": "9.0",
+  "cooldown": "1.5",
+  "damage": "107–111",
+  "hp": "960.0",
+  "level": "45.0",
+  "location": "[[The Deadly Way]]",
+  "rawcode": "n5C3",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Sowuh.md": {
+  "abilities": [
+   "Aenw",
+   "ACpu",
+   "ACrg"
+  ],
+  "armor": "0.0",
+  "cooldown": "1.2",
+  "count": "8.0",
+  "damage": "54+",
+  "drops": [
+   "[[Sage's Girdles]]",
+   "[[Huntress's Quiver]]",
+   "[[Bandit's Helmet]]",
+   "[[Warlord's Helmet]]"
+  ],
+  "hp": "485.0",
+  "level": "22.0",
+  "location": "[[Magic Grove]]",
+  "mana": "240.0",
+  "range": "350.0",
+  "rawcode": "n006",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Spider.md": {
+  "armor": "2.0",
+  "count": "28.0",
+  "damage": "29+",
+  "drops": [
+   "[[Robust leather boots]]",
+   "[[Robber's boots]]",
+   "[[Apprentice Shirt]]",
+   "[[Unusual Ball]]"
+  ],
+  "hp": "360.0",
+  "level": "15.0",
+  "location": "[[Poisonous Lands]]",
+  "mana": "55.0",
+  "rawcode": "n00C",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/The Fallen Guardian.md": {
+  "armor": "7.0",
+  "count": "16.0",
+  "damage": "69+",
+  "drops": [
+   "[[Frost Shard]]",
+   "[[Rimeguard Helm]]",
+   "[[Frostfang Cleaver]]",
+   "[[Hoarfrost Treads]]"
+  ],
+  "hp": "800.0",
+  "level": "37.0",
+  "location": "[[Frozen Valley]]",
+  "rawcode": "ndmu",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Wailing Banshee.md": {
+  "armor": "7.0",
+  "cooldown": "1.7",
+  "count": "6.0",
+  "damage": "134–138",
+  "drops": [
+   "[[Grave Dust]]",
+   "[[Ectoplasm]]",
+   "[[Mourning Cowl]]",
+   "[[Rotwood Staff]]",
+   "[[Wailing Censer]]"
+  ],
+  "hp": "850.0",
+  "level": "50.0",
+  "location": "[[The Deadly Way]]",
+  "range": "600.0",
+  "rawcode": "n5C6",
+  "type": "mob"
+ },
+ "4 Локации/Мобы/Wild Owl.md": {
+  "abilities": [
+   "ACfb",
+   "ACsh"
+  ],
+  "armor": "4.0",
+  "cooldown": "1.5",
+  "count": "15.0",
+  "damage": "58+",
+  "drops": [
+   "[[Ring of Sage's Wisdom]]",
+   "[[Huntress's Battle Bow]]",
+   "[[Warlord's Shield]]",
+   "[[Bandit's Gloves]]"
+  ],
+  "hp": "615.0",
+  "level": "23.0",
+  "location": "[[Magic Grove]]",
+  "rawcode": "n003",
+  "type": "mob"
+ },
+ "Restoria ORPG.md": {}
+}

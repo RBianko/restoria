@@ -1,3 +1,4 @@
+import json
 import os
 import re
 
@@ -7,6 +8,10 @@ VAULT = os.path.join(ROOT, "Restoria ORPG")
 GEN_START = "%% generated:start %%"
 GEN_END = "%% generated:end %%"
 NOTES_HEADER = "## Заметки"
+STATE_FILE = ".generated.json"
+
+owner_edits = []
+_state = None
 
 _COLOR = re.compile(r"\|c[0-9a-fA-F]{8}|\|r|\|n")
 _BAD_NAME = re.compile(r'[\\/:*?"<>|#^\[\]]')
@@ -29,7 +34,13 @@ def link(name, alias=None):
     return "[[%s|%s]]" % (name, alias) if alias else "[[%s]]" % name
 
 
+class Raw(str):
+    pass
+
+
 def _scalar(value):
+    if isinstance(value, Raw):
+        return str(value)
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, (int, float)):
@@ -73,6 +84,63 @@ def _parse_frontmatter(text):
             order.append(current)
             props[current] = [] if m.group(2) == "" else m.group(2)
     return props, order, rest
+
+
+def _norm(value):
+    if isinstance(value, (list, tuple)):
+        return [_norm(v) for v in value]
+    text = str(value).strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        text = text[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    try:
+        return repr(float(text))
+    except ValueError:
+        return text
+
+
+def _generated_value(value):
+    if isinstance(value, (list, tuple)):
+        return [_norm(_scalar(v)) for v in value]
+    return _norm(_scalar(value))
+
+
+def load_state():
+    global _state
+    if _state is None:
+        try:
+            with open(os.path.join(VAULT, STATE_FILE), encoding="utf-8") as f:
+                _state = json.load(f)
+        except FileNotFoundError:
+            _state = {}
+    return _state
+
+
+def save_state():
+    if _state is not None:
+        with open(os.path.join(VAULT, STATE_FILE), "w", encoding="utf-8") as f:
+            json.dump(_state, f, ensure_ascii=False, indent=1, sort_keys=True)
+            f.write("\n")
+
+
+def read_props(rel_path):
+    try:
+        with open(os.path.join(VAULT, rel_path), encoding="utf-8") as f:
+            return _parse_frontmatter(f.read())[0]
+    except FileNotFoundError:
+        return None
+
+
+# An owner edit is a generated property whose note value differs from what the generator last wrote.
+def find_owner_edits():
+    found = []
+    for rel, keys in sorted(load_state().items()):
+        props = read_props(rel)
+        if props is None:
+            continue
+        for key, last in keys.items():
+            if key in props and _norm(props[key]) != last:
+                found.append((rel, key, last, _norm(props[key])))
+    return found
 
 
 _OWNER_COMMENT = re.compile(r"\s*%%\s*claude(?:-reply)?:.*?%%", re.S)
@@ -122,6 +190,16 @@ def write_note(rel_path, props, body):
         with open(path, encoding="utf-8") as f:
             old = f.read()
         old_props, order, rest = _parse_frontmatter(old)
+        last = load_state().get(rel_path, {})
+        props = dict(props)
+        for key, value in list(props.items()):
+            if value is None or key not in old_props or key not in last:
+                continue
+            current, from_map = _norm(old_props[key]), _generated_value(value)
+            if current != last[key] and current != from_map:
+                old = old_props[key]
+                props[key] = [Raw(v) for v in old] if isinstance(old, list) else Raw(old)
+                owner_edits.append((rel_path, key, from_map, current))
         head = dump_frontmatter(props)
         extra = [k for k in order if k not in props]
         if extra:
@@ -143,6 +221,9 @@ def write_note(rel_path, props, body):
         text = head + rest
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
+    load_state()[rel_path] = {k: _generated_value(v) for k, v in props.items() if v is not None and not isinstance(v, Raw) and not (isinstance(v, list) and v and isinstance(v[0], Raw))}
+    for _, key, from_map, _ in [e for e in owner_edits if e[0] == rel_path]:
+        _state[rel_path][key] = from_map
     return path
 
 

@@ -1,5 +1,6 @@
 import sys
 
+import vault_common
 import vault_items
 import vault_world
 
@@ -10,6 +11,9 @@ def main():
         vault_world.export()
     if not only or "items" in only:
         vault_items.export()
+    vault_common.save_state()
+    for rel, key, generated, current in vault_common.owner_edits:
+        print("kept owner edit: %s %s = %s (map: %s)" % (rel, key, current, generated))
 
 
 if __name__ == "__main__":

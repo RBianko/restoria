@@ -2,6 +2,8 @@ import os
 import re
 import sys
 
+import vault_common
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VAULT = os.path.join(ROOT, "Restoria ORPG")
 
@@ -43,6 +45,8 @@ def scan():
                 if m:
                     kind = "in progress" if m.group(1) == "/" else "task"
                     found.append((rel, i, kind, m.group(2).strip()))
+    for rel, key, from_map, current in vault_common.find_owner_edits():
+        found.append((rel, 0, "edit of map data", "%s: map %s -> wanted %s" % (key, from_map, current)))
     return found
 
 
