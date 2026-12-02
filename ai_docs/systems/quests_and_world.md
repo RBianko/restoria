@@ -214,8 +214,9 @@ Givers in Middlestone (Player 9): `king_alred` `h02A` (-205.3, 5087.4), `prince_
 | 13 | `bc_road` | Prince Noah | Road Bounty [Repeatable] | kill `n00J` Bandit | 8 + N | 25-35 | zone | 700 / 2000 |
 | 12c | `bc_goods` | Erida | Recovered Goods [Part 3] | collect `I586` Stolen Goods, dropped by `n00K` at 35 % while active | 6 | 25-35 | zone | 800 / 2500 |
 | 14 | `bc_burgal` | Erida | Burgal Bounty [Repeatable] | kill `n00K` Burgal | 6 + N | 27-35 | zone | 750 / 2200 |
+| 14a | `bc_powder` | Erida | Powder Run [Repeatable] | collect `I587` Black Powder, dropped by `n00J` / `n00K` at 75 % while active | 15 | 25-35 | zone | 600 / 1800 |
 
-Not built (backlog): Powder Run (no Black Powder item yet) and the reward item rolls of the drafts (Roadwarden / Highwayman / Exile items do not exist yet). King Alred's legacy Q7 / Q9 in-range triggers fire on the same approach as his `QuestKit` trigger, so turning in Battle Plans may offer Sealed Orders at once; Q9's turn-in calls `QuestKit.refreshAll()` so his mark appears.
+Not built (backlog): the reward item rolls of the drafts (Roadwarden / Highwayman / Exile items do not exist yet). Black Powder `I587` (2026-12-03) is a quest item like Sealed Orders (a copy of `I544`, stacks to 25, not saved); it drops only while Powder Run is active, so the pouches are farmed alongside Road Bounty and Burgal Bounty. Erida offers Burgal Bounty before Powder Run (row order). Autotest `bc_quest_powder_run` (`autotest/tests/bandit_quests.lua`, not yet run in game). King Alred's legacy Q7 / Q9 in-range triggers fire on the same approach as his `QuestKit` trigger, so turning in Battle Plans may offer Sealed Orders at once; Q9's turn-in calls `QuestKit.refreshAll()` so his mark appears.
 
 ## Quest chains, trophies and zone gates (`src/quests/chain.lua`, 2026-12-02)
 Design: `design/quest_chains.md` with the owner's answers (no saved chain stage). Quests stay global; the chain is the group's.
@@ -234,7 +235,7 @@ Steps (`Chain.STEPS`): `quest` is the boss quest, `next` the first quest of the 
 | balar | `balar` | `balar` | `I584` The Balar Trophy | `dw_road` |
 
 - Pass: the previous boss quest completed in this game, or its trophy carried. Later parts of a step (`bc_cospar`, `askara`, `dw_bones` -> `dw_choir` -> `dw_sap` -> `dw_grif`) pass on the previous part only. Repeatable and one-shot mob quests have no pass, only their level window and their zone.
-- Trophy drop (`drops.lua`, one block that appends an entry to each step's boss row, creating the `cospar` row): 100 %, `when = Chain.trophyDrops(step)`: the boss quest and the `next` quest are both idle (legacy: part 0; a missing row counts as not idle). One trophy per kill on the ground; the trophies are quest items, not in `SaveLoad.ITEM_TYPES` (not saved). Items `I580`-`I584` are `objedit` copies of `I02L`; `I585` Sealed Orders and `I586` Stolen Goods copies of `I544` (ops `tools/objops/feat-quest-chains_w3t.json`).
+- Trophy drop (`drops.lua`, one block that appends an entry to each step's boss row, creating the `cospar` row): 100 %, `when = Chain.trophyDrops(step)`: the boss quest and the `next` quest are both idle (legacy: part 0; a missing row counts as not idle). One trophy per kill on the ground; the trophies are quest items, not in `SaveLoad.ITEM_TYPES` (not saved). Items `I580`-`I584` are `objedit` copies of `I02L`; `I585` Sealed Orders and `I586` Stolen Goods copies of `I544` (ops `tools/objops/feat-quest-chains_w3t.json`), `I587` Black Powder too (`feat-quest-leftovers_w3t.json`).
 - Gates (`Chain.GATES`): placed destructables found by type within 64 of their spot at `Chain.init` (from `trigger_init.lua`, before `QuestKit.init`), made invulnerable and closed; a missing one is a `Lua error:` naming it and its zone opens on foot.
 
   | Zone (world zone id) | Gate | Spot | Opened by accepting |

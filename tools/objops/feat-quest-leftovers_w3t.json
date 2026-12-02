@@ -1,0 +1,8 @@
+[
+{"op": "new", "obj": "I587", "base": "rat3", "like": "I544"},
+{"op": "set", "obj": "I587", "field": "unam", "level": 0, "value": "Black Powder"},
+{"op": "set", "obj": "I587", "field": "utip", "level": 0, "value": "Black Powder"},
+{"op": "set", "obj": "I587", "field": "utub", "level": 0, "value": "A pouch of powder from a bandit's charge. |cff99b4d1Erida|r wants it off the road."},
+{"op": "set", "obj": "I587", "field": "ides", "level": 0, "value": "A pouch of powder from a bandit's charge. |cff99b4d1Erida|r wants it off the road."},
+{"op": "set", "obj": "I587", "field": "iico", "level": 0, "value": "ReplaceableTextures\\CommandButtons\\BTNBarrel.blp"}
+]

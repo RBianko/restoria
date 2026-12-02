@@ -40,4 +40,5 @@ tests/world_zones.lua
 tests/grif.lua
 tests/quest_chains.lua
 tests/middlestone_quests.lua
+tests/bandit_quests.lua
 

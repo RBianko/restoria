@@ -175,3 +175,23 @@ QuestKit.define{
 	startText = "|cffffcc00Erida|r: The Burgals still prey on every cart that leaves the city. Drive them off the road again, and I will see that you are paid.",
 	endText = "|cffffcc00Erida|r: The carts got through today. Come back when the Burgals return.",
 }
+
+QuestKit.define{
+	id = "bc_powder",
+	plan = 14,
+	giver = "erida",
+	name = "Powder Run",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Collect |cffffcc00Black Powder|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNBarrel.blp",
+	creep = "|cffffcc00Black Powder|r",
+	collect = {item = "I587", count = 15, from = {"n00J", "n00K"}, chance = 75},
+	repeatable = true,
+	zone = "bandit_camps",
+	minLevel = 25,
+	level = 35,
+	gold = 600,
+	exp = 1800,
+	startText = "|cffffcc00Erida|r: The bandits carry |cffffcc00Black Powder|r for the charges they plant on the road. Every pouch we take is one less blast under a cart. Bring me fifteen from the |cffffcc00Bandits|r and |cffffcc00Burgals|r.",
+	endText = "|cffffcc00Erida|r: Fifteen pouches, and none of them will go off under a cart now. The guards will sink it in the river. Come back if you find more.",
+}

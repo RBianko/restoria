@@ -32,8 +32,9 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     (-8368, -3280), (-9168, -2640), (-9168, -1200), (-8336, -592), south and west of `DTg3`. Until the owner closes these
     in World Editor (cliffs or pathing blockers), the gates only close their own corridor; the teleport buttons are the
     real lock. Check in game by walking a hero round a shut gate.
-  - Not built: Powder Run (`bc_powder`, needs the Black Powder item), the item rolls of the bandit rows (Roadwarden,
-    Highwayman and Exile items do not exist yet). ~~The port of Q8 / Q10 / Q11 to `QuestKit` with windows 10-20 / 15-27 and
+  - Not built: ~~Powder Run (`bc_powder`, needs the Black Powder item)~~ (2026-12-03, Black Powder `I587`, autotest
+    `bc_quest_powder_run` not yet run in game), the item rolls of the bandit rows (Roadwarden, Highwayman and Exile items
+    do not exist yet). ~~The port of Q8 / Q10 / Q11 to `QuestKit` with windows 10-20 / 15-27 and
     without the Q7 / Q9 condition~~ (2026-12-03, `quests/middlestone.lua`, autotests `ms_quest_*` written, not yet run in game).
   - Needs eyes on screen: the gate open animation (`ModifyGateBJ`) of `LTg3`, `ITg2`, `DTg3`; the trophy icons; King
     Alred's mark (his `QuestKit` mark is hidden while Q9 is not turned in or Q7 is in progress). The placeholder names

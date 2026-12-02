@@ -319,6 +319,7 @@ local BANDITS = {
 	{id = "bc_road", giver = "prince_noah", from = 25, to = 35, zone = "bandit_camps", repeatable = true},
 	{id = "bc_goods", giver = "erida", from = 25, to = 35, zone = "bandit_camps"},
 	{id = "bc_burgal", giver = "erida", from = 27, to = 35, zone = "bandit_camps", repeatable = true},
+	{id = "bc_powder", giver = "erida", from = 25, to = 35, zone = "bandit_camps", repeatable = true},
 }
 for _, spec in ipairs(BANDITS) do
 	local q = rowOf(spec.id)
@@ -334,6 +335,9 @@ check(rowOf("bc_cospar").pass.quest == "bc_orders" and rowOf("bc_cospar").pass.t
 check(rowOf("fv_road").pass.quest == "bc_cospar" and rowOf("fv_road").pass.trophy == "I581", "The Frozen Road opens after Cospar or with his trophy")
 check(rowOf("fv_road").visit == "frozen_valley", "The Frozen Road hands the group to the Dark Wizard")
 check(rowOf("bc_orders").collectRow.code == "I585" and rowOf("bc_goods").collectRow.code == "I586", "bandit quest items")
+local powder = rowOf("bc_powder").collectRow
+check(powder.code == "I587" and powder.count == 15 and powder.chance == 75 and powder.from[FourCC("n00J")] and powder.from[FourCC("n00K")], "Powder Run: 15 Black Powder from Bandits and Burgals at 75 %")
+check(not rowOf("bc_powder").perPlayer and rowOf("bc_powder").gold == 600 and rowOf("bc_powder").exp == 1800, "Powder Run reward")
 
 local opens = {}
 local realOpen = Chain.open
@@ -449,6 +453,33 @@ QuestKit.approach("rilai", hunter)
 check(energy.state == QuestKit.ACTIVE and energy.total == 6, "Mysterious Energy taken at 15 with no Battle Plans")
 QuestKit.approach("garr", hunter)
 check(rowOf("owl_rage").state == QuestKit.ACTIVE and rowOf("owl_rage").total == 9, "Mysterious Rage taken at 15")
+
+local created = {}
+function CreateItem(typeId, x, y) local it = {typeId = typeId, x = x, y = y}; created[#created + 1] = it; return it end
+function IsUnitHidden(u) return u.hidden == true end
+Chain.open("bandit_camps")
+local run = rowOf("bc_powder")
+rowOf("bc_goods").state, rowOf("bc_burgal").state = QuestKit.COMPLETED, QuestKit.ACTIVE
+hunter.level = 25
+QuestKit.approach("erida", hunter)
+check(run.state == QuestKit.ACTIVE and run.total == 15, "Powder Run taken at 25, 15 pouches whatever the player count")
+QuestKit.random = function() return 75 end
+QuestKit.onDeath({code = "n00J", x = 5, y = 6}, hunter)
+QuestKit.random = function() return 76 end
+QuestKit.onDeath({code = "n00K"}, hunter)
+QuestKit.random = function() return 0 end
+QuestKit.onDeath({code = "n00D"}, hunter)
+check(#created == 1 and created[1].typeId == FourCC("I587") and created[1].x == 5, "Black Powder drops from a Bandit at a roll of 75, not 76, never from other creeps")
+hunter.slots = {[0] = {code = "I587", charges = 14}}
+QuestKit.random = function() return 101 end
+QuestKit.approach("erida", hunter)
+check(run.state == QuestKit.ACTIVE and not hunter.slots[0].removed and hunter.slots[0].charges == 14, "14 pouches are not enough")
+hunter.slots[0].charges = 16
+gold = players[0].gold
+QuestKit.approach("erida", hunter)
+check(run.state == QuestKit.IDLE and hunter.slots[0].charges == 1 and players[0].gold == gold + 600, "15 pouches turned in and paid, the rest kept")
+QuestKit.approach("erida", hunter)
+check(run.state == QuestKit.ACTIVE and run.kills == 0, "Powder Run taken again")
 udg_HeroPlayer[1] = hero
 
 -- The whole boss chain: each step's trophy and boss quest pass the quest that follows it.
