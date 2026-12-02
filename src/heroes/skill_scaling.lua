@@ -26,7 +26,7 @@ do
 		{code = "A2R1", tier = 2, kind = "damage", shape = "momentum", stat = "STR", damage = "physical", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}},
 		{code = "A2R2", tier = 2, kind = "damage", shape = "trample", stat = "STR", damage = "physical", flat = 95, k = 0.80,
 			armor = {-4, -5, -6, -7, -8}, shred = 6, perStack = 0.10},
-		{code = "A2S1", tier = 2, kind = "damage", shape = "flamestrike", stat = "INT", flat = 140, k = 1.20,
+		{code = "A2S1", tier = 2, kind = "damage", shape = "flamestrike", stat = "INT", flat = 140, k = 1.20, castTime = 1.5,
 			second = {kind = "damage", stat = "INT", flat = 80, k = 0.65}},
 		{code = "A2S2", tier = 2, kind = "damage", shape = "burst", stat = "INT", flat = 200, k = 1.65},
 		{code = "A2S3", tier = 2, kind = "damage", shape = "nova", stat = "INT", flat = 130, k = 1.05},

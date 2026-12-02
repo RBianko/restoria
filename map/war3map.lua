@@ -14670,7 +14670,7 @@ do
 		{code = "A2R1", tier = 2, kind = "damage", shape = "momentum", stat = "STR", damage = "physical", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}},
 		{code = "A2R2", tier = 2, kind = "damage", shape = "trample", stat = "STR", damage = "physical", flat = 95, k = 0.80,
 			armor = {-4, -5, -6, -7, -8}, shred = 6, perStack = 0.10},
-		{code = "A2S1", tier = 2, kind = "damage", shape = "flamestrike", stat = "INT", flat = 140, k = 1.20,
+		{code = "A2S1", tier = 2, kind = "damage", shape = "flamestrike", stat = "INT", flat = 140, k = 1.20, castTime = 1.5,
 			second = {kind = "damage", stat = "INT", flat = 80, k = 0.65}},
 		{code = "A2S2", tier = 2, kind = "damage", shape = "burst", stat = "INT", flat = 200, k = 1.65},
 		{code = "A2S3", tier = 2, kind = "damage", shape = "nova", stat = "INT", flat = 130, k = 1.05},
@@ -15393,12 +15393,17 @@ Sorcerer = {
 do
 	local ARCANE_AURA = FourCC("A2S4")
 	local BURST_STUN = "A2S6"
+	local FLAMESTRIKE = FourCC("A2S1")
 	local FLAME_EFFECT = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl"
+	local FLAME_TARGET = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeTarget.mdl"
+	local FLAME_EMBERS = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeEmbers.mdl"
 	local METEOR_STUN = "A2S7"
 	local METEOR_EFFECT = "Units\\Demon\\Infernal\\InfernalBirth.mdl"
 	local GROUND_FIRE = "Environment\\LargeBuildingFire\\LargeBuildingFire1.mdl"
 	local AURA_POWER ={0.03, 0.04, 0.05, 0.06, 0.07}
 	local attunement = {}
+	local chillEnds = {}
+	local flameStarts = {}
 
 	-- Thermal Shock: fire on a chilled enemy or frost on a burning one.
 	function Sorcerer.shock(element, burning, chilled)
@@ -15406,6 +15411,11 @@ do
 			return Sorcerer.THERMAL_SHOCK
 		end
 		return 1.00
+	end
+
+	-- Flamestrike lands well after its cast began, so a chill that was on at the start still counts.
+	function Sorcerer.chilledSince(chillEnd, since)
+		return chillEnd ~= nil and chillEnd >= since
 	end
 
 	-- Returns the damage multiplier and the burn share of one Elemental Burst for the attunement it spends.
@@ -15438,6 +15448,11 @@ do
 		return SkillMarks.get(u, "sorcerer_chill") ~= nil
 	end
 
+	local function chill(u)
+		SkillMarks.add(u, "sorcerer_chill", {duration = Sorcerer.CHILL_TIME})
+		chillEnds[u] = Clock.now() + Sorcerer.CHILL_TIME
+	end
+
 	local function burn(caster, target, total)
 		SkillMarks.add(target, "sorcerer_burn", {duration = Sorcerer.BURN_TIME})
 		local perTick = total / Sorcerer.BURN_TICKS
@@ -15462,20 +15477,31 @@ do
 	local function flamestrike(caster, _, level, x, y)
 		local row = SkillScaling.row("A2S1")
 		attunement[caster] = Sorcerer.FIRE
+		local since = flameStarts[caster] or Clock.now()
+		flameStarts[caster] = nil
 		local radius = areaOf(caster, row.id, level)
+		local mark = AddSpecialEffect(FLAME_TARGET, x, y)
 		local t = CreateTimer()
 		TimerStart(t, Sorcerer.FLAME_DELAY, false, function()
 			DestroyTimer(t)
+			DestroyEffect(mark)
 			if GetUnitTypeId(caster) == 0 then
 				return
 			end
 			DestroyEffect(AddSpecialEffect(FLAME_EFFECT, x, y))
+			local embers = AddSpecialEffect(FLAME_EMBERS, x, y)
+			local fade = CreateTimer()
+			TimerStart(fade, Sorcerer.BURN_TIME, false, function()
+				DestroyTimer(fade)
+				DestroyEffect(embers)
+			end)
 			local impact = SkillScaling.amount(caster, row, level)
 			local burnTotal = SkillScaling.amount(caster, row, level, "second")
 			local list = Targets.near(x, y, radius, Targets.enemiesOf(caster))
 			for i = 1, #list do
 				local u = list[i].unit
-				Damage.deal(caster, u, impact * Sorcerer.shock(Sorcerer.FIRE, false, chilled(u)), Damage.ELEMENTAL)
+				local cold = chilled(u) or Sorcerer.chilledSince(chillEnds[u], since)
+				Damage.deal(caster, u, impact * Sorcerer.shock(Sorcerer.FIRE, false, cold), Damage.ELEMENTAL)
 				if UnitAlive(u) then
 					burn(caster, u, burnTotal)
 				end
@@ -15497,11 +15523,11 @@ do
 			local main = u == target and Sorcerer.NOVA_MAIN or 1.00
 			hitMain = hitMain or u == target
 			Damage.deal(caster, u, amount * main * Sorcerer.shock(Sorcerer.FROST, burning(u), false), Damage.ELEMENTAL)
-			SkillMarks.add(u, "sorcerer_chill", {duration = Sorcerer.CHILL_TIME})
+			chill(u)
 		end
 		if not hitMain and UnitAlive(target) then
 			Damage.deal(caster, target, amount * Sorcerer.NOVA_MAIN * Sorcerer.shock(Sorcerer.FROST, burning(target), false), Damage.ELEMENTAL)
-			SkillMarks.add(target, "sorcerer_chill", {duration = Sorcerer.CHILL_TIME})
+			chill(target)
 		end
 	end
 
@@ -15600,7 +15626,19 @@ do
 		end)
 	end
 
-	Spells.register("A2S1", flamestrike)
+	local function onFlameCast(event, state)
+		if state.id ~= FLAMESTRIKE then
+			return
+		end
+		if event == "start" then
+			flameStarts[state.caster] = state.started
+		elseif event == "interrupt" then
+			flameStarts[state.caster] = nil
+		end
+	end
+
+	Spells.register("A2S1", flamestrike, {castTime = SkillScaling.row("A2S1").castTime})
+	Cast.on(onFlameCast)
 	Spells.register("A2S5", meteor)
 	Spells.register("A2S2", elementalBurst)
 	Spells.register("A2S3", frostNova)
@@ -15613,7 +15651,10 @@ do
 			end
 		end)
 		OnUnitDeindex(function()
-			attunement[GetIndexedUnit()] = nil
+			local u = GetIndexedUnit()
+			attunement[u] = nil
+			chillEnds[u] = nil
+			flameStarts[u] = nil
 		end)
 		TimerStart(CreateTimer(), 1.00, true, function()
 			for i = 1, 7 do

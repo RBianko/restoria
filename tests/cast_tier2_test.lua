@@ -10,7 +10,7 @@ Damage = {
 Events = {onUnit = function() end}
 
 dofile(root .. "/src/heroes/skill_scaling.lua")
-for _, file in ipairs({"seer"}) do
+for _, file in ipairs({"seer", "sorcerer"}) do
 	dofile(root .. "/src/heroes/spells/" .. file .. ".lua")
 end
 
@@ -24,6 +24,7 @@ local function near(a, b) return math.abs(a - b) < 1e-9 end
 -- Cast times of table 4.2; the owner kept every number as it was, so the L1 / L2 pins below are the pre-cast values.
 local CAST = {
 	A2E1 = {time = 1.5, flat = {220, 245}, k = {1.85, 1.90}},
+	A2S1 = {time = 1.5, flat = {140, 155}, k = {1.20, 1.25}, second = {flat = {80}, k = {0.65}}},
 }
 
 for code, want in pairs(CAST) do
@@ -44,5 +45,9 @@ for _, row in ipairs(SkillScaling.ROWS) do
 		check(CAST[row.code] ~= nil, row.code .. " has a cast time outside the tier-2 cast list")
 	end
 end
+
+-- Thermal Shock: a Frost Nova chill that was on when Flamestrike began still counts at the landing.
+check(Sorcerer.chilledSince(13.0, 12.5) and Sorcerer.chilledSince(13.0, 13.0), "chill on at the cast start")
+check(not Sorcerer.chilledSince(12.0, 12.5) and not Sorcerer.chilledSince(nil, 12.5), "chill over before the cast")
 
 print("CAST_TIER2_OK")

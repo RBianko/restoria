@@ -114,6 +114,14 @@ do
 				local amount = SkillScaling.amount(hero, SkillScaling.row("A2E1"), level)
 				AT_Check(near(firstHit(since, hero, target), amount), "Chain Lightning " .. firstHit(since, hero, target) .. ", formula " .. amount)
 			end},
+		{code = "A2S1", hero = "H00U", order = "flamestrike", kind = "point", delay = Sorcerer.FLAME_DELAY,
+			setup = function() return dummy(AGGRO, 400) end,
+			landed = function(hero, target, since) return #hits(since, hero, target) > 0 end,
+			verify = function(hero, target, since, _, level)
+				local amount = SkillScaling.amount(hero, SkillScaling.row("A2S1"), level)
+				AT_Check(near(firstHit(since, hero, target), amount), "Flamestrike " .. firstHit(since, hero, target) .. ", formula " .. amount)
+				AT_Equal(Sorcerer.attunement(hero), Sorcerer.FIRE, "attuned to Fire at the finish")
+			end},
 	}
 
 	for i = 1, #SPECS do
@@ -144,8 +152,71 @@ do
 		end)
 	end)
 
+	AT_Test("cast_t2_A2S1_thermal_shock_from_cast_start", function()
+		withCaster(SPECS[2], 1, function(hero)
+			learn(hero, "A2S3", 1)
+			local target = dummy(AGGRO, 400)
+			T.ready(hero, "A2S3")
+			AT_Check(IssueTargetOrder(hero, "frostnova", target), "Frost Nova rejected")
+			AT_Check(AT_WaitUntil(function() return SkillMarks.get(target, "sorcerer_chill") ~= nil end, 2, 0.02), "no chill")
+			local chilledAt = Clock.now()
+			AT_Wait(1.6)
+			local since = #events
+			begin(hero, SPECS[2], target)
+			AT_Check(AT_WaitUntil(function() return #hits(since, hero, target) > 0 end, 4, 0.02), "Flamestrike did not land")
+			local landedAt = Clock.now() - chilledAt
+			local impact = SkillScaling.amount(hero, SkillScaling.row("A2S1"), 1)
+			local got = firstHit(since, hero, target)
+			AT_Log("INFO cast_t2 thermal shock: landed " .. string.format("%.2f", landedAt) .. " s after the chill, " .. string.format("%.1f", got) .. ", plain " .. string.format("%.1f", impact))
+			AT_Check(landedAt > Sorcerer.CHILL_TIME, "landed inside the chill: the case is not tested")
+			AT_Check(near(got, impact * Sorcerer.THERMAL_SHOCK), "Thermal Shock from a chill on at the cast start: " .. got)
+		end)
+	end)
+
 	-- Production cast times; tests may scale them with Cast.TIME_SCALE, this pins the shipped values.
-	local PRODUCTION = {A2E1 = 1.5}
+	local PRODUCTION = {A2E1 = 1.5, A2S1 = 1.5}
+
+	-- Stock behaviour of the rebased skills, now set on their Channel copies; mana and cooldown are the old values.
+	local REBASED = {
+		A2S1 = {icon = "BTNWallOfFire", x = 0, y = 2, targetType = 2, options = 3, order = "flamestrike", range = 800, area = 225,
+			cooldown = {10, 10, 10, 10, 10}, mana = {80, 90, 100, 110, 120}},
+	}
+
+	local function intField(hero, id, field, level)
+		return BlzGetAbilityIntegerLevelField(BlzGetUnitAbility(hero, id), ConvertAbilityIntegerLevelField(FourCC(field)), level - 1)
+	end
+
+	local function realField(hero, id, field, level)
+		return BlzGetAbilityRealLevelField(BlzGetUnitAbility(hero, id), ConvertAbilityRealLevelField(FourCC(field)), level - 1)
+	end
+
+	AT_Test("cast_t2_rebased_object_data", function()
+		for i = 1, #SPECS do
+			local spec = SPECS[i]
+			local want = REBASED[spec.code]
+			if want ~= nil then
+				local id = FourCC(spec.code)
+				withCaster(spec, 1, function(hero)
+					AT_Check(BlzGetAbilityIcon(id):find(want.icon, 1, true) ~= nil, spec.code .. " icon " .. BlzGetAbilityIcon(id))
+					AT_Equal(BlzGetAbilityPosX(id), want.x, spec.code .. " button x")
+					AT_Equal(BlzGetAbilityPosY(id), want.y, spec.code .. " button y")
+					for level = 1, 5 do
+						SetUnitAbilityLevel(hero, id, level)
+						local at = spec.code .. " level " .. level
+						AT_Equal(intField(hero, id, "Ncl2", level), want.targetType, at .. " target type")
+						AT_Equal(intField(hero, id, "Ncl3", level), want.options, at .. " options")
+						AT_Equal(BlzGetAbilityStringLevelField(BlzGetUnitAbility(hero, id), ConvertAbilityStringLevelField(FourCC("Ncl6")), level - 1), want.order, at .. " order")
+						AT_Check(near(realField(hero, id, "aran", level), want.range, 0.01), at .. " range " .. realField(hero, id, "aran", level))
+						if want.area ~= nil then
+							AT_Check(near(realField(hero, id, "aare", level), want.area, 0.01), at .. " area")
+						end
+						AT_Check(near(BlzGetUnitAbilityCooldown(hero, id, level - 1), want.cooldown[level], 0.01), at .. " cooldown " .. BlzGetUnitAbilityCooldown(hero, id, level - 1))
+						AT_Equal(BlzGetUnitAbilityManaCost(hero, id, level - 1), want.mana[level], at .. " mana")
+					end
+				end)
+			end
+		end
+	end)
 
 	AT_Test("cast_t2_data", function()
 		AT_Equal(Cast.TIME_SCALE, 1.00, "time scale in production")
