@@ -164,11 +164,11 @@ check(CastBar.label("Bolt", 0.72) == "Bolt  0.7" and CastBar.label("Bolt", -1) =
 
 -- Flow with fake natives.
 local fx = {}
-local fakeFrames = {bg = {}, fg = {}, done = {}, failed = {}, border = {}, text = {}}
+local fakeFrames = {bg = {}, track = {}, fg = {}, done = {}, failed = {}, border = {}, text = {}}
 function BlzGetFrameByName() return {} end
 function BlzGetOriginFrame() return {} end
 local made = 0
-function BlzCreateFrameByType() made = made + 1 return ({fakeFrames.bg, fakeFrames.fg, fakeFrames.done, fakeFrames.failed, fakeFrames.border, fakeFrames.text})[made] end
+function BlzCreateFrameByType() made = made + 1 return ({fakeFrames.bg, fakeFrames.track, fakeFrames.fg, fakeFrames.done, fakeFrames.failed, fakeFrames.border, fakeFrames.text})[made] end
 function BlzFrameSetSize() end
 function BlzFrameSetAbsPoint() end
 function BlzFrameClearAllPoints() end
@@ -182,7 +182,7 @@ local deindex = nil
 function OnUnitDeindex(fn) deindex = fn end
 Cast.init()
 advance(0)
-check(made == 6, "bar frames made at elapsed 0")
+check(made == 7, "bar frames made at elapsed 0")
 
 local effects = {}
 local casts = {}

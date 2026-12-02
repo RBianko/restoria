@@ -1445,10 +1445,14 @@ CastBar = {
 do
 	local FILL = "ui\\feedback\\xpbar\\human-bigbar-fill.blp"
 	local BORDER = "ui\\feedback\\xpbar\\human-xpbar-border.blp"
-	local X, Y, W, H = 0.40, 0.19, 0.20, 0.014
+	local PLATE = "replaceabletextures\\teamcolor\\teamcolor00"
+	local X, Y = 0.40, 0.19
+	-- Border at its native 11.9:1; the fill's own black padding sits under the border bands.
+	local BW, BH = 0.220, 0.0185
+	local FW, FH = 0.2172, 0.0149
 	local EMPTY_COLOR = "|cff8c8c8c"
 	local CELL = "l"
-	local bg, fg, done, failed, border, text = nil, nil, nil, nil, nil, nil
+	local bg, track, fg, done, failed, border, text = nil, nil, nil, nil, nil, nil, nil
 	local shown = {}
 
 	function CastBar.fill(started, deadline, now)
@@ -1473,14 +1477,14 @@ do
 		return string.format("%s  %.1f", label, math.max(0.00, left))
 	end
 
-	local function bar(parent, name, color)
+	local function bar(parent, name, texture, color, w, h)
 		local f = BlzCreateFrameByType("SIMPLESTATUSBAR", name, parent, "", 0)
 		if f ~= nil then
-			BlzFrameSetTexture(f, FILL, 0, false)
+			BlzFrameSetTexture(f, texture, 0, false)
 			BlzFrameSetVertexColor(f, color)
 			BlzFrameClearAllPoints(f)
 			BlzFrameSetAbsPoint(f, FRAMEPOINT_CENTER, X, Y)
-			BlzFrameSetSize(f, W, H)
+			BlzFrameSetSize(f, w, h)
 			BlzFrameSetMinMaxValue(f, 0, 100)
 			BlzFrameSetValue(f, 0)
 			BlzFrameSetVisible(f, false)
@@ -1490,22 +1494,25 @@ do
 
 	local function create()
 		local ui = BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
-		bg = bar(BlzGetFrameByName("ConsoleUI", 0), "RestoriaCastBarBack", BlzConvertColor(230, 45, 45, 45))
+		-- The border's corners outside the bevel are opaque black: a slightly larger black plate makes them its edge.
+		bg = bar(BlzGetFrameByName("ConsoleUI", 0), "RestoriaCastBarBack", PLATE, BlzConvertColor(255, 0, 0, 0), BW + 0.0024, BH + 0.0024)
 		if bg == nil then
 			return
 		end
 		BlzFrameSetValue(bg, 100)
-		-- Fills are children of the back: as later siblings they drew under it on screen.
-		fg = bar(bg, "RestoriaCastBar", BlzConvertColor(255, 255, 210, 0))
-		done = bar(bg, "RestoriaCastBarDone", BlzConvertColor(255, 70, 230, 70))
-		failed = bar(bg, "RestoriaCastBarFailed", BlzConvertColor(255, 235, 45, 45))
+		-- Each layer is a child of the one below: later siblings drew under earlier ones on screen.
+		track = bar(bg, "RestoriaCastBarTrack", FILL, BlzConvertColor(255, 50, 50, 50), FW, FH)
+		BlzFrameSetValue(track, 100)
+		fg = bar(track, "RestoriaCastBar", FILL, BlzConvertColor(255, 255, 210, 0), FW, FH)
+		done = bar(track, "RestoriaCastBarDone", FILL, BlzConvertColor(255, 70, 230, 70), FW, FH)
+		failed = bar(track, "RestoriaCastBarFailed", FILL, BlzConvertColor(255, 235, 45, 45), FW, FH)
 		BlzFrameSetValue(done, 100)
 		border = BlzCreateFrameByType("BACKDROP", "RestoriaCastBarBorder", ui, "", 0)
 		if border ~= nil then
 			BlzFrameSetTexture(border, BORDER, 0, true)
 			BlzFrameClearAllPoints(border)
 			BlzFrameSetAbsPoint(border, FRAMEPOINT_CENTER, X, Y)
-			BlzFrameSetSize(border, W + 0.012, H + 0.008)
+			BlzFrameSetSize(border, BW, BH)
 			BlzFrameSetEnable(border, false)
 			BlzFrameSetVisible(border, false)
 		end
@@ -1537,6 +1544,7 @@ do
 			BlzFrameSetValue(active, value)
 		end
 		show(bg, visible)
+		show(track, visible)
 		show(fg, visible and active == fg)
 		show(done, visible and active == done)
 		show(failed, visible and active == failed)
@@ -1607,7 +1615,7 @@ do
 	end
 
 	function CastBar.frames()
-		return bg, fg, text, done, failed, border
+		return bg, fg, text, done, failed, border, track
 	end
 
 	function CastBar.init()
