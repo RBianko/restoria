@@ -354,8 +354,8 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   was): injured allied units within 450 (the Prophet too) heal `120 + 1.0 x INT` (L2-5 by the curve: 135 + 1.05 ..
   180 + 1.2), enemies within 450 take `80 + 0.7 x INT` (90 + 0.75 .. 120 + 0.9) elemental. **Ultimate A2P3
   Resurrection** (same object, now 3 levels, `areq` `R2U0`, button (2, 1) key D; `ANcl` point, order `resurrection`, 3 s
-  follow-through, Ncl5 0 so a move order cancels it): when the channel ends after the full 3 s (end-cast time,
-  `Prophet.completed`), every dead allied player hero within 300 of the point is revived where it fell with 30 / 40 /
+  follow-through, Ncl5 0 so a move order cancels it; a `Cast` skill, cast time 3.0 s, `Prophet.CHANNEL_TIME`): when the cast
+  finishes (any order, stun, silence or death before that interrupts it and gives mana and cooldown back), every dead allied player hero within 300 of the point is revived where it fell with 30 / 40 /
   50 % HP and mana (`Prophet.REVIVE_SHARE`) and its pending village respawn is cancelled (`Respawn.revived`).
   CD 20 / 25 / 9, mana 110 / 50 / 70; ult CD 150 / 120 / 90, mana 150.
 - **Defender** (`heroes/spells/defender.lua`, `Defender`; pilot of the ultimates, revision 2): A2D1 Bulwark (copy of
@@ -606,10 +606,11 @@ Autotests `balance_skill_<code>_*` in `autotest/tests/tier2_rev2_ults.lua` plus 
   now tracks its end, so a 4 s Crescendo inside the finale never cuts it short) and a third hidden copy `A2H7` (`AOae`
   copy of `A2H5`, buff `B8H2`), both at the War Song level; every attack of the Herald crits (x `1.6 + 0.003 x AGI`, red
   number); Rallying Verse runs once at its level at the start (the Herald is rallied too). `Herald.finaleLeft`.
-- **Sniper A2N5 Deadeye** (`ANcl` unit, order `thunderbolt`, range 1800, follow-through Ncl1 1.5 s, Ncl5 0, CD 60 / 50 / 40,
-  mana 100): a red `SPLK` lightning (`SetLightningColor`) follows Sniper and target every 0.05 s; on `SPELL_ENDCAST` after
-  at least 1.35 s (the Prophet's rule) with both alive, the target takes `500 + 4 x AGI` / `575 + 4.1` / `650 + 4.2`
-  **elemental**, which ignores armor (`libs.md`); a move order breaks the aim and nothing fires. `Sniper.aimOf`.
+- **Sniper A2N5 Deadeye** (`ANcl` unit, order `thunderbolt`, range 1800, Ncl5 0, CD 60 / 50 / 40,
+  mana 100; a `Cast` skill, cast time 1.5 s, `Sniper.AIM_TIME`): a red `SPLK` lightning (`SetLightningColor`) follows Sniper and target every 0.05 s
+  from the cast's start to its end; when the cast finishes with both alive, the target takes `500 + 4 x AGI` / `575 + 4.1` / `650 + 4.2`
+  **elemental**, which ignores armor (`libs.md`); a move order, the target's death or leaving 2100 range breaks the aim
+  (mana and cooldown back) and nothing fires. `Sniper.aimOf`.
 - **Damned A2M4 Requiem** (`ANcl` no target, order `roar`, CD 90 / 80 / 70, mana 175): enemies within 600 get mark `requiem`
   (8 s, damage taken x 1.20 / 1.25 / 1.30, stacks with Wail) and a `DummyCast` of `A2M5` (`ACsw` copy of `A2N4`, 30 % move
   slow, 8 s, buff `B8M1`); non-hero, non-boss ones flee 2 s with the Wail fear code.
