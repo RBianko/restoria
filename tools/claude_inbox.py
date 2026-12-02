@@ -22,6 +22,8 @@ def scan():
             with open(path, encoding="utf-8") as f:
                 text = CODE.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), f.read())
             for m in COMMENT.finditer(text):
+                if not m.group(1).strip():
+                    continue
                 line = text.count("\n", 0, m.start()) + 1
                 found.append((rel, line, "comment", " ".join(m.group(1).split())))
             for i, row in enumerate(text.split("\n"), 1):
