@@ -13,6 +13,8 @@ SKILLS = {
     "A003": ("drunkenhaze", ("A3E1", "AHtb")),
     "A00T": ("possession", None),
     "A01J": ("hex", ("A3E2", "AHtb")),
+    "A016": ("controlmagic", None),
+    "A01O": ("transmute", None),
 }
 UI_FIELDS = ("anam", "aart", "abpx", "abpy", "ahky")
 

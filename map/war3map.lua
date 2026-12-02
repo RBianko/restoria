@@ -14662,8 +14662,8 @@ do
 		{code = "A01D", kind = "damage", shape = "aoe", stat = "STR", damage = "physical", flat = {35, 50, 70, 80, 100}, k = {0.70, 0.85, 0.85, 0.90, 0.85}},
 		{code = "A01C", kind = "damage", shape = "aoe", stat = "INT", flat = {40, 55, 75, 90, 105}, k = {0.85, 1.00, 1.00, 1.05, 1.05}},
 		{code = "A05T", kind = "damage", shape = "backstab", stat = "INT", damage = "physical", flat = {60, 85, 115, 135, 160}, k = {1.45, 1.65, 1.75, 1.80, 1.90}},
-		{code = "A016", kind = "heal", shape = "heal", stat = "INT", flat = {45, 60, 80, 95, 110}, k = {0.95, 1.10, 1.15, 1.20, 1.25}},
-		{code = "A01O", kind = "heal", shape = "chain", stat = "INT", flat = {85, 125, 160, 190, 225}, k = {1.95, 2.15, 2.30, 2.40, 2.45}, targets = 3, growth = 1.2},
+		{code = "A016", kind = "heal", shape = "heal", stat = "INT", flat = {45, 60, 80, 95, 110}, k = {0.95, 1.10, 1.15, 1.20, 1.25}, castTime = 1.5, label = "Magic of Light"},
+		{code = "A01O", kind = "heal", shape = "chain", stat = "INT", flat = {85, 125, 160, 190, 225}, k = {1.95, 2.15, 2.30, 2.40, 2.45}, targets = 3, growth = 1.2, castTime = 2.0, label = "Stream of Light"},
 		{code = "A00R", kind = "heal", shape = "hot", stat = "INT", flat = {90, 120, 155, 190, 225}, k = {1.90, 2.15, 2.30, 2.40, 2.45}, duration = 7, ticks = 7},
 		{code = "A01R", kind = "heal", shape = "hot", stat = "INT", flat = {65, 95, 125, 155, 180}, k = {1.45, 1.65, 1.75, 1.85, 1.95}, duration = 10, ticks = 10},
 		-- Tier 2: levels 1-2 as designed, 3-5 by the tier-2 curve (a list where level 2 is off the curve).
@@ -15077,6 +15077,8 @@ do
 	local LOOKS = {
 		A00T = {lightning = "CLPB", art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
 		A01J = {dummy = "A3E2", order = "thunderbolt"},
+		A016 = {art = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"},
+		A01O = {lightning = "HWPB", bounce = "HWSB", art = "Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl"},
 	}
 
 	local function kindOf(row)
@@ -15201,8 +15203,13 @@ do
 		local radius = areaOf(caster, row, level, 500.00)
 		local owner = GetOwningPlayer(caster)
 		local healed = {}
-		local current = target
+		local look = LOOKS[row.code]
+		local from, current = caster, target
 		for i = 1, row.targets do
+			if look ~= nil then
+				flash(i == 1 and look.lightning or look.bounce, from, current)
+				DestroyEffect(AddSpecialEffectTarget(look.art, current, "origin"))
+			end
 			Heal.apply(caster, current, shares[i])
 			healed[current] = true
 			local bounce = Targets.near(GetUnitX(current), GetUnitY(current), radius, function(u)
@@ -15213,7 +15220,7 @@ do
 			if bounce == nil then
 				return
 			end
-			current = bounce.unit
+			from, current = current, bounce.unit
 		end
 	end
 

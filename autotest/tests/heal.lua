@@ -143,7 +143,7 @@ do
 		withHero("H00E", function(hero)
 			UnitAddAbility(hero, FourCC("A016"))
 			local ally = wounded(P, 100)
-			local h = castHeal(hero, "A016", "holybolt", ally)
+			local h = castHeal(hero, "A016", "controlmagic", ally)
 			AT_Equal(h.target, ally, "A016 target")
 			local expected = SkillScaling.amount(hero, SkillScaling.row("A016"), GetUnitAbilityLevel(hero, FourCC("A016")))
 			AT_Check(near(h.amount, expected), "A016 base " .. h.amount .. " ~= " .. expected)

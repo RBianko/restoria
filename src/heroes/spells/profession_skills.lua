@@ -7,6 +7,8 @@ do
 	local LOOKS = {
 		A00T = {lightning = "CLPB", art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
 		A01J = {dummy = "A3E2", order = "thunderbolt"},
+		A016 = {art = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"},
+		A01O = {lightning = "HWPB", bounce = "HWSB", art = "Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl"},
 	}
 
 	local function kindOf(row)
@@ -131,8 +133,13 @@ do
 		local radius = areaOf(caster, row, level, 500.00)
 		local owner = GetOwningPlayer(caster)
 		local healed = {}
-		local current = target
+		local look = LOOKS[row.code]
+		local from, current = caster, target
 		for i = 1, row.targets do
+			if look ~= nil then
+				flash(i == 1 and look.lightning or look.bounce, from, current)
+				DestroyEffect(AddSpecialEffectTarget(look.art, current, "origin"))
+			end
 			Heal.apply(caster, current, shares[i])
 			healed[current] = true
 			local bounce = Targets.near(GetUnitX(current), GetUnitY(current), radius, function(u)
@@ -143,7 +150,7 @@ do
 			if bounce == nil then
 				return
 			end
-			current = bounce.unit
+			from, current = current, bounce.unit
 		end
 	end
 

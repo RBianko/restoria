@@ -15279,25 +15279,25 @@ Stream of Light [|cffffcc00Level 4 of 5|r]
 STRING 6403
 // Abilities: A01O (The flow of light), Ubertip (Tooltip - Normal - Extended)
 {
-Heals up to |cffffcc003|r allied targets for |cffffcc0085 + 1.95 x INT|r HP in total, each successive target gaining |cffffcc0020%|r more healing.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Heals up to |cffffcc003|r allied targets for |cffffcc0085 + 1.95 x INT|r HP in total, each successive target gaining |cffffcc0020%|r more healing.|nHeal power increases the healing.|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6404
 // Abilities: A01O (The flow of light), Ubertip (Tooltip - Normal - Extended)
 {
-Heals up to |cffffcc003|r allied targets for |cffffcc00125 + 2.15 x INT|r HP in total, each successive target gaining |cffffcc0020%|r more healing.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Heals up to |cffffcc003|r allied targets for |cffffcc00125 + 2.15 x INT|r HP in total, each successive target gaining |cffffcc0020%|r more healing.|nHeal power increases the healing.|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6405
 // Abilities: A01O (The flow of light), Ubertip (Tooltip - Normal - Extended)
 {
-Heals up to |cffffcc003|r allied targets for |cffffcc00160 + 2.3 x INT|r HP in total, each successive target gaining |cffffcc0020%|r more healing.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Heals up to |cffffcc003|r allied targets for |cffffcc00160 + 2.3 x INT|r HP in total, each successive target gaining |cffffcc0020%|r more healing.|nHeal power increases the healing.|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6406
 // Abilities: A01O (The flow of light), Ubertip (Tooltip - Normal - Extended)
 {
-Heals up to |cffffcc003|r allied targets for |cffffcc00190 + 2.4 x INT|r HP in total, each successive target gaining |cffffcc0020%|r more healing.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Heals up to |cffffcc003|r allied targets for |cffffcc00190 + 2.4 x INT|r HP in total, each successive target gaining |cffffcc0020%|r more healing.|nHeal power increases the healing.|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6407
@@ -15309,7 +15309,7 @@ Stream of Light [|cffffcc00Level 5 of 5|r]
 STRING 6408
 // Abilities: A01O (The flow of light), Ubertip (Tooltip - Normal - Extended)
 {
-Heals up to |cffffcc003|r allied targets for |cffffcc00225 + 2.45 x INT|r HP in total, each successive target gaining |cffffcc0020%|r more healing.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 10 sec.
+Heals up to |cffffcc003|r allied targets for |cffffcc00225 + 2.45 x INT|r HP in total, each successive target gaining |cffffcc0020%|r more healing.|nHeal power increases the healing.|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 10 sec.
 }
 
 STRING 6409
@@ -16125,31 +16125,31 @@ Increases the damage dealt by the selected target by |cffffcc0018%|r for |cffffc
 STRING 6544
 // Abilities: A016 (The magic of light), Ubertip (Tooltip - Normal - Extended)
 {
-Light magic instantly restores |cffffcc0045 + 0.95 x INT|r HP to the target.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Light magic instantly restores |cffffcc0045 + 0.95 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6545
 // Abilities: A016 (The magic of light), Ubertip (Tooltip - Normal - Extended)
 {
-Light magic instantly restores |cffffcc0060 + 1.1 x INT|r HP to the target.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Light magic instantly restores |cffffcc0060 + 1.1 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6546
 // Abilities: A016 (The magic of light), Ubertip (Tooltip - Normal - Extended)
 {
-Light magic instantly restores |cffffcc0080 + 1.15 x INT|r HP to the target.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Light magic instantly restores |cffffcc0080 + 1.15 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6547
 // Abilities: A016 (The magic of light), Ubertip (Tooltip - Normal - Extended)
 {
-Light magic instantly restores |cffffcc0095 + 1.2 x INT|r HP to the target.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Light magic instantly restores |cffffcc0095 + 1.2 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6548
 // Abilities: A016 (The magic of light), Ubertip (Tooltip - Normal - Extended)
 {
-Light magic instantly restores |cffffcc00110 + 1.25 x INT|r HP to the target.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 5 sec.
+Light magic instantly restores |cffffcc00110 + 1.25 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 5 sec.
 }
 
 STRING 6549
