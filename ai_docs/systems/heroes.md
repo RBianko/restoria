@@ -174,8 +174,8 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
    exactly once. Several professions may share one mentor if their base heroes or books differ.
 2. Book: an item type for the book (object data), plus a way to get it (shop, drop); add it to `ITEM_TYPES` in
    `systems/save_load/save_load.lua` (append only) so it survives save/load.
-3. Hero type: the profession hero unit (empty `uhab`; skills are granted by code); append it to `HERO_TYPES` in
-   `save_load.lua`.
+3. Hero type: the profession hero unit (empty `uhab`; skills are granted by code; food cost `ufoo` 0, or `ReviveHero`
+   fails and the hero never respawns); append it to `HERO_TYPES` in `save_load.lua`.
 4. Row: append `{id, tier, from = {...}, to, book, mentor, minLevel, skills = {...}}` to
    `PROFESSIONS`. Tier 1 starts from base heroes (`BASE_SKILLS`), tier n from tier n - 1 profession heroes. Skills
    with a scripted effect also need a `Spells.register` handler (`heroes/spells/`).
@@ -614,6 +614,8 @@ destroys the dialog at once and the sleeping action then returns without moving 
 record, and a hero alive when the sleep ends is left alone. `Respawn.pending(hero)` tells whether the village respawn
 is still to come.
 `PetHeroDead` runs on the same death (see pet).
+Every hero type has food cost 0: the players have no food supply, and a tier-2 hero with the stock 5 food never
+revived (fixed 2026-12-02 on 11 tier-2 heroes; tests `profession_heroes_use_no_food`, `tier2_hero_respawns_after_swap`).
 
 ## Pet system (`pet.lua`)
 
