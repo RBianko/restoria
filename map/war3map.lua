@@ -17951,6 +17951,174 @@ do
 		end)
 	end
 end
+Chain = {}
+
+do
+	Chain.GATES = {
+		{zone = "bandit_camps", type = "LTg3", x = -9920.0, y = -5504.0, guide = "King Alred"},
+		{zone = "frozen_valley", type = "ITg2", x = -12832.0, y = -7904.0, guide = "King Alred"},
+		{zone = "the_deadly_way", type = "DTg3", x = -6848.0, y = -2176.0, guide = "the Dark Wizard"},
+	}
+
+	-- quest = the boss quest of the step, next = the first quest its trophy opens.
+	Chain.STEPS = {
+		{id = "wolfern", boss = "vulfern", trophy = "I02L", quest = {legacy = 3}, next = {legacy = 4}},
+		{id = "bernaoz", boss = "bernaoz", trophy = "I02K", quest = {legacy = 6}, next = {legacy = 7}},
+		{id = "amatista", boss = "amatista", trophy = "I02J", quest = {legacy = 7}, next = {legacy = 9}},
+		{id = "noaru", boss = "noaru", trophy = "I580", quest = {legacy = 9}, next = {quest = "bc_orders"}},
+		{id = "cospar", boss = "cospar", trophy = "I581", quest = {quest = "bc_cospar"}, next = {quest = "fv_road"}},
+		{id = "askara", boss = "askara", trophy = "I582", quest = {quest = "askara"}, next = {quest = "cronk"}},
+		{id = "cronk", boss = "cronk", trophy = "I583", quest = {quest = "cronk"}, next = {quest = "balar"}},
+		{id = "balar", boss = "balar", trophy = "I584", quest = {quest = "balar"}, next = {quest = "dw_road"}},
+	}
+
+	local stepById = {}
+	for i = 1, #Chain.STEPS do
+		stepById[Chain.STEPS[i].id] = Chain.STEPS[i]
+	end
+	local gateByZone = {}
+	for i = 1, #Chain.GATES do
+		gateByZone[Chain.GATES[i].zone] = Chain.GATES[i]
+	end
+
+	local opened = {}
+	local gates = {}
+
+	function Chain.step(id)
+		return stepById[id]
+	end
+
+	-- The pass of the step after `id`: that step's boss quest completed, or its trophy.
+	function Chain.pass(id)
+		local s = assert(stepById[id], "Chain.pass: unknown step " .. tostring(id))
+		return {quest = s.quest.quest, legacy = s.quest.legacy, trophy = s.trophy}
+	end
+
+	function Chain.legacyIdle(n)
+		return udg_Quest_Part[udg_Quest_Index[n]] == 0
+	end
+
+	function Chain.legacyDone(n)
+		local q = udg_Quest[udg_Quest_Index[n]]
+		return q ~= nil and IsQuestCompleted(q)
+	end
+
+	function Chain.idle(ref)
+		if ref.legacy then
+			return Chain.legacyIdle(ref.legacy)
+		end
+		local q = QuestKit.get(ref.quest)
+		return q ~= nil and q.state == QuestKit.IDLE
+	end
+
+	function Chain.done(ref)
+		if ref.legacy then
+			return Chain.legacyDone(ref.legacy)
+		end
+		local q = QuestKit.get(ref.quest)
+		return q ~= nil and q.state == QuestKit.COMPLETED
+	end
+
+	-- A trophy that opens nothing does not drop.
+	function Chain.trophyDrops(id)
+		local s = stepById[id]
+		return Chain.idle(s.quest) and Chain.idle(s.next)
+	end
+
+	-- Legacy givers: the trophy is a pass when carried by the hero or its pet; it is used up only when needed.
+	function Chain.carries(hero, code)
+		return QuestKit.carries(hero, FourCC(code))
+	end
+
+	function Chain.useTrophy(hero, code, alreadyPassed)
+		if not alreadyPassed then
+			QuestKit.takeOne(hero, FourCC(code))
+		end
+	end
+
+	function Chain.isOpen(zone)
+		return opened[zone] == true
+	end
+
+	function Chain.gate(zone)
+		return gates[zone]
+	end
+
+	function Chain.zoneName(zone)
+		local z = WorldZones.get(zone)
+		return z and z.name or zone
+	end
+
+	function Chain.closedText(zone)
+		local g = gateByZone[zone]
+		return "|cFF77BBFFThe road to " .. Chain.zoneName(zone) .. " is closed. " .. (g and g.guide or "Someone") .. " knows the way.|r"
+	end
+
+	local function changed()
+		if Trig_Teleport_InitActions ~= nil then
+			Trig_Teleport_InitActions()
+		end
+		QuestKit.refreshAll()
+	end
+
+	function Chain.open(zone)
+		if opened[zone] then
+			return false
+		end
+		opened[zone] = true
+		local d = gates[zone]
+		if d ~= nil then
+			SetDestructableInvulnerable(d, false)
+			ModifyGateBJ(bj_GATEOPERATION_OPEN, d)
+		end
+		DisplayTimedTextToForce(GetPlayersAll(), 15.00, "|cffffcc00The gate to " .. Chain.zoneName(zone) .. " is open.|r")
+		changed()
+		return true
+	end
+
+	local function shut(d)
+		ModifyGateBJ(bj_GATEOPERATION_CLOSE, d)
+		SetDestructableInvulnerable(d, true)
+	end
+
+	function Chain.close(zone)
+		opened[zone] = nil
+		if gates[zone] ~= nil then
+			shut(gates[zone])
+		end
+		changed()
+	end
+
+	local function find(def)
+		local found = nil
+		local r = Rect(def.x - 64.0, def.y - 64.0, def.x + 64.0, def.y + 64.0)
+		EnumDestructablesInRect(r, nil, function()
+			local d = GetEnumDestructable()
+			if GetDestructableTypeId(d) == FourCC(def.type) then
+				found = d
+			end
+		end)
+		RemoveRect(r)
+		return found
+	end
+
+	function Chain.init()
+		local missing = {}
+		for i = 1, #Chain.GATES do
+			local def = Chain.GATES[i]
+			local d = find(def)
+			gates[def.zone] = d
+			if d == nil then
+				missing[#missing + 1] = def.type .. " (" .. def.zone .. ") at (" .. def.x .. ", " .. def.y .. ")"
+			elseif not opened[def.zone] then
+				shut(d)
+			end
+		end
+		if #missing > 0 then
+			error("Chain: gates not placed, those zones stay open on foot: " .. table.concat(missing, ", "))
+		end
+	end
+end
 do
 	local playerForces = {}
 
@@ -19417,8 +19585,9 @@ do
 		id = true, plan = true, giver = true, name = true, tag = true, objective = true, icon = true, creep = true,
 		kill = true, count = true, visit = true, collect = true, perPlayer = true, repeatable = true,
 		level = true, minLevel = true, gold = true, exp = true, items = true, startText = true, endText = true, onComplete = true,
-		heroItem = true,
+		heroItem = true, pass = true, acceptAbove = true, zone = true, onAccept = true,
 	}
+	local PASS_KEYS = {quest = true, legacy = true, trophy = true}
 	local COLLECT_KEYS = {item = true, count = true, from = true, chance = true}
 
 	local givers = {}
@@ -19521,6 +19690,20 @@ do
 			assert(isCode(def.heroItem), name .. ": heroItem " .. tostring(def.heroItem) .. " is not an item rawcode")
 			def.heroItemId = FourCC(def.heroItem)
 		end
+		if def.pass ~= nil then
+			assert(type(def.pass) == "table", name .. ": pass must be a table")
+			for key in pairs(def.pass) do
+				assert(PASS_KEYS[key], name .. ": unknown pass field " .. tostring(key))
+			end
+			assert((def.pass.quest ~= nil) ~= (def.pass.legacy ~= nil), name .. ": pass needs exactly one of quest, legacy")
+			assert(def.pass.quest == nil or type(def.pass.quest) == "string", name .. ": pass quest must be a quest id")
+			assert(def.pass.legacy == nil or math.type(def.pass.legacy) == "integer", name .. ": pass legacy must be a quest number")
+			assert(def.pass.trophy == nil or isCode(def.pass.trophy), name .. ": pass trophy " .. tostring(def.pass.trophy) .. " is not an item rawcode")
+			def.trophyId = def.pass.trophy and FourCC(def.pass.trophy)
+		end
+		assert(def.zone == nil or type(def.zone) == "string", name .. ": zone must be a zone id")
+		assert(def.acceptAbove == nil or def.acceptAbove == true, name .. ": acceptAbove must be true or absent")
+		assert(def.onAccept == nil or type(def.onAccept) == "function", name .. ": onAccept must be a function")
 		def.giverDef = giver
 		def.state = QuestKit.IDLE
 		def.kills = 0
@@ -19662,6 +19845,70 @@ do
 		return "(Level |cffffcc00" .. q.minLevel .. "-" .. q.level .. "|r) " .. title(q)
 	end
 
+	local function addSlots(slots, unit)
+		if unit == nil then
+			return
+		end
+		for slot = 0, bj_MAX_INVENTORY - 1 do
+			local item = UnitItemInSlot(unit, slot)
+			if item ~= nil then
+				slots[#slots + 1] = {typeId = GetItemTypeId(item), charges = GetItemCharges(item), item = item}
+			end
+		end
+	end
+
+	-- The hero's slots, then its pet's open bag (as Craft counts them).
+	local function slotsOf(hero)
+		local slots = {}
+		addSlots(slots, hero)
+		addSlots(slots, udg_Pet[GetConvertedPlayerId(GetOwningPlayer(hero))])
+		return slots
+	end
+
+	function QuestKit.carries(hero, typeId)
+		local slots = slotsOf(hero)
+		for i = 1, #slots do
+			if slots[i].typeId == typeId then
+				return true
+			end
+		end
+		return false
+	end
+
+	function QuestKit.takeOne(hero, typeId)
+		local plan = QuestKit.takePlan(slotsOf(hero), typeId, 1)
+		if plan == nil then
+			return false
+		end
+		local step = plan[1]
+		if step.remove then
+			RemoveItem(step.slot.item)
+		else
+			SetItemCharges(step.slot.item, GetItemCharges(step.slot.item) - 1)
+		end
+		return true
+	end
+
+	local function passedBefore(q)
+		local p = q.pass
+		if p == nil then
+			return true
+		end
+		if p.legacy ~= nil then
+			return Chain.legacyDone(p.legacy)
+		end
+		local before = questById[p.quest]
+		return before ~= nil and before.state == QuestKit.COMPLETED
+	end
+
+	local function zoneOpen(q)
+		return q.zone == nil or Chain.isOpen(q.zone)
+	end
+
+	local function offered(q)
+		return q.state == QuestKit.IDLE and not q.blocked and zoneOpen(q) and passedBefore(q)
+	end
+
 	local function refreshMark(giver)
 		if giver.mark then
 			DestroyEffect(giver.mark)
@@ -19671,13 +19918,16 @@ do
 		for i = 1, #giver.quests do
 			local state = giver.quests[i].state
 			ready = ready or state == QuestKit.DONE
-			available = available or (state == QuestKit.IDLE and not giver.quests[i].blocked)
+			available = available or offered(giver.quests[i])
 			active = active or state == QuestKit.ACTIVE
 		end
 		for i = 1, #giver.visits do
 			ready = ready or giver.visits[i].state == QuestKit.ACTIVE
 		end
 		local model = (ready and MARK_READY) or (available and MARK_AVAILABLE) or (active and MARK_ACTIVE) or nil
+		if giver.hideMark ~= nil and giver.hideMark() then
+			model = nil
+		end
 		if model and giver.unit then
 			giver.mark = AddSpecialEffectTarget(model, giver.unit, "overhead")
 		end
@@ -19690,6 +19940,9 @@ do
 	end
 
 	local function start(q, hero)
+		if q.trophyId ~= nil and not passedBefore(q) then
+			QuestKit.takeOne(hero, q.trophyId)
+		end
 		q.state = QuestKit.ACTIVE
 		q.kills = 0
 		q.total = goal(q)
@@ -19707,6 +19960,9 @@ do
 		FlashQuestDialogButton()
 		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, q.startText)
 		QuestMessageAllies(GetOwningPlayer(hero), bj_QUESTMESSAGE_DISCOVERED, NEW_QUEST .. ": " .. title(q))
+		if q.onAccept then
+			q.onAccept(q, hero)
+		end
 	end
 
 	local function reward(q, hero)
@@ -19748,25 +20004,9 @@ do
 		end
 	end
 
-	local function addSlots(slots, unit)
-		if unit == nil then
-			return
-		end
-		for slot = 0, bj_MAX_INVENTORY - 1 do
-			local item = UnitItemInSlot(unit, slot)
-			if item ~= nil then
-				slots[#slots + 1] = {typeId = GetItemTypeId(item), charges = GetItemCharges(item), item = item}
-			end
-		end
-	end
-
-	-- The turning-in hero's slots, then its pet's open bag (as Craft counts them).
 	local function handIn(q, hero)
 		local owner = GetOwningPlayer(hero)
-		local slots = {}
-		addSlots(slots, hero)
-		addSlots(slots, udg_Pet[GetConvertedPlayerId(owner)])
-		local plan, held = QuestKit.takePlan(slots, q.collectRow.typeId, q.total)
+		local plan, held = QuestKit.takePlan(slotsOf(hero), q.collectRow.typeId, q.total)
 		if plan == nil then
 			DisplayTextToAllies(owner, "|cffffcc00You have|r " .. held .. "/" .. q.total .. " " .. q.creep)
 			return false
@@ -19791,21 +20031,31 @@ do
 		end
 	end
 
-	-- One-shot rows before repeatables, so a repeatable never blocks a chain; the first one in the hero's window starts.
+	local function canAccept(q, hero)
+		local level = GetHeroLevel(hero)
+		return level >= q.minLevel and (level <= q.level or q.acceptAbove == true)
+	end
+
+	-- One-shot rows before repeatables, so a repeatable never blocks a chain; the first one the hero can accept starts.
+	-- A row waits for its zone's gate and for its pass (the previous quest completed, or the trophy carried).
 	local function nextQuest(giver, hero)
-		local first = nil
-		for pass = 1, 2 do
+		local first, closed = nil, nil
+		for round = 1, 2 do
 			for i = 1, #giver.quests do
 				local q = giver.quests[i]
-				if q.state == QuestKit.IDLE and not q.blocked and (q.repeatable == true) == (pass == 2) then
-					first = first or q
-					if inWindow(q, hero) then
-						return q
+				if q.state == QuestKit.IDLE and not q.blocked and (q.repeatable == true) == (round == 2) then
+					if not zoneOpen(q) then
+						closed = closed or q
+					elseif passedBefore(q) or (q.trophyId ~= nil and QuestKit.carries(hero, q.trophyId)) then
+						first = first or q
+						if canAccept(q, hero) then
+							return q
+						end
 					end
 				end
 			end
 		end
-		return nil, first
+		return nil, first, closed
 	end
 
 	-- One action per approach: turn in everything that is done, otherwise start the next open quest.
@@ -19830,7 +20080,7 @@ do
 			end
 		end
 		if not turnedIn then
-			local q, outside = nextQuest(giver, hero)
+			local q, outside, closed = nextQuest(giver, hero)
 			if q then
 				start(q, hero)
 				if q.visit then
@@ -19840,6 +20090,8 @@ do
 				local force = QuestPlayerForce(GetOwningPlayer(hero))
 				QuestMessageBJ(force, bj_QUESTMESSAGE_DISCOVERED, levelLine(outside))
 				DisplayTextToForce(force, LEVEL_WRONG)
+			elseif closed then
+				DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(hero)), Chain.closedText(closed.zone))
 			end
 		end
 		for i = 1, #touched do
@@ -19885,6 +20137,24 @@ do
 
 	function QuestKit.giverMark(id)
 		return giverById[id].markModel
+	end
+
+	function QuestKit.refreshAll()
+		for i = 1, #givers do
+			refreshMark(givers[i])
+		end
+	end
+
+	-- Every quest a pass names must exist; returns the unknown ones.
+	function QuestKit.unknownPasses()
+		local unknown = {}
+		for i = 1, #quests do
+			local p = quests[i].pass
+			if p ~= nil and p.quest ~= nil and questById[p.quest] == nil then
+				unknown[#unknown + 1] = quests[i].id .. " -> " .. p.quest
+			end
+		end
+		return unknown
 	end
 
 	local function findByType(code)
@@ -19944,6 +20214,9 @@ do
 			if q.heroItemId ~= nil then
 				check({code = q.heroItem, typeId = q.heroItemId})
 			end
+			if q.trophyId ~= nil then
+				check({code = q.pass.trophy, typeId = q.trophyId})
+			end
 		end
 		return unknown
 	end
@@ -19958,6 +20231,8 @@ do
 			return true
 		end)
 		assert(#unknown == 0, "QuestKit: unknown item types " .. table.concat(unknown, ", "))
+		local passes = QuestKit.unknownPasses()
+		assert(#passes == 0, "QuestKit: passes name unknown quests " .. table.concat(passes, ", "))
 		local missing = {}
 		for i = 1, #givers do
 			local giver = givers[i]
@@ -19965,6 +20240,13 @@ do
 			if giver.unit == nil then
 				missing[#missing + 1] = giver.id .. " (" .. giver.type .. ")"
 			else
+				if giver.rename ~= nil then
+					if IsUnitType(giver.unit, UNIT_TYPE_HERO) then
+						BlzSetHeroProperName(giver.unit, giver.rename)
+					else
+						BlzSetUnitName(giver.unit, giver.rename)
+					end
+				end
 				local t = CreateTrigger()
 				TriggerRegisterUnitInRange(t, giver.unit, RANGE, nil)
 				TriggerAddAction(t, function()
@@ -25939,14 +26221,21 @@ function Trig_Teleport_InitActions()
 	udg_TeleportDbT1[5] = GetLastCreatedButtonBJ()
 	DialogAddButtonBJ(udg_TeleportDT[1], "Cancel")
 	udg_TeleportDbT1[9] = GetLastCreatedButtonBJ()
+	-- A zone's buttons appear once its gate is open; the dialogs are rebuilt then.
+	local bandits, valley = Chain.isOpen("bandit_camps"), Chain.isOpen("frozen_valley")
+	local deadlyWay = Chain.isOpen("the_deadly_way") and gg_rct_TP_deadlyWay ~= nil
+	udg_TeleportDbT2[1], udg_TeleportDbT2[3], udg_TeleportDbT2[4] = nil, nil, nil
+	udg_TeleportDbT4[2], udg_TeleportDbT5[2] = nil, nil
 	-- Middlestone
-	DialogAddButtonBJ(udg_TeleportDT[2], "Bandit Camps (30th level)")
-	udg_TeleportDbT2[1] = GetLastCreatedButtonBJ()
+	if bandits then
+		udg_TeleportDbT2[1] = DialogAddButton(udg_TeleportDT[2], "Bandit Camps (30th level)", 0)
+	end
 	DialogAddButtonBJ(udg_TeleportDT[2], greatForest)
 	udg_TeleportDbT2[2] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[2], ICY_HILLS_BUTTON)
-	udg_TeleportDbT2[3] = GetLastCreatedButtonBJ()
-	if gg_rct_TP_deadlyWay ~= nil then
+	if valley then
+		udg_TeleportDbT2[3] = DialogAddButton(udg_TeleportDT[2], ICY_HILLS_BUTTON, 0)
+	end
+	if deadlyWay then
 		udg_TeleportDbT2[4] = DialogAddButton(udg_TeleportDT[2], DEADLY_WAY_BUTTON, 0)
 	end
 	DialogAddButtonBJ(udg_TeleportDT[2], "Cancel")
@@ -25961,7 +26250,7 @@ function Trig_Teleport_InitActions()
 	-- Icy Hills
 	DialogAddButtonBJ(udg_TeleportDT[4], middlestone)
 	udg_TeleportDbT4[1] = GetLastCreatedButtonBJ()
-	if gg_rct_TP_deadlyWay ~= nil then
+	if deadlyWay then
 		udg_TeleportDbT4[2] = DialogAddButton(udg_TeleportDT[4], DEADLY_WAY_BUTTON, 0)
 	end
 	DialogAddButtonBJ(udg_TeleportDT[4], "Cancel")
@@ -25970,7 +26259,9 @@ function Trig_Teleport_InitActions()
 	DialogClear(udg_TeleportDT[5])
 	DialogSetMessage(udg_TeleportDT[5], "Deadway Camp")
 	udg_TeleportDbT5[1] = DialogAddButton(udg_TeleportDT[5], middlestone, 0)
-	udg_TeleportDbT5[2] = DialogAddButton(udg_TeleportDT[5], ICY_HILLS_BUTTON, 0)
+	if valley then
+		udg_TeleportDbT5[2] = DialogAddButton(udg_TeleportDT[5], ICY_HILLS_BUTTON, 0)
+	end
 	udg_TeleportDbT5[9] = DialogAddButton(udg_TeleportDT[5], "Cancel", 0)
 end
 
@@ -26990,6 +27281,7 @@ function InitCustomTriggers()
 	InitTrig_Quest_10_Sovuhi_Energy()
 	InitTrig_Quest_11_Sovuhi_Rage()
 	InitTrig_Quest_onKill()
+	SafeCall(Chain.init)
 	SafeCall(QuestKit.init)
 	SafeCall(Tier2Quests.init)
 	InitTrig_OpenGates()

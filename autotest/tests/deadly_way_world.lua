@@ -91,6 +91,9 @@ do
 
 	AT_Test("dw_teleport_round_trip", function()
 		local h = udg_HeroPlayer[1]
+		local wasOpen = {Chain.isOpen("the_deadly_way"), Chain.isOpen("frozen_valley")}
+		Chain.open("the_deadly_way")
+		Chain.open("frozen_valley")
 		AT_Check(udg_TeleportDbT2[4] ~= nil and udg_TeleportDbT4[2] ~= nil, "no Deadly Way button in the Middlestone or Frozen Valley dialog")
 		local shown = nil
 		local savedDisplay = DialogDisplay
@@ -118,6 +121,12 @@ do
 		end)
 		DialogDisplay = savedDisplay
 		home(h)
+		if not wasOpen[1] then
+			Chain.close("the_deadly_way")
+		end
+		if not wasOpen[2] then
+			Chain.close("frozen_valley")
+		end
 		if not ok then
 			error(err, 0)
 		end

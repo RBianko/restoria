@@ -93,6 +93,7 @@ heroes/spells/herald.lua
 heroes/spells/sniper.lua
 heroes/spells/damned.lua
 
+quests/chain.lua
 quests/setup.lua
 quests/q01_03_wolf.lua
 quests/q04_06_beorn.lua
