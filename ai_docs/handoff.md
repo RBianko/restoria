@@ -1,8 +1,24 @@
 # Handoff: status and next steps
 
-Last updated 2026-11-30, Windows session. Read this first (start at "Next session"), then `CLAUDE.md` and `architecture.md`.
+Last updated 2026-12-03, macOS session. Read this first (start at "Next session"), then `CLAUDE.md` and `architecture.md`.
 
 ## Next session (start here)
+
+### In-game suite on macOS (2026-12-03, game-lane agent)
+
+First full run of the seven merged packages: 509/513, no Lua errors (~33 min, `run --timeout 2400`). Second full run after the fixes: 513/514 (the one failure, `heal_pet_potion_tiers`, only fails after `heal_pet_potion`: fixed, rerun green with it). Every other test passes; `boot` + `pick_human` + the full suite now run on macOS (`osascript` focus and Space work).
+
+Fixes (one commit each):
+- `items_stacking_limits` (test): four pairs of stacks filled all six slots, the last item was never added; slots cleared between pairs.
+- `heal_pet_potion_tiers` (test): the engine refuses a healing potion on a unit at full life, and every `AIh1` copy shares a 20 s cooldown with I017; the test wounds the pet and ends the item ability cooldowns.
+- `pet_full_bag_pickup_level_check`: a scripted `smart` on an item with a full inventory is rejected by the engine with no order event, so the test never reached the library; `FullInventory` now also takes `getitem` (which does fire the event) and the test uses it. A player's right-click is not reproducible by script (`backlog.md`).
+- `cospar_charge_dazes_boss` (test, flaky in the full run): Cospar walked at the paused hero and could leave the charge radius before the fuse; held in place.
+- Boss circles: on screen (macOS `screencapture` from a watcher on the result file) `CreateImage` type 4 rendered nothing; types 1-3 render; the texture's ring sits at 82 % of its half width. `BossFx.IMAGE_TYPE` 2, `IMAGE_SCALE` 1.22: the red ring now passes through units standing at the hit radius (screens in `~/Downloads/claude/restoria/screens/`).
+- New test `chain_givers_renamed`.
+
+Engine assumptions of the merged packages, checked (facts in `systems/libs.md`): `SetHeroLevel` does nothing while XP is suspended; `ReviveHero` fails on a hero whose food the player cannot supply (stock `Hpal`, cap 0); `TriggerRegisterUnitInRange` 200, `BlzPauseUnitEx` hold for the pet channel, `gg_rct_DeadlyWay` centre walkable, stack drag merge and split, stack save/load, `grif_attackable`, `boss_no_mana`, zone title TEXT frame (renders, `BlzFrameSetScale` must not be used), `|cff66ccff` in dialog buttons (light blue), `ModifyGateBJ` on `LTg3`/`ITg2`/`DTg3` (doors swing open on screen), `EnumDestructablesInRect` finds the three gates, `BlzSetUnitName` / `BlzSetHeroProperName` on the givers, `BlzSetUnitFacingEx` on paused units, boss intro text tag on screen: all confirmed.
+
+Still needs eyes on screen: the "spell" animation on tier-2 hero models at the swap; a real right-click pickup with a full pet bag; Grif's line at height 360; the effect models listed in `backlog.md`.
 
 ### Merged 2026-12-02 (no game run)
 
@@ -98,7 +114,7 @@ Queue, in order (object-data blocks strictly one at a time):
 - Branch `lua-convert` holds all the work; `main` still has the untouched original map plus the extracted `map/` folder. Merge `lua-convert` into `main` once a test build passes in game.
 - The map runs on Lua. Its logic lives in `src/` (96 modules), built into `map/war3map.lua` by `tools/build.py`.
 - Every item of the first bug pass is fixed; see `backlog.md` ("Fixed during the refactor") for the list and the two open owner decisions.
-- None of the fixes after test build 5 have been verified in game yet. The macOS machine has Warcraft III since 2026-12-02: `tools/autotest.py` runs there (game in `/Applications/Warcraft III`, results in `~/Library/Application Support/Blizzard/Warcraft III/CustomMapData`); `boot` + `pick_human` pass, the full suite has not been run on macOS yet.
+- None of the fixes after test build 5 have been verified in game yet. The macOS machine has Warcraft III since 2026-12-02: `tools/autotest.py` runs there (game in `/Applications/Warcraft III`, results in `~/Library/Application Support/Blizzard/Warcraft III/CustomMapData`); the full suite runs there (2026-12-03: 514 tests, ~33 min).
 - Branch `alfa-bosses`: the alfa 0.9 boss plan in `alfa_bosses.md`; done: Cospar (boss 1, 50 % phase with 2 adds), Askara (boss 2, 45/5500 HP stats, 12 s target silence, 50 % shade add), Cronk (boss 3, 45/5000 HP, 0.8 s attack, 2 wolves at 66 % and 33 %), Balar (boss 4, 45/6500 HP, 15 s Frost Nova for 250, +50 % attack speed under 30 %); all four alfa bosses done.
 - Frozen Valley plan (`frozen_valley.md`, same branch): block 1 done (Ice Hills renamed to Frozen Valley, creeps 35/37/40/42 with two new custom variants in the south, Askara 37/4200, Cronk 41/5000); block 2 done (`QuestKit` data-driven quests at the Dark Wizard by the town teleporter: boss quests Askara/Cronk/Balar, repeatable ghost and guardian kills; in-game tests green). Next: block 3 (items and recipes).
 - Professions 2026-11-29 (same branch): every profession grants its 3 skills at once at level 10 (unlock levels and `R000` on A012/A00V/A017/A01R removed); Knight, Battle Druid, Druid, Mage, Archer, Cursed wired (10 rows); Bard, books 4/5 and skill data gaps in `backlog.md`. Second round: Bard wired (11 rows, stock Wind Walk), gallery heroes named, Fallen `H000` object data restored with `objedit copy-object` and placed in the gallery (no code yet). Third round: books 4/5 (`I037`/`I038`) and the Frozen Valley book vendor `n01B`, all 33 profession skills at 5 levels (the owner's Claude Docs project page (https://claude.ai/artifact/1FVkXFUCaBWyuMiEZCENJb), tab "Скиллы по уровням"), Bard Wind Walk copy `A05T`.
@@ -177,4 +193,4 @@ Build a fresh `.w3x` (see "Test builds" in `CLAUDE.md`) and check, roughly in th
 
 ## macOS notes
 - wc3-forge is built from source at `~/DEV/wc3-forge`; rebuild with `GOTOOLCHAIN=go1.26.0 wails build` (Go 1.27 breaks Wails v2.12 binding generation).
-- Warcraft III was not installed on the Mac, so the agent could not run the map there.
+- Warcraft III is installed (`/Applications/Warcraft III`); `tools/autotest.py run` drives it (Space and focus via `osascript`). On-screen checks: a test logs `SHOT <name>` and waits; a watcher polling `CustomMapData/restoria_autotest.txt` runs `screencapture -x` for each new `SHOT` line (the first capture made macOS ask the host app for screen access; captures worked without answering it). A dialog pauses a single-player game, so a test must not wait while one is shown.
