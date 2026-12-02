@@ -33,5 +33,6 @@ tests/save_load.lua
 tests/bosses.lua
 tests/deadly_way.lua
 tests/deadly_way_world.lua
+tests/world_zones.lua
 tests/grif.lua
 

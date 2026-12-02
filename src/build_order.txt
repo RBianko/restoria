@@ -58,6 +58,7 @@ generated/regions.lua
 
 world/environment.lua
 world/world_zones.lua
+world/zone_titles.lua
 world/deadly_way_creeps.lua
 game/intro.lua
 game/multiboard.lua

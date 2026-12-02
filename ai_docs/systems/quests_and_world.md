@@ -286,6 +286,25 @@ Design: `design/location_45.md`. The island is walkable paint only (no cliffs or
 - Respawn (`heroes/respawn.lua`): `Respawn.spawnRect(x, y)` picks the revive rect by the death spot: inside `gg_rct_DeadlyWay` → `gg_rct_GravewatchRespawn`, else `gg_rct_HeroSpawn1stVillage`; a missing rect falls back to the village.
 - Autotests (`autotest/tests/deadly_way_world.lua`, pass in game): `dw_placed_counts` (counts, owners, respawn slots, invulnerable NPCs, Grif on its home rect), `dw_teleport_round_trip` (both zone buttons, the dialog 5 enter trigger, both return buttons; clicks run the move actions with patched `GetTriggerPlayer`/`GetClickedButton`), `dw_respawn_gravewatch` (the main hero killed in the zone revives at Gravewatch). Not tested in game: buying from the vendors (`IssueNeutralImmediateOrderById` is rejected even for the old `n01B`, see `libs.md`).
 
+### World zones and zone titles (`world/world_zones.lua`, `world/zone_titles.lua`)
+`WorldZones.LIST` is the named-area table (id, name, `town`, areas); an area is a map rect by global name or a `{minX, minY, maxX, maxY}` box. `WorldZones.at(x, y)` returns the first zone that contains the point, so towns are listed before the zones around them; a missing rect is skipped. Boxes are provisional (drawn from creep positions and teleport rects, 2026-12-02); the owner adjusts them in the table.
+
+| id | Name | Town | Areas |
+|---|---|---|---|
+| `great_forest_town` | The Great Forest | yes | (-2304, -9984)..(1792, -6144) |
+| `middlestone` | Middlestone | yes | (-2560, -768)..(2816, 5632) |
+| `icy_hills` | Icy Hills | yes | (-20608, -10496)..(-17664, -8448) |
+| `deadway_camp` | Deadway Camp | yes | (-9472, -128)..(-7168, 1664) |
+| `wolf_forest` | Wolf Forest | | (-5376, -12800)..(-1024, -5888) |
+| `deep_forest` | Deep Forest | | (-9728, -12544)..(-5376, -6400), (-5632, -17152)..(-3072, -12800) |
+| `magic_grove` | Magic Grove | | (-10240, -17920)..(-5632, -12544), `SovuhArea` |
+| `poisonous_lands` | Poisonous Lands | | (-3072, -17920)..(4096, -12800), `AmatistaArea` |
+| `the_deadly_way` | The Deadly Way | | `DeadlyWay`, `DeadlyWaySouth` |
+| `bandit_camps` | Bandit Camps | | (-19968, -7680)..(-10240, -1024), Draenei camp (-9472, -6144)..(-5120, -3840) |
+| `frozen_valley` | Frozen Valley | | `Rect_076` (snow weather rect) |
+
+Titles: `ZoneTitles.init()` (from `trigger_init.lua`) polls `udg_HeroPlayer[1..7]` every 0.5 s (so pets never trigger it; dead heroes are skipped). `WorldZones.step(tracker, id, now)` decides: outside every zone the hero keeps its last zone; a new zone counts after `SETTLE` 1 s in it (border flicker never settles); a zone left less than `REENTRY` 20 s ago is not announced again. The title is a local TEXT frame centred at (0.4, 0.44), font height 0.028, visible 3 s with a 1 s fade; town names in `WorldZones.TOWN_COLOR`. If the frame cannot be created, the name goes to `DisplayTimedTextToPlayer`. `ZoneTitles.last[playerId]` keeps the last announcement (tests), `ZoneTitles.forget(index)` resets a hero's tracker. Tests: `tests/world_zones_test.lua`; autotests `zone_rects_resolve`, `zone_title_on_entry` (`autotest/tests/world_zones.lua`).
+
 ## World / environment (`src/world/environment.lua`)
 
 | Trigger | When | Effect |
