@@ -9,8 +9,8 @@ do
 		{code = "h5H0", count = 1, owner = 8, invulnerable = true},
 		{code = "h5M0", count = 1, owner = 8, invulnerable = true},
 		{code = "h021", count = 1, owner = 8, invulnerable = true},
-		{code = "n5Q0", count = 1, owner = PLAYER_NEUTRAL_PASSIVE, invulnerable = true},
-		{code = "n5B0", count = 1, owner = PLAYER_NEUTRAL_PASSIVE, invulnerable = true},
+		{code = "n5Q0", count = 1, owner = 8, invulnerable = true},
+		{code = "n5B0", count = 1, owner = 8, invulnerable = true},
 	}
 
 	local function center(r)

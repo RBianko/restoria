@@ -63,6 +63,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - Flaky in the full suite (2026-11-30, after the revision 2 merges): `grif_bind_spares_tank` failed once with "no
   rootbind warning" (483/484, no Lua errors); all twelve `grif_*` pass alone (14/14). Suspect state left by an earlier
   test (order dependent); not investigated.
+- Flaky in the full suite (2026-12-02, after the b004 import): `cospar_charge_dazes_boss` failed once with "boss not dazed by a charge under it" (482/484); it passes alone. Same pattern as the Grif flake above: suspect state left by an earlier test.
 - Tier-2 revision 2, healers (branch `tier2-rev2-healers`, 2026-11-30: Keeper, Prophet, Paladin), open:
   - Needs eyes on screen: the icons `BTNLocustSwarm.blp` (Insect Swarm), `BTNReplenishHealth.blp` (Holy Nova) and
     `BTNDivineIntervention.blp` (Divine Aegis) (a wrong path shows the green square); the Insect Swarm art (stock

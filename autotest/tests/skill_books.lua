@@ -224,7 +224,7 @@ do
 		if shop == nil then
 			return
 		end
-		AT_Equal(GetOwningPlayer(shop), Player(PLAYER_NEUTRAL_PASSIVE), "vendor owner")
+		AT_Equal(GetOwningPlayer(shop), Player(8), "vendor owner")
 		AT_Equal(GetUnitName(shop), "|cff77bbffFrozen Valley |rSpellbooks Vendor", "vendor name")
 		local buyer = CreateUnit(RED, FourCC("H00J"), SHOP_X, SHOP_Y - 200, 90)
 		SetHeroLevel(buyer, 30, false)

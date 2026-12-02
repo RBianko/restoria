@@ -100,6 +100,7 @@ gg_rct_Rect_062 = nil
 gg_rct_Rect_063 = nil
 gg_rct_Rect_074 = nil
 gg_rct_TP_iceHills = nil
+gg_rct_TP_frozen_fields = nil
 gg_rct_Rect_076 = nil
 gg_rct_DW_tp2_in = nil
 gg_rct_DW_tp1_in = nil

@@ -23496,3 +23496,21 @@ STRING 7849
 Ultimate Tome (level 50)
 }
 
+STRING 7850
+// Doodads: D00E (dune tree), Name (Name)
+{
+dune tree
+}
+
+STRING 7851
+// Doodads: D00M (dune rock 2), Name (Name)
+{
+dune rock 2
+}
+
+STRING 7852
+// Doodads: D009 (dune rock), Name (Name)
+{
+dune rock
+}
+

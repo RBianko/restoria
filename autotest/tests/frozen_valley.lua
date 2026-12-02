@@ -3,8 +3,8 @@ do
 	local CREEPS = {
 		{code = "ngh2", level = 35, hp = 525, damage = 93, armor = 4, count = 17},
 		{code = "ndmu", level = 37, hp = 800, damage = 68, armor = 7, count = 16},
-		{code = "n019", level = 40, hp = 670, damage = 120, armor = 6, count = 11},
-		{code = "n01A", level = 42, hp = 1025, damage = 88, armor = 9, count = 8},
+		{code = "n019", level = 40, hp = 670, damage = 120, armor = 6, count = 9},
+		{code = "n01A", level = 42, hp = 1025, damage = 88, armor = 9, count = 6},
 	}
 
 	local function unitsOf(code)
