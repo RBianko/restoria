@@ -1,0 +1,118 @@
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import objedit  # noqa: E402
+
+MAP = ROOT / "map"
+TEXTS = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
+CRAFTED_CREEP_MAX = 0.5
+
+
+def objects(ext):
+    _, f = objedit.load(str(MAP / f"war3map.{ext}"))
+    out = {}
+    for o in f.objects():
+        if o.table != "custom":
+            continue
+        row = {"_base": objedit.show_id(o.oid)}
+        for _flag, mods in o.sets:
+            for m in mods:
+                n = objedit.trigstr_id(m.value) if m.type == 3 else None
+                row[objedit.show_id(m.fid)] = TEXTS[n] if n is not None else m.value
+        out[o.user_id] = row
+    return out
+
+
+def lua(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def entries(body):
+    return [(code, float(chance)) for code, chance in re.findall(r'\{"(\w{4})", ([\d.]+)', body)]
+
+
+def drop_rows():
+    text = lua("src/systems/drops.lua")
+    zones, bosses = text.split("local BOSSES")
+    creeps = {unit: entries(body) for unit, body in re.findall(r'\{unit = "(\w{4})", items = \{(.*)\}\},\n', zones)}
+    boss = {name: entries(body) for name, body in re.findall(r'\{boss = "(\w+)", items = \{(.*?)\n\t\t\}\},', bosses, re.S)}
+    return creeps, boss
+
+
+def recipes():
+    return {r: [(c, int(n)) for c, n in re.findall(r'\{"(\w+)", (\d+)\}', body)]
+            for r, body in re.findall(r'\{result = "(\w+)", needs = \{(.*?)\}\},', lua("src/systems/craft.lua"))}
+
+
+def set_items():
+    out = []
+    for body in re.findall(r'items = \{([^}]*)\}', lua("src/systems/item_sets.lua")):
+        out += re.findall(r'"(\w+)"', body)
+    return out
+
+
+ITEMS = objects("w3t")
+CREEPS, BOSSES = drop_rows()
+RECIPES = recipes()
+SETS = set_items()
+RESOURCES = {code for code, o in ITEMS.items() if o["_base"] == "rat3"}
+
+
+class Drops(unittest.TestCase):
+    def test_rows_parsed(self):
+        self.assertEqual(len(CREEPS), 19)
+        self.assertEqual(len(BOSSES), 9)
+        self.assertEqual(len(SETS), 30)
+
+    def test_crafted_items_from_creeps_only_at_a_very_low_chance(self):
+        for unit, row in CREEPS.items():
+            for code, chance in row:
+                if code in RECIPES and code not in RESOURCES:
+                    self.assertLessEqual(chance, CRAFTED_CREEP_MAX, f"{unit} drops crafted {code} at {chance} %")
+
+    def test_set_items_on_creeps_are_crafted_and_their_recipe_drops_too(self):
+        dropped = {code for row in CREEPS.values() for code, _ in row}
+        for unit, row in CREEPS.items():
+            for code, _ in row:
+                if code in SETS:
+                    self.assertIn(code, RECIPES, f"{unit} drops set item {code} that has no recipe")
+                    scroll = [c for c, _ in RECIPES[code] if ITEMS[c]["_base"] == "iwbr"]
+                    self.assertTrue(set(scroll) & dropped, f"recipe of {code} drops from no creep")
+
+    def test_every_set_item_comes_from_a_boss_or_a_recipe(self):
+        boss_loot = {code for row in BOSSES.values() for code, _ in row}
+        for code in SETS:
+            self.assertTrue(code in boss_loot or code in RECIPES, f"set item {code} has no source")
+
+
+class Recipes(unittest.TestCase):
+    def test_every_recipe_has_exactly_one_scroll(self):
+        for result, needs in RECIPES.items():
+            scrolls = [c for c, _ in needs if ITEMS[c]["_base"] == "iwbr"]
+            self.assertEqual(len(scrolls), 1, f"{result} scrolls {scrolls}")
+            name = ITEMS[scrolls[0]]["unam"]
+            self.assertIn("[Recipe]", name, scrolls[0])
+
+    def test_every_needed_item_exists(self):
+        for result, needs in RECIPES.items():
+            self.assertIn(result, ITEMS)
+            for code, _ in needs:
+                self.assertIn(code, ITEMS, f"{result} needs missing {code}")
+
+    def test_scroll_text_lists_every_ingredient_count(self):
+        for result in ("I03N", "I03R", "I03U", "I510", "I513", "I516"):
+            needs = RECIPES[result]
+            scroll = needs[0][0]
+            text = ITEMS[scroll]["ides"]
+            self.assertIn(re.sub(r"\|c\w{8}|\|r", "", ITEMS[result]["unam"]).split(" (")[0], ITEMS[scroll]["unam"])
+            for code, count in needs[1:]:
+                name = re.sub(r"^\(Resource\) |^The ", "", re.sub(r"\|c\w{8}|\|r", "", ITEMS[code]["unam"])).strip()
+                self.assertIn(f"{name} - {count} p", text, f"{scroll} lists {name}")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -107,19 +107,24 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
 | Deep Forest | `n009` Beorn | I01F 5, I00H 5, I00D 6 |
 | | `n007` Evil beorn | I01F 10, I00J 5, I02C 5, I01P 5 |
 | | `n00H` Beorn Shaman | I01H 5, I018 10, I00B 5, I000 5 |
-| Poisonous Lands | `n00C` Spider | I02H 5, I01L 5, I00B 5, I000 5 |
-| | `n00D` Poisonous spider | I01O 5, I02G 5, I02E 5, I00L 5 |
-| Magic Grove | `n006` Sowuh | I02N 5, I024 5, I027 5, I01E 5 |
-| | `n003` Wild Owl | I02O 5, I01Q 5, I021 5, I026 5 |
-| Frozen Valley | `ngh2` Cold Ghost | I03I 10 independent; I03B 1, I03C 1, I03D 1 |
-| | `ndmu` Fallen Guardian | I03I 12 independent; I039 1, I03A 1, I03D 0.5 |
-| | `n019` Frost Wraith | I03I 14 independent; I03R 0.75, I03U 0.75, I03B 0.5 |
-| | `n01A` Frostbound Guardian | I03I 16 independent; I03N 0.75, I03U 0.75, I039 0.5 |
-| The Deadly Way | `n5C1` Bonewalker | I540 12 independent; I502 1, I500 1, I506 0.5 |
-| | `n5C4` Plague Ghoul | I540 12, I541 10 independent; I516 0.75, I503 1, I506 0.5 |
-| | `n5C5` Necrotic Acolyte | I540 14 independent; I504 1, I505 1, I501 0.5 |
-| | `n5C6` Wailing Banshee | I540 14, I542 10 independent; I513 0.75, I504 0.5, I505 0.5 |
-| | `n5C7` Plague Abomination | I540 20, I540 20 independent; I510 1, I501 1, I500 0.5 |
+| Poisonous Lands | `n00C` Spider | I02H 5, I01M 5, I00B 5, I000 5, I01L 0.1 |
+| | `n00D` Poisonous spider | I01N 5, I02G 5, I02E 5, I00L 5, I01O 0.1 |
+| Magic Grove | `n006` Sowuh | recipes I02R 5, I025 5, I02W 5, I022 5; finished I02N, I024, I027, I01E 0.1 each |
+| | `n003` Wild Owl | recipes I02T 5, I01T 5, I01A 5, I02Q 5; finished I02O, I01Q, I021, I026 0.1 each |
+| Frozen Valley | `ngh2` Cold Ghost | I03I 10 independent; I044 1, I03C 1, I045 1 |
+| | `ndmu` Fallen Guardian | I03I 12 independent; I039 1, I03A 1, I045 0.5 |
+| | `n019` Frost Wraith | I03I 14 independent; I561 0.75, I562 0.75, I044 0.5, I03R 0.1, I03U 0.1 |
+| | `n01A` Frostbound Guardian | I03I 16 independent; I560 0.75, I562 0.75, I039 0.5, I03N 0.1, I03U 0.1 |
+| The Deadly Way | `n5C1` Bonewalker | I540 12 independent; I502 1, I500 1, I555 0.5 |
+| | `n5C4` Plague Ghoul | I540 12, I541 10 independent; I565 0.75, I503 1, I555 0.5, I516 0.1 |
+| | `n5C5` Necrotic Acolyte | I540 14 independent; I554 1, I505 1, I553 0.5 |
+| | `n5C6` Wailing Banshee | I540 14, I542 10 independent; I564 0.75, I554 0.5, I505 0.5, I513 0.1 |
+| | `n5C7` Plague Abomination | I540 20, I540 20 independent; I563 1, I553 1, I500 0.5, I510 0.1 |
+
+Crafted items (owner rule 2026-12-02): every `RECIPES` result comes finished only from bosses. A creep row drops the
+recipe scroll instead, and the finished item at 0.1 % (the cap is 0.5 %, `tests/item_rules_test.py`). Set pieces that drop
+from creeps (one per Frozen Valley and Deadly Way set) got their own recipes I560-I565; set pieces that drop only from a boss
+stay boss-only.
 
 The Deadly Way creep types come from the game lane; the helpers `n5C2` Bone Pile and `n5C3` Risen Bonewalker have no row
 (`CreepRespawn.helper` forbids it). Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) have no drops yet.
@@ -327,6 +332,7 @@ The compiled list is `Craft.recipes`.
 | 23-25 | I511 Bulwark Plate, I515 Mourning Sigil, I517 Ghoulfang Grips | recipe I550 / I551 / I552 + material (I543 Rotted Heartwood 1 / I542 Ectoplasm 4 / I541 Ghoul Claw 4) + I540 Grave Dust 14 / 12 / 12 + Hardened steel 4 / Cloth 5 and Improved wood 2 / Quality Leather 4 |
 | 26-30 | non-set upgrades: I03B Glacial Spire, I03D Hoarfrost Treads (L35), I501 Ossuary Greataxe, I504 Rotwood Staff, I506 Shroudstep Boots (L45) | recipe I044 / I045 / I553 / I554 / I555 + shop item (I031 Starweave Scepter / I034 Windstrider Boots / I043 Glacierbreaker Maul / I031 / I034) + Frost Shard 8 / 8 or Grave Dust 14 / 12 / 12 + Improved wood 2 / Quality Leather 2 / Hardened steel 4 / Improved wood 3 / Quality Leather 3 + I020 1. Zone creeps drop the scroll instead of the finished item; L35 scrolls sold by Piligrim Dray `n016`, L45 by the Gravewatch Quartermaster `n5Q0` |
 | 31-33 | refined resources I01Y Hardened steel, I01X Quality Leather, I01W Improved wood | recipe I046 / I047 / I048 (150 gold, Smith Tormir `n00Q` / Leatherman Corlian `n00S` / Lumberjack Vissarion `n00U`) + 3 Steel / 3 Leather / 3 Treated wood + Sharpening Stone 1 / Thread 2 / Sharpening Stone 1. Every L35+ recipe takes one of them |
+| 34-39 | creep set pieces: I03N Frostbound Aegis, I03R Askara's Hushwand, I03U Packleader's Arrows (L40), I510 Bulwark Tower Shield, I513 Mourning Cowl, I516 Ghoulhide Jerkin (L50) | recipe I560-I565 (creep drop only, 1800 / 2200 gold) + Frost Shard 10 or Grave Dust 14 / 12 / 12 + refined resources (Hardened steel 3 + Improved wood 1 / Improved wood 2 + Cloth 3 / Improved wood 2 + Quality Leather 2 / Hardened steel 4 + Improved wood 1 / Cloth 4 + Improved wood 2 / Ghoul Claw 2 + Quality Leather 4) + I020 1 |
 
 ## Teleport (`teleport.lua`)
 

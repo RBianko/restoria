@@ -95,7 +95,7 @@ do
 	end)
 
 	AT_Test("drops_former_dead_rows", function()
-		for _, case in ipairs({{"n006", 3, "I027"}, {"n003", 3, "I021"}, {"n001", 3, "I00I"}, {"n00D", 3, "I02E"}, {"n00D", 4, "I00L"}}) do
+		for _, case in ipairs({{"n006", 3, "I02W"}, {"n003", 3, "I01A"}, {"n001", 3, "I00I"}, {"n00D", 3, "I02E"}, {"n00D", 4, "I00L"}}) do
 			local rolls = {}
 			for i = 1, case[2] - 1 do
 				rolls[i] = 101
