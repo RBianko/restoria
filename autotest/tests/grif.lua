@@ -93,6 +93,33 @@ do
 		checkStance(u, true, "idle")
 	end)
 
+	local attacks = {}
+	Damage.onAfter(function(event)
+		if event.isAttack and event.amount > 0 and event.target == Boss.unit("grif") then
+			attacks[event.source] = (attacks[event.source] or 0) + event.amount
+		end
+	end)
+
+	grifTest("grif_attackable", function()
+		grifFight(function(def)
+			local boss = def.unit
+			AT_Check(not IsUnitType(boss, UNIT_TYPE_STRUCTURE), "Grif is a structure")
+			AT_Check(IsUnitType(boss, UNIT_TYPE_GROUND), "Grif is not a ground unit")
+			PauseUnit(boss, true)
+			local x, y = GetUnitX(boss), GetUnitY(boss)
+			for _, case in ipairs({{"H001", 150.00, "melee"}, {"H00E", 450.00, "ranged"}}) do
+				local hx, hy = BossGeo.polar(x, y, case[2], 200.00)
+				local u = BT_ExtraHero(case[1], hx, hy, {paused = false})
+				AT_Check(IssueTargetOrder(u, "attack", boss), case[3] .. " hero refused the attack order on Grif")
+				AT_Check(AT_WaitUntil(function() return (attacks[u] or 0) > 0 end, 6), case[3] .. " hero attack did not damage Grif")
+				AT_Log("INFO grif took " .. string.format("%.1f", attacks[u] or 0) .. " from the " .. case[3] .. " hero's attacks")
+				IssueImmediateOrder(u, "stop")
+			end
+			local ok = DummyCast.target(BT_Hero(), "ACfn", 1, "frostnova", boss)
+			AT_Check(ok, "a targeted spell was refused on Grif")
+		end)
+	end)
+
 	grifTest("grif_bind_snap", function()
 		grifFight(function(def)
 			local boss = def.unit

@@ -1,0 +1,5 @@
+[
+  {"op": "set", "obj": "n5G0", "field": "utar", "level": 0, "type": "string", "value": "ground"},
+  {"op": "set", "obj": "n5G0", "field": "utyp", "level": 0, "type": "string", "value": ""},
+  {"op": "set", "obj": "n5G0", "field": "umvt", "level": 0, "type": "string", "value": "foot"}
+]
