@@ -4,6 +4,8 @@ Last updated 2026-12-03, macOS session. Read this first (start at "Next session"
 
 ## Next session (start here)
 
+Test build `restoria_b005.w3x` (2026-12-03, `~/Downloads/claude/restoria/`) holds everything merged on 2026-12-02/03 (main at 5ca45ff, full in-game suite green on macOS). In progress: branch `feat/quest-leftovers` (Q8/Q10/Q11 on `QuestKit` with level windows, Powder Run, bandit quest reward items); vault task 57 stays open until it lands. Owner's part: close the three gate bypasses in World Editor (`backlog.md`, picture `gate_bypasses.png`).
+
 ### Stat template merged and run in game (2026-12-03, game-lane agent)
 
 `main` merged `feat/t2-stats` (profession hero stats on one template: tier 1 21/14/9 +2.25, tier 2 +3.0; Wrath Primal Balance 0.25 attack per stat point). Only `ai_docs/backlog.md` conflicted (both kept); `war3map.w3u` merged clean, `objedit diffgit` against the pre-merge `main` shows the 22 profession heroes only (112 differences). Full in-game suite on macOS: 516/518, no Lua errors (~32 min, `run --timeout 2400`); both failures were tests pinned to the old stats, fixed and rerun green:
