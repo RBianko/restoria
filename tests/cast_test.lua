@@ -1,0 +1,307 @@
+local root = arg[1]
+
+local function check(condition, message)
+	if not condition then
+		error(message, 2)
+	end
+end
+local function near(a, b, eps) return math.abs(a - b) <= (eps or 1e-9) end
+
+function FourCC(s) return s end
+
+local now = 0
+local timers = {}
+function CreateTimer() local t = {} timers[#timers + 1] = t return t end
+function TimerStart(t, timeout, periodic, fn) t.at, t.every, t.fn, t.periodic, t.live = now + timeout, timeout, fn, periodic, true end
+function PauseTimer(t) t.live = false end
+function DestroyTimer(t) t.live = false end
+local function advance(seconds)
+	local stop = now + seconds
+	while true do
+		local next = nil
+		for _, t in ipairs(timers) do
+			if t.live and t.at <= stop and (next == nil or t.at < next.at) then
+				next = t
+			end
+		end
+		if next == nil then
+			break
+		end
+		now = next.at
+		if next.periodic then
+			next.at = next.at + next.every
+		else
+			next.live = false
+		end
+		next.fn()
+	end
+	now = stop
+end
+
+Clock = {now = function() return now end}
+function SafeCall(fn, ...) return fn(...) end
+local handlers = {}
+Events = {onUnit = function(event, fn)
+	handlers[event] = handlers[event] or {}
+	table.insert(handlers[event], fn)
+end}
+local afterDamage = {}
+Damage = {onAfter = function(fn) afterDamage[#afterDamage + 1] = fn end}
+EVENT_PLAYER_UNIT_SPELL_EFFECT, EVENT_PLAYER_UNIT_SPELL_CHANNEL, EVENT_PLAYER_UNIT_SPELL_ENDCAST = "effect", "channel", "endcast"
+UNIT_STATE_MANA = "mana"
+ABILITY_RLF_CAST_RANGE, ABILITY_RLF_FOLLOW_THROUGH_TIME = "range", "follow"
+PlayerUtils__OriginalHex = {[0] = "|cffff0303"}
+
+local function unit(x, y, owner)
+	return {x = x, y = y, alive = true, owner = owner or 0, mana = 500, cd = {}, levels = {}, orders = {}, follow = {}, cost = 40, range = 600}
+end
+local spell = {}
+function GetSpellAbilityId() return spell.id end
+function GetSpellTargetUnit() return spell.target end
+function GetSpellTargetX() return spell.x end
+function GetSpellTargetY() return spell.y end
+function GetUnitAbilityLevel(u, id) return u.levels[id] or 0 end
+function GetUnitX(u) return u.x end
+function GetUnitY(u) return u.y end
+function UnitAlive(u) return u.alive end
+function IsUnitHidden(u) return u.hidden == true end
+function IsUnitVisible(u) return u.unseen ~= true end
+function GetOwningPlayer(u) return u.owner end
+function GetPlayerId(p) return p end
+function GetLocalPlayer() return 0 end
+function IsUnitEnemy(a, p) return a.owner ~= p end
+function GetUnitState(u) return u.mana end
+function SetUnitState(u, _, v) u.mana = v end
+function BlzGetUnitAbilityManaCost(u) return u.cost end
+function BlzEndUnitAbilityCooldown(u, id) u.cd[id] = 0 end
+function BlzGetUnitAbility(u, id) return {unit = u, id = id} end
+function BlzGetAbilityRealLevelField(a, field) return a.unit.range end
+function BlzSetAbilityRealLevelField(a, field, level, v) a.unit.follow[level] = v return true end
+function IssueImmediateOrder(u, order) u.orders[#u.orders + 1] = order return true end
+function GetObjectName(id) return "Name " .. id end
+function GetUnitCurrentOrder(u) return u.order or 0 end
+ORDER_stunned = 851973
+local tags = 0
+function CreateTextTag() tags = tags + 1 return {} end
+function DestroyTextTag() tags = tags - 1 end
+function SetTextTagPermanent() end
+function SetTextTagText(tag, text) tag.text = text end
+function SetTextTagPos() end
+function SetTextTagVisibility(tag, v) tag.visible = v end
+local frames = {}
+function BlzFrameSetVisible(f, v) f.visible = v end
+function BlzFrameSetValue(f, v) f.value = v end
+function BlzFrameSetText(f, v) f.text = v end
+function BlzFrameSetTexture(f, v) f.texture = v end
+
+dofile(root .. "/src/core/spells.lua")
+dofile(root .. "/src/core/cast_bar.lua")
+dofile(root .. "/src/core/cast.lua")
+
+local function fire(event, caster, id, target, x, y)
+	spell.id, spell.target, spell.x, spell.y = id, target, x, y
+	for _, fn in ipairs(handlers[event] or {}) do
+		fn(caster)
+	end
+end
+
+-- Pure parts.
+local def = {id = "A3C1", castTime = 1.5}
+check(near(Cast.timeFor(def, 1), 1.5), "plain time")
+check(Cast.timeFor(def, 1, {instant = true}) == 0, "instant charge")
+check(near(Cast.timeFor(def, 1, {factor = 0.8}), 1.2), "haste factor")
+check(near(Cast.timeFor({castTime = {1.0, 1.5}}, 2), 1.5) and near(Cast.timeFor({castTime = {1.0, 1.5}}, 4), 1.5), "per level, last level carries on")
+check(near(Cast.timeFor({castTime = function(level) return level * 0.5 end}, 3), 1.5), "function of the level")
+Cast.TIME_SCALE = 0.1
+check(near(Cast.timeFor(def, 1), 0.15), "time scale")
+Cast.TIME_SCALE = 1.0
+
+local base = {alive = true, now = 1.0, deadline = 2.0, moved2 = 0}
+local function step(extra)
+	local s = {}
+	for k, v in pairs(base) do s[k] = v end
+	for k, v in pairs(extra or {}) do s[k] = v end
+	return Cast.step(s)
+end
+check(step() == "tick", "holding")
+check(step({now = 2.0}) == "done", "deadline")
+check(step({alive = false, now = 2.0}) == "died", "death first")
+check(step({ended = true}) == "cancel", "end-cast before the deadline")
+check(step({ended = true, now = 1.96}) == "done", "end-cast within a tick of the deadline")
+check(step({moved2 = 51 * 51}) == "moved" and step({moved2 = 49 * 49}) == "tick", "displaced over 50")
+local t = {target = {}, targetAlive = true, targetSeen = true, range = 600, distance2 = 0}
+check(step(t) == "tick", "target in range")
+t.targetAlive = false
+check(step(t) == "lost", "target died")
+t.targetAlive, t.targetSeen = true, false
+check(step(t) == "lost", "target unseen")
+t.targetSeen, t.distance2 = true, 901 * 901
+check(step(t) == "range", "beyond range + 300")
+t.distance2 = 899 * 899
+check(step(t) == "tick", "inside range + 300")
+
+local mana, cd = Cast.refund("cancel")
+check(mana and cd, "cancel refunds both")
+mana, cd = Cast.refund("died")
+check(not mana and cd, "death refunds the cooldown only")
+mana, cd = Cast.refund("done")
+check(not mana and not cd, "a finished cast refunds nothing")
+
+local grants = {{codes = {A2S1 = true}, charges = 1, expires = 5}, {charges = 2}}
+check(Cast.takeInstant(grants, "A2S1", 1) and #grants == 1, "matching charge used and dropped")
+check(Cast.takeInstant(grants, "A2E1", 1) and grants[1].charges == 1, "any-code grant")
+check(Cast.takeInstant(grants, "A2E1", 1) and #grants == 0 and not Cast.takeInstant(grants, "A2E1", 1), "charges run out")
+check(not Cast.takeInstant({{charges = 1, expires = 5}}, "A2E1", 6), "expired")
+check(not Cast.takeInstant(nil, "A2E1", 1), "no grants")
+
+local pushedState = {started = 0, time = 1.5, deadline = 1.5}
+check(near(Cast.pushed(pushedState, 0.5), 0.5) and near(Cast.pushed(pushedState, 0.5), 0.3) and near(Cast.pushed(pushedState, 0.5), 0), "pushback capped")
+
+check(CastBar.fill(10, 12, 11) == 0.5 and CastBar.fill(10, 12, 9) == 0 and CastBar.fill(10, 12, 13) == 1 and CastBar.fill(10, 10, 10) == 1, "fill")
+check(CastBar.cells(0.5, 20) == 10 and CastBar.cells(0.02, 20) == 0 and CastBar.cells(1.2, 20) == 20, "cells")
+check(CastBar.tagText(0.25, "|cffff0303", 4) == "|cffff0303l|r|cff404040lll|r", "tag text: " .. CastBar.tagText(0.25, "|cffff0303", 4))
+check(CastBar.label("Bolt", 0.72) == "Bolt  0.7" and CastBar.label("Bolt", -1) == "Bolt  0.0", "label")
+
+-- Flow with fake natives.
+local fx = {}
+local fakeFrames = {bg = {}, fg = {}, text = {}}
+function BlzGetFrameByName() return {} end
+function BlzGetOriginFrame() return {} end
+local made = 0
+function BlzCreateFrameByType() made = made + 1 return ({fakeFrames.bg, fakeFrames.fg, fakeFrames.text})[made] end
+function BlzFrameSetSize() end
+function BlzFrameSetAbsPoint() end
+function BlzFrameSetMinMaxValue() end
+function BlzFrameSetVertexColor() end
+function BlzConvertColor() return 0 end
+function BlzFrameSetTextAlignment() end
+function BlzFrameSetFont() end
+function BlzFrameSetEnable() end
+local deindex = nil
+function OnUnitDeindex(fn) deindex = fn end
+Cast.init()
+advance(0)
+check(made == 3, "bar frames made at elapsed 0")
+
+local effects = {}
+local casts = {}
+local events = {}
+Spells.register("A3C1", function(caster, target, level, x, y)
+	effects[#effects + 1] = {caster = caster, target = target, level = level, at = now}
+end, {castTime = 1.0, label = "Bolt"})
+Spells.register("A005", function() effects[#effects + 1] = {instant = true, at = now} end)
+Spells.onCast(function(caster, id) casts[#casts + 1] = id end)
+Cast.on(function(event, state, reason) events[#events + 1] = event .. ":" .. (reason or state.id) end)
+
+local hero, foe = unit(0, 0, 0), unit(300, 0, 1)
+hero.levels.A3C1, hero.levels.A005 = 1, 1
+
+fire("effect", hero, "A005", foe, 0, 0)
+check(#effects == 1 and effects[1].instant and casts[1] == "A005", "instant skill: handler and onCast at the effect")
+fire("effect", hero, "A0XX", nil, 0, 0)
+check(casts[2] == "A0XX", "onCast for every spell effect")
+
+fire("channel", hero, "A3C1", foe)
+check(near(hero.follow[0], 2.0), "hold set to cast time + 1 s at the channel event")
+hero.mana = 460
+fire("effect", hero, "A3C1", foe, 300, 0)
+check(#effects == 1 and Cast.active(hero) ~= nil and events[#events] == "start:A3C1", "no effect at the start")
+check(fakeFrames.fg.visible and fakeFrames.text.text == "Bolt  1.0" and tags == 1, "bar shown, tag made")
+advance(0.5)
+check(#effects == 1 and near(fakeFrames.fg.value, 50, 6), "half way: no effect, bar ~50: " .. tostring(fakeFrames.fg.value))
+advance(0.55)
+check(#effects == 2 and effects[2].target == foe and effects[2].level == 1, "effect after the deadline")
+check(Cast.active(hero) == nil and hero.orders[#hero.orders] == "stop" and casts[3] == "A3C1", "hold stopped, onCast at the finish")
+check(events[#events] == "finish:A3C1" and fakeFrames.fg.texture:find("teamcolor06") and tags == 0, "green flash, tag gone")
+fire("endcast", hero, "A3C1", foe)
+check(events[#events] == "finish:A3C1" and hero.mana == 460, "the stop's end-cast is ignored")
+advance(0.7)
+check(fakeFrames.fg.visible == false, "bar hidden after the flash")
+
+local function startCast()
+	hero.cd.A3C1 = 10
+	hero.mana = 460
+	fire("channel", hero, "A3C1", foe)
+	fire("effect", hero, "A3C1", foe, 300, 0)
+end
+
+startCast()
+advance(0.3)
+fire("endcast", hero, "A3C1", foe)
+check(Cast.active(hero) == nil and hero.mana == 500 and hero.cd.A3C1 == 0 and events[#events] == "interrupt:cancel", "cancel refunds mana and cooldown")
+check(fakeFrames.text.text == "Interrupted" and fakeFrames.fg.texture:find("teamcolor00"), "red flash")
+advance(2)
+check(#effects == 2, "no effect after a cancel")
+
+startCast()
+advance(0.3)
+hero.order = ORDER_stunned
+local stunStops = #hero.orders
+fire("endcast", hero, "A3C1", foe)
+check(#hero.orders == stunStops, "no stop inside the end-cast")
+advance(0.01)
+check(hero.orders[#hero.orders] == "stop" and #hero.orders == stunStops + 1, "a stunned caster gets a stop so it does not re-cast after the stun")
+hero.order = nil
+advance(0.01)
+
+startCast()
+advance(0.3)
+hero.alive = false
+fire("endcast", hero, "A3C1", foe)
+check(hero.mana == 460 and hero.cd.A3C1 == 0 and events[#events] == "interrupt:died", "death: cooldown only")
+hero.alive = true
+
+startCast()
+local stops = #hero.orders
+advance(0.2)
+hero.x = 60
+advance(0.1)
+check(events[#events] == "interrupt:moved" and hero.mana == 500 and #hero.orders == stops + 1, "displaced: refund and stop the hold")
+hero.x = 0
+
+startCast()
+advance(0.2)
+foe.alive = false
+advance(0.1)
+check(events[#events] == "interrupt:lost" and hero.mana == 500, "target died")
+foe.alive = true
+
+startCast()
+advance(0.2)
+foe.x = 1000
+advance(0.1)
+check(events[#events] == "interrupt:range", "target ran out of range")
+foe.x = 300
+
+Cast.grantInstant(hero, {codes = {"A3C1"}, charges = 1, duration = 5})
+check(Cast.instantCharges(hero) == 1, "one charge")
+local before = #effects
+startCast()
+check(#effects == before + 1 and Cast.active(hero) == nil and Cast.instantCharges(hero) == 0, "instant charge: effect at once")
+local orders = #hero.orders
+advance(0.01)
+check(#hero.orders == orders + 1 and hero.orders[#hero.orders] == "stop", "instant charge: hold stopped on a 0 s timer")
+startCast()
+check(Cast.active(hero) ~= nil, "next cast normal")
+advance(1.1)
+check(#effects == before + 2, "and finishes")
+
+Cast.PUSHBACK = 0.5
+startCast()
+advance(0.5)
+for _, fn in ipairs(afterDamage) do fn({source = foe, target = hero, amount = 10}) end
+advance(0.6)
+check(Cast.active(hero) ~= nil, "pushback delays the effect")
+advance(0.5)
+check(Cast.active(hero) == nil, "and it still lands")
+Cast.PUSHBACK = 0
+
+startCast()
+local state = Cast.active(hero)
+spell.id = nil
+function GetIndexedUnit() return hero end
+deindex()
+check(Cast.active(hero) == nil and state.result == "removed" and tags == 0, "deindex drops the cast")
+
+check(not pcall(Spells.register, "A3C1", function() end, {castTime = 1}), "duplicate cast skill rejected")
+print("CAST_OK")

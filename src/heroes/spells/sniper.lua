@@ -10,7 +10,6 @@ Sniper = {
 	HAWK_LEASH = 500.00,
 	SHRED_TIME = 6.00,
 	AIM_TIME = 1.50,
-	AIM_SLACK = 0.15,
 }
 
 do
@@ -194,10 +193,6 @@ do
 		steer()
 	end
 
-	function Sniper.aimed(started, ended)
-		return ended - started >= Sniper.AIM_TIME - Sniper.AIM_SLACK
-	end
-
 	function Sniper.aimOf(caster)
 		return aims[caster]
 	end
@@ -213,15 +208,15 @@ do
 		DestroyLightning(aim.line)
 	end
 
-	local function deadeye(caster, target, level)
+	local function startAim(caster, target, level)
 		stopAim(caster)
-		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+		if target == nil then
 			return
 		end
 		local line = AddLightningEx(AIM_LINE, true, GetUnitX(caster), GetUnitY(caster), BlzGetUnitZ(caster) + 60.00,
 			GetUnitX(target), GetUnitY(target), BlzGetUnitZ(target) + 60.00)
 		SetLightningColor(line, 1.00, 0.10, 0.10, 1.00)
-		local aim = {target = target, level = level, started = Clock.now(), line = line, timer = CreateTimer()}
+		local aim = {target = target, level = level, line = line, timer = CreateTimer()}
 		aims[caster] = aim
 		TimerStart(aim.timer, 0.05, true, function()
 			MoveLightningEx(line, true, GetUnitX(caster), GetUnitY(caster), BlzGetUnitZ(caster) + 60.00,
@@ -229,23 +224,28 @@ do
 		end)
 	end
 
-	-- The channel's end-cast time tells a finished aim from a broken one; only a full aim fires.
-	local function onEndCast(caster)
-		if GetSpellAbilityId() ~= DEADEYE then
+	local function onAim(event, state)
+		if state.id ~= DEADEYE then
 			return
 		end
-		local aim = aims[caster]
-		stopAim(caster)
-		if aim == nil or not UnitAlive(caster) or not UnitAlive(aim.target) or not Sniper.aimed(aim.started, Clock.now()) then
+		if event == "start" then
+			startAim(state.caster, state.target, state.level)
+		else
+			stopAim(state.caster)
+		end
+	end
+
+	local function deadeye(caster, target, level)
+		if target == nil or not UnitAlive(caster) or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
 			return
 		end
-		DestroyEffect(AddSpecialEffectTarget(DEADEYE_EFFECT, aim.target, "chest"))
-		Damage.deal(caster, aim.target, SkillScaling.amount(caster, SkillScaling.row("A2N5"), aim.level), Damage.ELEMENTAL)
+		DestroyEffect(AddSpecialEffectTarget(DEADEYE_EFFECT, target, "chest"))
+		Damage.deal(caster, target, SkillScaling.amount(caster, SkillScaling.row("A2N5"), level), Damage.ELEMENTAL)
 	end
 
 	Spells.register("A2N1", piercingShot)
-	Spells.register("A2N5", deadeye)
-	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_ENDCAST, onEndCast)
+	Spells.register("A2N5", deadeye, {castTime = Sniper.AIM_TIME})
+	Cast.on(onAim)
 	Spells.register("A2N2", fallBack)
 	Spells.register("A2N3", hawkCompanion)
 	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)

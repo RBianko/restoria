@@ -160,6 +160,17 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - A01O Stream of Light targets heroes only (`atar` has `hero`), as before.
   - A05T backstab relies on the Wind Walk buff still being on when `EVENT_PLAYER_UNIT_ATTACKED` fires (checked by `balance_skill_A05T_backstab`).
   - The proposal also changed stuns of A009 (0.5..1.5 s) and A01J (1..1.5 s) and the cooldowns of A01I (8), A01D (15), A01N L5 (7), A016 (5), A00R (12) besides the ones the owner listed; applied as in `proposal_skills.csv`.
+- Cast time core (2026-12-03, branch `feat/cast-core`, plan steps 0-2 of `design/cast_time.md`; `Cast`, `CastBar`,
+  `Spells.onCast`; Resurrection and Deadeye ported). Open:
+  - Not seen on screen: the cast bar (two `SIMPLESTATUSBAR` frames at (0.40, 0.19), 0.20 x 0.014, dark background by
+    vertex colour, yellow / green / red team-colour fill, label above) at 16:9 and 4:3, and whether it overlaps the
+    command card or the portrait; the overhead text tag (`l` cells in the player colour) needs a second player to be
+    seen at all (hidden for the owner, `CastBar.TAG_FOR_OWNER`).
+  - Felt cast time = hero cast point (0.3-0.5 s, before `SPELL_EFFECT`) + cast time; the bar covers only the second part.
+  - A potion used during a cast interrupts it (engine, P6); refunded, but players may find it harsh.
+  - `CastBar.overhead(unit, label, seconds)` for boss windups (design 3.1) not built.
+  - Not multiplayer-tested (single-player autotests only); the local blocks only set frame visibility, value, text,
+    texture and text-tag visibility.
 
 ## Decisions for the owner
 - Elixirs (2026-12-02): tier 1 `I017` heals 125 when the hero drinks it (stock `AIh1` modified to 125) but 150 when the pet uses it (`PET_POTIONS` in `heroes/pet.lua`), and its tooltip says 150; tiers 2-4 use one number everywhere. Pick one value for tier 1. Tier amounts and prices (300 / 600 / 1000 HP, 120 / 240 / 400 MP; 45-270 gold) are a designer pick, not balanced against hero HP.

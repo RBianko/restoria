@@ -17,6 +17,8 @@ core/dash.lua
 core/zones.lua
 core/dummy_cast.lua
 core/channel.lua
+core/cast_bar.lua
+core/cast.lua
 core/difficulty.lua
 core/boss.lua
 core/boss_geo.lua

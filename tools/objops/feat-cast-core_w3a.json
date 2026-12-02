@@ -1,0 +1,259 @@
+[
+ {
+  "op": "new",
+  "obj": "A3C1",
+  "base": "ANcl"
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "anam",
+  "level": 0,
+  "type": "string",
+  "value": "Cast fixture (autotest)"
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "alev",
+  "level": 0,
+  "type": "int",
+  "value": 2
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "aher",
+  "level": 0,
+  "type": "int",
+  "value": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "arac",
+  "level": 0,
+  "type": "string",
+  "value": "other"
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "aart",
+  "level": 0,
+  "type": "string",
+  "value": "ReplaceableTextures\\CommandButtons\\BTNChainLightning.blp"
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "aani",
+  "level": 0,
+  "type": "string",
+  "value": "spell"
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "acat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "atat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "aeat",
+  "level": 0,
+  "type": "string",
+  "value": ""
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 10.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 40,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "aran",
+  "level": 1,
+  "type": "unreal",
+  "value": 1200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "atar",
+  "level": 1,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl1",
+  "level": 1,
+  "type": "unreal",
+  "value": 3.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl2",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl3",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl4",
+  "level": 1,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl5",
+  "level": 1,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl6",
+  "level": 1,
+  "type": "string",
+  "value": "doom",
+  "data": 6
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 12.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 50,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "aran",
+  "level": 2,
+  "type": "unreal",
+  "value": 1200.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "atar",
+  "level": 2,
+  "type": "string",
+  "value": "air,enemies,ground,neutral,organic",
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl1",
+  "level": 2,
+  "type": "unreal",
+  "value": 3.0,
+  "data": 1
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl2",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 2
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl3",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 3
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl4",
+  "level": 2,
+  "type": "unreal",
+  "value": 0.0,
+  "data": 4
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl5",
+  "level": 2,
+  "type": "int",
+  "value": 0,
+  "data": 5
+ },
+ {
+  "op": "set",
+  "obj": "A3C1",
+  "field": "Ncl6",
+  "level": 2,
+  "type": "string",
+  "value": "doom",
+  "data": 6
+ }
+]

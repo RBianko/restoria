@@ -3,14 +3,12 @@ Prophet = {
 	WELLSPRING_TIME = 10.00,
 	REGEN_STEP = 0.50,
 	CHANNEL_TIME = 3.00,
-	CHANNEL_SLACK = 0.15,
 	REVIVE_SHARE = {0.30, 0.40, 0.50},
 }
 
 do
 	local WELLSPRING = FourCC("A2P2")
 	local RESURRECTION = FourCC("A2P3")
-	local casting = {}
 	local SANCTUARY_EFFECT = "Abilities\\Spells\\NightElf\\Tranquility\\Tranquility.mdl"
 	local REVIVE_EFFECT = "Abilities\\Spells\\Human\\Resurrect\\ResurrectTarget.mdl"
 	local REDUCTION = {0.10, 0.12, 0.14, 0.16, 0.18}
@@ -92,9 +90,7 @@ do
 		end
 	end
 
-	-- Mana is already paid when the effect fires, so the refund lands after it.
-	local function onSpell(caster)
-		local abilityId = GetSpellAbilityId()
+	local function onSpell(caster, abilityId, _, level)
 		if abilityId == WELLSPRING then
 			return
 		end
@@ -102,7 +98,6 @@ do
 		if spring == nil or spring.used or spring.ends <= Clock.now() then
 			return
 		end
-		local level = GetUnitAbilityLevel(caster, abilityId)
 		local cost = level > 0 and BlzGetUnitAbilityManaCost(caster, abilityId, level - 1) or 0
 		local refund = Prophet.refund(cost, spring.cap)
 		if refund <= 0 then
@@ -141,26 +136,12 @@ do
 		end
 	end
 
-	-- The current order during a Channel follow-through does not tell a finished cast from a stopped one, so the
-	-- end-cast time does: only a cast that lasted the whole follow-through revives.
-	function Prophet.completed(started, ended)
-		return ended - started >= Prophet.CHANNEL_TIME - Prophet.CHANNEL_SLACK
-	end
-
 	local function resurrection(caster, _, level, x, y)
-		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, RESURRECTION), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
-		casting[caster] = {level = level, x = x, y = y, radius = radius, started = Clock.now()}
-	end
-
-	local function onEndCast(caster)
-		if GetSpellAbilityId() ~= RESURRECTION then
+		if not UnitAlive(caster) then
 			return
 		end
-		local cast = casting[caster]
-		casting[caster] = nil
-		if cast ~= nil and UnitAlive(caster) and Prophet.completed(cast.started, Clock.now()) then
-			revive(caster, cast.level, cast.x, cast.y, cast.radius)
-		end
+		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, RESURRECTION), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		revive(caster, level, x, y, radius)
 	end
 
 	local function holyNova(caster, _, level)
@@ -187,16 +168,12 @@ do
 
 	Spells.register("A2P1", sanctuary)
 	Spells.register("A2P2", wellspring)
-	Spells.register("A2P3", resurrection)
+	Spells.register("A2P3", resurrection, {castTime = Prophet.CHANNEL_TIME})
 	Spells.register("A2P4", holyNova)
 	Damage.onBefore(onBeforeDamage)
-	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_EFFECT, onSpell)
-	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_ENDCAST, onEndCast)
+	Spells.onCast(onSpell)
 
 	function Prophet.init()
-		OnUnitDeindex(function()
-			casting[GetIndexedUnit()] = nil
-		end)
 		TimerStart(CreateTimer(), Prophet.REGEN_STEP, true, tickSprings)
 	end
 end

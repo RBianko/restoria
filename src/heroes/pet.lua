@@ -134,19 +134,15 @@ function InitTrig_PetAfraidAttaced()
 end
 
 -- Trigger: PetAfraidCast
-function Trig_PetAfraidCastConditions()
-	return ((GetSpellAbilityUnit() == udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))]) and (GetOwningPlayer(GetSpellTargetUnit()) == Player(PLAYER_NEUTRAL_AGGRESSIVE))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))] == 1)
-end
-
-function Trig_PetAfraidCastActions()
-	petRunAway(GetOwningPlayer(GetSpellAbilityUnit()), "|Cffffcc00You can't use a pet during a battle|r")
+function Trig_PetAfraidCastActions(caster, _, target)
+	local pid = GetConvertedPlayerId(GetOwningPlayer(caster))
+	if caster == udg_PetHero[pid] and target ~= nil and GetOwningPlayer(target) == Player(PLAYER_NEUTRAL_AGGRESSIVE) and udg_PetShow[pid] == 1 then
+		petRunAway(GetOwningPlayer(caster), "|Cffffcc00You can't use a pet during a battle|r")
+	end
 end
 
 function InitTrig_PetAfraidCast()
-	gg_trg_PetAfraidCast = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_PetAfraidCast, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_PetAfraidCast, Condition(Trig_PetAfraidCastConditions))
-	TriggerAddAction(gg_trg_PetAfraidCast, Trig_PetAfraidCastActions)
+	Spells.onCast(Trig_PetAfraidCastActions)
 end
 
 -- Trigger: PetSyncHP
