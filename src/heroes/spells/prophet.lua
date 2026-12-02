@@ -92,9 +92,7 @@ do
 		end
 	end
 
-	-- Mana is already paid when the effect fires, so the refund lands after it.
-	local function onSpell(caster)
-		local abilityId = GetSpellAbilityId()
+	local function onSpell(caster, abilityId, _, level)
 		if abilityId == WELLSPRING then
 			return
 		end
@@ -102,7 +100,6 @@ do
 		if spring == nil or spring.used or spring.ends <= Clock.now() then
 			return
 		end
-		local level = GetUnitAbilityLevel(caster, abilityId)
 		local cost = level > 0 and BlzGetUnitAbilityManaCost(caster, abilityId, level - 1) or 0
 		local refund = Prophet.refund(cost, spring.cap)
 		if refund <= 0 then
@@ -190,7 +187,7 @@ do
 	Spells.register("A2P3", resurrection)
 	Spells.register("A2P4", holyNova)
 	Damage.onBefore(onBeforeDamage)
-	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_EFFECT, onSpell)
+	Spells.onCast(onSpell)
 	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_ENDCAST, onEndCast)
 
 	function Prophet.init()

@@ -236,6 +236,35 @@ do
 		end)
 	end)
 
+	local function stunThen(label, during)
+		local hero = withFixture(caster())
+		local target = enemy(500)
+		local log, t = record(hero, FIXTURE)
+		local t0 = AT_Now()
+		AT_Check(IssueTargetOrder(hero, FIXTURE_ORDER, target), "fixture order rejected")
+		AT_Check(AT_WaitUntil(function() return has(log, "effect") ~= nil end, 2, 0.05), "no effect")
+		AT_Wait(0.3)
+		stun(hero)
+		AT_Check(AT_WaitUntil(function() return has(log, "endcast") ~= nil end, 1, 0.05), "stun did not end the hold")
+		BlzEndUnitAbilityCooldown(hero, FIXTURE)
+		local stunnedOrder = GetUnitCurrentOrder(hero)
+		local result = during ~= nil and during(hero) or "none"
+		AT_Wait(2.5)
+		fact("P2 after a stun with the cooldown ended, " .. label, "order while stunned " .. stunnedOrder .. ", call " .. tostring(result)
+			.. ", order now " .. GetUnitCurrentOrder(hero) .. "; events " .. describe(log, t0))
+		DestroyTrigger(t)
+	end
+
+	probe("fact_cast_p2_stun_resume", function()
+		stunThen("nothing", nil)
+	end)
+
+	probe("fact_cast_p2_stun_stop_while_stunned", function()
+		stunThen("stop while stunned", function(hero)
+			return IssueImmediateOrder(hero, "stop")
+		end)
+	end)
+
 	probe("fact_cast_p2_silence", function()
 		channel("silence", function(hero)
 			local ok = silence(hero)

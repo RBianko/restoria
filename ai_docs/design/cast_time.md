@@ -314,8 +314,8 @@ Tooltips: add "Cast time |cffffcc001.5|r s." before the cooldown line (`aub1`, e
 
 | # | Step | Size | Files | Check in game |
 |---|---|---|---|---|
-| 0 | **Probes** (`autotest/tests/engine_facts.lua`, logged as `FACT`): P1 A001 (`acas` 1.0): a move order 0.3 s into the cast cancels or queues? mana / CD spent? P2 `ANcl` follow-through: `stop` from a timer ends it and fires end-cast; stun (`A2S6`), silence (`A2K6`), death each end it; P3 `BlzEndUnitAbilityCooldown` on an `ANcl` right after its effect; P4 `ABILITY_RLF_FOLLOW_THROUGH_TIME` set per unit before the order takes effect; P5 `SIMPLESTATUSBAR` by type renders and `SetVertexColor` does not crash in 2.0 (screen capture); P6 potion use during a channel breaks it or not | ~2 h + one run | `engine_facts.lua`, `libs.md` | the probes themselves |
-| 1 | **Core**: `cast.lua` (state, deadline, refund, procs, events), `cast_bar.lua` (screen bar + text tag, local visibility), `Spells.register(code, fn, opts)`, `Spells.onCast`; Wellspring + `PetAfraidCast` on `onCast`; plain tests; autotests on a fixture `ANcl` copy | ~1 day | `src/core/cast.lua`, `src/core/cast_bar.lua`, `src/core/spells.lua`, `src/heroes/spells/prophet.lua`, `src/heroes/pet.lua`, `src/build_order.txt`, `src/main/trigger_init.lua`, `tests/cast_test.lua`, `autotest/tests/cast.lua`, `ai_docs/systems/heroes.md` (Skill helpers), `libs.md` | bar position at 16:9 and 4:3, only the owner sees it, overhead tag for others, refund visible |
+| 0 | **Done 2026-12-03** (`autotest/tests/cast_facts.lua`, results in 5.1). **Probes** (`autotest/tests/engine_facts.lua`, logged as `FACT`): P1 A001 (`acas` 1.0): a move order 0.3 s into the cast cancels or queues? mana / CD spent? P2 `ANcl` follow-through: `stop` from a timer ends it and fires end-cast; stun (`A2S6`), silence (`A2K6`), death each end it; P3 `BlzEndUnitAbilityCooldown` on an `ANcl` right after its effect; P4 `ABILITY_RLF_FOLLOW_THROUGH_TIME` set per unit before the order takes effect; P5 `SIMPLESTATUSBAR` by type renders and `SetVertexColor` does not crash in 2.0 (screen capture); P6 potion use during a channel breaks it or not | ~2 h + one run | `engine_facts.lua`, `libs.md` | the probes themselves |
+| 1 | **Done 2026-12-03** (changes in 5.1). **Core**: `cast.lua` (state, deadline, refund, procs, events), `cast_bar.lua` (screen bar + text tag, local visibility), `Spells.register(code, fn, opts)`, `Spells.onCast`; Wellspring + `PetAfraidCast` on `onCast`; plain tests; autotests on a fixture `ANcl` copy | ~1 day | `src/core/cast.lua`, `src/core/cast_bar.lua`, `src/core/spells.lua`, `src/heroes/spells/prophet.lua`, `src/heroes/pet.lua`, `src/build_order.txt`, `src/main/trigger_init.lua`, `tests/cast_test.lua`, `autotest/tests/cast.lua`, `ai_docs/systems/heroes.md` (Skill helpers), `libs.md` | bar position at 16:9 and 4:3, only the owner sees it, overhead tag for others, refund visible |
 | 2 | **Port the two existing timed channels** (Resurrection, Deadeye) onto `Cast` | ~2 h | `prophet.lua`, `sniper.lua`, their autotests | bar on both, same outcomes |
 | 3 | **Tier-2 `ANcl` casters**: A2E1 + ults A2S5 / A2E5 / A2O4 / A2K2: `Ncl1`, `castTime` in rows, numbers, tooltips; Meteor fall 1.0 s | ~0.5 day | `skill_scaling.lua`, `seer.lua`, `sorcerer.lua`, `overlord.lua`, `keeper.lua`, `tools/objops/cast_time_w3a.json`, tests | totem copy at finish, ult feel |
 | 4 | **Tier-2 rebases**: A2S1 (AHfs → `ANcl` point, own pillar effect), A2K3 (AEer → `ANcl`, root via a `DummyCast` `AEer`/creep copy) | ~0.5 day | `objedit rebase` ops, `sorcerer.lua`, `keeper.lua` | Fire attunement and Thermal Shock still work, root lands |
@@ -334,6 +334,38 @@ Risks:
 - A player who spams the button during a cast: the new order interrupts and restarts (refunded); fine, but the bar
   must reset cleanly (test).
 - Lag: deadlines are synced timers; only visuals are local, so no desync risk beyond the frame rules in 3.4.
+
+### 5.1 Steps 0-2 as built (2026-12-03)
+
+Probe results (`fact_cast_*`, `libs.md` "Lua runtime facts"):
+- P1 native `acas` (A001, 1.0 s): `move` or `stop` during the casting time ends the cast at once with no effect, no mana
+  and no cooldown (not queued, unlike the guide's claim in 1.2 fact 2). A stun ends it too, but the hero re-casts by
+  itself after the stun and then pays. So option A is usable for cancel-by-move; it still has level-1-only times
+  (fact 4, not re-probed) and the auto re-cast after a stun.
+- P2 `ANcl` hold (Ncl5 0): end-cast at once for `stop` from a timer, `holdposition`, `move`, stun, silence, death,
+  potion use (`UnitUseItem`), disabling the ability. The hold goes on for displacement (`SetUnitX`), the unit
+  target's death and the same order while its cooldown runs: `Cast` checks those itself. Order id during the hold is
+  the channel's, 0 after.
+- P3 `BlzEndUnitAbilityCooldown` and a mana refund stick both inside `SPELL_EFFECT` and later in the hold. Mana and
+  cooldown are taken before the `SPELL_EFFECT` handlers (0.5 s after the order on H001: the cast point).
+- P4 `ABILITY_RLF_FOLLOW_THROUGH_TIME` is per unit and is read when the channel starts: set inside `SPELL_CHANNEL`
+  it changes the same cast.
+- Stun after the effect: the engine re-casts by itself when the stun ends once `Cast` has refunded mana and cooldown;
+  `Cast` issues `stop` on a 0 s timer when the interrupted caster's order is `stunned`, which drops that re-cast.
+- P6 using a potion ends the hold, so a potion during a cast interrupts it (refunded).
+- `SIMPLESTATUSBAR` by type under `ConsoleUI` works without fdf/toc (values read back); its look is unverified.
+
+What changed against 3.3-3.5:
+- No object `Ncl1` per skill: `Cast` sets the hold of the unit's level to cast time + 1 s at `SPELL_CHANNEL` (P4), so
+  per-level times, `TIME_SCALE` and haste need no object edits; the data test pins `Ncl5` 0 instead of `Ncl1`.
+- One shared 0.05 s tick checks the deadline (no one-shot deadline timer); an end-cast within one tick of the
+  deadline counts as done.
+- The bar starts at `SPELL_EFFECT`, after the hero's cast point; the hero's cast point adds to the felt cast time.
+- The overhead text tag is hidden for the caster's owner (they have the screen bar; `CastBar.TAG_FOR_OWNER`), uses
+  `l` cells (`|` is the colour-code escape), and has no label line. `CastBar.overhead` for boss windups is not built.
+- `Spells.onCast` fires for every `SPELL_EFFECT` (registered or not, items too) of instant spells, and at the finish of
+  cast skills. Wellspring and `PetAfraidCast` listen there; `q04_06_beorn` (quest item use) stays on the effect.
+- Interrupt reasons: `cancel`, `died`, `moved`, `lost`, `range`, `script` (and `removed` on deindex, no refund).
 
 ---
 

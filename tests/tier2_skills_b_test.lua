@@ -81,7 +81,7 @@ end
 Clock = {now = function() return now end}
 Stats = {get = function(u, what) return u[what] or 0 end}
 local registered, before, after = {}, {}, {}
-Spells = {register = function(code, fn) registered[code] = fn end}
+Spells = {register = function(code, fn) registered[code] = fn end, onCast = function() end}
 Damage = {
 	PHYSICAL = "physical", ELEMENTAL = "elemental",
 	onBefore = function(fn) before[#before + 1] = fn end,

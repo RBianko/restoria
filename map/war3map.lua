@@ -265,17 +265,38 @@ Spells = {}
 
 do
 	local handlers = {}
+	local castListeners = {}
 	local listening = false
 
-	local function onSpellEffect(caster)
-		local abilityId = GetSpellAbilityId()
-		local handler = handlers[abilityId]
-		if handler then
-			handler(caster, GetSpellTargetUnit(), GetUnitAbilityLevel(caster, abilityId), GetSpellTargetX(), GetSpellTargetY())
+	function Spells.cast(caster, abilityId, target, level, x, y)
+		for i = 1, #castListeners do
+			SafeCall(castListeners[i], caster, abilityId, target, level, x, y)
 		end
 	end
 
-	function Spells.register(abilityId, handler)
+	local function onSpellEffect(caster)
+		local abilityId = GetSpellAbilityId()
+		local entry = handlers[abilityId]
+		local target, level = GetSpellTargetUnit(), GetUnitAbilityLevel(caster, abilityId)
+		local x, y = GetSpellTargetX(), GetSpellTargetY()
+		if entry ~= nil and entry.castTime ~= nil then
+			Cast.begin(caster, entry, target, level, x, y)
+			return
+		end
+		if entry ~= nil then
+			SafeCall(entry.handler, caster, target, level, x, y)
+		end
+		Spells.cast(caster, abilityId, target, level, x, y)
+	end
+
+	local function listen()
+		if not listening then
+			listening = true
+			Events.onUnit(EVENT_PLAYER_UNIT_SPELL_EFFECT, onSpellEffect)
+		end
+	end
+
+	function Spells.register(abilityId, handler, opts)
 		if type(abilityId) == "string" then
 			abilityId = FourCC(abilityId)
 		end
@@ -283,11 +304,21 @@ do
 		if handlers[abilityId] ~= nil then
 			error("Spells.register: ability " .. abilityId .. " registered twice", 2)
 		end
-		handlers[abilityId] = handler
-		if not listening then
-			listening = true
-			Events.onUnit(EVENT_PLAYER_UNIT_SPELL_EFFECT, onSpellEffect)
+		local entry = {id = abilityId, handler = handler}
+		if opts ~= nil and opts.castTime ~= nil then
+			entry.castTime = opts.castTime
+			entry.label = opts.label
+			Cast.define(entry)
 		end
+		handlers[abilityId] = entry
+		listen()
+	end
+
+	-- A spell went off: at the effect for instant skills, at the end of the cast for cast-time skills.
+	function Spells.onCast(fn)
+		assert(type(fn) == "function", "Spells.onCast: fn must be a function")
+		castListeners[#castListeners + 1] = fn
+		listen()
 	end
 end
 Damage = {
@@ -1403,6 +1434,545 @@ do
 			end
 		end)
 		return expected
+	end
+end
+CastBar = {
+	CELLS = 20,
+	FLASH = 0.60,
+	TAG_FOR_OWNER = false,
+}
+
+do
+	local CASTING = "replaceabletextures\\teamcolor\\teamcolor04"
+	local DONE = "replaceabletextures\\teamcolor\\teamcolor06"
+	local FAILED = "replaceabletextures\\teamcolor\\teamcolor00"
+	local BACK = "replaceabletextures\\teamcolor\\teamcolor08"
+	local EMPTY_COLOR = "|cff404040"
+	local CELL = "l"
+	local bg, fg, text = nil, nil, nil
+	local shown = {}
+
+	function CastBar.fill(started, deadline, now)
+		local total = deadline - started
+		if total <= 0 then
+			return 1.00
+		end
+		return math.max(0.00, math.min(1.00, (now - started) / total))
+	end
+
+	function CastBar.cells(fill, count)
+		return math.max(0, math.min(count, math.floor(fill * count + 0.5)))
+	end
+
+	function CastBar.tagText(fill, color, count)
+		count = count or CastBar.CELLS
+		local filled = CastBar.cells(fill, count)
+		return color .. string.rep(CELL, filled) .. "|r" .. EMPTY_COLOR .. string.rep(CELL, count - filled) .. "|r"
+	end
+
+	function CastBar.label(label, left)
+		return string.format("%s  %.1f", label, math.max(0.00, left))
+	end
+
+	local function create()
+		local console = BlzGetFrameByName("ConsoleUI", 0)
+		bg = BlzCreateFrameByType("SIMPLESTATUSBAR", "RestoriaCastBarBack", console, "", 0)
+		fg = BlzCreateFrameByType("SIMPLESTATUSBAR", "RestoriaCastBar", console, "", 0)
+		text = BlzCreateFrameByType("TEXT", "RestoriaCastBarText", BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), "", 0)
+		if bg ~= nil then
+			BlzFrameSetTexture(bg, BACK, 0, false)
+			BlzFrameSetVertexColor(bg, BlzConvertColor(210, 60, 60, 60))
+			BlzFrameSetSize(bg, 0.20, 0.014)
+			BlzFrameSetAbsPoint(bg, FRAMEPOINT_CENTER, 0.40, 0.19)
+			BlzFrameSetMinMaxValue(bg, 0, 100)
+			BlzFrameSetValue(bg, 100)
+			BlzFrameSetVisible(bg, false)
+		end
+		if fg ~= nil then
+			BlzFrameSetTexture(fg, CASTING, 0, false)
+			BlzFrameSetSize(fg, 0.20, 0.014)
+			BlzFrameSetAbsPoint(fg, FRAMEPOINT_CENTER, 0.40, 0.19)
+			BlzFrameSetMinMaxValue(fg, 0, 100)
+			BlzFrameSetValue(fg, 0)
+			BlzFrameSetVisible(fg, false)
+		end
+		if text ~= nil then
+			BlzFrameSetSize(text, 0.30, 0.02)
+			BlzFrameSetAbsPoint(text, FRAMEPOINT_CENTER, 0.40, 0.208)
+			BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
+			BlzFrameSetFont(text, "Fonts\\FRIZQT__.TTF", 0.011, 0)
+			BlzFrameSetEnable(text, false)
+			BlzFrameSetVisible(text, false)
+		end
+	end
+
+	-- Frames exist for every player; only visibility, value, text and texture change inside local blocks.
+	local function screen(owner, visible, value, texture, caption)
+		if GetLocalPlayer() ~= owner then
+			return
+		end
+		if bg ~= nil then
+			BlzFrameSetVisible(bg, visible)
+		end
+		if fg ~= nil then
+			if texture ~= nil then
+				BlzFrameSetTexture(fg, texture, 0, false)
+			end
+			if value ~= nil then
+				BlzFrameSetValue(fg, value)
+			end
+			BlzFrameSetVisible(fg, visible)
+		end
+		if text ~= nil then
+			if caption ~= nil then
+				BlzFrameSetText(text, caption)
+			end
+			BlzFrameSetVisible(text, visible)
+		end
+	end
+
+	local function colorOf(owner)
+		return PlayerUtils__OriginalHex[GetPlayerId(owner)] or "|cffffcc00"
+	end
+
+	local function placeTag(state)
+		local caster = state.caster
+		SetTextTagPos(state.tag, GetUnitX(caster) - 40.00, GetUnitY(caster), 230.00)
+		local viewer = GetLocalPlayer()
+		SetTextTagVisibility(state.tag, (CastBar.TAG_FOR_OWNER or viewer ~= state.owner) and IsUnitVisible(caster, viewer))
+	end
+
+	function CastBar.start(state)
+		state.owner = GetOwningPlayer(state.caster)
+		local id = GetPlayerId(state.owner)
+		shown[id] = (shown[id] or 0) + 1
+		state.barToken = shown[id]
+		state.tag = CreateTextTag()
+		if state.tag ~= nil then
+			SetTextTagPermanent(state.tag, true)
+			SetTextTagText(state.tag, CastBar.tagText(0, colorOf(state.owner)), 0.018)
+			placeTag(state)
+		end
+		screen(state.owner, true, 0, CASTING, CastBar.label(state.label, state.deadline - state.started))
+	end
+
+	function CastBar.update(state, now)
+		local fill = CastBar.fill(state.started, state.deadline, now)
+		if state.tag ~= nil then
+			SetTextTagText(state.tag, CastBar.tagText(fill, colorOf(state.owner)), 0.018)
+			placeTag(state)
+		end
+		screen(state.owner, true, fill * 100, nil, CastBar.label(state.label, state.deadline - now))
+	end
+
+	function CastBar.stop(state, reason)
+		if state.tag ~= nil then
+			DestroyTextTag(state.tag)
+			state.tag = nil
+		end
+		if state.owner == nil then
+			return
+		end
+		local done = reason == "done"
+		screen(state.owner, true, done and 100 or nil, done and DONE or FAILED, done and state.label or "Interrupted")
+		local id = GetPlayerId(state.owner)
+		local token = state.barToken
+		local timer = CreateTimer()
+		TimerStart(timer, CastBar.FLASH, false, function()
+			DestroyTimer(timer)
+			if shown[id] == token then
+				screen(state.owner, false)
+			end
+		end)
+	end
+
+	function CastBar.frames()
+		return bg, fg, text
+	end
+
+	function CastBar.init()
+		local timer = CreateTimer()
+		TimerStart(timer, 0.00, false, function()
+			DestroyTimer(timer)
+			create()
+		end)
+	end
+end
+Cast = {
+	TIME_SCALE = 1.00,
+	TICK = 0.05,
+	HOLD_SLACK = 1.00,
+	DISPLACE = 50.00,
+	RANGE_SLACK = 300.00,
+	PUSHBACK = 0.00,
+	PUSHBACK_CAP = 0.80,
+}
+
+do
+	local defs = {}
+	local active = {}
+	local byUnit = {}
+	local grants = {}
+	local listeners = {}
+	local timer = nil
+	local listening = false
+
+	function Cast.timeFor(def, level, mods)
+		local t = def.castTime
+		if type(t) == "table" then
+			t = t[level] or t[#t]
+		elseif type(t) == "function" then
+			t = t(level)
+		end
+		if mods ~= nil then
+			if mods.instant then
+				return 0.00
+			end
+			if mods.factor ~= nil then
+				t = t * mods.factor
+			end
+		end
+		return math.max(0.00, (t or 0.00) * Cast.TIME_SCALE)
+	end
+
+	function Cast.step(s)
+		if not s.alive then
+			return "died"
+		end
+		if s.ended then
+			return s.now >= s.deadline - Cast.TICK and "done" or "cancel"
+		end
+		if (s.moved2 or 0) > Cast.DISPLACE * Cast.DISPLACE then
+			return "moved"
+		end
+		if s.target ~= nil then
+			if not s.targetAlive or not s.targetSeen then
+				return "lost"
+			end
+			local reach = (s.range or 0) + Cast.RANGE_SLACK
+			if s.range ~= nil and s.distance2 > reach * reach then
+				return "range"
+			end
+		end
+		if s.now >= s.deadline then
+			return "done"
+		end
+		return "tick"
+	end
+
+	-- Death leaves the cooldown free but keeps the mana spent; every other interrupt gives both back.
+	function Cast.refund(reason)
+		if reason == "done" or reason == "removed" then
+			return false, false
+		end
+		if reason == "died" then
+			return false, true
+		end
+		return true, true
+	end
+
+	function Cast.takeInstant(list, id, now)
+		if list == nil then
+			return false
+		end
+		for i = #list, 1, -1 do
+			local g = list[i]
+			if g.charges <= 0 or (g.expires ~= nil and g.expires <= now) then
+				table.remove(list, i)
+			end
+		end
+		for i = 1, #list do
+			local g = list[i]
+			if g.codes == nil or g.codes[id] then
+				g.charges = g.charges - 1
+				if g.charges <= 0 then
+					table.remove(list, i)
+				end
+				return true
+			end
+		end
+		return false
+	end
+
+	function Cast.pushed(state, seconds)
+		local room = state.started + state.time + Cast.PUSHBACK_CAP - state.deadline
+		local add = math.max(0.00, math.min(seconds, room))
+		state.deadline = state.deadline + add
+		return add
+	end
+
+	function Cast.on(fn)
+		assert(type(fn) == "function", "Cast.on: fn must be a function")
+		listeners[#listeners + 1] = fn
+	end
+
+	local function emit(event, state, reason)
+		for i = 1, #listeners do
+			SafeCall(listeners[i], event, state, reason)
+		end
+	end
+
+	function Cast.active(unit)
+		return byUnit[unit]
+	end
+
+	function Cast.definition(abilityId)
+		if type(abilityId) == "string" then
+			abilityId = FourCC(abilityId)
+		end
+		return defs[abilityId]
+	end
+
+	local function remove(state)
+		if byUnit[state.caster] == state then
+			byUnit[state.caster] = nil
+		end
+		for i = #active, 1, -1 do
+			if active[i] == state then
+				table.remove(active, i)
+			end
+		end
+		if #active == 0 and timer ~= nil then
+			PauseTimer(timer)
+		end
+	end
+
+	local function stopHold(caster)
+		if UnitAlive(caster) then
+			IssueImmediateOrder(caster, "stop")
+		end
+	end
+
+	-- The state leaves the table before the stop order, so the end-cast that order fires is ignored.
+	local function finish(state, holding)
+		remove(state)
+		state.result = "done"
+		if holding then
+			stopHold(state.caster)
+		end
+		CastBar.stop(state, "done")
+		local caster, id = state.caster, state.id
+		SafeCall(state.def.handler, caster, state.target, state.level, state.x, state.y)
+		Spells.cast(caster, id, state.target, state.level, state.x, state.y)
+		emit("finish", state)
+	end
+
+	local function interrupt(state, reason, holding)
+		remove(state)
+		state.result = reason
+		local caster, id = state.caster, state.id
+		local mana, cooldown = Cast.refund(reason)
+		if mana and state.mana > 0 and UnitAlive(caster) then
+			SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MANA) + state.mana)
+		end
+		if cooldown then
+			BlzEndUnitAbilityCooldown(caster, id)
+		end
+		if holding then
+			stopHold(caster)
+		end
+		CastBar.stop(state, reason)
+		emit("interrupt", state, reason)
+	end
+
+	function Cast.interrupt(unit, reason)
+		local state = byUnit[unit]
+		if state == nil then
+			return false
+		end
+		interrupt(state, reason or "script", true)
+		return true
+	end
+
+	local function check(state, now)
+		local caster, target = state.caster, state.target
+		local dx, dy = GetUnitX(caster) - state.x0, GetUnitY(caster) - state.y0
+		local facts = {
+			alive = UnitAlive(caster), now = now, deadline = state.deadline, moved2 = dx * dx + dy * dy,
+			target = target, range = state.range, distance2 = 0.00,
+		}
+		if target ~= nil then
+			facts.targetAlive = UnitAlive(target)
+			facts.targetSeen = not IsUnitHidden(target) and IsUnitVisible(target, GetOwningPlayer(caster))
+			local tx, ty = GetUnitX(target) - GetUnitX(caster), GetUnitY(target) - GetUnitY(caster)
+			facts.distance2 = tx * tx + ty * ty
+		end
+		return Cast.step(facts)
+	end
+
+	local function tick()
+		local now = Clock.now()
+		local list = {}
+		for i = 1, #active do
+			list[i] = active[i]
+		end
+		for i = 1, #list do
+			local state = list[i]
+			if byUnit[state.caster] == state then
+				local next = check(state, now)
+				if next == "done" then
+					finish(state, true)
+				elseif next == "died" then
+					interrupt(state, next, false)
+				elseif next ~= "tick" then
+					interrupt(state, next, true)
+				else
+					CastBar.update(state, now)
+				end
+			end
+		end
+	end
+
+	local function levelOf(caster, id)
+		return GetUnitAbilityLevel(caster, id)
+	end
+
+	-- The engine reads the follow-through when the channel starts, so the hold always outlasts the cast time.
+	local function onChannel(caster)
+		local def = defs[GetSpellAbilityId()]
+		if def == nil then
+			return
+		end
+		local level = levelOf(caster, def.id)
+		local hold = Cast.timeFor(def, level) + Cast.HOLD_SLACK
+		BlzSetAbilityRealLevelField(BlzGetUnitAbility(caster, def.id), ABILITY_RLF_FOLLOW_THROUGH_TIME, level - 1, hold)
+	end
+
+	local function onEndCast(caster)
+		local state = byUnit[caster]
+		if state == nil or GetSpellAbilityId() ~= state.id then
+			return
+		end
+		local next = Cast.step({alive = UnitAlive(caster), ended = true, now = Clock.now(), deadline = state.deadline})
+		if next == "done" then
+			finish(state, false)
+			return
+		end
+		interrupt(state, next, false)
+		-- A stunned caster re-casts by itself when the stun ends (the refund paid for it); a stop during the stun drops that.
+		local check = CreateTimer()
+		TimerStart(check, 0.00, false, function()
+			DestroyTimer(check)
+			if UnitAlive(caster) and GetUnitCurrentOrder(caster) == ORDER_stunned then
+				IssueImmediateOrder(caster, "stop")
+			end
+		end)
+	end
+
+	local function onDamage(event)
+		local state = event.target ~= nil and byUnit[event.target] or nil
+		if state ~= nil and Cast.PUSHBACK > 0 and event.amount > 0 and event.source ~= nil
+			and IsUnitEnemy(event.source, GetOwningPlayer(event.target)) then
+			Cast.pushed(state, Cast.PUSHBACK)
+		end
+	end
+
+	local function listen()
+		if listening then
+			return
+		end
+		listening = true
+		Events.onUnit(EVENT_PLAYER_UNIT_SPELL_CHANNEL, onChannel)
+		Events.onUnit(EVENT_PLAYER_UNIT_SPELL_ENDCAST, onEndCast)
+	end
+
+	function Cast.define(def)
+		assert(defs[def.id] == nil, "Cast.define: ability defined twice")
+		defs[def.id] = def
+		listen()
+	end
+
+	function Cast.begin(caster, def, target, level, x, y)
+		local old = byUnit[caster]
+		if old ~= nil then
+			interrupt(old, "cancel", false)
+		end
+		local id = def.id
+		local now = Clock.now()
+		local instant = Cast.takeInstant(grants[caster], id, now)
+		local time = Cast.timeFor(def, level, {instant = instant})
+		local state = {
+			caster = caster, def = def, id = id, level = level, target = target, x = x, y = y,
+			started = now, time = time, deadline = now + time, instant = instant,
+			mana = BlzGetUnitAbilityManaCost(caster, id, level - 1),
+			x0 = GetUnitX(caster), y0 = GetUnitY(caster),
+			label = def.label or GetObjectName(id),
+		}
+		if target ~= nil then
+			state.range = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, id), ABILITY_RLF_CAST_RANGE, level - 1)
+		end
+		emit("start", state)
+		if time <= 0 then
+			local stop = CreateTimer()
+			TimerStart(stop, 0.00, false, function()
+				DestroyTimer(stop)
+				if byUnit[caster] == nil then
+					stopHold(caster)
+				end
+			end)
+			finish(state, false)
+			return state
+		end
+		byUnit[caster] = state
+		active[#active + 1] = state
+		CastBar.start(state)
+		if timer == nil then
+			timer = CreateTimer()
+		end
+		if #active == 1 then
+			TimerStart(timer, Cast.TICK, true, tick)
+		end
+		return state
+	end
+
+	function Cast.grantInstant(unit, opts)
+		opts = opts or {}
+		local codes = nil
+		if opts.codes ~= nil then
+			codes = {}
+			for i = 1, #opts.codes do
+				local code = opts.codes[i]
+				codes[type(code) == "string" and FourCC(code) or code] = true
+			end
+		end
+		local list = grants[unit]
+		if list == nil then
+			list = {}
+			grants[unit] = list
+		end
+		list[#list + 1] = {
+			codes = codes, charges = opts.charges or 1,
+			expires = opts.duration ~= nil and Clock.now() + opts.duration or nil,
+		}
+	end
+
+	function Cast.instantCharges(unit)
+		local list, now, total = grants[unit], Clock.now(), 0
+		if list ~= nil then
+			for i = 1, #list do
+				if list[i].expires == nil or list[i].expires > now then
+					total = total + list[i].charges
+				end
+			end
+		end
+		return total
+	end
+
+	Damage.onAfter(onDamage)
+
+	function Cast.init()
+		CastBar.init()
+		OnUnitDeindex(function()
+			local unit = GetIndexedUnit()
+			local state = byUnit[unit]
+			if state ~= nil then
+				remove(state)
+				state.result = "removed"
+				CastBar.stop(state, "removed")
+				emit("interrupt", state, "removed")
+			end
+			grants[unit] = nil
+		end)
 	end
 end
 Difficulty = {
@@ -13904,19 +14474,15 @@ function InitTrig_PetAfraidAttaced()
 end
 
 -- Trigger: PetAfraidCast
-function Trig_PetAfraidCastConditions()
-	return ((GetSpellAbilityUnit() == udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))]) and (GetOwningPlayer(GetSpellTargetUnit()) == Player(PLAYER_NEUTRAL_AGGRESSIVE))) and (udg_PetShow[GetConvertedPlayerId(GetOwningPlayer(GetSpellAbilityUnit()))] == 1)
-end
-
-function Trig_PetAfraidCastActions()
-	petRunAway(GetOwningPlayer(GetSpellAbilityUnit()), "|Cffffcc00You can't use a pet during a battle|r")
+function Trig_PetAfraidCastActions(caster, _, target)
+	local pid = GetConvertedPlayerId(GetOwningPlayer(caster))
+	if caster == udg_PetHero[pid] and target ~= nil and GetOwningPlayer(target) == Player(PLAYER_NEUTRAL_AGGRESSIVE) and udg_PetShow[pid] == 1 then
+		petRunAway(GetOwningPlayer(caster), "|Cffffcc00You can't use a pet during a battle|r")
+	end
 end
 
 function InitTrig_PetAfraidCast()
-	gg_trg_PetAfraidCast = CreateTrigger()
-	TriggerRegisterAnyUnitEventBJ(gg_trg_PetAfraidCast, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-	TriggerAddCondition(gg_trg_PetAfraidCast, Condition(Trig_PetAfraidCastConditions))
-	TriggerAddAction(gg_trg_PetAfraidCast, Trig_PetAfraidCastActions)
+	Spells.onCast(Trig_PetAfraidCastActions)
 end
 
 -- Trigger: PetSyncHP
@@ -15153,9 +15719,7 @@ do
 		end
 	end
 
-	-- Mana is already paid when the effect fires, so the refund lands after it.
-	local function onSpell(caster)
-		local abilityId = GetSpellAbilityId()
+	local function onSpell(caster, abilityId, _, level)
 		if abilityId == WELLSPRING then
 			return
 		end
@@ -15163,7 +15727,6 @@ do
 		if spring == nil or spring.used or spring.ends <= Clock.now() then
 			return
 		end
-		local level = GetUnitAbilityLevel(caster, abilityId)
 		local cost = level > 0 and BlzGetUnitAbilityManaCost(caster, abilityId, level - 1) or 0
 		local refund = Prophet.refund(cost, spring.cap)
 		if refund <= 0 then
@@ -15251,7 +15814,7 @@ do
 	Spells.register("A2P3", resurrection)
 	Spells.register("A2P4", holyNova)
 	Damage.onBefore(onBeforeDamage)
-	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_EFFECT, onSpell)
+	Spells.onCast(onSpell)
 	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_ENDCAST, onEndCast)
 
 	function Prophet.init()
@@ -27521,6 +28084,7 @@ function InitCustomTriggers()
 	Stats.init()
 	Items.init()
 	UniqueItems.init()
+	SafeCall(Cast.init)
 	SafeCall(HeroPassives.init)
 	SafeCall(Rider.init)
 	SafeCall(Sorcerer.init)

@@ -10,6 +10,7 @@ tests/damage.lua
 tests/engine_facts.lua
 tests/cast_facts.lua
 tests/skill_helpers.lua
+tests/cast.lua
 tests/items.lua
 tests/craft.lua
 tests/drops.lua
