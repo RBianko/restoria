@@ -65,7 +65,7 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
 | `libs/player_utils.lua` | `User` struct, `FORCE_PLAYING`, player colours | nobody outside the lib | struct onInit |
 | `libs/inventory/inventory.lua` | Multi-inventory storage, item stacking/splitting | `systems/save_load/triggers.lua` (inlined) | struct onInits |
 | `libs/inventory/bag.lua` | Bag ability `A04Y` cycles stored inventories | `heroes/pick.lua` (`s__Bag_setBagAmount(udg_DPet, 2)`), `systems/save_load/triggers.lua` | `s__Bag_onInit` |
-| `libs/inventory/full_inventory.lua` | Walk to and pick up item when inventory is full | nobody directly | `s__FullInventory_onInit` |
+| `libs/inventory/full_inventory.lua` | Walk to and pick up item when inventory is full; the store into a closed bag first asks `Items.admitsToBag` | nobody directly | `s__FullInventory_onInit` |
 | `libs/library_trigger_stubs.lua` | Only `--TESH` comments left from library triggers | - | - |
 
 ## Details per library

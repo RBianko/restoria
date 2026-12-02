@@ -41,7 +41,7 @@ function s__FullInventory_callback()
 	if s__FullInventory_itemValidate(s__FullInventory_whichItem[this]) then
 		if IsUnitInRangeXY(s__FullInventory_whichUnit[this], s__FullInventory_x[this], s__FullInventory_y[this], s__FullInventory_PICKUP_RANGE) then
 			-- double check with the current x/y of the item, to ensure the item wasn't moved somewhere else, however
-			if IsUnitInRangeXY(s__FullInventory_whichUnit[this], GetItemX(s__FullInventory_whichItem[this]), GetItemY(s__FullInventory_whichItem[this]), s__FullInventory_PICKUP_RANGE + 1) then
+			if IsUnitInRangeXY(s__FullInventory_whichUnit[this], GetItemX(s__FullInventory_whichItem[this]), GetItemY(s__FullInventory_whichItem[this]), s__FullInventory_PICKUP_RANGE + 1) and Items.admitsToBag(s__FullInventory_whichUnit[this], s__FullInventory_whichItem[this]) then
 				s__Inventory_addItem(GetUnitUserData(s__FullInventory_whichUnit[this]), s__FullInventory_whichItem[this])
 			end
 			s__FullInventory_cancel_enabled_p = false

@@ -98,24 +98,51 @@ do
 		show()
 	end
 
-	local function checkBound(unit, item)
+	-- A pet is held to its hero's level, or it would carry items up to its own higher level.
+	local function levelFor(unit)
+		if GetUnitTypeId(unit) == PET then
+			local hero = udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(unit))]
+			if hero ~= nil then
+				return GetHeroLevel(hero)
+			end
+		end
+		return GetHeroLevel(unit)
+	end
+
+	local function requiredLevel(item)
+		return R2I(GetWidgetLife(item))
+	end
+
+	local function showRequiredLevel(unit, item)
+		floatingText(unit, GOLD .. "Required Level: |cFFD70000" .. I2S(requiredLevel(item)))
+	end
+
+	local function boundText(unit, item)
 		local owner = boundTo[item]
-		if owner == nil or owner == GetOwningPlayer(unit) then
+		floatingText(unit, GOLD .. "This item *bound* to: " .. udg_PlayerColor[GetConvertedPlayerId(owner)] .. GetPlayerName(owner) .. "|r")
+	end
+
+	local function boundToOther(unit, item)
+		local owner = boundTo[item]
+		return owner ~= nil and owner ~= GetOwningPlayer(unit)
+	end
+
+	local function checkBound(unit, item)
+		if not boundToOther(unit, item) then
 			return true
 		end
 		reject(unit, item, function()
-			floatingText(unit, GOLD .. "This item *bound* to: " .. udg_PlayerColor[GetConvertedPlayerId(owner)] .. GetPlayerName(owner) .. "|r")
+			boundText(unit, item)
 		end)
 		return false
 	end
 
 	local function checkLevel(unit, item)
-		local required = R2I(GetWidgetLife(item))
-		if GetHeroLevel(unit) >= required then
+		if levelFor(unit) >= requiredLevel(item) then
 			return true
 		end
 		reject(unit, item, function()
-			floatingText(unit, GOLD .. "Required Level: |cFFD70000" .. I2S(required))
+			showRequiredLevel(unit, item)
 		end)
 		return false
 	end
@@ -228,6 +255,22 @@ do
 			return
 		end
 		notify(unit, item)
+	end
+
+	-- FullInventory stores an item straight into a closed bag without a pickup event; it asks here first.
+	function Items.admitsToBag(unit, item)
+		if GetPlayerController(GetOwningPlayer(unit)) ~= MAP_CONTROL_USER then
+			return true
+		end
+		if boundToOther(unit, item) then
+			boundText(unit, item)
+			return false
+		end
+		if levelFor(unit) < requiredLevel(item) then
+			showRequiredLevel(unit, item)
+			return false
+		end
+		return true
 	end
 
 	function Items.onChanged(handler)
