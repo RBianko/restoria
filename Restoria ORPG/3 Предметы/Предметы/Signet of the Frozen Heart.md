@@ -12,6 +12,7 @@ gold: 2500
 recipe:
   - "[[Signet of the Frozen Heart Recipe]]"
   - "[[Frost Shard]]"
+  - "[[Hardened steel]]"
   - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
@@ -32,7 +33,8 @@ Ring
 | Компонент | Шт. |
 |---|---|
 | [[Signet of the Frozen Heart Recipe]] | 1 |
-| [[Frost Shard]] | 8 |
+| [[Frost Shard]] | 10 |
+| [[Hardened steel]] | 2 |
 | [[The Reinforcement Stone]] | 2 |
 
 ### Откуда

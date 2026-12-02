@@ -15,8 +15,8 @@ Gloves
 Bounded
 Composition:
 Cronk's Fang - 2 pcs.
-Frost Shard - 6 pcs.
-Leather - 4 pcs.
+Frost Shard - 8 pcs.
+Quality Leather - 3 pcs.
 ```
 
 ### Откуда

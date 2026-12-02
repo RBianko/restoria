@@ -2,6 +2,10 @@
 type: "material"
 rawcode: "I01Y"
 gold: 290
+recipe:
+  - "[[Hardened steel Recipe]]"
+  - "[[Steel]]"
+  - "[[Sharpening Stone]]"
 status: "in_map"
 ---
 
@@ -11,6 +15,14 @@ status: "in_map"
 ```
 Used to create items.
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Hardened steel Recipe]] | 1 |
+| [[Steel]] | 3 |
+| [[Sharpening Stone]] | 1 |
 
 ### Откуда
 

@@ -15,8 +15,8 @@ Gloves
 Bounded
 Composition:
 Ghoul Claw - 4 pcs.
-Grave Dust - 8 pcs.
-Leather - 5 pcs.
+Grave Dust - 12 pcs.
+Quality Leather - 4 pcs.
 ```
 
 ### Откуда

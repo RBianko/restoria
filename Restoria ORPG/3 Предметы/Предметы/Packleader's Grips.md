@@ -14,7 +14,7 @@ recipe:
   - "[[Packleader's Grips Recipe]]"
   - "[[Cronk's Fang]]"
   - "[[Frost Shard]]"
-  - "[[Leather]]"
+  - "[[Quality Leather]]"
 status: "in_map"
 ---
 
@@ -36,8 +36,8 @@ Set: Packleader's
 |---|---|
 | [[Packleader's Grips Recipe]] | 1 |
 | [[Cronk's Fang]] | 2 |
-| [[Frost Shard]] | 6 |
-| [[Leather]] | 4 |
+| [[Frost Shard]] | 8 |
+| [[Quality Leather]] | 3 |
 
 ### Откуда
 

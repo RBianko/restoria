@@ -14,8 +14,8 @@ status: "in_map"
 Weapons
 Bounded
 Composition:
-Frost Shard - 6 pcs.
-Cloth - 2 pcs.
+Frost Shard - 8 pcs.
+Improved wood - 2 pcs.
 Reinforcement Stone - 1 pc.
 Starweave Scepter (25th level)
 ```

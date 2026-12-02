@@ -14,8 +14,8 @@ status: "in_map"
 Shoes
 Bounded
 Composition:
-Frost Shard - 6 pcs.
-Leather - 2 pcs.
+Frost Shard - 8 pcs.
+Quality Leather - 2 pcs.
 Reinforcement Stone - 1 pc.
 Windstrider Boots (25th level)
 ```

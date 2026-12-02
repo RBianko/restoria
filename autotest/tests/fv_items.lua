@@ -138,7 +138,8 @@ do
 				UnitAddItem(hero, it)
 				return it
 			end
-			local shards = give("I03I", 7)
+			local shards = give("I03I", 9)
+			give("I01Y", 2)
 			give("I020", 2)
 			give("I03M", 0)
 			local found = false
@@ -146,7 +147,7 @@ do
 				local it = UnitItemInSlot(hero, slot)
 				found = found or (it ~= nil and GetItemTypeId(it) == FourCC("I03E"))
 			end
-			AT_Check(not found, "Signet crafted with 7 shards")
+			AT_Check(not found, "Signet crafted with 9 shards")
 			give("I03I", 1)
 			local signet = nil
 			for slot = 0, 5 do
@@ -305,9 +306,9 @@ do
 
 	AT_Test("fv_set_recipes", function()
 		local cases = {
-			{result = "I03S", needs = {{"I03Z", 0}, {"I03J", 0}, {"I03I", 6}, {"I01I", 3}}},
-			{result = "I03V", needs = {{"I040", 0}, {"I03K", 2}, {"I03I", 6}, {"I01J", 4}}},
-			{result = "I03O", needs = {{"I041", 0}, {"I03L", 0}, {"I03I", 8}, {"I01K", 5}}},
+			{result = "I03S", needs = {{"I03Z", 0}, {"I03J", 0}, {"I03I", 8}, {"I01I", 4}, {"I01Y", 2}}},
+			{result = "I03V", needs = {{"I040", 0}, {"I03K", 2}, {"I03I", 8}, {"I01X", 3}}},
+			{result = "I03O", needs = {{"I041", 0}, {"I03L", 0}, {"I03I", 10}, {"I01Y", 3}}},
 		}
 		for _, case in ipairs(cases) do
 			FV_WithHero(40, function(hero)

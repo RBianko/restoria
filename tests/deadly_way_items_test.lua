@@ -43,7 +43,7 @@ local buffs = readOps("deadly_way_items_w3h.json")
 check(#itemOrder == 30, "30 new items, got " .. #itemOrder)
 
 local function field(o, f, level) return o.fields[f .. ":" .. (level or 0)] end
-local EXISTING = {I01K = true, I01I = true, I01J = true, I029 = true, I2U1 = true}
+local EXISTING = {I01K = true, I01I = true, I01J = true, I01Y = true, I01X = true, I01W = true, I029 = true, I2U1 = true}
 local scrolls = readOps("nonset_recipes_w3t.json")
 local function isItem(code) return items[code] ~= nil or EXISTING[code] or scrolls[code] ~= nil end
 
@@ -83,7 +83,7 @@ local later = {"I2B3", "I2B4", "I2U1"}
 for i, code in ipairs(later) do
 	check(saved[at + #itemOrder + i] == code, "tier-2 books III, IV and the Ultimate Tome after the zone items: " .. tostring(saved[at + #itemOrder + i]))
 end
-local recipes = {"I044", "I045", "I553", "I554", "I555"}
+local recipes = {"I044", "I045", "I553", "I554", "I555", "I046", "I047", "I048"}
 for i, code in ipairs(recipes) do
 	check(saved[at + #itemOrder + #later + i] == code, "non-set recipes after the Ultimate Tome: " .. tostring(saved[at + #itemOrder + #later + i]))
 end

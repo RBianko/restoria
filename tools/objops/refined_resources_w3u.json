@@ -1,0 +1,5 @@
+[
+{"op": "set", "obj": "n00Q", "field": "usei", "level": 0, "value": "I01G,I023,I01K,I01C,I046,I022,I00K,I00G", "type": "string"},
+{"op": "set", "obj": "n00S", "field": "usei", "level": 0, "value": "I01F,I01H,I01J,I01B,I047,I01M,I00J", "type": "string"},
+{"op": "set", "obj": "n00U", "field": "usei", "level": 0, "value": "I01U,I01V,I01D,I048,I01A,I009,I00I", "type": "string"}
+]

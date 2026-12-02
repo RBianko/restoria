@@ -15,8 +15,9 @@ Neck
 Bounded
 Composition:
 Ectoplasm - 4 pcs.
-Grave Dust - 8 pcs.
-Cloth - 4 pcs.
+Grave Dust - 12 pcs.
+Cloth - 5 pcs.
+Improved wood - 2 pcs.
 ```
 
 ### Откуда

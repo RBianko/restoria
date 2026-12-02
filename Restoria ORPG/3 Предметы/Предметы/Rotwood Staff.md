@@ -13,7 +13,7 @@ recipe:
   - "[[Rotwood Staff Recipe]]"
   - "[[Starweave Scepter]]"
   - "[[Grave Dust]]"
-  - "[[Treated wood]]"
+  - "[[Improved wood]]"
   - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
@@ -35,8 +35,8 @@ Weapons
 |---|---|
 | [[Rotwood Staff Recipe]] | 1 |
 | [[Starweave Scepter]] | 1 |
-| [[Grave Dust]] | 8 |
-| [[Treated wood]] | 3 |
+| [[Grave Dust]] | 12 |
+| [[Improved wood]] | 3 |
 | [[The Reinforcement Stone]] | 1 |
 
 ### Откуда

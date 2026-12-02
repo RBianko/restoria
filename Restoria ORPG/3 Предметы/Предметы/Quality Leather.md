@@ -2,6 +2,10 @@
 type: "material"
 rawcode: "I01X"
 gold: 250
+recipe:
+  - "[[Quality Leather Recipe]]"
+  - "[[Leather]]"
+  - "[[Thread]]"
 status: "in_map"
 ---
 
@@ -11,6 +15,14 @@ status: "in_map"
 ```
 Used to create items.
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Quality Leather Recipe]] | 1 |
+| [[Leather]] | 3 |
+| [[Thread]] | 2 |
 
 ### Откуда
 

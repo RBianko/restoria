@@ -14,7 +14,7 @@ recipe:
   - "[[Ghoulfang Grips Recipe]]"
   - "[[Ghoul Claw]]"
   - "[[Grave Dust]]"
-  - "[[Leather]]"
+  - "[[Quality Leather]]"
 status: "in_map"
 ---
 
@@ -36,8 +36,8 @@ Set: Ghoulhide
 |---|---|
 | [[Ghoulfang Grips Recipe]] | 1 |
 | [[Ghoul Claw]] | 4 |
-| [[Grave Dust]] | 8 |
-| [[Leather]] | 5 |
+| [[Grave Dust]] | 12 |
+| [[Quality Leather]] | 4 |
 
 ### Откуда
 

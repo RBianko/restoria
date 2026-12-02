@@ -80,6 +80,7 @@
    "[[Torn Cloth]]",
    "[[Leather]]",
    "[[Leather Recipe]]",
+   "[[Quality Leather Recipe]]",
    "[[Outlaw Boots Recipe]]",
    "[[Leather cape]]"
   ],
@@ -111,6 +112,7 @@
    "[[Wood]]",
    "[[Treated wood]]",
    "[[Treated wood Recipe]]",
+   "[[Improved wood Recipe]]",
    "[[Warlord's Shield Recipe]]",
    "[[Wooden Shield]]",
    "[[Wooden bow]]"
@@ -304,6 +306,7 @@
    "[[Sharpening Stone]]",
    "[[Steel]]",
    "[[Steel Recipe]]",
+   "[[Hardened steel Recipe]]",
    "[[Warlord's Helmet Recipe]]",
    "[[Warrior helmet]]",
    "[[Iron sword]]"
@@ -426,7 +429,8 @@
    "[[Askara's Pendant Recipe]]",
    "[[Askara's Silent Veil]]",
    "[[Frost Shard]]",
-   "[[Cloth]]"
+   "[[Cloth]]",
+   "[[Hardened steel]]"
   ],
   "set": "[[Askara's Set]]",
   "slot": "Neck",
@@ -697,7 +701,7 @@
    "[[Bulwark Plate Recipe]]",
    "[[Rotted Heartwood]]",
    "[[Grave Dust]]",
-   "[[Steel]]"
+   "[[Hardened steel]]"
   ],
   "set": "[[Gravewatch Bulwark Set]]",
   "slot": "Breast",
@@ -942,7 +946,7 @@
    "[[Frostbound Cuirass Recipe]]",
    "[[Balar's Frozen Heart]]",
    "[[Frost Shard]]",
-   "[[Steel]]"
+   "[[Hardened steel]]"
   ],
   "set": "[[Frostbound Set]]",
   "slot": "Breast",
@@ -1036,7 +1040,7 @@
    "[[Ghoulfang Grips Recipe]]",
    "[[Ghoul Claw]]",
    "[[Grave Dust]]",
-   "[[Leather]]"
+   "[[Quality Leather]]"
   ],
   "set": "[[Ghoulhide Set]]",
   "slot": "Gloves",
@@ -1095,7 +1099,7 @@
    "[[Glacial Spire Recipe]]",
    "[[Starweave Scepter]]",
    "[[Frost Shard]]",
-   "[[Cloth]]",
+   "[[Improved wood]]",
    "[[The Reinforcement Stone]]"
   ],
   "slot": "Weapons",
@@ -1213,9 +1217,20 @@
   "type": "equipment",
   "vp": "185.0"
  },
+ "3 Предметы/Предметы/Hardened steel Recipe.md": {
+  "gold": "150.0",
+  "rawcode": "I046",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Hardened steel.md": {
   "gold": "290.0",
   "rawcode": "I01Y",
+  "recipe": [
+   "[[Hardened steel Recipe]]",
+   "[[Steel]]",
+   "[[Sharpening Stone]]"
+  ],
   "status": "in_map",
   "type": "material"
  },
@@ -1265,7 +1280,7 @@
    "[[Hoarfrost Treads Recipe]]",
    "[[Windstrider Boots]]",
    "[[Frost Shard]]",
-   "[[Leather]]",
+   "[[Quality Leather]]",
    "[[The Reinforcement Stone]]"
   ],
   "slot": "Shoes",
@@ -1370,9 +1385,20 @@
   "type": "equipment",
   "vp": "89.0"
  },
+ "3 Предметы/Предметы/Improved wood Recipe.md": {
+  "gold": "150.0",
+  "rawcode": "I048",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Improved wood.md": {
   "gold": "250.0",
   "rawcode": "I01W",
+  "recipe": [
+   "[[Improved wood Recipe]]",
+   "[[Treated wood]]",
+   "[[Sharpening Stone]]"
+  ],
   "status": "in_map",
   "type": "material"
  },
@@ -1540,7 +1566,8 @@
    "[[Mourning Sigil Recipe]]",
    "[[Ectoplasm]]",
    "[[Grave Dust]]",
-   "[[Cloth]]"
+   "[[Cloth]]",
+   "[[Improved wood]]"
   ],
   "set": "[[Mourning Weave Set]]",
   "slot": "Neck",
@@ -1570,7 +1597,7 @@
    "[[Ossuary Greataxe Recipe]]",
    "[[Glacierbreaker Maul]]",
    "[[Grave Dust]]",
-   "[[Steel]]",
+   "[[Hardened steel]]",
    "[[The Reinforcement Stone]]"
   ],
   "slot": "Two-Handed",
@@ -1622,7 +1649,7 @@
    "[[Packleader's Grips Recipe]]",
    "[[Cronk's Fang]]",
    "[[Frost Shard]]",
-   "[[Leather]]"
+   "[[Quality Leather]]"
   ],
   "set": "[[Packleader's Set]]",
   "slot": "Gloves",
@@ -1683,9 +1710,20 @@
   "type": "equipment",
   "vp": "30.0"
  },
+ "3 Предметы/Предметы/Quality Leather Recipe.md": {
+  "gold": "150.0",
+  "rawcode": "I047",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Quality Leather.md": {
   "gold": "250.0",
   "rawcode": "I01X",
+  "recipe": [
+   "[[Quality Leather Recipe]]",
+   "[[Leather]]",
+   "[[Thread]]"
+  ],
   "status": "in_map",
   "type": "material"
  },
@@ -1841,7 +1879,7 @@
    "[[Rotwood Staff Recipe]]",
    "[[Starweave Scepter]]",
    "[[Grave Dust]]",
-   "[[Treated wood]]",
+   "[[Improved wood]]",
    "[[The Reinforcement Stone]]"
   ],
   "slot": "Weapons",
@@ -1975,7 +2013,7 @@
    "[[Shroudstep Boots Recipe]]",
    "[[Windstrider Boots]]",
    "[[Grave Dust]]",
-   "[[Leather]]",
+   "[[Quality Leather]]",
    "[[The Reinforcement Stone]]"
   ],
   "slot": "Shoes",
@@ -2003,6 +2041,7 @@
   "recipe": [
    "[[Signet of the Frozen Heart Recipe]]",
    "[[Frost Shard]]",
+   "[[Hardened steel]]",
    "[[The Reinforcement Stone]]"
   ],
   "slot": "Ring",

@@ -15,8 +15,8 @@ Breast
 Bounded
 Composition:
 Balar's Frozen Heart - 1 pc.
-Frost Shard - 8 pcs.
-Steel - 5 pcs.
+Frost Shard - 10 pcs.
+Hardened steel - 3 pcs.
 ```
 
 ### Откуда

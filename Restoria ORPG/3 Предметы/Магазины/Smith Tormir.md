@@ -7,6 +7,7 @@ sells:
   - "[[Sharpening Stone]]"
   - "[[Steel]]"
   - "[[Steel Recipe]]"
+  - "[[Hardened steel Recipe]]"
   - "[[Warlord's Helmet Recipe]]"
   - "[[Warrior helmet]]"
   - "[[Iron sword]]"
@@ -26,6 +27,7 @@ status: "in_map"
 | [[Sharpening Stone]] |  | 120 |
 | [[Steel]] |  | 290 |
 | [[Steel Recipe]] |  | 90 |
+| [[Hardened steel Recipe]] |  | 150 |
 | [[Warlord's Helmet Recipe]] | 15 | 425 |
 | [[Warrior helmet]] | 5 | 345 |
 | [[Iron sword]] | 5 | 525 |

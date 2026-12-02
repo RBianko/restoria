@@ -13,7 +13,7 @@ recipe:
   - "[[Glacial Spire Recipe]]"
   - "[[Starweave Scepter]]"
   - "[[Frost Shard]]"
-  - "[[Cloth]]"
+  - "[[Improved wood]]"
   - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
@@ -35,8 +35,8 @@ Weapons
 |---|---|
 | [[Glacial Spire Recipe]] | 1 |
 | [[Starweave Scepter]] | 1 |
-| [[Frost Shard]] | 6 |
-| [[Cloth]] | 2 |
+| [[Frost Shard]] | 8 |
+| [[Improved wood]] | 2 |
 | [[The Reinforcement Stone]] | 1 |
 
 ### Откуда

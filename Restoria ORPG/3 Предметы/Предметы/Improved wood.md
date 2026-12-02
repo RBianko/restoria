@@ -2,6 +2,10 @@
 type: "material"
 rawcode: "I01W"
 gold: 250
+recipe:
+  - "[[Improved wood Recipe]]"
+  - "[[Treated wood]]"
+  - "[[Sharpening Stone]]"
 status: "in_map"
 ---
 
@@ -11,6 +15,14 @@ status: "in_map"
 ```
 Used to create items.
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Improved wood Recipe]] | 1 |
+| [[Treated wood]] | 3 |
+| [[Sharpening Stone]] | 1 |
 
 ### Откуда
 

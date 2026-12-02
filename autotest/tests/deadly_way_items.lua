@@ -256,9 +256,9 @@ do
 
 	AT_Test("dw_set_recipes", function()
 		local cases = {
-			{result = "I511", needs = {{"I550", 0}, {"I543", 0}, {"I540", 10}, {"I01K", 6}}},
-			{result = "I515", needs = {{"I551", 0}, {"I542", 4}, {"I540", 8}, {"I01I", 4}}},
-			{result = "I517", needs = {{"I552", 0}, {"I541", 4}, {"I540", 8}, {"I01J", 5}}},
+			{result = "I511", needs = {{"I550", 0}, {"I543", 0}, {"I540", 14}, {"I01Y", 4}}},
+			{result = "I515", needs = {{"I551", 0}, {"I542", 4}, {"I540", 12}, {"I01I", 5}, {"I01W", 2}}},
+			{result = "I517", needs = {{"I552", 0}, {"I541", 4}, {"I540", 12}, {"I01X", 4}}},
 		}
 		for _, case in ipairs(cases) do
 			FV_WithHero(50, function(hero)
@@ -278,11 +278,11 @@ do
 
 	AT_Test("nonset_recipes", function()
 		local cases = {
-			{result = "I03B", needs = {{"I044", 0}, {"I031"}, {"I03I", 6}, {"I01I", 2}, {"I020", 1}}},
-			{result = "I03D", needs = {{"I045", 0}, {"I034"}, {"I03I", 6}, {"I01J", 2}, {"I020", 1}}},
-			{result = "I501", needs = {{"I553", 0}, {"I043"}, {"I540", 10}, {"I01K", 4}, {"I020", 1}}},
-			{result = "I504", needs = {{"I554", 0}, {"I031"}, {"I540", 8}, {"I01V", 3}, {"I020", 1}}},
-			{result = "I506", needs = {{"I555", 0}, {"I034"}, {"I540", 8}, {"I01J", 3}, {"I020", 1}}},
+			{result = "I03B", needs = {{"I044", 0}, {"I031"}, {"I03I", 8}, {"I01W", 2}, {"I020", 1}}},
+			{result = "I03D", needs = {{"I045", 0}, {"I034"}, {"I03I", 8}, {"I01X", 2}, {"I020", 1}}},
+			{result = "I501", needs = {{"I553", 0}, {"I043"}, {"I540", 14}, {"I01Y", 4}, {"I020", 1}}},
+			{result = "I504", needs = {{"I554", 0}, {"I031"}, {"I540", 12}, {"I01W", 3}, {"I020", 1}}},
+			{result = "I506", needs = {{"I555", 0}, {"I034"}, {"I540", 12}, {"I01X", 3}, {"I020", 1}}},
 		}
 		for _, case in ipairs(cases) do
 			FV_WithHero(50, function(hero)
@@ -296,6 +296,27 @@ do
 				AT_Check(found ~= nil, case.result .. " not crafted")
 				AT_Check(Items.ownerOf(found) == P, case.result .. " not bound")
 				AT_Check(held(hero, case.needs[2][1]) == nil, case.result .. " left its shop item behind")
+			end)
+		end
+	end)
+
+	AT_Test("refined_resources", function()
+		local cases = {
+			{result = "I01Y", needs = {{"I046", 0}, {"I023", 1}, {"I01K", 3}}},
+			{result = "I01X", needs = {{"I047", 0}, {"I016", 2}, {"I01J", 3}}},
+			{result = "I01W", needs = {{"I048", 0}, {"I023", 1}, {"I01V", 3}}},
+		}
+		for _, case in ipairs(cases) do
+			FV_WithHero(10, function(hero)
+				local basic = case.needs[3][1]
+				give(hero, basic, 2)
+				for i = 1, 2 do
+					give(hero, case.needs[i][1], case.needs[i][2])
+				end
+				AT_Check(held(hero, case.result) == nil, case.result .. " refined from 2 basic resources")
+				give(hero, basic, 1)
+				AT_Check(held(hero, case.result) ~= nil, case.result .. " not refined")
+				AT_Check(held(hero, basic) == nil, case.result .. " left basic resources behind")
 			end)
 		end
 	end)

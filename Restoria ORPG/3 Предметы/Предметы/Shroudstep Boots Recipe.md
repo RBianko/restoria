@@ -14,8 +14,8 @@ status: "in_map"
 Shoes
 Bounded
 Composition:
-Grave Dust - 8 pcs.
-Leather - 3 pcs.
+Grave Dust - 12 pcs.
+Quality Leather - 3 pcs.
 Reinforcement Stone - 1 pc.
 Windstrider Boots (25th level)
 ```

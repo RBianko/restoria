@@ -16,6 +16,7 @@ recipe:
   - "[[Askara's Silent Veil]]"
   - "[[Frost Shard]]"
   - "[[Cloth]]"
+  - "[[Hardened steel]]"
 status: "in_map"
 ---
 
@@ -38,8 +39,9 @@ Set: Askara's
 |---|---|
 | [[Askara's Pendant Recipe]] | 1 |
 | [[Askara's Silent Veil]] | 1 |
-| [[Frost Shard]] | 6 |
-| [[Cloth]] | 3 |
+| [[Frost Shard]] | 8 |
+| [[Cloth]] | 4 |
+| [[Hardened steel]] | 2 |
 
 ### Откуда
 

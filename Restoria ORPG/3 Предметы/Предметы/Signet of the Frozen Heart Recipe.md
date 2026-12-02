@@ -14,8 +14,9 @@ status: "in_map"
 Ring
 Bounded
 Composition:
-Reinforcement Stone  - 2 pcs.
-Frost Shard - 8 pcs.
+Frost Shard - 10 pcs.
+Hardened steel - 2 pcs.
+Reinforcement Stone - 2 pcs.
 ```
 
 ### Откуда

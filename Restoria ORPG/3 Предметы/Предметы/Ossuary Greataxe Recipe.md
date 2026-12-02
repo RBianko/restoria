@@ -14,8 +14,8 @@ status: "in_map"
 Two-Handed
 Bounded
 Composition:
-Grave Dust - 10 pcs.
-Steel - 4 pcs.
+Grave Dust - 14 pcs.
+Hardened steel - 4 pcs.
 Reinforcement Stone - 1 pc.
 Glacierbreaker Maul (35th level)
 ```

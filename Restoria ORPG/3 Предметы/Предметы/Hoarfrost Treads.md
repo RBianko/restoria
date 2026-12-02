@@ -13,7 +13,7 @@ recipe:
   - "[[Hoarfrost Treads Recipe]]"
   - "[[Windstrider Boots]]"
   - "[[Frost Shard]]"
-  - "[[Leather]]"
+  - "[[Quality Leather]]"
   - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
@@ -35,8 +35,8 @@ Shoes
 |---|---|
 | [[Hoarfrost Treads Recipe]] | 1 |
 | [[Windstrider Boots]] | 1 |
-| [[Frost Shard]] | 6 |
-| [[Leather]] | 2 |
+| [[Frost Shard]] | 8 |
+| [[Quality Leather]] | 2 |
 | [[The Reinforcement Stone]] | 1 |
 
 ### Откуда

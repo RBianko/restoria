@@ -15,8 +15,8 @@ Breast
 Bounded
 Composition:
 Rotted Heartwood - 1 pc.
-Grave Dust - 10 pcs.
-Steel - 6 pcs.
+Grave Dust - 14 pcs.
+Hardened steel - 4 pcs.
 ```
 
 ### Откуда
