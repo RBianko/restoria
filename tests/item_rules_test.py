@@ -134,5 +134,47 @@ class Quality(unittest.TestCase):
         self.assertIsNone(STYLE.quality("I03I"))
 
 
+TOWNS = {"The Great Forest": (-900, -7900, 3500), "Middlestone": (-700, 3000, 3500),
+         "Icy Hills": (-19500, -9000, 2500), "Gravewatch": (-8800, 900, 2000)}
+
+
+def placed():
+    out = {}
+    for code, x, y in re.findall(r'CreateUnit\(\s*\w+\s*,\s*FourCC\("(\w{4})"\)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)',
+                                 lua("src/generated/units.lua")):
+        out.setdefault(code, []).append((float(x), float(y)))
+    return out
+
+
+PLACED = placed()
+
+
+def town_of(shop):
+    (x, y), = PLACED[shop]
+    for name, (tx, ty, r) in TOWNS.items():
+        if (x - tx) ** 2 + (y - ty) ** 2 <= r * r:
+            return name
+    return None
+
+
+def sellers(code):
+    return {shop for shop, goods in STYLE.shops.items() if code in goods}
+
+
+class Shops(unittest.TestCase):
+    def test_every_sold_item_exists_and_lists_fit(self):
+        for shop, goods in STYLE.shops.items():
+            self.assertLessEqual(len(goods), 12, shop)
+            for code in goods:
+                self.assertIn(code, ITEMS, f"{shop} sells missing {code}")
+
+    def test_skill_books_by_town(self):
+        for code, town in (("I02Y", "Middlestone"), ("I035", "Middlestone"), ("I037", "Icy Hills"), ("I038", "Icy Hills")):
+            shops = sellers(code)
+            self.assertTrue(shops, f"nobody sells {code}")
+            for shop in shops:
+                self.assertEqual(town_of(shop), town, f"{code} sold by {shop}")
+
+
 if __name__ == "__main__":
     unittest.main()
