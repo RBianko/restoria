@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Restoria orchestrator mode. The main session plans, writes briefs and validates; Opus/Sonnet subagents implement backlog tasks (vault #claude tasks and comments, ai_docs/backlog.md, Claude Docs comments) in git worktrees; one game-lane agent at a time merges, owns Warcraft III and runs the in-game autotests. Use when the owner says "оркестрируй", "создавай агентов / сабагентов / исполнителей", "раздай задачи агентам", "бери бэклог", "ты только валидируешь", "делай все этапы, я ушёл / пошёл спать", or types /orchestrate.
+description: Restoria orchestrator mode. The main session plans, writes briefs and validates; Opus/Sonnet subagents implement backlog tasks (vault #claude tasks and comments, ai_docs/backlog.md) in git worktrees; one game-lane agent at a time merges, owns Warcraft III and runs the in-game autotests. Use when the owner says "оркестрируй", "создавай агентов / сабагентов / исполнителей", "раздай задачи агентам", "бери бэклог", "ты только валидируешь", "делай все этапы, я ушёл / пошёл спать", or types /orchestrate.
 ---
 
 # Orchestrate (Restoria)
@@ -9,7 +9,7 @@ You are the architect. You plan, brief, review, merge-plan and report. Subagents
 Brief templates and the report contract: `briefs.md` next to this file. Read it before the first dispatch.
 
 ## Hard rules
-1. **You write no `src/`, `autotest/`, `tests/`, `tools/` code and no object data.** Fixes go back to an agent. You may edit design docs (`ai_docs/design/*`), the vault, `handoff.md`/`backlog.md`, the Claude Docs page, and the ledger. When a design comes back weak, rewrite the design yourself instead of bouncing it.
+1. **You write no `src/`, `autotest/`, `tests/`, `tools/` code and no object data.** Fixes go back to an agent. You may edit design docs (`ai_docs/design/*`), the vault, `handoff.md`/`backlog.md`, and the ledger. Owner-facing docs live only in the vault: never write to or read from the old Claude Docs page. When a design comes back weak, rewrite the design yourself instead of bouncing it.
 2. **Every Agent call sets `model`**: `opus` for implementation, merges, design, review; `sonnet` for lookups, surveys, mechanical edits. A call without `model` inherits the orchestrator's model, which the owner does not want.
 3. **One game at a time.** Warcraft III, `map/` binaries, `war3mapUnits.doo`, terrain and the main checkout belong to the single game-lane agent of the moment. Others take the game only through the lock (section "Game lock").
 4. **Ledger first.** `.claude/orchestra/ledger.md` (gitignored) is the source of truth across compaction. After a compaction or a resume: read it and `git log --oneline -20` and `git worktree list` before anything else. Never re-dispatch a package the ledger or git shows as done.
@@ -17,10 +17,10 @@ Brief templates and the report contract: `briefs.md` next to this file. Read it 
 
 ## Modes
 - **Present** (default): show the plan (step 2) and wait for "го"/a correction before dispatching. Ask only real decisions, one short question.
-- **Away** ("я спать", "меня не спрашивай"): no questions. Every decision becomes a ruling in the ledger: `Ruling: <what> — <why> — <cost if wrong>`. If auth or the game breaks and a few tries do not fix it, continue with plain tests and record exactly what was not run. The morning report also goes to the Claude Docs page (new tab "<date> — отчёт и решения").
+- **Away** ("я спать", "меня не спрашивай"): no questions. Every decision becomes a ruling in the ledger: `Ruling: <what> — <why> — <cost if wrong>`. If auth or the game breaks and a few tries do not fix it, continue with plain tests and record exactly what was not run. The morning report also goes into the vault as a note `Restoria ORPG/1 Обзор/Отчёт <date>.md`, linked from `Для Claude.md`.
 
 ## Step 1. Intake (~5 min)
-1. Sources, in this order: the task the owner named; the SessionStart inbox (`python tools/claude_inbox.py`); `Restoria ORPG/Для Claude.md` section "Бэклог"; `ai_docs/backlog.md`; `ai_docs/handoff.md` "Next"; open comments on the Claude Docs page when the owner points there.
+1. Sources, in this order: the task the owner named; the SessionStart inbox (`python tools/claude_inbox.py`); `Restoria ORPG/Для Claude.md` section "Бэклог"; `ai_docs/backlog.md`; `ai_docs/handoff.md` "Next".
 2. State: `git status --short`, `git log --oneline -5`, `git worktree list`, `%USERPROFILE%\.claude\device-locks\wc3.lock`.
 3. For each task find the system doc (`ai_docs/systems/*.md`, `architecture.md`) and the files it touches: `Grep`, or one `Explore`/`sonnet` survey for broad ones. Do not read whole systems yourself; that is the agent's job.
 4. Unclear owner intent: present mode, ask; away mode, reply in the vault as `%% claude-reply: ... %%` and skip the task.
@@ -86,7 +86,7 @@ Per package, after its merge commit:
 4. Test build if the owner wants one: next `restoria_bNNN.w3x` in `C:\Users\Lenovo\Downloads\claude\restoria\` (`CLAUDE.md` "Test builds").
 5. Release the game lock if you hold it; ledger status `closed`.
 
-Report to the owner in Russian, ADHD style: what now works and how to try it in game (command, place, test build path); what needs eyes on screen; rulings to confirm; what is left. Away mode: the same into the Claude Docs tab.
+Report to the owner in Russian, ADHD style: what now works and how to try it in game (command, place, test build path); what needs eyes on screen; rulings to confirm; what is left. Away mode: the same into the vault report note.
 
 ## Game lock
 File `%USERPROFILE%\.claude\device-locks\wc3.lock`, one line `owner=<branch or task> pid=<game or autotest pid, 0 before launch> started=<UTC ISO-8601>`. Take it before `autotest.py run`, delete it right after. Lock present and pid alive, or a Warcraft III process you did not start → wait (poll every 60 s with a bounded loop), never kill. Dead pid and no process → stale, take it and say so.

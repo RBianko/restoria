@@ -4,6 +4,8 @@ Last updated 2026-12-03, macOS session. Read this first (start at "Next session"
 
 ## Next session (start here)
 
+Owner-facing docs moved to the Obsidian vault `Restoria ORPG/` (owner, 2026-12-03): reports, decisions to confirm and design for the owner are written and read only there; the Claude Docs project page mentioned further down is retired.
+
 Test build `restoria_b005.w3x` (2026-12-03, `~/Downloads/claude/restoria/`) holds everything merged on 2026-12-02/03 (main at 5ca45ff, full in-game suite green on macOS). In progress: branch `feat/quest-leftovers` (Q8/Q10/Q11 on `QuestKit` with level windows, Powder Run, bandit quest reward items); vault task 57 stays open until it lands. Owner's part: close the three gate bypasses in World Editor (`backlog.md`, picture `gate_bypasses.png`).
 
 ### Stat template merged and run in game (2026-12-03, game-lane agent)
