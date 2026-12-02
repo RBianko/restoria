@@ -85,7 +85,7 @@ do
 		AT_Check(AT_WaitUntil(function() return hero() ~= nil end, 5), "hero not created")
 		AT_Equal(GetUnitTypeId(hero()), FourCC("H001"), "hero type")
 		AT_Check(udg_Pet[1] ~= nil and GetUnitTypeId(udg_Pet[1]) == FourCC("U002"), "pet not created")
-		AT_Equal(GetHeroLevel(udg_Pet[1]), 5, "pet level")
+		AT_Equal(GetHeroLevel(udg_Pet[1]), GetHeroLevel(hero()) + 5, "pet level")
 		AT_Equal(udg_PetShow[1], 1, "pet show state")
 		SetUnitInvulnerable(hero(), true)
 	end, {always = true})

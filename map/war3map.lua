@@ -12377,9 +12377,8 @@ local function pickHero(heroType)
 		PanCameraToTimed(GetUnitX(hero), GetUnitY(hero), 0)
 	end
 	local pet = CreateUnit(owner, FourCC("U002"), GetRectCenterX(r), GetRectCenterY(r), bj_UNIT_FACING)
-	SetHeroLevelBJ(pet, 5, false)
-	SuspendHeroXP(pet, false)
 	udg_Pet[i] = pet
+	PetSyncLevel(pet, hero)
 	s__Bag_setBagAmount(pet, 2)
 	udg_PetShow[i] = 1
 end
@@ -13626,12 +13625,25 @@ function Trig_PetLevelConditions()
 	return GetLevelingUnit() == udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetLevelingUnit()))]
 end
 
+-- SetHeroLevel does nothing while hero XP is suspended; the pet keeps XP suspended so only its hero levels it.
+function PetSyncLevel(pet, hero)
+	if pet == nil or hero == nil then
+		return
+	end
+	local target = GetHeroLevel(hero) + 5
+	SuspendHeroXP(pet, false)
+	local level = GetHeroLevel(pet)
+	if target > level then
+		SetHeroLevel(pet, target, false)
+	elseif target < level then
+		UnitStripHeroLevel(pet, level - target)
+	end
+	SuspendHeroXP(pet, true)
+end
+
 function Trig_PetLevelActions()
 	local hero = GetLevelingUnit()
-	local pet = udg_Pet[GetConvertedPlayerId(GetOwningPlayer(hero))]
-	SuspendHeroXP(pet, true)
-	SetHeroLevelBJ(pet, GetHeroLevel(hero) + 5, false)
-	SuspendHeroXP(pet, false)
+	PetSyncLevel(udg_Pet[GetConvertedPlayerId(GetOwningPlayer(hero))], hero)
 end
 
 function InitTrig_PetLevel()
