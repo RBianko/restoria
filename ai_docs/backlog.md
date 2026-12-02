@@ -176,3 +176,4 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - PK test commands and `-atk` only run when `DEV_MODE` (`src/core/config.lua`) is true; `-g `/`-l ` need a space so `-gameinfo`/`-getname`/`-load` no longer zero gold; `-ci`/`-cu` spawn at the selected unit instead of the local camera (desync).
 - Inventory slot search and save code decoding looped forever in Lua where JASS hit the op limit.
 - Handles created at script root, silent thread death on Lua errors, Condition/Filter leaks, `StartTimerBJ` desync (`src/core/`).
+- Stacks (2026-12-02, fix/stacks): FullInventory puts a ground item into a pet's closed bag with no validation, so another player's pet can take a bound item (no longer a dupe: a load removes it from that bag). Not verified in game: the engine still moves a dragged item into its target slot after the library removed the target stack in the order event (`items_stack_drag_merge_keeps_pet_bag` checks it).

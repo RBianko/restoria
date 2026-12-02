@@ -252,6 +252,32 @@ do
 		return boundTo[item]
 	end
 
+	-- Charges of a bound item never move into an item another player could keep: a load restores them from the code.
+	function Items.mayStack(player, held, incoming)
+		local owner = boundTo[incoming]
+		if owner == nil then
+			return true
+		end
+		return owner == player and (boundTo[held] == nil or boundTo[held] == owner)
+	end
+
+	function Items.stacked(held, incoming)
+		if boundTo[held] == nil and boundTo[incoming] ~= nil then
+			Items.bind(held, boundTo[incoming])
+		end
+	end
+
+	function Items.boundTo(player)
+		local list = {}
+		for i = 1, #boundItems do
+			local item = boundItems[i]
+			if boundTo[item] == player and GetItemTypeId(item) ~= 0 then
+				list[#list + 1] = item
+			end
+		end
+		return list
+	end
+
 	-- A removed item reads as type 0; holding it in boundItems keeps its handle id from being recycled meanwhile.
 	function Items.forgetRemoved()
 		local kept = 0

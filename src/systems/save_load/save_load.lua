@@ -292,11 +292,15 @@ do
 			RemoveUnit(GetEnumUnit())
 		end)
 		DestroyGroup(owned)
-		EnumItemsInRect(GetPlayableMapRect(), nil, function()
-			if Items.ownerOf(GetEnumItem()) == p then
-				RemoveItem(GetEnumItem())
+		-- Wherever the player's bound items are (ground, a closed bag, another unit), the code brings them back.
+		local bound = Items.boundTo(p)
+		for i = 1, #bound do
+			local it = bound[i]
+			if s__InventoryData_isItemOwned(it) then
+				s__InventoryData_removeItem(s__InventoryData_getItemVector(it), it)
 			end
-		end)
+			RemoveItem(it)
+		end
 
 		local spot = heroSpot[pid]
 		local hero = CreateUnit(p, data.hero, GetRectCenterX(spot), GetRectCenterY(spot), bj_UNIT_FACING)
