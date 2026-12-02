@@ -239,7 +239,7 @@ Design and the 14 rows: `design/tier2_quests.md`. One row per tier-2 profession 
 ## Zones
 
 ### Frozen Valley (35-45, former Ice Hills)
-Plan: `ai_docs/frozen_valley.md`. Town `gg_rct_Rect_083` (-18880,-9408); teleport arrival from Middlestone `gg_rct_TP_iceHills` (button TRIGSTR_5498 "Frozen Valley (35-45 level)", dialog title TRIGSTR_5499 "Frozen Valley"; rect and trigger names keep the old `IceHills` spelling). Creeps (Neutral Aggressive, preplaced in `generated/units.lua`, respawned by `systems/creep_respawn.lua` like any creep), area x -18040..-10770, y -18180..-8570; the variants replace the originals south of y -14500 (towards Balar):
+Plan: `ai_docs/frozen_valley.md`. Town Icy Hills `gg_rct_Rect_083` (-18880,-9408); teleport arrival from Middlestone `gg_rct_TP_iceHills` (button "Town: Icy Hills", dialog title "Icy Hills"; rect and trigger names keep the old `IceHills` spelling). Creeps (Neutral Aggressive, preplaced in `generated/units.lua`, respawned by `systems/creep_respawn.lua` like any creep), area x -18040..-10770, y -18180..-8570; the variants replace the originals south of y -14500 (towards Balar):
 
 | Type | Name | Level | HP | Damage | Armor | Count |
 |---|---|---|---|---|---|---|
@@ -282,9 +282,28 @@ Autotests (`autotest/tests/deadly_way.lua`, real types, pass in game 2026-11-30;
 Design: `design/location_45.md`. The island is walkable paint only (no cliffs or doodads yet); everything below was placed by an agent so the zone is playable before the owner terraforms, and every spot may move (move the `.doo` unit and its line in `generated/units.lua`, or the rect in wc3-forge and `generated/regions.lua`).
 - Units (in `war3mapUnits.doo` and `generated/units.lua`): 58 creeps (Neutral Aggressive, 25 packs: Boneyard west, Carrion Fields north-east, Weeping Hollow east, Rotroot Barrens south), Grif `n5G0` on `gg_rct_GrifHome`; Player 9 (index 8): Warden Halvar `h5H0` (-12750, -23300), Sister Maelin `h5M0` (-13050, -23300), teleport assistant `gg_unit_h021_0884` (-12740, -22990); Neutral Passive: Gravewatch Quartermaster `n5Q0` (-13248, -23616, sells `I017`, `I018`; the items agent appends the zone shop items and recipes), Gravewatch Spellbooks Vendor `n5B0` (-12544, -23616, sells `I2B1`, `I2B2`). Halvar, Maelin and the assistant carry `Avul`; the two shops are invulnerable as `ngme` copies.
 - Rects: `gg_rct_DeadlyWay` (-16704, -29888)..(-8320, -22528) (whole island; its north-west corner also covers an empty tail of the Balar plateau), `gg_rct_GravewatchRespawn` (town centre), `gg_rct_TP_deadlyWay` (teleport arrival), `gg_rct_DeadlyWayTeleport` (dialog trigger next to the assistant), `gg_rct_GrifHome` (128 x 128 around Grif, (-15264, 2848)..(-15136, 2976): on 2026-11-30 the owner moved Grif off the island to (-15195, 2916), where the decorative fallen tree scene stood; the scene's 20 units are deleted).
-- Travel (`systems/teleport.lua`): button "The Deadly Way (45-55 level)" in dialog 2 (Middlestone, `udg_TeleportDbT2[4]`) and dialog 4 (Frozen Valley, `udg_TeleportDbT4[2]`), both to `gg_rct_TP_deadlyWay`, added only when that rect exists. Dialog 5 `udg_TeleportDT[5]` "The Deadly Way" on `gg_rct_DeadlyWayTeleport` (`InitTrig_Teleport_DeadlyWay`; enter trigger skipped without the rect): "Town: Middlestone" → `gg_rct_TeleportT1T2`, "Frozen Valley (35-45 level)" → `gg_rct_TP_iceHills`, Cancel.
+- Travel (`systems/teleport.lua`): the zone's town is Deadway Camp (the vault's Gravewatch). Button "Town: Deadway Camp" (`DEADLY_WAY_BUTTON`) in dialog 2 (Middlestone, `udg_TeleportDbT2[4]`) and dialog 4 (Icy Hills, `udg_TeleportDbT4[2]`), both to `gg_rct_TP_deadlyWay`, added only when that rect exists. Dialog 5 `udg_TeleportDT[5]` "Deadway Camp" on `gg_rct_DeadlyWayTeleport` (`InitTrig_Teleport_DeadlyWay`; enter trigger skipped without the rect): "Town: Middlestone" → `gg_rct_TeleportT1T2`, "Town: Icy Hills" → `gg_rct_TP_iceHills`, Cancel.
 - Respawn (`heroes/respawn.lua`): `Respawn.spawnRect(x, y)` picks the revive rect by the death spot: inside `gg_rct_DeadlyWay` → `gg_rct_GravewatchRespawn`, else `gg_rct_HeroSpawn1stVillage`; a missing rect falls back to the village.
 - Autotests (`autotest/tests/deadly_way_world.lua`, pass in game): `dw_placed_counts` (counts, owners, respawn slots, invulnerable NPCs, Grif on its home rect), `dw_teleport_round_trip` (both zone buttons, the dialog 5 enter trigger, both return buttons; clicks run the move actions with patched `GetTriggerPlayer`/`GetClickedButton`), `dw_respawn_gravewatch` (the main hero killed in the zone revives at Gravewatch). Not tested in game: buying from the vendors (`IssueNeutralImmediateOrderById` is rejected even for the old `n01B`, see `libs.md`).
+
+### World zones and zone titles (`world/world_zones.lua`, `world/zone_titles.lua`)
+`WorldZones.LIST` is the named-area table (id, name, `town`, areas); an area is a map rect by global name or a `{minX, minY, maxX, maxY}` box. `WorldZones.at(x, y)` returns the first zone that contains the point, so towns are listed before the zones around them; a missing rect is skipped. Boxes are provisional (drawn from creep positions and teleport rects, 2026-12-02); the owner adjusts them in the table.
+
+| id | Name | Town | Areas |
+|---|---|---|---|
+| `great_forest_town` | The Great Forest | yes | (-2304, -9984)..(1792, -6144) |
+| `middlestone` | Middlestone | yes | (-2560, -768)..(2816, 5632) |
+| `icy_hills` | Icy Hills | yes | (-20608, -10496)..(-17664, -8448) |
+| `deadway_camp` | Deadway Camp | yes | (-9472, -128)..(-7168, 1664) |
+| `wolf_forest` | Wolf Forest | | (-5376, -12800)..(-1024, -5888) |
+| `deep_forest` | Deep Forest | | (-9728, -12544)..(-5376, -6400), (-5632, -17152)..(-3072, -12800) |
+| `magic_grove` | Magic Grove | | (-10240, -17920)..(-5632, -12544), `SovuhArea` |
+| `poisonous_lands` | Poisonous Lands | | (-3072, -17920)..(4096, -12800), `AmatistaArea` |
+| `the_deadly_way` | The Deadly Way | | `DeadlyWay`, `DeadlyWaySouth` |
+| `bandit_camps` | Bandit Camps | | (-19968, -7680)..(-10240, -1024), Draenei camp (-9472, -6144)..(-5120, -3840) |
+| `frozen_valley` | Frozen Valley | | `Rect_076` (snow weather rect) |
+
+Titles: `ZoneTitles.init()` (from `trigger_init.lua`) polls `udg_HeroPlayer[1..7]` every 0.5 s (so pets never trigger it; dead heroes are skipped). `WorldZones.step(tracker, id, now)` decides: outside every zone the hero keeps its last zone; a new zone counts after `SETTLE` 1 s in it (border flicker never settles); a zone left less than `REENTRY` 20 s ago is not announced again. The title is a local TEXT frame centred at (0.4, 0.44), font height 0.028, visible 3 s with a 1 s fade; town names in `WorldZones.TOWN_COLOR`. If the frame cannot be created, the name goes to `DisplayTimedTextToPlayer`. `ZoneTitles.last[playerId]` keeps the last announcement (tests), `ZoneTitles.forget(index)` resets a hero's tracker. Tests: `tests/world_zones_test.lua`; autotests `zone_rects_resolve`, `zone_title_on_entry` (`autotest/tests/world_zones.lua`).
 
 ## World / environment (`src/world/environment.lua`)
 
