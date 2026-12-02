@@ -1,6 +1,6 @@
 # Quest chains, trophies and zone gates (design, 2026-12-02)
 
-Status: implemented 2026-12-02 on branch `feat/quest-chains` as amended by "Owner answers" (no chain stage); as built: `systems/quests_and_world.md` "Quest chains, trophies and zone gates". Not built: bandit reward items (`backlog.md`). Q8 / Q10 / Q11 ported and Powder Run built 2026-12-03. Source: the owner's four `#claude` tasks in `Restoria ORPG/Для Claude.md`
+Status: implemented 2026-12-02 on branch `feat/quest-chains` as amended by "Owner answers" (no chain stage); as built: `systems/quests_and_world.md` "Quest chains, trophies and zone gates". Q8 / Q10 / Q11 ported, Powder Run and the bandit reward items (`I588`-`I58D`) built 2026-12-03. Source: the owner's four `#claude` tasks in `Restoria ORPG/Для Claude.md`
 ("Квесты", from his notes in `1 Обзор/Обзор.md`):
 
 1. Frozen Valley: boss quests as a chain, mob quests from other NPCs; The Deadly Way quest only after the Balar quest.
@@ -53,7 +53,7 @@ Alred ("go to the Dark Wizard"), the same shape as `dw_road`, opens the zone and
 | id | Name [tag] | Objective | Gold / XP | Accept from | Reward window | Item roll |
 |---|---|---|---|---|---|---|
 | `bc_orders` | Sealed Orders [Part 1] | collect 3 Sealed Orders (new quest item) | 900 / 3000 | 25 | 25-35 | none |
-| `bc_cospar` | The Bandit Lord [Raid] | kill `n000` Cospar | 1200 / 5500 | 25 | 25-35 | Roadwarden Bulwark / Highwayman's Dirk / Exile's Prayer Orb 10 % each |
+| `bc_cospar` | The Bandit Lord [Raid] | kill `n000` Cospar | 1200 / 5500 | 25 | 25-35 | Roadwarden Bulwark `I588` / Highwayman's Dirk `I589` / Exile's Prayer Orb `I58A` 10 % each (**done**) |
 | `fv_road` | The Frozen Road [Part 1] | visit the Dark Wizard | 500 / 3000 | 33 | 33-45 | none |
 
 Values from the vault drafts (`4 Локации/Квесты`, 12 and 12d); `fv_road` scaled down from `dw_road` (600 / 4000).

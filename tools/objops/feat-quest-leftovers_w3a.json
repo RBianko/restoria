@@ -1,0 +1,10 @@
+[
+{"op": "new", "obj": "A580", "base": "AId5", "like": "A06I"},
+{"op": "set", "obj": "A580", "field": "anam", "level": 0, "value": "!Armor"},
+{"op": "set", "obj": "A580", "field": "ansf", "level": 0, "value": "5"},
+{"op": "set", "obj": "A580", "field": "Idef", "level": 1, "value": 5},
+{"op": "new", "obj": "A581", "base": "Arel", "like": "A065"},
+{"op": "set", "obj": "A581", "field": "anam", "level": 0, "value": "!HP/s"},
+{"op": "set", "obj": "A581", "field": "ansf", "level": 0, "value": "2"},
+{"op": "set", "obj": "A581", "field": "Ihpr", "level": 1, "value": 2}
+]

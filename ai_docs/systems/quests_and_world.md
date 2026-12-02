@@ -216,7 +216,22 @@ Givers in Middlestone (Player 9): `king_alred` `h02A` (-205.3, 5087.4), `prince_
 | 14 | `bc_burgal` | Erida | Burgal Bounty [Repeatable] | kill `n00K` Burgal | 6 + N | 27-35 | zone | 750 / 2200 |
 | 14a | `bc_powder` | Erida | Powder Run [Repeatable] | collect `I587` Black Powder, dropped by `n00J` / `n00K` at 75 % while active | 15 | 25-35 | zone | 600 / 1800 |
 
-Not built (backlog): the reward item rolls of the drafts (Roadwarden / Highwayman / Exile items do not exist yet). Black Powder `I587` (2026-12-03) is a quest item like Sealed Orders (a copy of `I544`, stacks to 25, not saved); it drops only while Powder Run is active, so the pouches are farmed alongside Road Bounty and Burgal Bounty. Erida offers Burgal Bounty before Powder Run (row order). Autotest `bc_quest_powder_run` (`autotest/tests/bandit_quests.lua`, not yet run in game). King Alred's legacy Q7 / Q9 in-range triggers fire on the same approach as his `QuestKit` trigger, so turning in Battle Plans may offer Sealed Orders at once; Q9's turn-in calls `QuestKit.refreshAll()` so his mark appears.
+Item rolls on turn-in (`items`, one roll, bound to the turning-in player): `bc_cospar` Roadwarden Bulwark `I588` / Highwayman's Dirk `I589` / Exile's Prayer Orb `I58A` 10 % each, `bc_draenei` Exile's Vestments `I58B` 15 %, `bc_wanted` Highwayman's Gloves `I58C` 15 %, `bc_goods` Roadwarden Hauberk `I58D` 15 %; the other rows roll nothing.
+
+Reward items (2026-12-03, ops `tools/objops/feat-quest-leftovers_{w3a,w3t}.json`): level 30, 130 VP each (Item Value Points), uncommon (green; the vault drafts make them pieces of three sets, not built), unbound until the roll binds them, saved as 190-195.
+
+| Item | Slot | Stats | VP |
+|---|---|---|---|
+| `I588` Roadwarden Bulwark | Left Hand (shield) | +5 Armor (`A580`), +150 Health, +3 Strength | 132 |
+| `I589` Highwayman's Dirk | Weapons (one-hand) | +20 Damage, +8 Agility, +4% Attack Speed | 132 |
+| `I58A` Exile's Prayer Orb | Left Hand | +3% Spell Power, +3% Heal Power (`item_stats.lua`), +8 Intelligence, +100 Mana | 132 |
+| `I58B` Exile's Vestments | Breast | +10 Intelligence, +150 Mana, +100 Health | 130 |
+| `I58C` Highwayman's Gloves | Gloves | +10 Agility, +6% Attack Speed, +100 Health | 130 |
+| `I58D` Roadwarden Hauberk | Breast | +4 Armor, +200 Health, +2 Health Regeneration (`A581`) | 130 |
+
+Tests: `tests/quest_rewards_test.py` (level, name, slot, VP window, armor cap, tooltip numbers, save numbers, the rolls, every quest reward saved), autotests `bc_reward_items_level_and_stats`, `bc_quest_reward_roll` (`autotest/tests/bandit_quests.lua`, not yet run in game).
+
+Black Powder `I587` (2026-12-03) is a quest item like Sealed Orders (a copy of `I544`, stacks to 25, not saved); it drops only while Powder Run is active, so the pouches are farmed alongside Road Bounty and Burgal Bounty. Erida offers Burgal Bounty before Powder Run (row order). Autotest `bc_quest_powder_run` (`autotest/tests/bandit_quests.lua`, not yet run in game). King Alred's legacy Q7 / Q9 in-range triggers fire on the same approach as his `QuestKit` trigger, so turning in Battle Plans may offer Sealed Orders at once; Q9's turn-in calls `QuestKit.refreshAll()` so his mark appears.
 
 ## Quest chains, trophies and zone gates (`src/quests/chain.lua`, 2026-12-02)
 Design: `design/quest_chains.md` with the owner's answers (no saved chain stage). Quests stay global; the chain is the group's.

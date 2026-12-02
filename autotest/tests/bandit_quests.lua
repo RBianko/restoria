@@ -51,6 +51,82 @@ do
 		return got
 	end
 
+	local REWARD_ITEMS = {
+		{code = "I588", level = 30, armor = 5, life = 150, str = 3},
+		{code = "I589", level = 30, attack = 20, agi = 8, abilities = {"A06B"}},
+		{code = "I58A", level = 30, int = 8, mana = 100, spellPower = 0.03, healPower = 0.03},
+		{code = "I58B", level = 30, int = 10, mana = 150, life = 100},
+		{code = "I58C", level = 30, agi = 10, life = 100, abilities = {"A06E"}},
+		{code = "I58D", level = 30, armor = 4, life = 200, abilities = {"A581"}},
+	}
+
+	AT_Test("bc_reward_items_level_and_stats", function()
+		for _, spec in ipairs(REWARD_ITEMS) do
+			FV_WithHero(spec.level - 1, function(hero)
+				local it = CreateItem(FourCC(spec.code), GetUnitX(hero), GetUnitY(hero))
+				AT_Check(it ~= nil, spec.code .. " does not exist")
+				AT_Equal(R2I(GetWidgetLife(it)), spec.level, spec.code .. " required level")
+				UnitAddItem(hero, it)
+				AT_Check(not UnitHasItem(hero, it), spec.code .. " kept below its level")
+				SetHeroLevel(hero, spec.level, false)
+				local rates = FV_AttributeRates(hero)
+				local before = FV_Snapshot(hero)
+				UnitAddItem(hero, it)
+				AT_Check(UnitHasItem(hero, it), spec.code .. " refused at its level")
+				FV_CheckGains(hero, before, spec, rates, spec.code)
+				RemoveItem(it)
+			end)
+		end
+	end)
+
+	-- Turns a started kill quest in with a forced roll; returns the item that appeared at the hero's feet.
+	local function turnInRolled(giverId, hero, q, roll)
+		q.kills, q.state = q.total, QuestKit.DONE
+		QuestKit.random = function() return roll end
+		local x, y = GetUnitX(hero), GetUnitY(hero)
+		local before = {}
+		local r = Rect(x - 150, y - 150, x + 150, y + 150)
+		EnumItemsInRect(r, nil, function() before[GetEnumItem()] = true end)
+		QuestKit.approach(giverId, hero)
+		local found = {}
+		EnumItemsInRect(r, nil, function()
+			if not before[GetEnumItem()] then
+				found[#found + 1] = GetEnumItem()
+			end
+		end)
+		RemoveRect(r)
+		AT_Check(#found <= 1, q.id .. " gave " .. #found .. " items")
+		return found[1]
+	end
+
+	AT_Test("bc_quest_reward_roll", function()
+		isolated({bc_orders = QuestKit.COMPLETED}, function()
+			FV_WithHero(30, function(hero)
+				local q = QuestKit.get("bc_cospar")
+				for _, case in ipairs({{0, "I588"}, {15, "I589"}, {25, "I58A"}, {31, nil}}) do
+					q.state = QuestKit.IDLE
+					QuestKit.approach("king_alred", hero)
+					AT_Equal(q.state, QuestKit.ACTIVE, "The Bandit Lord not taken")
+					local it = turnInRolled("king_alred", hero, q, case[1])
+					AT_Equal(q.state, QuestKit.COMPLETED, "The Bandit Lord not turned in")
+					if case[2] == nil then
+						AT_Check(it == nil, "a roll of 31 gave an item")
+					else
+						AT_Check(it ~= nil and GetItemTypeId(it) == FourCC(case[2]), "a roll of " .. case[1] .. " did not give " .. case[2])
+						AT_Equal(Items.ownerOf(it), P, case[2] .. " not bound to the turning-in player")
+						RemoveItem(it)
+					end
+				end
+				local blades = QuestKit.get("bc_draenei")
+				QuestKit.approach("prince_noah", hero)
+				AT_Equal(blades.state, QuestKit.ACTIVE, "Hired Blades not taken")
+				local it = turnInRolled("prince_noah", hero, blades, 0)
+				AT_Check(it ~= nil and GetItemTypeId(it) == FourCC("I58B"), "Hired Blades did not give Exile's Vestments")
+				RemoveItem(it)
+			end)
+		end)
+	end)
+
 	AT_Test("bc_quest_powder_run", function()
 		isolated({bc_goods = QuestKit.COMPLETED, bc_burgal = QuestKit.COMPLETED}, function()
 			FV_WithHero(25, function(hero)

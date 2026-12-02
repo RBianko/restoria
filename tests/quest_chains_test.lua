@@ -335,6 +335,15 @@ check(rowOf("bc_cospar").pass.quest == "bc_orders" and rowOf("bc_cospar").pass.t
 check(rowOf("fv_road").pass.quest == "bc_cospar" and rowOf("fv_road").pass.trophy == "I581", "The Frozen Road opens after Cospar or with his trophy")
 check(rowOf("fv_road").visit == "frozen_valley", "The Frozen Road hands the group to the Dark Wizard")
 check(rowOf("bc_orders").collectRow.code == "I585" and rowOf("bc_goods").collectRow.code == "I586", "bandit quest items")
+local function rolled(id, r)
+	local won = QuestKit.rollItem(rowOf(id).rewardItems, function() return r end)
+	return won and won.code
+end
+check(rolled("bc_cospar", 0) == "I588" and rolled("bc_cospar", 15) == "I589" and rolled("bc_cospar", 30) == "I58A" and rolled("bc_cospar", 30.01) == nil,
+	"The Bandit Lord rolls the Bulwark, the Dirk and the Orb at 10 % each")
+check(rolled("bc_draenei", 15) == "I58B" and rolled("bc_wanted", 15) == "I58C" and rolled("bc_goods", 15) == "I58D" and rolled("bc_goods", 15.01) == nil,
+	"Vestments, Gloves and Hauberk at 15 %")
+check(rowOf("bc_orders").rewardItems == nil and rowOf("bc_road").rewardItems == nil and rowOf("bc_powder").rewardItems == nil, "the other bandit rows roll nothing")
 local powder = rowOf("bc_powder").collectRow
 check(powder.code == "I587" and powder.count == 15 and powder.chance == 75 and powder.from[FourCC("n00J")] and powder.from[FourCC("n00K")], "Powder Run: 15 Black Powder from Bandits and Burgals at 75 %")
 check(not rowOf("bc_powder").perPlayer and rowOf("bc_powder").gold == 600 and rowOf("bc_powder").exp == 1800, "Powder Run reward")

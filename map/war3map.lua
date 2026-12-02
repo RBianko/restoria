@@ -20227,6 +20227,7 @@ QuestKit.define{
 	level = 35,
 	gold = 1200,
 	exp = 5500,
+	items = {{"I588", 10}, {"I589", 10}, {"I58A", 10}},
 	startText = "|cffffcc00King Alred|r: |cFF573D13Cospar|r leads his men himself. He plants powder charges at your feet and calls his crossbowmen from the hills. Go to his camp and end his rule of the road.",
 	endText = "|cffffcc00King Alred|r: The Bandit Lord is dead and the road is safe again. Middlestone thanks you, heroes.",
 }
@@ -20269,6 +20270,7 @@ QuestKit.define{
 	level = 35,
 	gold = 600,
 	exp = 1500,
+	items = {{"I58B", 15}},
 	startText = "|cffffcc00Prince Noah|r: Exiled draenei guard the eastern road for |cFF573D13Cospar|r. He pays them with a relic he stole from their own people. Without these blades his camp is weaker. Kill five of them.",
 	endText = "|cffffcc00Prince Noah|r: The draenei will think twice before taking his coin again. Well fought.",
 }
@@ -20290,6 +20292,7 @@ QuestKit.define{
 	level = 35,
 	gold = 700,
 	exp = 2000,
+	items = {{"I58C", 15}},
 	startText = "|cffffcc00Prince Noah|r: My father posted a bounty on the men who rob travellers by the camps. Every merchant on the road knows their faces. Hunt down the |cffffcc00Bandits|r and claim it.",
 	endText = "|cffffcc00Prince Noah|r: The road is quieter already. Here is the bounty, as promised.",
 }
@@ -20331,6 +20334,7 @@ QuestKit.define{
 	level = 35,
 	gold = 800,
 	exp = 2500,
+	items = {{"I58D", 15}},
 	startText = "|cffffcc00Erida|r: The Burgals raided a caravan bound for Middlestone. The merchant swears he will open a shop here if his wares come back. Take six |cffffcc00Stolen Goods|r from the |cffffcc00Burgals|r.",
 	endText = "|cffffcc00Erida|r: Everything is here. The merchant will be glad, and so am I. Thank you.",
 }
@@ -24103,6 +24107,7 @@ do
 		"I017",
 		"I560", "I561", "I562", "I563", "I564", "I565",
 		"I566", "I567", "I568", "I569", "I56A", "I56B",
+		"I588", "I589", "I58A", "I58B", "I58C", "I58D",
 	}
 	SaveLoad.ITEM_TYPES = ITEM_TYPES
 
@@ -25217,6 +25222,7 @@ Stats.define("I513", {spellPower = 0.05})
 Stats.define("I514", {healPower = 0.09})
 Stats.define("I515", {spellPower = 0.08, healPower = 0.05})
 Stats.define("I520", {healPower = 0.10})
+Stats.define("I58A", {spellPower = 0.03, healPower = 0.03})
 -- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
 CreepRespawnSlot = {}
 CreepRespawn = {}

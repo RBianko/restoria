@@ -43,7 +43,9 @@ class SavedItemTypes(unittest.TestCase):
         self.assertEqual(items.index("I017") + 1, 177)
         self.assertEqual(items.index("I560") + 1, 178)
         self.assertEqual(items.index("I56B") + 1, 189)
-        self.assertEqual(len(items), 189)
+        self.assertEqual(items.index("I588") + 1, 190)
+        self.assertEqual(items.index("I58D") + 1, 195)
+        self.assertEqual(len(items), 195)
 
 
 if __name__ == "__main__":
