@@ -12,7 +12,6 @@ do
 	local WAVE = "Abilities\\Spells\\Orc\\Shockwave\\ShockwaveMissile.mdl"
 	local SHOOTER = "nass"
 	local AIM_BEAM = "AFOD"
-	local WAR_CRY = "|cffff4040Ко мне, ребята!|r"
 	local TICK = 0.10
 	local WAVE_STEP = 0.05
 	local FLASH = 2.00
@@ -24,6 +23,11 @@ do
 		type = "n000",
 		level = 35,
 		name = "|cff573d13Cospar|r",
+		lines = {
+			intro = "Your gold or your life, stranger.",
+			phases = {ambush1 = "To me, boys!", ambush2 = "Lads, put them down!"},
+			shockwave = "Out of my way!",
+		},
 		home = "gg_rct_CosparHome",
 		facing = 196.71,
 		respawn = 240.00,
@@ -224,7 +228,6 @@ do
 
 	function Cospar.ambush(fight)
 		local tuning = fight.def.tuning
-		fight:textTag(def.unit, WAR_CRY, nil, 3.00)
 		local life = BossShares.of("cospar", "assassinLife")
 		for _, side in ipairs({RIDGE_ANGLE, -RIDGE_ANGLE}) do
 			local angle = def.facing + side
@@ -297,17 +300,9 @@ do
 		IssueImmediateOrder(boss, "stop")
 		BlzSetUnitFacingEx(boss, angle)
 		local hold = fight:pause(boss)
-		local edges = {}
-		for _, side in ipairs({90.00, -90.00}) do
-			local sx, sy = BossGeo.polar(ax, ay, tuning.waveWidth, angle + side)
-			local ex, ey = BossGeo.polar(bx, by, tuning.waveWidth, angle + side)
-			edges[#edges + 1] = BossFx.line(fight, sx, sy, ex, ey, nil, "red")
-		end
+		fight:say("shockwave")
 		fight:emit("shockwave", {target = target, x1 = ax, y1 = ay, x2 = bx, y2 = by})
 		wait(tuning.waveWarn)
-		for i = 1, #edges do
-			edges[i]:remove()
-		end
 		hold:remove()
 		SetUnitAnimation(boss, "spell")
 		fight:emit("shockwave_fire")

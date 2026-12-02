@@ -222,7 +222,7 @@ do
 		for i = 1, #picked do
 			local x, y = GetUnitX(picked[i]), GetUnitY(picked[i])
 			spots[i] = {x = x, y = y}
-			BossFx.circle(fight, x, y, tuning.avalancheRadius, tuning.avalancheWarn, "white")
+			BossFx.circle(fight, x, y, tuning.avalancheRadius, tuning.avalancheWarn, "red")
 			DestroyEffect(AddSpecialEffect(SNOW, x, y))
 			fight:after(tuning.avalancheWarn, function()
 				avalancheLands(fight, x, y)
@@ -250,6 +250,10 @@ do
 		type = "nfov",
 		level = 45,
 		name = "|cFF982803Balar|r",
+		lines = {
+			intro = "The ice will keep your corpses.",
+			phases = {shell75 = "The ice shields me!", shell50 = "Break the ice, if you can!", enrage = "Enough! I will crush you!", shell25 = "Freeze, and shatter!"},
+		},
 		home = "gg_rct_BalarHome",
 		facing = 15.73,
 		respawn = 240.00,

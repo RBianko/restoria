@@ -3,6 +3,9 @@ Boss.define{
 	type = "n00G",
 	level = 10,
 	name = "|cFF4F4F2BBernaoz|r",
+	lines = {
+		intro = "Who dares wake the ancient beast?",
+	},
 	home = "gg_rct_Rect_039",
 	facing = 45.00,
 	respawn = 240.00,

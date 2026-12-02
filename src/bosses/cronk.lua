@@ -15,7 +15,6 @@ do
 	local TICK = 0.10
 	local LEAP_STEP = 0.03
 	local REACH_STEP = 25.00
-	local TRAIL = 8
 	local MAX_REVIVES = 2
 	local pathingOff = {}
 
@@ -24,6 +23,12 @@ do
 		type = "nsw3",
 		level = 41,
 		name = "|cFF705098Cronk|r",
+		lines = {
+			intro = "The pack smells your fear.",
+			phases = {wolves66 = "Brothers, to my side!", wolves33 = "The pack never hunts alone!", frenzy = "Blood! I smell your blood!"},
+			hunt = "You cannot outrun the hound!",
+			breath = "Freeze where you stand!",
+		},
 		home = "gg_rct_CronkHome",
 		facing = 23.25,
 		respawn = 240.00,
@@ -291,7 +296,7 @@ do
 		SetUnitAnimation(boss, "spell")
 		local mark = fight:effect(AddSpecialEffectTarget(PREY_MARK, prey, "overhead"))
 		local px, py = GetUnitX(prey), GetUnitY(prey)
-		local trail = BossFx.line(fight, GetUnitX(boss), GetUnitY(boss), px, py, nil, "white", TRAIL)
+		fight:say("hunt")
 		fight:emit("hunt", {prey = prey})
 		local tracked = 0.00
 		while tracked < tuning.huntTrack - 0.001 do
@@ -300,20 +305,16 @@ do
 			if UnitAlive(prey) then
 				px, py = GetUnitX(prey), GetUnitY(prey)
 			end
-			BossFx.moveLine(trail, GetUnitX(boss), GetUnitY(boss), px, py)
 		end
-		trail:remove()
 		local sx, sy = GetUnitX(boss), GetUnitY(boss)
 		local lx, ly = BossGeo.reach(sx, sy, px, py, REACH_STEP, blocked)
-		local hold = fight:pause(boss)
-		local locked = BossFx.line(fight, sx, sy, lx, ly, nil, "red", TRAIL)
-		fight:emit("hunt_lock", {prey = prey, x1 = sx, y1 = sy, x2 = lx, y2 = ly})
-		wait(tuning.huntLock)
-		locked:remove()
-		fight:destroy(mark)
 		if lx ~= sx or ly ~= sy then
 			BlzSetUnitFacingEx(boss, BossGeo.angleTo(sx, sy, lx, ly))
 		end
+		local hold = fight:pause(boss)
+		fight:emit("hunt_lock", {prey = prey, x1 = sx, y1 = sy, x2 = lx, y2 = ly})
+		wait(tuning.huntLock)
+		fight:destroy(mark)
 		setPathing(boss, false)
 		local steps = math.max(1, math.ceil(tuning.leapTime / LEAP_STEP - 0.001))
 		for i = 1, steps do
@@ -337,7 +338,7 @@ do
 		local x, y, facing = GetUnitX(boss), GetUnitY(boss), GetUnitFacing(boss)
 		IssueImmediateOrder(boss, "holdposition")
 		SetUnitAnimation(boss, "spell")
-		BossFx.cone(fight, x, y, facing, tuning.breathAngle, tuning.breathLength, tuning.breathWarn, "white")
+		fight:say("breath")
 		fight:emit("breath", {x = x, y = y, facing = facing})
 		fight:after(tuning.breathWarn, function()
 			local target = liveTarget(fight)

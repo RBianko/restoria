@@ -4,6 +4,12 @@ Boss = {
 	DEAD = "dead",
 	ABSENT = "absent",
 	LEASH_TICK = 1.00,
+	LINE_RANGE = 800.00,
+	LINE_TICK = 0.50,
+	LINE_TIME = 3.00,
+	LINE_HEIGHT = 200.00,
+	LINE_SIZE = 0.026,
+	LINE_RISE = 0.016,
 }
 
 do
@@ -11,6 +17,7 @@ do
 	local byId = {}
 	local byUnit = {}
 	local listeners = {}
+	local lineListeners = {}
 	local scratch = nil
 	local clock = nil
 	local started = false
@@ -77,12 +84,100 @@ do
 		SetUnitState(def.unit, UNIT_STATE_LIFE, def.hp)
 	end
 
+	-- Bosses have no mana; costs are zeroed on this unit only, so stock abilities shared with creeps and heroes keep theirs.
+	function Boss.freeCasts(u)
+		local i = 0
+		while true do
+			local ability = BlzGetUnitAbilityByIndex(u, i)
+			if ability == nil then
+				return
+			end
+			local id = BlzGetAbilityId(ability)
+			for level = 0, math.max(1, BlzGetAbilityIntegerField(ability, ABILITY_IF_LEVELS)) - 1 do
+				BlzSetUnitAbilityManaCost(u, id, level, 0)
+			end
+			i = i + 1
+		end
+	end
+
 	function Boss.countHeroes(rect, ignored)
 		return countIn(function(g) GroupEnumUnitsInRect(g, rect, nil) end, ignored)
 	end
 
 	function Boss.countHeroesInRange(x, y, radius, ignored)
 		return countIn(function(g) GroupEnumUnitsInRange(g, x, y, radius, nil) end, ignored)
+	end
+
+	local function lineText(lines, key)
+		if key:sub(1, 6) == "phase:" then
+			return lines.phases and lines.phases[key:sub(7)]
+		end
+		return lines[key]
+	end
+
+	-- lines = {intro, death, phases = {[phase id] = text}, [mechanic] = text}; a new line cuts the boss's previous one short.
+	function Boss.say(def, key)
+		if type(def) == "string" then
+			def = byId[def]
+		end
+		local u = def and def.unit
+		local text = def and def.lines and lineText(def.lines, key)
+		if u == nil or type(text) ~= "string" then
+			return nil
+		end
+		local t = Boss.now()
+		local last = def.line
+		-- Text tag handles are recycled once a tag expires, so only a tag still inside its lifespan is touched.
+		if last and last.tag and t - last.at < Boss.LINE_TIME - 0.10 then
+			SetTextTagAge(last.tag, Boss.LINE_TIME)
+		end
+		local tag = CreateTextTag()
+		if tag ~= nil then
+			SetTextTagText(tag, text, Boss.LINE_SIZE)
+			SetTextTagPosUnit(tag, u, def.lineHeight or Boss.LINE_HEIGHT)
+			SetTextTagColor(tag, 255, 220, 120, 255)
+			SetTextTagVelocity(tag, 0.00, Boss.LINE_RISE)
+			SetTextTagPermanent(tag, false)
+			SetTextTagLifespan(tag, Boss.LINE_TIME)
+			SetTextTagFadepoint(tag, Boss.LINE_TIME - 1.00)
+			SetTextTagVisibility(tag, true)
+		end
+		def.line = {key = key, text = text, at = t, tag = tag}
+		local event = {id = def.id, key = key, text = text, t = t, tag = tag}
+		for i = 1, #lineListeners do
+			SafeCall(lineListeners[i], event)
+		end
+		return tag
+	end
+
+	function Boss.onLine(fn)
+		assert(type(fn) == "function", "Boss.onLine: handler must be a function")
+		lineListeners[#lineListeners + 1] = fn
+	end
+
+	local function greet(def)
+		if not def.greeted then
+			def.greeted = true
+			Boss.say(def, "intro")
+		end
+	end
+
+	-- Intro when a hero first comes within LINE_RANGE of an idle boss; it re-arms once no hero is within the leash radius.
+	local function watchApproach()
+		for i = 1, #defs do
+			local def = defs[i]
+			local u = def.unit
+			if def.lines and def.lines.intro and def.state == Boss.IDLE and u ~= nil and UnitAlive(u) then
+				local x, y = GetUnitX(u), GetUnitY(u)
+				if not def.greeted then
+					if Boss.countHeroesInRange(x, y, Boss.LINE_RANGE) > 0 then
+						greet(def)
+					end
+				elseif Boss.countHeroesInRange(x, y, def.leash and def.leash.radius or 1500.00) == 0 then
+					def.greeted = false
+				end
+			end
+		end
 	end
 
 	local Fight = {}
@@ -95,6 +190,13 @@ do
 
 	function Fight:alive()
 		return self.def.fight == self and self.def.gen == self.gen
+	end
+
+	function Fight:say(key)
+		if self:alive() then
+			return Boss.say(self.def, key)
+		end
+		return nil
 	end
 
 	function Fight:track(u)
@@ -299,6 +401,7 @@ do
 			fight:every(Boss.LEASH_TICK, leashTick(def))
 		end
 		emit(def, "start")
+		greet(def)
 		hook(def.onStart, fight)
 	end
 
@@ -330,6 +433,7 @@ do
 					return
 				end
 				emit(def, "phase:" .. due[i].id)
+				Boss.say(def, "phase:" .. due[i].id)
 				hook(due[i].run, fight)
 			end
 		end)
@@ -354,6 +458,7 @@ do
 		local fight = cleanup(def, def.keepAddsOnDeath)
 		def.state = Boss.DEAD
 		emit(def, "death")
+		Boss.say(def, "death")
 		hook(def.onDeath, fight)
 		if def.respawn then
 			def.respawnTimer = def.respawnTimer or CreateTimer()
@@ -448,6 +553,7 @@ do
 		def.preplaced = def.unit
 		byUnit[def.unit] = def
 		applyHp(def)
+		Boss.freeCasts(def.unit)
 		if def.arena then
 			def.arenaRect = resolve(def, def.arena.rect)
 			watchArena(def)
@@ -485,7 +591,14 @@ do
 			local phase = def.phases[i]
 			assert(phase.id and (phase.atLife or phase.atHP) and type(phase.run) == "function", "Boss.define " .. def.id .. ": bad phase " .. i)
 		end
-		assert(def.loot == nil, "Boss.define " .. def.id .. ": loot lives in Drops (systems/drops.lua)")
+		for key in pairs(def.lines and def.lines.phases or {}) do
+			local known = false
+			for i = 1, #(def.phases or {}) do
+				known = known or def.phases[i].id == key
+			end
+			assert(known, "Boss.define " .. def.id .. ": line for unknown phase " .. tostring(key))
+		end
+		assert(def.loot == nil,"Boss.define " .. def.id .. ": loot lives in Drops (systems/drops.lua)")
 		def.carry = def.carry or {}
 		def.typeId = FourCC(def.type)
 		def.facing = def.facing or bj_UNIT_FACING
@@ -528,6 +641,7 @@ do
 		local fight = cleanup(def)
 		def.state = Boss.IDLE
 		restoreAtHome(def)
+		def.greeted = false
 		emit(def, "reset")
 		hook(def.onReset, fight)
 	end
@@ -550,9 +664,11 @@ do
 		byUnit[def.unit] = def
 		def.state = Boss.IDLE
 		applyHp(def)
+		Boss.freeCasts(def.unit)
 		if def.name then
 			DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned: " .. def.name .. " |cffffcc00!|r")
 		end
+		def.greeted = false
 		emit(def, "respawn")
 		hook(def.onRespawn, def, def.unit)
 		return def.unit
@@ -583,6 +699,7 @@ do
 			end
 		end)
 		Damage.onAfter(onDamage)
+		TimerStart(CreateTimer(), Boss.LINE_TICK, true, watchApproach)
 		for i = 1, #defs do
 			arm(defs[i])
 		end

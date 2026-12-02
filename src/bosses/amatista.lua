@@ -9,6 +9,9 @@ do
 		type = "n00E",
 		level = 20,
 		name = "|cFF4D4464Amatista|r",
+		lines = {
+			intro = "Welcome to my web, little flies.",
+		},
 		home = "gg_rct________________064",
 		facing = 332.63,
 		respawn = 240.00,

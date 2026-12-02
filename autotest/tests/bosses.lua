@@ -3,6 +3,22 @@ Boss.onEvent(function(e)
 	BT_Events[#BT_Events + 1] = e
 end)
 
+BT_Lines = {}
+Boss.onLine(function(l)
+	BT_Lines[#BT_Lines + 1] = l
+end)
+
+function BT_LinesSince(index, id, key)
+	local found = {}
+	for i = index + 1, #BT_Lines do
+		local l = BT_Lines[i]
+		if l.id == id and (key == nil or l.key == key) then
+			found[#found + 1] = l
+		end
+	end
+	return found
+end
+
 function BT_Hero()
 	return udg_HeroPlayer[1]
 end
@@ -727,6 +743,70 @@ do
 		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar", "askara", "cronk", "balar"}) do
 			AT_Equal(Boss.get(id).leash.after, 10, id .. " leash")
 		end
+	end)
+
+	AT_Test("boss_no_mana", function()
+		local passive = Player(PLAYER_NEUTRAL_PASSIVE)
+		for _, code in ipairs({"n004", "n00G", "n00N", "n000", "ndqp", "nsw3", "nfov", "n5G0", "n00E", "n008", "n00I"}) do
+			local u = CreateUnit(passive, FourCC(code), GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098), 0.00)
+			AT_Equal(GetUnitState(u, UNIT_STATE_MAX_MANA), 0.00, code .. " max mana")
+			AT_Equal(BlzGetUnitRealField(u, UNIT_RF_MANA_REGENERATION), 0.00, code .. " mana regeneration")
+			RemoveUnit(u)
+		end
+		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar", "askara", "cronk", "balar", "amatista", "noaru", "grif"}) do
+			local def = Boss.get(id)
+			if def.state == Boss.DEAD then
+				Boss.respawn(id)
+			end
+			local u = def.unit
+			if u ~= nil then
+				local i, costly = 0, {}
+				while BlzGetUnitAbilityByIndex(u, i) ~= nil do
+					local abilityId = BlzGetAbilityId(BlzGetUnitAbilityByIndex(u, i))
+					local level = math.max(1, GetUnitAbilityLevel(u, abilityId))
+					if BlzGetUnitAbilityManaCost(u, abilityId, level - 1) ~= 0 then
+						costly[#costly + 1] = string.pack(">I4", abilityId)
+					end
+					i = i + 1
+				end
+				AT_Log("INFO " .. id .. " carries " .. i .. " abilities")
+				AT_Equal(table.concat(costly, ","), "", id .. " abilities with a mana cost")
+			end
+		end
+		local wolf = Boss.unit("vulfern")
+		SetUnitAbilityLevel(wolf, FourCC("A02S"), 3)
+		AT_Equal(BlzGetUnitAbilityManaCost(wolf, FourCC("A02S"), 2), 0, "Big wolf level 3 mana cost")
+	end)
+
+	AT_Test("boss_intro_line", function()
+		local h = BT_Hero()
+		SetUnitInvulnerable(h, true)
+		for _, id in ipairs({"vulfern", "taro"}) do
+			local def = Boss.get(id)
+			if def.state == Boss.DEAD then
+				Boss.respawn(id)
+			end
+			Boss.reset(id)
+			BT_Leave()
+			AT_Wait(Boss.LINE_TICK + 0.3)
+			AT_Check(not def.greeted, id .. ": intro not re-armed with no hero near")
+			local since = #BT_Lines
+			BT_Enter(id)
+			AT_Check(AT_WaitUntil(function() return #BT_LinesSince(since, id, "intro") > 0 end, Boss.LINE_TICK + 1, 0.1), id .. ": no intro line on approach")
+			local line = BT_LinesSince(since, id, "intro")[1]
+			AT_Check(line.tag ~= nil, id .. ": intro text tag not created")
+			AT_Equal(line.text, def.lines.intro, id .. " intro text")
+			AT_Equal(def.state, Boss.IDLE, id .. " state after the intro")
+			AT_Wait(Boss.LINE_TICK * 2 + 0.1)
+			AT_Equal(#BT_LinesSince(since, id, "intro"), 1, id .. " intros while the hero stays near")
+			BT_Leave()
+		end
+		local since = #BT_Lines
+		taroFight(function()
+			taroHitTo(taroMaxLife() * 0.90)
+			AT_Wait(0.3)
+			AT_Equal(#BT_LinesSince(since, "taro", "phase:adds1"), 1, "Taro phase line at 90 %")
+		end)
 	end)
 
 	AT_Test("boss_respawn_timer", function()
@@ -1900,7 +1980,7 @@ do
 			local h, stay, mover, dir = lineUp(def)
 			local boss = def.unit
 			local marks = BossFx.live("mark")
-			local since, dealt = #BT_Events, #AT_Damage
+			local since, dealt, lines = #BT_Events, #AT_Damage, #BT_Lines
 			BT_DamageTo("cospar", 0.90)
 			local wave = BT_WaitEvent(since, "cospar", "shockwave", 2)
 			AT_Check(wave ~= nil, "no Shockwave")
@@ -1908,7 +1988,11 @@ do
 			AT_Check(d.target == h or d.target == stay or d.target == mover, "Shockwave aimed at a stranger")
 			local angle = BossGeo.angleTo(d.x1, d.y1, d.x2, d.y2)
 			AT_Log("INFO cospar Shockwave line at " .. string.format("%.1f", angle) .. ", heroes placed at " .. string.format("%.1f", dir))
-			AT_Equal(BossFx.live("mark"), marks + 2, "telegraph edges")
+			AT_Equal(BossFx.live("mark"), marks, "ground marks for the wave")
+			AT_Equal(#BT_LinesSince(lines, "cospar", "shockwave"), 1, "Shockwave lines")
+			local turn = math.abs(BossGeo.angleDiff(GetUnitFacing(boss), angle))
+			AT_Log("INFO cospar faces " .. string.format("%.1f", GetUnitFacing(boss)) .. " for a wave at " .. string.format("%.1f", angle))
+			AT_Check(turn < 10, "Cospar does not face the wave: " .. turn .. " degrees off")
 			AT_Check(BossFx.paused(boss), "Cospar not held during the precast")
 			-- Placement pushes units off exact spots, so the test puts them on the locked line by coordinates.
 			for _, p in ipairs({{h, 300, 0}, {stay, 500, 0}, {mover, 700, 400}}) do
@@ -1952,7 +2036,7 @@ do
 			local since = #BT_Events
 			BT_DamageTo("cospar", 0.90)
 			AT_Check(BT_WaitEvent(since, "cospar", "shockwave", 2) ~= nil, "no Shockwave")
-			AT_Check(BossFx.live("mark") > fx.mark and BossFx.paused(boss), "no telegraph or hold before the reset")
+			AT_Check(BossFx.paused(boss), "no hold before the reset")
 			local gen = def.fight.gen
 			BT_AwaitLeashReset("cospar")
 			AT_Wait(0.5)
@@ -2088,7 +2172,7 @@ do
 			local h = BT_Hero()
 			local since = #BT_Events
 			local before = nearShooters()
-			local tags = BossFx.live("tag")
+			local lines = #BT_Lines
 			BT_DamageTo("cospar", 0.61)
 			AT_Wait(0.5)
 			AT_Equal(def.state, Boss.ACTIVE, "state after damage")
@@ -2098,7 +2182,8 @@ do
 			AT_Wait(0.5)
 			AT_Equal(#BT_EventsSince(since, "cospar", "phase:ambush1"), 1, "phase events at 60 %")
 			AT_Equal(#BT_EventsSince(since, "cospar", "ambush"), 1, "ambush events at 60 %")
-			AT_Equal(BossFx.live("tag"), tags + 1, "war cry text tags")
+			local cry = BT_LinesSince(lines, "cospar", "phase:ambush1")[1]
+			AT_Check(cry ~= nil and cry.tag ~= nil and cry.text == def.lines.phases.ambush1, "no war cry line over Cospar at 60 %")
 			local list = checkShooters(def.fight, 2, "at 60 %")
 			AT_Equal(BlzGetUnitMaxHP(list[1]), 600, "shooter max HP for one player")
 			AT_Equal(nearShooters(), before + 2, "shooters near home at 60 %")
@@ -2705,12 +2790,14 @@ do
 			local bx, by = GetUnitX(boss), GetUnitY(boss)
 			local px, py = BossGeo.polar(bx, by, 900, openAngle(bx, by, 900))
 			local prey = BT_ExtraHero("H001", px, py, {vulnerable = true})
-			local since, dealt = #BT_Events, #AT_Damage
+			local since, dealt, lines, marks = #BT_Events, #AT_Damage, #BT_Lines, BossFx.live("mark")
 			BT_DamageTo("cronk", 0.90)
 			local base = probeHit()
 			local hunt = BT_WaitEvent(since, "cronk", "hunt", 2)
 			AT_Check(hunt ~= nil, "no hunt")
 			AT_Equal(hunt.data.prey, prey, "prey (the hero at 900, not the one at 300)")
+			AT_Equal(#BT_LinesSince(lines, "cronk", "hunt"), 1, "hunt lines")
+			AT_Equal(BossFx.live("mark"), marks, "ground marks for the hunt")
 			local lock = BT_WaitEvent(since, "cronk", "hunt_lock", 2.5)
 			AT_Check(lock ~= nil, "no lock")
 			AT_Log("INFO cronk locked line " .. string.format("%.0f", BossGeo.dist(lock.data.x1, lock.data.y1, lock.data.x2, lock.data.y2)) .. " long, prey " .. string.format("%.0f", BT_Distance(prey, lock.data.x2, lock.data.y2)) .. " from its end")
@@ -2773,6 +2860,7 @@ do
 			BT_DamageTo("cronk", 0.90)
 			local breath = BT_WaitEvent(since, "cronk", "breath", 2)
 			AT_Check(breath ~= nil, "no breath")
+			AT_Check(#BT_LinesSince(0, "cronk", "breath") > 0, "no breath line")
 			local x, y, facing = breath.data.x, breath.data.y, breath.data.facing
 			local fx, fy = BossGeo.polar(x, y, 250, facing)
 			local bx, by = BossGeo.polar(x, y, 250, facing + 180)

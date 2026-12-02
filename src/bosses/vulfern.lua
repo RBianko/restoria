@@ -3,6 +3,9 @@ Boss.define{
 	type = "n004",
 	level = 5,
 	name = "|cFF5B5B5EWolfern|r",
+	lines = {
+		intro = "Fresh meat wanders into my hunting grounds.",
+	},
 	home = "gg_rct_Rect_020",
 	facing = 90.00,
 	respawn = 240.00,

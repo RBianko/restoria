@@ -22,6 +22,10 @@ do
 		type = "ndqp",
 		level = 37,
 		name = "|cFF5A788CAskara|r",
+		lines = {
+			intro = "Your suffering will be exquisite.",
+			phases = {mirror = "Strike me, and taste your own pain.", torment = "Now you will know true torment!"},
+		},
 		home = "gg_rct_AskaraHome",
 		facing = 1.09,
 		respawn = 240.00,
@@ -245,7 +249,7 @@ do
 		local x, y = GetUnitX(boss), GetUnitY(boss)
 		IssueImmediateOrder(boss, "holdposition")
 		SetUnitAnimation(boss, "spell")
-		BossFx.circle(fight, x, y, tuning.wailRadius, tuning.wailCast, "purple")
+		BossFx.circle(fight, x, y, tuning.wailRadius, tuning.wailCast, "red")
 		fight:emit("wail")
 		fight:after(tuning.wailCast, function()
 			DestroyEffect(AddSpecialEffect(WAIL_ART, x, y))
