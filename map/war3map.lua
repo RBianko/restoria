@@ -14652,7 +14652,7 @@ do
 		{code = "A01J", kind = "damage", shape = "nuke", stat = "INT", flat = {60, 85, 105, 130, 145}, k = {1.30, 1.45, 1.50, 1.60, 1.60}},
 		{code = "A01K", kind = "damage", shape = "drain", stat = "INT", flat = {70, 100, 120, 145, 175}, k = {1.45, 1.60, 1.75, 1.80, 1.80}, selfHeal = 0.5},
 		{code = "A01I", kind = "damage", shape = "dot", stat = "INT", flat = {55, 75, 100, 115, 135}, k = {1.15, 1.30, 1.35, 1.45, 1.50}, duration = 3, ticks = 3},
-		{code = "A00T", kind = "damage", shape = "nuke", stat = "INT", flat = {55, 75, 100, 120, 135}, k = {1.15, 1.30, 1.35, 1.45, 1.50}},
+		{code = "A00T", kind = "damage", shape = "nuke", stat = "INT", flat = {55, 75, 100, 120, 135}, k = {1.15, 1.30, 1.35, 1.45, 1.50}, castTime = 1.5, label = "Lightning Strike"},
 		{code = "A01H", kind = "damage", shape = "nuke", stat = "INT", flat = {45, 70, 85, 105, 120}, k = {1.00, 1.15, 1.20, 1.30, 1.35}},
 		{code = "A00W", kind = "damage", shape = "dot", stat = "INT", flat = {85, 120, 150, 195, 225}, k = {1.80, 2.10, 2.25, 2.35, 2.50}, duration = 5, ticks = 5},
 		{code = "A01M", kind = "damage", shape = "dot", stat = "INT", flat = {105, 145, 190, 235, 265}, k = {2.20, 2.55, 2.65, 2.80, 2.85}, duration = 3, ticks = 3},
@@ -15070,7 +15070,13 @@ do
 end
 do
 	local BACKSTAB_WINDOW = 3.00
+	local LIGHTNING_TIME = 0.50
 	local backstabs = {}
+
+	-- Looks the stock base gave before the skill moved onto Channel: a dummy copy of the old ability, or art and lightning.
+	local LOOKS = {
+		A00T = {lightning = "CLPB", art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
+	}
 
 	local function kindOf(row)
 		return row.damage == "physical" and Damage.PHYSICAL or Damage.ELEMENTAL
@@ -15095,6 +15101,31 @@ do
 	local function areaOf(caster, row, level, fallback)
 		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
 		return radius > 0 and radius or fallback
+	end
+
+	local function flash(kind, from, to)
+		local bolt = AddLightningEx(kind, true, GetUnitX(from), GetUnitY(from), BlzGetUnitZ(from) + 60.00,
+			GetUnitX(to), GetUnitY(to), BlzGetUnitZ(to) + 60.00)
+		local t = CreateTimer()
+		TimerStart(t, LIGHTNING_TIME, false, function()
+			DestroyTimer(t)
+			DestroyLightning(bolt)
+		end)
+	end
+
+	local function show(look, caster, target, level)
+		if look == nil or target == nil or not UnitAlive(target) then
+			return
+		end
+		if look.lightning ~= nil then
+			flash(look.lightning, caster, target)
+		end
+		if look.art ~= nil then
+			DestroyEffect(AddSpecialEffectTarget(look.art, target, "origin"))
+		end
+		if look.dummy ~= nil then
+			DummyCast.target(caster, look.dummy, level, look.order, target)
+		end
 	end
 
 	local SHAPES = {}
@@ -15212,9 +15243,14 @@ do
 		row.id = FourCC(row.code)
 		local shape = SHAPES[row.shape]
 		if shape then
+			local look = LOOKS[row.code]
+			local opts = row.castTime ~= nil and {castTime = row.castTime, label = row.label} or nil
 			Spells.register(row.code, function(caster, target, level)
 				shape(row, caster, target, level)
-			end)
+				if row.shape ~= "chain" then
+					show(look, caster, target, level)
+				end
+			end, opts)
 		end
 	end
 	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)

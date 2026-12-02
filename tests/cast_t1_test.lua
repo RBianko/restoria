@@ -26,4 +26,16 @@ for code, time in pairs(BEGINNERS) do
 end
 check(registered.A01S.opts == nil, "Mana Strike stays instant")
 
+dofile(root .. "/src/heroes/skill_scaling.lua")
+local ROWS = {A00T = 1.5}
+for _, row in ipairs(SkillScaling.ROWS) do
+	if row.tier == nil then
+		local time = ROWS[row.code]
+		check(row.castTime == time, row.code .. " cast time " .. tostring(row.castTime) .. ", expected " .. tostring(time))
+		if time ~= nil then
+			check(type(row.label) == "string" and row.label ~= "", row.code .. " has no label")
+		end
+	end
+end
+
 print("cast t1 ok")

@@ -8,7 +8,7 @@ do
 		A00R = "H00G", A01R = "H00F",
 	}
 	local ORDER_OF = {
-		A009 = "thunderbolt", A01H = "thunderbolt", A01J = "thunderbolt", A00T = "chainlightning", A01K = "deathcoil",
+		A009 = "thunderbolt", A01H = "thunderbolt", A01J = "thunderbolt", A00T = "possession", A01K = "deathcoil",
 		A01I = "acidbomb", A01G = "acidbomb", A00W = "acidbomb", A01M = "shadowstrike", A00R = "innerfire",
 		A01F = "entanglingroots", A01N = "fanofknives", A01C = "fanofknives", A01D = "stomp", A016 = "holybolt",
 		A01O = "healingwave", A01R = "innerfire", A05T = "windwalk",
@@ -460,7 +460,7 @@ do
 			A01N = 7, A01D = 15, A01C = 10, A05T = 8, A016 = 5, A01O = 10, A00R = 12, A01R = 15}
 		local zeroed = {A01H = {"Htb1"}, A01J = {"Htb1"}, A01K = {"Udc1"}, A01I = {"Nab4"}, A01M = {"Esh1", "Esh5"}, A01G = {"Nab4"},
 			A00W = {"Nab4"}, A009 = {"Htb1"}, A01D = {"Wrs1"}, A01F = {"Eer1"}, A01N = {"Efk1"}, A01C = {"Efk1"}, A05T = {"Owk3"},
-			A016 = {"Hhb1"}, A01O = {"Ocl1"}, A00R = {"Inf1", "Inf4"}, A01R = {"Inf4"}, A00T = {"Ocl1"}}
+			A016 = {"Hhb1"}, A01O = {"Ocl1"}, A00R = {"Inf1", "Inf4"}, A01R = {"Inf4"}}
 		for _, row in ipairs(SkillScaling.ROWS) do
 			for level = 1, (cooldowns[row.code] and 5 or 0) do
 				AT_Check(near(at(row.code, "acdn", level), cooldowns[row.code], 0.01), row.code .. " cooldown at " .. level .. ": " .. at(row.code, "acdn", level))

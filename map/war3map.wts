@@ -16485,19 +16485,19 @@ Lightning Strike [|cffffcc00Level 3 of 5|r]
 STRING 6604
 // Abilities: A00T (Lightning Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning strike hits the enemy and deals |cffffcc0055 + 1.15 x INT|r damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning strike hits the enemy and deals |cffffcc0055 + 1.15 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6605
 // Abilities: A00T (Lightning Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning strike hits the enemy and deals |cffffcc0075 + 1.3 x INT|r damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning strike hits the enemy and deals |cffffcc0075 + 1.3 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6606
 // Abilities: A00T (Lightning Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning strike hits the enemy and deals |cffffcc00100 + 1.35 x INT|r damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning strike hits the enemy and deals |cffffcc00100 + 1.35 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6607
@@ -16515,13 +16515,13 @@ Lightning Strike [|cffffcc00Level 5 of 5|r]
 STRING 6609
 // Abilities: A00T (Lightning Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning strike hits the enemy and deals |cffffcc00120 + 1.45 x INT|r damage.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning strike hits the enemy and deals |cffffcc00120 + 1.45 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6610
 // Abilities: A00T (Lightning Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning strike hits the enemy and deals |cffffcc00135 + 1.5 x INT|r damage.|n|cFF77BBFFCooldown|r: 7 sec.
+Lightning strike hits the enemy and deals |cffffcc00135 + 1.5 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 7 sec.
 }
 
 STRING 6611

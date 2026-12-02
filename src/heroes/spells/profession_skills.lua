@@ -1,6 +1,12 @@
 do
 	local BACKSTAB_WINDOW = 3.00
+	local LIGHTNING_TIME = 0.50
 	local backstabs = {}
+
+	-- Looks the stock base gave before the skill moved onto Channel: a dummy copy of the old ability, or art and lightning.
+	local LOOKS = {
+		A00T = {lightning = "CLPB", art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
+	}
 
 	local function kindOf(row)
 		return row.damage == "physical" and Damage.PHYSICAL or Damage.ELEMENTAL
@@ -25,6 +31,31 @@ do
 	local function areaOf(caster, row, level, fallback)
 		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
 		return radius > 0 and radius or fallback
+	end
+
+	local function flash(kind, from, to)
+		local bolt = AddLightningEx(kind, true, GetUnitX(from), GetUnitY(from), BlzGetUnitZ(from) + 60.00,
+			GetUnitX(to), GetUnitY(to), BlzGetUnitZ(to) + 60.00)
+		local t = CreateTimer()
+		TimerStart(t, LIGHTNING_TIME, false, function()
+			DestroyTimer(t)
+			DestroyLightning(bolt)
+		end)
+	end
+
+	local function show(look, caster, target, level)
+		if look == nil or target == nil or not UnitAlive(target) then
+			return
+		end
+		if look.lightning ~= nil then
+			flash(look.lightning, caster, target)
+		end
+		if look.art ~= nil then
+			DestroyEffect(AddSpecialEffectTarget(look.art, target, "origin"))
+		end
+		if look.dummy ~= nil then
+			DummyCast.target(caster, look.dummy, level, look.order, target)
+		end
 	end
 
 	local SHAPES = {}
@@ -142,9 +173,14 @@ do
 		row.id = FourCC(row.code)
 		local shape = SHAPES[row.shape]
 		if shape then
+			local look = LOOKS[row.code]
+			local opts = row.castTime ~= nil and {castTime = row.castTime, label = row.label} or nil
 			Spells.register(row.code, function(caster, target, level)
 				shape(row, caster, target, level)
-			end)
+				if row.shape ~= "chain" then
+					show(look, caster, target, level)
+				end
+			end, opts)
 		end
 	end
 	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)
