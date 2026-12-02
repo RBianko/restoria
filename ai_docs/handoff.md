@@ -4,6 +4,14 @@ Last updated 2026-12-03, macOS session. Read this first (start at "Next session"
 
 ## Next session (start here)
 
+### Stat template merged and run in game (2026-12-03, game-lane agent)
+
+`main` merged `feat/t2-stats` (profession hero stats on one template: tier 1 21/14/9 +2.25, tier 2 +3.0; Wrath Primal Balance 0.25 attack per stat point). Only `ai_docs/backlog.md` conflicted (both kept); `war3map.w3u` merged clean, `objedit diffgit` against the pre-merge `main` shows the 22 profession heroes only (112 differences). Full in-game suite on macOS: 516/518, no Lua errors (~32 min, `run --timeout 2400`); both failures were tests pinned to the old stats, fixed and rerun green:
+- `tier2_herald_object_data`: expected the old Herald AGI (20 + 0.75 x 44); now reads `HeroStatsTemplate.stats` (87 at 45).
+- `balance_skill_A2R2_trample`: the Rider's higher AGI made it keep attacking the far dummy during the 6 s wait and carry 5 Momentum stacks into the second Trample; the far dummy is shielded and the test requires 0 stacks before the counted attacks.
+
+Engine facts of the branch, confirmed (`systems/libs.md`): attributes truncate (base + gain x (L - 1)); max HP = `uhpm` + 15 x STR (map constants `StrHitPointBonus` 15); max mana = `umpm` + 5 x INT, and every profession hero except the Wrath (`umpm` 60) has no base mana, so it is 5 x INT, not 60 + 5 x INT; an item's stat bonus crosses the tier-2 swap exactly once. Balance points of the template (higher tier-2 primary, Herald mana) are in `backlog.md`.
+
 ### In-game suite on macOS (2026-12-03, game-lane agent)
 
 First full run of the seven merged packages: 509/513, no Lua errors (~33 min, `run --timeout 2400`). Second full run after the fixes: 513/514 (the one failure, `heal_pet_potion_tiers`, only fails after `heal_pet_potion`: fixed, rerun green with it). Every other test passes; `boot` + `pick_human` + the full suite now run on macOS (`osascript` focus and Space work).

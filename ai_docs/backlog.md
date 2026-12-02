@@ -5,10 +5,11 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Open
 - ~~Merged into `main` on 2026-12-02 without a game run~~ (full in-game suite on macOS 2026-12-02: 509/513 on the first run, no Lua errors; three test faults and one library gap fixed, see `handoff.md`). Not reproducible by script: a player's right-click on an item when the pet's six slots are full (scripted `smart` is rejected by the engine; `FullInventory` and its test use `getitem`); check by hand that a full pet still walks to a clicked item and stores it.
 - Boss lines and AoE circles (2026-12-02, branch `fix/bosses`, merged): checked on screen by screen capture 2026-12-02: ~~whether the image circles render~~ (type 4 rendered nothing; now type 2 drawn 1.22 x the radius, the red ring passes through units at the radius), ~~whether intro lines show~~ (Taro's intro shows above-right of the boss), ~~Cronk's facing while paused~~ (`BlzSetUnitFacingEx` turns paused units). Open: Grif's line at height 360 not seen. With mana costs gone the creep AI casts stock boss spells on cooldown (Bloodlust, Inner Fire, Chain Lightning, Howl of Terror, Mana Burn): balance check in play.
-- Profession stat template (2026-12-02, branch `feat/t2-stats`, `systems/heroes.md` "Hero stats"): plain-tested; the
-  autotests `hero_stats_tier1_template`, `hero_stats_tier2_template`, `hero_stats_tier1_swap`, `hero_stats_tier2_swap`
-  and the changed `tier2_soul_warden_primal_balance_attack`, `tier2_soul_warden_object_data` are written, not yet run in
-  game. Engine facts assumed: stats truncate (base + gain x (L - 1)), max HP = 1 + 15 x STR with `uhpm` 1. Open:
+- Profession stat template (2026-12-02, branch `feat/t2-stats`, merged 2026-12-03, `systems/heroes.md` "Hero stats"):
+  the four `hero_stats_*` autotests and the changed `tier2_soul_warden_*` pass in game (macOS, full suite 516/518, the
+  two failures were tests pinned to the old stats, fixed). Engine facts confirmed (`systems/libs.md`): stats truncate
+  (base + gain x (L - 1)), max HP = 1 + 15 x STR with `uhpm` 1, max mana = 5 x INT (+ `umpm` 60 for the Wrath only), an
+  item's bonus crosses the tier-2 swap once. Open:
   - Balance in play: tier-2 naked primary at 40 is 79 (was 50 for the casters, 31 for the Wrath), so tier-2 skill damage
     and heals rise about 20-35 % at 40 (`design/tier2_skills.md` assumed 120 with gear; the bench numbers predate this).
     Archer AGI at 40 60 (was 39), mana 140 (was 260). Bard HP at 40 -135, Shaman -60.
