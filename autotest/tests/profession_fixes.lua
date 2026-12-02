@@ -44,6 +44,64 @@ do
 		end
 	end)
 
+	AT_Test("profession_mentor_range_200", function()
+		AT_Equal(Professions.MENTOR_RANGE, 200, "mentor range")
+		local knight = professionById("knight")
+		local mentor = Professions.mentorOf(knight)
+		AT_Check(mentor ~= nil, "no Knight mentor")
+		local mx, my = GetUnitX(mentor), GetUnitY(mentor)
+		local previous, previousPet, previousShow = udg_HeroPlayer[1], udg_PetHero[1], udg_PetShow[1]
+		local old = CreateUnit(P, knight.fromIds[1], mx + 800, my, 0)
+		SetHeroLevel(old, knight.minLevel, false)
+		local book = CreateItem(knight.bookId, mx + 800, my)
+		UnitAddItem(old, book)
+		udg_HeroPlayer[1] = old
+		udg_PetHero[1] = old
+		udg_PetShow[1] = 0
+		local ok, err = pcall(function()
+			AT_Check(UnitHasItem(old, book), "book not taken")
+			local placed = false
+			for _, dx in ipairs({300, 280, -300, -280}) do
+				for _, dy in ipairs({0, 120, -120}) do
+					if not placed then
+						SetUnitPosition(old, mx + dx, my + dy)
+						local ox, oy = GetUnitX(old) - mx, GetUnitY(old) - my
+						local d2 = ox * ox + oy * oy
+						if d2 > 260 * 260 and d2 < 340 * 340 then
+							placed = true
+						else
+							SetUnitPosition(old, mx + 800, my)
+						end
+					end
+				end
+			end
+			AT_Check(placed, "no free spot 260..340 from the Knight mentor")
+			AT_Wait(0.5)
+			AT_Equal(udg_HeroPlayer[1], old, "swapped outside 200")
+			SetUnitPosition(old, mx + 100, my)
+			AT_Check(AT_WaitUntil(function() return udg_HeroPlayer[1] ~= old end, 3), "no swap inside 200")
+			AT_Equal(GetUnitTypeId(udg_HeroPlayer[1]), knight.toId, "swapped hero type")
+		end)
+		local current = udg_HeroPlayer[1]
+		udg_HeroPlayer[1] = previous
+		udg_PetHero[1] = previousPet
+		udg_PetShow[1] = previousShow
+		for _, u in ipairs({current, old}) do
+			if u ~= previous and GetUnitTypeId(u) ~= 0 then
+				for slot = 0, 5 do
+					local it = UnitItemInSlot(u, slot)
+					if it ~= nil then
+						RemoveItem(it)
+					end
+				end
+				RemoveUnit(u)
+			end
+		end
+		if not ok then
+			error(err, 0)
+		end
+	end)
+
 	AT_Test("tier2_hero_respawns_after_swap", function()
 		local rider = professionById("rider")
 		local mentor = Professions.mentorOf(rider)

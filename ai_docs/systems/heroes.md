@@ -66,8 +66,9 @@ quests), `udg_PetHero[]` (hero the pet follows; always set together with `udg_He
 ## Professions (`professions.lua`, block 7)
 
 A profession replaces the hero with a new hero unit. The change triggers when the player's hero comes within
-`MENTOR_RANGE` (300) of the profession's mentor, a preplaced unit (owner decision 2026-11-28; the old trigger rects
-100/102/103/104 are no longer used). Data: the `PROFESSIONS` table, one row per profession.
+`MENTOR_RANGE` (200, owner 2026-12-02; was 300) of the profession's mentor, a preplaced unit (owner decision 2026-11-28; the old trigger rects
+100/102/103/104 are no longer used). `TriggerRegisterUnitInRange` may count the entering unit's collision size on top
+(not measured); `profession_mentor_range_200` checks no swap at 260..340 and a swap at 100. Data: the `PROFESSIONS` table, one row per profession.
 
 Validation, all at load:
 - `Professions.compile` (file load, pure): ids unique, rawcodes well formed, unique target hero, skills not repeated,
@@ -141,7 +142,8 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
    assigns `udg_HeroPlayer` / `udg_PetHero`, moves every item through the `Items` dispatcher keeping its slot (gaps
    stay gaps; the same item objects, so charges and `Items.bind` owners are kept), removes the old hero, calls
    `Items.refresh` (spell/heal power, set tiers), grants skills, orders a shown pet to follow, selects the hero, pans
-   the owner's camera and plays the ReviveHuman effect. Base hero skills are not carried over (profession heroes have
+   the owner's camera and plays the change: a Feral Spirit puff (`feralspirittarget.mdl`) on the spot, a Resurrect light
+   column (`ResurrectTarget.mdl`) on the new hero for 2 s, and the new hero's `spell` animation, then `stand`. Base hero skills are not carried over (profession heroes have
    an empty `uhab`), as before.
 4. `Professions.grantSkills(hero)` adds every granted skill of the row at level 1 (tier 1: every skill; owner decision 2026-11-29: all skills when
    the profession is taken, no unlock levels; skills already held keep their level). The old `R000` requirement on

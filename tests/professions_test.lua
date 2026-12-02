@@ -87,8 +87,15 @@ function UnitAddAbility(u, id) note("ability " .. code(id)); u.abilities[code(id
 function SelectUnitForPlayerSingle(u, p) note("select " .. u.code) end
 function PanCameraToTimed() note("camera") end
 function IssueTargetOrderById(u, order, target) note("pet follows " .. target.code) end
-function AddSpecialEffectTarget() return {} end
+local effects = {}
+function AddSpecialEffectTarget(model, u, point) effects[#effects + 1] = {model = model, unit = u}; return {} end
+function AddSpecialEffect(model, x, y) effects[#effects + 1] = {model = model, x = x, y = y}; return {} end
 function DestroyEffect() end
+function CreateTimer() return {} end
+function TimerStart() end
+function DestroyTimer() end
+function SetUnitAnimation(u, name) u.animation = name end
+function QueueUnitAnimation(u, name) u.queued = name end
 function DisplayTimedTextToPlayer(p, x, y, d, text) messages[#messages + 1] = text end
 Items = {refresh = function(u) note("refresh " .. u.code) end}
 
@@ -248,6 +255,9 @@ assert(indexOf("refresh H00B") > indexOf("add item I00H"), "item stats refreshed
 assert(hero.abilities["A012"] == 1 and hero.abilities["A00V"] == 1 and hero.abilities["A013"] == 1, "all three skills at level 10")
 assert(indexOf("pet follows H00B") ~= nil, "pet ordered to follow the new hero")
 assert(indexOf("select H00B") ~= nil, "new hero selected")
+assert(#effects == 2 and effects[1].x == 100 and effects[1].y == 200 and effects[2].unit == hero, "swap effects at the spot and on the new hero")
+assert(hero.animation == "spell" and hero.queued == "stand", "new hero plays its spell animation, then stands")
+assert(Professions.MENTOR_RANGE == 200, "mentor range")
 
 hero.abilities["A012"] = 2
 Professions.grantSkills(hero)
