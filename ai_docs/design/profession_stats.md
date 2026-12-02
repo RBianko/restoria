@@ -1,7 +1,12 @@
-# Profession hero stats: audit and one rule (draft, 2026-12-02)
+# Profession hero stats: audit and one rule (applied 2026-12-02)
 
 Owner's request (vault backlog): "Рефакторинг статов (основные + прирост) tier-2 проф, проверить статы tier-1".
-Design only; nothing in `map/` or `src/` is changed by this document.
+**Applied 2026-12-02 (branch `feat/t2-stats`)** with the recommended defaults of section 4 (the owner did not answer): the
+full tier-1 template, tier-2 gain 3.0, Wrath on the common template with `PRIMAL_SHARE` 0.25, the Herald / Fallen INT drop
+accepted (no `umpm` change: the Herald's 160 mana at 40 covers Ambush + Rallying Verse, the ult is locked until 50). The ops
+list below was applied as `tools/objops/feat-t2-stats_w3u.json` (112 ops, re-validated on the map with `ufoo` 0 on the
+tier-2 heroes); the A2U4 tooltip says 0.25. As built: `systems/heroes.md` "Hero stats". Sections 1-3 are the audit as
+written before the change.
 
 ## 0. Facts the numbers rest on
 

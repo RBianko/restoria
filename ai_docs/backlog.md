@@ -5,6 +5,18 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Open
 - ~~Merged into `main` on 2026-12-02 without a game run~~ (full in-game suite on macOS 2026-12-02: 509/513 on the first run, no Lua errors; three test faults and one library gap fixed, see `handoff.md`). Not reproducible by script: a player's right-click on an item when the pet's six slots are full (scripted `smart` is rejected by the engine; `FullInventory` and its test use `getitem`); check by hand that a full pet still walks to a clicked item and stores it.
 - Boss lines and AoE circles (2026-12-02, branch `fix/bosses`, merged): checked on screen by screen capture 2026-12-02: ~~whether the image circles render~~ (type 4 rendered nothing; now type 2 drawn 1.22 x the radius, the red ring passes through units at the radius), ~~whether intro lines show~~ (Taro's intro shows above-right of the boss), ~~Cronk's facing while paused~~ (`BlzSetUnitFacingEx` turns paused units). Open: Grif's line at height 360 not seen. With mana costs gone the creep AI casts stock boss spells on cooldown (Bloodlust, Inner Fire, Chain Lightning, Howl of Terror, Mana Burn): balance check in play.
+- Profession stat template (2026-12-02, branch `feat/t2-stats`, `systems/heroes.md` "Hero stats"): plain-tested; the
+  autotests `hero_stats_tier1_template`, `hero_stats_tier2_template`, `hero_stats_tier1_swap`, `hero_stats_tier2_swap`
+  and the changed `tier2_soul_warden_primal_balance_attack`, `tier2_soul_warden_object_data` are written, not yet run in
+  game. Engine facts assumed: stats truncate (base + gain x (L - 1)), max HP = 1 + 15 x STR with `uhpm` 1. Open:
+  - Balance in play: tier-2 naked primary at 40 is 79 (was 50 for the casters, 31 for the Wrath), so tier-2 skill damage
+    and heals rise about 20-35 % at 40 (`design/tier2_skills.md` assumed 120 with gear; the bench numbers predate this).
+    Archer AGI at 40 60 (was 39), mana 140 (was 260). Bard HP at 40 -135, Shaman -60.
+  - Herald mana: 160 at 40, 190 at 50; Ambush 60 + Rallying Verse 70 + Final Crescendo 120 = 250 does not fit at 50.
+    If he runs dry in play, raise his `umpm` (Wrath precedent: 60), not INT.
+  - Damned `H02L` still has stock Jaina attack fields; Rider `H00N` has no `ua1t`/`ua1s`/`ua1d` (stock Paladin attack).
+  - Next World Editor save prunes Archer `uagp` 1.0 and Wrath `upra` STR (equal to the stock base); harmless, the test
+    reads stock defaults.
 Every bug from the first pass is fixed (see below). The "Suspicious code" sections of `systems/*.md` were written before these fixes and also list minor leaks (locations, effects, groups) and smells that are still open; check them against the code before acting.
 
 - Quest chains and zone gates (2026-12-02, branch `feat/quest-chains`, `systems/quests_and_world.md` "Quest chains,
@@ -79,9 +91,10 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Needs eyes on screen: the Bear Mode / Wolf Mode buff icons (`BTNGrizzlyBear`, `BTNSpiritWolf`) on the Warden's buff
     bar and the floating "Bear mode" / "Wolf mode" / "dodge" texts; the Primal Balance icon `PASBTNHardenedSkin`; the
     spirit bear (`ngz1` model) and wolves (`osw1`) and their blue tint; the Deathless Rage Unholy Frenzy art over the
-    Fallen's head; the Rend blood art; that the Warden's attack on the hero panel reads about 36 at level 40.
-  - Balance to watch in play: the Soul Warden lost about 20 STR at level 40 to keep the attack (HP and mana kept by
-    `uhpm`/`umpm`, see `systems/heroes.md`); Wolf mode needs about +17 AGI over STR from items at level 40.
+    Fallen's head; the Rend blood art; that the Warden's (Wrath's) attack on the hero panel reads about 41 at level 40
+    (stat template, 2026-12-02).
+  - Balance to watch in play: since the stat template (2026-12-02) Wolf mode needs about +31 AGI over STR from items at
+    level 40 (STR 79, AGI 49).
 - Flaky in the full suite (2026-11-30, after the revision 2 merges): `grif_bind_spares_tank` failed once with "no
   rootbind warning" (483/484, no Lua errors); all twelve `grif_*` pass alone (14/14). Suspect state left by an earlier
   test (order dependent); not investigated.

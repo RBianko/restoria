@@ -153,7 +153,7 @@ UnitDeltas = {
 	get = function(u, key, field) return (wardenDeltas[u] or {})[key .. field] or 0 end,
 	base = function(u, field) return field == "attackCooldown" and 2.0 or 250 end,
 }
-Stats.primaryAttributeDamage = function(u) return u.int * 0.5 end
+Stats.primaryAttributeDamage = function(u) return u.str * 0.5 end
 DummyCast = {target = function(source, code, level, order, target) stuns[#stuns + 1] = {code = code, order = order, target = target}; return true end}
 Boss = {isBoss = function(u) return u.boss == true end}
 Zones = {summon = function(owner, code, x, y, duration, stats)
@@ -188,7 +188,7 @@ SoulWarden.init()
 SoulWarden.roll = function() return rolls end
 check(registered.A2U1 and registered.A2U2 and registered.A2U3 and registered.A2U5, "Soul Warden skills registered")
 check(SoulWarden.boundFactor(0.20, false) == 0.80 and SoulWarden.boundFactor(0.20, true) == 1.00 and SoulWarden.boundFactor(nil, false) == 1.00, "bound factor")
-check(SoulWarden.primalDelta(31, 15, 25, 12) == 35 - 12 and SoulWarden.primalDelta(30, 30, 31, 15) == 45 - 15, "Primal Balance: 0.5 per stat point minus the engine's primary bonus")
+check(SoulWarden.PRIMAL_SHARE == 0.25 and SoulWarden.primalDelta(79, 49, 32, 39) == 40 - 39 and SoulWarden.primalDelta(30, 30, 31, 15) == 22 - 15, "Primal Balance: 0.25 per stat point minus the engine's primary bonus")
 check(SoulWarden.modeOf(30, 30) == "bear" and SoulWarden.modeOf(30, 31) == "wolf", "STR >= AGI is Bear, else Wolf")
 check(near(SoulWarden.speedDelta(2.0, 0.25), 1.6 - 2.0), "attack speed +25 % shortens the cooldown to 1 / 1.25")
 check(near(SoulWarden.block(100), 45) and SoulWarden.dodgeChance(1) == 8 and SoulWarden.dodgeChance(5) == 12 and near(SoulWarden.wolfSpeed(5), 0.18), "Primal Balance numbers")
@@ -206,7 +206,7 @@ do
 	local e2 = unit(5, 450, 100, {life = 100000})
 	local far = unit(5, 900, 0, {life = 100000})
 	SoulWarden.refresh(bear)
-	check(bear.abilities.A2U6 == 1 and bear.abilities.A2U7 == nil and UnitDeltas.get(bear, "A2U4", "baseDamage") == 115 - 25, "Bear mode shown, attack delta")
+	check(bear.abilities.A2U6 == 1 and bear.abilities.A2U7 == nil and UnitDeltas.get(bear, "A2U4", "baseDamage") == 57 - 60, "Bear mode shown, attack delta")
 	registered.A2U1(bear, nil, 1, 400, 50)
 	local leap = SkillScaling.amount(bear, SkillScaling.row("A2U1"), 1)
 	check(near(leap, 130 + 1.1 * 120), "leap amount from S = STR")

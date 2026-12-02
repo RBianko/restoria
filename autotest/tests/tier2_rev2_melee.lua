@@ -5,6 +5,7 @@ do
 	local castTarget, castPoint, castNow, sturdy, fixedAttack, attackTimes, eventOn, healsTo, field =
 		A.castTarget, A.castPoint, A.castNow, A.sturdy, A.fixedAttack, A.attackTimes, A.eventOn, A.healsTo, A.field
 	local TODAY_WARDEN_ATTACK = 37
+	local WARDEN_HP, WARDEN_MANA = 1, 60
 
 	local function fact(key, value)
 		AT_Log("FACT " .. key .. " = " .. tostring(value))
@@ -176,7 +177,7 @@ do
 	end
 
 	local function expectedBase(hero)
-		return math.floor(0.5 * (GetHeroStr(hero, true) + GetHeroAgi(hero, true) + GetHeroInt(hero, true)))
+		return math.floor(SoulWarden.PRIMAL_SHARE * (GetHeroStr(hero, true) + GetHeroAgi(hero, true) + GetHeroInt(hero, true)))
 	end
 
 	AT_Test("tier2_soul_warden_primal_balance_attack", function()
@@ -186,16 +187,18 @@ do
 		AT_Log("INFO H00X level 40 without items: HP " .. BlzGetUnitMaxHP(fresh) .. ", mana " .. BlzGetUnitMaxMana(fresh) .. ", INT " .. GetHeroInt(fresh, true))
 		local life, mana = BlzGetUnitMaxHP(fresh), BlzGetUnitMaxMana(fresh)
 		RemoveUnit(fresh)
-		AT_Equal(life, 766, "level-40 HP as before (1 + 51 STR x 15)")
-		AT_Equal(mana, 185, "level-40 mana as before (37 INT x 5)")
+		local s = HeroStatsTemplate.stats("H00X", 2, 40)
+		AT_Equal(life, WARDEN_HP + 15 * s.STR, "level-40 HP from the tier-2 STR template (" .. s.STR .. " STR x 15 + " .. WARDEN_HP .. ")")
+		AT_Equal(mana, WARDEN_MANA + 5 * s.INT, "level-40 mana from the template (" .. s.INT .. " INT x 5 + " .. WARDEN_MANA .. ")")
 		warden(40, function(hero)
-			AT_Equal(BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE), 2, "Soul Warden is an INT hero")
+			AT_Equal(BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE), 1, "Wrath is a STR hero")
 			AT_Equal(GetUnitAbilityLevel(hero, FourCC("A2U4")), 1, "Primal Balance granted")
 			local attack = Stats.attackDamage(hero)
+			local expected = math.floor(SoulWarden.PRIMAL_SHARE * (s.STR + s.AGI + s.INT)) + 1
 			AT_Log("INFO H00X level 40: STR/AGI/INT " .. GetHeroStr(hero, true) .. "/" .. GetHeroAgi(hero, true) .. "/" .. GetHeroInt(hero, true)
-				.. ", base " .. BlzGetUnitBaseDamage(hero, 0) .. ", attack " .. attack .. " (was " .. TODAY_WARDEN_ATTACK .. "), HP " .. BlzGetUnitMaxHP(hero) .. ", mana " .. BlzGetUnitMaxMana(hero))
-			AT_Equal(BlzGetUnitBaseDamage(hero, 0), expectedBase(hero), "0.5 attack per STR, AGI and INT point")
-			AT_Check(math.abs(attack - TODAY_WARDEN_ATTACK) <= 0.1 * TODAY_WARDEN_ATTACK, "level-40 attack within 10 % of " .. TODAY_WARDEN_ATTACK .. ": " .. attack)
+				.. ", base " .. BlzGetUnitBaseDamage(hero, 0) .. ", attack " .. attack .. " (template " .. expected .. ", before the stat template " .. TODAY_WARDEN_ATTACK .. "), HP " .. BlzGetUnitMaxHP(hero) .. ", mana " .. BlzGetUnitMaxMana(hero))
+			AT_Equal(BlzGetUnitBaseDamage(hero, 0), expectedBase(hero), SoulWarden.PRIMAL_SHARE .. " attack per STR, AGI and INT point")
+			AT_Check(math.abs(attack - expected) <= 0.1 * expected, "level-40 attack within 10 % of " .. expected .. ": " .. attack)
 			local it = CreateItem(FourCC("I03E"), GetUnitX(hero), GetUnitY(hero))
 			Items.bind(it, P)
 			UnitAddItem(hero, it)
