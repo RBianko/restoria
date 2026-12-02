@@ -1,5 +1,10 @@
 {
-  "showRibbon": false,
+  "showRibbon": true,
   "interfaceFontFamily": "PT Mono",
-  "textFontFamily": "PT Mono"
+  "textFontFamily": "PT Mono",
+  "cssTheme": "Minimal",
+  "nativeMenus": true,
+  "accentColor": "#819e42",
+  "showViewHeader": true,
+  "translucency": false
 }

@@ -1,5 +1,5 @@
 {
-  "editing-toolbar:claude-comment": [
+  "claude-notes:comment": [
     {
       "modifiers": [
         "Mod",
@@ -8,7 +8,7 @@
       "key": "M"
     }
   ],
-  "editing-toolbar:claude-task": [
+  "claude-notes:task": [
     {
       "modifiers": [
         "Mod",

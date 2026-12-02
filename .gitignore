@@ -8,4 +8,6 @@ wc3-forge.log
 out/
 
 Restoria ORPG/.obsidian/workspace*.json
-Restoria ORPG/.obsidian/plugins/
+Restoria ORPG/.obsidian/plugins/*
+!Restoria ORPG/.obsidian/plugins/claude-notes/
+Restoria ORPG/.obsidian/themes/

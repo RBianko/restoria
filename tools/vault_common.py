@@ -75,6 +75,41 @@ def _parse_frontmatter(text):
     return props, order, rest
 
 
+_OWNER_COMMENT = re.compile(r"\s*%%\s*claude(?:-reply)?:.*?%%", re.S)
+
+
+def _key(line):
+    return re.sub(r"\s+", "", line)
+
+
+# Owner comments inside a generated block go back onto the same line, or to the block end if it is gone.
+def _carry_comments(old_block, new_block):
+    carried = []
+    for line in old_block.split("\n"):
+        found = _OWNER_COMMENT.findall(line)
+        if found:
+            carried.append((_key(_OWNER_COMMENT.sub("", line)), "".join(found)))
+    if not carried:
+        return new_block
+    lines = new_block.split("\n")
+    orphans = []
+    for base, comments in carried:
+        for i, line in enumerate(lines):
+            if base and _key(line) == base and not _OWNER_COMMENT.search(line):
+                stripped = line.rstrip()
+                if stripped.startswith("|") and stripped.endswith("|") and len(stripped) > 1:
+                    lines[i] = stripped[:-1].rstrip() + comments + " |"
+                else:
+                    lines[i] = stripped + comments
+                break
+        else:
+            orphans.append(comments.strip())
+    if orphans:
+        end = lines.index(GEN_END)
+        lines[end:end] = orphans
+    return "\n".join(lines)
+
+
 def write_note(rel_path, props, body):
     """Write a generated note. Generated keys and the generated block are replaced; hand-added
     frontmatter keys and every line outside the generated block are kept."""
@@ -101,6 +136,7 @@ def write_note(rel_path, props, body):
             head = head[:-4] + "\n".join(kept) + "\n---\n"
         start, end = rest.find(GEN_START), rest.find(GEN_END)
         if start >= 0 and end > start:
+            generated = _carry_comments(rest[start:end], generated)
             rest = rest[:start] + generated.rstrip("\n") + rest[end + len(GEN_END):]
         else:
             rest = "\n" + generated + rest

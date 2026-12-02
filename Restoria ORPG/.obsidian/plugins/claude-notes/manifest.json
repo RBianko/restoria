@@ -1,0 +1,9 @@
+{
+  "id": "claude-notes",
+  "name": "Claude notes",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Comments and #claude tasks for Claude Code: hotkeys and right-click menu.",
+  "author": "restoria",
+  "isDesktopOnly": false
+}
