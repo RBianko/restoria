@@ -2,7 +2,7 @@
 --
 -- By: Felipe Gormadoc
 function Trig_Quest_4_beornConditions()
-	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[3]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02L")) == true)) or (udg_Quest_Part[udg_Quest_Index[4]] >= 1))
+	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[3]]) == true) or Chain.carries(GetTriggerUnit(), "I02L")) or (udg_Quest_Part[udg_Quest_Index[4]] >= 1))
 end
 
 function Trig_Quest_4_beornActions()
@@ -16,8 +16,7 @@ function Trig_Quest_4_beornActions()
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
-			UnitRemoveItemSwapped(GetItemOfTypeFromUnitBJ(GetTriggerUnit(), FourCC("I02L")), GetTriggerUnit())
-			RemoveItem(GetLastRemovedItem())
+			Chain.useTrophy(GetTriggerUnit(), "I02L", Chain.legacyDone(3))
 			-- STATIC
 			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")), udg_Quest_Description[udg_Quest_Number], udg_Quest_Icon[udg_Quest_Number])
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()

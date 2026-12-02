@@ -1,6 +1,6 @@
 -- Trigger: Quest 9 Noaru prt 1
 function Trig_Quest_9_Noaru_prt_1Conditions()
-	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[7]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02J")) == true)) or (udg_Quest_Part[udg_Quest_Index[9]] >= 1))
+	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[7]]) == true) or Chain.carries(GetTriggerUnit(), "I02J")) or (udg_Quest_Part[udg_Quest_Index[9]] >= 1))
 end
 
 function Trig_Quest_9_Noaru_prt_1Actions()
@@ -15,8 +15,7 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[7]])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
-			UnitRemoveItemSwapped(GetItemOfTypeFromUnitBJ(GetTriggerUnit(), FourCC("I02J")), GetTriggerUnit())
-			RemoveItem(GetLastRemovedItem())
+			Chain.useTrophy(GetTriggerUnit(), "I02J", Chain.legacyDone(7))
 			AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h01Q_0026, "war3mapImported\\QuestYellow1.mdx")
 			udg_Q_Mark[udg_Quest_Index[91]] = bj_lastCreatedEffect
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[10]])
