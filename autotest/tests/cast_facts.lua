@@ -121,52 +121,6 @@ do
 		end)
 	end
 
-	-- P1: native casting time (A001, acas 1.0) and what a new order does during it.
-	local function nativeCast(label, interrupt)
-		local hero = caster("H00K")
-		UnitAddAbility(hero, FourCC("A001"))
-		local id = FourCC("A001")
-		local target = enemy(400)
-		local log, t = record(hero, id)
-		local x0 = GetUnitX(hero)
-		local mana0 = GetUnitState(hero, UNIT_STATE_MANA)
-		local t0 = AT_Now()
-		AT_Check(IssueTargetOrder(hero, "acidbomb", target), "A001 order rejected")
-		AT_Wait(0.3)
-		local issued = interrupt ~= nil and interrupt(hero) or "none"
-		AT_Wait(0.3)
-		local moved06 = GetUnitX(hero) - x0
-		AT_Wait(2.4)
-		local effect = has(log, "effect")
-		fact("P1 acas " .. label, "order " .. tostring(issued) .. "; events " .. describe(log, t0)
-			.. "; effect " .. (effect and string.format("yes at %.2f", effect.t - t0) or "no")
-			.. string.format("; moved %.0f at 0.6 s, %.0f at 3 s", moved06, GetUnitX(hero) - x0)
-			.. string.format("; mana spent %.0f; cd left %.1f", mana0 - GetUnitState(hero, UNIT_STATE_MANA), BlzGetUnitAbilityCooldownRemaining(hero, id)))
-		DestroyTrigger(t)
-	end
-
-	probe("fact_cast_p1_acas_plain", function()
-		nativeCast("plain", nil)
-	end)
-
-	probe("fact_cast_p1_acas_move", function()
-		nativeCast("move at 0.3 s", function(hero)
-			return IssuePointOrder(hero, "move", GetUnitX(hero) - 400, GetUnitY(hero))
-		end)
-	end)
-
-	probe("fact_cast_p1_acas_stop", function()
-		nativeCast("stop at 0.3 s", function(hero)
-			return IssueImmediateOrder(hero, "stop")
-		end)
-	end)
-
-	probe("fact_cast_p1_acas_stun", function()
-		nativeCast("stun at 0.3 s", function(hero)
-			return stun(hero)
-		end)
-	end)
-
 	-- P2: Channel follow-through (A3C1, Ncl1 3.0, Ncl5 0) and what ends it.
 	local function channel(label, interrupt, opts)
 		opts = opts or {}

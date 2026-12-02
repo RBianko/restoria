@@ -14677,21 +14677,21 @@ SkillScaling = {
 do
 	local ROWS = {
 		{code = "A009", kind = "damage", shape = "nuke", stat = "STR", damage = "physical", flat = {50, 70, 85, 100, 120}, k = {1.15, 1.30, 1.40, 1.45, 1.45}},
-		{code = "A01J", kind = "damage", shape = "nuke", stat = "INT", flat = {60, 85, 105, 130, 145}, k = {1.30, 1.45, 1.50, 1.60, 1.60}},
+		{code = "A01J", kind = "damage", shape = "nuke", stat = "INT", flat = {60, 85, 105, 130, 145}, k = {1.30, 1.45, 1.50, 1.60, 1.60}, castTime = 2.0, label = "Magic of Darkness"},
 		{code = "A01K", kind = "damage", shape = "drain", stat = "INT", flat = {70, 100, 120, 145, 175}, k = {1.45, 1.60, 1.75, 1.80, 1.80}, selfHeal = 0.5},
 		{code = "A01I", kind = "damage", shape = "dot", stat = "INT", flat = {55, 75, 100, 115, 135}, k = {1.15, 1.30, 1.35, 1.45, 1.50}, duration = 3, ticks = 3},
-		{code = "A00T", kind = "damage", shape = "nuke", stat = "INT", flat = {55, 75, 100, 120, 135}, k = {1.15, 1.30, 1.35, 1.45, 1.50}},
-		{code = "A01H", kind = "damage", shape = "nuke", stat = "INT", flat = {45, 70, 85, 105, 120}, k = {1.00, 1.15, 1.20, 1.30, 1.35}},
+		{code = "A00T", kind = "damage", shape = "nuke", stat = "INT", flat = {55, 75, 100, 120, 135}, k = {1.15, 1.30, 1.35, 1.45, 1.50}, castTime = 1.5, label = "Lightning Strike"},
+		{code = "A01H", kind = "damage", shape = "nuke", stat = "INT", flat = {45, 70, 85, 105, 120}, k = {1.00, 1.15, 1.20, 1.30, 1.35}, castTime = 1.5, label = "Storm Magic"},
 		{code = "A00W", kind = "damage", shape = "dot", stat = "INT", flat = {85, 120, 150, 195, 225}, k = {1.80, 2.10, 2.25, 2.35, 2.50}, duration = 5, ticks = 5},
-		{code = "A01M", kind = "damage", shape = "dot", stat = "INT", flat = {105, 145, 190, 235, 265}, k = {2.20, 2.55, 2.65, 2.80, 2.85}, duration = 3, ticks = 3},
-		{code = "A01G", kind = "damage", shape = "nuke", stat = "INT", flat = {90, 125, 170, 200, 235}, k = {2.00, 2.20, 2.35, 2.40, 2.55}},
+		{code = "A01M", kind = "damage", shape = "dot", stat = "INT", flat = {105, 145, 190, 235, 265}, k = {2.20, 2.55, 2.65, 2.80, 2.85}, duration = 3, ticks = 3, castTime = 2.0, label = "Fire Magic"},
+		{code = "A01G", kind = "damage", shape = "nuke", stat = "INT", flat = {90, 125, 170, 200, 235}, k = {2.00, 2.20, 2.35, 2.40, 2.55}, castTime = 1.5, label = "Ice Magic"},
 		{code = "A01F", kind = "damage", shape = "dot", stat = "AGI", damage = "physical", flat = {70, 100, 130, 160, 180}, k = {1.75, 2.05, 2.20, 2.35, 2.50}, duration = 1.5, ticks = 3},
 		{code = "A01N", kind = "damage", shape = "aoe", stat = "AGI", damage = "physical", flat = {30, 40, 55, 60, 75}, k = {0.70, 0.85, 0.90, 1.00, 1.00}, maxTargets = {3, 4, 5, 6, 7}},
 		{code = "A01D", kind = "damage", shape = "aoe", stat = "STR", damage = "physical", flat = {35, 50, 70, 80, 100}, k = {0.70, 0.85, 0.85, 0.90, 0.85}},
 		{code = "A01C", kind = "damage", shape = "aoe", stat = "INT", flat = {40, 55, 75, 90, 105}, k = {0.85, 1.00, 1.00, 1.05, 1.05}},
 		{code = "A05T", kind = "damage", shape = "backstab", stat = "INT", damage = "physical", flat = {60, 85, 115, 135, 160}, k = {1.45, 1.65, 1.75, 1.80, 1.90}},
-		{code = "A016", kind = "heal", shape = "heal", stat = "INT", flat = {45, 60, 80, 95, 110}, k = {0.95, 1.10, 1.15, 1.20, 1.25}},
-		{code = "A01O", kind = "heal", shape = "chain", stat = "INT", flat = {85, 125, 160, 190, 225}, k = {1.95, 2.15, 2.30, 2.40, 2.45}, targets = 3, growth = 1.2},
+		{code = "A016", kind = "heal", shape = "heal", stat = "INT", flat = {45, 60, 80, 95, 110}, k = {0.95, 1.10, 1.15, 1.20, 1.25}, castTime = 1.5, label = "Magic of Light"},
+		{code = "A01O", kind = "heal", shape = "chain", stat = "INT", flat = {85, 125, 160, 190, 225}, k = {1.95, 2.15, 2.30, 2.40, 2.45}, targets = 3, growth = 1.2, castTime = 2.0, label = "Stream of Light"},
 		{code = "A00R", kind = "heal", shape = "hot", stat = "INT", flat = {90, 120, 155, 190, 225}, k = {1.90, 2.15, 2.30, 2.40, 2.45}, duration = 7, ticks = 7},
 		{code = "A01R", kind = "heal", shape = "hot", stat = "INT", flat = {65, 95, 125, 155, 180}, k = {1.45, 1.65, 1.75, 1.85, 1.95}, duration = 10, ticks = 10},
 		-- Tier 2: levels 1-2 as designed, 3-5 by the tier-2 curve (a list where level 2 is off the curve).
@@ -15068,28 +15068,49 @@ Spells.register("A01S", function(caster, target, level)
 	Damage.deal(caster, target, Stats.attackDamage(caster) * (1.75 + 0.25 * level), Damage.PHYSICAL)
 end)
 
+-- The missile and 0.1 s stun come from the dummy copy A3E1; the damage lands when its missile (800/s) arrives.
 Spells.register("A003", function(caster, target, level)
 	local stats = GetHeroStr(caster, true) + GetHeroAgi(caster, true) + GetHeroInt(caster, true)
 	local damage = stats * (0.80 + 0.20 * level) * (Stats.get(caster, "spellPower") + 1.00)
 	local dx = GetUnitX(target) - GetUnitX(caster)
 	local dy = GetUnitY(target) - GetUnitY(caster)
+	DummyCast.target(caster, "A3E1", level, "thunderbolt", target)
 	local hit = CreateTimer()
 	TimerStart(hit, SquareRoot(dx * dx + dy * dy) / 800.00, false, function()
 		DestroyTimer(hit)
 		Damage.deal(caster, target, damage, Damage.ELEMENTAL)
 	end)
-end)
-Spells.register("A001", function(caster, target, level)
-	local base = GetHeroInt(caster, true) + 10.00 * level
-	Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
-end)
+end, {castTime = 1.00, label = "Nature Strike"})
+do
+	local BOLT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local HEAL = "Abilities\\Spells\\Orc\\HealingWave\\HealingWaveTarget.mdl"
 
-Spells.register("A000", function(caster, target, level)
-	Heal.apply(caster, target, GetHeroInt(caster, true) + 10.00 * level)
-end)
+	Spells.register("A001", function(caster, target, level)
+		local base = GetHeroInt(caster, true) + 10.00 * level
+		DestroyEffect(AddSpecialEffectTarget(BOLT, target, "origin"))
+		Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
+	end, {castTime = 1.00, label = "Magic Strike"})
+
+	Spells.register("A000", function(caster, target, level)
+		DestroyEffect(AddSpecialEffectTarget(HEAL, target, "origin"))
+		Heal.apply(caster, target, GetHeroInt(caster, true) + 10.00 * level)
+	end, {castTime = 1.00, label = "Weak Healing"})
+end
 do
 	local BACKSTAB_WINDOW = 3.00
+	local LIGHTNING_TIME = 0.50
 	local backstabs = {}
+
+	-- Looks the stock base gave before the skill moved onto Channel: a dummy copy of the old ability, or art and lightning.
+	local LOOKS = {
+		A00T = {lightning = "CLPB", art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
+		A01J = {dummy = "A3E2", order = "thunderbolt"},
+		A01H = {dummy = "A3E3", order = "thunderbolt"},
+		A01G = {dummy = "A3E4", order = "acidbomb"},
+		A01M = {dummy = "A3E5", order = "shadowstrike"},
+		A016 = {art = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"},
+		A01O = {lightning = "HWPB", bounce = "HWSB", art = "Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl"},
+	}
 
 	local function kindOf(row)
 		return row.damage == "physical" and Damage.PHYSICAL or Damage.ELEMENTAL
@@ -15114,6 +15135,31 @@ do
 	local function areaOf(caster, row, level, fallback)
 		local radius = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, row.id), ABILITY_RLF_AREA_OF_EFFECT, level - 1)
 		return radius > 0 and radius or fallback
+	end
+
+	local function flash(kind, from, to)
+		local bolt = AddLightningEx(kind, true, GetUnitX(from), GetUnitY(from), BlzGetUnitZ(from) + 60.00,
+			GetUnitX(to), GetUnitY(to), BlzGetUnitZ(to) + 60.00)
+		local t = CreateTimer()
+		TimerStart(t, LIGHTNING_TIME, false, function()
+			DestroyTimer(t)
+			DestroyLightning(bolt)
+		end)
+	end
+
+	local function show(look, caster, target, level)
+		if look == nil or target == nil or not UnitAlive(target) then
+			return
+		end
+		if look.lightning ~= nil then
+			flash(look.lightning, caster, target)
+		end
+		if look.art ~= nil then
+			DestroyEffect(AddSpecialEffectTarget(look.art, target, "origin"))
+		end
+		if look.dummy ~= nil then
+			DummyCast.target(caster, look.dummy, level, look.order, target)
+		end
 	end
 
 	local SHAPES = {}
@@ -15188,8 +15234,13 @@ do
 		local radius = areaOf(caster, row, level, 500.00)
 		local owner = GetOwningPlayer(caster)
 		local healed = {}
-		local current = target
+		local look = LOOKS[row.code]
+		local from, current = caster, target
 		for i = 1, row.targets do
+			if look ~= nil then
+				flash(i == 1 and look.lightning or look.bounce, from, current)
+				DestroyEffect(AddSpecialEffectTarget(look.art, current, "origin"))
+			end
 			Heal.apply(caster, current, shares[i])
 			healed[current] = true
 			local bounce = Targets.near(GetUnitX(current), GetUnitY(current), radius, function(u)
@@ -15200,7 +15251,7 @@ do
 			if bounce == nil then
 				return
 			end
-			current = bounce.unit
+			from, current = current, bounce.unit
 		end
 	end
 
@@ -15231,9 +15282,14 @@ do
 		row.id = FourCC(row.code)
 		local shape = SHAPES[row.shape]
 		if shape then
+			local look = LOOKS[row.code]
+			local opts = row.castTime ~= nil and {castTime = row.castTime, label = row.label} or nil
 			Spells.register(row.code, function(caster, target, level)
 				shape(row, caster, target, level)
-			end)
+				if row.shape ~= "chain" then
+					show(look, caster, target, level)
+				end
+			end, opts)
 		end
 	end
 	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)

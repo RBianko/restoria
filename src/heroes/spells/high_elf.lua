@@ -1,8 +1,15 @@
-Spells.register("A001", function(caster, target, level)
-	local base = GetHeroInt(caster, true) + 10.00 * level
-	Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
-end)
+do
+	local BOLT = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"
+	local HEAL = "Abilities\\Spells\\Orc\\HealingWave\\HealingWaveTarget.mdl"
 
-Spells.register("A000", function(caster, target, level)
-	Heal.apply(caster, target, GetHeroInt(caster, true) + 10.00 * level)
-end)
+	Spells.register("A001", function(caster, target, level)
+		local base = GetHeroInt(caster, true) + 10.00 * level
+		DestroyEffect(AddSpecialEffectTarget(BOLT, target, "origin"))
+		Damage.deal(caster, target, base * (Stats.get(caster, "spellPower") + 1.00), Damage.ELEMENTAL)
+	end, {castTime = 1.00, label = "Magic Strike"})
+
+	Spells.register("A000", function(caster, target, level)
+		DestroyEffect(AddSpecialEffectTarget(HEAL, target, "origin"))
+		Heal.apply(caster, target, GetHeroInt(caster, true) + 10.00 * level)
+	end, {castTime = 1.00, label = "Weak Healing"})
+end

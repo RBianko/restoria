@@ -705,9 +705,9 @@ NORMAL ("Spells") attack type with magic damage.
 |---|---|---|---|---|---|
 | A005 | Stunning strike | H001 Man | `spells/human.lua` | armor x 10 | `BlzGetUnitArmor`, `Damage.deal` physical |
 | A01S | Mana Strike | H002 Elf | `spells/elf.lua` | avgATK x (1.75 + 0.25 lvl) | `Stats.attackDamage`, `Damage.deal` physical |
-| A003 | Nature Strike | H002 Elf | `spells/elf.lua` | (STR + AGI + INT) x (0.8 + 0.2 lvl) x (SP + 1), after distance / 800 s | `Damage.deal` elemental |
-| A001 | Magical strike | H00K Elfie | `spells/high_elf.lua` | (INT + 10 lvl) x (SP + 1) | `Damage.deal` elemental |
-| A000 | Weak healing | H00K Elfie | `spells/high_elf.lua` | (INT + 10 lvl) x (HP + 1) | `Heal.apply` |
+| A003 | Nature Strike | H002 Elf | `spells/elf.lua` | cast 1.0 s; (STR + AGI + INT) x (0.8 + 0.2 lvl) x (SP + 1), after distance / 800 s | `Damage.deal` elemental; missile and 0.1 s stun from dummy A3E1 (`AHtb`) |
+| A001 | Magical strike | H00K Elfie | `spells/high_elf.lua` | cast 1.0 s; (INT + 10 lvl) x (SP + 1) | `Damage.deal` elemental; bolt art |
+| A000 | Weak healing | H00K Elfie | `spells/high_elf.lua` | cast 1.0 s; (INT + 10 lvl) x (HP + 1) | `Heal.apply`; healing wave art |
 
 Profession skills: see "Profession skill formulas" below. Abilities with object data only (no script): A006, A02Z, A02U,
 A013, A012, A00V, A017, A01L, A018, A01P, A019, A01A, A015, A00S. Profession skills are added by `Professions.grantSkills`.
@@ -718,28 +718,42 @@ Every damage or heal profession skill is scripted: `amount = (flat + k x stat) x
 (`heroes/skill_scaling.lua`, numbers from the balance proposal `proposal_skills.csv`; the caster and Archer damage rows are the proposal x 1.5 since the 2026-11-30 bench, the Mage's A01M and A01G x 2.2 (only two combat skills), flat rounded to 5 and k to 0.05), handlers by shape in
 `heroes/spells/profession_skills.lua`. Stat = the caster's STR/AGI/INT with bonuses, read at cast (DoT/HoT amounts are
 snapshot at cast). The stock damage/heal field of each ability is 0 (`objedit`), so only the script deals or heals; the stock
-stun, slow, root, missile and buff visuals stay. Tooltips (`aub1`) show the formula, e.g. "deals 35 + 0.75 x INT damage".
+stun, slow, root, missile and buff visuals stay (for the cast-time skills they come from dummy copies, below). Tooltips (`aub1`) show the formula, e.g. "deals 35 + 0.75 x INT damage".
 
 | Skill | Hero | Shape | Kind | Stat | L1 | L3 | L5 | CD | Stock field zeroed |
 |---|---|---|---|---|---|---|---|---|---|
 | A009 Shield Strike | Knight | nuke, stun 0.5/0.75/1/1.25/1.5 s | physical | STR | 50 + 1.15 | 85 + 1.4 | 120 + 1.45 | 10 | Htb1 |
-| A01J Magic of Darkness | Warlock | nuke, stun 1/1/1.25/1.25/1.5 s | elemental | INT | 60 + 1.3 | 105 + 1.5 | 145 + 1.6 | 12 | Htb1 |
+| A01J Magic of Darkness | Warlock | nuke, **cast 2.0 s**; stun 1/1/1.25/1.25/1.5 s from dummy A3E2 | elemental | INT | 60 + 1.3 | 105 + 1.5 | 145 + 1.6 | 12 | ANcl `hex` (dummy A3E2 Htb1 0) |
 | A01K Deception of Death | Warlock | enemy nuke + caster heal of half the base (no spell power, heal power applies) | elemental | INT | 70 + 1.45 | 120 + 1.75 | 175 + 1.8 | 12 | Udc1 |
 | A01I Curse | Warlock | DoT 3 s, 3 ticks; stock slow | elemental | INT | 55 + 1.15 | 100 + 1.35 | 135 + 1.5 | 8 | Nab4 |
-| A00T Lightning Strike | Shaman | nuke | elemental | INT | 55 + 1.15 | 100 + 1.35 | 135 + 1.5 | 7 | (Ocl1 was 0) |
-| A01H Storm Magic | Druid | nuke, stun 1/1/1.5/1.5/1.5 s (owner) | elemental | INT | 45 + 1 | 85 + 1.2 | 120 + 1.35 | 9 | Htb1 |
+| A00T Lightning Strike | Shaman | nuke, **cast 1.5 s**; CLPB lightning + bolt art by script | elemental | INT | 55 + 1.15 | 100 + 1.35 | 135 + 1.5 | 7 | ANcl `possession` |
+| A01H Storm Magic | Druid | nuke, **cast 1.5 s**; stun 1/1/1.5/1.5/1.5 s (owner) from dummy A3E3 | elemental | INT | 45 + 1 | 85 + 1.2 | 120 + 1.35 | 9 | ANcl `sleep` (dummy A3E3 Htb1 0) |
 | A00W Magic of the Forest | Druid | DoT 5 s, 5 ticks | elemental | INT | 85 + 1.8 | 150 + 2.25 | 225 + 2.5 | 15 | Nab4 |
-| A01M Fire Magic | Mage | DoT 3 s, 3 ticks; Shadow Strike base (`AEsh`, order `shadowstrike`, fire missile, B00K fire buff), no slow | elemental | INT | 105 + 2.2 | 190 + 2.65 | 265 + 2.85 | 8 | Esh1..Esh5 |
-| A01G Ice Magic | Mage | nuke; stock slow | elemental | INT | 90 + 2 | 170 + 2.35 | 235 + 2.55 | 8 | Nab4 |
+| A01M Fire Magic | Mage | DoT 3 s, 3 ticks, **cast 2.0 s**; fire missile and B00K fire buff from dummy A3E5 (`AEsh`), no slow | elemental | INT | 105 + 2.2 | 190 + 2.65 | 265 + 2.85 | 8 | ANcl `darkconversion` (dummy A3E5 Esh1..Esh5 0) |
+| A01G Ice Magic | Mage | nuke, **cast 1.5 s**; Lich missile, 10 % slow 1.5 s, B00J from dummy A3E4 (`ANab`) | elemental | INT | 90 + 2 | 170 + 2.35 | 235 + 2.55 | 8 | ANcl `magicleash` (dummy A3E4 Nab4 0) |
 | A01F Spiked Net | Archer | DoT 1.5 s, 3 ticks; stock root | physical | AGI | 70 + 1.75 | 130 + 2.2 | 180 + 2.5 | 12 | Eer1 |
 | A01N Arrow Fan | Archer | AoE per target, nearest 3/4/5/6/7 enemies in the ability's area | physical | AGI | 30 + 0.7 | 55 + 0.9 | 75 + 1 | 7 | Efk1 |
 | A01D Battle Fury | Battle Druid | AoE per target in the ability's area; stock stun 1 s | physical | STR | 35 + 0.7 | 70 + 0.85 | 100 + 0.85 | 15 | Wrs1 |
 | A01C Death Scream | Cursed | AoE per target in the ability's area | elemental | INT | 40 + 0.85 | 75 + 1 | 105 + 1.05 | 10 | Efk1 |
 | A05T Wind Walk | Bard | backstab: first attack started under `BOwk` gets a bonus hit | physical | INT | 60 + 1.45 | 115 + 1.75 | 160 + 1.9 | 8 | Owk3 |
-| A016 Magic of Light | Enchantress | heal (enemy undead targets: nothing) | heal | INT | 45 + 0.95 | 80 + 1.15 | 110 + 1.25 | 5 | (Hhb1 was 0) |
-| A01O Stream of Light | Enchantress | chain heal, total split 1 : 1.2 : 1.44 over the target and the 2 nearest injured allies (ability area) | heal | INT | 85 + 1.95 | 160 + 2.3 | 225 + 2.45 | 10 | Ocl1 |
+| A016 Magic of Light | Enchantress | heal, **cast 1.5 s**, friendly targets only; Holy Light art by script | heal | INT | 45 + 0.95 | 80 + 1.15 | 110 + 1.25 | 5 | ANcl `controlmagic` |
+| A01O Stream of Light | Enchantress | chain heal, **cast 2.0 s**, total split 1 : 1.2 : 1.44 over the target and the 2 nearest injured allies (ability area 250); HWPB / HWSB lightning and art per bounce by script | heal | INT | 85 + 1.95 | 160 + 2.3 | 225 + 2.45 | 10 | ANcl `transmute` |
 | A00R Regeneration | Druid | HoT 7 s, 7 ticks; Inner Fire base (`Ainf`, order `innerfire`, ally or self) | heal | INT | 90 + 1.9 | 155 + 2.3 | 225 + 2.45 | 12 | Inf1, Inf2, Inf4 |
 | A01R Combat Balance | Shaman | HoT 10 s, 10 ticks | heal | INT | 65 + 1.45 | 125 + 1.75 | 180 + 1.95 | 15 | Inf4 |
+
+Cast time (2026-12-03, `design/cast_time.md` step 5; owner: no compensation, numbers, mana and cooldowns unchanged):
+the seven caster rows above carry `castTime` and `label`, and A000 / A001 / A003 register `castTime = 1.0`, so all ten
+are `Cast` skills (bar, hold, refund on interrupt; see "Skill helpers"). Each was rebased in place onto Channel `ANcl`
+(`tools/objops/feat-cast-t1_w3a.json`: same ids, so save v2 order, hotkeys, icons, button positions, levels, targets,
+cooldowns and mana stay; every value the old base gave by default is now written out; `Ncl2` 1 unit target, `Ncl5` 0,
+`acat`/`atat`/`aeat` empty, unique `Ncl6` orders `charm`, `manaburn`, `drunkenhaze`, `possession`, `hex`,
+`controlmagic`, `transmute`, `sleep`, `magicleash`, `darkconversion`; native `acas` 0). What the old base did by itself
+comes back at the finish: gameplay effects and missiles as `DummyCast` of a 0-damage copy of the old ability made
+before the rebase (A3E1 Nature Strike `AHtb`, A3E2 Magic of Darkness `AHtb`, A3E3 Storm Magic `AHtb`, A3E4 Ice Magic
+`ANab`, A3E5 Fire Magic `AEsh`; mana, cooldown, cast time 0, range 2000, unit ability), pure looks as script art and
+lightning (`LOOKS` in `profession_skills.lua`, `high_elf.lua`). Tooltips gained "Cast time |cffffcc00X|r s." before
+the cooldown line (`war3map.wts`). Tests: `tests/cast_t1_test.lua`, `tests/cast_t1_objects_test.py`, autotests
+`cast_t1_*` (`cast_t1_data` pins production times and every old field value).
 
 L2/L4 are in the rows. A01M and A00R were stock Rejuvenation (`Arej`) copies that no order could cast; on 2026-11-29 they were rebased in place with `objedit rebase` (same ids, so save v2 positions, hotkeys, icons, tooltips, cooldowns and mana stay), the `Rej*` fields deleted and the new base's damage, slow, armor and regen fields set to 0 for all 5 levels. AoE targets: alive enemies, not hidden, not structures, not magic immune. A05T: the bonus needs the
 attack to start while the Wind Walk buff is on (`EVENT_PLAYER_UNIT_ATTACKED`) and land within 3 s.

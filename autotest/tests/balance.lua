@@ -8,10 +8,10 @@ do
 		A00R = "H00G", A01R = "H00F",
 	}
 	local ORDER_OF = {
-		A009 = "thunderbolt", A01H = "thunderbolt", A01J = "thunderbolt", A00T = "chainlightning", A01K = "deathcoil",
-		A01I = "acidbomb", A01G = "acidbomb", A00W = "acidbomb", A01M = "shadowstrike", A00R = "innerfire",
-		A01F = "entanglingroots", A01N = "fanofknives", A01C = "fanofknives", A01D = "stomp", A016 = "holybolt",
-		A01O = "healingwave", A01R = "innerfire", A05T = "windwalk",
+		A009 = "thunderbolt", A01H = "sleep", A01J = "hex", A00T = "possession", A01K = "deathcoil",
+		A01I = "acidbomb", A01G = "magicleash", A00W = "acidbomb", A01M = "darkconversion", A00R = "innerfire",
+		A01F = "entanglingroots", A01N = "fanofknives", A01C = "fanofknives", A01D = "stomp", A016 = "controlmagic",
+		A01O = "transmute", A01R = "innerfire", A05T = "windwalk",
 	}
 	local LEVEL = 3
 
@@ -458,13 +458,13 @@ do
 		end
 		local cooldowns = {A009 = 10, A01J = 12, A01K = 12, A01I = 8, A00T = 7, A01H = 9, A00W = 15, A01M = 8, A01G = 8, A01F = 12,
 			A01N = 7, A01D = 15, A01C = 10, A05T = 8, A016 = 5, A01O = 10, A00R = 12, A01R = 15}
-		local zeroed = {A01H = {"Htb1"}, A01J = {"Htb1"}, A01K = {"Udc1"}, A01I = {"Nab4"}, A01M = {"Esh1", "Esh5"}, A01G = {"Nab4"},
+		local zeroed = {A01K = {"Udc1"}, A01I = {"Nab4"},
 			A00W = {"Nab4"}, A009 = {"Htb1"}, A01D = {"Wrs1"}, A01F = {"Eer1"}, A01N = {"Efk1"}, A01C = {"Efk1"}, A05T = {"Owk3"},
-			A016 = {"Hhb1"}, A01O = {"Ocl1"}, A00R = {"Inf1", "Inf4"}, A01R = {"Inf4"}, A00T = {"Ocl1"}}
+			A00R = {"Inf1", "Inf4"}, A01R = {"Inf4"}}
 		for _, row in ipairs(SkillScaling.ROWS) do
 			for level = 1, (cooldowns[row.code] and 5 or 0) do
 				AT_Check(near(at(row.code, "acdn", level), cooldowns[row.code], 0.01), row.code .. " cooldown at " .. level .. ": " .. at(row.code, "acdn", level))
-				for _, field in ipairs(zeroed[row.code]) do
+				for _, field in ipairs(zeroed[row.code] or {}) do
 					AT_Check(near(at(row.code, field, level), 0, 0.01), row.code .. " stock " .. field .. " at " .. level .. ": " .. at(row.code, field, level))
 				end
 			end
@@ -473,7 +473,7 @@ do
 			AT_Equal(at("A00R", "Inf2", level, true), 0, "A00R armor bonus at " .. level)
 		end
 		for level, v in ipairs({1, 1, 1.5, 1.5, 1.5}) do
-			AT_Check(near(at("A01H", "ahdu", level), v, 0.01), "A01H hero stun at " .. level)
+			AT_Check(near(at("A3E3", "ahdu", level), v, 0.01), "A01H hero stun (dummy A3E3) at " .. level)
 		end
 		for level, v in ipairs({1.5, 1.75, 2.0, 2.25, 2.5}) do
 			AT_Check(near(at("A012", "Ocr2", level), v, 0.01) and near(at("A012", "Ocr3", level), 0, 0.01), "A012 crit at " .. level)

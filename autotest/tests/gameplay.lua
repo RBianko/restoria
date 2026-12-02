@@ -188,7 +188,7 @@ do
 		local sp = Stats.get(elf, "spellPower")
 		local expectedNature = stats * (0.80 + 0.20 * natureLevel) * (sp + 1)
 		AT_Wait(1)
-		local nature = castAndCaptureDamage(elf, "A003", "thunderbolt", target)
+		local nature = castAndCaptureDamage(elf, "A003", "drunkenhaze", target)
 		AT_Log("INFO nature strike lvl=" .. natureLevel .. " damage=" .. nature .. " expected=" .. expectedNature)
 		AT_Check(near(nature, expectedNature), "nature strike " .. nature .. " ~= " .. expectedNature)
 		RemoveUnit(target)

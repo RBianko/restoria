@@ -384,7 +384,7 @@ do
 		end
 
 		for level, stun in ipairs({1, 1, 1.5, 1.5, 1.5}) do
-			AT_Check(near(real("A01H", "ahdu", level), stun), "A01H hero stun " .. real("A01H", "ahdu", level) .. " at " .. level)
+			AT_Check(near(real("A3E3", "ahdu", level), stun), "A01H hero stun (dummy A3E3) " .. real("A3E3", "ahdu", level) .. " at " .. level)
 		end
 
 		RemoveUnit(probe)
@@ -399,7 +399,7 @@ do
 			SetUnitPosition(hero, remoteSpot())
 			local ally = dummy(P, "hfoo", 200)
 			local before = #heals
-			AT_Check(cast(hero, FourCC("A016"), "holybolt", ally), "holybolt on an ally rejected")
+			AT_Check(cast(hero, FourCC("A016"), "controlmagic", ally), "A016 on an ally rejected")
 			AT_Check(AT_WaitUntil(function() return #heals > before end, 6), "no heal on the ally")
 			local expected = SkillScaling.amount(hero, SkillScaling.row("A016"), 1)
 			AT_Check(heals[before + 1].target == ally and math.abs(heals[before + 1].amount - expected) < 0.01, "A016 level 1 heal " .. heals[before + 1].amount .. " ~= " .. expected)
@@ -407,7 +407,7 @@ do
 			local undead = dummy(AGGRO, "ugho", 200)
 			local lifeBefore = GetWidgetLife(undead)
 			before = #heals
-			local ordered = cast(hero, FourCC("A016"), "holybolt", undead)
+			local ordered = cast(hero, FourCC("A016"), "controlmagic", undead)
 			AT_Wait(2)
 			AT_Log("INFO A016 on an enemy undead: order accepted = " .. tostring(ordered) .. ", life " .. lifeBefore .. " -> " .. GetWidgetLife(undead))
 			AT_Equal(#heals, before, "enemy healed")
