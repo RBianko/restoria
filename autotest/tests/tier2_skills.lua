@@ -327,8 +327,10 @@ do
 				AT_Equal(#hits(since, hero, far), 0, "enemy at 450 hit")
 				AT_Check(near(BlzGetUnitArmor(enemy), armor + row.armor[level], 0.01), "armor " .. BlzGetUnitArmor(enemy) .. ", expected " .. (armor + row.armor[level]))
 				SetUnitInvulnerable(enemy, true)
+				SetUnitInvulnerable(far, true)
 				AT_Wait(6.2)
 				AT_Check(near(BlzGetUnitArmor(enemy), armor, 0.01), "armor back after 6 s: " .. BlzGetUnitArmor(enemy))
+				AT_Equal(Rider.stacks(hero), 0, "Momentum stacks left before the second Trample's attacks")
 				local before = #events
 				attackUntil(hero, enemy, before, 3)
 				local stacks = Rider.stacks(hero)
