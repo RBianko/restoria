@@ -15585,31 +15585,31 @@ Deals |cffffcc00135 + 1.5 x INT|r damage to the enemy over |cffffcc003 sec.|r an
 STRING 6454
 // Abilities: A01H (The magic of the storm), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning from the Sky stuns the enemy for |cffffcc001 sec.|r and deals |cffffcc0045 + 1 x INT|r damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning from the Sky stuns the enemy for |cffffcc001 sec.|r and deals |cffffcc0045 + 1 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6455
 // Abilities: A01H (The magic of the storm), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning from the Sky stuns the enemy for |cffffcc001 sec.|r and deals |cffffcc0070 + 1.15 x INT|r damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning from the Sky stuns the enemy for |cffffcc001 sec.|r and deals |cffffcc0070 + 1.15 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6456
 // Abilities: A01H (The magic of the storm), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r and deals |cffffcc0085 + 1.2 x INT|r damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r and deals |cffffcc0085 + 1.2 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6457
 // Abilities: A01H (The magic of the storm), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r and deals |cffffcc00105 + 1.3 x INT|r damage.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r and deals |cffffcc00105 + 1.3 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6458
 // Abilities: A01H (The magic of the storm), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r and deals |cffffcc00120 + 1.35 x INT|r damage.|n|cFF77BBFFCooldown|r: 9 sec.
+Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r and deals |cffffcc00120 + 1.35 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 9 sec.
 }
 
 STRING 6459

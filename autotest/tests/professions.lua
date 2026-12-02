@@ -384,7 +384,7 @@ do
 		end
 
 		for level, stun in ipairs({1, 1, 1.5, 1.5, 1.5}) do
-			AT_Check(near(real("A01H", "ahdu", level), stun), "A01H hero stun " .. real("A01H", "ahdu", level) .. " at " .. level)
+			AT_Check(near(real("A3E3", "ahdu", level), stun), "A01H hero stun (dummy A3E3) " .. real("A3E3", "ahdu", level) .. " at " .. level)
 		end
 
 		RemoveUnit(probe)

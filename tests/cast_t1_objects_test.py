@@ -15,6 +15,7 @@ SKILLS = {
     "A01J": ("hex", ("A3E2", "AHtb")),
     "A016": ("controlmagic", None),
     "A01O": ("transmute", None),
+    "A01H": ("sleep", ("A3E3", "AHtb")),
 }
 UI_FIELDS = ("anam", "aart", "abpx", "abpy", "ahky")
 

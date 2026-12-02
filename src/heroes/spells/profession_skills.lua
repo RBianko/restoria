@@ -7,6 +7,7 @@ do
 	local LOOKS = {
 		A00T = {lightning = "CLPB", art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
 		A01J = {dummy = "A3E2", order = "thunderbolt"},
+		A01H = {dummy = "A3E3", order = "thunderbolt"},
 		A016 = {art = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"},
 		A01O = {lightning = "HWPB", bounce = "HWSB", art = "Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl"},
 	}
