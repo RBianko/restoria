@@ -3,9 +3,11 @@ do
 	local P, AGGRO, events, heals = T.P, T.AGGRO, T.events, T.heals
 	local dummy, learn, ready, hits, sum, near = T.dummy, T.learn, T.ready, T.hits, T.sum, T.near
 
-	local effectAt = {}
-	Events.onUnit(EVENT_PLAYER_UNIT_SPELL_EFFECT, function()
-		effectAt[GetSpellAbilityId()] = Clock.now()
+	local finishAt = {}
+	Cast.on(function(event, state)
+		if event == "finish" then
+			finishAt[state.id] = Clock.now()
+		end
 	end)
 
 	local function withUlt(code, ult, level, fn)
@@ -83,7 +85,7 @@ do
 				local expected = SkillScaling.amount(hero, row, level)
 				local since = #events
 				castNow(hero, "A2O4", "roar")
-				AT_Check(AT_WaitUntil(function() return #hits(since, hero, inside) >= 1 end, 2.5), "no plague tick")
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, inside) >= 1 end, row.castTime + 2.5), "no plague tick")
 				AT_Check(SkillMarks.get(inside, "plague", hero) ~= nil and SkillMarks.get(outside, "plague") == nil, "plague on the enemy within 500 only")
 				local first = hits(since, hero, inside)[1]
 				AT_Check(near(first.amount, expected / 10, 0.2), "tick " .. first.amount .. ", formula / 10 " .. expected / 10)
@@ -108,7 +110,7 @@ do
 			local survivor = dummy(AGGRO, -300)
 			local since = #heals
 			castNow(hero, "A2O4", "roar")
-			AT_Check(AT_WaitUntil(function() return not UnitAlive(victim) end, 3), "the plague did not kill the weak enemy")
+			AT_Check(AT_WaitUntil(function() return not UnitAlive(victim) end, SkillScaling.row("A2O4").castTime + 3), "the plague did not kill the weak enemy")
 			AT_Wait(0.1)
 			local list = {}
 			for i = since + 1, #heals do
@@ -183,7 +185,7 @@ do
 				local expected = SkillScaling.amount(hero, row, level)
 				local since = #events
 				castPoint(hero, "A2E5", "blizzard", px, py)
-				AT_Check(AT_WaitUntil(function() return #hits(since, hero, a) + #hits(since, hero, b) >= 1 end, 2), "no zap")
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, a) + #hits(since, hero, b) >= 1 end, row.castTime + 2), "no zap")
 				local zap = hits(since, hero, a)[1] or hits(since, hero, b)[1]
 				AT_Check(near(zap.amount, expected, 0.5), "zap " .. zap.amount .. ", formula " .. expected)
 				AT_Equal(zap.kind, Damage.ELEMENTAL, "elemental")
@@ -270,18 +272,18 @@ do
 				local px, py = GetUnitX(a), GetUnitY(a)
 				local expected = SkillScaling.amount(hero, row, level)
 				local since = #events
-				effectAt[id] = nil
+				finishAt[id] = nil
 				castPoint(hero, "A2S5", "blizzard", px, py)
-				AT_Check(AT_WaitUntil(function() return effectAt[id] ~= nil end, 2), "no Meteor cast")
+				AT_Check(AT_WaitUntil(function() return finishAt[id] ~= nil end, row.castTime + 2, 0.02), "no Meteor cast")
 				AT_Equal(Sorcerer.attunement(hero), Sorcerer.FIRE, "attuned to Fire")
 				AT_Wait(0.75)
 				AT_Equal(#hits(since, hero, a), 0, "hit before the meteor landed")
 				SetUnitPosition(leaver, px, py + 700)
 				AT_Check(AT_WaitUntil(function() return #hits(since, hero, a) >= 1 end, 2, 0.02), "Meteor did not land")
-				local delay = Clock.now() - effectAt[id]
+				local delay = Clock.now() - finishAt[id]
 				local got = hits(since, hero, a)
 				AT_Log("INFO A2S5 level " .. level .. ": landed after " .. string.format("%.2f", delay) .. " s, " .. string.format("%.1f", got[1].amount) .. ", formula " .. string.format("%.1f", expected))
-				AT_Check(delay > 1.35 and delay < 1.75, "lands 1.5 s after the cast")
+				AT_Check(delay > 1.35 and delay < 1.75, "lands 1.5 s after the cast finishes")
 				AT_Check(near(got[1].amount, expected, 0.5), "Meteor " .. got[1].amount .. ", formula " .. expected)
 				AT_Equal(#hits(since, hero, leaver), 0, "an enemy that walked out was hit")
 				AT_Equal(#hits(since, hero, out), 0, "enemy at 400 hit")

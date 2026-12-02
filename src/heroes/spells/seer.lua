@@ -257,8 +257,8 @@ do
 		})
 	end
 
-	Spells.register("A2E1", chainLightning)
-	Spells.register("A2E5", maelstrom)
+	Spells.register("A2E1", chainLightning, {castTime = SkillScaling.row("A2E1").castTime})
+	Spells.register("A2E5", maelstrom, {castTime = SkillScaling.row("A2E5").castTime})
 	Spells.register("A2E2", earthsplitter)
 	Spells.register("A2E3", stormShield)
 	Spells.register("A2E4", stormTotem)

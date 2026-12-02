@@ -171,6 +171,17 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - `CastBar.overhead(unit, label, seconds)` for boss windups (design 3.1) not built.
   - Not multiplayer-tested (single-player autotests only); the local blocks only set frame visibility, value, text,
     texture and text-tag visibility.
+- Tier-2 cast times (2026-12-03, branch `feat/cast-t2`, plan steps 3-4 of `design/cast_time.md`, section 5.2: A2E1,
+  A2S1, A2K3 1.5 s; ults A2S5, A2E5, A2O4, A2K2 2.0 s; A2S1 and A2K3 rebased to `ANcl`; the 37 selected autotests,
+  `cast_t2_*` and the changed `balance_skill_*` / `tier2_*`, pass in game on macOS, no Lua errors). Open:
+  - Not seen on screen: Flamestrike's script art (`FlameStrikeTarget` marker during the 0.8 s, `FlameStrike1` pillar,
+    `FlameStrikeEmbers` for 3 s) against the old stock look; its stock buff icon `BHfs` and stock sound are gone. The
+    hero's animation during the 1.5-2 s hold (`aani` `spell` plays once, then the hero stands) on Sorcerer, Seer,
+    Keeper and Overlord models. The area cursor of Flamestrike (Ncl3 3 with `aare` 225).
+  - A2S1 range 800 and A2K3 level-5 mana 75 were stock values of the old bases (`AHfs`, `AEer`) that World Editor had
+    pruned; set from memory of the stock data, not read from the game files.
+  - Meteor now takes cast point + 2.0 s + its 1.5 s fall: about 4 s from the order to the impact (owner kept the fall).
+  - No balance compensation for the cast time (owner): these casters lose auto-attack time and can be interrupted.
 
 ## Decisions for the owner
 - Elixirs (2026-12-02): tier 1 `I017` heals 125 when the hero drinks it (stock `AIh1` modified to 125) but 150 when the pet uses it (`PET_POTIONS` in `heroes/pet.lua`), and its tooltip says 150; tiers 2-4 use one number everywhere. Pick one value for tier 1. Tier amounts and prices (300 / 600 / 1000 HP, 120 / 240 / 400 MP; 45-270 gold) are a designer pick, not balanced against hero HP.

@@ -382,7 +382,7 @@ do
 				local burn = SkillScaling.amount(hero, row, level, "second")
 				local since = #events
 				castPoint(hero, "A2S1", "flamestrike", GetUnitX(enemy), GetUnitY(enemy))
-				AT_Check(AT_WaitUntil(function() return Sorcerer.attunement(hero) == Sorcerer.FIRE end, 2), "attunement not Fire")
+				AT_Check(AT_WaitUntil(function() return Sorcerer.attunement(hero) == Sorcerer.FIRE end, row.castTime + 2), "attunement not Fire")
 				AT_Wait(0.4)
 				SetUnitPosition(runner, GetUnitX(runner) + 600, GetUnitY(runner))
 				AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 4 end, 6), "impact + 3 burn ticks: " .. #hits(since, hero, enemy))
@@ -435,7 +435,7 @@ do
 			AT_Wait(1.0)
 			local since = #events
 			castPoint(hero, "A2S1", "flamestrike", GetUnitX(enemy), GetUnitY(enemy))
-			AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "Flamestrike did not hit")
+			AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, SkillScaling.row("A2S1").castTime + 3), "Flamestrike did not hit")
 			local shocked = hits(since, hero, enemy)[1].amount
 			AT_Log("INFO thermal shock: Flamestrike on a chilled enemy " .. string.format("%.1f", shocked) .. ", plain " .. string.format("%.1f", impact))
 			AT_Check(near(shocked, impact * 1.3), "Flamestrike on a slowed enemy x 1.3: " .. shocked)

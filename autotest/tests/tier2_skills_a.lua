@@ -707,7 +707,7 @@ do
 				local amount = SkillScaling.amount(hero, row, level)
 				local since = #events
 				castTarget(hero, "A2E1", "chainlightning", line[1])
-				AT_Check(AT_WaitUntil(function() return #hits(since, hero, line[1]) >= 1 end, 3), "Chain Lightning did not hit")
+				AT_Check(AT_WaitUntil(function() return #hits(since, hero, line[1]) >= 1 end, row.castTime + 3), "Chain Lightning did not hit")
 				AT_Wait(0.3)
 				local shares = Seer.chainShares(Seer.bounces(level))
 				local got = {}
@@ -807,7 +807,7 @@ do
 			local chain = SkillScaling.amount(hero, SkillScaling.row("A2E1"), 1)
 			local before = #events
 			castTarget(hero, "A2E1", "chainlightning", chained)
-			AT_Check(AT_WaitUntil(function() return #hits(before, hero, chained) >= 2 end, 3), "no echo from the totem")
+			AT_Check(AT_WaitUntil(function() return #hits(before, hero, chained) >= 2 end, SkillScaling.row("A2E1").castTime + 3), "no echo from the totem")
 			local both = hits(before, hero, chained)
 			AT_Log("INFO A2E4 echo: " .. #both .. " hits " .. string.format("%.1f + %.1f", both[1].amount, both[2] and both[2].amount or -1) .. ", formula " .. string.format("%.1f", chain))
 			AT_Check(near(both[1].amount, chain) and near(both[2].amount, chain * 0.5), "Chain Lightning and a 50 % echo")

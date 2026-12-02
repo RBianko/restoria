@@ -335,11 +335,12 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   `95 + 0.8 x STR` / `105 + 0.85 x STR` physical, x (1 + 0.1 per Momentum stack, all spent) and lose 4 / 5 armor for 6 s
   (`UnitDeltas.timed`). A2R3 Cleave (`ANca`, object data only): 25 / 30 % within 200. CD 10 / mana 50, 55.
 - **Sorcerer** (`heroes/spells/sorcerer.lua`, `Sorcerer`; attunement per Sorcerer, `Sorcerer.attune` for tests): A2S1
-  Flamestrike (`AHfs`, stock damage 0): after 0.8 s enemies within 225 of the point take `140 + 1.2 x INT` /
+  Flamestrike (`ANcl` point, order `flamestrike`, range 800, area cursor; a `Cast` skill, 1.5 s): 0.8 s after the cast
+  finishes (a `FlameStrikeTarget` mark, then the pillar and 3 s of embers) enemies within 225 of the point take `140 + 1.2 x INT` /
   `155 + 1.25 x INT` and a 3-tick burn of `80 + 0.65 x INT` / `90 + 0.7 x INT` (row `second` set); sets Fire. A2S3 Frost
   Nova (`AUfn`, stock damage 0, stock frost slow 3 s): `130 + 1.05 x INT` / `145 + 1.1 x INT` to the target (x 1.5) and
   enemies within 250; sets Frost. Thermal Shock x 1.3: Flamestrike on a target chilled by Frost Nova (mark
-  `sorcerer_chill`, 3 s), Frost Nova on a burning one (`sorcerer_burn`, 3 s). A2S2 Elemental Burst (`AHtc`, stock damage
+  `sorcerer_chill`, 3 s; a chill that was on when the Flamestrike cast began counts too, `Sorcerer.chilledSince`), Frost Nova on a burning one (`sorcerer_burn`, 3 s). A2S2 Elemental Burst (`AHtc`, stock damage
   and slow 0): enemies within 300 take `200 + 1.65 x INT` / `225 + 1.7 x INT`; Fire adds a 3-tick burn of 30 % of it,
   Frost stuns 1 s (one `DummyCast` of `A2S6`, an `ACtb` copy with 0 damage, per enemy), none x 1.25; the attunement is
   spent. A2S4 Arcane Aura (`AHab`, Hab1 0.75 / 1.0 mana/s absolute, r 900): +3 / 4 % spell power per allied player hero
@@ -417,13 +418,14 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   Guardian was): enemies within 250 of the point get one `DummyCast` of `A2K6` (`ANsi` Silence copy, 1 level, r 250,
   2 s, buff `BNsi`) and a 6-tick DoT of `180 + 1.5 x INT` (L2-5 by the curve: 200 + 1.55 .. 265 + 1.7) elemental in
   total, read at the cast; one swarm per enemy, a new one replaces it. **Ultimate A2K2 Grove Guardian** (same object,
-  now 3 levels, `areq` `R2U0`, button (2, 1) key D; `ANcl` point, order `forceofnature`, CD 90 / 80 / 70, mana 150):
+  now 3 levels, `areq` `R2U0`, button (2, 1) key D; `ANcl` point, order `forceofnature`, CD 90 / 80 / 70, mana 150; a `Cast` skill, 2.0 s):
   treant `n2K1` (`efon` copy) for 30 / 35 / 40 s with `600 / 700 / 800 + 8 x INT` HP and `24 / 26 / 28 + 0.25 x INT`
   base damage (`Zones.summon`; the attack is not in the design, these are the old L3-L5 values at hero 50-60); when it
   lands, injured allies within 400 of the point heal `150 + 1.5 x INT` (row `second`); a `Zones` zone following it heals
   injured allies within 400 by `10 + 0.10` / `12 + 0.12` / `14 + 0.14 x INT` per second; a new cast kills the old
-  treant. A2K3 Thornbind (`AEer`,
-  Eer1 0, root 2 s): `195 + 1.65 x INT` / `220 + 1.7 x INT` elemental; 50 % of what landed (`Damage.deal`'s second
+  treant. A2K3 Thornbind (`ANcl`
+  unit, order `entanglingroots`, range 600; a `Cast` skill, 1.5 s; the 2 s root is a `DummyCast` of `A3D1`, an `AEer`
+  copy with Eer1 0 and buff `BEer`): `195 + 1.65 x INT` / `220 + 1.7 x INT` elemental; 50 % of what landed (`Damage.deal`'s second
   result) heals the allied player hero with the lowest HP share within 700 of the Keeper (`Targets.mostInjuredHero`).
   A2K4 Barkskin (`ANcl` ally target, order `antimagicshell`, range 600; an `Ainf` copy would share Lifebloom's
   `innerfire` order): 10 s, 15 / 18 % less damage taken, Lifebloom ticks and blooms on it x 1.25. CD 4 / 12 / 10 / 18,
@@ -529,7 +531,7 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   after Difficulty; never below 1 HP, what a member cannot take stays on the target; a hero is in one link at a time).
   CD 25 / 16 / 40, mana 75 / 70 / 100.
 - **The Seer** (`heroes/spells/seer.lua`, `Seer`; Static = `SkillMarks` `seer_static` owned by the Seer, at most 3, 8 s):
-  A2E1 Chain Lightning (`ANcl` unit target, order `chainlightning`, range 700): `220 + 1.85 x INT` / `245 + 1.9 x INT`
+  A2E1 Chain Lightning (`ANcl` unit target, order `chainlightning`, range 700; a `Cast` skill, 1.5 s): `220 + 1.85 x INT` / `245 + 1.9 x INT`
   elemental, then 2 / 3 bounces (L3-5: 3, 4, 4) to the nearest enemy not hit yet within 500, each 25 % weaker; every hit
   adds 1 Static. A2E2 Earthsplitter (`AUim` Impale, order `impale`, Uim3 damage 0, Uim1 800, stun 0.75 s from the stock
   wave): enemies within 125 of the 800 line from the Seer toward the target point take `170 + 1.4 x INT` /
@@ -539,7 +541,7 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   2 s; a recast on the same ally replaces it. A2E4 Storm Totem (`ANcl` point, order `stasistrap`, range 700): ward
   `n2E1` (stock Stasis Ward `otot` model, `Avul,Aloc` only) for 15 s, every 1.5 s zaps the nearest enemy within 600 for
   `20 + 0.15 x INT` / `22 + 0.17 x INT`; while it stands within 800 of the Seer, each Chain Lightning also starts a 50 %
-  copy from the totem at the same target (it adds Static too); one totem per Seer, a new one replaces the old.
+  copy from the totem when its cast finishes at the same target (it adds Static too); one totem per Seer, a new one replaces the old.
   CD 8 / 12 / 15 / 30, mana 50, 55 / 75, 85 / 60 / 90.
 
 ### Tier-2 ultimates (`heroes/ultimates.lua`, `Ultimates`; design `design/tier2_skills.md` 0.1)
@@ -579,7 +581,7 @@ plus the ult last.
 Objects from `tools/objops/tier2_rev2_ults_<w3a|w3h|w3u>.json`. Every ult: 3 levels, `areq` `R2U0`, button (2, 1) key D,
 numbers L1 / L2 / L3; damage rows are in `SkillScaling.ROWS` with levels 4-5 repeating level 3 (row shape only).
 Autotests `balance_skill_<code>_*` in `autotest/tests/tier2_rev2_ults.lua` plus `tier2_overlord_plague_death_heals`.
-- **Overlord A2O4 Plague Nova** (`ANcl` no target, order `roar`, aare 500, CD 90 / 80 / 70, mana 200): enemies within 500
+- **Overlord A2O4 Plague Nova** (`ANcl` no target, order `roar`, aare 500, CD 90 / 80 / 70, mana 200; a `Cast` skill, 2.0 s): enemies within 500
   get mark `plague` (10.5 s) and 10 ticks of 1 s of `(400 + 3 x INT) / 10` / `460 + 3.1` / `520 + 3.2` elemental (one timer
   per cast, amount read at the cast). A unit dying with the mark heals the mark's Overlord `Heal.apply` of 5 % of his max
   HP (death handler of `overlord.lua`, the mark is removed so a death pays once).
@@ -587,7 +589,7 @@ Autotests `balance_skill_<code>_*` in `autotest/tests/tier2_rev2_ults.lua` plus 
   Warcrafter too) gets a `DummyCast` of `A2W7` (`ACbl` creep Bloodlust copy, Blo1 attack speed 0.25 / 0.30 / 0.35, Blo2
   move speed 0.15 / 0.18 / 0.21, Blo3 0, 12 s, buff `B8W1`) and mark `war_drums` (12 s): its damage, attacks and spells,
   is x 1.10 / 1.12 / 1.14 (`Damage.onBefore`, registered at load).
-- **The Seer A2E5 Maelstrom** (`ANcl` point, order `blizzard`, range 800, aare 400, CD 90, mana 175): a `Zones` zone (tag
+- **The Seer A2E5 Maelstrom** (`ANcl` point, order `blizzard`, range 800, aare 400, CD 90, mana 175; a `Cast` skill, 2.0 s): a `Zones` zone (tag
   `maelstrom`, 6 s, ticks every 0.5 s) with ward `n8E1` (copy of the Thunder Cloud ward, `Avul,Aloc,A2E6`); `A2E6` is an
   `Aasl` copy, 1 level, Slo1 -0.30 move, Slo2 0, r 400, buff `B8E1`. Each tick zaps one random enemy inside (`GetRandomInt`)
   for `45 + 0.4 x INT` / `50 + 0.45` / `55 + 0.5` elemental (read at the cast) and adds 1 Static; 12 zaps in all. The end
@@ -596,8 +598,8 @@ Autotests `balance_skill_<code>_*` in `autotest/tests/tier2_rev2_ults.lua` plus 
   Bladestorm `AOww`, which makes the hero magic immune, `libs.md`): a Cyclone target effect on the Rider and a 0.5 s timer:
   `ahdu x 2` pulses of `50 + 0.45 x STR` / `56 + 0.5` / `62 + 0.55` physical on every enemy within 300; he moves and attacks
   freely meanwhile; stops early on his death.
-- **Sorcerer A2S5 Meteor** (`ANcl` point, order `blizzard`, range 900, aare 350, CD 90 / 80 / 70, mana 200): sets Fire at
-  the cast; a ring of red effects (`BossFx.STYLES.red`, `BossGeo.ringPoints`) and the Infernal birth model mark the spot
+- **Sorcerer A2S5 Meteor** (`ANcl` point, order `blizzard`, range 900, aare 350, CD 90 / 80 / 70, mana 200; a `Cast`
+  skill, 2.0 s): sets Fire when the cast finishes; a ring of red effects (`BossFx.STYLES.red`, `BossGeo.ringPoints`) and the Infernal birth model mark the spot
   for 1.5 s; then enemies inside take `450 + 3.6 x INT` / `510 + 3.7` / `570 + 3.8` elemental and a 1.5 s stun (`DummyCast`
   of `A2S7`, `ACtb` copy of `A2S6` with 1.5 s), and a `Zones` zone (tag `meteor_fire`, 4 s, 1 s ticks) burns enemies inside
   for 25 % of the impact over the 4 ticks. Only who stands in the circle when it lands is hit.

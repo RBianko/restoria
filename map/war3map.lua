@@ -14698,7 +14698,7 @@ do
 		{code = "A2R1", tier = 2, kind = "damage", shape = "momentum", stat = "STR", damage = "physical", flat = 40, k = {0.40, 0.45, 0.50, 0.55, 0.60}},
 		{code = "A2R2", tier = 2, kind = "damage", shape = "trample", stat = "STR", damage = "physical", flat = 95, k = 0.80,
 			armor = {-4, -5, -6, -7, -8}, shred = 6, perStack = 0.10},
-		{code = "A2S1", tier = 2, kind = "damage", shape = "flamestrike", stat = "INT", flat = 140, k = 1.20,
+		{code = "A2S1", tier = 2, kind = "damage", shape = "flamestrike", stat = "INT", flat = 140, k = 1.20, castTime = 1.5,
 			second = {kind = "damage", stat = "INT", flat = 80, k = 0.65}},
 		{code = "A2S2", tier = 2, kind = "damage", shape = "burst", stat = "INT", flat = 200, k = 1.65},
 		{code = "A2S3", tier = 2, kind = "damage", shape = "nova", stat = "INT", flat = 130, k = 1.05},
@@ -14720,7 +14720,7 @@ do
 		{code = "A2O2", tier = 2, kind = "damage", shape = "hex", stat = "INT", flat = 275, k = 2.30, duration = 12, ticks = 12},
 		{code = "A2O3", tier = 2, kind = "damage", shape = "radiance", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
 		{code = "A2W2", tier = 2, kind = "damage", shape = "cloud", stat = "INT", flat = {20, 25, 30, 35, 40}, k = {0.20, 0.25, 0.30, 0.35, 0.40}},
-		{code = "A2E1", tier = 2, kind = "damage", shape = "chainlightning", stat = "INT", flat = 220, k = 1.85},
+		{code = "A2E1", tier = 2, kind = "damage", shape = "chainlightning", stat = "INT", flat = 220, k = 1.85, castTime = 1.5},
 		{code = "A2E2", tier = 2, kind = "damage", shape = "earthsplitter", stat = "INT", flat = 170, k = 1.40},
 		{code = "A2E3", tier = 2, kind = "damage", shape = "stormshield", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
 		{code = "A2E4", tier = 2, kind = "damage", shape = "stormtotem", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.15, 0.17, 0.19, 0.21, 0.23}},
@@ -14728,10 +14728,10 @@ do
 		{code = "A2U2", tier = 2, kind = "damage", shape = "maul", stat = "S", damage = "physical", flat = 130, k = 1.05},
 		{code = "A2K1", tier = 2, kind = "heal", shape = "lifebloom", stat = "INT", flat = 105, k = 0.85,
 			second = {kind = "heal", stat = "INT", flat = 50, k = {0.40, 0.45, 0.50, 0.55, 0.60}}},
-		{code = "A2K2", tier = 2, levels = 3, kind = "heal", shape = "grove", stat = "INT", flat = {10, 12, 14}, k = {0.10, 0.12, 0.14},
+		{code = "A2K2", tier = 2, levels = 3, kind = "heal", shape = "grove", stat = "INT", flat = {10, 12, 14}, k = {0.10, 0.12, 0.14}, castTime = 2.0,
 			second = {kind = "heal", stat = "INT", flat = {150, 150, 150}, k = {1.50, 1.50, 1.50}}},
 		{code = "A2K5", tier = 2, kind = "damage", shape = "swarm", stat = "INT", flat = 180, k = 1.50, duration = 6, ticks = 6},
-		{code = "A2K3", tier = 2, kind = "damage", shape = "thornbind", stat = "INT", flat = 195, k = 1.65},
+		{code = "A2K3", tier = 2, kind = "damage", shape = "thornbind", stat = "INT", flat = 195, k = 1.65, castTime = 1.5},
 		{code = "A2H1", tier = 2, kind = "damage", shape = "ambush", stat = "AGI", damage = "physical", flat = 170, k = 1.00,
 			terms = {{stat = "ATK", k = 0.50}}},
 		{code = "A2N1", tier = 2, kind = "damage", shape = "piercing", stat = "AGI", damage = "physical", flat = 250, k = 2.05},
@@ -14740,10 +14740,10 @@ do
 		{code = "A2M1", tier = 2, kind = "damage", shape = "brand", stat = "INT", flat = 50, k = {0.45, 0.50, 0.55, 0.60, 0.65}},
 		{code = "A2M2", tier = 2, kind = "damage", shape = "spirit_drain", stat = "INT", flat = 275, k = 2.30},
 		-- Ultimates have 3 levels; levels 4-5 repeat level 3 only to keep the row shape.
-		{code = "A2O4", tier = 2, kind = "damage", shape = "plague", stat = "INT", flat = {400, 460, 520, 520, 520}, k = {3.0, 3.1, 3.2, 3.2, 3.2}},
-		{code = "A2E5", tier = 2, kind = "damage", shape = "maelstrom", stat = "INT", flat = {45, 50, 55, 55, 55}, k = {0.40, 0.45, 0.50, 0.50, 0.50}},
+		{code = "A2O4", tier = 2, kind = "damage", shape = "plague", stat = "INT", flat = {400, 460, 520, 520, 520}, k = {3.0, 3.1, 3.2, 3.2, 3.2}, castTime = 2.0},
+		{code = "A2E5", tier = 2, kind = "damage", shape = "maelstrom", stat = "INT", flat = {45, 50, 55, 55, 55}, k = {0.40, 0.45, 0.50, 0.50, 0.50}, castTime = 2.0},
 		{code = "A2R4", tier = 2, kind = "damage", shape = "whirlwind", stat = "STR", damage = "physical", flat = {50, 56, 62, 62, 62}, k = {0.45, 0.50, 0.55, 0.55, 0.55}},
-		{code = "A2S5", tier = 2, kind = "damage", shape = "meteor", stat = "INT", flat = {450, 510, 570, 570, 570}, k = {3.6, 3.7, 3.8, 3.8, 3.8}},
+		{code = "A2S5", tier = 2, kind = "damage", shape = "meteor", stat = "INT", flat = {450, 510, 570, 570, 570}, k = {3.6, 3.7, 3.8, 3.8, 3.8}, castTime = 2.0},
 		{code = "A2N5", tier = 2, kind = "damage", shape = "deadeye", stat = "AGI", flat = {500, 575, 650, 650, 650}, k = {4.0, 4.1, 4.2, 4.2, 4.2}},
 	}
 
@@ -15421,12 +15421,17 @@ Sorcerer = {
 do
 	local ARCANE_AURA = FourCC("A2S4")
 	local BURST_STUN = "A2S6"
+	local FLAMESTRIKE = FourCC("A2S1")
 	local FLAME_EFFECT = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl"
+	local FLAME_TARGET = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeTarget.mdl"
+	local FLAME_EMBERS = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeEmbers.mdl"
 	local METEOR_STUN = "A2S7"
 	local METEOR_EFFECT = "Units\\Demon\\Infernal\\InfernalBirth.mdl"
 	local GROUND_FIRE = "Environment\\LargeBuildingFire\\LargeBuildingFire1.mdl"
 	local AURA_POWER ={0.03, 0.04, 0.05, 0.06, 0.07}
 	local attunement = {}
+	local chillEnds = {}
+	local flameStarts = {}
 
 	-- Thermal Shock: fire on a chilled enemy or frost on a burning one.
 	function Sorcerer.shock(element, burning, chilled)
@@ -15434,6 +15439,11 @@ do
 			return Sorcerer.THERMAL_SHOCK
 		end
 		return 1.00
+	end
+
+	-- Flamestrike lands well after its cast began, so a chill that was on at the start still counts.
+	function Sorcerer.chilledSince(chillEnd, since)
+		return chillEnd ~= nil and chillEnd >= since
 	end
 
 	-- Returns the damage multiplier and the burn share of one Elemental Burst for the attunement it spends.
@@ -15466,6 +15476,11 @@ do
 		return SkillMarks.get(u, "sorcerer_chill") ~= nil
 	end
 
+	local function chill(u)
+		SkillMarks.add(u, "sorcerer_chill", {duration = Sorcerer.CHILL_TIME})
+		chillEnds[u] = Clock.now() + Sorcerer.CHILL_TIME
+	end
+
 	local function burn(caster, target, total)
 		SkillMarks.add(target, "sorcerer_burn", {duration = Sorcerer.BURN_TIME})
 		local perTick = total / Sorcerer.BURN_TICKS
@@ -15490,20 +15505,31 @@ do
 	local function flamestrike(caster, _, level, x, y)
 		local row = SkillScaling.row("A2S1")
 		attunement[caster] = Sorcerer.FIRE
+		local since = flameStarts[caster] or Clock.now()
+		flameStarts[caster] = nil
 		local radius = areaOf(caster, row.id, level)
+		local mark = AddSpecialEffect(FLAME_TARGET, x, y)
 		local t = CreateTimer()
 		TimerStart(t, Sorcerer.FLAME_DELAY, false, function()
 			DestroyTimer(t)
+			DestroyEffect(mark)
 			if GetUnitTypeId(caster) == 0 then
 				return
 			end
 			DestroyEffect(AddSpecialEffect(FLAME_EFFECT, x, y))
+			local embers = AddSpecialEffect(FLAME_EMBERS, x, y)
+			local fade = CreateTimer()
+			TimerStart(fade, Sorcerer.BURN_TIME, false, function()
+				DestroyTimer(fade)
+				DestroyEffect(embers)
+			end)
 			local impact = SkillScaling.amount(caster, row, level)
 			local burnTotal = SkillScaling.amount(caster, row, level, "second")
 			local list = Targets.near(x, y, radius, Targets.enemiesOf(caster))
 			for i = 1, #list do
 				local u = list[i].unit
-				Damage.deal(caster, u, impact * Sorcerer.shock(Sorcerer.FIRE, false, chilled(u)), Damage.ELEMENTAL)
+				local cold = chilled(u) or Sorcerer.chilledSince(chillEnds[u], since)
+				Damage.deal(caster, u, impact * Sorcerer.shock(Sorcerer.FIRE, false, cold), Damage.ELEMENTAL)
 				if UnitAlive(u) then
 					burn(caster, u, burnTotal)
 				end
@@ -15525,11 +15551,11 @@ do
 			local main = u == target and Sorcerer.NOVA_MAIN or 1.00
 			hitMain = hitMain or u == target
 			Damage.deal(caster, u, amount * main * Sorcerer.shock(Sorcerer.FROST, burning(u), false), Damage.ELEMENTAL)
-			SkillMarks.add(u, "sorcerer_chill", {duration = Sorcerer.CHILL_TIME})
+			chill(u)
 		end
 		if not hitMain and UnitAlive(target) then
 			Damage.deal(caster, target, amount * Sorcerer.NOVA_MAIN * Sorcerer.shock(Sorcerer.FROST, burning(target), false), Damage.ELEMENTAL)
-			SkillMarks.add(target, "sorcerer_chill", {duration = Sorcerer.CHILL_TIME})
+			chill(target)
 		end
 	end
 
@@ -15628,8 +15654,20 @@ do
 		end)
 	end
 
-	Spells.register("A2S1", flamestrike)
-	Spells.register("A2S5", meteor)
+	local function onFlameCast(event, state)
+		if state.id ~= FLAMESTRIKE then
+			return
+		end
+		if event == "start" then
+			flameStarts[state.caster] = state.started
+		elseif event == "interrupt" then
+			flameStarts[state.caster] = nil
+		end
+	end
+
+	Spells.register("A2S1", flamestrike, {castTime = SkillScaling.row("A2S1").castTime})
+	Cast.on(onFlameCast)
+	Spells.register("A2S5", meteor, {castTime = SkillScaling.row("A2S5").castTime})
 	Spells.register("A2S2", elementalBurst)
 	Spells.register("A2S3", frostNova)
 
@@ -15641,7 +15679,10 @@ do
 			end
 		end)
 		OnUnitDeindex(function()
-			attunement[GetIndexedUnit()] = nil
+			local u = GetIndexedUnit()
+			attunement[u] = nil
+			chillEnds[u] = nil
+			flameStarts[u] = nil
 		end)
 		TimerStart(CreateTimer(), 1.00, true, function()
 			for i = 1, 7 do
@@ -16709,7 +16750,7 @@ do
 
 	Spells.register("A2O1", soulSiphon)
 	Spells.register("A2O2", hexOfDecay)
-	Spells.register("A2O4", plagueNova)
+	Spells.register("A2O4", plagueNova, {castTime = SkillScaling.row("A2O4").castTime})
 	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
 
 	function Overlord.init()
@@ -17219,8 +17260,8 @@ do
 		})
 	end
 
-	Spells.register("A2E1", chainLightning)
-	Spells.register("A2E5", maelstrom)
+	Spells.register("A2E1", chainLightning, {castTime = SkillScaling.row("A2E1").castTime})
+	Spells.register("A2E5", maelstrom, {castTime = SkillScaling.row("A2E5").castTime})
 	Spells.register("A2E2", earthsplitter)
 	Spells.register("A2E3", stormShield)
 	Spells.register("A2E4", stormTotem)
@@ -17717,6 +17758,7 @@ Keeper = {
 	TREANT_LIFE_INT = 8.00,
 	TREANT_ATTACK_INT = 0.25,
 	SWARM_SILENCE = "A2K6",
+	THORN_ROOT = "A3D1",
 }
 
 do
@@ -17838,7 +17880,9 @@ do
 			return
 		end
 		local amount = SkillScaling.amount(caster, SkillScaling.row("A2K3"), level)
-		DestroyEffect(AddSpecialEffectTarget(THORN_EFFECT, target, "origin"))
+		if not DummyCast.target(caster, Keeper.THORN_ROOT, 1, "entanglingroots", target) then
+			DestroyEffect(AddSpecialEffectTarget(THORN_EFFECT, target, "origin"))
+		end
 		local _, landed = Damage.deal(caster, target, amount, Damage.ELEMENTAL)
 		local ally = Targets.mostInjuredHero(caster, Keeper.THORN_RANGE)
 		if ally ~= nil and landed ~= nil and landed > 0 then
@@ -17963,8 +18007,8 @@ do
 	end
 
 	Spells.register("A2K1", lifebloom)
-	Spells.register("A2K2", grove)
-	Spells.register("A2K3", thornbind)
+	Spells.register("A2K2", grove, {castTime = SkillScaling.row("A2K2").castTime})
+	Spells.register("A2K3", thornbind, {castTime = SkillScaling.row("A2K3").castTime})
 	Spells.register("A2K4", barkskin)
 	Spells.register("A2K5", insectSwarm)
 	Damage.onBefore(onBeforeDamage)
