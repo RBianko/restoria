@@ -66,8 +66,9 @@ quests), `udg_PetHero[]` (hero the pet follows; always set together with `udg_He
 ## Professions (`professions.lua`, block 7)
 
 A profession replaces the hero with a new hero unit. The change triggers when the player's hero comes within
-`MENTOR_RANGE` (300) of the profession's mentor, a preplaced unit (owner decision 2026-11-28; the old trigger rects
-100/102/103/104 are no longer used). Data: the `PROFESSIONS` table, one row per profession.
+`MENTOR_RANGE` (200, owner 2026-12-02; was 300) of the profession's mentor, a preplaced unit (owner decision 2026-11-28; the old trigger rects
+100/102/103/104 are no longer used). `TriggerRegisterUnitInRange` may count the entering unit's collision size on top
+(not measured); `profession_mentor_range_200` checks no swap at 260..340 and a swap at 100. Data: the `PROFESSIONS` table, one row per profession.
 
 Validation, all at load:
 - `Professions.compile` (file load, pure): ids unique, rawcodes well formed, unique target hero, skills not repeated,
@@ -141,12 +142,14 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
    assigns `udg_HeroPlayer` / `udg_PetHero`, moves every item through the `Items` dispatcher keeping its slot (gaps
    stay gaps; the same item objects, so charges and `Items.bind` owners are kept), removes the old hero, calls
    `Items.refresh` (spell/heal power, set tiers), grants skills, orders a shown pet to follow, selects the hero, pans
-   the owner's camera and plays the ReviveHuman effect. Base hero skills are not carried over (profession heroes have
+   the owner's camera and plays the change: a Feral Spirit puff (`feralspirittarget.mdl`) on the spot, a Resurrect light
+   column (`ResurrectTarget.mdl`) on the new hero for 2 s, and the new hero's `spell` animation, then `stand`. Base hero skills are not carried over (profession heroes have
    an empty `uhab`), as before.
 4. `Professions.grantSkills(hero)` adds every granted skill of the row at level 1 (tier 1: every skill; owner decision 2026-11-29: all skills when
    the profession is taken, no unlock levels; skills already held keep their level). The old `R000` requirement on
-   A012/A01R/A00V/A017 was removed from object data with `objedit`; `R000` itself stays (A049 on Elfie and A02D require
-   it; `SkillBooks` keeps it at the hero level).
+   A012/A01R/A00V/A017 was removed from object data with `objedit`; `R000` itself stays (A049 and A02D require
+   it; `SkillBooks` keeps it at the hero level). A049 (an `Ainf` copy named "test", Inner Fire) is no longer on any
+   hero: it sat in Elfie's (H00K) `uabi` and was removed on 2026-12-02 (owner: stray Inner Fire); the object stays.
 - `BASE_SKILLS` (same file, append only, validated by `Professions.compileBaseSkills`): the learnable `uhab` skills of each
   base hero in save order. `Professions.savedSkills(heroTypeId)` returns the list save v2 stores (profession `skills` or
   the base row, empty otherwise) and whether they are learned with skill points (base) or granted (profession).
@@ -173,8 +176,8 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
    exactly once. Several professions may share one mentor if their base heroes or books differ.
 2. Book: an item type for the book (object data), plus a way to get it (shop, drop); add it to `ITEM_TYPES` in
    `systems/save_load/save_load.lua` (append only) so it survives save/load.
-3. Hero type: the profession hero unit (empty `uhab`; skills are granted by code); append it to `HERO_TYPES` in
-   `save_load.lua`.
+3. Hero type: the profession hero unit (empty `uhab`; skills are granted by code; food cost `ufoo` 0, or `ReviveHero`
+   fails and the hero never respawns); append it to `HERO_TYPES` in `save_load.lua`.
 4. Row: append `{id, tier, from = {...}, to, book, mentor, minLevel, skills = {...}}` to
    `PROFESSIONS`. Tier 1 starts from base heroes (`BASE_SKILLS`), tier n from tier n - 1 profession heroes. Skills
    with a scripted effect also need a `Spells.register` handler (`heroes/spells/`).
@@ -272,7 +275,7 @@ Object data rules for tier-2 skills (2026-11-30, owner review; ops `tools/objops
 - Stock Channel `ANcl` puts the Death Pact spiral on the caster, the target and the effect point; every `ANcl` copy sets
   `acat`, `atat` and `aeat` (empty where the script draws the effect; Resurrection, Seal, Rallying Verse, Hawk Companion,
   Grove Guardian and Spirit Link get a stock cast effect).
-- `Ainf` copies (A2K1 Lifebloom, A2P2 Wellspring, A00R Regeneration, the base-hero A049, like the owner's A01R) have
+- `Ainf` copies (A2K1 Lifebloom, A2P2 Wellspring, A00R Regeneration, the unused A049, like the owner's A01R) have
   autocast; empty `aoro`/`aorf` remove it, so
   the button no longer jumps to the stock turn-off slot (2, 2) with the turn-off tooltip.
 - Tooltips (`aub1`) follow the owner's tier-1 style: one or two short sentences, every number highlighted
@@ -613,6 +616,8 @@ destroys the dialog at once and the sleeping action then returns without moving 
 record, and a hero alive when the sleep ends is left alone. `Respawn.pending(hero)` tells whether the village respawn
 is still to come.
 `PetHeroDead` runs on the same death (see pet).
+Every hero type has food cost 0: the players have no food supply, and a tier-2 hero with the stock 5 food never
+revived (fixed 2026-12-02 on 11 tier-2 heroes; tests `profession_heroes_use_no_food`, `tier2_hero_respawns_after_swap`).
 
 ## Pet system (`pet.lua`)
 
@@ -709,7 +714,7 @@ Padshii (Fallen `H000`) was deleted in block 7 (owner decision): its 7 triggers,
 the object data came back byte for byte from `a402957~1` with `objedit copy-object` (H000; A04C, A04J, A04K, A04M,
 A04N, A04O–A04S, A04U; buffs B01D, B01E; `unam`/`upro` already read Fallen in `war3map.wts`) and one level 1 H000 stands
 in the gallery. The Padshii Lua code is not restored and Fallen is no profession row yet (`backlog.md`).
-B01B and B01C stay in any case (A04E on H00M and A049 on Elfie use them); A04L is an unreferenced default spellbook.
+B01B and B01C stay in any case (A04E on H00M and the unused A049 use them); A04L is an unreferenced default spellbook.
 
 ### Attack damage (`core/stats.lua`)
 - `Stats.attackDamage(u)` = `BlzGetUnitBaseDamage` (already includes the primary attribute bonus) +

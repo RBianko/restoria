@@ -18,6 +18,7 @@ tests/fv_items.lua
 tests/deadly_way_items.lua
 tests/heal.lua
 tests/professions.lua
+tests/profession_fixes.lua
 tests/balance.lua
 tests/difficulty.lua
 tests/skill_books.lua

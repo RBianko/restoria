@@ -1,9 +1,10 @@
 Professions = {}
 
 do
-	local REVIVE_EFFECT = "Abilities\\Spells\\Human\\ReviveHuman\\ReviveHuman.mdl"
+	local SWAP_PUFF = "Abilities\\Spells\\Orc\\FeralSpirit\\feralspirittarget.mdl"
+	local SWAP_LIGHT = "Abilities\\Spells\\Human\\Resurrect\\ResurrectTarget.mdl"
 	local ORDER_PATROL = 851990
-	local MENTOR_RANGE = 300
+	local MENTOR_RANGE = 200
 	local PROBE = "h01T"
 
 	-- Append only, and append only inside each skills list: save v2 stores skill levels in this order.
@@ -625,7 +626,15 @@ do
 		if GetLocalPlayer() == owner then
 			PanCameraToTimed(x, y, 0.00)
 		end
-		DestroyEffect(AddSpecialEffectTarget(REVIVE_EFFECT, hero, "overhead"))
+		DestroyEffect(AddSpecialEffect(SWAP_PUFF, x, y))
+		local light = AddSpecialEffectTarget(SWAP_LIGHT, hero, "origin")
+		local t = CreateTimer()
+		TimerStart(t, 2.00, false, function()
+			DestroyTimer(t)
+			DestroyEffect(light)
+		end)
+		SetUnitAnimation(hero, "spell")
+		QueueUnitAnimation(hero, "stand")
 		return hero
 	end
 

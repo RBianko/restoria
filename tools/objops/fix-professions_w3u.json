@@ -1,0 +1,14 @@
+[
+  {"op": "set", "obj": "H00K", "field": "uabi", "level": 0, "type": "string", "value": "AInv"},
+  {"op": "set", "obj": "H00N", "field": "ufoo", "level": 0, "type": "int", "value": 0},
+  {"op": "set", "obj": "H00U", "field": "ufoo", "level": 0, "type": "int", "value": 0},
+  {"op": "set", "obj": "H00V", "field": "ufoo", "level": 0, "type": "int", "value": 0},
+  {"op": "set", "obj": "H003", "field": "ufoo", "level": 0, "type": "int", "value": 0},
+  {"op": "set", "obj": "H2W0", "field": "ufoo", "level": 0, "type": "int", "value": 0},
+  {"op": "set", "obj": "H00S", "field": "ufoo", "level": 0, "type": "int", "value": 0},
+  {"op": "set", "obj": "H00X", "field": "ufoo", "level": 0, "type": "int", "value": 0},
+  {"op": "set", "obj": "H00T", "field": "ufoo", "level": 0, "type": "int", "value": 0},
+  {"op": "set", "obj": "H00Q", "field": "ufoo", "level": 0, "type": "int", "value": 0},
+  {"op": "set", "obj": "H00W", "field": "ufoo", "level": 0, "type": "int", "value": 0},
+  {"op": "set", "obj": "H02L", "field": "ufoo", "level": 0, "type": "int", "value": 0}
+]
