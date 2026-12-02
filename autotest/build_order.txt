@@ -8,6 +8,7 @@ tests/gallery.lua
 tests/core_events.lua
 tests/damage.lua
 tests/engine_facts.lua
+tests/cast_facts.lua
 tests/skill_helpers.lua
 tests/items.lua
 tests/craft.lua
