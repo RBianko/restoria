@@ -88,6 +88,9 @@ Code and numbers as built: `systems/heroes.md` "Tier-2 professions" (Fallen, Sou
   dice lets it be 71. The lower STR and INT would cost 300 HP and 60 mana at level 40 (an INT hero with 125 mana could
   not cast the 150-mana ultimate at 50), so base HP `uhpm` 1 → 301 and base mana `umpm` 0 → 60 keep the level-40 HP (766) and
   mana (185) as before; per level he now gains 7.5 HP and 2 mana instead of 15 and 3.75.
+  Superseded 2026-12-02 (`design/profession_stats.md`, applied): the Wrath is on the tier-2 STR template (STR 21 + 1.5,
+  AGI 14 + 0.9, INT 9 + 0.6, `upra` STR, `uhpm` 1, `umpm` 60 kept) and Primal Balance gives 0.25 attack per point, so the
+  attack at 40 is 41 and HP 1186.
 - Mode is read live (STR >= AGI Bear); Spirit Form keeps the mode of its cast. Shown as buffs `B6U1` / `B6U2` (hidden
   self auras) and a floating text on the change. Bear in Spirit Form: block chance +15 points (25 % → 40 % at level 1,
   the as-built 40 %). Wolf Spirit Form: lifesteal 15..23 % (+2 per level, the row gives L1 only), AS and MS flat.
@@ -511,7 +514,7 @@ attribute in object data.
 - Overlap: Rider is AoE sustained, Herald single-target burst; Exposed vs Damned Doom Brand differ (crit + 10 % vs one
   bonus per hero).
 - As built [decision]: `H00Q` is AGI with the Bard's numbers, AGI and INT swapped (AGI 20 + 0.75 per level, INT 9 +
-  0.5). The Herald crits his own Exposed target even before Lethal Precision is learned (x (1.6 + 0.003 x AGI)); the
+  0.5); since 2026-12-02 the tier-2 AGI template (AGI 21 + 1.5, STR 14 + 0.9, INT 9 + 0.6, `design/profession_stats.md`). The Herald crits his own Exposed target even before Lethal Precision is learned (x (1.6 + 0.003 x AGI)); the
   +10 % is for the other allies' attacks. Rallying Verse's bonus covers attacks and spells; L3-5 +5 % and +1 s per level.
   Crescendo is a hidden second Endurance Aura copy (`A2H5`, own buff) at War Song's level for 4 s.
 
@@ -557,7 +560,8 @@ Bench note: Archer skills cost attack time. The kit is built so skills are insta
   `IssueTargetOrder(hawk, "attack", lastTarget[sniper])` (from `EVENT_PLAYER_UNIT_ATTACKED`); hawk damage scripted in
   `Damage.onBefore` (base damage 0 → set amount); armor shred with tracked `BlzSetUnitArmor` deltas. Not the storage pet
   `U002` (it flees combat by design). Test: hawk hits the Sniper's target; armor −3 after 3 hits, back after 6 s.
-- As built [decision]: `H00W` (an `Hblm` copy, INT primary) is AGI now, AGI 20 + 1.0 and INT 13 + 0.5 per level.
+- As built [decision]: `H00W` (an `Hblm` copy, INT primary) is AGI now, AGI 20 + 1.0 and INT 13 + 0.5 per level
+  (since 2026-12-02 the tier-2 AGI template, `design/profession_stats.md`).
   Piercing Shot is a Carrion Swarm `AUcs` copy (Shockwave fells trees). The Fall Back slow is a creep Slow `ACsw` copy
   cast by `DummyCast` (stock spells cast by the dummy need their upgrades). The hawk's engine hit is zeroed and the
   Sniper deals the scripted hit (kill credit, spell power, Doom Brand counts it as his); its shred stacks share one
