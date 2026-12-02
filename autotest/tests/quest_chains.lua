@@ -70,6 +70,13 @@ do
 		end
 	end
 
+	AT_Test("chain_givers_renamed", function()
+		local spirits, watch = QuestKit.giverUnit("fv_spirits"), QuestKit.giverUnit("fv_watch")
+		AT_Check(spirits ~= nil and watch ~= nil, "Frozen Valley givers not found")
+		AT_Equal(GetUnitName(spirits), "Spirit Warden", "npn5 name")
+		AT_Equal(GetHeroProperName(watch), "Watch Keeper", "Efur proper name")
+	end)
+
 	AT_Test("chain_gates_placed", function()
 		for _, def in ipairs(Chain.GATES) do
 			local d = Chain.gate(def.zone)
