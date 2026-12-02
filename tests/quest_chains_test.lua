@@ -362,4 +362,39 @@ for _, spec in ipairs(FROZEN) do
 	plainLines(q)
 end
 
+local DEADLY = {
+	{id = "dw_road", pass = "balar", trophy = "I584"},
+	{id = "dw_bones", pass = "dw_road"},
+	{id = "dw_choir", pass = "dw_bones"},
+	{id = "dw_sap", pass = "dw_choir"},
+	{id = "dw_grif", pass = "dw_sap"},
+	{id = "dw_skeletons", zone = "the_deadly_way"},
+	{id = "dw_carrion", zone = "the_deadly_way"},
+	{id = "dw_dust", zone = "the_deadly_way"},
+}
+for _, spec in ipairs(DEADLY) do
+	local q = rowOf(spec.id)
+	window(spec.id, 45, 55)
+	check(q.zone == spec.zone, spec.id .. ": zone")
+	if spec.pass then
+		check(q.pass.quest == spec.pass and q.pass.trophy == spec.trophy and q.acceptAbove and not q.repeatable, spec.id .. ": chain pass")
+	else
+		check(q.pass == nil and q.repeatable, spec.id .. ": a repeatable needs no pass")
+	end
+end
+opens = {}
+Chain.open = function(zone) opens[#opens + 1] = zone end
+rowOf("dw_road").onAccept(rowOf("dw_road"))
+Chain.open = realOpen
+check(opens[1] == "the_deadly_way", "The Deadly Way quest opens its zone")
+
+-- The whole boss chain: each step's trophy and boss quest pass the quest that follows it.
+for _, step in ipairs(Chain.STEPS) do
+	if step.next.quest then
+		local q = rowOf(step.next.quest)
+		check(q.pass.trophy == step.trophy, step.next.quest .. " takes the " .. step.id .. " trophy")
+		check((q.pass.quest or q.pass.legacy) == (step.quest.quest or step.quest.legacy), step.next.quest .. " follows the " .. step.id .. " quest")
+	end
+end
+
 print("quest chains: gates, buttons, passes, trophies, windows")

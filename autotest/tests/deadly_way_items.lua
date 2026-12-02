@@ -403,6 +403,30 @@ do
 		end
 	end
 
+	-- Sets quest states (passes) and opens zones for one test, then puts both back.
+	local function withChain(states, zones, fn)
+		local saved, closed = {}, {}
+		for id, state in pairs(states) do
+			saved[id] = QuestKit.get(id).state
+			QuestKit.get(id).state = state
+		end
+		for _, zone in ipairs(zones) do
+			if Chain.open(zone) then
+				closed[#closed + 1] = zone
+			end
+		end
+		local ok, err = pcall(fn)
+		for id, state in pairs(saved) do
+			QuestKit.get(id).state = state
+		end
+		for _, zone in ipairs(closed) do
+			Chain.close(zone)
+		end
+		if not ok then
+			error(err, 0)
+		end
+	end
+
 	local function reset(...)
 		for _, id in ipairs({...}) do
 			local q = QuestKit.get(id)
@@ -432,16 +456,23 @@ do
 	AT_Test("dw_quest_road_visit", function()
 		AT_Check(QuestKit.giverUnit("dw_halvar") ~= nil, "Warden Halvar is not on the map")
 		AT_Check(QuestKit.giverUnit("dw_maelin") ~= nil, "Maelin is not on the map")
-		withQuestHero(function(h)
-			local q = startAt("frozen_valley", h, "dw_road")
-			AT_Equal(QuestKit.giverMark("dw_halvar"), "war3mapImported\\QuestYellow1.mdx", "Halvar shows the visit as ready")
-			turnIn("dw_halvar", h, q, 600, QuestKit.COMPLETED)
+		local wasOpen = Chain.isOpen("the_deadly_way")
+		withChain({askara = QuestKit.COMPLETED, cronk = QuestKit.COMPLETED, balar = QuestKit.COMPLETED}, {}, function()
+			withQuestHero(function(h)
+				local q = startAt("frozen_valley", h, "dw_road")
+				AT_Check(Chain.isOpen("the_deadly_way"), "taking The Deadly Way did not open its gate")
+				AT_Equal(QuestKit.giverMark("dw_halvar"), "war3mapImported\\QuestYellow1.mdx", "Halvar shows the visit as ready")
+				turnIn("dw_halvar", h, q, 600, QuestKit.COMPLETED)
+			end)
 		end)
+		if not wasOpen then
+			Chain.close("the_deadly_way")
+		end
 		reset("dw_road")
 	end)
 
 	AT_Test("dw_quest_bones_reward_item", function()
-		withQuestHero(function(h)
+		withChain({}, {}, function() withQuestHero(function(h)
 			local x, y = GetUnitX(h), GetUnitY(h)
 			local probe = tryUnit(AGGRO, "n5C2", x + 400, y)
 			if probe == nil then
@@ -449,6 +480,7 @@ do
 			end
 			RemoveUnit(probe)
 			reset("dw_road", "dw_bones", "dw_choir", "dw_grif", "dw_skeletons")
+			QuestKit.get("dw_road").state = QuestKit.COMPLETED
 			local q = startAt("dw_halvar", h, "dw_bones")
 			AT_Equal(q.total, 6 + udg_PlayersCount, "bone pile count")
 			for _ = 1, q.total do
@@ -463,12 +495,12 @@ do
 				turnIn("dw_halvar", h, q, 1200, QuestKit.COMPLETED)
 			end)
 			AT_Equal(items, "I502", "a roll of 0 gives the Bonecarver")
-		end)
-		reset("dw_bones")
+		end) end)
+		reset("dw_road", "dw_bones")
 	end)
 
 	AT_Test("dw_quest_sap_collect", function()
-		withQuestHero(function(h)
+		withChain({dw_choir = QuestKit.COMPLETED}, {}, function() withQuestHero(function(h)
 			reset("dw_sap", "dw_carrion", "dw_dust")
 			local q = startAt("dw_maelin", h, "dw_sap")
 			AT_Equal(q.total, 8, "vials needed")
@@ -489,12 +521,12 @@ do
 			QuestKit.random = function() return 101 end
 			turnIn("dw_maelin", h, q, 1500, QuestKit.COMPLETED)
 			AT_Check(held(h, "I544") == nil, "vials not taken")
-		end)
+		end) end)
 		reset("dw_sap")
 	end)
 
 	AT_Test("dw_quest_dust_repeatable", function()
-		withQuestHero(function(h)
+		withChain({}, {"the_deadly_way"}, function() withQuestHero(function(h)
 			reset("dw_sap", "dw_carrion", "dw_dust")
 			QuestKit.get("dw_sap").state = QuestKit.COMPLETED
 			local q = startAt("dw_maelin", h, "dw_dust")
@@ -503,12 +535,12 @@ do
 			turnIn("dw_maelin", h, q, 1000, QuestKit.IDLE)
 			AT_Equal(GetItemCharges(dust), 5, "20 pinches taken, 5 left")
 			RemoveItem(dust)
-		end)
+		end) end)
 		reset("dw_sap", "dw_carrion", "dw_dust")
 	end)
 
 	AT_Test("dw_quest_grif_ends_alpha", function()
-		withQuestHero(function(h)
+		withChain({dw_sap = QuestKit.COMPLETED}, {}, function() withQuestHero(function(h)
 			reset("dw_bones", "dw_choir", "dw_grif", "dw_skeletons")
 			local q = startAt("dw_halvar", h, "dw_grif")
 			q.kills, q.state = q.total, QuestKit.DONE
@@ -520,7 +552,7 @@ do
 			AT_Check(tome ~= nil, "no Ultimate Tome for the completing hero")
 			AT_Equal(Items.ownerOf(tome), P, "the tome is bound to its player")
 			RemoveItem(tome)
-		end)
+		end) end)
 		reset("dw_bones", "dw_choir", "dw_grif", "dw_skeletons")
 	end)
 end
