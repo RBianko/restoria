@@ -2424,9 +2424,10 @@ do
 	end
 end
 BossFx = {
-	-- Ground circles as a tinted image when true, else a ring of special effects; flip once fact_image_circle shows images render.
-	USE_IMAGES = false,
+	-- Ground circles as one tinted AoE-cursor image when true; false falls back to a ring of special effects.
+	USE_IMAGES = true,
 	IMAGE = "ReplaceableTextures\\Selection\\SpellAreaOfEffect.blp",
+	IMAGE_TYPE = 4,
 	RING_SPACING = 60.00,
 	MOVE_EVERY = 0.10,
 	STYLES = {
@@ -2544,7 +2545,7 @@ do
 
 	local function circleImage(x, y, radius, style)
 		local c = styleOf(style).color
-		local img = CreateImage(BossFx.IMAGE, radius * 2, radius * 2, 0, x - radius, y - radius, 0, 0, 0, 0, 2)
+		local img = CreateImage(BossFx.IMAGE, radius * 2, radius * 2, 0, x - radius, y - radius, 0, 0, 0, 0, BossFx.IMAGE_TYPE)
 		SetImageRenderAlways(img, true)
 		SetImageConstantHeight(img, false, 0)
 		SetImageColor(img, c[1], c[2], c[3], 255)
@@ -21763,17 +21764,9 @@ do
 		IssueImmediateOrder(boss, "stop")
 		BlzSetUnitFacingEx(boss, angle)
 		local hold = fight:pause(boss)
-		local edges = {}
-		for _, side in ipairs({90.00, -90.00}) do
-			local sx, sy = BossGeo.polar(ax, ay, tuning.waveWidth, angle + side)
-			local ex, ey = BossGeo.polar(bx, by, tuning.waveWidth, angle + side)
-			edges[#edges + 1] = BossFx.line(fight, sx, sy, ex, ey, nil, "red")
-		end
+		fight:say("shockwave")
 		fight:emit("shockwave", {target = target, x1 = ax, y1 = ay, x2 = bx, y2 = by})
 		wait(tuning.waveWarn)
-		for i = 1, #edges do
-			edges[i]:remove()
-		end
 		hold:remove()
 		SetUnitAnimation(boss, "spell")
 		fight:emit("shockwave_fire")
@@ -22104,7 +22097,7 @@ do
 		local x, y = GetUnitX(boss), GetUnitY(boss)
 		IssueImmediateOrder(boss, "holdposition")
 		SetUnitAnimation(boss, "spell")
-		BossFx.circle(fight, x, y, tuning.wailRadius, tuning.wailCast, "purple")
+		BossFx.circle(fight, x, y, tuning.wailRadius, tuning.wailCast, "red")
 		fight:emit("wail")
 		fight:after(tuning.wailCast, function()
 			DestroyEffect(AddSpecialEffect(WAIL_ART, x, y))
@@ -22206,7 +22199,6 @@ do
 	local TICK = 0.10
 	local LEAP_STEP = 0.03
 	local REACH_STEP = 25.00
-	local TRAIL = 8
 	local MAX_REVIVES = 2
 	local pathingOff = {}
 
@@ -22488,7 +22480,7 @@ do
 		SetUnitAnimation(boss, "spell")
 		local mark = fight:effect(AddSpecialEffectTarget(PREY_MARK, prey, "overhead"))
 		local px, py = GetUnitX(prey), GetUnitY(prey)
-		local trail = BossFx.line(fight, GetUnitX(boss), GetUnitY(boss), px, py, nil, "white", TRAIL)
+		fight:say("hunt")
 		fight:emit("hunt", {prey = prey})
 		local tracked = 0.00
 		while tracked < tuning.huntTrack - 0.001 do
@@ -22497,20 +22489,16 @@ do
 			if UnitAlive(prey) then
 				px, py = GetUnitX(prey), GetUnitY(prey)
 			end
-			BossFx.moveLine(trail, GetUnitX(boss), GetUnitY(boss), px, py)
 		end
-		trail:remove()
 		local sx, sy = GetUnitX(boss), GetUnitY(boss)
 		local lx, ly = BossGeo.reach(sx, sy, px, py, REACH_STEP, blocked)
-		local hold = fight:pause(boss)
-		local locked = BossFx.line(fight, sx, sy, lx, ly, nil, "red", TRAIL)
-		fight:emit("hunt_lock", {prey = prey, x1 = sx, y1 = sy, x2 = lx, y2 = ly})
-		wait(tuning.huntLock)
-		locked:remove()
-		fight:destroy(mark)
 		if lx ~= sx or ly ~= sy then
 			BlzSetUnitFacingEx(boss, BossGeo.angleTo(sx, sy, lx, ly))
 		end
+		local hold = fight:pause(boss)
+		fight:emit("hunt_lock", {prey = prey, x1 = sx, y1 = sy, x2 = lx, y2 = ly})
+		wait(tuning.huntLock)
+		fight:destroy(mark)
 		setPathing(boss, false)
 		local steps = math.max(1, math.ceil(tuning.leapTime / LEAP_STEP - 0.001))
 		for i = 1, steps do
@@ -22534,7 +22522,7 @@ do
 		local x, y, facing = GetUnitX(boss), GetUnitY(boss), GetUnitFacing(boss)
 		IssueImmediateOrder(boss, "holdposition")
 		SetUnitAnimation(boss, "spell")
-		BossFx.cone(fight, x, y, facing, tuning.breathAngle, tuning.breathLength, tuning.breathWarn, "white")
+		fight:say("breath")
 		fight:emit("breath", {x = x, y = y, facing = facing})
 		fight:after(tuning.breathWarn, function()
 			local target = liveTarget(fight)
@@ -22820,7 +22808,7 @@ do
 		for i = 1, #picked do
 			local x, y = GetUnitX(picked[i]), GetUnitY(picked[i])
 			spots[i] = {x = x, y = y}
-			BossFx.circle(fight, x, y, tuning.avalancheRadius, tuning.avalancheWarn, "white")
+			BossFx.circle(fight, x, y, tuning.avalancheRadius, tuning.avalancheWarn, "red")
 			DestroyEffect(AddSpecialEffect(SNOW, x, y))
 			fight:after(tuning.avalancheWarn, function()
 				avalancheLands(fight, x, y)

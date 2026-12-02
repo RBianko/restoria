@@ -300,17 +300,9 @@ do
 		IssueImmediateOrder(boss, "stop")
 		BlzSetUnitFacingEx(boss, angle)
 		local hold = fight:pause(boss)
-		local edges = {}
-		for _, side in ipairs({90.00, -90.00}) do
-			local sx, sy = BossGeo.polar(ax, ay, tuning.waveWidth, angle + side)
-			local ex, ey = BossGeo.polar(bx, by, tuning.waveWidth, angle + side)
-			edges[#edges + 1] = BossFx.line(fight, sx, sy, ex, ey, nil, "red")
-		end
+		fight:say("shockwave")
 		fight:emit("shockwave", {target = target, x1 = ax, y1 = ay, x2 = bx, y2 = by})
 		wait(tuning.waveWarn)
-		for i = 1, #edges do
-			edges[i]:remove()
-		end
 		hold:remove()
 		SetUnitAnimation(boss, "spell")
 		fight:emit("shockwave_fire")

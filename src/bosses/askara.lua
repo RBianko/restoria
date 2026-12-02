@@ -249,7 +249,7 @@ do
 		local x, y = GetUnitX(boss), GetUnitY(boss)
 		IssueImmediateOrder(boss, "holdposition")
 		SetUnitAnimation(boss, "spell")
-		BossFx.circle(fight, x, y, tuning.wailRadius, tuning.wailCast, "purple")
+		BossFx.circle(fight, x, y, tuning.wailRadius, tuning.wailCast, "red")
 		fight:emit("wail")
 		fight:after(tuning.wailCast, function()
 			DestroyEffect(AddSpecialEffect(WAIL_ART, x, y))

@@ -1980,7 +1980,7 @@ do
 			local h, stay, mover, dir = lineUp(def)
 			local boss = def.unit
 			local marks = BossFx.live("mark")
-			local since, dealt = #BT_Events, #AT_Damage
+			local since, dealt, lines = #BT_Events, #AT_Damage, #BT_Lines
 			BT_DamageTo("cospar", 0.90)
 			local wave = BT_WaitEvent(since, "cospar", "shockwave", 2)
 			AT_Check(wave ~= nil, "no Shockwave")
@@ -1988,7 +1988,11 @@ do
 			AT_Check(d.target == h or d.target == stay or d.target == mover, "Shockwave aimed at a stranger")
 			local angle = BossGeo.angleTo(d.x1, d.y1, d.x2, d.y2)
 			AT_Log("INFO cospar Shockwave line at " .. string.format("%.1f", angle) .. ", heroes placed at " .. string.format("%.1f", dir))
-			AT_Equal(BossFx.live("mark"), marks + 2, "telegraph edges")
+			AT_Equal(BossFx.live("mark"), marks, "ground marks for the wave")
+			AT_Equal(#BT_LinesSince(lines, "cospar", "shockwave"), 1, "Shockwave lines")
+			local turn = math.abs(BossGeo.angleDiff(GetUnitFacing(boss), angle))
+			AT_Log("INFO cospar faces " .. string.format("%.1f", GetUnitFacing(boss)) .. " for a wave at " .. string.format("%.1f", angle))
+			AT_Check(turn < 10, "Cospar does not face the wave: " .. turn .. " degrees off")
 			AT_Check(BossFx.paused(boss), "Cospar not held during the precast")
 			-- Placement pushes units off exact spots, so the test puts them on the locked line by coordinates.
 			for _, p in ipairs({{h, 300, 0}, {stay, 500, 0}, {mover, 700, 400}}) do
@@ -2032,7 +2036,7 @@ do
 			local since = #BT_Events
 			BT_DamageTo("cospar", 0.90)
 			AT_Check(BT_WaitEvent(since, "cospar", "shockwave", 2) ~= nil, "no Shockwave")
-			AT_Check(BossFx.live("mark") > fx.mark and BossFx.paused(boss), "no telegraph or hold before the reset")
+			AT_Check(BossFx.paused(boss), "no hold before the reset")
 			local gen = def.fight.gen
 			BT_AwaitLeashReset("cospar")
 			AT_Wait(0.5)
@@ -2786,12 +2790,14 @@ do
 			local bx, by = GetUnitX(boss), GetUnitY(boss)
 			local px, py = BossGeo.polar(bx, by, 900, openAngle(bx, by, 900))
 			local prey = BT_ExtraHero("H001", px, py, {vulnerable = true})
-			local since, dealt = #BT_Events, #AT_Damage
+			local since, dealt, lines, marks = #BT_Events, #AT_Damage, #BT_Lines, BossFx.live("mark")
 			BT_DamageTo("cronk", 0.90)
 			local base = probeHit()
 			local hunt = BT_WaitEvent(since, "cronk", "hunt", 2)
 			AT_Check(hunt ~= nil, "no hunt")
 			AT_Equal(hunt.data.prey, prey, "prey (the hero at 900, not the one at 300)")
+			AT_Equal(#BT_LinesSince(lines, "cronk", "hunt"), 1, "hunt lines")
+			AT_Equal(BossFx.live("mark"), marks, "ground marks for the hunt")
 			local lock = BT_WaitEvent(since, "cronk", "hunt_lock", 2.5)
 			AT_Check(lock ~= nil, "no lock")
 			AT_Log("INFO cronk locked line " .. string.format("%.0f", BossGeo.dist(lock.data.x1, lock.data.y1, lock.data.x2, lock.data.y2)) .. " long, prey " .. string.format("%.0f", BT_Distance(prey, lock.data.x2, lock.data.y2)) .. " from its end")
@@ -2854,6 +2860,7 @@ do
 			BT_DamageTo("cronk", 0.90)
 			local breath = BT_WaitEvent(since, "cronk", "breath", 2)
 			AT_Check(breath ~= nil, "no breath")
+			AT_Check(#BT_LinesSince(0, "cronk", "breath") > 0, "no breath line")
 			local x, y, facing = breath.data.x, breath.data.y, breath.data.facing
 			local fx, fy = BossGeo.polar(x, y, 250, facing)
 			local bx, by = BossGeo.polar(x, y, 250, facing + 180)

@@ -130,7 +130,7 @@ function BlzSetSpecialEffectPosition(e, x, y, z) e.x, e.y, e.moved = x, y, (e.mo
 
 local images = {}
 function CreateImage(file, sx, sy, sz, x, y, z, ox, oy, oz, kind)
-	local img = {file = file, size = sx, x = x, y = y}
+	local img = {file = file, size = sx, x = x, y = y, kind = kind}
 	images[#images + 1] = img
 	return img
 end
@@ -299,13 +299,15 @@ advance(0.3)
 check(bolts[1].moves == moves, "a removed beam is not moved")
 tank.x = 100
 
+check(BossFx.USE_IMAGES == true, "circles are images by default")
+BossFx.USE_IMAGES = false
 local ring = BossFx.circle(fight, 0, 0, 300, 2, "red")
 check(#ring.effects == 32 and BossFx.live("mark") == 1, "effect ring of radius 300")
 advance(2)
 check(ring.gone and ring.effects[1].destroyed == 1 and ring.effects[1].alpha == 0, "a timed ring is removed silently")
 BossFx.USE_IMAGES = true
 local disc = BossFx.circle(fight, 50, 60, 280, nil, "white")
-check(disc.image ~= nil and disc.image.size == 560 and disc.image.x == -230 and disc.image.shown and disc.image.always, "image circle sized to the radius")
+check(disc.image ~= nil and disc.image.size == 560 and disc.image.x == -230 and disc.image.shown and disc.image.always and disc.image.kind == 4 and #disc.effects == 0, "image circle sized to the radius")
 BossFx.USE_IMAGES = false
 local line = BossFx.line(fight, 0, 0, 600, 0, nil, "red")
 check(#line.effects == 11, "line every 60: " .. #line.effects)

@@ -222,7 +222,7 @@ do
 		for i = 1, #picked do
 			local x, y = GetUnitX(picked[i]), GetUnitY(picked[i])
 			spots[i] = {x = x, y = y}
-			BossFx.circle(fight, x, y, tuning.avalancheRadius, tuning.avalancheWarn, "white")
+			BossFx.circle(fight, x, y, tuning.avalancheRadius, tuning.avalancheWarn, "red")
 			DestroyEffect(AddSpecialEffect(SNOW, x, y))
 			fight:after(tuning.avalancheWarn, function()
 				avalancheLands(fight, x, y)
