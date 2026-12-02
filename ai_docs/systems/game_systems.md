@@ -515,5 +515,7 @@ equipment (tooltip has a `[Stats]` or `Unique` line, Magia test items excluded).
 
 `python3 -I tools/item_style.py quality` prints the ops that recolor names to the rule (2026-12-02:
 `tools/objops/feat-items-shops-quality_w3t.json`), `lint` lists violations; `tests/item_rules_test.py` fails on any. An
-item that starts being sold in a shop becomes common: rerun the generator. Non-equipment keeps its own colors (recipes by
-class, resources grey `(Resource)`, books, quest items).
+item that starts being sold in a shop becomes common: rerun the generator. Non-equipment keeps its own colors (resources
+grey `(Resource)`, books, quest items). Recipes (`iwbr` scrolls) are their own class: one light blue `66ccff` over
+`[Recipe] <result name>`, the level suffix uncolored (2026-12-03, `tools/objops/feat-item-names-recipes_w3t.json`; they
+were colored by the main stat of the result before).

@@ -47,6 +47,8 @@ goes in both places. Script strings that show item stats use the same names (non
   a hyphenated word capitalized (`Hoarfrost-Bound`). The `(Resource)` / `[Recipe]` tags and the `(Nth level)` suffix are not
   part of the checked name.
 - A recipe is `[Recipe] <result name>` with the result's level suffix and without its `(Resource)` tag.
+- Recipes are their own class with one name color, light blue `|cff66ccff` (`RECIPE_COLOR`), over the whole name
+  except the level suffix: `|cff66ccff[Recipe] Warlord's Shield|r (20th level)`; not common/uncommon/rare by the result.
 - `utip` equals `unam`; a tooltip that repeats an item name uses the current name.
 
 `python3 -I tools/item_style.py names` (items) and `names w3h` (set buffs) print the ops for names that break these rules;

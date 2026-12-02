@@ -26,6 +26,7 @@ COLOR = re.compile(r"\|c[0-9a-fA-F]{8}|\|r")
 LEVEL_SUFFIX = re.compile(r"\s*\((\d+)(?:st|nd|rd|th) level\)\s*$")
 TRASH_LEVEL = 5
 
+RECIPE_COLOR = "|cff66ccff"
 RECIPE_TAG = "[Recipe] "
 RESOURCE_TAG = "(Resource) "
 SMALL_WORDS = {"a", "an", "the", "and", "or", "of", "in", "on", "to", "for", "with", "from", "by", "at"}
@@ -182,6 +183,10 @@ class Data:
         name, suffix = split_level(plain)
         return RECIPE_TAG + name, suffix
 
+    def recipe_name(self, code):
+        text, suffix = self.recipe_text(code)
+        return f"{RECIPE_COLOR}{text}|r{suffix}"
+
 
 PROSE = re.compile(r"^\[[^\]]+\]\s*[A-Za-z]")
 
@@ -255,10 +260,7 @@ def ruled_name(data, code, unam):
     unam = re.sub(r"^((?:\|c[0-9a-fA-F]{8})?)(?:The|A|An) ", r"\1", unam)
     unam = re.sub(r"\s+((?:\|r)?)\s*$", r"\1", unam)
     if data.is_recipe(code):
-        text, suffix = data.recipe_text(code)
-        m = re.match(r"^(\|c[0-9a-fA-F]{8})\[Recipe\]\|r ", unam)
-        tag = f"{m.group(1)}[Recipe]|r " if m else RECIPE_TAG
-        return tag + text[len(RECIPE_TAG):] + suffix
+        return data.recipe_name(code)
     plain = strip_colors(unam)
     name, rest = plain[:len(plain) - len(split_level(plain)[1])], split_level(plain)[1]
     head = RESOURCE_TAG if name.startswith(RESOURCE_TAG) else ""
@@ -329,10 +331,8 @@ def name_lint(data):
             problems.append(f"{code} unam: {plain!r} stray spaces")
         if "utip" in o and o["utip"] != unam:
             problems.append(f"{code} utip: {o['utip']!r} is not the name {unam!r}")
-        if data.is_recipe(code):
-            text, suffix = data.recipe_text(code)
-            if plain != text + suffix:
-                problems.append(f"{code} unam: recipe {plain!r} is not {text + suffix!r}")
+        if data.is_recipe(code) and unam != data.recipe_name(code):
+            problems.append(f"{code} unam: recipe {unam!r} is not {data.recipe_name(code)!r}")
     return problems
 
 

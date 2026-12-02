@@ -190,6 +190,15 @@ class Names(unittest.TestCase):
             want = item_style.strip_colors(ITEMS[result]["unam"]).replace(item_style.RESOURCE_TAG, "")
             self.assertEqual(plain, item_style.RECIPE_TAG + want, scroll)
 
+    def test_every_recipe_has_the_one_recipe_color(self):
+        recipes = [c for c, o in ITEMS.items() if o["_base"] == "iwbr"]
+        self.assertGreaterEqual(len(recipes), 40)
+        for code in recipes:
+            name = ITEMS[code]["unam"]
+            self.assertEqual(re.findall(r"\|c[0-9a-fA-F]{8}", name), [item_style.RECIPE_COLOR], code)
+            self.assertTrue(name.startswith(item_style.RECIPE_COLOR + item_style.RECIPE_TAG), code)
+            self.assertEqual(ITEMS[code]["utip"], name, code)
+
     def test_names_generator_is_idempotent(self):
         self.assertEqual(item_style.names_ops(item_style.Data())[0], [])
         self.assertEqual(item_style.set_name_ops(STYLE), [])

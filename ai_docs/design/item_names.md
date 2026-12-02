@@ -12,7 +12,10 @@ and checked by `tests/item_rules_test.py`:
 - A recipe (`iwbr` item, the scroll `craft.lua` consumes) is named `[Recipe] <result name>`: the result's name with its
   level suffix and without the `(Resource)` tag, e.g. `[Recipe] Warlord's Shield (20th level)`, `[Recipe] Hardened Steel`.
   This is the pattern most recipes already used. The vault names the note `<result> Recipe`.
-- `utip` equals `unam` for every item; name colors stay as they were.
+- `utip` equals `unam` for every item; equipment and other name colors stay as they were.
+- Recipes get one color, light blue `|cff66ccff`, over `[Recipe] <result name>` with the level suffix uncolored (40
+  recipes, `tools/objops/feat-item-names-recipes_w3t.json`); before, only the `[Recipe]` tag was colored, by the main stat
+  of the result (red Strength, green Agility, blue Intelligence; yellow for resources and non-set upgrades).
 - Tooltips (`ides`, `utub`) that repeat a renamed name carry the new one (recipe ingredient lists).
 
 Ops: `tools/objops/feat-item-names_w3t.json` (items: `unam`, `utip`, `ides`, `utub`) and
