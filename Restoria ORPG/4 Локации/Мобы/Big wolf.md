@@ -12,9 +12,9 @@ cooldown: 1.5
 abilities:
   - "ACct"
 drops:
-  - "[[The Stolen Ring]]"
-  - "[[Broken boots]]"
-  - "[[Iron sword]]"
+  - "[[Stolen Ring]]"
+  - "[[Broken Boots]]"
+  - "[[Iron Sword]]"
 ---
 
 %% generated:start %%
@@ -40,9 +40,9 @@ drops:
 
 | Предмет | Шанс | Примечание |
 |---|---|---|
-| [[The Stolen Ring]] | 5 % |  |
-| [[Broken boots]] | 5 % |  |
-| [[Iron sword]] | 5 % |  |
+| [[Stolen Ring]] | 5 % |  |
+| [[Broken Boots]] | 5 % |  |
+| [[Iron Sword]] | 5 % |  |
 %% generated:end %%
 
 ## Заметки

@@ -3,16 +3,16 @@ type: "shop"
 rawcode: "n00B"
 location: "[[The Great Forest]]"
 sells:
-  - "[[Elixir of Hp]]"
-  - "[[Elixir Mp]]"
-  - "[[Simple axe]]"
-  - "[[Rookie gloves]]"
-  - "[[Broken boots]]"
+  - "[[Elixir of Health]]"
+  - "[[Elixir of Mana]]"
+  - "[[Simple Axe]]"
+  - "[[Rookie Gloves]]"
+  - "[[Broken Boots]]"
   - "[[Wooden Shield]]"
   - "[[Poor Man's Hood]]"
-  - "[[Iron sword]]"
+  - "[[Iron Sword]]"
   - "[[Magic Branch]]"
-  - "[[Robber's boots]]"
+  - "[[Robber's Boots]]"
 status: "in_map"
 ---
 
@@ -25,16 +25,16 @@ status: "in_map"
 
 | Товар | Ур. | Цена |
 |---|---|---|
-| [[Elixir of Hp]] |  | 15 |
-| [[Elixir Mp]] |  | 25 |
-| [[Simple axe]] | 5 | 475 |
-| [[Rookie gloves]] |  | 350 |
-| [[Broken boots]] | 5 | 250 |
+| [[Elixir of Health]] |  | 15 |
+| [[Elixir of Mana]] |  | 25 |
+| [[Simple Axe]] | 5 | 475 |
+| [[Rookie Gloves]] | 5 | 350 |
+| [[Broken Boots]] | 5 | 250 |
 | [[Wooden Shield]] | 5 | 550 |
 | [[Poor Man's Hood]] | 5 | 200 |
-| [[Iron sword]] | 5 | 525 |
+| [[Iron Sword]] | 5 | 525 |
 | [[Magic Branch]] | 5 | 550 |
-| [[Robber's boots]] | 10 | 455 |
+| [[Robber's Boots]] | 10 | 455 |
 %% generated:end %%
 
 ## Заметки

@@ -17,7 +17,7 @@ Composition:
 Ectoplasm - 4 pcs.
 Grave Dust - 12 pcs.
 Cloth - 5 pcs.
-Improved wood - 2 pcs.
+Improved Wood - 2 pcs.
 ```
 
 ### Откуда

@@ -14,14 +14,14 @@ level_max: 20
 gold: 200
 xp: 250
 rewards:
-  - "[[Warrior helmet]]"
-  - "[[Wooden bow]]"
+  - "[[Warrior Helmet]]"
+  - "[[Wooden Bow]]"
 ---
 
 %% generated:start %%
 Квест 4, зона [[Deep Forest]], даёт Nature's Guardian Eydirsgul.
 Цель: Collect the blood of Beorns ×5+N.
-Награда: 200 золота, 250 опыта, один предмет из: [[Warrior helmet]], [[Wooden bow]].
+Награда: 200 золота, 250 опыта, один предмет из: [[Warrior Helmet]], [[Wooden Bow]].
 Награду получают герои до 20 ур.
 Условие: Q3 выполнен или в инвентаре I02L.
 Код: старая система квестов, `src/quests/setup.lua` (N = число игроков).

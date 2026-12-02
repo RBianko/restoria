@@ -12,7 +12,7 @@ status: "in_map"
 ---
 
 %% generated:start %%
-**The Gravewatch Bulwark Set**
+**Gravewatch Bulwark Set**
 
 ### Бонусы
 

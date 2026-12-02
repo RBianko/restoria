@@ -5,8 +5,8 @@ location: "[[Middlestone]]"
 sells:
   - "[[Level 2 Spellbook]]"
   - "[[Level 3 Spellbook]]"
-  - "[[Elixir of Hp II]]"
-  - "[[Elixir of Mp II]]"
+  - "[[Elixir of Health II]]"
+  - "[[Elixir of Mana II]]"
 status: "in_map"
 ---
 
@@ -21,8 +21,8 @@ status: "in_map"
 |---|---|---|
 | [[Level 2 Spellbook]] | 15 |  |
 | [[Level 3 Spellbook]] | 20 | 750 |
-| [[Elixir of Hp II]] |  | 45 |
-| [[Elixir of Mp II]] |  | 70 |
+| [[Elixir of Health II]] |  | 45 |
+| [[Elixir of Mana II]] |  | 70 |
 %% generated:end %%
 
 ## Заметки

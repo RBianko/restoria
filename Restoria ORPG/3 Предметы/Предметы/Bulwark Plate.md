@@ -14,7 +14,7 @@ recipe:
   - "[[Bulwark Plate Recipe]]"
   - "[[Rotted Heartwood]]"
   - "[[Grave Dust]]"
-  - "[[Hardened steel]]"
+  - "[[Hardened Steel]]"
 status: "in_map"
 ---
 
@@ -37,7 +37,7 @@ Set: Gravewatch Bulwark
 | [[Bulwark Plate Recipe]] | 1 |
 | [[Rotted Heartwood]] | 1 |
 | [[Grave Dust]] | 14 |
-| [[Hardened steel]] | 4 |
+| [[Hardened Steel]] | 4 |
 
 ### Откуда
 

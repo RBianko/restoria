@@ -3,7 +3,7 @@ type: "material"
 rawcode: "I01K"
 gold: 290
 recipe:
-  - "[[Iron ore]]"
+  - "[[Iron Ore]]"
   - "[[Steel Recipe]]"
 status: "in_map"
 ---
@@ -19,7 +19,7 @@ Used to create items.
 
 | Компонент | Шт. |
 |---|---|
-| [[Iron ore]] | 2 |
+| [[Iron Ore]] | 2 |
 | [[Steel Recipe]] | 1 |
 
 ### Откуда

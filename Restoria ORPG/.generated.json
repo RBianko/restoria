@@ -5,8 +5,8 @@
   "sells": [
    "[[Level 2 Spellbook]]",
    "[[Level 3 Spellbook]]",
-   "[[Elixir of Hp II]]",
-   "[[Elixir of Mp II]]"
+   "[[Elixir of Health II]]",
+   "[[Elixir of Mana II]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -15,10 +15,10 @@
   "rawcode": "n00T",
   "sells": [
    "[[Huntress Arrows]]",
-   "[[Elixir of Hp]]",
-   "[[Elixir Mp]]",
-   "[[Huntress Battle Bow Recipe]]",
-   "[[Enhanced Huntress Arrows Recipe]]"
+   "[[Elixir of Health]]",
+   "[[Elixir of Mana]]",
+   "[[Huntress's Battle Bow Recipe]]",
+   "[[Huntress's Enhanced Arrows Recipe]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -37,8 +37,8 @@
    "[[Packleader's Grips Recipe]]",
    "[[Frostbound Cuirass Recipe]]",
    "[[Glacierbreaker Maul]]",
-   "[[Elixir of Hp III]]",
-   "[[Elixir of Mp III]]"
+   "[[Elixir of Health III]]",
+   "[[Elixir of Mana III]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -56,8 +56,8 @@
    "[[Ossuary Greataxe Recipe]]",
    "[[Rotwood Staff Recipe]]",
    "[[Shroudstep Boots Recipe]]",
-   "[[Elixir of Hp IV]]",
-   "[[Elixir of Mp IV]]"
+   "[[Elixir of Health IV]]",
+   "[[Elixir of Mana IV]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -78,13 +78,13 @@
   "location": "[[Middlestone]]",
   "rawcode": "n00S",
   "sells": [
-   "[[Animal skin]]",
+   "[[Animal Skin]]",
    "[[Torn Cloth]]",
    "[[Leather]]",
    "[[Leather Recipe]]",
    "[[Quality Leather Recipe]]",
-   "[[Outlaw Boots Recipe]]",
-   "[[Leather cape]]"
+   "[[Robber's Boots Recipe]]",
+   "[[Leather Cape]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -93,16 +93,16 @@
   "location": "[[The Great Forest]]",
   "rawcode": "n00B",
   "sells": [
-   "[[Elixir of Hp]]",
-   "[[Elixir Mp]]",
-   "[[Simple axe]]",
-   "[[Rookie gloves]]",
-   "[[Broken boots]]",
+   "[[Elixir of Health]]",
+   "[[Elixir of Mana]]",
+   "[[Simple Axe]]",
+   "[[Rookie Gloves]]",
+   "[[Broken Boots]]",
    "[[Wooden Shield]]",
    "[[Poor Man's Hood]]",
-   "[[Iron sword]]",
+   "[[Iron Sword]]",
    "[[Magic Branch]]",
-   "[[Robber's boots]]"
+   "[[Robber's Boots]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -112,12 +112,12 @@
   "rawcode": "n00U",
   "sells": [
    "[[Wood]]",
-   "[[Treated wood]]",
-   "[[Treated wood Recipe]]",
-   "[[Improved wood Recipe]]",
+   "[[Treated Wood]]",
+   "[[Treated Wood Recipe]]",
+   "[[Improved Wood Recipe]]",
    "[[Warlord's Shield Recipe]]",
    "[[Wooden Shield]]",
-   "[[Wooden bow]]"
+   "[[Wooden Bow]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -287,7 +287,7 @@
    "[[Torn Cloth]]",
    "[[Cloth]]",
    "[[Sage's Girdles Recipe]]",
-   "[[Sage's Mantle Recipe]]",
+   "[[Cloak of the Sage Recipe]]",
    "[[Windstrider Boots]]",
    "[[Starweave Scepter]]",
    "[[Runebound Amulet]]",
@@ -304,14 +304,14 @@
   "location": "[[Middlestone]]",
   "rawcode": "n00Q",
   "sells": [
-   "[[Iron ore]]",
+   "[[Iron Ore]]",
    "[[Sharpening Stone]]",
    "[[Steel]]",
    "[[Steel Recipe]]",
-   "[[Hardened steel Recipe]]",
+   "[[Hardened Steel Recipe]]",
    "[[Warlord's Helmet Recipe]]",
-   "[[Warrior helmet]]",
-   "[[Iron sword]]"
+   "[[Warrior Helmet]]",
+   "[[Iron Sword]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -335,22 +335,22 @@
   "location": "[[Middlestone]]",
   "rawcode": "n00M",
   "sells": [
-   "[[Book Of Profession Berserk]]",
-   "[[Book Of Profession Combat Druid]]",
-   "[[Book Of Profession Enchantress]]",
-   "[[Book Of Profession Bard]]",
-   "[[Book Of Profession Druid]]",
-   "[[Book Of Profession Archer]]",
-   "[[Book Of Profession Mage]]",
-   "[[Book Of Profession Warlock]]",
-   "[[Book Of Profession Knight]]",
-   "[[Book Of Profession Shaman]]"
+   "[[Book of Profession Berserk]]",
+   "[[Book of Profession Combat Druid]]",
+   "[[Book of Profession Enchantress]]",
+   "[[Book of Profession Bard]]",
+   "[[Book of Profession Druid]]",
+   "[[Book of Profession Archer]]",
+   "[[Book of Profession Mage]]",
+   "[[Book of Profession Warlock]]",
+   "[[Book of Profession Knight]]",
+   "[[Book of Profession Shaman]]"
   ],
   "status": "in_map",
   "type": "shop"
  },
- "3 Предметы/Предметы/A shard of ice.md": {
-  "rawcode": "I00Q",
+ "3 Предметы/Предметы/Amatista Trophy.md": {
+  "rawcode": "I02J",
   "status": "in_map",
   "type": "quest"
  },
@@ -367,7 +367,12 @@
   "type": "equipment",
   "vp": "175.0"
  },
- "3 Предметы/Предметы/Animal skin.md": {
+ "3 Предметы/Предметы/Ancient Rune of Eydirsgul.md": {
+  "rawcode": "I02D",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/Animal Skin.md": {
   "gold": "60.0",
   "rawcode": "I01F",
   "status": "in_map",
@@ -400,6 +405,11 @@
   "type": "equipment",
   "vp": "192.0"
  },
+ "3 Предметы/Предметы/Askara Trophy.md": {
+  "rawcode": "I582",
+  "status": "in_map",
+  "type": "quest"
+ },
  "3 Предметы/Предметы/Askara's Hushwand Recipe.md": {
   "gold": "1800.0",
   "level": "40.0",
@@ -415,9 +425,9 @@
   "recipe": [
    "[[Askara's Hushwand Recipe]]",
    "[[Frost Shard]]",
-   "[[Improved wood]]",
+   "[[Improved Wood]]",
    "[[Cloth]]",
-   "[[The Reinforcement Stone]]"
+   "[[Reinforcement Stone]]"
   ],
   "set": "[[Askara's Set]]",
   "slot": "Weapons",
@@ -447,7 +457,7 @@
    "[[Askara's Silent Veil]]",
    "[[Frost Shard]]",
    "[[Cloth]]",
-   "[[Hardened steel]]"
+   "[[Hardened Steel]]"
   ],
   "set": "[[Askara's Set]]",
   "slot": "Neck",
@@ -481,26 +491,15 @@
   "status": "in_map",
   "type": "material"
  },
+ "3 Предметы/Предметы/Balar Trophy.md": {
+  "rawcode": "I584",
+  "status": "in_map",
+  "type": "quest"
+ },
  "3 Предметы/Предметы/Balar's Frozen Heart.md": {
   "rawcode": "I03L",
   "status": "in_map",
   "type": "material"
- },
- "3 Предметы/Предметы/Bandit Gloves Recipe.md": {
-  "gold": "475.0",
-  "level": "15.0",
-  "rawcode": "I02Q",
-  "slot": "Gloves",
-  "status": "in_map",
-  "type": "recipe"
- },
- "3 Предметы/Предметы/Bandit Helmet Recipe.md": {
-  "gold": "975.0",
-  "level": "20.0",
-  "rawcode": "I02W",
-  "slot": "Head",
-  "status": "in_map",
-  "type": "recipe"
  },
  "3 Предметы/Предметы/Bandit's Axe Recipe.md": {
   "gold": "975.0",
@@ -510,16 +509,46 @@
   "status": "in_map",
   "type": "recipe"
  },
+ "3 Предметы/Предметы/Bandit's Axe.md": {
+  "gold": "625.0",
+  "level": "20.0",
+  "rawcode": "I028",
+  "recipe": [
+   "[[Bandit's Axe Recipe]]",
+   "[[Sharpening Stone]]",
+   "[[Treated Wood]]",
+   "[[Reinforcement Stone]]",
+   "[[Simple Axe]]",
+   "[[Steel]]"
+  ],
+  "set": "[[Bandit Set]]",
+  "slot": "Weapons",
+  "stats": [
+   "+20 Damage",
+   "+8 Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "92.0"
+ },
+ "3 Предметы/Предметы/Bandit's Gloves Recipe.md": {
+  "gold": "475.0",
+  "level": "15.0",
+  "rawcode": "I02Q",
+  "slot": "Gloves",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Bandit's Gloves.md": {
   "gold": "350.0",
   "level": "15.0",
   "rawcode": "I026",
   "recipe": [
-   "[[Bandit Gloves Recipe]]",
+   "[[Bandit's Gloves Recipe]]",
    "[[Leather]]",
    "[[Thread]]",
-   "[[The Reinforcement Stone]]",
-   "[[Rookie gloves]]"
+   "[[Reinforcement Stone]]",
+   "[[Rookie Gloves]]"
   ],
   "set": "[[Bandit Set]]",
   "slot": "Gloves",
@@ -531,15 +560,23 @@
   "type": "equipment",
   "vp": "70.0"
  },
+ "3 Предметы/Предметы/Bandit's Helmet Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I02W",
+  "slot": "Head",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Bandit's Helmet.md": {
   "level": "20.0",
   "rawcode": "I027",
   "recipe": [
-   "[[Bandit Helmet Recipe]]",
+   "[[Bandit's Helmet Recipe]]",
    "[[Leather]]",
    "[[Cloth]]",
-   "[[The Reinforcement Stone]]",
-   "[[Warrior helmet]]",
+   "[[Reinforcement Stone]]",
+   "[[Warrior Helmet]]",
    "[[Steel]]"
   ],
   "set": "[[Bandit Set]]",
@@ -553,27 +590,10 @@
   "type": "equipment",
   "vp": "89.0"
  },
- "3 Предметы/Предметы/Bandit's axe.md": {
-  "gold": "625.0",
-  "level": "20.0",
-  "rawcode": "I028",
-  "recipe": [
-   "[[Bandit's Axe Recipe]]",
-   "[[Sharpening Stone]]",
-   "[[Treated wood]]",
-   "[[The Reinforcement Stone]]",
-   "[[Simple axe]]",
-   "[[Steel]]"
-  ],
-  "set": "[[Bandit Set]]",
-  "slot": "Weapons",
-  "stats": [
-   "+20 Damage",
-   "+8 Strength"
-  ],
+ "3 Предметы/Предметы/Bernaoz Trophy.md": {
+  "rawcode": "I02K",
   "status": "in_map",
-  "type": "equipment",
-  "vp": "92.0"
+  "type": "quest"
  },
  "3 Предметы/Предметы/Black Sap Vial.md": {
   "rawcode": "I544",
@@ -608,73 +628,73 @@
   "type": "equipment",
   "vp": "185.0"
  },
- "3 Предметы/Предметы/Book Of Profession Archer.md": {
+ "3 Предметы/Предметы/Book of Profession Archer.md": {
   "level": "10.0",
   "rawcode": "I00U",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Book Of Profession Bard.md": {
+ "3 Предметы/Предметы/Book of Profession Bard.md": {
   "level": "10.0",
   "rawcode": "I00W",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Book Of Profession Berserk.md": {
+ "3 Предметы/Предметы/Book of Profession Berserk.md": {
   "level": "10.0",
   "rawcode": "I001",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Book Of Profession Combat Druid.md": {
+ "3 Предметы/Предметы/Book of Profession Combat Druid.md": {
   "level": "10.0",
   "rawcode": "I00X",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Book Of Profession Cursed.md": {
+ "3 Предметы/Предметы/Book of Profession Cursed.md": {
   "level": "10.0",
   "rawcode": "I00Y",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Book Of Profession Druid.md": {
+ "3 Предметы/Предметы/Book of Profession Druid.md": {
   "level": "10.0",
   "rawcode": "I00S",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Book Of Profession Enchantress.md": {
+ "3 Предметы/Предметы/Book of Profession Enchantress.md": {
   "level": "10.0",
   "rawcode": "I00Z",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Book Of Profession Knight.md": {
+ "3 Предметы/Предметы/Book of Profession Knight.md": {
   "level": "10.0",
   "rawcode": "I004",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Book Of Profession Mage.md": {
+ "3 Предметы/Предметы/Book of Profession Mage.md": {
   "level": "10.0",
   "rawcode": "I00V",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Book Of Profession Shaman.md": {
+ "3 Предметы/Предметы/Book of Profession Shaman.md": {
   "level": "10.0",
   "rawcode": "I002",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Book Of Profession Warlock.md": {
+ "3 Предметы/Предметы/Book of Profession Warlock.md": {
   "level": "10.0",
   "rawcode": "I003",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Broken boots.md": {
+ "3 Предметы/Предметы/Broken Boots.md": {
   "gold": "250.0",
   "level": "5.0",
   "rawcode": "I008",
@@ -718,7 +738,7 @@
    "[[Bulwark Plate Recipe]]",
    "[[Rotted Heartwood]]",
    "[[Grave Dust]]",
-   "[[Hardened steel]]"
+   "[[Hardened Steel]]"
   ],
   "set": "[[Gravewatch Bulwark Set]]",
   "slot": "Breast",
@@ -746,9 +766,9 @@
   "recipe": [
    "[[Bulwark Tower Shield Recipe]]",
    "[[Grave Dust]]",
-   "[[Hardened steel]]",
-   "[[Improved wood]]",
-   "[[The Reinforcement Stone]]"
+   "[[Hardened Steel]]",
+   "[[Improved Wood]]",
+   "[[Reinforcement Stone]]"
   ],
   "set": "[[Gravewatch Bulwark Set]]",
   "slot": "Left Hand",
@@ -784,15 +804,23 @@
   "type": "equipment",
   "vp": "80.0"
  },
+ "3 Предметы/Предметы/Cloak of the Sage Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I02V",
+  "slot": "Breast",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Cloak of the Sage.md": {
   "gold": "820.0",
   "level": "20.0",
   "rawcode": "I02M",
   "recipe": [
-   "[[Sage's Mantle Recipe]]",
+   "[[Cloak of the Sage Recipe]]",
    "[[Thread]]",
    "[[Cloth]]",
-   "[[The Reinforcement Stone]]",
+   "[[Reinforcement Stone]]",
    "[[Apprentice Shirt]]"
   ],
   "set": "[[Sage Set]]",
@@ -839,6 +867,16 @@
   "type": "equipment",
   "unique": "true",
   "vp": "195.0"
+ },
+ "3 Предметы/Предметы/Cospar Trophy.md": {
+  "rawcode": "I581",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/Cronk Trophy.md": {
+  "rawcode": "I583",
+  "status": "in_map",
+  "type": "quest"
  },
  "3 Предметы/Предметы/Cronk's Fang.md": {
   "rawcode": "I03K",
@@ -889,61 +927,53 @@
   "status": "in_map",
   "type": "material"
  },
- "3 Предметы/Предметы/Elixir Mp.md": {
-  "gold": "25.0",
-  "rawcode": "I018",
-  "status": "in_map",
-  "type": "potion"
- },
- "3 Предметы/Предметы/Elixir of Hp II.md": {
+ "3 Предметы/Предметы/Elixir of Health II.md": {
   "gold": "45.0",
   "rawcode": "I566",
   "status": "in_map",
   "type": "potion"
  },
- "3 Предметы/Предметы/Elixir of Hp III.md": {
+ "3 Предметы/Предметы/Elixir of Health III.md": {
   "gold": "100.0",
   "rawcode": "I568",
   "status": "in_map",
   "type": "potion"
  },
- "3 Предметы/Предметы/Elixir of Hp IV.md": {
+ "3 Предметы/Предметы/Elixir of Health IV.md": {
   "gold": "180.0",
   "rawcode": "I56A",
   "status": "in_map",
   "type": "potion"
  },
- "3 Предметы/Предметы/Elixir of Hp.md": {
+ "3 Предметы/Предметы/Elixir of Health.md": {
   "gold": "15.0",
   "rawcode": "I017",
   "status": "in_map",
   "type": "potion"
  },
- "3 Предметы/Предметы/Elixir of Mp II.md": {
+ "3 Предметы/Предметы/Elixir of Mana II.md": {
   "gold": "70.0",
   "rawcode": "I567",
   "status": "in_map",
   "type": "potion"
  },
- "3 Предметы/Предметы/Elixir of Mp III.md": {
+ "3 Предметы/Предметы/Elixir of Mana III.md": {
   "gold": "150.0",
   "rawcode": "I569",
   "status": "in_map",
   "type": "potion"
  },
- "3 Предметы/Предметы/Elixir of Mp IV.md": {
+ "3 Предметы/Предметы/Elixir of Mana IV.md": {
   "gold": "270.0",
   "rawcode": "I56B",
   "status": "in_map",
   "type": "potion"
  },
- "3 Предметы/Предметы/Enhanced Huntress Arrows Recipe.md": {
-  "gold": "975.0",
-  "level": "20.0",
-  "rawcode": "I01S",
-  "slot": "Right hand",
+ "3 Предметы/Предметы/Elixir of Mana.md": {
+  "gold": "25.0",
+  "rawcode": "I018",
   "status": "in_map",
-  "type": "recipe"
+  "type": "potion"
  },
  "3 Предметы/Предметы/Executioner's Greataxe.md": {
   "gold": "3200.0",
@@ -998,9 +1028,9 @@
   "recipe": [
    "[[Frostbound Aegis Recipe]]",
    "[[Frost Shard]]",
-   "[[Hardened steel]]",
-   "[[Improved wood]]",
-   "[[The Reinforcement Stone]]"
+   "[[Hardened Steel]]",
+   "[[Improved Wood]]",
+   "[[Reinforcement Stone]]"
   ],
   "set": "[[Frostbound Set]]",
   "slot": "Left Hand",
@@ -1029,7 +1059,7 @@
    "[[Frostbound Cuirass Recipe]]",
    "[[Balar's Frozen Heart]]",
    "[[Frost Shard]]",
-   "[[Hardened steel]]"
+   "[[Hardened Steel]]"
   ],
   "set": "[[Frostbound Set]]",
   "slot": "Breast",
@@ -1168,7 +1198,7 @@
    "[[Grave Dust]]",
    "[[Ghoul Claw]]",
    "[[Quality Leather]]",
-   "[[The Reinforcement Stone]]"
+   "[[Reinforcement Stone]]"
   ],
   "set": "[[Ghoulhide Set]]",
   "slot": "Breast",
@@ -1197,8 +1227,8 @@
    "[[Glacial Spire Recipe]]",
    "[[Starweave Scepter]]",
    "[[Frost Shard]]",
-   "[[Improved wood]]",
-   "[[The Reinforcement Stone]]"
+   "[[Improved Wood]]",
+   "[[Reinforcement Stone]]"
   ],
   "slot": "Weapons",
   "stats": [
@@ -1252,6 +1282,7 @@
  },
  "3 Предметы/Предметы/Gloves of Clarity Recipe.md": {
   "gold": "350.0",
+  "level": "10.0",
   "rawcode": "I01N",
   "slot": "Gloves",
   "status": "in_map",
@@ -1262,9 +1293,9 @@
   "level": "10.0",
   "rawcode": "I01O",
   "recipe": [
-   "[[Elixir Mp]]",
+   "[[Elixir of Mana]]",
    "[[Cloth]]",
-   "[[Rookie gloves]]",
+   "[[Rookie Gloves]]",
    "[[Gloves of Clarity Recipe]]",
    "[[Thread]]"
   ],
@@ -1315,24 +1346,24 @@
   "type": "equipment",
   "vp": "185.0"
  },
- "3 Предметы/Предметы/Hardened steel Recipe.md": {
+ "3 Предметы/Предметы/Hardened Steel Recipe.md": {
   "gold": "150.0",
   "rawcode": "I046",
   "status": "in_map",
   "type": "recipe"
  },
- "3 Предметы/Предметы/Hardened steel.md": {
+ "3 Предметы/Предметы/Hardened Steel.md": {
   "gold": "290.0",
   "rawcode": "I01Y",
   "recipe": [
-   "[[Hardened steel Recipe]]",
+   "[[Hardened Steel Recipe]]",
    "[[Steel]]",
    "[[Sharpening Stone]]"
   ],
   "status": "in_map",
   "type": "material"
  },
- "3 Предметы/Предметы/Heart of Wulfern.md": {
+ "3 Предметы/Предметы/Heart of Wolfern.md": {
   "level": "5.0",
   "rawcode": "I02A",
   "slot": "Amulet",
@@ -1379,7 +1410,7 @@
    "[[Windstrider Boots]]",
    "[[Frost Shard]]",
    "[[Quality Leather]]",
-   "[[The Reinforcement Stone]]"
+   "[[Reinforcement Stone]]"
   ],
   "slot": "Shoes",
   "stats": [
@@ -1404,7 +1435,7 @@
   "type": "equipment",
   "vp": "35.0"
  },
- "3 Предметы/Предметы/Huntress Battle Bow Recipe.md": {
+ "3 Предметы/Предметы/Huntress's Battle Bow Recipe.md": {
   "gold": "975.0",
   "level": "20.0",
   "rawcode": "I01T",
@@ -1416,10 +1447,10 @@
   "level": "20.0",
   "rawcode": "I01Q",
   "recipe": [
-   "[[Treated wood]]",
-   "[[The Reinforcement Stone]]",
-   "[[Huntress Battle Bow Recipe]]",
-   "[[Wooden bow]]"
+   "[[Treated Wood]]",
+   "[[Reinforcement Stone]]",
+   "[[Huntress's Battle Bow Recipe]]",
+   "[[Wooden Bow]]"
   ],
   "set": "[[Huntress Set]]",
   "slot": "Left Hand",
@@ -1430,6 +1461,37 @@
   "status": "in_map",
   "type": "equipment",
   "vp": "84.0"
+ },
+ "3 Предметы/Предметы/Huntress's Enhanced Arrows Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I01S",
+  "slot": "Right hand",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Huntress's Enhanced Arrows.md": {
+  "gold": "225.0",
+  "level": "20.0",
+  "rawcode": "I01R",
+  "recipe": [
+   "[[Huntress's Enhanced Arrows Recipe]]",
+   "[[Huntress Arrows]]",
+   "[[Reinforcement Stone]]",
+   "[[Wood]]",
+   "[[Sharpening Stone]]"
+  ],
+  "set": "[[Huntress Set]]",
+  "slot": "Right hand",
+  "stats": [
+   "+5 Damage",
+   "+3 Agility",
+   "+3 Intelligence",
+   "+5% Attack Speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "89.0"
  },
  "3 Предметы/Предметы/Huntress's Quiver Recipe.md": {
   "gold": "425.0",
@@ -1447,7 +1509,7 @@
    "[[Huntress's Quiver Recipe]]",
    "[[Leather]]",
    "[[Thread]]",
-   "[[The Reinforcement Stone]]"
+   "[[Reinforcement Stone]]"
   ],
   "set": "[[Huntress Set]]",
   "slot": "Spine",
@@ -1460,53 +1522,35 @@
   "type": "equipment",
   "vp": "65.0"
  },
- "3 Предметы/Предметы/Huntress's enhanced arrows.md": {
-  "gold": "225.0",
-  "level": "20.0",
-  "rawcode": "I01R",
-  "recipe": [
-   "[[Enhanced Huntress Arrows Recipe]]",
-   "[[Huntress Arrows]]",
-   "[[The Reinforcement Stone]]",
-   "[[Wood]]",
-   "[[Sharpening Stone]]"
-  ],
-  "set": "[[Huntress Set]]",
-  "slot": "Right hand",
-  "stats": [
-   "+5 Damage",
-   "+3 Agility",
-   "+3 Intelligence",
-   "+5% Attack Speed"
-  ],
+ "3 Предметы/Предметы/Ice Shard.md": {
+  "rawcode": "I00Q",
   "status": "in_map",
-  "type": "equipment",
-  "vp": "89.0"
+  "type": "quest"
  },
- "3 Предметы/Предметы/Improved wood Recipe.md": {
+ "3 Предметы/Предметы/Improved Wood Recipe.md": {
   "gold": "150.0",
   "rawcode": "I048",
   "status": "in_map",
   "type": "recipe"
  },
- "3 Предметы/Предметы/Improved wood.md": {
+ "3 Предметы/Предметы/Improved Wood.md": {
   "gold": "250.0",
   "rawcode": "I01W",
   "recipe": [
-   "[[Improved wood Recipe]]",
-   "[[Treated wood]]",
+   "[[Improved Wood Recipe]]",
+   "[[Treated Wood]]",
    "[[Sharpening Stone]]"
   ],
   "status": "in_map",
   "type": "material"
  },
- "3 Предметы/Предметы/Iron ore.md": {
+ "3 Предметы/Предметы/Iron Ore.md": {
   "gold": "75.0",
   "rawcode": "I01G",
   "status": "in_map",
   "type": "material"
  },
- "3 Предметы/Предметы/Iron sword.md": {
+ "3 Предметы/Предметы/Iron Sword.md": {
   "gold": "525.0",
   "level": "5.0",
   "rawcode": "I00G",
@@ -1533,13 +1577,12 @@
   "type": "equipment",
   "vp": "110.0"
  },
- "3 Предметы/Предметы/Leather Recipe.md": {
-  "gold": "40.0",
-  "rawcode": "I01B",
+ "3 Предметы/Предметы/Key to the East Gate.md": {
+  "rawcode": "I019",
   "status": "in_map",
-  "type": "recipe"
+  "type": "quest"
  },
- "3 Предметы/Предметы/Leather cape.md": {
+ "3 Предметы/Предметы/Leather Cape.md": {
   "gold": "725.0",
   "level": "10.0",
   "rawcode": "I00J",
@@ -1553,11 +1596,17 @@
   "type": "equipment",
   "vp": "107.0"
  },
+ "3 Предметы/Предметы/Leather Recipe.md": {
+  "gold": "40.0",
+  "rawcode": "I01B",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Leather.md": {
   "gold": "250.0",
   "rawcode": "I01J",
   "recipe": [
-   "[[Animal skin]]",
+   "[[Animal Skin]]",
    "[[Leather Recipe]]"
   ],
   "status": "in_map",
@@ -1589,6 +1638,18 @@
   "rawcode": "I038",
   "status": "in_map",
   "type": "book"
+ },
+ "3 Предметы/Предметы/Lost Ring.md": {
+  "level": "5.0",
+  "rawcode": "I00A",
+  "slot": "Ring",
+  "stats": [
+   "+3 Armor",
+   "+3 Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "57.0"
  },
  "3 Предметы/Предметы/Magic Branch.md": {
   "gold": "550.0",
@@ -1634,8 +1695,8 @@
    "[[Mourning Cowl Recipe]]",
    "[[Grave Dust]]",
    "[[Cloth]]",
-   "[[Improved wood]]",
-   "[[The Reinforcement Stone]]"
+   "[[Improved Wood]]",
+   "[[Reinforcement Stone]]"
   ],
   "set": "[[Mourning Weave Set]]",
   "slot": "Head",
@@ -1680,7 +1741,7 @@
    "[[Ectoplasm]]",
    "[[Grave Dust]]",
    "[[Cloth]]",
-   "[[Improved wood]]"
+   "[[Improved Wood]]"
   ],
   "set": "[[Mourning Weave Set]]",
   "slot": "Neck",
@@ -1693,6 +1754,11 @@
   "status": "in_map",
   "type": "equipment",
   "vp": "200.0"
+ },
+ "3 Предметы/Предметы/Noaru Trophy.md": {
+  "rawcode": "I580",
+  "status": "in_map",
+  "type": "quest"
  },
  "3 Предметы/Предметы/Ossuary Greataxe Recipe.md": {
   "gold": "1600.0",
@@ -1710,8 +1776,8 @@
    "[[Ossuary Greataxe Recipe]]",
    "[[Glacierbreaker Maul]]",
    "[[Grave Dust]]",
-   "[[Hardened steel]]",
-   "[[The Reinforcement Stone]]"
+   "[[Hardened Steel]]",
+   "[[Reinforcement Stone]]"
   ],
   "slot": "Two-Handed",
   "stats": [
@@ -1722,14 +1788,6 @@
   "status": "in_map",
   "type": "equipment",
   "vp": "340.0"
- },
- "3 Предметы/Предметы/Outlaw Boots Recipe.md": {
-  "gold": "350.0",
-  "level": "10.0",
-  "rawcode": "I01M",
-  "slot": "Shoes",
-  "status": "in_map",
-  "type": "recipe"
  },
  "3 Предметы/Предметы/Packleader's Arrows Recipe.md": {
   "gold": "1800.0",
@@ -1746,9 +1804,9 @@
   "recipe": [
    "[[Packleader's Arrows Recipe]]",
    "[[Frost Shard]]",
-   "[[Improved wood]]",
+   "[[Improved Wood]]",
    "[[Quality Leather]]",
-   "[[The Reinforcement Stone]]"
+   "[[Reinforcement Stone]]"
   ],
   "set": "[[Packleader's Set]]",
   "slot": "Right hand",
@@ -1805,7 +1863,7 @@
   "type": "equipment",
   "vp": "170.0"
  },
- "3 Предметы/Предметы/Paw of Bernaos.md": {
+ "3 Предметы/Предметы/Paw of Bernaoz.md": {
   "gold": "350.0",
   "level": "10.0",
   "rawcode": "I012",
@@ -1856,6 +1914,12 @@
   "status": "in_map",
   "type": "material"
  },
+ "3 Предметы/Предметы/Reinforcement Stone.md": {
+  "gold": "75.0",
+  "rawcode": "I020",
+  "status": "in_map",
+  "type": "material"
+ },
  "3 Предметы/Предметы/Rimeguard Helm.md": {
   "gold": "2500.0",
   "level": "35.0",
@@ -1883,14 +1947,22 @@
   "type": "equipment",
   "vp": "160.0"
  },
+ "3 Предметы/Предметы/Ring of Sage's Wisdom Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I02T",
+  "slot": "Ring",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Ring of Sage's Wisdom.md": {
   "level": "20.0",
   "rawcode": "I02O",
   "recipe": [
-   "[[Wisdom Ring Recipe]]",
+   "[[Ring of Sage's Wisdom Recipe]]",
    "[[Sharpening Stone]]",
    "[[Steel]]",
-   "[[The Reinforcement Stone]]",
+   "[[Reinforcement Stone]]",
    "[[Sage Ring]]"
   ],
   "set": "[[Sage Set]]",
@@ -1922,7 +1994,15 @@
   "unique": "true",
   "vp": "230.0"
  },
- "3 Предметы/Предметы/Robber's boots.md": {
+ "3 Предметы/Предметы/Robber's Boots Recipe.md": {
+  "gold": "350.0",
+  "level": "10.0",
+  "rawcode": "I01M",
+  "slot": "Shoes",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Robber's Boots.md": {
   "gold": "455.0",
   "level": "10.0",
   "rawcode": "I01L",
@@ -1930,8 +2010,8 @@
    "[[Thread]]",
    "[[Cloth]]",
    "[[Leather]]",
-   "[[Broken boots]]",
-   "[[Outlaw Boots Recipe]]"
+   "[[Broken Boots]]",
+   "[[Robber's Boots Recipe]]"
   ],
   "slot": "Shoes",
   "stats": [
@@ -1943,7 +2023,7 @@
   "type": "equipment",
   "vp": "92.0"
  },
- "3 Предметы/Предметы/Robust leather boots.md": {
+ "3 Предметы/Предметы/Robust Leather Boots.md": {
   "gold": "250.0",
   "level": "15.0",
   "rawcode": "I02H",
@@ -1957,7 +2037,7 @@
   "type": "equipment",
   "vp": "90.0"
  },
- "3 Предметы/Предметы/Rookie gloves.md": {
+ "3 Предметы/Предметы/Rookie Gloves.md": {
   "gold": "350.0",
   "level": "1.0",
   "rawcode": "I00F",
@@ -2008,8 +2088,8 @@
    "[[Rotwood Staff Recipe]]",
    "[[Starweave Scepter]]",
    "[[Grave Dust]]",
-   "[[Improved wood]]",
-   "[[The Reinforcement Stone]]"
+   "[[Improved Wood]]",
+   "[[Reinforcement Stone]]"
   ],
   "slot": "Weapons",
   "stats": [
@@ -2062,8 +2142,8 @@
    "[[Sage's Girdles Recipe]]",
    "[[Thread]]",
    "[[Cloth]]",
-   "[[The Reinforcement Stone]]",
-   "[[Broken boots]]"
+   "[[Reinforcement Stone]]",
+   "[[Broken Boots]]"
   ],
   "set": "[[Sage Set]]",
   "slot": "Shoes",
@@ -2075,14 +2155,6 @@
   "status": "in_map",
   "type": "equipment",
   "vp": "70.0"
- },
- "3 Предметы/Предметы/Sage's Mantle Recipe.md": {
-  "gold": "975.0",
-  "level": "20.0",
-  "rawcode": "I02V",
-  "slot": "Breast",
-  "status": "in_map",
-  "type": "recipe"
  },
  "3 Предметы/Предметы/Scout's Staff.md": {
   "level": "10.0",
@@ -2143,7 +2215,7 @@
    "[[Windstrider Boots]]",
    "[[Grave Dust]]",
    "[[Quality Leather]]",
-   "[[The Reinforcement Stone]]"
+   "[[Reinforcement Stone]]"
   ],
   "slot": "Shoes",
   "stats": [
@@ -2170,8 +2242,8 @@
   "recipe": [
    "[[Signet of the Frozen Heart Recipe]]",
    "[[Frost Shard]]",
-   "[[Hardened steel]]",
-   "[[The Reinforcement Stone]]"
+   "[[Hardened Steel]]",
+   "[[Reinforcement Stone]]"
   ],
   "slot": "Ring",
   "stats": [
@@ -2183,7 +2255,7 @@
   "type": "equipment",
   "vp": "150.0"
  },
- "3 Предметы/Предметы/Simple axe.md": {
+ "3 Предметы/Предметы/Simple Axe.md": {
   "gold": "475.0",
   "level": "5.0",
   "rawcode": "I006",
@@ -2209,7 +2281,7 @@
   "type": "equipment",
   "vp": "140.0"
  },
- "3 Предметы/Предметы/Spider venom.md": {
+ "3 Предметы/Предметы/Spider Venom.md": {
   "rawcode": "I02E",
   "status": "in_map",
   "type": "other"
@@ -2238,13 +2310,13 @@
   "gold": "290.0",
   "rawcode": "I01K",
   "recipe": [
-   "[[Iron ore]]",
+   "[[Iron Ore]]",
    "[[Steel Recipe]]"
   ],
   "status": "in_map",
   "type": "material"
  },
- "3 Предметы/Предметы/Sting of Amatistsa.md": {
+ "3 Предметы/Предметы/Sting of Amatista.md": {
   "level": "15.0",
   "rawcode": "I02P",
   "slot": "Neck",
@@ -2255,6 +2327,23 @@
   "status": "in_map",
   "type": "equipment",
   "vp": "105.0"
+ },
+ "3 Предметы/Предметы/Stolen Ring.md": {
+  "level": "5.0",
+  "rawcode": "I00C",
+  "slot": "Ring",
+  "stats": [
+   "+50 Health",
+   "+1 Health Regeneration"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "20.0"
+ },
+ "3 Предметы/Предметы/Stone of Life.md": {
+  "rawcode": "I005",
+  "status": "in_map",
+  "type": "quest"
  },
  "3 Предметы/Предметы/Sword of the Wise Knight.md": {
   "gold": "625.0",
@@ -2270,98 +2359,8 @@
   "type": "equipment",
   "vp": "77.0"
  },
- "3 Предметы/Предметы/The Amatista Trophy.md": {
-  "rawcode": "I02J",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The Askara Trophy.md": {
-  "rawcode": "I582",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The Balar Trophy.md": {
-  "rawcode": "I584",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The Bernaoz Trophy.md": {
-  "rawcode": "I02K",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The Cospar Trophy.md": {
-  "rawcode": "I581",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The Cronk Trophy.md": {
-  "rawcode": "I583",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The Lost Ring.md": {
-  "level": "5.0",
-  "rawcode": "I00A",
-  "slot": "Ring",
-  "stats": [
-   "+3 Armor",
-   "+3 Strength"
-  ],
-  "status": "in_map",
-  "type": "equipment",
-  "vp": "57.0"
- },
- "3 Предметы/Предметы/The Noaru Trophy.md": {
-  "rawcode": "I580",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The Reinforcement Stone.md": {
-  "gold": "75.0",
-  "rawcode": "I020",
-  "status": "in_map",
-  "type": "material"
- },
- "3 Предметы/Предметы/The Stolen Ring.md": {
-  "level": "5.0",
-  "rawcode": "I00C",
-  "slot": "Ring",
-  "stats": [
-   "+50 Health",
-   "+1 Health Regeneration"
-  ],
-  "status": "in_map",
-  "type": "equipment",
-  "vp": "20.0"
- },
- "3 Предметы/Предметы/The Stone of Life.md": {
-  "rawcode": "I005",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The Talisman of the Forest.md": {
+ "3 Предметы/Предметы/Talisman of the Forest.md": {
   "rawcode": "I00E",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The Wand of Healing Quest.md": {
-  "rawcode": "I011",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The Wolfern Trophy.md": {
-  "rawcode": "I02L",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The ancient rune of Eydirsgula.md": {
-  "rawcode": "I02D",
-  "status": "in_map",
-  "type": "quest"
- },
- "3 Предметы/Предметы/The key to the East Gate.md": {
-  "rawcode": "I019",
   "status": "in_map",
   "type": "quest"
  },
@@ -2404,18 +2403,18 @@
   "status": "in_map",
   "type": "material"
  },
- "3 Предметы/Предметы/Treated wood Recipe.md": {
+ "3 Предметы/Предметы/Treated Wood Recipe.md": {
   "gold": "45.0",
   "rawcode": "I01D",
   "status": "in_map",
   "type": "recipe"
  },
- "3 Предметы/Предметы/Treated wood.md": {
+ "3 Предметы/Предметы/Treated Wood.md": {
   "gold": "275.0",
   "rawcode": "I01V",
   "recipe": [
    "[[Wood]]",
-   "[[Treated wood Recipe]]"
+   "[[Treated Wood Recipe]]"
   ],
   "status": "in_map",
   "type": "material"
@@ -2452,6 +2451,40 @@
   "type": "equipment",
   "vp": "190.0"
  },
+ "3 Предметы/Предметы/Wand of Healing Quest.md": {
+  "rawcode": "I011",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/Warlord's Breastplate Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I02S",
+  "slot": "Breast",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Warlord's Breastplate.md": {
+  "gold": "820.0",
+  "level": "20.0",
+  "rawcode": "I02B",
+  "recipe": [
+   "[[Warlord's Breastplate Recipe]]",
+   "[[Steel]]",
+   "[[Cloth]]",
+   "[[Reinforcement Stone]]",
+   "[[Sharpening Stone]]"
+  ],
+  "set": "[[Warlord Set]]",
+  "slot": "Breast",
+  "stats": [
+   "+4 Armor",
+   "+100 Health"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "90.0"
+ },
  "3 Предметы/Предметы/Warlord's Helmet Recipe.md": {
   "gold": "425.0",
   "level": "15.0",
@@ -2467,9 +2500,9 @@
    "[[Steel]]",
    "[[Cloth]]",
    "[[Leather]]",
-   "[[Warrior helmet]]",
+   "[[Warrior Helmet]]",
    "[[Warlord's Helmet Recipe]]",
-   "[[The Reinforcement Stone]]"
+   "[[Reinforcement Stone]]"
   ],
   "set": "[[Warlord Set]]",
   "slot": "Head",
@@ -2497,8 +2530,8 @@
   "recipe": [
    "[[Warlord's Shield Recipe]]",
    "[[Steel]]",
-   "[[Treated wood]]",
-   "[[The Reinforcement Stone]]",
+   "[[Treated Wood]]",
+   "[[Reinforcement Stone]]",
    "[[Wooden Shield]]"
   ],
   "set": "[[Warlord Set]]",
@@ -2512,36 +2545,7 @@
   "type": "equipment",
   "vp": "87.0"
  },
- "3 Предметы/Предметы/Warlord's Stan Recipe.md": {
-  "gold": "975.0",
-  "level": "20.0",
-  "rawcode": "I02S",
-  "slot": "Breast",
-  "status": "in_map",
-  "type": "recipe"
- },
- "3 Предметы/Предметы/Warlord's State.md": {
-  "gold": "820.0",
-  "level": "20.0",
-  "rawcode": "I02B",
-  "recipe": [
-   "[[Warlord's Stan Recipe]]",
-   "[[Steel]]",
-   "[[Cloth]]",
-   "[[The Reinforcement Stone]]",
-   "[[Sharpening Stone]]"
-  ],
-  "set": "[[Warlord Set]]",
-  "slot": "Breast",
-  "stats": [
-   "+4 Armor",
-   "+100 Health"
-  ],
-  "status": "in_map",
-  "type": "equipment",
-  "vp": "90.0"
- },
- "3 Предметы/Предметы/Warrior helmet.md": {
+ "3 Предметы/Предметы/Warrior Helmet.md": {
   "gold": "345.0",
   "level": "5.0",
   "rawcode": "I00K",
@@ -2582,19 +2586,29 @@
   "type": "equipment",
   "vp": "152.0"
  },
- "3 Предметы/Предметы/Wisdom Ring Recipe.md": {
-  "gold": "975.0",
-  "level": "20.0",
-  "rawcode": "I02T",
-  "slot": "Right hand",
+ "3 Предметы/Предметы/Wolfern Trophy.md": {
+  "rawcode": "I02L",
   "status": "in_map",
-  "type": "recipe"
+  "type": "quest"
  },
  "3 Предметы/Предметы/Wood.md": {
   "gold": "55.0",
   "rawcode": "I01U",
   "status": "in_map",
   "type": "material"
+ },
+ "3 Предметы/Предметы/Wooden Bow.md": {
+  "gold": "550.0",
+  "level": "5.0",
+  "rawcode": "I00I",
+  "slot": "Left hand",
+  "stats": [
+   "+5 Damage",
+   "+3 Agility"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "27.0"
  },
  "3 Предметы/Предметы/Wooden Shield.md": {
   "gold": "550.0",
@@ -2608,19 +2622,6 @@
   "status": "in_map",
   "type": "equipment",
   "vp": "90.0"
- },
- "3 Предметы/Предметы/Wooden bow.md": {
-  "gold": "550.0",
-  "level": "5.0",
-  "rawcode": "I00I",
-  "slot": "Left hand",
-  "stats": [
-   "+5 Damage",
-   "+3 Agility"
-  ],
-  "status": "in_map",
-  "type": "equipment",
-  "vp": "27.0"
  },
  "3 Предметы/Сеты/Askara's Set.md": {
   "bonuses": [
@@ -2643,7 +2644,7 @@
   ],
   "items": [
    "[[Bandit's Helmet]]",
-   "[[Bandit's axe]]",
+   "[[Bandit's Axe]]",
    "[[Bandit's Gloves]]"
   ],
   "pieces": "3.0",
@@ -2700,7 +2701,7 @@
   "items": [
    "[[Huntress's Battle Bow]]",
    "[[Huntress's Quiver]]",
-   "[[Huntress's enhanced arrows]]"
+   "[[Huntress's Enhanced Arrows]]"
   ],
   "pieces": "3.0",
   "status": "in_map",
@@ -2755,7 +2756,7 @@
   ],
   "items": [
    "[[Warlord's Helmet]]",
-   "[[Warlord's State]]",
+   "[[Warlord's Breastplate]]",
    "[[Warlord's Shield]]"
   ],
   "pieces": "3.0",
@@ -2773,12 +2774,12 @@
   "damage": "68–72",
   "drops": [
    "[[Scout's Staff]]",
-   "[[Robust leather boots]]",
-   "[[The Reinforcement Stone]]",
+   "[[Robust Leather Boots]]",
+   "[[Reinforcement Stone]]",
    "[[Huntress's Quiver Recipe]]",
-   "[[Bandit Gloves Recipe]]",
+   "[[Bandit's Gloves Recipe]]",
    "[[Warlord's Helmet Recipe]]",
-   "[[Sting of Amatistsa]]",
+   "[[Sting of Amatista]]",
    "[[Sword of the Wise Knight]]",
    "[[Sage's Girdles Recipe]]"
   ],
@@ -2844,14 +2845,14 @@
   "cooldown": "1.2",
   "damage": "46–50",
   "drops": [
-   "[[Paw of Bernaos]]",
+   "[[Paw of Bernaoz]]",
    "[[Apprentice Shirt]]",
    "[[Special Ring]]",
-   "[[Outlaw Boots Recipe]]",
-   "[[The Reinforcement Stone]]",
-   "[[Book Of Profession Druid]]",
-   "[[Book Of Profession Knight]]",
-   "[[Book Of Profession Bard]]",
+   "[[Robber's Boots Recipe]]",
+   "[[Reinforcement Stone]]",
+   "[[Book of Profession Druid]]",
+   "[[Book of Profession Knight]]",
+   "[[Book of Profession Bard]]",
    "[[Leather]]",
    "[[Steel]]",
    "[[Gold Coin]]"
@@ -2955,7 +2956,7 @@
    "[[Huntress's Quiver]]",
    "[[Ring of Sage's Wisdom]]",
    "[[Bandit's Gloves]]",
-   "[[Bandit's axe]]",
+   "[[Bandit's Axe]]",
    "[[Cloak of Noaru]]",
    "[[Amulet of Noaru]]"
   ],
@@ -2980,18 +2981,18 @@
   "boss_id": "taro",
   "damage": "66+",
   "drops": [
-   "[[Outlaw Boots Recipe]]",
+   "[[Robber's Boots Recipe]]",
    "[[Gloves of Clarity Recipe]]",
    "[[Forest Hunter's Axe]]",
    "[[Huntress Arrows]]",
    "[[Leather]]",
    "[[Cloth]]",
-   "[[Book Of Profession Archer]]",
-   "[[Book Of Profession Mage]]",
-   "[[Book Of Profession Warlock]]",
-   "[[The Reinforcement Stone]]",
+   "[[Book of Profession Archer]]",
+   "[[Book of Profession Mage]]",
+   "[[Book of Profession Warlock]]",
+   "[[Reinforcement Stone]]",
    "[[Gold Coin]]",
-   "[[The key to the East Gate]]"
+   "[[Key to the East Gate]]"
   ],
   "hp": "6000.0",
   "instance": "false",
@@ -3015,16 +3016,16 @@
   "cooldown": "1.2",
   "damage": "27–31",
   "drops": [
-   "[[Heart of Wulfern]]",
-   "[[Warrior helmet]]",
+   "[[Heart of Wolfern]]",
+   "[[Warrior Helmet]]",
    "[[Sage Ring]]",
-   "[[The Reinforcement Stone]]",
-   "[[Book Of Profession Cursed]]",
+   "[[Reinforcement Stone]]",
+   "[[Book of Profession Cursed]]",
    "[[Torn Cloth]]",
-   "[[Animal skin]]",
+   "[[Animal Skin]]",
    "[[Leather]]",
    "[[Gold Coin]]",
-   "[[Book Of Profession Berserk]]"
+   "[[Book of Profession Berserk]]"
   ],
   "hp": "3200.0",
   "instance": "false",
@@ -3045,9 +3046,9 @@
   "number": "9.0",
   "repeatable": "false",
   "rewards": [
-   "[[Warlord's State]]",
+   "[[Warlord's Breastplate]]",
    "[[Cloak of the Sage]]",
-   "[[Bandit's axe]]",
+   "[[Bandit's Axe]]",
    "[[Bandit's Helmet]]",
    "[[Ring of Sage's Wisdom]]",
    "[[Warlord's Shield]]"
@@ -3175,17 +3176,18 @@
   "count": "5+N",
   "giver": "Ice Mage Rilai",
   "gold": "650.0",
-  "level_max": "35.0",
+  "level_max": "27.0",
+  "level_min": "15.0",
   "location": "[[Magic Grove]]",
   "name": "Mysterious Energy",
   "number": "10.0",
   "repeatable": "true",
   "rewards": [
-   "[[Enhanced Huntress Arrows Recipe]]",
+   "[[Huntress's Enhanced Arrows Recipe]]",
    "[[Sage's Girdles Recipe]]",
-   "[[Wisdom Ring Recipe]]",
-   "[[Sage's Mantle Recipe]]",
-   "[[Huntress Battle Bow Recipe]]",
+   "[[Ring of Sage's Wisdom Recipe]]",
+   "[[Cloak of the Sage Recipe]]",
+   "[[Huntress's Battle Bow Recipe]]",
    "[[Huntress's Quiver Recipe]]"
   ],
   "status": "implemented",
@@ -3200,7 +3202,8 @@
   "count": "8+N",
   "giver": "Stonebeard Garr",
   "gold": "650.0",
-  "level_max": "35.0",
+  "level_max": "27.0",
+  "level_min": "15.0",
   "location": "[[Magic Grove]]",
   "name": "Mysterious Rage",
   "number": "11.0",
@@ -3208,10 +3211,10 @@
   "rewards": [
    "[[Warlord's Helmet Recipe]]",
    "[[Warlord's Shield Recipe]]",
-   "[[Bandit Helmet Recipe]]",
-   "[[Bandit Gloves Recipe]]",
+   "[[Bandit's Helmet Recipe]]",
+   "[[Bandit's Gloves Recipe]]",
    "[[Bandit's Axe Recipe]]",
-   "[[Warlord's Stan Recipe]]"
+   "[[Warlord's Breastplate Recipe]]"
   ],
   "status": "implemented",
   "tag": "Repeatable",
@@ -3309,7 +3312,7 @@
   "number": "7.0",
   "repeatable": "false",
   "rewards": [
-   "[[Leather cape]]",
+   "[[Leather Cape]]",
    "[[Special Ring]]",
    "[[Gloves of Clarity]]",
    "[[Special Ring]]"
@@ -3326,17 +3329,18 @@
   "count": "3+N",
   "giver": "Priestess of the Moon",
   "gold": "450.0",
-  "level_max": "30.0",
+  "level_max": "20.0",
+  "level_min": "10.0",
   "location": "[[Poisonous Lands]]",
   "name": "Spider Venom",
   "number": "8.0",
   "repeatable": "true",
   "rewards": [
-   "[[Spider venom]]",
+   "[[Spider Venom]]",
    "[[Poison Arrows Recipe]]",
-   "[[Outlaw Boots Recipe]]",
+   "[[Robber's Boots Recipe]]",
    "[[Gloves of Clarity Recipe]]",
-   "[[The Reinforcement Stone]]"
+   "[[Reinforcement Stone]]"
   ],
   "status": "implemented",
   "tag": "Repeatable",
@@ -3411,8 +3415,8 @@
   "number": "4.0",
   "repeatable": "false",
   "rewards": [
-   "[[Warrior helmet]]",
-   "[[Wooden bow]]"
+   "[[Warrior Helmet]]",
+   "[[Wooden Bow]]"
   ],
   "status": "implemented",
   "tag": "Part 1",
@@ -3432,7 +3436,7 @@
   "number": "5.0",
   "repeatable": "false",
   "rewards": [
-   "[[The Lost Ring]]"
+   "[[Lost Ring]]"
   ],
   "status": "implemented",
   "tag": "Part 2",
@@ -3449,9 +3453,9 @@
   "number": "6.0",
   "repeatable": "false",
   "rewards": [
-   "[[Warrior helmet]]",
+   "[[Warrior Helmet]]",
    "[[Poor Man's Hood]]",
-   "[[Robber's boots]]",
+   "[[Robber's Boots]]",
    "[[Forest Hunter's Axe]]",
    "[[Huntress Arrows]]",
    "[[Huntress Arrows]]"
@@ -3508,9 +3512,9 @@
   "number": "3.0",
   "repeatable": "false",
   "rewards": [
-   "[[The Stolen Ring]]",
+   "[[Stolen Ring]]",
    "[[Catcher's Ring]]",
-   "[[Broken boots]]"
+   "[[Broken Boots]]"
   ],
   "status": "implemented",
   "tag": "Raid",
@@ -3542,7 +3546,7 @@
   "damage": "33+",
   "drops": [
    "[[Torn Cloth]]",
-   "[[Elixir Mp]]",
+   "[[Elixir of Mana]]",
    "[[Apprentice Shirt]]",
    "[[Unusual Ball]]"
   ],
@@ -3561,7 +3565,7 @@
   "count": "13.0",
   "damage": "20+",
   "drops": [
-   "[[Animal skin]]",
+   "[[Animal Skin]]",
    "[[Magic Branch]]",
    "[[Catcher's Ring]]"
   ],
@@ -3581,9 +3585,9 @@
   "count": "8.0",
   "damage": "13+",
   "drops": [
-   "[[The Stolen Ring]]",
-   "[[Broken boots]]",
-   "[[Iron sword]]"
+   "[[Stolen Ring]]",
+   "[[Broken Boots]]",
+   "[[Iron Sword]]"
   ],
   "hp": "125.0",
   "level": "3.0",
@@ -3696,8 +3700,8 @@
   "count": "11.0",
   "damage": "25+",
   "drops": [
-   "[[Animal skin]]",
-   "[[Leather cape]]",
+   "[[Animal Skin]]",
+   "[[Leather Cape]]",
    "[[Forest Hunter's Axe]]",
    "[[Huntress Arrows]]"
   ],
@@ -3713,9 +3717,9 @@
   "count": "24.0",
   "damage": "10+",
   "drops": [
-   "[[Animal skin]]",
-   "[[Rookie gloves]]",
-   "[[Wooden bow]]"
+   "[[Animal Skin]]",
+   "[[Rookie Gloves]]",
+   "[[Wooden Bow]]"
   ],
   "hp": "95.0",
   "level": "1.0",
@@ -3793,8 +3797,8 @@
   "count": "6.0",
   "damage": "17–21",
   "drops": [
-   "[[Animal skin]]",
-   "[[The Lost Ring]]",
+   "[[Animal Skin]]",
+   "[[Lost Ring]]",
    "[[Poor Man's Hood]]"
   ],
   "hp": "165.0",
@@ -3851,7 +3855,7 @@
   "drops": [
    "[[Gloves of Clarity Recipe]]",
    "[[Scout's Staff]]",
-   "[[Spider venom]]",
+   "[[Spider Venom]]",
    "[[Special Ring]]",
    "[[Gloves of Clarity]]"
   ],
@@ -3885,7 +3889,7 @@
   "drops": [
    "[[Sage's Girdles Recipe]]",
    "[[Huntress's Quiver Recipe]]",
-   "[[Bandit Helmet Recipe]]",
+   "[[Bandit's Helmet Recipe]]",
    "[[Warlord's Helmet Recipe]]",
    "[[Sage's Girdles]]",
    "[[Huntress's Quiver]]",
@@ -3905,11 +3909,11 @@
   "count": "28.0",
   "damage": "29+",
   "drops": [
-   "[[Robust leather boots]]",
-   "[[Outlaw Boots Recipe]]",
+   "[[Robust Leather Boots]]",
+   "[[Robber's Boots Recipe]]",
    "[[Apprentice Shirt]]",
    "[[Unusual Ball]]",
-   "[[Robber's boots]]"
+   "[[Robber's Boots]]"
   ],
   "hp": "360.0",
   "level": "15.0",
@@ -3964,10 +3968,10 @@
   "count": "15.0",
   "damage": "58+",
   "drops": [
-   "[[Wisdom Ring Recipe]]",
-   "[[Huntress Battle Bow Recipe]]",
+   "[[Ring of Sage's Wisdom Recipe]]",
+   "[[Huntress's Battle Bow Recipe]]",
    "[[Warlord's Shield Recipe]]",
-   "[[Bandit Gloves Recipe]]",
+   "[[Bandit's Gloves Recipe]]",
    "[[Ring of Sage's Wisdom]]",
    "[[Huntress's Battle Bow]]",
    "[[Warlord's Shield]]",

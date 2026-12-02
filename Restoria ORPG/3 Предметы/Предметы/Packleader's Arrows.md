@@ -13,9 +13,9 @@ gold: 3000
 recipe:
   - "[[Packleader's Arrows Recipe]]"
   - "[[Frost Shard]]"
-  - "[[Improved wood]]"
+  - "[[Improved Wood]]"
   - "[[Quality Leather]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -37,9 +37,9 @@ Set: Packleader's
 |---|---|
 | [[Packleader's Arrows Recipe]] | 1 |
 | [[Frost Shard]] | 10 |
-| [[Improved wood]] | 2 |
+| [[Improved Wood]] | 2 |
 | [[Quality Leather]] | 2 |
-| [[The Reinforcement Stone]] | 1 |
+| [[Reinforcement Stone]] | 1 |
 
 ### Откуда
 

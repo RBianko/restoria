@@ -3,14 +3,14 @@ type: "shop"
 rawcode: "n00Q"
 location: "[[Middlestone]]"
 sells:
-  - "[[Iron ore]]"
+  - "[[Iron Ore]]"
   - "[[Sharpening Stone]]"
   - "[[Steel]]"
   - "[[Steel Recipe]]"
-  - "[[Hardened steel Recipe]]"
+  - "[[Hardened Steel Recipe]]"
   - "[[Warlord's Helmet Recipe]]"
-  - "[[Warrior helmet]]"
-  - "[[Iron sword]]"
+  - "[[Warrior Helmet]]"
+  - "[[Iron Sword]]"
 status: "in_map"
 ---
 
@@ -23,14 +23,14 @@ status: "in_map"
 
 | Товар | Ур. | Цена |
 |---|---|---|
-| [[Iron ore]] |  | 75 |
+| [[Iron Ore]] |  | 75 |
 | [[Sharpening Stone]] |  | 120 |
 | [[Steel]] |  | 290 |
 | [[Steel Recipe]] |  | 90 |
-| [[Hardened steel Recipe]] |  | 150 |
+| [[Hardened Steel Recipe]] |  | 150 |
 | [[Warlord's Helmet Recipe]] | 15 | 425 |
-| [[Warrior helmet]] | 5 | 345 |
-| [[Iron sword]] | 5 | 525 |
+| [[Warrior Helmet]] | 5 | 345 |
+| [[Iron Sword]] | 5 | 525 |
 %% generated:end %%
 
 ## Заметки

@@ -15,7 +15,7 @@ Ring
 Bounded
 Composition:
 Frost Shard - 10 pcs.
-Hardened steel - 2 pcs.
+Hardened Steel - 2 pcs.
 Reinforcement Stone - 2 pcs.
 ```
 

@@ -15,10 +15,10 @@ Weapons
 Bounded
 Composition:
 Reinforcement Stone  - 1 piece.
-Treated wood - 1 pc.
+Treated Wood - 1 pc.
 Steel - 3 pcs.
-Sharpening stone - 3 pcs.
-Simple axe (5th level)
+Sharpening Stone - 3 pcs.
+Simple Axe (5th level)
 ```
 
 ### Откуда

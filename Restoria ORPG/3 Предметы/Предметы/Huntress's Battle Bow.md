@@ -9,10 +9,10 @@ stats:
   - "+6 Agility"
 vp: 84.0
 recipe:
-  - "[[Treated wood]]"
-  - "[[The Reinforcement Stone]]"
-  - "[[Huntress Battle Bow Recipe]]"
-  - "[[Wooden bow]]"
+  - "[[Treated Wood]]"
+  - "[[Reinforcement Stone]]"
+  - "[[Huntress's Battle Bow Recipe]]"
+  - "[[Wooden Bow]]"
 status: "in_map"
 ---
 
@@ -30,10 +30,10 @@ Left Hand
 
 | Компонент | Шт. |
 |---|---|
-| [[Treated wood]] | 5 |
-| [[The Reinforcement Stone]] | 2 |
-| [[Huntress Battle Bow Recipe]] | 1 |
-| [[Wooden bow]] | 1 |
+| [[Treated Wood]] | 5 |
+| [[Reinforcement Stone]] | 2 |
+| [[Huntress's Battle Bow Recipe]] | 1 |
+| [[Wooden Bow]] | 1 |
 
 ### Откуда
 

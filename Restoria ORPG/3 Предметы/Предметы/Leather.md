@@ -3,7 +3,7 @@ type: "material"
 rawcode: "I01J"
 gold: 250
 recipe:
-  - "[[Animal skin]]"
+  - "[[Animal Skin]]"
   - "[[Leather Recipe]]"
 status: "in_map"
 ---
@@ -19,7 +19,7 @@ Used to create items.
 
 | Компонент | Шт. |
 |---|---|
-| [[Animal skin]] | 3 |
+| [[Animal Skin]] | 3 |
 | [[Leather Recipe]] | 1 |
 
 ### Откуда

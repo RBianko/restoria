@@ -13,8 +13,8 @@ recipe:
   - "[[Ossuary Greataxe Recipe]]"
   - "[[Glacierbreaker Maul]]"
   - "[[Grave Dust]]"
-  - "[[Hardened steel]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Hardened Steel]]"
+  - "[[Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -36,8 +36,8 @@ Two-Handed
 | [[Ossuary Greataxe Recipe]] | 1 |
 | [[Glacierbreaker Maul]] | 1 |
 | [[Grave Dust]] | 14 |
-| [[Hardened steel]] | 4 |
-| [[The Reinforcement Stone]] | 1 |
+| [[Hardened Steel]] | 4 |
+| [[Reinforcement Stone]] | 1 |
 
 ### Откуда
 

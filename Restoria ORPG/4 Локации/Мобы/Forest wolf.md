@@ -9,9 +9,9 @@ mana: 15
 armor: 1.0
 damage: "10+"
 drops:
-  - "[[Animal skin]]"
-  - "[[Rookie gloves]]"
-  - "[[Wooden bow]]"
+  - "[[Animal Skin]]"
+  - "[[Rookie Gloves]]"
+  - "[[Wooden Bow]]"
 ---
 
 %% generated:start %%
@@ -35,9 +35,9 @@ drops:
 
 | Предмет | Шанс | Примечание |
 |---|---|---|
-| [[Animal skin]] | 5 % |  |
-| [[Rookie gloves]] | 5 % |  |
-| [[Wooden bow]] | 5 % |  |
+| [[Animal Skin]] | 5 % |  |
+| [[Rookie Gloves]] | 5 % |  |
+| [[Wooden Bow]] | 5 % |  |
 %% generated:end %%
 
 ## Заметки

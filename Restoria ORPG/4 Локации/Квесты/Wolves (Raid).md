@@ -14,15 +14,15 @@ level_max: 20
 gold: 150
 xp: 200
 rewards:
-  - "[[The Stolen Ring]]"
+  - "[[Stolen Ring]]"
   - "[[Catcher's Ring]]"
-  - "[[Broken boots]]"
+  - "[[Broken Boots]]"
 ---
 
 %% generated:start %%
 Квест 3, зона [[Wolf Forest]], даёт Peasant Kerso.
 Цель: Kill Wolfern ×1.
-Награда: 150 золота, 200 опыта, один предмет из: [[The Stolen Ring]], [[Catcher's Ring]], [[Broken boots]].
+Награда: 150 золота, 200 опыта, один предмет из: [[Stolen Ring]], [[Catcher's Ring]], [[Broken Boots]].
 Награду получают герои до 20 ур.
 Условие: Q2 выполнен.
 Код: старая система квестов, `src/quests/setup.lua` (N = число игроков).

@@ -13,8 +13,8 @@ sells:
   - "[[Packleader's Grips Recipe]]"
   - "[[Frostbound Cuirass Recipe]]"
   - "[[Glacierbreaker Maul]]"
-  - "[[Elixir of Hp III]]"
-  - "[[Elixir of Mp III]]"
+  - "[[Elixir of Health III]]"
+  - "[[Elixir of Mana III]]"
 status: "in_map"
 ---
 
@@ -37,8 +37,8 @@ status: "in_map"
 | [[Packleader's Grips Recipe]] | 40 | 1800 |
 | [[Frostbound Cuirass Recipe]] | 40 | 1800 |
 | [[Glacierbreaker Maul]] | 35 | 5400 |
-| [[Elixir of Hp III]] |  | 100 |
-| [[Elixir of Mp III]] |  | 150 |
+| [[Elixir of Health III]] |  | 100 |
+| [[Elixir of Mana III]] |  | 150 |
 %% generated:end %%
 
 ## Заметки

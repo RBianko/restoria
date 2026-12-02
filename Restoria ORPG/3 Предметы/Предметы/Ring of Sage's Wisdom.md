@@ -10,10 +10,10 @@ stats:
   - "+1 Mana Regeneration"
 vp: 87.0
 recipe:
-  - "[[Wisdom Ring Recipe]]"
+  - "[[Ring of Sage's Wisdom Recipe]]"
   - "[[Sharpening Stone]]"
   - "[[Steel]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Reinforcement Stone]]"
   - "[[Sage Ring]]"
 status: "in_map"
 ---
@@ -33,10 +33,10 @@ Ring
 
 | Компонент | Шт. |
 |---|---|
-| [[Wisdom Ring Recipe]] | 1 |
+| [[Ring of Sage's Wisdom Recipe]] | 1 |
 | [[Sharpening Stone]] | 2 |
 | [[Steel]] | 3 |
-| [[The Reinforcement Stone]] | 1 |
+| [[Reinforcement Stone]] | 1 |
 | [[Sage Ring]] | 1 |
 
 ### Откуда

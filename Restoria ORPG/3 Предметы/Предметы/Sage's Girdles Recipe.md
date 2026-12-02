@@ -17,7 +17,7 @@ Composition:
 Reinforcement Stone  - 1 piece.
 Cloth - 4 pcs.
 Thread - 3 pcs.
-Broken boots (5th level)
+Broken Boots (5th level)
 ```
 
 ### Откуда

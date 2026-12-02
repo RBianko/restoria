@@ -6,7 +6,7 @@ sells:
   - "[[Torn Cloth]]"
   - "[[Cloth]]"
   - "[[Sage's Girdles Recipe]]"
-  - "[[Sage's Mantle Recipe]]"
+  - "[[Cloak of the Sage Recipe]]"
   - "[[Windstrider Boots]]"
   - "[[Starweave Scepter]]"
   - "[[Runebound Amulet]]"
@@ -30,7 +30,7 @@ status: "in_map"
 | [[Torn Cloth]] |  |  |
 | [[Cloth]] |  | 300 |
 | [[Sage's Girdles Recipe]] | 15 | 425 |
-| [[Sage's Mantle Recipe]] | 20 | 975 |
+| [[Cloak of the Sage Recipe]] | 20 | 975 |
 | [[Windstrider Boots]] | 25 | 1800 |
 | [[Starweave Scepter]] | 25 | 1750 |
 | [[Runebound Amulet]] | 25 | 1650 |

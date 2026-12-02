@@ -10,7 +10,7 @@ status: "in_map"
 
 ```
 Composition:
-Iron ore - 2 pcs.
+Iron Ore - 2 pcs.
 ```
 
 ### Откуда

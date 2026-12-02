@@ -16,14 +16,14 @@ abilities:
   - "ANbh"
   - "A03P"
 drops:
-  - "[[Paw of Bernaos]]"
+  - "[[Paw of Bernaoz]]"
   - "[[Apprentice Shirt]]"
   - "[[Special Ring]]"
-  - "[[Outlaw Boots Recipe]]"
-  - "[[The Reinforcement Stone]]"
-  - "[[Book Of Profession Druid]]"
-  - "[[Book Of Profession Knight]]"
-  - "[[Book Of Profession Bard]]"
+  - "[[Robber's Boots Recipe]]"
+  - "[[Reinforcement Stone]]"
+  - "[[Book of Profession Druid]]"
+  - "[[Book of Profession Knight]]"
+  - "[[Book of Profession Bard]]"
   - "[[Leather]]"
   - "[[Steel]]"
   - "[[Gold Coin]]"
@@ -55,14 +55,14 @@ HP указан для одного игрока, в бою он растёт с
 
 | Предмет | Шанс | Примечание |
 |---|---|---|
-| [[Paw of Bernaos]] | 25 % |  |
+| [[Paw of Bernaoz]] | 25 % |  |
 | [[Apprentice Shirt]] | 45 % |  |
 | [[Special Ring]] | 45 % |  |
-| [[Outlaw Boots Recipe]] | 65 % |  |
-| [[The Reinforcement Stone]] | 65 % |  |
-| [[Book Of Profession Druid]] | 50 % |  |
-| [[Book Of Profession Knight]] | 50 % |  |
-| [[Book Of Profession Bard]] | 50 % |  |
+| [[Robber's Boots Recipe]] | 65 % |  |
+| [[Reinforcement Stone]] | 65 % |  |
+| [[Book of Profession Druid]] | 50 % |  |
+| [[Book of Profession Knight]] | 50 % |  |
+| [[Book of Profession Bard]] | 50 % |  |
 | [[Leather]] | 85 % |  |
 | [[Steel]] | 35 % |  |
 | [[Gold Coin]] | 100 % |  |

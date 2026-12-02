@@ -2,7 +2,7 @@
 type: "set"
 items:
   - "[[Bandit's Helmet]]"
-  - "[[Bandit's axe]]"
+  - "[[Bandit's Axe]]"
   - "[[Bandit's Gloves]]"
 pieces: 3
 bonuses:
@@ -12,7 +12,7 @@ status: "in_map"
 ---
 
 %% generated:start %%
-**The Bandit's Set**
+**Bandit's Set**
 
 ### Бонусы
 

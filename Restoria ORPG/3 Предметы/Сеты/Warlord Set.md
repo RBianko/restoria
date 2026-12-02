@@ -2,7 +2,7 @@
 type: "set"
 items:
   - "[[Warlord's Helmet]]"
-  - "[[Warlord's State]]"
+  - "[[Warlord's Breastplate]]"
   - "[[Warlord's Shield]]"
 pieces: 3
 bonuses:
@@ -12,7 +12,7 @@ status: "in_map"
 ---
 
 %% generated:start %%
-**The Warlord's Set**
+**Warlord's Set**
 
 ### Бонусы
 

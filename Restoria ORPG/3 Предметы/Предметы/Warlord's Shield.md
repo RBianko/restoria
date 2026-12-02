@@ -13,8 +13,8 @@ gold: 550
 recipe:
   - "[[Warlord's Shield Recipe]]"
   - "[[Steel]]"
-  - "[[Treated wood]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Treated Wood]]"
+  - "[[Reinforcement Stone]]"
   - "[[Wooden Shield]]"
 status: "in_map"
 ---
@@ -36,8 +36,8 @@ Left Hand
 |---|---|
 | [[Warlord's Shield Recipe]] | 1 |
 | [[Steel]] | 3 |
-| [[Treated wood]] | 3 |
-| [[The Reinforcement Stone]] | 1 |
+| [[Treated Wood]] | 3 |
+| [[Reinforcement Stone]] | 1 |
 | [[Wooden Shield]] | 1 |
 
 ### Откуда

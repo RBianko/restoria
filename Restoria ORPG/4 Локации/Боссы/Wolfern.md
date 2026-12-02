@@ -18,16 +18,16 @@ abilities:
   - "A02P"
   - "A02S"
 drops:
-  - "[[Heart of Wulfern]]"
-  - "[[Warrior helmet]]"
+  - "[[Heart of Wolfern]]"
+  - "[[Warrior Helmet]]"
   - "[[Sage Ring]]"
-  - "[[The Reinforcement Stone]]"
-  - "[[Book Of Profession Cursed]]"
+  - "[[Reinforcement Stone]]"
+  - "[[Book of Profession Cursed]]"
   - "[[Torn Cloth]]"
-  - "[[Animal skin]]"
+  - "[[Animal Skin]]"
   - "[[Leather]]"
   - "[[Gold Coin]]"
-  - "[[Book Of Profession Berserk]]"
+  - "[[Book of Profession Berserk]]"
 ---
 
 %% generated:start %%
@@ -57,17 +57,17 @@ HP указан для одного игрока, в бою он растёт с
 
 | Предмет | Шанс | Примечание |
 |---|---|---|
-| [[Heart of Wulfern]] | 15 % |  |
-| [[Warrior helmet]] | 55 % |  |
+| [[Heart of Wolfern]] | 15 % |  |
+| [[Warrior Helmet]] | 55 % |  |
 | [[Sage Ring]] | 45 % |  |
-| [[The Reinforcement Stone]] | 35 % |  |
-| [[Book Of Profession Cursed]] | 2 % |  |
+| [[Reinforcement Stone]] | 35 % |  |
+| [[Book of Profession Cursed]] | 2 % |  |
 | [[Torn Cloth]] | 85 % |  |
-| [[Animal skin]] | 85 % |  |
+| [[Animal Skin]] | 85 % |  |
 | [[Leather]] | 35 % |  |
 | [[Gold Coin]] | 70 % |  |
 | [[Gold Coin]] | 50 % |  |
-| [[Book Of Profession Berserk]] | 100 % |  |
+| [[Book of Profession Berserk]] | 100 % |  |
 %% generated:end %%
 
 ## Заметки

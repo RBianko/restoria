@@ -12,8 +12,8 @@ abilities:
   - "A02E"
   - "ACct"
 drops:
-  - "[[Animal skin]]"
-  - "[[The Lost Ring]]"
+  - "[[Animal Skin]]"
+  - "[[Lost Ring]]"
   - "[[Poor Man's Hood]]"
 ---
 
@@ -39,8 +39,8 @@ drops:
 
 | Предмет | Шанс | Примечание |
 |---|---|---|
-| [[Animal skin]] | 4 % |  |
-| [[The Lost Ring]] | 5 % |  |
+| [[Animal Skin]] | 4 % |  |
+| [[Lost Ring]] | 5 % |  |
 | [[Poor Man's Hood]] | 5 % |  |
 %% generated:end %%
 

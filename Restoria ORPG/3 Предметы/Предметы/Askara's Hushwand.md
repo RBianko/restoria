@@ -13,9 +13,9 @@ gold: 3000
 recipe:
   - "[[Askara's Hushwand Recipe]]"
   - "[[Frost Shard]]"
-  - "[[Improved wood]]"
+  - "[[Improved Wood]]"
   - "[[Cloth]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -37,9 +37,9 @@ Set: Askara's
 |---|---|
 | [[Askara's Hushwand Recipe]] | 1 |
 | [[Frost Shard]] | 10 |
-| [[Improved wood]] | 2 |
+| [[Improved Wood]] | 2 |
 | [[Cloth]] | 3 |
-| [[The Reinforcement Stone]] | 1 |
+| [[Reinforcement Stone]] | 1 |
 
 ### Откуда
 

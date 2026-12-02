@@ -12,8 +12,8 @@ cooldown: 1.5
 abilities:
   - "Absk"
 drops:
-  - "[[Animal skin]]"
-  - "[[Leather cape]]"
+  - "[[Animal Skin]]"
+  - "[[Leather Cape]]"
   - "[[Forest Hunter's Axe]]"
   - "[[Huntress Arrows]]"
 ---
@@ -41,8 +41,8 @@ drops:
 
 | Предмет | Шанс | Примечание |
 |---|---|---|
-| [[Animal skin]] | 10 % |  |
-| [[Leather cape]] | 5 % |  |
+| [[Animal Skin]] | 10 % |  |
+| [[Leather Cape]] | 5 % |  |
 | [[Forest Hunter's Axe]] | 5 % |  |
 | [[Huntress Arrows]] | 5 % |  |
 %% generated:end %%

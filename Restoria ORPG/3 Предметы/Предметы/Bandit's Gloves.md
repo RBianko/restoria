@@ -10,11 +10,11 @@ stats:
 vp: 70.0
 gold: 350
 recipe:
-  - "[[Bandit Gloves Recipe]]"
+  - "[[Bandit's Gloves Recipe]]"
   - "[[Leather]]"
   - "[[Thread]]"
-  - "[[The Reinforcement Stone]]"
-  - "[[Rookie gloves]]"
+  - "[[Reinforcement Stone]]"
+  - "[[Rookie Gloves]]"
 status: "in_map"
 ---
 
@@ -32,11 +32,11 @@ Gloves
 
 | Компонент | Шт. |
 |---|---|
-| [[Bandit Gloves Recipe]] | 1 |
+| [[Bandit's Gloves Recipe]] | 1 |
 | [[Leather]] | 3 |
 | [[Thread]] | 2 |
-| [[The Reinforcement Stone]] | 1 |
-| [[Rookie gloves]] | 1 |
+| [[Reinforcement Stone]] | 1 |
+| [[Rookie Gloves]] | 1 |
 
 ### Откуда
 

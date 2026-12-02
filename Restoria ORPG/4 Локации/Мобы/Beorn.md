@@ -11,7 +11,7 @@ cooldown: 1.4
 abilities:
   - "Arsk"
 drops:
-  - "[[Animal skin]]"
+  - "[[Animal Skin]]"
   - "[[Magic Branch]]"
   - "[[Catcher's Ring]]"
 ---
@@ -38,7 +38,7 @@ drops:
 
 | Предмет | Шанс | Примечание |
 |---|---|---|
-| [[Animal skin]] | 5 % |  |
+| [[Animal Skin]] | 5 % |  |
 | [[Magic Branch]] | 5 % |  |
 | [[Catcher's Ring]] | 6 % |  |
 %% generated:end %%

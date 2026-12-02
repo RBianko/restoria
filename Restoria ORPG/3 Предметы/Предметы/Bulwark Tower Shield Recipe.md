@@ -15,8 +15,8 @@ Left Hand
 Bounded
 Composition:
 Grave Dust - 14 pcs.
-Hardened steel - 4 pcs.
-Improved wood - 1 pc.
+Hardened Steel - 4 pcs.
+Improved Wood - 1 pc.
 Reinforcement Stone - 1 pc.
 ```
 

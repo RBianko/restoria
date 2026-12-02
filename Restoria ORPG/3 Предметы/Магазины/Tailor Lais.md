@@ -26,7 +26,7 @@ status: "in_map"
 | [[Thread]] |  | 35 |
 | [[Cloth]] |  | 300 |
 | [[Cloth Recipe]] |  |  |
-| [[Gloves of Clarity Recipe]] |  | 350 |
+| [[Gloves of Clarity Recipe]] | 10 | 350 |
 | [[Poor Man's Hood]] | 5 | 200 |
 | [[Apprentice Shirt]] | 10 | 820 |
 %% generated:end %%

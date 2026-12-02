@@ -10,7 +10,7 @@ status: "in_map"
 
 ```
 Composition:
-Animal skin - 3 pcs.
+Animal Skin - 3 pcs.
 ```
 
 ### Откуда

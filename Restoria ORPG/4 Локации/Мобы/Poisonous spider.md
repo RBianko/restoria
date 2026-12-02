@@ -14,7 +14,7 @@ abilities:
 drops:
   - "[[Gloves of Clarity Recipe]]"
   - "[[Scout's Staff]]"
-  - "[[Spider venom]]"
+  - "[[Spider Venom]]"
   - "[[Special Ring]]"
   - "[[Gloves of Clarity]]"
 ---
@@ -43,7 +43,7 @@ drops:
 |---|---|---|
 | [[Gloves of Clarity Recipe]] | 5 % |  |
 | [[Scout's Staff]] | 5 % |  |
-| [[Spider venom]] | 5 % |  |
+| [[Spider Venom]] | 5 % |  |
 | [[Special Ring]] | 5 % |  |
 | [[Gloves of Clarity]] | 0.1 % |  |
 %% generated:end %%

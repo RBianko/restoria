@@ -12,7 +12,7 @@ status: "in_map"
 ---
 
 %% generated:start %%
-**The Ghoulhide Set**
+**Ghoulhide Set**
 
 ### Бонусы
 

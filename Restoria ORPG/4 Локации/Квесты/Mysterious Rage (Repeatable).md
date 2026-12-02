@@ -10,25 +10,25 @@ targets:
   - "[[Wild Owl]]"
 count: "8+N"
 repeatable: true
-level_max: 35
+level_max: 27
+level_min: 15
 gold: 650
 xp: 2500
 rewards:
   - "[[Warlord's Helmet Recipe]]"
   - "[[Warlord's Shield Recipe]]"
-  - "[[Bandit Helmet Recipe]]"
-  - "[[Bandit Gloves Recipe]]"
+  - "[[Bandit's Helmet Recipe]]"
+  - "[[Bandit's Gloves Recipe]]"
   - "[[Bandit's Axe Recipe]]"
-  - "[[Warlord's Stan Recipe]]"
+  - "[[Warlord's Breastplate Recipe]]"
 ---
 
 %% generated:start %%
 Квест 11, зона [[Magic Grove]], даёт Stonebeard Garr.
 Цель: Kill Wild Owls ×8+N.
-Награда: 650 золота, 2500 опыта, один предмет из: [[Warlord's Helmet Recipe]], [[Warlord's Shield Recipe]], [[Bandit Helmet Recipe]], [[Bandit Gloves Recipe]], [[Bandit's Axe Recipe]], [[Warlord's Stan Recipe]].
-Награду получают герои до 35 ур.
-Условие: Q9 начат.
-Код: старая система квестов, `src/quests/setup.lua` (N = число игроков).
+Награда: 650 золота, 2500 опыта; [[Warlord's Helmet Recipe]] 11.67 %, [[Warlord's Shield Recipe]] 11.67 %, [[Bandit's Helmet Recipe]] 11.67 %, [[Bandit's Gloves Recipe]] 11.67 %, [[Bandit's Axe Recipe]] 11.67 %, [[Warlord's Breastplate Recipe]] 11.67 %.
+Окно уровней: 15–27.
+Код: `QuestKit` id `owl_rage` в `src/quests/middlestone.lua`.
 %% generated:end %%
 
 ## Заметки

@@ -14,8 +14,8 @@ recipe:
   - "[[Sage's Girdles Recipe]]"
   - "[[Thread]]"
   - "[[Cloth]]"
-  - "[[The Reinforcement Stone]]"
-  - "[[Broken boots]]"
+  - "[[Reinforcement Stone]]"
+  - "[[Broken Boots]]"
 status: "in_map"
 ---
 
@@ -37,8 +37,8 @@ Shoes
 | [[Sage's Girdles Recipe]] | 1 |
 | [[Thread]] | 3 |
 | [[Cloth]] | 4 |
-| [[The Reinforcement Stone]] | 1 |
-| [[Broken boots]] | 1 |
+| [[Reinforcement Stone]] | 1 |
+| [[Broken Boots]] | 1 |
 
 ### Откуда
 

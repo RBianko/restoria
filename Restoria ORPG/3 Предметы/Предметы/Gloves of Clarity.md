@@ -8,9 +8,9 @@ stats:
 vp: 50.0
 gold: 350
 recipe:
-  - "[[Elixir Mp]]"
+  - "[[Elixir of Mana]]"
   - "[[Cloth]]"
-  - "[[Rookie gloves]]"
+  - "[[Rookie Gloves]]"
   - "[[Gloves of Clarity Recipe]]"
   - "[[Thread]]"
 status: "in_map"
@@ -31,9 +31,9 @@ Cooldown: 60 sec.
 
 | Компонент | Шт. |
 |---|---|
-| [[Elixir Mp]] | 5 |
+| [[Elixir of Mana]] | 5 |
 | [[Cloth]] | 2 |
-| [[Rookie gloves]] | 1 |
+| [[Rookie Gloves]] | 1 |
 | [[Gloves of Clarity Recipe]] | 1 |
 | [[Thread]] | 1 |
 

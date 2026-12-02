@@ -13,9 +13,9 @@ gold: 3500
 recipe:
   - "[[Bulwark Tower Shield Recipe]]"
   - "[[Grave Dust]]"
-  - "[[Hardened steel]]"
-  - "[[Improved wood]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Hardened Steel]]"
+  - "[[Improved Wood]]"
+  - "[[Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -37,9 +37,9 @@ Set: Gravewatch Bulwark
 |---|---|
 | [[Bulwark Tower Shield Recipe]] | 1 |
 | [[Grave Dust]] | 14 |
-| [[Hardened steel]] | 4 |
-| [[Improved wood]] | 1 |
-| [[The Reinforcement Stone]] | 1 |
+| [[Hardened Steel]] | 4 |
+| [[Improved Wood]] | 1 |
+| [[Reinforcement Stone]] | 1 |
 
 ### Откуда
 

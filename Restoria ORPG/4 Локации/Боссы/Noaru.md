@@ -26,7 +26,7 @@ drops:
   - "[[Huntress's Quiver]]"
   - "[[Ring of Sage's Wisdom]]"
   - "[[Bandit's Gloves]]"
-  - "[[Bandit's axe]]"
+  - "[[Bandit's Axe]]"
   - "[[Cloak of Noaru]]"
   - "[[Amulet of Noaru]]"
 ---
@@ -65,7 +65,7 @@ HP указан для одного игрока, в бою он растёт с
 | [[Huntress's Quiver]] | 25 % |  |
 | [[Ring of Sage's Wisdom]] | 25 % |  |
 | [[Bandit's Gloves]] | 25 % |  |
-| [[Bandit's axe]] | 25 % |  |
+| [[Bandit's Axe]] | 25 % |  |
 | [[Cloak of Noaru]] | 25 % |  |
 | [[Amulet of Noaru]] | 20 % |  |
 %% generated:end %%

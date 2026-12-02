@@ -17,7 +17,7 @@ Composition:
 Askara's Silent Veil - 1 pc.
 Frost Shard - 8 pcs.
 Cloth - 4 pcs.
-Hardened steel - 2 pcs.
+Hardened Steel - 2 pcs.
 ```
 
 ### Откуда

@@ -10,11 +10,11 @@ stats:
   - "+150 Health"
 vp: 89.0
 recipe:
-  - "[[Bandit Helmet Recipe]]"
+  - "[[Bandit's Helmet Recipe]]"
   - "[[Leather]]"
   - "[[Cloth]]"
-  - "[[The Reinforcement Stone]]"
-  - "[[Warrior helmet]]"
+  - "[[Reinforcement Stone]]"
+  - "[[Warrior Helmet]]"
   - "[[Steel]]"
 status: "in_map"
 ---
@@ -34,11 +34,11 @@ Head
 
 | Компонент | Шт. |
 |---|---|
-| [[Bandit Helmet Recipe]] | 1 |
+| [[Bandit's Helmet Recipe]] | 1 |
 | [[Leather]] | 4 |
 | [[Cloth]] | 2 |
-| [[The Reinforcement Stone]] | 2 |
-| [[Warrior helmet]] | 1 |
+| [[Reinforcement Stone]] | 2 |
+| [[Warrior Helmet]] | 1 |
 | [[Steel]] | 2 |
 
 ### Откуда

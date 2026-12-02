@@ -10,7 +10,7 @@ damage: "33+"
 range: 450
 drops:
   - "[[Torn Cloth]]"
-  - "[[Elixir Mp]]"
+  - "[[Elixir of Mana]]"
   - "[[Apprentice Shirt]]"
   - "[[Unusual Ball]]"
 ---
@@ -37,7 +37,7 @@ drops:
 | Предмет | Шанс | Примечание |
 |---|---|---|
 | [[Torn Cloth]] | 5 % |  |
-| [[Elixir Mp]] | 10 % |  |
+| [[Elixir of Mana]] | 10 % |  |
 | [[Apprentice Shirt]] | 5 % |  |
 | [[Unusual Ball]] | 5 % |  |
 %% generated:end %%

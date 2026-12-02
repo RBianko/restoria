@@ -14,7 +14,7 @@ recipe:
   - "[[Frostbound Cuirass Recipe]]"
   - "[[Balar's Frozen Heart]]"
   - "[[Frost Shard]]"
-  - "[[Hardened steel]]"
+  - "[[Hardened Steel]]"
 status: "in_map"
 ---
 
@@ -37,7 +37,7 @@ Set: Frostbound
 | [[Frostbound Cuirass Recipe]] | 1 |
 | [[Balar's Frozen Heart]] | 1 |
 | [[Frost Shard]] | 10 |
-| [[Hardened steel]] | 3 |
+| [[Hardened Steel]] | 3 |
 
 ### Откуда
 

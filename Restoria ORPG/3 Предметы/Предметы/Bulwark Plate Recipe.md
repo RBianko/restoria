@@ -16,7 +16,7 @@ Bounded
 Composition:
 Rotted Heartwood - 1 pc.
 Grave Dust - 14 pcs.
-Hardened steel - 4 pcs.
+Hardened Steel - 4 pcs.
 ```
 
 ### Откуда

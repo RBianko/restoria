@@ -15,7 +15,7 @@ Right hand
 Bounded
 Composition:
 Frost Shard - 10 pcs.
-Improved wood - 2 pcs.
+Improved Wood - 2 pcs.
 Quality Leather - 2 pcs.
 Reinforcement Stone - 1 pc.
 ```

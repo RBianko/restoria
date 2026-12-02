@@ -14,7 +14,7 @@ recipe:
   - "[[Huntress's Quiver Recipe]]"
   - "[[Leather]]"
   - "[[Thread]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -36,7 +36,7 @@ Spine
 | [[Huntress's Quiver Recipe]] | 1 |
 | [[Leather]] | 4 |
 | [[Thread]] | 3 |
-| [[The Reinforcement Stone]] | 1 |
+| [[Reinforcement Stone]] | 1 |
 
 ### Откуда
 

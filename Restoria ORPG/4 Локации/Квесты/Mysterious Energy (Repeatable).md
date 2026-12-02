@@ -10,25 +10,25 @@ targets:
   - "[[Sowuh]]"
 count: "5+N"
 repeatable: true
-level_max: 35
+level_max: 27
+level_min: 15
 gold: 650
 xp: 2500
 rewards:
-  - "[[Enhanced Huntress Arrows Recipe]]"
+  - "[[Huntress's Enhanced Arrows Recipe]]"
   - "[[Sage's Girdles Recipe]]"
-  - "[[Wisdom Ring Recipe]]"
-  - "[[Sage's Mantle Recipe]]"
-  - "[[Huntress Battle Bow Recipe]]"
+  - "[[Ring of Sage's Wisdom Recipe]]"
+  - "[[Cloak of the Sage Recipe]]"
+  - "[[Huntress's Battle Bow Recipe]]"
   - "[[Huntress's Quiver Recipe]]"
 ---
 
 %% generated:start %%
 Квест 10, зона [[Magic Grove]], даёт Ice Mage Rilai.
 Цель: Kill Sowuh ×5+N.
-Награда: 650 золота, 2500 опыта, один предмет из: [[Enhanced Huntress Arrows Recipe]], [[Sage's Girdles Recipe]], [[Wisdom Ring Recipe]], [[Sage's Mantle Recipe]], [[Huntress Battle Bow Recipe]], [[Huntress's Quiver Recipe]].
-Награду получают герои до 35 ур.
-Условие: Q9 начат.
-Код: старая система квестов, `src/quests/setup.lua` (N = число игроков).
+Награда: 650 золота, 2500 опыта; [[Huntress's Enhanced Arrows Recipe]] 11.67 %, [[Sage's Girdles Recipe]] 11.67 %, [[Ring of Sage's Wisdom Recipe]] 11.67 %, [[Cloak of the Sage Recipe]] 11.67 %, [[Huntress's Battle Bow Recipe]] 11.67 %, [[Huntress's Quiver Recipe]] 11.67 %.
+Окно уровней: 15–27.
+Код: `QuestKit` id `sowuh_energy` в `src/quests/middlestone.lua`.
 %% generated:end %%
 
 ## Заметки

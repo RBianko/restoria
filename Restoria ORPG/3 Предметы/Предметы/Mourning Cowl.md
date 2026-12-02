@@ -14,8 +14,8 @@ recipe:
   - "[[Mourning Cowl Recipe]]"
   - "[[Grave Dust]]"
   - "[[Cloth]]"
-  - "[[Improved wood]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Improved Wood]]"
+  - "[[Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -38,8 +38,8 @@ Set: Mourning Weave
 | [[Mourning Cowl Recipe]] | 1 |
 | [[Grave Dust]] | 12 |
 | [[Cloth]] | 4 |
-| [[Improved wood]] | 2 |
-| [[The Reinforcement Stone]] | 1 |
+| [[Improved Wood]] | 2 |
+| [[Reinforcement Stone]] | 1 |
 
 ### Откуда
 

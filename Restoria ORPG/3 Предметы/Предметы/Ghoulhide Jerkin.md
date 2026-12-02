@@ -15,7 +15,7 @@ recipe:
   - "[[Grave Dust]]"
   - "[[Ghoul Claw]]"
   - "[[Quality Leather]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -39,7 +39,7 @@ Set: Ghoulhide
 | [[Grave Dust]] | 12 |
 | [[Ghoul Claw]] | 2 |
 | [[Quality Leather]] | 4 |
-| [[The Reinforcement Stone]] | 1 |
+| [[Reinforcement Stone]] | 1 |
 
 ### Откуда
 

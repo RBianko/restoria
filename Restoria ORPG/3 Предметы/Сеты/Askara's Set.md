@@ -12,7 +12,7 @@ status: "in_map"
 ---
 
 %% generated:start %%
-**The Askara's Set**
+**Askara's Set**
 
 ### Бонусы
 

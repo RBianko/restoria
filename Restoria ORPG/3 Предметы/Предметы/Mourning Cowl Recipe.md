@@ -16,7 +16,7 @@ Bounded
 Composition:
 Grave Dust - 12 pcs.
 Cloth - 4 pcs.
-Improved wood - 2 pcs.
+Improved Wood - 2 pcs.
 Reinforcement Stone - 1 pc.
 ```
 

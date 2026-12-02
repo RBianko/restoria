@@ -12,7 +12,7 @@ status: "in_map"
 ---
 
 %% generated:start %%
-**The Frostbound Set**
+**Frostbound Set**
 
 ### Бонусы
 

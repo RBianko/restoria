@@ -12,7 +12,7 @@ status: "in_map"
 ---
 
 %% generated:start %%
-**The Mourning Weave Set**
+**Mourning Weave Set**
 
 ### Бонусы
 

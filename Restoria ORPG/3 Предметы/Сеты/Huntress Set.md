@@ -3,7 +3,7 @@ type: "set"
 items:
   - "[[Huntress's Battle Bow]]"
   - "[[Huntress's Quiver]]"
-  - "[[Huntress's enhanced arrows]]"
+  - "[[Huntress's Enhanced Arrows]]"
 pieces: 3
 bonuses:
   - "2 items: +15 Damage"
@@ -12,7 +12,7 @@ status: "in_map"
 ---
 
 %% generated:start %%
-**The Huntress's Set**
+**Huntress's Set**
 
 ### Бонусы
 

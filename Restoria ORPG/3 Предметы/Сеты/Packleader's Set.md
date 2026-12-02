@@ -12,7 +12,7 @@ status: "in_map"
 ---
 
 %% generated:start %%
-**The Packleader's Set**
+**Packleader's Set**
 
 ### Бонусы
 

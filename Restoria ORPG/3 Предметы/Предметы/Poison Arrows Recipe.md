@@ -16,7 +16,7 @@ Bounded
 Composition:
 Reinforcement Stone  - 1 piece.
 Wood - 6 pcs.
-Spider venom
+Spider Venom
 Huntress Arrows (10th level)
 ```
 

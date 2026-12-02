@@ -12,13 +12,13 @@ level_max: 20
 gold: 200
 xp: 350
 rewards:
-  - "[[The Lost Ring]]"
+  - "[[Lost Ring]]"
 ---
 
 %% generated:start %%
 Квест 5, зона [[Deep Forest]], даёт Nature's Guardian Eydirsgul.
 Цель: Use the wand on 3 Evil beorns ×3.
-Награда: 200 золота, 350 опыта, один предмет из: [[The Lost Ring]].
+Награда: 200 золота, 350 опыта, один предмет из: [[Lost Ring]].
 Награду получают герои до 20 ур.
 Условие: Q4 выполнен.
 Код: старая система квестов, `src/quests/setup.lua` (N = число игроков).

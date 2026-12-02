@@ -3,13 +3,13 @@ type: "shop"
 rawcode: "n00S"
 location: "[[Middlestone]]"
 sells:
-  - "[[Animal skin]]"
+  - "[[Animal Skin]]"
   - "[[Torn Cloth]]"
   - "[[Leather]]"
   - "[[Leather Recipe]]"
   - "[[Quality Leather Recipe]]"
-  - "[[Outlaw Boots Recipe]]"
-  - "[[Leather cape]]"
+  - "[[Robber's Boots Recipe]]"
+  - "[[Leather Cape]]"
 status: "in_map"
 ---
 
@@ -22,13 +22,13 @@ status: "in_map"
 
 | Товар | Ур. | Цена |
 |---|---|---|
-| [[Animal skin]] |  | 60 |
+| [[Animal Skin]] |  | 60 |
 | [[Torn Cloth]] |  |  |
 | [[Leather]] |  | 250 |
 | [[Leather Recipe]] |  | 40 |
 | [[Quality Leather Recipe]] |  | 150 |
-| [[Outlaw Boots Recipe]] | 10 | 350 |
-| [[Leather cape]] | 10 | 725 |
+| [[Robber's Boots Recipe]] | 10 | 350 |
+| [[Leather Cape]] | 10 | 725 |
 %% generated:end %%
 
 ## Заметки

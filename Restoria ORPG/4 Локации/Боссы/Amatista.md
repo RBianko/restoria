@@ -17,12 +17,12 @@ abilities:
   - "A02R"
 drops:
   - "[[Scout's Staff]]"
-  - "[[Robust leather boots]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Robust Leather Boots]]"
+  - "[[Reinforcement Stone]]"
   - "[[Huntress's Quiver Recipe]]"
-  - "[[Bandit Gloves Recipe]]"
+  - "[[Bandit's Gloves Recipe]]"
   - "[[Warlord's Helmet Recipe]]"
-  - "[[Sting of Amatistsa]]"
+  - "[[Sting of Amatista]]"
   - "[[Sword of the Wise Knight]]"
   - "[[Sage's Girdles Recipe]]"
 ---
@@ -55,14 +55,14 @@ HP указан для одного игрока, в бою он растёт с
 | Предмет | Шанс | Примечание |
 |---|---|---|
 | [[Scout's Staff]] | 35 % |  |
-| [[Robust leather boots]] | 35 % |  |
-| [[The Reinforcement Stone]] | 45 % |  |
+| [[Robust Leather Boots]] | 35 % |  |
+| [[Reinforcement Stone]] | 45 % |  |
 | [[Huntress's Quiver Recipe]] | 25 % |  |
-| [[Bandit Gloves Recipe]] | 25 % |  |
+| [[Bandit's Gloves Recipe]] | 25 % |  |
 | [[Warlord's Helmet Recipe]] | 25 % |  |
-| [[Sting of Amatistsa]] | 20 % |  |
+| [[Sting of Amatista]] | 20 % |  |
 | [[Sword of the Wise Knight]] | 35 % |  |
-| [[The Reinforcement Stone]] | 25 % |  |
+| [[Reinforcement Stone]] | 25 % |  |
 | [[Sage's Girdles Recipe]] | 25 % |  |
 %% generated:end %%
 

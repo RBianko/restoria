@@ -1,13 +1,14 @@
 ---
 type: "recipe"
 rawcode: "I01N"
+level: 10
 slot: "Gloves"
 gold: 350
 status: "in_map"
 ---
 
 %% generated:start %%
-**[Recipe] Gloves of Clarity** `I01N`
+**[Recipe] Gloves of Clarity (10th level)** `I01N`
 
 ```
 Gloves
@@ -15,7 +16,7 @@ Bounded
 Composition:
 Cloth - 2 pcs.
 Thread - 1 pc.
-Elixir Mp - 5 pcs.
+Elixir of Mana - 5 pcs.
 Rookie Gloves (5th level)
 ```
 

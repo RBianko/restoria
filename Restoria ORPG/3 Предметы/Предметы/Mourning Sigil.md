@@ -16,7 +16,7 @@ recipe:
   - "[[Ectoplasm]]"
   - "[[Grave Dust]]"
   - "[[Cloth]]"
-  - "[[Improved wood]]"
+  - "[[Improved Wood]]"
 status: "in_map"
 ---
 
@@ -41,7 +41,7 @@ Set: Mourning Weave
 | [[Ectoplasm]] | 4 |
 | [[Grave Dust]] | 12 |
 | [[Cloth]] | 5 |
-| [[Improved wood]] | 2 |
+| [[Improved Wood]] | 2 |
 
 ### Откуда
 

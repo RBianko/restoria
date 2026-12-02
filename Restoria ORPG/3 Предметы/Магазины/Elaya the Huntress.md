@@ -3,10 +3,10 @@ type: "shop"
 rawcode: "n00T"
 sells:
   - "[[Huntress Arrows]]"
-  - "[[Elixir of Hp]]"
-  - "[[Elixir Mp]]"
-  - "[[Huntress Battle Bow Recipe]]"
-  - "[[Enhanced Huntress Arrows Recipe]]"
+  - "[[Elixir of Health]]"
+  - "[[Elixir of Mana]]"
+  - "[[Huntress's Battle Bow Recipe]]"
+  - "[[Huntress's Enhanced Arrows Recipe]]"
 status: "in_map"
 ---
 
@@ -20,10 +20,10 @@ status: "in_map"
 | Товар | Ур. | Цена |
 |---|---|---|
 | [[Huntress Arrows]] | 10 | 725 |
-| [[Elixir of Hp]] |  | 15 |
-| [[Elixir Mp]] |  | 25 |
-| [[Huntress Battle Bow Recipe]] | 20 | 975 |
-| [[Enhanced Huntress Arrows Recipe]] | 20 | 975 |
+| [[Elixir of Health]] |  | 15 |
+| [[Elixir of Mana]] |  | 25 |
+| [[Huntress's Battle Bow Recipe]] | 20 | 975 |
+| [[Huntress's Enhanced Arrows Recipe]] | 20 | 975 |
 %% generated:end %%
 
 ## Заметки

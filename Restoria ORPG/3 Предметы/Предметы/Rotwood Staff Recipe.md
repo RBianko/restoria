@@ -15,7 +15,7 @@ Weapons
 Bounded
 Composition:
 Grave Dust - 12 pcs.
-Improved wood - 3 pcs.
+Improved Wood - 3 pcs.
 Reinforcement Stone - 1 pc.
 Starweave Scepter (25th level)
 ```

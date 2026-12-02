@@ -11,10 +11,10 @@ stats:
 vp: 90.0
 gold: 820
 recipe:
-  - "[[Sage's Mantle Recipe]]"
+  - "[[Cloak of the Sage Recipe]]"
   - "[[Thread]]"
   - "[[Cloth]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Reinforcement Stone]]"
   - "[[Apprentice Shirt]]"
 status: "in_map"
 ---
@@ -34,10 +34,10 @@ Breast
 
 | Компонент | Шт. |
 |---|---|
-| [[Sage's Mantle Recipe]] | 1 |
+| [[Cloak of the Sage Recipe]] | 1 |
 | [[Thread]] | 5 |
 | [[Cloth]] | 5 |
-| [[The Reinforcement Stone]] | 2 |
+| [[Reinforcement Stone]] | 2 |
 | [[Apprentice Shirt]] | 1 |
 
 ### Откуда

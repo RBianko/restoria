@@ -14,7 +14,7 @@ level_max: 30
 gold: 550
 xp: 1550
 rewards:
-  - "[[Leather cape]]"
+  - "[[Leather Cape]]"
   - "[[Special Ring]]"
   - "[[Gloves of Clarity]]"
   - "[[Special Ring]]"
@@ -23,7 +23,7 @@ rewards:
 %% generated:start %%
 Квест 7, зона [[Poisonous Lands]], даёт King Alred.
 Цель: Kill Amatista |Cff999999Black Queen ×1.
-Награда: 550 золота, 1550 опыта, один предмет из: [[Leather cape]], [[Special Ring]], [[Gloves of Clarity]], [[Special Ring]].
+Награда: 550 золота, 1550 опыта, один предмет из: [[Leather Cape]], [[Special Ring]], [[Gloves of Clarity]], [[Special Ring]].
 Награду получают герои до 30 ур.
 Условие: Q6 выполнен или в инвентаре I02K.
 Код: старая система квестов, `src/quests/setup.lua` (N = число игроков).

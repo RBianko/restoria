@@ -12,7 +12,7 @@ status: "in_map"
 ---
 
 %% generated:start %%
-**The Sage's Set**
+**Sage's Set**
 
 ### Бонусы
 

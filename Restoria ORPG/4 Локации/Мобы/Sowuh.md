@@ -17,7 +17,7 @@ abilities:
 drops:
   - "[[Sage's Girdles Recipe]]"
   - "[[Huntress's Quiver Recipe]]"
-  - "[[Bandit Helmet Recipe]]"
+  - "[[Bandit's Helmet Recipe]]"
   - "[[Warlord's Helmet Recipe]]"
   - "[[Sage's Girdles]]"
   - "[[Huntress's Quiver]]"
@@ -51,7 +51,7 @@ drops:
 |---|---|---|
 | [[Sage's Girdles Recipe]] | 5 % |  |
 | [[Huntress's Quiver Recipe]] | 5 % |  |
-| [[Bandit Helmet Recipe]] | 5 % |  |
+| [[Bandit's Helmet Recipe]] | 5 % |  |
 | [[Warlord's Helmet Recipe]] | 5 % |  |
 | [[Sage's Girdles]] | 0.1 % |  |
 | [[Huntress's Quiver]] | 0.1 % |  |

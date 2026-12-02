@@ -14,7 +14,7 @@ recipe:
   - "[[Windstrider Boots]]"
   - "[[Frost Shard]]"
   - "[[Quality Leather]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -37,7 +37,7 @@ Shoes
 | [[Windstrider Boots]] | 1 |
 | [[Frost Shard]] | 8 |
 | [[Quality Leather]] | 2 |
-| [[The Reinforcement Stone]] | 1 |
+| [[Reinforcement Stone]] | 1 |
 
 ### Откуда
 

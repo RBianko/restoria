@@ -15,8 +15,8 @@ Left Hand
 Bounded
 Composition:
 Frost Shard - 10 pcs.
-Hardened steel - 3 pcs.
-Improved wood - 1 pc.
+Hardened Steel - 3 pcs.
+Improved Wood - 1 pc.
 Reinforcement Stone - 1 pc.
 ```
 

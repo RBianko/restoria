@@ -15,7 +15,7 @@ Left hand
 Bounded
 Composition:
 Reinforcement Stone  - 1 piece.
-Treated wood - 3 pcs.
+Treated Wood - 3 pcs.
 Steel - 3 pcs.
 Wooden Shield (5th level)
 ```

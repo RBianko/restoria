@@ -13,9 +13,9 @@ gold: 3000
 recipe:
   - "[[Frostbound Aegis Recipe]]"
   - "[[Frost Shard]]"
-  - "[[Hardened steel]]"
-  - "[[Improved wood]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Hardened Steel]]"
+  - "[[Improved Wood]]"
+  - "[[Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -37,9 +37,9 @@ Set: Frostbound
 |---|---|
 | [[Frostbound Aegis Recipe]] | 1 |
 | [[Frost Shard]] | 10 |
-| [[Hardened steel]] | 3 |
-| [[Improved wood]] | 1 |
-| [[The Reinforcement Stone]] | 1 |
+| [[Hardened Steel]] | 3 |
+| [[Improved Wood]] | 1 |
+| [[Reinforcement Stone]] | 1 |
 
 ### Откуда
 

@@ -16,7 +16,7 @@ Bounded
 Composition:
 Balar's Frozen Heart - 1 pc.
 Frost Shard - 10 pcs.
-Hardened steel - 3 pcs.
+Hardened Steel - 3 pcs.
 ```
 
 ### Откуда

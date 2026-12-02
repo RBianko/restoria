@@ -17,18 +17,18 @@ abilities:
   - "ACat"
   - "ACen"
 drops:
-  - "[[Outlaw Boots Recipe]]"
+  - "[[Robber's Boots Recipe]]"
   - "[[Gloves of Clarity Recipe]]"
   - "[[Forest Hunter's Axe]]"
   - "[[Huntress Arrows]]"
   - "[[Leather]]"
   - "[[Cloth]]"
-  - "[[Book Of Profession Archer]]"
-  - "[[Book Of Profession Mage]]"
-  - "[[Book Of Profession Warlock]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Book of Profession Archer]]"
+  - "[[Book of Profession Mage]]"
+  - "[[Book of Profession Warlock]]"
+  - "[[Reinforcement Stone]]"
   - "[[Gold Coin]]"
-  - "[[The key to the East Gate]]"
+  - "[[Key to the East Gate]]"
 ---
 
 %% generated:start %%
@@ -57,22 +57,22 @@ HP указан для одного игрока, в бою он растёт с
 
 | Предмет | Шанс | Примечание |
 |---|---|---|
-| [[Outlaw Boots Recipe]] | 35 % |  |
+| [[Robber's Boots Recipe]] | 35 % |  |
 | [[Gloves of Clarity Recipe]] | 35 % |  |
 | [[Forest Hunter's Axe]] | 30 % |  |
 | [[Huntress Arrows]] | 40 % |  |
 | [[Leather]] | 75 % |  |
 | [[Cloth]] | 75 % |  |
-| [[Book Of Profession Archer]] | 50 % |  |
-| [[Book Of Profession Mage]] | 50 % |  |
-| [[Book Of Profession Warlock]] | 50 % |  |
-| [[The Reinforcement Stone]] | 47 % |  |
+| [[Book of Profession Archer]] | 50 % |  |
+| [[Book of Profession Mage]] | 50 % |  |
+| [[Book of Profession Warlock]] | 50 % |  |
+| [[Reinforcement Stone]] | 47 % |  |
 | [[Gold Coin]] | 50 % |  |
 | [[Gold Coin]] | 75 % |  |
 | [[Gold Coin]] | 50 % |  |
 | [[Gold Coin]] | 50 % |  |
 | [[Gold Coin]] | 25 % |  |
-| [[The key to the East Gate]] | 100 % |  |
+| [[Key to the East Gate]] | 100 % |  |
 %% generated:end %%
 
 ## Заметки

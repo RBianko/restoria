@@ -10,24 +10,24 @@ targets:
   - "[[Poisonous spider]]"
 count: "3+N"
 repeatable: true
-level_max: 30
+level_max: 20
+level_min: 10
 gold: 450
 xp: 1200
 rewards:
-  - "[[Spider venom]]"
+  - "[[Spider Venom]]"
   - "[[Poison Arrows Recipe]]"
-  - "[[Outlaw Boots Recipe]]"
+  - "[[Robber's Boots Recipe]]"
   - "[[Gloves of Clarity Recipe]]"
-  - "[[The Reinforcement Stone]]"
+  - "[[Reinforcement Stone]]"
 ---
 
 %% generated:start %%
 Квест 8, зона [[Poisonous Lands]], даёт Priestess of the Moon.
 Цель: Kill Poisonous spiders and collect their venom ×3+N.
-Награда: 450 золота, 1200 опыта, один предмет из: [[Spider venom]], [[Poison Arrows Recipe]], [[Outlaw Boots Recipe]], [[Gloves of Clarity Recipe]], [[The Reinforcement Stone]].
-Награду получают герои до 30 ур.
-Условие: Q7 начат.
-Код: старая система квестов, `src/quests/setup.lua` (N = число игроков).
+Награда: 450 золота, 1200 опыта; [[Spider Venom]] 11.67 %, [[Poison Arrows Recipe]] 11.67 %, [[Robber's Boots Recipe]] 11.67 %, [[Gloves of Clarity Recipe]] 11.67 %, [[Reinforcement Stone]] 11.67 %.
+Окно уровней: 10–20.
+Код: `QuestKit` id `spider_venom` в `src/quests/middlestone.lua`.
 %% generated:end %%
 
 ## Заметки
