@@ -390,7 +390,7 @@ every profession skill has 5 data levels (numbers in the owner's Claude Docs pro
 - Dialog cap: `MAX_CHOICES = 7` skill buttons plus Cancel; a profession with more skills fails at load instead of paging.
 - Save v2 stores the book levels (see Save / Load); `SkillBooks.maxLevel` also measures level counts for load validation.
 - Tech `R000` (same file): on hero level-up (not pets) its level follows the hero level. Object data still requires it on A049
-  (Elfie) and A02D; the profession skills A012/A01R/A00V/A017 lost their `R000` requirement (2026-11-29).
+  (no hero has it since 2026-12-02) and A02D; the profession skills A012/A01R/A00V/A017 lost their `R000` requirement (2026-11-29).
 - Tests: `tests/skill_books_test.lua` (also tier-2 fixture books), `autotest/tests/skill_books.lua`, `tier2_book_learn_fixture` (`autotest/tests/tier2.lua`). Dialog clicks cannot be faked by natives, so the
   autotests pass the real buttons of the shown dialog to `SkillBooks.click` (the click trigger itself is untested).
   `IssueNeutralImmediateOrderById` purchases are rejected at both vendors, so `skill_books_frozen_valley_shop` checks the

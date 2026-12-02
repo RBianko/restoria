@@ -145,8 +145,9 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
    an empty `uhab`), as before.
 4. `Professions.grantSkills(hero)` adds every granted skill of the row at level 1 (tier 1: every skill; owner decision 2026-11-29: all skills when
    the profession is taken, no unlock levels; skills already held keep their level). The old `R000` requirement on
-   A012/A01R/A00V/A017 was removed from object data with `objedit`; `R000` itself stays (A049 on Elfie and A02D require
-   it; `SkillBooks` keeps it at the hero level).
+   A012/A01R/A00V/A017 was removed from object data with `objedit`; `R000` itself stays (A049 and A02D require
+   it; `SkillBooks` keeps it at the hero level). A049 (an `Ainf` copy named "test", Inner Fire) is no longer on any
+   hero: it sat in Elfie's (H00K) `uabi` and was removed on 2026-12-02 (owner: stray Inner Fire); the object stays.
 - `BASE_SKILLS` (same file, append only, validated by `Professions.compileBaseSkills`): the learnable `uhab` skills of each
   base hero in save order. `Professions.savedSkills(heroTypeId)` returns the list save v2 stores (profession `skills` or
   the base row, empty otherwise) and whether they are learned with skill points (base) or granted (profession).
@@ -272,7 +273,7 @@ Object data rules for tier-2 skills (2026-11-30, owner review; ops `tools/objops
 - Stock Channel `ANcl` puts the Death Pact spiral on the caster, the target and the effect point; every `ANcl` copy sets
   `acat`, `atat` and `aeat` (empty where the script draws the effect; Resurrection, Seal, Rallying Verse, Hawk Companion,
   Grove Guardian and Spirit Link get a stock cast effect).
-- `Ainf` copies (A2K1 Lifebloom, A2P2 Wellspring, A00R Regeneration, the base-hero A049, like the owner's A01R) have
+- `Ainf` copies (A2K1 Lifebloom, A2P2 Wellspring, A00R Regeneration, the unused A049, like the owner's A01R) have
   autocast; empty `aoro`/`aorf` remove it, so
   the button no longer jumps to the stock turn-off slot (2, 2) with the turn-off tooltip.
 - Tooltips (`aub1`) follow the owner's tier-1 style: one or two short sentences, every number highlighted
@@ -709,7 +710,7 @@ Padshii (Fallen `H000`) was deleted in block 7 (owner decision): its 7 triggers,
 the object data came back byte for byte from `a402957~1` with `objedit copy-object` (H000; A04C, A04J, A04K, A04M,
 A04N, A04O–A04S, A04U; buffs B01D, B01E; `unam`/`upro` already read Fallen in `war3map.wts`) and one level 1 H000 stands
 in the gallery. The Padshii Lua code is not restored and Fallen is no profession row yet (`backlog.md`).
-B01B and B01C stay in any case (A04E on H00M and A049 on Elfie use them); A04L is an unreferenced default spellbook.
+B01B and B01C stay in any case (A04E on H00M and the unused A049 use them); A04L is an unreferenced default spellbook.
 
 ### Attack damage (`core/stats.lua`)
 - `Stats.attackDamage(u)` = `BlzGetUnitBaseDamage` (already includes the primary attribute bonus) +
