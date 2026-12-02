@@ -248,7 +248,7 @@ do
 					local expected = SkillScaling.amount(hero, row, level)
 					local since, healsSince = #events, #T.heals
 					castTarget(hero, "A2K3", "entanglingroots", enemy)
-					AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "Thornbind did not hit")
+					AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, row.castTime + 3), "Thornbind did not hit")
 					AT_Wait(0.3)
 					local got = hits(since, hero, enemy)
 					local healed = T.healsOn(healsSince, hero, friend)
@@ -257,7 +257,7 @@ do
 					AT_Check(near(sum(got), expected), "Thornbind " .. sum(got) .. ", formula " .. expected)
 					AT_Equal(got[1].kind, Damage.ELEMENTAL, "elemental")
 					AT_Check(near(healed, sum(got) * Keeper.THORN_SHARE, 1.0), "half the damage heals the injured hero")
-					AT_Check(GetUnitAbilityLevel(enemy, FourCC("BEer")) > 0, "enemy rooted")
+					AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(enemy, FourCC("BEer")) > 0 end, 0.6, 0.05), "enemy rooted")
 					-- Buff timers stand still on a paused unit.
 					PauseUnit(enemy, false)
 					AT_Wait(2.2)
@@ -389,8 +389,8 @@ do
 			for level = 1, 5 do
 				AT_Check(near(abilityReal(hero, "A2K5", "aare", level), 250, 0.01), "Insect Swarm radius at " .. level)
 				AT_Check(near(abilityReal(hero, "A2K5", "acdn", level), 12, 0.01), "Insect Swarm cooldown at " .. level)
-				AT_Check(near(abilityReal(hero, "A2K3", "Eer1", level), 0, 0.001), "Thornbind stock damage 0 at " .. level)
-				AT_Check(near(abilityReal(hero, "A2K3", "adur", level), 2, 0.01), "Thornbind root 2 s at " .. level)
+				AT_Check(near(abilityReal(hero, Keeper.THORN_ROOT, "Eer1", 1), 0, 0.001), "Thornbind root stock damage 0")
+				AT_Check(near(abilityReal(hero, Keeper.THORN_ROOT, "adur", 1), 2, 0.01), "Thornbind root 2 s")
 				AT_Check(near(abilityReal(hero, "A2K1", "Inf1", level), 0, 0.001), "Lifebloom stock Inner Fire 0 at " .. level)
 				AT_Check(near(abilityReal(hero, "A2K1", "adur", level), 8, 0.01), "Lifebloom 8 s at " .. level)
 			end

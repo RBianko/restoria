@@ -20457,31 +20457,31 @@ Thornbind [|cffffcc00Level 5 of 5|r]
 STRING 7337
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00195 + 1.65 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00195 + 1.65 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7338
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00220 + 1.7 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00220 + 1.7 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7339
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00240 + 1.75 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00240 + 1.75 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7340
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00265 + 1.8 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00265 + 1.8 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7341
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00290 + 1.85 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|n|cFF77BBFFCooldown|r: 10 sec.
+Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00290 + 1.85 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.
 }
 
 STRING 7342

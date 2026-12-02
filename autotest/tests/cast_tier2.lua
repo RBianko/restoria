@@ -122,7 +122,23 @@ do
 				AT_Check(near(firstHit(since, hero, target), amount), "Flamestrike " .. firstHit(since, hero, target) .. ", formula " .. amount)
 				AT_Equal(Sorcerer.attunement(hero), Sorcerer.FIRE, "attuned to Fire at the finish")
 			end},
+		{code = "A2K3", hero = "H00T", order = "entanglingroots", kind = "target",
+			setup = function() return dummy(AGGRO, 400) end,
+			landed = function(hero, target, since) return #hits(since, hero, target) > 0 end,
+			verify = function(hero, target, since, _, level)
+				local amount = SkillScaling.amount(hero, SkillScaling.row("A2K3"), level)
+				AT_Check(near(firstHit(since, hero, target), amount), "Thornbind " .. firstHit(since, hero, target) .. ", formula " .. amount)
+			end},
 	}
+
+	local function specOf(code)
+		for i = 1, #SPECS do
+			if SPECS[i].code == code then
+				return SPECS[i]
+			end
+		end
+		return nil
+	end
 
 	for i = 1, #SPECS do
 		completes(SPECS[i])
@@ -130,7 +146,7 @@ do
 	end
 
 	AT_Test("cast_t2_A2E1_totem_echo_at_finish", function()
-		local spec = SPECS[1]
+		local spec = specOf("A2E1")
 		withCaster(spec, 1, function(hero)
 			learn(hero, "A2E4", 1)
 			local x, y = T.remoteSpot()
@@ -153,7 +169,7 @@ do
 	end)
 
 	AT_Test("cast_t2_A2S1_thermal_shock_from_cast_start", function()
-		withCaster(SPECS[2], 1, function(hero)
+		withCaster(specOf("A2S1"), 1, function(hero)
 			learn(hero, "A2S3", 1)
 			local target = dummy(AGGRO, 400)
 			T.ready(hero, "A2S3")
@@ -162,7 +178,7 @@ do
 			local chilledAt = Clock.now()
 			AT_Wait(1.6)
 			local since = #events
-			begin(hero, SPECS[2], target)
+			begin(hero, specOf("A2S1"), target)
 			AT_Check(AT_WaitUntil(function() return #hits(since, hero, target) > 0 end, 4, 0.02), "Flamestrike did not land")
 			local landedAt = Clock.now() - chilledAt
 			local impact = SkillScaling.amount(hero, SkillScaling.row("A2S1"), 1)
@@ -173,13 +189,46 @@ do
 		end)
 	end)
 
+	AT_Test("cast_t2_A2K3_roots", function()
+		withCaster(specOf("A2K3"), 1, function(hero)
+			local target = dummy(AGGRO, 400)
+			local since = #events
+			begin(hero, specOf("A2K3"), target)
+			AT_Equal(GetUnitAbilityLevel(target, FourCC("BEer")), 0, "rooted at the cast start")
+			AT_Check(AT_WaitUntil(function() return #hits(since, hero, target) > 0 end, 3, 0.02), "Thornbind did not hit")
+			AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(target, FourCC("BEer")) > 0 end, 0.6, 0.02), "no root after the cast")
+			-- Buff timers stand still on a paused unit.
+			PauseUnit(target, false)
+			local x = GetUnitX(target)
+			IssuePointOrder(target, "move", x + 400, GetUnitY(target))
+			AT_Wait(1.0)
+			AT_Check(math.abs(GetUnitX(target) - x) < 5, "a rooted enemy walked " .. (GetUnitX(target) - x))
+			AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(target, FourCC("BEer")) == 0 end, 1.6, 0.05), "root not over after 2 s")
+		end)
+	end)
+
+	AT_Test("cast_t2_root_object_data", function()
+		withCaster(specOf("A2K3"), 1, function(hero)
+			local id = FourCC("A3D1")
+			UnitAddAbility(hero, id)
+			local a = BlzGetUnitAbility(hero, id)
+			AT_Check(near(BlzGetAbilityRealLevelField(a, ConvertAbilityRealLevelField(FourCC("Eer1")), 0), 0, 0.001), "root deals no stock damage")
+			AT_Check(near(BlzGetAbilityRealLevelField(a, ABILITY_RLF_DURATION_NORMAL, 0), 2, 0.01), "root 2 s on units")
+			AT_Check(near(BlzGetAbilityRealLevelField(a, ABILITY_RLF_DURATION_HERO, 0), 2, 0.01), "root 2 s on heroes")
+			AT_Equal(BlzGetUnitAbilityManaCost(hero, id, 0), 0, "root mana")
+			UnitRemoveAbility(hero, id)
+		end)
+	end)
+
 	-- Production cast times; tests may scale them with Cast.TIME_SCALE, this pins the shipped values.
-	local PRODUCTION = {A2E1 = 1.5, A2S1 = 1.5}
+	local PRODUCTION = {A2E1 = 1.5, A2S1 = 1.5, A2K3 = 1.5}
 
 	-- Stock behaviour of the rebased skills, now set on their Channel copies; mana and cooldown are the old values.
 	local REBASED = {
 		A2S1 = {icon = "BTNWallOfFire", x = 0, y = 2, targetType = 2, options = 3, order = "flamestrike", range = 800, area = 225,
 			cooldown = {10, 10, 10, 10, 10}, mana = {80, 90, 100, 110, 120}},
+		A2K3 = {icon = "BTNEntanglingRoots", x = 2, y = 2, targetType = 1, options = 1, order = "entanglingroots", range = 600,
+			cooldown = {10, 10, 10, 10, 10}, mana = {55, 60, 65, 70, 75}},
 	}
 
 	local function intField(hero, id, field, level)

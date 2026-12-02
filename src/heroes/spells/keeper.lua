@@ -11,6 +11,7 @@ Keeper = {
 	TREANT_LIFE_INT = 8.00,
 	TREANT_ATTACK_INT = 0.25,
 	SWARM_SILENCE = "A2K6",
+	THORN_ROOT = "A3D1",
 }
 
 do
@@ -132,7 +133,9 @@ do
 			return
 		end
 		local amount = SkillScaling.amount(caster, SkillScaling.row("A2K3"), level)
-		DestroyEffect(AddSpecialEffectTarget(THORN_EFFECT, target, "origin"))
+		if not DummyCast.target(caster, Keeper.THORN_ROOT, 1, "entanglingroots", target) then
+			DestroyEffect(AddSpecialEffectTarget(THORN_EFFECT, target, "origin"))
+		end
 		local _, landed = Damage.deal(caster, target, amount, Damage.ELEMENTAL)
 		local ally = Targets.mostInjuredHero(caster, Keeper.THORN_RANGE)
 		if ally ~= nil and landed ~= nil and landed > 0 then
@@ -258,7 +261,7 @@ do
 
 	Spells.register("A2K1", lifebloom)
 	Spells.register("A2K2", grove)
-	Spells.register("A2K3", thornbind)
+	Spells.register("A2K3", thornbind, {castTime = SkillScaling.row("A2K3").castTime})
 	Spells.register("A2K4", barkskin)
 	Spells.register("A2K5", insectSwarm)
 	Damage.onBefore(onBeforeDamage)

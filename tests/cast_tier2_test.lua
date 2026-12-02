@@ -10,7 +10,7 @@ Damage = {
 Events = {onUnit = function() end}
 
 dofile(root .. "/src/heroes/skill_scaling.lua")
-for _, file in ipairs({"seer", "sorcerer"}) do
+for _, file in ipairs({"seer", "sorcerer", "keeper"}) do
 	dofile(root .. "/src/heroes/spells/" .. file .. ".lua")
 end
 
@@ -25,6 +25,7 @@ local function near(a, b) return math.abs(a - b) < 1e-9 end
 local CAST = {
 	A2E1 = {time = 1.5, flat = {220, 245}, k = {1.85, 1.90}},
 	A2S1 = {time = 1.5, flat = {140, 155}, k = {1.20, 1.25}, second = {flat = {80}, k = {0.65}}},
+	A2K3 = {time = 1.5, flat = {195, 220}, k = {1.65, 1.70}},
 }
 
 for code, want in pairs(CAST) do
