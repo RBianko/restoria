@@ -1531,6 +1531,12 @@ Boss = {
 	DEAD = "dead",
 	ABSENT = "absent",
 	LEASH_TICK = 1.00,
+	LINE_RANGE = 800.00,
+	LINE_TICK = 0.50,
+	LINE_TIME = 3.00,
+	LINE_HEIGHT = 200.00,
+	LINE_SIZE = 0.026,
+	LINE_RISE = 0.016,
 }
 
 do
@@ -1538,6 +1544,7 @@ do
 	local byId = {}
 	local byUnit = {}
 	local listeners = {}
+	local lineListeners = {}
 	local scratch = nil
 	local clock = nil
 	local started = false
@@ -1628,6 +1635,78 @@ do
 		return countIn(function(g) GroupEnumUnitsInRange(g, x, y, radius, nil) end, ignored)
 	end
 
+	local function lineText(lines, key)
+		if key:sub(1, 6) == "phase:" then
+			return lines.phases and lines.phases[key:sub(7)]
+		end
+		return lines[key]
+	end
+
+	-- lines = {intro, death, phases = {[phase id] = text}, [mechanic] = text}; a new line cuts the boss's previous one short.
+	function Boss.say(def, key)
+		if type(def) == "string" then
+			def = byId[def]
+		end
+		local u = def and def.unit
+		local text = def and def.lines and lineText(def.lines, key)
+		if u == nil or type(text) ~= "string" then
+			return nil
+		end
+		local t = Boss.now()
+		local last = def.line
+		-- Text tag handles are recycled once a tag expires, so only a tag still inside its lifespan is touched.
+		if last and last.tag and t - last.at < Boss.LINE_TIME - 0.10 then
+			SetTextTagAge(last.tag, Boss.LINE_TIME)
+		end
+		local tag = CreateTextTag()
+		if tag ~= nil then
+			SetTextTagText(tag, text, Boss.LINE_SIZE)
+			SetTextTagPosUnit(tag, u, def.lineHeight or Boss.LINE_HEIGHT)
+			SetTextTagColor(tag, 255, 220, 120, 255)
+			SetTextTagVelocity(tag, 0.00, Boss.LINE_RISE)
+			SetTextTagPermanent(tag, false)
+			SetTextTagLifespan(tag, Boss.LINE_TIME)
+			SetTextTagFadepoint(tag, Boss.LINE_TIME - 1.00)
+			SetTextTagVisibility(tag, true)
+		end
+		def.line = {key = key, text = text, at = t, tag = tag}
+		local event = {id = def.id, key = key, text = text, t = t, tag = tag}
+		for i = 1, #lineListeners do
+			SafeCall(lineListeners[i], event)
+		end
+		return tag
+	end
+
+	function Boss.onLine(fn)
+		assert(type(fn) == "function", "Boss.onLine: handler must be a function")
+		lineListeners[#lineListeners + 1] = fn
+	end
+
+	local function greet(def)
+		if not def.greeted then
+			def.greeted = true
+			Boss.say(def, "intro")
+		end
+	end
+
+	-- Intro when a hero first comes within LINE_RANGE of an idle boss; it re-arms once no hero is within the leash radius.
+	local function watchApproach()
+		for i = 1, #defs do
+			local def = defs[i]
+			local u = def.unit
+			if def.lines and def.lines.intro and def.state == Boss.IDLE and u ~= nil and UnitAlive(u) then
+				local x, y = GetUnitX(u), GetUnitY(u)
+				if not def.greeted then
+					if Boss.countHeroesInRange(x, y, Boss.LINE_RANGE) > 0 then
+						greet(def)
+					end
+				elseif Boss.countHeroesInRange(x, y, def.leash and def.leash.radius or 1500.00) == 0 then
+					def.greeted = false
+				end
+			end
+		end
+	end
+
 	local Fight = {}
 	Fight.__index = Fight
 	Boss.Fight = Fight
@@ -1638,6 +1717,13 @@ do
 
 	function Fight:alive()
 		return self.def.fight == self and self.def.gen == self.gen
+	end
+
+	function Fight:say(key)
+		if self:alive() then
+			return Boss.say(self.def, key)
+		end
+		return nil
 	end
 
 	function Fight:track(u)
@@ -1842,6 +1928,7 @@ do
 			fight:every(Boss.LEASH_TICK, leashTick(def))
 		end
 		emit(def, "start")
+		greet(def)
 		hook(def.onStart, fight)
 	end
 
@@ -1873,6 +1960,7 @@ do
 					return
 				end
 				emit(def, "phase:" .. due[i].id)
+				Boss.say(def, "phase:" .. due[i].id)
 				hook(due[i].run, fight)
 			end
 		end)
@@ -1897,6 +1985,7 @@ do
 		local fight = cleanup(def, def.keepAddsOnDeath)
 		def.state = Boss.DEAD
 		emit(def, "death")
+		Boss.say(def, "death")
 		hook(def.onDeath, fight)
 		if def.respawn then
 			def.respawnTimer = def.respawnTimer or CreateTimer()
@@ -2029,7 +2118,14 @@ do
 			local phase = def.phases[i]
 			assert(phase.id and (phase.atLife or phase.atHP) and type(phase.run) == "function", "Boss.define " .. def.id .. ": bad phase " .. i)
 		end
-		assert(def.loot == nil, "Boss.define " .. def.id .. ": loot lives in Drops (systems/drops.lua)")
+		for key in pairs(def.lines and def.lines.phases or {}) do
+			local known = false
+			for i = 1, #(def.phases or {}) do
+				known = known or def.phases[i].id == key
+			end
+			assert(known, "Boss.define " .. def.id .. ": line for unknown phase " .. tostring(key))
+		end
+		assert(def.loot == nil,"Boss.define " .. def.id .. ": loot lives in Drops (systems/drops.lua)")
 		def.carry = def.carry or {}
 		def.typeId = FourCC(def.type)
 		def.facing = def.facing or bj_UNIT_FACING
@@ -2072,6 +2168,7 @@ do
 		local fight = cleanup(def)
 		def.state = Boss.IDLE
 		restoreAtHome(def)
+		def.greeted = false
 		emit(def, "reset")
 		hook(def.onReset, fight)
 	end
@@ -2098,6 +2195,7 @@ do
 		if def.name then
 			DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned: " .. def.name .. " |cffffcc00!|r")
 		end
+		def.greeted = false
 		emit(def, "respawn")
 		hook(def.onRespawn, def, def.unit)
 		return def.unit
@@ -2128,6 +2226,7 @@ do
 			end
 		end)
 		Damage.onAfter(onDamage)
+		TimerStart(CreateTimer(), Boss.LINE_TICK, true, watchApproach)
 		for i = 1, #defs do
 			arm(defs[i])
 		end
@@ -20525,6 +20624,9 @@ Boss.define{
 	type = "n004",
 	level = 5,
 	name = "|cFF5B5B5EWolfern|r",
+	lines = {
+		intro = "Fresh meat wanders into my hunting grounds.",
+	},
 	home = "gg_rct_Rect_020",
 	facing = 90.00,
 	respawn = 240.00,
@@ -20568,6 +20670,9 @@ Boss.define{
 	type = "n00G",
 	level = 10,
 	name = "|cFF4F4F2BBernaoz|r",
+	lines = {
+		intro = "Who dares wake the ancient beast?",
+	},
 	home = "gg_rct_Rect_039",
 	facing = 45.00,
 	respawn = 240.00,
@@ -20602,23 +20707,12 @@ do
 	end)
 end
 do
-	local function say(boss, text)
-		local tag = CreateTextTagUnitBJ(text, boss, 0, 10, 100.00, 100, 100.00, 0)
-		SetTextTagVelocityBJ(tag, udg_IB_FloatingTextSpeed, GetRandomDirectionDeg())
-		SetTextTagPermanent(tag, false)
-		SetTextTagLifespan(tag, 5.00)
-		SetTextTagFadepoint(tag, 4.00)
-	end
-
-	local function wave(text)
-		return function(fight)
-			local boss = fight.def.unit
-			say(boss, text)
-			local x, y = GetRectCenterX(gg_rct________________113), GetRectCenterY(gg_rct________________113)
-			for _, addType in ipairs({"n010", "n00Z"}) do
-				local add = fight:spawn(addType, x, y)
-				IssuePointOrderById(add, 851990, GetUnitX(boss), GetUnitY(boss))
-			end
+	local function wave(fight)
+		local boss = fight.def.unit
+		local x, y = GetRectCenterX(gg_rct________________113), GetRectCenterY(gg_rct________________113)
+		for _, addType in ipairs({"n010", "n00Z"}) do
+			local add = fight:spawn(addType, x, y)
+			IssuePointOrderById(add, 851990, GetUnitX(boss), GetUnitY(boss))
 		end
 	end
 
@@ -20627,6 +20721,11 @@ do
 		type = "n00N",
 		level = 12,
 		name = "|cFF5A8A10Taro'zulag|r",
+		lines = {
+			intro = "Another hunter? No. You are the prey.",
+			death = "This... cannot be...",
+			phases = {adds1 = "Ha! Let us play! Kill them!", adds2 = "Still standing? Attack!", adds3 = "Now the final fight! Destroy them!"},
+		},
 		home = "gg_rct_Rect_040",
 		facing = 290.00,
 		respawn = 240.00,
@@ -20634,12 +20733,11 @@ do
 		keepAddsOnDeath = true,
 		phases = {
 			-- The original 2900 was above the boss's 2515 max HP, so phase 1 never fired.
-			{id = "adds1", atLife = 0.90, run = wave("|cFF5A8A10Ахахахах!! Давайте поиграем!!! |cFFD70000УБИТЬ ИХ!")},
-			{id = "adds2", atLife = 1750 / 2515, run = wave("|cFF5A8A10Вы все еще здесь?! |cFFD70000В АТАКУ!")},
-			{id = "adds3", atLife = 850 / 2515, run = wave("|cFF5A8A10А теперь, решающий бой! |cFFD70000УНИЧТОЖИТЬ!")},
+			{id = "adds1", atLife = 0.90, run = wave},
+			{id = "adds2", atLife = 1750 / 2515, run = wave},
+			{id = "adds3", atLife = 850 / 2515, run = wave},
 		},
 		onDeath = function()
-			say(Boss.unit("taro"), "|cFF5A8A10Этого не может быть!..|cFFD70000 ")
 			EnableTrigger(gg_trg_OpenGates)
 		end,
 	}
@@ -20655,6 +20753,9 @@ do
 		type = "n00E",
 		level = 20,
 		name = "|cFF4D4464Amatista|r",
+		lines = {
+			intro = "Welcome to my web, little flies.",
+		},
 		home = "gg_rct________________064",
 		facing = 332.63,
 		respawn = 240.00,
@@ -20913,6 +21014,10 @@ do
 		type = "n008",
 		level = 27,
 		name = "|cffff9040Noaru|r",
+		lines = {
+			intro = "Listen... the song of your end.",
+			phases = {ultimate = "Hear my final song!"},
+		},
 		home = "gg_rct_SovuhResp",
 		facing = 293.32,
 		respawn = 240.00,
@@ -21370,7 +21475,6 @@ do
 	local WAVE = "Abilities\\Spells\\Orc\\Shockwave\\ShockwaveMissile.mdl"
 	local SHOOTER = "nass"
 	local AIM_BEAM = "AFOD"
-	local WAR_CRY = "|cffff4040Ко мне, ребята!|r"
 	local TICK = 0.10
 	local WAVE_STEP = 0.05
 	local FLASH = 2.00
@@ -21382,6 +21486,11 @@ do
 		type = "n000",
 		level = 35,
 		name = "|cff573d13Cospar|r",
+		lines = {
+			intro = "Your gold or your life, stranger.",
+			phases = {ambush1 = "To me, boys!", ambush2 = "Lads, put them down!"},
+			shockwave = "Out of my way!",
+		},
 		home = "gg_rct_CosparHome",
 		facing = 196.71,
 		respawn = 240.00,
@@ -21582,7 +21691,6 @@ do
 
 	function Cospar.ambush(fight)
 		local tuning = fight.def.tuning
-		fight:textTag(def.unit, WAR_CRY, nil, 3.00)
 		local life = BossShares.of("cospar", "assassinLife")
 		for _, side in ipairs({RIDGE_ANGLE, -RIDGE_ANGLE}) do
 			local angle = def.facing + side
@@ -21769,6 +21877,10 @@ do
 		type = "ndqp",
 		level = 37,
 		name = "|cFF5A788CAskara|r",
+		lines = {
+			intro = "Your suffering will be exquisite.",
+			phases = {mirror = "Strike me, and taste your own pain.", torment = "Now you will know true torment!"},
+		},
 		home = "gg_rct_AskaraHome",
 		facing = 1.09,
 		respawn = 240.00,
@@ -22103,6 +22215,12 @@ do
 		type = "nsw3",
 		level = 41,
 		name = "|cFF705098Cronk|r",
+		lines = {
+			intro = "The pack smells your fear.",
+			phases = {wolves66 = "Brothers, to my side!", wolves33 = "The pack never hunts alone!", frenzy = "Blood! I smell your blood!"},
+			hunt = "You cannot outrun the hound!",
+			breath = "Freeze where you stand!",
+		},
 		home = "gg_rct_CronkHome",
 		facing = 23.25,
 		respawn = 240.00,
@@ -22730,6 +22848,10 @@ do
 		type = "nfov",
 		level = 45,
 		name = "|cFF982803Balar|r",
+		lines = {
+			intro = "The ice will keep your corpses.",
+			phases = {shell75 = "The ice shields me!", shell50 = "Break the ice, if you can!", enrage = "Enough! I will crush you!", shell25 = "Freeze, and shatter!"},
+		},
 		home = "gg_rct_BalarHome",
 		facing = 15.73,
 		respawn = 240.00,
@@ -22883,6 +23005,11 @@ do
 		type = "n5G0",
 		level = 55,
 		name = "|cFF6B8E23Grif, the Fallen Tree|r",
+		lines = {
+			intro = "Who walks upon my rotting roots?",
+			phases = {uproot = "My roots tear free!", lastroot = "Back to the earth. Back to rot."},
+		},
+		lineHeight = 360.00,
 		home = "gg_rct_GrifHome",
 		facing = 135.00,
 		respawn = 240.00,

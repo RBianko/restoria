@@ -10,6 +10,10 @@ do
 		type = "n008",
 		level = 27,
 		name = "|cffff9040Noaru|r",
+		lines = {
+			intro = "Listen... the song of your end.",
+			phases = {ultimate = "Hear my final song!"},
+		},
 		home = "gg_rct_SovuhResp",
 		facing = 293.32,
 		respawn = 240.00,

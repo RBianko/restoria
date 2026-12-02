@@ -3,6 +3,22 @@ Boss.onEvent(function(e)
 	BT_Events[#BT_Events + 1] = e
 end)
 
+BT_Lines = {}
+Boss.onLine(function(l)
+	BT_Lines[#BT_Lines + 1] = l
+end)
+
+function BT_LinesSince(index, id, key)
+	local found = {}
+	for i = index + 1, #BT_Lines do
+		local l = BT_Lines[i]
+		if l.id == id and (key == nil or l.key == key) then
+			found[#found + 1] = l
+		end
+	end
+	return found
+end
+
 function BT_Hero()
 	return udg_HeroPlayer[1]
 end
@@ -760,6 +776,37 @@ do
 		local wolf = Boss.unit("vulfern")
 		SetUnitAbilityLevel(wolf, FourCC("A02S"), 3)
 		AT_Equal(BlzGetUnitAbilityManaCost(wolf, FourCC("A02S"), 2), 0, "Big wolf level 3 mana cost")
+	end)
+
+	AT_Test("boss_intro_line", function()
+		local h = BT_Hero()
+		SetUnitInvulnerable(h, true)
+		for _, id in ipairs({"vulfern", "taro"}) do
+			local def = Boss.get(id)
+			if def.state == Boss.DEAD then
+				Boss.respawn(id)
+			end
+			Boss.reset(id)
+			BT_Leave()
+			AT_Wait(Boss.LINE_TICK + 0.3)
+			AT_Check(not def.greeted, id .. ": intro not re-armed with no hero near")
+			local since = #BT_Lines
+			BT_Enter(id)
+			AT_Check(AT_WaitUntil(function() return #BT_LinesSince(since, id, "intro") > 0 end, Boss.LINE_TICK + 1, 0.1), id .. ": no intro line on approach")
+			local line = BT_LinesSince(since, id, "intro")[1]
+			AT_Check(line.tag ~= nil, id .. ": intro text tag not created")
+			AT_Equal(line.text, def.lines.intro, id .. " intro text")
+			AT_Equal(def.state, Boss.IDLE, id .. " state after the intro")
+			AT_Wait(Boss.LINE_TICK * 2 + 0.1)
+			AT_Equal(#BT_LinesSince(since, id, "intro"), 1, id .. " intros while the hero stays near")
+			BT_Leave()
+		end
+		local since = #BT_Lines
+		taroFight(function()
+			taroHitTo(taroMaxLife() * 0.90)
+			AT_Wait(0.3)
+			AT_Equal(#BT_LinesSince(since, "taro", "phase:adds1"), 1, "Taro phase line at 90 %")
+		end)
 	end)
 
 	AT_Test("boss_respawn_timer", function()
@@ -2121,7 +2168,7 @@ do
 			local h = BT_Hero()
 			local since = #BT_Events
 			local before = nearShooters()
-			local tags = BossFx.live("tag")
+			local lines = #BT_Lines
 			BT_DamageTo("cospar", 0.61)
 			AT_Wait(0.5)
 			AT_Equal(def.state, Boss.ACTIVE, "state after damage")
@@ -2131,7 +2178,8 @@ do
 			AT_Wait(0.5)
 			AT_Equal(#BT_EventsSince(since, "cospar", "phase:ambush1"), 1, "phase events at 60 %")
 			AT_Equal(#BT_EventsSince(since, "cospar", "ambush"), 1, "ambush events at 60 %")
-			AT_Equal(BossFx.live("tag"), tags + 1, "war cry text tags")
+			local cry = BT_LinesSince(lines, "cospar", "phase:ambush1")[1]
+			AT_Check(cry ~= nil and cry.tag ~= nil and cry.text == def.lines.phases.ambush1, "no war cry line over Cospar at 60 %")
 			local list = checkShooters(def.fight, 2, "at 60 %")
 			AT_Equal(BlzGetUnitMaxHP(list[1]), 600, "shooter max HP for one player")
 			AT_Equal(nearShooters(), before + 2, "shooters near home at 60 %")

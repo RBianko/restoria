@@ -24,6 +24,12 @@ do
 		type = "nsw3",
 		level = 41,
 		name = "|cFF705098Cronk|r",
+		lines = {
+			intro = "The pack smells your fear.",
+			phases = {wolves66 = "Brothers, to my side!", wolves33 = "The pack never hunts alone!", frenzy = "Blood! I smell your blood!"},
+			hunt = "You cannot outrun the hound!",
+			breath = "Freeze where you stand!",
+		},
 		home = "gg_rct_CronkHome",
 		facing = 23.25,
 		respawn = 240.00,

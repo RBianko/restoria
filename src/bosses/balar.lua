@@ -250,6 +250,10 @@ do
 		type = "nfov",
 		level = 45,
 		name = "|cFF982803Balar|r",
+		lines = {
+			intro = "The ice will keep your corpses.",
+			phases = {shell75 = "The ice shields me!", shell50 = "Break the ice, if you can!", enrage = "Enough! I will crush you!", shell25 = "Freeze, and shatter!"},
+		},
 		home = "gg_rct_BalarHome",
 		facing = 15.73,
 		respawn = 240.00,

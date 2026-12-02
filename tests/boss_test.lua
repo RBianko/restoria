@@ -94,6 +94,17 @@ function IsUnitHidden(u) return u.hidden == true end
 function UnitAddItemToSlotById(u, id, slot) u.items = u.items or {} u.items[slot + 1] = id return true end
 function DestroyEffect(e) e.destroyed = (e.destroyed or 0) + 1 end
 ABILITY_IF_LEVELS = "alev"
+local tags = {}
+function CreateTextTag() local t = {} tags[#tags + 1] = t return t end
+function SetTextTagText(t, s, size) t.text, t.size = s, size end
+function SetTextTagPosUnit(t, u, z) t.unit, t.z = u, z end
+function SetTextTagColor(t, r, g, b, a) t.color = {r, g, b, a} end
+function SetTextTagVelocity(t, x, y) t.vx, t.vy = x, y end
+function SetTextTagPermanent(t, flag) t.permanent = flag end
+function SetTextTagLifespan(t, s) t.lifespan = s end
+function SetTextTagFadepoint(t, s) t.fadepoint = s end
+function SetTextTagVisibility(t, flag) t.visible = flag end
+function SetTextTagAge(t, s) t.age = s end
 function BlzGetUnitAbilityByIndex(u, i)
 	u.scanned = true
 	local ids = {}
@@ -228,6 +239,7 @@ local hooks = {}
 
 Boss.define{
 	id = "wolf", type = "n004", name = "Wolf", home = "gg_rct_WolfHome", facing = 90, respawn = 240,
+	lines = {intro = "Who goes there?", death = "Farewell.", phases = {p90 = "Ninety!", p20 = "Twenty!"}, howl = "Awoo!"},
 	leash = {radius = 1500, after = 10},
 	sweep = {"add1"},
 	tempAbilities = {"A03Q"},
@@ -244,6 +256,9 @@ Boss.define{
 }
 Boss.define{id = "spider", type = "n00E", home = "gg_rct_SpiderHome", arena = {rect = "gg_rct_SpiderArena"}}
 Boss.onEvent(function(e) events[#events + 1] = e.id .. ":" .. e.what .. ":" .. e.gen end)
+local said = {}
+Boss.onLine(function(l) said[#said + 1] = l.id .. ":" .. l.key end)
+check(not pcall(Boss.define, {id = "badline", type = "n001", home = "x", lines = {phases = {nope = "?"}}}), "a line for an unknown phase is rejected")
 
 check(not pcall(Boss.define, {id = "wolf", type = "n004", home = "gg_rct_WolfHome"}), "duplicate id rejected")
 check(not pcall(Boss.define, {id = "bad", type = "n001", home = "x", phases = {{id = "p"}}}), "phase without threshold rejected")
@@ -270,7 +285,15 @@ check(Boss.countHeroes(gg_rct_SpiderArena) == 1, "count heroes in arena")
 
 hit(neutral, wolf, 10)
 check(def.state == Boss.IDLE, "damage from a non-user source does not start the fight")
+check(#said == 0, "no line before the first approach tick")
+advance(Boss.LINE_TICK)
+check(said[1] == "wolf:intro" and #said == 1, "intro when a hero is within the line range: " .. table.concat(said, ","))
+local introTag = tags[#tags]
+check(introTag.text == "Who goes there?" and introTag.unit == wolf and introTag.lifespan == Boss.LINE_TIME and introTag.permanent == false and introTag.vy > 0 and introTag.visible, "intro text tag over the boss")
+advance(Boss.LINE_TICK)
+check(#said == 1, "the intro is said once")
 hit(hero, wolf, 40)
+check(#said == 1, "a fight start after the intro says nothing")
 check(def.state == Boss.ACTIVE and def.gen == 1 and hooks.start == def.fight, "user damage starts fight 1")
 check(events[1] == "wolf:start:1", events[1])
 
@@ -279,6 +302,9 @@ check(#log == 0, "phases wait for the 0 s timer")
 advance(0)
 check(table.concat(log, ",") == "p90@1,p50@1,p20@1", "one hit crossing three thresholds runs them in order: " .. table.concat(log, ","))
 check(events[2] == "wolf:phase:p90:1" and events[4] == "wolf:phase:p20:1", "phase events")
+check(table.concat(said, ",") == "wolf:intro,wolf:phase:p90,wolf:phase:p20", "phase lines, none for a phase without one: " .. table.concat(said, ","))
+check(tags[#tags - 1].age == Boss.LINE_TIME and tags[#tags].text == "Twenty!", "a new line cuts the previous one short")
+check(def.fight:say("howl") ~= nil and said[#said] == "wolf:howl" and def.fight:say("nothing") == nil, "fight:say speaks mechanic lines")
 log = {}
 hit(hero, wolf, 50)
 advance(0)
@@ -335,7 +361,7 @@ check(add.removed and dummy.removed, "tracked units removed")
 check(untracked.removed and not farAdd.removed and not hero.removed, "sweep removes listed types near home only")
 check(effect.destroyed == 1, "effect destroyed once")
 for _, t in ipairs(timers) do
-	check(not t.running or t.interval == 1000000, "no fight timer keeps running")
+	check(not t.running or t.interval == 1000000 or t.interval == Boss.LINE_TICK, "no fight timer keeps running")
 end
 local runs = everyRuns
 advance(60)
@@ -343,9 +369,12 @@ check(not afterRan and everyRuns == runs, "fight timers never fire after reset")
 check(not resumed, "a stale wait never resumes after reset")
 check(not fight:alive(), "old fight is dead")
 
+local introsBefore = 0
+for _, l in ipairs(said) do if l == "wolf:intro" then introsBefore = introsBefore + 1 end end
 hero.x = 500
 hit(hero, wolf, 150)
 check(def.state == Boss.ACTIVE and def.gen == 2, "second fight starts")
+check(said[#said] == "wolf:intro" and introsBefore == 1, "a reset re-arms the intro and a fight start says it: " .. table.concat(said, ","))
 advance(0)
 check(table.concat(log, ",") == "p90@2", "phases are armed again in the next fight: " .. table.concat(log, ","))
 check(not resumed, "wait of fight 1 does not resume in fight 2")
@@ -376,6 +405,7 @@ advance(1)
 check(waitedThrough, "wait resumes while the fight lives")
 hit(hero, wolf, 1000)
 check(def.state == Boss.DEAD and wolf.dead, "lethal hit kills")
+check(said[#said] == "wolf:death" and tags[#tags].unit == wolf, "death line over the corpse")
 advance(0)
 check(#log == 0, "a lethal hit fires no phases")
 check(hooks.death == fight3 and add3.removed, "death cleans up and passes the fight")
