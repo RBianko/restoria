@@ -260,4 +260,29 @@ hero.level = 30
 QuestKit.approach("noah", hero)
 check(mob.state == QuestKit.ACTIVE, "inside the window, no trophy needed")
 
+-- Trophy drop condition: the boss quest and the quest the trophy opens are both idle.
+QuestKit.define{id = "cronk", giver = "noah", name = "C", tag = "", objective = "", icon = "", creep = "", kill = {"nsw3"}, count = 1, level = 45, gold = 0, exp = 0, startText = "", endText = ""}
+QuestKit.define{id = "balar", giver = "noah", name = "B", tag = "", objective = "", icon = "", creep = "", kill = {"nfov"}, count = 1, level = 45, gold = 0, exp = 0,
+	startText = "", endText = "", pass = Chain.pass("cronk")}
+local cronk, balar = QuestKit.get("cronk"), QuestKit.get("balar")
+check(balar.pass.quest == "cronk" and balar.pass.trophy == "I583", "the Balar row's pass is the Cronk step")
+check(Chain.trophyDrops("cronk"), "both idle: the trophy drops")
+cronk.state = QuestKit.ACTIVE
+check(not Chain.trophyDrops("cronk"), "boss quest taken: no trophy")
+cronk.state = QuestKit.COMPLETED
+check(not Chain.trophyDrops("cronk"), "boss quest done: no trophy")
+cronk.state, balar.state = QuestKit.IDLE, QuestKit.ACTIVE
+check(not Chain.trophyDrops("cronk"), "the next quest already taken: no trophy")
+balar.state = QuestKit.IDLE
+check(not Chain.trophyDrops("askara") and not Chain.trophyDrops("balar"), "a step whose quest rows are missing drops nothing")
+check(Chain.trophyDrops("wolfern"), "legacy steps read the GUI quest parts")
+udg_Quest_Part[400] = 1
+check(not Chain.trophyDrops("wolfern"), "Wild Forest taken: no Wolfern trophy")
+udg_Quest_Part[400] = nil
+local trophies = {}
+for _, step in ipairs(Chain.STEPS) do
+	check(not trophies[step.trophy], step.id .. ": one trophy per step")
+	trophies[step.trophy] = true
+end
+
 print("quest chains: gates, buttons, passes, trophies, windows")
