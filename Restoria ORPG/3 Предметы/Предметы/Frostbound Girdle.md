@@ -6,7 +6,7 @@ slot: "Belt"
 set: "[[Frostbound Set]]"
 stats:
   - "+12 Strength"
-  - "+300 HP"
+  - "+300 Health"
   - "+2 Armor"
 vp: 168.0
 gold: 3000
@@ -20,7 +20,7 @@ status: "in_map"
 Belt
 [Stats]
 +12 Strength
-+300 HP
++300 Health
 +2 Armor
 Set: Frostbound
 ```

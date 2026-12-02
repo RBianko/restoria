@@ -6,7 +6,7 @@ slot: "Belt"
 set: "[[Gravewatch Bulwark Set]]"
 stats:
   - "+15 Strength"
-  - "+350 HP"
+  - "+350 Health"
   - "+3 Armor"
 vp: 210.0
 gold: 3500
@@ -20,7 +20,7 @@ status: "in_map"
 Belt
 [Stats]
 +15 Strength
-+350 HP
++350 Health
 +3 Armor
 Set: Gravewatch Bulwark
 ```

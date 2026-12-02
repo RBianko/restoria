@@ -6,8 +6,8 @@ slot: "Gloves"
 set: "[[Packleader's Set]]"
 stats:
   - "+12 Agility"
-  - "+8% attack speed"
-  - "+150 HP"
+  - "+8% Attack Speed"
+  - "+150 Health"
 vp: 173.0
 gold: 3000
 recipe:
@@ -25,8 +25,8 @@ status: "in_map"
 Gloves
 [Stats]
 +12 Agility
-+8% attack speed
-+150 HP
++8% Attack Speed
++150 Health
 Set: Packleader's
 ```
 

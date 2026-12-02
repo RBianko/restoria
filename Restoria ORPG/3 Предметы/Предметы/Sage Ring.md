@@ -4,7 +4,7 @@ rawcode: "I02U"
 level: 5
 slot: "Ring"
 stats:
-  - "+75 MP"
+  - "+75 Mana"
 vp: 30.0
 status: "in_map"
 ---
@@ -15,7 +15,7 @@ status: "in_map"
 ```
 Ring
 [Stats]
-+75 MP
++75 Mana
 ```
 
 ### Откуда

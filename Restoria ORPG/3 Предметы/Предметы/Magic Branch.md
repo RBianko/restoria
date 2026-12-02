@@ -4,9 +4,9 @@ rawcode: "I00H"
 level: 5
 slot: "Weapons"
 stats:
-  - "+1 Stats"
-  - "+5% Spell power"
-  - "+5% Heal power"
+  - "+1 All Stats"
+  - "+5% Spell Power"
+  - "+5% Heal Power"
 vp: 110.0
 gold: 550
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+1 Stats
-+5% Spell power
-+5% Heal power
++1 All Stats
++5% Spell Power
++5% Heal Power
 ```
 
 ### Откуда

@@ -8,6 +8,7 @@ instance: false
 respawn: 240.0
 level: 37
 hp: 16000
+mana: 0
 armor: 16.0
 damage: "132–148"
 drops:
@@ -29,6 +30,7 @@ Askara, The Demoness Supreme
 |---|---|
 | Уровень | 37 |
 | HP | 16000 |
+| Мана | 0 |
 | Броня | 16.0 |
 | Урон | 132–148 |
 

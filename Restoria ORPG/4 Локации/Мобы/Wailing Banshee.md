@@ -12,9 +12,10 @@ range: 600
 drops:
   - "[[Grave Dust]]"
   - "[[Ectoplasm]]"
-  - "[[Mourning Cowl]]"
+  - "[[Mourning Cowl Recipe]]"
   - "[[Rotwood Staff Recipe]]"
   - "[[Wailing Censer]]"
+  - "[[Mourning Cowl]]"
 ---
 
 %% generated:start %%
@@ -41,9 +42,10 @@ drops:
 |---|---|---|
 | [[Grave Dust]] | 14 % | отдельно |
 | [[Ectoplasm]] | 10 % | отдельно |
-| [[Mourning Cowl]] | 0.75 % |  |
+| [[Mourning Cowl Recipe]] | 0.75 % |  |
 | [[Rotwood Staff Recipe]] | 0.5 % |  |
 | [[Wailing Censer]] | 0.5 % |  |
+| [[Mourning Cowl]] | 0.1 % |  |
 %% generated:end %%
 
 ## Заметки

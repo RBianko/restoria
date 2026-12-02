@@ -3,8 +3,6 @@ type: "shop"
 rawcode: "n01B"
 location: "[[Город Frozen Valley]]"
 sells:
-  - "[[Level 2 Spellbook]]"
-  - "[[Level 3 Spellbook]]"
   - "[[Level 4 Spellbook]]"
   - "[[Level 5 Spellbook]]"
   - "[[Frostweave Hood]]"
@@ -15,6 +13,8 @@ sells:
   - "[[Packleader's Grips Recipe]]"
   - "[[Frostbound Cuirass Recipe]]"
   - "[[Glacierbreaker Maul]]"
+  - "[[Elixir of Hp III]]"
+  - "[[Elixir of Mp III]]"
 status: "in_map"
 ---
 
@@ -27,8 +27,6 @@ status: "in_map"
 
 | Товар | Ур. | Цена |
 |---|---|---|
-| [[Level 2 Spellbook]] | 15 |  |
-| [[Level 3 Spellbook]] | 20 | 750 |
 | [[Level 4 Spellbook]] | 25 | 1000 |
 | [[Level 5 Spellbook]] | 30 | 1250 |
 | [[Frostweave Hood]] | 35 | 3000 |
@@ -39,6 +37,8 @@ status: "in_map"
 | [[Packleader's Grips Recipe]] | 40 | 1800 |
 | [[Frostbound Cuirass Recipe]] | 40 | 1800 |
 | [[Glacierbreaker Maul]] | 35 | 5400 |
+| [[Elixir of Hp III]] |  | 100 |
+| [[Elixir of Mp III]] |  | 150 |
 %% generated:end %%
 
 ## Заметки

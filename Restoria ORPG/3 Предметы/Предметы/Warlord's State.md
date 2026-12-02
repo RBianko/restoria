@@ -6,7 +6,7 @@ slot: "Breast"
 set: "[[Warlord Set]]"
 stats:
   - "+4 Armor"
-  - "+100 HP"
+  - "+100 Health"
 vp: 90.0
 gold: 820
 recipe:
@@ -25,7 +25,7 @@ status: "in_map"
 Breast
 [Stats]
 +4 Armor
-+100 HP
++100 Health
 ```
 
 ### Рецепт

@@ -5,8 +5,8 @@ level: 10
 slot: "Breast"
 stats:
   - "+5 Intelligence"
-  - "+50 MP"
-  - "+10% Heal power"
+  - "+50 Mana"
+  - "+10% Heal Power"
 vp: 140.0
 gold: 820
 status: "in_map"
@@ -19,8 +19,8 @@ status: "in_map"
 Breast
 [Stats]
 +5 Intelligence
-+50 MP
-+10% Heal power
++50 Mana
++10% Heal Power
 ```
 
 ### Откуда

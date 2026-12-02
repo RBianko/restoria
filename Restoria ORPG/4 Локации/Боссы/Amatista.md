@@ -8,7 +8,7 @@ instance: true
 respawn: 240.0
 level: 20
 hp: 9200
-mana: 1900
+mana: 0
 armor: 9.0
 damage: "68–72"
 cooldown: 2.0
@@ -25,7 +25,6 @@ drops:
   - "[[Sting of Amatistsa]]"
   - "[[Sword of the Wise Knight]]"
   - "[[Sage's Girdles Recipe]]"
-  - "[[The Amatista Trophy]]"
 ---
 
 %% generated:start %%
@@ -39,7 +38,7 @@ Amatista, Black Queen
 |---|---|
 | Уровень | 20 |
 | HP | 9200 |
-| Мана | 1900 |
+| Мана | 0 |
 | Броня | 9.0 |
 | Урон | 68–72 |
 | Перезарядка атаки, с | 2.0 |
@@ -65,7 +64,6 @@ HP указан для одного игрока, в бою он растёт с
 | [[Sword of the Wise Knight]] | 35 % |  |
 | [[The Reinforcement Stone]] | 25 % |  |
 | [[Sage's Girdles Recipe]] | 25 % |  |
-| [[The Amatista Trophy]] | 100 % | пока квест 7 не начат |
 %% generated:end %%
 
 ## Заметки

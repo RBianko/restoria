@@ -4,9 +4,9 @@ rawcode: "I03E"
 level: 35
 slot: "Ring"
 stats:
-  - "+8 Stats"
-  - "+150 HP"
-  - "+5 HP/s"
+  - "+8 All Stats"
+  - "+150 Health"
+  - "+5 Health Regeneration"
 vp: 150.0
 gold: 2500
 recipe:
@@ -23,9 +23,9 @@ status: "in_map"
 ```
 Ring
 [Stats]
-+8 Stats
-+150 HP
-+5 HP/s
++8 All Stats
++150 Health
++5 Health Regeneration
 ```
 
 ### Рецепт

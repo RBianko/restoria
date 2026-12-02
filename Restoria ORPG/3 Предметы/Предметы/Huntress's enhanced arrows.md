@@ -5,10 +5,10 @@ level: 20
 slot: "Right hand"
 set: "[[Huntress Set]]"
 stats:
-  - "+5 damage"
+  - "+5 Damage"
   - "+3 Agility"
   - "+3 Intelligence"
-  - "+5% attack speed"
+  - "+5% Attack Speed"
 vp: 89.0
 gold: 225
 recipe:
@@ -26,10 +26,10 @@ status: "in_map"
 ```
 Right hand
 [Stats]
-+5 damage
++5 Damage
 +3 Agility
 +3 Intelligence
-+5% attack speed
++5% Attack Speed
 ```
 
 ### Рецепт

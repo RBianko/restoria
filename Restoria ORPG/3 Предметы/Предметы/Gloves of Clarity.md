@@ -4,7 +4,7 @@ rawcode: "I01O"
 level: 10
 slot: "Gloves"
 stats:
-  - "+5 Stats"
+  - "+5 All Stats"
 vp: 50.0
 gold: 350
 recipe:
@@ -22,8 +22,8 @@ status: "in_map"
 ```
 Gloves
 [Stats]
-+5 Stats
-Restores 25 MP
++5 All Stats
+Restores 25 Mana
 Cooldown: 60 sec.
 ```
 

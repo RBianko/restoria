@@ -11,9 +11,11 @@ abilities:
   - "ACcs"
 drops:
   - "[[Frost Shard]]"
+  - "[[Askara's Hushwand Recipe]]"
+  - "[[Packleader's Arrows Recipe]]"
+  - "[[Glacial Spire Recipe]]"
   - "[[Askara's Hushwand]]"
   - "[[Packleader's Arrows]]"
-  - "[[Glacial Spire Recipe]]"
 ---
 
 %% generated:start %%
@@ -38,9 +40,11 @@ drops:
 | Предмет | Шанс | Примечание |
 |---|---|---|
 | [[Frost Shard]] | 14 % | отдельно |
-| [[Askara's Hushwand]] | 0.75 % |  |
-| [[Packleader's Arrows]] | 0.75 % |  |
+| [[Askara's Hushwand Recipe]] | 0.75 % |  |
+| [[Packleader's Arrows Recipe]] | 0.75 % |  |
 | [[Glacial Spire Recipe]] | 0.5 % |  |
+| [[Askara's Hushwand]] | 0.1 % |  |
+| [[Packleader's Arrows]] | 0.1 % |  |
 %% generated:end %%
 
 ## Заметки

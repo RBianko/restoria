@@ -4,9 +4,9 @@ rawcode: "I033"
 level: 25
 slot: "Neck"
 stats:
-  - "+5 Stats"
-  - "+100 HP"
-  - "+5 HP/s"
+  - "+5 All Stats"
+  - "+100 Health"
+  - "+5 Health Regeneration"
 vp: 105.0
 gold: 1650
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Neck
 [Stats]
-+5 Stats
-+100 HP
-+5 HP/s
++5 All Stats
++100 Health
++5 Health Regeneration
 ```
 
 ### Откуда

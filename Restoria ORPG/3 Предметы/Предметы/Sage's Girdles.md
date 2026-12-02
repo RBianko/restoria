@@ -5,9 +5,9 @@ level: 15
 slot: "Shoes"
 set: "[[Sage Set]]"
 stats:
-  - "+3 Stats"
+  - "+3 All Stats"
   - "+5 Intelligence"
-  - "+50 MP"
+  - "+50 Mana"
 vp: 70.0
 gold: 250
 recipe:
@@ -25,9 +25,9 @@ status: "in_map"
 ```
 Shoes
 [Stats]
-+3 Stats
++3 All Stats
 +5 Intelligence
-+50 MP
++50 Mana
 ```
 
 ### Рецепт

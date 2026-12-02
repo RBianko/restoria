@@ -6,8 +6,8 @@ items:
   - "[[Frostbound Girdle]]"
 pieces: 3
 bonuses:
-  - "2 items: +3 Armor, +150 HP"
-  - "3 items: +10 Strength, +8 HP/s"
+  - "2 items: +3 Armor, +150 Health"
+  - "3 items: +10 Strength, +8 Health Regeneration"
 status: "in_map"
 ---
 
@@ -16,8 +16,8 @@ status: "in_map"
 
 ### Бонусы
 
-- 2 items: +3 Armor, +150 HP
-- 3 items: +10 Strength, +8 HP/s
+- 2 items: +3 Armor, +150 Health
+- 3 items: +10 Strength, +8 Health Regeneration
 
 ```base
 filters:

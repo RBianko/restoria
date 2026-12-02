@@ -6,8 +6,8 @@ slot: "Breast"
 set: "[[Mourning Weave Set]]"
 stats:
   - "+15 Intelligence"
-  - "+200 HP"
-  - "+9% Heal power"
+  - "+200 Health"
+  - "+9% Heal Power"
 vp: 210.0
 gold: 3500
 status: "in_map"
@@ -20,8 +20,8 @@ status: "in_map"
 Breast
 [Stats]
 +15 Intelligence
-+200 HP
-+9% Heal power
++200 Health
++9% Heal Power
 Set: Mourning Weave
 ```
 

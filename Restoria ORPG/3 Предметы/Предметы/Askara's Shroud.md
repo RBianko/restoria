@@ -6,8 +6,8 @@ slot: "Breast"
 set: "[[Askara's Set]]"
 stats:
   - "+12 Intelligence"
-  - "+200 MP"
-  - "+150 HP"
+  - "+200 Mana"
+  - "+150 Health"
 vp: 173.0
 gold: 3000
 status: "in_map"
@@ -20,8 +20,8 @@ status: "in_map"
 Breast
 [Stats]
 +12 Intelligence
-+200 MP
-+150 HP
++200 Mana
++150 Health
 Set: Askara's
 ```
 

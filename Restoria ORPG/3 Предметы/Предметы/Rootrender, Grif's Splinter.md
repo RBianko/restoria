@@ -4,9 +4,9 @@ rawcode: "I522"
 level: 55
 slot: "Two-Handed"
 stats:
-  - "+80 Attack"
+  - "+80 Damage"
   - "+25 Strength"
-  - "+10% attack speed"
+  - "+10% Attack Speed"
 effects:
   - "[Splinter] Every 5th attack deals 60 + 1.0 x STR physical damage to enemies within 250 of the target and roots them for 1 sec. Bosses are not rooted."
 vp: 440.0
@@ -22,9 +22,9 @@ status: "in_map"
 Two-Handed
 Unique
 [Stats]
-+80 Attack
++80 Damage
 +25 Strength
-+10% attack speed
++10% Attack Speed
 [Splinter] Every 5th attack deals 60 + 1.0 x STR physical damage to enemies within 250 of the target and roots them for 1 sec. Bosses are not rooted.
 ```
 

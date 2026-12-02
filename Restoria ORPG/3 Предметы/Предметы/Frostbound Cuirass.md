@@ -6,8 +6,8 @@ slot: "Breast"
 set: "[[Frostbound Set]]"
 stats:
   - "+5 Armor"
-  - "+250 HP"
-  - "+4 HP/s"
+  - "+250 Health"
+  - "+4 Health Regeneration"
 vp: 170.0
 gold: 3000
 recipe:
@@ -25,8 +25,8 @@ status: "in_map"
 Breast
 [Stats]
 +5 Armor
-+250 HP
-+4 HP/s
++250 Health
++4 Health Regeneration
 Set: Frostbound
 ```
 

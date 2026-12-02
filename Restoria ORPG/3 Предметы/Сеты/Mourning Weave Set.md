@@ -6,8 +6,8 @@ items:
   - "[[Mourning Sigil]]"
 pieces: 3
 bonuses:
-  - "2 items: +5% Spell power, +5% Heal power"
-  - "3 items: +15 Intelligence, +3 MP/s"
+  - "2 items: +5% Spell Power, +5% Heal Power"
+  - "3 items: +15 Intelligence, +3 Mana Regeneration"
 status: "in_map"
 ---
 
@@ -16,8 +16,8 @@ status: "in_map"
 
 ### Бонусы
 
-- 2 items: +5% Spell power, +5% Heal power
-- 3 items: +15 Intelligence, +3 MP/s
+- 2 items: +5% Spell Power, +5% Heal Power
+- 3 items: +15 Intelligence, +3 Mana Regeneration
 
 ```base
 filters:

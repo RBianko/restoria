@@ -4,9 +4,9 @@ rawcode: "I03C"
 level: 35
 slot: "Left Hand"
 stats:
-  - "+8% Heal power"
+  - "+8% Heal Power"
   - "+8 Intelligence"
-  - "+100 MP"
+  - "+100 Mana"
 vp: 152.0
 gold: 2500
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Left Hand
 [Stats]
-+8% Heal power
++8% Heal Power
 +8 Intelligence
-+100 MP
++100 Mana
 ```
 
 ### Откуда

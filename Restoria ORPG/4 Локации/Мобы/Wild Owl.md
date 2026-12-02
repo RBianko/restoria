@@ -12,6 +12,10 @@ abilities:
   - "ACfb"
   - "ACsh"
 drops:
+  - "[[Wisdom Ring Recipe]]"
+  - "[[Huntress Battle Bow Recipe]]"
+  - "[[Warlord's Shield Recipe]]"
+  - "[[Bandit Gloves Recipe]]"
   - "[[Ring of Sage's Wisdom]]"
   - "[[Huntress's Battle Bow]]"
   - "[[Warlord's Shield]]"
@@ -40,10 +44,14 @@ drops:
 
 | Предмет | Шанс | Примечание |
 |---|---|---|
-| [[Ring of Sage's Wisdom]] | 5 % |  |
-| [[Huntress's Battle Bow]] | 5 % |  |
-| [[Warlord's Shield]] | 5 % |  |
-| [[Bandit's Gloves]] | 5 % |  |
+| [[Wisdom Ring Recipe]] | 5 % |  |
+| [[Huntress Battle Bow Recipe]] | 5 % |  |
+| [[Warlord's Shield Recipe]] | 5 % |  |
+| [[Bandit Gloves Recipe]] | 5 % |  |
+| [[Ring of Sage's Wisdom]] | 0.1 % |  |
+| [[Huntress's Battle Bow]] | 0.1 % |  |
+| [[Warlord's Shield]] | 0.1 % |  |
+| [[Bandit's Gloves]] | 0.1 % |  |
 %% generated:end %%
 
 ## Заметки

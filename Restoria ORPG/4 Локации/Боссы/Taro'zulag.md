@@ -7,7 +7,7 @@ instance: false
 respawn: 240.0
 level: 12
 hp: 6000
-mana: 700
+mana: 0
 damage: "66+"
 range: 250
 abilities:
@@ -42,7 +42,7 @@ Taro'zulag, The Forest Hunter
 |---|---|
 | Уровень | 12 |
 | HP | 6000 |
-| Мана | 700 |
+| Мана | 0 |
 | Урон | 66+ |
 | Дальность атаки | 250 |
 | Способности | ACct, ACbl, SCae, ACat, ACen |

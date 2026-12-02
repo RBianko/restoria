@@ -4,9 +4,9 @@ rawcode: "I030"
 level: 25
 slot: "Weapons"
 stats:
-  - "+20 Attack"
+  - "+20 Damage"
   - "+5 Agility"
-  - "+3% attack speed"
+  - "+3% Attack Speed"
 vp: 110.0
 gold: 1750
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+20 Attack
++20 Damage
 +5 Agility
-+3% attack speed
++3% Attack Speed
 ```
 
 ### Откуда

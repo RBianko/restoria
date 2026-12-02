@@ -6,10 +6,16 @@ slot: "Left Hand"
 set: "[[Gravewatch Bulwark Set]]"
 stats:
   - "+7 Armor"
-  - "+250 HP"
+  - "+250 Health"
   - "+7 Strength"
 vp: 208.0
 gold: 3500
+recipe:
+  - "[[Bulwark Tower Shield Recipe]]"
+  - "[[Grave Dust]]"
+  - "[[Hardened steel]]"
+  - "[[Improved wood]]"
+  - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -20,10 +26,20 @@ status: "in_map"
 Left Hand
 [Stats]
 +7 Armor
-+250 HP
++250 Health
 +7 Strength
 Set: Gravewatch Bulwark
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Bulwark Tower Shield Recipe]] | 1 |
+| [[Grave Dust]] | 14 |
+| [[Hardened steel]] | 4 |
+| [[Improved wood]] | 1 |
+| [[The Reinforcement Stone]] | 1 |
 
 ### Откуда
 

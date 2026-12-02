@@ -9,7 +9,7 @@ status: "in_map"
 **Elixir Mp** `I018`
 
 ```
-Regeneration 50 MP.
+Regeneration 50 Mana.
 Max. number of charges - 5.
 ```
 

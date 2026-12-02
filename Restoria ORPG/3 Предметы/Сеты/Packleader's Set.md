@@ -6,8 +6,8 @@ items:
   - "[[Packleader's Grips]]"
 pieces: 3
 bonuses:
-  - "2 items: +15 Attack, +10 Agility"
-  - "3 items: +8 Agility, +5% attack speed"
+  - "2 items: +15 Damage, +10 Agility"
+  - "3 items: +8 Agility, +5% Attack Speed"
 status: "in_map"
 ---
 
@@ -16,8 +16,8 @@ status: "in_map"
 
 ### Бонусы
 
-- 2 items: +15 Attack, +10 Agility
-- 3 items: +8 Agility, +5% attack speed
+- 2 items: +15 Damage, +10 Agility
+- 3 items: +8 Agility, +5% Attack Speed
 
 ```base
 filters:

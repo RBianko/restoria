@@ -4,7 +4,7 @@ rawcode: "I02I"
 level: 15
 slot: "Weapons"
 stats:
-  - "+15 damage"
+  - "+15 Damage"
   - "+5 Strength"
   - "+3 Intelligence"
 vp: 77.0
@@ -18,7 +18,7 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+15 damage
++15 Damage
 +5 Strength
 +3 Intelligence
 ```

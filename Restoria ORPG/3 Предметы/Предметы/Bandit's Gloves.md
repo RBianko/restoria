@@ -6,7 +6,7 @@ slot: "Gloves"
 set: "[[Bandit Set]]"
 stats:
   - "+5 Agility"
-  - "+5% attack speed"
+  - "+5% Attack Speed"
 vp: 70.0
 gold: 350
 recipe:
@@ -25,7 +25,7 @@ status: "in_map"
 Gloves
 [Stats]
 +5 Agility
-+5% attack speed
++5% Attack Speed
 ```
 
 ### Рецепт

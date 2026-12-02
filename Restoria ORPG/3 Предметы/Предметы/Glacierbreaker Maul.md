@@ -4,9 +4,9 @@ rawcode: "I043"
 level: 35
 slot: "Two-Handed"
 stats:
-  - "+55 Attack"
+  - "+55 Damage"
   - "+15 Strength"
-  - "+5% attack speed"
+  - "+5% Attack Speed"
 vp: 275.0
 gold: 5400
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Two-Handed
 [Stats]
-+55 Attack
++55 Damage
 +15 Strength
-+5% attack speed
++5% Attack Speed
 ```
 
 ### Откуда

@@ -5,7 +5,7 @@ level: 20
 slot: "Left Hand"
 set: "[[Huntress Set]]"
 stats:
-  - "+20 Attack"
+  - "+20 Damage"
   - "+6 Agility"
 vp: 84.0
 recipe:
@@ -22,7 +22,7 @@ status: "in_map"
 ```
 Left Hand
 [Stats]
-+20 Attack
++20 Damage
 +6 Agility
 ```
 

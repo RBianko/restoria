@@ -4,8 +4,8 @@ rawcode: "I00K"
 level: 5
 slot: "Head"
 stats:
-  - "+3 armor"
-  - "+3 Stats"
+  - "+3 Armor"
+  - "+3 All Stats"
 vp: 75.0
 gold: 345
 status: "in_map"
@@ -17,8 +17,8 @@ status: "in_map"
 ```
 Head
 [Stats]
-+3 armor
-+3 Stats
++3 Armor
++3 All Stats
 ```
 
 ### Откуда

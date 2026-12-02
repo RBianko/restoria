@@ -6,7 +6,7 @@ slot: "Left Hand"
 stats:
   - "+4 Armor"
   - "+5 Strength"
-  - "+100 HP"
+  - "+100 Health"
 vp: 110.0
 gold: 2550
 status: "in_map"
@@ -20,7 +20,7 @@ Left Hand
 [Stats]
 +4 Armor
 +5 Strength
-+100 HP
++100 Health
 ```
 
 ### Откуда

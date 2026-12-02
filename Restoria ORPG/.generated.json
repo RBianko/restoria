@@ -4,7 +4,9 @@
   "rawcode": "n018",
   "sells": [
    "[[Level 2 Spellbook]]",
-   "[[Level 3 Spellbook]]"
+   "[[Level 3 Spellbook]]",
+   "[[Elixir of Hp II]]",
+   "[[Elixir of Mp II]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -25,8 +27,6 @@
   "location": "[[Город Frozen Valley]]",
   "rawcode": "n01B",
   "sells": [
-   "[[Level 2 Spellbook]]",
-   "[[Level 3 Spellbook]]",
    "[[Level 4 Spellbook]]",
    "[[Level 5 Spellbook]]",
    "[[Frostweave Hood]]",
@@ -36,7 +36,9 @@
    "[[Askara's Pendant Recipe]]",
    "[[Packleader's Grips Recipe]]",
    "[[Frostbound Cuirass Recipe]]",
-   "[[Glacierbreaker Maul]]"
+   "[[Glacierbreaker Maul]]",
+   "[[Elixir of Hp III]]",
+   "[[Elixir of Mp III]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -54,8 +56,8 @@
    "[[Ossuary Greataxe Recipe]]",
    "[[Rotwood Staff Recipe]]",
    "[[Shroudstep Boots Recipe]]",
-   "[[Elixir of Hp]]",
-   "[[Elixir Mp]]"
+   "[[Elixir of Hp IV]]",
+   "[[Elixir of Mp IV]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -357,9 +359,9 @@
   "rawcode": "I013",
   "slot": "Neck",
   "stats": [
-   "+150 HP",
-   "+200 MP",
-   "+5 Stats"
+   "+150 Health",
+   "+200 Mana",
+   "+5 All Stats"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -378,8 +380,8 @@
   "slot": "Breast",
   "stats": [
    "+5 Intelligence",
-   "+50 MP",
-   "+10% Heal power"
+   "+50 Mana",
+   "+10% Heal Power"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -392,22 +394,37 @@
   "slot": "Gloves",
   "stats": [
    "+18 Strength",
-   "+12% attack speed"
+   "+12% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
   "vp": "192.0"
  },
+ "3 Предметы/Предметы/Askara's Hushwand Recipe.md": {
+  "gold": "1800.0",
+  "level": "40.0",
+  "rawcode": "I561",
+  "slot": "Weapons",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Askara's Hushwand.md": {
   "gold": "3000.0",
   "level": "40.0",
   "rawcode": "I03R",
+  "recipe": [
+   "[[Askara's Hushwand Recipe]]",
+   "[[Frost Shard]]",
+   "[[Improved wood]]",
+   "[[Cloth]]",
+   "[[The Reinforcement Stone]]"
+  ],
   "set": "[[Askara's Set]]",
   "slot": "Weapons",
   "stats": [
-   "+10% Spell power",
+   "+10% Spell Power",
    "+10 Intelligence",
-   "+2 MP/s"
+   "+2 Mana Regeneration"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -435,10 +452,10 @@
   "set": "[[Askara's Set]]",
   "slot": "Neck",
   "stats": [
-   "+6% Spell power",
+   "+6% Spell Power",
    "+10 Intelligence",
-   "+100 MP",
-   "+2 MP/s"
+   "+100 Mana",
+   "+2 Mana Regeneration"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -452,8 +469,8 @@
   "slot": "Breast",
   "stats": [
    "+12 Intelligence",
-   "+200 MP",
-   "+150 HP"
+   "+200 Mana",
+   "+150 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -508,7 +525,7 @@
   "slot": "Gloves",
   "stats": [
    "+5 Agility",
-   "+5% attack speed"
+   "+5% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -530,7 +547,7 @@
   "stats": [
    "+8 Strength",
    "+3 Agility",
-   "+150 HP"
+   "+150 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -551,7 +568,7 @@
   "set": "[[Bandit Set]]",
   "slot": "Weapons",
   "stats": [
-   "+20 Attack",
+   "+20 Damage",
    "+8 Strength"
   ],
   "status": "in_map",
@@ -569,9 +586,9 @@
   "rawcode": "I030",
   "slot": "Weapons",
   "stats": [
-   "+20 Attack",
+   "+20 Damage",
    "+5 Agility",
-   "+3% attack speed"
+   "+3% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -583,9 +600,9 @@
   "rawcode": "I502",
   "slot": "Weapons",
   "stats": [
-   "+35 Attack",
+   "+35 Damage",
    "+10 Strength",
-   "+4% attack speed"
+   "+4% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -663,7 +680,7 @@
   "rawcode": "I008",
   "slot": "Shoes",
   "stats": [
-   "+3 armor",
+   "+3 Armor",
    "+5 Agility"
   ],
   "status": "in_map",
@@ -678,7 +695,7 @@
   "slot": "Belt",
   "stats": [
    "+15 Strength",
-   "+350 HP",
+   "+350 Health",
    "+3 Armor"
   ],
   "status": "in_map",
@@ -707,22 +724,37 @@
   "slot": "Breast",
   "stats": [
    "+6 Armor",
-   "+300 HP",
-   "+5 HP/s"
+   "+300 Health",
+   "+5 Health Regeneration"
   ],
   "status": "in_map",
   "type": "equipment",
   "vp": "205.0"
  },
+ "3 Предметы/Предметы/Bulwark Tower Shield Recipe.md": {
+  "gold": "2200.0",
+  "level": "50.0",
+  "rawcode": "I563",
+  "slot": "Left Hand",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Bulwark Tower Shield.md": {
   "gold": "3500.0",
   "level": "50.0",
   "rawcode": "I510",
+  "recipe": [
+   "[[Bulwark Tower Shield Recipe]]",
+   "[[Grave Dust]]",
+   "[[Hardened steel]]",
+   "[[Improved wood]]",
+   "[[The Reinforcement Stone]]"
+  ],
   "set": "[[Gravewatch Bulwark Set]]",
   "slot": "Left Hand",
   "stats": [
    "+7 Armor",
-   "+250 HP",
+   "+250 Health",
    "+7 Strength"
   ],
   "status": "in_map",
@@ -746,7 +778,7 @@
   "rawcode": "I007",
   "slot": "Head",
   "stats": [
-   "+8 Stats"
+   "+8 All Stats"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -766,9 +798,9 @@
   "set": "[[Sage Set]]",
   "slot": "Breast",
   "stats": [
-   "+100 HP",
-   "+100 MP",
-   "+2% Spell power"
+   "+100 Health",
+   "+100 Mana",
+   "+2% Spell Power"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -800,7 +832,7 @@
   "slot": "Neck",
   "stats": [
    "+15 Agility",
-   "+250 HP",
+   "+250 Health",
    "+4 Armor"
   ],
   "status": "in_map",
@@ -825,9 +857,9 @@
   "slot": "Neck",
   "stats": [
    "+8 Intelligence",
-   "+75 MP",
-   "+1 MP/s",
-   "+100 HP"
+   "+75 Mana",
+   "+1 Mana Regeneration",
+   "+100 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -839,9 +871,9 @@
   "rawcode": "I503",
   "slot": "Left Hand",
   "stats": [
-   "+30 Attack",
+   "+30 Damage",
    "+12 Agility",
-   "+5% attack speed"
+   "+5% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -863,9 +895,45 @@
   "status": "in_map",
   "type": "potion"
  },
+ "3 Предметы/Предметы/Elixir of Hp II.md": {
+  "gold": "45.0",
+  "rawcode": "I566",
+  "status": "in_map",
+  "type": "potion"
+ },
+ "3 Предметы/Предметы/Elixir of Hp III.md": {
+  "gold": "100.0",
+  "rawcode": "I568",
+  "status": "in_map",
+  "type": "potion"
+ },
+ "3 Предметы/Предметы/Elixir of Hp IV.md": {
+  "gold": "180.0",
+  "rawcode": "I56A",
+  "status": "in_map",
+  "type": "potion"
+ },
  "3 Предметы/Предметы/Elixir of Hp.md": {
   "gold": "15.0",
   "rawcode": "I017",
+  "status": "in_map",
+  "type": "potion"
+ },
+ "3 Предметы/Предметы/Elixir of Mp II.md": {
+  "gold": "70.0",
+  "rawcode": "I567",
+  "status": "in_map",
+  "type": "potion"
+ },
+ "3 Предметы/Предметы/Elixir of Mp III.md": {
+  "gold": "150.0",
+  "rawcode": "I569",
+  "status": "in_map",
+  "type": "potion"
+ },
+ "3 Предметы/Предметы/Elixir of Mp IV.md": {
+  "gold": "270.0",
+  "rawcode": "I56B",
   "status": "in_map",
   "type": "potion"
  },
@@ -883,9 +951,9 @@
   "rawcode": "I042",
   "slot": "Two-Handed",
   "stats": [
-   "+40 Attack",
+   "+40 Damage",
    "+12 Strength",
-   "+3% attack speed"
+   "+3% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -904,7 +972,7 @@
   "stats": [
    "+5 Strength",
    "+5 Agility",
-   "+10 running speed"
+   "+10 Movement Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -915,15 +983,30 @@
   "status": "in_map",
   "type": "material"
  },
+ "3 Предметы/Предметы/Frostbound Aegis Recipe.md": {
+  "gold": "1800.0",
+  "level": "40.0",
+  "rawcode": "I560",
+  "slot": "Left Hand",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Frostbound Aegis.md": {
   "gold": "3000.0",
   "level": "40.0",
   "rawcode": "I03N",
+  "recipe": [
+   "[[Frostbound Aegis Recipe]]",
+   "[[Frost Shard]]",
+   "[[Hardened steel]]",
+   "[[Improved wood]]",
+   "[[The Reinforcement Stone]]"
+  ],
   "set": "[[Frostbound Set]]",
   "slot": "Left Hand",
   "stats": [
    "+6 Armor",
-   "+200 HP",
+   "+200 Health",
    "+5 Strength"
   ],
   "status": "in_map",
@@ -952,8 +1035,8 @@
   "slot": "Breast",
   "stats": [
    "+5 Armor",
-   "+250 HP",
-   "+4 HP/s"
+   "+250 Health",
+   "+4 Health Regeneration"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -967,7 +1050,7 @@
   "slot": "Belt",
   "stats": [
    "+12 Strength",
-   "+300 HP",
+   "+300 Health",
    "+2 Armor"
   ],
   "status": "in_map",
@@ -980,9 +1063,9 @@
   "rawcode": "I03A",
   "slot": "Weapons",
   "stats": [
-   "+30 Attack",
+   "+30 Damage",
    "+8 Strength",
-   "+3% attack speed"
+   "+3% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -997,9 +1080,9 @@
   "rawcode": "I03Y",
   "slot": "Weapons",
   "stats": [
-   "+40 Attack",
+   "+40 Damage",
    "+15 Strength",
-   "+5% attack speed"
+   "+5% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1013,7 +1096,7 @@
   "slot": "Head",
   "stats": [
    "+10 Intelligence",
-   "+250 MP"
+   "+250 Mana"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1046,8 +1129,8 @@
   "slot": "Gloves",
   "stats": [
    "+12 Agility",
-   "+9% attack speed",
-   "+20 Attack"
+   "+9% Attack Speed",
+   "+20 Damage"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1060,24 +1143,39 @@
   "set": "[[Ghoulhide Set]]",
   "slot": "Shoes",
   "stats": [
-   "+10 Move Speed",
+   "+10 Movement Speed",
    "+15 Agility",
-   "+150 HP"
+   "+150 Health"
   ],
   "status": "in_map",
   "type": "equipment",
   "vp": "205.0"
  },
+ "3 Предметы/Предметы/Ghoulhide Jerkin Recipe.md": {
+  "gold": "2200.0",
+  "level": "50.0",
+  "rawcode": "I565",
+  "slot": "Breast",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Ghoulhide Jerkin.md": {
   "gold": "3500.0",
   "level": "50.0",
   "rawcode": "I516",
+  "recipe": [
+   "[[Ghoulhide Jerkin Recipe]]",
+   "[[Grave Dust]]",
+   "[[Ghoul Claw]]",
+   "[[Quality Leather]]",
+   "[[The Reinforcement Stone]]"
+  ],
   "set": "[[Ghoulhide Set]]",
   "slot": "Breast",
   "stats": [
    "+15 Agility",
-   "+250 HP",
-   "+7% attack speed"
+   "+250 Health",
+   "+7% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1104,9 +1202,9 @@
   ],
   "slot": "Weapons",
   "stats": [
-   "+8% Spell power",
+   "+8% Spell Power",
    "+10 Intelligence",
-   "+75 MP"
+   "+75 Mana"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1119,7 +1217,7 @@
   "slot": "Spine",
   "stats": [
    "+12 Strength",
-   "+300 HP"
+   "+300 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1131,9 +1229,9 @@
   "rawcode": "I043",
   "slot": "Two-Handed",
   "stats": [
-   "+55 Attack",
+   "+55 Damage",
    "+15 Strength",
-   "+5% attack speed"
+   "+5% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1145,8 +1243,8 @@
   "rawcode": "I014",
   "slot": "Belt",
   "stats": [
-   "+300 HP",
-   "+35 damage"
+   "+300 Health",
+   "+35 Damage"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1172,7 +1270,7 @@
   ],
   "slot": "Gloves",
   "stats": [
-   "+5 Stats"
+   "+5 All Stats"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1197,7 +1295,7 @@
   "stats": [
    "+6 Armor",
    "+10 Strength",
-   "+200 HP"
+   "+200 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1209,9 +1307,9 @@
   "rawcode": "I531",
   "slot": "Ring",
   "stats": [
-   "+6 Stats",
-   "+200 MP",
-   "+150 HP"
+   "+6 All Stats",
+   "+200 Mana",
+   "+150 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1239,8 +1337,8 @@
   "rawcode": "I02A",
   "slot": "Amulet",
   "stats": [
-   "+150 HP",
-   "+10 damage"
+   "+150 Health",
+   "+10 Damage"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1255,9 +1353,9 @@
   "rawcode": "I520",
   "slot": "Left Hand",
   "stats": [
-   "+10% Heal power",
+   "+10% Heal Power",
    "+15 Intelligence",
-   "+250 HP"
+   "+250 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1285,9 +1383,9 @@
   ],
   "slot": "Shoes",
   "stats": [
-   "+10 Move Speed",
+   "+10 Movement Speed",
    "+5 Agility",
-   "+100 HP"
+   "+100 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1299,7 +1397,7 @@
   "rawcode": "I01P",
   "slot": "Right hand",
   "stats": [
-   "+5 damage",
+   "+5 Damage",
    "+5 Agility"
   ],
   "status": "in_map",
@@ -1326,7 +1424,7 @@
   "set": "[[Huntress Set]]",
   "slot": "Left Hand",
   "stats": [
-   "+20 Attack",
+   "+20 Damage",
    "+6 Agility"
   ],
   "status": "in_map",
@@ -1355,8 +1453,8 @@
   "slot": "Spine",
   "stats": [
    "+5 Agility",
-   "+3 Stats",
-   "+50 HP"
+   "+3 All Stats",
+   "+50 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1376,10 +1474,10 @@
   "set": "[[Huntress Set]]",
   "slot": "Right hand",
   "stats": [
-   "+5 damage",
+   "+5 Damage",
    "+3 Agility",
    "+3 Intelligence",
-   "+5% attack speed"
+   "+5% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1429,7 +1527,7 @@
   "stats": [
    "+4 Armor",
    "+5 Strength",
-   "+100 HP"
+   "+100 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1447,7 +1545,7 @@
   "rawcode": "I00J",
   "slot": "Breast",
   "stats": [
-   "+5 armor",
+   "+5 Armor",
    "+5 Agility",
    "+3 Strength"
   ],
@@ -1498,9 +1596,9 @@
   "rawcode": "I00H",
   "slot": "Weapons",
   "stats": [
-   "+1 Stats",
-   "+5% Spell power",
-   "+5% Heal power"
+   "+1 All Stats",
+   "+5% Spell Power",
+   "+5% Heal Power"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1513,23 +1611,38 @@
   "slot": "Spine",
   "stats": [
    "+12 Strength",
-   "+350 HP",
+   "+350 Health",
    "+2 Armor"
   ],
   "status": "in_map",
   "type": "equipment",
   "vp": "183.0"
  },
+ "3 Предметы/Предметы/Mourning Cowl Recipe.md": {
+  "gold": "2200.0",
+  "level": "50.0",
+  "rawcode": "I564",
+  "slot": "Head",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Mourning Cowl.md": {
   "gold": "3500.0",
   "level": "50.0",
   "rawcode": "I513",
+  "recipe": [
+   "[[Mourning Cowl Recipe]]",
+   "[[Grave Dust]]",
+   "[[Cloth]]",
+   "[[Improved wood]]",
+   "[[The Reinforcement Stone]]"
+  ],
   "set": "[[Mourning Weave Set]]",
   "slot": "Head",
   "stats": [
    "+14 Intelligence",
-   "+250 MP",
-   "+5% Spell power"
+   "+250 Mana",
+   "+5% Spell Power"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1543,8 +1656,8 @@
   "slot": "Breast",
   "stats": [
    "+15 Intelligence",
-   "+200 HP",
-   "+9% Heal power"
+   "+200 Health",
+   "+9% Heal Power"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1572,9 +1685,9 @@
   "set": "[[Mourning Weave Set]]",
   "slot": "Neck",
   "stats": [
-   "+8% Spell power",
-   "+5% Heal power",
-   "+2 MP/s",
+   "+8% Spell Power",
+   "+5% Heal Power",
+   "+2 Mana Regeneration",
    "+10 Intelligence"
   ],
   "status": "in_map",
@@ -1602,9 +1715,9 @@
   ],
   "slot": "Two-Handed",
   "stats": [
-   "+60 Attack",
+   "+60 Damage",
    "+20 Strength",
-   "+8% attack speed"
+   "+8% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1618,16 +1731,31 @@
   "status": "in_map",
   "type": "recipe"
  },
+ "3 Предметы/Предметы/Packleader's Arrows Recipe.md": {
+  "gold": "1800.0",
+  "level": "40.0",
+  "rawcode": "I562",
+  "slot": "Right hand",
+  "status": "in_map",
+  "type": "recipe"
+ },
  "3 Предметы/Предметы/Packleader's Arrows.md": {
   "gold": "3000.0",
   "level": "40.0",
   "rawcode": "I03U",
+  "recipe": [
+   "[[Packleader's Arrows Recipe]]",
+   "[[Frost Shard]]",
+   "[[Improved wood]]",
+   "[[Quality Leather]]",
+   "[[The Reinforcement Stone]]"
+  ],
   "set": "[[Packleader's Set]]",
   "slot": "Right hand",
   "stats": [
-   "+25 Attack",
+   "+25 Damage",
    "+8 Agility",
-   "+6% attack speed"
+   "+6% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1655,8 +1783,8 @@
   "slot": "Gloves",
   "stats": [
    "+12 Agility",
-   "+8% attack speed",
-   "+150 HP"
+   "+8% Attack Speed",
+   "+150 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1669,9 +1797,9 @@
   "set": "[[Packleader's Set]]",
   "slot": "Left Hand",
   "stats": [
-   "+30 Attack",
+   "+30 Damage",
    "+10 Agility",
-   "+4% attack speed"
+   "+4% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1683,12 +1811,13 @@
   "rawcode": "I012",
   "slot": "Gloves",
   "stats": [
-   "+15 damage",
+   "+15 Damage",
    "+5 Strength",
-   "+5% of the attack rate"
+   "+5% Attack Speed"
   ],
   "status": "in_map",
-  "type": "equipment"
+  "type": "equipment",
+  "vp": "115.0"
  },
  "3 Предметы/Предметы/Poison Arrows Recipe.md": {
   "gold": "425.0",
@@ -1704,7 +1833,7 @@
   "rawcode": "I015",
   "slot": "Head",
   "stats": [
-   "+3 Stats"
+   "+3 All Stats"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1735,7 +1864,7 @@
   "stats": [
    "+5 Armor",
    "+8 Strength",
-   "+150 HP"
+   "+150 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1748,7 +1877,7 @@
   "slot": "Gloves",
   "stats": [
    "+15 Strength",
-   "+10% attack speed"
+   "+10% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1768,8 +1897,8 @@
   "slot": "Ring",
   "stats": [
    "+8 Intelligence",
-   "+100 MP",
-   "+1 MP/s"
+   "+100 Mana",
+   "+1 Mana Regeneration"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1784,9 +1913,9 @@
   "rawcode": "I521",
   "slot": "Ring",
   "stats": [
-   "+10 Stats",
-   "+300 HP",
-   "+8 HP/s"
+   "+10 All Stats",
+   "+300 Health",
+   "+8 Health Regeneration"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1806,8 +1935,8 @@
   ],
   "slot": "Shoes",
   "stats": [
-   "+5 damage",
-   "+3 armor",
+   "+5 Damage",
+   "+3 Armor",
    "+8 Agility"
   ],
   "status": "in_map",
@@ -1820,9 +1949,9 @@
   "rawcode": "I02H",
   "slot": "Shoes",
   "stats": [
-   "+50 HP",
-   "+3 armor",
-   "+3 Stats"
+   "+50 Health",
+   "+3 Armor",
+   "+3 All Stats"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1834,7 +1963,7 @@
   "rawcode": "I00F",
   "slot": "Gloves",
   "stats": [
-   "+3 Stats"
+   "+3 All Stats"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1849,9 +1978,9 @@
   "rawcode": "I522",
   "slot": "Two-Handed",
   "stats": [
-   "+80 Attack",
+   "+80 Damage",
    "+25 Strength",
-   "+10% attack speed"
+   "+10% Attack Speed"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1884,9 +2013,9 @@
   ],
   "slot": "Weapons",
   "stats": [
-   "+9% Spell power",
+   "+9% Spell Power",
    "+12 Intelligence",
-   "+125 MP"
+   "+125 Mana"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1898,9 +2027,9 @@
   "rawcode": "I033",
   "slot": "Neck",
   "stats": [
-   "+5 Stats",
-   "+100 HP",
-   "+5 HP/s"
+   "+5 All Stats",
+   "+100 Health",
+   "+5 Health Regeneration"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1911,7 +2040,7 @@
   "rawcode": "I02U",
   "slot": "Ring",
   "stats": [
-   "+75 MP"
+   "+75 Mana"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1939,9 +2068,9 @@
   "set": "[[Sage Set]]",
   "slot": "Shoes",
   "stats": [
-   "+3 Stats",
+   "+3 All Stats",
    "+5 Intelligence",
-   "+50 MP"
+   "+50 Mana"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -1960,8 +2089,8 @@
   "rawcode": "I02G",
   "slot": "Weapons",
   "stats": [
-   "+50 MP",
-   "+10% Heal power",
+   "+50 Mana",
+   "+10% Heal Power",
    "+5 Intelligence"
   ],
   "status": "in_map",
@@ -1977,9 +2106,9 @@
   "rawcode": "I03W",
   "slot": "Ring",
   "stats": [
-   "+8% Spell power",
+   "+8% Spell Power",
    "+12 Intelligence",
-   "+125 MP"
+   "+125 Mana"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2018,9 +2147,9 @@
   ],
   "slot": "Shoes",
   "stats": [
-   "+10 Move Speed",
+   "+10 Movement Speed",
    "+10 Intelligence",
-   "+150 MP"
+   "+150 Mana"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2046,9 +2175,9 @@
   ],
   "slot": "Ring",
   "stats": [
-   "+8 Stats",
-   "+150 HP",
-   "+5 HP/s"
+   "+8 All Stats",
+   "+150 Health",
+   "+5 Health Regeneration"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2060,7 +2189,7 @@
   "rawcode": "I006",
   "slot": "Weapons",
   "stats": [
-   "+5 damage",
+   "+5 Damage",
    "+3 Strength"
   ],
   "status": "in_map",
@@ -2072,9 +2201,9 @@
   "rawcode": "I00L",
   "slot": "Ring",
   "stats": [
-   "+150 HP",
+   "+150 Health",
    "+5 Strength",
-   "+5 armor"
+   "+5 Armor"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2091,9 +2220,9 @@
   "rawcode": "I031",
   "slot": "Weapons",
   "stats": [
-   "+6% Spell power",
-   "+100 MP",
-   "+1 MP/s"
+   "+6% Spell Power",
+   "+100 Mana",
+   "+1 Mana Regeneration"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2120,7 +2249,7 @@
   "rawcode": "I02P",
   "slot": "Neck",
   "stats": [
-   "+15 damage",
+   "+15 Damage",
    "+15 Agility"
   ],
   "status": "in_map",
@@ -2133,7 +2262,7 @@
   "rawcode": "I02I",
   "slot": "Weapons",
   "stats": [
-   "+15 damage",
+   "+15 Damage",
    "+5 Strength",
    "+3 Intelligence"
   ],
@@ -2146,8 +2275,28 @@
   "status": "in_map",
   "type": "quest"
  },
+ "3 Предметы/Предметы/The Askara Trophy.md": {
+  "rawcode": "I582",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/The Balar Trophy.md": {
+  "rawcode": "I584",
+  "status": "in_map",
+  "type": "quest"
+ },
  "3 Предметы/Предметы/The Bernaoz Trophy.md": {
   "rawcode": "I02K",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/The Cospar Trophy.md": {
+  "rawcode": "I581",
+  "status": "in_map",
+  "type": "quest"
+ },
+ "3 Предметы/Предметы/The Cronk Trophy.md": {
+  "rawcode": "I583",
   "status": "in_map",
   "type": "quest"
  },
@@ -2156,12 +2305,17 @@
   "rawcode": "I00A",
   "slot": "Ring",
   "stats": [
-   "+3 armor",
+   "+3 Armor",
    "+3 Strength"
   ],
   "status": "in_map",
   "type": "equipment",
   "vp": "57.0"
+ },
+ "3 Предметы/Предметы/The Noaru Trophy.md": {
+  "rawcode": "I580",
+  "status": "in_map",
+  "type": "quest"
  },
  "3 Предметы/Предметы/The Reinforcement Stone.md": {
   "gold": "75.0",
@@ -2174,8 +2328,8 @@
   "rawcode": "I00C",
   "slot": "Ring",
   "stats": [
-   "+50 HP",
-   "+1 HP/s"
+   "+50 Health",
+   "+1 Health Regeneration"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2277,7 +2431,7 @@
   "rawcode": "I000",
   "slot": "Left hand",
   "stats": [
-   "+10% Spell power",
+   "+10% Spell Power",
    "+5 Intelligence"
   ],
   "status": "in_map",
@@ -2290,9 +2444,9 @@
   "rawcode": "I505",
   "slot": "Left Hand",
   "stats": [
-   "+9% Heal power",
+   "+9% Heal Power",
    "+10 Intelligence",
-   "+150 MP"
+   "+150 Mana"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2322,7 +2476,7 @@
   "stats": [
    "+3 Armor",
    "+3 Strength",
-   "+50 HP"
+   "+50 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2352,7 +2506,7 @@
   "stats": [
    "+4 Armor",
    "+3 Strength",
-   "+50 HP"
+   "+50 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2381,7 +2535,7 @@
   "slot": "Breast",
   "stats": [
    "+4 Armor",
-   "+100 HP"
+   "+100 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2393,8 +2547,8 @@
   "rawcode": "I00K",
   "slot": "Head",
   "stats": [
-   "+3 armor",
-   "+3 Stats"
+   "+3 Armor",
+   "+3 All Stats"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2406,9 +2560,9 @@
   "rawcode": "I034",
   "slot": "Shoes",
   "stats": [
-   "+5 Move Speed",
+   "+5 Movement Speed",
    "+5 Agility",
-   "+150 HP"
+   "+150 Health"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2420,9 +2574,9 @@
   "rawcode": "I03C",
   "slot": "Left Hand",
   "stats": [
-   "+8% Heal power",
+   "+8% Heal Power",
    "+8 Intelligence",
-   "+100 MP"
+   "+100 Mana"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2448,8 +2602,8 @@
   "rawcode": "I009",
   "slot": "Left hand",
   "stats": [
-   "+50 HP",
-   "+5 armor"
+   "+50 Health",
+   "+5 Armor"
   ],
   "status": "in_map",
   "type": "equipment",
@@ -2461,7 +2615,7 @@
   "rawcode": "I00I",
   "slot": "Left hand",
   "stats": [
-   "+5 damage",
+   "+5 Damage",
    "+3 Agility"
   ],
   "status": "in_map",
@@ -2470,8 +2624,8 @@
  },
  "3 Предметы/Сеты/Askara's Set.md": {
   "bonuses": [
-   "2 items: +5% Spell power, +100 MP",
-   "3 items: +4% Spell power, +4% Heal power"
+   "2 items: +5% Spell Power, +100 Mana",
+   "3 items: +4% Spell Power, +4% Heal Power"
   ],
   "items": [
    "[[Askara's Shroud]]",
@@ -2484,7 +2638,7 @@
  },
  "3 Предметы/Сеты/Bandit Set.md": {
   "bonuses": [
-   "2 items: +15 damage",
+   "2 items: +15 Damage",
    "3 items: +10 Strength"
   ],
   "items": [
@@ -2498,8 +2652,8 @@
  },
  "3 Предметы/Сеты/Frostbound Set.md": {
   "bonuses": [
-   "2 items: +3 Armor, +150 HP",
-   "3 items: +10 Strength, +8 HP/s"
+   "2 items: +3 Armor, +150 Health",
+   "3 items: +10 Strength, +8 Health Regeneration"
   ],
   "items": [
    "[[Frostbound Aegis]]",
@@ -2512,8 +2666,8 @@
  },
  "3 Предметы/Сеты/Ghoulhide Set.md": {
   "bonuses": [
-   "2 items: +20 Attack, +12 Agility",
-   "3 items: +6% attack speed, +10 Agility"
+   "2 items: +20 Damage, +12 Agility",
+   "3 items: +6% Attack Speed, +10 Agility"
   ],
   "items": [
    "[[Ghoulhide Jerkin]]",
@@ -2526,8 +2680,8 @@
  },
  "3 Предметы/Сеты/Gravewatch Bulwark Set.md": {
   "bonuses": [
-   "2 items: +3 Armor, +200 HP",
-   "3 items: +12 Strength, +6 HP/s, +100 HP"
+   "2 items: +3 Armor, +200 Health",
+   "3 items: +12 Strength, +6 Health Regeneration, +100 Health"
   ],
   "items": [
    "[[Bulwark Tower Shield]]",
@@ -2540,7 +2694,7 @@
  },
  "3 Предметы/Сеты/Huntress Set.md": {
   "bonuses": [
-   "2 items: +15 damage",
+   "2 items: +15 Damage",
    "3 items: +10 Agility"
   ],
   "items": [
@@ -2554,8 +2708,8 @@
  },
  "3 Предметы/Сеты/Mourning Weave Set.md": {
   "bonuses": [
-   "2 items: +5% Spell power, +5% Heal power",
-   "3 items: +15 Intelligence, +3 MP/s"
+   "2 items: +5% Spell Power, +5% Heal Power",
+   "3 items: +15 Intelligence, +3 Mana Regeneration"
   ],
   "items": [
    "[[Mourning Cowl]]",
@@ -2568,8 +2722,8 @@
  },
  "3 Предметы/Сеты/Packleader's Set.md": {
   "bonuses": [
-   "2 items: +15 Attack, +10 Agility",
-   "3 items: +8 Agility, +5% attack speed"
+   "2 items: +15 Damage, +10 Agility",
+   "3 items: +8 Agility, +5% Attack Speed"
   ],
   "items": [
    "[[Packleader's Longbow]]",
@@ -2582,8 +2736,8 @@
  },
  "3 Предметы/Сеты/Sage Set.md": {
   "bonuses": [
-   "2 items: +5 Intelligence, +2% Spell power",
-   "3 items: +100 MP"
+   "2 items: +5 Intelligence, +2% Spell Power",
+   "3 items: +100 Mana"
   ],
   "items": [
    "[[Cloak of the Sage]]",
@@ -2596,8 +2750,8 @@
  },
  "3 Предметы/Сеты/Warlord Set.md": {
   "bonuses": [
-   "2 items: +3 armor",
-   "3 items: +150 HP"
+   "2 items: +3 Armor",
+   "3 items: +150 Health"
   ],
   "items": [
    "[[Warlord's Helmet]]",
@@ -2626,14 +2780,13 @@
    "[[Warlord's Helmet Recipe]]",
    "[[Sting of Amatistsa]]",
    "[[Sword of the Wise Knight]]",
-   "[[Sage's Girdles Recipe]]",
-   "[[The Amatista Trophy]]"
+   "[[Sage's Girdles Recipe]]"
   ],
   "hp": "9200.0",
   "instance": "true",
   "level": "20.0",
   "location": "[[Poisonous Lands]]",
-  "mana": "1900.0",
+  "mana": "0.0",
   "rawcode": "n00E",
   "respawn": "240.0",
   "title": "Amatista, Black Queen",
@@ -2654,6 +2807,7 @@
   "instance": "false",
   "level": "37.0",
   "location": "[[Frozen Valley]]",
+  "mana": "0.0",
   "rawcode": "ndqp",
   "respawn": "240.0",
   "title": "Askara, The Demoness Supreme",
@@ -2674,6 +2828,7 @@
   "instance": "false",
   "level": "45.0",
   "location": "[[Frozen Valley]]",
+  "mana": "0.0",
   "rawcode": "nfov",
   "respawn": "240.0",
   "title": "Balar, Ice Berserk",
@@ -2699,14 +2854,13 @@
    "[[Book Of Profession Bard]]",
    "[[Leather]]",
    "[[Steel]]",
-   "[[Gold Coin]]",
-   "[[The Bernaoz Trophy]]"
+   "[[Gold Coin]]"
   ],
   "hp": "5200.0",
   "instance": "false",
   "level": "10.0",
   "location": "[[Deep Forest]]",
-  "mana": "1200.0",
+  "mana": "0.0",
   "rawcode": "n00G",
   "respawn": "240.0",
   "title": "Bernaoz, Ancient Beast",
@@ -2725,7 +2879,7 @@
   "instance": "false",
   "level": "35.0",
   "location": "[[Bandit Camps]]",
-  "mana": "1000.0",
+  "mana": "0.0",
   "rawcode": "n000",
   "respawn": "240.0",
   "title": "Cospar, Bandits Lord",
@@ -2747,6 +2901,7 @@
   "instance": "false",
   "level": "41.0",
   "location": "[[Frozen Valley]]",
+  "mana": "0.0",
   "rawcode": "nsw3",
   "respawn": "240.0",
   "title": "Cronk, Hound of the Hounds",
@@ -2773,6 +2928,7 @@
   "instance": "false",
   "level": "55.0",
   "location": "[[The Deadly Way]]",
+  "mana": "0.0",
   "range": "700.0",
   "rawcode": "n5G0",
   "respawn": "240.0",
@@ -2807,7 +2963,7 @@
   "instance": "true",
   "level": "27.0",
   "location": "[[Magic Grove]]",
-  "mana": "2675.0",
+  "mana": "0.0",
   "rawcode": "n008",
   "respawn": "240.0",
   "title": "Noaru, Arcane Singer",
@@ -2840,7 +2996,7 @@
   "hp": "6000.0",
   "instance": "false",
   "level": "12.0",
-  "mana": "700.0",
+  "mana": "0.0",
   "range": "250.0",
   "rawcode": "n00N",
   "respawn": "240.0",
@@ -2868,14 +3024,13 @@
    "[[Animal skin]]",
    "[[Leather]]",
    "[[Gold Coin]]",
-   "[[Book Of Profession Berserk]]",
-   "[[The Wolfern Trophy]]"
+   "[[Book Of Profession Berserk]]"
   ],
   "hp": "3200.0",
   "instance": "false",
   "level": "5.0",
   "location": "[[Wolf Forest]]",
-  "mana": "500.0",
+  "mana": "0.0",
   "rawcode": "n004",
   "respawn": "240.0",
   "title": "Wolfern, Predator",
@@ -2964,9 +3119,10 @@
  },
  "4 Локации/Квесты/Fallen Watch (Repeatable).md": {
   "count": "6+N",
-  "giver": "nwzd",
+  "giver": "Efur",
   "gold": "1000.0",
   "level_max": "45.0",
+  "level_min": "37.0",
   "location": "[[Frozen Valley]]",
   "name": "Fallen Watch",
   "number": "19.0",
@@ -3105,9 +3261,10 @@
  },
  "4 Локации/Квесты/Restless Spirits (Repeatable).md": {
   "count": "8+N",
-  "giver": "nwzd",
+  "giver": "npn5",
   "gold": "900.0",
   "level_max": "45.0",
+  "level_min": "35.0",
   "location": "[[Frozen Valley]]",
   "name": "Restless Spirits",
   "number": "18.0",
@@ -3576,9 +3733,11 @@
   "damage": "121+",
   "drops": [
    "[[Frost Shard]]",
+   "[[Askara's Hushwand Recipe]]",
+   "[[Packleader's Arrows Recipe]]",
+   "[[Glacial Spire Recipe]]",
    "[[Askara's Hushwand]]",
-   "[[Packleader's Arrows]]",
-   "[[Glacial Spire Recipe]]"
+   "[[Packleader's Arrows]]"
   ],
   "hp": "670.0",
   "level": "40.0",
@@ -3592,9 +3751,11 @@
   "damage": "89+",
   "drops": [
    "[[Frost Shard]]",
+   "[[Frostbound Aegis Recipe]]",
+   "[[Packleader's Arrows Recipe]]",
+   "[[Rimeguard Helm]]",
    "[[Frostbound Aegis]]",
-   "[[Packleader's Arrows]]",
-   "[[Rimeguard Helm]]"
+   "[[Packleader's Arrows]]"
   ],
   "hp": "1025.0",
   "level": "42.0",
@@ -3649,9 +3810,10 @@
   "damage": "158–162",
   "drops": [
    "[[Grave Dust]]",
-   "[[Bulwark Tower Shield]]",
+   "[[Bulwark Tower Shield Recipe]]",
    "[[Ossuary Greataxe Recipe]]",
-   "[[Gravewarden Helm]]"
+   "[[Gravewarden Helm]]",
+   "[[Bulwark Tower Shield]]"
   ],
   "hp": "1980.0",
   "level": "52.0",
@@ -3667,9 +3829,10 @@
   "drops": [
    "[[Grave Dust]]",
    "[[Ghoul Claw]]",
-   "[[Ghoulhide Jerkin]]",
+   "[[Ghoulhide Jerkin Recipe]]",
    "[[Deadeye Longbow]]",
-   "[[Shroudstep Boots Recipe]]"
+   "[[Shroudstep Boots Recipe]]",
+   "[[Ghoulhide Jerkin]]"
   ],
   "hp": "940.0",
   "level": "47.0",
@@ -3686,10 +3849,11 @@
   "count": "7.0",
   "damage": "32+",
   "drops": [
-   "[[Gloves of Clarity]]",
+   "[[Gloves of Clarity Recipe]]",
    "[[Scout's Staff]]",
    "[[Spider venom]]",
-   "[[Special Ring]]"
+   "[[Special Ring]]",
+   "[[Gloves of Clarity]]"
   ],
   "hp": "415.0",
   "level": "17.0",
@@ -3719,6 +3883,10 @@
   "count": "8.0",
   "damage": "54+",
   "drops": [
+   "[[Sage's Girdles Recipe]]",
+   "[[Huntress's Quiver Recipe]]",
+   "[[Bandit Helmet Recipe]]",
+   "[[Warlord's Helmet Recipe]]",
    "[[Sage's Girdles]]",
    "[[Huntress's Quiver]]",
    "[[Bandit's Helmet]]",
@@ -3738,9 +3906,10 @@
   "damage": "29+",
   "drops": [
    "[[Robust leather boots]]",
-   "[[Robber's boots]]",
+   "[[Outlaw Boots Recipe]]",
    "[[Apprentice Shirt]]",
-   "[[Unusual Ball]]"
+   "[[Unusual Ball]]",
+   "[[Robber's boots]]"
   ],
   "hp": "360.0",
   "level": "15.0",
@@ -3773,9 +3942,10 @@
   "drops": [
    "[[Grave Dust]]",
    "[[Ectoplasm]]",
-   "[[Mourning Cowl]]",
+   "[[Mourning Cowl Recipe]]",
    "[[Rotwood Staff Recipe]]",
-   "[[Wailing Censer]]"
+   "[[Wailing Censer]]",
+   "[[Mourning Cowl]]"
   ],
   "hp": "850.0",
   "level": "50.0",
@@ -3794,6 +3964,10 @@
   "count": "15.0",
   "damage": "58+",
   "drops": [
+   "[[Wisdom Ring Recipe]]",
+   "[[Huntress Battle Bow Recipe]]",
+   "[[Warlord's Shield Recipe]]",
+   "[[Bandit Gloves Recipe]]",
    "[[Ring of Sage's Wisdom]]",
    "[[Huntress's Battle Bow]]",
    "[[Warlord's Shield]]",

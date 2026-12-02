@@ -5,9 +5,9 @@ level: 50
 slot: "Shoes"
 set: "[[Ghoulhide Set]]"
 stats:
-  - "+10 Move Speed"
+  - "+10 Movement Speed"
   - "+15 Agility"
-  - "+150 HP"
+  - "+150 Health"
 vp: 205.0
 gold: 3500
 status: "in_map"
@@ -19,9 +19,9 @@ status: "in_map"
 ```
 Shoes
 [Stats]
-+10 Move Speed
++10 Movement Speed
 +15 Agility
-+150 HP
++150 Health
 Set: Ghoulhide
 ```
 

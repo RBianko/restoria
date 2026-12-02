@@ -4,9 +4,9 @@ rawcode: "I03D"
 level: 35
 slot: "Shoes"
 stats:
-  - "+10 Move Speed"
+  - "+10 Movement Speed"
   - "+5 Agility"
-  - "+100 HP"
+  - "+100 Health"
 vp: 150.0
 gold: 2500
 recipe:
@@ -24,9 +24,9 @@ status: "in_map"
 ```
 Shoes
 [Stats]
-+10 Move Speed
++10 Movement Speed
 +5 Agility
-+100 HP
++100 Health
 ```
 
 ### Рецепт

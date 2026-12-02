@@ -4,9 +4,9 @@ rawcode: "I506"
 level: 45
 slot: "Shoes"
 stats:
-  - "+10 Move Speed"
+  - "+10 Movement Speed"
   - "+10 Intelligence"
-  - "+150 MP"
+  - "+150 Mana"
 vp: 200.0
 gold: 3200
 recipe:
@@ -24,9 +24,9 @@ status: "in_map"
 ```
 Shoes
 [Stats]
-+10 Move Speed
++10 Movement Speed
 +10 Intelligence
-+150 MP
++150 Mana
 ```
 
 ### Рецепт

@@ -4,9 +4,9 @@ rawcode: "I504"
 level: 45
 slot: "Weapons"
 stats:
-  - "+9% Spell power"
+  - "+9% Spell Power"
   - "+12 Intelligence"
-  - "+125 MP"
+  - "+125 Mana"
 vp: 188.0
 gold: 3200
 recipe:
@@ -24,9 +24,9 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+9% Spell power
++9% Spell Power
 +12 Intelligence
-+125 MP
++125 Mana
 ```
 
 ### Рецепт

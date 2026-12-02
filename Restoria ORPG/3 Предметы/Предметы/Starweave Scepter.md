@@ -4,9 +4,9 @@ rawcode: "I031"
 level: 25
 slot: "Weapons"
 stats:
-  - "+6% Spell power"
-  - "+100 MP"
-  - "+1 MP/s"
+  - "+6% Spell Power"
+  - "+100 Mana"
+  - "+1 Mana Regeneration"
 vp: 115.0
 gold: 1750
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+6% Spell power
-+100 MP
-+1 MP/s
++6% Spell Power
++100 Mana
++1 Mana Regeneration
 ```
 
 ### Откуда

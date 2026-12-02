@@ -4,9 +4,9 @@ rawcode: "I03Y"
 level: 45
 slot: "Weapons"
 stats:
-  - "+40 Attack"
+  - "+40 Damage"
   - "+15 Strength"
-  - "+5% attack speed"
+  - "+5% Attack Speed"
 effects:
   - "[Frostbite] Attacks slow the target's movement and attack speed."
 vp: 230.0
@@ -22,9 +22,9 @@ status: "in_map"
 Weapons
 Unique
 [Stats]
-+40 Attack
++40 Damage
 +15 Strength
-+5% attack speed
++5% Attack Speed
 [Frostbite] Attacks slow the target's movement and attack speed.
 ```
 

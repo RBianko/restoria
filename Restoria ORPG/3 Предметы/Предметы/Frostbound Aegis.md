@@ -6,10 +6,16 @@ slot: "Left Hand"
 set: "[[Frostbound Set]]"
 stats:
   - "+6 Armor"
-  - "+200 HP"
+  - "+200 Health"
   - "+5 Strength"
 vp: 170.0
 gold: 3000
+recipe:
+  - "[[Frostbound Aegis Recipe]]"
+  - "[[Frost Shard]]"
+  - "[[Hardened steel]]"
+  - "[[Improved wood]]"
+  - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -20,10 +26,20 @@ status: "in_map"
 Left Hand
 [Stats]
 +6 Armor
-+200 HP
++200 Health
 +5 Strength
 Set: Frostbound
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Frostbound Aegis Recipe]] | 1 |
+| [[Frost Shard]] | 10 |
+| [[Hardened steel]] | 3 |
+| [[Improved wood]] | 1 |
+| [[The Reinforcement Stone]] | 1 |
 
 ### Откуда
 

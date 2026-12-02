@@ -5,7 +5,7 @@ level: 41
 slot: "Neck"
 stats:
   - "+15 Agility"
-  - "+250 HP"
+  - "+250 Health"
   - "+4 Armor"
 effects:
   - "[Call of the Pack] Summons 2 frost wolves for 30 sec."
@@ -23,7 +23,7 @@ Neck
 Unique
 [Stats]
 +15 Agility
-+250 HP
++250 Health
 +4 Armor
 [Call of the Pack] Summons 2 frost wolves for 30 sec.
 Cooldown: 90 sec.

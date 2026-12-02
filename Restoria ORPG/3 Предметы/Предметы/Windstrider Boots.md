@@ -4,9 +4,9 @@ rawcode: "I034"
 level: 25
 slot: "Shoes"
 stats:
-  - "+5 Move Speed"
+  - "+5 Movement Speed"
   - "+5 Agility"
-  - "+150 HP"
+  - "+150 Health"
 vp: 115.0
 gold: 1800
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Shoes
 [Stats]
-+5 Move Speed
++5 Movement Speed
 +5 Agility
-+150 HP
++150 Health
 ```
 
 ### Откуда

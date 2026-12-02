@@ -5,9 +5,9 @@ level: 25
 slot: "Neck"
 stats:
   - "+8 Intelligence"
-  - "+75 MP"
-  - "+1 MP/s"
-  - "+100 HP"
+  - "+75 Mana"
+  - "+1 Mana Regeneration"
+  - "+100 Health"
 vp: 107.0
 gold: 1650
 status: "in_map"
@@ -20,9 +20,9 @@ status: "in_map"
 Neck
 [Stats]
 +8 Intelligence
-+75 MP
-+1 MP/s
-+100 HP
++75 Mana
++1 Mana Regeneration
++100 Health
 ```
 
 ### Откуда

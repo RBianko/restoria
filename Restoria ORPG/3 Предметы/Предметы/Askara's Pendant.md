@@ -5,10 +5,10 @@ level: 40
 slot: "Neck"
 set: "[[Askara's Set]]"
 stats:
-  - "+6% Spell power"
+  - "+6% Spell Power"
   - "+10 Intelligence"
-  - "+100 MP"
-  - "+2 MP/s"
+  - "+100 Mana"
+  - "+2 Mana Regeneration"
 vp: 170.0
 gold: 3000
 recipe:
@@ -26,10 +26,10 @@ status: "in_map"
 ```
 Neck
 [Stats]
-+6% Spell power
++6% Spell Power
 +10 Intelligence
-+100 MP
-+2 MP/s
++100 Mana
++2 Mana Regeneration
 Set: Askara's
 ```
 

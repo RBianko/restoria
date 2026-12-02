@@ -4,9 +4,10 @@ rawcode: "I012"
 level: 10
 slot: "Gloves"
 stats:
-  - "+15 damage"
+  - "+15 Damage"
   - "+5 Strength"
-  - "+5% of the attack rate"
+  - "+5% Attack Speed"
+vp: 115.0
 gold: 350
 status: "in_map"
 ---
@@ -17,9 +18,9 @@ status: "in_map"
 ```
 Gloves
 [Stats]
-+15 damage
++15 Damage
 +5 Strength
-+5% of the attack rate
++5% Attack Speed
 ```
 
 ### Откуда

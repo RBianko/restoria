@@ -4,8 +4,8 @@ rawcode: "I00C"
 level: 5
 slot: "Ring"
 stats:
-  - "+50 HP"
-  - "+1 HP/s"
+  - "+50 Health"
+  - "+1 Health Regeneration"
 vp: 20.0
 status: "in_map"
 ---
@@ -16,8 +16,8 @@ status: "in_map"
 ```
 Ring
 [Stats]
-+50 HP
-+1 HP/s
++50 Health
++1 Health Regeneration
 ```
 
 ### Откуда

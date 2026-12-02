@@ -4,8 +4,8 @@ rawcode: "I01L"
 level: 10
 slot: "Shoes"
 stats:
-  - "+5 damage"
-  - "+3 armor"
+  - "+5 Damage"
+  - "+3 Armor"
   - "+8 Agility"
 vp: 92.0
 gold: 455
@@ -24,8 +24,8 @@ status: "in_map"
 ```
 Shoes
 [Stats]
-+5 damage
-+3 armor
++5 Damage
++3 Armor
 +8 Agility
 ```
 

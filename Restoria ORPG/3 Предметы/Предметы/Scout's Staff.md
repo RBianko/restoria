@@ -4,8 +4,8 @@ rawcode: "I02G"
 level: 10
 slot: "Weapons"
 stats:
-  - "+50 MP"
-  - "+10% Heal power"
+  - "+50 Mana"
+  - "+10% Heal Power"
   - "+5 Intelligence"
 vp: 140.0
 status: "in_map"
@@ -17,8 +17,8 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+50 MP
-+10% Heal power
++50 Mana
++10% Heal Power
 +5 Intelligence
 ```
 

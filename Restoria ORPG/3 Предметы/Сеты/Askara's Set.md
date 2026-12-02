@@ -6,8 +6,8 @@ items:
   - "[[Askara's Pendant]]"
 pieces: 3
 bonuses:
-  - "2 items: +5% Spell power, +100 MP"
-  - "3 items: +4% Spell power, +4% Heal power"
+  - "2 items: +5% Spell Power, +100 Mana"
+  - "3 items: +4% Spell Power, +4% Heal Power"
 status: "in_map"
 ---
 
@@ -16,8 +16,8 @@ status: "in_map"
 
 ### Бонусы
 
-- 2 items: +5% Spell power, +100 MP
-- 3 items: +4% Spell power, +4% Heal power
+- 2 items: +5% Spell Power, +100 Mana
+- 3 items: +4% Spell Power, +4% Heal Power
 
 ```base
 filters:

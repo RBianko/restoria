@@ -8,6 +8,7 @@ instance: false
 respawn: 240.0
 level: 41
 hp: 17600
+mana: 0
 armor: 18.0
 damage: "120–136"
 cooldown: 0.8
@@ -30,6 +31,7 @@ Cronk, Hound of the Hounds
 |---|---|
 | Уровень | 41 |
 | HP | 17600 |
+| Мана | 0 |
 | Броня | 18.0 |
 | Урон | 120–136 |
 | Перезарядка атаки, с | 0.8 |

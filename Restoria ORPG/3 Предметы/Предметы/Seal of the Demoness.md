@@ -4,9 +4,9 @@ rawcode: "I03W"
 level: 37
 slot: "Ring"
 stats:
-  - "+8% Spell power"
+  - "+8% Spell Power"
   - "+12 Intelligence"
-  - "+125 MP"
+  - "+125 Mana"
 effects:
   - "[Hush] Spell damage has a 10% chance to silence the target for 2 sec."
 vp: 178.0
@@ -22,9 +22,9 @@ status: "in_map"
 Ring
 Unique
 [Stats]
-+8% Spell power
++8% Spell Power
 +12 Intelligence
-+125 MP
++125 Mana
 [Hush] Spell damage has a 10% chance to silence the target for 2 sec.
 Cooldown: 8 sec.
 ```

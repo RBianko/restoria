@@ -4,9 +4,9 @@ rawcode: "I03B"
 level: 35
 slot: "Weapons"
 stats:
-  - "+8% Spell power"
+  - "+8% Spell Power"
   - "+10 Intelligence"
-  - "+75 MP"
+  - "+75 Mana"
 vp: 150.0
 gold: 2500
 recipe:
@@ -24,9 +24,9 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+8% Spell power
++8% Spell Power
 +10 Intelligence
-+75 MP
++75 Mana
 ```
 
 ### Рецепт

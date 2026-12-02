@@ -4,7 +4,7 @@ rawcode: "I00A"
 level: 5
 slot: "Ring"
 stats:
-  - "+3 armor"
+  - "+3 Armor"
   - "+3 Strength"
 vp: 57.0
 status: "in_map"
@@ -16,7 +16,7 @@ status: "in_map"
 ```
 Ring
 [Stats]
-+3 armor
++3 Armor
 +3 Strength
 ```
 

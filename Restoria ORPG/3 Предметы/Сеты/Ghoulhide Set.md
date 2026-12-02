@@ -6,8 +6,8 @@ items:
   - "[[Ghoulhide Boots]]"
 pieces: 3
 bonuses:
-  - "2 items: +20 Attack, +12 Agility"
-  - "3 items: +6% attack speed, +10 Agility"
+  - "2 items: +20 Damage, +12 Agility"
+  - "3 items: +6% Attack Speed, +10 Agility"
 status: "in_map"
 ---
 
@@ -16,8 +16,8 @@ status: "in_map"
 
 ### Бонусы
 
-- 2 items: +20 Attack, +12 Agility
-- 3 items: +6% attack speed, +10 Agility
+- 2 items: +20 Damage, +12 Agility
+- 3 items: +6% Attack Speed, +10 Agility
 
 ```base
 filters:

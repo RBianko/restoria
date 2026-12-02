@@ -8,7 +8,7 @@ instance: false
 respawn: 240.0
 level: 5
 hp: 3200
-mana: 500
+mana: 0
 armor: 1.0
 damage: "27–31"
 cooldown: 1.2
@@ -28,7 +28,6 @@ drops:
   - "[[Leather]]"
   - "[[Gold Coin]]"
   - "[[Book Of Profession Berserk]]"
-  - "[[The Wolfern Trophy]]"
 ---
 
 %% generated:start %%
@@ -42,7 +41,7 @@ Wolfern, Predator
 |---|---|
 | Уровень | 5 |
 | HP | 3200 |
-| Мана | 500 |
+| Мана | 0 |
 | Броня | 1.0 |
 | Урон | 27–31 |
 | Перезарядка атаки, с | 1.2 |
@@ -69,7 +68,6 @@ HP указан для одного игрока, в бою он растёт с
 | [[Gold Coin]] | 70 % |  |
 | [[Gold Coin]] | 50 % |  |
 | [[Book Of Profession Berserk]] | 100 % |  |
-| [[The Wolfern Trophy]] | 100 % | пока квест 3 не начат |
 %% generated:end %%
 
 ## Заметки

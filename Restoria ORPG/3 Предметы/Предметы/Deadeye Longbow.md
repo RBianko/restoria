@@ -4,9 +4,9 @@ rawcode: "I503"
 level: 45
 slot: "Left Hand"
 stats:
-  - "+30 Attack"
+  - "+30 Damage"
   - "+12 Agility"
-  - "+5% attack speed"
+  - "+5% Attack Speed"
 vp: 188.0
 gold: 3200
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Left Hand
 [Stats]
-+30 Attack
++30 Damage
 +12 Agility
-+5% attack speed
++5% Attack Speed
 ```
 
 ### Откуда

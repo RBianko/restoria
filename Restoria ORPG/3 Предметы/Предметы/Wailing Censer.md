@@ -4,9 +4,9 @@ rawcode: "I505"
 level: 45
 slot: "Left Hand"
 stats:
-  - "+9% Heal power"
+  - "+9% Heal Power"
   - "+10 Intelligence"
-  - "+150 MP"
+  - "+150 Mana"
 vp: 190.0
 gold: 3200
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Left Hand
 [Stats]
-+9% Heal power
++9% Heal Power
 +10 Intelligence
-+150 MP
++150 Mana
 ```
 
 ### Откуда

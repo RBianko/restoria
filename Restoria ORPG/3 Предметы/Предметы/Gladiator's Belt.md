@@ -4,8 +4,8 @@ rawcode: "I014"
 level: 15
 slot: "Belt"
 stats:
-  - "+300 HP"
-  - "+35 damage"
+  - "+300 Health"
+  - "+35 Damage"
 vp: 195.0
 gold: 1890
 status: "in_map"
@@ -17,8 +17,8 @@ status: "in_map"
 ```
 Belt
 [Stats]
-+300 HP
-+35 damage
++300 Health
++35 Damage
 ```
 
 ### Откуда

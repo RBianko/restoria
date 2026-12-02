@@ -12,8 +12,8 @@ sells:
   - "[[Ossuary Greataxe Recipe]]"
   - "[[Rotwood Staff Recipe]]"
   - "[[Shroudstep Boots Recipe]]"
-  - "[[Elixir of Hp]]"
-  - "[[Elixir Mp]]"
+  - "[[Elixir of Hp IV]]"
+  - "[[Elixir of Mp IV]]"
 status: "in_map"
 ---
 
@@ -35,8 +35,8 @@ status: "in_map"
 | [[Ossuary Greataxe Recipe]] | 45 | 1600 |
 | [[Rotwood Staff Recipe]] | 45 | 1400 |
 | [[Shroudstep Boots Recipe]] | 45 | 1400 |
-| [[Elixir of Hp]] |  | 15 |
-| [[Elixir Mp]] |  | 25 |
+| [[Elixir of Hp IV]] |  | 180 |
+| [[Elixir of Mp IV]] |  | 270 |
 %% generated:end %%
 
 ## Заметки

@@ -4,8 +4,8 @@ rawcode: "I009"
 level: 5
 slot: "Left hand"
 stats:
-  - "+50 HP"
-  - "+5 armor"
+  - "+50 Health"
+  - "+5 Armor"
 vp: 90.0
 gold: 550
 status: "in_map"
@@ -17,8 +17,8 @@ status: "in_map"
 ```
 Left hand
 [Stats]
-+50 HP
-+5 armor
++50 Health
++5 Armor
 ```
 
 ### Откуда

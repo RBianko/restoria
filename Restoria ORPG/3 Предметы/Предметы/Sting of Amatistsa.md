@@ -4,7 +4,7 @@ rawcode: "I02P"
 level: 15
 slot: "Neck"
 stats:
-  - "+15 damage"
+  - "+15 Damage"
   - "+15 Agility"
 vp: 105.0
 status: "in_map"
@@ -16,9 +16,9 @@ status: "in_map"
 ```
 Neck
 [Stats]
-+15 damage
++15 Damage
 +15 Agility
--75 HP
+-75 Health
 ```
 
 ### Откуда

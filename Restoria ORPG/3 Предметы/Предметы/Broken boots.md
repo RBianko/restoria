@@ -4,7 +4,7 @@ rawcode: "I008"
 level: 5
 slot: "Shoes"
 stats:
-  - "+3 armor"
+  - "+3 Armor"
   - "+5 Agility"
 vp: 65.0
 gold: 250
@@ -17,7 +17,7 @@ status: "in_map"
 ```
 Shoes
 [Stats]
-+3 armor
++3 Armor
 +5 Agility
 ```
 

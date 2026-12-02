@@ -4,9 +4,9 @@ rawcode: "I531"
 level: 45
 slot: "Ring"
 stats:
-  - "+6 Stats"
-  - "+200 MP"
-  - "+150 HP"
+  - "+6 All Stats"
+  - "+200 Mana"
+  - "+150 Health"
 vp: 185.0
 gold: 4000
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Ring
 [Stats]
-+6 Stats
-+200 MP
-+150 HP
++6 All Stats
++200 Mana
++150 Health
 ```
 
 ### Откуда

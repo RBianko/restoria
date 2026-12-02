@@ -6,10 +6,16 @@ slot: "Head"
 set: "[[Mourning Weave Set]]"
 stats:
   - "+14 Intelligence"
-  - "+250 MP"
-  - "+5% Spell power"
+  - "+250 Mana"
+  - "+5% Spell Power"
 vp: 206.0
 gold: 3500
+recipe:
+  - "[[Mourning Cowl Recipe]]"
+  - "[[Grave Dust]]"
+  - "[[Cloth]]"
+  - "[[Improved wood]]"
+  - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -20,10 +26,20 @@ status: "in_map"
 Head
 [Stats]
 +14 Intelligence
-+250 MP
-+5% Spell power
++250 Mana
++5% Spell Power
 Set: Mourning Weave
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Mourning Cowl Recipe]] | 1 |
+| [[Grave Dust]] | 12 |
+| [[Cloth]] | 4 |
+| [[Improved wood]] | 2 |
+| [[The Reinforcement Stone]] | 1 |
 
 ### Откуда
 

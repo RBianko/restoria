@@ -4,7 +4,7 @@ rawcode: "I00I"
 level: 5
 slot: "Left hand"
 stats:
-  - "+5 damage"
+  - "+5 Damage"
   - "+3 Agility"
 vp: 27.0
 gold: 550
@@ -17,7 +17,7 @@ status: "in_map"
 ```
 Left hand
 [Stats]
-+5 damage
++5 Damage
 +3 Agility
 ```
 

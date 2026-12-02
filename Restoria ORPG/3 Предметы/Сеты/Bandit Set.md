@@ -6,7 +6,7 @@ items:
   - "[[Bandit's Gloves]]"
 pieces: 3
 bonuses:
-  - "2 items: +15 damage"
+  - "2 items: +15 Damage"
   - "3 items: +10 Strength"
 status: "in_map"
 ---
@@ -16,7 +16,7 @@ status: "in_map"
 
 ### Бонусы
 
-- 2 items: +15 damage
+- 2 items: +15 Damage
 - 3 items: +10 Strength
 
 ```base

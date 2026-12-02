@@ -8,7 +8,7 @@ instance: false
 respawn: 240.0
 level: 10
 hp: 5200
-mana: 1200
+mana: 0
 damage: "46–50"
 cooldown: 1.2
 abilities:
@@ -27,7 +27,6 @@ drops:
   - "[[Leather]]"
   - "[[Steel]]"
   - "[[Gold Coin]]"
-  - "[[The Bernaoz Trophy]]"
 ---
 
 %% generated:start %%
@@ -41,7 +40,7 @@ Bernaoz, Ancient Beast
 |---|---|
 | Уровень | 10 |
 | HP | 5200 |
-| Мана | 1200 |
+| Мана | 0 |
 | Урон | 46–50 |
 | Перезарядка атаки, с | 1.2 |
 | Способности | Aenw, ANbh, A03P |
@@ -70,7 +69,6 @@ HP указан для одного игрока, в бою он растёт с
 | [[Gold Coin]] | 50 % |  |
 | [[Gold Coin]] | 50 % |  |
 | [[Gold Coin]] | 50 % |  |
-| [[The Bernaoz Trophy]] | 100 % | пока квест 6 не начат |
 %% generated:end %%
 
 ## Заметки

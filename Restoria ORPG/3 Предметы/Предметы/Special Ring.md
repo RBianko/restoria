@@ -4,9 +4,9 @@ rawcode: "I00L"
 level: 10
 slot: "Ring"
 stats:
-  - "+150 HP"
+  - "+150 Health"
   - "+5 Strength"
-  - "+5 armor"
+  - "+5 Armor"
 vp: 140.0
 status: "in_map"
 ---
@@ -17,9 +17,9 @@ status: "in_map"
 ```
 Ring
 [Stats]
-+150 HP
++150 Health
 +5 Strength
-+5 armor
++5 Armor
 -2 Intelligence
 ```
 

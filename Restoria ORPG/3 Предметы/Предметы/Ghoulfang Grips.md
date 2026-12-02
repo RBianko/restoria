@@ -6,8 +6,8 @@ slot: "Gloves"
 set: "[[Ghoulhide Set]]"
 stats:
   - "+12 Agility"
-  - "+9% attack speed"
-  - "+20 Attack"
+  - "+9% Attack Speed"
+  - "+20 Damage"
 vp: 198.0
 gold: 3500
 recipe:
@@ -25,8 +25,8 @@ status: "in_map"
 Gloves
 [Stats]
 +12 Agility
-+9% attack speed
-+20 Attack
++9% Attack Speed
++20 Damage
 Set: Ghoulhide
 ```
 

@@ -6,8 +6,8 @@ slot: "Spine"
 set: "[[Huntress Set]]"
 stats:
   - "+5 Agility"
-  - "+3 Stats"
-  - "+50 HP"
+  - "+3 All Stats"
+  - "+50 Health"
 vp: 65.0
 gold: 225
 recipe:
@@ -25,8 +25,8 @@ status: "in_map"
 Spine
 [Stats]
 +5 Agility
-+3 Stats
-+50 HP
++3 All Stats
++50 Health
 ```
 
 ### Рецепт

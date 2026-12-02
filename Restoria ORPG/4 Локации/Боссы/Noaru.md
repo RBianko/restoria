@@ -8,7 +8,7 @@ instance: true
 respawn: 240.0
 level: 27
 hp: 12000
-mana: 2675
+mana: 0
 armor: 15.0
 damage: "92+"
 cooldown: 1.8
@@ -42,7 +42,7 @@ Noaru, Arcane Singer
 |---|---|
 | Уровень | 27 |
 | HP | 12000 |
-| Мана | 2675 |
+| Мана | 0 |
 | Броня | 15.0 |
 | Урон | 92+ |
 | Перезарядка атаки, с | 1.8 |

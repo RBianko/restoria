@@ -5,9 +5,9 @@ level: 50
 slot: "Neck"
 set: "[[Mourning Weave Set]]"
 stats:
-  - "+8% Spell power"
-  - "+5% Heal power"
-  - "+2 MP/s"
+  - "+8% Spell Power"
+  - "+5% Heal Power"
+  - "+2 Mana Regeneration"
   - "+10 Intelligence"
 vp: 200.0
 gold: 3500
@@ -26,9 +26,9 @@ status: "in_map"
 ```
 Neck
 [Stats]
-+8% Spell power
-+5% Heal power
-+2 MP/s
++8% Spell Power
++5% Heal Power
++2 Mana Regeneration
 +10 Intelligence
 Set: Mourning Weave
 ```

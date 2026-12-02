@@ -4,7 +4,7 @@ rawcode: "I000"
 level: 10
 slot: "Left hand"
 stats:
-  - "+10% Spell power"
+  - "+10% Spell Power"
   - "+5 Intelligence"
 vp: 120.0
 status: "in_map"
@@ -16,7 +16,7 @@ status: "in_map"
 ```
 Left hand
 [Stats]
-+10% Spell power
++10% Spell Power
 +5 Intelligence
 ```
 

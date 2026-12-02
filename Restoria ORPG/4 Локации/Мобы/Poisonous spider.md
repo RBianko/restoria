@@ -12,10 +12,11 @@ abilities:
   - "A02F"
   - "A02N"
 drops:
-  - "[[Gloves of Clarity]]"
+  - "[[Gloves of Clarity Recipe]]"
   - "[[Scout's Staff]]"
   - "[[Spider venom]]"
   - "[[Special Ring]]"
+  - "[[Gloves of Clarity]]"
 ---
 
 %% generated:start %%
@@ -40,10 +41,11 @@ drops:
 
 | Предмет | Шанс | Примечание |
 |---|---|---|
-| [[Gloves of Clarity]] | 5 % |  |
+| [[Gloves of Clarity Recipe]] | 5 % |  |
 | [[Scout's Staff]] | 5 % |  |
 | [[Spider venom]] | 5 % |  |
 | [[Special Ring]] | 5 % |  |
+| [[Gloves of Clarity]] | 0.1 % |  |
 %% generated:end %%
 
 ## Заметки

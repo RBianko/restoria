@@ -6,8 +6,8 @@ slot: "Breast"
 set: "[[Gravewatch Bulwark Set]]"
 stats:
   - "+6 Armor"
-  - "+300 HP"
-  - "+5 HP/s"
+  - "+300 Health"
+  - "+5 Health Regeneration"
 vp: 205.0
 gold: 3500
 recipe:
@@ -25,8 +25,8 @@ status: "in_map"
 Breast
 [Stats]
 +6 Armor
-+300 HP
-+5 HP/s
++300 Health
++5 Health Regeneration
 Set: Gravewatch Bulwark
 ```
 

@@ -4,7 +4,7 @@ rawcode: "I007"
 level: 20
 slot: "Head"
 stats:
-  - "+8 Stats"
+  - "+8 All Stats"
 vp: 80.0
 gold: 200
 status: "in_map"
@@ -16,7 +16,7 @@ status: "in_map"
 ```
 Head
 [Stats]
-+8 Stats
++8 All Stats
 ```
 
 ### Откуда

@@ -6,7 +6,7 @@ slot: "Weapons"
 stats:
   - "+5 Strength"
   - "+5 Agility"
-  - "+10 running speed"
+  - "+10 Movement Speed"
 vp: 140.0
 gold: 625
 status: "in_map"
@@ -20,7 +20,7 @@ Weapons
 [Stats]
 +5 Strength
 +5 Agility
-+10 running speed
++10 Movement Speed
 ```
 
 ### Откуда

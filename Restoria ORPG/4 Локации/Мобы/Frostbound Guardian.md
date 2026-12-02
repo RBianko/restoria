@@ -9,9 +9,11 @@ armor: 9.0
 damage: "89+"
 drops:
   - "[[Frost Shard]]"
+  - "[[Frostbound Aegis Recipe]]"
+  - "[[Packleader's Arrows Recipe]]"
+  - "[[Rimeguard Helm]]"
   - "[[Frostbound Aegis]]"
   - "[[Packleader's Arrows]]"
-  - "[[Rimeguard Helm]]"
 ---
 
 %% generated:start %%
@@ -35,9 +37,11 @@ drops:
 | Предмет | Шанс | Примечание |
 |---|---|---|
 | [[Frost Shard]] | 16 % | отдельно |
-| [[Frostbound Aegis]] | 0.75 % |  |
-| [[Packleader's Arrows]] | 0.75 % |  |
+| [[Frostbound Aegis Recipe]] | 0.75 % |  |
+| [[Packleader's Arrows Recipe]] | 0.75 % |  |
 | [[Rimeguard Helm]] | 0.5 % |  |
+| [[Frostbound Aegis]] | 0.1 % |  |
+| [[Packleader's Arrows]] | 0.1 % |  |
 %% generated:end %%
 
 ## Заметки

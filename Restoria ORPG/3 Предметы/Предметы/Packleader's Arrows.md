@@ -5,11 +5,17 @@ level: 40
 slot: "Right hand"
 set: "[[Packleader's Set]]"
 stats:
-  - "+25 Attack"
+  - "+25 Damage"
   - "+8 Agility"
-  - "+6% attack speed"
+  - "+6% Attack Speed"
 vp: 167.0
 gold: 3000
+recipe:
+  - "[[Packleader's Arrows Recipe]]"
+  - "[[Frost Shard]]"
+  - "[[Improved wood]]"
+  - "[[Quality Leather]]"
+  - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -19,11 +25,21 @@ status: "in_map"
 ```
 Right hand
 [Stats]
-+25 Attack
++25 Damage
 +8 Agility
-+6% attack speed
++6% Attack Speed
 Set: Packleader's
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Packleader's Arrows Recipe]] | 1 |
+| [[Frost Shard]] | 10 |
+| [[Improved wood]] | 2 |
+| [[Quality Leather]] | 2 |
+| [[The Reinforcement Stone]] | 1 |
 
 ### Откуда
 

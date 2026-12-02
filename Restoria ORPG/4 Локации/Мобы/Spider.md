@@ -10,9 +10,10 @@ armor: 2.0
 damage: "29+"
 drops:
   - "[[Robust leather boots]]"
-  - "[[Robber's boots]]"
+  - "[[Outlaw Boots Recipe]]"
   - "[[Apprentice Shirt]]"
   - "[[Unusual Ball]]"
+  - "[[Robber's boots]]"
 ---
 
 %% generated:start %%
@@ -37,9 +38,10 @@ drops:
 | Предмет | Шанс | Примечание |
 |---|---|---|
 | [[Robust leather boots]] | 5 % |  |
-| [[Robber's boots]] | 5 % |  |
+| [[Outlaw Boots Recipe]] | 5 % |  |
 | [[Apprentice Shirt]] | 5 % |  |
 | [[Unusual Ball]] | 5 % |  |
+| [[Robber's boots]] | 0.1 % |  |
 %% generated:end %%
 
 ## Заметки

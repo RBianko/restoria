@@ -10,9 +10,10 @@ damage: "158–162"
 cooldown: 1.6
 drops:
   - "[[Grave Dust]]"
-  - "[[Bulwark Tower Shield]]"
+  - "[[Bulwark Tower Shield Recipe]]"
   - "[[Ossuary Greataxe Recipe]]"
   - "[[Gravewarden Helm]]"
+  - "[[Bulwark Tower Shield]]"
 ---
 
 %% generated:start %%
@@ -38,9 +39,10 @@ drops:
 |---|---|---|
 | [[Grave Dust]] | 20 % | отдельно |
 | [[Grave Dust]] | 20 % | отдельно |
-| [[Bulwark Tower Shield]] | 1 % |  |
+| [[Bulwark Tower Shield Recipe]] | 1 % |  |
 | [[Ossuary Greataxe Recipe]] | 1 % |  |
 | [[Gravewarden Helm]] | 0.5 % |  |
+| [[Bulwark Tower Shield]] | 0.1 % |  |
 %% generated:end %%
 
 ## Заметки

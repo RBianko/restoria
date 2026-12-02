@@ -5,7 +5,7 @@ level: 40
 slot: "Gloves"
 stats:
   - "+15 Strength"
-  - "+10% attack speed"
+  - "+10% Attack Speed"
 vp: 160.0
 gold: 3600
 status: "in_map"
@@ -18,7 +18,7 @@ status: "in_map"
 Gloves
 [Stats]
 +15 Strength
-+10% attack speed
++10% Attack Speed
 ```
 
 ### Откуда

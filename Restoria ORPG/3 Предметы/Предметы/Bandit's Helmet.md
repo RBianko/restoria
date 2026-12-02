@@ -7,7 +7,7 @@ set: "[[Bandit Set]]"
 stats:
   - "+8 Strength"
   - "+3 Agility"
-  - "+150 HP"
+  - "+150 Health"
 vp: 89.0
 recipe:
   - "[[Bandit Helmet Recipe]]"
@@ -27,7 +27,7 @@ Head
 [Stats]
 +8 Strength
 +3 Agility
-+150 HP
++150 Health
 ```
 
 ### Рецепт

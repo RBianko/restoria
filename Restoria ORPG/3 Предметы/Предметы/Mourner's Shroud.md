@@ -5,7 +5,7 @@ level: 45
 slot: "Spine"
 stats:
   - "+12 Strength"
-  - "+350 HP"
+  - "+350 Health"
   - "+2 Armor"
 vp: 183.0
 gold: 4000
@@ -19,7 +19,7 @@ status: "in_map"
 Spine
 [Stats]
 +12 Strength
-+350 HP
++350 Health
 +2 Armor
 ```
 

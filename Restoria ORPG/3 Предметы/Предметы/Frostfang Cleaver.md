@@ -4,9 +4,9 @@ rawcode: "I03A"
 level: 35
 slot: "Weapons"
 stats:
-  - "+30 Attack"
+  - "+30 Damage"
   - "+8 Strength"
-  - "+3% attack speed"
+  - "+3% Attack Speed"
 vp: 152.0
 gold: 2500
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+30 Attack
++30 Damage
 +8 Strength
-+3% attack speed
++3% Attack Speed
 ```
 
 ### Откуда

@@ -8,6 +8,7 @@ instance: false
 respawn: 240.0
 level: 55
 hp: 23200
+mana: 0
 armor: 26.0
 damage: "297–313"
 cooldown: 1.6
@@ -36,6 +37,7 @@ Grif, the Fallen Tree
 |---|---|
 | Уровень | 55 |
 | HP | 23200 |
+| Мана | 0 |
 | Броня | 26.0 |
 | Урон | 297–313 |
 | Перезарядка атаки, с | 1.6 |

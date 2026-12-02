@@ -11,9 +11,10 @@ cooldown: 1.0
 drops:
   - "[[Grave Dust]]"
   - "[[Ghoul Claw]]"
-  - "[[Ghoulhide Jerkin]]"
+  - "[[Ghoulhide Jerkin Recipe]]"
   - "[[Deadeye Longbow]]"
   - "[[Shroudstep Boots Recipe]]"
+  - "[[Ghoulhide Jerkin]]"
 ---
 
 %% generated:start %%
@@ -39,9 +40,10 @@ drops:
 |---|---|---|
 | [[Grave Dust]] | 12 % | отдельно |
 | [[Ghoul Claw]] | 10 % | отдельно |
-| [[Ghoulhide Jerkin]] | 0.75 % |  |
+| [[Ghoulhide Jerkin Recipe]] | 0.75 % |  |
 | [[Deadeye Longbow]] | 1 % |  |
 | [[Shroudstep Boots Recipe]] | 0.5 % |  |
+| [[Ghoulhide Jerkin]] | 0.1 % |  |
 %% generated:end %%
 
 ## Заметки

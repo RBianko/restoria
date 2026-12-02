@@ -4,9 +4,9 @@ rawcode: "I501"
 level: 45
 slot: "Two-Handed"
 stats:
-  - "+60 Attack"
+  - "+60 Damage"
   - "+20 Strength"
-  - "+8% attack speed"
+  - "+8% Attack Speed"
 vp: 340.0
 gold: 5600
 recipe:
@@ -24,9 +24,9 @@ status: "in_map"
 ```
 Two-Handed
 [Stats]
-+60 Attack
++60 Damage
 +20 Strength
-+8% attack speed
++8% Attack Speed
 ```
 
 ### Рецепт

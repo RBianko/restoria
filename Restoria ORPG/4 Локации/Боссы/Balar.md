@@ -8,6 +8,7 @@ instance: false
 respawn: 240.0
 level: 45
 hp: 19200
+mana: 0
 armor: 22.0
 damage: "172–188"
 drops:
@@ -29,6 +30,7 @@ Balar, Ice Berserk
 |---|---|
 | Уровень | 45 |
 | HP | 19200 |
+| Мана | 0 |
 | Броня | 22.0 |
 | Урон | 172–188 |
 

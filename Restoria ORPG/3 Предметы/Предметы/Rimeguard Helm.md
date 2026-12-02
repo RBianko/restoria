@@ -6,7 +6,7 @@ slot: "Head"
 stats:
   - "+5 Armor"
   - "+8 Strength"
-  - "+150 HP"
+  - "+150 Health"
 vp: 152.0
 gold: 2500
 status: "in_map"
@@ -20,7 +20,7 @@ Head
 [Stats]
 +5 Armor
 +8 Strength
-+150 HP
++150 Health
 ```
 
 ### Откуда

@@ -4,9 +4,9 @@ rawcode: "I02H"
 level: 15
 slot: "Shoes"
 stats:
-  - "+50 HP"
-  - "+3 armor"
-  - "+3 Stats"
+  - "+50 Health"
+  - "+3 Armor"
+  - "+3 All Stats"
 vp: 90.0
 gold: 250
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Shoes
 [Stats]
-+50 HP
-+3 armor
-+3 Stats
++50 Health
++3 Armor
++3 All Stats
 ```
 
 ### Откуда

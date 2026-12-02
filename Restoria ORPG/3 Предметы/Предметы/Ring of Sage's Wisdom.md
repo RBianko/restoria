@@ -6,8 +6,8 @@ slot: "Ring"
 set: "[[Sage Set]]"
 stats:
   - "+8 Intelligence"
-  - "+100 MP"
-  - "+1 MP/s"
+  - "+100 Mana"
+  - "+1 Mana Regeneration"
 vp: 87.0
 recipe:
   - "[[Wisdom Ring Recipe]]"
@@ -25,8 +25,8 @@ status: "in_map"
 Ring
 [Stats]
 +8 Intelligence
-+100 MP
-+1 MP/s
++100 Mana
++1 Mana Regeneration
 ```
 
 ### Рецепт

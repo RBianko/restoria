@@ -5,11 +5,17 @@ level: 40
 slot: "Weapons"
 set: "[[Askara's Set]]"
 stats:
-  - "+10% Spell power"
+  - "+10% Spell Power"
   - "+10 Intelligence"
-  - "+2 MP/s"
+  - "+2 Mana Regeneration"
 vp: 170.0
 gold: 3000
+recipe:
+  - "[[Askara's Hushwand Recipe]]"
+  - "[[Frost Shard]]"
+  - "[[Improved wood]]"
+  - "[[Cloth]]"
+  - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -19,11 +25,21 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+10% Spell power
++10% Spell Power
 +10 Intelligence
-+2 MP/s
++2 Mana Regeneration
 Set: Askara's
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Askara's Hushwand Recipe]] | 1 |
+| [[Frost Shard]] | 10 |
+| [[Improved wood]] | 2 |
+| [[Cloth]] | 3 |
+| [[The Reinforcement Stone]] | 1 |
 
 ### Откуда
 

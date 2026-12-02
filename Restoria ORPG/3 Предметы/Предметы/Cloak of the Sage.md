@@ -5,9 +5,9 @@ level: 20
 slot: "Breast"
 set: "[[Sage Set]]"
 stats:
-  - "+100 HP"
-  - "+100 MP"
-  - "+2% Spell power"
+  - "+100 Health"
+  - "+100 Mana"
+  - "+2% Spell Power"
 vp: 90.0
 gold: 820
 recipe:
@@ -25,9 +25,9 @@ status: "in_map"
 ```
 Breast
 [Stats]
-+100 HP
-+100 MP
-+2% Spell power
++100 Health
++100 Mana
++2% Spell Power
 ```
 
 ### Рецепт

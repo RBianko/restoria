@@ -4,7 +4,7 @@ rawcode: "I00F"
 level: 1
 slot: "Gloves"
 stats:
-  - "+3 Stats"
+  - "+3 All Stats"
 vp: 30.0
 gold: 350
 status: "in_map"
@@ -16,7 +16,7 @@ status: "in_map"
 ```
 Gloves
 [Stats]
-+3 Stats
++3 All Stats
 ```
 
 ### Откуда

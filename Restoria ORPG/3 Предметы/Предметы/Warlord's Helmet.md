@@ -7,7 +7,7 @@ set: "[[Warlord Set]]"
 stats:
   - "+3 Armor"
   - "+3 Strength"
-  - "+50 HP"
+  - "+50 Health"
 vp: 72.0
 recipe:
   - "[[Steel]]"
@@ -27,7 +27,7 @@ Head
 [Stats]
 +3 Armor
 +3 Strength
-+50 HP
++50 Health
 ```
 
 ### Рецепт

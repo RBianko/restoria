@@ -4,7 +4,7 @@ rawcode: "I00J"
 level: 10
 slot: "Breast"
 stats:
-  - "+5 armor"
+  - "+5 Armor"
   - "+5 Agility"
   - "+3 Strength"
 vp: 107.0
@@ -18,7 +18,7 @@ status: "in_map"
 ```
 Breast
 [Stats]
-+5 armor
++5 Armor
 +5 Agility
 +3 Strength
 ```

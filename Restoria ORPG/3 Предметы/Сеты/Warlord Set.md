@@ -6,8 +6,8 @@ items:
   - "[[Warlord's Shield]]"
 pieces: 3
 bonuses:
-  - "2 items: +3 armor"
-  - "3 items: +150 HP"
+  - "2 items: +3 Armor"
+  - "3 items: +150 Health"
 status: "in_map"
 ---
 
@@ -16,8 +16,8 @@ status: "in_map"
 
 ### Бонусы
 
-- 2 items: +3 armor
-- 3 items: +150 HP
+- 2 items: +3 Armor
+- 3 items: +150 Health
 
 ```base
 filters:

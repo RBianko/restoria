@@ -7,7 +7,7 @@ set: "[[Warlord Set]]"
 stats:
   - "+4 Armor"
   - "+3 Strength"
-  - "+50 HP"
+  - "+50 Health"
 vp: 87.0
 gold: 550
 recipe:
@@ -27,7 +27,7 @@ Left Hand
 [Stats]
 +4 Armor
 +3 Strength
-+50 HP
++50 Health
 ```
 
 ### Рецепт

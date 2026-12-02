@@ -4,9 +4,9 @@ rawcode: "I521"
 level: 55
 slot: "Ring"
 stats:
-  - "+10 Stats"
-  - "+300 HP"
-  - "+8 HP/s"
+  - "+10 All Stats"
+  - "+300 Health"
+  - "+8 Health Regeneration"
 effects:
   - "[Barkskin] Falling below 35% HP grants +8 armor and restores 15% of max HP over 6 sec."
 vp: 230.0
@@ -22,9 +22,9 @@ status: "in_map"
 Ring
 Unique
 [Stats]
-+10 Stats
-+300 HP
-+8 HP/s
++10 All Stats
++300 Health
++8 Health Regeneration
 [Barkskin] Falling below 35% HP grants +8 armor and restores 15% of max HP over 6 sec.
 Cooldown: 60 sec.
 ```

@@ -4,9 +4,9 @@ rawcode: "I520"
 level: 55
 slot: "Left Hand"
 stats:
-  - "+10% Heal power"
+  - "+10% Heal Power"
   - "+15 Intelligence"
-  - "+250 HP"
+  - "+250 Health"
 effects:
   - "[Living Sap] Your scripted heals also restore 25% of the healed amount over 5 sec."
 vp: 235.0
@@ -22,9 +22,9 @@ status: "in_map"
 Left Hand
 Unique
 [Stats]
-+10% Heal power
++10% Heal Power
 +15 Intelligence
-+250 HP
++250 Health
 [Living Sap] Your scripted heals also restore 25% of the healed amount over 5 sec.
 ```
 

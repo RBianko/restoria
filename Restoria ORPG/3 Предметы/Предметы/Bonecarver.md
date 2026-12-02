@@ -4,9 +4,9 @@ rawcode: "I502"
 level: 45
 slot: "Weapons"
 stats:
-  - "+35 Attack"
+  - "+35 Damage"
   - "+10 Strength"
-  - "+4% attack speed"
+  - "+4% Attack Speed"
 vp: 185.0
 gold: 3200
 status: "in_map"
@@ -18,9 +18,9 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+35 Attack
++35 Damage
 +10 Strength
-+4% attack speed
++4% Attack Speed
 ```
 
 ### Откуда

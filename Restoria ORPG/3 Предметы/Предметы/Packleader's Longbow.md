@@ -5,9 +5,9 @@ level: 40
 slot: "Left Hand"
 set: "[[Packleader's Set]]"
 stats:
-  - "+30 Attack"
+  - "+30 Damage"
   - "+10 Agility"
-  - "+4% attack speed"
+  - "+4% Attack Speed"
 vp: 170.0
 gold: 3000
 status: "in_map"
@@ -19,9 +19,9 @@ status: "in_map"
 ```
 Left Hand
 [Stats]
-+30 Attack
++30 Damage
 +10 Agility
-+4% attack speed
++4% Attack Speed
 Set: Packleader's
 ```
 

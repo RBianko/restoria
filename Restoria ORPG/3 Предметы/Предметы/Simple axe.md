@@ -4,7 +4,7 @@ rawcode: "I006"
 level: 5
 slot: "Weapons"
 stats:
-  - "+5 damage"
+  - "+5 Damage"
   - "+3 Strength"
 vp: 27.0
 gold: 475
@@ -17,9 +17,9 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+5 damage
++5 Damage
 +3 Strength
--5% attack speed
+-5% Attack Speed
 ```
 
 ### Откуда

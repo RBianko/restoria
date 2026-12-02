@@ -6,10 +6,16 @@ slot: "Breast"
 set: "[[Ghoulhide Set]]"
 stats:
   - "+15 Agility"
-  - "+250 HP"
-  - "+7% attack speed"
+  - "+250 Health"
+  - "+7% Attack Speed"
 vp: 205.0
 gold: 3500
+recipe:
+  - "[[Ghoulhide Jerkin Recipe]]"
+  - "[[Grave Dust]]"
+  - "[[Ghoul Claw]]"
+  - "[[Quality Leather]]"
+  - "[[The Reinforcement Stone]]"
 status: "in_map"
 ---
 
@@ -20,10 +26,20 @@ status: "in_map"
 Breast
 [Stats]
 +15 Agility
-+250 HP
-+7% attack speed
++250 Health
++7% Attack Speed
 Set: Ghoulhide
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Ghoulhide Jerkin Recipe]] | 1 |
+| [[Grave Dust]] | 12 |
+| [[Ghoul Claw]] | 2 |
+| [[Quality Leather]] | 4 |
+| [[The Reinforcement Stone]] | 1 |
 
 ### Откуда
 

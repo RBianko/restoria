@@ -4,8 +4,8 @@ rawcode: "I02A"
 level: 5
 slot: "Amulet"
 stats:
-  - "+150 HP"
-  - "+10 damage"
+  - "+150 Health"
+  - "+10 Damage"
 vp: 75.0
 status: "in_map"
 ---
@@ -16,8 +16,8 @@ status: "in_map"
 ```
 Amulet
 [Stats]
-+150 HP
-+10 damage
++150 Health
++10 Damage
 ```
 
 ### Откуда

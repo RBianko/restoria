@@ -5,7 +5,7 @@ level: 20
 slot: "Weapons"
 set: "[[Bandit Set]]"
 stats:
-  - "+20 Attack"
+  - "+20 Damage"
   - "+8 Strength"
 vp: 92.0
 gold: 625
@@ -25,7 +25,7 @@ status: "in_map"
 ```
 Weapons
 [Stats]
-+20 Attack
++20 Damage
 +8 Strength
 ```
 

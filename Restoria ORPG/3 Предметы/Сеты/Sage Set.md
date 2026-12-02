@@ -6,8 +6,8 @@ items:
   - "[[Ring of Sage's Wisdom]]"
 pieces: 3
 bonuses:
-  - "2 items: +5 Intelligence, +2% Spell power"
-  - "3 items: +100 MP"
+  - "2 items: +5 Intelligence, +2% Spell Power"
+  - "3 items: +100 Mana"
 status: "in_map"
 ---
 
@@ -16,8 +16,8 @@ status: "in_map"
 
 ### Бонусы
 
-- 2 items: +5 Intelligence, +2% Spell power
-- 3 items: +100 MP
+- 2 items: +5 Intelligence, +2% Spell Power
+- 3 items: +100 Mana
 
 ```base
 filters:

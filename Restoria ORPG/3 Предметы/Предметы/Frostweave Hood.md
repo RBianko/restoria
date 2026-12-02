@@ -5,7 +5,7 @@ level: 35
 slot: "Head"
 stats:
   - "+10 Intelligence"
-  - "+250 MP"
+  - "+250 Mana"
 vp: 140.0
 gold: 3000
 status: "in_map"
@@ -18,7 +18,7 @@ status: "in_map"
 Head
 [Stats]
 +10 Intelligence
-+250 MP
++250 Mana
 ```
 
 ### Откуда
