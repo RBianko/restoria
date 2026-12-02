@@ -182,6 +182,31 @@ do
 		SetWidgetLife(hero, GetUnitState(hero, UNIT_STATE_MAX_LIFE))
 	end)
 
+	AT_Test("heal_pet_potion_tiers", function()
+		local hero, pet = udg_PetHero[1], udg_Pet[1]
+		AT_Check(hero ~= nil and pet ~= nil, "no hero/pet")
+		local maxLife, maxMana = BlzGetUnitMaxHP(hero), BlzGetUnitMaxMana(hero)
+		BlzSetUnitMaxHP(hero, 5000)
+		SetWidgetLife(hero, 1)
+		local before = #heals
+		local potion = CreateItem(FourCC("I56A"), GetUnitX(pet), GetUnitY(pet))
+		UnitAddItem(pet, potion)
+		AT_Check(UnitHasItem(pet, potion), "pet refused I56A")
+		AT_Check(UnitUseItem(pet, potion), "pet could not use I56A")
+		AT_WaitUntil(function() return #heals > before end, 3)
+		local h = heals[before + 1]
+		AT_Check(h ~= nil and h.target == hero and near(h.amount, 1000), "tier 4 potion heal " .. tostring(h and h.amount))
+		BlzSetUnitMaxMana(hero, 2000)
+		SetUnitState(hero, UNIT_STATE_MANA, 0)
+		local mana = CreateItem(FourCC("I567"), GetUnitX(pet), GetUnitY(pet))
+		UnitAddItem(pet, mana)
+		AT_Check(UnitUseItem(pet, mana), "pet could not use I567")
+		AT_Check(AT_WaitUntil(function() return GetUnitState(hero, UNIT_STATE_MANA) >= 119 end, 3), "tier 2 mana potion gave " .. GetUnitState(hero, UNIT_STATE_MANA))
+		BlzSetUnitMaxHP(hero, maxLife)
+		BlzSetUnitMaxMana(hero, maxMana)
+		SetWidgetLife(hero, maxLife)
+	end)
+
 	AT_Test("heal_amatista_life_steal", function()
 		local def = Boss.get("amatista")
 		if def.state == Boss.DEAD then

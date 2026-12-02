@@ -7385,6 +7385,12 @@ end
 function s__ItemStack_ItemStackConfig___onInit()
 	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I018"), 5)
 	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I017"), 3)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I566"), 3)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I567"), 5)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I568"), 3)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I569"), 5)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I56A"), 3)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I56B"), 5)
 	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I020"), 5)
 end
 
@@ -13586,14 +13592,22 @@ function Trig_PetPotionsConditions()
 	return GetTriggerUnit() == udg_Pet[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]
 end
 
+local PET_POTIONS = {
+	[FourCC("I017")] = {life = 150}, [FourCC("I566")] = {life = 300}, [FourCC("I568")] = {life = 600}, [FourCC("I56A")] = {life = 1000},
+	[FourCC("I018")] = {mana = 50}, [FourCC("I567")] = {mana = 120}, [FourCC("I569")] = {mana = 240}, [FourCC("I56B")] = {mana = 400},
+}
+
 function Trig_PetPotionsActions()
 	local hero = udg_PetHero[GetConvertedPlayerId(GetOwningPlayer(GetTriggerUnit()))]
-	local itemId = GetItemTypeId(GetManipulatedItem())
-	if itemId == FourCC("I017") then
-		Heal.apply(GetTriggerUnit(), hero, 150.00)
+	local potion = PET_POTIONS[GetItemTypeId(GetManipulatedItem())]
+	if potion == nil then
+		return
+	end
+	if potion.life then
+		Heal.apply(GetTriggerUnit(), hero, potion.life)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", hero, "chest"))
-	elseif itemId == FourCC("I018") then
-		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MANA) + 50.00)
+	else
+		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MANA) + potion.mana)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Items\\AIma\\AImaTarget.mdl", hero, "chest"))
 	end
 end
@@ -23491,6 +23505,7 @@ do
 		"I543", "I544", "I550", "I551", "I552", "I2B3", "I2B4", "I2U1",
 		"I044", "I045", "I553", "I554", "I555", "I046", "I047", "I048",
 		"I560", "I561", "I562", "I563", "I564", "I565",
+		"I566", "I567", "I568", "I569", "I56A", "I56B",
 	}
 	SaveLoad.ITEM_TYPES = ITEM_TYPES
 

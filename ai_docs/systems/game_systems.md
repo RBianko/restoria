@@ -357,7 +357,7 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's town po
 - Heal numbers (`core/heal.lua`, block 3): `Heal.apply(source, target, amount)` heals `amount × (1 + Stats.get(source,
   "healPower"))` (0 for anything but a player's hero, and for a nil source), capped at max life by the engine; dead targets
   are skipped. It prints a green `+N` of the actually healed amount (rounded; nothing when it rounds to 0) for all players
-  and returns the healed amount. Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet potion I017,
+  and returns the healed amount. Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet HP elixirs (`PET_POTIONS`),
   Amatista life steal, Noaru bird +500. `Heal.onApplied(handler)` runs `handler(source, target, healed)` (`SafeCall`) after every
   heal that restored life (Living Sap of I520). Boss resets, pet HP sync, regeneration and object-data potions do not print (owner
   decision: no polling). The Bribe Heal Event (`heal_printer.lua`, 0.05 s loop, `udg_NextHeal*`, `gg_trg_Heal_Unit`) is gone.
@@ -472,6 +472,20 @@ weapon plus a shield's worth, minus the shield's defensive share): I042 level 25
 at the budget of their level + 5 (Grif's level 55 uniques: 250, two-hand 450). `tests/deadly_way_items_test.py` recomputes the VP
 of every Deadly Way item from its abilities in `war3map.w3a` and its `item_stats.lua` row and checks the ± 10 % window, the armor
 cap and that the tooltip shows every number.
+
+## Elixirs (owner rule 2026-12-02: tiers by town)
+| Tier | HP / MP item | Restores | Gold | Ability | Sold by |
+|---|---|---|---|---|---|
+| 1 | I017 Elixir of Hp / I018 Elixir Mp | 150 (pet; 125 drunk) / 50 | 15 / 25 | stock AIh1 / AIm1 | Boris `n00B` (The Great Forest), Elaya `n00T` (forest road) |
+| 2 | I566 / I567 Elixir of Hp II / Mp II | 300 / 120 | 45 / 70 | A561 / A562 | Dormat `n018` (Middlestone) |
+| 3 | I568 / I569 Elixir of Hp III / Mp III | 600 / 240 | 100 / 150 | A563 / A564 | Frozen Valley vendor `n01B` (Icy Hills) |
+| 4 | I56A / I56B Elixir of Hp IV / Mp IV | 1000 / 400 | 180 / 270 | A565 / A566 | Gravewatch Quartermaster `n5Q0` (Deadway Camp) |
+
+New tiers are `like` copies of I017 / I018 with their own `AIh1` / `AIm1` copy (`Ihpg` / `Impg`); stack limits 3 (HP) and 5 (MP)
+in `ItemStackConfig` (`libs/inventory/inventory.lua`). No required level (item HP 1), so a pet below the hero's level carries
+them; the town gates the tier. A pet that uses an elixir heals the hero or restores its mana by the same amount
+(`PET_POTIONS` in `heroes/pet.lua`). All six are in save `ITEM_TYPES`. Objects from `tools/objops/feat-items-shops-elixirs_{w3a,w3t,w3u}.json`.
+Tests: `tests/item_rules_test.py` (towns, tooltip = ability = pet amount), autotests `heal_pet_potion_tiers`, `items_stacking_limits`.
 
 ## Item quality (owner decision 2026-12-02)
 Quality is the color of the item name (`unam` and `utip`, the level suffix `(Nth level)` stays uncolored); it applies to

@@ -176,5 +176,30 @@ class Shops(unittest.TestCase):
                 self.assertEqual(town_of(shop), town, f"{code} sold by {shop}")
 
 
+    def test_elixir_tiers_by_town(self):
+        tiers = {"The Great Forest": ("I017", "I018"), "Middlestone": ("I566", "I567"),
+                 "Icy Hills": ("I568", "I569"), "Gravewatch": ("I56A", "I56B")}
+        for town, codes in tiers.items():
+            for code in codes:
+                shops = sellers(code)
+                self.assertTrue(shops, f"nobody sells {code}")
+                for shop in shops - {"n00T"}:
+                    self.assertEqual(town_of(shop), town, f"{code} sold by {shop}")
+
+
+class Elixirs(unittest.TestCase):
+    def test_tooltip_ability_and_pet_amounts_agree(self):
+        abilities = objects("w3a")
+        pet = {c: int(n) for c, n in re.findall(r'\[FourCC\("(\w{4})"\)\] = \{\w+ = (\d+)\}', lua("src/heroes/pet.lua"))}
+        self.assertEqual(len(pet), 8)
+        for code, amount in pet.items():
+            shown = int(re.search(r"\|cffffcc00(\d+)\|r", ITEMS[code]["ides"]).group(1))
+            self.assertEqual(shown, amount, code)
+            if code not in ("I017", "I018"):
+                ability = abilities[ITEMS[code]["iabi"]]
+                self.assertEqual(ability.get("Ihpg", ability.get("Impg")), amount, code)
+                self.assertEqual(ITEMS[code]["ihtp"], 1, f"{code}: a pet below the hero's level must carry it")
+
+
 if __name__ == "__main__":
     unittest.main()

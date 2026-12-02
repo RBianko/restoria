@@ -91,8 +91,13 @@ for i, code in ipairs(recipes) do
 	check(saved[at + #itemOrder + #later + i] == code, "non-set recipes after the Ultimate Tome: " .. tostring(saved[at + #itemOrder + #later + i]))
 end
 local pieceRecipes = {"I560", "I561", "I562", "I563", "I564", "I565"}
+local pieceAt = nil
+for i, code in ipairs(saved) do
+	if code == pieceRecipes[1] then pieceAt = i end
+end
+check(pieceAt ~= nil and pieceAt > at + #itemOrder + #later + #recipes, "set piece recipes appended after the non-set recipes")
 for i, code in ipairs(pieceRecipes) do
-	check(saved[#saved - #pieceRecipes + i] == code, "set piece recipes appended last: " .. tostring(saved[#saved - #pieceRecipes + i]))
+	check(saved[pieceAt + i - 1] == code, "set piece recipes in creation order: " .. tostring(saved[pieceAt + i - 1]))
 end
 
 -- Drops: the zone's creeps and Grif.
