@@ -2141,6 +2141,7 @@ do
 				local x, y = BossGeo.polar(GetUnitX(b), GetUnitY(b), 900, 0)
 				return {{x = GetUnitX(b), y = GetUnitY(b)}, {x = x, y = y}}
 			end, function()
+				PauseUnit(boss, true)
 				local since = #BT_Events
 				BT_DamageTo("cospar", 0.90)
 				local base = probeHit()
