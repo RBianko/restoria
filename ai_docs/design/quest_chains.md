@@ -213,3 +213,14 @@ gates, teleport, save v3 ~3 h; autotests ~3 h. About two working days.
 5. **Bandit quests split** (replaces Roadwarden Hask): Alred gives Sealed Orders -> The Bandit Lord -> The Frozen Road;
    Noah gives Hired Blades, Wanted Road Bandits, Road Bounty; Erida gives Recovered Goods, Burgal Bounty, Powder Run.
    Default: as written.
+
+### Owner answers (2026-12-02)
+
+1. Yes: a zone's teleport buttons appear when its gate opens.
+2. Yes: mob quests are offered only once their zone is open.
+3. **No: the chain stage is not saved.** There is no stage state at all; every "stage >= X" pass in section 2 is dropped.
+   A step's pass is the previous boss quest completed in this game or the previous boss's trophy. A loaded high-level
+   group reopens zones by killing bosses for trophies.
+4. Unsure. The implementer confirms each gate from `war3map.doo` position against the zone rects and the terrain, and
+   reports the mapping with coordinates before wiring it.
+5. Yes, as written.
