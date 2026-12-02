@@ -78,7 +78,9 @@ ABILITY_IF_LEVELS = "alev"
 function BlzGetAbilityIntegerField(ability, field) assert(field == ABILITY_IF_LEVELS); return MAX_LEVELS[ability] end
 function GetObjectName(id) return code(id) end
 function UnitItemInSlot(u, slot) return u.slots[slot] end
-function CreateItem(id, x, y) local it = handle("item", {type = id, charges = 0}); items[#items + 1] = it; return it end
+-- Object data charges: materials and elixirs start with 1.
+local DEFAULT_CHARGES = {I03I = 1, I017 = 1}
+function CreateItem(id, x, y) local it = handle("item", {type = id, charges = DEFAULT_CHARGES[code(id)] or 0}); items[#items + 1] = it; return it end
 function RemoveItem(it) it.removed = true end
 function GetItemTypeId(it) return it.type end
 function GetItemCharges(it) return it.charges end
@@ -256,6 +258,26 @@ bags[4] = CreateItem(FourCC("I035"), 0, 0)
 local readerLoaded = loadOk(save())
 assert(levels(readerLoaded, WARLOCK) == "554", "level 5 skills round-trip: " .. levels(readerLoaded, WARLOCK))
 assert(liveItems() == "I02Y:0,I035:0,I037:0,I038:2", "skill books round-trip: " .. liveItems())
+
+local stacker = newHero("H00J", 30, 20000)
+local function stack(itemCode, charges)
+	local it = CreateItem(FourCC(itemCode), 0, 0)
+	it.charges = charges
+	return it
+end
+stacker.slots[0] = stack("I017", 3)
+stacker.slots[1] = stack("I03I", 0)
+stacker.slots[2] = stack("I03I", 27)
+stacker.slots[3] = stack("I03I", 28)
+stacker.slots[5] = stack("I018", 5)
+bags[0] = stack("I03I", 1)
+bags[8] = stack("I03I", 25)
+bags[13] = stack("I017", 2)
+bags[20] = stack("I03I", 1000)
+local stackCode = save()
+assert(SaveLoad.ITEM_TYPES[177] == "I017", "Elixir of Hp appended as item 177")
+loadOk(stackCode)
+assert(liveItems() == "I017:2,I017:3,I018:5,I03I:0,I03I:1,I03I:1000,I03I:25,I03I:27,I03I:28", "stack charges round-trip: " .. liveItems())
 
 local KNIGHT = {"A009", "A008", "A00Q"}
 local knight = newHero("H00A", 10, 2500)
