@@ -1,13 +1,4 @@
 {
-  "claude-notes:comment": [
-    {
-      "modifiers": [
-        "Mod",
-        "Shift"
-      ],
-      "key": "M"
-    }
-  ],
   "claude-notes:task": [
     {
       "modifiers": [
@@ -15,6 +6,15 @@
         "Shift"
       ],
       "key": "K"
+    }
+  ],
+  "track-changes:insert-comment": [
+    {
+      "modifiers": [
+        "Mod",
+        "Shift"
+      ],
+      "key": "M"
     }
   ]
 }
