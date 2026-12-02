@@ -307,7 +307,7 @@ advance(2)
 check(ring.gone and ring.effects[1].destroyed == 1 and ring.effects[1].alpha == 0, "a timed ring is removed silently")
 BossFx.USE_IMAGES = true
 local disc = BossFx.circle(fight, 50, 60, 280, nil, "white")
-check(disc.image ~= nil and disc.image.size == 560 and disc.image.x == -230 and disc.image.shown and disc.image.always and disc.image.kind == 4 and #disc.effects == 0, "image circle sized to the radius")
+check(disc.image ~= nil and math.abs(disc.image.size - 560 * BossFx.IMAGE_SCALE) < 0.01 and math.abs(disc.image.x - (50 - 280 * BossFx.IMAGE_SCALE)) < 0.01 and disc.image.shown and disc.image.always and disc.image.kind == 2 and #disc.effects == 0, "image circle sized so its ring meets the radius")
 BossFx.USE_IMAGES = false
 local line = BossFx.line(fight, 0, 0, 600, 0, nil, "red")
 check(#line.effects == 11, "line every 60: " .. #line.effects)

@@ -2,7 +2,9 @@ BossFx = {
 	-- Ground circles as one tinted AoE-cursor image when true; false falls back to a ring of special effects.
 	USE_IMAGES = true,
 	IMAGE = "ReplaceableTextures\\Selection\\SpellAreaOfEffect.blp",
-	IMAGE_TYPE = 4,
+	IMAGE_TYPE = 2,
+	-- The texture's ring sits at about 82 % of its half width (measured on screen), so the image is drawn larger to match the hit radius.
+	IMAGE_SCALE = 1.22,
 	RING_SPACING = 60.00,
 	MOVE_EVERY = 0.10,
 	STYLES = {
@@ -120,7 +122,8 @@ do
 
 	local function circleImage(x, y, radius, style)
 		local c = styleOf(style).color
-		local img = CreateImage(BossFx.IMAGE, radius * 2, radius * 2, 0, x - radius, y - radius, 0, 0, 0, 0, BossFx.IMAGE_TYPE)
+		local half = radius * BossFx.IMAGE_SCALE
+		local img = CreateImage(BossFx.IMAGE, half * 2, half * 2, 0, x - half, y - half, 0, 0, 0, 0, BossFx.IMAGE_TYPE)
 		SetImageRenderAlways(img, true)
 		SetImageConstantHeight(img, false, 0)
 		SetImageColor(img, c[1], c[2], c[3], 255)
