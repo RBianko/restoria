@@ -3,6 +3,19 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
+- Cast time for the tier-1 and beginner casters (2026-12-03, branch `feat/cast-t1`, `systems/heroes.md` "Profession
+  skill formulas"): ten skills rebased onto `ANcl`, stock effects back through dummy copies A3E1-A3E5 and script art.
+  Needs eyes on screen:
+  - Dummy missiles (Nature Strike, Magic of Darkness, Ice Magic, Fire Magic) leave the `h01T` dummy at the caster's
+    position (no model, so no launch point), not the hero's hand.
+  - The hold animation: the Channel copy plays the old `aani` (`attack` for Lightning Strike, `attack,2,...` for
+    Nature Strike, `spell,throw` for the heals, `spell` for the rest); whether the hero holds a pose for 1-2 s.
+  - Stock cast sounds of the hero's own Holy Light, Healing Wave, Chain Lightning and Storm Bolt are gone (Channel has
+    none); the dummy casts keep theirs.
+  - Fire Magic `A01M` read a native casting time of 3.0 s in game before the rebase (`AEsh` default; the object had no
+    `acas`), so it may have cast 3 s natively; it is 2.0 s on the bar now.
+  - Nature Strike tooltip says "1,2 x STAT" at level 2 (typo kept); its cooldown text said 10 s for an 8 s cooldown
+    (fixed to 8).
 - ~~Merged into `main` on 2026-12-02 without a game run~~ (full in-game suite on macOS 2026-12-02: 509/513 on the first run, no Lua errors; three test faults and one library gap fixed, see `handoff.md`). Not reproducible by script: a player's right-click on an item when the pet's six slots are full (scripted `smart` is rejected by the engine; `FullInventory` and its test use `getitem`); check by hand that a full pet still walks to a clicked item and stores it.
 - Boss lines and AoE circles (2026-12-02, branch `fix/bosses`, merged): checked on screen by screen capture 2026-12-02: ~~whether the image circles render~~ (type 4 rendered nothing; now type 2 drawn 1.22 x the radius, the red ring passes through units at the radius), ~~whether intro lines show~~ (Taro's intro shows above-right of the boss), ~~Cronk's facing while paused~~ (`BlzSetUnitFacingEx` turns paused units). Open: Grif's line at height 360 not seen. With mana costs gone the creep AI casts stock boss spells on cooldown (Bloodlust, Inner Fire, Chain Lightning, Howl of Terror, Mana Burn): balance check in play.
 - Profession stat template (2026-12-02, branch `feat/t2-stats`, merged 2026-12-03, `systems/heroes.md` "Hero stats"):
