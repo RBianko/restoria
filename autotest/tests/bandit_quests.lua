@@ -57,8 +57,32 @@ do
 		{code = "I58A", level = 30, int = 8, mana = 100, spellPower = 0.03, healPower = 0.03},
 		{code = "I58B", level = 30, int = 10, mana = 150, life = 100},
 		{code = "I58C", level = 30, agi = 10, life = 100, abilities = {"A06E"}},
-		{code = "I58D", level = 30, armor = 4, life = 200, abilities = {"A581"}},
+		{code = "I58D", level = 30, armor = 4, life = 200, abilities = {"A581"}, regen = {ability = "A581", perSecond = 2}},
 	}
+
+	-- The village fountain heals around the test spot, so regeneration is measured out in the open.
+	local QUIET_X, QUIET_Y = 3500, -10000
+
+	local function moveToQuietSpot(hero)
+		SetUnitX(hero, QUIET_X)
+		SetUnitY(hero, QUIET_Y)
+		local g, others = CreateGroup(), 0
+		GroupEnumUnitsInRange(g, QUIET_X, QUIET_Y, 1500, nil)
+		ForGroup(g, function()
+			if GetEnumUnit() ~= hero then
+				others = others + 1
+			end
+		end)
+		DestroyGroup(g)
+		AT_Equal(others, 0, "units near the regeneration spot")
+	end
+
+	local function lifeRegained(hero, seconds)
+		SetWidgetLife(hero, GetUnitState(hero, UNIT_STATE_MAX_LIFE) * 0.5)
+		local start = GetWidgetLife(hero)
+		AT_Wait(seconds)
+		return GetWidgetLife(hero) - start
+	end
 
 	AT_Test("bc_reward_items_level_and_stats", function()
 		for _, spec in ipairs(REWARD_ITEMS) do
@@ -74,6 +98,16 @@ do
 				UnitAddItem(hero, it)
 				AT_Check(UnitHasItem(hero, it), spec.code .. " refused at its level")
 				FV_CheckGains(hero, before, spec, rates, spec.code)
+				if spec.regen then
+					local field = BlzGetAbilityIntegerLevelField(BlzGetUnitAbility(hero, FourCC(spec.regen.ability)), ConvertAbilityIntegerLevelField(FourCC("Ihpr")), 0)
+					AT_Equal(field, spec.regen.perSecond, spec.code .. " regeneration field")
+					moveToQuietSpot(hero)
+					local withAbility = lifeRegained(hero, 2)
+					UnitRemoveAbility(hero, FourCC(spec.regen.ability))
+					local without = lifeRegained(hero, 2)
+					AT_Log("INFO " .. spec.code .. " life over 2 s: with " .. spec.regen.ability .. " " .. withAbility .. ", without " .. without, true)
+					AT_Check(math.abs(withAbility - without - 2 * field) < 1, spec.code .. " " .. spec.regen.ability .. " regenerates " .. (withAbility - without) .. " over 2 s, expected " .. 2 * field)
+				end
 				RemoveItem(it)
 			end)
 		end
@@ -131,6 +165,9 @@ do
 		isolated({bc_goods = QuestKit.COMPLETED, bc_burgal = QuestKit.COMPLETED}, function()
 			FV_WithHero(25, function(hero)
 				local q = QuestKit.get("bc_powder")
+				QuestKit.random = function() return 0 end
+				local idle = kill(hero, "n00J")
+				AT_Check(idle:find("I587", 1, true) == nil, "Black Powder dropped before Powder Run was taken: " .. idle)
 				QuestKit.approach("erida", hero)
 				AT_Equal(q.state, QuestKit.ACTIVE, "Powder Run not taken at level 25")
 				AT_Equal(q.total, 15, "pouches needed")
@@ -156,6 +193,20 @@ do
 				AT_Check(held(hero, "I587") == nil, "pouches not taken")
 				QuestKit.approach("erida", hero)
 				AT_Equal(q.state, QuestKit.ACTIVE, "Powder Run not taken again")
+				local stacks = {}
+				for _, charges in ipairs({20, 10}) do
+					local it = CreateItem(FourCC("I587"), GetUnitX(hero), GetUnitY(hero))
+					SetItemCharges(it, charges)
+					UnitAddItem(hero, it)
+				end
+				for slot = 0, 5 do
+					local it = UnitItemInSlot(hero, slot)
+					if it ~= nil and GetItemTypeId(it) == FourCC("I587") then
+						stacks[#stacks + 1] = GetItemCharges(it)
+						RemoveItem(it)
+					end
+				end
+				AT_Equal(table.concat(stacks, ","), "25,5", "Black Powder stack limit")
 			end)
 		end)
 	end)

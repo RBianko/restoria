@@ -4,6 +4,13 @@ AT_Test("boot", function()
 	AT_Log("INFO time=" .. string.format("%.1f", AT_Now()) .. " version=" .. _VERSION)
 end, {always = true})
 
+AT_Test("ms_quest_marks_at_start", function()
+	for _, giver in ipairs({"priestess", "rilai", "garr"}) do
+		AT_Check(QuestKit.giverUnit(giver) ~= nil, giver .. " is not on the map")
+		AT_Equal(QuestKit.giverMark(giver), "war3mapImported\\QuestYellow0.mdx", giver .. " shows no available mark at game start")
+	end
+end)
+
 AT_Test("great_eastern_gate_placed_once", function()
 	local r = Rect(2088.0, -6616.0, 3288.0, -5416.0)
 	local gates = 0
