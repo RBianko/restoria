@@ -33,11 +33,11 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     in World Editor (cliffs or pathing blockers), the gates only close their own corridor; the teleport buttons are the
     real lock. Check in game by walking a hero round a shut gate.
   - Not built: ~~Powder Run (`bc_powder`, needs the Black Powder item)~~ (2026-12-03, Black Powder `I587`, autotest
-    `bc_quest_powder_run` not yet run in game), ~~the item rolls of the bandit rows (Roadwarden, Highwayman and Exile items
+    `bc_quest_powder_run` passes in game), ~~the item rolls of the bandit rows (Roadwarden, Highwayman and Exile items
     do not exist yet)~~ (2026-12-03, `I588`-`I58D`, autotests `bc_reward_items_level_and_stats`, `bc_quest_reward_roll`
-    not yet run in game). Open: the vault drafts make these items pieces of the Roadwarden, Exile's and Highwayman's
+    pass in game). Open: the vault drafts make these items pieces of the Roadwarden, Exile's and Highwayman's
     sets (with a Helm, Prayer Beads and Softsteps and set bonuses); the sets are not built, the items are plain uncommon. ~~The port of Q8 / Q10 / Q11 to `QuestKit` with windows 10-20 / 15-27 and
-    without the Q7 / Q9 condition~~ (2026-12-03, `quests/middlestone.lua`, autotests `ms_quest_*` written, not yet run in game).
+    without the Q7 / Q9 condition~~ (2026-12-03, `quests/middlestone.lua`, autotests `ms_quest_*` pass in game, merged 2026-12-03).
   - Needs eyes on screen: the gate open animation (`ModifyGateBJ`) of `LTg3`, `ITg2`, `DTg3`; the trophy icons; King
     Alred's mark (his `QuestKit` mark is hidden while Q9 is not turned in or Q7 is in progress). The placeholder names
     "Spirit Warden" (`npn5`) and "Watch Keeper" (`Efur`) given by `rename` are read back in game (`chain_givers_renamed`).

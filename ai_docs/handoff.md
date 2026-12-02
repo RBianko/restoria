@@ -6,7 +6,13 @@ Last updated 2026-12-03, macOS session. Read this first (start at "Next session"
 
 Owner-facing docs moved to the Obsidian vault `Restoria ORPG/` (owner, 2026-12-03): reports, decisions to confirm and design for the owner are written and read only there; the Claude Docs project page mentioned further down is retired.
 
-Test build `restoria_b005.w3x` (2026-12-03, `~/Downloads/claude/restoria/`) holds everything merged on 2026-12-02/03 (main at 5ca45ff, full in-game suite green on macOS). In progress: branch `feat/quest-leftovers` (Q8/Q10/Q11 on `QuestKit` with level windows, Powder Run, bandit quest reward items); vault task 57 stays open until it lands. Owner's part: close the three gate bypasses in World Editor (`backlog.md`, picture `gate_bypasses.png`).
+Test build `restoria_b005.w3x` (2026-12-03, `~/Downloads/claude/restoria/`) holds everything merged on 2026-12-02/03 (main at 5ca45ff, full in-game suite green on macOS). Branch `feat/quest-leftovers` (Q8/Q10/Q11 on `QuestKit` with level windows, Powder Run, bandit quest reward items) merged (2026-12-03, merge eb9c3c0, full in-game suite green); vault task 57 can be closed. Owner's part: close the three gate bypasses in World Editor (`backlog.md`, picture `gate_bypasses.png`).
+
+### Quest leftovers merged and run in game (2026-12-03, game-lane agent)
+
+`main` merged `feat/quest-leftovers` (eb9c3c0) with no conflicts: `objedit diffgit` against the pre-merge `main` shows only `I587`-`I58D` (w3t) and `A580` / `A581` (w3a); `ITEM_TYPES` 190-195 = `I588`-`I58D`; `war3map.w3i` untouched. Full in-game suite on macOS: 524/524, no Lua errors (~32 min, `run --timeout 2400`), including the six new tests and every `chain_*`, `amatista_*`, `noaru_*` test (the Q7 / Q9 legacy givers still work without the legacy mob quest code).
+
+Engine assumptions of the branch, now pinned by tests (one commit, 623c2f7; facts in `systems/libs.md`): `A580` gives +5 armor and `A581` 2.0 HP/s (measured away from the village fountain, whose `ANre` aura swamped the first measurement); `I587` stacks to 25 and drops only while Powder Run is active; the three ported givers show the available mark at game start (`ms_quest_marks_at_start`, right after `boot`). No code fixes were needed.
 
 ### Stat template merged and run in game (2026-12-03, game-lane agent)
 

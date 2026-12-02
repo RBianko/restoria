@@ -287,6 +287,8 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | Hero attributes from object data (profession stat template, `hero_stats_*`, 2026-12-03)? | `GetHeroStr/Agi/Int(h, false)` = `floor(base + gain x (level - 1))` after `SetHeroLevel` (e.g. `H00B` level 10: 21 + 9 x 1.0 = 30, 14 + 6.75 -> 20, 9 + 4.5 -> 13). |
 | Max life and mana per attribute with this map's `war3mapMisc.txt` (`StrHitPointBonus` 15, `IntManaBonus` 5)? | Max HP = `uhpm` + 15 x STR (with bonus): `uhpm` 1 gives 451 at STR 30. Max mana = `umpm` + 5 x INT: heroes with `umpm` unset have no base mana (150 at INT 30, 160 at INT 32); only the Wrath's `umpm` 60 adds to it (220 at INT 32). |
 | Item stat bonus across the tier-2 swap (`Professions.swap`, `hero_stats_tier2_swap`)? | Carried exactly once: `I03E` adds +8 to each stat before and after (rider at 40: 60/43/28 -> 79/49/32, with the item 68/51/36 -> 87/57/40). |
+| Item abilities `AId5` / `Arel` copies on new items (quest-leftovers, 2026-12-03, `bc_reward_items_level_and_stats`)? | `A580` (`AId5`, `Idef` 5) adds exactly +5 armor on `I588`; `A581` (`Arel`, `Ihpr` stored as an integer, read with `ConvertAbilityIntegerLevelField`) regenerates 2.0 HP/s on `I58D` (6.14 vs 2.14 over 2 s with the ability removed). The village fountain `n00V` (`ANre`) heals around `gg_rct_HeroSpawn1stVillage` by far more than item regeneration, so regeneration is measured away from it. |
+| Charged quest item on a `rat3` base with `iuse` 1 (`I587` Black Powder)? | Drops with 1 charge, stacks by the default limit (20 + 10 gives 25 and 5), and `QuestKit` drops it only while its collect quest is active. |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses
