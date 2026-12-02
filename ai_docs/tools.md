@@ -66,9 +66,9 @@ Ops files: `tools/objops/*.json` record how the objects of earlier blocks were b
 
 Not supported: changing an entry's type or data pointer in place, and field-name/metadata lookups (fields are raw 4-letter ids such as `aret`, `atp1`, `Udc1`). Tests: `tests/objedit_test.py` (run by `python3 tools/test.py`, or alone with `python -I tests/objedit_test.py`).
 
-## `tools/item_style.py`: item quality and stat glossary
-Rules from `ai_docs/systems/game_systems.md` ("Item quality") and `ai_docs/style.md` ("Item tooltips"). `quality` and
-`glossary [w3h]` print an objedit ops list for the items (or set buffs) that break the rule (save it under `tools/objops/` and `apply` it),
+## `tools/item_style.py`: item quality, stat glossary and names
+Rules from `ai_docs/systems/game_systems.md` ("Item quality") and `ai_docs/style.md` ("Item tooltips", "Item names").
+`quality`, `glossary [w3h]` and `names [w3h]` print an objedit ops list for the items (or set buffs) that break the rule (save it under `tools/objops/` and `apply` it),
 `lint` prints violations, `report` lists every equipment item with its quality. `tests/item_rules_test.py` runs the lint.
 
 ## World Editor round trip

@@ -146,7 +146,7 @@ local priority = Craft.compile({
 })
 expectMatch(priority, {{"I001"}, {"I002"}}, "I0A1", "hero0:1x,hero1:1x", "first recipe in table order wins")
 expectMatch(priority, {{"I001"}}, "I0A2", "hero0:1x", "later recipe when the first is incomplete")
-expectMatch(Craft.recipes, {{"I01G", 2}, {"I01C"}, {"I01U", 3}, {"I01D"}}, "I01K", "hero0:2x,hero1:1x", "real data: Steel (3) before Treated wood (11)")
+expectMatch(Craft.recipes, {{"I01G", 2}, {"I01C"}, {"I01U", 3}, {"I01D"}}, "I01K", "hero0:2x,hero1:1x", "real data: Steel (3) before Treated Wood (11)")
 
 local function unit(owner, x)
 	local u = {owner = owner, slots = {}, x = x, y = x}

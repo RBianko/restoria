@@ -279,7 +279,7 @@ bags[8] = stack("I03I", 25)
 bags[13] = stack("I017", 2)
 bags[20] = stack("I03I", 1000)
 local stackCode = save()
-assert(SaveLoad.ITEM_TYPES[177] == "I017", "Elixir of Hp appended as item 177")
+assert(SaveLoad.ITEM_TYPES[177] == "I017", "Elixir of Health appended as item 177")
 loadOk(stackCode)
 assert(liveItems() == "I017:2,I017:3,I018:5,I03I:0,I03I:1,I03I:1000,I03I:25,I03I:27,I03I:28", "stack charges round-trip: " .. liveItems())
 

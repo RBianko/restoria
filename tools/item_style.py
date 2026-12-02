@@ -2,6 +2,7 @@
 
 python3 -I tools/item_style.py quality    ops that recolor equipment names by quality (w3t)
 python3 -I tools/item_style.py glossary   ops that rename stats in item tooltips (w3t) or, with w3h, set buff texts
+python3 -I tools/item_style.py names      ops that apply the name rules (w3t: Title Case, recipe pattern, utip = unam) or, with w3h, set buff names
 python3 -I tools/item_style.py lint       names and stat words that break the rules (exit 1 if any)
 """
 import json
@@ -24,6 +25,11 @@ QUALITY_COLORS = {
 COLOR = re.compile(r"\|c[0-9a-fA-F]{8}|\|r")
 LEVEL_SUFFIX = re.compile(r"\s*\((\d+)(?:st|nd|rd|th) level\)\s*$")
 TRASH_LEVEL = 5
+
+RECIPE_TAG = "[Recipe] "
+RESOURCE_TAG = "(Resource) "
+SMALL_WORDS = {"a", "an", "the", "and", "or", "of", "in", "on", "to", "for", "with", "from", "by", "at"}
+LEADING_ARTICLE = re.compile(r"^(The|A|An) ")
 
 GLOSSARY = [
     ("Attack Speed", ["of the attack rate", "attack speed"]),
@@ -75,6 +81,42 @@ def _entries(body):
     return [(code, float(chance)) for code, chance in re.findall(r'\{"(\w{4})", ([\d.]+)', body)]
 
 
+def split_level(plain):
+    m = LEVEL_SUFFIX.search(plain)
+    return (plain[:m.start()], " " + m.group(0).strip()) if m else (plain, "")
+
+
+def bare_name(unam):
+    name = split_level(strip_colors(unam).strip())[0]
+    for tag in (RECIPE_TAG, RESOURCE_TAG):
+        if name.startswith(tag):
+            name = name[len(tag):]
+    return name
+
+
+def title_case(text):
+    words = text.split(" ")
+    out = []
+    for i, word in enumerate(words):
+        edge = i == 0 or i == len(words) - 1 or out[-1].endswith(":")
+        if not edge and "-" not in word and word.lower() in SMALL_WORDS:
+            out.append(word.lower())
+        else:
+            out.append("-".join(p[:1].upper() + p[1:] for p in word.split("-")))
+    return " ".join(out)
+
+
+def name_problems(name):
+    out = []
+    if LEADING_ARTICLE.match(name):
+        out.append("leading article")
+    if title_case(name) != name:
+        out.append(f"not Title Case ({title_case(name)!r})")
+    if name != " ".join(name.split()):
+        out.append("stray spaces")
+    return out
+
+
 class Data:
     def __init__(self):
         texts = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
@@ -85,6 +127,7 @@ class Data:
         self.bosses = {n: _entries(b) for n, b in re.findall(r'\{boss = "(\w+)", items = \{(.*?)\n\t\t\}\},', bosses, re.S)}
         self.recipes = {r: [(c, int(n)) for c, n in re.findall(r'\{"(\w+)", (\d+)\}', b)]
                         for r, b in re.findall(r'\{result = "(\w+)", needs = \{(.*?)\}\},', _lua("src/systems/craft.lua"))}
+        self.scrolls = {s: r for r, needs in self.recipes.items() for s, _ in needs if self.items.get(s, {}).get("_base") == "iwbr"}
         self.sets = [c for b in re.findall(r'items = \{([^}]*)\}', _lua("src/systems/item_sets.lua")) for c in re.findall(r'"(\w+)"', b)]
         self.shops = {u: [c for c in (o.get("usei") or "").split(",") if c] for u, o in self.units.items() if o.get("usei")}
         self.sold = {c for goods in self.shops.values() for c in goods}
@@ -125,6 +168,19 @@ class Data:
         name, suffix = (plain[:m.start()], plain[m.start():]) if m else (plain, "")
         color = QUALITY_COLORS[quality]
         return (f"{color}{name}|r" if color else name) + suffix
+
+    def is_recipe(self, code):
+        return self.items[code]["_base"] == "iwbr"
+
+    def recipe_text(self, code):
+        result = self.scrolls.get(code)
+        if result is None:
+            return RECIPE_TAG + bare_name(self.items[code]["unam"]), split_level(strip_colors(self.items[code]["unam"]).strip())[1]
+        plain = strip_colors(self.items[result]["unam"]).strip()
+        if plain.startswith(RESOURCE_TAG):
+            plain = plain[len(RESOURCE_TAG):]
+        name, suffix = split_level(plain)
+        return RECIPE_TAG + name, suffix
 
 
 PROSE = re.compile(r"^\[[^\]]+\]\s*[A-Za-z]")
@@ -184,6 +240,102 @@ def quality_ops(data):
     return ops
 
 
+def _recase(unam, plain):
+    out, i = [], 0
+    for part in re.split(r"(\|c[0-9a-fA-F]{8}|\|r)", unam):
+        if COLOR.fullmatch(part):
+            out.append(part)
+        else:
+            out.append(plain[i:i + len(part)])
+            i += len(part)
+    return "".join(out)
+
+
+def ruled_name(data, code, unam):
+    unam = re.sub(r"^((?:\|c[0-9a-fA-F]{8})?)(?:The|A|An) ", r"\1", unam)
+    unam = re.sub(r"\s+((?:\|r)?)\s*$", r"\1", unam)
+    if data.is_recipe(code):
+        text, suffix = data.recipe_text(code)
+        m = re.match(r"^(\|c[0-9a-fA-F]{8})\[Recipe\]\|r ", unam)
+        tag = f"{m.group(1)}[Recipe]|r " if m else RECIPE_TAG
+        return tag + text[len(RECIPE_TAG):] + suffix
+    plain = strip_colors(unam)
+    name, rest = plain[:len(plain) - len(split_level(plain)[1])], split_level(plain)[1]
+    head = RESOURCE_TAG if name.startswith(RESOURCE_TAG) else ""
+    return _recase(unam, head + title_case(name[len(head):]) + rest)
+
+
+def _replace_names(text, renames):
+    parts = re.split(r"(\|c[0-9a-fA-F]{8}|\|r|\|n)", text)
+    for i in range(0, len(parts), 2):
+        for old, new in renames:
+            parts[i] = re.sub(r"(?<![\w'])" + re.escape(old) + r"(?![\w'])", lambda _: new, parts[i])
+    return "".join(parts)
+
+
+def names_ops(data, overrides=None, text_fixes=()):
+    old = {c: o.get("unam") or "" for c, o in data.items.items()}
+    for code, unam in (overrides or {}).items():
+        data.items[code]["unam"] = unam
+    for recipes in (False, True):
+        for code in sorted(data.items):
+            if data.is_recipe(code) == recipes:
+                data.items[code]["unam"] = ruled_name(data, code, data.items[code].get("unam") or "")
+    renames = []
+    for code in sorted(data.items):
+        before, after = old[code], data.items[code]["unam"]
+        if strip_colors(before) != strip_colors(after) and not data.is_recipe(code):
+            for b, a in ((strip_colors(before).strip(), strip_colors(after).strip()), (bare_name(before), bare_name(after))):
+                if b != a and (b, a) not in renames:
+                    renames.append((b, a))
+    renames = sorted(renames + list(text_fixes), key=lambda r: -len(r[0]))
+    ops = []
+    for code in sorted(data.items):
+        o = data.items[code]
+        if o["unam"] != old[code]:
+            ops.append({"op": "set", "obj": code, "field": "unam", "level": 0, "value": o["unam"]})
+        if "utip" in o and o["utip"] != o["unam"]:
+            ops.append({"op": "set", "obj": code, "field": "utip", "level": 0, "value": o["unam"]})
+            o["utip"] = o["unam"]
+        for field in ("ides", "utub"):
+            if o.get(field) and _replace_names(o[field], renames) != o[field]:
+                o[field] = _replace_names(o[field], renames)
+                ops.append({"op": "set", "obj": code, "field": field, "level": 0, "value": o[field]})
+    return ops, renames
+
+
+def set_name_ops(data):
+    ops = []
+    for code, field, text in glossary_targets(data, "w3h"):
+        if field == "ftip" and text:
+            want = title_case(LEADING_ARTICLE.sub("", text))
+            if want != text:
+                ops.append({"op": "set", "obj": code, "field": field, "level": 0, "value": want})
+    return ops
+
+
+def name_lint(data):
+    problems = []
+    for code, field, text in glossary_targets(data, "w3h"):
+        if field == "ftip":
+            for problem in name_problems(strip_colors(text)):
+                problems.append(f"{code} ftip: set {text!r} {problem}")
+    for code in sorted(data.items):
+        o = data.items[code]
+        unam, plain = o.get("unam") or "", strip_colors(o.get("unam"))
+        for problem in name_problems(bare_name(unam)):
+            problems.append(f"{code} unam: {plain!r} {problem}")
+        if plain != " ".join(plain.split()):
+            problems.append(f"{code} unam: {plain!r} stray spaces")
+        if "utip" in o and o["utip"] != unam:
+            problems.append(f"{code} utip: {o['utip']!r} is not the name {unam!r}")
+        if data.is_recipe(code):
+            text, suffix = data.recipe_text(code)
+            if plain != text + suffix:
+                problems.append(f"{code} unam: recipe {plain!r} is not {text + suffix!r}")
+    return problems
+
+
 def lint(data):
     problems = []
     for code in sorted(data.items):
@@ -197,7 +349,7 @@ def lint(data):
         for code, field, text in glossary_targets(data, ext):
             for term in glossary_problems(text):
                 problems.append(f"{code} {field}: stat {term!r} is not in the glossary form")
-    return problems
+    return problems + name_lint(data)
 
 
 def write_ops(ops):
@@ -211,6 +363,10 @@ def main(argv):
         return 0
     if argv[1:2] == ["glossary"]:
         sys.stdout.write(write_ops(glossary_ops(data, argv[2] if len(argv) > 2 else "w3t")))
+        return 0
+    if argv[1:2] == ["names"]:
+        ops = set_name_ops(data) if argv[2:] == ["w3h"] else names_ops(data)[0]
+        sys.stdout.write(write_ops(ops))
         return 0
     if argv[1:] == ["lint"]:
         problems = lint(data)

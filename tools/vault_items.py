@@ -109,7 +109,7 @@ def _item_kind(code, f, title, lines):
         return "quest"
     if base == "rat3" or title.startswith("(Resource)"):
         return "material"
-    if base in ("texp", "tgxp") or title.startswith("Book Of Profession"):
+    if base in ("texp", "tgxp") or title.lower().startswith("book of profession"):
         return "book"
     if base in ("pghe", "pgma"):
         return "potion"

@@ -30,14 +30,14 @@ Steps (`Chain.STEPS`, new, in order): `wolfern`, `bernaoz`, `amatista`, `noaru`,
 
 | Step | Giver (unit) | Quests in order (plan #, id) | Pass (first quest) | Trophy the boss drops | On accepting | Status |
 |---|---|---|---|---|---|---|
-| Wolfern | Kerso `gg_unit_h02I_0246` (Great Forest) | 1 Wolves [Part 1], 2 [Part 2], 3 Wolves [Raid] (kill `n004`) | none | `I02L` The Wolfern Trophy, while Q3 not started | - | **done** |
+| Wolfern | Kerso `gg_unit_h02I_0246` (Great Forest) | 1 Wolves [Part 1], 2 [Part 2], 3 Wolves [Raid] (kill `n004`) | none | `I02L` Wolfern Trophy, while Q3 not started | - | **done** |
 | Bernaoz | Eydirsgul `gg_unit_h01Q_0026` | 4, 5, 6 Wild Forest [Raid] (kill `n00G`) | Q3 completed / `I02L` / stage >= wolfern | `I02K`, while Q6 not started | - | **done** |
 | Amatista | King Alred `gg_unit_h02A_0101` (Middlestone) | 7 Spider Queen [Raid] (kill `n00E`) | Q6 / `I02K` / stage >= bernaoz | `I02J`, while Q7 not started | - | **done** |
-| Noaru | King Alred -> Eydirsgul -> Stranger | 9 Battle Plans prt 1-3 [Raid] (kill `n008`) | Q7 / `I02J` / stage >= amatista | **new** The Noaru Trophy, while Q9 not started | - | **done** |
-| Cospar | King Alred | 12d `bc_orders` Sealed Orders [Part 1] (collect 3 Sealed Orders from `n00J`/`n00K`, 25 % while active), 12 `bc_cospar` The Bandit Lord [Raid] (kill `n000`) | Q9 / Noaru trophy / stage >= noaru | **new** The Cospar Trophy, while `bc_cospar` idle | `bc_orders`: Bandit Camps gate + button | **done** |
-| Askara | King Alred, then Dark Wizard `nwzd` (Frozen Valley town) | 15a `fv_road` The Frozen Road [Part 1] (visit Dark Wizard, at Alred), 15 `askara` Voice of the Valley [Raid] | `fv_road`: `bc_cospar` / Cospar trophy / stage >= cospar. `askara`: `fv_road` completed / stage >= cospar | **new** The Askara Trophy, while `askara` idle | `fv_road`: Frozen Valley gate + buttons | **done** |
-| Cronk | Dark Wizard | 16 `cronk` Pack Leader [Raid] | `askara` / Askara trophy / stage >= askara | **new** The Cronk Trophy, while `cronk` idle | - | **done** |
-| Balar | Dark Wizard | 17 `balar` Heart of Winter [Raid] | `cronk` / Cronk trophy / stage >= cronk | **new** The Balar Trophy, while `balar` idle | - | **done** |
+| Noaru | King Alred -> Eydirsgul -> Stranger | 9 Battle Plans prt 1-3 [Raid] (kill `n008`) | Q7 / `I02J` / stage >= amatista | **new** Noaru Trophy, while Q9 not started | - | **done** |
+| Cospar | King Alred | 12d `bc_orders` Sealed Orders [Part 1] (collect 3 Sealed Orders from `n00J`/`n00K`, 25 % while active), 12 `bc_cospar` The Bandit Lord [Raid] (kill `n000`) | Q9 / Noaru trophy / stage >= noaru | **new** Cospar Trophy, while `bc_cospar` idle | `bc_orders`: Bandit Camps gate + button | **done** |
+| Askara | King Alred, then Dark Wizard `nwzd` (Frozen Valley town) | 15a `fv_road` The Frozen Road [Part 1] (visit Dark Wizard, at Alred), 15 `askara` Voice of the Valley [Raid] | `fv_road`: `bc_cospar` / Cospar trophy / stage >= cospar. `askara`: `fv_road` completed / stage >= cospar | **new** Askara Trophy, while `askara` idle | `fv_road`: Frozen Valley gate + buttons | **done** |
+| Cronk | Dark Wizard | 16 `cronk` Pack Leader [Raid] | `askara` / Askara trophy / stage >= askara | **new** Cronk Trophy, while `cronk` idle | - | **done** |
+| Balar | Dark Wizard | 17 `balar` Heart of Winter [Raid] | `cronk` / Cronk trophy / stage >= cronk | **new** Balar Trophy, while `balar` idle | - | **done** |
 | Grif | Dark Wizard, then Warden Halvar `h5H0` (Gravewatch) | 20a `dw_road` [Part 1] (visit Halvar), 20b `dw_bones`, 20c `dw_choir`, 20 `dw_grif` [Raid]; Sister Maelin 20d `dw_sap` | `dw_road`: `balar` / Balar trophy / stage >= balar (owner task 1). Later parts: previous part completed | none until a chain follows Grif (Dunelands) | `dw_road`: Deadly Way gate + buttons | **done** |
 
 Chain in one line: Wolfern (Kerso) -> Bernaoz (Eydirsgul) -> Amatista (Alred) -> Noaru (Alred) -> Cospar (Alred, opens
@@ -109,8 +109,8 @@ Notes:
 | Effect on stage | Using a trophy raises the user's player to that boss's step (as if the boss quest was done). | new |
 | Save / load | Trophies are items and survive the save code (`I02J`-`I02L` are in `ITEM_TYPES`; the five new ones are appended at the end). The pass itself also survives as the chain stage, so a player never needs to hoard trophies. | new item types via `objedit` copy of `I02L` |
 
-New items (object data, `objedit copy-object I02L`, quest class, names as the legacy ones): The Noaru Trophy, The Cospar
-Trophy, The Askara Trophy, The Cronk Trophy, The Balar Trophy. Quest items of the bandit chain: Sealed Orders, Stolen
+New items (object data, `objedit copy-object I02L`, quest class, names as the legacy ones): Noaru Trophy, Cospar
+Trophy, Askara Trophy, Cronk Trophy, Balar Trophy. Quest items of the bandit chain: Sealed Orders, Stolen
 Goods (and Black Powder if the owner keeps Powder Run).
 
 ## 5. Zone gates

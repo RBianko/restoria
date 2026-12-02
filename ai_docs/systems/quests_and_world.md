@@ -243,11 +243,11 @@ Steps (`Chain.STEPS`): `quest` is the boss quest, `next` the first quest of the 
 | wolfern | `vulfern` | Q3 | `I02L` | Q4 |
 | bernaoz | `bernaoz` | Q6 | `I02K` | Q7 |
 | amatista | `amatista` | Q7 | `I02J` | Q9 |
-| noaru | `noaru` | Q9 | `I580` The Noaru Trophy | `bc_orders` |
-| cospar | `cospar` | `bc_cospar` | `I581` The Cospar Trophy | `fv_road` |
-| askara | `askara` | `askara` | `I582` The Askara Trophy | `cronk` |
-| cronk | `cronk` | `cronk` | `I583` The Cronk Trophy | `balar` |
-| balar | `balar` | `balar` | `I584` The Balar Trophy | `dw_road` |
+| noaru | `noaru` | Q9 | `I580` Noaru Trophy | `bc_orders` |
+| cospar | `cospar` | `bc_cospar` | `I581` Cospar Trophy | `fv_road` |
+| askara | `askara` | `askara` | `I582` Askara Trophy | `cronk` |
+| cronk | `cronk` | `cronk` | `I583` Cronk Trophy | `balar` |
+| balar | `balar` | `balar` | `I584` Balar Trophy | `dw_road` |
 
 - Pass: the previous boss quest completed in this game, or its trophy carried. Later parts of a step (`bc_cospar`, `askara`, `dw_bones` -> `dw_choir` -> `dw_sap` -> `dw_grif`) pass on the previous part only. Repeatable and one-shot mob quests have no pass, only their level window and their zone.
 - Trophy drop (`drops.lua`, one block that appends an entry to each step's boss row, creating the `cospar` row): 100 %, `when = Chain.trophyDrops(step)`: the boss quest and the `next` quest are both idle (legacy: part 0; a missing row counts as not idle). One trophy per kill on the ground; the trophies are quest items, not in `SaveLoad.ITEM_TYPES` (not saved). Items `I580`-`I584` are `objedit` copies of `I02L`; `I585` Sealed Orders and `I586` Stolen Goods copies of `I544` (ops `tools/objops/feat-quest-chains_w3t.json`), `I587` Black Powder too (`feat-quest-leftovers_w3t.json`).
@@ -318,7 +318,7 @@ Design and the 14 rows: `design/tier2_quests.md`. One row per tier-2 profession 
 ## OpenGates, Secrets, Azus
 
 - **OpenGates** (`events.lua:36`): disabled at init; enabled by Taro'zulag's `onDeath` (`src/bosses/taro_zulag.lua`).
-  Taro'zulag `gg_unit_n00N_0152` drops `I019` "The key to the East Gate" (100 % on every kill, `Drops` row `taro`). Any unit entering
+  Taro'zulag `gg_unit_n00N_0152` drops `I019` "Key to the East Gate" (100 % on every kill, `Drops` row `taro`). Any unit entering
   `gg_rct_5lvlinst_enter` with I019 in any slot opens `gg_dest_B004_12312` "Great Eastern Gate". Key is not consumed, gate never closes.
 - **SecretAdd** (`secrets.lua`): runs at init, `SetUnitInvulnerable(gg_unit_n00F_0106, true)` ("The bloody wolf", Neutral Aggressive).
   Nothing in `src/` ever makes it vulnerable again. That is the whole "Secrets" module.

@@ -40,6 +40,19 @@ sentence) stays in sentence case. Unsigned numbers are renamed only for Health a
 table; `lint` and `tests/item_rules_test.py` fail on any stat word outside it. The table is `GLOSSARY` in that tool: a new stat
 goes in both places. Script strings that show item stats use the same names (none exist on 2026-12-02).
 
+## Item names (owner decision 2026-12-03, WoW style)
+- No leading article: `Wolfern Trophy`, not `The Wolfern Trophy`; the same for set buff names (`Warlord's Set`).
+- Title Case: every word capitalized except `a, an, the, and, or, of, in, on, to, for, with, from, by, at` inside the name;
+  the first and last word and the word after a colon always; possessives keep their form (`Askara's Pendant`), both parts of
+  a hyphenated word capitalized (`Hoarfrost-Bound`). The `(Resource)` / `[Recipe]` tags and the `(Nth level)` suffix are not
+  part of the checked name.
+- A recipe is `[Recipe] <result name>` with the result's level suffix and without its `(Resource)` tag.
+- `utip` equals `unam`; a tooltip that repeats an item name uses the current name.
+
+`python3 -I tools/item_style.py names` (items) and `names w3h` (set buffs) print the ops for names that break these rules;
+`lint` and `tests/item_rules_test.py` fail on any. The review of 2026-12-03 and the names left to the owner are in
+`ai_docs/design/item_names.md`.
+
 ## Core APIs (`src/core/`)
 | API | Use |
 |---|---|

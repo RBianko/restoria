@@ -109,7 +109,7 @@ Open-world bosses (Vulfern, Bernaoz, Taro'zulag, Cospar, Askara, Cronk, Balar) a
 | `Events.onUnit(ATTACKED)` | the boss itself is attacked | orders the boss `berserk`, then to attack a random living enemy unit of a user-controlled player within 512 of itself (no order if none) |
 
 Net effect: every time Vulfern is attacked it tries berserk and switches to a random player unit in 512 range. Other `n004` units and other `A02S` casters are ignored.
-Loot (`Drops` row `vulfern`): I02A Heart of Wulfern 15%, I00K 55%, I02U 45%, I020 35%, I00Y 2%, I01H 85%, I01F 85%, I01J 35%, I029 Gold Coin 70%, I029 50%, I001 "Book Of Profession: Berserk" 100%, and the trophy `I02L` 100% while `udg_Quest_Part[udg_Quest_Index[3]] == 0`;
+Loot (`Drops` row `vulfern`): I02A Heart of Wolfern 15%, I00K 55%, I02U 45%, I020 35%, I00Y 2%, I01H 85%, I01F 85%, I01J 35%, I029 Gold Coin 70%, I029 50%, I001 "Book of Profession: Berserk" 100%, and the trophy `I02L` 100% while `udg_Quest_Part[udg_Quest_Index[3]] == 0`;
 I02L is accepted instead of Quest 3 completion by Quest 4 (`quests/q04_06_beorn.lua:5,101`).
 Quest 3 kill target is `n004` (`quests/setup.lua`, `Type_Creeps`).
 
@@ -122,7 +122,7 @@ Quest 3 kill target is `n004` (`quests/setup.lua`, `Type_Creeps`).
 | `Events.onUnit(ATTACKED)` | the boss itself is attacked | orders it `berserk` (its `A03P` "Berserk", verified by `bernaoz_aura_lasts_9s`) |
 | `Spells.register("A03P")` | the boss itself casts `A03P` | adds `A03Q` Vampiric Aura for 9 s (a recast extends it); other casters get nothing |
 
-Loot (`Drops` row `bernaoz`): I012 Paw of Bernaos 25%, I00B 45%, I00L 45%, I01M 65%, I020 65%, I00S 50%, I004 50%, I00W 50%, I01J 85%, I01K 35%, I029 100%, three I029 50%, and the trophy `I02K` while `Quest_Part[Quest_Index[6]] == 0`; I02K substitutes Quest 6 completion for Quest 7 Amatista (`quests/q07_amatista.lua:5,106`).
+Loot (`Drops` row `bernaoz`): I012 Paw of Bernaoz 25%, I00B 45%, I00L 45%, I01M 65%, I020 65%, I00S 50%, I004 50%, I00W 50%, I01J 85%, I01K 35%, I029 100%, three I029 50%, and the trophy `I02K` while `Quest_Part[Quest_Index[6]] == 0`; I02K substitutes Quest 6 completion for Quest 7 Amatista (`quests/q07_amatista.lua:5,106`).
 
 ## Taro'zulag (`n00N`, `gg_unit_n00N_0152`) - `src/bosses/taro_zulag.lua`
 
@@ -136,7 +136,7 @@ Preplaced at (2755,-6603) with `bloodluston` order (units.lua:612). `Boss.define
 
 Each phase spawns 1 `n010` Troll Berserk + 1 `n00Z` Troll shaman (`fight:spawn`) at the center of `gg_rct________________113`, both ordered `851990` (patrol) to the boss position: 3 waves = 6 adds per fight. Phases fire once per fight in order (one hit crossing several fires them all); a reset or respawn re-arms them.
 Reset (leash): boss home at full HP, adds removed. Death: the death line "This... cannot be...", `onDeath` `EnableTrigger(gg_trg_OpenGates)`, adds stay alive as in the legacy trigger until the boss respawns, which removes them.
-Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "The key to the East Gate" opens gate `gg_dest_B004_12312`. Loot (`Drops` row `taro`): I01M 35%, I01N 35%, I02C Forest Hunter's Axe 30%, I01P 40%, I01J 75%, I01I 75%, I00U 50%, I00V 50%, I003 50%, I020 47%, I029 Gold Coin 50/75/50/50/25%, I019 100%, so every Taro kill drops the key.
+Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "Key to the East Gate" opens gate `gg_dest_B004_12312`. Loot (`Drops` row `taro`): I01M 35%, I01N 35%, I02C Forest Hunter's Axe 30%, I01P 40%, I01J 75%, I01I 75%, I00U 50%, I00V 50%, I003 50%, I020 47%, I029 Gold Coin 50/75/50/50/25%, I019 100%, so every Taro kill drops the key.
 
 ## Cospar (`n000`) - `src/bosses/cospar.lua`
 
@@ -209,7 +209,7 @@ Fight (`Amatista.start`, all handles owned by the fight):
 
 Custom events (`fight:emit`): `run`, `walk_timeout`, `egg`, `spider:n014|n015`, `egg_dead`, `center`, `poison`, `mark`.
 Reset (core): coroutine and timers stop, eggs, spiders (also outside the arena), dummies and effects removed, boss home with full HP/mana, A040 and buffs removed. Death: the same cleanup, circle `ncp3_0437` red, portal closed until the respawn (240 s or `Boss.respawn("amatista")`), which turns the circle green again.
-Loot (`Drops` row `amatista`): I02G 35%, I02H 35%, I020 45%, I025 25%, I02Q 25%, I022 25%, I02P Sting of Amatistsa 20%, I02I 35%, I020 25% (a second I020 roll, kept), I02R 25%, and the trophy `I02J` while `Quest_Part[Quest_Index[7]] == 0`; I02J substitutes Quest 7 for Quest 9 Noaru (`quests/q09_noaru.lua:3,113`). Quest 7 kill target `n00E`.
+Loot (`Drops` row `amatista`): I02G 35%, I02H 35%, I020 45%, I025 25%, I02Q 25%, I022 25%, I02P Sting of Amatista 20%, I02I 35%, I020 25% (a second I020 roll, kept), I02R 25%, and the trophy `I02J` while `Quest_Part[Quest_Index[7]] == 0`; I02J substitutes Quest 7 for Quest 9 Noaru (`quests/q09_noaru.lua:3,113`). Quest 7 kill target `n00E`.
 
 ## Noaru (`n008`) - `src/bosses/sovuh.lua`
 

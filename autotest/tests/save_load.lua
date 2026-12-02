@@ -122,7 +122,7 @@ do
 		giveStack(pet, "I03I", 9)
 		giveStack(pet, "I018", 4)
 		load(save())
-		AT_Equal(chargesOnGround(gg_rct_LoadingAreaRed, "I017"), "3", "Elixir of Hp saved with its charges")
+		AT_Equal(chargesOnGround(gg_rct_LoadingAreaRed, "I017"), "3", "Elixir of Health saved with its charges")
 		AT_Equal(chargesOnGround(gg_rct_LoadingAreaRed, "I03I"), "0,17,25,28", "material stacks back with their charges, 0 kept")
 		AT_Equal(chargesOnGround(gg_rct_LoadingAreaRedPet, "I03I"), "9", "pet stack back")
 		AT_Equal(chargesOnGround(gg_rct_LoadingAreaRedPet, "I018"), "4", "pet elixir back")
