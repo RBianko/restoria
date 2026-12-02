@@ -7,6 +7,8 @@ VAULT = os.path.join(ROOT, "Restoria ORPG")
 
 COMMENT = re.compile(r"%%\s*claude:\s*(.*?)\s*%%", re.S | re.I)
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+CRITIC_COMMENT = re.compile(r"\{>>(.*?)<<\}", re.S)
+SUGGESTION = re.compile(r"\{(\+\+|--|~~)")
 TASK = re.compile(r"^\s*[-*] \[( |/)\] (.*#claude\b.*)$", re.I)
 
 
@@ -26,6 +28,14 @@ def scan():
                     continue
                 line = text.count("\n", 0, m.start()) + 1
                 found.append((rel, line, "comment", " ".join(m.group(1).split())))
+            for m in CRITIC_COMMENT.finditer(text):
+                body = " ".join(m.group(1).split())
+                if body and not body.lower().startswith("claude:"):
+                    line = text.count("\n", 0, m.start()) + 1
+                    found.append((rel, line, "comment", body))
+            pending = len(SUGGESTION.findall(text))
+            if pending:
+                found.append((rel, 0, "pending suggestions", "%d not yet accepted or rejected" % pending))
             for i, row in enumerate(text.split("\n"), 1):
                 m = TASK.match(row)
                 if m:
