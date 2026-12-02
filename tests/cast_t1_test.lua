@@ -27,7 +27,7 @@ end
 check(registered.A01S.opts == nil, "Mana Strike stays instant")
 
 dofile(root .. "/src/heroes/skill_scaling.lua")
-local ROWS = {A00T = 1.5}
+local ROWS = {A00T = 1.5, A01J = 2.0}
 for _, row in ipairs(SkillScaling.ROWS) do
 	if row.tier == nil then
 		local time = ROWS[row.code]

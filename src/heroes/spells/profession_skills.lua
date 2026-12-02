@@ -6,6 +6,7 @@ do
 	-- Looks the stock base gave before the skill moved onto Channel: a dummy copy of the old ability, or art and lightning.
 	local LOOKS = {
 		A00T = {lightning = "CLPB", art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
+		A01J = {dummy = "A3E2", order = "thunderbolt"},
 	}
 
 	local function kindOf(row)

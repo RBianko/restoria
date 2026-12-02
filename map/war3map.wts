@@ -15519,25 +15519,25 @@ Magic of Darkness [|cffffcc00Level 4 of 5|r]
 STRING 6443
 // Abilities: A01J (The magic of darkness), Ubertip (Tooltip - Normal - Extended)
 {
-Dark Stream deals |cffffcc0060 + 1.3 x INT|r damage and stuns the enemy for |cffffcc001 sec.|r|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Dark Stream deals |cffffcc0060 + 1.3 x INT|r damage and stuns the enemy for |cffffcc001 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6444
 // Abilities: A01J (The magic of darkness), Ubertip (Tooltip - Normal - Extended)
 {
-Dark Stream deals |cffffcc0085 + 1.45 x INT|r damage and stuns the enemy for |cffffcc001 sec.|r|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Dark Stream deals |cffffcc0085 + 1.45 x INT|r damage and stuns the enemy for |cffffcc001 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6445
 // Abilities: A01J (The magic of darkness), Ubertip (Tooltip - Normal - Extended)
 {
-Dark Stream deals |cffffcc00105 + 1.5 x INT|r damage and stuns the enemy for |cffffcc001.25 sec.|r|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Dark Stream deals |cffffcc00105 + 1.5 x INT|r damage and stuns the enemy for |cffffcc001.25 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6446
 // Abilities: A01J (The magic of darkness), Ubertip (Tooltip - Normal - Extended)
 {
-Dark Stream deals |cffffcc00130 + 1.6 x INT|r damage and stuns the enemy for |cffffcc001.25 sec.|r|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Dark Stream deals |cffffcc00130 + 1.6 x INT|r damage and stuns the enemy for |cffffcc001.25 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6447
@@ -15549,7 +15549,7 @@ Magic of Darkness [|cffffcc00Level 5 of 5|r]
 STRING 6448
 // Abilities: A01J (The magic of darkness), Ubertip (Tooltip - Normal - Extended)
 {
-Dark Stream deals |cffffcc00145 + 1.6 x INT|r damage and stuns the enemy for |cffffcc001.5 sec.|r|n|cFF77BBFFCooldown|r: 12 sec.
+Dark Stream deals |cffffcc00145 + 1.6 x INT|r damage and stuns the enemy for |cffffcc001.5 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 12 sec.
 }
 
 STRING 6449

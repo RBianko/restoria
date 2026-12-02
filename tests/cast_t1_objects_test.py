@@ -12,6 +12,7 @@ SKILLS = {
     "A001": ("manaburn", None),
     "A003": ("drunkenhaze", ("A3E1", "AHtb")),
     "A00T": ("possession", None),
+    "A01J": ("hex", ("A3E2", "AHtb")),
 }
 UI_FIELDS = ("anam", "aart", "abpx", "abpy", "ahky")
 
