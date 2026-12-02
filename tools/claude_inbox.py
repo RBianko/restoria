@@ -1,0 +1,47 @@
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VAULT = os.path.join(ROOT, "Restoria ORPG")
+
+COMMENT = re.compile(r"%%\s*claude:\s*(.*?)\s*%%", re.S | re.I)
+CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+TASK = re.compile(r"^\s*[-*] \[( |/)\] (.*#claude\b.*)$", re.I)
+
+
+def scan():
+    found = []
+    for folder, dirs, files in os.walk(VAULT):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for name in sorted(files):
+            if not name.endswith(".md"):
+                continue
+            path = os.path.join(folder, name)
+            rel = os.path.relpath(path, VAULT)
+            with open(path, encoding="utf-8") as f:
+                text = CODE.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), f.read())
+            for m in COMMENT.finditer(text):
+                line = text.count("\n", 0, m.start()) + 1
+                found.append((rel, line, "comment", " ".join(m.group(1).split())))
+            for i, row in enumerate(text.split("\n"), 1):
+                m = TASK.match(row)
+                if m:
+                    kind = "in progress" if m.group(1) == "/" else "task"
+                    found.append((rel, i, kind, m.group(2).strip()))
+    return found
+
+
+def main():
+    found = scan()
+    if not found:
+        return
+    out = ["Open notes for Claude in the Obsidian vault (Restoria ORPG/), %d:" % len(found)]
+    for rel, line, kind, text in found:
+        out.append("- [%s] %s:%d — %s" % (kind, rel, line, text))
+    out.append("Rules: CLAUDE.md, section \"Vault notes for Claude\".")
+    sys.stdout.write("\n".join(out) + "\n")
+
+
+if __name__ == "__main__":
+    main()
