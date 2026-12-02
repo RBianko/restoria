@@ -77,6 +77,7 @@ function IssueImmediateOrder() return true end
 function SetUnitInvulnerable() end
 function UnitRemoveBuffs() end
 function UnitRemoveAbility() return true end
+function BlzGetUnitAbilityByIndex() return nil end
 function GetUnitState(u, which) return u[which] end
 function SetUnitState(u, which, value) u[which] = value end
 function GetWidgetLife(u) return u.life end

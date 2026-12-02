@@ -93,6 +93,20 @@ function UnitApplyTimedLife(u, buff, seconds) u.timedLife = seconds end
 function IsUnitHidden(u) return u.hidden == true end
 function UnitAddItemToSlotById(u, id, slot) u.items = u.items or {} u.items[slot + 1] = id return true end
 function DestroyEffect(e) e.destroyed = (e.destroyed or 0) + 1 end
+ABILITY_IF_LEVELS = "alev"
+function BlzGetUnitAbilityByIndex(u, i)
+	u.scanned = true
+	local ids = {}
+	for id in pairs(u.abilities) do ids[#ids + 1] = id end
+	table.sort(ids)
+	return ids[i + 1] and {id = ids[i + 1], unit = u} or nil
+end
+function BlzGetAbilityId(a) return a.id end
+function BlzGetAbilityIntegerField(a, field) return (a.unit.levels or {})[a.id] or 1 end
+function BlzSetUnitAbilityManaCost(u, id, level, cost)
+	u.costs = u.costs or {}
+	u.costs[id .. ":" .. level] = cost
+end
 
 local enumUnit = nil
 function CreateGroup() return {} end
@@ -239,9 +253,11 @@ gg_rct_TreeHome = rect(20000, -100, 20100, 100)
 Boss.define{id = "norect", type = "n5G0", home = "gg_rct_NoSuchRect", optional = true}
 Boss.define{id = "nounit", type = "n5G0", home = "gg_rct_TreeHome", optional = true}
 
+wolf.abilities.A02S, wolf.abilities.ACct, wolf.levels = true, true, {A02S = 3}
 Boss.init()
 local def = Boss.get("wolf")
 check(Boss.unit("wolf") == wolf and def.state == Boss.IDLE, "boss bound and idle")
+check(wolf.costs["A02S:0"] == 0 and wolf.costs["A02S:2"] == 0 and wolf.costs["ACct:0"] == 0 and wolf.costs["A02S:3"] == nil, "every level of every ability on the bound boss costs no mana")
 for _, id in ipairs({"norect", "nounit"}) do
 	check(Boss.get(id).state == Boss.ABSENT and Boss.unit(id) == nil, id .. ": an optional boss missing from the map stays absent")
 	Boss.reset(id)
@@ -392,6 +408,7 @@ log = {}
 kill(reborn)
 check(def.state == Boss.DEAD, "killed")
 local manual = Boss.respawn("wolf")
+check(manual.scanned, "a respawned boss gets its costs zeroed")
 check(manual ~= nil and Boss.unit("wolf") == manual and def.state == Boss.IDLE, "Boss.respawn rebinds at once")
 advance(300)
 local wolves = 0

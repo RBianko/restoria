@@ -729,6 +729,39 @@ do
 		end
 	end)
 
+	AT_Test("boss_no_mana", function()
+		local passive = Player(PLAYER_NEUTRAL_PASSIVE)
+		for _, code in ipairs({"n004", "n00G", "n00N", "n000", "ndqp", "nsw3", "nfov", "n5G0", "n00E", "n008", "n00I"}) do
+			local u = CreateUnit(passive, FourCC(code), GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098), 0.00)
+			AT_Equal(GetUnitState(u, UNIT_STATE_MAX_MANA), 0.00, code .. " max mana")
+			AT_Equal(BlzGetUnitRealField(u, UNIT_RF_MANA_REGENERATION), 0.00, code .. " mana regeneration")
+			RemoveUnit(u)
+		end
+		for _, id in ipairs({"vulfern", "bernaoz", "taro", "cospar", "askara", "cronk", "balar", "amatista", "noaru", "grif"}) do
+			local def = Boss.get(id)
+			if def.state == Boss.DEAD then
+				Boss.respawn(id)
+			end
+			local u = def.unit
+			if u ~= nil then
+				local i, costly = 0, {}
+				while BlzGetUnitAbilityByIndex(u, i) ~= nil do
+					local abilityId = BlzGetAbilityId(BlzGetUnitAbilityByIndex(u, i))
+					local level = math.max(1, GetUnitAbilityLevel(u, abilityId))
+					if BlzGetUnitAbilityManaCost(u, abilityId, level - 1) ~= 0 then
+						costly[#costly + 1] = string.pack(">I4", abilityId)
+					end
+					i = i + 1
+				end
+				AT_Log("INFO " .. id .. " carries " .. i .. " abilities")
+				AT_Equal(table.concat(costly, ","), "", id .. " abilities with a mana cost")
+			end
+		end
+		local wolf = Boss.unit("vulfern")
+		SetUnitAbilityLevel(wolf, FourCC("A02S"), 3)
+		AT_Equal(BlzGetUnitAbilityManaCost(wolf, FourCC("A02S"), 2), 0, "Big wolf level 3 mana cost")
+	end)
+
 	AT_Test("boss_respawn_timer", function()
 		for _, id in ipairs({"vulfern", "bernaoz", "taro"}) do
 			BT_TimedRespawn(id)

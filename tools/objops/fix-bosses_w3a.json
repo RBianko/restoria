@@ -1,0 +1,5 @@
+[
+  {"op": "set", "obj": "A02O", "field": "amcs", "level": 1, "type": "int", "value": 0, "data": 0},
+  {"op": "set", "obj": "A03P", "field": "amcs", "level": 1, "type": "int", "value": 0, "data": 0},
+  {"op": "set", "obj": "A03Z", "field": "amcs", "level": 1, "type": "int", "value": 0, "data": 0}
+]

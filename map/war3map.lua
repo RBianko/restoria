@@ -1604,6 +1604,22 @@ do
 		SetUnitState(def.unit, UNIT_STATE_LIFE, def.hp)
 	end
 
+	-- Bosses have no mana; costs are zeroed on this unit only, so stock abilities shared with creeps and heroes keep theirs.
+	function Boss.freeCasts(u)
+		local i = 0
+		while true do
+			local ability = BlzGetUnitAbilityByIndex(u, i)
+			if ability == nil then
+				return
+			end
+			local id = BlzGetAbilityId(ability)
+			for level = 0, math.max(1, BlzGetAbilityIntegerField(ability, ABILITY_IF_LEVELS)) - 1 do
+				BlzSetUnitAbilityManaCost(u, id, level, 0)
+			end
+			i = i + 1
+		end
+	end
+
 	function Boss.countHeroes(rect, ignored)
 		return countIn(function(g) GroupEnumUnitsInRect(g, rect, nil) end, ignored)
 	end
@@ -1975,6 +1991,7 @@ do
 		def.preplaced = def.unit
 		byUnit[def.unit] = def
 		applyHp(def)
+		Boss.freeCasts(def.unit)
 		if def.arena then
 			def.arenaRect = resolve(def, def.arena.rect)
 			watchArena(def)
@@ -2077,6 +2094,7 @@ do
 		byUnit[def.unit] = def
 		def.state = Boss.IDLE
 		applyHp(def)
+		Boss.freeCasts(def.unit)
 		if def.name then
 			DisplayTimedTextToForce(GetPlayersAll(), 30.00, "|cffffcc00BOSS Respawned: " .. def.name .. " |cffffcc00!|r")
 		end
