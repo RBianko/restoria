@@ -52,6 +52,7 @@ local function isItem(code) return items[code] ~= nil or EXISTING[code] or scrol
 
 local statRows = {}
 Stats = {addSource = function() end, define = function(code, row) statRows[code] = row end}
+dofile(root .. "/src/quests/chain.lua")
 dofile(root .. "/src/systems/drops.lua")
 dofile(root .. "/src/systems/item_sets.lua")
 dofile(root .. "/src/systems/craft.lua")

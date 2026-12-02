@@ -1,8 +1,8 @@
 local root = arg[1]
 
 function FourCC(s) return s end
-udg_Quest_Index = {[3] = 3, [6] = 6, [7] = 7}
-udg_Quest_Part = {[3] = 0, [6] = 0, [7] = 0}
+udg_Quest_Index = {[3] = 3, [4] = 4, [6] = 6, [7] = 7, [9] = 9}
+udg_Quest_Part = {[3] = 0, [4] = 0, [6] = 0, [7] = 0, [9] = 0}
 
 local function check(ok, message)
 	if not ok then
@@ -10,6 +10,7 @@ local function check(ok, message)
 	end
 end
 
+dofile(root .. "/src/quests/chain.lua")
 dofile(root .. "/src/systems/drops.lua")
 
 local function codes(entries)
@@ -54,8 +55,8 @@ check(codes(row("n006").entries) == "I02R,I025,I02W,I022,I02N,I024,I027,I01E", "
 check(codes(row("n003").entries) == "I02T,I01T,I01A,I02Q,I02O,I01Q,I021,I026", "n003 Wild Owl drops")
 check(row("n006").zone == "Magic Grove" and row("n001").zone == "Wolf Forest", "zones")
 
-local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 10, askara = 8, cronk = 9, balar = 8, grif = 17}
-check(#Drops.bosses == 9, "9 boss rows")
+local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 11, askara = 9, cronk = 10, balar = 9, grif = 17, cospar = 1}
+check(#Drops.bosses == 10, "10 boss rows")
 for id, n in pairs(bossCounts) do
 	local r = bossRow(id)
 	check(r ~= nil and #r.entries == n and r.pick == "each", id .. " boss row has " .. n .. " independent entries")
@@ -204,6 +205,11 @@ udg_Quest_Part[3] = 1
 created = {}
 onDeath(bosses.vulfern.unit)
 check(#created == 11, "the trophy drops only while its quest is not started")
+udg_Quest_Part[3], udg_Quest_Part[4] = 0, 1
+created = {}
+onDeath(bosses.vulfern.unit)
+check(#created == 11, "no trophy once the quest it opens is taken")
+udg_Quest_Part[4] = 0
 created = {}
 onDeath({typeId = "boss", x = 1, y = 2})
 check(#created == 0, "another unit of a boss type drops nothing")

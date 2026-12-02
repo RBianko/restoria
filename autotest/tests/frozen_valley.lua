@@ -83,8 +83,32 @@ do
 		end
 	end
 
+	-- Sets quest states (passes, zones) for one test and puts them back.
+	local function withChain(states, zones, fn)
+		local saved, closed = {}, {}
+		for id, state in pairs(states) do
+			saved[id] = QuestKit.get(id).state
+			QuestKit.get(id).state = state
+		end
+		for _, zone in ipairs(zones) do
+			if Chain.open(zone) then
+				closed[#closed + 1] = zone
+			end
+		end
+		local ok, err = pcall(fn)
+		for id, state in pairs(saved) do
+			QuestKit.get(id).state = state
+		end
+		for _, zone in ipairs(closed) do
+			Chain.close(zone)
+		end
+		if not ok then
+			error(err, 0)
+		end
+	end
+
 	local function approach(h, q, wanted)
-		local giver = QuestKit.giverUnit(GIVER)
+		local giver = QuestKit.giverUnit(q.giverDef.id)
 		local gx, gy = GetUnitX(giver), GetUnitY(giver)
 		SetUnitPosition(h, gx + 700, gy)
 		AT_Wait(0.5)
@@ -125,7 +149,7 @@ do
 	end
 
 	AT_Test("frozen_valley_quest_askara", function()
-		withQuestHero(function(h)
+		withChain({fv_road = QuestKit.COMPLETED}, {}, function() withQuestHero(function(h)
 			AT_Log("INFO giver " .. GetUnitName(QuestKit.giverUnit(GIVER)))
 			local q = take(h, "askara")
 			AT_Equal(q.total, 1, "askara kill count")
@@ -137,11 +161,11 @@ do
 			turnIn(h, q, 1300, QuestKit.COMPLETED)
 			approach(h, q, QuestKit.ACTIVE)
 			AT_Equal(q.state, QuestKit.COMPLETED, "askara quest is one-shot")
-		end)
+		end) end)
 	end)
 
 	AT_Test("frozen_valley_quest_ghosts", function()
-		withQuestHero(function(h)
+		withChain({}, {"frozen_valley"}, function() withQuestHero(function(h)
 			local q = take(h, "fv_ghosts")
 			AT_Equal(q.total, 8 + udg_PlayersCount, "ghost kill count")
 			for i = 1, q.total do
@@ -154,17 +178,17 @@ do
 			AT_Check(approach(h, q, QuestKit.ACTIVE), "ghost quest not retaken")
 			killAsHero(h, "n019")
 			AT_Equal(q.kills, 1, "retaken quest counts again")
-		end)
+		end) end)
 	end)
 
 	AT_Test("frozen_valley_quest_balar", function()
-		withQuestHero(function(h)
+		withChain({askara = QuestKit.COMPLETED, cronk = QuestKit.COMPLETED}, {}, function() withQuestHero(function(h)
 			local q = take(h, "balar")
 			killAsHero(h, "nfov")
 			AT_Equal(q.state, QuestKit.DONE, "balar objective")
 			local mark = #AT_Messages
 			turnIn(h, q, 1800, QuestKit.COMPLETED)
 			AT_Check(AT_MessagesSince(mark, "Alpha test completed") == nil, "alpha message moved to Grif")
-		end)
+		end) end)
 	end)
 end

@@ -3,12 +3,6 @@ Drops = {}
 do
 	local CREEP_EFFECT = "Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl"
 
-	local function questNotStarted(index)
-		return function()
-			return udg_Quest_Part[udg_Quest_Index[index]] == 0
-		end
-	end
-
 	-- pick "one": entries roll in order and the first hit is the only drop; pick "each": every entry rolls on its own.
 	-- An entry is {item, chance} or {make = name, chance = n}; `when` gates it at death time;
 	-- `independent = true` rolls on its own and never ends a "one" cascade.
@@ -51,12 +45,10 @@ do
 		{boss = "vulfern", items = {
 			{"I02A", 15}, {"I00K", 55}, {"I02U", 45}, {"I020", 35}, {"I00Y", 2}, {"I01H", 85}, {"I01F", 85}, {"I01J", 35},
 			{"I029", 70}, {"I029", 50}, {"I001", 100},
-			{"I02L", 100, when = questNotStarted(3)},
 		}},
 		{boss = "bernaoz", items = {
 			{"I012", 25}, {"I00B", 45}, {"I00L", 45}, {"I01M", 65}, {"I020", 65}, {"I00S", 50}, {"I004", 50}, {"I00W", 50}, {"I01J", 85}, {"I01K", 35},
 			{"I029", 100}, {"I029", 50}, {"I029", 50}, {"I029", 50},
-			{"I02K", 100, when = questNotStarted(6)},
 		}},
 		{boss = "taro", items = {
 			{"I01M", 35}, {"I01N", 35}, {"I02C", 30}, {"I01P", 40}, {"I01J", 75}, {"I01I", 75}, {"I00U", 50}, {"I00V", 50}, {"I003", 50}, {"I020", 47},
@@ -64,7 +56,6 @@ do
 		}},
 		{boss = "amatista", items = {
 			{"I02G", 35}, {"I02H", 35}, {"I020", 45}, {"I025", 25}, {"I02Q", 25}, {"I022", 25}, {"I02P", 20}, {"I02I", 35}, {"I020", 25}, {"I02R", 25},
-			{"I02J", 100, when = questNotStarted(7)},
 		}},
 		{boss = "noaru", items = {
 			{"I027", 25}, {"I02M", 25}, {"I01E", 25}, {"I01Q", 25}, {"I024", 25}, {"I02O", 25}, {"I026", 25}, {"I028", 25}, {"I007", 25}, {"I013", 20},
@@ -84,6 +75,24 @@ do
 			{"I029", 100}, {"I029", 100}, {"I029", 50}, {"I2U1", 25},
 		}},
 	}
+
+	-- Chain trophies: 100 % while the boss quest and the quest the trophy opens are both idle.
+	for i = 1, #Chain.STEPS do
+		local step = Chain.STEPS[i]
+		local row = nil
+		for j = 1, #BOSSES do
+			if BOSSES[j].boss == step.boss then
+				row = BOSSES[j]
+			end
+		end
+		if row == nil then
+			row = {boss = step.boss, items = {}}
+			BOSSES[#BOSSES + 1] = row
+		end
+		row.items[#row.items + 1] = {step.trophy, 100, when = function()
+			return Chain.trophyDrops(step.id)
+		end}
+	end
 
 	local function isCode(code)
 		return type(code) == "string" and code:match("^%w%w%w%w$") ~= nil

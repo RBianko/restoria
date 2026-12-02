@@ -2,7 +2,7 @@
 --
 -- By: Felipe Gormadoc
 function Trig_Quest_7_AmatistaConditions()
-	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[6]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02K")) == true)) or (udg_Quest_Part[udg_Quest_Index[7]] >= 1))
+	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[6]]) == true) or Chain.carries(GetTriggerUnit(), "I02K")) or (udg_Quest_Part[udg_Quest_Index[7]] >= 1))
 end
 
 function Trig_Quest_7_AmatistaActions()
@@ -13,8 +13,7 @@ function Trig_Quest_7_AmatistaActions()
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
 			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00King Alred|r: Heroes, a shadow lies over my realm. |cFF4D4464Amatista|r, the |cff999999Black Queen|r, has made her lair deep in the Poisonous Lands. Her brood poisons the land and hunts my people. Enter her lair and kill her.")
-			UnitRemoveItemSwapped(GetItemOfTypeFromUnitBJ(GetTriggerUnit(), FourCC("I02K")), GetTriggerUnit())
-			RemoveItem(GetLastRemovedItem())
+			Chain.useTrophy(GetTriggerUnit(), "I02K", Chain.legacyDone(6))
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[8]])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[8]], "war3mapImported\\QuestYellow0.mdx")
 			udg_Q_Mark[udg_Quest_Index[8]] = bj_lastCreatedEffect

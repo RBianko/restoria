@@ -1,6 +1,6 @@
 # Quest chains, trophies and zone gates (design, 2026-12-02)
 
-Status: design only, nothing in code yet. Source: the owner's four `#claude` tasks in `Restoria ORPG/Для Claude.md`
+Status: implemented 2026-12-02 on branch `feat/quest-chains` as amended by "Owner answers" (no chain stage); as built: `systems/quests_and_world.md` "Quest chains, trophies and zone gates". Not built: Q8 / Q10 / Q11 port, Powder Run, bandit reward items (`backlog.md`). Source: the owner's four `#claude` tasks in `Restoria ORPG/Для Claude.md`
 ("Квесты", from his notes in `1 Обзор/Обзор.md`):
 
 1. Frozen Valley: boss quests as a chain, mob quests from other NPCs; The Deadly Way quest only after the Balar quest.
@@ -30,15 +30,15 @@ Steps (`Chain.STEPS`, new, in order): `wolfern`, `bernaoz`, `amatista`, `noaru`,
 
 | Step | Giver (unit) | Quests in order (plan #, id) | Pass (first quest) | Trophy the boss drops | On accepting | Status |
 |---|---|---|---|---|---|---|
-| Wolfern | Kerso `gg_unit_h02I_0246` (Great Forest) | 1 Wolves [Part 1], 2 [Part 2], 3 Wolves [Raid] (kill `n004`) | none | `I02L` The Wolfern Trophy, while Q3 not started | - | exists |
-| Bernaoz | Eydirsgul `gg_unit_h01Q_0026` | 4, 5, 6 Wild Forest [Raid] (kill `n00G`) | Q3 completed / `I02L` / stage >= wolfern | `I02K`, while Q6 not started | - | exists; stage check new |
-| Amatista | King Alred `gg_unit_h02A_0101` (Middlestone) | 7 Spider Queen [Raid] (kill `n00E`) | Q6 / `I02K` / stage >= bernaoz | `I02J`, while Q7 not started | - | exists; stage check new |
-| Noaru | King Alred -> Eydirsgul -> Stranger | 9 Battle Plans prt 1-3 [Raid] (kill `n008`) | Q7 / `I02J` / stage >= amatista | **new** The Noaru Trophy, while Q9 not started | - | exists; trophy and stage check new |
-| Cospar | King Alred | 12d `bc_orders` Sealed Orders [Part 1] (collect 3 Sealed Orders from `n00J`/`n00K`, 25 % while active), 12 `bc_cospar` The Bandit Lord [Raid] (kill `n000`) | Q9 / Noaru trophy / stage >= noaru | **new** The Cospar Trophy, while `bc_cospar` idle | `bc_orders`: Bandit Camps gate + button | new |
-| Askara | King Alred, then Dark Wizard `nwzd` (Frozen Valley town) | 15a `fv_road` The Frozen Road [Part 1] (visit Dark Wizard, at Alred), 15 `askara` Voice of the Valley [Raid] | `fv_road`: `bc_cospar` / Cospar trophy / stage >= cospar. `askara`: `fv_road` completed / stage >= cospar | **new** The Askara Trophy, while `askara` idle | `fv_road`: Frozen Valley gate + buttons | `askara` exists (change: pass); `fv_road` new |
-| Cronk | Dark Wizard | 16 `cronk` Pack Leader [Raid] | `askara` / Askara trophy / stage >= askara | **new** The Cronk Trophy, while `cronk` idle | - | exists; pass new |
-| Balar | Dark Wizard | 17 `balar` Heart of Winter [Raid] | `cronk` / Cronk trophy / stage >= cronk | **new** The Balar Trophy, while `balar` idle | - | exists; pass new |
-| Grif | Dark Wizard, then Warden Halvar `h5H0` (Gravewatch) | 20a `dw_road` [Part 1] (visit Halvar), 20b `dw_bones`, 20c `dw_choir`, 20 `dw_grif` [Raid]; Sister Maelin 20d `dw_sap` | `dw_road`: `balar` / Balar trophy / stage >= balar (owner task 1). Later parts: previous part completed | none until a chain follows Grif (Dunelands) | `dw_road`: Deadly Way gate + buttons | exists; `dw_road` pass and part order new |
+| Wolfern | Kerso `gg_unit_h02I_0246` (Great Forest) | 1 Wolves [Part 1], 2 [Part 2], 3 Wolves [Raid] (kill `n004`) | none | `I02L` The Wolfern Trophy, while Q3 not started | - | **done** |
+| Bernaoz | Eydirsgul `gg_unit_h01Q_0026` | 4, 5, 6 Wild Forest [Raid] (kill `n00G`) | Q3 completed / `I02L` / stage >= wolfern | `I02K`, while Q6 not started | - | **done** |
+| Amatista | King Alred `gg_unit_h02A_0101` (Middlestone) | 7 Spider Queen [Raid] (kill `n00E`) | Q6 / `I02K` / stage >= bernaoz | `I02J`, while Q7 not started | - | **done** |
+| Noaru | King Alred -> Eydirsgul -> Stranger | 9 Battle Plans prt 1-3 [Raid] (kill `n008`) | Q7 / `I02J` / stage >= amatista | **new** The Noaru Trophy, while Q9 not started | - | **done** |
+| Cospar | King Alred | 12d `bc_orders` Sealed Orders [Part 1] (collect 3 Sealed Orders from `n00J`/`n00K`, 25 % while active), 12 `bc_cospar` The Bandit Lord [Raid] (kill `n000`) | Q9 / Noaru trophy / stage >= noaru | **new** The Cospar Trophy, while `bc_cospar` idle | `bc_orders`: Bandit Camps gate + button | **done** |
+| Askara | King Alred, then Dark Wizard `nwzd` (Frozen Valley town) | 15a `fv_road` The Frozen Road [Part 1] (visit Dark Wizard, at Alred), 15 `askara` Voice of the Valley [Raid] | `fv_road`: `bc_cospar` / Cospar trophy / stage >= cospar. `askara`: `fv_road` completed / stage >= cospar | **new** The Askara Trophy, while `askara` idle | `fv_road`: Frozen Valley gate + buttons | **done** |
+| Cronk | Dark Wizard | 16 `cronk` Pack Leader [Raid] | `askara` / Askara trophy / stage >= askara | **new** The Cronk Trophy, while `cronk` idle | - | **done** |
+| Balar | Dark Wizard | 17 `balar` Heart of Winter [Raid] | `cronk` / Cronk trophy / stage >= cronk | **new** The Balar Trophy, while `balar` idle | - | **done** |
+| Grif | Dark Wizard, then Warden Halvar `h5H0` (Gravewatch) | 20a `dw_road` [Part 1] (visit Halvar), 20b `dw_bones`, 20c `dw_choir`, 20 `dw_grif` [Raid]; Sister Maelin 20d `dw_sap` | `dw_road`: `balar` / Balar trophy / stage >= balar (owner task 1). Later parts: previous part completed | none until a chain follows Grif (Dunelands) | `dw_road`: Deadly Way gate + buttons | **done** |
 
 Chain in one line: Wolfern (Kerso) -> Bernaoz (Eydirsgul) -> Amatista (Alred) -> Noaru (Alred) -> Cospar (Alred, opens
 Bandit Camps) -> Frozen Road (Alred, opens Frozen Valley) -> Askara -> Cronk -> Balar (Dark Wizard) -> Deadly Way road
@@ -75,20 +75,20 @@ playing users at accept time.
 
 | Plan / id | Giver | Mobs or items | Count | Window from-to | Gold / XP | Repeat | Zone gate | Status |
 |---|---|---|---|---|---|---|---|---|
-| 8 Spider Venom | Priestess of the Moon `gg_unit_h02D_0001` (Middlestone) | `n00D` Poisonous spider | 3 + N | 10-20 (today 10-30, needs Q7 started) | 450 / 1200 | repeatable | none | change: drop the Q7 condition, narrow window |
-| 10 Mysterious Energy | Ice Mage Rilai `gg_unit_h02C_0245` | `n006` Sowuh | 5 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | change |
-| 11 Mysterious Rage | Stonebeard Garr `gg_unit_h005_0030` | `n003` Wild Owl | 8 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | change |
-| 12a `bc_draenei` Hired Blades | Prince Noah `gg_unit_h02B_0480` | `ndrd` `ndrf` `ndrw` `ndrs` (any draenei) | 5 | 25-35 | 600 / 1500, Exile's Vestments 15 % | one-shot | Bandit Camps | new (draft 12a) |
-| 12b `bc_wanted` Wanted Road Bandits | Prince Noah | `n00J` Bandit | 6 + N | 25-35 | 700 / 2000, Highwayman's Gloves 15 % | one-shot | Bandit Camps | new (draft 12b) |
-| 13 `bc_road` Road Bounty | Prince Noah | `n00J` Bandit | 8 + N | 25-35 | 700 / 2000 | repeatable | Bandit Camps | new (draft 13) |
-| 12c `bc_goods` Recovered Goods | Erida `gg_unit_h029_0757` | collect 6 Stolen Goods from `n00K` Burgal, 35 % while active | 6 | 25-35 | 800 / 2500, Roadwarden Hauberk 15 % | one-shot | Bandit Camps | new (draft 12c) |
-| 14 `bc_burgal` Burgal Bounty | Erida | `n00K` Burgal | 6 + N | 27-35 | 750 / 2200 | repeatable | Bandit Camps | new (draft 14) |
-| 14a `bc_powder` Powder Run | Erida | collect 15 Black Powder from the inventory | 15 | 25-35 | 600 / 1800 | repeatable | Bandit Camps | new (draft 14a; Black Powder is a draft item) |
-| 18 `fv_ghosts` Restless Spirits | FV town NPC `npn5` (-17597, -8841) | `ngh2` Cold Ghost, `n019` Frost Wraith | 8 + N | 35-45 (today 25-45) | 900 / 4000 | repeatable | Frozen Valley | change: giver moves off the Dark Wizard |
-| 19 `fv_guardians` Fallen Watch | FV town NPC `Efur` (-18009, -8544) | `ndmu` Fallen Guardian, `n01A` Frostbound Guardian | 6 + N | 37-45 (today 25-45) | 1000 / 4500 | repeatable | Frozen Valley | change: giver moves |
-| 21 `dw_skeletons` Bones of the Way | Warden Halvar | `n5C1` Bonewalker | 8 + N | 45-55 | 1200 / 6000 | repeatable | Deadly Way | exists |
-| 22 `dw_carrion` Carrion Hunt | Sister Maelin `h5M0` | `n5C4`, `n5C6` | 8 + N | 45-55 | 1400 / 7000 | repeatable | Deadly Way | exists |
-| 22a `dw_dust` Grave Dust | Sister Maelin | collect 20 `I540` Grave Dust | 20 | 45-55 | 1000 / 5000 | repeatable | Deadly Way | exists |
+| 8 Spider Venom | Priestess of the Moon `gg_unit_h02D_0001` (Middlestone) | `n00D` Poisonous spider | 3 + N | 10-20 (today 10-30, needs Q7 started) | 450 / 1200 | repeatable | none | not done (still GUI; backlog) |
+| 10 Mysterious Energy | Ice Mage Rilai `gg_unit_h02C_0245` | `n006` Sowuh | 5 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | not done (still GUI; backlog) |
+| 11 Mysterious Rage | Stonebeard Garr `gg_unit_h005_0030` | `n003` Wild Owl | 8 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | not done (still GUI; backlog) |
+| 12a `bc_draenei` Hired Blades | Prince Noah `gg_unit_h02B_0480` | `ndrd` `ndrf` `ndrw` `ndrs` (any draenei) | 5 | 25-35 | 600 / 1500, Exile's Vestments 15 % | one-shot | Bandit Camps | **done** |
+| 12b `bc_wanted` Wanted Road Bandits | Prince Noah | `n00J` Bandit | 6 + N | 25-35 | 700 / 2000, Highwayman's Gloves 15 % | one-shot | Bandit Camps | **done** |
+| 13 `bc_road` Road Bounty | Prince Noah | `n00J` Bandit | 8 + N | 25-35 | 700 / 2000 | repeatable | Bandit Camps | **done** |
+| 12c `bc_goods` Recovered Goods | Erida `gg_unit_h029_0757` | collect 6 Stolen Goods from `n00K` Burgal, 35 % while active | 6 | 25-35 | 800 / 2500, Roadwarden Hauberk 15 % | one-shot | Bandit Camps | **done** |
+| 14 `bc_burgal` Burgal Bounty | Erida | `n00K` Burgal | 6 + N | 27-35 | 750 / 2200 | repeatable | Bandit Camps | **done** |
+| 14a `bc_powder` Powder Run | Erida | collect 15 Black Powder from the inventory | 15 | 25-35 | 600 / 1800 | repeatable | Bandit Camps | not built (no Black Powder item; backlog) |
+| 18 `fv_ghosts` Restless Spirits | FV town NPC `npn5` (-17597, -8841) | `ngh2` Cold Ghost, `n019` Frost Wraith | 8 + N | 35-45 (today 25-45) | 900 / 4000 | repeatable | Frozen Valley | **done** |
+| 19 `fv_guardians` Fallen Watch | FV town NPC `Efur` (-18009, -8544) | `ndmu` Fallen Guardian, `n01A` Frostbound Guardian | 6 + N | 37-45 (today 25-45) | 1000 / 4500 | repeatable | Frozen Valley | **done** |
+| 21 `dw_skeletons` Bones of the Way | Warden Halvar | `n5C1` Bonewalker | 8 + N | 45-55 | 1200 / 6000 | repeatable | Deadly Way | **done** |
+| 22 `dw_carrion` Carrion Hunt | Sister Maelin `h5M0` | `n5C4`, `n5C6` | 8 + N | 45-55 | 1400 / 7000 | repeatable | Deadly Way | **done** |
+| 22a `dw_dust` Grave Dust | Sister Maelin | collect 20 `I540` Grave Dust | 20 | 45-55 | 1000 / 5000 | repeatable | Deadly Way | **done** |
 
 Notes:
 - Roadwarden Hask, the single giver of the vault drafts, is dropped: the owner's newer request splits the bandit quests
@@ -176,20 +176,20 @@ The other placed gates are not part of this: `B004` Great Eastern Gate (Taro'zul
 
 | Piece | Where | Status |
 |---|---|---|
-| Steps, stage, gate table, `Chain.passed(player, step)`, `Chain.raise`, gate find/open, teleport rebuild | new `src/quests/chain.lua` (in `build_order.txt` before the quest files; `Chain.init` from `trigger_init.lua` before `QuestKit.init`) | new |
-| Row fields `pass = {quest = "<id>" or legacy = <n>, trophy = "<item>", step = "<step>"}`, `acceptAbove`, `zone = "<gate id>"` (mob rows wait for it), `onAccept(quest, hero)`; `nextQuest` skips rows whose pass or zone is not met; trophy consumed in `start` | `src/quests/quest_kit.lua` (`ROW_KEYS`, validation, `nextQuest`, `start`) | new |
-| Bandit rows (Alred `bc_orders`, `bc_cospar`, `fv_road`; Noah, Erida givers and rows) | new `src/quests/bandit_camps.lua` | new |
-| FV rows: `pass` on `askara` / `cronk` / `balar`, mob rows to the `npn5` / `Efur` givers, windows | `src/quests/frozen_valley.lua` | change |
-| `dw_road` pass (Balar), `pass.quest` order of 20b / 20c / 20 / 20d | `src/quests/deadly_way.lua` | change |
-| Legacy givers Q4, Q7, Q9: trophy search in pet bag, consume only if needed, stage as a pass | `q04_06_beorn.lua`, `q07_amatista.lua`, `q09_noaru.lua` conditions and accept blocks | change |
-| Q8, Q10, Q11 as QuestKit rows (no Q7 / Q9 condition, new windows) | `q08_poison.lua`, `q10_11_sovuhi.lua` replaced; `setup.lua` arrays and QMarks entries removed | change |
-| Trophy drops (`questKitIdle`, Noaru entry, Cospar row) | `src/systems/drops.lua` `BOSSES` | change / new |
-| Five trophy items, Sealed Orders, Stolen Goods (Black Powder) | `map/war3map.w3t` via `objedit`; appended to `SaveLoad.ITEM_TYPES` | new |
-| Save format 3 (stage), v2 stage from level | `src/systems/save_load/save_load.lua`, `tests/save_load_test.lua` | new |
-| Gates `LTg3`, `ITg2`, `DTg3` lookup | `src/generated/destructables.lua` (next to `B004`) | new |
-| Zone buttons added on open | `src/systems/teleport.lua` (`Trig_Teleport_InitActions` split into a rebuild per dialog) | change |
-| `OpenGates` (Taro key, `B004`) | `src/quests/events.lua` | exists, untouched |
-| Vault: quest notes, zone notes (givers, windows, chain) | `python3 tools/vault_export.py` after the code | change |
+| Steps, stage, gate table, `Chain.passed(player, step)`, `Chain.raise`, gate find/open, teleport rebuild | new `src/quests/chain.lua` (in `build_order.txt` before the quest files; `Chain.init` from `trigger_init.lua` before `QuestKit.init`) | **done** (no stage: owner answer 3) |
+| Row fields `pass = {quest = "<id>" or legacy = <n>, trophy = "<item>", step = "<step>"}`, `acceptAbove`, `zone = "<gate id>"` (mob rows wait for it), `onAccept(quest, hero)`; `nextQuest` skips rows whose pass or zone is not met; trophy consumed in `start` | `src/quests/quest_kit.lua` (`ROW_KEYS`, validation, `nextQuest`, `start`) | **done** |
+| Bandit rows (Alred `bc_orders`, `bc_cospar`, `fv_road`; Noah, Erida givers and rows) | new `src/quests/bandit_camps.lua` | **done** |
+| FV rows: `pass` on `askara` / `cronk` / `balar`, mob rows to the `npn5` / `Efur` givers, windows | `src/quests/frozen_valley.lua` | **done** |
+| `dw_road` pass (Balar), `pass.quest` order of 20b / 20c / 20 / 20d | `src/quests/deadly_way.lua` | **done** |
+| Legacy givers Q4, Q7, Q9: trophy search in pet bag, consume only if needed, stage as a pass | `q04_06_beorn.lua`, `q07_amatista.lua`, `q09_noaru.lua` conditions and accept blocks | **done** (no stage) |
+| Q8, Q10, Q11 as QuestKit rows (no Q7 / Q9 condition, new windows) | `q08_poison.lua`, `q10_11_sovuhi.lua` replaced; `setup.lua` arrays and QMarks entries removed | not done (backlog) |
+| Trophy drops (`questKitIdle`, Noaru entry, Cospar row) | `src/systems/drops.lua` `BOSSES` | **done** (`Chain.trophyDrops`, one block) |
+| Five trophy items, Sealed Orders, Stolen Goods (Black Powder) | `map/war3map.w3t` via `objedit`; appended to `SaveLoad.ITEM_TYPES` | **done** (`I580`-`I586`; Black Powder not built; trophies not in `ITEM_TYPES`) |
+| Save format 3 (stage), v2 stage from level | `src/systems/save_load/save_load.lua`, `tests/save_load_test.lua` | dropped (owner answer 3) |
+| Gates `LTg3`, `ITg2`, `DTg3` lookup | `src/generated/destructables.lua` (next to `B004`) | **done** (`Chain.GATES`, `chain.lua`) |
+| Zone buttons added on open | `src/systems/teleport.lua` (`Trig_Teleport_InitActions` split into a rebuild per dialog) | **done** |
+| `OpenGates` (Taro key, `B004`) | `src/quests/events.lua` | untouched |
+| Vault: quest notes, zone notes (givers, windows, chain) | `python3 tools/vault_export.py` after the code | not run (owner runs `vault_export.py`) |
 
 Tests: plain (`tests/quest_kit_test.lua`: pass by quest / trophy / stage, trophy consumed only when needed, `acceptAbove`,
 zone wait; `tests/save_load_test.lua`: v3 round trip, v2 stage from level); in game: `chain_trophy_opens_next`

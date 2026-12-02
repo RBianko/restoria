@@ -16,8 +16,10 @@ Text marked "(unverified)" is inferred, not read from code.
 | `src/quests/q08_poison.lua` | Quest 8 Poison (+Old) |
 | `src/quests/q09_noaru.lua` | Quest 9 Noaru prt 1 (+Old), prt 2, prt 3 |
 | `src/quests/q10_11_sovuhi.lua` | Quest 10 Sovuhi Energy (+Old), Quest 11 Sovuhi Rage (+Old) |
+| `src/quests/chain.lua` | `Chain`: the boss chain steps, trophies, zone gates, see "Quest chains, trophies and zone gates" |
 | `src/quests/quest_kit.lua` | `QuestKit`: data-driven quests (no GUI arrays, no TRIGSTR), see "QuestKit" below |
 | `src/quests/frozen_valley.lua` | Frozen Valley quests [15]-[19] as `QuestKit` rows |
+| `src/quests/bandit_camps.lua` | Bandit Camps quests [12]-[14] and The Frozen Road as `QuestKit` rows (King Alred, Prince Noah, Erida) |
 | `src/quests/deadly_way.lua` | The Deadly Way quests [20]-[22] as `QuestKit` rows (givers found by type) |
 | `src/quests/tier2_transition.lua` | `Tier2Quests`: personal tier-2 transition quests, see "Tier-2 transition quests" |
 | `src/quests/secrets.lua` | SecretAdd |
@@ -85,12 +87,13 @@ Quest 5 does not use it (`Type_Creeps` = 0); it counts spell casts in `Trig_Ques
 - `QuestYellow0.mdx` / `QuestYellow0_Portrait.mdx`: available ("!"), set in QMarks and when a chain unlocks the next giver.
 - `QuestYellow1_Portrait.mdx`: quest in progress (set on start).
 - `QuestYellow1.mdx`: ready to turn in (set by onKill / Q5 action / Q9 steps).
-- Initial marks (`setup.lua:35-48`): Q1 Kerso, Q4 Eydirsgul, Q7 King, Q8 Priestess, Q10 Rilai, Q11 Garr, plus unstored marks on
-  `gg_unit_h02B_0480` (Prince Noah) and `gg_unit_h029_0757` (Erida) which have no quest in script.
+- Initial marks (`setup.lua`): Q1 Kerso, Q4 Eydirsgul, Q7 King, Q8 Priestess, Q10 Rilai, Q11 Garr. Prince Noah and Erida
+  have `QuestKit` rows since 2026-12-02 and get their marks from `QuestKit` (the old permanent decorative marks are gone).
 
-### Trophies (`src/systems/drops.lua`, `when` entries of the boss rows)
-Boss deaths drop a trophy if the matching quest is not started: Wolfern n004 -> `I02L` (opens Q4), Bernaoz n00G -> `I02K` (opens Q7),
-Amatista n00E -> `I02J` (opens Q9). The giver trigger consumes the trophy on start. This lets players skip a chain.
+### Trophies
+See "Quest chains, trophies and zone gates" below: every chain boss drops its trophy while its boss quest and the quest
+the trophy opens are both idle; the legacy givers of Q4, Q7 and Q9 take it from the hero's slots or the pet's open bag
+(`Chain.carries`) and use it up only when the previous quest is not completed (`Chain.useTrophy`).
 
 ## Quest table
 
@@ -157,27 +160,87 @@ New quests are rows, not copied GUI triggers. The legacy quests 1-11 stay on the
 - Same rules as the GUI quests: progress is global (one state per quest for all players); any death of a listed type counts while `ACTIVE`, the "You killed X/Y" line goes to the killer's allies (no line without a killer); on turn-in every PLAYING player 1..7 whose hero is in the window gets gold + XP wherever it is, others get "Your level is outside this quest's range, no reward.".
 - One mark per giver, recomputed from its quests: ready (`QuestYellow1.mdx`) > available (`QuestYellow0.mdx`) > in progress (`QuestYellow1_Portrait.mdx`) > none.
 - F9 entry per accept (`CreateQuest`, the previous one of the same quest destroyed), title `name [tag]`, description "Reward: Experience, Gold", objective item, then "Come back for your reward" when done.
+- Chain fields (2026-12-02): `pass = {quest = "<row id>" | legacy = <GUI quest number>, trophy = "<item>"}`: the row is
+  offered only when that quest is completed in this game (legacy: `IsQuestCompleted`) or the approaching hero (or its pet's
+  open bag) carries the trophy; the trophy is taken on accept only when the quest is not completed. `Chain.pass(step)`
+  builds the pass of the step after a boss. `acceptAbove = true`: the row also starts for heroes above `level` (reward
+  still only inside `[minLevel, level]`). `zone = "<world zone id>"`: the row waits for `Chain.isOpen(zone)`; an approach
+  that finds only such rows prints `Chain.closedText` ("The road to <zone> is closed. <guide> knows the way."). `onAccept(q,
+  hero)` runs after every accept (the opening quests call `Chain.open`). Rows without a pass are offered as before.
+- Marks: "available" counts only rows that are idle, not blocked, in an open zone and whose pass quest is completed (a
+  trophy pass shows no "!"). `QuestKit.refreshAll()` recomputes every giver (zone opened, legacy Q9 turned in). Giver
+  fields: `hideMark = function` (King Alred hides his `QuestKit` mark while the legacy Q7 / Q9 marks are on him: Q9 not
+  completed or Q7 in progress), `rename = "<name>"` (`BlzSetUnitName`, or `BlzSetHeroProperName` for a hero, at init).
+- Inventory helpers: `QuestKit.carries(hero, typeId)`, `QuestKit.takeOne(hero, typeId)` (hero slots, then the pet's
+  open bag). `QuestKit.unknownPasses()` lists passes naming a missing row; `QuestKit.init` asserts it is empty and
+  probes the pass trophies with the other items.
 - API for tests: `QuestKit.get(id)` (the row with `state`, `kills`, `total`, `minLevel`, `collectRow`, `rewardItems`), `QuestKit.approach(giverId, hero)`, `QuestKit.onDeath(dying, killer)`, `QuestKit.giverUnit(id)`, `QuestKit.giverMark(id)`, `QuestKit.random` (replaceable), `QuestKit.rollItem`, `QuestKit.takePlan(slots, typeId, count)`, `QuestKit.unknownItems(probe)`. Plain-Lua test `tests/quest_kit_test.lua` (visit, collect, minLevel and items on fixture rows; production rows: The Deadly Way, below; unverified in game).
 
 ### Frozen Valley quests (`src/quests/frozen_valley.lua`)
-Giver: the preplaced stock `nwzd` (Dark Wizard) of Player 9 (index 8, the NPC owner) at (-18466.5, -8899.8), next to the town teleporter `gg_unit_h021_0324`; dialogue speaker "Dark Wizard". No map or object data change. Plan numbers [12]-[14] (Bandit Camps quests) do not exist in code, so rewards are scaled from the highest existing ones (Q9 1100 / 5500, Q10/Q11 650 / 2500). All rows: level 45 (window 25-45).
+Givers (Player 9, index 8, the NPC owner, all preplaced in Icy Hills): `frozen_valley` the stock `nwzd` Dark Wizard at (-18466.5, -8899.8), next to the town teleporter `gg_unit_h021_0324`, speaker "Dark Wizard"; `fv_spirits` the stock `npn5` at (-17597.1, -8841.0) renamed "Spirit Warden"; `fv_watch` the stock hero `Efur` at (-18009.2, -8544.3) renamed "Watch Keeper" (names are placeholders until the owner places named NPCs; the rows follow by type and spot).
 
-| Plan | id | Name [tag] | Objective | Count | Gold / XP |
-|---|---|---|---|---|---|
-| 15 | `askara` | Voice of the Valley [Raid] | kill `ndqp` Askara | 1 | 1300 / 6500 |
-| 16 | `cronk` | Pack Leader [Raid] | kill `nsw3` Cronk | 1 | 1500 / 7500 |
-| 17 | `balar` | Heart of Winter [Raid] | kill `nfov` Balar | 1 | 1800 / 9000 |
-| 18 | `fv_ghosts` | Restless Spirits [Repeatable] | kill `ngh2` Cold Ghost or `n019` Frost Wraith | 8 + N | 900 / 4000 |
-| 19 | `fv_guardians` | Fallen Watch [Repeatable] | kill `ndmu` Fallen Guardian or `n01A` Frostbound Guardian | 6 + N | 1000 / 4500 |
+| Plan | id | Giver | Name [tag] | Objective | Count | Window | Pass / zone | Gold / XP |
+|---|---|---|---|---|---|---|---|---|
+| 15 | `askara` | Dark Wizard | Voice of the Valley [Raid] | kill `ndqp` Askara | 1 | 25-45, above too | `fv_road` completed | 1300 / 6500 |
+| 16 | `cronk` | Dark Wizard | Pack Leader [Raid] | kill `nsw3` Cronk | 1 | 25-45, above too | `askara` or Askara trophy `I582` | 1500 / 7500 |
+| 17 | `balar` | Dark Wizard | Heart of Winter [Raid] | kill `nfov` Balar | 1 | 25-45, above too | `cronk` or Cronk trophy `I583` | 1800 / 9000 |
+| 18 | `fv_ghosts` | Spirit Warden | Restless Spirits [Repeatable] | kill `ngh2` Cold Ghost or `n019` Frost Wraith | 8 + N | 35-45 | zone `frozen_valley` | 900 / 4000 |
+| 19 | `fv_guardians` | Watch Keeper | Fallen Watch [Repeatable] | kill `ndmu` Fallen Guardian or `n01A` Frostbound Guardian | 6 + N | 37-45 | zone `frozen_valley` | 1000 / 4500 |
 
-The boss quests are one-shot and available from the start (no chain, no trophy). The "Alpha test completed" message moved from `balar` to `dw_grif` (owner, 2026-11-30). Tests: `frozen_valley_quest_askara` (accept, kill, ready mark, reward, not restartable), `frozen_valley_quest_ghosts` (both types count, reward, retake), `frozen_valley_quest_balar` (reward, no alpha message) in `autotest/tests/frozen_valley.lua`.
+The boss quests form the chain (section "Quest chains" below); the group reaches the Dark Wizard through The Frozen Road at King Alred. The "Alpha test completed" message moved from `balar` to `dw_grif` (owner, 2026-11-30). Tests: `frozen_valley_quest_askara` (accept, kill, ready mark, reward, not restartable), `frozen_valley_quest_ghosts` (both types count, reward, retake), `frozen_valley_quest_balar` (reward, no alpha message) in `autotest/tests/frozen_valley.lua`; they set the passes and open the zone they need and put them back.
+
+### Bandit Camps quests (`src/quests/bandit_camps.lua`, 2026-12-02)
+Givers in Middlestone (Player 9): `king_alred` `h02A` (-205.3, 5087.4), `prince_noah` `h02B` (-439.3, 4709.6), `erida` `h029` (86.3, 4601.3). Values from the vault drafts 12-14; Roadwarden Hask of the drafts is not used. N = playing users at accept time.
+
+| Plan | id | Giver | Name [tag] | Objective | Count | Window | Pass / zone | Gold / XP |
+|---|---|---|---|---|---|---|---|---|
+| 12d | `bc_orders` | King Alred | Sealed Orders [Part 1] | collect `I585` Sealed Orders, dropped by `n00J` / `n00K` at 25 % while active | 3 | 25-35, above too | Battle Plans (Q9) or Noaru trophy `I580`; accept opens Bandit Camps | 900 / 3000 |
+| 12 | `bc_cospar` | King Alred | The Bandit Lord [Raid] | kill `n000` Cospar | 1 | 25-35, above too | `bc_orders` | 1200 / 5500 |
+| 15a | `fv_road` | King Alred | The Frozen Road [Part 1] | visit the Dark Wizard | 1 | 33-45, above too | `bc_cospar` or Cospar trophy `I581`; accept opens Frozen Valley | 500 / 3000 |
+| 12a | `bc_draenei` | Prince Noah | Hired Blades [Part 1] | kill `ndrd` `ndrf` `ndrw` `ndrs` | 5 | 25-35 | zone `bandit_camps` | 600 / 1500 |
+| 12b | `bc_wanted` | Prince Noah | Wanted Road Bandits [Part 2] | kill `n00J` Bandit | 6 + N | 25-35 | zone | 700 / 2000 |
+| 13 | `bc_road` | Prince Noah | Road Bounty [Repeatable] | kill `n00J` Bandit | 8 + N | 25-35 | zone | 700 / 2000 |
+| 12c | `bc_goods` | Erida | Recovered Goods [Part 3] | collect `I586` Stolen Goods, dropped by `n00K` at 35 % while active | 6 | 25-35 | zone | 800 / 2500 |
+| 14 | `bc_burgal` | Erida | Burgal Bounty [Repeatable] | kill `n00K` Burgal | 6 + N | 27-35 | zone | 750 / 2200 |
+
+Not built (backlog): Powder Run (no Black Powder item yet) and the reward item rolls of the drafts (Roadwarden / Highwayman / Exile items do not exist yet). King Alred's legacy Q7 / Q9 in-range triggers fire on the same approach as his `QuestKit` trigger, so turning in Battle Plans may offer Sealed Orders at once; Q9's turn-in calls `QuestKit.refreshAll()` so his mark appears.
+
+## Quest chains, trophies and zone gates (`src/quests/chain.lua`, 2026-12-02)
+Design: `design/quest_chains.md` with the owner's answers (no saved chain stage). Quests stay global; the chain is the group's.
+
+Steps (`Chain.STEPS`): `quest` is the boss quest, `next` the first quest of the next step, the trophy is the pass to `next`.
+
+| Step | Boss (`Drops` / `Boss` id) | Boss quest | Trophy | Opens |
+|---|---|---|---|---|
+| wolfern | `vulfern` | Q3 | `I02L` | Q4 |
+| bernaoz | `bernaoz` | Q6 | `I02K` | Q7 |
+| amatista | `amatista` | Q7 | `I02J` | Q9 |
+| noaru | `noaru` | Q9 | `I580` The Noaru Trophy | `bc_orders` |
+| cospar | `cospar` | `bc_cospar` | `I581` The Cospar Trophy | `fv_road` |
+| askara | `askara` | `askara` | `I582` The Askara Trophy | `cronk` |
+| cronk | `cronk` | `cronk` | `I583` The Cronk Trophy | `balar` |
+| balar | `balar` | `balar` | `I584` The Balar Trophy | `dw_road` |
+
+- Pass: the previous boss quest completed in this game, or its trophy carried. Later parts of a step (`bc_cospar`, `askara`, `dw_bones` -> `dw_choir` -> `dw_sap` -> `dw_grif`) pass on the previous part only. Repeatable and one-shot mob quests have no pass, only their level window and their zone.
+- Trophy drop (`drops.lua`, one block that appends an entry to each step's boss row, creating the `cospar` row): 100 %, `when = Chain.trophyDrops(step)`: the boss quest and the `next` quest are both idle (legacy: part 0; a missing row counts as not idle). One trophy per kill on the ground; the trophies are quest items, not in `SaveLoad.ITEM_TYPES` (not saved). Items `I580`-`I584` are `objedit` copies of `I02L`; `I585` Sealed Orders and `I586` Stolen Goods copies of `I544` (ops `tools/objops/feat-quest-chains_w3t.json`).
+- Gates (`Chain.GATES`): placed destructables found by type within 64 of their spot at `Chain.init` (from `trigger_init.lua`, before `QuestKit.init`), made invulnerable and closed; a missing one is a `Lua error:` naming it and its zone opens on foot.
+
+  | Zone (world zone id) | Gate | Spot | Opened by accepting |
+  |---|---|---|---|
+  | `bandit_camps` | `LTg3` | (-9920, -5504), on the east-west corridor from the draenei camp into the main camps | `bc_orders` |
+  | `frozen_valley` | `ITg2` | (-12832, -7904), on the camps / valley border | `fv_road` |
+  | `the_deadly_way` | `DTg3` | (-6848, -2176), in `gg_rct_DeadlyWaySouth` | `dw_road` |
+
+  `Chain.open(zone)` opens the gate (`ModifyGateBJ`), shows "The gate to <zone> is open." to everyone, rebuilds the teleport dialogs and refreshes every giver mark; it never closes again in that game (`Chain.close` exists for tests). The pathing check of 2026-12-02 (`war3map.wpm` plus the placed trees and pathing blockers, gates blocked) found a walkable way round each gate: see `backlog.md`.
+- Teleport buttons (`teleport.lua`, `Trig_Teleport_InitActions` is the rebuild): "Bandit Camps (30th level)" in dialog 2 only while `bandit_camps` is open; "Town: Icy Hills" in dialogs 2 and 5 only while `frozen_valley` is open; "Town: Deadway Camp" in dialogs 2 and 4 only while `the_deadly_way` is open (and its rect exists). Closed buttons are `nil` in `udg_TeleportDbT*`.
+- Tests: `tests/quest_chains_test.lua` (gate lookup and missing gate, buttons per gate, pass by quest / legacy / trophy, trophy kept when not needed, pet bag, `acceptAbove`, zone wait and line, repeatable window, trophy drop condition, every production row's window, giver, pass and zone, the whole chain table); autotests `chain_gates_placed`, `chain_gate_opens_on_accept`, `chain_mob_quest_waits_for_zone`, `chain_trophy_drops_when_idle`, `chain_trophy_opens_next` (`autotest/tests/quest_chains.lua`, written 2026-12-02, not yet run in game).
 
 ### The Deadly Way quests (`src/quests/deadly_way.lua`, 2026-11-30)
 Givers by type, no coordinates: `dw_halvar` Warden Halvar `h5H0`, `dw_maelin` Sister Maelin `h5M0` (unit types and placement by the game lane; until they exist `QuestKit.init` reports them and their quests stay off). All rows `minLevel = 45`, `level = 55`; N = `udg_PlayersCount` at accept time. Creep types `n5C1`-`n5C7` and Grif `n5G0` come from the game lane. Items roll once on turn-in (`items`), bound to the turning-in player.
 
 | Plan | id | Giver | Name [tag] | Objective | Count | Gold / XP | Item roll |
 |---|---|---|---|---|---|---|---|
-| 20a | `dw_road` | `frozen_valley` (Dark Wizard) | The Deadly Way [Part 1] | visit `dw_halvar` | 1 | 600 / 4000 | none |
+| 20a | `dw_road` | `frozen_valley` (Dark Wizard) | The Deadly Way [Part 1] | visit `dw_halvar`; pass: `balar` or Balar trophy `I584`; accept opens The Deadly Way | 1 | 600 / 4000 | none |
 | 20b | `dw_bones` | `dw_halvar` | Restless Bones [Part 2] | kill `n5C2` Bone Pile | 6 + N | 1200 / 7000 | I502 Bonecarver 15 % |
 | 20c | `dw_choir` | `dw_halvar` | Silence the Choir [Part 3] | kill `n5C5` Necrotic Acolyte | 5 + N | 1300 / 7500 | I504 Rotwood Staff 15 % |
 | 20 | `dw_grif` | `dw_halvar` | The Fallen Tree [Raid] | kill `n5G0` Grif | 1 | 3000 / 28000 | I512 / I514 / I518 10 % each; an Ultimate Tome `I2U1` to every paid hero |
@@ -186,7 +249,7 @@ Givers by type, no coordinates: `dw_halvar` Warden Halvar `h5H0`, `dw_maelin` Si
 | 22 | `dw_carrion` | `dw_maelin` | Carrion Hunt [Repeatable] | kill `n5C4` Plague Ghoul or `n5C6` Wailing Banshee | 8 + N | 1400 / 7000 | none |
 | 22a | `dw_dust` | `dw_maelin` | Grave Dust [Repeatable] | collect 20 I540 Grave Dust (from the inventory) | 20 | 1000 / 5000 | none |
 
-`dw_road` sits after the three Frozen Valley boss rows of the Dark Wizard; a hero above 45 is outside their window, so it is offered at once. Turning in `dw_grif` ends the alpha: its `onComplete` shows the "Alpha test completed" message to everyone for 120 s. Tests: `tests/deadly_way_items_test.lua` (rows, windows, text length, reward and collect items exist), autotests `dw_quest_road_visit`, `dw_quest_bones_reward_item`, `dw_quest_sap_collect`, `dw_quest_dust_repeatable`, `dw_quest_grif_ends_alpha` in `autotest/tests/deadly_way_items.lua` (written, not yet run in game).
+Chain (2026-12-02): `dw_road` needs Heart of Winter completed or the Balar trophy; `dw_bones`, `dw_choir`, `dw_sap`, `dw_grif` each need the previous part completed; every chain row accepts heroes above 55 (`acceptAbove`). The repeatables `dw_skeletons`, `dw_carrion`, `dw_dust` wait for the zone `the_deadly_way`. Turning in `dw_grif` ends the alpha: its `onComplete` shows the "Alpha test completed" message to everyone for 120 s. Tests: `tests/deadly_way_items_test.lua` (rows, windows, text length, reward and collect items exist), autotests `dw_quest_road_visit`, `dw_quest_bones_reward_item`, `dw_quest_sap_collect`, `dw_quest_dust_repeatable`, `dw_quest_grif_ends_alpha` in `autotest/tests/deadly_way_items.lua` (written, not yet run in game).
 ### Personal objectives (`QuestKit`, pure)
 For per-player quests (no giver, no shared state): `QuestKit.compileObjectives(list, name)` validates
 `{kill = {types} | collect = "<item>", count, label}` rows (unknown field, not exactly one kind, count not a positive
@@ -282,7 +345,7 @@ Autotests (`autotest/tests/deadly_way.lua`, real types, pass in game 2026-11-30;
 Design: `design/location_45.md`. The island is walkable paint only (no cliffs or doodads yet); everything below was placed by an agent so the zone is playable before the owner terraforms, and every spot may move (move the `.doo` unit and its line in `generated/units.lua`, or the rect in wc3-forge and `generated/regions.lua`).
 - Units (in `war3mapUnits.doo` and `generated/units.lua`): 58 creeps (Neutral Aggressive, 25 packs: Boneyard west, Carrion Fields north-east, Weeping Hollow east, Rotroot Barrens south), Grif `n5G0` on `gg_rct_GrifHome`; Player 9 (index 8): Warden Halvar `h5H0` (-12750, -23300), Sister Maelin `h5M0` (-13050, -23300), teleport assistant `gg_unit_h021_0884` (-12740, -22990); Neutral Passive: Gravewatch Quartermaster `n5Q0` (-13248, -23616, sells `I017`, `I018`; the items agent appends the zone shop items and recipes), Gravewatch Spellbooks Vendor `n5B0` (-12544, -23616, sells `I2B1`, `I2B2`). Halvar, Maelin and the assistant carry `Avul`; the two shops are invulnerable as `ngme` copies.
 - Rects: `gg_rct_DeadlyWay` (-16704, -29888)..(-8320, -22528) (whole island; its north-west corner also covers an empty tail of the Balar plateau), `gg_rct_GravewatchRespawn` (town centre), `gg_rct_TP_deadlyWay` (teleport arrival), `gg_rct_DeadlyWayTeleport` (dialog trigger next to the assistant), `gg_rct_GrifHome` (128 x 128 around Grif, (-15264, 2848)..(-15136, 2976): on 2026-11-30 the owner moved Grif off the island to (-15195, 2916), where the decorative fallen tree scene stood; the scene's 20 units are deleted).
-- Travel (`systems/teleport.lua`): the zone's town is Deadway Camp (the vault's Gravewatch). Button "Town: Deadway Camp" (`DEADLY_WAY_BUTTON`) in dialog 2 (Middlestone, `udg_TeleportDbT2[4]`) and dialog 4 (Icy Hills, `udg_TeleportDbT4[2]`), both to `gg_rct_TP_deadlyWay`, added only when that rect exists. Dialog 5 `udg_TeleportDT[5]` "Deadway Camp" on `gg_rct_DeadlyWayTeleport` (`InitTrig_Teleport_DeadlyWay`; enter trigger skipped without the rect): "Town: Middlestone" → `gg_rct_TeleportT1T2`, "Town: Icy Hills" → `gg_rct_TP_iceHills`, Cancel.
+- Travel (`systems/teleport.lua`): the zone's town is Deadway Camp (the vault's Gravewatch). Button "Town: Deadway Camp" (`DEADLY_WAY_BUTTON`) in dialog 2 (Middlestone, `udg_TeleportDbT2[4]`) and dialog 4 (Icy Hills, `udg_TeleportDbT4[2]`), both to `gg_rct_TP_deadlyWay`, added only when that rect exists and the zone's gate is open (2026-12-02). Dialog 5 `udg_TeleportDT[5]` "Deadway Camp" on `gg_rct_DeadlyWayTeleport` (`InitTrig_Teleport_DeadlyWay`; enter trigger skipped without the rect): "Town: Middlestone" → `gg_rct_TeleportT1T2`, "Town: Icy Hills" → `gg_rct_TP_iceHills`, Cancel.
 - Respawn (`heroes/respawn.lua`): `Respawn.spawnRect(x, y)` picks the revive rect by the death spot: inside `gg_rct_DeadlyWay` → `gg_rct_GravewatchRespawn`, else `gg_rct_HeroSpawn1stVillage`; a missing rect falls back to the village.
 - Autotests (`autotest/tests/deadly_way_world.lua`, pass in game): `dw_placed_counts` (counts, owners, respawn slots, invulnerable NPCs, Grif on its home rect), `dw_teleport_round_trip` (both zone buttons, the dialog 5 enter trigger, both return buttons; clicks run the move actions with patched `GetTriggerPlayer`/`GetClickedButton`), `dw_respawn_gravewatch` (the main hero killed in the zone revives at Gravewatch). Not tested in game: buying from the vendors (`IssueNeutralImmediateOrderById` is rejected even for the old `n01B`, see `libs.md`).
 
@@ -392,8 +455,8 @@ New quests: add a `QuestKit.define` row (and a `QuestKit.giver` if the NPC has n
    per player, `QuestPlayerForce(p)`, and `QuestMessageAllies` / `DisplayTextToAllies` create and destroy the allies force; `quests/setup.lua`).
 10. ~~Periodic location/group/rect leaks~~: Party (fixed earlier); NecromsSpell, PetsStayNear, AzusBuff, reward `CreateItemLoc`, Eidirsgul
     effect and item (block 10: coordinates only).
-11. ~~`q04_06_beorn.lua`: 3 blood effects per beorn death never destroyed~~ (block 10). `setup.lua:47-48`: marks on Prince Noah / Erida never stored,
-    cannot be removed (permanent by design, not a leak).
+11. ~~`q04_06_beorn.lua`: 3 blood effects per beorn death never destroyed~~ (block 10). ~~`setup.lua:47-48`: marks on Prince Noah / Erida never
+    stored~~ (removed 2026-12-02, `QuestKit` marks them).
 
 ### Dead or duplicated code
 12. ~~(deleted)~~ The 8 `*_Old` triggers (~450 lines, table above) are disabled and never enabled. They also contain bugs that would surface if re-enabled:

@@ -93,6 +93,7 @@ heroes/spells/herald.lua
 heroes/spells/sniper.lua
 heroes/spells/damned.lua
 
+quests/chain.lua
 quests/setup.lua
 quests/q01_03_wolf.lua
 quests/q04_06_beorn.lua
@@ -102,6 +103,7 @@ quests/q09_noaru.lua
 quests/q10_11_sovuhi.lua
 quests/quest_kit.lua
 quests/frozen_valley.lua
+quests/bandit_camps.lua
 quests/deadly_way.lua
 quests/tier2_transition.lua
 quests/events.lua

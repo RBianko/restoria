@@ -58,14 +58,21 @@ function Trig_Teleport_InitActions()
 	udg_TeleportDbT1[5] = GetLastCreatedButtonBJ()
 	DialogAddButtonBJ(udg_TeleportDT[1], "Cancel")
 	udg_TeleportDbT1[9] = GetLastCreatedButtonBJ()
+	-- A zone's buttons appear once its gate is open; the dialogs are rebuilt then.
+	local bandits, valley = Chain.isOpen("bandit_camps"), Chain.isOpen("frozen_valley")
+	local deadlyWay = Chain.isOpen("the_deadly_way") and gg_rct_TP_deadlyWay ~= nil
+	udg_TeleportDbT2[1], udg_TeleportDbT2[3], udg_TeleportDbT2[4] = nil, nil, nil
+	udg_TeleportDbT4[2], udg_TeleportDbT5[2] = nil, nil
 	-- Middlestone
-	DialogAddButtonBJ(udg_TeleportDT[2], "Bandit Camps (30th level)")
-	udg_TeleportDbT2[1] = GetLastCreatedButtonBJ()
+	if bandits then
+		udg_TeleportDbT2[1] = DialogAddButton(udg_TeleportDT[2], "Bandit Camps (30th level)", 0)
+	end
 	DialogAddButtonBJ(udg_TeleportDT[2], greatForest)
 	udg_TeleportDbT2[2] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[2], ICY_HILLS_BUTTON)
-	udg_TeleportDbT2[3] = GetLastCreatedButtonBJ()
-	if gg_rct_TP_deadlyWay ~= nil then
+	if valley then
+		udg_TeleportDbT2[3] = DialogAddButton(udg_TeleportDT[2], ICY_HILLS_BUTTON, 0)
+	end
+	if deadlyWay then
 		udg_TeleportDbT2[4] = DialogAddButton(udg_TeleportDT[2], DEADLY_WAY_BUTTON, 0)
 	end
 	DialogAddButtonBJ(udg_TeleportDT[2], "Cancel")
@@ -80,7 +87,7 @@ function Trig_Teleport_InitActions()
 	-- Icy Hills
 	DialogAddButtonBJ(udg_TeleportDT[4], middlestone)
 	udg_TeleportDbT4[1] = GetLastCreatedButtonBJ()
-	if gg_rct_TP_deadlyWay ~= nil then
+	if deadlyWay then
 		udg_TeleportDbT4[2] = DialogAddButton(udg_TeleportDT[4], DEADLY_WAY_BUTTON, 0)
 	end
 	DialogAddButtonBJ(udg_TeleportDT[4], "Cancel")
@@ -89,7 +96,9 @@ function Trig_Teleport_InitActions()
 	DialogClear(udg_TeleportDT[5])
 	DialogSetMessage(udg_TeleportDT[5], "Deadway Camp")
 	udg_TeleportDbT5[1] = DialogAddButton(udg_TeleportDT[5], middlestone, 0)
-	udg_TeleportDbT5[2] = DialogAddButton(udg_TeleportDT[5], ICY_HILLS_BUTTON, 0)
+	if valley then
+		udg_TeleportDbT5[2] = DialogAddButton(udg_TeleportDT[5], ICY_HILLS_BUTTON, 0)
+	end
 	udg_TeleportDbT5[9] = DialogAddButton(udg_TeleportDT[5], "Cancel", 0)
 end
 

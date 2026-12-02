@@ -18154,6 +18154,174 @@ do
 		end)
 	end
 end
+Chain = {}
+
+do
+	Chain.GATES = {
+		{zone = "bandit_camps", type = "LTg3", x = -9920.0, y = -5504.0, guide = "King Alred"},
+		{zone = "frozen_valley", type = "ITg2", x = -12832.0, y = -7904.0, guide = "King Alred"},
+		{zone = "the_deadly_way", type = "DTg3", x = -6848.0, y = -2176.0, guide = "the Dark Wizard"},
+	}
+
+	-- quest = the boss quest of the step, next = the first quest its trophy opens.
+	Chain.STEPS = {
+		{id = "wolfern", boss = "vulfern", trophy = "I02L", quest = {legacy = 3}, next = {legacy = 4}},
+		{id = "bernaoz", boss = "bernaoz", trophy = "I02K", quest = {legacy = 6}, next = {legacy = 7}},
+		{id = "amatista", boss = "amatista", trophy = "I02J", quest = {legacy = 7}, next = {legacy = 9}},
+		{id = "noaru", boss = "noaru", trophy = "I580", quest = {legacy = 9}, next = {quest = "bc_orders"}},
+		{id = "cospar", boss = "cospar", trophy = "I581", quest = {quest = "bc_cospar"}, next = {quest = "fv_road"}},
+		{id = "askara", boss = "askara", trophy = "I582", quest = {quest = "askara"}, next = {quest = "cronk"}},
+		{id = "cronk", boss = "cronk", trophy = "I583", quest = {quest = "cronk"}, next = {quest = "balar"}},
+		{id = "balar", boss = "balar", trophy = "I584", quest = {quest = "balar"}, next = {quest = "dw_road"}},
+	}
+
+	local stepById = {}
+	for i = 1, #Chain.STEPS do
+		stepById[Chain.STEPS[i].id] = Chain.STEPS[i]
+	end
+	local gateByZone = {}
+	for i = 1, #Chain.GATES do
+		gateByZone[Chain.GATES[i].zone] = Chain.GATES[i]
+	end
+
+	local opened = {}
+	local gates = {}
+
+	function Chain.step(id)
+		return stepById[id]
+	end
+
+	-- The pass of the step after `id`: that step's boss quest completed, or its trophy.
+	function Chain.pass(id)
+		local s = assert(stepById[id], "Chain.pass: unknown step " .. tostring(id))
+		return {quest = s.quest.quest, legacy = s.quest.legacy, trophy = s.trophy}
+	end
+
+	function Chain.legacyIdle(n)
+		return udg_Quest_Part[udg_Quest_Index[n]] == 0
+	end
+
+	function Chain.legacyDone(n)
+		local q = udg_Quest[udg_Quest_Index[n]]
+		return q ~= nil and IsQuestCompleted(q)
+	end
+
+	function Chain.idle(ref)
+		if ref.legacy then
+			return Chain.legacyIdle(ref.legacy)
+		end
+		local q = QuestKit.get(ref.quest)
+		return q ~= nil and q.state == QuestKit.IDLE
+	end
+
+	function Chain.done(ref)
+		if ref.legacy then
+			return Chain.legacyDone(ref.legacy)
+		end
+		local q = QuestKit.get(ref.quest)
+		return q ~= nil and q.state == QuestKit.COMPLETED
+	end
+
+	-- A trophy that opens nothing does not drop.
+	function Chain.trophyDrops(id)
+		local s = stepById[id]
+		return Chain.idle(s.quest) and Chain.idle(s.next)
+	end
+
+	-- Legacy givers: the trophy is a pass when carried by the hero or its pet; it is used up only when needed.
+	function Chain.carries(hero, code)
+		return QuestKit.carries(hero, FourCC(code))
+	end
+
+	function Chain.useTrophy(hero, code, alreadyPassed)
+		if not alreadyPassed then
+			QuestKit.takeOne(hero, FourCC(code))
+		end
+	end
+
+	function Chain.isOpen(zone)
+		return opened[zone] == true
+	end
+
+	function Chain.gate(zone)
+		return gates[zone]
+	end
+
+	function Chain.zoneName(zone)
+		local z = WorldZones.get(zone)
+		return z and z.name or zone
+	end
+
+	function Chain.closedText(zone)
+		local g = gateByZone[zone]
+		return "|cFF77BBFFThe road to " .. Chain.zoneName(zone) .. " is closed. " .. (g and g.guide or "Someone") .. " knows the way.|r"
+	end
+
+	local function changed()
+		if Trig_Teleport_InitActions ~= nil then
+			Trig_Teleport_InitActions()
+		end
+		QuestKit.refreshAll()
+	end
+
+	function Chain.open(zone)
+		if opened[zone] then
+			return false
+		end
+		opened[zone] = true
+		local d = gates[zone]
+		if d ~= nil then
+			SetDestructableInvulnerable(d, false)
+			ModifyGateBJ(bj_GATEOPERATION_OPEN, d)
+		end
+		DisplayTimedTextToForce(GetPlayersAll(), 15.00, "|cffffcc00The gate to " .. Chain.zoneName(zone) .. " is open.|r")
+		changed()
+		return true
+	end
+
+	local function shut(d)
+		ModifyGateBJ(bj_GATEOPERATION_CLOSE, d)
+		SetDestructableInvulnerable(d, true)
+	end
+
+	function Chain.close(zone)
+		opened[zone] = nil
+		if gates[zone] ~= nil then
+			shut(gates[zone])
+		end
+		changed()
+	end
+
+	local function find(def)
+		local found = nil
+		local r = Rect(def.x - 64.0, def.y - 64.0, def.x + 64.0, def.y + 64.0)
+		EnumDestructablesInRect(r, nil, function()
+			local d = GetEnumDestructable()
+			if GetDestructableTypeId(d) == FourCC(def.type) then
+				found = d
+			end
+		end)
+		RemoveRect(r)
+		return found
+	end
+
+	function Chain.init()
+		local missing = {}
+		for i = 1, #Chain.GATES do
+			local def = Chain.GATES[i]
+			local d = find(def)
+			gates[def.zone] = d
+			if d == nil then
+				missing[#missing + 1] = def.type .. " (" .. def.zone .. ") at (" .. def.x .. ", " .. def.y .. ")"
+			elseif not opened[def.zone] then
+				shut(d)
+			end
+		end
+		if #missing > 0 then
+			error("Chain: gates not placed, those zones stay open on foot: " .. table.concat(missing, ", "))
+		end
+	end
+end
 do
 	local playerForces = {}
 
@@ -18232,8 +18400,6 @@ function Trig_Setup_Quests_QMarksActions()
 	udg_Q_Mark[udg_Quest_Index[10]] = bj_lastCreatedEffect
 	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h005_0030, "war3mapImported\\QuestYellow0_Portrait.mdx")
 	udg_Q_Mark[udg_Quest_Index[11]] = bj_lastCreatedEffect
-	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h02B_0480, "war3mapImported\\QuestYellow0_Portrait.mdx")
-	AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h029_0757, "war3mapImported\\QuestYellow0_Portrait.mdx")
 end
 
 function InitTrig_Setup_Quests_QMarks()
@@ -18758,7 +18924,7 @@ end
 --
 -- By: Felipe Gormadoc
 function Trig_Quest_4_beornConditions()
-	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[3]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02L")) == true)) or (udg_Quest_Part[udg_Quest_Index[4]] >= 1))
+	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[3]]) == true) or Chain.carries(GetTriggerUnit(), "I02L")) or (udg_Quest_Part[udg_Quest_Index[4]] >= 1))
 end
 
 function Trig_Quest_4_beornActions()
@@ -18772,8 +18938,7 @@ function Trig_Quest_4_beornActions()
 			DestroyEffect(udg_Q_Mark[udg_Quest_Number])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
-			UnitRemoveItemSwapped(GetItemOfTypeFromUnitBJ(GetTriggerUnit(), FourCC("I02L")), GetTriggerUnit())
-			RemoveItem(GetLastRemovedItem())
+			Chain.useTrophy(GetTriggerUnit(), "I02L", Chain.legacyDone(3))
 			-- STATIC
 			CreateQuestBJ(bj_QUESTTYPE_OPT_DISCOVERED, udg_Quest_Name[udg_Quest_Number] .. (" [" .. (udg_Quest_Dif[udg_Quest_Number] .. "]")), udg_Quest_Description[udg_Quest_Number], udg_Quest_Icon[udg_Quest_Number])
 			udg_Quest[udg_Quest_Number] = GetLastCreatedQuestBJ()
@@ -19088,7 +19253,7 @@ end
 --
 -- By: Felipe Gormadoc
 function Trig_Quest_7_AmatistaConditions()
-	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[6]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02K")) == true)) or (udg_Quest_Part[udg_Quest_Index[7]] >= 1))
+	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[6]]) == true) or Chain.carries(GetTriggerUnit(), "I02K")) or (udg_Quest_Part[udg_Quest_Index[7]] >= 1))
 end
 
 function Trig_Quest_7_AmatistaActions()
@@ -19099,8 +19264,7 @@ function Trig_Quest_7_AmatistaActions()
 			udg_Quest_Part[udg_Quest_Number] = 1
 			-- DYNAMIC
 			QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_DISCOVERED, "|cffffcc00King Alred|r: Heroes, a shadow lies over my realm. |cFF4D4464Amatista|r, the |cff999999Black Queen|r, has made her lair deep in the Poisonous Lands. Her brood poisons the land and hunts my people. Enter her lair and kill her.")
-			UnitRemoveItemSwapped(GetItemOfTypeFromUnitBJ(GetTriggerUnit(), FourCC("I02K")), GetTriggerUnit())
-			RemoveItem(GetLastRemovedItem())
+			Chain.useTrophy(GetTriggerUnit(), "I02K", Chain.legacyDone(6))
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[8]])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Index[8]], "war3mapImported\\QuestYellow0.mdx")
 			udg_Q_Mark[udg_Quest_Index[8]] = bj_lastCreatedEffect
@@ -19271,7 +19435,7 @@ function InitTrig_Quest_8_Poison()
 end
 -- Trigger: Quest 9 Noaru prt 1
 function Trig_Quest_9_Noaru_prt_1Conditions()
-	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[7]]) == true) or (UnitHasItemOfTypeBJ(GetTriggerUnit(), FourCC("I02J")) == true)) or (udg_Quest_Part[udg_Quest_Index[9]] >= 1))
+	return ((IsUnitType(GetEnteringUnit(), UNIT_TYPE_HERO) == true) and (GetUnitTypeId(GetTriggerUnit()) ~= FourCC("U002"))) and (((IsQuestCompleted(udg_Quest[udg_Quest_Index[7]]) == true) or Chain.carries(GetTriggerUnit(), "I02J")) or (udg_Quest_Part[udg_Quest_Index[9]] >= 1))
 end
 
 function Trig_Quest_9_Noaru_prt_1Actions()
@@ -19286,8 +19450,7 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[7]])
 			AddSpecialEffectTargetUnitBJ("overhead", udg_Quest_Giver_Unit[udg_Quest_Number], "war3mapImported\\QuestYellow1_Portrait.mdx")
 			udg_Q_Mark[udg_Quest_Number] = bj_lastCreatedEffect
-			UnitRemoveItemSwapped(GetItemOfTypeFromUnitBJ(GetTriggerUnit(), FourCC("I02J")), GetTriggerUnit())
-			RemoveItem(GetLastRemovedItem())
+			Chain.useTrophy(GetTriggerUnit(), "I02J", Chain.legacyDone(7))
 			AddSpecialEffectTargetUnitBJ("overhead", gg_unit_h01Q_0026, "war3mapImported\\QuestYellow1.mdx")
 			udg_Q_Mark[udg_Quest_Index[91]] = bj_lastCreatedEffect
 			DestroyEffect(udg_Q_Mark[udg_Quest_Index[10]])
@@ -19318,6 +19481,7 @@ function Trig_Quest_9_Noaru_prt_1Actions()
 		QuestItemSetCompleted(udg_Quest_Req[udg_Quest_Number], true)
 		QuestMessageAllies(GetOwningPlayer(GetTriggerUnit()), bj_QUESTMESSAGE_UPDATED, udg_End_Quest_Message)
 		DestroyEffect(udg_Q_Mark[udg_Quest_Number])
+		QuestKit.refreshAll()
 		-- REWARD EXP
 		bj_forLoopAIndex = 1
 		bj_forLoopAIndexEnd = 7
@@ -19620,8 +19784,9 @@ do
 		id = true, plan = true, giver = true, name = true, tag = true, objective = true, icon = true, creep = true,
 		kill = true, count = true, visit = true, collect = true, perPlayer = true, repeatable = true,
 		level = true, minLevel = true, gold = true, exp = true, items = true, startText = true, endText = true, onComplete = true,
-		heroItem = true,
+		heroItem = true, pass = true, acceptAbove = true, zone = true, onAccept = true,
 	}
+	local PASS_KEYS = {quest = true, legacy = true, trophy = true}
 	local COLLECT_KEYS = {item = true, count = true, from = true, chance = true}
 
 	local givers = {}
@@ -19724,6 +19889,20 @@ do
 			assert(isCode(def.heroItem), name .. ": heroItem " .. tostring(def.heroItem) .. " is not an item rawcode")
 			def.heroItemId = FourCC(def.heroItem)
 		end
+		if def.pass ~= nil then
+			assert(type(def.pass) == "table", name .. ": pass must be a table")
+			for key in pairs(def.pass) do
+				assert(PASS_KEYS[key], name .. ": unknown pass field " .. tostring(key))
+			end
+			assert((def.pass.quest ~= nil) ~= (def.pass.legacy ~= nil), name .. ": pass needs exactly one of quest, legacy")
+			assert(def.pass.quest == nil or type(def.pass.quest) == "string", name .. ": pass quest must be a quest id")
+			assert(def.pass.legacy == nil or math.type(def.pass.legacy) == "integer", name .. ": pass legacy must be a quest number")
+			assert(def.pass.trophy == nil or isCode(def.pass.trophy), name .. ": pass trophy " .. tostring(def.pass.trophy) .. " is not an item rawcode")
+			def.trophyId = def.pass.trophy and FourCC(def.pass.trophy)
+		end
+		assert(def.zone == nil or type(def.zone) == "string", name .. ": zone must be a zone id")
+		assert(def.acceptAbove == nil or def.acceptAbove == true, name .. ": acceptAbove must be true or absent")
+		assert(def.onAccept == nil or type(def.onAccept) == "function", name .. ": onAccept must be a function")
 		def.giverDef = giver
 		def.state = QuestKit.IDLE
 		def.kills = 0
@@ -19865,6 +20044,70 @@ do
 		return "(Level |cffffcc00" .. q.minLevel .. "-" .. q.level .. "|r) " .. title(q)
 	end
 
+	local function addSlots(slots, unit)
+		if unit == nil then
+			return
+		end
+		for slot = 0, bj_MAX_INVENTORY - 1 do
+			local item = UnitItemInSlot(unit, slot)
+			if item ~= nil then
+				slots[#slots + 1] = {typeId = GetItemTypeId(item), charges = GetItemCharges(item), item = item}
+			end
+		end
+	end
+
+	-- The hero's slots, then its pet's open bag (as Craft counts them).
+	local function slotsOf(hero)
+		local slots = {}
+		addSlots(slots, hero)
+		addSlots(slots, udg_Pet[GetConvertedPlayerId(GetOwningPlayer(hero))])
+		return slots
+	end
+
+	function QuestKit.carries(hero, typeId)
+		local slots = slotsOf(hero)
+		for i = 1, #slots do
+			if slots[i].typeId == typeId then
+				return true
+			end
+		end
+		return false
+	end
+
+	function QuestKit.takeOne(hero, typeId)
+		local plan = QuestKit.takePlan(slotsOf(hero), typeId, 1)
+		if plan == nil then
+			return false
+		end
+		local step = plan[1]
+		if step.remove then
+			RemoveItem(step.slot.item)
+		else
+			SetItemCharges(step.slot.item, GetItemCharges(step.slot.item) - 1)
+		end
+		return true
+	end
+
+	local function passedBefore(q)
+		local p = q.pass
+		if p == nil then
+			return true
+		end
+		if p.legacy ~= nil then
+			return Chain.legacyDone(p.legacy)
+		end
+		local before = questById[p.quest]
+		return before ~= nil and before.state == QuestKit.COMPLETED
+	end
+
+	local function zoneOpen(q)
+		return q.zone == nil or Chain.isOpen(q.zone)
+	end
+
+	local function offered(q)
+		return q.state == QuestKit.IDLE and not q.blocked and zoneOpen(q) and passedBefore(q)
+	end
+
 	local function refreshMark(giver)
 		if giver.mark then
 			DestroyEffect(giver.mark)
@@ -19874,13 +20117,16 @@ do
 		for i = 1, #giver.quests do
 			local state = giver.quests[i].state
 			ready = ready or state == QuestKit.DONE
-			available = available or (state == QuestKit.IDLE and not giver.quests[i].blocked)
+			available = available or offered(giver.quests[i])
 			active = active or state == QuestKit.ACTIVE
 		end
 		for i = 1, #giver.visits do
 			ready = ready or giver.visits[i].state == QuestKit.ACTIVE
 		end
 		local model = (ready and MARK_READY) or (available and MARK_AVAILABLE) or (active and MARK_ACTIVE) or nil
+		if giver.hideMark ~= nil and giver.hideMark() then
+			model = nil
+		end
 		if model and giver.unit then
 			giver.mark = AddSpecialEffectTarget(model, giver.unit, "overhead")
 		end
@@ -19893,6 +20139,9 @@ do
 	end
 
 	local function start(q, hero)
+		if q.trophyId ~= nil and not passedBefore(q) then
+			QuestKit.takeOne(hero, q.trophyId)
+		end
 		q.state = QuestKit.ACTIVE
 		q.kills = 0
 		q.total = goal(q)
@@ -19910,6 +20159,9 @@ do
 		FlashQuestDialogButton()
 		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, q.startText)
 		QuestMessageAllies(GetOwningPlayer(hero), bj_QUESTMESSAGE_DISCOVERED, NEW_QUEST .. ": " .. title(q))
+		if q.onAccept then
+			q.onAccept(q, hero)
+		end
 	end
 
 	local function reward(q, hero)
@@ -19951,25 +20203,9 @@ do
 		end
 	end
 
-	local function addSlots(slots, unit)
-		if unit == nil then
-			return
-		end
-		for slot = 0, bj_MAX_INVENTORY - 1 do
-			local item = UnitItemInSlot(unit, slot)
-			if item ~= nil then
-				slots[#slots + 1] = {typeId = GetItemTypeId(item), charges = GetItemCharges(item), item = item}
-			end
-		end
-	end
-
-	-- The turning-in hero's slots, then its pet's open bag (as Craft counts them).
 	local function handIn(q, hero)
 		local owner = GetOwningPlayer(hero)
-		local slots = {}
-		addSlots(slots, hero)
-		addSlots(slots, udg_Pet[GetConvertedPlayerId(owner)])
-		local plan, held = QuestKit.takePlan(slots, q.collectRow.typeId, q.total)
+		local plan, held = QuestKit.takePlan(slotsOf(hero), q.collectRow.typeId, q.total)
 		if plan == nil then
 			DisplayTextToAllies(owner, "|cffffcc00You have|r " .. held .. "/" .. q.total .. " " .. q.creep)
 			return false
@@ -19994,21 +20230,31 @@ do
 		end
 	end
 
-	-- One-shot rows before repeatables, so a repeatable never blocks a chain; the first one in the hero's window starts.
+	local function canAccept(q, hero)
+		local level = GetHeroLevel(hero)
+		return level >= q.minLevel and (level <= q.level or q.acceptAbove == true)
+	end
+
+	-- One-shot rows before repeatables, so a repeatable never blocks a chain; the first one the hero can accept starts.
+	-- A row waits for its zone's gate and for its pass (the previous quest completed, or the trophy carried).
 	local function nextQuest(giver, hero)
-		local first = nil
-		for pass = 1, 2 do
+		local first, closed = nil, nil
+		for round = 1, 2 do
 			for i = 1, #giver.quests do
 				local q = giver.quests[i]
-				if q.state == QuestKit.IDLE and not q.blocked and (q.repeatable == true) == (pass == 2) then
-					first = first or q
-					if inWindow(q, hero) then
-						return q
+				if q.state == QuestKit.IDLE and not q.blocked and (q.repeatable == true) == (round == 2) then
+					if not zoneOpen(q) then
+						closed = closed or q
+					elseif passedBefore(q) or (q.trophyId ~= nil and QuestKit.carries(hero, q.trophyId)) then
+						first = first or q
+						if canAccept(q, hero) then
+							return q
+						end
 					end
 				end
 			end
 		end
-		return nil, first
+		return nil, first, closed
 	end
 
 	-- One action per approach: turn in everything that is done, otherwise start the next open quest.
@@ -20033,7 +20279,7 @@ do
 			end
 		end
 		if not turnedIn then
-			local q, outside = nextQuest(giver, hero)
+			local q, outside, closed = nextQuest(giver, hero)
 			if q then
 				start(q, hero)
 				if q.visit then
@@ -20043,6 +20289,8 @@ do
 				local force = QuestPlayerForce(GetOwningPlayer(hero))
 				QuestMessageBJ(force, bj_QUESTMESSAGE_DISCOVERED, levelLine(outside))
 				DisplayTextToForce(force, LEVEL_WRONG)
+			elseif closed then
+				DisplayTextToForce(QuestPlayerForce(GetOwningPlayer(hero)), Chain.closedText(closed.zone))
 			end
 		end
 		for i = 1, #touched do
@@ -20088,6 +20336,24 @@ do
 
 	function QuestKit.giverMark(id)
 		return giverById[id].markModel
+	end
+
+	function QuestKit.refreshAll()
+		for i = 1, #givers do
+			refreshMark(givers[i])
+		end
+	end
+
+	-- Every quest a pass names must exist; returns the unknown ones.
+	function QuestKit.unknownPasses()
+		local unknown = {}
+		for i = 1, #quests do
+			local p = quests[i].pass
+			if p ~= nil and p.quest ~= nil and questById[p.quest] == nil then
+				unknown[#unknown + 1] = quests[i].id .. " -> " .. p.quest
+			end
+		end
+		return unknown
 	end
 
 	local function findByType(code)
@@ -20147,6 +20413,9 @@ do
 			if q.heroItemId ~= nil then
 				check({code = q.heroItem, typeId = q.heroItemId})
 			end
+			if q.trophyId ~= nil then
+				check({code = q.pass.trophy, typeId = q.trophyId})
+			end
 		end
 		return unknown
 	end
@@ -20161,6 +20430,8 @@ do
 			return true
 		end)
 		assert(#unknown == 0, "QuestKit: unknown item types " .. table.concat(unknown, ", "))
+		local passes = QuestKit.unknownPasses()
+		assert(#passes == 0, "QuestKit: passes name unknown quests " .. table.concat(passes, ", "))
 		local missing = {}
 		for i = 1, #givers do
 			local giver = givers[i]
@@ -20168,6 +20439,13 @@ do
 			if giver.unit == nil then
 				missing[#missing + 1] = giver.id .. " (" .. giver.type .. ")"
 			else
+				if giver.rename ~= nil then
+					if IsUnitType(giver.unit, UNIT_TYPE_HERO) then
+						BlzSetHeroProperName(giver.unit, giver.rename)
+					else
+						BlzSetUnitName(giver.unit, giver.rename)
+					end
+				end
 				local t = CreateTrigger()
 				TriggerRegisterUnitInRange(t, giver.unit, RANGE, nil)
 				TriggerAddAction(t, function()
@@ -20191,6 +20469,8 @@ do
 	end
 end
 QuestKit.giver{id = "frozen_valley", type = "nwzd", x = -18466.5, y = -8899.8}
+QuestKit.giver{id = "fv_spirits", type = "npn5", x = -17597.1, y = -8841.0, rename = "Spirit Warden"}
+QuestKit.giver{id = "fv_watch", type = "Efur", x = -18009.2, y = -8544.3, rename = "Watch Keeper"}
 
 QuestKit.define{
 	id = "askara",
@@ -20203,6 +20483,8 @@ QuestKit.define{
 	creep = "|cFF5A788CAskara|r",
 	kill = {"ndqp"},
 	count = 1,
+	pass = {quest = "fv_road"},
+	acceptAbove = true,
 	level = 45,
 	gold = 1300,
 	exp = 6500,
@@ -20221,6 +20503,8 @@ QuestKit.define{
 	creep = "|cFF705098Cronk|r",
 	kill = {"nsw3"},
 	count = 1,
+	pass = Chain.pass("askara"),
+	acceptAbove = true,
 	level = 45,
 	gold = 1500,
 	exp = 7500,
@@ -20239,6 +20523,8 @@ QuestKit.define{
 	creep = "|cFF982803Balar|r",
 	kill = {"nfov"},
 	count = 1,
+	pass = Chain.pass("cronk"),
+	acceptAbove = true,
 	level = 45,
 	gold = 1800,
 	exp = 9000,
@@ -20249,7 +20535,7 @@ QuestKit.define{
 QuestKit.define{
 	id = "fv_ghosts",
 	plan = 18,
-	giver = "frozen_valley",
+	giver = "fv_spirits",
 	name = "Restless Spirits",
 	tag = "|cFF999999Repeatable|r",
 	objective = "Kill |cffffcc00Cold Ghosts|r and |cffffcc00Frost Wraiths|r",
@@ -20259,17 +20545,19 @@ QuestKit.define{
 	count = 8,
 	perPlayer = true,
 	repeatable = true,
+	zone = "frozen_valley",
+	minLevel = 35,
 	level = 45,
 	gold = 900,
 	exp = 4000,
-	startText = "|cffffcc00Dark Wizard|r: The ghosts of the Frozen Valley never rest. Cold Ghosts and Frost Wraiths drift through the hills and freeze anyone who strays from the road. Thin their numbers and bring me their |cffffcc00Ectoplasm|r.",
-	endText = "|cffffcc00Dark Wizard|r: Fine work. The road is safer for a while, but the spirits always return. Come back when you are ready to hunt again.",
+	startText = "|cffffcc00Spirit Warden|r: The ghosts of the Frozen Valley never rest. Cold Ghosts and Frost Wraiths drift through the hills and freeze anyone who strays from the road. Thin their numbers and bring me their |cffffcc00Ectoplasm|r.",
+	endText = "|cffffcc00Spirit Warden|r: Fine work. The road is safer for a while, but the spirits always return. Come back when you are ready to hunt again.",
 }
 
 QuestKit.define{
 	id = "fv_guardians",
 	plan = 19,
-	giver = "frozen_valley",
+	giver = "fv_watch",
 	name = "Fallen Watch",
 	tag = "|cFF999999Repeatable|r",
 	objective = "Kill |cffffcc00Fallen Guardians|r and |cffffcc00Frostbound Guardians|r",
@@ -20279,11 +20567,190 @@ QuestKit.define{
 	count = 6,
 	perPlayer = true,
 	repeatable = true,
+	zone = "frozen_valley",
+	minLevel = 37,
 	level = 45,
 	gold = 1000,
 	exp = 4500,
-	startText = "|cffffcc00Dark Wizard|r: Once these guardians watched over the valley. Now the frost holds them, and they strike down every traveller. Free them from their watch and bring me their |cffffcc00Frozen Shards|r.",
-	endText = "|cffffcc00Dark Wizard|r: The watch grows thinner. Thank you, heroes. The frost will raise new guardians soon, so come back again.",
+	startText = "|cffffcc00Watch Keeper|r: Once these guardians watched over the valley. Now the frost holds them, and they strike down every traveller. Free them from their watch and bring me their |cffffcc00Frozen Shards|r.",
+	endText = "|cffffcc00Watch Keeper|r: The watch grows thinner. Thank you, heroes. The frost will raise new guardians soon, so come back again.",
+}
+-- The legacy Q7 / Q9 marks sit on the King until Battle Plans is turned in.
+QuestKit.giver{id = "king_alred", type = "h02A", x = -205.3, y = 5087.4, hideMark = function()
+	local amatista = udg_Quest_Part[udg_Quest_Index[7]]
+	return not Chain.legacyDone(9) or amatista == 1 or amatista == 2
+end}
+QuestKit.giver{id = "prince_noah", type = "h02B", x = -439.3, y = 4709.6}
+QuestKit.giver{id = "erida", type = "h029", x = 86.3, y = 4601.3}
+
+QuestKit.define{
+	id = "bc_orders",
+	plan = 12,
+	giver = "king_alred",
+	name = "Sealed Orders",
+	tag = "|cFFFFCC00Part 1|r",
+	objective = "Collect |cffffcc00Sealed Orders|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp",
+	creep = "|cffffcc00Sealed Orders|r",
+	collect = {item = "I585", count = 3, from = {"n00J", "n00K"}, chance = 25},
+	pass = Chain.pass("noaru"),
+	acceptAbove = true,
+	minLevel = 25,
+	level = 35,
+	gold = 900,
+	exp = 3000,
+	onAccept = function()
+		Chain.open("bandit_camps")
+	end,
+	startText = "|cffffcc00King Alred|r: The western road is lost to |cFF573D13Cospar|r and his bandits. His runners carry |cffffcc00Sealed Orders|r. Bring me three from his Bandits and Burgals and we will learn where he hides. My guards have opened the gate to the Bandit Camps.",
+	endText = "|cffffcc00King Alred|r: These orders name the hill where |cFF573D13Cospar|r keeps his camp. Now we know where to strike.",
+}
+
+QuestKit.define{
+	id = "bc_cospar",
+	plan = 12,
+	giver = "king_alred",
+	name = "The Bandit Lord",
+	tag = "|cFFC22700Raid|r",
+	objective = "Kill |cFF573D13Cospar|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNBanditLord.blp",
+	creep = "|cFF573D13Cospar|r",
+	kill = {"n000"},
+	count = 1,
+	pass = {quest = "bc_orders"},
+	acceptAbove = true,
+	minLevel = 25,
+	level = 35,
+	gold = 1200,
+	exp = 5500,
+	startText = "|cffffcc00King Alred|r: |cFF573D13Cospar|r leads his men himself. He plants powder charges at your feet and calls his crossbowmen from the hills. Go to his camp and end his rule of the road.",
+	endText = "|cffffcc00King Alred|r: The Bandit Lord is dead and the road is safe again. Middlestone thanks you, heroes.",
+}
+
+QuestKit.define{
+	id = "fv_road",
+	plan = 15,
+	giver = "king_alred",
+	name = "The Frozen Road",
+	tag = "|cFFFFCC00Part 1|r",
+	objective = "Find the |cffffcc00Dark Wizard|r in Icy Hills",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp",
+	visit = "frozen_valley",
+	pass = Chain.pass("cospar"),
+	acceptAbove = true,
+	minLevel = 33,
+	level = 45,
+	gold = 500,
+	exp = 3000,
+	onAccept = function()
+		Chain.open("frozen_valley")
+	end,
+	startText = "|cffffcc00King Alred|r: South of the Bandit Camps lies the Frozen Valley, where winter never ends. A |cffffcc00Dark Wizard|r in the town of Icy Hills watches it for me. The ice gate is open now. Go to him.",
+	endText = "|cffffcc00Dark Wizard|r: The King sent you? Good. The valley needs heroes. Rest by the fire, then come back to me.",
+}
+
+QuestKit.define{
+	id = "bc_draenei",
+	plan = 12,
+	giver = "prince_noah",
+	name = "Hired Blades",
+	tag = "|cFFFFCC00Part 1|r",
+	objective = "Kill |cffffcc00Draenei|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNDranai.blp",
+	creep = "|cffffcc00Draenei|r",
+	kill = {"ndrd", "ndrf", "ndrw", "ndrs"},
+	count = 5,
+	zone = "bandit_camps",
+	minLevel = 25,
+	level = 35,
+	gold = 600,
+	exp = 1500,
+	startText = "|cffffcc00Prince Noah|r: Exiled draenei guard the eastern road for |cFF573D13Cospar|r. He pays them with a relic he stole from their own people. Without these blades his camp is weaker. Kill five of them.",
+	endText = "|cffffcc00Prince Noah|r: The draenei will think twice before taking his coin again. Well fought.",
+}
+
+QuestKit.define{
+	id = "bc_wanted",
+	plan = 12,
+	giver = "prince_noah",
+	name = "Wanted Road Bandits",
+	tag = "|cFFFFCC00Part 2|r",
+	objective = "Kill |cffffcc00Bandits|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNBandit.blp",
+	creep = "|cffffcc00Bandits|r",
+	kill = {"n00J"},
+	count = 6,
+	perPlayer = true,
+	zone = "bandit_camps",
+	minLevel = 25,
+	level = 35,
+	gold = 700,
+	exp = 2000,
+	startText = "|cffffcc00Prince Noah|r: My father posted a bounty on the men who rob travellers by the camps. Every merchant on the road knows their faces. Hunt down the |cffffcc00Bandits|r and claim it.",
+	endText = "|cffffcc00Prince Noah|r: The road is quieter already. Here is the bounty, as promised.",
+}
+
+QuestKit.define{
+	id = "bc_road",
+	plan = 13,
+	giver = "prince_noah",
+	name = "Road Bounty",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Kill |cffffcc00Bandits|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNBandit.blp",
+	creep = "|cffffcc00Bandits|r",
+	kill = {"n00J"},
+	count = 8,
+	perPlayer = true,
+	repeatable = true,
+	zone = "bandit_camps",
+	minLevel = 25,
+	level = 35,
+	gold = 700,
+	exp = 2000,
+	startText = "|cffffcc00Prince Noah|r: New faces join the bandits every week. The bounty stands for as long as they keep coming. Thin their ranks.",
+	endText = "|cffffcc00Prince Noah|r: Good hunting. Come back when the road needs you again.",
+}
+
+QuestKit.define{
+	id = "bc_goods",
+	plan = 12,
+	giver = "erida",
+	name = "Recovered Goods",
+	tag = "|cFFFFCC00Part 3|r",
+	objective = "Collect |cffffcc00Stolen Goods|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNChestOfGold.blp",
+	creep = "|cffffcc00Stolen Goods|r",
+	collect = {item = "I586", count = 6, from = {"n00K"}, chance = 35},
+	zone = "bandit_camps",
+	minLevel = 25,
+	level = 35,
+	gold = 800,
+	exp = 2500,
+	startText = "|cffffcc00Erida|r: The Burgals raided a caravan bound for Middlestone. The merchant swears he will open a shop here if his wares come back. Take six |cffffcc00Stolen Goods|r from the |cffffcc00Burgals|r.",
+	endText = "|cffffcc00Erida|r: Everything is here. The merchant will be glad, and so am I. Thank you.",
+}
+
+QuestKit.define{
+	id = "bc_burgal",
+	plan = 14,
+	giver = "erida",
+	name = "Burgal Bounty",
+	tag = "|cFF999999Repeatable|r",
+	objective = "Kill |cffffcc00Burgals|r",
+	icon = "ReplaceableTextures\\CommandButtons\\BTNBandit.blp",
+	creep = "|cffffcc00Burgals|r",
+	kill = {"n00K"},
+	count = 6,
+	perPlayer = true,
+	repeatable = true,
+	zone = "bandit_camps",
+	minLevel = 27,
+	level = 35,
+	gold = 750,
+	exp = 2200,
+	startText = "|cffffcc00Erida|r: The Burgals still prey on every cart that leaves the city. Drive them off the road again, and I will see that you are paid.",
+	endText = "|cffffcc00Erida|r: The carts got through today. Come back when the Burgals return.",
 }
 QuestKit.giver{id = "dw_halvar", type = "h5H0"}
 QuestKit.giver{id = "dw_maelin", type = "h5M0"}
@@ -20297,6 +20764,11 @@ QuestKit.define{
 	objective = "Find |cffffcc00Warden Halvar|r in Gravewatch",
 	icon = "ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp",
 	visit = "dw_halvar",
+	pass = Chain.pass("balar"),
+	acceptAbove = true,
+	onAccept = function()
+		Chain.open("the_deadly_way")
+	end,
 	minLevel = 45,
 	level = 55,
 	gold = 600,
@@ -20315,6 +20787,8 @@ QuestKit.define{
 	icon = "ReplaceableTextures\\CommandButtons\\BTNSkeletonWarrior.blp",
 	creep = "|cffffcc00Bone Piles|r",
 	kill = {"n5C2"},
+	pass = {quest = "dw_road"},
+	acceptAbove = true,
 	count = 6,
 	perPlayer = true,
 	minLevel = 45,
@@ -20336,6 +20810,8 @@ QuestKit.define{
 	icon = "ReplaceableTextures\\CommandButtons\\BTNNecromancer.blp",
 	creep = "|cffffcc00Necrotic Acolytes|r",
 	kill = {"n5C5"},
+	pass = {quest = "dw_bones"},
+	acceptAbove = true,
 	count = 5,
 	perPlayer = true,
 	minLevel = 45,
@@ -20357,6 +20833,8 @@ QuestKit.define{
 	icon = "ReplaceableTextures\\CommandButtons\\BTNCorruptedAncientProtector.blp",
 	creep = "|cFF6B8E23Grif|r",
 	kill = {"n5G0"},
+	pass = {quest = "dw_sap"},
+	acceptAbove = true,
 	count = 1,
 	minLevel = 45,
 	level = 55,
@@ -20384,6 +20862,7 @@ QuestKit.define{
 	count = 8,
 	perPlayer = true,
 	repeatable = true,
+	zone = "the_deadly_way",
 	minLevel = 45,
 	level = 55,
 	gold = 1200,
@@ -20402,6 +20881,8 @@ QuestKit.define{
 	icon = "ReplaceableTextures\\CommandButtons\\BTNPotionGreenSmall.blp",
 	creep = "|cFF6B8E23Black Sap Vials|r",
 	collect = {item = "I544", count = 8, from = {"n5C4", "n5C7"}, chance = 35},
+	pass = {quest = "dw_choir"},
+	acceptAbove = true,
 	minLevel = 45,
 	level = 55,
 	gold = 1500,
@@ -20424,6 +20905,7 @@ QuestKit.define{
 	count = 8,
 	perPlayer = true,
 	repeatable = true,
+	zone = "the_deadly_way",
 	minLevel = 45,
 	level = 55,
 	gold = 1400,
@@ -20443,6 +20925,7 @@ QuestKit.define{
 	creep = "|cffffcc00Grave Dust|r",
 	collect = {item = "I540", count = 20},
 	repeatable = true,
+	zone = "the_deadly_way",
 	minLevel = 45,
 	level = 55,
 	gold = 1000,
@@ -24266,12 +24749,6 @@ Drops = {}
 do
 	local CREEP_EFFECT = "Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl"
 
-	local function questNotStarted(index)
-		return function()
-			return udg_Quest_Part[udg_Quest_Index[index]] == 0
-		end
-	end
-
 	-- pick "one": entries roll in order and the first hit is the only drop; pick "each": every entry rolls on its own.
 	-- An entry is {item, chance} or {make = name, chance = n}; `when` gates it at death time;
 	-- `independent = true` rolls on its own and never ends a "one" cascade.
@@ -24314,12 +24791,10 @@ do
 		{boss = "vulfern", items = {
 			{"I02A", 15}, {"I00K", 55}, {"I02U", 45}, {"I020", 35}, {"I00Y", 2}, {"I01H", 85}, {"I01F", 85}, {"I01J", 35},
 			{"I029", 70}, {"I029", 50}, {"I001", 100},
-			{"I02L", 100, when = questNotStarted(3)},
 		}},
 		{boss = "bernaoz", items = {
 			{"I012", 25}, {"I00B", 45}, {"I00L", 45}, {"I01M", 65}, {"I020", 65}, {"I00S", 50}, {"I004", 50}, {"I00W", 50}, {"I01J", 85}, {"I01K", 35},
 			{"I029", 100}, {"I029", 50}, {"I029", 50}, {"I029", 50},
-			{"I02K", 100, when = questNotStarted(6)},
 		}},
 		{boss = "taro", items = {
 			{"I01M", 35}, {"I01N", 35}, {"I02C", 30}, {"I01P", 40}, {"I01J", 75}, {"I01I", 75}, {"I00U", 50}, {"I00V", 50}, {"I003", 50}, {"I020", 47},
@@ -24327,7 +24802,6 @@ do
 		}},
 		{boss = "amatista", items = {
 			{"I02G", 35}, {"I02H", 35}, {"I020", 45}, {"I025", 25}, {"I02Q", 25}, {"I022", 25}, {"I02P", 20}, {"I02I", 35}, {"I020", 25}, {"I02R", 25},
-			{"I02J", 100, when = questNotStarted(7)},
 		}},
 		{boss = "noaru", items = {
 			{"I027", 25}, {"I02M", 25}, {"I01E", 25}, {"I01Q", 25}, {"I024", 25}, {"I02O", 25}, {"I026", 25}, {"I028", 25}, {"I007", 25}, {"I013", 20},
@@ -24347,6 +24821,24 @@ do
 			{"I029", 100}, {"I029", 100}, {"I029", 50}, {"I2U1", 25},
 		}},
 	}
+
+	-- Chain trophies: 100 % while the boss quest and the quest the trophy opens are both idle.
+	for i = 1, #Chain.STEPS do
+		local step = Chain.STEPS[i]
+		local row = nil
+		for j = 1, #BOSSES do
+			if BOSSES[j].boss == step.boss then
+				row = BOSSES[j]
+			end
+		end
+		if row == nil then
+			row = {boss = step.boss, items = {}}
+			BOSSES[#BOSSES + 1] = row
+		end
+		row.items[#row.items + 1] = {step.trophy, 100, when = function()
+			return Chain.trophyDrops(step.id)
+		end}
+	end
 
 	local function isCode(code)
 		return type(code) == "string" and code:match("^%w%w%w%w$") ~= nil
@@ -26241,14 +26733,21 @@ function Trig_Teleport_InitActions()
 	udg_TeleportDbT1[5] = GetLastCreatedButtonBJ()
 	DialogAddButtonBJ(udg_TeleportDT[1], "Cancel")
 	udg_TeleportDbT1[9] = GetLastCreatedButtonBJ()
+	-- A zone's buttons appear once its gate is open; the dialogs are rebuilt then.
+	local bandits, valley = Chain.isOpen("bandit_camps"), Chain.isOpen("frozen_valley")
+	local deadlyWay = Chain.isOpen("the_deadly_way") and gg_rct_TP_deadlyWay ~= nil
+	udg_TeleportDbT2[1], udg_TeleportDbT2[3], udg_TeleportDbT2[4] = nil, nil, nil
+	udg_TeleportDbT4[2], udg_TeleportDbT5[2] = nil, nil
 	-- Middlestone
-	DialogAddButtonBJ(udg_TeleportDT[2], "Bandit Camps (30th level)")
-	udg_TeleportDbT2[1] = GetLastCreatedButtonBJ()
+	if bandits then
+		udg_TeleportDbT2[1] = DialogAddButton(udg_TeleportDT[2], "Bandit Camps (30th level)", 0)
+	end
 	DialogAddButtonBJ(udg_TeleportDT[2], greatForest)
 	udg_TeleportDbT2[2] = GetLastCreatedButtonBJ()
-	DialogAddButtonBJ(udg_TeleportDT[2], ICY_HILLS_BUTTON)
-	udg_TeleportDbT2[3] = GetLastCreatedButtonBJ()
-	if gg_rct_TP_deadlyWay ~= nil then
+	if valley then
+		udg_TeleportDbT2[3] = DialogAddButton(udg_TeleportDT[2], ICY_HILLS_BUTTON, 0)
+	end
+	if deadlyWay then
 		udg_TeleportDbT2[4] = DialogAddButton(udg_TeleportDT[2], DEADLY_WAY_BUTTON, 0)
 	end
 	DialogAddButtonBJ(udg_TeleportDT[2], "Cancel")
@@ -26263,7 +26762,7 @@ function Trig_Teleport_InitActions()
 	-- Icy Hills
 	DialogAddButtonBJ(udg_TeleportDT[4], middlestone)
 	udg_TeleportDbT4[1] = GetLastCreatedButtonBJ()
-	if gg_rct_TP_deadlyWay ~= nil then
+	if deadlyWay then
 		udg_TeleportDbT4[2] = DialogAddButton(udg_TeleportDT[4], DEADLY_WAY_BUTTON, 0)
 	end
 	DialogAddButtonBJ(udg_TeleportDT[4], "Cancel")
@@ -26272,7 +26771,9 @@ function Trig_Teleport_InitActions()
 	DialogClear(udg_TeleportDT[5])
 	DialogSetMessage(udg_TeleportDT[5], "Deadway Camp")
 	udg_TeleportDbT5[1] = DialogAddButton(udg_TeleportDT[5], middlestone, 0)
-	udg_TeleportDbT5[2] = DialogAddButton(udg_TeleportDT[5], ICY_HILLS_BUTTON, 0)
+	if valley then
+		udg_TeleportDbT5[2] = DialogAddButton(udg_TeleportDT[5], ICY_HILLS_BUTTON, 0)
+	end
 	udg_TeleportDbT5[9] = DialogAddButton(udg_TeleportDT[5], "Cancel", 0)
 end
 
@@ -27292,6 +27793,7 @@ function InitCustomTriggers()
 	InitTrig_Quest_10_Sovuhi_Energy()
 	InitTrig_Quest_11_Sovuhi_Rage()
 	InitTrig_Quest_onKill()
+	SafeCall(Chain.init)
 	SafeCall(QuestKit.init)
 	SafeCall(Tier2Quests.init)
 	InitTrig_OpenGates()
