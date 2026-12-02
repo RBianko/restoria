@@ -15345,31 +15345,31 @@ The archer launches |cffffcc007 arrows|r at the nearest enemies, each dealing |c
 STRING 6414
 // Abilities: A01M (The magic of fire), Ubertip (Tooltip - Normal - Extended)
 {
-The mage burns the opponent for |cffffcc00105 + 2.2 x INT|r damage over |cffffcc003 sec.|r|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The mage burns the opponent for |cffffcc00105 + 2.2 x INT|r damage over |cffffcc003 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6415
 // Abilities: A01M (The magic of fire), Ubertip (Tooltip - Normal - Extended)
 {
-The mage burns the opponent for |cffffcc00145 + 2.55 x INT|r damage over |cffffcc003 sec.|r|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The mage burns the opponent for |cffffcc00145 + 2.55 x INT|r damage over |cffffcc003 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6416
 // Abilities: A01M (The magic of fire), Ubertip (Tooltip - Normal - Extended)
 {
-The mage burns the opponent for |cffffcc00190 + 2.65 x INT|r damage over |cffffcc003 sec.|r|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The mage burns the opponent for |cffffcc00190 + 2.65 x INT|r damage over |cffffcc003 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6417
 // Abilities: A01M (The magic of fire), Ubertip (Tooltip - Normal - Extended)
 {
-The mage burns the opponent for |cffffcc00235 + 2.8 x INT|r damage over |cffffcc003 sec.|r|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The mage burns the opponent for |cffffcc00235 + 2.8 x INT|r damage over |cffffcc003 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6418
 // Abilities: A01M (The magic of fire), Ubertip (Tooltip - Normal - Extended)
 {
-The mage burns the opponent for |cffffcc00265 + 2.85 x INT|r damage over |cffffcc003 sec.|r|n|cFF77BBFFCooldown|r: 8 sec.
+The mage burns the opponent for |cffffcc00265 + 2.85 x INT|r damage over |cffffcc003 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 8 sec.
 }
 
 STRING 6419
@@ -15615,31 +15615,31 @@ Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r and deals |cffff
 STRING 6459
 // Abilities: A01G (Ice magic), Ubertip (Tooltip - Normal - Extended)
 {
-Shard of Ice deals |cffffcc0090 + 2 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shard of Ice deals |cffffcc0090 + 2 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6460
 // Abilities: A01G (Ice magic), Ubertip (Tooltip - Normal - Extended)
 {
-Shard of Ice deals |cffffcc00125 + 2.2 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shard of Ice deals |cffffcc00125 + 2.2 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6461
 // Abilities: A01G (Ice magic), Ubertip (Tooltip - Normal - Extended)
 {
-Shard of Ice deals |cffffcc00170 + 2.35 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shard of Ice deals |cffffcc00170 + 2.35 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6462
 // Abilities: A01G (Ice magic), Ubertip (Tooltip - Normal - Extended)
 {
-Shard of Ice deals |cffffcc00200 + 2.4 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shard of Ice deals |cffffcc00200 + 2.4 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6463
 // Abilities: A01G (Ice magic), Ubertip (Tooltip - Normal - Extended)
 {
-Shard of Ice deals |cffffcc00235 + 2.55 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|n|cFF77BBFFCooldown|r: 8 sec.
+Shard of Ice deals |cffffcc00235 + 2.55 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.
 }
 
 STRING 6464

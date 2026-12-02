@@ -8,6 +8,8 @@ do
 		A00T = {lightning = "CLPB", art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
 		A01J = {dummy = "A3E2", order = "thunderbolt"},
 		A01H = {dummy = "A3E3", order = "thunderbolt"},
+		A01G = {dummy = "A3E4", order = "acidbomb"},
+		A01M = {dummy = "A3E5", order = "shadowstrike"},
 		A016 = {art = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"},
 		A01O = {lightning = "HWPB", bounce = "HWSB", art = "Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl"},
 	}
