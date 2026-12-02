@@ -25,6 +25,11 @@
 | v0.9 | 2026-12-03: gates and teleport buttons of Bandit Camps, Frozen Valley and The Deadly Way open when the group takes the zone's opening quest (Sealed Orders, The Frozen Road, the Deadly Way road quest after Balar) |
 | v0.9 | 2026-12-03: Middlestone: King Alred gives the bandit boss quests, Prince Noah and Erida the bandit mob quests; Frozen Valley mob quests moved from the Dark Wizard to the Spirit Warden and the Watch Keeper |
 | v0.9 | 2026-12-03: profession stats on one template: every hero starts 21 / 14 / 9 by role; tier 1 gains 2.25 per level, tier 2 gains 3.0; taking a tier-2 profession no longer lowers stats; Wrath: Primal Balance gives 0.25 attack per stat point |
+| v0.9 | 2026-12-03: mob quests in Middlestone (spider venom, sowuh energy, owl rage) are repeatable and open by level window (10-20, 15-27) without the Amatista / Battle Plans condition |
+| v0.9 | 2026-12-03: new bandit quest Powder Run at Erida (15 Black Powder from Bandits and Burgals while the quest is active) |
+| v0.9 | 2026-12-03: bandit quest rewards, level 30: Roadwarden Bulwark, Highwayman's Dirk, Exile's Prayer Orb (10 % each from The Bandit Lord), Exile's Vestments, Highwayman's Gloves, Roadwarden Hauberk (15 % from the mob quests) |
+| v0.9 | 2026-12-03: item names cleaned up: no leading The (Wolfern Trophy, Stone of Life, Key to the East Gate), every word capitalized, Elixir of Health / Elixir of Mana, typos fixed (Paw of Bernaoz, Sting of Amatista, Heart of Wolfern) |
+| v0.9 | 2026-12-03: every recipe is named [Recipe] <item> in one light blue color |
 | v0.9 | added Damage and Heal printing |
 | v0.9 | reworked Beginners skills |
 | v0.9 | reworked 1st profession skills progression — now you get 1st skill at lvl 10, 2nd at lvl 12 and 3rd at lvl 15 |
