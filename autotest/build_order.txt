@@ -44,3 +44,4 @@ tests/quest_chains.lua
 tests/middlestone_quests.lua
 tests/bandit_quests.lua
 
+tests/cast_tier2.lua

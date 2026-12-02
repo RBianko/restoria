@@ -19935,7 +19935,7 @@ Chain Lightning [|cffffcc00Level 1 of 5|r]
 STRING 7225
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00220 + 1.85 x INT|r damage and bounces |cffffcc002|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00220 + 1.85 x INT|r damage and bounces |cffffcc002|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7226
@@ -19947,7 +19947,7 @@ Chain Lightning [|cffffcc00Level 2 of 5|r]
 STRING 7227
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00245 + 1.9 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00245 + 1.9 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7228
@@ -19959,7 +19959,7 @@ Chain Lightning [|cffffcc00Level 3 of 5|r]
 STRING 7229
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00275 + 1.95 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00275 + 1.95 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7230
@@ -19971,7 +19971,7 @@ Chain Lightning [|cffffcc00Level 4 of 5|r]
 STRING 7231
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00300 + 2 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc00300 + 2 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7232
@@ -19983,7 +19983,7 @@ Chain Lightning [|cffffcc00Level 5 of 5|r]
 STRING 7233
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00325 + 2.05 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|n|cFF77BBFFCooldown|r: 8 sec.
+Deals |cffffcc00325 + 2.05 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.
 }
 
 STRING 7234

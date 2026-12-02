@@ -1,0 +1,169 @@
+do
+	local T = Tier2Test
+	local P, AGGRO, events = T.P, T.AGGRO, T.events
+	local dummy, learn, hits, near = T.dummy, T.learn, T.hits, T.near
+
+	local log = {}
+	Cast.on(function(event, state, reason)
+		log[#log + 1] = {event = event, caster = state.caster, id = state.id, reason = reason, at = Clock.now(), state = state}
+	end)
+
+	local function last(hero, id, event, since)
+		for i = #log, since + 1, -1 do
+			local e = log[i]
+			if e.caster == hero and e.id == id and (event == nil or e.event == event) then
+				return e
+			end
+		end
+		return nil
+	end
+
+	local function withCaster(spec, level, fn)
+		T.withHero(spec.hero, spec.ult and Ultimates.LEVELS[level] or 45, function(hero)
+			BlzSetUnitMaxMana(hero, 1000)
+			BlzSetUnitRealField(hero, UNIT_RF_MANA_REGENERATION, 0)
+			if spec.ult then
+				Ultimates.set(hero, level)
+			else
+				learn(hero, spec.code, level)
+			end
+			AT_Equal(GetUnitAbilityLevel(hero, FourCC(spec.code)), level, spec.code .. " level")
+			fn(hero)
+		end)
+	end
+
+	local function issue(hero, spec, target)
+		if spec.kind == "target" then
+			return IssueTargetOrder(hero, spec.order, target)
+		elseif spec.kind == "point" then
+			return IssuePointOrder(hero, spec.order, GetUnitX(target), GetUnitY(target))
+		end
+		return IssueImmediateOrder(hero, spec.order)
+	end
+
+	-- Orders the skill with 500 of 1000 mana and waits for the cast to start; returns the start entry and the log mark.
+	local function begin(hero, spec, target)
+		local id = FourCC(spec.code)
+		SetUnitState(hero, UNIT_STATE_MANA, 500)
+		BlzEndUnitAbilityCooldown(hero, id)
+		local mark = #log
+		AT_Check(issue(hero, spec, target), spec.code .. ": '" .. spec.order .. "' rejected")
+		AT_Check(AT_WaitUntil(function() return last(hero, id, "start", mark) ~= nil end, 2, 0.02), spec.code .. " cast did not start")
+		return last(hero, id, "start", mark), mark
+	end
+
+	local function completes(spec)
+		AT_Test("cast_t2_" .. spec.code .. "_completes", function()
+			local id = FourCC(spec.code)
+			withCaster(spec, 1, function(hero)
+				local target = spec.setup(hero)
+				local since, healsSince = #events, #T.heals
+				local start, mark = begin(hero, spec, target)
+				local time = Cast.timeFor(Cast.definition(spec.code), 1)
+				AT_Check(near(start.state.time, time, 0.001), spec.code .. " cast time " .. start.state.time .. ", definition " .. time)
+				AT_Check(AT_WaitUntil(function() return Clock.now() >= start.at + time - 0.15 end, time + 0.5, 0.02), "clock")
+				AT_Check(not spec.landed(hero, target, since, healsSince), spec.code .. " took effect before the deadline")
+				AT_Check(AT_WaitUntil(function() return last(hero, id, "finish", mark) ~= nil end, 1.0, 0.02), spec.code .. " cast did not finish")
+				local finish = last(hero, id, "finish", mark)
+				local took = finish.at - start.at
+				AT_Check(took >= time - 0.06 and took <= time + 0.15, spec.code .. " finished " .. took .. " s after the start, cast time " .. time)
+				AT_Check(AT_WaitUntil(function() return spec.landed(hero, target, since, healsSince) end, (spec.delay or 0) + 1.0, 0.02), spec.code .. " no effect after the cast")
+				local after = Clock.now() - finish.at
+				AT_Log("INFO cast_t2 " .. spec.code .. ": cast " .. string.format("%.2f", took) .. " s, effect " .. string.format("%.2f", after) .. " s after the finish")
+				if spec.delay ~= nil then
+					AT_Check(after >= spec.delay - 0.1 and after <= spec.delay + 0.15, spec.code .. " landed " .. after .. " s after the finish, expected " .. spec.delay)
+				end
+				spec.verify(hero, target, since, healsSince, 1)
+			end)
+		end)
+	end
+
+	local function interrupted(spec)
+		AT_Test("cast_t2_" .. spec.code .. "_interrupt_move", function()
+			local id = FourCC(spec.code)
+			withCaster(spec, 1, function(hero)
+				local target = spec.setup(hero)
+				local since, healsSince = #events, #T.heals
+				local start, mark = begin(hero, spec, target)
+				AT_Wait(0.3)
+				AT_Check(IssuePointOrder(hero, "move", GetUnitX(hero) - 200, GetUnitY(hero)), "move rejected")
+				AT_Check(AT_WaitUntil(function() return last(hero, id, "interrupt", mark) ~= nil end, 1.0, 0.02), spec.code .. " cast not interrupted")
+				AT_Equal(last(hero, id, "interrupt", mark).reason, "cancel", "reason")
+				local mana = GetUnitState(hero, UNIT_STATE_MANA)
+				AT_Log("INFO cast_t2 " .. spec.code .. " interrupted: mana " .. string.format("%.1f", mana) .. " (500 before, cost " .. start.state.mana .. ")")
+				AT_Check(start.state.mana > 0, spec.code .. " costs no mana")
+				AT_Check(mana > 499 and mana < 512, spec.code .. " mana " .. mana .. " after the refund, 500 before the cast")
+				AT_Check(BlzGetUnitAbilityCooldownRemaining(hero, id) < 0.01, spec.code .. " cooldown left " .. BlzGetUnitAbilityCooldownRemaining(hero, id))
+				AT_Wait(start.state.time + (spec.delay or 0) + 0.5)
+				AT_Check(not spec.landed(hero, target, since, healsSince), spec.code .. " took effect after an interrupt")
+				AT_Equal(last(hero, id, "finish", mark), nil, "finish after an interrupt")
+			end)
+		end)
+	end
+
+	local function firstHit(since, hero, target)
+		local list = hits(since, hero, target)
+		return list[1] and list[1].amount or nil
+	end
+
+	local SPECS = {
+		{code = "A2E1", hero = "H00S", order = "chainlightning", kind = "target",
+			setup = function() return dummy(AGGRO, 400) end,
+			landed = function(hero, target, since) return #hits(since, hero, target) > 0 end,
+			verify = function(hero, target, since, _, level)
+				local amount = SkillScaling.amount(hero, SkillScaling.row("A2E1"), level)
+				AT_Check(near(firstHit(since, hero, target), amount), "Chain Lightning " .. firstHit(since, hero, target) .. ", formula " .. amount)
+			end},
+	}
+
+	for i = 1, #SPECS do
+		completes(SPECS[i])
+		interrupted(SPECS[i])
+	end
+
+	AT_Test("cast_t2_A2E1_totem_echo_at_finish", function()
+		local spec = SPECS[1]
+		withCaster(spec, 1, function(hero)
+			learn(hero, "A2E4", 1)
+			local x, y = T.remoteSpot()
+			local target = dummy(AGGRO, -400, 0)
+			T.ready(hero, "A2E4")
+			AT_Check(IssuePointOrder(hero, "stasistrap", x + 300, y + 600), "totem order rejected")
+			AT_Check(AT_WaitUntil(function() return Seer.totemOf(hero) ~= nil end, 2), "no totem")
+			AT_Wait(0.5)
+			local since = #events
+			local start, mark = begin(hero, spec, target)
+			AT_Check(AT_WaitUntil(function() return Clock.now() >= start.at + start.state.time - 0.15 end, 3, 0.02), "clock")
+			AT_Equal(#hits(since, hero, target), 0, "a hit (or the totem's copy) before the deadline")
+			AT_Check(AT_WaitUntil(function() return #hits(since, hero, target) >= 2 end, 1.0, 0.02), "no totem copy at the finish")
+			AT_Check(last(hero, FourCC("A2E1"), "finish", mark) ~= nil, "copy without a finish")
+			local list = hits(since, hero, target)
+			local amount = SkillScaling.amount(hero, SkillScaling.row("A2E1"), 1)
+			AT_Log("INFO cast_t2 totem copy: " .. string.format("%.1f + %.1f", list[1].amount, list[2].amount) .. ", formula " .. string.format("%.1f", amount))
+			AT_Check(near(list[1].amount, amount) and near(list[2].amount, amount * Seer.ECHO), "Chain Lightning and the totem's copy")
+		end)
+	end)
+
+	-- Production cast times; tests may scale them with Cast.TIME_SCALE, this pins the shipped values.
+	local PRODUCTION = {A2E1 = 1.5}
+
+	AT_Test("cast_t2_data", function()
+		AT_Equal(Cast.TIME_SCALE, 1.00, "time scale in production")
+		for i = 1, #SPECS do
+			local spec = SPECS[i]
+			local code, id = spec.code, FourCC(spec.code)
+			local def = Cast.definition(code)
+			AT_Check(def ~= nil, code .. " is not a cast skill")
+			AT_Check(near(SkillScaling.row(code).castTime, PRODUCTION[code], 0.001), code .. " row cast time")
+			local levels = spec.ult and #Ultimates.LEVELS or 5
+			withCaster(spec, 1, function(hero)
+				AT_Check(not BlzGetAbilityBooleanLevelField(BlzGetUnitAbility(hero, id), ABILITY_BLF_DISABLE_OTHER_ABILITIES, 0), code .. " disables other abilities")
+			end)
+			for level = 1, levels do
+				AT_Check(near(Cast.timeFor(def, level), PRODUCTION[code], 0.001), code .. " cast time at " .. level .. ": " .. Cast.timeFor(def, level))
+				local line = "Cast time |cffffcc00" .. string.format("%.1f", PRODUCTION[code]) .. "|r s.|n|cFF77BBFFCooldown|r"
+				AT_Check((BlzGetAbilityExtendedTooltip(id, level - 1) or ""):find(line, 1, true) ~= nil, code .. " tooltip " .. level .. " lacks the cast time line")
+			end
+		end
+	end)
+end
