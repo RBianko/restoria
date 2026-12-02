@@ -7,8 +7,10 @@ VAULT = os.path.join(ROOT, "Restoria ORPG")
 
 COMMENT = re.compile(r"%%\s*claude:\s*(.*?)\s*%%", re.S | re.I)
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
-CRITIC_COMMENT = re.compile(r"\{>>(.*?)<<\}", re.S)
-SUGGESTION = re.compile(r"\{(\+\+|--|~~)")
+ATTRS = r'((?:[A-Za-z][\w-]*="[^"{}\n]*"[ \t]*)*)'
+CRITIC_COMMENT = re.compile(r"\{" + ATTRS + r">>(.*?)<<\}", re.S)
+SUGGESTION = re.compile(r"\{" + ATTRS + r"(\+\+|--|~~)")
+CLAUDE_AUTHOR = re.compile(r'author="claude"', re.I)
 TASK = re.compile(r"^\s*[-*] \[( |/)\] (.*#claude\b.*)$", re.I)
 
 
@@ -29,8 +31,8 @@ def scan():
                 line = text.count("\n", 0, m.start()) + 1
                 found.append((rel, line, "comment", " ".join(m.group(1).split())))
             for m in CRITIC_COMMENT.finditer(text):
-                body = " ".join(m.group(1).split())
-                if body and not body.lower().startswith("claude:"):
+                body = " ".join(m.group(2).split())
+                if body and not CLAUDE_AUTHOR.search(m.group(1)):
                     line = text.count("\n", 0, m.start()) + 1
                     found.append((rel, line, "comment", body))
             pending = len(SUGGESTION.findall(text))
