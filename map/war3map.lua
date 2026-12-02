@@ -8705,7 +8705,7 @@ end
 
 -- kein patrol, no
 function s__FullInventory_isMoveOrder(orderId)
-	return (orderId == ORDER_smart) or (orderId == ORDER_move)
+	return (orderId == ORDER_smart) or (orderId == ORDER_move) or (orderId == ORDER_getitem)
 end
 
 -- onTargetOrder actually
