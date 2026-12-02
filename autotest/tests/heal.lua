@@ -193,6 +193,8 @@ do
 		local potion = CreateItem(FourCC("I56A"), GetUnitX(pet), GetUnitY(pet))
 		UnitAddItem(pet, potion)
 		AT_Check(UnitHasItem(pet, potion), "pet refused I56A")
+		-- Every healing elixir shares the 20 s cooldown of its base AIh1 with I017 from heal_pet_potion.
+		BlzEndUnitAbilityCooldown(pet, FourCC("A565"))
 		AT_Check(UnitUseItem(pet, potion), "pet could not use I56A")
 		AT_WaitUntil(function() return #heals > before end, 3)
 		local h = heals[before + 1]
@@ -202,6 +204,7 @@ do
 		SetUnitState(pet, UNIT_STATE_MANA, 0)
 		local mana = CreateItem(FourCC("I567"), GetUnitX(pet), GetUnitY(pet))
 		UnitAddItem(pet, mana)
+		BlzEndUnitAbilityCooldown(pet, FourCC("A562"))
 		AT_Check(UnitUseItem(pet, mana), "pet could not use I567")
 		AT_Check(AT_WaitUntil(function() return GetUnitState(hero, UNIT_STATE_MANA) >= 119 end, 3), "tier 2 mana potion gave " .. GetUnitState(hero, UNIT_STATE_MANA))
 		BlzSetUnitMaxHP(hero, maxLife)
