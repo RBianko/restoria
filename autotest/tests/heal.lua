@@ -188,6 +188,7 @@ do
 		local maxLife, maxMana = BlzGetUnitMaxHP(hero), BlzGetUnitMaxMana(hero)
 		BlzSetUnitMaxHP(hero, 5000)
 		SetWidgetLife(hero, 1)
+		SetWidgetLife(pet, GetUnitState(pet, UNIT_STATE_MAX_LIFE) * 0.5)
 		local before = #heals
 		local potion = CreateItem(FourCC("I56A"), GetUnitX(pet), GetUnitY(pet))
 		UnitAddItem(pet, potion)
@@ -198,6 +199,7 @@ do
 		AT_Check(h ~= nil and h.target == hero and near(h.amount, 1000), "tier 4 potion heal " .. tostring(h and h.amount))
 		BlzSetUnitMaxMana(hero, 2000)
 		SetUnitState(hero, UNIT_STATE_MANA, 0)
+		SetUnitState(pet, UNIT_STATE_MANA, 0)
 		local mana = CreateItem(FourCC("I567"), GetUnitX(pet), GetUnitY(pet))
 		UnitAddItem(pet, mana)
 		AT_Check(UnitUseItem(pet, mana), "pet could not use I567")
