@@ -8,6 +8,10 @@ Owner-facing docs moved to the Obsidian vault `Restoria ORPG/` (owner, 2026-12-0
 
 Test build `restoria_b006.w3x` (2026-12-03, `~/Downloads/claude/restoria/`) holds everything merged on 2026-12-02/03 incl. quest leftovers and item names (main at 0882fd8; full in-game suite 524/524 on macOS before the item-name merge, 12/12 smoke after). All 26 vault backlog tasks are closed; the owner's report with rulings to confirm is the vault note `Restoria ORPG/1 Обзор/Отчёт 2026-12-03.md`. In progress: cast time for magic skills (design `ai_docs/design/cast_time.md` on branch `feat/cast-core`: probes, `Cast` core, cast bar, Resurrection and Deadeye ports); per-skill cast times (plan steps 3-5) wait for the owner's answers to the six questions in the report. Owner's part: close the three gate bypasses in World Editor (`backlog.md`, picture `gate_bypasses.png`).
 
+### Cast core merged and run in game (2026-12-03, game-lane agent)
+
+`main` merged `feat/cast-core` (507594c) with no conflicts: `Cast` core, cast bar, `Spells.register` options / `Spells.onCast`, Resurrection and Deadeye on `Cast`, fixture ability `A3C1`; `objedit diffgit` against c1a742b shows only `A3C1` (w3a), `war3map.w3i` untouched. Plain tests 46/46; in game on macOS 22/22, no Lua errors (`cast_*` x12, Wellspring / Resurrection / Deadeye balance tests, the two pet order tests, `core_spells_register`, `tier2_sniper_object_data`). No fixes needed.
+
 ### Item names merged and run in game (2026-12-03, game-lane agent)
 
 `main` merged `feat/item-names` (6c03137) with no conflicts; `objedit diffgit` against ae44ed5 shows only `unam`/`utip`/`ides`/`utub` (w3t) and `ftip` (w3h), `war3map.w3i` untouched, no old item name left in `src/ tests/ autotest/ tools/` (only renamer fixtures). Plain tests 45/45; in game on macOS 12/12, no Lua errors (`save_load`, `save_load_stack_charges`, `save_load_no_stack_dupe`, `items_object_identity`, `items_stacking_limits`, `craft_chain_from_result`, the two bandit reward/Powder Run tests, the two chain trophy tests).
