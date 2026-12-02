@@ -22587,31 +22587,31 @@ Primal Balance [|cffffcc00Level 5 of 5|r]
 STRING 7698
 // Abilities: A2U4 (Primal Balance), Ubertip (Tooltip - Normal - Extended)
 {
-Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0025%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+10%|r attack speed and |cffffcc008%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Every point of STR, AGI and INT gives |cffffcc000.25|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0025%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+10%|r attack speed and |cffffcc008%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7699
 // Abilities: A2U4 (Primal Balance), Ubertip (Tooltip - Normal - Extended)
 {
-Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0027%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+12%|r attack speed and |cffffcc009%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Every point of STR, AGI and INT gives |cffffcc000.25|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0027%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+12%|r attack speed and |cffffcc009%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7700
 // Abilities: A2U4 (Primal Balance), Ubertip (Tooltip - Normal - Extended)
 {
-Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0029%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+14%|r attack speed and |cffffcc0010%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Every point of STR, AGI and INT gives |cffffcc000.25|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0029%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+14%|r attack speed and |cffffcc0010%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7701
 // Abilities: A2U4 (Primal Balance), Ubertip (Tooltip - Normal - Extended)
 {
-Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0031%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+16%|r attack speed and |cffffcc0011%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
+Every point of STR, AGI and INT gives |cffffcc000.25|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0031%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+16%|r attack speed and |cffffcc0011%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7702
 // Abilities: A2U4 (Primal Balance), Ubertip (Tooltip - Normal - Extended)
 {
-Every point of STR, AGI and INT gives |cffffcc000.5|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0033%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+18%|r attack speed and |cffffcc0012%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r
+Every point of STR, AGI and INT gives |cffffcc000.25|r attack damage. Mode follows the higher stat: |cffffcc00Bear|r while STR is at least AGI, else |cffffcc00Wolf|r.|nBear: |cffffcc0033%|r chance to block |cffffcc0020 + 0.25 x STR|r damage of an attack.|nWolf: |cffffcc00+18%|r attack speed and |cffffcc0012%|r chance to dodge an attack.|n|cFF77BBFFPassive ability|r
 }
 
 STRING 7703

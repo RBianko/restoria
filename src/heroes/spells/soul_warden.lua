@@ -17,7 +17,7 @@ SoulWarden = {
 	BLOCK_FLAT = 20.00,
 	BLOCK_STR = 0.25,
 	BLOCK_MINIMUM = 3.00,
-	PRIMAL_SHARE = 0.50,
+	PRIMAL_SHARE = 0.25,
 	BEAST_TAUNT = 300.00,
 	BEAST_TAUNT_STEP = 3.00,
 	BEAST_LEASH = 700.00,
@@ -53,7 +53,7 @@ do
 		return GetRandomInt(1, 100) <= chance
 	end
 
-	-- Primal Balance: base damage that makes every STR, AGI and INT point worth 0.5 attack, minus what the engine gives for the primary.
+	-- Primal Balance: base damage that makes every STR, AGI and INT point worth PRIMAL_SHARE attack, minus what the engine gives for the primary.
 	function SoulWarden.primalDelta(str, agi, int, engineBonus)
 		return math.floor(SoulWarden.PRIMAL_SHARE * (str + agi + int)) - engineBonus
 	end
