@@ -375,6 +375,7 @@ Lineage: **U Chain Lightning ← A00T Lightning Strike**. Dropped: Combat Balanc
 | Storm Totem | Totem on a point (15 s): zaps the nearest enemy in 600 every 1.5 s; when the Seer casts Chain Lightning within 800 of it, it casts a 50 % copy | zap 20 + 0.15 × INT | 22 + 0.17 × INT | 30 / 90 |
 
 - Chain Lightning: base `ANcl` unit target (stock `AOcl` would bounce its art to other targets than the script).
+  Cast time 1.5 s since 2026-12-03 (`design/cast_time.md`); the totem echo starts at the finish.
   Scripted bounces with `unitsNear` (nearest not yet hit), `AddLightningEx` art destroyed after 0.25 s. Static stacks
   in the shared marks store. Test: 3 dummies in a row → amounts 100 %, 75 %, 56 %; Static = 1 on each.
 - Earthsplitter: base Impale `AUim` (stock line, stun, art; damage 0). Damage scripted: enemies within 125 of the segment
@@ -448,7 +449,8 @@ Lineage: **U Lifebloom ← A00R Regeneration**. Dropped: Storm Magic, Magic of t
 - Lifebloom: base Inner Fire `Ainf` copy (as A00R, ally/self; armor/damage fields 0). Per-target state `{stacks,
   perTick, ends}`; one 1 s timer per target; bloom on expiry or in `Damage.onAfter` when life < 35 % of max.
   Test: 3 casts → 3 stacks, tick = 3 × per-stack tick; damaging the ally under 35 % triggers the bloom once.
-- Thornbind: base Entangling Roots `AEer` (root art; damage 0). Damage ELEMENTAL, heal via `Heal.apply` (heal power of
+- Thornbind: base Entangling Roots `AEer` (root art; damage 0); since 2026-12-03 an `ANcl` copy with a 1.5 s cast
+  (`design/cast_time.md`), the root a `DummyCast` of the `AEer` copy `A3D1`. Damage ELEMENTAL, heal via `Heal.apply` (heal power of
   the Keeper). Test: root lasts 2 s; the injured ally gains 50 % of the dealt amount × (1 + heal power).
 - Barkskin: base Inner Fire `Ainf` copy (different buff), `Damage.onBefore` reduction. Test: 100 → 85.
 - Grove Guardian: base `ANcl` point; new treant unit type (Treant `efon` copy), stats set at summon with
@@ -477,6 +479,8 @@ Arcane Aura; the balance tab calls A018 "almost zero").
 - Thermal Shock (rule inside Flamestrike and Frost Nova): Frost Nova on a burning target or Flamestrike on a slowed one
   → +30 % to those targets. Rewards alternating the two elements.
 - Flamestrike: base Flame Strike `AHfs` (stock delay, art; all damage 0); the handler waits 0.8 s, then enumerates.
+  Since 2026-12-03 an `ANcl` point copy with a 1.5 s cast (`design/cast_time.md`); the delay marker, pillar and embers
+  are script effects, and Thermal Shock also counts a chill that was on when the cast began.
   Positional: telegraphed, enemies can walk out. Test: dummy in the circle takes impact + 3 burn ticks; one that walked
   out after 0.5 s takes nothing.
 - Frost Nova: base `AUfn` (stock slow, art; damage 0). Test: main target × 1.5; with Thermal Shock × 1.3.

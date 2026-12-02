@@ -273,13 +273,16 @@ Deadeye become `castTime = 3.0` / `1.5` skills (their `completed` / `aimed` rule
   nova), channels (Soul Siphon), mobility, emergency buttons (Deception of Death, Barkskin, Spirit Link, Divine Aegis,
   Shield Wall), and every skill of the melee / physical professions (Knight line, Berserk line, Battle Druid / Wrath,
   Archer / Sniper except Deadeye's existing aim, Bard / Herald, Paladin).
-- **Compensation** (the caster loses auto-attack time and risks interrupts; the cooldown still runs during the cast,
+- **Compensation** (**not applied**: the owner kept every number, section 7) (the caster loses auto-attack time and risks interrupts; the cooldown still runs during the cast,
   so the rotation period is unchanged): budget per cast = share x hero DPS x CD; one cast second costs about
   0.6 x hero DPS. With share 0.35: `m = 1 + 1.7 x castTime / CD`, cap 1.40 for damage, 1.30 for heals; ultimates
   `m = 1 + 0.10 x castTime`. Both `flat` and `k` are multiplied (flat to 5, k to 0.05); mana and cooldown unchanged.
   Tier-2 rows with a single L1 number keep the tier-2 curve for L2-L5.
 
 ### 4.2 Table (19 skills: 17 new cast times + 2 existing channels moved onto `Cast`)
+The cast times apply; the columns "m", "New L1" and "New L5" are **not applied** (owner, section 7): damage, heals, mana
+and cooldowns stay as they were. Meteor keeps its 1.5 s fall.
+
 | Code | Skill | Profession | Cast (all levels) | CD | m | New L1 | New L5 (L3 for ults) | Object change |
 |---|---|---|---|---|---|---|---|---|
 | A000 | Weak healing | Elfie (base) | 1.0 | 8 | 1.00 (already 1.0 s) | INT + 10 lvl | same | `acas` → 0, rebase to `ANcl` |
@@ -317,8 +320,8 @@ Tooltips: add "Cast time |cffffcc001.5|r s." before the cooldown line (`aub1`, e
 | 0 | **Done 2026-12-03** (`autotest/tests/cast_facts.lua`, results in 5.1). **Probes** (`autotest/tests/engine_facts.lua`, logged as `FACT`): P1 A001 (`acas` 1.0): a move order 0.3 s into the cast cancels or queues? mana / CD spent? P2 `ANcl` follow-through: `stop` from a timer ends it and fires end-cast; stun (`A2S6`), silence (`A2K6`), death each end it; P3 `BlzEndUnitAbilityCooldown` on an `ANcl` right after its effect; P4 `ABILITY_RLF_FOLLOW_THROUGH_TIME` set per unit before the order takes effect; P5 `SIMPLESTATUSBAR` by type renders and `SetVertexColor` does not crash in 2.0 (screen capture); P6 potion use during a channel breaks it or not | ~2 h + one run | `engine_facts.lua`, `libs.md` | the probes themselves |
 | 1 | **Done 2026-12-03** (changes in 5.1). **Core**: `cast.lua` (state, deadline, refund, procs, events), `cast_bar.lua` (screen bar + text tag, local visibility), `Spells.register(code, fn, opts)`, `Spells.onCast`; Wellspring + `PetAfraidCast` on `onCast`; plain tests; autotests on a fixture `ANcl` copy | ~1 day | `src/core/cast.lua`, `src/core/cast_bar.lua`, `src/core/spells.lua`, `src/heroes/spells/prophet.lua`, `src/heroes/pet.lua`, `src/build_order.txt`, `src/main/trigger_init.lua`, `tests/cast_test.lua`, `autotest/tests/cast.lua`, `ai_docs/systems/heroes.md` (Skill helpers), `libs.md` | bar position at 16:9 and 4:3, only the owner sees it, overhead tag for others, refund visible |
 | 2 | **Done 2026-12-03**: both are `castTime` skills; `Prophet.completed`, `Sniper.aimed` and their end-cast listeners are gone; the aim line follows `Cast.on`. **Port the two existing timed channels** (Resurrection, Deadeye) onto `Cast` | ~2 h | `prophet.lua`, `sniper.lua`, their autotests | bar on both, same outcomes |
-| 3 | **Tier-2 `ANcl` casters**: A2E1 + ults A2S5 / A2E5 / A2O4 / A2K2: `Ncl1`, `castTime` in rows, numbers, tooltips; Meteor fall 1.0 s | ~0.5 day | `skill_scaling.lua`, `seer.lua`, `sorcerer.lua`, `overlord.lua`, `keeper.lua`, `tools/objops/cast_time_w3a.json`, tests | totem copy at finish, ult feel |
-| 4 | **Tier-2 rebases**: A2S1 (AHfs → `ANcl` point, own pillar effect), A2K3 (AEer → `ANcl`, root via a `DummyCast` `AEer`/creep copy) | ~0.5 day | `objedit rebase` ops, `sorcerer.lua`, `keeper.lua` | Fire attunement and Thermal Shock still work, root lands |
+| 3 | **Done 2026-12-03** (5.2). **Tier-2 `ANcl` casters**: A2E1 + ults A2S5 / A2E5 / A2O4 / A2K2: `Ncl1`, `castTime` in rows, numbers, tooltips; Meteor fall 1.0 s | ~0.5 day | `skill_scaling.lua`, `seer.lua`, `sorcerer.lua`, `overlord.lua`, `keeper.lua`, `tools/objops/cast_time_w3a.json`, tests | totem copy at finish, ult feel |
+| 4 | **Done 2026-12-03** (5.2). **Tier-2 rebases**: A2S1 (AHfs → `ANcl` point, own pillar effect), A2K3 (AEer → `ANcl`, root via a `DummyCast` `AEer`/creep copy) | ~0.5 day | `objedit rebase` ops, `sorcerer.lua`, `keeper.lua` | Fire attunement and Thermal Shock still work, root lands |
 | 5 | **Tier-1 casters, profession by profession** (Mage A01M/A01G; Warlock A01J; Shaman A00T; Druid A01H; Enchantress A016/A01O; base A000/A001/A003): `objedit rebase` to `ANcl` (ids kept, save v2 safe), lost stock effects back via `DummyCast` / effects, `castTime` + numbers in rows | ~1.5 days (≈2 h per profession) | `skill_scaling.lua`, `profession_skills.lua`, `high_elf.lua`, `elf.lua`, ops files, `balance` autotests | stuns / slows still land, visuals acceptable, `balance_skill_*` pass with new numbers |
 | 6 | **Docs and vault**: `heroes.md` tables, `tier2_skills.md`, `vault_export.py`, changelog line | ~2 h | `ai_docs/`, `Restoria ORPG/` | owner review |
 
@@ -367,6 +370,28 @@ What changed against 3.3-3.5:
   cast skills. Wellspring and `PetAfraidCast` listen there; `q04_06_beorn` (quest item use) stays on the effect.
 - Interrupt reasons: `cancel`, `died`, `moved`, `lost`, `range`, `script` (and `removed` on deindex, no refund).
 
+### 5.2 Steps 3-4 as built (2026-12-03, branch `feat/cast-t2`)
+- Cast times: A2E1 Chain Lightning, A2S1 Flamestrike, A2K3 Thornbind 1.5 s; ults A2S5 Meteor, A2E5 Maelstrom, A2O4
+  Plague Nova, A2K2 Grove Guardian 2.0 s. The rows in `SkillScaling.ROWS` carry `castTime`; each spell file registers
+  with `{castTime = SkillScaling.row(code).castTime}`. No numbers changed (section 7), no object `Ncl1` (5.1).
+- Rebases (`objedit rebase`, then `tools/objops/feat-cast-t2_w3a.json`): A2S1 `AHfs` → `ANcl` point target (Ncl2 2,
+  Ncl3 3 = visible + area cursor from `aare` 225, order `flamestrike`, range 800, cooldown 10 set explicitly since the
+  old values were the stock `AHfs` ones, icon `BTNWallOfFire`, button (0, 2), art cleared); A2K3 `AEer` → `ANcl` unit
+  target (Ncl2 1, Ncl3 1, order `entanglingroots`, targets `enemies,ground,neutral,organic`, level-5 mana 75 set
+  explicitly (World Editor had pruned it as the stock value), icon `BTNEntanglingRoots`, button (2, 2)).
+- Lost stock behaviour and how it came back: Flamestrike's stock delay marker, pillar and embers are script effects
+  (`FlameStrikeTarget` for the 0.8 s telegraph, `FlameStrike1` pillar, `FlameStrikeEmbers` for the 3 s burn); its stock
+  buff `BHfs` and sound are gone (the burn is a script mark). Thornbind's 2 s root is a `DummyCast` of `A3D1` (`AEer`
+  copy, 1 level, Eer1 0, 2 s units and heroes, range 1500, buff `BEer`); the root effect falls back to a one-shot
+  model if the dummy cast fails.
+- Thermal Shock: Flamestrike now lands cast point + 1.5 s + 0.8 s after the order, longer than Frost Nova's 3 s chill,
+  so a chill that was on when the cast began counts too (`Sorcerer.chilledSince`, start time from `Cast.on`).
+- Totem copy of Chain Lightning and Fire attunement happen in the handler, so at the finish. No other listener used
+  these spells' effect.
+- Tests: `tests/cast_tier2_test.lua`; in game `autotest/tests/cast_tier2.lua` (per skill `cast_t2_<code>_completes` /
+  `_interrupt_move`, totem copy, Thermal Shock from the cast start, roots, rebased object data, `cast_t2_data` pins the
+  production times and the tooltip line); the existing balance tests wait the cast time.
+
 ---
 
 ## 6. Open questions for the owner (with my default)
@@ -381,3 +406,14 @@ What changed against 3.3-3.5:
 5. **Allies see your cast** as a small text-tag bar over your hero? Default: yes, for every player who sees the hero.
 6. **Beginner heroes** (Elfie, Elf) cast 1.0 s like now (Elfie already has a native 1 s cast)? Default: yes, moved onto
    the new bar.
+
+---
+
+## 7. Owner answers (2026-12-03)
+1. Skill list and cast times of table 4.2: yes.
+2. Damage pushback: no.
+3. Compensation: no ("keep it as it is"). No damage, heal, mana or cooldown number changes; the rows only gain
+   `castTime`; Meteor keeps its 1.5 s fall; tooltips only gain the "Cast time" line.
+4. "Next cast instant" procs: none. `Cast.grantInstant` stays in the core, unused.
+5. Allies see the overhead bar: yes.
+6. Beginner heroes cast 1.0 s: yes.
