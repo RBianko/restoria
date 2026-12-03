@@ -50,6 +50,8 @@ do
 			return
 		end
 		fight(id, tuning, function(def)
+			-- A landing windup (Avalanche 1000) kills the level-1 test hero, who then stays dead for the next boss.
+			BT_GuardAll[BT_Hero()] = true
 			local since = #BT_Events
 			BT_DamageTo(id, 0.90)
 			if start then
@@ -195,6 +197,7 @@ do
 	AT_Test("boss_cast_bar_screenshot", function()
 		fight("cospar", {waveFirst = 0.50, waveWarn = 4.00}, function(def)
 			local boss = def.unit
+			BT_GuardAll[BT_Hero()] = true
 			SetCameraPosition(GetUnitX(boss), GetUnitY(boss))
 			local since = #BT_Events
 			BT_DamageTo("cospar", 0.90)
@@ -206,4 +209,5 @@ do
 			AT_Check(CastBar.overheadOf(boss) ~= nil, "bar gone before the end of the 4 s precast")
 		end)
 	end)
+
 end
