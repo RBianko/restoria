@@ -81,13 +81,22 @@ function IssueImmediateOrder(u, order) u.orders[#u.orders + 1] = order return tr
 function GetObjectName(id) return "Name " .. id end
 function GetUnitCurrentOrder(u) return u.order or 0 end
 ORDER_stunned = 851973
-local tags = 0
-function CreateTextTag() tags = tags + 1 return {} end
-function DestroyTextTag() tags = tags - 1 end
-function SetTextTagPermanent() end
-function SetTextTagText(tag, text) tag.text = text end
-function SetTextTagPos() end
-function SetTextTagVisibility(tag, v) tag.visible = v end
+local bars = 0
+local lastBar = nil
+function AddSpecialEffect(path) bars = bars + 1 lastBar = {path = path} return lastBar end
+function DestroyEffect(e) bars = bars - 1 e.destroyed = true end
+function BlzSetSpecialEffectScale(e, v) e.scale = v end
+function BlzSetSpecialEffectColor() end
+function BlzSetSpecialEffectTimeScale() end
+function BlzSetSpecialEffectTime(e, t) e.time = t end
+function BlzSetSpecialEffectAlpha(e, a) e.alpha = a end
+function BlzSetSpecialEffectPosition(e, x, y, z) e.x, e.y, e.z = x, y, z end
+function Location() return {} end
+function MoveLocation() end
+function GetLocationZ() return 0 end
+function GetUnitFlyHeight() return 0 end
+CAMERA_FIELD_TARGET_DISTANCE = 0
+function GetCameraField() return 1650 end
 local frames = {}
 function BlzFrameSetVisible(f, v) f.visible = v end
 function BlzFrameSetValue(f, v) f.value = v end
@@ -158,8 +167,6 @@ local pushedState = {started = 0, time = 1.5, deadline = 1.5}
 check(near(Cast.pushed(pushedState, 0.5), 0.5) and near(Cast.pushed(pushedState, 0.5), 0.3) and near(Cast.pushed(pushedState, 0.5), 0), "pushback capped")
 
 check(CastBar.fill(10, 12, 11) == 0.5 and CastBar.fill(10, 12, 9) == 0 and CastBar.fill(10, 12, 13) == 1 and CastBar.fill(10, 10, 10) == 1, "fill")
-check(CastBar.cells(0.5, 20) == 10 and CastBar.cells(0.02, 20) == 0 and CastBar.cells(1.2, 20) == 20, "cells")
-check(CastBar.tagText(0.25, "|cffff0303", 4) == "|cffff0303l|r|cff8c8c8clll|r", "tag text: " .. CastBar.tagText(0.25, "|cffff0303", 4))
 check(CastBar.label("Bolt", 0.72) == "Bolt  0.7" and CastBar.label("Bolt", -1) == "Bolt  0.0", "label")
 
 -- Flow with fake natives.
@@ -207,13 +214,13 @@ check(near(hero.follow[0], 2.0), "hold set to cast time + 1 s at the channel eve
 hero.mana = 460
 fire("effect", hero, "A3C1", foe, 300, 0)
 check(#effects == 1 and Cast.active(hero) ~= nil and events[#events] == "start:A3C1", "no effect at the start")
-check(fakeFrames.fg.visible and fakeFrames.text.text == "Bolt  1.0" and tags == 1, "bar shown, tag made")
+check(fakeFrames.fg.visible and fakeFrames.text.text == "Bolt  1.0" and bars == 1, "bar shown, bar over the caster made")
 advance(0.5)
 check(#effects == 1 and near(fakeFrames.fg.value, 50, 6), "half way: no effect, bar ~50: " .. tostring(fakeFrames.fg.value))
 advance(0.55)
 check(#effects == 2 and effects[2].target == foe and effects[2].level == 1, "effect after the deadline")
 check(Cast.active(hero) == nil and hero.orders[#hero.orders] == "stop" and casts[3] == "A3C1", "hold stopped, onCast at the finish")
-check(events[#events] == "finish:A3C1" and fakeFrames.done.visible and not fakeFrames.fg.visible and tags == 0, "green flash, tag gone")
+check(events[#events] == "finish:A3C1" and fakeFrames.done.visible and not fakeFrames.fg.visible and bars == 0 and lastBar.alpha == 0, "green flash, bar over the caster hidden and gone")
 fire("endcast", hero, "A3C1", foe)
 check(events[#events] == "finish:A3C1" and hero.mana == 460, "the stop's end-cast is ignored")
 advance(0.7)
@@ -302,7 +309,7 @@ local state = Cast.active(hero)
 spell.id = nil
 function GetIndexedUnit() return hero end
 deindex()
-check(Cast.active(hero) == nil and state.result == "removed" and tags == 0, "deindex drops the cast")
+check(Cast.active(hero) == nil and state.result == "removed" and bars == 0, "deindex drops the cast")
 
 check(not pcall(Spells.register, "A3C1", function() end, {castTime = 1}), "duplicate cast skill rejected")
 print("CAST_OK")
