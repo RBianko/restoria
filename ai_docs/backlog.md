@@ -7,21 +7,22 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   Hills dialog to the owner's `TP_frozen_fields`, and a provisional `frozen_fields` zone title box (-17664, -20320)..
   (-10336, -14500) carved out of Frozen Valley (the L40-42 creep tier). Owner to confirm the name, the level label and
   the box. A hero who dies there revives in the first village (`HeroSpawn1stVillage`), as anywhere in Frozen Valley.
-  `ff_teleport_button` not yet run in game.
+  ~~`ff_teleport_button` not yet run in game~~ (2026-12-03: passes in game).
 - Hero cast point / backswing from the model's stock unit and Thermal Shock chill mark 4.5 s (2026-12-03, branch
-  `fix/cast-followups`, `design/hero_attack_data.md`, `design/cast_time.md` 5.2). Not yet run in game:
-  `hero_attack_data_matches_stock` (now also compares cast point / backswing; whether the engine trims a cast backswing
-  like it trims The Captain's attack backswing is unknown), `cast_t2_A2S1_thermal_shock_long_range`,
-  `cast_t2_A2S1_thermal_shock_expired`. Needs eyes on screen: heroes with cast point 0 (Defender, Fallen, Herald, Bard,
+  `fix/cast-followups`, `design/hero_attack_data.md`, `design/cast_time.md` 5.2). ~~Not yet run in game~~ (2026-12-03:
+  `hero_attack_data_*`, the Thermal Shock tests and every `cast_*` test pass; four tests pinned to the old cast timing
+  were fixed: Warlock, Stream of Light, Insect Swarm, Requiem). Whether the engine trims a cast backswing like it trims
+  The Captain's attack backswing is still unknown. With the Warlock's backswing 0.51 (was 2.4) the hero auto-attacks
+  right after Darkness Magic. Needs eyes on screen: heroes with cast point 0 (Defender, Fallen, Herald, Bard,
   Elfie) may skip the spell animation's wind-up; Druid Storm Magic now 0.7 s before the bar; the backswing 0.2 s
   (Cursed, Damned, Rider) may cut the spell animation short. Vault tooltip of Flamestrike changed (`vault_export.py`).
 - Bandit sets (2026-12-03, branch `feat/bandit-sets`, `systems/game_systems.md` "Item sets"): Roadwarden, Exile's and
-  Highwayman's sets, the crafted pieces `I590`-`I592`, recipes `I593`-`I595` and Cospar's Seal `I596`. Plain-tested
-  only; autotests `bs_*` (`autotest/tests/bandit_sets.lua`) not yet run in game. Open:
-  - Engine assumption: item move speed bonuses (`AIms`) do not add up, the highest one counts. The Highwayman's 3-piece
-    `A598` is therefore +8 (3 over the Softsteps' `A078` +5). If `bs_set_highwayman` measures +8 more instead of +3,
-    they add up: set `A598` `Imvb` to 3 and drop `MOVE_SPEED_OVERLAP` in `tests/quest_rewards_test.py`. With another
-    move speed item above +5 (no Neck or other slot has one today) the +3 would vanish.
+  Highwayman's sets, the crafted pieces `I590`-`I592`, recipes `I593`-`I595` and Cospar's Seal `I596`. ~~Autotests
+  `bs_*` not yet run in game~~ (2026-12-03: all pass). Open:
+  - ~~Engine assumption: item move speed bonuses (`AIms`) do not add up~~ (2026-12-03, measured: the highest counts,
+    removing `A598` drops the speed by exactly 3). With another move speed item above +5 (no Neck or other slot has one
+    today) the +3 would vanish.
+  - A set's tooltip buff is not shown while the hero is invulnerable (self-only aura; `systems/libs.md`).
   - Attack speed of the Highwayman's 3-piece `A597` is checked by its `Isx1` field on the hero, not by a measured
     attack rate.
   - Needs eyes on screen: icons of the new items (`BTNInv_helmet_15`, `BTNINV_Jewelry_Talisman_01`, `BTNInv_boots_03`,
@@ -39,7 +40,8 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     `H000`, `H02K`, `H02L`, `H2W0`, `U005`, `n00V` at (-7808, 0), `n5B0`, `n5Q0` get an explicit 8.
   - `CronkHome` / `BalarHome` on World Editor's 32 grid (16 units from the old rects): boss home and respawn spot.
   - Units are created in `war3mapUnits.doo` order (handle ids differ; code that needs one unit finds it by type and
-    expects one). Check in game: `boot`, `deadly_way_world`, the boss and mentor tests.
+    expects one). ~~Check in game: `boot`, `deadly_way_world`, the boss and mentor tests~~ (2026-12-03: full suite, no
+    failure traced to creation order, handle names, starting mana or the moved rects).
   - No `war3map.lua` written by World Editor 2.0 was at hand (the owner's saves are on his PC): the output format
     follows the original map's `war3map.j` and the committed file. On the next owner save, compare its own
     `CreateAllUnits` / `CreateRegions` with ours (extract it next to `map/`, diff the two functions), and check that it writes no `SetUnitScale` for a unit scaled in the editor (the generator only warns on per-unit scale).
@@ -58,7 +60,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   - Nature Strike tooltip says "1,2 x STAT" at level 2 (typo kept); its cooldown text said 10 s for an 8 s cooldown
     (fixed to 8).
 - ~~Merged into `main` on 2026-12-02 without a game run~~ (full in-game suite on macOS 2026-12-02: 509/513 on the first run, no Lua errors; three test faults and one library gap fixed, see `handoff.md`). Not reproducible by script: a player's right-click on an item when the pet's six slots are full (scripted `smart` is rejected by the engine; `FullInventory` and its test use `getitem`); check by hand that a full pet still walks to a clicked item and stores it.
-- Boss lines and AoE circles (2026-12-02, branch `fix/bosses`, merged): checked on screen by screen capture 2026-12-02: ~~whether the image circles render~~ (type 4 rendered nothing; now type 2 drawn 1.22 x the radius, the red ring passes through units at the radius), ~~whether intro lines show~~ (Taro's intro shows above-right of the boss), ~~Cronk's facing while paused~~ (`BlzSetUnitFacingEx` turns paused units). ~~Grif's line at height 360 not seen~~ (2026-12-03: it was off screen; every line now starts just above the boss's health bar, centred). ~~With mana costs gone the creep AI casts stock boss spells on cooldown (Bloodlust, Inner Fire, Chain Lightning, Howl of Terror, Mana Burn)~~ (2026-12-03, branch `fix/boss-cooldowns`: boss-only copies `A3K0`..`A3K8` and Vulfern's `A02P` got cooldowns near the old mana-limited cadence, `systems/bosses.md` "Stock spell cooldowns"). Open: the autotests `boss_spell_cooldowns` and `boss_bloodlust_no_recast` have not run in game yet (assumed: the creep AI casts a new-rawcode copy of a stock creep spell like the original, and the preplaced Taro's `bloodluston` order turns on `A3K0`'s autocast); feel of the new cadence in play; Vulfern's `A02S` Big wolf has cooldown 0 (unchanged, mana never limited it): whether the AI recasts it non-stop is unchecked.
+- Boss lines and AoE circles (2026-12-02, branch `fix/bosses`, merged): checked on screen by screen capture 2026-12-02: ~~whether the image circles render~~ (type 4 rendered nothing; now type 2 drawn 1.22 x the radius, the red ring passes through units at the radius), ~~whether intro lines show~~ (Taro's intro shows above-right of the boss), ~~Cronk's facing while paused~~ (`BlzSetUnitFacingEx` turns paused units). ~~Grif's line at height 360 not seen~~ (2026-12-03: it was off screen; every line now starts just above the boss's health bar, centred). ~~With mana costs gone the creep AI casts stock boss spells on cooldown (Bloodlust, Inner Fire, Chain Lightning, Howl of Terror, Mana Burn)~~ (2026-12-03, branch `fix/boss-cooldowns`: boss-only copies `A3K0`..`A3K8` and Vulfern's `A02P` got cooldowns near the old mana-limited cadence, `systems/bosses.md` "Stock spell cooldowns"). ~~Open: the autotests `boss_spell_cooldowns` and `boss_bloodlust_no_recast` have not run in game yet~~ (2026-12-03: both pass; Taro casts `A3K0` on order, 15 s cooldown, no mana). Still assumed, not shown by the tests: the creep AI casts a new-rawcode copy of a stock creep spell by itself like the original, and the preplaced Taro's `bloodluston` order turns on `A3K0`'s autocast (watch a fight); feel of the new cadence in play; Vulfern's `A02S` Big wolf has cooldown 0 (unchanged, mana never limited it): whether the AI recasts it non-stop is unchecked.
 - Profession stat template (2026-12-02, branch `feat/t2-stats`, merged 2026-12-03, `systems/heroes.md` "Hero stats"):
   the four `hero_stats_*` autotests and the changed `tier2_soul_warden_*` pass in game (macOS, full suite 516/518, the
   two failures were tests pinned to the old stats, fixed). Engine facts confirmed (`systems/libs.md`): stats truncate
@@ -239,11 +241,11 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Not multiplayer-tested (single-player autotests only); the local blocks only set frame visibility, value, text,
     texture and text-tag visibility.
 - Boss cast bars (2026-12-03, branch `feat/boss-cast-bar`; `CastBar.overhead`, `fight:castBar`, nine windups wired;
-  autotests `boss_cast_bar_*` not yet run in game). Open:
-  - Not seen on screen: the overhead cells at `lineHeight - 85` and the label at `lineHeight - 120` are estimates from
-    the measured line heights and text-tag sizes (0.018 cells, 0.020 label), not measured; check on the
-    `boss_cast_bar` capture that they sit under the health bar without touching it, clear of the boss line, and are
-    readable over the boss model (Cronk's 200 puts the label about 80 above the ground).
+  ~~autotests `boss_cast_bar_*` not yet run in game~~ 2026-12-03: all pass). Open:
+  - ~~Not seen on screen~~ (2026-12-03 captures `~/Downloads/claude/restoria/screens/boss_cast_bar_*.png`, Cospar and
+    Cronk: the cells touched the health bar at `lineHeight - 85`; now cells `- 100`, label `- 138`, just under the
+    health bar, clear of the boss line, readable over the model's top). Not seen: Grif (line height 360), Balar's
+    shell tag `ЛЁД` next to the bar, a crowded fight.
   - One bar per unit: a windup that starts during another one replaces its bar (Cronk's hunt during a breath warning,
     Grif's rootbind and deadfall, a Balar shell during an avalanche warning); the first windup still lands without a bar.
   - Not wired, by choice: Cospar's Powder Charges fuse and his assassins' 4 s aim, Askara's Soul Link, Grif's uproot,
