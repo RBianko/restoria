@@ -4,6 +4,8 @@ Last updated 2026-12-03, macOS session. Read this first (start at "Next session"
 
 ## Next session (start here)
 
+Vault notes left git on 2026-12-03 (owner: Obsidian Sync between the Mac and the Windows machine replaces it; `ai_docs/tools.md` "Design vault"). A clone that still tracks the notes loses them from disk on the pull of that commit: copy `Restoria ORPG/` aside with Obsidian closed, pull, copy it back.
+
 Owner-facing docs moved to the Obsidian vault `Restoria ORPG/` (owner, 2026-12-03): reports, decisions to confirm and design for the owner are written and read only there; the Claude Docs project page mentioned further down is retired.
 
 **Cast bar model (2026-12-03, merged 4ac00af, test build b010).** At the owner's request the overhead cast bar is a real bar model, the Hive Workshop "ProgressCastingBar" (raivor, dhguardianes; credited in the quest log) in a derived copy (`tools/make_bar_model.py`), as one special effect per bar: under the health bar of a boss during its nine windups (label "Name  1.4" centred under it) and over another player's casting hero (no label, hidden for the caster's owner). The `l` text cells are gone. Full suite on macOS 626/626, no Lua errors (~40 min); plain tests 55/55; `objedit diffgit` against bc69183: every object file byte-identical. `restoria_b010.w3x` (`~/Downloads/claude/restoria/`, main 4ac00af, verified by extract + `diff -rq`) holds it. Captures `~/Downloads/claude/restoria/screens/cast_bar_model_*.png`. Open in `backlog.md` ("Overhead cast bar model"): health bars of heroes in front can cover the label, hero bar height fitted on one hero model, fog / multiplayer / World Editor keeping the import not tested.

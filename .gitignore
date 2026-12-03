@@ -9,7 +9,10 @@ wc3-forge.log
 .autotest/
 out/
 
-Restoria ORPG/.obsidian/workspace*.json
+Restoria ORPG/*
+!Restoria ORPG/.generated.json
+!Restoria ORPG/.obsidian/
+Restoria ORPG/.obsidian/*
+!Restoria ORPG/.obsidian/plugins/
 Restoria ORPG/.obsidian/plugins/*
 !Restoria ORPG/.obsidian/plugins/claude-notes/
-Restoria ORPG/.obsidian/themes/
