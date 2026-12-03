@@ -49,6 +49,14 @@ def recipes():
             for r, body in re.findall(r'\{result = "(\w+)", needs = \{(.*?)\}\},', lua("src/systems/craft.lua"))}
 
 
+def quest_rewards():
+    out = set()
+    for path in sorted((ROOT / "src/quests").glob("*.lua")):
+        for body in re.findall(r"\titems = \{(.*)\},\n", path.read_text(encoding="utf-8")):
+            out |= set(re.findall(r'\{"(\w{4})", [\d.]+\}', body))
+    return out
+
+
 def set_items():
     out = []
     for body in re.findall(r'items = \{([^}]*)\}', lua("src/systems/item_sets.lua")):
@@ -67,7 +75,7 @@ class Drops(unittest.TestCase):
     def test_rows_parsed(self):
         self.assertEqual(len(CREEPS), 19)
         self.assertEqual(len(BOSSES), 10)
-        self.assertEqual(len(SETS), 30)
+        self.assertEqual(len(SETS), 39)
 
     def test_crafted_items_from_creeps_only_at_a_very_low_chance(self):
         for unit, row in CREEPS.items():
@@ -84,10 +92,12 @@ class Drops(unittest.TestCase):
                     scroll = [c for c, _ in RECIPES[code] if ITEMS[c]["_base"] == "iwbr"]
                     self.assertTrue(set(scroll) & dropped, f"recipe of {code} drops from no creep")
 
-    def test_every_set_item_comes_from_a_boss_or_a_recipe(self):
+    def test_every_set_item_comes_from_a_boss_a_recipe_or_a_quest(self):
         boss_loot = {code for row in BOSSES.values() for code, _ in row}
+        rewards = quest_rewards()
+        self.assertIn("I58D", rewards)
         for code in SETS:
-            self.assertTrue(code in boss_loot or code in RECIPES, f"set item {code} has no source")
+            self.assertTrue(code in boss_loot or code in RECIPES or code in rewards, f"set item {code} has no source")
 
 
 class Recipes(unittest.TestCase):

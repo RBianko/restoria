@@ -21,6 +21,13 @@ do
 			tiers = {[3] = {"A5IL", "A5IM"}}, stats = {[2] = {spellPower = 0.05, healPower = 0.05}}},
 		{name = "Ghoulhide", tooltip = "A5IT", buffs = {"B5I6", "B5I7", "B5I8"}, items = {"I516", "I517", "I518"},
 			tiers = {[2] = {"A5IN", "A5IO"}, [3] = {"A5IP", "A5IQ"}}},
+		{name = "Roadwarden", tooltip = "A599", buffs = {"B590", "B591", "B592"}, items = {"I588", "I58D", "I590"},
+			tiers = {[2] = {"A590", "A591"}, [3] = {"A592", "A593"}}},
+		{name = "Exile's", tooltip = "A59A", buffs = {"B593", "B594", "B595"}, items = {"I58A", "I58B", "I591"},
+			tiers = {[2] = {"A594"}}, stats = {[2] = {healPower = 0.04}, [3] = {spellPower = 0.03, healPower = 0.03}}},
+		-- A598 is +8: item move speed bonuses take the highest, so it adds 3 over the Softsteps' 5.
+		{name = "Highwayman's", tooltip = "A59B", buffs = {"B596", "B597", "B598"}, items = {"I589", "I58C", "I592"},
+			tiers = {[2] = {"A595", "A596"}, [3] = {"A597", "A598"}}},
 	}
 
 	ItemSets.ROWS = SETS

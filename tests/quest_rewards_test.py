@@ -82,7 +82,7 @@ class BanditRewardItems(unittest.TestCase):
             item = fields(self.items, code)
             with self.subTest(item=code):
                 self.assertEqual(item[("ihtp", 0)], 30)
-                self.assertEqual(item[("unam", 0)], f"|cff00f000{name}|r (30th level)")
+                self.assertEqual(item[("unam", 0)], f"|cff0070dd{name}|r (30th level)")
                 self.assertEqual(item[("utip", 0)], item[("unam", 0)])
                 self.assertEqual(item[("icla", 0)], cls_)
                 if slot is not None:
