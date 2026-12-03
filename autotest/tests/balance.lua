@@ -170,6 +170,8 @@ do
 						local x, y = remoteSpot()
 						ally = CreateUnit(P, FourCC("H001"), x + 150, y, 180)
 						spawned[#spawned + 1] = ally
+						-- Strength adds regeneration that the regeneration field does not clear.
+						SetHeroStr(ally, 0, true)
 						BlzSetUnitMaxHP(ally, 100000)
 						SetWidgetLife(ally, 1000)
 						BlzSetUnitRealField(ally, UNIT_RF_HIT_POINTS_REGENERATION_RATE, 0)
