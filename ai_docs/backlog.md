@@ -179,7 +179,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - Save v2 checks base-skill levels against the gameplay-constant level skip (level n needs hero level 2n - 1). If a base skill ever gets its own required level or skip in object data, `SKILL_LEVEL_SKIP` in `save_load.lua` must follow, or its codes are rejected.
 
 - Zone areas (`WorldZones.LIST` in `world/world_zones.lua`, 2026-12-02) are provisional boxes drawn from creep positions; the owner checks them on the map. Open: whether the Taro'zulag gate area and the roads between Great Forest zones need their own zone, and whether Gravewatch NPC/shop names follow the Deadway Camp rename.
-- Zone title frame (`world/zone_titles.lua`): TEXT frame by type with `BlzFrameSetFont`, size and position not yet seen on screen.
+- ~~Zone title frame (`world/zone_titles.lua`): size and position not yet seen on screen~~ (2026-12-03: scaled 1.7 with a shadow copy, seen over grass, snow and town).
 
 ## Open bugs
 - Autotest `dw_unique_splinter` fails when run alone (`--only dw_unique_splinter`, also on `f7bbf97`): "the neighbour was not rooted", although the neighbour lost life; it passes inside the full suite. Suspect: alone, the hero's own attack (not the Splinter) hits the neighbour first, so the wait ends before any root.
