@@ -14,8 +14,13 @@ do
 	local FW, FH = 0.2172, 0.0149
 	local EMPTY_COLOR = "|cff8c8c8c"
 	local CELL = "l"
+	local HALF_CELLS = 105.00
+	local OVERHEAD_COLOR = "|cffff6a00"
+	local LABEL_SIZE = 0.020
 	local bg, track, fg, done, failed, border, text = nil, nil, nil, nil, nil, nil, nil
 	local shown = {}
+	local overheads = {}
+	local overheadOf = {}
 
 	function CastBar.fill(started, deadline, now)
 		local total = deadline - started
@@ -125,7 +130,7 @@ do
 
 	local function placeTag(state)
 		local caster = state.caster
-		SetTextTagPos(state.tag, GetUnitX(caster) - 105.00, GetUnitY(caster), 230.00)
+		SetTextTagPos(state.tag, GetUnitX(caster) - HALF_CELLS, GetUnitY(caster), 230.00)
 		local viewer = GetLocalPlayer()
 		SetTextTagVisibility(state.tag, (CastBar.TAG_FOR_OWNER or viewer ~= state.owner) and IsUnitVisible(caster, viewer))
 	end
@@ -174,6 +179,105 @@ do
 				screen(state.owner, false)
 			end
 		end)
+	end
+
+	function CastBar.overheadPos(x, z, labelWidth)
+		return x - HALF_CELLS, z - 85.00, x - labelWidth / 2, z - 120.00
+	end
+
+	function CastBar.overheadText(label, left)
+		return "|cffffdc78" .. CastBar.label(label, left) .. "|r"
+	end
+
+	local function endOverhead(b)
+		if b.gone then
+			return
+		end
+		b.gone = true
+		if overheadOf[b.unit] == b then
+			overheadOf[b.unit] = nil
+		end
+		for i = #overheads, 1, -1 do
+			if overheads[i] == b then
+				table.remove(overheads, i)
+			end
+		end
+		if b.tag ~= nil then
+			DestroyTextTag(b.tag)
+			b.tag = nil
+		end
+		if b.labelTag ~= nil then
+			DestroyTextTag(b.labelTag)
+			b.labelTag = nil
+		end
+	end
+
+	local function drawOverhead(b, now)
+		local u = b.unit
+		local caption = CastBar.overheadText(b.label, b.deadline - now)
+		local width = Boss.lineWidth(caption) * LABEL_SIZE / Boss.LINE_SIZE
+		local bx, bz, lx, lz = CastBar.overheadPos(GetUnitX(u), b.height + GetUnitFlyHeight(u), width)
+		local y = GetUnitY(u)
+		local seen = IsUnitVisible(u, GetLocalPlayer())
+		if b.tag ~= nil then
+			SetTextTagText(b.tag, CastBar.tagText(CastBar.fill(b.started, b.deadline, now), OVERHEAD_COLOR), 0.018)
+			SetTextTagPos(b.tag, bx, y, bz)
+			SetTextTagVisibility(b.tag, seen)
+		end
+		if b.labelTag ~= nil then
+			SetTextTagText(b.labelTag, caption, LABEL_SIZE)
+			SetTextTagPos(b.labelTag, lx, y, lz)
+			SetTextTagVisibility(b.labelTag, seen)
+		end
+	end
+
+	local function permanentTag()
+		local tag = CreateTextTag()
+		if tag ~= nil then
+			SetTextTagPermanent(tag, true)
+		end
+		return tag
+	end
+
+	function CastBar.overhead(unit, label, seconds, height)
+		local old = overheadOf[unit]
+		if old ~= nil then
+			endOverhead(old)
+		end
+		local now = Clock.now()
+		local b = {unit = unit, label = label, started = now, deadline = now + seconds, height = height or 300.00, cancel = endOverhead}
+		b.tag = permanentTag()
+		b.labelTag = permanentTag()
+		overheadOf[unit] = b
+		overheads[#overheads + 1] = b
+		drawOverhead(b, now)
+		Cast.wake()
+		return b
+	end
+
+	function CastBar.tickOverhead(now)
+		local list = {table.unpack(overheads)}
+		for i = 1, #list do
+			local b = list[i]
+			if GetUnitTypeId(b.unit) == 0 or not UnitAlive(b.unit) or now >= b.deadline then
+				endOverhead(b)
+			else
+				drawOverhead(b, now)
+			end
+		end
+		return #overheads
+	end
+
+	function CastBar.overheadCount()
+		return #overheads
+	end
+
+	function CastBar.overheadOf(unit)
+		local b = overheadOf[unit]
+		if b == nil then
+			return nil
+		end
+		return {label = b.label, remaining = math.max(0.00, b.deadline - Clock.now()), tag = b.tag ~= nil, labelTag = b.labelTag ~= nil, height = b.height}
 	end
 
 	function CastBar.frames()
