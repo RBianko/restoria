@@ -360,7 +360,7 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's telepor
 | 1 Great Forest (`TeleportT1`) | Wolf Forest→T1t1, Deep Forest→T1t2, Poisonous Lands→T1t3, Magic Grove→T1t4, Town: Middlestone→T1T2 |
 | 2 Middlestone (`TeleportT2`) | Bandit Camps→TP_bandits, Town: The Great Forest→T2T1, Town: Icy Hills (`ICY_HILLS_BUTTON`)→TP_iceHills, Town: Deadway Camp (`DEADLY_WAY_BUTTON`)→TP_deadlyWay |
 | 3 Teleport to World (`Rect_010*` ×7, loading area) | Town: The Great Forest→T2T1, Town: Middlestone→T1T2 |
-| 4 Icy Hills (`Rect_083`) | Town: Middlestone→T1T2, Town: Deadway Camp→TP_deadlyWay |
+| 4 Icy Hills (`Rect_083`) | Frozen Fields→TP_frozen_fields, Town: Middlestone→T1T2, Town: Deadway Camp→TP_deadlyWay |
 | 5 Deadway Camp (`DeadlyWayTeleport`) | Town: Middlestone→T1T2, Town: Icy Hills→TP_iceHills |
 
 ## Damage / heal printers

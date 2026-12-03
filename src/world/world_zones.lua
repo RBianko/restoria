@@ -26,6 +26,7 @@ do
 		{id = "poisonous_lands", name = "Poisonous Lands", areas = {{-3072, -17920, 4096, -12800}, "gg_rct_AmatistaArea"}},
 		{id = "the_deadly_way", name = "The Deadly Way", areas = {"gg_rct_DeadlyWay", "gg_rct_DeadlyWaySouth"}},
 		{id = "bandit_camps", name = "Bandit Camps", areas = {{-19968, -7680, -10240, -1024}, {-9472, -6144, -5120, -3840}}},
+		{id = "frozen_fields", name = "Frozen Fields", areas = {{-17664, -20320, -10336, -14500}}},
 		{id = "frozen_valley", name = "Frozen Valley", areas = {"gg_rct_Rect_076"}},
 	}
 
