@@ -778,6 +778,63 @@ do
 		AT_Equal(BlzGetUnitAbilityManaCost(wolf, FourCC("A02S"), 2), 0, "Big wolf level 3 mana cost")
 	end)
 
+	local BOSS_SPELLS = {
+		{"vulfern", "A02P", 15}, {"taro", "A3K0", 15}, {"cospar", "A3K1", 80},
+		{"noaru", "A3K2", 20}, {"noaru", "A3K3", 15}, {"noaru", "A3K4", 15},
+		{"askara", "A3K5", 60}, {"askara", "A3K6", 60}, {"cronk", "A3K7", 30}, {"balar", "A3K8", 60},
+	}
+	local SHARED_SPELLS = {"ACbl", "ACif", "ACcl", "Aenr", "Ambd", "ACdr", "ACss", "Ambb", "Acht"}
+
+	AT_Test("boss_spell_cooldowns", function()
+		for _, row in ipairs(BOSS_SPELLS) do
+			local id, code, cooldown = row[1], row[2], row[3]
+			local def = Boss.get(id)
+			if def.state == Boss.DEAD then
+				Boss.respawn(id)
+			end
+			local u = def.unit
+			AT_Check(GetUnitAbilityLevel(u, FourCC(code)) > 0, id .. " has no " .. code)
+			local value = BlzGetUnitAbilityCooldown(u, FourCC(code), 0)
+			AT_Check(math.abs(value - cooldown) < 0.01, id .. " " .. code .. " cooldown " .. value .. ", expected " .. cooldown)
+			AT_Equal(BlzGetUnitAbilityManaCost(u, FourCC(code), 0), 0, id .. " " .. code .. " mana cost")
+			for _, shared in ipairs(SHARED_SPELLS) do
+				AT_Equal(GetUnitAbilityLevel(u, FourCC(shared)), 0, id .. " carries the shared " .. shared)
+			end
+		end
+	end)
+
+	AT_Test("boss_bloodlust_no_recast", function()
+		taroFight(function()
+			local boss = Boss.unit("taro")
+			local id = FourCC("A3K0")
+			local casts = {}
+			local t = CreateTrigger()
+			TriggerRegisterUnitEvent(t, boss, EVENT_UNIT_SPELL_EFFECT)
+			TriggerAddAction(t, function()
+				if GetSpellAbilityId() == id then
+					casts[#casts + 1] = AT_Now()
+				end
+			end)
+			local ok, err = pcall(function()
+				BlzEndUnitAbilityCooldown(boss, id)
+				IssueImmediateOrder(boss, "bloodluston")
+				AT_Check(IssueTargetOrder(boss, "bloodlust", boss), "bloodlust order rejected")
+				AT_Check(AT_WaitUntil(function() return #casts > 0 end, 3, 0.05), "Taro did not cast A3K0")
+				local first = casts[1]
+				local left = BlzGetUnitAbilityCooldownRemaining(boss, id)
+				AT_Check(left > 14 and left < 15.01, "cooldown left after the cast " .. left)
+				AT_Wait(1)
+				IssueTargetOrder(boss, "bloodlust", boss)
+				AT_Wait(math.max(0, first + 14.5 - AT_Now()))
+				AT_Equal(#casts, 1, "Bloodlust casts within 14.5 s of the first")
+				AT_WaitUntil(function() return #casts > 1 end, 3, 0.1)
+				AT_Log("INFO taro bloodlust casts " .. #casts .. (casts[2] and string.format(", the second %.1f s after the first", casts[2] - first) or ", no recast by 17.5 s"))
+			end)
+			DestroyTrigger(t)
+			AT_Check(ok, err)
+		end)
+	end)
+
 	AT_Test("boss_intro_line", function()
 		local h = BT_Hero()
 		SetUnitInvulnerable(h, true)
@@ -3119,9 +3176,10 @@ do
 		AT_Check(math.abs(armor - 22) < 0.5, "armor " .. armor)
 		local value = BlzGetUnitAttackCooldown(u, 0)
 		AT_Check(math.abs(value - BASE_COOLDOWN) < 0.01, "attack cooldown " .. value)
-		for _, code in ipairs({"Acht", "ACce", "ACvp"}) do
-			AT_Check(GetUnitAbilityLevel(u, FourCC(code)) > 0, "stock ability " .. code .. " missing")
+		for _, code in ipairs({"A3K8", "ACce", "ACvp"}) do
+			AT_Check(GetUnitAbilityLevel(u, FourCC(code)) > 0, "ability " .. code .. " missing")
 		end
+		AT_Equal(GetUnitAbilityLevel(u, FourCC("Acht")), 0, "shared Howl of Terror Acht")
 	end
 
 	AT_Test("balar_stats", function()
