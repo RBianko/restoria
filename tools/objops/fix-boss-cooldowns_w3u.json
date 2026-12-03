@@ -1,0 +1,8 @@
+[
+  {"op": "set", "obj": "n00N", "field": "uabi", "level": 0, "type": "string", "value": "ACct,A3K0,SCae,ACat,ACen"},
+  {"op": "set", "obj": "n000", "field": "uabi", "level": 0, "type": "string", "value": "ACac,A3K1"},
+  {"op": "set", "obj": "n008", "field": "uabi", "level": 0, "type": "string", "value": "AInv,A3K2,A3K3,ACbh,A3K4"},
+  {"op": "set", "obj": "ndqp", "field": "uabi", "level": 0, "type": "string", "value": "A3K5,A3K6"},
+  {"op": "set", "obj": "nsw3", "field": "uabi", "level": 0, "type": "string", "value": "Afbb,A3K7"},
+  {"op": "set", "obj": "nfov", "field": "uabi", "level": 0, "type": "string", "value": "A3K8,ACce,ACvp"}
+]
