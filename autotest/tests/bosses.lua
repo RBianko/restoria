@@ -2305,8 +2305,11 @@ do
 			end, function()
 				local fx = BT_LiveFx()
 				local since = #BT_Events
+				-- Held on the first charge's spot: walking at the hero he could leave it before the fuse.
+				PauseUnit(boss, true)
 				BT_DamageTo("cospar", 0.59)
 				AT_Check(BT_WaitEvent(since, "cospar", "cospar_dazed", 3) ~= nil, "boss not dazed")
+				PauseUnit(boss, false)
 				def.tuning.chargeFuse = 30.00
 				local dazedAt = #BT_Events
 				AT_Check(BT_WaitEvent(dazedAt, "cospar", "charge", 2.5) ~= nil, "no charge after the daze")
