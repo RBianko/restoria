@@ -32,6 +32,9 @@
 | v0.9 | 2026-12-03: every recipe is named [Recipe] <item> in one light blue color |
 | v0.9 | 2026-12-03: cast time for magic skills, WoW style: the hero stands and casts, a cast bar shows the progress, allies see a small bar over the caster; a new order, stun, silence or death interrupts the cast and gives the mana and the cooldown back |
 | v0.9 | 2026-12-03: cast times: Weak Healing, Magical Strike, Nature Strike 1.0 s; Lightning Strike, Magic of Light, Storm Magic, Ice Magic, Flamestrike, Chain Lightning, Thornbind 1.5 s; Magic of Darkness, Stream of Light, Fire Magic 2.0 s; ultimates Meteor, Maelstrom, Plague Nova, Grove Guardian 2.0 s; Resurrection 3.0 s and Deadeye 1.5 s as before; damage, healing, cooldowns and mana unchanged |
+| v0.9 | 2026-12-03: profession heroes attack with the timing, sound and projectile of their model: hits land with the swing, Archer and Sniper shoot arrows, casters use their model's missile |
+| v0.9 | 2026-12-03: zone name on entry is larger (about 1.7x, with a shadow) and stays 5 s |
+| v0.9 | 2026-12-03: boss lines appear right above the boss's health bar, centred |
 | v0.9 | added Damage and Heal printing |
 | v0.9 | reworked Beginners skills |
 | v0.9 | reworked 1st profession skills progression — now you get 1st skill at lvl 10, 2nd at lvl 12 and 3rd at lvl 15 |
