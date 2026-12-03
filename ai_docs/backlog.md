@@ -5,6 +5,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Open
 - Cast time for the tier-1 and beginner casters (2026-12-03, branch `feat/cast-t1`, `systems/heroes.md` "Profession
   skill formulas"): ten skills rebased onto `ANcl`, stock effects back through dummy copies A3E1-A3E5 and script art.
+  Merged into `main` with `feat/cast-t2` (be05471); full in-game suite 594/594, no Lua errors (2026-12-03, macOS).
   Needs eyes on screen:
   - Dummy missiles (Nature Strike, Magic of Darkness, Ice Magic, Fire Magic) leave the `h01T` dummy at the caster's
     position (no model, so no launch point), not the hero's hand.
