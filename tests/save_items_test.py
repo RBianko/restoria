@@ -45,7 +45,9 @@ class SavedItemTypes(unittest.TestCase):
         self.assertEqual(items.index("I56B") + 1, 189)
         self.assertEqual(items.index("I588") + 1, 190)
         self.assertEqual(items.index("I58D") + 1, 195)
-        self.assertEqual(len(items), 195)
+        for number, code in enumerate(("I590", "I591", "I592", "I593", "I594", "I595", "I596"), 196):
+            self.assertEqual(items.index(code) + 1, number, code)
+        self.assertEqual(len(items), 202)
 
 
 if __name__ == "__main__":

@@ -66,7 +66,7 @@ RESOURCES = {code for code, o in ITEMS.items() if o["_base"] == "rat3"}
 class Drops(unittest.TestCase):
     def test_rows_parsed(self):
         self.assertEqual(len(CREEPS), 19)
-        self.assertEqual(len(BOSSES), 9)
+        self.assertEqual(len(BOSSES), 10)
         self.assertEqual(len(SETS), 30)
 
     def test_crafted_items_from_creeps_only_at_a_very_low_chance(self):
