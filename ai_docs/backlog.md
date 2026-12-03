@@ -233,8 +233,8 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   `Spells.onCast`; Resurrection and Deadeye ported). Open:
   - Not seen on screen: the cast bar (two `SIMPLESTATUSBAR` frames at (0.40, 0.19), 0.20 x 0.014, dark background by
     vertex colour, yellow / green / red team-colour fill, label above) at 16:9 and 4:3, and whether it overlaps the
-    command card or the portrait; the overhead text tag (`l` cells in the player colour) needs a second player to be
-    seen at all (hidden for the owner, `CastBar.TAG_FOR_OWNER`).
+    command card or the portrait; the bar over the caster (now a model, see "Overhead cast bar model") needs a second
+    player to be seen in a real game (hidden for the owner, `CastBar.TAG_FOR_OWNER`).
   - Felt cast time = hero cast point (0.3-0.5 s, before `SPELL_EFFECT`) + cast time; the bar covers only the second part.
   - A potion used during a cast interrupts it (engine, P6); refunded, but players may find it harsh.
   - ~~`CastBar.overhead(unit, label, seconds)` for boss windups (design 3.1) not built.~~ Built, see the next item.
@@ -250,21 +250,20 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     Grif's rootbind and deadfall, a Balar shell during an avalanche warning); the first windup still lands without a bar.
   - Not wired, by choice: Cospar's Powder Charges fuse and his assassins' 4 s aim, Askara's Soul Link, Grif's uproot,
     Noaru's ultimate, Amatista's eggs (`bosses.md`). Owner may want the charges or the aim on a bar of their own.
-  - Not multiplayer-tested: only `SetTextTagVisibility` runs with a local value.
-- Overhead cast bar model, stage 1 (2026-12-03, branch `feat/cast-bar-model`; boss windups draw
-  `ProgressCastingBar.mdx` as a special effect, `CastBar.MODEL`, design `cast_time.md` 5.1; captures
-  `~/Downloads/claude/restoria/screens/cast_bar_model_{cospar,cronk}_{1000,default,2500}_{30,70}.png`, crops
-  `cast_bar_model_{cospar,cronk}_crop.png`). Open:
-  - Stage 2: hero bars for allies (`CastBar.start` still uses the `l` cells tag), then remove the cells code and
-    `CastBar.MODEL`; captures of all nine windups (only Cospar's Shockwave and Cronk's Frost Breath were captured);
-    the full suite.
-  - The label and the right end of the bar are covered by the health bars of heroes and guards next to the boss
-    (health bars draw over text tags and effects); not solved by the model.
-  - At `-zoom 1000` the gap between the health bar and the bar is about twice the default one (layout measured from
-    captures, not from engine data).
-  - Not tested: fog of war / black mask on the effect (alpha 0 without vision is set by `CastBar`), multiplayer (only
-    alpha, scale and position are local), World Editor keeping the import (`war3map.imp` entry added by
-    `tools/war3imp.py`, round trip not done).
+  - Not multiplayer-tested: the label's `SetTextTagVisibility` / position and the bar's alpha, scale and position run with local values.
+- Overhead cast bar model (2026-12-03, branch `feat/cast-bar-model`; boss windups and other players' hero casts draw
+  `ProgressCastingBar.mdx` as a special effect, the text cells are gone, design `cast_time.md` 5.1; captures
+  `~/Downloads/claude/restoria/screens/cast_bar_model_*.png`: three zooms for Cospar and Cronk, all nine windups at
+  50 % (`cast_bar_model_all_*`), a hero cast at zoom 1000 and default (`cast_bar_model_hero_*`)). Open:
+  - The label and the right end of a boss bar can be covered by the health bars of heroes and guards standing in front
+    of the boss, and by a zone title (Grif's Rootbind label under "The Deadly Way"); health bars and zone titles draw
+    over text tags and effects.
+  - Placement is fitted from captures: the hero bar's height (77 + 72 k) was measured on `H001`; taller or flying
+    hero models may put it closer to or farther from their health bar. At `-zoom 1000` the boss bar's gap under the
+    health bar is about twice the default one.
+  - Not tested: fog of war / black mask on the effect (alpha 0 without vision is set by `CastBar`), a hero bar seen
+    by a second player (multiplayer; single player shows it only with `TAG_FOR_OWNER`), World Editor keeping the
+    import (`war3map.imp` entry added by `tools/war3imp.py`, round trip not done).
 - Tier-2 cast times (2026-12-03, branch `feat/cast-t2`, plan steps 3-4 of `design/cast_time.md`, section 5.2: A2E1,
   A2S1, A2K3 1.5 s; ults A2S5, A2E5, A2O4, A2K2 2.0 s; A2S1 and A2K3 rebased to `ANcl`; the 37 selected autotests,
   `cast_t2_*` and the changed `balance_skill_*` / `tier2_*`, pass in game on macOS, no Lua errors). Open:
