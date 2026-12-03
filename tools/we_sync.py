@@ -5,7 +5,8 @@ usage: python3 -I tools/we_sync.py <owner_save.w3x> [--dry-run]
 Copies every file of the save except war3map.lua over map/ (files the save no longer has are removed), runs
 tools/build.py (which regenerates src/generated/ from map/) and the plain tests, then prints the typed diffs
 against HEAD. --dry-run writes nothing to map/ or src/ and prints the same diffs against the current map/.
-Refuses a dirty map/ or src/generated/; exits non-zero on a file World Editor does not write or a failing step.
+Refuses a dirty map/ or src/generated/; exits non-zero on a file World Editor does not write or a failing step,
+and then prints how to roll map/ back.
 """
 import argparse
 import fnmatch
@@ -21,7 +22,6 @@ import gen_placed
 import mpq
 
 ROOT = Path(__file__).resolve().parent.parent
-MAP = ROOT / "map"
 TOOLS = ROOT / "tools"
 SCRIPT = "war3map.lua"
 OBJECT_EXTS = ("w3a", "w3b", "w3d", "w3h", "w3q", "w3t", "w3u")
@@ -40,8 +40,8 @@ class SyncError(Exception):
     pass
 
 
-def git(*args):
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, check=True).stdout
+def git(root, *args):
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True).stdout
 
 
 def imported_paths(imp):
@@ -81,32 +81,33 @@ def read_save(path):
     return out
 
 
-def tracked_map_files():
-    return [name[len("map/"):] for name in git("ls-files", "-z", "map").decode("utf-8").split("\0") if name]
+def tracked_map_files(root):
+    return [name[len("map/"):] for name in git(root, "ls-files", "-z", "map").decode("utf-8").split("\0") if name]
 
 
-def plan(save):
+def plan(save, root=ROOT):
     expected = WE_FILES | imported_paths(save.get("war3map.imp", b""))
     unexpected = sorted(name for name in save if name.lower() not in expected)
-    tracked = {name.lower(): name for name in tracked_map_files()}
+    tracked = {name.lower(): name for name in tracked_map_files(root)}
     added, changed, same = [], [], []
     for name in sorted(save):
-        if name.lower() == SCRIPT:
+        if name.lower() == SCRIPT or name in unexpected:
             continue
         current = tracked.get(name.lower())
         if current is None:
             added.append(name)
-        elif (MAP / current).read_bytes() != save[name]:
-            changed.append(current)
+        elif (root / "map" / current).read_bytes() != save[name]:
+            changed.append((name, current))
         else:
-            same.append(current)
-    removed = sorted(name for low, name in tracked.items() if low != SCRIPT and low not in {n.lower() for n in save})
+            same.append((name, current))
+    in_save = {n.lower() for n in save}
+    removed = sorted(name for low, name in tracked.items() if low != SCRIPT and low not in in_save)
     return unexpected, added, changed, removed, same
 
 
-def run_step(title, cmd, ok_codes=(0,)):
+def run_step(root, title, cmd, ok_codes=(0,)):
     print(f"\n== {title}")
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
     out = (r.stdout + r.stderr).rstrip()
     if out:
         print(out)
@@ -116,7 +117,7 @@ def run_step(title, cmd, ok_codes=(0,)):
     return True
 
 
-def typed_diffs(old_dir, new_dir, names, objects_cmd):
+def typed_diffs(root, old_dir, new_dir, names, objects_cmd):
     ok = True
     py = [sys.executable, "-I"]
     exts = sorted({e for e in OBJECT_EXTS for n in names if n.lower() in (f"war3map.{e}", f"war3mapskin.{e}")})
@@ -125,12 +126,39 @@ def typed_diffs(old_dir, new_dir, names, objects_cmd):
     for name in names:
         script = TYPED.get(name.lower())
         if script and (old_dir / name).exists() and (new_dir / name).exists():
-            ok &= run_step(f"{name}: {script}", py + [str(TOOLS / "we_import" / script), str(old_dir / name),
-                                                       str(new_dir / name)])
+            ok &= run_step(root, f"{name}: {script}", py + [str(TOOLS / "we_import" / script), str(old_dir / name),
+                                                             str(new_dir / name)])
     return ok
 
 
-def main(argv=None):
+def rollback_hint(added):
+    print("\nto undo the sync:")
+    print("  git checkout -- map src/generated")
+    for name in added:
+        print(f'  rm "map/{name}"')
+
+
+def dry_run(root, scratch, changed):
+    names = [m for _, m in changed]
+    ok = typed_diffs(root, root / "map", scratch, names, lambda exts: all([
+        run_step(root, f"objects: objedit diff {ext}", [sys.executable, "-I", str(TOOLS / "objedit.py"), "diff",
+                                                       str(root / "map" / f"war3map.{ext}"),
+                                                       str(scratch / f"war3map.{ext}")], ok_codes=(0, 1))
+        for ext in exts if (root / "map" / f"war3map.{ext}").exists() and (scratch / f"war3map.{ext}").exists()]))
+    print("\n== generated script side (src/generated/)")
+    try:
+        warnings = []
+        stale = gen_placed.stale(gen_placed.generate(map_dir=scratch, root=root, warnings=warnings), root)
+        for line in warnings:
+            print(line)
+        print("would regenerate: " + (", ".join(stale) if stale else "nothing"))
+    except gen_placed.PlacedError as e:
+        print(f"FAILED: {e}")
+        ok = False
+    return ok
+
+
+def main(argv=None, root=ROOT):
     ap = argparse.ArgumentParser(description="Bring a World Editor save into map/ and regenerate the script side.")
     ap.add_argument("save")
     ap.add_argument("--dry-run", action="store_true", help="print what would change; write nothing")
@@ -140,7 +168,7 @@ def main(argv=None):
         sys.exit(f"refusing {save_path.name}: the untouched originals are never synced")
     if not save_path.is_file():
         sys.exit(f"{save_path}: no such file")
-    dirty = git("status", "--porcelain", "--", "map", "src/generated").decode()
+    dirty = git(root, "status", "--porcelain", "--", "map", "src/generated").decode()
     if dirty:
         sys.exit("map/ or src/generated/ has uncommitted changes; commit or reset them first:\n" + dirty.rstrip())
 
@@ -148,12 +176,15 @@ def main(argv=None):
         save = read_save(save_path)
     except (SyncError, ValueError, NotImplementedError) as e:
         sys.exit(f"cannot read {save_path.name}: {e}")
-    unexpected, added, changed, removed, same = plan(save)
+    unexpected, added, changed, removed, same = plan(save, root)
     print(f"{save_path.name}: {len(save)} files; {len(changed)} changed, {len(added)} new, {len(removed)} gone, "
           f"{len(same)} unchanged (war3map.lua is ours and is skipped)")
-    for label, names in (("NEW", added), ("CHANGED", changed), ("GONE", removed)):
+    for label, names in (("NEW", added), ("CHANGED", [m for _, m in changed]), ("GONE", removed)):
         for name in names:
             print(f"  {label:8}{name}")
+    for s, m in changed + same:
+        if s != m:
+            print(f"  note: the save spells {m} as {s}; map/ keeps {m}")
     ok = True
     if unexpected:
         print("\nfiles World Editor does not write (not a map file and not in war3map.imp):")
@@ -162,7 +193,7 @@ def main(argv=None):
         if not args.dry_run:
             sys.exit(1)
         ok = False
-        added = [name for name in added if name not in unexpected]
+
     with tempfile.TemporaryDirectory(prefix="we_sync_") as tmp:
         scratch = Path(tmp) / "save"
         for name, data in save.items():
@@ -171,41 +202,45 @@ def main(argv=None):
             out.write_bytes(data)
 
         if args.dry_run:
-            ok &= typed_diffs(MAP, scratch, changed, lambda exts: all([
-                run_step(f"objects: objedit diff {ext}", [sys.executable, "-I", str(TOOLS / "objedit.py"), "diff",
-                                                         str(MAP / f"war3map.{ext}"), str(scratch / f"war3map.{ext}")],
-                         ok_codes=(0, 1))
-                for ext in exts if (MAP / f"war3map.{ext}").exists() and (scratch / f"war3map.{ext}").exists()]))
-            print("\n== generated script side (src/generated/)")
-            try:
-                stale = gen_placed.stale(gen_placed.generate(map_dir=scratch))
-                print("would regenerate: " + (", ".join(stale) if stale else "nothing"))
-            except gen_placed.PlacedError as e:
-                print(f"FAILED: {e}")
-                ok = False
+            ok &= dry_run(root, scratch, changed)
             print("\ndry run: map/ and src/ untouched")
             sys.exit(0 if ok else 1)
 
-        for name in added + changed:
-            target = MAP / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(scratch / name, target)
-        for name in removed:
-            (MAP / name).unlink()
+        try:
+            for save_name, map_name in [(n, n) for n in added] + changed:
+                target = root / "map" / map_name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(scratch / save_name, target)
+            for name in removed:
+                (root / "map" / name).unlink()
+        except OSError as e:
+            print(f"\nFAILED while writing map/: {e}")
+            rollback_hint(added)
+            sys.exit(1)
 
-        ok &= run_step("build (regenerates src/generated/ from map/)", [sys.executable, str(TOOLS / "build.py")])
-        ok &= run_step("plain tests", [sys.executable, str(TOOLS / "test.py")])
+        ok &= run_step(root, "build (regenerates src/generated/ from map/)", [sys.executable, str(root / "tools" / "build.py")])
+        ok &= run_step(root, "plain tests", [sys.executable, str(root / "tools" / "test.py")])
 
         head = Path(tmp) / "head"
-        for name in changed:
-            if name.lower() in TYPED:
-                (head / name).parent.mkdir(parents=True, exist_ok=True)
-                (head / name).write_bytes(git("show", f"HEAD:map/{name}"))
-        ok &= typed_diffs(head, MAP, changed, lambda exts: run_step(
-            "objects: objedit diffgit . HEAD", [sys.executable, "-I", str(TOOLS / "objedit.py"), "diffgit", ".", "HEAD",
-                                                ",".join(exts)], ok_codes=(0, 1)))
-    print("\n" + ("synced: review git diff, then commit" if ok else "sync finished with failures (see above)"))
-    sys.exit(0 if ok else 1)
+        names = [m for _, m in changed]
+        try:
+            for name in names:
+                if name.lower() in TYPED:
+                    (head / name).parent.mkdir(parents=True, exist_ok=True)
+                    (head / name).write_bytes(git(root, "show", f"HEAD:map/{name}"))
+            ok &= typed_diffs(root, head, root / "map", names, lambda exts: run_step(
+                root, "objects: objedit diffgit . HEAD",
+                [sys.executable, "-I", str(TOOLS / "objedit.py"), "diffgit", ".", "HEAD", ",".join(exts)],
+                ok_codes=(0, 1)))
+        except (OSError, subprocess.CalledProcessError) as e:
+            print(f"\nFAILED while diffing: {e}")
+            ok = False
+    if ok:
+        print("\nsynced: review git diff, then commit")
+        sys.exit(0)
+    print("\nsync finished with failures (see above); map/ holds the save")
+    rollback_hint(added)
+    sys.exit(1)
 
 
 if __name__ == "__main__":
