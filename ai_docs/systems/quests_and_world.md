@@ -96,8 +96,8 @@ the trophy opens are both idle; the legacy givers of Q4, Q7 and Q9 take it from 
 ## Quest table
 
 Givers: Kerso = `gg_unit_h02I_0246` "Peasant Kerso"; Eydirsgul = `gg_unit_h01Q_0026` "Nature's Guardian Eydirsgul";
-King = `gg_unit_h02A_0101` "King Alred"; Priestess = `gg_unit_h02D_0001` "Priestess of the Moon"; Rilai = `gg_unit_h02C_0245` "Ice Mage Rilai";
-Garr = `gg_unit_h005_0030` "Stonebeard Garr"; Stranger = `gg_unit_h009_0164` "Druid Stranger".
+King = `gg_unit_h02A_0101` "King Alred"; Priestess = `h02D` "Priestess of the Moon"; Rilai = `h02C` "Ice Mage Rilai";
+Garr = `h005` "Stonebeard Garr"; Stranger = `gg_unit_h009_0164` "Druid Stranger". (Priestess, Rilai and Garr are found by type and position, `quests/middlestone.lua`.)
 N = `udg_PlayersCount` at 2 s.
 
 ### Text conventions
@@ -328,7 +328,7 @@ Design and the 14 rows: `design/tier2_quests.md`. One row per tier-2 profession 
 ## OpenGates, Secrets, Azus
 
 - **OpenGates** (`events.lua:36`): disabled at init; enabled by Taro'zulag's `onDeath` (`src/bosses/taro_zulag.lua`).
-  Taro'zulag `gg_unit_n00N_0152` drops `I019` "Key to the East Gate" (100 % on every kill, `Drops` row `taro`). Any unit entering
+  Taro'zulag (`n00N`) drops `I019` "Key to the East Gate" (100 % on every kill, `Drops` row `taro`). Any unit entering
   `gg_rct_5lvlinst_enter` with I019 in any slot opens `gg_dest_B004_12312` "Great Eastern Gate". Key is not consumed, gate never closes.
 - **SecretAdd** (`secrets.lua`): runs at init, `SetUnitInvulnerable(gg_unit_n00F_0106, true)` ("The bloody wolf", Neutral Aggressive).
   Nothing in `src/` ever makes it vulnerable again. That is the whole "Secrets" module.
@@ -381,7 +381,7 @@ Autotests (`autotest/tests/deadly_way.lua`, real types, pass in game 2026-11-30;
 
 ### The Deadly Way zone (45-55, provisional placement 2026-11-30)
 Design: `design/location_45.md`. The island is walkable paint only (no cliffs or doodads yet); everything below was placed by an agent so the zone is playable before the owner terraforms, and every spot may move (move the `.doo` unit and its line in `generated/units.lua`, or the rect in wc3-forge and `generated/regions.lua`).
-- Units (in `war3mapUnits.doo` and `generated/units.lua`): 58 creeps (Neutral Aggressive, 25 packs: Boneyard west, Carrion Fields north-east, Weeping Hollow east, Rotroot Barrens south), Grif `n5G0` on `gg_rct_GrifHome`; Player 9 (index 8): Warden Halvar `h5H0` (-12750, -23300), Sister Maelin `h5M0` (-13050, -23300), teleport assistant `gg_unit_h021_0884` (-12740, -22990); Neutral Passive: Gravewatch Quartermaster `n5Q0` (-13248, -23616, sells `I017`, `I018`; the items agent appends the zone shop items and recipes), Gravewatch Spellbooks Vendor `n5B0` (-12544, -23616, sells `I2B1`, `I2B2`). Halvar, Maelin and the assistant carry `Avul`; the two shops are invulnerable as `ngme` copies.
+- Units (in `war3mapUnits.doo` and `generated/units.lua`): 58 creeps (Neutral Aggressive, 25 packs: Boneyard west, Carrion Fields north-east, Weeping Hollow east, Rotroot Barrens south), Grif `n5G0` on `gg_rct_GrifHome`; Player 9 (index 8): Warden Halvar `h5H0` (-12750, -23300), Sister Maelin `h5M0` (-13050, -23300), teleport assistant `gg_unit_h021_0535` (since moved by the owner to (-7516, 342)); Neutral Passive: Gravewatch Quartermaster `n5Q0` (-13248, -23616, sells `I017`, `I018`; the items agent appends the zone shop items and recipes), Gravewatch Spellbooks Vendor `n5B0` (-12544, -23616, sells `I2B1`, `I2B2`). Halvar, Maelin and the assistant carry `Avul`; the two shops are invulnerable as `ngme` copies.
 - Rects: `gg_rct_DeadlyWay` (-16704, -29888)..(-8320, -22528) (whole island; its north-west corner also covers an empty tail of the Balar plateau), `gg_rct_GravewatchRespawn` (town centre), `gg_rct_TP_deadlyWay` (teleport arrival), `gg_rct_DeadlyWayTeleport` (dialog trigger next to the assistant), `gg_rct_GrifHome` (128 x 128 around Grif, (-15264, 2848)..(-15136, 2976): on 2026-11-30 the owner moved Grif off the island to (-15195, 2916), where the decorative fallen tree scene stood; the scene's 20 units are deleted).
 - Travel (`systems/teleport.lua`): the zone's town is Deadway Camp (the vault's Gravewatch). Button "Town: Deadway Camp" (`DEADLY_WAY_BUTTON`) in dialog 2 (Middlestone, `udg_TeleportDbT2[4]`) and dialog 4 (Icy Hills, `udg_TeleportDbT4[2]`), both to `gg_rct_TP_deadlyWay`, added only when that rect exists and the zone's gate is open (2026-12-02). Dialog 5 `udg_TeleportDT[5]` "Deadway Camp" on `gg_rct_DeadlyWayTeleport` (`InitTrig_Teleport_DeadlyWay`; enter trigger skipped without the rect): "Town: Middlestone" → `gg_rct_TeleportT1T2`, "Town: Icy Hills" → `gg_rct_TP_iceHills`, Cancel.
 - Respawn (`heroes/respawn.lua`): `Respawn.spawnRect(x, y)` picks the revive rect by the death spot: inside `gg_rct_DeadlyWay` → `gg_rct_GravewatchRespawn`, else `gg_rct_HeroSpawn1stVillage`; a missing rect falls back to the village.

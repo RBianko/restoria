@@ -7,6 +7,8 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_placed
 from lint import find_problems
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,6 +76,21 @@ def main():
     parser = argparse.ArgumentParser(description="Build map/war3map.lua from src/ in src/build_order.txt order.")
     parser.add_argument("--check", action="store_true", help="fail if map/war3map.lua differs from a fresh build")
     args = parser.parse_args()
+
+    warnings = []
+    try:
+        placed = gen_placed.generate(warnings=warnings)
+    except gen_placed.PlacedError as e:
+        sys.exit(str(e))
+    for line in warnings:
+        print(line, file=sys.stderr)
+    if args.check:
+        stale = gen_placed.stale(placed)
+        if stale:
+            sys.exit("stale against map/: " + ", ".join(stale) + " (run python3 tools/build.py)")
+    else:
+        for rel in gen_placed.write(placed):
+            print(f"generated {rel} from map/")
 
     entries = read_order()
     errors = check_sources(entries)

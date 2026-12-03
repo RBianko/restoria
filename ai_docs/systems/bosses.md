@@ -99,17 +99,17 @@ ordinary creep/add, not the boss.
 
 | Boss (file) | Rawcode / name (wts) | Unit handle | Home | Type |
 |---|---|---|---|---|
-| Vulfern (`vulfern.lua`) | `n004` "Wolfern, Predator" | not a global (units.lua:553, at -2112,-13780) | open world, respawn rect `gg_rct_Rect_020` | open-world, respawns |
-| Bernaoz (`bernaoz.lua`) | `n00G` "Bernaoz, Ancient Beast" | not a global (units.lua:605, at -9802,-9048) | open world, `gg_rct_Rect_039` | open-world, respawns |
-| Taro'zulag (`taro_zulag.lua`) | `n00N` "Taro'zulag, The Forest Hunter" | `gg_unit_n00N_0152` (units.lua:611) | open world, `gg_rct_Rect_040`, next to gate rect `gg_rct_5lvlinst_enter` | open-world, respawns |
-| Cospar (`cospar.lua`) | `n000` "Cospar, Bandits Lord" | not a global (units.lua:573, at -12596,-6105) | open world (Bandit Camps), `gg_rct_CosparHome` | open-world, respawns |
-| Askara (`askara.lua`) | `ndqp` "Askara, The Demoness Supreme" | not a global (units.lua:791, at -13375,-10997) | open world (Frozen Valley), `gg_rct_AskaraHome` | open-world, respawns |
-| Cronk (`cronk.lua`) | `nsw3` "Cronk, Hound of the Hounds" | not a global (units.lua:786, at -17871,-12911) | open world (Frozen Valley), `gg_rct_CronkHome` | open-world, respawns |
-| Balar (`balar.lua`) | `nfov` "Balar, Ice Berserk" | not a global (units.lua:785, at -18042,-15799) | open world (Frozen Valley), `gg_rct_BalarHome` | open-world, respawns |
+| Vulfern (`vulfern.lua`) | `n004` "Wolfern, Predator" | not a global (placed at -2112,-13780) | open world, respawn rect `gg_rct_Rect_020` | open-world, respawns |
+| Bernaoz (`bernaoz.lua`) | `n00G` "Bernaoz, Ancient Beast" | not a global (placed at -9802,-9048) | open world, `gg_rct_Rect_039` | open-world, respawns |
+| Taro'zulag (`taro_zulag.lua`) | `n00N` "Taro'zulag, The Forest Hunter" | not a global (placed at 2756,-6603) | open world, `gg_rct_Rect_040`, next to gate rect `gg_rct_5lvlinst_enter` | open-world, respawns |
+| Cospar (`cospar.lua`) | `n000` "Cospar, Bandits Lord" | not a global (placed at -12596,-6105) | open world (Bandit Camps), `gg_rct_CosparHome` | open-world, respawns |
+| Askara (`askara.lua`) | `ndqp` "Askara, The Demoness Supreme" | not a global (placed at -13375,-10997) | open world (Frozen Valley), `gg_rct_AskaraHome` | open-world, respawns |
+| Cronk (`cronk.lua`) | `nsw3` "Cronk, Hound of the Hounds" | not a global (placed at -17871,-12911) | open world (Frozen Valley), `gg_rct_CronkHome` | open-world, respawns |
+| Balar (`balar.lua`) | `nfov` "Balar, Ice Berserk" | not a global (placed at -18042,-15799) | open world (Frozen Valley), `gg_rct_BalarHome` | open-world, respawns |
 | Grif (`grif.lua`) | `n5G0` "Grif, the Fallen Tree" | placed by the owner at (-15195, 2916), outside the Deadly Way island, where the decorative fallen tree stood | open world, `gg_rct_GrifHome` | open-world, respawns, `optional` |
-| Amatista (`amatista.lua`) | `n00E` "Amatista, Black Queen" (Spider model) | not used (`gg_unit_n00E_0787` is only the preplaced unit; code uses `Boss.unit("amatista")`) | instance `gg_rct_AmatistaArea` | instance, respawns |
-| Noaru (`sovuh.lua`) | `n008` "Noaru, Arcane Singer" | not used (`gg_unit_n008_0180` is only the preplaced unit; code uses `Boss.unit("noaru")`) | instance `gg_rct_SovuhArea` | instance, respawns |
-| Ovo (`ovo.lua`) | `n00I` "Ovo" | `gg_unit_n00I_0434` (units.lua:778, stored at -29447,29309) | summoned to `gg_rct________________053` by rune puzzle | puzzle-summon, no fight script |
+| Amatista (`amatista.lua`) | `n00E` "Amatista, Black Queen" (Spider model) | not a global (code uses `Boss.unit("amatista")`) | instance `gg_rct_AmatistaArea` | instance, respawns |
+| Noaru (`sovuh.lua`) | `n008` "Noaru, Arcane Singer" | not a global (code uses `Boss.unit("noaru")`) | instance `gg_rct_SovuhArea` | instance, respawns |
+| Ovo (`ovo.lua`) | `n00I` "Ovo" | `gg_unit_n00I_0434`, nil since the owner removed the unit (2026-12-02; `GONE_UNITS` in `tools/gen_placed.py`) | summoned to `gg_rct________________053` by rune puzzle | puzzle-summon, no fight script |
 
 All boss units are owned by `Player(PLAYER_NEUTRAL_AGGRESSIVE)`.
 `udg_BossPPL`, `udg_BossPhase`, `udg_SovuhCount` and `udg_RandomNumber` are unused; they stay declared only because the generated `InitGlobals` writes them.
@@ -141,9 +141,9 @@ Quest 3 kill target is `n004` (`quests/setup.lua`, `Type_Creeps`).
 
 Loot (`Drops` row `bernaoz`): I012 Paw of Bernaoz 25%, I00B 45%, I00L 45%, I01M 65%, I020 65%, I00S 50%, I004 50%, I00W 50%, I01J 85%, I01K 35%, I029 100%, three I029 50%, and the trophy `I02K` while `Quest_Part[Quest_Index[6]] == 0`; I02K substitutes Quest 6 completion for Quest 7 Amatista (`quests/q07_amatista.lua:5,106`).
 
-## Taro'zulag (`n00N`, `gg_unit_n00N_0152`) - `src/bosses/taro_zulag.lua`
+## Taro'zulag (`n00N`) - `src/bosses/taro_zulag.lua`
 
-Preplaced at (2755,-6603) with `bloodluston` order (units.lua:612). `Boss.define` id `taro`: home `Rect_040` facing 290, respawn 240 s, leash 1500 / 10 s, `keepAddsOnDeath`. `gg_unit_n00N_0152` is only the preplaced unit; code uses `Boss.unit("taro")`.
+Preplaced at (2755,-6603) with `bloodluston` order (autocast Bloodlust placed on in World Editor). `Boss.define` id `taro`: home `Rect_040` facing 290, respawn 240 s, leash 1500 / 10 s, `keepAddsOnDeath`. Code uses `Boss.unit("taro")`.
 
 | Phase | Threshold | Line |
 |---|---|---|
@@ -230,7 +230,7 @@ Loot (`Drops` row `amatista`): I02G 35%, I02H 35%, I020 45%, I025 25%, I02Q 25%,
 
 ## Noaru (`n008`) - `src/bosses/sovuh.lua`
 
-`Boss.define` id `noaru`: home `gg_rct_SovuhResp` facing 293.32, respawn 240 s, arena `gg_rct_SovuhArea` (19616..21120, -448..1216), `tempAbilities = {"A02T"}`. `gg_unit_n008_0180` is only the preplaced unit; code uses `Boss.unit("noaru")`. It carries `I013` Amulet and `I007` Cloak of Noaru (units.lua:636-637), and so does every respawned unit (`carry`). The engine does not drop them on death (verified in game, `noaru_respawn_drops_loot`): they only add their stats to the boss and vanish with the corpse. Players get I013/I007 only from its `Drops` row (20% / 25%).
+`Boss.define` id `noaru`: home `gg_rct_SovuhResp` facing 293.32, respawn 240 s, arena `gg_rct_SovuhArea` (19616..21120, -448..1216), `tempAbilities = {"A02T"}`. Code uses `Boss.unit("noaru")`. It carries `I013` Amulet and `I007` Cloak of Noaru (inventory placed in World Editor), and so does every respawned unit (`carry`). The engine does not drop them on death (verified in game, `noaru_respawn_drops_loot`): they only add their stats to the boss and vanish with the corpse. Players get I013/I007 only from its `Drops` row (20% / 25%).
 Portals (core `arena.portals`): `SovuhEnter` (overworld, next to circle `gg_unit_ncp3_0325`) → `SovuhIn` (hall outside the arena); `Sovuh1` (arena corner) → `_097` with a 0.2 s camera pan; both closed while the boss is dead. Exit `SovuhLeave` → `HeroSpawn1stVillage` is `always = true` (open while dead). Arena points: `_091.._095` (5 corners), `_096` (center), `_097` (arrival/patrol).
 
 `tuning` (tests shorten it through `Boss.get("noaru").tuning`): `tpEvery` 22 s, `birdEvery` 35 s, `waveStep` 5 s, `banishWait` 1 s.

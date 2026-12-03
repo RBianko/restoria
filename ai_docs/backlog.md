@@ -28,6 +28,21 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     stock `BTNMedalionOfCourage` for the seal) and the set tooltip buffs (icons of the Bulwark, Prayer Orb, Dirk).
   - Vault notes not regenerated (`tools/vault_export.py`); the drafts' Black Powder ingredient and the vendor Outfitter
     Bram are not built (owner ruling).
+- Placed units generated from `war3mapUnits.doo` (2026-12-03, branch `feat/we-sync`, `tools.md` "World Editor round
+  trip"). Where the old hand-patched `units.lua` and the World Editor data disagreed, the data won; not run in game yet:
+  - Owner to confirm: drop `START_MANA_ZERO_TYPES` in `tools/gen_placed.py` (respawned copies already start full,
+    `creep_respawn.lua:216`). It keeps placed `ngh2` (Possession, Curse) and `n019` (Curse) at 0 starting mana, as the
+    old Lua did; it also empties the three `ngh2` near (-11900, -10500) that the old Lua left at default. The old
+    version-8 doo had an explicit 0 on 90 units, which World Editor read back as default; the other 69 (gallery heroes,
+    the hero scene near (19000, 13500), non-fighting NPCs, wolves without initial mana) now follow the doo.
+  - Colours follow the unit types' team colour: `H023` now 8 (was 12), the Frozen Valley vendor `n01B` 9 (was 0),
+    `H000`, `H02K`, `H02L`, `H2W0`, `U005`, `n00V` at (-7808, 0), `n5B0`, `n5Q0` get an explicit 8.
+  - `CronkHome` / `BalarHome` on World Editor's 32 grid (16 units from the old rects): boss home and respawn spot.
+  - Units are created in `war3mapUnits.doo` order (handle ids differ; code that needs one unit finds it by type and
+    expects one). Check in game: `boot`, `deadly_way_world`, the boss and mentor tests.
+  - No `war3map.lua` written by World Editor 2.0 was at hand (the owner's saves are on his PC): the output format
+    follows the original map's `war3map.j` and the committed file. On the next owner save, compare its own
+    `CreateAllUnits` / `CreateRegions` with ours (extract it next to `map/`, diff the two functions), and check that it writes no `SetUnitScale` for a unit scaled in the editor (the generator only warns on per-unit scale).
 - Cast time for the tier-1 and beginner casters (2026-12-03, branch `feat/cast-t1`, `systems/heroes.md` "Profession
   skill formulas"): ten skills rebased onto `ANcl`, stock effects back through dummy copies A3E1-A3E5 and script art.
   Merged into `main` with `feat/cast-t2` (be05471); full in-game suite 594/594, no Lua errors (2026-12-03, macOS).
