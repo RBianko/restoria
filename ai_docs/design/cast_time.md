@@ -178,7 +178,7 @@ Code paths that matter for cast time:
 - **Bosses and creeps**: keep separate. Boss windups stay in the boss framework (`BossFx` telegraphs, `fight:say`);
   creep channels (Deadly Way Unholy Mending) stay as they are. The cast-bar module exposes
   `CastBar.overhead(unit, label, seconds)` so a boss windup can show the same overhead bar later (one line per boss);
-  "kickable" boss casts are a separate design block.
+  "kickable" boss casts are a separate design block. Built 2026-12-03 (`fight:castBar`, `bosses.md`).
 
 ### 3.2 Implementation approach
 
@@ -365,7 +365,9 @@ What changed against 3.3-3.5:
   deadline counts as done.
 - The bar starts at `SPELL_EFFECT`, after the hero's cast point; the hero's cast point adds to the felt cast time.
 - The overhead text tag is hidden for the caster's owner (they have the screen bar; `CastBar.TAG_FOR_OWNER`), uses
-  `l` cells (`|` is the colour-code escape), and has no label line. `CastBar.overhead` for boss windups is not built.
+  `l` cells (`|` is the colour-code escape), and has no label line. `CastBar.overhead` for boss windups: built 2026-12-03 (branch `feat/boss-cast-bar`): cells
+  plus a label line under the boss's health bar, visible to everyone who sees the boss, on the `Cast` tick; wired into
+  nine boss windups (`bosses.md`, mechanics toolkit).
 - `Spells.onCast` fires for every `SPELL_EFFECT` (registered or not, items too) of instant spells, and at the finish of
   cast skills. Wellspring and `PetAfraidCast` listen there; `q04_06_beorn` (quest item use) stays on the effect.
 - Interrupt reasons: `cancel`, `died`, `moved`, `lost`, `range`, `script` (and `removed` on deindex, no refund).
