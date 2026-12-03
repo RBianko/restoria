@@ -13,11 +13,11 @@ TEXTS = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
 CRAFTED_CREEP_MAX = 0.5
 
 
-def objects(ext):
+def objects(ext, originals=False):
     _, f = objedit.load(str(MAP / f"war3map.{ext}"))
     out = {}
     for o in f.objects():
-        if o.table != "custom":
+        if o.table != "custom" and not originals:
             continue
         row = {"_base": objedit.show_id(o.oid)}
         for _flag, mods in o.sets:
@@ -259,16 +259,16 @@ class Shops(unittest.TestCase):
 
 class Elixirs(unittest.TestCase):
     def test_tooltip_ability_and_pet_amounts_agree(self):
-        abilities = objects("w3a")
+        abilities = objects("w3a", originals=True)
         pet = {c: int(n) for c, n in re.findall(r'\[FourCC\("(\w{4})"\)\] = \{\w+ = (\d+)\}', lua("src/heroes/pet.lua"))}
         self.assertEqual(len(pet), 8)
         for code, amount in pet.items():
             shown = int(re.search(r"\|cffffcc00(\d+)\|r", ITEMS[code]["ides"]).group(1))
             self.assertEqual(shown, amount, code)
-            if code not in ("I017", "I018"):
-                ability = abilities[ITEMS[code]["iabi"]]
-                self.assertEqual(ability.get("Ihpg", ability.get("Impg")), amount, code)
-                self.assertEqual(ITEMS[code]["ihtp"], 1, f"{code}: a pet below the hero's level must carry it")
+            ability = abilities[ITEMS[code]["iabi"]]
+            self.assertEqual(ability.get("Ihpg", ability.get("Impg")), amount, code)
+            self.assertEqual(ITEMS[code]["ihtp"], 1, f"{code}: a pet below the hero's level must carry it")
+        self.assertEqual(pet["I017"], 125)
 
 
 if __name__ == "__main__":

@@ -178,7 +178,7 @@ do
 		AT_WaitUntil(function() return #heals > before end, 3)
 		AT_Check(#heals > before, "no Heal.apply from the potion")
 		local h = heals[before + 1]
-		AT_Check(h.source == pet and h.target == hero and near(h.amount, 150), "potion heal " .. h.amount)
+		AT_Check(h.source == pet and h.target == hero and near(h.amount, 125), "potion heal " .. h.amount)
 		SetWidgetLife(hero, GetUnitState(hero, UNIT_STATE_MAX_LIFE))
 	end)
 

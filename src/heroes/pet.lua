@@ -167,7 +167,7 @@ function Trig_PetPotionsConditions()
 end
 
 local PET_POTIONS = {
-	[FourCC("I017")] = {life = 150}, [FourCC("I566")] = {life = 300}, [FourCC("I568")] = {life = 600}, [FourCC("I56A")] = {life = 1000},
+	[FourCC("I017")] = {life = 125}, [FourCC("I566")] = {life = 300}, [FourCC("I568")] = {life = 600}, [FourCC("I56A")] = {life = 1000},
 	[FourCC("I018")] = {mana = 50}, [FourCC("I567")] = {mana = 120}, [FourCC("I569")] = {mana = 240}, [FourCC("I56B")] = {mana = 400},
 }
 

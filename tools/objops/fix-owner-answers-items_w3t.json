@@ -14,5 +14,7 @@
 {"op": "set", "obj": "I02O", "field": "unam", "level": 0, "value": "|cff0070ddSage's Ring of Wisdom|r (20th level)"},
 {"op": "set", "obj": "I02O", "field": "utip", "level": 0, "value": "|cff0070ddSage's Ring of Wisdom|r (20th level)"},
 {"op": "set", "obj": "I02T", "field": "unam", "level": 0, "value": "|cff66ccff[Recipe] Sage's Ring of Wisdom|r (20th level)"},
-{"op": "set", "obj": "I02T", "field": "utip", "level": 0, "value": "|cff66ccff[Recipe] Sage's Ring of Wisdom|r (20th level)"}
+{"op": "set", "obj": "I02T", "field": "utip", "level": 0, "value": "|cff66ccff[Recipe] Sage's Ring of Wisdom|r (20th level)"},
+{"op": "set", "obj": "I017", "field": "ides", "level": 0, "value": "Regeneration |cffffcc00125|r Health.|n|cFF77BBFFMax. number of charges - 3."},
+{"op": "set", "obj": "I017", "field": "utub", "level": 0, "value": "Regeneration |cffffcc00125|r Health.|n|cFF77BBFFMax. number of charges - 3."}
 ]
