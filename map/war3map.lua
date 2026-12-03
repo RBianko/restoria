@@ -12018,6 +12018,7 @@ do
 		{id = "poisonous_lands", name = "Poisonous Lands", areas = {{-3072, -17920, 4096, -12800}, "gg_rct_AmatistaArea"}},
 		{id = "the_deadly_way", name = "The Deadly Way", areas = {"gg_rct_DeadlyWay", "gg_rct_DeadlyWaySouth"}},
 		{id = "bandit_camps", name = "Bandit Camps", areas = {{-19968, -7680, -10240, -1024}, {-9472, -6144, -5120, -3840}}},
+		{id = "frozen_fields", name = "Frozen Fields", areas = {{-17664, -20320, -10336, -14500}}},
 		{id = "frozen_valley", name = "Frozen Valley", areas = {"gg_rct_Rect_076"}},
 	}
 
@@ -27194,8 +27195,9 @@ function Trig_Teleport_InitActions()
 	-- A zone's buttons appear once its gate is open; the dialogs are rebuilt then.
 	local bandits, valley = Chain.isOpen("bandit_camps"), Chain.isOpen("frozen_valley")
 	local deadlyWay = Chain.isOpen("the_deadly_way") and gg_rct_TP_deadlyWay ~= nil
+	local frozenFields = valley and gg_rct_TP_frozen_fields ~= nil
 	udg_TeleportDbT2[1], udg_TeleportDbT2[3], udg_TeleportDbT2[4] = nil, nil, nil
-	udg_TeleportDbT4[2], udg_TeleportDbT5[2] = nil, nil
+	udg_TeleportDbT4[2], udg_TeleportDbT4[3], udg_TeleportDbT5[2] = nil, nil, nil
 	-- Middlestone
 	if bandits then
 		udg_TeleportDbT2[1] = DialogAddButton(udg_TeleportDT[2], "Bandit Camps (30th level)", 0)
@@ -27218,6 +27220,9 @@ function Trig_Teleport_InitActions()
 	DialogAddButtonBJ(udg_TeleportDT[3], "Cancel")
 	udg_TeleportDbT3[9] = GetLastCreatedButtonBJ()
 	-- Icy Hills
+	if frozenFields then
+		udg_TeleportDbT4[3] = DialogAddButton(udg_TeleportDT[4], "Frozen Fields (40th level)", 0)
+	end
 	DialogAddButtonBJ(udg_TeleportDT[4], middlestone)
 	udg_TeleportDbT4[1] = GetLastCreatedButtonBJ()
 	if deadlyWay then
@@ -27370,6 +27375,7 @@ function Trig_Teleport_IceHills_moveActions()
 	teleportByButton(udg_TeleportDT[4], {
 		{udg_TeleportDbT4[1], gg_rct_TeleportT1T2},
 		{udg_TeleportDbT4[2], gg_rct_TP_deadlyWay},
+		{udg_TeleportDbT4[3], gg_rct_TP_frozen_fields},
 	})
 end
 

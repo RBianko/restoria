@@ -3,6 +3,11 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
+- Frozen Fields teleport (2026-12-03, branch `feat/tp-frozen-fields`): button "Frozen Fields (40th level)" in the Icy
+  Hills dialog to the owner's `TP_frozen_fields`, and a provisional `frozen_fields` zone title box (-17664, -20320)..
+  (-10336, -14500) carved out of Frozen Valley (the L40-42 creep tier). Owner to confirm the name, the level label and
+  the box. A hero who dies there revives in the first village (`HeroSpawn1stVillage`), as anywhere in Frozen Valley.
+  `ff_teleport_button` not yet run in game.
 - Cast time for the tier-1 and beginner casters (2026-12-03, branch `feat/cast-t1`, `systems/heroes.md` "Profession
   skill formulas"): ten skills rebased onto `ANcl`, stock effects back through dummy copies A3E1-A3E5 and script art.
   Merged into `main` with `feat/cast-t2` (be05471); full in-game suite 594/594, no Lua errors (2026-12-03, macOS).
