@@ -340,7 +340,9 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   `155 + 1.25 x INT` and a 3-tick burn of `80 + 0.65 x INT` / `90 + 0.7 x INT` (row `second` set); sets Fire. A2S3 Frost
   Nova (`AUfn`, stock damage 0, stock frost slow 3 s): `130 + 1.05 x INT` / `145 + 1.1 x INT` to the target (x 1.5) and
   enemies within 250; sets Frost. Thermal Shock x 1.3: Flamestrike on a target chilled by Frost Nova (mark
-  `sorcerer_chill`, 3 s; a chill that was on when the Flamestrike cast began counts too, `Sorcerer.chilledSince`), Frost Nova on a burning one (`sorcerer_burn`, 3 s). A2S2 Elemental Burst (`AHtc`, stock damage
+  `sorcerer_chill`, 4.5 s `Sorcerer.CHILL_TIME`, longer than the 3 s stock slow so that Flamestrike's cast point,
+  1.5 s cast and 0.8 s delay right after Frost Nova land inside it; only a mark on the target at the landing counts),
+  Frost Nova on a burning one (`sorcerer_burn`, 3 s, the burn's own length). A2S2 Elemental Burst (`AHtc`, stock damage
   and slow 0): enemies within 300 take `200 + 1.65 x INT` / `225 + 1.7 x INT`; Fire adds a 3-tick burn of 30 % of it,
   Frost stuns 1 s (one `DummyCast` of `A2S6`, an `ACtb` copy with 0 damage, per enemy), none x 1.25; the attunement is
   spent. A2S4 Arcane Aura (`AHab`, Hab1 0.75 / 1.0 mana/s absolute, r 900): +3 / 4 % spell power per allied player hero
@@ -786,10 +788,12 @@ B01B and B01C stay in any case (A04E on H00M and the unused A049 use them); A04L
 ### Hero attack data (applied 2026-12-03; table `design/hero_attack_data.md`)
 Each profession hero (base heroes too) carries the attack presentation of the stock unit that owns its model: damage and
 backswing point, projectile art / speed / arc and launch point, weapon sound, impact Z, walk / run animation
-speed; projectile homing stays on (the stock archers have it off; homing is gameplay). Stock values are read from the game with `tools/stock_units.py`. Cooldown, range, damage and cast point are not
-part of it (cast point stock values are listed in the table, not applied). A ranged hero on a melee model (Warlock,
-Cursed) keeps its projectile; Soul Warden (custom model), Elfie and Bard (model units without an attack) keep the base
-hero's timing. A new profession hero: copy the same fields from its model's stock unit and add it to
+speed, and cast point / cast backswing (`ucpt` / `ucbs`, an empty stock cast point is 0; Elfie and Bard take these
+from their no-attack model units too); projectile homing stays on (the stock archers have it off; homing is gameplay).
+Stock values are read from the game with `tools/stock_units.py`. Cooldown, range and damage are not part of it. The cast
+point adds to every skill's felt time: a `Cast` skill's bar starts after it (Druid 0.7 s, Shaman / Cursed / Damned 0.6 s;
+Defender, Fallen, Herald, Bard and Elfie 0). A ranged hero on a melee model (Warlock, Cursed) keeps its projectile; Soul
+Warden (custom model) keeps the `Hpal` timing, Elfie and Bard keep the base hero's attack timing. A new profession hero: copy the same fields from its model's stock unit and add it to
 `tests/hero_attack_data_test.py` and `autotest/tests/hero_attack_data.lua` (`hero_attack_data_matches_stock`,
 `hero_attack_data_in_game`).
 

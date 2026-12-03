@@ -480,7 +480,7 @@ Arcane Aura; the balance tab calls A018 "almost zero").
   → +30 % to those targets. Rewards alternating the two elements.
 - Flamestrike: base Flame Strike `AHfs` (stock delay, art; all damage 0); the handler waits 0.8 s, then enumerates.
   Since 2026-12-03 an `ANcl` point copy with a 1.5 s cast (`design/cast_time.md`); the delay marker, pillar and embers
-  are script effects, and Thermal Shock also counts a chill that was on when the cast began.
+  are script effects; the Thermal Shock chill mark lasts 4.5 s (the stock slow 3 s), so the cast fits inside it.
   Positional: telegraphed, enemies can walk out. Test: dummy in the circle takes impact + 3 burn ticks; one that walked
   out after 0.5 s takes nothing.
 - Frost Nova: base `AUfn` (stock slow, art; damage 0). Test: main target × 1.5; with Thermal Shock × 1.3.
