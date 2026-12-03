@@ -22,7 +22,7 @@ F_EXISTS = 0x80000000
 
 HASH_OFFSET, HASH_A, HASH_B, HASH_KEY = 0, 1, 2, 3
 LISTFILE = "(listfile)"
-DEFAULT_EXCLUDES = ("*.bak",)
+DEFAULT_EXCLUDES = ("*.bak", ".DS_Store")
 
 
 def _crypt_table():
