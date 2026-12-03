@@ -251,6 +251,20 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Not wired, by choice: Cospar's Powder Charges fuse and his assassins' 4 s aim, Askara's Soul Link, Grif's uproot,
     Noaru's ultimate, Amatista's eggs (`bosses.md`). Owner may want the charges or the aim on a bar of their own.
   - Not multiplayer-tested: only `SetTextTagVisibility` runs with a local value.
+- Overhead cast bar model, stage 1 (2026-12-03, branch `feat/cast-bar-model`; boss windups draw
+  `ProgressCastingBar.mdx` as a special effect, `CastBar.MODEL`, design `cast_time.md` 5.1; captures
+  `~/Downloads/claude/restoria/screens/cast_bar_model_{cospar,cronk}_{1000,default,2500}_{30,70}.png`, crops
+  `cast_bar_model_{cospar,cronk}_crop.png`). Open:
+  - Stage 2: hero bars for allies (`CastBar.start` still uses the `l` cells tag), then remove the cells code and
+    `CastBar.MODEL`; captures of all nine windups (only Cospar's Shockwave and Cronk's Frost Breath were captured);
+    the full suite.
+  - The label and the right end of the bar are covered by the health bars of heroes and guards next to the boss
+    (health bars draw over text tags and effects); not solved by the model.
+  - At `-zoom 1000` the gap between the health bar and the bar is about twice the default one (layout measured from
+    captures, not from engine data).
+  - Not tested: fog of war / black mask on the effect (alpha 0 without vision is set by `CastBar`), multiplayer (only
+    alpha, scale and position are local), World Editor keeping the import (`war3map.imp` entry added by
+    `tools/war3imp.py`, round trip not done).
 - Tier-2 cast times (2026-12-03, branch `feat/cast-t2`, plan steps 3-4 of `design/cast_time.md`, section 5.2: A2E1,
   A2S1, A2K3 1.5 s; ults A2S5, A2E5, A2O4, A2K2 2.0 s; A2S1 and A2K3 rebased to `ANcl`; the 37 selected autotests,
   `cast_t2_*` and the changed `balance_skill_*` / `tier2_*`, pass in game on macOS, no Lua errors). Open:

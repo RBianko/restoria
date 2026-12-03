@@ -246,6 +246,8 @@ Deadeye become `castTime = 3.0` / `1.5` skills (their `completed` / `aimed` rule
   GetLocalPlayer()))`; destroyed at the end. Max 7 at once (limit 100).
 - **Multiplayer safety**: the cast state (start, deadline, target, refund) is game state driven by synced events and
   timers; only frame visibility / value / text and text-tag visibility are local. Same pattern as `ZoneTitles`.
+- **Overhead bar model** (2026-12-03, branch `feat/cast-bar-model`, stage 1: boss windups only): the owner asked for a
+  real bar instead of the `l` cells. See 5.1 "Overhead bar model" for what is built.
 
 ### 3.5 Autotests (no eyes needed)
 - `cast_time_data`: every cast skill is an `ANcl` copy with `Ncl5` 0 and `Ncl1` >= cast time + 0.5, and its production
@@ -369,6 +371,24 @@ What changed against 3.3-3.5:
   `l` cells (`|` is the colour-code escape), and has no label line. `CastBar.overhead` for boss windups: built 2026-12-03 (branch `feat/boss-cast-bar`): cells
   plus a label line under the boss's health bar, visible to everyone who sees the boss, on the `Cast` tick; wired into
   nine boss windups (`bosses.md`, mechanics toolkit).
+- Overhead bar model (2026-12-03, branch `feat/cast-bar-model`, stage 1): with `CastBar.MODEL` on (default) a boss
+  windup bar is one special effect instead of the cells tag; the label tag stays. Model: `war3mapImported\
+  ProgressCastingBar.mdx`, derived by `tools/make_bar_model.py` from the owner's pick, Hive Workshop thread 227064
+  "ProgressCastingBar" (model by raivor, idea by dhguardianes, uploaded 2012-12-15; credited in the quest log entry
+  "Restoria ORPG"): a billboarded helper, a fill quad (`human-healthbar-fill.blp`) scaled 0 → 1 from its left edge
+  over `Birth` (1000-2000 ms) and a black plate (`white.blp`, black geoset colour) behind it; no import of textures.
+  The derived copy draws the fill on priority plane 1 (the original sometimes drew its plate over the fill) and
+  turns off depth test and write so trees and the boss model never hide it. `CastBar.BAR` is the one place to swap the
+  model: `path`, `scale`, tint `color` (`BlzSetSpecialEffectColor` 255, 210, 0, the screen bar's yellow) and
+  `time(fill)` (fill → animation seconds; the effect is frozen with time scale 0 and its time set every 0.05 s tick).
+  Placement: 16 left of the unit, centre `lineHeight - 44 - 43 k`, label `lineHeight - 44 - 106 k`, model scale
+  `1.5 k^0.56`, k = local camera distance / 1650 (health bars shrink about as `distance^-0.44`, text tags keep their
+  size). Per player only alpha (0 without vision), scale and position differ; `AddSpecialEffect` / `DestroyEffect`
+  run for everyone. Removal sets alpha 0 before `DestroyEffect`, so the `Death` sequence shows nothing. Stock survey
+  (CASC listing): `ui\feedback\progressbar\timerbar.mdx`, `buildprogressbar\buildprogressbar.mdx`,
+  `xpbar\xpbarconsole.mdx`, `hpbarconsole*.mdx` are bar models (1 s `Stand`, fill bone scaled in X) but built for UI
+  frames: 0.1-0.18 units wide, lying flat in the XY plane, not billboarded, fill tint baked in (blue / purple / gold);
+  not tried in game once the owner's model was chosen. Stage 2: hero bars for allies, the text cells removed.
 - `Spells.onCast` fires for every `SPELL_EFFECT` (registered or not, items too) of instant spells, and at the finish of
   cast skills. Wellspring and `PetAfraidCast` listen there; `q04_06_beorn` (quest item use) stays on the effect.
 - Interrupt reasons: `cancel`, `died`, `moved`, `lost`, `range`, `script` (and `removed` on deindex, no refund).
