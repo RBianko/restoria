@@ -6,7 +6,13 @@ Last updated 2026-12-03, macOS session. Read this first (start at "Next session"
 
 Owner-facing docs moved to the Obsidian vault `Restoria ORPG/` (owner, 2026-12-03): reports, decisions to confirm and design for the owner are written and read only there; the Claude Docs project page mentioned further down is retired.
 
-Test build `restoria_b006.w3x` (2026-12-03, `~/Downloads/claude/restoria/`) holds everything merged on 2026-12-02/03 incl. quest leftovers and item names (main at 0882fd8; full in-game suite 524/524 on macOS before the item-name merge, 12/12 smoke after). All 26 vault backlog tasks are closed; the owner's report with rulings to confirm is the vault note `Restoria ORPG/1 Обзор/Отчёт 2026-12-03.md`. Cast time for magic skills (design `ai_docs/design/cast_time.md`): core, tier-2 and tier-1 cast times are on `main` (plan steps 0-5 done, full suite 594/594); step 6 (docs and vault) is open. Owner's part: close the three gate bypasses in World Editor (`backlog.md`, picture `gate_bypasses.png`).
+Test build `restoria_b006.w3x` (2026-12-03, `~/Downloads/claude/restoria/`) holds everything merged on 2026-12-02/03 incl. quest leftovers and item names (main at 0882fd8; full in-game suite 524/524 on macOS before the item-name merge, 12/12 smoke after). All 26 vault backlog tasks are closed; the owner's report with rulings to confirm is the vault note `Restoria ORPG/1 Обзор/Отчёт 2026-12-03.md`. Cast time for magic skills (design `ai_docs/design/cast_time.md`): core, tier-2 and tier-1 cast times are on `main` (plan steps 0-5 done, full suite 596/596 after the hero attack data and zone title merges); step 6 (docs and vault) is open. Owner's part: close the three gate bypasses in World Editor (`backlog.md`, picture `gate_bypasses.png`).
+
+### Hero attack data and zone title / boss lines merged and run in game (2026-12-03, game-lane agent)
+
+`main` merged `feat/hero-attack-data` (ae8a2c6) and then `fix/zone-title-boss-lines` (5888838), both without conflicts (`w3u` untouched on `main` since ac99e7b). `objedit diffgit` against f6e4078: `w3u` 173 differences on 29 heroes, only `udp1` `ubs1` `ucs1` `ua1m` `ua1z` `uma1` `ulpx` `ulpy` `ulpz` `uimz` `uwal` `urun` (no `umh1`, no stat or balance field); every other object file byte-identical. The rebuilt `war3map.lua` equals the merged one. Plain tests 50/50, `hero_stats_test.py` and `hero_attack_data_test.py` green.
+
+Full in-game suite on macOS: 596/596, no Lua errors (~37 min, `run --timeout 3000`); the cast-time tests pass with the new profession attack timing. One test fault fixed (dbb892d): `dw_unique_splinter` failed every time it ran alone (3 of 3, "the neighbour was not rooted"): the level-1 hero from `pick_human` waits at the village spawn and auto-attacks the hostile neighbour at about 2 s; the test now pauses the player's other units near the spot and passes alone 3 of 3.
 
 ### Cast times tier 2 and tier 1 merged and run in game (2026-12-03, game-lane agent)
 

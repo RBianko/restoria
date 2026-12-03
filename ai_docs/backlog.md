@@ -35,14 +35,14 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     reads stock defaults.
 - Hero attack data (2026-12-03, branch `feat/hero-attack-data`, `design/hero_attack_data.md`): every profession hero
   takes damage / backswing point, projectile, weapon sound and walk / run speed from its model's stock unit; checked in
-  game against the stock units (`hero_attack_data_*`). Open:
+  game against the stock units (`hero_attack_data_*`); merged into `main` 2026-12-03 (ae8a2c6), full in-game suite
+  596/596 with the cast-time work. Open:
   - Owner's call: cast points (listed in the table, not applied) and selection scales (Rider, The Seer, Wrath, Prophet).
   - On screen: Keeper `H00T` uses the legacy `Furion.mdl`, which no stock unit names now; `Efur`'s data was copied.
     Warlock / Cursed launch their projectile from a melee swing (Acolyte, Succubus) at the Blood Mage's launch point.
   - The owner's hand-picked missiles (Faerie Dragon, Serpent Ward, Skeletal Mage, Moon Priestess) were replaced by the
     stock ones; Warlock and Cursed keep theirs.
-  - `dw_unique_splinter` fails on `ac99e7b` too ("the neighbour was not rooted", 1.8 s in, far before a 5th attack):
-    the neighbour loses life from something other than Splinter; not caused by this change.
+  - ~~`dw_unique_splinter` fails on `ac99e7b` too~~ (2026-12-03, dbb892d: a test fault, see "Open bugs").
 Every bug from the first pass is fixed (see below). The "Suspicious code" sections of `systems/*.md` were written before these fixes and also list minor leaks (locations, effects, groups) and smells that are still open; check them against the code before acting.
 
 - Quest chains and zone gates (2026-12-02, branch `feat/quest-chains`, `systems/quests_and_world.md` "Quest chains,
@@ -218,7 +218,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - ~~Zone title frame (`world/zone_titles.lua`): size and position not yet seen on screen~~ (2026-12-03: scaled 1.7 with a shadow copy, seen over grass, snow and town).
 
 ## Open bugs
-- Autotest `dw_unique_splinter` fails when run alone (`--only dw_unique_splinter`, also on `f7bbf97`): "the neighbour was not rooted", although the neighbour lost life; it passes inside the full suite. Suspect: alone, the hero's own attack (not the Splinter) hits the neighbour first, so the wait ends before any root.
+- ~~Autotest `dw_unique_splinter` fails when run alone~~ (2026-12-03, dbb892d: alone, the level-1 hero from `pick_human` waits at the village spawn and auto-attacks the hostile neighbour at about 2 s, so the wait for its life drop ended before any Splinter; the test pauses the player's other units near the spot; passes alone 3 of 3).
 - wc3-forge v1.0.7 on the Windows machine has no object metadata: `objects_*_get` returns no fields, `objects_*_fields_meta` returns `[]`, `set_field` fails ("unknown field ... not in AbilityMetaData.slk"), and a `map_save` after any object edit rewrites `war3map.w3a`/`w3u`/`w3h` with field types guessed from the values (whole-valued reals and numeric names become integers). Object edits therefore go through `tools/objedit.py` (`ai_docs/tools.md`). ~~Delete Padshii object data~~ (done with `objedit`: H000; A04J, A04K, A04M, A04N, A04U, A04O–A04S, A04C; buffs B01D, B01E; kept B01B/B01C, used by A04E on H00M and A049 on Elfie, and A04L, an unreferenced default spellbook). ~~Drop the `R000` requirement from A012, A01R, A00V, A017~~ (done 2026-11-29 with `objedit`: `areq` empty, `arqa` deleted). Placed-unit edits are fine: the `units_delete` change to `war3mapUnits.doo` was verified to remove exactly one 111-byte record.
 
 - Left open by block 10 (behaviour, not leaks; details in the "Suspicious code" sections): ~~Noaru's Banish dummy is removed in the frame it is ordered; Noaru's 35 s bird loop overwrites a living bird~~ (fixed in B4); vote kick: `ORPGamer` name backdoor, kick needs exactly `players - 1` Yes votes. `ovo.lua` (rune puzzle) still uses locations and leaks one effect.
