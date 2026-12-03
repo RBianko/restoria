@@ -97,7 +97,8 @@ ABILITY_IF_LEVELS = "alev"
 local tags = {}
 function CreateTextTag() local t = {} tags[#tags + 1] = t return t end
 function SetTextTagText(t, s, size) t.text, t.size = s, size end
-function SetTextTagPosUnit(t, u, z) t.unit, t.z = u, z end
+function SetTextTagPos(t, x, y, z) t.x, t.y, t.z = x, y, z end
+function GetUnitFlyHeight(u) return u.fly or 0 end
 function SetTextTagColor(t, r, g, b, a) t.color = {r, g, b, a} end
 function SetTextTagVelocity(t, x, y) t.vx, t.vy = x, y end
 function SetTextTagPermanent(t, flag) t.permanent = flag end
@@ -289,7 +290,11 @@ check(#said == 0, "no line before the first approach tick")
 advance(Boss.LINE_TICK)
 check(said[1] == "wolf:intro" and #said == 1, "intro when a hero is within the line range: " .. table.concat(said, ","))
 local introTag = tags[#tags]
-check(introTag.text == "Who goes there?" and introTag.unit == wolf and introTag.lifespan == Boss.LINE_TIME and introTag.permanent == false and introTag.vy > 0 and introTag.visible, "intro text tag over the boss")
+local introWidth = Boss.lineWidth("Who goes there?")
+check(introTag.text == "Who goes there?" and introTag.x == wolf.x - introWidth / 2 and introTag.y == wolf.y and introTag.z == Boss.LINE_HEIGHT and introTag.lifespan == Boss.LINE_TIME and introTag.permanent == false and introTag.vy > 0 and introTag.visible, "intro text tag over the boss")
+check(introWidth > 250 and introWidth < 350 and Boss.lineWidth("|cffff0000Who|r goes there?") == introWidth and Boss.lineWidth("Добро") == 5 * 23, "line width counts visible glyphs, not colour codes or UTF-8 bytes")
+check(Boss.lineWidth("ii") < Boss.lineWidth("MM") and Boss.lineWidth("The pack smells your fear.") <= Boss.LINE_WRAP, "proportional glyphs; a line that fits stays one line")
+check(Boss.lineWidth("Who walks upon my rotting roots?") == Boss.lineWidth("Who walks upon my"), "a wrapped line is centred on its widest wrapped line")
 advance(Boss.LINE_TICK)
 check(#said == 1, "the intro is said once")
 hit(hero, wolf, 40)
@@ -405,7 +410,7 @@ advance(1)
 check(waitedThrough, "wait resumes while the fight lives")
 hit(hero, wolf, 1000)
 check(def.state == Boss.DEAD and wolf.dead, "lethal hit kills")
-check(said[#said] == "wolf:death" and tags[#tags].unit == wolf, "death line over the corpse")
+check(said[#said] == "wolf:death" and tags[#tags].y == wolf.y and tags[#tags].x < wolf.x, "death line centred over the corpse")
 advance(0)
 check(#log == 0, "a lethal hit fires no phases")
 check(hooks.death == fight3 and add3.removed, "death cleans up and passes the fight")

@@ -20,6 +20,7 @@ do
 
 	local def = Boss.define{
 		id = "cronk",
+		lineHeight = 200.00,
 		type = "nsw3",
 		level = 41,
 		name = "|cFF705098Cronk|r",

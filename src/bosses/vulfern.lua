@@ -1,5 +1,6 @@
 Boss.define{
 	id = "vulfern",
+	lineHeight = 210.00,
 	type = "n004",
 	level = 5,
 	name = "|cFF5B5B5EWolfern|r",

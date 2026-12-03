@@ -7,6 +7,7 @@ do
 
 	Boss.define{
 		id = "noaru",
+		lineHeight = 345.00,
 		type = "n008",
 		level = 27,
 		name = "|cffff9040Noaru|r",

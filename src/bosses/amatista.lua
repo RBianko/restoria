@@ -6,6 +6,7 @@ do
 
 	Boss.define{
 		id = "amatista",
+		lineHeight = 210.00,
 		type = "n00E",
 		level = 20,
 		name = "|cFF4D4464Amatista|r",

@@ -247,6 +247,7 @@ do
 
 	def = Boss.define{
 		id = "balar",
+		lineHeight = 425.00,
 		type = "nfov",
 		level = 45,
 		name = "|cFF982803Balar|r",

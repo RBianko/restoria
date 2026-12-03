@@ -2132,9 +2132,10 @@ Boss = {
 	LINE_RANGE = 800.00,
 	LINE_TICK = 0.50,
 	LINE_TIME = 3.00,
-	LINE_HEIGHT = 200.00,
+	LINE_HEIGHT = 300.00,
 	LINE_SIZE = 0.026,
-	LINE_RISE = 0.016,
+	LINE_WRAP = 542.00,
+	LINE_RISE = 0.008,
 }
 
 do
@@ -2240,6 +2241,50 @@ do
 		return lines[key]
 	end
 
+	-- Glyph widths in world units at LINE_SIZE, fitted to on-screen text tags; other capitals 37, other glyphs 23.
+	local GLYPH = {}
+	for c in ("il.,'!:;|jI"):gmatch(".") do
+		GLYPH[c] = 10
+	end
+	for c in ("frt "):gmatch(".") do
+		GLYPH[c] = 16
+	end
+	for c in ("mwMW"):gmatch(".") do
+		GLYPH[c] = 38
+	end
+
+	local function wordWidth(word)
+		local w = 0
+		for c in word:gmatch("[^\128-\191]") do
+			w = w + (GLYPH[c] or (c:match("%u") and 37) or 23)
+		end
+		return w
+	end
+
+	-- The tag wraps its text at LINE_WRAP by itself; the widest wrapped line is what gets centred.
+	function Boss.lineWidth(text)
+		local plain = text:gsub("|[cC]%x%x%x%x%x%x%x%x", ""):gsub("|[rR]", "")
+		local widest, line = 0, 0
+		for word in plain:gmatch("%S+") do
+			local w = wordWidth(word)
+			if line > 0 and line + GLYPH[" "] + w > Boss.LINE_WRAP then
+				widest = math.max(widest, line)
+				line = w
+			elseif line > 0 then
+				line = line + GLYPH[" "] + w
+			else
+				line = w
+			end
+		end
+		return math.max(widest, line)
+	end
+
+	-- Text tags are anchored at their bottom-left; lineHeight is from the ground to just above the boss's health bar.
+	function Boss.linePos(def, text)
+		local u = def.unit
+		return GetUnitX(u) - Boss.lineWidth(text) / 2, GetUnitY(u), (def.lineHeight or Boss.LINE_HEIGHT) + GetUnitFlyHeight(u)
+	end
+
 	-- lines = {intro, death, phases = {[phase id] = text}, [mechanic] = text}; a new line cuts the boss's previous one short.
 	function Boss.say(def, key)
 		if type(def) == "string" then
@@ -2259,7 +2304,8 @@ do
 		local tag = CreateTextTag()
 		if tag ~= nil then
 			SetTextTagText(tag, text, Boss.LINE_SIZE)
-			SetTextTagPosUnit(tag, u, def.lineHeight or Boss.LINE_HEIGHT)
+			local x, y, z = Boss.linePos(def, text)
+			SetTextTagPos(tag, x, y, z)
 			SetTextTagColor(tag, 255, 220, 120, 255)
 			SetTextTagVelocity(tag, 0.00, Boss.LINE_RISE)
 			SetTextTagPermanent(tag, false)
@@ -12065,51 +12111,79 @@ do
 		return id
 	end
 end
-ZoneTitles = {}
+ZoneTitles = {
+	SCALE = 1.7,
+	SHADOW = 0.0012,
+	FADE_IN = 0.4,
+	HOLD = 5.0,
+	FADE_OUT = 1.5,
+}
 
 do
 	local POLL = 0.5
-	local DURATION = 3.0
-	local FADE = 1.0
 	local TICK = 0.05
 	local trackers = {}
 	local shows = {}
-	local frame = nil
+	local frames = nil
 	local now = 0
 
 	ZoneTitles.last = {}
 
-	local function titleFrame()
-		if frame == nil then
-			frame = BlzCreateFrameByType("TEXT", "RestoriaZoneTitle", BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), "", 0)
-			if frame ~= nil then
-				BlzFrameSetSize(frame, 0.6, 0.06)
-				BlzFrameSetAbsPoint(frame, FRAMEPOINT_CENTER, 0.4, 0.44)
-				BlzFrameSetTextAlignment(frame, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-				BlzFrameSetFont(frame, "Fonts\\FRIZQT__.TTF", 0.028, 0)
-				BlzFrameSetEnable(frame, false)
-				BlzFrameSetVisible(frame, false)
+	local function textFrame(name, ui, anchor, offset)
+		local f = BlzCreateFrameByType("TEXT", name, ui, "", 0)
+		if f ~= nil then
+			-- BlzFrameSetFont does not change the size of a TEXT frame; scale does, and an anchor keeps the scaled frame in place.
+			BlzFrameSetScale(f, ZoneTitles.SCALE)
+			BlzFrameClearAllPoints(f)
+			BlzFrameSetPoint(f, FRAMEPOINT_CENTER, anchor, FRAMEPOINT_CENTER, offset, -offset)
+			BlzFrameSetSize(f, 0.8 / ZoneTitles.SCALE, 0.08 / ZoneTitles.SCALE)
+			BlzFrameSetTextAlignment(f, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
+			BlzFrameSetEnable(f, false)
+			BlzFrameSetVisible(f, false)
+		end
+		return f
+	end
+
+	local function titleFrames()
+		if frames == nil then
+			frames = {}
+			local ui = BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
+			local anchor = BlzCreateFrameByType("FRAME", "RestoriaZoneTitleAnchor", ui, "", 0)
+			if anchor ~= nil then
+				BlzFrameSetSize(anchor, 0.001, 0.001)
+				BlzFrameSetAbsPoint(anchor, FRAMEPOINT_CENTER, 0.4, 0.45)
+				frames.shadow = textFrame("RestoriaZoneTitleShadow", ui, anchor, ZoneTitles.SHADOW)
+				frames.text = textFrame("RestoriaZoneTitle", ui, anchor, 0)
 			end
 		end
-		return frame
+		return frames.text and frames.shadow and frames
+	end
+
+	local function setAlpha(fs, alpha)
+		BlzFrameSetAlpha(fs.text, alpha)
+		BlzFrameSetAlpha(fs.shadow, alpha)
 	end
 
 	function ZoneTitles.show(p, zone)
 		local id = GetPlayerId(p)
 		local text = WorldZones.label(zone)
 		ZoneTitles.last[id] = {id = zone.id, text = text, time = now}
-		local f = titleFrame()
-		if f == nil then
-			DisplayTimedTextToPlayer(p, 0, 0, DURATION, text)
+		local fs = titleFrames()
+		if fs == nil then
+			DisplayTimedTextToPlayer(p, 0, 0, ZoneTitles.HOLD, text)
 			return
 		end
 		local token = (shows[id] or 0) + 1
 		shows[id] = token
 		if GetLocalPlayer() == p then
-			BlzFrameSetText(f, text)
-			BlzFrameSetAlpha(f, 255)
-			BlzFrameSetVisible(f, true)
+			BlzFrameSetText(fs.text, text)
+			BlzFrameSetText(fs.shadow, "|cff000000" .. zone.name .. "|r")
+			setAlpha(fs, 0)
+			BlzFrameSetVisible(fs.shadow, true)
+			BlzFrameSetVisible(fs.text, true)
 		end
+		local fadeIn, fadeOut = ZoneTitles.FADE_IN, ZoneTitles.FADE_OUT
+		local total = ZoneTitles.HOLD + fadeOut
 		local elapsed = 0
 		local t = CreateTimer()
 		TimerStart(t, TICK, true, function()
@@ -12118,12 +12192,17 @@ do
 				DestroyTimer(t)
 				return
 			end
-			local done = elapsed >= DURATION
+			local done = elapsed >= total
 			if GetLocalPlayer() == p then
 				if done then
-					BlzFrameSetVisible(f, false)
-				elseif elapsed > DURATION - FADE then
-					BlzFrameSetAlpha(f, math.floor(255 * (DURATION - elapsed) / FADE))
+					BlzFrameSetVisible(fs.text, false)
+					BlzFrameSetVisible(fs.shadow, false)
+				elseif elapsed < fadeIn then
+					setAlpha(fs, math.floor(255 * elapsed / fadeIn))
+				elseif elapsed > ZoneTitles.HOLD then
+					setAlpha(fs, math.floor(255 * (total - elapsed) / fadeOut))
+				else
+					setAlpha(fs, 255)
 				end
 			end
 			if done then
@@ -21774,6 +21853,7 @@ function InitTrig_AzusBuff()
 end
 Boss.define{
 	id = "vulfern",
+	lineHeight = 210.00,
 	type = "n004",
 	level = 5,
 	name = "|cFF5B5B5EWolfern|r",
@@ -21820,6 +21900,7 @@ do
 end
 Boss.define{
 	id = "bernaoz",
+	lineHeight = 320.00,
 	type = "n00G",
 	level = 10,
 	name = "|cFF4F4F2BBernaoz|r",
@@ -21871,6 +21952,7 @@ do
 
 	Boss.define{
 		id = "taro",
+		lineHeight = 320.00,
 		type = "n00N",
 		level = 12,
 		name = "|cFF5A8A10Taro'zulag|r",
@@ -21903,6 +21985,7 @@ do
 
 	Boss.define{
 		id = "amatista",
+		lineHeight = 210.00,
 		type = "n00E",
 		level = 20,
 		name = "|cFF4D4464Amatista|r",
@@ -22164,6 +22247,7 @@ do
 
 	Boss.define{
 		id = "noaru",
+		lineHeight = 345.00,
 		type = "n008",
 		level = 27,
 		name = "|cffff9040Noaru|r",
@@ -22636,6 +22720,7 @@ do
 
 	local def = Boss.define{
 		id = "cospar",
+		lineHeight = 340.00,
 		type = "n000",
 		level = 35,
 		name = "|cff573d13Cospar|r",
@@ -23019,6 +23104,7 @@ do
 
 	local def = Boss.define{
 		id = "askara",
+		lineHeight = 250.00,
 		type = "ndqp",
 		level = 37,
 		name = "|cFF5A788CAskara|r",
@@ -23356,6 +23442,7 @@ do
 
 	local def = Boss.define{
 		id = "cronk",
+		lineHeight = 200.00,
 		type = "nsw3",
 		level = 41,
 		name = "|cFF705098Cronk|r",
@@ -23985,6 +24072,7 @@ do
 
 	def = Boss.define{
 		id = "balar",
+		lineHeight = 425.00,
 		type = "nfov",
 		level = 45,
 		name = "|cFF982803Balar|r",
@@ -24142,6 +24230,7 @@ do
 	local def = nil
 	def = Boss.define{
 		id = "grif",
+		lineHeight = 565.00,
 		type = "n5G0",
 		level = 55,
 		name = "|cFF6B8E23Grif, the Fallen Tree|r",
@@ -24149,7 +24238,6 @@ do
 			intro = "Who walks upon my rotting roots?",
 			phases = {uproot = "My roots tear free!", lastroot = "Back to the earth. Back to rot."},
 		},
-		lineHeight = 360.00,
 		home = "gg_rct_GrifHome",
 		facing = 135.00,
 		respawn = 240.00,

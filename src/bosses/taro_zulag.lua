@@ -10,6 +10,7 @@ do
 
 	Boss.define{
 		id = "taro",
+		lineHeight = 320.00,
 		type = "n00N",
 		level = 12,
 		name = "|cFF5A8A10Taro'zulag|r",

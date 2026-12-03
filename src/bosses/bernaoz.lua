@@ -1,5 +1,6 @@
 Boss.define{
 	id = "bernaoz",
+	lineHeight = 320.00,
 	type = "n00G",
 	level = 10,
 	name = "|cFF4F4F2BBernaoz|r",

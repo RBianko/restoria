@@ -7,9 +7,10 @@ Boss = {
 	LINE_RANGE = 800.00,
 	LINE_TICK = 0.50,
 	LINE_TIME = 3.00,
-	LINE_HEIGHT = 200.00,
+	LINE_HEIGHT = 300.00,
 	LINE_SIZE = 0.026,
-	LINE_RISE = 0.016,
+	LINE_WRAP = 542.00,
+	LINE_RISE = 0.008,
 }
 
 do
@@ -115,6 +116,50 @@ do
 		return lines[key]
 	end
 
+	-- Glyph widths in world units at LINE_SIZE, fitted to on-screen text tags; other capitals 37, other glyphs 23.
+	local GLYPH = {}
+	for c in ("il.,'!:;|jI"):gmatch(".") do
+		GLYPH[c] = 10
+	end
+	for c in ("frt "):gmatch(".") do
+		GLYPH[c] = 16
+	end
+	for c in ("mwMW"):gmatch(".") do
+		GLYPH[c] = 38
+	end
+
+	local function wordWidth(word)
+		local w = 0
+		for c in word:gmatch("[^\128-\191]") do
+			w = w + (GLYPH[c] or (c:match("%u") and 37) or 23)
+		end
+		return w
+	end
+
+	-- The tag wraps its text at LINE_WRAP by itself; the widest wrapped line is what gets centred.
+	function Boss.lineWidth(text)
+		local plain = text:gsub("|[cC]%x%x%x%x%x%x%x%x", ""):gsub("|[rR]", "")
+		local widest, line = 0, 0
+		for word in plain:gmatch("%S+") do
+			local w = wordWidth(word)
+			if line > 0 and line + GLYPH[" "] + w > Boss.LINE_WRAP then
+				widest = math.max(widest, line)
+				line = w
+			elseif line > 0 then
+				line = line + GLYPH[" "] + w
+			else
+				line = w
+			end
+		end
+		return math.max(widest, line)
+	end
+
+	-- Text tags are anchored at their bottom-left; lineHeight is from the ground to just above the boss's health bar.
+	function Boss.linePos(def, text)
+		local u = def.unit
+		return GetUnitX(u) - Boss.lineWidth(text) / 2, GetUnitY(u), (def.lineHeight or Boss.LINE_HEIGHT) + GetUnitFlyHeight(u)
+	end
+
 	-- lines = {intro, death, phases = {[phase id] = text}, [mechanic] = text}; a new line cuts the boss's previous one short.
 	function Boss.say(def, key)
 		if type(def) == "string" then
@@ -134,7 +179,8 @@ do
 		local tag = CreateTextTag()
 		if tag ~= nil then
 			SetTextTagText(tag, text, Boss.LINE_SIZE)
-			SetTextTagPosUnit(tag, u, def.lineHeight or Boss.LINE_HEIGHT)
+			local x, y, z = Boss.linePos(def, text)
+			SetTextTagPos(tag, x, y, z)
 			SetTextTagColor(tag, 255, 220, 120, 255)
 			SetTextTagVelocity(tag, 0.00, Boss.LINE_RISE)
 			SetTextTagPermanent(tag, false)
