@@ -72,7 +72,7 @@ Nothing in the code looks an item up by its name (no `GetItemName` comparison), 
 | `I028` | Bandit's axe (20th level) | Bandit's Axe (20th level) | Title Case |
 | `I029` | Gold Coin | Gold Coin | trailing space removed |
 | `I02A` | Heart of Wulfern (5th level) | Heart of Wolfern (5th level) | typo: the boss is Wolfern |
-| `I02B` | Warlord's State (20th level) | Warlord's Breastplate (20th level) | machine translation: "State" for a chest piece (its recipe said "Stan"); see doubtful |
+| `I02B` | Warlord's State (20th level) | Warlord's Breastplate (20th level) | machine translation: "State" for a chest piece (its recipe said "Stan"); confirmed by the owner |
 | `I02D` | The ancient rune of Eydirsgula | Ancient Rune of Eydirsgul | leading article, Title Case; Russian genitive calque: the NPC is Eydirsgul |
 | `I02E` | Spider venom | Spider Venom | Title Case; trailing space removed |
 | `I02F` | [Recipe] Poison Arrows (15th level) | (same) | only `utip` ("Poison arrows", no level) now equals the name |
@@ -122,12 +122,15 @@ Tooltip text fixes on the way: `Sharpening stone` -> `Sharpening Stone`, `Streng
 
 No leading "The" was kept: no item has an article that belongs to a proper title.
 
-## Doubtful (kept or guessed, owner decides)
+## Owner's decisions (2026-12-03)
 
-| Rawcode | Name | Question |
-|---|---|---|
-| `I02N` | Sage's Girdles (15th level) | kept. A girdle is a belt and the plural reads odd; the item is in the Shoes slot and is crafted from Broken Boots. "Sage's Sandals" or "Sage's Slippers"? |
-| `I02B` | Warlord's Breastplate (20th level) | renamed from "Warlord's State" (not a word for armor, its recipe said "Stan"); another name if the original meant something else |
-| `I000` | Unusual Ball (10th level) | kept. Off-hand caster item, "Ball" is a literal translation of "шар"; "Unusual Orb"? |
-| `I02O` | Ring of Sage's Wisdom (20th level) | kept. Grammatical but awkward; "Ring of the Sage's Wisdom" or "Sage's Ring of Wisdom"? |
-| `I00K` | Warrior Helmet (5th level) | kept. WoW would say "Warrior's Helmet" |
+The names the first pass left doubtful. Ops: `tools/objops/fix-owner-answers-items_w3t.json` (`unam`, `utip` of the item
+and its recipe; `ides`, `utub` of the recipes that list it as an ingredient).
+
+| Rawcode | Old name | New name | Also changed |
+|---|---|---|---|
+| `I02N` | Sage's Girdles (15th level) | Sage's Sandals (15th level) | recipe `I02R` |
+| `I000` | Unusual Ball (10th level) | Unusual Orb (10th level) | no recipe |
+| `I02O` | Ring of Sage's Wisdom (20th level) | Sage's Ring of Wisdom (20th level) | recipe `I02T` |
+| `I00K` | Warrior Helmet (5th level) | Warrior's Helmet (5th level) | ingredient in recipes `I022`, `I02W` |
+| `I02B` | Warlord's Breastplate (20th level) | (kept) | confirmed by the owner |

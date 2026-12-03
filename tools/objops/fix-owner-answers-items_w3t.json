@@ -1,0 +1,18 @@
+[
+{"op": "set", "obj": "I000", "field": "unam", "level": 0, "value": "|cff00f000Unusual Orb|r (10th level)"},
+{"op": "set", "obj": "I000", "field": "utip", "level": 0, "value": "|cff00f000Unusual Orb|r (10th level)"},
+{"op": "set", "obj": "I00K", "field": "unam", "level": 0, "value": "Warrior's Helmet (5th level)"},
+{"op": "set", "obj": "I00K", "field": "utip", "level": 0, "value": "Warrior's Helmet (5th level)"},
+{"op": "set", "obj": "I022", "field": "ides", "level": 0, "value": "|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nLeather - 1 pc.|nSteel - 2 pcs.|nCloth - 1 pc.|n|cff999999Warrior's Helmet (5th level)|r"},
+{"op": "set", "obj": "I022", "field": "utub", "level": 0, "value": "|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nLeather - 1 pc.|nSteel - 2 pcs.|nCloth - 1 pc.|n|cff999999Warrior's Helmet (5th level)|r"},
+{"op": "set", "obj": "I02W", "field": "ides", "level": 0, "value": "|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 2 pcs.|nLeather - 4 pcs.|nSteel - 2 pcs.|nCloth - 2 pcs.|n|cff999999Warrior's Helmet (5th level)|r"},
+{"op": "set", "obj": "I02W", "field": "utub", "level": 0, "value": "|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 2 pcs.|nLeather - 4 pcs.|nSteel - 2 pcs.|nCloth - 2 pcs.|n|cff999999Warrior's Helmet (5th level)|r"},
+{"op": "set", "obj": "I02N", "field": "unam", "level": 0, "value": "|cff0070ddSage's Sandals|r (15th level)"},
+{"op": "set", "obj": "I02N", "field": "utip", "level": 0, "value": "|cff0070ddSage's Sandals|r (15th level)"},
+{"op": "set", "obj": "I02R", "field": "unam", "level": 0, "value": "|cff66ccff[Recipe] Sage's Sandals|r (15th level)"},
+{"op": "set", "obj": "I02R", "field": "utip", "level": 0, "value": "|cff66ccff[Recipe] Sage's Sandals|r (15th level)"},
+{"op": "set", "obj": "I02O", "field": "unam", "level": 0, "value": "|cff0070ddSage's Ring of Wisdom|r (20th level)"},
+{"op": "set", "obj": "I02O", "field": "utip", "level": 0, "value": "|cff0070ddSage's Ring of Wisdom|r (20th level)"},
+{"op": "set", "obj": "I02T", "field": "unam", "level": 0, "value": "|cff66ccff[Recipe] Sage's Ring of Wisdom|r (20th level)"},
+{"op": "set", "obj": "I02T", "field": "utip", "level": 0, "value": "|cff66ccff[Recipe] Sage's Ring of Wisdom|r (20th level)"}
+]
