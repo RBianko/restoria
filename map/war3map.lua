@@ -2132,9 +2132,10 @@ Boss = {
 	LINE_RANGE = 800.00,
 	LINE_TICK = 0.50,
 	LINE_TIME = 3.00,
-	LINE_HEIGHT = 200.00,
+	LINE_HEIGHT = 300.00,
 	LINE_SIZE = 0.026,
-	LINE_RISE = 0.016,
+	LINE_WRAP = 542.00,
+	LINE_RISE = 0.008,
 }
 
 do
@@ -2240,6 +2241,50 @@ do
 		return lines[key]
 	end
 
+	-- Glyph widths in world units at LINE_SIZE, fitted to on-screen text tags; other capitals 37, other glyphs 23.
+	local GLYPH = {}
+	for c in ("il.,'!:;|jI"):gmatch(".") do
+		GLYPH[c] = 10
+	end
+	for c in ("frt "):gmatch(".") do
+		GLYPH[c] = 16
+	end
+	for c in ("mwMW"):gmatch(".") do
+		GLYPH[c] = 38
+	end
+
+	local function wordWidth(word)
+		local w = 0
+		for c in word:gmatch("[^\128-\191]") do
+			w = w + (GLYPH[c] or (c:match("%u") and 37) or 23)
+		end
+		return w
+	end
+
+	-- The tag wraps its text at LINE_WRAP by itself; the widest wrapped line is what gets centred.
+	function Boss.lineWidth(text)
+		local plain = text:gsub("|[cC]%x%x%x%x%x%x%x%x", ""):gsub("|[rR]", "")
+		local widest, line = 0, 0
+		for word in plain:gmatch("%S+") do
+			local w = wordWidth(word)
+			if line > 0 and line + GLYPH[" "] + w > Boss.LINE_WRAP then
+				widest = math.max(widest, line)
+				line = w
+			elseif line > 0 then
+				line = line + GLYPH[" "] + w
+			else
+				line = w
+			end
+		end
+		return math.max(widest, line)
+	end
+
+	-- Text tags are anchored at their bottom-left; lineHeight is from the ground to just above the boss's health bar.
+	function Boss.linePos(def, text)
+		local u = def.unit
+		return GetUnitX(u) - Boss.lineWidth(text) / 2, GetUnitY(u), (def.lineHeight or Boss.LINE_HEIGHT) + GetUnitFlyHeight(u)
+	end
+
 	-- lines = {intro, death, phases = {[phase id] = text}, [mechanic] = text}; a new line cuts the boss's previous one short.
 	function Boss.say(def, key)
 		if type(def) == "string" then
@@ -2259,7 +2304,8 @@ do
 		local tag = CreateTextTag()
 		if tag ~= nil then
 			SetTextTagText(tag, text, Boss.LINE_SIZE)
-			SetTextTagPosUnit(tag, u, def.lineHeight or Boss.LINE_HEIGHT)
+			local x, y, z = Boss.linePos(def, text)
+			SetTextTagPos(tag, x, y, z)
 			SetTextTagColor(tag, 255, 220, 120, 255)
 			SetTextTagVelocity(tag, 0.00, Boss.LINE_RISE)
 			SetTextTagPermanent(tag, false)
@@ -21707,6 +21753,7 @@ function InitTrig_AzusBuff()
 end
 Boss.define{
 	id = "vulfern",
+	lineHeight = 210.00,
 	type = "n004",
 	level = 5,
 	name = "|cFF5B5B5EWolfern|r",
@@ -21753,6 +21800,7 @@ do
 end
 Boss.define{
 	id = "bernaoz",
+	lineHeight = 320.00,
 	type = "n00G",
 	level = 10,
 	name = "|cFF4F4F2BBernaoz|r",
@@ -21804,6 +21852,7 @@ do
 
 	Boss.define{
 		id = "taro",
+		lineHeight = 320.00,
 		type = "n00N",
 		level = 12,
 		name = "|cFF5A8A10Taro'zulag|r",
@@ -21836,6 +21885,7 @@ do
 
 	Boss.define{
 		id = "amatista",
+		lineHeight = 210.00,
 		type = "n00E",
 		level = 20,
 		name = "|cFF4D4464Amatista|r",
@@ -22097,6 +22147,7 @@ do
 
 	Boss.define{
 		id = "noaru",
+		lineHeight = 345.00,
 		type = "n008",
 		level = 27,
 		name = "|cffff9040Noaru|r",
@@ -22569,6 +22620,7 @@ do
 
 	local def = Boss.define{
 		id = "cospar",
+		lineHeight = 340.00,
 		type = "n000",
 		level = 35,
 		name = "|cff573d13Cospar|r",
@@ -22952,6 +23004,7 @@ do
 
 	local def = Boss.define{
 		id = "askara",
+		lineHeight = 250.00,
 		type = "ndqp",
 		level = 37,
 		name = "|cFF5A788CAskara|r",
@@ -23289,6 +23342,7 @@ do
 
 	local def = Boss.define{
 		id = "cronk",
+		lineHeight = 200.00,
 		type = "nsw3",
 		level = 41,
 		name = "|cFF705098Cronk|r",
@@ -23918,6 +23972,7 @@ do
 
 	def = Boss.define{
 		id = "balar",
+		lineHeight = 425.00,
 		type = "nfov",
 		level = 45,
 		name = "|cFF982803Balar|r",
@@ -24075,6 +24130,7 @@ do
 	local def = nil
 	def = Boss.define{
 		id = "grif",
+		lineHeight = 565.00,
 		type = "n5G0",
 		level = 55,
 		name = "|cFF6B8E23Grif, the Fallen Tree|r",
@@ -24082,7 +24138,6 @@ do
 			intro = "Who walks upon my rotting roots?",
 			phases = {uproot = "My roots tear free!", lastroot = "Back to the earth. Back to rot."},
 		},
-		lineHeight = 360.00,
 		home = "gg_rct_GrifHome",
 		facing = 135.00,
 		respawn = 240.00,

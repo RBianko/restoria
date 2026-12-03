@@ -19,6 +19,7 @@ do
 
 	local def = Boss.define{
 		id = "askara",
+		lineHeight = 250.00,
 		type = "ndqp",
 		level = 37,
 		name = "|cFF5A788CAskara|r",

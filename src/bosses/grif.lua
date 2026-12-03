@@ -20,6 +20,7 @@ do
 	local def = nil
 	def = Boss.define{
 		id = "grif",
+		lineHeight = 565.00,
 		type = "n5G0",
 		level = 55,
 		name = "|cFF6B8E23Grif, the Fallen Tree|r",
@@ -27,7 +28,6 @@ do
 			intro = "Who walks upon my rotting roots?",
 			phases = {uproot = "My roots tear free!", lastroot = "Back to the earth. Back to rot."},
 		},
-		lineHeight = 360.00,
 		home = "gg_rct_GrifHome",
 		facing = 135.00,
 		respawn = 240.00,
