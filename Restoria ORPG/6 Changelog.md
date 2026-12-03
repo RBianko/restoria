@@ -44,6 +44,7 @@
 | v0.9 | 2026-12-03: Sorcerer: Thermal Shock counts enemies hit by Frost Nova in the last 4.5 s (the slow still lasts 3 s) |
 | v0.9 | 2026-12-03: renamed: Sage's Girdles → Sage's Sandals, Unusual Ball → Unusual Orb, Ring of Sage's Wisdom → Sage's Ring of Wisdom, Warrior Helmet → Warrior's Helmet |
 | v0.9 | 2026-12-03: Elixir of Hp (tier 1) restores 125 Health for the hero and the pet (the pet got 150, the tooltip said 150) |
+| v0.9 | 2026-12-03: the cast bar over bosses and over other players' heroes is a real bar (yellow fill on a dark plate, the size of a health bar) instead of a row of characters; a boss shows the spell name and countdown under it; the size holds at -zoom 1000-2500. Bar model: ProgressCastingBar by raivor and dhguardianes (Hive Workshop) |
 | v0.9 | added Damage and Heal printing |
 | v0.9 | reworked Beginners skills |
 | v0.9 | reworked 1st profession skills progression — now you get 1st skill at lvl 10, 2nd at lvl 12 and 3rd at lvl 15 |
