@@ -30,6 +30,8 @@
 | v0.9 | 2026-12-03: bandit quest rewards, level 30: Roadwarden Bulwark, Highwayman's Dirk, Exile's Prayer Orb (10 % each from The Bandit Lord), Exile's Vestments, Highwayman's Gloves, Roadwarden Hauberk (15 % from the mob quests) |
 | v0.9 | 2026-12-03: item names cleaned up: no leading The (Wolfern Trophy, Stone of Life, Key to the East Gate), every word capitalized, Elixir of Health / Elixir of Mana, typos fixed (Paw of Bernaoz, Sting of Amatista, Heart of Wolfern) |
 | v0.9 | 2026-12-03: every recipe is named [Recipe] <item> in one light blue color |
+| v0.9 | 2026-12-03: cast time for magic skills, WoW style: the hero stands and casts, a cast bar shows the progress, allies see a small bar over the caster; a new order, stun, silence or death interrupts the cast and gives the mana and the cooldown back |
+| v0.9 | 2026-12-03: cast times: Weak Healing, Magical Strike, Nature Strike 1.0 s; Lightning Strike, Magic of Light, Storm Magic, Ice Magic, Flamestrike, Chain Lightning, Thornbind 1.5 s; Magic of Darkness, Stream of Light, Fire Magic 2.0 s; ultimates Meteor, Maelstrom, Plague Nova, Grove Guardian 2.0 s; Resurrection 3.0 s and Deadeye 1.5 s as before; damage, healing, cooldowns and mana unchanged |
 | v0.9 | added Damage and Heal printing |
 | v0.9 | reworked Beginners skills |
 | v0.9 | reworked 1st profession skills progression — now you get 1st skill at lvl 10, 2nd at lvl 12 and 3rd at lvl 15 |
