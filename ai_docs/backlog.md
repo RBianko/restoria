@@ -27,6 +27,8 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     Warlock / Cursed launch their projectile from a melee swing (Acolyte, Succubus) at the Blood Mage's launch point.
   - The owner's hand-picked missiles (Faerie Dragon, Serpent Ward, Skeletal Mage, Moon Priestess) were replaced by the
     stock ones; Warlock and Cursed keep theirs.
+  - `dw_unique_splinter` fails on `ac99e7b` too ("the neighbour was not rooted", 1.8 s in, far before a 5th attack):
+    the neighbour loses life from something other than Splinter; not caused by this change.
 Every bug from the first pass is fixed (see below). The "Suspicious code" sections of `systems/*.md` were written before these fixes and also list minor leaks (locations, effects, groups) and smells that are still open; check them against the code before acting.
 
 - Quest chains and zone gates (2026-12-02, branch `feat/quest-chains`, `systems/quests_and_world.md` "Quest chains,
