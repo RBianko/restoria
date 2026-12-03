@@ -318,7 +318,7 @@ Design and the 14 rows: `design/tier2_quests.md`. One row per tier-2 profession 
 ## OpenGates, Secrets, Azus
 
 - **OpenGates** (`events.lua:36`): disabled at init; enabled by Taro'zulag's `onDeath` (`src/bosses/taro_zulag.lua`).
-  Taro'zulag `gg_unit_n00N_0152` drops `I019` "Key to the East Gate" (100 % on every kill, `Drops` row `taro`). Any unit entering
+  Taro'zulag (`n00N`) drops `I019` "Key to the East Gate" (100 % on every kill, `Drops` row `taro`). Any unit entering
   `gg_rct_5lvlinst_enter` with I019 in any slot opens `gg_dest_B004_12312` "Great Eastern Gate". Key is not consumed, gate never closes.
 - **SecretAdd** (`secrets.lua`): runs at init, `SetUnitInvulnerable(gg_unit_n00F_0106, true)` ("The bloody wolf", Neutral Aggressive).
   Nothing in `src/` ever makes it vulnerable again. That is the whole "Secrets" module.

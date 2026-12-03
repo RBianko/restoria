@@ -45,7 +45,7 @@ B1 as built (deviations from the API above; `systems/bosses.md` has the referenc
 - Extra API: `Boss.get(id)`, `Boss.unit(id)`, `Boss.reset(id)`, `Boss.countHeroesInRange`, `Boss.LEASH_TICK`. Reactions to engine events stay in the boss files (`Events.onUnit`, `Spells.register`) scoped with `Boss.unit(id)`.
 
 B2 as built:
-- Taro'zulag: three phases (`adds1` `atLife = 0.90`, `adds2` `atHP = 1750`, `adds3` `atHP = 850`), each a taunt plus `n010` + `n00Z` from `fight:spawn` at `gg_rct________________113` ordered to patrol to the boss; leash 1500 / 10 s; `onDeath` shows the death taunt and enables `OpenGates`. The legacy phase/dead/adds triggers, `TaroZulag_ArmPhases` and the `gg_unit_n00N_0152` rebind are gone (only the generated declarations remain).
+- Taro'zulag: three phases (`adds1` `atLife = 0.90`, `adds2` `atHP = 1750`, `adds3` `atHP = 850`), each a taunt plus `n010` + `n00Z` from `fight:spawn` at `gg_rct________________113` ordered to patrol to the boss; leash 1500 / 10 s; `onDeath` shows the death taunt and enables `OpenGates`. The legacy phase/dead/adds triggers, `TaroZulag_ArmPhases` and the `gg_unit_n00N_0152` rebind are gone (the unit is no longer a global).
 - New core field `keepAddsOnDeath`: the legacy death left Taro's adds alive, so death keeps the fight's tracked units (no removal, no sweep) in `def.leftovers`, and `Boss.respawn` removes them before the new unit appears. Reset still removes them.
 - `RemoveUnit` is not visible within the same frame (enumeration and `GetUnitTypeId` still see the unit); autotests wait 0.5 s after a reset or respawn before counting adds.
 

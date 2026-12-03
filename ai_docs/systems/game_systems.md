@@ -106,9 +106,9 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
   root; the maker creates the item itself (e.g. a base item plus rolled affixes) and returns it. `Drops.spawn(hits, x, y, source)`
   creates fixed items or calls makers. No production maker exists yet; tests register one.
 - Introspection for tests: `Drops.creeps` (compiled creep rows with `zone`, `unit`, `entries`), `Drops.bosses`.
-- Not in `drops.lua`: per-unit tables of four other preplaced units stay generated (`generated/unit_item_tables.lua`, attached in
+- Not in `drops.lua`: per-unit tables of four other preplaced units, set in World Editor and generated from `war3mapUnits.doo` (`generated/unit_item_tables.lua`, attached in
   `generated/units.lua`, the preplaced unit only, gone after its first death or respawn): `n00H` at (-440, -6092) I00S 100 %,
-  `njgb` at (4709, 89) `kymn` 100 %, `njg1` at (644, -3333) `modt` 1 %, `osw1` at (-180, -1990) I002 50 %. Quest reward rolls
+  `njgb` at (4709, 89) `kymn` 100 %, `njg1` at (644, -3333) `modt` 1 %, `osw1` at (-180, -1990) I002 50 % (from 2026-12-02 to 12-03 it sat on the inactive Way Gate by mistake). Quest reward rolls
   live in the quest code (`systems/quests_and_world.md`).
 
 | Zone | Creep | Items (chance %, pick one) |

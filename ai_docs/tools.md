@@ -3,7 +3,7 @@
 ## Map archives (`tools/mpq.py`)
 
 Reads and writes `.w3x` archives without wc3-forge or third-party packages (tests: `tests/mpq_test.py`).
-- `pack <folder> <out.w3x>`: every file under the folder except `*.bak` (`--exclude` adds patterns); MPQ v1, no 512-byte map header (as World Editor writes it), 4 KB sectors, zlib, sorted `(listfile)`, deterministic output. The game loads it (boot autotest, 2026-11-30); it does not load a map folder through `-loadfile` (drops to the menu).
+- `pack <folder> <out.w3x>`: every file under the folder except `*.bak` and `.DS_Store` (`--exclude` adds patterns; test builds up to b008 carried a `.DS_Store`); MPQ v1, no 512-byte map header (as World Editor writes it), 4 KB sectors, zlib, sorted `(listfile)`, deterministic output. The game loads it (boot autotest, 2026-11-30); it does not load a map folder through `-loadfile` (drops to the menu).
 - `extract <archive> <folder>`: every file named in the `(listfile)`, including World Editor's encrypted one; prints how many used blocks the listfile does not name (World Editor's `(attributes)`).
 - `list <archive>`: names and sizes.
 
@@ -76,17 +76,27 @@ Rules from `ai_docs/systems/game_systems.md` ("Item quality") and `ai_docs/style
 Since 2026-11-30 `map/` holds the files exactly as World Editor 2.0 saves them. World Editor opens only archives, not folders.
 
 Cycle:
-1. `python tools/mpq.py pack map C:/Users/Lenovo/Downloads/claude/restoria/<name>.w3x` from a clean `map/`; the owner edits and saves that file. Do not change map data in `map/` meanwhile.
-2. `python tools/mpq.py extract <saved.w3x> <scratch folder>`, then copy every file except `war3map.lua` over `map/` (World Editor regenerates `war3map.lua` from the empty trigger tree; ours is built from `src/`).
-3. Review: `git status`, `objedit diffgit . HEAD` (TRIGSTR values resolved), and `tools/we_import/units_diff.py`, `doodads_diff.py`, `regions_diff.py`, `terrain_diff.py` on the old (`git show HEAD:map/...`) and new files.
-4. Units, items and rects are created by the script (`src/generated/units.lua`, `items.lua`, `regions.lua`), not from the placement files: carry a moved or new unit or rect into those files by hand (facing in degrees). Doodads and destructables are created by the game from `war3map.doo`; the script finds the ones it needs (`src/generated/destructables.lua`).
-5. Build, plain tests, the autotests the change touches.
+1. `python tools/mpq.py pack map <Downloads>/claude/restoria/<name>.w3x` from a clean `map/`; the owner edits and saves that file. Do not change map data in `map/` meanwhile.
+2. `python3 -I tools/we_sync.py <saved.w3x> --dry-run`: what the save changes, without writing anything (files new / changed / gone, typed diffs against the current `map/`, which `src/generated/` files the generator would rewrite or why it cannot).
+3. `python3 -I tools/we_sync.py <saved.w3x>`: copies every file of the save except `war3map.lua` over `map/` and removes the files the save no longer has, runs `tools/build.py` (regenerates `src/generated/`, rebuilds `war3map.lua`) and the plain tests, then prints the typed diffs against `HEAD` (`objedit diffgit`, `we_import/units_diff.py`, `doodads_diff.py`, `regions_diff.py`, `terrain_diff.py`). Exit 0 = everything passed.
+4. Review `git diff` (the typed diffs say what the owner changed; `src/generated/` follows), run the autotests the change touches, commit `map/`, `src/generated/` and `map/war3map.lua` together.
+
+`we_sync` refuses to run when `map/` or `src/generated/` has uncommitted changes, never syncs `Restoria_Orpg_v0.9_alfa*.w3x`, and stops before writing when the save holds a file World Editor does not write (not a known map file and not listed in `war3map.imp`) or a name that would leave the folder. World Editor regenerates `war3map.lua` from the empty trigger tree; ours is always built from `src/`.
+
+### Placed units, items and rects (`tools/gen_placed.py`)
+
+The game creates units, items and rects from the script, not from the placement files, so `tools/build.py` first generates `src/generated/units.lua`, `unit_item_tables.lua`, `items.lua`, `regions.lua` and the `gg_unit_*` / `gg_rct_*` lines of `handle_variables.lua` from `map/war3mapUnits.doo` and `map/war3map.w3r` (the rest of `handle_variables.lua` is kept). `build.py --check` fails when they are stale against `map/`. Doodads and destructables are created by the game from `war3map.doo`; the script finds the ones it needs (`src/generated/destructables.lua`, hand-written).
+- Output follows World Editor's own `CreateAllUnits` / `CreateRegions`: per owner buildings then units, neutral aggressive / passive, units in `war3mapUnits.doo` order; facing in degrees; hero level and stats, life %, mana, colour (the doo's, else the unit type's team colour `utco`), camp acquisition range 200, inventory, hero skills, autocast orders, Way Gate destination (a Way Gate without one is inactive), per-unit item sets (`UnitNNNNNN_DropItems`). Start locations are skipped; items on the ground go to `CreateAllItems`.
+- A unit gets the global `gg_unit_<type>_<creation number>` only when hand-written code (`src/` outside `generated/`, `autotest/`) uses that name; every other unit is a local. To reference a placed unit, read its creation number with `we_import/units_diff.py` or the generated file and use the name: the next build declares it.
+- Building, item, Way Gate and team colour flags of stock ids come from `tools/api/stock_objects.txt` (`python3 -I tools/gen_placed.py stock` refreshes it from the installed game); custom ids follow their base plus `ubdg` / `uabi` / `utco` in `war3map.w3u`.
+- Kept from Lua on purpose (tables at the top of `gen_placed.py`): `NO_DROP_TABLE_TYPES` (Vulfern, Bernaoz, Taro'zulag loot lives in `Drops` rows), `GONE_UNITS` (names the code still uses for units the owner removed; they stay `nil`), `AUTOCAST_ORDERS` (the order string of each autocast ability placed on).
+- The build fails, naming the unit, on anything it cannot express: an unknown or random unit / item type, an owner that is not a player or neutral aggressive / passive, a map item table, a non-hero ability level, an autocast ability missing from `AUTOCAST_ORDERS`, a Way Gate pointing at no region, a region with an ambient sound, code naming a unit that is not placed.
 
 What World Editor does on save (measured on its first save of the old `map/`, commit `9c91053`):
 - Two saves in a row without edits are byte-identical archives.
 - Strings in `wts` that no map data references are dropped, so strings the Lua code shows are literals in the code, never `TRIGSTR_n`.
 - A destructable the old triggers referenced was stored as created by script (flags 0); without triggers World Editor stores it as an ordinary placed one (flags 2), so the game places it and the script must not create a second one.
-- Object fields equal to the base default are pruned, inline object strings move to `wts`, rects snap to a 32 grid, placed doodads of types the editor does not know are dropped (19 `ASbl`), `wpm` is rebaked (92 cells near (-5300, -2000) became shallow water), a unit facing of 1.0 rad came back as 1 degree (`h2M1`).
+- Object fields equal to the base default are pruned, inline object strings move to `wts`, rects snap to a 32 grid, placed doodads of types the editor does not know are dropped (19 `ASbl`), `wpm` is rebaked (92 cells near (-5300, -2000) became shallow water), a unit facing of 1.0 rad came back as 1 degree (`h2M1`), an explicit 0 mana of the old (version 8) `war3mapUnits.doo` came back as default (90 units; the generator follows the doo since 2026-12-03).
 
 Layouts (from comparing the versions): `w3e` 12 tile points are 8 bytes, bytes 4-5 a 16-bit word with the ground texture in the low 6 bits; units 13 add `skin id` + `-1` after the scale and 12 zero bytes after the creation number; doodads 13 add `skin id` + `-1` after the scale, `-1` before the id, 8 zero bytes, a count and count x 36 bytes; `w3r` 7 adds 8 zero bytes after each region's colour.
 

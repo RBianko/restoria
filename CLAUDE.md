@@ -19,10 +19,10 @@
 - `map/war3map.lua` starts with `-- WC3FORGE_PRESERVE_SCRIPT` so wc3-forge never regenerates it.
 
 ## Map data rules
-- `map/` holds the files exactly as World Editor 2.0 saves them. The owner edits terrain, placement and object data in World Editor on a packed copy; his save comes back into `map/` wholesale except `war3map.lua` (`ai_docs/tools.md` "World Editor round trip"). `war3map.lua` is only ever built from `src/`; `war3map.wtg` / `war3map.wct` are empty on purpose.
+- `map/` holds the files exactly as World Editor 2.0 saves them. The owner edits terrain, placement and object data in World Editor on a packed copy; his save comes back with `python3 -I tools/we_sync.py <save.w3x>` (`--dry-run` first): it copies everything except `war3map.lua` into `map/`, rebuilds and prints the typed diffs (`ai_docs/tools.md` "World Editor round trip"). `war3map.lua` is only ever built from `src/`; `war3map.wtg` / `war3map.wct` are empty on purpose.
 - wc3-forge is no longer used for this map (it cannot read the new formats). Never hand-edit the binary files in `map/`.
 - Strings the Lua code shows are literals in the code, never `TRIGSTR_*`: World Editor drops `wts` strings that no map data references.
-- Units, items and rects are created by `src/generated/*.lua`; carry a unit or rect the owner moved or added into those files. Doodads and destructables come from `war3map.doo`; the script finds placed ones, never creates a second copy.
+- Units, items and rects are created by `src/generated/{units,unit_item_tables,items,regions}.lua` (and the `gg_unit_*` / `gg_rct_*` lines of `handle_variables.lua`), which `tools/build.py` generates from `war3mapUnits.doo` and `war3map.w3r` (`tools/gen_placed.py`): never edit them by hand; a placed unit the code needs is named `gg_unit_<type>_<creation number>`. Doodads and destructables come from `war3map.doo`; the script finds placed ones, never creates a second copy.
 - Object data (`war3map.<ext>` + `war3mapSkin.<ext>`, ext `w3a/w3u/w3t/w3b/w3d/w3h/w3q`): edit and create objects with `python -I tools/objedit.py` on `map/war3map.<ext>` (it handles the Skin pair; see `ai_docs/tools.md`). Before an in-game check or a commit, `python -I tools/objedit.py diffgit . HEAD` must show only the intended changes.
 
 ## Test builds
