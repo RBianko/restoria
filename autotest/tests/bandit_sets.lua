@@ -127,6 +127,8 @@ do
 	local function runSet(case, extra)
 		FV_WithHero(30, function(hero)
 			moveToQuietSpot(hero)
+			-- A self-only aura gives no buff to an invulnerable unit, so the tooltip buff needs a vulnerable hero.
+			SetUnitInvulnerable(hero, false)
 			local rates = FV_AttributeRates(hero)
 			local snaps, items = {}, {}
 			for pieces = 1, 3 do
