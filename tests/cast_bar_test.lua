@@ -92,10 +92,6 @@ check(fz < bz and flz < lz and near(296 - fz, (296 - bz) * 2500 / 1650), "gaps u
 check(near(flx, 984 - 50 * 2500 / 1650), "label centred under the bar at any distance")
 check(CastBar.overheadText("Shockwave", 1.44) == "|cffffdc78Shockwave  1.4|r", "label: " .. CastBar.overheadText("Shockwave", 1.44))
 check(CastBar.overheadText("Frost Breath", -0.2) == "|cffffdc78Frost Breath  0.0|r", "label never negative")
-check(CastBar.shownTo(1, 2, true) and not CastBar.shownTo(1, 1, true) and not CastBar.shownTo(1, 2, false), "hero bar for other players who see the caster")
-CastBar.TAG_FOR_OWNER = true
-check(CastBar.shownTo(1, 1, true), "owner sees it when asked")
-CastBar.TAG_FOR_OWNER = false
 
 local boss = {x = 100, y = 200, alive = true}
 local bar = CastBar.overhead(boss, "Shockwave", 2.0, 340)

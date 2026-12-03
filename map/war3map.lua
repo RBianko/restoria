@@ -1438,12 +1438,10 @@ do
 end
 CastBar = {
 	FLASH = 0.60,
-	TAG_FOR_OWNER = false,
 	BAR = {
 		path = "war3mapImported\\ProgressCastingBar.mdx",
 		scale = 1.50,
-		heroScale = 1.10,
-		color = {255, 210, 0},
+		color = {255, 40, 40},
 		-- Birth (1000-2000 ms) scales the fill from 0 to full; BlzSetSpecialEffectTime counts from the sequence start.
 		time = function(fill)
 			return fill * 1.00
@@ -1559,47 +1557,22 @@ do
 		end
 	end
 
-	-- The caster's owner has the screen bar; everyone else who sees the caster gets the bar over the hero.
-	function CastBar.shownTo(owner, viewer, visible)
-		return (CastBar.TAG_FOR_OWNER or viewer ~= owner) and visible
-	end
-
-	local function drawHero(state, fill)
-		local caster = state.caster
-		local viewer = GetLocalPlayer()
-		local zoom = CastBar.zoom()
-		local x, z = CastBar.heroPos(GetUnitX(caster), GetUnitFlyHeight(caster), zoom)
-		local seen = CastBar.shownTo(state.owner, viewer, IsUnitVisible(caster, viewer))
-		CastBar.drawBar(state.effect, x, GetUnitY(caster), z, fill, seen, zoom, CastBar.BAR.heroScale)
-	end
-
 	function CastBar.start(state)
 		state.owner = GetOwningPlayer(state.caster)
 		local id = GetPlayerId(state.owner)
 		shown[id] = (shown[id] or 0) + 1
 		state.barToken = shown[id]
-		state.effect = CastBar.barEffect(GetUnitX(state.caster), GetUnitY(state.caster))
 		state.fill = 0
-		if state.effect ~= nil then
-			drawHero(state, 0)
-		end
 		screen(state.owner, true, 0, "casting", CastBar.label(state.label, state.deadline - state.started))
 	end
 
 	function CastBar.update(state, now)
 		local fill = CastBar.fill(state.started, state.deadline, now)
-		if state.effect ~= nil then
-			drawHero(state, fill)
-		end
 		state.fill = fill
 		screen(state.owner, true, fill * 100, "casting", CastBar.label(state.label, state.deadline - now))
 	end
 
 	function CastBar.stop(state, reason)
-		if state.effect ~= nil then
-			CastBar.removeBar(state.effect)
-			state.effect = nil
-		end
 		if state.owner == nil then
 			return
 		end
@@ -1621,10 +1594,6 @@ do
 		zoom = zoom or 1.00
 		local bx = x - 16.00
 		return bx, z - 44.00 - 43.00 * zoom, bx - labelWidth * zoom / 2, z - 44.00 - 106.00 * zoom
-	end
-
-	function CastBar.heroPos(x, fly, zoom)
-		return x - 16.00, fly + 77.00 + 72.00 * (zoom or 1.00)
 	end
 
 	-- Local: each player's own camera distance, used only for visual properties.
@@ -1659,8 +1628,8 @@ do
 	end
 
 	-- Alpha, scale and height differ per player (vision, camera distance); the effect itself exists for everyone.
-	function CastBar.drawBar(e, x, y, z, fill, seen, zoom, scale)
-		BlzSetSpecialEffectScale(e, (scale or CastBar.BAR.scale) * (zoom or 1.00) ^ 0.56)
+	function CastBar.drawBar(e, x, y, z, fill, seen, zoom)
+		BlzSetSpecialEffectScale(e, CastBar.BAR.scale * (zoom or 1.00) ^ 0.56)
 		BlzSetSpecialEffectPosition(e, x, y, groundZ(x, y) + z)
 		BlzSetSpecialEffectTime(e, CastBar.BAR.time(fill))
 		BlzSetSpecialEffectAlpha(e, seen and 255 or 0)

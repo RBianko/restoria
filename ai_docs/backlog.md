@@ -233,8 +233,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   `Spells.onCast`; Resurrection and Deadeye ported). Open:
   - Not seen on screen: the cast bar (two `SIMPLESTATUSBAR` frames at (0.40, 0.19), 0.20 x 0.014, dark background by
     vertex colour, yellow / green / red team-colour fill, label above) at 16:9 and 4:3, and whether it overlaps the
-    command card or the portrait; the bar over the caster (now a model, see "Overhead cast bar model") needs a second
-    player to be seen in a real game (hidden for the owner, `CastBar.TAG_FOR_OWNER`).
+    command card or the portrait; ~~the bar over the caster~~ (removed 2026-12-03, owner: no bar over heroes).
   - Felt cast time = hero cast point (0.3-0.5 s, before `SPELL_EFFECT`) + cast time; the bar covers only the second part.
   - A potion used during a cast interrupts it (engine, P6); refunded, but players may find it harsh.
   - ~~`CastBar.overhead(unit, label, seconds)` for boss windups (design 3.1) not built.~~ Built, see the next item.
@@ -245,7 +244,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - ~~Not seen on screen~~ (2026-12-03 captures `~/Downloads/claude/restoria/screens/boss_cast_bar_*.png`, Cospar and
     Cronk: the cells touched the health bar at `lineHeight - 85`; now cells `- 100`, label `- 138`, just under the
     health bar, clear of the boss line, readable over the model's top). Not seen: Grif (line height 360), Balar's
-    shell tag `ЛЁД` next to the bar, a crowded fight.
+    shell tag (`ICE` since 2026-12-03) next to the bar, a crowded fight.
   - One bar per unit: a windup that starts during another one replaces its bar (Cronk's hunt during a breath warning,
     Grif's rootbind and deadfall, a Balar shell during an avalanche warning); the first windup still lands without a bar.
   - Not wired, by choice: Cospar's Powder Charges fuse and his assassins' 4 s aim, Askara's Soul Link, Grif's uproot,
@@ -258,11 +257,9 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - The label and the right end of a boss bar can be covered by the health bars of heroes and guards standing in front
     of the boss, and by a zone title (Grif's Rootbind label under "The Deadly Way"); health bars and zone titles draw
     over text tags and effects.
-  - Placement is fitted from captures: the hero bar's height (77 + 72 k) was measured on `H001`; taller or flying
-    hero models may put it closer to or farther from their health bar. At `-zoom 1000` the boss bar's gap under the
+  - ~~Hero bar height fitted on `H001`~~ (hero bar removed 2026-12-03). At `-zoom 1000` the boss bar's gap under the
     health bar is about twice the default one.
-  - Not tested: fog of war / black mask on the effect (alpha 0 without vision is set by `CastBar`), a hero bar seen
-    by a second player (multiplayer; single player shows it only with `TAG_FOR_OWNER`), World Editor keeping the
+  - Not tested: fog of war / black mask on the effect (alpha 0 without vision is set by `CastBar`), World Editor keeping the
     import (`war3map.imp` entry added by `tools/war3imp.py`, round trip not done).
 - Tier-2 cast times (2026-12-03, branch `feat/cast-t2`, plan steps 3-4 of `design/cast_time.md`, section 5.2: A2E1,
   A2S1, A2K3 1.5 s; ults A2S5, A2E5, A2O4, A2K2 2.0 s; A2S1 and A2K3 rebased to `ANcl`; the 37 selected autotests,

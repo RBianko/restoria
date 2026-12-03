@@ -367,13 +367,13 @@ What changed against 3.3-3.5:
   deadline counts as done.
 - The bar starts at `SPELL_EFFECT`, after the hero's cast point; the hero's cast point adds to the felt cast time (each
   hero's is its model's stock unit's since 2026-12-03, 0 to 0.7 s, `design/hero_attack_data.md`).
-- The overhead bar over a casting hero is hidden for the caster's owner (they have the screen bar;
-  `CastBar.TAG_FOR_OWNER`) and has no label line. It was a text tag of `l` cells until the bar model (below). `CastBar.overhead` for boss windups: built 2026-12-03 (branch `feat/boss-cast-bar`): cells
+- No bar over a casting hero (owner 2026-12-03): the caster's owner has the screen bar, nobody else gets one. Until
+  then other players saw a bar over the hero (text cells, then the bar model below). `CastBar.overhead` for boss windups: built 2026-12-03 (branch `feat/boss-cast-bar`): cells
   plus a label line under the boss's health bar, visible to everyone who sees the boss, on the `Cast` tick; wired into
   nine boss windups (`bosses.md`, mechanics toolkit).
 - Overhead bar model (2026-12-03, branch `feat/cast-bar-model`): a boss windup bar and the bar over another
   player's casting hero are one special effect each; the boss label tag stays, the text cells and `CastBar.MODEL` are
-  gone (stage 2). Hero bar: `heroScale` 1.1, above the hero's health bar (fly height + 77 + 72 k: measured from
+  gone (stage 2). Boss bars are red (owner 2026-12-03); the hero bar was removed the same day. Hero bar, as it was: `heroScale` 1.1, above the hero's health bar (fly height + 77 + 72 k: measured from
   captures, the health bar sits a fixed number of pixels over a world point about 77 up on `H001`), no label. Model: `war3mapImported\
   ProgressCastingBar.mdx`, derived by `tools/make_bar_model.py` from the owner's pick, Hive Workshop thread 227064
   "ProgressCastingBar" (model by raivor, idea by dhguardianes, uploaded 2012-12-15; credited in the quest log entry
