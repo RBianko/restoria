@@ -238,6 +238,18 @@ do
 			local x, y = spot()
 			local target = hostile("ngh2", x + 120, y)
 			local neighbor = hostile("ngh2", x + 120, y + 150)
+			-- The player's picked hero waits at the village spawn and would auto-attack the neighbour.
+			local paused = {}
+			local g = CreateGroup()
+			GroupEnumUnitsInRange(g, x, y, 1500, nil)
+			ForGroup(g, function()
+				local u = GetEnumUnit()
+				if u ~= hero and GetOwningPlayer(u) == P and not IsUnitPaused(u) then
+					PauseUnit(u, true)
+					paused[#paused + 1] = u
+				end
+			end)
+			DestroyGroup(g)
 			local before = GetWidgetLife(neighbor)
 			IssueTargetOrder(hero, "attack", target)
 			local hit = AT_WaitUntil(function() return GetWidgetLife(neighbor) < before end, 12.0, 0.05)
@@ -245,6 +257,9 @@ do
 			local expected = UniqueItems.splinterDamage(GetHeroStr(hero, true))
 			local dealt = before - GetWidgetLife(neighbor)
 			IssueImmediateOrder(hero, "stop")
+			for _, u in ipairs(paused) do
+				PauseUnit(u, false)
+			end
 			AT_Check(hit, "the 5th attack did not splinter onto the neighbour")
 			AT_Check(rooted, "the neighbour was not rooted")
 			AT_Check(dealt > 0 and dealt <= expected, "Splinter damage " .. dealt .. " above 60 + STR = " .. expected)
