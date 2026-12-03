@@ -3,7 +3,7 @@
 Owner's request: move the World Editor attack data (animation damage point, backswing, projectiles) from the stock unit
 whose model each profession hero uses; the heroes were made as copies of one stock hero (the Blood Mage `Hblm`, also
 `Hpal` and `Hjai`) and kept its attack data, so swings and projectiles did not fit their models. Ops:
-`tools/objops/feat-hero-attack-data_w3u.json` (175 sets on 29 heroes). Balance fields (cooldown, range, damage, attack
+`tools/objops/feat-hero-attack-data_w3u.json` (173 sets on 29 heroes). Balance fields (cooldown, range, damage, attack
 type, targets, acquisition, move speed, stats) are untouched.
 
 ## Source and method
@@ -23,14 +23,14 @@ type, targets, acquisition, move speed, stats) are untouched.
   model the standard melee-map unit wins (`edot` over the morphed `edtm`, `ugho` over campaign `uigh`, `edoc` over `edcm`,
   `nmed` over `nmdm`, `hcth` over the campaign Death Knight `Ubru`, `Hart` / `Hjai` over the skin-only `Hpaa` / `Haja`).
 - In game, autotest `hero_attack_data_matches_stock` creates every hero next to its stock unit and compares damage point,
-  backswing, projectile art / speed / arc / homing, weapon sound and walk / run speed; it logs the stock unit's values as
+  backswing, projectile art / speed / arc, weapon sound and walk / run speed; it logs the stock unit's values as
   `FACT stock <id>` lines. First run (2026-12-03): every copied field equal on all 26 pairs, except The Captain's
   backswing reading 0.49 in game against 0.5 in the data (point + backswing would reach its 1.0 cooldown, so the engine trims it; the Defender, cooldown 2.2, keeps 0.5).
 - What is copied, by kind:
   - melee hero, melee model unit: damage / backswing point, weapon sound `ucs1`, impact Z `uimz` / `uisz`, blend `uble`,
     walk / run `uwal` / `urun`;
-  - ranged hero, ranged model unit: the above plus missile art `ua1m`, speed `ua1z`, arc `uma1`, homing `umh1`, launch
-    X / Y / Z and swim Z (`ulpx` `ulpy` `ulpz` `ulsz`);
+  - ranged hero, ranged model unit: the above plus missile art `ua1m`, speed `ua1z`, arc `uma1`, launch X / Y / Z and
+    swim Z (`ulpx` `ulpy` `ulpz` `ulsz`);
   - ranged hero whose model unit is melee (Warlock, Cursed): damage / backswing point, impact Z, blend, walk / run; the
     projectile (art, speed, arc, homing, launch point) stays as it was, the weapon sound stays none;
   - model unit without an attack (Elfie, Bard): blend, walk / run, impact Z only; attack data unchanged;
@@ -39,6 +39,8 @@ type, targets, acquisition, move speed, stats) are untouched.
   `ua1t` is a balance field and stays. Every hero carries an explicit `udp1` / `ubs1` (also where it equals the old
   value); World Editor will prune the ones equal to the base hero's default, `tests/hero_attack_data_test.py` reads
   them through the stock defaults.
+- Projectile homing `umh1` stays on for every ranged hero (whether arrows can miss is gameplay, out of scope): the
+  stock archers (`nhea`, `earc`) have it off, listed under "not applied" for Archer and Sniper.
 - Cast point `ucpt` / backswing `ucbs` are NOT changed (the cast-time bar's felt time depends on them); the last column
   lists current vs stock for the owner to decide (both as the game reports them, `UNIT_RF_CAST_POINT` /
   `UNIT_RF_CAST_BACK_SWING`; an empty stock cast point reads 0).
@@ -48,7 +50,7 @@ type, targets, acquisition, move speed, stats) are untouched.
 Old values: the hero's own field, else its base hero's stock default (`Hpal` melee, `Hblm` / `Hjai` ranged). Only changed
 fields are listed; `udp1` / `ubs1` not listed kept their value.
 
-| Hero | Profession | Model | Stock source | Kind | Changed (old → new) | Cast point / backswing: current vs stock |
+| Hero | Profession | Model | Stock source | Kind | Changed (old → new) | Not applied: cast point / backswing current vs stock; homing |
 |---|---|---|---|---|---|---|
 | `H001` | Man (beginner) | Peasant.mdl | `hpea` Peasant | melee | `ucs1` MetalHeavyBash → MetalLightChop; `uwal` 250 → 150; `urun` 250 → 150 | 0.5 / 1.67 vs 0.3 / 0.51 |
 | `H004` | Orc (beginner) | Peon.mdl | `opeo` Peon | melee | `udp1` 0.433 → 0.5; `ubs1` 0.567 → 0.5; `ucs1` MetalHeavyBash → MetalLightChop; `uimz` 60 → 45; `uwal` 250 → 180; `urun` 250 → 180 | 0.5 / 1.67 vs 0.3 / 0.51 |
@@ -62,7 +64,7 @@ fields are listed; `udp1` / `ubs1` not listed kept their value.
 | `H00D` | Soul Warden | VillagerDruid.mdl | none | custom model | none | 0.5 / 1.67 |
 | `H00G` | Druid | DruidoftheTalon.mdl | `edot` Druid of the Talon | ranged | `udp1` 0.55 → 0.5; `ubs1` 0.85 → 0.67; `ua1m` SkeletalMageMissile.mdl → DruidoftheTalonMissile.mdl; `uma1` 0.25 → 0.15; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 180; `urun` 250 → 180 | 0.3 / 2.4 vs 0.7 / 1.97 |
 | `H00H` | Mage | Priest_V1.mdl | `hmpr` Priest | ranged | `udp1` 0.55 → 0.59; `ubs1` 0.85 → 0.58; `ua1m` SerpentWardMissile.mdl → PriestMissile.mdl; `uma1` 0.15 → 0; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 185; `urun` 250 → 185 | 0.3 / 2.4 vs 0.5 / 0.67 |
-| `H00I` | Archer | HighElfArcher.mdl | `nhea` High Elf Archer (campaign) | ranged | `udp1` 0.55 → 0.72; `ubs1` 0.85 → 0.28; `ua1m` MoonPriestessMissile.mdl → ArrowMissile.mdl; `ua1z` 900 → 1200; `umh1` 1 → 0; `ulpx` 15 → 11; `ulpy` 0 → 62; `ulpz` 66 → 71; `uwal` 250 → 200; `urun` 250 → 200 | 0.3 / 2.4 vs 0.3 / 0.51 |
+| `H00I` | Archer | HighElfArcher.mdl | `nhea` High Elf Archer (campaign) | ranged | `udp1` 0.55 → 0.72; `ubs1` 0.85 → 0.28; `ua1m` MoonPriestessMissile.mdl → ArrowMissile.mdl; `ua1z` 900 → 1200; `ulpx` 15 → 11; `ulpy` 0 → 62; `ulpz` 66 → 71; `uwal` 250 → 200; `urun` 250 → 200 | 0.3 / 2.4 vs 0.3 / 0.51; homing on (stock off) |
 | `H00L` | Cursed | Demoness.mdl | `ndqn` Succubus | ranged hero, melee model | `udp1` 0.55 → 0.33; `ubs1` 0.85 → 0.64; `uwal` 250 → 200; `urun` 250 → 200 | 0.3 / 2.4 vs 0.6 / 0.2 |
 | `H00C` | Bard | Runner.mdl | `enec` Night Elf Runner (campaign) | model unit has no attack | `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1.67 vs 0 / 0.51 |
 | `H00N` | Rider | WolfRider.mdl | `orai` Raider | melee | `udp1` 0.433 → 0.5; `ubs1` 0.567 → 0.5; `ucs1` MetalHeavyBash → MetalMediumSlice; `uwal` 250 → 360; `urun` 250 → 360 | 0.5 / 1.67 vs 0.6 / 0.2 |
@@ -77,7 +79,7 @@ fields are listed; `udp1` / `ubs1` not listed kept their value.
 | `H00X` | Wrath | DruidoftheClaw.mdl | `edoc` Druid of the Claw | melee | `udp1` 0.433 → 0.33; `ubs1` 0.567 → 0.53; `ucs1` MetalHeavyBash → WoodHeavyBash; `uwal` 250 → 240; `urun` 250 → 240 | 0.5 / 1.67 vs 0.5 / 1.17 |
 | `H00T` | Keeper | Furion.mdl | `Efur` Furion Stormrage (campaign hero) | ranged | `udp1` 0.55 → 0.4; `ubs1` 0.85 → 0.77; `ua1m` FaerieDragonMissile.mdl → KeeperGroveMissile.mdl; `uma1` 0.15 → 0.1; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 180; `urun` 250 → 180 | 0.3 / 2.4 vs 0.5 / 1.17 |
 | `H00Q` | Herald | watcher.mdl | `nwat` Watcher (campaign) | melee | `udp1` 0.433 → 0.33; `ubs1` 0.567 → 0.64; `ucs1` MetalHeavyBash → MetalMediumChop; `uwal` 250 → 290; `urun` 250 → 290 | 0.5 / 1.67 vs 0 / 0.51 |
-| `H00W` | Sniper | Archer.mdl | `earc` Archer | ranged | `udp1` 0.55 → 0.72; `ubs1` 0.85 → 0.28; `ua1m` FaerieDragonMissile.mdl → ArrowMissile.mdl; `umh1` 1 → 0; `ulpx` 15 → 11; `ulpy` 0 → 62; `ulpz` 66 → 71; `uwal` 250 → 290; `urun` 250 → 290 | 0.3 / 2.4 vs 0.3 / 0.51 |
+| `H00W` | Sniper | Archer.mdl | `earc` Archer | ranged | `udp1` 0.55 → 0.72; `ubs1` 0.85 → 0.28; `ua1m` FaerieDragonMissile.mdl → ArrowMissile.mdl; `ulpx` 15 → 11; `ulpy` 0 → 62; `ulpz` 66 → 71; `uwal` 250 → 290; `urun` 250 → 290 | 0.3 / 2.4 vs 0.3 / 0.51; homing on (stock off) |
 | `H02L` | Damned | DemonessBlue.mdl | `ndqp` Maiden of Pain | ranged | `udp1` 0.55 → 0.33; `ubs1` 0.4 → 0.64; `ua1m` FireBallMissile.mdl → NecromancerMissile.mdl; `uma1` 0.15 → 0; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 400 → 200; `urun` 400 → 200 | 0.3 / 2.4 vs 0.6 / 0.2 |
 
 ## Notes
@@ -94,8 +96,8 @@ fields are listed; `udp1` / `ubs1` not listed kept their value.
   the current data gives Furion Stormrage `Efur` the Reforged-era `MalFurion` model. `Efur` is the only unit whose skin
   entry is the `// furion` one (sound set `Furion`, icon `BTNFurion`), so its attack data was copied. Needs a look on
   screen: the legacy model's attack animation may not match `Efur`'s 0.4 damage point.
-- **Archer / Sniper arrows are not homing** now (`umh1` 0, as on the stock archers): an arrow flies to where the target
-  was; `hero_attack_data_in_game` checks that the Sniper still hits a target that walks away.
+- **Archer / Sniper arrows stay homing** (review ruling: homing is gameplay, not presentation), although the stock
+  archers' arrows are not. `hero_attack_data_in_game` checks that 4 of 4 Sniper arrows land on a target walking away.
 - **Projectile art the owner had picked is replaced** by the stock unit's: Enchantress Faerie Dragon → Sorceress, Druid
   Skeletal Mage → Druid of the Talon, Mage Serpent Ward → Priest, Archer Moon Priestess → plain arrow, and every tier-2
   placeholder (Faerie Dragon / Jaina's fireball). Shaman already had the Far Seer missile, its stock art. Warlock (Avenger)

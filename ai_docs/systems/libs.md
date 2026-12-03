@@ -297,7 +297,7 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | Which stock data does a custom map see (`hero_attack_data_matches_stock`, 2026-12-03)? | The base `units/*.slk` plus the `_balance/custom_v1.w3mod` layer: `Hblm` reads cast point / backswing 0.3 / 2.4 (base table 0.5 / 1.0), `hmpr` cast point 0.5. Read stock values with `tools/stock_units.py`, which applies the layer. |
 | Attack backswing longer than cooldown minus damage point? | Trimmed: The Captain `hcth` (point 0.5, backswing 0.5, cooldown 1.0) reads backswing 0.49 through `UNIT_WEAPON_RF_ATTACK_BACKSWING_POINT`. |
 | Delay from `EVENT_PLAYER_UNIT_ATTACKED` to the attack's damage (`hero_attack_data_in_game`, AGI 0)? | Melee: the damage point (Berserk 0.33 → 0.31 s). Ranged: damage point + flight (Sniper 0.72 + 500 / 900 → 1.19 s). |
-| Non-homing attack missile (`umh1` 0, stock archers) against a target walking away? | Still hits: the Sniper landed every arrow on a footman moving off at full speed. |
+| Attack swings counted by `EVENT_PLAYER_UNIT_ATTACKED` against a target walking out of range? | Not all become shots: the hero chases and drops some started swings (Sniper, range 600: 4 starts, 3 hits, with homing on and off alike). With range 2500 every swing landed (4 of 4, homing on). Whether a non-homing arrow can miss was not isolated; profession heroes keep homing on. |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses

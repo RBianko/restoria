@@ -10,9 +10,9 @@ import objedit  # noqa: E402
 # Stock values World Editor prunes from the file when a field equals them.
 STOCK = {
     "Hpal": {"udp1": 0.433, "ubs1": 0.567, "ua1w": "normal", "ua1m": "", "ua1z": 0},
-    "Hblm": {"udp1": 0.55, "ubs1": 0.85, "ua1w": "missile",
+    "Hblm": {"udp1": 0.55, "ubs1": 0.85, "ua1w": "missile", "umh1": 1,
              "ua1m": "Abilities\\Weapons\\BloodElfMissile\\BloodElfMissile.mdl", "ua1z": 900},
-    "Hjai": {"udp1": 0.55, "ubs1": 0.4, "ua1w": "missile",
+    "Hjai": {"udp1": 0.55, "ubs1": 0.4, "ua1w": "missile", "umh1": 1,
              "ua1m": "Abilities\\Weapons\\FireBallMissile\\FireBallMissile.mdl", "ua1z": 900},
 }
 # Damage point, backswing point, ranged; taken from the stock unit that owns each hero's model.
@@ -87,6 +87,7 @@ class HeroAttackData(unittest.TestCase):
                 self.assertEqual(f["ua1w"], "missile", code)
                 self.assertTrue(f["ua1m"], f"{code} has no missile art")
                 self.assertGreater(f["ua1z"], 0, f"{code} missile speed")
+                self.assertEqual(f["umh1"], 1, f"{code} projectile not homing")
             else:
                 self.assertEqual(f["ua1w"], "normal", code)
                 self.assertFalse(f["ua1m"], f"{code} melee hero with missile art")

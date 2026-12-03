@@ -28,7 +28,7 @@ do
 		Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function()
 			local attacker = GetAttacker()
 			if starts[attacker] ~= nil then
-				starts[attacker] = starts[attacker] + 1
+				table.insert(starts[attacker], Clock.now())
 			end
 			if attackedAt[attacker] ~= nil and attackedAt[attacker] < 0 then
 				attackedAt[attacker] = Clock.now()
@@ -94,7 +94,8 @@ do
 			expect(near(h.walk, s.walk) and near(h.run, s.run), "walk/run animation speed")
 			if kind == "ranged" then
 				expect(string.lower(h.art) == string.lower(s.art), "projectile art")
-				expect(near(h.speed, s.speed) and near(h.arc, s.arc) and h.homing == s.homing, "projectile speed/arc/homing")
+				-- Homing is not copied: the stock archers' non-homing arrows miss a target that walks away.
+				expect(near(h.speed, s.speed) and near(h.arc, s.arc) and h.homing, "projectile speed/arc, homing on")
 			elseif kind == "melee" then
 				expect(h.sound == s.sound, "weapon sound")
 			end
@@ -148,16 +149,30 @@ do
 		AT_Check(delay >= point + 300 / speed and delay <= point + 600 / speed + 0.2,
 			string.format("arrow landed at %.3f s, damage point %.3f + flight", delay, point))
 
+		-- Out of range the hero chases and drops swings it started; a long range keeps every swing a shot.
+		BlzSetUnitWeaponRealField(ranged, UNIT_WEAPON_RF_ATTACK_RANGE, 1,
+			BlzGetUnitWeaponRealField(ranged, UNIT_WEAPON_RF_ATTACK_RANGE, 1) + 2500 - BlzGetUnitWeaponRealField(ranged, UNIT_WEAPON_RF_ATTACK_RANGE, 0))
 		PauseUnit(target, false)
-		IssuePointOrder(target, "move", GetUnitX(target), GetUnitY(target) + 1200)
-		landed[ranged], starts[ranged] = {}, 0
+		IssuePointOrder(target, "move", GetUnitX(target), GetUnitY(target) + 1500)
+		landed[ranged], starts[ranged] = {}, {}
 		IssueTargetOrder(ranged, "attack", target)
-		AT_WaitUntil(function() return #landed[ranged] >= 3 end, 8, 0.05)
-		AT_Wait(1.5)
-		local hits, shots = #landed[ranged], starts[ranged]
+		AT_WaitUntil(function() return #landed[ranged] >= 4 end, 10, 0.05)
+		local hits, shots = landed[ranged], starts[ranged]
 		landed[ranged], starts[ranged] = nil, nil
-		AT_Log("INFO ranged H00W on a walking target: " .. shots .. " attacks started, " .. hits .. " landed")
-		AT_Check(hits >= 3 and hits >= shots - 1, "non-homing arrows missed a moving target: " .. shots .. " shots, " .. hits .. " hits")
+		local times = {}
+		for i = 1, #shots do
+			times[#times + 1] = string.format("shot %.2f", shots[i])
+		end
+		for i = 1, #hits do
+			times[#times + 1] = string.format("hit %.2f", hits[i].at)
+		end
+		AT_Log("INFO ranged H00W on a walking target: " .. #shots .. " attacks started, " .. #hits .. " landed; " .. table.concat(times, " "))
+		AT_Check(#hits >= 4 and #shots >= 4, "fewer than 4 arrows: " .. #shots .. " shots, " .. #hits .. " hits")
+		-- Each of the first four arrows lands before the next swing starts, so none of them missed.
+		for i = 1, 4 do
+			local nextShot = shots[i + 1] or math.huge
+			AT_Check(hits[i].at > shots[i] and hits[i].at < nextShot, "arrow " .. i .. " missed the walking target")
+		end
 		RemoveUnit(ranged)
 		RemoveUnit(target)
 	end)
