@@ -28,7 +28,7 @@ do
 		local bar = CastBar.overheadOf(def.unit)
 		AT_Check(bar ~= nil, def.id .. ": no cast bar during " .. what)
 		AT_Equal(bar.label, label, def.id .. " cast bar label")
-		AT_Check(bar.tag and bar.labelTag, def.id .. ": cast bar text tags missing")
+		AT_Check(bar.effect and bar.labelTag, def.id .. ": cast bar effect or label tag missing")
 		AT_Equal(bar.height, def.lineHeight, def.id .. " cast bar height")
 		AT_Check(math.abs(bar.remaining - seconds) < 0.20, def.id .. " " .. label .. ": " .. bar.remaining .. " s left at the start, expected " .. seconds)
 		AT_Equal(BossFx.live("castbar"), 1, def.id .. ": fight cast bars")
@@ -69,10 +69,10 @@ do
 		local x, y = GetRectCenterX(gg_rct_HeroSpawn1stVillage), GetRectCenterY(gg_rct_HeroSpawn1stVillage)
 		local u = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("hfoo"), x + 200, y, 0.00)
 		PauseUnit(u, true)
-		local count = CastBar.overheadCount()
+		local count, bars = CastBar.overheadCount(), CastBar.barCount()
 		local first = CastBar.overhead(u, "Probe", 1.00)
 		local bar = CastBar.overheadOf(u)
-		AT_Check(bar ~= nil and bar.tag and bar.labelTag, "no overhead bar")
+		AT_Check(bar ~= nil and bar.effect and bar.labelTag, "no overhead bar")
 		AT_Equal(bar.label, "Probe", "label")
 		AT_Equal(CastBar.overheadCount(), count + 1, "bars after one overhead")
 		CastBar.overhead(u, "Second", 2.00)
@@ -96,6 +96,7 @@ do
 		RemoveUnit(v)
 		AT_Check(AT_WaitUntil(function() return CastBar.overheadOf(v) == nil end, 0.30, 0.05), "bar still up after the unit was removed")
 		AT_Equal(CastBar.overheadCount(), count, "bars left")
+		AT_Equal(CastBar.barCount(), bars, "bar effects left")
 	end)
 
 	AT_Test("boss_cast_bar_windup", function()
@@ -194,38 +195,101 @@ do
 		windup("grif", {fallFirst = 0.50, fallWarn = 1.00}, "deadfall", "Deadfall", 1.00)
 	end)
 
+	local ZOOMS = {{"1000", 1000.00}, {"default", nil}, {"2500", 2500.00}}
+	local SHOT_SECONDS = 8.00
+
+	-- One fight per zoom; a capture at 30 % and 70 % of the windup, the countdown label shows the exact moment.
+	local function captures(id, tuning, what, label, name)
+		if not present(id) then
+			return
+		end
+		local default = GetCameraField(CAMERA_FIELD_TARGET_DISTANCE)
+		for _, zoom in ipairs(ZOOMS) do
+			fight(id, tuning, function(def)
+				local boss = def.unit
+				BT_GuardAll[BT_Hero()] = true
+				SetCameraFieldForPlayer(Player(0), CAMERA_FIELD_TARGET_DISTANCE, zoom[2] or default, 0.00)
+				SetCameraPosition(GetUnitX(boss), GetUnitY(boss))
+				local since = #BT_Events
+				BT_DamageTo(id, 0.90)
+				AT_Check(BT_WaitEvent(since, id, what, 2) ~= nil, id .. ": no " .. what)
+				expectBar(def, label, SHOT_SECONDS, what)
+				for _, pct in ipairs({30, 70}) do
+					AT_WaitUntil(function()
+						local bar = CastBar.overheadOf(boss)
+						return bar == nil or bar.remaining <= SHOT_SECONDS * (100 - pct) / 100
+					end, SHOT_SECONDS, 0.01)
+					SetCameraPosition(GetUnitX(boss), GetUnitY(boss))
+					ClearTextMessages()
+					AT_Log("INFO SCREENSHOT cast_bar_model_" .. name .. "_" .. zoom[1] .. "_" .. pct)
+					AT_Wait(0.60)
+				end
+				AT_Check(CastBar.overheadOf(boss) ~= nil, "bar gone before the end of the windup")
+				AT_WaitUntil(function() return CastBar.overheadOf(boss) == nil end, SHOT_SECONDS, 0.01)
+				AT_Wait(0.05)
+				if zoom[1] == "default" then
+					AT_Log("INFO SCREENSHOT cast_bar_model_" .. name .. "_" .. zoom[1] .. "_end")
+					AT_Wait(0.60)
+				end
+			end)
+		end
+		SetCameraFieldForPlayer(Player(0), CAMERA_FIELD_TARGET_DISTANCE, default, 0.00)
+	end
+
 	AT_Test("boss_cast_bar_screenshot", function()
-		fight("cospar", {waveFirst = 0.50, waveWarn = 4.00}, function(def)
-			local boss = def.unit
-			BT_GuardAll[BT_Hero()] = true
-			SetCameraPosition(GetUnitX(boss), GetUnitY(boss))
-			local since = #BT_Events
-			BT_DamageTo("cospar", 0.90)
-			AT_Check(BT_WaitEvent(since, "cospar", "shockwave", 2) ~= nil, "no Shockwave")
-			expectBar(def, "Shockwave", 4.00, "the Shockwave precast")
-			AT_Wait(0.50)
-			AT_Log("INFO SCREENSHOT boss_cast_bar")
-			AT_Wait(3.00)
-			AT_Check(CastBar.overheadOf(boss) ~= nil, "bar gone before the end of the 4 s precast")
-		end)
+		captures("cospar", {waveFirst = 0.50, waveWarn = SHOT_SECONDS}, "shockwave", "Shockwave", "cospar")
 	end)
 
 	AT_Test("boss_cast_bar_screenshot_cronk", function()
-		if not present("cronk") then
-			return
+		captures("cronk", {breathFirst = 0.50, breathWarn = SHOT_SECONDS}, "breath", "Frost Breath", "cronk")
+	end)
+
+	-- One capture at half of each boss windup, with a second hero in melee range for the health bar overlap.
+	local HALF = 4.00
+	local ALL = {
+		{"cospar", "shockwave", {waveFirst = 0.50, waveWarn = HALF}, "shockwave", "Shockwave"},
+		{"askara", "wail", {wailFirst = 0.50, wailCast = HALF}, "wail", "Wail of Suffering"},
+		{"askara", "mirror", {mirrorWarn = HALF, mirrorTime = 1.00}, "mirror_warn", "Mirror of Pain", function(def)
+			Askara.mirror(def.fight)
+		end},
+		{"cronk", "hunt", {huntFirst = 0.50, huntTrack = HALF - 0.40, huntLock = 0.40}, "hunt", "The Hunt"},
+		{"cronk", "breath", {breathFirst = 0.50, breathWarn = HALF}, "breath", "Frost Breath"},
+		{"balar", "shatter", {shellPerHero = 400.00, shellCast = HALF}, "shell", "Glacial Shatter", nil, 0.74},
+		{"balar", "avalanche", {avalancheFirst = 0.50, avalancheWarn = HALF}, "avalanche", "Avalanche"},
+		{"grif", "rootbind", {bindFirst = 0.50, bindWarn = HALF}, "bind_warn", "Rootbind"},
+		{"grif", "deadfall", {fallFirst = 0.50, fallWarn = HALF}, "deadfall", "Deadfall"},
+	}
+
+	AT_Test("boss_cast_bar_screenshot_all", function()
+		for _, w in ipairs(ALL) do
+			local id, name, tuning, what, label, start, damage = w[1], w[2], w[3], w[4], w[5], w[6], w[7]
+			if present(id) then
+				fight(id, tuning, function(def)
+					local boss = def.unit
+					BT_GuardAll[BT_Hero()] = true
+					local x, y = GetUnitX(boss), GetUnitY(boss)
+					SetUnitPosition(BT_Hero(), x + 110.00, y - 80.00)
+					BT_GuardAll[BT_ExtraHero("H001", x - 100.00, y - 90.00)] = true
+					SetCameraPosition(x, y)
+					local since = #BT_Events
+					BT_DamageTo(id, damage or 0.90)
+					if start then
+						AT_Check(BT_WaitEvent(since, id, "start", 1) ~= nil, id .. ": no fight start")
+						start(def)
+					end
+					AT_Check(BT_WaitEvent(since, id, what, 3) ~= nil, id .. ": no " .. what)
+					expectBar(def, label, HALF, what)
+					AT_WaitUntil(function()
+						local bar = CastBar.overheadOf(boss)
+						return bar == nil or bar.remaining <= HALF / 2
+					end, HALF, 0.01)
+					SetCameraPosition(GetUnitX(boss), GetUnitY(boss))
+					ClearTextMessages()
+					AT_Log("INFO SCREENSHOT cast_bar_model_all_" .. id .. "_" .. name)
+					AT_Wait(0.60)
+					AT_WaitUntil(function() return CastBar.overheadOf(boss) == nil end, HALF, 0.05)
+				end)
+			end
 		end
-		fight("cronk", {breathFirst = 0.50, breathWarn = 4.00}, function(def)
-			local boss = def.unit
-			BT_GuardAll[BT_Hero()] = true
-			SetCameraPosition(GetUnitX(boss), GetUnitY(boss))
-			local since = #BT_Events
-			BT_DamageTo("cronk", 0.90)
-			AT_Check(BT_WaitEvent(since, "cronk", "breath", 2) ~= nil, "no Frost Breath")
-			expectBar(def, "Frost Breath", 4.00, "the Frost Breath warning")
-			AT_Wait(0.50)
-			AT_Log("INFO SCREENSHOT boss_cast_bar_cronk")
-			AT_Wait(3.00)
-			AT_Check(CastBar.overheadOf(boss) ~= nil, "bar gone before the end of the 4 s warning")
-		end)
 	end)
 end

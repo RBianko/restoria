@@ -241,11 +241,13 @@ Deadeye become `castTime = 3.0` / `1.5` skills (their `completed` / `aimed` rule
 - **Per player**: the tick loops over active casts and only inside `if GetLocalPlayer() == GetOwningPlayer(caster)`
   calls `BlzFrameSetVisible / SetValue / SetText / SetTexture`. Nothing else runs in the local block; no frame getter
   is ever called there; no game logic reads `BlzFrameGetValue`. One hero per player, so one bar per client is enough.
-- **Allies see**: a text tag over the caster (maddeem's idea): 20 `|` characters, the filled part in the player's
+- **Allies see** (as planned; replaced by the bar model, 5.1): a text tag over the caster (maddeem's idea): 20 `|` characters, the filled part in the player's
   colour, label above, moved with the caster every tick; `SetTextTagVisibility(tag, IsUnitVisible(caster,
   GetLocalPlayer()))`; destroyed at the end. Max 7 at once (limit 100).
 - **Multiplayer safety**: the cast state (start, deadline, target, refund) is game state driven by synced events and
   timers; only frame visibility / value / text and text-tag visibility are local. Same pattern as `ZoneTitles`.
+- **Overhead bar model** (2026-12-03, branch `feat/cast-bar-model`): the owner asked for a real bar instead of the
+  `l` cells; boss windups and other players' hero casts both draw it, the cells are gone. See 5.1 "Overhead bar model".
 
 ### 3.5 Autotests (no eyes needed)
 - `cast_time_data`: every cast skill is an `ANcl` copy with `Ncl5` 0 and `Ncl1` >= cast time + 0.5, and its production
@@ -365,10 +367,31 @@ What changed against 3.3-3.5:
   deadline counts as done.
 - The bar starts at `SPELL_EFFECT`, after the hero's cast point; the hero's cast point adds to the felt cast time (each
   hero's is its model's stock unit's since 2026-12-03, 0 to 0.7 s, `design/hero_attack_data.md`).
-- The overhead text tag is hidden for the caster's owner (they have the screen bar; `CastBar.TAG_FOR_OWNER`), uses
-  `l` cells (`|` is the colour-code escape), and has no label line. `CastBar.overhead` for boss windups: built 2026-12-03 (branch `feat/boss-cast-bar`): cells
+- The overhead bar over a casting hero is hidden for the caster's owner (they have the screen bar;
+  `CastBar.TAG_FOR_OWNER`) and has no label line. It was a text tag of `l` cells until the bar model (below). `CastBar.overhead` for boss windups: built 2026-12-03 (branch `feat/boss-cast-bar`): cells
   plus a label line under the boss's health bar, visible to everyone who sees the boss, on the `Cast` tick; wired into
   nine boss windups (`bosses.md`, mechanics toolkit).
+- Overhead bar model (2026-12-03, branch `feat/cast-bar-model`): a boss windup bar and the bar over another
+  player's casting hero are one special effect each; the boss label tag stays, the text cells and `CastBar.MODEL` are
+  gone (stage 2). Hero bar: `heroScale` 1.1, above the hero's health bar (fly height + 77 + 72 k: measured from
+  captures, the health bar sits a fixed number of pixels over a world point about 77 up on `H001`), no label. Model: `war3mapImported\
+  ProgressCastingBar.mdx`, derived by `tools/make_bar_model.py` from the owner's pick, Hive Workshop thread 227064
+  "ProgressCastingBar" (model by raivor, idea by dhguardianes, uploaded 2012-12-15; credited in the quest log entry
+  "Restoria ORPG"): a billboarded helper, a fill quad (`human-healthbar-fill.blp`) scaled 0 → 1 from its left edge
+  over `Birth` (1000-2000 ms) and a black plate (`white.blp`, black geoset colour) behind it; no import of textures.
+  The derived copy draws the fill on priority plane 1 (the original sometimes drew its plate over the fill) and
+  turns off depth test and write so trees and the boss model never hide it. `CastBar.BAR` is the one place to swap the
+  model: `path`, `scale`, tint `color` (`BlzSetSpecialEffectColor` 255, 210, 0, the screen bar's yellow) and
+  `time(fill)` (fill → animation seconds; the effect is frozen with time scale 0 and its time set every 0.05 s tick).
+  Placement: 16 left of the unit, centre `lineHeight - 44 - 43 k`, label centred under the bar (its width x k) at
+  `lineHeight - 44 - 106 k`, model scale
+  `1.5 k^0.56`, k = local camera distance / 1650 (health bars shrink about as `distance^-0.44`, text tags keep their
+  size). Per player only alpha (0 without vision), scale and position differ; `AddSpecialEffect` / `DestroyEffect`
+  run for everyone. Removal sets alpha 0 before `DestroyEffect`, so the `Death` sequence shows nothing. Stock survey
+  (CASC listing): `ui\feedback\progressbar\timerbar.mdx`, `buildprogressbar\buildprogressbar.mdx`,
+  `xpbar\xpbarconsole.mdx`, `hpbarconsole*.mdx` are bar models (1 s `Stand`, fill bone scaled in X) but built for UI
+  frames: 0.1-0.18 units wide, lying flat in the XY plane, not billboarded, fill tint baked in (blue / purple / gold);
+  not tried in game once the owner's model was chosen.
 - `Spells.onCast` fires for every `SPELL_EFFECT` (registered or not, items too) of instant spells, and at the finish of
   cast skills. Wellspring and `PetAfraidCast` listen there; `q04_06_beorn` (quest item use) stays on the effect.
 - Interrupt reasons: `cancel`, `died`, `moved`, `lost`, `range`, `script` (and `removed` on deindex, no refund).

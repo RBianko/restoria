@@ -595,6 +595,11 @@
   "status": "in_map",
   "type": "quest"
  },
+ "3 Предметы/Предметы/Black Powder.md": {
+  "rawcode": "I587",
+  "status": "in_map",
+  "type": "material"
+ },
  "3 Предметы/Предметы/Black Sap Vial.md": {
   "rawcode": "I544",
   "status": "in_map",
@@ -2367,6 +2372,11 @@
   "unique": "true",
   "vp": "178.0"
  },
+ "3 Предметы/Предметы/Sealed Orders.md": {
+  "rawcode": "I585",
+  "status": "in_map",
+  "type": "material"
+ },
  "3 Предметы/Предметы/Shard of Darkness.md": {
   "rawcode": "I00N",
   "status": "in_map",
@@ -2507,6 +2517,11 @@
   "status": "in_map",
   "type": "equipment",
   "vp": "105.0"
+ },
+ "3 Предметы/Предметы/Stolen Goods.md": {
+  "rawcode": "I586",
+  "status": "in_map",
+  "type": "material"
  },
  "3 Предметы/Предметы/Stolen Ring.md": {
   "level": "5.0",

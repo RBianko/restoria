@@ -1,11 +1,15 @@
 ---
-type: "quest"
-status: "draft"
+type: "material"
+rawcode: "I586"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Stolen Goods** `I586`
 
-Квестовый предмет: падает с Burgal, только пока активен квест Recovered Goods (Part 3).
+```
+Goods taken from a Middlestone caravan. Erida wants them back.
+```
 
 ### Откуда
 
@@ -62,5 +66,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

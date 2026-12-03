@@ -83,6 +83,11 @@ Cycle:
 
 `we_sync` refuses to run when `map/` or `src/generated/` has uncommitted changes, never syncs `Restoria_Orpg_v0.9_alfa*.w3x`, and stops before writing when the save holds a file World Editor does not write (not a known map file and not listed in `war3map.imp`) or a name that would leave the folder. World Editor regenerates `war3map.lua` from the empty trigger tree; ours is always built from `src/`.
 
+### Imported files (`tools/war3imp.py`, `tools/mdx.py`, `tools/make_bar_model.py`)
+
+A file added to `map/war3mapImported/` must also be listed in `war3map.imp`, or World Editor drops it on the next save: `python3 -I tools/war3imp.py add map/war3map.imp 'war3mapImported\<name>'` (`list` prints the entries; the round trip is pinned by `tests/war3imp_test.py`). `python3 -I tools/mdx.py <file.mdx>` prints a model's sequences, textures, materials, geosets and bones (version 800 fully, later versions without geosets and materials); read downloaded models only this way. Third-party imports:
+- `war3mapImported/ProgressCastingBar.mdx`: Hive Workshop thread 227064 "ProgressCastingBar", model by raivor, idea by dhguardianes (submitted by dhguardianes, 2012-12-15; "please give credit me and my friend", credited in the quest log entry "Restoria ORPG"). The map holds a copy derived with `python3 -I tools/make_bar_model.py <original.mdx> map/war3mapImported/ProgressCastingBar.mdx` (fill on priority plane 1, no depth test); the original is not in the repo (owner's copy: `~/Downloads/claude/restoria/models/hive_progresscastingbar/`).
+
 ### Placed units, items and rects (`tools/gen_placed.py`)
 
 The game creates units, items and rects from the script, not from the placement files, so `tools/build.py` first generates `src/generated/units.lua`, `unit_item_tables.lua`, `items.lua`, `regions.lua` and the `gg_unit_*` / `gg_rct_*` lines of `handle_variables.lua` from `map/war3mapUnits.doo` and `map/war3map.w3r` (the rest of `handle_variables.lua` is kept). `build.py --check` fails when they are stale against `map/`. Doodads and destructables are created by the game from `war3map.doo`; the script finds the ones it needs (`src/generated/destructables.lua`, hand-written).

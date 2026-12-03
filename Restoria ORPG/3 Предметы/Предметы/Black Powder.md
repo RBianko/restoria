@@ -1,12 +1,15 @@
 ---
 type: "material"
-gold: 30
-status: "draft"
+rawcode: "I587"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Black Powder** `I587`
 
-Материал, стакается. Цена продажи 30. Падает со всех крипов Bandit Camps и с Cospar (по 3 шт.) — шансы в заметках мобов.
+```
+A pouch of powder from a bandit's charge. Erida wants it off the road.
+```
 
 ### Откуда
 
@@ -63,5 +66,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+
