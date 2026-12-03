@@ -198,9 +198,20 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     seen at all (hidden for the owner, `CastBar.TAG_FOR_OWNER`).
   - Felt cast time = hero cast point (0.3-0.5 s, before `SPELL_EFFECT`) + cast time; the bar covers only the second part.
   - A potion used during a cast interrupts it (engine, P6); refunded, but players may find it harsh.
-  - `CastBar.overhead(unit, label, seconds)` for boss windups (design 3.1) not built.
+  - ~~`CastBar.overhead(unit, label, seconds)` for boss windups (design 3.1) not built.~~ Built, see the next item.
   - Not multiplayer-tested (single-player autotests only); the local blocks only set frame visibility, value, text,
     texture and text-tag visibility.
+- Boss cast bars (2026-12-03, branch `feat/boss-cast-bar`; `CastBar.overhead`, `fight:castBar`, nine windups wired;
+  autotests `boss_cast_bar_*` not yet run in game). Open:
+  - Not seen on screen: the overhead cells at `lineHeight - 85` and the label at `lineHeight - 120` are estimates from
+    the measured line heights and text-tag sizes (0.018 cells, 0.020 label), not measured; check on the
+    `boss_cast_bar` capture that they sit under the health bar without touching it, clear of the boss line, and are
+    readable over the boss model (Cronk's 200 puts the label about 80 above the ground).
+  - One bar per unit: a windup that starts during another one replaces its bar (Cronk's hunt during a breath warning,
+    Grif's rootbind and deadfall, a Balar shell during an avalanche warning); the first windup still lands without a bar.
+  - Not wired, by choice: Cospar's Powder Charges fuse and his assassins' 4 s aim, Askara's Soul Link, Grif's uproot,
+    Noaru's ultimate, Amatista's eggs (`bosses.md`). Owner may want the charges or the aim on a bar of their own.
+  - Not multiplayer-tested: only `SetTextTagVisibility` runs with a local value.
 - Tier-2 cast times (2026-12-03, branch `feat/cast-t2`, plan steps 3-4 of `design/cast_time.md`, section 5.2: A2E1,
   A2S1, A2K3 1.5 s; ults A2S5, A2E5, A2O4, A2K2 2.0 s; A2S1 and A2K3 rebased to `ANcl`; the 37 selected autotests,
   `cast_t2_*` and the changed `balance_skill_*` / `tier2_*`, pass in game on macOS, no Lua errors). Open:

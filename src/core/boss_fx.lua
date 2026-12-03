@@ -21,7 +21,7 @@ Boss.RANGE = 1400.00
 
 do
 	local Fight = Boss.Fight
-	local live = {mark = 0, lightning = 0, tag = 0, hold = 0, modifier = 0, shield = 0, slow = 0}
+	local live = {mark = 0, lightning = 0, tag = 0, hold = 0, modifier = 0, shield = 0, slow = 0, castbar = 0}
 	local holds = {}
 	local slows = {}
 	local modifiers = {}
@@ -208,6 +208,15 @@ do
 		local obj = own(self, "tag", {tag = tag}, function(o)
 			self:cancel(t)
 			DestroyTextTag(o.tag)
+		end)
+		return expire(self, obj, seconds)
+	end
+
+	function Fight:castBar(label, seconds)
+		local def = self.def
+		local bar = CastBar.overhead(def.unit, label, seconds, def.lineHeight or Boss.LINE_HEIGHT)
+		local obj = own(self, "castbar", {bar = bar}, function(o)
+			o.bar:cancel()
 		end)
 		return expire(self, obj, seconds)
 	end

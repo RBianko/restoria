@@ -298,6 +298,7 @@ do
 		local mark = fight:effect(AddSpecialEffectTarget(PREY_MARK, prey, "overhead"))
 		local px, py = GetUnitX(prey), GetUnitY(prey)
 		fight:say("hunt")
+		fight:castBar("The Hunt", tuning.huntTrack + tuning.huntLock)
 		fight:emit("hunt", {prey = prey})
 		local tracked = 0.00
 		while tracked < tuning.huntTrack - 0.001 do
@@ -340,6 +341,7 @@ do
 		IssueImmediateOrder(boss, "holdposition")
 		SetUnitAnimation(boss, "spell")
 		fight:say("breath")
+		fight:castBar("Frost Breath", tuning.breathWarn)
 		fight:emit("breath", {x = x, y = y, facing = facing})
 		fight:after(tuning.breathWarn, function()
 			local target = liveTarget(fight)

@@ -15,6 +15,7 @@ do
 	local grants = {}
 	local listeners = {}
 	local timer = nil
+	local running = false
 	local listening = false
 
 	function Cast.timeFor(def, level, mods)
@@ -123,6 +124,13 @@ do
 		return defs[abilityId]
 	end
 
+	local function sleep()
+		if running and #active == 0 and CastBar.overheadCount() == 0 then
+			running = false
+			PauseTimer(timer)
+		end
+	end
+
 	local function remove(state)
 		if byUnit[state.caster] == state then
 			byUnit[state.caster] = nil
@@ -132,9 +140,7 @@ do
 				table.remove(active, i)
 			end
 		end
-		if #active == 0 and timer ~= nil then
-			PauseTimer(timer)
-		end
+		sleep()
 	end
 
 	local function stopHold(caster)
@@ -220,6 +226,18 @@ do
 					CastBar.update(state, now)
 				end
 			end
+		end
+		CastBar.tickOverhead(now)
+		sleep()
+	end
+
+	function Cast.wake()
+		if timer == nil then
+			timer = CreateTimer()
+		end
+		if not running then
+			running = true
+			TimerStart(timer, Cast.TICK, true, tick)
 		end
 	end
 
@@ -316,12 +334,7 @@ do
 		byUnit[caster] = state
 		active[#active + 1] = state
 		CastBar.start(state)
-		if timer == nil then
-			timer = CreateTimer()
-		end
-		if #active == 1 then
-			TimerStart(timer, Cast.TICK, true, tick)
-		end
+		Cast.wake()
 		return state
 	end
 

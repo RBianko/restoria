@@ -163,6 +163,14 @@ function SetTextTagPermanent() end
 function SetTextTagVisibility() end
 function DestroyTextTag(t) t.destroyed = (t.destroyed or 0) + 1 end
 
+local bars = {}
+CastBar = {overhead = function(unit, label, seconds, height)
+	local b = {unit = unit, label = label, seconds = seconds, height = height, cancelled = 0}
+	function b:cancel() self.cancelled = self.cancelled + 1 end
+	bars[#bars + 1] = b
+	return b
+end}
+
 local pauseCalls = {}
 function BlzPauseUnitEx(u, flag)
 	pauseCalls[#pauseCalls + 1] = flag
@@ -345,6 +353,17 @@ local frozen = tags[1].text
 advance(0.4)
 check(tags[1].text == frozen, "a destroyed tag stops refreshing")
 
+local timed = fight:castBar("Shockwave", 2)
+check(bars[1].unit == ogre and bars[1].label == "Shockwave" and bars[1].seconds == 2 and bars[1].height == Boss.LINE_HEIGHT, "cast bar over the boss at its line height")
+check(BossFx.live("castbar") == 1, "cast bar counted")
+advance(2)
+check(timed.gone and bars[1].cancelled == 1 and BossFx.live("castbar") == 0, "cast bar released after its seconds")
+local early = fight:castBar("Wail", 5)
+early:remove()
+early:remove()
+check(bars[2].cancelled == 1, "cast bar removed early, once")
+local held = fight:castBar("Glacial Shatter", 30)
+
 local lastHold = fight:pause(mage, nil)
 fight:pause(ogre, nil)
 fight:modifier{unit = ogre, taken = 2}
@@ -358,7 +377,8 @@ check(not BossFx.paused(mage) and not BossFx.paused(ogre) and lastHold.gone, "re
 check(BossFx.taken(ogre) == 1 and BossFx.shieldLeft(ogre) == 0, "reset drops modifiers and shields")
 check(beam2.gone and bolts[2].destroyed == 1 and tag2.gone and disc.image.destroyed == 1 and line.gone and cone.gone, "reset removes beams, tags and marks")
 check(near(mage.speed, 300), "reset restores move speed")
-for _, kind in ipairs({"mark", "lightning", "tag", "hold", "modifier", "shield", "slow"}) do
+check(held.gone and bars[3].cancelled == 1, "reset removes the cast bar")
+for _, kind in ipairs({"mark", "lightning", "tag", "hold", "modifier", "shield", "slow", "castbar"}) do
 	check(BossFx.live(kind) == 0, kind .. " left after reset: " .. BossFx.live(kind))
 end
 check(near(hit(tank, ogre, 100), 100), "no modifier after reset")
@@ -368,10 +388,12 @@ local fight2 = def.fight
 check(fight2 ~= fight, "second fight")
 fight2:pause(tank, 30)
 fight2:lightning("SPLK", tank, mage)
+fight2:castBar("Avalanche", 3)
 ogre.life = 0
 ogre.dead = true
 for _, fn in ipairs(deathHandlers) do fn(ogre) end
 check(def.state == Boss.DEAD and not BossFx.paused(tank) and BossFx.live("lightning") == 0, "death releases holds and beams")
+check(bars[4].cancelled == 1 and BossFx.live("castbar") == 0, "death removes the cast bar")
 check(#errors == 0, "no Lua errors: " .. tostring(errors[1]))
 
 print("BOSS_FX_OK")

@@ -303,6 +303,7 @@ do
 			heroes[i] = marked[i].hero
 		end
 		SetUnitAnimation(boss, "spell")
+		fight:castBar("Rootbind", tuning.bindWarn)
 		fight:emit("bind_warn", {heroes = heroes, target = fight.target, n = n})
 		fight:after(tuning.bindWarn, function()
 			for i = 1, #marked do
@@ -367,6 +368,7 @@ do
 		for i = 1, #spots do
 			BossFx.circle(fight, spots[i].x, spots[i].y, tuning.fallRadius, tuning.fallWarn, "red")
 		end
+		fight:castBar("Deadfall", tuning.fallWarn)
 		fight:emit("deadfall", {count = #spots, spots = spots})
 		fight:after(tuning.fallWarn, function()
 			deadfallLands(fight, spots)

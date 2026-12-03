@@ -1452,8 +1452,13 @@ do
 	local FW, FH = 0.2172, 0.0149
 	local EMPTY_COLOR = "|cff8c8c8c"
 	local CELL = "l"
+	local HALF_CELLS = 105.00
+	local OVERHEAD_COLOR = "|cffff6a00"
+	local LABEL_SIZE = 0.020
 	local bg, track, fg, done, failed, border, text = nil, nil, nil, nil, nil, nil, nil
 	local shown = {}
+	local overheads = {}
+	local overheadOf = {}
 
 	function CastBar.fill(started, deadline, now)
 		local total = deadline - started
@@ -1563,7 +1568,7 @@ do
 
 	local function placeTag(state)
 		local caster = state.caster
-		SetTextTagPos(state.tag, GetUnitX(caster) - 105.00, GetUnitY(caster), 230.00)
+		SetTextTagPos(state.tag, GetUnitX(caster) - HALF_CELLS, GetUnitY(caster), 230.00)
 		local viewer = GetLocalPlayer()
 		SetTextTagVisibility(state.tag, (CastBar.TAG_FOR_OWNER or viewer ~= state.owner) and IsUnitVisible(caster, viewer))
 	end
@@ -1614,6 +1619,105 @@ do
 		end)
 	end
 
+	function CastBar.overheadPos(x, z, labelWidth)
+		return x - HALF_CELLS, z - 85.00, x - labelWidth / 2, z - 120.00
+	end
+
+	function CastBar.overheadText(label, left)
+		return "|cffffdc78" .. CastBar.label(label, left) .. "|r"
+	end
+
+	local function endOverhead(b)
+		if b.gone then
+			return
+		end
+		b.gone = true
+		if overheadOf[b.unit] == b then
+			overheadOf[b.unit] = nil
+		end
+		for i = #overheads, 1, -1 do
+			if overheads[i] == b then
+				table.remove(overheads, i)
+			end
+		end
+		if b.tag ~= nil then
+			DestroyTextTag(b.tag)
+			b.tag = nil
+		end
+		if b.labelTag ~= nil then
+			DestroyTextTag(b.labelTag)
+			b.labelTag = nil
+		end
+	end
+
+	local function drawOverhead(b, now)
+		local u = b.unit
+		local caption = CastBar.overheadText(b.label, b.deadline - now)
+		local width = Boss.lineWidth(caption) * LABEL_SIZE / Boss.LINE_SIZE
+		local bx, bz, lx, lz = CastBar.overheadPos(GetUnitX(u), b.height + GetUnitFlyHeight(u), width)
+		local y = GetUnitY(u)
+		local seen = IsUnitVisible(u, GetLocalPlayer())
+		if b.tag ~= nil then
+			SetTextTagText(b.tag, CastBar.tagText(CastBar.fill(b.started, b.deadline, now), OVERHEAD_COLOR), 0.018)
+			SetTextTagPos(b.tag, bx, y, bz)
+			SetTextTagVisibility(b.tag, seen)
+		end
+		if b.labelTag ~= nil then
+			SetTextTagText(b.labelTag, caption, LABEL_SIZE)
+			SetTextTagPos(b.labelTag, lx, y, lz)
+			SetTextTagVisibility(b.labelTag, seen)
+		end
+	end
+
+	local function permanentTag()
+		local tag = CreateTextTag()
+		if tag ~= nil then
+			SetTextTagPermanent(tag, true)
+		end
+		return tag
+	end
+
+	function CastBar.overhead(unit, label, seconds, height)
+		local old = overheadOf[unit]
+		if old ~= nil then
+			endOverhead(old)
+		end
+		local now = Clock.now()
+		local b = {unit = unit, label = label, started = now, deadline = now + seconds, height = height or 300.00, cancel = endOverhead}
+		b.tag = permanentTag()
+		b.labelTag = permanentTag()
+		overheadOf[unit] = b
+		overheads[#overheads + 1] = b
+		drawOverhead(b, now)
+		Cast.wake()
+		return b
+	end
+
+	function CastBar.tickOverhead(now)
+		local list = {table.unpack(overheads)}
+		for i = 1, #list do
+			local b = list[i]
+			if GetUnitTypeId(b.unit) == 0 or not UnitAlive(b.unit) or now >= b.deadline then
+				endOverhead(b)
+			else
+				drawOverhead(b, now)
+			end
+		end
+		return #overheads
+	end
+
+	function CastBar.overheadCount()
+		return #overheads
+	end
+
+	function CastBar.overheadOf(unit)
+		local b = overheadOf[unit]
+		if b == nil then
+			return nil
+		end
+		return {label = b.label, remaining = math.max(0.00, b.deadline - Clock.now()), tag = b.tag ~= nil, labelTag = b.labelTag ~= nil, height = b.height}
+	end
+
 	function CastBar.frames()
 		return bg, fg, text, done, failed, border, track
 	end
@@ -1643,6 +1747,7 @@ do
 	local grants = {}
 	local listeners = {}
 	local timer = nil
+	local running = false
 	local listening = false
 
 	function Cast.timeFor(def, level, mods)
@@ -1751,6 +1856,13 @@ do
 		return defs[abilityId]
 	end
 
+	local function sleep()
+		if running and #active == 0 and CastBar.overheadCount() == 0 then
+			running = false
+			PauseTimer(timer)
+		end
+	end
+
 	local function remove(state)
 		if byUnit[state.caster] == state then
 			byUnit[state.caster] = nil
@@ -1760,9 +1872,7 @@ do
 				table.remove(active, i)
 			end
 		end
-		if #active == 0 and timer ~= nil then
-			PauseTimer(timer)
-		end
+		sleep()
 	end
 
 	local function stopHold(caster)
@@ -1848,6 +1958,18 @@ do
 					CastBar.update(state, now)
 				end
 			end
+		end
+		CastBar.tickOverhead(now)
+		sleep()
+	end
+
+	function Cast.wake()
+		if timer == nil then
+			timer = CreateTimer()
+		end
+		if not running then
+			running = true
+			TimerStart(timer, Cast.TICK, true, tick)
 		end
 	end
 
@@ -1944,12 +2066,7 @@ do
 		byUnit[caster] = state
 		active[#active + 1] = state
 		CastBar.start(state)
-		if timer == nil then
-			timer = CreateTimer()
-		end
-		if #active == 1 then
-			TimerStart(timer, Cast.TICK, true, tick)
-		end
+		Cast.wake()
 		return state
 	end
 
@@ -3090,7 +3207,7 @@ Boss.RANGE = 1400.00
 
 do
 	local Fight = Boss.Fight
-	local live = {mark = 0, lightning = 0, tag = 0, hold = 0, modifier = 0, shield = 0, slow = 0}
+	local live = {mark = 0, lightning = 0, tag = 0, hold = 0, modifier = 0, shield = 0, slow = 0, castbar = 0}
 	local holds = {}
 	local slows = {}
 	local modifiers = {}
@@ -3277,6 +3394,15 @@ do
 		local obj = own(self, "tag", {tag = tag}, function(o)
 			self:cancel(t)
 			DestroyTextTag(o.tag)
+		end)
+		return expire(self, obj, seconds)
+	end
+
+	function Fight:castBar(label, seconds)
+		local def = self.def
+		local bar = CastBar.overhead(def.unit, label, seconds, def.lineHeight or Boss.LINE_HEIGHT)
+		local obj = own(self, "castbar", {bar = bar}, function(o)
+			o.bar:cancel()
 		end)
 		return expire(self, obj, seconds)
 	end
@@ -23003,6 +23129,7 @@ do
 		BlzSetUnitFacingEx(boss, angle)
 		local hold = fight:pause(boss)
 		fight:say("shockwave")
+		fight:castBar("Shockwave", tuning.waveWarn)
 		fight:emit("shockwave", {target = target, x1 = ax, y1 = ay, x2 = bx, y2 = by})
 		wait(tuning.waveWarn)
 		hold:remove()
@@ -23337,6 +23464,7 @@ do
 		IssueImmediateOrder(boss, "holdposition")
 		SetUnitAnimation(boss, "spell")
 		BossFx.circle(fight, x, y, tuning.wailRadius, tuning.wailCast, "red")
+		fight:castBar("Wail of Suffering", tuning.wailCast)
 		fight:emit("wail")
 		fight:after(tuning.wailCast, function()
 			DestroyEffect(AddSpecialEffect(WAIL_ART, x, y))
@@ -23358,6 +23486,7 @@ do
 			local boss = fight.def.unit
 			tint(boss, true)
 			local warn = fight:effect(AddSpecialEffectTarget(WARN_ART, boss, "chest"))
+			fight:castBar("Mirror of Pain", fight.def.tuning.mirrorWarn)
 			fight:emit("mirror_warn")
 			wait(fight.def.tuning.mirrorWarn)
 			fight.mirror = {taken = {}}
@@ -23721,6 +23850,7 @@ do
 		local mark = fight:effect(AddSpecialEffectTarget(PREY_MARK, prey, "overhead"))
 		local px, py = GetUnitX(prey), GetUnitY(prey)
 		fight:say("hunt")
+		fight:castBar("The Hunt", tuning.huntTrack + tuning.huntLock)
 		fight:emit("hunt", {prey = prey})
 		local tracked = 0.00
 		while tracked < tuning.huntTrack - 0.001 do
@@ -23763,6 +23893,7 @@ do
 		IssueImmediateOrder(boss, "holdposition")
 		SetUnitAnimation(boss, "spell")
 		fight:say("breath")
+		fight:castBar("Frost Breath", tuning.breathWarn)
 		fight:emit("breath", {x = x, y = y, facing = facing})
 		fight:after(tuning.breathWarn, function()
 			local target = liveTarget(fight)
@@ -23931,6 +24062,7 @@ do
 		fight.shell = nil
 		fight:cancel(s.timer)
 		fight:cancel(s.ring)
+		s.bar:remove()
 		s.tag:remove()
 		s.pool:remove()
 		fight:destroy(s.art)
@@ -24015,6 +24147,7 @@ do
 			grown = grown + 1
 			BossFx.circle(fight, x, y, RING_START + RING_GROW * grown, 1.00, "white")
 		end)
+		s.bar = fight:castBar("Glacial Shatter", tuning.shellCast)
 		s.timer = fight:after(tuning.shellCast, function()
 			glacialShatter(fight, s)
 		end)
@@ -24044,6 +24177,7 @@ do
 		if #picked == 0 then
 			return
 		end
+		fight:castBar("Avalanche", tuning.avalancheWarn)
 		local spots = {}
 		for i = 1, #picked do
 			local x, y = GetUnitX(picked[i]), GetUnitY(picked[i])
@@ -24514,6 +24648,7 @@ do
 			heroes[i] = marked[i].hero
 		end
 		SetUnitAnimation(boss, "spell")
+		fight:castBar("Rootbind", tuning.bindWarn)
 		fight:emit("bind_warn", {heroes = heroes, target = fight.target, n = n})
 		fight:after(tuning.bindWarn, function()
 			for i = 1, #marked do
@@ -24578,6 +24713,7 @@ do
 		for i = 1, #spots do
 			BossFx.circle(fight, spots[i].x, spots[i].y, tuning.fallRadius, tuning.fallWarn, "red")
 		end
+		fight:castBar("Deadfall", tuning.fallWarn)
 		fight:emit("deadfall", {count = #spots, spots = spots})
 		fight:after(tuning.fallWarn, function()
 			deadfallLands(fight, spots)
