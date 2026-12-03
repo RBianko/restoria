@@ -783,6 +783,16 @@ A04N, A04O–A04S, A04U; buffs B01D, B01E; `unam`/`upro` already read Fallen in 
 in the gallery. The Padshii Lua code is not restored and Fallen is no profession row yet (`backlog.md`).
 B01B and B01C stay in any case (A04E on H00M and the unused A049 use them); A04L is an unreferenced default spellbook.
 
+### Hero attack data (applied 2026-12-03; table `design/hero_attack_data.md`)
+Each profession hero (base heroes too) carries the attack presentation of the stock unit that owns its model: damage and
+backswing point, projectile art / speed / arc and launch point, weapon sound, impact Z, walk / run animation
+speed; projectile homing stays on (the stock archers have it off; homing is gameplay). Stock values are read from the game with `tools/stock_units.py`. Cooldown, range, damage and cast point are not
+part of it (cast point stock values are listed in the table, not applied). A ranged hero on a melee model (Warlock,
+Cursed) keeps its projectile; Soul Warden (custom model), Elfie and Bard (model units without an attack) keep the base
+hero's timing. A new profession hero: copy the same fields from its model's stock unit and add it to
+`tests/hero_attack_data_test.py` and `autotest/tests/hero_attack_data.lua` (`hero_attack_data_matches_stock`,
+`hero_attack_data_in_game`).
+
 ### Attack damage (`core/stats.lua`)
 - `Stats.attackDamage(u)` = `BlzGetUnitBaseDamage` (already includes the primary attribute bonus) +
   dice x (sides + 1) / 2 + `Stats.attackBonus(u)`. Used by Mana Strike and `-atk`.

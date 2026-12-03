@@ -23,6 +23,7 @@ tests/heal.lua
 tests/professions.lua
 tests/profession_fixes.lua
 tests/hero_stats.lua
+tests/hero_attack_data.lua
 tests/balance.lua
 tests/difficulty.lua
 tests/skill_books.lua
