@@ -504,7 +504,7 @@ cap and that the tooltip shows every number.
 ## Elixirs (owner rule 2026-12-02: tiers by town)
 | Tier | HP / MP item | Restores | Gold | Ability | Sold by |
 |---|---|---|---|---|---|
-| 1 | I017 Elixir of Health / I018 Elixir of Mana | 150 (pet; 125 drunk) / 50 | 15 / 25 | stock AIh1 / AIm1 | Boris `n00B` (The Great Forest), Elaya `n00T` (forest road) |
+| 1 | I017 Elixir of Health / I018 Elixir of Mana | 125 / 50 | 15 / 25 | stock AIh1 / AIm1 | Boris `n00B` (The Great Forest), Elaya `n00T` (forest road) |
 | 2 | I566 / I567 Elixir of Health II / Mana II | 300 / 120 | 45 / 70 | A561 / A562 | Dormat `n018` (Middlestone) |
 | 3 | I568 / I569 Elixir of Health III / Mana III | 600 / 240 | 100 / 150 | A563 / A564 | Frozen Valley vendor `n01B` (Icy Hills) |
 | 4 | I56A / I56B Elixir of Health IV / Mana IV | 1000 / 400 | 180 / 270 | A565 / A566 | Gravewatch Quartermaster `n5Q0` (Deadway Camp) |
