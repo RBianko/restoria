@@ -82,17 +82,17 @@ ordinary creep/add, not the boss.
 
 | Boss (file) | Rawcode / name (wts) | Unit handle | Home | Type |
 |---|---|---|---|---|
-| Vulfern (`vulfern.lua`) | `n004` "Wolfern, Predator" | not a global (units.lua:553, at -2112,-13780) | open world, respawn rect `gg_rct_Rect_020` | open-world, respawns |
-| Bernaoz (`bernaoz.lua`) | `n00G` "Bernaoz, Ancient Beast" | not a global (units.lua:605, at -9802,-9048) | open world, `gg_rct_Rect_039` | open-world, respawns |
-| Taro'zulag (`taro_zulag.lua`) | `n00N` "Taro'zulag, The Forest Hunter" | not a global (generated `units.lua`, at 2756,-6603) | open world, `gg_rct_Rect_040`, next to gate rect `gg_rct_5lvlinst_enter` | open-world, respawns |
-| Cospar (`cospar.lua`) | `n000` "Cospar, Bandits Lord" | not a global (units.lua:573, at -12596,-6105) | open world (Bandit Camps), `gg_rct_CosparHome` | open-world, respawns |
-| Askara (`askara.lua`) | `ndqp` "Askara, The Demoness Supreme" | not a global (units.lua:791, at -13375,-10997) | open world (Frozen Valley), `gg_rct_AskaraHome` | open-world, respawns |
-| Cronk (`cronk.lua`) | `nsw3` "Cronk, Hound of the Hounds" | not a global (units.lua:786, at -17871,-12911) | open world (Frozen Valley), `gg_rct_CronkHome` | open-world, respawns |
-| Balar (`balar.lua`) | `nfov` "Balar, Ice Berserk" | not a global (units.lua:785, at -18042,-15799) | open world (Frozen Valley), `gg_rct_BalarHome` | open-world, respawns |
+| Vulfern (`vulfern.lua`) | `n004` "Wolfern, Predator" | not a global (placed at -2112,-13780) | open world, respawn rect `gg_rct_Rect_020` | open-world, respawns |
+| Bernaoz (`bernaoz.lua`) | `n00G` "Bernaoz, Ancient Beast" | not a global (placed at -9802,-9048) | open world, `gg_rct_Rect_039` | open-world, respawns |
+| Taro'zulag (`taro_zulag.lua`) | `n00N` "Taro'zulag, The Forest Hunter" | not a global (placed at 2756,-6603) | open world, `gg_rct_Rect_040`, next to gate rect `gg_rct_5lvlinst_enter` | open-world, respawns |
+| Cospar (`cospar.lua`) | `n000` "Cospar, Bandits Lord" | not a global (placed at -12596,-6105) | open world (Bandit Camps), `gg_rct_CosparHome` | open-world, respawns |
+| Askara (`askara.lua`) | `ndqp` "Askara, The Demoness Supreme" | not a global (placed at -13375,-10997) | open world (Frozen Valley), `gg_rct_AskaraHome` | open-world, respawns |
+| Cronk (`cronk.lua`) | `nsw3` "Cronk, Hound of the Hounds" | not a global (placed at -17871,-12911) | open world (Frozen Valley), `gg_rct_CronkHome` | open-world, respawns |
+| Balar (`balar.lua`) | `nfov` "Balar, Ice Berserk" | not a global (placed at -18042,-15799) | open world (Frozen Valley), `gg_rct_BalarHome` | open-world, respawns |
 | Grif (`grif.lua`) | `n5G0` "Grif, the Fallen Tree" | placed by the owner at (-15195, 2916), outside the Deadly Way island, where the decorative fallen tree stood | open world, `gg_rct_GrifHome` | open-world, respawns, `optional` |
-| Amatista (`amatista.lua`) | `n00E` "Amatista, Black Queen" (Spider model) | not used (`gg_unit_n00E_0787` is only the preplaced unit; code uses `Boss.unit("amatista")`) | instance `gg_rct_AmatistaArea` | instance, respawns |
+| Amatista (`amatista.lua`) | `n00E` "Amatista, Black Queen" (Spider model) | not a global (code uses `Boss.unit("amatista")`) | instance `gg_rct_AmatistaArea` | instance, respawns |
 | Noaru (`sovuh.lua`) | `n008` "Noaru, Arcane Singer" | not a global (code uses `Boss.unit("noaru")`) | instance `gg_rct_SovuhArea` | instance, respawns |
-| Ovo (`ovo.lua`) | `n00I` "Ovo" | `gg_unit_n00I_0434` (units.lua:778, stored at -29447,29309) | summoned to `gg_rct________________053` by rune puzzle | puzzle-summon, no fight script |
+| Ovo (`ovo.lua`) | `n00I` "Ovo" | `gg_unit_n00I_0434`, nil since the owner removed the unit (2026-12-02; `GONE_UNITS` in `tools/gen_placed.py`) | summoned to `gg_rct________________053` by rune puzzle | puzzle-summon, no fight script |
 
 All boss units are owned by `Player(PLAYER_NEUTRAL_AGGRESSIVE)`.
 `udg_BossPPL`, `udg_BossPhase`, `udg_SovuhCount` and `udg_RandomNumber` are unused; they stay declared only because the generated `InitGlobals` writes them.

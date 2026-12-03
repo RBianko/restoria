@@ -16,7 +16,7 @@ Agreed design for the boss rewrite (2026-11-28). Common fight mechanics live in 
 
 ## API (`src/core/boss.lua`, absorbs `boss_arena.lua`)
 ```lua
-Boss.define{ id = "taro", unit = gg_unit_n00N_0152, type = "n00N",
+Boss.define{ id = "taro", type = "n00N",
   home = gg_rct_Rect_040, facing = 290, respawn = 240,
   arena = {rect = ..., portals = {{from = ..., to = ..., counts = true}}},
   leash = {radius = 1500, after = 10},

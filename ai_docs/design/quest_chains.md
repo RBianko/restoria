@@ -75,13 +75,13 @@ playing users at accept time.
 
 | Plan / id | Giver | Mobs or items | Count | Window from-to | Gold / XP | Repeat | Zone gate | Status |
 |---|---|---|---|---|---|---|---|---|
-| 8 Spider Venom | Priestess of the Moon `gg_unit_h02D_0001` (Middlestone) | `n00D` Poisonous spider | 3 + N | 10-20 (today 10-30, needs Q7 started) | 450 / 1200 | repeatable | none | **done** (`spider_venom`) |
-| 10 Mysterious Energy | Ice Mage Rilai `gg_unit_h02C_0245` | `n006` Sowuh | 5 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | **done** (`sowuh_energy`) |
-| 11 Mysterious Rage | Stonebeard Garr `gg_unit_h005_0030` | `n003` Wild Owl | 8 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | **done** (`owl_rage`) |
-| 12a `bc_draenei` Hired Blades | Prince Noah `gg_unit_h02B_0480` | `ndrd` `ndrf` `ndrw` `ndrs` (any draenei) | 5 | 25-35 | 600 / 1500, Exile's Vestments 15 % | one-shot | Bandit Camps | **done** |
+| 8 Spider Venom | Priestess of the Moon `h02D` (Middlestone) | `n00D` Poisonous spider | 3 + N | 10-20 (today 10-30, needs Q7 started) | 450 / 1200 | repeatable | none | **done** (`spider_venom`) |
+| 10 Mysterious Energy | Ice Mage Rilai `h02C` | `n006` Sowuh | 5 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | **done** (`sowuh_energy`) |
+| 11 Mysterious Rage | Stonebeard Garr `h005` | `n003` Wild Owl | 8 + N | 15-27 (today 15-35, needs Q9 started) | 650 / 2500 | repeatable | none | **done** (`owl_rage`) |
+| 12a `bc_draenei` Hired Blades | Prince Noah `h02B` | `ndrd` `ndrf` `ndrw` `ndrs` (any draenei) | 5 | 25-35 | 600 / 1500, Exile's Vestments 15 % | one-shot | Bandit Camps | **done** |
 | 12b `bc_wanted` Wanted Road Bandits | Prince Noah | `n00J` Bandit | 6 + N | 25-35 | 700 / 2000, Highwayman's Gloves 15 % | one-shot | Bandit Camps | **done** |
 | 13 `bc_road` Road Bounty | Prince Noah | `n00J` Bandit | 8 + N | 25-35 | 700 / 2000 | repeatable | Bandit Camps | **done** |
-| 12c `bc_goods` Recovered Goods | Erida `gg_unit_h029_0757` | collect 6 Stolen Goods from `n00K` Burgal, 35 % while active | 6 | 25-35 | 800 / 2500, Roadwarden Hauberk 15 % | one-shot | Bandit Camps | **done** |
+| 12c `bc_goods` Recovered Goods | Erida `h029` | collect 6 Stolen Goods from `n00K` Burgal, 35 % while active | 6 | 25-35 | 800 / 2500, Roadwarden Hauberk 15 % | one-shot | Bandit Camps | **done** |
 | 14 `bc_burgal` Burgal Bounty | Erida | `n00K` Burgal | 6 + N | 27-35 | 750 / 2200 | repeatable | Bandit Camps | **done** |
 | 14a `bc_powder` Powder Run | Erida | collect 15 Black Powder from the inventory | 15 | 25-35 | 600 / 1800 | repeatable | Bandit Camps | **done** (`I587` drops from `n00J` / `n00K` at 75 % while active) |
 | 18 `fv_ghosts` Restless Spirits | FV town NPC `npn5` (-17597, -8841) | `ngh2` Cold Ghost, `n019` Frost Wraith | 8 + N | 35-45 (today 25-45) | 900 / 4000 | repeatable | Frozen Valley | **done** |
