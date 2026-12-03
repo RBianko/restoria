@@ -1,3 +1,4 @@
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -5,6 +6,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import war3imp as imports  # noqa: E402
+import make_bar_model  # noqa: E402
+import mdx  # noqa: E402
+
+
+def map_file(path):
+    return ROOT / "map" / path.replace("\\", "/")
 
 
 class ImportList(unittest.TestCase):
@@ -26,6 +33,27 @@ class ImportList(unittest.TestCase):
     def test_bare_standard_name_counts_as_war3mapimported(self):
         data = imports.write(1, [(8, "a.mdx")])
         self.assertEqual(imports.add(data, ["war3mapImported\\A.mdx"]), data)
+
+
+class CastBarModel(unittest.TestCase):
+    def test_model_is_imported_and_has_the_fill_sequence(self):
+        source = (ROOT / "src" / "core" / "cast_bar.lua").read_text()
+        path = re.search(r'path = "([^"]+\.mdx)"', source).group(1).replace("\\\\", "\\")
+        self.assertTrue(map_file(path).is_file(), path)
+        _, entries = imports.parse((ROOT / "map" / "war3map.imp").read_bytes())
+        self.assertIn(path.lower(), {imports.resolved(f, p) for f, p in entries})
+        model = mdx.parse(map_file(path).read_bytes())
+        birth = [s for s in model["sequences"] if s["name"] == "Birth"]
+        self.assertEqual([(s["start"], s["end"]) for s in birth], [(1000, 2000)])
+        for texture in model["textures"]:
+            self.assertFalse(map_file(texture["path"]).exists(), "the bar uses stock textures only")
+        self.assertTrue(any(n["flags"] & 8 for n in model["nodes"]), "billboarded")
+        fill, plate = model["materials"]
+        self.assertGreater(fill["priority"], plate["priority"], "the fill draws over its black plate")
+        for m in (fill, plate):
+            self.assertEqual(m["layers"][0]["shading"] & make_bar_model.NO_DEPTH, make_bar_model.NO_DEPTH)
+        data = map_file(path).read_bytes()
+        self.assertEqual(make_bar_model.derive(data), data, "derived model is stable")
 
 
 if __name__ == "__main__":

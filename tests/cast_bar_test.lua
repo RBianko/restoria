@@ -59,6 +59,9 @@ function SetTextTagText(t, text, size) t.text, t.size = text, size end
 function SetTextTagPos(t, x, y, z) t.x, t.y, t.z = x, y, z end
 function SetTextTagVisibility(t, v) t.visible = v end
 function GetLocalPlayer() return 0 end
+CAMERA_FIELD_TARGET_DISTANCE = 0
+local distance = 1650
+function GetCameraField(field) return distance end
 function IsUnitVisible(u, p) return u.unseen ~= true end
 function GetUnitX(u) return u.x end
 function GetUnitY(u) return u.y end
@@ -68,6 +71,7 @@ function UnitAlive(u) return u.alive end
 
 dofile(root .. "/src/core/cast_bar.lua")
 dofile(root .. "/src/core/cast.lua")
+CastBar.MODEL = false
 
 local bx, bz, lx, lz = CastBar.overheadPos(1000, 340, 100)
 check(near(bx, 895) and near(bz, 240) and near(lx, 950) and near(lz, 202), "layout: " .. bx .. " " .. bz .. " " .. lx .. " " .. lz)
@@ -124,5 +128,43 @@ CastBar.overhead(boss, "Avalanche", 3.0, 425)
 boss.removed = true
 advance(0.05)
 check(live == 0 and running() == 0, "gone when the unit is removed")
+
+local effects = {}
+local liveEffects = 0
+function AddSpecialEffect(path, x, y) local e = {path = path, x = x, y = y, alpha = 255} effects[#effects + 1] = e liveEffects = liveEffects + 1 return e end
+function DestroyEffect(e) e.destroyed = true liveEffects = liveEffects - 1 end
+function BlzSetSpecialEffectScale(e, s) e.scale = s end
+function BlzSetSpecialEffectColor(e, r, g, b) e.color = {r, g, b} end
+function BlzSetSpecialEffectTimeScale(e, s) e.timeScale = s end
+function BlzSetSpecialEffectTime(e, t) e.time = t end
+function BlzSetSpecialEffectAlpha(e, a) e.alpha = a end
+function BlzSetSpecialEffectPosition(e, x, y, z) e.x, e.y, e.z = x, y, z end
+function Location(x, y) return {x = x, y = y} end
+function MoveLocation(l, x, y) l.x, l.y = x, y end
+function GetLocationZ(l) return 30 end
+
+CastBar.MODEL = true
+boss.removed, boss.x, boss.y = false, 100, 200
+local before = live
+local modelBar = CastBar.overhead(boss, "Shockwave", 2.0, 340)
+local e = effects[#effects]
+check(liveEffects == 1 and live == before + 1, "one bar effect and only the label tag")
+check(e.path == CastBar.BAR.path and near(e.scale, CastBar.BAR.scale) and e.timeScale == 0 and e.color[1] == 255, "effect set up frozen")
+check(near(e.x, 84) and near(e.z, 30 + 253) and near(e.time, 0) and e.alpha == 255, "centred over the unit: " .. e.x .. " " .. e.z)
+local _, mz, _, mlz = CastBar.overheadPos(100, 340, 100, 1.00)
+local _, fz, _, flz = CastBar.overheadPos(100, 340, 100, 2500 / 1650)
+check(fz < mz and flz < mlz and near(296 - fz, (296 - mz) * 2500 / 1650), "gaps under the health bar grow with the camera distance")
+check(CastBar.overheadOf(boss).effect and not CastBar.overheadOf(boss).tag, "state reports the effect")
+distance = 2500
+advance(0.5)
+check(near(e.time, CastBar.BAR.time(0.25), 1e-6), "fill follows the cast: " .. e.time)
+check(near(e.scale, CastBar.BAR.scale * (2500 / 1650) ^ 0.56), "scaled with the camera distance")
+distance = 1650
+boss.unseen = true
+advance(0.05)
+check(e.alpha == 0, "transparent without vision")
+boss.unseen = false
+modelBar:cancel()
+check(e.destroyed and e.alpha == 0 and liveEffects == 0 and live == before, "hidden then destroyed")
 
 print("CAST_BAR_OK")

@@ -2,6 +2,16 @@ CastBar = {
 	CELLS = 20,
 	FLASH = 0.60,
 	TAG_FOR_OWNER = false,
+	MODEL = true,
+	BAR = {
+		path = "war3mapImported\\ProgressCastingBar.mdx",
+		scale = 1.50,
+		color = {255, 210, 0},
+		-- Birth (1000-2000 ms) scales the fill from 0 to full; BlzSetSpecialEffectTime counts from the sequence start.
+		time = function(fill)
+			return fill * 1.00
+		end,
+	},
 }
 
 do
@@ -19,6 +29,7 @@ do
 	local LABEL_SIZE = 0.020
 	local bg, track, fg, done, failed, border, text = nil, nil, nil, nil, nil, nil, nil
 	local shown = {}
+	local spot = nil
 	local overheads = {}
 	local overheadOf = {}
 
@@ -181,12 +192,57 @@ do
 		end)
 	end
 
-	function CastBar.overheadPos(x, z, labelWidth)
-		return x - HALF_CELLS, z - 100.00, x - labelWidth / 2, z - 138.00
+	-- Text tags keep their screen size at any camera distance; the model and the gaps under the health bar scale with it.
+	function CastBar.overheadPos(x, z, labelWidth, zoom)
+		if not CastBar.MODEL then
+			return x - HALF_CELLS, z - 100.00, x - labelWidth / 2, z - 138.00
+		end
+		zoom = zoom or 1.00
+		return x - 16.00, z - 44.00 - 43.00 * zoom, x - labelWidth / 2, z - 44.00 - 106.00 * zoom
+	end
+
+	-- Local: each player's own camera distance, used only for visual properties.
+	function CastBar.zoom()
+		return GetCameraField(CAMERA_FIELD_TARGET_DISTANCE) / 1650.00
 	end
 
 	function CastBar.overheadText(label, left)
 		return "|cffffdc78" .. CastBar.label(label, left) .. "|r"
+	end
+
+	local function groundZ(x, y)
+		if spot == nil then
+			spot = Location(x, y)
+		else
+			MoveLocation(spot, x, y)
+		end
+		return GetLocationZ(spot)
+	end
+
+	function CastBar.barEffect(x, y)
+		local bar = CastBar.BAR
+		local e = AddSpecialEffect(bar.path, x, y)
+		if e ~= nil then
+			BlzSetSpecialEffectScale(e, bar.scale)
+			BlzSetSpecialEffectColor(e, bar.color[1], bar.color[2], bar.color[3])
+			BlzSetSpecialEffectTimeScale(e, 0.00)
+			BlzSetSpecialEffectTime(e, bar.time(0.00))
+		end
+		return e
+	end
+
+	-- Alpha, scale and height differ per player (vision, camera distance); the effect itself exists for everyone.
+	function CastBar.drawBar(e, x, y, z, fill, seen, zoom)
+		BlzSetSpecialEffectScale(e, CastBar.BAR.scale * (zoom or 1.00) ^ 0.56)
+		BlzSetSpecialEffectPosition(e, x, y, groundZ(x, y) + z)
+		BlzSetSpecialEffectTime(e, CastBar.BAR.time(fill))
+		BlzSetSpecialEffectAlpha(e, seen and 255 or 0)
+	end
+
+	-- Hidden first: the model's Death sequence would otherwise flash a full bar.
+	function CastBar.removeBar(e)
+		BlzSetSpecialEffectAlpha(e, 0)
+		DestroyEffect(e)
 	end
 
 	local function endOverhead(b)
@@ -206,6 +262,10 @@ do
 			DestroyTextTag(b.tag)
 			b.tag = nil
 		end
+		if b.effect ~= nil then
+			CastBar.removeBar(b.effect)
+			b.effect = nil
+		end
 		if b.labelTag ~= nil then
 			DestroyTextTag(b.labelTag)
 			b.labelTag = nil
@@ -216,11 +276,16 @@ do
 		local u = b.unit
 		local caption = CastBar.overheadText(b.label, b.deadline - now)
 		local width = Boss.lineWidth(caption) * LABEL_SIZE / Boss.LINE_SIZE
-		local bx, bz, lx, lz = CastBar.overheadPos(GetUnitX(u), b.height + GetUnitFlyHeight(u), width)
+		local zoom = CastBar.zoom()
+		local bx, bz, lx, lz = CastBar.overheadPos(GetUnitX(u), b.height + GetUnitFlyHeight(u), width, zoom)
 		local y = GetUnitY(u)
 		local seen = IsUnitVisible(u, GetLocalPlayer())
+		local fill = CastBar.fill(b.started, b.deadline, now)
+		if b.effect ~= nil then
+			CastBar.drawBar(b.effect, bx, y, bz, fill, seen, zoom)
+		end
 		if b.tag ~= nil then
-			SetTextTagText(b.tag, CastBar.tagText(CastBar.fill(b.started, b.deadline, now), OVERHEAD_COLOR), 0.018)
+			SetTextTagText(b.tag, CastBar.tagText(fill, OVERHEAD_COLOR), 0.018)
 			SetTextTagPos(b.tag, bx, y, bz)
 			SetTextTagVisibility(b.tag, seen)
 		end
@@ -246,7 +311,11 @@ do
 		end
 		local now = Clock.now()
 		local b = {unit = unit, label = label, started = now, deadline = now + seconds, height = height or 300.00, cancel = endOverhead}
-		b.tag = permanentTag()
+		if CastBar.MODEL then
+			b.effect = CastBar.barEffect(GetUnitX(unit), GetUnitY(unit))
+		else
+			b.tag = permanentTag()
+		end
 		b.labelTag = permanentTag()
 		overheadOf[unit] = b
 		overheads[#overheads + 1] = b
@@ -277,7 +346,7 @@ do
 		if b == nil then
 			return nil
 		end
-		return {label = b.label, remaining = math.max(0.00, b.deadline - Clock.now()), tag = b.tag ~= nil, labelTag = b.labelTag ~= nil, height = b.height}
+		return {label = b.label, remaining = math.max(0.00, b.deadline - Clock.now()), tag = b.tag ~= nil, effect = b.effect ~= nil, labelTag = b.labelTag ~= nil, height = b.height}
 	end
 
 	function CastBar.frames()
