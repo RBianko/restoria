@@ -15,9 +15,18 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     Archer AGI at 40 60 (was 39), mana 140 (was 260). Bard HP at 40 -135, Shaman -60.
   - Herald mana: 160 at 40, 190 at 50; Ambush 60 + Rallying Verse 70 + Final Crescendo 120 = 250 does not fit at 50.
     If he runs dry in play, raise his `umpm` (Wrath precedent: 60), not INT.
-  - Damned `H02L` still has stock Jaina attack fields; Rider `H00N` has no `ua1t`/`ua1s`/`ua1d` (stock Paladin attack).
+  - Damned `H02L` still has stock Jaina attack balance (cooldown, damage, range; its swing and missile now come from the
+    Maiden of Pain, see "Hero attack data" below); Rider `H00N` has no `ua1t`/`ua1s`/`ua1d` (stock Paladin attack).
   - Next World Editor save prunes Archer `uagp` 1.0 and Wrath `upra` STR (equal to the stock base); harmless, the test
     reads stock defaults.
+- Hero attack data (2026-12-03, branch `feat/hero-attack-data`, `design/hero_attack_data.md`): every profession hero
+  takes damage / backswing point, projectile, weapon sound and walk / run speed from its model's stock unit; checked in
+  game against the stock units (`hero_attack_data_*`). Open:
+  - Owner's call: cast points (listed in the table, not applied) and selection scales (Rider, The Seer, Wrath, Prophet).
+  - On screen: Keeper `H00T` uses the legacy `Furion.mdl`, which no stock unit names now; `Efur`'s data was copied.
+    Warlock / Cursed launch their projectile from a melee swing (Acolyte, Succubus) at the Blood Mage's launch point.
+  - The owner's hand-picked missiles (Faerie Dragon, Serpent Ward, Skeletal Mage, Moon Priestess) were replaced by the
+    stock ones; Warlock and Cursed keep theirs.
 Every bug from the first pass is fixed (see below). The "Suspicious code" sections of `systems/*.md` were written before these fixes and also list minor leaks (locations, effects, groups) and smells that are still open; check them against the code before acting.
 
 - Quest chains and zone gates (2026-12-02, branch `feat/quest-chains`, `systems/quests_and_world.md` "Quest chains,

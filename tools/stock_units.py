@@ -6,6 +6,7 @@ usage:
 
 Needs CascLib (`libcasc.dylib` / `CascLib.dll`); set CASCLIB to its path, default is the wc3-forge build.
 WC3_INSTALL overrides the game folder. SD (classic graphics) values; `:hd` overrides are listed apart.
+SLK tables come from the custom-map balance layer (`_balance/custom_v1`) where it has them, as a custom map sees them.
 """
 import ctypes
 import json
@@ -15,6 +16,8 @@ import sys
 INSTALL = os.environ.get("WC3_INSTALL", "/Applications/Warcraft III")
 CASCLIB = os.environ.get("CASCLIB", os.path.expanduser("~/DEV/wc3-forge/scripts/casclib/libcasc.dylib"))
 MOUNTS = ["war3.w3mod:", "war3.w3mod:_locales\\enus.w3mod:"]
+# Custom (non-melee) maps load this balance layer over the base tables.
+CUSTOM_BALANCE = "war3.w3mod:_balance\\custom_v1.w3mod:"
 SLKS = ["unitweapons", "unitui"]
 INIS = ["unitskin", "unitweaponsskin", "unitweaponsfunc", "humanunitfunc", "orcunitfunc", "nightelfunitfunc",
         "undeadunitfunc", "neutralunitfunc", "campaignunitfunc"]
@@ -44,8 +47,8 @@ class Casc:
         if not lib.CascOpenStorage((INSTALL + "/:w3").encode(), 0xFFFFFFFF, ctypes.byref(self.handle)):
             sys.exit(f"cannot open CASC storage in {INSTALL}")
 
-    def read(self, name):
-        for mount in MOUNTS:
+    def read(self, name, mounts=MOUNTS):
+        for mount in mounts:
             f = ctypes.c_void_p()
             if not self.lib.CascOpenFile(self.handle, (mount + name).encode(), 0, 0, ctypes.byref(f)):
                 continue
@@ -92,7 +95,7 @@ def parse_ini(text, into):
 
 def load():
     casc = Casc()
-    slk = {name: parse_slk(casc.read(f"units\\{name}.slk")) for name in SLKS}
+    slk = {name: parse_slk(casc.read(f"units\\{name}.slk", [CUSTOM_BALANCE] + MOUNTS)) for name in SLKS}
     profile = {}
     for name in INIS:
         parse_ini(casc.read(f"units\\{name}.txt"), profile)

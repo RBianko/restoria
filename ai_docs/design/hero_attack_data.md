@@ -13,7 +13,9 @@ type, targets, acquisition, move speed, stats) are untouched.
   `backSw1`, weapon type `weapTp1`, cast point / backswing), `units/unitskin.txt` and `units/*unitfunc.txt` (model `file`,
   `Missileart`, `Missilespeed`, `Missilearc`, `MissileHoming`, `blend`, `walk`, `run`), `units/unitweaponsskin.txt`
   (`weapType1` sound, `launchZ`, `impactZ`, swim Z) and `units/unitweaponsfunc.txt` (`launchX`, `launchY`). Field ids
-  map to these columns through `units/unitmetadata.slk`.
+  map to these columns through `units/unitmetadata.slk`. A custom map loads the balance layer
+  `_balance/custom_v1.w3mod` over `unitweapons.slk` / `unitui.slk`; for the units here it only changes cast points and
+  cooldowns (`Hblm` cast 0.5 / 1.0 → 0.3 / 2.4, `hmpr` cast 0.4 → 0.5, `Hpal` cooldown 2.0 → 2.2), and the tool reads it.
 - Classic (SD) values: the game here runs `hd=0` and the heroes use classic model paths. A few stock units have HD-only
   overrides (`launchZ:hd`, `walk:hd`); a value set in the map replaces both, so HD players get the SD numbers.
 - Model → stock unit by the `file` column only (case-insensitive, `.mdl` dropped). `fileVerFlags` > 0 means the
@@ -22,7 +24,8 @@ type, targets, acquisition, move speed, stats) are untouched.
   `nmed` over `nmdm`, `hcth` over the campaign Death Knight `Ubru`, `Hart` / `Hjai` over the skin-only `Hpaa` / `Haja`).
 - In game, autotest `hero_attack_data_matches_stock` creates every hero next to its stock unit and compares damage point,
   backswing, projectile art / speed / arc / homing, weapon sound and walk / run speed; it logs the stock unit's values as
-  `FACT stock <id>` lines.
+  `FACT stock <id>` lines. First run (2026-12-03): every copied field equal on all 26 pairs, except The Captain's
+  backswing reading 0.49 in game against 0.5 in the data (point + backswing would reach its 1.0 cooldown, so the engine trims it; the Defender, cooldown 2.2, keeps 0.5).
 - What is copied, by kind:
   - melee hero, melee model unit: damage / backswing point, weapon sound `ucs1`, impact Z `uimz` / `uisz`, blend `uble`,
     walk / run `uwal` / `urun`;
@@ -37,7 +40,8 @@ type, targets, acquisition, move speed, stats) are untouched.
   value); World Editor will prune the ones equal to the base hero's default, `tests/hero_attack_data_test.py` reads
   them through the stock defaults.
 - Cast point `ucpt` / backswing `ucbs` are NOT changed (the cast-time bar's felt time depends on them); the last column
-  lists current vs stock for the owner to decide ("default" = the stock unit leaves it empty).
+  lists current vs stock for the owner to decide (both as the game reports them, `UNIT_RF_CAST_POINT` /
+  `UNIT_RF_CAST_BACK_SWING`; an empty stock cast point reads 0).
 
 ## Table
 
@@ -49,31 +53,31 @@ fields are listed; `udp1` / `ubs1` not listed kept their value.
 | `H001` | Man (beginner) | Peasant.mdl | `hpea` Peasant | melee | `ucs1` MetalHeavyBash → MetalLightChop; `uwal` 250 → 150; `urun` 250 → 150 | 0.5 / 1.67 vs 0.3 / 0.51 |
 | `H004` | Orc (beginner) | Peon.mdl | `opeo` Peon | melee | `udp1` 0.433 → 0.5; `ubs1` 0.567 → 0.5; `ucs1` MetalHeavyBash → MetalLightChop; `uimz` 60 → 45; `uwal` 250 → 180; `urun` 250 → 180 | 0.5 / 1.67 vs 0.3 / 0.51 |
 | `H002` | Elf (beginner) | HighElfPeasant.mdl | `nhew` High Elf Worker (campaign) | melee | `udp1` 0.433 → 0.5; `ubs1` 0.567 → 0.5; `ucs1` MetalHeavyBash → MetalLightChop; `uimz` 60 → 45; `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1.67 vs 0.3 / 0.51 |
-| `H00K` | Elfie (beginner) | ElfVillagerWoman.mdl | `nhef` High Elf Female (campaign villager) | model unit has no attack | `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1 vs default / 0.51 |
+| `H00K` | Elfie (beginner) | ElfVillagerWoman.mdl | `nhef` High Elf Female (campaign villager) | model unit has no attack | `uwal` 250 → 200; `urun` 250 → 200 | 0.3 / 2.4 vs 0 / 0.51 |
 | `H00B` | Berserk | Grunt.mdl | `ogru` Grunt | melee | `udp1` 0.433 → 0.33; `ubs1` 0.567 → 0.64; `ucs1` MetalHeavyBash → MetalMediumChop; `uwal` 250 → 240; `urun` 250 → 240 | 0.5 / 1.67 vs 0.3 / 0.51 |
-| `H00F` | Shaman | Shaman.mdl | `oshm` Shaman | ranged | `udp1` 0.55 → 0.43; `ubs1` 0.85 → 0.74; `ua1z` 900 → 1200; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 275; `urun` 250 → 275 | 0.5 / 1 vs 0.6 / 1.4 |
-| `H00J` | Warlock | Acolyte.mdl | `uaco` Acolyte | ranged hero, melee model | `udp1` 0.55 → 0.4; `ubs1` 0.85 → 0.5; `uwal` 250 → 150; `urun` 250 → 150 | 0.5 / 1 vs 0.3 / 0.51 |
-| `H00E` | Enchantress | Sorceress_V1.mdl | `hsor` Sorceress | ranged | `udp1` 0.55 → 0.75; `ubs1` 0.85 → 0.78; `ua1m` FaerieDragonMissile.mdl → SorceressMissile.mdl; `uma1` 0.15 → 0; `ulpx` 15 → 0; `ulpz` 66 → 85; `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1 vs 0.45 / 1.08 |
+| `H00F` | Shaman | Shaman.mdl | `oshm` Shaman | ranged | `udp1` 0.55 → 0.43; `ubs1` 0.85 → 0.74; `ua1z` 900 → 1200; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 275; `urun` 250 → 275 | 0.3 / 2.4 vs 0.6 / 1.4 |
+| `H00J` | Warlock | Acolyte.mdl | `uaco` Acolyte | ranged hero, melee model | `udp1` 0.55 → 0.4; `ubs1` 0.85 → 0.5; `uwal` 250 → 150; `urun` 250 → 150 | 0.3 / 2.4 vs 0.3 / 0.51 |
+| `H00E` | Enchantress | Sorceress_V1.mdl | `hsor` Sorceress | ranged | `udp1` 0.55 → 0.75; `ubs1` 0.85 → 0.78; `ua1m` FaerieDragonMissile.mdl → SorceressMissile.mdl; `uma1` 0.15 → 0; `ulpx` 15 → 0; `ulpz` 66 → 85; `uwal` 250 → 200; `urun` 250 → 200 | 0.3 / 2.4 vs 0.45 / 1.08 |
 | `H00A` | Knight | Militia.mdl | `hmil` Militia | melee | `udp1` 0.433 → 0.39; `ubs1` 0.567 → 0.44; `ucs1` MetalHeavyBash → MetalMediumSlice; `uwal` 250 → 150; `urun` 250 → 150 | 0.5 / 1.67 vs 0.3 / 0.51 |
 | `H00D` | Soul Warden | VillagerDruid.mdl | none | custom model | none | 0.5 / 1.67 |
-| `H00G` | Druid | DruidoftheTalon.mdl | `edot` Druid of the Talon | ranged | `udp1` 0.55 → 0.5; `ubs1` 0.85 → 0.67; `ua1m` SkeletalMageMissile.mdl → DruidoftheTalonMissile.mdl; `uma1` 0.25 → 0.15; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 180; `urun` 250 → 180 | 0.5 / 1 vs 0.7 / 1.97 |
-| `H00H` | Mage | Priest_V1.mdl | `hmpr` Priest | ranged | `udp1` 0.55 → 0.59; `ubs1` 0.85 → 0.58; `ua1m` SerpentWardMissile.mdl → PriestMissile.mdl; `uma1` 0.15 → 0; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 185; `urun` 250 → 185 | 0.5 / 1 vs 0.4 / 0.67 |
-| `H00I` | Archer | HighElfArcher.mdl | `nhea` High Elf Archer (campaign) | ranged | `udp1` 0.55 → 0.72; `ubs1` 0.85 → 0.28; `ua1m` MoonPriestessMissile.mdl → ArrowMissile.mdl; `ua1z` 900 → 1200; `umh1` 1 → 0; `ulpx` 15 → 11; `ulpy` 0 → 62; `ulpz` 66 → 71; `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1 vs 0.3 / 0.51 |
-| `H00L` | Cursed | Demoness.mdl | `ndqn` Succubus | ranged hero, melee model | `udp1` 0.55 → 0.33; `ubs1` 0.85 → 0.64; `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1 vs 0.6 / 0.2 |
-| `H00C` | Bard | Runner.mdl | `enec` Night Elf Runner (campaign) | model unit has no attack | `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1.67 vs default / 0.51 |
+| `H00G` | Druid | DruidoftheTalon.mdl | `edot` Druid of the Talon | ranged | `udp1` 0.55 → 0.5; `ubs1` 0.85 → 0.67; `ua1m` SkeletalMageMissile.mdl → DruidoftheTalonMissile.mdl; `uma1` 0.25 → 0.15; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 180; `urun` 250 → 180 | 0.3 / 2.4 vs 0.7 / 1.97 |
+| `H00H` | Mage | Priest_V1.mdl | `hmpr` Priest | ranged | `udp1` 0.55 → 0.59; `ubs1` 0.85 → 0.58; `ua1m` SerpentWardMissile.mdl → PriestMissile.mdl; `uma1` 0.15 → 0; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 185; `urun` 250 → 185 | 0.3 / 2.4 vs 0.5 / 0.67 |
+| `H00I` | Archer | HighElfArcher.mdl | `nhea` High Elf Archer (campaign) | ranged | `udp1` 0.55 → 0.72; `ubs1` 0.85 → 0.28; `ua1m` MoonPriestessMissile.mdl → ArrowMissile.mdl; `ua1z` 900 → 1200; `umh1` 1 → 0; `ulpx` 15 → 11; `ulpy` 0 → 62; `ulpz` 66 → 71; `uwal` 250 → 200; `urun` 250 → 200 | 0.3 / 2.4 vs 0.3 / 0.51 |
+| `H00L` | Cursed | Demoness.mdl | `ndqn` Succubus | ranged hero, melee model | `udp1` 0.55 → 0.33; `ubs1` 0.85 → 0.64; `uwal` 250 → 200; `urun` 250 → 200 | 0.3 / 2.4 vs 0.6 / 0.2 |
+| `H00C` | Bard | Runner.mdl | `enec` Night Elf Runner (campaign) | model unit has no attack | `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1.67 vs 0 / 0.51 |
 | `H00N` | Rider | WolfRider.mdl | `orai` Raider | melee | `udp1` 0.433 → 0.5; `ubs1` 0.567 → 0.5; `ucs1` MetalHeavyBash → MetalMediumSlice; `uwal` 250 → 360; `urun` 250 → 360 | 0.5 / 1.67 vs 0.6 / 0.2 |
-| `H00U` | Sorcerer | Medivh.mdl | `nmed` Medivh (campaign creep) | ranged | `udp1` 0.55 → 0.6; `ubs1` 0.85 → 0.49; `ua1m` FaerieDragonMissile.mdl → DruidoftheTalonMissile.mdl; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1 vs 0.3 / 0.51 |
-| `H00V` | Prophet | Jaina.mdl | `Hjai` Jaina (campaign hero) | ranged | `ubs1` 0.85 → 0.4; `ua1m` FaerieDragonMissile.mdl → FireBallMissile.mdl; `uwal` 250 → 400; `urun` 250 → 400 | 0.5 / 1 vs 0.3 / 2.4 |
-| `H00M` | Defender | TheCaptain.mdl | `hcth` The Captain (campaign) | melee | `udp1` 0.433 → 0.5; `ubs1` 0.567 → 0.5; `ucs1` MetalHeavyBash → MetalMediumSlice; `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1.67 vs default / 0.51 |
+| `H00U` | Sorcerer | Medivh.mdl | `nmed` Medivh (campaign creep) | ranged | `udp1` 0.55 → 0.6; `ubs1` 0.85 → 0.49; `ua1m` FaerieDragonMissile.mdl → DruidoftheTalonMissile.mdl; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 200; `urun` 250 → 200 | 0.3 / 2.4 vs 0.3 / 0.51 |
+| `H00V` | Prophet | Jaina.mdl | `Hjai` Jaina (campaign hero) | ranged | `ubs1` 0.85 → 0.4; `ua1m` FaerieDragonMissile.mdl → FireBallMissile.mdl; `uwal` 250 → 400; `urun` 250 → 400 | 0.3 / 2.4 vs 0.3 / 2.4 |
+| `H00M` | Defender | TheCaptain.mdl | `hcth` The Captain (campaign) | melee | `udp1` 0.433 → 0.5; `ubs1` 0.567 → 0.5; `ucs1` MetalHeavyBash → MetalMediumSlice; `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1.67 vs 0 / 0.51 |
 | `H000` | Fallen | Ghoul.mdl | `ugho` Ghoul | melee | `udp1` 0.433 → 0.39; `ubs1` 0.567 → 0.44; `ucs1` MetalHeavyBash → WoodMediumBash; `uwal` 250 → 220; `urun` 250 → 220 | 0.5 / 1.67 vs 0 / 0.51 |
 | `H00P` | Paladin | Arthas.mdl | `Hart` Arthas (campaign hero) | melee | `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1.67 vs 0.5 / 1.67 |
-| `H003` | Overlord | Necromancer.mdl | `unec` Necromancer | ranged | `udp1` 0.55 → 0.53; `ubs1` 0.85 → 0.47; `ua1m` FaerieDragonMissile.mdl → NecromancerMissile.mdl; `uma1` 0.15 → 0; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 200; `urun` 250 → 200 | 0.5 / 1 vs 0.5 / 0.5 |
-| `H2W0` | Warcrafter | ChaosWarlock.mdl | `nchw` Chaos Warlock (campaign) | ranged | `udp1` 0.55 → 0.43; `ubs1` 0.85 → 0.74; `ua1m` FaerieDragonMissile.mdl → FireBallMissile.mdl; `ua1z` 900 → 1100; `uma1` 0.15 → 0; `ulpx` 15 → 0; `ulpz` 66 → 60 | 0.5 / 1 vs 0.3 / 0.51 |
-| `H00S` | The Seer | HeroFarSeer.mdl | `Ofar` Far Seer | ranged | `udp1` 0.55 → 0.3; `ubs1` 0.85 → 0.5; `ua1m` FaerieDragonMissile.mdl → FarseerMissile.mdl; `ua1z` 900 → 1200; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 260; `urun` 250 → 260 | 0.5 / 1 vs 0.3 / 1.07 |
+| `H003` | Overlord | Necromancer.mdl | `unec` Necromancer | ranged | `udp1` 0.55 → 0.53; `ubs1` 0.85 → 0.47; `ua1m` FaerieDragonMissile.mdl → NecromancerMissile.mdl; `uma1` 0.15 → 0; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 200; `urun` 250 → 200 | 0.3 / 2.4 vs 0.5 / 0.5 |
+| `H2W0` | Warcrafter | ChaosWarlock.mdl | `nchw` Chaos Warlock (campaign) | ranged | `udp1` 0.55 → 0.43; `ubs1` 0.85 → 0.74; `ua1m` FaerieDragonMissile.mdl → FireBallMissile.mdl; `ua1z` 900 → 1100; `uma1` 0.15 → 0; `ulpx` 15 → 0; `ulpz` 66 → 60 | 0.3 / 2.4 vs 0.3 / 0.51 |
+| `H00S` | The Seer | HeroFarSeer.mdl | `Ofar` Far Seer | ranged | `udp1` 0.55 → 0.3; `ubs1` 0.85 → 0.5; `ua1m` FaerieDragonMissile.mdl → FarseerMissile.mdl; `ua1z` 900 → 1200; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 260; `urun` 250 → 260 | 0.3 / 2.4 vs 0.3 / 1.07 |
 | `H00X` | Wrath | DruidoftheClaw.mdl | `edoc` Druid of the Claw | melee | `udp1` 0.433 → 0.33; `ubs1` 0.567 → 0.53; `ucs1` MetalHeavyBash → WoodHeavyBash; `uwal` 250 → 240; `urun` 250 → 240 | 0.5 / 1.67 vs 0.5 / 1.17 |
-| `H00T` | Keeper | Furion.mdl | `Efur` Furion Stormrage (campaign hero) | ranged | `udp1` 0.55 → 0.4; `ubs1` 0.85 → 0.77; `ua1m` FaerieDragonMissile.mdl → KeeperGroveMissile.mdl; `uma1` 0.15 → 0.1; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 180; `urun` 250 → 180 | 0.5 / 1 vs 0.5 / 1.17 |
-| `H00Q` | Herald | watcher.mdl | `nwat` Watcher (campaign) | melee | `udp1` 0.433 → 0.33; `ubs1` 0.567 → 0.64; `ucs1` MetalHeavyBash → MetalMediumChop; `uwal` 250 → 290; `urun` 250 → 290 | 0.5 / 1.67 vs default / 0.51 |
-| `H00W` | Sniper | Archer.mdl | `earc` Archer | ranged | `udp1` 0.55 → 0.72; `ubs1` 0.85 → 0.28; `ua1m` FaerieDragonMissile.mdl → ArrowMissile.mdl; `umh1` 1 → 0; `ulpx` 15 → 11; `ulpy` 0 → 62; `ulpz` 66 → 71; `uwal` 250 → 290; `urun` 250 → 290 | 0.5 / 1 vs 0.3 / 0.51 |
+| `H00T` | Keeper | Furion.mdl | `Efur` Furion Stormrage (campaign hero) | ranged | `udp1` 0.55 → 0.4; `ubs1` 0.85 → 0.77; `ua1m` FaerieDragonMissile.mdl → KeeperGroveMissile.mdl; `uma1` 0.15 → 0.1; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 250 → 180; `urun` 250 → 180 | 0.3 / 2.4 vs 0.5 / 1.17 |
+| `H00Q` | Herald | watcher.mdl | `nwat` Watcher (campaign) | melee | `udp1` 0.433 → 0.33; `ubs1` 0.567 → 0.64; `ucs1` MetalHeavyBash → MetalMediumChop; `uwal` 250 → 290; `urun` 250 → 290 | 0.5 / 1.67 vs 0 / 0.51 |
+| `H00W` | Sniper | Archer.mdl | `earc` Archer | ranged | `udp1` 0.55 → 0.72; `ubs1` 0.85 → 0.28; `ua1m` FaerieDragonMissile.mdl → ArrowMissile.mdl; `umh1` 1 → 0; `ulpx` 15 → 11; `ulpy` 0 → 62; `ulpz` 66 → 71; `uwal` 250 → 290; `urun` 250 → 290 | 0.3 / 2.4 vs 0.3 / 0.51 |
 | `H02L` | Damned | DemonessBlue.mdl | `ndqp` Maiden of Pain | ranged | `udp1` 0.55 → 0.33; `ubs1` 0.4 → 0.64; `ua1m` FireBallMissile.mdl → NecromancerMissile.mdl; `uma1` 0.15 → 0; `ulpx` 15 → 0; `ulpz` 66 → 60; `uwal` 400 → 200; `urun` 400 → 200 | 0.3 / 2.4 vs 0.6 / 0.2 |
 
 ## Notes
@@ -99,8 +103,10 @@ fields are listed; `udp1` / `ubs1` not listed kept their value.
 - **Selection scale `ussc`, listed, not changed** (most heroes have 1.0, the owner also set model scales): Rider 1.0 vs
   Raider 1.6 (model scaled 1.3), The Seer 1.0 vs Far Seer 2.0, Wrath 1.0 vs Druid of the Claw 2.0, Prophet 1.0 vs Jaina
   1.5. The tier-2 heroes also keep the base hero's shadow size.
-- **Cast point** differences (not applied): the Blood Mage copies cast at 0.5 s; the stock units range from 0.3 (Peasant,
-  Grunt, Far Seer, Archer, Chaos Warlock, Medivh, Jaina) to 0.7 (Druid of the Talon). The Damned (`Hjai` 0.3 / 2.4) would
-  get 0.6 / 0.2 from the Maiden of Pain. Changing them shifts every cast bar by the difference.
+- **Cast point** differences (not applied): the `Hblm` / `Hjai` copies cast at 0.3 s with a 2.4 s backswing, the `Hpal`
+  copies at 0.5 / 1.67. Stock cast points of the model units range from 0 (Ghoul, Captain, Watcher) to 0.7 (Druid of the
+  Talon); larger than today: Shaman 0.6, Enchantress 0.45, Druid 0.7, Mage 0.5, Cursed 0.6, Rider 0.6, Overlord 0.5,
+  Keeper 0.5, Damned 0.6. Every stock cast backswing is shorter than today's 2.4 / 1.67, except Jaina's and Arthas' (equal). Changing the cast point
+  shifts every cast bar by the difference; the backswing only delays the next order when the player does not issue one.
 - Code: no script reads a hero's damage point or projectile speed; Ambush / Backstab wait at most 3 s from the attack
   start to the hit, far above the longest new swing + flight (Enchantress 0.75 s + 600 / 900 s).

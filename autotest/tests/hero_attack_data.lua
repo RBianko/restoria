@@ -16,6 +16,7 @@ do
 	}
 
 	local attackedAt = {}
+	local starts = {}
 	local landed = {}
 	local listening = false
 
@@ -26,6 +27,9 @@ do
 		listening = true
 		Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function()
 			local attacker = GetAttacker()
+			if starts[attacker] ~= nil then
+				starts[attacker] = starts[attacker] + 1
+			end
 			if attackedAt[attacker] ~= nil and attackedAt[attacker] < 0 then
 				attackedAt[attacker] = Clock.now()
 			end
@@ -55,12 +59,13 @@ do
 			run = BlzGetUnitRealField(u, UNIT_RF_ANIMATION_RUN_SPEED),
 			castPoint = BlzGetUnitRealField(u, UNIT_RF_CAST_POINT),
 			castBackswing = BlzGetUnitRealField(u, UNIT_RF_CAST_BACK_SWING),
+			cooldown = BlzGetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_BASE_COOLDOWN, 0),
 		}
 	end
 
 	local function show(w)
-		return string.format("point %.3f backswing %.3f art %s speed %.0f arc %.2f homing %s sound %d walk %.0f run %.0f cast %.2f/%.2f",
-			w.point, w.backswing, w.art, w.speed, w.arc, tostring(w.homing), w.sound, w.walk, w.run, w.castPoint, w.castBackswing)
+		return string.format("point %.3f backswing %.3f cooldown %.2f art %s speed %.0f arc %.2f homing %s sound %d walk %.0f run %.0f cast %.2f/%.2f",
+			w.point, w.backswing, w.cooldown, w.art, w.speed, w.arc, tostring(w.homing), w.sound, w.walk, w.run, w.castPoint, w.castBackswing)
 	end
 
 	local function near(a, b)
@@ -83,7 +88,9 @@ do
 					bad[#bad + 1] = code .. " " .. what
 				end
 			end
-			expect(near(h.point, s.point) and near(h.backswing, s.backswing), "attack points")
+			-- The engine trims a backswing that would reach the cooldown (The Captain: 0.5 + 0.5 on a 1.0 cooldown reads 0.49).
+			local clipped = s.point + s.backswing >= s.cooldown - 0.011 and h.backswing > s.backswing
+			expect(near(h.point, s.point) and (near(h.backswing, s.backswing) or clipped), "attack points")
 			expect(near(h.walk, s.walk) and near(h.run, s.run), "walk/run animation speed")
 			if kind == "ranged" then
 				expect(string.lower(h.art) == string.lower(s.art), "projectile art")
@@ -143,12 +150,14 @@ do
 
 		PauseUnit(target, false)
 		IssuePointOrder(target, "move", GetUnitX(target), GetUnitY(target) + 1200)
-		landed[ranged] = {}
+		landed[ranged], starts[ranged] = {}, 0
 		IssueTargetOrder(ranged, "attack", target)
-		AT_WaitUntil(function() return #landed[ranged] >= 2 end, 6, 0.05)
-		local hits = #landed[ranged]
-		landed[ranged] = nil
-		AT_Check(hits >= 2, "non-homing arrows missed a moving target: " .. hits .. " hits")
+		AT_WaitUntil(function() return #landed[ranged] >= 3 end, 8, 0.05)
+		AT_Wait(1.5)
+		local hits, shots = #landed[ranged], starts[ranged]
+		landed[ranged], starts[ranged] = nil, nil
+		AT_Log("INFO ranged H00W on a walking target: " .. shots .. " attacks started, " .. hits .. " landed")
+		AT_Check(hits >= 3 and hits >= shots - 1, "non-homing arrows missed a moving target: " .. shots .. " shots, " .. hits .. " hits")
 		RemoveUnit(ranged)
 		RemoveUnit(target)
 	end)
