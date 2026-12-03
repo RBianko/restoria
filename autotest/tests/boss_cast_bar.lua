@@ -40,6 +40,8 @@ do
 		local lasted = AT_Now() - seen
 		AT_Log("INFO " .. def.id .. " " .. label .. " bar gone " .. string.format("%.2f", lasted) .. " s after it was seen, " .. string.format("%.2f", bar.remaining) .. " s left then")
 		AT_Check(math.abs(lasted - bar.remaining) < 0.25, def.id .. ": " .. label .. " bar lasted " .. lasted .. " s, expected " .. bar.remaining)
+		-- The bar ends on the cast bar clock and the fight entry on its own timer; both are due at the same moment.
+		AT_WaitUntil(function() return BossFx.live("castbar") == 0 end, 0.10, 0.01)
 		AT_Equal(BossFx.live("castbar"), 0, def.id .. ": fight cast bars after the windup")
 	end
 
