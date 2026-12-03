@@ -359,7 +359,6 @@ do
 				local victim = dummy(P, 650, 0)
 				local total = SkillScaling.amount(hero, row, level)
 				local since = #events
-				local castAt = Clock.now()
 				castPoint(hero, "A2K5", "carrionswarm", GetUnitX(e1), GetUnitY(e1) + 75)
 				AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(e1, SILENCE) > 0 end, 2, 0.05), "the enemy at the point is not silenced")
 				local silencedAt = Clock.now()
@@ -370,7 +369,7 @@ do
 				AT_Log("INFO A2K5 level " .. level .. ": enemy without spells inside, BNsi " .. GetUnitAbilityLevel(plain, SILENCE) .. ", swarm " .. tostring(Keeper.swarmOf(plain) ~= nil))
 				AT_WaitUntil(function() return GetUnitAbilityLevel(e1, SILENCE) == 0 end, 4, 0.05)
 				local silence = Clock.now() - silencedAt
-				AT_Wait(math.max(0, 6.5 - (Clock.now() - castAt)))
+				AT_Wait(math.max(0, 6.5 - (Clock.now() - silencedAt)))
 				local got = hits(since, hero, e1)
 				AT_Log("INFO A2K5 level " .. level .. ": " .. string.format("%.1f", sum(got)) .. " in " .. #got .. ", formula " .. string.format("%.1f", total) .. ", silence " .. string.format("%.2f", silence) .. " s")
 				AT_Check(near(silence, 2.0, 0.35), "silence " .. silence .. " s, expected 2")
