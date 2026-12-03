@@ -254,6 +254,13 @@ do
 		return healed
 	end
 
+	local spellDamage = {}
+	Damage.onAfter(function(e)
+		if not e.isAttack then
+			spellDamage[#spellDamage + 1] = {source = e.source, target = e.target, amount = e.amount}
+		end
+	end)
+
 	-- Far from the village: its regeneration would hide spell damage.
 	local function remoteSpot()
 		return GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098)
@@ -284,7 +291,7 @@ do
 			SetWidgetLife(hero, 100)
 			local enemy = dummy(AGGRO, "hfoo", 200)
 			local lifeBefore = GetWidgetLife(enemy)
-			local before = #heals
+			local before, hitsBefore = #heals, #spellDamage
 			AT_Check(cast(hero, FourCC("A01K"), "deathcoil", enemy), "deathcoil order rejected")
 			AT_Check(AT_WaitUntil(function() return #heals > before end, 6), "no caster heal")
 			AT_Wait(1)
@@ -293,9 +300,16 @@ do
 			local damage = SkillScaling.amount(hero, row, 1)
 			AT_Equal(h.target, hero, "A01K heals the caster")
 			AT_Check(math.abs(h.amount - damage / 2) < 0.01, "A01K level 1 heal " .. h.amount .. " ~= half of " .. damage)
-			local lost = lifeBefore - GetWidgetLife(enemy)
-			AT_Log("INFO A01K level 1 damage to hfoo = " .. lost .. ", formula " .. damage)
-			AT_Check(math.abs(lost - damage) <= 0.05 * damage, "A01K dealt " .. lost .. ", formula " .. damage)
+			-- The hero's own attacks on the enemy after the cast are not the spell's damage.
+			local dealt = 0
+			for i = hitsBefore + 1, #spellDamage do
+				local e = spellDamage[i]
+				if e.source == hero and e.target == enemy then
+					dealt = dealt + e.amount
+				end
+			end
+			AT_Log("INFO A01K level 1 damage to hfoo = " .. dealt .. " (life lost " .. (lifeBefore - GetWidgetLife(enemy)) .. "), formula " .. damage)
+			AT_Check(math.abs(dealt - damage) <= 0.05 * damage, "A01K dealt " .. dealt .. ", formula " .. damage)
 			RemoveUnit(enemy)
 		end)
 	end)
