@@ -5,7 +5,7 @@ status: implemented
 ---
 # Frozen Valley
 
-Ледяная долина с городом [[Город Frozen Valley]]. Мобы растут по глубине: Cold Ghost и The Fallen Guardian у города, Frost Wraith и Frostbound Guardian ближе к [[Balar]]. Три босса: [[Askara]], [[Cronk]], [[Balar]]. {author="Claude" date="2026-12-03"~~Все квесты 15–19 даёт Dark Wizard у телепорта города. Телепорт из [[Middlestone]]: «Frozen Valley (35-45 level)».~>Квесты на боссов цепочкой даёт Dark Wizard у телепорта города, квесты на мобов — Spirit Warden и Watch Keeper. Телепорт из [[Middlestone]]: «Town: Icy Hills», открывается квестом The Frozen Road. Из города есть телепорт «Frozen Fields (40th level)» на юг долины.~~}
+Ледяная долина с городом [[Город Frozen Valley]]. Мобы растут по глубине: Cold Ghost и The Fallen Guardian у города, Frost Wraith и Frostbound Guardian ближе к [[Balar]]. Три босса: [[Askara]], [[Cronk]], [[Balar]]. Квесты на боссов цепочкой даёт Dark Wizard у телепорта города, квесты на мобов — Spirit Warden и Watch Keeper. Телепорт из [[Middlestone]]: «Town: Icy Hills», открывается квестом The Frozen Road. Из города есть телепорт «Frozen Fields (40th level)» на юг долины.
 
 ## Мобы
 

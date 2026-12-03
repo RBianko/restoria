@@ -8,10 +8,11 @@
       "key": "K"
     }
   ],
+  "obsidian-excalidraw-plugin:save": [],
   "track-changes:insert-comment": [
     {
       "modifiers": [
-        "Mod"
+        "Alt"
       ],
       "key": "R"
     }

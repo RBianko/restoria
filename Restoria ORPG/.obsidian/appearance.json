@@ -1,7 +1,7 @@
 {
   "showRibbon": true,
-  "interfaceFontFamily": "PT Mono",
-  "textFontFamily": "PT Mono",
+  "interfaceFontFamily": "Cascadia Mono,PT Mono",
+  "textFontFamily": "Cascadia Mono,PT Mono",
   "cssTheme": "Minimal",
   "nativeMenus": true,
   "accentColor": "#819e42",
