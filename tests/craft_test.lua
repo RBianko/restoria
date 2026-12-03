@@ -70,7 +70,11 @@ expectError({{result = "I001", needs = {{"I002", 1}, {"I003", 2}}}, {result = "I
 expectError({{result = "I001", needs = {{"I001", 1}}}}, "recipe cycle", "result is its own ingredient")
 expectError({{result = "I001", needs = {{"I002", 1}}}, {result = "I002", needs = {{"I001", 1}}}}, "recipe cycle", "two-recipe cycle")
 
-assert(#Craft.recipes == 39, "39 recipes, got " .. #Craft.recipes)
+assert(#Craft.recipes == 42, "42 recipes, got " .. #Craft.recipes)
+for i, code in ipairs({"I590", "I591", "I592"}) do
+	local r = Craft.recipes[39 + i]
+	assert(r.code == code and #r.needs == 3 and r.needs[2].code == "I596" and r.needs[2].count == 1, "Bandit set piece recipe " .. code)
+end
 assert(Craft.recipes[1].code == "I01J" and Craft.recipes[18].code == "I026", "recipe order kept")
 assert(Craft.recipes[19].code == "I03E" and #Craft.recipes[19].needs == 4, "Signet of the Frozen Heart recipe")
 assert(Craft.recipes[20].code == "I03S" and Craft.recipes[21].code == "I03V" and Craft.recipes[22].code == "I03O", "Frozen Valley set recipes")

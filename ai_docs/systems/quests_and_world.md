@@ -218,7 +218,17 @@ Givers in Middlestone (Player 9): `king_alred` `h02A` (-205.3, 5087.4), `prince_
 
 Item rolls on turn-in (`items`, one roll, bound to the turning-in player): `bc_cospar` Roadwarden Bulwark `I588` / Highwayman's Dirk `I589` / Exile's Prayer Orb `I58A` 10 % each, `bc_draenei` Exile's Vestments `I58B` 15 %, `bc_wanted` Highwayman's Gloves `I58C` 15 %, `bc_goods` Roadwarden Hauberk `I58D` 15 %; the other rows roll nothing.
 
-Reward items (2026-12-03, ops `tools/objops/feat-quest-leftovers_{w3a,w3t}.json`): level 30, 130 VP each (Item Value Points), uncommon (green; the vault drafts make them pieces of three sets, not built), unbound until the roll binds them, saved as 190-195.
+Reward items (2026-12-03, ops `tools/objops/feat-quest-leftovers_{w3a,w3t}.json`): level 30, 130 VP each (Item Value Points), unbound until the roll binds them, saved as 190-195. Since the Bandit sets (2026-12-03, `systems/game_systems.md` "Item sets") they are rare pieces of the Roadwarden (`I588`, `I58D`), Exile's (`I58A`, `I58B`) and Highwayman's (`I589`, `I58C`) sets, with a `Set: <name>` tooltip line; stats, level, rawcodes, save numbers and rolls unchanged. The third piece of each set is crafted from a Cospar recipe and Cospar's Seal:
+
+| Item | Slot | Stats | VP | Recipe (Cospar 15 %) |
+|---|---|---|---|---|
+| `I590` Roadwarden Helm | Head | +10 Strength, +150 Health, +3 Armor | 130 | `I593` + Cospar's Seal `I596` + Steel 4 |
+| `I591` Exile's Prayer Beads | Neck | +5% Spell Power, +10 Intelligence, +100 Mana | 130 | `I594` + `I596` + Cloth 3 |
+| `I592` Highwayman's Softsteps | Shoes | +5 Movement Speed, +10 Agility, +150 Health | 135 | `I595` + `I596` + Leather 4 |
+
+Cospar's Seal `I596` (Cospar 50 %, stacks by the default limit, saved). The draft vendor Outfitter Bram and the drafts' Black Powder ingredient are not built (owner ruling). Saved as 196-202. Autotests `bs_*` (`autotest/tests/bandit_sets.lua`).
+
+Reward item stats:
 
 | Item | Slot | Stats | VP |
 |---|---|---|---|

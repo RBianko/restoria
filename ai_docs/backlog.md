@@ -15,6 +15,19 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   `cast_t2_A2S1_thermal_shock_expired`. Needs eyes on screen: heroes with cast point 0 (Defender, Fallen, Herald, Bard,
   Elfie) may skip the spell animation's wind-up; Druid Storm Magic now 0.7 s before the bar; the backswing 0.2 s
   (Cursed, Damned, Rider) may cut the spell animation short. Vault tooltip of Flamestrike changed (`vault_export.py`).
+- Bandit sets (2026-12-03, branch `feat/bandit-sets`, `systems/game_systems.md` "Item sets"): Roadwarden, Exile's and
+  Highwayman's sets, the crafted pieces `I590`-`I592`, recipes `I593`-`I595` and Cospar's Seal `I596`. Plain-tested
+  only; autotests `bs_*` (`autotest/tests/bandit_sets.lua`) not yet run in game. Open:
+  - Engine assumption: item move speed bonuses (`AIms`) do not add up, the highest one counts. The Highwayman's 3-piece
+    `A598` is therefore +8 (3 over the Softsteps' `A078` +5). If `bs_set_highwayman` measures +8 more instead of +3,
+    they add up: set `A598` `Imvb` to 3 and drop `MOVE_SPEED_OVERLAP` in `tests/quest_rewards_test.py`. With another
+    move speed item above +5 (no Neck or other slot has one today) the +3 would vanish.
+  - Attack speed of the Highwayman's 3-piece `A597` is checked by its `Isx1` field on the hero, not by a measured
+    attack rate.
+  - Needs eyes on screen: icons of the new items (`BTNInv_helmet_15`, `BTNINV_Jewelry_Talisman_01`, `BTNInv_boots_03`,
+    stock `BTNMedalionOfCourage` for the seal) and the set tooltip buffs (icons of the Bulwark, Prayer Orb, Dirk).
+  - Vault notes not regenerated (`tools/vault_export.py`); the drafts' Black Powder ingredient and the vendor Outfitter
+    Bram are not built (owner ruling).
 - Cast time for the tier-1 and beginner casters (2026-12-03, branch `feat/cast-t1`, `systems/heroes.md` "Profession
   skill formulas"): ten skills rebased onto `ANcl`, stock effects back through dummy copies A3E1-A3E5 and script art.
   Merged into `main` with `feat/cast-t2` (be05471); full in-game suite 594/594, no Lua errors (2026-12-03, macOS).
@@ -72,8 +85,10 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Not built: ~~Powder Run (`bc_powder`, needs the Black Powder item)~~ (2026-12-03, Black Powder `I587`, autotest
     `bc_quest_powder_run` passes in game), ~~the item rolls of the bandit rows (Roadwarden, Highwayman and Exile items
     do not exist yet)~~ (2026-12-03, `I588`-`I58D`, autotests `bc_reward_items_level_and_stats`, `bc_quest_reward_roll`
-    pass in game). Open: the vault drafts make these items pieces of the Roadwarden, Exile's and Highwayman's
-    sets (with a Helm, Prayer Beads and Softsteps and set bonuses); the sets are not built, the items are plain uncommon. ~~The port of Q8 / Q10 / Q11 to `QuestKit` with windows 10-20 / 15-27 and
+    pass in game). ~~Open: the vault drafts make these items pieces of the Roadwarden, Exile's and Highwayman's
+    sets (with a Helm, Prayer Beads and Softsteps and set bonuses); the sets are not built, the items are plain uncommon.~~
+    (2026-12-03, branch `feat/bandit-sets`: sets, the three crafted pieces `I590`-`I592`, their recipes and Cospar's Seal;
+    see "Bandit sets" below.) ~~The port of Q8 / Q10 / Q11 to `QuestKit` with windows 10-20 / 15-27 and
     without the Q7 / Q9 condition~~ (2026-12-03, `quests/middlestone.lua`, autotests `ms_quest_*` pass in game, merged 2026-12-03).
   - Needs eyes on screen: the gate open animation (`ModifyGateBJ`) of `LTg3`, `ITg2`, `DTg3`; the trophy icons; King
     Alred's mark (his `QuestKit` mark is hidden while Q9 is not turned in or Q7 is in progress). The placeholder names

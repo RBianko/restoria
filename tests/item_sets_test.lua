@@ -44,7 +44,7 @@ Stats = {addSource = function(f) statsSource = f end}
 
 dofile(root .. "/src/systems/item_sets.lua")
 ItemSets.init()
-assert(#disabled == 20, "tooltips disabled for every player: " .. #disabled)
+assert(#disabled == 26, "tooltips disabled for every player: " .. #disabled)
 assert(statsSource == ItemSets.addStats, "set stats registered as a Stats source")
 
 local function unit(owner, ...)
@@ -187,6 +187,41 @@ local full = power(caster)
 assert(math.abs(full.spellPower - 0.09) < 1e-9 and math.abs(full.healPower - 0.04) < 1e-9, "Askara's 3 pieces: cumulative power")
 assert(math.abs(power(caster, caster.slots[3]).spellPower - 0.05) < 1e-9, "leaving piece not counted for power")
 assert(power(unit(players[2], "I03Q", "I03R", "I03S")).spellPower == 0, "power only for the player's hero")
+
+local function near(a, b) return math.abs(a - b) < 1e-9 end
+local bandit = {
+	{items = {"I588", "I58D", "I590"}, tooltip = "A599", two = "A590,A591", three = "A590,A591,A592,A593"},
+	{items = {"I58A", "I58B", "I591"}, tooltip = "A59A", two = "A594", three = "A594",
+		power = {[1] = {0, 0}, [2] = {0, 0.04}, [3] = {0.03, 0.07}}},
+	{items = {"I589", "I58C", "I592"}, tooltip = "A59B", two = "A595,A596", three = "A595,A596,A597,A598"},
+}
+for _, case in ipairs(bandit) do
+	local u = unit(players[1], case.items[1])
+	udg_HeroPlayer[1] = u
+	ItemSets.refresh(u)
+	check(u, case.tooltip, case.items[1] .. ": one piece shows the tooltip only")
+	for pieces = 2, 3 do
+		u.slots[pieces] = {code = case.items[pieces]}
+		ItemSets.refresh(u)
+		local want = (pieces == 2 and case.two or case.three) .. "," .. case.tooltip .. ":" .. pieces
+		local sorted = {}
+		for c in want:gmatch("[^,]+") do sorted[#sorted + 1] = c end
+		table.sort(sorted)
+		check(u, table.concat(sorted, ","), case.tooltip .. " at " .. pieces .. " pieces")
+	end
+	for pieces, values in pairs(case.power or {}) do
+		local probe = unit(players[1], table.unpack(case.items, 1, pieces))
+		udg_HeroPlayer[1] = probe
+		local p = power(probe)
+		assert(near(p.spellPower, values[1]) and near(p.healPower, values[2]), case.tooltip .. " power at " .. pieces .. " pieces")
+	end
+	udg_HeroPlayer[1] = u
+	ItemSets.refresh(u, u.slots[3])
+	local sorted = {}
+	for c in (case.two .. "," .. case.tooltip .. ":2"):gmatch("[^,]+") do sorted[#sorted + 1] = c end
+	table.sort(sorted)
+	check(u, table.concat(sorted, ","), case.tooltip .. " steps down to 2 pieces")
+end
 
 indexed = swapped
 deindex()

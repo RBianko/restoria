@@ -144,7 +144,9 @@ Boss rows (pick each; trophies only while their quest is not started): `systems/
 bosses (items block, 2026-11-30): `askara` I03J 100, 3 x I03I 100, I03Q 25, I03W 12, I029 100 / 50; `cronk` I03K 100 / 50,
 3 x I03I 100, I03T 25, I03X 12, I029 100 / 50; `balar` I03L 100, 3 x I03I 100, I03P 25, I03Y 10, I029 100 / 50. The Deadly Way
 boss (2026-11-30, `design/location_45.md`): `grif` 2 x I543 100, 5 x I540 100, I512 20, I514 20, I518 20, I520 10, I521 10,
-I522 8, I029 100 / 100 / 50, Ultimate Tome I2U1 25 (Boss.define `grif` comes from the game lane). Random-affix items, when they come, are a `Drops.maker` plus
+I522 8, I029 100 / 100 / 50, Ultimate Tome I2U1 25 (Boss.define `grif` comes from the game lane). Bandit Camps boss
+(2026-12-03, Bandit sets): `cospar` I593 / I594 / I595 15 each (set piece recipes), Cospar's Seal I596 50, then his chain
+trophy I581 (appended by the trophy loop). Random-affix items, when they come, are a `Drops.maker` plus
 `{make = ..., chance = ...}` entries in the same rows.
 
 Legacy (removed 2026-11-30) and its bugs, for the record: `IDSetup` set `udg_ID_Count = 8`, so `n006` and `n003` (rows 9-10) never
@@ -173,6 +175,15 @@ validated at load (one buff per piece count, an item in one set only, unique too
 | Gravewatch Bulwark `A5IR` | I510 I511 I512 | A5IG armor 3 + A5IH HP 200 / A5II STR 12 + A5IJ HP/s 6 + A5IK HP 100 | B5I0 B5I1 B5I2 |
 | Mourning Weave `A5IS` | I513 I514 I515 | spell power .05 + heal power .05 / A5IL INT 15 + A5IM MP/s 3 | B5I3 B5I4 B5I5 |
 | Ghoulhide `A5IT` | I516 I517 I518 | A5IN damage 20 + A5IO AGI 12 / A5IP attack speed 6 % + A5IQ AGI 10 | B5I6 B5I7 B5I8 |
+| Roadwarden `A599` | I588 I58D I590 | A590 armor 2 + A591 HP 100 / A592 STR 8 + A593 HP/s 6 | B590 B591 B592 |
+| Exile's `A59A` | I58A I58B I591 | A594 MP 60 + heal power .04 / spell power .03 + heal power .03 | B593 B594 B595 |
+| Highwayman's `A59B` | I589 I58C I592 | A595 damage 10 + A596 AGI 8 / A597 attack speed 4 % + A598 move speed (+3, see below) | B596 B597 B598 |
+
+The three Bandit Camps sets (level 30, 2026-12-03, ops `tools/objops/feat-bandit-sets_{w3t,w3a,w3h}.json`): auras
+A59C-A59K (3 per set, `like` A5IU), spellbooks `like` A5IR, buffs `like` B5I0. Two pieces of each set are Cospar quest
+rewards (`quests_and_world.md`), the third is crafted from a Cospar recipe and Cospar's Seal (Craft). `A598` is an `AIms`
+copy with `Imvb` 8, not 3: item move speed bonuses are assumed not to add up (the highest counts), so it adds 3 over
+the Softsteps' own +5 (`A078`); unverified until `bs_set_highwayman` runs (backlog).
 
 - **Pieces** = distinct item types of a set in the hero's 6 slots (`udg_HeroPlayer[pid]` only; duplicates, pets and other
   units do not count; the item being dropped is skipped). `ItemSets.pieces(unit, leaving)` returns `{[setName] = pieces}`.
@@ -190,7 +201,8 @@ validated at load (one buff per piece count, an item in one set only, unique too
   the item's copy (see `libs.md`, Lua runtime facts), so set bonuses use set-only abilities (since the items block C,
   2026-11-30: Bandit/Huntress no longer share the item ability A02V, Sage no longer uses A00G/A00L of its own pieces). The
   guard stays: such a bonus is not added on top of the item's copy, and a 0 s timer refreshes once the leaving item's copy is gone.
-- Tests: `tests/item_sets_test.lua`, `autotest/tests/item_sets.lua`.
+- Tests: `tests/item_sets_test.lua`, `autotest/tests/item_sets.lua`; Bandit sets `tests/quest_rewards_test.py` (pieces,
+  tier budget and buff texts), autotests `bs_*` in `autotest/tests/bandit_sets.lua`.
 
 ### Adding a set (wc3-forge recipe)
 Create the objects bare in wc3-forge and fill every field with `objedit`, as in `ai_docs/tools.md` ("New items and abilities"); the
@@ -218,7 +230,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 - `codec.lua` (`SaveCodec.encode(values, owner)` / `SaveCodec.decode(code, owner)`): pure Lua. A list of non-negative integers becomes a code over a 56-char alphabet without look-alikes (`l I O 0 1`). Each number is variable length: lower-half digits end a number, upper-half digits continue it. Six check digits hold a 32-bit FNV-1a checksum of the payload seeded with the player name (all arithmetic masked to 32 bits), then every digit is shifted by an LCG keystream seeded from the name. Codes are grouped by 4 with `-`; spaces and `-` are ignored on input. Decoding never loops unbounded and rejects foreign characters, codes over 400 chars, wrong checksums and dangling continuation digits.
 - `save_load.lua` (`InitSaveLoad`, called from `main/trigger_init.lua`): `-save` / `-load <code>` for players 1–7.
 - Format version 2 (block 9), in order: `2`, hero number, hero level, hero total XP, gold, skill count `n`, `n` skill levels, then 6 hero slots and 3 pet bags × 7 slots; each slot is `0` (empty) or `item number, charges`. Hero and item numbers are positions in `HERO_TYPES` / `ITEM_TYPES`: append new entries at the end, never reorder. Bump `FORMAT_VERSION` when the layout changes.
-- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned: a tier-2 skill before its Tier-2 Book I, a base skill not bought). A tier-2 hero type must be appended to `HERO_TYPES` before its row goes live. Tier-2 heroes appended 2026-11-30 (numbers 16-19, permanent): `H00N` Rider, `H00U` Sorcerer, `H00V` Prophet, `H00M` Defender; tier-2 books `I2B1` / `I2B2` (numbers 134-135) are followed by The Deadly Way items I500-I552 (numbers 136-165, 2026-11-30, in creation order; `SaveLoad.ITEM_TYPES` is exposed for the data test), then `I2B3`, `I2B4` and the Ultimate Tome `I2U1` (166-168). The non-set recipes `I044`..`I048` are 169-176 and the shop Elixir of Health `I017` 177 (2026-12-02: it was missing, so saved elixirs vanished on load). The Bandit Camps quest rewards `I588` `I589` `I58A` `I58B` `I58C` `I58D` are 190-195 (2026-12-03). `tests/save_items_test.py` fails when a shop, drop or recipe item is missing from `ITEM_TYPES` (quest items such as `I019` stay out). A tier-2 ultimate is saved as the last skill level (0 = locked; `systems/heroes.md` "Tier-2 ultimates"), so the Defender saves 5 levels; his older 4-level codes load with the ult locked and their second level (old Shield Wall) on Shield Slam.
+- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned: a tier-2 skill before its Tier-2 Book I, a base skill not bought). A tier-2 hero type must be appended to `HERO_TYPES` before its row goes live. Tier-2 heroes appended 2026-11-30 (numbers 16-19, permanent): `H00N` Rider, `H00U` Sorcerer, `H00V` Prophet, `H00M` Defender; tier-2 books `I2B1` / `I2B2` (numbers 134-135) are followed by The Deadly Way items I500-I552 (numbers 136-165, 2026-11-30, in creation order; `SaveLoad.ITEM_TYPES` is exposed for the data test), then `I2B3`, `I2B4` and the Ultimate Tome `I2U1` (166-168). The non-set recipes `I044`..`I048` are 169-176 and the shop Elixir of Health `I017` 177 (2026-12-02: it was missing, so saved elixirs vanished on load). The Bandit Camps quest rewards `I588` `I589` `I58A` `I58B` `I58C` `I58D` are 190-195 (2026-12-03), the crafted Bandit set pieces `I590` `I591` `I592`, their recipes `I593` `I594` `I595` and Cospar's Seal `I596` 196-202 (2026-12-03). `tests/save_items_test.py` fails when a shop, drop or recipe item is missing from `ITEM_TYPES` (quest items such as `I019` stay out). A tier-2 ultimate is saved as the last skill level (0 = locked; `systems/heroes.md` "Tier-2 ultimates"), so the Defender saves 5 levels; his older 4-level codes load with the ult locked and their second level (old Shield Wall) on Shield Slam.
 - Save binds every saved item to the saving player (`Items.bind`, see Equipment) and writes the code to `RestoriaORPG\<name>  <hero> (<level>).txt` for that player only.
 - Load validates (`SaveLoad.parse(values, maxLevelOf)`, before anything is removed): level 1–125, gold ≤ 1,000,000, charges ≤ 1000, known hero/item numbers, exact length; `n` at most the hero's list (a shorter list, from before skills were appended, leaves the rest at defaults); every level at most the ability's level count; a base skill at level `k` needs hero level `1 + 2 (k - 1)` (gameplay constant level skip, no base skill overrides it) and the base levels together at most the hero level (one skill point per level). Failures print `Load failed: invalid code` / `invalid skill levels` / `code from another map version`. Level counts come from `ABILITY_IF_LEVELS`, measured once in `InitSaveLoad` on a dummy `h01T` (unlearned skills are on no unit).
 - Then it removes the player's units and every item bound to the player wherever it is (unlinked from a bag mirror first), creates the hero at `LoadingAreaRed*` and levels it one level at a time (so level-up triggers fire) before restoring XP, restores skills (`Professions.grantSkills` for the granted ones at 1, then `Professions.applyLevels`: each saved level above 0 is added if missing and set, a 0 stays unlearned; `SelectHeroSkill` repeated for base skills, so unspent skill points stay right), creates the pet `U002` at hero level + 5 with 2 bags and orders it to follow, sets gold, drops the saved items, bound to the player, at the hero and pet spots with exactly the saved charges (also 0: a charged item kept at 0 charges no longer comes back with its object-data default), and calls `Items.refresh(hero)`.
@@ -345,6 +357,7 @@ The compiled list is `Craft.recipes`.
 | 26-30 | non-set upgrades: I03B Glacial Spire, I03D Hoarfrost Treads (L35), I501 Ossuary Greataxe, I504 Rotwood Staff, I506 Shroudstep Boots (L45) | recipe I044 / I045 / I553 / I554 / I555 + shop item (I031 Starweave Scepter / I034 Windstrider Boots / I043 Glacierbreaker Maul / I031 / I034) + Frost Shard 8 / 8 or Grave Dust 14 / 12 / 12 + Improved Wood 2 / Quality Leather 2 / Hardened Steel 4 / Improved Wood 3 / Quality Leather 3 + I020 1. Zone creeps drop the scroll instead of the finished item; L35 scrolls sold by Piligrim Dray `n016`, L45 by the Gravewatch Quartermaster `n5Q0` |
 | 31-33 | refined resources I01Y Hardened Steel, I01X Quality Leather, I01W Improved Wood | recipe I046 / I047 / I048 (150 gold, Smith Tormir `n00Q` / Leatherman Corlian `n00S` / Lumberjack Vissarion `n00U`) + 3 Steel / 3 Leather / 3 Treated Wood + Sharpening Stone 1 / Thread 2 / Sharpening Stone 1. Every L35+ recipe takes one of them |
 | 34-39 | creep set pieces: I03N Frostbound Aegis, I03R Askara's Hushwand, I03U Packleader's Arrows (L40), I510 Bulwark Tower Shield, I513 Mourning Cowl, I516 Ghoulhide Jerkin (L50) | recipe I560-I565 (creep drop only, 1800 / 2200 gold) + Frost Shard 10 or Grave Dust 14 / 12 / 12 + refined resources (Hardened Steel 3 + Improved Wood 1 / Improved Wood 2 + Cloth 3 / Improved Wood 2 + Quality Leather 2 / Hardened Steel 4 + Improved Wood 1 / Cloth 4 + Improved Wood 2 / Ghoul Claw 2 + Quality Leather 4) + I020 1 |
+| 40-42 | Bandit set pieces: I590 Roadwarden Helm, I591 Exile's Prayer Beads, I592 Highwayman's Softsteps (L30) | recipe I593 / I594 / I595 (1300 gold, Cospar drop 15 % each) + Cospar's Seal I596 1 (Cospar 50 %) + Steel 4 / Cloth 3 / Leather 4. No refined resource and no Black Powder (a quest item that is not saved) |
 
 ## Teleport (`teleport.lua`)
 
@@ -509,9 +522,9 @@ equipment (tooltip has a `[Stats]` or `Unique` line, Magia test items excluded).
 | Quality | Color | Rule | Items |
 |---|---|---|---|
 | legendary | `ff8000` orange | tooltip has `Unique` (boss uniques) | 6 |
-| rare | `0070dd` blue | piece of an `ItemSets` set | 30 |
+| rare | `0070dd` blue | piece of an `ItemSets` set | 39 |
 | common | no color (white) | sold by any shop (`usei` of a custom unit), or dropped by creeps at level 5 or less | 29 |
-| uncommon | `00f000` green | everything else: creep drops above level 5, crafted non-set items, boss drops, quest rewards | 34 |
+| uncommon | `00f000` green | everything else: creep drops above level 5, crafted non-set items, boss drops, quest rewards | 28 |
 
 `python3 -I tools/item_style.py quality` prints the ops that recolor names to the rule (2026-12-02:
 `tools/objops/feat-items-shops-quality_w3t.json`), `lint` lists violations; `tests/item_rules_test.py` fails on any. An

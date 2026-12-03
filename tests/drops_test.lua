@@ -55,13 +55,18 @@ check(codes(row("n006").entries) == "I02R,I025,I02W,I022,I02N,I024,I027,I01E", "
 check(codes(row("n003").entries) == "I02T,I01T,I01A,I02Q,I02O,I01Q,I021,I026", "n003 Wild Owl drops")
 check(row("n006").zone == "Magic Grove" and row("n001").zone == "Wolf Forest", "zones")
 
-local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 11, askara = 9, cronk = 10, balar = 9, grif = 17, cospar = 1}
+local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 11, askara = 9, cronk = 10, balar = 9, grif = 17, cospar = 5}
 check(#Drops.bosses == 10, "10 boss rows")
 for id, n in pairs(bossCounts) do
 	local r = bossRow(id)
 	check(r ~= nil and #r.entries == n and r.pick == "each", id .. " boss row has " .. n .. " independent entries")
 end
 check(codes(bossRow("taro").entries):find("I019", 1, true), "Taro drops the gate key")
+local cospar = bossRow("cospar").entries
+check(codes(cospar) == "I593,I594,I595,I596,I581", "Cospar drops the three set recipes, his seal and the chain trophy")
+for i, chance in ipairs({15, 15, 15, 50}) do
+	check(cospar[i].chance == chance and cospar[i].when == nil, "Cospar entry " .. i .. " rolls at " .. chance .. " %")
+end
 local tome = bossRow("grif").entries[17]
 check(tome.code == "I2U1" and tome.chance == 25, "Grif drops an Ultimate Tome at 25 %")
 check(codes(bossRow("vulfern").entries):find("I001", 1, true), "Vulfern drops the Berserk book")

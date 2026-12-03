@@ -21,6 +21,20 @@ REWARDS = {
     "I58C": ("Highwayman's Gloves", "PowerUp", None),
     "I58D": ("Roadwarden Hauberk", "Permanent", 1),
 }
+CRAFTED = {
+    "I590": ("Roadwarden Helm", "Permanent", 0, "Roadwarden"),
+    "I591": ("Exile's Prayer Beads", "PowerUp", 2, "Exile's"),
+    "I592": ("Highwayman's Softsteps", "Permanent", 2, "Highwayman's"),
+}
+SET_OF = {"I588": "Roadwarden", "I58D": "Roadwarden", "I58A": "Exile's", "I58B": "Exile's", "I589": "Highwayman's", "I58C": "Highwayman's"}
+RECIPES = {"I593": ("I590", "Head", "Steel", 4), "I594": ("I591", "Neck", "Cloth", 3), "I595": ("I592", "Shoes", "Leather", 4)}
+# Item move speed bonuses take the highest, so A598 counts only what it adds over the Softsteps' A078.
+TIERS = {
+    "Roadwarden": ("B590", {2: (["A590", "A591"], {}), 3: (["A592", "A593"], {})}),
+    "Exile's": ("B593", {2: (["A594"], {"healPower": 0.04}), 3: ([], {"spellPower": 0.03, "healPower": 0.03})}),
+    "Highwayman's": ("B596", {2: (["A595", "A596"], {}), 3: (["A597", "A598"], {})}),
+}
+MOVE_SPEED_OVERLAP = {"A598": 5}
 ROLLS = {"bc_cospar": [("I588", 10), ("I589", 10), ("I58A", 10)], "bc_draenei": [("I58B", 15)],
          "bc_wanted": [("I58C", 15)], "bc_goods": [("I58D", 15)]}
 
@@ -82,7 +96,7 @@ class BanditRewardItems(unittest.TestCase):
             item = fields(self.items, code)
             with self.subTest(item=code):
                 self.assertEqual(item[("ihtp", 0)], 30)
-                self.assertEqual(item[("unam", 0)], f"|cff00f000{name}|r (30th level)")
+                self.assertEqual(item[("unam", 0)], f"|cff0070dd{name}|r (30th level)")
                 self.assertEqual(item[("utip", 0)], item[("unam", 0)])
                 self.assertEqual(item[("icla", 0)], cls_)
                 if slot is not None:
@@ -96,10 +110,81 @@ class BanditRewardItems(unittest.TestCase):
                     self.assertIn(f"+{shown}|r", item[("ides", 0)], f"{code} tooltip lacks +{shown}")
                 self.assertEqual(item[("utub", 0)], item[("ides", 0)])
 
+    def test_set_pieces(self):
+        pieces = dict(SET_OF)
+        for code, (_name, _cls, _slot, set_name) in CRAFTED.items():
+            pieces[code] = set_name
+        for code, set_name in pieces.items():
+            item = fields(self.items, code)
+            with self.subTest(item=code):
+                self.assertTrue(item[("unam", 0)].startswith("|cff0070dd"), f"{code} is not rare")
+                self.assertTrue(item[("ides", 0)].endswith(f"|n|cff999999Set: {set_name}|r"), f"{code} lacks its set line")
+                self.assertEqual(item[("utub", 0)], item[("ides", 0)])
+                self.assertEqual(item[("igol", 0)], 2200)
+
+    def test_crafted_pieces_budget_slot_and_tooltip(self):
+        for code, (name, cls_, slot, _set) in CRAFTED.items():
+            item = fields(self.items, code)
+            with self.subTest(item=code):
+                self.assertEqual(item[("ihtp", 0)], 30)
+                self.assertEqual(item[("unam", 0)], f"|cff0070dd{name}|r (30th level)")
+                self.assertEqual(item[("utip", 0)], item[("unam", 0)])
+                self.assertEqual(item[("icla", 0)], cls_)
+                self.assertEqual(item[("ilev", 0)], slot)
+                self.assertEqual(item[("ilvo", 0)], slot)
+                total, armor, numbers = self.value_points(code, item)
+                self.assertGreaterEqual(total, 130 * 0.9 - 1e-6, f"{code} {total} VP")
+                self.assertLessEqual(total, 130 * 1.1 + 1e-6, f"{code} {total} VP")
+                self.assertLessEqual(armor, 30 // 5 + 2, f"{code} armor cap")
+                for n in numbers:
+                    shown = n if isinstance(n, str) else objedit.format_real(n) if isinstance(n, float) else str(n)
+                    self.assertIn(f"+{shown}|r", item[("ides", 0)], f"{code} tooltip lacks +{shown}")
+
+    def test_recipes_and_seal(self):
+        for code, (result, slot, material, count) in RECIPES.items():
+            item = fields(self.items, code)
+            name = CRAFTED[result][0]
+            with self.subTest(item=code):
+                self.assertEqual(objedit.show_id(objedit.find_object(self.items, code).oid), "iwbr")
+                self.assertEqual(item[("unam", 0)], f"|cff66ccff[Recipe] {name}|r (30th level)")
+                self.assertEqual(item[("igol", 0)], 1300)
+                self.assertEqual(item[("ihtp", 0)], 1)
+                text = item[("ides", 0)]
+                self.assertTrue(text.startswith(f"|cff77bbff{slot}|r|n|cff999999Bounded|r"), text)
+                self.assertIn("|cff4fad00Cospar's Seal|r - 1 pc.", text)
+                self.assertIn(f"{material} - {count} pcs.", text)
+        seal = fields(self.items, "I596")
+        self.assertEqual(objedit.show_id(objedit.find_object(self.items, "I596").oid), "rat3")
+        self.assertEqual(seal[("unam", 0)], "|cFF4FAD00Cospar's Seal|r")
+        self.assertEqual((seal[("iuse", 0)], seal[("iper", 0)], seal[("igol", 0)]), (1, 1, 0))
+
+    def test_set_tiers_budget_and_buff_text(self):
+        _, buffs = objedit.load(str(MAP / "war3map.w3h"))
+        for set_name, (first_buff, tiers) in TIERS.items():
+            text = fields(buffs, first_buff)[("fube", 0)]
+            for pieces, (abilities, power) in tiers.items():
+                with self.subTest(set=set_name, pieces=pieces):
+                    total = 1000 * sum(power.values())
+                    for ability in abilities:
+                        for (fid, _lvl), v in fields(self.abilities, ability).items():
+                            if fid in VP and v:
+                                v -= MOVE_SPEED_OVERLAP.get(ability, 0) if fid == "Imvb" else 0
+                                total += VP[fid] * v
+                                self.assertIn(f"+{objedit.format_real(v) if isinstance(v, float) else v}|r", text, f"{ability} not in the set text")
+                            elif fid == "Isx1":
+                                total += 1000 * v
+                                self.assertIn(f"+{round(v * 100)}%|r Attack Speed", text)
+                    for stat, v in power.items():
+                        self.assertIn(f"+{round(v * 100)}%|r {'Spell' if stat == 'spellPower' else 'Heal'} Power", text)
+                    self.assertGreaterEqual(total, 65 * 0.9 - 1e-6, f"{set_name} {pieces} pieces {total} VP")
+                    self.assertLessEqual(total, 65 * 1.1 + 1e-6, f"{set_name} {pieces} pieces {total} VP")
+
     def test_save_numbers(self):
         items = saved_items()
         for offset, code in enumerate(REWARDS):
             self.assertEqual(items.index(code) + 1, 190 + offset, code)
+        for offset, code in enumerate(("I590", "I591", "I592", "I593", "I594", "I595", "I596")):
+            self.assertEqual(items.index(code) + 1, 196 + offset, code)
 
     def test_quest_rolls(self):
         rows = quest_rows()

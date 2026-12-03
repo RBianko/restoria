@@ -480,7 +480,7 @@ do
 	local attackBonusAbilities = {
 		"AItg", "AIth", "AIti", "AItj", "AItk", "AItl", "AItn", "AItc", "AItf", "AIt6", "AIt9", "AItx",
 		"A01V", "A02K", "A02V", "A02W", "A03J", "A03K", "A05K", "A05V", "A06C", "A06K", "A06R", "A079",
-		"A5I9", "A5IA", "A5IN",
+		"A5I9", "A5IA", "A5IN", "A595",
 	}
 	local isAttackBonus = nil
 
@@ -24979,6 +24979,7 @@ do
 		"I560", "I561", "I562", "I563", "I564", "I565",
 		"I566", "I567", "I568", "I569", "I56A", "I56B",
 		"I588", "I589", "I58A", "I58B", "I58C", "I58D",
+		"I590", "I591", "I592", "I593", "I594", "I595", "I596",
 	}
 	SaveLoad.ITEM_TYPES = ITEM_TYPES
 
@@ -25375,6 +25376,9 @@ do
 		{boss = "noaru", items = {
 			{"I027", 25}, {"I02M", 25}, {"I01E", 25}, {"I01Q", 25}, {"I024", 25}, {"I02O", 25}, {"I026", 25}, {"I028", 25}, {"I007", 25}, {"I013", 20},
 		}},
+		{boss = "cospar", items = {
+			{"I593", 15}, {"I594", 15}, {"I595", 15}, {"I596", 50},
+		}},
 		{boss = "askara", items = {
 			{"I03J", 100}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I03Q", 25}, {"I03W", 12}, {"I029", 100}, {"I029", 50},
 		}},
@@ -25696,6 +25700,13 @@ do
 			tiers = {[3] = {"A5IL", "A5IM"}}, stats = {[2] = {spellPower = 0.05, healPower = 0.05}}},
 		{name = "Ghoulhide", tooltip = "A5IT", buffs = {"B5I6", "B5I7", "B5I8"}, items = {"I516", "I517", "I518"},
 			tiers = {[2] = {"A5IN", "A5IO"}, [3] = {"A5IP", "A5IQ"}}},
+		{name = "Roadwarden", tooltip = "A599", buffs = {"B590", "B591", "B592"}, items = {"I588", "I58D", "I590"},
+			tiers = {[2] = {"A590", "A591"}, [3] = {"A592", "A593"}}},
+		{name = "Exile's", tooltip = "A59A", buffs = {"B593", "B594", "B595"}, items = {"I58A", "I58B", "I591"},
+			tiers = {[2] = {"A594"}}, stats = {[2] = {healPower = 0.04}, [3] = {spellPower = 0.03, healPower = 0.03}}},
+		-- A598 is +8: item move speed bonuses take the highest, so it adds 3 over the Softsteps' 5.
+		{name = "Highwayman's", tooltip = "A59B", buffs = {"B596", "B597", "B598"}, items = {"I589", "I58C", "I592"},
+			tiers = {[2] = {"A595", "A596"}, [3] = {"A597", "A598"}}},
 	}
 
 	ItemSets.ROWS = SETS
@@ -26094,6 +26105,7 @@ Stats.define("I514", {healPower = 0.09})
 Stats.define("I515", {spellPower = 0.08, healPower = 0.05})
 Stats.define("I520", {healPower = 0.10})
 Stats.define("I58A", {spellPower = 0.03, healPower = 0.03})
+Stats.define("I591", {spellPower = 0.05})
 -- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
 CreepRespawnSlot = {}
 CreepRespawn = {}
@@ -26379,6 +26391,9 @@ do
 		{result = "I510", needs = {{"I563", 1}, {"I540", 14}, {"I01Y", 4}, {"I01W", 1}, {"I020", 1}}},
 		{result = "I513", needs = {{"I564", 1}, {"I540", 12}, {"I01I", 4}, {"I01W", 2}, {"I020", 1}}},
 		{result = "I516", needs = {{"I565", 1}, {"I540", 12}, {"I541", 2}, {"I01X", 4}, {"I020", 1}}},
+		{result = "I590", needs = {{"I593", 1}, {"I596", 1}, {"I01K", 4}}},
+		{result = "I591", needs = {{"I594", 1}, {"I596", 1}, {"I01I", 3}}},
+		{result = "I592", needs = {{"I595", 1}, {"I596", 1}, {"I01J", 4}}},
 	}
 
 	local function isRawcode(code)
