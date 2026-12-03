@@ -210,4 +210,22 @@ do
 		end)
 	end)
 
+	AT_Test("boss_cast_bar_screenshot_cronk", function()
+		if not present("cronk") then
+			return
+		end
+		fight("cronk", {breathFirst = 0.50, breathWarn = 4.00}, function(def)
+			local boss = def.unit
+			BT_GuardAll[BT_Hero()] = true
+			SetCameraPosition(GetUnitX(boss), GetUnitY(boss))
+			local since = #BT_Events
+			BT_DamageTo("cronk", 0.90)
+			AT_Check(BT_WaitEvent(since, "cronk", "breath", 2) ~= nil, "no Frost Breath")
+			expectBar(def, "Frost Breath", 4.00, "the Frost Breath warning")
+			AT_Wait(0.50)
+			AT_Log("INFO SCREENSHOT boss_cast_bar_cronk")
+			AT_Wait(3.00)
+			AT_Check(CastBar.overheadOf(boss) ~= nil, "bar gone before the end of the 4 s warning")
+		end)
+	end)
 end

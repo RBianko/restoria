@@ -1620,7 +1620,7 @@ do
 	end
 
 	function CastBar.overheadPos(x, z, labelWidth)
-		return x - HALF_CELLS, z - 85.00, x - labelWidth / 2, z - 120.00
+		return x - HALF_CELLS, z - 100.00, x - labelWidth / 2, z - 138.00
 	end
 
 	function CastBar.overheadText(label, left)
