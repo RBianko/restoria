@@ -786,10 +786,12 @@ B01B and B01C stay in any case (A04E on H00M and the unused A049 use them); A04L
 ### Hero attack data (applied 2026-12-03; table `design/hero_attack_data.md`)
 Each profession hero (base heroes too) carries the attack presentation of the stock unit that owns its model: damage and
 backswing point, projectile art / speed / arc and launch point, weapon sound, impact Z, walk / run animation
-speed; projectile homing stays on (the stock archers have it off; homing is gameplay). Stock values are read from the game with `tools/stock_units.py`. Cooldown, range, damage and cast point are not
-part of it (cast point stock values are listed in the table, not applied). A ranged hero on a melee model (Warlock,
-Cursed) keeps its projectile; Soul Warden (custom model), Elfie and Bard (model units without an attack) keep the base
-hero's timing. A new profession hero: copy the same fields from its model's stock unit and add it to
+speed, and cast point / cast backswing (`ucpt` / `ucbs`, an empty stock cast point is 0; Elfie and Bard take these
+from their no-attack model units too); projectile homing stays on (the stock archers have it off; homing is gameplay).
+Stock values are read from the game with `tools/stock_units.py`. Cooldown, range and damage are not part of it. The cast
+point adds to every skill's felt time: a `Cast` skill's bar starts after it (Druid 0.7 s, Shaman / Cursed / Damned 0.6 s;
+Defender, Fallen, Herald, Bard and Elfie 0). A ranged hero on a melee model (Warlock, Cursed) keeps its projectile; Soul
+Warden (custom model) keeps the `Hpal` timing, Elfie and Bard keep the base hero's attack timing. A new profession hero: copy the same fields from its model's stock unit and add it to
 `tests/hero_attack_data_test.py` and `autotest/tests/hero_attack_data.lua` (`hero_attack_data_matches_stock`,
 `hero_attack_data_in_game`).
 

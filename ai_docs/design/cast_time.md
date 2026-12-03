@@ -363,7 +363,8 @@ What changed against 3.3-3.5:
   per-level times, `TIME_SCALE` and haste need no object edits; the data test pins `Ncl5` 0 instead of `Ncl1`.
 - One shared 0.05 s tick checks the deadline (no one-shot deadline timer); an end-cast within one tick of the
   deadline counts as done.
-- The bar starts at `SPELL_EFFECT`, after the hero's cast point; the hero's cast point adds to the felt cast time.
+- The bar starts at `SPELL_EFFECT`, after the hero's cast point; the hero's cast point adds to the felt cast time (each
+  hero's is its model's stock unit's since 2026-12-03, 0 to 0.7 s, `design/hero_attack_data.md`).
 - The overhead text tag is hidden for the caster's owner (they have the screen bar; `CastBar.TAG_FOR_OWNER`), uses
   `l` cells (`|` is the colour-code escape), and has no label line. `CastBar.overhead` for boss windups is not built.
 - `Spells.onCast` fires for every `SPELL_EFFECT` (registered or not, items too) of instant spells, and at the finish of

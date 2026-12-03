@@ -1,7 +1,7 @@
 do
 	local P = Player(0)
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
-	-- Hero, the stock unit that owns its model, what was copied: "melee" points + sound, "ranged" points + projectile, "points" only.
+	-- Hero, the stock unit that owns its model, what was copied: "melee" points + sound, "ranged" points + projectile, "points" only, "cast" cast point only (model unit has no attack).
 	local PAIRS = {
 		{"H001", "hpea", "melee"}, {"H004", "opeo", "melee"}, {"H002", "nhew", "melee"},
 		{"H00B", "ogru", "melee"}, {"H00A", "hmil", "melee"}, {"H00N", "orai", "melee"},
@@ -13,6 +13,7 @@ do
 		{"H00S", "Ofar", "ranged"}, {"H00T", "Efur", "ranged"}, {"H00W", "earc", "ranged"},
 		{"H02L", "ndqp", "ranged"},
 		{"H00J", "uaco", "points"}, {"H00L", "ndqn", "points"},
+		{"H00K", "nhef", "cast"}, {"H00C", "enec", "cast"},
 	}
 
 	local attackedAt = {}
@@ -90,8 +91,11 @@ do
 			end
 			-- The engine trims a backswing that would reach the cooldown (The Captain: 0.5 + 0.5 on a 1.0 cooldown reads 0.49).
 			local clipped = s.point + s.backswing >= s.cooldown - 0.011 and h.backswing > s.backswing
-			expect(near(h.point, s.point) and (near(h.backswing, s.backswing) or clipped), "attack points")
+			if kind ~= "cast" then
+				expect(near(h.point, s.point) and (near(h.backswing, s.backswing) or clipped), "attack points")
+			end
 			expect(near(h.walk, s.walk) and near(h.run, s.run), "walk/run animation speed")
+			expect(near(h.castPoint, s.castPoint) and near(h.castBackswing, s.castBackswing), "cast point/backswing")
 			if kind == "ranged" then
 				expect(string.lower(h.art) == string.lower(s.art), "projectile art")
 				-- Homing is not copied: the stock archers' non-homing arrows miss a target that walks away.
