@@ -23128,6 +23128,7 @@ do
 		BlzSetUnitFacingEx(boss, angle)
 		local hold = fight:pause(boss)
 		fight:say("shockwave")
+		fight:castBar("Shockwave", tuning.waveWarn)
 		fight:emit("shockwave", {target = target, x1 = ax, y1 = ay, x2 = bx, y2 = by})
 		wait(tuning.waveWarn)
 		hold:remove()
@@ -23462,6 +23463,7 @@ do
 		IssueImmediateOrder(boss, "holdposition")
 		SetUnitAnimation(boss, "spell")
 		BossFx.circle(fight, x, y, tuning.wailRadius, tuning.wailCast, "red")
+		fight:castBar("Wail of Suffering", tuning.wailCast)
 		fight:emit("wail")
 		fight:after(tuning.wailCast, function()
 			DestroyEffect(AddSpecialEffect(WAIL_ART, x, y))
@@ -23483,6 +23485,7 @@ do
 			local boss = fight.def.unit
 			tint(boss, true)
 			local warn = fight:effect(AddSpecialEffectTarget(WARN_ART, boss, "chest"))
+			fight:castBar("Mirror of Pain", fight.def.tuning.mirrorWarn)
 			fight:emit("mirror_warn")
 			wait(fight.def.tuning.mirrorWarn)
 			fight.mirror = {taken = {}}
@@ -23846,6 +23849,7 @@ do
 		local mark = fight:effect(AddSpecialEffectTarget(PREY_MARK, prey, "overhead"))
 		local px, py = GetUnitX(prey), GetUnitY(prey)
 		fight:say("hunt")
+		fight:castBar("The Hunt", tuning.huntTrack + tuning.huntLock)
 		fight:emit("hunt", {prey = prey})
 		local tracked = 0.00
 		while tracked < tuning.huntTrack - 0.001 do
@@ -23888,6 +23892,7 @@ do
 		IssueImmediateOrder(boss, "holdposition")
 		SetUnitAnimation(boss, "spell")
 		fight:say("breath")
+		fight:castBar("Frost Breath", tuning.breathWarn)
 		fight:emit("breath", {x = x, y = y, facing = facing})
 		fight:after(tuning.breathWarn, function()
 			local target = liveTarget(fight)
@@ -24056,6 +24061,7 @@ do
 		fight.shell = nil
 		fight:cancel(s.timer)
 		fight:cancel(s.ring)
+		s.bar:remove()
 		s.tag:remove()
 		s.pool:remove()
 		fight:destroy(s.art)
@@ -24140,6 +24146,7 @@ do
 			grown = grown + 1
 			BossFx.circle(fight, x, y, RING_START + RING_GROW * grown, 1.00, "white")
 		end)
+		s.bar = fight:castBar("Glacial Shatter", tuning.shellCast)
 		s.timer = fight:after(tuning.shellCast, function()
 			glacialShatter(fight, s)
 		end)
@@ -24169,6 +24176,7 @@ do
 		if #picked == 0 then
 			return
 		end
+		fight:castBar("Avalanche", tuning.avalancheWarn)
 		local spots = {}
 		for i = 1, #picked do
 			local x, y = GetUnitX(picked[i]), GetUnitY(picked[i])
@@ -24639,6 +24647,7 @@ do
 			heroes[i] = marked[i].hero
 		end
 		SetUnitAnimation(boss, "spell")
+		fight:castBar("Rootbind", tuning.bindWarn)
 		fight:emit("bind_warn", {heroes = heroes, target = fight.target, n = n})
 		fight:after(tuning.bindWarn, function()
 			for i = 1, #marked do
@@ -24703,6 +24712,7 @@ do
 		for i = 1, #spots do
 			BossFx.circle(fight, spots[i].x, spots[i].y, tuning.fallRadius, tuning.fallWarn, "red")
 		end
+		fight:castBar("Deadfall", tuning.fallWarn)
 		fight:emit("deadfall", {count = #spots, spots = spots})
 		fight:after(tuning.fallWarn, function()
 			deadfallLands(fight, spots)

@@ -105,6 +105,7 @@ do
 		fight.shell = nil
 		fight:cancel(s.timer)
 		fight:cancel(s.ring)
+		s.bar:remove()
 		s.tag:remove()
 		s.pool:remove()
 		fight:destroy(s.art)
@@ -189,6 +190,7 @@ do
 			grown = grown + 1
 			BossFx.circle(fight, x, y, RING_START + RING_GROW * grown, 1.00, "white")
 		end)
+		s.bar = fight:castBar("Glacial Shatter", tuning.shellCast)
 		s.timer = fight:after(tuning.shellCast, function()
 			glacialShatter(fight, s)
 		end)
@@ -218,6 +220,7 @@ do
 		if #picked == 0 then
 			return
 		end
+		fight:castBar("Avalanche", tuning.avalancheWarn)
 		local spots = {}
 		for i = 1, #picked do
 			local x, y = GetUnitX(picked[i]), GetUnitY(picked[i])

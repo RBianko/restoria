@@ -251,6 +251,7 @@ do
 		IssueImmediateOrder(boss, "holdposition")
 		SetUnitAnimation(boss, "spell")
 		BossFx.circle(fight, x, y, tuning.wailRadius, tuning.wailCast, "red")
+		fight:castBar("Wail of Suffering", tuning.wailCast)
 		fight:emit("wail")
 		fight:after(tuning.wailCast, function()
 			DestroyEffect(AddSpecialEffect(WAIL_ART, x, y))
@@ -272,6 +273,7 @@ do
 			local boss = fight.def.unit
 			tint(boss, true)
 			local warn = fight:effect(AddSpecialEffectTarget(WARN_ART, boss, "chest"))
+			fight:castBar("Mirror of Pain", fight.def.tuning.mirrorWarn)
 			fight:emit("mirror_warn")
 			wait(fight.def.tuning.mirrorWarn)
 			fight.mirror = {taken = {}}

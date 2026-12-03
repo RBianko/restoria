@@ -302,6 +302,7 @@ do
 		BlzSetUnitFacingEx(boss, angle)
 		local hold = fight:pause(boss)
 		fight:say("shockwave")
+		fight:castBar("Shockwave", tuning.waveWarn)
 		fight:emit("shockwave", {target = target, x1 = ax, y1 = ay, x2 = bx, y2 = by})
 		wait(tuning.waveWarn)
 		hold:remove()
