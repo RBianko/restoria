@@ -340,7 +340,9 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   `155 + 1.25 x INT` and a 3-tick burn of `80 + 0.65 x INT` / `90 + 0.7 x INT` (row `second` set); sets Fire. A2S3 Frost
   Nova (`AUfn`, stock damage 0, stock frost slow 3 s): `130 + 1.05 x INT` / `145 + 1.1 x INT` to the target (x 1.5) and
   enemies within 250; sets Frost. Thermal Shock x 1.3: Flamestrike on a target chilled by Frost Nova (mark
-  `sorcerer_chill`, 3 s; a chill that was on when the Flamestrike cast began counts too, `Sorcerer.chilledSince`), Frost Nova on a burning one (`sorcerer_burn`, 3 s). A2S2 Elemental Burst (`AHtc`, stock damage
+  `sorcerer_chill`, 4.5 s `Sorcerer.CHILL_TIME`, longer than the 3 s stock slow so that Flamestrike's cast point,
+  1.5 s cast and 0.8 s delay right after Frost Nova land inside it; only a mark on the target at the landing counts),
+  Frost Nova on a burning one (`sorcerer_burn`, 3 s, the burn's own length). A2S2 Elemental Burst (`AHtc`, stock damage
   and slow 0): enemies within 300 take `200 + 1.65 x INT` / `225 + 1.7 x INT`; Fire adds a 3-tick burn of 30 % of it,
   Frost stuns 1 s (one `DummyCast` of `A2S6`, an `ACtb` copy with 0 damage, per enemy), none x 1.25; the attunement is
   spent. A2S4 Arcane Aura (`AHab`, Hab1 0.75 / 1.0 mana/s absolute, r 900): +3 / 4 % spell power per allied player hero

@@ -203,24 +203,46 @@ do
 		end)
 	end)
 
-	AT_Test("cast_t2_A2S1_thermal_shock_from_cast_start", function()
-		withCaster(specOf("A2S1"), 1, function(hero)
+	-- Frost Nova at long range, then Flamestrike timed by the hero's real cast point to land `after` s past the chill.
+	local function shockAt(after, fn)
+		local spec = specOf("A2S1")
+		withCaster(spec, 1, function(hero)
 			learn(hero, "A2S3", 1)
-			local target = dummy(AGGRO, 400)
+			local target = dummy(AGGRO, 650)
 			T.ready(hero, "A2S3")
 			AT_Check(IssueTargetOrder(hero, "frostnova", target), "Frost Nova rejected")
 			AT_Check(AT_WaitUntil(function() return SkillMarks.get(target, "sorcerer_chill") ~= nil end, 2, 0.02), "no chill")
 			local chilledAt = Clock.now()
-			AT_Wait(1.6)
+			IssueImmediateOrder(hero, "holdposition")
+			local chain =BlzGetUnitRealField(hero, UNIT_RF_CAST_POINT) + Cast.timeFor(Cast.definition("A2S1"), 1) + Sorcerer.FLAME_DELAY
+			AT_Wait(math.max(0, after - chain))
 			local since = #events
-			begin(hero, specOf("A2S1"), target)
-			AT_Check(AT_WaitUntil(function() return #hits(since, hero, target) > 0 end, 4, 0.02), "Flamestrike did not land")
+			begin(hero, spec, target)
+			local chilledAtStart = SkillMarks.get(target, "sorcerer_chill") ~= nil
+			AT_Check(AT_WaitUntil(function() return #hits(since, hero, target) > 0 end, chain + 2, 0.02), "Flamestrike did not land")
 			local landedAt = Clock.now() - chilledAt
 			local impact = SkillScaling.amount(hero, SkillScaling.row("A2S1"), 1)
 			local got = firstHit(since, hero, target)
-			AT_Log("INFO cast_t2 thermal shock: landed " .. string.format("%.2f", landedAt) .. " s after the chill, " .. string.format("%.1f", got) .. ", plain " .. string.format("%.1f", impact))
-			AT_Check(landedAt > Sorcerer.CHILL_TIME, "landed inside the chill: the case is not tested")
-			AT_Check(near(got, impact * Sorcerer.THERMAL_SHOCK), "Thermal Shock from a chill on at the cast start: " .. got)
+			AT_Log("INFO cast_t2 thermal shock: chain " .. string.format("%.2f", chain) .. " s, landed " .. string.format("%.2f", landedAt)
+				.. " s after the chill, " .. string.format("%.1f", got) .. ", plain " .. string.format("%.1f", impact))
+			fn({landedAt = landedAt, got = got, impact = impact, chilledAtStart = chilledAtStart,
+				chilledAtLanding = SkillMarks.get(target, "sorcerer_chill") ~= nil})
+		end)
+	end
+
+	AT_Test("cast_t2_A2S1_thermal_shock_long_range", function()
+		shockAt(Sorcerer.CHILL_TIME - 0.6, function(r)
+			AT_Check(r.landedAt > 3.0, "landed inside the stock 3 s slow: the mark's length is not tested")
+			AT_Check(r.chilledAtLanding and r.landedAt < Sorcerer.CHILL_TIME, "chill mark over at the landing")
+			AT_Check(near(r.got, r.impact * Sorcerer.THERMAL_SHOCK), "no Thermal Shock with the chill on at the landing: " .. r.got)
+		end)
+	end)
+
+	AT_Test("cast_t2_A2S1_thermal_shock_expired", function()
+		shockAt(Sorcerer.CHILL_TIME + 0.4, function(r)
+			AT_Check(r.chilledAtStart, "chill already over at the cast start: the old snapshot case is not tested")
+			AT_Check(not r.chilledAtLanding and r.landedAt > Sorcerer.CHILL_TIME, "chill still on at the landing")
+			AT_Check(near(r.got, r.impact), "Thermal Shock from an expired chill: " .. r.got .. ", plain " .. r.impact)
 		end)
 	end)
 

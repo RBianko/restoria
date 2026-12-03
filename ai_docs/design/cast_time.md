@@ -385,12 +385,17 @@ What changed against 3.3-3.5:
   buff `BHfs` and sound are gone (the burn is a script mark). Thornbind's 2 s root is a `DummyCast` of `A3D1` (`AEer`
   copy, 1 level, Eer1 0, 2 s units and heroes, range 1500, buff `BEer`); the root effect falls back to a one-shot
   model if the dummy cast fails.
-- Thermal Shock: Flamestrike now lands cast point + 1.5 s + 0.8 s after the order, longer than Frost Nova's 3 s chill,
-  so a chill that was on when the cast began counts too (`Sorcerer.chilledSince`, start time from `Cast.on`).
+- Thermal Shock: Flamestrike now lands cast point + 1.5 s + 0.8 s after the order, longer than Frost Nova's 3 s chill.
+  First built with a cast-start snapshot (`Sorcerer.chilledSince`); replaced the same day (owner: "make the duration
+  longer, no workarounds") by a 4.5 s chill mark and the plain rule "the mark is on the target when Flamestrike lands":
+  Frost Nova effect → Flamestrike ordered at once (no global cooldown, its own cooldown) → Sorcerer cast point 0.3 s →
+  cast 1.5 s (+ one 0.05 s tick) → 0.8 s delay = 2.65 s, + 1.5 s slack = 4.15 s, rounded up to 4.5 s. The stock Frost
+  Nova slow (`adur` 3 s) is a separate buff and stays 3 s. The burn mark (3 s, the burn's length) is unchanged: Frost
+  Nova is instant and needs only its 0.3 s cast point after the landing. Flamestrike's tooltip names the 4.5 s.
 - Totem copy of Chain Lightning and Fire attunement happen in the handler, so at the finish. No other listener used
   these spells' effect.
 - Tests: `tests/cast_tier2_test.lua`; in game `autotest/tests/cast_tier2.lua` (per skill `cast_t2_<code>_completes` /
-  `_interrupt_move`, totem copy, Thermal Shock from the cast start, roots, rebased object data, `cast_t2_data` pins the
+  `_interrupt_move`, totem copy, Thermal Shock at long range inside the mark and none after it expires, roots, rebased object data, `cast_t2_data` pins the
   production times and the tooltip line); the existing balance tests wait the cast time.
 
 ---

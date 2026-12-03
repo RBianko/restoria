@@ -3,6 +3,13 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
+- Hero cast point / backswing from the model's stock unit and Thermal Shock chill mark 4.5 s (2026-12-03, branch
+  `fix/cast-followups`, `design/hero_attack_data.md`, `design/cast_time.md` 5.2). Not yet run in game:
+  `hero_attack_data_matches_stock` (now also compares cast point / backswing; whether the engine trims a cast backswing
+  like it trims The Captain's attack backswing is unknown), `cast_t2_A2S1_thermal_shock_long_range`,
+  `cast_t2_A2S1_thermal_shock_expired`. Needs eyes on screen: heroes with cast point 0 (Defender, Fallen, Herald, Bard,
+  Elfie) may skip the spell animation's wind-up; Druid Storm Magic now 0.7 s before the bar; the backswing 0.2 s
+  (Cursed, Damned, Rider) may cut the spell animation short. Vault tooltip of Flamestrike changed (`vault_export.py`).
 - Cast time for the tier-1 and beginner casters (2026-12-03, branch `feat/cast-t1`, `systems/heroes.md` "Profession
   skill formulas"): ten skills rebased onto `ANcl`, stock effects back through dummy copies A3E1-A3E5 and script art.
   Merged into `main` with `feat/cast-t2` (be05471); full in-game suite 594/594, no Lua errors (2026-12-03, macOS).

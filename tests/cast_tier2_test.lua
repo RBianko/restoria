@@ -51,9 +51,12 @@ for _, row in ipairs(SkillScaling.ROWS) do
 	end
 end
 
--- Thermal Shock: a Frost Nova chill that was on when Flamestrike began still counts at the landing.
-check(Sorcerer.chilledSince(13.0, 12.5) and Sorcerer.chilledSince(13.0, 13.0), "chill on at the cast start")
-check(not Sorcerer.chilledSince(12.0, 12.5) and not Sorcerer.chilledSince(nil, 12.5), "chill over before the cast")
+-- Thermal Shock counts only a chill on the target at the landing: Flamestrike's 0.3 s cast point, cast time and landing
+-- delay right after Frost Nova, with 1.5 s to spare, fit inside it.
+check(Sorcerer.chilledSince == nil, "no cast-start snapshot")
+check(near(Sorcerer.CHILL_TIME, 4.50), "chill mark 4.5 s")
+check(Sorcerer.CHILL_TIME >= 0.3 + SkillScaling.row("A2S1").castTime + Sorcerer.FLAME_DELAY + 1.5, "chill shorter than the combo chain")
+check(near(Sorcerer.BURN_TIME, 3.00), "burn mark 3 s, the burn's own length")
 
 check(Sorcerer.METEOR_DELAY == 1.50 and Sorcerer.FLAME_DELAY == 0.80, "Meteor still falls 1.5 s, Flamestrike lands 0.8 s after the cast")
 
