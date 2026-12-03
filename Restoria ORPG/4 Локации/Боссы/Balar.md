@@ -11,6 +11,10 @@ hp: 19200
 mana: 0
 armor: 22.0
 damage: "172–188"
+abilities:
+  - "A3K8"
+  - "ACce"
+  - "ACvp"
 drops:
   - "[[Balar's Frozen Heart]]"
   - "[[Frost Shard]]"
@@ -33,6 +37,7 @@ Balar, Ice Berserk
 | Мана | 0 |
 | Броня | 22.0 |
 | Урон | 172–188 |
+| Способности | A3K8, ACce, ACvp |
 
 Пусто — поле не менялось в карте, значение стоковое (в репо его нет).
 

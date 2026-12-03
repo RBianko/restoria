@@ -1,43 +1,24 @@
 ---
-type: "equipment"
-rawcode: "I02O"
-level: 20
-slot: "Ring"
-set: "[[Sage Set]]"
-stats:
-  - "+8 Intelligence"
-  - "+100 Mana"
-  - "+1 Mana Regeneration"
-vp: 87.0
-recipe:
-  - "[[Ring of Sage's Wisdom Recipe]]"
-  - "[[Sharpening Stone]]"
-  - "[[Steel]]"
-  - "[[Reinforcement Stone]]"
-  - "[[Sage Ring]]"
+type: "recipe"
+rawcode: "I02R"
+level: 15
+slot: "Shoes"
+gold: 425
 status: "in_map"
 ---
 
 %% generated:start %%
-**Ring of Sage's Wisdom (20th level)** `I02O`
+**[Recipe] Sage's Sandals (15th level)** `I02R`
 
 ```
-Ring
-[Stats]
-+8 Intelligence
-+100 Mana
-+1 Mana Regeneration
+Shoes
+Bounded
+Composition:
+Reinforcement Stone  - 1 piece.
+Cloth - 4 pcs.
+Thread - 3 pcs.
+Broken Boots (5th level)
 ```
-
-### Рецепт
-
-| Компонент | Шт. |
-|---|---|
-| [[Ring of Sage's Wisdom Recipe]] | 1 |
-| [[Sharpening Stone]] | 2 |
-| [[Steel]] | 3 |
-| [[Reinforcement Stone]] | 1 |
-| [[Sage Ring]] | 1 |
 
 ### Откуда
 

@@ -1,24 +1,28 @@
 ---
 type: "equipment"
+rawcode: "I589"
 level: 30
 slot: "Weapons"
 set: "[[Highwayman's Set]]"
 stats:
-  - "+20 Attack"
+  - "+20 Damage"
   - "+8 Agility"
-  - "+4% attack speed"
+  - "+4% Attack Speed"
 vp: 132.0
-status: "draft"
+gold: 2200
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Highwayman's Dirk (30th level)** `I589`
 
 ```
 Weapons
 [Stats]
-+20 Attack
++20 Damage
 +8 Agility
-+4% attack speed
++4% Attack Speed
+Set: Highwayman's
 ```
 
 ### Откуда
@@ -76,5 +80,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

@@ -9,7 +9,7 @@ sells:
   - "[[Steel Recipe]]"
   - "[[Hardened Steel Recipe]]"
   - "[[Warlord's Helmet Recipe]]"
-  - "[[Warrior Helmet]]"
+  - "[[Warrior's Helmet]]"
   - "[[Iron Sword]]"
 status: "in_map"
 ---
@@ -29,7 +29,7 @@ status: "in_map"
 | [[Steel Recipe]] |  | 90 |
 | [[Hardened Steel Recipe]] |  | 150 |
 | [[Warlord's Helmet Recipe]] | 15 | 425 |
-| [[Warrior Helmet]] | 5 | 345 |
+| [[Warrior's Helmet]] | 5 | 345 |
 | [[Iron Sword]] | 5 | 525 |
 %% generated:end %%
 

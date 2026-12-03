@@ -12,7 +12,7 @@ damage: "66+"
 range: 250
 abilities:
   - "ACct"
-  - "ACbl"
+  - "A3K0"
   - "SCae"
   - "ACat"
   - "ACen"
@@ -45,7 +45,7 @@ Taro'zulag, The Forest Hunter
 | Мана | 0 |
 | Урон | 66+ |
 | Дальность атаки | 250 |
-| Способности | ACct, ACbl, SCae, ACat, ACen |
+| Способности | ACct, A3K0, SCae, ACat, ACen |
 
 Пусто — поле не менялось в карте, значение стоковое (в репо его нет).
 

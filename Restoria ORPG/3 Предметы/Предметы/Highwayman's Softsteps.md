@@ -1,29 +1,32 @@
 ---
 type: "equipment"
+rawcode: "I592"
 level: 30
 slot: "Shoes"
 set: "[[Highwayman's Set]]"
 stats:
-  - "+5 Move Speed"
+  - "+5 Movement Speed"
   - "+10 Agility"
-  - "+150 HP"
+  - "+150 Health"
 vp: 135.0
+gold: 2200
 recipe:
   - "[[Highwayman's Softsteps Recipe]]"
   - "[[Cospar's Seal]]"
-  - "[[Black Powder]]"
   - "[[Leather]]"
-status: "draft"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Highwayman's Softsteps (30th level)** `I592`
 
 ```
 Shoes
 [Stats]
-+5 Move Speed
++5 Movement Speed
 +10 Agility
-+150 HP
++150 Health
+Set: Highwayman's
 ```
 
 ### Рецепт
@@ -32,7 +35,6 @@ Shoes
 |---|---|
 | [[Highwayman's Softsteps Recipe]] | 1 |
 | [[Cospar's Seal]] | 1 |
-| [[Black Powder]] | 6 |
 | [[Leather]] | 4 |
 
 ### Откуда
@@ -90,5 +92,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

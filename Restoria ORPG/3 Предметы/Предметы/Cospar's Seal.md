@@ -1,12 +1,15 @@
 ---
 type: "material"
-gold: 0
-status: "draft"
+rawcode: "I596"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Cospar's Seal** `I596`
 
-Трофей Cospar, нужен во всех трёх рецептах сетов 30 ур. Цена продажи 0.
+```
+A trophy from Cospar. Used to create items.
+```
 
 ### Откуда
 
@@ -63,5 +66,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

@@ -12,6 +12,9 @@ mana: 0
 armor: 18.0
 damage: "120–136"
 cooldown: 0.8
+abilities:
+  - "Afbb"
+  - "A3K7"
 drops:
   - "[[Cronk's Fang]]"
   - "[[Frost Shard]]"
@@ -35,6 +38,7 @@ Cronk, Hound of the Hounds
 | Броня | 18.0 |
 | Урон | 120–136 |
 | Перезарядка атаки, с | 0.8 |
+| Способности | Afbb, A3K7 |
 
 Пусто — поле не менялось в карте, значение стоковое (в репо его нет).
 

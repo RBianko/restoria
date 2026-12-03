@@ -1,24 +1,30 @@
 ---
 type: "equipment"
+rawcode: "I58A"
 level: 30
 slot: "Left Hand"
 set: "[[Exile's Set]]"
 stats:
-  - "+6% Heal power"
-  - "+10 Intelligence"
-  - "+2 MP/s"
-vp: 130.0
-status: "draft"
+  - "+3% Spell Power"
+  - "+3% Heal Power"
+  - "+8 Intelligence"
+  - "+100 Mana"
+vp: 132.0
+gold: 2200
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Exile's Prayer Orb (30th level)** `I58A`
 
 ```
 Left Hand
 [Stats]
-+6% Heal power
-+10 Intelligence
-+2 MP/s
++3% Spell Power
++3% Heal Power
++8 Intelligence
++100 Mana
+Set: Exile's
 ```
 
 ### Откуда
@@ -76,5 +82,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

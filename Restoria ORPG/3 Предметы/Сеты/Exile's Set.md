@@ -1,25 +1,23 @@
 ---
 type: "set"
-role: "клерик/маг"
 items:
   - "[[Exile's Prayer Orb]]"
   - "[[Exile's Vestments]]"
   - "[[Exile's Prayer Beads]]"
 pieces: 3
 bonuses:
-  - "2 items: +4% Heal power, +60 MP (64 VP)"
-  - "3 items: +3% Spell power, +3% Heal power (60 VP)"
-status: "draft"
+  - "2 items: +4% Heal Power, +60 Mana"
+  - "3 items: +3% Spell Power, +3% Heal Power"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет. Бонус тира — 65 VP (окно 58.5–71.5), уровень 30.
-
-Изгнанники-дренеи, у которых Cospar украл святыню.
+%% generated:start %%
+**Exile's Set**
 
 ### Бонусы
 
-- 2 items: +4% Heal power, +60 MP (64 VP)
-- 3 items: +3% Spell power, +3% Heal power (60 VP)
+- 2 items: +4% Heal Power, +60 Mana
+- 3 items: +3% Spell Power, +3% Heal Power
 
 ```base
 filters:
@@ -36,5 +34,7 @@ views:
       - stats
       - vp
 ```
+%% generated:end %%
 
 ## Заметки
+

@@ -1,24 +1,28 @@
 ---
 type: "equipment"
+rawcode: "I58D"
 level: 30
 slot: "Breast"
 set: "[[Roadwarden Set]]"
 stats:
   - "+4 Armor"
-  - "+200 HP"
-  - "+2 HP/s"
+  - "+200 Health"
+  - "+2 Health Regeneration"
 vp: 130.0
-status: "draft"
+gold: 2200
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Roadwarden Hauberk (30th level)** `I58D`
 
 ```
 Breast
 [Stats]
 +4 Armor
-+200 HP
-+2 HP/s
++200 Health
++2 Health Regeneration
+Set: Roadwarden
 ```
 
 ### Откуда
@@ -76,5 +80,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

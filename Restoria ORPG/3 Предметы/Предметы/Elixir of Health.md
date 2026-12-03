@@ -9,7 +9,7 @@ status: "in_map"
 **Elixir of Health** `I017`
 
 ```
-Regeneration 150 Health.
+Regeneration 125 Health.
 Max. number of charges - 3.
 ```
 

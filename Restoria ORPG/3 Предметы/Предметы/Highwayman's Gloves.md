@@ -1,24 +1,28 @@
 ---
 type: "equipment"
+rawcode: "I58C"
 level: 30
 slot: "Gloves"
 set: "[[Highwayman's Set]]"
 stats:
   - "+10 Agility"
-  - "+6% attack speed"
-  - "+100 HP"
+  - "+6% Attack Speed"
+  - "+100 Health"
 vp: 130.0
-status: "draft"
+gold: 2200
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Highwayman's Gloves (30th level)** `I58C`
 
 ```
 Gloves
 [Stats]
 +10 Agility
-+6% attack speed
-+100 HP
++6% Attack Speed
++100 Health
+Set: Highwayman's
 ```
 
 ### Откуда
@@ -76,5 +80,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

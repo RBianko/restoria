@@ -1,13 +1,22 @@
 ---
 type: "recipe"
+rawcode: "I593"
 level: 30
+slot: "Head"
 gold: 1300
-status: "draft"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**[Recipe] Roadwarden Helm (30th level)** `I593`
 
-Рецепт для [[Roadwarden Helm]]; состав — в заметке предмета.
+```
+Head
+Bounded
+Composition:
+Cospar's Seal - 1 pc.
+Steel - 4 pcs.
+```
 
 ### Откуда
 
@@ -64,5 +73,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

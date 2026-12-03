@@ -14,7 +14,7 @@ recipe:
   - "[[Leather]]"
   - "[[Cloth]]"
   - "[[Reinforcement Stone]]"
-  - "[[Warrior Helmet]]"
+  - "[[Warrior's Helmet]]"
   - "[[Steel]]"
 status: "in_map"
 ---
@@ -38,7 +38,7 @@ Head
 | [[Leather]] | 4 |
 | [[Cloth]] | 2 |
 | [[Reinforcement Stone]] | 2 |
-| [[Warrior Helmet]] | 1 |
+| [[Warrior's Helmet]] | 1 |
 | [[Steel]] | 2 |
 
 ### Откуда

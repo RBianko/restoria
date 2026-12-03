@@ -12,7 +12,7 @@ drops:
   - "[[Robust Leather Boots]]"
   - "[[Robber's Boots Recipe]]"
   - "[[Apprentice Shirt]]"
-  - "[[Unusual Ball]]"
+  - "[[Unusual Orb]]"
   - "[[Robber's Boots]]"
 ---
 
@@ -40,7 +40,7 @@ drops:
 | [[Robust Leather Boots]] | 5 % |  |
 | [[Robber's Boots Recipe]] | 5 % |  |
 | [[Apprentice Shirt]] | 5 % |  |
-| [[Unusual Ball]] | 5 % |  |
+| [[Unusual Orb]] | 5 % |  |
 | [[Robber's Boots]] | 0.1 % |  |
 %% generated:end %%
 

@@ -12,7 +12,7 @@ drops:
   - "[[Torn Cloth]]"
   - "[[Elixir of Mana]]"
   - "[[Apprentice Shirt]]"
-  - "[[Unusual Ball]]"
+  - "[[Unusual Orb]]"
 ---
 
 %% generated:start %%
@@ -39,7 +39,7 @@ drops:
 | [[Torn Cloth]] | 5 % |  |
 | [[Elixir of Mana]] | 10 % |  |
 | [[Apprentice Shirt]] | 5 % |  |
-| [[Unusual Ball]] | 5 % |  |
+| [[Unusual Orb]] | 5 % |  |
 %% generated:end %%
 
 ## Заметки

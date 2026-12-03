@@ -1,29 +1,32 @@
 ---
 type: "equipment"
+rawcode: "I590"
 level: 30
 slot: "Head"
 set: "[[Roadwarden Set]]"
 stats:
   - "+10 Strength"
-  - "+150 HP"
+  - "+150 Health"
   - "+3 Armor"
 vp: 130.0
+gold: 2200
 recipe:
   - "[[Roadwarden Helm Recipe]]"
   - "[[Cospar's Seal]]"
-  - "[[Black Powder]]"
   - "[[Steel]]"
-status: "draft"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Roadwarden Helm (30th level)** `I590`
 
 ```
 Head
 [Stats]
 +10 Strength
-+150 HP
++150 Health
 +3 Armor
+Set: Roadwarden
 ```
 
 ### Рецепт
@@ -32,7 +35,6 @@ Head
 |---|---|
 | [[Roadwarden Helm Recipe]] | 1 |
 | [[Cospar's Seal]] | 1 |
-| [[Black Powder]] | 6 |
 | [[Steel]] | 4 |
 
 ### Откуда
@@ -90,5 +92,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

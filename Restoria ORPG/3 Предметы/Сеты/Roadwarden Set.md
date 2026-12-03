@@ -1,25 +1,23 @@
 ---
 type: "set"
-role: "танк"
 items:
   - "[[Roadwarden Bulwark]]"
   - "[[Roadwarden Hauberk]]"
   - "[[Roadwarden Helm]]"
 pieces: 3
 bonuses:
-  - "2 items: +2 Armor, +100 HP (60 VP)"
-  - "3 items: +8 Strength, +6 HP/s (62 VP)"
-status: "draft"
+  - "2 items: +2 Armor, +100 Health"
+  - "3 items: +8 Strength, +6 Health Regeneration"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет. Бонус тира — 65 VP (окно 58.5–71.5), уровень 30.
-
-Дорожная стража против разбойников.
+%% generated:start %%
+**Roadwarden Set**
 
 ### Бонусы
 
-- 2 items: +2 Armor, +100 HP (60 VP)
-- 3 items: +8 Strength, +6 HP/s (62 VP)
+- 2 items: +2 Armor, +100 Health
+- 3 items: +8 Strength, +6 Health Regeneration
 
 ```base
 filters:
@@ -36,5 +34,7 @@ views:
       - stats
       - vp
 ```
+%% generated:end %%
 
 ## Заметки
+

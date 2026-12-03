@@ -1,24 +1,43 @@
 ---
-type: "recipe"
-rawcode: "I02T"
+type: "equipment"
+rawcode: "I02O"
 level: 20
 slot: "Ring"
-gold: 975
+set: "[[Sage Set]]"
+stats:
+  - "+8 Intelligence"
+  - "+100 Mana"
+  - "+1 Mana Regeneration"
+vp: 87.0
+recipe:
+  - "[[Sage's Ring of Wisdom Recipe]]"
+  - "[[Sharpening Stone]]"
+  - "[[Steel]]"
+  - "[[Reinforcement Stone]]"
+  - "[[Sage Ring]]"
 status: "in_map"
 ---
 
 %% generated:start %%
-**[Recipe] Ring of Sage's Wisdom (20th level)** `I02T`
+**Sage's Ring of Wisdom (20th level)** `I02O`
 
 ```
 Ring
-Bounded
-Composition:
-Reinforcement Stone  - 1 piece.
-Steel - 3 pcs.
-Sharpening Stone - 2 pcs.
-Sage Ring (5th level)
+[Stats]
++8 Intelligence
++100 Mana
++1 Mana Regeneration
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Sage's Ring of Wisdom Recipe]] | 1 |
+| [[Sharpening Stone]] | 2 |
+| [[Steel]] | 3 |
+| [[Reinforcement Stone]] | 1 |
+| [[Sage Ring]] | 1 |
 
 ### Откуда
 

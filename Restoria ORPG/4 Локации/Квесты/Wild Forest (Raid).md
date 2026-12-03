@@ -14,7 +14,7 @@ level_max: 20
 gold: 250
 xp: 500
 rewards:
-  - "[[Warrior Helmet]]"
+  - "[[Warrior's Helmet]]"
   - "[[Poor Man's Hood]]"
   - "[[Robber's Boots]]"
   - "[[Forest Hunter's Axe]]"
@@ -25,7 +25,7 @@ rewards:
 %% generated:start %%
 Квест 6, зона [[Deep Forest]], даёт Nature's Guardian Eydirsgul.
 Цель: Kill Bernaoz ×1.
-Награда: 250 золота, 500 опыта, один предмет из: [[Warrior Helmet]], [[Poor Man's Hood]], [[Robber's Boots]], [[Forest Hunter's Axe]], [[Huntress Arrows]], [[Huntress Arrows]].
+Награда: 250 золота, 500 опыта, один предмет из: [[Warrior's Helmet]], [[Poor Man's Hood]], [[Robber's Boots]], [[Forest Hunter's Axe]], [[Huntress Arrows]], [[Huntress Arrows]].
 Награду получают герои до 20 ур.
 Условие: Q5 выполнен.
 Код: старая система квестов, `src/quests/setup.lua` (N = число игроков).

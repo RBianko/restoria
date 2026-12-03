@@ -1,29 +1,32 @@
 ---
 type: "equipment"
+rawcode: "I591"
 level: 30
 slot: "Neck"
 set: "[[Exile's Set]]"
 stats:
-  - "+5% Spell power"
+  - "+5% Spell Power"
   - "+10 Intelligence"
-  - "+100 MP"
+  - "+100 Mana"
 vp: 130.0
+gold: 2200
 recipe:
   - "[[Exile's Prayer Beads Recipe]]"
   - "[[Cospar's Seal]]"
-  - "[[Black Powder]]"
   - "[[Cloth]]"
-status: "draft"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Exile's Prayer Beads (30th level)** `I591`
 
 ```
 Neck
 [Stats]
-+5% Spell power
++5% Spell Power
 +10 Intelligence
-+100 MP
++100 Mana
+Set: Exile's
 ```
 
 ### Рецепт
@@ -32,7 +35,6 @@ Neck
 |---|---|
 | [[Exile's Prayer Beads Recipe]] | 1 |
 | [[Cospar's Seal]] | 1 |
-| [[Black Powder]] | 6 |
 | [[Cloth]] | 3 |
 
 ### Откуда
@@ -90,5 +92,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

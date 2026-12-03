@@ -35,6 +35,15 @@
 | v0.9 | 2026-12-03: profession heroes attack with the timing, sound and projectile of their model: hits land with the swing, Archer and Sniper shoot arrows, casters use their model's missile |
 | v0.9 | 2026-12-03: zone name on entry is larger (about 1.7x, with a shadow) and stays 5 s |
 | v0.9 | 2026-12-03: boss lines appear right above the boss's health bar, centred |
+| v0.9 | 2026-12-03: new level 30 sets in Bandit Camps: Roadwarden (Bulwark, Hauberk, Helm), Exile's (Prayer Orb, Vestments, Prayer Beads), Highwayman's (Dirk, Gloves, Softsteps) with 2- and 3-piece bonuses; the six bandit quest rewards are now rare set pieces |
+| v0.9 | 2026-12-03: Roadwarden Helm, Exile's Prayer Beads and Highwayman's Softsteps are crafted: Cospar drops each recipe (15 %) and Cospar's Seal (50 %); the recipes also need Steel, Cloth or Leather |
+| v0.9 | 2026-12-03: bosses show a cast bar with the spell name and a countdown during their windups (Shockwave, Wail of Suffering, Mirror of Pain, The Hunt, Frost Breath, Glacial Shatter, Avalanche, Rootbind, Deadfall) |
+| v0.9 | 2026-12-03: boss spells that mana used to limit got longer cooldowns: Roar and Bloodlust 15 s, Cospar's Inner Fire 80 s, Noaru's Chain Lightning 20 s, Roots and Mana Burn 15 s, Askara's Life Drain and Shadow Strike 60 s, Cronk's Mana Burn 30 s, Balar's Howl of Terror 60 s |
+| v0.9 | 2026-12-03: Icy Hills teleporter: new destination Frozen Fields (40th level); the south of Frozen Valley shows the zone name Frozen Fields |
+| v0.9 | 2026-12-03: hero cast point and cast backswing follow the stock unit of the hero's model: faster for Man, Orc, Elf, Berserk, Knight, Bard, Defender, Fallen, Herald, Elfie; slower for Druid, Shaman, Cursed, Damned, Rider, Mage, Overlord, Keeper, Enchantress |
+| v0.9 | 2026-12-03: Sorcerer: Thermal Shock counts enemies hit by Frost Nova in the last 4.5 s (the slow still lasts 3 s) |
+| v0.9 | 2026-12-03: renamed: Sage's Girdles → Sage's Sandals, Unusual Ball → Unusual Orb, Ring of Sage's Wisdom → Sage's Ring of Wisdom, Warrior Helmet → Warrior's Helmet |
+| v0.9 | 2026-12-03: Elixir of Hp (tier 1) restores 125 Health for the hero and the pet (the pet got 150, the tooltip said 150) |
 | v0.9 | added Damage and Heal printing |
 | v0.9 | reworked Beginners skills |
 | v0.9 | reworked 1st profession skills progression — now you get 1st skill at lvl 10, 2nd at lvl 12 and 3rd at lvl 15 |

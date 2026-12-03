@@ -18,7 +18,7 @@ Reinforcement Stone  - 2 pcs.
 Leather - 4 pcs.
 Steel - 2 pcs.
 Cloth - 2 pcs.
-Warrior Helmet (5th level)
+Warrior's Helmet (5th level)
 ```
 
 ### Откуда

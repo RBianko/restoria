@@ -1,44 +1,24 @@
 ---
 type: "equipment"
-rawcode: "I02N"
-level: 15
-slot: "Shoes"
-set: "[[Sage Set]]"
+rawcode: "I000"
+level: 10
+slot: "Left hand"
 stats:
-  - "+3 All Stats"
+  - "+10% Spell Power"
   - "+5 Intelligence"
-  - "+50 Mana"
-vp: 70.0
-gold: 250
-recipe:
-  - "[[Sage's Girdles Recipe]]"
-  - "[[Thread]]"
-  - "[[Cloth]]"
-  - "[[Reinforcement Stone]]"
-  - "[[Broken Boots]]"
+vp: 120.0
 status: "in_map"
 ---
 
 %% generated:start %%
-**Sage's Girdles (15th level)** `I02N`
+**Unusual Orb (10th level)** `I000`
 
 ```
-Shoes
+Left hand
 [Stats]
-+3 All Stats
++10% Spell Power
 +5 Intelligence
-+50 Mana
 ```
-
-### Рецепт
-
-| Компонент | Шт. |
-|---|---|
-| [[Sage's Girdles Recipe]] | 1 |
-| [[Thread]] | 3 |
-| [[Cloth]] | 4 |
-| [[Reinforcement Stone]] | 1 |
-| [[Broken Boots]] | 1 |
 
 ### Откуда
 

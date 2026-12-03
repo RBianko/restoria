@@ -2,8 +2,8 @@
 type: "set"
 items:
   - "[[Cloak of the Sage]]"
-  - "[[Sage's Girdles]]"
-  - "[[Ring of Sage's Wisdom]]"
+  - "[[Sage's Sandals]]"
+  - "[[Sage's Ring of Wisdom]]"
 pieces: 3
 bonuses:
   - "2 items: +5 Intelligence, +2% Spell Power"

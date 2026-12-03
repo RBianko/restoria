@@ -19,7 +19,7 @@ abilities:
   - "A02S"
 drops:
   - "[[Heart of Wolfern]]"
-  - "[[Warrior Helmet]]"
+  - "[[Warrior's Helmet]]"
   - "[[Sage Ring]]"
   - "[[Reinforcement Stone]]"
   - "[[Book of Profession Cursed]]"
@@ -58,7 +58,7 @@ HP указан для одного игрока, в бою он растёт с
 | Предмет | Шанс | Примечание |
 |---|---|---|
 | [[Heart of Wolfern]] | 15 % |  |
-| [[Warrior Helmet]] | 55 % |  |
+| [[Warrior's Helmet]] | 55 % |  |
 | [[Sage Ring]] | 45 % |  |
 | [[Reinforcement Stone]] | 35 % |  |
 | [[Book of Profession Cursed]] | 2 % |  |

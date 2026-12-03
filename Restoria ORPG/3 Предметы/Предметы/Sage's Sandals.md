@@ -1,24 +1,44 @@
 ---
 type: "equipment"
-rawcode: "I000"
-level: 10
-slot: "Left hand"
+rawcode: "I02N"
+level: 15
+slot: "Shoes"
+set: "[[Sage Set]]"
 stats:
-  - "+10% Spell Power"
+  - "+3 All Stats"
   - "+5 Intelligence"
-vp: 120.0
+  - "+50 Mana"
+vp: 70.0
+gold: 250
+recipe:
+  - "[[Sage's Sandals Recipe]]"
+  - "[[Thread]]"
+  - "[[Cloth]]"
+  - "[[Reinforcement Stone]]"
+  - "[[Broken Boots]]"
 status: "in_map"
 ---
 
 %% generated:start %%
-**Unusual Ball (10th level)** `I000`
+**Sage's Sandals (15th level)** `I02N`
 
 ```
-Left hand
+Shoes
 [Stats]
-+10% Spell Power
++3 All Stats
 +5 Intelligence
++50 Mana
 ```
+
+### Рецепт
+
+| Компонент | Шт. |
+|---|---|
+| [[Sage's Sandals Recipe]] | 1 |
+| [[Thread]] | 3 |
+| [[Cloth]] | 4 |
+| [[Reinforcement Stone]] | 1 |
+| [[Broken Boots]] | 1 |
 
 ### Откуда
 

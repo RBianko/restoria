@@ -24,7 +24,7 @@ drops:
   - "[[Warlord's Helmet Recipe]]"
   - "[[Sting of Amatista]]"
   - "[[Sword of the Wise Knight]]"
-  - "[[Sage's Girdles Recipe]]"
+  - "[[Sage's Sandals Recipe]]"
 ---
 
 %% generated:start %%
@@ -63,7 +63,7 @@ HP указан для одного игрока, в бою он растёт с
 | [[Sting of Amatista]] | 20 % |  |
 | [[Sword of the Wise Knight]] | 35 % |  |
 | [[Reinforcement Stone]] | 25 % |  |
-| [[Sage's Girdles Recipe]] | 25 % |  |
+| [[Sage's Sandals Recipe]] | 25 % |  |
 %% generated:end %%
 
 ## Заметки

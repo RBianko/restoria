@@ -286,7 +286,7 @@
   "sells": [
    "[[Torn Cloth]]",
    "[[Cloth]]",
-   "[[Sage's Girdles Recipe]]",
+   "[[Sage's Sandals Recipe]]",
    "[[Cloak of the Sage Recipe]]",
    "[[Windstrider Boots]]",
    "[[Starweave Scepter]]",
@@ -310,7 +310,7 @@
    "[[Steel Recipe]]",
    "[[Hardened Steel Recipe]]",
    "[[Warlord's Helmet Recipe]]",
-   "[[Warrior Helmet]]",
+   "[[Warrior's Helmet]]",
    "[[Iron Sword]]"
   ],
   "status": "in_map",
@@ -576,7 +576,7 @@
    "[[Leather]]",
    "[[Cloth]]",
    "[[Reinforcement Stone]]",
-   "[[Warrior Helmet]]",
+   "[[Warrior's Helmet]]",
    "[[Steel]]"
   ],
   "set": "[[Bandit Set]]",
@@ -873,6 +873,11 @@
   "status": "in_map",
   "type": "quest"
  },
+ "3 Предметы/Предметы/Cospar's Seal.md": {
+  "rawcode": "I596",
+  "status": "in_map",
+  "type": "material"
+ },
  "3 Предметы/Предметы/Cronk Trophy.md": {
   "rawcode": "I583",
   "status": "in_map",
@@ -988,6 +993,65 @@
   "status": "in_map",
   "type": "equipment",
   "vp": "198.0"
+ },
+ "3 Предметы/Предметы/Exile's Prayer Beads Recipe.md": {
+  "gold": "1300.0",
+  "level": "30.0",
+  "rawcode": "I594",
+  "slot": "Neck",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Exile's Prayer Beads.md": {
+  "gold": "2200.0",
+  "level": "30.0",
+  "rawcode": "I591",
+  "recipe": [
+   "[[Exile's Prayer Beads Recipe]]",
+   "[[Cospar's Seal]]",
+   "[[Cloth]]"
+  ],
+  "set": "[[Exile's Set]]",
+  "slot": "Neck",
+  "stats": [
+   "+5% Spell Power",
+   "+10 Intelligence",
+   "+100 Mana"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "130.0"
+ },
+ "3 Предметы/Предметы/Exile's Prayer Orb.md": {
+  "gold": "2200.0",
+  "level": "30.0",
+  "rawcode": "I58A",
+  "set": "[[Exile's Set]]",
+  "slot": "Left Hand",
+  "stats": [
+   "+3% Spell Power",
+   "+3% Heal Power",
+   "+8 Intelligence",
+   "+100 Mana"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "132.0"
+ },
+ "3 Предметы/Предметы/Exile's Vestments.md": {
+  "gold": "2200.0",
+  "level": "30.0",
+  "rawcode": "I58B",
+  "set": "[[Exile's Set]]",
+  "slot": "Breast",
+  "stats": [
+   "+10 Intelligence",
+   "+150 Mana",
+   "+100 Health"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "130.0"
  },
  "3 Предметы/Предметы/Fire Shard.md": {
   "rawcode": "I00O",
@@ -1392,6 +1456,64 @@
   "type": "equipment",
   "unique": "true",
   "vp": "235.0"
+ },
+ "3 Предметы/Предметы/Highwayman's Dirk.md": {
+  "gold": "2200.0",
+  "level": "30.0",
+  "rawcode": "I589",
+  "set": "[[Highwayman's Set]]",
+  "slot": "Weapons",
+  "stats": [
+   "+20 Damage",
+   "+8 Agility",
+   "+4% Attack Speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "132.0"
+ },
+ "3 Предметы/Предметы/Highwayman's Gloves.md": {
+  "gold": "2200.0",
+  "level": "30.0",
+  "rawcode": "I58C",
+  "set": "[[Highwayman's Set]]",
+  "slot": "Gloves",
+  "stats": [
+   "+10 Agility",
+   "+6% Attack Speed",
+   "+100 Health"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "130.0"
+ },
+ "3 Предметы/Предметы/Highwayman's Softsteps Recipe.md": {
+  "gold": "1300.0",
+  "level": "30.0",
+  "rawcode": "I595",
+  "slot": "Shoes",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Highwayman's Softsteps.md": {
+  "gold": "2200.0",
+  "level": "30.0",
+  "rawcode": "I592",
+  "recipe": [
+   "[[Highwayman's Softsteps Recipe]]",
+   "[[Cospar's Seal]]",
+   "[[Leather]]"
+  ],
+  "set": "[[Highwayman's Set]]",
+  "slot": "Shoes",
+  "stats": [
+   "+5 Movement Speed",
+   "+10 Agility",
+   "+150 Health"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "135.0"
  },
  "3 Предметы/Предметы/Hoarfrost Treads Recipe.md": {
   "gold": "1000.0",
@@ -1947,35 +2069,6 @@
   "type": "equipment",
   "vp": "160.0"
  },
- "3 Предметы/Предметы/Ring of Sage's Wisdom Recipe.md": {
-  "gold": "975.0",
-  "level": "20.0",
-  "rawcode": "I02T",
-  "slot": "Ring",
-  "status": "in_map",
-  "type": "recipe"
- },
- "3 Предметы/Предметы/Ring of Sage's Wisdom.md": {
-  "level": "20.0",
-  "rawcode": "I02O",
-  "recipe": [
-   "[[Ring of Sage's Wisdom Recipe]]",
-   "[[Sharpening Stone]]",
-   "[[Steel]]",
-   "[[Reinforcement Stone]]",
-   "[[Sage Ring]]"
-  ],
-  "set": "[[Sage Set]]",
-  "slot": "Ring",
-  "stats": [
-   "+8 Intelligence",
-   "+100 Mana",
-   "+1 Mana Regeneration"
-  ],
-  "status": "in_map",
-  "type": "equipment",
-  "vp": "87.0"
- },
  "3 Предметы/Предметы/Ring of the Withered Grove.md": {
   "effects": [
    "[Barkskin] Falling below 35% HP grants +8 armor and restores 15% of max HP over 6 sec."
@@ -1993,6 +2086,64 @@
   "type": "equipment",
   "unique": "true",
   "vp": "230.0"
+ },
+ "3 Предметы/Предметы/Roadwarden Bulwark.md": {
+  "gold": "2200.0",
+  "level": "30.0",
+  "rawcode": "I588",
+  "set": "[[Roadwarden Set]]",
+  "slot": "Left Hand",
+  "stats": [
+   "+5 Armor",
+   "+150 Health",
+   "+3 Strength"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "132.0"
+ },
+ "3 Предметы/Предметы/Roadwarden Hauberk.md": {
+  "gold": "2200.0",
+  "level": "30.0",
+  "rawcode": "I58D",
+  "set": "[[Roadwarden Set]]",
+  "slot": "Breast",
+  "stats": [
+   "+4 Armor",
+   "+200 Health",
+   "+2 Health Regeneration"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "130.0"
+ },
+ "3 Предметы/Предметы/Roadwarden Helm Recipe.md": {
+  "gold": "1300.0",
+  "level": "30.0",
+  "rawcode": "I593",
+  "slot": "Head",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Roadwarden Helm.md": {
+  "gold": "2200.0",
+  "level": "30.0",
+  "rawcode": "I590",
+  "recipe": [
+   "[[Roadwarden Helm Recipe]]",
+   "[[Cospar's Seal]]",
+   "[[Steel]]"
+  ],
+  "set": "[[Roadwarden Set]]",
+  "slot": "Head",
+  "stats": [
+   "+10 Strength",
+   "+150 Health",
+   "+3 Armor"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "130.0"
  },
  "3 Предметы/Предметы/Robber's Boots Recipe.md": {
   "gold": "350.0",
@@ -2126,7 +2277,36 @@
   "type": "equipment",
   "vp": "30.0"
  },
- "3 Предметы/Предметы/Sage's Girdles Recipe.md": {
+ "3 Предметы/Предметы/Sage's Ring of Wisdom Recipe.md": {
+  "gold": "975.0",
+  "level": "20.0",
+  "rawcode": "I02T",
+  "slot": "Ring",
+  "status": "in_map",
+  "type": "recipe"
+ },
+ "3 Предметы/Предметы/Sage's Ring of Wisdom.md": {
+  "level": "20.0",
+  "rawcode": "I02O",
+  "recipe": [
+   "[[Sage's Ring of Wisdom Recipe]]",
+   "[[Sharpening Stone]]",
+   "[[Steel]]",
+   "[[Reinforcement Stone]]",
+   "[[Sage Ring]]"
+  ],
+  "set": "[[Sage Set]]",
+  "slot": "Ring",
+  "stats": [
+   "+8 Intelligence",
+   "+100 Mana",
+   "+1 Mana Regeneration"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "vp": "87.0"
+ },
+ "3 Предметы/Предметы/Sage's Sandals Recipe.md": {
   "gold": "425.0",
   "level": "15.0",
   "rawcode": "I02R",
@@ -2134,12 +2314,12 @@
   "status": "in_map",
   "type": "recipe"
  },
- "3 Предметы/Предметы/Sage's Girdles.md": {
+ "3 Предметы/Предметы/Sage's Sandals.md": {
   "gold": "250.0",
   "level": "15.0",
   "rawcode": "I02N",
   "recipe": [
-   "[[Sage's Girdles Recipe]]",
+   "[[Sage's Sandals Recipe]]",
    "[[Thread]]",
    "[[Cloth]]",
    "[[Reinforcement Stone]]",
@@ -2425,7 +2605,7 @@
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Unusual Ball.md": {
+ "3 Предметы/Предметы/Unusual Orb.md": {
   "level": "10.0",
   "rawcode": "I000",
   "slot": "Left hand",
@@ -2500,7 +2680,7 @@
    "[[Steel]]",
    "[[Cloth]]",
    "[[Leather]]",
-   "[[Warrior Helmet]]",
+   "[[Warrior's Helmet]]",
    "[[Warlord's Helmet Recipe]]",
    "[[Reinforcement Stone]]"
   ],
@@ -2545,7 +2725,7 @@
   "type": "equipment",
   "vp": "87.0"
  },
- "3 Предметы/Предметы/Warrior Helmet.md": {
+ "3 Предметы/Предметы/Warrior's Helmet.md": {
   "gold": "345.0",
   "level": "5.0",
   "rawcode": "I00K",
@@ -2651,6 +2831,20 @@
   "status": "in_map",
   "type": "set"
  },
+ "3 Предметы/Сеты/Exile's Set.md": {
+  "bonuses": [
+   "2 items: +4% Heal Power, +60 Mana",
+   "3 items: +3% Spell Power, +3% Heal Power"
+  ],
+  "items": [
+   "[[Exile's Prayer Orb]]",
+   "[[Exile's Vestments]]",
+   "[[Exile's Prayer Beads]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
  "3 Предметы/Сеты/Frostbound Set.md": {
   "bonuses": [
    "2 items: +3 Armor, +150 Health",
@@ -2688,6 +2882,20 @@
    "[[Bulwark Tower Shield]]",
    "[[Bulwark Plate]]",
    "[[Bulwark Girdle]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
+ "3 Предметы/Сеты/Highwayman's Set.md": {
+  "bonuses": [
+   "2 items: +10 Damage, +8 Agility",
+   "3 items: +4% Attack Speed, +3 Movement Speed"
+  ],
+  "items": [
+   "[[Highwayman's Dirk]]",
+   "[[Highwayman's Gloves]]",
+   "[[Highwayman's Softsteps]]"
   ],
   "pieces": "3.0",
   "status": "in_map",
@@ -2735,6 +2943,20 @@
   "status": "in_map",
   "type": "set"
  },
+ "3 Предметы/Сеты/Roadwarden Set.md": {
+  "bonuses": [
+   "2 items: +2 Armor, +100 Health",
+   "3 items: +8 Strength, +6 Health Regeneration"
+  ],
+  "items": [
+   "[[Roadwarden Bulwark]]",
+   "[[Roadwarden Hauberk]]",
+   "[[Roadwarden Helm]]"
+  ],
+  "pieces": "3.0",
+  "status": "in_map",
+  "type": "set"
+ },
  "3 Предметы/Сеты/Sage Set.md": {
   "bonuses": [
    "2 items: +5 Intelligence, +2% Spell Power",
@@ -2742,8 +2964,8 @@
   ],
   "items": [
    "[[Cloak of the Sage]]",
-   "[[Sage's Girdles]]",
-   "[[Ring of Sage's Wisdom]]"
+   "[[Sage's Sandals]]",
+   "[[Sage's Ring of Wisdom]]"
   ],
   "pieces": "3.0",
   "status": "in_map",
@@ -2781,7 +3003,7 @@
    "[[Warlord's Helmet Recipe]]",
    "[[Sting of Amatista]]",
    "[[Sword of the Wise Knight]]",
-   "[[Sage's Girdles Recipe]]"
+   "[[Sage's Sandals Recipe]]"
   ],
   "hp": "9200.0",
   "instance": "true",
@@ -2794,6 +3016,10 @@
   "type": "boss"
  },
  "4 Локации/Боссы/Askara.md": {
+  "abilities": [
+   "A3K5",
+   "A3K6"
+  ],
   "armor": "16.0",
   "boss_id": "askara",
   "damage": "132–148",
@@ -2815,6 +3041,11 @@
   "type": "boss"
  },
  "4 Локации/Боссы/Balar.md": {
+  "abilities": [
+   "A3K8",
+   "ACce",
+   "ACvp"
+  ],
   "armor": "22.0",
   "boss_id": "balar",
   "damage": "172–188",
@@ -2870,12 +3101,18 @@
  "4 Локации/Боссы/Cospar.md": {
   "abilities": [
    "ACac",
-   "ACif"
+   "A3K1"
   ],
   "armor": "15.0",
   "boss_id": "cospar",
   "cooldown": "1.4",
   "damage": "127–131",
+  "drops": [
+   "[[Roadwarden Helm Recipe]]",
+   "[[Exile's Prayer Beads Recipe]]",
+   "[[Highwayman's Softsteps Recipe]]",
+   "[[Cospar's Seal]]"
+  ],
   "hp": "15200.0",
   "instance": "false",
   "level": "35.0",
@@ -2887,6 +3124,10 @@
   "type": "boss"
  },
  "4 Локации/Боссы/Cronk.md": {
+  "abilities": [
+   "Afbb",
+   "A3K7"
+  ],
   "armor": "18.0",
   "boss_id": "cronk",
   "cooldown": "0.8",
@@ -2939,10 +3180,10 @@
  "4 Локации/Боссы/Noaru.md": {
   "abilities": [
    "AInv",
-   "ACcl",
-   "Aenr",
+   "A3K2",
+   "A3K3",
    "ACbh",
-   "Ambd"
+   "A3K4"
   ],
   "armor": "15.0",
   "boss_id": "noaru",
@@ -2954,7 +3195,7 @@
    "[[Warlord's Helmet]]",
    "[[Huntress's Battle Bow]]",
    "[[Huntress's Quiver]]",
-   "[[Ring of Sage's Wisdom]]",
+   "[[Sage's Ring of Wisdom]]",
    "[[Bandit's Gloves]]",
    "[[Bandit's Axe]]",
    "[[Cloak of Noaru]]",
@@ -2973,7 +3214,7 @@
  "4 Локации/Боссы/Taro'zulag.md": {
   "abilities": [
    "ACct",
-   "ACbl",
+   "A3K0",
    "SCae",
    "ACat",
    "ACen"
@@ -3017,7 +3258,7 @@
   "damage": "27–31",
   "drops": [
    "[[Heart of Wolfern]]",
-   "[[Warrior Helmet]]",
+   "[[Warrior's Helmet]]",
    "[[Sage Ring]]",
    "[[Reinforcement Stone]]",
    "[[Book of Profession Cursed]]",
@@ -3050,7 +3291,7 @@
    "[[Cloak of the Sage]]",
    "[[Bandit's Axe]]",
    "[[Bandit's Helmet]]",
-   "[[Ring of Sage's Wisdom]]",
+   "[[Sage's Ring of Wisdom]]",
    "[[Warlord's Shield]]"
   ],
   "status": "implemented",
@@ -3184,8 +3425,8 @@
   "repeatable": "true",
   "rewards": [
    "[[Huntress's Enhanced Arrows Recipe]]",
-   "[[Sage's Girdles Recipe]]",
-   "[[Ring of Sage's Wisdom Recipe]]",
+   "[[Sage's Sandals Recipe]]",
+   "[[Sage's Ring of Wisdom Recipe]]",
    "[[Cloak of the Sage Recipe]]",
    "[[Huntress's Battle Bow Recipe]]",
    "[[Huntress's Quiver Recipe]]"
@@ -3415,7 +3656,7 @@
   "number": "4.0",
   "repeatable": "false",
   "rewards": [
-   "[[Warrior Helmet]]",
+   "[[Warrior's Helmet]]",
    "[[Wooden Bow]]"
   ],
   "status": "implemented",
@@ -3453,7 +3694,7 @@
   "number": "6.0",
   "repeatable": "false",
   "rewards": [
-   "[[Warrior Helmet]]",
+   "[[Warrior's Helmet]]",
    "[[Poor Man's Hood]]",
    "[[Robber's Boots]]",
    "[[Forest Hunter's Axe]]",
@@ -3548,7 +3789,7 @@
    "[[Torn Cloth]]",
    "[[Elixir of Mana]]",
    "[[Apprentice Shirt]]",
-   "[[Unusual Ball]]"
+   "[[Unusual Orb]]"
   ],
   "hp": "275.0",
   "level": "8.0",
@@ -3887,11 +4128,11 @@
   "count": "8.0",
   "damage": "54+",
   "drops": [
-   "[[Sage's Girdles Recipe]]",
+   "[[Sage's Sandals Recipe]]",
    "[[Huntress's Quiver Recipe]]",
    "[[Bandit's Helmet Recipe]]",
    "[[Warlord's Helmet Recipe]]",
-   "[[Sage's Girdles]]",
+   "[[Sage's Sandals]]",
    "[[Huntress's Quiver]]",
    "[[Bandit's Helmet]]",
    "[[Warlord's Helmet]]"
@@ -3912,7 +4153,7 @@
    "[[Robust Leather Boots]]",
    "[[Robber's Boots Recipe]]",
    "[[Apprentice Shirt]]",
-   "[[Unusual Ball]]",
+   "[[Unusual Orb]]",
    "[[Robber's Boots]]"
   ],
   "hp": "360.0",
@@ -3968,11 +4209,11 @@
   "count": "15.0",
   "damage": "58+",
   "drops": [
-   "[[Ring of Sage's Wisdom Recipe]]",
+   "[[Sage's Ring of Wisdom Recipe]]",
    "[[Huntress's Battle Bow Recipe]]",
    "[[Warlord's Shield Recipe]]",
    "[[Bandit's Gloves Recipe]]",
-   "[[Ring of Sage's Wisdom]]",
+   "[[Sage's Ring of Wisdom]]",
    "[[Huntress's Battle Bow]]",
    "[[Warlord's Shield]]",
    "[[Bandit's Gloves]]"

@@ -11,6 +11,9 @@ hp: 16000
 mana: 0
 armor: 16.0
 damage: "132–148"
+abilities:
+  - "A3K5"
+  - "A3K6"
 drops:
   - "[[Askara's Silent Veil]]"
   - "[[Frost Shard]]"
@@ -33,6 +36,7 @@ Askara, The Demoness Supreme
 | Мана | 0 |
 | Броня | 16.0 |
 | Урон | 132–148 |
+| Способности | A3K5, A3K6 |
 
 Пусто — поле не менялось в карте, значение стоковое (в репо его нет).
 

@@ -1,13 +1,22 @@
 ---
 type: "recipe"
+rawcode: "I594"
 level: 30
+slot: "Neck"
 gold: 1300
-status: "draft"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**[Recipe] Exile's Prayer Beads (30th level)** `I594`
 
-Рецепт для [[Exile's Prayer Beads]]; состав — в заметке предмета.
+```
+Neck
+Bounded
+Composition:
+Cospar's Seal - 1 pc.
+Cloth - 3 pcs.
+```
 
 ### Откуда
 
@@ -64,5 +73,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

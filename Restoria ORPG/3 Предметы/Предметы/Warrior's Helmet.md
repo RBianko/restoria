@@ -12,7 +12,7 @@ status: "in_map"
 ---
 
 %% generated:start %%
-**Warrior Helmet (5th level)** `I00K`
+**Warrior's Helmet (5th level)** `I00K`
 
 ```
 Head

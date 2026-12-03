@@ -1,24 +1,28 @@
 ---
 type: "equipment"
+rawcode: "I588"
 level: 30
 slot: "Left Hand"
 set: "[[Roadwarden Set]]"
 stats:
   - "+5 Armor"
-  - "+150 HP"
+  - "+150 Health"
   - "+3 Strength"
 vp: 132.0
-status: "draft"
+gold: 2200
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Roadwarden Bulwark (30th level)** `I588`
 
 ```
 Left Hand
 [Stats]
 +5 Armor
-+150 HP
++150 Health
 +3 Strength
+Set: Roadwarden
 ```
 
 ### Откуда
@@ -76,5 +80,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

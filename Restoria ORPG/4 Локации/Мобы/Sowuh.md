@@ -15,11 +15,11 @@ abilities:
   - "ACpu"
   - "ACrg"
 drops:
-  - "[[Sage's Girdles Recipe]]"
+  - "[[Sage's Sandals Recipe]]"
   - "[[Huntress's Quiver Recipe]]"
   - "[[Bandit's Helmet Recipe]]"
   - "[[Warlord's Helmet Recipe]]"
-  - "[[Sage's Girdles]]"
+  - "[[Sage's Sandals]]"
   - "[[Huntress's Quiver]]"
   - "[[Bandit's Helmet]]"
   - "[[Warlord's Helmet]]"
@@ -49,11 +49,11 @@ drops:
 
 | Предмет | Шанс | Примечание |
 |---|---|---|
-| [[Sage's Girdles Recipe]] | 5 % |  |
+| [[Sage's Sandals Recipe]] | 5 % |  |
 | [[Huntress's Quiver Recipe]] | 5 % |  |
 | [[Bandit's Helmet Recipe]] | 5 % |  |
 | [[Warlord's Helmet Recipe]] | 5 % |  |
-| [[Sage's Girdles]] | 0.1 % |  |
+| [[Sage's Sandals]] | 0.1 % |  |
 | [[Huntress's Quiver]] | 0.1 % |  |
 | [[Bandit's Helmet]] | 0.1 % |  |
 | [[Warlord's Helmet]] | 0.1 % |  |

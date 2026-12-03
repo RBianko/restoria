@@ -1,24 +1,28 @@
 ---
 type: "equipment"
+rawcode: "I58B"
 level: 30
 slot: "Breast"
 set: "[[Exile's Set]]"
 stats:
   - "+10 Intelligence"
-  - "+150 MP"
-  - "+100 HP"
+  - "+150 Mana"
+  - "+100 Health"
 vp: 130.0
-status: "draft"
+gold: 2200
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Exile's Vestments (30th level)** `I58B`
 
 ```
 Breast
 [Stats]
 +10 Intelligence
-+150 MP
-+100 HP
++150 Mana
++100 Health
+Set: Exile's
 ```
 
 ### Откуда
@@ -76,5 +80,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

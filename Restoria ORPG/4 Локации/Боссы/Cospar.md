@@ -14,7 +14,12 @@ damage: "127–131"
 cooldown: 1.4
 abilities:
   - "ACac"
-  - "ACif"
+  - "A3K1"
+drops:
+  - "[[Roadwarden Helm Recipe]]"
+  - "[[Exile's Prayer Beads Recipe]]"
+  - "[[Highwayman's Softsteps Recipe]]"
+  - "[[Cospar's Seal]]"
 ---
 
 %% generated:start %%
@@ -32,7 +37,7 @@ Cospar, Bandits Lord
 | Броня | 15.0 |
 | Урон | 127–131 |
 | Перезарядка атаки, с | 1.4 |
-| Способности | ACac, ACif |
+| Способности | ACac, A3K1 |
 
 Пусто — поле не менялось в карте, значение стоковое (в репо его нет).
 
@@ -40,7 +45,14 @@ HP указан для одного игрока, в бою он растёт с
 
 ## Дроп
 
-Дропа нет.
+Режим: каждая строка роллится отдельно.
+
+| Предмет | Шанс | Примечание |
+|---|---|---|
+| [[Roadwarden Helm Recipe]] | 15 % |  |
+| [[Exile's Prayer Beads Recipe]] | 15 % |  |
+| [[Highwayman's Softsteps Recipe]] | 15 % |  |
+| [[Cospar's Seal]] | 50 % |  |
 %% generated:end %%
 
 ## Заметки

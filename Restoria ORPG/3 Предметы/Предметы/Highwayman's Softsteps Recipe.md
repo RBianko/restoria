@@ -1,13 +1,22 @@
 ---
 type: "recipe"
+rawcode: "I595"
 level: 30
+slot: "Shoes"
 gold: 1300
-status: "draft"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**[Recipe] Highwayman's Softsteps (30th level)** `I595`
 
-Рецепт для [[Highwayman's Softsteps]]; состав — в заметке предмета.
+```
+Shoes
+Bounded
+Composition:
+Cospar's Seal - 1 pc.
+Leather - 4 pcs.
+```
 
 ### Откуда
 
@@ -64,5 +73,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+

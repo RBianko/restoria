@@ -14,17 +14,17 @@ damage: "92+"
 cooldown: 1.8
 abilities:
   - "AInv"
-  - "ACcl"
-  - "Aenr"
+  - "A3K2"
+  - "A3K3"
   - "ACbh"
-  - "Ambd"
+  - "A3K4"
 drops:
   - "[[Bandit's Helmet]]"
   - "[[Cloak of the Sage]]"
   - "[[Warlord's Helmet]]"
   - "[[Huntress's Battle Bow]]"
   - "[[Huntress's Quiver]]"
-  - "[[Ring of Sage's Wisdom]]"
+  - "[[Sage's Ring of Wisdom]]"
   - "[[Bandit's Gloves]]"
   - "[[Bandit's Axe]]"
   - "[[Cloak of Noaru]]"
@@ -46,7 +46,7 @@ Noaru, Arcane Singer
 | Броня | 15.0 |
 | Урон | 92+ |
 | Перезарядка атаки, с | 1.8 |
-| Способности | AInv, ACcl, Aenr, ACbh, Ambd |
+| Способности | AInv, A3K2, A3K3, ACbh, A3K4 |
 
 Пусто — поле не менялось в карте, значение стоковое (в репо его нет).
 
@@ -63,7 +63,7 @@ HP указан для одного игрока, в бою он растёт с
 | [[Warlord's Helmet]] | 25 % |  |
 | [[Huntress's Battle Bow]] | 25 % |  |
 | [[Huntress's Quiver]] | 25 % |  |
-| [[Ring of Sage's Wisdom]] | 25 % |  |
+| [[Sage's Ring of Wisdom]] | 25 % |  |
 | [[Bandit's Gloves]] | 25 % |  |
 | [[Bandit's Axe]] | 25 % |  |
 | [[Cloak of Noaru]] | 25 % |  |

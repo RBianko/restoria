@@ -1,23 +1,23 @@
 ---
 type: "recipe"
-rawcode: "I02R"
-level: 15
-slot: "Shoes"
-gold: 425
+rawcode: "I02T"
+level: 20
+slot: "Ring"
+gold: 975
 status: "in_map"
 ---
 
 %% generated:start %%
-**[Recipe] Sage's Girdles (15th level)** `I02R`
+**[Recipe] Sage's Ring of Wisdom (20th level)** `I02T`
 
 ```
-Shoes
+Ring
 Bounded
 Composition:
 Reinforcement Stone  - 1 piece.
-Cloth - 4 pcs.
-Thread - 3 pcs.
-Broken Boots (5th level)
+Steel - 3 pcs.
+Sharpening Stone - 2 pcs.
+Sage Ring (5th level)
 ```
 
 ### Откуда
