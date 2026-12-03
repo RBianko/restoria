@@ -1,0 +1,81 @@
+---
+type: "recipe"
+rawcode: "I01M"
+level: 10
+slot: "Shoes"
+gold: 350
+status: "in_map"
+---
+
+%% generated:start %%
+**[Recipe] Outlaw Boots (10th level)** `I01M`
+
+```
+Shoes
+Bounded
+Composition:
+Leather - 3 pcs.
+Cloth - 1 pc.
+Thread - 1 pc.
+Broken boots (5th level)
+```
+
+### Откуда
+
+```base
+filters:
+  and:
+    - or:
+        - file.inFolder("4 Локации/Мобы")
+        - file.inFolder("4 Локации/Боссы")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Падает с
+    order:
+      - file.name
+      - level
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("3 Предметы/Магазины")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Продаётся
+    order:
+      - file.name
+      - location
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("4 Локации/Квесты")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Награда за квест
+    order:
+      - file.name
+      - location
+```
+
+```base
+filters:
+  and:
+    - file.inFolder("3 Предметы/Предметы")
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: Используется в рецептах
+    order:
+      - file.name
+      - level
+```
+%% generated:end %%
+
+## Заметки
+
