@@ -11,7 +11,8 @@ import gen_placed  # noqa: E402
 
 STOCK = {
     "hfoo": {"unit"}, "Hpal": {"unit"}, "halt": {"unit", "building"}, "nwgt": {"unit", "building", "waygate"},
-    "nmer": {"unit", "building", "team=0"}, "ratc": {"item"}, "gold": {"item"}, "sloc": {"unit"},
+    "nmer": {"unit", "building", "team=0"}, "ratc": {"item"}, "gold": {"item"}, "sloc": {"unit"}, "ngh2": {"unit"},
+    "n004": {"unit"}, "ncaw": {"unit", "building"},
 }
 
 
@@ -23,12 +24,16 @@ def unit(type_, x, y, cid, player=0, **kw):
     return u
 
 
-def pack_units(units):
-    out = [b"W3do", struct.pack("<3I", 13, 11, len(units))]
+def item(type_, x, y, cid, **kw):
+    return unit(type_, x, y, cid, **{"player": 27, "level": 0, "acq": 0.0, **kw})
+
+
+def pack_units(units, version=13):
+    out = [b"W3do", struct.pack("<3I", version, 11, len(units))]
     for u in units:
         t = u["type"].encode("latin1")
-        out += [t, struct.pack("<I7f", 0, u["x"], u["y"], 0.0, u["angle"], 1.0, 1.0, 1.0), t, struct.pack("<i", -1)]
-        out += [struct.pack("<BIH3i", 2, u["player"], 0, u["hp"], u["mp"], -1), struct.pack("<I", len(u["drops"]))]
+        out += [t, struct.pack("<I7f", u.get("variation", 0), u["x"], u["y"], 0.0, u["angle"], *u.get("scale", (1.0, 1.0, 1.0))), t, struct.pack("<i", -1)]
+        out += [struct.pack("<BIH3i", u.get("flags", 2), u["player"], 0, u["hp"], u["mp"], -1), struct.pack("<I", len(u["drops"]))]
         for entries in u["drops"]:
             out.append(struct.pack("<I", len(entries)))
             out += [i.encode("latin1") + struct.pack("<i", c) for i, c in entries]
@@ -60,8 +65,8 @@ class Fixture:
         (self.root / "src" / "generated" / "handle_variables.lua").write_text(handles, encoding="utf-8")
         (self.root / "src" / "code.lua").write_text(code, encoding="utf-8")
 
-    def generate(self):
-        return gen_placed.generate(self.map, self.root, STOCK, gone=set())
+    def generate(self, gone=frozenset(), warnings=None):
+        return gen_placed.generate(self.map, self.root, STOCK, gone=set(gone), warnings=warnings)
 
 
 REGIONS = [("Spawn", (0.0, 0.0, 64.0, 64.0), 0, None), ("Rain Область 2", (-128.0, -96.0, 32.0, 160.0), 1, "RAhr")]
@@ -79,7 +84,7 @@ class Generate(unittest.TestCase):
             unit("nwgt", 5.0, 6.0, 4, player=27, waygate=1),
             unit("nwgt", 7.0, 8.0, 5, player=27),
             unit("nmer", 9.0, 9.0, 6, player=27),
-            unit("gold", -757.06, 1684.5, 7, player=27),
+            item("gold", -757.06, 1684.5, 7),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             out = Fixture(tmp, units, REGIONS, code="KillUnit(gg_unit_Hpal_0002)\n").generate()
@@ -125,12 +130,71 @@ class Generate(unittest.TestCase):
             ([unit("hfoo", 0.0, 0.0, 1, waygate=9)], "", "region 9 does not exist"),
             ([unit("hfoo", 0.0, 0.0, 1, drops=[[("Xxxx", 50)]])], "", "is not an item"),
             ([unit("hfoo", 0.0, 0.0, 1)], "gg_unit_hfoo_0007", "no such unit"),
+            ([unit("hfoo", 0.0, 0.0, 1, player=0x20008)], "", "is not a player"),
+            ([unit("hfoo", 0.0, 0.0, 1, level=3)], "", "level 3 on a non-hero"),
+            ([unit("hfoo", 0.0, 0.0, 1, str=5)], "", "str 5"),
+            ([item("ratc", 0.0, 0.0, 1, hp=50)], "", "item 1 ratc at (0, 0): hp 50 cannot be set"),
+            ([item("ratc", 0.0, 0.0, 1, player=3)], "", "player 3 cannot be set"),
+            ([item("ratc", 0.0, 0.0, 1, drops=[[("gold", 10)]])], "", "drops"),
         ]
         for units, code, message in cases:
             with self.subTest(message=message), tempfile.TemporaryDirectory() as tmp:
                 with self.assertRaises(gen_placed.PlacedError) as e:
                     Fixture(tmp, units, REGIONS, code=code).generate()
                 self.assertIn(message, str(e.exception))
+
+    def test_only_world_editor_2_saves(self):
+        with self.assertRaises(gen_placed.PlacedError) as e:
+            gen_placed.parse_units(pack_units([], version=8))
+        self.assertIn("version 8", str(e.exception))
+
+    def test_fields_the_game_ignores_warn(self):
+        units = [unit("hfoo", 28728.0, 28508.0, 105, scale=(1.0, 2.0, 1.0), flags=0, variation=3),
+                 item("ratc", 5.0, 5.0, 6, scale=(2.0, 2.0, 2.0))]
+        with tempfile.TemporaryDirectory() as tmp:
+            warnings = []
+            out = Fixture(tmp, units, REGIONS).generate(warnings=warnings)
+        self.assertIn('FourCC("hfoo"), 28728.0, 28508.0, 270.000)\nend', out["src/generated/units.lua"])
+        self.assertEqual(warnings, [
+            "warning: unit 105 hfoo at (28728, 28508): scale 1 / 2 / 1 has no effect in game "
+            "(scale a type with Art - Scaling Value in object data)",
+            "warning: unit 105 hfoo at (28728, 28508): variation 3 has no effect in game",
+            "warning: unit 105 hfoo at (28728, 28508): editor flags 0 have no effect in game",
+            "warning: item 6 ratc at (5, 5): scale 2 / 2 / 2 has no effect in game "
+            "(scale a type with Art - Scaling Value in object data)"])
+
+    def test_uprooted_ancient(self):
+        units = [unit("ncaw", 1.0, 1.0, 276, player=0x10008, abilities=[("Aro1", 1, 0)])]
+        with tempfile.TemporaryDirectory() as tmp:
+            u = Fixture(tmp, units, REGIONS).generate()["src/generated/units.lua"]
+        self.assertIn('function CreateBuildingsForPlayer8()\n\tlocal p = Player(8)', u)
+        self.assertIn('FourCC("ncaw"), 1.0, 1.0, 270.000)\n\tIssueImmediateOrder(u, "unroot")\n'
+                      '\tIssueImmediateOrder(u, "root")\nend', u)
+
+    def test_kept_from_lua(self):
+        units = [unit("n004", 1.0, 1.0, 1, player=24, drops=[[("ratc", 100)]]),
+                 unit("ngh2", 2.0, 2.0, 2, player=24),
+                 unit("ngh2", 3.0, 3.0, 3, player=24, mp=400),
+                 unit("hfoo", 4.0, 4.0, 4, player=24)]
+        code = "KillUnit(gg_unit_nina_0795)\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Fixture(tmp, units, REGIONS, code=code).generate(gone={"gg_unit_nina_0795"})
+        u = out["src/generated/units.lua"]
+        self.assertNotIn("DropItems", u)
+        self.assertEqual(out["src/generated/unit_item_tables.lua"].count("function"), 0)
+        self.assertIn('FourCC("ngh2"), 2.0, 2.0, 270.000)\n\tSetUnitState(u, UNIT_STATE_MANA, 0)\n', u)
+        self.assertIn('FourCC("ngh2"), 3.0, 3.0, 270.000)\n\tSetUnitState(u, UNIT_STATE_MANA, 400)\n', u)
+        self.assertIn('FourCC("hfoo"), 4.0, 4.0, 270.000)\nend', u)
+        self.assertIn("gg_unit_nina_0795 = nil\n", out["src/generated/handle_variables.lua"])
+        for gone, units_, code_, message in (
+                ({"gg_unit_nina_0795"}, units, "", "not used by the code any more"),
+                ({"gg_unit_ngh2_0002"}, units, "KillUnit(gg_unit_ngh2_0002)", "is placed again")):
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaises(gen_placed.PlacedError) as e:
+                    Fixture(tmp, units_, REGIONS, code=code_).generate(gone=gone)
+                self.assertIn(message, str(e.exception))
+        self.assertEqual(gen_placed.START_MANA_ZERO_TYPES, {"ngh2", "n019"})
+        self.assertEqual(gen_placed.NO_DROP_TABLE_TYPES, {"n004", "n00G", "n00N"})
 
     def test_stale_after_a_map_change(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -26,7 +26,7 @@ NEUTRAL = {24: "PLAYER_NEUTRAL_AGGRESSIVE", 27: "PLAYER_NEUTRAL_PASSIVE"}
 # The doo only says an ability is on autocast; the order that switches it on comes from ability data.
 AUTOCAST_ORDERS = {
     "ACbl": ["bloodluston"],
-    "Aro1": ["unroot", "root"],
+    "Aro1": ["root"],
     "A02O": [""],
     "A02P": [""],
     "A02S": [""],
@@ -35,6 +35,12 @@ AUTOCAST_ORDERS = {
 NO_DROP_TABLE_TYPES = {"n004", "n00G", "n00N"}
 # Code still names these units; the owner removed them in World Editor, so they stay nil.
 GONE_UNITS = {"gg_unit_nina_0795", "gg_unit_n00I_0434"}
+# Kept until the owner decides: the old doo set 0 mana on these casters and World Editor read it back as default.
+START_MANA_ZERO_TYPES = {"ngh2", "n019"}
+# Bit 16 of the owner field marks an ancient placed uprooted.
+UPROOTED = 0x10000
+ITEM_DEFAULTS = {"player": 27, "hp": -1, "mp": -1, "table": -1, "drops": [], "gold": 0, "acq": 0.0, "level": 0, "str": 0,
+                 "agi": 0, "int": 0, "items": [], "abilities": [], "color": -1, "waygate": -1}
 HANDLE_LINE = re.compile(r"^gg_(?:rct|unit)_\w+ = nil$")
 UNIT_NAME = re.compile(r"\bgg_unit_([A-Za-z0-9]{4})_(\d{4,})\b")
 
@@ -51,19 +57,16 @@ def parse_units(data):
     if data[:4] != b"W3do":
         raise PlacedError("war3mapUnits.doo: bad header")
     version, sub, count = struct.unpack_from("<3I", data, 4)
-    if version not in (8, 13):
-        raise PlacedError(f"war3mapUnits.doo: unsupported version {version}")
-    new = version >= 13
+    if version != 13:
+        raise PlacedError(f"war3mapUnits.doo: version {version}, only World Editor 2.0 saves (13) are supported")
     p = 16
     units = []
     for _ in range(count):
         u = {"type": fourcc(data[p:p + 4]), "variation": struct.unpack_from("<I", data, p + 4)[0]}
         u["x"], u["y"], u["z"], u["angle"], u["sx"], u["sy"], u["sz"] = struct.unpack_from("<7f", data, p + 8)
         p += 36
-        u["skin"] = u["type"]
-        if new:
-            u["skin"] = fourcc(data[p:p + 4])
-            p += 8
+        u["skin"] = fourcc(data[p:p + 4])
+        p += 8
         u["flags"] = data[p]
         u["player"] = struct.unpack_from("<I", data, p + 1)[0]
         u["hp"], u["mp"], u["table"] = struct.unpack_from("<3i", data, p + 7)
@@ -99,9 +102,7 @@ def parse_units(data):
         else:
             p += 4 + 8 * struct.unpack_from("<I", data, p)[0]
         u["color"], u["waygate"], u["id"] = struct.unpack_from("<3i", data, p)
-        p += 12
-        if new:
-            p += 12
+        p += 24
         units.append(u)
     if p != len(data):
         raise PlacedError(f"war3mapUnits.doo: parsed {p} of {len(data)} bytes")
@@ -190,6 +191,18 @@ def code_unit_names(root=ROOT):
     return names
 
 
+def ignored_fields(u, where):
+    notes = []
+    if (u["sx"], u["sy"], u["sz"]) != (1.0, 1.0, 1.0):
+        notes.append(f"scale {u['sx']:g} / {u['sy']:g} / {u['sz']:g} has no effect in game "
+                     "(scale a type with Art - Scaling Value in object data)")
+    if u["variation"] and u["type"] != "sloc":
+        notes.append(f"variation {u['variation']} has no effect in game")
+    if u["flags"] != 2:
+        notes.append(f"editor flags {u['flags']} have no effect in game")
+    return [f"warning: {where}: {n}" for n in notes]
+
+
 def is_hero(type_id):
     return "A" <= type_id[0] <= "Z"
 
@@ -208,17 +221,24 @@ def unit_lines(u, var, kinds, regions_by_id, drop_funcs, errors):
     else:
         create = f'CreateUnit(p, FourCC("{u["type"]}"), {fmt(u["x"])}, {fmt(u["y"])}, {fmt(facing, 3)})'
     out = [f"{var} = {create}"]
+    if u["player"] & UPROOTED:
+        out.append(f'IssueImmediateOrder({var}, "unroot")')
     hero = is_hero(u["type"])
     if hero and u["level"] > 1:
         out.append(f"SetHeroLevel({var}, {u['level']}, false)")
+    elif not hero and u["level"] != 1:
+        errors.append(f"{where}: level {u['level']} on a non-hero")
     for stat, fn in (("str", "SetHeroStr"), ("agi", "SetHeroAgi"), ("int", "SetHeroInt")):
-        if u[stat] > 0:
+        if u[stat] > 0 and hero:
             out.append(f"{fn}({var}, {u[stat]}, true)")
+        elif u[stat] != 0:
+            errors.append(f"{where}: {stat} {u[stat]} (hero stats need a hero and a positive value)")
     if u["hp"] != -1:
         out.append(f"life = GetUnitState({var}, UNIT_STATE_LIFE)")
         out.append(f"SetUnitState({var}, UNIT_STATE_LIFE, {u['hp'] / 100:.2f} * life)")
-    if u["mp"] != -1:
-        out.append(f"SetUnitState({var}, UNIT_STATE_MANA, {u['mp']})")
+    mana = 0 if u["mp"] == -1 and u["type"] in START_MANA_ZERO_TYPES else u["mp"]
+    if mana != -1:
+        out.append(f"SetUnitState({var}, UNIT_STATE_MANA, {mana})")
     if u["gold"] not in (0, 12500):
         out.append(f"SetResourceAmount({var}, {u['gold']})")
     color = u["color"]
@@ -322,7 +342,8 @@ def group_function(name, player, units, render):
     return "\n".join(body + ["end"]) + "\n"
 
 
-def generate(map_dir=MAP, root=ROOT, stock=None, gone=GONE_UNITS):
+def generate(map_dir=MAP, root=ROOT, stock=None, gone=GONE_UNITS, warnings=None):
+    warnings = [] if warnings is None else warnings
     kinds = object_kinds(map_dir, read_stock() if stock is None else stock)
     units = parse_units((map_dir / "war3mapUnits.doo").read_bytes())
     regions = parse_regions((map_dir / "war3map.w3r").read_bytes())
@@ -347,13 +368,17 @@ def generate(map_dir=MAP, root=ROOT, stock=None, gone=GONE_UNITS):
         flags = kinds.get(u["type"])
         if u["type"] == "sloc":
             continue
+        if flags is not None and "item" in flags:
+            where = "item" + where[4:]
+        warnings += ignored_fields(u, where)
         if flags is None:
             errors.append(f"{where}: unknown type (random units and items are not supported)")
         elif "item" in flags:
+            errors += [f"{where}: {field} {value!r} cannot be set on a placed item" for field, value, default in (
+                (k, u[k], v) for k, v in ITEM_DEFAULTS.items()) if value != default]
             items.append(u)
         else:
-            # The high half is set on an uprooted ancient (ncaw); the owner is the low half.
-            owner = u["player"] & 0xFFFF
+            owner = u["player"] & ~UPROOTED
             if owner not in NEUTRAL and not 0 <= owner < 24:
                 errors.append(f"{where}: owner {u['player']} is not a player or neutral aggressive / passive")
             name = f"gg_unit_{u['type']}_{u['id']:04d}"
@@ -472,10 +497,13 @@ def main(argv):
         return
     if argv[1:] not in ([], ["--check"]):
         sys.exit(__doc__)
+    warnings = []
     try:
-        out = generate()
+        out = generate(warnings=warnings)
     except PlacedError as e:
         sys.exit(str(e))
+    for line in warnings:
+        print(line, file=sys.stderr)
     if argv[1:] == ["--check"]:
         bad = stale(out)
         if bad:

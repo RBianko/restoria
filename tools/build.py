@@ -77,10 +77,13 @@ def main():
     parser.add_argument("--check", action="store_true", help="fail if map/war3map.lua differs from a fresh build")
     args = parser.parse_args()
 
+    warnings = []
     try:
-        placed = gen_placed.generate()
+        placed = gen_placed.generate(warnings=warnings)
     except gen_placed.PlacedError as e:
         sys.exit(str(e))
+    for line in warnings:
+        print(line, file=sys.stderr)
     if args.check:
         stale = gen_placed.stale(placed)
         if stale:
