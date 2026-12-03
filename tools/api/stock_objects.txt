@@ -1,0 +1,1148 @@
+# Stock placeable ids: unit / item, building, waygate (Awrp), team=<fixed team colour>. Refresh: python3 -I tools/gen_placed.py stock
+Ecen unit
+Edem unit
+Edmm unit
+Eevi unit
+Eevm unit
+Efur unit
+Eidm unit
+Eill unit
+Eilm unit
+Ekee unit
+Ekgg unit
+Emfr unit
+Emns unit
+Emoo unit
+Etyr unit
+Ewar unit
+Ewrd unit
+Haah unit
+Hamg unit
+Hant unit
+Hapm unit
+Harf unit
+Hart unit
+Hblm unit
+Hddt unit
+Hdgo unit
+Hgam unit
+Hhkl unit
+Hjai unit
+Hjnd unit
+Hkal unit
+Hlgr unit
+Hmbr unit
+Hmgd unit
+Hmkg unit
+Hpal unit
+Hpb1 unit
+Hpb2 unit
+Hssa unit
+Huth unit
+Hvsh unit
+Hvwd unit
+Naka unit
+Nal2 unit
+Nal3 unit
+Nalc unit
+Nalm unit
+Nbbc unit
+Nbrn unit
+Nbst unit
+Nfir unit
+Nkjx unit
+Nklj unit
+Nmag unit
+Nman unit
+Nmsr unit
+Nngs unit
+Npbm unit
+Npld unit
+Nplh unit
+Nrob unit
+Nsjs unit
+Nswt unit
+Ntin unit
+Obla unit
+Ocb2 unit
+Ocbh unit
+Odrt unit
+Ofar unit
+Ogld unit
+Ogrh unit
+Opgh unit
+Orex unit
+Orkn unit
+Osam unit
+Oshd unit
+Otcc unit
+Otch unit
+Othr unit
+Oths unit
+Uanb unit
+Ubal unit
+Uclc unit
+Ucrl unit
+Udea unit
+Udre unit
+Udth unit
+Uear unit
+Uktl unit
+Ulic unit
+Umal unit
+Usyl unit
+Utic unit
+Uvar unit
+Uvng unit
+Uwar unit
+eaoe unit building
+eaom unit building
+eaow unit building
+earc unit
+eate unit building
+ebal unit
+ebsh unit
+echm unit
+edcm unit
+eden unit building
+edes unit
+edob unit building
+edoc unit
+edos unit building
+edot unit
+edry unit
+edtm unit
+efdr unit
+efon unit
+egol unit building
+ehip unit
+ehpr unit
+eilw unit
+emow unit building
+emtg unit
+enec unit
+ensh unit
+esen unit
+eshd unit
+eshy unit building
+espv unit
+etoa unit building
+etoe unit building
+etol unit building
+etrp unit building
+etrs unit
+even unit
+ewsp unit
+halt unit building
+harm unit building
+haro unit building
+hars unit building
+hatw unit building
+hbar unit building
+hbew unit
+hbla unit building
+hbot unit
+hbsh unit
+hcas unit building
+hcth unit
+hctw unit building
+hdes unit
+hdhw unit
+hfoo unit
+hgra unit building
+hgry unit
+hgtw unit building
+hgyr unit
+hhdl unit
+hhes unit
+hhou unit building
+hkee unit building
+hkni unit
+hlum unit building
+hmil unit
+hmpr unit
+hmtm unit
+hmtt unit
+hpea unit
+hphx unit
+hprt unit
+hpxe unit
+hrdh unit
+hrif unit
+hrrh unit
+hrtt unit
+hshy unit building
+hsor unit
+hspt unit
+htow unit building
+hvlt unit building
+hwat unit
+hwt2 unit
+hwt3 unit
+hwtw unit building
+nadk unit
+nadr unit
+nadw unit
+nahy unit
+nalb unit
+nanb unit
+nanc unit
+nane unit
+nanm unit
+nano unit
+nanw unit
+narg unit
+nass unit
+nba2 unit
+nbal unit
+nban unit
+nbda unit
+nbdk unit
+nbdm unit
+nbdo unit
+nbdr unit
+nbds unit
+nbdw unit
+nbee unit
+nbel unit
+nbfl unit building
+nbld unit
+nbnb unit
+nbot unit
+nbrg unit
+nbse unit building
+nbsm unit building
+nbsp unit
+nbsw unit building
+nbt1 unit building
+nbt2 unit building
+nbwd unit building
+nbwm unit
+nbzd unit
+nbzk unit
+nbzw unit
+ncap unit building
+ncat unit
+ncaw unit building
+ncb0 unit building
+ncb1 unit building
+ncb2 unit building
+ncb3 unit building
+ncb4 unit building
+ncb5 unit building
+ncb6 unit building
+ncb7 unit building
+ncb8 unit building
+ncb9 unit building
+ncba unit building
+ncbb unit building
+ncbc unit building
+ncbd unit building
+ncbe unit building
+ncbf unit building
+nccd unit
+ncco unit
+nccr unit
+nccu unit
+ncea unit
+ncen unit
+ncer unit
+ncfs unit
+ncg1 unit
+ncg2 unit
+ncg3 unit
+ncgb unit
+nchg unit
+nchp unit
+nchr unit
+nchw unit
+ncim unit
+nckb unit
+ncks unit
+ncmw unit building
+ncnk unit
+ncnt unit building
+ncop unit building
+ncp2 unit building
+ncp3 unit building
+ncpn unit
+ncrb unit
+nct1 unit building
+nct2 unit building
+ncta unit building
+ncte unit building
+nctl unit building
+ndch unit building
+nder unit
+ndfl unit building
+ndgt unit building
+ndh0 unit building
+ndh1 unit building
+ndh2 unit building
+ndh3 unit building
+ndh4 unit building
+ndke unit building
+ndkw unit building
+ndmg unit building
+ndmu unit
+ndog unit
+ndqn unit
+ndqp unit
+ndqs unit
+ndqt unit
+ndqv unit
+ndr1 unit
+ndr2 unit
+ndr3 unit
+ndrb unit building
+ndrd unit
+ndrf unit
+ndrg unit building
+ndrh unit
+ndrj unit
+ndrk unit building
+ndrl unit
+ndrm unit
+ndrn unit
+ndro unit building
+ndrp unit
+ndrr unit building
+ndrs unit
+ndrt unit
+ndru unit building
+ndrv unit
+ndrw unit
+ndrz unit building
+ndsa unit
+ndt1 unit building
+ndt2 unit building
+ndtb unit
+ndth unit
+ndtp unit
+ndtr unit
+ndtt unit
+ndtw unit
+ndwm unit
+nech unit
+necr unit
+nef0 unit building
+nef1 unit building
+nef2 unit building
+nef3 unit building
+nef4 unit building
+nef5 unit building
+nef6 unit building
+nef7 unit building
+nefm unit building
+negf unit building
+negm unit building
+negt unit building
+negz unit
+nehy unit
+nelb unit
+nele unit
+nemi unit
+nenc unit
+nenf unit
+nenp unit
+nepl unit
+nerd unit
+ners unit
+nerw unit
+net1 unit building
+net2 unit building
+nfa1 unit
+nfa2 unit
+nfac unit
+nfbr unit
+nfel unit
+nfgb unit
+nfgl unit
+nfgo unit building
+nfgt unit
+nfgu unit
+nfh0 unit building
+nfh1 unit building
+nfnp unit building
+nfod unit
+nfoh unit building
+nfor unit
+nfot unit
+nfov unit
+nfpc unit
+nfpe unit
+nfpl unit
+nfps unit
+nfpt unit
+nfpu unit
+nfr1 unit building
+nfr2 unit building
+nfra unit
+nfrb unit
+nfre unit
+nfrg unit
+nfrl unit
+nfrm unit building
+nfro unit
+nfrp unit
+nfrs unit
+nfrt unit building
+nfsh unit
+nfsp unit
+nft1 unit building
+nft2 unit building
+nftb unit
+nftk unit
+nftr unit
+nftt unit
+nfv0 unit building
+nfv1 unit building
+nfv2 unit building
+nfv3 unit building
+nfv4 unit building
+ngad unit building
+ngbl unit
+ngdk unit
+nggd unit
+nggg unit
+nggm unit
+nggr unit
+ngh1 unit
+ngh2 unit
+ngir unit
+nglm unit
+ngme unit building
+ngna unit
+ngnb unit
+ngnh unit building
+ngni unit building
+ngno unit
+ngns unit
+ngnv unit
+ngnw unit
+ngob unit building
+ngog unit
+ngol unit building
+ngos unit
+ngow unit
+ngrd unit
+ngrk unit
+ngrw unit
+ngsp unit
+ngst unit
+ngt2 unit building
+ngwr unit building
+ngz1 unit
+ngz2 unit
+ngz3 unit
+ngz4 unit
+ngza unit
+ngzc unit
+ngzd unit
+nhar unit
+nhcn unit building
+nhdc unit
+nhea unit
+nheb unit building
+nhef unit
+nhem unit
+nhew unit
+nhfp unit
+nhhr unit
+nhmc unit
+nhn2 unit building
+nhns unit building
+nhrh unit
+nhrq unit
+nhrr unit
+nhrw unit
+nhyc unit
+nhyd unit
+nhyh unit
+nhym unit
+nico unit building
+nina unit
+ninc unit
+ninf unit
+ninm unit
+nitb unit building
+nith unit
+nitp unit
+nitr unit
+nits unit
+nitt unit
+nitw unit
+njg1 unit
+njga unit
+njgb unit
+njks unit
+nkob unit
+nkog unit
+nkol unit
+nkot unit
+nlds unit
+nlkl unit
+nlpd unit
+nlpr unit
+nlps unit
+nlrv unit
+nlsn unit
+nltc unit
+nltl unit
+nlur unit
+nlv1 unit
+nlv2 unit
+nlv3 unit
+nmam unit
+nmbg unit
+nmcf unit
+nmdm unit
+nmdr unit
+nmed unit
+nmer unit building team=0
+nmfs unit
+nmg0 unit building
+nmg1 unit building
+nmg2 unit building
+nmgd unit
+nmgr unit
+nmgv unit building
+nmgw unit
+nmh0 unit building
+nmh1 unit building
+nmit unit
+nmmu unit
+nmoo unit building
+nmpe unit
+nmpg unit
+nmr0 unit building team=5
+nmr2 unit building team=12
+nmr3 unit building team=1
+nmr4 unit building team=11
+nmr5 unit building team=10
+nmr6 unit building team=6
+nmr7 unit building team=3
+nmr8 unit building team=9
+nmr9 unit building team=8
+nmra unit building team=0
+nmrb unit building team=0
+nmrc unit building team=1
+nmrd unit building team=9
+nmre unit building team=12
+nmrf unit building team=3
+nmrk unit building team=0
+nmrl unit
+nmrm unit
+nmrr unit
+nmrv unit
+nmsc unit
+nmsh unit
+nmsn unit
+nmtw unit
+nmyr unit
+nmys unit
+nnad unit building
+nndk unit
+nndr unit
+nnfm unit building
+nnht unit
+nnmg unit
+nnrg unit
+nnrs unit
+nnsa unit building
+nnsg unit building
+nnsu unit
+nnsw unit
+nntg unit building
+nntt unit building
+nnwa unit
+nnwl unit
+nnwq unit
+nnwr unit
+nnws unit
+nnzg unit building
+noga unit
+nogl unit
+nogm unit
+nogn unit
+nogo unit
+nogr unit
+nomg unit
+now2 unit
+now3 unit
+nowb unit
+nowe unit
+nowk unit
+nowl unit
+npfl unit
+npfm unit
+npgf unit building
+npgr unit building
+npig unit
+nplb unit
+nplg unit
+npn1 unit
+npn2 unit
+npn3 unit
+npn4 unit
+npn5 unit
+npn6 unit
+npng unit
+npnw unit
+nqb1 unit
+nqb2 unit
+nqb3 unit
+nqb4 unit
+nqbh unit
+nrac unit
+nrat unit
+nrdk unit
+nrdr unit
+nrel unit
+nrog unit
+nrvd unit
+nrvf unit
+nrvi unit
+nrvl unit
+nrvs unit
+nrwm unit
+nrzb unit
+nrzg unit
+nrzm unit
+nrzs unit
+nrzt unit
+nsat unit
+nsbm unit
+nsbs unit
+nsc2 unit
+nsc3 unit
+nsca unit
+nscb unit
+nsce unit
+nsea unit
+nsel unit
+nser unit
+nsgb unit
+nsgg unit
+nsgh unit
+nsgn unit
+nsgt unit
+nsha unit
+nshe unit
+nshf unit
+nshp unit building
+nshr unit building
+nshw unit
+nska unit
+nske unit
+nskf unit
+nskg unit
+nskk unit
+nskm unit
+nsko unit
+nslf unit
+nslh unit
+nsll unit
+nslm unit
+nsln unit
+nslr unit
+nslv unit
+nsno unit
+nsnp unit
+nsns unit
+nsoc unit
+nsog unit
+nspb unit
+nspc unit
+nspd unit
+nspg unit
+nspp unit
+nspr unit
+nsqa unit
+nsqe unit
+nsqo unit
+nsqt unit
+nsra unit
+nsrh unit
+nsrn unit
+nsrv unit
+nsrw unit
+nssn unit
+nssp unit
+nsth unit
+nstl unit
+nsts unit
+nstw unit
+nsty unit
+nsw1 unit
+nsw2 unit
+nsw3 unit
+ntav unit building team=0
+nten unit building
+nth0 unit building
+nth1 unit building
+nthl unit
+nthr unit
+ntka unit
+ntkc unit
+ntkf unit
+ntkh unit
+ntks unit
+ntkt unit
+ntkw unit
+ntn2 unit building
+ntn3 unit building
+ntnt unit building
+ntor unit
+ntrd unit
+ntrg unit
+ntrh unit
+ntrs unit
+ntrt unit
+ntrv unit
+ntt1 unit building
+ntt2 unit building
+ntws unit
+ntx2 unit building
+nubk unit
+nubr unit
+nubw unit
+nvde unit
+nvdg unit
+nvdl unit
+nvdw unit
+nvil unit
+nvk2 unit
+nvl2 unit
+nvlk unit
+nvlw unit
+nvr0 unit building
+nvr1 unit building
+nvr2 unit building
+nvul unit
+nw2w unit
+nwad unit
+nwar unit
+nwat unit
+nwc1 unit building
+nwc2 unit building
+nwc3 unit building
+nwc4 unit building
+nwe1 unit
+nwe2 unit
+nwe3 unit
+nwen unit
+nwgs unit
+nwgt unit building waygate
+nwiz unit
+nwld unit
+nwlg unit
+nwlt unit
+nwna unit
+nwnr unit
+nwns unit
+nwrg unit
+nws1 unit
+nwwd unit
+nwwf unit
+nwwg unit
+nwzd unit
+nwzg unit
+nwzr unit
+nwzw unit
+nzep unit
+nzin unit building
+nzlc unit
+nzof unit
+nzom unit
+oalt unit building
+obai unit
+obar unit building
+obea unit building
+obot unit
+ocat unit
+ocbw unit building
+odes unit
+odkt unit
+odoc unit
+oeye unit
+ofor unit building
+ofrt unit building
+ogre unit building
+ogrk unit
+ogru unit
+ohun unit
+ohwd unit
+ojgn unit
+okod unit
+omtg unit
+onzg unit
+oosc unit
+opeo unit
+orai unit
+oshm unit
+oshy unit building
+osld unit building
+osp1 unit
+osp2 unit
+osp3 unit
+osp4 unit
+ospm unit
+ospw unit
+ostr unit building
+osw1 unit
+osw2 unit
+osw3 unit
+oswy unit
+otau unit
+otbk unit
+otbr unit
+otot unit
+otrb unit building
+otto unit building
+ovlj unit
+ovln unit building
+owad unit
+owar unit
+ownr unit
+owtw unit building
+owyv unit
+uabc unit
+uabo unit
+uaco unit
+uaod unit building
+uarb unit
+uban unit
+ubdd unit
+ubdr unit
+ubon unit building
+ubot unit
+ubsp unit
+ucrm unit
+ucry unit
+ucs1 unit
+ucs2 unit
+ucs3 unit
+ucsB unit
+ucsC unit
+udes unit
+ufro unit
+ugar unit
+ugho unit
+ugol unit building
+ugrm unit
+ugrv unit building
+uktg unit
+uktn unit
+uloc unit
+umtw unit
+unec unit
+unp1 unit building
+unp2 unit building
+unpl unit building
+uobs unit
+uplg unit
+usap unit building
+usep unit building
+ushd unit
+ushp unit building
+uske unit
+uskm unit
+uslh unit building
+uswb unit
+utod unit building
+utom unit building
+uubs unit
+uzg1 unit building
+uzg2 unit building
+uzig unit building
+zcso unit
+zhyd unit
+zjug unit
+zmar unit
+zshv unit
+zsmc unit
+zzrg unit
+afac item
+ajen item
+amrc item
+anfg item
+ankh item
+arsc item
+arsh item
+asbl item
+axas item
+azhr item
+belv item
+bfhr item
+bgst item
+blba item
+brac item
+brag item
+bspd item
+btst item
+bzbe item
+bzbf item
+ccmd item
+ches item
+ciri item
+ckng item
+clfm item
+clsd item
+cnhn item
+cnob item
+cosl item
+crdt item
+crys item
+desc item
+dkfw item
+dphe item
+drph item
+dsum item
+dthb item
+dtsb item
+dust item
+engr item
+engs item
+envl item
+esaz item
+evtl item
+fgbd item
+fgdg item
+fgfh item
+fgrd item
+fgrg item
+fgsk item
+fgun item
+flag item
+frgd item
+frhg item
+fwss item
+gcel item
+gemt item
+gfor item
+gldo item
+glsk item
+gmfr item
+gobm item
+gold item
+gomn item
+gopr item
+grsl item
+gsou item
+guvi item
+gvsm item
+hbth item
+hcun item
+hlst item
+horl item
+hslv item
+hval item
+infs item
+iotw item
+iwbr item
+jdrn item
+jpnt item
+k3m1 item
+k3m2 item
+k3m3 item
+kgal item
+klmm item
+kpin item
+ktrm item
+kybl item
+kygh item
+kymn item
+kysn item
+ledg item
+lgdh item
+lhst item
+lmbr item
+lnrn item
+lure item
+manh item
+mcou item
+mcri item
+mgtk item
+mlst item
+mnsf item
+mnst item
+modt item
+moon item
+mort item
+nflg item
+nspi item
+ocor item
+odef item
+ofir item
+oflg item
+ofr2 item
+ofro item
+oli2 item
+olig item
+oslo item
+oven item
+pams item
+pclr item
+pdi2 item
+pdiv item
+penr item
+pghe item
+pgin item
+pgma item
+phea item
+phlt item
+pinv item
+plcl item
+pman item
+pmna item
+pnvl item
+pnvu item
+pomn item
+pres item
+prvt item
+pspd item
+rag1 item
+ram1 item
+ram2 item
+ram3 item
+ram4 item
+rat3 item
+rat6 item
+rat9 item
+ratc item
+ratf item
+rde0 item
+rde1 item
+rde2 item
+rde3 item
+rde4 item
+rdis item
+rej1 item
+rej2 item
+rej3 item
+rej4 item
+rej5 item
+rej6 item
+rhe1 item
+rhe2 item
+rhe3 item
+rhth item
+rin1 item
+ritd item
+rlif item
+rma2 item
+rman item
+rnec item
+rnsp item
+rots item
+rre1 item
+rre2 item
+rreb item
+rres item
+rspd item
+rspl item
+rsps item
+rst1 item
+rugt item
+rump item
+rwat item
+rwiz item
+sand item
+sbch item
+sbok item
+scav item
+schl item
+sclp item
+scul item
+sehr item
+sfog item
+shar item
+shas item
+shcw item
+shdt item
+shea item
+shen item
+shhn item
+shrs item
+shtm item
+shwd item
+silk item
+skrt item
+sksh item
+skul item
+sman item
+sneg item
+sor1 item
+sor2 item
+sor3 item
+sor4 item
+sor5 item
+sor6 item
+sor7 item
+sor8 item
+sor9 item
+sora item
+sorf item
+soul item
+spre item
+sprn item
+spro item
+spsh item
+srbd item
+sreg item
+sres item
+sror item
+srrc item
+srtl item
+ssan item
+ssil item
+stel item
+stpg item
+stre item
+stwa item
+stwp item
+sxpl item
+tbak item
+tbar item
+tbsm item
+tcas item
+tdex item
+tdx2 item
+tels item
+texp item
+tfar item
+tgrh item
+tgxp item
+thdm item
+thle item
+tin2 item
+tint item
+tkno item
+tlum item
+tmmt item
+tmsc item
+totw item
+tpow item
+tret item
+tsct item
+tst2 item
+tstr item
+uflg item
+vamp item
+vddl item
+vpur item
+war2 item
+ward item
+wcyc item
+whwd item
+wild item
+will item
+wlsd item
+wneg item
+wneu item
+wolg item
+woms item
+wshs item
+wswd item
+wtlg item
