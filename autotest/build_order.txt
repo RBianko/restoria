@@ -47,3 +47,4 @@ tests/bandit_quests.lua
 tests/cast_t1.lua
 
 tests/cast_tier2.lua
+tests/bandit_sets.lua

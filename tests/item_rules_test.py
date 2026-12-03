@@ -115,10 +115,10 @@ class Recipes(unittest.TestCase):
                 self.assertIn(code, ITEMS, f"{result} needs missing {code}")
 
     def test_scroll_text_lists_every_ingredient_count(self):
-        for result in ("I03N", "I03R", "I03U", "I510", "I513", "I516"):
+        for result in ("I03N", "I03R", "I03U", "I510", "I513", "I516", "I590", "I591", "I592"):
             needs = RECIPES[result]
             scroll = needs[0][0]
-            text = ITEMS[scroll]["ides"]
+            text = re.sub(r"\|c\w{8}|\|r", "", ITEMS[scroll]["ides"])
             self.assertIn(re.sub(r"\|c\w{8}|\|r", "", ITEMS[result]["unam"]).split(" (")[0], ITEMS[scroll]["unam"])
             for code, count in needs[1:]:
                 name = re.sub(r"^\(Resource\) ", "", re.sub(r"\|c\w{8}|\|r", "", ITEMS[code]["unam"])).strip()
