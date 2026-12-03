@@ -25,7 +25,7 @@ do
 	end
 
 	function Balar.shellText(left, total)
-		return string.format("ЛЁД %d %%", math.ceil(100 * math.max(left, 0) / total - 0.001))
+		return string.format("ICE %d %%", math.ceil(100 * math.max(left, 0) / total - 0.001))
 	end
 
 	function Balar.avalancheCount(heroes)
