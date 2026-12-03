@@ -1,11 +1,15 @@
 ---
-type: "quest"
-status: "draft"
+type: "material"
+rawcode: "I585"
+status: "in_map"
 ---
 
-Черновик Bandit Camps (2026-12-02), в карте ещё нет.
+%% generated:start %%
+**Sealed Orders** `I585`
 
-Квестовый предмет: падает с Bandit и Burgal, только пока активен квест Sealed Orders (Part 4).
+```
+A letter under Cospar's seal. King Alred wants it.
+```
 
 ### Откуда
 
@@ -62,5 +66,7 @@ views:
       - file.name
       - level
 ```
+%% generated:end %%
 
 ## Заметки
+
