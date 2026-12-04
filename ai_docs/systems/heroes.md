@@ -826,6 +826,7 @@ Warden (custom model) keeps the `Hpal` timing, Elfie and Bard keep the base hero
 | `-suicide` | player.lua siucide | all | yes | `KillUnit(udg_HeroPlayer[pid])` (then Respawn) |
 | Esc | pet.lua PetToggleShow | all | yes | pet show/hide |
 | `-atk` (exact) | atk_debug.lua | all `bj_MAX_PLAYERS` | yes | prints base/dice/primary/bonus/ATK/ARM of selected units |
+| `-holdmove` (exact) | `systems/hold_move.lua` (`Events.onPlayerChat`) | human players | yes | toggles hold to move for the caller, prints `Hold to move: on/off` (`systems/game_systems.md`) |
 
 Prefix triggers (`delete item`, `zoom`, `time`, `gameinfo`, `siucide`) register `"-"` with
 non-exact match and filter with `SubStringBJ` (1-based, inclusive).

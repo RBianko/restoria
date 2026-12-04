@@ -272,6 +272,16 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     pruned; set from memory of the stock data, not read from the game files.
   - Meteor now takes cast point + 2.0 s + its 1.5 s fall: about 4 s from the order to the impact (owner kept the fall).
   - No balance compensation for the cast time (owner): these casters lose auto-attack time and can be interrupted.
+- Hold to move (2026-12-04, branch `feat/hold-to-move`, `systems/game_systems.md` "Hold to move"): right button held
+  after a ground click keeps the clicked units walking after the cursor; `-holdmove` toggles it per player. Autotests
+  `hold_move_*` feed the mouse handlers directly and are not yet run in game. Open:
+  - Needs the owner's hand: the real mouse (hold, drag, release, a click on an enemy, an item and an NPC, the minimap,
+    releasing over the console), in single player and in a multiplayer game (lag, desync).
+  - Engine assumptions not verified (`systems/libs.md`, "Mouse events"): cursor readings over UI and off the map, the
+    order of mouse-down and smart order, move events while dragging, a missed mouse-up over UI, the network cost of
+    mouse-move events and whether disabling the trigger cuts it.
+  - Decisions to confirm: a foreign order drops only the unit that got it (the pet follow script's order would otherwise
+    stop the hero); a player's spell order ends following for that hero instead of pausing it; the toggle is not saved.
 
 ## Decisions for the owner
 - Elixirs (2026-12-02): ~~tier 1 `I017` heals 125 when the hero drinks it (stock `AIh1` modified to 125) but 150 when the pet uses it (`PET_POTIONS` in `heroes/pet.lua`), and its tooltip says 150~~ (2026-12-03, owner: 125 for hero, pet and tooltip; `tests/item_rules_test.py` checks all tiers). Tier amounts and prices (300 / 600 / 1000 HP, 120 / 240 / 400 MP; 45-270 gold) are a designer pick, not balanced against hero HP.

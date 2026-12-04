@@ -201,6 +201,30 @@ unit the player selected (`PK_TestCommandsUnit[pid]`).
 
 ## Engine and transpilation quirks
 
+### Mouse events (hold to move, 2026-12-04; none verified in game yet)
+`systems/hold_move.lua` is built on these. Known from the API, not measured here:
+- `EVENT_PLAYER_MOUSE_DOWN` / `_UP` / `_MOVE` are player events (`TriggerRegisterPlayerEvent`); their getters
+  `BlzGetTriggerPlayerMouseX/Y/Button` are read inside the event and are assumed synced (the event runs on every
+  client), so orders issued from them are safe. Async alternatives (`BlzGetMouseFocusUnit`, `BlzGetMouseScreenPos*`,
+  `BlzIsMouseButtonPressed`, camera reads) are never used for orders.
+- `GroupEnumUnitsSelected` is not used for decisions; selection changes come from `EVENT_PLAYER_UNIT_DESELECTED`.
+
+Assumed, each with what could fail:
+- The cursor over UI (console, minimap, command card) or off the map reads 0,0 or a stale point. Guards: 0,0 and
+  points outside `bj_mapInitialPlayableArea` are ignored; a click counts only if its smart order point is within 256 of
+  the mouse-down point. If the natives report something else over UI, a hold could steer the hero to a wrong point.
+- The order of a right-click's mouse-down and its smart order event is unknown; the module accepts either within 0.5 s.
+  If the network ever spaces them wider, holding does nothing.
+- Mouse-move events keep firing while the right button is held (drag). If not, the hero only walks to the click.
+- A right mouse-up over UI may not fire. Following then lasts until the next click; with the cursor back over the world
+  the hero would keep walking after it with the button up.
+- Network cost: a registered `EVENT_PLAYER_MOUSE_MOVE` makes the client send its cursor moves. The module keeps one
+  move trigger per human player and enables it only while that player's right button is down; whether a disabled
+  trigger stops the traffic, or registration alone decides it, is unknown.
+- Order events fire synchronously inside `IssuePointOrderById` (the module also matches its own orders by point, so it
+  does not depend on this).
+- A shift-queued right-click is indistinguishable from a plain one; holding after it replaces the queue with moves.
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 
