@@ -388,7 +388,7 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's telepor
   are skipped. It prints a green `+N` of the actually healed amount (rounded; nothing when it rounds to 0) for all players
   and returns the healed amount. Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet HP elixirs (`PET_POTIONS`),
   Amatista life steal, Noaru bird +500. `Heal.onApplied(handler)` runs `handler(source, target, healed)` (`SafeCall`) after every
-  heal that restored life (Living Sap of I520). Boss resets, pet HP sync, regeneration and object-data potions do not print (owner
+  heal that restored life (Living Sap of I520, the boss damage meter in `systems/bosses.md`). Boss resets, pet HP sync, regeneration and object-data potions do not print (owner
   decision: no polling). The Bribe Heal Event (`heal_printer.lua`, 0.05 s loop, `udg_NextHeal*`, `gg_trg_Heal_Unit`) is gone.
   Tests: `tests/heal_test.lua`, `autotest/tests/heal.lua`.
 
