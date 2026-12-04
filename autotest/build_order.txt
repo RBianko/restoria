@@ -50,3 +50,4 @@ tests/cast_tier2.lua
 tests/frozen_fields.lua
 tests/boss_cast_bar.lua
 tests/bandit_sets.lua
+tests/hold_move.lua
