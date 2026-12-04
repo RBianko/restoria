@@ -3,6 +3,26 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
+- Buff bar (2026-12-04, branch `feat/buff-panel`, `systems/game_systems.md` "Buff bar"): not run in game. Autotests for
+  the game lane: `--only buff_bar_data,buff_bar_self_buff_timer_refresh,buff_bar_creep_debuff,buff_bar_aura_without_timer,buff_bar_dispel,buff_bar_paused_hero,buff_bar_scripted_api,buff_bar_boss_toolkit,buff_bar_follows_profession_swap,buff_bar_toggle_command,buff_bar_screenshot`.
+  Engine assumptions in `systems/libs.md` "Buff bar" (toc and fdf templates, hover tooltip on a `FRAME`, tooltip height,
+  alpha on the root, ability natives on buff ids, item ability durations). Open:
+  - Needs eyes on screen (capture `buff_bar`): the first icon at (0.075, 0.555) right of the hero icon column and under
+    the top bar, clear of the multiboard, the day/night clock and the boss damage meter; icon size 0.024 and the time
+    text under it; the red debuff border; the forced tooltip (box, title, Buff / Debuff, description, time left);
+    tune `BuffBarPanel.LAYOUT`. Then by hand: a real hover shows the tooltip, the flicker in the last 3 s, 16:9 and the
+    expanded multiboard, a Russian client (stock buff names come from the client's language, custom ones are English).
+  - Scripted effects without a player-facing name and icon stay invisible until their owner passes `show` (or calls
+    `BuffBar.show` / `hide`): the Fallen's souls (`SkillMarks` `SOULS` on the Fallen), the Herald's Rally (`RALLIED` on
+    allies), the Warcrafter's drums mark (`DRUMS`; its native `B8W1` shows), Grove Ring Barkskin (`UnitDeltas.timed`
+    armor in `unique_items.lua`), the Deadly Way bile slow (`UnitDeltas.set` move speed on the hero), Askara's Soul Link
+    (no helper owns it), `Cast.grantInstant` (no production caller). Owner to give names, texts and icons.
+  - Custom buffs with placeholder names would show them if they ever land on a hero: `B00R` and `B01B` "123"; buffs
+    whose name comes from the game (`BNab`, `BUav`, `Bbsk`, `Bfro`, stock ones) show the client's stock text.
+  - Timers are estimates: the poll that saw the buff + the caster's hero duration; a refresh is any plausible cast of a
+    linked ability within 2 s (an unrelated area cast can restart a timer); a buff from a missile slower than 2 s gets
+    no time. Side guesses (`python3 tools/gen_buffs.py report`) were reviewed once; wrong ones go in `HARMFUL_OVERRIDES`.
+  - Cost: 224 buff checks per hero every 0.25 s (about 6300 `GetUnitAbilityLevel` calls per second with 7 heroes).
 - Frozen Fields teleport (2026-12-03, branch `feat/tp-frozen-fields`): button "Frozen Fields (40th level)" in the Icy
   Hills dialog to the owner's `TP_frozen_fields`, and a provisional `frozen_fields` zone title box (-17664, -20320)..
   (-10336, -14500) carved out of Frozen Valley (the L40-42 creep tier). Owner to confirm the name, the level label and

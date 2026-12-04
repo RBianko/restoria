@@ -225,6 +225,36 @@ Assumed, each with what could fail:
   does not depend on this).
 - A shift-queued right-click is indistinguishable from a plain one; holding after it replaces the queue with moves.
 
+### Buff bar (2026-12-04, not run in game yet)
+`systems/buff_bar*.lua` (`game_systems.md` "Buff bar"). Already shown elsewhere and relied on: `GetUnitAbilityLevel(u, buffId) > 0`
+reads a buff (many autotests); `BlzGetAbilityRealLevelField(BlzGetUnitAbility(u, id), ABILITY_RLF_DURATION_HERO, level - 1)`
+on a unit's ability (`rider.lua`, `cast_t1` tests); buff timers stand still on a paused unit; an aura buff lingers after
+leaving or the ward's death; a self-only aura skips an invulnerable unit; `UnitRemoveBuffs` by side; `TEXT` and `BACKDROP`
+frames by type, `BlzFrameSetTexture`, `BlzFrameIsVisible`. The engine has no native that lists a unit's buffs or returns a
+buff's remaining time, hence the polling and the cast-based timers.
+
+Assumed, each with what could fail and the fallback:
+- `BlzLoadTOCFile("war3mapImported\\RestoriaBuffBar.toc")` loads the two imported fdf files, and `BlzCreateFrame(template,
+  owner, 0, n)` + `BlzGetFrameByName(child, n)` return the slot's children (first fdf use in this map). Fallback in code: one
+  chat line and slots built by type; a slot whose template does not create falls back alone.
+- `BlzFrameSetTooltip(slotRoot, tooltip)` shows the tooltip while the cursor is over the `FRAME` root, with the bar's parent
+  disabled (`BlzFrameSetEnable(parent, false)`, copied from Buff Bot). If hover does not reach it, there is no tooltip; the
+  screenshot test forces one visible, which proves the layout, not the hover.
+- `BlzFrameGetHeight` of a `TEXT` sized `(w, 0)` returns its wrapped height (Buff Bot sizes the tooltip box from it); if not,
+  the box keeps a wrong height.
+- `BlzFrameSetAlpha` on the slot root fades its children (flicker); if not, only the root fades and nothing visible flickers.
+- `BlzGetAbilityTooltip(buffId, 0)`, `BlzGetAbilityExtendedTooltip(buffId, 0)`, `BlzGetAbilityIcon(buffId)` and
+  `GetObjectName(buffId)` return the buff's status bar title, text and icon (used only for stock buffs, whose texts the
+  generator cannot read; custom buffs carry `ftip` / `fube` / `fart` in the registry). Fallbacks: the next native, then the
+  rawcode as the name, an empty description and `BTNTemp`. The texts are in the client's language (local draw only).
+- The duration read at the cast is the one the engine gives a hero: `ABILITY_RLF_DURATION_HERO` of the casting unit's
+  ability, also for item abilities (`BlzGetUnitAbility` on an item's ability) and dummies. If an item ability reads nil or 0,
+  that buff shows without a time.
+- A buff lands within `WINDOW` (2 s) of the spell effect (missiles); a slower missile leaves the buff without a time.
+- Frame names `ConsoleUIBackdrop` (parent, Buff Bot's choice; falls back to `ORIGIN_FRAME_GAME_UI`), textures
+  `ReplaceableTextures\TeamColor\TeamColor00.blp` (red debuff border strips) and
+  `UI\Widgets\ToolTips\Human\human-tooltip-background.blp` (plain fallback tooltip) exist.
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 
