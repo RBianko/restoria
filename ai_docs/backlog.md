@@ -272,9 +272,10 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     pruned; set from memory of the stock data, not read from the game files.
   - Meteor now takes cast point + 2.0 s + its 1.5 s fall: about 4 s from the order to the impact (owner kept the fall).
   - No balance compensation for the cast time (owner): these casters lose auto-attack time and can be interrupted.
-- Hold to move (2026-12-04, branch `feat/hold-to-move`, `systems/game_systems.md` "Hold to move"): right button held
-  after a ground click keeps the clicked units walking after the cursor; `-holdmove` toggles it per player. Autotests
-  `hold_move_*` feed the mouse handlers directly and are not yet run in game. Open:
+- Hold to move (2026-12-04, merged 1877ecb, test build b011, `systems/game_systems.md` "Hold to move"): right button
+  held after a ground click keeps the clicked units walking after the cursor; `-holdmove` toggles it per player.
+  Autotests `hold_move_*` feed the mouse handlers directly: 6/6 on macOS, and the mouse triggers register at init with
+  no Lua error. Open:
   - Needs the owner's hand: the real mouse (hold, drag, release, a click on an enemy, an item and an NPC, the minimap,
     releasing over the console), in single player and in a multiplayer game (lag, desync).
   - Engine assumptions not verified (`systems/libs.md`, "Mouse events"): cursor readings over UI and off the map, the
@@ -283,16 +284,13 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Decisions to confirm: a foreign order drops only the unit that got it (the pet follow script's order would otherwise
     stop the hero); a player's spell order ends following for that hero instead of pausing it; the toggle is not saved.
 
-- Boss damage meter (2026-12-04, branch `feat/boss-dps-meter`, `systems/bosses.md` "Boss damage meter"). Autotests
-  `boss_meter_*` not yet run in game. Open:
-  - Engine assumptions: a typeless `BUTTON` frame receives `FRAMEEVENT_CONTROL_CLICK` and `BlzFrameClick` fires it
-    (`boss_meter_close_button`); `BlzFrameIsVisible` and `BlzFrameSetAlpha` work on a `SIMPLESTATUSBAR`; a plate under
-    `ConsoleUI` may swallow world clicks on the right side while the panel is up (30 s).
-  - Needs eyes on screen (`boss_meter`, `boss_meter_full` captures): the default `TEXT` size against the 0.0135 row
-    pitch (rows may overlap or clip), column widths for 12-character names and `999.9k`, the title for long boss names
-    (Grif), readability of the half-tinted share bars (yellow and dark blue players), the `BTNCancel` close icon, the
-    position at 16:9 (anchored at the 4:3 right edge, so it floats left of the true screen edge) and against the
-    multiboard with 7 players.
+- Boss damage meter (2026-12-04, merged 0091268, test build b011, `systems/bosses.md` "Boss damage meter").
+  Autotests `boss_meter_*` 7/7 on macOS; close button, frame visibility, alpha and resize confirmed (`systems/libs.md`);
+  captures show a readable table (rows apart, columns aligned, icon and bars visible, nothing covered). Open:
+  - Needs the owner's hand: whether the plate swallows a right-click on the world under it while the panel is up (30 s);
+    a real mouse click on the close icon.
+  - Needs eyes on screen: `999.9k` and a long boss name (Grif) in the title, the dark purple player colour on the black
+    plate (hard to read in the capture), the position at 16:9 and against the expanded multiboard with 7 players.
   - Rules to confirm with the owner: heals count only inside the fight's area (arena rect or leash radius); damage to
     adds counts only for units the fight tracks (`fight:spawn/track`); a kill nobody damaged shows nothing; the panel
     also pops during other autotests that kill bosses.

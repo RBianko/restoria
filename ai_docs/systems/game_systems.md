@@ -473,8 +473,8 @@ A plain right-click is untouched: the engine's own smart order (move, attack, pi
 - **Toggle.** On for every human player at start; `-holdmove` (exact) flips it for the caller and prints
   `Hold to move: on|off`. Not saved.
 - **Tests.** In game (`autotest/tests/hold_move.lua`, `hold_move_*`) the tests call `HoldMove.mouseDown` /
-  `mouseUp` / `mouseMove` (the handlers the mouse triggers call) plus a script `smart` order for the click; the real
-  mouse is untested (`backlog.md`).
+  `mouseUp` / `mouseMove` (the handlers the mouse triggers call) plus a script `smart` order for the click, on open
+  ground at (256, -11334); 6/6 pass on macOS (2026-12-04). The real mouse is untested (`backlog.md`).
 
 ## Suspicious code
 

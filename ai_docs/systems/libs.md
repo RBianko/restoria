@@ -201,8 +201,8 @@ unit the player selected (`PK_TestCommandsUnit[pid]`).
 
 ## Engine and transpilation quirks
 
-### Mouse events (hold to move, 2026-12-04; none verified in game yet)
-`systems/hold_move.lua` is built on these. Known from the API, not measured here:
+### Mouse events (hold to move, 2026-12-04)
+`systems/hold_move.lua` is built on these. Shown in game (macOS, `hold_move_*`, 2026-12-04): the natives exist and the mouse down/up/move triggers register at init with no Lua error; the module walks, turns, stops and leaves casts and enemy clicks alone when fed through its handlers. The real mouse itself is not scriptable, so everything below stays unmeasured. Known from the API:
 - `EVENT_PLAYER_MOUSE_DOWN` / `_UP` / `_MOVE` are player events (`TriggerRegisterPlayerEvent`); their getters
   `BlzGetTriggerPlayerMouseX/Y/Button` are read inside the event and are assumed synced (the event runs on every
   client), so orders issued from them are safe. Async alternatives (`BlzGetMouseFocusUnit`, `BlzGetMouseScreenPos*`,
@@ -331,7 +331,7 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | Attack backswing longer than cooldown minus damage point? | Trimmed: The Captain `hcth` (point 0.5, backswing 0.5, cooldown 1.0) reads backswing 0.49 through `UNIT_WEAPON_RF_ATTACK_BACKSWING_POINT`. |
 | Delay from `EVENT_PLAYER_UNIT_ATTACKED` to the attack's damage (`hero_attack_data_in_game`, AGI 0)? | Melee: the damage point (Berserk 0.33 → 0.31 s). Ranged: damage point + flight (Sniper 0.72 + 500 / 900 → 1.19 s). |
 | Attack swings counted by `EVENT_PLAYER_UNIT_ATTACKED` against a target walking out of range? | Not all become shots: the hero chases and drops some started swings (Sniper, range 600: 4 starts, 3 hits, with homing on and off alike). With range 2500 every swing landed (4 of 4, homing on). Whether a non-homing arrow can miss was not isolated; profession heroes keep homing on. |
-| A panel of frames by type without fdf/toc (boss damage meter, 2026-12-04; unverified until `boss_meter_*` runs)? | Assumed from the cast bar facts: `SIMPLESTATUSBAR` plates and bars under `ConsoleUI` (cleared points, then `SetAbsPoint` + `SetSize`; children draw over their parent), `TEXT` and `FRAME` on `ORIGIN_FRAME_GAME_UI` draw over them. New and unchecked: a typeless `BUTTON` with a `BACKDROP` child (`BlzFrameSetAllPoints`) as a clickable icon, `BlzTriggerRegisterFrameEvent(..., FRAMEEVENT_CONTROL_CLICK)`, `BlzFrameClick` firing that event, `BlzFrameIsVisible` and `BlzFrameSetAlpha` on a `SIMPLESTATUSBAR`, `BlzFrameSetSize` on a frame anchored by one `TOPRIGHT` abs point keeping that corner. |
+| A panel of frames by type without fdf/toc (boss damage meter, 2026-12-04, `boss_meter_*` on macOS)? | Works as built: `SIMPLESTATUSBAR` plate and share bars under `ConsoleUI`, `TEXT` and `FRAME` on `ORIGIN_FRAME_GAME_UI` over them (captures `boss_meter.png`, `boss_meter_full.png`). Confirmed: a typeless `BUTTON` with a `BACKDROP` child (`BlzFrameSetAllPoints`) shows the `BTNCancel` icon, and `BlzFrameClick` on it fires its `FRAMEEVENT_CONTROL_CLICK` trigger (`boss_meter_close_button`); `BlzFrameIsVisible` reads a `SIMPLESTATUSBAR` correctly both ways; `BlzFrameSetAlpha(plate, 210)` leaves it see-through; `BlzFrameSetSize` on a frame anchored by one `TOPRIGHT` abs point keeps that corner (4-row and 8-row plates share the top and right edge). The default `TEXT` size fits the 0.0135 row pitch with no overlap. Not shown: whether the plate swallows a real right-click on the world under it. |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses
