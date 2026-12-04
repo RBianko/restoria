@@ -30145,7 +30145,7 @@ do
 	end
 end
 BuffBarPanel = {
-	LAYOUT = {x = 0.075, y = 0.555, size = 0.024},
+	LAYOUT = {x = 0.05, y = 0.555, size = 0.024},
 }
 
 do
@@ -30192,7 +30192,7 @@ do
 		s.icon = BlzGetFrameByName("RestoriaBuffIconBackdrop", n)
 		s.time = BlzGetFrameByName("RestoriaBuffIconText", n)
 		s.stacks = BlzGetFrameByName("RestoriaBuffIconStacks", n)
-		s.tip = BlzCreateFrame("RestoriaBuffTooltip", root, 0, n)
+		s.tip = BlzCreateFrame("RestoriaBuffTooltip", parent, 0, n)
 		s.title = BlzGetFrameByName("RestoriaBuffTooltipTitle", n)
 		s.kind = BlzGetFrameByName("RestoriaBuffTooltipType", n)
 		s.value = BlzGetFrameByName("RestoriaBuffTooltipValue", n)
@@ -30215,7 +30215,7 @@ do
 		s.icon = BlzCreateFrameByType("BACKDROP", "RestoriaBuffIconPlainBackdrop", root, "", n)
 		s.time = plainText("RestoriaBuffIconPlainText", root, n)
 		s.stacks = plainText("RestoriaBuffIconPlainStacks", root, n)
-		s.tip = BlzCreateFrameByType("BACKDROP", "RestoriaBuffTooltipPlain", root, "", n)
+		s.tip = BlzCreateFrameByType("BACKDROP", "RestoriaBuffTooltipPlain", parent, "", n)
 		BlzFrameSetTexture(s.tip, "UI\\Widgets\\ToolTips\\Human\\human-tooltip-background.blp", 0, true)
 		s.title = plainText("RestoriaBuffTooltipPlainTitle", s.tip, n)
 		s.kind = plainText("RestoriaBuffTooltipPlainType", s.tip, n)
@@ -30255,7 +30255,8 @@ do
 		BlzFrameSetTextAlignment(s.stacks, TEXT_JUSTIFY_BOTTOM, TEXT_JUSTIFY_RIGHT)
 		BlzFrameSetEnable(s.stacks, false)
 		BlzFrameClearAllPoints(s.tip)
-		BlzFrameSetPoint(s.tip, FRAMEPOINT_TOPLEFT, s.icon, FRAMEPOINT_BOTTOMRIGHT, 0, 0)
+		BlzFrameSetPoint(s.tip, FRAMEPOINT_TOPLEFT, s.icon, FRAMEPOINT_BOTTOMLEFT, 0, row == 1 and -(L.size + 0.028) or -0.015)
+		BlzFrameSetLevel(s.tip, 5)
 		BlzFrameSetSize(s.tip, TOOLTIP_W + 0.01, 0.05)
 		BlzFrameSetTextAlignment(s.kind, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_RIGHT)
 		BlzFrameSetTooltip(s.root, s.tip)
@@ -30371,6 +30372,9 @@ do
 				end
 				if changed(s, "shown", e ~= nil) then
 					BlzFrameSetVisible(s.root, e ~= nil)
+					if e == nil then
+						BlzFrameSetVisible(s.tip, false)
+					end
 				end
 			end
 		end

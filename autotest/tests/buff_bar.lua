@@ -386,6 +386,10 @@ do
 				AT_Log("INFO SCREENSHOT buff_bar")
 				AT_Wait(0.60)
 				BuffBarPanel.showTooltip(1, 2, false)
+				BuffBarPanel.showTooltip(2, 1, true)
+				AT_Log("INFO SCREENSHOT buff_bar_debuff_tip")
+				AT_Wait(0.60)
+				BuffBarPanel.showTooltip(2, 1, false)
 			end)
 			for _, key in ipairs({"shot_shield", "shot_blessing", "shot_inspired", "shot_ward", "shot_bleed", "shot_weak"}) do
 				BuffBar.hide(h, key)
