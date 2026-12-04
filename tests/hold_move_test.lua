@@ -230,4 +230,102 @@ test("order of an unrelated unit before the window does not follow", function()
 	check(#run(s, 0.7, 1.2) == 0, "late ground order adopted")
 end)
 
+local function runArrows(s, from, to, step)
+	local arrows = {}
+	local now = from
+	while now <= to + 1e-9 do
+		if step ~= nil then
+			step(now)
+		end
+		local orders, arrow = R.tick(s, now)
+		for _, o in ipairs(orders) do
+			R.order(s, now, o.unit, "ground", o.x, o.y, false)
+		end
+		if arrow ~= nil then
+			arrows[#arrows + 1] = {x = arrow.x, y = arrow.y, at = now}
+		end
+		now = now + T.TICK
+	end
+	return arrows
+end
+
+test("arrows: first follow order marks, then at most one per gap", function()
+	local s = R.new(BOUNDS)
+	groundClick(s, 0, 100, 100)
+	R.move(s, 400, 100)
+	local first = runArrows(s, 0, T.DELAY)
+	check(#first == 1 and first[1].x == 400 and first[1].at >= T.DELAY - 1e-6, "first follow order not marked")
+	local x = 400
+	local arrows = runArrows(s, T.DELAY + T.TICK, T.DELAY + 1.5, function()
+		x = x + 30
+		R.move(s, x, 100)
+	end)
+	check(#arrows >= 3, "too few arrows while dragging: " .. #arrows)
+	local last = first[1].at
+	for _, a in ipairs(arrows) do
+		check(a.at - last >= T.ARROW_GAP - 1e-6, "arrow inside the gap at " .. a.at)
+		last = a.at
+	end
+end)
+
+test("arrows: an order inside the gap is not marked, the next one after it is", function()
+	local s = R.new(BOUNDS)
+	groundClick(s, 0, 100, 100)
+	R.move(s, 400, 100)
+	check(#runArrows(s, 0, T.DELAY) == 1, "first")
+	R.move(s, 600, 100)
+	local _, arrow = R.tick(s, T.DELAY + T.REPEAT)
+	check(arrow == nil, "marked inside the gap")
+	R.move(s, 800, 100)
+	local orders
+	orders, arrow = R.tick(s, T.DELAY + 2 * T.REPEAT)
+	check(#orders == 1 and arrow == nil, "second order inside the gap")
+	R.move(s, 1000, 100)
+	orders, arrow = R.tick(s, T.DELAY + T.ARROW_GAP)
+	check(#orders == 1 and arrow ~= nil and arrow.x == 1000, "order after the gap not marked")
+end)
+
+test("arrows: a stopped cursor gets one final mark and no more", function()
+	local s = R.new(BOUNDS)
+	groundClick(s, 0, 100, 100)
+	R.move(s, 400, 100)
+	runArrows(s, 0, T.DELAY)
+	R.move(s, 700, 100)
+	local arrows = runArrows(s, T.DELAY + T.REPEAT, T.DELAY + 2.0)
+	check(#arrows == 1, "final marks: " .. #arrows)
+	check(arrows[1].x == 700 and arrows[1].at >= T.DELAY + T.ARROW_GAP - 1e-6, "final mark point or time")
+end)
+
+test("arrows: none while off, after release or after a left click", function()
+	local s = R.new(BOUNDS)
+	R.setEnabled(s, false)
+	groundClick(s, 0, 100, 100)
+	R.move(s, 400, 100)
+	check(#runArrows(s, 0, 1.0) == 0, "arrow while off")
+	R.up(s)
+	R.setEnabled(s, true)
+	groundClick(s, 2, 100, 100)
+	R.move(s, 400, 100)
+	check(#runArrows(s, 2, 2 + T.DELAY) == 1, "first arrow after turning back on")
+	R.move(s, 700, 100)
+	R.tick(s, 2 + T.DELAY + T.REPEAT)
+	R.up(s)
+	check(#runArrows(s, 2.5, 4) == 0, "pending arrow shown after release")
+	groundClick(s, 5, 100, 100)
+	R.move(s, 400, 100)
+	check(#runArrows(s, 5, 5 + T.DELAY) == 1, "new hold not marked at once")
+	R.move(s, 700, 100)
+	R.tick(s, 5 + T.DELAY + T.REPEAT)
+	R.setEnabled(s, false)
+	check(#runArrows(s, 5.5, 7) == 0, "pending arrow shown after turning off")
+	R.setEnabled(s, true)
+	groundClick(s, 8, 100, 100)
+	R.move(s, 400, 100)
+	runArrows(s, 8, 8 + T.DELAY)
+	R.move(s, 700, 100)
+	R.tick(s, 8 + T.DELAY + T.REPEAT)
+	R.left(s)
+	check(#runArrows(s, 8.5, 10) == 0, "pending arrow shown after a left click")
+end)
+
 print("hold_move: " .. passed .. " tests passed")

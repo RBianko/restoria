@@ -3,6 +3,8 @@ do
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
 	local RIGHT = MOUSE_BUTTON_TYPE_RIGHT
 	local X, Y = 256, -11334
+	local TUNING = HoldMoveRules.TUNING
+	local ARROW_LIFE = TUNING.ARROW_LIFE
 	local spawned = {}
 	local castLog = {}
 
@@ -57,6 +59,7 @@ do
 			local ok, err = pcall(fn)
 			release()
 			HoldMove.setEnabled(P, true)
+			TUNING.ARROW_LIFE = ARROW_LIFE
 			for i = #spawned, 1, -1 do
 				RemoveUnit(spawned[i])
 				spawned[i] = nil
@@ -194,5 +197,88 @@ do
 		if not ok then
 			error(err, 0)
 		end
+	end)
+
+	local function circlePoint(i, steps)
+		local a = -math.pi / 2 + i * 2 * math.pi / steps
+		return X + 100 + 250 * math.cos(a), Y + 250 + 250 * math.sin(a)
+	end
+
+	-- Drags the held cursor around a circle from the click point, sampling when a new arrow appears.
+	local function dragCircle(seconds, times)
+		local steps = math.floor(seconds / 0.10 + 0.5)
+		local last = HoldMove.arrowCount(P)
+		local function sample()
+			AT_Wait(0.05)
+			local n = HoldMove.arrowCount(P)
+			if n ~= last then
+				times[#times + 1] = Clock.now()
+				last = n
+			end
+		end
+		for i = 1, steps do
+			HoldMove.mouseMove(P, circlePoint(i, steps))
+			sample()
+			sample()
+		end
+		for _ = 1, 12 do
+			sample()
+		end
+	end
+
+	test("hold_move_arrows_throttled", function()
+		for i = 0, 3 do
+			walkable(circlePoint(i * 4, 16))
+		end
+		local u = hero()
+		local before = HoldMove.arrowCount(P)
+		local times = {}
+		local start = Clock.now()
+		groundClick({u}, X + 100, Y)
+		AT_Wait(0.1)
+		dragCircle(1.5, times)
+		local shown = HoldMove.arrowCount(P) - before
+		local bound = 1 + math.floor((Clock.now() - start) / TUNING.ARROW_GAP)
+		AT_Check(shown >= 2, "arrows over the drag: " .. shown)
+		AT_Check(shown <= bound, "arrows over the drag: " .. shown .. ", bound " .. bound)
+		for i = 2, #times do
+			AT_Check(times[i] - times[i - 1] >= TUNING.ARROW_GAP - 0.10, "arrows " .. (times[i] - times[i - 1]) .. " s apart")
+		end
+	end)
+
+	test("hold_move_arrows_off", function()
+		for i = 0, 3 do
+			walkable(circlePoint(i * 4, 16))
+		end
+		local u = hero()
+		AT_Chat(P, "-holdmove")
+		AT_Check(not HoldMove.enabled(P), "still enabled")
+		local before = HoldMove.arrowCount(P)
+		groundClick({u}, X + 100, Y)
+		AT_Wait(0.1)
+		dragCircle(1.5, {})
+		AT_Equal(HoldMove.arrowCount(P) - before, 0, "arrows while off")
+	end)
+
+	-- The arrow is frozen mid-animation and kept past its normal life so the capture catches it.
+	test("hold_move_arrows_screenshot", function()
+		walkable(X + 500, Y)
+		local u = hero()
+		SetCameraPosition(X + 300, Y)
+		TUNING.ARROW_LIFE = 3.00
+		local before = HoldMove.arrowCount(P)
+		groundClick({u}, X + 100, Y)
+		AT_Wait(0.1)
+		HoldMove.mouseMove(P, X + 500, Y)
+		AT_Check(AT_WaitUntil(function() return HoldMove.arrowCount(P) > before end, 1.0, 0.05), "no arrow shown")
+		local e = HoldMove.lastArrow(P)
+		AT_Check(e ~= nil, "no live arrow")
+		BlzSetSpecialEffectTimeScale(e, 0.00)
+		BlzSetSpecialEffectTime(e, 0.25)
+		release()
+		ClearTextMessages()
+		AT_Log("INFO SCREENSHOT hold_move_arrows")
+		AT_Wait(0.60)
+		AT_Equal(HoldMove.arrowCount(P) - before, 1, "arrows after the release")
 	end)
 end
