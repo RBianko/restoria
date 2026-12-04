@@ -5,6 +5,7 @@ do
 	local ABILITY_ORDERS = 852000
 	local states = {}
 	local moveTriggers = {}
+	local tracking = {}
 	local bounds = nil
 	local timer = nil
 	local running = false
@@ -20,10 +21,12 @@ do
 	end
 
 	local function setMoveTracking(p, on)
-		local t = moveTriggers[GetPlayerId(p)]
-		if t == nil then
+		local id = GetPlayerId(p)
+		local t = moveTriggers[id]
+		if t == nil or tracking[id] == on then
 			return
 		end
+		tracking[id] = on
 		if on then
 			EnableTrigger(t)
 		else
@@ -50,6 +53,8 @@ do
 				end
 				if s.down and s.phase ~= "idle" then
 					busy = true
+				else
+					setMoveTracking(Player(id), false)
 				end
 			end
 		end
@@ -181,6 +186,7 @@ do
 				end)
 				DisableTrigger(move)
 				moveTriggers[id] = move
+				tracking[id] = false
 			end
 		end
 		TriggerAddAction(buttons, function()

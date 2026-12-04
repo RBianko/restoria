@@ -152,7 +152,9 @@ do
 	-- Returns {unit, x, y} move orders to issue now; paused(unit) true skips that unit this tick.
 	function HoldMoveRules.tick(s, now, paused)
 		local orders = {}
-		if s.phase == "pending" and s.down and now - s.downAt >= T.DELAY - 1e-6 and #s.followers > 0 then
+		if s.phase == "pending" and #s.followers == 0 and now - s.downAt > T.CLICK_WINDOW then
+			s.phase = "idle"
+		elseif s.phase == "pending" and s.down and now - s.downAt >= T.DELAY - 1e-6 and #s.followers > 0 then
 			s.phase = "follow"
 		end
 		if s.phase ~= "follow" then
