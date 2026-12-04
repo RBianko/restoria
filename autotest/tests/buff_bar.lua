@@ -1,0 +1,398 @@
+do
+	local P = Player(0)
+	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
+	local SPOT_X, SPOT_Y = 256.0, -11334.0
+	local ID = "vulfern"
+
+	local function hero()
+		return udg_HeroPlayer[1]
+	end
+
+	local function fmt(x)
+		return x and string.format("%.2f", x) or "nil"
+	end
+
+	local function find(row, key)
+		local list = BuffBar.rows(P)[row]
+		for i = 1, #list do
+			if list[i].key == key then
+				return list[i], i
+			end
+		end
+		return nil
+	end
+
+	local function left(e)
+		return e ~= nil and e.expires ~= nil and e.expires - Clock.now() or nil
+	end
+
+	local function waitFor(row, key, timeout)
+		local e = nil
+		AT_WaitUntil(function()
+			e = find(row, key)
+			return e ~= nil
+		end, timeout or 1.00, 0.05)
+		return e
+	end
+
+	local function waitGone(row, key, timeout)
+		return AT_WaitUntil(function() return find(row, key) == nil end, timeout, 0.05)
+	end
+
+	local function has(u, buff)
+		return GetUnitAbilityLevel(u, FourCC(buff)) > 0
+	end
+
+	-- The player's hero on open ground, vulnerable (stock buffs skip invulnerable units) but guarded, unpaused.
+	local function withHero(fn)
+		local h = hero()
+		local x, y = GetUnitX(h), GetUnitY(h)
+		SetUnitPosition(h, SPOT_X, SPOT_Y)
+		SetUnitInvulnerable(h, false)
+		PauseUnit(h, false)
+		UnitRemoveBuffs(h, true, true)
+		BT_Full(h)
+		BT_Guarded[h] = true
+		AT_Wait(0.30)
+		local ok, err = pcall(fn, h)
+		PauseUnit(h, false)
+		UnitRemoveBuffs(h, true, true)
+		SetUnitInvulnerable(h, true)
+		BT_Guarded[h] = nil
+		SetUnitPosition(h, x, y)
+		AT_Wait(0.30)
+		if not ok then
+			error(err, 0)
+		end
+	end
+
+	local function creepSource(h)
+		local u = CreateUnit(AGGRO, FourCC("hfoo"), GetUnitX(h) + 250, GetUnitY(h), 180.0)
+		PauseUnit(u, true)
+		SetUnitInvulnerable(u, true)
+		return u
+	end
+
+	local function slowHero(h, source)
+		local ok = DummyCast.target(source, "A2N4", 1, "slow", h)
+		AT_Check(ok, "creep slow A2N4 refused")
+	end
+
+	AT_Test("buff_bar_data", function()
+		local T = BuffBarRules.TUNING
+		AT_Equal(T.POLL, 0.25, "poll interval")
+		AT_Equal(T.MAX, 12, "icons per row")
+		AT_Equal(T.FLICKER, 3.00, "flicker window")
+		AT_Check(BuffBar.registrySize() > 150, "registry size " .. BuffBar.registrySize())
+		local link = BuffBar.linkOf("A2N4")
+		AT_Check(link ~= nil and link.buffs[1] == "Bslo", "A2N4 not linked to Bslo")
+		AT_Check(BuffBar.linkOf("A02O") ~= nil, "A02O not linked")
+		for row = 1, 2 do
+			for i = 1, T.MAX do
+				local s = BuffBarPanel.slot(row, i)
+				AT_Check(s ~= nil and s.root ~= nil and s.icon ~= nil and s.time ~= nil and s.tip ~= nil, "slot " .. row .. "/" .. i .. " missing")
+			end
+		end
+		AT_Check(BuffBar.isEnabled(P), "bar off at start")
+		local L = BuffBarPanel.LAYOUT
+		AT_Log("INFO buff_bar: registry " .. BuffBar.registrySize() .. ", templated frames " .. tostring(BuffBarPanel.templated())
+			.. ", layout x " .. L.x .. " y " .. L.y .. " size " .. L.size)
+	end)
+
+	AT_Test("buff_bar_self_buff_timer_refresh", function()
+		withHero(function(h)
+			local id = FourCC("A02O")
+			UnitAddAbility(h, id)
+			local ok, err = pcall(function()
+				AT_Check(IssueImmediateOrder(h, "berserk"), "berserk order refused")
+				local e = waitFor("buffs", "B00W", 1.00)
+				AT_Check(e ~= nil, "Fury B00W not on the bar (buff on hero: " .. tostring(has(h, "B00W")) .. ")")
+				local first = left(e)
+				AT_Log("INFO buff_bar self buff: B00W first seen with " .. fmt(first) .. " s left")
+				AT_Check(first ~= nil and first > 4.20 and first <= 5.01, "timer " .. fmt(first) .. ", ability 5 s")
+				local _, index = find("buffs", "B00W")
+				AT_Check(BlzFrameIsVisible(BuffBarPanel.slot(1, index).root), "icon frame not visible")
+				AT_Wait(1.50)
+				local before = left(find("buffs", "B00W"))
+				BlzEndUnitAbilityCooldown(h, id)
+				IssueImmediateOrder(h, "stop")
+				AT_Check(IssueImmediateOrder(h, "berserk"), "recast refused")
+				local recast = Clock.now()
+				AT_Check(AT_WaitUntil(function()
+					local x = left(find("buffs", "B00W"))
+					return x ~= nil and x > before + 1.00
+				end, 1.00, 0.05), "recast did not refresh the timer (" .. fmt(before) .. " s left before)")
+				AT_Log("INFO buff_bar refresh: " .. fmt(before) .. " -> " .. fmt(left(find("buffs", "B00W"))) .. " s left")
+				AT_Check(AT_WaitUntil(function() return not has(h, "B00W") end, 6.00, 0.05), "Fury did not end")
+				local lasted = Clock.now() - recast
+				AT_Check(waitGone("buffs", "B00W", 0.40), "icon outlived the buff by 0.4 s")
+				AT_Log("INFO buff_bar self buff: lasted " .. fmt(lasted) .. " s after the recast")
+				AT_Check(lasted > 4.30 and lasted < 5.60, "Fury lasted " .. fmt(lasted) .. " s after the recast")
+			end)
+			UnitRemoveAbility(h, id)
+			AT_Check(ok, err)
+		end)
+	end)
+
+	AT_Test("buff_bar_creep_debuff", function()
+		withHero(function(h)
+			local source = creepSource(h)
+			local ok, err = pcall(function()
+				slowHero(h, source)
+				local e = waitFor("debuffs", "Bslo", 1.00)
+				AT_Check(e ~= nil, "slow Bslo not in the debuff row (buff on hero: " .. tostring(has(h, "Bslo")) .. ")")
+				AT_Check(find("buffs", "Bslo") == nil, "slow in the buff row")
+				AT_Check(e.harmful, "slow not harmful")
+				local first = left(e)
+				AT_Log("INFO buff_bar creep debuff: Bslo first seen with " .. fmt(first) .. " s left")
+				AT_Check(first ~= nil and first > 1.30 and first <= 2.01, "timer " .. fmt(first) .. ", ability 2 s")
+				AT_Check(BuffBarPanel.shown(2) >= 1, "no icon in the debuff row")
+				AT_Check(waitGone("debuffs", "Bslo", 2.60), "slow still shown 2.6 s later")
+				AT_Check(not has(h, "Bslo"), "slow still on the hero")
+			end)
+			RemoveUnit(source)
+			AT_Check(ok, err)
+		end)
+	end)
+
+	AT_Test("buff_bar_aura_without_timer", function()
+		withHero(function(h)
+			local banner = CreateUnit(P, FourCC("hfoo"), GetUnitX(h) + 150, GetUnitY(h), 0.0)
+			PauseUnit(banner, true)
+			SetUnitInvulnerable(banner, true)
+			UnitAddAbility(banner, FourCC("A2W4"))
+			local ok, err = pcall(function()
+				local e = waitFor("buffs", "B2W1", 3.00)
+				AT_Check(e ~= nil, "aura B2W1 not on the bar (buff on hero: " .. tostring(has(h, "B2W1")) .. ")")
+				AT_Check(e.expires == nil, "aura shows a timer")
+				AT_Equal(BuffBarRules.shortTime(left(e)), "", "aura time text")
+				SetUnitPosition(h, SPOT_X + 2500, SPOT_Y)
+				local gone = AT_WaitUntil(function() return find("buffs", "B2W1") == nil end, 6.00, 0.10)
+				AT_Check(gone, "aura still shown 6 s after leaving (buff on hero: " .. tostring(has(h, "B2W1")) .. ")")
+			end)
+			RemoveUnit(banner)
+			AT_Check(ok, err)
+		end)
+	end)
+
+	AT_Test("buff_bar_dispel", function()
+		withHero(function(h)
+			AT_Check(DummyCast.target(h, "A2W7", 1, "bloodlust", h), "War Drums A2W7 refused")
+			local e = waitFor("buffs", "B8W1", 1.00)
+			AT_Check(e ~= nil, "War Drums B8W1 not on the bar")
+			AT_Log("INFO buff_bar dispel: B8W1 first seen with " .. fmt(left(e)) .. " s left")
+			AT_Check(left(e) ~= nil and left(e) > 11.20 and left(e) <= 12.01, "timer " .. fmt(left(e)) .. ", ability 12 s")
+			UnitRemoveAbility(h, FourCC("B8W1"))
+			AT_Check(waitGone("buffs", "B8W1", 0.40), "icon kept 0.4 s after UnitRemoveAbility of the buff")
+			AT_Check(DummyCast.target(h, "A2W7", 1, "bloodlust", h), "second War Drums refused")
+			AT_Check(waitFor("buffs", "B8W1", 1.00) ~= nil, "second War Drums not on the bar")
+			UnitRemoveBuffs(h, true, false)
+			AT_Check(waitGone("buffs", "B8W1", 0.40), "icon kept 0.4 s after UnitRemoveBuffs")
+			SetUnitInvulnerable(h, true)
+			DummyCast.target(h, "A2W7", 1, "bloodlust", h)
+			AT_Wait(1.00)
+			AT_Log("INFO buff_bar: War Drums on an invulnerable hero landed " .. tostring(has(h, "B8W1")))
+			AT_Equal(find("buffs", "B8W1") ~= nil, has(h, "B8W1"), "bar agrees with the hero on an invulnerable hero")
+		end)
+	end)
+
+	AT_Test("buff_bar_paused_hero", function()
+		withHero(function(h)
+			local source = creepSource(h)
+			local ok, err = pcall(function()
+				slowHero(h, source)
+				AT_Check(waitFor("debuffs", "Bslo", 1.00) ~= nil, "slow not on the bar")
+				PauseUnit(h, true)
+				AT_Wait(2.60)
+				local kept = has(h, "Bslo")
+				local e = find("debuffs", "Bslo")
+				AT_Log("INFO buff_bar paused: slow kept on the paused hero " .. tostring(kept) .. ", entry " .. tostring(e ~= nil) .. ", time " .. fmt(left(e)))
+				AT_Equal(e ~= nil, kept, "bar agrees with the paused hero")
+				if e ~= nil then
+					AT_Check(e.expires == nil, "a buff past its timer still shows a time")
+				end
+				PauseUnit(h, false)
+				AT_Check(AT_WaitUntil(function() return not has(h, "Bslo") end, 3.00, 0.05), "slow did not end after the unpause")
+				AT_Check(waitGone("debuffs", "Bslo", 0.40), "icon outlived the slow")
+			end)
+			PauseUnit(h, false)
+			RemoveUnit(source)
+			AT_Check(ok, err)
+		end)
+	end)
+
+	AT_Test("buff_bar_scripted_api", function()
+		withHero(function(h)
+			BuffBar.show(h, "test_api", {name = "Test Mark", icon = "ReplaceableTextures\\CommandButtons\\BTNCurse.blp",
+				tip = "A test entry.", duration = 1.50, stacks = 3, harmful = true})
+			local e = waitFor("debuffs", "test_api", 0.30)
+			AT_Check(e ~= nil, "API entry not in the debuff row")
+			AT_Equal(e.stacks, 3, "stacks")
+			AT_Check(left(e) > 1.20 and left(e) <= 1.50, "timer " .. fmt(left(e)))
+			local _, index = find("debuffs", "test_api")
+			AT_Wait(0.10)
+			local s = BuffBarPanel.slot(2, index)
+			AT_Equal(BlzFrameGetText(s.stacks), "3", "stack text")
+			BuffBar.refresh(h, "test_api", {stacks = 4})
+			AT_Wait(0.10)
+			AT_Equal(BlzFrameGetText(s.stacks), "4", "stack text after refresh")
+			AT_Check(waitGone("debuffs", "test_api", 2.00), "API entry outlived its duration by 0.5 s")
+			BuffBar.show(h, "test_api_permanent", {name = "Test Aura"})
+			AT_Check(waitFor("buffs", "test_api_permanent", 0.30) ~= nil, "permanent API entry not in the buff row")
+			AT_Wait(0.50)
+			AT_Check(find("buffs", "test_api_permanent").expires == nil, "permanent entry has a timer")
+			local petShow = udg_PetShow[1]
+			KillUnit(h)
+			AT_Wait(0.30)
+			local rows = BuffBar.rows(P)
+			AT_Check(#rows.buffs == 0 and #rows.debuffs == 0, "a dead hero shows entries")
+			AT_Check(BuffBar.entry(h, "test_api_permanent") ~= nil, "death removed a scripted entry")
+			AT_Check(ReviveHero(h, SPOT_X, SPOT_Y, false), "ReviveHero refused")
+			Respawn.revived(h)
+			udg_PetShow[1] = petShow
+			AT_Check(waitFor("buffs", "test_api_permanent", 0.40) ~= nil, "the scripted entry is not back after the revive")
+			BuffBar.hide(h, "test_api_permanent")
+			AT_Check(waitGone("buffs", "test_api_permanent", 0.20), "hidden entry still shown")
+			local footman = CreateUnit(P, FourCC("hfoo"), SPOT_X, SPOT_Y - 200, 0.0)
+			BuffBar.show(footman, "test_api_other", {name = "Other"})
+			AT_Check(BuffBar.entry(footman, "test_api_other") == nil, "an entry was kept for a unit that is not a hero")
+			RemoveUnit(footman)
+		end)
+	end)
+
+	AT_Test("buff_bar_boss_toolkit", function()
+		BT_MechanicsFight(ID, {}, {}, function(def)
+			local h = BT_Hero()
+			PauseUnit(def.unit, true)
+			SetUnitInvulnerable(def.unit, false)
+			local since = #BT_Events
+			Damage.deal(h, def.unit, 100, Damage.PHYSICAL)
+			AT_Check(BT_WaitEvent(since, ID, "start", 1) ~= nil, "no fight start")
+			local fight = def.fight
+			local slow = fight:slow{unit = h, by = 0.40, seconds = 1.50}
+			local shield = fight:shield{unit = h, amount = 300}
+			fight:pause(h, 1.00)
+			AT_Wait(0.10)
+			local s = find("debuffs", "boss_slow")
+			AT_Check(s ~= nil and s.name == "Slowed", "boss slow not shown")
+			AT_Equal(s.tip, "Movement speed reduced by 40%.", "slow text")
+			AT_Check(left(s) > 1.20 and left(s) <= 1.50, "slow timer " .. fmt(left(s)))
+			AT_Check(find("debuffs", "boss_hold") ~= nil, "boss hold not shown")
+			local sh = find("buffs", "boss_shield")
+			AT_Check(sh ~= nil and sh.expires == nil, "boss shield not shown as a permanent buff")
+			AT_Equal(sh.tip, "Absorbs 300 more damage.", "shield text")
+			Damage.deal(def.unit, h, 100, Damage.ELEMENTAL)
+			local rest = BossFx.shieldLeft(h)
+			AT_Check(rest < 300, "the hit did not reach the shield")
+			AT_Equal(find("buffs", "boss_shield").tip, "Absorbs " .. math.floor(rest + 0.5) .. " more damage.", "shield text after a hit")
+			AT_Check(waitGone("debuffs", "boss_hold", 1.20), "hold still shown")
+			AT_Check(waitGone("debuffs", "boss_slow", 0.80), "slow still shown")
+			shield:remove()
+			AT_Check(waitGone("buffs", "boss_shield", 0.20), "shield still shown after remove")
+			slow:remove()
+		end)
+	end)
+
+	AT_Test("buff_bar_follows_profession_swap", function()
+		local profession = nil
+		for i = 1, #Professions.list do
+			local row = Professions.list[i]
+			if row.tier == 1 and row.from[1] == "H001" then
+				profession = row
+				break
+			end
+		end
+		AT_Check(profession ~= nil, "no tier-1 profession from H001")
+		local previous, previousPet = udg_HeroPlayer[1], udg_PetHero[1]
+		local old = CreateUnit(P, FourCC("H001"), SPOT_X, SPOT_Y - 300, 0.0)
+		SetUnitInvulnerable(old, true)
+		SetHeroLevel(old, profession.minLevel, false)
+		udg_HeroPlayer[1] = old
+		udg_PetHero[1] = old
+		local ok, err = pcall(function()
+			BuffBar.show(old, "test_swap", {name = "Before", duration = 30})
+			AT_Wait(0.35)
+			AT_Check(BuffBar.view(P).hero == old, "bar not on the old hero")
+			AT_Check(find("buffs", "test_swap") ~= nil, "entry on the old hero not shown")
+			local new = Professions.swap(old, profession)
+			AT_Check(new ~= nil and new ~= old and udg_HeroPlayer[1] == new, "no new hero")
+			AT_Wait(0.35)
+			AT_Check(BuffBar.view(P).hero == new, "bar did not follow the swap")
+			AT_Check(find("buffs", "test_swap") == nil, "the old hero's entry is still shown")
+			SetUnitInvulnerable(new, false)
+			AT_Check(DummyCast.target(new, "A2W7", 1, "bloodlust", new), "War Drums on the new hero refused")
+			AT_Check(waitFor("buffs", "B8W1", 1.00) ~= nil, "a buff on the new hero is not shown")
+		end)
+		local current = udg_HeroPlayer[1]
+		udg_HeroPlayer[1] = previous
+		udg_PetHero[1] = previousPet
+		for _, u in ipairs({current, old}) do
+			if u ~= nil and u ~= previous and GetUnitTypeId(u) ~= 0 then
+				RemoveUnit(u)
+			end
+		end
+		AT_Wait(0.35)
+		AT_Check(ok, err)
+		AT_Equal(BuffBar.view(P).hero, previous, "bar back on the player's hero")
+	end)
+
+	AT_Test("buff_bar_toggle_command", function()
+		local h = hero()
+		BuffBar.show(h, "test_toggle", {name = "Toggle"})
+		local ok, err = pcall(function()
+			AT_Wait(0.10)
+			AT_Check(BuffBar.isEnabled(P) and BuffBarPanel.isShown(), "bar not shown before -buffs")
+			AT_Check(AT_Chat(P, "-buffs") > 0, "-buffs reached no trigger")
+			AT_Wait(0.10)
+			AT_Check(not BuffBar.isEnabled(P) and not BuffBarPanel.isShown(), "bar shown after -buffs")
+			AT_Chat(P, "-buffs")
+			AT_Wait(0.10)
+			AT_Check(BuffBar.isEnabled(P) and BuffBarPanel.isShown(), "bar not back after a second -buffs")
+		end)
+		if not BuffBar.isEnabled(P) then
+			BuffBar.toggle(P)
+		end
+		BuffBar.hide(h, "test_toggle")
+		AT_Check(ok, err)
+	end)
+
+	AT_Test("buff_bar_screenshot", function()
+		withHero(function(h)
+			local banner = CreateUnit(P, FourCC("hfoo"), GetUnitX(h) - 150, GetUnitY(h), 0.0)
+			PauseUnit(banner, true)
+			SetUnitInvulnerable(banner, true)
+			UnitAddAbility(banner, FourCC("A2W4"))
+			local source = creepSource(h)
+			local ok, err = pcall(function()
+				DummyCast.target(h, "A2W7", 1, "bloodlust", h)
+				local icons = "ReplaceableTextures\\CommandButtons\\"
+				BuffBar.show(h, "shot_shield", {name = "Bone Shield", icon = icons .. "BTNNeutralManaShield.blp", tip = "Absorbs 420 more damage.", duration = 25})
+				BuffBar.show(h, "shot_blessing", {name = "Blessing of Light", icon = icons .. "BTNHolyBolt.blp", tip = "Health Regeneration increased by 6.", duration = 185})
+				BuffBar.show(h, "shot_inspired", {name = "Inspired", icon = icons .. "BTNCommand.blp", tip = "Attack Speed increased by 5% per stack.", duration = 45, stacks = 3})
+				BuffBar.show(h, "shot_ward", {name = "Ward of the Grove", icon = icons .. "BTNThornShield.blp", tip = "Returns 10% of melee damage taken."})
+				BuffBar.show(h, "shot_bleed", {name = "Bleeding", icon = icons .. "BTNCriticalStrike.blp", tip = "Loses 25 Health per second.", duration = 8, stacks = 2, harmful = true})
+				BuffBar.show(h, "shot_weak", {name = "Weakened", icon = icons .. "BTNCripple.blp", tip = "Deals 20% less damage.", duration = 2.6, harmful = true})
+				AT_Check(waitFor("buffs", "B2W1", 3.00) ~= nil, "aura not on the bar")
+				slowHero(h, source)
+				AT_Check(waitFor("debuffs", "Bslo", 1.00) ~= nil, "slow not on the bar")
+				AT_Check(waitFor("buffs", "B8W1", 0.50) ~= nil, "War Drums not on the bar")
+				local rows = BuffBar.rows(P)
+				AT_Check(#rows.buffs >= 6 and #rows.debuffs >= 3, "rows " .. #rows.buffs .. " / " .. #rows.debuffs)
+				AT_Equal(BuffBarPanel.shown(1), #rows.buffs, "buff icons shown")
+				AT_Equal(BuffBarPanel.shown(2), #rows.debuffs, "debuff icons shown")
+				SetCameraPosition(GetUnitX(h), GetUnitY(h))
+				BuffBarPanel.showTooltip(1, 2, true)
+				ClearTextMessages()
+				AT_Log("INFO SCREENSHOT buff_bar")
+				AT_Wait(0.60)
+				BuffBarPanel.showTooltip(1, 2, false)
+			end)
+			for _, key in ipairs({"shot_shield", "shot_blessing", "shot_inspired", "shot_ward", "shot_bleed", "shot_weak"}) do
+				BuffBar.hide(h, key)
+			end
+			RemoveUnit(banner)
+			RemoveUnit(source)
+			AT_Check(ok, err)
+		end)
+	end)
+end

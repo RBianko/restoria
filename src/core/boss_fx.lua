@@ -23,6 +23,7 @@ do
 	local Fight = Boss.Fight
 	local live = {mark = 0, lightning = 0, tag = 0, hold = 0, modifier = 0, shield = 0, slow = 0, castbar = 0}
 	local holds = {}
+	local holdList = {}
 	local slows = {}
 	local modifiers = {}
 	local shields = {}
@@ -70,6 +71,70 @@ do
 			end)
 		end
 		return obj
+	end
+
+	local function percent(x)
+		return math.floor(math.abs(x) * 100 + 0.5)
+	end
+
+	-- What a hero sees on the buff bar for each kind; opts.show on a call replaces name, icon and tip.
+	local BAR = {
+		hold = function()
+			return {name = "Stunned", icon = "ReplaceableTextures\\CommandButtons\\BTNStun.blp", harmful = true, tip = "Cannot move, attack or cast."}
+		end,
+		slow = function(list)
+			return {name = "Slowed", icon = "ReplaceableTextures\\CommandButtons\\BTNSlow.blp", harmful = true,
+				tip = "Movement speed reduced by " .. percent(1.00 - BossGeo.product(list, "keep")) .. "%."}
+		end,
+		modifier = function(list)
+			local taken = BossGeo.product(list, "taken")
+			if taken >= 1.00 then
+				return {name = "Vulnerable", icon = "ReplaceableTextures\\CommandButtons\\BTNCripple.blp", harmful = true,
+					tip = "Takes " .. percent(taken - 1.00) .. "% more damage."}
+			end
+			return {name = "Protected", icon = "ReplaceableTextures\\CommandButtons\\BTNDefend.blp", harmful = false,
+				tip = "Takes " .. percent(1.00 - taken) .. "% less damage."}
+		end,
+		shield = function(list)
+			local left = 0
+			for i = 1, #list do
+				left = left + list[i].left
+			end
+			return {name = "Shield", icon = "ReplaceableTextures\\CommandButtons\\BTNNeutralManaShield.blp", harmful = false,
+				tip = "Absorbs " .. math.floor(left + 0.5) .. " more damage."}
+		end,
+	}
+
+	local function tellNow(kind, unit, list)
+		if BuffBar == nil or not IsUnitType(unit, UNIT_TYPE_HERO) then
+			return
+		end
+		local key = "boss_" .. kind
+		if list == nil or #list == 0 then
+			BuffBar.hide(unit, key)
+			return
+		end
+		local info = BAR[kind](list)
+		local last = 0
+		for i = 1, #list do
+			local o = list[i]
+			if o.show ~= nil then
+				info.name, info.icon, info.tip = o.show.name or info.name, o.show.icon or info.icon, o.show.tip or info.tip
+			end
+			last = (last ~= nil and o.ends ~= nil) and math.max(last, o.ends) or nil
+		end
+		info.duration = last ~= nil and math.max(last - Boss.now(), 0.01) or nil
+		info.stacks = #list > 1 and #list or nil
+		BuffBar.show(unit, key, info)
+	end
+
+	-- The bar is told after the effect and its expiry are set up, and its errors never reach the fight.
+	local function tell(kind, unit, list)
+		SafeCall(tellNow, kind, unit, list)
+	end
+
+	local function ends(seconds)
+		return seconds ~= nil and Boss.now() + seconds or nil
 	end
 
 	function BossFx.live(kind)
@@ -222,13 +287,19 @@ do
 	end
 
 	-- Pauses are counted per unit, so overlapping holds from several mechanics release in any order.
-	function Fight:pause(unit, seconds)
+	function Fight:pause(unit, seconds, show)
 		local n = holds[unit] or 0
 		holds[unit] = n + 1
 		if n == 0 then
 			BlzPauseUnitEx(unit, true)
 		end
-		local obj = own(self, "hold", {unit = unit}, function(o)
+		local list = holdList[unit] or {}
+		holdList[unit] = list
+		local obj = own(self, "hold", {unit = unit, ends = ends(seconds), show = show}, function(o)
+			removeFrom(list, o)
+			if #list == 0 and holdList[o.unit] == list then
+				holdList[o.unit] = nil
+			end
 			local left = holds[o.unit] - 1
 			if left > 0 then
 				holds[o.unit] = left
@@ -236,8 +307,12 @@ do
 				holds[o.unit] = nil
 				BlzPauseUnitEx(o.unit, false)
 			end
+			tell("hold", o.unit, list)
 		end)
-		return expire(self, obj, seconds)
+		list[#list + 1] = obj
+		expire(self, obj, seconds)
+		tell("hold", unit, list)
+		return obj
 	end
 
 	function BossFx.paused(unit)
@@ -251,7 +326,7 @@ do
 			s = {base = GetUnitMoveSpeed(u), list = {}}
 			slows[u] = s
 		end
-		local obj = {unit = u, keep = 1.00 - opts.by}
+		local obj = {unit = u, keep = 1.00 - opts.by, ends = ends(opts.seconds), show = opts.show}
 		s.list[#s.list + 1] = obj
 		SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
 		own(self, "slow", obj, function(o)
@@ -262,8 +337,11 @@ do
 			else
 				SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
 			end
+			tell("slow", u, s.list)
 		end)
-		return expire(self, obj, opts.seconds)
+		expire(self, obj, opts.seconds)
+		tell("slow", u, s.list)
+		return obj
 	end
 
 	function BossFx.slowed(unit)
@@ -274,23 +352,27 @@ do
 		local list = registry[unit] or {}
 		registry[unit] = list
 		list[#list + 1] = obj
+		obj.ends = ends(seconds)
 		own(fight, kind, obj, function(o)
 			removeFrom(list, o)
 			if #list == 0 and registry[unit] == list then
 				registry[unit] = nil
 			end
+			tell(kind, unit, list)
 		end)
-		return expire(fight, obj, seconds)
+		expire(fight, obj, seconds)
+		tell(kind, unit, list)
+		return obj
 	end
 
-	-- opts: unit, taken (damage taken multiplier), seconds.
+	-- opts: unit, taken (damage taken multiplier), seconds, show.
 	function Fight:modifier(opts)
-		return attach(modifiers, "modifier", self, opts.unit, {unit = opts.unit, taken = opts.taken or 1.00}, opts.seconds)
+		return attach(modifiers, "modifier", self, opts.unit, {unit = opts.unit, taken = opts.taken or 1.00, show = opts.show}, opts.seconds)
 	end
 
-	-- opts: unit, amount (absorbed before life), seconds, onBreak (run on a 0 s fight timer when the pool is empty).
+	-- opts: unit, amount (absorbed before life), seconds, onBreak (run on a 0 s fight timer when the pool is empty), show.
 	function Fight:shield(opts)
-		return attach(shields, "shield", self, opts.unit, {unit = opts.unit, amount = opts.amount, left = opts.amount, onBreak = opts.onBreak, fight = self}, opts.seconds)
+		return attach(shields, "shield", self, opts.unit, {unit = opts.unit, amount = opts.amount, left = opts.amount, onBreak = opts.onBreak, fight = self, show = opts.show}, opts.seconds)
 	end
 
 	function BossFx.taken(unit)
@@ -327,8 +409,11 @@ do
 				end
 			end
 			if event.amount <= 0 then
-				return
+				break
 			end
+		end
+		if shields[u] ~= nil then
+			tell("shield", u, shields[u])
 		end
 	end
 

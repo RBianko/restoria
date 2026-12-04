@@ -1,0 +1,25 @@
+Frame "FRAME" "RestoriaBuffIcon" {
+    Frame "BACKDROP" "RestoriaBuffIconBackdrop" {
+	    BackdropBlendAll,
+    }
+	
+	Frame "TEXT" "RestoriaBuffIconText" {
+		UseActiveContext,
+		DecorateFileNames,
+		FontFlags "FIXEDSIZE",
+		FrameFont "MasterFont", 0.01, "",
+		FontColor 1.0 1.0 1.0 1.0,
+		FontShadowColor 0.0 0.0 0.0 0.9,
+		FontShadowOffset 0.001 -0.001,
+	}
+	
+	Frame "TEXT" "RestoriaBuffIconStacks" {
+		UseActiveContext,
+		DecorateFileNames,
+		FontFlags "FIXEDSIZE",
+		FrameFont "MasterFont", 0.012, "",
+		FontColor 1.0 1.0 1.0 1.0,
+		FontShadowColor 0.0 0.0 0.0 0.9,
+		FontShadowOffset 0.001 -0.001,
+	}
+}

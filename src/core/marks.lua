@@ -167,12 +167,15 @@ do
 
 	local store = nil
 	local ticking = nil
+	local ownerIds = {}
+	local ownerCount = 0
 
 	local function game()
 		if store == nil then
 			store = SkillMarks.newStore(Clock.now)
 			OnUnitDeindex(function()
 				store.clear(GetIndexedUnit())
+				ownerIds[GetIndexedUnit()] = nil
 			end)
 		end
 		return store
@@ -192,10 +195,37 @@ do
 		end)
 	end
 
+	-- One bar entry per mark name and owner; owners are numbered in the order they first mark someone.
+	local function barKey(name, owner)
+		if owner == nil then
+			return "mark_" .. name
+		end
+		local id = ownerIds[owner]
+		if id == nil then
+			ownerCount = ownerCount + 1
+			id = ownerCount
+			ownerIds[owner] = id
+		end
+		return "mark_" .. name .. "_" .. id
+	end
+
+	local function showMark(target, name, mark)
+		local show = mark.show
+		BuffBar.show(target, barKey(name, mark.owner), {name = show.name, icon = show.icon, tip = show.tip, harmful = show.harmful,
+			duration = mark.expires ~= nil and mark.expires - Clock.now() or nil, stacks = mark.stacks})
+	end
+
+	-- opts.show = {name, icon, tip, harmful} puts the mark on the buff bar of the hero carrying it.
 	function SkillMarks.add(target, name, opts)
 		local mark = game().add(target, name, opts)
 		if mark.expires ~= nil then
 			startSweep()
+		end
+		if opts ~= nil and opts.show ~= nil then
+			mark.show = opts.show
+		end
+		if mark.show ~= nil then
+			SafeCall(showMark, target, name, mark)
 		end
 		return mark
 	end
@@ -209,11 +239,15 @@ do
 	end
 
 	function SkillMarks.consume(target, name, owner)
-		return game().consume(target, name, owner)
+		local stacks, mark = game().consume(target, name, owner)
+		if mark ~= nil and mark.show ~= nil and game().get(target, name, mark.owner) == nil then
+			SafeCall(BuffBar.hide, target, barKey(name, mark.owner))
+		end
+		return stacks, mark
 	end
 
 	function SkillMarks.remove(target, name, owner)
-		game().remove(target, name, owner)
+		SkillMarks.consume(target, name, owner)
 	end
 
 	function SkillMarks.clear(target)

@@ -57,6 +57,7 @@ generated/destructables.lua
 generated/items.lua
 generated/units.lua
 generated/regions.lua
+generated/buff_registry.lua
 
 world/environment.lua
 world/world_zones.lua
@@ -144,6 +145,9 @@ systems/hold_move_rules.lua
 systems/hold_move.lua
 systems/boss_meter.lua
 systems/boss_meter_panel.lua
+systems/buff_bar_rules.lua
+systems/buff_bar_panel.lua
+systems/buff_bar.lua
 
 main/trigger_init.lua
 main/players.lua

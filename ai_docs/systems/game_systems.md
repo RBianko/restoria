@@ -2,7 +2,7 @@
 
 Scope: items (pickup/drop dispatcher), bag, drops, item_sets, save_load, exp_gold, equipment, item_stats, creep_respawn
 (minus the three boss `Resp *` triggers), craft, teleport, damage_printer,
-skill_books, vote_kick, hold_move. Libraries are documented separately; this file covers how systems use them.
+skill_books, vote_kick, hold_move, buff bar. Libraries are documented separately; this file covers how systems use them.
 Original JASS: `source/triggers/<Name>.j`; CodeGen library: `source/custom/000_map_header.j`.
 Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); playable slots are ids 1..7.
 
@@ -26,6 +26,7 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `skill_books.lua` | (Lua) `SkillBooks` (block 8; replaced Update Hero Level Req, Level up spellbook used, Level up skill selected) | item use, per-player dialog click, hero level |
 | `vote_kick.lua` | VKSetup, VKRefresh, VKCommands, VKEndKick | any chat starting with `-` |
 | `hold_move_rules.lua`, `hold_move.lua` | (Lua) `HoldMoveRules` (pure state machine), `HoldMove` (engine glue) | mouse down/up/move, unit order, death and deselect events, `-holdmove` |
+| `buff_bar_rules.lua`, `buff_bar.lua`, `buff_bar_panel.lua` | (Lua) `BuffBarRules` (pure), `BuffBar` (glue, scripted entry API), `BuffBarPanel` (frames) | 0.05 s timer, `Spells.onCast`, death and deindex, `-buffs` |
 
 Init-time triggers run from `RunInitializationTriggers` (`main/trigger_init.lua`) in this order:
 CodeGen_Init, Exp_Init, Bound_Setup, Respmob_start, Configuration, VKSetup. `SafeCall(Drops.init)` runs from `InitCustomTriggers` after `Boss.init`.
@@ -489,6 +490,91 @@ A plain right-click is untouched: the engine's own smart order (move, attack, pi
   `hold_move_arrows_throttled` (1.5 s circular drag: at least 2 arrows, no more than the gap allows, none closer than
   the gap), `hold_move_arrows_off`, and `hold_move_arrows_screenshot` (capture `hold_move_arrows`: the first arrow is
   frozen 0.25 s into its animation and `ARROW_LIFE` raised for the test); not yet run in game.
+
+## Buff bar (`buff_bar_rules.lua`, `buff_bar.lua`, `buff_bar_panel.lua`, 2026-12-04, branch `feat/buff-panel`)
+
+Owner: "панель баффов сверху" (style of the Hive resource Buff Bot v1.3.2 by Antares; our own light bar, not the
+framework). Each player sees the buffs and debuffs on their own hero (`udg_HeroPlayer[pid]`, so the bar follows the
+tier-1 / tier-2 swap) at the top left: a row of buff icons, a row of debuff icons under it (red border, red time),
+the time left under each icon (`12`, `1m`, `2h`, nothing when unknown or permanent), a stack number in the corner
+above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, description, "Time left: 1 min 5 s").
+
+- **Split.** `BuffBarRules` is engine-free (`tests/buff_bar_test.lua`): cast list and matching, the per-player view
+  of native buffs, the scripted entry store, rows, timer texts, flicker alpha. `BuffBar` owns the game state and the
+  timer; `BuffBarPanel` draws. Tuning: `BuffBarRules.TUNING` (`POLL` 0.25 s, `WINDOW` 2 s, `MAX` 12 per row,
+  `FLICKER` 3 s, `CYCLE` 0.8 s, `MIN_ALPHA` 90, `AREA` 900 and `MARGIN` 200 for area casts); placement
+  `BuffBarPanel.LAYOUT` (first icon's top left `x` 0.075, `y` 0.555, icon `size` 0.024), what the game lane tunes from
+  captures; the gap (0.003) and the row pitch (size + 0.013) are written at the call site.
+- **Native buffs.** The engine has no native that lists a unit's buffs or gives a buff's time left, so every
+  `POLL` the glue checks `GetUnitAbilityLevel(hero, buff) > 0` for every row of `BuffRegistry.buffs` on every
+  playing user's hero (224 rows on 2026-12-04: 116 custom, 108 stock). A buff seen for the first time gets its
+  place (application time); a buff gone from the hero leaves at the next poll (expiry, dispel, death, removal).
+- **Registry** (`src/generated/buff_registry.lua`, written by `tools/gen_buffs.py`, which `tools/build.py` runs):
+  every buff of `war3map.w3h` plus every stock buff an ability used in the map applies; the abilities each with its
+  buffs and an area flag. Used abilities: all of `war3map.w3a`, the abilities of every unit and item of `w3u` / `w3t`
+  (own field or the stock base's list) and every 4-letter string in `src/` naming a stock ability, unit or item.
+  Pruned fields (`abuf`, `atar`, `aare`) read the stock base per level. Stock data is the committed snapshot
+  `tools/api/stock_buffs.txt` (`python3 -I tools/gen_buffs.py stock` reads the installed game). Name and description
+  come from the custom buff's `ftip` / `fube` (with `war3map.wts`), the icon from `fart` or the stock `Buffart`. Stock
+  buff texts are not in the snapshot (the installed game is ruRU; English strings are not on disk), so the panel asks
+  `BlzGetAbilityTooltip` / `BlzGetAbilityExtendedTooltip` / `GetObjectName` / `BlzGetAbilityIcon` at draw time (the
+  client's language; unverified on buff ids, `systems/libs.md`). Side: a buff is a debuff when more linking abilities
+  target only enemies than only friends (a custom buff without links of its own takes its base's links), corrected by
+  `HARMFUL_OVERRIDES` in the generator (self buffs of abilities that hit enemies: Immolation, Bladestorm, Wind Walk,
+  Drain caster; Thunder Clap, Blizzard, poison: debuffs; the Fallen's `B01C`). `python3 tools/gen_buffs.py report`
+  lists every row with its side and linking abilities. `tests/buff_registry_test.py` pins the rules on fixtures and
+  fails when the file is stale, a `w3h` buff is missing or an ability names a buff that exists nowhere.
+- **Timers.** Polling cannot see durations or refreshes, so a buff's time starts from the cast that applies it:
+  `Spells.onCast` (the spell effect of every instant spell, items and dummies included; the finish of a `Cast`
+  skill) of an ability the registry links to buffs records `{time, buffs, duration, caster, target, area}`, the
+  duration read from the casting unit's own ability (`ABILITY_RLF_DURATION_HERO` at its level; the bar is about
+  heroes), the cast point (the unit target's position, the target point, or the caster's position for a no-target
+  spell) and the area (`ABILITY_RLF_AREA_OF_EFFECT` at its level). A hero who shows a linked buff within `WINDOW` of a
+  plausible cast (the unit target; for an area spell a hero within area + `MARGIN` of the cast point, a missing or zero
+  area read as `AREA`; the caster for a no-target spell without area) takes "the poll that saw it + duration"; a later plausible
+  cast while the buff is on restarts the time (refresh). No matching cast (auras, passives, set bonuses, unknown
+  sources) or a zero duration: no time. A buff still on after its time ran out (a paused hero's timers stand still)
+  shows without a time.
+- **Scripted effects.** `BuffBar.show(unit, key, {name, icon, tip, duration, stacks, harmful})` creates or replaces
+  an entry (it keeps its place), `BuffBar.refresh(unit, key, changes)` changes only the given fields (a `duration`
+  restarts the time), `BuffBar.hide(unit, key)`; `duration` nil or 0 lasts until hidden. Entries exist only for a
+  unit that is a player's hero at the time of `show`; they end by their owner's hide, their duration (removed by the
+  next poll) or the unit's deindex, not by death: a dead hero draws empty rows and gets his entries back on revive.
+  Helpers tell the bar after the effect and its expiry are set up, through `SafeCall`, so a bar error never breaks
+  them. Wired helpers, so skills need no edits:
+  - Boss toolkit (`core/boss_fx.lua`) on heroes, one entry per kind per hero aggregated over that kind's live objects
+    (longest time, stacks when more than one): `fight:pause` "Stunned" (`BTNStun`), `fight:slow` "Slowed, Movement
+    speed reduced by N%." (`BTNSlow`), `fight:modifier` "Vulnerable" / "Protected" (`BTNCripple` / `BTNDefend`, by the
+    product of the multipliers), `fight:shield` "Shield, Absorbs N more damage." (`BTNNeutralManaShield`, updated per
+    hit). A `show = {name, icon, tip}` option on the call (third argument of `pause`) replaces the generic texts.
+  - Opt-in `show = {name, icon, tip, harmful}`: `SkillMarks.add(target, name, {..., show})` (key `mark_<name>_<owner number>`, one entry per name and owner,
+    stacks and time of the mark; hidden when that owner's last mark of that name is consumed or removed, expiry by time),
+    `UnitDeltas.timed(unit, field, amount, duration, show)` (key `delta_timed <n>`), `Cast.grantInstant(unit,
+    {..., show})` (key `cast_instant`, stacks = charges left). No caller passes `show` yet: those effects stay
+    invisible (`backlog.md`).
+  - To give a scripted effect an icon: pass `show` to the helper that owns it, or call `BuffBar.show` / `hide` where
+    the effect starts and ends, with a literal English name and description.
+- **Frames.** Buff Bot's bar frame definitions, renamed: `war3mapImported\RestoriaBuffIcon.fdf` (`RestoriaBuffIcon`:
+  backdrop, time text 0.01, stack text 0.012), `RestoriaBuffTooltip.fdf` (`RestoriaBuffTooltip`: tooltip box with
+  title, type, value and separator) listed in `RestoriaBuffBar.toc`, loaded with `BlzLoadTOCFile` on a 0 s timer
+  after init; 24 slots (12 per row) are created once under a `FRAME` on `ConsoleUIBackdrop` (level 1, disabled, as
+  Buff Bot does), never per buff. Debuff slots carry a red border of four `BACKDROP` strips (`TeamColor00`). The
+  tooltip is attached with `BlzFrameSetTooltip` (local hover, no frame event). If the toc does not load, one chat
+  line says so and the slots are built by type (plain tooltip background). Only visibility, textures, texts, alpha
+  and sizes change, inside the local player's draw; the lists are game state for everyone (synced events and
+  timers, arrays in registry order, sort by application time then key). The rows are rebuilt (on every client) only
+  when the hero, his life, his buff set or a scripted entry changed; per tick the panel compares the flicker alpha and
+  the whole seconds left, and builds a time or tooltip string only when it changes. The flicker fades the icon, its
+  time and its stack text, not the tooltip.
+- **Toggle.** On for every playing user at start; `-buffs` (exact) flips it for the caller ("Buff bar: on|off").
+  Not saved.
+- **Tests.** Plain: `tests/buff_bar_test.lua`, `tests/buff_registry_test.py`. In game (`autotest/tests/buff_bar.lua`,
+  `buff_bar_*`, not run yet): data, self buff timer and refresh (`A02O` Fury on the hero, 5 s), creep debuff (`A2N4`
+  slow by `DummyCast` from a Neutral Aggressive source, 2 s), aura without a timer (`A2W4` on a footman, then leaving
+  it), dispel (`B8W1` War Drums removed by `UnitRemoveAbility` and `UnitRemoveBuffs`, and not landing on an
+  invulnerable hero), paused hero, API (stacks, refresh, expiry, hide, non-hero ignored), boss toolkit (Vulfern
+  fight: slow, hold, shield), profession swap, `-buffs`, screenshot `buff_bar` (6+ buffs, 3+ debuffs, one tooltip
+  forced visible with `BuffBarPanel.showTooltip`).
 
 ## Suspicious code
 

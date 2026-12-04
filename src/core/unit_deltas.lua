@@ -118,7 +118,8 @@ do
 		return spec.read(unit) - UnitDeltas.total(unit, field)
 	end
 
-	function UnitDeltas.timed(unit, field, amount, duration)
+	-- show = {name, icon, tip, harmful} puts the change on the buff bar of the hero for its duration.
+	function UnitDeltas.timed(unit, field, amount, duration, show)
 		timedId = timedId + 1
 		local key = "timed " .. timedId
 		UnitDeltas.set(unit, key, field, amount)
@@ -132,8 +133,14 @@ do
 			if GetUnitTypeId(unit) ~= 0 then
 				UnitDeltas.set(unit, key, field, 0)
 			end
+			if show ~= nil then
+				SafeCall(BuffBar.hide, unit, "delta_" .. key)
+			end
 		end
 		TimerStart(timer, duration, false, undo)
+		if show ~= nil then
+			SafeCall(BuffBar.show, unit, "delta_" .. key, {name = show.name, icon = show.icon, tip = show.tip, harmful = show.harmful, duration = duration})
+		end
 		return undo
 	end
 end

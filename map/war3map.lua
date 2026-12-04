@@ -913,12 +913,15 @@ do
 
 	local store = nil
 	local ticking = nil
+	local ownerIds = {}
+	local ownerCount = 0
 
 	local function game()
 		if store == nil then
 			store = SkillMarks.newStore(Clock.now)
 			OnUnitDeindex(function()
 				store.clear(GetIndexedUnit())
+				ownerIds[GetIndexedUnit()] = nil
 			end)
 		end
 		return store
@@ -938,10 +941,37 @@ do
 		end)
 	end
 
+	-- One bar entry per mark name and owner; owners are numbered in the order they first mark someone.
+	local function barKey(name, owner)
+		if owner == nil then
+			return "mark_" .. name
+		end
+		local id = ownerIds[owner]
+		if id == nil then
+			ownerCount = ownerCount + 1
+			id = ownerCount
+			ownerIds[owner] = id
+		end
+		return "mark_" .. name .. "_" .. id
+	end
+
+	local function showMark(target, name, mark)
+		local show = mark.show
+		BuffBar.show(target, barKey(name, mark.owner), {name = show.name, icon = show.icon, tip = show.tip, harmful = show.harmful,
+			duration = mark.expires ~= nil and mark.expires - Clock.now() or nil, stacks = mark.stacks})
+	end
+
+	-- opts.show = {name, icon, tip, harmful} puts the mark on the buff bar of the hero carrying it.
 	function SkillMarks.add(target, name, opts)
 		local mark = game().add(target, name, opts)
 		if mark.expires ~= nil then
 			startSweep()
+		end
+		if opts ~= nil and opts.show ~= nil then
+			mark.show = opts.show
+		end
+		if mark.show ~= nil then
+			SafeCall(showMark, target, name, mark)
 		end
 		return mark
 	end
@@ -955,11 +985,15 @@ do
 	end
 
 	function SkillMarks.consume(target, name, owner)
-		return game().consume(target, name, owner)
+		local stacks, mark = game().consume(target, name, owner)
+		if mark ~= nil and mark.show ~= nil and game().get(target, name, mark.owner) == nil then
+			SafeCall(BuffBar.hide, target, barKey(name, mark.owner))
+		end
+		return stacks, mark
 	end
 
 	function SkillMarks.remove(target, name, owner)
-		game().remove(target, name, owner)
+		SkillMarks.consume(target, name, owner)
 	end
 
 	function SkillMarks.clear(target)
@@ -1086,7 +1120,8 @@ do
 		return spec.read(unit) - UnitDeltas.total(unit, field)
 	end
 
-	function UnitDeltas.timed(unit, field, amount, duration)
+	-- show = {name, icon, tip, harmful} puts the change on the buff bar of the hero for its duration.
+	function UnitDeltas.timed(unit, field, amount, duration, show)
 		timedId = timedId + 1
 		local key = "timed " .. timedId
 		UnitDeltas.set(unit, key, field, amount)
@@ -1100,8 +1135,14 @@ do
 			if GetUnitTypeId(unit) ~= 0 then
 				UnitDeltas.set(unit, key, field, 0)
 			end
+			if show ~= nil then
+				SafeCall(BuffBar.hide, unit, "delta_" .. key)
+			end
 		end
 		TimerStart(timer, duration, false, undo)
+		if show ~= nil then
+			SafeCall(BuffBar.show, unit, "delta_" .. key, {name = show.name, icon = show.icon, tip = show.tip, harmful = show.harmful, duration = duration})
+		end
 		return undo
 	end
 end
@@ -2051,6 +2092,16 @@ do
 		listen()
 	end
 
+	local function tellInstant(caster)
+		local left = Cast.instantCharges(caster)
+		if left > 0 then
+			SafeCall(BuffBar.refresh, caster, "cast_instant", {stacks = left})
+		else
+			grants[caster].show = nil
+			SafeCall(BuffBar.hide, caster, "cast_instant")
+		end
+	end
+
 	function Cast.begin(caster, def, target, level, x, y)
 		local old = byUnit[caster]
 		if old ~= nil then
@@ -2059,6 +2110,7 @@ do
 		local id = def.id
 		local now = Clock.now()
 		local instant = Cast.takeInstant(grants[caster], id, now)
+		local grantShown = instant and grants[caster].show ~= nil
 		local time = Cast.timeFor(def, level, {instant = instant})
 		local state = {
 			caster = caster, def = def, id = id, level = level, target = target, x = x, y = y,
@@ -2080,12 +2132,18 @@ do
 				end
 			end)
 			finish(state, false)
+			if grantShown then
+				tellInstant(caster)
+			end
 			return state
 		end
 		byUnit[caster] = state
 		active[#active + 1] = state
 		CastBar.start(state)
 		Cast.wake()
+		if grantShown then
+			tellInstant(caster)
+		end
 		return state
 	end
 
@@ -2108,6 +2166,11 @@ do
 			codes = codes, charges = opts.charges or 1,
 			expires = opts.duration ~= nil and Clock.now() + opts.duration or nil,
 		}
+		if opts.show ~= nil then
+			list.show = opts.show
+			SafeCall(BuffBar.show, unit, "cast_instant", {name = opts.show.name, icon = opts.show.icon, tip = opts.show.tip,
+				duration = opts.duration, stacks = Cast.instantCharges(unit)})
+		end
 	end
 
 	function Cast.instantCharges(unit)
@@ -3249,6 +3312,7 @@ do
 	local Fight = Boss.Fight
 	local live = {mark = 0, lightning = 0, tag = 0, hold = 0, modifier = 0, shield = 0, slow = 0, castbar = 0}
 	local holds = {}
+	local holdList = {}
 	local slows = {}
 	local modifiers = {}
 	local shields = {}
@@ -3296,6 +3360,70 @@ do
 			end)
 		end
 		return obj
+	end
+
+	local function percent(x)
+		return math.floor(math.abs(x) * 100 + 0.5)
+	end
+
+	-- What a hero sees on the buff bar for each kind; opts.show on a call replaces name, icon and tip.
+	local BAR = {
+		hold = function()
+			return {name = "Stunned", icon = "ReplaceableTextures\\CommandButtons\\BTNStun.blp", harmful = true, tip = "Cannot move, attack or cast."}
+		end,
+		slow = function(list)
+			return {name = "Slowed", icon = "ReplaceableTextures\\CommandButtons\\BTNSlow.blp", harmful = true,
+				tip = "Movement speed reduced by " .. percent(1.00 - BossGeo.product(list, "keep")) .. "%."}
+		end,
+		modifier = function(list)
+			local taken = BossGeo.product(list, "taken")
+			if taken >= 1.00 then
+				return {name = "Vulnerable", icon = "ReplaceableTextures\\CommandButtons\\BTNCripple.blp", harmful = true,
+					tip = "Takes " .. percent(taken - 1.00) .. "% more damage."}
+			end
+			return {name = "Protected", icon = "ReplaceableTextures\\CommandButtons\\BTNDefend.blp", harmful = false,
+				tip = "Takes " .. percent(1.00 - taken) .. "% less damage."}
+		end,
+		shield = function(list)
+			local left = 0
+			for i = 1, #list do
+				left = left + list[i].left
+			end
+			return {name = "Shield", icon = "ReplaceableTextures\\CommandButtons\\BTNNeutralManaShield.blp", harmful = false,
+				tip = "Absorbs " .. math.floor(left + 0.5) .. " more damage."}
+		end,
+	}
+
+	local function tellNow(kind, unit, list)
+		if BuffBar == nil or not IsUnitType(unit, UNIT_TYPE_HERO) then
+			return
+		end
+		local key = "boss_" .. kind
+		if list == nil or #list == 0 then
+			BuffBar.hide(unit, key)
+			return
+		end
+		local info = BAR[kind](list)
+		local last = 0
+		for i = 1, #list do
+			local o = list[i]
+			if o.show ~= nil then
+				info.name, info.icon, info.tip = o.show.name or info.name, o.show.icon or info.icon, o.show.tip or info.tip
+			end
+			last = (last ~= nil and o.ends ~= nil) and math.max(last, o.ends) or nil
+		end
+		info.duration = last ~= nil and math.max(last - Boss.now(), 0.01) or nil
+		info.stacks = #list > 1 and #list or nil
+		BuffBar.show(unit, key, info)
+	end
+
+	-- The bar is told after the effect and its expiry are set up, and its errors never reach the fight.
+	local function tell(kind, unit, list)
+		SafeCall(tellNow, kind, unit, list)
+	end
+
+	local function ends(seconds)
+		return seconds ~= nil and Boss.now() + seconds or nil
 	end
 
 	function BossFx.live(kind)
@@ -3448,13 +3576,19 @@ do
 	end
 
 	-- Pauses are counted per unit, so overlapping holds from several mechanics release in any order.
-	function Fight:pause(unit, seconds)
+	function Fight:pause(unit, seconds, show)
 		local n = holds[unit] or 0
 		holds[unit] = n + 1
 		if n == 0 then
 			BlzPauseUnitEx(unit, true)
 		end
-		local obj = own(self, "hold", {unit = unit}, function(o)
+		local list = holdList[unit] or {}
+		holdList[unit] = list
+		local obj = own(self, "hold", {unit = unit, ends = ends(seconds), show = show}, function(o)
+			removeFrom(list, o)
+			if #list == 0 and holdList[o.unit] == list then
+				holdList[o.unit] = nil
+			end
 			local left = holds[o.unit] - 1
 			if left > 0 then
 				holds[o.unit] = left
@@ -3462,8 +3596,12 @@ do
 				holds[o.unit] = nil
 				BlzPauseUnitEx(o.unit, false)
 			end
+			tell("hold", o.unit, list)
 		end)
-		return expire(self, obj, seconds)
+		list[#list + 1] = obj
+		expire(self, obj, seconds)
+		tell("hold", unit, list)
+		return obj
 	end
 
 	function BossFx.paused(unit)
@@ -3477,7 +3615,7 @@ do
 			s = {base = GetUnitMoveSpeed(u), list = {}}
 			slows[u] = s
 		end
-		local obj = {unit = u, keep = 1.00 - opts.by}
+		local obj = {unit = u, keep = 1.00 - opts.by, ends = ends(opts.seconds), show = opts.show}
 		s.list[#s.list + 1] = obj
 		SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
 		own(self, "slow", obj, function(o)
@@ -3488,8 +3626,11 @@ do
 			else
 				SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
 			end
+			tell("slow", u, s.list)
 		end)
-		return expire(self, obj, opts.seconds)
+		expire(self, obj, opts.seconds)
+		tell("slow", u, s.list)
+		return obj
 	end
 
 	function BossFx.slowed(unit)
@@ -3500,23 +3641,27 @@ do
 		local list = registry[unit] or {}
 		registry[unit] = list
 		list[#list + 1] = obj
+		obj.ends = ends(seconds)
 		own(fight, kind, obj, function(o)
 			removeFrom(list, o)
 			if #list == 0 and registry[unit] == list then
 				registry[unit] = nil
 			end
+			tell(kind, unit, list)
 		end)
-		return expire(fight, obj, seconds)
+		expire(fight, obj, seconds)
+		tell(kind, unit, list)
+		return obj
 	end
 
-	-- opts: unit, taken (damage taken multiplier), seconds.
+	-- opts: unit, taken (damage taken multiplier), seconds, show.
 	function Fight:modifier(opts)
-		return attach(modifiers, "modifier", self, opts.unit, {unit = opts.unit, taken = opts.taken or 1.00}, opts.seconds)
+		return attach(modifiers, "modifier", self, opts.unit, {unit = opts.unit, taken = opts.taken or 1.00, show = opts.show}, opts.seconds)
 	end
 
-	-- opts: unit, amount (absorbed before life), seconds, onBreak (run on a 0 s fight timer when the pool is empty).
+	-- opts: unit, amount (absorbed before life), seconds, onBreak (run on a 0 s fight timer when the pool is empty), show.
 	function Fight:shield(opts)
-		return attach(shields, "shield", self, opts.unit, {unit = opts.unit, amount = opts.amount, left = opts.amount, onBreak = opts.onBreak, fight = self}, opts.seconds)
+		return attach(shields, "shield", self, opts.unit, {unit = opts.unit, amount = opts.amount, left = opts.amount, onBreak = opts.onBreak, fight = self, show = opts.show}, opts.seconds)
 	end
 
 	function BossFx.taken(unit)
@@ -3553,8 +3698,11 @@ do
 				end
 			end
 			if event.amount <= 0 then
-				return
+				break
 			end
+		end
+		if shields[u] ~= nil then
+			tell("shield", u, shields[u])
 		end
 	end
 
@@ -11975,6 +12123,503 @@ function CreateRegions()
 	gg_rct_DW_tp4out = Rect(-11136.0, 3040.0, -10912.0, 3296.0)
 	gg_rct_TP_frozen_fields = Rect(-14176.0, -17408.0, -13760.0, -17088.0)
 end
+-- Generated by tools/gen_buffs.py from map/war3map.w3h, w3a, w3u, w3t and src/: edit the map, not this file.
+BuffRegistry = {
+	buffs = {
+		{"AEsd", harmful = true},
+		{"AEtr", harmful = false},
+		{"ANmd", harmful = true},
+		{"B000", harmful = false, name = "Speed warrior", tip = "The Speed of combat and movement is increased.", icon = "ReplaceableTextures\\PassiveButtons\\PASBTNCommand.blp"},
+		{"B001", harmful = false, name = "Reinforced armour", tip = "Combat Armour has been upgraded.", icon = "ReplaceableTextures\\PassiveButtons\\PASBTNDevotion.blp"},
+		{"B002", harmful = true, name = "Weakening blow", tip = "Combat Armour has been lowered.", icon = "ReplaceableTextures\\CommandButtons\\BTNBerserk.blp"},
+		{"B003", harmful = false, name = "Steel armour", tip = "Combat Armour has been upgraded.", icon = "ReplaceableTextures\\PassiveButtons\\PASBTNPillage.blp"},
+		{"B004", harmful = false, name = "A call to courage", tip = "Combat Armour has been upgraded.", icon = "ReplaceableTextures\\CommandButtons\\BTNThoriumArmor.blp"},
+		{"B005", harmful = false, name = "|Cff00ff00Combat balance", tip = "HP/s increased.", icon = "ReplaceableTextures\\CommandButtons\\BTNRegenerate.blp"},
+		{"B006", harmful = false, name = "Regeneration", tip = "Gradual HP regeneration.", icon = "ReplaceableTextures\\CommandButtons\\BTNRejuvenation.blp"},
+		{"B007", harmful = false, name = "The magic of nature", tip = "Gradual HP regeneration.", icon = "ReplaceableTextures\\CommandButtons\\BTNRejuvenation.blp"},
+		{"B008", harmful = true, name = "The magic of the forest", tip = "The battlemaiden loses HP very quickly.", icon = "ReplaceableTextures\\CommandButtons\\BTNUltravision.blp"},
+		{"B009", harmful = false, name = "Gift of the forest", tip = "Speed HP regeneration is accelerated.", icon = "ReplaceableTextures\\CommandButtons\\BTNUltravision.blp"},
+		{"B00A", harmful = true, name = "A weakening cry", tip = "Armour has been reduced.", icon = "ReplaceableTextures\\CommandButtons\\BTNIncinerate.blp"},
+		{"B00B", harmful = false, name = "Rage of the berserker", tip = "The speed of the hero's combat has been increased.", icon = "ReplaceableTextures\\CommandButtons\\BTNChaosGrunt.blp"},
+		{"B00C", harmful = false, name = "Hiking aura", tip = "Speed of movement has been increased.", icon = "ReplaceableTextures\\CommandButtons\\BTNDOTAdeptTraining.blp"},
+		{"B00D", harmful = false, name = "|Cff00ff00Inspiration", tip = "Attack increased.", icon = "ReplaceableTextures\\CommandButtons\\BTNReincarnation.blp"},
+		{"B00E", harmful = true, name = "Obsession", tip = "The martial artist cannot cast spells.", icon = "ReplaceableTextures\\CommandButtons\\BTNShadowPact.blp"},
+		{"B00F", harmful = false, name = "Druid Armour", icon = "ReplaceableTextures\\CommandButtons\\BTNStasisTrap.blp"},
+		{"B00G", harmful = false, name = "The spirit of struggle", icon = "ReplaceableTextures\\CommandButtons\\BTNImprovedStrengthOfTheWild.blp"},
+		{"B00H", harmful = true, name = "Scream of terror", tip = "Strength attack downgraded.", icon = "ReplaceableTextures\\CommandButtons\\BTNOrbOfDarkness.blp"},
+		{"B00I", harmful = false, name = "Regeneration magic", tip = "MP recovery speed has been increased.", icon = "ReplaceableTextures\\PassiveButtons\\PASBTNBrilliance.blp"},
+		{"B00J", harmful = true, name = "The ice mage", tip = "The Speed of combat and movement is reduced.", icon = "ReplaceableTextures\\CommandButtons\\BTNFrostBolt.blp"},
+		{"B00K", harmful = true, name = "The magic of fire", tip = "The battlemage is gradually losing HP.", icon = "ReplaceableTextures\\CommandButtons\\BTNImmolationOn.blp"},
+		{"B00L", harmful = true, name = "The magic of the storm", tip = "Stun.", icon = "ReplaceableTextures\\CommandButtons\\BTNMonsoon.blp"},
+		{"B00M", harmful = true, name = "Curse", tip = "The battlemage is gradually losing HP.", icon = "ReplaceableTextures\\CommandButtons\\BTNCarrionScarabs.blp"},
+		{"B00N", harmful = true, name = "The magic of darkness", tip = "The Ogun battlefield.", icon = "ReplaceableTextures\\CommandButtons\\BTNDoom.blp"},
+		{"B00O", harmful = true, name = "A spiked net", tip = "The combatant is immobilised.", icon = "ReplaceableTextures\\CommandButtons\\BTNEnsnare.blp"},
+		{"B00P", harmful = false, name = "The archer's marksmanship", tip = "Strength attack increased.", icon = "ReplaceableTextures\\CommandButtons\\BTNMarksmanship.blp"},
+		{"B00Q", harmful = false, name = "Magical gift", tip = "Speed regeneration MP is accelerated.", icon = "ReplaceableTextures\\CommandButtons\\BTNCharm.blp"},
+		{"B00R", harmful = false, name = "123", icon = "ReplaceableTextures\\CommandButtons\\BTNImmolationOn.blp"},
+		{"B00S", harmful = true},
+		{"B00T", harmful = false, name = "The wolf spirit", tip = "The Strength attack of the combat unit has been increased.", icon = "ReplaceableTextures\\CommandButtons\\BTNTimberWolf.blp"},
+		{"B00U", harmful = false, name = "|cFF4FAD00The Blessing of Azusa |r", tip = "Armour increased by 50.|n|cFF999999Time of action 10 mins. |r", icon = "war3mapImported\\PASAbility_Druid_Nourish.blp"},
+		{"B00V", harmful = false, name = "The Huntress Set", tip = "Strength attack increased by 10", icon = "ReplaceableTextures\\CommandButtons\\BTNTrueShot.blp"},
+		{"B00W", harmful = false, name = "Fury", tip = "The speed attack of the combat unit has been increased.", icon = "ReplaceableTextures\\CommandButtons\\BTNDireWolf.blp"},
+		{"B00X", harmful = false, name = "|cFF4FAD00Source|r", tip = "The source of the magic has been changed.", icon = "ReplaceableTextures\\CommandButtons\\BTNPurge.blp"},
+		{"B00Y", harmful = false, name = "The Huntress Set", tip = "Battle Speed has been increased by 5%.", icon = "ReplaceableTextures\\CommandButtons\\BTNTrueShot.blp"},
+		{"B00Z", harmful = false, name = "Speed warrior", tip = "The Speed of combat and movement is increased.", icon = "ReplaceableTextures\\PassiveButtons\\PASBTNCommand.blp"},
+		{"B010", harmful = false, name = "Speed warrior", tip = "The Speed of combat and movement is increased.", icon = "ReplaceableTextures\\PassiveButtons\\PASBTNCommand.blp"},
+		{"B011", harmful = false, name = "Fury", tip = "The speed attack of the combat unit has been increased.", icon = "ReplaceableTextures\\CommandButtons\\BTNFurbolg.blp"},
+		{"B012", harmful = false, name = "Spirit Aura |cffffcc00Magic |r", tip = "By this warrior is the aura of Noaru's spirit. His MP reserve is increasing with increased speed.", icon = "ReplaceableTextures\\CommandButtons\\BTNMagicalSentry.blp"},
+		{"B013", harmful = false, name = "Spirit Aura |cffffcc00Armor|r", tip = "By this warrior, Noaru's spirit aura is active. His armour has been upgraded.", icon = "ReplaceableTextures\\CommandButtons\\BTNNeutralManaShield.blp"},
+		{"B014", harmful = false, name = "The spirit of ferocity", tip = "Strength attack increased.", icon = "ReplaceableTextures\\CommandButtons\\BTNMoonStone.blp"},
+		{"B015", harmful = false, name = "Spirit of Fury", tip = "Speed attack increased.", icon = "ReplaceableTextures\\CommandButtons\\BTNReplenishMana.blp"},
+		{"B016", harmful = true, name = "The curse of the spirit", tip = "This warrior gradually loses HP.", icon = "ReplaceableTextures\\CommandButtons\\BTNSpiritOfVengeance.blp"},
+		{"B017", harmful = true, name = "The wrath of Bernaoz", tip = "This warrior is mesmerised by Bernaoz's wrath. He cannot move and gradually loses HP.", icon = "ReplaceableTextures\\CommandButtons\\BTNFurbolg.blp"},
+		{"B018", harmful = true, name = "Web", tip = "You're caught in the web of the Amatistas.", icon = "ReplaceableTextures\\CommandButtons\\BTNWeb.blp"},
+		{"B019", harmful = true, name = "Web", tip = "You're caught in the web of the Amatistas.", icon = "ReplaceableTextures\\CommandButtons\\BTNEnsnare.blp"},
+		{"B01A", harmful = false, name = "Speed", tip = "The wrath of the Amatistas", icon = "ReplaceableTextures\\CommandButtons\\BTNWindWalkOn.blp"},
+		{"B01B", harmful = false, name = "123", tip = "123", icon = "ReplaceableTextures\\CommandButtons\\BTNDrum.blp"},
+		{"B01C", harmful = false, name = "Bloodlust", tip = "Attack and abilities of the Fallen have additional effects.", icon = "ReplaceableTextures\\CommandButtons\\BTNImprovedUnholyStrength.blp"},
+		{"B01F", harmful = false, name = "Complexity", tip = "Difficulty adjustment. Depends on the number of players. Read more: -gameinfo", icon = "ReplaceableTextures\\WorldEditUI\\StartingLocation.blp"},
+		{"B01G", harmful = false, name = "Complexity", tip = "Difficulty adjustment. Depends on the number of players. Read more: -gameinfo", icon = "ReplaceableTextures\\WorldEditUI\\StartingLocation.blp"},
+		{"B01H", harmful = false, name = "Warlord's Set", tip = "|cFF9999992 items:|r |cFF00F000+3|r Armor|n|cFF9999993 items:|r |cFF00F000+150|r Health", icon = "ReplaceableTextures\\CommandButtons\\BTNImprovedMoonArmor.blp"},
+		{"B01I", harmful = false, name = "Bandit's Set", tip = "|cFF9999992 items:|cFF00F000 +15|r Damage|n|cFF9999993 items:|r|cFF00F000 +10|r Strength", icon = "war3mapImported\\BTNInv_helmet_15.blp"},
+		{"B01J", harmful = false, name = "Bandit's Set", tip = "|cFFFFCC002 items:|cFF00F000 +15|r Damage|n|cFFFFCC003 items:|r|cFF00F000 +10|r Strength", icon = "war3mapImported\\BTNInv_helmet_15.blp"},
+		{"B01K", harmful = false, name = "Bandit's Set", tip = "|cFFFFCC002 items:|cFF00F000 +15|r Damage|n|cFF9999993 items:|r|cFF00F000 +10|r Strength", icon = "war3mapImported\\BTNInv_helmet_15.blp"},
+		{"B01L", harmful = false, name = "Sage's Set", tip = "|cFF9999992 items:|r |cFF00F000+5|r Intelligence, |cFF00F000+2%|r Spell Power|n|cFF9999993 items:|r |cFF00F000+100|r Mana", icon = "war3mapImported\\BTNInv_shirt_03.blp"},
+		{"B01M", harmful = false, name = "Sage's Set", tip = "|cFFFFCC002 items:|r |cFF00F000+5|r Intelligence, |cFF00F000+2%|r Spell Power|n|cFF9999993 items:|r |cFF00F000+100|r Mana", icon = "war3mapImported\\BTNInv_shirt_03.blp"},
+		{"B01N", harmful = false, name = "Sage's Set", tip = "|cFFFFCC002 items:|r |cFF00F000+5|r Intelligence, |cFF00F000+2%|r Spell Power|n|cFFFFCC003 items:|r |cFF00F000+100|r Mana", icon = "war3mapImported\\BTNInv_shirt_03.blp"},
+		{"B01O", harmful = false, name = "Warlord's Set", tip = "|cFFFFCC002 items:|r |cFF00F000+3|r Armor|n|cFFFFCC003 items:|r |cFF00F000+150|r Health", icon = "ReplaceableTextures\\CommandButtons\\BTNImprovedMoonArmor.blp"},
+		{"B01P", harmful = false, name = "Warlord's Set", tip = "|cFFFFCC002 items:|r |cFF00F000+3|r Armor|n|cFF9999993 items:|r |cFF00F000+150|r Health", icon = "ReplaceableTextures\\CommandButtons\\BTNImprovedMoonArmor.blp"},
+		{"B01Q", harmful = false, name = "Huntress's Set", tip = "|cFF9999992 items:|cFF00F000 +15|r Damage|n|cFF9999993 items:|r|cFF00F000 +10|r Agility", icon = "war3mapImported\\BTNInv_weapon_bow_03.blp"},
+		{"B01R", harmful = false, name = "Huntress's Set", tip = "|cFFFFCC002 items:|cFF00F000 +15|r Damage|n|cFF9999993 items:|r|cFF00F000 +10|r Agility", icon = "war3mapImported\\BTNInv_weapon_bow_03.blp"},
+		{"B01S", harmful = false, name = "Huntress's Set", tip = "|cFFFFCC002 items:|cFF00F000 +15|r Damage|n|cFFFFCC003 items:|r|cFF00F000 +10|r Agility", icon = "war3mapImported\\BTNInv_weapon_bow_03.blp"},
+		{"B01T", harmful = false, name = "Frostbound Set", tip = "|cFF9999992 items:|r |cFF00F000+3|r Armor, |cFF00F000+150|r Health|n|cFF9999993 items:|r |cFF00F000+10|r Strength, |cFF00F000+8|r Health Regeneration", icon = "war3mapImported\\BTNInv_belt_04.blp"},
+		{"B01U", harmful = false, name = "Frostbound Set", tip = "|cFFFFCC002 items:|r |cFF00F000+3|r Armor, |cFF00F000+150|r Health|n|cFF9999993 items:|r |cFF00F000+10|r Strength, |cFF00F000+8|r Health Regeneration", icon = "war3mapImported\\BTNInv_belt_04.blp"},
+		{"B01V", harmful = false, name = "Frostbound Set", tip = "|cFFFFCC002 items:|r |cFF00F000+3|r Armor, |cFF00F000+150|r Health|n|cFFFFCC003 items:|r |cFF00F000+10|r Strength, |cFF00F000+8|r Health Regeneration", icon = "war3mapImported\\BTNInv_belt_04.blp"},
+		{"B01W", harmful = false, name = "Askara's Set", tip = "|cFF9999992 items:|r |cFF00F000+5%|r Spell Power, |cFF00F000+100|r Mana|n|cFF9999993 items:|r |cFF00F000+4%|r Spell Power, |cFF00F000+4%|r Heal Power", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
+		{"B01X", harmful = false, name = "Askara's Set", tip = "|cFFFFCC002 items:|r |cFF00F000+5%|r Spell Power, |cFF00F000+100|r Mana|n|cFF9999993 items:|r |cFF00F000+4%|r Spell Power, |cFF00F000+4%|r Heal Power", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
+		{"B01Y", harmful = false, name = "Askara's Set", tip = "|cFFFFCC002 items:|r |cFF00F000+5%|r Spell Power, |cFF00F000+100|r Mana|n|cFFFFCC003 items:|r |cFF00F000+4%|r Spell Power, |cFF00F000+4%|r Heal Power", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
+		{"B01Z", harmful = false, name = "Packleader's Set", tip = "|cFF9999992 items:|r |cFF00F000+15|r Damage, |cFF00F000+10|r Agility|n|cFF9999993 items:|r |cFF00F000+8|r Agility, |cFF00F000+5%|r Attack Speed", icon = "war3mapImported\\BTNInv_weapon_bow_07.blp"},
+		{"B020", harmful = false, name = "Packleader's Set", tip = "|cFFFFCC002 items:|r |cFF00F000+15|r Damage, |cFF00F000+10|r Agility|n|cFF9999993 items:|r |cFF00F000+8|r Agility, |cFF00F000+5%|r Attack Speed", icon = "war3mapImported\\BTNInv_weapon_bow_07.blp"},
+		{"B021", harmful = false, name = "Packleader's Set", tip = "|cFFFFCC002 items:|r |cFF00F000+15|r Damage, |cFF00F000+10|r Agility|n|cFFFFCC003 items:|r |cFF00F000+8|r Agility, |cFF00F000+5%|r Attack Speed", icon = "war3mapImported\\BTNInv_weapon_bow_07.blp"},
+		{"B2D2", harmful = false, name = "Shield Wall", tip = "Takes less damage and shields nearby allied heroes; deals less attack damage.", icon = "ReplaceableTextures\\CommandButtons\\BTNDefend.blp"},
+		{"B2E1", harmful = false, name = "Storm Shield", tip = "Lightning strikes nearby enemies.", icon = "ReplaceableTextures\\CommandButtons\\BTNLightningShield.blp"},
+		{"B2F1", harmful = false, name = "Wrath", tip = "Attacks deal more damage; Dark Strike hits harder.", icon = "ReplaceableTextures\\CommandButtons\\BTNUnholyFrenzy.blp"},
+		{"B2F2", harmful = false, name = "Blood Pact", tip = "Attacks faster; attacks heal.", icon = "ReplaceableTextures\\CommandButtons\\BTNBloodLustOn.blp"},
+		{"B2H1", harmful = false, name = "War Song", tip = "Moves and attacks faster.", icon = "ReplaceableTextures\\CommandButtons\\BTNDrum.blp"},
+		{"B2H2", harmful = false, name = "War Song crescendo", tip = "Moves and attacks even faster.", icon = "ReplaceableTextures\\CommandButtons\\BTNDrum.blp"},
+		{"B2K1", harmful = false, name = "Lifebloom", tip = "Heals over time; blooms when it ends or at low health.", icon = "ReplaceableTextures\\CommandButtons\\BTNRejuvenation.blp"},
+		{"B2O1", harmful = true, name = "Hex of Decay", tip = "Takes damage over time; the hex jumps when the unit dies.", icon = "ReplaceableTextures\\CommandButtons\\BTNDeathAndDecay.blp"},
+		{"B2P1", harmful = false, name = "Wellspring", tip = "Regenerates mana; the next spell gives its mana cost back.", icon = "ReplaceableTextures\\CommandButtons\\BTNManaRecharge.blp"},
+		{"B2U1", harmful = false, name = "Spirit Form", tip = "Takes less damage; Druid Armour blocks more often.", icon = "ReplaceableTextures\\CommandButtons\\BTNSpiritWalkerAdeptTraining.blp"},
+		{"B2W1", harmful = false, name = "War Banner", tip = "Deals more damage and has more armor.", icon = "ReplaceableTextures\\CommandButtons\\BTNOrcBattleStandard.blp"},
+		{"B2W2", harmful = true, name = "Thunder Cloud", tip = "Moves and attacks slower.", icon = "ReplaceableTextures\\CommandButtons\\BTNMonsoon.blp"},
+		{"B590", harmful = false, name = "Roadwarden Set", tip = "|cFF9999992 items:|r |cff00f000+2|r Armor, |cff00f000+100|r Health|n|cFF9999993 items:|r |cff00f000+8|r Strength, |cff00f000+6|r Health Regeneration", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
+		{"B591", harmful = false, name = "Roadwarden Set", tip = "|cFFFFCC002 items:|r |cff00f000+2|r Armor, |cff00f000+100|r Health|n|cFF9999993 items:|r |cff00f000+8|r Strength, |cff00f000+6|r Health Regeneration", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
+		{"B592", harmful = false, name = "Roadwarden Set", tip = "|cFFFFCC002 items:|r |cff00f000+2|r Armor, |cff00f000+100|r Health|n|cFFFFCC003 items:|r |cff00f000+8|r Strength, |cff00f000+6|r Health Regeneration", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
+		{"B593", harmful = false, name = "Exile's Set", tip = "|cFF9999992 items:|r |cff00f000+4%|r Heal Power, |cff00f000+60|r Mana|n|cFF9999993 items:|r |cff00f000+3%|r Spell Power, |cff00f000+3%|r Heal Power", icon = "ReplaceableTextures\\CommandButtons\\BTNOrbOfLightning.blp"},
+		{"B594", harmful = false, name = "Exile's Set", tip = "|cFFFFCC002 items:|r |cff00f000+4%|r Heal Power, |cff00f000+60|r Mana|n|cFF9999993 items:|r |cff00f000+3%|r Spell Power, |cff00f000+3%|r Heal Power", icon = "ReplaceableTextures\\CommandButtons\\BTNOrbOfLightning.blp"},
+		{"B595", harmful = false, name = "Exile's Set", tip = "|cFFFFCC002 items:|r |cff00f000+4%|r Heal Power, |cff00f000+60|r Mana|n|cFFFFCC003 items:|r |cff00f000+3%|r Spell Power, |cff00f000+3%|r Heal Power", icon = "ReplaceableTextures\\CommandButtons\\BTNOrbOfLightning.blp"},
+		{"B596", harmful = false, name = "Highwayman's Set", tip = "|cFF9999992 items:|r |cff00f000+10|r Damage, |cff00f000+8|r Agility|n|cFF9999993 items:|r |cff00f000+4%|r Attack Speed, |cff00f000+3|r Movement Speed", icon = "ReplaceableTextures\\CommandButtons\\BTNDaggerOfEscape.blp"},
+		{"B597", harmful = false, name = "Highwayman's Set", tip = "|cFFFFCC002 items:|r |cff00f000+10|r Damage, |cff00f000+8|r Agility|n|cFF9999993 items:|r |cff00f000+4%|r Attack Speed, |cff00f000+3|r Movement Speed", icon = "ReplaceableTextures\\CommandButtons\\BTNDaggerOfEscape.blp"},
+		{"B598", harmful = false, name = "Highwayman's Set", tip = "|cFFFFCC002 items:|r |cff00f000+10|r Damage, |cff00f000+8|r Agility|n|cFFFFCC003 items:|r |cff00f000+4%|r Attack Speed, |cff00f000+3|r Movement Speed", icon = "ReplaceableTextures\\CommandButtons\\BTNDaggerOfEscape.blp"},
+		{"B5I0", harmful = false, name = "Gravewatch Bulwark Set", tip = "|cFF9999992 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFF9999993 items:|r |cff00f000+12|r Strength, |cff00f000+6|r Health Regeneration, |cff00f000+100|r Health", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
+		{"B5I1", harmful = false, name = "Gravewatch Bulwark Set", tip = "|cFFFFCC002 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFF9999993 items:|r |cff00f000+12|r Strength, |cff00f000+6|r Health Regeneration, |cff00f000+100|r Health", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
+		{"B5I2", harmful = false, name = "Gravewatch Bulwark Set", tip = "|cFFFFCC002 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFFFFCC003 items:|r |cff00f000+12|r Strength, |cff00f000+6|r Health Regeneration, |cff00f000+100|r Health", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
+		{"B5I3", harmful = false, name = "Mourning Weave Set", tip = "|cFF9999992 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFF9999993 items:|r |cff00f000+15|r Intelligence, |cff00f000+3|r Mana Regeneration", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
+		{"B5I4", harmful = false, name = "Mourning Weave Set", tip = "|cFFFFCC002 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFF9999993 items:|r |cff00f000+15|r Intelligence, |cff00f000+3|r Mana Regeneration", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
+		{"B5I5", harmful = false, name = "Mourning Weave Set", tip = "|cFFFFCC002 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFFFFCC003 items:|r |cff00f000+15|r Intelligence, |cff00f000+3|r Mana Regeneration", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
+		{"B5I6", harmful = false, name = "Ghoulhide Set", tip = "|cFF9999992 items:|r |cff00f000+20|r Damage, |cff00f000+12|r Agility|n|cFF9999993 items:|r |cff00f000+6%|r Attack Speed, |cff00f000+10|r Agility", icon = "war3mapImported\\BTNInv_gauntlets_20.blp"},
+		{"B5I7", harmful = false, name = "Ghoulhide Set", tip = "|cFFFFCC002 items:|r |cff00f000+20|r Damage, |cff00f000+12|r Agility|n|cFF9999993 items:|r |cff00f000+6%|r Attack Speed, |cff00f000+10|r Agility", icon = "war3mapImported\\BTNInv_gauntlets_20.blp"},
+		{"B5I8", harmful = false, name = "Ghoulhide Set", tip = "|cFFFFCC002 items:|r |cff00f000+20|r Damage, |cff00f000+12|r Agility|n|cFFFFCC003 items:|r |cff00f000+6%|r Attack Speed, |cff00f000+10|r Agility", icon = "war3mapImported\\BTNInv_gauntlets_20.blp"},
+		{"B6U1", harmful = false, name = "Bear Mode", tip = "STR is at least AGI: Primal Balance blocks, Spirit Leap binds, Maul stuns, Spirit Form hardens, Spirit Beast calls a bear.", icon = "ReplaceableTextures\\CommandButtons\\BTNGrizzlyBear.blp"},
+		{"B6U2", harmful = false, name = "Wolf Mode", tip = "AGI is above STR: Primal Balance dodges and speeds attacks, Spirit Leap rends, Maul bleeds, Spirit Form hastes and leeches, Spirit Beast calls two wolves.", icon = "ReplaceableTextures\\CommandButtons\\BTNSpiritWolf.blp"},
+		{"B8E1", harmful = true, name = "Maelstrom", tip = "Moves slower.", icon = "ReplaceableTextures\\CommandButtons\\BTNCyclone.blp"},
+		{"B8H1", harmful = false, name = "Final Crescendo", tip = "Every attack is a critical hit; War Song is tripled.", icon = "ReplaceableTextures\\CommandButtons\\BTNCommand.blp"},
+		{"B8H2", harmful = false, name = "War Song finale", tip = "Moves and attacks even faster.", icon = "ReplaceableTextures\\CommandButtons\\BTNDrum.blp"},
+		{"B8M1", harmful = true, name = "Requiem", tip = "Takes more damage and moves slower.", icon = "ReplaceableTextures\\CommandButtons\\BTNDeathAndDecay.blp"},
+		{"B8W1", harmful = false, name = "War Drums", tip = "Attacks and moves faster and deals more damage.", icon = "ReplaceableTextures\\CommandButtons\\BTNBloodLustOn.blp"},
+		{"BCbf", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNBreathOfFrost.blp"},
+		{"BCtc", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNGolemThunderclap.blp"},
+		{"BEah", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNThorns.blp"},
+		{"BEar", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNTrueShot.blp"},
+		{"BEer", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNEntanglingRoots.blp"},
+		{"BEfn", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNEnt.blp"},
+		{"BEia", harmful = true},
+		{"BEim", harmful = false, name = "A toxic cloud", tip = "All Heroes near the cloud continuously lose HP.", icon = "ReplaceableTextures\\CommandButtons\\BTNOrbOfVenom.blp"},
+		{"BEme", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNMetamorphosis.blp"},
+		{"BEsh", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNShadowStrike.blp"},
+		{"BEsv", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNSpiritOfVengeance.blp"},
+		{"BHab", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNBrilliance.blp"},
+		{"BHad", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNDevotion.blp"},
+		{"BHbd", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNBlizzard.blp"},
+		{"BHbn", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNBanish.blp"},
+		{"BHbz", harmful = true},
+		{"BHca", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNColdArrows.blp"},
+		{"BHds", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNDivineIntervention.blp"},
+		{"BHtc", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNThunderclap.blp"},
+		{"BHwe", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNSummonWaterElemental.blp"},
+		{"BIrg", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNGreaterRejuvScroll.blp"},
+		{"BIrl", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNHealingSalve.blp"},
+		{"BIrm", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNPotionOfClarity.blp"},
+		{"BNab", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNAcidBomb.blp"},
+		{"BNcs", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNClusterRockets.blp"},
+		{"BNdc", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNSleep.blp"},
+		{"BNht", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNHowlOfTerror.blp"},
+		{"BNms", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNNeutralManaShield.blp"},
+		{"BNpi", harmful = false},
+		{"BNrd", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNFire.blp"},
+		{"BNrf", harmful = false},
+		{"BNsi", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNSilence.blp"},
+		{"BNsl", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNSleep.blp"},
+		{"BNss", harmful = false, name = "The ancient rune of Eydirsgula", tip = "The rune will protect you from one spell.|nThe time of action is 5 minutes.", icon = "ReplaceableTextures\\CommandButtons\\BTNStone.blp"},
+		{"BNto", harmful = false},
+		{"BOac", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNGnollCommandAura.blp"},
+		{"BOae", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNCommand.blp"},
+		{"BOhx", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNHex.blp"},
+		{"BOmi", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNMirrorImage.blp"},
+		{"BOsf", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNSpiritWolf.blp"},
+		{"BOsh", harmful = true},
+		{"BOvc", harmful = false},
+		{"BOvd", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNBigBadVoodooSpell.blp"},
+		{"BOwd", harmful = false},
+		{"BOwk", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNWindWalkOn.blp"},
+		{"BOww", harmful = false},
+		{"BPSE", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNStun.blp"},
+		{"BUan", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNAnimateDead.blp"},
+		{"BUav", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNVampiricAura.blp"},
+		{"BUcs", harmful = false},
+		{"BUdd", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNDeathAndDecay.blp"},
+		{"BUfa", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNFrostArmor.blp"},
+		{"BUhf", harmful = false},
+		{"BUim", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNImpale.blp"},
+		{"BUsl", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNSleep.blp"},
+		{"BUsp", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNSleep.blp"},
+		{"BUtt", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNThornShield.blp"},
+		{"Babr", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNRegenerationAura.blp"},
+		{"Bam2", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNAntiMagicShell.blp"},
+		{"Bams", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNAntiMagicShell.blp"},
+		{"Bapl", harmful = true, name = "Curse", tip = "This warrior gradually loses HP.", icon = "ReplaceableTextures\\CommandButtons\\BTNScout.blp"},
+		{"Basl", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNTornado.blp"},
+		{"Bblo", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNBloodLust.blp"},
+		{"Bbsk", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNIncinerate.blp"},
+		{"Bcmg", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNControlMagic.blp"},
+		{"Bcri", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNCripple.blp"},
+		{"Bcrs", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNCurse.blp"},
+		{"Bcsd", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNColdArrows.blp"},
+		{"Bcsi", harmful = true},
+		{"Bcy2", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNCyclone.blp"},
+		{"Bcyc", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNCyclone.blp"},
+		{"Bdbb", harmful = true},
+		{"Bdbl", harmful = true},
+		{"Bdbm", harmful = true},
+		{"Bdcb", harmful = false},
+		{"Bdcl", harmful = false},
+		{"Bdcm", harmful = false},
+		{"Bdig", harmful = true},
+		{"Bdtb", harmful = true},
+		{"Bdtl", harmful = true},
+		{"Bdtm", harmful = true},
+		{"Bdvv", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNDevour.blp"},
+		{"Beat", harmful = false},
+		{"Bena", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNEnsnare.blp"},
+		{"Beng", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNEnsnare.blp"},
+		{"Bfae", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNFaerieFire.blp"},
+		{"Bfro", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNBanish.blp"},
+		{"Bfzy", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNBloodLust.blp"},
+		{"Bgra", harmful = false},
+		{"Bhea", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNHeal.blp"},
+		{"Binf", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNInnerFire.blp"},
+		{"Binv", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNInvisibility.blp"},
+		{"Blsa", harmful = false},
+		{"Blsh", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNLightningShield.blp"},
+		{"Boar", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNHealingWard.blp"},
+		{"Bpig", harmful = false},
+		{"Bplg", harmful = true},
+		{"Bply", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNPolymorph.blp"},
+		{"Bpoi", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNEnvenomedSpear.blp"},
+		{"Bprg", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNPurge.blp"},
+		{"Bpsd", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNEnvenomedSpear.blp"},
+		{"Brai", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNSkeletonWarrior.blp"},
+		{"Brej", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNRejuvenation.blp"},
+		{"Broa", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNBattleRoar.blp"},
+		{"Bslo", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNSlow.blp"},
+		{"Bspe", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNBoots.blp"},
+		{"Btdg", harmful = true},
+		{"Btsa", harmful = true},
+		{"Btsp", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNTornado.blp"},
+		{"Bust", harmful = true},
+		{"Bvng", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNAvengingWatcher.blp"},
+		{"Bvul", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNInvulnerable.blp"},
+	},
+	links = {
+		{"Awrs", buffs = {"BPSE"}, area = true},
+		{"Anhe", buffs = {"Bhea"}, area = false},
+		{"Afzy", buffs = {"Bfzy"}, area = false},
+		{"Aenw", buffs = {"BEer"}, area = false},
+		{"Aenr", buffs = {"BEer"}, area = false},
+		{"Absk", buffs = {"Bbsk"}, area = false},
+		{"Aap3", buffs = {"Bapl", "Bplg"}, area = true},
+		{"APsa", buffs = {"Bspe"}, area = true},
+		{"ANse", buffs = {"BNss"}, area = true},
+		{"ANbh", buffs = {"BPSE"}, area = false},
+		{"AIrl", buffs = {"BIrg", "BIrl", "BIrm"}, area = false},
+		{"AHdr", buffs = {"Bdcb", "Bdcl", "Bdcm", "Bdtb", "Bdtl", "Bdtm", "Bdbb", "Bdbl", "Bdbm"}, area = true},
+		{"AHbn", buffs = {"BHbn"}, area = false},
+		{"ACvs", buffs = {"Bpoi", "Bpsd"}, area = false},
+		{"ACsm", buffs = {"Bdcb", "Bdcl", "Bdcm", "Bdtb", "Bdtl", "Bdtm", "Bdbb", "Bdbl", "Bdbm"}, area = true},
+		{"ACsi", buffs = {"BNsi"}, area = true},
+		{"ACsh", buffs = {"BOsh"}, area = true},
+		{"ACro", buffs = {"Broa"}, area = true},
+		{"ACr2", buffs = {"Brej"}, area = false},
+		{"ACmo", buffs = {"ANmd"}, area = true},
+		{"ACff", buffs = {"Bfae"}, area = false},
+		{"ACbl", buffs = {"Bblo"}, area = false},
+		{"ACbh", buffs = {"BPSE"}, area = false},
+		{"ACav", buffs = {"B013"}, area = true},
+		{"ACat", buffs = {"BEar"}, area = true},
+		{"A05B", buffs = {"B01S"}, area = true},
+		{"A05A", buffs = {"B01R"}, area = true},
+		{"A059", buffs = {"B01H"}, area = true},
+		{"A057", buffs = {"B01O"}, area = true},
+		{"A056", buffs = {"B01P"}, area = true},
+		{"A055", buffs = {"B01Q"}, area = true},
+		{"A053", buffs = {"B01N"}, area = true},
+		{"A052", buffs = {"B01I"}, area = true},
+		{"A051", buffs = {"B01K"}, area = true},
+		{"A050", buffs = {"B01J"}, area = true},
+		{"A04X", buffs = {"Bvul"}, area = false},
+		{"A04V", buffs = {"B01G"}, area = true},
+		{"A04F", buffs = {"B01F"}, area = true},
+		{"A04E", buffs = {"B01C"}, area = false},
+		{"A04D", buffs = {"B01M"}, area = true},
+		{"A049", buffs = {"B01C", "Binf"}, area = false},
+		{"A042", buffs = {"BEim", "BEia"}, area = true},
+		{"A040", buffs = {"BOwk"}, area = false},
+		{"A03Z", buffs = {"B019", "B018"}, area = false},
+		{"A03Y", buffs = {"B01L"}, area = true},
+		{"A03X", buffs = {"B015"}, area = false},
+		{"A03W", buffs = {"B014"}, area = true},
+		{"A03S", buffs = {"B012"}, area = true},
+		{"A03Q", buffs = {"BUav"}, area = false},
+		{"A03P", buffs = {"B011"}, area = false},
+		{"A03K", buffs = {"B010"}, area = false},
+		{"A03J", buffs = {"B010"}, area = false},
+		{"A03I", buffs = {"B00Z"}, area = false},
+		{"A03B", buffs = {"B00X"}, area = false},
+		{"A039", buffs = {"B001"}, area = true},
+		{"A038", buffs = {"BNcs"}, area = true},
+		{"A037", buffs = {"B002"}, area = true},
+		{"A036", buffs = {"BNcs"}, area = true},
+		{"A02Z", buffs = {"B002"}, area = true},
+		{"A02U", buffs = {"B000"}, area = false},
+		{"A02T", buffs = {"AEsd"}, area = true},
+		{"A02S", buffs = {"BOsf"}, area = true},
+		{"A02R", buffs = {"BOsf"}, area = true},
+		{"A02P", buffs = {"B00T"}, area = true},
+		{"A02O", buffs = {"B00W"}, area = false},
+		{"A02N", buffs = {"BOsf"}, area = true},
+		{"A02M", buffs = {"B00V"}, area = false},
+		{"A02H", buffs = {"B00U"}, area = false},
+		{"A02F", buffs = {"Bpoi", "Bpsd"}, area = false},
+		{"A02E", buffs = {"B00T"}, area = true},
+		{"A01R", buffs = {"B005"}, area = false},
+		{"A01P", buffs = {"B00Q"}, area = false},
+		{"A01L", buffs = {"B00P"}, area = true},
+		{"A01I", buffs = {"B00M"}, area = false},
+		{"A01F", buffs = {"B00O"}, area = false},
+		{"A01E", buffs = {"B00G"}, area = false},
+		{"A01D", buffs = {"BPSE"}, area = true},
+		{"A01B", buffs = {"B00F"}, area = false},
+		{"A01A", buffs = {"B00E"}, area = false},
+		{"A019", buffs = {"B00H"}, area = true},
+		{"A018", buffs = {"B00I"}, area = false},
+		{"A017", buffs = {"B00D"}, area = false},
+		{"A015", buffs = {"B00C"}, area = true},
+		{"A014", buffs = {"B005"}, area = false},
+		{"A013", buffs = {"B00B"}, area = false},
+		{"A00W", buffs = {"B008"}, area = false},
+		{"A00V", buffs = {"B00A"}, area = true},
+		{"A00U", buffs = {"B007"}, area = false},
+		{"A00S", buffs = {"Bprg"}, area = false},
+		{"A00R", buffs = {"B006"}, area = false},
+		{"A00Q", buffs = {"B004"}, area = true},
+		{"A009", buffs = {"BPSE"}, area = false},
+		{"A008", buffs = {"B003"}, area = false},
+		{"A006", buffs = {"B001"}, area = false},
+		{"A005", buffs = {"BPSE"}, area = false},
+		{"A05T", buffs = {"BOwk"}, area = false},
+		{"A06J", buffs = {"BOsf"}, area = true},
+		{"A06Y", buffs = {"B01T"}, area = true},
+		{"A06Z", buffs = {"B01U"}, area = true},
+		{"A070", buffs = {"B01V"}, area = true},
+		{"A071", buffs = {"B01W"}, area = true},
+		{"A072", buffs = {"B01X"}, area = true},
+		{"A073", buffs = {"B01Y"}, area = true},
+		{"A074", buffs = {"B01Z"}, area = true},
+		{"A075", buffs = {"B020"}, area = true},
+		{"A076", buffs = {"B021"}, area = true},
+		{"A2R2", buffs = {"BPSE"}, area = true},
+		{"A2S2", buffs = {"BHtc"}, area = true},
+		{"A2S3", buffs = {"Bfro"}, area = true},
+		{"A2S4", buffs = {"BHab"}, area = true},
+		{"A2S6", buffs = {"BPSE"}, area = false},
+		{"A2P2", buffs = {"B2P1"}, area = false},
+		{"A2D1", buffs = {"B003"}, area = false},
+		{"A5IU", buffs = {"B5I0"}, area = true},
+		{"A5IV", buffs = {"B5I1"}, area = true},
+		{"A5IW", buffs = {"B5I2"}, area = true},
+		{"A5IX", buffs = {"B5I3"}, area = true},
+		{"A5IY", buffs = {"B5I4"}, area = true},
+		{"A5IZ", buffs = {"B5I5"}, area = true},
+		{"A5J0", buffs = {"B5I6"}, area = true},
+		{"A5J1", buffs = {"B5I7"}, area = true},
+		{"A5J2", buffs = {"B5I8"}, area = true},
+		{"A2F2", buffs = {"B2F1"}, area = true},
+		{"A2F3", buffs = {"B2F2"}, area = false},
+		{"A2O1", buffs = {"Bdcb", "Bdcl", "Bdcm", "Bdtb", "Bdtl", "Bdtm", "Bdbb", "Bdbl", "Bdbm"}, area = true},
+		{"A2O2", buffs = {"B2O1"}, area = false},
+		{"A2W4", buffs = {"B2W1"}, area = true},
+		{"A2W5", buffs = {"B2W2"}, area = true},
+		{"A2E2", buffs = {"BUim"}, area = true},
+		{"A2E3", buffs = {"B2E1"}, area = true},
+		{"A2U3", buffs = {"B2U1"}, area = false},
+		{"A2K1", buffs = {"B2K1"}, area = false},
+		{"A2H1", buffs = {"BOwk"}, area = false},
+		{"A2H2", buffs = {"B2H1"}, area = true},
+		{"A2H5", buffs = {"B2H2"}, area = true},
+		{"A2N1", buffs = {"BUcs"}, area = true},
+		{"A2N4", buffs = {"Bslo"}, area = false},
+		{"A2D7", buffs = {"BPSE"}, area = false},
+		{"A2D6", buffs = {"B2D2"}, area = false},
+		{"A2U6", buffs = {"B6U1"}, area = false},
+		{"A2U7", buffs = {"B6U2"}, area = false},
+		{"A2U8", buffs = {"BPSE"}, area = false},
+		{"A2W7", buffs = {"B8W1"}, area = false},
+		{"A2E6", buffs = {"B8E1"}, area = true},
+		{"A2S7", buffs = {"BPSE"}, area = false},
+		{"A2H6", buffs = {"B8H1"}, area = false},
+		{"A2H7", buffs = {"B8H2"}, area = true},
+		{"A2M5", buffs = {"B8M1"}, area = false},
+		{"A2K6", buffs = {"BNsi"}, area = true},
+		{"A3D1", buffs = {"BEer"}, area = false},
+		{"A3E2", buffs = {"B00N"}, area = false},
+		{"A3E3", buffs = {"B00L"}, area = false},
+		{"A3E4", buffs = {"B00J"}, area = false},
+		{"A3E5", buffs = {"B00K"}, area = false},
+		{"A3K0", buffs = {"Bblo"}, area = false},
+		{"A3K1", buffs = {"Binf"}, area = false},
+		{"A3K3", buffs = {"BEer"}, area = false},
+		{"A3K5", buffs = {"Bdcb", "Bdcl", "Bdcm", "Bdtb", "Bdtl", "Bdtm", "Bdbb", "Bdbl", "Bdbm"}, area = true},
+		{"A3K6", buffs = {"BEsh"}, area = false},
+		{"A3K8", buffs = {"BNht"}, area = true},
+		{"A59C", buffs = {"B590"}, area = true},
+		{"A59D", buffs = {"B591"}, area = true},
+		{"A59E", buffs = {"B592"}, area = true},
+		{"A59F", buffs = {"B593"}, area = true},
+		{"A59G", buffs = {"B594"}, area = true},
+		{"A59H", buffs = {"B595"}, area = true},
+		{"A59I", buffs = {"B596"}, area = true},
+		{"A59J", buffs = {"B597"}, area = true},
+		{"A59K", buffs = {"B598"}, area = true},
+		{"ACls", buffs = {"Blsh", "Blsa"}, area = true},
+		{"ACdv", buffs = {"Bdig", "Bdvv"}, area = false},
+		{"ACtb", buffs = {"BPSE"}, area = false},
+		{"ACss", buffs = {"BEsh"}, area = false},
+		{"Aivs", buffs = {"Binv"}, area = false},
+		{"Aabr", buffs = {"Babr"}, area = true},
+		{"ANth", buffs = {"BUtt"}, area = false},
+		{"ACim", buffs = {"BEim", "BEia"}, area = true},
+		{"Aslo", buffs = {"Bslo"}, area = false},
+		{"ACba", buffs = {"BHab"}, area = true},
+		{"ACmf", buffs = {"BNms"}, area = false},
+		{"ACcs", buffs = {"Bcrs"}, area = false},
+		{"ACvp", buffs = {"BUav"}, area = true},
+		{"Aap2", buffs = {"Bapl", "Bplg"}, area = true},
+		{"AUsl", buffs = {"BUsl", "BUsp", "Bust"}, area = false},
+		{"AUcs", buffs = {"BUcs"}, area = true},
+		{"ANsl", buffs = {"BNsl"}, area = false},
+		{"ANdc", buffs = {"BNdc"}, area = false},
+		{"Avng", buffs = {"Bvng"}, area = true},
+		{"Suhf", buffs = {"BUhf"}, area = false},
+		{"Scri", buffs = {"Bcri"}, area = false},
+		{"ACad", buffs = {"BUan"}, area = true},
+		{"ACpu", buffs = {"Bprg"}, area = false},
+		{"ACrg", buffs = {"BNrd", "BNrf"}, area = true},
+		{"ACcr", buffs = {"Bcri"}, area = false},
+		{"ACen", buffs = {"Bena", "Beng"}, area = false},
+		{"Acmg", buffs = {"Bcmg"}, area = false},
+		{"SCae", buffs = {"BOae"}, area = true},
+		{"ACpy", buffs = {"Bply"}, area = false},
+		{"AUfn", buffs = {"Bfro"}, area = true},
+		{"AUfu", buffs = {"BUfa"}, area = false},
+		{"AUdd", buffs = {"BUdd"}, area = true},
+		{"ACac", buffs = {"BOac"}, area = true},
+		{"AHds", buffs = {"BHds"}, area = false},
+		{"AHad", buffs = {"BHad"}, area = true},
+		{"AEsh", buffs = {"BEsh"}, area = false},
+		{"AEsv", buffs = {"BEsv"}, area = true},
+		{"AIvl", buffs = {"Bvul"}, area = false},
+		{"AIob", buffs = {"Bfro"}, area = false},
+		{"ACfn", buffs = {"Bfro"}, area = true},
+		{"AHab", buffs = {"BHab"}, area = true},
+		{"ANsi", buffs = {"BNsi"}, area = true},
+		{"AEim", buffs = {"BEim", "BEia"}, area = true},
+		{"AEme", buffs = {"BEme"}, area = false},
+		{"AEvi", buffs = {"BEme"}, area = false},
+		{"AEer", buffs = {"BEer"}, area = false},
+		{"AEfn", buffs = {"BEfn"}, area = true},
+		{"AEah", buffs = {"BEah"}, area = true},
+		{"AEtq", buffs = {"AEtr"}, area = true},
+		{"AHbz", buffs = {"BHbd", "BHbz"}, area = true},
+		{"AHwe", buffs = {"BHwe"}, area = true},
+		{"AHtc", buffs = {"BHtc"}, area = true},
+		{"AHtb", buffs = {"BPSE"}, area = false},
+		{"AHbh", buffs = {"BPSE"}, area = false},
+		{"ACs7", buffs = {"BOsf"}, area = true},
+		{"AOwk", buffs = {"BOwk"}, area = false},
+		{"AOmi", buffs = {"BOmi"}, area = true},
+		{"AOww", buffs = {"BOww"}, area = true},
+		{"ANfa", buffs = {"BHca", "Bcsd", "Bcsi"}, area = false},
+		{"ANms", buffs = {"BNms"}, area = false},
+		{"ANto", buffs = {"BNto"}, area = false},
+		{"AOhx", buffs = {"BOhx"}, area = false},
+		{"AOsw", buffs = {"BOwd"}, area = false},
+		{"AOvd", buffs = {"BOvd", "BOvc"}, area = true},
+		{"Agra", buffs = {"Bgra"}, area = false},
+		{"Ahea", buffs = {"Bhea"}, area = false},
+		{"Ainf", buffs = {"Binf"}, area = false},
+		{"Aply", buffs = {"Bply"}, area = false},
+		{"ACrf", buffs = {"BNrd", "BNrf"}, area = true},
+		{"ACbf", buffs = {"BCbf"}, area = true},
+		{"Aeat", buffs = {"Beat"}, area = false},
+		{"ACbb", buffs = {"Bblo"}, area = false},
+		{"Anh1", buffs = {"Bhea"}, area = false},
+		{"Anh2", buffs = {"Bhea"}, area = false},
+		{"ACsl", buffs = {"BUsl", "BUsp", "Bust"}, area = false},
+		{"ACtn", buffs = {"BOwd"}, area = false},
+		{"ACif", buffs = {"Binf"}, area = false},
+		{"ACsw", buffs = {"Bslo"}, area = false},
+		{"ACrd", buffs = {"Brai"}, area = true},
+		{"ACca", buffs = {"BUcs"}, area = true},
+		{"ANpi", buffs = {"BNpi"}, area = true},
+		{"ACtc", buffs = {"BCtc"}, area = true},
+		{"Apig", buffs = {"Bpig"}, area = true},
+		{"ACcy", buffs = {"Bcyc", "Bcy2"}, area = false},
+		{"ANwk", buffs = {"BOwk"}, area = false},
+		{"Atdg", buffs = {"Btdg"}, area = true},
+		{"Atsp", buffs = {"Btsp", "Btsa"}, area = true},
+		{"Aasl", buffs = {"Basl"}, area = true},
+		{"ACf2", buffs = {"BUfa", "Bfro"}, area = false},
+		{"Aoar", buffs = {"Boar"}, area = true},
+		{"Ablo", buffs = {"Bblo"}, area = false},
+		{"Alsh", buffs = {"Blsh", "Blsa"}, area = true},
+		{"Aprg", buffs = {"Bprg"}, area = false},
+		{"Aap1", buffs = {"Bapl"}, area = true},
+		{"Aams", buffs = {"Bams", "Bam2"}, area = false},
+		{"Acrs", buffs = {"Bcrs"}, area = false},
+		{"ACam", buffs = {"Bams", "Bam2"}, area = false},
+	},
+}
 -- Trigger: RainInForest
 function Trig_RainInForestActions()
 	AddWeatherEffectSaveLast(gg_rct_RainInForest2, FourCC("RLlr"))
@@ -12951,7 +13596,7 @@ function Trig_Info_board_contentActions()
 	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "|cFF999999Feel free yo use this commands:|r")
 	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "Save/Load", "|cffffcc00-savel|r - to save your progress |cFF999999(bound all items to hero)|r\n|cffffcc00-load <code>|r - load hero\n\n|cFF999999Save or Load as many time as you want|r", "ReplaceableTextures\\CommandButtons\\BTNSpellBookBLS.blp")
 	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "|cFF999999Very basic save/load system that we used to have at Warcraft 3.|r\nYou can find your saved codes at |cffffcc00Warcraft 3/RestoriaORPG/|r folder")
-	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "|cFF63A98DRestoria ORPG", "Leave your feedback!\n\n|cFF63A98DRestoria ORPG|r - Good luck, have fun\n\nCredits: cast bar model ProgressCastingBar by |cffffcc00raivor|r and |cffffcc00dhguardianes|r (Hive Workshop)","ReplaceableTextures\\CommandButtons\\BTNTreeOfLife.blp")
+	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "|cFF63A98DRestoria ORPG", "Leave your feedback!\n\n|cFF63A98DRestoria ORPG|r - Good luck, have fun\n\nCredits: cast bar model ProgressCastingBar by |cffffcc00raivor|r and |cffffcc00dhguardianes|r (Hive Workshop); buff bar frames from Buff Bot by |cffffcc00Antares|r (Hive Workshop)","ReplaceableTextures\\CommandButtons\\BTNTreeOfLife.blp")
 	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "Created by |cffffcc00ORPGamer|r\nJoin Discord Community channel - |cffffcc00discord.gg/EEheePmYSa|r")
 	SetTimeOfDay(12.00)
 	udg_VKSetup[1] = 3
@@ -29202,6 +29847,746 @@ do
 		end)
 	end
 end
+BuffBarRules = {
+	TUNING = {POLL = 0.25, WINDOW = 2.00, MAX = 12, FLICKER = 3.00, CYCLE = 0.80, MIN_ALPHA = 90, AREA = 900.00, MARGIN = 200.00},
+}
+
+do
+	local T = BuffBarRules.TUNING
+
+	function BuffBarRules.newCasts()
+		return {list = {}, seq = 0}
+	end
+
+	-- cast: {time, buffs, duration, caster, target, area, x, y, radius}
+	function BuffBarRules.addCast(casts, cast)
+		casts.seq = casts.seq + 1
+		cast.seq = casts.seq
+		casts.list[#casts.list + 1] = cast
+		return cast
+	end
+
+	function BuffBarRules.pruneCasts(casts, now)
+		local kept = {}
+		for i = 1, #casts.list do
+			if casts.list[i].time >= now - T.WINDOW then
+				kept[#kept + 1] = casts.list[i]
+			end
+		end
+		casts.list = kept
+	end
+
+	local function links(cast, buff)
+		for i = 1, #cast.buffs do
+			if cast.buffs[i] == buff then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- Unit target: that unit; area spells: heroes within the area (unknown or zero area: TUNING.AREA) of the cast point;
+	-- no target and no area: the caster himself.
+	function BuffBarRules.plausible(cast, hero, hx, hy)
+		if cast.target == hero or (cast.target == nil and not cast.area and cast.caster == hero) then
+			return true
+		end
+		if not cast.area or hx == nil or cast.x == nil then
+			return false
+		end
+		local r = (cast.radius ~= nil and cast.radius > 0 and cast.radius or T.AREA) + T.MARGIN
+		local dx, dy = hx - cast.x, hy - cast.y
+		return dx * dx + dy * dy <= r * r
+	end
+
+	function BuffBarRules.matchCast(casts, buff, hero, now, after, hx, hy)
+		for i = #casts.list, 1, -1 do
+			local cast = casts.list[i]
+			if cast.seq <= after or cast.time < now - T.WINDOW then
+				return nil
+			end
+			if links(cast, buff) and BuffBarRules.plausible(cast, hero, hx, hy) then
+				return cast
+			end
+		end
+		return nil
+	end
+
+	function BuffBarRules.newView()
+		return {hero = nil, list = {}, byId = {}, version = 0}
+	end
+
+	-- present: registry rows {id, harmful} on the hero now, in registry order; hx, hy: the hero's position.
+	-- version changes when the set of buffs or the hero changes.
+	function BuffBarRules.poll(view, hero, now, present, casts, hx, hy)
+		local changed = #present ~= #view.list
+		if view.hero ~= hero then
+			view.hero = hero
+			view.byId = {}
+			changed = true
+		end
+		local list, byId = {}, {}
+		for i = 1, #present do
+			local row = present[i]
+			local e = view.byId[row.id]
+			if e == nil then
+				e = {key = row.id, row = row, since = now, harmful = row.harmful, seq = 0}
+				changed = true
+			end
+			local cast = casts and BuffBarRules.matchCast(casts, row.id, hero, now, e.seq, hx, hy)
+			if cast ~= nil then
+				e.seq = cast.seq
+				e.expires = cast.duration ~= nil and cast.duration > 0 and now + cast.duration or nil
+			end
+			if e.expires ~= nil and e.expires <= now then
+				e.expires = nil
+			end
+			list[#list + 1] = e
+			byId[row.id] = e
+		end
+		view.list, view.byId = list, byId
+		if changed then
+			view.version = view.version + 1
+		end
+		return list
+	end
+
+	-- version changes on every show, refresh, hide, clear and expiry.
+	function BuffBarRules.newScripted()
+		return {units = {}, version = 0}
+	end
+
+	local function apply(e, info, now)
+		if info.name ~= nil then e.name = info.name end
+		if info.icon ~= nil then e.icon = info.icon end
+		if info.tip ~= nil then e.tip = info.tip end
+		if info.harmful ~= nil then e.harmful = info.harmful end
+		if info.stacks ~= nil then e.stacks = info.stacks end
+		if info.duration ~= nil then
+			e.expires = info.duration > 0 and now + info.duration or nil
+		end
+	end
+
+	-- show creates or replaces an entry (the first show's time keeps its place); refresh changes only the given fields.
+	function BuffBarRules.show(store, unit, key, info, now)
+		local u = store.units[unit]
+		if u == nil then
+			u = {list = {}, byKey = {}}
+			store.units[unit] = u
+		end
+		local e = u.byKey[key]
+		if e == nil then
+			e = {key = key, since = now}
+			u.byKey[key] = e
+			u.list[#u.list + 1] = e
+		end
+		e.name, e.icon, e.tip, e.harmful, e.stacks, e.expires = nil, nil, nil, false, nil, nil
+		apply(e, info, now)
+		store.version = store.version + 1
+		return e
+	end
+
+	function BuffBarRules.refresh(store, unit, key, changes, now)
+		local u = store.units[unit]
+		local e = u and u.byKey[key]
+		if e == nil then
+			return nil
+		end
+		apply(e, changes, now)
+		store.version = store.version + 1
+		return e
+	end
+
+	function BuffBarRules.hide(store, unit, key)
+		local u = store.units[unit]
+		if u == nil or u.byKey[key] == nil then
+			return
+		end
+		u.byKey[key] = nil
+		store.version = store.version + 1
+		for i = #u.list, 1, -1 do
+			if u.list[i].key == key then
+				table.remove(u.list, i)
+			end
+		end
+		if #u.list == 0 then
+			store.units[unit] = nil
+		end
+	end
+
+	function BuffBarRules.clear(store, unit)
+		if store.units[unit] ~= nil then
+			store.units[unit] = nil
+			store.version = store.version + 1
+		end
+	end
+
+	function BuffBarRules.expire(store, unit, now)
+		local u = store.units[unit]
+		if u == nil then
+			return
+		end
+		for i = #u.list, 1, -1 do
+			local e = u.list[i]
+			if e ~= nil and e.expires ~= nil and e.expires <= now then
+				BuffBarRules.hide(store, unit, e.key)
+			end
+		end
+	end
+
+	function BuffBarRules.live(store, unit, now)
+		local u = store.units[unit]
+		if u == nil then
+			return {}
+		end
+		local out = {}
+		for i = 1, #u.list do
+			local e = u.list[i]
+			if e.expires == nil or e.expires > now then
+				out[#out + 1] = e
+			end
+		end
+		return out
+	end
+
+	local function before(a, b)
+		if a.since ~= b.since then
+			return a.since < b.since
+		end
+		return a.key < b.key
+	end
+
+	local function newest(list, max)
+		local out = {}
+		for i = math.max(1, #list - max + 1), #list do
+			out[#out + 1] = list[i]
+		end
+		return out
+	end
+
+	function BuffBarRules.rows(natives, scripted, max)
+		max = max or T.MAX
+		local all = {}
+		for i = 1, #natives do
+			all[#all + 1] = natives[i]
+		end
+		for i = 1, #scripted do
+			all[#all + 1] = scripted[i]
+		end
+		table.sort(all, before)
+		local buffs, debuffs = {}, {}
+		for i = 1, #all do
+			local e = all[i]
+			if e.harmful then
+				debuffs[#debuffs + 1] = e
+			else
+				buffs[#buffs + 1] = e
+			end
+		end
+		return {buffs = newest(buffs, max), debuffs = newest(debuffs, max)}
+	end
+
+	-- A dead hero draws empty rows; his scripted entries stay for the revive.
+	function BuffBarRules.heroRows(view, store, hero, alive, now)
+		if hero == nil or not alive then
+			return {buffs = {}, debuffs = {}}
+		end
+		return BuffBarRules.rows(view.hero == hero and view.list or {}, BuffBarRules.live(store, hero, now))
+	end
+
+	function BuffBarRules.remaining(e, now)
+		if e.expires == nil then
+			return nil
+		end
+		return e.expires - now
+	end
+
+	function BuffBarRules.shortTime(remaining)
+		if remaining == nil or remaining <= 0 then
+			return ""
+		end
+		return BuffBarRules.shortSeconds(math.ceil(remaining))
+	end
+
+	-- Text for a whole number of seconds left, so the panel rebuilds it only when that number changes.
+	function BuffBarRules.shortSeconds(s)
+		if s <= 0 then
+			return ""
+		end
+		if s < 60 then
+			return tostring(s)
+		end
+		if s < 3600 then
+			return tostring(math.max(1, s // 60)) .. "m"
+		end
+		return tostring(s // 3600) .. "h"
+	end
+
+	function BuffBarRules.longTime(remaining)
+		if remaining == nil or remaining <= 0 then
+			return nil
+		end
+		local s = math.ceil(remaining)
+		if s < 60 then
+			return s .. " s"
+		end
+		if s < 3600 then
+			return (s // 60) .. " min " .. (s % 60) .. " s"
+		end
+		return (s // 3600) .. " h " .. ((s % 3600) // 60) .. " min"
+	end
+
+	function BuffBarRules.alpha(remaining, now)
+		if remaining == nil or remaining <= 0 or remaining > T.FLICKER then
+			return 255
+		end
+		local phase = (now % T.CYCLE) / T.CYCLE
+		return math.floor(T.MIN_ALPHA + (255 - T.MIN_ALPHA) * (1 + math.cos(2 * math.pi * phase)) / 2 + 0.5)
+	end
+end
+BuffBarPanel = {
+	LAYOUT = {x = 0.075, y = 0.555, size = 0.024},
+}
+
+do
+	local R = BuffBarRules
+	local TOC = "war3mapImported\\RestoriaBuffBar.toc"
+	local DEFAULT_ICON = "ReplaceableTextures\\CommandButtons\\BTNTemp.blp"
+	local TOOLTIP_W = 0.20
+	local parent = nil
+	local templated = false
+	local slots = {{}, {}}
+	local described = {}
+	local shown = false
+
+	local function usable(s)
+		if s == nil or s == "" or s:find("missing", 1, true) or s:find("Default string", 1, true) then
+			return nil
+		end
+		return s
+	end
+
+	local function describe(e)
+		local row = e.row
+		if row == nil then
+			return e.name or "", e.tip or "", e.icon or DEFAULT_ICON
+		end
+		local d = described[row.id]
+		if d == nil then
+			d = {
+				name = row.name or usable(BlzGetAbilityTooltip(row.code, 0)) or usable(GetObjectName(row.code)) or row.id,
+				tip = row.tip or usable(BlzGetAbilityExtendedTooltip(row.code, 0)) or "",
+				icon = usable(row.icon) or usable(BlzGetAbilityIcon(row.code)) or DEFAULT_ICON,
+			}
+			described[row.id] = d
+		end
+		return d.name, d.tip, d.icon
+	end
+
+	local function templatedSlot(n)
+		local root = BlzCreateFrame("RestoriaBuffIcon", parent, 0, n)
+		if root == nil then
+			return nil
+		end
+		local s = {root = root}
+		s.icon = BlzGetFrameByName("RestoriaBuffIconBackdrop", n)
+		s.time = BlzGetFrameByName("RestoriaBuffIconText", n)
+		s.stacks = BlzGetFrameByName("RestoriaBuffIconStacks", n)
+		s.tip = BlzCreateFrame("RestoriaBuffTooltip", root, 0, n)
+		s.title = BlzGetFrameByName("RestoriaBuffTooltipTitle", n)
+		s.kind = BlzGetFrameByName("RestoriaBuffTooltipType", n)
+		s.value = BlzGetFrameByName("RestoriaBuffTooltipValue", n)
+		if s.icon == nil or s.time == nil or s.stacks == nil or s.tip == nil or s.title == nil or s.kind == nil or s.value == nil then
+			BlzFrameSetVisible(root, false)
+			return nil
+		end
+		return s
+	end
+
+	local function plainText(name, owner, n)
+		local f = BlzCreateFrameByType("TEXT", name, owner, "", n)
+		BlzFrameSetEnable(f, false)
+		return f
+	end
+
+	local function plainSlot(n)
+		local root = BlzCreateFrameByType("FRAME", "RestoriaBuffIconPlain", parent, "", n)
+		local s = {root = root}
+		s.icon = BlzCreateFrameByType("BACKDROP", "RestoriaBuffIconPlainBackdrop", root, "", n)
+		s.time = plainText("RestoriaBuffIconPlainText", root, n)
+		s.stacks = plainText("RestoriaBuffIconPlainStacks", root, n)
+		s.tip = BlzCreateFrameByType("BACKDROP", "RestoriaBuffTooltipPlain", root, "", n)
+		BlzFrameSetTexture(s.tip, "UI\\Widgets\\ToolTips\\Human\\human-tooltip-background.blp", 0, true)
+		s.title = plainText("RestoriaBuffTooltipPlainTitle", s.tip, n)
+		s.kind = plainText("RestoriaBuffTooltipPlainType", s.tip, n)
+		s.value = plainText("RestoriaBuffTooltipPlainValue", s.tip, n)
+		BlzFrameSetPoint(s.title, FRAMEPOINT_TOPLEFT, s.tip, FRAMEPOINT_TOPLEFT, 0.004, -0.0045)
+		BlzFrameSetPoint(s.title, FRAMEPOINT_TOPRIGHT, s.tip, FRAMEPOINT_TOPRIGHT, -0.004, -0.0045)
+		BlzFrameSetPoint(s.kind, FRAMEPOINT_TOPLEFT, s.tip, FRAMEPOINT_TOPLEFT, 0.004, -0.0045)
+		BlzFrameSetPoint(s.kind, FRAMEPOINT_TOPRIGHT, s.tip, FRAMEPOINT_TOPRIGHT, -0.006, -0.0045)
+		BlzFrameSetPoint(s.value, FRAMEPOINT_TOPLEFT, s.tip, FRAMEPOINT_TOPLEFT, 0.004, -0.0275)
+		BlzFrameSetPoint(s.value, FRAMEPOINT_TOPRIGHT, s.tip, FRAMEPOINT_TOPRIGHT, -0.004, -0.0275)
+		return s
+	end
+
+	local function border(s, n, a, ax, ay, b, bx, by)
+		local f = BlzCreateFrameByType("BACKDROP", "RestoriaBuffIconBorder", s.root, "", n)
+		BlzFrameSetTexture(f, "ReplaceableTextures\\TeamColor\\TeamColor00.blp", 0, true)
+		BlzFrameSetPoint(f, FRAMEPOINT_TOPLEFT, s.root, a, ax, ay)
+		BlzFrameSetPoint(f, FRAMEPOINT_BOTTOMRIGHT, s.root, b, bx, by)
+		BlzFrameSetEnable(f, false)
+	end
+
+	local function layout(s, row, i, n)
+		local L = BuffBarPanel.LAYOUT
+		BlzFrameClearAllPoints(s.root)
+		BlzFrameSetAbsPoint(s.root, FRAMEPOINT_TOPLEFT, L.x + (i - 1) * (L.size + 0.003), L.y - (row - 1) * (L.size + 0.013))
+		BlzFrameSetSize(s.root, L.size, L.size)
+		BlzFrameClearAllPoints(s.icon)
+		BlzFrameSetAllPoints(s.icon, s.root)
+		BlzFrameClearAllPoints(s.time)
+		BlzFrameSetPoint(s.time, FRAMEPOINT_BOTTOMLEFT, s.root, FRAMEPOINT_BOTTOMLEFT, -0.002, -0.012)
+		BlzFrameSetPoint(s.time, FRAMEPOINT_TOPRIGHT, s.root, FRAMEPOINT_BOTTOMRIGHT, 0.002, 0)
+		BlzFrameSetTextAlignment(s.time, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
+		BlzFrameSetEnable(s.time, false)
+		BlzFrameClearAllPoints(s.stacks)
+		BlzFrameSetPoint(s.stacks, FRAMEPOINT_BOTTOMLEFT, s.icon, FRAMEPOINT_BOTTOMLEFT, 0, 0.0020)
+		BlzFrameSetPoint(s.stacks, FRAMEPOINT_TOPRIGHT, s.icon, FRAMEPOINT_TOPRIGHT, -0.0025, 0)
+		BlzFrameSetTextAlignment(s.stacks, TEXT_JUSTIFY_BOTTOM, TEXT_JUSTIFY_RIGHT)
+		BlzFrameSetEnable(s.stacks, false)
+		BlzFrameClearAllPoints(s.tip)
+		BlzFrameSetPoint(s.tip, FRAMEPOINT_TOPLEFT, s.icon, FRAMEPOINT_BOTTOMRIGHT, 0, 0)
+		BlzFrameSetSize(s.tip, TOOLTIP_W + 0.01, 0.05)
+		BlzFrameSetTextAlignment(s.kind, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_RIGHT)
+		BlzFrameSetTooltip(s.root, s.tip)
+		if row == 2 then
+			local t = 0.0012
+			border(s, n, FRAMEPOINT_TOPLEFT, -t, t, FRAMEPOINT_TOPRIGHT, t, 0)
+			border(s, n, FRAMEPOINT_BOTTOMLEFT, -t, 0, FRAMEPOINT_BOTTOMRIGHT, t, -t)
+			border(s, n, FRAMEPOINT_TOPLEFT, -t, 0, FRAMEPOINT_BOTTOMLEFT, 0, 0)
+			border(s, n, FRAMEPOINT_TOPRIGHT, 0, 0, FRAMEPOINT_BOTTOMRIGHT, t, 0)
+		end
+		BlzFrameSetVisible(s.root, false)
+		s.cache = {}
+	end
+
+	local function create()
+		local console = BlzGetFrameByName("ConsoleUIBackdrop", 0) or BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
+		parent = BlzCreateFrameByType("FRAME", "RestoriaBuffBar", console, "", 0)
+		if parent == nil then
+			return
+		end
+		BlzFrameSetLevel(parent, 1)
+		BlzFrameSetEnable(parent, false)
+		templated = BlzLoadTOCFile(TOC) == true
+		if not templated then
+			DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 20.00, "|cffff8000Buff bar:|r " .. TOC .. " did not load, plain frames are used.")
+		end
+		for row = 1, 2 do
+			for i = 1, R.TUNING.MAX do
+				local n = (row - 1) * R.TUNING.MAX + i
+				local s = templated and templatedSlot(n) or nil
+				if s == nil then
+					templated = false
+					s = plainSlot(n)
+				end
+				layout(s, row, i, n)
+				slots[row][i] = s
+			end
+		end
+		BlzFrameSetVisible(parent, false)
+	end
+
+	local function changed(s, key, value)
+		if s.cache[key] == value then
+			return false
+		end
+		s.cache[key] = value
+		return true
+	end
+
+	local function fade(s, alpha)
+		BlzFrameSetAlpha(s.icon, alpha)
+		BlzFrameSetAlpha(s.time, alpha)
+		BlzFrameSetAlpha(s.stacks, alpha)
+	end
+
+	-- Per tick only the flicker and the whole seconds left are compared; strings are built when they change.
+	local function fill(s, e, now, harmful)
+		local name, tip, icon = describe(e)
+		local remaining = R.remaining(e, now)
+		if changed(s, "icon", icon) then
+			BlzFrameSetTexture(s.icon, icon, 0, true)
+		end
+		local secs = remaining ~= nil and remaining > 0 and math.ceil(remaining) or 0
+		local newSecs = changed(s, "secs", secs)
+		local newHarm = changed(s, "kind", harmful)
+		if newSecs or newHarm then
+			local short = R.shortSeconds(secs)
+			BlzFrameSetText(s.time, short ~= "" and ((harmful and "|cffff5050" or "|cffffffff") .. short .. "|r") or "")
+		end
+		if newHarm then
+			BlzFrameSetText(s.kind, harmful and "|cffff5050Debuff|r" or "|cff80ff80Buff|r")
+		end
+		if changed(s, "stacks", e.stacks) then
+			BlzFrameSetText(s.stacks, e.stacks ~= nil and e.stacks > 1 and tostring(e.stacks) or "")
+		end
+		local alpha = R.alpha(remaining, now)
+		if changed(s, "alpha", alpha) then
+			fade(s, alpha)
+		end
+		if changed(s, "title", name) then
+			BlzFrameSetText(s.title, name)
+		end
+		local newTip = changed(s, "tip", tip)
+		if newSecs or newTip then
+			local long = secs > 0 and R.longTime(secs) or nil
+			local value = tip
+			if long ~= nil then
+				value = (tip ~= "" and (tip .. "|n|n") or "") .. "|cffffcc00Time left:|r " .. long
+			end
+			BlzFrameSetText(s.value, value)
+			BlzFrameSetSize(s.value, TOOLTIP_W, 0.00)
+			BlzFrameSetSize(s.tip, TOOLTIP_W + 0.01, BlzFrameGetHeight(s.value) + 0.031)
+		end
+	end
+
+	function BuffBarPanel.render(rows, now, visible)
+		if parent == nil then
+			return
+		end
+		if visible ~= shown then
+			shown = visible
+			BlzFrameSetVisible(parent, visible)
+		end
+		if not visible then
+			return
+		end
+		for row = 1, 2 do
+			local list = row == 1 and rows.buffs or rows.debuffs
+			for i = 1, R.TUNING.MAX do
+				local s, e = slots[row][i], list[i]
+				if e ~= nil then
+					fill(s, e, now, row == 2)
+				end
+				if changed(s, "shown", e ~= nil) then
+					BlzFrameSetVisible(s.root, e ~= nil)
+				end
+			end
+		end
+	end
+
+	function BuffBarPanel.slot(row, i)
+		return slots[row][i]
+	end
+
+	function BuffBarPanel.shown(row)
+		local n = 0
+		for i = 1, #slots[row] do
+			if BlzFrameIsVisible(slots[row][i].root) then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	function BuffBarPanel.isShown()
+		return parent ~= nil and BlzFrameIsVisible(parent)
+	end
+
+	function BuffBarPanel.templated()
+		return templated
+	end
+
+	function BuffBarPanel.showTooltip(row, i, on)
+		BlzFrameSetVisible(slots[row][i].tip, on)
+	end
+
+	function BuffBarPanel.init()
+		local t = CreateTimer()
+		TimerStart(t, 0.00, false, function()
+			DestroyTimer(t)
+			create()
+		end)
+	end
+end
+BuffBar = {
+	TICK = 0.05,
+}
+
+do
+	local R = BuffBarRules
+	local registry = {}
+	local linkOf = {}
+	local casts = R.newCasts()
+	local scripted = R.newScripted()
+	local views = {}
+	local rows = {}
+	local built = {}
+	local enabled = {}
+	local players = {}
+	local ticks = 0
+	local EMPTY = {buffs = {}, debuffs = {}}
+
+	local function heroOf(pid)
+		return udg_HeroPlayer ~= nil and udg_HeroPlayer[pid] or nil
+	end
+
+	local function isPlayerHero(unit)
+		return unit ~= nil and heroOf(GetConvertedPlayerId(GetOwningPlayer(unit))) == unit
+	end
+
+	-- info: name, icon, tip, duration (nil or 0: until hidden), stacks, harmful. Units other than a player's hero are ignored.
+	function BuffBar.show(unit, key, info)
+		if not isPlayerHero(unit) then
+			return
+		end
+		R.show(scripted, unit, key, info, Clock.now())
+	end
+
+	function BuffBar.refresh(unit, key, changes)
+		R.refresh(scripted, unit, key, changes, Clock.now())
+	end
+
+	function BuffBar.hide(unit, key)
+		R.hide(scripted, unit, key)
+	end
+
+	function BuffBar.entry(unit, key)
+		local u = scripted.units[unit]
+		return u and u.byKey[key]
+	end
+
+	local function onCast(caster, abilityId, target, level, x, y)
+		local link = linkOf[abilityId]
+		if link == nil then
+			return
+		end
+		local duration, radius = 0.00, 0.00
+		local ability = level ~= nil and level > 0 and BlzGetUnitAbility(caster, abilityId) or nil
+		if ability ~= nil then
+			duration = BlzGetAbilityRealLevelField(ability, ABILITY_RLF_DURATION_HERO, level - 1)
+			radius = BlzGetAbilityRealLevelField(ability, ABILITY_RLF_AREA_OF_EFFECT, level - 1)
+		end
+		if target ~= nil then
+			x, y = GetUnitX(target), GetUnitY(target)
+		elseif x == nil or y == nil or (x == 0 and y == 0) then
+			x, y = GetUnitX(caster), GetUnitY(caster)
+		end
+		R.addCast(casts, {time = Clock.now(), buffs = link.buffs, duration = duration, caster = caster, target = target,
+			area = link.area, x = x, y = y, radius = radius})
+	end
+
+	local function poll(now)
+		R.pruneCasts(casts, now)
+		for i = 1, #players do
+			local pid = players[i]
+			local hero = heroOf(pid)
+			local present = {}
+			local hx, hy = nil, nil
+			if hero ~= nil and UnitAlive(hero) then
+				hx, hy = GetUnitX(hero), GetUnitY(hero)
+				for j = 1, #registry do
+					if GetUnitAbilityLevel(hero, registry[j].code) > 0 then
+						present[#present + 1] = registry[j]
+					end
+				end
+			end
+			if hero ~= nil then
+				R.expire(scripted, hero, now)
+			end
+			R.poll(views[pid], hero, now, present, casts, hx, hy)
+		end
+	end
+
+	-- Rows are rebuilt only when the hero, his life, his buffs or a scripted entry changed.
+	local function build(now)
+		for i = 1, #players do
+			local pid = players[i]
+			local view, hero = views[pid], heroOf(pid)
+			local alive = hero ~= nil and UnitAlive(hero)
+			local b = built[pid]
+			if b.hero ~= hero or b.alive ~= alive or b.view ~= view.version or b.store ~= scripted.version or rows[pid] == nil then
+				b.hero, b.alive, b.view, b.store = hero, alive, view.version, scripted.version
+				rows[pid] = R.heroRows(view, scripted, hero, alive, now)
+			end
+		end
+	end
+
+	function BuffBar.update()
+		local now = Clock.now()
+		poll(now)
+		build(now)
+		return now
+	end
+
+	local function tick()
+		ticks = ticks + 1
+		local now = Clock.now()
+		if ticks >= math.floor(R.TUNING.POLL / BuffBar.TICK + 0.5) then
+			ticks = 0
+			poll(now)
+		end
+		build(now)
+		local pid = GetConvertedPlayerId(GetLocalPlayer())
+		BuffBarPanel.render(rows[pid] or EMPTY, now, enabled[pid] == true and heroOf(pid) ~= nil)
+	end
+
+	function BuffBar.rows(p)
+		return rows[GetConvertedPlayerId(p)] or EMPTY
+	end
+
+	function BuffBar.view(p)
+		return views[GetConvertedPlayerId(p)]
+	end
+
+	function BuffBar.isEnabled(p)
+		return enabled[GetConvertedPlayerId(p)] == true
+	end
+
+	function BuffBar.toggle(p)
+		local pid = GetConvertedPlayerId(p)
+		enabled[pid] = not enabled[pid]
+		DisplayTimedTextToPlayer(p, 0, 0, 5.00, "Buff bar: " .. (enabled[pid] and "on" or "off"))
+	end
+
+	function BuffBar.registrySize()
+		return #registry
+	end
+
+	function BuffBar.linkOf(abilityCode)
+		return linkOf[FourCC(abilityCode)]
+	end
+
+	function BuffBar.init()
+		for i = 1, #BuffRegistry.buffs do
+			local row = BuffRegistry.buffs[i]
+			registry[i] = {id = row[1], code = FourCC(row[1]), harmful = row.harmful, name = row.name, tip = row.tip, icon = row.icon}
+		end
+		for i = 1, #BuffRegistry.links do
+			local row = BuffRegistry.links[i]
+			linkOf[FourCC(row[1])] = {buffs = row.buffs, area = row.area}
+		end
+		for i = 0, bj_MAX_PLAYERS - 1 do
+			local p = Player(i)
+			if GetPlayerController(p) == MAP_CONTROL_USER and GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING then
+				local pid = i + 1
+				players[#players + 1] = pid
+				views[pid] = R.newView()
+				built[pid] = {}
+				enabled[pid] = true
+			end
+		end
+		Spells.onCast(onCast)
+		OnUnitDeindex(function()
+			R.clear(scripted, GetIndexedUnit())
+		end)
+		Events.onPlayerChat("-buffs", true, BuffBar.toggle)
+		BuffBarPanel.init()
+		local t = CreateTimer()
+		TimerStart(t, BuffBar.TICK, true, tick)
+	end
+end
 function InitCustomTriggers()
 	InitTrig_RainInForest()
 	InitTrig_PustoshWater()
@@ -29278,6 +30663,7 @@ function InitCustomTriggers()
 	SafeCall(Boss.init)
 	SafeCall(Grif.init)
 	SafeCall(BossMeter.init)
+	SafeCall(BuffBar.init)
 	InitTrig_EnterOvo()
 	InitTrig_ovo7run1()
 	InitTrig_ovo7run2()
