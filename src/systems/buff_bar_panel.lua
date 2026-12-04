@@ -1,12 +1,11 @@
 BuffBarPanel = {
-	LAYOUT = {x = 0.075, y = 0.555, size = 0.024, gap = 0.003, row = 0.037},
+	LAYOUT = {x = 0.075, y = 0.555, size = 0.024},
 }
 
 do
 	local R = BuffBarRules
 	local TOC = "war3mapImported\\RestoriaBuffBar.toc"
 	local DEFAULT_ICON = "ReplaceableTextures\\CommandButtons\\BTNTemp.blp"
-	local BORDER = "ReplaceableTextures\\TeamColor\\TeamColor00.blp"
 	local TOOLTIP_W = 0.20
 	local parent = nil
 	local templated = false
@@ -52,6 +51,7 @@ do
 		s.kind = BlzGetFrameByName("RestoriaBuffTooltipType", n)
 		s.value = BlzGetFrameByName("RestoriaBuffTooltipValue", n)
 		if s.icon == nil or s.time == nil or s.stacks == nil or s.tip == nil or s.title == nil or s.kind == nil or s.value == nil then
+			BlzFrameSetVisible(root, false)
 			return nil
 		end
 		return s
@@ -85,7 +85,7 @@ do
 
 	local function border(s, n, a, ax, ay, b, bx, by)
 		local f = BlzCreateFrameByType("BACKDROP", "RestoriaBuffIconBorder", s.root, "", n)
-		BlzFrameSetTexture(f, BORDER, 0, true)
+		BlzFrameSetTexture(f, "ReplaceableTextures\\TeamColor\\TeamColor00.blp", 0, true)
 		BlzFrameSetPoint(f, FRAMEPOINT_TOPLEFT, s.root, a, ax, ay)
 		BlzFrameSetPoint(f, FRAMEPOINT_BOTTOMRIGHT, s.root, b, bx, by)
 		BlzFrameSetEnable(f, false)
@@ -94,7 +94,7 @@ do
 	local function layout(s, row, i, n)
 		local L = BuffBarPanel.LAYOUT
 		BlzFrameClearAllPoints(s.root)
-		BlzFrameSetAbsPoint(s.root, FRAMEPOINT_TOPLEFT, L.x + (i - 1) * (L.size + L.gap), L.y - (row - 1) * L.row)
+		BlzFrameSetAbsPoint(s.root, FRAMEPOINT_TOPLEFT, L.x + (i - 1) * (L.size + 0.003), L.y - (row - 1) * (L.size + 0.013))
 		BlzFrameSetSize(s.root, L.size, L.size)
 		BlzFrameClearAllPoints(s.icon)
 		BlzFrameSetAllPoints(s.icon, s.root)
@@ -159,36 +159,46 @@ do
 		return true
 	end
 
+	local function fade(s, alpha)
+		BlzFrameSetAlpha(s.icon, alpha)
+		BlzFrameSetAlpha(s.time, alpha)
+		BlzFrameSetAlpha(s.stacks, alpha)
+	end
+
+	-- Per tick only the flicker and the whole seconds left are compared; strings are built when they change.
 	local function fill(s, e, now, harmful)
 		local name, tip, icon = describe(e)
 		local remaining = R.remaining(e, now)
-		local short = R.shortTime(remaining)
 		if changed(s, "icon", icon) then
 			BlzFrameSetTexture(s.icon, icon, 0, true)
 		end
-		if changed(s, "time", short) then
+		local secs = remaining ~= nil and remaining > 0 and math.ceil(remaining) or 0
+		local newSecs = changed(s, "secs", secs)
+		local newHarm = changed(s, "kind", harmful)
+		if newSecs or newHarm then
+			local short = R.shortSeconds(secs)
 			BlzFrameSetText(s.time, short ~= "" and ((harmful and "|cffff5050" or "|cffffffff") .. short .. "|r") or "")
 		end
-		local stacks = e.stacks ~= nil and e.stacks > 1 and tostring(e.stacks) or ""
-		if changed(s, "stacks", stacks) then
-			BlzFrameSetText(s.stacks, stacks)
+		if newHarm then
+			BlzFrameSetText(s.kind, harmful and "|cffff5050Debuff|r" or "|cff80ff80Buff|r")
+		end
+		if changed(s, "stacks", e.stacks) then
+			BlzFrameSetText(s.stacks, e.stacks ~= nil and e.stacks > 1 and tostring(e.stacks) or "")
 		end
 		local alpha = R.alpha(remaining, now)
 		if changed(s, "alpha", alpha) then
-			BlzFrameSetAlpha(s.root, alpha)
+			fade(s, alpha)
 		end
 		if changed(s, "title", name) then
 			BlzFrameSetText(s.title, name)
 		end
-		if changed(s, "kind", harmful) then
-			BlzFrameSetText(s.kind, harmful and "|cffff5050Debuff|r" or "|cff80ff80Buff|r")
-		end
-		local long = R.longTime(remaining)
-		local value = tip
-		if long ~= nil then
-			value = (tip ~= "" and (tip .. "|n|n") or "") .. "|cffffcc00Time left:|r " .. long
-		end
-		if changed(s, "value", value) then
+		local newTip = changed(s, "tip", tip)
+		if newSecs or newTip then
+			local long = secs > 0 and R.longTime(secs) or nil
+			local value = tip
+			if long ~= nil then
+				value = (tip ~= "" and (tip .. "|n|n") or "") .. "|cffffcc00Time left:|r " .. long
+			end
 			BlzFrameSetText(s.value, value)
 			BlzFrameSetSize(s.value, TOOLTIP_W, 0.00)
 			BlzFrameSetSize(s.tip, TOOLTIP_W + 0.01, BlzFrameGetHeight(s.value) + 0.031)
