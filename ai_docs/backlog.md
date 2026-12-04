@@ -273,6 +273,20 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Meteor now takes cast point + 2.0 s + its 1.5 s fall: about 4 s from the order to the impact (owner kept the fall).
   - No balance compensation for the cast time (owner): these casters lose auto-attack time and can be interrupted.
 
+- Boss damage meter (2026-12-04, branch `feat/boss-dps-meter`, `systems/bosses.md` "Boss damage meter"). Autotests
+  `boss_meter_*` not yet run in game. Open:
+  - Engine assumptions: a typeless `BUTTON` frame receives `FRAMEEVENT_CONTROL_CLICK` and `BlzFrameClick` fires it
+    (`boss_meter_close_button`); `BlzFrameIsVisible` and `BlzFrameSetAlpha` work on a `SIMPLESTATUSBAR`; a plate under
+    `ConsoleUI` may swallow world clicks on the right side while the panel is up (30 s).
+  - Needs eyes on screen (`boss_meter`, `boss_meter_full` captures): the default `TEXT` size against the 0.0135 row
+    pitch (rows may overlap or clip), column widths for 12-character names and `999.9k`, the title for long boss names
+    (Grif), readability of the half-tinted share bars (yellow and dark blue players), the `BTNCancel` close icon, the
+    position at 16:9 (anchored at the 4:3 right edge, so it floats left of the true screen edge) and against the
+    multiboard with 7 players.
+  - Rules to confirm with the owner: heals count only inside the fight's area (arena rect or leash radius); damage to
+    adds counts only for units the fight tracks (`fight:spawn/track`); a kill nobody damaged shows nothing; the panel
+    also pops during other autotests that kill bosses.
+
 ## Decisions for the owner
 - Elixirs (2026-12-02): ~~tier 1 `I017` heals 125 when the hero drinks it (stock `AIh1` modified to 125) but 150 when the pet uses it (`PET_POTIONS` in `heroes/pet.lua`), and its tooltip says 150~~ (2026-12-03, owner: 125 for hero, pet and tooltip; `tests/item_rules_test.py` checks all tiers). Tier amounts and prices (300 / 600 / 1000 HP, 120 / 240 / 400 MP; 45-270 gold) are a designer pick, not balanced against hero HP.
 - A01K Deception of Death: ~~the tooltip says cooldown 18 s, the object data has 12 s~~ (tooltip fixed to 12 s via `objedit`). A01K's scripted half of the damage and A016's heal amount ignore spell power, matching their tooltips' plain numbers (A016's heal still gets heal power through `Heal.apply`).
