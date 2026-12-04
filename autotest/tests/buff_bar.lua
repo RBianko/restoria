@@ -103,12 +103,19 @@ do
 		withHero(function(h)
 			local id = FourCC("A02O")
 			UnitAddAbility(h, id)
+			local point = nil
+			Spells.onCast(function(caster, ability, _, _, x, y)
+				if ability == id and caster == h and point == nil then
+					point = string.format("%.0f, %.0f (caster %.0f, %.0f)", x or -1, y or -1, GetUnitX(h), GetUnitY(h))
+				end
+			end)
 			local ok, err = pcall(function()
 				AT_Check(IssueImmediateOrder(h, "berserk"), "berserk order refused")
 				local e = waitFor("buffs", "B00W", 1.00)
 				AT_Check(e ~= nil, "Fury B00W not on the bar (buff on hero: " .. tostring(has(h, "B00W")) .. ")")
 				local first = left(e)
 				AT_Log("INFO buff_bar self buff: B00W first seen with " .. fmt(first) .. " s left")
+				AT_Log("INFO buff_bar no-target spell target point: " .. tostring(point))
 				AT_Check(first ~= nil and first > 4.20 and first <= 5.01, "timer " .. fmt(first) .. ", ability 5 s")
 				local _, index = find("buffs", "B00W")
 				AT_Check(BlzFrameIsVisible(BuffBarPanel.slot(1, index).root), "icon frame not visible")
@@ -217,6 +224,7 @@ do
 	AT_Test("buff_bar_paused_hero", function()
 		withHero(function(h)
 			local source = creepSource(h)
+			local exPaused = false
 			local ok, err = pcall(function()
 				slowHero(h, source)
 				AT_Check(waitFor("debuffs", "Bslo", 1.00) ~= nil, "slow not on the bar")
@@ -232,8 +240,23 @@ do
 				PauseUnit(h, false)
 				AT_Check(AT_WaitUntil(function() return not has(h, "Bslo") end, 3.00, 0.05), "slow did not end after the unpause")
 				AT_Check(waitGone("debuffs", "Bslo", 0.40), "icon outlived the slow")
+				slowHero(h, source)
+				AT_Check(waitFor("debuffs", "Bslo", 1.00) ~= nil, "second slow not on the bar")
+				BlzPauseUnitEx(h, true)
+				exPaused = true
+				AT_Wait(2.60)
+				local keptEx = has(h, "Bslo")
+				local ex = find("debuffs", "Bslo")
+				AT_Log("INFO buff_bar BlzPauseUnitEx: slow kept " .. tostring(keptEx) .. ", entry " .. tostring(ex ~= nil) .. ", time " .. fmt(left(ex)))
+				AT_Equal(ex ~= nil, keptEx, "bar agrees with the BlzPauseUnitEx hero")
+				BlzPauseUnitEx(h, false)
+				exPaused = false
+				AT_Check(AT_WaitUntil(function() return not has(h, "Bslo") end, 3.00, 0.05), "second slow did not end")
 			end)
 			PauseUnit(h, false)
+			if exPaused then
+				BlzPauseUnitEx(h, false)
+			end
 			RemoveUnit(source)
 			AT_Check(ok, err)
 		end)
