@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
+import gen_buffs  # noqa: E402
 import gen_placed  # noqa: E402
 import mpq  # noqa: E402
 import we_sync  # noqa: E402
@@ -55,12 +56,15 @@ class FixtureRepo(unittest.TestCase):
         self.files = {"war3mapUnits.doo": pack_units([unit("hfoo", 0.0, 0.0, 1)]), "war3map.w3r": pack_regions([]),
                       "war3map.imp": imp([(8, "Bag.mdx")]), "war3map.w3c": b"cameras",
                       "war3mapImported/Bag.mdx": b"bag", "war3map.lua": b"-- ours\n"}
+        for ext in ("w3h", "w3a", "w3u", "w3t"):
+            self.files[f"war3map.{ext}"] = struct.pack("<3i", 2, 0, 0)
         for name, data in self.files.items():
             (self.map / name).parent.mkdir(parents=True, exist_ok=True)
             (self.map / name).write_bytes(data)
         (self.root / "src" / "generated" / "handle_variables.lua").write_text("gg_trg_Foo = nil\n", encoding="utf-8")
         (self.root / "src" / "code.lua").write_text(" ".join(sorted(gen_placed.GONE_UNITS)), encoding="utf-8")
         gen_placed.write(gen_placed.generate(self.map, self.root), self.root)
+        gen_buffs.write(gen_buffs.generate(self.map, self.root), self.root)
         self.git("init", "-q")
         self.git("add", ".")
         self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "fixture")
