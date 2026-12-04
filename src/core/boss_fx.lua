@@ -105,7 +105,7 @@ do
 		end,
 	}
 
-	local function tell(kind, unit, list)
+	local function tellNow(kind, unit, list)
 		if BuffBar == nil or not IsUnitType(unit, UNIT_TYPE_HERO) then
 			return
 		end
@@ -126,6 +126,11 @@ do
 		info.duration = last ~= nil and math.max(last - Boss.now(), 0.01) or nil
 		info.stacks = #list > 1 and #list or nil
 		BuffBar.show(unit, key, info)
+	end
+
+	-- The bar is told after the effect and its expiry are set up, and its errors never reach the fight.
+	local function tell(kind, unit, list)
+		SafeCall(tellNow, kind, unit, list)
 	end
 
 	local function ends(seconds)
@@ -305,8 +310,9 @@ do
 			tell("hold", o.unit, list)
 		end)
 		list[#list + 1] = obj
+		expire(self, obj, seconds)
 		tell("hold", unit, list)
-		return expire(self, obj, seconds)
+		return obj
 	end
 
 	function BossFx.paused(unit)
@@ -333,8 +339,9 @@ do
 			end
 			tell("slow", u, s.list)
 		end)
+		expire(self, obj, opts.seconds)
 		tell("slow", u, s.list)
-		return expire(self, obj, opts.seconds)
+		return obj
 	end
 
 	function BossFx.slowed(unit)
@@ -353,8 +360,9 @@ do
 			end
 			tell(kind, unit, list)
 		end)
+		expire(fight, obj, seconds)
 		tell(kind, unit, list)
-		return expire(fight, obj, seconds)
+		return obj
 	end
 
 	-- opts: unit, taken (damage taken multiplier), seconds, show.

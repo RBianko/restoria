@@ -913,12 +913,15 @@ do
 
 	local store = nil
 	local ticking = nil
+	local ownerIds = {}
+	local ownerCount = 0
 
 	local function game()
 		if store == nil then
 			store = SkillMarks.newStore(Clock.now)
 			OnUnitDeindex(function()
 				store.clear(GetIndexedUnit())
+				ownerIds[GetIndexedUnit()] = nil
 			end)
 		end
 		return store
@@ -938,8 +941,24 @@ do
 		end)
 	end
 
-	local function barKey(name)
-		return "mark_" .. name
+	-- One bar entry per mark name and owner; owners are numbered in the order they first mark someone.
+	local function barKey(name, owner)
+		if owner == nil then
+			return "mark_" .. name
+		end
+		local id = ownerIds[owner]
+		if id == nil then
+			ownerCount = ownerCount + 1
+			id = ownerCount
+			ownerIds[owner] = id
+		end
+		return "mark_" .. name .. "_" .. id
+	end
+
+	local function showMark(target, name, mark)
+		local show = mark.show
+		BuffBar.show(target, barKey(name, mark.owner), {name = show.name, icon = show.icon, tip = show.tip, harmful = show.harmful,
+			duration = mark.expires ~= nil and mark.expires - Clock.now() or nil, stacks = mark.stacks})
 	end
 
 	-- opts.show = {name, icon, tip, harmful} puts the mark on the buff bar of the hero carrying it.
@@ -951,10 +970,8 @@ do
 		if opts ~= nil and opts.show ~= nil then
 			mark.show = opts.show
 		end
-		local show = mark.show
-		if show ~= nil then
-			BuffBar.show(target, barKey(name), {name = show.name, icon = show.icon, tip = show.tip, harmful = show.harmful,
-				duration = mark.expires ~= nil and mark.expires - Clock.now() or nil, stacks = mark.stacks})
+		if mark.show ~= nil then
+			SafeCall(showMark, target, name, mark)
 		end
 		return mark
 	end
@@ -969,8 +986,8 @@ do
 
 	function SkillMarks.consume(target, name, owner)
 		local stacks, mark = game().consume(target, name, owner)
-		if mark ~= nil and mark.show ~= nil and game().get(target, name) == nil then
-			BuffBar.hide(target, barKey(name))
+		if mark ~= nil and mark.show ~= nil and game().get(target, name, mark.owner) == nil then
+			SafeCall(BuffBar.hide, target, barKey(name, mark.owner))
 		end
 		return stacks, mark
 	end
@@ -1108,9 +1125,6 @@ do
 		timedId = timedId + 1
 		local key = "timed " .. timedId
 		UnitDeltas.set(unit, key, field, amount)
-		if show ~= nil then
-			BuffBar.show(unit, "delta_" .. key, {name = show.name, icon = show.icon, tip = show.tip, harmful = show.harmful, duration = duration})
-		end
 		local timer = CreateTimer()
 		local function undo()
 			if timer == nil then
@@ -1118,14 +1132,17 @@ do
 			end
 			DestroyTimer(timer)
 			timer = nil
-			if show ~= nil then
-				BuffBar.hide(unit, "delta_" .. key)
-			end
 			if GetUnitTypeId(unit) ~= 0 then
 				UnitDeltas.set(unit, key, field, 0)
 			end
+			if show ~= nil then
+				SafeCall(BuffBar.hide, unit, "delta_" .. key)
+			end
 		end
 		TimerStart(timer, duration, false, undo)
+		if show ~= nil then
+			SafeCall(BuffBar.show, unit, "delta_" .. key, {name = show.name, icon = show.icon, tip = show.tip, harmful = show.harmful, duration = duration})
+		end
 		return undo
 	end
 end
@@ -2075,6 +2092,16 @@ do
 		listen()
 	end
 
+	local function tellInstant(caster)
+		local left = Cast.instantCharges(caster)
+		if left > 0 then
+			SafeCall(BuffBar.refresh, caster, "cast_instant", {stacks = left})
+		else
+			grants[caster].show = nil
+			SafeCall(BuffBar.hide, caster, "cast_instant")
+		end
+	end
+
 	function Cast.begin(caster, def, target, level, x, y)
 		local old = byUnit[caster]
 		if old ~= nil then
@@ -2083,15 +2110,7 @@ do
 		local id = def.id
 		local now = Clock.now()
 		local instant = Cast.takeInstant(grants[caster], id, now)
-		if instant and grants[caster].show ~= nil then
-			local left = Cast.instantCharges(caster)
-			if left > 0 then
-				BuffBar.refresh(caster, "cast_instant", {stacks = left})
-			else
-				grants[caster].show = nil
-				BuffBar.hide(caster, "cast_instant")
-			end
-		end
+		local grantShown = instant and grants[caster].show ~= nil
 		local time = Cast.timeFor(def, level, {instant = instant})
 		local state = {
 			caster = caster, def = def, id = id, level = level, target = target, x = x, y = y,
@@ -2113,12 +2132,18 @@ do
 				end
 			end)
 			finish(state, false)
+			if grantShown then
+				tellInstant(caster)
+			end
 			return state
 		end
 		byUnit[caster] = state
 		active[#active + 1] = state
 		CastBar.start(state)
 		Cast.wake()
+		if grantShown then
+			tellInstant(caster)
+		end
 		return state
 	end
 
@@ -2143,7 +2168,7 @@ do
 		}
 		if opts.show ~= nil then
 			list.show = opts.show
-			BuffBar.show(unit, "cast_instant", {name = opts.show.name, icon = opts.show.icon, tip = opts.show.tip,
+			SafeCall(BuffBar.show, unit, "cast_instant", {name = opts.show.name, icon = opts.show.icon, tip = opts.show.tip,
 				duration = opts.duration, stacks = Cast.instantCharges(unit)})
 		end
 	end
@@ -3369,7 +3394,7 @@ do
 		end,
 	}
 
-	local function tell(kind, unit, list)
+	local function tellNow(kind, unit, list)
 		if BuffBar == nil or not IsUnitType(unit, UNIT_TYPE_HERO) then
 			return
 		end
@@ -3390,6 +3415,11 @@ do
 		info.duration = last ~= nil and math.max(last - Boss.now(), 0.01) or nil
 		info.stacks = #list > 1 and #list or nil
 		BuffBar.show(unit, key, info)
+	end
+
+	-- The bar is told after the effect and its expiry are set up, and its errors never reach the fight.
+	local function tell(kind, unit, list)
+		SafeCall(tellNow, kind, unit, list)
 	end
 
 	local function ends(seconds)
@@ -3569,8 +3599,9 @@ do
 			tell("hold", o.unit, list)
 		end)
 		list[#list + 1] = obj
+		expire(self, obj, seconds)
 		tell("hold", unit, list)
-		return expire(self, obj, seconds)
+		return obj
 	end
 
 	function BossFx.paused(unit)
@@ -3597,8 +3628,9 @@ do
 			end
 			tell("slow", u, s.list)
 		end)
+		expire(self, obj, opts.seconds)
 		tell("slow", u, s.list)
-		return expire(self, obj, opts.seconds)
+		return obj
 	end
 
 	function BossFx.slowed(unit)
@@ -3617,8 +3649,9 @@ do
 			end
 			tell(kind, unit, list)
 		end)
+		expire(fight, obj, seconds)
 		tell(kind, unit, list)
-		return expire(fight, obj, seconds)
+		return obj
 	end
 
 	-- opts: unit, taken (damage taken multiplier), seconds, show.

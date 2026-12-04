@@ -300,6 +300,16 @@ do
 		listen()
 	end
 
+	local function tellInstant(caster)
+		local left = Cast.instantCharges(caster)
+		if left > 0 then
+			SafeCall(BuffBar.refresh, caster, "cast_instant", {stacks = left})
+		else
+			grants[caster].show = nil
+			SafeCall(BuffBar.hide, caster, "cast_instant")
+		end
+	end
+
 	function Cast.begin(caster, def, target, level, x, y)
 		local old = byUnit[caster]
 		if old ~= nil then
@@ -308,15 +318,7 @@ do
 		local id = def.id
 		local now = Clock.now()
 		local instant = Cast.takeInstant(grants[caster], id, now)
-		if instant and grants[caster].show ~= nil then
-			local left = Cast.instantCharges(caster)
-			if left > 0 then
-				BuffBar.refresh(caster, "cast_instant", {stacks = left})
-			else
-				grants[caster].show = nil
-				BuffBar.hide(caster, "cast_instant")
-			end
-		end
+		local grantShown = instant and grants[caster].show ~= nil
 		local time = Cast.timeFor(def, level, {instant = instant})
 		local state = {
 			caster = caster, def = def, id = id, level = level, target = target, x = x, y = y,
@@ -338,12 +340,18 @@ do
 				end
 			end)
 			finish(state, false)
+			if grantShown then
+				tellInstant(caster)
+			end
 			return state
 		end
 		byUnit[caster] = state
 		active[#active + 1] = state
 		CastBar.start(state)
 		Cast.wake()
+		if grantShown then
+			tellInstant(caster)
+		end
 		return state
 	end
 
@@ -368,7 +376,7 @@ do
 		}
 		if opts.show ~= nil then
 			list.show = opts.show
-			BuffBar.show(unit, "cast_instant", {name = opts.show.name, icon = opts.show.icon, tip = opts.show.tip,
+			SafeCall(BuffBar.show, unit, "cast_instant", {name = opts.show.name, icon = opts.show.icon, tip = opts.show.tip,
 				duration = opts.duration, stacks = Cast.instantCharges(unit)})
 		end
 	end
