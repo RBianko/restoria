@@ -688,7 +688,6 @@ do
 		return def and def.unit
 	end
 
-	-- The live fight that owns the unit: the bound boss of an active fight, or a unit that fight tracks.
 	function Boss.fightOf(u)
 		local def = byUnit[u]
 		if def ~= nil then
