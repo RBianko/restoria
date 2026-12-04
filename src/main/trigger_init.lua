@@ -149,6 +149,7 @@ function InitCustomTriggers()
 	InitTrig_VKRefresh()
 	InitTrig_VKCommands()
 	InitTrig_VKEndKick()
+	SafeCall(HoldMove.init)
 end
 
 function RunInitializationTriggers()
