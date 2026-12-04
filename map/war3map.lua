@@ -28398,7 +28398,6 @@ do
 		end
 	end
 
-	-- kind: "ground" (point smart/move), "widget" (target order) or "other"; own = issued by this module.
 	function HoldMoveRules.order(s, now, unit, kind, x, y, own)
 		local _, f = findFollower(s, unit)
 		if f ~= nil and f.own ~= nil and kind == "ground" then
@@ -28421,7 +28420,6 @@ do
 		end
 	end
 
-	-- Returns {unit, x, y} move orders to issue now; paused(unit) true skips that unit this tick.
 	function HoldMoveRules.tick(s, now, paused)
 		local orders = {}
 		if s.phase == "pending" and #s.followers == 0 and now - s.downAt > T.CLICK_WINDOW then
