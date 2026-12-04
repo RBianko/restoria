@@ -57,6 +57,7 @@ generated/destructables.lua
 generated/items.lua
 generated/units.lua
 generated/regions.lua
+generated/buff_registry.lua
 
 world/environment.lua
 world/world_zones.lua

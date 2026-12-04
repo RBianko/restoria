@@ -1,0 +1,2220 @@
+# Stock ability buffs (A id levels buffs area targets), buff icons (B), effects (E), unit (U) and item (I) ability lists. Refresh: python3 -I tools/gen_buffs.py stock
+A	AAns	1		0	
+A	ACac	1	BOac	1	air,ground,friend,self,vuln,invu
+A	ACad	1	BUan	1	air,ground,dead
+A	ACah	1	BEah	1	air,ground,friend,self,vuln,invu
+A	ACam	1	Bams,Bam2	0	air,ground,vuln,invu
+A	ACat	1	BEar	1	air,ground,friend,self,vuln,invu
+A	ACav	1	BHad	1	air,ground,friend,self,vuln,invu
+A	ACba	1	BHab	1	air,ground,friend,self,vuln,invu
+A	ACbb	1	Bblo	0	air,ground,friend,organic,self,neutral
+A	ACbc	1	BNbf	1	ground,air
+A	ACbf	1	BCbf	1	ground,air
+A	ACbh	1	BPSE	0	ground
+A	ACbk	1	BNba,BNdm	0	air,ground,enemy,organic,neutral
+A	ACbl	1	Bblo	0	air,ground,friend,organic,self,neutral
+A	ACbn	1	BHbn	0	air,ground,nonsapper,organic
+A	ACbz	1	BHbd,BHbz	1	
+A	ACc2	1	BUcs	1	ground,air,structure,enemy,neutral
+A	ACc3	1	BUcs	1	ground,air,structure,enemy,neutral
+A	ACca	1	BUcs	1	ground,air
+A	ACcb	1	BHtb	0	air,ground,structure,enemy,neutral
+A	ACce	1		1	ground,enemy,neutral
+A	ACch	1		0	air,ground,nonhero,enemy,neutral
+A	ACcl	1		1	air,ground,enemy,neutral,organic
+A	ACcn	1		0	ground,dead,organic
+A	ACcr	1	Bcri	0	air,ground,enemy,organic,neutral
+A	ACcs	1	Bcrs	0	air,ground,enemy,organic,neutral
+A	ACct	1		0	air,ground,enemy,neutral
+A	ACcv	1	BUcs	1	ground,air,structure,enemy,neutral
+A	ACcw	1	BHca,Bcsd,Bcsi	0	air,ground,enemy,neutral
+A	ACcy	1	Bcyc,Bcy2	0	ground,enemy,neutral,organic
+A	ACd2	1		0	air,ground,ward,invu,vuln,tree
+A	ACdc	1		0	air,ground,organic,notself,invu,vuln
+A	ACde	1		1	air,ground,ward,invu,vuln,tree
+A	ACdm	1		0	air,ground,ward,invu,vuln,tree
+A	ACdr	1	Bdcb,Bdcl,Bdcm,Bdtb,Bdtl,Bdtm,Bdbb,Bdbl,Bdbm	1	air,ground,organic
+A	ACds	1	BHds	0	vuln,invu
+A	ACdv	1	Bdig,Bdvv	0	ground,nonhero,enemy,organic,neutral
+A	ACen	1	Bena,Beng	0	ground,air,enemy,nonhero,neutral
+A	ACes	1		0	
+A	ACev	1		0	
+A	ACf2	1	BUfa,Bfro	0	air,ground,friend,self,neutral
+A	ACf3	1		0	air,ground,nonhero,structure,ancient,nonancient
+A	ACfa	1	BUfa,Bfro	0	air,ground,friend,self,neutral
+A	ACfb	1		0	air,ground,organic,enemy,neutral
+A	ACfd	1		0	air,ground,nonhero,structure,ancient,nonancient
+A	ACff	1	Bfae	0	air,ground,enemy,neutral
+A	ACfl	1		1	air,ground,enemy,neutral,organic
+A	ACfn	1	Bfro	1	ground,enemy,air,neutral,organic
+A	ACfr	1	BEfn	1	tree
+A	ACfs	1	BHfs	1	ground,enemy,neutral,friend,structure,self
+A	ACfu	1	BUfa,Bfro	0	air,ground,friend,self,neutral
+A	AChv	1		1	air,ground,friend,self,vuln,invu,organic
+A	AChw	1	Bhwd	0	
+A	AChx	1	BOhx	0	air,ground,enemy,organic,neutral
+A	ACif	1	Binf	0	air,ground,friend,neutral,self
+A	ACim	1	BEim,BEia	1	ground,enemy,neutral,organic
+A	ACls	1	Blsh,Blsa	1	ground,friend,enemy,neutral
+A	ACm2	1		0	
+A	ACm3	1		0	
+A	ACmf	1	BNms	0	ground,friend,vuln,invu
+A	ACmi	1		0	
+A	ACmo	1	ANmd	1	air,ground,structure,enemy,neutral
+A	ACmp	1	BUim	1	ground,enemy,neutral,organic
+A	ACnr	1		1	ground,air,organic,vuln,invu
+A	ACpa	1	BNpa,BNpm	0	air,ground,enemy,organic,neutral,nonhero
+A	ACps	1		0	ground,nonhero,enemy,organic,neutral
+A	ACpu	1	Bprg	0	air,ground,ward,vuln,invu,tree
+A	ACpv	1		0	ground,enemy,neutral
+A	ACpy	1	Bply	0	air,ground,nonhero,enemy,organic,neutral
+A	ACr1	1	Broa	1	air,ground,friend,self
+A	ACr2	1	Brej	0	air,ground,friend,vuln,invu,self,organic,neutral
+A	ACrd	1	Brai	1	dead
+A	ACrf	1	BNrd,BNrf	1	
+A	ACrg	1	BNrd,BNrf	1	
+A	ACrj	1	Brej	0	air,ground,friend,vuln,invu,self,organic,neutral
+A	ACrk	1		0	
+A	ACrn	1		0	
+A	ACro	1	Broa	1	air,ground,friend,self
+A	ACs7	3	BOsf	1	
+A	ACs8	3	BOsf	1	
+A	ACs9	1	BOsf	1	
+A	ACsa	1		0	air,ground,structure,enemy,neutral
+A	ACsf	1	BOsf	1	
+A	ACsh	1	BOsh	1	ground,structure,enemy
+A	ACsi	1	BNsi	1	air,ground,enemy,organic,neutral
+A	ACsk	1		0	
+A	ACsl	1	BUsl,BUsp,Bust	0	air,ground,enemy,organic,neutral
+A	ACsm	1	Bdcb,Bdcl,Bdcm,Bdtb,Bdtl,Bdtm,Bdbb,Bdbl,Bdbm	1	air,ground,organic
+A	ACsp	0		0	
+A	ACss	1	BEsh	0	ground,air,enemy,neutral
+A	ACst	1	BOsh	1	ground,structure
+A	ACsw	1	Bslo	0	air,ground,enemy
+A	ACt2	1	BCtc	1	ground,neutral
+A	ACtb	1	BPSE	0	air,ground,organic,enemy,neutral
+A	ACtc	1	BCtc	1	ground,neutral
+A	ACtn	1	BOwd	0	
+A	ACua	1	BUau	1	air,ground,friend,self,vuln,invu
+A	ACuf	1	BUhf	0	air,ground,organic
+A	ACvp	1	BUav	1	air,ground,friend,self,vuln,invu,organic
+A	ACvs	1	Bpoi,Bpsd	0	air,ground,organic
+A	ACwb	1	Bwea,Bweb	0	air,enemy,neutral
+A	ACwe	1	BHwe	1	
+A	AEIl	1	BEme	0	
+A	AEah	3	BEah	1	air,ground,friend,self,vuln,invu
+A	AEar	3	BEar	1	air,ground,friend,self,vuln,invu
+A	AEbl	3		0	
+A	AEbu	0		0	
+A	AEer	3	BEer	0	ground,enemy,neutral,organic
+A	AEev	3		0	
+A	AEfk	3		1	air,ground,enemy,organic
+A	AEfn	3	BEfn	1	tree
+A	AEim	3	BEim,BEia	1	ground,enemy,neutral,organic
+A	AEmb	3		0	air,ground,enemy,neutral
+A	AEme	1	BEme	0	
+A	AEpa	3	Bpoi,Bpsd,Bpsi	0	air,ground,organic
+A	AEsb	1	AEsd	1	air,ground,structure,enemy,neutral
+A	AEsf	1	AEsd	1	air,ground,structure,enemy,neutral
+A	AEsh	3	BEsh	0	ground,air,enemy,neutral,organic
+A	AEst	3	BEst	1	
+A	AEsv	1	BEsv	1	
+A	AEtq	1	AEtr	1	air,ground,friend,self,vuln,invu,neutral
+A	AEvi	1	BEme	0	
+A	AGbu	0		0	
+A	AHab	3	BHab	1	air,ground,friend,self,vuln,invu
+A	AHad	3	BHad	1	air,ground,friend,self,vuln,invu
+A	AHav	1		1	
+A	AHbh	3	BPSE	0	ground,air
+A	AHbn	3	BHbn	0	air,ground,nonsapper,organic
+A	AHbu	0		0	
+A	AHbz	3	BHbd,BHbz	1	
+A	AHca	3	BHca,Bcsd,Bcsi	0	air,ground,enemy,neutral
+A	AHdr	3	Bdcb,Bdcl,Bdcm,Bdtb,Bdtl,Bdtm,Bdbb,Bdbl,Bdbm	1	air,ground,organic,notself
+A	AHds	3	BHds	0	invu,vuln
+A	AHer	0		0	
+A	AHfa	3		0	air,ground,structure,enemy,neutral
+A	AHfs	3	BHfs	1	ground,enemy,neutral,friend,structure,self,tree,debris
+A	AHhb	3		0	air,ground,organic,notself,invu,vuln,nonancient
+A	AHmt	1		1	ground,structure,vuln,invu,player,neutral,ally
+A	AHpx	1		1	
+A	AHre	1		1	air,ground,dead,friend
+A	AHta	1		1	
+A	AHtb	3	BPSE	0	air,ground,debris,enemy,neutral,organic
+A	AHtc	3	BHtc	1	ground,neutral,organic
+A	AHwe	3	BHwe	1	
+A	AI2m	1		0	
+A	AIa1	1		0	
+A	AIa3	1		0	
+A	AIa4	1		0	
+A	AIa6	1		0	
+A	AIaa	1		0	
+A	AIad	1	BHad	1	air,ground,friend,self,vuln,invu
+A	AIae	1	BOae	1	air,ground,friend,self,vuln,invu
+A	AIam	1		0	
+A	AIan	1	BUan	1	air,ground,dead
+A	AIar	1	BEar	1	air,ground,friend,self,vuln,invu
+A	AIat	1		0	
+A	AIau	1	BUau	1	air,ground,friend,self,vuln,invu
+A	AIav	1	BUav	1	air,ground,friend,self,vuln,invu,organic
+A	AIaz	1		0	
+A	AIba	1	BHab	1	air,ground,friend,self,vuln,invu
+A	AIbb	1		0	
+A	AIbd	1		1	
+A	AIbf	1		0	
+A	AIbg	1		0	
+A	AIbh	1		0	
+A	AIbk	1		0	
+A	AIbl	1		0	
+A	AIbm	1		0	
+A	AIbr	1		0	
+A	AIbs	1		0	
+A	AIbt	1		0	
+A	AIbx	1	BPSE	0	ground,organic
+A	AIcb	1	BIcb	0	ground,air,ward
+A	AIcd	1	BOac	1	air,ground,friend,self,vuln,invu
+A	AIcf	1	BIcf	1	ground,enemy,neutral
+A	AIcl	1		1	air,ground,enemy,neutral,organic
+A	AIcm	1	Bcmg	0	air,ground,enemy,neutral,ward
+A	AIco	1		0	air,ground,nonhero,enemy,neutral
+A	AIcs	1		0	air,ground,enemy,neutral
+A	AIct	1		0	
+A	AIcy	1	Bcyc,Bcy2	0	ground,enemy,neutral
+A	AId0	1		0	
+A	AId1	1		0	
+A	AId2	1		0	
+A	AId3	1		0	
+A	AId4	1		0	
+A	AId5	1		0	
+A	AId7	1		0	
+A	AId8	1		0	
+A	AIda	1	Bdef	1	ground,air,friend,self,invu,vuln
+A	AIdb	1	Bdef	1	ground,air,friend,self,invu,vuln
+A	AIdc	1		1	air,ground,friend,self,enemy,invu,vuln
+A	AIdd	1		0	vuln,invu
+A	AIdf	1		0	ground,air,ward
+A	AIdg	1		1	air,ground,player,nonhero,invu,vuln
+A	AIdi	1		1	air,ground,ward,invu,vuln,tree
+A	AIdm	1		0	
+A	AIdn	1		0	ground,air,ward
+A	AIdp	1		0	air,ground,player,nonhero,invu,vuln
+A	AIds	1		1	air,ground,ward,invu,vuln,tree
+A	AIdv	1	BHds	0	vuln,invu
+A	AIe2	1		0	
+A	AIem	1		0	
+A	AIes	1		1	
+A	AIev	1		0	
+A	AIf2	1		0	ground,air,ward
+A	AIfa	1		1	
+A	AIfb	1		1	ground,air,ward
+A	AIfd	1	BFig	1	
+A	AIfe	1		0	
+A	AIff	1	BFig	1	
+A	AIfg	1	Bclf	1	vuln,invu,structure
+A	AIfh	1	BFig	1	
+A	AIfl	1		0	
+A	AIfm	1		0	
+A	AIfn	1		0	
+A	AIfo	1		0	
+A	AIfr	1	BFig	1	
+A	AIfs	1	BFig	1	
+A	AIft	1	Bfro	0	ground,ward
+A	AIfu	1	BFig	1	
+A	AIfw	1		1	ground,ward
+A	AIfx	1		0	
+A	AIfz	1		0	air,ground,enemy,organic,neutral
+A	AIg2	1	BIrl	1	air,ground,player,nonhero,invu,vuln
+A	AIgd	1		1	ground,air,ward
+A	AIgf	1		0	
+A	AIgm	1		0	
+A	AIgo	1		0	
+A	AIgu	2		0	
+A	AIgx	1	Boar	1	ground,air,organic,vuln,invu,friend,neutral,self
+A	AIh1	1		0	
+A	AIh2	1		0	
+A	AIh3	1		0	
+A	AIha	1		1	ground,air,friend,self,organic,vuln,invu
+A	AIhb	1		1	ground,air,friend,self,organic,vuln,invu
+A	AIhl	1		0	air,ground,organic,notself,invu,vuln,nonancient
+A	AIhm	1		0	
+A	AIhw	1	Bhwd	0	
+A	AIhx	1		0	
+A	AIi1	1		0	
+A	AIi3	1		0	
+A	AIi4	1		0	
+A	AIi6	1		0	
+A	AIil	1	BIil	1	ground,air,friend,self
+A	AIim	1		0	
+A	AIin	1	BNin	1	ground,structure,debris,enemy,neutral
+A	AIir	1	BFig	1	
+A	AIl1	1		0	
+A	AIl2	1		0	
+A	AIlb	1		0	ground,air,ward
+A	AIlf	1		0	
+A	AIll	1		0	ground,air,ward
+A	AIlm	1		0	
+A	AIlp	1	Bprg	0	ground,air,ward
+A	AIls	1	Blsh,Blsa	1	ground,friend,enemy,neutral
+A	AIlu	1		0	
+A	AIlx	1		0	ground,ward
+A	AIlz	1		0	
+A	AIm1	1		0	
+A	AIm2	1		0	
+A	AImb	1		0	
+A	AImh	1		0	
+A	AImo	1	BImo	1	
+A	AImr	1		1	ground,air,friend,self,organic,vuln,invu
+A	AIms	1		0	
+A	AImt	1		1	ground,structure,vuln,invu,player,neutral,ally
+A	AImv	1		0	
+A	AImx	1		0	
+A	AImz	1		0	
+A	AInd	1	BUan	1	air,ground,dead
+A	AInm	1		0	
+A	AIno	1	Bson	0	air,ground,enemy
+A	AInv	1		0	
+A	AIob	1	Bfro	0	ground,air,ward
+A	AIos	1	Bslo	0	ground,air,ward
+A	AIp1	1	BIrg,BIrl,BIrm	0	
+A	AIp2	1	BIrg,BIrl,BIrm	0	
+A	AIp3	1	BIrg,BIrl,BIrm	0	
+A	AIp4	1	BIrg,BIrl,BIrm	0	
+A	AIp5	1	BIrg,BIrl,BIrm	1	air,ground,friend,self,organic,vuln,invu
+A	AIp6	1	BIrg,BIrl,BIrm	1	air,ground,friend,self,organic,vuln,invu
+A	AIpb	1		0	ground,air,organic
+A	AIpg	1	Bprg	0	air,ground,ward
+A	AIpl	1	BIrg,BIrl,BIrm	0	
+A	AIpm	1		1	
+A	AIpr	1	BIrg,BIrl,BIrm	0	
+A	AIps	1	Bprg	0	air,ground,ward
+A	AIpv	1	BIpv	0	air,ground,enemy,organic
+A	AIpx	1		0	
+A	AIpz	1		0	
+A	AIra	1		1	ground,air,friend,self,organic,vuln,invu
+A	AIrb	1	BIrb	0	
+A	AIrc	1		0	
+A	AIrd	1	Brai	1	dead
+A	AIre	1		0	
+A	AIri	1		0	item
+A	AIrl	1	BIrg,BIrl,BIrm	0	air,ground,friend,self,organic,vuln,invu
+A	AIrm	1		0	
+A	AIrn	1		0	
+A	AIrr	1	Broa	1	air,ground,friend,self
+A	AIrs	1		1	air,ground,dead,friend
+A	AIrt	1		1	ground,air,player,vuln,invu,nonancient
+A	AIrv	1		0	
+A	AIrx	1		1	air,ground,dead,friend
+A	AIs1	1		0	
+A	AIs2	1		0	
+A	AIs3	1		0	
+A	AIs4	1		0	
+A	AIs6	1		0	
+A	AIsa	1	Bspe	1	air,ground,friend,self,vuln,invu
+A	AIsb	1		0	ground,air,ward
+A	AIse	1	BNsi	1	air,ground,enemy,organic,neutral
+A	AIsh	1	BIsh	1	
+A	AIsi	1		0	
+A	AIsl	1	BIrg,BIrl,BIrm	1	air,ground,friend,self,organic,vuln,invu
+A	AIsm	1		0	
+A	AIso	1		0	enemy,hero
+A	AIsp	1	Bspe	0	
+A	AIsr	1		0	
+A	AIsw	1	Beye	0	
+A	AIsx	1		0	
+A	AIsz	1	Bspo,Bssd,Bssi	0	air,ground,organic
+A	AIt6	1		0	
+A	AIt9	1		0	
+A	AIta	1	Bdet	1	
+A	AItb	1	Bdet	1	air,ground,ward,enemy,neutral,vuln,invu
+A	AItc	1		0	
+A	AItf	1		0	
+A	AItg	1		0	
+A	AIth	1		0	
+A	AIti	1		0	
+A	AItj	1		0	
+A	AItk	1		0	
+A	AItl	1		0	
+A	AItm	1		0	
+A	AItn	1		0	
+A	AItp	1		1	structure,vuln,invu
+A	AIts	1		0	air,ground,enemy,neutral,nonhero
+A	AItx	1		0	
+A	AIuf	1	Buhf	0	air,ground,organic
+A	AIut	1		1	
+A	AIuv	1	Bult	0	
+A	AIuw	1	BFig	1	
+A	AIv1	1	Binv	0	
+A	AIv2	1	Binv	0	
+A	AIva	1		0	air,ground,enemy
+A	AIvg	1		0	vuln,invu
+A	AIvl	1	Bvul	0	vuln,invu
+A	AIvu	1	Bvul	0	vuln,invu
+A	AIwb	1	Bwea,Bweb	0	air,enemy,neutral
+A	AIwd	1	Bakb	1	air,ground,friend,self,vuln,invu
+A	AIwm	1	BNwm	1	
+A	AIx1	1		0	
+A	AIx2	1		0	
+A	AIx3	1		0	
+A	AIx4	1		0	
+A	AIx5	1		0	
+A	AIxk	1	Bbsk	0	
+A	AIxm	1		0	
+A	AIxs	1	Bams,Bam2	0	air,ground
+A	AIzb	1	Bfre	0	ground,air,ward
+A	ANab	3	BNab	1	ground,enemy,neutral,organic,air
+A	ANak	1		1	air,ground,structure,enemy,neutral
+A	ANav	1		1	
+A	ANb2	1	BPSE	0	ground
+A	ANba	3	BNba,BNdm	0	air,ground,enemy,organic,neutral
+A	ANbf	3	BNbf	1	ground,air,structure
+A	ANbh	1	BPSE	0	ground
+A	ANbl	3		0	
+A	ANbr	4	BNbr	1	air,ground,friend,self
+A	ANbs	1	BNba,BNdm	0	air,ground,enemy,organic,neutral
+A	ANbu	0		0	
+A	ANc1	3	BNcs	1	ground,enemy,neutral,structure
+A	ANc2	3	BNcs	1	ground,enemy,neutral,structure
+A	ANc3	3	BNcs	1	ground,enemy,neutral,structure
+A	ANca	3		1	ground,enemy,neutral
+A	ANcf	4	BNbf	1	ground,air,structure
+A	ANch	1		0	air,ground,nonhero,enemy,neutral,organic
+A	ANcl	3		0	
+A	ANcr	3	BNcr	0	self
+A	ANcs	3	BNcs	1	ground,enemy,neutral,structure
+A	ANd1	1		0	enemy,structure
+A	ANd2	1		0	enemy,structure
+A	ANd3	1		0	enemy,structure
+A	ANdb	3		0	
+A	ANdc	1	BNdc	0	air,ground,organic,nonhero
+A	ANde	1		0	enemy,structure
+A	ANdh	3	BNdh	1	air,ground,enemy,organic,neutral
+A	ANdo	1	BNdo,BNdi	0	air,ground,nonhero,organic
+A	ANdp	3		0	
+A	ANdr	3	Bdcb,Bdcl,Bdcm,Bdtb,Bdtl,Bdtm,Bdbb,Bdbl,Bdbm	1	air,ground,organic
+A	ANef	1	BNef	1	
+A	ANeg	3	BNeg	0	
+A	ANen	1	Bena,Beng	0	ground,air,enemy,neutral
+A	ANfa	3	BHca,Bcsd,Bcsi	0	air,ground,enemy,neutral
+A	ANfb	3		0	air,ground,organic,enemy,neutral
+A	ANfd	1		0	air,ground,nonhero,structure,ancient,nonancient
+A	ANfl	3		1	air,ground,enemy,neutral,organic
+A	ANfs	1	BHfs	1	ground,enemy,neutral,friend,structure,self
+A	ANfy	1	BNcg	1	
+A	ANg1	1		0	
+A	ANg2	1		0	
+A	ANg3	1		0	
+A	ANha	1		1	tree,alive,dead
+A	ANhs	3	BNhs	1	ground,air,organic,vuln,invu
+A	ANht	3	BNht	1	air,ground,enemy,neutral
+A	ANhw	4		1	air,ground,friend,self,vuln,invu,organic
+A	ANhx	4	BOhx	0	air,ground,enemy,organic,neutral
+A	ANia	3	BNic	0	enemy,neutral,organic,nonancient
+A	ANic	3	BNic	0	enemy,neutral,organic,nonancient
+A	ANin	1	BNin	1	ground,structure,debris,enemy,neutral
+A	ANlm	3	BNlm	1	enemy,neutral,air,ground,ward
+A	ANmo	3	ANmd	1	air,ground,structure,enemy,neutral
+A	ANmr	1	BNmr	0	
+A	ANms	3	BNms	0	self
+A	ANpa	1	BNpa,BNpm	0	air,ground,enemy,organic,neutral,nonhero
+A	ANpi	1	BNpi	1	ground,enemy,neutral,organic
+A	ANpr	1		0	ground,air,vuln,invu,player,neutral
+A	ANr2	1		0	
+A	ANr3	3		1	
+A	ANrc	3		1	
+A	ANre	1		1	ground,air,organic,vuln,invu
+A	ANrf	3	BNrd,BNrf	1	
+A	ANrg	1		0	
+A	ANrn	1		0	
+A	ANs1	3	BNfy,BNcg	0	
+A	ANs2	3	BNfy,BNcg	0	
+A	ANs3	3	BNfy,BNcg	0	
+A	ANsa	1	BNsa	0	ground,air,vuln,invu,player,neutral
+A	ANsb	4	BPSE	0	air,ground,debris,enemy,neutral,organic
+A	ANse	1	BNss	1	air,ground,friend,invu,vuln,self
+A	ANsg	3	BNsg	1	
+A	ANsh	3	BOsh	1	ground,structure
+A	ANsi	3	BNsi	1	air,ground,enemy,organic,neutral
+A	ANsl	1	BNsl	0	air,ground,organic,nonhero
+A	ANso	3	BNso	0	air,ground,enemy,neutral,organic
+A	ANsq	3	BNsq	1	
+A	ANss	1	BNss	0	
+A	ANst	1	BNst	1	ground,structure,debris,enemy,neutral
+A	ANsw	3	BNsw	1	
+A	ANsy	3	BNfy,BNcg	0	
+A	ANt2	1	BUts	0	
+A	ANta	1		1	air,ground,enemy,vuln,invu
+A	ANth	1	BUtt	0	
+A	ANtm	1	BNtm	0	air,ground,enemy,neutral,nonhero
+A	ANto	1	BNto	0	
+A	ANtr	1		0	vuln,invu
+A	ANvc	1	BNvc,BNva	1	ground,structure,notself,tree,debris
+A	ANwk	1	BOwk	0	
+A	ANwm	3	BNwm	1	
+A	AOae	3	BOae	1	air,ground,friend,self,vuln,invu
+A	AObu	0		0	
+A	AOcl	3		1	air,ground,enemy,neutral,organic
+A	AOcr	3		0	air,ground,enemy,neutral
+A	AOeq	1	BOeq,BOea	1	ground,structure,debris,tree
+A	AOfs	3		1	
+A	AOhw	3		1	air,ground,friend,self,vuln,invu,organic
+A	AOhx	3	BOhx	0	air,ground,enemy,organic,neutral
+A	AOls	2		1	air,ground,structure,neutral,enemy
+A	AOmi	3	BOmi	1	
+A	AOr2	4	BOae	1	air,ground,friend,self,vuln,invu
+A	AOr3	2		0	
+A	AOre	1		0	
+A	AOs2	4	BOsh	1	ground,structure
+A	AOsf	3	BOsf	1	
+A	AOsh	3	BOsh	1	ground,structure
+A	AOsw	3	BOwd	0	
+A	AOvd	1	BOvd,BOvc	1	air,ground,friend,vuln,invu
+A	AOw2	4	BPSE	1	ground,organic
+A	AOwk	3	BOwk	0	air,ground,enemy,neutral
+A	AOws	3	BPSE	1	ground,organic
+A	AOww	1	BOww	1	ground,structure,debris,enemy,neutral
+A	APai	1		0	
+A	APdi	1		1	air,ground,ward,invu,vuln,tree
+A	APh1	1		1	ground,air,friend,self,organic,vuln,invu
+A	APh2	1		1	ground,air,friend,self,organic,vuln,invu
+A	APh3	1		1	ground,air,friend,self,organic,vuln,invu
+A	APmg	1		1	ground,air,friend,self,organic,vuln,invu
+A	APmr	1		1	ground,air,friend,self,organic,vuln,invu
+A	APra	1		1	ground,air,friend,self,organic,vuln,invu
+A	APrl	1		1	air,ground,dead,friend
+A	APrr	1		1	air,ground,dead,friend
+A	APsa	1	Bspe	1	air,ground,friend,self,vuln,invu
+A	APwt	1	Beye	0	
+A	ARal	0		0	
+A	AUan	1	BUan	1	air,ground,dead
+A	AUau	3	BUau	1	air,ground,friend,self,vuln,invu
+A	AUav	3	BUav	1	air,ground,friend,self,vuln,invu,organic
+A	AUbu	0		0	
+A	AUcb	3	BUcb	1	dead
+A	AUcs	3	BUcs	1	ground,air,organic
+A	AUdc	3		0	air,ground,organic,notself,invu,vuln,nonancient
+A	AUdd	1	BUdd	1	air,ground,structure,ward
+A	AUdp	3		0	air,ground,player,nonhero,invu,vuln
+A	AUdr	3		0	air,ground,player,nonhero,vuln,invu
+A	AUds	1		1	air,ground,vuln,invu,player
+A	AUfa	3	BUfa	0	air,ground,friend,self,neutral
+A	AUfn	3	Bfro	1	ground,enemy,air,neutral,organic
+A	AUfu	3	BUfa	0	air,ground,friend,self,neutral
+A	AUim	3	BUim	1	ground,enemy,neutral,organic
+A	AUin	1	BNin	1	ground,structure,debris,enemy,neutral
+A	AUls	1		1	air,ground,enemy,structure,neutral
+A	AUsl	3	BUsl,BUsp,Bust	0	air,ground,enemy,organic,neutral
+A	AUts	3	BUts	0	
+A	Aabr	1	Babr	1	ground,air,organic,vuln,invu,friend,neutral
+A	Aabs	1		0	player,vuln,invu
+A	Aadm	1		0	air,ground,ward,invu,vuln,tree
+A	Aaha	1		0	
+A	Aakb	1	Bakb	1	air,ground,friend,self,vuln,invu
+A	Aall	1		0	
+A	Aalr	1		0	air,ground,enemy,vuln,invu
+A	Aam2	1	Bams,Bam2	0	air,ground,vuln,invu,friend,self
+A	Aamk	4		0	
+A	Aams	1	Bams,Bam2	0	air,ground,vuln,invu
+A	Aap1	1	Bapl	1	ground,enemy,organic,neutral
+A	Aap2	1	Bapl,Bplg	1	ground,enemy,organic,neutral
+A	Aap3	1	Bapl,Bplg	1	ground,enemy,organic,neutral
+A	Aap4	1	Bapl,Bplg	1	ground,enemy,organic,neutral
+A	Aasl	1	Basl	1	air,ground,enemy,vuln,invu
+A	Aast	1		0	ground,player,dead
+A	Aatk	0		0	
+A	Aatp	1		0	air
+A	Aave	1		0	
+A	Aawa	1		0	
+A	Abdl	1		1	
+A	Abds	1		1	
+A	Abdt	1		0	
+A	Abgl	1		1	
+A	Abgm	1		0	
+A	Abgs	1		1	
+A	Ablo	1	Bblo	0	air,ground,friend,organic,self,neutral
+A	Ablp	1		1	
+A	Abof	1	Bbof	1	ground,enemy,neutral,friend,structure,self
+A	Abrf	1		0	
+A	Absk	1	Bbsk	0	
+A	Abtl	1		1	ground,player,vuln,invu
+A	Abu2	1		0	
+A	Abu3	1		0	
+A	Abu5	1		0	
+A	Abun	1		1	ground,player,vuln,invu
+A	Abur	1		0	
+A	Acan	1		0	ground,dead,organic
+A	Acdb	4		0	
+A	Acdh	4	BNdh	1	air,ground,enemy,organic,neutral
+A	Acef	2	BNef	1	
+A	Achd	1		0	air,ground,ward,vuln,invu
+A	Ache	1		1	air,ground,friend,self,enemy,invu,vuln
+A	Achl	1		0	
+A	Acht	1	BNht	1	air,ground,enemy,neutral
+A	Aclf	1	Bclf	1	vuln,invu,structure
+A	Acmg	1	Bcmg	0	air,ground,enemy,neutral,ward,organic
+A	Acn2	1		0	ground,dead,organic
+A	Acny	1	Bcyc,Bcy2	0	ground,enemy,neutral,organic
+A	Aco2	1		1	vuln,invu
+A	Aco3	1		1	vuln,invu
+A	Acoa	1		0	
+A	Acoh	1		0	
+A	Acor	1		0	structure
+A	Acpf	1		0	
+A	Acri	1	Bcri	0	air,ground,enemy,organic,neutral
+A	Acrs	1	Bcrs	0	air,ground,enemy,organic,neutral
+A	Acyc	1	Bcyc,Bcy2	0	ground,enemy,neutral,organic
+A	Adch	1		1	air,ground,ward,invu,vuln,enemy
+A	Adcn	1		1	air,ground,ward,invu,vuln,tree
+A	Adda	1		0	ground,structure,debris,enemy,ward
+A	Adec	1		0	
+A	Adef	1		0	air,ground,structure,debris,neutral,enemy,ward,vuln,invu
+A	Adev	1	Bdig,Bdvv	0	ground,nonhero,enemy,organic,neutral
+A	Adis	1		1	air,ground,ward,invu,vuln,tree
+A	Adri	1		0	
+A	Adro	1		0	
+A	Adsm	1		1	air,ground,ward,invu,vuln,tree
+A	Adt1	1		0	vuln,invu
+A	Adtg	1		0	vuln,invu
+A	Adtn	1		1	air,ground,ward,invu,vuln,tree
+A	Adts	1		0	vuln,invu
+A	Advc	1		1	ground,enemy,neutral,vuln,invu
+A	Advm	1		1	air,ground,ward,invu,vuln,tree
+A	Aeat	1	Beat	0	tree
+A	Aegm	1		0	
+A	Aegr	1		0	vuln,invu
+A	Aeib	1		0	
+A	Aemk	1		0	
+A	Aenc	1		1	ground,player,invu,vuln
+A	Aenr	1	BEer	0	ground,enemy,neutral,nonhero,organic
+A	Aens	1	Bena,Beng	0	ground,air,enemy,neutral
+A	Aent	1		0	
+A	Aenw	1	BEer	0	ground,enemy,neutral,nonhero,organic
+A	Aesn	1		0	tree,vuln,invu
+A	Aesr	1		0	tree,vuln,invu
+A	Aetf	1		0	
+A	Aeth	1		0	
+A	Aetl	0		0	
+A	Aews	1		0	
+A	Aexh	1		0	
+A	Aeye	1	Beye	0	
+A	Afa2	1	Bfae	0	air,ground,enemy,neutral
+A	Afae	1	Bfae	0	air,ground,enemy,neutral
+A	Afak	1		1	air,ground,structure,enemy,neutral
+A	Afbb	1		0	air,ground,enemy,neutral
+A	Afbk	1		0	air,ground,enemy,neutral
+A	Afbt	1		0	air,ground,enemy,neutral
+A	Afih	0		0	
+A	Afin	0		0	
+A	Afio	0		0	
+A	Afir	0		0	
+A	Afiu	0		0	
+A	Afla	1		1	
+A	Aflk	1		1	air,enemy,neutral
+A	Afod	1		0	air,ground,nonhero,structure,ancient,nonancient
+A	Afr2	1	Bfro	0	air,ground
+A	Afra	1	Bfro	0	air,ground
+A	Afrb	1	Bfro	0	air,ground
+A	Afrc	1		0	air,ground
+A	Afrz	1	Bfrz	1	structure,enemy
+A	Afsh	1		1	ground,enemy,neutral
+A	Afzy	1	Bfzy	0	air,ground,self
+A	Agho	1		0	
+A	Agld	1		0	
+A	Agra	1	Bgra	0	tree
+A	Agyb	1		0	
+A	Agyd	1		0	
+A	Agyv	1		0	vuln,invu
+A	Ahan	1		0	
+A	Ahar	1		1	tree,alive,dead
+A	Ahea	1	Bhea	0	air,ground,friend,vuln,invu,self,organic,nonancient,neutral
+A	Ahid	1		0	
+A	Ahlh	2		0	
+A	Ahnl	1	Broa	1	notself
+A	Ahpe	1		0	
+A	Ahr2	1		1	tree,alive,dead
+A	Ahr3	1		1	tree,alive,dead
+A	Ahri	1		0	
+A	Ahrl	1		1	tree,alive,dead
+A	Ahrp	1		0	mechanical,friend,nonancient,ground,air,structure,bridge,alive,dead,invu,vuln
+A	Ahsb	1		0	ground,enemy,neutral
+A	Ahwd	1	Bhwd	0	
+A	Aien	1		0	
+A	Aihn	1		0	
+A	Aimp	1		0	
+A	Ainf	1	Binf	0	air,ground,friend,neutral,self
+A	Aion	1		0	
+A	Aiun	1		0	
+A	Aivs	1	Binv	0	air,ground,organic,friend,nonsapper,neutral
+A	Alam	1		0	structure,player
+A	Aliq	1	Bliq	0	structure,enemy,neutral
+A	Alit	1		0	air,ground,structure,ward,item,debris
+A	Aloa	1		0	ground,friend,invu,vuln
+A	Aloc	1		0	
+A	Alsh	1	Blsh,Blsa	1	ground,friend,enemy,neutral
+A	Amb2	1		1	air,ground,invu,vuln,friend
+A	Ambb	1		0	air,ground,enemy,neutral
+A	Ambd	1		0	air,ground,enemy,neutral
+A	Ambt	1		1	air,ground,invu,vuln,friend,organic
+A	Amdf	1		0	
+A	Amec	1	Bmec	1	
+A	Amed	1		0	
+A	Amel	1		1	ground,dead,nonhero
+A	Amfl	1	Bmfl,Bmfa	1	air,ground,enemy
+A	Amgl	1		0	
+A	Amgr	1		0	
+A	Amic	1		1	
+A	Amil	1		0	
+A	Amim	1		0	
+A	Amin	1		0	
+A	Amls	1	Bmlc,Bmlt	0	air,enemy,organic
+A	Amnb	1		0	air,ground,enemy,neutral
+A	Amnx	1		0	ground,structure,debris,enemy
+A	Amnz	1		0	ground,structure,debris,enemy
+A	Amov	0		0	
+A	Amrf	1		0	
+A	Andm	1		0	air,ground,ward,invu,vuln,tree
+A	Andt	1		1	
+A	Ane2	1		0	
+A	Aneu	1		0	
+A	Anh1	1	Bhea	0	air,ground,friend,vuln,invu,self,organic,nonancient,neutral
+A	Anh2	1	Bhea	0	air,ground,friend,vuln,invu,self,organic,nonancient,neutral
+A	Anhe	1	Bhea	0	air,ground,friend,vuln,invu,self,organic,nonancient,neutral
+A	Ansk	1		0	enemy,ally
+A	Ansp	1		0	
+A	Aoar	1	Boar	1	ground,air,organic,vuln,invu,friend,neutral
+A	Aobk	1		0	
+A	Aobs	1		0	
+A	Aorb	1		0	
+A	Aosp	2		0	
+A	Aoth	1		0	
+A	Aotr	1		0	
+A	Apak	1		0	
+A	Apg2	1	Bprg	0	air,ground,ward,vuln,invu,tree
+A	Aphx	1		0	
+A	Apig	1	Bpig	1	ground,enemy,neutral,organic
+A	Apit	0		0	
+A	Apiv	1		0	
+A	Aply	1	Bply	0	air,ground,nonhero,enemy,organic,neutral
+A	Apmf	1	BNpi	1	air,enemy,neutral,organic
+A	Apo2	1	BIpb,BIpd	0	ground,air,organic
+A	Apoi	1	Bpoi,Bpsd	0	air,ground,organic
+A	Apos	1		0	ground,nonhero,enemy,organic,neutral
+A	Aprg	1	Bprg	0	air,ground,ward,vuln,invu,tree
+A	Aps2	1	Bpos,Bpoc	0	ground,nonhero,enemy,organic,neutral
+A	Apsh	1	Bpsh	0	
+A	Apts	1		0	ground,enemy,structure,debris,tree,wall,organic,neutral
+A	Apxf	1		1	ground,air,enemy
+A	Ara2	1	Broa	1	air,ground,friend,self
+A	Arai	2	Brai	1	dead
+A	Arav	1		0	
+A	Arbr	1		0	
+A	Arej	1	Brej	0	air,ground,friend,vuln,invu,self,organic,neutral
+A	Arel	1		0	
+A	Aren	1		0	friend,ground,air,structure,bridge,alive,dead,invu,vuln
+A	Arep	1		0	mechanical,friend,nonancient,ground,air,structure,bridge,alive,dead,invu,vuln
+A	Aret	1		0	
+A	Arev	1		0	
+A	Argd	1		0	
+A	Argl	1		0	
+A	Arll	1		0	
+A	Arlm	1		0	
+A	Arng	1		0	
+A	Aro1	1		0	
+A	Aro2	1		0	
+A	Aroa	1	Broa	1	air,ground,friend,self
+A	Aroc	1		1	air,enemy
+A	Arpb	1	Brpb	1	ground,air,friend,self,organic,vuln,invu
+A	Arpl	1	Brpl	1	ground,air,friend,self,organic,vuln,invu
+A	Arpm	1	Brpm	1	ground,air,friend,self,organic,vuln,invu
+A	Arsg	4	BOsf	1	
+A	Arsk	1		0	
+A	Arsp	2	BNst	1	ground,structure,enemy,neutral
+A	Arsq	4	BNsq	1	
+A	Arst	1		0	mechanical,friend,nonancient,ground,air,structure,bridge,alive,dead,invu,vuln
+A	Arsw	4	BOwd	0	
+A	Asa2	1		0	structure,enemy,neutral
+A	Asac	1		0	ground,player,organic,nonhero
+A	Asal	1		0	structure,enemy,neutral
+A	Asb1	1		0	
+A	Asb2	1		0	
+A	Asb3	1		0	
+A	Asd2	1		0	ground,structure,debris,enemy,neutral
+A	Asd3	1		0	ground,structure,debris,enemy,neutral
+A	Asdg	1		0	ground,structure,debris,enemy,neutral
+A	Asds	1		0	ground,structure,debris,tree,ward
+A	Ashm	1		0	
+A	Ashs	1	Bshs	0	air,ground,enemy,neutral
+A	Asid	1		0	
+A	Asla	1		0	
+A	Aslo	1	Bslo	0	air,ground,enemy
+A	Aslp	1	BNwm	1	
+A	Asod	1		0	
+A	Asou	1	BIsv	0	
+A	Asp1	1		0	
+A	Asp2	1		0	
+A	Asp3	1		0	
+A	Asp4	1		0	
+A	Asp5	1		0	
+A	Asp6	1		0	
+A	Aspa	1		0	ground,ward,item,structure,debris,enemy
+A	Aspb	1		0	
+A	Aspd	1		0	
+A	Asph	1		0	
+A	Aspi	1		0	enemy
+A	Aspl	1	Bspl	1	air,ground,friend,self,organic
+A	Aspo	1	Bspo,Bssd	0	air,ground,organic
+A	Aspp	1	Bspl	1	air,ground,friend,self,organic
+A	Asps	1		1	air,ground,friend,enemy,neutral,self,vuln,invu
+A	Aspt	1		0	
+A	Aspy	1		0	
+A	Assk	1		0	enemy,ally
+A	Assp	1		0	
+A	Asta	1	Bsta	0	ground,neutral,enemy
+A	Astd	1		0	
+A	Aste	1		0	notself
+A	Asth	1		0	
+A	Astn	1		0	
+A	Asud	1		0	
+A	Atau	1		1	air,ground,enemy,vuln,invu
+A	Atdg	1	Btdg	1	structure,enemy
+A	Atdp	1		0	
+A	Atlp	1		0	ground,player,invu,vuln
+A	Atol	1		0	
+A	Atru	1		0	vuln,invu
+A	Atsp	1	Btsp,Btsa	1	ground,enemy
+A	Attu	1		0	
+A	Atwa	1		1	
+A	Auco	1		0	air,neutral,enemy
+A	Augf	1		0	
+A	Augh	1		0	
+A	Auhf	1	BUhf	0	air,ground,organic
+A	Ault	1		0	
+A	Auns	1		0	structure,player
+A	Ausm	1		0	
+A	Auuf	1		1	air,ground,player,nonhero,invu,vuln
+A	Aven	1	Bpoi,Bpsd	0	air,ground,organic
+A	Avng	1	Bvng	1	air,ground,dead
+A	Avul	1		0	
+A	Awan	1		0	
+A	Awar	1		0	ground,enemy,neutral
+A	Aweb	1	Bwea,Bweb	0	air,enemy,neutral
+A	Awfb	1		0	air,ground,organic,enemy,neutral
+A	Awh2	1		0	tree,vuln,invu,alive,dead
+A	Awha	1		0	tree,alive,dead
+A	Awrg	1	BPSE	1	ground
+A	Awrh	1	BPSE	1	ground
+A	Awrp	1		0	
+A	Awrs	1	BPSE	1	ground
+A	SCae	1	BOae	1	air,ground,friend,self
+A	SCc1	1	Bcyc,Bcy2	0	ground,enemy,neutral,organic
+A	SCva	1		0	air,ground,enemy
+A	SNdc	1	BNdc	0	air,ground,organic,nonhero
+A	SNdd	1	BUdd	1	air,ground,structure,ward
+A	SNeq	1	BOeq	1	ground,structure,debris,tree
+A	SNin	1	BNin	1	ground,structure,debris,enemy,neutral
+A	Sbsk	1		0	
+A	Sbtl	1		1	ground,player,vuln,invu
+A	Sca1	1		0	
+A	Sca2	1		0	
+A	Sca3	1		0	
+A	Sca4	1		0	
+A	Sca5	1		0	
+A	Sca6	1		0	
+A	Sch2	1		1	dead
+A	Sch3	1		1	ground,friend,vuln,invu,nonsapper
+A	Sch4	1		1	ground,friend,vuln,invu
+A	Sch5	1		1	ground,friend,vuln,invu,nonsapper
+A	Scri	1	Bcri	0	air,ground,enemy,organic,neutral
+A	Sdro	1		0	
+A	Slo2	1		0	ground,friend,invu,vuln
+A	Slo3	1		0	ground,friend,invu,vuln
+A	Sloa	1		0	ground,friend,invu,vuln
+A	Srtt	1		0	
+A	Sshm	1		0	
+A	Suhf	1	BUhf	0	air,ground,organic
+B	AEsd	
+B	AEtr	
+B	ANmd	
+B	BCbf	ReplaceableTextures\CommandButtons\BTNBreathOfFrost.blp
+B	BCtc	ReplaceableTextures\CommandButtons\BTNGolemThunderclap.blp
+B	BEah	ReplaceableTextures\CommandButtons\BTNThorns.blp
+B	BEar	ReplaceableTextures\CommandButtons\BTNTrueShot.blp
+B	BEer	ReplaceableTextures\CommandButtons\BTNEntanglingRoots.blp
+B	BEfn	ReplaceableTextures\CommandButtons\BTNEnt.blp
+B	BEia	
+B	BEim	ReplaceableTextures\CommandButtons\BTNImmolationOn.blp
+B	BEme	ReplaceableTextures\CommandButtons\BTNMetamorphosis.blp
+B	BEsh	ReplaceableTextures\CommandButtons\BTNShadowStrike.blp
+B	BEst	
+B	BEsv	ReplaceableTextures\CommandButtons\BTNSpiritOfVengeance.blp
+B	BFig	
+B	BHab	ReplaceableTextures\CommandButtons\BTNBrilliance.blp
+B	BHad	ReplaceableTextures\CommandButtons\BTNDevotion.blp
+B	BHav	ReplaceableTextures\CommandButtons\BTNAvatar.blp
+B	BHbd	ReplaceableTextures\CommandButtons\BTNBlizzard.blp
+B	BHbn	ReplaceableTextures\CommandButtons\BTNBanish.blp
+B	BHbz	
+B	BHca	ReplaceableTextures\CommandButtons\BTNColdArrows.blp
+B	BHds	ReplaceableTextures\CommandButtons\BTNDivineIntervention.blp
+B	BHfs	ReplaceableTextures\CommandButtons\BTNWallOfFire.blp
+B	BHtc	ReplaceableTextures\CommandButtons\BTNThunderclap.blp
+B	BHwe	ReplaceableTextures\CommandButtons\BTNSummonWaterElemental.blp
+B	BIcb	ReplaceableTextures\CommandButtons\BTNOrbOfCorruption.blp
+B	BIcf	ReplaceableTextures\CommandButtons\BTNCloakOfFlames.blp
+B	BIhm	ReplaceableTextures\CommandButtons\BTNOrbOfFire.blp
+B	BIil	ReplaceableTextures\CommandButtons\BTNWand.blp
+B	BImo	
+B	BIpv	ReplaceableTextures\CommandButtons\BTNPotionOfVampirism.blp
+B	BIrb	ReplaceableTextures\CommandButtons\BTNRune.blp
+B	BIrg	ReplaceableTextures\CommandButtons\BTNGreaterRejuvScroll.blp
+B	BIrl	ReplaceableTextures\CommandButtons\BTNHealingSalve.blp
+B	BIrm	ReplaceableTextures\CommandButtons\BTNPotionOfClarity.blp
+B	BIsh	
+B	BIsv	ReplaceableTextures\CommandButtons\BTNUsedSoulGem.blp
+B	BIwb	
+B	BNab	ReplaceableTextures\CommandButtons\BTNAcidBomb.blp
+B	BNba	ReplaceableTextures\CommandButtons\BTNTheBlackArrow.blp
+B	BNbf	ReplaceableTextures\CommandButtons\BTNBreathOfFire.blp
+B	BNbr	ReplaceableTextures\CommandButtons\BTNBattleRoar.blp
+B	BNcg	
+B	BNcr	ReplaceableTextures\CommandButtons\BTNChemicalRage.blp
+B	BNcs	ReplaceableTextures\CommandButtons\BTNClusterRockets.blp
+B	BNdc	ReplaceableTextures\CommandButtons\BTNSleep.blp
+B	BNdh	ReplaceableTextures\CommandButtons\BTNStrongDrink.blp
+B	BNdi	
+B	BNdm	ReplaceableTextures\CommandButtons\BTNTheBlackArrow.blp
+B	BNdo	ReplaceableTextures\CommandButtons\BTNDoom.blp
+B	BNef	ReplaceableTextures\CommandButtons\BTNStormEarth&Fire.blp
+B	BNeg	ReplaceableTextures\CommandButtons\BTNEngineeringUpgrade.blp
+B	BNfy	
+B	BNhs	ReplaceableTextures\CommandButtons\BTNHealingSpray.blp
+B	BNht	ReplaceableTextures\CommandButtons\BTNHowlOfTerror.blp
+B	BNic	ReplaceableTextures\CommandButtons\BTNIncinerate.blp
+B	BNin	
+B	BNlm	
+B	BNmr	ReplaceableTextures\CommandButtons\BTNTemp.blp
+B	BNms	ReplaceableTextures\CommandButtons\BTNNeutralManaShield.blp
+B	BNpa	ReplaceableTextures\CommandButtons\BTNParasite.blp
+B	BNpi	
+B	BNpm	ReplaceableTextures\CommandButtons\BTNParasite.blp
+B	BNrd	ReplaceableTextures\CommandButtons\BTNFire.blp
+B	BNrf	
+B	BNsa	ReplaceableTextures\CommandButtons\BTNStaffOfSanctuary.blp
+B	BNsg	ReplaceableTextures\CommandButtons\BTNGrizzlyBear.blp
+B	BNsi	ReplaceableTextures\CommandButtons\BTNSilence.blp
+B	BNsl	ReplaceableTextures\CommandButtons\BTNSleep.blp
+B	BNso	ReplaceableTextures\CommandButtons\BTNSoulBurn.blp
+B	BNsq	ReplaceableTextures\CommandButtons\BTNQuillBeast.blp
+B	BNss	
+B	BNst	
+B	BNsw	ReplaceableTextures\CommandButtons\BTNWarEagle.blp
+B	BNtm	ReplaceableTextures\CommandButtons\BTNTransmute.blp
+B	BNto	
+B	BNva	
+B	BNvc	ReplaceableTextures\CommandButtons\BTNVolcano.blp
+B	BNwm	ReplaceableTextures\CommandButtons\BTNMurgulTideWarrior.blp
+B	BOac	ReplaceableTextures\CommandButtons\BTNGnollCommandAura.blp
+B	BOae	ReplaceableTextures\CommandButtons\BTNCommand.blp
+B	BOea	
+B	BOeq	ReplaceableTextures\CommandButtons\BTNEarthquake.blp
+B	BOhx	ReplaceableTextures\CommandButtons\BTNHex.blp
+B	BOmi	ReplaceableTextures\CommandButtons\BTNMirrorImage.blp
+B	BOsf	ReplaceableTextures\CommandButtons\BTNSpiritWolf.blp
+B	BOsh	
+B	BOvc	
+B	BOvd	ReplaceableTextures\CommandButtons\BTNBigBadVoodooSpell.blp
+B	BOwd	
+B	BOwk	ReplaceableTextures\CommandButtons\BTNWindWalkOn.blp
+B	BOww	
+B	BPSE	ReplaceableTextures\CommandButtons\BTNStun.blp
+B	BSTN	ReplaceableTextures\CommandButtons\BTNStun.blp
+B	BUad	
+B	BUan	ReplaceableTextures\CommandButtons\BTNAnimateDead.blp
+B	BUau	ReplaceableTextures\CommandButtons\BTNUnholyAura.blp
+B	BUav	ReplaceableTextures\CommandButtons\BTNVampiricAura.blp
+B	BUcb	ReplaceableTextures\CommandButtons\BTNCarrionScarabs.blp
+B	BUcs	
+B	BUdd	ReplaceableTextures\CommandButtons\BTNDeathAndDecay.blp
+B	BUfa	ReplaceableTextures\CommandButtons\BTNFrostArmor.blp
+B	BUim	ReplaceableTextures\CommandButtons\BTNImpale.blp
+B	BUsl	ReplaceableTextures\CommandButtons\BTNSleep.blp
+B	BUsp	ReplaceableTextures\CommandButtons\BTNSleep.blp
+B	BUst	ReplaceableTextures\CommandButtons\BTNSleep.blp
+B	BUts	ReplaceableTextures\CommandButtons\BTNThornShield.blp
+B	BUtt	ReplaceableTextures\CommandButtons\BTNThornShield.blp
+B	Babr	ReplaceableTextures\CommandButtons\BTNRegenerationAura.blp
+B	Bakb	ReplaceableTextures\CommandButtons\BTNDrum.blp
+B	Bam2	ReplaceableTextures\CommandButtons\BTNAntiMagicShell.blp
+B	Bams	ReplaceableTextures\CommandButtons\BTNAntiMagicShell.blp
+B	Bapl	ReplaceableTextures\CommandButtons\BTNPlagueCloud.blp
+B	Barm	
+B	Basl	ReplaceableTextures\CommandButtons\BTNTornado.blp
+B	Bbar	ReplaceableTextures\CommandButtons\BTNBarkskin.blp
+B	Bblo	ReplaceableTextures\CommandButtons\BTNBloodLust.blp
+B	Bbof	ReplaceableTextures\CommandButtons\BTNWallOfFire.blp
+B	Bbsk	ReplaceableTextures\CommandButtons\BTNBerserkForTrolls.blp
+B	Bchd	ReplaceableTextures\CommandButtons\BTNDizzy.blp
+B	Bclf	ReplaceableTextures\CommandButtons\BTNCloudOfFog.blp
+B	Bcmg	ReplaceableTextures\CommandButtons\BTNControlMagic.blp
+B	Bcor	ReplaceableTextures\CommandButtons\BTNCorrosiveBreath.blp
+B	Bcri	ReplaceableTextures\CommandButtons\BTNCripple.blp
+B	Bcrs	ReplaceableTextures\CommandButtons\BTNCurse.blp
+B	Bcsd	ReplaceableTextures\CommandButtons\BTNColdArrows.blp
+B	Bcsi	
+B	Bcy2	ReplaceableTextures\CommandButtons\BTNCyclone.blp
+B	Bcyc	ReplaceableTextures\CommandButtons\BTNCyclone.blp
+B	Bdcb	
+B	Bdcl	
+B	Bdcm	
+B	Bdef	ReplaceableTextures\CommandButtons\BTNScroll.blp
+B	Bdet	ReplaceableTextures\CommandButtons\BTNDustOfAppearance.blp
+B	Bdig	
+B	Bdtb	
+B	Bdtl	
+B	Bdtm	
+B	Bdvv	ReplaceableTextures\CommandButtons\BTNDevour.blp
+B	Beat	
+B	Bena	ReplaceableTextures\CommandButtons\BTNEnsnare.blp
+B	Beng	ReplaceableTextures\CommandButtons\BTNEnsnare.blp
+B	Bens	ReplaceableTextures\CommandButtons\BTNEnsnare.blp
+B	Beye	ReplaceableTextures\CommandButtons\BTNSentryWard.blp
+B	Bfae	ReplaceableTextures\CommandButtons\BTNFaerieFire.blp
+B	Bfre	
+B	Bfro	ReplaceableTextures\CommandButtons\BTNFrost.blp
+B	Bfrz	ReplaceableTextures\CommandButtons\BTNFreezingBreath.blp
+B	Bfzy	ReplaceableTextures\CommandButtons\BTNBloodLust.blp
+B	Bgra	
+B	Bhea	ReplaceableTextures\CommandButtons\BTNHeal.blp
+B	Bhwd	ReplaceableTextures\CommandButtons\BTNHealingWard.blp
+B	Binf	ReplaceableTextures\CommandButtons\BTNInnerFire.blp
+B	Binv	ReplaceableTextures\CommandButtons\BTNInvisibility.blp
+B	Bivs	
+B	Bliq	ReplaceableTextures\PassiveButtons\PASBTNLiquidFire.blp
+B	Blsa	
+B	Blsh	ReplaceableTextures\CommandButtons\BTNLightningShield.blp
+B	Bmec	
+B	Bmfa	ReplaceableTextures\CommandButtons\BTNManaFlare.blp
+B	Bmfl	ReplaceableTextures\CommandButtons\BTNManaFlare.blp
+B	Bmil	ReplaceableTextures\CommandButtons\BTNCallToArms.blp
+B	Bmlc	
+B	Bmlt	ReplaceableTextures\CommandButtons\BTNMagicLariet.blp
+B	Boar	ReplaceableTextures\CommandButtons\BTNHealingWard.blp
+B	Bphx	
+B	Bpig	
+B	Bplg	
+B	Bply	ReplaceableTextures\CommandButtons\BTNPolymorph.blp
+B	Bpoc	
+B	Bpoi	ReplaceableTextures\CommandButtons\BTNEnvenomedSpear.blp
+B	Bpos	ReplaceableTextures\CommandButtons\BTNPossession.blp
+B	Bprg	ReplaceableTextures\CommandButtons\BTNPurge.blp
+B	Bps1	
+B	Bpsd	ReplaceableTextures\CommandButtons\BTNEnvenomedSpear.blp
+B	Bpsh	ReplaceableTextures\CommandButtons\BTNPhaseShift.blp
+B	Bpsi	
+B	Bpxf	ReplaceableTextures\CommandButtons\BTNMarkOfFire.blp
+B	Brai	ReplaceableTextures\CommandButtons\BTNSkeletonWarrior.blp
+B	Brej	ReplaceableTextures\CommandButtons\BTNRejuvenation.blp
+B	Broa	ReplaceableTextures\CommandButtons\BTNBattleRoar.blp
+B	Brpb	ReplaceableTextures\CommandButtons\BTNReplenishMana.blp
+B	Brpl	ReplaceableTextures\CommandButtons\BTNReplenishHealth.blp
+B	Brpm	ReplaceableTextures\CommandButtons\BTNReplenishMana.blp
+B	Bsha	
+B	Bshs	ReplaceableTextures\CommandButtons\BTNWandOfShadowSight.blp
+B	Bslo	ReplaceableTextures\CommandButtons\BTNSlow.blp
+B	Bspa	ReplaceableTextures\CommandButtons\BTNSpider.blp
+B	Bspe	ReplaceableTextures\CommandButtons\BTNBoots.blp
+B	Bspl	ReplaceableTextures\CommandButtons\BTNSpiritLink.blp
+B	Bspo	ReplaceableTextures\CommandButtons\BTNSlowPoison.blp
+B	Bssd	ReplaceableTextures\PassiveButtons\PASBTNSlowPoison.blp
+B	Bssi	
+B	Bstt	ReplaceableTextures\CommandButtons\BTNStasisTrap.blp
+B	Btdg	
+B	Btrv	
+B	Btsa	
+B	Btsp	ReplaceableTextures\CommandButtons\BTNTornado.blp
+B	Buhf	ReplaceableTextures\CommandButtons\BTNUnholyFrenzy.blp
+B	Bult	
+B	Buns	ReplaceableTextures\CommandButtons\BTNUnsummonBuilding.blp
+B	Bvng	ReplaceableTextures\CommandButtons\BTNAvengingWatcher.blp
+B	Bvul	ReplaceableTextures\CommandButtons\BTNInvulnerable.blp
+B	Bwea	ReplaceableTextures\CommandButtons\BTNWeb.blp
+B	Bweb	ReplaceableTextures\CommandButtons\BTNWeb.blp
+E	XErc
+E	XErf
+E	XEsf
+E	XEtq
+E	XHbz
+E	XHfs
+E	XIct
+E	XNcs
+E	XNhs
+E	XNmo
+E	XNvc
+E	XOeq
+E	XOre
+E	XUdd
+E	Xbdt
+E	Xbli
+E	Xbof
+E	Xclf
+E	Xdis
+E	Xesn
+E	Xfhl
+E	Xfhm
+E	Xfhs
+E	Xfla
+E	Xfnl
+E	Xfnm
+E	Xfns
+E	Xfol
+E	Xfom
+E	Xfos
+E	Xful
+E	Xfum
+E	Xfus
+U	Ecen	AInv,SCc1,AEer,AEfn,AEah,AEtq
+U	Edem	AInv,Ault,AEmb,AEim,AEev,AEme
+U	Edmm	AInv,Ault,AEmb,AEim,AEev,AEme
+U	Eevi	AInv,Ault,ANcl,AEmb,AEim,AEev,AEvi
+U	Eevm	AInv,Ault,ANcl,AEmb,AEim,AEev,AEvi
+U	Efur	AInv,Ault,AEer,AEfn,AEah,AEtq
+U	Eidm	AInv,Ault,AEmb,AEim,AEev
+U	Eill	AInv,Ault,AEmb,AEim,AEev,AEIl
+U	Eilm	AInv,Ault,AEmb,AEim,AEev,AEIl
+U	Ekee	AInv,Ault,AEer,AEfn,AEah,AEtq
+U	Ekgg	AInv,Ault,AEer,AEfn,AEah,AEtq
+U	Emfr	AInv,Ault,AEer,AEfn,AEah,AEtq
+U	Emns	AInv,Ault,AEer,AEfn,AEah,AEtq
+U	Emoo	Ashm,AInv,Ault,AHfa,AEst,AEar,AEsf
+U	Etyr	AInv,Ashm,Ault,AHfa,AEst,AEar,AEsf
+U	Ewar	Ashm,AInv,Ault,AEbl,AEfk,AEsh,AEsv
+U	Ewrd	Ashm,AInv,Ault,AEbl,AEfk,AEsh,AEsv
+U	Haah	AInv,AHbz,AHab,AHwe,AHmt
+U	Hamg	AInv,AHbz,AHab,AHwe,AHmt
+U	Hant	AInv,AHbz,AHab,AHwe,AHmt
+U	Hapm	AInv
+U	Harf	AInv,AHhb,AHds,AHre,AHad
+U	Hart	AInv,AHhb,AHds,AHre,AHad
+U	Hblm	AInv,Asph,AHfs,AHbn,AHdr,AHpx
+U	Hddt	AInv,AOcr,ANsb
+U	Hdgo	AInv,AHhb,AHds,AHre,AHad
+U	Hgam	AInv,AHbz,AHab,AHwe,AHmt
+U	Hhkl	AInv,AHhb,AHds,AHre,AHad
+U	Hjai	AInv,AHbz,AHab,AHwe,AHmt
+U	Hjnd	AInv,Ault,AHca,AEst,AEar,AEsf
+U	Hkal	AInv,Asph,AHfs,AHbn,AHdr,AHpx
+U	Hlgr	AInv,ANsh,AHhb,AHad,ANav
+U	Hmbr	AInv,AHtc,AHtb,AHbh,AHav
+U	Hmgd	AInv,AHhb,AHds,AHre,AHad
+U	Hmkg	AInv,AHtc,AHtb,AHbh,AHav
+U	Hpal	AInv,AHhb,AHds,AHre,AHad
+U	Hpb1	AInv,AHhb,AHds,AHre,AHad
+U	Hpb2	AInv,AHhb,AHds,AHre,AHad
+U	Hssa	AInv,AHab,ANbf,ANrf
+U	Huth	AInv,AHhb,AHds,AHre,AHad
+U	Hvsh	AInv,ANfl,ANfa,ANms,ANto
+U	Hvwd	AInv,Ault,AHca,AEst,AEar,AEsf
+U	Naka	AInv,Apiv,Ahid,ACs7,AOcl,AEsh,ANr2
+U	Nal2	AInv,ANhs,ANab,ANcr,ANtm
+U	Nal3	AInv,ANhs,ANab,ANcr,ANtm
+U	Nalc	AInv,ANhs,ANab,ANcr,ANtm
+U	Nalm	AInv,ANhs,ANab,ANcr,ANtm
+U	Nbbc	AInv,AOwk,AOcr,AOmi,AOww
+U	Nbrn	AInv,ANsi,ANba,ANdr,ANch
+U	Nbst	AInv,ANsg,ANsq,ANsw,ANst
+U	Nfir	AInv,ANic,ANso,ANlm,ANvc
+U	Nkjx	
+U	Nklj	
+U	Nmag	AInv,ANrf,ANht,ANca,ANdo
+U	Nman	AInv,AOsh,AHtc,AOeq,ANrn
+U	Nmsr	AInv,ANrf
+U	Nngs	AInv,ANfl,ANfa,ANms,ANto
+U	Npbm	AInv,ANbf,ANdh,ANdb,ANef
+U	Npld	AInv,AOsh,AHtc,AOeq,ANrn
+U	Nplh	AInv,ANrf,ANht,ANca,ANdo
+U	Nrob	AInv,ANde,ANsy,ANcs,ANeg,ANrg
+U	Nsjs	AInv,ANcf,Acdh,Acdb,Acef,Aamk
+U	Nswt	AInv,ANfl,ANfa,ANms,ANto
+U	Ntin	AInv,ANsy,ANcs,ANeg,ANrg
+U	Obla	AInv,AOwk,AOcr,AOmi,AOww
+U	Ocb2	AInv,AOs2,AOr2,AOr3,AOw2,Aamk
+U	Ocbh	AInv,Asa2,AOsh,AOae,AOre,AOws
+U	Odrt	AInv,AOfs,AOsf,AOcl,AOeq
+U	Ofar	AInv,AOfs,AOsf,AOcl,AOeq
+U	Ogld	AInv
+U	Ogrh	AInv,Asa2,AOwk,AOcr,AOmi,AOww
+U	Opgh	AInv,Asa2,AOwk,AOcr,AOmi,AOww
+U	Orex	AInv,Arsg,Arsq,ANsb,Arsp,Aamk
+U	Orkn	AInv,ANhw,ANhx,Arsw,AOls,Aamk
+U	Osam	AInv,AOwk,AOcr,AOmi,AOww
+U	Oshd	AInv,AOhw,AOhx,AOsw,AOvd
+U	Otcc	AInv,AOsh,AOae,AOre,AOws
+U	Otch	AInv,AOsh,AOae,AOre,AOws
+U	Othr	AInv,AOfs,AOsf,AOcl,AOeq
+U	Oths	AInv,AOfs,AOsf,AOcl,AOeq
+U	Uanb	AInv,AUim,AUts,AUcb,AUls
+U	Ubal	AInv,AUsl,AUav,ANr3,AOeq,ACf3
+U	Uclc	AInv,AUfn,AUfu,AUdr,AUdd
+U	Ucrl	AInv,AUim,AUts,AUcb,AUls
+U	Udea	AInv,AUdc,AUdp,AUau,AUan
+U	Udre	AInv,AUav,AUsl,AUcs,AUin
+U	Udth	AInv,AUsl,AEsh,AUcs,AUdd
+U	Uear	AInv,AUdc,AUdp,AUau,AUan
+U	Uktl	AInv,AUfn,AUfu,AUdr,AUdd
+U	Ulic	AInv,AUfn,AUfu,AUdr,AUdd
+U	Umal	AInv,AUsl,AUcs,ANsl,ANdc
+U	Usyl	AInv,ANsi,ANba,ANdr,ANch
+U	Utic	AInv,AUsl,AUcs,ANrc,ANfd
+U	Uvar	AInv,AUsl,AUav,ANrf,ANdo
+U	Uvng	AInv,AUav,AUsl,AUcs,AUin
+U	Uwar	AInv,ACm2,ANrc,ANdp,ANfd,AHbh
+U	eaoe	Abds,Aeat,Aro1
+U	eaom	Abds,Aeat,Aro1
+U	eaow	Abds,Aeat,Aro1
+U	earc	Aco2,Ashm,Aien,Ault
+U	eate	Abds
+U	ebal	Aimp,Ault
+U	ebsh	Ault
+U	echm	Acor,Alit,Ault
+U	edcm	Abrf,Ara2,Aien,Ault
+U	eden	Abds,Aall,Aeat,Aro1,Apit
+U	edes	Ault
+U	edob	Abds
+U	edoc	Abrf,Arej,Aroa,Aien,Ault
+U	edos	Abds
+U	edot	Acyc,Arav,Afae,Aien,Ault
+U	edry	Aadm,Amim,Aspo,Aien,Ault
+U	edtm	Arav,Afa2,Ault
+U	efdr	Amim,Amfl,Apsh,Ault
+U	efon	Ault
+U	egol	Abds,Aenc,Slo2,Adri,Aegm
+U	ehip	Aco3,Ault
+U	ehpr	Adec,Ault
+U	eilw	
+U	emow	Abds,Ambt
+U	emtg	Atau,Agra,Arsk,Assk,Aien
+U	enec	
+U	ensh	Aesr,Ashm,Amgr
+U	esen	Aesn,Ashm,Amgl,Aien,Ault
+U	eshd	Ashm
+U	eshy	Abds,Ane2
+U	espv	ACmi,Asp1,ACrk,Avng
+U	etoa	Aent,Aeat,Aro1,Abdl,Atol,Arlm
+U	etoe	Aent,Aeat,Aro1,Abdl,Atol,Arlm
+U	etol	Aent,Aeat,Aro1,Abdl,Atol,Arlm
+U	etrp	Abds,Aeat,Aro2
+U	etrs	Sch5,Slo3,Sdro
+U	even	Avul
+U	ewsp	Adtn,Aren,Awha,Ault
+U	halt	Abds
+U	harm	Abds
+U	haro	Abds
+U	hars	Abds
+U	hatw	Abds,Afbt,AHta,Adts
+U	hbar	Abds
+U	hbew	
+U	hbla	Abds
+U	hbot	Sch5,Slo3,Sdro
+U	hbsh	
+U	hcas	Abdl,Amic,Argl
+U	hcth	Adef
+U	hctw	Abds,Adts
+U	hdes	
+U	hdhw	Aclf,Amls
+U	hfoo	Adef,Aihn
+U	hgra	Abds
+U	hgry	Asth
+U	hgtw	Abds,Adts
+U	hgyr	Agyb,Agyv,Aflk
+U	hhdl	
+U	hhes	Adef
+U	hhou	Abds
+U	hkee	Abdl,Amic,Argl
+U	hkni	Aihn
+U	hlum	Abds,Arlm
+U	hmil	Ahar,Amil,Ahrp
+U	hmpr	Ahea,Ainf,Adis,Aihn
+U	hmtm	Afla,Afsh
+U	hmtt	Srtt,Aroc
+U	hpea	Ahar,Amil,Ahrp
+U	hphx	Aphx,ACmi,ACrk,Apxf
+U	hprt	
+U	hpxe	Aphx,ACrk,ACmi
+U	hrdh	
+U	hrif	Aihn
+U	hrrh	Ahar,Amil,Ahrp,Ahlh
+U	hrtt	Aroc
+U	hshy	Ane2,Abds
+U	hsor	Aivs,Aply,Aslo,Aihn
+U	hspt	Asps,Acmg,Amim,Afbk,Aihn
+U	htow	Abdl,Amic,Argl
+U	hvlt	Abds,Aall,Apit
+U	hwat	
+U	hwt2	
+U	hwt3	
+U	hwtw	Abds,Adts
+U	nadk	Afrb
+U	nadr	Advc,ACdv,Afrb,ACmi
+U	nadw	Afrb
+U	nahy	Aspo,Awrh,ACdv,Advc,Aspy
+U	nalb	Awan
+U	nanb	
+U	nanc	
+U	nane	ACvs,ACss
+U	nanm	Abu5
+U	nano	ACac
+U	nanw	
+U	narg	ACmi
+U	nass	Ashm,ACvs
+U	nba2	ACcr,Adsm,Awrs,ACrf,ACsk
+U	nbal	ACcr,Adsm,Awrs,ACrf,ACsk
+U	nban	Ashm
+U	nbda	ACrj,ACev
+U	nbdk	
+U	nbdm	ACev
+U	nbdo	ACev,ACav,ACbf
+U	nbdr	
+U	nbds	ACfn,ACev
+U	nbdw	ACev
+U	nbee	Ahar,Ahrp
+U	nbel	Asps,Amim,Aiun
+U	nbfl	Avul
+U	nbld	Ashm,ACav,ACds
+U	nbnb	Abu5
+U	nbot	Sch5,Slo3,Sdro
+U	nbrg	Ashm
+U	nbse	Avul
+U	nbsm	
+U	nbsp	
+U	nbsw	Avul
+U	nbt1	
+U	nbt2	
+U	nbwd	
+U	nbwm	Advc,ACdv,ACmi
+U	nbzd	Advc,ACdv,Alit,ACmi
+U	nbzk	Alit
+U	nbzw	Alit
+U	ncap	Aeat,Aro2
+U	ncat	Abof
+U	ncaw	Aeat,Aro1
+U	ncb0	
+U	ncb1	
+U	ncb2	
+U	ncb3	
+U	ncb4	
+U	ncb5	
+U	ncb6	
+U	ncb7	
+U	ncb8	
+U	ncb9	
+U	ncba	
+U	ncbb	
+U	ncbc	
+U	ncbd	
+U	ncbe	
+U	ncbf	
+U	nccd	A01X,A01V
+U	ncco	A01X,A01V
+U	nccr	A01X,A01V
+U	nccu	A01X,A01V
+U	ncea	
+U	ncen	
+U	ncer	
+U	ncfs	
+U	ncg1	Asd2
+U	ncg2	Asd3
+U	ncg3	Asd3
+U	ncgb	Asdg
+U	nchg	Asal
+U	nchp	Anh2,ACif,Adsm
+U	nchr	Aens,Asal
+U	nchw	Awfb,Suhf,Scri
+U	ncim	ACsa
+U	nckb	Aakb,Advc,Adev
+U	ncks	ACbl,ACdm
+U	ncmw	Ambt
+U	ncnk	SCae,ACrn,Awrs
+U	ncnt	
+U	ncop	Avul
+U	ncp2	Avul
+U	ncp3	Avul
+U	ncpn	Ahar,Arep,Asal
+U	ncrb	Awan
+U	nct1	
+U	nct2	
+U	ncta	Aent,Aeat,Aro1,Atol
+U	ncte	Aent,Aeat,Aro1,Atol
+U	nctl	Aent,Aeat,Aro1,Atol
+U	ndch	
+U	nder	Awan
+U	ndfl	Avul
+U	ndgt	
+U	ndh0	Abds
+U	ndh1	Abds
+U	ndh2	Abdl,Argl
+U	ndh3	
+U	ndh4	
+U	ndke	
+U	ndkw	
+U	ndmg	
+U	ndmu	
+U	ndog	Awan
+U	ndqn	
+U	ndqp	ACdr,ACss
+U	ndqs	ACdc,ACua,ACch
+U	ndqt	
+U	ndqv	ACsi
+U	ndr1	
+U	ndr2	
+U	ndr3	
+U	ndrb	
+U	ndrd	ACim
+U	ndrf	
+U	ndrg	Ane2,Avul
+U	ndrh	Ache,ACbb
+U	ndrj	
+U	ndrk	Ane2,Avul
+U	ndrl	Ahar,Arep
+U	ndrm	Anh1
+U	ndrn	
+U	ndro	Ane2,Avul
+U	ndrp	ACen
+U	ndrr	Ane2,Avul
+U	ndrs	Aslo,ACba,AChv
+U	ndrt	Apiv,ACev,ACen
+U	ndru	Ane2,Avul
+U	ndrv	ACwe
+U	ndrw	
+U	ndrz	Ane2,Avul
+U	ndsa	Alit
+U	ndt1	
+U	ndt2	
+U	ndtb	
+U	ndth	Anh2,ACsl
+U	ndtp	Anh1
+U	ndtr	
+U	ndtt	ACen
+U	ndtw	ACat
+U	ndwm	Awan
+U	nech	Awan
+U	necr	Awan
+U	nef0	
+U	nef1	
+U	nef2	
+U	nef3	
+U	nef4	
+U	nef5	
+U	nef6	
+U	nef7	
+U	nefm	
+U	negf	
+U	negm	
+U	negt	
+U	negz	Asds
+U	nehy	ACff
+U	nelb	ACmi,ACfn
+U	nele	ACmi
+U	nemi	Ahea,Ainf,Adis
+U	nenc	
+U	nenf	Ashm,ACev
+U	nenp	Aenr,ACvs
+U	nepl	Aenr,Aap3
+U	nerd	ACpa,ANfb
+U	ners	ACdm,ACsl
+U	nerw	ACbh,ACfd,ACmf
+U	net1	
+U	net2	
+U	nfa1	ARal
+U	nfa2	ARal
+U	nfac	ARal
+U	nfbr	Awan
+U	nfel	Ambb
+U	nfgb	ACce
+U	nfgl	ACsh,ACcr
+U	nfgo	ACfb,ACch,ACtn
+U	nfgt	
+U	nfgu	
+U	nfh0	
+U	nfh1	
+U	nfnp	ACnr,ANre,Avul
+U	nfod	ACad,ACsi
+U	nfoh	Avul,ACnr
+U	nfor	ACcs,ACpu
+U	nfot	ACsl,ACmf
+U	nfov	Acht,ACce,ACvp
+U	nfpc	
+U	nfpe	AChv,ACfn
+U	nfpl	
+U	nfps	ACf2,ACdm
+U	nfpt	ACsw
+U	nfpu	Awrs,ACac
+U	nfr1	
+U	nfr2	
+U	nfra	Awrs,ACac
+U	nfrb	ACff
+U	nfre	ACr2,ACls
+U	nfrg	
+U	nfrl	
+U	nfrm	Avul
+U	nfro	Awan
+U	nfrp	
+U	nfrs	ACr2
+U	nfrt	
+U	nfsh	Anh2,ACif,ACd2
+U	nfsp	Anh1,ACdm
+U	nft1	
+U	nft2	
+U	nftb	
+U	nftk	ACat
+U	nftr	
+U	nftt	ACen
+U	nfv0	
+U	nfv1	
+U	nfv2	
+U	nfv3	
+U	nfv4	
+U	ngad	Ane2,Andt,Avul
+U	ngbl	
+U	ngdk	
+U	nggd	ACmi,ACtb
+U	nggg	ACmi,ACtb,ACtc
+U	nggm	ACmi,ACtb,ACtc
+U	nggr	ACmi,ACtb,ACtc
+U	ngh1	ACps
+U	ngh2	ACps,ACcs
+U	ngir	Ahr3
+U	nglm	Amnx,Amin
+U	ngme	Aneu,Avul,Apit
+U	ngna	
+U	ngnb	
+U	ngnh	
+U	ngni	
+U	ngno	
+U	ngns	ACvs
+U	ngnv	ACac
+U	ngnw	ACpu
+U	ngob	
+U	ngog	Awan
+U	ngol	Agld,Avul
+U	ngos	ACbl,Ansk,Awrs,ACac
+U	ngow	ANbh,ACbl,ACro
+U	ngrd	Advc,ACdv,ACmi
+U	ngrk	ACmi,ACsw
+U	ngrw	
+U	ngsp	Asds
+U	ngst	ACmi,ACtb
+U	ngt2	
+U	ngwr	
+U	ngz1	
+U	ngz2	ANbh
+U	ngz3	ANbh,ANbl
+U	ngz4	ANb2,ACrk
+U	ngza	ANb2,ACrk
+U	ngzc	ACrk
+U	ngzd	ANbh,ACrk
+U	nhar	
+U	nhcn	Avul
+U	nhdc	ACcs
+U	nhea	
+U	nheb	
+U	nhef	
+U	nhem	
+U	nhew	Ahar,Ahrp
+U	nhfp	
+U	nhhr	ACrd,ACca
+U	nhmc	Awan
+U	nhn2	
+U	nhns	
+U	nhrh	ACcs,ACsl
+U	nhrq	ACr2,ACcy
+U	nhrr	
+U	nhrw	ACff
+U	nhyc	Advc,ACdv,ANth,Ansk
+U	nhyd	Aspo,Aspt
+U	nhyh	Aspo
+U	nhym	ACsw,ACpy,ACc3
+U	nico	
+U	nina	ANin
+U	ninc	
+U	ninf	ACmi,ANpi,ACrk
+U	ninm	ACbc
+U	nitb	
+U	nith	Anh2,ACf2,ACd2
+U	nitp	Anh1
+U	nitr	
+U	nits	
+U	nitt	ACen
+U	nitw	ACat
+U	njg1	
+U	njga	
+U	njgb	ACtc
+U	njks	
+U	nkob	
+U	nkog	ACsw,ACdm
+U	nkol	ACac,ACbh
+U	nkot	ACbh
+U	nlds	Aenw,Aslp
+U	nlkl	ACce,ACav
+U	nlpd	
+U	nlpr	
+U	nlps	
+U	nlrv	ACcv,ACf2
+U	nlsn	
+U	nltc	Anh1,ACf2
+U	nltl	Alit,ACpu
+U	nlur	
+U	nlv1	
+U	nlv2	
+U	nlv3	
+U	nmam	
+U	nmbg	Anh1
+U	nmcf	
+U	nmdm	Amrf
+U	nmdr	
+U	nmed	Amrf
+U	nmer	Ane2,Avul
+U	nmfs	ACcn
+U	nmg0	
+U	nmg1	
+U	nmg2	
+U	nmgd	ACmi,ACcb,ACtc
+U	nmgr	ACmi,ACcb
+U	nmgv	
+U	nmgw	ACmi
+U	nmh0	
+U	nmh1	
+U	nmit	
+U	nmmu	ACcr
+U	nmoo	Avul,ANre
+U	nmpe	ANha,Arep
+U	nmpg	Aap3
+U	nmr0	Ane2,Avul
+U	nmr2	Ane2,Avul
+U	nmr3	Ane2,Avul
+U	nmr4	Ane2,Avul
+U	nmr5	Ane2,Avul
+U	nmr6	Ane2,Avul
+U	nmr7	Ane2,Avul
+U	nmr8	Ane2,Avul
+U	nmr9	Ane2,Avul
+U	nmra	Ane2,Avul
+U	nmrb	Ane2,Avul
+U	nmrc	Ane2,Avul
+U	nmrd	Ane2,Avul
+U	nmre	Ane2,Avul
+U	nmrf	Ane2,Avul
+U	nmrk	Aneu,Asid,Avul,Asud,Apit
+U	nmrl	
+U	nmrm	ACvs,Ashm
+U	nmrr	ACen
+U	nmrv	ACac
+U	nmsc	AChx,ACcs
+U	nmsh	
+U	nmsn	ACsw,ACdm
+U	nmtw	
+U	nmyr	ANen,Asb1
+U	nmys	Asb1
+U	nnad	Abds
+U	nndk	
+U	nndr	ACmi,ACcr
+U	nnfm	Abds
+U	nnht	
+U	nnmg	
+U	nnrg	Asb2,ACcv,ACcb,ACwe,ACsk
+U	nnrs	Asb2
+U	nnsa	Abds
+U	nnsg	Abds
+U	nnsu	Acny,ACfu,ANpa,Ahnl
+U	nnsw	Acny,ACfu,ANpa
+U	nntg	Abds
+U	nntt	Argl,Abds
+U	nnwa	Assp
+U	nnwl	ACwb,ACrd,Aspa
+U	nnwq	ACua,ACca,ACrd,Aspa
+U	nnwr	ACrd,ACdm,Aspa
+U	nnws	Assp
+U	nnzg	
+U	noga	SCae,ANta,ACbh
+U	nogl	ACav,ACsh
+U	nogm	
+U	nogn	ACro
+U	nogo	ACen
+U	nogr	
+U	nomg	ACbb
+U	now2	Avul,ACmi,Adtg
+U	now3	Avul,ACmi,Adtg
+U	nowb	
+U	nowe	
+U	nowk	ACbh,Awrs
+U	nowl	Avul,ACmi,Adtg
+U	npfl	
+U	npfm	ACbk,ACde
+U	npgf	Aspi
+U	npgr	
+U	npig	Awan
+U	nplb	
+U	nplg	
+U	npn1	Apig,ACrk
+U	npn2	Adsm,ACcy,ACrk,ANwk
+U	npn3	ACmi,ACpv,ANta,ACrk
+U	npn4	Apig,ACrk
+U	npn5	Adsm,ACcy,ACrk,ANwk
+U	npn6	ACmi,ACpv,ANta,ACrk
+U	npng	Awan
+U	npnw	Awan
+U	nqb1	
+U	nqb2	Afzy
+U	nqb3	Afzy
+U	nqb4	Afzy
+U	nqbh	ACev
+U	nrac	Awan
+U	nrat	Awan
+U	nrdk	
+U	nrdr	
+U	nrel	
+U	nrog	Ashm
+U	nrvd	ACrd,ACdc,ACad
+U	nrvf	ACim
+U	nrvi	ACvp,ACfn
+U	nrvl	ACpu,ACcl
+U	nrvs	ACbz
+U	nrwm	Advc,ACdv,ACmi
+U	nrzb	
+U	nrzg	ACah,ACtb
+U	nrzm	AChw,ACs9
+U	nrzs	
+U	nrzt	
+U	nsat	ACpu
+U	nsbm	ACvs,ACen,Aspd
+U	nsbs	Asb3
+U	nsc2	
+U	nsc3	
+U	nsca	
+U	nscb	
+U	nsce	
+U	nsea	Awan
+U	nsel	ACbh
+U	nser	
+U	nsgb	ACpv,Awrs,ACtb
+U	nsgg	ACmi
+U	nsgh	ACpv,ACen
+U	nsgn	ACpv
+U	nsgt	ACvs,ACen
+U	nsha	Awan
+U	nshe	Awan
+U	nshf	Awan
+U	nshp	Ane2,Avul
+U	nshr	
+U	nshw	Awan
+U	nska	
+U	nske	
+U	nskf	ACsa
+U	nskg	
+U	nskk	Awan
+U	nskm	ACcw
+U	nsko	
+U	nslf	ACsw
+U	nslh	
+U	nsll	ACim,ACrf,Advc,ACdv
+U	nslm	ACsw
+U	nsln	ACsw
+U	nslr	ACim,ACfb
+U	nslv	ACbl,Ambd,ACdm
+U	nsno	Awan
+U	nsnp	Aspo,Asb3
+U	nsns	ACsw,ACdm
+U	nsoc	ACdc
+U	nsog	
+U	nspb	
+U	nspc	
+U	nspd	
+U	nspg	
+U	nspp	
+U	nspr	
+U	nsqa	ACtc,ACfr,ACrn
+U	nsqe	ACbh,ACfr
+U	nsqo	ACrj,ACro
+U	nsqt	
+U	nsra	
+U	nsrh	ACpu
+U	nsrn	ACbl,ACcl
+U	nsrv	
+U	nsrw	ACmo,ACad
+U	nssn	
+U	nssp	ACvs
+U	nsth	ACbl,ACua,ACad
+U	nstl	Ambd,ACrd
+U	nsts	ACcs,Ashm
+U	nstw	Alit,ACls,ACcl,Advc,ACdv
+U	nsty	
+U	nsw1	
+U	nsw2	Afbb
+U	nsw3	Afbb,Ambb
+U	ntav	Ane2,Avul,Aawa
+U	nten	
+U	nth0	
+U	nth1	
+U	nthl	Alit,ACt2
+U	nthr	
+U	ntka	
+U	ntkc	ACac
+U	ntkf	
+U	ntkh	ACdm,Anh1
+U	ntks	ACif
+U	ntkt	ACen
+U	ntkw	
+U	ntn2	
+U	ntn3	
+U	ntnt	
+U	ntor	Atdg,Atsp,Atwa,Aasl
+U	ntrd	ACc2,ACdv,Advc,ANt2
+U	ntrg	ANth
+U	ntrh	ANth
+U	ntrs	ANth
+U	ntrt	ANth
+U	ntrv	
+U	ntt1	
+U	ntt2	
+U	ntws	
+U	ntx2	
+U	nubk	
+U	nubr	ACen
+U	nubw	ACuf
+U	nvde	ACfl,ACde
+U	nvdg	ACf2,ACcl
+U	nvdl	
+U	nvdw	ACcw
+U	nvil	
+U	nvk2	
+U	nvl2	
+U	nvlk	
+U	nvlw	
+U	nvr0	
+U	nvr1	
+U	nvr2	
+U	nvul	Awan
+U	nw2w	ACfb,ACuf,ACcr
+U	nwad	Adt1,Aeth,Avul
+U	nwar	Srtt,Aroc
+U	nwat	ACbl
+U	nwc1	
+U	nwc2	
+U	nwc3	
+U	nwc4	
+U	nwe1	ANtr
+U	nwe2	ANtr,Alit
+U	nwe3	ANtr,Alit,Apiv
+U	nwen	
+U	nwgs	Andm
+U	nwgt	Awrp,Avul
+U	nwiz	
+U	nwld	ACct,ACro
+U	nwlg	ACct
+U	nwlt	
+U	nwna	Awrs,ACbh,ACrn
+U	nwnr	ACbh
+U	nwns	ACrj,ACro
+U	nwrg	ACmi
+U	nws1	ACen
+U	nwwd	ACct,ACro
+U	nwwf	
+U	nwwg	ACct
+U	nwzd	ACrd,ACba,ACpy
+U	nwzg	ACpu,ACls
+U	nwzr	ACf2
+U	nwzw	ACbl
+U	nzep	Sch3,Achd,Aloa,Adro
+U	nzin	Avul
+U	nzlc	
+U	nzof	
+U	nzom	
+U	oalt	Abds,Aspi
+U	obai	Acpf,Aspl,Adcn,Aast,Aion,ACsk
+U	obar	Abds,Aspi
+U	obea	Abds,Aspi
+U	obot	Sch5,Slo3,Sdro
+U	ocat	Abof
+U	ocbw	Abds,Aspi,Abun,Sbtl,Astd,Arbr
+U	odes	
+U	odkt	ACmo,ACad
+U	odoc	Aeye,Ahwd,Asta,Aion
+U	oeye	Adt1,Aeth
+U	ofor	Abds,Aspi,Arlm
+U	ofrt	Abdl,Aspi,Argl
+U	ogre	Abdl,Aspi,Argl
+U	ogrk	Asal,Aion
+U	ogru	Asal,Aion
+U	ohun	Sbsk,Aion
+U	ohwd	Aoar
+U	ojgn	
+U	okod	Aakb,Advc,Adev,Apak
+U	omtg	
+U	onzg	Aens,Asal,Aion
+U	oosc	
+U	opeo	Ahar,Arep,Asal
+U	orai	Aens,Asal,Aion
+U	oshm	Ablo,Alsh,Aprg,Aion
+U	oshy	Ane2,Abds
+U	osld	Abds,Aspi
+U	osp1	ACmi
+U	osp2	ACmi
+U	osp3	ACmi
+U	osp4	ACmi
+U	ospm	Acpf,Aspl,Adcn,Aast,Aion
+U	ospw	Acpf,Aspl,Adcn,Aast,Aion
+U	ostr	Abdl,Aspi,Argl
+U	osw1	Asal
+U	osw2	ACct,Asal
+U	osw3	ACct,Apiv,Asal
+U	oswy	
+U	otau	Awar,Aion,Asal
+U	otbk	Absk,Aion
+U	otbr	Aliq,Auco
+U	otot	Aeth
+U	otrb	Abds,Aspi,Abun,Abtl,Astd,Arbr
+U	otto	Abds,Aspi
+U	ovlj	Aeye,Ahwd,Asta,Aion
+U	ovln	Abds,Aall,Aspi,Apit
+U	owad	Aens,Asal,Aion
+U	owar	
+U	ownr	
+U	owtw	Abds,Arbr,Aspi
+U	owyv	Aven
+U	uabc	Aap1
+U	uabo	Aap1,Aiun,Acn2
+U	uaco	Aaha,Arst,Alam,Auns
+U	uaod	Abgs
+U	uarb	Sch3,Achd,Aloa,Adro
+U	uban	Aams,Acrs,Apos,Aiun
+U	ubdd	
+U	ubdr	
+U	ubon	Abgs
+U	ubot	Sch5,Slo3,Sdro
+U	ubsp	Advm,Afak,Aave,Aabs,ACmi
+U	ucrm	Aweb,Aspa,Abur,Aiun
+U	ucry	Aweb,Aspa,Abur,Aiun
+U	ucs1	
+U	ucs2	Abu2
+U	ucs3	Abu3
+U	ucsB	Abu2
+U	ucsC	Abu3
+U	udes	
+U	ufro	Afrz,Afrb
+U	ugar	Astn
+U	ugho	Acan,Ahrl,Aiun
+U	ugol	Abgl,Abgm
+U	ugrm	Astn,ACmi
+U	ugrv	Abgs,Agyd,Arlm
+U	uktg	
+U	uktn	Acri,Arai,Auhf
+U	uloc	Aloc
+U	umtw	Sch2,Amel,Amed,Apts,Aexh
+U	unec	Acri,Arai,Auhf,Aiun
+U	unp1	Abgl,Arlm
+U	unp2	Abgl,Arlm
+U	unpl	Abgl,Arlm
+U	uobs	Arpl,Arpm,Aave
+U	uplg	Aap2
+U	usap	Abgs,Asac
+U	usep	Abgs
+U	ushd	Atru,Agho
+U	ushp	Abgs,Ane2
+U	uske	
+U	uskm	
+U	uslh	Abgs
+U	uswb	ACam,Acrs
+U	utod	Abgs
+U	utom	Aall,Abgs,Apit
+U	uubs	
+U	uzg1	Abgs
+U	uzg2	Abgs,Afra
+U	uzig	Abgs
+U	zcso	Arng
+U	zhyd	
+U	zjug	
+U	zmar	
+U	zshv	ACcl
+U	zsmc	
+U	zzrg	
+I	afac	AIar
+I	ajen	AIae
+I	amrc	AIrt
+I	anfg	AIi1
+I	ankh	AIrc
+I	arsc	AIdb
+I	arsh	AId5,AIdd
+I	asbl	AIsz,AItj
+I	axas	AIsh,AIae
+I	azhr	
+I	belv	AIa6
+I	bfhr	AIaz
+I	bgst	AIs6
+I	blba	AId7,AIad
+I	brac	AIsr
+I	brag	AIa1
+I	bspd	AIms
+I	btst	AIfx
+I	bzbe	
+I	bzbf	
+I	ccmd	AIco
+I	ches	
+I	ciri	AIi6
+I	ckng	AIx5
+I	clfm	AIcf
+I	clsd	Ashm
+I	cnhn	Arel,AIl1
+I	cnob	AIx2
+I	cosl	AIrx
+I	crdt	AIfz,AIlf,AImz
+I	crys	AIta
+I	desc	AIbk
+I	dkfw	
+I	dphe	
+I	drph	AIi1
+I	dsum	AUds
+I	dthb	
+I	dtsb	AItp,AImv,AIsr
+I	dust	AItb
+I	engr	AIes
+I	engs	
+I	envl	AIp3
+I	esaz	AIh3
+I	evtl	AIev
+I	fgbd	AIbd
+I	fgdg	AIfu
+I	fgfh	AIfh
+I	fgrd	AIfd
+I	fgrg	AIfr
+I	fgsk	AIfs
+I	fgun	AIfa
+I	flag	AIfm
+I	frgd	AIft,AId5
+I	frhg	AId5,AIs2
+I	fwss	AId2,AIsr
+I	gcel	AIsx
+I	gemt	Adt1
+I	gfor	AIgf
+I	gldo	AIgd
+I	glsk	
+I	gmfr	
+I	gobm	AIpm
+I	gold	AIgo
+I	gomn	AIrv
+I	gopr	
+I	grsl	AIpx
+I	gsou	AIso
+I	guvi	AIgu
+I	gvsm	AIcm,AIi6
+I	hbth	AIxk,AIa4,AIs4
+I	hcun	AIa4,AIi4
+I	hlst	AIh2,Arll
+I	horl	AIae
+I	hslv	AIrl
+I	hval	AIs4,AIa4
+I	infs	AIin
+I	iotw	AIut
+I	iwbr	AIs1
+I	jdrn	AIa1
+I	jpnt	
+I	k3m1	
+I	k3m2	
+I	k3m3	
+I	kgal	AIrm,Arel
+I	klmm	AItx,AIva
+I	kpin	AIba
+I	ktrm	
+I	kybl	
+I	kygh	
+I	kymn	
+I	kysn	
+I	ledg	
+I	lgdh	AIau
+I	lhst	AIad
+I	lmbr	AIlu
+I	lnrn	AIa1
+I	lure	AImo
+I	manh	AImh
+I	mcou	AIs4,AIi4
+I	mcri	Amec
+I	mgtk	
+I	mlst	AIs1
+I	mnsf	AI2m,AIba
+I	mnst	AIm2,AIrn
+I	modt	AIva
+I	moon	AIct
+I	mort	
+I	nflg	AIfn
+I	nspi	AImx
+I	ocor	AIcb
+I	odef	AIdf
+I	ofir	AIfb
+I	oflg	AIfo
+I	ofr2	AIf2
+I	ofro	AIob
+I	oli2	AIll
+I	olig	AIlb,AIlp
+I	oslo	AIsb
+I	oven	AIpb,Apo2
+I	pams	AIxs
+I	pclr	AIpr
+I	pdi2	AIvg
+I	pdiv	AIdv
+I	penr	AImb
+I	pghe	AIh2
+I	pgin	AIv2
+I	pgma	AIm2
+I	phea	AIh1
+I	phlt	
+I	pinv	AIv1
+I	plcl	AIpl
+I	pman	AIm1
+I	pmna	AIbm
+I	pnvl	AIvl
+I	pnvu	AIvu
+I	pomn	AIrv
+I	pres	AIre
+I	prvt	AIlf
+I	pspd	AIsp
+I	rag1	AIa3
+I	ram1	AIx1
+I	ram2	AIx2
+I	ram3	AIx3
+I	ram4	AIx3,AIba
+I	rat3	AIat
+I	rat6	AIt6
+I	rat9	AIt9
+I	ratc	AItc
+I	ratf	AItf
+I	rde0	AId1
+I	rde1	AId2
+I	rde2	AId3
+I	rde3	AId4
+I	rde4	AId5
+I	rdis	APdi
+I	rej1	AIp1
+I	rej2	AIp2
+I	rej3	AIp3
+I	rej4	AIp4
+I	rej5	AIp5
+I	rej6	AIp6
+I	rhe1	APh1
+I	rhe2	APh2
+I	rhe3	APh3
+I	rhth	AIl2
+I	rin1	AIi3
+I	ritd	AIdg
+I	rlif	Arel
+I	rma2	APmg
+I	rman	APmr
+I	rnec	AIrd
+I	rnsp	AIx1
+I	rots	AIwm,AIx2
+I	rre1	APrl
+I	rre2	APrr
+I	rreb	AIrb
+I	rres	APra
+I	rspd	APsa
+I	rspl	Aspp
+I	rsps	ANse
+I	rst1	AIs3
+I	rugt	AId3,AIs3
+I	rump	AItg,AIbx
+I	rwat	APwt
+I	rwiz	AIrm
+I	sand	AIan
+I	sbch	AIav
+I	sbok	Aspb
+I	scav	AIts
+I	schl	AIhl,AIgx
+I	sclp	
+I	scul	AIan
+I	sehr	
+I	sfog	AIfg
+I	shar	AIir
+I	shas	AIsa
+I	shcw	AIlx
+I	shdt	AIlf,AImz,AId0,AIcf
+I	shea	AIha
+I	shen	AId2,AIlz
+I	shhn	AId8,AIcd
+I	shrs	AIhx
+I	shtm	AIps
+I	shwd	
+I	silk	AIwb
+I	skrt	
+I	sksh	AIs1
+I	skul	Ablp
+I	sman	AImr
+I	sneg	AIds
+I	sor1	AItg,AIdn
+I	sor2	AIth,AIdn
+I	sor3	AIat,AIdn
+I	sor4	AIti,AId1,AIdn
+I	sor5	AItj,AId1,AIdn
+I	sor6	AIt6,AId1,AIdn
+I	sor7	AItk,AId2,AIdn
+I	sor8	AItl,AId2,AIdn
+I	sor9	AIt9,AId2,Arel,AIdn
+I	sora	AItn,AId3,Arel,AIdn
+I	sorf	
+I	soul	
+I	spre	ANpr
+I	sprn	AIa1
+I	spro	AIda
+I	spsh	ANss
+I	srbd	AIfw,AIcs
+I	sreg	AIsl
+I	sres	AIra
+I	sror	AIrr
+I	srrc	AIrs
+I	srtl	AIsx,AItf
+I	ssan	ANsa
+I	ssil	AIse
+I	stel	AImt
+I	stpg	AIpz
+I	stre	AInd
+I	stwa	AItj
+I	stwp	AItp
+I	sxpl	
+I	tbak	AIbh
+I	tbar	AIbs
+I	tbsm	AIbb
+I	tcas	AIbl
+I	tdex	AIam
+I	tdx2	AIgm
+I	tels	AIuv
+I	texp	AIem
+I	tfar	AIbf
+I	tgrh	AIbg
+I	tgxp	AIe2
+I	thdm	AIcl
+I	thle	
+I	tin2	AItm
+I	tint	AIim
+I	tkno	AIlm
+I	tlum	AIbr
+I	tmmt	AIs1
+I	tmsc	AIdp,AImz
+I	totw	AIff
+I	tpow	AIxm
+I	tret	Aret
+I	tsct	AIbt
+I	tst2	AInm
+I	tstr	AIsm
+I	uflg	AIfe
+I	vamp	AIpv
+I	vddl	AIi1
+I	vpur	
+I	war2	AIwd
+I	ward	AIcd
+I	wcyc	AIcy
+I	whwd	AIhw
+I	wild	AIuw
+I	will	AIil
+I	wlsd	AIls
+I	wneg	AIdi
+I	wneu	AIdc
+I	wolg	
+I	woms	Aste
+I	wshs	Ashs
+I	wswd	AIsw
+I	wtlg	

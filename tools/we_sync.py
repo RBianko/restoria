@@ -18,6 +18,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_buffs
 import gen_placed
 import mpq
 
@@ -148,11 +149,13 @@ def dry_run(root, scratch, changed):
     print("\n== generated script side (src/generated/)")
     try:
         warnings = []
-        stale = gen_placed.stale(gen_placed.generate(map_dir=scratch, root=root, warnings=warnings), root)
+        out = gen_placed.generate(map_dir=scratch, root=root, warnings=warnings)
+        out.update(gen_buffs.generate(map_dir=scratch, root=root))
+        stale = gen_placed.stale(out, root)
         for line in warnings:
             print(line)
         print("would regenerate: " + (", ".join(stale) if stale else "nothing"))
-    except gen_placed.PlacedError as e:
+    except (gen_placed.PlacedError, gen_buffs.BuffError) as e:
         print(f"FAILED: {e}")
         ok = False
     return ok

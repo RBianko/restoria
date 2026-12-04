@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_buffs
 import gen_placed
 from lint import find_problems
 
@@ -80,7 +81,8 @@ def main():
     warnings = []
     try:
         placed = gen_placed.generate(warnings=warnings)
-    except gen_placed.PlacedError as e:
+        placed.update(gen_buffs.generate())
+    except (gen_placed.PlacedError, gen_buffs.BuffError) as e:
         sys.exit(str(e))
     for line in warnings:
         print(line, file=sys.stderr)
