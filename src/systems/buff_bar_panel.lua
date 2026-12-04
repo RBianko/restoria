@@ -20,6 +20,31 @@ do
 		return s
 	end
 
+	local appliers = nil
+
+	-- The engine has no texts for buff ids, so a stock buff takes the name of an ability that applies it.
+	local function applierName(id)
+		if appliers == nil then
+			appliers = {}
+			for i = 1, #BuffRegistry.links do
+				local link = BuffRegistry.links[i]
+				for _, buff in ipairs(link.buffs) do
+					local list = appliers[buff] or {}
+					appliers[buff] = list
+					table.insert(list, link[1]:find("%d") and #list + 1 or 1, link[1])
+				end
+			end
+		end
+		local list = appliers[id] or {}
+		for i = 1, #list do
+			local name = usable(GetObjectName(FourCC(list[i])))
+			if name ~= nil then
+				return name
+			end
+		end
+		return nil
+	end
+
 	local function describe(e)
 		local row = e.row
 		if row == nil then
@@ -28,9 +53,9 @@ do
 		local d = described[row.id]
 		if d == nil then
 			d = {
-				name = row.name or usable(BlzGetAbilityTooltip(row.code, 0)) or usable(GetObjectName(row.code)) or row.id,
-				tip = row.tip or usable(BlzGetAbilityExtendedTooltip(row.code, 0)) or "",
-				icon = usable(row.icon) or usable(BlzGetAbilityIcon(row.code)) or DEFAULT_ICON,
+				name = row.name or applierName(row.id) or row.id,
+				tip = row.tip or "",
+				icon = usable(row.icon) or DEFAULT_ICON,
 			}
 			described[row.id] = d
 		end
