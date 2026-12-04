@@ -10,6 +10,7 @@ do
 	local scripted = R.newScripted()
 	local views = {}
 	local rows = {}
+	local built = {}
 	local enabled = {}
 	local players = {}
 	local ticks = 0
@@ -44,17 +45,24 @@ do
 		return u and u.byKey[key]
 	end
 
-	local function onCast(caster, abilityId, target, level)
+	local function onCast(caster, abilityId, target, level, x, y)
 		local link = linkOf[abilityId]
 		if link == nil then
 			return
 		end
-		local duration = 0.00
+		local duration, radius = 0.00, 0.00
 		local ability = level ~= nil and level > 0 and BlzGetUnitAbility(caster, abilityId) or nil
 		if ability ~= nil then
 			duration = BlzGetAbilityRealLevelField(ability, ABILITY_RLF_DURATION_HERO, level - 1)
+			radius = BlzGetAbilityRealLevelField(ability, ABILITY_RLF_AREA_OF_EFFECT, level - 1)
 		end
-		R.addCast(casts, {time = Clock.now(), buffs = link.buffs, duration = duration, caster = caster, target = target, area = link.area})
+		if target ~= nil then
+			x, y = GetUnitX(target), GetUnitY(target)
+		elseif x == nil or y == nil or (x == 0 and y == 0) then
+			x, y = GetUnitX(caster), GetUnitY(caster)
+		end
+		R.addCast(casts, {time = Clock.now(), buffs = link.buffs, duration = duration, caster = caster, target = target,
+			area = link.area, x = x, y = y, radius = radius})
 	end
 
 	local function poll(now)
@@ -63,24 +71,33 @@ do
 			local pid = players[i]
 			local hero = heroOf(pid)
 			local present = {}
+			local hx, hy = nil, nil
 			if hero ~= nil and UnitAlive(hero) then
+				hx, hy = GetUnitX(hero), GetUnitY(hero)
 				for j = 1, #registry do
 					if GetUnitAbilityLevel(hero, registry[j].code) > 0 then
 						present[#present + 1] = registry[j]
 					end
 				end
 			end
-			R.poll(views[pid], hero, now, present, casts)
+			if hero ~= nil then
+				R.expire(scripted, hero, now)
+			end
+			R.poll(views[pid], hero, now, present, casts, hx, hy)
 		end
 	end
 
+	-- Rows are rebuilt only when the hero, his life, his buffs or a scripted entry changed.
 	local function build(now)
 		for i = 1, #players do
 			local pid = players[i]
 			local view, hero = views[pid], heroOf(pid)
 			local alive = hero ~= nil and UnitAlive(hero)
-			local natives = (alive and view.hero == hero) and view.list or {}
-			rows[pid] = R.rows(natives, alive and R.live(scripted, hero, now) or {})
+			local b = built[pid]
+			if b.hero ~= hero or b.alive ~= alive or b.view ~= view.version or b.store ~= scripted.version or rows[pid] == nil then
+				b.hero, b.alive, b.view, b.store = hero, alive, view.version, scripted.version
+				rows[pid] = R.heroRows(view, scripted, hero, alive, now)
+			end
 		end
 	end
 
@@ -144,13 +161,11 @@ do
 				local pid = i + 1
 				players[#players + 1] = pid
 				views[pid] = R.newView()
+				built[pid] = {}
 				enabled[pid] = true
 			end
 		end
 		Spells.onCast(onCast)
-		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(u)
-			R.clear(scripted, u)
-		end)
 		OnUnitDeindex(function()
 			R.clear(scripted, GetIndexedUnit())
 		end)

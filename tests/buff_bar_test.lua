@@ -28,7 +28,7 @@ do
 	check(R.shortTime(0.2) == "1", "under a second rounds up: " .. R.shortTime(0.2))
 	check(R.shortTime(12) == "12" and R.shortTime(11.01) == "12", "seconds")
 	check(R.shortTime(58.9) == "59", "last seconds: " .. R.shortTime(58.9))
-	check(R.shortTime(59.5) == "1m" and R.shortTime(119.9) == "1m", "one minute")
+	check(R.shortTime(59.5) == "1m" and R.shortTime(119.0) == "1m" and R.shortTime(119.5) == "2m", "one minute")
 	check(R.shortTime(600) == "10m" and R.shortTime(3599) == "59m", "minutes")
 	check(R.shortTime(3600) == "1h" and R.shortTime(7300) == "2h", "hours")
 	check(R.longTime(nil) == nil and R.longTime(0) == nil, "no long time")
@@ -71,8 +71,9 @@ do
 	check(R.poll(view, hero, 1.25, {RAGE}, casts)[1].expires == nil, "another unit's self cast does not time this hero")
 	R.addCast(casts, {time = 2.0, buffs = {"Bslo"}, duration = 2, caster = caster, target = other, area = false})
 	check(R.poll(view, hero, 2.25, {RAGE, SLOW}, casts)[2].expires == nil, "a cast on another unit does not time this hero")
-	R.addCast(casts, {time = 3.0, buffs = {"Bslo"}, duration = 2, caster = caster, target = other, area = true})
-	check(near(R.poll(view, hero, 3.25, {RAGE, SLOW}, casts)[2].expires, 5.25), "an area cast times anyone who has the buff")
+	R.addCast(casts, {time = 3.0, buffs = {"Bslo"}, duration = 2, caster = caster, target = other, area = true, x = 0, y = 0, radius = 300})
+	check(R.poll(view, hero, 3.1, {RAGE, SLOW}, casts, 600, 0)[2].expires == nil, "an area cast does not reach a hero outside its radius and margin")
+	check(near(R.poll(view, hero, 3.25, {RAGE, SLOW}, casts, 450, 0)[2].expires, 5.25), "an area cast times a hero inside its radius and margin")
 	local view2 = R.newView()
 	R.addCast(casts, {time = 4.0, buffs = {"Bslo"}, duration = 2, caster = caster, target = hero, area = false})
 	check(near(R.poll(view2, hero, 4.2, {SLOW}, casts)[1].expires, 6.2), "a cast on the hero times him")
@@ -127,6 +128,7 @@ do
 	check(R.refresh(store, hero, "none", {stacks = 1}, 3.5) == nil, "refresh of an unknown key does nothing")
 	live = R.live(store, hero, 4.6)
 	check(#live == 1 and live[1].key == "mark", "an expired entry goes")
+	R.expire(store, hero, 4.6)
 	R.hide(store, hero, "mark")
 	check(#R.live(store, hero, 4.6) == 0 and store.units[hero] == nil, "hide removes the last entry")
 	R.clear(store, other)
@@ -149,6 +151,66 @@ do
 	rows = R.rows(many, {}, 12)
 	check(#rows.buffs == 12 and rows.buffs[1].key == "B003" and rows.buffs[12].key == "B014", "row capped to the newest 12: " .. keys(rows.buffs))
 	check(#rows.debuffs == 0, "no debuffs")
+end
+
+do
+	local cast = {target = nil, area = true, caster = caster, x = 100, y = 100, radius = 0}
+	check(R.plausible(cast, hero, 100 + R.TUNING.AREA + R.TUNING.MARGIN - 1, 100), "zero area reads as the default radius")
+	check(not R.plausible(cast, hero, 100 + R.TUNING.AREA + R.TUNING.MARGIN + 1, 100), "the default radius has an end")
+	cast.radius = nil
+	check(R.plausible(cast, hero, 100, 100 + R.TUNING.AREA), "missing area reads as the default radius")
+	check(not R.plausible(cast, hero, 5000, 5000), "an area cast across the map is not plausible")
+	check(not R.plausible(cast, hero, nil, nil), "no hero position, no area match")
+	check(R.plausible({target = hero, area = true, x = 0, y = 0, radius = 100}, hero, 9000, 9000), "the unit target always counts")
+	check(R.plausible({target = nil, area = false, caster = hero}, hero), "own no-target cast")
+	check(not R.plausible({target = nil, area = false, caster = caster}, hero), "another unit's no-target cast")
+end
+
+do
+	local view = R.newView()
+	local v0 = view.version
+	R.poll(view, hero, 1.0, {RAGE}, nil)
+	check(view.version == v0 + 1, "a new buff changes the version")
+	R.poll(view, hero, 1.25, {RAGE}, nil)
+	check(view.version == v0 + 1, "the same buffs keep the version")
+	R.poll(view, hero, 1.5, {}, nil)
+	check(view.version == v0 + 2, "a buff gone changes the version")
+	R.poll(view, other, 1.75, {}, nil)
+	check(view.version == v0 + 3, "a new hero changes the version")
+	local store = R.newScripted()
+	local s0 = store.version
+	R.show(store, hero, "a", {name = "A", duration = 1}, 0.0)
+	R.refresh(store, hero, "a", {stacks = 2}, 0.1)
+	R.hide(store, hero, "none")
+	check(store.version == s0 + 2, "show and refresh change the store version, hiding nothing does not")
+	R.expire(store, hero, 0.5)
+	check(store.version == s0 + 2 and #R.live(store, hero, 0.5) == 1, "nothing expired yet")
+	check(#R.live(store, hero, 1.5) == 0 and store.version == s0 + 2, "live hides an expired entry without changing the store")
+	R.expire(store, hero, 1.5)
+	check(store.version == s0 + 3 and store.units[hero] == nil, "expire removes the entry and changes the version")
+	R.show(store, hero, "b", {name = "B"}, 2.0)
+	R.clear(store, hero)
+	R.clear(store, hero)
+	check(store.version == s0 + 5, "clear changes the version once")
+end
+
+do
+	local view, store = R.newView(), R.newScripted()
+	R.poll(view, hero, 1.0, {RAGE}, nil)
+	R.show(store, hero, "mark", {name = "Mark", harmful = true}, 1.0)
+	local rows = R.heroRows(view, store, hero, false, 2.0)
+	check(#rows.buffs == 0 and #rows.debuffs == 0, "a dead hero draws empty rows")
+	check(store.units[hero] ~= nil, "death keeps the scripted entries")
+	R.poll(view, hero, 3.0, {}, nil)
+	rows = R.heroRows(view, store, hero, true, 3.0)
+	check(#rows.buffs == 0 and #rows.debuffs == 1 and rows.debuffs[1].key == "mark", "after the revive the scripted entry is back")
+	check(#R.heroRows(view, store, nil, true, 3.0).debuffs == 0, "no hero, empty rows")
+	check(#R.heroRows(view, store, other, true, 3.0).buffs == 0, "another unit than the polled hero shows no natives")
+end
+
+do
+	check(R.shortSeconds(0) == "" and R.shortSeconds(1) == "1" and R.shortSeconds(58) == "58", "short seconds")
+	check(R.shortSeconds(59) == "59" and R.shortSeconds(60) == "1m" and R.shortSeconds(3600) == "1h", "short minutes and hours")
 end
 
 print("BUFF_BAR_OK")

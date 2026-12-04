@@ -29796,7 +29796,7 @@ do
 	end
 end
 BuffBarRules = {
-	TUNING = {POLL = 0.25, WINDOW = 2.00, MAX = 12, FLICKER = 3.00, CYCLE = 0.80, MIN_ALPHA = 90},
+	TUNING = {POLL = 0.25, WINDOW = 2.00, MAX = 12, FLICKER = 3.00, CYCLE = 0.80, MIN_ALPHA = 90, AREA = 900.00, MARGIN = 200.00},
 }
 
 do
@@ -29806,7 +29806,7 @@ do
 		return {list = {}, seq = 0}
 	end
 
-	-- cast: {time, buffs, duration, caster, target, area}
+	-- cast: {time, buffs, duration, caster, target, area, x, y, radius}
 	function BuffBarRules.addCast(casts, cast)
 		casts.seq = casts.seq + 1
 		cast.seq = casts.seq
@@ -29833,18 +29833,27 @@ do
 		return false
 	end
 
-	-- Unit target: that unit; area spells: anyone; no target and no area: the caster himself.
-	function BuffBarRules.plausible(cast, hero)
-		return cast.target == hero or cast.area or (cast.target == nil and cast.caster == hero)
+	-- Unit target: that unit; area spells: heroes within the area (unknown or zero area: TUNING.AREA) of the cast point;
+	-- no target and no area: the caster himself.
+	function BuffBarRules.plausible(cast, hero, hx, hy)
+		if cast.target == hero or (cast.target == nil and not cast.area and cast.caster == hero) then
+			return true
+		end
+		if not cast.area or hx == nil or cast.x == nil then
+			return false
+		end
+		local r = (cast.radius ~= nil and cast.radius > 0 and cast.radius or T.AREA) + T.MARGIN
+		local dx, dy = hx - cast.x, hy - cast.y
+		return dx * dx + dy * dy <= r * r
 	end
 
-	function BuffBarRules.matchCast(casts, buff, hero, now, after)
+	function BuffBarRules.matchCast(casts, buff, hero, now, after, hx, hy)
 		for i = #casts.list, 1, -1 do
 			local cast = casts.list[i]
 			if cast.seq <= after or cast.time < now - T.WINDOW then
 				return nil
 			end
-			if links(cast, buff) and BuffBarRules.plausible(cast, hero) then
+			if links(cast, buff) and BuffBarRules.plausible(cast, hero, hx, hy) then
 				return cast
 			end
 		end
@@ -29852,14 +29861,17 @@ do
 	end
 
 	function BuffBarRules.newView()
-		return {hero = nil, list = {}, byId = {}}
+		return {hero = nil, list = {}, byId = {}, version = 0}
 	end
 
-	-- present: registry rows {id, harmful} on the hero now, in registry order.
-	function BuffBarRules.poll(view, hero, now, present, casts)
+	-- present: registry rows {id, harmful} on the hero now, in registry order; hx, hy: the hero's position.
+	-- version changes when the set of buffs or the hero changes.
+	function BuffBarRules.poll(view, hero, now, present, casts, hx, hy)
+		local changed = #present ~= #view.list
 		if view.hero ~= hero then
 			view.hero = hero
 			view.byId = {}
+			changed = true
 		end
 		local list, byId = {}, {}
 		for i = 1, #present do
@@ -29867,8 +29879,9 @@ do
 			local e = view.byId[row.id]
 			if e == nil then
 				e = {key = row.id, row = row, since = now, harmful = row.harmful, seq = 0}
+				changed = true
 			end
-			local cast = casts and BuffBarRules.matchCast(casts, row.id, hero, now, e.seq)
+			local cast = casts and BuffBarRules.matchCast(casts, row.id, hero, now, e.seq, hx, hy)
 			if cast ~= nil then
 				e.seq = cast.seq
 				e.expires = cast.duration ~= nil and cast.duration > 0 and now + cast.duration or nil
@@ -29880,11 +29893,15 @@ do
 			byId[row.id] = e
 		end
 		view.list, view.byId = list, byId
+		if changed then
+			view.version = view.version + 1
+		end
 		return list
 	end
 
+	-- version changes on every show, refresh, hide, clear and expiry.
 	function BuffBarRules.newScripted()
-		return {units = {}}
+		return {units = {}, version = 0}
 	end
 
 	local function apply(e, info, now)
@@ -29913,6 +29930,7 @@ do
 		end
 		e.name, e.icon, e.tip, e.harmful, e.stacks, e.expires = nil, nil, nil, false, nil, nil
 		apply(e, info, now)
+		store.version = store.version + 1
 		return e
 	end
 
@@ -29923,6 +29941,7 @@ do
 			return nil
 		end
 		apply(e, changes, now)
+		store.version = store.version + 1
 		return e
 	end
 
@@ -29932,6 +29951,7 @@ do
 			return
 		end
 		u.byKey[key] = nil
+		store.version = store.version + 1
 		for i = #u.list, 1, -1 do
 			if u.list[i].key == key then
 				table.remove(u.list, i)
@@ -29943,7 +29963,23 @@ do
 	end
 
 	function BuffBarRules.clear(store, unit)
-		store.units[unit] = nil
+		if store.units[unit] ~= nil then
+			store.units[unit] = nil
+			store.version = store.version + 1
+		end
+	end
+
+	function BuffBarRules.expire(store, unit, now)
+		local u = store.units[unit]
+		if u == nil then
+			return
+		end
+		for i = #u.list, 1, -1 do
+			local e = u.list[i]
+			if e ~= nil and e.expires ~= nil and e.expires <= now then
+				BuffBarRules.hide(store, unit, e.key)
+			end
+		end
 	end
 
 	function BuffBarRules.live(store, unit, now)
@@ -29956,12 +29992,6 @@ do
 			local e = u.list[i]
 			if e.expires == nil or e.expires > now then
 				out[#out + 1] = e
-			end
-		end
-		for i = #u.list, 1, -1 do
-			local e = u.list[i]
-			if e.expires ~= nil and e.expires <= now then
-				BuffBarRules.hide(store, unit, e.key)
 			end
 		end
 		return out
@@ -30004,6 +30034,14 @@ do
 		return {buffs = newest(buffs, max), debuffs = newest(debuffs, max)}
 	end
 
+	-- A dead hero draws empty rows; his scripted entries stay for the revive.
+	function BuffBarRules.heroRows(view, store, hero, alive, now)
+		if hero == nil or not alive then
+			return {buffs = {}, debuffs = {}}
+		end
+		return BuffBarRules.rows(view.hero == hero and view.list or {}, BuffBarRules.live(store, hero, now))
+	end
+
 	function BuffBarRules.remaining(e, now)
 		if e.expires == nil then
 			return nil
@@ -30015,13 +30053,21 @@ do
 		if remaining == nil or remaining <= 0 then
 			return ""
 		end
-		if remaining < 59 then
-			return tostring(math.ceil(remaining))
+		return BuffBarRules.shortSeconds(math.ceil(remaining))
+	end
+
+	-- Text for a whole number of seconds left, so the panel rebuilds it only when that number changes.
+	function BuffBarRules.shortSeconds(s)
+		if s <= 0 then
+			return ""
 		end
-		if remaining < 3600 then
-			return tostring(math.max(1, math.floor(remaining / 60))) .. "m"
+		if s < 60 then
+			return tostring(s)
 		end
-		return tostring(math.floor(remaining / 3600)) .. "h"
+		if s < 3600 then
+			return tostring(math.max(1, s // 60)) .. "m"
+		end
+		return tostring(s // 3600) .. "h"
 	end
 
 	function BuffBarRules.longTime(remaining)
@@ -30047,14 +30093,13 @@ do
 	end
 end
 BuffBarPanel = {
-	LAYOUT = {x = 0.075, y = 0.555, size = 0.024, gap = 0.003, row = 0.037},
+	LAYOUT = {x = 0.075, y = 0.555, size = 0.024},
 }
 
 do
 	local R = BuffBarRules
 	local TOC = "war3mapImported\\RestoriaBuffBar.toc"
 	local DEFAULT_ICON = "ReplaceableTextures\\CommandButtons\\BTNTemp.blp"
-	local BORDER = "ReplaceableTextures\\TeamColor\\TeamColor00.blp"
 	local TOOLTIP_W = 0.20
 	local parent = nil
 	local templated = false
@@ -30100,6 +30145,7 @@ do
 		s.kind = BlzGetFrameByName("RestoriaBuffTooltipType", n)
 		s.value = BlzGetFrameByName("RestoriaBuffTooltipValue", n)
 		if s.icon == nil or s.time == nil or s.stacks == nil or s.tip == nil or s.title == nil or s.kind == nil or s.value == nil then
+			BlzFrameSetVisible(root, false)
 			return nil
 		end
 		return s
@@ -30133,7 +30179,7 @@ do
 
 	local function border(s, n, a, ax, ay, b, bx, by)
 		local f = BlzCreateFrameByType("BACKDROP", "RestoriaBuffIconBorder", s.root, "", n)
-		BlzFrameSetTexture(f, BORDER, 0, true)
+		BlzFrameSetTexture(f, "ReplaceableTextures\\TeamColor\\TeamColor00.blp", 0, true)
 		BlzFrameSetPoint(f, FRAMEPOINT_TOPLEFT, s.root, a, ax, ay)
 		BlzFrameSetPoint(f, FRAMEPOINT_BOTTOMRIGHT, s.root, b, bx, by)
 		BlzFrameSetEnable(f, false)
@@ -30142,7 +30188,7 @@ do
 	local function layout(s, row, i, n)
 		local L = BuffBarPanel.LAYOUT
 		BlzFrameClearAllPoints(s.root)
-		BlzFrameSetAbsPoint(s.root, FRAMEPOINT_TOPLEFT, L.x + (i - 1) * (L.size + L.gap), L.y - (row - 1) * L.row)
+		BlzFrameSetAbsPoint(s.root, FRAMEPOINT_TOPLEFT, L.x + (i - 1) * (L.size + 0.003), L.y - (row - 1) * (L.size + 0.013))
 		BlzFrameSetSize(s.root, L.size, L.size)
 		BlzFrameClearAllPoints(s.icon)
 		BlzFrameSetAllPoints(s.icon, s.root)
@@ -30207,36 +30253,46 @@ do
 		return true
 	end
 
+	local function fade(s, alpha)
+		BlzFrameSetAlpha(s.icon, alpha)
+		BlzFrameSetAlpha(s.time, alpha)
+		BlzFrameSetAlpha(s.stacks, alpha)
+	end
+
+	-- Per tick only the flicker and the whole seconds left are compared; strings are built when they change.
 	local function fill(s, e, now, harmful)
 		local name, tip, icon = describe(e)
 		local remaining = R.remaining(e, now)
-		local short = R.shortTime(remaining)
 		if changed(s, "icon", icon) then
 			BlzFrameSetTexture(s.icon, icon, 0, true)
 		end
-		if changed(s, "time", short) then
+		local secs = remaining ~= nil and remaining > 0 and math.ceil(remaining) or 0
+		local newSecs = changed(s, "secs", secs)
+		local newHarm = changed(s, "kind", harmful)
+		if newSecs or newHarm then
+			local short = R.shortSeconds(secs)
 			BlzFrameSetText(s.time, short ~= "" and ((harmful and "|cffff5050" or "|cffffffff") .. short .. "|r") or "")
 		end
-		local stacks = e.stacks ~= nil and e.stacks > 1 and tostring(e.stacks) or ""
-		if changed(s, "stacks", stacks) then
-			BlzFrameSetText(s.stacks, stacks)
+		if newHarm then
+			BlzFrameSetText(s.kind, harmful and "|cffff5050Debuff|r" or "|cff80ff80Buff|r")
+		end
+		if changed(s, "stacks", e.stacks) then
+			BlzFrameSetText(s.stacks, e.stacks ~= nil and e.stacks > 1 and tostring(e.stacks) or "")
 		end
 		local alpha = R.alpha(remaining, now)
 		if changed(s, "alpha", alpha) then
-			BlzFrameSetAlpha(s.root, alpha)
+			fade(s, alpha)
 		end
 		if changed(s, "title", name) then
 			BlzFrameSetText(s.title, name)
 		end
-		if changed(s, "kind", harmful) then
-			BlzFrameSetText(s.kind, harmful and "|cffff5050Debuff|r" or "|cff80ff80Buff|r")
-		end
-		local long = R.longTime(remaining)
-		local value = tip
-		if long ~= nil then
-			value = (tip ~= "" and (tip .. "|n|n") or "") .. "|cffffcc00Time left:|r " .. long
-		end
-		if changed(s, "value", value) then
+		local newTip = changed(s, "tip", tip)
+		if newSecs or newTip then
+			local long = secs > 0 and R.longTime(secs) or nil
+			local value = tip
+			if long ~= nil then
+				value = (tip ~= "" and (tip .. "|n|n") or "") .. "|cffffcc00Time left:|r " .. long
+			end
 			BlzFrameSetText(s.value, value)
 			BlzFrameSetSize(s.value, TOOLTIP_W, 0.00)
 			BlzFrameSetSize(s.tip, TOOLTIP_W + 0.01, BlzFrameGetHeight(s.value) + 0.031)
@@ -30314,6 +30370,7 @@ do
 	local scripted = R.newScripted()
 	local views = {}
 	local rows = {}
+	local built = {}
 	local enabled = {}
 	local players = {}
 	local ticks = 0
@@ -30348,17 +30405,24 @@ do
 		return u and u.byKey[key]
 	end
 
-	local function onCast(caster, abilityId, target, level)
+	local function onCast(caster, abilityId, target, level, x, y)
 		local link = linkOf[abilityId]
 		if link == nil then
 			return
 		end
-		local duration = 0.00
+		local duration, radius = 0.00, 0.00
 		local ability = level ~= nil and level > 0 and BlzGetUnitAbility(caster, abilityId) or nil
 		if ability ~= nil then
 			duration = BlzGetAbilityRealLevelField(ability, ABILITY_RLF_DURATION_HERO, level - 1)
+			radius = BlzGetAbilityRealLevelField(ability, ABILITY_RLF_AREA_OF_EFFECT, level - 1)
 		end
-		R.addCast(casts, {time = Clock.now(), buffs = link.buffs, duration = duration, caster = caster, target = target, area = link.area})
+		if target ~= nil then
+			x, y = GetUnitX(target), GetUnitY(target)
+		elseif x == nil or y == nil or (x == 0 and y == 0) then
+			x, y = GetUnitX(caster), GetUnitY(caster)
+		end
+		R.addCast(casts, {time = Clock.now(), buffs = link.buffs, duration = duration, caster = caster, target = target,
+			area = link.area, x = x, y = y, radius = radius})
 	end
 
 	local function poll(now)
@@ -30367,24 +30431,33 @@ do
 			local pid = players[i]
 			local hero = heroOf(pid)
 			local present = {}
+			local hx, hy = nil, nil
 			if hero ~= nil and UnitAlive(hero) then
+				hx, hy = GetUnitX(hero), GetUnitY(hero)
 				for j = 1, #registry do
 					if GetUnitAbilityLevel(hero, registry[j].code) > 0 then
 						present[#present + 1] = registry[j]
 					end
 				end
 			end
-			R.poll(views[pid], hero, now, present, casts)
+			if hero ~= nil then
+				R.expire(scripted, hero, now)
+			end
+			R.poll(views[pid], hero, now, present, casts, hx, hy)
 		end
 	end
 
+	-- Rows are rebuilt only when the hero, his life, his buffs or a scripted entry changed.
 	local function build(now)
 		for i = 1, #players do
 			local pid = players[i]
 			local view, hero = views[pid], heroOf(pid)
 			local alive = hero ~= nil and UnitAlive(hero)
-			local natives = (alive and view.hero == hero) and view.list or {}
-			rows[pid] = R.rows(natives, alive and R.live(scripted, hero, now) or {})
+			local b = built[pid]
+			if b.hero ~= hero or b.alive ~= alive or b.view ~= view.version or b.store ~= scripted.version or rows[pid] == nil then
+				b.hero, b.alive, b.view, b.store = hero, alive, view.version, scripted.version
+				rows[pid] = R.heroRows(view, scripted, hero, alive, now)
+			end
 		end
 	end
 
@@ -30448,13 +30521,11 @@ do
 				local pid = i + 1
 				players[#players + 1] = pid
 				views[pid] = R.newView()
+				built[pid] = {}
 				enabled[pid] = true
 			end
 		end
 		Spells.onCast(onCast)
-		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(u)
-			R.clear(scripted, u)
-		end)
 		OnUnitDeindex(function()
 			R.clear(scripted, GetIndexedUnit())
 		end)
