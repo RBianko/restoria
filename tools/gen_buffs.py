@@ -73,7 +73,7 @@ def fields_of(o):
 
 def read_objects(path):
     if not path.exists():
-        return []
+        raise BuffError(f"{path.name} not found: the buff registry needs war3map.w3h, w3a, w3u and w3t")
     _, f = objedit.load(str(path))
     return [(o.user_id, objedit.show_id(o.oid), fields_of(o)) for o in f.objects()]
 

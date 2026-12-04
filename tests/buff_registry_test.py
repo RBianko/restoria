@@ -1,5 +1,6 @@
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -69,6 +70,11 @@ class RulesTest(unittest.TestCase):
         _, used = reg(units=[("H001", "Hpal", {"uabi": {0: "AInv"}}), ("h000", "hfoo", {})],
                       items=[("I001", "ratc", {"iabi": {0: "ACsw"}})], literals={"Absk", "Hpal", "zzzz"})
         self.assertEqual(used, ["AInv", "ACsw", "Absk", "AHad"])
+
+    def test_missing_object_file_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(gen_buffs.BuffError):
+                gen_buffs.collect(Path(d), ROOT, STOCK)
 
     def test_lua_strings_escape(self):
         self.assertEqual(gen_buffs.lua_string('a"b\\c\r\nd'), '"a\\"b\\\\c\\nd"')
