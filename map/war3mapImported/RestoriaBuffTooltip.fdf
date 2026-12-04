@@ -1,0 +1,59 @@
+// -- LOCAL TEMPLATES -------------------------------------------------------
+Frame "BACKDROP" "RestoriaBuffTooltipBackgroundTemplate" {
+        DecorateFileNames,
+        BackdropTileBackground,
+        BackdropBackground  "ToolTipBackground",
+        BackdropCornerFlags "UL|UR|BL|BR|T|L|B|R",
+        BackdropCornerSize  0.008,
+        BackdropBackgroundInsets 0.0022 0.0022 0.0022 0.0022,
+        BackdropEdgeFile  "ToolTipBorder",
+        BackdropBlendAll,
+}
+// -- Frames -------------------------------------------------------
+Frame "BACKDROP" "RestoriaBuffTooltip" INHERITS "RestoriaBuffTooltipBackgroundTemplate" {
+   UseActiveContext,
+ 
+   Frame "TEXT" "RestoriaBuffTooltipTitle" {
+       UseActiveContext,
+       DecorateFileNames,
+       SetPoint TOPLEFT, "RestoriaBuffTooltip", TOPLEFT, 0.004, -0.0045,
+       SetPoint TOPRIGHT, "RestoriaBuffTooltip", TOPRIGHT, -0.004, -0.0045,
+       FontFlags "FIXEDSIZE",
+       FrameFont "MasterFont", 0.011, "",
+       FontColor 1.0 1.0 1.0 1.0,
+       FontShadowColor 0.0 0.0 0.0 0.9,
+       FontShadowOffset 0.001 -0.001,
+   }
+   
+   Frame "TEXT" "RestoriaBuffTooltipType" {
+       UseActiveContext,
+       DecorateFileNames,
+       SetPoint TOPLEFT, "RestoriaBuffTooltip", TOPLEFT, 0.004, -0.0045,
+       SetPoint TOPRIGHT,  "RestoriaBuffTooltip", TOPRIGHT, -0.006, -0.0045,
+       FontFlags "FIXEDSIZE",
+       FrameFont "MasterFont", 0.011, "",
+       FontColor 1.0 1.0 1.0 1.0,
+       FontShadowColor 0.0 0.0 0.0 0.9,
+       FontShadowOffset 0.001 -0.001,
+   }
+ 
+   Frame "TEXT" "RestoriaBuffTooltipValue" {
+       UseActiveContext,
+       DecorateFileNames,
+       SetPoint TOPLEFT, "RestoriaBuffTooltip", TOPLEFT, 0.004, -0.0275,
+       SetPoint TOPRIGHT,  "RestoriaBuffTooltip", TOPRIGHT, -0.004, -0.0275,
+       FontFlags "FIXEDSIZE",
+       FrameFont "MasterFont", 0.011, "",
+       FontColor 1.0 1.0 1.0 1.0,
+       FontShadowColor 0.0 0.0 0.0 0.9,
+       FontShadowOffset 0.001 -0.001,
+   }
+   
+   Frame "BACKDROP" "RestoriaBuffTooltipSeparator" {
+       DecorateFileNames, //Look-Up Names in some String table (for example gameinterface)
+       BackdropBackground  "ToolTipHorizontalSeparator",
+       SetPoint TOPLEFT, "RestoriaBuffTooltip", TOPLEFT, 0.0075, -0.021,
+       SetPoint BOTTOMRIGHT,  "RestoriaBuffTooltip", TOPRIGHT, -0.0075, -0.0216,
+       BackdropBlendAll,
+   }
+}
