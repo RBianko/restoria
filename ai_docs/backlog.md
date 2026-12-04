@@ -289,8 +289,8 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   captures show a readable table (rows apart, columns aligned, icon and bars visible, nothing covered). Open:
   - Needs the owner's hand: whether the plate swallows a right-click on the world under it while the panel is up (30 s);
     a real mouse click on the close icon.
-  - Needs eyes on screen: `999.9k` and a long boss name (Grif) in the title, the dark purple player colour on the black
-    plate (hard to read in the capture), the position at 16:9 and against the expanded multiboard with 7 players.
+  - Needs eyes on screen: `999.9k` and a long boss name (Grif) in the title, the position at 16:9 and against the
+    expanded multiboard with 7 players.
   - Rules to confirm with the owner: heals count only inside the fight's area (arena rect or leash radius); damage to
     adds counts only for units the fight tracks (`fight:spawn/track`); a kill nobody damaged shows nothing; the panel
     also pops during other autotests that kill bosses.
