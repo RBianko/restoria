@@ -283,6 +283,9 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     mouse-move events and whether disabling the trigger cuts it.
   - Decisions to confirm: a foreign order drops only the unit that got it (the pet follow script's order would otherwise
     stop the hero); a player's spell order ends following for that hero instead of pausing it; the toggle is not saved.
+  - Click arrows while following (2026-12-04, branch `fix/hold-move-arrows`): stock confirmation model tinted green,
+    throttled to one per 0.35 s, for the holder only. Not seen in game yet: tint, height, empty-path local visibility,
+    the look at 0.55 s life; `hold_move_arrows_*` not run, capture `hold_move_arrows` needs eyes.
 
 - Boss damage meter (2026-12-04, merged 0091268, test build b011, `systems/bosses.md` "Boss damage meter").
   Autotests `boss_meter_*` 7/7 on macOS; close button, frame visibility, alpha and resize confirmed (`systems/libs.md`);
