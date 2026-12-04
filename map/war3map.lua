@@ -29898,6 +29898,424 @@ do
 		return math.floor(T.MIN_ALPHA + (255 - T.MIN_ALPHA) * (1 + math.cos(2 * math.pi * phase)) / 2 + 0.5)
 	end
 end
+BuffBarPanel = {
+	LAYOUT = {x = 0.075, y = 0.555, size = 0.024, gap = 0.003, row = 0.037},
+}
+
+do
+	local R = BuffBarRules
+	local TOC = "war3mapImported\\RestoriaBuffBar.toc"
+	local DEFAULT_ICON = "ReplaceableTextures\\CommandButtons\\BTNTemp.blp"
+	local BORDER = "ReplaceableTextures\\TeamColor\\TeamColor00.blp"
+	local TOOLTIP_W = 0.20
+	local parent = nil
+	local templated = false
+	local slots = {{}, {}}
+	local described = {}
+	local shown = false
+
+	local function usable(s)
+		if s == nil or s == "" or s:find("missing", 1, true) or s:find("Default string", 1, true) then
+			return nil
+		end
+		return s
+	end
+
+	local function describe(e)
+		local row = e.row
+		if row == nil then
+			return e.name or "", e.tip or "", e.icon or DEFAULT_ICON
+		end
+		local d = described[row.id]
+		if d == nil then
+			d = {
+				name = row.name or usable(BlzGetAbilityTooltip(row.code, 0)) or usable(GetObjectName(row.code)) or row.id,
+				tip = row.tip or usable(BlzGetAbilityExtendedTooltip(row.code, 0)) or "",
+				icon = usable(row.icon) or usable(BlzGetAbilityIcon(row.code)) or DEFAULT_ICON,
+			}
+			described[row.id] = d
+		end
+		return d.name, d.tip, d.icon
+	end
+
+	local function templatedSlot(n)
+		local root = BlzCreateFrame("RestoriaBuffIcon", parent, 0, n)
+		if root == nil then
+			return nil
+		end
+		local s = {root = root}
+		s.icon = BlzGetFrameByName("RestoriaBuffIconBackdrop", n)
+		s.time = BlzGetFrameByName("RestoriaBuffIconText", n)
+		s.stacks = BlzGetFrameByName("RestoriaBuffIconStacks", n)
+		s.tip = BlzCreateFrame("RestoriaBuffTooltip", root, 0, n)
+		s.title = BlzGetFrameByName("RestoriaBuffTooltipTitle", n)
+		s.kind = BlzGetFrameByName("RestoriaBuffTooltipType", n)
+		s.value = BlzGetFrameByName("RestoriaBuffTooltipValue", n)
+		if s.icon == nil or s.time == nil or s.stacks == nil or s.tip == nil or s.title == nil or s.kind == nil or s.value == nil then
+			return nil
+		end
+		return s
+	end
+
+	local function plainText(name, owner, n)
+		local f = BlzCreateFrameByType("TEXT", name, owner, "", n)
+		BlzFrameSetEnable(f, false)
+		return f
+	end
+
+	local function plainSlot(n)
+		local root = BlzCreateFrameByType("FRAME", "RestoriaBuffIconPlain", parent, "", n)
+		local s = {root = root}
+		s.icon = BlzCreateFrameByType("BACKDROP", "RestoriaBuffIconPlainBackdrop", root, "", n)
+		s.time = plainText("RestoriaBuffIconPlainText", root, n)
+		s.stacks = plainText("RestoriaBuffIconPlainStacks", root, n)
+		s.tip = BlzCreateFrameByType("BACKDROP", "RestoriaBuffTooltipPlain", root, "", n)
+		BlzFrameSetTexture(s.tip, "UI\\Widgets\\ToolTips\\Human\\human-tooltip-background.blp", 0, true)
+		s.title = plainText("RestoriaBuffTooltipPlainTitle", s.tip, n)
+		s.kind = plainText("RestoriaBuffTooltipPlainType", s.tip, n)
+		s.value = plainText("RestoriaBuffTooltipPlainValue", s.tip, n)
+		BlzFrameSetPoint(s.title, FRAMEPOINT_TOPLEFT, s.tip, FRAMEPOINT_TOPLEFT, 0.004, -0.0045)
+		BlzFrameSetPoint(s.title, FRAMEPOINT_TOPRIGHT, s.tip, FRAMEPOINT_TOPRIGHT, -0.004, -0.0045)
+		BlzFrameSetPoint(s.kind, FRAMEPOINT_TOPLEFT, s.tip, FRAMEPOINT_TOPLEFT, 0.004, -0.0045)
+		BlzFrameSetPoint(s.kind, FRAMEPOINT_TOPRIGHT, s.tip, FRAMEPOINT_TOPRIGHT, -0.006, -0.0045)
+		BlzFrameSetPoint(s.value, FRAMEPOINT_TOPLEFT, s.tip, FRAMEPOINT_TOPLEFT, 0.004, -0.0275)
+		BlzFrameSetPoint(s.value, FRAMEPOINT_TOPRIGHT, s.tip, FRAMEPOINT_TOPRIGHT, -0.004, -0.0275)
+		return s
+	end
+
+	local function border(s, n, a, ax, ay, b, bx, by)
+		local f = BlzCreateFrameByType("BACKDROP", "RestoriaBuffIconBorder", s.root, "", n)
+		BlzFrameSetTexture(f, BORDER, 0, true)
+		BlzFrameSetPoint(f, FRAMEPOINT_TOPLEFT, s.root, a, ax, ay)
+		BlzFrameSetPoint(f, FRAMEPOINT_BOTTOMRIGHT, s.root, b, bx, by)
+		BlzFrameSetEnable(f, false)
+	end
+
+	local function layout(s, row, i, n)
+		local L = BuffBarPanel.LAYOUT
+		BlzFrameClearAllPoints(s.root)
+		BlzFrameSetAbsPoint(s.root, FRAMEPOINT_TOPLEFT, L.x + (i - 1) * (L.size + L.gap), L.y - (row - 1) * L.row)
+		BlzFrameSetSize(s.root, L.size, L.size)
+		BlzFrameClearAllPoints(s.icon)
+		BlzFrameSetAllPoints(s.icon, s.root)
+		BlzFrameClearAllPoints(s.time)
+		BlzFrameSetPoint(s.time, FRAMEPOINT_BOTTOMLEFT, s.root, FRAMEPOINT_BOTTOMLEFT, -0.002, -0.012)
+		BlzFrameSetPoint(s.time, FRAMEPOINT_TOPRIGHT, s.root, FRAMEPOINT_BOTTOMRIGHT, 0.002, 0)
+		BlzFrameSetTextAlignment(s.time, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
+		BlzFrameSetEnable(s.time, false)
+		BlzFrameClearAllPoints(s.stacks)
+		BlzFrameSetPoint(s.stacks, FRAMEPOINT_BOTTOMLEFT, s.icon, FRAMEPOINT_BOTTOMLEFT, 0, 0.0020)
+		BlzFrameSetPoint(s.stacks, FRAMEPOINT_TOPRIGHT, s.icon, FRAMEPOINT_TOPRIGHT, -0.0025, 0)
+		BlzFrameSetTextAlignment(s.stacks, TEXT_JUSTIFY_BOTTOM, TEXT_JUSTIFY_RIGHT)
+		BlzFrameSetEnable(s.stacks, false)
+		BlzFrameClearAllPoints(s.tip)
+		BlzFrameSetPoint(s.tip, FRAMEPOINT_TOPLEFT, s.icon, FRAMEPOINT_BOTTOMRIGHT, 0, 0)
+		BlzFrameSetSize(s.tip, TOOLTIP_W + 0.01, 0.05)
+		BlzFrameSetTextAlignment(s.kind, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_RIGHT)
+		BlzFrameSetTooltip(s.root, s.tip)
+		if row == 2 then
+			local t = 0.0012
+			border(s, n, FRAMEPOINT_TOPLEFT, -t, t, FRAMEPOINT_TOPRIGHT, t, 0)
+			border(s, n, FRAMEPOINT_BOTTOMLEFT, -t, 0, FRAMEPOINT_BOTTOMRIGHT, t, -t)
+			border(s, n, FRAMEPOINT_TOPLEFT, -t, 0, FRAMEPOINT_BOTTOMLEFT, 0, 0)
+			border(s, n, FRAMEPOINT_TOPRIGHT, 0, 0, FRAMEPOINT_BOTTOMRIGHT, t, 0)
+		end
+		BlzFrameSetVisible(s.root, false)
+		s.cache = {}
+	end
+
+	local function create()
+		local console = BlzGetFrameByName("ConsoleUIBackdrop", 0) or BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
+		parent = BlzCreateFrameByType("FRAME", "RestoriaBuffBar", console, "", 0)
+		if parent == nil then
+			return
+		end
+		BlzFrameSetLevel(parent, 1)
+		BlzFrameSetEnable(parent, false)
+		templated = BlzLoadTOCFile(TOC) == true
+		if not templated then
+			DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 20.00, "|cffff8000Buff bar:|r " .. TOC .. " did not load, plain frames are used.")
+		end
+		for row = 1, 2 do
+			for i = 1, R.TUNING.MAX do
+				local n = (row - 1) * R.TUNING.MAX + i
+				local s = templated and templatedSlot(n) or nil
+				if s == nil then
+					templated = false
+					s = plainSlot(n)
+				end
+				layout(s, row, i, n)
+				slots[row][i] = s
+			end
+		end
+		BlzFrameSetVisible(parent, false)
+	end
+
+	local function changed(s, key, value)
+		if s.cache[key] == value then
+			return false
+		end
+		s.cache[key] = value
+		return true
+	end
+
+	local function fill(s, e, now, harmful)
+		local name, tip, icon = describe(e)
+		local remaining = R.remaining(e, now)
+		local short = R.shortTime(remaining)
+		if changed(s, "icon", icon) then
+			BlzFrameSetTexture(s.icon, icon, 0, true)
+		end
+		if changed(s, "time", short) then
+			BlzFrameSetText(s.time, short ~= "" and ((harmful and "|cffff5050" or "|cffffffff") .. short .. "|r") or "")
+		end
+		local stacks = e.stacks ~= nil and e.stacks > 1 and tostring(e.stacks) or ""
+		if changed(s, "stacks", stacks) then
+			BlzFrameSetText(s.stacks, stacks)
+		end
+		local alpha = R.alpha(remaining, now)
+		if changed(s, "alpha", alpha) then
+			BlzFrameSetAlpha(s.root, alpha)
+		end
+		if changed(s, "title", name) then
+			BlzFrameSetText(s.title, name)
+		end
+		if changed(s, "kind", harmful) then
+			BlzFrameSetText(s.kind, harmful and "|cffff5050Debuff|r" or "|cff80ff80Buff|r")
+		end
+		local long = R.longTime(remaining)
+		local value = tip
+		if long ~= nil then
+			value = (tip ~= "" and (tip .. "|n|n") or "") .. "|cffffcc00Time left:|r " .. long
+		end
+		if changed(s, "value", value) then
+			BlzFrameSetText(s.value, value)
+			BlzFrameSetSize(s.value, TOOLTIP_W, 0.00)
+			BlzFrameSetSize(s.tip, TOOLTIP_W + 0.01, BlzFrameGetHeight(s.value) + 0.031)
+		end
+	end
+
+	function BuffBarPanel.render(rows, now, visible)
+		if parent == nil then
+			return
+		end
+		if visible ~= shown then
+			shown = visible
+			BlzFrameSetVisible(parent, visible)
+		end
+		if not visible then
+			return
+		end
+		for row = 1, 2 do
+			local list = row == 1 and rows.buffs or rows.debuffs
+			for i = 1, R.TUNING.MAX do
+				local s, e = slots[row][i], list[i]
+				if e ~= nil then
+					fill(s, e, now, row == 2)
+				end
+				if changed(s, "shown", e ~= nil) then
+					BlzFrameSetVisible(s.root, e ~= nil)
+				end
+			end
+		end
+	end
+
+	function BuffBarPanel.slot(row, i)
+		return slots[row][i]
+	end
+
+	function BuffBarPanel.shown(row)
+		local n = 0
+		for i = 1, #slots[row] do
+			if BlzFrameIsVisible(slots[row][i].root) then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	function BuffBarPanel.isShown()
+		return parent ~= nil and BlzFrameIsVisible(parent)
+	end
+
+	function BuffBarPanel.templated()
+		return templated
+	end
+
+	function BuffBarPanel.showTooltip(row, i, on)
+		BlzFrameSetVisible(slots[row][i].tip, on)
+	end
+
+	function BuffBarPanel.init()
+		local t = CreateTimer()
+		TimerStart(t, 0.00, false, function()
+			DestroyTimer(t)
+			create()
+		end)
+	end
+end
+BuffBar = {
+	TICK = 0.05,
+}
+
+do
+	local R = BuffBarRules
+	local registry = {}
+	local linkOf = {}
+	local casts = R.newCasts()
+	local scripted = R.newScripted()
+	local views = {}
+	local rows = {}
+	local enabled = {}
+	local players = {}
+	local ticks = 0
+	local EMPTY = {buffs = {}, debuffs = {}}
+
+	local function heroOf(pid)
+		return udg_HeroPlayer ~= nil and udg_HeroPlayer[pid] or nil
+	end
+
+	local function isPlayerHero(unit)
+		return unit ~= nil and heroOf(GetConvertedPlayerId(GetOwningPlayer(unit))) == unit
+	end
+
+	-- info: name, icon, tip, duration (nil or 0: until hidden), stacks, harmful. Units other than a player's hero are ignored.
+	function BuffBar.show(unit, key, info)
+		if not isPlayerHero(unit) then
+			return
+		end
+		R.show(scripted, unit, key, info, Clock.now())
+	end
+
+	function BuffBar.refresh(unit, key, changes)
+		R.refresh(scripted, unit, key, changes, Clock.now())
+	end
+
+	function BuffBar.hide(unit, key)
+		R.hide(scripted, unit, key)
+	end
+
+	function BuffBar.entry(unit, key)
+		local u = scripted.units[unit]
+		return u and u.byKey[key]
+	end
+
+	local function onCast(caster, abilityId, target, level)
+		local link = linkOf[abilityId]
+		if link == nil then
+			return
+		end
+		local duration = 0.00
+		local ability = level ~= nil and level > 0 and BlzGetUnitAbility(caster, abilityId) or nil
+		if ability ~= nil then
+			duration = BlzGetAbilityRealLevelField(ability, ABILITY_RLF_DURATION_HERO, level - 1)
+		end
+		R.addCast(casts, {time = Clock.now(), buffs = link.buffs, duration = duration, caster = caster, target = target, area = link.area})
+	end
+
+	local function poll(now)
+		R.pruneCasts(casts, now)
+		for i = 1, #players do
+			local pid = players[i]
+			local hero = heroOf(pid)
+			local present = {}
+			if hero ~= nil and UnitAlive(hero) then
+				for j = 1, #registry do
+					if GetUnitAbilityLevel(hero, registry[j].code) > 0 then
+						present[#present + 1] = registry[j]
+					end
+				end
+			end
+			R.poll(views[pid], hero, now, present, casts)
+		end
+	end
+
+	local function build(now)
+		for i = 1, #players do
+			local pid = players[i]
+			local view, hero = views[pid], heroOf(pid)
+			local alive = hero ~= nil and UnitAlive(hero)
+			local natives = (alive and view.hero == hero) and view.list or {}
+			rows[pid] = R.rows(natives, alive and R.live(scripted, hero, now) or {})
+		end
+	end
+
+	function BuffBar.update()
+		local now = Clock.now()
+		poll(now)
+		build(now)
+		return now
+	end
+
+	local function tick()
+		ticks = ticks + 1
+		local now = Clock.now()
+		if ticks >= math.floor(R.TUNING.POLL / BuffBar.TICK + 0.5) then
+			ticks = 0
+			poll(now)
+		end
+		build(now)
+		local pid = GetConvertedPlayerId(GetLocalPlayer())
+		BuffBarPanel.render(rows[pid] or EMPTY, now, enabled[pid] == true and heroOf(pid) ~= nil)
+	end
+
+	function BuffBar.rows(p)
+		return rows[GetConvertedPlayerId(p)] or EMPTY
+	end
+
+	function BuffBar.view(p)
+		return views[GetConvertedPlayerId(p)]
+	end
+
+	function BuffBar.isEnabled(p)
+		return enabled[GetConvertedPlayerId(p)] == true
+	end
+
+	function BuffBar.toggle(p)
+		local pid = GetConvertedPlayerId(p)
+		enabled[pid] = not enabled[pid]
+		DisplayTimedTextToPlayer(p, 0, 0, 5.00, "Buff bar: " .. (enabled[pid] and "on" or "off"))
+	end
+
+	function BuffBar.registrySize()
+		return #registry
+	end
+
+	function BuffBar.linkOf(abilityCode)
+		return linkOf[FourCC(abilityCode)]
+	end
+
+	function BuffBar.init()
+		for i = 1, #BuffRegistry.buffs do
+			local row = BuffRegistry.buffs[i]
+			registry[i] = {id = row[1], code = FourCC(row[1]), harmful = row.harmful, name = row.name, tip = row.tip, icon = row.icon}
+		end
+		for i = 1, #BuffRegistry.links do
+			local row = BuffRegistry.links[i]
+			linkOf[FourCC(row[1])] = {buffs = row.buffs, area = row.area}
+		end
+		for i = 0, bj_MAX_PLAYERS - 1 do
+			local p = Player(i)
+			if GetPlayerController(p) == MAP_CONTROL_USER and GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING then
+				local pid = i + 1
+				players[#players + 1] = pid
+				views[pid] = R.newView()
+				enabled[pid] = true
+			end
+		end
+		Spells.onCast(onCast)
+		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(u)
+			R.clear(scripted, u)
+		end)
+		OnUnitDeindex(function()
+			R.clear(scripted, GetIndexedUnit())
+		end)
+		Events.onPlayerChat("-buffs", true, BuffBar.toggle)
+		BuffBarPanel.init()
+		local t = CreateTimer()
+		TimerStart(t, BuffBar.TICK, true, tick)
+	end
+end
 function InitCustomTriggers()
 	InitTrig_RainInForest()
 	InitTrig_PustoshWater()
@@ -29974,6 +30392,7 @@ function InitCustomTriggers()
 	SafeCall(Boss.init)
 	SafeCall(Grif.init)
 	SafeCall(BossMeter.init)
+	SafeCall(BuffBar.init)
 	InitTrig_EnterOvo()
 	InitTrig_ovo7run1()
 	InitTrig_ovo7run2()
