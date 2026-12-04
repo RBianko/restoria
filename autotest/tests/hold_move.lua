@@ -261,24 +261,33 @@ do
 	end)
 
 	-- The arrow is frozen mid-animation and kept past its normal life so the capture catches it.
+	-- A stock untinted copy stands 160 to the left for comparison; frames at 0.25 s, 0.45 s and 0.54 s (just before the cut).
 	test("hold_move_arrows_screenshot", function()
-		walkable(X + 500, Y)
+		local ax, ay = X + 200, Y - 250
+		walkable(ax, ay)
 		local u = hero()
-		SetCameraPosition(X + 300, Y)
-		TUNING.ARROW_LIFE = 3.00
+		SetCameraPosition(ax, ay)
+		TUNING.ARROW_LIFE = 5.00
 		local before = HoldMove.arrowCount(P)
 		groundClick({u}, X + 100, Y)
 		AT_Wait(0.1)
-		HoldMove.mouseMove(P, X + 500, Y)
+		HoldMove.mouseMove(P, ax, ay)
 		AT_Check(AT_WaitUntil(function() return HoldMove.arrowCount(P) > before end, 1.0, 0.05), "no arrow shown")
 		local e = HoldMove.lastArrow(P)
 		AT_Check(e ~= nil, "no live arrow")
-		BlzSetSpecialEffectTimeScale(e, 0.00)
-		BlzSetSpecialEffectTime(e, 0.25)
 		release()
-		ClearTextMessages()
-		AT_Log("INFO SCREENSHOT hold_move_arrows")
-		AT_Wait(0.60)
+		IssueImmediateOrder(u, "stop")
+		local ref = AddSpecialEffect("UI\\Feedback\\Confirmation\\Confirmation.mdl", ax - 160, ay)
+		for _, frame in ipairs({{0.25, ""}, {0.45, "_t45"}, {0.54, "_t54"}}) do
+			for _, fx in ipairs({e, ref}) do
+				BlzSetSpecialEffectTimeScale(fx, 0.00)
+				BlzSetSpecialEffectTime(fx, frame[1])
+			end
+			ClearTextMessages()
+			AT_Log("INFO SCREENSHOT hold_move_arrows" .. frame[2])
+			AT_Wait(0.60)
+		end
+		DestroyEffect(ref)
 		AT_Equal(HoldMove.arrowCount(P) - before, 1, "arrows after the release")
 	end)
 end
