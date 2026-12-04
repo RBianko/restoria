@@ -28270,6 +28270,389 @@ function InitTrig_VKEndKick()
 	TriggerRegisterTimerExpireEvent(gg_trg_VKEndKick, udg_VKTime)
 	TriggerAddAction(gg_trg_VKEndKick, Trig_VKEndKickActions)
 end
+HoldMoveRules = {
+	TUNING = {
+		TICK = 0.05,
+		DELAY = 0.25,
+		REPEAT = 0.10,
+		STEP = 48.00,
+		CLICK_WINDOW = 0.50,
+		CLICK_MATCH = 256.00,
+		OWN_MATCH = 1.00,
+	},
+}
+
+do
+	local T = HoldMoveRules.TUNING
+
+	function HoldMoveRules.new(bounds)
+		return {enabled = true, down = false, phase = "idle", followers = {}, clicks = {}, bounds = bounds}
+	end
+
+	local function near(ax, ay, bx, by, r)
+		local dx, dy = ax - bx, ay - by
+		return dx * dx + dy * dy <= r * r
+	end
+
+	-- A cursor over UI or off the map is assumed to read 0,0 or a point outside the bounds.
+	function HoldMoveRules.validPoint(x, y, bounds)
+		if x == nil or y == nil or (x == 0 and y == 0) then
+			return false
+		end
+		if bounds ~= nil and (x < bounds.minX or x > bounds.maxX or y < bounds.minY or y > bounds.maxY) then
+			return false
+		end
+		return true
+	end
+
+	local function findFollower(s, unit)
+		for i = 1, #s.followers do
+			if s.followers[i].unit == unit then
+				return i, s.followers[i]
+			end
+		end
+		return nil, nil
+	end
+
+	local function drop(s, unit)
+		local i = findFollower(s, unit)
+		if i ~= nil then
+			table.remove(s.followers, i)
+		end
+		if s.phase == "follow" and #s.followers == 0 then
+			s.phase = "idle"
+		end
+	end
+
+	local function stop(s)
+		s.phase = "idle"
+		s.followers = {}
+	end
+
+	local function adopt(s, unit, kind, at, x, y)
+		if kind ~= "ground" then
+			drop(s, unit)
+			return
+		end
+		if at - s.downAt > T.CLICK_WINDOW or not near(x, y, s.downX, s.downY, T.CLICK_MATCH) then
+			return
+		end
+		local _, f = findFollower(s, unit)
+		if f == nil then
+			s.followers[#s.followers + 1] = {unit = unit, x = x, y = y, at = at}
+		else
+			f.x, f.y, f.at = x, y, at
+		end
+	end
+
+	local function pruneClicks(s, now)
+		for i = #s.clicks, 1, -1 do
+			if now - s.clicks[i].at > T.CLICK_WINDOW then
+				table.remove(s.clicks, i)
+			end
+		end
+	end
+
+	function HoldMoveRules.down(s, now, x, y)
+		s.down = true
+		s.followers = {}
+		if not s.enabled or not HoldMoveRules.validPoint(x, y, s.bounds) then
+			s.phase = "idle"
+			return
+		end
+		s.phase = "pending"
+		s.downAt, s.downX, s.downY = now, x, y
+		s.cursorX, s.cursorY = x, y
+		pruneClicks(s, now)
+		for i = 1, #s.clicks do
+			local c = s.clicks[i]
+			adopt(s, c.unit, c.kind, now, c.x, c.y)
+		end
+		s.clicks = {}
+	end
+
+	function HoldMoveRules.up(s)
+		s.down = false
+		stop(s)
+	end
+
+	function HoldMoveRules.left(s)
+		stop(s)
+	end
+
+	function HoldMoveRules.move(s, x, y)
+		if s.down and s.phase ~= "idle" and HoldMoveRules.validPoint(x, y, s.bounds) then
+			s.cursorX, s.cursorY = x, y
+		end
+	end
+
+	function HoldMoveRules.lost(s, unit)
+		drop(s, unit)
+	end
+
+	function HoldMoveRules.setEnabled(s, on)
+		s.enabled = on
+		if not on then
+			stop(s)
+			s.clicks = {}
+		end
+	end
+
+	function HoldMoveRules.order(s, now, unit, kind, x, y, own)
+		local _, f = findFollower(s, unit)
+		if f ~= nil and f.own ~= nil and kind == "ground" then
+			if own or near(x, y, f.own.x, f.own.y, T.OWN_MATCH) then
+				f.own = nil
+				return
+			end
+		elseif own then
+			return
+		end
+		if s.phase == "follow" then
+			if kind ~= "ground" then
+				drop(s, unit)
+			end
+		elseif s.phase == "pending" then
+			adopt(s, unit, kind, now, x or 0, y or 0)
+		elseif kind == "ground" or kind == "widget" then
+			pruneClicks(s, now)
+			s.clicks[#s.clicks + 1] = {unit = unit, kind = kind, at = now, x = x or 0, y = y or 0}
+		end
+	end
+
+	function HoldMoveRules.tick(s, now, paused)
+		local orders = {}
+		if s.phase == "pending" and #s.followers == 0 and now - s.downAt > T.CLICK_WINDOW then
+			s.phase = "idle"
+		elseif s.phase == "pending" and s.down and now - s.downAt >= T.DELAY - 1e-6 and #s.followers > 0 then
+			s.phase = "follow"
+		end
+		if s.phase ~= "follow" then
+			return orders
+		end
+		for i = 1, #s.followers do
+			local f = s.followers[i]
+			if not (paused ~= nil and paused(f.unit)) and now - f.at >= T.REPEAT - 1e-6
+				and not near(f.x, f.y, s.cursorX, s.cursorY, T.STEP) then
+				f.x, f.y, f.at = s.cursorX, s.cursorY, now
+				f.own = {x = f.x, y = f.y}
+				orders[#orders + 1] = {unit = f.unit, x = f.x, y = f.y}
+			end
+		end
+		return orders
+	end
+
+	function HoldMoveRules.following(s)
+		return s.phase == "follow"
+	end
+end
+HoldMove = {}
+
+do
+	local R = HoldMoveRules
+	local ABILITY_ORDERS = 852000
+	local states = {}
+	local moveTriggers = {}
+	local tracking = {}
+	local bounds = nil
+	local timer = nil
+	local running = false
+	local issuing = false
+
+	local function stateOf(p)
+		return states[GetPlayerId(p)]
+	end
+
+	-- Ability orders start at 852000: a unit on one is casting or channeling, and a move would cancel it.
+	local function paused(unit)
+		return Cast.active(unit) ~= nil or GetUnitCurrentOrder(unit) >= ABILITY_ORDERS
+	end
+
+	local function setMoveTracking(p, on)
+		local id = GetPlayerId(p)
+		local t = moveTriggers[id]
+		if t == nil or tracking[id] == on then
+			return
+		end
+		tracking[id] = on
+		if on then
+			EnableTrigger(t)
+		else
+			DisableTrigger(t)
+		end
+	end
+
+	local function tick()
+		local now = Clock.now()
+		local busy = false
+		for id = 0, bj_MAX_PLAYERS - 1 do
+			local s = states[id]
+			if s ~= nil then
+				local orders = R.tick(s, now, paused)
+				for i = 1, #orders do
+					local o = orders[i]
+					if UnitAlive(o.unit) then
+						issuing = true
+						IssuePointOrderById(o.unit, ORDER_move, o.x, o.y)
+						issuing = false
+					else
+						R.lost(s, o.unit)
+					end
+				end
+				if s.down and s.phase ~= "idle" then
+					busy = true
+				else
+					setMoveTracking(Player(id), false)
+				end
+			end
+		end
+		if not busy then
+			running = false
+			PauseTimer(timer)
+		end
+	end
+
+	local function wake()
+		if timer == nil then
+			timer = CreateTimer()
+		end
+		if not running then
+			running = true
+			TimerStart(timer, R.TUNING.TICK, true, tick)
+		end
+	end
+
+	function HoldMove.mouseDown(p, button, x, y)
+		local s = stateOf(p)
+		if s == nil then
+			return
+		end
+		if button == MOUSE_BUTTON_TYPE_RIGHT then
+			R.down(s, Clock.now(), x, y)
+			if s.phase ~= "idle" then
+				setMoveTracking(p, true)
+				wake()
+			end
+		elseif button == MOUSE_BUTTON_TYPE_LEFT then
+			R.left(s)
+			setMoveTracking(p, false)
+		end
+	end
+
+	function HoldMove.mouseUp(p, button)
+		local s = stateOf(p)
+		if s ~= nil and button == MOUSE_BUTTON_TYPE_RIGHT then
+			R.up(s)
+			setMoveTracking(p, false)
+		end
+	end
+
+	function HoldMove.mouseMove(p, x, y)
+		local s = stateOf(p)
+		if s ~= nil then
+			R.move(s, x, y)
+		end
+	end
+
+	function HoldMove.enabled(p)
+		local s = stateOf(p)
+		return s ~= nil and s.enabled
+	end
+
+	function HoldMove.setEnabled(p, on)
+		local s = stateOf(p)
+		if s ~= nil then
+			R.setEnabled(s, on)
+			if not on then
+				setMoveTracking(p, false)
+			end
+		end
+	end
+
+	function HoldMove.following(p)
+		local s = stateOf(p)
+		return s ~= nil and R.following(s)
+	end
+
+	local function onOrder(unit, kind, x, y)
+		local s = stateOf(GetOwningPlayer(unit))
+		if s ~= nil then
+			R.order(s, Clock.now(), unit, kind, x, y, issuing)
+		end
+	end
+
+	local function onPointOrder(unit)
+		local id = GetIssuedOrderId()
+		local kind = (id == ORDER_smart or id == ORDER_move) and "ground" or "other"
+		onOrder(unit, kind, GetOrderPointX(), GetOrderPointY())
+	end
+
+	local function onTargetOrder(unit)
+		onOrder(unit, GetIssuedOrderId() == ORDER_smart and "widget" or "other", 0, 0)
+	end
+
+	local function onImmediateOrder(unit)
+		onOrder(unit, "other", 0, 0)
+	end
+
+	local function onLost(unit)
+		local s = stateOf(GetOwningPlayer(unit))
+		if s ~= nil then
+			R.lost(s, unit)
+		end
+	end
+
+	local function onDeselected(unit)
+		local s = stateOf(GetTriggerPlayer())
+		if s ~= nil then
+			R.lost(s, unit)
+		end
+	end
+
+	local function onToggle(p)
+		local on = not HoldMove.enabled(p)
+		HoldMove.setEnabled(p, on)
+		DisplayTextToPlayer(p, 0, 0, "|cffffcc00Hold to move:|r " .. (on and "on" or "off"))
+	end
+
+	function HoldMove.init()
+		bounds = {
+			minX = GetRectMinX(bj_mapInitialPlayableArea), maxX = GetRectMaxX(bj_mapInitialPlayableArea),
+			minY = GetRectMinY(bj_mapInitialPlayableArea), maxY = GetRectMaxY(bj_mapInitialPlayableArea),
+		}
+		local buttons = CreateTrigger()
+		for id = 0, bj_MAX_PLAYERS - 1 do
+			local p = Player(id)
+			if GetPlayerController(p) == MAP_CONTROL_USER and GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING then
+				states[id] = R.new(bounds)
+				TriggerRegisterPlayerEvent(buttons, p, EVENT_PLAYER_MOUSE_DOWN)
+				TriggerRegisterPlayerEvent(buttons, p, EVENT_PLAYER_MOUSE_UP)
+				local move = CreateTrigger()
+				TriggerRegisterPlayerEvent(move, p, EVENT_PLAYER_MOUSE_MOVE)
+				TriggerAddAction(move, function()
+					HoldMove.mouseMove(GetTriggerPlayer(), BlzGetTriggerPlayerMouseX(), BlzGetTriggerPlayerMouseY())
+				end)
+				DisableTrigger(move)
+				moveTriggers[id] = move
+				tracking[id] = false
+			end
+		end
+		TriggerAddAction(buttons, function()
+			local p, button = GetTriggerPlayer(), BlzGetTriggerPlayerMouseButton()
+			if GetTriggerEventId() == EVENT_PLAYER_MOUSE_DOWN then
+				HoldMove.mouseDown(p, button, BlzGetTriggerPlayerMouseX(), BlzGetTriggerPlayerMouseY())
+			else
+				HoldMove.mouseUp(p, button)
+			end
+		end)
+		Events.onUnit(EVENT_PLAYER_UNIT_ISSUED_POINT_ORDER, onPointOrder)
+		Events.onUnit(EVENT_PLAYER_UNIT_ISSUED_TARGET_ORDER, onTargetOrder)
+		Events.onUnit(EVENT_PLAYER_UNIT_ISSUED_ORDER, onImmediateOrder)
+		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onLost)
+		Events.onUnit(EVENT_PLAYER_UNIT_DESELECTED, onDeselected)
+		Events.onPlayerChat("-holdmove", true, onToggle)
+	end
+end
 function InitCustomTriggers()
 	InitTrig_RainInForest()
 	InitTrig_PustoshWater()
@@ -28421,6 +28804,7 @@ function InitCustomTriggers()
 	InitTrig_VKRefresh()
 	InitTrig_VKCommands()
 	InitTrig_VKEndKick()
+	SafeCall(HoldMove.init)
 end
 
 function RunInitializationTriggers()

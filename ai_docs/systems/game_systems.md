@@ -2,7 +2,7 @@
 
 Scope: items (pickup/drop dispatcher), bag, drops, item_sets, save_load, exp_gold, equipment, item_stats, creep_respawn
 (minus the three boss `Resp *` triggers), craft, teleport, damage_printer,
-skill_books, vote_kick. Libraries are documented separately; this file covers how systems use them.
+skill_books, vote_kick, hold_move. Libraries are documented separately; this file covers how systems use them.
 Original JASS: `source/triggers/<Name>.j`; CodeGen library: `source/custom/000_map_header.j`.
 Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); playable slots are ids 1..7.
 
@@ -25,6 +25,7 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `damage_printer.lua` | Configuration; Lua `Damage.onAfter` handler | `Damage.onAfter` |
 | `skill_books.lua` | (Lua) `SkillBooks` (block 8; replaced Update Hero Level Req, Level up spellbook used, Level up skill selected) | item use, per-player dialog click, hero level |
 | `vote_kick.lua` | VKSetup, VKRefresh, VKCommands, VKEndKick | any chat starting with `-` |
+| `hold_move_rules.lua`, `hold_move.lua` | (Lua) `HoldMoveRules` (pure state machine), `HoldMove` (engine glue) | mouse down/up/move, unit order, death and deselect events, `-holdmove` |
 
 Init-time triggers run from `RunInitializationTriggers` (`main/trigger_init.lua`) in this order:
 CodeGen_Init, Exp_Init, Bound_Setup, Respmob_start, Configuration, VKSetup. `SafeCall(Drops.init)` runs from `InitCustomTriggers` after `Boss.init`.
@@ -437,6 +438,43 @@ Chat `-` (players 0..11). `-kick <n|name|color>` starts a 60 s session (allies o
 victim cannot vote); `-yes` / `-no` (exact match, so `-normal` is no vote); abort `-stop|-abort|-cancel` only by the player named `ORPGamer`.
 `udg_VKSetup[5]` is overwritten every 60 s by VKRefresh with the count of playing slots 1..7. VKEndKick (timer `udg_VKTime`):
 kick if `yes == VKSetup[5] - 1` (No votes ignored) → `CustomDefeatBJ` + remove all the player's units.
+
+## Hold to move (`hold_move_rules.lua`, `hold_move.lua`, 2026-12-04)
+
+Holding the right mouse button after a right-click on the ground keeps the clicked units walking after the cursor.
+A plain right-click is untouched: the engine's own smart order (move, attack, pick up, talk) does the work.
+
+- **Split.** `HoldMoveRules` is engine-free (plain-Lua tests in `tests/hold_move_test.lua`): one state per player,
+  events `down` / `up` / `left` / `move` / `order` / `lost` / `setEnabled`, and `tick(state, now, paused)` returns the
+  `{unit, x, y}` move orders to issue. `HoldMove` feeds it from the engine and issues `move` by id.
+- **Tuning** (`HoldMoveRules.TUNING`): `TICK` 0.05 s, `DELAY` 0.25 s held before following starts, `REPEAT` 0.10 s
+  minimum between orders to one unit, `STEP` 48 minimum cursor travel since that unit's last order (a still cursor
+  issues nothing), `CLICK_WINDOW` 0.5 s and `CLICK_MATCH` 256 (see "The click"), `OWN_MATCH` 1.
+- **The click.** A right mouse-down and the smart order it produces count as one click when they arrive within
+  `CLICK_WINDOW` of each other, in either order (which comes first is not known). Followers are the player's units
+  that got a point `smart`/`move` order whose point is within `CLICK_MATCH` of the mouse-down point; that also rejects
+  a minimap right-click (order point far from the cursor). A target order (`smart` on a unit, item, destructable) or
+  any other order adds nothing, so holding on an enemy never pulls the hero off its attack. Selection is not read:
+  the units the click ordered are exactly the selected units that accepted it.
+- **Stops.** Release (right mouse-up), a left mouse-down, `-holdmove` off: following ends for the player. Per unit: a
+  foreign non-move order (spell, stop, hold, attack, item use, the pet follow script's target order), death,
+  deselection (`EVENT_PLAYER_UNIT_DESELECTED`) or a dead unit at order time drops that unit; following ends when no unit
+  is left. Foreign point `move`/`smart` orders while following are ignored (the next re-order wins).
+- **Own orders.** Each issued move is remembered per unit; its order event is recognised by the `issuing` flag (event
+  fired inside `IssuePointOrderById`) or by its exact point (event fired later), so the module never stops itself.
+- **Pause.** No orders to a unit in a `Cast` hold (`Cast.active`) or on an ability order (current order id >= 852000:
+  casting or channeling), because a `move` ends both. A player's spell order also drops the unit (above).
+- **Cursor guards.** Points at exactly 0,0 or outside `bj_mapInitialPlayableArea` are ignored (assumed readings over
+  UI or off the map; `systems/libs.md`, "Mouse events").
+- **Network.** Mouse down/up are registered for every human player at init; each player's mouse-move trigger is
+  enabled only while that player's right button is down and the click is pending or followed: a click that ordered no
+  follower within `CLICK_WINDOW` (an enemy, the minimap, UI) turns it off again. Whether that cuts the traffic is
+  unverified.
+- **Toggle.** On for every human player at start; `-holdmove` (exact) flips it for the caller and prints
+  `Hold to move: on|off`. Not saved.
+- **Tests.** In game (`autotest/tests/hold_move.lua`, `hold_move_*`) the tests call `HoldMove.mouseDown` /
+  `mouseUp` / `mouseMove` (the handlers the mouse triggers call) plus a script `smart` order for the click; the real
+  mouse is untested (`backlog.md`).
 
 ## Suspicious code
 
