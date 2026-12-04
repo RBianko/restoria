@@ -446,10 +446,12 @@ A plain right-click is untouched: the engine's own smart order (move, attack, pi
 
 - **Split.** `HoldMoveRules` is engine-free (plain-Lua tests in `tests/hold_move_test.lua`): one state per player,
   events `down` / `up` / `left` / `move` / `order` / `lost` / `setEnabled`, and `tick(state, now, paused)` returns the
-  `{unit, x, y}` move orders to issue. `HoldMove` feeds it from the engine and issues `move` by id.
+  `{unit, x, y}` move orders to issue plus an optional `{x, y}` arrow to show. `HoldMove` feeds it from the engine,
+  issues `move` by id and draws the arrows.
 - **Tuning** (`HoldMoveRules.TUNING`): `TICK` 0.05 s, `DELAY` 0.25 s held before following starts, `REPEAT` 0.10 s
   minimum between orders to one unit, `STEP` 48 minimum cursor travel since that unit's last order (a still cursor
-  issues nothing), `CLICK_WINDOW` 0.5 s and `CLICK_MATCH` 256 (see "The click"), `OWN_MATCH` 1.
+  issues nothing), `CLICK_WINDOW` 0.5 s and `CLICK_MATCH` 256 (see "The click"), `OWN_MATCH` 1, `ARROW_GAP` 0.35 s
+  and `ARROW_LIFE` 0.55 s (see "Arrows").
 - **The click.** A right mouse-down and the smart order it produces count as one click when they arrive within
   `CLICK_WINDOW` of each other, in either order (which comes first is not known). Followers are the player's units
   that got a point `smart`/`move` order whose point is within `CLICK_MATCH` of the mouse-down point; that also rejects
@@ -470,11 +472,23 @@ A plain right-click is untouched: the engine's own smart order (move, attack, pi
   enabled only while that player's right button is down and the click is pending or followed: a click that ordered no
   follower within `CLICK_WINDOW` (an enemy, the minimap, UI) turns it off again. Whether that cuts the traffic is
   unverified.
+- **Arrows.** The engine draws its green confirmation arrows only for a real click, so the module draws them for its
+  own orders: the stock `UI\Feedback\Confirmation\Confirmation.mdl` (no import), tinted 0,255,0, at the order point
+  on the ground (no z set). The rules mark the first follow order of a hold, then at most one point per `ARROW_GAP` per
+  player: the latest unmarked order point waits out the gap, so a stopped cursor gets one last mark where the units will
+  end up. Release, a left click, `-holdmove` off or the last unit lost drop a waiting mark. The first real click keeps
+  the engine's own arrows; the module's first order comes only after the cursor has moved `STEP`. The effect is created
+  on every client (same handle count) with the model path only for the holder and an empty path for everyone else;
+  after `ARROW_LIFE` (the model's one non-looping `Stand` runs 0.57 s) it gets alpha 0 and is destroyed. The tick timer
+  keeps running while an arrow is alive. Test hooks: `HoldMove.arrowCount(p)`, `HoldMove.lastArrow(p)`.
 - **Toggle.** On for every human player at start; `-holdmove` (exact) flips it for the caller and prints
   `Hold to move: on|off`. Not saved.
 - **Tests.** In game (`autotest/tests/hold_move.lua`, `hold_move_*`) the tests call `HoldMove.mouseDown` /
   `mouseUp` / `mouseMove` (the handlers the mouse triggers call) plus a script `smart` order for the click, on open
-  ground at (256, -11334); 6/6 pass on macOS (2026-12-04). The real mouse is untested (`backlog.md`).
+  ground at (256, -11334); 6/6 pass on macOS (2026-12-04). The real mouse is untested (`backlog.md`). Arrows:
+  `hold_move_arrows_throttled` (1.5 s circular drag: at least 2 arrows, no more than the gap allows, none closer than
+  the gap), `hold_move_arrows_off`, and `hold_move_arrows_screenshot` (capture `hold_move_arrows`: the first arrow is
+  frozen 0.25 s into its animation and `ARROW_LIFE` raised for the test); not yet run in game.
 
 ## Suspicious code
 

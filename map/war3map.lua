@@ -28300,6 +28300,8 @@ HoldMoveRules = {
 		CLICK_WINDOW = 0.50,
 		CLICK_MATCH = 256.00,
 		OWN_MATCH = 1.00,
+		ARROW_GAP = 0.35,
+		ARROW_LIFE = 0.55,
 	},
 }
 
@@ -28348,6 +28350,7 @@ do
 	local function stop(s)
 		s.phase = "idle"
 		s.followers = {}
+		s.arrowX, s.arrowY = nil, nil
 	end
 
 	local function adopt(s, unit, kind, at, x, y)
@@ -28377,6 +28380,7 @@ do
 	function HoldMoveRules.down(s, now, x, y)
 		s.down = true
 		s.followers = {}
+		s.arrowAt, s.arrowX, s.arrowY = nil, nil, nil
 		if not s.enabled or not HoldMoveRules.validPoint(x, y, s.bounds) then
 			s.phase = "idle"
 			return
@@ -28449,7 +28453,8 @@ do
 			s.phase = "follow"
 		end
 		if s.phase ~= "follow" then
-			return orders
+			s.arrowX, s.arrowY = nil, nil
+			return orders, nil
 		end
 		for i = 1, #s.followers do
 			local f = s.followers[i]
@@ -28458,9 +28463,16 @@ do
 				f.x, f.y, f.at = s.cursorX, s.cursorY, now
 				f.own = {x = f.x, y = f.y}
 				orders[#orders + 1] = {unit = f.unit, x = f.x, y = f.y}
+				s.arrowX, s.arrowY = f.x, f.y
 			end
 		end
-		return orders
+		-- The latest unmarked order point waits out the gap, so a stopped cursor still gets its mark.
+		local arrow = nil
+		if s.arrowX ~= nil and (s.arrowAt == nil or now - s.arrowAt >= T.ARROW_GAP - 1e-6) then
+			arrow = {x = s.arrowX, y = s.arrowY}
+			s.arrowAt, s.arrowX, s.arrowY = now, nil, nil
+		end
+		return orders, arrow
 	end
 
 	function HoldMoveRules.following(s)
@@ -28472,6 +28484,7 @@ HoldMove = {}
 do
 	local R = HoldMoveRules
 	local ABILITY_ORDERS = 852000
+	local ARROW_PATH = "UI\\Feedback\\Confirmation\\Confirmation.mdl"
 	local states = {}
 	local moveTriggers = {}
 	local tracking = {}
@@ -28479,6 +28492,9 @@ do
 	local timer = nil
 	local running = false
 	local issuing = false
+	local arrows = {}
+	local arrowCounts = {}
+	local lastArrows = {}
 
 	local function stateOf(p)
 		return states[GetPlayerId(p)]
@@ -28503,13 +28519,37 @@ do
 		end
 	end
 
+	-- Created for every player; only the holder gets the model path, so handle counts stay in step.
+	local function showArrow(id, x, y, now)
+		local e = AddSpecialEffect(GetLocalPlayer() == Player(id) and ARROW_PATH or "", x, y)
+		BlzSetSpecialEffectColor(e, 0, 255, 0)
+		arrows[#arrows + 1] = {effect = e, at = now, id = id}
+		arrowCounts[id] = (arrowCounts[id] or 0) + 1
+		lastArrows[id] = e
+	end
+
+	-- Gone before the model's single 0.57 s sequence ends, so its last frame never lingers.
+	local function expireArrows(now)
+		for i = #arrows, 1, -1 do
+			local a = arrows[i]
+			if now - a.at >= R.TUNING.ARROW_LIFE - 1e-6 then
+				BlzSetSpecialEffectAlpha(a.effect, 0)
+				DestroyEffect(a.effect)
+				if lastArrows[a.id] == a.effect then
+					lastArrows[a.id] = nil
+				end
+				table.remove(arrows, i)
+			end
+		end
+	end
+
 	local function tick()
 		local now = Clock.now()
 		local busy = false
 		for id = 0, bj_MAX_PLAYERS - 1 do
 			local s = states[id]
 			if s ~= nil then
-				local orders = R.tick(s, now, paused)
+				local orders, arrow = R.tick(s, now, paused)
 				for i = 1, #orders do
 					local o = orders[i]
 					if UnitAlive(o.unit) then
@@ -28520,6 +28560,9 @@ do
 						R.lost(s, o.unit)
 					end
 				end
+				if arrow ~= nil then
+					showArrow(id, arrow.x, arrow.y, now)
+				end
 				if s.down and s.phase ~= "idle" then
 					busy = true
 				else
@@ -28527,7 +28570,8 @@ do
 				end
 			end
 		end
-		if not busy then
+		expireArrows(now)
+		if not busy and #arrows == 0 then
 			running = false
 			PauseTimer(timer)
 		end
@@ -28588,6 +28632,14 @@ do
 				setMoveTracking(p, false)
 			end
 		end
+	end
+
+	function HoldMove.arrowCount(p)
+		return arrowCounts[GetPlayerId(p)] or 0
+	end
+
+	function HoldMove.lastArrow(p)
+		return lastArrows[GetPlayerId(p)]
 	end
 
 	function HoldMove.following(p)

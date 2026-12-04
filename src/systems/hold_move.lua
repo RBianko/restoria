@@ -3,6 +3,7 @@ HoldMove = {}
 do
 	local R = HoldMoveRules
 	local ABILITY_ORDERS = 852000
+	local ARROW_PATH = "UI\\Feedback\\Confirmation\\Confirmation.mdl"
 	local states = {}
 	local moveTriggers = {}
 	local tracking = {}
@@ -10,6 +11,9 @@ do
 	local timer = nil
 	local running = false
 	local issuing = false
+	local arrows = {}
+	local arrowCounts = {}
+	local lastArrows = {}
 
 	local function stateOf(p)
 		return states[GetPlayerId(p)]
@@ -34,13 +38,37 @@ do
 		end
 	end
 
+	-- Created for every player; only the holder gets the model path, so handle counts stay in step.
+	local function showArrow(id, x, y, now)
+		local e = AddSpecialEffect(GetLocalPlayer() == Player(id) and ARROW_PATH or "", x, y)
+		BlzSetSpecialEffectColor(e, 0, 255, 0)
+		arrows[#arrows + 1] = {effect = e, at = now, id = id}
+		arrowCounts[id] = (arrowCounts[id] or 0) + 1
+		lastArrows[id] = e
+	end
+
+	-- Gone before the model's single 0.57 s sequence ends, so its last frame never lingers.
+	local function expireArrows(now)
+		for i = #arrows, 1, -1 do
+			local a = arrows[i]
+			if now - a.at >= R.TUNING.ARROW_LIFE - 1e-6 then
+				BlzSetSpecialEffectAlpha(a.effect, 0)
+				DestroyEffect(a.effect)
+				if lastArrows[a.id] == a.effect then
+					lastArrows[a.id] = nil
+				end
+				table.remove(arrows, i)
+			end
+		end
+	end
+
 	local function tick()
 		local now = Clock.now()
 		local busy = false
 		for id = 0, bj_MAX_PLAYERS - 1 do
 			local s = states[id]
 			if s ~= nil then
-				local orders = R.tick(s, now, paused)
+				local orders, arrow = R.tick(s, now, paused)
 				for i = 1, #orders do
 					local o = orders[i]
 					if UnitAlive(o.unit) then
@@ -51,6 +79,9 @@ do
 						R.lost(s, o.unit)
 					end
 				end
+				if arrow ~= nil then
+					showArrow(id, arrow.x, arrow.y, now)
+				end
 				if s.down and s.phase ~= "idle" then
 					busy = true
 				else
@@ -58,7 +89,8 @@ do
 				end
 			end
 		end
-		if not busy then
+		expireArrows(now)
+		if not busy and #arrows == 0 then
 			running = false
 			PauseTimer(timer)
 		end
@@ -119,6 +151,14 @@ do
 				setMoveTracking(p, false)
 			end
 		end
+	end
+
+	function HoldMove.arrowCount(p)
+		return arrowCounts[GetPlayerId(p)] or 0
+	end
+
+	function HoldMove.lastArrow(p)
+		return lastArrows[GetPlayerId(p)]
 	end
 
 	function HoldMove.following(p)

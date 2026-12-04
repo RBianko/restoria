@@ -7,6 +7,8 @@ HoldMoveRules = {
 		CLICK_WINDOW = 0.50,
 		CLICK_MATCH = 256.00,
 		OWN_MATCH = 1.00,
+		ARROW_GAP = 0.35,
+		ARROW_LIFE = 0.55,
 	},
 }
 
@@ -55,6 +57,7 @@ do
 	local function stop(s)
 		s.phase = "idle"
 		s.followers = {}
+		s.arrowX, s.arrowY = nil, nil
 	end
 
 	local function adopt(s, unit, kind, at, x, y)
@@ -84,6 +87,7 @@ do
 	function HoldMoveRules.down(s, now, x, y)
 		s.down = true
 		s.followers = {}
+		s.arrowAt, s.arrowX, s.arrowY = nil, nil, nil
 		if not s.enabled or not HoldMoveRules.validPoint(x, y, s.bounds) then
 			s.phase = "idle"
 			return
@@ -156,7 +160,8 @@ do
 			s.phase = "follow"
 		end
 		if s.phase ~= "follow" then
-			return orders
+			s.arrowX, s.arrowY = nil, nil
+			return orders, nil
 		end
 		for i = 1, #s.followers do
 			local f = s.followers[i]
@@ -165,9 +170,16 @@ do
 				f.x, f.y, f.at = s.cursorX, s.cursorY, now
 				f.own = {x = f.x, y = f.y}
 				orders[#orders + 1] = {unit = f.unit, x = f.x, y = f.y}
+				s.arrowX, s.arrowY = f.x, f.y
 			end
 		end
-		return orders
+		-- The latest unmarked order point waits out the gap, so a stopped cursor still gets its mark.
+		local arrow = nil
+		if s.arrowX ~= nil and (s.arrowAt == nil or now - s.arrowAt >= T.ARROW_GAP - 1e-6) then
+			arrow = {x = s.arrowX, y = s.arrowY}
+			s.arrowAt, s.arrowX, s.arrowY = now, nil, nil
+		end
+		return orders, arrow
 	end
 
 	function HoldMoveRules.following(s)
