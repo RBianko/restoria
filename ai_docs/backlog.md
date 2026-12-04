@@ -10,7 +10,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   - Needs eyes on screen (capture `buff_bar`): the first icon at (0.075, 0.555) right of the hero icon column and under
     the top bar, clear of the multiboard, the day/night clock and the boss damage meter; icon size 0.024 and the time
     text under it; the red debuff border; the forced tooltip (box, title, Buff / Debuff, description, time left);
-    tune `BuffBarPanel.LAYOUT`. Then by hand: a real hover shows the tooltip, the flicker in the last 3 s, 16:9 and the
+    tune `BuffBarPanel.LAYOUT` (x, y, size). Then by hand: a real hover shows the tooltip, the flicker in the last 3 s, 16:9 and the
     expanded multiboard, a Russian client (stock buff names come from the client's language, custom ones are English).
   - Scripted effects without a player-facing name and icon stay invisible until their owner passes `show` (or calls
     `BuffBar.show` / `hide`): the Fallen's souls (`SkillMarks` `SOULS` on the Fallen), the Herald's Rally (`RALLIED` on
@@ -19,9 +19,10 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     (no helper owns it), `Cast.grantInstant` (no production caller). Owner to give names, texts and icons.
   - Custom buffs with placeholder names would show them if they ever land on a hero: `B00R` and `B01B` "123"; buffs
     whose name comes from the game (`BNab`, `BUav`, `Bbsk`, `Bfro`, stock ones) show the client's stock text.
-  - Timers are estimates: the poll that saw the buff + the caster's hero duration; a refresh is any plausible cast of a
-    linked ability within 2 s (an unrelated area cast can restart a timer); a buff from a missile slower than 2 s gets
-    no time. Side guesses (`python3 tools/gen_buffs.py report`) were reviewed once; wrong ones go in `HARMFUL_OVERRIDES`.
+  - Timers are estimates (coordinator ruling 2026-12-04, kept as is): the time counts from the poll that saw the buff,
+    so it can read short by a missile's flight; a unit-target cast that did not land still restarts the target's
+    timer; an area cast restarts timers within its area + 200; a buff from a missile slower than 2 s gets no time;
+    with more than 12 entries in a row the oldest are not shown. Side guesses (`python3 tools/gen_buffs.py report`) were reviewed once; wrong ones go in `HARMFUL_OVERRIDES`.
   - Cost: 224 buff checks per hero every 0.25 s (about 6300 `GetUnitAbilityLevel` calls per second with 7 heroes).
 - Frozen Fields teleport (2026-12-03, branch `feat/tp-frozen-fields`): button "Frozen Fields (40th level)" in the Icy
   Hills dialog to the owner's `TP_frozen_fields`, and a provisional `frozen_fields` zone title box (-17664, -20320)..

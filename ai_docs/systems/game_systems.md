@@ -488,8 +488,9 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
 - **Split.** `BuffBarRules` is engine-free (`tests/buff_bar_test.lua`): cast list and matching, the per-player view
   of native buffs, the scripted entry store, rows, timer texts, flicker alpha. `BuffBar` owns the game state and the
   timer; `BuffBarPanel` draws. Tuning: `BuffBarRules.TUNING` (`POLL` 0.25 s, `WINDOW` 2 s, `MAX` 12 per row,
-  `FLICKER` 3 s, `CYCLE` 0.8 s, `MIN_ALPHA` 90); placement `BuffBarPanel.LAYOUT` (first icon's top left `x` 0.075,
-  `y` 0.555, icon `size` 0.024, `gap` 0.003, row pitch `row` 0.037), the two numbers the game lane tunes from captures.
+  `FLICKER` 3 s, `CYCLE` 0.8 s, `MIN_ALPHA` 90, `AREA` 900 and `MARGIN` 200 for area casts); placement
+  `BuffBarPanel.LAYOUT` (first icon's top left `x` 0.075, `y` 0.555, icon `size` 0.024), what the game lane tunes from
+  captures; the gap (0.003) and the row pitch (size + 0.013) are written at the call site.
 - **Native buffs.** The engine has no native that lists a unit's buffs or gives a buff's time left, so every
   `POLL` the glue checks `GetUnitAbilityLevel(hero, buff) > 0` for every row of `BuffRegistry.buffs` on every
   playing user's hero (224 rows on 2026-12-04: 116 custom, 108 stock). A buff seen for the first time gets its
@@ -513,23 +514,27 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   `Spells.onCast` (the spell effect of every instant spell, items and dummies included; the finish of a `Cast`
   skill) of an ability the registry links to buffs records `{time, buffs, duration, caster, target, area}`, the
   duration read from the casting unit's own ability (`ABILITY_RLF_DURATION_HERO` at its level; the bar is about
-  heroes). A hero who shows a linked buff within `WINDOW` of a plausible cast (the unit target; anyone for area
-  spells; the caster for a no-target spell without area) takes "the poll that saw it + duration"; a later plausible
+  heroes), the cast point (the unit target's position, the target point, or the caster's position for a no-target
+  spell) and the area (`ABILITY_RLF_AREA_OF_EFFECT` at its level). A hero who shows a linked buff within `WINDOW` of a
+  plausible cast (the unit target; for an area spell a hero within area + `MARGIN` of the cast point, a missing or zero
+  area read as `AREA`; the caster for a no-target spell without area) takes "the poll that saw it + duration"; a later plausible
   cast while the buff is on restarts the time (refresh). No matching cast (auras, passives, set bonuses, unknown
   sources) or a zero duration: no time. A buff still on after its time ran out (a paused hero's timers stand still)
   shows without a time.
 - **Scripted effects.** `BuffBar.show(unit, key, {name, icon, tip, duration, stacks, harmful})` creates or replaces
   an entry (it keeps its place), `BuffBar.refresh(unit, key, changes)` changes only the given fields (a `duration`
   restarts the time), `BuffBar.hide(unit, key)`; `duration` nil or 0 lasts until hidden. Entries exist only for a
-  unit that is a player's hero at the time of `show`; death and deindex clear them. Wired helpers, so skills need
-  no edits:
+  unit that is a player's hero at the time of `show`; they end by their owner's hide, their duration (removed by the
+  next poll) or the unit's deindex, not by death: a dead hero draws empty rows and gets his entries back on revive.
+  Helpers tell the bar after the effect and its expiry are set up, through `SafeCall`, so a bar error never breaks
+  them. Wired helpers, so skills need no edits:
   - Boss toolkit (`core/boss_fx.lua`) on heroes, one entry per kind per hero aggregated over that kind's live objects
     (longest time, stacks when more than one): `fight:pause` "Stunned" (`BTNStun`), `fight:slow` "Slowed, Movement
     speed reduced by N%." (`BTNSlow`), `fight:modifier` "Vulnerable" / "Protected" (`BTNCripple` / `BTNDefend`, by the
     product of the multipliers), `fight:shield` "Shield, Absorbs N more damage." (`BTNNeutralManaShield`, updated per
     hit). A `show = {name, icon, tip}` option on the call (third argument of `pause`) replaces the generic texts.
-  - Opt-in `show = {name, icon, tip, harmful}`: `SkillMarks.add(target, name, {..., show})` (key `mark_<name>`,
-    stacks and time of the mark; hidden when the last mark of that name is consumed or removed, expiry by time),
+  - Opt-in `show = {name, icon, tip, harmful}`: `SkillMarks.add(target, name, {..., show})` (key `mark_<name>_<owner number>`, one entry per name and owner,
+    stacks and time of the mark; hidden when that owner's last mark of that name is consumed or removed, expiry by time),
     `UnitDeltas.timed(unit, field, amount, duration, show)` (key `delta_timed <n>`), `Cast.grantInstant(unit,
     {..., show})` (key `cast_instant`, stacks = charges left). No caller passes `show` yet: those effects stay
     invisible (`backlog.md`).
@@ -543,7 +548,10 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   tooltip is attached with `BlzFrameSetTooltip` (local hover, no frame event). If the toc does not load, one chat
   line says so and the slots are built by type (plain tooltip background). Only visibility, textures, texts, alpha
   and sizes change, inside the local player's draw; the lists are game state for everyone (synced events and
-  timers, arrays in registry order, sort by application time then key).
+  timers, arrays in registry order, sort by application time then key). The rows are rebuilt (on every client) only
+  when the hero, his life, his buff set or a scripted entry changed; per tick the panel compares the flicker alpha and
+  the whole seconds left, and builds a time or tooltip string only when it changes. The flicker fades the icon, its
+  time and its stack text, not the tooltip.
 - **Toggle.** On for every playing user at start; `-buffs` (exact) flips it for the caller ("Buff bar: on|off").
   Not saved.
 - **Tests.** Plain: `tests/buff_bar_test.lua`, `tests/buff_registry_test.py`. In game (`autotest/tests/buff_bar.lua`,

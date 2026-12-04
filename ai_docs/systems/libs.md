@@ -251,6 +251,11 @@ Assumed, each with what could fail and the fallback:
   ability, also for item abilities (`BlzGetUnitAbility` on an item's ability) and dummies. If an item ability reads nil or 0,
   that buff shows without a time.
 - A buff lands within `WINDOW` (2 s) of the spell effect (missiles); a slower missile leaves the buff without a time.
+- Native buff timers may stand still under `BlzPauseUnitEx` too (a boss hold, `Dash`), as shown only for `PauseUnit`;
+  the computed time keeps running, so such a buff ends up shown without a time until it ends.
+- `GetSpellTargetX/Y` of a no-target spell read 0,0 or the caster's position (the cast point then falls back to the
+  caster); a point spell aimed exactly at 0,0 is taken as no-target. `ABILITY_RLF_AREA_OF_EFFECT` on the casting unit's
+  ability (already used by `prophet.lua`) gives the radius; 0 or unreadable reads as 900.
 - Frame names `ConsoleUIBackdrop` (parent, Buff Bot's choice; falls back to `ORIGIN_FRAME_GAME_UI`), textures
   `ReplaceableTextures\TeamColor\TeamColor00.blp` (red debuff border strips) and
   `UI\Widgets\ToolTips\Human\human-tooltip-background.blp` (plain fallback tooltip) exist.
