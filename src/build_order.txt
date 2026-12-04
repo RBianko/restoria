@@ -145,6 +145,7 @@ systems/hold_move_rules.lua
 systems/hold_move.lua
 systems/boss_meter.lua
 systems/boss_meter_panel.lua
+systems/buff_bar_rules.lua
 
 main/trigger_init.lua
 main/players.lua
