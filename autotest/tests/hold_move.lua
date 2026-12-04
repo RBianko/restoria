@@ -2,7 +2,7 @@ do
 	local P = Player(0)
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
 	local RIGHT = MOUSE_BUTTON_TYPE_RIGHT
-	local X, Y = 3500, -10000
+	local X, Y = 256, -11334
 	local spawned = {}
 	local castLog = {}
 
@@ -41,7 +41,9 @@ do
 	local function groundClick(units, x, y)
 		HoldMove.mouseDown(P, RIGHT, x, y)
 		for _, u in ipairs(units) do
-			AT_Check(IssuePointOrder(u, "smart", x, y), "smart order rejected")
+			-- The engine returns false for a point smart order it does carry out.
+			IssuePointOrder(u, "smart", x, y)
+			AT_Equal(GetUnitCurrentOrder(u), ORDER_smart, "order after the smart click")
 		end
 	end
 
