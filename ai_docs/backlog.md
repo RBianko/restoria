@@ -3,22 +3,22 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
-- Buff bar (2026-12-04, branch `feat/buff-panel`, `systems/game_systems.md` "Buff bar"): not run in game. Autotests for
-  the game lane: `--only buff_bar_data,buff_bar_self_buff_timer_refresh,buff_bar_creep_debuff,buff_bar_aura_without_timer,buff_bar_dispel,buff_bar_paused_hero,buff_bar_scripted_api,buff_bar_boss_toolkit,buff_bar_follows_profession_swap,buff_bar_toggle_command,buff_bar_screenshot`.
-  Engine assumptions in `systems/libs.md` "Buff bar" (toc and fdf templates, hover tooltip on a `FRAME`, tooltip height,
-  alpha on the root, ability natives on buff ids, item ability durations). Open:
-  - Needs eyes on screen (capture `buff_bar`): the first icon at (0.075, 0.555) right of the hero icon column and under
-    the top bar, clear of the multiboard, the day/night clock and the boss damage meter; icon size 0.024 and the time
-    text under it; the red debuff border; the forced tooltip (box, title, Buff / Debuff, description, time left);
-    tune `BuffBarPanel.LAYOUT` (x, y, size). Then by hand: a real hover shows the tooltip, the flicker in the last 3 s, 16:9 and the
-    expanded multiboard, a Russian client (stock buff names come from the client's language, custom ones are English).
+- Buff bar (2026-12-04, merged 6d3d159, test build b012, `systems/game_systems.md` "Buff bar"): run in game on macOS,
+  `buff_bar_*` 12/12, templated frames live (toc loads), captures `~/Downloads/claude/restoria/screens/buff_bar{,_debuff_tip}{,_crop}.png`.
+  Fixed after the captures: tooltip drawn under later icons (7878238), stock buffs titled by their rawcode (3e02225).
+  Engine facts in `systems/libs.md` "Buff bar". Open:
+  - Needs the owner's hand and eyes: a real hover shows the tooltip (a script cannot hover), the flicker in motion, 16:9
+    and the expanded multiboard, a full row of 12 icons next to the day/night clock, a long tooltip over the zone title.
+  - The tooltip's separator line under the title is not drawn (the fdf's `ToolTipHorizontalSeparator`); cosmetic.
+  - Stock buffs show the name of an ability that applies them, in the client's language (Russian on a ruRU client), and
+    no description; custom buffs are English. Item ability durations and area casts are not covered by a test.
   - Scripted effects without a player-facing name and icon stay invisible until their owner passes `show` (or calls
     `BuffBar.show` / `hide`): the Fallen's souls (`SkillMarks` `SOULS` on the Fallen), the Herald's Rally (`RALLIED` on
     allies), the Warcrafter's drums mark (`DRUMS`; its native `B8W1` shows), Grove Ring Barkskin (`UnitDeltas.timed`
     armor in `unique_items.lua`), the Deadly Way bile slow (`UnitDeltas.set` move speed on the hero), Askara's Soul Link
     (no helper owns it), `Cast.grantInstant` (no production caller). Owner to give names, texts and icons.
   - Custom buffs with placeholder names would show them if they ever land on a hero: `B00R` and `B01B` "123"; buffs
-    whose name comes from the game (`BNab`, `BUav`, `Bbsk`, `Bfro`, stock ones) show the client's stock text.
+    without a name of their own (`BNab`, `BUav`, `Bbsk`, `Bfro`, stock ones) show the name of an ability that applies them.
   - Timers are estimates (coordinator ruling 2026-12-04, kept as is): the time counts from the poll that saw the buff,
     so it can read short by a missile's flight; a unit-target cast that did not land still restarts the target's
     timer; an area cast restarts timers within its area + 200; a buff from a missile slower than 2 s gets no time;
@@ -304,9 +304,10 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     mouse-move events and whether disabling the trigger cuts it.
   - Decisions to confirm: a foreign order drops only the unit that got it (the pet follow script's order would otherwise
     stop the hero); a player's spell order ends following for that hero instead of pausing it; the toggle is not saved.
-  - Click arrows while following (2026-12-04, branch `fix/hold-move-arrows`): stock confirmation model tinted green,
-    throttled to one per 0.35 s, for the holder only. Not seen in game yet: tint, height, empty-path local visibility,
-    the look at 0.55 s life; `hold_move_arrows_*` not run, capture `hold_move_arrows` needs eyes.
+  - Click arrows while following (2026-12-04, merged fc29ea4, test build b012): stock confirmation model tinted green,
+    throttled to one per 0.35 s, for the holder only. In game: `hold_move_arrows_*` 3/3; the captures
+    `hold_move_arrows{,_t45,_t54}{,_crop}.png` show the engine's arrows in green on the ground at normal size, a speck at
+    0.54 s (the 0.55 s cut is invisible). Not shown: the empty model path for other players (multiplayer, owner).
 
 - Boss damage meter (2026-12-04, merged 0091268, test build b011, `systems/bosses.md` "Boss damage meter").
   Autotests `boss_meter_*` 7/7 on macOS; close button, frame visibility, alpha and resize confirmed (`systems/libs.md`);

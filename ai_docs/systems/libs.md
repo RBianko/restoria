@@ -225,40 +225,45 @@ Assumed, each with what could fail:
   does not depend on this).
 - A shift-queued right-click is indistinguishable from a plain one; holding after it replaces the queue with moves.
 
-### Buff bar (2026-12-04, not run in game yet)
+### Buff bar (2026-12-04, run in game on macOS)
 `systems/buff_bar*.lua` (`game_systems.md` "Buff bar"). Already shown elsewhere and relied on: `GetUnitAbilityLevel(u, buffId) > 0`
-reads a buff (many autotests); `BlzGetAbilityRealLevelField(BlzGetUnitAbility(u, id), ABILITY_RLF_DURATION_HERO, level - 1)`
-on a unit's ability (`rider.lua`, `cast_t1` tests); buff timers stand still on a paused unit; an aura buff lingers after
-leaving or the ward's death; a self-only aura skips an invulnerable unit; `UnitRemoveBuffs` by side; `TEXT` and `BACKDROP`
-frames by type, `BlzFrameSetTexture`, `BlzFrameIsVisible`. The engine has no native that lists a unit's buffs or returns a
-buff's remaining time, hence the polling and the cast-based timers.
+reads a buff (many autotests); buff timers stand still on a paused unit; an aura buff lingers after leaving or the ward's
+death; a self-only aura skips an invulnerable unit; `UnitRemoveBuffs` by side; `TEXT` and `BACKDROP` frames by type,
+`BlzFrameSetTexture`, `BlzFrameIsVisible`. The engine has no native that lists a unit's buffs or returns a buff's remaining
+time, hence the polling and the cast-based timers.
 
-Assumed, each with what could fail and the fallback:
-- `BlzLoadTOCFile("war3mapImported\\RestoriaBuffBar.toc")` loads the two imported fdf files, and `BlzCreateFrame(template,
-  owner, 0, n)` + `BlzGetFrameByName(child, n)` return the slot's children (first fdf use in this map). Fallback in code: one
-  chat line and slots built by type; a slot whose template does not create falls back alone.
-- `BlzFrameSetTooltip(slotRoot, tooltip)` shows the tooltip while the cursor is over the `FRAME` root, with the bar's parent
-  disabled (`BlzFrameSetEnable(parent, false)`, copied from Buff Bot). If hover does not reach it, there is no tooltip; the
-  screenshot test forces one visible, which proves the layout, not the hover.
-- `BlzFrameGetHeight` of a `TEXT` sized `(w, 0)` returns its wrapped height (Buff Bot sizes the tooltip box from it); if not,
-  the box keeps a wrong height.
-- `BlzFrameSetAlpha` on the slot root fades its children (flicker); if not, only the root fades and nothing visible flickers.
-- `BlzGetAbilityTooltip(buffId, 0)`, `BlzGetAbilityExtendedTooltip(buffId, 0)`, `BlzGetAbilityIcon(buffId)` and
-  `GetObjectName(buffId)` return the buff's status bar title, text and icon (used only for stock buffs, whose texts the
-  generator cannot read; custom buffs carry `ftip` / `fube` / `fart` in the registry). Fallbacks: the next native, then the
-  rawcode as the name, an empty description and `BTNTemp`. The texts are in the client's language (local draw only).
-- The duration read at the cast is the one the engine gives a hero: `ABILITY_RLF_DURATION_HERO` of the casting unit's
-  ability, also for item abilities (`BlzGetUnitAbility` on an item's ability) and dummies. If an item ability reads nil or 0,
-  that buff shows without a time.
-- A buff lands within `WINDOW` (2 s) of the spell effect (missiles); a slower missile leaves the buff without a time.
-- Native buff timers may stand still under `BlzPauseUnitEx` too (a boss hold, `Dash`), as shown only for `PauseUnit`;
-  the computed time keeps running, so such a buff ends up shown without a time until it ends.
-- `GetSpellTargetX/Y` of a no-target spell read 0,0 or the caster's position (the cast point then falls back to the
-  caster); a point spell aimed exactly at 0,0 is taken as no-target. `ABILITY_RLF_AREA_OF_EFFECT` on the casting unit's
-  ability (already used by `prophet.lua`) gives the radius; 0 or unreadable reads as 900.
-- Frame names `ConsoleUIBackdrop` (parent, Buff Bot's choice; falls back to `ORIGIN_FRAME_GAME_UI`), textures
-  `ReplaceableTextures\TeamColor\TeamColor00.blp` (red debuff border strips) and
-  `UI\Widgets\ToolTips\Human\human-tooltip-background.blp` (plain fallback tooltip) exist.
+Settled in game (`buff_bar_*`, captures `~/Downloads/claude/restoria/screens/buff_bar*.png`, 2026-12-04):
+- Confirmed: `BlzLoadTOCFile("war3mapImported\\RestoriaBuffBar.toc")` returns true and loads both imported fdf files (CRLF,
+  blank last line, imp flag 8); `BlzCreateFrame(template, owner, 0, n)` + `BlzGetFrameByName(child, n)` return every child
+  (`templated frames true`, no fallback line). The templated frames are live; the plain fallback has not run.
+- Confirmed: `ConsoleUIBackdrop` exists and serves as the bar's parent; `ReplaceableTextures\TeamColor\TeamColor00.blp`
+  draws the red debuff border. `UI\Widgets\ToolTips\Human\human-tooltip-background.blp` (fallback only): not shown.
+- Confirmed: a frame created later draws over earlier siblings, children included: a tooltip that is a child of its slot
+  lay under the next slots' icons and time text. Tooltips are children of the bar at level 5.
+- Confirmed: `BlzFrameGetHeight` of a `TEXT` sized `(w, 0)` returns its wrapped height (a two-line and a one-line description
+  give boxes that fit). `BlzFrameSetAlpha` on icon, time and stack text fades them (debuffs in their last 3 s in the capture).
+- Not shown: hover. `BlzFrameSetTooltip(slotRoot, tooltip)` is in place; a script cannot move the cursor, the captures force
+  the tooltip visible. The owner checks by hand. The tooltip's separator line (`ToolTipHorizontalSeparator`) is not visible.
+- Refuted: `BlzGetAbilityTooltip(buffId, 0)` ("Tool tip missing!"), `GetObjectName(buffId)` ("Default string"),
+  `BlzGetAbilityIcon(buffId)` (`BTNTemp`) and `BlzGetAbilityExtendedTooltip(buffId, 0)` (empty) know nothing of buff ids, stock
+  (`Bslo`, `BHbd`) or custom (`B00W`, `B2W1`). Closest working version: a stock buff takes `GetObjectName` of an ability that
+  applies it, stock abilities first (`Aslo` gives "Замедление" on the ruRU client; the custom `A2N4` reads "Fall Back slow
+  (dummy)"), no description; icons come from the registry.
+- Confirmed: `ABILITY_RLF_DURATION_HERO` of the casting unit's ability (hero ability `A02O` 5 s, dummy-cast `A2N4` 2 s,
+  `A2W7` 12 s); refresh by recast. Item abilities: not shown. `ABILITY_RLF_AREA_OF_EFFECT`: no area spell ran.
+- Confirmed: `GetSpellTargetX/Y` of a no-target spell (`A02O`) read 0, 0; the cast point then falls back to the caster.
+- Confirmed: a native buff on a hero held by `BlzPauseUnitEx` runs out on time (slow gone after 2.6 s), unlike `PauseUnit`
+  (slow kept, shown without a time).
+- Confirmed: `ReviveHero` + `Respawn.revived` bring a dead hero's scripted entries back (`buff_bar_scripted_api`).
+- Assumed still: a buff lands within `WINDOW` (2 s) of the spell effect (missiles); a slower missile leaves it without a time.
+
+### Hold to move arrows (2026-12-04, run in game on macOS)
+Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_crop}.png`, test `hold_move_arrows_screenshot`.
+- Confirmed: `AddSpecialEffect("UI\\Feedback\\Confirmation\\Confirmation.mdl", x, y)` draws the stock confirmation arrows on the
+  ground at terrain height, at the engine's size, with no import, no `.mdx` and no z. The stock model is white (the engine
+  tints it); `BlzSetSpecialEffectColor(e, 0, 255, 0)` makes it the move-order green.
+- Confirmed: at 0.54 s of its `Stand` the model has shrunk to a speck, so destroying it at 0.55 s cuts nothing visible.
+- Not shown: the empty model path for other players (single player only); multiplayer check by the owner.
 
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).

@@ -474,8 +474,9 @@ A plain right-click is untouched: the engine's own smart order (move, attack, pi
   follower within `CLICK_WINDOW` (an enemy, the minimap, UI) turns it off again. Whether that cuts the traffic is
   unverified.
 - **Arrows.** The engine draws its green confirmation arrows only for a real click, so the module draws them for its
-  own orders: the stock `UI\Feedback\Confirmation\Confirmation.mdl` (no import), tinted 0,255,0, at the order point
-  on the ground (no z set). The rules mark the first follow order of a hold, then at most one point per `ARROW_GAP` per
+  own orders: the stock `UI\Feedback\Confirmation\Confirmation.mdl` (no import; the model is white, the engine tints
+  it), tinted 0,255,0, at the order point on the ground (no z set); in game it matches the engine's arrows in size,
+  height and colour (`systems/libs.md` "Hold to move arrows"). The rules mark the first follow order of a hold, then at most one point per `ARROW_GAP` per
   player: the latest unmarked order point waits out the gap, so a stopped cursor gets one last mark where the units will
   end up. Release, a left click, `-holdmove` off or the last unit lost drop a waiting mark. The first real click keeps
   the engine's own arrows; the module's first order comes only after the cursor has moved `STEP`. The effect is created
@@ -488,10 +489,11 @@ A plain right-click is untouched: the engine's own smart order (move, attack, pi
   `mouseUp` / `mouseMove` (the handlers the mouse triggers call) plus a script `smart` order for the click, on open
   ground at (256, -11334); 6/6 pass on macOS (2026-12-04). The real mouse is untested (`backlog.md`). Arrows:
   `hold_move_arrows_throttled` (1.5 s circular drag: at least 2 arrows, no more than the gap allows, none closer than
-  the gap), `hold_move_arrows_off`, and `hold_move_arrows_screenshot` (capture `hold_move_arrows`: the first arrow is
-  frozen 0.25 s into its animation and `ARROW_LIFE` raised for the test); not yet run in game.
+  the gap), `hold_move_arrows_off`, and `hold_move_arrows_screenshot` (captures `hold_move_arrows{,_t45,_t54}`: the
+  arrow and an untinted stock copy frozen at 0.25, 0.45 and 0.54 s on open ground at (456, -11584), `ARROW_LIFE` raised
+  for the test); 9/9 `hold_move_*` pass on macOS (2026-12-04).
 
-## Buff bar (`buff_bar_rules.lua`, `buff_bar.lua`, `buff_bar_panel.lua`, 2026-12-04, branch `feat/buff-panel`)
+## Buff bar (`buff_bar_rules.lua`, `buff_bar.lua`, `buff_bar_panel.lua`, 2026-12-04, merged 6d3d159)
 
 Owner: "панель баффов сверху" (style of the Hive resource Buff Bot v1.3.2 by Antares; our own light bar, not the
 framework). Each player sees the buffs and debuffs on their own hero (`udg_HeroPlayer[pid]`, so the bar follows the
@@ -503,8 +505,8 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   of native buffs, the scripted entry store, rows, timer texts, flicker alpha. `BuffBar` owns the game state and the
   timer; `BuffBarPanel` draws. Tuning: `BuffBarRules.TUNING` (`POLL` 0.25 s, `WINDOW` 2 s, `MAX` 12 per row,
   `FLICKER` 3 s, `CYCLE` 0.8 s, `MIN_ALPHA` 90, `AREA` 900 and `MARGIN` 200 for area casts); placement
-  `BuffBarPanel.LAYOUT` (first icon's top left `x` 0.075, `y` 0.555, icon `size` 0.024), what the game lane tunes from
-  captures; the gap (0.003) and the row pitch (size + 0.013) are written at the call site.
+  `BuffBarPanel.LAYOUT` (first icon's top left `x` 0.05, `y` 0.555, icon `size` 0.024, set from the capture of
+  2026-12-04); the gap (0.003) and the row pitch (size + 0.013) are written at the call site.
 - **Native buffs.** The engine has no native that lists a unit's buffs or gives a buff's time left, so every
   `POLL` the glue checks `GetUnitAbilityLevel(hero, buff) > 0` for every row of `BuffRegistry.buffs` on every
   playing user's hero (224 rows on 2026-12-04: 116 custom, 108 stock). A buff seen for the first time gets its
@@ -516,9 +518,9 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   Pruned fields (`abuf`, `atar`, `aare`) read the stock base per level. Stock data is the committed snapshot
   `tools/api/stock_buffs.txt` (`python3 -I tools/gen_buffs.py stock` reads the installed game). Name and description
   come from the custom buff's `ftip` / `fube` (with `war3map.wts`), the icon from `fart` or the stock `Buffart`. Stock
-  buff texts are not in the snapshot (the installed game is ruRU; English strings are not on disk), so the panel asks
-  `BlzGetAbilityTooltip` / `BlzGetAbilityExtendedTooltip` / `GetObjectName` / `BlzGetAbilityIcon` at draw time (the
-  client's language; unverified on buff ids, `systems/libs.md`). Side: a buff is a debuff when more linking abilities
+  buff texts are not in the snapshot (the installed game is ruRU; English strings are not on disk), and the ability
+  natives return nothing for buff ids (`systems/libs.md`), so a stock buff is named at draw time by `GetObjectName` of
+  an ability that applies it (stock abilities first; the client's language) and has no description. Side: a buff is a debuff when more linking abilities
   target only enemies than only friends (a custom buff without links of its own takes its base's links), corrected by
   `HARMFUL_OVERRIDES` in the generator (self buffs of abilities that hit enemies: Immolation, Bladestorm, Wind Walk,
   Drain caster; Thunder Clap, Blizzard, poison: debuffs; the Fallen's `B01C`). `python3 tools/gen_buffs.py report`
@@ -559,7 +561,9 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   title, type, value and separator) listed in `RestoriaBuffBar.toc`, loaded with `BlzLoadTOCFile` on a 0 s timer
   after init; 24 slots (12 per row) are created once under a `FRAME` on `ConsoleUIBackdrop` (level 1, disabled, as
   Buff Bot does), never per buff. Debuff slots carry a red border of four `BACKDROP` strips (`TeamColor00`). The
-  tooltip is attached with `BlzFrameSetTooltip` (local hover, no frame event). If the toc does not load, one chat
+  tooltip is attached with `BlzFrameSetTooltip` (local hover, no frame event); it is a child of the bar at level 5 (a
+  child of its slot drew under the later slots), opens under the debuff row, left-aligned with its icon, and hides with
+  its slot. If the toc does not load, one chat
   line says so and the slots are built by type (plain tooltip background). Only visibility, textures, texts, alpha
   and sizes change, inside the local player's draw; the lists are game state for everyone (synced events and
   timers, arrays in registry order, sort by application time then key). The rows are rebuilt (on every client) only
@@ -569,12 +573,13 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
 - **Toggle.** On for every playing user at start; `-buffs` (exact) flips it for the caller ("Buff bar: on|off").
   Not saved.
 - **Tests.** Plain: `tests/buff_bar_test.lua`, `tests/buff_registry_test.py`. In game (`autotest/tests/buff_bar.lua`,
-  `buff_bar_*`, not run yet): data, self buff timer and refresh (`A02O` Fury on the hero, 5 s), creep debuff (`A2N4`
-  slow by `DummyCast` from a Neutral Aggressive source, 2 s), aura without a timer (`A2W4` on a footman, then leaving
-  it), dispel (`B8W1` War Drums removed by `UnitRemoveAbility` and `UnitRemoveBuffs`, and not landing on an
-  invulnerable hero), paused hero, API (stacks, refresh, expiry, hide, non-hero ignored), boss toolkit (Vulfern
-  fight: slow, hold, shield), profession swap, `-buffs`, screenshot `buff_bar` (6+ buffs, 3+ debuffs, one tooltip
-  forced visible with `BuffBarPanel.showTooltip`).
+  `buff_bar_*`, 12/12 on macOS 2026-12-04): data, self buff timer and refresh (`A02O` Fury on the hero, 5 s), creep
+  debuff (`A2N4` slow by `DummyCast` from a Neutral Aggressive source, 2 s), stock buff name (`Bslo` titled by `Aslo`),
+  aura without a timer (`A2W4` on a footman, then leaving it), dispel (`B8W1` War Drums removed by `UnitRemoveAbility`
+  and `UnitRemoveBuffs`, and not landing on an invulnerable hero), paused hero (`PauseUnit` and `BlzPauseUnitEx`), API
+  (stacks, refresh, expiry, hide, death and revive, non-hero ignored), boss toolkit (Vulfern fight: slow, hold, shield),
+  profession swap, `-buffs`, screenshots `buff_bar` (6 buffs, 3 debuffs, a buff tooltip forced visible with
+  `BuffBarPanel.showTooltip`) and `buff_bar_debuff_tip`.
 
 ## Suspicious code
 
