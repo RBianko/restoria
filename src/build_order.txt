@@ -140,6 +140,8 @@ systems/teleport.lua
 systems/damage_printer.lua
 systems/skill_books.lua
 systems/vote_kick.lua
+systems/boss_meter.lua
+systems/boss_meter_panel.lua
 
 main/trigger_init.lua
 main/players.lua

@@ -245,6 +245,9 @@ for _, fn in ipairs(attackHandlers) do
 	GetAttacker = GetAttackerSaved
 end
 check(fight.target == tank, "target tracked")
+local add = fight:spawn("nadd", 0, 0)
+check(Boss.fightOf(ogre) == fight and Boss.fightOf(add) == fight, "fightOf: the boss and its tracked add")
+check(Boss.fightOf(tank) == nil, "fightOf: other units have no fight")
 local picked = Boss.pickHeroes(fight, {avoidTarget = true})
 check(#picked == 1 and picked[1] == mage, "pickHeroes avoids the target")
 picked = Boss.pickHeroes(fight, {count = 2, avoidTarget = true})
@@ -373,6 +376,7 @@ fight:slow{unit = mage, by = 0.40, seconds = 30}
 local tag2 = fight:textTag(ogre, "x")
 check(BossFx.paused(mage) and BossFx.live("hold") == 2, "holds before reset")
 Boss.reset("ogre")
+check(Boss.fightOf(ogre) == nil and Boss.fightOf(add) == nil, "fightOf is nil after a reset")
 check(not BossFx.paused(mage) and not BossFx.paused(ogre) and lastHold.gone, "reset releases every hold")
 check(BossFx.taken(ogre) == 1 and BossFx.shieldLeft(ogre) == 0, "reset drops modifiers and shields")
 check(beam2.gone and bolts[2].destroyed == 1 and tag2.gone and disc.image.destroyed == 1 and line.gone and cone.gone, "reset removes beams, tags and marks")

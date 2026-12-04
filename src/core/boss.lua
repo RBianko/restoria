@@ -22,6 +22,7 @@ do
 	local scratch = nil
 	local clock = nil
 	local started = false
+	local trackedBy = {}
 
 	local function emit(def, what, gen, data)
 		local event = {id = def.id, gen = gen or def.gen, what = what, t = clock and TimerGetElapsed(clock) or 0, data = data}
@@ -247,6 +248,9 @@ do
 
 	function Fight:track(u)
 		self.units[#self.units + 1] = u
+		if u ~= nil then
+			trackedBy[u] = self
+		end
 		return u
 	end
 
@@ -378,6 +382,11 @@ do
 		end
 		for i = 1, #fight.effects do
 			DestroyEffect(fight.effects[i])
+		end
+		for i = 1, #fight.units do
+			if trackedBy[fight.units[i]] == fight then
+				trackedBy[fight.units[i]] = nil
+			end
 		end
 		if keepUnits then
 			def.leftovers = fight.units
@@ -677,6 +686,19 @@ do
 	function Boss.unit(id)
 		local def = byId[id]
 		return def and def.unit
+	end
+
+	-- The live fight that owns the unit: the bound boss of an active fight, or a unit that fight tracks.
+	function Boss.fightOf(u)
+		local def = byUnit[u]
+		if def ~= nil then
+			return def.fight
+		end
+		local fight = trackedBy[u]
+		if fight ~= nil and fight:alive() then
+			return fight
+		end
+		return nil
 	end
 
 	function Boss.reset(id)
