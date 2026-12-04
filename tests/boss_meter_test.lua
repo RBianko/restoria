@@ -107,10 +107,15 @@ check(BossMeter.plain("|cFF5A788CAskara|r") == "Askara" and BossMeter.plain("Gri
 check(BossMeter.clip("Shortname", 12) == "Shortname" and BossMeter.clip("Averyverylongname", 12) == "Averyverylon", "clip to 12 characters")
 check(BossMeter.clip("Name#1234", 12) == "Name", "clip drops the battle tag")
 check(BossMeter.clip("Пётрпётрпётрпётр", 12) == "Пётрпётрпётр", "clip counts UTF-8 characters")
-local r, g, b = BossMeter.rgb("|CFFFF0342")
-check(r == 255 and g == 3 and b == 66, "rgb parses a colour code")
-r, g, b = BossMeter.rgb(nil)
-check(r == 255 and g == 255 and b == 255, "rgb falls back to white")
+local function tint(code, er, eg, eb)
+	local tr, tg, tb = BossMeter.tint(code)
+	check(tr == er and tg == eg and tb == eb, "tint " .. tostring(code) .. ": " .. tr .. "," .. tg .. "," .. tb)
+end
+tint("|CFFFF0303", 150, 2, 2)
+tint("|cfffffc00", 150, 148, 0)
+tint("|CFF540081", 98, 0, 150)
+tint("|cff000000", 110, 110, 110)
+tint(nil, 110, 110, 110)
 
 -- Engine wiring
 BossMeter.init()

@@ -28788,12 +28788,18 @@ do
 		return cut and name:sub(1, cut - 1) or name
 	end
 
-	function BossMeter.rgb(code)
+	function BossMeter.tint(code)
 		local r, g, b = tostring(code or ""):match("^|[cC]%x%x(%x%x)(%x%x)(%x%x)")
 		if r == nil then
-			return 255, 255, 255
+			return 110, 110, 110
 		end
-		return tonumber(r, 16), tonumber(g, 16), tonumber(b, 16)
+		r, g, b = tonumber(r, 16), tonumber(g, 16), tonumber(b, 16)
+		local top = math.max(r, g, b)
+		if top == 0 then
+			return 110, 110, 110
+		end
+		local k = 150 / top
+		return math.floor(r * k + 0.5), math.floor(g * k + 0.5), math.floor(b * k + 0.5)
 	end
 
 	local function playerInfo(id)
@@ -29095,14 +29101,14 @@ do
 		for i = 1, BossMeterPanel.MAX_ROWS do
 			local r, s = rows[i], summary.rows[i]
 			if i <= n then
-				BlzFrameSetText(r.name, (s.color or "|cffffffff") .. (s.name or ("Player " .. (s.id + 1))) .. "|r")
+				BlzFrameSetText(r.name, "|cffffffff" .. (s.name or ("Player " .. (s.id + 1))) .. "|r")
 				BlzFrameSetText(r.damage, BossMeter.short(s.damage))
 				BlzFrameSetText(r.share, BossMeter.percent(s.share))
 				BlzFrameSetText(r.dps, BossMeter.short(s.dps))
 				BlzFrameSetText(r.heal, s.heal > 0 and BossMeter.short(s.heal) or "|cff777777-|r")
-				local cr, cg, cb = BossMeter.rgb(s.color)
-				BlzFrameSetVertexColor(r.bar, BlzConvertColor(255, cr // 2, cg // 2, cb // 2))
-				BlzFrameSetValue(r.bar, s.share * 100)
+				local cr, cg, cb = BossMeter.tint(s.color)
+				BlzFrameSetVertexColor(r.bar, BlzConvertColor(255, cr, cg, cb))
+				BlzFrameSetValue(r.bar, math.max(s.share * 100, 3))
 			end
 			showRow(r, i <= n)
 		end

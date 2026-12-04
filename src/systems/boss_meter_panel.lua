@@ -127,14 +127,14 @@ do
 		for i = 1, BossMeterPanel.MAX_ROWS do
 			local r, s = rows[i], summary.rows[i]
 			if i <= n then
-				BlzFrameSetText(r.name, (s.color or "|cffffffff") .. (s.name or ("Player " .. (s.id + 1))) .. "|r")
+				BlzFrameSetText(r.name, "|cffffffff" .. (s.name or ("Player " .. (s.id + 1))) .. "|r")
 				BlzFrameSetText(r.damage, BossMeter.short(s.damage))
 				BlzFrameSetText(r.share, BossMeter.percent(s.share))
 				BlzFrameSetText(r.dps, BossMeter.short(s.dps))
 				BlzFrameSetText(r.heal, s.heal > 0 and BossMeter.short(s.heal) or "|cff777777-|r")
-				local cr, cg, cb = BossMeter.rgb(s.color)
-				BlzFrameSetVertexColor(r.bar, BlzConvertColor(255, cr // 2, cg // 2, cb // 2))
-				BlzFrameSetValue(r.bar, s.share * 100)
+				local cr, cg, cb = BossMeter.tint(s.color)
+				BlzFrameSetVertexColor(r.bar, BlzConvertColor(255, cr, cg, cb))
+				BlzFrameSetValue(r.bar, math.max(s.share * 100, 3))
 			end
 			showRow(r, i <= n)
 		end

@@ -112,12 +112,18 @@ do
 		return cut and name:sub(1, cut - 1) or name
 	end
 
-	function BossMeter.rgb(code)
+	function BossMeter.tint(code)
 		local r, g, b = tostring(code or ""):match("^|[cC]%x%x(%x%x)(%x%x)(%x%x)")
 		if r == nil then
-			return 255, 255, 255
+			return 110, 110, 110
 		end
-		return tonumber(r, 16), tonumber(g, 16), tonumber(b, 16)
+		r, g, b = tonumber(r, 16), tonumber(g, 16), tonumber(b, 16)
+		local top = math.max(r, g, b)
+		if top == 0 then
+			return 110, 110, 110
+		end
+		local k = 150 / top
+		return math.floor(r * k + 0.5), math.floor(g * k + 0.5), math.floor(b * k + 0.5)
 	end
 
 	local function playerInfo(id)
