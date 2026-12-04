@@ -192,10 +192,23 @@ do
 		end)
 	end
 
+	local function barKey(name)
+		return "mark_" .. name
+	end
+
+	-- opts.show = {name, icon, tip, harmful} puts the mark on the buff bar of the hero carrying it.
 	function SkillMarks.add(target, name, opts)
 		local mark = game().add(target, name, opts)
 		if mark.expires ~= nil then
 			startSweep()
+		end
+		if opts ~= nil and opts.show ~= nil then
+			mark.show = opts.show
+		end
+		local show = mark.show
+		if show ~= nil then
+			BuffBar.show(target, barKey(name), {name = show.name, icon = show.icon, tip = show.tip, harmful = show.harmful,
+				duration = mark.expires ~= nil and mark.expires - Clock.now() or nil, stacks = mark.stacks})
 		end
 		return mark
 	end
@@ -209,11 +222,15 @@ do
 	end
 
 	function SkillMarks.consume(target, name, owner)
-		return game().consume(target, name, owner)
+		local stacks, mark = game().consume(target, name, owner)
+		if mark ~= nil and mark.show ~= nil and game().get(target, name) == nil then
+			BuffBar.hide(target, barKey(name))
+		end
+		return stacks, mark
 	end
 
 	function SkillMarks.remove(target, name, owner)
-		game().remove(target, name, owner)
+		SkillMarks.consume(target, name, owner)
 	end
 
 	function SkillMarks.clear(target)

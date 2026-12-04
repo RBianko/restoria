@@ -938,10 +938,23 @@ do
 		end)
 	end
 
+	local function barKey(name)
+		return "mark_" .. name
+	end
+
+	-- opts.show = {name, icon, tip, harmful} puts the mark on the buff bar of the hero carrying it.
 	function SkillMarks.add(target, name, opts)
 		local mark = game().add(target, name, opts)
 		if mark.expires ~= nil then
 			startSweep()
+		end
+		if opts ~= nil and opts.show ~= nil then
+			mark.show = opts.show
+		end
+		local show = mark.show
+		if show ~= nil then
+			BuffBar.show(target, barKey(name), {name = show.name, icon = show.icon, tip = show.tip, harmful = show.harmful,
+				duration = mark.expires ~= nil and mark.expires - Clock.now() or nil, stacks = mark.stacks})
 		end
 		return mark
 	end
@@ -955,11 +968,15 @@ do
 	end
 
 	function SkillMarks.consume(target, name, owner)
-		return game().consume(target, name, owner)
+		local stacks, mark = game().consume(target, name, owner)
+		if mark ~= nil and mark.show ~= nil and game().get(target, name) == nil then
+			BuffBar.hide(target, barKey(name))
+		end
+		return stacks, mark
 	end
 
 	function SkillMarks.remove(target, name, owner)
-		game().remove(target, name, owner)
+		SkillMarks.consume(target, name, owner)
 	end
 
 	function SkillMarks.clear(target)
@@ -1086,10 +1103,14 @@ do
 		return spec.read(unit) - UnitDeltas.total(unit, field)
 	end
 
-	function UnitDeltas.timed(unit, field, amount, duration)
+	-- show = {name, icon, tip, harmful} puts the change on the buff bar of the hero for its duration.
+	function UnitDeltas.timed(unit, field, amount, duration, show)
 		timedId = timedId + 1
 		local key = "timed " .. timedId
 		UnitDeltas.set(unit, key, field, amount)
+		if show ~= nil then
+			BuffBar.show(unit, "delta_" .. key, {name = show.name, icon = show.icon, tip = show.tip, harmful = show.harmful, duration = duration})
+		end
 		local timer = CreateTimer()
 		local function undo()
 			if timer == nil then
@@ -1097,6 +1118,9 @@ do
 			end
 			DestroyTimer(timer)
 			timer = nil
+			if show ~= nil then
+				BuffBar.hide(unit, "delta_" .. key)
+			end
 			if GetUnitTypeId(unit) ~= 0 then
 				UnitDeltas.set(unit, key, field, 0)
 			end
@@ -2059,6 +2083,15 @@ do
 		local id = def.id
 		local now = Clock.now()
 		local instant = Cast.takeInstant(grants[caster], id, now)
+		if instant and grants[caster].show ~= nil then
+			local left = Cast.instantCharges(caster)
+			if left > 0 then
+				BuffBar.refresh(caster, "cast_instant", {stacks = left})
+			else
+				grants[caster].show = nil
+				BuffBar.hide(caster, "cast_instant")
+			end
+		end
 		local time = Cast.timeFor(def, level, {instant = instant})
 		local state = {
 			caster = caster, def = def, id = id, level = level, target = target, x = x, y = y,
@@ -2108,6 +2141,11 @@ do
 			codes = codes, charges = opts.charges or 1,
 			expires = opts.duration ~= nil and Clock.now() + opts.duration or nil,
 		}
+		if opts.show ~= nil then
+			list.show = opts.show
+			BuffBar.show(unit, "cast_instant", {name = opts.show.name, icon = opts.show.icon, tip = opts.show.tip,
+				duration = opts.duration, stacks = Cast.instantCharges(unit)})
+		end
 	end
 
 	function Cast.instantCharges(unit)
@@ -3249,6 +3287,7 @@ do
 	local Fight = Boss.Fight
 	local live = {mark = 0, lightning = 0, tag = 0, hold = 0, modifier = 0, shield = 0, slow = 0, castbar = 0}
 	local holds = {}
+	local holdList = {}
 	local slows = {}
 	local modifiers = {}
 	local shields = {}
@@ -3296,6 +3335,65 @@ do
 			end)
 		end
 		return obj
+	end
+
+	local function percent(x)
+		return math.floor(math.abs(x) * 100 + 0.5)
+	end
+
+	-- What a hero sees on the buff bar for each kind; opts.show on a call replaces name, icon and tip.
+	local BAR = {
+		hold = function()
+			return {name = "Stunned", icon = "ReplaceableTextures\\CommandButtons\\BTNStun.blp", harmful = true, tip = "Cannot move, attack or cast."}
+		end,
+		slow = function(list)
+			return {name = "Slowed", icon = "ReplaceableTextures\\CommandButtons\\BTNSlow.blp", harmful = true,
+				tip = "Movement speed reduced by " .. percent(1.00 - BossGeo.product(list, "keep")) .. "%."}
+		end,
+		modifier = function(list)
+			local taken = BossGeo.product(list, "taken")
+			if taken >= 1.00 then
+				return {name = "Vulnerable", icon = "ReplaceableTextures\\CommandButtons\\BTNCripple.blp", harmful = true,
+					tip = "Takes " .. percent(taken - 1.00) .. "% more damage."}
+			end
+			return {name = "Protected", icon = "ReplaceableTextures\\CommandButtons\\BTNDefend.blp", harmful = false,
+				tip = "Takes " .. percent(1.00 - taken) .. "% less damage."}
+		end,
+		shield = function(list)
+			local left = 0
+			for i = 1, #list do
+				left = left + list[i].left
+			end
+			return {name = "Shield", icon = "ReplaceableTextures\\CommandButtons\\BTNNeutralManaShield.blp", harmful = false,
+				tip = "Absorbs " .. math.floor(left + 0.5) .. " more damage."}
+		end,
+	}
+
+	local function tell(kind, unit, list)
+		if BuffBar == nil or not IsUnitType(unit, UNIT_TYPE_HERO) then
+			return
+		end
+		local key = "boss_" .. kind
+		if list == nil or #list == 0 then
+			BuffBar.hide(unit, key)
+			return
+		end
+		local info = BAR[kind](list)
+		local last = 0
+		for i = 1, #list do
+			local o = list[i]
+			if o.show ~= nil then
+				info.name, info.icon, info.tip = o.show.name or info.name, o.show.icon or info.icon, o.show.tip or info.tip
+			end
+			last = (last ~= nil and o.ends ~= nil) and math.max(last, o.ends) or nil
+		end
+		info.duration = last ~= nil and math.max(last - Boss.now(), 0.01) or nil
+		info.stacks = #list > 1 and #list or nil
+		BuffBar.show(unit, key, info)
+	end
+
+	local function ends(seconds)
+		return seconds ~= nil and Boss.now() + seconds or nil
 	end
 
 	function BossFx.live(kind)
@@ -3448,13 +3546,19 @@ do
 	end
 
 	-- Pauses are counted per unit, so overlapping holds from several mechanics release in any order.
-	function Fight:pause(unit, seconds)
+	function Fight:pause(unit, seconds, show)
 		local n = holds[unit] or 0
 		holds[unit] = n + 1
 		if n == 0 then
 			BlzPauseUnitEx(unit, true)
 		end
-		local obj = own(self, "hold", {unit = unit}, function(o)
+		local list = holdList[unit] or {}
+		holdList[unit] = list
+		local obj = own(self, "hold", {unit = unit, ends = ends(seconds), show = show}, function(o)
+			removeFrom(list, o)
+			if #list == 0 and holdList[o.unit] == list then
+				holdList[o.unit] = nil
+			end
 			local left = holds[o.unit] - 1
 			if left > 0 then
 				holds[o.unit] = left
@@ -3462,7 +3566,10 @@ do
 				holds[o.unit] = nil
 				BlzPauseUnitEx(o.unit, false)
 			end
+			tell("hold", o.unit, list)
 		end)
+		list[#list + 1] = obj
+		tell("hold", unit, list)
 		return expire(self, obj, seconds)
 	end
 
@@ -3477,7 +3584,7 @@ do
 			s = {base = GetUnitMoveSpeed(u), list = {}}
 			slows[u] = s
 		end
-		local obj = {unit = u, keep = 1.00 - opts.by}
+		local obj = {unit = u, keep = 1.00 - opts.by, ends = ends(opts.seconds), show = opts.show}
 		s.list[#s.list + 1] = obj
 		SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
 		own(self, "slow", obj, function(o)
@@ -3488,7 +3595,9 @@ do
 			else
 				SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
 			end
+			tell("slow", u, s.list)
 		end)
+		tell("slow", u, s.list)
 		return expire(self, obj, opts.seconds)
 	end
 
@@ -3500,23 +3609,26 @@ do
 		local list = registry[unit] or {}
 		registry[unit] = list
 		list[#list + 1] = obj
+		obj.ends = ends(seconds)
 		own(fight, kind, obj, function(o)
 			removeFrom(list, o)
 			if #list == 0 and registry[unit] == list then
 				registry[unit] = nil
 			end
+			tell(kind, unit, list)
 		end)
+		tell(kind, unit, list)
 		return expire(fight, obj, seconds)
 	end
 
-	-- opts: unit, taken (damage taken multiplier), seconds.
+	-- opts: unit, taken (damage taken multiplier), seconds, show.
 	function Fight:modifier(opts)
-		return attach(modifiers, "modifier", self, opts.unit, {unit = opts.unit, taken = opts.taken or 1.00}, opts.seconds)
+		return attach(modifiers, "modifier", self, opts.unit, {unit = opts.unit, taken = opts.taken or 1.00, show = opts.show}, opts.seconds)
 	end
 
-	-- opts: unit, amount (absorbed before life), seconds, onBreak (run on a 0 s fight timer when the pool is empty).
+	-- opts: unit, amount (absorbed before life), seconds, onBreak (run on a 0 s fight timer when the pool is empty), show.
 	function Fight:shield(opts)
-		return attach(shields, "shield", self, opts.unit, {unit = opts.unit, amount = opts.amount, left = opts.amount, onBreak = opts.onBreak, fight = self}, opts.seconds)
+		return attach(shields, "shield", self, opts.unit, {unit = opts.unit, amount = opts.amount, left = opts.amount, onBreak = opts.onBreak, fight = self, show = opts.show}, opts.seconds)
 	end
 
 	function BossFx.taken(unit)
@@ -3553,8 +3665,11 @@ do
 				end
 			end
 			if event.amount <= 0 then
-				return
+				break
 			end
+		end
+		if shields[u] ~= nil then
+			tell("shield", u, shields[u])
 		end
 	end
 

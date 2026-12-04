@@ -308,6 +308,15 @@ do
 		local id = def.id
 		local now = Clock.now()
 		local instant = Cast.takeInstant(grants[caster], id, now)
+		if instant and grants[caster].show ~= nil then
+			local left = Cast.instantCharges(caster)
+			if left > 0 then
+				BuffBar.refresh(caster, "cast_instant", {stacks = left})
+			else
+				grants[caster].show = nil
+				BuffBar.hide(caster, "cast_instant")
+			end
+		end
 		local time = Cast.timeFor(def, level, {instant = instant})
 		local state = {
 			caster = caster, def = def, id = id, level = level, target = target, x = x, y = y,
@@ -357,6 +366,11 @@ do
 			codes = codes, charges = opts.charges or 1,
 			expires = opts.duration ~= nil and Clock.now() + opts.duration or nil,
 		}
+		if opts.show ~= nil then
+			list.show = opts.show
+			BuffBar.show(unit, "cast_instant", {name = opts.show.name, icon = opts.show.icon, tip = opts.show.tip,
+				duration = opts.duration, stacks = Cast.instantCharges(unit)})
+		end
 	end
 
 	function Cast.instantCharges(unit)
