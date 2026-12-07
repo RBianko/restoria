@@ -53,3 +53,4 @@ tests/bandit_sets.lua
 tests/hold_move.lua
 tests/boss_meter.lua
 tests/buff_bar.lua
+tests/player_board.lua

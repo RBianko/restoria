@@ -64,6 +64,7 @@ world/world_zones.lua
 world/zone_titles.lua
 world/deadly_way_creeps.lua
 game/intro.lua
+game/multiboard_rules.lua
 game/multiboard.lua
 game/player_events.lua
 commands/owner.lua

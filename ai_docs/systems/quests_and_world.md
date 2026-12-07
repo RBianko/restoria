@@ -26,7 +26,7 @@ Text marked "(unverified)" is inferred, not read from code.
 | `src/world/environment.lua` | RainInForest, PustoshWater, NecromsSpell, TeleporterAnimation, PetsStayNear, SaveLoad Horse, DundeonCircles |
 | `src/world/deadly_way_creeps.lua` | `DeadlyWayCreeps`: the five creep behaviours of The Deadly Way (Lua only, see "Deadly Way creeps") |
 | `src/game/intro.lua` | Introduction Info, Info board content, Hash (dead) |
-| `src/game/multiboard.lua` | Players multiboard init / update |
+| `src/game/multiboard_rules.lua`, `src/game/multiboard.lua` | Player board: `PlayerBoard` (pure rows) and `PlayerBoardView` (painter), see "Player board" |
 | `src/core/difficulty.lua` | `Difficulty` module (no GUI triggers left) |
 | `src/game/player_events.lua` | Party, Friendly fire, Leave |
 
@@ -35,9 +35,9 @@ Text marked "(unverified)" is inferred, not read from code.
 | When | What |
 |---|---|
 | map init (`RunInitializationTriggers`) | PustoshWater, SaveLoad Horse, DundeonCircles, Introduction Info (computes `udg_PlayersCount`), Info board content, SecretAdd |
-| 1.0 s | RainInForest, Players multiboard init |
+| 1.0 s | RainInForest, player board built (`PlayerBoardView.build`) |
 | 2.0 s | Setup System -> Setup Quests 1 to 10 -> QMarks |
-| every 1.17 / 2.1 / 3 / 15 / 60 s | TeleporterAnimation / NecromsSpell / multiboard update + Party / PetsStayNear / `Difficulty.update` |
+| every 1 / 1.17 / 2.1 / 3 / 15 / 60 s | player board poll / TeleporterAnimation / NecromsSpell / Party / PetsStayNear / `Difficulty.update` |
 
 `udg_Hash = InitHashtableBJ()` is inlined in `src/main/trigger_init.lua`; `InitTrig_Hash` (`intro.lua:42`) is never called.
 
@@ -428,13 +428,33 @@ Titles: `ZoneTitles.init()` (from `trigger_init.lua`) polls `udg_HeroPlayer[1..7
   `-time`, `-gameinfo`, `-kick ...`), "Save/Load" (`-savel`, `-load <code>`, files in `Warcraft 3/RestoriaORPG/`), "Restoria ORPG"
   (credits). Also `SetTimeOfDay(12)` and writes `udg_VKSetup[1] = 3`, `udg_VKSetup[4] = 1`.
 
-### Multiboard (`multiboard.lua`)
-- Init at 1 s: `CreateMultiboardBJ(4, udg_PlayersCount, "Restoria Beginners")` -> `udg_MultiboardPlayers`. One row per PLAYING
-  player 1..7 (LEFT players get a gray row too). Column widths 9/7; icons off.
-- Update every 3 s: col 1 = colored player name (set only at init; gray for leavers on update), col 2 = `GetHeroProperName(udg_HeroPlayer[i])`,
-  col 3 = `"Lvl: " .. GetUnitLevel`, col 4 = `"GS: "` .. sum of item life of the 6 slots (`udg_HeroItemLevel[i]`; item life is used as item level,
-  see Item Lvl in `src/systems/equipment.lua:84`).
-- `Trig_PartyActions` also calls `MultiboardDisplayBJ(true, ...)` every 3 s.
+### Player board (`multiboard_rules.lua`, `multiboard.lua`, 2026-12-07)
+The top-right multiboard: player name, hero class, level, gear score (GS).
+- Rows (`PlayerBoard`, pure, `tests/player_board_test.lua`): built at 1 s (`PlayerBoardView.build`), one fixed row per user slot 1..7
+  that is PLAYING or LEFT at that moment (`PlayerBoard.slots`), in slot order; rows never move. `PlayerBoard.build(slots)` turns a
+  snapshot per slot (`{id, name, color, left, hero = nil | {name, typeId, icon, level, lives}}`) into `{title, rows, widths}`.
+  - Name: `GetPlayerName` cut at `#` (battle tag), in `udg_PlayerColor[id]`; grey (`|cff999999`) once the player left.
+  - Hero: class name (`GetUnitName` of `udg_HeroPlayer[id]` without colour codes: Man, Orc, Elf, Elfie, then the
+    profession, e.g. Knight, Defender). Level: "Lvl N". GS: "GS N". Icons off; widths 9 % / 7 % for the first two columns.
+  - No hero yet (nil, or a removed unit: type id 0): "-" in the three hero cells. A player who left: "left" in the hero
+    cell, level and GS empty.
+  - Title "Restoria ORPG" (Restoria in green).
+- GS = the sum of `R2I(item life)` over the six hero slots, as before (`udg_HeroItemLevel[id]` keeps it, 0 without a hero). The
+  item life is the item level (required hero level, `systems/game_systems.md` "Equipment"), so GS counts every item in a slot,
+  not only equipment: elixirs, keys, trophies, recipes and resources add 1 each, skill books their level (15-60), and the stock-HP
+  artifacts (`I005` Stone of Life, `I00E` Talisman of the Forest, Magia and the shards: life 75) 75. Owner to decide (`backlog.md`).
+- Painter (`PlayerBoardView`): repaints every 1 s and, through a 0 s timer, after a hero level-up (`Events.onUnit`), any item change
+  (`Items.onChanged`: pickup, drop, a move to the pet, `Items.refresh` after a profession swap or a load) and a player leaving. The pick,
+  a profession swap and a load replace `udg_HeroPlayer[id]` (no event), so the poll or the item refresh picks them up. The board's
+  `multiboarditem` handles are fetched once per row count and kept, so the text diff creates no handles and may differ
+  between clients (a stock unit name is localized). `PlayerBoardView.paint(model)`, `hold(on)`, `painted()`, `board()`, `slots()`
+  serve the tests. `udg_MultiboardPlayers` is the board; `udg_MultiboardIndex` is no longer used.
+- Display: `MultiboardDisplay` at build; Party (`player_events.lua`) still re-shows it every 3 s, unchanged. Only one multiboard
+  shows at a time, so the vote kick board (`vote_kick.lua`) is probably hidden again within 3 s of its creation, as before (not
+  checked in game, `backlog.md`).
+- Autotests (`autotest/tests/player_board.lua`): `board_data` (board, title, rows), `board_after_pick`,
+  `board_no_hero_and_removed_hero`, `board_follows_level_up`, `board_follows_items` (pickup, drop, move to the pet),
+  `board_follows_tier2_swap` (Knight to Defender).
 
 ### Difficulty (`core/difficulty.lua`, owner decision 2026-11-29)
 - `Difficulty` module, one table keyed by n = playing user slots (`Difficulty.players()`: user-controlled slots in state PLAYING, clamped to 1..7). `Difficulty.init()` (from `trigger_init.lua`) counts at once, again 1 s after any player leaves and every 60 s (`Difficulty.update`); `udg_PlayersCount` follows n (quest kill totals and the multiboard read it; `Introduction Info` calls `Difficulty.update` instead of its own count, which also counted computer slots).
@@ -482,8 +502,8 @@ New quests: add a `QuestKit.define` row (and a `QuestKit.giver` if the NPC has n
    so the F9 log fills with completed duplicates.
 5. `environment.lua:73-74`: `gg_unit_nrac_0522` gets two move orders; the second (near Kerso `h02I_0246`) overrides the first, so the Lais pet
    never stays near Lais. Likely a copy-paste error for another pet.
-6. `multiboard.lua:3,20-23`: row count = PLAYING players, but LEFT slots also take a row index -> writes past the last row if someone left
-   before 1 s. `GetHeroProperName(nil)` is called before a hero is picked (behavior unverified).
+6. ~~`multiboard.lua:3,20-23`: row count = PLAYING players, but LEFT slots also take a row index -> writes past the last row if someone left
+   before 1 s. `GetHeroProperName(nil)` is called before a hero is picked (behavior unverified).~~ (2026-12-07, "Player board": one row per slot, nil and removed heroes guarded.)
 7. `events.lua:14,19`: onKill counts any death of the type (killer may be a neutral or nil); `GetOwningPlayer(GetKillingUnitBJ())` with no killer
    passes nil to `ForceEnumAllies` (unverified effect).
 8. Quest giver conditions mix `GetEnteringUnit()` and `GetTriggerUnit()` for an in-range event (e.g. `q01_03_wolf.lua:5` vs `:12`, `:152`);

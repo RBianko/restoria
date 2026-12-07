@@ -24,6 +24,13 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     timer; an area cast restarts timers within its area + 200; a buff from a missile slower than 2 s gets no time;
     with more than 12 entries in a row the oldest are not shown. Side guesses (`python3 tools/gen_buffs.py report`) were reviewed once; wrong ones go in `HARMFUL_OVERRIDES`.
   - Cost: 224 buff checks per hero every 0.25 s (about 6300 `GetUnitAbilityLevel` calls per second with 7 heroes).
+- Player board (2026-12-07, branch `feat/board`, `systems/quests_and_world.md` "Player board"): not run in game yet. Open:
+  - GS counts every item in the six slots by its life: elixirs, trophies, keys, recipes and resources +1, skill books +15..60,
+    the stock-life artifacts (`I005`, `I00E`, Magia, shards: life 75) +75. Owner to decide whether GS should count equipment only.
+    Item data seen on the way: Rookie Gloves (5th level) `I00F` has life 1, Amulet of Noaru (20th level) `I013` life 15;
+    `I005` / `I00E` need hero level 75 to pick up (their life is the stock 75).
+  - Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
+    its start; unchanged, not checked in game.
 - Frozen Fields teleport (2026-12-03, branch `feat/tp-frozen-fields`): button "Frozen Fields (40th level)" in the Icy
   Hills dialog to the owner's `TP_frozen_fields`, and a provisional `frozen_fields` zone title box (-17664, -20320)..
   (-10336, -14500) carved out of Frozen Valley (the L40-42 creep tier). Owner to confirm the name, the level label and
