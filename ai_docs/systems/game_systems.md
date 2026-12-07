@@ -554,6 +554,8 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
     `UnitDeltas.timed(unit, field, amount, duration, show)` (key `delta_timed <n>`), `Cast.grantInstant(unit,
     {..., show})` (key `cast_instant`, stacks = charges left). No caller passes `show` yet: those effects stay
     invisible (`backlog.md`).
+  - Direct callers: the pet town portal channel (`heroes/pet.lua` PetTPTown) shows `pet_teleport` "Teleporting"
+    (`BTNScrollUber`, 5 s, a buff) on the hero and hides it at the finish and on an interrupt.
   - To give a scripted effect an icon: pass `show` to the helper that owns it, or call `BuffBar.show` / `hide` where
     the effect starts and ends, with a literal English name and description.
 - **Frames.** Buff Bot's bar frame definitions, renamed: `war3mapImported\RestoriaBuffIcon.fdf` (`RestoriaBuffIcon`:

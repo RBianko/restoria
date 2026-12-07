@@ -67,6 +67,12 @@ function DestroyTimer(t) t.stopped = true end
 function DisplayTextToPlayer(p, x, y, text) texts[#texts + 1] = text end
 function TeleportPlayerHeroes(p, r) teleported[#teleported + 1] = r end
 Respawn = {spawnRect = function(x, y) return x > 1000 and "gravewatch" or "village" end}
+function SafeCall(f, ...) return f(...) end
+local bar = {}
+BuffBar = {
+	show = function(u, key, info) bar[key] = {unit = u, info = info} end,
+	hide = function(u, key) if bar[key] ~= nil and bar[key].unit == u then bar[key] = nil end end,
+}
 
 local function run(t, ticks)
 	for _ = 1, ticks do
@@ -79,14 +85,20 @@ local walker = {owner = owner, life = 100, x = 2000, y = 0}
 udg_HeroPlayer[1] = walker
 Trig_PetTPTownActions()
 assert(paused == 1, "hero held during the channel")
+local shown = bar.pet_teleport
+assert(shown ~= nil and shown.unit == walker, "the hero shows a Teleporting entry during the channel")
+assert(shown.info.name == "Teleporting" and shown.info.harmful == false and math.abs(shown.info.duration - 5) < 1e-9, "Teleporting entry: a 5 s buff")
+assert(shown.info.icon:find("^ReplaceableTextures\\CommandButtons\\BTN") and shown.info.tip ~= "", "Teleporting entry has an icon and a description")
 local t = timers[#timers]
 run(t, 49)
 assert(#teleported == 0 and paused == 1, "no teleport before 5 s")
+assert(bar.pet_teleport ~= nil, "the entry stays for the whole channel")
 Trig_PetTPTownActions()
 assert(#timers == 1 and paused == 1, "a second cast while channeling does nothing")
 run(t, 1)
 assert(t.stopped and paused == 0, "hero released after 5 s")
 assert(teleported[1] == "gravewatch", "teleport to the respawn point of the hero's position")
+assert(bar.pet_teleport == nil, "the entry is gone after the teleport")
 assert(cooldownReset == 0, "cooldown kept after a teleport")
 
 walker.x = 0
@@ -97,6 +109,7 @@ walker.life = 80
 run(t, 1)
 assert(t.stopped and paused == 0 and #teleported == 1, "lost life interrupts the teleport")
 assert(cooldownReset == 1 and texts[#texts] == "|cffffcc00Teleport interrupted|r", "interrupt gives the cooldown back")
+assert(bar.pet_teleport == nil, "the entry is gone after an interrupt")
 
 walker.life = 100
 Trig_PetTPTownActions()
@@ -111,10 +124,12 @@ t = timers[#timers]
 udg_HeroPlayer[1] = {owner = owner, life = 100, x = 0, y = 0}
 run(t, 1)
 assert(t.stopped and paused == 0 and #teleported == 2 and cooldownReset == 2, "a replaced hero cancels")
+assert(bar.pet_teleport == nil, "the entry leaves the replaced hero")
 
 udg_HeroPlayer[1] = {owner = owner, life = 0, x = 0, y = 0}
 local count = #timers
 Trig_PetTPTownActions()
 assert(#timers == count and cooldownReset == 3 and paused == 0, "no channel for a dead hero")
+assert(bar.pet_teleport == nil, "no entry for a dead hero")
 
 print("PET_OK")

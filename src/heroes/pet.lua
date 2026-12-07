@@ -198,6 +198,7 @@ local PET_TELEPORT = FourCC("A04X")
 local PET_TELEPORT_TICK = 0.10
 local PET_TELEPORT_TICKS = 50
 local PET_TELEPORT_EFFECT = "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTarget.mdl"
+local PET_TELEPORT_BUFF = "pet_teleport"
 local petTeleporting = {}
 
 function Trig_PetTPTownConditions()
@@ -236,6 +237,7 @@ function Trig_PetTPTownActions()
 		DestroyEffect(fx)
 		BlzPauseUnitEx(hero, false)
 		petTeleporting[i] = nil
+		SafeCall(BuffBar.hide, hero, PET_TELEPORT_BUFF)
 		if interrupted then
 			BlzEndUnitAbilityCooldown(pet, PET_TELEPORT)
 			DisplayTextToPlayer(owner, 0, 0, "|cffffcc00Teleport interrupted|r")
@@ -243,6 +245,13 @@ function Trig_PetTPTownActions()
 		end
 		TeleportPlayerHeroes(owner, Respawn.spawnRect(GetUnitX(hero), GetUnitY(hero)))
 	end)
+	SafeCall(BuffBar.show, hero, PET_TELEPORT_BUFF, {
+		name = "Teleporting",
+		icon = "ReplaceableTextures\\CommandButtons\\BTNScrollUber.blp",
+		tip = "Returning to the respawn point. Losing health interrupts the teleport.",
+		duration = PET_TELEPORT_TICK * PET_TELEPORT_TICKS,
+		harmful = false,
+	})
 end
 
 function InitTrig_PetTPTown()

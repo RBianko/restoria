@@ -138,6 +138,15 @@ do
 		AT_Check(IssueImmediateOrder(pet, "divineshield"), "A04X order rejected")
 	end
 
+	local function checkTeleportBuff(hero)
+		local e = BuffBar.entry(hero, "pet_teleport")
+		AT_Check(e ~= nil, "no Teleporting entry on the buff bar during the channel")
+		AT_Equal(e.name, "Teleporting", "teleport entry name")
+		AT_Check(e.harmful == false, "the teleport entry is a debuff")
+		AT_Check(e.icon ~= nil and e.tip ~= nil and e.tip ~= "", "teleport entry has no icon or description")
+		AT_Check(e.expires ~= nil and math.abs(e.expires - e.since - 5) < 0.05, "teleport entry time is not 5 s")
+	end
+
 	AT_Test("pet_teleport_channel_to_respawn_point", function()
 		local hero, pet = udg_HeroPlayer[1], udg_Pet[1]
 		local from, to = gg_rct_TeleportT2T1, gg_rct_HeroSpawn1stVillage
@@ -152,7 +161,9 @@ do
 		AT_Wait(2)
 		AT_Check(math.abs(GetUnitX(hero) - x) < 5 and math.abs(GetUnitY(hero) - y) < 5, "the hero moved during the channel")
 		AT_Check(rectDistance(hero, to) > 600, "teleported before 5 s")
+		checkTeleportBuff(hero)
 		AT_Check(AT_WaitUntil(function() return rectDistance(hero, to) < 300 end, 4), "hero not at the respawn point after the channel")
+		AT_Check(BuffBar.entry(hero, "pet_teleport") == nil, "the Teleporting entry stayed after the teleport")
 		IssuePointOrder(hero, "move", GetUnitX(hero) + 300, GetUnitY(hero))
 		local ax = GetUnitX(hero)
 		AT_Check(AT_WaitUntil(function() return math.abs(GetUnitX(hero) - ax) > 20 end, 3), "hero still held after the teleport")
@@ -168,8 +179,10 @@ do
 		local since = #AT_Messages
 		castPetTeleport(pet, hero)
 		AT_Wait(1)
+		checkTeleportBuff(hero)
 		SetWidgetLife(hero, GetWidgetLife(hero) - 50)
 		AT_Check(AT_WaitUntil(function() return AT_MessagesSince(since, "Teleport interrupted") ~= nil end, 1), "no interrupt message")
+		AT_Check(BuffBar.entry(hero, "pet_teleport") == nil, "the Teleporting entry stayed after the interrupt")
 		AT_Check(BlzGetUnitAbilityCooldownRemaining(pet, PET_TELEPORT) <= 0, "cooldown not given back after the interrupt")
 		local x = GetUnitX(hero)
 		IssuePointOrder(hero, "move", x + 300, GetUnitY(hero))
