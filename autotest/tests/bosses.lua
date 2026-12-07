@@ -624,10 +624,14 @@ do
 			AT_Equal(handles.I029, 2, "two Gold Coins")
 			local coins, skins = false, false
 			for i = mark + 1, #AT_Messages do
-				coins = coins or AT_Messages[i]:find("Gold Coin x2", 1, true) ~= nil
-				skins = skins or AT_Messages[i]:find("Animal Skin x3", 1, true) ~= nil
+				local line = AT_Messages[i]:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+				coins = coins or line == "Gold Coin x2"
+				skins = skins or line == "(Resource) Animal Skin x3"
 			end
-			AT_Check(coins and skins, "the announce shows Gold Coin x2 and Animal Skin x3")
+			AT_Check(coins and skins, "the announce shows Gold Coin x2 and Animal Skin x3: " .. table.concat(AT_Messages, " | ", mark + 1, #AT_Messages))
+			SetCameraPosition(GetUnitX(BT_Hero()), GetUnitY(BT_Hero()))
+			AT_Log("INFO SCREENSHOT boss_loot_announce")
+			AT_Wait(0.60)
 			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned after the kill")
 			AT_Wait(0.5)
 		end)
