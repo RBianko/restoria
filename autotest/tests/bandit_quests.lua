@@ -212,7 +212,8 @@ do
 				for n = 1, 2 do
 					UnitAddItem(hero, CreateItem(FourCC("I586"), GetUnitX(hero), GetUnitY(hero)))
 					AT_Wait(0.1)
-					AT_Check(AT_MessagesSince(mark, "Stolen Goods|r " .. n .. "/6") ~= nil, "no " .. n .. "/6 line after pickup " .. n)
+					AT_Check(AT_MessagesSince(mark, "Stolen Goods|r " .. n .. "/6") ~= nil, "no " .. n .. "/6 line after pickup " .. n
+						.. " (lines: " .. table.concat(AT_Messages, " | ", mark + 1, #AT_Messages) .. "; held " .. GetItemCharges(held(hero, "I586")) .. ")")
 					AT_Equal(q.logText, "Collect |cffffcc00Stolen Goods|r " .. n .. "/6", "log text after pickup " .. n)
 				end
 				mark = #AT_Messages

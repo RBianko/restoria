@@ -21744,8 +21744,16 @@ do
 		end
 	end
 
+	local mergedType = {}
+
 	local function onItem(unit, picked)
 		local typeId = GetItemTypeId(GetManipulatedItem())
+		-- A pickup merged into a stack removed its item before this handler; its drop came first and named the type.
+		if picked and typeId == 0 then
+			typeId = mergedType[unit] or 0
+		elseif not picked and not Inventory__drop_enabled_p then
+			mergedType[unit] = typeId
+		end
 		if not collecting(typeId) then
 			return
 		end
