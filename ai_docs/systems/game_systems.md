@@ -504,7 +504,7 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
 - **Split.** `BuffBarRules` is engine-free (`tests/buff_bar_test.lua`): cast list and matching, the per-player view
   of native buffs, the scripted entry store, rows, timer texts, flicker alpha. `BuffBar` owns the game state and the
   timer; `BuffBarPanel` draws. Tuning: `BuffBarRules.TUNING` (`POLL` 0.25 s, `WINDOW` 2 s, `MAX` 12 per row,
-  `FLICKER` 3 s, `CYCLE` 0.8 s, `MIN_ALPHA` 90, `AREA` 900 and `MARGIN` 200 for area casts); placement
+  `FLICKER` 3 s, `CYCLE` 0.8 s, `MIN_ALPHA` 90, `AREA` 900 and `MARGIN` 200 for area casts, `HELD` 3600 s); placement
   `BuffBarPanel.LAYOUT` (first icon's top left `x` 0.05, `y` 0.555, icon `size` 0.024, set from the capture of
   2026-12-04); the gap (0.003) and the row pitch (size + 0.013) are written at the call site.
 - **Native buffs.** The engine has no native that lists a unit's buffs or gives a buff's time left, so every
@@ -535,7 +535,8 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   plausible cast (the unit target; for an area spell a hero within area + `MARGIN` of the cast point, a missing or zero
   area read as `AREA`; the caster for a no-target spell without area) takes "the poll that saw it + duration"; a later plausible
   cast while the buff is on restarts the time (refresh). No matching cast (auras, passives, set bonuses, unknown
-  sources) or a zero duration: no time. A buff still on after its time ran out (a paused hero's timers stand still)
+  sources), a zero duration or one of `HELD` (3600 s) or more (map data writes 9999 s for channels a script ends,
+  Noaru's Starfall `A02T`): no time. A buff still on after its time ran out (a paused hero's timers stand still)
   shows without a time.
 - **Scripted effects.** `BuffBar.show(unit, key, {name, icon, tip, duration, stacks, harmful})` creates or replaces
   an entry (it keeps its place), `BuffBar.refresh(unit, key, changes)` changes only the given fields (a `duration`
@@ -581,7 +582,8 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   profession swap, `-buffs`, screenshots `buff_bar` (6 buffs, 3 debuffs, a buff tooltip forced visible with
   `BuffBarPanel.showTooltip`) and `buff_bar_debuff_tip`. Not run yet (2026-12-07): `buff_bar_toxic_cloud_debuff`
   (`Amatista.poison` on the hero: debuff "Toxic Cloud", capture `buff_bar_toxic_cloud` with the hero selected for the
-  stock status) and `buff_bar_own_immolation_stays_buff` (the Fallen's `A2F2` Wrath `B2F1` stays in the buff row).
+  stock status) `buff_bar_own_immolation_stays_buff` (the Fallen's `A2F2` Wrath `B2F1` stays in the buff row) and
+  `buff_bar_starfall_debuff` (Noaru's ultimate: debuff "Starfall" `AEsd` without a time, capture `buff_bar_starfall`).
 
 ## Suspicious code
 

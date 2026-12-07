@@ -416,40 +416,44 @@ do
 
 	-- UnitRemoveBuffs sorts by the engine's own polarity, the one the stock status shows.
 	local function logEngineSide(h, ids, label)
-		UnitRemoveBuffs(h, true, false)
-		local positive = firstOn(h, ids) == nil
-		if positive then
-			AT_WaitUntil(function() return firstOn(h, ids) ~= nil end, 1.50, 0.05)
+		local function removedBy(positive)
+			if not AT_WaitUntil(function() return firstOn(h, ids) ~= nil end, 2.00, 0.02) then
+				return "buff not seen"
+			end
+			UnitRemoveBuffs(h, positive, not positive)
+			return tostring(firstOn(h, ids) == nil)
 		end
-		local back = firstOn(h, ids) ~= nil
-		UnitRemoveBuffs(h, false, true)
-		local negative = back and firstOn(h, ids) == nil
-		AT_Log("INFO buff_bar " .. label .. " engine side: removed as positive " .. tostring(positive) .. ", as negative "
-			.. tostring(negative) .. (back and "" or " (not back after the first removal)"))
+		local positive = removedBy(true)
+		local negative = removedBy(false)
+		AT_Log("INFO buff_bar " .. label .. " engine side: removed as positive " .. positive .. ", as negative " .. negative)
 	end
 
 	-- A debuff entry of one of the ids, with its slot's title and description as drawn.
+	-- A per-strike buff can blink off between strikes, so the entry must still be there after a draw.
 	local function debuffOf(ids, timeout)
-		local e, index = nil, nil
-		AT_WaitUntil(function()
+		local deadline = AT_Now() + timeout
+		local function look()
 			for _, id in ipairs(ids) do
-				e, index = find("debuffs", id)
+				local e, index = find("debuffs", id)
 				if e ~= nil then
-					return true
+					return e, index
 				end
 			end
-			return false
-		end, timeout, 0.05)
-		if e == nil then
 			return nil
 		end
-		AT_Wait(0.30)
-		e, index = find("debuffs", e.key)
-		if e == nil then
-			return nil
+		while AT_Now() < deadline do
+			if look() ~= nil then
+				AT_Wait(0.10)
+				local e, index = look()
+				if e ~= nil then
+					local s = BuffBarPanel.slot(2, index)
+					return e, index, BlzFrameGetText(s.title), BlzFrameGetText(s.value)
+				end
+			else
+				AT_Wait(0.05)
+			end
 		end
-		local s = BuffBarPanel.slot(2, index)
-		return e, index, BlzFrameGetText(s.title), BlzFrameGetText(s.value)
+		return nil
 	end
 
 	local function capture(h, row, index, name)
@@ -493,6 +497,7 @@ do
 			AT_Check(value ~= nil and value:sub(1, #tip) == tip, "bar description '" .. tostring(value) .. "'")
 			AT_Equal(e.row.icon, "ReplaceableTextures\\CommandButtons\\BTNOrbOfVenom.blp", "bar icon")
 			capture(h, 2, index, "buff_bar_toxic_cloud")
+			Amatista.poison(def.fight)
 			logEngineSide(h, CLOUD, "toxic cloud")
 		end)
 	end)
@@ -515,6 +520,39 @@ do
 			UnitRemoveAbility(h, id)
 			AT_Check(ok, err)
 		end)
+	end)
+
+	AT_Test("buff_bar_starfall_debuff", function()
+		BT_NoaruFight(function(def)
+			local h, boss = BT_Hero(), def.unit
+			local since = #BT_Events
+			BT_DamageTo("noaru", def.phases[1].atLife)
+			AT_Check(BT_WaitEvent(since, "noaru", "banish", 1.50) ~= nil, "Banish did not land")
+			AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(boss, FourCC("A02T")) > 0 end, 1.00, 0.05), "no Starfall on the boss")
+			SetUnitPosition(h, GetUnitX(boss) + 250, GetUnitY(boss))
+			SetUnitInvulnerable(h, false)
+			BT_Guarded[h] = true
+			PauseUnit(h, false)
+			IssueImmediateOrder(h, "holdposition")
+			UnitRemoveBuffs(h, true, true)
+			local ok, err = pcall(function()
+				local e, index, title, value = debuffOf({"AEsd"}, 8.00)
+				local ids = {"AEsd", "BHbn", "XEsf"}
+				AT_Log("INFO buff_bar starfall: hero " .. carried(h, ids) .. "; boss " .. carried(boss, ids))
+				AT_Check(e ~= nil, "Starfall AEsd not in the debuff row (" .. carried(h, ids) .. ")")
+				AT_Check(e.harmful, "Starfall entry not harmful")
+				AT_Check(find("buffs", "AEsd") == nil, "Starfall in the buff row")
+				AT_Equal(title, "Starfall", "bar title")
+				AT_Equal(value, "Falling stars hit everyone near Noaru.", "bar description (no time: the channel is held by script)")
+				AT_Equal(e.row.icon, "ReplaceableTextures\\CommandButtons\\BTNStarfall.blp", "bar icon")
+				capture(h, 2, index, "buff_bar_starfall")
+				logEngineSide(h, {"AEsd"}, "starfall")
+			end)
+			SetUnitInvulnerable(h, true)
+			BT_Guarded[h] = nil
+			UnitRemoveBuffs(h, true, true)
+			AT_Check(ok, err)
+		end, {waveStep = 30.00})
 	end)
 
 	AT_Test("buff_bar_screenshot", function()

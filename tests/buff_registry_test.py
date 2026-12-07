@@ -120,6 +120,10 @@ class MapTest(unittest.TestCase):
         self.assertFalse(rows["B2F1"]["harmful"])
         self.assertFalse(rows["BEim"]["harmful"])
         self.assertIsNone(rows["BEim"]["name"])
+        self.assertEqual(links["A02T"], ["AEsd"])
+        self.assertTrue(rows["AEsd"]["harmful"])
+        self.assertEqual(rows["AEsd"]["name"], "Starfall")
+        self.assertTrue(rows["AEsd"]["tip"] and rows["AEsd"]["icon"])
 
 
 if __name__ == "__main__":

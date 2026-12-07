@@ -161,12 +161,12 @@ class Edits(unittest.TestCase):
 
     def test_new_original_record(self):
         f = self.dir / "war3map.w3h"
-        self.edit("new", f, "AEsd", "AEsd")
-        self.edit("set", f, "AEsd", "ftip", 0, "Starfall", "--type", "string")
-        self.assertEqual(self.typed_diff("war3map.w3h"), ["+ object orig:AEsd (1 mods)"])
-        o = objedit.find_object(merged(f), "AEsd")
-        self.assertEqual([m.end for _, ms in o.sets for m in ms], [b"AEsd"])
-        self.assertIn("ftip", fields_in(self.dir / "war3mapSkin.w3h", "w3h", "AEsd"))
+        self.edit("new", f, "BNpi", "BNpi")
+        self.edit("set", f, "BNpi", "ftip", 0, "Burning", "--type", "string")
+        self.assertEqual(self.typed_diff("war3map.w3h"), ["+ object orig:BNpi (1 mods)"])
+        o = objedit.find_object(merged(f), "BNpi")
+        self.assertEqual([m.end for _, ms in o.sets for m in ms], [b"BNpi"])
+        self.assertIn("ftip", fields_in(self.dir / "war3mapSkin.w3h", "w3h", "BNpi"))
         code, _, err = run("new", f, "BNab", "BNab", "--write")
         self.assertEqual(code, 2)
         self.assertIn("already exists", err)

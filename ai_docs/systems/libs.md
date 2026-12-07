@@ -266,6 +266,9 @@ Assumed, to be settled by `buff_bar_toxic_cloud_debuff` (it logs `hero ... dummy
 - Buff polarity (stock status, `UnitRemoveBuffs` by side) has no field in `w3h`; the engine takes it from the applying
   ability. If the hero carries the caster slot the stock status would read it as positive; only a different base
   ability for the cloud would change that.
+- Starfall (`AEsf`, Noaru's `A02T`): the stock data lists one buff, `AEsd` (no icon, no text: the broken status tooltip).
+  Modifying that stock buff's texts in `w3h` is honoured wherever the engine applies it; that heroes hit carry `AEsd`
+  (and not some other id) is assumed, logged by `buff_bar_starfall_debuff` (`hero ... boss ...`, `engine side`).
 
 ### Hold to move arrows (2026-12-04, run in game on macOS)
 Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_crop}.png`, test `hold_move_arrows_screenshot`.
