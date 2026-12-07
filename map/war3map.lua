@@ -2026,6 +2026,9 @@ do
 			if mods.factor ~= nil then
 				t = t * mods.factor
 			end
+			if mods.castingSpeed ~= nil and mods.castingSpeed > 0 then
+				t = t / (1.00 + mods.castingSpeed)
+			end
 		end
 		return math.max(0.00, (t or 0.00) * Cast.TIME_SCALE)
 	end
@@ -2246,7 +2249,7 @@ do
 			return
 		end
 		local level = levelOf(caster, def.id)
-		local hold = Cast.timeFor(def, level) + Cast.HOLD_SLACK
+		local hold = Cast.timeFor(def, level, {castingSpeed = Stats.get(caster, "castingSpeed")}) + Cast.HOLD_SLACK
 		BlzSetAbilityRealLevelField(BlzGetUnitAbility(caster, def.id), ABILITY_RLF_FOLLOW_THROUGH_TIME, level - 1, hold)
 	end
 
@@ -2313,7 +2316,7 @@ do
 		local now = Clock.now()
 		local instant = Cast.takeInstant(grants[caster], id, now)
 		local grantShown = instant and grants[caster].show ~= nil
-		local time = Cast.timeFor(def, level, {instant = instant})
+		local time = Cast.timeFor(def, level, {instant = instant, castingSpeed = Stats.get(caster, "castingSpeed")})
 		local state = {
 			caster = caster, def = def, id = id, level = level, target = target, x = x, y = y,
 			started = now, time = time, deadline = now + time, instant = instant,

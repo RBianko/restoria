@@ -26,6 +26,11 @@ do
 		avoided[#avoided + 1] = {source = e.source, target = e.target, amount = e.amount, kind = e.avoided}
 	end)
 
+	local castLog = {}
+	Cast.on(function(event, state, reason)
+		castLog[#castLog + 1] = {event = event, caster = state.caster, id = state.id, time = state.time, reason = reason, at = Clock.now()}
+	end)
+
 	local spawned = {}
 	local originalRandom = CombatStats.random
 
@@ -366,6 +371,48 @@ do
 			AT_Check(total >= 150, "attackers too slow: " .. total)
 			AT_Check(share >= 0.40 and share <= 0.60, "avoided share " .. string.format("%.3f", share) .. " not near the 50 % cap")
 			AT_Check(dodged > total * 0.15 and parried > total * 0.12, "both dodge and parry happen")
+		end)
+	end)
+
+	local function castOf(since, hero, event)
+		for i = since + 1, #castLog do
+			if castLog[i].caster == hero and castLog[i].event == event then
+				return castLog[i]
+			end
+		end
+		return nil
+	end
+
+	-- Magical Strike A001: a 1.0 s Cast skill with an 8 s cooldown, no cast point on Elfie.
+	local function magicalStrike(hero, target)
+		local id = FourCC("A001")
+		SetUnitState(hero, UNIT_STATE_MANA, 1000)
+		BlzEndUnitAbilityCooldown(hero, id)
+		local since = #castLog
+		AT_Check(IssueTargetOrder(hero, "manaburn", target), "A001 order rejected")
+		AT_Check(AT_WaitUntil(function() return castOf(since, hero, "finish") ~= nil end, 3, 0.02), "A001 cast did not finish")
+		local start, finish = castOf(since, hero, "start"), castOf(since, hero, "finish")
+		return start, finish, BlzGetUnitAbilityCooldownRemaining(hero, id)
+	end
+
+	AT_Test("cs_casting_speed", function()
+		withHero("H00K", 20, function(hero)
+			learn(hero, "A001", 1)
+			local target = dummy(AGGRO, 300)
+			local cooldown = BlzGetUnitAbilityCooldown(hero, FourCC("A001"), 0)
+			local start, finish, left = magicalStrike(hero, target)
+			local plain = finish.at - start.at
+			AT_Log("INFO cs_casting_speed plain: time " .. string.format("%.2f", start.time) .. ", took " .. string.format("%.2f", plain) .. ", cooldown left " .. string.format("%.2f", left) .. " of " .. cooldown)
+			AT_Check(math.abs(start.time - 1.0) < 0.001, "plain cast time " .. start.time)
+			bonus[hero] = {castingSpeed = 1.00}
+			AT_Wait(0.5)
+			start, finish, left = magicalStrike(hero, target)
+			local fast = finish.at - start.at
+			AT_Log("INFO cs_casting_speed +100 %: time " .. string.format("%.2f", start.time) .. ", took " .. string.format("%.2f", fast) .. ", cooldown left " .. string.format("%.2f", left))
+			AT_Check(math.abs(start.time - 0.5) < 0.001, "cast time with +100 % casting speed " .. start.time)
+			AT_Check(math.abs(fast - 0.5) <= 0.1 and fast < plain - 0.3, "the cast finished sooner: " .. fast .. " vs " .. plain)
+			AT_Check(math.abs(BlzGetUnitAbilityCooldown(hero, FourCC("A001"), 0) - cooldown) < 0.001, "cooldown field unchanged")
+			AT_Check(math.abs(left + fast - cooldown) <= 0.25, "the cooldown runs its full " .. cooldown .. " s: " .. left .. " left after " .. fast)
 		end)
 	end)
 

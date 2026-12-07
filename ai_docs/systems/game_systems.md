@@ -418,10 +418,14 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   (unverified in game, `backlog.md`): stock on-hit effects of the attacker (orbs, bash stuns like `ACbh` / `ANbh`, a
   creep's poison or slow), the attacker's engine crit text (`ACct`) and stock cleave splash, which reads the original
   amount; threat and target choice are the engine's and do not change.
+- **Casting Speed** (owner decision 2026-12-07, Lineage 2 style: Attack Speed and Casting Speed are two stats): a `Cast`
+  skill's time is divided by `1 + castingSpeed` (`Cast.timeFor`, read when the cast starts and for the hold); the cast bar
+  shows the shorter time. Cooldowns (nothing in the map reduces them), channel ticks (`Channel`) and boss windups
+  (`CastBar.overhead`) are untouched.
 - Numbers (`systems/damage_printer.lua`, `core/heal.lua`): a crit is yellow and larger (physical `udg_TextSize_dmg x 1.6`,
   magic and heal size 15), a normal number looks as before. `Heal.apply` returns `healed, crit`.
 - Tests: `tests/combat_stats_test.lua` (pure rules, the engine with a fake roll: per kind, `NO_CRIT`, non-hero units, area
-  targets, forced crits, heals), autotests `cs_*` in `autotest/tests/combat_stats.lua` (capture `crit_number`).
+  targets, forced crits, heals, avoidance order and cap), `tests/cast_test.lua` (casting speed), autotests `cs_*` in `autotest/tests/combat_stats.lua` (capture `crit_number`).
 
 ## Creep respawn (`creep_respawn.lua`, Respmob)
 
