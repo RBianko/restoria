@@ -21,7 +21,7 @@ PlayerBoard = {
 	WIDTH = {
 		CHAR = 0.0062,
 		ICON = 0.012,
-		PAD = 0.006,
+		PAD = 0.010,
 		MIN_CHARS = {15, 11, 7, 7},
 		ICONS = {false, true, true, true},
 	},
