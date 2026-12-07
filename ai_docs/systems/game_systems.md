@@ -361,11 +361,17 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 
 ## Spell / heal power (`item_stats.lua`, `core/stats.lua`, block 2)
 
+`Stats` knows nine stats of a player's hero, all fractions: `spellPower`, `healPower` and the combat stats `critChance`,
+`critDamage`, `spellCritChance`, `spellCritDamage`, `castingSpeed`, `dodge`, `parry` (what they do: "Combat stats" below).
+`Stats.isStat(name)` checks a name; item rows, set rows and sources take any of them.
 Item values are `Stats.define(itemCode, {spellPower = ..., healPower = ...})` rows in `item_stats.lua`
 (spell power: I00H .05, I000 .10, I031 .06, I02M .02, I03B .08, I03R .10, I03S .06, I03W .08, I504 .09, I513 .05, I515 .08, I58A .03; heal power: I00H .05, I02G .10, I00B .10, I03C .08, I505 .09, I514 .09, I515 .05, I520 .10, I58A .03). Set tiers add
 theirs through `Stats.addSource(ItemSets.addStats)`; a source gets `(unit, totals, leaving)`.. A new item is one row;
 defining an item twice or an unknown stat errors at load.
 
+- `Stats.addSource(fn, {live = true})` registers a live source: it runs on every `Stats.get` on top of the cached totals and
+  is never cached, for values that follow skill levels and attributes (Rage Strike, Lethal Precision); a live source must not
+  read `Stats` itself.
 - `Stats.get(unit, stat)` returns the sum over the unit's 6 slots (duplicates stack) plus any `Stats.addSource` contribution,
   but only for the player's hero (`udg_HeroPlayer[pid] == unit`); pets and other units read 0.
 - The `Items` dispatcher calls `Stats.refresh(unit, leaving)` before the `onChanged` handlers on every pickup, drop and bag

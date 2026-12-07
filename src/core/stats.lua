@@ -4,7 +4,9 @@ Stats = {
 }
 
 do
-	local STATS = {"spellPower", "healPower"}
+	local STATS = {
+		"spellPower", "healPower", "critChance", "critDamage", "spellCritChance", "spellCritDamage", "castingSpeed", "dodge", "parry",
+	}
 	local isStat = {}
 	for i = 1, #STATS do
 		isStat[STATS[i]] = true
@@ -12,6 +14,8 @@ do
 
 	local itemStats = {}
 	local sources = {}
+	local liveSources = {}
+	local live = {}
 	local cache = {}
 
 	-- ABILITY_ILF_ATTACK_BONUS reads the first data field of any ability, so only Item Damage Bonus based ones (AItg family) count.
@@ -69,9 +73,18 @@ do
 		itemStats[id] = values
 	end
 
-	function Stats.addSource(source)
+	function Stats.isStat(stat)
+		return isStat[stat] == true
+	end
+
+	-- opts.live: the source runs on every read and is never cached (skill levels, attributes); it must not read Stats itself.
+	function Stats.addSource(source, opts)
 		assert(type(source) == "function", "Stats.addSource: source must be a function")
-		sources[#sources + 1] = source
+		if opts ~= nil and opts.live then
+			liveSources[#liveSources + 1] = source
+		else
+			sources[#sources + 1] = source
+		end
 	end
 
 	-- The drop event fires while the item is still in its slot, so the dispatcher passes it as leaving.
@@ -79,7 +92,7 @@ do
 		cache[unit] = compute(unit, leaving)
 	end
 
-	-- Only the player's hero has spell and heal power; pets and other units read 0.
+	-- Only the player's hero has these stats; pets and other units read 0.
 	function Stats.get(unit, stat)
 		if not isStat[stat] then
 			error("Stats.get: unknown stat " .. tostring(stat), 2)
@@ -92,7 +105,16 @@ do
 			totals = compute(unit, nil)
 			cache[unit] = totals
 		end
-		return totals[stat]
+		if #liveSources == 0 then
+			return totals[stat]
+		end
+		for i = 1, #STATS do
+			live[STATS[i]] = 0.0
+		end
+		for i = 1, #liveSources do
+			liveSources[i](unit, live, nil)
+		end
+		return totals[stat] + live[stat]
 	end
 
 	function Stats.init()

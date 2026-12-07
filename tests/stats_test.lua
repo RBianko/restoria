@@ -85,4 +85,34 @@ assert(not pcall(Stats.get, swapped, "power"), "unknown stat read accepted")
 assert(not pcall(Stats.define, "I000", {spellPower = 1}), "item defined twice accepted")
 assert(not pcall(Stats.define, "I0ZZ", {power = 1}), "unknown stat defined")
 
+local NEW_STATS = {"critChance", "critDamage", "spellCritChance", "spellCritDamage", "castingSpeed", "dodge", "parry"}
+for _, stat in ipairs(NEW_STATS) do
+	assert(Stats.isStat(stat), stat .. " is a stat")
+	assert(Stats.get(swapped, stat) == 0, stat .. " starts at 0")
+	assert(Stats.get(pet, stat) == 0, stat .. " of a unit that is not a hero")
+end
+assert(not Stats.isStat("power") and Stats.isStat("spellPower"), "isStat")
+
+Stats.define("I0Z1", {critChance = 0.05, dodge = 0.04, castingSpeed = 0.10})
+Stats.define("I0Z2", {parry = 0.10, spellCritDamage = 0.25})
+local fighter = unit(players[2], "I0Z1", "I0Z1", "I0Z2")
+udg_HeroPlayer[2] = fighter
+assert(near(Stats.get(fighter, "critChance"), 0.10) and near(Stats.get(fighter, "dodge"), 0.08), "new stats stack over slots")
+assert(near(Stats.get(fighter, "parry"), 0.10) and near(Stats.get(fighter, "spellCritDamage"), 0.25), "parry and spell crit damage rows")
+assert(near(Stats.get(fighter, "castingSpeed"), 0.20), "casting speed row")
+
+local level = 0
+Stats.addSource(function(u, totals)
+	if u == fighter then
+		totals.critChance = totals.critChance + 0.20 * level
+	end
+end, {live = true})
+assert(near(Stats.get(fighter, "critChance"), 0.10), "a live source at level 0 adds nothing")
+level = 1
+assert(near(Stats.get(fighter, "critChance"), 0.30), "a live source is read on every get, without a refresh")
+assert(near(Stats.get(fighter, "dodge"), 0.08), "a live source leaves other stats alone")
+level = 0
+assert(near(Stats.get(fighter, "critChance"), 0.10), "a live source is never cached")
+assert(Stats.get(pet, "critChance") == 0, "a live source never reaches a unit that is not a hero")
+
 print("STATS_OK")

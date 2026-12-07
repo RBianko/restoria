@@ -40,7 +40,9 @@ end
 function SetUnitAbilityLevel(u, id, level) u.abilities[code(id)] = level end
 
 local statsSource = nil
-Stats = {addSource = function(f) statsSource = f end}
+local STAT_NAMES = {spellPower = true, healPower = true, critChance = true, critDamage = true, spellCritChance = true,
+	spellCritDamage = true, castingSpeed = true, dodge = true, parry = true}
+Stats = {addSource = function(f) statsSource = f end, isStat = function(stat) return STAT_NAMES[stat] == true end}
 
 dofile(root .. "/src/systems/item_sets.lua")
 ItemSets.init()
