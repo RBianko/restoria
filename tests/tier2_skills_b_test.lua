@@ -154,7 +154,11 @@ UnitDeltas = {
 	get = function(u, key, field) return (wardenDeltas[u] or {})[key .. field] or 0 end,
 	base = function(u, field) return field == "attackCooldown" and 2.0 or 250 end,
 }
-Stats.primaryAttributeDamage = function(u) return u.str * 0.5 end
+local statsGet = Stats.get
+dofile(root .. "/src/core/stats.lua")
+Stats.get = statsGet
+UNIT_IF_PRIMARY_ATTRIBUTE = "primary"
+function BlzGetUnitIntegerField(u, field) return field == "primary" and (u.primary or 1) or 0 end
 DummyCast = {target = function(source, code, level, order, target) stuns[#stuns + 1] = {code = code, order = order, target = target}; return true end}
 Boss = {isBoss = function(u) return u.boss == true end}
 Zones = {summon = function(owner, code, x, y, duration, stats)
@@ -247,6 +251,18 @@ do
 	check(e1.ordered == summoned[1], "taunt repeats every 3 s")
 end
 
+-- The engine adds floor(0.5 x primary) and Primal Balance takes exactly that off, so the Wrath's INT primary (1 STR, 2 INT, 3 AGI) keeps his attack.
+reset()
+do
+	local function attackAt40(primary)
+		local w = unit(0, 0, 0, {str = 79, agi = 49, int = 32, hero = true})
+		w.abilities.A2U4 = 1
+		w.primary = primary
+		SoulWarden.refresh(w)
+		return math.floor(Stats.primaryAttributeDamage(w)) + UnitDeltas.get(w, "A2U4", "baseDamage")
+	end
+	check(attackAt40(1) == 40 and attackAt40(2) == 40 and attackAt40(3) == 40, "level-40 Wrath attack 0.25 x (79 + 49 + 32) with any primary")
+end
 reset()
 summoned = {}
 do

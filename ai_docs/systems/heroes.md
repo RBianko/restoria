@@ -199,11 +199,14 @@ PK test commands) and save v2 stores hero type, level and XP, never attributes.
   AGI > STR > INT; INT heroes (casters, healers, supports, Bard) INT > STR > AGI. Base 21 / 14 / 9 in that order.
 - Gains in that order: tier 1 **1.0 / 0.75 / 0.5** (2.25 per level), tier 2 **1.5 / 0.9 / 0.6** (3.0 per level). Paladin:
   STR 1.2 / INT 1.2 / AGI 0.6 (base 21 / 14 / 9 as a tank).
+- The primary attribute (`upra`) is the first stat of the shape, except the Wrath `H00X`: STR shape, `upra` INT (owner
+  2026-12-07, `tools/objops/fix-wrath-mentors_w3u.json`). The primary only adds the engine's attack bonus, which Primal
+  Balance takes back, so his attack is unchanged; HP, mana, the Bear/Wolf mode and the skills read STR/AGI/INT directly.
 - Every profession hero has `uhpm` 1 (Wrath and Damned too) and `ufoo` 0. `umpm` is unset (stock) except Wrath 60.
 - The tier-2 swap at 40 never lowers a stat, except the stats the new role demotes: Fallen INT (43 → 32, -55 mana) and
   Herald INT (60 → 32, -140 mana; 160 mana at 40 covers Ambush 60 + Rallying Verse 70, the ult is locked until 50).
 - Ops `tools/objops/feat-t2-stats_w3u.json` (112 sets). Damned `H02L` (an `Hjai` copy) got all six stat fields, `upra` INT
-  and `uhpm` 1 (it had none). Values equal to the stock base (Archer `uagp` 1.0 on `Hblm`, Wrath `upra` STR on `Hpal`)
+  and `uhpm` 1 (it had none). Values equal to the stock base (Archer `uagp` 1.0 on `Hblm`)
   will be pruned by the next World Editor save; `tests/hero_stats_test.py` reads them through the stock defaults.
 
 | Hero | Tier | Role | Base S / A / I | Gain S / A / I | At 40 S / A / I (HP) | At 60 S / A / I |
@@ -275,11 +278,12 @@ Tier-2 rows live in `TIER2_PROFESSIONS` (same file, compiled together with `PROF
 ### Tier-2 professions (live rows, 2026-11-30)
 Owner decision 2026-11-30: no live row sets `granted`, so the swap gives all four skills at level 1 (U at 2 by the rule
 above, K at its level); Tier-2 Book I (level 45) raises a tier-2 skill 1 → 2, Book II (level 50) 2 → 3, Book III `I2B3`
-(level 55, 4500) 3 → 4, Book IV `I2B4` (level 60, 5500) 4 → 5 (revision 2; sold by every tier-2 mentor and the
-Gravewatch Spellbooks Vendor `n5B0`, like Books I-II). A row with an `ult` also gets its ultimate, locked (see "Tier-2 ultimates"). The partial
+(level 55, 4500) 3 → 4, Book IV `I2B4` (level 60, 5500) 4 → 5 (revision 2; all four sold only by the
+Gravewatch Spellbooks Vendor `n5B0` since 2026-12-07, owner: the mentors no longer sell books). A row with an `ult` also gets its ultimate, locked (see "Tier-2 ultimates"). The partial
 `granted` mechanism stays for fixtures (`autotest/tests/tier2.lua`).
 Mentors are `hfoo` copies of the parent's tier-1 mentor with the tier-2 hero's model, owned by Neutral Passive, with
-`Apit`/`Aneu` and `usei = I2B1,I2B2,I2B3,I2B4` (all four tier-2 books). Placed by the agent (the owner
+only `Avul` (no shop abilities, no `usei` since 2026-12-07, `tools/objops/fix-wrath-mentors_w3u.json`; the swap works by
+range, `MENTOR_RANGE`; tests `tier2_mentors_placed_without_books`, `tests/item_rules_test.py`). Placed by the agent (the owner
 may move them; code finds them by type): in `war3mapUnits.doo` and in `src/generated/units.lua` (`CreateNeutralPassive`;
 the Lua map creates preplaced units from the script, not from the .doo). No row has a book and no row sets `questDone`;
 `Tier2Quests` gates every one with its personal transition quest. Ability ids `A2<profession letter><n>`, buffs `B2..`, mentors `h2M<n>` (own id range, so other
@@ -380,20 +384,21 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   `Damage.onBefore` registered at file load, so before `Difficulty`. The wall ends early on his death. The old toggle
   `A2D2` and its buff `B2D1` are deleted.
 - **Soul Warden** (`heroes/spells/soul_warden.lua`, `SoulWarden`; revision 2; the hero is named Wrath). `H00X` is on the
-  tier-2 STR template since 2026-12-02 ("Hero stats"): `upra` STR, STR 21 + 1.5, AGI 14 + 0.9, INT 9 + 0.6, base HP
+  tier-2 STR template since 2026-12-02 ("Hero stats"), primary attribute INT since 2026-12-07 (`upra`, was STR): STR 21 + 1.5, AGI 14 + 0.9, INT 9 + 0.6, base HP
   `uhpm` 1, base mana `umpm` 60 (kept: 220 mana at 40, 250 at 50 for the 150-mana ult), base damage `ua1b` 0 and dice 1d1, so
   the whole white attack comes from the stats: at level 40 (STR 79, AGI 49, INT 32) the attack is 41 (revision 2 had
   36 with STR 12 + 0.5, AGI 6 + 0.25, INT 10 + 0.4, `upra` INT, `uhpm` 301; HP at 40 is 1186, was 766). **Mode** = Bear while STR >= AGI, else Wolf (`SoulWarden.mode`, read live); every
   skill scales from `S` = max(STR, AGI) (`SkillScaling` stat source `S`). **A2U4 Primal Balance** (lineage U ← A01B
   Druid Armour, passive icon `AEev` 0 %, slot Q): every STR, AGI and INT point is `SoulWarden.PRIMAL_SHARE` 0.25 attack
   (0.5 before the stat template; the tooltip says 0.25): `HeroPassives.refresh`
-  (1 s tick, item changes, level-up) sets the base damage delta `floor(0.25 x (STR + AGI + INT)) - floor(0.5 x STR)` as
+  (1 s tick, item changes, level-up) sets the base damage delta `floor(0.25 x (STR + AGI + INT)) - floor(0.5 x INT)` (the engine's bonus of the primary
+  attribute, read live by `Stats.primaryAttributeDamage`, so the attack is the same with any primary) as
   `UnitDeltas` key `A2U4` (a hero's base damage getter and setter both include the primary bonus, `libs.md`). It shows
   the mode as a buff: hidden self auras `A2U6` (buff `B6U1` Bear Mode) / `A2U7` (`B6U2` Wolf Mode), off the card, plus
   a floating "Bear mode" / "Wolf mode" on a change. Bear: 25 / 27 / 29 / 31 / 33 % of attacks on him lose
   `20 + 0.25 x STR` (never below 3). Wolf: +10..18 % attack speed (attack cooldown delta, key `A2U4`) and 8..12 % of
   attacks on him deal 0 ("dodge" text). `SoulWarden.roll(chance)` is the test hook. A2U1 Spirit Leap (`ANcl` point,
-  order `earthquake`, range 700, r 200): `Dash` arc 0.35 s to the point; enemies within 200 take `130 + 1.1 x S` /
+  order `earthquake`, range 700, r 200): `Dash` arc 0.35 s to the point, stopping before the first unwalkable point (no leaping over walls, gates or pathing blockers; `tier2_soul_warden_leap_stops_at_blockers`); enemies within 200 take `130 + 1.1 x S` /
   `145 + 1.15 x S` physical; Bear: Spirit Bound 6 s (mark `spirit_bound`: their damage to anyone but a Warden that bound
   them is x (1 - 20..40 %)); Wolf: Rent 6 s (mark `spirit_rend`: they take +15..23 % from that Warden, attacks and
   spells). A2U2 Maul (`ANcl` unit, order `parasite`, range 200): `130 + 1.05 x S` / `145 + 1.1 x S` physical; Bear: a
@@ -401,7 +406,7 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   within 300 he bound; Wolf: a bleed of 40 % of the computed hit in 4 ticks over 4 s, x 1.5 on a target he rent (the
   ticks also get the Rend bonus). A2U3 Spirit Form (`Absk`, order `berserk`, 15 s timed in Lua, mode taken at the cast):
   Bear: takes 20..40 % less, model x 1.3, block chance +15 points (40 % at level 1); Wolf: +25 % attack speed, +15 %
-  move speed (`UnitDeltas` key `A2U4`), attacks heal him 15 / 17 / 19 / 21 / 23 % of their landed damage, no scale and no
+  move speed (of the default speed, `UnitDeltas` key `A2U4`; test `tier2_soul_warden_leap_keeps_move_speed`), attacks heal him 15 / 17 / 19 / 21 / 23 % of their landed damage, no scale and no
   reduction. CD 14 / 7 / 45, mana 60 / 35, 40 / 100. **Ultimate A2U5 Spirit Beast** (`ANcl` no target, order
   `spiritwolf`, 3 levels, (2, 1) D, CD 120 / 105 / 90, mana 150): for 20 / 25 / 30 s (timed life); Bear: one spirit bear
   `n6U1` (`ngz1` copy) with `1500 + 15 x STR` HP and `30 + 0.3 x STR` attack, which orders non-hero, non-boss enemies
@@ -644,8 +649,8 @@ Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `aut
 | `Clock` | `Clock.now()`: game seconds (one shared 1e6 s timer). |
 | `Targets` | `near(x, y, radius, keep)` and `line(x1, y1, x2, y2, halfWidth, keep)` return `{unit, d, n}` sorted by distance (along the line for `line`), ties in enumeration order; filters `enemiesOf(caster)` (alive, enemy, visible, not structure or magic immune), `alliesOf(caster)`; `mostInjuredHero(caster, radius)` (allied player hero, the caster included, with the lowest HP share under full); pure `segmentDistance2(px, py, ax, ay, bx, by) -> d2, t`, `sort(list)`, `pointBefore(ax, ay, bx, by, gap)`, `lowestShare(entries)`. |
 | `SkillMarks` | `add(target, name, {owner, stacks, max, duration, data, onExpire})` (stacks add up to `max`, each add refreshes `duration`), `get(target, name, owner)` (owner nil: the oldest live mark of any owner), `stacks`, `consume -> stacks` (no onExpire), `remove`, `clear(target)`; expiries swept every 0.1 s while any wait, marks dropped on UnitDex deindex. `opts.show = {name, icon, tip, harmful}` puts the mark on the buff bar of the hero carrying it (`game_systems.md` "Buff bar"). `newStore(now)` is the pure store. |
-| `UnitDeltas` | `set(unit, key, field, amount)` sets what source `key` adds to `field` (0 takes it back, only that amount): `"armor"` (`UNIT_RF_DEFENSE`), `"maxLife"` (keeps the life share), `"attackCooldown"` (attack 1), `"baseDamage"` (attack 1, integer; creeps only, the hero getter includes the primary attribute), `"moveSpeed"`; `get`, `total`, `base(unit, field)` (value without tracked deltas), `timed(unit, field, amount, duration, show) -> undo` (`show` as for marks: a buff bar entry for the duration). `newLedger()` is the pure part. |
-| `Dash` | `move(unit, x, y, {duration = 0.3, height, onLand(unit, x, y, stopped)})`: slide (stops before the first unwalkable step) or arc (`height` > 0, lands on the last walkable point), unit paused with `BlzPauseUnitEx` meanwhile. Pure `path`, `arcHeight`, `stopIndex`. |
+| `UnitDeltas` | `set(unit, key, field, amount)` sets what source `key` adds to `field` (0 takes it back, only that amount): `"armor"` (`UNIT_RF_DEFENSE`), `"maxLife"` (keeps the life share), `"attackCooldown"` (attack 1), `"baseDamage"` (attack 1, integer; creeps only, the hero getter includes the primary attribute), `"moveSpeed"` (counted from `GetUnitDefaultMoveSpeed`: every change writes default + all deltas, and `base` is the default, never the live `GetUnitMoveSpeed`, which includes slows and items and would ratchet the speed when written back; a speed set by other code, such as the owner's `ms` command, is overwritten by the next change); `get`, `total`, `base(unit, field)` (value without tracked deltas), `timed(unit, field, amount, duration, show) -> undo` (`show` as for marks: a buff bar entry for the duration). `newLedger()` is the pure part. |
+| `Dash` | `move(unit, x, y, {duration = 0.3, height, onLand(unit, x, y, stopped)})`: slide or arc (`height` > 0); both stop before the first unwalkable step (`IsTerrainPathable` walkability), an arc never crosses a wall or blocker (since 2026-12-07; it used to land on the last walkable point) and a shortened arc is re-laid over the full duration and height, unit paused with `BlzPauseUnitEx` meanwhile. Pure `path`, `arcHeight`, `stopIndex`. |
 | `Zones` | `start({owner, x, y, radius, duration, interval, onTick(zone), onEnd, tag, ward = unit code, follow = unit, effect})`, `units(zone, keep)`, `covering(unit, tag, alliedOnly)`, `stop(zone)`, `summon(player, code, x, y, duration, {life, damage, armor})`; pure `tickCount`, `contains`. |
 | `DummyCast` | `target(source, abilityCode, level, order, target)`, `point(..., x, y)`, `instant(..., x, y)` -> `ok, dummy`: an `h01T` dummy of the source's owner (invulnerable, locust, no model, 999999 mana, slow turn so it is created facing the target), timed life `DummyCast.LIFE` 3 s. The ability's cast range must cover the distance. |
 | `Channel` | `track(caster, {interval, ticks, order, target, breakRange, onTick(n) -> false stops, onEnd(n, reason)})`: ticks while the caster's current order is the channel's (read at the call); reasons `done`, `died`, `interrupted`, `lost`, `range`, `stopped`. Pure `step(state)`. |

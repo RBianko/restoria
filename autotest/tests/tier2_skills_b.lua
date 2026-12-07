@@ -146,7 +146,7 @@ do
 
 	AT_Test("tier2_soul_warden_object_data", function()
 		withHero("H00X", function(hero)
-			AT_Equal(BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE), 1, "Wrath is a STR hero")
+			AT_Equal(BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE), 2, "Wrath's primary attribute is INT")
 			for level = 1, 5 do
 				AT_Check(near(abilityReal(hero, "A2U4", "Eev1", level), 0, 0.001), "Primal Balance evasion 0 at " .. level)
 			end

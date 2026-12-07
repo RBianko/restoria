@@ -191,7 +191,7 @@ do
 		AT_Equal(life, WARDEN_HP + 15 * s.STR, "level-40 HP from the tier-2 STR template (" .. s.STR .. " STR x 15 + " .. WARDEN_HP .. ")")
 		AT_Equal(mana, WARDEN_MANA + 5 * s.INT, "level-40 mana from the template (" .. s.INT .. " INT x 5 + " .. WARDEN_MANA .. ")")
 		warden(40, function(hero)
-			AT_Equal(BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE), 1, "Wrath is a STR hero")
+			AT_Equal(BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE), 2, "Wrath's primary attribute is INT")
 			AT_Equal(GetUnitAbilityLevel(hero, FourCC("A2U4")), 1, "Primal Balance granted")
 			local attack = Stats.attackDamage(hero)
 			local expected = math.floor(SoulWarden.PRIMAL_SHARE * (s.STR + s.AGI + s.INT)) + 1
@@ -299,6 +299,197 @@ do
 			local fromWarden, fromOther = eventOn(since, hero, enemy).amount, eventOn(since, other, enemy).amount
 			AT_Log("INFO A2U1 Rend: from the Warden " .. fromWarden .. ", from another " .. fromOther)
 			AT_Check(near(fromWarden, 100 * (1 + SoulWarden.rendBonus(1)), 0.05) and near(fromOther, 100, 0.05), "Rend: +15 % from the Warden only")
+		end)
+	end)
+
+	local function speedLine(hero, label)
+		AT_Log(string.format("INFO A2U1 speed %s: live %.1f, default %.1f, A2U4 %.1f, all deltas %.1f, form %s, mode %s, Bslo %d",
+			label, GetUnitMoveSpeed(hero), GetUnitDefaultMoveSpeed(hero), UnitDeltas.get(hero, "A2U4", "moveSpeed"),
+			UnitDeltas.total(hero, "moveSpeed"), tostring(SoulWarden.inForm(hero)), SoulWarden.mode(hero),
+			GetUnitAbilityLevel(hero, FourCC("Bslo"))))
+	end
+
+	-- A passive refresh inside the leap stands in for the 1 s tick landing there.
+	local function leaps(hero, label, count)
+		local x, y = T.remoteSpot()
+		for i = 1, count do
+			castPoint(hero, "A2U1", "earthquake", x + (i % 2 == 1 and 150 or -150), y)
+			for step = 1, 6 do
+				AT_Wait(0.1)
+				if step == 2 then
+					HeroPassives.refresh(hero)
+				end
+				speedLine(hero, label .. " leap " .. i .. " +" .. string.format("%.1f", step * 0.1))
+			end
+		end
+		AT_Wait(2.0)
+		speedLine(hero, label .. " 2 s after the leaps")
+	end
+
+	AT_Test("tier2_soul_warden_leap_keeps_move_speed", function()
+		warden(45, function(hero)
+			local str, agi = GetHeroStr(hero, false), GetHeroAgi(hero, false)
+			local function mode(wolf, form)
+				SetHeroAgi(hero, wolf and str + 20 or agi, true)
+				HeroPassives.refresh(hero)
+				if form then
+					castNow(hero, "A2U3", "berserk")
+					AT_Check(AT_WaitUntil(function() return SoulWarden.inForm(hero) end, 2), "Spirit Form did not start")
+				end
+				AT_Wait(1.2)
+			end
+			local cases = {{"bear", false, false}, {"wolf", true, false}, {"wolf form", true, true}, {"bear form", false, true}}
+			for _, case in ipairs(cases) do
+				mode(case[2], case[3])
+				local before = GetUnitMoveSpeed(hero)
+				speedLine(hero, case[1] .. " before")
+				leaps(hero, case[1], 3)
+				AT_Check(near(GetUnitMoveSpeed(hero), before, 1.0), case[1] .. ": move speed " .. GetUnitMoveSpeed(hero) .. " after the leaps, " .. before .. " before")
+			end
+			mode(true, true)
+			local free = GetUnitMoveSpeed(hero)
+			SetUnitInvulnerable(hero, false)
+			local slower = dummy(AGGRO, 0, 400)
+			AT_Check(DummyCast.target(slower, "Aslo", 1, "slow", hero), "slow order rejected")
+			AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(hero, FourCC("Bslo")) > 0 end, 2, 0.1), "no Bslo on the Warden")
+			AT_Wait(0.2)
+			local slowed = GetUnitMoveSpeed(hero)
+			speedLine(hero, "wolf form slowed before")
+			AT_Check(slowed < free, "the slow did not lower the speed: " .. slowed .. " of " .. free)
+			leaps(hero, "wolf form slowed", 3)
+			if GetUnitAbilityLevel(hero, FourCC("Bslo")) > 0 then
+				AT_Check(near(GetUnitMoveSpeed(hero), slowed, 1.0), "slowed: move speed " .. GetUnitMoveSpeed(hero) .. " after the leaps, " .. slowed .. " before")
+			else
+				AT_Log("INFO A2U1 the slow ran out before the slowed check")
+			end
+			UnitRemoveAbility(hero, FourCC("Bslo"))
+			AT_Wait(0.3)
+			speedLine(hero, "wolf form slow removed")
+			AT_Check(near(GetUnitMoveSpeed(hero), free, 1.0), "after the slow: move speed " .. GetUnitMoveSpeed(hero) .. ", " .. free .. " before it")
+			SetUnitInvulnerable(hero, true)
+		end)
+	end)
+
+	local function along(cx, cy, angle, d)
+		return cx + d * Cos(angle), cy + d * Sin(angle)
+	end
+
+	local function walkable(x, y)
+		return not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY)
+	end
+
+	local function lineOpen(cx, cy, angle, from, to)
+		for d = from, to, 8 do
+			if not walkable(along(cx, cy, angle, d)) then
+				return false
+			end
+		end
+		return true
+	end
+
+	-- Lines through (cx, cy) open at both ends and blocked in the middle, as IsTerrainPathable sees them.
+	local function crossings(cx, cy, reach, core)
+		local out = {}
+		for i = 0, 7 do
+			local a = i * bj_PI / 8
+			local ends = lineOpen(cx, cy, a, -reach, -core - 8) and lineOpen(cx, cy, a, core + 8, reach)
+			if ends and not lineOpen(cx, cy, a, -core, core) then
+				out[#out + 1] = a
+			end
+		end
+		return out
+	end
+
+	local function itemProbe(x, y)
+		local it = CreateItem(FourCC("I03E"), x, y)
+		SetItemPosition(it, x, y)
+		local dx, dy = GetItemX(it) - x, GetItemY(it) - y
+		RemoveItem(it)
+		return math.sqrt(dx * dx + dy * dy)
+	end
+
+	-- Returns how far past (cx, cy) along the angle the hero landed: below 0 is the near side.
+	local function leapAcross(hero, cx, cy, angle, reach, label)
+		local sx, sy = along(cx, cy, angle, -reach)
+		SetUnitX(hero, sx)
+		SetUnitY(hero, sy)
+		IssueImmediateOrder(hero, "stop")
+		AT_Wait(0.1)
+		castPoint(hero, "A2U1", "earthquake", along(cx, cy, angle, reach))
+		local flew = AT_WaitUntil(function() return GetUnitFlyHeight(hero) > 1 end, 2, 0.03)
+		AT_WaitUntil(function() return GetUnitFlyHeight(hero) < 1 end, 2, 0.03)
+		AT_Wait(0.1)
+		local past = (GetUnitX(hero) - cx) * Cos(angle) + (GetUnitY(hero) - cy) * Sin(angle)
+		AT_Log(string.format("INFO A2U1 %s: angle %.0f, from %.0f, %.0f, landed %.0f, %.0f, %.0f past the middle, flew %s",
+			label, angle * bj_RADTODEG, sx, sy, GetUnitX(hero), GetUnitY(hero), past, tostring(flew)))
+		return past
+	end
+
+	AT_Test("tier2_soul_warden_leap_stops_at_blockers", function()
+		warden(45, function(hero)
+			for _, def in ipairs(Chain.GATES) do
+				local gate = Chain.gate(def.zone)
+				AT_Check(gate ~= nil, def.type .. " gate not found")
+				local wasOpen = Chain.isOpen(def.zone)
+				ModifyGateBJ(bj_GATEOPERATION_CLOSE, gate)
+				AT_Wait(0.1)
+				local lines = crossings(def.x, def.y, 300, 200)
+				local probe = itemProbe(def.x, def.y)
+				ModifyGateBJ(bj_GATEOPERATION_OPEN, gate)
+				AT_Wait(0.1)
+				local openLines = {}
+				for i = 0, 7 do
+					if lineOpen(def.x, def.y, i * bj_PI / 8, -300, 300) then
+						openLines[#openLines + 1] = i * bj_PI / 8
+					end
+				end
+				fact("closed gate " .. def.type .. ": IsTerrainPathable lines blocked in the middle / lines open with the gate open / item pushed from the centre",
+					#lines .. " / " .. #openLines .. " / " .. string.format("%.0f", itemProbe(def.x, def.y)) .. " open, " .. string.format("%.0f", probe) .. " closed")
+				ModifyGateBJ(bj_GATEOPERATION_CLOSE, gate)
+				AT_Wait(0.1)
+				local angle = lines[1] or openLines[1]
+				local ok, err = pcall(function()
+					AT_Check(angle ~= nil, def.type .. ": no line through the gate")
+					local past = leapAcross(hero, def.x, def.y, angle, 300, "closed " .. def.type)
+					AT_Check(#lines > 0, def.type .. ": IsTerrainPathable does not see the closed gate")
+					AT_Check(past < 0, def.type .. ": leapt over the closed gate, landed " .. string.format("%.0f", past) .. " past its middle")
+				end)
+				if wasOpen then
+					ModifyGateBJ(bj_GATEOPERATION_OPEN, gate)
+				end
+				if not ok then
+					error(err, 0)
+				end
+			end
+			local blockers = {}
+			EnumDestructablesInRect(GetWorldBounds(), nil, function()
+				local d = GetEnumDestructable()
+				local t = GetDestructableTypeId(d)
+				if t == FourCC("YTpb") or t == FourCC("YTpc") then
+					blockers[#blockers + 1] = {x = GetDestructableX(d), y = GetDestructableY(d), name = GetObjectName(t)}
+				end
+			end)
+			local seen, blind = 0, nil
+			for i = 1, math.min(#blockers, 400) do
+				local b = blockers[i]
+				local lines = crossings(b.x, b.y, 200, 100)
+				if #lines > 0 then
+					seen = seen + 1
+					local past = leapAcross(hero, b.x, b.y, lines[1], 200, "blocker " .. b.name .. " " .. seen)
+					AT_Check(past < 0, "leapt over a pathing blocker at " .. string.format("%.0f, %.0f", b.x, b.y) .. ", landed " .. string.format("%.0f", past) .. " past it")
+					if seen >= 3 then
+						break
+					end
+				elseif blind == nil and lineOpen(b.x, b.y, 0, -200, 200) then
+					blind = b
+				end
+			end
+			fact("placed YTpb/YTpc, and of the first 400 the ones with a line IsTerrainPathable sees blocked in the middle", #blockers .. ", " .. seen)
+			if seen == 0 and blind ~= nil then
+				local past = leapAcross(hero, blind.x, blind.y, 0, 200, "blocker IsTerrainPathable reads open")
+				fact("leap over a blocker IsTerrainPathable reads open: landed past it by", string.format("%.0f", past))
+			end
+			AT_Check(seen > 0, "IsTerrainPathable sees no placed pathing blocker")
 		end)
 	end)
 

@@ -19,16 +19,8 @@ do
 		return 4.00 * peak * f * (1.00 - f)
 	end
 
-	-- A slide stops before the first unwalkable point; an arc flies over and lands on the last walkable one.
-	function Dash.stopIndex(points, walkable, arc)
-		if arc then
-			for i = #points, 1, -1 do
-				if walkable(points[i].x, points[i].y) then
-					return i
-				end
-			end
-			return 0
-		end
+	-- Slides and arcs alike stop before the first unwalkable point, so an arc never crosses a wall or a blocker.
+	function Dash.stopIndex(points, walkable)
 		for i = 1, #points do
 			if not walkable(points[i].x, points[i].y) then
 				return i - 1
@@ -47,7 +39,7 @@ do
 		local height = opts.height or 0.00
 		local x0, y0 = GetUnitX(unit), GetUnitY(unit)
 		local points = Dash.path(x0, y0, x, y, duration, Dash.STEP)
-		local last = Dash.stopIndex(points, walkable, height > 0)
+		local last = Dash.stopIndex(points, walkable)
 		local stopped = last < #points
 		if height > 0 and stopped and last > 0 then
 			points = Dash.path(x0, y0, points[last].x, points[last].y, duration, Dash.STEP)

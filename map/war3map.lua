@@ -1054,8 +1054,9 @@ do
 			read = function(u) return BlzGetUnitBaseDamage(u, 0) end,
 			write = function(u, value) BlzSetUnitBaseDamage(u, value, 0) end,
 		},
+		-- GetUnitMoveSpeed is the live speed (slows, items): writing it back would bake them into the base for good.
 		moveSpeed = {
-			read = function(u) return GetUnitMoveSpeed(u) end,
+			natural = function(u) return GetUnitDefaultMoveSpeed(u) end,
 			write = function(u, value) SetUnitMoveSpeed(u, value) end,
 		},
 	}
@@ -1099,7 +1100,11 @@ do
 		end
 		local change = ledger.set(key, amount)
 		if change ~= 0 then
-			spec.write(unit, spec.read(unit) + change)
+			if spec.natural ~= nil then
+				spec.write(unit, spec.natural(unit) + ledger.total)
+			else
+				spec.write(unit, spec.read(unit) + change)
+			end
 		end
 		return change
 	end
@@ -1117,6 +1122,9 @@ do
 	function UnitDeltas.base(unit, field)
 		local spec = FIELDS[field]
 		assert(spec ~= nil, "UnitDeltas: unknown field " .. tostring(field))
+		if spec.natural ~= nil then
+			return spec.natural(unit)
+		end
 		return spec.read(unit) - UnitDeltas.total(unit, field)
 	end
 
@@ -1167,16 +1175,8 @@ do
 		return 4.00 * peak * f * (1.00 - f)
 	end
 
-	-- A slide stops before the first unwalkable point; an arc flies over and lands on the last walkable one.
-	function Dash.stopIndex(points, walkable, arc)
-		if arc then
-			for i = #points, 1, -1 do
-				if walkable(points[i].x, points[i].y) then
-					return i
-				end
-			end
-			return 0
-		end
+	-- Slides and arcs alike stop before the first unwalkable point, so an arc never crosses a wall or a blocker.
+	function Dash.stopIndex(points, walkable)
 		for i = 1, #points do
 			if not walkable(points[i].x, points[i].y) then
 				return i - 1
@@ -1195,7 +1195,7 @@ do
 		local height = opts.height or 0.00
 		local x0, y0 = GetUnitX(unit), GetUnitY(unit)
 		local points = Dash.path(x0, y0, x, y, duration, Dash.STEP)
-		local last = Dash.stopIndex(points, walkable, height > 0)
+		local last = Dash.stopIndex(points, walkable)
 		local stopped = last < #points
 		if height > 0 and stopped and last > 0 then
 			points = Dash.path(x0, y0, points[last].x, points[last].y, duration, Dash.STEP)
@@ -3607,25 +3607,27 @@ do
 	function BossFx.paused(unit)
 		return holds[unit] ~= nil
 	end
-	-- Slows are counted per unit: the speed read at the first one is put back when the last one ends.
+	-- Slows on one unit multiply and are one UnitDeltas source, so a live (already slowed) speed is never written back.
+	local function applySlow(u, list)
+		UnitDeltas.set(u, "boss slow", "moveSpeed", UnitDeltas.base(u, "moveSpeed") * (BossGeo.product(list, "keep") - 1.00))
+	end
+
 	function Fight:slow(opts)
 		local u = opts.unit
 		local s = slows[u]
 		if s == nil then
-			s = {base = GetUnitMoveSpeed(u), list = {}}
+			s = {list = {}}
 			slows[u] = s
 		end
 		local obj = {unit = u, keep = 1.00 - opts.by, ends = ends(opts.seconds), show = opts.show}
 		s.list[#s.list + 1] = obj
-		SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
+		applySlow(u, s.list)
 		own(self, "slow", obj, function(o)
 			removeFrom(s.list, o)
 			if #s.list == 0 then
 				slows[u] = nil
-				SetUnitMoveSpeed(u, s.base)
-			else
-				SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
 			end
+			applySlow(u, s.list)
 			tell("slow", u, s.list)
 		end)
 		expire(self, obj, opts.seconds)

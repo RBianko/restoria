@@ -29,6 +29,8 @@ ROLE = {
     "H00S": "INT", "H00X": "STR", "H00T": "INT", "H00U": "INT", "H00V": "INT", "H00W": "AGI",
     "H02L": "INT", "H00Q": "AGI",
 }
+# Owner 2026-12-07: the Wrath keeps the STR shape with INT as the primary attribute.
+PRIMARY = {"H00X": "INT"}
 BASE = (21, 14, 9)
 GAINS = {1: (1.0, 0.75, 0.5), 2: (1.5, 0.9, 0.6)}
 PALADIN_GAINS = (1.2, 1.2, 0.6)
@@ -71,7 +73,7 @@ class HeroStats(unittest.TestCase):
             f = self.fields(code)
             order = ORDER[role]
             gains = PALADIN_GAINS if role == "PALADIN" else GAINS[row["tier"]]
-            self.assertEqual(f.get("upra"), order[0], f"{code} primary")
+            self.assertEqual(f.get("upra"), PRIMARY.get(code, order[0]), f"{code} primary")
             for rank, stat in enumerate(order):
                 base, gain = FIELDS[stat]
                 self.assertIn(base, f, f"{code} {base} missing")
@@ -84,8 +86,8 @@ class HeroStats(unittest.TestCase):
             code = row["to"]
             for level in (row["minLevel"], 60, 125):
                 s = self.stats(code, level)
-                primary = ORDER[ROLE[code]][0]
-                self.assertEqual(max(s.values()), s[primary], f"{code} at {level}: {s}")
+                lead = ORDER[ROLE[code]][0]
+                self.assertEqual(max(s.values()), s[lead], f"{code} at {level}: {s}")
 
     def test_hp_and_food(self):
         for row in self.rows:
