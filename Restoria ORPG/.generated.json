@@ -878,6 +878,24 @@
   "status": "in_map",
   "type": "quest"
  },
+ "3 Предметы/Предметы/Cospar's Gilded Sabre.md": {
+  "effects": [
+   "[Parry] 10% chance to avoid an attack."
+  ],
+  "gold": "4000.0",
+  "level": "35.0",
+  "rawcode": "I597",
+  "slot": "Weapons",
+  "stats": [
+   "+30 Damage",
+   "+12 Strength",
+   "+3% Attack Speed"
+  ],
+  "status": "in_map",
+  "type": "equipment",
+  "unique": "true",
+  "vp": "168.0"
+ },
  "3 Предметы/Предметы/Cospar's Seal.md": {
   "rawcode": "I596",
   "status": "in_map",
@@ -3177,7 +3195,8 @@
    "[[Level 5 Spellbook]]",
    "[[Steel]]",
    "[[Cloth]]",
-   "[[Leather]]"
+   "[[Leather]]",
+   "[[Cospar's Gilded Sabre]]"
   ],
   "hp": "15200.0",
   "instance": "false",
