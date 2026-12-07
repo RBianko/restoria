@@ -256,6 +256,16 @@ class Shops(unittest.TestCase):
                 self.assertEqual(town_of(shop), town, f"{code} sold by {shop}")
 
 
+    def test_tier2_books_only_at_the_gravewatch_vendor(self):
+        for code in ("I2B1", "I2B2", "I2B3", "I2B4"):
+            self.assertEqual(sellers(code), {"n5B0"}, code)
+        units = objects("w3u")
+        mentors = sorted(u for u in units if re.fullmatch(r"h2M[1-9A-E]", u))
+        self.assertEqual(len(mentors), 14)
+        for mentor in mentors:
+            self.assertEqual(units[mentor].get("uabi"), "Avul", f"{mentor} keeps a shop ability")
+            self.assertNotIn("usei", units[mentor], mentor)
+
     def test_elixir_tiers_by_town(self):
         tiers = {"The Great Forest": ("I017", "I018"), "Middlestone": ("I566", "I567"),
                  "Icy Hills": ("I568", "I569"), "Gravewatch": ("I56A", "I56B")}

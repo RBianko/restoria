@@ -408,7 +408,7 @@ every profession skill has 5 data levels (numbers in the owner's Claude Docs pro
   *Tier-2 Book I* `I2B1` `{tier = 2, skillTier = 2}` raises a tier-2 skill 1 → 2 (level 45, 2500 gold), *Tier-2 Book II*
   `I2B2` `{tier = 3, skillTier = 2}` raises one 2 → 3 (level 50, 3500 gold), *Book III* `I2B3` `{tier = 4}` 3 → 4 (level 55,
   4500), *Book IV* `I2B4` `{tier = 5}` 4 → 5 (level 60, 5500; revision 2: tier-2 skills stop at 5). All four are `texp`
-  copies and in `ITEM_TYPES`. Every tier-2 mentor and the Gravewatch Spellbooks Vendor `n5B0` sell all four. A skill's tier comes from its profession row (a kept tier-1
+  copies and in `ITEM_TYPES`. Only the Gravewatch Spellbooks Vendor `n5B0` sells them (the tier-2 mentors stopped selling books 2026-12-07). A skill's tier comes from its profession row (a kept tier-1
   skill stays tier 1), so tier-1 books never touch tier-2 skills and tier-2 books never touch kept ones.
 - On `EVENT_PLAYER_UNIT_USE_ITEM` with a book: candidates = the using hero's `Professions.of(type).skills` (row order) of the
   book's `skillTier` whose current level is `tier - 1` and whose ability has at least `tier` levels (not checked for tier 1:

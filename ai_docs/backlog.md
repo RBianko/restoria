@@ -12,6 +12,8 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     first unwalkable point. Whether `IsTerrainPathable` sees a closed zone gate and placed `YTpb`/`YTpc` pathing blockers
     is not known: `tier2_soul_warden_leap_stops_at_blockers` settles it (FACT lines, plus an item-position probe at the
     gate). If it does not, the dash needs another walkability check (for example the item-position trick).
+  - Tier-2 mentors sell nothing (`usei` and `Apit`/`Aneu` removed); `tier2_mentors_placed_without_books` checks that a
+    mentor still selects and stands next to the hero and refuses a buy.
 - Buff bar (2026-12-04, merged 6d3d159, test build b012, `systems/game_systems.md` "Buff bar"): run in game on macOS,
   `buff_bar_*` 12/12, templated frames live (toc loads), captures `~/Downloads/claude/restoria/screens/buff_bar{,_debuff_tip}{,_crop}.png`.
   Fixed after the captures: tooltip drawn under later icons (7878238), stock buffs titled by their rawcode (3e02225).
@@ -155,7 +157,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - ~~Tier-2 core (branch `tier2-core`, 2026-11-30): unverified in game~~ (merged, every `tier2_*`, `helper_*` and `fact_tier2_*` test passes in game 2026-11-30; facts in `libs.md`). Found: `DummyCast` dummies spawn with 0 mana (fixed: the cast level costs nothing); stock cleave ignores `BlzSetEventDamage`, so Momentum must hit cleave targets by script.
 - Tier-2 slice (2026-11-30: Rider, Sorcerer, Prophet, Defender live; `systems/heroes.md` "Tier-2 professions"), open:
   - Needs eyes on screen: the four mentor spots (chosen from the pathing map and doodad list, walkability checked by
-    `tier2_mentors_placed_and_sell_books`; the owner may move them), the Sanctuary ground effect
+    `tier2_mentors_placed_without_books`; the owner may move them), the Sanctuary ground effect
     (`NightElf\Tranquility\Tranquility.mdl`), the Crushing Blow / Shield Charge / Flamestrike effects, ~~Shield Wall
     without the Immolation flames~~ (the toggle is gone, revision 2), the Trample / Elemental Burst stock art with 0.01 s stun.
   - Frost Nova uses the stock frost slow (gameplay constants), not the design's 40 % for 3 s.

@@ -144,7 +144,42 @@ do
 		return out
 	end
 
-	AT_Test("tier2_mentors_placed_and_sell_books", function()
+	local function holdsAnyBook(hero)
+		for _, book in ipairs({"I2B1", "I2B2", "I2B3", "I2B4"}) do
+			if UnitHasItemOfTypeBJ(hero, FourCC(book)) then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- A shop refused the buy order right after the hero was moved next to it and took it about 1 s later.
+	local function buy(shop, hero, book, patience)
+		local interact = IssueNeutralTargetOrder(P, shop, "neutralinteract", hero)
+		local ordered = IssueNeutralImmediateOrderById(P, shop, FourCC(book))
+		if not ordered then
+			AT_WaitUntil(function()
+				IssueNeutralTargetOrder(P, shop, "neutralinteract", hero)
+				ordered = IssueNeutralImmediateOrderById(P, shop, FourCC(book))
+				return ordered
+			end, patience, 1.0)
+		end
+		AT_Log("INFO buy " .. book .. " from " .. GetUnitName(shop) .. ": interact " .. tostring(interact) .. ", order " .. tostring(ordered)
+			.. ", Apit " .. GetUnitAbilityLevel(shop, FourCC("Apit")) .. ", Aneu " .. GetUnitAbilityLevel(shop, FourCC("Aneu"))
+			.. ", game time " .. string.format("%.0f", Clock.now()))
+		return ordered
+	end
+
+	local function standBy(hero, x, y)
+		local pet = udg_Pet[1]
+		if pet ~= nil then
+			SetUnitPosition(pet, remoteSpot())
+		end
+		SetUnitPosition(hero, x, y)
+		AT_Wait(0.3)
+	end
+
+	AT_Test("tier2_mentors_placed_without_books", function()
 		for _, profession in ipairs(tier2Rows()) do
 			local mentor = Professions.mentorOf(profession)
 			AT_Check(mentor ~= nil, profession.id .. ": no mentor unit")
@@ -159,38 +194,20 @@ do
 			end
 			AT_Log("INFO " .. profession.id .. " mentor: " .. open .. "/8 sides walkable")
 			AT_Check(open >= 4, profession.id .. " mentor: only " .. open .. "/8 sides walkable")
+			AT_Equal(GetUnitAbilityLevel(mentor, FourCC("Apit")) + GetUnitAbilityLevel(mentor, FourCC("Aneu")), 0, profession.id .. " mentor shop abilities")
 			withHero(profession.code, 60, function(hero)
-				local pet = udg_Pet[1]
-				local px, py = 0, 0
-				if pet ~= nil then
-					px, py = GetUnitX(pet), GetUnitY(pet)
-					SetUnitPosition(pet, remoteSpot())
-				end
-				SetUnitPosition(hero, mx + 150, my)
-				SelectUnitForPlayerSingle(hero, P)
-				AT_Wait(0.3)
+				standBy(hero, mx + 150, my)
 				local dx, dy = GetUnitX(hero) - mx, GetUnitY(hero) - my
 				AT_Check(dx * dx + dy * dy < 300 * 300, profession.id .. ": hero pushed away from the mentor")
+				SelectUnitForPlayerSingle(mentor, P)
+				AT_Wait(0.1)
+				AT_Check(IsUnitSelected(mentor, P), profession.id .. " mentor cannot be selected")
+				SelectUnitForPlayerSingle(hero, P)
 				SetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD, 20000)
-				for _, book in ipairs({"I2B1", "I2B2", "I2B3", "I2B4"}) do
-					local interact = IssueNeutralTargetOrder(P, mentor, "neutralinteract", hero)
-					local ordered = IssueNeutralImmediateOrderById(P, mentor, FourCC(book))
-					if not ordered then
-						AT_Log("INFO buy " .. book .. ": interact " .. tostring(interact) .. ", Apit " .. GetUnitAbilityLevel(mentor, FourCC("Apit"))
-							.. ", Aneu " .. GetUnitAbilityLevel(mentor, FourCC("Aneu")) .. ", owner " .. GetPlayerId(GetOwningPlayer(mentor))
-							.. ", gold " .. GetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD) .. ", visible " .. tostring(IsUnitVisible(mentor, P)))
-						AT_WaitUntil(function()
-							IssueNeutralTargetOrder(P, mentor, "neutralinteract", hero)
-							ordered = IssueNeutralImmediateOrderById(P, mentor, FourCC(book))
-							return ordered
-						end, 60, 1.0)
-						AT_Log("INFO buy " .. book .. " at game time " .. string.format("%.0f", Clock.now()) .. ": " .. tostring(ordered))
-					end
-					AT_Check(AT_WaitUntil(function() return UnitHasItemOfTypeBJ(hero, FourCC(book)) end, 2), profession.id .. " mentor did not sell " .. book .. " (order " .. tostring(ordered) .. ")")
-				end
-				if pet ~= nil then
-					SetUnitPosition(pet, px, py)
-				end
+				AT_Check(not buy(mentor, hero, "I2B1", 2), profession.id .. " mentor took a buy order")
+				AT_Wait(1.0)
+				AT_Check(not holdsAnyBook(hero), profession.id .. " mentor sold a book")
+				AT_Equal(GetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD), 20000, profession.id .. " gold spent at the mentor")
 			end)
 		end
 	end)

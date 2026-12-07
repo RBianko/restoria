@@ -278,11 +278,12 @@ Tier-2 rows live in `TIER2_PROFESSIONS` (same file, compiled together with `PROF
 ### Tier-2 professions (live rows, 2026-11-30)
 Owner decision 2026-11-30: no live row sets `granted`, so the swap gives all four skills at level 1 (U at 2 by the rule
 above, K at its level); Tier-2 Book I (level 45) raises a tier-2 skill 1 → 2, Book II (level 50) 2 → 3, Book III `I2B3`
-(level 55, 4500) 3 → 4, Book IV `I2B4` (level 60, 5500) 4 → 5 (revision 2; sold by every tier-2 mentor and the
-Gravewatch Spellbooks Vendor `n5B0`, like Books I-II). A row with an `ult` also gets its ultimate, locked (see "Tier-2 ultimates"). The partial
+(level 55, 4500) 3 → 4, Book IV `I2B4` (level 60, 5500) 4 → 5 (revision 2; all four sold only by the
+Gravewatch Spellbooks Vendor `n5B0` since 2026-12-07, owner: the mentors no longer sell books). A row with an `ult` also gets its ultimate, locked (see "Tier-2 ultimates"). The partial
 `granted` mechanism stays for fixtures (`autotest/tests/tier2.lua`).
 Mentors are `hfoo` copies of the parent's tier-1 mentor with the tier-2 hero's model, owned by Neutral Passive, with
-`Apit`/`Aneu` and `usei = I2B1,I2B2,I2B3,I2B4` (all four tier-2 books). Placed by the agent (the owner
+only `Avul` (no shop abilities, no `usei` since 2026-12-07, `tools/objops/fix-wrath-mentors_w3u.json`; the swap works by
+range, `MENTOR_RANGE`; tests `tier2_mentors_placed_without_books`, `tests/item_rules_test.py`). Placed by the agent (the owner
 may move them; code finds them by type): in `war3mapUnits.doo` and in `src/generated/units.lua` (`CreateNeutralPassive`;
 the Lua map creates preplaced units from the script, not from the .doo). No row has a book and no row sets `questDone`;
 `Tier2Quests` gates every one with its personal transition quest. Ability ids `A2<profession letter><n>`, buffs `B2..`, mentors `h2M<n>` (own id range, so other
