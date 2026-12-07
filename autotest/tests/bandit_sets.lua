@@ -367,6 +367,118 @@ do
 		end)
 	end)
 
+	local evasionLog = nil
+	local evasionHooked = false
+
+	local function countSwings(hero, attackers, seconds)
+		local open, tally = {}, {swings = 0, hits = 0, zero = 0}
+		local closing = false
+		local isAttacker = {}
+		for _, u in ipairs(attackers) do
+			isAttacker[u] = true
+		end
+		local t = CreateTrigger()
+		TriggerRegisterPlayerUnitEvent(t, P, EVENT_PLAYER_UNIT_ATTACKED, nil)
+		TriggerAddAction(t, function()
+			local a = GetAttacker()
+			if not isAttacker[a] or GetTriggerUnit() ~= hero then
+				return
+			end
+			if closing then
+				open[a] = false
+			else
+				open[a] = true
+				tally.swings = tally.swings + 1
+			end
+		end)
+		-- A melee hit lands before the same attacker's next swing starts, so a hit belongs to its latest swing.
+		evasionLog = function(e)
+			if e.target == hero and e.isAttack and open[e.source] then
+				if e.amount > 0.001 then
+					tally.hits = tally.hits + 1
+				else
+					tally.zero = tally.zero + 1
+				end
+			end
+		end
+		AT_Wait(seconds)
+		closing = true
+		AT_Wait(1.5)
+		evasionLog = nil
+		DestroyTrigger(t)
+		return tally
+	end
+
+	AT_Test("bs_cospar_sabre_evasion", function()
+		if not evasionHooked then
+			evasionHooked = true
+			Damage.onAfter(function(e)
+				if evasionLog ~= nil then
+					evasionLog(e)
+				end
+			end)
+		end
+		FV_WithHero(35, function(hero)
+			moveToQuietSpot(hero)
+			SetUnitInvulnerable(hero, false)
+			BlzSetUnitMaxHP(hero, 1000000)
+			SetWidgetLife(hero, 1000000)
+			IssueImmediateOrder(hero, "holdposition")
+			local attackers = {}
+			local ok, err = pcall(function()
+				for i = 1, 6 do
+					local angle = i * 60 * bj_DEGTORAD
+					local u = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("hfoo"), QUIET_X + 90 * math.cos(angle), QUIET_Y + 90 * math.sin(angle), i * 60 + 180)
+					attackers[#attackers + 1] = u
+					BlzSetUnitMaxHP(u, 1000000)
+					SetWidgetLife(u, 1000000)
+					BlzSetUnitAttackCooldown(u, 0.3, 0)
+					BlzSetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_DAMAGE_POINT, 0, 0.1)
+					BlzSetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_BACKSWING_POINT, 0, 0.1)
+					IssueTargetOrder(u, "attack", hero)
+				end
+				AT_Wait(1.0)
+				local plain = countSwings(hero, attackers, 8)
+				local plainMiss = plain.swings - plain.hits
+				AT_Log("INFO A59L without the Sabre: " .. plain.swings .. " swings, " .. plain.hits .. " hits, " .. plain.zero .. " zero-damage events", true)
+				AT_Check(plain.swings >= 40, "attackers too slow without the Sabre: " .. plain.swings)
+				AT_Check(plainMiss <= plain.swings * 0.03, "misses without the Sabre: " .. plainMiss .. " of " .. plain.swings)
+				local it = give(hero, SABRE)
+				AT_Check(UnitHasItem(hero, it), SABRE .. " refused at level 35")
+				AT_Equal(GetUnitAbilityLevel(hero, FourCC("A59L")), 1, "A59L on the hero")
+				local held = countSwings(hero, attackers, 30)
+				local share = (held.swings - held.hits) / math.max(1, held.swings)
+				AT_Log("INFO A59L with the Sabre: " .. held.swings .. " swings, " .. held.hits .. " hits, " .. held.zero .. " zero-damage events, miss share " .. string.format("%.3f", share), true)
+				AT_Check(held.swings >= 250, "attackers too slow with the Sabre: " .. held.swings)
+				AT_Check(share >= 0.04 and share <= 0.18, SABRE .. " miss share " .. string.format("%.3f", share) .. " outside 4-18 %")
+				RemoveItem(it)
+			end)
+			for _, u in ipairs(attackers) do
+				RemoveUnit(u)
+			end
+			AT_Check(ok, err)
+		end)
+	end)
+
+	AT_Test("bs_cospar_sabre_screenshot", function()
+		FV_WithHero(35, function(hero)
+			clearSlots(hero)
+			UnitAddItemToSlotById(hero, FourCC(SABRE), 0)
+			AT_Check(GetItemTypeId(UnitItemInSlot(hero, 0)) == FourCC(SABRE), SABRE .. " not in slot 0")
+			ClearSelection()
+			SelectUnit(hero, true)
+			SetCameraPosition(GetUnitX(hero), GetUnitY(hero))
+			ClearTextMessages()
+			AT_Wait(0.5)
+			AT_Log("INFO SCREENSHOT cospar_sabre_inventory")
+			AT_Wait(0.6)
+			AT_Log("INFO HOVER cospar_sabre")
+			AT_Wait(15)
+			ClearSelection()
+			RemoveItem(UnitItemInSlot(hero, 0))
+		end)
+	end)
+
 	AT_Test("bs_cospar_sabre_unique", function()
 		FV_WithHero(50, function(hero)
 			local seal = give(hero, "I03W")
