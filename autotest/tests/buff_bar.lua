@@ -462,6 +462,13 @@ do
 		SetCameraPosition(GetUnitX(h), GetUnitY(h))
 		BuffBarPanel.showTooltip(row, index, true)
 		ClearTextMessages()
+		local shown = {}
+		for _, kind in ipairs({"buffs", "debuffs"}) do
+			for _, e in ipairs(BuffBar.rows(P)[kind]) do
+				shown[#shown + 1] = kind .. ":" .. tostring(e.key) .. "=" .. tostring(e.row and e.row.icon)
+			end
+		end
+		AT_Log("INFO " .. name .. " bar entries " .. table.concat(shown, ", "))
 		AT_Log("INFO SCREENSHOT " .. name)
 		AT_Wait(0.60)
 		BuffBarPanel.showTooltip(row, index, false)
