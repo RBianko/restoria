@@ -53,10 +53,11 @@ do
 		local x, y = spot()
 		local hero = CreateUnit(P, FourCC("H001"), x, y, 0)
 		SetUnitInvulnerable(hero, true)
-		SetHeroLevel(hero, 3, false)
 		local pet = CreateUnit(P, FourCC("U002"), x + 100, y, 0)
 		SetUnitInvulnerable(pet, true)
-		SetHeroLevel(pet, 99, false)
+		PetSyncLevel(pet, hero)
+		AT_Equal(GetHeroLevel(hero), 1, "stand-in hero level")
+		AT_Equal(GetHeroLevel(pet), 6, "stand-in pet level")
 		s__Bag_setBagAmount(pet, 2)
 		local previous = udg_HeroPlayer[1]
 		udg_HeroPlayer[1] = hero
@@ -80,14 +81,19 @@ do
 		end
 	end
 
-	AT_Test("pet_pickup_held_to_hero_level", function()
+	AT_Test("pet_pickup_own_level", function()
 		withLowHeroAndPet(function(hero, pet, newItem)
-			local high = newItem("I00G", 6)
-			UnitAddItem(pet, high)
-			AT_Check(not UnitHasItem(pet, high), "a level 99 pet took a level 6 item for a level 3 hero")
-			local low = newItem("I00G", 3)
-			UnitAddItem(pet, low)
-			AT_Check(UnitHasItem(pet, low), "the pet refused an item within the hero's level")
+			local five, six = newItem("I00G", 5), newItem("I00G", 6, 0, 50)
+			UnitAddItem(pet, five)
+			UnitAddItem(pet, six)
+			AT_Check(UnitHasItem(pet, five), "a level 6 pet refused a level 5 item")
+			AT_Check(UnitHasItem(pet, six), "a level 6 pet refused a level 6 item")
+			local seven = newItem("I00G", 7, 0, 100)
+			UnitAddItem(pet, seven)
+			AT_Check(not UnitHasItem(pet, seven), "a level 6 pet took a level 7 item")
+			UnitRemoveItem(pet, six)
+			UnitAddItem(hero, six)
+			AT_Check(not UnitHasItem(hero, six), "a level 1 hero took the level 6 item the pet carried")
 		end)
 	end)
 
@@ -99,17 +105,17 @@ do
 			end
 			local data = GetUnitUserData(pet)
 			AT_Check(s__Inventory_hasFreeSlot(data), "closed bags have no free slot")
-			local high = newItem("I00G", 6, 0, 200)
+			local high = newItem("I00G", 7, 0, 200)
 			-- A scripted smart on an item with a full inventory is rejected with no order event; getitem gets one.
 			AT_Check(IssueTargetOrder(pet, "getitem", high), "getitem rejected")
 			AT_Wait(2.5)
 			local dx, dy = GetUnitX(pet) - GetItemX(high), GetUnitY(pet) - GetItemY(high)
 			AT_Check(dx * dx + dy * dy < 150 * 150, "the full pet did not walk to the item")
-			AT_Check(not s__Inventory_hasItem(data, high), "a full pet stored a level 6 item for a level 3 hero")
+			AT_Check(not s__Inventory_hasItem(data, high), "a full level 6 pet stored a level 7 item")
 			AT_Check(IsItemVisible(high) and not IsItemOwned(high), "the refused item left the ground")
-			SetHeroLevel(hero, 6, false)
+			SetWidgetLife(high, 6)
 			AT_Check(IssueTargetOrder(pet, "getitem", high), "getitem rejected")
-			AT_Check(AT_WaitUntil(function() return s__Inventory_hasItem(data, high) end, 4), "a full pet did not store the item once the hero reached its level")
+			AT_Check(AT_WaitUntil(function() return s__Inventory_hasItem(data, high) end, 4), "a full level 6 pet did not store a level 6 item")
 		end)
 	end)
 
@@ -132,6 +138,15 @@ do
 		AT_Check(IssueImmediateOrder(pet, "divineshield"), "A04X order rejected")
 	end
 
+	local function checkTeleportBuff(hero)
+		local e = BuffBar.entry(hero, "pet_teleport")
+		AT_Check(e ~= nil, "no Teleporting entry on the buff bar during the channel")
+		AT_Equal(e.name, "Teleporting", "teleport entry name")
+		AT_Check(e.harmful == false, "the teleport entry is a debuff")
+		AT_Check(e.icon ~= nil and e.tip ~= nil and e.tip ~= "", "teleport entry has no icon or description")
+		AT_Check(e.expires ~= nil and math.abs(e.expires - e.since - 5) < 0.05, "teleport entry time is not 5 s")
+	end
+
 	AT_Test("pet_teleport_channel_to_respawn_point", function()
 		local hero, pet = udg_HeroPlayer[1], udg_Pet[1]
 		local from, to = gg_rct_TeleportT2T1, gg_rct_HeroSpawn1stVillage
@@ -146,7 +161,9 @@ do
 		AT_Wait(2)
 		AT_Check(math.abs(GetUnitX(hero) - x) < 5 and math.abs(GetUnitY(hero) - y) < 5, "the hero moved during the channel")
 		AT_Check(rectDistance(hero, to) > 600, "teleported before 5 s")
+		checkTeleportBuff(hero)
 		AT_Check(AT_WaitUntil(function() return rectDistance(hero, to) < 300 end, 4), "hero not at the respawn point after the channel")
+		AT_Check(BuffBar.entry(hero, "pet_teleport") == nil, "the Teleporting entry stayed after the teleport")
 		IssuePointOrder(hero, "move", GetUnitX(hero) + 300, GetUnitY(hero))
 		local ax = GetUnitX(hero)
 		AT_Check(AT_WaitUntil(function() return math.abs(GetUnitX(hero) - ax) > 20 end, 3), "hero still held after the teleport")
@@ -162,8 +179,10 @@ do
 		local since = #AT_Messages
 		castPetTeleport(pet, hero)
 		AT_Wait(1)
+		checkTeleportBuff(hero)
 		SetWidgetLife(hero, GetWidgetLife(hero) - 50)
 		AT_Check(AT_WaitUntil(function() return AT_MessagesSince(since, "Teleport interrupted") ~= nil end, 1), "no interrupt message")
+		AT_Check(BuffBar.entry(hero, "pet_teleport") == nil, "the Teleporting entry stayed after the interrupt")
 		AT_Check(BlzGetUnitAbilityCooldownRemaining(pet, PET_TELEPORT) <= 0, "cooldown not given back after the interrupt")
 		local x = GetUnitX(hero)
 		IssuePointOrder(hero, "move", x + 300, GetUnitY(hero))
