@@ -360,22 +360,13 @@ do
 					RemoveUnit(probe)
 					AT_Check(row.live, row.unit .. " exists but its drop row is off")
 					rows = rows + 1
-					for k, entry in ipairs(row.entries) do
-						local rolls = {}
-						for i = 1, k - 1 do
-							rolls[i] = 101
-						end
-						rolls[k] = 0
-						local got
-						DT_WithRolls(rolls, function()
-							local u = CreateUnit(AGGRO, FourCC(row.unit), x, y, 0)
-							PauseUnit(u, true)
-							got = DT_NewItems(GetUnitX(u), GetUnitY(u), 200, function()
-								KillUnit(u)
-							end)
+					DT_CheckCreepRow(row, function(code)
+						local u = CreateUnit(AGGRO, FourCC(code), x, y, 0)
+						PauseUnit(u, true)
+						return DT_NewItems(GetUnitX(u), GetUnitY(u), 200, function()
+							KillUnit(u)
 						end)
-						AT_Equal(got, entry.code, row.unit .. " item " .. k)
-					end
+					end)
 				end
 			end
 		end

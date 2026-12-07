@@ -38,28 +38,64 @@ local function bossRow(id)
 end
 
 check(#Drops.creeps == 19, "19 creep rows, got " .. #Drops.creeps)
-for _, unit in ipairs({"ngh2", "ndmu", "n019", "n01A"}) do
-	local first = row(unit).entries[1]
-	check(row(unit).zone == "Frozen Valley" and first.code == "I03I" and first.independent, unit .. " rolls Frost Shard on its own")
+
+local function describe(r)
+	local groups = {}
+	for _, g in ipairs(r.groups) do
+		local items = {}
+		for _, e in ipairs(g.entries) do
+			items[#items + 1] = e.weight == 1 and e.code or (e.code .. "*" .. string.format("%g", e.weight))
+		end
+		groups[#groups + 1] = g.name .. " " .. string.format("%g", g.chance) .. ": " .. table.concat(items, ",")
+	end
+	return table.concat(groups, "; ")
 end
-check(codes(row("ngh2").entries) == "I03I,I044,I03C,I045", "Cold Ghost drops scrolls of the crafted items")
-check(codes(row("ndmu").entries) == "I03I,I039,I03A,I045" and row("ndmu").entries[4].chance == 0.5, "Fallen Guardian drops")
-check(codes(row("n019").entries) == "I03I,I561,I562,I044,I03R,I03U" and row("n019").entries[2].chance == 0.75, "Frost Wraith drops")
-check(codes(row("n01A").entries) == "I03I,I560,I562,I039,I03N,I03U", "Frostbound Guardian drops")
+
+local TABLE = {
+	n001 = "materials 10: I01F; gear 5: I00F,I00I",
+	n002 = "gear 5: I00C,I008,I00G",
+	n005 = "materials 10: I01F; gear 5: I00A,I015",
+	n009 = "materials 10: I01F; gear 5: I00H*5,I00D*6",
+	n007 = "materials 10: I01F; gear 5: I00J,I02C,I01P",
+	n00H = "materials 10: I01H; gear 5: I018*10,I00B*5,I000*5",
+	n00C = "recipes 5: I01M; gear 5: I02H,I00B,I000; crafted 0.1: I01L",
+	n00D = "recipes 5: I01N; gear 5: I02G,I02E,I00L; crafted 0.1: I01O",
+	n006 = "recipes 5: I02R,I025,I02W,I022; crafted 0.4: I02N,I024,I027,I01E",
+	n003 = "recipes 5: I02T,I01T,I01A,I02Q; crafted 0.4: I02O,I01Q,I021,I026",
+	ngh2 = "recipes 5: I044,I045; materials 10: I03I; gear 1: I03C",
+	ndmu = "recipes 5: I045; materials 12: I03I; gear 2: I039,I03A",
+	n019 = "recipes 5: I561*0.75,I562*0.75,I044*0.5; materials 14: I03I; crafted 0.2: I03R,I03U",
+	n01A = "recipes 5: I560,I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N,I03U",
+	n5C1 = "recipes 5: I555; materials 12: I540; gear 2: I502,I500",
+	n5C4 = "recipes 5: I565*0.75,I555*0.5; materials 12: I540*12,I541*10; gear 1: I503; crafted 0.1: I516",
+	n5C5 = "recipes 5: I554,I553*0.5; materials 14: I540; gear 1: I505",
+	n5C6 = "recipes 5: I564*0.75,I554*0.5; materials 14: I540*14,I542*10; gear 0.5: I505; crafted 0.1: I513",
+	n5C7 = "recipes 5: I563,I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510",
+}
+for unit, expected in pairs(TABLE) do
+	check(row(unit) ~= nil and describe(row(unit)) == expected, unit .. " groups: " .. (row(unit) and describe(row(unit)) or "missing"))
+end
+local EARLY = {["Wolf Forest"] = true, ["Deep Forest"] = true, ["Poisonous Lands"] = true, ["Magic Grove"] = true}
 for _, r in ipairs(Drops.creeps) do
-	check(r.pick == "one", r.unit .. " creep rows drop at most one item")
+	for _, g in ipairs(r.groups) do
+		if g.name == "recipes" then
+			check(g.chance == 5, r.unit .. ": recipes roll at 5 %")
+		elseif g.name == "materials" then
+			check(g.chance >= 10, r.unit .. ": materials roll at 10 % or more")
+		elseif g.name == "gear" then
+			check(not EARLY[r.zone] or g.chance == 5, r.unit .. ": gear rolls at 5 % up to Magic Grove")
+		else
+			check(g.name == "crafted" and g.chance <= 0.5, r.unit .. ": crafted items at 0.5 % at most")
+		end
+	end
 end
-check(codes(row("n001").entries) == "I01F,I00F,I00I" and row("n001").entries[3].chance == 5, "n001 third item rolls at 5 %")
-check(codes(row("n00D").entries) == "I01N,I02G,I02E,I00L,I01O" and row("n00D").entries[3].chance == 5 and row("n00D").entries[4].chance == 5, "n00D items 3 and 4 roll at 5 %")
-check(codes(row("n006").entries) == "I02R,I025,I02W,I022,I02N,I024,I027,I01E", "n006 Sowuh drops")
-check(codes(row("n003").entries) == "I02T,I01T,I01A,I02Q,I02O,I01Q,I021,I026", "n003 Wild Owl drops")
 check(row("n006").zone == "Magic Grove" and row("n001").zone == "Wolf Forest", "zones")
 
 local bossCounts = {vulfern = 12, bernaoz = 15, taro = 16, amatista = 11, noaru = 11, askara = 9, cronk = 10, balar = 9, grif = 17, cospar = 5}
 check(#Drops.bosses == 10, "10 boss rows")
 for id, n in pairs(bossCounts) do
 	local r = bossRow(id)
-	check(r ~= nil and #r.entries == n and r.pick == "each", id .. " boss row has " .. n .. " independent entries")
+	check(r ~= nil and #r.entries == n, id .. " boss row has " .. n .. " entries")
 end
 check(codes(bossRow("taro").entries):find("I019", 1, true), "Taro drops the gate key")
 local cospar = bossRow("cospar").entries
@@ -76,25 +112,52 @@ local function expectError(fn, pattern, label)
 	check(not ok, label .. ": no error")
 	check(tostring(err):find(pattern, 1, true), label .. ": unexpected error " .. tostring(err))
 end
-local function zones(items, extra)
-	local r = {unit = "n001", items = items}
+local function zones(groups, extra)
+	local r = {unit = "n001", groups = groups}
 	for k, v in pairs(extra or {}) do r[k] = v end
 	return {{zone = "Z", creeps = {r}}}
 end
-expectError(function() Drops.compile(zones({}), {}) end, "no items", "empty items")
-expectError(function() Drops.compile(zones({{"I01", 5}}), {}) end, "I01 is not an item rawcode", "short item code")
-expectError(function() Drops.compile(zones({{"I01F", 0}}), {}) end, "chance must be above 0", "zero chance")
-expectError(function() Drops.compile(zones({{"I01F", 101}}), {}) end, "chance must be above 0", "chance above 100")
-expectError(function() Drops.compile(zones({{"I01F"}}), {}) end, "chance must be above 0", "missing chance")
-expectError(function() Drops.compile(zones({{"I01F", 5, chanse = 3}}), {}) end, "unknown field chanse", "typo field")
-expectError(function() Drops.compile(zones({{"I01F", 5, when = true}}), {}) end, "when must be a function", "bad when")
-expectError(function() Drops.compile(zones({{make = "x", 5}}), {}) end, "a make entry is", "make with positional chance")
-expectError(function() Drops.compile(zones({{"I01F", 5}}, {pick = "all"}), {}) end, "pick must be", "bad pick")
-expectError(function() Drops.compile({{zone = "Z", creeps = {{unit = "n1", items = {{"I01F", 5}}}}}}, {}) end, "unit is not a rawcode", "bad unit")
+local function group(items, extra)
+	local g = {name = "g", chance = 5, items = items}
+	for k, v in pairs(extra or {}) do g[k] = v end
+	return {g}
+end
+local function boss(items)
+	return {{boss = "b", items = items}}
+end
+expectError(function() Drops.compile(zones({}), {}) end, "no groups", "no groups")
+expectError(function() Drops.compile(zones(group({})), {}) end, "Z n001 g: no items", "empty group")
+expectError(function() Drops.compile(zones(group({"I01"})), {}) end, "I01 is not an item rawcode", "short item code")
+expectError(function() Drops.compile(zones(group({5})), {}) end, "5 is not an item rawcode", "a number as an item")
+expectError(function() Drops.compile(zones(group({"I01F"}, {chance = 0})), {}) end, "chance must be above 0", "zero group chance")
+expectError(function() Drops.compile(zones(group({"I01F"}, {chance = 101})), {}) end, "chance must be above 0", "group chance above 100")
+expectError(function() Drops.compile(zones(group({"I01F"}, {chance = false})), {}) end, "chance must be above 0", "missing group chance")
+expectError(function() Drops.compile(zones(group({{"I01F", 0}})), {}) end, "weight must be above 0", "zero weight")
+expectError(function() Drops.compile(zones(group({{"I01F", -1}})), {}) end, "weight must be above 0", "negative weight")
+expectError(function() Drops.compile(zones(group({{"I01F"}})), {}) end, "weight must be above 0", "table item without a weight")
+expectError(function() Drops.compile(zones(group({{"I01F", 1, chance = 3}})), {}) end, "unknown field chance", "chance on a group item")
+expectError(function() Drops.compile(zones(group({{"I01F", 1, when = true}})), {}) end, "when must be a function", "bad when")
+expectError(function() Drops.compile(zones(group({{make = "x", 1}})), {}) end, "a make entry is {make = name, weight = n}", "make with positional weight")
+expectError(function() Drops.compile(zones(group({"I01F"}, {pick = "one"})), {}) end, "unknown field pick", "unknown group field")
+expectError(function() Drops.compile(zones({{chance = 5, items = {"I01F"}}}), {}) end, "missing or duplicate group name", "group without a name")
 expectError(function()
-	Drops.compile({{zone = "A", creeps = {{unit = "n001", items = {{"I01F", 5}}}}}, {zone = "B", creeps = {{unit = "n001", items = {{"I01F", 5}}}}}}, {})
+	Drops.compile(zones({{name = "a", chance = 5, items = {"I01F"}}, {name = "a", chance = 1, items = {"I01H"}}}), {})
+end, "duplicate group name a", "duplicate group name")
+expectError(function() Drops.compile({{zone = "Z", creeps = {{unit = "n001", items = {{"I01F", 5}}}}}}, {}) end, "unknown field items", "old creep row shape")
+expectError(function() Drops.compile(zones(group({"I01F"}), {pick = "one"}), {}) end, "unknown field pick", "pick on a creep row")
+expectError(function() Drops.compile({{zone = "Z", creeps = {{unit = "n1", groups = group({"I01F"})}}}}, {}) end, "unit is not a rawcode", "bad unit")
+expectError(function()
+	Drops.compile({{zone = "A", creeps = {{unit = "n001", groups = group({"I01F"})}}}, {zone = "B", creeps = {{unit = "n001", groups = group({"I01F"})}}}}, {})
 end, "unit listed twice", "unit in two zones")
 expectError(function() Drops.compile({{zone = "A"}, {zone = "A"}}, {}) end, "duplicate name A", "duplicate zone")
+expectError(function() Drops.compile({}, boss({})) end, "no items", "boss without items")
+expectError(function() Drops.compile({}, boss({{"I01F", 0}})) end, "chance must be above 0", "zero boss chance")
+expectError(function() Drops.compile({}, boss({{"I01F", 101}})) end, "chance must be above 0", "boss chance above 100")
+expectError(function() Drops.compile({}, boss({{"I01F"}})) end, "chance must be above 0", "missing boss chance")
+expectError(function() Drops.compile({}, boss({"I01F"})) end, "I01F is not an item rawcode", "bare rawcode on a boss")
+expectError(function() Drops.compile({}, boss({{"I01F", 5, chanse = 3}})) end, "unknown field chanse", "typo field")
+expectError(function() Drops.compile({}, boss({{"I01F", 5, independent = true}})) end, "unknown field independent", "independent is gone")
+expectError(function() Drops.compile({}, {{boss = "b", pick = "each", items = {{"I01F", 5}}}}) end, "unknown field pick", "pick on a boss row")
 expectError(function() Drops.compile({}, {{boss = "b", items = {{"I01F", 5}}}, {boss = "b", items = {{"I01F", 5}}}}) end, "missing or duplicate boss id", "duplicate boss")
 
 local function seq(values)
@@ -105,40 +168,68 @@ local function seq(values)
 	end
 end
 local entries = Drops.compileItems({{"I001", 5}, {"I002", 10}, {"I003", 50}}, "t")
-check(codes(Drops.roll(entries, "one", seq({0, 0, 0}))) == "I001", "pick one stops at the first hit")
-check(codes(Drops.roll(entries, "one", seq({101, 10, 0}))) == "I002", "pick one: a miss rolls the next entry")
-check(codes(Drops.roll(entries, "one", seq({101, 101, 101}))) == "", "pick one: all miss")
-check(codes(Drops.roll(entries, "each", seq({0, 50, 50}))) == "I001,I003", "pick each rolls every entry")
-check(codes(Drops.roll(entries, "each", seq({5, 10, 50}))) == "I001,I002,I003", "a roll equal to the chance hits")
-check(codes(Drops.roll(entries, "each", seq({5.01, 10.01, 50.01}))) == "", "a roll above the chance misses")
+check(codes(Drops.roll(entries, seq({0, 50, 50}))) == "I001,I003", "boss entries roll each on their own")
+check(codes(Drops.roll(entries, seq({5, 10, 50}))) == "I001,I002,I003", "a roll equal to the chance hits")
+check(codes(Drops.roll(entries, seq({5.01, 10.01, 50.01}))) == "", "a roll above the chance misses")
 local open = true
 local gated = Drops.compileItems({{"I001", 100, when = function() return open end}, {"I002", 100}}, "t")
-check(codes(Drops.roll(gated, "each", seq({0, 0}))) == "I001,I002", "when true")
+check(codes(Drops.roll(gated, seq({0, 0}))) == "I001,I002", "when true")
 open = false
 local rolls = 0
-check(codes(Drops.roll(gated, "each", function() rolls = rolls + 1 return 0 end)) == "I002" and rolls == 1, "when false skips the entry without a roll")
-local mixed = Drops.compileItems({{"I001", 10, independent = true}, {"I002", 5}, {"I003", 5}, {"I004", 10, independent = true}}, "t")
-check(codes(Drops.roll(mixed, "one", seq({0, 0, 0}))) == "I001,I002,I004", "independent entries roll beside the cascade")
+check(codes(Drops.roll(gated, function() rolls = rolls + 1 return 0 end)) == "I002" and rolls == 1, "when false skips the entry without a roll")
+
+local weighted = Drops.compileGroups({{name = "w", chance = 10, items = {"I001", {"I002", 3}}}}, "t")
+check(codes(Drops.rollGroups(weighted, seq({10, 0}))) == "I001", "a group hit at its chance drops one item")
+check(codes(Drops.rollGroups(weighted, seq({10, 25}))) == "I001", "pick roll 25 of weights 1:3 is the first item")
+check(codes(Drops.rollGroups(weighted, seq({10, 25.01}))) == "I002", "pick roll above 25 is the second item")
+check(codes(Drops.rollGroups(weighted, seq({10, 100}))) == "I002", "pick roll 100 is the last item")
 rolls = 0
-check(codes(Drops.roll(mixed, "one", function() rolls = rolls + 1 return 101 end)) == "" and rolls == 4, "all miss rolls every entry")
-check(codes(Drops.roll(mixed, "one", seq({101, 101, 0, 101}))) == "I003", "an independent miss leaves the cascade going")
-expectError(function() Drops.compileItems({{"I001", 5, independent = 1}}, "t") end, "independent must be true", "bad independent")
+check(codes(Drops.rollGroups(weighted, function() rolls = rolls + 1 return 10.01 end)) == "" and rolls == 1, "a group miss takes no pick roll")
+local two = Drops.compileGroups({{name = "a", chance = 5, items = {"I001", "I002"}}, {name = "b", chance = 10, items = {"I003", "I004"}}}, "t")
+check(codes(Drops.rollGroups(two, seq({0, 100, 0, 0}))) == "I002,I003", "two groups both drop on one kill, one item each")
+check(codes(Drops.rollGroups(two, seq({101, 0, 75}))) == "I004", "a missed group leaves the next one rolling")
+local gate = true
+local gatedGroups = Drops.compileGroups({
+	{name = "a", chance = 100, items = {{"I001", 1, when = function() return gate end}, {"I002", 1}}},
+	{name = "b", chance = 100, items = {{"I003", 1, when = function() return gate end}}},
+}, "t")
+check(codes(Drops.rollGroups(gatedGroups, seq({0, 0, 0, 0}))) == "I001,I003", "open gated items are picked")
+gate = false
+rolls = 0
+check(codes(Drops.rollGroups(gatedGroups, function() rolls = rolls + 1 return 0 end)) == "I002" and rolls == 2,
+	"a gated-off item is left out of the pick, a group with nothing open does not roll")
 
 math.randomseed(7)
 local counts, trials = {}, 200000
+local recipes, any = 0, 0
 for _ = 1, trials do
-	local hit = Drops.roll(row("n001").entries, "one", function() return math.random() * 100 end)[1]
-	if hit then counts[hit.code] = (counts[hit.code] or 0) + 1 end
+	local hits = Drops.rollGroups(row("n006").groups, function() return math.random() * 100 end)
+	for _, hit in ipairs(hits) do
+		counts[hit.code] = (counts[hit.code] or 0) + 1
+	end
+	any = any + (#hits > 0 and 1 or 0)
 end
 local function near(code, expected)
-	check(math.abs(counts[code] / trials - expected) < 0.003, code .. " rate " .. counts[code] / trials .. ", expected " .. expected)
+	check(math.abs((counts[code] or 0) / trials - expected) < 0.002, code .. " rate " .. (counts[code] or 0) / trials .. ", expected " .. expected)
 end
-near("I01F", 0.05)
-near("I00F", 0.95 * 0.05)
-near("I00I", 0.95 * 0.95 * 0.05)
+for _, code in ipairs({"I02R", "I025", "I02W", "I022"}) do
+	near(code, 0.0125)
+	recipes = recipes + counts[code]
+end
+check(math.abs(recipes / trials - 0.05) < 0.003, "a Sowuh drops a recipe in 5 % of kills: " .. recipes / trials)
+check(math.abs(any / trials - (1 - 0.95 * 0.996)) < 0.003, "a Sowuh drops anything in about 5.4 % of kills: " .. any / trials)
+math.randomseed(11)
+counts = {}
+for _ = 1, trials do
+	for _, hit in ipairs(Drops.rollGroups(row("n5C4").groups, function() return math.random() * 100 end)) do
+		counts[hit.code] = (counts[hit.code] or 0) + 1
+	end
+end
+near("I540", 0.12 * 12 / 22)
+near("I541", 0.12 * 10 / 22)
 
-local badCreep = {zone = "Z", unit = "nbad", entries = Drops.compileItems({{"Ibad", 5}, {make = "missing", chance = 5}}, "t")}
-local goodCreep = {zone = "Z", unit = "ngod", entries = Drops.compileItems({{"I001", 5}}, "t")}
+local badCreep = {zone = "Z", unit = "nbad", groups = Drops.compileGroups({{name = "a", chance = 5, items = {"I001"}}, {name = "b", chance = 5, items = {"Ibad", {make = "missing", weight = 1}}}}, "t")}
+local goodCreep = {zone = "Z", unit = "ngod", groups = Drops.compileGroups({{name = "a", chance = 5, items = {"I001"}}}, "t")}
 local badBoss = {boss = "ghost", entries = Drops.compileItems({{"I001", 5}}, "t")}
 local problems, broken = Drops.verify({badCreep, goodCreep}, {badBoss},
 	{item = function(c) return c ~= "Ibad" end, unit = function(c) return c ~= "nbad" end, boss = function(id) return id ~= "ghost" end})
@@ -194,7 +285,8 @@ Drops.init()
 
 created = {}
 onDeath({typeId = "n003", x = 10, y = 20})
-check(#created == 1 and created[1].code == "I02T" and created[1].x == 10 and created[1].y == 20 and effects == 1, "a Wild Owl drops its first item at the death point")
+check(#created == 2 and created[1].code == "I02T" and created[2].code == "I02O" and created[1].x == 10 and created[1].y == 20 and effects == 1,
+	"a Wild Owl drops the first item of each group at the death point, with one effect")
 created = {}
 onDeath({typeId = "n003", x = 10, y = 20, hidden = true})
 check(#created == 0, "a hidden unit drops nothing")
@@ -219,7 +311,7 @@ created = {}
 onDeath({typeId = "boss", x = 1, y = 2})
 check(#created == 0, "another unit of a boss type drops nothing")
 
-local hits = Drops.roll(Drops.compileItems({{make = "example", chance = 100}, {"I001", 100}}, "t"), "each", Drops.random)
+local hits = Drops.roll(Drops.compileItems({{make = "example", chance = 100}, {"I001", 100}}, "t"), Drops.random)
 local items = Drops.spawn(hits, 5, 6, "killer")
 check(#items == 2 and items[1].code == "I0AF" and made[1].x == 5 and made[1].source == "killer", "a make entry drops the item its maker creates")
 
@@ -228,8 +320,7 @@ onDeath(bosses.grif.unit)
 check(#created == 17, "Grif drops every entry with all rolls hitting")
 created = {}
 onDeath({typeId = "n5C7", x = 0, y = 0})
-check(#created == 3 and created[1].code == "I540" and created[2].code == "I540" and created[3].code == "I563",
-	"an Abomination rolls Grave Dust twice beside the equipment cascade")
+check(codes(created) == "I563,I540,I500,I510", "an Abomination drops one item of each of its four groups")
 
 -- A zone whose objects are missing (another lane's creeps, a boss not defined yet) must not cost the other zones their loot.
 bosses.grif = nil
@@ -244,7 +335,7 @@ check(not okInit and tostring(initErr):find("rows skipped", 1, true) and tostrin
 check(not bossRow("grif").live and not row("n5C1").live and row("n5C4").live and bossRow("balar").live, "only broken rows are off")
 created = {}
 onDeath({typeId = "n003", x = 1, y = 1})
-check(#created == 1, "other zones still drop after a skipped row")
+check(#created == 2, "other zones still drop after a skipped row")
 created = {}
 onDeath({typeId = "n5C1", x = 1, y = 1})
 check(#created == 0, "a skipped creep row drops nothing")

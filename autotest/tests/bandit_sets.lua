@@ -233,7 +233,6 @@ do
 			if row.boss == "cospar" then
 				rows = rows + 1
 				AT_Check(row.live and row.def == def, "Cospar loot row is not bound to the boss")
-				AT_Equal(row.pick, "each", "Cospar rolls every entry")
 				for i, want in ipairs({{"I593", 15}, {"I594", 15}, {"I595", 15}, {"I596", 50}}) do
 					local entry = row.entries[i]
 					AT_Check(entry.code == want[1] and entry.chance == want[2] and entry.when == nil, "Cospar entry " .. i .. " is " .. want[1] .. " at " .. want[2] .. " %")

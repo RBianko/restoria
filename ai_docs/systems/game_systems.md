@@ -84,21 +84,35 @@ a refused item stays on the ground with the same floating text and the unit stop
 ## Drops (`drops.lua`, items block part 1, 2026-11-30)
 
 All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handler, registered by `Drops.init`.
-- **Data**: `ZONES = {{zone, creeps = {{unit, items, pick}}}}` and `BOSSES = {{boss = "<Boss.define id>", items, pick}}`.
-  An item entry is `{"I01F", 5}` (fixed item, chance in percent, fractions allowed), or `{make = "<maker>", chance = 5}`
-  (an item produced by a function, see below); either may carry `when = function() return bool end`, checked at death
-  time (quest trophies). `pick = "one"` (creep default): entries roll in order and the first hit is the only drop (the
-  legacy cascade, at most one item per kill); `pick = "each"` (boss default): every entry rolls on its own. An entry with
-  `independent = true` rolls on its own inside a "one" row and never ends the cascade (Frost Shard beside the equipment).
-- **Validation at load** (`Drops.compile`, errors stop the map script like `Craft`): rawcode shape, chance in (0, 100],
-  unknown entry fields, a unit in two rows, duplicate zone names or boss ids, bad `pick`/`when`/make shape.
+- **Data**: `ZONES = {{zone, creeps = {{unit, groups}}}}` and `BOSSES = {{boss = "<Boss.define id>", items}}`.
+  - **Creep drop groups** (owner 2026-12-07, every open-world creep): a creep row is a list of groups
+    `{name = "recipes", chance = 5, items = {...}}`. Each group rolls once on its own (`random() <= chance`); a hit drops
+    exactly one item of the group, picked by weight. Groups are independent, so one kill can drop one item from several
+    groups. A group item is a rawcode (weight 1), `{"I540", 12}` (weight; fractions allowed) or `{make = "<maker>", weight = n}`;
+    either table form may carry `when`. An item whose `when` is false is left out of the pick; a group with no open item
+    does not roll.
+  - **Group kinds**, sorted from item data (`tests/item_rules_test.py` checks every item sits in its kind): `recipes` =
+    recipe scrolls (`iwbr` scrolls in `Craft` recipes), 5 %; `materials` = resources (`rat3` base: Animal Skin I01F, Torn
+    Cloth I01H, Frost Shard I03I, Grave Dust I540, Ghoul Claw I541, Ectoplasm I542), 10 %, or the creep's old material chance
+    where that was above 10 (tuned by level); `gear` = everything else (equipment and consumables), 5 % up to Magic Grove,
+    the old sum of the gear rows in Frozen Valley and The Deadly Way; `crafted` = finished craft results, the old sum
+    (0.1 % per item, the group at most 0.5 %). Weights inside a group are the old per-item chances, so proportions hold.
+  - **Boss entries** are `{"I01F", 5}` (chance in percent) or `{make = "<maker>", chance = 5}`, optionally with `when`
+    (quest trophies); every entry rolls on its own.
+- **Validation at load** (`Drops.compile`, errors stop the map script like `Craft`): rawcode shape, chance in (0, 100]
+  (group chance and boss entry chance), weight above 0, unknown fields on rows, groups and items (an old `items`/`pick`
+  row is rejected), group names present and unique per creep, at least one group per creep and one item per group,
+  a unit in two rows, duplicate zone names or boss ids, bad `when`/make shape.
   **At init** (`Drops.verify`, `SafeCall`): every item type exists (`CreateItem` probe), every creep unit type exists
   (`CreateUnit` probe in the pet storage rect `_110`), every boss id is a `Boss.define`, every `make` names a registered
   maker. Since 2026-11-30 (third zone) a problem switches off only its own row: `Drops.verify` returns the problems and the
   set of broken rows, `Drops.init` installs every other row (`row.live = true`) and then raises one `Lua error:` listing
   the skipped rows. So a zone whose creeps or boss come from another branch never costs the other zones their loot.
-- **Roll** (pure, `Drops.roll(entries, pick, random)`): an entry hits when `random() <= chance`; `random` is
-  `Drops.random` = `GetRandomReal(0, 100)` in game (tests replace it). An entry whose `when` is false is skipped without a roll.
+- **Rolls** (pure; `random` is `Drops.random` = `GetRandomReal(0, 100)` in game, tests replace it):
+  `Drops.rollGroups(groups, random)` takes compiled groups (not a creep row, so boss rows can use it later) and returns the
+  hit items: per group one roll against `chance`, then on a hit one more roll for `Drops.pickWeighted(entries, roll)` (the
+  roll scaled to the summed weights; 0 is the first item, 100 the last). `Drops.roll(entries, random)` rolls boss entries:
+  an entry hits when `random() <= chance`; an entry whose `when` is false is skipped without a roll.
 - **Death**: hidden units drop nothing. A boss row matches only the unit currently bound to that boss
   (`Boss.get(id).unit`: the preplaced unit and every respawn, never a stand-in of the same type); its items are created at
   the death point and announced to all (dashed line, `Congratulations! You killed: <Boss.define name> !`, "Your reward:",
@@ -107,33 +121,41 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
 - **Makers** (extension point for random-affix items): `Drops.maker(name, function(x, y, dyingUnit) return item end)` at file
   root; the maker creates the item itself (e.g. a base item plus rolled affixes) and returns it. `Drops.spawn(hits, x, y, source)`
   creates fixed items or calls makers. No production maker exists yet; tests register one.
-- Introspection for tests: `Drops.creeps` (compiled creep rows with `zone`, `unit`, `entries`), `Drops.bosses`.
+- Introspection for tests: `Drops.creeps` (compiled creep rows with `zone`, `unit`, `groups` = `{name, chance, entries}`,
+  entries with `code`/`make`, `weight`, `when`), `Drops.bosses` (`boss`, `entries` with `chance`).
 - Not in `drops.lua`: per-unit tables of four other preplaced units, set in World Editor and generated from `war3mapUnits.doo` (`generated/unit_item_tables.lua`, attached in
   `generated/units.lua`, the preplaced unit only, gone after its first death or respawn): `n00H` at (-440, -6092) I00S 100 %,
   `njgb` at (4709, 89) `kymn` 100 %, `njg1` at (644, -3333) `modt` 1 %, `osw1` at (-180, -1990) I002 50 % (from 2026-12-02 to 12-03 it sat on the inactive Way Gate by mistake). Quest reward rolls
   live in the quest code (`systems/quests_and_world.md`).
+- Other recipe sources in Magic Grove (audit 2026-12-07, no kill drops twice: one `Drops` death handler, no item tables on
+  `n006`/`n003`, no other death handler creates items for them): Noaru's waves spawn `n006`/`n003` adds that roll the
+  creep groups like any creep, and the repeatable quests `sowuh_energy` / `owl_rage` pay 70 % for one item of six, mostly
+  these recipes.
 
-| Zone | Creep | Items (chance %, pick one) |
-|---|---|---|
-| Wolf Forest | `n001` Forest wolf | I01F 5, I00F 5, I00I 5 |
-| | `n002` Big wolf | I00C 5, I008 5, I00G 5 |
-| | `n005` Old Wolf | I01F 4, I00A 5, I015 5 |
-| Deep Forest | `n009` Beorn | I01F 5, I00H 5, I00D 6 |
-| | `n007` Evil beorn | I01F 10, I00J 5, I02C 5, I01P 5 |
-| | `n00H` Beorn Shaman | I01H 5, I018 10, I00B 5, I000 5 |
-| Poisonous Lands | `n00C` Spider | I02H 5, I01M 5, I00B 5, I000 5, I01L 0.1 |
-| | `n00D` Poisonous spider | I01N 5, I02G 5, I02E 5, I00L 5, I01O 0.1 |
-| Magic Grove | `n006` Sowuh | recipes I02R 5, I025 5, I02W 5, I022 5; finished I02N, I024, I027, I01E 0.1 each |
-| | `n003` Wild Owl | recipes I02T 5, I01T 5, I01A 5, I02Q 5; finished I02O, I01Q, I021, I026 0.1 each |
-| Frozen Valley | `ngh2` Cold Ghost | I03I 10 independent; I044 1, I03C 1, I045 1 |
-| | `ndmu` Fallen Guardian | I03I 12 independent; I039 1, I03A 1, I045 0.5 |
-| | `n019` Frost Wraith | I03I 14 independent; I561 0.75, I562 0.75, I044 0.5, I03R 0.1, I03U 0.1 |
-| | `n01A` Frostbound Guardian | I03I 16 independent; I560 0.75, I562 0.75, I039 0.5, I03N 0.1, I03U 0.1 |
-| The Deadly Way | `n5C1` Bonewalker | I540 12 independent; I502 1, I500 1, I555 0.5 |
-| | `n5C4` Plague Ghoul | I540 12, I541 10 independent; I565 0.75, I503 1, I555 0.5, I516 0.1 |
-| | `n5C5` Necrotic Acolyte | I540 14 independent; I554 1, I505 1, I553 0.5 |
-| | `n5C6` Wailing Banshee | I540 14, I542 10 independent; I564 0.75, I554 0.5, I505 0.5, I513 0.1 |
-| | `n5C7` Plague Abomination | I540 20, I540 20 independent; I563 1, I553 1, I500 0.5, I510 0.1 |
+Per kill: a group's chance is the chance that the kill drops one item of it; an item's own chance is the group chance x
+its weight / the group's summed weights (a Sowuh recipe: 5 x 1/4 = 1.25 %). "Any" is the chance that a kill drops anything.
+
+| Zone | Creep | Groups: chance %, items (weight where not 1) | Any |
+|---|---|---|---|
+| Wolf Forest | `n001` Forest wolf | materials 10: I01F; gear 5: I00F, I00I | 14.5 |
+| | `n002` Big wolf | gear 5: I00C, I008, I00G | 5 |
+| | `n005` Old Wolf | materials 10: I01F; gear 5: I00A, I015 | 14.5 |
+| Deep Forest | `n009` Beorn | materials 10: I01F; gear 5: I00H 5, I00D 6 | 14.5 |
+| | `n007` Evil beorn | materials 10: I01F; gear 5: I00J, I02C, I01P | 14.5 |
+| | `n00H` Beorn Shaman | materials 10: I01H; gear 5: I018 10, I00B 5, I000 5 | 14.5 |
+| Poisonous Lands | `n00C` Spider | recipes 5: I01M; gear 5: I02H, I00B, I000; crafted 0.1: I01L | 9.84 |
+| | `n00D` Poisonous spider | recipes 5: I01N; gear 5: I02G, I02E, I00L; crafted 0.1: I01O | 9.84 |
+| Magic Grove | `n006` Sowuh | recipes 5: I02R, I025, I02W, I022; crafted 0.4: I02N, I024, I027, I01E | 5.38 |
+| | `n003` Wild Owl | recipes 5: I02T, I01T, I01A, I02Q; crafted 0.4: I02O, I01Q, I021, I026 | 5.38 |
+| Frozen Valley | `ngh2` Cold Ghost | recipes 5: I044, I045; materials 10: I03I; gear 1: I03C | 15.36 |
+| | `ndmu` Fallen Guardian | recipes 5: I045; materials 12: I03I; gear 2: I039, I03A | 18.07 |
+| | `n019` Frost Wraith | recipes 5: I561 0.75, I562 0.75, I044 0.5; materials 14: I03I; crafted 0.2: I03R, I03U | 18.46 |
+| | `n01A` Frostbound Guardian | recipes 5: I560, I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N, I03U | 20.76 |
+| The Deadly Way | `n5C1` Bonewalker | recipes 5: I555; materials 12: I540; gear 2: I502, I500 | 18.07 |
+| | `n5C4` Plague Ghoul | recipes 5: I565 0.75, I555 0.5; materials 12: I540 12, I541 10; gear 1: I503; crafted 0.1: I516 | 17.32 |
+| | `n5C5` Necrotic Acolyte | recipes 5: I554, I553 0.5; materials 14: I540; gear 1: I505 | 19.12 |
+| | `n5C6` Wailing Banshee | recipes 5: I564 0.75, I554 0.5; materials 14: I540 14, I542 10; gear 0.5: I505; crafted 0.1: I513 | 18.79 |
+| | `n5C7` Plague Abomination | recipes 5: I563, I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510 | 24.46 |
 
 Crafted items (owner rule 2026-12-02): every `RECIPES` result comes finished only from bosses. A creep row drops the
 recipe scroll instead, and the finished item at 0.1 % (the cap is 0.5 %, `tests/item_rules_test.py`). Set pieces that drop

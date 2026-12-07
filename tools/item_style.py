@@ -82,6 +82,21 @@ def _entries(body):
     return [(code, float(chance)) for code, chance in re.findall(r'\{"(\w{4})", ([\d.]+)', body)]
 
 
+def _weighted(body):
+    return [(code or bare, float(weight) if code else 1.0)
+            for code, weight, bare in re.findall(r'\{"(\w{4})", ([\d.]+)\}|"(\w{4})"', body)]
+
+
+def drop_tables(text):
+    zones, bosses = text.split("local BOSSES")
+    creeps = {}
+    for unit, body in re.findall(r'\{unit = "(\w{4})", groups = \{\n(.*?)\n\t+\}\},', zones, re.S):
+        creeps[unit] = [(name, float(chance), _weighted(items)) for name, chance, items in
+                        re.findall(r'\{name = "(\w+)", chance = ([\d.]+), items = \{(.*)\}\},$', body, re.M)]
+    boss = {n: _entries(b) for n, b in re.findall(r'\{boss = "(\w+)", items = \{(.*?)\n\t\t\}\},', bosses, re.S)}
+    return creeps, boss
+
+
 def split_level(plain):
     m = LEVEL_SUFFIX.search(plain)
     return (plain[:m.start()], " " + m.group(0).strip()) if m else (plain, "")
@@ -123,16 +138,14 @@ class Data:
         texts = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
         self.items = _objects("w3t", texts)
         self.units = _objects("w3u", texts)
-        zones, bosses = _lua("src/systems/drops.lua").split("local BOSSES")
-        self.creeps = {u: _entries(b) for u, b in re.findall(r'\{unit = "(\w{4})", items = \{(.*)\}\},\n', zones)}
-        self.bosses = {n: _entries(b) for n, b in re.findall(r'\{boss = "(\w+)", items = \{(.*?)\n\t\t\}\},', bosses, re.S)}
+        self.creeps, self.bosses = drop_tables(_lua("src/systems/drops.lua"))
         self.recipes = {r: [(c, int(n)) for c, n in re.findall(r'\{"(\w+)", (\d+)\}', b)]
                         for r, b in re.findall(r'\{result = "(\w+)", needs = \{(.*?)\}\},', _lua("src/systems/craft.lua"))}
         self.scrolls = {s: r for r, needs in self.recipes.items() for s, _ in needs if self.items.get(s, {}).get("_base") == "iwbr"}
         self.sets = [c for b in re.findall(r'items = \{([^}]*)\}', _lua("src/systems/item_sets.lua")) for c in re.findall(r'"(\w+)"', b)]
         self.shops = {u: [c for c in (o.get("usei") or "").split(",") if c] for u, o in self.units.items() if o.get("usei")}
         self.sold = {c for goods in self.shops.values() for c in goods}
-        self.creep_loot = {c for row in self.creeps.values() for c, _ in row}
+        self.creep_loot = {c for row in self.creeps.values() for _, _, items in row for c, _ in items}
         self.boss_loot = {c for row in self.bosses.values() for c, _ in row}
         self.boss_loot |= set(re.findall(r'RandomDistAddItem\(FourCC\("(\w{4})"\)', _lua("src/generated/unit_item_tables.lua")))
 

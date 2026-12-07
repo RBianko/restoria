@@ -32,16 +32,8 @@ def lua(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-def entries(body):
-    return [(code, float(chance)) for code, chance in re.findall(r'\{"(\w{4})", ([\d.]+)', body)]
-
-
 def drop_rows():
-    text = lua("src/systems/drops.lua")
-    zones, bosses = text.split("local BOSSES")
-    creeps = {unit: entries(body) for unit, body in re.findall(r'\{unit = "(\w{4})", items = \{(.*)\}\},\n', zones)}
-    boss = {name: entries(body) for name, body in re.findall(r'\{boss = "(\w+)", items = \{(.*?)\n\t\t\}\},', bosses, re.S)}
-    return creeps, boss
+    return item_style.drop_tables(lua("src/systems/drops.lua"))
 
 
 def recipes():
@@ -74,19 +66,37 @@ RESOURCES = {code for code, o in ITEMS.items() if o["_base"] == "rat3"}
 class Drops(unittest.TestCase):
     def test_rows_parsed(self):
         self.assertEqual(len(CREEPS), 19)
+        groups = lua("src/systems/drops.lua").count('{name = "')
+        self.assertEqual(sum(len(row) for row in CREEPS.values()), groups)
+        self.assertTrue(all(items for row in CREEPS.values() for _, _, items in row))
         self.assertEqual(len(BOSSES), 10)
         self.assertEqual(len(SETS), 39)
 
     def test_crafted_items_from_creeps_only_at_a_very_low_chance(self):
         for unit, row in CREEPS.items():
-            for code, chance in row:
-                if code in RECIPES and code not in RESOURCES:
-                    self.assertLessEqual(chance, CRAFTED_CREEP_MAX, f"{unit} drops crafted {code} at {chance} %")
+            for name, chance, items in row:
+                for code, _ in items:
+                    if code in RECIPES and code not in RESOURCES:
+                        self.assertLessEqual(chance, CRAFTED_CREEP_MAX, f"{unit} drops crafted {code} in group {name} at {chance} %")
+
+    def test_creep_groups_hold_one_kind_of_item(self):
+        scrolls = {c for needs in RECIPES.values() for c, _ in needs if ITEMS[c]["_base"] == "iwbr"}
+
+        def kind(code):
+            if code in scrolls:
+                return "recipes"
+            if code in RECIPES and code not in RESOURCES:
+                return "crafted"
+            return "materials" if code in RESOURCES else "gear"
+        for unit, row in CREEPS.items():
+            for name, _, items in row:
+                for code, _ in items:
+                    self.assertEqual(kind(code), name, f"{unit} {code} sits in group {name}")
 
     def test_set_items_on_creeps_are_crafted_and_their_recipe_drops_too(self):
-        dropped = {code for row in CREEPS.values() for code, _ in row}
+        dropped = {code for row in CREEPS.values() for _, _, items in row for code, _ in items}
         for unit, row in CREEPS.items():
-            for code, _ in row:
+            for code in {c for _, _, items in row for c, _ in items}:
                 if code in SETS:
                     self.assertIn(code, RECIPES, f"{unit} drops set item {code} that has no recipe")
                     scroll = [c for c, _ in RECIPES[code] if ITEMS[c]["_base"] == "iwbr"]

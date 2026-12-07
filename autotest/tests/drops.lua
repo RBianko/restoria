@@ -63,49 +63,71 @@ do
 		end)
 	end
 
-	local function checkRow(row)
-		for k, entry in ipairs(row.entries) do
-			local rolls = {}
-			for i = 1, k - 1 do
-				rolls[i] = 101
+	-- Rolls that miss every group but `hit` and pick entry `pick` of that group (the midpoint of its weight band).
+	function DT_GroupRolls(groups, hit, pick)
+		local rolls = {}
+		for g = 1, hit - 1 do
+			rolls[#rolls + 1] = 101
+		end
+		local entries, total, before = groups[hit].entries, 0, 0
+		for i = 1, #entries do
+			total = total + entries[i].weight
+		end
+		for i = 1, pick - 1 do
+			before = before + entries[i].weight
+		end
+		rolls[#rolls + 1] = 0
+		rolls[#rolls + 1] = 100 * (before + entries[pick].weight / 2) / total
+		return rolls
+	end
+
+	function DT_CheckCreepRow(row, kill)
+		for g, group in ipairs(row.groups) do
+			for k, entry in ipairs(group.entries) do
+				local got
+				DT_WithRolls(DT_GroupRolls(row.groups, g, k), function()
+					got = kill(row.unit)
+				end)
+				AT_Equal(got, entry.code, row.zone .. " " .. row.unit .. " " .. group.name .. " item " .. k)
 			end
-			rolls[k] = 0
-			local got
-			DT_WithRolls(rolls, function()
-				got = killCreep(row.unit)
-			end)
-			AT_Equal(got, entry.code, row.zone .. " " .. row.unit .. " item " .. k)
 		end
 		local none
 		DT_WithRolls({}, function()
-			none = killCreep(row.unit)
+			none = kill(row.unit)
 		end)
 		AT_Equal(none, "", row.unit .. " with every roll missing")
-		AT_Log("INFO " .. row.unit .. " drops " .. #row.entries .. " items", true)
 	end
 
 	AT_Test("drops_creep_rows", function()
 		for _, row in ipairs(Drops.creeps) do
 			if row.live then
-				checkRow(row)
+				DT_CheckCreepRow(row, killCreep)
+				AT_Log("INFO " .. row.unit .. " drops from " .. #row.groups .. " groups", true)
 			else
 				AT_Check(false, row.unit .. " drop row is off (missing object)")
 			end
 		end
 	end)
 
-	AT_Test("drops_former_dead_rows", function()
-		for _, case in ipairs({{"n006", 3, "I02W"}, {"n003", 3, "I01A"}, {"n001", 3, "I00I"}, {"n00D", 3, "I02E"}, {"n00D", 4, "I00L"}}) do
-			local rolls = {}
-			for i = 1, case[2] - 1 do
-				rolls[i] = 101
+	AT_Test("drops_groups_one_item_each", function()
+		for _, unit in ipairs({"n006", "n003"}) do
+			local row
+			for _, r in ipairs(Drops.creeps) do
+				if r.unit == unit then
+					row = r
+				end
 			end
-			rolls[case[2]] = 5
+			AT_Check(row ~= nil and row.live, unit .. " drop row is off")
 			local got
-			DT_WithRolls(rolls, function()
-				got = killCreep(case[1])
+			DT_WithRolls("hit", function()
+				got = killCreep(unit)
 			end)
-			AT_Equal(got, case[3], case[1] .. " item " .. case[2] .. " at a roll of 5")
+			local want = {}
+			for _, group in ipairs(row.groups) do
+				want[#want + 1] = group.entries[1].code
+			end
+			table.sort(want)
+			AT_Equal(got, table.concat(want, ","), unit .. " drops exactly one item per hit group")
 		end
 	end)
 
@@ -118,7 +140,7 @@ do
 		end)
 		local entries = Drops.compileItems({{make = "autotest_probe", chance = 50}}, "autotest")
 		local got = DT_NewItems(x, y, 200, function()
-			Drops.spawn(Drops.roll(entries, "each", function() return 10 end), x, y, nil)
+			Drops.spawn(Drops.roll(entries, function() return 10 end), x, y, nil)
 		end)
 		AT_Equal(got, "I029", "maker item")
 		AT_Equal(calls, 1, "maker calls")
