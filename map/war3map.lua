@@ -25978,6 +25978,7 @@ do
 		"I566", "I567", "I568", "I569", "I56A", "I56B",
 		"I588", "I589", "I58A", "I58B", "I58C", "I58D",
 		"I590", "I591", "I592", "I593", "I594", "I595", "I596",
+		"I597",
 	}
 	SaveLoad.ITEM_TYPES = ITEM_TYPES
 
@@ -26467,6 +26468,7 @@ do
 			{name = "recipes", slot = true, items = {"I593", "I594", "I595"}},
 			{name = "books", slot = true, items = {{"I035", 20}, {"I037", 40}, {"I038", 40}}},
 			{name = "materials", chance = 60, scaled = true, items = {{"I01K", 1, count = 4}, {"I01I", 1, count = 3}, {"I01J", 1, count = 4}}},
+			{name = "unique", chance = 12, items = {"I597"}},
 		}},
 		{boss = "askara", groups = {
 			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}}},
@@ -27965,7 +27967,7 @@ do
 	}
 
 	-- A hero carries at most one of these in its slots.
-	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y", "I520", "I521", "I522"}
+	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y", "I520", "I521", "I522", "I597"}
 
 	local heroOnly = nil
 	local unique = nil

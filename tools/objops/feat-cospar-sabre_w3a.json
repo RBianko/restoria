@@ -1,0 +1,6 @@
+[
+{"op": "new", "obj": "A59L", "base": "AIev"},
+{"op": "set", "obj": "A59L", "field": "anam", "level": 0, "type": "string", "value": "!Parry"},
+{"op": "set", "obj": "A59L", "field": "ansf", "level": 0, "type": "string", "value": " (Cospar's Gilded Sabre)"},
+{"op": "set", "obj": "A59L", "field": "Eev1", "level": 1, "type": "unreal", "data": 1, "value": 0.1}
+]

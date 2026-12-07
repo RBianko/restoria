@@ -244,7 +244,19 @@ log = {}
 UnitRemoveItem(bigPet, axe)
 pickup(wearer, axe)
 assert(UnitHasItem(wearer, axe), "unique item accepted once the other one is gone")
+log = {}
+local sabre = item("I597", ITEM_TYPE_CHARGED, 1, 35)
+pickup(wearer, sabre)
+assert(not UnitHasItem(wearer, sabre), "Cospar's Gilded Sabre is refused next to another unique item")
+expect("msg:|cffffcc00You can equip only one |cffff8000Unique|r|cffffcc00 item.|r", "unique message for the Sabre")
+UnitRemoveItem(wearer, axe)
+log = {}
+pickup(wearer, sabre)
+assert(UnitHasItem(wearer, sabre), "the Sabre is accepted alone")
+UnitRemoveItem(wearer, sabre)
+pickup(wearer, axe)
 assert(Items.isUnique(FourCC("I03X")) and not Items.isUnique(FourCC("I00A")), "unique list")
+assert(Items.isUnique(FourCC("I597")), "Cospar's Gilded Sabre")
 assert(Items.isUnique(FourCC("I520")) and Items.isUnique(FourCC("I521")) and Items.isUnique(FourCC("I522")), "Grif's uniques")
 
 local lowHero = unit("H001", players[1], 1)

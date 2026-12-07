@@ -17,7 +17,7 @@ Fixed by the owner:
   - a participant is a player whose units dealt damage to the boss or its fight-owned adds, or healed inside the fight, during the fight that ended in the kill (the rows of the boss damage meter); at least 1;
   - slot size: 1 item at 1-3 participants, 2 different items at 4-7;
   - every `always` count and every material stack in the tables is the number for 3 participants; at `p` participants it is `max(1, floor(count * p / 3 + 0.5))`. This replaces the "x1 / 2" counts of the boss materials and the fixed coins.
-- Question 5: Cospar's Gilded Sabre (gap G1) is the next items task; G2 and G3 wait for a playtest.
+- Question 5: Cospar's Gilded Sabre (gap G1) is the next items task; G2 and G3 wait for a playtest. G1 is built (2026-12-07, branch `feat/cospar-sabre`, `I597`).
 
 ## 1. Scheme
 
@@ -201,6 +201,7 @@ Level 35, Bandit Camps (25-35); gates Frozen Valley. The three set recipes need 
 | materials 60 % | `I01K` Steel x4 |  | 1 | 20 % | **new** |
 | materials 60 % | `I01I` Cloth x3 |  | 1 | 20 % | **new** |
 | materials 60 % | `I01J` Leather x4 |  | 1 | 20 % | **new** |
+| unique 12 % | `I597` Cospar's Gilded Sabre | 35 | 1 | 12 % | **new** (G1) |
 | trophies | `I581` Cospar Trophy | | x1 | while its chain step is idle | unchanged |
 
 ### Askara
@@ -327,7 +328,7 @@ The tables above work today without these items.
 
 | # | Where | Missing | Spec | Effect when added |
 |---|---|---|---|---|
-| G1 | Cospar, `unique` 12 % | a boss unique below level 37 | **Cospar's Gilded Sabre** (vault draft, `3 Предметы/Предметы/Cospar's Gilded Sabre.md`): level 35, Weapons, Unique, +30 Attack, +12 Strength, +3 % attack speed, [Parry] 10 % evasion (stock Evasion, no Lua); unique budget 6 x 35 - 42 = 168 VP (151-185); 4000 gold like the Frozen Valley uniques; add it to `UNIQUE_ITEMS` | Cospar 5991 → 6473 gold per kill, gear 1.12 per kill like Askara; closes most of the Cospar → Askara step (section 4) |
+| G1 | Cospar, `unique` 12 % | a boss unique below level 37 | **Built 2026-12-07** as `I597` (+30 Damage `A05V`, +12 Strength `A05W`, +3 % Attack Speed `A060`, Parry `A59L` = `AIev` 10 %; 168 VP; one-hand weapon slot like Frostrage; save number 203; `tests/cospar_sabre_test.py`). Spec: **Cospar's Gilded Sabre** (vault draft, `3 Предметы/Предметы/Cospar's Gilded Sabre.md`): level 35, Weapons, Unique, +30 Attack, +12 Strength, +3 % attack speed, [Parry] 10 % evasion (stock Evasion, no Lua); unique budget 6 x 35 - 42 = 168 VP (151-185); 4000 gold like the Frozen Valley uniques; add it to `UNIQUE_ITEMS` | Cospar 5991 → 6473 gold per kill, gear 1.12 per kill like Askara; closes most of the Cospar → Askara step (section 4) |
 | G2 | Noaru `recipes` slot | a recipe whose result is level 25-30 (none exist; the slot uses level 20 recipes under Noaru's level 27) | one recipe for a level 25 piece in a slot no level 25 item covers, e.g. **[Recipe] Arcane Singer's Mantle**: Spine, level 25, Intelligence/Mana caster, 110 VP ± 10 %; needs Reinforcement Stone 2, Cloth 4, Sharpening Stone 2; scroll 1000 gold; Noaru-only | Noaru's recipe slot gets one entry at its own band (weight 20) |
 | G3 | Amatista and Noaru, `unique` ~10 % | a true rare (the uniques start at Askara) | optional boss uniques per the VP rule 6 x level - 42: Amatista level 20 (78 VP, e.g. a poison-proc Neck), Noaru level 27 (120 VP, e.g. a spell-power Neck with a mana proc) | gear per kill 1.0 → 1.1 on the two instance bosses |
 
@@ -358,7 +359,7 @@ How the numbers are computed:
 | Taro | 12 | 5-6 (5.6) | 1.00 | 2079 | 173 | 8-9 (8.6) | 2.00 | 3568 | 12 | 5.8 / 0.70 / 2009 |
 | Amatista | 20 | 5-6 (5.8) | 1.00 | 2654 | 133 | 8-9 (8.8) | 2.00 | 4286 | 16 | 3.4 / 1.49 / 1495 |
 | Noaru | 27 | 5-6 (5.7) | 1.00 | 3963 | 147 | 8-9 (8.7) | 2.00 | 6984 | 22 | 3.3 / 3.30 / 2801 |
-| Cospar | 35 | 5-6 (5.6) | 1.00 | 5991 | 171 | 8-9 (8.6) | 2.00 | 11019 | 15 | 3.0 / 0.00 / 3132 |
+| Cospar | 35 | 5-7 (5.7) | 1.12 | 6471 | 185 | 8-10 (8.7) | 2.12 | 11499 | 15 | 3.0 / 0.00 / 3132 |
 | Askara | 37 | 6-8 (6.7) | 1.12 | 7362 | 199 | 9-11 (9.7) | 2.12 | 13352 | 13 | 3.4 / 0.37 / 2048 |
 | Cronk | 41 | 6-8 (6.7) | 1.12 | 8012 | 195 | 9-11 (9.7) | 2.12 | 14441 | 13 | 3.4 / 0.37 / 2309 |
 | Balar | 45 | 6-8 (6.7) | 1.10 | 8684 | 193 | 9-11 (9.7) | 2.10 | 15459 | 13 | 3.4 / 0.35 / 1991 |
@@ -379,7 +380,7 @@ The 5p columns above are the first draft's scaling (only the boss material doubl
 | Taro | 12 | 5-6 (5.6) | 1941 | 5-6 (5.6) | 2079 | 8-9 (8.6) | 2.00 | 4064 | 813 |
 | Amatista | 20 | 5-6 (5.8) | 2033 | 5-6 (5.8) | 2654 | 8-9 (8.8) | 2.00 | 4906 | 981 |
 | Noaru | 27 | 5-6 (5.7) | 3340 | 5-6 (5.7) | 3963 | 8-9 (8.7) | 2.00 | 7609 | 1522 |
-| Cospar | 35 | 5-6 (5.6) | 5300 | 5-6 (5.6) | 5991 | 8-9 (8.6) | 2.00 | 11709 | 2342 |
+| Cospar | 35 | 5-7 (5.7) | 5780 | 5-7 (5.7) | 6471 | 8-10 (8.7) | 2.12 | 12189 | 2438 |
 | Askara | 37 | 6-8 (6.7) | 6824 | 6-8 (6.7) | 7362 | 9-11 (9.7) | 2.12 | 13889 | 2778 |
 | Cronk | 41 | 6-8 (6.7) | 6892 | 6-8 (6.7) | 8012 | 9-11 (9.7) | 2.12 | 14559 | 2912 |
 | Balar | 45 | 6-8 (6.7) | 7947 | 6-8 (6.7) | 8684 | 9-11 (9.7) | 2.10 | 16194 | 3239 |
@@ -403,7 +404,7 @@ Places where the first draft broke the curve, and the fix:
    Amatista is now 2654 but still the lowest per level (133), because the level 15-20 items cost 225-820 gold while level 10 shop items cost 725. At 70 gold per item level it would be 3108 (155 per level). The cause is the old prices, not the loot.
 5. **Cospar → Askara step** (+1371 gold over 2 levels). Askara is in a new zone and has a unique row; Cospar has no unique. Fixes:
    - Askara's Frost Shards go 3 / 4 / 5 for Askara / Cronk / Balar, and Askara's books are 50/50.
-   - G1 (Cospar's Gilded Sabre) brings Cospar to 6473 and the step to about +890.
+   - G1 (Cospar's Gilded Sabre, built 2026-12-07) brings Cospar to 6471 and the step to +891. The Cospar rows of both tables include it: the simulation's 5991 plus 12 % x 4000 gold (the design's own simulation with the Sabre gave 6473); one kind more at most, gear 1.12 per kill like Askara.
 
 ## 5. Rules as built
 
@@ -466,7 +467,8 @@ Groups are rolled in table order, and the result is a list of `{entry = compiled
 | `tests/boss_loot_participants_test.lua` | real `BossMeter` and `Drops`: damage to the boss or an add, or a heal in the fight area, makes a participant; non-user damage and heals outside do not; 5 participants roll 2 items per slot and counts for 5; a death after a respawn or a reset with no fight rolls for 1; both orders of the death handlers; the order in `trigger_init.lua` |
 | `tests/item_rules_test.py` | every dropped rawcode is an item of `war3map.w3t`; each boss group holds one kind (`gear` = equipment, `recipes` = `iwbr`, `books` = profession books and `texp` spellbooks, `materials` = `rat3`, `unique` = `Unique` tooltip); `scaled` exactly on `always` and `materials`; no entry above the boss's `Boss.define` level, Askara's level 40 set excepted |
 | `autotest/tests/bosses.lua` | `<boss>_respawn_drops_loot` (random 0, 3 participants through the hook, preplaced and respawned kill); `boss_drops_slots` (Cospar at random 100: I029 x4, I596, I58D, I595, I038); `boss_drops_stacks_and_announce` (Vulfern: one stack per material, separate coins, "Gold Coin x2" in the announce); `boss_drops_participants_scale` (Vulfern at 1 and 5 through the hook); `boss_drops_participants_from_damage` (no hook: a Player(0) hero and a Player(1) footman hit Vulfern, the roll sees 2) |
-| `autotest/tests/bandit_sets.lua` `bs_cospar_drop_row`, `autotest/tests/deadly_way_items.lua` `dw_grif_loot_row`, `autotest/tests/quest_chains.lua` `chain_trophy_drops_when_idle` | Cospar's Seal and recipe slot, Grif's book slot and uniques, the chain trophy at random 100 |
+| `autotest/tests/bandit_sets.lua` `bs_cospar_drop_row`, `autotest/tests/deadly_way_items.lua` `dw_grif_loot_row`, `autotest/tests/quest_chains.lua` `chain_trophy_drops_when_idle` | Cospar's Seal, recipe slot and unique group, Grif's book slot and uniques, the chain trophy at random 100 |
+| `tests/cospar_sabre_test.py`, `autotest/tests/bandit_sets.lua` `bs_cospar_sabre_*` | the Sabre's data, VP and style; Cospar's unscaled 12 % `unique` group (`tests/drops_test.lua`: 5-7 kinds, mean 5.72 at 3 participants); in game its stats, the unique rule, a forced roll at random 0 dropping it, save and load |
 | `tools/item_style.py`, `tools/vault_world.py` | parse the boss groups; the vault prints per group "всегда" / "слот" / "шанс N %" with the counts for 3 participants and which counts scale |
 
 ## 6. Open questions for the owner (answered 2026-12-07, see "Owner decisions" at the top)
@@ -533,6 +535,7 @@ local BOSSES = {
 		{name = "recipes", slot = true, items = {"I593", "I594", "I595"}},
 		{name = "books", slot = true, items = {{"I035", 20}, {"I037", 40}, {"I038", 40}}},
 		{name = "materials", chance = 60, scaled = true, items = {{"I01K", 1, count = 4}, {"I01I", 1, count = 3}, {"I01J", 1, count = 4}}},
+		{name = "unique", chance = 12, items = {"I597"}},
 	}},
 	{boss = "askara", groups = {
 		{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}}},
