@@ -320,6 +320,13 @@ defining an item twice or an unknown stat errors at load.
   point is not visible to any user player → Respmob life (remove corpse, create same type/owner/facing, set user data). `TriggerSleepAction(0.10)` per due slot.
 - Resb RB Lisener: boss death → new 240 s timer in `udg_RB_Resp_Timer[1..3]` (consumed by the boss Resp triggers, documented elsewhere).
 
+## Unit mana (owner rule 2026-12-07, branch `fix/unit-mana`)
+
+- A non-hero unit type the map uses (placed in `war3mapUnits.doo` or named in `src/`) keeps mana only with an active skill: an ability cast by an order (target, point, no target, toggle or autocast). Passives, auras, inventories, shops and markers do not count. Heroes, the pet `U002`, dummy casters (max mana 999999: `h01T`, `n2W1`, `n2W2`, `n8E1`) and bosses (`systems/bosses.md`, no mana) are outside the rule.
+- Max, initial mana and regeneration set to 0 (`tools/objops/fix-unit-mana_w3u.json`): `n001`, `n002`, `n005`, `n009`, `n00C` (wolves, Beorn, spider), the Amatista adds `n014`, `n015`, Noaru's sphere `n00X`, the banshee `n5C6` (its wail is scripted), and the NPCs `efon`, `h021`, `h02J`, `h5M0`. Every other used type with mana has an active skill.
+- Experience depends on max mana (`exp_gold.lua`, `(maxHP + maxMP) / 15`), so these creeps give less: about 1 (`n001`), 4 (`n002`, `n005`), 7 (`n009`), 3 (`n00C`) and 14 (`n5C6`) before the player-count factor.
+- Test `tests/unit_mana_test.py`: the classification (`ACTIVE` / `PASSIVE` stock ability ids, a custom ability counts as its base) and the used types in one place; stock mana comes from `tools/api/stock_unit_mana.txt` (`python3 -I tools/stock_units.py mana`), since a value inherited from the stock base is not in `war3map.w3u`. An ability in neither set on a unit with mana fails the test. Autotest `unit_mana_removed`.
+
 ## Craft (`craft.lua`, block 5)
 
 Data: the `RECIPES` table, one row per recipe `{result = "I01E", needs = {{"I01K", 2}, {"I01I", 1}, ...}, effect = optional}`

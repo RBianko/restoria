@@ -91,6 +91,8 @@ A file added to `map/war3mapImported/` must also be listed in `war3map.imp`, or 
 
 ### Buff registry (`tools/gen_buffs.py`)
 
+`python3 -I tools/stock_units.py mana` refreshes `tools/api/stock_unit_mana.txt` (max, initial mana and regeneration of every stock unit with a non-zero value, custom-map balance layer applied); `tests/unit_mana_test.py` reads it for the mana a type inherits from its stock base.
+
 `tools/build.py` also writes `src/generated/buff_registry.lua` (`BuffRegistry.buffs`: id, side, name, description, icon; `BuffRegistry.links`: ability, buffs, area) for the buff bar; `build.py --check` and `tests/buff_registry_test.py` fail when it is stale. Sources: `war3map.w3h` (every buff), `w3a` (every ability), the abilities of every `w3u` unit and `w3t` item (own field or the stock base's list), 4-letter strings in `src/` naming stock abilities, units or items, and the stock snapshot `tools/api/stock_buffs.txt` (per stock ability: levels, buffs, area, targets; stock buff icons; which ids are effects; stock unit and item ability lists). `python3 -I tools/gen_buffs.py stock` refreshes the snapshot from the installed game's CASC (CascLib as for `stock_units.py`); the installed game's locale strings are not read, so stock buff names come from the game at run time. `python3 tools/gen_buffs.py report` prints each buff with its side and linking abilities; wrong side guesses go in `HARMFUL_OVERRIDES`. The build fails, naming the ability, when an ability names a buff that is neither in `w3h` nor stock.
 
 ### Placed units, items and rects (`tools/gen_placed.py`)

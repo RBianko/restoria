@@ -15,6 +15,7 @@ tests/items.lua
 tests/craft.lua
 tests/drops.lua
 tests/creep_respawn.lua
+tests/unit_mana.lua
 tests/stats.lua
 tests/item_sets.lua
 tests/fv_items.lua

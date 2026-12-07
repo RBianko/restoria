@@ -3,6 +3,11 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
+- Unit mana (2026-12-07, branch `fix/unit-mana`, `systems/game_systems.md` "Unit mana"): 13 types without an active
+  skill lost their mana. Not run in game yet (autotest `unit_mana_removed`). Open:
+  - Owner to confirm: experience counts max mana, so `n001`, `n002`, `n005`, `n009`, `n00C` and `n5C6` give 1 to 14
+    less (up to about 20 % on the level 3-6 wolves and Beorn). Keeping the old values needs an XP rule of its own.
+  - Engine assumption: max mana 0 hides the mana bar of the unit.
 - Buff bar (2026-12-04, merged 6d3d159, test build b012, `systems/game_systems.md` "Buff bar"): run in game on macOS,
   `buff_bar_*` 12/12, templated frames live (toc loads), captures `~/Downloads/claude/restoria/screens/buff_bar{,_debuff_tip}{,_crop}.png`.
   Fixed after the captures: tooltip drawn under later icons (7878238), stock buffs titled by their rawcode (3e02225).
