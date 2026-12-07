@@ -26263,9 +26263,7 @@ Drops = {}
 do
 	local CREEP_EFFECT = "Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl"
 
-	-- A creep row is a list of groups. Each group rolls once on its own; a hit drops one of its items, picked by weight.
-	-- An item is a rawcode (weight 1), {rawcode, weight} or {make = name, weight = n}; `when` gates it at death time.
-	-- Crafted items come finished only from bosses; creeps drop their recipe, the item itself at 0.5 % per group at most.
+	-- Each group rolls once and drops one item by weight; creeps drop a crafted item at 0.5 % per group at most.
 	local ZONES = {
 		{zone = "Wolf Forest", creeps = {
 			{unit = "n001", groups = {
@@ -26371,9 +26369,7 @@ do
 		}},
 	}
 
-	-- A boss row is a list of groups of three kinds: `always` drops every entry, a `slot` draws 1 entry by weight
-	-- (2 different ones at 4 or more players), a `chance` group drops 1 entry by weight on a hit. `count` is the number
-	-- for 3 players; a `scaled` group scales it with the players (Drops.scale).
+	-- `always` drops all, `slot` draws 1 (2 at 4+ players), `chance` drops 1 on a hit; counts are for 3 players.
 	local BOSSES = {
 		{boss = "vulfern", groups = {
 			{name = "always", always = true, scaled = true, items = {{"I029", count = 2}, {"I01F", count = 3}}},
@@ -26740,8 +26736,7 @@ do
 		makers[name] = fn
 	end
 
-	-- A hit is an entry (count 1) or {entry, count}. An item with charges takes the count as charges, split at its stack
-	-- limit; other items (Gold Coin, keys) are made count times. Returns the items and one {item, count} line per hit.
+	-- Charged items take the count as charges split at the stack limit; others are made count times.
 	function Drops.spawn(hits, x, y, source)
 		local items, lines = {}, {}
 		for i = 1, #hits do
