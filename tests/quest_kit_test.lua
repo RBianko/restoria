@@ -297,6 +297,32 @@ QuestKit.itemsChanged(players[0], FourCC("I0GD"), true)
 assert(#messages == 0, "an item no active quest collects is ignored")
 friend.slots = {}
 
+QuestKit.giver{id = "m", type = "h02B", x = 0, y = 0}
+local first = QuestKit.define(base{id = "first", giver = "m", kill = {"n0F1"}, count = 1})
+local second = QuestKit.define(base{id = "second", giver = "m", kill = {"n0F2"}, count = 1})
+local bounty = QuestKit.define(base{id = "bounty", giver = "m", kill = {"n0F1"}, count = 1, repeatable = true, pass = {quest = {"first", "second"}}})
+rejects(base{id = "e17", kill = {"n001"}, count = 1, pass = {quest = {}}}, "pass quest must be a quest id or a list of quest ids")
+rejects(base{id = "e18", kill = {"n001"}, count = 1, pass = {quest = {"first", 3}}}, "pass quest must be a quest id or a list of quest ids")
+assert(#QuestKit.unknownPasses() == 0, "a pass may list several quests")
+QuestKit.define(base{id = "locked", giver = "m", kill = {"n001"}, count = 1, pass = {quest = {"first", "rep", "nope"}}})
+local passes = QuestKit.unknownPasses()
+assert(#passes == 2 and passes[1] == "locked -> rep (repeatable)" and passes[2] == "locked -> nope", "a pass naming a repeatable or a missing quest is reported")
+QuestKit.get("locked").state = QuestKit.COMPLETED
+QuestKit.approach("m", hero)
+QuestKit.approach("m", hero)
+assert(first.state == QuestKit.ACTIVE and second.state == QuestKit.ACTIVE, "both one-shots offered")
+QuestKit.approach("m", hero)
+assert(bounty.state == QuestKit.IDLE and QuestKit.giverMark("m") == "war3mapImported\\QuestYellow1_Portrait.mdx", "the repeatable waits for the one-shots")
+QuestKit.onDeath({code = "n0F1"}, hero)
+QuestKit.approach("m", hero)
+QuestKit.approach("m", hero)
+assert(first.state == QuestKit.COMPLETED and bounty.state == QuestKit.IDLE, "one of two passes is not enough")
+QuestKit.onDeath({code = "n0F2"}, hero)
+QuestKit.approach("m", hero)
+assert(second.state == QuestKit.COMPLETED and QuestKit.giverMark("m") == "war3mapImported\\QuestYellow0.mdx", "both completed: the repeatable shows as available")
+QuestKit.approach("m", hero)
+assert(bounty.state == QuestKit.ACTIVE, "the repeatable is offered once every listed quest is completed")
+
 local list = sap.rewardItems
 assert(QuestKit.rollItem(list, function() return 0 end) == list[1], "roll 0 hits the first item")
 assert(QuestKit.rollItem(list, function() return 10 end) == list[1], "roll at the chance hits")

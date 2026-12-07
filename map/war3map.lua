@@ -20974,7 +20974,14 @@ do
 				assert(PASS_KEYS[key], name .. ": unknown pass field " .. tostring(key))
 			end
 			assert((def.pass.quest ~= nil) ~= (def.pass.legacy ~= nil), name .. ": pass needs exactly one of quest, legacy")
-			assert(def.pass.quest == nil or type(def.pass.quest) == "string", name .. ": pass quest must be a quest id")
+			if def.pass.quest ~= nil then
+				local list = type(def.pass.quest) == "string" and {def.pass.quest} or def.pass.quest
+				assert(type(list) == "table" and #list > 0, name .. ": pass quest must be a quest id or a list of quest ids")
+				for i = 1, #list do
+					assert(type(list[i]) == "string", name .. ": pass quest must be a quest id or a list of quest ids")
+				end
+				def.passQuests = list
+			end
 			assert(def.pass.legacy == nil or math.type(def.pass.legacy) == "integer", name .. ": pass legacy must be a quest number")
 			assert(def.pass.trophy == nil or isCode(def.pass.trophy), name .. ": pass trophy " .. tostring(def.pass.trophy) .. " is not an item rawcode")
 			def.trophyId = def.pass.trophy and FourCC(def.pass.trophy)
@@ -21175,8 +21182,13 @@ do
 		if p.legacy ~= nil then
 			return Chain.legacyDone(p.legacy)
 		end
-		local before = questById[p.quest]
-		return before ~= nil and before.state == QuestKit.COMPLETED
+		for i = 1, #q.passQuests do
+			local before = questById[q.passQuests[i]]
+			if before == nil or before.state ~= QuestKit.COMPLETED then
+				return false
+			end
+		end
+		return true
 	end
 
 	local function zoneOpen(q)
@@ -21495,13 +21507,18 @@ do
 		end
 	end
 
-	-- Every quest a pass names must exist; returns the unknown ones.
+	-- Every quest a pass names must exist and be one-shot: a repeatable is never completed, so it would lock the row forever.
 	function QuestKit.unknownPasses()
 		local unknown = {}
 		for i = 1, #quests do
-			local p = quests[i].pass
-			if p ~= nil and p.quest ~= nil and questById[p.quest] == nil then
-				unknown[#unknown + 1] = quests[i].id .. " -> " .. p.quest
+			local list = quests[i].passQuests or {}
+			for j = 1, #list do
+				local before = questById[list[j]]
+				if before == nil then
+					unknown[#unknown + 1] = quests[i].id .. " -> " .. list[j]
+				elseif before.repeatable then
+					unknown[#unknown + 1] = quests[i].id .. " -> " .. list[j] .. " (repeatable)"
+				end
 			end
 		end
 		return unknown
@@ -21582,7 +21599,7 @@ do
 		end)
 		assert(#unknown == 0, "QuestKit: unknown item types " .. table.concat(unknown, ", "))
 		local passes = QuestKit.unknownPasses()
-		assert(#passes == 0, "QuestKit: passes name unknown quests " .. table.concat(passes, ", "))
+		assert(#passes == 0, "QuestKit: passes name unknown or repeatable quests " .. table.concat(passes, ", "))
 		local missing = {}
 		for i = 1, #givers do
 			local giver = givers[i]
@@ -21863,6 +21880,7 @@ QuestKit.define{
 	count = 8,
 	perPlayer = true,
 	repeatable = true,
+	pass = {quest = {"bc_draenei", "bc_wanted"}},
 	zone = "bandit_camps",
 	minLevel = 25,
 	level = 35,
@@ -21905,6 +21923,7 @@ QuestKit.define{
 	count = 6,
 	perPlayer = true,
 	repeatable = true,
+	pass = {quest = "bc_goods"},
 	zone = "bandit_camps",
 	minLevel = 27,
 	level = 35,
@@ -21925,6 +21944,7 @@ QuestKit.define{
 	creep = "|cffffcc00Black Powder|r",
 	collect = {item = "I587", count = 15, from = {"n00J", "n00K"}, chance = 37.5},
 	repeatable = true,
+	pass = {quest = "bc_goods"},
 	zone = "bandit_camps",
 	minLevel = 25,
 	level = 35,

@@ -320,10 +320,11 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     adds counts only for units the fight tracks (`fight:spawn/track`); a kill nobody damaged shows nothing; the panel
     also pops during other autotests that kill bosses.
 
-- Bandit quest counts (2026-12-07, branch `fix/bandit-quests`, `systems/quests_and_world.md` "QuestKit" Progress):
+- Bandit quest counts and order (2026-12-07, branch `fix/bandit-quests`, `systems/quests_and_world.md` "QuestKit" Progress):
   Bandit Camps quest item chances halved (Sealed Orders 12.5 %, Stolen Goods 17.5 %, Black Powder 37.5 %); every
   `QuestKit` kill and collect quest shows `n/m` in its F9 line, a collect pickup prints `<item> n/m`. Open:
-  - Not yet run in game: `bc_quest_collect_progress`, `bc_quest_powder_run`.
+  - Noah's and Erida's repeatables open only after their one-time quests are completed (`pass` with a quest list).
+  - Not yet run in game: `bc_quest_collect_progress`, `bc_quest_repeatables_after_one_shots`, `bc_quest_powder_run`.
   - Needs eyes on screen: the F9 line follows the count (an unverified engine fact in `systems/libs.md`).
   - The F9 log is shared, so a collect quest shows the most one hero carries; each player's chat line shows his own.
 

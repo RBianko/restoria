@@ -163,8 +163,8 @@ New quests are rows, not copied GUI triggers. The legacy quests 1-7 and 9 stay o
   `QuestKit.itemsChanged(owner, typeId, picked)` on a 0 s timer (stacks merged, a dropped item gone): a pickup prints
   `<creep> n/m` (the picking player's hero) to the player's allies, both refresh the log. Pickups during a bag switch
   (`Items.switchingBags`) refresh the log without a line. Drop chances may be fractions (`chance = 12.5`).
-- Chain fields (2026-12-02): `pass = {quest = "<row id>" | legacy = <GUI quest number>, trophy = "<item>"}`: the row is
-  offered only when that quest is completed in this game (legacy: `IsQuestCompleted`) or the approaching hero (or its pet's
+- Chain fields (2026-12-02): `pass = {quest = "<row id>" | {"<row id>", ...} | legacy = <GUI quest number>, trophy = "<item>"}`: the row is
+  offered only when that quest (with a list, every one of them; 2026-12-07) is completed in this game (legacy: `IsQuestCompleted`) or the approaching hero (or its pet's
   open bag) carries the trophy; the trophy is taken on accept only when the quest is not completed. `Chain.pass(step)`
   builds the pass of the step after a boss. `acceptAbove = true`: the row also starts for heroes above `level` (reward
   still only inside `[minLevel, level]`). `zone = "<world zone id>"`: the row waits for `Chain.isOpen(zone)`; an approach
@@ -175,7 +175,8 @@ New quests are rows, not copied GUI triggers. The legacy quests 1-7 and 9 stay o
   fields: `hideMark = function` (King Alred hides his `QuestKit` mark while the legacy Q7 / Q9 marks are on him: Q9 not
   completed or Q7 in progress), `rename = "<name>"` (`BlzSetUnitName`, or `BlzSetHeroProperName` for a hero, at init).
 - Inventory helpers: `QuestKit.carries(hero, typeId)`, `QuestKit.takeOne(hero, typeId)` (hero slots, then the pet's
-  open bag). `QuestKit.unknownPasses()` lists passes naming a missing row; `QuestKit.init` asserts it is empty and
+  open bag). `QuestKit.unknownPasses()` lists passes naming a missing row or a repeatable one (never completed, so the
+  row would never open); `QuestKit.init` asserts it is empty and
   probes the pass trophies with the other items.
 - API for tests: `QuestKit.get(id)` (the row with `state`, `kills`, `total`, `minLevel`, `collectRow`, `rewardItems`), `QuestKit.approach(giverId, hero)`, `QuestKit.onDeath(dying, killer)`, `QuestKit.giverUnit(id)`, `QuestKit.giverMark(id)`, `QuestKit.random` (replaceable), `QuestKit.rollItem`, `QuestKit.takePlan(slots, typeId, count)`, `QuestKit.unknownItems(probe)`. Plain-Lua test `tests/quest_kit_test.lua` (visit, collect, minLevel and items on fixture rows; production rows: The Deadly Way, below; unverified in game).
 
@@ -219,10 +220,10 @@ Givers in Middlestone (Player 9): `king_alred` `h02A` (-205.3, 5087.4), `prince_
 | 15a | `fv_road` | King Alred | The Frozen Road [Part 1] | visit the Dark Wizard | 1 | 33-45, above too | `bc_cospar` or Cospar trophy `I581`; accept opens Frozen Valley | 500 / 3000 |
 | 12a | `bc_draenei` | Prince Noah | Hired Blades [Part 1] | kill `ndrd` `ndrf` `ndrw` `ndrs` | 5 | 25-35 | zone `bandit_camps` | 600 / 1500 |
 | 12b | `bc_wanted` | Prince Noah | Wanted Road Bandits [Part 2] | kill `n00J` Bandit | 6 + N | 25-35 | zone | 700 / 2000 |
-| 13 | `bc_road` | Prince Noah | Road Bounty [Repeatable] | kill `n00J` Bandit | 8 + N | 25-35 | zone | 700 / 2000 |
+| 13 | `bc_road` | Prince Noah | Road Bounty [Repeatable] | kill `n00J` Bandit | 8 + N | 25-35 | `bc_draenei` and `bc_wanted` completed; zone | 700 / 2000 |
 | 12c | `bc_goods` | Erida | Recovered Goods [Part 3] | collect `I586` Stolen Goods, dropped by `n00K` at 17.5 % while active | 6 | 25-35 | zone | 800 / 2500 |
-| 14 | `bc_burgal` | Erida | Burgal Bounty [Repeatable] | kill `n00K` Burgal | 6 + N | 27-35 | zone | 750 / 2200 |
-| 14a | `bc_powder` | Erida | Powder Run [Repeatable] | collect `I587` Black Powder, dropped by `n00J` / `n00K` at 37.5 % while active | 15 | 25-35 | zone | 600 / 1800 |
+| 14 | `bc_burgal` | Erida | Burgal Bounty [Repeatable] | kill `n00K` Burgal | 6 + N | 27-35 | `bc_goods` completed; zone | 750 / 2200 |
+| 14a | `bc_powder` | Erida | Powder Run [Repeatable] | collect `I587` Black Powder, dropped by `n00J` / `n00K` at 37.5 % while active | 15 | 25-35 | `bc_goods` completed; zone | 600 / 1800 |
 
 Item rolls on turn-in (`items`, one roll, bound to the turning-in player): `bc_cospar` Roadwarden Bulwark `I588` / Highwayman's Dirk `I589` / Exile's Prayer Orb `I58A` 10 % each, `bc_draenei` Exile's Vestments `I58B` 15 %, `bc_wanted` Highwayman's Gloves `I58C` 15 %, `bc_goods` Roadwarden Hauberk `I58D` 15 %; the other rows roll nothing.
 
@@ -249,7 +250,12 @@ Reward item stats:
 
 Tests: `tests/quest_rewards_test.py` (level, name, slot, VP window, armor cap, tooltip numbers, save numbers, the rolls, every quest reward saved), autotests `bc_reward_items_level_and_stats`, `bc_quest_reward_roll` (`autotest/tests/bandit_quests.lua`, not yet run in game).
 
-Black Powder `I587` (2026-12-03) is a quest item like Sealed Orders (a copy of `I544`, stacks to 25, not saved); it drops only while Powder Run is active, so the pouches are farmed alongside Road Bounty and Burgal Bounty. Erida offers Burgal Bounty before Powder Run (row order). Autotest `bc_quest_powder_run` (`autotest/tests/bandit_quests.lua`, not yet run in game). King Alred's legacy Q7 / Q9 in-range triggers fire on the same approach as his `QuestKit` trigger, so turning in Battle Plans may offer Sealed Orders at once; Q9's turn-in calls `QuestKit.refreshAll()` so his mark appears.
+Black Powder `I587` (2026-12-03) is a quest item like Sealed Orders (a copy of `I544`, stacks to 25, not saved); it drops only while Powder Run is active, so the pouches are farmed alongside Road Bounty and Burgal Bounty. Erida offers Burgal Bounty before Powder Run (row order).
+A giver's repeatables open only after that giver's one-time quests are completed (owner, 2026-12-07: before, one
+approach after another handed out all six quests of Noah and Erida); autotest `bc_quest_repeatables_after_one_shots`.
+Quest states are not saved: in a new game the one-time quests are offered again, so a hero who loads a save reopens
+the repeatables by completing them (same windows as the repeatables, so he is never locked out); `-load` in the same game
+leaves the states as they are. Autotest `bc_quest_powder_run` (`autotest/tests/bandit_quests.lua`, not yet run in game). King Alred's legacy Q7 / Q9 in-range triggers fire on the same approach as his `QuestKit` trigger, so turning in Battle Plans may offer Sealed Orders at once; Q9's turn-in calls `QuestKit.refreshAll()` so his mark appears.
 
 ## Quest chains, trophies and zone gates (`src/quests/chain.lua`, 2026-12-02)
 Design: `design/quest_chains.md` with the owner's answers (no saved chain stage). Quests stay global; the chain is the group's.
