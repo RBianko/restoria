@@ -200,8 +200,9 @@ do
 				local dx, dy = GetUnitX(hero) - mx, GetUnitY(hero) - my
 				AT_Check(dx * dx + dy * dy < 300 * 300, profession.id .. ": hero pushed away from the mentor")
 				SelectUnitForPlayerSingle(mentor, P)
-				AT_Wait(0.1)
-				AT_Check(IsUnitSelected(mentor, P), profession.id .. " mentor cannot be selected")
+				local selected = AT_WaitUntil(function() return IsUnitSelected(mentor, P) end, 1.0, 0.05)
+				AT_Log("INFO " .. profession.id .. " mentor selected " .. tostring(selected) .. ", visible " .. tostring(IsUnitVisible(mentor, P)) .. ", fogged " .. tostring(IsUnitFogged(mentor, P)) .. ", hero selected " .. tostring(IsUnitSelected(hero, P)))
+				AT_Check(selected, profession.id .. " mentor cannot be selected")
 				SelectUnitForPlayerSingle(hero, P)
 				SetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD, 20000)
 				AT_Check(not buy(mentor, hero, "I2B1", 2), profession.id .. " mentor took a buy order")
