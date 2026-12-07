@@ -16292,6 +16292,10 @@ do
 		SoulWarden.refresh(hero)
 	end
 
+	function HeroPassives.blockChance(unit)
+		return GetUnitAbilityLevel(unit, DRUID_ARMOUR) > 0 and HeroPassives.BLOCK_CHANCE or 0
+	end
+
 	local function onBeforeDamage(event)
 		if not event.isAttack or event.target == nil then
 			return
@@ -31731,6 +31735,393 @@ do
 		return (row.green and R.GREEN or R.WHITE) .. row.text .. "|r"
 	end
 end
+StatPanelPanel = {
+	LAYOUT = {
+		x = 0.012,
+		y = 0.435,
+		width = 0.17,
+		gap = 0.006,
+		row = 0.0135,
+		button = {x = 0.572, y = 0.148, size = 0.017},
+	},
+	GRID = {{1, 2}, {3, 4}},
+}
+
+do
+	local R = StatPanelRules
+	local PLATE = "replaceabletextures\\teamcolor\\teamcolor00"
+	local FILL = "ui\\feedback\\xpbar\\human-bigbar-fill.blp"
+	local root, plate, close, button = nil, nil, nil, nil
+	local blocks = {}
+	local handlers = {}
+
+	local function place(f, x, y, w, h)
+		BlzFrameClearAllPoints(f)
+		BlzFrameSetAbsPoint(f, FRAMEPOINT_TOPLEFT, x, y)
+		BlzFrameSetSize(f, w, h)
+	end
+
+	local function text(name, x, y, w, left)
+		local f = BlzCreateFrameByType("TEXT", name, root, "", 0)
+		place(f, x, y, w, StatPanelPanel.LAYOUT.row)
+		BlzFrameSetTextAlignment(f, TEXT_JUSTIFY_MIDDLE, left and TEXT_JUSTIFY_LEFT or TEXT_JUSTIFY_RIGHT)
+		BlzFrameSetEnable(f, false)
+		return f
+	end
+
+	local function bar(name, parent, texture, color, x, y, w, h)
+		local f = BlzCreateFrameByType("SIMPLESTATUSBAR", name, parent, "", 0)
+		BlzFrameSetTexture(f, texture, 0, false)
+		BlzFrameSetVertexColor(f, color)
+		place(f, x, y, w, h)
+		BlzFrameSetMinMaxValue(f, 0, 100)
+		BlzFrameSetValue(f, 100)
+		return f
+	end
+
+	local function iconButton(name, parent, icon, x, y, size, onClick)
+		local f = BlzCreateFrameByType("BUTTON", name, parent, "", 0)
+		place(f, x, y, size, size)
+		local art = BlzCreateFrameByType("BACKDROP", name .. "Icon", f, "", 0)
+		BlzFrameSetAllPoints(art, f)
+		BlzFrameSetTexture(art, icon, 0, true)
+		local t = CreateTrigger()
+		BlzTriggerRegisterFrameEvent(t, f, FRAMEEVENT_CONTROL_CLICK)
+		TriggerAddAction(t, function()
+			local p = GetTriggerPlayer()
+			if GetLocalPlayer() == p then
+				BlzFrameSetEnable(f, false)
+				BlzFrameSetEnable(f, true)
+			end
+			onClick(p)
+		end)
+		return f
+	end
+
+	local function create()
+		local L = StatPanelPanel.LAYOUT
+		local ui = BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
+		root = BlzCreateFrameByType("FRAME", "RestoriaStatPanel", ui, "", 0)
+		if root == nil then
+			return
+		end
+		local width = 0.010 + 2 * L.width + L.gap
+		local y = L.y - 0.005
+		for r, line in ipairs(StatPanelPanel.GRID) do
+			local n = 0
+			for c, index in ipairs(line) do
+				local def = R.BLOCKS[index]
+				local x = L.x + 0.005 + (c - 1) * (L.width + L.gap)
+				local b = {title = text("RestoriaStatPanelTitle" .. index, x, y, L.width, true), x = x, y = y, labels = {}, values = {}}
+				BlzFrameSetText(b.title, "|cffffcc00" .. def.title .. "|r")
+				for i, row in ipairs(def.rows) do
+					local ry = y - L.row - 0.003 - (i - 1) * L.row
+					b.labels[i] = text("RestoriaStatPanelLabel" .. index .. "_" .. i, x, ry, L.width, true)
+					b.values[i] = text("RestoriaStatPanelValue" .. index .. "_" .. i, x, ry, L.width, false)
+					BlzFrameSetText(b.labels[i], "|cffbbbbbb" .. row.label .. "|r")
+					BlzFrameSetText(b.values[i], R.DASH)
+				end
+				n = math.max(n, #def.rows)
+				blocks[index] = b
+			end
+			y = y - L.row - 0.003 - n * L.row - 0.006
+		end
+		local height = L.y - y - 0.002
+		place(root, L.x, L.y, width, height)
+		plate = BlzCreateFrameByType("SIMPLESTATUSBAR", "RestoriaStatPanelPlate", BlzGetFrameByName("ConsoleUI", 0), "", 0)
+		BlzFrameSetTexture(plate, PLATE, 0, false)
+		BlzFrameSetVertexColor(plate, BlzConvertColor(255, 0, 0, 0))
+		place(plate, L.x, L.y, width, height)
+		BlzFrameSetMinMaxValue(plate, 0, 100)
+		BlzFrameSetValue(plate, 100)
+		BlzFrameSetAlpha(plate, 210)
+		for index, b in ipairs(blocks) do
+			b.line = bar("RestoriaStatPanelLine" .. index, plate, FILL, BlzConvertColor(255, 150, 120, 40), b.x, b.y - L.row - 0.0005, L.width, 0.0012)
+		end
+		close = iconButton("RestoriaStatPanelClose", root, "ReplaceableTextures\\CommandButtons\\BTNCancel.blp", L.x + width - 0.017, L.y - 0.004, 0.013, function(p)
+			handlers.close(p)
+		end)
+		local B = L.button
+		button = iconButton("RestoriaStatPanelButton", ui, "ReplaceableTextures\\CommandButtons\\BTNStatUp.blp", B.x, B.y, B.size, function(p)
+			handlers.toggle(p)
+		end)
+		BlzFrameSetVisible(root, false)
+		BlzFrameSetVisible(plate, false)
+	end
+
+	local function ready()
+		if root == nil then
+			create()
+		end
+		return root ~= nil
+	end
+
+	function StatPanelPanel.render(p, model)
+		if not ready() or GetLocalPlayer() ~= p then
+			return
+		end
+		for index, b in ipairs(blocks) do
+			local rows = model.blocks[index].rows
+			for i = 1, #rows do
+				BlzFrameSetText(b.values[i], R.colored(rows[i]))
+			end
+		end
+		BlzFrameSetVisible(plate, true)
+		BlzFrameSetVisible(root, true)
+	end
+
+	function StatPanelPanel.hide(p)
+		if root ~= nil and GetLocalPlayer() == p then
+			BlzFrameSetVisible(root, false)
+			BlzFrameSetVisible(plate, false)
+		end
+	end
+
+	function StatPanelPanel.isShown()
+		return root ~= nil and BlzFrameIsVisible(root) and BlzFrameIsVisible(plate)
+	end
+
+	function StatPanelPanel.text(key)
+		for index, b in ipairs(blocks) do
+			local rows = R.BLOCKS[index].rows
+			for i = 1, #rows do
+				if rows[i].key == key then
+					return BlzFrameGetText(b.values[i])
+				end
+			end
+		end
+		return nil
+	end
+
+	function StatPanelPanel.frames()
+		return root, plate, close, button
+	end
+
+	function StatPanelPanel.init(toggle, closeHandler)
+		handlers.toggle, handlers.close = toggle, closeHandler
+		local timer = CreateTimer()
+		TimerStart(timer, 0.00, false, function()
+			DestroyTimer(timer)
+			ready()
+		end)
+	end
+end
+StatPanel = {
+	TICK = 1.00,
+	-- Item abilities by base, kept equal to war3map.w3a by tests/stat_panel_abilities_test.py.
+	LIFE_REGEN = {"Arel", "A02L", "A05L", "A05Q", "A065", "A06P", "A581", "A593", "A5I8", "A5IJ"},
+	MANA_REGEN = {"AIrm", "A05N", "A069", "A077", "A5IM"},
+	ATTACK_SPEED = {
+		"AIsx", "A01U", "A03I", "A03U", "A060", "A061", "A06B", "A06E", "A06G", "A06U", "A597", "A5IB", "A5IC", "A5ID",
+		"A5IP",
+	},
+}
+
+do
+	local R = StatPanelRules
+	local open = {}
+	local refreshes = {}
+	local models = {}
+	local pending = {}
+	local owns = {}
+	local kinds = nil
+
+	local function kindOf(id)
+		if kinds == nil then
+			kinds = {}
+			for kind, list in pairs({life = StatPanel.LIFE_REGEN, mana = StatPanel.MANA_REGEN, speed = StatPanel.ATTACK_SPEED}) do
+				for i = 1, #list do
+					kinds[FourCC(list[i])] = kind
+				end
+			end
+		end
+		return kinds[id]
+	end
+
+	-- Every copy counts: an ability two items give is listed twice.
+	function StatPanel.itemBonuses(unit)
+		local life, mana, speed = 0, 0, 0
+		local i = 0
+		while true do
+			local ability = BlzGetUnitAbilityByIndex(unit, i)
+			if ability == nil then
+				break
+			end
+			local id = BlzGetAbilityId(ability)
+			local kind = kindOf(id)
+			local level = kind ~= nil and GetUnitAbilityLevel(unit, id) or 0
+			if level > 0 then
+				if kind == "life" then
+					life = life + BlzGetAbilityIntegerLevelField(ability, ABILITY_ILF_HIT_POINTS_REGENERATED_PER_SECOND, level - 1)
+				elseif kind == "mana" then
+					mana = mana + BlzGetAbilityRealLevelField(ability, ABILITY_RLF_MANA_REGENERATION_BONUS_AS_FRACTION_OF_NORMAL, level - 1)
+				else
+					speed = speed + BlzGetAbilityRealLevelField(ability, ABILITY_RLF_ATTACK_SPEED_INCREASE_ISX1, level - 1)
+				end
+			end
+			i = i + 1
+		end
+		return life, mana, speed
+	end
+
+	function StatPanel.blockChance(hero)
+		local chance = HeroPassives.blockChance(hero)
+		if SoulWarden.mode(hero) == "bear" then
+			chance = math.max(chance, SoulWarden.blockChance(hero))
+		end
+		return chance / 100
+	end
+
+	local function alive(unit)
+		return unit ~= nil and GetUnitTypeId(unit) ~= 0
+	end
+
+	function StatPanel.input(hero)
+		if not alive(hero) then
+			return nil
+		end
+		local lifeFlat, manaPercent, speed = StatPanel.itemBonuses(hero)
+		local stats = {}
+		for i = 1, #R.STATS do
+			stats[R.STATS[i]] = Stats.get(hero, R.STATS[i])
+		end
+		return {
+			str = GetHeroStr(hero, true),
+			agi = GetHeroAgi(hero, true),
+			int = GetHeroInt(hero, true),
+			strBase = GetHeroStr(hero, false),
+			agiBase = GetHeroAgi(hero, false),
+			intBase = GetHeroInt(hero, false),
+			primary = BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE),
+			life = BlzGetUnitMaxHP(hero),
+			mana = BlzGetUnitMaxMana(hero),
+			lifeRegenRate = BlzGetUnitRealField(hero, UNIT_RF_HIT_POINTS_REGENERATION_RATE),
+			manaRegenRate = BlzGetUnitRealField(hero, UNIT_RF_MANA_REGENERATION),
+			lifeRegenFlat = lifeFlat,
+			manaRegenPercent = manaPercent,
+			damageBase = BlzGetUnitBaseDamage(hero, 0),
+			damageDelta = UnitDeltas.total(hero, "baseDamage"),
+			dice = BlzGetUnitDiceNumber(hero, 0),
+			sides = BlzGetUnitDiceSides(hero, 0),
+			attackBonus = Stats.attackBonus(hero),
+			cooldown = BlzGetUnitAttackCooldown(hero, 0),
+			baseCooldown = UnitDeltas.base(hero, "attackCooldown"),
+			attackSpeed = speed,
+			armor = BlzGetUnitArmor(hero),
+			moveSpeed = GetUnitMoveSpeed(hero),
+			defaultMoveSpeed = GetUnitDefaultMoveSpeed(hero),
+			block = StatPanel.blockChance(hero),
+			stats = stats,
+			own = owns[hero],
+		}
+	end
+
+	function StatPanel.own(hero)
+		return owns[hero]
+	end
+
+	local function heroOf(p)
+		return udg_HeroPlayer[GetPlayerId(p) + 1]
+	end
+
+	function StatPanel.refresh(p)
+		local id = GetPlayerId(p)
+		if not open[id] then
+			return
+		end
+		local hero = heroOf(p)
+		local model = R.model(StatPanel.input(hero))
+		models[id] = model
+		refreshes[id] = (refreshes[id] or 0) + 1
+		StatPanelPanel.render(p, model)
+	end
+
+	-- Natives still count an item inside its own drop event, so changes are read a moment later.
+	local function later(p)
+		local id = GetPlayerId(p)
+		if not open[id] or pending[id] then
+			return
+		end
+		pending[id] = true
+		local t = CreateTimer()
+		TimerStart(t, 0.00, false, function()
+			DestroyTimer(t)
+			pending[id] = nil
+			StatPanel.refresh(p)
+		end)
+	end
+
+	local function changed(unit)
+		local p = GetOwningPlayer(unit)
+		if heroOf(p) == unit then
+			later(p)
+		end
+	end
+
+	function StatPanel.show(p)
+		open[GetPlayerId(p)] = true
+		StatPanel.refresh(p)
+	end
+
+	function StatPanel.hide(p)
+		open[GetPlayerId(p)] = false
+		StatPanelPanel.hide(p)
+	end
+
+	function StatPanel.toggle(p)
+		if open[GetPlayerId(p)] then
+			StatPanel.hide(p)
+		else
+			StatPanel.show(p)
+		end
+	end
+
+	function StatPanel.isOpen(p)
+		return open[GetPlayerId(p)] == true
+	end
+
+	function StatPanel.refreshes(p)
+		return refreshes[GetPlayerId(p)] or 0
+	end
+
+	function StatPanel.model(p)
+		return models[GetPlayerId(p)]
+	end
+
+	local function tick()
+		for id = 0, bj_MAX_PLAYERS - 1 do
+			if open[id] then
+				StatPanel.refresh(Player(id))
+			end
+		end
+	end
+
+	local function indexed()
+		local u = GetIndexedUnit()
+		if IsUnitType(u, UNIT_TYPE_HERO) and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_USER then
+			owns[u] = R.own({
+				life = BlzGetUnitMaxHP(u),
+				mana = BlzGetUnitMaxMana(u),
+				armor = BlzGetUnitArmor(u),
+				str = GetHeroStr(u, true),
+				int = GetHeroInt(u, true),
+			})
+			later(GetOwningPlayer(u))
+		end
+	end
+
+	function StatPanel.init()
+		OnUnitIndex(indexed)
+		OnUnitDeindex(function()
+			owns[GetIndexedUnit()] = nil
+		end)
+		Items.onChanged(changed)
+		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, changed)
+		Events.onPlayerChat("-stats", true, StatPanel.toggle)
+		StatPanelPanel.init(StatPanel.toggle, StatPanel.hide)
+		TimerStart(CreateTimer(), StatPanel.TICK, true, tick)
+	end
+end
 function InitCustomTriggers()
 	InitTrig_RainInForest()
 	InitTrig_PustoshWater()
@@ -31807,6 +32198,7 @@ function InitCustomTriggers()
 	SafeCall(Grif.init)
 	SafeCall(BossMeter.init)
 	SafeCall(BuffBar.init)
+	SafeCall(StatPanel.init)
 	InitTrig_EnterOvo()
 	InitTrig_ovo7run1()
 	InitTrig_ovo7run2()
