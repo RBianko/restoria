@@ -69,7 +69,9 @@ closed window. New QuestKit field: `acceptAbove = true` on chain rows. The legac
 ## 3. Repeatable and one-shot mob quests
 
 Offered with no pass and no trophy: the hero must be inside the window and the quest's zone must be open (section 5)
-**[default]**. Repeat rule for all (as today): after the reward the row returns to idle with 0 kills and is offered again on
+**[default]**. Exception (owner, 2026-12-07): in the Bandit Camps a giver's repeatables wait until that giver's one-time
+quests are completed in this game (`pass = {quest = {...}}`, no trophy): Road Bounty after Hired Blades and Wanted Road
+Bandits, Burgal Bounty and Powder Run after Recovered Goods. Repeat rule for all (as today): after the reward the row returns to idle with 0 kills and is offered again on
 the next approach; no cooldown (creep respawn, 25 s + 0.1 s per level and only unseen, is the limiter); count `+ N` =
 playing users at accept time.
 

@@ -131,7 +131,14 @@ do
 				assert(PASS_KEYS[key], name .. ": unknown pass field " .. tostring(key))
 			end
 			assert((def.pass.quest ~= nil) ~= (def.pass.legacy ~= nil), name .. ": pass needs exactly one of quest, legacy")
-			assert(def.pass.quest == nil or type(def.pass.quest) == "string", name .. ": pass quest must be a quest id")
+			if def.pass.quest ~= nil then
+				local list = type(def.pass.quest) == "string" and {def.pass.quest} or def.pass.quest
+				assert(type(list) == "table" and #list > 0, name .. ": pass quest must be a quest id or a list of quest ids")
+				for i = 1, #list do
+					assert(type(list[i]) == "string", name .. ": pass quest must be a quest id or a list of quest ids")
+				end
+				def.passQuests = list
+			end
 			assert(def.pass.legacy == nil or math.type(def.pass.legacy) == "integer", name .. ": pass legacy must be a quest number")
 			assert(def.pass.trophy == nil or isCode(def.pass.trophy), name .. ": pass trophy " .. tostring(def.pass.trophy) .. " is not an item rawcode")
 			def.trophyId = def.pass.trophy and FourCC(def.pass.trophy)
@@ -332,8 +339,13 @@ do
 		if p.legacy ~= nil then
 			return Chain.legacyDone(p.legacy)
 		end
-		local before = questById[p.quest]
-		return before ~= nil and before.state == QuestKit.COMPLETED
+		for i = 1, #q.passQuests do
+			local before = questById[q.passQuests[i]]
+			if before == nil or before.state ~= QuestKit.COMPLETED then
+				return false
+			end
+		end
+		return true
 	end
 
 	local function zoneOpen(q)
@@ -374,6 +386,39 @@ do
 		return base + (q.perPlayer and udg_PlayersCount or 0)
 	end
 
+	function QuestKit.progressText(q, n)
+		if q.visit ~= nil then
+			return q.objective
+		end
+		return q.objective .. " " .. n .. "/" .. q.total
+	end
+
+	function QuestKit.collectLine(q, n)
+		return q.creep .. " " .. n .. "/" .. q.total
+	end
+
+	local function heldBy(hero, typeId)
+		local _, held = QuestKit.takePlan(slotsOf(hero), typeId, math.huge)
+		return held
+	end
+
+	-- The quest log is shared, so a collect quest shows the most that one hero could hand in.
+	local function mostHeld(typeId)
+		local most = 0
+		for i = 1, 7 do
+			local h = udg_HeroPlayer[i]
+			if h ~= nil and GetPlayerSlotState(Player(i - 1)) == PLAYER_SLOT_STATE_PLAYING then
+				most = math.max(most, heldBy(h, typeId))
+			end
+		end
+		return most
+	end
+
+	local function showProgress(q, n)
+		q.logText = QuestKit.progressText(q, n)
+		QuestItemSetDescription(q.item, q.logText)
+	end
+
 	local function start(q, hero)
 		if q.trophyId ~= nil and not passedBefore(q) then
 			QuestKit.takeOne(hero, q.trophyId)
@@ -391,7 +436,7 @@ do
 		QuestSetRequired(q.handle, false)
 		QuestSetDiscovered(q.handle, true)
 		q.item = QuestCreateItem(q.handle)
-		QuestItemSetDescription(q.item, q.objective)
+		showProgress(q, q.collectRow and mostHeld(q.collectRow.typeId) or 0)
 		FlashQuestDialogButton()
 		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, q.startText)
 		QuestMessageAllies(GetOwningPlayer(hero), bj_QUESTMESSAGE_DISCOVERED, NEW_QUEST .. ": " .. title(q))
@@ -544,6 +589,7 @@ do
 			end
 			if q.state == QuestKit.ACTIVE and q.killIds[typeId] and q.kills < q.total then
 				q.kills = q.kills + 1
+				showProgress(q, q.kills)
 				local owner = killer and GetOwningPlayer(killer)
 				if owner then
 					DisplayTextToAllies(owner, "|cffffcc00You killed|r " .. q.kills .. "/" .. q.total .. " " .. q.creep)
@@ -560,6 +606,44 @@ do
 				end
 			end
 		end
+	end
+
+	local function collecting(typeId)
+		for i = 1, #quests do
+			local q = quests[i]
+			if q.state == QuestKit.ACTIVE and q.collectRow and q.collectRow.typeId == typeId then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- Called a frame after a pickup or drop: stacks are merged and a dropped item has left the slot by then.
+	function QuestKit.itemsChanged(owner, typeId, picked)
+		for i = 1, #quests do
+			local q = quests[i]
+			if q.state == QuestKit.ACTIVE and q.collectRow and q.collectRow.typeId == typeId then
+				local hero = udg_HeroPlayer[GetConvertedPlayerId(owner)]
+				if picked and hero ~= nil then
+					DisplayTextToAllies(owner, QuestKit.collectLine(q, heldBy(hero, typeId)))
+				end
+				showProgress(q, mostHeld(typeId))
+			end
+		end
+	end
+
+	local function onItem(unit, picked)
+		local typeId = GetItemTypeId(GetManipulatedItem())
+		if not collecting(typeId) then
+			return
+		end
+		local owner = GetOwningPlayer(unit)
+		local shown = picked and not Items.switchingBags(unit)
+		local t = CreateTimer()
+		TimerStart(t, 0.00, false, function()
+			DestroyTimer(t)
+			QuestKit.itemsChanged(owner, typeId, shown)
+		end)
 	end
 
 	function QuestKit.get(id)
@@ -580,13 +664,18 @@ do
 		end
 	end
 
-	-- Every quest a pass names must exist; returns the unknown ones.
+	-- Every quest a pass names must exist and be one-shot: a repeatable is never completed, so it would lock the row forever.
 	function QuestKit.unknownPasses()
 		local unknown = {}
 		for i = 1, #quests do
-			local p = quests[i].pass
-			if p ~= nil and p.quest ~= nil and questById[p.quest] == nil then
-				unknown[#unknown + 1] = quests[i].id .. " -> " .. p.quest
+			local list = quests[i].passQuests or {}
+			for j = 1, #list do
+				local before = questById[list[j]]
+				if before == nil then
+					unknown[#unknown + 1] = quests[i].id .. " -> " .. list[j]
+				elseif before.repeatable then
+					unknown[#unknown + 1] = quests[i].id .. " -> " .. list[j] .. " (repeatable)"
+				end
 			end
 		end
 		return unknown
@@ -667,7 +756,7 @@ do
 		end)
 		assert(#unknown == 0, "QuestKit: unknown item types " .. table.concat(unknown, ", "))
 		local passes = QuestKit.unknownPasses()
-		assert(#passes == 0, "QuestKit: passes name unknown quests " .. table.concat(passes, ", "))
+		assert(#passes == 0, "QuestKit: passes name unknown or repeatable quests " .. table.concat(passes, ", "))
 		local missing = {}
 		for i = 1, #givers do
 			local giver = givers[i]
@@ -698,6 +787,12 @@ do
 		end
 		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(dying)
 			QuestKit.onDeath(dying, GetKillingUnit())
+		end)
+		Events.onUnit(EVENT_PLAYER_UNIT_PICKUP_ITEM, function(unit)
+			onItem(unit, true)
+		end)
+		Events.onUnit(EVENT_PLAYER_UNIT_DROP_ITEM, function(unit)
+			onItem(unit, false)
 		end)
 		if #missing > 0 then
 			error("QuestKit: givers not found, their quests are off: " .. table.concat(missing, ", "))

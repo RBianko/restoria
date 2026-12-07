@@ -8,6 +8,8 @@ bj_QUESTMESSAGE_UPDATED = 1
 bj_QUESTMESSAGE_DISCOVERED = 2
 UNIT_TYPE_HERO = 1
 EVENT_PLAYER_UNIT_DEATH = "death"
+EVENT_PLAYER_UNIT_PICKUP_ITEM = "pickup"
+EVENT_PLAYER_UNIT_DROP_ITEM = "drop"
 bj_mapInitialPlayableArea = "map"
 udg_PlayersCount = 1
 udg_HeroPlayer = {}
@@ -81,7 +83,14 @@ function CreateTrigger() local t = {}; triggers[#triggers + 1] = t; return t end
 function TriggerRegisterUnitInRange(t, u) t.unit = u end
 function TriggerAddAction(t, fn) t.action = fn end
 local deathHandler
-Events = {onUnit = function(event, fn) assert(event == "death") deathHandler = fn end}
+local itemEvents = {}
+Events = {onUnit = function(event, fn)
+	if event == "death" then
+		deathHandler = fn
+	else
+		itemEvents[#itemEvents + 1] = event
+	end
+end}
 
 dofile(root .. "/src/quests/quest_kit.lua")
 
@@ -107,6 +116,7 @@ assert(QuestKit.giverUnit("warden") == units[3], "a giver without coordinates is
 assert(QuestKit.giverUnit("sister") == nil, "missing giver has no unit")
 assert(#triggers == 2 and triggers[1].unit == units[1] and triggers[2].unit == units[3], "one approach trigger per found giver")
 assert(deathHandler ~= nil, "kill tracking registered despite the missing giver")
+assert(#itemEvents == 2 and itemEvents[1] == "pickup" and itemEvents[2] == "drop", "collect progress follows pickups and drops")
 assert(toSister.blocked and not toWarden.blocked, "a visit to a missing giver is blocked")
 
 local hero = {code = "H001", level = 50, owner = player}

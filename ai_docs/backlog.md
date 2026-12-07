@@ -320,6 +320,14 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     adds counts only for units the fight tracks (`fight:spawn/track`); a kill nobody damaged shows nothing; the panel
     also pops during other autotests that kill bosses.
 
+- Bandit quest counts and order (2026-12-07, branch `fix/bandit-quests`, `systems/quests_and_world.md` "QuestKit" Progress):
+  Bandit Camps quest item chances halved (Sealed Orders 12.5 %, Stolen Goods 17.5 %, Black Powder 37.5 %); every
+  `QuestKit` kill and collect quest shows `n/m` in its F9 line, a collect pickup prints `<item> n/m`. Open:
+  - Noah's and Erida's repeatables open only after their one-time quests are completed (`pass` with a quest list).
+  - Not yet run in game: `bc_quest_collect_progress`, `bc_quest_repeatables_after_one_shots`, `bc_quest_powder_run`.
+  - Needs eyes on screen: the F9 line follows the count (an unverified engine fact in `systems/libs.md`).
+  - The F9 log is shared, so a collect quest shows the most one hero carries; each player's chat line shows his own.
+
 ## Decisions for the owner
 - Elixirs (2026-12-02): ~~tier 1 `I017` heals 125 when the hero drinks it (stock `AIh1` modified to 125) but 150 when the pet uses it (`PET_POTIONS` in `heroes/pet.lua`), and its tooltip says 150~~ (2026-12-03, owner: 125 for hero, pet and tooltip; `tests/item_rules_test.py` checks all tiers). Tier amounts and prices (300 / 600 / 1000 HP, 120 / 240 / 400 MP; 45-270 gold) are a designer pick, not balanced against hero HP.
 - A01K Deception of Death: ~~the tooltip says cooldown 18 s, the object data has 12 s~~ (tooltip fixed to 12 s via `objedit`). A01K's scripted half of the damage and A016's heal amount ignore spell power, matching their tooltips' plain numbers (A016's heal still gets heal power through `Heal.apply`).

@@ -316,10 +316,10 @@ local BANDITS = {
 	{id = "fv_road", giver = "king_alred", from = 33, to = 45, chain = true},
 	{id = "bc_draenei", giver = "prince_noah", from = 25, to = 35, zone = "bandit_camps"},
 	{id = "bc_wanted", giver = "prince_noah", from = 25, to = 35, zone = "bandit_camps"},
-	{id = "bc_road", giver = "prince_noah", from = 25, to = 35, zone = "bandit_camps", repeatable = true},
+	{id = "bc_road", giver = "prince_noah", from = 25, to = 35, zone = "bandit_camps", repeatable = true, after = "bc_draenei,bc_wanted"},
 	{id = "bc_goods", giver = "erida", from = 25, to = 35, zone = "bandit_camps"},
-	{id = "bc_burgal", giver = "erida", from = 27, to = 35, zone = "bandit_camps", repeatable = true},
-	{id = "bc_powder", giver = "erida", from = 25, to = 35, zone = "bandit_camps", repeatable = true},
+	{id = "bc_burgal", giver = "erida", from = 27, to = 35, zone = "bandit_camps", repeatable = true, after = "bc_goods"},
+	{id = "bc_powder", giver = "erida", from = 25, to = 35, zone = "bandit_camps", repeatable = true, after = "bc_goods"},
 }
 for _, spec in ipairs(BANDITS) do
 	local q = rowOf(spec.id)
@@ -327,7 +327,11 @@ for _, spec in ipairs(BANDITS) do
 	check(q.giverDef.id == spec.giver, spec.id .. ": given by " .. spec.giver)
 	check(q.zone == spec.zone, spec.id .. ": zone")
 	check((q.repeatable == true) == (spec.repeatable == true), spec.id .. ": repeatable")
-	check((q.acceptAbove == true) == (spec.chain == true) and (q.pass ~= nil) == (spec.chain == true), spec.id .. ": only chain rows have a pass and accept above the window")
+	check((q.acceptAbove == true) == (spec.chain == true), spec.id .. ": only chain rows accept above the window")
+	check((q.pass ~= nil) == (spec.chain == true or spec.after ~= nil), spec.id .. ": pass")
+	if spec.after then
+		check(table.concat(q.passQuests, ",") == spec.after and q.pass.trophy == nil, spec.id .. ": offered after " .. spec.after)
+	end
 	plainLines(q)
 end
 check(rowOf("bc_orders").pass.legacy == 9 and rowOf("bc_orders").pass.trophy == "I580", "Sealed Orders opens after Battle Plans or with the Noaru trophy")
@@ -345,7 +349,8 @@ check(rolled("bc_draenei", 15) == "I58B" and rolled("bc_wanted", 15) == "I58C" a
 	"Vestments, Gloves and Hauberk at 15 %")
 check(rowOf("bc_orders").rewardItems == nil and rowOf("bc_road").rewardItems == nil and rowOf("bc_powder").rewardItems == nil, "the other bandit rows roll nothing")
 local powder = rowOf("bc_powder").collectRow
-check(powder.code == "I587" and powder.count == 15 and powder.chance == 75 and powder.from[FourCC("n00J")] and powder.from[FourCC("n00K")], "Powder Run: 15 Black Powder from Bandits and Burgals at 75 %")
+check(powder.code == "I587" and powder.count == 15 and powder.chance == 37.5 and powder.from[FourCC("n00J")] and powder.from[FourCC("n00K")], "Powder Run: 15 Black Powder from Bandits and Burgals at 37.5 %")
+check(rowOf("bc_orders").collectRow.chance == 12.5 and rowOf("bc_goods").collectRow.chance == 17.5, "Sealed Orders drop at 12.5 %, Stolen Goods at 17.5 %")
 check(not rowOf("bc_powder").perPlayer and rowOf("bc_powder").gold == 600 and rowOf("bc_powder").exp == 1800, "Powder Run reward")
 
 local opens = {}
@@ -463,6 +468,22 @@ check(energy.state == QuestKit.ACTIVE and energy.total == 6, "Mysterious Energy 
 QuestKit.approach("garr", hunter)
 check(rowOf("owl_rage").state == QuestKit.ACTIVE and rowOf("owl_rage").total == 9, "Mysterious Rage taken at 15")
 
+Chain.open("bandit_camps")
+hunter.level = 25
+local road, blades, wanted = rowOf("bc_road"), rowOf("bc_draenei"), rowOf("bc_wanted")
+blades.state, wanted.state = QuestKit.COMPLETED, QuestKit.ACTIVE
+QuestKit.approach("prince_noah", hunter)
+check(road.state == QuestKit.IDLE and QuestKit.giverMark("prince_noah") == "war3mapImported\\QuestYellow1_Portrait.mdx", "Road Bounty waits for Wanted Road Bandits")
+wanted.state = QuestKit.COMPLETED
+QuestKit.refreshAll()
+check(QuestKit.giverMark("prince_noah") == "war3mapImported\\QuestYellow0.mdx", "Noah shows Road Bounty once both one-shots are completed")
+QuestKit.approach("prince_noah", hunter)
+check(road.state == QuestKit.ACTIVE, "Road Bounty offered after Hired Blades and Wanted Road Bandits")
+QuestKit.approach("erida", hunter)
+check(rowOf("bc_goods").state == QuestKit.ACTIVE, "Recovered Goods offered first")
+QuestKit.approach("erida", hunter)
+check(rowOf("bc_burgal").state == QuestKit.IDLE and rowOf("bc_powder").state == QuestKit.IDLE, "Erida's repeatables wait for Recovered Goods")
+
 local created = {}
 function CreateItem(typeId, x, y) local it = {typeId = typeId, x = x, y = y}; created[#created + 1] = it; return it end
 function IsUnitHidden(u) return u.hidden == true end
@@ -472,13 +493,13 @@ rowOf("bc_goods").state, rowOf("bc_burgal").state = QuestKit.COMPLETED, QuestKit
 hunter.level = 25
 QuestKit.approach("erida", hunter)
 check(run.state == QuestKit.ACTIVE and run.total == 15, "Powder Run taken at 25, 15 pouches whatever the player count")
-QuestKit.random = function() return 75 end
+QuestKit.random = function() return 37.5 end
 QuestKit.onDeath({code = "n00J", x = 5, y = 6}, hunter)
-QuestKit.random = function() return 76 end
+QuestKit.random = function() return 37.51 end
 QuestKit.onDeath({code = "n00K"}, hunter)
 QuestKit.random = function() return 0 end
 QuestKit.onDeath({code = "n00D"}, hunter)
-check(#created == 1 and created[1].typeId == FourCC("I587") and created[1].x == 5, "Black Powder drops from a Bandit at a roll of 75, not 76, never from other creeps")
+check(#created == 1 and created[1].typeId == FourCC("I587") and created[1].x == 5, "Black Powder drops from a Bandit at a roll of 37.5, not 37.51, never from other creeps")
 hunter.slots = {[0] = {code = "I587", charges = 14}}
 QuestKit.random = function() return 101 end
 QuestKit.approach("erida", hunter)
