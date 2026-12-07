@@ -44,7 +44,7 @@ Pickup, in order (a rejected item stops the chain: nothing later runs for it, an
 | Step | What | Applies to |
 |---|---|---|
 | 1 bound | `Items.ownerOf(item)` is another player → dropped, floating text `This item *bound* to: <name>` | any unit |
-| 2 level | required hero level = item life (HP); level `< life` → dropped, floating text `Required Level: N`. The level is the unit's own, except a pet `U002` uses its owner's `udg_HeroPlayer` level (the pet is hero level + 5) | any unit (non-heroes have level 0) |
+| 2 level | required hero level = item life (HP); level `< life` → dropped, floating text `Required Level: N`. The level is the unit's own, a pet `U002` included (hero level + 5, so a level-1 hero's pet carries up to level 6; owner, 2026-12-07); the hero still cannot take or use an item above its own level | any unit (non-heroes have level 0) |
 | 3 slots | `EQUIPMENT_SLOTS` / `EQUIPMENT_RULES` tables (see Equipment) → dropped, `TRIGSTR_2758..2774` to the owner | only `udg_HeroPlayer[pid]` |
 | 4 hero class | `HERO_ONLY_ITEMS` (`I013` → `H00G` Druid) → dropped, `This item can only be equipped by Druid` to the owner | all but pets `U002` |
 | 4b unique | `UNIQUE_ITEMS` (I03W, I03X, I03Y): another one already in the hero's slots → dropped, `You can equip only one Unique item.` | only `udg_HeroPlayer[pid]` |
@@ -267,7 +267,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 | charged 3 | two-hand | 2 two-hand; a one-hand; a shield | 2768, 2767, 2766 |
 | power-up 0 / 1 / 2 / 3 | gloves / ring / amulet / belt | 2 gloves / 3 rings / 2 amulets / 2 belts | 2762 / 2761 / 2760 / 2759 |
 
-  Pets and other units carry anything that passes the bound and level checks (a pet with its hero's level).
+  Pets and other units carry anything that passes the bound and level checks (a pet with its own level).
 - **Hero-only items**: `HERO_ONLY_ITEMS`, one entry: `I013` Amulet of Noaru for `H00G` Druid.
 - **Unique items** (validator 5, `UNIQUE_ITEMS`: I03W, I03X, I03Y, I520, I521, I522): the player's hero holds at most one of them in its slots
   (a second copy of the same one included); the pet carries any. Effects live in `systems/unique_items.lua` (`UniqueItems`):

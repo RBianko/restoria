@@ -98,17 +98,6 @@ do
 		show()
 	end
 
-	-- A pet is held to its hero's level, or it would carry items up to its own higher level.
-	local function levelFor(unit)
-		if GetUnitTypeId(unit) == PET then
-			local hero = udg_HeroPlayer[GetConvertedPlayerId(GetOwningPlayer(unit))]
-			if hero ~= nil then
-				return GetHeroLevel(hero)
-			end
-		end
-		return GetHeroLevel(unit)
-	end
-
 	local function requiredLevel(item)
 		return R2I(GetWidgetLife(item))
 	end
@@ -138,7 +127,7 @@ do
 	end
 
 	local function checkLevel(unit, item)
-		if levelFor(unit) >= requiredLevel(item) then
+		if GetHeroLevel(unit) >= requiredLevel(item) then
 			return true
 		end
 		reject(unit, item, function()
@@ -266,7 +255,7 @@ do
 			boundText(unit, item)
 			return false
 		end
-		if levelFor(unit) < requiredLevel(item) then
+		if GetHeroLevel(unit) < requiredLevel(item) then
 			showRequiredLevel(unit, item)
 			return false
 		end
