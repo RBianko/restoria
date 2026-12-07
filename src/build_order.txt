@@ -150,6 +150,7 @@ systems/boss_meter_panel.lua
 systems/buff_bar_rules.lua
 systems/buff_bar_panel.lua
 systems/buff_bar.lua
+systems/stat_panel_rules.lua
 
 main/trigger_init.lua
 main/players.lua
