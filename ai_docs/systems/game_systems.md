@@ -47,7 +47,7 @@ Pickup, in order (a rejected item stops the chain: nothing later runs for it, an
 | 2 level | required hero level = item life (HP); level `< life` → dropped, floating text `Required Level: N`. The level is the unit's own, a pet `U002` included (hero level + 5, so a level-1 hero's pet carries up to level 6; owner, 2026-12-07); the hero still cannot take or use an item above its own level | any unit (non-heroes have level 0) |
 | 3 slots | `EQUIPMENT_SLOTS` / `EQUIPMENT_RULES` tables (see Equipment) → dropped, `TRIGSTR_2758..2774` to the owner | only `udg_HeroPlayer[pid]` |
 | 4 hero class | `HERO_ONLY_ITEMS` (`I013` → `H00G` Druid) → dropped, `This item can only be equipped by Druid` to the owner | all but pets `U002` |
-| 4b unique | `UNIQUE_ITEMS` (I03W, I03X, I03Y): another one already in the hero's slots → dropped, `You can equip only one Unique item.` | only `udg_HeroPlayer[pid]` |
+| 4b unique | `UNIQUE_ITEMS` (I03W, I03X, I03Y, I520, I521, I522, I597): another one already in the hero's slots → dropped, `You can equip only one Unique item.` | only `udg_HeroPlayer[pid]` |
 | 5 craft | `Craft.run(unit)` (see Craft): the hero and the pet craft together into the hero | any unit |
 | 6 gold coin | `GoldCoin_OnPickup`: `I029` gives rand(10..15) + 2 × unit level gold | any unit |
 | 7 notify | `Stats.refresh(unit)`, `ItemSets.refresh(unit)`, then `Items.onChanged` handlers | any unit (stats and sets count only for the hero) |
@@ -202,7 +202,7 @@ never scale. Chain trophies (`Chain.STEPS`) go into a `trophies` always group th
 | `taro` | 12 | I029 x3, I01I (+ trophies I019) | I02C 25, I01P 25, I01O 20, I000 15, I02G 15 | I01N 50, I01M 30, I025 20 | I00U, I00V, I003, I00Z 25 each | materials 60: I01J x2, I020 x2, I01K |
 | `amatista` | 20 | I029 x3, I020 x4 | I02P 15, I02I 25, I01E, I024, I026, I02N 15 each | I025, I02Q, I022, I02R 25 each | I02Y 40, I035 60 | materials 80: I01J x3, I01I x2, I01K x2 |
 | `noaru` | 27 | I029 x3, I020 x3 | I007, I013, I027, I028, I02M, I02O 12 each, I02Z 14, I030 14 | I02S, I02X, I02W, I02T, I01T 20 each | I02Y 20, I035 40, I037 40 | materials 75: I023 x3, I01K x3, I01V x3 |
-| `cospar` | 35 | I029 x4, I596 | I588, I589, I58A, I58B, I58C, I58D 1 each | I593, I594, I595 1 each | I035 20, I037 40, I038 40 | materials 60: I01K x4, I01I x3, I01J x4 |
+| `cospar` | 35 | I029 x4, I596 | I588, I589, I58A, I58B, I58C, I58D 1 each | I593, I594, I595 1 each | I035 20, I037 40, I038 40 | materials 60: I01K x4, I01I x3, I01J x4; unique 12: I597 |
 | `askara` | 37 | I029 x4, I03J, I03I x3 | I03Q 30, I03R 20, I03S 20, I03B 15, I03C 15 | I561 40, I03Z 30, I044 30 | I037 50, I038 50 | materials 60: I01Y x2, I01W x2, I01X x2; unique 12: I03W |
 | `cronk` | 41 | I029 x4, I03K x2, I03I x4 | I03T 30, I03U 20, I03V 20, I03D 15, I03A 15 | I562 40, I040 30, I045 30 | I037 25, I038 75 | materials 60: I01X 2 x2, I01W x2, I01Y x2; unique 12: I03X |
 | `balar` | 45 | I029 x5, I03L, I03I x5 | I03P 30, I03N 20, I03O 20, I03E 15, I039 15 | I560 40, I041 30, I03M 30 | I038 40, I2B1 60 | materials 60: I01Y 2 x3, I01W x2, I01X x2; unique 10: I03Y |
@@ -291,7 +291,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 - `codec.lua` (`SaveCodec.encode(values, owner)` / `SaveCodec.decode(code, owner)`): pure Lua. A list of non-negative integers becomes a code over a 56-char alphabet without look-alikes (`l I O 0 1`). Each number is variable length: lower-half digits end a number, upper-half digits continue it. Six check digits hold a 32-bit FNV-1a checksum of the payload seeded with the player name (all arithmetic masked to 32 bits), then every digit is shifted by an LCG keystream seeded from the name. Codes are grouped by 4 with `-`; spaces and `-` are ignored on input. Decoding never loops unbounded and rejects foreign characters, codes over 400 chars, wrong checksums and dangling continuation digits.
 - `save_load.lua` (`InitSaveLoad`, called from `main/trigger_init.lua`): `-save` / `-load <code>` for players 1–7.
 - Format version 2 (block 9), in order: `2`, hero number, hero level, hero total XP, gold, skill count `n`, `n` skill levels, then 6 hero slots and 3 pet bags × 7 slots; each slot is `0` (empty) or `item number, charges`. Hero and item numbers are positions in `HERO_TYPES` / `ITEM_TYPES`: append new entries at the end, never reorder. Bump `FORMAT_VERSION` when the layout changes.
-- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned: a tier-2 skill before its Tier-2 Book I, a base skill not bought). A tier-2 hero type must be appended to `HERO_TYPES` before its row goes live. Tier-2 heroes appended 2026-11-30 (numbers 16-19, permanent): `H00N` Rider, `H00U` Sorcerer, `H00V` Prophet, `H00M` Defender; tier-2 books `I2B1` / `I2B2` (numbers 134-135) are followed by The Deadly Way items I500-I552 (numbers 136-165, 2026-11-30, in creation order; `SaveLoad.ITEM_TYPES` is exposed for the data test), then `I2B3`, `I2B4` and the Ultimate Tome `I2U1` (166-168). The non-set recipes `I044`..`I048` are 169-176 and the shop Elixir of Health `I017` 177 (2026-12-02: it was missing, so saved elixirs vanished on load). The Bandit Camps quest rewards `I588` `I589` `I58A` `I58B` `I58C` `I58D` are 190-195 (2026-12-03), the crafted Bandit set pieces `I590` `I591` `I592`, their recipes `I593` `I594` `I595` and Cospar's Seal `I596` 196-202 (2026-12-03). `tests/save_items_test.py` fails when a shop, drop or recipe item is missing from `ITEM_TYPES` (quest items such as `I019` stay out). A tier-2 ultimate is saved as the last skill level (0 = locked; `systems/heroes.md` "Tier-2 ultimates"), so the Defender saves 5 levels; his older 4-level codes load with the ult locked and their second level (old Shield Wall) on Shield Slam.
+- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned: a tier-2 skill before its Tier-2 Book I, a base skill not bought). A tier-2 hero type must be appended to `HERO_TYPES` before its row goes live. Tier-2 heroes appended 2026-11-30 (numbers 16-19, permanent): `H00N` Rider, `H00U` Sorcerer, `H00V` Prophet, `H00M` Defender; tier-2 books `I2B1` / `I2B2` (numbers 134-135) are followed by The Deadly Way items I500-I552 (numbers 136-165, 2026-11-30, in creation order; `SaveLoad.ITEM_TYPES` is exposed for the data test), then `I2B3`, `I2B4` and the Ultimate Tome `I2U1` (166-168). The non-set recipes `I044`..`I048` are 169-176 and the shop Elixir of Health `I017` 177 (2026-12-02: it was missing, so saved elixirs vanished on load). The Bandit Camps quest rewards `I588` `I589` `I58A` `I58B` `I58C` `I58D` are 190-195 (2026-12-03), the crafted Bandit set pieces `I590` `I591` `I592`, their recipes `I593` `I594` `I595` and Cospar's Seal `I596` 196-202 (2026-12-03), Cospar's Gilded Sabre `I597` 203 (2026-12-07). `tests/save_items_test.py` fails when a shop, drop or recipe item is missing from `ITEM_TYPES` (quest items such as `I019` stay out). A tier-2 ultimate is saved as the last skill level (0 = locked; `systems/heroes.md` "Tier-2 ultimates"), so the Defender saves 5 levels; his older 4-level codes load with the ult locked and their second level (old Shield Wall) on Shield Slam.
 - Save binds every saved item to the saving player (`Items.bind`, see Equipment) and writes the code to `RestoriaORPG\<name>  <hero> (<level>).txt` for that player only.
 - Load validates (`SaveLoad.parse(values, maxLevelOf)`, before anything is removed): level 1–125, gold ≤ 1,000,000, charges ≤ 1000, known hero/item numbers, exact length; `n` at most the hero's list (a shorter list, from before skills were appended, leaves the rest at defaults); every level at most the ability's level count; a base skill at level `k` needs hero level `1 + 2 (k - 1)` (gameplay constant level skip, no base skill overrides it) and the base levels together at most the hero level (one skill point per level). Failures print `Load failed: invalid code` / `invalid skill levels` / `code from another map version`. Level counts come from `ABILITY_IF_LEVELS`, measured once in `InitSaveLoad` on a dummy `h01T` (unlearned skills are on no unit).
 - Then it removes the player's units and every item bound to the player wherever it is (unlinked from a bag mirror first), creates the hero at `LoadingAreaRed*` and levels it one level at a time (so level-up triggers fire) before restoring XP, restores skills (`Professions.grantSkills` for the granted ones at 1, then `Professions.applyLevels`: each saved level above 0 is added if missing and set, a 0 stays unlearned; `SelectHeroSkill` repeated for base skills, so unspent skill points stay right), creates the pet `U002` at hero level + 5 with 2 bags and orders it to follow, sets gold, drops the saved items, bound to the player, at the hero and pet spots with exactly the saved charges (also 0: a charged item kept at 0 charges no longer comes back with its object-data default), and calls `Items.refresh(hero)`.
@@ -334,13 +334,17 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 
   Pets and other units carry anything that passes the bound and level checks (a pet with its own level).
 - **Hero-only items**: `HERO_ONLY_ITEMS`, one entry: `I013` Amulet of Noaru for `H00G` Druid.
-- **Unique items** (validator 5, `UNIQUE_ITEMS`: I03W, I03X, I03Y, I520, I521, I522): the player's hero holds at most one of them in its slots
+- **Unique items** (validator 5, `UNIQUE_ITEMS`: I03W, I03X, I03Y, I520, I521, I522, I597): the player's hero holds at most one of them in its slots
   (a second copy of the same one included); the pet carries any. Effects live in `systems/unique_items.lua` (`UniqueItems`):
   Seal of the Demoness "Hush" (`Damage.onAfter`: non-attack damage above 0 by the hero holding I03W on a living enemy rolls
   `UniqueItems.random() <= 10`, silences the target for 2 s with a dummy `ANsi` like Askara, then 8 s cooldown per hero; pure
   `UniqueItems.hushRoll/hushReady`); Collar of the Hound "Call of the Pack" (item ability A06J, Feral Spirit: 2 `nwwg` for 30 s,
   90 s cooldown; `EVENT_PLAYER_UNIT_SUMMON` sets them to 1000 HP and 45 average damage when the summoner holds I03X);
   Frostrage "Frostbite" (stock `AIob` Orb of Frost on the item; `Items.onChanged` sets its bonus damage `Idam` to 0).
+  Cospar's Gilded Sabre I597 (level 35, one-hand weapon like Frostrage, 4000 gold, Cospar's 12 % `unique` group; 2026-12-07,
+  ops `tools/objops/feat-cospar-sabre_{w3a,w3t}.json`): +30 Damage `A05V`, +12 Strength `A05W`, +3 % Attack Speed `A060`
+  (bonus abilities shared with I03A / I03G / I042) and "Parry" `A59L`, a copy of the stock item Evasion `AIev` with
+  `Eev1` 0.10; no Lua. Evasion sources are assumed not to add up (unverified in game, backlog).
   Grif's uniques (The Deadly Way, 2026-11-30, numbers in `UniqueItems.SAP/BARKSKIN/SPLINTER`): Heartwood of Grif I520
   "Living Sap" (`Heal.onApplied`: a scripted heal whose source is the hero holding I520 also heals 25 % of the healed amount
   in 5 ticks over 5 s; the ticks heal with no source, so heal power does not apply twice and they never start another Living
@@ -350,7 +354,8 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
   deals 60 + 1.0 x STR physical (`Damage.deal`) to every enemy within 250 of the target, target included, and roots the non-boss
   ones for 1 s with prop window 0, counted per unit, restored to `GetUnitDefaultPropWindow`; pure `UniqueItems.splinterStep`,
   `splinterDamage`, `UniqueItems.rooted(unit)` for tests).
-  Tests: `tests/unique_items_test.lua`, `tests/items_test.lua`, `autotest/tests/fv_items.lua`, `autotest/tests/deadly_way_items.lua`.
+  Tests: `tests/unique_items_test.lua`, `tests/items_test.lua`, `tests/cospar_sabre_test.py`, `autotest/tests/fv_items.lua`,
+  `autotest/tests/deadly_way_items.lua`, `autotest/tests/bandit_sets.lua` (`bs_cospar_sabre_*`).
 - A new rule is a table row; a new validation is a function in `VALIDATORS` (order = list order).
 - Validators run only for units of user-controlled players: a respawned boss (Neutral Hostile, level 0) must keep the items `Boss` gives it (Noaru's `I013`/`I007`); the pickup still runs craft, gold and the change notifications.
 
@@ -719,7 +724,7 @@ bonus = 50 % of one item's VP). Armor is expensive: **15 VP per armor point**, a
 **item level / 5 + 2** armor (level 35: 9, level 40: 10). New items follow the rule; the level 15-25 items were brought to it
 in the items block C (2026-11-30, `frozen_valley.md`). Two-handed weapons (Charged level 3) get 1.8 x the budget (a one-hand
 weapon plus a shield's worth, minus the shield's defensive share): I042 level 25 198 VP, I043 level 35 275 VP. Boss uniques sit
-at the budget of their level + 5 (Grif's level 55 uniques: 250, two-hand 450). `tests/deadly_way_items_test.py` recomputes the VP
+at the budget of their level + 5 (Grif's level 55 uniques: 250, two-hand 450; Cospar's Gilded Sabre, level 35: 168 of 170). `tests/deadly_way_items_test.py` recomputes the VP
 of every Deadly Way item from its abilities in `war3map.w3a` and its `item_stats.lua` row and checks the ± 10 % window, the armor
 cap and that the tooltip shows every number.
 
@@ -743,7 +748,7 @@ equipment (tooltip has a `[Stats]` or `Unique` line, Magia test items excluded).
 
 | Quality | Color | Rule | Items |
 |---|---|---|---|
-| legendary | `ff8000` orange | tooltip has `Unique` (boss uniques) | 6 |
+| legendary | `ff8000` orange | tooltip has `Unique` (boss uniques) | 7 |
 | rare | `0070dd` blue | piece of an `ItemSets` set | 39 |
 | common | no color (white) | sold by any shop (`usei` of a custom unit), or dropped by creeps at level 5 or less | 29 |
 | uncommon | `00f000` green | everything else: creep drops above level 5, crafted non-set items, boss drops, quest rewards | 28 |

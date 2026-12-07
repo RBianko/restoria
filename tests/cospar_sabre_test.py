@@ -98,6 +98,13 @@ class Sabre(unittest.TestCase):
         saved = re.findall(r'"(\w{4})"', text[text.index("local ITEM_TYPES = {"):text.index("SaveLoad.ITEM_TYPES")])
         self.assertEqual(saved.index(SABRE) + 1, 203)
 
+    def test_cospar_unique_group(self):
+        _, bosses = item_style.drop_tables((ROOT / "src/systems/drops.lua").read_text(encoding="utf-8"))
+        groups = {name: rest for name, *rest in bosses["cospar"]}
+        self.assertEqual(groups["unique"], ["chance", 12.0, False, [(SABRE, 1.0, 1)]])
+        dropped_by = [boss for boss, row in bosses.items() for *_, items in row for code, _, _ in items if code == SABRE]
+        self.assertEqual(dropped_by, ["cospar"])
+
     def test_ops_files_create_only_the_sabre_objects(self):
         created = {ext: [op["obj"] for op in json.loads((OPS / f"feat-cospar-sabre_{ext}.json").read_text(encoding="utf-8"))
                          if op["op"] == "new"] for ext in ("w3a", "w3t")}

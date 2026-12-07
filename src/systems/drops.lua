@@ -153,6 +153,7 @@ do
 			{name = "recipes", slot = true, items = {"I593", "I594", "I595"}},
 			{name = "books", slot = true, items = {{"I035", 20}, {"I037", 40}, {"I038", 40}}},
 			{name = "materials", chance = 60, scaled = true, items = {{"I01K", 1, count = 4}, {"I01I", 1, count = 3}, {"I01J", 1, count = 4}}},
+			{name = "unique", chance = 12, items = {"I597"}},
 		}},
 		{boss = "askara", groups = {
 			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}}},

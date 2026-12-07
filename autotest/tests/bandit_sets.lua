@@ -245,6 +245,9 @@ do
 				for i, code in ipairs({"I593", "I594", "I595"}) do
 					AT_Check(recipes.entries[i].code == code and recipes.entries[i].weight == 1, "recipe slot entry " .. i .. " is " .. code)
 				end
+				local unique = groups.unique
+				AT_Check(unique and unique.kind == "chance" and unique.chance == 12 and not unique.scaled and #unique.entries == 1
+					and unique.entries[1].code == "I597", "Cospar's Gilded Sabre is an unscaled 12 % unique group")
 				local trophies = groups.trophies
 				AT_Check(trophies and trophies.kind == "always" and not trophies.scaled and trophies.entries[#trophies.entries].code == "I581",
 					"the chain trophy sits in the unscaled trophies group")
@@ -381,6 +384,22 @@ do
 			AT_Check(AT_MessagesSince(since, "only one") ~= nil, "no unique message for Frostrage")
 			RemoveItem(axe)
 			RemoveItem(sabre)
+		end)
+	end)
+
+	AT_Test("bs_cospar_sabre_drop", function()
+		local id = "cospar"
+		if Boss.get(id).state == Boss.DEAD then
+			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned")
+			AT_Wait(0.5)
+		end
+		BT_WithLoot(3, 0, function()
+			BT_Leave()
+			local loot, handles = BT_KillForLoot(id)
+			AT_Log("INFO " .. id .. " drops at random 0, 3 participants: [" .. loot .. "]")
+			AT_Equal(handles[SABRE], 1, SABRE .. " drops once when the unique group hits")
+			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned after the kill")
+			AT_Wait(0.5)
 		end)
 	end)
 
