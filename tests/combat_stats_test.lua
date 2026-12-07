@@ -51,7 +51,7 @@ function UnitDamageTarget(source, target, amount, attack)
 end
 
 local tags = {}
-function CreateTextTagUnitBJ(text, u, z, size, r, g, b) tags[#tags + 1] = {text = text, size = size, yellow = r == 100 and g == 85 and b == 0}; return tags[#tags] end
+function CreateTextTagUnitBJ(text, u, z, size, r, g, b) tags[#tags + 1] = {text = text, size = size, yellow = r == 100 and g == 75 and b == 0}; return tags[#tags] end
 function SetTextTagPos() end
 function SetTextTagVelocityBJ() end
 function SetTextTagPermanent() end
