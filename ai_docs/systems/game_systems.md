@@ -244,7 +244,7 @@ The three Bandit Camps sets (level 30, 2026-12-03, ops `tools/objops/feat-bandit
 A59C-A59K (3 per set, `like` A5IU), spellbooks `like` A5IR, buffs `like` B5I0. Two pieces of each set are Cospar quest
 rewards (`quests_and_world.md`), the third is crafted from a Cospar recipe and Cospar's Seal (Craft). `A598` is an `AIms`
 copy with `Imvb` 8, not 3: item move speed bonuses are assumed not to add up (the highest counts), so it adds 3 over
-the Softsteps' own +5 (`A078`); unverified until `bs_set_highwayman` runs (backlog).
+the Softsteps' own +5 (`A078`); confirmed in game 2026-12-03 (`bs_set_highwayman`).
 
 - **Pieces** = distinct item types of a set in the hero's 6 slots (`udg_HeroPlayer[pid]` only; duplicates, pets and other
   units do not count; the item being dropped is skipped). `ItemSets.pieces(unit, leaving)` returns `{[setName] = pieces}`.
@@ -437,7 +437,7 @@ The compiled list is `Craft.recipes`.
 | 26-30 | non-set upgrades: I03B Glacial Spire, I03D Hoarfrost Treads (L35), I501 Ossuary Greataxe, I504 Rotwood Staff, I506 Shroudstep Boots (L45) | recipe I044 / I045 / I553 / I554 / I555 + shop item (I031 Starweave Scepter / I034 Windstrider Boots / I043 Glacierbreaker Maul / I031 / I034) + Frost Shard 8 / 8 or Grave Dust 14 / 12 / 12 + Improved Wood 2 / Quality Leather 2 / Hardened Steel 4 / Improved Wood 3 / Quality Leather 3 + I020 1. Zone creeps drop the scroll instead of the finished item; L35 scrolls sold by Piligrim Dray `n016`, L45 by the Gravewatch Quartermaster `n5Q0` |
 | 31-33 | refined resources I01Y Hardened Steel, I01X Quality Leather, I01W Improved Wood | recipe I046 / I047 / I048 (150 gold, Smith Tormir `n00Q` / Leatherman Corlian `n00S` / Lumberjack Vissarion `n00U`) + 3 Steel / 3 Leather / 3 Treated Wood + Sharpening Stone 1 / Thread 2 / Sharpening Stone 1. Every L35+ recipe takes one of them |
 | 34-39 | creep set pieces: I03N Frostbound Aegis, I03R Askara's Hushwand, I03U Packleader's Arrows (L40), I510 Bulwark Tower Shield, I513 Mourning Cowl, I516 Ghoulhide Jerkin (L50) | recipe I560-I565 (creep drop only, 1800 / 2200 gold) + Frost Shard 10 or Grave Dust 14 / 12 / 12 + refined resources (Hardened Steel 3 + Improved Wood 1 / Improved Wood 2 + Cloth 3 / Improved Wood 2 + Quality Leather 2 / Hardened Steel 4 + Improved Wood 1 / Cloth 4 + Improved Wood 2 / Ghoul Claw 2 + Quality Leather 4) + I020 1 |
-| 40-42 | Bandit set pieces: I590 Roadwarden Helm, I591 Exile's Prayer Beads, I592 Highwayman's Softsteps (L30) | recipe I593 / I594 / I595 (1300 gold, Cospar drop 15 % each) + Cospar's Seal I596 1 (Cospar 50 %) + Steel 4 / Cloth 3 / Leather 4. No refined resource and no Black Powder (a quest item that is not saved) |
+| 40-42 | Bandit set pieces: I590 Roadwarden Helm, I591 Exile's Prayer Beads, I592 Highwayman's Softsteps (L30) | recipe I593 / I594 / I595 (1300 gold, one per Cospar kill from his recipe slot) + Cospar's Seal I596 1 (every Cospar kill) + Steel 4 / Cloth 3 / Leather 4. No refined resource and no Black Powder (a quest item that is not saved) |
 
 ## Teleport (`teleport.lua`)
 

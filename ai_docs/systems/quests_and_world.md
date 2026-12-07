@@ -229,13 +229,13 @@ Item rolls on turn-in (`items`, one roll, bound to the turning-in player): `bc_c
 
 Reward items (2026-12-03, ops `tools/objops/feat-quest-leftovers_{w3a,w3t}.json`): level 30, 130 VP each (Item Value Points), unbound until the roll binds them, saved as 190-195. Since the Bandit sets (2026-12-03, `systems/game_systems.md` "Item sets") they are rare pieces of the Roadwarden (`I588`, `I58D`), Exile's (`I58A`, `I58B`) and Highwayman's (`I589`, `I58C`) sets, with a `Set: <name>` tooltip line; stats, level, rawcodes, save numbers and rolls unchanged. The third piece of each set is crafted from a Cospar recipe and Cospar's Seal:
 
-| Item | Slot | Stats | VP | Recipe (Cospar 15 %) |
+| Item | Slot | Stats | VP | Recipe (Cospar recipe slot, one of three) |
 |---|---|---|---|---|
 | `I590` Roadwarden Helm | Head | +10 Strength, +150 Health, +3 Armor | 130 | `I593` + Cospar's Seal `I596` + Steel 4 |
 | `I591` Exile's Prayer Beads | Neck | +5% Spell Power, +10 Intelligence, +100 Mana | 130 | `I594` + `I596` + Cloth 3 |
 | `I592` Highwayman's Softsteps | Shoes | +5 Movement Speed, +10 Agility, +150 Health | 135 | `I595` + `I596` + Leather 4 |
 
-Cospar's Seal `I596` (Cospar 50 %, stacks by the default limit, saved). The draft vendor Outfitter Bram and the drafts' Black Powder ingredient are not built (owner ruling). Saved as 196-202. Autotests `bs_*` (`autotest/tests/bandit_sets.lua`).
+Cospar's Seal `I596` (every Cospar kill, in his `always` group, count scaled by the kill's participants; stacks by the default limit, saved). The draft vendor Outfitter Bram and the drafts' Black Powder ingredient are not built (owner ruling). Saved as 196-202. Autotests `bs_*` (`autotest/tests/bandit_sets.lua`).
 
 Reward item stats:
 
