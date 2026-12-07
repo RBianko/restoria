@@ -429,15 +429,20 @@ Titles: `ZoneTitles.init()` (from `trigger_init.lua`) polls `udg_HeroPlayer[1..7
   (credits). Also `SetTimeOfDay(12)` and writes `udg_VKSetup[1] = 3`, `udg_VKSetup[4] = 1`.
 
 ### Player board (`multiboard_rules.lua`, `multiboard.lua`, 2026-12-07)
-The top-right multiboard: player name, hero class, level, gear score (GS).
+The top-right multiboard: player name, hero (icon + class), level, gear score (GS).
 - Rows (`PlayerBoard`, pure, `tests/player_board_test.lua`): built at 1 s (`PlayerBoardView.build`), one fixed row per user slot 1..7
   that is PLAYING or LEFT at that moment (`PlayerBoard.slots`), in slot order; rows never move. `PlayerBoard.build(slots)` turns a
   snapshot per slot (`{id, name, color, left, hero = nil | {name, typeId, icon, level, lives}}`) into `{title, rows, widths}`.
   - Name: `GetPlayerName` cut at `#` (battle tag), in `udg_PlayerColor[id]`; grey (`|cff999999`) once the player left.
-  - Hero: class name (`GetUnitName` of `udg_HeroPlayer[id]` without colour codes: Man, Orc, Elf, Elfie, then the
-    profession, e.g. Knight, Defender). Level: "Lvl N". GS: "GS N". Icons off; widths 9 % / 7 % for the first two columns.
-  - No hero yet (nil, or a removed unit: type id 0): "-" in the three hero cells. A player who left: "left" in the hero
-    cell, level and GS empty.
+  - Hero: icon + class name (`GetUnitName` of `udg_HeroPlayer[id]` without colour codes: Man, Orc, Elf, Elfie, then the
+    profession, e.g. Knight, Defender). Level: `BTNStatUp` + "Lvl N". GS: `BTNHumanArmorUpTwo` + "GS N".
+  - No hero yet (nil, or a removed unit: type id 0): "-" in the three hero cells, no icons. A player who left: "left" in the hero
+    cell, level and GS empty, no icons.
+  - Hero icon: `BlzGetAbilityIcon(typeId)` when it returns a path that is not `BTNTemp`, else `PlayerBoard.HERO_ICONS` (the
+    `uico` of every base and profession hero, pinned to `war3map.w3u` by `tests/player_board_icons_test.py`), else `BTNSelectHeroOn`.
+  - Widths (`PlayerBoard.widths`, screen fractions): per column `chars x 0.0062 + 0.006`, plus 0.012 for an icon column; chars is the
+    longest visible text in the column (colour codes stripped, UTF-8 counted by characters), at least 15 / 11 / 7 / 7 (a 15-character
+    name, "Enchantress" / "Soul Warden", "Lvl 125", "GS 9999"). Set on every row of all four columns.
   - Title "Restoria ORPG" (Restoria in green).
 - GS = the sum of `R2I(item life)` over the six hero slots, as before (`udg_HeroItemLevel[id]` keeps it, 0 without a hero). The
   item life is the item level (required hero level, `systems/game_systems.md` "Equipment"), so GS counts every item in a slot,
@@ -446,15 +451,15 @@ The top-right multiboard: player name, hero class, level, gear score (GS).
 - Painter (`PlayerBoardView`): repaints every 1 s and, through a 0 s timer, after a hero level-up (`Events.onUnit`), any item change
   (`Items.onChanged`: pickup, drop, a move to the pet, `Items.refresh` after a profession swap or a load) and a player leaving. The pick,
   a profession swap and a load replace `udg_HeroPlayer[id]` (no event), so the poll or the item refresh picks them up. The board's
-  `multiboarditem` handles are fetched once per row count and kept, so the text diff creates no handles and may differ
+  `multiboarditem` handles are fetched once per row count and kept, so the text / icon / width diff creates no handles and may differ
   between clients (a stock unit name is localized). `PlayerBoardView.paint(model)`, `hold(on)`, `painted()`, `board()`, `slots()`
   serve the tests. `udg_MultiboardPlayers` is the board; `udg_MultiboardIndex` is no longer used.
 - Display: `MultiboardDisplay` at build; Party (`player_events.lua`) still re-shows it every 3 s, unchanged. Only one multiboard
   shows at a time, so the vote kick board (`vote_kick.lua`) is probably hidden again within 3 s of its creation, as before (not
   checked in game, `backlog.md`).
-- Autotests (`autotest/tests/player_board.lua`): `board_data` (board, title, rows), `board_after_pick`,
-  `board_no_hero_and_removed_hero`, `board_follows_level_up`, `board_follows_items` (pickup, drop, move to the pet),
-  `board_follows_tier2_swap` (Knight to Defender).
+- Autotests (`autotest/tests/player_board.lua`): `board_data` (board, title, rows, widths, logs `FACT board_unit_icon_native`),
+  `board_after_pick`, `board_no_hero_and_removed_hero`, `board_follows_level_up`, `board_follows_items` (pickup, drop, move to the
+  pet), `board_follows_tier2_swap` (Knight to Defender), `board_screenshot` (capture `board`: seven fake rows, the board expanded).
 
 ### Difficulty (`core/difficulty.lua`, owner decision 2026-11-29)
 - `Difficulty` module, one table keyed by n = playing user slots (`Difficulty.players()`: user-controlled slots in state PLAYING, clamped to 1..7). `Difficulty.init()` (from `trigger_init.lua`) counts at once, again 1 s after any player leaves and every 60 s (`Difficulty.update`); `udg_PlayersCount` follows n (quest kill totals and the multiboard read it; `Introduction Info` calls `Difficulty.update` instead of its own count, which also counted computer slots).

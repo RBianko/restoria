@@ -25,6 +25,8 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     with more than 12 entries in a row the oldest are not shown. Side guesses (`python3 tools/gen_buffs.py report`) were reviewed once; wrong ones go in `HARMFUL_OVERRIDES`.
   - Cost: 224 buff checks per hero every 0.25 s (about 6300 `GetUnitAbilityLevel` calls per second with 7 heroes).
 - Player board (2026-12-07, branch `feat/board`, `systems/quests_and_world.md` "Player board"): not run in game yet. Open:
+  - Needs eyes on the `board` capture: icons drawn in the hero / level / GS columns, nothing cut at a 15-character name or
+    "Enchantress" (widths are estimates, `PlayerBoard.WIDTH`), the board not overlapping the buff bar or the boss meter.
   - GS counts every item in the six slots by its life: elixirs, trophies, keys, recipes and resources +1, skill books +15..60,
     the stock-life artifacts (`I005`, `I00E`, Magia, shards: life 75) +75. Owner to decide whether GS should count equipment only.
     Item data seen on the way: Rookie Gloves (5th level) `I00F` has life 1, Amulet of Noaru (20th level) `I013` life 15;

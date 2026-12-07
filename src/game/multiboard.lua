@@ -8,6 +8,7 @@ do
 	local slotIds = {}
 	local items = {}
 	local shown = {}
+	local shownWidths = {}
 	local shownTitle = nil
 	local painted = nil
 	local held = false
@@ -40,6 +41,7 @@ do
 		return {
 			name = GetUnitName(hero),
 			typeId = typeId,
+			icon = BlzGetAbilityIcon(typeId),
 			level = GetHeroLevel(hero),
 			lives = lives,
 		}
@@ -84,6 +86,7 @@ do
 			end
 		end
 		shown = {}
+		shownWidths = {}
 	end
 
 	-- Multiboard items are fetched once per row count, so the text diff below never creates handles and may differ per client.
@@ -102,16 +105,24 @@ do
 				local it = items[r][c]
 				local want = model.rows[r].cells[c]
 				local was = shown[r][c]
-				if was == nil then
-					MultiboardSetItemStyle(it, true, false)
-					if c <= 2 then
-						MultiboardSetItemWidth(it, c == 1 and 0.09 or 0.07)
-					end
-				end
 				if was == nil or was.text ~= want.text then
 					MultiboardSetItemValue(it, want.text)
 				end
-				shown[r][c] = {text = want.text}
+				if was == nil or was.icon ~= want.icon then
+					MultiboardSetItemStyle(it, true, want.icon ~= nil)
+					if want.icon ~= nil then
+						MultiboardSetItemIcon(it, want.icon)
+					end
+				end
+				shown[r][c] = {text = want.text, icon = want.icon}
+			end
+		end
+		for c = 1, PlayerBoard.COLUMNS do
+			if shownWidths[c] ~= model.widths[c] then
+				for r = 1, #items do
+					MultiboardSetItemWidth(items[r][c], model.widths[c])
+				end
+				shownWidths[c] = model.widths[c]
 			end
 		end
 		painted = model

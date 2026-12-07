@@ -265,6 +265,20 @@ Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_cro
 - Confirmed: at 0.54 s of its `Stand` the model has shrunk to a speck, so destroying it at 0.55 s cuts nothing visible.
 - Not shown: the empty model path for other players (single player only); multiplayer check by the owner.
 
+### Player board (2026-12-07, NOT run in game yet)
+`game/multiboard*.lua` (`quests_and_world.md` "Player board"). Assumed, each checked by an autotest once the game lane runs it:
+- `BlzGetAbilityIcon(unitTypeId)` returns the unit type's `uico` (`board_data` logs `FACT board_unit_icon_native` for H001 and
+  H00P; `board_after_pick` compares). If it returns nothing or `BTNTemp`, the board uses `PlayerBoard.HERO_ICONS`.
+- `GetUnitName(hero)` is the unit type name ("Man", "Knight"), not the proper name (the proper names are "Beginner" or the
+  profession in gold); a stock name (`H00P` Paladin has none of its own) comes in the client's language.
+- `MultiboardSetItemIcon` + `MultiboardSetItemStyle(item, true, true)` draw a command-button icon left of the text; an item
+  with the icon off shows no empty square.
+- `MultiboardSetItemWidth` takes a fraction of the screen width (as `MultiboardSetItemWidthBJ` divides by 100); the per-character
+  width 0.0062 is an estimate. A cut name or class on the `board` capture means `PlayerBoard.WIDTH.CHAR` is too small.
+- `MultiboardSetRowCount` on a shown board keeps the existing items valid; the painter refetches every item after a change anyway.
+- Stock icon paths: `ReplaceableTextures\CommandButtons\BTN*.blp` resolve to the `.dds` in the CASC (`war3.w3mod:`), checked in
+  the installed game's storage for `BTNStatUp`, `BTNHumanArmorUpTwo`, `BTNSelectHeroOn` and every hero icon of the table.
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 

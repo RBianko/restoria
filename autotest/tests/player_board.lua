@@ -20,6 +20,10 @@ do
 		return ok, found
 	end
 
+	local function sameIcon(a, b)
+		return a ~= nil and b ~= nil and a:lower():gsub("%.blp$", "") == b:lower():gsub("%.blp$", "")
+	end
+
 	local function levelText(level)
 		return "Lvl " .. B.GOLD .. level .. "|r"
 	end
@@ -70,6 +74,12 @@ do
 		AT_Equal(V.slots()[1], 1, "slot of player 1")
 		AT_Equal(MultiboardGetRowCount(board), #V.slots(), "rows")
 		AT_Equal(#model.rows, #V.slots(), "painted rows")
+		AT_Equal(#model.widths, 4, "widths")
+		for c = 1, 4 do
+			AT_Check(model.widths[c] > 0.03, "column " .. c .. " width " .. tostring(model.widths[c]))
+		end
+		AT_Log("FACT board_unit_icon_native H001 = " .. tostring(BlzGetAbilityIcon(FourCC("H001"))))
+		AT_Log("FACT board_unit_icon_native H00P = " .. tostring(BlzGetAbilityIcon(FourCC("H00P"))))
 	end)
 
 	AT_Test("board_after_pick", function()
@@ -79,6 +89,7 @@ do
 		AT_Log("FACT board_unit_name " .. GetUnitName(hero) .. ", proper " .. GetHeroProperName(hero))
 		AT_Equal(r.cells[1].text, udg_PlayerColor[1] .. B.playerName(GetPlayerName(P)) .. "|r", "name cell")
 		AT_Equal(r.cells[2].text, B.plain(GetUnitName(hero)), "hero cell")
+		AT_Check(sameIcon(r.cells[2].icon, B.heroIcon(GetUnitTypeId(hero), nil)), "hero icon " .. tostring(r.cells[2].icon))
 		AT_Equal(r.cells[3].text, levelText(GetHeroLevel(hero)), "level cell")
 		local gs = 0
 		for slot = 0, 5 do
@@ -102,6 +113,7 @@ do
 			local r = row()
 			for c = 2, 4 do
 				AT_Equal(r.cells[c].text, B.NO_HERO, "no hero, cell " .. c)
+				AT_Equal(r.cells[c].icon, nil, "no hero, icon " .. c)
 			end
 			AT_Equal(udg_HeroItemLevel[1], 0, "udg_HeroItemLevel without a hero")
 			local gone = CreateUnit(P, FourCC("H001"), GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098), 0)
@@ -179,9 +191,53 @@ do
 			local ok, r = waitRow(function(found) return found.cells[2].text == B.plain(GetUnitName(hero)) end)
 			AT_Check(ok, "class after the swap: " .. tostring(r and r.cells[2].text))
 			AT_Equal(r.cells[2].text, "Defender", "tier-2 class name")
+			AT_Check(sameIcon(r.cells[2].icon, B.ICON_DIR .. "BTNTheCaptain"), "tier-2 icon " .. tostring(r.cells[2].icon))
 			AT_Equal(r.cells[3].text, levelText(defender.minLevel), "level kept")
 			AT_Equal(r.gs, before.gs, "gear score kept")
 		end)
 	end)
 
+	local function fake()
+		local function hero(code, name, level, lives)
+			local id = FourCC(code)
+			return {name = name, typeId = id, icon = BlzGetAbilityIcon(id), level = level, lives = lives}
+		end
+		local slots = {
+			{id = 1, name = "Thrallsbane#2187", hero = hero("H00E", "Enchantress", 125, {60, 60, 55, 55, 50, 45})},
+			{id = 2, name = "Averyverylongna", hero = hero("H00D", "Soul Warden", 47, {45, 45, 40, 40, 35, nil})},
+			{id = 3, name = "Kor'gath", hero = hero("H2W0", "Warcrafter", 60, {55, 50, 50, 45, 1, 1})},
+			{id = 4, name = "Lightwell", left = true},
+			{id = 5, name = "Dusk"},
+			{id = 6, name = "Ворон", hero = hero("H00P", GetObjectName(FourCC("H00P")), 41, {40, 40, nil, nil, nil, nil})},
+			{id = 7, name = "Pip", hero = hero("H001", "Man", 3, {5, nil, nil, nil, nil, nil})},
+		}
+		for _, s in ipairs(slots) do
+			s.color = udg_PlayerColor[s.id]
+		end
+		return B.build(slots)
+	end
+
+	AT_Test("board_screenshot", function()
+		local board = V.board()
+		local ok, err = pcall(function()
+			V.hold(true)
+			local model = fake()
+			V.paint(model)
+			AT_Equal(MultiboardGetRowCount(board), 7, "fake rows")
+			AT_Equal(V.painted(), model, "fake model painted")
+			MultiboardDisplay(board, true)
+			MultiboardMinimize(board, false)
+			local h = udg_HeroPlayer[1]
+			if h ~= nil then
+				SetCameraPosition(GetUnitX(h), GetUnitY(h))
+			end
+			ClearTextMessages()
+			AT_Log("INFO board widths " .. table.concat(model.widths, " "))
+			AT_Log("INFO SCREENSHOT board")
+			AT_Wait(0.60)
+		end)
+		V.hold(false)
+		AT_Check(ok, err)
+		AT_Equal(MultiboardGetRowCount(board), #V.slots(), "rows back to the real slots")
+	end)
 end

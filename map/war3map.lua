@@ -13621,11 +13621,38 @@ PlayerBoard = {
 	LEFT = "left",
 	GREY = "|cff999999",
 	GOLD = "|cffffcc00",
+	ICON_DIR = "ReplaceableTextures\\CommandButtons\\",
+	LEVEL_ICON = "ReplaceableTextures\\CommandButtons\\BTNStatUp.blp",
+	GS_ICON = "ReplaceableTextures\\CommandButtons\\BTNHumanArmorUpTwo.blp",
+	UNKNOWN_HERO_ICON = "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn.blp",
+	HERO_ICONS = {
+		H001 = "BTNPeasant", H004 = "BTNPeon", H00K = "BTNFemaleElfVillager", H002 = "BTNBloodElfPeasant",
+		H00B = "BTNGrunt", H00F = "BTNShaman", H00J = "BTNAcolyte", H00E = "BTNSorceress", H00A = "BTNMilitia",
+		H00D = "BTNDruidOfTheTalon", H00G = "BTNDruidOfTheTalon", H00H = "BTNPriest", H00I = "BTNHighElvenArcher",
+		H00L = "BTNDemoness", H00C = "BTNNightElfRunner",
+		H00N = "BTNRaider", H00U = "BTNMedivh", H00V = "BTNJaina", H00M = "BTNTheCaptain", H000 = "BTNGhoul",
+		H00P = "BTNArthas", H003 = "BTNNecromancer", H2W0 = "BTNChaosWarlock", H00S = "BTNHeroFarseer",
+		H00X = "BTNDruidOfTheClaw", H00T = "BTNFurion", H00Q = "BTNAssassin", H00W = "BTNArcher", H02L = "BTNBlueDemoness",
+	},
+	WIDTH = {
+		CHAR = 0.0062,
+		ICON = 0.012,
+		PAD = 0.006,
+		MIN_CHARS = {15, 11, 7, 7},
+		ICONS = {false, true, true, true},
+	},
 }
 
 do
+	local byId = nil
+
 	function PlayerBoard.plain(text)
 		return (tostring(text or ""):gsub("|[cC]%x%x%x%x%x%x%x%x", ""):gsub("|[rR]", ""))
+	end
+
+	function PlayerBoard.length(text)
+		local _, n = PlayerBoard.plain(text):gsub("[^\128-\191]", "")
+		return n
 	end
 
 	function PlayerBoard.playerName(raw)
@@ -13649,6 +13676,23 @@ do
 		return math.tointeger(sum) or sum
 	end
 
+	local function usable(icon)
+		return type(icon) == "string" and icon ~= "" and not icon:lower():find("btntemp", 1, true)
+	end
+
+	function PlayerBoard.heroIcon(typeId, nativeIcon)
+		if usable(nativeIcon) then
+			return nativeIcon
+		end
+		if byId == nil then
+			byId = {}
+			for code, name in pairs(PlayerBoard.HERO_ICONS) do
+				byId[FourCC(code)] = PlayerBoard.ICON_DIR .. name .. ".blp"
+			end
+		end
+		return byId[typeId] or PlayerBoard.UNKNOWN_HERO_ICON
+	end
+
 	function PlayerBoard.isSlot(player)
 		return player.user and (player.state == "playing" or player.state == "left")
 	end
@@ -13663,8 +13707,8 @@ do
 		return out
 	end
 
-	local function cell(text)
-		return {text = text}
+	local function cell(text, icon)
+		return {text = text, icon = icon}
 	end
 
 	function PlayerBoard.row(slot)
@@ -13685,11 +13729,24 @@ do
 			gs = gs,
 			cells = {
 				first,
-				cell(PlayerBoard.plain(hero.name)),
-				cell("Lvl " .. PlayerBoard.GOLD .. tostring(hero.level) .. "|r"),
-				cell("GS " .. PlayerBoard.GOLD .. tostring(gs) .. "|r"),
+				cell(PlayerBoard.plain(hero.name), PlayerBoard.heroIcon(hero.typeId, hero.icon)),
+				cell("Lvl " .. PlayerBoard.GOLD .. tostring(hero.level) .. "|r", PlayerBoard.LEVEL_ICON),
+				cell("GS " .. PlayerBoard.GOLD .. tostring(gs) .. "|r", PlayerBoard.GS_ICON),
 			},
 		}
+	end
+
+	function PlayerBoard.widths(rows)
+		local W = PlayerBoard.WIDTH
+		local out = {}
+		for col = 1, PlayerBoard.COLUMNS do
+			local chars = W.MIN_CHARS[col]
+			for i = 1, #rows do
+				chars = math.max(chars, PlayerBoard.length(rows[i].cells[col].text))
+			end
+			out[col] = chars * W.CHAR + (W.ICONS[col] and W.ICON or 0) + W.PAD
+		end
+		return out
 	end
 
 	function PlayerBoard.build(slots)
@@ -13698,7 +13755,7 @@ do
 			rows[i] = PlayerBoard.row(slots[i])
 			rows[i].id = slots[i].id
 		end
-		return {title = PlayerBoard.TITLE, rows = rows}
+		return {title = PlayerBoard.TITLE, rows = rows, widths = PlayerBoard.widths(rows)}
 	end
 end
 PlayerBoardView = {
@@ -13711,6 +13768,7 @@ do
 	local slotIds = {}
 	local items = {}
 	local shown = {}
+	local shownWidths = {}
 	local shownTitle = nil
 	local painted = nil
 	local held = false
@@ -13743,6 +13801,7 @@ do
 		return {
 			name = GetUnitName(hero),
 			typeId = typeId,
+			icon = BlzGetAbilityIcon(typeId),
 			level = GetHeroLevel(hero),
 			lives = lives,
 		}
@@ -13787,6 +13846,7 @@ do
 			end
 		end
 		shown = {}
+		shownWidths = {}
 	end
 
 	-- Multiboard items are fetched once per row count, so the text diff below never creates handles and may differ per client.
@@ -13805,16 +13865,24 @@ do
 				local it = items[r][c]
 				local want = model.rows[r].cells[c]
 				local was = shown[r][c]
-				if was == nil then
-					MultiboardSetItemStyle(it, true, false)
-					if c <= 2 then
-						MultiboardSetItemWidth(it, c == 1 and 0.09 or 0.07)
-					end
-				end
 				if was == nil or was.text ~= want.text then
 					MultiboardSetItemValue(it, want.text)
 				end
-				shown[r][c] = {text = want.text}
+				if was == nil or was.icon ~= want.icon then
+					MultiboardSetItemStyle(it, true, want.icon ~= nil)
+					if want.icon ~= nil then
+						MultiboardSetItemIcon(it, want.icon)
+					end
+				end
+				shown[r][c] = {text = want.text, icon = want.icon}
+			end
+		end
+		for c = 1, PlayerBoard.COLUMNS do
+			if shownWidths[c] ~= model.widths[c] then
+				for r = 1, #items do
+					MultiboardSetItemWidth(items[r][c], model.widths[c])
+				end
+				shownWidths[c] = model.widths[c]
 			end
 		end
 		painted = model
