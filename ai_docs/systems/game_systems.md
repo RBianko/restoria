@@ -407,6 +407,17 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   Drain Spirit ticks and heal; `defender.lua` Shield Wall redirect, Retribution reflect; `unique_items.lua` Living Sap ticks,
   Barkskin heal ticks, Splinter; `pet.lua` pet HP elixirs; `grif.lua` bind drain heal. Boss and creep callers stay unmarked
   otherwise (their source never has the stats).
+- **Dodge and Parry** (owner rule 2026-12-07): any auto attack on a player's hero (melee or ranged, from any side, creeps and
+  bosses alike) rolls `dodge`, then `parry` when the dodge failed; the Druid's block passive (`HeroPassives`, an `onBefore`
+  handler) only sees what is left. Skills (`Damage.deal`), stock spell damage and magic are never avoided. Cap (coordinator
+  ruling, the owner has not answered): the combined chance `1 - (1 - dodge)(1 - parry)` is at most `CombatStats.AVOID_CAP`
+  (0.5); above it both chances are scaled by one factor (`CombatStats.avoidChances`). An avoided attack lands 0
+  (`BlzSetEventDamage(0)`), floats a white "Dodge" / "Parry" over the hero (`Damage.onAvoided` in the printer) and runs no
+  `onBefore`, `onFinal` or `onAfter` handler, so none of our on-hit hooks (Retribution, Shield Wall, block, lifesteal,
+  ward leech, boss meter, cast pushback, Cospar's aim break) reacts to it. The engine still counts the swing as a hit
+  (unverified in game, `backlog.md`): stock on-hit effects of the attacker (orbs, bash stuns like `ACbh` / `ANbh`, a
+  creep's poison or slow), the attacker's engine crit text (`ACct`) and stock cleave splash, which reads the original
+  amount; threat and target choice are the engine's and do not change.
 - Numbers (`systems/damage_printer.lua`, `core/heal.lua`): a crit is yellow and larger (physical `udg_TextSize_dmg x 1.6`,
   magic and heal size 15), a normal number looks as before. `Heal.apply` returns `healed, crit`.
 - Tests: `tests/combat_stats_test.lua` (pure rules, the engine with a fake roll: per kind, `NO_CRIT`, non-hero units, area

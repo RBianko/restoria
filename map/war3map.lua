@@ -334,6 +334,7 @@ do
 	local afterHandlers = {}
 	local finalHandlers = {}
 	local critForcers = {}
+	local avoidedHandlers = {}
 	local pending = nil
 	local depth = 0
 
@@ -389,6 +390,18 @@ do
 			crit = false,
 		}
 		depth = depth + 1
+		-- Dodge and parry: an avoided attack lands 0 and runs no onBefore, onFinal or onAfter handler, only onAvoided.
+		if own == nil and isAttack and Damage.rules.avoid ~= nil then
+			local avoided = SafeCall(Damage.rules.avoid, event)
+			if avoided ~= nil then
+				event.amount = 0.00
+				event.avoided = avoided
+				BlzSetEventDamage(0.00)
+				runAll(avoidedHandlers, event)
+				depth = depth - 1
+				return
+			end
+		end
 		critical(event, own)
 		runAll(beforeHandlers, event)
 		runAll(finalHandlers, event)
@@ -419,6 +432,11 @@ do
 	function Damage.onAfter(handler)
 		assert(type(handler) == "function", "Damage.onAfter: handler must be a function")
 		afterHandlers[#afterHandlers + 1] = handler
+	end
+
+	function Damage.onAvoided(handler)
+		assert(type(handler) == "function", "Damage.onAvoided: handler must be a function")
+		avoidedHandlers[#avoidedHandlers + 1] = handler
 	end
 
 	-- predicate(event) returning true makes a hit that may crit a sure crit; it runs before every onBefore handler.
@@ -676,6 +694,7 @@ do
 end
 CombatStats = {
 	CRIT_BASE = 1.50,
+	AVOID_CAP = 0.50,
 }
 
 do
@@ -698,6 +717,35 @@ do
 		return nil
 	end
 
+	-- Scales both chances by one factor so that 1 - (1 - dodge)(1 - parry) is at most the cap.
+	function CombatStats.avoidChances(dodge, parry, cap)
+		cap = cap or CombatStats.AVOID_CAP
+		dodge, parry = math.max(0.00, dodge), math.max(0.00, parry)
+		if 1.00 - (1.00 - dodge) * (1.00 - parry) <= cap then
+			return dodge, parry
+		end
+		local sum, product = dodge + parry, dodge * parry
+		local k
+		if product <= 0 then
+			k = cap / sum
+		else
+			k = (sum - math.sqrt(sum * sum - 4.00 * product * cap)) / (2.00 * product)
+		end
+		return dodge * k, parry * k
+	end
+
+	-- Dodge rolls first, parry only when dodge failed; the block passive runs later, on what is left.
+	function CombatStats.avoid(dodge, parry, random)
+		dodge, parry = CombatStats.avoidChances(dodge, parry)
+		if dodge > 0 and random() < dodge then
+			return "dodge"
+		end
+		if parry > 0 and random() < parry then
+			return "parry"
+		end
+		return nil
+	end
+
 	local function crit(source, kind, forced)
 		local chanceStat, damageStat = CombatStats.critPair(kind)
 		return CombatStats.critFactor(Stats.get(source, chanceStat), Stats.get(source, damageStat), forced, CombatStats.random)
@@ -706,6 +754,9 @@ do
 	function CombatStats.install()
 		Damage.rules.crit = function(event, forced)
 			return crit(event.source, event.kind, forced)
+		end
+		Damage.rules.avoid = function(event)
+			return CombatStats.avoid(Stats.get(event.target, "dodge"), Stats.get(event.target, "parry"), CombatStats.random)
 		end
 		Heal.rules.crit = function(source)
 			return crit(source, "heal", false)
@@ -29008,6 +29059,14 @@ Damage.onAfter(function(event)
 		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg, 90.00, 90.00, 90.00, 0.00)
 	end
 	SetTextTagVelocityBJ(tag, 100.00, 90.00)
+	SetTextTagPermanent(tag, false)
+	SetTextTagLifespan(tag, udg_Text_Duration)
+	SetTextTagFadepoint(tag, 0.65)
+end)
+
+Damage.onAvoided(function(event)
+	local tag = CreateTextTagUnitBJ(event.avoided == "dodge" and "Dodge" or "Parry", event.target, 0.00, 10.00, 100.00, 100.00, 100.00, 0.00)
+	SetTextTagVelocityBJ(tag, 80.00, 90.00)
 	SetTextTagPermanent(tag, false)
 	SetTextTagLifespan(tag, udg_Text_Duration)
 	SetTextTagFadepoint(tag, 0.65)

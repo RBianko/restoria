@@ -11,6 +11,7 @@ do
 	local afterHandlers = {}
 	local finalHandlers = {}
 	local critForcers = {}
+	local avoidedHandlers = {}
 	local pending = nil
 	local depth = 0
 
@@ -66,6 +67,18 @@ do
 			crit = false,
 		}
 		depth = depth + 1
+		-- Dodge and parry: an avoided attack lands 0 and runs no onBefore, onFinal or onAfter handler, only onAvoided.
+		if own == nil and isAttack and Damage.rules.avoid ~= nil then
+			local avoided = SafeCall(Damage.rules.avoid, event)
+			if avoided ~= nil then
+				event.amount = 0.00
+				event.avoided = avoided
+				BlzSetEventDamage(0.00)
+				runAll(avoidedHandlers, event)
+				depth = depth - 1
+				return
+			end
+		end
 		critical(event, own)
 		runAll(beforeHandlers, event)
 		runAll(finalHandlers, event)
@@ -96,6 +109,11 @@ do
 	function Damage.onAfter(handler)
 		assert(type(handler) == "function", "Damage.onAfter: handler must be a function")
 		afterHandlers[#afterHandlers + 1] = handler
+	end
+
+	function Damage.onAvoided(handler)
+		assert(type(handler) == "function", "Damage.onAvoided: handler must be a function")
+		avoidedHandlers[#avoidedHandlers + 1] = handler
 	end
 
 	-- predicate(event) returning true makes a hit that may crit a sure crit; it runs before every onBefore handler.

@@ -170,4 +170,53 @@ stats[hero].critChance = 1.0
 healed = Heal.apply(hero, ally, 100)
 check(near(healed, 100 * 1.75), "a heal rolls the spell pair, never crit chance")
 
+-- Dodge and parry.
+check(CombatStats.AVOID_CAP == 0.5, "avoidance cap 50 %")
+local function combined(d, p) return 1 - (1 - d) * (1 - p) end
+local d, p = CombatStats.avoidChances(0.10, 0.20)
+check(near(d, 0.10) and near(p, 0.20), "under the cap nothing changes")
+d, p = CombatStats.avoidChances(0.40, 0.40)
+check(near(combined(d, p), 0.5) and near(d, p) and d < 0.40, "over the cap both scale to a combined 50 %: " .. d .. " " .. p)
+d, p = CombatStats.avoidChances(0.60, 0.30)
+check(near(combined(d, p), 0.5) and near(d / p, 2.0), "scaled in proportion: " .. d .. " " .. p)
+d, p = CombatStats.avoidChances(0.80, 0)
+check(near(d, 0.5) and p == 0, "one stat alone is capped at 50 %")
+d, p = CombatStats.avoidChances(1.5, 1.5)
+check(near(combined(d, p), 0.5), "far over the cap")
+d, p = CombatStats.avoidChances(0.3, 0.3, 0.6)
+check(near(d, 0.3) and near(p, 0.3), "another cap")
+
+rolls()
+check(CombatStats.avoid(0, 0, random) == nil and used == 0, "no stats: no roll")
+rolls(0.09)
+check(CombatStats.avoid(0.10, 0.20, random) == "dodge" and used == 1, "dodge rolls first")
+rolls(0.5, 0.19)
+check(CombatStats.avoid(0.10, 0.20, random) == "parry" and used == 2, "parry rolls when dodge failed")
+rolls(0.5, 0.5)
+check(CombatStats.avoid(0.10, 0.20, random) == nil, "both fail")
+rolls(0.0)
+check(CombatStats.avoid(0, 0.20, random) == "parry" and used == 1, "no dodge: parry alone rolls once")
+rolls(0.30, 0.30)
+check(CombatStats.avoid(0.60, 0.60, random) == nil, "capped chances: a roll of 0.30 avoids nothing (each is about 0.29)")
+
+local tank = "tank"
+stats[tank] = {dodge = 0.10, parry = 0.20}
+local avoided, beforeCount, afterCount = {}, #seenBefore, #after
+Damage.onAvoided(function(e) avoided[#avoided + 1] = e end)
+rolls(0.0)
+check(fire(creep, tank, 100, true) == 0 and avoided[#avoided].avoided == "dodge", "a dodged attack lands 0")
+check(#seenBefore == beforeCount and #after == afterCount, "an avoided attack runs no onBefore and no onAfter handler")
+rolls(0.5, 0.0)
+check(fire(creep, tank, 100, true) == 0 and avoided[#avoided].avoided == "parry" and avoided[#avoided].amount == 0, "a parried attack lands 0")
+rolls(0.5, 0.5)
+check(fire(creep, tank, 100, true) == 100 and #after == afterCount + 1, "a hit that is not avoided goes on")
+rolls(0.0)
+local count = #avoided
+Damage.deal(creep, tank, 100, Damage.PHYSICAL)
+check(landed[#landed] == 100 and #avoided == count and used == 0, "a skill is never avoided")
+rolls(0.0)
+check(fire(creep, tank, 100, false) == 100 and used == 0, "engine spell damage is never avoided")
+rolls(0.0)
+check(fire(creep, "t1", 100, true) == 100 and used == 0, "a unit without the stats never avoids and never rolls")
+
 print("COMBAT_STATS_OK")

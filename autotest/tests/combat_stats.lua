@@ -21,6 +21,11 @@ do
 		heals[#heals + 1] = {source = source, target = target, healed = healed}
 	end)
 
+	local avoided = {}
+	Damage.onAvoided(function(e)
+		avoided[#avoided + 1] = {source = e.source, target = e.target, amount = e.amount, kind = e.avoided}
+	end)
+
 	local spawned = {}
 	local originalRandom = CombatStats.random
 
@@ -247,7 +252,120 @@ do
 			end
 			AT_Equal(crits, 2, "rolls 0, 0.99, 0: two of three targets crit")
 			AT_Equal(calls, 3, "one roll per target")
-			local _ = targets
+			for _, t in ipairs(targets) do
+				AT_Check(#hits(since, hero, t) == 1, "each target hit once")
+			end
+		end)
+	end)
+
+	local function attackers(hero, count, cooldown)
+		local list = {}
+		for i = 1, count do
+			local angle = i * (360 / count) * bj_DEGTORAD
+			local u = dummy(AGGRO, 90 * math.cos(angle), 90 * math.sin(angle), {awake = true})
+			BlzSetUnitAttackCooldown(u, cooldown or 0.3, 0)
+			BlzSetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_DAMAGE_POINT, 0, 0.1)
+			BlzSetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_BACKSWING_POINT, 0, 0.1)
+			fixedAttack(u, 20)
+			IssueTargetOrder(u, "attack", hero)
+			list[#list + 1] = u
+		end
+		return list
+	end
+
+	local function avoidedSince(since, hero, kind)
+		local n = 0
+		for i = since + 1, #avoided do
+			if avoided[i].target == hero and (kind == nil or avoided[i].kind == kind) then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	local function landedOn(since, hero)
+		local n = 0
+		for i = since + 1, #events do
+			local e = events[i]
+			if e.target == hero and e.isAttack then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	local function tank(hero)
+		SetUnitInvulnerable(hero, false)
+		BlzSetUnitMaxHP(hero, 1000000)
+		SetWidgetLife(hero, 1000000)
+		IssueImmediateOrder(hero, "holdposition")
+	end
+
+	AT_Test("cs_dodge_parry_auto_attacks", function()
+		withHero("H001", 20, function(hero)
+			tank(hero)
+			bonus[hero] = {dodge = 0.30}
+			forceRolls(0.00)
+			local melee = attackers(hero, 1, 0.5)[1]
+			local since, sinceEvents, life = #avoided, #events, GetWidgetLife(hero)
+			AT_Check(AT_WaitUntil(function() return avoidedSince(since, hero, "dodge") >= 3 end, 6, 0.05), "no dodged attacks")
+			AT_Equal(landedOn(sinceEvents, hero), 0, "a dodged attack reaches no onAfter handler")
+			AT_Check(math.abs(GetWidgetLife(hero) - life) < 0.5, "dodged attacks dealt " .. (life - GetWidgetLife(hero)))
+			for i = since + 1, #avoided do
+				AT_Equal(avoided[i].amount, 0, "an avoided attack lands 0")
+			end
+			bonus[hero] = {parry = 0.30}
+			since = #avoided
+			AT_Check(AT_WaitUntil(function() return avoidedSince(since, hero, "parry") >= 3 end, 6, 0.05), "no parried attacks")
+			AT_Equal(avoidedSince(since, hero, "dodge"), 0, "no dodge without the stat")
+			forceRolls(0.99)
+			sinceEvents = #events
+			AT_Check(AT_WaitUntil(function() return landedOn(sinceEvents, hero) >= 2 end, 6, 0.05), "attacks did not land after the rolls failed")
+			IssueImmediateOrder(melee, "stop")
+			PauseUnit(melee, true)
+
+			bonus[hero] = {dodge = 0.30, parry = 0.30}
+			forceRolls(0.00)
+			since, sinceEvents = #avoided, #events
+			Damage.deal(melee, hero, 100, Damage.PHYSICAL)
+			Damage.deal(melee, hero, 100, Damage.ELEMENTAL)
+			AT_Equal(avoidedSince(since, hero), 0, "skills are never avoided")
+			AT_Equal(#events - sinceEvents, 2, "both skill hits landed")
+			AT_Check(events[#events].amount > 0 and events[#events - 1].amount > 0, "skill hits deal damage")
+		end)
+	end)
+
+	AT_Test("cs_ranged_attack_dodged", function()
+		withHero("H001", 20, function(hero)
+			tank(hero)
+			bonus[hero] = {dodge = 0.30}
+			forceRolls(0.00)
+			local archer = dummy(AGGRO, 500, 0, {code = "earc", awake = true})
+			IssueTargetOrder(archer, "attack", hero)
+			local since, sinceEvents = #avoided, #events
+			AT_Check(AT_WaitUntil(function() return avoidedSince(since, hero, "dodge") >= 2 end, 8, 0.05), "no dodged ranged attacks")
+			AT_Equal(landedOn(sinceEvents, hero), 0, "no ranged attack landed")
+		end)
+	end)
+
+	AT_Test("cs_avoid_cap", function()
+		withHero("H001", 20, function(hero)
+			tank(hero)
+			bonus[hero] = {dodge = 0.60, parry = 0.60}
+			local d, p = CombatStats.avoidChances(0.60, 0.60)
+			AT_Check(math.abs(1 - (1 - d) * (1 - p) - CombatStats.AVOID_CAP) < 0.0001, "capped chances " .. d .. " " .. p)
+			attackers(hero, 6)
+			AT_Wait(1.0)
+			local since, sinceEvents = #avoided, #events
+			AT_Wait(12)
+			local dodged, parried = avoidedSince(since, hero, "dodge"), avoidedSince(since, hero, "parry")
+			local hit = landedOn(sinceEvents, hero)
+			local total = dodged + parried + hit
+			local share = (dodged + parried) / math.max(1, total)
+			AT_Log("INFO cs_avoid_cap: " .. total .. " attacks, " .. dodged .. " dodged, " .. parried .. " parried, avoided " .. string.format("%.3f", share), true)
+			AT_Check(total >= 150, "attackers too slow: " .. total)
+			AT_Check(share >= 0.40 and share <= 0.60, "avoided share " .. string.format("%.3f", share) .. " not near the 50 % cap")
+			AT_Check(dodged > total * 0.15 and parried > total * 0.12, "both dodge and parry happen")
 		end)
 	end)
 
