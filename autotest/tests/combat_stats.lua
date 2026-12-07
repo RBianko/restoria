@@ -34,7 +34,11 @@ do
 	local spawned = {}
 	local originalRandom = CombatStats.random
 
+	local spotAt = nil
 	local function spot()
+		if spotAt ~= nil then
+			return spotAt[1], spotAt[2]
+		end
 		return GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098)
 	end
 
@@ -454,23 +458,249 @@ do
 		end
 	end)
 
-	AT_Test("cs_crit_number_screenshot", function()
-		withHero("H001", 20, function(hero)
-			local target = dummy(AGGRO, 200)
-			SetUnitX(hero, GetUnitX(target) - 200)
-			bonus[hero] = {critChance = 0.20, critDamage = 0.50}
+	local function tileName(id)
+		return string.char((id >> 24) & 255, (id >> 16) & 255, (id >> 8) & 255, id & 255)
+	end
+
+	local function emptyAround(x, y, radius)
+		local g = CreateGroup()
+		GroupEnumUnitsInRange(g, x, y, radius, nil)
+		local empty = FirstOfGroup(g) == nil
+		DestroyGroup(g)
+		return empty
+	end
+
+	local function noTrees(x, y, radius)
+		local r = Rect(x - radius, y - radius, x + radius, y + radius)
+		local n = 0
+		EnumDestructablesInRect(r, nil, function()
+			n = n + 1
+		end)
+		RemoveRect(r)
+		return n == 0
+	end
+
+	local function tileCounts(box)
+		local counts = {}
+		for x = box[1], box[3], 512 do
+			for y = box[2], box[4], 512 do
+				local t = tileName(GetTerrainType(x, y))
+				counts[t] = (counts[t] or 0) + 1
+			end
+		end
+		local parts = {}
+		for t, n in pairs(counts) do
+			parts[#parts + 1] = t .. "=" .. n
+		end
+		table.sort(parts)
+		return table.concat(parts, " ")
+	end
+
+	-- First walkable point in the boxes whose tile and the tiles 200 around it match the pattern, with no unit or tree near.
+	local function findTile(boxes, pattern)
+		local tiles, walk, units = 0, 0, 0
+		for _, box in ipairs(boxes) do
+			for x = box[1] + 300, box[3] - 300, 192 do
+				for y = box[2] + 300, box[4] - 300, 192 do
+					local tileOk, walkOk = true, true
+					for _, d in ipairs({{0, 0}, {200, 0}, {-200, 0}, {0, 200}, {0, -200}}) do
+						local px, py = x + d[1], y + d[2]
+						tileOk = tileOk and tileName(GetTerrainType(px, py)):find(pattern) ~= nil
+						walkOk = walkOk and not IsTerrainPathable(px, py, PATHING_TYPE_WALKABILITY)
+					end
+					if tileOk then
+						tiles = tiles + 1
+						if walkOk then
+							walk = walk + 1
+							if emptyAround(x, y, 500) then
+								units = units + 1
+								if noTrees(x, y, 350) then
+									return x, y, tileName(GetTerrainType(x, y))
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		AT_Log("INFO findTile " .. pattern .. ": tile " .. tiles .. ", walkable " .. walk .. ", no unit " .. units, true)
+		return nil
+	end
+
+	local GRASS_BOXES = {{-2560, -768, 2816, 5632}, {-2304, -9984, 1792, -6144}, {-5376, -12800, -1024, -5888}, {-19968, -7680, -10240, -1024}}
+	local SNOW_BOXES = {{-17664, -20320, -10336, -14500}, {-20608, -10496, -17664, -8448}, {-21792, -20320, -10336, -7520}}
+
+	local function showCritNumbers(name, x, y, tile)
+		spotAt = {x, y}
+		local ok, err = pcall(withHero, "H001", 20, function(hero)
+			local physical = dummy(AGGRO, 150, 120)
+			local magic = dummy(AGGRO, 150, -120)
+			local ally = dummy(P, -150, 0, {maxLife = 1000, life = 300})
+			SetUnitX(hero, x - 50)
+			SetUnitY(hero, y)
+			PauseUnit(hero, true)
+			SetCameraPosition(x, y)
+			-- The zone title of the new spot fades out after 6.9 s.
+			AT_Wait(7.0)
+			bonus[hero] = {critChance = 0.20, critDamage = 0.50, spellCritChance = 0.20, spellCritDamage = 0.50}
 			ClearSelection()
-			SetCameraPosition(GetUnitX(target), GetUnitY(target))
+			SetCameraPosition(x, y)
 			ClearTextMessages()
 			AT_Wait(0.5)
 			forceRolls(0.99)
-			Damage.deal(hero, target, 120, Damage.PHYSICAL)
-			AT_Wait(0.4)
+			Damage.deal(hero, physical, 120, Damage.PHYSICAL)
+			Damage.deal(hero, magic, 120, Damage.ELEMENTAL)
+			Heal.apply(hero, ally, 120)
+			AT_Wait(0.45)
 			forceRolls(0.00)
-			Damage.deal(hero, target, 120, Damage.PHYSICAL)
+			Damage.deal(hero, physical, 120, Damage.PHYSICAL)
+			Damage.deal(hero, magic, 120, Damage.ELEMENTAL)
+			Heal.apply(hero, ally, 120)
 			AT_Wait(0.3)
-			AT_Log("INFO SCREENSHOT crit_number")
+			AT_Log("INFO " .. name .. " at " .. R2I(x) .. ", " .. R2I(y) .. " on " .. tostring(tile))
+			AT_Log("INFO SCREENSHOT " .. name)
 			AT_Wait(1.5)
+		end)
+		spotAt = nil
+		if not ok then
+			error(err, 0)
+		end
+	end
+
+	AT_Test("cs_crit_number_screenshot", function()
+		local x, y, tile = findTile(GRASS_BOXES, "gr")
+		if x == nil then
+			x, y = GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098)
+		end
+		showCritNumbers("crit_number", x, y, tile)
+		local sx, sy, stile = findTile(SNOW_BOXES, "^cWc")
+		if sx == nil then
+			for _, box in ipairs(SNOW_BOXES) do
+				AT_Log("INFO tiles " .. tileCounts(box), true)
+			end
+		end
+		AT_Check(sx ~= nil, "no snow spot found")
+		showCritNumbers("crit_number_snow", sx, sy, stile)
+	end)
+
+	AT_Test("cs_dodge_parry_tag_screenshot", function()
+		local x, y = findTile(GRASS_BOXES, "gr")
+		if x ~= nil then
+			spotAt = {x, y}
+		end
+		local ok, err = pcall(withHero, "H001", 20, function(hero)
+			tank(hero)
+			bonus[hero] = {dodge = 0.30, parry = 0.30}
+			-- Rolls per attack: dodge; dodge fails then parry; both fail (a hit), so the three tags alternate.
+			local cycle = {0.00, 0.99, 0.00, 0.99, 0.99}
+			local i = 0
+			CombatStats.random = function()
+				i = i % #cycle + 1
+				return cycle[i]
+			end
+			ClearSelection()
+			SetCameraPosition(GetUnitX(hero), GetUnitY(hero))
+			AT_Wait(7.0)
+			ClearTextMessages()
+			local attacker = attackers(hero, 1, 0.45)[1]
+			local since, sinceEvents = #avoided, #events
+			AT_Check(AT_WaitUntil(function() return avoidedSince(since, hero, "parry") >= 2 and avoidedSince(since, hero, "dodge") >= 2 and landedOn(sinceEvents, hero) >= 1 end, 8, 0.05), "no mix of dodge, parry and hits")
+			AT_Log("INFO SCREENSHOT dodge_parry_tag")
+			AT_Wait(1.0)
+			IssueImmediateOrder(attacker, "stop")
+		end)
+		spotAt = nil
+		if not ok then
+			error(err, 0)
+		end
+	end)
+
+	local function keys(set)
+		local list = {}
+		for k in pairs(set) do
+			list[#list + 1] = k
+		end
+		table.sort(list)
+		return table.concat(list, " ")
+	end
+
+	-- Probe: what the attacker's own engine effects still do on an attack the hero dodged (its damage set to 0).
+	AT_Test("cs_avoided_attack_engine_effects", function()
+		withHero("H001", 20, function(hero)
+			tank(hero)
+			bonus[hero] = {dodge = 1.00}
+			forceRolls(0.00)
+			local buddy = dummy(P, 0, 110)
+			ClearSelection()
+			SetCameraPosition(GetUnitX(hero), GetUnitY(hero))
+			local probes = {
+				{code = "ACbh", name = "bash", fields = {Hbh1 = 100}},
+				{code = "ACvs", name = "envenomed_weapons"},
+				{code = "Aspo", name = "slow_poison"},
+				{code = "AIob", name = "orb_of_frost"},
+				{code = "ACct", name = "critical_strike", fields = {Ocr1 = 100, Ocr2 = 3}, shot = "avoided_engine_crit"},
+				{code = "ACce", name = "cleave"},
+			}
+			for _, probe in ipairs(probes) do
+				UnitRemoveBuffs(hero, true, true)
+				AT_Wait(0.3)
+				local base = UnitCountBuffsEx(hero, true, true, true, true, true, true, false)
+				local a = dummy(AGGRO, 90, 0, {awake = true})
+				fixedAttack(a, 20)
+				BlzSetUnitAttackCooldown(a, 0.6, 0)
+				local id = FourCC(probe.code)
+				AT_Check(UnitAddAbility(a, id), probe.code .. " not added")
+				for field, value in pairs(probe.fields or {}) do
+					BlzSetAbilityRealLevelField(BlzGetUnitAbility(a, id), ConvertAbilityRealLevelField(FourCC(field)), 0, value)
+				end
+				IncUnitAbilityLevel(a, id)
+				DecUnitAbilityLevel(a, id)
+				local sinceAv, sinceEv = #avoided, #events
+				local heroLife, buddyLife = GetWidgetLife(hero), GetWidgetLife(buddy)
+				IssueTargetOrder(a, "attack", hero)
+				local stunned, buffs, shot, seen = false, 0, false, {}
+				local deadline = AT_Now() + 6
+				while AT_Now() < deadline and avoidedSince(sinceAv, hero) < 4 do
+					stunned = stunned or IsUnitType(hero, UNIT_TYPE_STUNNED) or GetUnitAbilityLevel(hero, FourCC("BPSE")) > 0
+					buffs = math.max(buffs, UnitCountBuffsEx(hero, true, true, true, true, true, true, false) - base)
+					for _, b in ipairs({"BPSE", "Bpoi", "Bpsd", "Bspo", "Bfro"}) do
+						if GetUnitAbilityLevel(hero, FourCC(b)) > 0 then
+							seen[b] = true
+						end
+					end
+					if probe.shot ~= nil and not shot and avoidedSince(sinceAv, hero) >= 2 then
+						AT_Wait(0.15)
+						AT_Log("INFO SCREENSHOT " .. probe.shot)
+						shot = true
+					end
+					AT_Wait(0.05)
+				end
+				AT_Wait(0.3)
+				buffs = math.max(buffs, UnitCountBuffsEx(hero, true, true, true, true, true, true, false) - base)
+				IssueImmediateOrder(a, "stop")
+				PauseUnit(a, true)
+				local attackHits, otherHits, otherSum, buddyHits = 0, 0, 0, 0
+				for i = sinceEv + 1, #events do
+					local e = events[i]
+					if e.source == a and e.target == hero then
+						if e.isAttack then
+							attackHits = attackHits + 1
+						else
+							otherHits, otherSum = otherHits + 1, otherSum + e.amount
+						end
+					elseif e.source == a and e.target == buddy then
+						buddyHits = buddyHits + 1
+					end
+				end
+				AT_Log("INFO cs_avoided " .. probe.name .. ": dodged " .. avoidedSince(sinceAv, hero) .. ", attack hits " .. attackHits
+					.. ", other hits " .. otherHits .. " (" .. string.format("%.1f", otherSum) .. "), hero life " .. string.format("%.1f", GetWidgetLife(hero) - heroLife)
+					.. ", stunned " .. tostring(stunned) .. ", extra buffs " .. buffs .. " (" .. keys(seen) .. "), neighbour hits " .. buddyHits
+					.. " (life " .. string.format("%.1f", GetWidgetLife(buddy) - buddyLife) .. ")", true)
+				AT_Check(avoidedSince(sinceAv, hero) >= 4, probe.name .. ": attacks not dodged")
+				AT_Equal(attackHits, 0, probe.name .. ": a dodged attack landed")
+				ShowUnit(a, false)
+			end
+			UnitRemoveBuffs(hero, true, true)
 		end)
 	end)
 end
