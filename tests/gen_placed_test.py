@@ -92,7 +92,6 @@ class Generate(unittest.TestCase):
         self.assertIn("function CreateBuildingsForPlayer3()\n\tlocal p = Player(3)", u)
         self.assertIn('\tgg_unit_Hpal_0002 = CreateUnit(p, FourCC("Hpal"), 10.2, -20.0, 90.000)\n'
                       "\tSetHeroLevel(gg_unit_Hpal_0002, 40, false)\n"
-                      "\tSetUnitState(gg_unit_Hpal_0002, UNIT_STATE_MANA, 35)\n"
                       "\tSetUnitColor(gg_unit_Hpal_0002, ConvertPlayerColor(12))\n"
                       '\tUnitAddItemToSlotById(gg_unit_Hpal_0002, FourCC("ratc"), 0)\n'
                       '\tSelectHeroSkill(gg_unit_Hpal_0002, FourCC("AHhb"))\n'
@@ -182,8 +181,9 @@ class Generate(unittest.TestCase):
         u = out["src/generated/units.lua"]
         self.assertNotIn("DropItems", u)
         self.assertEqual(out["src/generated/unit_item_tables.lua"].count("function"), 0)
-        self.assertIn('FourCC("ngh2"), 2.0, 2.0, 270.000)\n\tSetUnitState(u, UNIT_STATE_MANA, 0)\n', u)
-        self.assertIn('FourCC("ngh2"), 3.0, 3.0, 270.000)\n\tSetUnitState(u, UNIT_STATE_MANA, 400)\n', u)
+        self.assertIn('FourCC("ngh2"), 2.0, 2.0, 270.000)\n\tu = CreateUnit(p, FourCC("ngh2"), 3.0, 3.0, 270.000)\n'
+                      '\tu = CreateUnit(p, FourCC("hfoo")', u)
+        self.assertNotIn("UNIT_STATE_MANA", u)
         self.assertIn('FourCC("hfoo"), 4.0, 4.0, 270.000)\nend', u)
         self.assertIn("gg_unit_nina_0795 = nil\n", out["src/generated/handle_variables.lua"])
         for gone, units_, code_, message in (
@@ -193,7 +193,6 @@ class Generate(unittest.TestCase):
                 with self.assertRaises(gen_placed.PlacedError) as e:
                     Fixture(tmp, units_, REGIONS, code=code_).generate(gone=gone)
                 self.assertIn(message, str(e.exception))
-        self.assertEqual(gen_placed.START_MANA_ZERO_TYPES, {"ngh2", "n019"})
         self.assertEqual(gen_placed.NO_DROP_TABLE_TYPES, {"n004", "n00G", "n00N"})
 
     def test_stale_after_a_map_change(self):

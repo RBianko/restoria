@@ -159,6 +159,22 @@ class Edits(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("already exists", err)
 
+    def test_new_record_of_a_stock_object(self):
+        f = self.dir / "war3map.w3u"
+        self.assertNotIn("hkni", {o.user_id for o in merged(f).objects()})
+        self.edit("new", f, "hkni", "hkni")
+        self.edit("set", f, "hkni", "umpi", "0", "200", "--type", "int")
+        self.assertEqual(self.typed_diff("war3map.w3u"), ["+ object orig:hkni (1 mods)"])
+        o = objedit.find_object(merged(f), "hkni")
+        self.assertEqual((o.table, o.sets[0][1][0].end), ("orig", b"hkni"))
+        self.assertIn("hkni", {o.user_id for o in objedit.parse((self.dir / "war3mapSkin.w3u").read_bytes(), "w3u").objects()})
+        code, _, err = run("new", f, "hkni", "hkni", "--write")
+        self.assertEqual(code, 2)
+        self.assertIn("already exists", err)
+        code, _, err = run("new", f, "hfoo", "hfoo", "--like", "h005", "--write")
+        self.assertEqual(code, 2)
+        self.assertIn("no --like", err)
+
     def test_apply_runs_ops_in_one_write(self):
         f = self.dir / "war3map.w3a"
         ops = self.dir / "ops.json"

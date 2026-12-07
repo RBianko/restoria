@@ -70,4 +70,6 @@ assert(hero.xp == 315 and #tags == 1 and tags[1].text == "|cFF660C6A+25 Exp" and
 assert(tags[1].moving and tags[1].permanent == false and tags[1].lifespan == 3.00, "the reward tag floats and expires")
 ExpGold.reward({owner = other, xp = 0, level = 1}, 25)
 assert(#tags == 1, "the reward tag is shown to the hero's owner only")
+assert(ExpGold.formerMana(FourCC("n001")) == 15 and ExpGold.formerMana(FourCC("n5C6")) == 200, "former mana of a creep that lost it")
+assert(ExpGold.formerMana(FourCC("n019")) == 0, "a creep that kept its mana adds nothing")
 print("EXP_GOLD_OK")

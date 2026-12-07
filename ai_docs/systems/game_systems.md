@@ -275,7 +275,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 - Exp Init: `udg_PlayerNumber` = user slots 1..7 playing; `udg_ExpGain = 0.93 + 0.07 × players`; announces rate.
 - Exp onDie Lisener: neutral-hostile non-hero deaths whose type is not `ExpGold.excluded` (wisps/boss adds/chests `n00X n011..n015 e002 h024..h028 uplg n00L`, plus `ExpGold.exclude(code)` / `CreepRespawn.helper(code)` types).
   Bounty by creep level, rows of `ExpGold.BOUNTY` read by the pure `ExpGold.bounty(level, random)`: 1-10 `rand(1,2)+L/2`, 11-20 `rand(4,5)+L/1.8`, 21-30 `rand(7,9)+L/1.6`, 31-40 `rand(12,15)+L/1.4`, 41-60 `rand(16,20)+L/1.3` (2026-11-30, `design/location_45.md`), else 0. Test: `tests/exp_gold_test.lua` (every bracket edge).
-  Exp = `rand(L/2, L) + (maxHP+maxMP)/15 + 2L`, × `udg_ExpGain`. Every enemy-of-creep living non-illusion hero within 900
+  Exp = `rand(L/2, L) + (maxHP+maxMP)/15 + 2L`, × `udg_ExpGain`; maxMP includes `ExpGold.FORMER_MANA` ("Unit mana"). Every enemy-of-creep living non-illusion hero within 900
   gets full bounty gold and exp (not split), except pets `U002`. Level gap penalty 0/±1/±2/±3/±4/±5 = ×1/.95/.90/.85/.80/.75, more → 0.
   Floating `+N Gold`/`+N Exp` shown only to the owner (local text tags).
 - One text per XP gain (2026-12-07): every scripted XP grant goes through `ExpGold.grant(hero, xp)` = `AddHeroXP(hero, xp, false)`
@@ -356,6 +356,14 @@ defining an item twice or an unknown stat errors at load.
 - gametime (every 5 s): `udg_Respmob_gametime += 5`; runs units life unless running. units life: for each due slot, if the spawn
   point is not visible to any user player → Respmob life (remove corpse, create same type/owner/facing, set user data). `TriggerSleepAction(0.10)` per due slot.
 - Resb RB Lisener: boss death → new 240 s timer in `udg_RB_Resp_Timer[1..3]` (consumed by the boss Resp triggers, documented elsewhere).
+
+## Unit mana (owner rule 2026-12-07, branch `fix/unit-mana`)
+
+- A non-hero unit type the map uses (placed in `war3mapUnits.doo` or named in `src/`) keeps mana only with an active skill: an ability cast by an order (target, point, no target, toggle or autocast). Passives, auras, inventories, shops and markers do not count. Heroes, the pet `U002`, dummy casters (max mana 999999: `h01T`, `n2W1`, `n2W2`, `n8E1`) and bosses (`systems/bosses.md`, no mana) are outside the rule.
+- Max, initial mana and regeneration set to 0 (`tools/objops/fix-unit-mana_w3u.json`): `n001`, `n002`, `n005`, `n009`, `n00C` (wolves, Beorn, spider), the Amatista adds `n014`, `n015`, Noaru's sphere `n00X`, the banshee `n5C6` (its wail is scripted), and the NPCs `efon`, `h021`, `h02J`, `h5M0`. Every other used type with mana has an active skill.
+- Experience counts max mana (`(maxHP + maxMP) / 15`); a creep's XP stays what it was (coordinator ruling 2026-12-07): `ExpGold.FORMER_MANA` (`exp_gold.lua`, above the kill handler) adds the old max mana of the XP-granting types that lost it, `n001` 15, `n002` 55, `n005` 65, `n009` 100, `n00C` 55, `n5C6` 200. `n014`, `n015`, `n00X` are XP-excluded adds; `efon`, `h021`, `h02J`, `h5M0` are never Neutral Hostile. `tests/unit_mana_test.py` derives the set from the ops file and the values from the objects of da94c50 (git); autotest `unit_mana_kill_xp`.
+- Units that keep mana start full and respawn full: initial mana (`umpi`) equals max mana in object data for every used type, so a placed unit, a respawned creep (`CreateNUnitsAtLoc` in Respmob life) and a unit the code creates (boss adds, Deadly Way creeps) all get it from the engine; no script sets mana. Raised to the max: `emow`, `hmpr`, `hsor`, `n006`, `n007`, `n00D`, `n5C5`, `ndrd`, `ndrh`, `ndrm`, `ndrs`, `oshm`, `uban`, `uswb` (stock types without a record got one, `objedit new <id> <id>`). The generator ignores the doo's start mana (`tools.md`).
+- Test `tests/unit_mana_test.py`: the classification (`ACTIVE` / `PASSIVE` stock ability ids, a custom ability counts as its base) and the used types in one place; stock mana comes from `tools/api/stock_unit_mana.txt` (`python3 -I tools/stock_units.py mana`), since a value inherited from the stock base is not in `war3map.w3u`. An ability in neither set on a unit with mana fails the test, and so does initial mana below the max. Autotests `unit_mana_removed`, `unit_mana_start_full` (placed `n007`, created `hmpr`, `uban`, `ndrs`), `unit_mana_respawn_full` (`n007` killed, its timer cut to the next 5 s tick).
 
 ## Craft (`craft.lua`, block 5)
 

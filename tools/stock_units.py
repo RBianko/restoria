@@ -3,6 +3,7 @@
 usage:
   python3 -I tools/stock_units.py units <id> [<id> ...]   attack / projectile / animation fields of stock units
   python3 -I tools/stock_units.py model <model path>      stock units whose model file is that path
+  python3 -I tools/stock_units.py mana                    refresh tools/api/stock_unit_mana.txt (max, initial, regen)
 
 Needs CascLib (`libcasc.dylib` / `CascLib.dll`); set CASCLIB to its path, default is the wc3-forge build.
 WC3_INSTALL overrides the game folder. SD (classic graphics) values; `:hd` overrides are listed apart.
@@ -12,6 +13,7 @@ import ctypes
 import json
 import os
 import sys
+from pathlib import Path
 
 INSTALL = os.environ.get("WC3_INSTALL", "/Applications/Warcraft III")
 CASCLIB = os.environ.get("CASCLIB", os.path.expanduser("~/DEV/wc3-forge/scripts/casclib/libcasc.dylib"))
@@ -27,6 +29,7 @@ PROFILE = {"umdl": "file", "ua1m": "Missileart", "ua1z": "Missilespeed", "uma1":
            "ulsz": "launchSwimZ", "uimz": "impactZ", "uisz": "impactSwimZ", "uble": "blend", "uwal": "walk",
            "urun": "run", "ussc": "scale"}
 LISTS = {"ua1m", "ua1z", "uma1", "umh1"}
+MANA_SNAPSHOT = Path(__file__).resolve().parent / "api" / "stock_unit_mana.txt"
 
 
 class Casc:
@@ -121,7 +124,39 @@ def unit(slk, profile, uid):
     return out
 
 
+def number(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def refresh_mana():
+    balance = parse_slk(Casc().read("units\\unitbalance.slk", [CUSTOM_BALANCE] + MOUNTS))
+    lines = ["# Stock unit mana with any non-zero value: id, max (umpm), initial (umpi), regeneration (umpr). "
+             "Refresh: python3 -I tools/stock_units.py mana"]
+    for uid in sorted(balance):
+        row = balance[uid]
+        top, start, regen = number(row.get("manaN")), number(row.get("mana0")), number(row.get("regenMana"))
+        if top or start or regen:
+            lines.append(f"{uid}\t{top:g}\t{start:g}\t{regen:g}")
+    MANA_SNAPSHOT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"wrote {MANA_SNAPSHOT.name}: {len(lines) - 1} units")
+
+
+def load_mana(path=MANA_SNAPSHOT):
+    out = {}
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        if raw and not raw.startswith("#"):
+            uid, top, start, regen = raw.split("\t")
+            out[uid] = (float(top), float(start), float(regen))
+    return out
+
+
 def main(argv):
+    if argv[1:] == ["mana"]:
+        refresh_mana()
+        return
     if len(argv) < 3 or argv[1] not in ("units", "model"):
         sys.exit(__doc__)
     slk, profile = load()
