@@ -523,7 +523,7 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   an ability that applies it (stock abilities first; the client's language) and has no description. Side: a buff is a debuff when more linking abilities
   target only enemies than only friends (a custom buff without links of its own takes its base's links), corrected by
   `HARMFUL_OVERRIDES` in the generator (self buffs of abilities that hit enemies: Immolation, Bladestorm, Wind Walk,
-  Drain caster; Thunder Clap, Blizzard, poison: debuffs; the Fallen's `B01C`). `python3 tools/gen_buffs.py report`
+  Drain caster; Thunder Clap, Blizzard, poison: debuffs; the Fallen's `B01C`). An ability whose buffs must take another side than its base's gets buffs of its own rather than an override of the stock id: Amatista's cloud `A042` (an Immolation copy) applies `B3M0` / `B3M1`, debuffs by its enemy targets, while `BEim` keeps the self-buff override. `python3 tools/gen_buffs.py report`
   lists every row with its side and linking abilities. `tests/buff_registry_test.py` pins the rules on fixtures and
   fails when the file is stale, a `w3h` buff is missing or an ability names a buff that exists nowhere.
 - **Timers.** Polling cannot see durations or refreshes, so a buff's time starts from the cast that applies it:
@@ -579,7 +579,9 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   and `UnitRemoveBuffs`, and not landing on an invulnerable hero), paused hero (`PauseUnit` and `BlzPauseUnitEx`), API
   (stacks, refresh, expiry, hide, death and revive, non-hero ignored), boss toolkit (Vulfern fight: slow, hold, shield),
   profession swap, `-buffs`, screenshots `buff_bar` (6 buffs, 3 debuffs, a buff tooltip forced visible with
-  `BuffBarPanel.showTooltip`) and `buff_bar_debuff_tip`.
+  `BuffBarPanel.showTooltip`) and `buff_bar_debuff_tip`. Not run yet (2026-12-07): `buff_bar_toxic_cloud_debuff`
+  (`Amatista.poison` on the hero: debuff "Toxic Cloud", capture `buff_bar_toxic_cloud` with the hero selected for the
+  stock status) and `buff_bar_own_immolation_stays_buff` (the Fallen's `A2F2` Wrath `B2F1` stays in the buff row).
 
 ## Suspicious code
 

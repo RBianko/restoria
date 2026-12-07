@@ -354,6 +354,13 @@ def entry_index(o, si, mi):
     return sum(len(o.sets[j][1]) for j in range(si)) + mi
 
 
+def default_end(f, o):
+    # World Editor ends original buff entries with the buff id and everything else with zeros.
+    own = lambda x: x.oid if x.table == "orig" else x.nid
+    marks = [m.end == own(x) for x in f.tables[o.table] for _, ms in x.sets for m in ms]
+    return own(o) if marks and sum(marks) * 2 > len(marks) else ZERO_ID
+
+
 def op_set(f, args):
     o = find_object(f, args.obj)
     level = args.level if f.leveled else None
@@ -395,7 +402,7 @@ def op_set(f, args):
     if si is None:
         raise EditError(f"object has no set {args.set}")
     ends = [m.end for _, ms in o.sets for m in ms]
-    end = max(set(ends), key=ends.count) if ends else ZERO_ID
+    end = max(set(ends), key=ends.count) if ends else default_end(f, o)
     m = Mod(to_id(args.field), t, args.level if f.leveled else None, dat if f.leveled else None,
             encode_value(t, args.value), end)
     o.sets[si][1].append(m)
@@ -444,11 +451,16 @@ def op_new(f, args):
                     m.end = nid
     else:
         sets = [[0, []]]
+    table = "custom"
+    if args.base == args.obj:
+        if args.like:
+            raise EditError("an original-object record starts empty; --like is for custom objects")
+        table, nid = "orig", ZERO_ID
     exp = typed(f)
-    o = Obj("custom", to_id(args.base), nid, sets)
-    f.tables["custom"].append(o)
+    o = Obj(table, to_id(args.base), nid, sets)
+    f.tables[table].append(o)
     idx = list(f.objects()).index(o)
-    exp.insert(idx, typed(ObjFile(f.ver, f.ext, {"orig": [], "custom": [o]}))[0])
+    exp.insert(idx, typed(ObjFile(f.ver, f.ext, {"orig": [], "custom": [], table: [o]}))[0])
     return exp
 
 
@@ -823,7 +835,8 @@ def main(argv=None):
     p.add_argument("--ref", required=True, help="reference file, git revision or rev:path")
     p.add_argument("--write", action="store_true")
 
-    p = sub.add_parser("new", help="add an empty custom object with a stock base, or a copy of another object's fields")
+    p = sub.add_parser("new", help="add an empty custom object with a stock base, or a copy of another object's fields; "
+                                   "base = obj adds an empty record modifying that original object")
     p.add_argument("file")
     p.add_argument("obj")
     p.add_argument("base")
