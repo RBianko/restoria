@@ -37,12 +37,13 @@ Damage.onAfter(function(event)
 	if event.kind == Damage.ELEMENTAL then
 		local tag
 		if event.crit then
-			tag = CreateTextTagUnitBJ(text, target, 0.00, 15.00, 100.00, 85.00, 0.00, 0)
+			tag = CreateTextTagUnitBJ(text, target, 0.00, 15.00, 100.00, 75.00, 0.00, 0)
+			SetTextTagVelocityBJ(tag, 90.00, GetRandomReal(75.00, 105.00))
 		else
 			tag = CreateTextTagUnitBJ(text, target, 0.00, 11.00, 60.00, 60.00, 100.00, 0)
+			SetTextTagPos(tag, GetUnitX(target) - 32.00, GetUnitY(target), GetRandomReal(-32.00, 10.00))
+			SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
 		end
-		SetTextTagPos(tag, GetUnitX(target) - 32.00, GetUnitY(target), GetRandomReal(-32.00, 10.00))
-		SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
 		SetTextTagPermanent(tag, false)
 		SetTextTagLifespan(tag, 2.70)
 		SetTextTagFadepoint(tag, 1.10)
@@ -50,7 +51,7 @@ Damage.onAfter(function(event)
 	end
 	local tag
 	if event.crit then
-		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg * 1.60, 100.00, 85.00, 0.00, 0.00)
+		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg * 1.60, 100.00, 75.00, 0.00, 0.00)
 	elseif GetOwningPlayer(target) == Player(PLAYER_NEUTRAL_AGGRESSIVE) then
 		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg, 100.00, 30.00, 30.00, 0.00)
 	else
@@ -64,7 +65,7 @@ end)
 
 Damage.onAvoided(function(event)
 	local tag = CreateTextTagUnitBJ(event.avoided == "dodge" and "Dodge" or "Parry", event.target, 0.00, 10.00, 100.00, 100.00, 100.00, 0.00)
-	SetTextTagVelocityBJ(tag, 80.00, 90.00)
+	SetTextTagVelocityBJ(tag, 100.00, GetRandomReal(70.00, 110.00))
 	SetTextTagPermanent(tag, false)
 	SetTextTagLifespan(tag, udg_Text_Duration)
 	SetTextTagFadepoint(tag, 0.65)
