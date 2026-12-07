@@ -3,37 +3,37 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
-- Boss loot slots (2026-12-07, branch `feat/boss-loot-slots`, `design/boss_loot.md`), plain-tested only; the in-game
-  `boss_drops_*`, `<boss>_respawn_drops_loot`, `bs_cospar_drop_row`, `dw_grif_loot_row` and `chain_trophy_drops_when_idle`
-  have not run yet. Unverified in game: a `rat3` resource made by `CreateItem` reports charges above 0 (so a stack is one
-  item) while Gold Coin `I029` reports 0 (so coins are separate items); `GetPlayerController(Player(1))` is
-  `MAP_CONTROL_USER` for an empty user slot in a single-player game (`boss_drops_participants_from_damage` needs it).
-  Gaps of the design (section 3), new items needed:
+- Boss loot slots (2026-12-07, merged 655b3a6, `design/boss_loot.md`): ~~not run in game~~ (2026-12-07 game-lane run:
+  every `boss_drops_*`, `<boss>_respawn_drops_loot`, `bs_cospar_drop_row`, `dw_grif_loot_row`,
+  `chain_trophy_drops_when_idle` pass). ~~Gold Coin `I029` assumed to come without charges~~ (it comes with 1, so four coins
+  were one coin worth one pickup; fixed 498432f, powerups are made one per count). Capture `boss_loot_announce`: one line
+  per kind with counts. Open: the boss name in the announce keeps its legacy colour (Wolfern's dark grey `5B5B5E` is hard to
+  read on grass; owner's call). Gaps of the design (section 3), new items needed:
   - G1, the next items task (owner): Cospar's Gilded Sabre, a level 35 unique for a 12 % `unique` group on Cospar.
   - G2, after a playtest: a recipe for a level 25 piece in Noaru's recipe slot (today his slot holds level 20 recipes).
   - G3, after a playtest: optional uniques for Amatista (level 20) and Noaru (level 27), about 10 %.
-- Double `+N Exp` text (2026-12-07, branch `fix/drops-exp-text`): XP is granted with eye candy off (`ExpGold.grant`), on the
-  assumption that the engine's second text came from `AddHeroXP(..., true)`; not seen in game yet. Check on screen: one
-  `+N Exp` per creep kill and per quest reward, the level-up flash still shows on a level-up (and whether its sound plays).
-  `exp_kill_one_text` also catches engine kill XP (a second source) if `GrantNormalXP` grants any.
-- Wrath and mentors (2026-12-07, branch `fix/wrath-mentors`), plain-tested only, unverified in game:
-  - Wrath move speed at the minimum after Spirit Leap: cause found by reading, not seen. Every `UnitDeltas` `moveSpeed`
-    change (Wolf Spirit Form +15 %, Fallen, bile) wrote `GetUnitMoveSpeed` + change, and that read is the live speed, so a
-    slow, an item or a leap's hold during the 1 s tick ratcheted the base each second. Now counted from
-    `GetUnitDefaultMoveSpeed`; boss slows moved onto it. `tier2_soul_warden_leap_keeps_move_speed` logs every reading.
-  - Spirit Leap (the only hero arc `Dash`; Fall Back and Shield Charge are slides and keep their rule) stops before the
-    first unwalkable point. Whether `IsTerrainPathable` sees a closed zone gate and placed `YTpb`/`YTpc` pathing blockers
-    is not known: `tier2_soul_warden_leap_stops_at_blockers` settles it (FACT lines, plus an item-position probe at the
-    gate). If it does not, the dash needs another walkability check (for example the item-position trick).
-  - Tier-2 mentors sell nothing (`usei` and `Apit`/`Aneu` removed); `tier2_mentors_placed_without_books` checks that a
-    mentor still selects and stands next to the hero and refuses a buy.
-- Unit mana (2026-12-07, branch `fix/unit-mana`, `systems/game_systems.md` "Unit mana"): 13 types without an active
-  skill lost their mana; every unit that keeps mana starts and respawns full (initial mana = max in object data). Not
-  run in game yet (autotests `unit_mana_removed`, `unit_mana_kill_xp`, `unit_mana_start_full`, `unit_mana_respawn_full`). Open:
-  - Engine assumptions: max mana 0 hides the mana bar of the unit; a unit made by `CreateUnit` starts with its type's
-    initial mana (`umpi`), a placed hero starts full without the doo's mana line.
+- XP text (2026-12-07, branch `fix/drops-exp-text`): ~~not seen in game~~ (2026-12-07: `exp_kill_one_text` shows one scripted
+  grant and one `+N Exp` tag per kill, no engine kill XP on top; a reward over three levels fires one level event and one
+  level-up effect). Needs the owner's eyes and ears: the `+N Exp` text on screen once per kill and per quest reward, the
+  level-up flash, and whether the level-up **sound** still plays with eye candy off.
+- Wrath and mentors (2026-12-07, branch `fix/wrath-mentors`): ~~unverified in game~~ (2026-12-07):
+  - ~~Wrath move speed at the minimum after Spirit Leap~~: confirmed fixed, the speed after leaps and slows equals the
+    speed before in all four modes (`systems/libs.md`, `GetUnitMoveSpeed` row).
+  - ~~Whether `IsTerrainPathable` sees closed gates and pathing blockers~~: it sees neither; `Dash` now probes with an item
+    (7d8d3cd), Spirit Leap stops short of all three closed gates and the tried blockers. Open: `BossGeo.reach` (boss leap
+    and charge paths) and Cronk's leap still use `IsTerrainPathable`, so a boss may cross a closed gate or a blocker;
+    switch them to `Dash.walkable` if that shows in play.
+  - ~~Tier-2 mentors sell nothing~~: confirmed (`tier2_mentors_placed_without_books`); a mentor still selects.
+- Unit mana (2026-12-07, branch `fix/unit-mana`, `systems/game_systems.md` "Unit mana"): ~~not run in game~~ (2026-12-07: the
+  four `unit_mana_*` tests and `boss_no_mana` pass; created and respawned units start full, kill XP keeps the hero's mana).
+  Open:
+  - Needs eyes: max mana 0 hides the mana bar of the unit.
   - Creeps that start full can cast more at once: `ndrs`, `ndrd`, `ndrh`, `ndrm`, `uban`, `uswb`, `n5C5` started with
     a quarter to a half of their pool; `n006` (no regeneration) has 40 more for its whole life.
+- Pet and bandit quests (2026-12-07): pet pickup by the pet's own level, "Teleporting" on the buff bar, bandit quest
+  chances, n/m lines and repeatables pass in game. Fixed on the way: a collect pickup merged into a stack printed no
+  count line (13425b8). Needs the owner's hand: a real right-click pickup with a full pet bag; the F9 quest log line
+  (`QuestItemSetDescription`) on screen.
 - Buff bar (2026-12-04, merged 6d3d159, test build b012, `systems/game_systems.md` "Buff bar"): run in game on macOS,
   `buff_bar_*` 12/12, templated frames live (toc loads), captures `~/Downloads/claude/restoria/screens/buff_bar{,_debuff_tip}{,_crop}.png`.
   Fixed after the captures: tooltip drawn under later icons (7878238), stock buffs titled by their rawcode (3e02225).
@@ -55,21 +55,24 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     timer; an area cast restarts timers within its area + 200; a buff from a missile slower than 2 s gets no time;
     with more than 12 entries in a row the oldest are not shown. Side guesses (`python3 tools/gen_buffs.py report`) were reviewed once; wrong ones go in `HARMFUL_OVERRIDES`.
   - Cost: 224 buff checks per hero every 0.25 s (about 6300 `GetUnitAbilityLevel` calls per second with 7 heroes).
-- Buff sides (2026-12-07, branch `fix/buff-sides`, not run in game; `systems/libs.md` "Buff sides"): Amatista's Toxic Cloud
-  `A042` applies its own `B3M0` / `B3M1` (debuffs, "Toxic Cloud"); stock `BEim` back to stock. Open until the game lane runs
-  `buff_bar_toxic_cloud_debuff` and `buff_bar_own_immolation_stays_buff`: which slot a hero in the cloud carries, whether
-  the engine counts it as negative (the stock status side cannot be set in object data), capture `buff_bar_toxic_cloud`.
-  Noaru's Starfall: stock `AEsd` got "Starfall" texts and an icon; open until `buff_bar_starfall_debuff` shows heroes carry
-  `AEsd`, capture `buff_bar_starfall`. Bar times of 3600 s or more are dropped (`HELD`).
-- Player board (2026-12-07, branch `feat/board`, `systems/quests_and_world.md` "Player board"): not run in game yet. Open:
-  - Needs eyes on the `board` capture: icons drawn in the hero / level / GS columns, nothing cut at a 15-character name or
-    "Enchantress" (widths are estimates, `PlayerBoard.WIDTH`), the board not overlapping the buff bar or the boss meter.
+- Buff sides (2026-12-07, branch `fix/buff-sides`, `systems/libs.md` "Buff sides"): ~~not run in game~~ (2026-12-07: a hero in
+  Amatista's cloud carries `B3M0`, shown as the debuff "Toxic Cloud"; the stock status row shows nothing for it, so no
+  rebuild; Noaru's Starfall lands `AEsd`, shown as the debuff "Starfall"; the stock status row does not show `AEsd` at
+  all). Open: a `Bprg` (Purge) on the hero during the Noaru Starfall test sits in the buff row (registry side guess "not
+  harmful"); who applied it is not traced, and Purge on an enemy is a slow (`HARMFUL_OVERRIDES` if it comes from a boss).
+  Bar times of 3600 s or more are dropped (`HELD`).
+- Player board (2026-12-07, branch `feat/board`, `systems/quests_and_world.md` "Player board"): ~~not run in game~~
+  (2026-12-07: `board_*` pass; the `board` capture shows every column readable, icons drawn, no empty square, no overlap
+  with the boss meter or the buff bar; padding widened, be0dd34). Open:
+  - Needs the owner's eyes: 16:9 and the expanded board in multiplayer with real names and heroes.
   - GS counts every item in the six slots by its life: elixirs, trophies, keys, recipes and resources +1, skill books +15..60,
     the stock-life artifacts (`I005`, `I00E`, Magia, shards: life 75) +75. Owner to decide whether GS should count equipment only.
     Item data seen on the way: Rookie Gloves (5th level) `I00F` has life 1, Amulet of Noaru (20th level) `I013` life 15;
     `I005` / `I00E` need hero level 75 to pick up (their life is the stock 75).
   - Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
     its start; unchanged, not checked in game.
+- Multiplayer (owner): none of the 2026-12-07 changes ran with a second player: board per player, boss loot participants
+  from real players, buff bar and arrows visible only to their owner, hold to move.
 - Frozen Fields teleport (2026-12-03, branch `feat/tp-frozen-fields`): button "Frozen Fields (40th level)" in the Icy
   Hills dialog to the owner's `TP_frozen_fields`, and a provisional `frozen_fields` zone title box (-17664, -20320)..
   (-10336, -14500) carved out of Frozen Valley (the L40-42 creep tier). Owner to confirm the name, the level label and
@@ -368,7 +371,8 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   Bandit Camps quest item chances halved (Sealed Orders 12.5 %, Stolen Goods 17.5 %, Black Powder 37.5 %); every
   `QuestKit` kill and collect quest shows `n/m` in its F9 line, a collect pickup prints `<item> n/m`. Open:
   - Noah's and Erida's repeatables open only after their one-time quests are completed (`pass` with a quest list).
-  - Not yet run in game: `bc_quest_collect_progress`, `bc_quest_repeatables_after_one_shots`, `bc_quest_powder_run`.
+  - ~~Not yet run in game: `bc_quest_collect_progress`, `bc_quest_repeatables_after_one_shots`, `bc_quest_powder_run`~~
+    (2026-12-07: all pass; a pickup merged into a stack printed no count line, fixed 13425b8).
   - Needs eyes on screen: the F9 line follows the count (an unverified engine fact in `systems/libs.md`).
   - The F9 log is shared, so a collect quest shows the most one hero carries; each player's chat line shows his own.
 

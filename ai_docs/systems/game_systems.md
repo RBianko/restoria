@@ -141,8 +141,8 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
   scales the `scaled` counts; tests replace `Drops.participants` like `Drops.random`.
 - **Spawn** (`Drops.spawn(hits, x, y, source)`, a hit is an entry (count 1) or `{entry, count}`): an item created with
   charges (resources, `rat3` with `iuse` 1) takes the count as charges, split into more stacks at its stack limit
-  (`s__ItemStack__staticgetindex`: `I020` 5, others 25); an item without charges (Gold Coin, keys, gear, makers) is made
-  `count` times. Returns the items and one `{item, count}` line per hit (the announce lines).
+  (`s__ItemStack__staticgetindex`: `I020` 5, others 25); an item without charges (keys, gear, makers) and a powerup (Gold Coin
+  `I029`, created with 1 charge; `IsItemPowerup`) are made `count` times. Returns the items and one `{item, count}` line per hit (the announce lines).
 - **Makers** (extension point for random-affix items): `Drops.maker(name, function(x, y, dyingUnit) return item end)` at file
   root; the maker creates the item itself (e.g. a base item plus rolled affixes) and returns it. No production maker
   exists yet; tests register one.

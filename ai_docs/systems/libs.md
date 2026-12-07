@@ -257,18 +257,18 @@ Settled in game (`buff_bar_*`, captures `~/Downloads/claude/restoria/screens/buf
 - Confirmed: `ReviveHero` + `Respawn.revived` bring a dead hero's scripted entries back (`buff_bar_scripted_api`).
 - Assumed still: a buff lands within `WINDOW` (2 s) of the spell effect (missiles); a slower missile leaves it without a time.
 
-### Buff sides (2026-12-07, not run in game)
-Assumed, to be settled by `buff_bar_toxic_cloud_debuff` (it logs `hero ... dummy ...` and `engine side`):
-- An Immolation copy (`AEim`) honours its own `abuf` for the caster slot (shown: the Fallen's `A2F2` puts `B2F1` on him);
-  for the target slot (second id) it is assumed. Which slot a unit hit by Immolation carries is not known: stock `BEia`
-  has no icon in `abilitybuffdata`, and the owner saw the cloud with the text of the modified `BEim`. `A042` therefore
-  gives both slots their own "Toxic Cloud" buff.
-- Buff polarity (stock status, `UnitRemoveBuffs` by side) has no field in `w3h`; the engine takes it from the applying
-  ability. If the hero carries the caster slot the stock status would read it as positive; only a different base
-  ability for the cloud would change that.
-- Starfall (`AEsf`, Noaru's `A02T`): the stock data lists one buff, `AEsd` (no icon, no text: the broken status tooltip).
-  Modifying that stock buff's texts in `w3h` is honoured wherever the engine applies it; that heroes hit carry `AEsd`
-  (and not some other id) is assumed, logged by `buff_bar_starfall_debuff` (`hero ... boss ...`, `engine side`).
+### Buff sides (2026-12-07, run in game on macOS)
+Captures `~/Downloads/claude/restoria/screens/buff_bar_toxic_cloud{,_crop}.png` and `buff_bar_starfall{,_crop}.png` (window only).
+- Toxic Cloud (`A042`, an `AEim` copy with `abuf` `B3M0,B3M1`): the hero in the cloud carries **`B3M0`** (the first,
+  caster slot; the dummy carries it too), never `B3M1`. `UnitRemoveBuffs` removes it neither as positive nor as
+  negative, and the stock status row of the hero shows **nothing** for it (no icon, so no wrong "buff"). The bar shows it
+  in the debuff row as "Toxic Cloud" with its text, icon and time. Kept on `AEim` (no rebuild): the engine shows no
+  positive side anywhere; the bar is the only place it appears.
+- Starfall (`AEsf`, Noaru's `A02T`): heroes hit carry `AEsd` (the boss carries `BHbn`). The bar shows "Starfall", its text
+  and `BTNStarfall` in the debuff row (no time). The stock status row does **not** show `AEsd` at all, even with `ftip`,
+  `fube` and `fart` set in `w3h`, so the old "Tool tip missing!" cannot appear there; its hover text stays unchecked.
+- Seen on the way: a `Bprg` (Purge) on the hero during the Noaru test sits in the buff row (registry side guess "not
+  harmful"); who applied it was not traced (backlog).
 
 ### Hold to move arrows (2026-12-04, run in game on macOS)
 Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_crop}.png`, test `hold_move_arrows_screenshot`.
@@ -278,19 +278,17 @@ Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_cro
 - Confirmed: at 0.54 s of its `Stand` the model has shrunk to a speck, so destroying it at 0.55 s cuts nothing visible.
 - Not shown: the empty model path for other players (single player only); multiplayer check by the owner.
 
-### Player board (2026-12-07, NOT run in game yet)
-`game/multiboard*.lua` (`quests_and_world.md` "Player board"). Assumed, each checked by an autotest once the game lane runs it:
-- `BlzGetAbilityIcon(unitTypeId)` returns the unit type's `uico` (`board_data` logs `FACT board_unit_icon_native` for H001 and
-  H00P; `board_after_pick` compares). If it returns nothing or `BTNTemp`, the board uses `PlayerBoard.HERO_ICONS`.
-- `GetUnitName(hero)` is the unit type name ("Man", "Knight"), not the proper name (the proper names are "Beginner" or the
-  profession in gold); a stock name (`H00P` Paladin has none of its own) comes in the client's language.
-- `MultiboardSetItemIcon` + `MultiboardSetItemStyle(item, true, true)` draw a command-button icon left of the text; an item
-  with the icon off shows no empty square.
-- `MultiboardSetItemWidth` takes a fraction of the screen width (as `MultiboardSetItemWidthBJ` divides by 100); the per-character
-  width 0.0062 is an estimate. A cut name or class on the `board` capture means `PlayerBoard.WIDTH.CHAR` is too small.
-- `MultiboardSetRowCount` on a shown board keeps the existing items valid; the painter refetches every item after a change anyway.
-- Stock icon paths: `ReplaceableTextures\CommandButtons\BTN*.blp` resolve to the `.dds` in the CASC (`war3.w3mod:`), checked in
-  the installed game's storage for `BTNStatUp`, `BTNHumanArmorUpTwo`, `BTNSelectHeroOn` and every hero icon of the table.
+### Player board (2026-12-07, run in game on macOS)
+`game/multiboard*.lua` (`quests_and_world.md` "Player board"). Settled by `board_*` and the `board` capture
+(`~/Downloads/claude/restoria/screens/board{,_crop}.png`):
+- Confirmed: `BlzGetAbilityIcon(unitTypeId)` returns the unit type's icon (`H001` `BTNPeasant`, `H00P` `BTNArthas`), so
+  `PlayerBoard.HERO_ICONS` is not needed; `GetUnitName(hero)` is the type name ("Man"; the proper name is the gold
+  "Beginner"); a stock name comes in the client's language ("Паладин" on ruRU).
+- Confirmed: `MultiboardSetItemIcon` + `MultiboardSetItemStyle(item, true, true)` draw the icon left of the text; an item
+  with the icon off shows no empty square (the "left" and "-" rows).
+- Confirmed: `MultiboardSetItemWidth` takes a fraction of the screen width; `CHAR` 0.0062 fits "Averyverylongna" (15) and
+  "Enchantress" (11). `PAD` 0.006 left the class touching the level icon; 0.010 leaves a gap. The board ends above the
+  boss damage meter and far from the buff bar.
 
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
@@ -399,10 +397,16 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | Delay from `EVENT_PLAYER_UNIT_ATTACKED` to the attack's damage (`hero_attack_data_in_game`, AGI 0)? | Melee: the damage point (Berserk 0.33 → 0.31 s). Ranged: damage point + flight (Sniper 0.72 + 500 / 900 → 1.19 s). |
 | Attack swings counted by `EVENT_PLAYER_UNIT_ATTACKED` against a target walking out of range? | Not all become shots: the hero chases and drops some started swings (Sniper, range 600: 4 starts, 3 hits, with homing on and off alike). With range 2500 every swing landed (4 of 4, homing on). Whether a non-homing arrow can miss was not isolated; profession heroes keep homing on. |
 | A panel of frames by type without fdf/toc (boss damage meter, 2026-12-04, `boss_meter_*` on macOS)? | Works as built: `SIMPLESTATUSBAR` plate and share bars under `ConsoleUI`, `TEXT` and `FRAME` on `ORIGIN_FRAME_GAME_UI` over them (captures `boss_meter.png`, `boss_meter_full.png`). Confirmed: a typeless `BUTTON` with a `BACKDROP` child (`BlzFrameSetAllPoints`) shows the `BTNCancel` icon, and `BlzFrameClick` on it fires its `FRAMEEVENT_CONTROL_CLICK` trigger (`boss_meter_close_button`); `BlzFrameIsVisible` reads a `SIMPLESTATUSBAR` correctly both ways; `BlzFrameSetAlpha(plate, 210)` leaves it see-through; `BlzFrameSetSize` on a frame anchored by one `TOPRIGHT` abs point keeps that corner (4-row and 8-row plates share the top and right edge). The default `TEXT` size fits the 0.0135 row pitch with no overlap. Not shown: whether the plate swallows a real right-click on the world under it. |
-| What does `GetUnitMoveSpeed` read (collected 2026-12-07 from passing tests)? | The live speed: a native 30 % slow reads default x 0.70 (`balance_skill_A2E5_maelstrom`, `balance_skill_A2M4_requiem`), an `AIms` item bonus is included (`bs_set_highwayman`). So read, add, `SetUnitMoveSpeed` bakes slows and items into the base; `UnitDeltas` counts `moveSpeed` from `GetUnitDefaultMoveSpeed`. Assumed, logged by `tier2_soul_warden_leap_keeps_move_speed`: `SetUnitMoveSpeed` sets the base that slows and items apply on, `GetUnitDefaultMoveSpeed` is the unit type's speed and does not follow `SetUnitMoveSpeed`, and what `GetUnitMoveSpeed` reads under `BlzPauseUnitEx`. |
-| Does `IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY)` see a closed gate (`LTg3`, `ITg2`, `DTg3`) and placed pathing blockers (`YTpb`, `YTpc`)? | Open (2026-12-07): `Dash`, `BossGeo.reach` and the mentor checks rely on it. `tier2_soul_warden_leap_stops_at_blockers` logs FACT lines (lines blocked in the middle, an item pushed by `SetItemPosition`) and leaps across. |
+| What does `GetUnitMoveSpeed` read (collected 2026-12-07 from passing tests)? | The live speed: a native 30 % slow reads default x 0.70 (`balance_skill_A2E5_maelstrom`, `balance_skill_A2M4_requiem`), an `AIms` item bonus is included (`bs_set_highwayman`). So read, add, `SetUnitMoveSpeed` bakes slows and items into the base; `UnitDeltas` counts `moveSpeed` from `GetUnitDefaultMoveSpeed`. Confirmed 2026-12-07 (`tier2_soul_warden_leap_keeps_move_speed`, every 0.1 s through three leaps per mode): `SetUnitMoveSpeed` sets the base that slows apply on (Wolf Spirit Form 250 + 37.5 = 287.5 live; under `Aslo` 150; 287.5 again when the slow is removed), `GetUnitDefaultMoveSpeed` stays the type's 250 throughout, and the live speed under the leap's `BlzPauseUnitEx` hold reads unchanged; after the leaps it equals the speed before in all four modes. |
+| Does `IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY)` see a closed gate (`LTg3`, `ITg2`, `DTg3`) and placed pathing blockers (`YTpb`, `YTpc`)? | **No** (2026-12-07, `tier2_soul_warden_leap_stops_at_blockers` on macOS): 0 of 8 lines through each closed gate read blocked, and 0 of the tried placed blockers (3333 placed). An item moved there by `SetItemPosition` is pushed aside: 93 / 68 / 93 units at the closed gates' centres, 0 with the gates open. `Dash.walkable` is that check (terrain first, then one hidden probe item, other items in a 128 box hidden while it probes, pushed more than 10 = blocked); with it 6 / 7 / 4 lines through the closed gates and every tried blocker read blocked, and Spirit Leap landed short of each. `Dash.stopIndex` samples every 16 between path points (a blocker is about 32 wide). `BossGeo.reach` and Cronk's leap still use `IsTerrainPathable` (backlog). |
 | Stock click confirmation model (2026-12-04, read from the game's CASC with `libcasc.dylib`, not yet seen in game; hold-to-move arrows)? | `UI\war3skins.txt` `TargetPointConfirm=UI\Feedback\Confirmation\Confirmation.mdl`. The `.mdx` has one sequence, `Stand`, frames 33-600, non-looping, no `Birth` or `Death`; texture `Textures\RallyArrow2.blp`; three bones fly the arrows in and shrink them to 0.41 by frame 600, geoset alpha stays 1 until frame 1100. No move tint is in the data (`MiscData.txt` `[TargetingColors]` has only `TargetLightColor=180,0,255,0` ARGB), so `HoldMove` tints it 0,255,0. Assumed, unverified: the effect sits on the ground without `BlzSetSpecialEffectZ`, an empty model path on other clients draws nothing, and the effect holds the last `Stand` frame if left alive (so `HoldMove` hides and destroys it at 0.55 s). |
-| Quest item text changed after accept, and a collect count a frame after the pickup (2026-12-07, `QuestKit` progress, not yet seen in game)? | Assumed, unverified: `QuestItemSetDescription` on an existing quest item rewrites its F9 line at once (no new item needed); a 0 s timer after `EVENT_PLAYER_UNIT_PICKUP_ITEM` sees a merged stack with the summed charges, and one after `DROP_ITEM` no longer sees the dropped item. Autotest `bc_quest_collect_progress` checks the count, not the F9 window. |
+| Quest item text changed after accept, and a collect count a frame after the pickup (2026-12-07, `QuestKit` progress)? | Count: a 0 s timer after the pickup sees the merged stack with the summed charges (`bc_quest_collect_progress`, 2026-12-07). But a pickup that merges into a stack never reached the timer: the stack library (`ItemStack.stackItems`) removes the merged item inside its own `PICKUP_ITEM` handler, which runs first, so the quest's handler read type 0; the removal's `DROP_ITEM` comes before with the type and the stack library's drop flag off, and `QuestKit` takes the type from it. Not shown: the F9 line itself (`QuestItemSetDescription`), assumed. |
+| `AddHeroXP(hero, xp, false)` for a kill and for a reward (2026-12-07, `exp_kill_one_text`, `exp_reward_levels_hero`)? | A creep kill grants XP once: the scripted grant (9) is all the hero gained, so the engine's own kill XP does not arrive on top, and one `+N Exp` tag shows per grant. A reward of 500 XP from level 1 reaches level 4 and fires **one** `EVENT_UNIT_HERO_LEVEL`, not one per level; every level handler of the map reads the level, so nothing is skipped. The level-up effect plays once from `ExpGold.grant`. Not shown: the level-up sound (owner). |
+| `SetWidgetLife` on an item (the required level is the item's life)? | Capped at the item's max life (`ihtp`): `I00G` (max 5) set to 7 reads 5 (2026-12-07, pet tests). Test items for a level above 5 need a type with a higher max life (`I00J`, 10). |
+| `CreateItem` charges (2026-12-07, `boss_drops_stacks_and_announce`)? | Gold Coin `I029` (base `gold`) comes with 1 charge and `IsItemPowerup` true; a `rat3` resource (`I01F`) with 1 charge and false. `Drops.spawn` makes powerups one item per count (a coin with 4 charges paid one pickup), charged items one stack. |
+| `IsUnitSelected` right after `SelectUnitForPlayerSingle`? | Not within 0.1 s; true within the next poll of a 1 s wait (2026-12-07, every tier-2 mentor; the mentors without `Apit`/`Aneu` and `usei` stay selectable). |
+| Boss loot participants on a real kill (2026-12-07, `boss_drops_participants_from_damage`)? | The boss damage meter rows are still there when the `Drops` death handler runs: a fight with Player(0)'s hero and a Player(1) footman hitting Vulfern rolled for 2. `GetPlayerController(Player(1))` is `MAP_CONTROL_USER` for an empty user slot in single player. |
+| Unit mana (2026-12-07, `unit_mana_*`, `boss_no_mana`)? | A unit made by `CreateUnit` or respawned starts at its type's initial mana (full where object data keeps initial = max); a type with max mana 0 raises no Lua error where code reads its mana; kill XP leaves the hero's mana as it was. |
 
 ### YDLOC "local variables"
 YDWE GUI locals live in `YDLOC`. Each trigger run bumps a per-trigger counter and uses
