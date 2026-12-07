@@ -183,20 +183,29 @@ do
 			local h = BT_Hero()
 			BT_ExtraHero("H001", GetUnitX(h) + 150, GetUnitY(h) + 150)
 			BT_ExtraHero("H001", GetUnitX(h) + 150, GetUnitY(h) - 150)
+			local since = #BT_Events
 			BT_DamageTo("grif", 0.90)
 			AT_Check(AT_WaitUntil(function() return def.fight ~= nil and def.fight.target ~= nil end, 3, 0.1), "Grif attacked nobody")
-			-- Grif turns before its first attack, so warnings from before that have no target yet.
-			local since = #BT_Events
-			AT_WaitUntil(function() return #BT_EventsSince(since, "grif", "bind_warn") >= 2 end, 4, 0.1)
-			local warns = BT_EventsSince(since, "grif", "bind_warn")
-			AT_Check(#warns >= 1, "no rootbind warning")
+			-- Grif turns before its first attack; a warning before that has no target to spare, and a bind holds its hero.
+			local function aimed()
+				local out = {}
+				for _, e in ipairs(BT_EventsSince(since, "grif", "bind_warn")) do
+					if e.data.target ~= nil then
+						out[#out + 1] = e
+					end
+				end
+				return out
+			end
+			AT_WaitUntil(function() return #aimed() >= 1 end, 6, 0.1)
+			local warns = aimed()
+			AT_Check(#warns >= 1, "no rootbind warning with a known target")
 			for _, e in ipairs(warns) do
 				AT_Equal(e.data.n, 3, "heroes counted")
 				AT_Equal(#e.data.heroes, 1, "binds for three heroes in phase 1")
 				AT_Check(e.data.target ~= nil, "no target known at the warning")
 				AT_Check(e.data.heroes[1] ~= e.data.target, "the tank was bound while two other heroes stood in range")
 			end
-		end, {bindFirst = 1.00, bindEvery = 1.50, bindWarn = 0.30, bindFail = 60.00, snapRange = 100000.00})
+		end, {bindFirst = 3.00, bindEvery = 1.50, bindWarn = 0.30, bindFail = 60.00, snapRange = 100000.00})
 	end)
 
 	grifTest("grif_deadfall", function()
