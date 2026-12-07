@@ -326,23 +326,31 @@ Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_cro
 - Terrain: the map's snow is the custom tile `cWc1` (`GetTerrainType` returns it), grass `Agrd`; `IsTerrainPathable` does not
   see trees (use `EnumDestructablesInRect`).
 
-### Stat panel (2026-12-08, not run in game)
+### Stat panel (2026-12-08, run in game on macOS)
 `systems/stat_panel*.lua` (`game_systems.md` "Stat panel"). Relied on and already shown: the boss meter's frames by type
 (plate, `TEXT`, typeless `BUTTON` + `BACKDROP`, `BlzFrameClick`), `BTNStatUp` as an icon path (player board),
 `BlzGetUnitArmor` with bonus armor, `GetUnitMoveSpeed` live, `BlzGetUnitAttackCooldown` = the base cooldown,
 `BlzGetUnitBaseDamage` with floor(0.5 x primary), max HP = `uhpm` + 15 x STR and max mana = `umpm` + 5 x INT, the `Ihpr` integer
-field of `Arel` copies, `Isx1` of `A597`, `BlzGetUnitAbilityByIndex` listing item abilities. Assumed, each with what could fail
-(`stat_panel_*` tests check them):
-- `OnUnitIndex` runs inside `CreateUnit` with the hero's final max HP, mana and armor and no items yet. If indexing came
-  later than the first item, the own life / armor would hold the item and the HP / Armor rows would stay white.
-- `UNIT_RF_HIT_POINTS_REGENERATION_RATE` / `UNIT_RF_MANA_REGENERATION` read the type's base rate without the attribute
-  part; `AIrm` `Imrp` multiplies the whole mana rate (base + INT part). Either wrong: HP/s or MP/s off
-  (`stat_panel_measured_rates` logs `FACT` measured against shown).
-- The attack interval is cooldown / (1 + 0.01 x AGI + `Isx1` sum), the engine's +400 % / -80 % clamp. Wrong: Attack Speed off
-  (`stat_panel_measured_rates` times the swings of a hero on a paused footman).
-- `BlzFrameGetText` returns the text set with its colour codes (the test also accepts it without).
-- A typeless `BUTTON` on `ORIGIN_FRAME_GAME_UI` placed over the console art above the item slots draws over the console and
-  takes the click there; not checked for a real mouse (the meter's close button is not either).
+field of `Arel` copies, `Isx1` of `A597`, `BlzGetUnitAbilityByIndex` listing item abilities. Checked in game 2026-12-08 (`stat_panel_*`, `FACT` lines; panel value vs measurement):
+- Confirmed: `OnUnitIndex` runs inside `CreateUnit`, before any item: a fresh `H001` records own life 70, mana 20, armor 2
+  (a tier-2 `H00B` life 1, mana 0: its `uhpm` / `umpm`), a bare hero shows no green row, `I03E` turns HP green.
+- Confirmed: `UNIT_RF_HIT_POINTS_REGENERATION_RATE` / `UNIT_RF_MANA_REGENERATION` return the type's base rate without the
+  attribute part, and `Imrp` multiplies the whole mana rate (INT part included). Level 35 `H001`: bare HP/s 1.17 vs
+  measured 1.17, MP/s 1.33 vs 1.33; with `I03E` (`Arel` +5), `I597`, `I031` (`AIrm` +100 %) HP/s 6.57 vs 6.58, MP/s 3.30
+  vs 3.30 (base + INT part 1.65, doubled).
+- Confirmed: attack interval = cooldown / (1 + 0.01 x AGI + `Isx1` sum): bare 2.20 / 1.22 = 1.803 s vs 1.800 s measured,
+  geared 2.20 / 1.33 = 1.654 s vs 1.650 s (5 swings each).
+- Confirmed: armor reduction 0.06 x armor / (1 + 0.06 x armor): armor 2 shows 10.71 %, a 200 physical `Damage.deal` hit
+  lost 125 at armor 2 and 140 at armor 0 (1 - 125/140 = 10.71 %). The 140 of 200 holds the hero defense type and
+  difficulty factors, which the panel leaves out on purpose.
+- `BlzFrameGetText` returns the text with its colour codes (`|cff40ff4066|r`).
+- The typeless `BUTTON` on `ORIGIN_FRAME_GAME_UI` over the console wall draws above the console art, and `BlzFrameClick`
+  on it and on the close button toggles / closes the panel. A real mouse click is not checked.
+- Not a stat panel fault: painting the fake player board a second time in one game (the board already painted by a
+  fake, restored, then repainted with 6 or 7 rows) crashed the game (`EXC_BAD_ACCESS` at address 0) at
+  `MultiboardDisplay` / the next frame, five runs out of five, also with the panel closed and with the board minimized first. The
+  first fake paint (`board_screenshot`) never crashed; the real board changes its row count only at build. So
+  `stat_panel_full` is captured inside `board_screenshot`, which paints once.
 
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).

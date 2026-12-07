@@ -735,7 +735,7 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   stock status) `buff_bar_own_immolation_stays_buff` (the Fallen's `A2F2` Wrath `B2F1` stays in the buff row) and
   `buff_bar_starfall_debuff` (Noaru's ultimate: debuff "Starfall" `AEsd` without a time, capture `buff_bar_starfall`).
 
-## Stat panel (`stat_panel_rules.lua`, `stat_panel.lua`, `stat_panel_panel.lua`, 2026-12-08, branch `feat/stat-panel`, not run in game)
+## Stat panel (`stat_panel_rules.lua`, `stat_panel.lua`, `stat_panel_panel.lua`, merged 2026-12-08 fe34cd5, run in game)
 
 Owner: "Стат-панель: таблица всех статов героя по кнопке рядом с инвентарём, как лист персонажа в WoW" (vault note
 `1 Обзор/Ресерч таланты и статы.md`, "Стат-панель", with the WoW picture). Each player sees his own hero
@@ -767,19 +767,19 @@ the hero's own value, white otherwise; every value is "-" before the pick.
 
   The constants mirror `war3mapMisc.txt` (`StatPanelRules.STR_LIFE` 15, `INT_MANA` 5, `STR_REGEN` 0.02, `INT_REGEN`
   0.04, `AGI_SPEED` 0.01); `ARMOR` 0.06 is the engine default `DefenseArmor` (the misc file has none; `damage_armor_types`
-  measures armor 10 taking 62.5 %). Damage Reduction is armor only: the hero defense type's 0.90 against "Normal"
+  measures armor 10 taking 62.5 %; `stat_panel_measured_rates` measures armor 2 taking 125 of 140, 10.71 % as shown). Damage Reduction is armor only: the hero defense type's 0.90 against "Normal"
   attacks and the difficulty factor are not in it. Green from a skill (Rage Strike crit, a block passive, Bulwark's
   life, Primal Balance's damage, Wolf form's cooldown) counts as a source like items.
 - **Own life, mana and armor.** No native reads a unit type's base life (`uhpm`), mana (`umpm`) or armor, so `StatPanel`
-  records them when a user's hero is indexed (`OnUnitIndex`, inside `CreateUnit`, before any item):
+  records them when a user's hero is indexed (`OnUnitIndex`, inside `CreateUnit`, before any item; confirmed in game, `H001` own life 70, mana 20, armor 2):
   `own = StatPanelRules.own{life - 15 x STR, mana - 5 x INT, armor}`; max HP = `uhpm` + 15 x STR and max mana = `umpm` +
   5 x INT hold at every level (`libs.md`, the attribute row), and AGI gives no armor here. Without a record (a hero
   indexed before `StatPanel.init`) life and mana lose only their attribute part and armor counts as own.
 - **Regeneration includes** the unit's base rate, the attribute part and flat (`Arel`) and percent (`AIrm`) item
   abilities, set abilities included (they are the same bases). **Not included:** buffs and auras (Rejuvenation, healing
   wards, the village fountain `n00V`, Unholy Aura types), regeneration type (night or blight only) and anything a
-  script heals. The `AIrm` percent is assumed to apply to the whole rate including the INT part (not measured; see
-  `stat_panel_measured_rates`). Attack Speed leaves out buffs too (Bloodlust, Berserk-type actives `Absk`, Endurance
+  script heals. Measured in game (`stat_panel_measured_rates`): the `AIrm` percent multiplies the whole rate, INT part
+  included (bare `H001` 1.33 MP/s, with `I031` +100 % 3.30 = 2 x (0.01 + 0.04 x 41)). Attack Speed leaves out buffs too (Bloodlust, Berserk-type actives `Absk`, Endurance
   Aura `AOae`, slows); Wolf form's speed is in, it changes the cooldown through `UnitDeltas`.
 - **Ability lists.** `StatPanel.LIFE_REGEN`, `MANA_REGEN`, `ATTACK_SPEED`: the stock id and every custom ability of
   that base in `war3map.w3a` except the unused CSS `Zx*`; `tests/stat_panel_abilities_test.py` fails when an ability of
@@ -796,24 +796,29 @@ the hero's own value, white otherwise; every value is "-" before the pick.
   `ORIGIN_FRAME_GAME_UI`: gold block titles (`|cffffcc00`) with a thin gold line under each, grey labels (`|cffbbbbbb`),
   values white (`|cffffffff`) or green (`|cff40ff40`), right-aligned in the same block width; the meter's `BTNCancel` close
   button at the top right; the stats button a typeless `BUTTON` with a `BTNStatUp` icon on `ORIGIN_FRAME_GAME_UI`,
-  always shown. Placement `StatPanelPanel.LAYOUT` (4:3 coordinates): top left (0.012, 0.435), block width 0.17
-  ("Spell Critical Damage" plus "1234-1456" at about 0.0055 per character), gap 0.006, row 0.0135 (the meter's
-  pitch): 0.356 x about 0.22, from y 0.435 down to about 0.21: under the buff bar (ends near 0.48) and the zone title
-  (0.45), left of the boss meter (from x 0.57) and the player board, above the cast bar (centre (0.40, 0.19), top 0.20).
-  Button `LAYOUT.button` top left (0.572, 0.148), 0.017 square: just above the right column of the item slots
-  (slot 0 is at about (0.53, 0.11)). Both are guesses for the game lane to tune from the capture.
+  always shown. Placement `StatPanelPanel.LAYOUT` (4:3 coordinates), tuned from game captures: top left (0.012, 0.435), block width
+  0.16 ("Spell Critical Damage" is about 0.104 wide, a value like "1234-1456" about 0.033), gap 0.014 between the
+  columns, row 0.0135 (the meter's pitch), plate alpha 235 (210 let snow show through): 0.344 x about 0.22, x 0.012-0.356,
+  y 0.435 down to about 0.21. Clear of the hero icons and the buff bar (end near 0.52), the zone title (centre
+  (0.40, 0.45), bottom near 0.44), the camera-centred hero's health bar (from x about 0.37), the boss meter (from x 0.57)
+  and the player board, the cast bar (top 0.20) and the idle-hero button below it (top about 0.207).
+  Button `LAYOUT.button` top left (0.567, 0.157), 0.022 square (the minimap buttons' size): on the console wall above the
+  right end of the inventory title, left of the command card (x 0.598), covering no slot, the title or the texts.
+  Captures `~/Downloads/claude/restoria/screens/stat_panel{,_snow,_button}{,_crop}.png`, `stat_panel_full.png`.
 - **Labels** follow the owner's table (Intellect, HP, MP, HP/s, MP/s, Move Speed), not the item tooltip glossary
   (`style.md`).
 - **Tests.** Plain: `tests/stat_panel_test.lua` (every row's value and format from a geared and a bare fixture, the
   green flag per row, the base of a geared hero equals the bare hero, Dodge / Parry after the cap, critical damage as a
   total, armor formula with negative armor, interval clamp, deltas, primary bonus, invisible differences stay white, no
-  hero gives dashes), `tests/stat_panel_abilities_test.py`. In game (`autotest/tests/stat_panel.lua`, not run yet):
+  hero gives dashes), `tests/stat_panel_abilities_test.py`. In game (`autotest/tests/stat_panel.lua`, green 2026-12-08):
   `stat_panel_command_toggles`, `stat_panel_rows_match_natives` (the picked hero, then a tier-1 hero one level below its
   tier-2 row: bare and all white, with `I03E` (+8 attributes, +150 HP, +5 HP/s) green, after a level up, after
   `Professions.swap`; every row equals the natives and `Stats.get` and the frame text), `stat_panel_button_toggles`
   (`BlzFrameClick` on the stats and close buttons), `stat_panel_closed_runs_no_refresh`, `stat_panel_measured_rates`
-  (HP/s, MP/s and the attack interval measured on an `H001` with `I03E`, `I597`, `I031` against the panel: `FACT`
-  lines), capture `stat_panel_screenshot` (`INFO SCREENSHOT stat_panel`, the same hero selected).
+  (on a bare `H001`, then with `I03E`, `I597`, `I031`: HP/s and MP/s over 3 s, damage reduction from two 200 physical
+  hits at the hero's armor and at armor 0, the attack interval from 5 swings on a paused footman; `FACT` lines), captures
+  `stat_panel_screenshot` (`stat_panel_button` closed, `stat_panel` open with two scripted buffs, `stat_panel_snow` the
+  camera over snow) and `stat_panel_full` inside `board_screenshot` (fake board expanded, fake boss meter, panel open).
 
 ## Suspicious code
 

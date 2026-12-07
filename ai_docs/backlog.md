@@ -3,18 +3,19 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
-- Stat panel (2026-12-08, branch `feat/stat-panel`, `systems/game_systems.md` "Stat panel"): not run in game. The game lane
-  runs `--only stat_panel_command_toggles,stat_panel_rows_match_natives,stat_panel_button_toggles,stat_panel_closed_runs_no_refresh,stat_panel_measured_rates,stat_panel_screenshot`
-  and looks at the `stat_panel` capture: the panel left of centre clear of the buff bar, zone title, cast bar and boss
-  meter, every label and value inside its block, and the stats button above the item slots covering no slot or label
-  (`StatPanelPanel.LAYOUT` is a guess). Open after that:
-  - The `FACT` lines of `stat_panel_measured_rates`: HP/s, MP/s (the `AIrm` percent on the INT part is assumed) and
-    the attack interval against the measured rates.
+- Stat panel (2026-12-08, merged fe34cd5, `systems/game_systems.md` "Stat panel"): ~~not run in game~~ (2026-12-08
+  game-lane run: every `stat_panel_*` green, 18/18 with the touched neighbours, no Lua errors). ~~`StatPanelPanel.LAYOUT` is
+  a guess~~ (tuned from captures, b8f888f: panel x 0.012-0.356, y 0.435-0.21; button 0.022 at (0.567, 0.157) above the
+  inventory title). ~~The `FACT` lines: HP/s, MP/s (the `AIrm` percent on the INT part is assumed) and the attack
+  interval~~ (all equal the measurement, damage reduction too; `systems/libs.md` "Stat panel"). Open:
   - Not in the numbers: regeneration and attack speed from buffs and auras (fountain, Rejuvenation, Bloodlust,
     Endurance Aura, slows), regeneration type, the hero defense type's 0.90 and the difficulty factor in Damage
     Reduction; the Soul Warden's wolf-mode dodge (`SoulWarden`, its own roll) is not in Dodge.
-  - Needs the owner: a real mouse click on the stats button and the close icon, 16:9 with the expanded multiboard, and
-    whether the plate swallows right-clicks on the world under it (as for the boss meter).
+  - Needs the owner: a real mouse click on the stats button and the close icon, 16:9 (captures were a wide window with
+    the 4:3 UI centred) with the expanded multiboard, multiplayer (each player sees only his own panel), and whether
+    the plate swallows right-clicks on the world under it (as for the boss meter).
+  - Test-only engine crash: a second fake paint of the player board in one game crashes the game (`systems/libs.md`
+    "Stat panel"); not reachable by the real board, which keeps its row count.
 - Boss loot slots (2026-12-07, merged 655b3a6, `design/boss_loot.md`): ~~not run in game~~ (2026-12-07 game-lane run:
   every `boss_drops_*`, `<boss>_respawn_drops_loot`, `bs_cospar_drop_row`, `dw_grif_loot_row`,
   `chain_trophy_drops_when_idle` pass). ~~Gold Coin `I029` assumed to come without charges~~ (it comes with 1, so four coins
