@@ -2,7 +2,7 @@
 
 Scope: items (pickup/drop dispatcher), bag, drops, item_sets, save_load, exp_gold, equipment, item_stats, creep_respawn
 (minus the three boss `Resp *` triggers), craft, teleport, damage_printer,
-skill_books, vote_kick, hold_move, buff bar. Libraries are documented separately; this file covers how systems use them.
+skill_books, vote_kick, hold_move, buff bar, stat panel. Libraries are documented separately; this file covers how systems use them.
 Original JASS: `source/triggers/<Name>.j`; CodeGen library: `source/custom/000_map_header.j`.
 Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); playable slots are ids 1..7.
 
@@ -27,6 +27,7 @@ Strings: `map/war3map.wts`. Player index is `GetConvertedPlayerId` (1-based); pl
 | `vote_kick.lua` | VKSetup, VKRefresh, VKCommands, VKEndKick | any chat starting with `-` |
 | `hold_move_rules.lua`, `hold_move.lua` | (Lua) `HoldMoveRules` (pure state machine), `HoldMove` (engine glue) | mouse down/up/move, unit order, death and deselect events, `-holdmove` |
 | `buff_bar_rules.lua`, `buff_bar.lua`, `buff_bar_panel.lua` | (Lua) `BuffBarRules` (pure), `BuffBar` (glue, scripted entry API), `BuffBarPanel` (frames) | 0.05 s timer, `Spells.onCast`, death and deindex, `-buffs` |
+| `stat_panel_rules.lua`, `stat_panel.lua`, `stat_panel_panel.lua` | (Lua) `StatPanelRules` (pure rows), `StatPanel` (glue), `StatPanelPanel` (frames) | `Items.onChanged`, hero level, unit index, 1 s timer, frame clicks, `-stats` |
 
 Init-time triggers run from `RunInitializationTriggers` (`main/trigger_init.lua`) in this order:
 CodeGen_Init, Exp_Init, Bound_Setup, Respmob_start, Configuration, VKSetup. `SafeCall(Drops.init)` runs from `InitCustomTriggers` after `Boss.init`.
@@ -733,6 +734,86 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   (`Amatista.poison` on the hero: debuff "Toxic Cloud", capture `buff_bar_toxic_cloud` with the hero selected for the
   stock status) `buff_bar_own_immolation_stays_buff` (the Fallen's `A2F2` Wrath `B2F1` stays in the buff row) and
   `buff_bar_starfall_debuff` (Noaru's ultimate: debuff "Starfall" `AEsd` without a time, capture `buff_bar_starfall`).
+
+## Stat panel (`stat_panel_rules.lua`, `stat_panel.lua`, `stat_panel_panel.lua`, 2026-12-08, branch `feat/stat-panel`, not run in game)
+
+Owner: "Стат-панель: таблица всех статов героя по кнопке рядом с инвентарём, как лист персонажа в WoW" (vault note
+`1 Обзор/Ресерч таланты и статы.md`, "Стат-панель", with the WoW picture). Each player sees his own hero
+(`udg_HeroPlayer[pid]`, so it follows the tier-1 / tier-2 swap) in four titled blocks laid out 2 x 2 as in the picture:
+Base Stats and Physical on top, Defenses and Spell below; label left, value right; a value is green when it beats
+the hero's own value, white otherwise; every value is "-" before the pick.
+
+- **Split.** `StatPanelRules` is engine-free (`tests/stat_panel_test.lua`): `values(input)` turns raw numbers into the
+  22 row values, `base(input)` builds the input of the same hero with no items and no sources, `model(input)` formats
+  both and sets the green flag (better than the base and a different text; for Attack Speed lower is better).
+  `StatPanel` reads the natives into `input` and owns the open state; `StatPanelPanel` paints.
+- **Rows and sources** (`input` field: native):
+
+  | Row | Value | Own value (green when beaten) |
+  |---|---|---|
+  | Strength, Agility, Intellect | `GetHeroStr/Agi/Int(h, true)`, integer | the same with `false` |
+  | HP, MP | `BlzGetUnitMaxHP`, `BlzGetUnitMaxMana` | own life / mana + 15 x base STR / 5 x base INT (below) |
+  | HP/s | `UNIT_RF_HIT_POINTS_REGENERATION_RATE` + 0.02 x STR + `Ihpr` of the item abilities based on `Arel`, one decimal | rate + 0.02 x base STR |
+  | MP/s | (`UNIT_RF_MANA_REGENERATION` + 0.04 x INT) x (1 + `Imrp` of the abilities based on `AIrm`), one decimal | rate + 0.04 x base INT |
+  | Damage | min-max of the first weapon: `BlzGetUnitBaseDamage` + dice x 1 / dice x sides + `Stats.attackBonus` | base damage - `UnitDeltas` `baseDamage` - floor(0.5 x primary) + floor(0.5 x base primary), no item bonus |
+  | Attack Speed | `BlzGetUnitAttackCooldown` / (1 + 0.01 x AGI + `Isx1` of the abilities based on `AIsx`), clamped to x0.2..x5, seconds with two decimals | `UnitDeltas.base` cooldown / (1 + 0.01 x base AGI) |
+  | Critical Chance, Spell Critical Chance, Casting Speed, Spell Power, Heal Power | `Stats.get`, percent with one decimal | 0 |
+  | Critical Damage, Spell Critical Damage | `CombatStats.CRIT_BASE` + `Stats.get`, the total multiplier in percent ("150 %", "183.7 %") | 150 % |
+  | Armor | `BlzGetUnitArmor`, one decimal without ".0" | own armor (below) |
+  | Damage Reduction | armor x 0.06 / (1 + armor x 0.06), negative armor 0.94^-armor - 1; percent | from own armor |
+  | Dodge, Parry | `CombatStats.avoidChances(Stats.get dodge, parry)`: the effective chances after the 50 % cap | 0 |
+  | Block | `HeroPassives.blockChance` (Druid Armour `A01B` 25 %) or, in bear mode, `SoulWarden.blockChance`; percent | 0 |
+  | Move Speed | `GetUnitMoveSpeed` (live: items, slows), integer | `GetUnitDefaultMoveSpeed` |
+
+  The constants mirror `war3mapMisc.txt` (`StatPanelRules.STR_LIFE` 15, `INT_MANA` 5, `STR_REGEN` 0.02, `INT_REGEN`
+  0.04, `AGI_SPEED` 0.01); `ARMOR` 0.06 is the engine default `DefenseArmor` (the misc file has none; `damage_armor_types`
+  measures armor 10 taking 62.5 %). Damage Reduction is armor only: the hero defense type's 0.90 against "Normal"
+  attacks and the difficulty factor are not in it. Green from a skill (Rage Strike crit, a block passive, Bulwark's
+  life, Primal Balance's damage, Wolf form's cooldown) counts as a source like items.
+- **Own life, mana and armor.** No native reads a unit type's base life (`uhpm`), mana (`umpm`) or armor, so `StatPanel`
+  records them when a user's hero is indexed (`OnUnitIndex`, inside `CreateUnit`, before any item):
+  `own = StatPanelRules.own{life - 15 x STR, mana - 5 x INT, armor}`; max HP = `uhpm` + 15 x STR and max mana = `umpm` +
+  5 x INT hold at every level (`libs.md`, the attribute row), and AGI gives no armor here. Without a record (a hero
+  indexed before `StatPanel.init`) life and mana lose only their attribute part and armor counts as own.
+- **Regeneration includes** the unit's base rate, the attribute part and flat (`Arel`) and percent (`AIrm`) item
+  abilities, set abilities included (they are the same bases). **Not included:** buffs and auras (Rejuvenation, healing
+  wards, the village fountain `n00V`, Unholy Aura types), regeneration type (night or blight only) and anything a
+  script heals. The `AIrm` percent is assumed to apply to the whole rate including the INT part (not measured; see
+  `stat_panel_measured_rates`). Attack Speed leaves out buffs too (Bloodlust, Berserk-type actives `Absk`, Endurance
+  Aura `AOae`, slows); Wolf form's speed is in, it changes the cooldown through `UnitDeltas`.
+- **Ability lists.** `StatPanel.LIFE_REGEN`, `MANA_REGEN`, `ATTACK_SPEED`: the stock id and every custom ability of
+  that base in `war3map.w3a` except the unused CSS `Zx*`; `tests/stat_panel_abilities_test.py` fails when an ability of
+  those bases is added or removed without the list. The ability getters read a data field by position, so only listed
+  abilities are read (as `Stats.attackBonus` does). Every listed copy counts (two items with one ability give it twice).
+- **Open state and refresh** (game state on every client; synced chat, frame and unit events and timers; the panel
+  only shows, hides and sets texts inside the local player's draw): `-stats` (exact), the stats button and the close
+  button toggle / close it per player; not saved. While open the rows are recomputed on opening, 0 s after an item change
+  of the hero (`Items.onChanged`; natives still count an item inside its drop event), a hero level up, the index of a
+  new hero of that player (profession swap, `-load`), and every `StatPanel.TICK` (1 s); never while closed.
+  `StatPanel.refreshes(p)` counts them, `StatPanel.model(p)` is the last model.
+- **Frames** (`StatPanelPanel`, by type, no fdf / toc / imports, the boss damage meter's look): a black
+  `SIMPLESTATUSBAR` plate under `ConsoleUI` (`teamcolor00` tinted black, alpha 210), `TEXT` frames on a `FRAME` root under
+  `ORIGIN_FRAME_GAME_UI`: gold block titles (`|cffffcc00`) with a thin gold line under each, grey labels (`|cffbbbbbb`),
+  values white (`|cffffffff`) or green (`|cff40ff40`), right-aligned in the same block width; the meter's `BTNCancel` close
+  button at the top right; the stats button a typeless `BUTTON` with a `BTNStatUp` icon on `ORIGIN_FRAME_GAME_UI`,
+  always shown. Placement `StatPanelPanel.LAYOUT` (4:3 coordinates): top left (0.012, 0.435), block width 0.17
+  ("Spell Critical Damage" plus "1234-1456" at about 0.0055 per character), gap 0.006, row 0.0135 (the meter's
+  pitch): 0.356 x about 0.22, from y 0.435 down to about 0.21: under the buff bar (ends near 0.48) and the zone title
+  (0.45), left of the boss meter (from x 0.57) and the player board, above the cast bar (centre (0.40, 0.19), top 0.20).
+  Button `LAYOUT.button` top left (0.572, 0.148), 0.017 square: just above the right column of the item slots
+  (slot 0 is at about (0.53, 0.11)). Both are guesses for the game lane to tune from the capture.
+- **Labels** follow the owner's table (Intellect, HP, MP, HP/s, MP/s, Move Speed), not the item tooltip glossary
+  (`style.md`).
+- **Tests.** Plain: `tests/stat_panel_test.lua` (every row's value and format from a geared and a bare fixture, the
+  green flag per row, the base of a geared hero equals the bare hero, Dodge / Parry after the cap, critical damage as a
+  total, armor formula with negative armor, interval clamp, deltas, primary bonus, invisible differences stay white, no
+  hero gives dashes), `tests/stat_panel_abilities_test.py`. In game (`autotest/tests/stat_panel.lua`, not run yet):
+  `stat_panel_command_toggles`, `stat_panel_rows_match_natives` (the picked hero, then a tier-1 hero one level below its
+  tier-2 row: bare and all white, with `I03E` (+8 attributes, +150 HP, +5 HP/s) green, after a level up, after
+  `Professions.swap`; every row equals the natives and `Stats.get` and the frame text), `stat_panel_button_toggles`
+  (`BlzFrameClick` on the stats and close buttons), `stat_panel_closed_runs_no_refresh`, `stat_panel_measured_rates`
+  (HP/s, MP/s and the attack interval measured on an `H001` with `I03E`, `I597`, `I031` against the panel: `FACT`
+  lines), capture `stat_panel_screenshot` (`INFO SCREENSHOT stat_panel`, the same hero selected).
 
 ## Suspicious code
 
