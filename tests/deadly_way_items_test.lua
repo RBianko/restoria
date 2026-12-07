@@ -107,34 +107,38 @@ for _, r in ipairs(Drops.creeps) do
 		zoneRows[r.unit] = r
 	end
 end
+local MATERIALS = {I540 = true, I541 = true, I542 = true}
 for _, unit in ipairs({"n5C1", "n5C4", "n5C5", "n5C6", "n5C7"}) do
 	local r = zoneRows[unit]
-	check(r ~= nil and r.pick == "one", unit .. " has a creep row")
-	local cascade = 0
-	for _, e in ipairs(r.entries) do
-		check(isItem(e.code), unit .. ": " .. e.code .. " is not created")
-		if e.independent then
-			check(e.code == "I540" or e.code == "I541" or e.code == "I542", unit .. ": only materials roll on their own")
-		elseif scrolls[e.code] then
-			local name = field(scrolls[e.code], "unam")
-			check(name:find("(45th level)", 1, true) or name:find("(50th level)", 1, true), unit .. ": " .. e.code .. " is a recipe of the zone")
-			cascade = cascade + e.chance
-		else
-			check(field(items[e.code], "ihtp") >= 45, unit .. ": equipment is of the zone")
-			cascade = cascade + e.chance
+	check(r ~= nil and r.groups ~= nil, unit .. " has a creep row")
+	local byName = {}
+	for _, g in ipairs(r.groups) do
+		byName[g.name] = g
+		for _, e in ipairs(g.entries) do
+			check(isItem(e.code), unit .. ": " .. e.code .. " is not created")
+			if g.name == "materials" then
+				check(MATERIALS[e.code], unit .. ": " .. e.code .. " is not a zone material")
+			elseif g.name == "recipes" then
+				check(scrolls[e.code] ~= nil, unit .. ": " .. e.code .. " is not a recipe scroll")
+				local name = field(scrolls[e.code], "unam")
+				check(name:find("(45th level)", 1, true) or name:find("(50th level)", 1, true), unit .. ": " .. e.code .. " is a recipe of the zone")
+			elseif g.name == "gear" or g.name == "crafted" then
+				check(field(items[e.code], "ihtp") >= 45, unit .. ": equipment is of the zone")
+			end
 		end
 	end
-	check(cascade > 0 and cascade <= 3, unit .. ": equipment cascade adds up to " .. cascade .. " %")
-	check(r.entries[1].code == "I540", unit .. ": every creep of the zone rolls Grave Dust first")
+	check(byName.materials and byName.materials.entries[1].code == "I540" and byName.materials.chance >= 12, unit .. ": every creep of the zone drops Grave Dust")
+	check(byName.recipes and byName.recipes.chance == 5, unit .. ": recipes at 5 %")
+	check(byName.gear and byName.gear.chance > 0 and byName.gear.chance <= 3, unit .. ": gear stays rare")
 end
 check(zoneRows.n5C2 == nil and zoneRows.n5C3 == nil, "Bone Pile and Risen Bonewalker are helpers without drops")
-check(#zoneRows.n5C7.entries == 6 and zoneRows.n5C7.entries[2].code == "I540", "the elite Abomination rolls Grave Dust twice")
+check(zoneRows.n5C7.groups[2].name == "materials" and zoneRows.n5C7.groups[2].chance == 20, "the elite Abomination drops Grave Dust at 20 %")
 
 local grif
 for _, r in ipairs(Drops.bosses) do
 	if r.boss == "grif" then grif = r end
 end
-check(grif ~= nil and grif.pick == "each", "Grif boss row rolls every entry")
+check(grif ~= nil, "Grif boss row")
 local count = {}
 for _, e in ipairs(grif.entries) do
 	check(isItem(e.code), "grif: " .. e.code .. " is not created")

@@ -559,6 +559,29 @@ do
 		end)
 	end
 
+	-- Every chance roll misses (100 is above all of Cospar's chances), so the three items come from the minimum rule.
+	AT_Test("boss_drops_at_least_three", function()
+		local id = "cospar"
+		if Boss.get(id).state == Boss.DEAD then
+			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned")
+			AT_Wait(0.5)
+		end
+		local native = Drops.random
+		Drops.random = function()
+			return 100
+		end
+		local ok, err = pcall(function()
+			BT_Leave()
+			local loot = killForLoot(id):gsub("I581,?", ""):gsub(",$", "")
+			AT_Log("INFO " .. id .. " drops with every roll missing: [" .. loot .. "]")
+			AT_Equal(loot, "I594,I595,I596", id .. " leaves three items with every roll missing")
+			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned after the kill")
+			AT_Wait(0.5)
+		end)
+		Drops.random = native
+		AT_Check(ok, err)
+	end)
+
 	AT_Test("bernaoz_aura_lasts_9s", function()
 		checkAuraLasts9s(Boss.unit("bernaoz"))
 	end)

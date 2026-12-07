@@ -25,7 +25,7 @@ function GetUnitTypeId(u) return FourCC(u.code) end
 function GetUnitX(u) return u.x end
 function GetUnitY(u) return u.y end
 function GetHeroLevel(u) return u.level end
-function AddHeroXP() end
+ExpGold = {reward = function() end}
 function GetPlayersAll() return "all" end
 function QuestMessageBJ() end
 function QuestMessageAllies() end

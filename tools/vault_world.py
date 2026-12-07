@@ -206,20 +206,27 @@ def stat_lines(props):
 def drop_section(row, names, conditions):
     if not row:
         return "Дропа нет.", []
-    mode = "каждая строка роллится отдельно" if row["pick"] == "each" else \
-        "каскадом: строки по порядку, первая выпавшая — единственная (кроме помеченных «отдельно»)"
     table, links = [], []
-    for entry in row["entries"]:
+
+    def item(entry):
         code = entry.get("code")
         name = names.get(code, code) if code else entry.get("make")
-        notes = []
-        if entry.get("independent"):
-            notes.append("отдельно")
-        if entry.get("when"):
-            notes.append(conditions.get(code, "по условию"))
-        table.append((link(name), "%g %%" % entry["chance"], ", ".join(notes)))
         if link(name) not in links:
             links.append(link(name))
+        return link(name), (conditions.get(code, "по условию") if entry.get("when") else "")
+    if "groups" in row:
+        for group in row["groups"]:
+            total = sum(e["weight"] for e in group["entries"])
+            for entry in group["entries"]:
+                name, note = item(entry)
+                table.append((group["name"], "%g %%" % group["chance"], name,
+                              "%g %%" % round(group["chance"] * entry["weight"] / total, 2), note))
+        mode = "группы роллятся независимо, выпавшая группа даёт один свой предмет по весу"
+        return "Режим: %s.\n\n%s" % (mode, md_table(["Группа", "Шанс группы", "Предмет", "Шанс за убийство", "Примечание"], table)), links
+    for entry in row["entries"]:
+        name, note = item(entry)
+        table.append((name, "%g %%" % entry["chance"], note))
+    mode = "каждая строка роллится отдельно"
     return "Режим: %s.\n\n%s" % (mode, md_table(["Предмет", "Шанс", "Примечание"], table)), links
 
 

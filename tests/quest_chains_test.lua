@@ -29,7 +29,7 @@ function GetOwningPlayer(u) return u.owner end
 function GetConvertedPlayerId(p) return p.id + 1 end
 function GetUnitTypeId(u) return FourCC(u.code) end
 function GetHeroLevel(u) return u.level end
-function AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
+ExpGold = {reward = function(u, xp) u.xp = (u.xp or 0) + xp end}
 function GetPlayersAll() return "all" end
 function IsQuestCompleted(q) return q.completed == true end
 

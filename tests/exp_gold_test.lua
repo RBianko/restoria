@@ -35,4 +35,39 @@ end
 assert(not ExpGold.excluded(FourCC("n019")), "ordinary creep counts")
 ExpGold.exclude("nsog")
 assert(ExpGold.excluded(FourCC("nsog")), "helper type excluded")
+local eyeCandy, effects, tags = {}, {}, {}
+function GetHeroLevel(u) return u.level end
+function AddHeroXP(u, xp, show)
+	eyeCandy[#eyeCandy + 1] = show
+	u.xp = u.xp + xp
+	u.level = 1 + u.xp // 100
+end
+function AddSpecialEffectTarget(model, u, point) local e = {model = model, unit = u, point = point}; effects[#effects + 1] = e; return e end
+function DestroyEffect(e) e.destroyed = true end
+function I2S(i) return tostring(i) end
+local me, other = {}, {}
+function GetLocalPlayer() return me end
+function GetOwningPlayer(u) return u.owner end
+function CreateTextTagUnitBJ(text, u) local t = {text = text, unit = u}; tags[#tags + 1] = t; return t end
+function SetTextTagVelocityBJ(t) t.moving = true end
+function SetTextTagPermanent(t, v) t.permanent = v end
+function SetTextTagLifespan(t, v) t.lifespan = v end
+function SetTextTagFadepoint() end
+
+local hero = {owner = me, xp = 0, level = 1}
+ExpGold.grant(hero, 40)
+assert(hero.xp == 40 and #effects == 0, "no level-up effect without a level")
+ExpGold.grant(hero, 250)
+assert(hero.level == 3 and #effects == 1 and effects[1].unit == hero and effects[1].destroyed, "one level-up effect for a grant that levels")
+assert(effects[1].model:find("LevelupCaster", 1, true), "stock level-up model")
+for _, show in ipairs(eyeCandy) do
+	assert(show == false, "XP granted without engine eye candy (its own XP text)")
+end
+assert(#tags == 0, "grant alone creates no text")
+
+ExpGold.reward(hero, 25)
+assert(hero.xp == 315 and #tags == 1 and tags[1].text == "|cFF660C6A+25 Exp" and tags[1].unit == hero, "a quest reward floats one +N Exp tag over the hero")
+assert(tags[1].moving and tags[1].permanent == false and tags[1].lifespan == 3.00, "the reward tag floats and expires")
+ExpGold.reward({owner = other, xp = 0, level = 1}, 25)
+assert(#tags == 1, "the reward tag is shown to the hero's owner only")
 print("EXP_GOLD_OK")

@@ -457,7 +457,7 @@ do
 				local h = udg_HeroPlayer[i]
 				if h and inWindow(q, h) then
 					SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + q.gold)
-					AddHeroXP(h, q.exp, true)
+					ExpGold.reward(h, q.exp)
 					if q.heroItemId ~= nil then
 						local it = CreateItem(q.heroItemId, GetUnitX(h), GetUnitY(h))
 						Items.bind(it, p)

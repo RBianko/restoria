@@ -3,41 +3,111 @@ Drops = {}
 do
 	local CREEP_EFFECT = "Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl"
 
-	-- pick "one": entries roll in order and the first hit is the only drop; pick "each": every entry rolls on its own.
-	-- An entry is {item, chance} or {make = name, chance = n}; `when` gates it at death time;
-	-- `independent = true` rolls on its own and never ends a "one" cascade.
-	-- Crafted items come finished only from bosses; creeps drop their recipe, the item itself at 0.1 % at most.
+	-- A creep row is a list of groups. Each group rolls once on its own; a hit drops one of its items, picked by weight.
+	-- An item is a rawcode (weight 1), {rawcode, weight} or {make = name, weight = n}; `when` gates it at death time.
+	-- Crafted items come finished only from bosses; creeps drop their recipe, the item itself at 0.5 % per group at most.
 	local ZONES = {
 		{zone = "Wolf Forest", creeps = {
-			{unit = "n001", items = {{"I01F", 5}, {"I00F", 5}, {"I00I", 5}}},
-			{unit = "n002", items = {{"I00C", 5}, {"I008", 5}, {"I00G", 5}}},
-			{unit = "n005", items = {{"I01F", 4}, {"I00A", 5}, {"I015", 5}}},
+			{unit = "n001", groups = {
+				{name = "materials", chance = 10, items = {"I01F"}},
+				{name = "gear", chance = 5, items = {"I00F", "I00I"}},
+			}},
+			{unit = "n002", groups = {
+				{name = "gear", chance = 5, items = {"I00C", "I008", "I00G"}},
+			}},
+			{unit = "n005", groups = {
+				{name = "materials", chance = 10, items = {"I01F"}},
+				{name = "gear", chance = 5, items = {"I00A", "I015"}},
+			}},
 		}},
 		{zone = "Deep Forest", creeps = {
-			{unit = "n009", items = {{"I01F", 5}, {"I00H", 5}, {"I00D", 6}}},
-			{unit = "n007", items = {{"I01F", 10}, {"I00J", 5}, {"I02C", 5}, {"I01P", 5}}},
-			{unit = "n00H", items = {{"I01H", 5}, {"I018", 10}, {"I00B", 5}, {"I000", 5}}},
+			{unit = "n009", groups = {
+				{name = "materials", chance = 10, items = {"I01F"}},
+				{name = "gear", chance = 5, items = {{"I00H", 5}, {"I00D", 6}}},
+			}},
+			{unit = "n007", groups = {
+				{name = "materials", chance = 10, items = {"I01F"}},
+				{name = "gear", chance = 5, items = {"I00J", "I02C", "I01P"}},
+			}},
+			{unit = "n00H", groups = {
+				{name = "materials", chance = 10, items = {"I01H"}},
+				{name = "gear", chance = 5, items = {{"I018", 10}, {"I00B", 5}, {"I000", 5}}},
+			}},
 		}},
 		{zone = "Poisonous Lands", creeps = {
-			{unit = "n00C", items = {{"I02H", 5}, {"I01M", 5}, {"I00B", 5}, {"I000", 5}, {"I01L", 0.1}}},
-			{unit = "n00D", items = {{"I01N", 5}, {"I02G", 5}, {"I02E", 5}, {"I00L", 5}, {"I01O", 0.1}}},
+			{unit = "n00C", groups = {
+				{name = "recipes", chance = 5, items = {"I01M"}},
+				{name = "gear", chance = 5, items = {"I02H", "I00B", "I000"}},
+				{name = "crafted", chance = 0.1, items = {"I01L"}},
+			}},
+			{unit = "n00D", groups = {
+				{name = "recipes", chance = 5, items = {"I01N"}},
+				{name = "gear", chance = 5, items = {"I02G", "I02E", "I00L"}},
+				{name = "crafted", chance = 0.1, items = {"I01O"}},
+			}},
 		}},
 		{zone = "Magic Grove", creeps = {
-			{unit = "n006", items = {{"I02R", 5}, {"I025", 5}, {"I02W", 5}, {"I022", 5}, {"I02N", 0.1}, {"I024", 0.1}, {"I027", 0.1}, {"I01E", 0.1}}},
-			{unit = "n003", items = {{"I02T", 5}, {"I01T", 5}, {"I01A", 5}, {"I02Q", 5}, {"I02O", 0.1}, {"I01Q", 0.1}, {"I021", 0.1}, {"I026", 0.1}}},
+			{unit = "n006", groups = {
+				{name = "recipes", chance = 5, items = {"I02R", "I025", "I02W", "I022"}},
+				{name = "crafted", chance = 0.4, items = {"I02N", "I024", "I027", "I01E"}},
+			}},
+			{unit = "n003", groups = {
+				{name = "recipes", chance = 5, items = {"I02T", "I01T", "I01A", "I02Q"}},
+				{name = "crafted", chance = 0.4, items = {"I02O", "I01Q", "I021", "I026"}},
+			}},
 		}},
 		{zone = "Frozen Valley", creeps = {
-			{unit = "ngh2", items = {{"I03I", 10, independent = true}, {"I044", 1}, {"I03C", 1}, {"I045", 1}}},
-			{unit = "ndmu", items = {{"I03I", 12, independent = true}, {"I039", 1}, {"I03A", 1}, {"I045", 0.5}}},
-			{unit = "n019", items = {{"I03I", 14, independent = true}, {"I561", 0.75}, {"I562", 0.75}, {"I044", 0.5}, {"I03R", 0.1}, {"I03U", 0.1}}},
-			{unit = "n01A", items = {{"I03I", 16, independent = true}, {"I560", 0.75}, {"I562", 0.75}, {"I039", 0.5}, {"I03N", 0.1}, {"I03U", 0.1}}},
+			{unit = "ngh2", groups = {
+				{name = "recipes", chance = 5, items = {"I044", "I045"}},
+				{name = "materials", chance = 10, items = {"I03I"}},
+				{name = "gear", chance = 1, items = {"I03C"}},
+			}},
+			{unit = "ndmu", groups = {
+				{name = "recipes", chance = 5, items = {"I045"}},
+				{name = "materials", chance = 12, items = {"I03I"}},
+				{name = "gear", chance = 2, items = {"I039", "I03A"}},
+			}},
+			{unit = "n019", groups = {
+				{name = "recipes", chance = 5, items = {{"I561", 0.75}, {"I562", 0.75}, {"I044", 0.5}}},
+				{name = "materials", chance = 14, items = {"I03I"}},
+				{name = "crafted", chance = 0.2, items = {"I03R", "I03U"}},
+			}},
+			{unit = "n01A", groups = {
+				{name = "recipes", chance = 5, items = {"I560", "I562"}},
+				{name = "materials", chance = 16, items = {"I03I"}},
+				{name = "gear", chance = 0.5, items = {"I039"}},
+				{name = "crafted", chance = 0.2, items = {"I03N", "I03U"}},
+			}},
 		}},
 		{zone = "The Deadly Way", creeps = {
-			{unit = "n5C1", items = {{"I540", 12, independent = true}, {"I502", 1}, {"I500", 1}, {"I555", 0.5}}},
-			{unit = "n5C4", items = {{"I540", 12, independent = true}, {"I541", 10, independent = true}, {"I565", 0.75}, {"I503", 1}, {"I555", 0.5}, {"I516", 0.1}}},
-			{unit = "n5C5", items = {{"I540", 14, independent = true}, {"I554", 1}, {"I505", 1}, {"I553", 0.5}}},
-			{unit = "n5C6", items = {{"I540", 14, independent = true}, {"I542", 10, independent = true}, {"I564", 0.75}, {"I554", 0.5}, {"I505", 0.5}, {"I513", 0.1}}},
-			{unit = "n5C7", items = {{"I540", 20, independent = true}, {"I540", 20, independent = true}, {"I563", 1}, {"I553", 1}, {"I500", 0.5}, {"I510", 0.1}}},
+			{unit = "n5C1", groups = {
+				{name = "recipes", chance = 5, items = {"I555"}},
+				{name = "materials", chance = 12, items = {"I540"}},
+				{name = "gear", chance = 2, items = {"I502", "I500"}},
+			}},
+			{unit = "n5C4", groups = {
+				{name = "recipes", chance = 5, items = {{"I565", 0.75}, {"I555", 0.5}}},
+				{name = "materials", chance = 12, items = {{"I540", 12}, {"I541", 10}}},
+				{name = "gear", chance = 1, items = {"I503"}},
+				{name = "crafted", chance = 0.1, items = {"I516"}},
+			}},
+			{unit = "n5C5", groups = {
+				{name = "recipes", chance = 5, items = {{"I554", 1}, {"I553", 0.5}}},
+				{name = "materials", chance = 14, items = {"I540"}},
+				{name = "gear", chance = 1, items = {"I505"}},
+			}},
+			{unit = "n5C6", groups = {
+				{name = "recipes", chance = 5, items = {{"I564", 0.75}, {"I554", 0.5}}},
+				{name = "materials", chance = 14, items = {{"I540", 14}, {"I542", 10}}},
+				{name = "gear", chance = 0.5, items = {"I505"}},
+				{name = "crafted", chance = 0.1, items = {"I513"}},
+			}},
+			{unit = "n5C7", groups = {
+				{name = "recipes", chance = 5, items = {"I563", "I553"}},
+				{name = "materials", chance = 20, items = {"I540"}},
+				{name = "gear", chance = 0.5, items = {"I500"}},
+				{name = "crafted", chance = 0.1, items = {"I510"}},
+			}},
 		}},
 	}
 
@@ -101,7 +171,51 @@ do
 		return type(code) == "string" and code:match("^%w%w%w%w$") ~= nil
 	end
 
-	local ENTRY_KEYS = {[1] = true, [2] = true, make = true, chance = true, when = true, independent = true}
+	local function checkKeys(t, keys, label)
+		for key in pairs(t) do
+			if not keys[key] then
+				error(label .. ": unknown field " .. tostring(key), 3)
+			end
+		end
+	end
+
+	local function checkPercent(value, label, what)
+		if type(value) ~= "number" or value <= 0 or value > 100 then
+			error(label .. ": " .. what .. " must be above 0 and at most 100", 3)
+		end
+	end
+
+	-- amount is "chance" (boss entries) or "weight" (group items).
+	local function compileEntry(entry, label, amount)
+		if type(entry) == "string" and amount == "weight" then
+			entry = {entry, 1}
+		end
+		if type(entry) ~= "table" then
+			error(label .. ": " .. tostring(entry) .. " is not an item rawcode", 3)
+		end
+		checkKeys(entry, {[1] = true, [2] = true, make = true, [amount] = true, when = true}, label)
+		local compiled = {when = entry.when}
+		if entry.make ~= nil then
+			if type(entry.make) ~= "string" or entry[1] ~= nil or entry[2] ~= nil then
+				error(label .. ": a make entry is {make = name, " .. amount .. " = n}", 3)
+			end
+			compiled.make, compiled[amount] = entry.make, entry[amount]
+		else
+			if not isCode(entry[1]) or entry[amount] ~= nil then
+				error(label .. ": " .. tostring(entry[1]) .. " is not an item rawcode", 3)
+			end
+			compiled.code, compiled.typeId, compiled[amount] = entry[1], FourCC(entry[1]), entry[2]
+		end
+		if amount == "chance" then
+			checkPercent(compiled.chance, label, "chance")
+		elseif type(compiled.weight) ~= "number" or compiled.weight <= 0 then
+			error(label .. ": weight must be above 0", 3)
+		end
+		if compiled.when ~= nil and type(compiled.when) ~= "function" then
+			error(label .. ": when must be a function", 3)
+		end
+		return compiled
+	end
 
 	function Drops.compileItems(items, name)
 		if type(items) ~= "table" or #items == 0 then
@@ -109,45 +223,38 @@ do
 		end
 		local list = {}
 		for i = 1, #items do
-			local entry = items[i]
-			local label = name .. " item " .. i
-			for key in pairs(entry) do
-				if not ENTRY_KEYS[key] then
-					error(label .. ": unknown field " .. tostring(key), 2)
-				end
-			end
-			local compiled = {when = entry.when, independent = entry.independent}
-			if entry.independent ~= nil and entry.independent ~= true then
-				error(label .. ": independent must be true or absent", 2)
-			end
-			if entry.make ~= nil then
-				if type(entry.make) ~= "string" or entry[1] ~= nil or entry[2] ~= nil then
-					error(label .. ": a make entry is {make = name, chance = n}", 2)
-				end
-				compiled.make, compiled.chance = entry.make, entry.chance
-			else
-				if not isCode(entry[1]) or entry.chance ~= nil then
-					error(label .. ": " .. tostring(entry[1]) .. " is not an item rawcode", 2)
-				end
-				compiled.code, compiled.typeId, compiled.chance = entry[1], FourCC(entry[1]), entry[2]
-			end
-			if type(compiled.chance) ~= "number" or compiled.chance <= 0 or compiled.chance > 100 then
-				error(label .. ": chance must be above 0 and at most 100", 2)
-			end
-			if compiled.when ~= nil and type(compiled.when) ~= "function" then
-				error(label .. ": when must be a function", 2)
-			end
-			list[i] = compiled
+			list[i] = compileEntry(items[i], name .. " item " .. i, "chance")
 		end
 		return list
 	end
 
-	local function pickOf(row, default, name)
-		local pick = row.pick or default
-		if pick ~= "one" and pick ~= "each" then
-			error(name .. ": pick must be \"one\" or \"each\"", 3)
+	local GROUP_KEYS = {name = true, chance = true, items = true}
+
+	function Drops.compileGroups(groups, name)
+		if type(groups) ~= "table" or #groups == 0 then
+			error(name .. ": no groups", 2)
 		end
-		return pick
+		local list, names = {}, {}
+		for i = 1, #groups do
+			local group = groups[i]
+			local label = name .. " group " .. i
+			checkKeys(group, GROUP_KEYS, label)
+			if type(group.name) ~= "string" or names[group.name] then
+				error(label .. ": missing or duplicate group name " .. tostring(group.name), 2)
+			end
+			names[group.name] = true
+			label = name .. " " .. group.name
+			checkPercent(group.chance, label, "chance")
+			if type(group.items) ~= "table" or #group.items == 0 then
+				error(label .. ": no items", 2)
+			end
+			local entries = {}
+			for j = 1, #group.items do
+				entries[j] = compileEntry(group.items[j], label .. " item " .. j, "weight")
+			end
+			list[i] = {name = group.name, chance = group.chance, entries = entries}
+		end
+		return list
 	end
 
 	function Drops.compile(zones, bosses)
@@ -161,13 +268,14 @@ do
 			for j = 1, #(zone.creeps or {}) do
 				local row = zone.creeps[j]
 				local name = "Drops: " .. zone.zone .. " " .. tostring(row.unit)
+				checkKeys(row, {unit = true, groups = true}, name)
 				if not isCode(row.unit) then
 					error(name .. ": unit is not a rawcode", 2)
 				end
 				if byUnit[row.unit] then
 					error(name .. ": unit listed twice", 2)
 				end
-				local compiled = {zone = zone.zone, unit = row.unit, typeId = FourCC(row.unit), pick = pickOf(row, "one", name), entries = Drops.compileItems(row.items, name)}
+				local compiled = {zone = zone.zone, unit = row.unit, typeId = FourCC(row.unit), groups = Drops.compileGroups(row.groups, name)}
 				byUnit[row.unit] = compiled
 				creeps[#creeps + 1] = compiled
 			end
@@ -176,10 +284,11 @@ do
 		for i = 1, #bosses do
 			local row = bosses[i]
 			local name = "Drops: boss " .. tostring(row.boss)
+			checkKeys(row, {boss = true, items = true}, name)
 			if type(row.boss) ~= "string" or byBoss[row.boss] then
 				error(name .. ": missing or duplicate boss id", 2)
 			end
-			local compiled = {boss = row.boss, pick = pickOf(row, "each", name), entries = Drops.compileItems(row.items, name)}
+			local compiled = {boss = row.boss, entries = Drops.compileItems(row.items, name)}
 			byBoss[row.boss] = compiled
 			bossRows[#bossRows + 1] = compiled
 		end
@@ -188,16 +297,85 @@ do
 
 	Drops.creeps, Drops.bosses = Drops.compile(ZONES, BOSSES)
 
-	-- random() returns a number in [0, 100]; an entry hits when it is at most the chance.
-	function Drops.roll(entries, pick, random)
+	local function open(entry)
+		return entry.when == nil or entry.when()
+	end
+
+	-- random() returns a number in [0, 100]; an entry hits when it is at most the chance. An entry whose when is false does not roll.
+	function Drops.roll(entries, random)
 		local hits = {}
-		local picked = false
 		for i = 1, #entries do
 			local entry = entries[i]
-			local cascades = pick == "one" and not entry.independent
-			if not (cascades and picked) and (entry.when == nil or entry.when()) and random() <= entry.chance then
+			if open(entry) and random() <= entry.chance then
 				hits[#hits + 1] = entry
-				picked = picked or cascades
+			end
+		end
+		return hits
+	end
+
+	-- roll in [0, 100] picks along the summed weights (field "weight", or "chance" for boss entries): 0 is the first entry, 100 the last.
+	function Drops.pickWeighted(entries, roll, field)
+		field = field or "weight"
+		local total = 0
+		for i = 1, #entries do
+			total = total + entries[i][field]
+		end
+		local target, sum = roll / 100 * total, 0
+		for i = 1, #entries do
+			sum = sum + entries[i][field]
+			if target <= sum then
+				return i, entries[i]
+			end
+		end
+		return #entries, entries[#entries]
+	end
+
+	Drops.BOSS_MINIMUM = 3
+
+	-- Tops hits up to `minimum` from the entries that missed, weighted by chance, each at most once; gated entries
+	-- (`when`, chain trophies) neither count nor are drawn.
+	function Drops.atLeast(entries, hits, minimum, random)
+		local hit, count = {}, 0
+		for i = 1, #hits do
+			hit[hits[i]] = true
+			if hits[i].when == nil then
+				count = count + 1
+			end
+		end
+		local pool = {}
+		for i = 1, #entries do
+			if entries[i].when == nil and not hit[entries[i]] then
+				pool[#pool + 1] = entries[i]
+			end
+		end
+		local out = {table.unpack(hits)}
+		while count < minimum and #pool > 0 do
+			local i, entry = Drops.pickWeighted(pool, random(), "chance")
+			out[#out + 1] = entry
+			table.remove(pool, i)
+			count = count + 1
+		end
+		return out
+	end
+
+	function Drops.rollBoss(entries, random)
+		return Drops.atLeast(entries, Drops.roll(entries, random), Drops.BOSS_MINIMUM, random)
+	end
+
+	-- Each group rolls on its own (one roll for the group, one for the pick); a group whose items are all gated off does not roll.
+	function Drops.rollGroups(groups, random)
+		local hits = {}
+		for i = 1, #groups do
+			local group = groups[i]
+			local eligible = {}
+			for j = 1, #group.entries do
+				if open(group.entries[j]) then
+					eligible[#eligible + 1] = group.entries[j]
+				end
+			end
+			if #eligible > 0 and random() <= group.chance then
+				local _, entry = Drops.pickWeighted(eligible, random())
+				hits[#hits + 1] = entry
 			end
 		end
 		return hits
@@ -255,14 +433,14 @@ do
 		for i = 1, #Drops.bosses do
 			local row = Drops.bosses[i]
 			if row.def ~= nil and row.def.unit == u then
-				local items = Drops.spawn(Drops.roll(row.entries, row.pick, Drops.random), x, y, u)
+				local items = Drops.spawn(Drops.rollBoss(row.entries, Drops.random), x, y, u)
 				announce(row.def.name or GetUnitName(u), items)
 				return
 			end
 		end
 		local row = creepByType[GetUnitTypeId(u)]
 		if row ~= nil then
-			local items = Drops.spawn(Drops.roll(row.entries, row.pick, Drops.random), x, y, u)
+			local items = Drops.spawn(Drops.rollGroups(row.groups, Drops.random), x, y, u)
 			if #items > 0 then
 				DestroyEffect(AddSpecialEffect(CREEP_EFFECT, x, y))
 			end
@@ -276,9 +454,9 @@ do
 			problems[#problems + 1] = text
 			broken[row] = true
 		end
-		local function entries(row, name)
-			for i = 1, #row.entries do
-				local entry = row.entries[i]
+		local function entries(row, list, name)
+			for i = 1, #list do
+				local entry = list[i]
 				if entry.make then
 					if makers[entry.make] == nil then
 						report(row, name .. ": no maker " .. entry.make)
@@ -293,14 +471,16 @@ do
 			if not exists.unit(creeps[i].unit) then
 				report(creeps[i], name .. ": not a unit type")
 			end
-			entries(creeps[i], name)
+			for j = 1, #creeps[i].groups do
+				entries(creeps[i], creeps[i].groups[j].entries, name)
+			end
 		end
 		for i = 1, #bosses do
 			local name = "Drops: boss " .. bosses[i].boss
 			if not exists.boss(bosses[i].boss) then
 				report(bosses[i], name .. ": no Boss.define with this id")
 			end
-			entries(bosses[i], name)
+			entries(bosses[i], bosses[i].entries, name)
 		end
 		return problems, broken
 	end
