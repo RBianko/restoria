@@ -235,11 +235,10 @@ local path = Dash.path(0, 0, 300, 0, 0.3, 0.03)
 assert(#path == 10 and near(path[10].x, 300) and near(path[1].x, 30) and near(path[10].f, 1), "10 steps, last on the target")
 assert(near(Dash.arcHeight(0.5, 200), 200) and near(Dash.arcHeight(0, 200), 0) and near(Dash.arcHeight(1, 200), 0) and near(Dash.arcHeight(0.25, 200), 150), "arc")
 local function wall(from, to) return function(x) return x < from or x > to end end
-assert(Dash.stopIndex(path, wall(150, 200), false) == 4, "slide stops before the wall")
-assert(Dash.stopIndex(path, wall(150, 200), true) == 10, "arc flies over the wall")
-assert(Dash.stopIndex(path, wall(280, 1000), true) == 9, "arc lands on the last walkable point")
-assert(Dash.stopIndex(path, wall(-1, 1000), false) == 0, "slide blocked at once")
-assert(Dash.stopIndex(path, function() return true end, false) == 10, "free way")
+assert(Dash.stopIndex(path, wall(150, 200)) == 4, "stops before a thin wall with open ground behind it")
+assert(Dash.stopIndex(path, wall(280, 1000)) == 9, "stops before the blocked end")
+assert(Dash.stopIndex(path, wall(-1, 1000)) == 0, "blocked at once")
+assert(Dash.stopIndex(path, function() return true end) == 10, "free way")
 
 -- Dash (game: stubs record what the unit did)
 PATHING_TYPE_WALKABILITY = "walk"
@@ -274,6 +273,14 @@ advance(0.5)
 assert(near(runner.x, 240) and landed.stopped and runner.height == 0 and runner.peak > 100, "arc lands before the blocked part, back on the ground: " .. runner.x)
 assert(runner.abilities.Amrf == nil, "crow form trick leaves nothing behind")
 blocked = nil
+local thin = function(x) return x >= 150 and x <= 180 end
+function IsTerrainPathable(x, y) return thin(x) end
+runner.x, runner.peak = 0, 0
+Dash.move(runner, 400, 0, {duration = 0.3, height = 150, onLand = function(u, x, y, stopped) landed = {x = x, stopped = stopped} end})
+advance(0.5)
+assert(near(runner.x, 120) and landed.stopped and runner.height == 0, "an arc does not cross a thin blocker with open ground behind it: " .. runner.x)
+assert(near(runner.peak, 150), "the shortened arc still reaches its full height: " .. runner.peak)
+function IsTerrainPathable(x, y) return blocked ~= nil and x >= blocked end
 
 -- Zones
 assert(Zones.tickCount(6, 1) == 6 and Zones.tickCount(15, 1.5) == 10 and Zones.tickCount(4, 0.5) == 8, "tick counts")

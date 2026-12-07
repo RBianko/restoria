@@ -8,6 +8,10 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     change (Wolf Spirit Form +15 %, Fallen, bile) wrote `GetUnitMoveSpeed` + change, and that read is the live speed, so a
     slow, an item or a leap's hold during the 1 s tick ratcheted the base each second. Now counted from
     `GetUnitDefaultMoveSpeed`; boss slows moved onto it. `tier2_soul_warden_leap_keeps_move_speed` logs every reading.
+  - Spirit Leap (the only hero arc `Dash`; Fall Back and Shield Charge are slides and keep their rule) stops before the
+    first unwalkable point. Whether `IsTerrainPathable` sees a closed zone gate and placed `YTpb`/`YTpc` pathing blockers
+    is not known: `tier2_soul_warden_leap_stops_at_blockers` settles it (FACT lines, plus an item-position probe at the
+    gate). If it does not, the dash needs another walkability check (for example the item-position trick).
 - Buff bar (2026-12-04, merged 6d3d159, test build b012, `systems/game_systems.md` "Buff bar"): run in game on macOS,
   `buff_bar_*` 12/12, templated frames live (toc loads), captures `~/Downloads/claude/restoria/screens/buff_bar{,_debuff_tip}{,_crop}.png`.
   Fixed after the captures: tooltip drawn under later icons (7878238), stock buffs titled by their rawcode (3e02225).

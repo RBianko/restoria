@@ -370,6 +370,129 @@ do
 		end)
 	end)
 
+	local function along(cx, cy, angle, d)
+		return cx + d * Cos(angle), cy + d * Sin(angle)
+	end
+
+	local function walkable(x, y)
+		return not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY)
+	end
+
+	local function lineOpen(cx, cy, angle, from, to)
+		for d = from, to, 8 do
+			if not walkable(along(cx, cy, angle, d)) then
+				return false
+			end
+		end
+		return true
+	end
+
+	-- Lines through (cx, cy) open at both ends and blocked in the middle, as IsTerrainPathable sees them.
+	local function crossings(cx, cy, reach, core)
+		local out = {}
+		for i = 0, 7 do
+			local a = i * bj_PI / 8
+			local ends = lineOpen(cx, cy, a, -reach, -core - 8) and lineOpen(cx, cy, a, core + 8, reach)
+			if ends and not lineOpen(cx, cy, a, -core, core) then
+				out[#out + 1] = a
+			end
+		end
+		return out
+	end
+
+	local function itemProbe(x, y)
+		local it = CreateItem(FourCC("I03E"), x, y)
+		SetItemPosition(it, x, y)
+		local dx, dy = GetItemX(it) - x, GetItemY(it) - y
+		RemoveItem(it)
+		return math.sqrt(dx * dx + dy * dy)
+	end
+
+	-- Returns how far past (cx, cy) along the angle the hero landed: below 0 is the near side.
+	local function leapAcross(hero, cx, cy, angle, reach, label)
+		local sx, sy = along(cx, cy, angle, -reach)
+		SetUnitX(hero, sx)
+		SetUnitY(hero, sy)
+		IssueImmediateOrder(hero, "stop")
+		AT_Wait(0.1)
+		castPoint(hero, "A2U1", "earthquake", along(cx, cy, angle, reach))
+		local flew = AT_WaitUntil(function() return GetUnitFlyHeight(hero) > 1 end, 2, 0.03)
+		AT_WaitUntil(function() return GetUnitFlyHeight(hero) < 1 end, 2, 0.03)
+		AT_Wait(0.1)
+		local past = (GetUnitX(hero) - cx) * Cos(angle) + (GetUnitY(hero) - cy) * Sin(angle)
+		AT_Log(string.format("INFO A2U1 %s: angle %.0f, from %.0f, %.0f, landed %.0f, %.0f, %.0f past the middle, flew %s",
+			label, angle * bj_RADTODEG, sx, sy, GetUnitX(hero), GetUnitY(hero), past, tostring(flew)))
+		return past
+	end
+
+	AT_Test("tier2_soul_warden_leap_stops_at_blockers", function()
+		warden(45, function(hero)
+			for _, def in ipairs(Chain.GATES) do
+				local gate = Chain.gate(def.zone)
+				AT_Check(gate ~= nil, def.type .. " gate not found")
+				local wasOpen = Chain.isOpen(def.zone)
+				ModifyGateBJ(bj_GATEOPERATION_CLOSE, gate)
+				AT_Wait(0.1)
+				local lines = crossings(def.x, def.y, 300, 200)
+				local probe = itemProbe(def.x, def.y)
+				ModifyGateBJ(bj_GATEOPERATION_OPEN, gate)
+				AT_Wait(0.1)
+				local openLines = {}
+				for i = 0, 7 do
+					if lineOpen(def.x, def.y, i * bj_PI / 8, -300, 300) then
+						openLines[#openLines + 1] = i * bj_PI / 8
+					end
+				end
+				fact("closed gate " .. def.type .. ": IsTerrainPathable lines blocked in the middle / lines open with the gate open / item pushed from the centre",
+					#lines .. " / " .. #openLines .. " / " .. string.format("%.0f", itemProbe(def.x, def.y)) .. " open, " .. string.format("%.0f", probe) .. " closed")
+				ModifyGateBJ(bj_GATEOPERATION_CLOSE, gate)
+				AT_Wait(0.1)
+				local angle = lines[1] or openLines[1]
+				local ok, err = pcall(function()
+					AT_Check(angle ~= nil, def.type .. ": no line through the gate")
+					local past = leapAcross(hero, def.x, def.y, angle, 300, "closed " .. def.type)
+					AT_Check(#lines > 0, def.type .. ": IsTerrainPathable does not see the closed gate")
+					AT_Check(past < 0, def.type .. ": leapt over the closed gate, landed " .. string.format("%.0f", past) .. " past its middle")
+				end)
+				if wasOpen then
+					ModifyGateBJ(bj_GATEOPERATION_OPEN, gate)
+				end
+				if not ok then
+					error(err, 0)
+				end
+			end
+			local blockers = {}
+			EnumDestructablesInRect(GetWorldBounds(), nil, function()
+				local d = GetEnumDestructable()
+				local t = GetDestructableTypeId(d)
+				if t == FourCC("YTpb") or t == FourCC("YTpc") then
+					blockers[#blockers + 1] = {x = GetDestructableX(d), y = GetDestructableY(d), name = GetObjectName(t)}
+				end
+			end)
+			local seen, blind = 0, nil
+			for i = 1, math.min(#blockers, 400) do
+				local b = blockers[i]
+				local lines = crossings(b.x, b.y, 200, 100)
+				if #lines > 0 then
+					seen = seen + 1
+					local past = leapAcross(hero, b.x, b.y, lines[1], 200, "blocker " .. b.name .. " " .. seen)
+					AT_Check(past < 0, "leapt over a pathing blocker at " .. string.format("%.0f, %.0f", b.x, b.y) .. ", landed " .. string.format("%.0f", past) .. " past it")
+					if seen >= 3 then
+						break
+					end
+				elseif blind == nil and lineOpen(b.x, b.y, 0, -200, 200) then
+					blind = b
+				end
+			end
+			fact("placed YTpb/YTpc, and of the first 400 the ones with a line IsTerrainPathable sees blocked in the middle", #blockers .. ", " .. seen)
+			if seen == 0 and blind ~= nil then
+				local past = leapAcross(hero, blind.x, blind.y, 0, 200, "blocker IsTerrainPathable reads open")
+				fact("leap over a blocker IsTerrainPathable reads open: landed past it by", string.format("%.0f", past))
+			end
+			AT_Check(seen > 0, "IsTerrainPathable sees no placed pathing blocker")
+		end)
+	end)
+
 	AT_Test("tier2_soul_warden_maul_modes", function()
 		warden(45, function(hero)
 			local row = SkillScaling.row("A2U2")
