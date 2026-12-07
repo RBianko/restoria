@@ -477,8 +477,9 @@ do
 		for level, v in ipairs({1, 1, 1.5, 1.5, 1.5}) do
 			AT_Check(near(at("A3E3", "ahdu", level), v, 0.01), "A01H hero stun (dummy A3E3) at " .. level)
 		end
-		for level, v in ipairs({1.5, 1.75, 2.0, 2.25, 2.5}) do
-			AT_Check(near(at("A012", "Ocr2", level), v, 0.01) and near(at("A012", "Ocr3", level), 0, 0.01), "A012 crit at " .. level)
+		for level = 1, 5 do
+			AT_Check(near(at("A012", "Ocr1", level), 0, 0.001) and near(at("A012", "Ocr2", level), 1, 0.001) and near(at("A012", "Ocr3", level), 0, 0.01),
+				"A012 engine crit off at " .. level .. " (the crit is the critChance / critDamage source)")
 		end
 		for level, v in ipairs({0.10, 0.12, 0.14, 0.16, 0.18}) do
 			AT_Check(near(at("A017", "Cri3", level), -v, 0.001), "A017 bonus at " .. level)

@@ -16165,6 +16165,8 @@ HeroPassives = {
 	TICK = 1.00,
 	BLOCK_CHANCE = 25,
 	BLOCK_MINIMUM = 3.00,
+	RAGE_CRIT_CHANCE = 0.20,
+	RAGE_CRIT_DAMAGE = 0.25,
 }
 
 do
@@ -16196,6 +16198,14 @@ do
 		return DRUID_BLOCK[level] + 0.10 * str
 	end
 
+	-- Rage Strike A012: x1.5 / 1.75 / 2 / 2.25 / 2.5 at 20 %, as the engine crit it replaced.
+	function HeroPassives.rageStrike(level)
+		if level <= 0 then
+			return 0.00, 0.00
+		end
+		return HeroPassives.RAGE_CRIT_CHANCE, HeroPassives.RAGE_CRIT_DAMAGE * (level - 1)
+	end
+
 	function HeroPassives.blocked(amount, block, minimum)
 		if amount <= minimum then
 			return amount
@@ -16223,6 +16233,7 @@ do
 		FIELDS[i].id = FourCC(FIELDS[i].code)
 	end
 	local DRUID_ARMOUR = FourCC("A01B")
+	local RAGE_STRIKE = FourCC("A012")
 	local STEEL_ARMOR = FourCC("A008")
 
 	local applied = {}
@@ -16291,6 +16302,12 @@ do
 		event.amount = HeroPassives.blocked(event.amount, HeroPassives.druidBlock(level, GetHeroStr(event.target, true)), HeroPassives.BLOCK_MINIMUM)
 	end
 
+	local function rageStrikeStats(unit, totals)
+		local chance, damage = HeroPassives.rageStrike(GetUnitAbilityLevel(unit, RAGE_STRIKE))
+		totals.critChance = totals.critChance + chance
+		totals.critDamage = totals.critDamage + damage
+	end
+
 	local function refreshHeroes()
 		for i = 1, 7 do
 			local hero = udg_HeroPlayer[i]
@@ -16310,6 +16327,7 @@ do
 			end
 		end
 		Damage.onBefore(onBeforeDamage)
+		Stats.addSource(rageStrikeStats, {live = true})
 		Items.onChanged(HeroPassives.refresh)
 		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, HeroPassives.refresh)
 		OnUnitDeindex(function()
@@ -19322,7 +19340,7 @@ Herald = {
 	EXPOSE_TIME = 6.00,
 	EXPOSE_BONUS = 0.10,
 	CRESCENDO_TIME = 4.00,
-	CRIT_BASE = 1.60,
+	CRIT_DAMAGE = 0.10,
 	CRIT_AGI = 0.003,
 	RALLY_RANGE = 400.00,
 }
@@ -19347,38 +19365,24 @@ do
 	local crescendos = {}
 	local finales = {}
 
-	function Herald.critMultiplier(agi)
-		return Herald.CRIT_BASE + Herald.CRIT_AGI * agi
-	end
-
-	function Herald.critChance(level)
-		return CRIT_CHANCE[level]
+	-- Lethal Precision A2H3: crit chance 15-27 % by level and crit damage 0.10 + 0.003 x AGI (x1.6 + 0.003 x AGI).
+	function Herald.critStats(level, agi)
+		if level <= 0 then
+			return 0.00, 0.00
+		end
+		return CRIT_CHANCE[level], Herald.CRIT_DAMAGE + Herald.CRIT_AGI * agi
 	end
 
 	function Herald.rally(level)
 		return RALLY_BONUS[level], RALLY_TIME[level]
 	end
 
-	-- Multiplier of one attack: the Herald crits a target he Exposed (or by chance), allies hit it 10 % harder.
-	function Herald.attackFactor(exposedBySource, exposedByAlly, crit, critMultiplier)
-		if exposedBySource or crit then
-			return critMultiplier
+	-- The Herald's attacks always crit a target he Exposed, and every attack of his during Final Crescendo.
+	function Herald.forcesCrit(event)
+		if not event.isAttack or event.source == nil or event.target == nil then
+			return false
 		end
-		if exposedByAlly then
-			return 1.00 + Herald.EXPOSE_BONUS
-		end
-		return 1.00
-	end
-
-	local function showCrit(target, amount)
-		local tag = CreateTextTag()
-		SetTextTagText(tag, I2S(R2I(amount + 0.50)) .. "!", 0.026)
-		SetTextTagPosUnit(tag, target, 40.00)
-		SetTextTagColor(tag, 255, 40, 40, 255)
-		SetTextTagVelocity(tag, 0.00, 0.04)
-		SetTextTagPermanent(tag, false)
-		SetTextTagLifespan(tag, 2.00)
-		SetTextTagFadepoint(tag, 1.20)
+		return finales[event.source] ~= nil or SkillMarks.get(event.target, EXPOSED, event.source) ~= nil
 	end
 
 	function Herald.crescendoOn(unit)
@@ -19436,23 +19440,19 @@ do
 		if rallied ~= nil then
 			event.amount = event.amount * (1.00 + rallied.data.bonus)
 		end
-		if not event.isAttack then
+		if not event.isAttack or SkillMarks.get(target, EXPOSED, source) ~= nil then
 			return
 		end
-		local bySource = SkillMarks.get(target, EXPOSED, source) ~= nil
 		local exposed = SkillMarks.get(target, EXPOSED)
-		local byAlly = exposed ~= nil and not bySource and IsUnitAlly(source, GetOwningPlayer(exposed.owner))
-		local level = GetUnitAbilityLevel(source, PRECISION)
-		local finale = finales[source] ~= nil
-		local crit = finale or (level > 0 and GetRandomReal(0.00, 1.00) < CRIT_CHANCE[level])
-		local isHerald = bySource or level > 0 or finale
-		local factor = Herald.attackFactor(bySource, byAlly, crit, isHerald and Herald.critMultiplier(GetHeroAgi(source, true)) or 1.00)
-		if factor ~= 1.00 then
-			event.amount = event.amount * factor
-			if bySource or crit then
-				showCrit(target, event.amount)
-			end
+		if exposed ~= nil and IsUnitAlly(source, GetOwningPlayer(exposed.owner)) then
+			event.amount = event.amount * (1.00 + Herald.EXPOSE_BONUS)
 		end
+	end
+
+	local function precisionStats(unit, totals)
+		local chance, damage = Herald.critStats(GetUnitAbilityLevel(unit, PRECISION), GetHeroAgi(unit, true))
+		totals.critChance = totals.critChance + chance
+		totals.critDamage = totals.critDamage + damage
 	end
 
 	local function onAfterDamage(event)
@@ -19526,8 +19526,10 @@ do
 	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)
 	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
+	Damage.critIf(Herald.forcesCrit)
 
 	function Herald.init()
+		Stats.addSource(precisionStats, {live = true})
 		OnUnitDeindex(function()
 			local unit = GetIndexedUnit()
 			pending[unit] = nil
@@ -27578,6 +27580,7 @@ Stats.define("I515", {spellPower = 0.08, healPower = 0.05})
 Stats.define("I520", {healPower = 0.10})
 Stats.define("I58A", {spellPower = 0.03, healPower = 0.03})
 Stats.define("I591", {spellPower = 0.05})
+Stats.define("I597", {parry = 0.10})
 -- Unit custom value belongs to UnitDex; respawn slots are kept here, keyed by unit.
 CreepRespawnSlot = {}
 CreepRespawn = {}

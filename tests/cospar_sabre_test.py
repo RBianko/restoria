@@ -18,7 +18,6 @@ ABILITIES = {
     "A05V": ("AItc", {"Iatt": 30}),
     "A05W": ("AIx4", {"Istr": 12, "Iagi": 0, "Iint": 0}),
     "A060": ("AIsx", {"Isx1": 0.03}),
-    "A59L": ("AIev", {"Eev1": 0.1}),
 }
 TOOLTIP = ["Weapons", "Unique", "[Stats]", "+30 Damage", "+12 Strength", "+3% Attack Speed",
            "[Parry] 10% chance to avoid an attack."]
@@ -66,7 +65,14 @@ class Sabre(unittest.TestCase):
             lines = [item_style.strip_colors(l).strip() for l in self.item[(field, 0)].split("|n")]
             self.assertEqual(lines, TOOLTIP, field)
 
-    def test_abilities_give_exactly_the_four_effects(self):
+    def test_parry_is_the_stat(self):
+        _, abilities = objedit.load(str(MAP / "war3map.w3a"))
+        with self.assertRaises(objedit.EditError):
+            objedit.find_object(abilities, "A59L")
+        rows = re.findall(r'Stats\.define\("I597", \{(.*?)\}\)', (ROOT / "src/systems/item_stats.lua").read_text(encoding="utf-8"))
+        self.assertEqual(rows, ["parry = 0.10"], "the Parry line is the parry stat, not the engine's item evasion")
+
+    def test_abilities_give_exactly_the_three_stat_effects(self):
         self.assertEqual(self.item[("iabi", 0)].split(","), list(ABILITIES))
         for code, (base, values) in ABILITIES.items():
             a = self.abilities[code]
@@ -89,7 +95,7 @@ class Sabre(unittest.TestCase):
     def test_style(self):
         data = item_style.Data()
         self.assertEqual(data.quality(SABRE), "legendary")
-        problems = [p for p in item_style.lint(data) if p.startswith(SABRE) or p.startswith("A59L")]
+        problems = [p for p in item_style.lint(data) if p.startswith(SABRE)]
         self.assertEqual(problems, [])
 
     def test_unique_and_saved(self):

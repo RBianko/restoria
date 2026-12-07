@@ -80,13 +80,14 @@ end
 
 Clock = {now = function() return now end}
 Stats = {get = function(u, what) return u[what] or 0 end}
-local registered, before, after = {}, {}, {}
+local registered, before, after, forcers = {}, {}, {}, {}
 Spells = {register = function(code, fn) registered[code] = fn end, onCast = function() end}
 Cast = {on = function() end}
 Damage = {
-	PHYSICAL = "physical", ELEMENTAL = "elemental",
+	PHYSICAL = "physical", ELEMENTAL = "elemental", NO_CRIT = {noCrit = true},
 	onBefore = function(fn) before[#before + 1] = fn end,
 	onAfter = function(fn) after[#after + 1] = fn end,
+	critIf = function(fn) forcers[#forcers + 1] = fn end,
 }
 -- Damage.deal runs the handlers like the engine: before, apply, after.
 function Damage.deal(source, target, amount, kind)
@@ -100,8 +101,15 @@ function Damage.deal(source, target, amount, kind)
 	end
 	return true, event.amount
 end
+-- An attack crits like the engine: forced by a critIf predicate, else by the source's crit chance.
 local function attack(source, target, amount)
 	local event = {source = source, target = target, amount = amount, kind = Damage.PHYSICAL, isAttack = true, isSpell = false}
+	local forced = false
+	for _, fn in ipairs(forcers) do forced = forced or fn(event) end
+	local factor = CombatStats.critFactor(Stats.get(source, "critChance"), Stats.get(source, "critDamage"), forced, function() return GetRandomReal(0, 1) end)
+	if factor ~= nil then
+		event.amount, event.crit = event.amount * factor, true
+	end
 	for _, fn in ipairs(before) do fn(event) end
 	dealt[#dealt + 1] = event
 	for _, fn in ipairs(after) do fn(event) end
@@ -114,6 +122,7 @@ Heal = {apply = function(source, target, amount)
 end}
 Events = {onUnit = function() end}
 HeroPassives = {BLOCK_CHANCE = 25}
+dofile(root .. "/src/core/combat_stats.lua")
 
 local dashes = {}
 Dash = {move = function(u, x, y, opts)
@@ -431,11 +440,25 @@ function SetUnitAbilityLevel(u, id, level) u.abilities[id] = level end
 local cleansed = {}
 function UnitRemoveBuffs(u, positive, negative) cleansed[#cleansed + 1] = {unit = u, positive = positive, negative = negative} end
 Stats.attackDamage = function(u) return u.atk or 0 end
+local liveSources = {}
+local plainStatsGet = Stats.get
+Stats.addSource = function(fn, opts)
+	check(opts ~= nil and opts.live, "the Herald's crit is a live source")
+	liveSources[#liveSources + 1] = fn
+end
+Stats.get = function(u, stat)
+	local totals = {critChance = 0, critDamage = 0}
+	for _, fn in ipairs(liveSources) do fn(u, totals) end
+	return plainStatsGet(u, stat) + (totals[stat] or 0)
+end
 dofile(root .. "/src/heroes/spells/herald.lua")
-check(registered.A2H4 and unitEvents.attacked, "Herald: Rallying Verse and the attack hook registered")
-check(Herald.attackFactor(true, false, false, 2) == 2 and Herald.attackFactor(false, false, true, 2) == 2, "own Exposed or a roll crits")
-check(near(Herald.attackFactor(false, true, false, 2), 1.1) and Herald.attackFactor(false, false, false, 2) == 1, "an ally's attack on Exposed x 1.1")
-check(near(Herald.critMultiplier(100), 1.9), "crit 1.6 + 0.003 x AGI")
+Herald.init()
+check(registered.A2H4 and unitEvents.attacked and #forcers == 1, "Herald: Rallying Verse, the attack hook and the crit rule registered")
+local c1, d1 = Herald.critStats(1, 100)
+local c5, d5 = Herald.critStats(5, 200)
+check(near(c1, 0.15) and near(d1, 0.40) and near(c5, 0.27) and near(d5, 0.70), "Lethal Precision: 15-27 %, crit damage 0.10 + 0.003 x AGI")
+check(select(1, Herald.critStats(0, 100)) == 0 and select(2, Herald.critStats(0, 100)) == 0, "no stats without the skill")
+check(near(CombatStats.CRIT_BASE + d1, 1.9), "the multiplier stays 1.6 + 0.003 x AGI")
 
 reset()
 now = 0.0
@@ -444,7 +467,7 @@ do
 	herald.atk = 80
 	local friend = unit(1, 100, 0, {hero = true})
 	local target = unit(5, 80, 0, {life = 100000})
-	herald.abilities.A2H1, herald.abilities.A2H2, herald.abilities.BOwk = 1, 1, 1
+	herald.abilities.A2H1, herald.abilities.A2H2, herald.abilities.A2H3, herald.abilities.BOwk = 1, 1, 1, 1
 	attacker = herald
 	unitEvents.attacked(target)
 	herald.abilities.BOwk = nil

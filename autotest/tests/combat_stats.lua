@@ -416,6 +416,41 @@ do
 		end)
 	end)
 
+	-- A012 has no engine crit left: with every roll failing, 20 attacks land the same amount (an engine crit at 20 % would
+	-- show in 99 % of runs); with every roll passing, each attack is x(1.5 + 0.25 x (level - 1)).
+	AT_Test("cs_rage_strike", function()
+		for _, level in ipairs({1, 5}) do
+			withHero("H00B", 20, function(hero)
+				learn(hero, "A012", level)
+				local multiplier = 1.5 + 0.25 * (level - 1)
+				AT_Check(near(Stats.get(hero, "critChance"), 0.20, 0.0001), "Rage Strike crit chance " .. Stats.get(hero, "critChance"))
+				AT_Check(near(Stats.get(hero, "critDamage"), multiplier - 1.5, 0.0001), "Rage Strike crit damage " .. Stats.get(hero, "critDamage"))
+				local ability = BlzGetUnitAbility(hero, FourCC("A012"))
+				AT_Check(near(BlzGetAbilityRealLevelField(ability, ConvertAbilityRealLevelField(FourCC("Ocr1")), level - 1), 0, 0.001), "engine crit chance 0")
+				fixedAttack(hero, 60)
+				BlzSetUnitAttackCooldown(hero, 0.3, 0)
+				local target = dummy(AGGRO, 120)
+				forceRolls(0.99)
+				local plain = attacksOn(hero, target, 20, 20)
+				AT_Check(#plain >= 20, "attacks landed: " .. #plain)
+				local low, high = math.huge, 0
+				for _, e in ipairs(plain) do
+					low, high = math.min(low, e.amount), math.max(high, e.amount)
+					AT_Check(not e.crit, "a scripted crit with every roll failing")
+				end
+				AT_Check(high - low < 0.5, "an engine crit is left: attacks from " .. low .. " to " .. high)
+				forceRolls(0.00)
+				local crits = attacksOn(hero, target, 3)
+				for _, e in ipairs(crits) do
+					AT_Check(e.crit and near(e.amount, low * multiplier, 0.5), "level " .. level .. " crit " .. e.amount .. ", expected " .. low * multiplier)
+				end
+				local skill = deal(hero, target, 100, Damage.PHYSICAL)
+				AT_Check(skill.crit and near(skill.amount, 100 * multiplier, 0.01), "a physical skill crits x" .. multiplier .. ": " .. skill.amount)
+				AT_Log("INFO cs_rage_strike level " .. level .. ": attack " .. string.format("%.1f -> %.1f", low, crits[1] and crits[1].amount or -1))
+			end)
+		end
+	end)
+
 	AT_Test("cs_crit_number_screenshot", function()
 		withHero("H001", 20, function(hero)
 			local target = dummy(AGGRO, 200)

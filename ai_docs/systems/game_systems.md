@@ -343,8 +343,9 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
   Frostrage "Frostbite" (stock `AIob` Orb of Frost on the item; `Items.onChanged` sets its bonus damage `Idam` to 0).
   Cospar's Gilded Sabre I597 (level 35, one-hand weapon like Frostrage, 4000 gold, Cospar's 12 % `unique` group; 2026-12-07,
   ops `tools/objops/feat-cospar-sabre_{w3a,w3t}.json`): +30 Damage `A05V`, +12 Strength `A05W`, +3 % Attack Speed `A060`
-  (bonus abilities shared with I03A / I03G / I042) and "Parry" `A59L`, a copy of the stock item Evasion `AIev` with
-  `Eev1` 0.10; no Lua. Evasion sources are assumed not to add up (unverified in game, backlog).
+  (bonus abilities shared with I03A / I03G / I042) and "[Parry] 10 % chance to avoid an attack": the `parry` stat 0.10
+  (`item_stats.lua`, "Combat stats"; until 2026-12-07 it was `A59L`, a copy of the stock item Evasion `AIev`, deleted by
+  `tools/objops/feat-combat-stats_w3a.json`).
   Grif's uniques (The Deadly Way, 2026-11-30, numbers in `UniqueItems.SAP/BARKSKIN/SPLINTER`): Heartwood of Grif I520
   "Living Sap" (`Heal.onApplied`: a scripted heal whose source is the hero holding I520 also heals 25 % of the healed amount
   in 5 ticks over 5 s; the ticks heal with no source, so heal power does not apply twice and they never start another Living
@@ -422,6 +423,12 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   skill's time is divided by `1 + castingSpeed` (`Cast.timeFor`, read when the cast starts and for the hold); the cast bar
   shows the shorter time. Cooldowns (nothing in the map reduces them), channel ticks (`Channel`) and boss windups
   (`CastBar.overhead`) are untouched.
+- **Sources** (2026-12-07): item rows (`I597` Cospar's Gilded Sabre `parry` 0.10), set rows, and two live skill sources:
+  Rage Strike A012 (`critChance` 0.20, `critDamage` 0.25 x (level - 1), `HeroPassives.rageStrike`) and Lethal Precision
+  A2H3 (`critChance` 15-27 %, `critDamage` 0.10 + 0.003 x AGI, `Herald.critStats`; `heroes.md`). Audit of the engine's own
+  crit and evasion: no other hero skill (the `AEev` passive icons A2D4, A2F4, A2H3, A2O3, A2R1, A2U4 have `Eev1` 0) and no
+  item or set ability uses them now; creeps keep theirs (`ACct` on n002 n004 n005 n00N n012 n013, `ACev` on n00J, bash
+  `ACbh` / `ANbh` on nerw n008 n00G n00W), which is outside the rule.
 - Numbers (`systems/damage_printer.lua`, `core/heal.lua`): a crit is yellow and larger (physical `udg_TextSize_dmg x 1.6`,
   magic and heal size 15), a normal number looks as before. `Heal.apply` returns `healed, crit`.
 - Tests: `tests/combat_stats_test.lua` (pure rules, the engine with a fake roll: per kind, `NO_CRIT`, non-hero units, area

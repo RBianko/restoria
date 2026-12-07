@@ -444,8 +444,11 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   `190 + 1.05 x AGI + 0.5 x ATK` physical and Exposes the target 6 s (mark `exposed`): the Herald's attacks on it always
   crit, allied attacks deal x 1.1; it also starts Crescendo. A2H2 War Song (`AOae`, buff `B2H1`, r 600): +8 / 10 % move
   and +10 / 12 % attack speed; Crescendo adds the hidden `A2H5` (same aura, buff `B2H2`, button off the card) at the
-  same level for 4 s (removed only if the add succeeded). A2H3 Lethal Precision (passive icon, `AEev` 0 %): 15 / 18 %
-  of attacks crit for x (1.6 + 0.003 x AGI), red floating number. A2H4 Rallying Verse (`ANcl` no target, order `roar`):
+  same level for 4 s (removed only if the add succeeded). A2H3 Lethal Precision (passive icon, `AEev` 0 %; since
+  2026-12-07 a live `Stats` source, `Herald.critStats`): `critChance` 15 / 18 / 21 / 24 / 27 % and `critDamage`
+  `0.10 + 0.003 x AGI`, so his attacks and physical skills crit for x (1.6 + 0.003 x AGI) plus any crit damage from items,
+  yellow number ("Combat stats" in `game_systems.md`); his attacks on a target he Exposed are a sure crit at that multiplier
+  (`Damage.critIf(Herald.forcesCrit)`). A2H4 Rallying Verse (`ANcl` no target, order `roar`):
   allies within 400 lose negative buffs (`UnitRemoveBuffs(u, false, true)`) and deal +15 / 20 % damage (attacks and
   spells, mark `rallied`) for 4 / 5 s. CD 10 / 18, mana 60 / 70.
 - **Sniper** (`heroes/spells/sniper.lua`, `Sniper`; `H00W` was an `Hblm` copy with INT primary: now `AGI`, the tier-2 AGI
@@ -613,8 +616,8 @@ Autotests `balance_skill_<code>_*` in `autotest/tests/tier2_rev2_ults.lua` plus 
 - **Herald A2H6 Final Crescendo** (`Absk`, order `berserk`, bsk1-3 0, buff `B8H1` as the visual, 10 / 12 / 14 s timed in
   Lua, CD 90 / 80 / 70, mana 120): War Song x 3 = War Song, the Crescendo copy `A2H5` kept for the whole time (Crescendo
   now tracks its end, so a 4 s Crescendo inside the finale never cuts it short) and a third hidden copy `A2H7` (`AOae`
-  copy of `A2H5`, buff `B8H2`), both at the War Song level; every attack of the Herald crits (x `1.6 + 0.003 x AGI`, red
-  number); Rallying Verse runs once at its level at the start (the Herald is rallied too). `Herald.finaleLeft`.
+  copy of `A2H5`, buff `B8H2`), both at the War Song level; every attack of the Herald crits (`Herald.forcesCrit`, at the stat
+  multiplier `1.5 + critDamage`, x `1.6 + 0.003 x AGI` with Lethal Precision; yellow number); Rallying Verse runs once at its level at the start (the Herald is rallied too). `Herald.finaleLeft`.
 - **Sniper A2N5 Deadeye** (`ANcl` unit, order `thunderbolt`, range 1800, Ncl5 0, CD 60 / 50 / 40,
   mana 100; a `Cast` skill, cast time 1.5 s, `Sniper.AIM_TIME`): a red `SPLK` lightning (`SetLightningColor`) follows Sniper and target every 0.05 s
   from the cast's start to its end; when the cast finishes with both alive, the target takes `500 + 4 x AGI` / `575 + 4.1` / `650 + 4.2`
@@ -717,7 +720,7 @@ NORMAL ("Spells") attack type with magic damage.
 | A000 | Weak healing | H00K Elfie | `spells/high_elf.lua` | cast 1.0 s; (INT + 10 lvl) x (HP + 1) | `Heal.apply`; healing wave art |
 
 Profession skills: see "Profession skill formulas" below. Abilities with object data only (no script): A006, A02Z, A02U,
-A013, A012, A00V, A017, A01L, A018, A01P, A019, A01A, A015, A00S. Profession skills are added by `Professions.grantSkills`.
+A013, A00V, A017, A01L, A018, A01P, A019, A01A, A015, A00S (A012 is a `Stats` source since 2026-12-07). Profession skills are added by `Professions.grantSkills`.
 
 ### Profession skill formulas (balance, owner decision 2026-11-29)
 Every damage or heal profession skill is scripted: `amount = (flat + k x stat) x (1 + spellPower)` for damage and
@@ -776,7 +779,11 @@ Passives and buffs (same decision):
   `Items.onChanged`, hero level-up and a 1 s tick over `udg_HeroPlayer`; nothing changes when value and level are the same.
 - A01B Druid Armour: 25 % (`HeroPassives.BLOCK_CHANCE`) of attacks on the druid lose `5/7.5/10/12.5/15 + 0.1 x STR`, never
   below 3 (`Damage.onBefore`); the stock Hardened Skin fields Ssk1/Ssk3 are 0.
-- Object data only: A012 Rage Strike crit x1.5/1.75/2/2.25/2.5 at 20 % (Ocr2; flat Ocr3 0), A017 Inspiration +10..18 %
+- A012 Rage Strike (Berserk, 2026-12-07): no longer the engine's crit (it would stack with the scripted one): its `AOcr`
+  record keeps the icon, levels and hero slot with `Ocr1` 0 % and `Ocr2` 1.0 (`tools/objops/feat-combat-stats_w3a.json`),
+  and the learnt level is a live `Stats` source (`HeroPassives.rageStrike`): `critChance` +20 %, `critDamage` +0 / 0.25 /
+  0.5 / 0.75 / 1.0, i.e. x1.5 / 1.75 / 2 / 2.25 / 2.5 on attacks and physical skills; the tooltip (`aub1`) says so.
+- Object data only: A017 Inspiration +10..18 %
   damage taken by the target for 8 s, CD 16, A01L Archery +20/25/30/35/40 % (back to the pre-balance values on 2026-11-30: the Archer's attack killed a zone creep in 7 to 13 s for 3 players and lost to it at level 42), A00V Weakening Scream −3..−7 armor.
 - Tests: `tests/skill_scaling_test.lua` (rows against the proposal, spell power stacking, chain shares, passive formulas);
   autotests `balance_skill_<code>` (each skill at level 3 on a dummy: formula amount, hit count, damage kind, no stock hit or
