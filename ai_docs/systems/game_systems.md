@@ -183,14 +183,25 @@ stay boss-only.
 
 The Deadly Way creep types come from the game lane; the helpers `n5C2` Bone Pile and `n5C3` Risen Bonewalker have no row
 (`CreepRespawn.helper` forbids it). Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) have no drops yet.
-Boss rows (pick each; trophies only while their quest is not started): `systems/bosses.md`, "Loot and respawn". Frozen Valley
-bosses (items block, 2026-11-30): `askara` I03J 100, 3 x I03I 100, I03Q 25, I03W 12, I029 100 / 50; `cronk` I03K 100 / 50,
-3 x I03I 100, I03T 25, I03X 12, I029 100 / 50; `balar` I03L 100, 3 x I03I 100, I03P 25, I03Y 10, I029 100 / 50. The Deadly Way
-boss (2026-11-30, `design/location_45.md`): `grif` 2 x I543 100, 5 x I540 100, I512 20, I514 20, I518 20, I520 10, I521 10,
-I522 8, I029 100 / 100 / 50, Ultimate Tome I2U1 25 (Boss.define `grif` comes from the game lane). Bandit Camps boss
-(2026-12-03, Bandit sets): `cospar` I593 / I594 / I595 15 each (set piece recipes), Cospar's Seal I596 50, then his chain
-trophy I581 (appended by the trophy loop). Random-affix items, when they come, are a `Drops.maker` plus
-`{make = ..., chance = ...}` entries in the same rows.
+Boss rows (owner 2026-12-07, `design/boss_loot.md` section 2; pinned by `tests/drops_test.lua` `BOSS_TABLE`). Weights in
+slots; `always` and material counts are for 3 participants and scale (`scaled = true`); the `unique` group and the slots
+never scale. Chain trophies (`Chain.STEPS`) go into a `trophies` always group that does not scale, gated by
+`Chain.trophyDrops`; Taro's key `I019` sits in his `trophies` group. Details per boss: `systems/bosses.md`.
+
+| Boss | Lvl | always (x for 3 participants) | gear slot | recipe slot | book slot | chance groups |
+|---|---|---|---|---|---|---|
+| `vulfern` | 5 | I029 x2, I01F x3 | I02A 15, I00K 30, I02U 25, I00A 15, I00C 15 | I01B 40, I01Z 40, I01M 20 | I001 50, I002 25, I00Y 25 | materials 50: I01H x2, I020, I01J |
+| `bernaoz` | 10 | I029 x3, I01J | I012 20, I00B 25, I00L 20, I00J 20, I01L 15 | I01M 50, I01N 30, I022 20 | I00S, I004, I00W, I00X 25 each | materials 60: I01K x2, I020 x2, I01I |
+| `taro` | 12 | I029 x3, I01I (+ trophies I019) | I02C 25, I01P 25, I01O 20, I000 15, I02G 15 | I01N 50, I01M 30, I025 20 | I00U, I00V, I003, I00Z 25 each | materials 60: I01J x2, I020 x2, I01K |
+| `amatista` | 20 | I029 x3, I020 x4 | I02P 15, I02I 25, I01E, I024, I026, I02N 15 each | I025, I02Q, I022, I02R 25 each | I02Y 40, I035 60 | materials 80: I01J x3, I01I x2, I01K x2 |
+| `noaru` | 27 | I029 x3, I020 x3 | I007, I013, I027, I028, I02M, I02O 12 each, I02Z 14, I030 14 | I02S, I02X, I02W, I02T, I01T 20 each | I02Y 20, I035 40, I037 40 | materials 75: I023 x3, I01K x3, I01V x3 |
+| `cospar` | 35 | I029 x4, I596 | I588, I589, I58A, I58B, I58C, I58D 1 each | I593, I594, I595 1 each | I035 20, I037 40, I038 40 | materials 60: I01K x4, I01I x3, I01J x4 |
+| `askara` | 37 | I029 x4, I03J, I03I x3 | I03Q 30, I03R 20, I03S 20, I03B 15, I03C 15 | I561 40, I03Z 30, I044 30 | I037 50, I038 50 | materials 60: I01Y x2, I01W x2, I01X x2; unique 12: I03W |
+| `cronk` | 41 | I029 x4, I03K x2, I03I x4 | I03T 30, I03U 20, I03V 20, I03D 15, I03A 15 | I562 40, I040 30, I045 30 | I037 25, I038 75 | materials 60: I01X 2 x2, I01W x2, I01Y x2; unique 12: I03X |
+| `balar` | 45 | I029 x5, I03L, I03I x5 | I03P 30, I03N 20, I03O 20, I03E 15, I039 15 | I560 40, I041 30, I03M 30 | I038 40, I2B1 60 | materials 60: I01Y 2 x3, I01W x2, I01X x2; unique 10: I03Y |
+| `grif` | 55 | I029 x6, I543 x2, I540 x6 | I512, I514, I518 25 each, I511 9, I515 8, I517 8 | I563, I564, I565 2 each, I550, I551, I552 1 each | I2B1 30, I2B2 30, I2B3 20, I2U1 20 | materials 60: I541 x4, I542 x4, I01Y x4; unique 28: I520 10, I521 10, I522 8 |
+
+Random-affix items, when they come, are a `Drops.maker` plus `{make = ..., weight = ...}` entries in these groups.
 
 Legacy (removed 2026-11-30) and its bugs, for the record: `IDSetup` set `udg_ID_Count = 8`, so `n006` and `n003` (rows 9-10) never
 dropped; typos left `n001` item 3 (`ID_Chance3[2]` instead of `[1]`), `n00D` items 3 and 4 (`Chance2[8]`, `Chance4[7]`) and the
@@ -458,7 +469,7 @@ every profession skill has 5 data levels (numbers in the owner's Claude Docs pro
 - Vendors (owner rule 2026-12-02: books 2-3 in Middlestone, 4-5 in Icy Hills): `n018` Dormat Spellbooks Vendor in
   Middlestone (-2048, 2688) sells `I02Y`, `I035`; `n01B` Frozen Valley Spellbooks Vendor (copy of `n018`, neutral passive,
   (-20096, -8960), the Icy Hills town) sells `I037`, `I038`. `tests/item_rules_test.py` checks the towns by vendor position.
-  Boss drops of books are planned, not done.
+  Bosses drop them from their book slot (`I02Y`-`I038`, `I2B1`-`I2B3`, the Ultimate Tome; 2026-12-07, "Drops").
 - Tier 2 (owner decision 2026-11-30: every tier-2 skill comes at level 1 with the profession at 40, books start at 45):
   *Tier-2 Book I* `I2B1` `{tier = 2, skillTier = 2}` raises a tier-2 skill 1 → 2 (level 45, 2500 gold), *Tier-2 Book II*
   `I2B2` `{tier = 3, skillTier = 2}` raises one 2 → 3 (level 50, 3500 gold), *Book III* `I2B3` `{tier = 4}` 3 → 4 (level 55,

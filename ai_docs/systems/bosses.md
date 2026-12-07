@@ -139,7 +139,7 @@ Open-world bosses (Vulfern, Bernaoz, Taro'zulag, Cospar, Askara, Cronk, Balar) a
 | `Events.onUnit(ATTACKED)` | the boss itself is attacked | orders the boss `berserk`, then to attack a random living enemy unit of a user-controlled player within 512 of itself (no order if none) |
 
 Net effect: every time Vulfern is attacked it tries berserk and switches to a random player unit in 512 range. Other `n004` units and other `A02S` casters are ignored.
-Loot (`Drops` row `vulfern`): I02A Heart of Wolfern 15%, I00K 55%, I02U 45%, I020 35%, I00Y 2%, I01H 85%, I01F 85%, I01J 35%, I029 Gold Coin 70%, I029 50%, I001 "Book of Profession: Berserk" 100%, and the trophy `I02L` 100% while `udg_Quest_Part[udg_Quest_Index[3]] == 0`;
+Loot (`Drops` row `vulfern`, slot groups, `systems/game_systems.md` "Drops"): always I029 x2, I01F x3; gear slot I02A, I00K, I02U, I00A, I00C; recipe slot I01B, I01Z, I01M; book slot I001 Berserk 50, I002, I00Y; materials 50 %; and the trophy `I02L` while `udg_Quest_Part[udg_Quest_Index[3]] == 0`;
 I02L is accepted instead of Quest 3 completion by Quest 4 (`quests/q04_06_beorn.lua:5,101`).
 Quest 3 kill target is `n004` (`quests/setup.lua`, `Type_Creeps`).
 
@@ -152,7 +152,7 @@ Quest 3 kill target is `n004` (`quests/setup.lua`, `Type_Creeps`).
 | `Events.onUnit(ATTACKED)` | the boss itself is attacked | orders it `berserk` (its `A03P` "Berserk", verified by `bernaoz_aura_lasts_9s`) |
 | `Spells.register("A03P")` | the boss itself casts `A03P` | adds `A03Q` Vampiric Aura for 9 s (a recast extends it); other casters get nothing |
 
-Loot (`Drops` row `bernaoz`): I012 Paw of Bernaoz 25%, I00B 45%, I00L 45%, I01M 65%, I020 65%, I00S 50%, I004 50%, I00W 50%, I01J 85%, I01K 35%, I029 100%, three I029 50%, and the trophy `I02K` while `Quest_Part[Quest_Index[6]] == 0`; I02K substitutes Quest 6 completion for Quest 7 Amatista (`quests/q07_amatista.lua:5,106`).
+Loot (`Drops` row `bernaoz`, slot groups, `systems/game_systems.md` "Drops"): always I029 x3, I01J; gear slot I012, I00B, I00L, I00J, I01L; recipe slot I01M, I01N, I022; book slot I00S, I004, I00W, I00X; materials 60 %; and the trophy `I02K` while `Quest_Part[Quest_Index[6]] == 0`; I02K substitutes Quest 6 completion for Quest 7 Amatista (`quests/q07_amatista.lua:5,106`).
 
 ## Taro'zulag (`n00N`) - `src/bosses/taro_zulag.lua`
 
@@ -166,7 +166,7 @@ Preplaced at (2755,-6603) with `bloodluston` order (autocast Bloodlust placed on
 
 Each phase spawns 1 `n010` Troll Berserk + 1 `n00Z` Troll shaman (`fight:spawn`) at the center of `gg_rct________________113`, both ordered `851990` (patrol) to the boss position: 3 waves = 6 adds per fight. Phases fire once per fight in order (one hit crossing several fires them all); a reset or respawn re-arms them.
 Reset (leash): boss home at full HP, adds removed. Death: the death line "This... cannot be...", `onDeath` `EnableTrigger(gg_trg_OpenGates)`, adds stay alive as in the legacy trigger until the boss respawns, which removes them.
-Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "Key to the East Gate" opens gate `gg_dest_B004_12312`. Loot (`Drops` row `taro`): I01M 35%, I01N 35%, I02C Forest Hunter's Axe 30%, I01P 40%, I01J 75%, I01I 75%, I00U 50%, I00V 50%, I003 50%, I020 47%, I029 Gold Coin 50/75/50/50/25%, I019 100%, so every Taro kill drops the key.
+Quest link: `OpenGates` (`quests/events.lua:36-55`, disabled at init): hero entering `gg_rct_5lvlinst_enter` carrying `I019` "Key to the East Gate" opens gate `gg_dest_B004_12312`. Loot (`Drops` row `taro`, slot groups, `systems/game_systems.md` "Drops"): always I029 x3, I01I; gear slot I02C, I01P, I01O, I000, I02G; recipe slot I01N, I01M, I025; book slot I00U, I00V, I003, I00Z; materials 60 %; `trophies` group I019 (unscaled), so every Taro kill drops the key.
 
 ## Cospar (`n000`) - `src/bosses/cospar.lua`
 
@@ -239,11 +239,11 @@ Fight (`Amatista.start`, all handles owned by the fight):
 
 Custom events (`fight:emit`): `run`, `walk_timeout`, `egg`, `spider:n014|n015`, `egg_dead`, `center`, `poison`, `mark`.
 Reset (core): coroutine and timers stop, eggs, spiders (also outside the arena), dummies and effects removed, boss home with full HP/mana, A040 and buffs removed. Death: the same cleanup, circle `ncp3_0437` red, portal closed until the respawn (240 s or `Boss.respawn("amatista")`), which turns the circle green again.
-Loot (`Drops` row `amatista`): I02G 35%, I02H 35%, I020 45%, I025 25%, I02Q 25%, I022 25%, I02P Sting of Amatista 20%, I02I 35%, I020 25% (a second I020 roll, kept), I02R 25%, and the trophy `I02J` while `Quest_Part[Quest_Index[7]] == 0`; I02J substitutes Quest 7 for Quest 9 Noaru (`quests/q09_noaru.lua:3,113`). Quest 7 kill target `n00E`.
+Loot (`Drops` row `amatista`, slot groups, `systems/game_systems.md` "Drops"): always I029 x3, I020 x4; gear slot I02P, I02I and the level 15 set pieces I01E, I024, I026, I02N; recipe slot I025, I02Q, I022, I02R; book slot I02Y, I035; materials 80 %; and the trophy `I02J` while `Quest_Part[Quest_Index[7]] == 0`; I02J substitutes Quest 7 for Quest 9 Noaru (`quests/q09_noaru.lua:3,113`). Quest 7 kill target `n00E`.
 
 ## Noaru (`n008`) - `src/bosses/sovuh.lua`
 
-`Boss.define` id `noaru`: home `gg_rct_SovuhResp` facing 293.32, respawn 240 s, arena `gg_rct_SovuhArea` (19616..21120, -448..1216), `tempAbilities = {"A02T"}`. Code uses `Boss.unit("noaru")`. It carries `I013` Amulet and `I007` Cloak of Noaru (inventory placed in World Editor), and so does every respawned unit (`carry`). The engine does not drop them on death (verified in game, `noaru_respawn_drops_loot`): they only add their stats to the boss and vanish with the corpse. Players get I013/I007 only from its `Drops` row (20% / 25%).
+`Boss.define` id `noaru`: home `gg_rct_SovuhResp` facing 293.32, respawn 240 s, arena `gg_rct_SovuhArea` (19616..21120, -448..1216), `tempAbilities = {"A02T"}`. Code uses `Boss.unit("noaru")`. It carries `I013` Amulet and `I007` Cloak of Noaru (inventory placed in World Editor), and so does every respawned unit (`carry`). The engine does not drop them on death (verified in game, `noaru_respawn_drops_loot`): they only add their stats to the boss and vanish with the corpse. Players get I013/I007 only from its `Drops` gear slot (weight 12 each).
 Portals (core `arena.portals`): `SovuhEnter` (overworld, next to circle `gg_unit_ncp3_0325`) → `SovuhIn` (hall outside the arena); `Sovuh1` (arena corner) → `_097` with a 0.2 s camera pan; both closed while the boss is dead. Exit `SovuhLeave` → `HeroSpawn1stVillage` is `always = true` (open while dead). Arena points: `_091.._095` (5 corners), `_096` (center), `_097` (arrival/patrol).
 
 `tuning` (tests shorten it through `Boss.get("noaru").tuning`): `tpEvery` 22 s, `birdEvery` 35 s, `waveStep` 5 s, `banishWait` 1 s.
@@ -256,7 +256,7 @@ Fight (`Noaru.start`, every unit owned by the fight):
 
 Custom events (`fight:emit`): `tp`, `sphere`, `tp_land`, `tp_skip`, `bird`, `bird_end`, `bird_killed`, `banish` / `banish_missed`, `wave:<type>`, `ultimate_end`.
 Reset (core): timers and coroutines stop, spheres, birds, adds and the dummy removed, boss home with full life/mana, vulnerable, buffs and `A02T` removed. Death: the same cleanup, circle `ncp3_0325` red, entry portals closed until the respawn (240 s or `Boss.respawn("noaru")`), which turns the circle green again.
-Quest 9 Noaru prt 3 sets kill target `n008` (`quests/q09_noaru.lua:215`). Loot (`Drops` row `noaru`): I027, I02M, I01E, I01Q, I024, I02O, I026, I028, I007 at 25%, I013 at 20%.
+Quest 9 Noaru prt 3 sets kill target `n008` (`quests/q09_noaru.lua:215`). Loot (`Drops` row `noaru`, slot groups, `systems/game_systems.md` "Drops"): always I029 x3, I020 x3; gear slot I007, I013, I027, I028, I02M, I02O, I02Z, I030; recipe slot I02S, I02X, I02W, I02T, I01T; book slot I02Y, I035, I037; materials 75 %; chain trophy I580.
 ## Ovo (`n00I`, `gg_unit_n00I_0434`) - `src/bosses/ovo.lua`
 
 Rune puzzle near the Noaru instance: 7 rune rects `_046` earth, `_047` arcane, `_048` fire, `_049` life, `_050` dark, `_051` water, `_052` wind (comments in code).
@@ -266,7 +266,7 @@ So 4 runes light, touching a 5th distinct rune runs `ovo7runSkills` (208-225): d
 
 ## Loot and respawn (shared)
 
-- `Drops` (`systems/drops.lua`, `systems/game_systems.md` "Drops"): one `BOSSES` row per boss id, every entry rolled on its own (`pick = "each"`), for every death of the unit bound to that boss (first kill and respawns alike, exactly once per kill; stand-ins of the boss type drop nothing). Items land at the death point; the kill prints separators (TRIGSTR_3842/3888/3889 = dashed line, TRIGSTR_3764 = "Your reward:"), "Congratulations! You killed: <Boss.define name> !" and the name of every dropped item. Rows: Vulfern, Bernaoz, Taro'zulag, Amatista, Noaru, Cospar (Bandit set recipes and Cospar's Seal, 2026-12-03), Askara, Cronk, Balar, Grif; chain trophies are appended to these rows.
+- `Drops` (`systems/drops.lua`, `systems/game_systems.md` "Drops", design `design/boss_loot.md`): one `BOSSES` row per boss id, a list of groups (`always`, a gear, a recipe and a book slot, chance groups `materials` and `unique`, `trophies`), rolled for every death of the unit bound to that boss (first kill and respawns alike, exactly once per kill; stand-ins of the boss type drop nothing) with the kill's participant count. Items land at the death point; the kill prints a dashed line, "Congratulations! You killed: <Boss.define name> !", "Your reward:", one line per hit (` x<count>` above 1) and a dashed line. Rows: Vulfern, Bernaoz, Taro'zulag, Amatista, Noaru, Cospar, Askara, Cronk, Balar, Grif; chain trophies are appended to the `trophies` group of these rows.
 - The legacy sources it replaced (2026-11-30): `IDBInit` (type-based, every kill), `Trophy`, the preplaced Vulfern/Bernaoz/Taro tables in `generated/unit_item_tables.lua` (first kill only) and `Boss.define` `loot` (respawns only).
 - Respawn (`Boss` module): Vulfern, Bernaoz and Taro'zulag respawn 240 s after death at `Rect_020` (facing 90) / `Rect_039` (45) / `Rect_040` (290) with "BOSS Respawned: <name> !". Amatista respawns after 240 s at `gg_rct________________064` (facing 332.63); Noaru after 240 s at `gg_rct_SovuhResp` (facing 293.32); Cospar after 240 s at `gg_rct_CosparHome` (facing 196.71); Askara after 240 s at `gg_rct_AskaraHome` (facing 1.09); Cronk after 240 s at `gg_rct_CronkHome` (facing 23.25); Balar after 240 s at `gg_rct_BalarHome` (facing 15.73). `udg_RB_Resp_Timer` is still declared and filled by the generated `InitGlobals` but unused.
 

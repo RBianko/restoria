@@ -381,9 +381,18 @@ do
 			if row.boss == "grif" then
 				rows = rows + 1
 				AT_Check(row.live and row.def == def, "Grif loot row is not bound to the boss")
-				AT_Equal(#row.entries, 17, "Grif loot entries")
-				local tome = row.entries[17]
-				AT_Check(tome.code == Ultimates.TOME and tome.chance == 25, "Grif drops an Ultimate Tome at 25 %")
+				local groups = {}
+				for _, g in ipairs(row.groups) do
+					groups[g.name] = g
+				end
+				local books = groups.books
+				local tome = books and books.entries[#books.entries]
+				AT_Check(books.kind == "slot" and tome.code == Ultimates.TOME and tome.weight == 20, "Grif's book slot holds an Ultimate Tome at weight 20")
+				local unique = groups.unique
+				AT_Check(unique and unique.kind == "chance" and unique.chance == 28 and #unique.entries == 3, "Grif's uniques are a 28 % group")
+				for i, code in ipairs({"I520", "I521", "I522"}) do
+					AT_Equal(unique.entries[i].code, code, "Grif unique " .. i)
+				end
 			end
 		end
 		AT_Equal(rows, 1, "Grif loot rows")

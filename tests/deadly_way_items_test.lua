@@ -142,11 +142,10 @@ check(grif ~= nil, "Grif boss row")
 local count = {}
 for _, g in ipairs(grif.groups) do
 	for _, e in ipairs(g.entries) do
-		check(isItem(e.code), "grif: " .. e.code .. " is not created")
 		count[e.code] = (count[e.code] or 0) + e.count
 	end
 end
-check(count.I543 == 2 and count.I540 == 5 and count.I029 == 3, "Grif materials and coins")
+check(count.I543 == 2 and count.I540 == 6 and count.I029 == 6, "Grif materials and coins for 3 participants")
 for _, code in ipairs({"I520", "I521", "I522"}) do
 	check(count[code] == 1, "Grif drops unique " .. code)
 end

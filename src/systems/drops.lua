@@ -116,131 +116,79 @@ do
 	-- for 3 players; a `scaled` group scales it with the players (Drops.scale).
 	local BOSSES = {
 		{boss = "vulfern", groups = {
-			{name = "roll1", chance = 15, items = {"I02A"}},
-			{name = "roll2", chance = 55, items = {"I00K"}},
-			{name = "roll3", chance = 45, items = {"I02U"}},
-			{name = "roll4", chance = 35, items = {"I020"}},
-			{name = "roll5", chance = 2, items = {"I00Y"}},
-			{name = "roll6", chance = 85, items = {"I01H"}},
-			{name = "roll7", chance = 85, items = {"I01F"}},
-			{name = "roll8", chance = 35, items = {"I01J"}},
-			{name = "roll9", chance = 70, items = {"I029"}},
-			{name = "roll10", chance = 50, items = {"I029"}},
-			{name = "roll11", chance = 100, items = {"I001"}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 2}, {"I01F", count = 3}}},
+			{name = "gear", slot = true, items = {{"I02A", 15}, {"I00K", 30}, {"I02U", 25}, {"I00A", 15}, {"I00C", 15}}},
+			{name = "recipes", slot = true, items = {{"I01B", 40}, {"I01Z", 40}, {"I01M", 20}}},
+			{name = "books", slot = true, items = {{"I001", 50}, {"I002", 25}, {"I00Y", 25}}},
+			{name = "materials", chance = 50, scaled = true, items = {{"I01H", 1, count = 2}, "I020", "I01J"}},
 		}},
 		{boss = "bernaoz", groups = {
-			{name = "roll1", chance = 25, items = {"I012"}},
-			{name = "roll2", chance = 45, items = {"I00B"}},
-			{name = "roll3", chance = 45, items = {"I00L"}},
-			{name = "roll4", chance = 65, items = {"I01M"}},
-			{name = "roll5", chance = 65, items = {"I020"}},
-			{name = "roll6", chance = 50, items = {"I00S"}},
-			{name = "roll7", chance = 50, items = {"I004"}},
-			{name = "roll8", chance = 50, items = {"I00W"}},
-			{name = "roll9", chance = 85, items = {"I01J"}},
-			{name = "roll10", chance = 35, items = {"I01K"}},
-			{name = "roll11", chance = 100, items = {"I029"}},
-			{name = "roll12", chance = 50, items = {"I029"}},
-			{name = "roll13", chance = 50, items = {"I029"}},
-			{name = "roll14", chance = 50, items = {"I029"}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, "I01J"}},
+			{name = "gear", slot = true, items = {{"I012", 20}, {"I00B", 25}, {"I00L", 20}, {"I00J", 20}, {"I01L", 15}}},
+			{name = "recipes", slot = true, items = {{"I01M", 50}, {"I01N", 30}, {"I022", 20}}},
+			{name = "books", slot = true, items = {{"I00S", 25}, {"I004", 25}, {"I00W", 25}, {"I00X", 25}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01K", 1, count = 2}, {"I020", 1, count = 2}, "I01I"}},
 		}},
 		{boss = "taro", groups = {
-			{name = "roll1", chance = 35, items = {"I01M"}},
-			{name = "roll2", chance = 35, items = {"I01N"}},
-			{name = "roll3", chance = 30, items = {"I02C"}},
-			{name = "roll4", chance = 40, items = {"I01P"}},
-			{name = "roll5", chance = 75, items = {"I01J"}},
-			{name = "roll6", chance = 75, items = {"I01I"}},
-			{name = "roll7", chance = 50, items = {"I00U"}},
-			{name = "roll8", chance = 50, items = {"I00V"}},
-			{name = "roll9", chance = 50, items = {"I003"}},
-			{name = "roll10", chance = 47, items = {"I020"}},
-			{name = "roll11", chance = 50, items = {"I029"}},
-			{name = "roll12", chance = 75, items = {"I029"}},
-			{name = "roll13", chance = 50, items = {"I029"}},
-			{name = "roll14", chance = 50, items = {"I029"}},
-			{name = "roll15", chance = 25, items = {"I029"}},
-			{name = "roll16", chance = 100, items = {"I019"}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, "I01I"}},
+			{name = "gear", slot = true, items = {{"I02C", 25}, {"I01P", 25}, {"I01O", 20}, {"I000", 15}, {"I02G", 15}}},
+			{name = "recipes", slot = true, items = {{"I01N", 50}, {"I01M", 30}, {"I025", 20}}},
+			{name = "books", slot = true, items = {{"I00U", 25}, {"I00V", 25}, {"I003", 25}, {"I00Z", 25}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01J", 1, count = 2}, {"I020", 1, count = 2}, "I01K"}},
+			{name = "trophies", always = true, items = {"I019"}},
 		}},
 		{boss = "amatista", groups = {
-			{name = "roll1", chance = 35, items = {"I02G"}},
-			{name = "roll2", chance = 35, items = {"I02H"}},
-			{name = "roll3", chance = 45, items = {"I020"}},
-			{name = "roll4", chance = 25, items = {"I025"}},
-			{name = "roll5", chance = 25, items = {"I02Q"}},
-			{name = "roll6", chance = 25, items = {"I022"}},
-			{name = "roll7", chance = 20, items = {"I02P"}},
-			{name = "roll8", chance = 35, items = {"I02I"}},
-			{name = "roll9", chance = 25, items = {"I020"}},
-			{name = "roll10", chance = 25, items = {"I02R"}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, {"I020", count = 4}}},
+			{name = "gear", slot = true, items = {{"I02P", 15}, {"I02I", 25}, {"I01E", 15}, {"I024", 15}, {"I026", 15}, {"I02N", 15}}},
+			{name = "recipes", slot = true, items = {{"I025", 25}, {"I02Q", 25}, {"I022", 25}, {"I02R", 25}}},
+			{name = "books", slot = true, items = {{"I02Y", 40}, {"I035", 60}}},
+			{name = "materials", chance = 80, scaled = true, items = {{"I01J", 1, count = 3}, {"I01I", 1, count = 2}, {"I01K", 1, count = 2}}},
 		}},
 		{boss = "noaru", groups = {
-			{name = "roll1", chance = 25, items = {"I027"}},
-			{name = "roll2", chance = 25, items = {"I02M"}},
-			{name = "roll3", chance = 25, items = {"I01E"}},
-			{name = "roll4", chance = 25, items = {"I01Q"}},
-			{name = "roll5", chance = 25, items = {"I024"}},
-			{name = "roll6", chance = 25, items = {"I02O"}},
-			{name = "roll7", chance = 25, items = {"I026"}},
-			{name = "roll8", chance = 25, items = {"I028"}},
-			{name = "roll9", chance = 25, items = {"I007"}},
-			{name = "roll10", chance = 20, items = {"I013"}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, {"I020", count = 3}}},
+			{name = "gear", slot = true, items = {{"I007", 12}, {"I013", 12}, {"I027", 12}, {"I028", 12}, {"I02M", 12}, {"I02O", 12}, {"I02Z", 14}, {"I030", 14}}},
+			{name = "recipes", slot = true, items = {{"I02S", 20}, {"I02X", 20}, {"I02W", 20}, {"I02T", 20}, {"I01T", 20}}},
+			{name = "books", slot = true, items = {{"I02Y", 20}, {"I035", 40}, {"I037", 40}}},
+			{name = "materials", chance = 75, scaled = true, items = {{"I023", 1, count = 3}, {"I01K", 1, count = 3}, {"I01V", 1, count = 3}}},
 		}},
 		{boss = "cospar", groups = {
-			{name = "roll1", chance = 15, items = {"I593"}},
-			{name = "roll2", chance = 15, items = {"I594"}},
-			{name = "roll3", chance = 15, items = {"I595"}},
-			{name = "roll4", chance = 50, items = {"I596"}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I596"}},
+			{name = "gear", slot = true, items = {"I588", "I589", "I58A", "I58B", "I58C", "I58D"}},
+			{name = "recipes", slot = true, items = {"I593", "I594", "I595"}},
+			{name = "books", slot = true, items = {{"I035", 20}, {"I037", 40}, {"I038", 40}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01K", 1, count = 4}, {"I01I", 1, count = 3}, {"I01J", 1, count = 4}}},
 		}},
 		{boss = "askara", groups = {
-			{name = "roll1", chance = 100, items = {"I03J"}},
-			{name = "roll2", chance = 100, items = {"I03I"}},
-			{name = "roll3", chance = 100, items = {"I03I"}},
-			{name = "roll4", chance = 100, items = {"I03I"}},
-			{name = "roll5", chance = 25, items = {"I03Q"}},
-			{name = "roll6", chance = 12, items = {"I03W"}},
-			{name = "roll7", chance = 100, items = {"I029"}},
-			{name = "roll8", chance = 50, items = {"I029"}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}}},
+			{name = "gear", slot = true, items = {{"I03Q", 30}, {"I03R", 20}, {"I03S", 20}, {"I03B", 15}, {"I03C", 15}}},
+			{name = "recipes", slot = true, items = {{"I561", 40}, {"I03Z", 30}, {"I044", 30}}},
+			{name = "books", slot = true, items = {{"I037", 50}, {"I038", 50}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01Y", 1, count = 2}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
+			{name = "unique", chance = 12, items = {"I03W"}},
 		}},
 		{boss = "cronk", groups = {
-			{name = "roll1", chance = 100, items = {"I03K"}},
-			{name = "roll2", chance = 50, items = {"I03K"}},
-			{name = "roll3", chance = 100, items = {"I03I"}},
-			{name = "roll4", chance = 100, items = {"I03I"}},
-			{name = "roll5", chance = 100, items = {"I03I"}},
-			{name = "roll6", chance = 25, items = {"I03T"}},
-			{name = "roll7", chance = 12, items = {"I03X"}},
-			{name = "roll8", chance = 100, items = {"I029"}},
-			{name = "roll9", chance = 50, items = {"I029"}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, {"I03K", count = 2}, {"I03I", count = 4}}},
+			{name = "gear", slot = true, items = {{"I03T", 30}, {"I03U", 20}, {"I03V", 20}, {"I03D", 15}, {"I03A", 15}}},
+			{name = "recipes", slot = true, items = {{"I562", 40}, {"I040", 30}, {"I045", 30}}},
+			{name = "books", slot = true, items = {{"I037", 25}, {"I038", 75}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01X", 2, count = 2}, {"I01W", 1, count = 2}, {"I01Y", 1, count = 2}}},
+			{name = "unique", chance = 12, items = {"I03X"}},
 		}},
 		{boss = "balar", groups = {
-			{name = "roll1", chance = 100, items = {"I03L"}},
-			{name = "roll2", chance = 100, items = {"I03I"}},
-			{name = "roll3", chance = 100, items = {"I03I"}},
-			{name = "roll4", chance = 100, items = {"I03I"}},
-			{name = "roll5", chance = 25, items = {"I03P"}},
-			{name = "roll6", chance = 10, items = {"I03Y"}},
-			{name = "roll7", chance = 100, items = {"I029"}},
-			{name = "roll8", chance = 50, items = {"I029"}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 5}, "I03L", {"I03I", count = 5}}},
+			{name = "gear", slot = true, items = {{"I03P", 30}, {"I03N", 20}, {"I03O", 20}, {"I03E", 15}, {"I039", 15}}},
+			{name = "recipes", slot = true, items = {{"I560", 40}, {"I041", 30}, {"I03M", 30}}},
+			{name = "books", slot = true, items = {{"I038", 40}, {"I2B1", 60}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01Y", 2, count = 3}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
+			{name = "unique", chance = 10, items = {"I03Y"}},
 		}},
 		{boss = "grif", groups = {
-			{name = "roll1", chance = 100, items = {"I543"}},
-			{name = "roll2", chance = 100, items = {"I543"}},
-			{name = "roll3", chance = 100, items = {"I540"}},
-			{name = "roll4", chance = 100, items = {"I540"}},
-			{name = "roll5", chance = 100, items = {"I540"}},
-			{name = "roll6", chance = 100, items = {"I540"}},
-			{name = "roll7", chance = 100, items = {"I540"}},
-			{name = "roll8", chance = 20, items = {"I512"}},
-			{name = "roll9", chance = 20, items = {"I514"}},
-			{name = "roll10", chance = 20, items = {"I518"}},
-			{name = "roll11", chance = 10, items = {"I520"}},
-			{name = "roll12", chance = 10, items = {"I521"}},
-			{name = "roll13", chance = 8, items = {"I522"}},
-			{name = "roll14", chance = 100, items = {"I029"}},
-			{name = "roll15", chance = 100, items = {"I029"}},
-			{name = "roll16", chance = 50, items = {"I029"}},
-			{name = "roll17", chance = 25, items = {"I2U1"}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 6}, {"I543", count = 2}, {"I540", count = 6}}},
+			{name = "gear", slot = true, items = {{"I512", 25}, {"I514", 25}, {"I518", 25}, {"I511", 9}, {"I515", 8}, {"I517", 8}}},
+			{name = "recipes", slot = true, items = {{"I563", 2}, {"I564", 2}, {"I565", 2}, "I550", "I551", "I552"}},
+			{name = "books", slot = true, items = {{"I2B1", 30}, {"I2B2", 30}, {"I2B3", 20}, {"I2U1", 20}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I541", 1, count = 4}, {"I542", 1, count = 4}, {"I01Y", 1, count = 4}}},
+			{name = "unique", chance = 28, items = {{"I520", 10}, {"I521", 10}, {"I522", 8}}},
 		}},
 	}
 
@@ -373,6 +321,19 @@ do
 		return list
 	end
 
+	local function neverEmpty(groups)
+		for i = 1, #groups do
+			if groups[i].kind ~= "chance" then
+				for j = 1, #groups[i].entries do
+					if groups[i].entries[j].when == nil then
+						return true
+					end
+				end
+			end
+		end
+		return false
+	end
+
 	function Drops.compile(zones, bosses)
 		local creeps, byUnit, zoneNames = {}, {}, {}
 		for i = 1, #zones do
@@ -405,6 +366,9 @@ do
 				error(name .. ": missing or duplicate boss id", 2)
 			end
 			local compiled = {boss = row.boss, groups = Drops.compileGroups(row.groups, name, true)}
+			if not neverEmpty(compiled.groups) then
+				error(name .. ": no always or slot group with an ungated item", 2)
+			end
 			byBoss[row.boss] = compiled
 			bossRows[#bossRows + 1] = compiled
 		end

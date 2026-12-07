@@ -112,6 +112,82 @@ local function groupOf(r, name)
 		end
 	end
 end
+local function describeBoss(r)
+	local groups = {}
+	for _, g in ipairs(r.groups) do
+		local items = {}
+		for _, e in ipairs(g.entries) do
+			if e.when == nil then
+				local s = e.code
+				if g.kind ~= "always" and e.weight ~= 1 then
+					s = s .. "*" .. string.format("%g", e.weight)
+				end
+				items[#items + 1] = e.count > 1 and (s .. "x" .. e.count) or s
+			end
+		end
+		if #items > 0 then
+			local head = g.name .. " " .. (g.kind == "chance" and string.format("%g", g.chance) or g.kind) .. (g.scaled and "+" or "")
+			groups[#groups + 1] = head .. ": " .. table.concat(items, ",")
+		end
+	end
+	return table.concat(groups, "; ")
+end
+
+-- The appendix of the boss loot design; "+" marks a group whose counts scale with the participants.
+local BOSS_TABLE = {
+	vulfern = "always always+: I029x2,I01Fx3; gear slot: I02A*15,I00K*30,I02U*25,I00A*15,I00C*15; recipes slot: I01B*40,I01Z*40,I01M*20; books slot: I001*50,I002*25,I00Y*25; materials 50+: I01Hx2,I020,I01J",
+	bernaoz = "always always+: I029x3,I01J; gear slot: I012*20,I00B*25,I00L*20,I00J*20,I01L*15; recipes slot: I01M*50,I01N*30,I022*20; books slot: I00S*25,I004*25,I00W*25,I00X*25; materials 60+: I01Kx2,I020x2,I01I",
+	taro = "always always+: I029x3,I01I; gear slot: I02C*25,I01P*25,I01O*20,I000*15,I02G*15; recipes slot: I01N*50,I01M*30,I025*20; books slot: I00U*25,I00V*25,I003*25,I00Z*25; materials 60+: I01Jx2,I020x2,I01K; trophies always: I019",
+	amatista = "always always+: I029x3,I020x4; gear slot: I02P*15,I02I*25,I01E*15,I024*15,I026*15,I02N*15; recipes slot: I025*25,I02Q*25,I022*25,I02R*25; books slot: I02Y*40,I035*60; materials 80+: I01Jx3,I01Ix2,I01Kx2",
+	noaru = "always always+: I029x3,I020x3; gear slot: I007*12,I013*12,I027*12,I028*12,I02M*12,I02O*12,I02Z*14,I030*14; recipes slot: I02S*20,I02X*20,I02W*20,I02T*20,I01T*20; books slot: I02Y*20,I035*40,I037*40; materials 75+: I023x3,I01Kx3,I01Vx3",
+	cospar = "always always+: I029x4,I596; gear slot: I588,I589,I58A,I58B,I58C,I58D; recipes slot: I593,I594,I595; books slot: I035*20,I037*40,I038*40; materials 60+: I01Kx4,I01Ix3,I01Jx4",
+	askara = "always always+: I029x4,I03J,I03Ix3; gear slot: I03Q*30,I03R*20,I03S*20,I03B*15,I03C*15; recipes slot: I561*40,I03Z*30,I044*30; books slot: I037*50,I038*50; materials 60+: I01Yx2,I01Wx2,I01Xx2; unique 12: I03W",
+	cronk = "always always+: I029x4,I03Kx2,I03Ix4; gear slot: I03T*30,I03U*20,I03V*20,I03D*15,I03A*15; recipes slot: I562*40,I040*30,I045*30; books slot: I037*25,I038*75; materials 60+: I01X*2x2,I01Wx2,I01Yx2; unique 12: I03X",
+	balar = "always always+: I029x5,I03L,I03Ix5; gear slot: I03P*30,I03N*20,I03O*20,I03E*15,I039*15; recipes slot: I560*40,I041*30,I03M*30; books slot: I038*40,I2B1*60; materials 60+: I01Y*2x3,I01Wx2,I01Xx2; unique 10: I03Y",
+	grif = "always always+: I029x6,I543x2,I540x6; gear slot: I512*25,I514*25,I518*25,I511*9,I515*8,I517*8; recipes slot: I563*2,I564*2,I565*2,I550,I551,I552; books slot: I2B1*30,I2B2*30,I2B3*20,I2U1*20; materials 60+: I541x4,I542x4,I01Yx4; unique 28: I520*10,I521*10,I522*8",
+}
+for id, expected in pairs(BOSS_TABLE) do
+	check(describeBoss(bossRow(id)) == expected, id .. " groups: " .. describeBoss(bossRow(id)))
+end
+
+-- Kinds per kill at 3 participants (distinct rawcodes, chain trophies left out): exact minimum, maximum and mean.
+local function kinds(r, players)
+	local low, high, mean, seen = 0, 0, 0, {}
+	for _, g in ipairs(r.groups) do
+		local open = {}
+		for _, e in ipairs(g.entries) do
+			if e.when == nil then
+				check(not seen[e.code], r.boss .. ": " .. e.code .. " sits in two groups")
+				seen[e.code] = true
+				open[#open + 1] = e
+			end
+		end
+		if g.kind == "always" then
+			low, high, mean = low + #open, high + #open, mean + #open
+		elseif g.kind == "slot" then
+			local n = math.min(Drops.slotSize(players), #open)
+			low, high, mean = low + n, high + n, mean + n
+		elseif #open > 0 then
+			high, mean = high + 1, mean + g.chance / 100
+		end
+	end
+	return low, high, mean
+end
+for _, id in ipairs(BOSS_IDS) do
+	local r = bossRow(id)
+	local low, high, mean = kinds(r, 3)
+	check(low >= 5 and mean >= 5 and mean <= 7, id .. ": " .. low .. "-" .. high .. " kinds per kill at 3 participants, mean " .. mean)
+	local slots = {}
+	for _, g in ipairs(r.groups) do
+		if g.kind == "slot" then
+			slots[#slots + 1] = g.name
+		end
+	end
+	check(table.concat(slots, ",") == "gear,recipes,books", id .. ": a gear, a recipe and a book slot")
+	check(#groupOf(r, "gear").entries >= 5, id .. ": at least 5 gear entries")
+	local low5 = kinds(r, 5)
+	check(low5 == low + 3, id .. ": the three slots give 2 items each at 5 participants")
+end
 check(allCodes(bossRow("taro")):find("I019", 1, true), "Taro drops the gate key")
 check(allCodes(bossRow("vulfern")):find("I001", 1, true), "Vulfern drops the Berserk book")
 for _, step in ipairs(Chain.STEPS) do
@@ -201,6 +277,9 @@ expectError(function() Drops.compile({}, boss({always({"I01F"}, {scaled = 1})}))
 expectError(function() Drops.compile({}, boss({{name = "m", chance = 0, items = {"I01F"}}})) end, "chance must be above 0", "zero boss group chance")
 expectError(function() Drops.compile({}, boss({always({{"I01F", count = 2, chanse = 3}})})) end, "unknown field chanse", "typo field")
 expectError(function() Drops.compile({}, boss({always({"I01F"}, {fixed = true})})) end, "unknown field fixed", "unknown boss group field")
+expectError(function() Drops.compile({}, boss({{name = "m", chance = 100, items = {"I01F"}}})) end, "no always or slot group with an ungated item", "a boss of chance groups only")
+expectError(function() Drops.compile({}, boss({always({{"I01F", when = function() return true end}})})) end, "no always or slot group with an ungated item",
+	"a boss whose only always entry is gated")
 
 local function seq(values)
 	local i = 0
@@ -369,7 +448,7 @@ check(text:find("Ibad is not an item type", 1, true) and text:find("nbad: not a 
 	and text:find("no maker missing", 1, true) and text:find("no Boss.define with this id", 1, true), text)
 
 local created, effects, shown = {}, 0, {}
-local CHARGED = {I01F = true, I01H = true, I020 = true, I01J = true, I01K = true, I01I = true, I596 = true, I540 = true, I543 = true, I03I = true}
+local CHARGED = {I01F = true, I01H = true, I020 = true, I01J = true, I01K = true, I01I = true, I596 = true, I540 = true, I543 = true, I03I = true, I541 = true}
 function CreateItem(id, x, y)
 	local it = {code = id, x = x, y = y, charges = CHARGED[id] and 1 or 0}
 	created[#created + 1] = it
@@ -428,20 +507,38 @@ check(#created == 0, "a hidden unit drops nothing")
 onDeath({typeId = "hfoo", x = 0, y = 0})
 check(#created == 0, "a unit without a row drops nothing")
 
+inGame = 3
 shown = {}
 onDeath(bosses.vulfern.unit)
-check(#created == 12, "a bound boss drops every entry with all rolls hitting: " .. #created)
+check(codes(created) == "I029,I029,I01F,I02A,I01B,I001,I01H,I02L", "Vulfern at random 0 and 3 players: " .. codes(created))
+check(created[3].charges == 3 and created[7].charges == 2, "Animal Skin x3 and Torn Cloth x2 are one stack each")
 check(shown[2] == "|cffffcc00Congratulations! You killed: Boss vulfern |cffffcc00!|r", "boss announcement: " .. tostring(shown[2]))
-check(#shown == 5 + 12 and shown[5] == "name:I02A" and shown[#shown] == "|cffffcc00--------------------------------------------|r", "every dropped item is announced")
+check(table.concat(shown, "|", 5, #shown - 1) == "name:I029 x2|name:I01F x3|name:I02A|name:I01B|name:I001|name:I01H x2|name:I02L"
+	and #shown == 5 + 7 and shown[#shown] == "|cffffcc00--------------------------------------------|r",
+	"one announce line per hit, a count above 1 shown: " .. table.concat(shown, "|", 5, #shown - 1))
 udg_Quest_Part[3] = 1
 created = {}
 onDeath(bosses.vulfern.unit)
-check(#created == 11, "the trophy drops only while its quest is not started")
+check(codes(created) == "I029,I029,I01F,I02A,I01B,I001,I01H", "the trophy drops only while its quest is not started")
 udg_Quest_Part[3], udg_Quest_Part[4] = 0, 1
 created = {}
 onDeath(bosses.vulfern.unit)
-check(#created == 11, "no trophy once the quest it opens is taken")
+check(codes(created) == "I029,I029,I01F,I02A,I01B,I001,I01H", "no trophy once the quest it opens is taken")
 udg_Quest_Part[4] = 0
+inGame = 1
+created = {}
+onDeath(bosses.vulfern.unit)
+check(codes(created) == "I029,I01F,I02A,I01B,I001,I01H,I02L" and created[2].charges == 1, "1 player: every count is 1: " .. codes(created))
+inGame = 5
+created = {}
+onDeath(bosses.vulfern.unit)
+check(codes(created) == "I029,I029,I029,I01F,I02A,I00K,I01B,I01Z,I001,I002,I01H,I02L" and created[4].charges == 5 and created[11].charges == 3,
+	"5 players: two items per slot, counts scaled: " .. codes(created))
+inGame = 0
+created = {}
+onDeath(bosses.vulfern.unit)
+check(codes(created) == "I029,I01F,I02A,I01B,I001,I01H,I02L", "a count of 0 players rolls for 1")
+inGame = 3
 created = {}
 onDeath({typeId = "boss", x = 1, y = 2})
 check(#created == 0, "another unit of a boss type drops nothing")
@@ -464,14 +561,16 @@ check(#lines == 5 and lines[1].item == created[1] and lines[1].count == 3 and li
 
 created = {}
 onDeath(bosses.grif.unit)
-check(#created == 17, "Grif drops every entry with all rolls hitting")
+check(codes(created) == "I029,I029,I029,I029,I029,I029,I543,I540,I512,I563,I2B1,I541,I520" and created[7].charges == 2 and created[8].charges == 6
+	and created[12].charges == 4, "Grif at random 0 and 3 players: " .. codes(created))
 local nativeRandom = Drops.random
 Drops.random = function() return 100 end
 created, shown = {}, {}
 onDeath(bosses.cospar.unit)
 Drops.random = nativeRandom
-check(codes(created) == "I581", "a Cospar kill with every roll missing leaves the trophy alone: " .. codes(created))
-check(#shown == 5 + 1 and shown[5] == "name:I581", "the announce lists the trophy")
+check(codes(created) == "I029,I029,I029,I029,I596,I58D,I595,I038,I581",
+	"Cospar at random 100: the always group, the last entry of each slot, no chance group, the trophy: " .. codes(created))
+check(table.concat(shown, "|", 5, #shown - 1) == "name:I029 x4|name:I596|name:I58D|name:I595|name:I038|name:I581", "Cospar announce")
 created = {}
 onDeath({typeId = "n5C7", x = 0, y = 0})
 check(codes(created) == "I563,I540,I500,I510", "an Abomination drops one item of each of its four groups")

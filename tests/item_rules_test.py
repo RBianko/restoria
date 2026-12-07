@@ -104,6 +104,52 @@ class Drops(unittest.TestCase):
                     scroll = [c for c, _ in RECIPES[code] if ITEMS[c]["_base"] == "iwbr"]
                     self.assertTrue(set(scroll) & dropped, f"recipe of {code} drops from no creep")
 
+    def test_every_dropped_item_exists_in_the_map(self):
+        for unit, row in CREEPS.items():
+            for _, _, items in row:
+                for code, _ in items:
+                    self.assertIn(code, ITEMS, f"{unit} drops {code}, not an item of war3map.w3t")
+        for boss, row in BOSSES.items():
+            for *_, items in row:
+                for code, _, _ in items:
+                    self.assertIn(code, ITEMS, f"{boss} drops {code}, not an item of war3map.w3t")
+
+    def test_boss_groups_hold_one_kind_of_item(self):
+        def kind(code):
+            o = ITEMS[code]
+            if "Unique" in STYLE.tooltip_lines(code):
+                return "unique"
+            if STYLE.is_equipment(code):
+                return "gear"
+            if o["_base"] == "iwbr":
+                return "recipes"
+            if o["_base"] == "texp" or item_style.bare_name(o["unam"]).startswith("Book of Profession"):
+                return "books"
+            return "materials" if code in RESOURCES else None
+        for boss, row in BOSSES.items():
+            names = [name for name, *_ in row]
+            self.assertEqual(names[1:4], ["gear", "recipes", "books"], boss)
+            for name, group_kind, _, scaled, items in row:
+                self.assertEqual(scaled, name in ("always", "materials"), f"{boss} {name} scaled")
+                if name == "gear":
+                    self.assertGreaterEqual(len(items), 3, boss)
+                for code, _, _ in items:
+                    if name in ("gear", "recipes", "books", "materials", "unique"):
+                        self.assertEqual(kind(code), name, f"{boss} {code} sits in group {name}")
+
+    def test_no_boss_entry_above_the_boss_level(self):
+        levels = {}
+        for path in sorted((ROOT / "src/bosses").glob("*.lua")):
+            for boss, level in re.findall(r'id = "(\w+)",.*?level = (\d+),', path.read_text(encoding="utf-8"), re.S):
+                levels.setdefault(boss, int(level))
+        askara_set = {"I03Q", "I03R", "I03S"}
+        for boss, row in BOSSES.items():
+            for *_, items in row:
+                for code, _, _ in items:
+                    if boss == "askara" and code in askara_set:
+                        continue
+                    self.assertLessEqual(ITEMS[code].get("ihtp", 1), levels[boss], f"{boss} (level {levels[boss]}) drops {code}")
+
     def test_every_set_item_comes_from_a_boss_a_recipe_or_a_quest(self):
         boss_loot = {code for row in BOSSES.values() for *_, items in row for code, _, _ in items}
         rewards = quest_rewards()

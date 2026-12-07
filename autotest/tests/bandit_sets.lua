@@ -233,11 +233,21 @@ do
 			if row.boss == "cospar" then
 				rows = rows + 1
 				AT_Check(row.live and row.def == def, "Cospar loot row is not bound to the boss")
-				for i, want in ipairs({{"I593", 15}, {"I594", 15}, {"I595", 15}, {"I596", 50}}) do
-					local entry = row.entries[i]
-					AT_Check(entry.code == want[1] and entry.chance == want[2] and entry.when == nil, "Cospar entry " .. i .. " is " .. want[1] .. " at " .. want[2] .. " %")
+				local groups = {}
+				for _, g in ipairs(row.groups) do
+					groups[g.name] = g
 				end
-				AT_Equal(row.entries[5].code, "I581", "the chain trophy follows the set loot")
+				local always = groups.always
+				AT_Check(always and always.kind == "always" and always.scaled, "Cospar has a scaled always group")
+				AT_Check(always.entries[2].code == "I596" and always.entries[2].count == 1 and always.entries[2].when == nil, "Cospar's Seal drops every kill, 1 for 3 participants")
+				local recipes = groups.recipes
+				AT_Check(recipes and recipes.kind == "slot" and #recipes.entries == 3, "the set recipes are a slot of three")
+				for i, code in ipairs({"I593", "I594", "I595"}) do
+					AT_Check(recipes.entries[i].code == code and recipes.entries[i].weight == 1, "recipe slot entry " .. i .. " is " .. code)
+				end
+				local trophies = groups.trophies
+				AT_Check(trophies and trophies.kind == "always" and not trophies.scaled and trophies.entries[#trophies.entries].code == "I581",
+					"the chain trophy sits in the unscaled trophies group")
 			end
 		end
 		AT_Equal(rows, 1, "Cospar loot rows")
