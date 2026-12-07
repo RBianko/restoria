@@ -76,7 +76,8 @@ The pet gets 2 extra bags at pick/load (`s__Bag_setBagAmount(pet, 2)`); casting 
 every carried item (`UnitRemoveItem` + hide) and re-adds the next bag's items (`UnitAddItem`), which fires real
 drop/pickup events. `s__Bag_setCurrentBag` wraps the switch in `Items.whileSwitchingBags(unit, fn)`:
 - the dispatcher ignores the unit's pickup/drop events during the switch: no validation, craft or gold coin;
-- afterwards the unit is notified once (stats and sets recompute; a pet gets neither), so `Items.onChanged` fires once.
+- afterwards the unit is notified once (stats and sets recompute; a pet gets neither), so `Items.onChanged` fires once;
+- `Items.switchingBags(unit)` tells other listeners (the `QuestKit` collect count) that a pickup is only a switch.
 Items moved into a closed bag by FullInventory (`s__Inventory_addItem` when the 6 slots are full) never fire a pickup;
 its pickup callback asks `Items.admitsToBag(unit, item)` first (bound and level checks as above, user-controlled units only):
 a refused item stays on the ground with the same floating text and the unit stops.

@@ -374,6 +374,39 @@ do
 		return base + (q.perPlayer and udg_PlayersCount or 0)
 	end
 
+	function QuestKit.progressText(q, n)
+		if q.visit ~= nil then
+			return q.objective
+		end
+		return q.objective .. " " .. n .. "/" .. q.total
+	end
+
+	function QuestKit.collectLine(q, n)
+		return q.creep .. " " .. n .. "/" .. q.total
+	end
+
+	local function heldBy(hero, typeId)
+		local _, held = QuestKit.takePlan(slotsOf(hero), typeId, math.huge)
+		return held
+	end
+
+	-- The quest log is shared, so a collect quest shows the most that one hero could hand in.
+	local function mostHeld(typeId)
+		local most = 0
+		for i = 1, 7 do
+			local h = udg_HeroPlayer[i]
+			if h ~= nil and GetPlayerSlotState(Player(i - 1)) == PLAYER_SLOT_STATE_PLAYING then
+				most = math.max(most, heldBy(h, typeId))
+			end
+		end
+		return most
+	end
+
+	local function showProgress(q, n)
+		q.logText = QuestKit.progressText(q, n)
+		QuestItemSetDescription(q.item, q.logText)
+	end
+
 	local function start(q, hero)
 		if q.trophyId ~= nil and not passedBefore(q) then
 			QuestKit.takeOne(hero, q.trophyId)
@@ -391,7 +424,7 @@ do
 		QuestSetRequired(q.handle, false)
 		QuestSetDiscovered(q.handle, true)
 		q.item = QuestCreateItem(q.handle)
-		QuestItemSetDescription(q.item, q.objective)
+		showProgress(q, q.collectRow and mostHeld(q.collectRow.typeId) or 0)
 		FlashQuestDialogButton()
 		QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_UPDATED, q.startText)
 		QuestMessageAllies(GetOwningPlayer(hero), bj_QUESTMESSAGE_DISCOVERED, NEW_QUEST .. ": " .. title(q))
@@ -544,6 +577,7 @@ do
 			end
 			if q.state == QuestKit.ACTIVE and q.killIds[typeId] and q.kills < q.total then
 				q.kills = q.kills + 1
+				showProgress(q, q.kills)
 				local owner = killer and GetOwningPlayer(killer)
 				if owner then
 					DisplayTextToAllies(owner, "|cffffcc00You killed|r " .. q.kills .. "/" .. q.total .. " " .. q.creep)
@@ -560,6 +594,44 @@ do
 				end
 			end
 		end
+	end
+
+	local function collecting(typeId)
+		for i = 1, #quests do
+			local q = quests[i]
+			if q.state == QuestKit.ACTIVE and q.collectRow and q.collectRow.typeId == typeId then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- Called a frame after a pickup or drop: stacks are merged and a dropped item has left the slot by then.
+	function QuestKit.itemsChanged(owner, typeId, picked)
+		for i = 1, #quests do
+			local q = quests[i]
+			if q.state == QuestKit.ACTIVE and q.collectRow and q.collectRow.typeId == typeId then
+				local hero = udg_HeroPlayer[GetConvertedPlayerId(owner)]
+				if picked and hero ~= nil then
+					DisplayTextToAllies(owner, QuestKit.collectLine(q, heldBy(hero, typeId)))
+				end
+				showProgress(q, mostHeld(typeId))
+			end
+		end
+	end
+
+	local function onItem(unit, picked)
+		local typeId = GetItemTypeId(GetManipulatedItem())
+		if not collecting(typeId) then
+			return
+		end
+		local owner = GetOwningPlayer(unit)
+		local shown = picked and not Items.switchingBags(unit)
+		local t = CreateTimer()
+		TimerStart(t, 0.00, false, function()
+			DestroyTimer(t)
+			QuestKit.itemsChanged(owner, typeId, shown)
+		end)
 	end
 
 	function QuestKit.get(id)
@@ -698,6 +770,12 @@ do
 		end
 		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, function(dying)
 			QuestKit.onDeath(dying, GetKillingUnit())
+		end)
+		Events.onUnit(EVENT_PLAYER_UNIT_PICKUP_ITEM, function(unit)
+			onItem(unit, true)
+		end)
+		Events.onUnit(EVENT_PLAYER_UNIT_DROP_ITEM, function(unit)
+			onItem(unit, false)
 		end)
 		if #missing > 0 then
 			error("QuestKit: givers not found, their quests are off: " .. table.concat(missing, ", "))

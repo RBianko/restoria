@@ -265,6 +265,38 @@ hero.slots = {{code = "I0GD", charges = 6}}
 QuestKit.approach("b", hero)
 assert(farm.state == QuestKit.IDLE and hero.slots[1].charges == 2, "collect without from takes ordinary items, repeatable resets")
 
+local tithe = QuestKit.define(base{id = "tithe", giver = "a", objective = "Collect tithes", creep = "Tithes",
+	collect = {item = "I0TT", count = 3, from = {"n0T1"}, chance = 12.5}})
+local hunt = QuestKit.define(base{id = "hunt", giver = "a", objective = "Hunt", creep = "Boars", kill = {"n0H1"}, count = 2})
+assert(tithe.collectRow.chance == 12.5, "a fractional drop chance is accepted")
+assert(QuestKit.progressText(road, 0) == road.objective, "a visit has no count")
+hero.slots, pet.slots, friend.slots = {{code = "I0TT", charges = 0}}, {}, {}
+QuestKit.approach("a", hero)
+assert(tithe.state == QuestKit.ACTIVE and tithe.item.text == "Collect tithes 1/3" and tithe.logText == tithe.item.text, "the log names the count and what the hero already carries")
+QuestKit.approach("a", hero)
+assert(hunt.state == QuestKit.ACTIVE and hunt.item.text == "Hunt 0/2", "a kill quest starts at 0/2 in the log")
+created = {}
+rolls = {12.5, 12.51}
+QuestKit.onDeath({code = "n0T1"}, hero)
+QuestKit.onDeath({code = "n0T1"}, hero)
+assert(#created == 1 and created[1].code == "I0TT", "a roll of 12.5 drops at 12.5 %, 12.51 does not")
+messages = {}
+QuestKit.onDeath({code = "n0H1"}, hero)
+assert(hunt.item.text == "Hunt 1/2" and said("You killed|r 1/2 Boars"), "each kill updates the log and the chat")
+local firstItem = hunt.item
+QuestKit.onDeath({code = "n0H1"}, hero)
+assert(firstItem.text == "Hunt 2/2" and firstItem.completed and hunt.item.text == "Come back for your reward", "the finished objective keeps its count")
+pet.slots = {{code = "I0TT", charges = 2}}
+QuestKit.itemsChanged(players[0], FourCC("I0TT"), true)
+assert(said("Tithes 3/3") and tithe.item.text == "Collect tithes 3/3", "a pickup shows hero plus pet bag in the chat and the log")
+messages = {}
+friend.slots = {{code = "I0TT", charges = 5}}
+QuestKit.itemsChanged(players[1], FourCC("I0TT"), false)
+assert(#messages == 0 and tithe.item.text == "Collect tithes 5/3", "a drop is silent; the shared log shows the most one hero carries")
+QuestKit.itemsChanged(players[0], FourCC("I0GD"), true)
+assert(#messages == 0, "an item no active quest collects is ignored")
+friend.slots = {}
+
 local list = sap.rewardItems
 assert(QuestKit.rollItem(list, function() return 0 end) == list[1], "roll 0 hits the first item")
 assert(QuestKit.rollItem(list, function() return 10 end) == list[1], "roll at the chance hits")

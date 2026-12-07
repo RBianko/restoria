@@ -155,6 +155,14 @@ New quests are rows, not copied GUI triggers. The legacy quests 1-7 and 9 stay o
 - Same rules as the GUI quests: progress is global (one state per quest for all players); any death of a listed type counts while `ACTIVE`, the "You killed X/Y" line goes to the killer's allies (no line without a killer); on turn-in every PLAYING player 1..7 whose hero is in the window gets gold + XP wherever it is, others get "Your level is outside this quest's range, no reward.".
 - One mark per giver, recomputed from its quests: ready (`QuestYellow1.mdx`) > available (`QuestYellow0.mdx`) > in progress (`QuestYellow1_Portrait.mdx`) > none.
 - F9 entry per accept (`CreateQuest`, the previous one of the same quest destroyed), title `name [tag]`, description "Reward: Experience, Gold", objective item, then "Come back for your reward" when done.
+- Progress (2026-12-07): the objective item reads `<objective> n/m` (`QuestKit.progressText`; a visit shows the plain
+  objective), m = `q.total` with the per-player part, and the text is kept in `q.logText`. Kill quests: n = `q.kills`,
+  updated on every credited death next to the "You killed n/m" line. Collect quests: n counts like the hand-in
+  (`takePlan` over the hero's slots and its pet's open bag, charges, 0 charges = 1); the log is shared, so it shows the
+  most any playing hero carries. A pickup or drop of an item an active collect quest wants schedules
+  `QuestKit.itemsChanged(owner, typeId, picked)` on a 0 s timer (stacks merged, a dropped item gone): a pickup prints
+  `<creep> n/m` (the picking player's hero) to the player's allies, both refresh the log. Pickups during a bag switch
+  (`Items.switchingBags`) refresh the log without a line. Drop chances may be fractions (`chance = 12.5`).
 - Chain fields (2026-12-02): `pass = {quest = "<row id>" | legacy = <GUI quest number>, trophy = "<item>"}`: the row is
   offered only when that quest is completed in this game (legacy: `IsQuestCompleted`) or the approaching hero (or its pet's
   open bag) carries the trophy; the trophy is taken on accept only when the quest is not completed. `Chain.pass(step)`
@@ -206,15 +214,15 @@ Givers in Middlestone (Player 9): `king_alred` `h02A` (-205.3, 5087.4), `prince_
 
 | Plan | id | Giver | Name [tag] | Objective | Count | Window | Pass / zone | Gold / XP |
 |---|---|---|---|---|---|---|---|---|
-| 12d | `bc_orders` | King Alred | Sealed Orders [Part 1] | collect `I585` Sealed Orders, dropped by `n00J` / `n00K` at 25 % while active | 3 | 25-35, above too | Battle Plans (Q9) or Noaru trophy `I580`; accept opens Bandit Camps | 900 / 3000 |
+| 12d | `bc_orders` | King Alred | Sealed Orders [Part 1] | collect `I585` Sealed Orders, dropped by `n00J` / `n00K` at 12.5 % while active | 3 | 25-35, above too | Battle Plans (Q9) or Noaru trophy `I580`; accept opens Bandit Camps | 900 / 3000 |
 | 12 | `bc_cospar` | King Alred | The Bandit Lord [Raid] | kill `n000` Cospar | 1 | 25-35, above too | `bc_orders` | 1200 / 5500 |
 | 15a | `fv_road` | King Alred | The Frozen Road [Part 1] | visit the Dark Wizard | 1 | 33-45, above too | `bc_cospar` or Cospar trophy `I581`; accept opens Frozen Valley | 500 / 3000 |
 | 12a | `bc_draenei` | Prince Noah | Hired Blades [Part 1] | kill `ndrd` `ndrf` `ndrw` `ndrs` | 5 | 25-35 | zone `bandit_camps` | 600 / 1500 |
 | 12b | `bc_wanted` | Prince Noah | Wanted Road Bandits [Part 2] | kill `n00J` Bandit | 6 + N | 25-35 | zone | 700 / 2000 |
 | 13 | `bc_road` | Prince Noah | Road Bounty [Repeatable] | kill `n00J` Bandit | 8 + N | 25-35 | zone | 700 / 2000 |
-| 12c | `bc_goods` | Erida | Recovered Goods [Part 3] | collect `I586` Stolen Goods, dropped by `n00K` at 35 % while active | 6 | 25-35 | zone | 800 / 2500 |
+| 12c | `bc_goods` | Erida | Recovered Goods [Part 3] | collect `I586` Stolen Goods, dropped by `n00K` at 17.5 % while active | 6 | 25-35 | zone | 800 / 2500 |
 | 14 | `bc_burgal` | Erida | Burgal Bounty [Repeatable] | kill `n00K` Burgal | 6 + N | 27-35 | zone | 750 / 2200 |
-| 14a | `bc_powder` | Erida | Powder Run [Repeatable] | collect `I587` Black Powder, dropped by `n00J` / `n00K` at 75 % while active | 15 | 25-35 | zone | 600 / 1800 |
+| 14a | `bc_powder` | Erida | Powder Run [Repeatable] | collect `I587` Black Powder, dropped by `n00J` / `n00K` at 37.5 % while active | 15 | 25-35 | zone | 600 / 1800 |
 
 Item rolls on turn-in (`items`, one roll, bound to the turning-in player): `bc_cospar` Roadwarden Bulwark `I588` / Highwayman's Dirk `I589` / Exile's Prayer Orb `I58A` 10 % each, `bc_draenei` Exile's Vestments `I58B` 15 %, `bc_wanted` Highwayman's Gloves `I58C` 15 %, `bc_goods` Roadwarden Hauberk `I58D` 15 %; the other rows roll nothing.
 

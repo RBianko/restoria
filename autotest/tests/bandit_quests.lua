@@ -161,6 +161,33 @@ do
 		end)
 	end)
 
+	AT_Test("bc_quest_collect_progress", function()
+		isolated({}, function()
+			FV_WithHero(30, function(hero)
+				local q = QuestKit.get("bc_goods")
+				QuestKit.approach("erida", hero)
+				AT_Equal(q.state, QuestKit.ACTIVE, "Recovered Goods not taken")
+				AT_Equal(q.logText, "Collect |cffffcc00Stolen Goods|r 0/6", "log text at accept")
+				local mark = #AT_Messages
+				for n = 1, 2 do
+					UnitAddItem(hero, CreateItem(FourCC("I586"), GetUnitX(hero), GetUnitY(hero)))
+					AT_Wait(0.1)
+					AT_Check(AT_MessagesSince(mark, "Stolen Goods|r " .. n .. "/6") ~= nil, "no " .. n .. "/6 line after pickup " .. n)
+					AT_Equal(q.logText, "Collect |cffffcc00Stolen Goods|r " .. n .. "/6", "log text after pickup " .. n)
+				end
+				mark = #AT_Messages
+				while held(hero, "I586") ~= nil do
+					local it = held(hero, "I586")
+					UnitRemoveItem(hero, it)
+					RemoveItem(it)
+				end
+				AT_Wait(0.1)
+				AT_Equal(q.logText, "Collect |cffffcc00Stolen Goods|r 0/6", "log text after the goods left")
+				AT_Check(AT_MessagesSince(mark, "Stolen Goods|r 0/6") == nil, "a drop printed a count line")
+			end)
+		end)
+	end)
+
 	AT_Test("bc_quest_powder_run", function()
 		isolated({bc_goods = QuestKit.COMPLETED, bc_burgal = QuestKit.COMPLETED}, function()
 			FV_WithHero(25, function(hero)

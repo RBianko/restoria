@@ -345,7 +345,8 @@ check(rolled("bc_draenei", 15) == "I58B" and rolled("bc_wanted", 15) == "I58C" a
 	"Vestments, Gloves and Hauberk at 15 %")
 check(rowOf("bc_orders").rewardItems == nil and rowOf("bc_road").rewardItems == nil and rowOf("bc_powder").rewardItems == nil, "the other bandit rows roll nothing")
 local powder = rowOf("bc_powder").collectRow
-check(powder.code == "I587" and powder.count == 15 and powder.chance == 75 and powder.from[FourCC("n00J")] and powder.from[FourCC("n00K")], "Powder Run: 15 Black Powder from Bandits and Burgals at 75 %")
+check(powder.code == "I587" and powder.count == 15 and powder.chance == 37.5 and powder.from[FourCC("n00J")] and powder.from[FourCC("n00K")], "Powder Run: 15 Black Powder from Bandits and Burgals at 37.5 %")
+check(rowOf("bc_orders").collectRow.chance == 12.5 and rowOf("bc_goods").collectRow.chance == 17.5, "Sealed Orders drop at 12.5 %, Stolen Goods at 17.5 %")
 check(not rowOf("bc_powder").perPlayer and rowOf("bc_powder").gold == 600 and rowOf("bc_powder").exp == 1800, "Powder Run reward")
 
 local opens = {}
@@ -472,13 +473,13 @@ rowOf("bc_goods").state, rowOf("bc_burgal").state = QuestKit.COMPLETED, QuestKit
 hunter.level = 25
 QuestKit.approach("erida", hunter)
 check(run.state == QuestKit.ACTIVE and run.total == 15, "Powder Run taken at 25, 15 pouches whatever the player count")
-QuestKit.random = function() return 75 end
+QuestKit.random = function() return 37.5 end
 QuestKit.onDeath({code = "n00J", x = 5, y = 6}, hunter)
-QuestKit.random = function() return 76 end
+QuestKit.random = function() return 37.51 end
 QuestKit.onDeath({code = "n00K"}, hunter)
 QuestKit.random = function() return 0 end
 QuestKit.onDeath({code = "n00D"}, hunter)
-check(#created == 1 and created[1].typeId == FourCC("I587") and created[1].x == 5, "Black Powder drops from a Bandit at a roll of 75, not 76, never from other creeps")
+check(#created == 1 and created[1].typeId == FourCC("I587") and created[1].x == 5, "Black Powder drops from a Bandit at a roll of 37.5, not 37.51, never from other creeps")
 hunter.slots = {[0] = {code = "I587", charges = 14}}
 QuestKit.random = function() return 101 end
 QuestKit.approach("erida", hunter)

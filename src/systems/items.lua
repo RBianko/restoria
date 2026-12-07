@@ -355,6 +355,10 @@ do
 		end
 	end
 
+	function Items.switchingBags(unit)
+		return switching[unit] ~= nil
+	end
+
 	-- Call after a unit becomes (or stops being) the player's hero, so its set bonuses follow.
 	function Items.refresh(unit)
 		notify(unit)
