@@ -52,6 +52,15 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   the engine counts it as negative (the stock status side cannot be set in object data), capture `buff_bar_toxic_cloud`.
   Noaru's Starfall: stock `AEsd` got "Starfall" texts and an icon; open until `buff_bar_starfall_debuff` shows heroes carry
   `AEsd`, capture `buff_bar_starfall`. Bar times of 3600 s or more are dropped (`HELD`).
+- Player board (2026-12-07, branch `feat/board`, `systems/quests_and_world.md` "Player board"): not run in game yet. Open:
+  - Needs eyes on the `board` capture: icons drawn in the hero / level / GS columns, nothing cut at a 15-character name or
+    "Enchantress" (widths are estimates, `PlayerBoard.WIDTH`), the board not overlapping the buff bar or the boss meter.
+  - GS counts every item in the six slots by its life: elixirs, trophies, keys, recipes and resources +1, skill books +15..60,
+    the stock-life artifacts (`I005`, `I00E`, Magia, shards: life 75) +75. Owner to decide whether GS should count equipment only.
+    Item data seen on the way: Rookie Gloves (5th level) `I00F` has life 1, Amulet of Noaru (20th level) `I013` life 15;
+    `I005` / `I00E` need hero level 75 to pick up (their life is the stock 75).
+  - Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
+    its start; unchanged, not checked in game.
 - Frozen Fields teleport (2026-12-03, branch `feat/tp-frozen-fields`): button "Frozen Fields (40th level)" in the Icy
   Hills dialog to the owner's `TP_frozen_fields`, and a provisional `frozen_fields` zone title box (-17664, -20320)..
   (-10336, -14500) carved out of Frozen Valley (the L40-42 creep tier). Owner to confirm the name, the level label and

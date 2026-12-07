@@ -1,70 +1,199 @@
--- Trigger: Players multiboard init
-function Trig_Players_multiboard_initActions()
-	CreateMultiboardBJ(4, udg_PlayersCount, "|cFF63A98DRestoria|r Beginners")
-	udg_MultiboardPlayers = GetLastCreatedMultiboard()
-	udg_MultiboardIndex = 1
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING then
-			YDWEMultiboardSetItemWidthBJNull(GetLastCreatedMultiboard(), 1, udg_MultiboardIndex, 9.00)
-			YDWEMultiboardSetItemWidthBJNull(GetLastCreatedMultiboard(), 2, udg_MultiboardIndex, 7.00)
-			YDWEMultiboardSetItemStyleBJNull(GetLastCreatedMultiboard(), 1, udg_MultiboardIndex, true, false)
-			YDWEMultiboardSetItemStyleBJNull(GetLastCreatedMultiboard(), 2, udg_MultiboardIndex, true, false)
-			YDWEMultiboardSetItemStyleBJNull(GetLastCreatedMultiboard(), 3, udg_MultiboardIndex, true, false)
-			YDWEMultiboardSetItemStyleBJNull(GetLastCreatedMultiboard(), 4, udg_MultiboardIndex, true, false)
-			YDWEMultiboardSetItemValueBJNull(udg_MultiboardPlayers, 1, udg_MultiboardIndex, udg_PlayerColor[GetForLoopIndexA()] .. GetPlayerName(ConvertedPlayer(GetForLoopIndexA())))
-			udg_MultiboardIndex = udg_MultiboardIndex + 1
-		else
-			if GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_LEFT then
-				YDWEMultiboardSetItemValueBJNull(udg_MultiboardPlayers, 1, udg_MultiboardIndex, "|cff999999" .. GetPlayerName(ConvertedPlayer(GetForLoopIndexA())))
-				udg_MultiboardIndex = udg_MultiboardIndex + 1
+PlayerBoardView = {
+	POLL = 1.00,
+	BUILD_AT = 1.00,
+}
+
+do
+	local board = nil
+	local slotIds = {}
+	local items = {}
+	local shown = {}
+	local shownWidths = {}
+	local shownTitle = nil
+	local painted = nil
+	local held = false
+	local deferTimer = nil
+	local deferred = false
+
+	local function stateOf(p)
+		local state = GetPlayerSlotState(p)
+		if state == PLAYER_SLOT_STATE_PLAYING then
+			return "playing"
+		elseif state == PLAYER_SLOT_STATE_LEFT then
+			return "left"
+		end
+		return "empty"
+	end
+
+	local function heroOf(id)
+		local hero = udg_HeroPlayer[id]
+		if hero == nil or GetUnitTypeId(hero) == 0 then
+			return nil
+		end
+		local typeId = GetUnitTypeId(hero)
+		local lives = {}
+		for slot = 0, bj_MAX_INVENTORY - 1 do
+			local it = UnitItemInSlot(hero, slot)
+			if it ~= nil then
+				lives[slot + 1] = GetWidgetLife(it)
 			end
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+		return {
+			name = GetUnitName(hero),
+			typeId = typeId,
+			icon = BlzGetAbilityIcon(typeId),
+			level = GetHeroLevel(hero),
+			lives = lives,
+		}
 	end
-	MultiboardDisplayBJ(true, GetLastCreatedMultiboard())
-end
 
-function InitTrig_Players_multiboard_init()
-	gg_trg_Players_multiboard_init = CreateTrigger()
-	TriggerRegisterTimerEventSingle(gg_trg_Players_multiboard_init, 1.00)
-	TriggerAddAction(gg_trg_Players_multiboard_init, Trig_Players_multiboard_initActions)
-end
+	function PlayerBoardView.snapshot()
+		local out = {}
+		for i = 1, #slotIds do
+			local id = slotIds[i]
+			local p = Player(id - 1)
+			local left = GetPlayerSlotState(p) == PLAYER_SLOT_STATE_LEFT
+			out[i] = {
+				id = id,
+				name = GetPlayerName(p),
+				color = udg_PlayerColor[id],
+				left = left,
+				hero = (not left) and heroOf(id) or nil,
+			}
+		end
+		return out
+	end
 
--- Trigger: Players multiboard update
-function Trig_Players_multiboard_updateActions()
-	udg_MultiboardIndex = 1
-	bj_forLoopAIndex = 1
-	bj_forLoopAIndexEnd = 7
-	while true do
-		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
-		if GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_PLAYING then
-			YDWEMultiboardSetItemValueBJNull(udg_MultiboardPlayers, 2, udg_MultiboardIndex, GetHeroProperName(udg_HeroPlayer[GetForLoopIndexA()]))
-			YDWEMultiboardSetItemValueBJNull(udg_MultiboardPlayers, 3, udg_MultiboardIndex, "Lvl: |cffffcc00" .. I2S(GetUnitLevel(udg_HeroPlayer[GetForLoopIndexA()])))
-			udg_HeroItemLevel[GetForLoopIndexA()] = 0
-			bj_forLoopBIndex = 1
-			bj_forLoopBIndexEnd = 6
-			while true do
-				if bj_forLoopBIndex > bj_forLoopBIndexEnd then break end
-				udg_HeroItemLevel[GetForLoopIndexA()] = udg_HeroItemLevel[GetForLoopIndexA()] + R2I(GetItemLifeBJ(UnitItemInSlotBJ(udg_HeroPlayer[GetForLoopIndexA()], GetForLoopIndexB())))
-				bj_forLoopBIndex = bj_forLoopBIndex + 1
-			end
-			YDWEMultiboardSetItemValueBJNull(udg_MultiboardPlayers, 4, udg_MultiboardIndex, "GS: |cffffcc00" .. I2S(udg_HeroItemLevel[GetForLoopIndexA()]))
-			udg_MultiboardIndex = udg_MultiboardIndex + 1
-		else
-			if GetPlayerSlotState(ConvertedPlayer(GetForLoopIndexA())) == PLAYER_SLOT_STATE_LEFT then
-				YDWEMultiboardSetItemValueBJNull(udg_MultiboardPlayers, 1, udg_MultiboardIndex, "|cff999999" .. GetPlayerName(ConvertedPlayer(GetForLoopIndexA())))
-				udg_MultiboardIndex = udg_MultiboardIndex + 1
+	local function releaseItems()
+		for r = 1, #items do
+			for c = 1, #items[r] do
+				MultiboardReleaseItem(items[r][c])
 			end
 		end
-		bj_forLoopAIndex = bj_forLoopAIndex + 1
+		items = {}
 	end
-end
 
-function InitTrig_Players_multiboard_update()
-	gg_trg_Players_multiboard_update = CreateTrigger()
-	TriggerRegisterTimerEventPeriodic(gg_trg_Players_multiboard_update, 3.00)
-	TriggerAddAction(gg_trg_Players_multiboard_update, Trig_Players_multiboard_updateActions)
+	local function ensureRows(n)
+		if #items == n then
+			return
+		end
+		releaseItems()
+		MultiboardSetRowCount(board, n)
+		for r = 1, n do
+			items[r] = {}
+			for c = 1, PlayerBoard.COLUMNS do
+				items[r][c] = MultiboardGetItem(board, r - 1, c - 1)
+			end
+		end
+		shown = {}
+		shownWidths = {}
+	end
+
+	-- Multiboard items are fetched once per row count, so the text diff below never creates handles and may differ per client.
+	function PlayerBoardView.paint(model)
+		if board == nil then
+			return
+		end
+		ensureRows(#model.rows)
+		if shownTitle ~= model.title then
+			MultiboardSetTitleText(board, model.title)
+			shownTitle = model.title
+		end
+		for r = 1, #model.rows do
+			shown[r] = shown[r] or {}
+			for c = 1, PlayerBoard.COLUMNS do
+				local it = items[r][c]
+				local want = model.rows[r].cells[c]
+				local was = shown[r][c]
+				if was == nil or was.text ~= want.text then
+					MultiboardSetItemValue(it, want.text)
+				end
+				if was == nil or was.icon ~= want.icon then
+					MultiboardSetItemStyle(it, true, want.icon ~= nil)
+					if want.icon ~= nil then
+						MultiboardSetItemIcon(it, want.icon)
+					end
+				end
+				shown[r][c] = {text = want.text, icon = want.icon}
+			end
+		end
+		for c = 1, PlayerBoard.COLUMNS do
+			if shownWidths[c] ~= model.widths[c] then
+				for r = 1, #items do
+					MultiboardSetItemWidth(items[r][c], model.widths[c])
+				end
+				shownWidths[c] = model.widths[c]
+			end
+		end
+		painted = model
+	end
+
+	function PlayerBoardView.refresh()
+		if board == nil or held then
+			return
+		end
+		local model = PlayerBoard.build(PlayerBoardView.snapshot())
+		for i = 1, #model.rows do
+			udg_HeroItemLevel[model.rows[i].id] = model.rows[i].gs or 0
+		end
+		PlayerBoardView.paint(model)
+	end
+
+	-- Drop events still see the dropped item in its slot, so event refreshes wait for a 0 s timer.
+	function PlayerBoardView.refreshSoon()
+		if board == nil or deferred then
+			return
+		end
+		deferred = true
+		TimerStart(deferTimer, 0.00, false, function()
+			deferred = false
+			PlayerBoardView.refresh()
+		end)
+	end
+
+	function PlayerBoardView.hold(on)
+		held = on == true
+		if not held then
+			PlayerBoardView.refresh()
+		end
+	end
+
+	function PlayerBoardView.board()
+		return board
+	end
+
+	function PlayerBoardView.slots()
+		return slotIds
+	end
+
+	function PlayerBoardView.painted()
+		return painted
+	end
+
+	function PlayerBoardView.build()
+		local players = {}
+		for id = 1, 7 do
+			local p = Player(id - 1)
+			players[id] = {id = id, user = GetPlayerController(p) == MAP_CONTROL_USER, state = stateOf(p)}
+		end
+		slotIds = PlayerBoard.slots(players)
+		board = CreateMultiboard()
+		MultiboardSetColumnCount(board, PlayerBoard.COLUMNS)
+		udg_MultiboardPlayers = board
+		PlayerBoardView.refresh()
+		MultiboardDisplay(board, true)
+		TimerStart(CreateTimer(), PlayerBoardView.POLL, true, PlayerBoardView.refresh)
+	end
+
+	function PlayerBoardView.init()
+		deferTimer = CreateTimer()
+		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, PlayerBoardView.refreshSoon)
+		Items.onChanged(PlayerBoardView.refreshSoon)
+		local leave = CreateTrigger()
+		for id = 0, 6 do
+			TriggerRegisterPlayerEventLeave(leave, Player(id))
+		end
+		TriggerAddAction(leave, PlayerBoardView.refreshSoon)
+		TimerStart(CreateTimer(), PlayerBoardView.BUILD_AT, false, PlayerBoardView.build)
+	end
 end
