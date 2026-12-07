@@ -105,7 +105,7 @@ do
 		local kept, moved = Defender.wallSplit(event.amount, Defender.WALL_SHARE[walls[guard].level])
 		event.amount = kept
 		redirecting = true
-		SafeCall(Damage.deal, source, guard, moved, Damage.PHYSICAL)
+		SafeCall(Damage.deal, source, guard, moved, Damage.PHYSICAL, Damage.NO_CRIT)
 		redirecting = false
 	end
 
@@ -132,7 +132,7 @@ do
 			return
 		end
 		procs[source] = now
-		Damage.deal(target, source, SkillScaling.amount(target, SkillScaling.row("A2D4"), level), Damage.ELEMENTAL)
+		Damage.deal(target, source, SkillScaling.amount(target, SkillScaling.row("A2D4"), level), Damage.ELEMENTAL, Damage.NO_CRIT)
 	end
 
 	local function taunt(defender, units, duration)

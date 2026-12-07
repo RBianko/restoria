@@ -37,7 +37,7 @@ do
 			onTick = function(zone)
 				local list = Zones.units(zone, Targets.alliesOf(caster))
 				for i = 1, #list do
-					Heal.apply(caster, list[i].unit, amount)
+					Heal.apply(caster, list[i].unit, amount, Heal.NO_CRIT)
 				end
 			end,
 		})

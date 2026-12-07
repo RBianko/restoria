@@ -80,7 +80,7 @@ do
 		TimerStart(t, Sorcerer.BURN_TIME / Sorcerer.BURN_TICKS, true, function()
 			tick = tick + 1
 			if UnitAlive(target) then
-				Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+				Damage.deal(caster, target, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 			end
 			if tick >= Sorcerer.BURN_TICKS or not UnitAlive(target) then
 				PauseTimer(t)
@@ -235,7 +235,7 @@ do
 					end
 					local inside = Zones.units(zone, Targets.enemiesOf(caster))
 					for i = 1, #inside do
-						Damage.deal(caster, inside[i].unit, perTick, Damage.ELEMENTAL)
+						Damage.deal(caster, inside[i].unit, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 					end
 				end,
 			})

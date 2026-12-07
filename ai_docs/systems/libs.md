@@ -124,6 +124,9 @@ abilities it added to every unit are gone; the two ability objects stay in the o
   then runs every `Damage.onAfter(fn(event))`.
   Handlers run through `SafeCall`. There are no event globals.
 - `isAttack` = `BlzGetEventIsAttack()`, `isSpell = not isAttack`.
+- Crit (`Damage.rules.crit`, installed by `CombatStats.install()`): before the `onBefore` handlers an attack or a
+  `Damage.deal` hit without `Damage.NO_CRIT` (fifth argument) may be multiplied; `event.crit` tells. `Damage.critIf(predicate)`
+  predicates force a crit (`systems/game_systems.md`, "Combat stats").
 - `Damage.deal(source, target, amount, kind)`: `Damage.PHYSICAL` = `ATTACK_TYPE_MELEE` + `DAMAGE_TYPE_NORMAL`
   (armor and the "Normal" row of the damage table apply), `Damage.ELEMENTAL` = `ATTACK_TYPE_NORMAL` +
   `DAMAGE_TYPE_MAGIC` (armor ignored, "Spells" row applies). The kind is attached to the hit it causes

@@ -92,7 +92,7 @@ do
 			stop(target, state)
 			return
 		end
-		Heal.apply(state.keeper, target, state.stacks * state.perTick * healFactor(target))
+		Heal.apply(state.keeper, target, state.stacks * state.perTick * healFactor(target), Heal.NO_CRIT)
 		if Clock.now() >= state.ends - 0.05 then
 			bloom(target, state)
 		end
@@ -139,7 +139,7 @@ do
 		local _, landed = Damage.deal(caster, target, amount, Damage.ELEMENTAL)
 		local ally = Targets.mostInjuredHero(caster, Keeper.THORN_RANGE)
 		if ally ~= nil and landed ~= nil and landed > 0 then
-			Heal.apply(caster, ally, landed * Keeper.THORN_SHARE)
+			Heal.apply(caster, ally, landed * Keeper.THORN_SHARE, Heal.NO_CRIT)
 		end
 	end
 
@@ -209,7 +209,7 @@ do
 					local u = list[i].unit
 					if GetWidgetLife(u) < GetUnitState(u, UNIT_STATE_MAX_LIFE) then
 						DestroyEffect(AddSpecialEffectTarget(GROVE_EFFECT, u, "origin"))
-						Heal.apply(caster, u, per)
+						Heal.apply(caster, u, per, Heal.NO_CRIT)
 					end
 				end
 			end,
@@ -250,7 +250,7 @@ do
 				local live = UnitAlive(target) and GetUnitTypeId(caster) ~= 0
 				if live then
 					DestroyEffect(AddSpecialEffectTarget(SWARM_EFFECT, target, "chest"))
-					Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+					Damage.deal(caster, target, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 				end
 				if state.done >= row.ticks or not live then
 					endSwarm(target, state)

@@ -1,8 +1,16 @@
-Heal = {}
+Heal = {
+	NO_CRIT = {noCrit = true},
+	rules = {},
+}
 
 do
-	local function show(target, healed)
-		local tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 11.00, 5.00, 100.00, 10.00, 0)
+	local function show(target, healed, crit)
+		local tag
+		if crit then
+			tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 15.00, 100.00, 85.00, 0.00, 0)
+		else
+			tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 11.00, 5.00, 100.00, 10.00, 0)
+		end
 		SetTextTagPos(tag, GetUnitX(target) - 32.00, GetUnitY(target), GetRandomReal(-32.00, 10.00))
 		SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
 		SetTextTagPermanent(tag, false)
@@ -19,23 +27,28 @@ do
 	end
 
 	-- Units that are not a player's hero (pets, bosses) have no heal power, so their heals stay at the base amount.
-	function Heal.apply(source, target, amount)
+	-- opts Heal.NO_CRIT: ticks, item procs and heals taken from damage (lifesteal) never crit. Second result: it crit.
+	function Heal.apply(source, target, amount, opts)
 		if target == nil or not UnitAlive(target) then
 			return 0.0
 		end
 		local power = source ~= nil and Stats.get(source, "healPower") or 0.0
+		local factor = nil
+		if source ~= nil and Heal.rules.crit ~= nil and amount > 0 and not (opts ~= nil and opts.noCrit) then
+			factor = SafeCall(Heal.rules.crit, source)
+		end
 		local before = GetUnitState(target, UNIT_STATE_LIFE)
-		SetUnitState(target, UNIT_STATE_LIFE, before + amount * (1.00 + power))
+		SetUnitState(target, UNIT_STATE_LIFE, before + amount * (1.00 + power) * (factor or 1.00))
 		local healed = GetUnitState(target, UNIT_STATE_LIFE) - before
 		local shown = R2I(healed + 0.50)
 		if shown > 0 then
-			show(target, shown)
+			show(target, shown, factor ~= nil)
 		end
 		if healed > 0 then
 			for i = 1, #appliedHandlers do
 				SafeCall(appliedHandlers[i], source, target, healed)
 			end
 		end
-		return healed
+		return healed, factor ~= nil
 	end
 end

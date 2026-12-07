@@ -35,7 +35,12 @@ Damage.onAfter(function(event)
 	local target = event.target
 	local text = I2S(R2I(event.amount))
 	if event.kind == Damage.ELEMENTAL then
-		local tag = CreateTextTagUnitBJ(text, target, 0.00, 11.00, 60.00, 60.00, 100.00, 0)
+		local tag
+		if event.crit then
+			tag = CreateTextTagUnitBJ(text, target, 0.00, 15.00, 100.00, 85.00, 0.00, 0)
+		else
+			tag = CreateTextTagUnitBJ(text, target, 0.00, 11.00, 60.00, 60.00, 100.00, 0)
+		end
 		SetTextTagPos(tag, GetUnitX(target) - 32.00, GetUnitY(target), GetRandomReal(-32.00, 10.00))
 		SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
 		SetTextTagPermanent(tag, false)
@@ -44,7 +49,9 @@ Damage.onAfter(function(event)
 		return
 	end
 	local tag
-	if GetOwningPlayer(target) == Player(PLAYER_NEUTRAL_AGGRESSIVE) then
+	if event.crit then
+		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg * 1.60, 100.00, 85.00, 0.00, 0.00)
+	elseif GetOwningPlayer(target) == Player(PLAYER_NEUTRAL_AGGRESSIVE) then
 		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg, 100.00, 30.00, 30.00, 0.00)
 	else
 		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg, 90.00, 90.00, 90.00, 0.00)

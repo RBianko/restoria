@@ -226,7 +226,7 @@ do
 		if #hit == 0 then
 			return
 		end
-		local healed = Heal.apply(boss, boss, BossShares.of("grif", "bindHeal") * due)
+		local healed = Heal.apply(boss, boss, BossShares.of("grif", "bindHeal") * due, Heal.NO_CRIT)
 		fight:emit("bind_drain", {hero = b.hero, healed = healed})
 	end
 

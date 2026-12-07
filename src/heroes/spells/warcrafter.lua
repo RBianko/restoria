@@ -81,7 +81,7 @@ do
 			DestroyTimer(t)
 		end)
 		DestroyEffect(AddSpecialEffectTarget(ZAP_EFFECT, pick, "origin"))
-		Damage.deal(caster, pick, amount, Damage.ELEMENTAL)
+		Damage.deal(caster, pick, amount, Damage.ELEMENTAL, Damage.NO_CRIT)
 	end
 
 	local function thunderCloud(caster, _, level, x, y)

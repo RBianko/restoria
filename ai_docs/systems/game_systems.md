@@ -382,6 +382,36 @@ defining an item twice or an unknown stat errors at load.
 - Tests: `tests/stats_test.lua`, `autotest/tests/stats.lua` (pickup/drop, duplicates, pet bag switch, recipe 13 consuming
   I00B, profession swap, `-load`).
 
+## Combat stats (`core/combat_stats.lua`, owner decisions 2026-12-07)
+
+Seven `Stats` of a player's hero, all fractions (creeps, bosses, pets and summons read 0: they neither crit nor avoid).
+`CombatStats` holds the pure rules (`critPair`, `critFactor`; one replaceable roll `CombatStats.random`, `GetRandomReal(0, 1)`
+in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs them into `Damage.rules` and `Heal.rules`.
+
+- **Crit** (`CombatStats.CRIT_BASE` 1.5 for both pairs): a physical hit of a player's hero (an auto attack or `Damage.deal` kind
+  `PHYSICAL`) rolls `critChance` and on a crit is multiplied by `1.5 + critDamage`; a magic hit (`ELEMENTAL`) rolls
+  `spellCritChance` with `1.5 + spellCritDamage`; `Heal.apply` rolls the spell pair of its source. No roll is made when the
+  chance is 0. Engine damage that is neither an attack nor a `Damage.deal` hit (stock spell damage, cleave splash) never crits.
+- The crit is applied in the damage engine before every `onBefore` handler (they see the multiplied amount and
+  `event.crit`); `Damage.critIf(predicate)` makes a hit that may crit a sure crit at the stat multiplier (Herald).
+- **One rule for the whole map** (coordinator ruling): a direct hit crits, each target of an area hit rolls on its own;
+  periodic ticks (damage or heal over time, zone and aura pulses), item procs, reflected or redirected damage and heals taken
+  from damage (lifesteal, drain, leech) never crit. Those callers pass `Damage.NO_CRIT` / `Heal.NO_CRIT` as the fifth / fourth
+  argument; a skill's own proc (Momentum crush, Brand of Light payout, Damned brand, Wind Walk backstab, plague kill heal,
+  Lifebloom's final bloom) is a direct hit and may crit. Marked callers (36): `profession_skills.lua` DoT and HoT ticks;
+  `fallen.lua` Unholy Ward leech, Blood Pact lifesteal, Deathless Rage heal-back; `warcrafter.lua` Thunder Cloud zaps;
+  `prophet.lua` Sanctuary ticks; `paladin.lua` Seal ticks (damage and heal); `seer.lua` Storm Shield, Storm Totem and
+  Maelstrom ticks; `keeper.lua` Lifebloom ticks, Thornbind heal, Grove ticks, Insect Swarm ticks; `soul_warden.lua` bleed ticks,
+  Wolf form lifesteal; `overlord.lua` Soul Siphon damage and heal, Hex ticks, Plague ticks, Dread Radiance pulses; `rider.lua`
+  Whirlwind pulses; `sorcerer.lua` burn ticks, Meteor fire; `sniper.lua` hawk hits (a summon's periodic hit); `damned.lua`
+  Drain Spirit ticks and heal; `defender.lua` Shield Wall redirect, Retribution reflect; `unique_items.lua` Living Sap ticks,
+  Barkskin heal ticks, Splinter; `pet.lua` pet HP elixirs; `grif.lua` bind drain heal. Boss and creep callers stay unmarked
+  otherwise (their source never has the stats).
+- Numbers (`systems/damage_printer.lua`, `core/heal.lua`): a crit is yellow and larger (physical `udg_TextSize_dmg x 1.6`,
+  magic and heal size 15), a normal number looks as before. `Heal.apply` returns `healed, crit`.
+- Tests: `tests/combat_stats_test.lua` (pure rules, the engine with a fake roll: per kind, `NO_CRIT`, non-hero units, area
+  targets, forced crits, heals), autotests `cs_*` in `autotest/tests/combat_stats.lua` (capture `crit_number`).
+
 ## Creep respawn (`creep_respawn.lua`, Respmob)
 
 - Respmob start: `udg_Respmob_time=25`, `+0.10 s/level`, check period `udg_Respmob_chastota=5`; resp player list = Neutral Hostile;
@@ -466,12 +496,13 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's telepor
 
 - `damage_printer.lua`: one `Damage.onAfter` handler (registered at file load) prints `R2I(event.amount)` (the final amount,
   after `onBefore` handlers) as a text tag for all players when it is above 0; blue-ish for `Damage.ELEMENTAL`, red on
-  Neutral Hostile targets, grey otherwise. Sizes and duration come from the `Configuration` trigger (`udg_TextSize_dmg`,
+  Neutral Hostile targets, grey otherwise. A crit (`event.crit`) is yellow and larger ("Combat stats"). Sizes and duration come from the `Configuration` trigger (`udg_TextSize_dmg`,
   `udg_Text_Duration`); `udg_PlayerColors` is set there but unused here.
 - Heal numbers (`core/heal.lua`, block 3): `Heal.apply(source, target, amount)` heals `amount × (1 + Stats.get(source,
   "healPower"))` (0 for anything but a player's hero, and for a nil source), capped at max life by the engine; dead targets
   are skipped. It prints a green `+N` of the actually healed amount (rounded; nothing when it rounds to 0) for all players
-  and returns the healed amount. Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet HP elixirs (`PET_POTIONS`),
+  and returns the healed amount and whether it crit (a crit heal is x `1.5 + spellCritDamage`, a larger yellow `+N`;
+  `Heal.NO_CRIT` as the fourth argument for ticks and lifesteal). Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet HP elixirs (`PET_POTIONS`),
   Amatista life steal, Noaru bird +500. `Heal.onApplied(handler)` runs `handler(source, target, healed)` (`SafeCall`) after every
   heal that restored life (Living Sap of I520, the boss damage meter in `systems/bosses.md`). Boss resets, pet HP sync, regeneration and object-data potions do not print (owner
   decision: no polling). The Bribe Heal Event (`heal_printer.lua`, 0.05 s loop, `udg_NextHeal*`, `gg_trg_Heal_Unit`) is gone.

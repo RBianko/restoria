@@ -2,12 +2,15 @@ Damage = {
 	PHYSICAL = "physical",
 	ELEMENTAL = "elemental",
 	MAX_DEPTH = 8,
+	NO_CRIT = {noCrit = true},
+	rules = {},
 }
 
 do
 	local beforeHandlers = {}
 	local afterHandlers = {}
 	local finalHandlers = {}
+	local critForcers = {}
 	local pending = nil
 	local depth = 0
 
@@ -25,6 +28,26 @@ do
 		return nil
 	end
 
+	-- Only attacks and Damage.deal hits crit; other engine damage (stock spells, cleave splash) never does.
+	local function critical(event, own)
+		local rule = Damage.rules.crit
+		if rule == nil or (own == nil and not event.isAttack) or (own ~= nil and own.noCrit) or event.amount <= 0 then
+			return
+		end
+		local forced = false
+		for i = 1, #critForcers do
+			if SafeCall(critForcers[i], event) == true then
+				forced = true
+				break
+			end
+		end
+		local factor = SafeCall(rule, event, forced)
+		if factor ~= nil then
+			event.amount = event.amount * factor
+			event.crit = true
+		end
+	end
+
 	local function onDamaged()
 		if depth >= Damage.MAX_DEPTH then
 			return
@@ -40,8 +63,10 @@ do
 			kind = own ~= nil and own.kind or Damage.PHYSICAL,
 			isAttack = isAttack,
 			isSpell = not isAttack,
+			crit = false,
 		}
 		depth = depth + 1
+		critical(event, own)
 		runAll(beforeHandlers, event)
 		runAll(finalHandlers, event)
 		if event.amount < 0 then
@@ -73,9 +98,16 @@ do
 		afterHandlers[#afterHandlers + 1] = handler
 	end
 
+	-- predicate(event) returning true makes a hit that may crit a sure crit; it runs before every onBefore handler.
+	function Damage.critIf(predicate)
+		assert(type(predicate) == "function", "Damage.critIf: predicate must be a function")
+		critForcers[#critForcers + 1] = predicate
+	end
+
 	-- Physical uses MELEE + NORMAL (armor applies), elemental NORMAL ("Spells") + MAGIC, like the legacy spells.
 	-- The second result is the amount the hit landed with after every onBefore handler (0 if no event fired).
-	function Damage.deal(source, target, amount, kind)
+	-- opts Damage.NO_CRIT: ticks, item procs, reflected and redirected damage never crit.
+	function Damage.deal(source, target, amount, kind, opts)
 		kind = kind or Damage.PHYSICAL
 		if depth >= Damage.MAX_DEPTH then
 			error("Damage.deal: damage nested deeper than " .. Damage.MAX_DEPTH, 2)
@@ -85,7 +117,7 @@ do
 			attackType, damageType = ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC
 		end
 		local outer = pending
-		local own = {source = source, target = target, kind = kind, landed = 0.00}
+		local own = {source = source, target = target, kind = kind, landed = 0.00, noCrit = opts ~= nil and opts.noCrit == true}
 		pending = own
 		local dealt = UnitDamageTarget(source, target, amount, false, false, attackType, damageType, WEAPON_TYPE_WHOKNOWS)
 		pending = outer

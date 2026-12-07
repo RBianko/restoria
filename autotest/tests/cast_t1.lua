@@ -46,10 +46,10 @@ do
 		end
 	end)
 	local originalApply = Heal.apply
-	Heal.apply = function(source, target, amount)
-		local healed = originalApply(source, target, amount)
+	Heal.apply = function(source, target, amount, opts)
+		local healed, crit = originalApply(source, target, amount, opts)
 		heals[#heals + 1] = {source = source, target = target, amount = amount, at = AT_Now()}
-		return healed
+		return healed, crit
 	end
 	local originalLightning = AddLightningEx
 	AddLightningEx = function(kind, ...)

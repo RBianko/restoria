@@ -171,7 +171,7 @@ do
 				end
 				local list = Zones.units(zone, Targets.enemiesOf(caster))
 				for i = 1, #list do
-					Damage.deal(caster, list[i].unit, amount, Damage.ELEMENTAL)
+					Damage.deal(caster, list[i].unit, amount, Damage.ELEMENTAL, Damage.NO_CRIT)
 					if zone.ticks % 2 == 0 then
 						addStatic(list[i].unit, caster)
 					end
@@ -200,7 +200,7 @@ do
 				local nearest = Zones.units(z, Targets.enemiesOf(caster))[1]
 				if nearest ~= nil then
 					bolt(z.x, z.y, 120.00, nearest.unit)
-					Damage.deal(caster, nearest.unit, amount, Damage.ELEMENTAL)
+					Damage.deal(caster, nearest.unit, amount, Damage.ELEMENTAL, Damage.NO_CRIT)
 				end
 			end,
 			onEnd = function(z)
@@ -242,7 +242,7 @@ do
 				end
 				local pick = list[GetRandomInt(1, #list)].unit
 				bolt(zone.x, zone.y, Seer.MAELSTROM_HEIGHT, pick)
-				Damage.deal(caster, pick, amount, Damage.ELEMENTAL)
+				Damage.deal(caster, pick, amount, Damage.ELEMENTAL, Damage.NO_CRIT)
 				addStatic(pick, caster)
 			end,
 			onEnd = function(zone)

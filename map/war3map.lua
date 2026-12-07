@@ -325,12 +325,15 @@ Damage = {
 	PHYSICAL = "physical",
 	ELEMENTAL = "elemental",
 	MAX_DEPTH = 8,
+	NO_CRIT = {noCrit = true},
+	rules = {},
 }
 
 do
 	local beforeHandlers = {}
 	local afterHandlers = {}
 	local finalHandlers = {}
+	local critForcers = {}
 	local pending = nil
 	local depth = 0
 
@@ -348,6 +351,26 @@ do
 		return nil
 	end
 
+	-- Only attacks and Damage.deal hits crit; other engine damage (stock spells, cleave splash) never does.
+	local function critical(event, own)
+		local rule = Damage.rules.crit
+		if rule == nil or (own == nil and not event.isAttack) or (own ~= nil and own.noCrit) or event.amount <= 0 then
+			return
+		end
+		local forced = false
+		for i = 1, #critForcers do
+			if SafeCall(critForcers[i], event) == true then
+				forced = true
+				break
+			end
+		end
+		local factor = SafeCall(rule, event, forced)
+		if factor ~= nil then
+			event.amount = event.amount * factor
+			event.crit = true
+		end
+	end
+
 	local function onDamaged()
 		if depth >= Damage.MAX_DEPTH then
 			return
@@ -363,8 +386,10 @@ do
 			kind = own ~= nil and own.kind or Damage.PHYSICAL,
 			isAttack = isAttack,
 			isSpell = not isAttack,
+			crit = false,
 		}
 		depth = depth + 1
+		critical(event, own)
 		runAll(beforeHandlers, event)
 		runAll(finalHandlers, event)
 		if event.amount < 0 then
@@ -396,9 +421,16 @@ do
 		afterHandlers[#afterHandlers + 1] = handler
 	end
 
+	-- predicate(event) returning true makes a hit that may crit a sure crit; it runs before every onBefore handler.
+	function Damage.critIf(predicate)
+		assert(type(predicate) == "function", "Damage.critIf: predicate must be a function")
+		critForcers[#critForcers + 1] = predicate
+	end
+
 	-- Physical uses MELEE + NORMAL (armor applies), elemental NORMAL ("Spells") + MAGIC, like the legacy spells.
 	-- The second result is the amount the hit landed with after every onBefore handler (0 if no event fired).
-	function Damage.deal(source, target, amount, kind)
+	-- opts Damage.NO_CRIT: ticks, item procs, reflected and redirected damage never crit.
+	function Damage.deal(source, target, amount, kind, opts)
 		kind = kind or Damage.PHYSICAL
 		if depth >= Damage.MAX_DEPTH then
 			error("Damage.deal: damage nested deeper than " .. Damage.MAX_DEPTH, 2)
@@ -408,7 +440,7 @@ do
 			attackType, damageType = ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC
 		end
 		local outer = pending
-		local own = {source = source, target = target, kind = kind, landed = 0.00}
+		local own = {source = source, target = target, kind = kind, landed = 0.00, noCrit = opts ~= nil and opts.noCrit == true}
 		pending = own
 		local dealt = UnitDamageTarget(source, target, amount, false, false, attackType, damageType, WEAPON_TYPE_WHOKNOWS)
 		pending = outer
@@ -419,11 +451,19 @@ do
 		Events.onUnit(EVENT_PLAYER_UNIT_DAMAGED, onDamaged)
 	end
 end
-Heal = {}
+Heal = {
+	NO_CRIT = {noCrit = true},
+	rules = {},
+}
 
 do
-	local function show(target, healed)
-		local tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 11.00, 5.00, 100.00, 10.00, 0)
+	local function show(target, healed, crit)
+		local tag
+		if crit then
+			tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 15.00, 100.00, 85.00, 0.00, 0)
+		else
+			tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 11.00, 5.00, 100.00, 10.00, 0)
+		end
 		SetTextTagPos(tag, GetUnitX(target) - 32.00, GetUnitY(target), GetRandomReal(-32.00, 10.00))
 		SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
 		SetTextTagPermanent(tag, false)
@@ -440,24 +480,29 @@ do
 	end
 
 	-- Units that are not a player's hero (pets, bosses) have no heal power, so their heals stay at the base amount.
-	function Heal.apply(source, target, amount)
+	-- opts Heal.NO_CRIT: ticks, item procs and heals taken from damage (lifesteal) never crit. Second result: it crit.
+	function Heal.apply(source, target, amount, opts)
 		if target == nil or not UnitAlive(target) then
 			return 0.0
 		end
 		local power = source ~= nil and Stats.get(source, "healPower") or 0.0
+		local factor = nil
+		if source ~= nil and Heal.rules.crit ~= nil and amount > 0 and not (opts ~= nil and opts.noCrit) then
+			factor = SafeCall(Heal.rules.crit, source)
+		end
 		local before = GetUnitState(target, UNIT_STATE_LIFE)
-		SetUnitState(target, UNIT_STATE_LIFE, before + amount * (1.00 + power))
+		SetUnitState(target, UNIT_STATE_LIFE, before + amount * (1.00 + power) * (factor or 1.00))
 		local healed = GetUnitState(target, UNIT_STATE_LIFE) - before
 		local shown = R2I(healed + 0.50)
 		if shown > 0 then
-			show(target, shown)
+			show(target, shown, factor ~= nil)
 		end
 		if healed > 0 then
 			for i = 1, #appliedHandlers do
 				SafeCall(appliedHandlers[i], source, target, healed)
 			end
 		end
-		return healed
+		return healed, factor ~= nil
 	end
 end
 Stats = {
@@ -627,6 +672,44 @@ do
 		local dice = BlzGetUnitDiceNumber(unit, 0)
 		local sides = BlzGetUnitDiceSides(unit, 0)
 		return BlzGetUnitBaseDamage(unit, 0) + dice * (sides + 1) / 2.0 + Stats.attackBonus(unit)
+	end
+end
+CombatStats = {
+	CRIT_BASE = 1.50,
+}
+
+do
+	function CombatStats.random()
+		return GetRandomReal(0.00, 1.00)
+	end
+
+	function CombatStats.critPair(kind)
+		if kind == Damage.ELEMENTAL or kind == "heal" then
+			return "spellCritChance", "spellCritDamage"
+		end
+		return "critChance", "critDamage"
+	end
+
+	-- No roll is made when the chance is 0, so units without the stat never use the random stream.
+	function CombatStats.critFactor(chance, bonus, forced, random)
+		if forced or (chance > 0 and random() < chance) then
+			return CombatStats.CRIT_BASE + bonus
+		end
+		return nil
+	end
+
+	local function crit(source, kind, forced)
+		local chanceStat, damageStat = CombatStats.critPair(kind)
+		return CombatStats.critFactor(Stats.get(source, chanceStat), Stats.get(source, damageStat), forced, CombatStats.random)
+	end
+
+	function CombatStats.install()
+		Damage.rules.crit = function(event, forced)
+			return crit(event.source, event.kind, forced)
+		end
+		Heal.rules.crit = function(source)
+			return crit(source, "heal", false)
+		end
 	end
 end
 Clock = {}
@@ -15657,7 +15740,7 @@ function Trig_PetPotionsActions()
 		return
 	end
 	if potion.life then
-		Heal.apply(GetTriggerUnit(), hero, potion.life)
+		Heal.apply(GetTriggerUnit(), hero, potion.life, Heal.NO_CRIT)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", hero, "chest"))
 	else
 		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MANA) + potion.mana)
@@ -16300,7 +16383,7 @@ do
 			if not UnitAlive(target) then
 				return false
 			end
-			Damage.deal(caster, target, perTick, kind)
+			Damage.deal(caster, target, perTick, kind, Damage.NO_CRIT)
 			return true
 		end)
 	end
@@ -16341,7 +16424,7 @@ do
 			if not UnitAlive(target) then
 				return false
 			end
-			Heal.apply(caster, target, perTick)
+			Heal.apply(caster, target, perTick, Heal.NO_CRIT)
 			return true
 		end)
 	end
@@ -16550,7 +16633,7 @@ do
 				local amount = SkillScaling.amount(caster, row, level)
 				local list = Targets.near(GetUnitX(caster), GetUnitY(caster), radius, Targets.enemiesOf(caster))
 				for i = 1, #list do
-					Damage.deal(caster, list[i].unit, amount, Damage.PHYSICAL)
+					Damage.deal(caster, list[i].unit, amount, Damage.PHYSICAL, Damage.NO_CRIT)
 				end
 			end
 			if done >= pulses or not UnitAlive(caster) then
@@ -16657,7 +16740,7 @@ do
 		TimerStart(t, Sorcerer.BURN_TIME / Sorcerer.BURN_TICKS, true, function()
 			tick = tick + 1
 			if UnitAlive(target) then
-				Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+				Damage.deal(caster, target, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 			end
 			if tick >= Sorcerer.BURN_TICKS or not UnitAlive(target) then
 				PauseTimer(t)
@@ -16812,7 +16895,7 @@ do
 					end
 					local inside = Zones.units(zone, Targets.enemiesOf(caster))
 					for i = 1, #inside do
-						Damage.deal(caster, inside[i].unit, perTick, Damage.ELEMENTAL)
+						Damage.deal(caster, inside[i].unit, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 					end
 				end,
 			})
@@ -16884,7 +16967,7 @@ do
 			onTick = function(zone)
 				local list = Zones.units(zone, Targets.alliesOf(caster))
 				for i = 1, #list do
-					Heal.apply(caster, list[i].unit, amount)
+					Heal.apply(caster, list[i].unit, amount, Heal.NO_CRIT)
 				end
 			end,
 		})
@@ -17131,7 +17214,7 @@ do
 		local kept, moved = Defender.wallSplit(event.amount, Defender.WALL_SHARE[walls[guard].level])
 		event.amount = kept
 		redirecting = true
-		SafeCall(Damage.deal, source, guard, moved, Damage.PHYSICAL)
+		SafeCall(Damage.deal, source, guard, moved, Damage.PHYSICAL, Damage.NO_CRIT)
 		redirecting = false
 	end
 
@@ -17158,7 +17241,7 @@ do
 			return
 		end
 		procs[source] = now
-		Damage.deal(target, source, SkillScaling.amount(target, SkillScaling.row("A2D4"), level), Damage.ELEMENTAL)
+		Damage.deal(target, source, SkillScaling.amount(target, SkillScaling.row("A2D4"), level), Damage.ELEMENTAL, Damage.NO_CRIT)
 	end
 
 	local function taunt(defender, units, duration)
@@ -17430,7 +17513,7 @@ do
 		end
 		local ward = GetUnitAbilityLevel(target, STANCE)
 		if ward > 0 and not Fallen.inWrath(target) and UnitAlive(target) then
-			Heal.apply(target, target, event.amount * WARD_LEECH[ward])
+			Heal.apply(target, target, event.amount * WARD_LEECH[ward], Heal.NO_CRIT)
 		end
 		if event.isAttack then
 			local wrath = GetUnitAbilityLevel(source, STANCE)
@@ -17440,7 +17523,7 @@ do
 			if GetUnitAbilityLevel(source, PACT_BUFF) > 0 then
 				local level = GetUnitAbilityLevel(source, PACT)
 				if level > 0 then
-					Heal.apply(source, source, event.amount * LIFESTEAL[level])
+					Heal.apply(source, source, event.amount * LIFESTEAL[level], Heal.NO_CRIT)
 				end
 			end
 		end
@@ -17516,7 +17599,7 @@ do
 		DestroyTimer(rage.timer)
 		DestroyEffect(rage.effect)
 		if UnitAlive(unit) and rage.taken > 0 then
-			Heal.apply(unit, unit, rage.taken * Fallen.RAGE_HEAL[rage.level])
+			Heal.apply(unit, unit, rage.taken * Fallen.RAGE_HEAL[rage.level], Heal.NO_CRIT)
 		end
 	end
 
@@ -17626,9 +17709,9 @@ do
 			local live = UnitAlive(target) and GetUnitTypeId(caster) ~= 0
 			if live then
 				if enemy then
-					Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+					Damage.deal(caster, target, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 				else
-					Heal.apply(caster, target, perTick)
+					Heal.apply(caster, target, perTick, Heal.NO_CRIT)
 				end
 			end
 			if state.done >= row.ticks or not live then
@@ -17766,8 +17849,8 @@ do
 			interval = Overlord.SIPHON_STEP, ticks = Overlord.SIPHON_TICKS, order = drain, target = target,
 			breakRange = Overlord.SIPHON_RANGE,
 			onTick = function()
-				Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
-				Heal.apply(caster, caster, perTick * Overlord.SIPHON_HEAL)
+				Damage.deal(caster, target, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
+				Heal.apply(caster, caster, perTick * Overlord.SIPHON_HEAL, Heal.NO_CRIT)
 			end,
 			onEnd = function(_, reason)
 				if reason == "range" and GetUnitCurrentOrder(caster) == drain then
@@ -17818,7 +17901,7 @@ do
 				return
 			end
 			hex.left = hex.left - 1
-			Damage.deal(hex.caster, hex.target, hex.perTick, Damage.ELEMENTAL)
+			Damage.deal(hex.caster, hex.target, hex.perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 			if hex.left <= 0 then
 				endHex(hex)
 			end
@@ -17847,7 +17930,7 @@ do
 			local gone = GetUnitTypeId(caster) == 0
 			for i = 1, #victims do
 				if not gone and UnitAlive(victims[i].unit) then
-					Damage.deal(caster, victims[i].unit, perTick, Damage.ELEMENTAL)
+					Damage.deal(caster, victims[i].unit, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 				end
 			end
 			if gone or tick >= Overlord.PLAGUE_TICKS then
@@ -17895,7 +17978,7 @@ do
 		local list = Targets.near(GetUnitX(hero), GetUnitY(hero), RADIANCE_RANGE[level], Targets.enemiesOf(hero))
 		for i = 1, #list do
 			DestroyEffect(AddSpecialEffectTarget(RADIANCE_EFFECT, list[i].unit, "chest"))
-			Damage.deal(hero, list[i].unit, amount, Damage.ELEMENTAL)
+			Damage.deal(hero, list[i].unit, amount, Damage.ELEMENTAL, Damage.NO_CRIT)
 		end
 	end
 
@@ -18001,7 +18084,7 @@ do
 			DestroyTimer(t)
 		end)
 		DestroyEffect(AddSpecialEffectTarget(ZAP_EFFECT, pick, "origin"))
-		Damage.deal(caster, pick, amount, Damage.ELEMENTAL)
+		Damage.deal(caster, pick, amount, Damage.ELEMENTAL, Damage.NO_CRIT)
 	end
 
 	local function thunderCloud(caster, _, level, x, y)
@@ -18325,7 +18408,7 @@ do
 				end
 				local list = Zones.units(zone, Targets.enemiesOf(caster))
 				for i = 1, #list do
-					Damage.deal(caster, list[i].unit, amount, Damage.ELEMENTAL)
+					Damage.deal(caster, list[i].unit, amount, Damage.ELEMENTAL, Damage.NO_CRIT)
 					if zone.ticks % 2 == 0 then
 						addStatic(list[i].unit, caster)
 					end
@@ -18354,7 +18437,7 @@ do
 				local nearest = Zones.units(z, Targets.enemiesOf(caster))[1]
 				if nearest ~= nil then
 					bolt(z.x, z.y, 120.00, nearest.unit)
-					Damage.deal(caster, nearest.unit, amount, Damage.ELEMENTAL)
+					Damage.deal(caster, nearest.unit, amount, Damage.ELEMENTAL, Damage.NO_CRIT)
 				end
 			end,
 			onEnd = function(z)
@@ -18396,7 +18479,7 @@ do
 				end
 				local pick = list[GetRandomInt(1, #list)].unit
 				bolt(zone.x, zone.y, Seer.MAELSTROM_HEIGHT, pick)
-				Damage.deal(caster, pick, amount, Damage.ELEMENTAL)
+				Damage.deal(caster, pick, amount, Damage.ELEMENTAL, Damage.NO_CRIT)
 				addStatic(pick, caster)
 			end,
 			onEnd = function(zone)
@@ -18664,7 +18747,7 @@ do
 		TimerStart(t, 1.00, true, function()
 			done = done + 1
 			if UnitAlive(target) and GetUnitTypeId(caster) ~= 0 then
-				Damage.deal(caster, target, tick, Damage.PHYSICAL)
+				Damage.deal(caster, target, tick, Damage.PHYSICAL, Damage.NO_CRIT)
 			end
 			if done >= SoulWarden.BLEED_TICKS or not UnitAlive(target) then
 				PauseTimer(t)
@@ -18870,7 +18953,7 @@ do
 		end
 		local form = SoulWarden.formOf(source)
 		if form ~= nil and form.mode == "wolf" then
-			Heal.apply(source, source, event.amount * FORM_LIFESTEAL[form.level])
+			Heal.apply(source, source, event.amount * FORM_LIFESTEAL[form.level], Heal.NO_CRIT)
 		end
 	end
 
@@ -18990,7 +19073,7 @@ do
 			stop(target, state)
 			return
 		end
-		Heal.apply(state.keeper, target, state.stacks * state.perTick * healFactor(target))
+		Heal.apply(state.keeper, target, state.stacks * state.perTick * healFactor(target), Heal.NO_CRIT)
 		if Clock.now() >= state.ends - 0.05 then
 			bloom(target, state)
 		end
@@ -19037,7 +19120,7 @@ do
 		local _, landed = Damage.deal(caster, target, amount, Damage.ELEMENTAL)
 		local ally = Targets.mostInjuredHero(caster, Keeper.THORN_RANGE)
 		if ally ~= nil and landed ~= nil and landed > 0 then
-			Heal.apply(caster, ally, landed * Keeper.THORN_SHARE)
+			Heal.apply(caster, ally, landed * Keeper.THORN_SHARE, Heal.NO_CRIT)
 		end
 	end
 
@@ -19107,7 +19190,7 @@ do
 					local u = list[i].unit
 					if GetWidgetLife(u) < GetUnitState(u, UNIT_STATE_MAX_LIFE) then
 						DestroyEffect(AddSpecialEffectTarget(GROVE_EFFECT, u, "origin"))
-						Heal.apply(caster, u, per)
+						Heal.apply(caster, u, per, Heal.NO_CRIT)
 					end
 				end
 			end,
@@ -19148,7 +19231,7 @@ do
 				local live = UnitAlive(target) and GetUnitTypeId(caster) ~= 0
 				if live then
 					DestroyEffect(AddSpecialEffectTarget(SWARM_EFFECT, target, "chest"))
-					Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+					Damage.deal(caster, target, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 				end
 				if state.done >= row.ticks or not live then
 					endSwarm(target, state)
@@ -19507,7 +19590,7 @@ do
 		local hawk = hawks[source]
 		if hawk ~= nil then
 			if UnitAlive(hawk.sniper) and UnitAlive(target) then
-				Damage.deal(hawk.sniper, target, SkillScaling.amount(hawk.sniper, SkillScaling.row("A2N3"), hawk.level), Damage.PHYSICAL)
+				Damage.deal(hawk.sniper, target, SkillScaling.amount(hawk.sniper, SkillScaling.row("A2N3"), hawk.level), Damage.PHYSICAL, Damage.NO_CRIT)
 				if UnitAlive(target) then
 					shred(hawk.sniper, target, hawk.level)
 				end
@@ -19797,10 +19880,10 @@ do
 		end
 		drain.steps = 0
 		drain.ticks = drain.ticks + 1
-		local _, landed = Damage.deal(caster, target, drain.perTick, Damage.ELEMENTAL)
+		local _, landed = Damage.deal(caster, target, drain.perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 		local ally = Targets.mostInjuredHero(caster, Damned.DRAIN_HEAL_RANGE)
 		if ally ~= nil and landed ~= nil and landed > 0 then
-			Heal.apply(caster, ally, landed)
+			Heal.apply(caster, ally, landed, Heal.NO_CRIT)
 		end
 		if drain.ticks >= Damned.DRAIN_TICKS then
 			stopDrain(caster)
@@ -25566,7 +25649,7 @@ do
 		if #hit == 0 then
 			return
 		end
-		local healed = Heal.apply(boss, boss, BossShares.of("grif", "bindHeal") * due)
+		local healed = Heal.apply(boss, boss, BossShares.of("grif", "bindHeal") * due, Heal.NO_CRIT)
 		fight:emit("bind_drain", {hero = b.hero, healed = healed})
 	end
 
@@ -28492,7 +28575,7 @@ do
 		local sap = UniqueItems.SAP
 		DestroyEffect(AddSpecialEffectTarget(SAP_EFFECT, target, "origin"))
 		repeatEvery(sap.seconds / sap.ticks, sap.ticks, function()
-			Heal.apply(nil, target, tick)
+			Heal.apply(nil, target, tick, Heal.NO_CRIT)
 		end)
 	end
 
@@ -28510,7 +28593,7 @@ do
 		timedEffect(BARK_EFFECT, hero, "chest", b.seconds)
 		local tick = maxLife * b.healShare / b.ticks
 		repeatEvery(b.seconds / b.ticks, b.ticks, function()
-			Heal.apply(hero, hero, tick)
+			Heal.apply(hero, hero, tick, Heal.NO_CRIT)
 		end)
 	end
 
@@ -28563,7 +28646,7 @@ do
 		local list = Targets.near(GetUnitX(target), GetUnitY(target), s.radius, Targets.enemiesOf(source))
 		for i = 1, #list do
 			local u = list[i].unit
-			Damage.deal(source, u, amount, Damage.PHYSICAL)
+			Damage.deal(source, u, amount, Damage.PHYSICAL, Damage.NO_CRIT)
 			if UnitAlive(u) and not Boss.isBoss(u) then
 				root(u, s.root)
 			end
@@ -28903,7 +28986,12 @@ Damage.onAfter(function(event)
 	local target = event.target
 	local text = I2S(R2I(event.amount))
 	if event.kind == Damage.ELEMENTAL then
-		local tag = CreateTextTagUnitBJ(text, target, 0.00, 11.00, 60.00, 60.00, 100.00, 0)
+		local tag
+		if event.crit then
+			tag = CreateTextTagUnitBJ(text, target, 0.00, 15.00, 100.00, 85.00, 0.00, 0)
+		else
+			tag = CreateTextTagUnitBJ(text, target, 0.00, 11.00, 60.00, 60.00, 100.00, 0)
+		end
 		SetTextTagPos(tag, GetUnitX(target) - 32.00, GetUnitY(target), GetRandomReal(-32.00, 10.00))
 		SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
 		SetTextTagPermanent(tag, false)
@@ -28912,7 +29000,9 @@ Damage.onAfter(function(event)
 		return
 	end
 	local tag
-	if GetOwningPlayer(target) == Player(PLAYER_NEUTRAL_AGGRESSIVE) then
+	if event.crit then
+		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg * 1.60, 100.00, 85.00, 0.00, 0.00)
+	elseif GetOwningPlayer(target) == Player(PLAYER_NEUTRAL_AGGRESSIVE) then
 		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg, 100.00, 30.00, 30.00, 0.00)
 	else
 		tag = CreateTextTagUnitBJ(text, target, 0.00, udg_TextSize_dmg, 90.00, 90.00, 90.00, 0.00)
@@ -31786,6 +31876,7 @@ function main()
 	InitGlobals()
 	Events.init()
 	Damage.init()
+	CombatStats.install()
 	InitAtkDebugCommand()
 	InitCustomTriggers()
 	RunInitializationTriggers()

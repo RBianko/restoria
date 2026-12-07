@@ -40,8 +40,8 @@ do
 			interval = Overlord.SIPHON_STEP, ticks = Overlord.SIPHON_TICKS, order = drain, target = target,
 			breakRange = Overlord.SIPHON_RANGE,
 			onTick = function()
-				Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
-				Heal.apply(caster, caster, perTick * Overlord.SIPHON_HEAL)
+				Damage.deal(caster, target, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
+				Heal.apply(caster, caster, perTick * Overlord.SIPHON_HEAL, Heal.NO_CRIT)
 			end,
 			onEnd = function(_, reason)
 				if reason == "range" and GetUnitCurrentOrder(caster) == drain then
@@ -92,7 +92,7 @@ do
 				return
 			end
 			hex.left = hex.left - 1
-			Damage.deal(hex.caster, hex.target, hex.perTick, Damage.ELEMENTAL)
+			Damage.deal(hex.caster, hex.target, hex.perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 			if hex.left <= 0 then
 				endHex(hex)
 			end
@@ -121,7 +121,7 @@ do
 			local gone = GetUnitTypeId(caster) == 0
 			for i = 1, #victims do
 				if not gone and UnitAlive(victims[i].unit) then
-					Damage.deal(caster, victims[i].unit, perTick, Damage.ELEMENTAL)
+					Damage.deal(caster, victims[i].unit, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 				end
 			end
 			if gone or tick >= Overlord.PLAGUE_TICKS then
@@ -169,7 +169,7 @@ do
 		local list = Targets.near(GetUnitX(hero), GetUnitY(hero), RADIANCE_RANGE[level], Targets.enemiesOf(hero))
 		for i = 1, #list do
 			DestroyEffect(AddSpecialEffectTarget(RADIANCE_EFFECT, list[i].unit, "chest"))
-			Damage.deal(hero, list[i].unit, amount, Damage.ELEMENTAL)
+			Damage.deal(hero, list[i].unit, amount, Damage.ELEMENTAL, Damage.NO_CRIT)
 		end
 	end
 
