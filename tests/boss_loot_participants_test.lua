@@ -46,7 +46,7 @@ function GetRectCenterY() return 0 end
 gg_rct________________110 = {}
 local created = {}
 function CreateItem(id, x, y)
-	local it = {code = id, charges = id:match("^I01") and 1 or 0}
+	local it = {code = id, charges = (id:match("^I01") or id == "I029") and 1 or 0}
 	created[#created + 1] = it
 	return it
 end
@@ -54,6 +54,7 @@ function RemoveItem() end
 function CreateUnit(owner, id) return {typeId = id} end
 function RemoveUnit() end
 function GetItemCharges(it) return it.charges end
+function IsItemPowerup(it) return it.code == "I029" end
 function SetItemCharges(it, n) it.charges = n end
 function GetItemTypeId(it) return it.code end
 function GetItemName(it) return it.code end

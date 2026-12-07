@@ -26782,7 +26782,7 @@ do
 		makers[name] = fn
 	end
 
-	-- Charged items take the count as charges split at the stack limit; others are made count times.
+	-- Charged items take the count as charges split at the stack limit; others and powerups (Gold Coin) are made count times.
 	function Drops.spawn(hits, x, y, source)
 		local items, lines = {}, {}
 		for i = 1, #hits do
@@ -26803,7 +26803,7 @@ do
 				end
 				items[#items + 1] = item
 				first = first or item
-				if GetItemCharges(item) > 0 then
+				if GetItemCharges(item) > 0 and not IsItemPowerup(item) then
 					local charges = math.min(left, s__ItemStack__staticgetindex(GetItemTypeId(item)))
 					SetItemCharges(item, charges)
 					left = left - charges

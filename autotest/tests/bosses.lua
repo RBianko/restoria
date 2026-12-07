@@ -608,6 +608,11 @@ do
 	AT_Test("boss_drops_stacks_and_announce", function()
 		local id = "vulfern"
 		alive(id)
+		for _, code in ipairs({"I029", "I01F"}) do
+			local it = CreateItem(FourCC(code), 0, 0)
+			AT_Log("FACT create_item_charges " .. code .. " = " .. GetItemCharges(it) .. ", powerup " .. tostring(IsItemPowerup(it)))
+			RemoveItem(it)
+		end
 		BT_WithLoot(3, 0, function()
 			BT_Leave()
 			local mark = #AT_Messages

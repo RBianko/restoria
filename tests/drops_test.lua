@@ -450,13 +450,14 @@ check(text:find("Ibad is not an item type", 1, true) and text:find("nbad: not a 
 local created, effects, shown = {}, 0, {}
 local CHARGED = {I01F = true, I01H = true, I020 = true, I01J = true, I01K = true, I01I = true, I596 = true, I540 = true, I543 = true, I03I = true, I541 = true}
 function CreateItem(id, x, y)
-	local it = {code = id, x = x, y = y, charges = CHARGED[id] and 1 or 0}
+	local it = {code = id, x = x, y = y, charges = (CHARGED[id] or id == "I029") and 1 or 0}
 	created[#created + 1] = it
 	return it
 end
 function GetItemCharges(it) return it.charges end
 function SetItemCharges(it, n) it.charges = n end
 function GetItemTypeId(it) return it.code end
+function IsItemPowerup(it) return it.code == "I029" end
 function s__ItemStack__staticgetindex(id) return id == "I020" and 5 or 25 end
 function RemoveItem(it) it.removed = true end
 function GetItemName(it) return "name:" .. it.code end
@@ -553,7 +554,7 @@ local e = stock[1].entries
 created = {}
 local spawned, lines = Drops.spawn({{entry = e[1], count = 3}, {entry = e[2], count = 7}, {entry = e[3], count = 4}, {entry = e[4], count = 2}, e[3]}, 0, 0, nil)
 check(#spawned == 3 + 2 + 1 + 2 + 1, "coins and maker items one by one, stacks split at the stack limit: " .. #spawned)
-check(created[1].code == "I029" and created[3].code == "I029" and created[1].charges == 0, "three separate coins")
+check(created[1].code == "I029" and created[3].code == "I029" and created[1].charges == 1 and created[3].charges == 1, "three separate coins, each as created (the game gives a Gold Coin a charge)")
 check(created[4].code == "I020" and created[4].charges == 5 and created[5].code == "I020" and created[5].charges == 2, "7 Reinforcement Stones: a stack of 5 and one of 2")
 check(created[6].code == "I01F" and created[6].charges == 4, "4 Animal Skins in one stack")
 check(created[9].code == "I01F" and created[9].charges == 1, "a bare entry is one item")
