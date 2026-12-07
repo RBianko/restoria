@@ -57,3 +57,4 @@ tests/boss_meter.lua
 tests/buff_bar.lua
 tests/player_board.lua
 tests/combat_stats.lua
+tests/stat_panel.lua

@@ -326,6 +326,24 @@ Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_cro
 - Terrain: the map's snow is the custom tile `cWc1` (`GetTerrainType` returns it), grass `Agrd`; `IsTerrainPathable` does not
   see trees (use `EnumDestructablesInRect`).
 
+### Stat panel (2026-12-08, not run in game)
+`systems/stat_panel*.lua` (`game_systems.md` "Stat panel"). Relied on and already shown: the boss meter's frames by type
+(plate, `TEXT`, typeless `BUTTON` + `BACKDROP`, `BlzFrameClick`), `BTNStatUp` as an icon path (player board),
+`BlzGetUnitArmor` with bonus armor, `GetUnitMoveSpeed` live, `BlzGetUnitAttackCooldown` = the base cooldown,
+`BlzGetUnitBaseDamage` with floor(0.5 x primary), max HP = `uhpm` + 15 x STR and max mana = `umpm` + 5 x INT, the `Ihpr` integer
+field of `Arel` copies, `Isx1` of `A597`, `BlzGetUnitAbilityByIndex` listing item abilities. Assumed, each with what could fail
+(`stat_panel_*` tests check them):
+- `OnUnitIndex` runs inside `CreateUnit` with the hero's final max HP, mana and armor and no items yet. If indexing came
+  later than the first item, the own life / armor would hold the item and the HP / Armor rows would stay white.
+- `UNIT_RF_HIT_POINTS_REGENERATION_RATE` / `UNIT_RF_MANA_REGENERATION` read the type's base rate without the attribute
+  part; `AIrm` `Imrp` multiplies the whole mana rate (base + INT part). Either wrong: HP/s or MP/s off
+  (`stat_panel_measured_rates` logs `FACT` measured against shown).
+- The attack interval is cooldown / (1 + 0.01 x AGI + `Isx1` sum), the engine's +400 % / -80 % clamp. Wrong: Attack Speed off
+  (`stat_panel_measured_rates` times the swings of a hero on a paused footman).
+- `BlzFrameGetText` returns the text set with its colour codes (the test also accepts it without).
+- A typeless `BUTTON` on `ORIGIN_FRAME_GAME_UI` placed over the console art above the item slots draws over the console and
+  takes the click there; not checked for a real mouse (the meter's close button is not either).
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 

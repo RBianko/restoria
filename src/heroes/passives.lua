@@ -128,6 +128,10 @@ do
 		SoulWarden.refresh(hero)
 	end
 
+	function HeroPassives.blockChance(unit)
+		return GetUnitAbilityLevel(unit, DRUID_ARMOUR) > 0 and HeroPassives.BLOCK_CHANCE or 0
+	end
+
 	local function onBeforeDamage(event)
 		if not event.isAttack or event.target == nil then
 			return

@@ -778,7 +778,8 @@ Passives and buffs (same decision):
   away and back). `HeroPassives.refresh(hero)` recomputes all of them from the hero's current stats and skill level: on
   `Items.onChanged`, hero level-up and a 1 s tick over `udg_HeroPlayer`; nothing changes when value and level are the same.
 - A01B Druid Armour: 25 % (`HeroPassives.BLOCK_CHANCE`) of attacks on the druid lose `5/7.5/10/12.5/15 + 0.1 x STR`, never
-  below 3 (`Damage.onBefore`); the stock Hardened Skin fields Ssk1/Ssk3 are 0.
+  below 3 (`Damage.onBefore`); the stock Hardened Skin fields Ssk1/Ssk3 are 0. `HeroPassives.blockChance(unit)` gives the
+  chance (25 or 0) to the stat panel.
 - A012 Rage Strike (Berserk, 2026-12-07): no longer the engine's crit (it would stack with the scripted one): its `AOcr`
   record keeps the icon, levels and hero slot with `Ocr1` 0 % and `Ocr2` 1.0 (`tools/objops/feat-combat-stats_w3a.json`),
   and the learnt level is a live `Stats` source (`HeroPassives.rageStrike`): `critChance` +20 %, `critDamage` +0 / 0.25 /
