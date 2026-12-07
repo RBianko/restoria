@@ -168,12 +168,25 @@ class Edits(unittest.TestCase):
         o = objedit.find_object(merged(f), "hkni")
         self.assertEqual((o.table, o.sets[0][1][0].end), ("orig", b"hkni"))
         self.assertIn("hkni", {o.user_id for o in objedit.parse((self.dir / "war3mapSkin.w3u").read_bytes(), "w3u").objects()})
-        code, _, err = run("new", f, "hkni", "hkni", "--write")
-        self.assertEqual(code, 2)
-        self.assertIn("already exists", err)
         code, _, err = run("new", f, "hfoo", "hfoo", "--like", "h005", "--write")
         self.assertEqual(code, 2)
-        self.assertIn("no --like", err)
+        self.assertIn("--like is for custom objects", err)
+        a = self.dir / "war3map.w3a"
+        self.edit("new", a, "AHbz", "AHbz")
+        self.edit("set", a, "AHbz", "acdn", "1", "5", "--type", "unreal", "--data", "0")
+        self.assertEqual(objedit.find_object(merged(a), "AHbz").sets[0][1][0].end, objedit.ZERO_ID)
+
+    def test_new_original_record(self):
+        f = self.dir / "war3map.w3h"
+        self.edit("new", f, "BNpi", "BNpi")
+        self.edit("set", f, "BNpi", "ftip", 0, "Burning", "--type", "string")
+        self.assertEqual(self.typed_diff("war3map.w3h"), ["+ object orig:BNpi (1 mods)"])
+        o = objedit.find_object(merged(f), "BNpi")
+        self.assertEqual([m.end for _, ms in o.sets for m in ms], [b"BNpi"])
+        self.assertIn("ftip", fields_in(self.dir / "war3mapSkin.w3h", "w3h", "BNpi"))
+        code, _, err = run("new", f, "BNab", "BNab", "--write")
+        self.assertEqual(code, 2)
+        self.assertIn("already exists", err)
 
     def test_apply_runs_ops_in_one_write(self):
         f = self.dir / "war3map.w3a"

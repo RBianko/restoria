@@ -1,5 +1,5 @@
 BuffBarRules = {
-	TUNING = {POLL = 0.25, WINDOW = 2.00, MAX = 12, FLICKER = 3.00, CYCLE = 0.80, MIN_ALPHA = 90, AREA = 900.00, MARGIN = 200.00},
+	TUNING = {POLL = 0.25, WINDOW = 2.00, MAX = 12, FLICKER = 3.00, CYCLE = 0.80, MIN_ALPHA = 90, AREA = 900.00, MARGIN = 200.00, HELD = 3600.00},
 }
 
 do
@@ -87,7 +87,8 @@ do
 			local cast = casts and BuffBarRules.matchCast(casts, row.id, hero, now, e.seq, hx, hy)
 			if cast ~= nil then
 				e.seq = cast.seq
-				e.expires = cast.duration ~= nil and cast.duration > 0 and now + cast.duration or nil
+				-- Map data writes 9999 s for channels a script ends (Noaru's Starfall): no time to show.
+				e.expires = cast.duration ~= nil and cast.duration > 0 and cast.duration < T.HELD and now + cast.duration or nil
 			end
 			if e.expires ~= nil and e.expires <= now then
 				e.expires = nil

@@ -257,6 +257,19 @@ Settled in game (`buff_bar_*`, captures `~/Downloads/claude/restoria/screens/buf
 - Confirmed: `ReviveHero` + `Respawn.revived` bring a dead hero's scripted entries back (`buff_bar_scripted_api`).
 - Assumed still: a buff lands within `WINDOW` (2 s) of the spell effect (missiles); a slower missile leaves it without a time.
 
+### Buff sides (2026-12-07, not run in game)
+Assumed, to be settled by `buff_bar_toxic_cloud_debuff` (it logs `hero ... dummy ...` and `engine side`):
+- An Immolation copy (`AEim`) honours its own `abuf` for the caster slot (shown: the Fallen's `A2F2` puts `B2F1` on him);
+  for the target slot (second id) it is assumed. Which slot a unit hit by Immolation carries is not known: stock `BEia`
+  has no icon in `abilitybuffdata`, and the owner saw the cloud with the text of the modified `BEim`. `A042` therefore
+  gives both slots their own "Toxic Cloud" buff.
+- Buff polarity (stock status, `UnitRemoveBuffs` by side) has no field in `w3h`; the engine takes it from the applying
+  ability. If the hero carries the caster slot the stock status would read it as positive; only a different base
+  ability for the cloud would change that.
+- Starfall (`AEsf`, Noaru's `A02T`): the stock data lists one buff, `AEsd` (no icon, no text: the broken status tooltip).
+  Modifying that stock buff's texts in `w3h` is honoured wherever the engine applies it; that heroes hit carry `AEsd`
+  (and not some other id) is assumed, logged by `buff_bar_starfall_debuff` (`hero ... boss ...`, `engine side`).
+
 ### Hold to move arrows (2026-12-04, run in game on macOS)
 Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_crop}.png`, test `hold_move_arrows_screenshot`.
 - Confirmed: `AddSpecialEffect("UI\\Feedback\\Confirmation\\Confirmation.mdl", x, y)` draws the stock confirmation arrows on the

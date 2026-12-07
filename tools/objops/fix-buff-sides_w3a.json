@@ -1,0 +1,5 @@
+[
+{"op": "set", "obj": "A042", "field": "abuf", "level": 1, "type": "string", "value": "B3M0,B3M1", "data": 0},
+{"op": "set", "obj": "A042", "field": "abuf", "level": 2, "type": "string", "value": "B3M0,B3M1", "data": 0},
+{"op": "set", "obj": "A042", "field": "abuf", "level": 3, "type": "string", "value": "B3M0,B3M1", "data": 0}
+]

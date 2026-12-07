@@ -66,6 +66,15 @@ class RulesTest(unittest.TestCase):
         self.assertFalse(side["B00R"])
         self.assertFalse(side["B005"])
 
+    def test_side_per_applying_ability_with_own_buffs(self):
+        levels = lambda v: {1: v, 2: v, 3: v}
+        r, _ = reg(buffs=[("B3M0", "BEim", {}), ("B3M1", "BEia", {}), ("B2F1", "BEim", {})],
+                   abilities=[("A042", "AEim", {"abuf": levels("B3M0,B3M1"), "atar": levels("enemies,ground,organic")}),
+                              ("A2F2", "AEim", {"abuf": levels("B2F1")})],
+                   literals={"AEim"})
+        side = {b["id"]: b["harmful"] for b in r["buffs"]}
+        self.assertEqual(side, {"B3M0": True, "B3M1": True, "B2F1": False, "BEim": False})
+
     def test_used_abilities_from_units_items_and_code(self):
         _, used = reg(units=[("H001", "Hpal", {"uabi": {0: "AInv"}}), ("h000", "hfoo", {})],
                       items=[("I001", "ratc", {"iabi": {0: "ACsw"}})], literals={"Absk", "Hpal", "zzzz"})
@@ -98,6 +107,23 @@ class MapTest(unittest.TestCase):
                             self.assertTrue(b in ids or b in gen_buffs.load_stock()["effects"],
                                             f"{o.user_id} names buff {b}, which is not in the registry")
         self.assertGreater(len(ids), 150)
+
+    def test_boss_area_buffs_are_debuffs_and_hero_stances_buffs(self):
+        reg = gen_buffs.collect()
+        rows = {b["id"]: b for b in reg["buffs"]}
+        links = {l["ability"]: l["buffs"] for l in reg["links"]}
+        self.assertEqual(links["A042"], ["B3M0", "B3M1"])
+        for b in links["A042"]:
+            self.assertTrue(rows[b]["harmful"], b)
+            self.assertEqual(rows[b]["name"], "Toxic Cloud")
+            self.assertTrue(rows[b]["tip"] and rows[b]["icon"], b)
+        self.assertFalse(rows["B2F1"]["harmful"])
+        self.assertFalse(rows["BEim"]["harmful"])
+        self.assertIsNone(rows["BEim"]["name"])
+        self.assertEqual(links["A02T"], ["AEsd"])
+        self.assertTrue(rows["AEsd"]["harmful"])
+        self.assertEqual(rows["AEsd"]["name"], "Starfall")
+        self.assertTrue(rows["AEsd"]["tip"] and rows["AEsd"]["icon"])
 
 
 if __name__ == "__main__":

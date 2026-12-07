@@ -46,6 +46,12 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     timer; an area cast restarts timers within its area + 200; a buff from a missile slower than 2 s gets no time;
     with more than 12 entries in a row the oldest are not shown. Side guesses (`python3 tools/gen_buffs.py report`) were reviewed once; wrong ones go in `HARMFUL_OVERRIDES`.
   - Cost: 224 buff checks per hero every 0.25 s (about 6300 `GetUnitAbilityLevel` calls per second with 7 heroes).
+- Buff sides (2026-12-07, branch `fix/buff-sides`, not run in game; `systems/libs.md` "Buff sides"): Amatista's Toxic Cloud
+  `A042` applies its own `B3M0` / `B3M1` (debuffs, "Toxic Cloud"); stock `BEim` back to stock. Open until the game lane runs
+  `buff_bar_toxic_cloud_debuff` and `buff_bar_own_immolation_stays_buff`: which slot a hero in the cloud carries, whether
+  the engine counts it as negative (the stock status side cannot be set in object data), capture `buff_bar_toxic_cloud`.
+  Noaru's Starfall: stock `AEsd` got "Starfall" texts and an icon; open until `buff_bar_starfall_debuff` shows heroes carry
+  `AEsd`, capture `buff_bar_starfall`. Bar times of 3600 s or more are dropped (`HELD`).
 - Frozen Fields teleport (2026-12-03, branch `feat/tp-frozen-fields`): button "Frozen Fields (40th level)" in the Icy
   Hills dialog to the owner's `TP_frozen_fields`, and a provisional `frozen_fields` zone title box (-17664, -20320)..
   (-10336, -14500) carved out of Frozen Valley (the L40-42 creep tier). Owner to confirm the name, the level label and

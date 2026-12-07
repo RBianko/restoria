@@ -397,6 +397,164 @@ do
 		AT_Check(ok, err)
 	end)
 
+	local function firstOn(u, ids)
+		for _, id in ipairs(ids) do
+			if has(u, id) then
+				return id
+			end
+		end
+		return nil
+	end
+
+	local function carried(u, ids)
+		local parts = {}
+		for _, id in ipairs(ids) do
+			parts[#parts + 1] = id .. "=" .. tostring(has(u, id))
+		end
+		return table.concat(parts, " ")
+	end
+
+	-- UnitRemoveBuffs sorts by the engine's own polarity, the one the stock status shows.
+	local function logEngineSide(h, ids, label)
+		local function removedBy(positive)
+			if not AT_WaitUntil(function() return firstOn(h, ids) ~= nil end, 2.00, 0.02) then
+				return "buff not seen"
+			end
+			UnitRemoveBuffs(h, positive, not positive)
+			return tostring(firstOn(h, ids) == nil)
+		end
+		local positive = removedBy(true)
+		local negative = removedBy(false)
+		AT_Log("INFO buff_bar " .. label .. " engine side: removed as positive " .. positive .. ", as negative " .. negative)
+	end
+
+	-- A debuff entry of one of the ids, with its slot's title and description as drawn.
+	-- A per-strike buff can blink off between strikes, so the entry must still be there after a draw.
+	local function debuffOf(ids, timeout)
+		local deadline = AT_Now() + timeout
+		local function look()
+			for _, id in ipairs(ids) do
+				local e, index = find("debuffs", id)
+				if e ~= nil then
+					return e, index
+				end
+			end
+			return nil
+		end
+		while AT_Now() < deadline do
+			if look() ~= nil then
+				AT_Wait(0.10)
+				local e, index = look()
+				if e ~= nil then
+					local s = BuffBarPanel.slot(2, index)
+					return e, index, BlzFrameGetText(s.title), BlzFrameGetText(s.value)
+				end
+			else
+				AT_Wait(0.05)
+			end
+		end
+		return nil
+	end
+
+	local function capture(h, row, index, name)
+		ClearSelection()
+		SelectUnit(h, true)
+		SetCameraPosition(GetUnitX(h), GetUnitY(h))
+		BuffBarPanel.showTooltip(row, index, true)
+		ClearTextMessages()
+		AT_Log("INFO SCREENSHOT " .. name)
+		AT_Wait(0.60)
+		BuffBarPanel.showTooltip(row, index, false)
+		ClearSelection()
+	end
+
+	local CLOUD = {"B3M0", "B3M1"}
+
+	AT_Test("buff_bar_toxic_cloud_debuff", function()
+		BT_MechanicsFight("amatista", {eggDelay = {600.00, 600.00}, poisonEvery = 600.00, markChance = 0}, {}, function(def)
+			local h = BT_Hero()
+			AT_Check(AT_WaitUntil(function() return def.state == Boss.ACTIVE end, 1, 0.05), "Amatista fight did not start")
+			PauseUnit(h, false)
+			IssueImmediateOrder(h, "holdposition")
+			UnitRemoveBuffs(h, true, true)
+			Amatista.poison(def.fight)
+			local e, index, title, value = debuffOf(CLOUD, 3.00)
+			local dummy = nil
+			for _, u in ipairs(BT_UnitsOf(AGGRO, "h01T")) do
+				if BT_Distance(u, GetUnitX(h), GetUnitY(h)) < 50 then
+					dummy = u
+				end
+			end
+			local ids = {"B3M0", "B3M1", "BEim", "BEia"}
+			AT_Log("INFO buff_bar toxic cloud: hero " .. carried(h, ids) .. "; dummy " .. (dummy and carried(dummy, ids) or "not found"))
+			AT_Check(e ~= nil, "Toxic Cloud not in the debuff row (" .. carried(h, ids) .. ")")
+			AT_Check(e.harmful, "Toxic Cloud entry not harmful")
+			for _, id in ipairs(CLOUD) do
+				AT_Check(find("buffs", id) == nil, id .. " in the buff row")
+			end
+			AT_Equal(title, "Toxic Cloud", "bar title")
+			local tip = "Loses life every second while near the cloud."
+			AT_Check(value ~= nil and value:sub(1, #tip) == tip, "bar description '" .. tostring(value) .. "'")
+			AT_Equal(e.row.icon, "ReplaceableTextures\\CommandButtons\\BTNOrbOfVenom.blp", "bar icon")
+			capture(h, 2, index, "buff_bar_toxic_cloud")
+			Amatista.poison(def.fight)
+			logEngineSide(h, CLOUD, "toxic cloud")
+		end)
+	end)
+
+	AT_Test("buff_bar_own_immolation_stays_buff", function()
+		withHero(function(h)
+			local id = FourCC("A2F2")
+			UnitAddAbility(h, id)
+			local ok, err = pcall(function()
+				AT_Check(IssueImmediateOrder(h, "immolation"), "Wrath Stance order refused")
+				local e = waitFor("buffs", "B2F1", 1.50)
+				AT_Check(e ~= nil, "Wrath B2F1 not in the buff row (on hero: " .. tostring(has(h, "B2F1")) .. ")")
+				AT_Check(not e.harmful, "Wrath entry harmful")
+				AT_Check(find("debuffs", "B2F1") == nil, "Wrath in the debuff row")
+				AT_Check(find("debuffs", "BEim") == nil and find("buffs", "BEim") == nil, "stock Immolation buff shown")
+				IssueImmediateOrder(h, "unimmolation")
+				AT_Check(waitGone("buffs", "B2F1", 1.50), "Wrath still shown after leaving the stance")
+			end)
+			AT_Wait(0.20)
+			UnitRemoveAbility(h, id)
+			AT_Check(ok, err)
+		end)
+	end)
+
+	AT_Test("buff_bar_starfall_debuff", function()
+		BT_NoaruFight(function(def)
+			local h, boss = BT_Hero(), def.unit
+			local since = #BT_Events
+			BT_DamageTo("noaru", def.phases[1].atLife)
+			AT_Check(BT_WaitEvent(since, "noaru", "banish", 1.50) ~= nil, "Banish did not land")
+			AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(boss, FourCC("A02T")) > 0 end, 1.00, 0.05), "no Starfall on the boss")
+			SetUnitPosition(h, GetUnitX(boss) + 250, GetUnitY(boss))
+			SetUnitInvulnerable(h, false)
+			BT_Guarded[h] = true
+			PauseUnit(h, false)
+			IssueImmediateOrder(h, "holdposition")
+			UnitRemoveBuffs(h, true, true)
+			local ok, err = pcall(function()
+				local e, index, title, value = debuffOf({"AEsd"}, 8.00)
+				local ids = {"AEsd", "BHbn", "XEsf"}
+				AT_Log("INFO buff_bar starfall: hero " .. carried(h, ids) .. "; boss " .. carried(boss, ids))
+				AT_Check(e ~= nil, "Starfall AEsd not in the debuff row (" .. carried(h, ids) .. ")")
+				AT_Check(e.harmful, "Starfall entry not harmful")
+				AT_Check(find("buffs", "AEsd") == nil, "Starfall in the buff row")
+				AT_Equal(title, "Starfall", "bar title")
+				AT_Equal(value, "Falling stars hit everyone near Noaru.", "bar description (no time: the channel is held by script)")
+				AT_Equal(e.row.icon, "ReplaceableTextures\\CommandButtons\\BTNStarfall.blp", "bar icon")
+				capture(h, 2, index, "buff_bar_starfall")
+				logEngineSide(h, {"AEsd"}, "starfall")
+			end)
+			SetUnitInvulnerable(h, true)
+			BT_Guarded[h] = nil
+			UnitRemoveBuffs(h, true, true)
+			AT_Check(ok, err)
+		end, {waveStep = 30.00})
+	end)
+
 	AT_Test("buff_bar_screenshot", function()
 		withHero(function(h)
 			local banner = CreateUnit(P, FourCC("hfoo"), GetUnitX(h) - 150, GetUnitY(h), 0.0)

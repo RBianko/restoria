@@ -549,7 +549,7 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
 - **Split.** `BuffBarRules` is engine-free (`tests/buff_bar_test.lua`): cast list and matching, the per-player view
   of native buffs, the scripted entry store, rows, timer texts, flicker alpha. `BuffBar` owns the game state and the
   timer; `BuffBarPanel` draws. Tuning: `BuffBarRules.TUNING` (`POLL` 0.25 s, `WINDOW` 2 s, `MAX` 12 per row,
-  `FLICKER` 3 s, `CYCLE` 0.8 s, `MIN_ALPHA` 90, `AREA` 900 and `MARGIN` 200 for area casts); placement
+  `FLICKER` 3 s, `CYCLE` 0.8 s, `MIN_ALPHA` 90, `AREA` 900 and `MARGIN` 200 for area casts, `HELD` 3600 s); placement
   `BuffBarPanel.LAYOUT` (first icon's top left `x` 0.05, `y` 0.555, icon `size` 0.024, set from the capture of
   2026-12-04); the gap (0.003) and the row pitch (size + 0.013) are written at the call site.
 - **Native buffs.** The engine has no native that lists a unit's buffs or gives a buff's time left, so every
@@ -568,7 +568,7 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   an ability that applies it (stock abilities first; the client's language) and has no description. Side: a buff is a debuff when more linking abilities
   target only enemies than only friends (a custom buff without links of its own takes its base's links), corrected by
   `HARMFUL_OVERRIDES` in the generator (self buffs of abilities that hit enemies: Immolation, Bladestorm, Wind Walk,
-  Drain caster; Thunder Clap, Blizzard, poison: debuffs; the Fallen's `B01C`). `python3 tools/gen_buffs.py report`
+  Drain caster; Thunder Clap, Blizzard, poison: debuffs; the Fallen's `B01C`). An ability whose buffs must take another side than its base's gets buffs of its own rather than an override of the stock id: Amatista's cloud `A042` (an Immolation copy) applies `B3M0` / `B3M1`, debuffs by its enemy targets, while `BEim` keeps the self-buff override. `python3 tools/gen_buffs.py report`
   lists every row with its side and linking abilities. `tests/buff_registry_test.py` pins the rules on fixtures and
   fails when the file is stale, a `w3h` buff is missing or an ability names a buff that exists nowhere.
 - **Timers.** Polling cannot see durations or refreshes, so a buff's time starts from the cast that applies it:
@@ -580,7 +580,8 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   plausible cast (the unit target; for an area spell a hero within area + `MARGIN` of the cast point, a missing or zero
   area read as `AREA`; the caster for a no-target spell without area) takes "the poll that saw it + duration"; a later plausible
   cast while the buff is on restarts the time (refresh). No matching cast (auras, passives, set bonuses, unknown
-  sources) or a zero duration: no time. A buff still on after its time ran out (a paused hero's timers stand still)
+  sources), a zero duration or one of `HELD` (3600 s) or more (map data writes 9999 s for channels a script ends,
+  Noaru's Starfall `A02T`): no time. A buff still on after its time ran out (a paused hero's timers stand still)
   shows without a time.
 - **Scripted effects.** `BuffBar.show(unit, key, {name, icon, tip, duration, stacks, harmful})` creates or replaces
   an entry (it keeps its place), `BuffBar.refresh(unit, key, changes)` changes only the given fields (a `duration`
@@ -626,7 +627,10 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   and `UnitRemoveBuffs`, and not landing on an invulnerable hero), paused hero (`PauseUnit` and `BlzPauseUnitEx`), API
   (stacks, refresh, expiry, hide, death and revive, non-hero ignored), boss toolkit (Vulfern fight: slow, hold, shield),
   profession swap, `-buffs`, screenshots `buff_bar` (6 buffs, 3 debuffs, a buff tooltip forced visible with
-  `BuffBarPanel.showTooltip`) and `buff_bar_debuff_tip`.
+  `BuffBarPanel.showTooltip`) and `buff_bar_debuff_tip`. Not run yet (2026-12-07): `buff_bar_toxic_cloud_debuff`
+  (`Amatista.poison` on the hero: debuff "Toxic Cloud", capture `buff_bar_toxic_cloud` with the hero selected for the
+  stock status) `buff_bar_own_immolation_stays_buff` (the Fallen's `A2F2` Wrath `B2F1` stays in the buff row) and
+  `buff_bar_starfall_debuff` (Noaru's ultimate: debuff "Starfall" `AEsd` without a time, capture `buff_bar_starfall`).
 
 ## Suspicious code
 

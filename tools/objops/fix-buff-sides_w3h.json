@@ -1,0 +1,18 @@
+[
+{"op": "new", "obj": "B3M0", "base": "BEim"},
+{"op": "set", "obj": "B3M0", "field": "fnam", "level": 0, "type": "string", "value": "Toxic Cloud (Amatista, caster)"},
+{"op": "set", "obj": "B3M0", "field": "ftip", "level": 0, "type": "string", "value": "Toxic Cloud"},
+{"op": "set", "obj": "B3M0", "field": "fube", "level": 0, "type": "string", "value": "Loses life every second while near the cloud."},
+{"op": "set", "obj": "B3M0", "field": "fart", "level": 0, "type": "string", "value": "ReplaceableTextures\\CommandButtons\\BTNOrbOfVenom.blp"},
+{"op": "set", "obj": "B3M0", "field": "fsat", "level": 0, "type": "string", "value": "Abilities\\Spells\\NightElf\\Immolation\\ImmolationDamage.mdl"},
+{"op": "new", "obj": "B3M1", "base": "BEia"},
+{"op": "set", "obj": "B3M1", "field": "fnam", "level": 0, "type": "string", "value": "Toxic Cloud (Amatista, target)"},
+{"op": "set", "obj": "B3M1", "field": "ftip", "level": 0, "type": "string", "value": "Toxic Cloud"},
+{"op": "set", "obj": "B3M1", "field": "fube", "level": 0, "type": "string", "value": "Loses life every second while near the cloud."},
+{"op": "set", "obj": "B3M1", "field": "fart", "level": 0, "type": "string", "value": "ReplaceableTextures\\CommandButtons\\BTNOrbOfVenom.blp"},
+{"op": "delete-object", "obj": "BEim"},
+{"op": "new", "obj": "AEsd", "base": "AEsd"},
+{"op": "set", "obj": "AEsd", "field": "ftip", "level": 0, "type": "string", "value": "Starfall"},
+{"op": "set", "obj": "AEsd", "field": "fube", "level": 0, "type": "string", "value": "Falling stars hit everyone near Noaru."},
+{"op": "set", "obj": "AEsd", "field": "fart", "level": 0, "type": "string", "value": "ReplaceableTextures\\CommandButtons\\BTNStarfall.blp"}
+]
