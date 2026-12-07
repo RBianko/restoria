@@ -486,7 +486,8 @@ for _, id in ipairs(BOSS_IDS) do
 	bosses[id] = {id = id, name = "Boss " .. id, unit = {typeId = "boss", x = 1, y = 2}}
 end
 local inGame = 1
-Boss = {get = function(id) return bosses[id] end, playingUsers = function() return inGame end}
+Boss = {get = function(id) return bosses[id] end}
+BossMeter = {participants = function(id, gen) return inGame end}
 
 local made = {}
 Drops.maker("example", function(x, y, source)

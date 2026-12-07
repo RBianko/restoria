@@ -26726,8 +26726,9 @@ do
 		return GetRandomReal(0.00, 100.00)
 	end
 
+	-- The players who took part in the fight that ended in this kill, never the players in the game.
 	function Drops.participants(def)
-		return Boss.playingUsers()
+		return BossMeter.participants(def.id, def.gen)
 	end
 
 	local makers = {}
@@ -30012,6 +30013,7 @@ do
 	local last = nil
 	local open = {}
 	local tokens = {}
+	local kills = {}
 
 	function BossMeter.new(bossId, gen, name, started)
 		return {boss = bossId, gen = gen, name = name, started = started, rows = {}, ids = {}}
@@ -30272,18 +30274,36 @@ do
 		return records[bossId]
 	end
 
+	-- Players with a row in the fight `gen` of the boss: the running record, or the one its death finished; 0 for none.
+	function BossMeter.participants(bossId, gen)
+		local rec = records[bossId]
+		if rec ~= nil and rec.gen == gen then
+			return #rec.ids
+		end
+		local kill = kills[bossId]
+		if kill ~= nil and kill.gen == gen then
+			return kill.count
+		end
+		return 0
+	end
+
 	function BossMeter.onBossEvent(e)
 		if e.what == "start" then
 			drop(e.id)
+			kills[e.id] = nil
 			local def = Boss.get(e.id)
 			records[e.id] = BossMeter.new(e.id, e.gen, BossMeter.plain(def and def.name or e.id), e.t)
 			order[#order + 1] = e.id
 		elseif e.what == "reset" then
 			drop(e.id)
+		elseif e.what == "respawn" then
+			kills[e.id] = nil
 		elseif e.what == "death" then
 			local rec = records[e.id]
 			drop(e.id)
+			kills[e.id] = nil
 			if rec ~= nil and rec.gen == e.gen then
+				kills[e.id] = {gen = e.gen, count = #rec.ids}
 				local summary = BossMeter.finish(rec, e.t, playerInfo)
 				if #summary.rows > 0 then
 					BossMeter.publish(summary)

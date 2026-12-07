@@ -466,8 +466,9 @@ do
 		return GetRandomReal(0.00, 100.00)
 	end
 
+	-- The players who took part in the fight that ended in this kill, never the players in the game.
 	function Drops.participants(def)
-		return Boss.playingUsers()
+		return BossMeter.participants(def.id, def.gen)
 	end
 
 	local makers = {}

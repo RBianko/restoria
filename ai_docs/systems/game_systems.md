@@ -132,6 +132,13 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
   line, `Congratulations! You killed: <Boss.define name> !`, "Your reward:", one line per hit: the item name, plus
   ` x<count>` when the count is above 1, dashed line). A creep row matches by unit type (any owner, also boss adds of
   that type); a drop plays the FlakTarget effect at the death point.
+- **Participants** (owner 2026-12-07: "к тем кто убивал босса, а не просто в игре"): `Drops.participants(def)` =
+  `BossMeter.participants(def.id, def.gen)`, the players with a damage-meter row in the fight that ended in this kill
+  (damage to the boss or a fight-owned add, or healing in the fight area; `systems/bosses.md` "Boss damage meter"), never
+  the players in the game; a death with no fight counts 1. It reads the running record or the one the death just
+  finished, so the order of the death handlers does not matter (production: `Boss.init`, `BossMeter.init`, then
+  `Drops.init`; `tests/boss_loot_participants_test.lua` checks both orders). The participant count sizes the slots and
+  scales the `scaled` counts; tests replace `Drops.participants` like `Drops.random`.
 - **Spawn** (`Drops.spawn(hits, x, y, source)`, a hit is an entry (count 1) or `{entry, count}`): an item created with
   charges (resources, `rat3` with `iuse` 1) takes the count as charges, split into more stacks at its stack limit
   (`s__ItemStack__staticgetindex`: `I020` 5, others 25); an item without charges (Gold Coin, keys, gear, makers) is made

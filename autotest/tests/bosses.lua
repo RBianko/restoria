@@ -628,6 +628,69 @@ do
 		end)
 	end)
 
+	-- The participant count comes through the Drops.participants hook: 1 sizes slots at 1 item and every count at 1, 5 at 2 items and counts for 5.
+	AT_Test("boss_drops_participants_scale", function()
+		local id = "vulfern"
+		for _, case in ipairs({
+			{players = 1, loot = "I001,I01B,I01F,I01H,I029,I02A", coins = 1},
+			{players = 5, loot = "I001,I002,I00K,I01B,I01Fx5,I01Hx3,I01Z,I029x3,I02A", coins = 3},
+		}) do
+			alive(id)
+			BT_WithLoot(case.players, 0, function()
+				BT_Leave()
+				AT_Equal((BT_ExpectedLoot(id, case.players, 0):gsub(",?I02L", "")), case.loot, "rolled loot for " .. case.players)
+				local loot, handles = BT_KillForLoot(id)
+				AT_Log("INFO " .. id .. " drops for " .. case.players .. " participants: [" .. loot .. "]")
+				AT_Equal((loot:gsub(",?I02L", "")), case.loot, id .. " loot for " .. case.players .. " participants")
+				AT_Equal(handles.I029, case.coins, "Gold Coins for " .. case.players)
+				AT_Equal(handles.I01F, 1, "Animal Skin is one stack for " .. case.players)
+				AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned after the kill")
+				AT_Wait(0.5)
+			end)
+		end
+	end)
+
+	-- No hook: the count is the players whose units hit the boss in this fight (Player(0)'s hero and a Player(1) footman).
+	AT_Test("boss_drops_participants_from_damage", function()
+		local id = "vulfern"
+		alive(id)
+		AT_Check(GetPlayerController(Player(1)) == MAP_CONTROL_USER, "Player(1) is not a user slot, so the meter would not count it")
+		local real, random = Drops.participants, Drops.random
+		local seen = nil
+		Drops.participants = function(def)
+			seen = real(def)
+			return seen
+		end
+		Drops.random = function() return 0 end
+		local blue = nil
+		local ok, err = pcall(function()
+			BT_MechanicsFight(id, {}, {}, function(def)
+				PauseUnit(def.unit, true)
+				SetUnitInvulnerable(def.unit, false)
+				local h = BT_Hero()
+				blue = CreateUnit(Player(1), FourCC("hfoo"), GetUnitX(def.unit) + 200, GetUnitY(def.unit), 0.00)
+				PauseUnit(blue, true)
+				local since = #BT_Events
+				Damage.deal(h, def.unit, 100, Damage.PHYSICAL)
+				AT_Check(BT_WaitEvent(since, id, "start", 1) ~= nil, "no fight start")
+				local _, landed = Damage.deal(blue, def.unit, 100, Damage.PHYSICAL)
+				AT_Check(landed > 0, "the Player(1) footman's hit did not land")
+				AT_Equal(BossMeter.participants(id, def.gen), 2, "participants during the fight")
+				local loot = BT_KillForLoot(id)
+				AT_Log("INFO " .. id .. " drops for a two-player fight: [" .. loot .. "]")
+				AT_Equal(seen, 2, "participants the loot roll saw")
+				AT_Equal((loot:gsub(",?I02L", "")), "I001,I01B,I01Fx2,I01H,I029,I02A", id .. " loot for 2 participants")
+			end)
+		end)
+		Drops.participants, Drops.random = real, random
+		if blue ~= nil then
+			RemoveUnit(blue)
+		end
+		BossMeter.hide(Player(0))
+		alive(id)
+		AT_Check(ok, err)
+	end)
+
 	AT_Test("bernaoz_aura_lasts_9s", function()
 		checkAuraLasts9s(Boss.unit("bernaoz"))
 	end)
