@@ -18,8 +18,9 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   code keeps it as 203). ~~No attack-miss rate measured~~: Parry works on a hero, 10.5-11.8 % of 600 swings missed
   (`bs_cospar_sabre_evasion`, `systems/libs.md`). ~~Needs eyes: icon and tooltip~~: capture
   `~/Downloads/claude/restoria/screens/cospar_sabre{,_crop}.png` shows the icon, the orange name and every tooltip line. Open:
-  - Evasion sources are assumed not to add up (the highest counts), so Parry adds nothing to a hero whose own evasion is
-    10 % or more; not measured.
+  - ~~Evasion sources are assumed not to add up (the highest counts), so Parry adds nothing to a hero whose own evasion is
+    10 % or more; not measured.~~ (2026-12-08: the Sabre parries by the `parry` stat, `A59L` deleted; 60 of 600 swings,
+    0.100; stat sources add up under the 50 % dodge + parry cap.)
   - The +3 % attack speed (`A060`) is pinned by its `Isx1` field only; `BlzGetUnitAttackCooldown` returns the base
     cooldown (2.2 before and after), so the attack rate itself is not measured.
 - XP text (2026-12-07, branch `fix/drops-exp-text`): ~~not seen in game~~ (2026-12-07: `exp_kill_one_text` shows one scripted
@@ -386,10 +387,16 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Needs eyes on screen: the F9 line follows the count (an unverified engine fact in `systems/libs.md`).
   - The F9 log is shared, so a collect quest shows the most one hero carries; each player's chat line shows his own.
 
-- Combat stats (2026-12-07, branch `feat/combat-stats`), not yet seen in game: what a zeroed attack still does (attacker's
-  orb and bash effects, `ACct` crit text, cleave splash from the original amount) on a dodged or parried attack; whether a
-  stock `AOcr` with 0 % chance (A012) shows anything; the size and colour of the yellow crit numbers (capture
-  `crit_number`).
+- Combat stats (2026-12-07, merged 2026-12-08): ~~not yet seen in game: what a zeroed attack still does; whether a stock
+  `AOcr` with 0 % chance (A012) shows anything; the size and colour of the yellow crit numbers~~ (2026-12-08: A012 makes no
+  engine crit; crit numbers gold, larger, above the health bar, readable on grass and snow; `systems/libs.md` "Combat stats").
+  - Known limit (no workaround yet): a dodged or parried auto attack still carries the attacker's engine on-hit effects.
+    A creep's bash (`ACbh` / `ANbh` on nerw n008 n00G n00W) still stuns the hero and deals its bonus damage, poison
+    (`ACvs`, slow poison) still ticks, an orb of frost still slows, `ACct` creeps still float their red `N!` crit text next
+    to "Dodge", and cleave still splashes neighbours from the full amount. A fix would need the avoid roll before the
+    engine's own effects (e.g. turning those creep abilities into scripted procs).
+  - Needs the owner's eyes: crit numbers and Dodge / Parry in a real fight (several attackers, 16:9), whether gold reads
+    as "crit" next to the gold coin texts, and the red engine `N!` next to "Dodge" on `ACct` creeps.
 
 ## Decisions for the owner
 - Avoidance cap (2026-12-07, `feat/combat-stats`): Dodge + Parry together avoid at most 50 % of auto attacks

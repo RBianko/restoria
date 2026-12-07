@@ -296,6 +296,36 @@ Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_cro
   "Enchantress" (11). `PAD` 0.006 left the class touching the level icon; 0.010 leaves a gap. The board ends above the
   boss damage meter and far from the buff bar.
 
+### Combat stats (2026-12-08, run in game on macOS)
+`core/combat_stats.lua` (`game_systems.md` "Combat stats"). Settled by the `cs_*` autotests, the Herald tests and
+`bs_cospar_sabre_evasion`:
+- Confirmed: `BlzSetEventDamage(0)` on an auto attack inside `EVENT_PLAYER_UNIT_DAMAGED` leaves the hero's life unchanged, but
+  the engine still treats the swing as a hit for the attacker's own effects (`cs_avoided_attack_engine_effects`, 4 dodged
+  swings per ability on a footman): creep Bash `ACbh` at 100 % stuns (`BPSE`) and deals its bonus damage as a separate
+  non-attack damage event (35 per bash, which our handler does not avoid); Envenomed Weapons `ACvs` applies `Bpsd` and its
+  poison ticks; Slow Poison `Aspo` ticks; Orb of Frost `AIob` applies `Bfro`; Critical Strike `ACct` still floats its red
+  `N!` text with the original crit amount (`63!` for 20 x 3, capture `avoided_engine_crit{,_crop}.png`); Cleave `ACce`
+  splashes the hero's neighbour from the original amount (4 hits, 29.5 in all).
+- Confirmed: `AOcr` with `Ocr1` 0 (Rage Strike `A012`) makes no engine crit: 20 attacks with every scripted roll failing land
+  the same amount, levels 1 and 5; with every roll passing an attack is x1.5 / x2.5 (61 -> 91.5 / 152.5) and floats the
+  scripted gold number. The icon and learn levels stay.
+- Confirmed: the Herald's numbers are unchanged (Lethal Precision 11 crits in 30 attacks, multiplier 1.861; Ambush and
+  Final Crescendo values as before).
+- Confirmed: crit on `Damage.deal` (physical and magic) and on `Heal.apply`, no crit on Curse ticks with 100 % chance,
+  Arrow Fan rolls per target; casting speed +100 % halves A001's cast (1.00 -> 0.50 s, measured 0.50) and its cooldown
+  still runs the full 8 s.
+- Confirmed: Dodge / Parry on melee and ranged attacks; the cap holds (240 attacks at 60 % + 60 %: 64 dodged, 56 parried,
+  avoided 0.500); the Sabre's parry 0.10 avoided 60 of 600 footman swings (0.100), none of 159 without it. An avoided attack
+  raises no `onAfter` event.
+- Observed: `UnitCountBuffsEx(hero, true, true, true, true, true, true, false)` did not grow while `GetUnitAbilityLevel(hero,
+  FourCC("BPSE"))` (and `Bpsd`, `Bfro`) saw the buff; test a buff by its id.
+- Text tags: `CreateTextTagUnitBJ` alone (`SetTextTagPosUnit`) anchors a tag at the unit's overhead point, just above its
+  health bar; `SetTextTagPos(x, y, z)` with z -32..10 puts it at the unit's feet, and a rising tag then crosses the health
+  bar. Yellow `(100 %, 85 %, 0 %)` was pale on the snow tile; `(100 %, 75 %, 0 %)` reads on grass and snow (the engine
+  draws a dark shadow under tags).
+- Terrain: the map's snow is the custom tile `cWc1` (`GetTerrainType` returns it), grass `Agrd`; `IsTerrainPathable` does not
+  see trees (use `EnumDestructablesInRect`).
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 

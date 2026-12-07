@@ -416,9 +416,11 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   (`BlzSetEventDamage(0)`), floats a white "Dodge" / "Parry" over the hero (`Damage.onAvoided` in the printer) and runs no
   `onBefore`, `onFinal` or `onAfter` handler, so none of our on-hit hooks (Retribution, Shield Wall, block, lifesteal,
   ward leech, boss meter, cast pushback, Cospar's aim break) reacts to it. The engine still counts the swing as a hit
-  (unverified in game, `backlog.md`): stock on-hit effects of the attacker (orbs, bash stuns like `ACbh` / `ANbh`, a
-  creep's poison or slow), the attacker's engine crit text (`ACct`) and stock cleave splash, which reads the original
-  amount; threat and target choice are the engine's and do not change.
+  (seen in game 2026-12-08, `cs_avoided_attack_engine_effects`, `libs.md` "Combat stats"): the attacker's stock on-hit
+  effects still land on the hero (a bash stuns and deals its bonus damage, envenomed weapons and slow poison tick, an orb of
+  frost slows), the attacker's engine crit still floats its red `N!` with the original amount next to "Dodge", and stock
+  cleave splashes the hero's neighbours from the original amount; threat and target choice are the engine's and do not
+  change. A known limit (`backlog.md`), no workaround in the map: creeps with bash keep stunning through a dodge.
 - **Casting Speed** (owner decision 2026-12-07, Lineage 2 style: Attack Speed and Casting Speed are two stats): a `Cast`
   skill's time is divided by `1 + castingSpeed` (`Cast.timeFor`, read when the cast starts and for the hold); the cast bar
   shows the shorter time. Cooldowns (nothing in the map reduces them), channel ticks (`Channel`) and boss windups
@@ -429,13 +431,18 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   crit and evasion: no other hero skill (the `AEev` passive icons A2D4, A2F4, A2H3, A2O3, A2R1, A2U4 have `Eev1` 0) and no
   item or set ability uses them now; creeps keep theirs (`ACct` on n002 n004 n005 n00N n012 n013, `ACev` on n00J, bash
   `ACbh` / `ANbh` on nerw n008 n00G n00W), which is outside the rule.
-- Numbers (`systems/damage_printer.lua`, `core/heal.lua`): a crit is yellow and larger (physical `udg_TextSize_dmg x 1.6`,
-  magic and heal size 15), a normal number looks as before. `Heal.apply` returns `healed, crit`.
+- Numbers (`systems/damage_printer.lua`, `core/heal.lua`): a crit is gold (100 %, 75 %, 0 %) and larger (physical
+  `udg_TextSize_dmg x 1.6`, magic and heal size 15) and starts at the unit's overhead anchor, above its health bar, rising
+  at 90 with a 75-105 degree spread; a normal number looks as before (magic and heal ones start at the unit's feet).
+  "Dodge" / "Parry" are white, size 10, from the overhead anchor at 100 with a 70-110 degree spread. Captures
+  `~/Downloads/claude/restoria/screens/crit_number{,_snow}{,_crop}.png`, `dodge_parry_tag{,_crop}.png`.
+  `Heal.apply` returns `healed, crit`.
 - Tests: `tests/combat_stats_test.lua` (pure rules, the engine with a fake roll: per kind, `NO_CRIT`, non-hero units, area
   targets, forced crits, heals, avoidance order and cap), `tests/cast_test.lua` (casting speed), `tests/skill_scaling_test.lua` (Rage Strike), `tests/tier2_skills_b_test.lua` (Herald),
   `tests/cospar_sabre_test.py`; autotests `cs_*` in `autotest/tests/combat_stats.lua` (crits with forced rolls, a DoT, Arrow
   Fan per target, dodge / parry on melee and ranged attacks, skills not avoided, the cap over about 200 attacks, casting
-  speed on A001, Rage Strike levels 1 and 5; capture `crit_number`), the Herald tests, `bs_cospar_sabre_*`.
+  speed on A001, Rage Strike levels 1 and 5; the engine-effects probe `cs_avoided_attack_engine_effects`; captures
+  `cs_crit_number_screenshot` over grass and snow and `cs_dodge_parry_tag_screenshot`), the Herald tests, `bs_cospar_sabre_*`.
 
 ## Creep respawn (`creep_respawn.lua`, Respmob)
 
