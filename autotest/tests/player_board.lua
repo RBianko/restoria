@@ -217,6 +217,20 @@ do
 		return B.build(slots)
 	end
 
+	local function fakeMeter()
+		local names = {"Thrallsbane", "Mirelle", "Kor'gath", "Lightwell"}
+		local colors = {"|CFFFF0303", "|CFF0042FF", "|CFF1CB619", "|CFF540081"}
+		local rec = BossMeter.new("askara", 0, "Askara", 0.00)
+		local damage, heal = {41234, 30577, 18450, 0}, {0, 2300, 0, 24890}
+		for i = 1, #names do
+			BossMeter.addDamage(rec, i - 1, damage[i], 1e9)
+			BossMeter.addHeal(rec, i - 1, heal[i])
+		end
+		return BossMeter.finish(rec, 154.30, function(id)
+			return names[id + 1], colors[id + 1]
+		end)
+	end
+
 	AT_Test("board_screenshot", function()
 		local board = V.board()
 		local ok, err = pcall(function()
@@ -235,7 +249,23 @@ do
 			AT_Log("INFO board widths " .. table.concat(model.widths, " "))
 			AT_Log("INFO SCREENSHOT board")
 			AT_Wait(0.60)
+			if h ~= nil then
+				BuffBar.show(h, "shot_blessing", {name = "Blessing of Light", icon = "ReplaceableTextures\\CommandButtons\\BTNHolyBolt.blp", tip = "Health Regeneration increased by 6.", duration = 185})
+				SelectUnitForPlayerSingle(h, P)
+			end
+			StatPanel.show(P)
+			BossMeter.publish(fakeMeter())
+			AT_Check(StatPanelPanel.isShown() and BossMeterPanel.isShown(), "stat panel or boss meter not shown")
+			AT_Wait(0.6)
+			ClearTextMessages()
+			AT_Log("INFO SCREENSHOT stat_panel_full")
+			AT_Wait(0.60)
 		end)
+		StatPanel.hide(P)
+		BossMeter.hide(P)
+		if udg_HeroPlayer[1] ~= nil then
+			BuffBar.hide(udg_HeroPlayer[1], "shot_blessing")
+		end
 		V.hold(false)
 		AT_Check(ok, err)
 		AT_Equal(MultiboardGetRowCount(board), #V.slots(), "rows back to the real slots")

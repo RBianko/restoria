@@ -80,6 +80,7 @@ do
 			end
 		end
 		AT_Equal(n, 22, label .. ": rows")
+		AT_Log("FACT stat panel BlzFrameGetText of the Strength value: " .. tostring(StatPanelPanel.text("str")):gsub("|", "!"))
 		return model
 	end
 
@@ -97,6 +98,8 @@ do
 
 	local function withPlayerHero(code, level, x, y, fn)
 		local hero = CreateUnit(P, FourCC(code), x, y, 0)
+		local own = StatPanel.own(hero)
+		AT_Log("FACT stat panel OnUnitIndex inside CreateUnit of " .. code .. ": " .. (own ~= nil and string.format("own life %d mana %d armor %.1f", own.life, own.mana, own.armor) or "not yet"))
 		SetUnitInvulnerable(hero, true)
 		if level > 1 then
 			SetHeroLevel(hero, level, false)
@@ -231,6 +234,64 @@ do
 	local listening = false
 	local swings = {}
 
+	local function measure(hero, label)
+		StatPanel.show(P)
+		AT_Wait(0.1)
+		local model = matches(hero, label)
+
+		SetWidgetLife(hero, BlzGetUnitMaxHP(hero) * 0.5)
+		SetUnitState(hero, UNIT_STATE_MANA, 0)
+		local life = GetWidgetLife(hero)
+		AT_Wait(3.0)
+		local lifeRate = (GetWidgetLife(hero) - life) / 3.0
+		local manaRate = GetUnitState(hero, UNIT_STATE_MANA) / 3.0
+		local wantLife, wantMana = R.find(model, "lifeRegen").value, R.find(model, "manaRegen").value
+		AT_Log(string.format("FACT stat panel %s: HP/s %.2f measured %.2f, MP/s %.2f measured %.2f", label, wantLife, lifeRate, wantMana, manaRate))
+		AT_Check(math.abs(lifeRate - wantLife) <= math.max(0.15, wantLife * 0.08), label .. ": HP/s on the panel differs from the measured rate")
+		AT_Check(math.abs(manaRate - wantMana) <= math.max(0.15, wantMana * 0.08), label .. ": MP/s on the panel differs from the measured rate")
+
+		local source = CreateUnit(AGGRO, FourCC("hfoo"), GetUnitX(hero) - 120, GetUnitY(hero), 0)
+		PauseUnit(source, true)
+		SetUnitInvulnerable(hero, false)
+		local armor = BlzGetUnitArmor(hero)
+		local function hit()
+			SetWidgetLife(hero, BlzGetUnitMaxHP(hero))
+			local before = GetWidgetLife(hero)
+			Damage.deal(source, hero, 200, Damage.PHYSICAL)
+			return before - GetWidgetLife(hero)
+		end
+		local armored = hit()
+		BlzSetUnitArmor(hero, 0)
+		local bare = hit()
+		BlzSetUnitArmor(hero, armor)
+		SetUnitInvulnerable(hero, true)
+		RemoveUnit(source)
+		AT_Equal(BlzGetUnitArmor(hero), armor, label .. ": armor restored")
+		local wantReduction = R.find(model, "reduction").value
+		local reduction = 1 - armored / bare
+		AT_Log(string.format("FACT stat panel %s: armor %.1f reduction %.4f measured %.4f (200 physical: %.2f lost, %.2f at armor 0)", label, armor, wantReduction, reduction, armored, bare))
+		AT_Check(math.abs(reduction - wantReduction) <= 0.005, label .. ": damage reduction on the panel differs from the measured one")
+
+		local target = CreateUnit(AGGRO, FourCC("hfoo"), GetUnitX(hero) + 90, GetUnitY(hero), 180)
+		BlzSetUnitMaxHP(target, 1000000)
+		SetWidgetLife(target, 1000000)
+		PauseUnit(target, true)
+		swings[hero] = {}
+		AT_Check(IssueTargetOrder(hero, "attack", target), label .. ": attack order rejected")
+		local wantInterval = R.find(model, "interval").value
+		AT_WaitUntil(function() return #swings[hero] >= 7 end, wantInterval * 9 + 3, 0.05)
+		local list = swings[hero]
+		swings[hero] = nil
+		IssueImmediateOrder(hero, "stop")
+		RemoveUnit(target)
+		AT_Check(#list >= 7, label .. ": only " .. #list .. " swings")
+		local measured = (list[#list] - list[2]) / (#list - 2)
+		AT_Log(string.format("FACT stat panel %s: attack interval %.3f s measured %.3f s over %d swings (cooldown %.2f, AGI %d)",
+			label, wantInterval, measured, #list - 2, BlzGetUnitAttackCooldown(hero, 0), GetHeroAgi(hero, true)))
+		AT_Check(math.abs(measured - wantInterval) <= wantInterval * 0.04, label .. ": attack interval on the panel differs from the measured one")
+		close()
+	end
+
 	AT_Test("stat_panel_measured_rates", function()
 		if not listening then
 			listening = true
@@ -242,58 +303,55 @@ do
 			end)
 		end
 		withPlayerHero("H001", 35, QUIET_X, QUIET_Y, function(hero)
+			measure(hero, "bare H001")
 			for _, code in ipairs({"I03E", "I597", "I031"}) do
 				local _, kept = give(hero, code)
 				AT_Log("INFO measured rates: " .. code .. (kept and " held" or " refused"))
 			end
-			StatPanel.show(P)
 			AT_Wait(0.1)
-			local model = matches(hero, "measured hero")
-
-			SetWidgetLife(hero, BlzGetUnitMaxHP(hero) * 0.5)
-			SetUnitState(hero, UNIT_STATE_MANA, 0)
-			local life = GetWidgetLife(hero)
-			AT_Wait(2.0)
-			local lifeRate = (GetWidgetLife(hero) - life) / 2.0
-			local manaRate = GetUnitState(hero, UNIT_STATE_MANA) / 2.0
-			local wantLife, wantMana = R.find(model, "lifeRegen").value, R.find(model, "manaRegen").value
-			AT_Log(string.format("FACT stat panel HP/s %.2f measured %.2f, MP/s %.2f measured %.2f", wantLife, lifeRate, wantMana, manaRate))
-			AT_Check(math.abs(lifeRate - wantLife) <= math.max(0.15, wantLife * 0.08), "HP/s on the panel differs from the measured rate")
-			AT_Check(math.abs(manaRate - wantMana) <= math.max(0.15, wantMana * 0.08), "MP/s on the panel differs from the measured rate")
-
-			local target = CreateUnit(AGGRO, FourCC("hfoo"), GetUnitX(hero) + 90, GetUnitY(hero), 180)
-			BlzSetUnitMaxHP(target, 1000000)
-			SetWidgetLife(target, 1000000)
-			PauseUnit(target, true)
-			swings[hero] = {}
-			AT_Check(IssueTargetOrder(hero, "attack", target), "attack order rejected")
-			local wantInterval = R.find(model, "interval").value
-			AT_WaitUntil(function() return #swings[hero] >= 7 end, wantInterval * 9 + 3, 0.05)
-			local list = swings[hero]
-			swings[hero] = nil
-			RemoveUnit(target)
-			AT_Check(#list >= 7, "only " .. #list .. " swings")
-			local measured = (list[#list] - list[2]) / (#list - 2)
-			AT_Log(string.format("FACT stat panel attack interval %.3f s measured %.3f s over %d swings (cooldown %.2f, AGI %d)",
-				wantInterval, measured, #list - 2, BlzGetUnitAttackCooldown(hero, 0), GetHeroAgi(hero, true)))
-			AT_Check(math.abs(measured - wantInterval) <= wantInterval * 0.04, "attack interval on the panel differs from the measured one")
+			measure(hero, "geared H001")
 		end)
 	end)
+
+	local SHOT_BUFFS = {
+		{"shot_blessing", "Blessing of Light", "BTNHolyBolt.blp", "Health Regeneration increased by 6.", 185},
+		{"shot_inspired", "Inspired", "BTNCommand.blp", "Attack Speed increased by 5% per stack.", 45},
+	}
 
 	AT_Test("stat_panel_screenshot", function()
 		withPlayerHero("H001", 35, QUIET_X, QUIET_Y, function(hero)
 			for _, code in ipairs({"I03E", "I597", "I031"}) do
 				give(hero, code)
 			end
+			local icons = "ReplaceableTextures\\CommandButtons\\"
+			for _, b in ipairs(SHOT_BUFFS) do
+				BuffBar.show(hero, b[1], {name = b[2], icon = icons .. b[3], tip = b[4], duration = b[5]})
+			end
 			SelectUnitForPlayerSingle(hero, P)
 			SetCameraPosition(GetUnitX(hero), GetUnitY(hero))
-			StatPanel.show(P)
-			AT_Wait(0.3)
-			AT_Check(opened(), "panel not shown")
-			matches(hero, "screenshot hero")
-			ClearTextMessages()
-			AT_Log("INFO SCREENSHOT stat_panel")
-			AT_Wait(0.60)
+			local ok, err = pcall(function()
+				AT_Wait(0.6)
+				AT_Check(BuffBarPanel.shown(1) >= 1, "no buff on the bar")
+				close()
+				ClearTextMessages()
+				AT_Log("INFO SCREENSHOT stat_panel_button")
+				AT_Wait(0.60)
+				StatPanel.show(P)
+				AT_Wait(0.3)
+				AT_Check(opened(), "panel not shown")
+				matches(hero, "screenshot hero")
+				ClearTextMessages()
+				AT_Log("INFO SCREENSHOT stat_panel")
+				AT_Wait(0.60)
+				SetCameraPosition(-11028, -16372)
+				AT_Wait(1.0)
+				AT_Log("INFO SCREENSHOT stat_panel_snow")
+				AT_Wait(0.60)
+			end)
+			for _, b in ipairs(SHOT_BUFFS) do
+				BuffBar.hide(hero, b[1])
+			end
+			AT_Check(ok, err)
 		end)
 		AT_Check(closed(), "panel left open")
 	end)
