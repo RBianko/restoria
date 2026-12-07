@@ -35,4 +35,6 @@ end
 assert(not ExpGold.excluded(FourCC("n019")), "ordinary creep counts")
 ExpGold.exclude("nsog")
 assert(ExpGold.excluded(FourCC("nsog")), "helper type excluded")
+assert(ExpGold.formerMana(FourCC("n001")) == 15 and ExpGold.formerMana(FourCC("n5C6")) == 200, "former mana of a creep that lost it")
+assert(ExpGold.formerMana(FourCC("n019")) == 0, "a creep that kept its mana adds nothing")
 print("EXP_GOLD_OK")

@@ -117,6 +117,13 @@ function Trig_Exp_onDie_LisenerFunc027A()
 	end
 end
 
+-- Max mana these creeps had before mana left units without an active skill; the kill XP still counts it.
+ExpGold.FORMER_MANA = {n001 = 15, n002 = 55, n005 = 65, n009 = 100, n00C = 55, n5C6 = 200}
+
+function ExpGold.formerMana(typeId)
+	return ExpGold.FORMER_MANA[string.pack(">I4", typeId)] or 0
+end
+
 function Trig_Exp_onDie_LisenerActions()
 	udg_TempUnit1 = GetDyingUnit()
 	udg_TempPoint[2] = GetUnitLoc(udg_TempUnit1)
@@ -124,7 +131,7 @@ function Trig_Exp_onDie_LisenerActions()
 	udg_Bounty = ExpGold.bounty(GetUnitLevel(udg_TempUnit1), GetRandomReal)
 	udg_BountyExpGroup = YDWEGetUnitsInRangeOfLocMatchingNull(900.00, udg_TempPoint[2], Condition(Trig_Exp_onDie_LisenerFunc021002003))
 	-- Setting the exp gained by the kill.
-	udg_ExpPoint = GetRandomInt(R2I(GetUnitLevel(udg_TempUnit1) / 2), GetUnitLevel(udg_TempUnit1)) + ((R2I((R2I(GetUnitStateSwap(UNIT_STATE_MAX_LIFE, udg_TempUnit1)) + R2I(GetUnitStateSwap(UNIT_STATE_MAX_MANA, udg_TempUnit1))) / 15)) + (GetUnitLevel(udg_TempUnit1) * 2))
+	udg_ExpPoint = GetRandomInt(R2I(GetUnitLevel(udg_TempUnit1) / 2), GetUnitLevel(udg_TempUnit1)) + ((R2I((R2I(GetUnitStateSwap(UNIT_STATE_MAX_LIFE, udg_TempUnit1)) + R2I(GetUnitStateSwap(UNIT_STATE_MAX_MANA, udg_TempUnit1) + ExpGold.formerMana(GetUnitTypeId(udg_TempUnit1)))) / 15)) + (GetUnitLevel(udg_TempUnit1) * 2))
 	udg_ExpPointR = I2R(udg_ExpPoint) * udg_ExpGain
 	udg_ExpGainINT1 = R2I(udg_ExpPointR)
 	-- Checks the level difference. If it's too big the hero don't get any exp points.

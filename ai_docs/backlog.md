@@ -5,9 +5,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Open
 - Unit mana (2026-12-07, branch `fix/unit-mana`, `systems/game_systems.md` "Unit mana"): 13 types without an active
   skill lost their mana; every unit that keeps mana starts and respawns full (initial mana = max in object data). Not
-  run in game yet (autotests `unit_mana_removed`, `unit_mana_start_full`, `unit_mana_respawn_full`). Open:
-  - Owner to confirm: experience counts max mana, so `n001`, `n002`, `n005`, `n009`, `n00C` and `n5C6` give 1 to 14
-    less (up to about 20 % on the level 3-6 wolves and Beorn). Keeping the old values needs an XP rule of its own.
+  run in game yet (autotests `unit_mana_removed`, `unit_mana_kill_xp`, `unit_mana_start_full`, `unit_mana_respawn_full`). Open:
   - Engine assumptions: max mana 0 hides the mana bar of the unit; a unit made by `CreateUnit` starts with its type's
     initial mana (`umpi`), a placed hero starts full without the doo's mana line.
   - Creeps that start full can cast more at once: `ndrs`, `ndrd`, `ndrh`, `ndrm`, `uban`, `uswb`, `n5C5` started with

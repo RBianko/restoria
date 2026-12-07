@@ -33,6 +33,18 @@ do
 		end
 	end)
 
+	AT_Test("unit_mana_kill_xp", function()
+		local u = living("n001")[1]
+		AT_Check(u ~= nil, "no placed n001")
+		local level = GetUnitLevel(u)
+		local term = (R2I(GetUnitState(u, UNIT_STATE_MAX_LIFE)) + 15) // 15
+		udg_ExpPoint = -1
+		KillUnit(u)
+		AT_Check(AT_WaitUntil(function() return udg_ExpPoint ~= -1 end, 2), "no kill XP computed")
+		AT_Check(udg_ExpPoint >= level // 2 + term + 2 * level and udg_ExpPoint <= level + term + 2 * level,
+			"n001 kill XP " .. udg_ExpPoint .. ", old range " .. (level // 2 + term + 2 * level) .. ".." .. (level + term + 2 * level))
+	end)
+
 	-- n007 keeps 155 mana for Berserk, which costs none and it has no regeneration: whatever it starts with stays.
 	local KEPT, KEPT_MANA = "n007", 155.00
 
