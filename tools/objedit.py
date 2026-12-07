@@ -395,7 +395,7 @@ def op_set(f, args):
     if si is None:
         raise EditError(f"object has no set {args.set}")
     ends = [m.end for _, ms in o.sets for m in ms]
-    end = max(set(ends), key=ends.count) if ends else ZERO_ID
+    end = max(set(ends), key=ends.count) if ends else (o.oid if o.table == "orig" else ZERO_ID)
     m = Mod(to_id(args.field), t, args.level if f.leveled else None, dat if f.leveled else None,
             encode_value(t, args.value), end)
     o.sets[si][1].append(m)
@@ -434,6 +434,14 @@ def op_new(f, args):
     taken = [o.key for o in f.objects() if o.user_id == args.obj]
     if taken:
         raise EditError(f"{args.obj} already exists: {', '.join(taken)}")
+    if args.base == args.obj:
+        if args.like:
+            raise EditError("a stock object's record takes no --like")
+        exp = typed(f)
+        o = Obj("orig", nid, ZERO_ID, [[0, []]])
+        f.tables["orig"].append(o)
+        exp.insert(list(f.objects()).index(o), typed(ObjFile(f.ver, f.ext, {"orig": [o], "custom": []}))[0])
+        return exp
     sets = []
     if args.like:
         src = find_object(f, args.like)
@@ -823,7 +831,8 @@ def main(argv=None):
     p.add_argument("--ref", required=True, help="reference file, git revision or rev:path")
     p.add_argument("--write", action="store_true")
 
-    p = sub.add_parser("new", help="add an empty custom object with a stock base, or a copy of another object's fields")
+    p = sub.add_parser("new", help="add an empty custom object with a stock base, or a copy of another object's fields; "
+                                   "base equal to the id adds an empty record of that stock object")
     p.add_argument("file")
     p.add_argument("obj")
     p.add_argument("base")

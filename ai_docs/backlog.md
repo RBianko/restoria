@@ -4,10 +4,14 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 
 ## Open
 - Unit mana (2026-12-07, branch `fix/unit-mana`, `systems/game_systems.md` "Unit mana"): 13 types without an active
-  skill lost their mana. Not run in game yet (autotest `unit_mana_removed`). Open:
+  skill lost their mana; every unit that keeps mana starts and respawns full (initial mana = max in object data). Not
+  run in game yet (autotests `unit_mana_removed`, `unit_mana_start_full`, `unit_mana_respawn_full`). Open:
   - Owner to confirm: experience counts max mana, so `n001`, `n002`, `n005`, `n009`, `n00C` and `n5C6` give 1 to 14
     less (up to about 20 % on the level 3-6 wolves and Beorn). Keeping the old values needs an XP rule of its own.
-  - Engine assumption: max mana 0 hides the mana bar of the unit.
+  - Engine assumptions: max mana 0 hides the mana bar of the unit; a unit made by `CreateUnit` starts with its type's
+    initial mana (`umpi`), a placed hero starts full without the doo's mana line.
+  - Creeps that start full can cast more at once: `ndrs`, `ndrd`, `ndrh`, `ndrm`, `uban`, `uswb`, `n5C5` started with
+    a quarter to a half of their pool; `n006` (no regeneration) has 40 more for its whole life.
 - Buff bar (2026-12-04, merged 6d3d159, test build b012, `systems/game_systems.md` "Buff bar"): run in game on macOS,
   `buff_bar_*` 12/12, templated frames live (toc loads), captures `~/Downloads/claude/restoria/screens/buff_bar{,_debuff_tip}{,_crop}.png`.
   Fixed after the captures: tooltip drawn under later icons (7878238), stock buffs titled by their rawcode (3e02225).
@@ -57,11 +61,9 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     Bram are not built (owner ruling).
 - Placed units generated from `war3mapUnits.doo` (2026-12-03, branch `feat/we-sync`, `tools.md` "World Editor round
   trip"). Where the old hand-patched `units.lua` and the World Editor data disagreed, the data won; not run in game yet:
-  - Owner to confirm: drop `START_MANA_ZERO_TYPES` in `tools/gen_placed.py` (respawned copies already start full,
-    `creep_respawn.lua:216`). It keeps placed `ngh2` (Possession, Curse) and `n019` (Curse) at 0 starting mana, as the
-    old Lua did; it also empties the three `ngh2` near (-11900, -10500) that the old Lua left at default. The old
-    version-8 doo had an explicit 0 on 90 units, which World Editor read back as default; the other 69 (gallery heroes,
-    the hero scene near (19000, 13500), non-fighting NPCs, wolves without initial mana) now follow the doo.
+  - ~~Owner to confirm: drop `START_MANA_ZERO_TYPES` in `tools/gen_placed.py`~~ (owner 2026-12-07: dropped, and the
+    generator no longer writes the doo's start mana; every placed unit starts with its type's initial mana, "Unit mana"
+    above).
   - Colours follow the unit types' team colour: `H023` now 8 (was 12), the Frozen Valley vendor `n01B` 9 (was 0),
     `H000`, `H02K`, `H02L`, `H2W0`, `U005`, `n00V` at (-7808, 0), `n5B0`, `n5Q0` get an explicit 8.
   - `CronkHome` / `BalarHome` on World Editor's 32 grid (16 units from the old rects): boss home and respawn spot.

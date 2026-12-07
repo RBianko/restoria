@@ -35,8 +35,6 @@ AUTOCAST_ORDERS = {
 NO_DROP_TABLE_TYPES = {"n004", "n00G", "n00N"}
 # Code still names these units; the owner removed them in World Editor, so they stay nil.
 GONE_UNITS = {"gg_unit_nina_0795", "gg_unit_n00I_0434"}
-# Kept until the owner decides: the old doo set 0 mana on these casters and World Editor read it back as default.
-START_MANA_ZERO_TYPES = {"ngh2", "n019"}
 # Bit 16 of the owner field marks an ancient placed uprooted.
 UPROOTED = 0x10000
 ITEM_DEFAULTS = {"player": 27, "hp": -1, "mp": -1, "table": -1, "drops": [], "gold": 0, "acq": 0.0, "level": 0, "str": 0,
@@ -236,9 +234,6 @@ def unit_lines(u, var, kinds, regions_by_id, drop_funcs, errors):
     if u["hp"] != -1:
         out.append(f"life = GetUnitState({var}, UNIT_STATE_LIFE)")
         out.append(f"SetUnitState({var}, UNIT_STATE_LIFE, {u['hp'] / 100:.2f} * life)")
-    mana = 0 if u["mp"] == -1 and u["type"] in START_MANA_ZERO_TYPES else u["mp"]
-    if mana != -1:
-        out.append(f"SetUnitState({var}, UNIT_STATE_MANA, {mana})")
     if u["gold"] not in (0, 12500):
         out.append(f"SetResourceAmount({var}, {u['gold']})")
     color = u["color"]

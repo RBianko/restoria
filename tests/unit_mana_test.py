@@ -94,6 +94,11 @@ class UnitMana(unittest.TestCase):
                 bad.append(f"{uid}: max mana {self.mana(uid)[0]:g} and no active skill ({', '.join(bases) or 'none'})")
         self.assertEqual(bad, [])
 
+    def test_mana_starts_full(self):
+        short = [f"{uid}: initial {self.mana(uid)[1]:g} of {self.mana(uid)[0]:g}" for uid in self.checked()
+                 if self.mana(uid)[1] < self.mana(uid)[0]]
+        self.assertEqual(short, [])
+
     def test_lost_mana_pinned(self):
         for uid in LOST:
             self.assertIn(uid, self.used)
