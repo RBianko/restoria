@@ -13,16 +13,15 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     (2026-12-07, branch `feat/cospar-sabre`: `I597`, see the Sabre entry below).
   - G2, after a playtest: a recipe for a level 25 piece in Noaru's recipe slot (today his slot holds level 20 recipes).
   - G3, after a playtest: optional uniques for Amatista (level 20) and Noaru (level 27), about 10 %.
-- Cospar's Gilded Sabre `I597` (2026-12-07, branch `feat/cospar-sabre`, `systems/game_systems.md` "Equipment"): not run in
-  game. Autotests for the game lane: `bs_cospar_drop_row`, `bs_cospar_sabre_stats`, `bs_cospar_sabre_unique`,
-  `bs_cospar_sabre_drop`, `bs_cospar_sabre_save_load`. Unverified engine facts:
-  - Parry is the stock item Evasion (`A59L`, `AIev`, `Eev1` 0.10); evasion sources are assumed not to add up (the highest
-    counts), so it adds nothing to a hero whose own evasion is 10 % or more. The tests read the field only; no attack-miss
-    rate is measured.
-  - The +3 % attack speed (`A060`) is read as the `Isx1` field; `bs_cospar_sabre_stats` logs the attack cooldown before and
-    after (`BlzGetUnitAttackCooldown`) without asserting it.
-  - Needs eyes: the icon `BTNBladeoftheCrimsonHeart` (a stock 2.0 item icon, gold-trimmed blade) and the tooltip in the
-    inventory.
+- Cospar's Gilded Sabre `I597` (2026-12-07, branch `feat/cospar-sabre`, `systems/game_systems.md` "Equipment"): ~~not run in
+  game~~ (2026-12-07 G5 run, merged f352517: `bs_cospar_drop_row`, `bs_cospar_sabre_{stats,unique,drop,save_load}` pass, the
+  code keeps it as 203). ~~No attack-miss rate measured~~: Parry works on a hero, 10.5-11.8 % of 600 swings missed
+  (`bs_cospar_sabre_evasion`, `systems/libs.md`). ~~Needs eyes: icon and tooltip~~: capture
+  `~/Downloads/claude/restoria/screens/cospar_sabre{,_crop}.png` shows the icon, the orange name and every tooltip line. Open:
+  - Evasion sources are assumed not to add up (the highest counts), so Parry adds nothing to a hero whose own evasion is
+    10 % or more; not measured.
+  - The +3 % attack speed (`A060`) is pinned by its `Isx1` field only; `BlzGetUnitAttackCooldown` returns the base
+    cooldown (2.2 before and after), so the attack rate itself is not measured.
 - XP text (2026-12-07, branch `fix/drops-exp-text`): ~~not seen in game~~ (2026-12-07: `exp_kill_one_text` shows one scripted
   grant and one `+N Exp` tag per kill, no engine kill XP on top; a reward over three levels fires one level event and one
   level-up effect). Needs the owner's eyes and ears: the `+N Exp` text on screen once per kill and per quest reward, the
