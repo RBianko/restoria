@@ -31739,10 +31739,10 @@ StatPanelPanel = {
 	LAYOUT = {
 		x = 0.012,
 		y = 0.435,
-		width = 0.17,
-		gap = 0.006,
+		width = 0.16,
+		gap = 0.014,
 		row = 0.0135,
-		button = {x = 0.572, y = 0.148, size = 0.017},
+		button = {x = 0.567, y = 0.157, size = 0.022},
 	},
 	GRID = {{1, 2}, {3, 4}},
 }
@@ -31834,7 +31834,7 @@ do
 		place(plate, L.x, L.y, width, height)
 		BlzFrameSetMinMaxValue(plate, 0, 100)
 		BlzFrameSetValue(plate, 100)
-		BlzFrameSetAlpha(plate, 210)
+		BlzFrameSetAlpha(plate, 235)
 		for index, b in ipairs(blocks) do
 			b.line = bar("RestoriaStatPanelLine" .. index, plate, FILL, BlzConvertColor(255, 150, 120, 40), b.x, b.y - L.row - 0.0005, L.width, 0.0012)
 		end
