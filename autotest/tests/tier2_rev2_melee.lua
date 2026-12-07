@@ -302,6 +302,74 @@ do
 		end)
 	end)
 
+	local function speedLine(hero, label)
+		AT_Log(string.format("INFO A2U1 speed %s: live %.1f, default %.1f, A2U4 %.1f, all deltas %.1f, form %s, mode %s, Bslo %d",
+			label, GetUnitMoveSpeed(hero), GetUnitDefaultMoveSpeed(hero), UnitDeltas.get(hero, "A2U4", "moveSpeed"),
+			UnitDeltas.total(hero, "moveSpeed"), tostring(SoulWarden.inForm(hero)), SoulWarden.mode(hero),
+			GetUnitAbilityLevel(hero, FourCC("Bslo"))))
+	end
+
+	-- A passive refresh inside the leap stands in for the 1 s tick landing there.
+	local function leaps(hero, label, count)
+		local x, y = T.remoteSpot()
+		for i = 1, count do
+			castPoint(hero, "A2U1", "earthquake", x + (i % 2 == 1 and 150 or -150), y)
+			for step = 1, 6 do
+				AT_Wait(0.1)
+				if step == 2 then
+					HeroPassives.refresh(hero)
+				end
+				speedLine(hero, label .. " leap " .. i .. " +" .. string.format("%.1f", step * 0.1))
+			end
+		end
+		AT_Wait(2.0)
+		speedLine(hero, label .. " 2 s after the leaps")
+	end
+
+	AT_Test("tier2_soul_warden_leap_keeps_move_speed", function()
+		warden(45, function(hero)
+			local str, agi = GetHeroStr(hero, false), GetHeroAgi(hero, false)
+			local function mode(wolf, form)
+				SetHeroAgi(hero, wolf and str + 20 or agi, true)
+				HeroPassives.refresh(hero)
+				if form then
+					castNow(hero, "A2U3", "berserk")
+					AT_Check(AT_WaitUntil(function() return SoulWarden.inForm(hero) end, 2), "Spirit Form did not start")
+				end
+				AT_Wait(1.2)
+			end
+			local cases = {{"bear", false, false}, {"wolf", true, false}, {"wolf form", true, true}, {"bear form", false, true}}
+			for _, case in ipairs(cases) do
+				mode(case[2], case[3])
+				local before = GetUnitMoveSpeed(hero)
+				speedLine(hero, case[1] .. " before")
+				leaps(hero, case[1], 3)
+				AT_Check(near(GetUnitMoveSpeed(hero), before, 1.0), case[1] .. ": move speed " .. GetUnitMoveSpeed(hero) .. " after the leaps, " .. before .. " before")
+			end
+			mode(true, true)
+			local free = GetUnitMoveSpeed(hero)
+			SetUnitInvulnerable(hero, false)
+			local slower = dummy(AGGRO, 0, 400)
+			AT_Check(DummyCast.target(slower, "Aslo", 1, "slow", hero), "slow order rejected")
+			AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(hero, FourCC("Bslo")) > 0 end, 2, 0.1), "no Bslo on the Warden")
+			AT_Wait(0.2)
+			local slowed = GetUnitMoveSpeed(hero)
+			speedLine(hero, "wolf form slowed before")
+			AT_Check(slowed < free, "the slow did not lower the speed: " .. slowed .. " of " .. free)
+			leaps(hero, "wolf form slowed", 3)
+			if GetUnitAbilityLevel(hero, FourCC("Bslo")) > 0 then
+				AT_Check(near(GetUnitMoveSpeed(hero), slowed, 1.0), "slowed: move speed " .. GetUnitMoveSpeed(hero) .. " after the leaps, " .. slowed .. " before")
+			else
+				AT_Log("INFO A2U1 the slow ran out before the slowed check")
+			end
+			UnitRemoveAbility(hero, FourCC("Bslo"))
+			AT_Wait(0.3)
+			speedLine(hero, "wolf form slow removed")
+			AT_Check(near(GetUnitMoveSpeed(hero), free, 1.0), "after the slow: move speed " .. GetUnitMoveSpeed(hero) .. ", " .. free .. " before it")
+			SetUnitInvulnerable(hero, true)
+		end)
+	end)
+
 	AT_Test("tier2_soul_warden_maul_modes", function()
 		warden(45, function(hero)
 			local row = SkillScaling.row("A2U2")

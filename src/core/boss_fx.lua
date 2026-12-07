@@ -318,25 +318,27 @@ do
 	function BossFx.paused(unit)
 		return holds[unit] ~= nil
 	end
-	-- Slows are counted per unit: the speed read at the first one is put back when the last one ends.
+	-- Slows on one unit multiply and are one UnitDeltas source, so a live (already slowed) speed is never written back.
+	local function applySlow(u, list)
+		UnitDeltas.set(u, "boss slow", "moveSpeed", UnitDeltas.base(u, "moveSpeed") * (BossGeo.product(list, "keep") - 1.00))
+	end
+
 	function Fight:slow(opts)
 		local u = opts.unit
 		local s = slows[u]
 		if s == nil then
-			s = {base = GetUnitMoveSpeed(u), list = {}}
+			s = {list = {}}
 			slows[u] = s
 		end
 		local obj = {unit = u, keep = 1.00 - opts.by, ends = ends(opts.seconds), show = opts.show}
 		s.list[#s.list + 1] = obj
-		SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
+		applySlow(u, s.list)
 		own(self, "slow", obj, function(o)
 			removeFrom(s.list, o)
 			if #s.list == 0 then
 				slows[u] = nil
-				SetUnitMoveSpeed(u, s.base)
-			else
-				SetUnitMoveSpeed(u, s.base * BossGeo.product(s.list, "keep"))
 			end
+			applySlow(u, s.list)
 			tell("slow", u, s.list)
 		end)
 		expire(self, obj, opts.seconds)

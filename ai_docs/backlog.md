@@ -3,6 +3,11 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
+- Wrath and mentors (2026-12-07, branch `fix/wrath-mentors`), plain-tested only, unverified in game:
+  - Wrath move speed at the minimum after Spirit Leap: cause found by reading, not seen. Every `UnitDeltas` `moveSpeed`
+    change (Wolf Spirit Form +15 %, Fallen, bile) wrote `GetUnitMoveSpeed` + change, and that read is the live speed, so a
+    slow, an item or a leap's hold during the 1 s tick ratcheted the base each second. Now counted from
+    `GetUnitDefaultMoveSpeed`; boss slows moved onto it. `tier2_soul_warden_leap_keeps_move_speed` logs every reading.
 - Buff bar (2026-12-04, merged 6d3d159, test build b012, `systems/game_systems.md` "Buff bar"): run in game on macOS,
   `buff_bar_*` 12/12, templated frames live (toc loads), captures `~/Downloads/claude/restoria/screens/buff_bar{,_debuff_tip}{,_crop}.png`.
   Fixed after the captures: tooltip drawn under later icons (7878238), stock buffs titled by their rawcode (3e02225).
@@ -140,7 +145,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - Cospar Shockwave (2026-11-30, branch `cospar-shockwave`): autotests pass, visuals not reviewed: the two red dotted band edges, whether the stock `ShockwaveMissile.mdl` as a moved special effect looks like the spell (yaw set in radians, z at ground), and whether he visibly freezes for the 2 s precast. Damage `waveShare` 0.30 is a designer pick (the stock 75 was too small to dodge for); owner to confirm after a play test.
 - ~~Branch `location-core` (2026-11-30: QuestKit `visit`/`collect`/`minLevel`/`items`, bounty bracket 41-60, `CreepRespawn.handOff`/`helper`, `GrifRules`) is plain-tested only, unverified in game~~ (merged, its six autotests pass in game 2026-11-30; `GrifRules` has no in-game use yet).
 - ~~Cronk and Balar (branch `boss-mechanics-2`) are unverified in game~~ (merged, every `cronk_*` / `balar_*` test passes in game 2026-11-30: the leap lands on the locked end with pathing back on, the hunt slow takes H001 250 to 150 and restores 250). Open:
-  - `fight:slow` restores the `GetUnitMoveSpeed` value read at the first slow; checked only on a hero without speed items or buffs. If boots or a speed buff turn out to be included in that value, the restore would bake them in.
+  - ~~`fight:slow` restores the `GetUnitMoveSpeed` value read at the first slow~~ (2026-12-07: `GetUnitMoveSpeed` is the live speed; boss slows are now a `UnitDeltas` source counted from the default speed).
   - Needs eyes on screen: the effect models (stock paths, none seen in game): prey mark `Other\HowlOfTerror\HowlTarget`, winded stars (now `Human\Thunderclap\ThunderclapTarget`, replaced the unsure `Orc\StasisTrap\StasisTotemTarget`), revive `Orc\FeralSpirit\feralspirittarget`, ice block `Undead\FreezingBreath\FreezingBreathTargetArt`, shattered glow `Undead\FrostArmor\FrostArmorTarget`, the `LEAS` wolf chain; and whether the game font draws the Cyrillic shell tag `ЛЁД %` (the `Ё` in particular).
 - Difficulty (2026-11-29): ~~player-count difficulty by global auras A04F/A04V on a Neutral Aggressive dummy (attacks of hostile units only; attack speed too)~~ replaced by the `Difficulty` module (`systems/quests_and_world.md`). Open: A04F/A04V and their buffs B01F/B01G are unused object data (delete with `objedit delete-object` when convenient); creep HP scaling covers only the creep respawn set, so scripted spawns outside it (quest and event units) stay at their object HP.
 - ~~Tier-2 core (branch `tier2-core`, 2026-11-30): unverified in game~~ (merged, every `tier2_*`, `helper_*` and `fact_tier2_*` test passes in game 2026-11-30; facts in `libs.md`). Found: `DummyCast` dummies spawn with 0 mana (fixed: the cast level costs nothing); stock cleave ignores `BlzSetEventDamage`, so Momentum must hit cleave targets by script.

@@ -81,8 +81,9 @@ function BlzGetUnitAbilityByIndex() return nil end
 function GetUnitState(u, which) return u[which] end
 function SetUnitState(u, which, value) u[which] = value end
 function GetWidgetLife(u) return u.life end
-function GetUnitMoveSpeed(u) return u.speed or 300 end
+function GetUnitDefaultMoveSpeed(u) return u.default or 300 end
 function SetUnitMoveSpeed(u, s) u.speed = s end
+function OnUnitDeindex() end
 function BlzGetUnitMaxHP(u) return u.maxLife end
 
 local scratchUnits = nil
@@ -204,6 +205,7 @@ end
 dofile(arg[1] .. "/src/core/difficulty.lua")
 dofile(arg[1] .. "/src/core/boss.lua")
 dofile(arg[1] .. "/src/core/boss_geo.lua")
+dofile(arg[1] .. "/src/core/unit_deltas.lua")
 dofile(arg[1] .. "/src/core/boss_fx.lua")
 
 local function check(condition, message)
@@ -332,7 +334,7 @@ trail:remove()
 BossFx.moveLine(trail, 0, 0, 0, 999)
 check(near(trail.effects[8].y, 350), "a removed line is not moved")
 
-tank.speed = 320
+tank.default = 320
 local slowA = fight:slow{unit = tank, by = 0.40, seconds = 3}
 check(near(tank.speed, 192) and BossFx.slowed(tank) and BossFx.live("slow") == 1, "a slow cuts move speed by its share")
 local slowB = fight:slow{unit = tank, by = 0.50}
@@ -340,7 +342,7 @@ check(near(tank.speed, 96), "two slows multiply")
 advance(3)
 check(slowA.gone and near(tank.speed, 160), "an expired slow leaves the other")
 slowB:remove()
-check(near(tank.speed, 320) and not BossFx.slowed(tank) and BossFx.live("slow") == 0, "the speed read at the first slow comes back")
+check(near(tank.speed, 320) and not BossFx.slowed(tank) and BossFx.live("slow") == 0, "the default speed comes back")
 
 local count = 0
 local tag = fight:textTag(ogre, function()

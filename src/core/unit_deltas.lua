@@ -52,8 +52,9 @@ do
 			read = function(u) return BlzGetUnitBaseDamage(u, 0) end,
 			write = function(u, value) BlzSetUnitBaseDamage(u, value, 0) end,
 		},
+		-- GetUnitMoveSpeed is the live speed (slows, items): writing it back would bake them into the base for good.
 		moveSpeed = {
-			read = function(u) return GetUnitMoveSpeed(u) end,
+			natural = function(u) return GetUnitDefaultMoveSpeed(u) end,
 			write = function(u, value) SetUnitMoveSpeed(u, value) end,
 		},
 	}
@@ -97,7 +98,11 @@ do
 		end
 		local change = ledger.set(key, amount)
 		if change ~= 0 then
-			spec.write(unit, spec.read(unit) + change)
+			if spec.natural ~= nil then
+				spec.write(unit, spec.natural(unit) + ledger.total)
+			else
+				spec.write(unit, spec.read(unit) + change)
+			end
 		end
 		return change
 	end
@@ -115,6 +120,9 @@ do
 	function UnitDeltas.base(unit, field)
 		local spec = FIELDS[field]
 		assert(spec ~= nil, "UnitDeltas: unknown field " .. tostring(field))
+		if spec.natural ~= nil then
+			return spec.natural(unit)
+		end
 		return spec.read(unit) - UnitDeltas.total(unit, field)
 	end
 
