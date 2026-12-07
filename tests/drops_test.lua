@@ -3,6 +3,7 @@ local root = arg[1]
 function FourCC(s) return s end
 udg_Quest_Index = {[3] = 3, [4] = 4, [6] = 6, [7] = 7, [9] = 9}
 udg_Quest_Part = {[3] = 0, [4] = 0, [6] = 0, [7] = 0, [9] = 0}
+QuestKit = {IDLE = "idle", get = function() return {state = "idle"} end}
 
 local function check(ok, message)
 	if not ok then
@@ -228,6 +229,51 @@ end
 near("I540", 0.12 * 12 / 22)
 near("I541", 0.12 * 10 / 22)
 
+check(Drops.BOSS_MINIMUM == 3, "a boss kill yields at least 3 items")
+local function sortedCodes(entries)
+	local out = {}
+	for i = 1, #entries do
+		out[i] = entries[i].code
+	end
+	table.sort(out)
+	return table.concat(out, ",")
+end
+local cosparEntries = bossRow("cospar").entries
+rolls = 0
+local forced = Drops.rollBoss(cosparEntries, function() rolls = rolls + 1 return 100 end)
+check(sortedCodes(forced) == "I581,I594,I595,I596" and rolls == 4 + 1 + 3,
+	"Cospar with every chance roll missing: the trophy (100 %, gated) plus three drawn, last-first at a draw of 100: " .. sortedCodes(forced))
+check(forced[1].code == "I581" and forced[2].code == "I596" and forced[3].code == "I595" and forced[4].code == "I594", "drawn after the rolled hits")
+local pool = Drops.compileItems({{"I001", 15}, {"I002", 15}, {"I003", 15}, {"I004", 50}}, "t")
+check(codes(Drops.atLeast(pool, {}, 1, seq({15 / 95 * 100}))) == "I001", "a draw at the top of the first band is the first entry")
+check(codes(Drops.atLeast(pool, {}, 1, seq({15 / 95 * 100 + 0.01}))) == "I002", "a draw just above it is the second")
+check(codes(Drops.atLeast(pool, {}, 1, seq({45 / 95 * 100 + 0.01}))) == "I004", "the 50 % entry holds the top 50/95 of a draw")
+check(codes(Drops.atLeast(pool, {}, 3, seq({100, 100, 100}))) == "I004,I003,I002", "a drawn entry is never drawn twice")
+check(codes(Drops.atLeast(pool, {pool[4]}, 3, seq({0, 0}))) == "I004,I001,I002", "an entry that hit is not drawn again")
+local dupes = Drops.compileItems({{"I029", 50}, {"I029", 50}, {"I001", 1}}, "t")
+check(codes(Drops.atLeast(dupes, {dupes[1]}, 3, seq({0, 0}))) == "I029,I029,I001", "duplicate rows of one item are separate entries")
+rolls = 0
+local three = {pool[1], pool[2], pool[3]}
+check(#Drops.atLeast(pool, three, 3, function() rolls = rolls + 1 return 0 end) == 3 and rolls == 0, "three hits draw nothing")
+local small = Drops.compileItems({{"I001", 5}, {"I002", 5}, {"I003", 100, when = function() return true end}, {"I004", 100, when = function() return false end}}, "t")
+local smallHits = Drops.rollBoss(small, seq({101, 101, 0, 0, 0, 0}))
+check(codes(smallHits) == "I003,I001,I002", "a boss with two plain entries drops both; gated entries neither count nor are drawn: " .. codes(smallHits))
+math.randomseed(5)
+local drawn = {}
+for _ = 1, trials do
+	local hit = Drops.atLeast(pool, {}, 1, function() return math.random() * 100 end)[1]
+	drawn[hit.code] = (drawn[hit.code] or 0) + 1
+end
+check(math.abs(drawn.I004 / trials - 50 / 95) < 0.005 and math.abs(drawn.I001 / trials - 15 / 95) < 0.005, "draws weighted by chance")
+math.randomseed(9)
+local below = 0
+for _ = 1, 20000 do
+	if #Drops.rollBoss(cosparEntries, function() return math.random() * 100 end) < 3 then
+		below = below + 1
+	end
+end
+check(below == 0, "no Cospar kill gives fewer than 3 items")
+
 local badCreep = {zone = "Z", unit = "nbad", groups = Drops.compileGroups({{name = "a", chance = 5, items = {"I001"}}, {name = "b", chance = 5, items = {"Ibad", {make = "missing", weight = 1}}}}, "t")}
 local goodCreep = {zone = "Z", unit = "ngod", groups = Drops.compileGroups({{name = "a", chance = 5, items = {"I001"}}}, "t")}
 local badBoss = {boss = "ghost", entries = Drops.compileItems({{"I001", 5}}, "t")}
@@ -318,6 +364,13 @@ check(#items == 2 and items[1].code == "I0AF" and made[1].x == 5 and made[1].sou
 created = {}
 onDeath(bosses.grif.unit)
 check(#created == 17, "Grif drops every entry with all rolls hitting")
+local nativeRandom = Drops.random
+Drops.random = function() return 100 end
+created, shown = {}, {}
+onDeath(bosses.cospar.unit)
+Drops.random = nativeRandom
+check(codes(created) == "I581,I596,I595,I594", "a Cospar kill with every roll missing still leaves three items beside the trophy: " .. codes(created))
+check(#shown == 5 + 4 and shown[5] == "name:I581" and shown[8] == "name:I594", "the announce lists the drawn items too")
 created = {}
 onDeath({typeId = "n5C7", x = 0, y = 0})
 check(codes(created) == "I563,I540,I500,I510", "an Abomination drops one item of each of its four groups")

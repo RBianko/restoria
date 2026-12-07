@@ -313,20 +313,53 @@ do
 		return hits
 	end
 
-	-- roll in [0, 100] picks along the summed weights: 0 is the first entry, 100 the last.
-	function Drops.pickWeighted(entries, roll)
+	-- roll in [0, 100] picks along the summed weights (field "weight", or "chance" for boss entries): 0 is the first entry, 100 the last.
+	function Drops.pickWeighted(entries, roll, field)
+		field = field or "weight"
 		local total = 0
 		for i = 1, #entries do
-			total = total + entries[i].weight
+			total = total + entries[i][field]
 		end
 		local target, sum = roll / 100 * total, 0
 		for i = 1, #entries do
-			sum = sum + entries[i].weight
+			sum = sum + entries[i][field]
 			if target <= sum then
-				return entries[i]
+				return i, entries[i]
 			end
 		end
-		return entries[#entries]
+		return #entries, entries[#entries]
+	end
+
+	Drops.BOSS_MINIMUM = 3
+
+	-- Tops hits up to `minimum` from the entries that missed, weighted by chance, each at most once; gated entries
+	-- (`when`, chain trophies) neither count nor are drawn.
+	function Drops.atLeast(entries, hits, minimum, random)
+		local hit, count = {}, 0
+		for i = 1, #hits do
+			hit[hits[i]] = true
+			if hits[i].when == nil then
+				count = count + 1
+			end
+		end
+		local pool = {}
+		for i = 1, #entries do
+			if entries[i].when == nil and not hit[entries[i]] then
+				pool[#pool + 1] = entries[i]
+			end
+		end
+		local out = {table.unpack(hits)}
+		while count < minimum and #pool > 0 do
+			local i, entry = Drops.pickWeighted(pool, random(), "chance")
+			out[#out + 1] = entry
+			table.remove(pool, i)
+			count = count + 1
+		end
+		return out
+	end
+
+	function Drops.rollBoss(entries, random)
+		return Drops.atLeast(entries, Drops.roll(entries, random), Drops.BOSS_MINIMUM, random)
 	end
 
 	-- Each group rolls on its own (one roll for the group, one for the pick); a group whose items are all gated off does not roll.
@@ -341,7 +374,8 @@ do
 				end
 			end
 			if #eligible > 0 and random() <= group.chance then
-				hits[#hits + 1] = Drops.pickWeighted(eligible, random())
+				local _, entry = Drops.pickWeighted(eligible, random())
+				hits[#hits + 1] = entry
 			end
 		end
 		return hits
@@ -399,7 +433,7 @@ do
 		for i = 1, #Drops.bosses do
 			local row = Drops.bosses[i]
 			if row.def ~= nil and row.def.unit == u then
-				local items = Drops.spawn(Drops.roll(row.entries, Drops.random), x, y, u)
+				local items = Drops.spawn(Drops.rollBoss(row.entries, Drops.random), x, y, u)
 				announce(row.def.name or GetUnitName(u), items)
 				return
 			end

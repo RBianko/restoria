@@ -118,6 +118,14 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
   the death point and announced to all (dashed line, `Congratulations! You killed: <Boss.define name> !`, "Your reward:",
   one line per dropped item, dashed line). A creep row matches by unit type (any owner, also boss adds of that type);
   a drop plays the FlakTarget effect at the death point.
+- **Boss minimum** (owner 2026-12-07, `Drops.BOSS_MINIMUM` = 3, `Drops.rollBoss` = `Drops.roll` then
+  `Drops.atLeast(entries, hits, 3, random)`): when fewer than 3 entries hit, the missing ones are drawn from the boss's
+  entries that missed, weighted by their chance (`Drops.pickWeighted(pool, random(), "chance")`), each entry at most once
+  (duplicate rows of one item are separate entries). Gated entries (`when`: chain trophies) neither count toward the 3 nor
+  are drawn; a boss with fewer than 3 plain entries drops them all. Drawn items are appended to the hits, so the announce
+  lists them. Before the rule, a kill gave fewer than 3 items in 97 % of Cospar kills (4 rows: 15/15/15/50), 54 % of
+  Noaru's and 39 % of Amatista's; the others practically never. Tests: `tests/drops_test.lua`, autotest
+  `boss_drops_at_least_three` (Cospar with every roll missing leaves I594, I595, I596).
 - **Makers** (extension point for random-affix items): `Drops.maker(name, function(x, y, dyingUnit) return item end)` at file
   root; the maker creates the item itself (e.g. a base item plus rolled affixes) and returns it. `Drops.spawn(hits, x, y, source)`
   creates fixed items or calls makers. No production maker exists yet; tests register one.
