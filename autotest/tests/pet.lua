@@ -66,6 +66,7 @@ do
 			local it = CreateItem(FourCC(code), GetUnitX(pet) + (dx or 0), GetUnitY(pet) + (dy or 0))
 			AT_Check(it ~= nil, "item " .. code .. " does not exist")
 			SetWidgetLife(it, life)
+			AT_Equal(R2I(GetWidgetLife(it)), life, code .. " life (an item's life is capped at its max life)")
 			created[#created + 1] = it
 			return it
 		end
@@ -83,12 +84,12 @@ do
 
 	AT_Test("pet_pickup_own_level", function()
 		withLowHeroAndPet(function(hero, pet, newItem)
-			local five, six = newItem("I00G", 5), newItem("I00G", 6, 0, 50)
+			local five, six = newItem("I00J", 5), newItem("I00J", 6, 0, 50)
 			UnitAddItem(pet, five)
 			UnitAddItem(pet, six)
 			AT_Check(UnitHasItem(pet, five), "a level 6 pet refused a level 5 item")
 			AT_Check(UnitHasItem(pet, six), "a level 6 pet refused a level 6 item")
-			local seven = newItem("I00G", 7, 0, 100)
+			local seven = newItem("I00J", 7, 0, 100)
 			UnitAddItem(pet, seven)
 			AT_Check(not UnitHasItem(pet, seven), "a level 6 pet took a level 7 item")
 			UnitRemoveItem(pet, six)
@@ -105,7 +106,7 @@ do
 			end
 			local data = GetUnitUserData(pet)
 			AT_Check(s__Inventory_hasFreeSlot(data), "closed bags have no free slot")
-			local high = newItem("I00G", 7, 0, 200)
+			local high = newItem("I00J", 7, 0, 200)
 			-- A scripted smart on an item with a full inventory is rejected with no order event; getitem gets one.
 			AT_Check(IssueTargetOrder(pet, "getitem", high), "getitem rejected")
 			AT_Wait(2.5)
