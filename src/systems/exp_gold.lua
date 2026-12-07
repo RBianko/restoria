@@ -37,6 +37,35 @@ do
 		end
 		return 0.00
 	end
+
+	local LEVEL_UP_EFFECT = "Abilities\\Spells\\Other\\Levelup\\LevelupCaster.mdl"
+
+	-- Eye candy off: with it the engine floats its own XP text over the scripted "+N Exp" tag.
+	function ExpGold.grant(hero, xp)
+		local level = GetHeroLevel(hero)
+		AddHeroXP(hero, xp, false)
+		if GetHeroLevel(hero) > level then
+			DestroyEffect(AddSpecialEffectTarget(LEVEL_UP_EFFECT, hero, "origin"))
+		end
+	end
+
+	function ExpGold.floatTag(tag)
+		SetTextTagVelocityBJ(tag, 80.00, 90)
+		SetTextTagPermanent(tag, false)
+		SetTextTagLifespan(tag, 3.00)
+		SetTextTagFadepoint(tag, 2.50)
+	end
+
+	function ExpGold.expText(xp)
+		return "|cFF660C6A+" .. I2S(xp) .. " Exp"
+	end
+
+	function ExpGold.reward(hero, xp)
+		ExpGold.grant(hero, xp)
+		if GetOwningPlayer(hero) == GetLocalPlayer() then
+			ExpGold.floatTag(CreateTextTagUnitBJ(ExpGold.expText(xp), hero, 50.00, 8.00, 100.00, 100.00, 100.00, 0))
+		end
+	end
 end
 
 -- Trigger: Exp Init
@@ -101,18 +130,10 @@ function Trig_Exp_onDie_LisenerFunc027A()
 	if GetUnitTypeId(GetEnumUnit()) ~= FourCC("U002") then
 		udg_ExpGainINT2 = R2I(udg_ExpPointR)
 		AdjustPlayerStateBJ(R2I(udg_Bounty), ConvertedPlayer(udg_TempInt), PLAYER_STATE_RESOURCE_GOLD)
-		AddHeroXPSwapped(udg_ExpGainINT2, GetEnumUnit(), true)
+		ExpGold.grant(GetEnumUnit(), udg_ExpGainINT2)
 		if GetOwningPlayer(GetEnumUnit()) == GetLocalPlayer() then
-			CreateTextTagLocBJ("|cFFFFC850+" .. (I2S(R2I(udg_Bounty)) .. " Gold"), udg_TempPoint[2], 0, 7.00, 100.00, 100.00, 100.00, 0)
-			SetTextTagVelocityBJ(GetLastCreatedTextTag(), 80.00, 90)
-			SetTextTagPermanent(GetLastCreatedTextTag(), false)
-			SetTextTagLifespan(GetLastCreatedTextTag(), 3.00)
-			SetTextTagFadepoint(GetLastCreatedTextTag(), 2.50)
-			CreateTextTagLocBJ("|cFF660C6A+" .. (I2S(udg_ExpGainINT2) .. " Exp"), udg_TempPoint[2], 50.00, 8.00, 100.00, 100.00, 100.00, 0)
-			SetTextTagVelocityBJ(GetLastCreatedTextTag(), 80.00, 90)
-			SetTextTagPermanent(GetLastCreatedTextTag(), false)
-			SetTextTagLifespan(GetLastCreatedTextTag(), 3.00)
-			SetTextTagFadepoint(GetLastCreatedTextTag(), 2.50)
+			ExpGold.floatTag(CreateTextTagLocBJ("|cFFFFC850+" .. (I2S(R2I(udg_Bounty)) .. " Gold"), udg_TempPoint[2], 0, 7.00, 100.00, 100.00, 100.00, 0))
+			ExpGold.floatTag(CreateTextTagLocBJ(ExpGold.expText(udg_ExpGainINT2), udg_TempPoint[2], 50.00, 8.00, 100.00, 100.00, 100.00, 0))
 		end
 	end
 end

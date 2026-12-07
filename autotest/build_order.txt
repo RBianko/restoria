@@ -14,6 +14,7 @@ tests/cast.lua
 tests/items.lua
 tests/craft.lua
 tests/drops.lua
+tests/exp_gold.lua
 tests/creep_respawn.lua
 tests/stats.lua
 tests/item_sets.lua

@@ -247,6 +247,12 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
   Exp = `rand(L/2, L) + (maxHP+maxMP)/15 + 2L`, × `udg_ExpGain`. Every enemy-of-creep living non-illusion hero within 900
   gets full bounty gold and exp (not split), except pets `U002`. Level gap penalty 0/±1/±2/±3/±4/±5 = ×1/.95/.90/.85/.80/.75, more → 0.
   Floating `+N Gold`/`+N Exp` shown only to the owner (local text tags).
+- One text per XP gain (2026-12-07): every scripted XP grant goes through `ExpGold.grant(hero, xp)` = `AddHeroXP(hero, xp, false)`
+  (with eye candy on, the engine floated its own XP text beside the scripted `+N Exp` tag: the owner saw it twice) and,
+  when the hero's level rose, the stock level-up effect `LevelupCaster.mdl` on its origin (eye candy off drops the
+  engine's). Quest rewards (GUI quests and `QuestKit`) call `ExpGold.reward(hero, xp)`: the grant plus the same purple
+  `+N Exp` tag floating over the hero, shown to its owner. Tests: `tests/exp_gold_test.lua`, `autotest/tests/exp_gold.lua`
+  (`exp_kill_one_text` also fails if the engine adds kill XP of its own: `GrantNormalXP=30` is set in `war3mapMisc.txt`).
 
 ## Equipment (`items.lua`)
 

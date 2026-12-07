@@ -3,6 +3,10 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
+- Double `+N Exp` text (2026-12-07, branch `fix/drops-exp-text`): XP is granted with eye candy off (`ExpGold.grant`), on the
+  assumption that the engine's second text came from `AddHeroXP(..., true)`; not seen in game yet. Check on screen: one
+  `+N Exp` per creep kill and per quest reward, the level-up flash still shows on a level-up (and whether its sound plays).
+  `exp_kill_one_text` also catches engine kill XP (a second source) if `GrantNormalXP` grants any.
 - Buff bar (2026-12-04, merged 6d3d159, test build b012, `systems/game_systems.md` "Buff bar"): run in game on macOS,
   `buff_bar_*` 12/12, templated frames live (toc loads), captures `~/Downloads/claude/restoria/screens/buff_bar{,_debuff_tip}{,_crop}.png`.
   Fixed after the captures: tooltip drawn under later icons (7878238), stock buffs titled by their rawcode (3e02225).

@@ -21,7 +21,7 @@ function SetPlayerState(p, _, v) p.gold = v end
 function GetOwningPlayer(u) return u.owner end
 function GetUnitTypeId(u) return FourCC(u.code) end
 function GetHeroLevel(u) return u.level end
-function AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
+ExpGold = {reward = function(u, xp) u.xp = (u.xp or 0) + xp end}
 function GetPlayersAll() return "all" end
 
 local messages = {}
