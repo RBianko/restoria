@@ -1156,6 +1156,7 @@ do
 end
 Dash = {
 	STEP = 0.03,
+	SAMPLE = 16.00,
 }
 
 do
@@ -1176,17 +1177,62 @@ do
 	end
 
 	-- Slides and arcs alike stop before the first unwalkable point, so an arc never crosses a wall or a blocker.
-	function Dash.stopIndex(points, walkable)
+	function Dash.stopIndex(points, walkable, x0, y0)
+		local px, py = x0, y0
 		for i = 1, #points do
-			if not walkable(points[i].x, points[i].y) then
+			local p = points[i]
+			if px ~= nil then
+				local dx, dy = p.x - px, p.y - py
+				local n = math.floor(math.sqrt(dx * dx + dy * dy) / Dash.SAMPLE)
+				for k = 1, n do
+					if not walkable(px + dx * k / (n + 1), py + dy * k / (n + 1)) then
+						return i - 1
+					end
+				end
+			end
+			if not walkable(p.x, p.y) then
 				return i - 1
 			end
+			px, py = p.x, p.y
 		end
 		return #points
 	end
 
-	local function walkable(x, y)
-		return not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY)
+	local PROBE = FourCC("ratc")
+	local probe, area = nil, nil
+	local hidden = {}
+
+	local function hideItem()
+		local it = GetEnumItem()
+		if it ~= probe and IsItemVisible(it) then
+			hidden[#hidden + 1] = it
+			SetItemVisible(it, false)
+		end
+	end
+
+	-- IsTerrainPathable misses closed gates and pathing blockers; an item placed on them is pushed aside.
+	function Dash.walkable(x, y)
+		if IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY) then
+			return false
+		end
+		if probe == nil then
+			probe = CreateItem(PROBE, x, y)
+			if probe == nil then
+				return true
+			end
+			area = Rect(0.00, 0.00, 128.00, 128.00)
+		end
+		MoveRectTo(area, x, y)
+		EnumItemsInRect(area, nil, hideItem)
+		SetItemVisible(probe, true)
+		SetItemPosition(probe, x, y)
+		local dx, dy = GetItemX(probe) - x, GetItemY(probe) - y
+		SetItemVisible(probe, false)
+		for i = #hidden, 1, -1 do
+			SetItemVisible(hidden[i], true)
+			hidden[i] = nil
+		end
+		return dx * dx + dy * dy <= 100.00
 	end
 
 	function Dash.move(unit, x, y, opts)
@@ -1195,7 +1241,7 @@ do
 		local height = opts.height or 0.00
 		local x0, y0 = GetUnitX(unit), GetUnitY(unit)
 		local points = Dash.path(x0, y0, x, y, duration, Dash.STEP)
-		local last = Dash.stopIndex(points, walkable)
+		local last = Dash.stopIndex(points, Dash.walkable, x0, y0)
 		local stopped = last < #points
 		if height > 0 and stopped and last > 0 then
 			points = Dash.path(x0, y0, points[last].x, points[last].y, duration, Dash.STEP)

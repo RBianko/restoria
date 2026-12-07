@@ -239,11 +239,23 @@ assert(Dash.stopIndex(path, wall(150, 200)) == 4, "stops before a thin wall with
 assert(Dash.stopIndex(path, wall(280, 1000)) == 9, "stops before the blocked end")
 assert(Dash.stopIndex(path, wall(-1, 1000)) == 0, "blocked at once")
 assert(Dash.stopIndex(path, function() return true end) == 10, "free way")
+assert(Dash.stopIndex(path, wall(130, 140)) == 4, "samples between the points see a 10-wide blocker")
+assert(Dash.stopIndex(path, wall(10, 20)) == 10 and Dash.stopIndex(path, wall(10, 20), 0, 0) == 0, "the start point opens the first segment")
 
 -- Dash (game: stubs record what the unit did)
 PATHING_TYPE_WALKABILITY = "walk"
 local blocked = nil
 function IsTerrainPathable(x, y) return blocked ~= nil and x >= blocked end
+local itemBlocked = function() return false end
+function CreateItem(id, x, y) return {x = x, y = y, visible = true} end
+function Rect() return {} end
+function MoveRectTo() end
+function EnumItemsInRect() end
+function IsItemVisible(it) return it.visible end
+function SetItemVisible(it, v) it.visible = v end
+function SetItemPosition(it, x, y) it.x, it.y = x + (itemBlocked(x) and 50 or 0), y end
+function GetItemX(it) return it.x end
+function GetItemY(it) return it.y end
 function GetUnitFlyHeight(u) return u.height or 0 end
 function SetUnitFlyHeight(u, h) u.height = h; u.peak = math.max(u.peak or 0, h) end
 function UnitAddAbility(u, id) u.abilities[code(id)] = 1; return true end
@@ -281,6 +293,12 @@ advance(0.5)
 assert(near(runner.x, 120) and landed.stopped and runner.height == 0, "an arc does not cross a thin blocker with open ground behind it: " .. runner.x)
 assert(near(runner.peak, 150), "the shortened arc still reaches its full height: " .. runner.peak)
 function IsTerrainPathable(x, y) return blocked ~= nil and x >= blocked end
+itemBlocked = function(x) return x >= 130 and x <= 140 end
+runner.x, runner.peak = 0, 0
+Dash.move(runner, 300, 0, {duration = 0.3, onLand = function(u, x, y, stopped) landed = {x = x, stopped = stopped} end})
+advance(0.5)
+assert(near(runner.x, 120) and landed.stopped, "a gate the terrain check misses stops the slide: " .. runner.x)
+itemBlocked = function() return false end
 
 -- Zones
 assert(Zones.tickCount(6, 1) == 6 and Zones.tickCount(15, 1.5) == 10 and Zones.tickCount(4, 0.5) == 8, "tick counts")

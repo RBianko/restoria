@@ -374,11 +374,12 @@ do
 		return cx + d * Cos(angle), cy + d * Sin(angle)
 	end
 
-	local function walkable(x, y)
+	local function terrainWalkable(x, y)
 		return not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY)
 	end
 
-	local function lineOpen(cx, cy, angle, from, to)
+	local function lineOpen(cx, cy, angle, from, to, walkable)
+		walkable = walkable or Dash.walkable
 		for d = from, to, 8 do
 			if not walkable(along(cx, cy, angle, d)) then
 				return false
@@ -387,13 +388,13 @@ do
 		return true
 	end
 
-	-- Lines through (cx, cy) open at both ends and blocked in the middle, as IsTerrainPathable sees them.
-	local function crossings(cx, cy, reach, core)
+	-- Lines through (cx, cy) open at both ends and blocked in the middle, as the check (Dash.walkable by default) sees them.
+	local function crossings(cx, cy, reach, core, walkable)
 		local out = {}
 		for i = 0, 7 do
 			local a = i * bj_PI / 8
-			local ends = lineOpen(cx, cy, a, -reach, -core - 8) and lineOpen(cx, cy, a, core + 8, reach)
-			if ends and not lineOpen(cx, cy, a, -core, core) then
+			local ends = lineOpen(cx, cy, a, -reach, -core - 8, walkable) and lineOpen(cx, cy, a, core + 8, reach, walkable)
+			if ends and not lineOpen(cx, cy, a, -core, core, walkable) then
 				out[#out + 1] = a
 			end
 		end
@@ -434,6 +435,7 @@ do
 				ModifyGateBJ(bj_GATEOPERATION_CLOSE, gate)
 				AT_Wait(0.1)
 				local lines = crossings(def.x, def.y, 300, 200)
+				local terrainLines = crossings(def.x, def.y, 300, 200, terrainWalkable)
 				local probe = itemProbe(def.x, def.y)
 				ModifyGateBJ(bj_GATEOPERATION_OPEN, gate)
 				AT_Wait(0.1)
@@ -443,15 +445,15 @@ do
 						openLines[#openLines + 1] = i * bj_PI / 8
 					end
 				end
-				fact("closed gate " .. def.type .. ": IsTerrainPathable lines blocked in the middle / lines open with the gate open / item pushed from the centre",
-					#lines .. " / " .. #openLines .. " / " .. string.format("%.0f", itemProbe(def.x, def.y)) .. " open, " .. string.format("%.0f", probe) .. " closed")
+				fact("closed gate " .. def.type .. ": lines blocked in the middle by IsTerrainPathable / by Dash.walkable / lines open with the gate open / item pushed from the centre",
+					#terrainLines .. " / " .. #lines .. " / " .. #openLines .. " / " .. string.format("%.0f", itemProbe(def.x, def.y)) .. " open, " .. string.format("%.0f", probe) .. " closed")
 				ModifyGateBJ(bj_GATEOPERATION_CLOSE, gate)
 				AT_Wait(0.1)
 				local angle = lines[1] or openLines[1]
 				local ok, err = pcall(function()
 					AT_Check(angle ~= nil, def.type .. ": no line through the gate")
 					local past = leapAcross(hero, def.x, def.y, angle, 300, "closed " .. def.type)
-					AT_Check(#lines > 0, def.type .. ": IsTerrainPathable does not see the closed gate")
+					AT_Check(#lines > 0, def.type .. ": Dash.walkable does not see the closed gate")
 					AT_Check(past < 0, def.type .. ": leapt over the closed gate, landed " .. string.format("%.0f", past) .. " past its middle")
 				end)
 				if wasOpen then
@@ -469,10 +471,13 @@ do
 					blockers[#blockers + 1] = {x = GetDestructableX(d), y = GetDestructableY(d), name = GetObjectName(t)}
 				end
 			end)
-			local seen, blind = 0, nil
+			local seen, blind, terrainSeen = 0, nil, 0
 			for i = 1, math.min(#blockers, 400) do
 				local b = blockers[i]
 				local lines = crossings(b.x, b.y, 200, 100)
+				if #crossings(b.x, b.y, 200, 100, terrainWalkable) > 0 then
+					terrainSeen = terrainSeen + 1
+				end
 				if #lines > 0 then
 					seen = seen + 1
 					local past = leapAcross(hero, b.x, b.y, lines[1], 200, "blocker " .. b.name .. " " .. seen)
@@ -484,12 +489,12 @@ do
 					blind = b
 				end
 			end
-			fact("placed YTpb/YTpc, and of the first 400 the ones with a line IsTerrainPathable sees blocked in the middle", #blockers .. ", " .. seen)
+			fact("placed YTpb/YTpc, and of those tried the ones with a line blocked in the middle by Dash.walkable / by IsTerrainPathable", #blockers .. ", " .. seen .. " / " .. terrainSeen)
 			if seen == 0 and blind ~= nil then
-				local past = leapAcross(hero, blind.x, blind.y, 0, 200, "blocker IsTerrainPathable reads open")
+				local past = leapAcross(hero, blind.x, blind.y, 0, 200, "blocker Dash.walkable reads open")
 				fact("leap over a blocker IsTerrainPathable reads open: landed past it by", string.format("%.0f", past))
 			end
-			AT_Check(seen > 0, "IsTerrainPathable sees no placed pathing blocker")
+			AT_Check(seen > 0, "Dash.walkable sees no placed pathing blocker")
 		end)
 	end)
 
