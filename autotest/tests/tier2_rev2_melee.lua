@@ -191,7 +191,7 @@ do
 		AT_Equal(life, WARDEN_HP + 15 * s.STR, "level-40 HP from the tier-2 STR template (" .. s.STR .. " STR x 15 + " .. WARDEN_HP .. ")")
 		AT_Equal(mana, WARDEN_MANA + 5 * s.INT, "level-40 mana from the template (" .. s.INT .. " INT x 5 + " .. WARDEN_MANA .. ")")
 		warden(40, function(hero)
-			AT_Equal(BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE), 1, "Wrath is a STR hero")
+			AT_Equal(BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE), 2, "Wrath's primary attribute is INT")
 			AT_Equal(GetUnitAbilityLevel(hero, FourCC("A2U4")), 1, "Primal Balance granted")
 			local attack = Stats.attackDamage(hero)
 			local expected = math.floor(SoulWarden.PRIMAL_SHARE * (s.STR + s.AGI + s.INT)) + 1

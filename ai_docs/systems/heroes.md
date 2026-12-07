@@ -199,11 +199,14 @@ PK test commands) and save v2 stores hero type, level and XP, never attributes.
   AGI > STR > INT; INT heroes (casters, healers, supports, Bard) INT > STR > AGI. Base 21 / 14 / 9 in that order.
 - Gains in that order: tier 1 **1.0 / 0.75 / 0.5** (2.25 per level), tier 2 **1.5 / 0.9 / 0.6** (3.0 per level). Paladin:
   STR 1.2 / INT 1.2 / AGI 0.6 (base 21 / 14 / 9 as a tank).
+- The primary attribute (`upra`) is the first stat of the shape, except the Wrath `H00X`: STR shape, `upra` INT (owner
+  2026-12-07, `tools/objops/fix-wrath-mentors_w3u.json`). The primary only adds the engine's attack bonus, which Primal
+  Balance takes back, so his attack is unchanged; HP, mana, the Bear/Wolf mode and the skills read STR/AGI/INT directly.
 - Every profession hero has `uhpm` 1 (Wrath and Damned too) and `ufoo` 0. `umpm` is unset (stock) except Wrath 60.
 - The tier-2 swap at 40 never lowers a stat, except the stats the new role demotes: Fallen INT (43 → 32, -55 mana) and
   Herald INT (60 → 32, -140 mana; 160 mana at 40 covers Ambush 60 + Rallying Verse 70, the ult is locked until 50).
 - Ops `tools/objops/feat-t2-stats_w3u.json` (112 sets). Damned `H02L` (an `Hjai` copy) got all six stat fields, `upra` INT
-  and `uhpm` 1 (it had none). Values equal to the stock base (Archer `uagp` 1.0 on `Hblm`, Wrath `upra` STR on `Hpal`)
+  and `uhpm` 1 (it had none). Values equal to the stock base (Archer `uagp` 1.0 on `Hblm`)
   will be pruned by the next World Editor save; `tests/hero_stats_test.py` reads them through the stock defaults.
 
 | Hero | Tier | Role | Base S / A / I | Gain S / A / I | At 40 S / A / I (HP) | At 60 S / A / I |
@@ -380,14 +383,15 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   `Damage.onBefore` registered at file load, so before `Difficulty`. The wall ends early on his death. The old toggle
   `A2D2` and its buff `B2D1` are deleted.
 - **Soul Warden** (`heroes/spells/soul_warden.lua`, `SoulWarden`; revision 2; the hero is named Wrath). `H00X` is on the
-  tier-2 STR template since 2026-12-02 ("Hero stats"): `upra` STR, STR 21 + 1.5, AGI 14 + 0.9, INT 9 + 0.6, base HP
+  tier-2 STR template since 2026-12-02 ("Hero stats"), primary attribute INT since 2026-12-07 (`upra`, was STR): STR 21 + 1.5, AGI 14 + 0.9, INT 9 + 0.6, base HP
   `uhpm` 1, base mana `umpm` 60 (kept: 220 mana at 40, 250 at 50 for the 150-mana ult), base damage `ua1b` 0 and dice 1d1, so
   the whole white attack comes from the stats: at level 40 (STR 79, AGI 49, INT 32) the attack is 41 (revision 2 had
   36 with STR 12 + 0.5, AGI 6 + 0.25, INT 10 + 0.4, `upra` INT, `uhpm` 301; HP at 40 is 1186, was 766). **Mode** = Bear while STR >= AGI, else Wolf (`SoulWarden.mode`, read live); every
   skill scales from `S` = max(STR, AGI) (`SkillScaling` stat source `S`). **A2U4 Primal Balance** (lineage U ← A01B
   Druid Armour, passive icon `AEev` 0 %, slot Q): every STR, AGI and INT point is `SoulWarden.PRIMAL_SHARE` 0.25 attack
   (0.5 before the stat template; the tooltip says 0.25): `HeroPassives.refresh`
-  (1 s tick, item changes, level-up) sets the base damage delta `floor(0.25 x (STR + AGI + INT)) - floor(0.5 x STR)` as
+  (1 s tick, item changes, level-up) sets the base damage delta `floor(0.25 x (STR + AGI + INT)) - floor(0.5 x INT)` (the engine's bonus of the primary
+  attribute, read live by `Stats.primaryAttributeDamage`, so the attack is the same with any primary) as
   `UnitDeltas` key `A2U4` (a hero's base damage getter and setter both include the primary bonus, `libs.md`). It shows
   the mode as a buff: hidden self auras `A2U6` (buff `B6U1` Bear Mode) / `A2U7` (`B6U2` Wolf Mode), off the card, plus
   a floating "Bear mode" / "Wolf mode" on a change. Bear: 25 / 27 / 29 / 31 / 33 % of attacks on him lose

@@ -22,6 +22,7 @@ do
 	}
 	local ROLE_LOWERED = {H000 = {INT = true}, H00Q = {INT = true}}
 	local PRIMARY_ID = {STR = 1, INT = 2, AGI = 3}
+	local PRIMARY = {H00X = "INT"}
 	local HP_PER_STR = 15
 
 	function HeroStatsTemplate.role(code)
@@ -29,7 +30,7 @@ do
 	end
 
 	function HeroStatsTemplate.primary(code)
-		return ORDER[ROLE[code]][1]
+		return PRIMARY[code] or ORDER[ROLE[code]][1]
 	end
 
 	function HeroStatsTemplate.stats(code, tier, level)
