@@ -468,25 +468,40 @@ do
 		return table.concat(codes, ",")
 	end
 
+	local function tally(totals)
+		local out = {}
+		for code, n in pairs(totals) do
+			out[#out + 1] = n > 1 and (code .. "x" .. n) or code
+		end
+		table.sort(out)
+		return table.concat(out, ",")
+	end
+
+	-- Returns "code" or "codexN" per item type (N = items, charges summed) and the item handles per type.
 	-- Noaru's carried I013/I007 are not dropped on death; they vanish with the corpse.
-	local function killForLoot(id)
+	function BT_KillForLoot(id, kill)
 		local boss = Boss.unit(id)
 		local x, y = GetUnitX(boss), GetUnitY(boss)
 		local before = {}
 		for _, it in ipairs(itemsNear(x, y)) do
 			before[it] = true
 		end
-		BT_Kill(id)
+		;(kill or BT_Kill)(id)
 		AT_Wait(1)
-		local codes = {}
+		local totals, handles = {}, {}
 		for _, it in ipairs(itemsNear(x, y)) do
 			if not before[it] then
-				codes[#codes + 1] = itemCode(GetItemTypeId(it))
+				local code = itemCode(GetItemTypeId(it))
+				totals[code] = (totals[code] or 0) + math.max(1, GetItemCharges(it))
+				handles[code] = (handles[code] or 0) + 1
 				RemoveItem(it)
 			end
 		end
-		table.sort(codes)
-		return table.concat(codes, ",")
+		return tally(totals), handles
+	end
+
+	local function killForLoot(id)
+		return (BT_KillForLoot(id))
 	end
 
 	local function lootRow(id)
@@ -497,27 +512,35 @@ do
 		end
 	end
 
-	local function expectedLoot(id)
-		local expected = {}
-		for _, entry in ipairs(lootRow(id).entries) do
-			if entry.when == nil or entry.when() then
-				expected[#expected + 1] = entry.code
-			end
+	function BT_ExpectedLoot(id, players, roll)
+		local totals = {}
+		for _, hit in ipairs(Drops.rollBoss(lootRow(id).groups, players, function() return roll end)) do
+			totals[hit.entry.code] = (totals[hit.entry.code] or 0) + hit.count
 		end
-		table.sort(expected)
-		return table.concat(expected, ",")
+		return tally(totals)
 	end
 
-	-- Every Drops roll hits, so each kill must drop its whole row exactly once, the first kill included.
+	function BT_WithLoot(players, roll, fn)
+		local random, participants = Drops.random, Drops.participants
+		Drops.random = function() return roll end
+		Drops.participants = function() return players end
+		local ok, err = pcall(fn)
+		Drops.random, Drops.participants = random, participants
+		if not ok then
+			error(err, 0)
+		end
+	end
+
+	local function expectedLoot(id)
+		return BT_ExpectedLoot(id, 3, 0)
+	end
+
+	-- Random 0 at 3 participants: every slot takes its first entry, every chance group hits; the first kill and a respawn alike.
 	local function checkRespawnLoot(id)
 		local def = Boss.get(id)
 		AT_Check(def.unit == def.preplaced and UnitAlive(def.unit), id .. ": the preplaced boss is gone; this test must run before the others kill it")
-		local native = Drops.random
 		local gatesOn = IsTriggerEnabled(gg_trg_OpenGates)
-		Drops.random = function()
-			return 0
-		end
-		local ok, err = pcall(function()
+		local ok, err = pcall(BT_WithLoot, 3, 0, function()
 			BT_Leave()
 			local carry = table.concat(def.carry or {}, ",")
 			AT_Equal(carried(def.unit), carry, id .. " preplaced inventory")
@@ -546,7 +569,6 @@ do
 			AT_Equal(killForLoot(id), expectedLoot(id), id .. " respawned drops")
 			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned after the second kill")
 		end)
-		Drops.random = native
 		if not gatesOn then
 			DisableTrigger(gg_trg_OpenGates)
 		end
@@ -559,26 +581,113 @@ do
 		end)
 	end
 
-	-- Every chance roll misses (100 is above all of Cospar's chances), so the three items come from the minimum rule.
-	AT_Test("boss_drops_at_least_three", function()
-		local id = "cospar"
+	local function alive(id)
 		if Boss.get(id).state == Boss.DEAD then
 			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned")
 			AT_Wait(0.5)
 		end
-		local native = Drops.random
-		Drops.random = function()
-			return 100
-		end
-		local ok, err = pcall(function()
+	end
+
+	-- Random 100: every chance group misses and each slot gives its last entry.
+	AT_Test("boss_drops_slots", function()
+		local id = "cospar"
+		alive(id)
+		BT_WithLoot(3, 100, function()
 			BT_Leave()
-			local loot = killForLoot(id):gsub("I581,?", ""):gsub(",$", "")
-			AT_Log("INFO " .. id .. " drops with every roll missing: [" .. loot .. "]")
-			AT_Equal(loot, "I594,I595,I596", id .. " leaves three items with every roll missing")
+			local loot, handles = BT_KillForLoot(id)
+			loot = loot:gsub("I581,?", ""):gsub(",$", "")
+			AT_Log("INFO " .. id .. " drops at random 100, 3 participants: [" .. loot .. "]")
+			AT_Equal(loot, "I029x4,I038,I58D,I595,I596", id .. " gives the always group and one item per slot")
+			AT_Equal(handles.I029, 4, "four Gold Coins, one item each")
 			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned after the kill")
 			AT_Wait(0.5)
 		end)
-		Drops.random = native
+	end)
+
+	-- Random 0 at 3 participants: stacks are one item with charges, coins separate items, one announce line per hit.
+	AT_Test("boss_drops_stacks_and_announce", function()
+		local id = "vulfern"
+		alive(id)
+		BT_WithLoot(3, 0, function()
+			BT_Leave()
+			local mark = #AT_Messages
+			local loot, handles = BT_KillForLoot(id)
+			AT_Log("INFO " .. id .. " drops at random 0, 3 participants: [" .. loot .. "]")
+			AT_Equal((loot:gsub(",?I02L", "")), "I001,I01B,I01Fx3,I01Hx2,I029x2,I02A", id .. " loot")
+			AT_Equal(handles.I01F, 1, "Animal Skin x3 is one stack")
+			AT_Equal(handles.I01H, 1, "Torn Cloth x2 is one stack")
+			AT_Equal(handles.I029, 2, "two Gold Coins")
+			local coins, skins = false, false
+			for i = mark + 1, #AT_Messages do
+				coins = coins or AT_Messages[i]:find("Gold Coin x2", 1, true) ~= nil
+				skins = skins or AT_Messages[i]:find("Animal Skin x3", 1, true) ~= nil
+			end
+			AT_Check(coins and skins, "the announce shows Gold Coin x2 and Animal Skin x3")
+			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned after the kill")
+			AT_Wait(0.5)
+		end)
+	end)
+
+	-- The participant count comes through the Drops.participants hook: 1 sizes slots at 1 item and every count at 1, 5 at 2 items and counts for 5.
+	AT_Test("boss_drops_participants_scale", function()
+		local id = "vulfern"
+		for _, case in ipairs({
+			{players = 1, loot = "I001,I01B,I01F,I01H,I029,I02A", coins = 1},
+			{players = 5, loot = "I001,I002,I00K,I01B,I01Fx5,I01Hx3,I01Z,I029x3,I02A", coins = 3},
+		}) do
+			alive(id)
+			BT_WithLoot(case.players, 0, function()
+				BT_Leave()
+				AT_Equal((BT_ExpectedLoot(id, case.players, 0):gsub(",?I02L", "")), case.loot, "rolled loot for " .. case.players)
+				local loot, handles = BT_KillForLoot(id)
+				AT_Log("INFO " .. id .. " drops for " .. case.players .. " participants: [" .. loot .. "]")
+				AT_Equal((loot:gsub(",?I02L", "")), case.loot, id .. " loot for " .. case.players .. " participants")
+				AT_Equal(handles.I029, case.coins, "Gold Coins for " .. case.players)
+				AT_Equal(handles.I01F, 1, "Animal Skin is one stack for " .. case.players)
+				AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned after the kill")
+				AT_Wait(0.5)
+			end)
+		end
+	end)
+
+	-- No hook: the count is the players whose units hit the boss in this fight (Player(0)'s hero and a Player(1) footman).
+	AT_Test("boss_drops_participants_from_damage", function()
+		local id = "vulfern"
+		alive(id)
+		AT_Check(GetPlayerController(Player(1)) == MAP_CONTROL_USER, "Player(1) is not a user slot, so the meter would not count it")
+		local real, random = Drops.participants, Drops.random
+		local seen = nil
+		Drops.participants = function(def)
+			seen = real(def)
+			return seen
+		end
+		Drops.random = function() return 0 end
+		local blue = nil
+		local ok, err = pcall(function()
+			BT_MechanicsFight(id, {}, {}, function(def)
+				PauseUnit(def.unit, true)
+				SetUnitInvulnerable(def.unit, false)
+				local h = BT_Hero()
+				blue = CreateUnit(Player(1), FourCC("hfoo"), GetUnitX(def.unit) + 200, GetUnitY(def.unit), 0.00)
+				PauseUnit(blue, true)
+				local since = #BT_Events
+				Damage.deal(h, def.unit, 100, Damage.PHYSICAL)
+				AT_Check(BT_WaitEvent(since, id, "start", 1) ~= nil, "no fight start")
+				local _, landed = Damage.deal(blue, def.unit, 100, Damage.PHYSICAL)
+				AT_Check(landed > 0, "the Player(1) footman's hit did not land")
+				AT_Equal(BossMeter.participants(id, def.gen), 2, "participants during the fight")
+				local loot = BT_KillForLoot(id)
+				AT_Log("INFO " .. id .. " drops for a two-player fight: [" .. loot .. "]")
+				AT_Equal(seen, 2, "participants the loot roll saw")
+				AT_Equal((loot:gsub(",?I02L", "")), "I001,I01B,I01Fx2,I01H,I029,I02A", id .. " loot for 2 participants")
+			end)
+		end)
+		Drops.participants, Drops.random = real, random
+		if blue ~= nil then
+			RemoveUnit(blue)
+		end
+		BossMeter.hide(Player(0))
+		alive(id)
 		AT_Check(ok, err)
 	end)
 

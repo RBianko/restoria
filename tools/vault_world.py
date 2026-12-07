@@ -214,7 +214,7 @@ def drop_section(row, names, conditions):
         if link(name) not in links:
             links.append(link(name))
         return link(name), (conditions.get(code, "по условию") if entry.get("when") else "")
-    if "groups" in row:
+    if "boss" not in row:
         for group in row["groups"]:
             total = sum(e["weight"] for e in group["entries"])
             for entry in group["entries"]:
@@ -223,11 +223,27 @@ def drop_section(row, names, conditions):
                               "%g %%" % round(group["chance"] * entry["weight"] / total, 2), note))
         mode = "группы роллятся независимо, выпавшая группа даёт один свой предмет по весу"
         return "Режим: %s.\n\n%s" % (mode, md_table(["Группа", "Шанс группы", "Предмет", "Шанс за убийство", "Примечание"], table)), links
-    for entry in row["entries"]:
-        name, note = item(entry)
-        table.append((name, "%g %%" % entry["chance"], note))
-    mode = "каждая строка роллится отдельно"
-    return "Режим: %s.\n\n%s" % (mode, md_table(["Предмет", "Шанс", "Примечание"], table)), links
+    for group in row["groups"]:
+        total = sum(e.get("weight") or 0 for e in group["entries"])
+        for entry in group["entries"]:
+            name, note = item(entry)
+            count = entry.get("count") or 1
+            if count > 1:
+                name += " x%d" % count
+            if group["kind"] == "always":
+                rule, chance = "всегда", "всегда"
+            elif group["kind"] == "slot":
+                rule, chance = "слот", "%g %%" % round(100 * entry["weight"] / total, 2)
+            else:
+                rule = "шанс %g %%" % group["chance"]
+                chance = "%g %%" % round(group["chance"] * entry["weight"] / total, 2)
+            if group.get("scaled"):
+                note = "; ".join(n for n in (note, "количество растёт с участниками") if n)
+            table.append((group["name"], rule, name, chance, note))
+    mode = ("всегда — каждый предмет; слот — 1 предмет по весу, 2 разных при 4-7 участниках убийства; шанс — один бросок, "
+            "попадание даёт 1 предмет по весу. Количество указано для 3 участников; где отмечено, при p участниках "
+            "оно max(1, round(количество × p / 3)). Шанс за убийство — при 1-3 участниках")
+    return "Режим: %s.\n\n%s" % (mode, md_table(["Группа", "Правило", "Предмет", "Шанс за убийство", "Примечание"], table)), links
 
 
 def trophy_conditions():

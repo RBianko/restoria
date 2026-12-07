@@ -1,10 +1,10 @@
 # Boss loot: slot tables for the ten bosses
 
-Design, 2026-12-07. Nothing here is implemented yet. It replaces the per-row chances and the minimum-3 rule in `src/systems/drops.lua` (`BOSSES`, `Drops.rollBoss`, `Drops.atLeast`) with slot groups. The proposal the owner saw first is the vault note `1 Обзор/Ресерч дроп боссов.md`. The numbers come from a scratch simulation (20 000 kills per case), and the formulas are in section 4.
+Design, 2026-12-07. Built on 2026-12-07 (branch `feat/boss-loot-slots`) as reconciled here with the owner decisions; the code is `src/systems/drops.lua` (`BOSSES`, `Drops.rollBoss`) and `src/systems/boss_meter.lua` (`BossMeter.participants`), the as-built reference is `ai_docs/systems/game_systems.md` "Drops". It replaced the per-row chances and the minimum-3 rule (`Drops.atLeast`, `Drops.BOSS_MINIMUM`, both removed) with slot groups. The proposal the owner saw first is the vault note `1 Обзор/Ресерч дроп боссов.md`. The numbers come from a scratch simulation (20 000 kills per case), and the formulas are in section 4.
 
 Fixed by the owner:
 
-- A slot gives 1 item of its list at 1-3 players and 2 different items at 4-7 players. A boss has a gear slot, a recipe slot and a book slot. Groups roll independently.
+- A slot gives 1 item of its list at 1-3 participants and 2 different items at 4-7 participants (the players who took part in the kill, see below). A boss has a gear slot, a recipe slot and a book slot. Groups roll independently.
 - Balance the drops by level. Add items where a boss has none: recipes, level-up books and expensive resources.
 - Finished craft results (set pieces) drop finished only from bosses; creeps drop the recipe.
 - Quest and chain trophies do not change.
@@ -23,17 +23,18 @@ Fixed by the owner:
 
 | Group | Rule | Used for |
 |---|---|---|
-| `always` | every entry drops, `count` copies; a count may be `{a, b}`: `a` at 1-3 players, `b` at 4-7 | coins (count rises with level), the boss's own material, the zone material |
-| `gear` slot | 1 item at 1-3 players, 2 different items at 4-7, picked by weight | boss-named items, finished set pieces, band items |
+| `always` | every entry drops; `count` is the number for 3 participants, scaled to the kill's participants | coins (count rises with level), the boss's own material, the zone material |
+| `gear` slot | 1 item at 1-3 participants, 2 different items at 4-7, picked by weight | boss-named items, finished set pieces, band items |
 | `recipes` slot | same | recipe scrolls of the band |
 | `books` slot | same | profession books (bosses 1-3), skill books `I02Y`-`I038`, tier-2 books `I2B1`-`I2B3`, Ultimate Tome |
-| chance group | one roll against `chance`; a hit drops 1 item by weight (the creep group rule) | `materials` (expensive refined resources), `unique` (the boss uniques) |
-| `trophies` | `always`, entries gated by `when` | chain trophies (appended by the `Chain.STEPS` loop), Taro's key |
+| chance group | one roll against `chance`; a hit drops 1 item by weight (the creep group rule); `materials` stacks scale like `always` counts, `unique` never | `materials` (expensive refined resources), `unique` (the boss uniques) |
+| `trophies` | `always`, entries gated by `when`, never scaled | chain trophies (appended by the `Chain.STEPS` loop), Taro's key |
 
-- **Weights.** Inside a slot the per-kill chance at 1-3 players is weight / sum of the group's weights. Most slots sum to 100, so the weight is the percent. At 4-7 players the slot draws twice without replacement: the second item is drawn from the rest by the same weights, so a heavy entry is almost certain and a light one roughly doubles.
-- **Minimum-3 rule goes away.** A kill is never empty because `always` and the three slots never miss. At 1-3 players the lowest is 5 kinds. `Drops.BOSS_MINIMUM`, `Drops.atLeast` and today's `Drops.rollBoss` are removed.
+- **Weights.** Inside a slot the per-kill chance at 1-3 participants is weight / sum of the group's weights. Most slots sum to 100, so the weight is the percent. At 4-7 participants the slot draws twice without replacement: the second item is drawn from the rest by the same weights, so a heavy entry is almost certain and a light one roughly doubles.
+- **Minimum-3 rule goes away.** A kill is never empty because `always` and the three slots never miss. At 1-3 participants the lowest is 5 kinds. `Drops.BOSS_MINIMUM` and `Drops.atLeast` are removed; `Drops.rollBoss` is the slot roll.
 - **Item levels.** No entry needs a hero level above the boss's own level (the level is the item's hit points, checked on pickup). The one exception is Askara (37), who drops her own level 40 set, as she does today.
-- **Counts** come from the levels: early bosses get 2-3 coins and one stack of the zone resource; late bosses get 4-6 coins, 3-6 zone materials and their boss material. The boss material (not Grif's Heartwood) doubles at 4-7 players, because the recipe slot then also gives 2 recipes.
+- **Counts** come from the levels: early bosses get 2-3 coins and one stack of the zone resource; late bosses get 4-6 coins, 3-6 zone materials and their boss material. These are the numbers for 3 participants. Every `always` count and every `materials` stack becomes `max(1, floor(count * p / 3 + 0.5))` at `p` participants (owner, 2026-12-07; it replaced the first draft's "boss material doubles at 4-7 players" and the fixed coins). Slot items, uniques and trophies stay 1.
+- **Participants.** `p` is the number of players whose units dealt damage to the boss or its fight-owned adds, or healed inside the fight area, during the fight that ended in the kill: the rows of the boss damage meter for that fight (`BossMeter.participants(id, gen)`), at least 1. A death with no fight (a script kill of an idle boss) counts 1. Never the players in the game.
 - **Expensive resources** are a `materials` chance group of 50-80 %. It holds the refined resources the boss's own recipes need, for example Steel, Cloth and Leather at Cospar, and Hardened Steel, Improved Wood and Quality Leather in Frozen Valley.
 
 ## 2. Tables per boss
@@ -41,8 +42,8 @@ Fixed by the owner:
 Columns:
 
 - **Lvl**: the item level (hit points), shown for gear and skill books.
-- **Weight or count**: the weight in slots and chance groups, `xN` in `always` (`x1 / 2` = 1 at 1-3 players, 2 at 4-7).
-- **At 1-3 players**: the per-kill chance at the balance point (for chance groups, group chance x weight share).
+- **Weight or count**: the weight in slots and chance groups, `xN` in `always`; counts are for 3 participants and scale (section 1).
+- **At 1-3 players**: the per-kill chance at 1-3 participants (for chance groups, group chance x weight share).
 - **Change**: compared to today's row. "**new**" means the entry is not on this boss today; "(on X today)" names the boss it moves from or shares with.
 
 ### Vulfern
@@ -184,7 +185,7 @@ Level 35, Bandit Camps (25-35); gates Frozen Valley. The three set recipes need 
 | Group | Item | Lvl | Weight or count | At 1-3 players | Change |
 |---|---|---|---|---|---|
 | always | `I029` Gold Coin |  | x4 | always | **new** |
-| always | `I596` Cospar's Seal |  | x1 / 2 | always | today 50 % |
+| always | `I596` Cospar's Seal |  | x1 | always | today 50 % |
 | gear slot | `I588` Roadwarden Bulwark | 30 | 1 | 16.7 % | **new** |
 | gear slot | `I589` Highwayman's Dirk | 30 | 1 | 16.7 % | **new** |
 | gear slot | `I58A` Exile's Prayer Orb | 30 | 1 | 16.7 % | **new** |
@@ -209,7 +210,7 @@ Level 37, Frozen Valley (35-45). Caster boss: Askara's set, caster level 35 item
 | Group | Item | Lvl | Weight or count | At 1-3 players | Change |
 |---|---|---|---|---|---|
 | always | `I029` Gold Coin |  | x4 | always | today 100 % + 50 % |
-| always | `I03J` Askara's Silent Veil |  | x1 / 2 | always | today 100 % |
+| always | `I03J` Askara's Silent Veil |  | x1 | always | today 100 % |
 | always | `I03I` Frost Shard |  | x3 | always | today 100 % + 100 % + 100 % |
 | gear slot | `I03Q` Askara's Shroud | 40 | 30 | 30 % | today 25 % |
 | gear slot | `I03R` Askara's Hushwand | 40 | 20 | 20 % | **new** |
@@ -234,7 +235,7 @@ Level 41, Frozen Valley (35-45). Agility boss: Packleader's set, Hoarfrost Tread
 | Group | Item | Lvl | Weight or count | At 1-3 players | Change |
 |---|---|---|---|---|---|
 | always | `I029` Gold Coin |  | x4 | always | today 100 % + 50 % |
-| always | `I03K` Cronk's Fang |  | x2 / 4 | always | today 100 % + 50 % |
+| always | `I03K` Cronk's Fang |  | x2 | always | today 100 % + 50 % |
 | always | `I03I` Frost Shard |  | x4 | always | today 100 % + 100 % + 100 % |
 | gear slot | `I03T` Packleader's Longbow | 40 | 30 | 30 % | today 25 % |
 | gear slot | `I03U` Packleader's Arrows | 40 | 20 | 20 % | **new** |
@@ -259,7 +260,7 @@ Level 45, Frozen Valley (35-45); gates The Deadly Way (45-55). Strength boss: Fr
 | Group | Item | Lvl | Weight or count | At 1-3 players | Change |
 |---|---|---|---|---|---|
 | always | `I029` Gold Coin |  | x5 | always | today 100 % + 50 % |
-| always | `I03L` Balar's Frozen Heart |  | x1 / 2 | always | today 100 % |
+| always | `I03L` Balar's Frozen Heart |  | x1 | always | today 100 % |
 | always | `I03I` Frost Shard |  | x5 | always | today 100 % + 100 % + 100 % |
 | gear slot | `I03P` Frostbound Girdle | 40 | 30 | 30 % | today 25 % |
 | gear slot | `I03N` Frostbound Aegis | 40 | 20 | 20 % | **new** |
@@ -369,6 +370,24 @@ Reading:
 - **Kinds per kill** go from 5.5 to 6.9 at 3 players and are never below 5. At 5 players they are 8.5 to 9.9 (at most 11), because the three slots double.
 - **No gear list comes out whole in two kills** at 3 or 5 players (0 % in the simulation for every boss).
 
+The 5p columns above are the first draft's scaling (only the boss material doubled). With the participant rule as built (counts and material stacks scaled by `max(1, floor(count * p / 3 + 0.5))`, slots 1 or 2 by participants), the same simulation (20 000 kills, same value rules) gives:
+
+| Boss | Lvl | Kinds 1p | Value 1p | Kinds 3p | Value 3p | Kinds 5p | Gear 5p | Value 5p | Value 5p per participant |
+|---|---|---|---|---|---|---|---|---|---|
+| Vulfern | 5 | 5-6 (5.5) | 1082 | 5-6 (5.5) | 1234 | 8-9 (8.5) | 2.00 | 2395 | 479 |
+| Bernaoz | 10 | 5-6 (5.6) | 1906 | 5-6 (5.6) | 2043 | 8-9 (8.6) | 2.00 | 3986 | 797 |
+| Taro | 12 | 5-6 (5.6) | 1941 | 5-6 (5.6) | 2079 | 8-9 (8.6) | 2.00 | 4064 | 813 |
+| Amatista | 20 | 5-6 (5.8) | 2033 | 5-6 (5.8) | 2654 | 8-9 (8.8) | 2.00 | 4906 | 981 |
+| Noaru | 27 | 5-6 (5.7) | 3340 | 5-6 (5.7) | 3963 | 8-9 (8.7) | 2.00 | 7609 | 1522 |
+| Cospar | 35 | 5-6 (5.6) | 5300 | 5-6 (5.6) | 5991 | 8-9 (8.6) | 2.00 | 11709 | 2342 |
+| Askara | 37 | 6-8 (6.7) | 6824 | 6-8 (6.7) | 7362 | 9-11 (9.7) | 2.12 | 13889 | 2778 |
+| Cronk | 41 | 6-8 (6.7) | 6892 | 6-8 (6.7) | 8012 | 9-11 (9.7) | 2.12 | 14559 | 2912 |
+| Balar | 45 | 6-8 (6.7) | 7947 | 6-8 (6.7) | 8684 | 9-11 (9.7) | 2.10 | 16194 | 3239 |
+| Grif | 55 | 6-8 (6.9) | 11164 | 6-8 (6.9) | 12644 | 9-11 (9.9) | 2.28 | 22920 | 4584 |
+
+- A solo kill is worth 77-93 % of a 3-participant kill (every scaled count is at least 1, slot items are the same); the whole kill goes to one player, so per head solo is 2.3-2.8 times a 3-participant share.
+- Per participant a 5-participant kill (value / 5) is 9-17 % above a 3-participant share (value / 3), because the three slots double while 5 heads share them.
+
 Places where the first draft broke the curve, and the fix:
 
 1. **Vulfern at 5 players.** With three gear entries, the whole list came out in two kills 49 % of the time. Fix: added the two Wolf Forest rings `I00A` and `I00C`.
@@ -386,30 +405,31 @@ Places where the first draft broke the curve, and the fix:
    - Askara's Frost Shards go 3 / 4 / 5 for Askara / Cronk / Balar, and Askara's books are 50/50.
    - G1 (Cospar's Gilded Sabre) brings Cospar to 6473 and the step to about +890.
 
-## 5. Rules for the implementer
+## 5. Rules as built
 
 ### Data shape (on top of the creep `groups` format)
 
 ```lua
 {boss = "askara", groups = {
-	{name = "always", always = true, items = {{"I029", count = 4}, {"I03J", count = {1, 2}}, {"I03I", count = 3}}},
+	{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}}},
 	{name = "gear", slot = true, items = {{"I03Q", 30}, {"I03R", 20}, {"I03S", 20}, {"I03B", 15}, {"I03C", 15}}},
 	{name = "recipes", slot = true, items = {{"I561", 40}, {"I03Z", 30}, {"I044", 30}}},
 	{name = "books", slot = true, items = {{"I037", 50}, {"I038", 50}}},
-	{name = "materials", chance = 60, items = {{"I01Y", 1, count = 2}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
+	{name = "materials", chance = 60, scaled = true, items = {{"I01Y", 1, count = 2}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
 	{name = "unique", chance = 12, items = {"I03W"}},
 }},
 ```
 
-- **Group kind.** A group carries exactly one of `always = true`, `slot = true` or `chance = n`. Creep groups keep `chance` only, so `always` and `slot` are rejected there.
+- **Group kind.** A group carries exactly one of `always = true`, `slot = true` or `chance = n`. Creep groups keep `chance` only, so `always`, `slot`, `scaled` and `count` are rejected there.
+- **`scaled = true`** (on `always` and chance groups, rejected on slots): every count of the group is the number for 3 participants and becomes `Drops.scale(count, p)` = `max(1, floor(count * p / 3 + 0.5))`. The ten rows set it on `always` and `materials`; `unique` and `trophies` have no flag, so a unique or a trophy stays 1.
 - **Entries:**
   - In `always`: `"I029"` (count 1) or `{"I029", count = n}`; a weight is rejected.
   - In slot and chance groups: `"I03W"` (weight 1) or `{"I03Q", weight, count = n}`.
   - Any table entry may carry `when`; `{make = ..., weight = n}` stays valid.
-- **`count`** is a positive integer, or `{a, b}` with `1 <= a <= b`: `a` at 1-3 players, `b` at 4-7. It must not exceed the item's stack limit (`ItemStackConfig`: `I020` 5, others 25).
-- **Slot size:** `Drops.slotSize(n)` = 1 for n <= 3 and 2 otherwise. The player count at death time is `Difficulty.current()` (the same count that scales boss HP).
+- **`count`** is a positive integer (the `{a, b}` form of the first draft is rejected). A stack above the item's stack limit (`ItemStackConfig`: `I020` 5, others 25) is split at spawn, so a large party never loses charges.
+- **Slot size:** `Drops.slotSize(p)` = 1 for p <= 3 and 2 otherwise, `p` = the participants of the kill.
+- **Participants:** `Drops.participants(def)` = `BossMeter.participants(def.id, def.gen)`: the number of meter rows (players with damage or healing) of the fight with that `gen`, read from the running record or from the one its death finished, 0 without one; the death handler takes `max(1, ...)`. It works in either order of the death handlers: production registers `Boss.init` (its death handler emits `death`, which finishes the meter record) before `Drops.init`, and `tests/boss_loot_participants_test.lua` checks both orders and the order in `trigger_init.lua`. `start` and `respawn` clear the finished count, so a death with no fight since counts 1. Tests replace `Drops.participants` (a hook like `Drops.random`).
 - **Trophies.** The `Chain.STEPS` loop appends `{step.trophy, when = function() return Chain.trophyDrops(step.id) end}` to the row's `trophies` group and creates `{name = "trophies", always = true, items = {}}` when the row has none. Taro's key `I019` sits in Taro's `trophies` group.
-- The full `BOSSES` table is in the appendix, ready to paste.
 
 ### Roll (pure, `Drops.rollBoss(groups, players, random)`)
 
@@ -420,49 +440,36 @@ Groups are rolled in table order, and the result is a list of `{entry = compiled
    1. The pool is the open entries.
    2. Draw `min(slotSize, #pool)` times with `Drops.pickWeighted(pool, random())`, removing each pick from the pool (one `random()` per pick).
    3. A pool with no open entry drops nothing.
-3. **Chance group:** exactly `Drops.rollGroups`: one `random()` against `chance`, one for the pick, and it is skipped when no entry is open.
+3. **Chance group:** the creep rule: one `random()` against `chance`, one for the pick, and it is skipped when no entry is open.
 
 `random() = 0` makes every chance group hit and every slot take its first entries in order. `random() = 100` makes every chance group below 100 miss and every slot take its last entries. The autotests use these two values.
 
 ### Spawn and announce
 
-- `Drops.spawn` takes `{entry, count}` hits (a bare entry still means count 1, so the creep path is unchanged).
-- When the created item has charges (resources, `iuse` 1), it is one item with `SetItemCharges(item, count)`. Otherwise `count` items are made (Gold Coin, keys).
+- `Drops.spawn` takes `{entry, count}` hits (a bare entry still means count 1, so the creep path is unchanged) and returns the items and one `{item, count}` line per hit.
+- When the created item has charges (resources, `iuse` 1), it takes the count as charges (more stacks past the stack limit). Otherwise `count` items are made (Gold Coin, keys).
 - The announce prints one line per hit: the item name, plus ` x<count>` when the count is above 1.
 
 ### Validation (`Drops.compile`, at load)
 
 - A boss row has `boss` and `groups`. An old `items` row is rejected.
 - Group names are unique within a row, and every group has at least one entry.
-- Slot groups:
-  - At least 2 entries; a single entry belongs in `always`.
-  - No rawcode twice in one slot, because 2 different items are promised.
-  - Weights above 0.
+- Slot groups: at least 2 entries; no rawcode twice in one slot; weights above 0.
 - A boss row has at least one `always` or slot group with an ungated entry, so a kill is never empty.
 - `Drops.verify` walks the boss groups as it walks the creep groups (item exists, maker registered, boss defined).
 
-### Tests and tools that read `BOSSES` or `Drops.bosses`
+### Tests and tools
 
-| File | Today | Change |
-|---|---|---|
-| `tests/drops_test.lua` | `#Drops.bosses == 10`; `bossRow(id).entries`; the minimum-3 block (`BOSS_MINIMUM`, `atLeast`, `rollBoss`, the Cospar 20 000-kill check); `onDeath` expects 12 / 11 Vulfern items, 17 Grif items and the Cospar miss case | Pin the ten rows with a `describe()` table like the creep `TABLE`. Replace the minimum-3 block with slot tests: 1 item at 3 players and 2 distinct at 4; count `{1, 2}`; `when` inside a slot; weight frequencies with a seeded random; a slot pool smaller than the size; never empty. Recount `onDeath` with `random = 0`: Vulfern gives `I029` x2, `I01F` x3, `I02A`, `I01B`, `I001`, `I01H` x2 and `I02L` while its quest is idle |
-| `autotest/tests/bosses.lua` | `expectedLoot(id)` takes every entry (all rolls hit at 0); `boss_drops_at_least_three` expects Cospar `I594, I595, I596` at random 100 | `expectedLoot` becomes the codes of `Drops.rollBoss(row.groups, Difficulty.current(), function() return 0 end)`. Replace the test with `boss_drops_slots`: Cospar at random 100 and 1-3 players gives `I029`, `I596`, `I58D`, `I595`, `I038` (+ `I581` while idle) |
-| `autotest/tests/bandit_sets.lua` `bs_cospar_drop_row` | checks entries 1-4 = `I593`-`I596` at 15/15/15/50, entry 5 = `I581` | check the `always` group has `I596` count `{1, 2}`, `recipes` is a slot of `I593`-`I595`, and `trophies` holds `I581` |
-| `autotest/tests/deadly_way_items.lua` `dw_grif_loot_row` | `#row.entries == 17`; entry 17 = Tome at 25 % | the `books` slot holds `Ultimates.TOME` with weight 20; `unique` is a 28 % group of `I520`-`I522` |
-| `autotest/tests/drops.lua` `drops_make_entry` | builds entries with `Drops.compileItems` | build a one-group row with `Drops.compileGroups`; drop `compileItems` once nothing uses it |
-| `autotest/tests/quest_chains.lua` `chain_trophy_drops_when_idle` | random 100, counts `I583` | unchanged: trophies sit in an `always` group gated by `when` |
-| `tests/item_rules_test.py` | `BOSSES` from `item_style.drop_tables`, `len == 10`, `boss_loot` set | parse groups. Add: each boss group holds one kind (`gear` = equipment, `recipes` = `iwbr` scrolls, `books` = books, `materials` = `rat3`, `unique` = `Unique` tooltip); a gear slot has at least 3 entries; no entry above the boss's unit level (`ulev`), Askara's level 40 set excepted; finished set pieces only in boss rows |
-| `tools/item_style.py` `drop_tables` | regex for `{boss = "x", items = {...}}` | parse boss groups like creep groups (`always`, `slot`, `chance`, `count`); `boss_loot` = every code in every group. Rerun `python3 -I tools/item_style.py lint` |
-| `tools/vault_world.py` `drop_section` | boss rows print "каждая строка роллится отдельно" | print per group: "всегда" with the count, "слот: 1 предмет (2 при 4-7 игроках)" with the weight share, "шанс N %". Trophy conditions from `when`. Then `python3 tools/vault_export.py` |
+| File | What it checks |
+|---|---|
+| `tests/drops_test.lua` | `BOSS_TABLE` pins the ten rows against the appendix; kinds per kill at 3 participants (minimum at least 5, mean 5-7; the Frozen Valley bosses and Grif reach 8 with materials and a unique), three slots per boss, at least 5 gear entries, no rawcode in two groups; slot size 1 at 1-3 and 2 different at 4-7; `Drops.scale` at 1, 3, 5, 7; weight frequencies at 3 and 4 participants (analytic draw-without-replacement odds); chance groups, `when` trophies, a slot smaller than its size; validation errors; spawn stacks and coins; `onDeath` at 0, 1, 3 and 5 participants |
+| `tests/boss_loot_participants_test.lua` | real `BossMeter` and `Drops`: damage to the boss or an add, or a heal in the fight area, makes a participant; non-user damage and heals outside do not; 5 participants roll 2 items per slot and counts for 5; a death after a respawn or a reset with no fight rolls for 1; both orders of the death handlers; the order in `trigger_init.lua` |
+| `tests/item_rules_test.py` | every dropped rawcode is an item of `war3map.w3t`; each boss group holds one kind (`gear` = equipment, `recipes` = `iwbr`, `books` = profession books and `texp` spellbooks, `materials` = `rat3`, `unique` = `Unique` tooltip); `scaled` exactly on `always` and `materials`; no entry above the boss's `Boss.define` level, Askara's level 40 set excepted |
+| `autotest/tests/bosses.lua` | `<boss>_respawn_drops_loot` (random 0, 3 participants through the hook, preplaced and respawned kill); `boss_drops_slots` (Cospar at random 100: I029 x4, I596, I58D, I595, I038); `boss_drops_stacks_and_announce` (Vulfern: one stack per material, separate coins, "Gold Coin x2" in the announce); `boss_drops_participants_scale` (Vulfern at 1 and 5 through the hook); `boss_drops_participants_from_damage` (no hook: a Player(0) hero and a Player(1) footman hit Vulfern, the roll sees 2) |
+| `autotest/tests/bandit_sets.lua` `bs_cospar_drop_row`, `autotest/tests/deadly_way_items.lua` `dw_grif_loot_row`, `autotest/tests/quest_chains.lua` `chain_trophy_drops_when_idle` | Cospar's Seal and recipe slot, Grif's book slot and uniques, the chain trophy at random 100 |
+| `tools/item_style.py`, `tools/vault_world.py` | parse the boss groups; the vault prints per group "всегда" / "слот" / "шанс N %" with the counts for 3 participants and which counts scale |
 
-Docs to update in the same change:
-
-- `ai_docs/systems/game_systems.md` "Drops": boss data, the minimum rule becomes slots, and `Drops.bosses` introspection is now `groups`.
-- `ai_docs/systems/bosses.md`: each boss's "Loot" line and "Loot and respawn".
-- The skill books section: "Boss drops of books are planned" becomes done.
-- The vault changelog line `6 Changelog.md`, because the change is player-visible.
-
-## 6. Open questions for the owner
+## 6. Open questions for the owner (answered 2026-12-07, see "Owner decisions" at the top)
 
 1. **Noaru gives 1 gear piece per kill at 3 players instead of 3.3 today** (the minimum-3 rule over ten 25 % rows). His four level 15 set pieces move to Amatista.
    - *Recommendation:* keep it. The kill is worth more (2801 → 3963 gold) through the new recipe and book slots and the two orphan level 25 items, and both named items stay his.
@@ -474,88 +481,89 @@ Docs to update in the same change:
    - Alternative: Berserk back to `always` on Vulfern (+1 kind).
 4. **Scaling at 4-7 players:** only the boss materials double (Seal, Veil, Fang, Heart; Heartwood stays 2); coins and zone materials stay fixed.
    - *Recommendation:* keep it. Doubling coins and shards would push 5-player kills past 11 kinds.
+   - *Owner:* scale coins and resources with the participants of the kill instead (section 1). Kinds do not grow with it: a scaled count is one stack or more coins of the same item.
 5. **Gaps G1-G3:** make Cospar's Gilded Sabre (G1) in the next items task.
    - *Recommendation:* G1 yes; G2 and G3 only if mid-game feels thin after a playtest.
 
-## Appendix: `BOSSES` in the new shape
+## Appendix: `BOSSES` as built
 
-Chain trophies are appended to `trophies` by the `Chain.STEPS` loop. The rows are in boss-level order (today's file order is the same).
+Chain trophies are appended to `trophies` by the `Chain.STEPS` loop. The rows are in boss-level order. This is the table in `src/systems/drops.lua`; it differs from the first draft only in the counts (`{a, b}` became `a`, the number for 3 participants) and the `scaled = true` flags.
 
 ```lua
 local BOSSES = {
 	{boss = "vulfern", groups = {
-		{name = "always", always = true, items = {{"I029", count = 2}, {"I01F", count = 3}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 2}, {"I01F", count = 3}}},
 		{name = "gear", slot = true, items = {{"I02A", 15}, {"I00K", 30}, {"I02U", 25}, {"I00A", 15}, {"I00C", 15}}},
 		{name = "recipes", slot = true, items = {{"I01B", 40}, {"I01Z", 40}, {"I01M", 20}}},
 		{name = "books", slot = true, items = {{"I001", 50}, {"I002", 25}, {"I00Y", 25}}},
-		{name = "materials", chance = 50, items = {{"I01H", 1, count = 2}, "I020", "I01J"}},
+		{name = "materials", chance = 50, scaled = true, items = {{"I01H", 1, count = 2}, "I020", "I01J"}},
 	}},
 	{boss = "bernaoz", groups = {
-		{name = "always", always = true, items = {{"I029", count = 3}, "I01J"}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, "I01J"}},
 		{name = "gear", slot = true, items = {{"I012", 20}, {"I00B", 25}, {"I00L", 20}, {"I00J", 20}, {"I01L", 15}}},
 		{name = "recipes", slot = true, items = {{"I01M", 50}, {"I01N", 30}, {"I022", 20}}},
 		{name = "books", slot = true, items = {{"I00S", 25}, {"I004", 25}, {"I00W", 25}, {"I00X", 25}}},
-		{name = "materials", chance = 60, items = {{"I01K", 1, count = 2}, {"I020", 1, count = 2}, "I01I"}},
+		{name = "materials", chance = 60, scaled = true, items = {{"I01K", 1, count = 2}, {"I020", 1, count = 2}, "I01I"}},
 	}},
 	{boss = "taro", groups = {
-		{name = "always", always = true, items = {{"I029", count = 3}, "I01I"}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, "I01I"}},
 		{name = "gear", slot = true, items = {{"I02C", 25}, {"I01P", 25}, {"I01O", 20}, {"I000", 15}, {"I02G", 15}}},
 		{name = "recipes", slot = true, items = {{"I01N", 50}, {"I01M", 30}, {"I025", 20}}},
 		{name = "books", slot = true, items = {{"I00U", 25}, {"I00V", 25}, {"I003", 25}, {"I00Z", 25}}},
-		{name = "materials", chance = 60, items = {{"I01J", 1, count = 2}, {"I020", 1, count = 2}, "I01K"}},
+		{name = "materials", chance = 60, scaled = true, items = {{"I01J", 1, count = 2}, {"I020", 1, count = 2}, "I01K"}},
 		{name = "trophies", always = true, items = {"I019"}},
 	}},
 	{boss = "amatista", groups = {
-		{name = "always", always = true, items = {{"I029", count = 3}, {"I020", count = 4}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, {"I020", count = 4}}},
 		{name = "gear", slot = true, items = {{"I02P", 15}, {"I02I", 25}, {"I01E", 15}, {"I024", 15}, {"I026", 15}, {"I02N", 15}}},
 		{name = "recipes", slot = true, items = {{"I025", 25}, {"I02Q", 25}, {"I022", 25}, {"I02R", 25}}},
 		{name = "books", slot = true, items = {{"I02Y", 40}, {"I035", 60}}},
-		{name = "materials", chance = 80, items = {{"I01J", 1, count = 3}, {"I01I", 1, count = 2}, {"I01K", 1, count = 2}}},
+		{name = "materials", chance = 80, scaled = true, items = {{"I01J", 1, count = 3}, {"I01I", 1, count = 2}, {"I01K", 1, count = 2}}},
 	}},
 	{boss = "noaru", groups = {
-		{name = "always", always = true, items = {{"I029", count = 3}, {"I020", count = 3}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, {"I020", count = 3}}},
 		{name = "gear", slot = true, items = {{"I007", 12}, {"I013", 12}, {"I027", 12}, {"I028", 12}, {"I02M", 12}, {"I02O", 12}, {"I02Z", 14}, {"I030", 14}}},
 		{name = "recipes", slot = true, items = {{"I02S", 20}, {"I02X", 20}, {"I02W", 20}, {"I02T", 20}, {"I01T", 20}}},
 		{name = "books", slot = true, items = {{"I02Y", 20}, {"I035", 40}, {"I037", 40}}},
-		{name = "materials", chance = 75, items = {{"I023", 1, count = 3}, {"I01K", 1, count = 3}, {"I01V", 1, count = 3}}},
+		{name = "materials", chance = 75, scaled = true, items = {{"I023", 1, count = 3}, {"I01K", 1, count = 3}, {"I01V", 1, count = 3}}},
 	}},
 	{boss = "cospar", groups = {
-		{name = "always", always = true, items = {{"I029", count = 4}, {"I596", count = {1, 2}}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I596"}},
 		{name = "gear", slot = true, items = {"I588", "I589", "I58A", "I58B", "I58C", "I58D"}},
 		{name = "recipes", slot = true, items = {"I593", "I594", "I595"}},
 		{name = "books", slot = true, items = {{"I035", 20}, {"I037", 40}, {"I038", 40}}},
-		{name = "materials", chance = 60, items = {{"I01K", 1, count = 4}, {"I01I", 1, count = 3}, {"I01J", 1, count = 4}}},
+		{name = "materials", chance = 60, scaled = true, items = {{"I01K", 1, count = 4}, {"I01I", 1, count = 3}, {"I01J", 1, count = 4}}},
 	}},
 	{boss = "askara", groups = {
-		{name = "always", always = true, items = {{"I029", count = 4}, {"I03J", count = {1, 2}}, {"I03I", count = 3}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}}},
 		{name = "gear", slot = true, items = {{"I03Q", 30}, {"I03R", 20}, {"I03S", 20}, {"I03B", 15}, {"I03C", 15}}},
 		{name = "recipes", slot = true, items = {{"I561", 40}, {"I03Z", 30}, {"I044", 30}}},
 		{name = "books", slot = true, items = {{"I037", 50}, {"I038", 50}}},
-		{name = "materials", chance = 60, items = {{"I01Y", 1, count = 2}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
+		{name = "materials", chance = 60, scaled = true, items = {{"I01Y", 1, count = 2}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
 		{name = "unique", chance = 12, items = {"I03W"}},
 	}},
 	{boss = "cronk", groups = {
-		{name = "always", always = true, items = {{"I029", count = 4}, {"I03K", count = {2, 4}}, {"I03I", count = 4}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, {"I03K", count = 2}, {"I03I", count = 4}}},
 		{name = "gear", slot = true, items = {{"I03T", 30}, {"I03U", 20}, {"I03V", 20}, {"I03D", 15}, {"I03A", 15}}},
 		{name = "recipes", slot = true, items = {{"I562", 40}, {"I040", 30}, {"I045", 30}}},
 		{name = "books", slot = true, items = {{"I037", 25}, {"I038", 75}}},
-		{name = "materials", chance = 60, items = {{"I01X", 2, count = 2}, {"I01W", 1, count = 2}, {"I01Y", 1, count = 2}}},
+		{name = "materials", chance = 60, scaled = true, items = {{"I01X", 2, count = 2}, {"I01W", 1, count = 2}, {"I01Y", 1, count = 2}}},
 		{name = "unique", chance = 12, items = {"I03X"}},
 	}},
 	{boss = "balar", groups = {
-		{name = "always", always = true, items = {{"I029", count = 5}, {"I03L", count = {1, 2}}, {"I03I", count = 5}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 5}, "I03L", {"I03I", count = 5}}},
 		{name = "gear", slot = true, items = {{"I03P", 30}, {"I03N", 20}, {"I03O", 20}, {"I03E", 15}, {"I039", 15}}},
 		{name = "recipes", slot = true, items = {{"I560", 40}, {"I041", 30}, {"I03M", 30}}},
 		{name = "books", slot = true, items = {{"I038", 40}, {"I2B1", 60}}},
-		{name = "materials", chance = 60, items = {{"I01Y", 2, count = 3}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
+		{name = "materials", chance = 60, scaled = true, items = {{"I01Y", 2, count = 3}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
 		{name = "unique", chance = 10, items = {"I03Y"}},
 	}},
 	{boss = "grif", groups = {
-		{name = "always", always = true, items = {{"I029", count = 6}, {"I543", count = 2}, {"I540", count = 6}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 6}, {"I543", count = 2}, {"I540", count = 6}}},
 		{name = "gear", slot = true, items = {{"I512", 25}, {"I514", 25}, {"I518", 25}, {"I511", 9}, {"I515", 8}, {"I517", 8}}},
 		{name = "recipes", slot = true, items = {{"I563", 2}, {"I564", 2}, {"I565", 2}, "I550", "I551", "I552"}},
 		{name = "books", slot = true, items = {{"I2B1", 30}, {"I2B2", 30}, {"I2B3", 20}, {"I2U1", 20}}},
-		{name = "materials", chance = 60, items = {{"I541", 1, count = 4}, {"I542", 1, count = 4}, {"I01Y", 1, count = 4}}},
+		{name = "materials", chance = 60, scaled = true, items = {{"I541", 1, count = 4}, {"I542", 1, count = 4}, {"I01Y", 1, count = 4}}},
 		{name = "unique", chance = 28, items = {{"I520", 10}, {"I521", 10}, {"I522", 8}}},
 	}},
 }

@@ -3,6 +3,15 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
+- Boss loot slots (2026-12-07, branch `feat/boss-loot-slots`, `design/boss_loot.md`), plain-tested only; the in-game
+  `boss_drops_*`, `<boss>_respawn_drops_loot`, `bs_cospar_drop_row`, `dw_grif_loot_row` and `chain_trophy_drops_when_idle`
+  have not run yet. Unverified in game: a `rat3` resource made by `CreateItem` reports charges above 0 (so a stack is one
+  item) while Gold Coin `I029` reports 0 (so coins are separate items); `GetPlayerController(Player(1))` is
+  `MAP_CONTROL_USER` for an empty user slot in a single-player game (`boss_drops_participants_from_damage` needs it).
+  Gaps of the design (section 3), new items needed:
+  - G1, the next items task (owner): Cospar's Gilded Sabre, a level 35 unique for a 12 % `unique` group on Cospar.
+  - G2, after a playtest: a recipe for a level 25 piece in Noaru's recipe slot (today his slot holds level 20 recipes).
+  - G3, after a playtest: optional uniques for Amatista (level 20) and Noaru (level 27), about 10 %.
 - Double `+N Exp` text (2026-12-07, branch `fix/drops-exp-text`): XP is granted with eye candy off (`ExpGold.grant`), on the
   assumption that the engine's second text came from `AddHeroXP(..., true)`; not seen in game yet. Check on screen: one
   `+N Exp` per creep kill and per quest reward, the level-up flash still shows on a level-up (and whether its sound plays).

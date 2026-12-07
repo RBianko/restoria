@@ -138,9 +138,9 @@ do
 			calls = calls + 1
 			return CreateItem(FourCC("I029"), mx, my)
 		end)
-		local entries = Drops.compileItems({{make = "autotest_probe", chance = 50}}, "autotest")
+		local groups = Drops.compileGroups({{name = "probe", chance = 50, items = {{make = "autotest_probe", weight = 1}}}}, "autotest")
 		local got = DT_NewItems(x, y, 200, function()
-			Drops.spawn(Drops.roll(entries, function() return 10 end), x, y, nil)
+			Drops.spawn(Drops.rollGroups(groups, function() return 10 end), x, y, nil)
 		end)
 		AT_Equal(got, "I029", "maker item")
 		AT_Equal(calls, 1, "maker calls")

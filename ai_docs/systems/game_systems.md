@@ -98,12 +98,19 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
     where that was above 10 (tuned by level); `gear` = everything else (equipment and consumables), 5 % up to Magic Grove,
     the old sum of the gear rows in Frozen Valley and The Deadly Way; `crafted` = finished craft results, the old sum
     (0.1 % per item, the group at most 0.5 %). Weights inside a group are the old per-item chances, so proportions hold.
-  - **Boss entries** are `{"I01F", 5}` (chance in percent) or `{make = "<maker>", chance = 5}`, optionally with `when`
-    (quest trophies); every entry rolls on its own.
-- **Validation at load** (`Drops.compile`, errors stop the map script like `Craft`): rawcode shape, chance in (0, 100]
-  (group chance and boss entry chance), weight above 0, unknown fields on rows, groups and items (an old `items`/`pick`
-  row is rejected), group names present and unique per creep, at least one group per creep and one item per group,
-  a unit in two rows, duplicate zone names or boss ids, bad `when`/make shape.
+  - **Boss groups** (owner 2026-12-07, `design/boss_loot.md`): a boss row `{boss = "<Boss.define id>", groups = {...}}`
+    is a list of groups, each exactly one kind: `always = true` (every open entry drops), `slot = true` (draws
+    `Drops.slotSize(players)` different open entries by weight: 1 at 1-3 players, 2 at 4-7) or `chance = n` (the creep
+    rule: one roll, a hit drops one entry by weight). Entries: in `always` `"I029"` or `{"I029", count = n}`; in slots
+    and chance groups `"I03W"` (weight 1) or `{"I03Q", weight, count = n}`; `{make = ..., weight = n}` and `when` as in
+    creep groups. `count` (default 1) is the number for 3 players; in a group with `scaled = true` it becomes
+    `Drops.scale(count, players)` = `max(1, floor(count * players / 3 + 0.5))`, otherwise it stays as written.
+- **Validation at load** (`Drops.compile`, errors stop the map script like `Craft`): rawcode shape, chance in (0, 100],
+  weight above 0, unknown fields on rows, groups and items (an old `items`/`pick` row is rejected), group names present
+  and unique per row, at least one group per row and one item per group, a unit in two rows, duplicate zone names or
+  boss ids, bad `when`/make shape. Boss groups: exactly one kind; `count` a positive integer (the old `{a, b}` form is
+  rejected); `scaled` only on `always` and chance groups; a slot has at least 2 entries and no rawcode twice (it
+  promises different items). Creep groups take neither `always`, `slot`, `scaled` nor `count`.
   **At init** (`Drops.verify`, `SafeCall`): every item type exists (`CreateItem` probe), every creep unit type exists
   (`CreateUnit` probe in the pet storage rect `_110`), every boss id is a `Boss.define`, every `make` names a registered
   maker. Since 2026-11-30 (third zone) a problem switches off only its own row: `Drops.verify` returns the problems and the
@@ -112,26 +119,36 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
 - **Rolls** (pure; `random` is `Drops.random` = `GetRandomReal(0, 100)` in game, tests replace it):
   `Drops.rollGroups(groups, random)` takes compiled groups (not a creep row, so boss rows can use it later) and returns the
   hit items: per group one roll against `chance`, then on a hit one more roll for `Drops.pickWeighted(entries, roll)` (the
-  roll scaled to the summed weights; 0 is the first item, 100 the last). `Drops.roll(entries, random)` rolls boss entries:
-  an entry hits when `random() <= chance`; an entry whose `when` is false is skipped without a roll.
+  roll scaled to the summed weights; 0 is the first item, 100 the last). `Drops.rollBoss(groups, players, random)` rolls
+  a boss row in group order and returns `{entry, count}` hits: `always` gives every open entry with no roll; a slot draws
+  `min(Drops.slotSize(players), open entries)` times, one `random()` per pick, removing each pick from the pool (so
+  the second item is drawn from the rest by the same weights); a chance group is exactly the creep rule. A slot or chance
+  group with no open entry takes no roll. `random() = 0` makes every chance group hit and every slot take its first
+  entries in order; `random() = 100` makes every chance group below 100 miss and every slot take its last entries
+  (last first). The autotests use these two values.
 - **Death**: hidden units drop nothing. A boss row matches only the unit currently bound to that boss
-  (`Boss.get(id).unit`: the preplaced unit and every respawn, never a stand-in of the same type); its items are created at
-  the death point and announced to all (dashed line, `Congratulations! You killed: <Boss.define name> !`, "Your reward:",
-  one line per dropped item, dashed line). A creep row matches by unit type (any owner, also boss adds of that type);
-  a drop plays the FlakTarget effect at the death point.
-- **Boss minimum** (owner 2026-12-07, `Drops.BOSS_MINIMUM` = 3, `Drops.rollBoss` = `Drops.roll` then
-  `Drops.atLeast(entries, hits, 3, random)`): when fewer than 3 entries hit, the missing ones are drawn from the boss's
-  entries that missed, weighted by their chance (`Drops.pickWeighted(pool, random(), "chance")`), each entry at most once
-  (duplicate rows of one item are separate entries). Gated entries (`when`: chain trophies) neither count toward the 3 nor
-  are drawn; a boss with fewer than 3 plain entries drops them all. Drawn items are appended to the hits, so the announce
-  lists them. Before the rule, a kill gave fewer than 3 items in 97 % of Cospar kills (4 rows: 15/15/15/50), 54 % of
-  Noaru's and 39 % of Amatista's; the others practically never. Tests: `tests/drops_test.lua`, autotest
-  `boss_drops_at_least_three` (Cospar with every roll missing leaves I594, I595, I596).
+  (`Boss.get(id).unit`: the preplaced unit and every respawn, never a stand-in of the same type); the roll takes
+  `players = max(1, Drops.participants(def))`. Its items are created at the death point and announced to all (dashed
+  line, `Congratulations! You killed: <Boss.define name> !`, "Your reward:", one line per hit: the item name, plus
+  ` x<count>` when the count is above 1, dashed line). A creep row matches by unit type (any owner, also boss adds of
+  that type); a drop plays the FlakTarget effect at the death point.
+- **Participants** (owner 2026-12-07: "к тем кто убивал босса, а не просто в игре"): `Drops.participants(def)` =
+  `BossMeter.participants(def.id, def.gen)`, the players with a damage-meter row in the fight that ended in this kill
+  (damage to the boss or a fight-owned add, or healing in the fight area; `systems/bosses.md` "Boss damage meter"), never
+  the players in the game; a death with no fight counts 1. It reads the running record or the one the death just
+  finished, so the order of the death handlers does not matter (production: `Boss.init`, `BossMeter.init`, then
+  `Drops.init`; `tests/boss_loot_participants_test.lua` checks both orders). The participant count sizes the slots and
+  scales the `scaled` counts; tests replace `Drops.participants` like `Drops.random`.
+- **Spawn** (`Drops.spawn(hits, x, y, source)`, a hit is an entry (count 1) or `{entry, count}`): an item created with
+  charges (resources, `rat3` with `iuse` 1) takes the count as charges, split into more stacks at its stack limit
+  (`s__ItemStack__staticgetindex`: `I020` 5, others 25); an item without charges (Gold Coin, keys, gear, makers) is made
+  `count` times. Returns the items and one `{item, count}` line per hit (the announce lines).
 - **Makers** (extension point for random-affix items): `Drops.maker(name, function(x, y, dyingUnit) return item end)` at file
-  root; the maker creates the item itself (e.g. a base item plus rolled affixes) and returns it. `Drops.spawn(hits, x, y, source)`
-  creates fixed items or calls makers. No production maker exists yet; tests register one.
-- Introspection for tests: `Drops.creeps` (compiled creep rows with `zone`, `unit`, `groups` = `{name, chance, entries}`,
-  entries with `code`/`make`, `weight`, `when`), `Drops.bosses` (`boss`, `entries` with `chance`).
+  root; the maker creates the item itself (e.g. a base item plus rolled affixes) and returns it. No production maker
+  exists yet; tests register one.
+- Introspection for tests: `Drops.creeps` (compiled creep rows with `zone`, `unit`, `groups` = `{name, kind = "chance",
+  chance, entries}`, entries with `code`/`make`, `weight`, `count`, `when`), `Drops.bosses` (`boss`, `groups` =
+  `{name, kind, chance, scaled, entries}`; `row.live`, `row.def` after init).
 - Not in `drops.lua`: per-unit tables of four other preplaced units, set in World Editor and generated from `war3mapUnits.doo` (`generated/unit_item_tables.lua`, attached in
   `generated/units.lua`, the preplaced unit only, gone after its first death or respawn): `n00H` at (-440, -6092) I00S 100 %,
   `njgb` at (4709, 89) `kymn` 100 %, `njg1` at (644, -3333) `modt` 1 %, `osw1` at (-180, -1990) I002 50 % (from 2026-12-02 to 12-03 it sat on the inactive Way Gate by mistake). Quest reward rolls
@@ -173,14 +190,25 @@ stay boss-only.
 
 The Deadly Way creep types come from the game lane; the helpers `n5C2` Bone Pile and `n5C3` Risen Bonewalker have no row
 (`CreepRespawn.helper` forbids it). Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) have no drops yet.
-Boss rows (pick each; trophies only while their quest is not started): `systems/bosses.md`, "Loot and respawn". Frozen Valley
-bosses (items block, 2026-11-30): `askara` I03J 100, 3 x I03I 100, I03Q 25, I03W 12, I029 100 / 50; `cronk` I03K 100 / 50,
-3 x I03I 100, I03T 25, I03X 12, I029 100 / 50; `balar` I03L 100, 3 x I03I 100, I03P 25, I03Y 10, I029 100 / 50. The Deadly Way
-boss (2026-11-30, `design/location_45.md`): `grif` 2 x I543 100, 5 x I540 100, I512 20, I514 20, I518 20, I520 10, I521 10,
-I522 8, I029 100 / 100 / 50, Ultimate Tome I2U1 25 (Boss.define `grif` comes from the game lane). Bandit Camps boss
-(2026-12-03, Bandit sets): `cospar` I593 / I594 / I595 15 each (set piece recipes), Cospar's Seal I596 50, then his chain
-trophy I581 (appended by the trophy loop). Random-affix items, when they come, are a `Drops.maker` plus
-`{make = ..., chance = ...}` entries in the same rows.
+Boss rows (owner 2026-12-07, `design/boss_loot.md` section 2; pinned by `tests/drops_test.lua` `BOSS_TABLE`). Weights in
+slots; `always` and material counts are for 3 participants and scale (`scaled = true`); the `unique` group and the slots
+never scale. Chain trophies (`Chain.STEPS`) go into a `trophies` always group that does not scale, gated by
+`Chain.trophyDrops`; Taro's key `I019` sits in his `trophies` group. Details per boss: `systems/bosses.md`.
+
+| Boss | Lvl | always (x for 3 participants) | gear slot | recipe slot | book slot | chance groups |
+|---|---|---|---|---|---|---|
+| `vulfern` | 5 | I029 x2, I01F x3 | I02A 15, I00K 30, I02U 25, I00A 15, I00C 15 | I01B 40, I01Z 40, I01M 20 | I001 50, I002 25, I00Y 25 | materials 50: I01H x2, I020, I01J |
+| `bernaoz` | 10 | I029 x3, I01J | I012 20, I00B 25, I00L 20, I00J 20, I01L 15 | I01M 50, I01N 30, I022 20 | I00S, I004, I00W, I00X 25 each | materials 60: I01K x2, I020 x2, I01I |
+| `taro` | 12 | I029 x3, I01I (+ trophies I019) | I02C 25, I01P 25, I01O 20, I000 15, I02G 15 | I01N 50, I01M 30, I025 20 | I00U, I00V, I003, I00Z 25 each | materials 60: I01J x2, I020 x2, I01K |
+| `amatista` | 20 | I029 x3, I020 x4 | I02P 15, I02I 25, I01E, I024, I026, I02N 15 each | I025, I02Q, I022, I02R 25 each | I02Y 40, I035 60 | materials 80: I01J x3, I01I x2, I01K x2 |
+| `noaru` | 27 | I029 x3, I020 x3 | I007, I013, I027, I028, I02M, I02O 12 each, I02Z 14, I030 14 | I02S, I02X, I02W, I02T, I01T 20 each | I02Y 20, I035 40, I037 40 | materials 75: I023 x3, I01K x3, I01V x3 |
+| `cospar` | 35 | I029 x4, I596 | I588, I589, I58A, I58B, I58C, I58D 1 each | I593, I594, I595 1 each | I035 20, I037 40, I038 40 | materials 60: I01K x4, I01I x3, I01J x4 |
+| `askara` | 37 | I029 x4, I03J, I03I x3 | I03Q 30, I03R 20, I03S 20, I03B 15, I03C 15 | I561 40, I03Z 30, I044 30 | I037 50, I038 50 | materials 60: I01Y x2, I01W x2, I01X x2; unique 12: I03W |
+| `cronk` | 41 | I029 x4, I03K x2, I03I x4 | I03T 30, I03U 20, I03V 20, I03D 15, I03A 15 | I562 40, I040 30, I045 30 | I037 25, I038 75 | materials 60: I01X 2 x2, I01W x2, I01Y x2; unique 12: I03X |
+| `balar` | 45 | I029 x5, I03L, I03I x5 | I03P 30, I03N 20, I03O 20, I03E 15, I039 15 | I560 40, I041 30, I03M 30 | I038 40, I2B1 60 | materials 60: I01Y 2 x3, I01W x2, I01X x2; unique 10: I03Y |
+| `grif` | 55 | I029 x6, I543 x2, I540 x6 | I512, I514, I518 25 each, I511 9, I515 8, I517 8 | I563, I564, I565 2 each, I550, I551, I552 1 each | I2B1 30, I2B2 30, I2B3 20, I2U1 20 | materials 60: I541 x4, I542 x4, I01Y x4; unique 28: I520 10, I521 10, I522 8 |
+
+Random-affix items, when they come, are a `Drops.maker` plus `{make = ..., weight = ...}` entries in these groups.
 
 Legacy (removed 2026-11-30) and its bugs, for the record: `IDSetup` set `udg_ID_Count = 8`, so `n006` and `n003` (rows 9-10) never
 dropped; typos left `n001` item 3 (`ID_Chance3[2]` instead of `[1]`), `n00D` items 3 and 4 (`Chance2[8]`, `Chance4[7]`) and the
@@ -448,7 +476,7 @@ every profession skill has 5 data levels (numbers in the owner's Claude Docs pro
 - Vendors (owner rule 2026-12-02: books 2-3 in Middlestone, 4-5 in Icy Hills): `n018` Dormat Spellbooks Vendor in
   Middlestone (-2048, 2688) sells `I02Y`, `I035`; `n01B` Frozen Valley Spellbooks Vendor (copy of `n018`, neutral passive,
   (-20096, -8960), the Icy Hills town) sells `I037`, `I038`. `tests/item_rules_test.py` checks the towns by vendor position.
-  Boss drops of books are planned, not done.
+  Bosses drop them from their book slot (`I02Y`-`I038`, `I2B1`-`I2B3`, the Ultimate Tome; 2026-12-07, "Drops").
 - Tier 2 (owner decision 2026-11-30: every tier-2 skill comes at level 1 with the profession at 40, books start at 45):
   *Tier-2 Book I* `I2B1` `{tier = 2, skillTier = 2}` raises a tier-2 skill 1 → 2 (level 45, 2500 gold), *Tier-2 Book II*
   `I2B2` `{tier = 3, skillTier = 2}` raises one 2 → 3 (level 50, 3500 gold), *Book III* `I2B3` `{tier = 4}` 3 → 4 (level 55,

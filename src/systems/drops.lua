@@ -111,45 +111,87 @@ do
 		}},
 	}
 
+	-- A boss row is a list of groups of three kinds: `always` drops every entry, a `slot` draws 1 entry by weight
+	-- (2 different ones at 4 or more players), a `chance` group drops 1 entry by weight on a hit. `count` is the number
+	-- for 3 players; a `scaled` group scales it with the players (Drops.scale).
 	local BOSSES = {
-		{boss = "vulfern", items = {
-			{"I02A", 15}, {"I00K", 55}, {"I02U", 45}, {"I020", 35}, {"I00Y", 2}, {"I01H", 85}, {"I01F", 85}, {"I01J", 35},
-			{"I029", 70}, {"I029", 50}, {"I001", 100},
+		{boss = "vulfern", groups = {
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 2}, {"I01F", count = 3}}},
+			{name = "gear", slot = true, items = {{"I02A", 15}, {"I00K", 30}, {"I02U", 25}, {"I00A", 15}, {"I00C", 15}}},
+			{name = "recipes", slot = true, items = {{"I01B", 40}, {"I01Z", 40}, {"I01M", 20}}},
+			{name = "books", slot = true, items = {{"I001", 50}, {"I002", 25}, {"I00Y", 25}}},
+			{name = "materials", chance = 50, scaled = true, items = {{"I01H", 1, count = 2}, "I020", "I01J"}},
 		}},
-		{boss = "bernaoz", items = {
-			{"I012", 25}, {"I00B", 45}, {"I00L", 45}, {"I01M", 65}, {"I020", 65}, {"I00S", 50}, {"I004", 50}, {"I00W", 50}, {"I01J", 85}, {"I01K", 35},
-			{"I029", 100}, {"I029", 50}, {"I029", 50}, {"I029", 50},
+		{boss = "bernaoz", groups = {
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, "I01J"}},
+			{name = "gear", slot = true, items = {{"I012", 20}, {"I00B", 25}, {"I00L", 20}, {"I00J", 20}, {"I01L", 15}}},
+			{name = "recipes", slot = true, items = {{"I01M", 50}, {"I01N", 30}, {"I022", 20}}},
+			{name = "books", slot = true, items = {{"I00S", 25}, {"I004", 25}, {"I00W", 25}, {"I00X", 25}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01K", 1, count = 2}, {"I020", 1, count = 2}, "I01I"}},
 		}},
-		{boss = "taro", items = {
-			{"I01M", 35}, {"I01N", 35}, {"I02C", 30}, {"I01P", 40}, {"I01J", 75}, {"I01I", 75}, {"I00U", 50}, {"I00V", 50}, {"I003", 50}, {"I020", 47},
-			{"I029", 50}, {"I029", 75}, {"I029", 50}, {"I029", 50}, {"I029", 25}, {"I019", 100},
+		{boss = "taro", groups = {
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, "I01I"}},
+			{name = "gear", slot = true, items = {{"I02C", 25}, {"I01P", 25}, {"I01O", 20}, {"I000", 15}, {"I02G", 15}}},
+			{name = "recipes", slot = true, items = {{"I01N", 50}, {"I01M", 30}, {"I025", 20}}},
+			{name = "books", slot = true, items = {{"I00U", 25}, {"I00V", 25}, {"I003", 25}, {"I00Z", 25}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01J", 1, count = 2}, {"I020", 1, count = 2}, "I01K"}},
+			{name = "trophies", always = true, items = {"I019"}},
 		}},
-		{boss = "amatista", items = {
-			{"I02G", 35}, {"I02H", 35}, {"I020", 45}, {"I025", 25}, {"I02Q", 25}, {"I022", 25}, {"I02P", 20}, {"I02I", 35}, {"I020", 25}, {"I02R", 25},
+		{boss = "amatista", groups = {
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, {"I020", count = 4}}},
+			{name = "gear", slot = true, items = {{"I02P", 15}, {"I02I", 25}, {"I01E", 15}, {"I024", 15}, {"I026", 15}, {"I02N", 15}}},
+			{name = "recipes", slot = true, items = {{"I025", 25}, {"I02Q", 25}, {"I022", 25}, {"I02R", 25}}},
+			{name = "books", slot = true, items = {{"I02Y", 40}, {"I035", 60}}},
+			{name = "materials", chance = 80, scaled = true, items = {{"I01J", 1, count = 3}, {"I01I", 1, count = 2}, {"I01K", 1, count = 2}}},
 		}},
-		{boss = "noaru", items = {
-			{"I027", 25}, {"I02M", 25}, {"I01E", 25}, {"I01Q", 25}, {"I024", 25}, {"I02O", 25}, {"I026", 25}, {"I028", 25}, {"I007", 25}, {"I013", 20},
+		{boss = "noaru", groups = {
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, {"I020", count = 3}}},
+			{name = "gear", slot = true, items = {{"I007", 12}, {"I013", 12}, {"I027", 12}, {"I028", 12}, {"I02M", 12}, {"I02O", 12}, {"I02Z", 14}, {"I030", 14}}},
+			{name = "recipes", slot = true, items = {{"I02S", 20}, {"I02X", 20}, {"I02W", 20}, {"I02T", 20}, {"I01T", 20}}},
+			{name = "books", slot = true, items = {{"I02Y", 20}, {"I035", 40}, {"I037", 40}}},
+			{name = "materials", chance = 75, scaled = true, items = {{"I023", 1, count = 3}, {"I01K", 1, count = 3}, {"I01V", 1, count = 3}}},
 		}},
-		{boss = "cospar", items = {
-			{"I593", 15}, {"I594", 15}, {"I595", 15}, {"I596", 50},
+		{boss = "cospar", groups = {
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I596"}},
+			{name = "gear", slot = true, items = {"I588", "I589", "I58A", "I58B", "I58C", "I58D"}},
+			{name = "recipes", slot = true, items = {"I593", "I594", "I595"}},
+			{name = "books", slot = true, items = {{"I035", 20}, {"I037", 40}, {"I038", 40}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01K", 1, count = 4}, {"I01I", 1, count = 3}, {"I01J", 1, count = 4}}},
 		}},
-		{boss = "askara", items = {
-			{"I03J", 100}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I03Q", 25}, {"I03W", 12}, {"I029", 100}, {"I029", 50},
+		{boss = "askara", groups = {
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}}},
+			{name = "gear", slot = true, items = {{"I03Q", 30}, {"I03R", 20}, {"I03S", 20}, {"I03B", 15}, {"I03C", 15}}},
+			{name = "recipes", slot = true, items = {{"I561", 40}, {"I03Z", 30}, {"I044", 30}}},
+			{name = "books", slot = true, items = {{"I037", 50}, {"I038", 50}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01Y", 1, count = 2}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
+			{name = "unique", chance = 12, items = {"I03W"}},
 		}},
-		{boss = "cronk", items = {
-			{"I03K", 100}, {"I03K", 50}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I03T", 25}, {"I03X", 12}, {"I029", 100}, {"I029", 50},
+		{boss = "cronk", groups = {
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, {"I03K", count = 2}, {"I03I", count = 4}}},
+			{name = "gear", slot = true, items = {{"I03T", 30}, {"I03U", 20}, {"I03V", 20}, {"I03D", 15}, {"I03A", 15}}},
+			{name = "recipes", slot = true, items = {{"I562", 40}, {"I040", 30}, {"I045", 30}}},
+			{name = "books", slot = true, items = {{"I037", 25}, {"I038", 75}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01X", 2, count = 2}, {"I01W", 1, count = 2}, {"I01Y", 1, count = 2}}},
+			{name = "unique", chance = 12, items = {"I03X"}},
 		}},
-		{boss = "balar", items = {
-			{"I03L", 100}, {"I03I", 100}, {"I03I", 100}, {"I03I", 100}, {"I03P", 25}, {"I03Y", 10}, {"I029", 100}, {"I029", 50},
+		{boss = "balar", groups = {
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 5}, "I03L", {"I03I", count = 5}}},
+			{name = "gear", slot = true, items = {{"I03P", 30}, {"I03N", 20}, {"I03O", 20}, {"I03E", 15}, {"I039", 15}}},
+			{name = "recipes", slot = true, items = {{"I560", 40}, {"I041", 30}, {"I03M", 30}}},
+			{name = "books", slot = true, items = {{"I038", 40}, {"I2B1", 60}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I01Y", 2, count = 3}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
+			{name = "unique", chance = 10, items = {"I03Y"}},
 		}},
-		{boss = "grif", items = {
-			{"I543", 100}, {"I543", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100}, {"I540", 100},
-			{"I512", 20}, {"I514", 20}, {"I518", 20}, {"I520", 10}, {"I521", 10}, {"I522", 8},
-			{"I029", 100}, {"I029", 100}, {"I029", 50}, {"I2U1", 25},
+		{boss = "grif", groups = {
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 6}, {"I543", count = 2}, {"I540", count = 6}}},
+			{name = "gear", slot = true, items = {{"I512", 25}, {"I514", 25}, {"I518", 25}, {"I511", 9}, {"I515", 8}, {"I517", 8}}},
+			{name = "recipes", slot = true, items = {{"I563", 2}, {"I564", 2}, {"I565", 2}, "I550", "I551", "I552"}},
+			{name = "books", slot = true, items = {{"I2B1", 30}, {"I2B2", 30}, {"I2B3", 20}, {"I2U1", 20}}},
+			{name = "materials", chance = 60, scaled = true, items = {{"I541", 1, count = 4}, {"I542", 1, count = 4}, {"I01Y", 1, count = 4}}},
+			{name = "unique", chance = 28, items = {{"I520", 10}, {"I521", 10}, {"I522", 8}}},
 		}},
 	}
 
-	-- Chain trophies: 100 % while the boss quest and the quest the trophy opens are both idle.
 	for i = 1, #Chain.STEPS do
 		local step = Chain.STEPS[i]
 		local row = nil
@@ -159,10 +201,20 @@ do
 			end
 		end
 		if row == nil then
-			row = {boss = step.boss, items = {}}
+			row = {boss = step.boss, groups = {}}
 			BOSSES[#BOSSES + 1] = row
 		end
-		row.items[#row.items + 1] = {step.trophy, 100, when = function()
+		local trophies = nil
+		for j = 1, #row.groups do
+			if row.groups[j].name == "trophies" then
+				trophies = row.groups[j]
+			end
+		end
+		if trophies == nil then
+			trophies = {name = "trophies", always = true, items = {}}
+			row.groups[#row.groups + 1] = trophies
+		end
+		trophies.items[#trophies.items + 1] = {step.trophy, when = function()
 			return Chain.trophyDrops(step.id)
 		end}
 	end
@@ -185,31 +237,32 @@ do
 		end
 	end
 
-	-- amount is "chance" (boss entries) or "weight" (group items).
-	local function compileEntry(entry, label, amount)
-		if type(entry) == "string" and amount == "weight" then
-			entry = {entry, 1}
+	-- weighted: slot and chance entries ("I03W" or {"I03Q", weight}); otherwise always entries ("I029" or {"I029", count = n}).
+	local function compileEntry(entry, label, weighted, counted)
+		if type(entry) == "string" then
+			entry = weighted and {entry, 1} or {entry}
 		end
 		if type(entry) ~= "table" then
 			error(label .. ": " .. tostring(entry) .. " is not an item rawcode", 3)
 		end
-		checkKeys(entry, {[1] = true, [2] = true, make = true, [amount] = true, when = true}, label)
-		local compiled = {when = entry.when}
+		checkKeys(entry, {[1] = true, [2] = weighted or nil, make = true, weight = weighted or nil, count = counted or nil, when = true}, label)
+		local compiled = {when = entry.when, count = entry.count or 1, weight = weighted and (entry.weight or entry[2]) or nil}
 		if entry.make ~= nil then
 			if type(entry.make) ~= "string" or entry[1] ~= nil or entry[2] ~= nil then
-				error(label .. ": a make entry is {make = name, " .. amount .. " = n}", 3)
+				error(label .. ": a make entry is {make = name" .. (weighted and ", weight = n}" or "}"), 3)
 			end
-			compiled.make, compiled[amount] = entry.make, entry[amount]
+			compiled.make = entry.make
 		else
-			if not isCode(entry[1]) or entry[amount] ~= nil then
+			if not isCode(entry[1]) or entry.weight ~= nil then
 				error(label .. ": " .. tostring(entry[1]) .. " is not an item rawcode", 3)
 			end
-			compiled.code, compiled.typeId, compiled[amount] = entry[1], FourCC(entry[1]), entry[2]
+			compiled.code, compiled.typeId = entry[1], FourCC(entry[1])
 		end
-		if amount == "chance" then
-			checkPercent(compiled.chance, label, "chance")
-		elseif type(compiled.weight) ~= "number" or compiled.weight <= 0 then
+		if weighted and (type(compiled.weight) ~= "number" or compiled.weight <= 0) then
 			error(label .. ": weight must be above 0", 3)
+		end
+		if math.type(compiled.count) ~= "integer" or compiled.count < 1 then
+			error(label .. ": count must be a positive integer", 3)
 		end
 		if compiled.when ~= nil and type(compiled.when) ~= "function" then
 			error(label .. ": when must be a function", 3)
@@ -217,20 +270,11 @@ do
 		return compiled
 	end
 
-	function Drops.compileItems(items, name)
-		if type(items) ~= "table" or #items == 0 then
-			error(name .. ": no items", 2)
-		end
-		local list = {}
-		for i = 1, #items do
-			list[i] = compileEntry(items[i], name .. " item " .. i, "chance")
-		end
-		return list
-	end
+	local CREEP_GROUP = {name = true, chance = true, items = true}
+	local BOSS_GROUP = {name = true, chance = true, always = true, slot = true, scaled = true, items = true}
 
-	local GROUP_KEYS = {name = true, chance = true, items = true}
-
-	function Drops.compileGroups(groups, name)
+	-- Creep groups are chance groups only; boss groups take any kind.
+	function Drops.compileGroups(groups, name, boss)
 		if type(groups) ~= "table" or #groups == 0 then
 			error(name .. ": no groups", 2)
 		end
@@ -238,23 +282,56 @@ do
 		for i = 1, #groups do
 			local group = groups[i]
 			local label = name .. " group " .. i
-			checkKeys(group, GROUP_KEYS, label)
+			checkKeys(group, boss and BOSS_GROUP or CREEP_GROUP, label)
 			if type(group.name) ~= "string" or names[group.name] then
 				error(label .. ": missing or duplicate group name " .. tostring(group.name), 2)
 			end
 			names[group.name] = true
 			label = name .. " " .. group.name
-			checkPercent(group.chance, label, "chance")
+			local kinds = (group.always == true and 1 or 0) + (group.slot == true and 1 or 0) + (group.chance ~= nil and 1 or 0)
+			if kinds ~= 1 or (group.always ~= nil and group.always ~= true) or (group.slot ~= nil and group.slot ~= true) then
+				error(label .. ": a group is exactly one of always = true, slot = true or chance = n", 2)
+			end
+			local kind = group.always and "always" or group.slot and "slot" or "chance"
+			if kind == "chance" then
+				checkPercent(group.chance, label, "chance")
+			end
+			if group.scaled ~= nil and (group.scaled ~= true or kind == "slot") then
+				error(label .. ": scaled = true is for always and chance groups", 2)
+			end
 			if type(group.items) ~= "table" or #group.items == 0 then
 				error(label .. ": no items", 2)
 			end
-			local entries = {}
+			local entries, codes = {}, {}
 			for j = 1, #group.items do
-				entries[j] = compileEntry(group.items[j], label .. " item " .. j, "weight")
+				local entry = compileEntry(group.items[j], label .. " item " .. j, kind ~= "always", boss)
+				if kind == "slot" and entry.code ~= nil then
+					if codes[entry.code] then
+						error(label .. ": " .. entry.code .. " twice in a slot", 2)
+					end
+					codes[entry.code] = true
+				end
+				entries[j] = entry
 			end
-			list[i] = {name = group.name, chance = group.chance, entries = entries}
+			if kind == "slot" and #entries < 2 then
+				error(label .. ": a slot needs at least 2 items", 2)
+			end
+			list[i] = {name = group.name, kind = kind, chance = group.chance, scaled = group.scaled == true, entries = entries}
 		end
 		return list
+	end
+
+	local function neverEmpty(groups)
+		for i = 1, #groups do
+			if groups[i].kind ~= "chance" then
+				for j = 1, #groups[i].entries do
+					if groups[i].entries[j].when == nil then
+						return true
+					end
+				end
+			end
+		end
+		return false
 	end
 
 	function Drops.compile(zones, bosses)
@@ -275,7 +352,7 @@ do
 				if byUnit[row.unit] then
 					error(name .. ": unit listed twice", 2)
 				end
-				local compiled = {zone = zone.zone, unit = row.unit, typeId = FourCC(row.unit), groups = Drops.compileGroups(row.groups, name)}
+				local compiled = {zone = zone.zone, unit = row.unit, typeId = FourCC(row.unit), groups = Drops.compileGroups(row.groups, name, false)}
 				byUnit[row.unit] = compiled
 				creeps[#creeps + 1] = compiled
 			end
@@ -284,11 +361,14 @@ do
 		for i = 1, #bosses do
 			local row = bosses[i]
 			local name = "Drops: boss " .. tostring(row.boss)
-			checkKeys(row, {boss = true, items = true}, name)
+			checkKeys(row, {boss = true, groups = true}, name)
 			if type(row.boss) ~= "string" or byBoss[row.boss] then
 				error(name .. ": missing or duplicate boss id", 2)
 			end
-			local compiled = {boss = row.boss, entries = Drops.compileItems(row.items, name)}
+			local compiled = {boss = row.boss, groups = Drops.compileGroups(row.groups, name, true)}
+			if not neverEmpty(compiled.groups) then
+				error(name .. ": no always or slot group with an ungated item", 2)
+			end
 			byBoss[row.boss] = compiled
 			bossRows[#bossRows + 1] = compiled
 		end
@@ -297,32 +377,25 @@ do
 
 	Drops.creeps, Drops.bosses = Drops.compile(ZONES, BOSSES)
 
-	local function open(entry)
-		return entry.when == nil or entry.when()
-	end
-
-	-- random() returns a number in [0, 100]; an entry hits when it is at most the chance. An entry whose when is false does not roll.
-	function Drops.roll(entries, random)
-		local hits = {}
+	local function openEntries(entries)
+		local list = {}
 		for i = 1, #entries do
-			local entry = entries[i]
-			if open(entry) and random() <= entry.chance then
-				hits[#hits + 1] = entry
+			if entries[i].when == nil or entries[i].when() then
+				list[#list + 1] = entries[i]
 			end
 		end
-		return hits
+		return list
 	end
 
-	-- roll in [0, 100] picks along the summed weights (field "weight", or "chance" for boss entries): 0 is the first entry, 100 the last.
-	function Drops.pickWeighted(entries, roll, field)
-		field = field or "weight"
+	-- roll in [0, 100] picks along the summed weights: 0 is the first entry, 100 the last.
+	function Drops.pickWeighted(entries, roll)
 		local total = 0
 		for i = 1, #entries do
-			total = total + entries[i][field]
+			total = total + entries[i].weight
 		end
 		local target, sum = roll / 100 * total, 0
 		for i = 1, #entries do
-			sum = sum + entries[i][field]
+			sum = sum + entries[i].weight
 			if target <= sum then
 				return i, entries[i]
 			end
@@ -330,51 +403,60 @@ do
 		return #entries, entries[#entries]
 	end
 
-	Drops.BOSS_MINIMUM = 3
-
-	-- Tops hits up to `minimum` from missed entries by chance; gated ones (`when`, chain trophies) are skipped.
-	function Drops.atLeast(entries, hits, minimum, random)
-		local hit, count = {}, 0
-		for i = 1, #hits do
-			hit[hits[i]] = true
-			if hits[i].when == nil then
-				count = count + 1
-			end
-		end
-		local pool = {}
-		for i = 1, #entries do
-			if entries[i].when == nil and not hit[entries[i]] then
-				pool[#pool + 1] = entries[i]
-			end
-		end
-		local out = {table.unpack(hits)}
-		while count < minimum and #pool > 0 do
-			local i, entry = Drops.pickWeighted(pool, random(), "chance")
-			out[#out + 1] = entry
-			table.remove(pool, i)
-			count = count + 1
-		end
-		return out
+	function Drops.slotSize(players)
+		return players <= 3 and 1 or 2
 	end
 
-	function Drops.rollBoss(entries, random)
-		return Drops.atLeast(entries, Drops.roll(entries, random), Drops.BOSS_MINIMUM, random)
+	function Drops.scale(count, players)
+		return math.max(1, math.floor(count * players / 3 + 0.5))
 	end
 
-	-- Each group rolls on its own (one roll for the group, one for the pick); a group whose items are all gated off does not roll.
+	-- Each chance group rolls on its own (one roll for the group, one for the pick); a group with nothing open does not roll.
+	local function rollChance(group, random)
+		local eligible = openEntries(group.entries)
+		if #eligible > 0 and random() <= group.chance then
+			local _, entry = Drops.pickWeighted(eligible, random())
+			return entry
+		end
+		return nil
+	end
+
 	function Drops.rollGroups(groups, random)
 		local hits = {}
 		for i = 1, #groups do
-			local group = groups[i]
-			local eligible = {}
-			for j = 1, #group.entries do
-				if open(group.entries[j]) then
-					eligible[#eligible + 1] = group.entries[j]
-				end
-			end
-			if #eligible > 0 and random() <= group.chance then
-				local _, entry = Drops.pickWeighted(eligible, random())
+			local entry = rollChance(groups[i], random)
+			if entry ~= nil then
 				hits[#hits + 1] = entry
+			end
+		end
+		return hits
+	end
+
+	-- Returns {entry, count} hits in group order; a slot draws without replacement, one random() per pick.
+	function Drops.rollBoss(groups, players, random)
+		local hits = {}
+		local function add(group, entry)
+			hits[#hits + 1] = {entry = entry, count = group.scaled and Drops.scale(entry.count, players) or entry.count}
+		end
+		for i = 1, #groups do
+			local group = groups[i]
+			if group.kind == "always" then
+				local entries = openEntries(group.entries)
+				for j = 1, #entries do
+					add(group, entries[j])
+				end
+			elseif group.kind == "slot" then
+				local pool = openEntries(group.entries)
+				for _ = 1, math.min(Drops.slotSize(players), #pool) do
+					local j, entry = Drops.pickWeighted(pool, random())
+					table.remove(pool, j)
+					add(group, entry)
+				end
+			else
+				local entry = rollChance(group, random)
+				if entry ~= nil then
+					add(group, entry)
+				end
 			end
 		end
 		return hits
@@ -382,6 +464,11 @@ do
 
 	Drops.random = function()
 		return GetRandomReal(0.00, 100.00)
+	end
+
+	-- The players who took part in the fight that ended in this kill, never the players in the game.
+	function Drops.participants(def)
+		return BossMeter.participants(def.id, def.gen)
 	end
 
 	local makers = {}
@@ -393,31 +480,52 @@ do
 		makers[name] = fn
 	end
 
+	-- A hit is an entry (count 1) or {entry, count}. An item with charges takes the count as charges, split at its stack
+	-- limit; other items (Gold Coin, keys) are made count times. Returns the items and one {item, count} line per hit.
 	function Drops.spawn(hits, x, y, source)
-		local items = {}
+		local items, lines = {}, {}
 		for i = 1, #hits do
-			local entry = hits[i]
-			local item
-			if entry.make then
-				item = makers[entry.make](x, y, source)
-			else
-				item = CreateItem(entry.typeId, x, y)
+			local entry, count = hits[i], 1
+			if entry.entry ~= nil then
+				entry, count = entry.entry, entry.count
 			end
-			if item ~= nil then
+			local left, first = count, nil
+			while left > 0 do
+				local item
+				if entry.make then
+					item = makers[entry.make](x, y, source)
+				else
+					item = CreateItem(entry.typeId, x, y)
+				end
+				if item == nil then
+					break
+				end
 				items[#items + 1] = item
+				first = first or item
+				if GetItemCharges(item) > 0 then
+					local charges = math.min(left, s__ItemStack__staticgetindex(GetItemTypeId(item)))
+					SetItemCharges(item, charges)
+					left = left - charges
+				else
+					left = left - 1
+				end
+			end
+			if first ~= nil then
+				lines[#lines + 1] = {item = first, count = count}
 			end
 		end
-		return items
+		return items, lines
 	end
 
-	local function announce(name, items)
+	local function announce(name, lines)
 		local all = GetPlayersAll()
 		DisplayTimedTextToForce(all, 30.00, "|cffffcc00--------------------------------------------|r")
 		DisplayTimedTextToForce(all, 30.00, "|cffffcc00Congratulations! You killed: " .. name .. " |cffffcc00!|r")
 		DisplayTimedTextToForce(all, 30.00, "|cffffcc00--------------------------------------------|r")
 		DisplayTimedTextToForce(all, 30.00, "|cffffcc00Your reward:|r")
-		for i = 1, #items do
-			DisplayTimedTextToForce(all, 30.00, GetItemName(items[i]))
+		for i = 1, #lines do
+			local count = lines[i].count
+			DisplayTimedTextToForce(all, 30.00, GetItemName(lines[i].item) .. (count > 1 and (" x" .. count) or ""))
 		end
 		DisplayTimedTextToForce(all, 30.00, "|cffffcc00--------------------------------------------|r")
 	end
@@ -432,8 +540,9 @@ do
 		for i = 1, #Drops.bosses do
 			local row = Drops.bosses[i]
 			if row.def ~= nil and row.def.unit == u then
-				local items = Drops.spawn(Drops.rollBoss(row.entries, Drops.random), x, y, u)
-				announce(row.def.name or GetUnitName(u), items)
+				local players = math.max(1, Drops.participants(row.def))
+				local _, lines = Drops.spawn(Drops.rollBoss(row.groups, players, Drops.random), x, y, u)
+				announce(row.def.name or GetUnitName(u), lines)
 				return
 			end
 		end
@@ -479,7 +588,9 @@ do
 			if not exists.boss(bosses[i].boss) then
 				report(bosses[i], name .. ": no Boss.define with this id")
 			end
-			entries(bosses[i], bosses[i].entries, name)
+			for j = 1, #bosses[i].groups do
+				entries(bosses[i], bosses[i].groups[j].entries, name)
+			end
 		end
 		return problems, broken
 	end
