@@ -66,10 +66,12 @@ RESOURCES = {code for code, o in ITEMS.items() if o["_base"] == "rat3"}
 class Drops(unittest.TestCase):
     def test_rows_parsed(self):
         self.assertEqual(len(CREEPS), 19)
-        groups = lua("src/systems/drops.lua").count('{name = "')
-        self.assertEqual(sum(len(row) for row in CREEPS.values()), groups)
+        zones, bosses = lua("src/systems/drops.lua").split("local BOSSES")
+        self.assertEqual(sum(len(row) for row in CREEPS.values()), zones.count('{name = "'))
         self.assertTrue(all(items for row in CREEPS.values() for _, _, items in row))
         self.assertEqual(len(BOSSES), 10)
+        self.assertEqual(sum(len(row) for row in BOSSES.values()), bosses.split("Chain.STEPS")[0].count('{name = "'))
+        self.assertTrue(all(items for row in BOSSES.values() for *_, items in row))
         self.assertEqual(len(SETS), 39)
 
     def test_crafted_items_from_creeps_only_at_a_very_low_chance(self):
@@ -103,7 +105,7 @@ class Drops(unittest.TestCase):
                     self.assertTrue(set(scroll) & dropped, f"recipe of {code} drops from no creep")
 
     def test_every_set_item_comes_from_a_boss_a_recipe_or_a_quest(self):
-        boss_loot = {code for row in BOSSES.values() for code, _ in row}
+        boss_loot = {code for row in BOSSES.values() for *_, items in row for code, _, _ in items}
         rewards = quest_rewards()
         self.assertIn("I58D", rewards)
         for code in SETS:

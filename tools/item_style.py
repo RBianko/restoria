@@ -78,8 +78,15 @@ def _lua(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-def _entries(body):
-    return [(code, float(chance)) for code, chance in re.findall(r'\{"(\w{4})", ([\d.]+)', body)]
+def _boss_items(body):
+    return [(code or bare, float(weight) if weight else 1.0, int(count) if count else 1)
+            for code, weight, count, bare in re.findall(r'\{"(\w{4})"(?:, ([\d.]+))?(?:, count = (\d+))?\}|"(\w{4})"', body)]
+
+
+def _boss_group(attrs):
+    kind = "always" if "always = true" in attrs else "slot" if "slot = true" in attrs else "chance"
+    chance = re.search(r"chance = ([\d.]+)", attrs)
+    return kind, float(chance.group(1)) if chance else None, "scaled = true" in attrs
 
 
 def _weighted(body):
@@ -93,7 +100,10 @@ def drop_tables(text):
     for unit, body in re.findall(r'\{unit = "(\w{4})", groups = \{\n(.*?)\n\t+\}\},', zones, re.S):
         creeps[unit] = [(name, float(chance), _weighted(items)) for name, chance, items in
                         re.findall(r'\{name = "(\w+)", chance = ([\d.]+), items = \{(.*)\}\},$', body, re.M)]
-    boss = {n: _entries(b) for n, b in re.findall(r'\{boss = "(\w+)", items = \{(.*?)\n\t\t\}\},', bosses, re.S)}
+    boss = {}
+    for name, body in re.findall(r'\{boss = "(\w+)", groups = \{\n(.*?)\n\t\t\}\},', bosses, re.S):
+        boss[name] = [(group, *_boss_group(attrs), _boss_items(items)) for group, attrs, items in
+                      re.findall(r'\{name = "(\w+)", (.*?)items = \{(.*)\}\},$', body, re.M)]
     return creeps, boss
 
 
@@ -146,7 +156,7 @@ class Data:
         self.shops = {u: [c for c in (o.get("usei") or "").split(",") if c] for u, o in self.units.items() if o.get("usei")}
         self.sold = {c for goods in self.shops.values() for c in goods}
         self.creep_loot = {c for row in self.creeps.values() for _, _, items in row for c, _ in items}
-        self.boss_loot = {c for row in self.bosses.values() for c, _ in row}
+        self.boss_loot = {c for row in self.bosses.values() for *_, items in row for c, _, _ in items}
         self.boss_loot |= set(re.findall(r'RandomDistAddItem\(FourCC\("(\w{4})"\)', _lua("src/generated/unit_item_tables.lua")))
 
     def tooltip_lines(self, code):
