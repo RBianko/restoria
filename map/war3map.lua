@@ -25978,6 +25978,7 @@ do
 		"I566", "I567", "I568", "I569", "I56A", "I56B",
 		"I588", "I589", "I58A", "I58B", "I58C", "I58D",
 		"I590", "I591", "I592", "I593", "I594", "I595", "I596",
+		"I597",
 	}
 	SaveLoad.ITEM_TYPES = ITEM_TYPES
 
@@ -27965,7 +27966,7 @@ do
 	}
 
 	-- A hero carries at most one of these in its slots.
-	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y", "I520", "I521", "I522"}
+	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y", "I520", "I521", "I522", "I597"}
 
 	local heroOnly = nil
 	local unique = nil

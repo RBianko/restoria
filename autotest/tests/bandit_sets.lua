@@ -329,4 +329,80 @@ do
 		AT_Equal(GetItemCharges(pets[1]), 3, "Cospar's Seal charges")
 		RemoveItem(pets[1])
 	end)
+
+	local SABRE = "I597"
+
+	local function itemField(it, ability, field)
+		local a = BlzGetItemAbility(it, FourCC(ability))
+		AT_Check(a ~= nil, SABRE .. " lacks " .. ability)
+		return BlzGetAbilityRealLevelField(a, field, 0)
+	end
+
+	AT_Test("bs_cospar_sabre_stats", function()
+		FV_WithHero(34, function(hero)
+			moveToQuietSpot(hero)
+			local it = CreateItem(FourCC(SABRE), GetUnitX(hero), GetUnitY(hero))
+			AT_Check(it ~= nil, SABRE .. " does not exist")
+			AT_Equal(R2I(GetWidgetLife(it)), 35, SABRE .. " required level")
+			UnitAddItem(hero, it)
+			AT_Check(not UnitHasItem(hero, it), SABRE .. " kept below level 35")
+			SetHeroLevel(hero, 35, false)
+			local rates = FV_AttributeRates(hero)
+			local before = FV_Snapshot(hero)
+			local cooldown = BlzGetUnitAttackCooldown(hero, 0)
+			UnitAddItem(hero, it)
+			AT_Check(UnitHasItem(hero, it), SABRE .. " refused at level 35")
+			FV_CheckGains(hero, before, {attack = 30, str = 12, abilities = {"A060", "A59L"}}, rates, SABRE)
+			local speed = itemField(it, "A060", ABILITY_RLF_ATTACK_SPEED_INCREASE_ISX1)
+			AT_Check(math.abs(speed - 0.03) < 0.001, SABRE .. " attack speed field " .. speed)
+			local evade = itemField(it, "A59L", ABILITY_RLF_CHANCE_TO_EVADE_EEV1)
+			AT_Check(math.abs(evade - 0.10) < 0.001, SABRE .. " evasion field " .. evade)
+			AT_Log("INFO " .. SABRE .. " attack cooldown " .. cooldown .. " -> " .. BlzGetUnitAttackCooldown(hero, 0), true)
+			RemoveItem(it)
+			AT_Wait(0.1)
+			AT_Check(math.abs(FV_Snapshot(hero).str - before.str) < 0.01, SABRE .. " strength back after the drop")
+		end)
+	end)
+
+	AT_Test("bs_cospar_sabre_unique", function()
+		FV_WithHero(50, function(hero)
+			local seal = give(hero, "I03W")
+			AT_Check(UnitHasItem(hero, seal), "Seal of the Demoness refused")
+			local since = #AT_Messages
+			local sabre = give(hero, SABRE)
+			AT_Check(not UnitHasItem(hero, sabre), SABRE .. " kept next to another unique item")
+			AT_Check(AT_MessagesSince(since, "only one") ~= nil, "no unique message for " .. SABRE)
+			RemoveItem(seal)
+			UnitAddItem(hero, sabre)
+			AT_Check(UnitHasItem(hero, sabre), SABRE .. " refused after the Seal left")
+			since = #AT_Messages
+			local axe = give(hero, "I03Y")
+			AT_Check(not UnitHasItem(hero, axe), "Frostrage kept next to " .. SABRE)
+			AT_Check(AT_MessagesSince(since, "only one") ~= nil, "no unique message for Frostrage")
+			RemoveItem(axe)
+			RemoveItem(sabre)
+		end)
+	end)
+
+	AT_Test("bs_cospar_sabre_save_load", function()
+		local hero = load(save())
+		if GetHeroLevel(hero) < 35 then
+			SetHeroLevel(hero, 35, false)
+		end
+		clearSlots(hero)
+		if udg_Pet[1] ~= nil then
+			clearSlots(udg_Pet[1])
+		end
+		local it = CreateItem(FourCC(SABRE), GetUnitX(hero), GetUnitY(hero))
+		Items.bind(it, P)
+		UnitAddItem(hero, it)
+		AT_Check(UnitHasItem(hero, it), "hero refused " .. SABRE)
+		load(save())
+		local found = {}
+		for _, item in ipairs(boundOn(gg_rct_LoadingAreaRed)) do
+			found[#found + 1] = GetItemTypeId(item) == FourCC(SABRE) and SABRE or ("other " .. GetItemTypeId(item))
+			RemoveItem(item)
+		end
+		AT_Equal(table.concat(found, ","), SABRE, SABRE .. " back after the load")
+	end)
 end
