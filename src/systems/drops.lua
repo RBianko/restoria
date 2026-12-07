@@ -332,8 +332,7 @@ do
 
 	Drops.BOSS_MINIMUM = 3
 
-	-- Tops hits up to `minimum` from the entries that missed, weighted by chance, each at most once; gated entries
-	-- (`when`, chain trophies) neither count nor are drawn.
+	-- Tops hits up to `minimum` from missed entries by chance; gated ones (`when`, chain trophies) are skipped.
 	function Drops.atLeast(entries, hits, minimum, random)
 		local hit, count = {}, 0
 		for i = 1, #hits do
