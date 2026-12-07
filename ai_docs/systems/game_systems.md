@@ -432,7 +432,10 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
 - Numbers (`systems/damage_printer.lua`, `core/heal.lua`): a crit is yellow and larger (physical `udg_TextSize_dmg x 1.6`,
   magic and heal size 15), a normal number looks as before. `Heal.apply` returns `healed, crit`.
 - Tests: `tests/combat_stats_test.lua` (pure rules, the engine with a fake roll: per kind, `NO_CRIT`, non-hero units, area
-  targets, forced crits, heals, avoidance order and cap), `tests/cast_test.lua` (casting speed), autotests `cs_*` in `autotest/tests/combat_stats.lua` (capture `crit_number`).
+  targets, forced crits, heals, avoidance order and cap), `tests/cast_test.lua` (casting speed), `tests/skill_scaling_test.lua` (Rage Strike), `tests/tier2_skills_b_test.lua` (Herald),
+  `tests/cospar_sabre_test.py`; autotests `cs_*` in `autotest/tests/combat_stats.lua` (crits with forced rolls, a DoT, Arrow
+  Fan per target, dodge / parry on melee and ranged attacks, skills not avoided, the cap over about 200 attacks, casting
+  speed on A001, Rage Strike levels 1 and 5; capture `crit_number`), the Herald tests, `bs_cospar_sabre_*`.
 
 ## Creep respawn (`creep_respawn.lua`, Respmob)
 
