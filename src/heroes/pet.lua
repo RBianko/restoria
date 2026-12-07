@@ -178,7 +178,7 @@ function Trig_PetPotionsActions()
 		return
 	end
 	if potion.life then
-		Heal.apply(GetTriggerUnit(), hero, potion.life)
+		Heal.apply(GetTriggerUnit(), hero, potion.life, Heal.NO_CRIT)
 		DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", hero, "chest"))
 	else
 		SetUnitState(hero, UNIT_STATE_MANA, GetUnitState(hero, UNIT_STATE_MANA) + potion.mana)

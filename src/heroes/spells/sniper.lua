@@ -106,7 +106,7 @@ do
 		local hawk = hawks[source]
 		if hawk ~= nil then
 			if UnitAlive(hawk.sniper) and UnitAlive(target) then
-				Damage.deal(hawk.sniper, target, SkillScaling.amount(hawk.sniper, SkillScaling.row("A2N3"), hawk.level), Damage.PHYSICAL)
+				Damage.deal(hawk.sniper, target, SkillScaling.amount(hawk.sniper, SkillScaling.row("A2N3"), hawk.level), Damage.PHYSICAL, Damage.NO_CRIT)
 				if UnitAlive(target) then
 					shred(hawk.sniper, target, hawk.level)
 				end

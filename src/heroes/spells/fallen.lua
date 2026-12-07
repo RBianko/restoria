@@ -169,7 +169,7 @@ do
 		end
 		local ward = GetUnitAbilityLevel(target, STANCE)
 		if ward > 0 and not Fallen.inWrath(target) and UnitAlive(target) then
-			Heal.apply(target, target, event.amount * WARD_LEECH[ward])
+			Heal.apply(target, target, event.amount * WARD_LEECH[ward], Heal.NO_CRIT)
 		end
 		if event.isAttack then
 			local wrath = GetUnitAbilityLevel(source, STANCE)
@@ -179,7 +179,7 @@ do
 			if GetUnitAbilityLevel(source, PACT_BUFF) > 0 then
 				local level = GetUnitAbilityLevel(source, PACT)
 				if level > 0 then
-					Heal.apply(source, source, event.amount * LIFESTEAL[level])
+					Heal.apply(source, source, event.amount * LIFESTEAL[level], Heal.NO_CRIT)
 				end
 			end
 		end
@@ -255,7 +255,7 @@ do
 		DestroyTimer(rage.timer)
 		DestroyEffect(rage.effect)
 		if UnitAlive(unit) and rage.taken > 0 then
-			Heal.apply(unit, unit, rage.taken * Fallen.RAGE_HEAL[rage.level])
+			Heal.apply(unit, unit, rage.taken * Fallen.RAGE_HEAL[rage.level], Heal.NO_CRIT)
 		end
 	end
 

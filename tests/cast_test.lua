@@ -103,6 +103,7 @@ function BlzFrameSetValue(f, v) f.value = v end
 function BlzFrameSetText(f, v) f.text = v end
 function BlzFrameSetTexture(f, v) f.texture = v end
 
+Stats = {get = function(u, stat) return stat == "castingSpeed" and (u.castingSpeed or 0) or 0 end}
 dofile(root .. "/src/core/spells.lua")
 dofile(root .. "/src/core/cast_bar.lua")
 dofile(root .. "/src/core/cast.lua")
@@ -121,6 +122,8 @@ check(Cast.timeFor(def, 1, {instant = true}) == 0, "instant charge")
 check(near(Cast.timeFor(def, 1, {factor = 0.8}), 1.2), "haste factor")
 check(near(Cast.timeFor({castTime = {1.0, 1.5}}, 2), 1.5) and near(Cast.timeFor({castTime = {1.0, 1.5}}, 4), 1.5), "per level, last level carries on")
 check(near(Cast.timeFor({castTime = function(level) return level * 0.5 end}, 3), 1.5), "function of the level")
+check(near(Cast.timeFor(def, 1, {castingSpeed = 0.5}), 1.0) and near(Cast.timeFor(def, 1, {castingSpeed = 0}), 1.5), "casting speed divides by 1 + speed")
+check(near(Cast.timeFor(def, 1, {castingSpeed = 1.0, factor = 0.8}), 0.6) and Cast.timeFor(def, 1, {castingSpeed = 1.0, instant = true}) == 0, "casting speed with a factor and an instant charge")
 Cast.TIME_SCALE = 0.1
 check(near(Cast.timeFor(def, 1), 0.15), "time scale")
 Cast.TIME_SCALE = 1.0
@@ -303,6 +306,19 @@ check(Cast.active(hero) ~= nil, "pushback delays the effect")
 advance(0.5)
 check(Cast.active(hero) == nil, "and it still lands")
 Cast.PUSHBACK = 0
+
+hero.castingSpeed = 1.0
+local effectsBefore = #effects
+startCast()
+check(near(Cast.active(hero).time, 0.5) and near(hero.follow[0], 1.5), "casting speed +100 %: half the time, hold follows")
+check(fakeFrames.text.text == "Bolt  0.5", "the bar shows the shortened time: " .. tostring(fakeFrames.text.text))
+advance(0.45)
+check(#effects == effectsBefore, "no effect before the shortened deadline")
+advance(0.1)
+check(#effects == effectsBefore + 1 and Cast.active(hero) == nil, "the cast lands after 0.5 s")
+check(hero.cd.A3C1 == 10, "the cooldown is left alone")
+hero.castingSpeed = nil
+advance(1)
 
 startCast()
 local state = Cast.active(hero)

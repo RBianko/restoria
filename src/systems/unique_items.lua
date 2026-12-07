@@ -189,7 +189,7 @@ do
 		local sap = UniqueItems.SAP
 		DestroyEffect(AddSpecialEffectTarget(SAP_EFFECT, target, "origin"))
 		repeatEvery(sap.seconds / sap.ticks, sap.ticks, function()
-			Heal.apply(nil, target, tick)
+			Heal.apply(nil, target, tick, Heal.NO_CRIT)
 		end)
 	end
 
@@ -207,7 +207,7 @@ do
 		timedEffect(BARK_EFFECT, hero, "chest", b.seconds)
 		local tick = maxLife * b.healShare / b.ticks
 		repeatEvery(b.seconds / b.ticks, b.ticks, function()
-			Heal.apply(hero, hero, tick)
+			Heal.apply(hero, hero, tick, Heal.NO_CRIT)
 		end)
 	end
 
@@ -260,7 +260,7 @@ do
 		local list = Targets.near(GetUnitX(target), GetUnitY(target), s.radius, Targets.enemiesOf(source))
 		for i = 1, #list do
 			local u = list[i].unit
-			Damage.deal(source, u, amount, Damage.PHYSICAL)
+			Damage.deal(source, u, amount, Damage.PHYSICAL, Damage.NO_CRIT)
 			if UnitAlive(u) and not Boss.isBoss(u) then
 				root(u, s.root)
 			end

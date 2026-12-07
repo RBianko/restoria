@@ -214,7 +214,7 @@ Spells.onCast(fn)            -- "a spell went off": EFFECT for instant skills, C
 Cast.TIME_SCALE = 1.00       -- autotests only; production values pinned by a data test
 ```
 
-Pure parts (plain-Lua tested like `Channel.step`): `Cast.timeFor(def, level, mods)` (instant charge, haste factor),
+Pure parts (plain-Lua tested like `Channel.step`): `Cast.timeFor(def, level, mods)` (instant charge, haste factor, the caster's Casting Speed stat since 2026-12-07),
 `Cast.step(state, facts) -> "tick" | "done" | reason` (alive, order still the channel, displaced, target lost, range),
 `Cast.refund(reason) -> mana?, cooldown?` (interrupts refund both, death refunds the cooldown only).
 

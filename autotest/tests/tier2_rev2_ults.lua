@@ -305,11 +305,23 @@ do
 	end)
 
 	-- Herald
+	-- Lethal Precision rolls through CombatStats.random; 0.99 keeps every attack but the forced ones plain.
+	local function noRandomCrits(fn)
+		local random = CombatStats.random
+		CombatStats.random = function() return 0.99 end
+		local ok, err = pcall(fn)
+		CombatStats.random = random
+		if not ok then
+			error(err, 0)
+		end
+	end
+
 	AT_Test("balance_skill_A2H6_final_crescendo", function()
 		for level = 1, 3 do
-			withUlt("H00Q", "A2H6", level, function(hero)
+			withUlt("H00Q", "A2H6", level, function(hero) noRandomCrits(function()
 				numbers(hero, "A2H6", level, ({90, 80, 70})[level], 120)
 				learn(hero, "A2H2", 2)
+				learn(hero, "A2H3", 1)
 				learn(hero, "A2H4", 1)
 				BlzSetUnitBaseDamage(hero, 60, 0)
 				BlzSetUnitDiceNumber(hero, 1, 0)
@@ -343,7 +355,8 @@ do
 				local tripled = GetUnitMoveSpeed(footman)
 				AT_Log("INFO A2H6 level " .. level .. ": ally move " .. default .. " -> War Song " .. song .. " -> finale " .. tripled)
 				AT_Check(near(tripled - default, 3 * (song - default), 2.0), "War Song tripled")
-				local multiplier = Herald.critMultiplier(GetHeroAgi(hero, true))
+				local multiplier = CombatStats.CRIT_BASE + Stats.get(hero, "critDamage")
+				AT_Check(math.abs(multiplier - (1.60 + 0.003 * GetHeroAgi(hero, true))) < 0.001, "finale crit x (1.6 + 0.003 x AGI) as before: " .. multiplier)
 				each(attacks(3), function(e)
 					AT_Check(near(e.amount, plain * multiplier, 0.5), "attack " .. e.amount .. " is not a crit of " .. plain)
 				end)
@@ -356,7 +369,7 @@ do
 					AT_Equal(GetUnitAbilityLevel(hero, FourCC("A2H5")), 0, "Crescendo copy removed")
 					AT_Check(near(attacks(1)[1].amount, plain, 0.5), "plain attacks after the finale")
 				end
-			end)
+			end) end)
 		end
 	end)
 

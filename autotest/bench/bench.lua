@@ -128,14 +128,14 @@ do
 	end
 
 	local originalHeal = Heal.apply
-	Heal.apply = function(source, target, amount)
-		local healed = originalHeal(source, target, amount)
+	Heal.apply = function(source, target, amount, opts)
+		local healed, crit = originalHeal(source, target, amount, opts)
 		local rec = heroes[source]
 		if rec ~= nil and healed > 0 then
 			local key = sourceSkill(rec, "heal")
 			rec.healed[key] = (rec.healed[key] or 0) + healed
 		end
-		return healed
+		return healed, crit
 	end
 
 	local function total(rec, s)

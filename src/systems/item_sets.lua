@@ -1,7 +1,7 @@
 ItemSets = {}
 
 do
-	-- tiers[n] (one ability or a list) and stats[n] (spell/heal power) are granted from n distinct pieces up (cumulative);
+	-- tiers[n] (one ability or a list) and stats[n] (Stats values) are granted from n distinct pieces up (cumulative);
 	-- buffs[n] is the tooltip aura's buff at tooltip level n.
 	local SETS = {
 		{name = "Bandit", tooltip = "A04Z", buffs = {"B01I", "B01K", "B01J"}, items = {"I027", "I028", "I026"}, tiers = {[2] = "A03K", [3] = "A03L"}},
@@ -78,7 +78,7 @@ do
 				if stats ~= nil then
 					tierCount = tierCount + 1
 					for stat, value in pairs(stats) do
-						if stat ~= "spellPower" and stat ~= "healPower" or type(value) ~= "number" then
+						if not Stats.isStat(stat) or type(value) ~= "number" then
 							error("ItemSets: " .. row.name .. " has a bad stat " .. tostring(stat), 2)
 						end
 					end
@@ -200,7 +200,7 @@ do
 		end
 	end
 
-	-- Spell and heal power of the set tiers, read by Stats on every recompute.
+	-- Stats values of the set tiers, read by Stats on every recompute.
 	function ItemSets.addStats(unit, totals, leaving)
 		local counts = ItemSets.pieces(unit, leaving)
 		for i = 1, #sets do

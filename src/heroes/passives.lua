@@ -2,6 +2,8 @@ HeroPassives = {
 	TICK = 1.00,
 	BLOCK_CHANCE = 25,
 	BLOCK_MINIMUM = 3.00,
+	RAGE_CRIT_CHANCE = 0.20,
+	RAGE_CRIT_DAMAGE = 0.25,
 }
 
 do
@@ -33,6 +35,14 @@ do
 		return DRUID_BLOCK[level] + 0.10 * str
 	end
 
+	-- Rage Strike A012: x1.5 / 1.75 / 2 / 2.25 / 2.5 at 20 %, as the engine crit it replaced.
+	function HeroPassives.rageStrike(level)
+		if level <= 0 then
+			return 0.00, 0.00
+		end
+		return HeroPassives.RAGE_CRIT_CHANCE, HeroPassives.RAGE_CRIT_DAMAGE * (level - 1)
+	end
+
 	function HeroPassives.blocked(amount, block, minimum)
 		if amount <= minimum then
 			return amount
@@ -60,6 +70,7 @@ do
 		FIELDS[i].id = FourCC(FIELDS[i].code)
 	end
 	local DRUID_ARMOUR = FourCC("A01B")
+	local RAGE_STRIKE = FourCC("A012")
 	local STEEL_ARMOR = FourCC("A008")
 
 	local applied = {}
@@ -128,6 +139,12 @@ do
 		event.amount = HeroPassives.blocked(event.amount, HeroPassives.druidBlock(level, GetHeroStr(event.target, true)), HeroPassives.BLOCK_MINIMUM)
 	end
 
+	local function rageStrikeStats(unit, totals)
+		local chance, damage = HeroPassives.rageStrike(GetUnitAbilityLevel(unit, RAGE_STRIKE))
+		totals.critChance = totals.critChance + chance
+		totals.critDamage = totals.critDamage + damage
+	end
+
 	local function refreshHeroes()
 		for i = 1, 7 do
 			local hero = udg_HeroPlayer[i]
@@ -147,6 +164,7 @@ do
 			end
 		end
 		Damage.onBefore(onBeforeDamage)
+		Stats.addSource(rageStrikeStats, {live = true})
 		Items.onChanged(HeroPassives.refresh)
 		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, HeroPassives.refresh)
 		OnUnitDeindex(function()

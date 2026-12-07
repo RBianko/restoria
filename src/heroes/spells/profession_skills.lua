@@ -82,7 +82,7 @@ do
 			if not UnitAlive(target) then
 				return false
 			end
-			Damage.deal(caster, target, perTick, kind)
+			Damage.deal(caster, target, perTick, kind, Damage.NO_CRIT)
 			return true
 		end)
 	end
@@ -123,7 +123,7 @@ do
 			if not UnitAlive(target) then
 				return false
 			end
-			Heal.apply(caster, target, perTick)
+			Heal.apply(caster, target, perTick, Heal.NO_CRIT)
 			return true
 		end)
 	end

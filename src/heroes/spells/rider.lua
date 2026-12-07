@@ -133,7 +133,7 @@ do
 				local amount = SkillScaling.amount(caster, row, level)
 				local list = Targets.near(GetUnitX(caster), GetUnitY(caster), radius, Targets.enemiesOf(caster))
 				for i = 1, #list do
-					Damage.deal(caster, list[i].unit, amount, Damage.PHYSICAL)
+					Damage.deal(caster, list[i].unit, amount, Damage.PHYSICAL, Damage.NO_CRIT)
 				end
 			end
 			if done >= pulses or not UnitAlive(caster) then

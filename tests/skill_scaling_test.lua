@@ -125,6 +125,12 @@ check(near(HeroPassives.druidBlock(2, 60), 13.5) and near(HeroPassives.druidBloc
 check(near(HeroPassives.blocked(100, 13.5, 3), 86.5), "block subtracts")
 check(near(HeroPassives.blocked(10, 13.5, 3), 3), "never below the minimum")
 check(near(HeroPassives.blocked(2, 13.5, 3), 2), "hits under the minimum stay")
+local rageMultipliers = {1.5, 1.75, 2.0, 2.25, 2.5}
+for level = 1, 5 do
+	local chance, damage = HeroPassives.rageStrike(level)
+	check(near(chance, 0.20) and near(1.5 + damage, rageMultipliers[level]), "Rage Strike level " .. level .. ": 20 % for x" .. rageMultipliers[level])
+end
+check(select(1, HeroPassives.rageStrike(0)) == 0 and select(2, HeroPassives.rageStrike(0)) == 0, "no Rage Strike, no stats")
 
 local function list(t) return table.concat(t, ",") end
 check(list(SkillScaling.curveFlat(95)) == "95,105,120,130,140", "flat +12 % of L1 per level, round 5: " .. list(SkillScaling.curveFlat(95)))

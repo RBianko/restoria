@@ -343,8 +343,9 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
   Frostrage "Frostbite" (stock `AIob` Orb of Frost on the item; `Items.onChanged` sets its bonus damage `Idam` to 0).
   Cospar's Gilded Sabre I597 (level 35, one-hand weapon like Frostrage, 4000 gold, Cospar's 12 % `unique` group; 2026-12-07,
   ops `tools/objops/feat-cospar-sabre_{w3a,w3t}.json`): +30 Damage `A05V`, +12 Strength `A05W`, +3 % Attack Speed `A060`
-  (bonus abilities shared with I03A / I03G / I042) and "Parry" `A59L`, a copy of the stock item Evasion `AIev` with
-  `Eev1` 0.10; no Lua. Evasion sources are assumed not to add up (unverified in game, backlog).
+  (bonus abilities shared with I03A / I03G / I042) and "[Parry] 10 % chance to avoid an attack": the `parry` stat 0.10
+  (`item_stats.lua`, "Combat stats"; until 2026-12-07 it was `A59L`, a copy of the stock item Evasion `AIev`, deleted by
+  `tools/objops/feat-combat-stats_w3a.json`).
   Grif's uniques (The Deadly Way, 2026-11-30, numbers in `UniqueItems.SAP/BARKSKIN/SPLINTER`): Heartwood of Grif I520
   "Living Sap" (`Heal.onApplied`: a scripted heal whose source is the hero holding I520 also heals 25 % of the healed amount
   in 5 ticks over 5 s; the ticks heal with no source, so heal power does not apply twice and they never start another Living
@@ -361,11 +362,17 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 
 ## Spell / heal power (`item_stats.lua`, `core/stats.lua`, block 2)
 
+`Stats` knows nine stats of a player's hero, all fractions: `spellPower`, `healPower` and the combat stats `critChance`,
+`critDamage`, `spellCritChance`, `spellCritDamage`, `castingSpeed`, `dodge`, `parry` (what they do: "Combat stats" below).
+`Stats.isStat(name)` checks a name; item rows, set rows and sources take any of them.
 Item values are `Stats.define(itemCode, {spellPower = ..., healPower = ...})` rows in `item_stats.lua`
 (spell power: I00H .05, I000 .10, I031 .06, I02M .02, I03B .08, I03R .10, I03S .06, I03W .08, I504 .09, I513 .05, I515 .08, I58A .03; heal power: I00H .05, I02G .10, I00B .10, I03C .08, I505 .09, I514 .09, I515 .05, I520 .10, I58A .03). Set tiers add
 theirs through `Stats.addSource(ItemSets.addStats)`; a source gets `(unit, totals, leaving)`.. A new item is one row;
 defining an item twice or an unknown stat errors at load.
 
+- `Stats.addSource(fn, {live = true})` registers a live source: it runs on every `Stats.get` on top of the cached totals and
+  is never cached, for values that follow skill levels and attributes (Rage Strike, Lethal Precision); a live source must not
+  read `Stats` itself.
 - `Stats.get(unit, stat)` returns the sum over the unit's 6 slots (duplicates stack) plus any `Stats.addSource` contribution,
   but only for the player's hero (`udg_HeroPlayer[pid] == unit`); pets and other units read 0.
 - The `Items` dispatcher calls `Stats.refresh(unit, leaving)` before the `onChanged` handlers on every pickup, drop and bag
@@ -375,6 +382,60 @@ defining an item twice or an unknown stat errors at load.
 - Consumers: `heroes/spells/{elf,high_elf}.lua` and `SkillScaling.amount` (every profession damage skill, `heroes/skill_scaling.lua`) multiply damage by `(spellPower + 1)`, `Heal.apply` multiplies every scripted heal by `(healPower + 1)` of its source.
 - Tests: `tests/stats_test.lua`, `autotest/tests/stats.lua` (pickup/drop, duplicates, pet bag switch, recipe 13 consuming
   I00B, profession swap, `-load`).
+
+## Combat stats (`core/combat_stats.lua`, owner decisions 2026-12-07)
+
+Seven `Stats` of a player's hero, all fractions (creeps, bosses, pets and summons read 0: they neither crit nor avoid).
+`CombatStats` holds the pure rules (`critPair`, `critFactor`; one replaceable roll `CombatStats.random`, `GetRandomReal(0, 1)`
+in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs them into `Damage.rules` and `Heal.rules`.
+
+- **Crit** (`CombatStats.CRIT_BASE` 1.5 for both pairs): a physical hit of a player's hero (an auto attack or `Damage.deal` kind
+  `PHYSICAL`) rolls `critChance` and on a crit is multiplied by `1.5 + critDamage`; a magic hit (`ELEMENTAL`) rolls
+  `spellCritChance` with `1.5 + spellCritDamage`; `Heal.apply` rolls the spell pair of its source. No roll is made when the
+  chance is 0. Engine damage that is neither an attack nor a `Damage.deal` hit (stock spell damage, cleave splash) never crits.
+- The crit is applied in the damage engine before every `onBefore` handler (they see the multiplied amount and
+  `event.crit`); `Damage.critIf(predicate)` makes a hit that may crit a sure crit at the stat multiplier (Herald).
+- **One rule for the whole map** (coordinator ruling): a direct hit crits, each target of an area hit rolls on its own;
+  periodic ticks (damage or heal over time, zone and aura pulses), item procs, reflected or redirected damage and heals taken
+  from damage (lifesteal, drain, leech) never crit. Those callers pass `Damage.NO_CRIT` / `Heal.NO_CRIT` as the fifth / fourth
+  argument; a skill's own proc (Momentum crush, Brand of Light payout, Damned brand, Wind Walk backstab, plague kill heal,
+  Lifebloom's final bloom) is a direct hit and may crit. Marked callers (36): `profession_skills.lua` DoT and HoT ticks;
+  `fallen.lua` Unholy Ward leech, Blood Pact lifesteal, Deathless Rage heal-back; `warcrafter.lua` Thunder Cloud zaps;
+  `prophet.lua` Sanctuary ticks; `paladin.lua` Seal ticks (damage and heal); `seer.lua` Storm Shield, Storm Totem and
+  Maelstrom ticks; `keeper.lua` Lifebloom ticks, Thornbind heal, Grove ticks, Insect Swarm ticks; `soul_warden.lua` bleed ticks,
+  Wolf form lifesteal; `overlord.lua` Soul Siphon damage and heal, Hex ticks, Plague ticks, Dread Radiance pulses; `rider.lua`
+  Whirlwind pulses; `sorcerer.lua` burn ticks, Meteor fire; `sniper.lua` hawk hits (a summon's periodic hit); `damned.lua`
+  Drain Spirit ticks and heal; `defender.lua` Shield Wall redirect, Retribution reflect; `unique_items.lua` Living Sap ticks,
+  Barkskin heal ticks, Splinter; `pet.lua` pet HP elixirs; `grif.lua` bind drain heal. Boss and creep callers stay unmarked
+  otherwise (their source never has the stats).
+- **Dodge and Parry** (owner rule 2026-12-07): any auto attack on a player's hero (melee or ranged, from any side, creeps and
+  bosses alike) rolls `dodge`, then `parry` when the dodge failed; the Druid's block passive (`HeroPassives`, an `onBefore`
+  handler) only sees what is left. Skills (`Damage.deal`), stock spell damage and magic are never avoided. Cap (coordinator
+  ruling, the owner has not answered): the combined chance `1 - (1 - dodge)(1 - parry)` is at most `CombatStats.AVOID_CAP`
+  (0.5); above it both chances are scaled by one factor (`CombatStats.avoidChances`). An avoided attack lands 0
+  (`BlzSetEventDamage(0)`), floats a white "Dodge" / "Parry" over the hero (`Damage.onAvoided` in the printer) and runs no
+  `onBefore`, `onFinal` or `onAfter` handler, so none of our on-hit hooks (Retribution, Shield Wall, block, lifesteal,
+  ward leech, boss meter, cast pushback, Cospar's aim break) reacts to it. The engine still counts the swing as a hit
+  (unverified in game, `backlog.md`): stock on-hit effects of the attacker (orbs, bash stuns like `ACbh` / `ANbh`, a
+  creep's poison or slow), the attacker's engine crit text (`ACct`) and stock cleave splash, which reads the original
+  amount; threat and target choice are the engine's and do not change.
+- **Casting Speed** (owner decision 2026-12-07, Lineage 2 style: Attack Speed and Casting Speed are two stats): a `Cast`
+  skill's time is divided by `1 + castingSpeed` (`Cast.timeFor`, read when the cast starts and for the hold); the cast bar
+  shows the shorter time. Cooldowns (nothing in the map reduces them), channel ticks (`Channel`) and boss windups
+  (`CastBar.overhead`) are untouched.
+- **Sources** (2026-12-07): item rows (`I597` Cospar's Gilded Sabre `parry` 0.10), set rows, and two live skill sources:
+  Rage Strike A012 (`critChance` 0.20, `critDamage` 0.25 x (level - 1), `HeroPassives.rageStrike`) and Lethal Precision
+  A2H3 (`critChance` 15-27 %, `critDamage` 0.10 + 0.003 x AGI, `Herald.critStats`; `heroes.md`). Audit of the engine's own
+  crit and evasion: no other hero skill (the `AEev` passive icons A2D4, A2F4, A2H3, A2O3, A2R1, A2U4 have `Eev1` 0) and no
+  item or set ability uses them now; creeps keep theirs (`ACct` on n002 n004 n005 n00N n012 n013, `ACev` on n00J, bash
+  `ACbh` / `ANbh` on nerw n008 n00G n00W), which is outside the rule.
+- Numbers (`systems/damage_printer.lua`, `core/heal.lua`): a crit is yellow and larger (physical `udg_TextSize_dmg x 1.6`,
+  magic and heal size 15), a normal number looks as before. `Heal.apply` returns `healed, crit`.
+- Tests: `tests/combat_stats_test.lua` (pure rules, the engine with a fake roll: per kind, `NO_CRIT`, non-hero units, area
+  targets, forced crits, heals, avoidance order and cap), `tests/cast_test.lua` (casting speed), `tests/skill_scaling_test.lua` (Rage Strike), `tests/tier2_skills_b_test.lua` (Herald),
+  `tests/cospar_sabre_test.py`; autotests `cs_*` in `autotest/tests/combat_stats.lua` (crits with forced rolls, a DoT, Arrow
+  Fan per target, dodge / parry on melee and ranged attacks, skills not avoided, the cap over about 200 attacks, casting
+  speed on A001, Rage Strike levels 1 and 5; capture `crit_number`), the Herald tests, `bs_cospar_sabre_*`.
 
 ## Creep respawn (`creep_respawn.lua`, Respmob)
 
@@ -460,12 +521,13 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's telepor
 
 - `damage_printer.lua`: one `Damage.onAfter` handler (registered at file load) prints `R2I(event.amount)` (the final amount,
   after `onBefore` handlers) as a text tag for all players when it is above 0; blue-ish for `Damage.ELEMENTAL`, red on
-  Neutral Hostile targets, grey otherwise. Sizes and duration come from the `Configuration` trigger (`udg_TextSize_dmg`,
+  Neutral Hostile targets, grey otherwise. A crit (`event.crit`) is yellow and larger ("Combat stats"). Sizes and duration come from the `Configuration` trigger (`udg_TextSize_dmg`,
   `udg_Text_Duration`); `udg_PlayerColors` is set there but unused here.
 - Heal numbers (`core/heal.lua`, block 3): `Heal.apply(source, target, amount)` heals `amount × (1 + Stats.get(source,
   "healPower"))` (0 for anything but a player's hero, and for a nil source), capped at max life by the engine; dead targets
   are skipped. It prints a green `+N` of the actually healed amount (rounded; nothing when it rounds to 0) for all players
-  and returns the healed amount. Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet HP elixirs (`PET_POTIONS`),
+  and returns the healed amount and whether it crit (a crit heal is x `1.5 + spellCritDamage`, a larger yellow `+N`;
+  `Heal.NO_CRIT` as the fourth argument for ticks and lifesteal). Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet HP elixirs (`PET_POTIONS`),
   Amatista life steal, Noaru bird +500. `Heal.onApplied(handler)` runs `handler(source, target, healed)` (`SafeCall`) after every
   heal that restored life (Living Sap of I520, the boss damage meter in `systems/bosses.md`). Boss resets, pet HP sync, regeneration and object-data potions do not print (owner
   decision: no polling). The Bribe Heal Event (`heal_printer.lua`, 0.05 s loop, `udg_NextHeal*`, `gg_trg_Heal_Unit`) is gone.

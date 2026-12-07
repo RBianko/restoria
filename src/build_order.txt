@@ -9,6 +9,7 @@ core/spells.lua
 core/damage.lua
 core/heal.lua
 core/stats.lua
+core/combat_stats.lua
 core/clock.lua
 core/targets.lua
 core/marks.lua

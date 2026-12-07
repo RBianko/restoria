@@ -65,9 +65,9 @@ do
 			local live = UnitAlive(target) and GetUnitTypeId(caster) ~= 0
 			if live then
 				if enemy then
-					Damage.deal(caster, target, perTick, Damage.ELEMENTAL)
+					Damage.deal(caster, target, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 				else
-					Heal.apply(caster, target, perTick)
+					Heal.apply(caster, target, perTick, Heal.NO_CRIT)
 				end
 			end
 			if state.done >= row.ticks or not live then

@@ -397,6 +397,21 @@ do
 	end)
 
 	-- Herald
+	-- Lethal Precision rolls through CombatStats.random; 0.99 keeps every attack but the forced ones plain.
+	local function noRandomCrits(fn)
+		local random = CombatStats.random
+		CombatStats.random = function() return 0.99 end
+		local ok, err = pcall(fn)
+		CombatStats.random = random
+		if not ok then
+			error(err, 0)
+		end
+	end
+
+	local function heraldMultiplier(hero)
+		return CombatStats.CRIT_BASE + Stats.get(hero, "critDamage")
+	end
+
 	local function fixedAttack(u, damage)
 		BlzSetUnitBaseDamage(u, damage, 0)
 		BlzSetUnitDiceNumber(u, 1, 0)
@@ -424,8 +439,9 @@ do
 	AT_Test("balance_skill_A2H1_ambush", function()
 		local row = SkillScaling.row("A2H1")
 		for level = 1, 2 do
-			withHero("H00Q", function(hero)
+			withHero("H00Q", function(hero) noRandomCrits(function()
 				learn(hero, "A2H1", level)
+				learn(hero, "A2H3", 1)
 				fixedAttack(hero, 60)
 				local enemy = dummy(AGGRO, 120)
 				SetUnitInvulnerable(enemy, true)
@@ -440,12 +456,13 @@ do
 				AT_Equal(bonus[1].kind, Damage.PHYSICAL, "physical")
 				AT_Check(SkillMarks.get(enemy, "exposed", hero) ~= nil, "target Exposed")
 				local crit = attacksOn(hero, enemy, 1)[1].amount
-				local multiplier = Herald.critMultiplier(GetHeroAgi(hero, true))
+				local multiplier = heraldMultiplier(hero)
+				AT_Check(math.abs(multiplier - (1.60 + 0.003 * GetHeroAgi(hero, true))) < 0.001, "Exposed crit x (1.6 + 0.003 x AGI) as before: " .. multiplier)
 				AT_Log("INFO A2H1 Exposed crit: " .. string.format("%.1f", crit) .. ", plain " .. string.format("%.1f", plain) .. " x " .. string.format("%.3f", multiplier))
 				AT_Check(near(crit, plain * multiplier, 0.5), "the Herald crits his Exposed target")
 				AT_Wait(Herald.EXPOSE_TIME)
 				AT_Check(SkillMarks.get(enemy, "exposed") == nil, "Exposed over after 6 s")
-			end)
+			end) end)
 		end
 	end)
 
@@ -479,7 +496,9 @@ do
 			BlzSetUnitAttackCooldown(hero, 0.3, 0)
 			local enemy = dummy(AGGRO, 120)
 			local list = attacksOn(hero, enemy, 30, 20)
-			local low, crits, multiplier = math.huge, 0, Herald.critMultiplier(GetHeroAgi(hero, true))
+			local low, crits, multiplier = math.huge, 0, heraldMultiplier(hero)
+			AT_Check(math.abs(multiplier - (1.60 + 0.003 * GetHeroAgi(hero, true))) < 0.001, "crit x (1.6 + 0.003 x AGI) as before: " .. multiplier)
+			AT_Check(math.abs(Stats.get(hero, "critChance") - 0.18) < 0.001, "Lethal Precision level 2: 18 % crit chance")
 			for _, e in ipairs(list) do
 				low = math.min(low, e.amount)
 			end

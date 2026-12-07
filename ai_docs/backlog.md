@@ -386,7 +386,15 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Needs eyes on screen: the F9 line follows the count (an unverified engine fact in `systems/libs.md`).
   - The F9 log is shared, so a collect quest shows the most one hero carries; each player's chat line shows his own.
 
+- Combat stats (2026-12-07, branch `feat/combat-stats`), not yet seen in game: what a zeroed attack still does (attacker's
+  orb and bash effects, `ACct` crit text, cleave splash from the original amount) on a dodged or parried attack; whether a
+  stock `AOcr` with 0 % chance (A012) shows anything; the size and colour of the yellow crit numbers (capture
+  `crit_number`).
+
 ## Decisions for the owner
+- Avoidance cap (2026-12-07, `feat/combat-stats`): Dodge + Parry together avoid at most 50 % of auto attacks
+  (`CombatStats.AVOID_CAP`, coordinator ruling); the Druid's block is outside the cap. The owner's question in the stats
+  research (a cap on Dodge + Parry + Block for tanks) is still open.
 - Elixirs (2026-12-02): ~~tier 1 `I017` heals 125 when the hero drinks it (stock `AIh1` modified to 125) but 150 when the pet uses it (`PET_POTIONS` in `heroes/pet.lua`), and its tooltip says 150~~ (2026-12-03, owner: 125 for hero, pet and tooltip; `tests/item_rules_test.py` checks all tiers). Tier amounts and prices (300 / 600 / 1000 HP, 120 / 240 / 400 MP; 45-270 gold) are a designer pick, not balanced against hero HP.
 - A01K Deception of Death: ~~the tooltip says cooldown 18 s, the object data has 12 s~~ (tooltip fixed to 12 s via `objedit`). A01K's scripted half of the damage and A016's heal amount ignore spell power, matching their tooltips' plain numbers (A016's heal still gets heal power through `Heal.apply`).
 - ~~A loaded profession hero still gets no profession skills until save v2~~ (block 9: save v2 restores profession skills with their book levels and learned base-hero skills).

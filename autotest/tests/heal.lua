@@ -4,10 +4,10 @@ do
 
 	local heals = {}
 	local originalApply = Heal.apply
-	Heal.apply = function(source, target, amount)
-		local healed = originalApply(source, target, amount)
-		heals[#heals + 1] = {source = source, target = target, amount = amount, healed = healed}
-		return healed
+	Heal.apply = function(source, target, amount, opts)
+		local healed, crit = originalApply(source, target, amount, opts)
+		heals[#heals + 1] = {source = source, target = target, amount = amount, healed = healed, crit = crit, noCrit = opts ~= nil and opts.noCrit}
+		return healed, crit
 	end
 
 	local healTexts = {}

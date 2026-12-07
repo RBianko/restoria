@@ -130,10 +130,10 @@ do
 		end
 		drain.steps = 0
 		drain.ticks = drain.ticks + 1
-		local _, landed = Damage.deal(caster, target, drain.perTick, Damage.ELEMENTAL)
+		local _, landed = Damage.deal(caster, target, drain.perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 		local ally = Targets.mostInjuredHero(caster, Damned.DRAIN_HEAL_RANGE)
 		if ally ~= nil and landed ~= nil and landed > 0 then
-			Heal.apply(caster, ally, landed)
+			Heal.apply(caster, ally, landed, Heal.NO_CRIT)
 		end
 		if drain.ticks >= Damned.DRAIN_TICKS then
 			stopDrain(caster)

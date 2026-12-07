@@ -355,23 +355,26 @@ do
 			local cooldown = BlzGetUnitAttackCooldown(hero, 0)
 			UnitAddItem(hero, it)
 			AT_Check(UnitHasItem(hero, it), SABRE .. " refused at level 35")
-			FV_CheckGains(hero, before, {attack = 30, str = 12, abilities = {"A060", "A59L"}}, rates, SABRE)
+			FV_CheckGains(hero, before, {attack = 30, str = 12, abilities = {"A060"}}, rates, SABRE)
 			local speed = itemField(it, "A060", ABILITY_RLF_ATTACK_SPEED_INCREASE_ISX1)
 			AT_Check(math.abs(speed - 0.03) < 0.001, SABRE .. " attack speed field " .. speed)
-			local evade = itemField(it, "A59L", ABILITY_RLF_CHANCE_TO_EVADE_EEV1)
-			AT_Check(math.abs(evade - 0.10) < 0.001, SABRE .. " evasion field " .. evade)
+			AT_Check(BlzGetItemAbility(it, FourCC("A59L")) == nil, SABRE .. " still carries the engine evasion A59L")
+			AT_Check(math.abs(Stats.get(hero, "parry") - 0.10) < 0.0001, SABRE .. " parry " .. Stats.get(hero, "parry"))
+			AT_Equal(Stats.get(hero, "dodge"), 0, SABRE .. " gives no dodge")
 			AT_Log("INFO " .. SABRE .. " attack cooldown " .. cooldown .. " -> " .. BlzGetUnitAttackCooldown(hero, 0), true)
 			RemoveItem(it)
 			AT_Wait(0.1)
 			AT_Check(math.abs(FV_Snapshot(hero).str - before.str) < 0.01, SABRE .. " strength back after the drop")
+			AT_Equal(Stats.get(hero, "parry"), 0, SABRE .. " parry gone after the drop")
 		end)
 	end)
 
 	local evasionLog = nil
+	local parryLog = nil
 	local evasionHooked = false
 
 	local function countSwings(hero, attackers, seconds)
-		local open, tally = {}, {swings = 0, hits = 0, zero = 0}
+		local open, tally = {}, {swings = 0, hits = 0, zero = 0, parried = 0, dodged = 0}
 		local closing = false
 		local isAttacker = {}
 		for _, u in ipairs(attackers) do
@@ -401,10 +404,20 @@ do
 				end
 			end
 		end
+		parryLog = function(e)
+			if e.target == hero and open[e.source] then
+				if e.avoided == "parry" then
+					tally.parried = tally.parried + 1
+				else
+					tally.dodged = tally.dodged + 1
+				end
+			end
+		end
 		AT_Wait(seconds)
 		closing = true
 		AT_Wait(1.5)
 		evasionLog = nil
+		parryLog = nil
 		DestroyTrigger(t)
 		return tally
 	end
@@ -415,6 +428,11 @@ do
 			Damage.onAfter(function(e)
 				if evasionLog ~= nil then
 					evasionLog(e)
+				end
+			end)
+			Damage.onAvoided(function(e)
+				if parryLog ~= nil then
+					parryLog(e)
 				end
 			end)
 		end
@@ -440,17 +458,22 @@ do
 				AT_Wait(1.0)
 				local plain = countSwings(hero, attackers, 8)
 				local plainMiss = plain.swings - plain.hits
-				AT_Log("INFO A59L without the Sabre: " .. plain.swings .. " swings, " .. plain.hits .. " hits, " .. plain.zero .. " zero-damage events", true)
+				AT_Log("INFO Parry without the Sabre: " .. plain.swings .. " swings, " .. plain.hits .. " hits, " .. plain.parried .. " parried, " .. plain.zero .. " zero-damage events", true)
 				AT_Check(plain.swings >= 40, "attackers too slow without the Sabre: " .. plain.swings)
 				AT_Check(plainMiss <= plain.swings * 0.03, "misses without the Sabre: " .. plainMiss .. " of " .. plain.swings)
+				AT_Equal(plain.parried + plain.dodged, 0, "avoided without the Sabre")
 				local it = give(hero, SABRE)
 				AT_Check(UnitHasItem(hero, it), SABRE .. " refused at level 35")
-				AT_Equal(GetUnitAbilityLevel(hero, FourCC("A59L")), 1, "A59L on the hero")
+				AT_Equal(GetUnitAbilityLevel(hero, FourCC("A59L")), 0, "no engine evasion A59L on the hero")
+				AT_Check(math.abs(Stats.get(hero, "parry") - 0.10) < 0.0001, "parry 0.10 with the Sabre")
 				local held = countSwings(hero, attackers, 30)
-				local share = (held.swings - held.hits) / math.max(1, held.swings)
-				AT_Log("INFO A59L with the Sabre: " .. held.swings .. " swings, " .. held.hits .. " hits, " .. held.zero .. " zero-damage events, miss share " .. string.format("%.3f", share), true)
+				local share = held.parried / math.max(1, held.swings)
+				local missed = held.swings - held.hits - held.parried
+				AT_Log("INFO Parry with the Sabre: " .. held.swings .. " swings, " .. held.hits .. " hits, " .. held.parried .. " parried, " .. held.zero .. " zero-damage events, parry share " .. string.format("%.3f", share), true)
 				AT_Check(held.swings >= 250, "attackers too slow with the Sabre: " .. held.swings)
-				AT_Check(share >= 0.04 and share <= 0.18, SABRE .. " miss share " .. string.format("%.3f", share) .. " outside 4-18 %")
+				AT_Check(share >= 0.04 and share <= 0.18, SABRE .. " parry share " .. string.format("%.3f", share) .. " outside 4-18 %")
+				AT_Equal(held.dodged, 0, "the Sabre never dodges")
+				AT_Check(missed <= held.swings * 0.03, "swings neither hit nor parried: " .. missed)
 				RemoveItem(it)
 			end)
 			for _, u in ipairs(attackers) do

@@ -51,7 +51,7 @@ end
 local function isItem(code) return items[code] ~= nil or EXISTING[code] or scrolls[code] ~= nil end
 
 local statRows = {}
-Stats = {addSource = function() end, define = function(code, row) statRows[code] = row end}
+Stats = {addSource = function() end, define = function(code, row) statRows[code] = row end, isStat = function(stat) return stat == "spellPower" or stat == "healPower" end}
 dofile(root .. "/src/quests/chain.lua")
 dofile(root .. "/src/systems/drops.lua")
 dofile(root .. "/src/systems/item_sets.lua")

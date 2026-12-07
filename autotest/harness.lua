@@ -65,9 +65,9 @@ do
 
 	AT_Damage = {}
 	local originalDeal = Damage.deal
-	Damage.deal = function(source, target, amount, kind)
-		AT_Damage[#AT_Damage + 1] = {source = source, target = target, amount = amount, kind = kind}
-		return originalDeal(source, target, amount, kind)
+	Damage.deal = function(source, target, amount, kind, opts)
+		AT_Damage[#AT_Damage + 1] = {source = source, target = target, amount = amount, kind = kind, noCrit = opts ~= nil and opts.noCrit}
+		return originalDeal(source, target, amount, kind, opts)
 	end
 
 	AT_LastSaveCode = nil

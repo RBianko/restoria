@@ -4,14 +4,14 @@ do
 
 	local events = {}
 	Damage.onAfter(function(e)
-		events[#events + 1] = {source = e.source, target = e.target, amount = e.amount, kind = e.kind, isAttack = e.isAttack}
+		events[#events + 1] = {source = e.source, target = e.target, amount = e.amount, kind = e.kind, isAttack = e.isAttack, crit = e.crit}
 	end)
 	local heals = {}
 	local originalApply = Heal.apply
-	Heal.apply = function(source, target, amount)
-		local healed = originalApply(source, target, amount)
-		heals[#heals + 1] = {source = source, target = target, amount = amount, healed = healed}
-		return healed
+	Heal.apply = function(source, target, amount, opts)
+		local healed, crit = originalApply(source, target, amount, opts)
+		heals[#heals + 1] = {source = source, target = target, amount = amount, healed = healed, crit = crit, noCrit = opts ~= nil and opts.noCrit}
+		return healed, crit
 	end
 
 	local spellEffects = {}

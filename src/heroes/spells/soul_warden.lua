@@ -236,7 +236,7 @@ do
 		TimerStart(t, 1.00, true, function()
 			done = done + 1
 			if UnitAlive(target) and GetUnitTypeId(caster) ~= 0 then
-				Damage.deal(caster, target, tick, Damage.PHYSICAL)
+				Damage.deal(caster, target, tick, Damage.PHYSICAL, Damage.NO_CRIT)
 			end
 			if done >= SoulWarden.BLEED_TICKS or not UnitAlive(target) then
 				PauseTimer(t)
@@ -442,7 +442,7 @@ do
 		end
 		local form = SoulWarden.formOf(source)
 		if form ~= nil and form.mode == "wolf" then
-			Heal.apply(source, source, event.amount * FORM_LIFESTEAL[form.level])
+			Heal.apply(source, source, event.amount * FORM_LIFESTEAL[form.level], Heal.NO_CRIT)
 		end
 	end
 
