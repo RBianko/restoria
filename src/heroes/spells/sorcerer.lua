@@ -26,7 +26,7 @@ do
 	local METEOR_STUN = "A2S7"
 	local METEOR_EFFECT = "Units\\Demon\\Infernal\\InfernalBirth.mdl"
 	local GROUND_FIRE = "Environment\\LargeBuildingFire\\LargeBuildingFire1.mdl"
-	local AURA_POWER ={0.03, 0.04, 0.05, 0.06, 0.07}
+	local AURA_CRIT = {0.03, 0.04, 0.05, 0.06, 0.07}
 	local attunement = {}
 
 	-- Thermal Shock: fire on a chilled enemy or frost on a burning one.
@@ -47,8 +47,8 @@ do
 		return Sorcerer.BURST_PLAIN, 0.00
 	end
 
-	function Sorcerer.auraPower(level, allies)
-		return AURA_POWER[level] * math.min(allies, Sorcerer.MAX_ALLIES)
+	function Sorcerer.auraCrit(level, allies)
+		return AURA_CRIT[level] * math.min(allies, Sorcerer.MAX_ALLIES)
 	end
 
 	function Sorcerer.attunement(unit)
@@ -251,18 +251,25 @@ do
 		Stats.addSource(function(unit, totals)
 			local level = GetUnitAbilityLevel(unit, ARCANE_AURA)
 			if level > 0 then
-				totals.spellPower = totals.spellPower + Sorcerer.auraPower(level, alliedHeroesNear(unit))
+				totals.spellCritChance = totals.spellCritChance + Sorcerer.auraCrit(level, alliedHeroesNear(unit))
 			end
 		end)
+		local held = {}
 		OnUnitDeindex(function()
 			local u = GetIndexedUnit()
 			attunement[u] = nil
+			held[u] = nil
 		end)
+		-- One more refresh after the aura is gone takes its bonus out of the cache.
 		TimerStart(CreateTimer(), 1.00, true, function()
 			for i = 1, 7 do
 				local hero = udg_HeroPlayer[i]
-				if hero ~= nil and GetUnitAbilityLevel(hero, ARCANE_AURA) > 0 then
-					Stats.refresh(hero)
+				if hero ~= nil then
+					local has = GetUnitAbilityLevel(hero, ARCANE_AURA) > 0
+					if has or held[hero] then
+						Stats.refresh(hero)
+					end
+					held[hero] = has or nil
 				end
 			end
 		end)

@@ -291,6 +291,9 @@ own best kit.
 | Paladin | 55 | 36886 | 33818 | -8 % | CC 13, Parry 10, Dodge 6 |
 | Fallen | 55 | 1.25 M | 1.12 M | -10 % | CC 14, CD 55, Parry 10, Dodge 13 |
 
+Not in this table (added later, 2026-12-08): Steel Armor gives +1..5 % Parry and Bulwark +5..8 %, Regeneration of Magic
++3..15 % Casting Speed, and Arcane Aura's per-ally bonus moved from Spell Power to Spell Critical Chance (`heroes.md`).
+
 **The Berserk.** Rage Strike's +100 % Critical Damage makes every item crit point count double for him: at 55 he crits
 42 % of his swings for x3.05, a crit lands as three normal hits, and his auto-attack damage rises 15 % (the largest gain of
 any class). Over a fight that is in line with the caster (+11 %) and healer (+9 %) gains; the burst per swing is what to

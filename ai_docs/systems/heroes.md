@@ -25,7 +25,7 @@ Reading tips:
 | `src/heroes/pet.lua` | PetToggleShow, PetTPNear, PetFollow, PetAfraidAttack, PetAfraidAttaced, PetAfraidCast, PetSyncHP, PetPotions, PetTPTown, PetLevel, PetHeroDead |
 | `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A000; `profession_skills.lua`: the 18 scripted profession skills from `SkillScaling` rows |
 | `src/heroes/skill_scaling.lua` | `SkillScaling` data rows, formula, tier-2 level curve (pure) |
-| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields); live `Stats` sources for A012 crit and A01B block; Steel Armor's STR part is a `UnitDeltas` source; its refresh also runs Bulwark, the Fallen's speed deltas and Primal Balance |
+| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields); live `Stats` sources for A012 crit, A01B block, the Parry of A008 / A2D1 and A018 Casting Speed; Steel Armor's STR part is a `UnitDeltas` source; its refresh also runs Bulwark, the Fallen's speed deltas and Primal Balance |
 | `src/core/{clock,targets,marks,unit_deltas,dash,zones,dummy_cast,channel}.lua` | Shared skill helpers for tier-2 kits (see "Skill helpers" below) |
 | `src/commands/owner.lua` | ORPGamer, Gold, Heal, ms, fog, foggy |
 | `src/commands/player.lua` | roll, delete item, clear, zoom, time loop, time, gameinfo, siucide |
@@ -349,8 +349,10 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   Frost Nova on a burning one (`sorcerer_burn`, 3 s, the burn's own length). A2S2 Elemental Burst (`AHtc`, stock damage
   and slow 0): enemies within 300 take `200 + 1.65 x INT` / `225 + 1.7 x INT`; Fire adds a 3-tick burn of 30 % of it,
   Frost stuns 1 s (one `DummyCast` of `A2S6`, an `ACtb` copy with 0 damage, per enemy), none x 1.25; the attunement is
-  spent. A2S4 Arcane Aura (`AHab`, Hab1 0.75 / 1.0 mana/s absolute, r 900): +3 / 4 % spell power per allied player hero
-  within 900, at most 4 (`Stats.addSource`, refreshed every 1 s). CD 10 / 14 / 9, mana 80, 90 / 90, 100 / 70, 80.
+  spent. A2S4 Arcane Aura (`AHab`, Hab1 0.75 / 1.0 mana/s absolute, r 900): +3 / 4 / 5 / 6 / 7 % Spell Critical Chance
+  (`spellCritChance`, spell power until 2026-12-08, owner: same numbers, other stat) per allied player hero within 900,
+  at most 4 (`Sorcerer.auraCrit`, a cached `Stats.addSource` refreshed every 1 s while the Sorcerer holds the aura and
+  once more after it is gone). CD 10 / 14 / 9, mana 80, 90 / 90, 100 / 70, 80.
 - **Prophet** (`heroes/spells/prophet.lua`, `Prophet`): A2P1 Sanctuary (`ANcl` point, order `blizzard`, r 300, 6 s
   `Zones` zone tagged `sanctuary`): allies inside heal `20 + 0.2 x INT` / `22 + 0.22 x INT` per second (`Heal.apply`,
   6 ticks) and take 10 / 12 % less damage (`Damage.onBefore`, `Zones.covering`). A2P2 Wellspring (`Ainf`, all Inf fields
@@ -367,7 +369,9 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   CD 20 / 25 / 9, mana 110 / 50 / 70; ult CD 150 / 120 / 90, mana 150.
 - **Defender** (`heroes/spells/defender.lua`, `Defender`; pilot of the ultimates, revision 2): A2D1 Bulwark (copy of
   A008, Devotion Aura self only): Had1 holds the flat armor 4 / 5, `HeroPassives.refresh` adds `0.05 x STR` armor and
-  +6 / 8 % max HP as `UnitDeltas` (the HP share is taken from the max HP without its own bonus). A2D5 Shield Slam
+  +6 / 8 % max HP as `UnitDeltas` (the HP share is taken from the max HP without its own bonus); Parry 5 / 5.8 / 6.5 /
+  7.3 / 8 % by rank (`Defender.bulwarkParry`, owner 2026-12-08: rank 1 equals Steel Armor 5, so a promotion never lowers
+  it) through the same live source as Steel Armor (`HeroPassives.armorParry`: Bulwark alone when both are held). A2D5 Shield Slam
   (`ANcl` unit target, order `slow`, range 200, CD 10, mana 50, slot W where Shield Wall was): `120 + 3 x ARMOR` /
   `135 + 3 x ARMOR` physical (curve: 150 / 165 / 180), a stun of 1 / 1 / 1.25 / 1.25 / 1.5 s (`DummyCast` of `A2D7`, an
   `ACtb` copy with 5 levels and 0 damage) and the target deals 20 / 22 / 24 / 26 / 28 % less damage for 6 s (mark
@@ -723,7 +727,7 @@ NORMAL ("Spells") attack type with magic damage.
 | A000 | Weak healing | H00K Elfie | `spells/high_elf.lua` | cast 1.0 s; (INT + 10 lvl) x (HP + 1) | `Heal.apply`; healing wave art |
 
 Profession skills: see "Profession skill formulas" below. Abilities with object data only (no script): A006, A02Z, A02U,
-A013, A00V, A017, A01L, A018, A01P, A019, A01A, A015, A00S (A012 is a `Stats` source since 2026-12-07). Profession skills are added by `Professions.grantSkills`.
+A013, A00V, A017, A01L, A01P, A019, A01A, A015, A00S (A012 is a `Stats` source since 2026-12-07, A018 since 2026-12-08). Profession skills are added by `Professions.grantSkills`.
 
 ### Profession skill formulas (balance, owner decision 2026-11-29)
 Every damage or heal profession skill is scripted: `amount = (flat + k x stat) x (1 + spellPower)` for damage and
@@ -772,7 +776,9 @@ L2/L4 are in the rows. A01M and A00R were stock Rejuvenation (`Arej`) copies tha
 attack to start while the Wind Walk buff is on (`EVENT_PLAYER_UNIT_ATTACKED`) and land within 3 s.
 
 Passives and buffs (same decision):
-- A008 Steel Armor: armor `level + 0.04 x STR`. The Devotion Aura base reads only object data (verified: a per-unit Had1,
+- A008 Steel Armor: armor `level + 0.04 x STR` and Parry 1 % per rank (owner 2026-12-08): a live `Stats` source
+  (`HeroPassives.armorParry`, shared with Bulwark A2D1, which replaces it on promotion and alone counts when a hero holds
+  both); the common avoid rule rolls it under the 50 % cap, the stat panel's Parry row shows it. The Devotion Aura base reads only object data (verified: a per-unit Had1,
   a level step and even re-adding the ability keep the object value), so Had1 holds the flat part (1..5) and the STR part goes
   into the hero's base defense (`UNIT_RF_DEFENSE`), tracking only what the script added (survives item and level changes,
   `balance_passive_steel_armor`). A00Q Call of Courage: `round(level + 1 + 0.02 x STR)` armor for 7 s (Roa2 per hero, read at
@@ -788,6 +794,10 @@ Passives and buffs (same decision):
   record keeps the icon, levels and hero slot with `Ocr1` 0 % and `Ocr2` 1.0 (`tools/objops/feat-combat-stats_w3a.json`),
   and the learnt level is a live `Stats` source (`HeroPassives.rageStrike`): `critChance` +20 %, `critDamage` +0 / 0.25 /
   0.5 / 0.75 / 1.0, i.e. x1.5 / 1.75 / 2 / 2.25 / 2.5 on attacks and physical skills; the tooltip (`aub1`) says so.
+- A018 Regeneration of Magic (Mage, owner 2026-12-08): the Brilliance Aura (self only, Hab1 0.05..0.25 MP/s) stays
+  object data; the learnt rank is also a live `Stats` source of `castingSpeed` 3 / 6 / 9 / 12 / 15 %
+  (`HeroPassives.magicCastingSpeed`), so a `Cast` skill takes `time / (1 + castingSpeed)` (Ice Magic 1.5 s -> 1.30 s at
+  rank 5); the stat panel's Casting Speed row shows it.
 - Object data only: A017 Inspiration +10..18 %
   damage taken by the target for 8 s, CD 16, A01L Archery +20/25/30/35/40 % (back to the pre-balance values on 2026-11-30: the Archer's attack killed a zone creep in 7 to 13 s for 3 players and lost to it at level 42), A00V Weakening Scream −3..−7 armor.
 - Tests: `tests/skill_scaling_test.lua` (rows against the proposal, spell power stacking, chain shares, passive formulas);

@@ -3,6 +3,8 @@ HeroPassives = {
 	DRUID_BLOCK_CHANCE = 0.25,
 	RAGE_CRIT_CHANCE = 0.20,
 	RAGE_CRIT_DAMAGE = 0.25,
+	STEEL_ARMOR_PARRY = 0.01,
+	MAGIC_CASTING_SPEED = 0.03,
 }
 
 do
@@ -50,6 +52,22 @@ do
 		return HeroPassives.RAGE_CRIT_CHANCE, HeroPassives.RAGE_CRIT_DAMAGE * (level - 1)
 	end
 
+	function HeroPassives.steelArmorParry(level)
+		return HeroPassives.STEEL_ARMOR_PARRY * level
+	end
+
+	-- Bulwark replaces Steel Armor on promotion: only one of them ever gives Parry.
+	function HeroPassives.armorParry(steelLevel, bulwarkLevel)
+		if bulwarkLevel > 0 then
+			return Defender.bulwarkParry(bulwarkLevel)
+		end
+		return HeroPassives.steelArmorParry(steelLevel)
+	end
+
+	function HeroPassives.magicCastingSpeed(level)
+		return HeroPassives.MAGIC_CASTING_SPEED * level
+	end
+
 	-- In this order: Spirit of Struggle and Brand of Light change stats, the others (and Steel Armor after them) read them. Base stats keep a bonus from feeding itself.
 	local FIELDS = {
 		{code = "A01E", field = "Istr", int = true, reapply = true, value = function(hero, level)
@@ -72,6 +90,8 @@ do
 	local DRUID_ARMOUR = FourCC("A01B")
 	local RAGE_STRIKE = FourCC("A012")
 	local STEEL_ARMOR = FourCC("A008")
+	local BULWARK = FourCC("A2D1")
+	local REGENERATION_OF_MAGIC = FourCC("A018")
 
 	local applied = {}
 
@@ -144,6 +164,14 @@ do
 		totals.critDamage = totals.critDamage + damage
 	end
 
+	local function armorParryStats(unit, totals)
+		totals.parry = totals.parry + HeroPassives.armorParry(GetUnitAbilityLevel(unit, STEEL_ARMOR), GetUnitAbilityLevel(unit, BULWARK))
+	end
+
+	local function magicRegenStats(unit, totals)
+		totals.castingSpeed = totals.castingSpeed + HeroPassives.magicCastingSpeed(GetUnitAbilityLevel(unit, REGENERATION_OF_MAGIC))
+	end
+
 	local function refreshHeroes()
 		for i = 1, 7 do
 			local hero = udg_HeroPlayer[i]
@@ -164,6 +192,8 @@ do
 		end
 		Stats.addSource(rageStrikeStats, {live = true})
 		Stats.addSource(druidArmourStats, {live = true})
+		Stats.addSource(armorParryStats, {live = true})
+		Stats.addSource(magicRegenStats, {live = true})
 		Items.onChanged(HeroPassives.refresh)
 		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, HeroPassives.refresh)
 		OnUnitDeindex(function()
