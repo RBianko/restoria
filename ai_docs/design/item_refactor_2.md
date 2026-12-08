@@ -1,6 +1,7 @@
 # Item refactor 2: signature items, regeneration, Parry slots, levels 5-20 at budget (design, 2026-12-08)
 
-**Status: design.** Nothing in `map/`, `src/`, `tools/` or the tests is changed by this document. It builds on
+**Status: built** (2026-12-08, branch `feat/item-refactor-2` on top of `feat/boss-uniques`; section 8 "As built"; not
+run in game yet). Sections 1-7 are the design as accepted. It builds on
 `design/item_refactor.md` (as built in its section 6, merged 53a6f2c). Every "old line" below is read from the current
 map (tooltip lines of `war3map.w3t` and `src/systems/item_stats.lua`), not from the first design. Owner-facing summary:
 `Restoria ORPG/1 Обзор/Ресерч предметы 2.md`.
@@ -552,3 +553,49 @@ in Obsidian. Then `python3 tools/vault_export.py` in the main checkout and one `
 9. Executioner's Greataxe drops its Critical Chance for +40 % Critical Damage (a Berserk axe through Rage Strike's 20 %);
    Ossuary Greataxe becomes the no-crit Strength axe for Fallen, Paladin and Rider; Deadeye Longbow is the crit-damage bow.
 10. Tank index now counts 30 s of HP/s (without it no regeneration item could ever win a kit).
+
+## 8. As built (2026-12-08)
+
+Objects: `tools/objops/feat-item-refactor-2_w3a.json` (the 17 abilities of 6.1 in table order, NEW-D8 `A3V0` ... NEW-HR20
+`A3VG`, names in the `!Damage` / `!!Strength` / `!Mp/s` / `!HP/s` style, `ansf` the value; the set abilities `A5IL` `Iint` 10,
+`A5IM` `Imrp` 1.5, `A5IK` `Ilif` 200), `_w3t.json` (`iabi`, `ides`, `utub` of the 58 items; each tooltip keeps its header,
+its colour-code case and its trailing lines, only the stat lines are rewritten; plus `ides` / `utub` of `I59B`), `_w3h.json`
+(`fube` of `B5I0`-`B5I5`), applied in that order on `fbb161f`; replaying them on `fbb161f`'s binaries gives the committed
+`war3map{,Skin}.w3a/w3t/w3h` and `war3map.wts` byte for byte. `objedit diffgit . fbb161f`: `w3t` 59 objects (the 58 and
+`I59B`), `w3a` `A3V0`-`A3VG` + `A5IK` `A5IL` `A5IM`, `w3h` `B5I0`-`B5I5`, every other object file byte-identical.
+`item_stats.lua` as 6.2 (56 rows with the uniques design's), `item_sets.lua` Gravewatch Bulwark `[3] = {"A5II", "A5IK"}`
+without `stats`, `StatPanel` lists and `attackBonusAbilities` as 6.1.
+
+Where the build differs from sections 1-7:
+- `I01O` Gloves of Clarity: `iabi` `A03H,A004,A00G,A00M` (the use ability stays first, as it was), not
+  `A004,A00G,A00M,A03H`.
+- `I59B` Noaru's Singing Orb (a boss unique, out of this scope): only its tooltip changes, `+1 Mana Regeneration` to
+  `+100% Mana Regeneration` (2.5: every tooltip in percent); its `A077` stays. At 0.4 VP per % it is 158 VP, over its
+  unique window 117-143; `item_style.UNIQUE_REPRICE = {"I59B": 158}` lets it pass until the uniques design re-prices it
+  (`backlog.md`).
+- Set buff texts: six `fube` (`B5I0`-`B5I2`, `B5I3`-`B5I5`), not four: the 1-piece buff shows the 3-piece line too.
+- The stat panel's `ATTACK_SPEED` list also takes the `AIs2` copies (`A02I`, `A05D`): the Ossuary Greataxe's and the
+  Ghoulfang Grips' +5 % (and the Bandit's Gloves') were missing from the attack interval;
+  `tests/stat_panel_abilities_test.py` takes `AIsx` and `AIs2` for that list.
+- R1 "no hidden bonus ability" compares stat names, not values: the Wooden Bow `I00I` (unchanged) shows `+3 Agility` and
+  its `A00C` gives +5; left as found (`backlog.md`).
+- R6 is `item_style.SLOTS` by slot words for normal items; the uniques' S2 table `CLASSIC_SLOTS` (by slot kind) stays,
+  because it differs on purpose (Health on an orb is the Heartwood's signature). The two Parry tables are one now
+  (`NEW_STAT_SLOTS`, the old `SIGNATURE_STAT_SLOTS` is gone).
+- R10 counts one unique in the kit: best item-only avoidance 31.4 % (Glacier Mantle, Frostbound Aegis, Ghoulhide Jerkin and
+  Boots, Ring of the Withered Grove), under 40 %.
+
+Tests: `tests/item_refactor_test.py` reads both catalogues (the first design's rows that this round overrides are checked
+against this one only), this design's tags and VP for all 95 items through `item_style.item_tag`, the 6.1 and 6.2 tables
+against the map, the ops files, Mana Regeneration in percent on every tooltip; `tests/item_rules_test.py` has one pass and
+one fail case per rule (`SignatureRules`) and the vault tag; the VP tests price `Imrp` at 40 per 1.0. In game
+(`autotest/tests/item_refactor.lua`; not run): `ir_items_abilities_stats_tooltips` (all 89 refactored items of both rounds:
+natives, `Stats`, regeneration and attack speed fields, every tooltip stat line, nothing left after the drop),
+`ir2_new_abilities_on_natives`, `ir2_damage_bonus_measured`, `ir2_attack_speed_measured`, `ir2_mana_regeneration_measured`,
+`ir2_health_regeneration_measured`, `ir2_stat_panel_regeneration_rows`, `ir2_set_tiers`, `ir2_save_load_round_trip`, the
+capture `item_refactor_2_tooltip` (Mourning Cowl `I513`); `ir_stat_panel_rows` now uses `I03U` and `I511` (the Cleaver and the
+helm lost their crit damage and Parry); `bc_reward_items_level_and_stats` measures `I58B`'s `A05N` mana regeneration (the
+Hauberk lost its regeneration).
+
+Not done here (the worktree has no vault notes): `python3 tools/vault_export.py` (the items get the `tag` property), a
+`6 Changelog.md` line.
