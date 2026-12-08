@@ -31,11 +31,12 @@ do
 			local ok, err = pcall(function()
 				for i, tier in ipairs(TIERS) do
 					local x = OPEN_X + (i - 2.5) * 110
-					AT_Check(not IsTerrainPathable(x, OPEN_Y, PATHING_TYPE_WALKABILITY), "item spot " .. i .. " not walkable")
-					items[i] = CreateItem(FourCC(tier.code), x, OPEN_Y)
+					AT_Check(not IsTerrainPathable(x, OPEN_Y + 150, PATHING_TYPE_WALKABILITY), "item spot " .. i .. " not walkable")
+					items[i] = CreateItem(FourCC(tier.code), x, OPEN_Y + 150)
 				end
 				ClearSelection()
-				SetCameraPosition(OPEN_X, OPEN_Y)
+				BossMeter.hide(Player(0))
+				SetCameraPosition(OPEN_X, OPEN_Y + 150)
 				SetCameraField(CAMERA_FIELD_TARGET_DISTANCE, 900, 0)
 				-- The zone title of the new spot fades out after 6.9 s.
 				AT_Wait(7.0)
