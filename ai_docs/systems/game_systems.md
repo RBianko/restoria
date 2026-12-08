@@ -453,7 +453,9 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   two more live skill sources: Druid Armour A01B (`blockChance` 0.25, `blockAmount` 5 / 7.5 / 10 / 12.5 / 15 + 0.1 x STR,
   `HeroPassives.druidArmour`) and Primal Balance A2U4 (`SoulWarden.primalStats`: Wolf mode `dodge` 0.08-0.12 by level,
   under the cap with item dodge; Bear mode `blockChance` 0.25-0.33, +0.15 while a Spirit Form cast in Bear mode lasts,
-  `blockAmount` 20 + 0.25 x STR; a hero has one profession, so the two block sources never meet). Audit of the engine's own
+  `blockAmount` 20 + 0.25 x STR; a hero has one profession, so the two block sources never meet); parry from Steel Armor
+  A008 (1 % per rank) and Bulwark A2D1 (5 / 5.8 / 6.5 / 7.3 / 8 %), one live source `HeroPassives.armorParry` that counts
+  Bulwark alone if a hero ever held both (`heroes.md`). Audit of the engine's own
   crit and evasion: no other hero skill (the `AEev` passive icons A2D4, A2F4, A2H3, A2O3, A2R1, A2U4 have `Eev1` 0) and no
   item or set ability uses them now; creeps keep theirs (`ACct` on n002 n004 n005 n00N n012 n013, `ACev` on n00J, bash
   `ACbh` / `ANbh` on nerw n008 n00G n00W), which is outside the rule.
@@ -465,11 +467,12 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   `Heal.apply` returns `healed, crit`.
 - Tests: `tests/combat_stats_test.lua` (pure rules, the engine with a fake roll: per kind, `NO_CRIT`, non-hero units, area
   targets, forced crits, heals, avoidance order and cap, block: floor, cap, order after avoid, crit and onBefore, tags),
-  `tests/cast_test.lua` (casting speed), `tests/skill_scaling_test.lua` (Rage Strike, Druid Armour), `tests/tier2_skills_b_test.lua` (Herald, Primal Balance per level and mode),
+  `tests/cast_test.lua` (casting speed), `tests/skill_scaling_test.lua` (Rage Strike, Druid Armour), `tests/tier2_skills_b_test.lua` (Herald, Primal Balance per level and mode), `tests/passive_new_stats_test.lua` (the skill passives on the new stats),
   `tests/cospar_sabre_test.py`; autotests `cs_*` in `autotest/tests/combat_stats.lua` (crits with forced rolls, a DoT, Arrow
   Fan per target, dodge / parry on melee and ranged attacks, skills not avoided, the cap over about 200 attacks, casting
   speed on A001, Rage Strike levels 1 and 5, `cs_block_auto_attacks`, `cs_wolf_dodge_stat`; the engine-effects probe `cs_avoided_attack_engine_effects`; captures
-  `cs_crit_number_screenshot` over grass and snow and `cs_dodge_parry_tag_screenshot`), the Herald tests, `bs_cospar_sabre_*`.
+  `cs_crit_number_screenshot` over grass and snow and `cs_dodge_parry_tag_screenshot`), the Herald tests, `bs_cospar_sabre_*`, `pns_*` in `autotest/tests/passive_new_stats.lua` (each skill passive on the new
+  stats per rank on a real hero, its stat panel row, removal, Knight -> Defender).
 
 ## Creep respawn (`creep_respawn.lua`, Respmob)
 
@@ -794,7 +797,7 @@ the hero's own value, white otherwise; every value is "-" before the pick.
   The constants mirror `war3mapMisc.txt` (`StatPanelRules.STR_LIFE` 15, `INT_MANA` 5, `STR_REGEN` 0.02, `INT_REGEN`
   0.04, `AGI_SPEED` 0.01); `ARMOR` 0.06 is the engine default `DefenseArmor` (the misc file has none; `damage_armor_types`
   measures armor 10 taking 62.5 %; `stat_panel_measured_rates` measures armor 2 taking 125 of 140, 10.71 % as shown). Damage Reduction is armor only: the hero defense type's 0.90 against "Normal"
-  attacks and the difficulty factor are not in it. Green from a skill (Rage Strike crit, a block passive, Bulwark's
+  attacks and the difficulty factor are not in it. Green from a skill (Rage Strike crit, a block passive, Steel Armor's or Bulwark's Parry, Bulwark's
   life, Primal Balance's damage, Wolf form's cooldown) counts as a source like items.
 - **Own life, mana and armor.** No native reads a unit type's base life (`uhpm`), mana (`umpm`) or armor, so `StatPanel`
   records them when a user's hero is indexed (`OnUnitIndex`, inside `CreateUnit`, before any item; confirmed in game, `H001` own life 70, mana 20, armor 2):

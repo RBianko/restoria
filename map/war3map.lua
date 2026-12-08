@@ -16205,6 +16205,7 @@ HeroPassives = {
 	DRUID_BLOCK_CHANCE = 0.25,
 	RAGE_CRIT_CHANCE = 0.20,
 	RAGE_CRIT_DAMAGE = 0.25,
+	STEEL_ARMOR_PARRY = 0.01,
 }
 
 do
@@ -16252,6 +16253,18 @@ do
 		return HeroPassives.RAGE_CRIT_CHANCE, HeroPassives.RAGE_CRIT_DAMAGE * (level - 1)
 	end
 
+	function HeroPassives.steelArmorParry(level)
+		return HeroPassives.STEEL_ARMOR_PARRY * level
+	end
+
+	-- Bulwark replaces Steel Armor on promotion: only one of them ever gives Parry.
+	function HeroPassives.armorParry(steelLevel, bulwarkLevel)
+		if bulwarkLevel > 0 then
+			return Defender.bulwarkParry(bulwarkLevel)
+		end
+		return HeroPassives.steelArmorParry(steelLevel)
+	end
+
 	-- In this order: Spirit of Struggle and Brand of Light change stats, the others (and Steel Armor after them) read them. Base stats keep a bonus from feeding itself.
 	local FIELDS = {
 		{code = "A01E", field = "Istr", int = true, reapply = true, value = function(hero, level)
@@ -16274,6 +16287,7 @@ do
 	local DRUID_ARMOUR = FourCC("A01B")
 	local RAGE_STRIKE = FourCC("A012")
 	local STEEL_ARMOR = FourCC("A008")
+	local BULWARK = FourCC("A2D1")
 
 	local applied = {}
 
@@ -16346,6 +16360,10 @@ do
 		totals.critDamage = totals.critDamage + damage
 	end
 
+	local function armorParryStats(unit, totals)
+		totals.parry = totals.parry + HeroPassives.armorParry(GetUnitAbilityLevel(unit, STEEL_ARMOR), GetUnitAbilityLevel(unit, BULWARK))
+	end
+
 	local function refreshHeroes()
 		for i = 1, 7 do
 			local hero = udg_HeroPlayer[i]
@@ -16366,6 +16384,7 @@ do
 		end
 		Stats.addSource(rageStrikeStats, {live = true})
 		Stats.addSource(druidArmourStats, {live = true})
+		Stats.addSource(armorParryStats, {live = true})
 		Items.onChanged(HeroPassives.refresh)
 		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, HeroPassives.refresh)
 		OnUnitDeindex(function()
@@ -17243,6 +17262,7 @@ do
 	local WEAKENED = "shield_slam"
 	local TAUNT = {3.0, 3.5, 4.0, 4.5, 5.0}
 	local BULWARK_HP = {0.06, 0.08, 0.10, 0.12, 0.14}
+	local BULWARK_PARRY = {0.050, 0.058, 0.065, 0.073, 0.080}
 	local redirecting = false
 	local lastProc = {}
 	local walls = {}
@@ -17258,6 +17278,10 @@ do
 
 	function Defender.bulwarkLife(maxLife, ownDelta, level)
 		return math.floor((maxLife - ownDelta) * BULWARK_HP[level] + 0.5)
+	end
+
+	function Defender.bulwarkParry(level)
+		return BULWARK_PARRY[level] or 0.00
 	end
 
 	-- The wall is timed here; the buff is only the visual, so a dispel cannot end it early.

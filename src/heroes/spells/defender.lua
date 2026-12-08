@@ -24,6 +24,7 @@ do
 	local WEAKENED = "shield_slam"
 	local TAUNT = {3.0, 3.5, 4.0, 4.5, 5.0}
 	local BULWARK_HP = {0.06, 0.08, 0.10, 0.12, 0.14}
+	local BULWARK_PARRY = {0.050, 0.058, 0.065, 0.073, 0.080}
 	local redirecting = false
 	local lastProc = {}
 	local walls = {}
@@ -39,6 +40,10 @@ do
 
 	function Defender.bulwarkLife(maxLife, ownDelta, level)
 		return math.floor((maxLife - ownDelta) * BULWARK_HP[level] + 0.5)
+	end
+
+	function Defender.bulwarkParry(level)
+		return BULWARK_PARRY[level] or 0.00
 	end
 
 	-- The wall is timed here; the buff is only the visual, so a dispel cannot end it early.

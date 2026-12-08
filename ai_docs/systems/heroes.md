@@ -25,7 +25,7 @@ Reading tips:
 | `src/heroes/pet.lua` | PetToggleShow, PetTPNear, PetFollow, PetAfraidAttack, PetAfraidAttaced, PetAfraidCast, PetSyncHP, PetPotions, PetTPTown, PetLevel, PetHeroDead |
 | `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A000; `profession_skills.lua`: the 18 scripted profession skills from `SkillScaling` rows |
 | `src/heroes/skill_scaling.lua` | `SkillScaling` data rows, formula, tier-2 level curve (pure) |
-| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields); live `Stats` sources for A012 crit and A01B block; Steel Armor's STR part is a `UnitDeltas` source; its refresh also runs Bulwark, the Fallen's speed deltas and Primal Balance |
+| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields); live `Stats` sources for A012 crit, A01B block and the Parry of A008 / A2D1; Steel Armor's STR part is a `UnitDeltas` source; its refresh also runs Bulwark, the Fallen's speed deltas and Primal Balance |
 | `src/core/{clock,targets,marks,unit_deltas,dash,zones,dummy_cast,channel}.lua` | Shared skill helpers for tier-2 kits (see "Skill helpers" below) |
 | `src/commands/owner.lua` | ORPGamer, Gold, Heal, ms, fog, foggy |
 | `src/commands/player.lua` | roll, delete item, clear, zoom, time loop, time, gameinfo, siucide |
@@ -367,7 +367,9 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   CD 20 / 25 / 9, mana 110 / 50 / 70; ult CD 150 / 120 / 90, mana 150.
 - **Defender** (`heroes/spells/defender.lua`, `Defender`; pilot of the ultimates, revision 2): A2D1 Bulwark (copy of
   A008, Devotion Aura self only): Had1 holds the flat armor 4 / 5, `HeroPassives.refresh` adds `0.05 x STR` armor and
-  +6 / 8 % max HP as `UnitDeltas` (the HP share is taken from the max HP without its own bonus). A2D5 Shield Slam
+  +6 / 8 % max HP as `UnitDeltas` (the HP share is taken from the max HP without its own bonus); Parry 5 / 5.8 / 6.5 /
+  7.3 / 8 % by rank (`Defender.bulwarkParry`, owner 2026-12-08: rank 1 equals Steel Armor 5, so a promotion never lowers
+  it) through the same live source as Steel Armor (`HeroPassives.armorParry`: Bulwark alone when both are held). A2D5 Shield Slam
   (`ANcl` unit target, order `slow`, range 200, CD 10, mana 50, slot W where Shield Wall was): `120 + 3 x ARMOR` /
   `135 + 3 x ARMOR` physical (curve: 150 / 165 / 180), a stun of 1 / 1 / 1.25 / 1.25 / 1.5 s (`DummyCast` of `A2D7`, an
   `ACtb` copy with 5 levels and 0 damage) and the target deals 20 / 22 / 24 / 26 / 28 % less damage for 6 s (mark
@@ -772,7 +774,9 @@ L2/L4 are in the rows. A01M and A00R were stock Rejuvenation (`Arej`) copies tha
 attack to start while the Wind Walk buff is on (`EVENT_PLAYER_UNIT_ATTACKED`) and land within 3 s.
 
 Passives and buffs (same decision):
-- A008 Steel Armor: armor `level + 0.04 x STR`. The Devotion Aura base reads only object data (verified: a per-unit Had1,
+- A008 Steel Armor: armor `level + 0.04 x STR` and Parry 1 % per rank (owner 2026-12-08): a live `Stats` source
+  (`HeroPassives.armorParry`, shared with Bulwark A2D1, which replaces it on promotion and alone counts when a hero holds
+  both); the common avoid rule rolls it under the 50 % cap, the stat panel's Parry row shows it. The Devotion Aura base reads only object data (verified: a per-unit Had1,
   a level step and even re-adding the ability keep the object value), so Had1 holds the flat part (1..5) and the STR part goes
   into the hero's base defense (`UNIT_RF_DEFENSE`), tracking only what the script added (survives item and level changes,
   `balance_passive_steel_armor`). A00Q Call of Courage: `round(level + 1 + 0.02 x STR)` armor for 7 s (Roa2 per hero, read at
