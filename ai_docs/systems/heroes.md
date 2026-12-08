@@ -349,8 +349,10 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   Frost Nova on a burning one (`sorcerer_burn`, 3 s, the burn's own length). A2S2 Elemental Burst (`AHtc`, stock damage
   and slow 0): enemies within 300 take `200 + 1.65 x INT` / `225 + 1.7 x INT`; Fire adds a 3-tick burn of 30 % of it,
   Frost stuns 1 s (one `DummyCast` of `A2S6`, an `ACtb` copy with 0 damage, per enemy), none x 1.25; the attunement is
-  spent. A2S4 Arcane Aura (`AHab`, Hab1 0.75 / 1.0 mana/s absolute, r 900): +3 / 4 % spell power per allied player hero
-  within 900, at most 4 (`Stats.addSource`, refreshed every 1 s). CD 10 / 14 / 9, mana 80, 90 / 90, 100 / 70, 80.
+  spent. A2S4 Arcane Aura (`AHab`, Hab1 0.75 / 1.0 mana/s absolute, r 900): +3 / 4 / 5 / 6 / 7 % Spell Critical Chance
+  (`spellCritChance`, spell power until 2026-12-08, owner: same numbers, other stat) per allied player hero within 900,
+  at most 4 (`Sorcerer.auraCrit`, a cached `Stats.addSource` refreshed every 1 s while the Sorcerer holds the aura and
+  once more after it is gone). CD 10 / 14 / 9, mana 80, 90 / 90, 100 / 70, 80.
 - **Prophet** (`heroes/spells/prophet.lua`, `Prophet`): A2P1 Sanctuary (`ANcl` point, order `blizzard`, r 300, 6 s
   `Zones` zone tagged `sanctuary`): allies inside heal `20 + 0.2 x INT` / `22 + 0.22 x INT` per second (`Heal.apply`,
   6 ticks) and take 10 / 12 % less damage (`Damage.onBefore`, `Zones.covering`). A2P2 Wellspring (`Ainf`, all Inf fields

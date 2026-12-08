@@ -229,7 +229,7 @@ Gallery unit `H00M` already has `A04E` in its data (uses B01B/B01C): check it is
 | ★ Shield Wall (toggle) | On: Defender takes less damage, deals −25 % attack damage, and takes a share of the damage allied heroes within 400 receive | −20 % taken, 15 % shared | −25 %, 20 % | 3 / 0 |
 | Shield Charge | Dash to an enemy (range 700), damage from armor to it and enemies within 250 of it, they attack the Defender | 160 + 3.5 × ARM, taunt 3 s | 180 + 3.5 × ARM, 3.5 s | 12 / 60, 65 |
 | Retribution (passive) | Melee attackers take damage per hit (once per 0.5 s per attacker) | 15 + 0.10 × STR | 17 + 0.12 × STR | — |
-| U Bulwark (passive) | Armor and max HP | armor 4 + 0.05 × STR, +6 % HP | 5 + 0.05 × STR, +8 % HP | — |
+| U Bulwark (passive) | Armor and max HP (and Parry 5..8 % since 2026-12-08) | armor 4 + 0.05 × STR, +6 % HP | 5 + 0.05 × STR, +8 % HP | — |
 
 - Shield Wall: base Immolation `AEim` (toggle orders `immolation` / `unimmolation`, buff shows the stance; damage and
   mana drain 0). Scripted in `Damage.onBefore`: target has the buff → `amount × (1 − r)`; source has the buff and
@@ -474,7 +474,7 @@ Arcane Aura; the balance tab calls A018 "almost zero").
 | U Flamestrike | Fire falls on a point after 0.8 s (r 225): damage and a 3 s burn. Sets attunement Fire | 140 + 1.2 × INT, burn 80 + 0.65 × INT | 155 + 1.25 × INT, burn 90 + 0.7 × INT | 10 / 80, 90 |
 | Frost Nova | Enemy target: damage to it and enemies within 250 (+50 % on the main target), slow 40 % 3 s. Sets attunement Frost | 130 + 1.05 × INT per target | 145 + 1.1 × INT | 9 / 70, 80 |
 | ★ Elemental Burst | Blast around himself (r 300). Fire: + burn 30 % over 3 s; Frost: stun 1 s; none: +25 %. Spends the attunement | 200 + 1.65 × INT | 225 + 1.7 × INT | 14 / 90, 100 |
-| Arcane Aura (passive) | Allies within 900 regenerate mana; the Sorcerer gets spell power per allied hero inside (max 4) | +0.75 mana/s, +3 % SP each | +1.0, +4 % | — |
+| Arcane Aura (passive) | Allies within 900 regenerate mana; the Sorcerer gets spell power per allied hero inside (max 4; Spell Critical Chance since 2026-12-08) | +0.75 mana/s, +3 % SP each | +1.0, +4 % | — |
 
 - Thermal Shock (rule inside Flamestrike and Frost Nova): Frost Nova on a burning target or Flamestrike on a slowed one
   → +30 % to those targets. Rewards alternating the two elements.

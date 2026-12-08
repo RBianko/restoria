@@ -15,7 +15,7 @@ do
 
 	local events = {}
 	Damage.onAfter(function(e)
-		events[#events + 1] = {target = e.target, isAttack = e.isAttack}
+		events[#events + 1] = {source = e.source, target = e.target, isAttack = e.isAttack, crit = e.crit}
 	end)
 	local avoided = {}
 	Damage.onAvoided(function(e)
@@ -295,6 +295,69 @@ do
 			AT_Log("INFO pns_magic_regen_casting_speed without: cast time " .. string.format("%.3f", plainTime) .. ", took " .. string.format("%.3f", plain))
 			AT_Check(near(plainTime, 1.5, 0.001), "Ice Magic cast time without the skill: " .. plainTime)
 			AT_Check(plain > took + 0.12, "the cast without the skill was not longer: " .. plain .. " vs " .. took)
+		end)
+	end)
+
+	-- Arcane Aura A2S4: the same per-ally numbers now feed Spell Critical Chance; the mana regeneration stays.
+	AT_Test("pns_arcane_aura_spell_crit", function()
+		withHero("H00U", 45, function(hero)
+			local x, y = spot()
+			local previous = {udg_HeroPlayer[2], udg_HeroPlayer[3]}
+			local ok, err = pcall(function()
+				learn(hero, "A2S4", 2)
+				local function aura(expected, label)
+					Stats.refresh(hero)
+					AT_Check(near(Stats.get(hero, "spellCritChance"), expected), label .. ": Spell Critical Chance " .. Stats.get(hero, "spellCritChance") .. ", expected " .. expected)
+					AT_Equal(Stats.get(hero, "spellPower"), 0, label .. ": spell power")
+					checkPanel("spellCritChance", expected, label)
+				end
+				aura(0, "rank 2, no allied hero")
+				local first = otherUnit(P, "H001", 300)
+				udg_HeroPlayer[2] = first
+				aura(0.04, "rank 2, one allied hero")
+				local second = otherUnit(P, "H001", -300)
+				udg_HeroPlayer[3] = second
+				aura(0.08, "rank 2, two allied heroes")
+				learn(hero, "A2S4", 5)
+				aura(0.14, "rank 5, two allied heroes")
+				local regen = BlzGetAbilityRealLevelField(BlzGetUnitAbility(hero, FourCC("A2S4")), ConvertAbilityRealLevelField(FourCC("Hab1")), 4)
+				AT_Check(near(regen, 1.75, 0.001), "the mana regeneration stays: Hab1 level 5 " .. regen)
+
+				local target = otherUnit(AGGRO, "hfoo", 200)
+				BlzSetUnitMaxHP(target, 1000000)
+				SetWidgetLife(target, 1000000)
+				PauseUnit(target, true)
+				local function spell(roll)
+					forceRolls(roll)
+					local since = #events
+					Damage.deal(hero, target, 100, Damage.ELEMENTAL)
+					for i = since + 1, #events do
+						if events[i].source == hero and events[i].target == target then
+							return events[i].crit == true
+						end
+					end
+					AT_Check(false, "the spell hit did not land")
+				end
+				AT_Check(spell(0.1399), "a roll under 14 % did not crit the spell")
+				AT_Check(not spell(0.1401), "a roll over 14 % critted the spell")
+				CombatStats.random = originalRandom
+
+				local summon = otherUnit(P, "hfoo", 100)
+				learn(summon, "A2S4", 5)
+				AT_Equal(Stats.get(summon, "spellCritChance"), 0, "a non-hero unit with Arcane Aura")
+
+				SetUnitPosition(second, x + 1500, y)
+				AT_Wait(1.2)
+				AT_Check(near(Stats.get(hero, "spellCritChance"), 0.07), "one ally left the aura: " .. Stats.get(hero, "spellCritChance"))
+				UnitRemoveAbility(hero, FourCC("A2S4"))
+				AT_Wait(1.2)
+				AT_Equal(Stats.get(hero, "spellCritChance"), 0, "Arcane Aura unlearned: no bonus after the next tick")
+				checkPanel("spellCritChance", 0, "Arcane Aura unlearned")
+			end)
+			udg_HeroPlayer[2], udg_HeroPlayer[3] = previous[1], previous[2]
+			if not ok then
+				error(err, 0)
+			end
 		end)
 	end)
 end

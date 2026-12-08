@@ -21,10 +21,12 @@ Events = {onUnit = function() end}
 Spells = {register = function() end, onCast = function() end}
 Damage = {PHYSICAL = "physical", ELEMENTAL = "elemental", onBefore = function() end, onAfter = function() end}
 
-local live = {}
+local live, cached = {}, {}
 Stats = {addSource = function(fn, opts)
 	if opts ~= nil and opts.live then
 		live[#live + 1] = fn
+	else
+		cached[#cached + 1] = fn
 	end
 end}
 
@@ -84,4 +86,52 @@ end
 dofile(root .. "/src/core/cast.lua")
 check(near(Cast.timeFor({castTime = 1.5}, 1, {castingSpeed = HeroPassives.magicCastingSpeed(5)}), 1.5 / 1.15), "Ice Magic at rank 5: 1.30 s")
 
-print("passive new stats: Steel Armor and Bulwark Parry, Regeneration of Magic Casting Speed")
+-- Arcane Aura A2S4: 3..7 % Spell Critical Chance per allied player hero within 900, at most 4; no spell power.
+function GetOwningPlayer(u) return u.owner end
+function GetUnitX(u) return u.x end
+function GetUnitY(u) return u.y end
+function UnitAlive(u) return u.alive end
+function IsUnitEnemy(u, owner) return u.owner ~= owner and (u.owner >= 2 or owner >= 2) end
+dofile(root .. "/src/heroes/skill_scaling.lua")
+dofile(root .. "/src/heroes/spells/sorcerer.lua")
+Sorcerer.init()
+check(#cached == 1, "Arcane Aura is one cached source")
+local AURA = {0.03, 0.04, 0.05, 0.06, 0.07}
+for level = 1, 5 do
+	for allies = 0, 6 do
+		check(near(Sorcerer.auraCrit(level, allies), AURA[level] * math.min(allies, 4)), "Arcane Aura rank " .. level .. " with " .. allies .. " allies")
+	end
+end
+check(Sorcerer.auraPower == nil, "the spell power version is gone")
+local sorcerer = {owner = 0, x = 0, y = 0, alive = true, abilities = {A2S4 = 2}}
+udg_HeroPlayer = {sorcerer}
+local function auraStats()
+	local totals = {}
+	for _, stat in ipairs(STATS) do
+		totals[stat] = 0
+	end
+	cached[1](sorcerer, totals)
+	return totals
+end
+local function hero(i, owner, x, alive)
+	udg_HeroPlayer[i] = {owner = owner, x = x, y = 0, alive = alive ~= false, abilities = {}}
+end
+check(auraStats().spellCritChance == 0, "no allied hero: 0")
+hero(2, 1, 300)
+check(near(auraStats().spellCritChance, 0.04), "one ally at 300: 4 %")
+hero(3, 0, 900)
+check(near(auraStats().spellCritChance, 0.08), "two allies, one right at 900: 8 %")
+hero(4, 1, 901)
+hero(5, 3, 100)
+hero(6, 1, 100, false)
+check(near(auraStats().spellCritChance, 0.08), "out of range, enemy and dead heroes do not count")
+hero(4, 1, 100)
+hero(5, 1, 100)
+hero(6, 1, 100)
+hero(7, 1, 100)
+check(near(auraStats().spellCritChance, 0.16), "six allies count as four")
+check(auraStats().spellPower == 0, "Arcane Aura gives no spell power")
+sorcerer.abilities.A2S4 = 0
+check(auraStats().spellCritChance == 0, "no Arcane Aura, no bonus")
+
+print("passive new stats: Steel Armor and Bulwark Parry, Regeneration of Magic Casting Speed, Arcane Aura Spell Critical Chance")

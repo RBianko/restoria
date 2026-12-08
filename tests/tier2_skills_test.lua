@@ -50,7 +50,7 @@ m, burn = Sorcerer.burst(Sorcerer.FROST)
 check(m == 1.00 and burn == 0, "frost burst: plain damage, the stun comes from a dummy")
 m, burn = Sorcerer.burst(nil)
 check(near(m, 1.25) and burn == 0, "no attunement: +25 %")
-check(near(Sorcerer.auraPower(1, 2), 0.06) and near(Sorcerer.auraPower(2, 6), 0.16), "Arcane Aura 3 / 4 % per ally, at most 4")
+check(near(Sorcerer.auraCrit(1, 2), 0.06) and near(Sorcerer.auraCrit(2, 6), 0.16), "Arcane Aura 3 / 4 % Spell Critical Chance per ally, at most 4")
 check(registered.A2S1 and registered.A2S2 and registered.A2S3 and registered.A2S5, "Sorcerer spells and the Meteor ultimate registered")
 
 -- Prophet: Wellspring gives back the cost up to the cap; Sanctuary's reduction grows by the L1 -> L2 step.

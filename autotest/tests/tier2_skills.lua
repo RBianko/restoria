@@ -527,10 +527,11 @@ do
 			udg_HeroPlayer[2] = ally
 			local ok, err = pcall(function()
 				Stats.refresh(hero)
-				AT_Check(near(Stats.get(hero, "spellPower"), 0.04, 0.0001), "one allied hero at 300: +4 % spell power, got " .. Stats.get(hero, "spellPower"))
+				AT_Check(near(Stats.get(hero, "spellCritChance"), 0.04, 0.0001), "one allied hero at 300: +4 % Spell Critical Chance, got " .. Stats.get(hero, "spellCritChance"))
+				AT_Check(near(Stats.get(hero, "spellPower"), 0, 0.0001), "Arcane Aura gives no spell power, got " .. Stats.get(hero, "spellPower"))
 				SetUnitPosition(ally, x + 1500, y)
 				AT_Wait(1.2)
-				AT_Check(near(Stats.get(hero, "spellPower"), 0, 0.0001), "ally out of range: 0, got " .. Stats.get(hero, "spellPower"))
+				AT_Check(near(Stats.get(hero, "spellCritChance"), 0, 0.0001), "ally out of range: 0, got " .. Stats.get(hero, "spellCritChance"))
 				local regen = BlzGetAbilityRealLevelField(BlzGetUnitAbility(hero, FourCC("A2S4")), ConvertAbilityRealLevelField(FourCC("Hab1")), 1)
 				AT_Check(near(regen, 1.0, 0.001), "Hab1 level 2: " .. regen)
 			end)
