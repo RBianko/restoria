@@ -390,6 +390,28 @@ do
 		return BlzGetUnitBaseDamage(hero, 0) + BlzGetUnitDiceNumber(hero, 0) * BlzGetUnitDiceSides(hero, 0) + Stats.attackBonus(hero)
 	end
 
+	AT_Test("ir2_use_ability_first_in_list", function()
+		FV_WithHero(10, function(hero)
+			moveToQuietSpot(hero)
+			local int = GetHeroInt(hero, true)
+			local it = give(hero, "I01O")
+			AT_Equal(BlzGetItemAbilityByIndex(it, 0), BlzGetItemAbility(it, FourCC("A03H")), "I01O first item ability")
+			close(GetHeroInt(hero, true) - int, 6, "I01O intelligence")
+			SetUnitState(hero, UNIT_STATE_MANA, 0)
+			SetUnitInvulnerable(hero, false)
+			AT_Check(UnitUseItem(hero, it), "I01O could not be used")
+			AT_Wait(0.2)
+			SetUnitInvulnerable(hero, true)
+			local mana = GetUnitState(hero, UNIT_STATE_MANA)
+			AT_Log(string.format("FACT item refactor 2 I01O use (A03H first in iabi): mana 0 -> %.1f, cooldown %.1f s, item kept %s", mana,
+				BlzGetUnitAbilityCooldownRemaining(hero, FourCC("A03H")), tostring(UnitHasItem(hero, it))))
+			AT_Check(mana >= 25 and mana < 27, "I01O use restored " .. mana .. " mana, expected 25")
+			AT_Check(UnitHasItem(hero, it), "the use consumed I01O")
+			close(GetHeroInt(hero, true) - int, 6, "I01O intelligence after the use")
+			RemoveItem(it)
+		end)
+	end)
+
 	AT_Test("ir2_damage_bonus_measured", function()
 		hook()
 		FV_WithHero(5, function(hero)

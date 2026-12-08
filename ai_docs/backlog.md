@@ -16,7 +16,8 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   - Needs the owner's eyes: ~~the five new tooltips by a hover, the Duel / Roar / Web / Step effects on screen~~
     (captured, `~/Downloads/claude/restoria/screens/unique_*_crop.png`); whether an 8 s roar taunt and a re-issued duel
     taunt feel right on real packs; the target cursor of the Web and the Step by his own click (only the Duel was clicked
-    for real); heal and damage numbers of a pack still crowd the hero (three footmen at a 0.6 s attack, `unique_roar`).
+    for real); ~~heal numbers of a pack crowd the hero~~ (G9b, 7c365fd: Roar prints one summed number per second, retaken
+    `unique_roar`: one `+1005` under the health bar); the pack's own damage numbers still gather over the footmen.
   - The Step has no area cursor (`A3U6` Ncl3 1, no targeting image); add bit 2 if the owner wants one.
 - Item refactor (2026-12-08, merged 53a6f2c, `design/item_refactor.md`): 54 items and two set tiers carry the
   new stat lines; ~~not run in game~~ (2026-12-08 G8 game-lane run: every changed item gives its catalogue line, `A3R0` /
@@ -36,19 +37,18 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 - Item refactor 2 (2026-12-08, branch `feat/item-refactor-2`, `design/item_refactor_2.md` section 8): signature items
   (30 of 95), 58 new lines, regeneration real (Health 12-20 HP/s on signature items, Mana Regeneration in percent at 0.4 VP
   per %), Parry on shields and chests only, levels 5-20 at budget, bonus abilities `A3V0`-`A3VG`, Gravewatch Bulwark 3 and
-  Mourning Weave 3 tiers, the stat panel counts `AIs2` attack speed. Not run in game: the `ir_*` / `ir2_*` tests and the
-  changed item tables (selection in the design's section 8 and the hand-off). Engine assumptions to confirm there: the
-  `AIs2` copies (`A02I`) raise attack speed like `AIsx` (`ir2_attack_speed_measured`); `AIrm` +40 / +50 / +75 % multiply
-  the mana rate (`ir2_mana_regeneration_measured`); `Arel` 12-20 regenerate flat (`ir2_health_regeneration_measured`). Open:
+  Mourning Weave 3 tiers, the stat panel counts `AIs2` attack speed. ~~Not run in game~~ (merged 4eb8fc8, G9b run
+  2026-12-08: the `ir_*` / `ir2_*` tests and the changed item tables green, every engine assumption confirmed in
+  `systems/libs.md` "Item refactor 2"; captures `items2_*`). Open:
   - Noaru's Singing Orb `I59B` shows `+100% Mana Regeneration` and is 158 VP at the new price, over its unique window
     117-143 (`item_style.UNIQUE_REPRICE`); the uniques design should re-price it (e.g. +60 %, 142 VP) and drop the allowance.
   - Wooden Bow `I00I` (level 5, unchanged): the tooltip says +3 Agility, its `A00C` gives +5 (35 VP, window 27-33 by the
     ability); give it `A00B` (+3) or change the tooltip. The lint compares ability stat names only.
   - Rookie Gloves `I00F`: name and band say level 5, `ihtp` (required level) is 1.
-  - `game_systems.md` "Combat stats" > Sources still names "Gravewatch Bulwark 3 `parry` 0.05" (a paragraph of the parallel
-    package): drop it at the merge.
+  - ~~`game_systems.md` "Combat stats" > Sources still names "Gravewatch Bulwark 3 `parry` 0.05"~~ (corrected at the merge).
   - Vault: run `tools/vault_export.py` in the main checkout (items get `tag`), one `6 Changelog.md` line; the owner's
-    eyes on a hover of the new tooltips (`item_refactor_2_tooltip` captures `I513`) and the two set buff texts.
+    eyes on a real hover of the other new tooltips (captured by script: `I513`, `I512`, `I03R`, `I58C`, `I00L` and the
+    Gravewatch Bulwark / Mourning Weave set buffs, `~/Downloads/claude/restoria/screens/items2_*_crop.png`, all readable).
   - Hybrids at 55 are +13 / +15 % (design section 5); fallback if they feel too sturdy: Bulwark Girdle 16 HP/s, Mourner's
     Shroud 15 HP/s.
 - Stat panel (2026-12-08, merged fe34cd5, `systems/game_systems.md` "Stat panel"): ~~not run in game~~ (2026-12-08

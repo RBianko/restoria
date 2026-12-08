@@ -372,6 +372,24 @@ the A01B / A2U4 balance tests (G8 run):
   the same left edge (the number's digit sat inside the "B", capture `block_tag`); the Block tag now starts at z offset 50
   and both rise at about the same speed, so it stays above the number.
 
+### Item refactor 2 (2026-12-08, G9b game-lane run on macOS)
+Settled by the `ir_*` / `ir2_*` tests and the changed item tables (first `--only` run 50/50, no Lua errors):
+- Confirmed: the `AIs2` copies give attack speed like `AIsx`: `I501` + `I517` + `I00L` (`A02I` twice, `A06B`) on a level 50
+  `H001`, attack interval 1.419 s on the panel, 1.425 s measured over 7 swings.
+- Confirmed: the `AIrm` copies multiply the whole mana rate by `1 + Imrp`: `A3VA` x1.402, `A3VB` x1.498, `A3VC` x1.750,
+  `A3R2` x4.007 (measured over 3 s with and without the ability); Mourning Weave 3 (`A5IM` 1.5 on top of `I513`'s 3.0) MP/s
+  17.87 on the panel, 17.86 measured; `I513` + `I512` MP/s 9.00 / 9.01, HP/s 21.77 / 21.76.
+- Confirmed: `Arel` 12 / 15 / 18 / 20 is flat health per second: `I033` +11.99, `I590` +14.99, `I530` +17.99, `I512`
+  +20.04 HP/s measured.
+- Confirmed: `A5IK` gives +200 Health at Gravewatch Bulwark 3 and `A5IJ` is gone (`ir2_set_tiers`); the set buff tooltip
+  reads "3 items: +12 Strength, +200 Health" (capture `items2_set_gravewatch3`).
+- Confirmed: `A3V0` +8 Damage raised a 14 hit to 23 (raw damage 14 -> 23); `A3V3`-`A3V7` and `A3V9` give their attribute, armor,
+  mana and move speed on the hero.
+- `I01O` with its use `A03H` first in `iabi` (`APmr`, `atar` self) keeps its bonuses (+6 Intelligence, +50 Mana) and its
+  use: `UnitUseItem` casts it, starts the 60 s cooldown and keeps the item; on an invulnerable hero it restores nothing
+  (`atar` lacks invulnerable; full run: mana 0 -> 0.2), so `ir2_use_ability_first_in_list` makes the hero vulnerable.
+- The engine gives `H00H` armor -0.0 at level 50; the stat panel printed "-0" (now 0, `StatPanelRules`).
+
 ### Boss uniques: item actives on `ANcl` (2026-12-08, G9 game-lane run on macOS)
 Built without a game (`game_systems.md` "Equipment"), then run: `bu_*` (`autotest/tests/boss_uniques.lua`,
 `boss_uniques_game.lua`) and `bs_cospar_sabre_*` all green, no Lua errors.
