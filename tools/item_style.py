@@ -1,6 +1,7 @@
 """Item name quality colors and tooltip stat glossary: rules, lint and ops generation.
 
 python3 -I tools/item_style.py quality    ops that recolor equipment names by quality (w3t)
+python3 -I tools/item_style.py tints      ops that tint equipment models by quality (w3t)
 python3 -I tools/item_style.py glossary   ops that rename stats in item tooltips (w3t) or, with w3h, set buff texts
 python3 -I tools/item_style.py names      ops that apply the name rules (w3t: Title Case, recipe pattern, utip = unam) or, with w3h, set buff names
 python3 -I tools/item_style.py lint       names, stat words and stat lines that break the rules (exit 1 if any)
@@ -480,6 +481,47 @@ def quality_ops(data):
     return ops
 
 
+# A tint multiplies the model texture: lighter than the name colours so the stock models keep their detail.
+QUALITY_TINTS = {
+    "common": (255, 255, 255),
+    "uncommon": (110, 255, 110),
+    "rare": (90, 160, 255),
+    "legendary": (255, 150, 40),
+}
+TINT_FIELDS = ("iclr", "iclg", "iclb")
+TINT_DEFAULT = 255
+
+
+def tint(item):
+    return tuple(item.get(field, TINT_DEFAULT) for field in TINT_FIELDS)
+
+
+def tint_ops(data):
+    ops = []
+    for code in sorted(data.items):
+        q = data.quality(code)
+        if q is None:
+            continue
+        for field, want in zip(TINT_FIELDS, QUALITY_TINTS[q]):
+            have = data.items[code].get(field)
+            if have == want or (have is None and want == TINT_DEFAULT):
+                continue
+            if want == TINT_DEFAULT:
+                ops.append({"op": "delete-field", "obj": code, "field": field, "level": 0})
+            else:
+                ops.append({"op": "set", "obj": code, "field": field, "level": 0, "type": "int", "value": want})
+    return ops
+
+
+def tint_lint(data):
+    problems = []
+    for code in sorted(data.items):
+        q = data.quality(code)
+        if q is not None and tint(data.items[code]) != QUALITY_TINTS[q]:
+            problems.append(f"{code} tint: {tint(data.items[code])} is not the {q} tint {QUALITY_TINTS[q]}")
+    return problems
+
+
 def _recase(unam, plain):
     out, i = [], 0
     for part in re.split(r"(\|c[0-9a-fA-F]{8}|\|r)", unam):
@@ -841,7 +883,7 @@ def stats_lint(data):
 
 
 def lint(data):
-    problems = stats_lint(data)
+    problems = stats_lint(data) + tint_lint(data)
     for code in sorted(data.items):
         q = data.quality(code)
         if q is not None:
@@ -864,6 +906,9 @@ def main(argv):
     data = Data()
     if argv[1:] == ["quality"]:
         sys.stdout.write(write_ops(quality_ops(data)))
+        return 0
+    if argv[1:] == ["tints"]:
+        sys.stdout.write(write_ops(tint_ops(data)))
         return 0
     if argv[1:2] == ["glossary"]:
         sys.stdout.write(write_ops(glossary_ops(data, argv[2] if len(argv) > 2 else "w3t")))
