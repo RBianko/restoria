@@ -16330,10 +16330,6 @@ do
 		SoulWarden.refresh(hero)
 	end
 
-	function HeroPassives.blockChance(unit)
-		return GetUnitAbilityLevel(unit, DRUID_ARMOUR) > 0 and HeroPassives.DRUID_BLOCK_CHANCE * 100 or 0
-	end
-
 	local function druidArmourStats(unit, totals)
 		local level = GetUnitAbilityLevel(unit, DRUID_ARMOUR)
 		if level == 0 then
@@ -18746,15 +18742,6 @@ do
 
 	function SoulWarden.inForm(unit)
 		return SoulWarden.formOf(unit) ~= nil
-	end
-
-	function SoulWarden.blockChance(unit)
-		local level = GetUnitAbilityLevel(unit, PRIMAL)
-		if level == 0 then
-			return 0
-		end
-		local form = SoulWarden.formOf(unit)
-		return math.floor(100 * (BLOCK_CHANCE[level] + ((form ~= nil and form.mode == "bear") and SoulWarden.FORM_BLOCK or 0)) + 0.5)
 	end
 
 	function SoulWarden.beastsOf(unit)
@@ -31592,7 +31579,8 @@ StatPanelRules = {
 	DASH = "-",
 	GREEN = "|cff40ff40",
 	WHITE = "|cffffffff",
-	STATS = {"critChance", "critDamage", "spellCritChance", "spellCritDamage", "castingSpeed", "dodge", "parry", "spellPower", "healPower"},
+	STATS = {"critChance", "critDamage", "spellCritChance", "spellCritDamage", "castingSpeed", "dodge", "parry", "spellPower", "healPower",
+		"blockChance", "blockAmount"},
 }
 
 do
@@ -31629,6 +31617,13 @@ do
 
 	function R.armor(x)
 		return trim(x)
+	end
+
+	function R.block(pair)
+		if pair[1] > 0 then
+			return R.percent(pair[1]) .. " (" .. R.integer(pair[2]) .. ")"
+		end
+		return R.percent(0)
 	end
 
 	function R.range(pair)
@@ -31672,7 +31667,7 @@ do
 			reduction = R.reduction(input.armor),
 			dodge = dodge,
 			parry = parry,
-			block = input.block,
+			block = {CombatStats.blockChance(s.blockChance), s.blockChance > 0 and s.blockAmount or 0},
 			moveSpeed = input.moveSpeed,
 			spellPower = s.spellPower,
 			healPower = s.healPower,
@@ -31718,7 +31713,6 @@ do
 			attackSpeed = 0,
 			armor = own.armor ~= nil and own.armor or input.armor,
 			moveSpeed = input.defaultMoveSpeed,
-			block = 0,
 			stats = stats,
 		}
 	end
@@ -31761,7 +31755,7 @@ do
 			{key = "reduction", label = "Damage Reduction", format = R.percent},
 			{key = "dodge", label = "Dodge", format = R.percent},
 			{key = "parry", label = "Parry", format = R.percent},
-			{key = "block", label = "Block", format = R.percent},
+			{key = "block", label = "Block", format = R.block, better = function(a, b) return higher(a[1], b[1]) or higher(a[2], b[2]) end},
 			{key = "moveSpeed", label = "Move Speed", format = R.integer},
 		}},
 		{title = "Spell", rows = {
@@ -32040,14 +32034,6 @@ do
 		return life, mana, speed
 	end
 
-	function StatPanel.blockChance(hero)
-		local chance = HeroPassives.blockChance(hero)
-		if SoulWarden.mode(hero) == "bear" then
-			chance = math.max(chance, SoulWarden.blockChance(hero))
-		end
-		return chance / 100
-	end
-
 	local function alive(unit)
 		return unit ~= nil and GetUnitTypeId(unit) ~= 0
 	end
@@ -32086,7 +32072,6 @@ do
 			armor = BlzGetUnitArmor(hero),
 			moveSpeed = GetUnitMoveSpeed(hero),
 			defaultMoveSpeed = GetUnitDefaultMoveSpeed(hero),
-			block = StatPanel.blockChance(hero),
 			stats = stats,
 			own = owns[hero],
 		}

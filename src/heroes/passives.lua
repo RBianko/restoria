@@ -128,10 +128,6 @@ do
 		SoulWarden.refresh(hero)
 	end
 
-	function HeroPassives.blockChance(unit)
-		return GetUnitAbilityLevel(unit, DRUID_ARMOUR) > 0 and HeroPassives.DRUID_BLOCK_CHANCE * 100 or 0
-	end
-
 	local function druidArmourStats(unit, totals)
 		local level = GetUnitAbilityLevel(unit, DRUID_ARMOUR)
 		if level == 0 then

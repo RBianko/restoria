@@ -25,7 +25,7 @@ Reading tips:
 | `src/heroes/pet.lua` | PetToggleShow, PetTPNear, PetFollow, PetAfraidAttack, PetAfraidAttaced, PetAfraidCast, PetSyncHP, PetPotions, PetTPTown, PetLevel, PetHeroDead |
 | `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A000; `profession_skills.lua`: the 18 scripted profession skills from `SkillScaling` rows |
 | `src/heroes/skill_scaling.lua` | `SkillScaling` data rows, formula, tier-2 level curve (pure) |
-| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields; A01B block); Steel Armor's STR part is a `UnitDeltas` source; its refresh also runs Bulwark, the Fallen's speed deltas and Primal Balance |
+| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields); live `Stats` sources for A012 crit and A01B block; Steel Armor's STR part is a `UnitDeltas` source; its refresh also runs Bulwark, the Fallen's speed deltas and Primal Balance |
 | `src/core/{clock,targets,marks,unit_deltas,dash,zones,dummy_cast,channel}.lua` | Shared skill helpers for tier-2 kits (see "Skill helpers" below) |
 | `src/commands/owner.lua` | ORPGamer, Gold, Heal, ms, fog, foggy |
 | `src/commands/player.lua` | roll, delete item, clear, zoom, time loop, time, gameinfo, siucide |
@@ -395,9 +395,12 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   attribute, read live by `Stats.primaryAttributeDamage`, so the attack is the same with any primary) as
   `UnitDeltas` key `A2U4` (a hero's base damage getter and setter both include the primary bonus, `libs.md`). It shows
   the mode as a buff: hidden self auras `A2U6` (buff `B6U1` Bear Mode) / `A2U7` (`B6U2` Wolf Mode), off the card, plus
-  a floating "Bear mode" / "Wolf mode" on a change. Bear: 25 / 27 / 29 / 31 / 33 % of attacks on him lose
-  `20 + 0.25 x STR` (never below 3). Wolf: +10..18 % attack speed (attack cooldown delta, key `A2U4`) and 8..12 % of
-  attacks on him deal 0 ("dodge" text). `SoulWarden.roll(chance)` is the test hook. A2U1 Spirit Leap (`ANcl` point,
+  a floating "Bear mode" / "Wolf mode" on a change. Its defence is a live `Stats` source (`SoulWarden.primalStats`,
+  2026-12-08; test hook `CombatStats.random`): Bear: `blockChance` 25 / 27 / 29 / 31 / 33 % and `blockAmount`
+  `20 + 0.25 x STR` (the Block rule: never below 3, "Block" tag). Wolf: +10..18 % attack speed (attack cooldown delta, key
+  `A2U4`) and `dodge` 8..12 %, rolled by the avoid rule together with item dodge under the 50 % cap, before crit; a dodged
+  attack floats the white "Dodge" and runs no hit handler (until 2026-12-08 a private roll after the stat avoidance, outside
+  the cap, with a blue "dodge"). Both show in the stat panel. A2U1 Spirit Leap (`ANcl` point,
   order `earthquake`, range 700, r 200): `Dash` arc 0.35 s to the point, stopping before the first unwalkable point (no leaping over walls, gates or pathing blockers; `tier2_soul_warden_leap_stops_at_blockers`); enemies within 200 take `130 + 1.1 x S` /
   `145 + 1.15 x S` physical; Bear: Spirit Bound 6 s (mark `spirit_bound`: their damage to anyone but a Warden that bound
   them is x (1 - 20..40 %)); Wolf: Rent 6 s (mark `spirit_rend`: they take +15..23 % from that Warden, attacks and
@@ -405,7 +408,7 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   0.5 s stun (`DummyCast` of `A2U8`, an `ACtb` copy, buff `BPSE`) and, in a Bear Spirit Form, 60 % to every other enemy
   within 300 he bound; Wolf: a bleed of 40 % of the computed hit in 4 ticks over 4 s, x 1.5 on a target he rent (the
   ticks also get the Rend bonus). A2U3 Spirit Form (`Absk`, order `berserk`, 15 s timed in Lua, mode taken at the cast):
-  Bear: takes 20..40 % less, model x 1.3, block chance +15 points (40 % at level 1); Wolf: +25 % attack speed, +15 %
+  Bear: takes 20..40 % less, model x 1.3, block chance +15 points while the form lasts and he is in Bear mode (40 % at level 1); Wolf: +25 % attack speed, +15 %
   move speed (of the default speed, `UnitDeltas` key `A2U4`; test `tier2_soul_warden_leap_keeps_move_speed`), attacks heal him 15 / 17 / 19 / 21 / 23 % of their landed damage, no scale and no
   reduction. CD 14 / 7 / 45, mana 60 / 35, 40 / 100. **Ultimate A2U5 Spirit Beast** (`ANcl` no target, order
   `spiritwolf`, 3 levels, (2, 1) D, CD 120 / 105 / 90, mana 150): for 20 / 25 / 30 s (timed life); Bear: one spirit bear
@@ -777,9 +780,10 @@ Passives and buffs (same decision):
   `+8/10/12/14/16 %` of base STR (Istr, rounded; base STR so the bonus never feeds itself; applied by stepping the ability level
   away and back). `HeroPassives.refresh(hero)` recomputes all of them from the hero's current stats and skill level: on
   `Items.onChanged`, hero level-up and a 1 s tick over `udg_HeroPlayer`; nothing changes when value and level are the same.
-- A01B Druid Armour: 25 % (`HeroPassives.BLOCK_CHANCE`) of attacks on the druid lose `5/7.5/10/12.5/15 + 0.1 x STR`, never
-  below 3 (`Damage.onBefore`); the stock Hardened Skin fields Ssk1/Ssk3 are 0. `HeroPassives.blockChance(unit)` gives the
-  chance (25 or 0) to the stat panel.
+- A01B Druid Armour (2026-12-08 on the Block stat): a live `Stats` source (`HeroPassives.druidArmour`) of `blockChance`
+  0.25 (`HeroPassives.DRUID_BLOCK_CHANCE`) at every level and `blockAmount` `5/7.5/10/12.5/15 + 0.1 x STR`; the Block rule
+  (`game_systems.md` "Combat stats") rolls it on attacks that were not dodged or parried, never below 3, and floats "Block".
+  The stock Hardened Skin fields Ssk1/Ssk3 are 0. The stat panel's Block row reads the stat.
 - A012 Rage Strike (Berserk, 2026-12-07): no longer the engine's crit (it would stack with the scripted one): its `AOcr`
   record keeps the icon, levels and hero slot with `Ocr1` 0 % and `Ocr2` 1.0 (`tools/objops/feat-combat-stats_w3a.json`),
   and the learnt level is a live `Stats` source (`HeroPassives.rageStrike`): `critChance` +20 %, `critDamage` +0 / 0.25 /

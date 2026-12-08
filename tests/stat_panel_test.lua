@@ -37,7 +37,7 @@ local function bare(overrides)
 		lifeRegenRate = 0.25, manaRegenRate = 0.01, lifeRegenFlat = 0, manaRegenPercent = 0,
 		damageBase = 20 + 35, damageDelta = 0, dice = 2, sides = 6, attackBonus = 0,
 		cooldown = 2.2, baseCooldown = 2.2, attackSpeed = 0,
-		armor = 3, moveSpeed = 270, defaultMoveSpeed = 270, block = 0,
+		armor = 3, moveSpeed = 270, defaultMoveSpeed = 270,
 		stats = stats(),
 	}
 	h.own = R.own(h)
@@ -53,8 +53,8 @@ local function geared(overrides)
 		life = 1 + 15 * 79, mana = 5 * 32,
 		lifeRegenFlat = 5, manaRegenPercent = 1.0,
 		damageBase = 20 + 39, attackBonus = 15, attackSpeed = 0.03,
-		armor = 8.5, moveSpeed = 290, block = 0.25,
-		stats = stats({critChance = 0.2, critDamage = 0.25, castingSpeed = 0.1, dodge = 0.4, parry = 0.3, spellPower = 0.06}),
+		armor = 8.5, moveSpeed = 290,
+		stats = stats({critChance = 0.2, critDamage = 0.25, castingSpeed = 0.1, dodge = 0.4, parry = 0.3, spellPower = 0.06, blockChance = 0.25, blockAmount = 12.4}),
 	})
 	for k, v in pairs(overrides or {}) do
 		h[k] = v
@@ -107,7 +107,7 @@ test("geared hero: every row's value and format", function()
 	expect(m, "reduction", "33.8 %", true)
 	expect(m, "dodge", "33.3 %", true)
 	expect(m, "parry", "25.0 %", true)
-	expect(m, "block", "25.0 %", true)
+	expect(m, "block", "25.0 % (12)", true)
 	expect(m, "moveSpeed", "290", true)
 	expect(m, "spellPower", "6.0 %", true)
 	expect(m, "healPower", "0.0 %", false)
@@ -141,9 +141,11 @@ end)
 test("the base of a geared hero is the bare hero", function()
 	local g, b = geared(), bare()
 	local base, plain = R.values(R.base(g)), R.values(b)
-	for _, key in ipairs({"str", "agi", "int", "life", "mana", "lifeRegen", "manaRegen", "interval", "armor", "moveSpeed", "block", "critDamage"}) do
+	for _, key in ipairs({"str", "agi", "int", "life", "mana", "lifeRegen", "manaRegen", "interval", "armor", "moveSpeed", "critDamage"}) do
 		check(math.abs(base[key] - plain[key]) < 1e-9, key .. ": base " .. base[key] .. ", bare " .. plain[key])
 	end
+	equal(base.block[1], plain.block[1], "block chance")
+	equal(base.block[2], plain.block[2], "block amount")
 	equal(base.damage[1], plain.damage[1], "damage low")
 	equal(base.damage[2], plain.damage[2], "damage high")
 end)
@@ -179,6 +181,21 @@ test("dodge and parry are the effective chances after the cap", function()
 	m = R.model(geared({stats = stats({dodge = 0.8})}))
 	expect(m, "dodge", "50.0 %", true)
 	expect(m, "parry", "0.0 %", false)
+end)
+
+test("block: chance with the amount in brackets, capped at 100 %", function()
+	expect(R.model(bare({stats = stats({blockChance = 0.33, blockAmount = 42.5})})), "block", "33.0 % (43)", true)
+	expect(R.model(bare({stats = stats({blockChance = 0.25, blockAmount = 7.4})})), "block", "25.0 % (7)", true)
+	expect(R.model(bare({stats = stats({blockChance = 0.4, blockAmount = 50})})), "block", "40.0 % (50)", true)
+	expect(R.model(bare({stats = stats({blockChance = 1.3, blockAmount = 5})})), "block", "100.0 % (5)", true)
+	expect(R.model(bare({stats = stats({blockAmount = 5})})), "block", "0.0 %", false)
+	expect(R.model(bare()), "block", "0.0 %", false)
+	equal(R.block({0.25, 12.5}), "25.0 % (13)", "amount rounded")
+end)
+
+test("dodge includes every source the stat sums", function()
+	expect(R.model(bare({stats = stats({dodge = 0.12})})), "dodge", "12.0 %", true)
+	expect(R.model(bare({stats = stats({dodge = 0.62})})), "dodge", "50.0 %", true)
 end)
 
 test("critical damage is the total multiplier", function()

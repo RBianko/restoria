@@ -266,7 +266,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     possible in normal play).
 - Tier-2 revision 2, Fallen and Soul Warden (branch `tier2-rev2-melee`, 2026-11-30), open:
   - Needs eyes on screen: the Bear Mode / Wolf Mode buff icons (`BTNGrizzlyBear`, `BTNSpiritWolf`) on the Warden's buff
-    bar and the floating "Bear mode" / "Wolf mode" / "dodge" texts; the Primal Balance icon `PASBTNHardenedSkin`; the
+    bar and the floating "Bear mode" / "Wolf mode" texts (the wolf's dodge floats the common white "Dodge" since 2026-12-08, a block "Block"); the Primal Balance icon `PASBTNHardenedSkin`; the
     spirit bear (`ngz1` model) and wolves (`osw1`) and their blue tint; the Deathless Rage Unholy Frenzy art over the
     Fallen's head; the Rend blood art; that the Warden's (Wrath's) attack on the hero panel reads about 41 at level 40
     (stat template, 2026-12-02).

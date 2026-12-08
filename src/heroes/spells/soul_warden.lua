@@ -123,15 +123,6 @@ do
 		return SoulWarden.formOf(unit) ~= nil
 	end
 
-	function SoulWarden.blockChance(unit)
-		local level = GetUnitAbilityLevel(unit, PRIMAL)
-		if level == 0 then
-			return 0
-		end
-		local form = SoulWarden.formOf(unit)
-		return math.floor(100 * (BLOCK_CHANCE[level] + ((form ~= nil and form.mode == "bear") and SoulWarden.FORM_BLOCK or 0)) + 0.5)
-	end
-
 	function SoulWarden.beastsOf(unit)
 		local list = beasts[unit]
 		return list ~= nil and list.units or {}

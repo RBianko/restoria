@@ -510,8 +510,10 @@ attribute in object data.
   target Exposed 6 s; an ally's attack on it is × 1.1.
 - War Song: Endurance Aura `AOae` copy (object data). Crescendo: `UnitAddAbility` of a second hidden Endurance copy for 4 s,
   then remove (only remove what we added; libs.md fact on duplicate abilities). Test: ally AS field higher for 4 s.
-- Lethal Precision: scripted crit in `Damage.onBefore` (`isAttack`, source Herald): chance or target Exposed → × mult,
-  red floating text. Not stock Critical Strike, so it reads AGI. Test: Exposed target → every attack × mult.
+- Lethal Precision: as built since 2026-12-07 there is no private roll: the learnt level is a live `Stats` source of
+  `critChance` 15-27 % and `critDamage` 0.10 + 0.003 x AGI (`Herald.critStats`), rolled by the common crit rule
+  (`CombatStats`, gold crit number), and an Exposed target is a sure crit through `Damage.critIf`. Not stock Critical
+  Strike, so it reads AGI. Test: Exposed target → every attack × mult.
 - Rallying Verse: base `ANcl` no target + `UnitRemoveBuffs(u, false, true)` (negative only) per ally within 400, plus
   the damage bonus in `Damage.onBefore`. Keeps the Bard's cleanse as a party button. Test: slowed ally loses the slow;
   damage × 1.15.

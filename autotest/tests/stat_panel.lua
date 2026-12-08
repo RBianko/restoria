@@ -45,7 +45,7 @@ do
 			reduction = R.percent(R.reduction(armor)),
 			dodge = R.percent(dodge),
 			parry = R.percent(parry),
-			block = R.percent(StatPanel.blockChance(hero)),
+			block = R.block({CombatStats.blockChance(stat(hero, "blockChance")), stat(hero, "blockAmount")}),
 			moveSpeed = R.integer(GetUnitMoveSpeed(hero)),
 			spellPower = R.percent(stat(hero, "spellPower")),
 			healPower = R.percent(stat(hero, "healPower")),
@@ -193,6 +193,41 @@ do
 			AT_Wait(0.1)
 			local swapped = matches(new, "tier 2 " .. profession.id)
 			AT_Check(green(swapped, "str") and green(swapped, "life"), "the carried I03E is not green on the tier-2 hero")
+		end)
+	end)
+
+	local function defenses(hero, label, dodge, block)
+		StatPanel.refresh(P)
+		local model = matches(hero, label)
+		local dodgeRow, blockRow = R.find(model, "dodge"), R.find(model, "block")
+		AT_Equal(dodgeRow.text, dodge, label .. ": Dodge")
+		AT_Equal(blockRow.text, block, label .. ": Block")
+		AT_Equal(dodgeRow.green, dodge ~= "0.0 %", label .. ": Dodge green")
+		AT_Equal(blockRow.green, block ~= "0.0 %", label .. ": Block green")
+	end
+
+	AT_Test("stat_panel_block_and_dodge_passives", function()
+		local x, y = remote()
+		withPlayerHero("H00D", 20, x, y, function(hero)
+			StatPanel.show(P)
+			defenses(hero, "Battle Druid without Druid Armour", "0.0 %", "0.0 %")
+			UnitAddAbility(hero, FourCC("A01B"))
+			SetUnitAbilityLevel(hero, FourCC("A01B"), 2)
+			local amount = R.integer(HeroPassives.druidBlock(2, GetHeroStr(hero, true)))
+			defenses(hero, "Battle Druid, Druid Armour 2", "0.0 %", "25.0 % (" .. amount .. ")")
+		end)
+		withPlayerHero("H00X", 45, x, y, function(hero)
+			Professions.grantSkills(hero)
+			HeroPassives.refresh(hero)
+			StatPanel.show(P)
+			AT_Equal(SoulWarden.mode(hero), "bear", "Soul Warden starts in Bear mode")
+			defenses(hero, "Soul Warden in Bear mode", "0.0 %", "25.0 % (" .. R.integer(SoulWarden.block(GetHeroStr(hero, true))) .. ")")
+			SetHeroAgi(hero, GetHeroStr(hero, true) + 20, true)
+			HeroPassives.refresh(hero)
+			AT_Equal(SoulWarden.mode(hero), "wolf", "Wolf mode")
+			defenses(hero, "Soul Warden in Wolf mode", "8.0 %", "0.0 %")
+			SetUnitAbilityLevel(hero, FourCC("A2U4"), 5)
+			defenses(hero, "Soul Warden in Wolf mode, Primal Balance 5", "12.0 %", "0.0 %")
 		end)
 	end)
 
