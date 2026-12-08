@@ -359,13 +359,13 @@
   "rawcode": "I013",
   "slot": "Neck",
   "stats": [
-   "+150 Health",
-   "+200 Mana",
-   "+5 All Stats"
+   "+6% Heal Power",
+   "+8 Intelligence"
   ],
   "status": "in_map",
+  "tag": "signature: Heal Power",
   "type": "equipment",
-  "vp": "175.0"
+  "vp": "92.0"
  },
  "3 Предметы/Предметы/Ancient Rune of Eydirsgul.md": {
   "rawcode": "I02D",
@@ -384,13 +384,13 @@
   "rawcode": "I00B",
   "slot": "Breast",
   "stats": [
-   "+5 Intelligence",
-   "+50 Mana",
-   "+10% Heal Power"
+   "+4% Heal Power",
+   "+3 Intelligence"
   ],
   "status": "in_map",
+  "tag": "signature: Heal Power",
   "type": "equipment",
-  "vp": "140.0"
+  "vp": "52.0"
  },
  "3 Предметы/Предметы/Ashen Gauntlets.md": {
   "gold": "4500.0",
@@ -403,6 +403,7 @@
    "+6% Critical Chance"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "208.0"
  },
@@ -433,14 +434,14 @@
   "set": "[[Askara's Set]]",
   "slot": "Weapons",
   "stats": [
-   "+9% Spell Power",
-   "+10% Casting Speed",
-   "+2 Mana Regeneration",
-   "+8 Intelligence"
+   "+8% Spell Power",
+   "+35% Casting Speed",
+   "+5 Intelligence"
   ],
   "status": "in_map",
+  "tag": "signature: Casting Speed",
   "type": "equipment",
-  "vp": "172.0"
+  "vp": "170.0"
  },
  "3 Предметы/Предметы/Askara's Pendant Recipe.md": {
   "gold": "1800.0",
@@ -470,6 +471,7 @@
    "+10 Intelligence"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "160.0"
  },
@@ -482,11 +484,12 @@
   "stats": [
    "+15 Intelligence",
    "+250 Health",
-   "+2 Mana Regeneration"
+   "+100% Mana Regeneration"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "165.0"
+  "vp": "175.0"
  },
  "3 Предметы/Предметы/Askara's Silent Veil.md": {
   "rawcode": "I03J",
@@ -530,6 +533,7 @@
    "+8 Strength"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "92.0"
  },
@@ -559,6 +563,7 @@
    "+5% Attack Speed"
   ],
   "status": "in_map",
+  "tag": "signature: Attack Speed",
   "type": "equipment",
   "vp": "70.0"
  },
@@ -584,18 +589,37 @@
   "set": "[[Bandit Set]]",
   "slot": "Head",
   "stats": [
-   "+8 Strength",
-   "+3 Agility",
-   "+150 Health"
+   "+15 Strength",
+   "+100 Health"
   ],
   "status": "in_map",
+  "tag": "signature: Strength",
   "type": "equipment",
-  "vp": "89.0"
+  "vp": "90.0"
  },
  "3 Предметы/Предметы/Bernaoz Trophy.md": {
   "rawcode": "I02K",
   "status": "in_map",
   "type": "quest"
+ },
+ "3 Предметы/Предметы/Bernaoz's Ancient Hide.md": {
+  "effects": [
+   "[Ancient Roar] Taunts nearby enemies (not bosses). For 8 sec every enemy attack that hits you heals you for 2% of max HP, up to 10 times."
+  ],
+  "gold": "1100.0",
+  "level": "10.0",
+  "rawcode": "I599",
+  "slot": "Breast",
+  "stats": [
+   "+2 Armor",
+   "+50 Health",
+   "+3% Parry"
+  ],
+  "status": "in_map",
+  "tag": "unique",
+  "type": "equipment",
+  "unique": "true",
+  "vp": "60.0"
  },
  "3 Предметы/Предметы/Black Powder.md": {
   "rawcode": "I587",
@@ -618,6 +642,7 @@
    "+3% Critical Chance"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "114.0"
  },
@@ -627,14 +652,14 @@
   "rawcode": "I502",
   "slot": "Weapons",
   "stats": [
-   "+30 Damage",
-   "+8 Strength",
-   "+4% Critical Chance",
-   "+6% Parry"
+   "+35 Damage",
+   "+10 Strength",
+   "+5% Critical Chance"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "184.0"
+  "vp": "185.0"
  },
  "3 Предметы/Предметы/Book of Profession Archer.md": {
   "level": "10.0",
@@ -708,12 +733,13 @@
   "rawcode": "I008",
   "slot": "Shoes",
   "stats": [
-   "+3 Armor",
-   "+5 Agility"
+   "+3 Health Regeneration",
+   "+4 Strength"
   ],
   "status": "in_map",
+  "tag": "signature: Health Regeneration",
   "type": "equipment",
-  "vp": "65.0"
+  "vp": "31.0"
  },
  "3 Предметы/Предметы/Bulwark Girdle.md": {
   "gold": "3500.0",
@@ -722,14 +748,14 @@
   "set": "[[Gravewatch Bulwark Set]]",
   "slot": "Belt",
   "stats": [
+   "+20 Health Regeneration",
    "+15 Strength",
-   "+250 Health",
-   "+3 Armor",
-   "+4% Parry"
+   "+200 Health"
   ],
   "status": "in_map",
+  "tag": "signature: Health Regeneration",
   "type": "equipment",
-  "vp": "200.0"
+  "vp": "220.0"
  },
  "3 Предметы/Предметы/Bulwark Plate Recipe.md": {
   "gold": "2200.0",
@@ -754,11 +780,12 @@
   "stats": [
    "+6 Armor",
    "+300 Health",
-   "+5 Health Regeneration"
+   "+7% Parry"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "205.0"
+  "vp": "215.0"
  },
  "3 Предметы/Предметы/Bulwark Tower Shield Recipe.md": {
   "gold": "2200.0",
@@ -788,6 +815,7 @@
    "+6% Parry"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "208.0"
  },
@@ -796,11 +824,13 @@
   "rawcode": "I00D",
   "slot": "Ring",
   "stats": [
-   "+5 Agility"
+   "+4 Intelligence",
+   "+40 Mana"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "20.0"
+  "vp": "32.0"
  },
  "3 Предметы/Предметы/Cloak of Noaru.md": {
   "gold": "200.0",
@@ -808,11 +838,13 @@
   "rawcode": "I007",
   "slot": "Head",
   "stats": [
-   "+8 All Stats"
+   "+6 All Stats",
+   "+100 Health"
   ],
   "status": "in_map",
+  "tag": "signature: All Stats",
   "type": "equipment",
-  "vp": "80.0"
+  "vp": "90.0"
  },
  "3 Предметы/Предметы/Cloak of the Sage Recipe.md": {
   "gold": "975.0",
@@ -841,6 +873,7 @@
    "+2% Spell Power"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "90.0"
  },
@@ -871,9 +904,10 @@
   "stats": [
    "+15 Agility",
    "+250 Health",
-   "+4 Armor"
+   "+6% Attack Speed"
   ],
   "status": "in_map",
+  "tag": "unique",
   "type": "equipment",
   "unique": "true",
   "vp": "195.0"
@@ -885,7 +919,7 @@
  },
  "3 Предметы/Предметы/Cospar's Gilded Sabre.md": {
   "effects": [
-   "[Parry] 10% chance to avoid an attack."
+   "[Duel] Challenge target enemy for 8 sec: you deal 20% more damage to it and take 20% less from it. Attacking another target ends the duel. Non-boss enemies are taunted."
   ],
   "gold": "4000.0",
   "level": "35.0",
@@ -893,13 +927,14 @@
   "slot": "Weapons",
   "stats": [
    "+30 Damage",
-   "+12 Strength",
-   "+3% Attack Speed"
+   "+10 Strength",
+   "+6% Critical Chance"
   ],
   "status": "in_map",
+  "tag": "unique",
   "type": "equipment",
   "unique": "true",
-  "vp": "168.0"
+  "vp": "178.0"
  },
  "3 Предметы/Предметы/Cospar's Seal.md": {
   "rawcode": "I596",
@@ -929,10 +964,11 @@
   "stats": [
    "+4% Heal Power",
    "+3% Spell Critical Chance",
-   "+2 Mana Regeneration",
+   "+75% Mana Regeneration",
    "+5 Intelligence"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "108.0"
  },
@@ -943,12 +979,12 @@
   "slot": "Left Hand",
   "stats": [
    "+30 Damage",
-   "+6% Critical Chance",
-   "+25% Critical Damage"
+   "+50% Critical Damage"
   ],
   "status": "in_map",
+  "tag": "signature: Critical Damage",
   "type": "equipment",
-  "vp": "188.0"
+  "vp": "190.0"
  },
  "3 Предметы/Предметы/Earth Shard.md": {
   "rawcode": "I00P",
@@ -1015,13 +1051,12 @@
   "slot": "Two-Handed",
   "stats": [
    "+40 Damage",
-   "+5 Strength",
-   "+3% Critical Chance",
-   "+20% Critical Damage"
+   "+40% Critical Damage"
   ],
   "status": "in_map",
+  "tag": "signature: Critical Damage",
   "type": "equipment",
-  "vp": "204.0"
+  "vp": "200.0"
  },
  "3 Предметы/Предметы/Exile's Prayer Beads Recipe.md": {
   "gold": "1300.0",
@@ -1049,6 +1084,7 @@
    "+5 Intelligence"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "124.0"
  },
@@ -1065,6 +1101,7 @@
    "+10 Intelligence"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "124.0"
  },
@@ -1075,14 +1112,32 @@
   "set": "[[Exile's Set]]",
   "slot": "Breast",
   "stats": [
-   "+8 Intelligence",
-   "+100 Mana",
-   "+2 Mana Regeneration",
+   "+150% Mana Regeneration",
+   "+10 Intelligence",
    "+100 Health"
   ],
   "status": "in_map",
+  "tag": "signature: Mana Regeneration",
   "type": "equipment",
-  "vp": "132.0"
+  "vp": "130.0"
+ },
+ "3 Предметы/Предметы/Fang of the Predator.md": {
+  "effects": [
+   "[Go for the Throat] Your attacks on enemies below 25% health always crit."
+  ],
+  "gold": "800.0",
+  "level": "5.0",
+  "rawcode": "I598",
+  "slot": "Neck",
+  "stats": [
+   "+4 Strength",
+   "+2% Critical Chance"
+  ],
+  "status": "in_map",
+  "tag": "unique",
+  "type": "equipment",
+  "unique": "true",
+  "vp": "32.0"
  },
  "3 Предметы/Предметы/Fire Shard.md": {
   "rawcode": "I00O",
@@ -1095,13 +1150,13 @@
   "rawcode": "I02C",
   "slot": "Weapons",
   "stats": [
-   "+5 Strength",
-   "+5 Agility",
-   "+10 Movement Speed"
+   "+13 Damage",
+   "+3 Strength"
   ],
   "status": "in_map",
+  "tag": "signature: Damage",
   "type": "equipment",
-  "vp": "140.0"
+  "vp": "51.0"
  },
  "3 Предметы/Предметы/Frost Shard.md": {
   "rawcode": "I03I",
@@ -1136,6 +1191,7 @@
    "+6% Parry"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "170.0"
  },
@@ -1161,12 +1217,13 @@
   "slot": "Breast",
   "stats": [
    "+5 Armor",
-   "+250 Health",
-   "+4 Health Regeneration"
+   "+200 Health",
+   "+6% Parry"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "170.0"
+  "vp": "165.0"
  },
  "3 Предметы/Предметы/Frostbound Girdle.md": {
   "gold": "3000.0",
@@ -1175,14 +1232,14 @@
   "set": "[[Frostbound Set]]",
   "slot": "Belt",
   "stats": [
+   "+8 Health Regeneration",
    "+10 Strength",
-   "+250 Health",
-   "+2 Armor",
-   "+4% Parry"
+   "+300 Health"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "165.0"
+  "vp": "170.0"
  },
  "3 Предметы/Предметы/Frostfang Cleaver.md": {
   "gold": "2500.0",
@@ -1191,12 +1248,12 @@
   "slot": "Weapons",
   "stats": [
    "+30 Damage",
-   "+4% Critical Chance",
-   "+15% Critical Damage"
+   "+8% Critical Chance"
   ],
   "status": "in_map",
+  "tag": "signature: Critical Chance",
   "type": "equipment",
-  "vp": "152.0"
+  "vp": "154.0"
  },
  "3 Предметы/Предметы/Frostrage, Axe of Balar.md": {
   "effects": [
@@ -1209,12 +1266,13 @@
   "stats": [
    "+40 Damage",
    "+15 Strength",
-   "+5% Attack Speed"
+   "+3 Armor"
   ],
   "status": "in_map",
+  "tag": "unique",
   "type": "equipment",
   "unique": "true",
-  "vp": "230.0"
+  "vp": "225.0"
  },
  "3 Предметы/Предметы/Frostweave Hood.md": {
   "gold": "3000.0",
@@ -1222,13 +1280,14 @@
   "rawcode": "I03F",
   "slot": "Head",
   "stats": [
+   "+200% Mana Regeneration",
    "+12 Intelligence",
-   "+3 Mana Regeneration",
-   "+200 Health"
+   "+50 Health"
   ],
   "status": "in_map",
+  "tag": "signature: Mana Regeneration",
   "type": "equipment",
-  "vp": "153.0"
+  "vp": "143.0"
  },
  "3 Предметы/Предметы/Ghoul Claw.md": {
   "rawcode": "I541",
@@ -1256,11 +1315,12 @@
   "set": "[[Ghoulhide Set]]",
   "slot": "Gloves",
   "stats": [
+   "+12% Critical Chance",
    "+12 Agility",
-   "+9% Attack Speed",
-   "+7% Critical Chance"
+   "+5% Attack Speed"
   ],
   "status": "in_map",
+  "tag": "signature: Critical Chance",
   "type": "equipment",
   "vp": "194.0"
  },
@@ -1276,6 +1336,7 @@
    "+7% Dodge"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "195.0"
  },
@@ -1306,6 +1367,7 @@
    "+7% Dodge"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "205.0"
  },
@@ -1336,6 +1398,7 @@
    "+5 Intelligence"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "150.0"
  },
@@ -1350,6 +1413,7 @@
    "+5% Dodge"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "140.0"
  },
@@ -1364,6 +1428,7 @@
    "+5% Critical Chance"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "265.0"
  },
@@ -1373,12 +1438,13 @@
   "rawcode": "I014",
   "slot": "Belt",
   "stats": [
-   "+300 Health",
-   "+35 Damage"
+   "+12 Strength",
+   "+50 Health"
   ],
   "status": "in_map",
+  "tag": "signature: Strength",
   "type": "equipment",
-  "vp": "195.0"
+  "vp": "63.0"
  },
  "3 Предметы/Предметы/Gloves of Clarity Recipe.md": {
   "gold": "350.0",
@@ -1401,9 +1467,12 @@
   ],
   "slot": "Gloves",
   "stats": [
-   "+5 All Stats"
+   "+5 Intelligence",
+   "+50 Mana",
+   "+1 All Stats"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "50.0"
  },
@@ -1425,13 +1494,13 @@
   "slot": "Head",
   "stats": [
    "+6 Armor",
-   "+10 Strength",
-   "+100 Health",
-   "+6% Parry"
+   "+12 Strength",
+   "+150 Health"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "190.0"
+  "vp": "183.0"
  },
  "3 Предметы/Предметы/Gravewatch Signet.md": {
   "gold": "4000.0",
@@ -1445,6 +1514,7 @@
    "+4% Spell Critical Chance"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "181.0"
  },
@@ -1470,12 +1540,13 @@
   "rawcode": "I02A",
   "slot": "Amulet",
   "stats": [
-   "+150 Health",
-   "+10 Damage"
+   "+4 Strength",
+   "+50 Health"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "75.0"
+  "vp": "31.0"
  },
  "3 Предметы/Предметы/Heartwood of Grif.md": {
   "effects": [
@@ -1492,6 +1563,7 @@
    "+100 Health"
   ],
   "status": "in_map",
+  "tag": "unique",
   "type": "equipment",
   "unique": "true",
   "vp": "232.0"
@@ -1508,6 +1580,7 @@
    "+20% Critical Damage"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "132.0"
  },
@@ -1518,14 +1591,14 @@
   "set": "[[Highwayman's Set]]",
   "slot": "Gloves",
   "stats": [
-   "+8 Agility",
-   "+5% Attack Speed",
-   "+3% Critical Chance",
+   "+8% Critical Chance",
+   "+4% Attack Speed",
    "+100 Health"
   ],
   "status": "in_map",
+  "tag": "signature: Critical Chance",
   "type": "equipment",
-  "vp": "136.0"
+  "vp": "134.0"
  },
  "3 Предметы/Предметы/Highwayman's Softsteps Recipe.md": {
   "gold": "1300.0",
@@ -1552,6 +1625,7 @@
    "+5% Dodge"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "123.0"
  },
@@ -1581,6 +1655,7 @@
    "+100 Health"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "150.0"
  },
@@ -1590,12 +1665,13 @@
   "rawcode": "I01P",
   "slot": "Right hand",
   "stats": [
-   "+5 Damage",
+   "+10 Damage",
    "+5 Agility"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "35.0"
+  "vp": "50.0"
  },
  "3 Предметы/Предметы/Huntress's Battle Bow Recipe.md": {
   "gold": "975.0",
@@ -1621,6 +1697,7 @@
    "+6 Agility"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "84.0"
  },
@@ -1646,14 +1723,14 @@
   "set": "[[Huntress Set]]",
   "slot": "Right hand",
   "stats": [
-   "+5 Damage",
-   "+3 Agility",
-   "+3 Intelligence",
-   "+5% Attack Speed"
+   "+10 Damage",
+   "+4% Attack Speed",
+   "+5 Agility"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "89.0"
+  "vp": "90.0"
  },
  "3 Предметы/Предметы/Huntress's Quiver Recipe.md": {
   "gold": "425.0",
@@ -1681,6 +1758,7 @@
    "+50 Health"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "65.0"
  },
@@ -1723,6 +1801,7 @@
    "+2 Agility"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "31.0"
  },
@@ -1737,6 +1816,7 @@
    "+4% Parry"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "110.0"
  },
@@ -1751,13 +1831,13 @@
   "rawcode": "I00J",
   "slot": "Breast",
   "stats": [
-   "+5 Armor",
-   "+5 Agility",
-   "+3 Strength"
+   "+2 Armor",
+   "+5 Agility"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "107.0"
+  "vp": "50.0"
  },
  "3 Предметы/Предметы/Leather Recipe.md": {
   "gold": "40.0",
@@ -1807,12 +1887,13 @@
   "rawcode": "I00A",
   "slot": "Ring",
   "stats": [
-   "+3 Armor",
-   "+3 Strength"
+   "+1 Armor",
+   "+50 Health"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "57.0"
+  "vp": "30.0"
  },
  "3 Предметы/Предметы/Magic Branch.md": {
   "gold": "550.0",
@@ -1820,13 +1901,14 @@
   "rawcode": "I00H",
   "slot": "Weapons",
   "stats": [
-   "+1 All Stats",
-   "+5% Spell Power",
-   "+5% Heal Power"
+   "+1% Spell Power",
+   "+1% Heal Power",
+   "+1 All Stats"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "110.0"
+  "vp": "30.0"
  },
  "3 Предметы/Предметы/Mourner's Shroud.md": {
   "gold": "4000.0",
@@ -1834,14 +1916,14 @@
   "rawcode": "I530",
   "slot": "Spine",
   "stats": [
+   "+18 Health Regeneration",
    "+10 Strength",
-   "+300 Health",
-   "+2 Armor",
-   "+6% Dodge"
+   "+3 Armor"
   ],
   "status": "in_map",
+  "tag": "signature: Health Regeneration",
   "type": "equipment",
-  "vp": "190.0"
+  "vp": "175.0"
  },
  "3 Предметы/Предметы/Mourning Cowl Recipe.md": {
   "gold": "2200.0",
@@ -1865,14 +1947,14 @@
   "set": "[[Mourning Weave Set]]",
   "slot": "Head",
   "stats": [
+   "+300% Mana Regeneration",
    "+12 Intelligence",
-   "+5% Spell Power",
-   "+3 Mana Regeneration",
-   "+200 Health"
+   "+5% Spell Power"
   ],
   "status": "in_map",
+  "tag": "signature: Mana Regeneration",
   "type": "equipment",
-  "vp": "203.0"
+  "vp": "218.0"
  },
  "3 Предметы/Предметы/Mourning Robe.md": {
   "gold": "3500.0",
@@ -1881,13 +1963,13 @@
   "set": "[[Mourning Weave Set]]",
   "slot": "Breast",
   "stats": [
-   "+15 Intelligence",
-   "+200 Health",
-   "+9% Heal Power"
+   "+13% Heal Power",
+   "+15 Intelligence"
   ],
   "status": "in_map",
+  "tag": "signature: Heal Power",
   "type": "equipment",
-  "vp": "210.0"
+  "vp": "190.0"
  },
  "3 Предметы/Предметы/Mourning Sigil Recipe.md": {
   "gold": "2200.0",
@@ -1917,6 +1999,7 @@
    "+30% Spell Critical Damage"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "201.0"
  },
@@ -1924,6 +2007,26 @@
   "rawcode": "I580",
   "status": "in_map",
   "type": "quest"
+ },
+ "3 Предметы/Предметы/Noaru's Singing Orb.md": {
+  "effects": [
+   "[Arcane Step] Dash to a point up to 500 away. For 2.5 sec after landing your skills always crit."
+  ],
+  "gold": "3000.0",
+  "level": "27.0",
+  "rawcode": "I59B",
+  "slot": "Left Hand",
+  "stats": [
+   "+7% Spell Power",
+   "+6 Intelligence",
+   "+12% Casting Speed",
+   "+100% Mana Regeneration"
+  ],
+  "status": "in_map",
+  "tag": "unique",
+  "type": "equipment",
+  "unique": "true",
+  "vp": "158.0"
  },
  "3 Предметы/Предметы/Ossuary Greataxe Recipe.md": {
   "gold": "1600.0",
@@ -1947,11 +2050,11 @@
   "slot": "Two-Handed",
   "stats": [
    "+60 Damage",
-   "+20 Strength",
-   "+5% Critical Chance",
-   "+6% Parry"
+   "+25 Strength",
+   "+5% Attack Speed"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "330.0"
  },
@@ -1982,6 +2085,7 @@
    "+15% Critical Damage"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "165.0"
  },
@@ -2006,13 +2110,13 @@
   "set": "[[Packleader's Set]]",
   "slot": "Gloves",
   "stats": [
-   "+12 Agility",
-   "+8% Attack Speed",
-   "+150 Health"
+   "+12% Attack Speed",
+   "+12 Agility"
   ],
   "status": "in_map",
+  "tag": "signature: Attack Speed",
   "type": "equipment",
-  "vp": "173.0"
+  "vp": "168.0"
  },
  "3 Предметы/Предметы/Packleader's Longbow.md": {
   "gold": "3000.0",
@@ -2026,6 +2130,7 @@
    "+6% Critical Chance"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "170.0"
  },
@@ -2035,13 +2140,13 @@
   "rawcode": "I012",
   "slot": "Gloves",
   "stats": [
-   "+15 Damage",
-   "+5 Strength",
-   "+5% Attack Speed"
+   "+8 Strength",
+   "+50 Health"
   ],
   "status": "in_map",
+  "tag": "signature: Strength",
   "type": "equipment",
-  "vp": "115.0"
+  "vp": "47.0"
  },
  "3 Предметы/Предметы/Poison Arrows Recipe.md": {
   "gold": "425.0",
@@ -2057,11 +2162,13 @@
   "rawcode": "I015",
   "slot": "Head",
   "stats": [
-   "+3 All Stats"
+   "+4 Intelligence",
+   "+40 Mana"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "30.0"
+  "vp": "32.0"
  },
  "3 Предметы/Предметы/Quality Leather Recipe.md": {
   "gold": "150.0",
@@ -2092,14 +2199,14 @@
   "rawcode": "I039",
   "slot": "Head",
   "stats": [
-   "+4 Armor",
+   "+5 Armor",
    "+8 Strength",
-   "+100 Health",
-   "+5% Parry"
+   "+150 Health"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "147.0"
+  "vp": "152.0"
  },
  "3 Предметы/Предметы/Rimehide Gauntlets.md": {
   "gold": "3600.0",
@@ -2112,6 +2219,7 @@
    "+6% Critical Chance"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "168.0"
  },
@@ -2126,9 +2234,10 @@
   "stats": [
    "+10 All Stats",
    "+300 Health",
-   "+8 Health Regeneration"
+   "+8% Dodge"
   ],
   "status": "in_map",
+  "tag": "unique",
   "type": "equipment",
   "unique": "true",
   "vp": "230.0"
@@ -2145,6 +2254,7 @@
    "+5% Parry"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "130.0"
  },
@@ -2155,11 +2265,12 @@
   "set": "[[Roadwarden Set]]",
   "slot": "Breast",
   "stats": [
-   "+4 Armor",
+   "+3 Armor",
    "+200 Health",
-   "+2 Health Regeneration"
+   "+5% Parry"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "130.0"
  },
@@ -2183,14 +2294,14 @@
   "set": "[[Roadwarden Set]]",
   "slot": "Head",
   "stats": [
+   "+15 Health Regeneration",
    "+8 Strength",
-   "+150 Health",
-   "+2 Armor",
-   "+4% Parry"
+   "+50 Health"
   ],
   "status": "in_map",
+  "tag": "signature: Health Regeneration",
   "type": "equipment",
-  "vp": "127.0"
+  "vp": "122.0"
  },
  "3 Предметы/Предметы/Robber's Boots Recipe.md": {
   "gold": "350.0",
@@ -2213,13 +2324,13 @@
   ],
   "slot": "Shoes",
   "stats": [
-   "+5 Damage",
-   "+3 Armor",
-   "+8 Agility"
+   "+3 Movement Speed",
+   "+5 Agility"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "92.0"
+  "vp": "50.0"
  },
  "3 Предметы/Предметы/Robust Leather Boots.md": {
   "gold": "250.0",
@@ -2227,13 +2338,14 @@
   "rawcode": "I02H",
   "slot": "Shoes",
   "stats": [
-   "+50 Health",
-   "+3 Armor",
-   "+3 All Stats"
+   "+3 Movement Speed",
+   "+2 Armor",
+   "+3 Strength"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "90.0"
+  "vp": "72.0"
  },
  "3 Предметы/Предметы/Rookie Gloves.md": {
   "gold": "350.0",
@@ -2241,11 +2353,14 @@
   "rawcode": "I00F",
   "slot": "Gloves",
   "stats": [
-   "+3 All Stats"
+   "+1 All Stats",
+   "+3 Agility",
+   "+1% Attack Speed"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "30.0"
+  "vp": "32.0"
  },
  "3 Предметы/Предметы/Rootrender, Grif's Splinter.md": {
   "effects": [
@@ -2258,13 +2373,14 @@
   "stats": [
    "+80 Damage",
    "+20 Strength",
-   "+7% Critical Chance",
+   "+9% Critical Chance",
    "+30% Critical Damage"
   ],
   "status": "in_map",
+  "tag": "unique",
   "type": "equipment",
   "unique": "true",
-  "vp": "436.0"
+  "vp": "452.0"
  },
  "3 Предметы/Предметы/Rotted Heartwood.md": {
   "rawcode": "I543",
@@ -2298,6 +2414,7 @@
    "+10 Intelligence"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "190.0"
  },
@@ -2307,24 +2424,26 @@
   "rawcode": "I033",
   "slot": "Neck",
   "stats": [
-   "+5 All Stats",
-   "+100 Health",
-   "+5 Health Regeneration"
+   "+12 Health Regeneration",
+   "+5 All Stats"
   ],
   "status": "in_map",
+  "tag": "signature: Health Regeneration",
   "type": "equipment",
-  "vp": "105.0"
+  "vp": "110.0"
  },
  "3 Предметы/Предметы/Sage Ring.md": {
   "level": "5.0",
   "rawcode": "I02U",
   "slot": "Ring",
   "stats": [
-   "+75 Mana"
+   "+40% Mana Regeneration",
+   "+3 Intelligence"
   ],
   "status": "in_map",
+  "tag": "signature: Mana Regeneration",
   "type": "equipment",
-  "vp": "30.0"
+  "vp": "28.0"
  },
  "3 Предметы/Предметы/Sage's Ring of Wisdom Recipe.md": {
   "gold": "975.0",
@@ -2349,11 +2468,12 @@
   "stats": [
    "+8 Intelligence",
    "+100 Mana",
-   "+1 Mana Regeneration"
+   "+40% Mana Regeneration"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "87.0"
+  "vp": "88.0"
  },
  "3 Предметы/Предметы/Sage's Sandals Recipe.md": {
   "gold": "425.0",
@@ -2377,26 +2497,27 @@
   "set": "[[Sage Set]]",
   "slot": "Shoes",
   "stats": [
-   "+3 All Stats",
-   "+5 Intelligence",
-   "+50 Mana"
+   "+100% Mana Regeneration",
+   "+8 Intelligence"
   ],
   "status": "in_map",
+  "tag": "signature: Mana Regeneration",
   "type": "equipment",
-  "vp": "70.0"
+  "vp": "72.0"
  },
  "3 Предметы/Предметы/Scout's Staff.md": {
   "level": "10.0",
   "rawcode": "I02G",
   "slot": "Weapons",
   "stats": [
-   "+50 Mana",
-   "+10% Heal Power",
-   "+5 Intelligence"
+   "+2% Spell Power",
+   "+2% Heal Power",
+   "+8 Intelligence"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "140.0"
+  "vp": "72.0"
  },
  "3 Предметы/Предметы/Seal of the Demoness.md": {
   "effects": [
@@ -2410,9 +2531,10 @@
    "+8% Spell Power",
    "+12 Intelligence",
    "+5% Spell Critical Chance",
-   "+50 Mana"
+   "+10% Casting Speed"
   ],
   "status": "in_map",
+  "tag": "unique",
   "type": "equipment",
   "unique": "true",
   "vp": "178.0"
@@ -2455,12 +2577,12 @@
   "slot": "Shoes",
   "stats": [
    "+10 Movement Speed",
-   "+10 Intelligence",
-   "+3 Mana Regeneration"
+   "+200% Mana Regeneration"
   ],
   "status": "in_map",
+  "tag": "signature: Mana Regeneration",
   "type": "equipment",
-  "vp": "185.0"
+  "vp": "180.0"
  },
  "3 Предметы/Предметы/Signet of the Frozen Heart Recipe.md": {
   "gold": "1500.0",
@@ -2487,6 +2609,7 @@
    "+5 Health Regeneration"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "150.0"
  },
@@ -2496,25 +2619,26 @@
   "rawcode": "I006",
   "slot": "Weapons",
   "stats": [
-   "+5 Damage",
-   "+3 Strength"
+   "+8 Damage",
+   "+2 Strength"
   ],
   "status": "in_map",
+  "tag": "signature: Damage",
   "type": "equipment",
-  "vp": "27.0"
+  "vp": "32.0"
  },
  "3 Предметы/Предметы/Special Ring.md": {
   "level": "10.0",
   "rawcode": "I00L",
   "slot": "Ring",
   "stats": [
-   "+150 Health",
-   "+5 Strength",
-   "+5 Armor"
+   "+4% Attack Speed",
+   "+3 Strength"
   ],
   "status": "in_map",
+  "tag": "signature: Attack Speed",
   "type": "equipment",
-  "vp": "140.0"
+  "vp": "52.0"
  },
  "3 Предметы/Предметы/Spider Venom.md": {
   "rawcode": "I02E",
@@ -2527,14 +2651,14 @@
   "rawcode": "I031",
   "slot": "Weapons",
   "stats": [
-   "+6% Spell Power",
-   "+3% Spell Critical Chance",
-   "+10% Casting Speed",
-   "+1 Mana Regeneration"
+   "+5% Spell Power",
+   "+22% Casting Speed",
+   "+50% Mana Regeneration"
   ],
   "status": "in_map",
+  "tag": "signature: Casting Speed",
   "type": "equipment",
-  "vp": "113.0"
+  "vp": "114.0"
  },
  "3 Предметы/Предметы/Steel Recipe.md": {
   "gold": "90.0",
@@ -2553,16 +2677,23 @@
   "type": "material"
  },
  "3 Предметы/Предметы/Sting of Amatista.md": {
-  "level": "15.0",
+  "effects": [
+   "[Queen's Web] Webs target enemy for 3 sec: it cannot move (bosses can) and takes 20% more damage from your attacks."
+  ],
+  "gold": "1300.0",
+  "level": "20.0",
   "rawcode": "I02P",
   "slot": "Neck",
   "stats": [
-   "+15 Damage",
-   "+15 Agility"
+   "+10 Damage",
+   "+12 Agility",
+   "+3% Critical Chance"
   ],
   "status": "in_map",
+  "tag": "unique",
   "type": "equipment",
-  "vp": "105.0"
+  "unique": "true",
+  "vp": "102.0"
  },
  "3 Предметы/Предметы/Stolen Goods.md": {
   "rawcode": "I586",
@@ -2579,6 +2710,7 @@
    "+1 Health Regeneration"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "32.0"
  },
@@ -2594,17 +2726,35 @@
   "slot": "Weapons",
   "stats": [
    "+15 Damage",
-   "+5 Strength",
-   "+3 Intelligence"
+   "+5 Strength"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "77.0"
+  "vp": "65.0"
  },
  "3 Предметы/Предметы/Talisman of the Forest.md": {
   "rawcode": "I00E",
   "status": "in_map",
   "type": "quest"
+ },
+ "3 Предметы/Предметы/Taro'zulag's Voodoo Fetish.md": {
+  "effects": [
+   "[Bloodlust] Your heals on another hero give it +10% attack speed for 5 sec. One ally at a time."
+  ],
+  "gold": "1200.0",
+  "level": "12.0",
+  "rawcode": "I59A",
+  "slot": "Left Hand",
+  "stats": [
+   "+5% Heal Power",
+   "+2% Spell Critical Chance"
+  ],
+  "status": "in_map",
+  "tag": "unique",
+  "type": "equipment",
+  "unique": "true",
+  "vp": "62.0"
  },
  "3 Предметы/Предметы/Thread.md": {
   "gold": "35.0",
@@ -2672,12 +2822,13 @@
   "rawcode": "I000",
   "slot": "Left hand",
   "stats": [
-   "+10% Spell Power",
+   "+3% Spell Power",
    "+5 Intelligence"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "120.0"
+  "vp": "50.0"
  },
  "3 Предметы/Предметы/Wailing Censer.md": {
   "gold": "3200.0",
@@ -2691,6 +2842,7 @@
    "+8 Intelligence"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "188.0"
  },
@@ -2726,6 +2878,7 @@
    "+3 Health Regeneration"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "90.0"
  },
@@ -2756,6 +2909,7 @@
    "+50 Health"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "72.0"
  },
@@ -2786,6 +2940,7 @@
    "+50 Health"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "87.0"
  },
@@ -2795,12 +2950,13 @@
   "rawcode": "I00K",
   "slot": "Head",
   "stats": [
-   "+3 Armor",
-   "+3 All Stats"
+   "+1 Armor",
+   "+4 Strength"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "75.0"
+  "vp": "31.0"
  },
  "3 Предметы/Предметы/Windstrider Boots.md": {
   "gold": "1800.0",
@@ -2813,6 +2969,7 @@
    "+4% Dodge"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "102.0"
  },
@@ -2824,12 +2981,13 @@
   "stats": [
    "+8% Heal Power",
    "+4% Spell Critical Chance",
-   "+2 Mana Regeneration",
+   "+100% Mana Regeneration",
    "+5 Intelligence"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "154.0"
+  "vp": "164.0"
  },
  "3 Предметы/Предметы/Wolfern Trophy.md": {
   "rawcode": "I02L",
@@ -2852,6 +3010,7 @@
    "+3 Agility"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
   "vp": "27.0"
  },
@@ -2861,13 +3020,13 @@
   "rawcode": "I009",
   "slot": "Left hand",
   "stats": [
-   "+3 Armor",
-   "+100 Health",
-   "+2 Health Regeneration"
+   "+1 Armor",
+   "+50 Health"
   ],
   "status": "in_map",
+  "tag": "even",
   "type": "equipment",
-  "vp": "85.0"
+  "vp": "30.0"
  },
  "3 Предметы/Сеты/Askara's Set.md": {
   "bonuses": [
@@ -2942,7 +3101,7 @@
  "3 Предметы/Сеты/Gravewatch Bulwark Set.md": {
   "bonuses": [
    "2 items: +3 Armor, +200 Health",
-   "3 items: +12 Strength, +6 Health Regeneration, +5% Parry"
+   "3 items: +12 Strength, +200 Health"
   ],
   "items": [
    "[[Bulwark Tower Shield]]",
@@ -2984,7 +3143,7 @@
  "3 Предметы/Сеты/Mourning Weave Set.md": {
   "bonuses": [
    "2 items: +5% Spell Power, +5% Heal Power",
-   "3 items: +15 Intelligence, +3 Mana Regeneration"
+   "3 items: +10 Intelligence, +150% Mana Regeneration"
   ],
   "items": [
    "[[Mourning Cowl]]",
@@ -3063,7 +3222,6 @@
   "drops": [
    "[[Gold Coin]]",
    "[[Reinforcement Stone]]",
-   "[[Sting of Amatista]]",
    "[[Sword of the Wise Knight]]",
    "[[Warlord's Helmet]]",
    "[[Huntress's Quiver]]",
@@ -3077,7 +3235,8 @@
    "[[Level 3 Spellbook]]",
    "[[Leather]]",
    "[[Cloth]]",
-   "[[Steel]]"
+   "[[Steel]]",
+   "[[Sting of Amatista]]"
   ],
   "hp": "9200.0",
   "instance": "true",
@@ -3190,7 +3349,8 @@
    "[[Book of Profession Combat Druid]]",
    "[[Steel]]",
    "[[Reinforcement Stone]]",
-   "[[Cloth]]"
+   "[[Cloth]]",
+   "[[Bernaoz's Ancient Hide]]"
   ],
   "hp": "5200.0",
   "instance": "false",
@@ -3355,7 +3515,8 @@
    "[[Level 4 Spellbook]]",
    "[[Sharpening Stone]]",
    "[[Steel]]",
-   "[[Treated Wood]]"
+   "[[Treated Wood]]",
+   "[[Noaru's Singing Orb]]"
   ],
   "hp": "12000.0",
   "instance": "true",
@@ -3395,6 +3556,7 @@
    "[[Leather]]",
    "[[Reinforcement Stone]]",
    "[[Steel]]",
+   "[[Taro'zulag's Voodoo Fetish]]",
    "[[Key to the East Gate]]"
   ],
   "hp": "6000.0",
@@ -3434,7 +3596,8 @@
    "[[Book of Profession Cursed]]",
    "[[Torn Cloth]]",
    "[[Reinforcement Stone]]",
-   "[[Leather]]"
+   "[[Leather]]",
+   "[[Fang of the Predator]]"
   ],
   "hp": "3200.0",
   "instance": "false",
