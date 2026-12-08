@@ -135,10 +135,11 @@ do
 		}},
 		{boss = "amatista", groups = {
 			{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, {"I020", count = 4}}},
-			{name = "gear", slot = true, items = {{"I02P", 15}, {"I02I", 25}, {"I01E", 15}, {"I024", 15}, {"I026", 15}, {"I02N", 15}}},
+			{name = "gear", slot = true, items = {{"I02I", 25}, {"I01E", 15}, {"I024", 15}, {"I026", 15}, {"I02N", 15}}},
 			{name = "recipes", slot = true, items = {{"I025", 25}, {"I02Q", 25}, {"I022", 25}, {"I02R", 25}}},
 			{name = "books", slot = true, items = {{"I02Y", 40}, {"I035", 60}}},
 			{name = "materials", chance = 80, scaled = true, items = {{"I01J", 1, count = 3}, {"I01I", 1, count = 2}, {"I01K", 1, count = 2}}},
+			{name = "unique", chance = 12, items = {"I02P"}},
 		}},
 		{boss = "noaru", groups = {
 			{name = "always", always = true, scaled = true, items = {{"I029", count = 3}, {"I020", count = 3}}},

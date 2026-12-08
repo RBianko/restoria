@@ -51,7 +51,7 @@ do
 	}
 
 	-- A hero carries at most one of these in its slots.
-	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y", "I520", "I521", "I522", "I597"}
+	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y", "I520", "I521", "I522", "I597", "I598", "I599", "I59A", "I59B", "I02P"}
 
 	local heroOnly = nil
 	local unique = nil

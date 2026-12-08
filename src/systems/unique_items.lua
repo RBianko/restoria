@@ -12,6 +12,16 @@ UniqueItems = {
 	SPLINTER = {every = 5, base = 60, perStr = 1.00, radius = 250.00, root = 1.00},
 	SABRE = "I597",
 	DUEL = {ability = "A3U0", range = 600.00, seconds = 8.00, dealt = 0.20, taken = 0.20, cooldown = 30.00, step = 1.00},
+	FANG = "I598",
+	THROAT = {below = 0.25},
+	HIDE = "I599",
+	ROAR = {ability = "A3U4", radius = 450.00, seconds = 8.00, share = 0.02, cap = 10, cooldown = 30.00, step = 1.00},
+	FETISH = "I59A",
+	BLOODLUST = {speed = 0.10, seconds = 5.00},
+	STING = "I02P",
+	WEB = {ability = "A3U5", range = 600.00, seconds = 3.00, bonus = 0.20, cooldown = 20.00},
+	ORB = "I59B",
+	STEP = {ability = "A3U6", range = 500.00, dash = 0.25, window = 2.50, cooldown = 25.00},
 }
 
 do
@@ -217,7 +227,7 @@ do
 
 	-- Prop window 0 keeps a unit from moving but not from attacking; holds are counted per unit.
 	-- GetUnitPropWindow reads radians while the setter takes degrees, so the restore uses the default (degrees).
-	local function root(unit, seconds)
+	local function root(unit, seconds, model)
 		local held = roots[unit]
 		if held == nil then
 			roots[unit] = {count = 1}
@@ -225,7 +235,7 @@ do
 		else
 			held.count = held.count + 1
 		end
-		timedEffect(ROOT_EFFECT, unit, "origin", seconds)
+		timedEffect(model or ROOT_EFFECT, unit, "origin", seconds)
 		local t = CreateTimer()
 		TimerStart(t, seconds, false, function()
 			DestroyTimer(t)
@@ -425,10 +435,355 @@ do
 		end
 	end
 
+	function UniqueItems.throatCrit(life, maxLife)
+		return maxLife > 0 and life < maxLife * UniqueItems.THROAT.below
+	end
+
+	local function throat(event)
+		local source, target = event.source, event.target
+		if not event.isAttack or not isHero(source) or holds(source, UniqueItems.FANG) == nil then
+			return false
+		end
+		if not IsUnitEnemy(target, GetOwningPlayer(source)) or IsUnitType(target, UNIT_TYPE_STRUCTURE) then
+			return false
+		end
+		return UniqueItems.throatCrit(GetWidgetLife(target), BlzGetUnitMaxHP(target))
+	end
+
+	function UniqueItems.roarStart(state, hero, now)
+		local r = state[hero]
+		if r ~= nil and now < r.readyAt then
+			return false
+		end
+		state[hero] = {untilT = now + UniqueItems.ROAR.seconds, heals = 0, readyAt = now + UniqueItems.ROAR.cooldown}
+		return true
+	end
+
+	function UniqueItems.roarHeal(state, hero, now, maxLife)
+		local r = state[hero]
+		if r == nil or now >= r.untilT or r.heals >= UniqueItems.ROAR.cap then
+			return 0
+		end
+		r.heals = r.heals + 1
+		return UniqueItems.ROAR.share * maxLife
+	end
+
+	local ROAR_EFFECT = "Abilities\\Spells\\NightElf\\BattleRoar\\RoarCaster.mdl"
+	local ROAR_HEAL_EFFECT = "Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl"
+	local ROAR_KEY = "bernaoz_roar"
+	local roars = {}
+	local roarTimers = {}
+
+	local function endRoar(hero)
+		local r = roars[hero]
+		if r ~= nil then
+			r.untilT = math.min(r.untilT, Clock.now())
+		end
+		local t = roarTimers[hero]
+		if t ~= nil then
+			roarTimers[hero] = nil
+			PauseTimer(t)
+			DestroyTimer(t)
+			BuffBar.hide(hero, ROAR_KEY)
+		end
+	end
+
+	function UniqueItems.roaring(hero)
+		return roarTimers[hero] ~= nil and Clock.now() < roars[hero].untilT
+	end
+
+	local function onRoar(caster)
+		local roar = UniqueItems.ROAR
+		local id = FourCC(roar.ability)
+		if not isHero(caster) or holds(caster, UniqueItems.HIDE) == nil then
+			BlzEndUnitAbilityCooldown(caster, id)
+			return
+		end
+		local now = Clock.now()
+		if not UniqueItems.roarStart(roars, caster, now) then
+			showCooldown(caster, id, roars[caster].readyAt, now)
+			return
+		end
+		showCooldown(caster, id, roars[caster].readyAt, now)
+		local t = roarTimers[caster]
+		if t ~= nil then
+			PauseTimer(t)
+			DestroyTimer(t)
+		end
+		DestroyEffect(AddSpecialEffectTarget(ROAR_EFFECT, caster, "origin"))
+		BuffBar.show(caster, ROAR_KEY, {name = "Ancient Roar", icon = "ReplaceableTextures\\CommandButtons\\BTNBattleRoar.blp",
+			tip = "Enemy attacks that hit you heal you.", duration = roar.seconds})
+		local function taunt()
+			local list = Targets.near(GetUnitX(caster), GetUnitY(caster), roar.radius, Targets.enemiesOf(caster))
+			for i = 1, #list do
+				if tauntable(list[i].unit) then
+					IssueTargetOrderById(list[i].unit, ORDER_ATTACK, caster)
+				end
+			end
+		end
+		taunt()
+		t = CreateTimer()
+		roarTimers[caster] = t
+		TimerStart(t, roar.step, true, function()
+			if Clock.now() >= roars[caster].untilT or not UnitAlive(caster) then
+				endRoar(caster)
+				return
+			end
+			taunt()
+		end)
+	end
+
+	-- The heal waits for the hit to land, so a hero at full life still gets it.
+	local function onRoarHit(event)
+		local hero = event.target
+		if not event.isAttack or event.amount <= 0 or roarTimers[hero] == nil or not IsUnitEnemy(event.source, GetOwningPlayer(hero)) then
+			return
+		end
+		local amount = UniqueItems.roarHeal(roars, hero, Clock.now(), BlzGetUnitMaxHP(hero))
+		if amount <= 0 then
+			return
+		end
+		local t = CreateTimer()
+		TimerStart(t, 0.00, false, function()
+			DestroyTimer(t)
+			if UnitAlive(hero) then
+				DestroyEffect(AddSpecialEffectTarget(ROAR_HEAL_EFFECT, hero, "origin"))
+				Heal.apply(hero, hero, amount, Heal.NO_CRIT)
+			end
+		end)
+	end
+
+	function UniqueItems.bloodlustDelta(baseCooldown)
+		return baseCooldown / (1 + UniqueItems.BLOODLUST.speed) - baseCooldown
+	end
+
+	function UniqueItems.bloodlustMove(state, holder, target)
+		local previous = state[holder]
+		state[holder] = target
+		if previous ~= nil and previous ~= target then
+			return previous
+		end
+		return nil
+	end
+
+	local LUST_EFFECT = "Abilities\\Spells\\Orc\\Bloodlust\\BloodlustTarget.mdl"
+	local LUST_KEY = "taro_bloodlust"
+	local lustTarget = {}
+	local lusts = {}
+
+	local function endLust(target)
+		local l = lusts[target]
+		if l == nil then
+			return
+		end
+		lusts[target] = nil
+		PauseTimer(l.timer)
+		DestroyTimer(l.timer)
+		DestroyEffect(l.left)
+		DestroyEffect(l.right)
+		if GetUnitTypeId(target) ~= 0 then
+			UnitDeltas.set(target, LUST_KEY, "attackCooldown", 0)
+		end
+		BuffBar.hide(target, LUST_KEY)
+		for i = 1, #l.holders do
+			if lustTarget[l.holders[i]] == target then
+				lustTarget[l.holders[i]] = nil
+			end
+		end
+	end
+
+	local function releaseLust(holder, target)
+		local l = lusts[target]
+		if l == nil then
+			return
+		end
+		for i = #l.holders, 1, -1 do
+			if l.holders[i] == holder then
+				table.remove(l.holders, i)
+			end
+		end
+		if #l.holders == 0 then
+			endLust(target)
+		end
+	end
+
+	local function endHolderLust(holder)
+		local target = lustTarget[holder]
+		if target ~= nil then
+			lustTarget[holder] = nil
+			releaseLust(holder, target)
+		end
+	end
+
+	-- One Bloodlust per target whoever casts it; a holder who heals another ally moves his.
+	function UniqueItems.bloodlustApply(holder, target)
+		local lust = UniqueItems.BLOODLUST
+		local previous = UniqueItems.bloodlustMove(lustTarget, holder, target)
+		if previous ~= nil then
+			releaseLust(holder, previous)
+		end
+		local l = lusts[target]
+		if l == nil then
+			l = {holders = {}, timer = CreateTimer(),
+				left = AddSpecialEffectTarget(LUST_EFFECT, target, "hand left"),
+				right = AddSpecialEffectTarget(LUST_EFFECT, target, "hand right")}
+			lusts[target] = l
+			BuffBar.show(target, LUST_KEY, {name = "Bloodlust", icon = "ReplaceableTextures\\CommandButtons\\BTNBloodLust.blp",
+				tip = "Attack speed increased by 10%.", duration = lust.seconds})
+		else
+			BuffBar.refresh(target, LUST_KEY, {duration = lust.seconds})
+		end
+		local known = false
+		for i = 1, #l.holders do
+			known = known or l.holders[i] == holder
+		end
+		if not known then
+			l.holders[#l.holders + 1] = holder
+		end
+		UnitDeltas.set(target, LUST_KEY, "attackCooldown", UniqueItems.bloodlustDelta(UnitDeltas.base(target, "attackCooldown")))
+		TimerStart(l.timer, lust.seconds, false, function()
+			endLust(target)
+		end)
+	end
+
+	function UniqueItems.bloodlusting(target)
+		return lusts[target] ~= nil
+	end
+
+	local function onLustHeal(source, target, healed)
+		if source == nil or healed <= 0 or target == source or not isHero(source) or not isHero(target) or not UnitAlive(target) then
+			return
+		end
+		if holds(source, UniqueItems.FETISH) ~= nil then
+			UniqueItems.bloodlustApply(source, target)
+		end
+	end
+
+	function UniqueItems.webOn(webs, source, target, now)
+		webs[target] = {owner = source, untilT = now + UniqueItems.WEB.seconds}
+	end
+
+	function UniqueItems.webFactor(webs, source, target, now)
+		local w = webs[target]
+		if w ~= nil and w.owner == source and now < w.untilT then
+			return 1 + UniqueItems.WEB.bonus
+		end
+		return 1
+	end
+
+	local WEB_EFFECT = "Abilities\\Spells\\Undead\\Web\\WebTarget.mdl"
+	local webs = {}
+	local webReady = {}
+
+	local function onWeb(caster, target)
+		local web = UniqueItems.WEB
+		local id = FourCC(web.ability)
+		if not isHero(caster) or holds(caster, UniqueItems.STING) == nil then
+			BlzEndUnitAbilityCooldown(caster, id)
+			return
+		end
+		local now = Clock.now()
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster))
+				or not UniqueItems.useActive(webReady, caster, now, web.cooldown) then
+			showCooldown(caster, id, webReady[caster], now)
+			return
+		end
+		showCooldown(caster, id, webReady[caster], now)
+		UniqueItems.webOn(webs, caster, target, now)
+		if tauntable(target) then
+			root(target, web.seconds, WEB_EFFECT)
+		else
+			timedEffect(WEB_EFFECT, target, "origin", web.seconds)
+		end
+	end
+
+	local function onWebHit(event)
+		local source = event.source
+		if not event.isAttack or webs[event.target] == nil or not isHero(source) or holds(source, UniqueItems.STING) == nil then
+			return
+		end
+		local factor = UniqueItems.webFactor(webs, source, event.target, Clock.now())
+		if factor ~= 1 then
+			event.amount = event.amount * factor
+		end
+	end
+
+	function UniqueItems.stepPoint(x0, y0, x, y, range)
+		local dx, dy = x - x0, y - y0
+		local d = math.sqrt(dx * dx + dy * dy)
+		if d <= range then
+			return x, y
+		end
+		return x0 + dx * range / d, y0 + dy * range / d
+	end
+
+	function UniqueItems.stepCrit(state, hero, now)
+		return state[hero] ~= nil and now < state[hero]
+	end
+
+	local BLINK_OUT = "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl"
+	local BLINK_IN = "Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl"
+	local STEP_KEY = "noaru_step"
+	local steps = {}
+	local stepReady = {}
+
+	local function endStep(hero)
+		if steps[hero] ~= nil then
+			steps[hero] = nil
+			BuffBar.hide(hero, STEP_KEY)
+		end
+	end
+
+	function UniqueItems.stepping(hero)
+		return UniqueItems.stepCrit(steps, hero, Clock.now())
+	end
+
+	local function onStep(caster, _, _, x, y)
+		local step = UniqueItems.STEP
+		local id = FourCC(step.ability)
+		if not isHero(caster) or holds(caster, UniqueItems.ORB) == nil then
+			BlzEndUnitAbilityCooldown(caster, id)
+			return
+		end
+		local now = Clock.now()
+		if not UniqueItems.useActive(stepReady, caster, now, step.cooldown) then
+			showCooldown(caster, id, stepReady[caster], now)
+			return
+		end
+		showCooldown(caster, id, stepReady[caster], now)
+		local px, py = UniqueItems.stepPoint(GetUnitX(caster), GetUnitY(caster), x, y, step.range)
+		DestroyEffect(AddSpecialEffect(BLINK_OUT, GetUnitX(caster), GetUnitY(caster)))
+		Dash.move(caster, px, py, {duration = step.dash, onLand = function(unit, ex, ey)
+			DestroyEffect(AddSpecialEffect(BLINK_IN, ex, ey))
+			if holds(unit, UniqueItems.ORB) == nil then
+				return
+			end
+			steps[unit] = Clock.now() + step.window
+			BuffBar.show(unit, STEP_KEY, {name = "Arcane Step", icon = "ReplaceableTextures\\CommandButtons\\BTNBlink.blp",
+				tip = "Your skills always crit.", duration = step.window})
+		end})
+	end
+
+	-- Skill hits are Damage.deal hits: engine spell damage never reaches a crit forcer.
+	local function stepCritical(event)
+		local source = event.source
+		if event.isAttack or steps[source] == nil or not isHero(source) or holds(source, UniqueItems.ORB) == nil then
+			return false
+		end
+		return UniqueItems.stepCrit(steps, source, Clock.now())
+	end
+
 	-- What a hero's item actives need on every inventory change: effects end with the item, cooldowns show the script's.
 	local ACTIVES = {
 		{code = UniqueItems.SABRE, ability = UniqueItems.DUEL.ability,
 			readyAt = function(hero) return duels[hero] and duels[hero].readyAt end, stop = endDuel},
+		{code = UniqueItems.HIDE, ability = UniqueItems.ROAR.ability,
+			readyAt = function(hero) return roars[hero] and roars[hero].readyAt end, stop = endRoar},
+		{code = UniqueItems.STING, ability = UniqueItems.WEB.ability,
+			readyAt = function(hero) return webReady[hero] end, stop = function() end},
+		{code = UniqueItems.ORB, ability = UniqueItems.STEP.ability,
+			readyAt = function(hero) return stepReady[hero] end, stop = endStep},
+		{code = UniqueItems.FETISH, stop = endHolderLust},
 	}
 
 	local function onActivesChanged(unit, leaving)
@@ -440,7 +795,7 @@ do
 			local a = ACTIVES[i]
 			if holds(unit, a.code, leaving) == nil then
 				a.stop(unit)
-			else
+			elseif a.ability ~= nil then
 				showCooldown(unit, FourCC(a.ability), a.readyAt(unit), now)
 			end
 		end
@@ -458,10 +813,26 @@ do
 		Damage.onBefore(onDuelDamage)
 		Damage.onAfter(onDuelAttack)
 		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDuelDeath)
+		Damage.critIf(throat)
+		Spells.register(UniqueItems.ROAR.ability, onRoar)
+		Damage.onAfter(onRoarHit)
+		Heal.onApplied(onLustHeal)
+		Spells.register(UniqueItems.WEB.ability, onWeb)
+		Damage.onBefore(onWebHit)
+		Spells.register(UniqueItems.STEP.ability, onStep)
+		Damage.critIf(stepCritical)
 		OnUnitDeindex(function()
 			local u = GetIndexedUnit()
 			endDuel(u)
 			duels[u] = nil
+			endRoar(u)
+			roars[u] = nil
+			endHolderLust(u)
+			endLust(u)
+			webs[u] = nil
+			webReady[u] = nil
+			endStep(u)
+			stepReady[u] = nil
 			cooling[u] = nil
 			barkskin[u] = nil
 			splinters[u] = nil

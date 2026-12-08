@@ -21,6 +21,19 @@ SLOTS = {"Neck": ("PowerUp", 2), "Ring": ("PowerUp", 1), "Breast": ("Permanent",
 
 # The design's line per unique: slot, level, gold, icon, stat lines, effect, the active (Lua table, target type, range).
 UNIQUES = {
+    "I598": dict(name="Fang of the Predator", slot="Neck", level=5, gold=800, icon=ICONS + "BTNNecklace.blp",
+                 lines=["+4 Strength", "+2% Critical Chance"], effect="Go for the Throat"),
+    "I599": dict(name="Bernaoz's Ancient Hide", slot="Breast", level=10, gold=1100, icon=ICONS + "BTNImprovedReinforcedHides.blp",
+                 lines=["+2 Armor", "+50 Health", "+3% Parry"], effect="Ancient Roar",
+                 active=dict(table="ROAR", ability="A3U4", target=0, cooldown=30, order="stampede")),
+    "I59A": dict(name="Taro'zulag's Voodoo Fetish", slot="Left Hand", level=12, gold=1200, icon=ICONS + "BTNBigBadVoodooSpell.blp",
+                 lines=["+5% Heal Power", "+2% Spell Critical Chance"], effect="Bloodlust"),
+    "I02P": dict(name="Sting of Amatista", slot="Neck", level=20, gold=1300, icon=ICONS + "BTNEnvenomedSpear.blp",
+                 lines=["+10 Damage", "+12 Agility", "+3% Critical Chance"], effect="Queen's Web", boss="amatista",
+                 active=dict(table="WEB", ability="A3U5", target=1, range=600, cooldown=20, order="web")),
+    "I59B": dict(name="Noaru's Singing Orb", slot="Left Hand", level=27, gold=3000, icon=ICONS + "BTNEnchantedGemstone.blp",
+                 lines=["+7% Spell Power", "+6 Intelligence", "+12% Casting Speed", "+1 Mana Regeneration"], effect="Arcane Step",
+                 active=dict(table="STEP", ability="A3U6", target=2, range=500, cooldown=25, order="volcano")),
     "I597": dict(name="Cospar's Gilded Sabre", slot="Weapons", level=35, gold=4000, icon=ICONS + "BTNBladeoftheCrimsonHeart.blp",
                  lines=["+30 Damage", "+10 Strength", "+6% Critical Chance"], effect="Duel", boss="cospar",
                  active=dict(table="DUEL", ability="A3U0", target=1, range=600, cooldown=30, order="devour")),
@@ -39,7 +52,8 @@ UNIQUES = {
     "I522": dict(name="Rootrender, Grif's Splinter", slot="Two-Handed", level=55, gold=5000, icon="war3mapImported\\BTNskillicon_bigstrike.blp",
                  lines=["+80 Damage", "+20 Strength", "+9% Critical Chance", "+30% Critical Damage"], effect="Splinter", boss="grif"),
 }
-FRESH_ICONS = ["I597"]
+FRESH_ICONS = ["I598", "I599", "I59A", "I59B", "I597", "I02P"]
+NEW_ABILITIES = {"A3U1": ("AIx4", [("Strength", 4.0)]), "A3U2": ("AItc", [("Damage", 10.0)]), "A3U3": ("AIx4", [("Intelligence", 6.0)])}
 STOCK_ORDER_BASES = {"devour": "Adev", "stampede": "ANst", "web": "Aweb", "volcano": "ANvc"}
 
 
@@ -163,12 +177,29 @@ class Uniques(unittest.TestCase):
         for code in UNIQUES:
             self.assertIn(code, saved)
         self.assertEqual(saved.index("I597") + 1, 203)
+        self.assertEqual(saved[203:], ["I598", "I599", "I59A", "I59B"])
+
+    def test_new_bonus_abilities(self):
+        for code, (base, lines) in NEW_ABILITIES.items():
+            with self.subTest(ability=code):
+                self.assertEqual(fields(Stack.w3a, code)["_base"], base)
+                self.assertEqual(Stack.ability(code), lines)
+        stats = (ROOT / "src/core/stats.lua").read_text(encoding="utf-8")
+        self.assertIn('"A3U2"', stats[stats.index("attackBonusAbilities"):stats.index("isAttackBonus")])
+
+    def test_sting_left_the_normal_pool(self):
+        _, bosses = item_style.drop_tables((ROOT / "src/systems/drops.lua").read_text(encoding="utf-8"))
+        gear = {name: rest for name, *rest in bosses["amatista"]}["gear"]
+        self.assertEqual([c for c, _, _ in gear[-1]], ["I02I", "I01E", "I024", "I026", "I02N"])
+        self.assertEqual(Stack.ability("A046"), [("Health", -75.0)])
+        self.assertNotIn("A046", self.items["I02P"][("iabi", 0)])
 
     def test_one_unique_group_per_boss(self):
         _, bosses = item_style.drop_tables((ROOT / "src/systems/drops.lua").read_text(encoding="utf-8"))
         by_boss = {}
         for code, want in UNIQUES.items():
-            by_boss.setdefault(want["boss"], []).append(code)
+            if "boss" in want:
+                by_boss.setdefault(want["boss"], []).append(code)
         for boss, codes in by_boss.items():
             with self.subTest(boss=boss):
                 groups = {name: rest for name, *rest in bosses[boss]}
