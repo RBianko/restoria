@@ -372,6 +372,27 @@ the A01B / A2U4 balance tests (G8 run):
   the same left edge (the number's digit sat inside the "B", capture `block_tag`); the Block tag now starts at z offset 50
   and both rise at about the same speed, so it stays above the number.
 
+### Boss uniques: item actives on `ANcl` (2026-12-08, NOT run in game yet)
+Built without a game (`game_systems.md` "Equipment"); the `bu_*` tests (`autotest/tests/boss_uniques.lua`) and
+`bs_cospar_sabre_*` settle these assumptions, the first game-lane run should move each line to confirmed or refuted:
+- Assumed: an `ANcl` copy with `aite` 1, `aher` 0 works as an item active on items of class Charged (`I597`, `I59B`),
+  Permanent (`I599`) and PowerUp (`I02P`) when the item has `iusa` 1 and `icid` = the ability. The only precedent of an
+  item active is the Collar's `A06J` (`AOsf` Feral Spirit) on a PowerUp item; no `ANcl` item active existed. The item
+  class only feeds the map's slot table: `stwa`, the base of every unique, has no charges and is not perishable, so a use
+  consumes nothing whatever the class. Fallback if the use fails: a copy of a stock unit ability as an item ability (the
+  Collar's `AOsf` copy proves the path) with no effect of its own and the target type the effect needs, the script unchanged.
+- Assumed: `EVENT_PLAYER_UNIT_SPELL_EFFECT` fires for these item abilities with `GetSpellTargetUnit` / `GetSpellTargetX/Y`
+  (unit targets `A3U0`, `A3U5`; point target `A3U6`; no target `A3U4`), and `UnitUseItem`, `UnitUseItemTarget`,
+  `UnitUseItemPoint` cast them for tests. The order strings `devour`, `stampede`, `web`, `volcano` are new to the map
+  (the `ANcl` order rows above list the ones seen to work; these four are real order strings no other ability of the map uses).
+- Assumed: `BlzStartUnitAbilityCooldown` / `BlzEndUnitAbilityCooldown` / `BlzGetUnitAbilityCooldownRemaining` work on an
+  item ability of a unit (the `AIh1` fact above showed `BlzEndUnitAbilityCooldown` does). Not known: whether the engine
+  keeps an item's cooldown through a drop, a hand-over to the pet and a pickup; the script mirror makes it not matter.
+- Assumed: `IssueTargetOrderById(u, 851983, hero)` re-issued every second keeps creeps on the hero (the Defender's taunt
+  does the same, measured on its own tests); a creep's own AI may still switch between two orders.
+- Assumed: `UnitDeltas` `attackCooldown` (`BlzSetUnitAttackCooldown`) is a real attack speed change on another player's
+  hero (Bloodlust), as it is for the hero's own skills.
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 

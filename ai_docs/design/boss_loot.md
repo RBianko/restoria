@@ -365,6 +365,10 @@ How the numbers are computed:
 | Balar | 45 | 6-8 (6.7) | 1.10 | 8684 | 193 | 9-11 (9.7) | 2.10 | 15459 | 13 | 3.4 / 0.35 / 1991 |
 | Grif | 55 | 6-8 (6.9) | 1.28 | 12644 | 230 | 9-11 (9.9) | 2.28 | 21444 | 23 | 4.1 / 0.88 / 5604 |
 
+Since 2026-12-08 every boss has a 12 % `unique` group (`design/boss_uniques.md` section 7): +0.12 kinds per kill and,
+at 3 participants, Vulfern +96, Bernaoz +132, Taro +144, Amatista +76 (the Sting left the gear slot), Noaru +360 gold
+value (analytic, not re-simulated).
+
 Reading:
 
 - **Value rises with every boss.** Early bosses stay close to today (-6 % to +7 %). Amatista, Noaru and Cospar gain x1.4 to x1.9, and the Frozen Valley bosses and Grif x2.3 to x4.4, because today they drop almost no gear.

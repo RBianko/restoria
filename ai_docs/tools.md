@@ -70,7 +70,8 @@ Not supported: changing an entry's type or data pointer in place, and field-name
 Rules from `ai_docs/systems/game_systems.md` ("Item quality") and `ai_docs/style.md` ("Item tooltips", "Item names").
 `quality`, `glossary [w3h]` and `names [w3h]` print an objedit ops list for the items (or set buffs) that break the rule (save it under `tools/objops/` and `apply` it),
 `lint` prints violations (quality, glossary, names, and the stat lines of every equipment item: prices, limits, slots, VP window,
-tooltip percents equal to `item_stats.lua`; `systems/game_systems.md` "Item Value Points"), `report` lists every equipment item
+tooltip percents equal to `item_stats.lua`; for a unique: its budget, a signature stat (`unique_signature`), exactly one
+`[Name]` effect line; `systems/game_systems.md` "Item Value Points"), `report` lists every equipment item
 with its quality. `tests/item_rules_test.py` runs the lint.
 
 ## World Editor round trip
