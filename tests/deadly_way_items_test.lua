@@ -58,6 +58,7 @@ local abilities = readOps("deadly_way_items_w3a.json")
 local buffs = readOps("deadly_way_items_w3h.json")
 check(#itemOrder == 30, "30 new items, got " .. #itemOrder)
 overlay(items, "feat-item-refactor_w3t.json")
+overlay(items, "feat-item-refactor-2_w3t.json")
 
 local function field(o, f, level) return o.fields[f .. ":" .. (level or 0)] end
 local EXISTING = {I01K = true, I01I = true, I01J = true, I01Y = true, I01X = true, I01W = true, I029 = true, I2U1 = true}

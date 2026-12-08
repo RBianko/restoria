@@ -204,7 +204,7 @@ do
 			UnitAddItem(hero, branch)
 			unregister = true
 			AT_Check(UnitHasItem(hero, branch), "I00H refused at level 5")
-			AT_Check(seenPower ~= nil and math.abs(seenPower - power - 0.05) < 0.001, "onChanged before derived stats: " .. tostring(seenPower))
+			AT_Check(seenPower ~= nil and math.abs(seenPower - power - 0.01) < 0.001, "onChanged before derived stats: " .. tostring(seenPower))
 			AT_Equal((changed[hero] or 0) - before, 1, "notifications for one pickup")
 			RemoveItem(branch)
 			AT_Check(math.abs(Stats.get(hero, "spellPower") - power) < 0.001, "removed item still counted")

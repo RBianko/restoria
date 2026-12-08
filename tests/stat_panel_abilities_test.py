@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import objedit  # noqa: E402
 
-LISTS = {"LIFE_REGEN": "Arel", "MANA_REGEN": "AIrm", "ATTACK_SPEED": "AIsx"}
+LISTS = {"LIFE_REGEN": ("Arel",), "MANA_REGEN": ("AIrm",), "ATTACK_SPEED": ("AIsx", "AIs2")}
 CUSTOM_STATS_PREFIX = "Zx"
 
 
@@ -22,14 +22,14 @@ class StatPanelAbilities(unittest.TestCase):
         cls.text = (ROOT / "src" / "systems" / "stat_panel.lua").read_text(encoding="utf-8")
 
     def test_lists_hold_every_custom_ability_of_their_base(self):
-        for name, base in LISTS.items():
+        for name, bases in LISTS.items():
             customs = sorted(
                 o.user_id for o in self.abilities.objects()
-                if o.table != "orig" and objedit.show_id(o.oid) == base and not o.user_id.startswith(CUSTOM_STATS_PREFIX)
+                if o.table != "orig" and objedit.show_id(o.oid) in bases and not o.user_id.startswith(CUSTOM_STATS_PREFIX)
             )
             listed = lua_list(self.text, name)
-            self.assertEqual(listed[0], base, name + " starts with the stock ability")
-            self.assertEqual(sorted(listed[1:]), customs, name)
+            self.assertEqual(tuple(listed[:len(bases)]), bases, name + " starts with the stock abilities")
+            self.assertEqual(sorted(listed[len(bases):]), customs, name)
             self.assertEqual(len(set(listed)), len(listed), name + " has duplicates")
 
 

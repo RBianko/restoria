@@ -55,12 +55,13 @@ do
 		{code = "I588", level = 30, armor = 4, life = 150, parry = 0.05},
 		{code = "I589", level = 30, attack = 20, critChance = 0.04, critDamage = 0.20, absent = {"A06D", "A06B"}},
 		{code = "I58A", level = 30, int = 10, spellPower = 0.03, healPower = 0.03, spellCritChance = 0.04},
-		{code = "I58B", level = 30, int = 8, mana = 100, life = 100, abilities = {"A069"}},
-		{code = "I58C", level = 30, agi = 8, life = 100, critChance = 0.03, abilities = {"A02I"}, absent = {"A06E"}},
-		{code = "I58D", level = 30, armor = 4, life = 200, abilities = {"A581"}, regen = {ability = "A581", perSecond = 2}},
+		{code = "I58B", level = 30, int = 10, life = 100, abilities = {"A05N"}, absent = {"A069", "A00L"},
+			manaRegen = {ability = "A05N", fraction = 1.5}},
+		{code = "I58C", level = 30, life = 100, critChance = 0.08, abilities = {"A06B"}, absent = {"A06E", "A02I", "A06D"}},
+		{code = "I58D", level = 30, armor = 3, life = 200, parry = 0.05, abilities = {"A00Z"}, absent = {"A581", "A06I"}},
 	}
 
-	-- The village fountain heals around the test spot, so regeneration is measured out in the open.
+	-- The village fountain restores around the test spot, so regeneration is measured out in the open.
 	local QUIET_X, QUIET_Y = 3500, -10000
 
 	local function moveToQuietSpot(hero)
@@ -77,11 +78,10 @@ do
 		AT_Equal(others, 0, "units near the regeneration spot")
 	end
 
-	local function lifeRegained(hero, seconds)
-		SetWidgetLife(hero, GetUnitState(hero, UNIT_STATE_MAX_LIFE) * 0.5)
-		local start = GetWidgetLife(hero)
+	local function manaRegained(hero, seconds)
+		SetUnitState(hero, UNIT_STATE_MANA, 0)
 		AT_Wait(seconds)
-		return GetWidgetLife(hero) - start
+		return GetUnitState(hero, UNIT_STATE_MANA)
 	end
 
 	AT_Test("bc_reward_items_level_and_stats", function()
@@ -98,15 +98,17 @@ do
 				UnitAddItem(hero, it)
 				AT_Check(UnitHasItem(hero, it), spec.code .. " refused at its level")
 				FV_CheckGains(hero, before, spec, rates, spec.code)
-				if spec.regen then
-					local field = BlzGetAbilityIntegerLevelField(BlzGetUnitAbility(hero, FourCC(spec.regen.ability)), ConvertAbilityIntegerLevelField(FourCC("Ihpr")), 0)
-					AT_Equal(field, spec.regen.perSecond, spec.code .. " regeneration field")
+				if spec.manaRegen then
+					local regen = spec.manaRegen
+					local field = BlzGetAbilityRealLevelField(BlzGetUnitAbility(hero, FourCC(regen.ability)), ABILITY_RLF_MANA_REGENERATION_BONUS_AS_FRACTION_OF_NORMAL, 0)
+					AT_Check(math.abs(field - regen.fraction) < 0.001, spec.code .. " mana regeneration field " .. field)
 					moveToQuietSpot(hero)
-					local withAbility = lifeRegained(hero, 2)
-					UnitRemoveAbility(hero, FourCC(spec.regen.ability))
-					local without = lifeRegained(hero, 2)
-					AT_Log("INFO " .. spec.code .. " life over 2 s: with " .. spec.regen.ability .. " " .. withAbility .. ", without " .. without, true)
-					AT_Check(math.abs(withAbility - without - 2 * field) < 1, spec.code .. " " .. spec.regen.ability .. " regenerates " .. (withAbility - without) .. " over 2 s, expected " .. 2 * field)
+					local withAbility = manaRegained(hero, 3)
+					UnitRemoveAbility(hero, FourCC(regen.ability))
+					local without = manaRegained(hero, 3)
+					AT_Log("INFO " .. spec.code .. " mana over 3 s: with " .. regen.ability .. " " .. withAbility .. ", without " .. without, true)
+					AT_Check(without > 0 and math.abs(withAbility / without - (1 + regen.fraction)) <= 0.08 * (1 + regen.fraction),
+						spec.code .. " " .. regen.ability .. " multiplies mana regeneration by " .. (withAbility / math.max(without, 0.001)) .. ", expected " .. (1 + regen.fraction))
 				end
 				RemoveItem(it)
 			end)

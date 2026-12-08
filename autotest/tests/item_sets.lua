@@ -160,7 +160,7 @@ do
 			local bow = give(hero, "I01Q")
 			give(hero, "I01R")
 			expectSets(hero, "A058:3,A03J,A05C", "Huntress 3 pieces")
-			AT_Equal(Stats.attackBonus(hero) - base, 20 + 5 + 15, "Huntress bow, arrows and 2-piece attack")
+			AT_Equal(Stats.attackBonus(hero) - base, 20 + 10 + 15, "Huntress bow, arrows and 2-piece attack")
 			UnitRemoveItem(hero, bow)
 			expectSets(hero, "A058:2,A03J", "Huntress back at 2")
 			RemoveItem(bow)

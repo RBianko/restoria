@@ -7,12 +7,11 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   four new ones `I598` `I599` `I59A` `I59B`, Sting of Amatista `I02P` taken over, the Sabre's Duel, stat fixes on the old
   ones. ~~Not run in game~~ (G9 run 2026-12-08: every `bu_*` and changed test green, the engine assumptions confirmed in
   `systems/libs.md` "Boss uniques", six tooltips and five effects captured). Open after it:
-  - Parry on normal items: the owner's rule (shields and chests only) binds uniques now; normal heads `I039` `I590`
-    `I500`, belts `I03P` `I512` and weapons `I501` `I502` still carry Parry (`item_style.NEW_STAT_SLOTS["Parry"]` keeps
-    the wider table until that pass).
-  - Five normal items below level 25 carry a unique's S2 classic pair (`I012` Damage on gloves, `I014` Damage on a belt,
-    `I01L` Damage on boots, `I02A` Damage on a neck, `I02C` Movement Speed on a one-hand); the lint checks the pairs only
-    from level 25 until the low-level rebalance.
+  - ~~Parry on normal items: the owner's rule (shields and chests only) binds uniques now; normal heads `I039` `I590`
+    `I500`, belts `I03P` `I512` and weapons `I501` `I502` still carry Parry~~ (item refactor 2: Parry only on shields
+    and chests, one `NEW_STAT_SLOTS` table).
+  - ~~Five normal items below level 25 carry a unique's S2 classic pair (`I012`, `I014`, `I01L`, `I02A`, `I02C`)~~ (item
+    refactor 2: none left, the slot rule R6 holds from level 5).
   - `A046` (-75 Health, the old Sting line) is on no item now (kept in the map).
   - Needs the owner's eyes: ~~the five new tooltips by a hover, the Duel / Roar / Web / Step effects on screen~~
     (captured, `~/Downloads/claude/restoria/screens/unique_*_crop.png`); whether an 8 s roar taunt and a re-issued duel
@@ -28,12 +27,30 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   - Level 55 item batch: a hybrid pair for Paladin and Fallen (a ring with Critical Chance + Spell Critical Chance + Armor,
     a one-hand Strength weapon with Parry; hybrids lose 8-10 % at 55) and caster gloves (Intelligence, Casting Speed, Mana
     Regeneration; Casting Speed stops at 24 % without them), plus a caster weapon and a physical neck.
-  - Levels 5-15 budget pass: the over-budget items stay best in slot up to 55 (Gladiator's Belt `I014` 195 VP at level 15,
+  - ~~Levels 5-15 budget pass~~ (item refactor 2: every item from level 5 in its window, no hidden negatives): the over-budget items stay best in slot up to 55 (Gladiator's Belt `I014` 195 VP at level 15,
     ~~Sting of Amatista `I02P`~~ (a boss unique since 2026-12-08), Heart of Wolfern `I02A`, Special Ring `I00L`, Apprentice
     Shirt `I00B`, Scout's Staff `I02G`, Unusual Orb `I000`; ~~hidden -75 HP `A046` on `I02P`~~, -2 INT `A00O` on `I00L`,
     -5 % Attack Speed `A01U` on `I006`); start with `I014`.
   - Playtest watch: the Berserk at 55 crits 42 % of swings for x3.05 (fallback Rage Strike `critDamage` 0.20 per rank);
     tanks trade 6-10 % Health for 20-26 % avoidance (if they feel brittle on Grif, a tank neck with Health and Armor only).
+- Item refactor 2 (2026-12-08, branch `feat/item-refactor-2`, `design/item_refactor_2.md` section 8): signature items
+  (30 of 95), 58 new lines, regeneration real (Health 12-20 HP/s on signature items, Mana Regeneration in percent at 0.4 VP
+  per %), Parry on shields and chests only, levels 5-20 at budget, bonus abilities `A3V0`-`A3VG`, Gravewatch Bulwark 3 and
+  Mourning Weave 3 tiers, the stat panel counts `AIs2` attack speed. Not run in game: the `ir_*` / `ir2_*` tests and the
+  changed item tables (selection in the design's section 8 and the hand-off). Engine assumptions to confirm there: the
+  `AIs2` copies (`A02I`) raise attack speed like `AIsx` (`ir2_attack_speed_measured`); `AIrm` +40 / +50 / +75 % multiply
+  the mana rate (`ir2_mana_regeneration_measured`); `Arel` 12-20 regenerate flat (`ir2_health_regeneration_measured`). Open:
+  - Noaru's Singing Orb `I59B` shows `+100% Mana Regeneration` and is 158 VP at the new price, over its unique window
+    117-143 (`item_style.UNIQUE_REPRICE`); the uniques design should re-price it (e.g. +60 %, 142 VP) and drop the allowance.
+  - Wooden Bow `I00I` (level 5, unchanged): the tooltip says +3 Agility, its `A00C` gives +5 (35 VP, window 27-33 by the
+    ability); give it `A00B` (+3) or change the tooltip. The lint compares ability stat names only.
+  - Rookie Gloves `I00F`: name and band say level 5, `ihtp` (required level) is 1.
+  - `game_systems.md` "Combat stats" > Sources still names "Gravewatch Bulwark 3 `parry` 0.05" (a paragraph of the parallel
+    package): drop it at the merge.
+  - Vault: run `tools/vault_export.py` in the main checkout (items get `tag`), one `6 Changelog.md` line; the owner's
+    eyes on a hover of the new tooltips (`item_refactor_2_tooltip` captures `I513`) and the two set buff texts.
+  - Hybrids at 55 are +13 / +15 % (design section 5); fallback if they feel too sturdy: Bulwark Girdle 16 HP/s, Mourner's
+    Shroud 15 HP/s.
 - Stat panel (2026-12-08, merged fe34cd5, `systems/game_systems.md` "Stat panel"): ~~not run in game~~ (2026-12-08
   game-lane run: every `stat_panel_*` green, 18/18 with the touched neighbours, no Lua errors). ~~`StatPanelPanel.LAYOUT` is
   a guess~~ (tuned from captures, b8f888f: panel x 0.012-0.356, y 0.435-0.21; button 0.022 at (0.567, 0.157) above the

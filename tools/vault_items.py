@@ -149,6 +149,12 @@ def _stats(lines):
     return stats, effects, (round(vp, 1) if known else None)
 
 
+def _tag(f, lines):
+    m = item_style.LEVEL_SUFFIX.search(strip_colors(f.get("unam", "")))
+    level = int(m.group(1)) if m else f.get("ihtp") or 0
+    return item_style.item_tag(level, item_style.SLOT_OF.get((f.get("icla"), f.get("ilev", 0))), lines)
+
+
 def _is_hand_note(path):
     if not os.path.exists(path):
         return False
@@ -313,6 +319,7 @@ def export():
             "stats": stats or None,
             "effects": effects or None,
             "vp": vp,
+            "tag": _tag(f, lines) if kind == "equipment" else None,
             "gold": f.get("igol") or None,
             "unique": True if kind == "equipment" and "Unique" in lines[:3] else None,
             "recipe": [link(names[c]) for c, _ in recipe if c in names] if recipe else None,

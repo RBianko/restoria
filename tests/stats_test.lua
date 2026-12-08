@@ -35,41 +35,41 @@ end
 
 local hero = unit(players[1], "I00H", "I000", "I02G", "I001")
 udg_HeroPlayer[1] = hero
-check(hero, 0.15, 0.15, "sum over slots, unknown item ignored")
+check(hero, 0.06, 0.03, "sum over slots, unknown item ignored")
 
 local twins = unit(players[2], "I000", "I000")
 udg_HeroPlayer[2] = twins
-check(twins, 0.20, 0, "duplicates stack")
+check(twins, 0.06, 0, "duplicates stack")
 
 local pet = unit(players[1], "I02M", "I00B")
 check(pet, 0, 0, "a unit that is not the player's hero reads 0")
 Stats.refresh(pet)
-check(hero, 0.15, 0.15, "pet items never reach the hero")
+check(hero, 0.06, 0.03, "pet items never reach the hero")
 
 local leaving = hero.slots[2]
 Stats.refresh(hero, leaving)
-check(hero, 0.05, 0.15, "item being dropped is skipped while still in its slot")
+check(hero, 0.03, 0.03, "item being dropped is skipped while still in its slot")
 hero.slots[2] = nil
 hero.slots[5] = {code = "I02M"}
-check(hero, 0.05, 0.15, "cached until the dispatcher refreshes")
+check(hero, 0.03, 0.03, "cached until the dispatcher refreshes")
 Stats.refresh(hero)
-check(hero, 0.07, 0.15, "refresh recomputes from the slots")
+check(hero, 0.05, 0.03, "refresh recomputes from the slots")
 
 local swapped = unit(players[1], "I031", "I00B")
 Stats.refresh(swapped)
 check(swapped, 0, 0, "items picked up before the unit becomes the hero do not count yet")
 udg_HeroPlayer[1] = swapped
-check(swapped, 0.06, 0.10, "new hero reads its items as soon as it is assigned")
+check(swapped, 0.05, 0.04, "new hero reads its items as soon as it is assigned")
 check(hero, 0, 0, "replaced hero reads 0")
 
 local fresh = unit(players[2], "I00H")
 udg_HeroPlayer[2] = fresh
-check(fresh, 0.05, 0.05, "first read without a cache computes")
+check(fresh, 0.01, 0.01, "first read without a cache computes")
 
 indexed = swapped
 deindex()
 swapped.slots[1] = nil
-check(swapped, 0, 0.10, "deindex drops the cache")
+check(swapped, 0, 0.04, "deindex drops the cache")
 
 local bonus = 0
 Stats.addSource(function(u, totals)
@@ -79,7 +79,7 @@ Stats.addSource(function(u, totals)
 end)
 bonus = 0.5
 Stats.refresh(swapped)
-check(swapped, 0.5, 0.10, "extra sources add to the item totals")
+check(swapped, 0.5, 0.04, "extra sources add to the item totals")
 
 assert(not pcall(Stats.get, swapped, "power"), "unknown stat read accepted")
 assert(not pcall(Stats.define, "I000", {spellPower = 1}), "item defined twice accepted")

@@ -57,7 +57,7 @@ do
 			local branch = give(hero, "I00H")
 			local staff = give(hero, "I02G")
 			AT_Check(UnitHasItem(hero, branch) and UnitHasItem(hero, staff), "I00H and I02G kept")
-			expectStats(hero, 0.05, 0.15, "after pickups")
+			expectStats(hero, 0.03, 0.03, "after pickups")
 
 			local heldDuringDrop, seenInHandler = nil, nil
 			local t = CreateTrigger()
@@ -77,8 +77,8 @@ do
 			watching = false
 			DestroyTrigger(t)
 			AT_Log("FACT item still held during its drop event = " .. tostring(heldDuringDrop))
-			AT_Check(seenInHandler ~= nil and math.abs(seenInHandler - 0.05) < 0.001, "heal power seen inside the drop notification: " .. tostring(seenInHandler))
-			expectStats(hero, 0.05, 0.05, "after drop")
+			AT_Check(seenInHandler ~= nil and math.abs(seenInHandler - 0.01) < 0.001, "heal power seen inside the drop notification: " .. tostring(seenInHandler))
+			expectStats(hero, 0.01, 0.01, "after drop")
 			RemoveItem(branch)
 			expectStats(hero, 0, 0, "after RemoveItem")
 			RemoveItem(staff)
@@ -89,9 +89,9 @@ do
 		withHero("H001", 99, function(hero)
 			local a, b = give(hero, "I00H"), give(hero, "I00H")
 			AT_Check(UnitHasItem(hero, a) and UnitHasItem(hero, b), "two I00H kept")
-			expectStats(hero, 0.10, 0.10, "two copies stack")
+			expectStats(hero, 0.02, 0.02, "two copies stack")
 			RemoveItem(a)
-			expectStats(hero, 0.05, 0.05, "one copy left")
+			expectStats(hero, 0.01, 0.01, "one copy left")
 			RemoveItem(b)
 		end)
 	end)
@@ -107,13 +107,13 @@ do
 			local stored = CreateItem(FourCC("I02M"), x, y)
 			s__Bag_setItem(pet, stored, 1, 0)
 			expectStats(pet, 0, 0, "pet with I031")
-			expectStats(hero, 0.05, 0.05, "hero next to a pet with I031")
+			expectStats(hero, 0.01, 0.01, "hero next to a pet with I031")
 			AT_Check(s__Bag_setCurrentBag(pet, 1), "switch to bag 1 failed")
 			AT_Check(UnitHasItem(pet, stored) and not UnitHasItem(pet, carried), "bag 1 not open")
 			expectStats(pet, 0, 0, "pet after bag switch")
-			expectStats(hero, 0.05, 0.05, "hero after the pet's bag switch")
+			expectStats(hero, 0.01, 0.01, "hero after the pet's bag switch")
 			AT_Check(s__Bag_setCurrentBag(pet, 0), "switch to bag 0 failed")
-			expectStats(hero, 0.05, 0.05, "hero after switching back")
+			expectStats(hero, 0.01, 0.01, "hero after switching back")
 			RemoveUnit(pet)
 			RemoveItem(branch)
 			RemoveItem(carried)
@@ -124,7 +124,7 @@ do
 	local function craftSageRobe(hero, healFirst)
 		if healFirst then
 			give(hero, "I00B")
-			expectStats(hero, 0, 0.10, "I00B before the craft")
+			expectStats(hero, 0, 0.04, "I00B before the craft")
 		end
 		give(hero, "I02V")
 		give(hero, "I016", 5)
@@ -155,14 +155,14 @@ do
 			AT_Check(UnitHasItem(orc, give(orc, "I002")), "orc refused the Shaman book I002")
 			local branch = give(orc, "I00H")
 			AT_Check(UnitHasItem(orc, branch), "orc refused I00H")
-			expectStats(orc, 0.05, 0.05, "orc before the swap")
+			expectStats(orc, 0.01, 0.01, "orc before the swap")
 			local mentor = Professions.mentorOf(Professions.of(FourCC("H00F")))
 			SetUnitPosition(orc, GetUnitX(mentor) + 100, GetUnitY(mentor))
 			AT_Check(AT_WaitUntil(function() return udg_HeroPlayer[1] ~= orc end, 3), "no profession swap")
 			local shaman = udg_HeroPlayer[1]
 			AT_Equal(GetUnitTypeId(shaman), FourCC("H00F"), "new hero type")
 			AT_Check(UnitHasItem(shaman, branch), "I00H (level 5) dropped by the swap")
-			expectStats(shaman, 0.05, 0.05, "shaman right after the swap")
+			expectStats(shaman, 0.01, 0.01, "shaman right after the swap")
 			RemoveItem(branch)
 		end)
 	end)
@@ -171,7 +171,7 @@ do
 		local hero = udg_HeroPlayer[1]
 		SetHeroLevel(hero, 10, false)
 		local branch, staff = give(hero, "I00H"), give(hero, "I02G")
-		expectStats(hero, 0.05, 0.15, "before save")
+		expectStats(hero, 0.03, 0.03, "before save")
 		AT_LastSaveCode = nil
 		AT_Chat(P, "-save")
 		AT_Check(AT_LastSaveCode ~= nil, "-save produced no code")
@@ -193,6 +193,6 @@ do
 		for i = 1, #found do
 			UnitAddItem(loaded, found[i])
 		end
-		expectStats(loaded, 0.05, 0.15, "loaded hero with its items")
+		expectStats(loaded, 0.03, 0.03, "loaded hero with its items")
 	end)
 end

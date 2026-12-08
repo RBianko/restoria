@@ -557,7 +557,7 @@ do
 	local attackBonusAbilities = {
 		"AItg", "AIth", "AIti", "AItj", "AItk", "AItl", "AItn", "AItc", "AItf", "AIt6", "AIt9", "AItx",
 		"A01V", "A02K", "A02V", "A02W", "A03J", "A03K", "A05K", "A05V", "A06C", "A06K", "A06R", "A079",
-		"A5I9", "A5IA", "A5IN", "A595", "A3U2",
+		"A5I9", "A5IA", "A5IN", "A595", "A3U2", "A3V0", "A3V1", "A3V2",
 	}
 	local isAttackBonus = nil
 
@@ -12407,12 +12407,12 @@ BuffRegistry = {
 		{"B596", harmful = false, name = "Highwayman's Set", tip = "|cFF9999992 items:|r |cff00f000+10|r Damage, |cff00f000+8|r Agility|n|cFF9999993 items:|r |cff00f000+4%|r Attack Speed, |cff00f000+3|r Movement Speed", icon = "ReplaceableTextures\\CommandButtons\\BTNDaggerOfEscape.blp"},
 		{"B597", harmful = false, name = "Highwayman's Set", tip = "|cFFFFCC002 items:|r |cff00f000+10|r Damage, |cff00f000+8|r Agility|n|cFF9999993 items:|r |cff00f000+4%|r Attack Speed, |cff00f000+3|r Movement Speed", icon = "ReplaceableTextures\\CommandButtons\\BTNDaggerOfEscape.blp"},
 		{"B598", harmful = false, name = "Highwayman's Set", tip = "|cFFFFCC002 items:|r |cff00f000+10|r Damage, |cff00f000+8|r Agility|n|cFFFFCC003 items:|r |cff00f000+4%|r Attack Speed, |cff00f000+3|r Movement Speed", icon = "ReplaceableTextures\\CommandButtons\\BTNDaggerOfEscape.blp"},
-		{"B5I0", harmful = false, name = "Gravewatch Bulwark Set", tip = "|cFF9999992 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFF9999993 items:|r |cff00f000+12|r Strength, |cff00f000+6|r Health Regeneration, |cff00f000+5%|r Parry", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
-		{"B5I1", harmful = false, name = "Gravewatch Bulwark Set", tip = "|cFFFFCC002 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFF9999993 items:|r |cff00f000+12|r Strength, |cff00f000+6|r Health Regeneration, |cff00f000+5%|r Parry", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
-		{"B5I2", harmful = false, name = "Gravewatch Bulwark Set", tip = "|cFFFFCC002 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFFFFCC003 items:|r |cff00f000+12|r Strength, |cff00f000+6|r Health Regeneration, |cff00f000+5%|r Parry", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
-		{"B5I3", harmful = false, name = "Mourning Weave Set", tip = "|cFF9999992 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFF9999993 items:|r |cff00f000+15|r Intelligence, |cff00f000+3|r Mana Regeneration", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
-		{"B5I4", harmful = false, name = "Mourning Weave Set", tip = "|cFFFFCC002 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFF9999993 items:|r |cff00f000+15|r Intelligence, |cff00f000+3|r Mana Regeneration", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
-		{"B5I5", harmful = false, name = "Mourning Weave Set", tip = "|cFFFFCC002 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFFFFCC003 items:|r |cff00f000+15|r Intelligence, |cff00f000+3|r Mana Regeneration", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
+		{"B5I0", harmful = false, name = "Gravewatch Bulwark Set", tip = "|cFF9999992 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFF9999993 items:|r |cff00f000+12|r Strength, |cff00f000+200|r Health", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
+		{"B5I1", harmful = false, name = "Gravewatch Bulwark Set", tip = "|cFFFFCC002 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFF9999993 items:|r |cff00f000+12|r Strength, |cff00f000+200|r Health", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
+		{"B5I2", harmful = false, name = "Gravewatch Bulwark Set", tip = "|cFFFFCC002 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFFFFCC003 items:|r |cff00f000+12|r Strength, |cff00f000+200|r Health", icon = "war3mapImported\\BTNINV_Shield_04.blp"},
+		{"B5I3", harmful = false, name = "Mourning Weave Set", tip = "|cFF9999992 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFF9999993 items:|r |cff00f000+10|r Intelligence, |cff00f000+150%|r Mana Regeneration", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
+		{"B5I4", harmful = false, name = "Mourning Weave Set", tip = "|cFFFFCC002 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFF9999993 items:|r |cff00f000+10|r Intelligence, |cff00f000+150%|r Mana Regeneration", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
+		{"B5I5", harmful = false, name = "Mourning Weave Set", tip = "|cFFFFCC002 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFFFFCC003 items:|r |cff00f000+10|r Intelligence, |cff00f000+150%|r Mana Regeneration", icon = "ReplaceableTextures\\CommandButtons\\BTNStaffOfSilence.blp"},
 		{"B5I6", harmful = false, name = "Ghoulhide Set", tip = "|cFF9999992 items:|r |cff00f000+20|r Damage, |cff00f000+25%|r Critical Damage|n|cFF9999993 items:|r |cff00f000+6%|r Attack Speed, |cff00f000+10|r Agility", icon = "war3mapImported\\BTNInv_gauntlets_20.blp"},
 		{"B5I7", harmful = false, name = "Ghoulhide Set", tip = "|cFFFFCC002 items:|r |cff00f000+20|r Damage, |cff00f000+25%|r Critical Damage|n|cFF9999993 items:|r |cff00f000+6%|r Attack Speed, |cff00f000+10|r Agility", icon = "war3mapImported\\BTNInv_gauntlets_20.blp"},
 		{"B5I8", harmful = false, name = "Ghoulhide Set", tip = "|cFFFFCC002 items:|r |cff00f000+20|r Damage, |cff00f000+25%|r Critical Damage|n|cFFFFCC003 items:|r |cff00f000+6%|r Attack Speed, |cff00f000+10|r Agility", icon = "war3mapImported\\BTNInv_gauntlets_20.blp"},
@@ -27217,7 +27217,7 @@ do
 		{name = "Packleader's", tooltip = "A06X", buffs = {"B01Z", "B020", "B021"}, items = {"I03T", "I03U", "I03V"},
 			tiers = {[2] = {"A06R", "A06S"}, [3] = {"A06T", "A06U"}}},
 		{name = "Gravewatch Bulwark", tooltip = "A5IR", buffs = {"B5I0", "B5I1", "B5I2"}, items = {"I510", "I511", "I512"},
-			tiers = {[2] = {"A5IG", "A5IH"}, [3] = {"A5II", "A5IJ"}}, stats = {[3] = {parry = 0.05}}},
+			tiers = {[2] = {"A5IG", "A5IH"}, [3] = {"A5II", "A5IK"}}},
 		{name = "Mourning Weave", tooltip = "A5IS", buffs = {"B5I3", "B5I4", "B5I5"}, items = {"I513", "I514", "I515"},
 			tiers = {[3] = {"A5IL", "A5IM"}}, stats = {[2] = {spellPower = 0.05, healPower = 0.05}}},
 		{name = "Ghoulhide", tooltip = "A5IT", buffs = {"B5I6", "B5I7", "B5I8"}, items = {"I516", "I517", "I518"},
@@ -27637,58 +27637,55 @@ function InitTrig_Bound_Setup()
 	TriggerAddAction(gg_trg_Bound_Setup, Trig_Bound_SetupActions)
 end
 
-Stats.define("I000", {spellPower = 0.10})
-Stats.define("I00B", {healPower = 0.10})
-Stats.define("I00H", {spellPower = 0.05, healPower = 0.05})
-Stats.define("I02G", {healPower = 0.10})
+Stats.define("I000", {spellPower = 0.03})
+Stats.define("I00B", {healPower = 0.04})
+Stats.define("I00H", {spellPower = 0.01, healPower = 0.01})
+Stats.define("I013", {healPower = 0.06})
+Stats.define("I02G", {spellPower = 0.02, healPower = 0.02})
 Stats.define("I02M", {spellPower = 0.02})
 Stats.define("I02P", {critChance = 0.03})
 Stats.define("I02Z", {parry = 0.04})
 Stats.define("I030", {critChance = 0.03})
-Stats.define("I031", {spellPower = 0.06, spellCritChance = 0.03, castingSpeed = 0.10})
+Stats.define("I031", {spellPower = 0.05, castingSpeed = 0.22})
 Stats.define("I032", {healPower = 0.04, spellCritChance = 0.03})
 Stats.define("I034", {dodge = 0.04})
-Stats.define("I039", {parry = 0.05})
-Stats.define("I03A", {critChance = 0.04, critDamage = 0.15})
+Stats.define("I03A", {critChance = 0.08})
 Stats.define("I03B", {spellPower = 0.07, spellCritChance = 0.05, spellCritDamage = 0.20})
 Stats.define("I03C", {healPower = 0.08, spellCritChance = 0.04})
 Stats.define("I03D", {dodge = 0.04})
 Stats.define("I03G", {dodge = 0.05})
 Stats.define("I03H", {critChance = 0.06})
 Stats.define("I03N", {parry = 0.06})
-Stats.define("I03P", {parry = 0.04})
-Stats.define("I03R", {spellPower = 0.09, castingSpeed = 0.10})
+Stats.define("I03O", {parry = 0.06})
+Stats.define("I03R", {spellPower = 0.08, castingSpeed = 0.35})
 Stats.define("I03S", {spellPower = 0.06, spellCritChance = 0.05, spellCritDamage = 0.20})
 Stats.define("I03T", {critChance = 0.06})
 Stats.define("I03U", {critDamage = 0.15})
 Stats.define("I03W", {spellPower = 0.08, spellCritChance = 0.05, castingSpeed = 0.10})
-Stats.define("I042", {critChance = 0.03, critDamage = 0.20})
+Stats.define("I042", {critDamage = 0.40})
 Stats.define("I043", {critChance = 0.05})
-Stats.define("I500", {parry = 0.06})
-Stats.define("I501", {critChance = 0.05, parry = 0.06})
-Stats.define("I502", {critChance = 0.04, parry = 0.06})
-Stats.define("I503", {critChance = 0.06, critDamage = 0.25})
+Stats.define("I502", {critChance = 0.05})
+Stats.define("I503", {critDamage = 0.50})
 Stats.define("I504", {spellPower = 0.09, spellCritChance = 0.06, castingSpeed = 0.12})
 Stats.define("I505", {healPower = 0.09, spellCritChance = 0.06, spellCritDamage = 0.20})
 Stats.define("I510", {parry = 0.06})
-Stats.define("I512", {parry = 0.04})
+Stats.define("I511", {parry = 0.07})
 Stats.define("I513", {spellPower = 0.05})
-Stats.define("I514", {healPower = 0.09})
+Stats.define("I514", {healPower = 0.13})
 Stats.define("I515", {spellPower = 0.07, healPower = 0.05, spellCritChance = 0.06, spellCritDamage = 0.30})
 Stats.define("I516", {dodge = 0.07})
-Stats.define("I517", {critChance = 0.07})
+Stats.define("I517", {critChance = 0.12})
 Stats.define("I518", {dodge = 0.07})
 Stats.define("I520", {healPower = 0.10, spellCritChance = 0.07})
 Stats.define("I521", {dodge = 0.08})
 Stats.define("I522", {critChance = 0.09, critDamage = 0.30})
-Stats.define("I530", {dodge = 0.06})
 Stats.define("I531", {critChance = 0.04, spellCritChance = 0.04})
 Stats.define("I532", {critChance = 0.06})
 Stats.define("I588", {parry = 0.05})
 Stats.define("I589", {critChance = 0.04, critDamage = 0.20})
 Stats.define("I58A", {spellPower = 0.03, healPower = 0.03, spellCritChance = 0.04})
-Stats.define("I58C", {critChance = 0.03})
-Stats.define("I590", {parry = 0.04})
+Stats.define("I58C", {critChance = 0.08})
+Stats.define("I58D", {parry = 0.05})
 Stats.define("I591", {spellPower = 0.05, spellCritChance = 0.04, spellCritDamage = 0.20})
 Stats.define("I592", {dodge = 0.05})
 Stats.define("I597", {critChance = 0.06})
@@ -32592,11 +32589,13 @@ end
 StatPanel = {
 	TICK = 1.00,
 	-- Item abilities by base, kept equal to war3map.w3a by tests/stat_panel_abilities_test.py.
-	LIFE_REGEN = {"Arel", "A02L", "A05L", "A05Q", "A065", "A06P", "A581", "A593", "A5I8", "A5IJ"},
-	MANA_REGEN = {"AIrm", "A05N", "A069", "A077", "A3R2", "A5IM"},
+	LIFE_REGEN = {
+		"Arel", "A02L", "A05L", "A05Q", "A065", "A06P", "A581", "A593", "A5I8", "A5IJ", "A3VD", "A3VE", "A3VF", "A3VG",
+	},
+	MANA_REGEN = {"AIrm", "A05N", "A069", "A077", "A3R2", "A5IM", "A3VA", "A3VB", "A3VC"},
 	ATTACK_SPEED = {
-		"AIsx", "A01U", "A03I", "A03U", "A060", "A061", "A06B", "A06E", "A06G", "A06U", "A597", "A5IB", "A5IC", "A5ID",
-		"A5IP",
+		"AIsx", "AIs2", "A01U", "A03I", "A03U", "A060", "A061", "A06B", "A06E", "A06G", "A06U", "A597", "A5IB", "A5IC",
+		"A5ID", "A5IP", "A3V8", "A02I", "A05D",
 	},
 }
 

@@ -34,7 +34,7 @@ sentence) stays in sentence case. Unsigned numbers are renamed only for Health a
 | Health | HP | points |
 | Mana | MP | points |
 | Health Regeneration | HP/s | per second |
-| Mana Regeneration | MP/s | per second |
+| Mana Regeneration | MP/s | % of the hero's base mana regeneration (`+150% Mana Regeneration` = `Imrp` 1.5) |
 | Critical Chance |  | % |
 | Critical Damage |  | % added to the x1.5 crit multiplier |
 | Spell Critical Chance |  | % |

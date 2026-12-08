@@ -3,13 +3,13 @@ do
 
 	local PIECES = {
 		I588 = {armor = 4, life = 150, parry = 0.05},
-		I58D = {armor = 4, life = 200, abilities = {"A581"}},
-		I590 = {str = 8, life = 150, armor = 2, parry = 0.04},
+		I58D = {armor = 3, life = 200, parry = 0.05, abilities = {"A00Z", "A063"}},
+		I590 = {str = 8, life = 50, abilities = {"A3VE"}},
 		I58A = {int = 10, spellPower = 0.03, healPower = 0.03, spellCritChance = 0.04},
-		I58B = {int = 8, mana = 100, life = 100, abilities = {"A069"}},
+		I58B = {int = 10, life = 100, abilities = {"A05N"}},
 		I591 = {int = 5, spellPower = 0.05, spellCritChance = 0.04, spellCritDamage = 0.20},
 		I589 = {attack = 20, critChance = 0.04, critDamage = 0.20},
-		I58C = {agi = 8, life = 100, critChance = 0.03, abilities = {"A02I"}},
+		I58C = {life = 100, critChance = 0.08, abilities = {"A06B"}},
 		I592 = {moveSpeed = 5, agi = 12, dodge = 0.05, abilities = {"A078"}},
 	}
 

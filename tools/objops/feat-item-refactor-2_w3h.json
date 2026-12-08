@@ -1,0 +1,8 @@
+[
+{"op": "set", "obj": "B5I0", "field": "fube", "level": 0, "value": "|cFF9999992 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFF9999993 items:|r |cff00f000+12|r Strength, |cff00f000+200|r Health"},
+{"op": "set", "obj": "B5I1", "field": "fube", "level": 0, "value": "|cFFFFCC002 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFF9999993 items:|r |cff00f000+12|r Strength, |cff00f000+200|r Health"},
+{"op": "set", "obj": "B5I2", "field": "fube", "level": 0, "value": "|cFFFFCC002 items:|r |cff00f000+3|r Armor, |cff00f000+200|r Health|n|cFFFFCC003 items:|r |cff00f000+12|r Strength, |cff00f000+200|r Health"},
+{"op": "set", "obj": "B5I3", "field": "fube", "level": 0, "value": "|cFF9999992 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFF9999993 items:|r |cff00f000+10|r Intelligence, |cff00f000+150%|r Mana Regeneration"},
+{"op": "set", "obj": "B5I4", "field": "fube", "level": 0, "value": "|cFFFFCC002 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFF9999993 items:|r |cff00f000+10|r Intelligence, |cff00f000+150%|r Mana Regeneration"},
+{"op": "set", "obj": "B5I5", "field": "fube", "level": 0, "value": "|cFFFFCC002 items:|r |cff00f000+5%|r Spell Power, |cff00f000+5%|r Heal Power|n|cFFFFCC003 items:|r |cff00f000+10|r Intelligence, |cff00f000+150%|r Mana Regeneration"}
+]

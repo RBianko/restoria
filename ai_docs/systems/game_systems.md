@@ -234,8 +234,8 @@ stats) from n pieces up (cumulative), read by `Stats` through `ItemSets.addStats
 | Frostbound `A06V` | I03N I03O I03P | A06M armor 3 + A06N HP 150 / A06O STR 10 + A06P HP/s 8 | B01T B01U B01V |
 | Askara's `A06W` | I03Q I03R I03S | A06Q MP 100 + spell power .05 / spell power .04 + heal power .04 | B01W B01X B01Y |
 | Packleader's `A06X` | I03T I03U I03V | A06R damage 15 + A06S AGI 10 / A06T AGI 8 + A06U attack speed 5 % | B01Z B020 B021 |
-| Gravewatch Bulwark `A5IR` | I510 I511 I512 | A5IG armor 3 + A5IH HP 200 / A5II STR 12 + A5IJ HP/s 6 + parry .05 (A5IK unused since 2026-12-08) | B5I0 B5I1 B5I2 |
-| Mourning Weave `A5IS` | I513 I514 I515 | spell power .05 + heal power .05 / A5IL INT 15 + A5IM MP/s 3 | B5I3 B5I4 B5I5 |
+| Gravewatch Bulwark `A5IR` | I510 I511 I512 | A5IG armor 3 + A5IH HP 200 / A5II STR 12 + A5IK HP 200 (item refactor 2; A5IJ HP/s 6 and the set's parry .05 unused since) | B5I0 B5I1 B5I2 |
+| Mourning Weave `A5IS` | I513 I514 I515 | spell power .05 + heal power .05 / A5IL INT 10 + A5IM mana regeneration +150 % (`Imrp` 1.5; item refactor 2) | B5I3 B5I4 B5I5 |
 | Ghoulhide `A5IT` | I516 I517 I518 | A5IN damage 20 + crit damage .25 (A5IO unused since 2026-12-08) / A5IP attack speed 6 % + A5IQ AGI 10 | B5I6 B5I7 B5I8 |
 | Roadwarden `A599` | I588 I58D I590 | A590 armor 2 + A591 HP 100 / A592 STR 8 + A593 HP/s 6 | B590 B591 B592 |
 | Exile's `A59A` | I58A I58B I591 | A594 MP 60 + heal power .04 / spell power .03 + heal power .03 | B593 B594 B595 |
@@ -474,8 +474,8 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   (`CastBar.overhead`) are untouched.
 - **Sources** (2026-12-07, items 2026-12-08): item rows (45 items of levels 25-55 carry one or two of the seven, the
   item refactor below; the twelve boss uniques carry theirs as signature stats, e.g. `I599` `parry` 0.03 at level 10;
-  Cospar's Gilded Sabre's `parry` 0.10 effect went on 2026-12-08), set rows (Ghoulhide 2 `critDamage` 0.25,
-  Gravewatch Bulwark 3 `parry` 0.05), and two live skill sources:
+  Cospar's Gilded Sabre's `parry` 0.10 effect went on 2026-12-08), set rows (Ghoulhide 2 `critDamage` 0.25;
+  Gravewatch Bulwark 3 gives +200 Health through `A5IK` since item refactor 2, no parry), and two live skill sources:
   Rage Strike A012 (`critChance` 0.20, `critDamage` 0.25 x (level - 1), `HeroPassives.rageStrike`) and Lethal Precision
   A2H3 (`critChance` 15-27 %, `critDamage` 0.10 + 0.003 x AGI, `Herald.critStats`; `heroes.md`); block and dodge from
   two more live skill sources: Druid Armour A01B (`blockChance` 0.25, `blockAmount` 5 / 7.5 / 10 / 12.5 / 15 + 0.1 x STR,
@@ -817,7 +817,7 @@ the hero's own value, white otherwise; every value is "-" before the pick.
   | HP/s | `UNIT_RF_HIT_POINTS_REGENERATION_RATE` + 0.02 x STR + `Ihpr` of the item abilities based on `Arel`, one decimal | rate + 0.02 x base STR |
   | MP/s | (`UNIT_RF_MANA_REGENERATION` + 0.04 x INT) x (1 + `Imrp` of the abilities based on `AIrm`), one decimal | rate + 0.04 x base INT |
   | Damage | min-max of the first weapon: `BlzGetUnitBaseDamage` + dice x 1 / dice x sides + `Stats.attackBonus` | base damage - `UnitDeltas` `baseDamage` - floor(0.5 x primary) + floor(0.5 x base primary), no item bonus |
-  | Attack Speed | `BlzGetUnitAttackCooldown` / (1 + 0.01 x AGI + `Isx1` of the abilities based on `AIsx`), clamped to x0.2..x5, seconds with two decimals | `UnitDeltas.base` cooldown / (1 + 0.01 x base AGI) |
+  | Attack Speed | `BlzGetUnitAttackCooldown` / (1 + 0.01 x AGI + `Isx1` of the abilities based on `AIsx` or `AIs2`), clamped to x0.2..x5, seconds with two decimals | `UnitDeltas.base` cooldown / (1 + 0.01 x base AGI) |
   | Critical Chance, Spell Critical Chance, Casting Speed, Spell Power, Heal Power | `Stats.get`, percent with one decimal | 0 |
   | Critical Damage, Spell Critical Damage | `CombatStats.CRIT_BASE` + `Stats.get`, the total multiplier in percent ("150 %", "183.7 %") | 150 % |
   | Armor | `BlzGetUnitArmor`, one decimal without ".0" | own armor (below) |
@@ -843,7 +843,8 @@ the hero's own value, white otherwise; every value is "-" before the pick.
   included (bare `H001` 1.33 MP/s, with `I031` +100 % 3.30 = 2 x (0.01 + 0.04 x 41)). Attack Speed leaves out buffs too (Bloodlust, Berserk-type actives `Absk`, Endurance
   Aura `AOae`, slows); Wolf form's speed is in, it changes the cooldown through `UnitDeltas`.
 - **Ability lists.** `StatPanel.LIFE_REGEN`, `MANA_REGEN`, `ATTACK_SPEED`: the stock id and every custom ability of
-  that base in `war3map.w3a` except the unused CSS `Zx*`; `tests/stat_panel_abilities_test.py` fails when an ability of
+  that base (`Arel`; `AIrm`; `AIsx` and, since item refactor 2, `AIs2`: `A02I` on Bandit's Gloves, Ossuary Greataxe,
+  Ghoulfang Grips, `A05D`) in `war3map.w3a` except the unused CSS `Zx*`; `tests/stat_panel_abilities_test.py` fails when an ability of
   those bases is added or removed without the list. The ability getters read a data field by position, so only listed
   abilities are read (as `Stats.attackBonus` does). Every listed copy counts (two items with one ability give it twice).
 - **Open state and refresh** (game state on every client; synced chat, frame and unit events and timers; the panel
@@ -947,18 +948,41 @@ cap and that the tooltip shows every number.
 **Combat stats on items** (owner's table of 2026-12-08, built 2026-12-08 from `ai_docs/design/item_refactor.md`): prices per
 1 %: Critical Chance 8, Critical Damage 2, Spell Critical Chance 6, Spell Critical Damage 1.5, Casting Speed 2, Dodge 5, Parry 5
 (the older prices: Damage 3, an attribute 4, All Stats 10, Armor 15, Health 0.3, Mana 0.4, Health Regeneration 5, Mana
-Regeneration 15, Movement Speed 10, Attack Speed / Spell Power / Heal Power 10 per %). Per item at most floor(2 + level / 10) %
+Regeneration 0.4 per % since item refactor 2 (was 15 per "+1"), Movement Speed 10, Attack Speed / Spell Power / Heal Power
+10 per %). Per item at most floor(2 + level / 10) %
 of each chance (Critical Chance, Spell Critical Chance, Dodge, Parry), floor(10 + level / 2) % of each crit damage,
 floor(5 + level / 5) % Casting Speed. A line `[<combat stat>] N%` is a stat with a name: on a normal item it keeps the
 limit, on a unique it is an error. Slots: Critical Chance on physical weapons, gloves, rings, necks; Critical Damage on physical weapons, rings, necks;
 Spell Critical Chance on magic weapons, orbs, rings, necks; Spell Critical Damage on magic weapons, orbs, necks; Casting Speed on
-magic weapons and gloves; Dodge on boots, cloaks, light armor (head, chest, belt with Agility); Parry on melee weapons (not bows or
-arrows), shields, heavy armor (head, chest, belt with Strength or Armor). A physical weapon has Damage (one-hand, two-hand, a
+magic weapons and gloves; Dodge on boots, cloaks, light armor (head, chest, belt with Agility); Parry on shields and chests
+only (owner 2026-12-08; until item refactor 2 also melee weapons and heavy heads and belts). A physical weapon has Damage (one-hand, two-hand, a
 shield-slot bow, arrows: the one-hand slot with the `Right hand` tooltip line); a magic weapon has Spell or Heal Power; an orb is
-a shield-slot caster item. New stats only from level 25, at most two per item, 2-4 stat lines per item from level 25. Budget
-window: ± 10 % or ± 20 VP, whichever is smaller; two-handers 1.8 x. The S2 classic pairs below are a unique signature, so a
-normal item from level 25 may not carry one; below 25 five normal items still do (`I012`, `I014`, `I01L`, `I02A`, `I02C`),
-left to the rebalance of the low items.
+a shield-slot caster item. New stats only from level 25, at most two per item. Budget window: ± 10 % or ± 20 VP, whichever is
+smaller; two-handers 1.8 x.
+
+**Signature items and regeneration** (item refactor 2, owner 2026-12-08, built from `ai_docs/design/item_refactor_2.md`
+section 1; every rule now holds from level 5, the old exemption of levels 5-24 is gone): **R1** 2-4 stat lines (a signature
+item 2-3), no negative line, no bonus ability without its tooltip line (the stat names the `iabi` abilities give equal the
+non-scripted tooltip lines); **R2** VP window, armor cap; **R3** every line at least 10 % of the budget, Health Regeneration
+a whole number (`Arel` `Ihpr` is an integer); **R4** the normal limit of one line: the chance, crit damage and Casting Speed
+limits above, Armor the cap, regeneration 30 % of the budget in VP, the core line (Damage on a physical weapon, Spell or Heal
+Power on a magic weapon or orb, Movement Speed on boots) 70 %, every other old stat 55 %; **R5** a **signature item** has
+exactly one line above its normal limit, up to 2 x the limit for chances and crit damages, 3 x for Casting Speed, 60 % of the
+budget for regeneration, 85 % for the other old stats, at least 40 % of the budget, never Armor, Dodge or Parry; Attack Speed
+and Casting Speed on a ring always make the signature line (the speed ring); **R6** old stats by slot (`item_style.SLOTS`:
+Damage on physical weapons; Attack Speed on physical weapons and gloves; Movement Speed on boots; Spell / Heal Power on
+magic weapons, orbs, rings, necks, heads, chests; Armor off weapons and orbs; Health and Health Regeneration off weapons; Mana
+and Mana Regeneration off physical weapons and shields; attributes anywhere); **R7** new stats from 25, two at most; **R8**
+dead pairs (Agility with a caster stat; Intelligence, Spell or Heal Power, Casting Speed or Spell Critical Damage with
+Damage, Attack Speed or a crit stat); **R9** per band of 5 levels at least 2 and at most half signature items, and no two
+items of one slot with the same stat kinds; **R10** the best item-only Dodge and Parry of a legal six-item kit (one unique,
+two rings, the weapon rules of "Equipment") stays under 40 % (31.4 % today: Glacier Mantle, Frostbound Aegis, Ghoulhide
+Jerkin and Boots, the Grove ring). The lint tags each item `even`, `signature: <stat>` or `unique`
+(`python3 -I tools/item_style.py tags`; the vault export writes it as the `tag` property). Today: 95 normal items, 30
+signature. **Mana Regeneration** is the `AIrm` percent of the hero's base mana rate (INT part included) and every tooltip
+writes it so (`+150% Mana Regeneration` = `Imrp` 1.5), 0.4 VP per 1 %; **Health Regeneration** stays flat (`Arel`), 5 VP per
+HP/s. One allowance: Noaru's Singing Orb `I59B` keeps its `+100%` (`A077`) at 158 VP, over its unique window 117-143,
+until the uniques design re-prices it (`item_style.UNIQUE_REPRICE`).
 
 **Boss uniques** (owner 2026-12-08, `design/boss_uniques.md` sections 1.1-1.3): budget max(6 x level - 42, 1.1 x (10 + 4 x
 level)) below level 50 (the normal budget + 10 % up to level 33, 6 x level - 42 from 34: 33 at level 5, 55 at 10, 63.8 at 12,
@@ -966,8 +990,8 @@ level)) below level 50 (the normal budget + 10 % up to level 33, 6 x level - 42 
 the level-25 rule, the limits, the slot table, the armor cap and the two-combat-stat rule, and must carry a signature
 (`item_style.unique_signature`): **S1 over the limit** (a combat stat below level 25 or above `limit`, Armor over the cap,
 three or more combat stats) or **S2 off-slot** by slot kind (one-hand physical / magic / plain, shield-slot bow / orb /
-shield, the other slots as they are): a combat stat outside the slot table with Parry only on shields and chests (the
-owner's Parry rule binds uniques now; normal items keep the wider Parry slots until their own pass), or a classic stat outside
+shield, the other slots as they are): a combat stat outside the slot table (`NEW_STAT_SLOTS`, the one table normal items
+use too: Parry only on shields and chests), or a classic stat outside
 `CLASSIC_SLOTS` (Damage only on physical weapons; Attack Speed only on weapons and gloves; Movement Speed only on boots;
 Armor, Health, Health Regeneration not on weapons or orbs; Mana, Mana Regeneration not on physical weapons). It also needs
 exactly one `[Name] text` effect line, no `[<combat stat>] N%` line and no Parry on a weapon. `tools/item_style.py` holds the prices (`PRICES`, also `VP_COST` of the vault export), `limit`, the slot table and
@@ -978,6 +1002,15 @@ abilities, `item_stats.lua` rows, tooltips and buff texts. The refactor (`tools/
 Ghoulhide Jerkin), `A3R2` (`AIrm`, `Imrp` 3, Frostweave Hood, Shroudstep Boots, Mourning Cowl; in `StatPanel.MANA_REGEN`); no
 longer used by any item: A068, A06A, A06B, A06H, A580, A5I2, A5I4, A5I7, A5ID, A5IE (kept in the map), and the set abilities
 A5IK, A5IO.
+
+Item refactor 2 (`tools/objops/feat-item-refactor-2_{w3a,w3t,w3h}.json`, `design/item_refactor_2.md` section 8): 58 items got
+new lines (`iabi`, `ides`, `utub`; nothing else), Noaru's Singing Orb only its tooltip (`+100% Mana Regeneration`); bonus
+abilities `A3V0`-`A3V2` (`AItc` +8 / +10 / +13 Damage, in `attackBonusAbilities`), `A3V3` (+2 Strength), `A3V4` (+4
+Strength), `A3V5` (+4 Intelligence), `A3V6` (`AId5` +1 Armor), `A3V7` (`AIbm` +40 Mana), `A3V8` (`AIsx` +1 %), `A3V9` (`AIms`
++3), `A3VA`-`A3VC` (`AIrm` +40 / +50 / +75 %), `A3VD`-`A3VG` (`Arel` 12 / 15 / 18 / 20 HP/s), in the stat panel's lists; set
+abilities changed: `A5IL` +10 Intelligence, `A5IM` `Imrp` 1.5, `A5IK` +200 Health (Gravewatch Bulwark 3; `A5IJ` and the set's
+`parry` row off). Back in use: `A011`, `A05N`, `A5I4`, `A5ID`, `A5IE`, `A06B`, `A5I8`. No item uses `A00O`, `A01U`, `A05F`, `A05U`,
+`A065`, `A581`, `A5IC`, the stock `AId5`; `A3R2` is left on the Mourning Cowl only. `item_stats.lua` holds 56 rows.
 
 ## Elixirs (owner rule 2026-12-02: tiers by town)
 | Tier | HP / MP item | Restores | Gold | Ability | Sold by |
