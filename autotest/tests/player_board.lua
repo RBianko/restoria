@@ -32,6 +32,25 @@ do
 		return "GS " .. B.GOLD .. gs .. "|r"
 	end
 
+	local valueOf = nil
+
+	local function tableGs(unit)
+		if valueOf == nil then
+			valueOf = {}
+			for code, vp in pairs(ItemValues) do
+				valueOf[FourCC(code)] = vp
+			end
+		end
+		local gs = 0
+		for slot = 0, 5 do
+			local it = UnitItemInSlot(unit, slot)
+			if it ~= nil then
+				gs = gs + (valueOf[GetItemTypeId(it)] or 0)
+			end
+		end
+		return gs
+	end
+
 	local function withPlayerHero(code, level, fn)
 		local x, y = GetRectCenterX(gg_rct________________098), GetRectCenterY(gg_rct________________098)
 		local hero = CreateUnit(P, FourCC(code), x, y, 0)
@@ -91,13 +110,7 @@ do
 		AT_Equal(r.cells[2].text, B.plain(GetUnitName(hero)), "hero cell")
 		AT_Check(sameIcon(r.cells[2].icon, B.heroIcon(GetUnitTypeId(hero), nil)), "hero icon " .. tostring(r.cells[2].icon))
 		AT_Equal(r.cells[3].text, levelText(GetHeroLevel(hero)), "level cell")
-		local gs = 0
-		for slot = 0, 5 do
-			local it = UnitItemInSlot(hero, slot)
-			if it ~= nil then
-				gs = gs + R2I(GetWidgetLife(it))
-			end
-		end
+		local gs = tableGs(hero)
 		AT_Equal(r.gs, gs, "gear score")
 		AT_Equal(r.cells[4].text, gsText(gs), "gear score cell")
 		AT_Equal(udg_HeroItemLevel[1], gs, "udg_HeroItemLevel")
@@ -139,35 +152,59 @@ do
 
 	AT_Test("board_follows_items", function()
 		withPlayerHero("H001", 60, function(hero)
-			local base = row().gs
-			local it = CreateItem(FourCC("I03E"), GetUnitX(hero), GetUnitY(hero))
-			Items.bind(it, P)
-			local level = R2I(GetWidgetLife(it))
-			AT_Check(level > 1, "I03E has no item level")
-			UnitAddItem(hero, it)
-			AT_Check(UnitHasItem(hero, it), "hero refused I03E")
-			local ok, r = waitRow(function(found) return found.gs == base + level end)
-			AT_Check(ok, "pickup: gear score " .. tostring(r and r.gs) .. ", want " .. (base + level))
-			UnitRemoveItem(hero, it)
-			ok, r = waitRow(function(found) return found.gs == base end)
-			AT_Check(ok, "drop: gear score " .. tostring(r and r.gs) .. ", want " .. base)
-			UnitAddItem(hero, it)
-			ok = waitRow(function(found) return found.gs == base + level end)
-			AT_Check(ok, "second pickup not shown")
-			local pet = udg_Pet[1]
-			if pet ~= nil and GetUnitTypeId(pet) ~= 0 then
+			local made = {}
+			local function give(unit, code)
+				local it = CreateItem(FourCC(code), GetUnitX(unit), GetUnitY(unit))
+				made[#made + 1] = it
+				Items.bind(it, P)
+				UnitAddItem(unit, it)
+				AT_Check(UnitHasItem(unit, it), GetUnitName(unit) .. " refused " .. code)
+				return it
+			end
+			local function expect(want, what)
+				local ok, r = waitRow(function(found) return found.gs == want end)
+				AT_Check(ok, what .. ": gear score " .. tostring(r and r.gs) .. ", want " .. want)
+				AT_Equal(udg_HeroItemLevel[1], want, what .. ": udg_HeroItemLevel")
+				AT_Equal(r.cells[4].text, gsText(want), what .. ": gear score cell")
+			end
+			local pet = CreateUnit(P, FourCC("U002"), GetUnitX(hero) + 100, GetUnitY(hero), 0)
+			SetUnitInvulnerable(pet, true)
+			SetHeroLevel(pet, 60, false)
+			local ok, err = pcall(function()
+				for slot = 0, 5 do
+					AT_Check(UnitItemInSlot(hero, slot) == nil, "new hero carries an item in slot " .. slot)
+				end
+				AT_Equal(row().gs, 0, "no equipment")
+				local ring, axe = ItemValues.I03E, ItemValues.I501
+				AT_Check(ring ~= nil and ring > 0 and axe ~= nil and axe > 0, "I03E or I501 missing from ItemValues")
+				AT_Check(ItemValues.I017 == nil and ItemValues.I01B == nil, "elixir or recipe in ItemValues")
+				local elixir = give(hero, "I017")
+				local recipe = give(hero, "I01B")
+				AT_Check(R2I(GetWidgetLife(elixir)) >= 1 and R2I(GetWidgetLife(recipe)) >= 1, "elixir or recipe without an item life")
+				expect(0, "elixir and recipe")
+				local it = give(hero, "I03E")
+				AT_Check(R2I(GetWidgetLife(it)) > 1, "I03E has no item level")
+				expect(ring, "ring pickup")
+				UnitRemoveItem(hero, it)
+				expect(0, "ring drop")
+				UnitAddItem(hero, it)
+				AT_Check(UnitHasItem(hero, it), "second pickup refused")
+				expect(ring, "second ring pickup")
+				give(hero, "I501")
+				expect(ring + axe, "two-hand pickup")
+				AT_Equal(tableGs(hero), ring + axe, "table sum over the slots")
 				UnitRemoveItem(hero, it)
 				UnitAddItem(pet, it)
-				if UnitHasItem(pet, it) then
-					ok, r = waitRow(function(found) return found.gs == base end)
-					AT_Check(ok, "moved to the pet: gear score " .. tostring(r and r.gs) .. ", want " .. base)
-				else
-					AT_Log("INFO board_follows_items: the pet took no item, pet step skipped")
-				end
-			else
-				AT_Log("INFO board_follows_items: no pet, pet step skipped")
+				AT_Check(UnitHasItem(pet, it), "pet refused I03E")
+				expect(axe, "ring moved to the pet")
+			end)
+			for _, it in ipairs(made) do
+				RemoveItem(it)
 			end
-			RemoveItem(it)
+			RemoveUnit(pet)
+			if not ok then
+				error(err, 0)
+			end
 		end)
 	end)
 
@@ -198,18 +235,22 @@ do
 	end)
 
 	local function fake()
-		local function hero(code, name, level, lives)
+		local function hero(code, name, level, codes)
 			local id = FourCC(code)
-			return {name = name, typeId = id, icon = BlzGetAbilityIcon(id), level = level, lives = lives}
+			local items = {}
+			for i = 1, 6 do
+				items[i] = codes[i] and FourCC(codes[i]) or nil
+			end
+			return {name = name, typeId = id, icon = BlzGetAbilityIcon(id), level = level, items = items}
 		end
 		local slots = {
-			{id = 1, name = "Thrallsbane#2187", hero = hero("H00E", "Enchantress", 125, {60, 60, 55, 55, 50, 45})},
-			{id = 2, name = "Averyverylongna", hero = hero("H00D", "Soul Warden", 47, {45, 45, 40, 40, 35, nil})},
-			{id = 3, name = "Kor'gath", hero = hero("H2W0", "Warcrafter", 60, {55, 50, 50, 45, 1, 1})},
+			{id = 1, name = "Thrallsbane#2187", hero = hero("H00E", "Enchantress", 125, {"I520", "I513", "I511", "I515", "I518", "I531"})},
+			{id = 2, name = "Averyverylongna", hero = hero("H00D", "Soul Warden", 47, {"I501", "I500", "I506", "I531", "I530"})},
+			{id = 3, name = "Kor'gath", hero = hero("H2W0", "Warcrafter", 60, {"I522", "I512", "I516", "I517", "I017", "I01B"})},
 			{id = 4, name = "Lightwell", left = true},
 			{id = 5, name = "Dusk"},
-			{id = 6, name = "Ворон", hero = hero("H00P", GetObjectName(FourCC("H00P")), 41, {40, 40, nil, nil, nil, nil})},
-			{id = 7, name = "Pip", hero = hero("H001", "Man", 3, {5, nil, nil, nil, nil, nil})},
+			{id = 6, name = "Ворон", hero = hero("H00P", GetObjectName(FourCC("H00P")), 41, {"I03H", "I03O"})},
+			{id = 7, name = "Pip", hero = hero("H001", "Man", 3, {"I006"})},
 		}
 		for _, s in ipairs(slots) do
 			s.color = udg_PlayerColor[s.id]
