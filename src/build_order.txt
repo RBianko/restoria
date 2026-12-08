@@ -148,6 +148,7 @@ systems/vote_kick.lua
 systems/hold_move_rules.lua
 systems/hold_move.lua
 systems/boss_meter.lua
+systems/panel_border.lua
 systems/boss_meter_panel.lua
 systems/buff_bar_rules.lua
 systems/buff_bar_panel.lua

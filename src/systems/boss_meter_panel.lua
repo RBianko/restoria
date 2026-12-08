@@ -17,7 +17,7 @@ do
 		{key = "dps", x = 0.152, w = 0.032, label = "DPS"},
 		{key = "heal", x = 0.184, w = 0.030, label = "Heal"},
 	}
-	local root, plate, line, title, close = nil, nil, nil, nil, nil
+	local root, plate, border, line, title, close = nil, nil, nil, nil, nil, nil
 	local heads = {}
 	local rows = {}
 
@@ -78,6 +78,8 @@ do
 		BlzFrameSetMinMaxValue(plate, 0, 100)
 		BlzFrameSetValue(plate, 100)
 		BlzFrameSetAlpha(plate, 210)
+		border = PanelBorder.create(root, 1)
+		PanelBorder.place(border, L, TOP, W, height(1))
 		line = bar("RestoriaBossMeterLine", plate, FILL, BlzConvertColor(255, 150, 120, 40), L + 0.004, HEAD - ROW, W - 0.008, 0.0012)
 		title = text("RestoriaBossMeterTitle", L + 0.006, TOP - 0.005, W - 0.026, true)
 		for i, c in ipairs(COLUMNS) do
@@ -139,6 +141,7 @@ do
 			showRow(r, i <= n)
 		end
 		BlzFrameSetSize(plate, W, height(n))
+		PanelBorder.place(border, L, TOP, W, height(n))
 		BlzFrameSetVisible(plate, true)
 		BlzFrameSetVisible(root, true)
 	end
@@ -165,7 +168,7 @@ do
 	end
 
 	function BossMeterPanel.frames()
-		return root, plate, title, close, rows
+		return root, plate, title, close, rows, border
 	end
 
 	function BossMeterPanel.init()

@@ -31558,6 +31558,41 @@ do
 		BossMeterPanel.init()
 	end
 end
+PanelBorder = {
+	OUTSET = 0.002,
+}
+
+do
+	local TOC = "war3mapImported\\RestoriaPanelBorder.toc"
+	local loaded = nil
+
+	function PanelBorder.create(parent, n)
+		if loaded == nil then
+			loaded = BlzLoadTOCFile(TOC) == true
+			if not loaded then
+				DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 20.00, "|cffff8000Panels:|r " .. TOC .. " did not load, panels have no border.")
+			end
+		end
+		if not loaded then
+			return nil
+		end
+		local f = BlzCreateFrame("RestoriaPanelBorder", parent, 0, n)
+		if f ~= nil then
+			BlzFrameSetEnable(f, false)
+		end
+		return f
+	end
+
+	function PanelBorder.place(f, x, y, w, h)
+		if f == nil then
+			return
+		end
+		local o = PanelBorder.OUTSET
+		BlzFrameClearAllPoints(f)
+		BlzFrameSetAbsPoint(f, FRAMEPOINT_TOPLEFT, x - o, y + o)
+		BlzFrameSetSize(f, w + 2 * o, h + 2 * o)
+	end
+end
 BossMeterPanel = {
 	MAX_ROWS = 8,
 }
@@ -31577,7 +31612,7 @@ do
 		{key = "dps", x = 0.152, w = 0.032, label = "DPS"},
 		{key = "heal", x = 0.184, w = 0.030, label = "Heal"},
 	}
-	local root, plate, line, title, close = nil, nil, nil, nil, nil
+	local root, plate, border, line, title, close = nil, nil, nil, nil, nil, nil
 	local heads = {}
 	local rows = {}
 
@@ -31638,6 +31673,8 @@ do
 		BlzFrameSetMinMaxValue(plate, 0, 100)
 		BlzFrameSetValue(plate, 100)
 		BlzFrameSetAlpha(plate, 210)
+		border = PanelBorder.create(root, 1)
+		PanelBorder.place(border, L, TOP, W, height(1))
 		line = bar("RestoriaBossMeterLine", plate, FILL, BlzConvertColor(255, 150, 120, 40), L + 0.004, HEAD - ROW, W - 0.008, 0.0012)
 		title = text("RestoriaBossMeterTitle", L + 0.006, TOP - 0.005, W - 0.026, true)
 		for i, c in ipairs(COLUMNS) do
@@ -31699,6 +31736,7 @@ do
 			showRow(r, i <= n)
 		end
 		BlzFrameSetSize(plate, W, height(n))
+		PanelBorder.place(border, L, TOP, W, height(n))
 		BlzFrameSetVisible(plate, true)
 		BlzFrameSetVisible(root, true)
 	end
@@ -31725,7 +31763,7 @@ do
 	end
 
 	function BossMeterPanel.frames()
-		return root, plate, title, close, rows
+		return root, plate, title, close, rows, border
 	end
 
 	function BossMeterPanel.init()
@@ -32767,7 +32805,7 @@ do
 	local R = StatPanelRules
 	local PLATE = "replaceabletextures\\teamcolor\\teamcolor00"
 	local FILL = "ui\\feedback\\xpbar\\human-bigbar-fill.blp"
-	local root, plate, close, button = nil, nil, nil, nil
+	local root, plate, border, close, button = nil, nil, nil, nil, nil
 	local blocks = {}
 	local handlers = {}
 
@@ -32851,6 +32889,8 @@ do
 		BlzFrameSetMinMaxValue(plate, 0, 100)
 		BlzFrameSetValue(plate, 100)
 		BlzFrameSetAlpha(plate, 235)
+		border = PanelBorder.create(root, 0)
+		PanelBorder.place(border, L.x, L.y, width, height)
 		for index, b in ipairs(blocks) do
 			b.line = bar("RestoriaStatPanelLine" .. index, plate, FILL, BlzConvertColor(255, 150, 120, 40), b.x, b.y - L.row - 0.0005, L.width, 0.0012)
 		end
@@ -32910,7 +32950,7 @@ do
 	end
 
 	function StatPanelPanel.frames()
-		return root, plate, close, button
+		return root, plate, close, button, border
 	end
 
 	function StatPanelPanel.init(toggle, closeHandler)

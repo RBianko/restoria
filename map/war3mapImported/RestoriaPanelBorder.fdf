@@ -1,0 +1,8 @@
+Frame "BACKDROP" "RestoriaPanelBorder" {
+    BackdropTileBackground,
+    BackdropBackground  "war3mapImported\RestoriaClear.blp",
+    BackdropCornerFlags "UL|UR|BL|BR|T|L|B|R",
+    BackdropCornerSize  0.008,
+    BackdropEdgeFile  "UI\Widgets\ToolTips\Human\human-tooltip-border.blp",
+    BackdropBlendAll,
+}

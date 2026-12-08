@@ -212,7 +212,7 @@ do
 	end
 
 	AT_Test("boss_meter_screenshot", function()
-		capture("boss_meter", fake({"Thrallsbane", "Mirelle", "Kor'gath", "Lightwell"}))
+		capture("dps_meter_border", fake({"Thrallsbane", "Mirelle", "Kor'gath", "Lightwell"}))
 		capture("boss_meter_full", fake({"Thrallsbane", "Mirelle", "Kor'gath", "Lightwell", "Averyverylon", "Dusk", "Ash", "Pip"}))
 		AT_Check(closed(), "panel left open")
 	end)

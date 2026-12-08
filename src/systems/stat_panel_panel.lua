@@ -14,7 +14,7 @@ do
 	local R = StatPanelRules
 	local PLATE = "replaceabletextures\\teamcolor\\teamcolor00"
 	local FILL = "ui\\feedback\\xpbar\\human-bigbar-fill.blp"
-	local root, plate, close, button = nil, nil, nil, nil
+	local root, plate, border, close, button = nil, nil, nil, nil, nil
 	local blocks = {}
 	local handlers = {}
 
@@ -98,6 +98,8 @@ do
 		BlzFrameSetMinMaxValue(plate, 0, 100)
 		BlzFrameSetValue(plate, 100)
 		BlzFrameSetAlpha(plate, 235)
+		border = PanelBorder.create(root, 0)
+		PanelBorder.place(border, L.x, L.y, width, height)
 		for index, b in ipairs(blocks) do
 			b.line = bar("RestoriaStatPanelLine" .. index, plate, FILL, BlzConvertColor(255, 150, 120, 40), b.x, b.y - L.row - 0.0005, L.width, 0.0012)
 		end
@@ -157,7 +159,7 @@ do
 	end
 
 	function StatPanelPanel.frames()
-		return root, plate, close, button
+		return root, plate, close, button, border
 	end
 
 	function StatPanelPanel.init(toggle, closeHandler)

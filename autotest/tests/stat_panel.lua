@@ -246,6 +246,33 @@ do
 		AT_Check(AT_WaitUntil(closed, 1.00, 0.05), "the close button did not close the panel")
 	end)
 
+	AT_Test("panel_borders_follow_visibility", function()
+		close()
+		local _, plate, _, _, border = StatPanelPanel.frames()
+		AT_Check(border ~= nil, "the stat panel has no border frame")
+		AT_Check(not BlzFrameIsVisible(border), "the stat panel border shows on a closed panel")
+		StatPanel.show(P)
+		AT_Check(opened() and BlzFrameIsVisible(border), "the stat panel border did not show with the panel")
+		AT_Check(math.abs(BlzFrameGetWidth(border) - BlzFrameGetWidth(plate) - 2 * PanelBorder.OUTSET) < 0.0005, "the stat panel border does not wrap the plate")
+		StatPanel.hide(P)
+		AT_Check(closed() and not BlzFrameIsVisible(border), "the stat panel border stayed after closing")
+
+		local rec = BossMeter.new("askara", 0, "Askara", 0.00)
+		for i = 1, 3 do
+			BossMeter.addDamage(rec, i - 1, 1000 * i, 1e9)
+		end
+		local summary = BossMeter.finish(rec, 60.0, function(id)
+			return "Player " .. id, "|CFFFF0303"
+		end)
+		local _, meterPlate, _, _, _, meterBorder = BossMeterPanel.frames()
+		AT_Check(meterBorder ~= nil, "the boss meter has no border frame")
+		BossMeter.publish(summary)
+		AT_Check(BossMeterPanel.isShown() and BlzFrameIsVisible(meterBorder), "the boss meter border did not show with the meter")
+		AT_Check(math.abs(BlzFrameGetHeight(meterBorder) - BlzFrameGetHeight(meterPlate) - 2 * PanelBorder.OUTSET) < 0.0005, "the boss meter border does not follow the plate's height")
+		BossMeter.hide(P)
+		AT_Check(not BossMeterPanel.isShown() and not BlzFrameIsVisible(meterBorder), "the boss meter border stayed after closing")
+	end)
+
 	AT_Test("stat_panel_closed_runs_no_refresh", function()
 		local x, y = remote()
 		withPlayerHero("H001", 35, x, y, function(hero)
@@ -376,7 +403,7 @@ do
 				AT_Check(opened(), "panel not shown")
 				matches(hero, "screenshot hero")
 				ClearTextMessages()
-				AT_Log("INFO SCREENSHOT stat_panel")
+				AT_Log("INFO SCREENSHOT stat_panel_border")
 				AT_Wait(0.60)
 				SetCameraPosition(-11028, -16372)
 				AT_Wait(1.0)
