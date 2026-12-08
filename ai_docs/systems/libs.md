@@ -326,12 +326,12 @@ Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_cro
   health bar; `SetTextTagPos(x, y, z)` with z -32..10 puts it at the unit's feet, and a rising tag then crosses the health
   bar. Yellow `(100 %, 85 %, 0 %)` was pale on the snow tile; `(100 %, 75 %, 0 %)` reads on grass and snow (the engine
   draws a dark shadow under tags).
-- Not yet run in game (crit pop, 2026-12-08, `feat/crit-popup`): `SetTextTagText` with a new height on a live tag resizes
-  it in place without resetting its age, lifespan or fade; a tag placed by `SetTextTagPosUnit` keeps its position when its
-  text is re-set; `SetTextTagVelocity(tag, 0, 0)` stops a moving tag where it is; the tag grows from its anchor (if the
-  anchor is the text's left edge, the pop drifts right by a few units at the peak, no centring is done); the engine's
-  fade (fadepoint 0.9, lifespan 1.3) behaves like `CritPop.alpha`. Settled by `crit_pop_kinds` (script side) and the
-  `crit_pop_*` captures (what is drawn).
+- Crit pop (2026-12-08, G10 run, `crit_pop_*` green, captures `crit_pop{,_snow}_{early,settled,hold,peak_held}{,_crop}.png`):
+  `SetTextTagText` with a new height on a live tag resizes it in place; the tag keeps its place, its lifespan and its fade
+  (the 1.0 s frame is fading, the tag is gone by 1.3 s); after `SetTextTagVelocity(tag, 0, 0)` the number stays put
+  between the 0.3 s and the 1.0 s frames (no slide). The growth from the left anchor is not visible as a drift in the
+  stills. First run: peak 1.262 instead of 1.35, because the pop measured its age with `Clock.now`, which moves in 1/16 s
+  steps (see "G10" below); on `Clock.fine` the samples read 1.080 / 1.350 / 1.000 at 0.05 / 0.11 / 0.30 s.
 - Terrain: the map's snow is the custom tile `cWc1` (`GetTerrainType` returns it), grass `Agrd`; `IsTerrainPathable` does not
   see trees (use `EnumDestructablesInRect`).
 
@@ -421,6 +421,33 @@ Built without a game (`game_systems.md` "Equipment"), then run: `bu_*` (`autotes
   base + delta at once and the base back after the move, the run-out and the drop.
 - The Arcane Step bar entry has a duration and leaves on the next buff bar poll (up to 0.25 s after the window ends).
 
+### G10: GS on Value Points, Grif's name, item tints, crit pop, cast mana, panel borders (2026-12-08, game-lane run on macOS)
+- `Clock.now()` reads `TimerGetElapsed` of one 1e6 s timer; timer reals are 32-bit, so at that size elapsed time moves in
+  steps of exactly 1/16 s (float32 ulp between 2^19 and 2^20). Seen: `cast_bar_draw_rate` counted 16 bar updates a second
+  on a 1/60 s timer, `cast_mana_burned_fails` failed "0.062 s" after the burn, crit pops sampled their curve at 0.0625 s.
+  `Clock.fine()` (one periodic 1024 s timer plus a wrap counter) is precise to well under a millisecond; the cast bar and
+  `CritPop` use it (`cast_bar_draw_rate` 60 updates a second, crit peak 1.35). Every other `Clock.now` user still has the
+  1/16 s step (`backlog.md`).
+- Cast mana (`cast_mana_*`, `cast_interrupt_*`, `cast_t1_*`, `cast_t2_*`, all green): the engine takes the mana before the
+  `SPELL_EFFECT` handlers on every `Cast` skill run (fixture, the seven tier-1 and seven tier-2 ones): an interrupted cast
+  ends with mana at or above the start (500 -> 502.2..503.1 with regeneration), a finished one pays the cost once
+  (`cast_mana_charged_at_finish`: 38.49 of 40 with regeneration during the cast), never twice. `A3K4` `manaburn` from a
+  dummy at 150 lands and fails the cast with reason `mana`. Capture `cast_bar_mid` (gold fill, "Cast fixture 0.5") and
+  `cast_bar_no_mana` (red fill, "Not enough mana"). A dip of the mana bar at the cast start was not looked for on screen.
+- Item tint: `BlzGetItemIntegerField(ITEM_IF_TINTING_COLOR_RED/GREEN/BLUE/ALPHA)` reads the object data tint
+  (`I006` 255,255,255; `I000` 110,255,110; `I03N` 90,160,255; `I598` 255,150,40; alpha 255). The tint shows on the
+  ground model (`item_tint_tiers`: white, green, blue and orange chests, model detail kept). Inventory icons and shop
+  buttons were not captured (icons are textures; expected untinted).
+- Grif's unit name `|cFF6B8E23Grif|r|n|cff999999The Fallen Tree|r` reads back unchanged from `GetUnitName`; the unit panel of
+  the selected Grif shows only the first line, "Grif" in olive (capture `grif_name`), as for Amatista's two-line name.
+  Balar's object data name lacks its `|r` after "Balar" (`|cFF982803Balar|n|cFF999999Ice Berserk`).
+- fdf (panel border): a `BACKDROP` template with `DecorateFileNames` takes string-table keys only: a literal path as
+  `BackdropBackground` then draws a solid green fill; without `DecorateFileNames`, literal paths with single backslashes
+  load (`UI\Widgets\ToolTips\Human\human-tooltip-border.blp`, `war3mapImported\RestoriaClear.blp`), doubled ones
+  (`\\`) load nothing (green fill, no edge). A `BACKDROP` with an edge and no background draws a green fill too.
+  `BlzFrameSetTexture` on a templated backdrop replaces its background and drops its edge. An 8x8 BLP1 (palette, 8-bit
+  alpha, all zero, mipmaps to 1x1) written by script draws fully transparent.
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 
@@ -473,7 +500,7 @@ Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` 
 | Native casting time `acas` (2026-12-03, `fact_cast_p1_*`, A001 `acas` 1.0 on H00K; probe retired the same day when A001 moved onto `Cast`, no ability keeps an `acas`)? | Events: `SPELL_CHANNEL` at the order, `SPELL_CAST` after the casting time (1.0 s), `SPELL_EFFECT` after the hero's cast point (1.3 s); mana and cooldown are taken at the effect. A `move` or `stop` 0.3 s into the casting time ends it at once (`SPELL_ENDCAST`, no effect, no mana, no cooldown; the move is carried out, not queued). A 1 s stun 0.3 s in ends it too, then the hero re-casts by itself after the stun (new `SPELL_CHANNEL` at 1.3 s, effect at 2.6 s, mana and cooldown spent). |
 | Tier-1 skills rebased onto `ANcl` (2026-12-03, `cast_t1_*`, branch `feat/cast-t1`)? | Unset fields of a Channel copy read in game: hero ability true, required level 1, level skip 0, research icon `BTNTemp` (so set `arar`), casting time 0. Orders accepted on hero copies: `charm`, `manaburn`, `drunkenhaze`, `possession`, `hex`, `controlmagic`, `transmute`, `sleep`, `magicleash`, `darkconversion`. A 0-damage copy of a hero ability (`AHtb`, `ANab`, `AEsh`) with `aher` 0 casts from `h01T` by `DummyCast` with the stock order (`thunderbolt`, `acidbomb`, `shadowstrike`) and lands its stun (B00N / B00L / `BPSE`), slow (B00J) or burn buff (B00K). A Storm Bolt stun on a footman held by `PauseUnit` was not seen (neither `UNIT_TYPE_STUNNED` nor the buff); on an unpaused one it was: test stuns on unpaused units. Before the rebase Fire Magic `A01M` (`AEsh` copy without an `acas` field) read `ABILITY_RLF_CASTING_TIME` 3.0. |
 | Channel `ANcl` follow-through, what ends it (2026-12-03, `fact_cast_p2_*`, fixture `A3C1`, Ncl1 3.0, Ncl5 0, on H001)? | Order id during the hold is the channel's (`doom` 852583), 0 after the end. Mana and cooldown are taken before the `SPELL_EFFECT` handlers run (0.5 s after the order: the cast point). Natural end: `SPELL_FINISH` + `SPELL_ENDCAST` at effect + Ncl1. `SPELL_ENDCAST` at once (no `FINISH`) for: `stop` issued from a timer, `holdposition`, `move`, a 1 s creep Storm Bolt stun, silence (`A2K6`), the caster's death, `UnitUseItem` of a potion, `BlzUnitDisableAbility(u, id, true, false)` + `(false, false)`. The hold goes on for: `SetUnitX` +200 (displacement), the unit target's death, the same order again while its cooldown runs (refused). After a stun ended the hold, the hero re-casts by itself when the stun wears off if the cooldown and mana allow (`fact_cast_p2_stun_resume`, after `Cast` refunded them: new channel 1 s later); `stop` issued while stunned (order `stunned` 851973) is accepted and drops that re-cast (`fact_cast_p2_stun_stop_while_stunned`). |
-| `BlzEndUnitAbilityCooldown` and a mana refund on an `ANcl` (2026-12-03, `fact_cast_p3_*`)? | Inside `SPELL_EFFECT`: cooldown 10.0 → 0.0 and `SetUnitState` mana +40 both stick (0.5 s later still 0 and full). 0.5 s into the hold after a `stop`: 9.5 → 0.0 and the same order is accepted again. Since 2026-12-08 `Cast` builds on this order (charge, then the handlers): it gives the cost back inside `SPELL_EFFECT` and charges it when the cast lands (`cast_mana_*`, not yet run in game). |
+| `BlzEndUnitAbilityCooldown` and a mana refund on an `ANcl` (2026-12-03, `fact_cast_p3_*`)? | Inside `SPELL_EFFECT`: cooldown 10.0 → 0.0 and `SetUnitState` mana +40 both stick (0.5 s later still 0 and full). 0.5 s into the hold after a `stop`: 9.5 → 0.0 and the same order is accepted again. Since 2026-12-08 `Cast` builds on this order (charge, then the handlers): it gives the cost back inside `SPELL_EFFECT` and charges it when the cast lands (`cast_mana_*`, green in game 2026-12-08). |
 | `ABILITY_RLF_FOLLOW_THROUGH_TIME` per unit (2026-12-03, `fact_cast_p4_follow_through_per_unit`)? | `BlzSetAbilityRealLevelField(BlzGetUnitAbility(u, id), ABILITY_RLF_FOLLOW_THROUGH_TIME, 0, 1.0)` changes only that unit (another unit with the same ability keeps 3.0) and works both before the order and **inside `SPELL_CHANNEL` of the same cast** (end-cast 1.0 s after the effect instead of 3.0). `Cast` sets the hold there. |
 | `SIMPLESTATUSBAR` by type without fdf/toc (2026-12-03, `fact_cast_statusbar_frame`)? | `BlzCreateFrameByType("SIMPLESTATUSBAR", name, BlzGetFrameByName("ConsoleUI", 0), "", 0)` returns a frame; `BlzFrameSetTexture` (team colour), `BlzFrameSetVertexColor`, `BlzFrameSetMinMaxValue(0, 100)`, `BlzFrameSetValue` work without a crash and `BlzFrameGetValue` reads 40 / 75 back. On screen (2026-12-03): without `BlzFrameClearAllPoints` first, `SetSize` + `SetAbsPoint` are ignored and the bar covers the whole screen; a second bar created later under the same parent drew under the first, a child of it draws over it; `ui\feedback\xpbar\human-bigbar-fill.blp` (grey, tints well), `human-xpbar-border.blp` (gold frame, as a `BACKDROP`), `buildprogressbar\human-buildprogressbar-fill.blp`, `hpbarconsole\human-healthbar-fill.blp` exist; the `STATUSBAR` + `timerbar.mdx` model bar renders blue and ignores `BlzFrameSetVertexColor`. Measured: `human-xpbar-border` looks right at 11.9:1 (the stock hero level box), its bands are 1.6 % of the width per side and 13 % of the height top and bottom, the opening is transparent and the corners outside the bevel are opaque black; `human-bigbar-fill` has black padding 1.45 % left/right and 11-12 % top/bottom; a `SIMPLESTATUSBAR` below 100 % crops its texture (does not squash it). |
 | Ending a creep's Channel cast from a damage event (2026-11-30, Unholy Mending)? | `IssueImmediateOrder(u, "stop")`, both inside the damage event and on a 0 s timer after it, left the unit on the channel order (`dw_acolyte_interrupted_by_damage` failed twice). `UnitRemoveAbility` of the channel ability on a 0 s timer ends it at once, with no `SPELL_FINISH`; the module re-adds the ability on its next try. |

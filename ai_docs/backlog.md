@@ -141,7 +141,8 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   - ~~GS counts every item in the six slots by its life: elixirs, trophies, keys, recipes and resources +1, skill books +15..60,
     the stock-life artifacts (`I005`, `I00E`, Magia, shards: life 75) +75. Owner to decide whether GS should count equipment only.~~
     (2026-12-08, branch `feat/gs-on-vp`: GS = the sum of the equipment Value Points from `src/generated/item_values.lua`,
-    anything else 0; not run in game yet.)
+    anything else 0; G10 2026-12-08: `board_*` green, the `board` capture shows four-digit GS (1242, 1049, 1071) inside
+    the column.)
   - Pickup level gate (item life) differs from the level in the name: Rookie Gloves (5th level) `I00F` life 1, Amulet of Noaru
     (20th level) `I013` life 15, `I02G` (15th level) life 10; `I005` / `I00E` need hero level 75 to pick up (their life is the
     stock 75). GS no longer reads the life.
@@ -406,15 +407,19 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Not tested: fog of war / black mask on the effect (alpha 0 without vision is set by `CastBar`), World Editor keeping the
     import (`war3map.imp` entry added by `tools/war3imp.py`, round trip not done).
 - Cast mana on success and a 60 FPS cast bar (2026-12-08, branch `feat/cast-mana-fps`, `design/cast_time.md` 5.3;
-  autotests written, not yet run in game). Open:
-  - Not shown in game: that the engine's charge comes before `Cast.begin` gives it back for every `Cast` skill (the
-    P2/P3 fact on the fixture says so); if it came after, the caster would pay twice (`cast_mana_charged_at_finish`,
-    `cast_t2_*_interrupt_move` catch it). Whether the mana bar flickers for one frame at the start.
+  G10 run: all 50 `cast_*` tests green; first run the bar redrew 16 times a second because `Clock.now` moves in 1/16 s
+  steps, now on `Clock.fine`, 60 a second, 84fb866). Open:
+  - ~~Not shown in game: that the engine's charge comes before `Cast.begin` gives it back for every `Cast` skill~~ (G10:
+    on every `Cast` skill an interrupted cast keeps its mana, a finished one pays once; `systems/libs.md` "G10").
+    Whether the mana bar flickers for one frame at the start: not looked for on screen.
+  - Every other `Clock.now` user (cooldowns, buff timers, cast deadlines on the 0.05 s rule tick, boss timers, tests' `AT_Now`)
+    still reads time in 1/16 s steps (float32 timer reals on the 1e6 s timer). Moving `Clock.now` onto the `Clock.fine`
+    scheme would make every timestamp precise; it touches the whole game, so it waits for a full suite.
   - A burn that drops the caster below the cost and regeneration that lifts it back within one 0.05 s tick is missed.
   - A caster at full mana now ends a cast at max minus the cost instead of regenerating during the cast (the cost
     was in the pool the whole time); at most cast time x mana regeneration, a few points.
-  - Not seen on screen: the bar at 60 redraws per second (smoothness, and whether the multiplayer network turn makes
-    the timer fire in bursts); the "Not enough mana" red flash.
+  - Not seen on screen: smoothness of the 60 redraws a second in motion, and whether the multiplayer network turn makes
+    the timer fire in bursts. ~~The "Not enough mana" red flash~~ (capture `cast_bar_no_mana`: red fill, the text reads).
 - Tier-2 cast times (2026-12-03, branch `feat/cast-t2`, plan steps 3-4 of `design/cast_time.md`, section 5.2: A2E1,
   A2S1, A2K3 1.5 s; ults A2S5, A2E5, A2O4, A2K2 2.0 s; A2S1 and A2K3 rebased to `ANcl`; the 37 selected autotests,
   `cast_t2_*` and the changed `balance_skill_*` / `tier2_*`, pass in game on macOS, no Lua errors). Open:
@@ -474,23 +479,23 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     engine's own effects (e.g. turning those creep abilities into scripted procs).
   - Needs the owner's eyes: crit numbers, Dodge / Parry and Block (now 50 above its number, capture `block_tag`) in a
     real fight (several attackers, 16:9), and the red engine `N!` next to "Dodge" on `ACct` creeps.
-  - Crit pop (`feat/crit-popup`, 2026-12-08): not yet run in game. Run `--only crit_pop_kinds,crit_pop_normal_unchanged,
-    crit_pop_screenshot,crit_pop_snow_screenshot` and look at the frames: the pop reads as a pop (not a jitter), the
-    overshoot is not too large, the sideways kick separates two crits without looking like a slide, the text grows from
-    its centre or drifts (no centring is done), the accented colours read on grass, snow and dark ground and stay apart
-    from the normal ones mostly by size (red 100/20/20 may read darker than the normal red on dark ground; heal 30/100/30
-    is lighter, not more saturated). Then the owner in a real fight.
+  - Crit pop (`feat/crit-popup`, 2026-12-08): G10 run green (`crit_pop_*`, `heal_power_and_text`); on captures the crit
+    is a clearly larger number than the plain hit next to it, does not move after its kick, fades from 0.9 s; red, blue
+    and green read on grass and snow. Colours and curve unchanged (crit 100/20/20, 100/100/100, 45/60/100, 30/100/30): the
+    crit is told apart by size, its colour is the same family as the normal number and barely stronger. Needs the
+    owner: whether the pop reads as a pop in motion (stills cannot show it) and whether the crit colours should be more
+    accented.
 
 - Grif's name and item tints (2026-12-08, branch `fix/grif-name-item-tint`, `systems/bosses.md` Grif "Name",
-  `systems/game_systems.md` "Item quality" Model tint). Not yet run in game: `grif_name_natives`, `grif_kill_announce`,
-  `grif_name`, `item_tint_fields`, `item_tint_tiers`. Open:
-  - Unverified engine facts: whether `BlzGetItemIntegerField(ITEM_IF_TINTING_COLOR_*)` reads the object tint
-    (`item_tint_fields` fails with "reads no tint" if it gives 0, as the unit tint fields did for Askara); whether the
-    tint shows on the dropped model only or also on the inventory icon and the shop button (icons are textures, expected
-    untinted).
-  - Needs eyes on screen: the four tints on the stock model (capture `item_tint_tiers`: green / blue / orange readable,
-    detail kept, common unchanged), Grif's unit panel with "Grif" and the grey title on the second line (capture
-    `grif_name`).
+  `systems/game_systems.md` "Item quality" Model tint). G10 run: the five tests green. Open:
+  - ~~Whether `BlzGetItemIntegerField(ITEM_IF_TINTING_COLOR_*)` reads the object tint~~ (it does). Not captured: the
+    inventory icon and the shop button (icons are textures, expected untinted).
+  - ~~The four tints on the stock model~~ (capture `item_tint_tiers`: white, green, blue, orange chests, detail kept; table
+    unchanged). Grif's unit panel shows only "Grif" (olive): the grey title on the second line does not show there, as
+    for Amatista; the name plate on hover was not captured. Balar's object data name misses its `|r` after "Balar".
+- Panel borders (2026-12-08, G10, `systems/game_systems.md` "Stat panel" Border): the stat panel and the boss meter have
+  the gold tooltip edge. Needs the owner: 16:9 and multiplayer (frames are created for everyone, shown locally); World
+  Editor keeping the three new imports (`RestoriaPanelBorder.fdf` / `.toc`, `RestoriaClear.blp`, listed in `war3map.imp`).
 
 ## Decisions for the owner
 - Avoidance cap (2026-12-07, `feat/combat-stats`): Dodge + Parry together avoid at most 50 % of auto attacks

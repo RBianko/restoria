@@ -459,7 +459,8 @@ tick; a second cast skill ordered during the first cancels the first. Neither ch
 unpaid.
 
 Bar draw rate: the screen bar has its own periodic timer, `CastBar.FRAME` 1/60 s, running only while a screen bar
-fills; it sets the fill every frame and the text when the 0.1 s countdown changes. The `Cast` rules keep the 0.05 s
+fills; it sets the fill every frame and the text when the 0.1 s countdown changes. The fill is timed on
+`Clock.fine()`: on `Clock.now()` (1/16 s steps) the value changed only 16 times a second in game (G10, 2026-12-08). The `Cast` rules keep the 0.05 s
 tick (deadlines, end-cast within one tick counts as done, the Thermal Shock arithmetic in 5.2), so no cast time
 moved; boss overhead bars stay on that tick.
 

@@ -498,14 +498,16 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   a random -30..30 (`CritPop.OFFSET`, a velocity stopped at the peak) so that two crits on one target do not print on each
   other; no upward velocity. The pop lives 1.3 s, shorter than any floating number (2.0 s physical, 2.7 s magic and heal),
   so it never holds a text tag longer. One shared timer (`CritPop.TICK` 0.02 s) re-sets the text height of every live pop
-  (`SetTextTagText`) from its age on `Clock.now()`, drops a pop at 0.20 s and pauses when none is live
+  (`SetTextTagText`) from its age on `Clock.fine()` (`Clock.now()` moves in 1/16 s steps, `systems/libs.md` "G10"), drops a pop at 0.20 s and pauses when none is live
   (`CritPop.running()`, `CritPop.liveCount()`); nothing per number is left behind, the engine's lifespan destroys the tag.
   Colours (`CritPop.COLORS`, `CritPop.color(source, crit)`, percent RGB, normal -> crit): physical on a Neutral Hostile
   target `creep` 100/30/30 -> 100/20/20, physical on any other unit `unit` 90/90/90 -> 100/100/100, magic 60/60/100 ->
   45/60/100, heal 5/100/10 -> 30/100/30 (no gold). A normal number looks as before (magic and heal ones start at the
   unit's feet). "Dodge" / "Parry" / "Block" are white, size 10, from the overhead anchor at 100 with a 70-110 degree
   spread; summed heal numbers (`Heal.showNumber`) are plain green ones. Captures (gold crits, before the pop)
-  `~/Downloads/claude/restoria/screens/crit_number{,_snow}{,_crop}.png`, `dodge_parry_tag{,_crop}.png`.
+  `~/Downloads/claude/restoria/screens/crit_number{,_snow}{,_crop}.png`, `dodge_parry_tag{,_crop}.png`; of the pop (G10,
+  2026-12-08) `crit_pop{,_snow}_{early,settled,hold,peak_held}{,_crop}.png`: crit clearly larger than the plain hit, still
+  after its kick, readable on grass and snow.
   `Heal.apply` returns `healed, crit`.
 - Tests: `tests/combat_stats_test.lua` (pure rules, the engine with a fake roll: per kind, `NO_CRIT`, non-hero units, area
   targets, forced crits, heals, avoidance order and cap, block: floor, cap, order after avoid, crit and onBefore, tags and
@@ -872,8 +874,8 @@ the hero's own value, white otherwise; every value is "-" before the pick.
   of the hero (`Items.onChanged`; natives still count an item inside its drop event), a hero level up, the index of a
   new hero of that player (profession swap, `-load`), and every `StatPanel.TICK` (1 s); never while closed.
   `StatPanel.refreshes(p)` counts them, `StatPanel.model(p)` is the last model.
-- **Frames** (`StatPanelPanel`, by type, no fdf / toc / imports, the boss damage meter's look): a black
-  `SIMPLESTATUSBAR` plate under `ConsoleUI` (`teamcolor00` tinted black, alpha 210), `TEXT` frames on a `FRAME` root under
+- **Frames** (`StatPanelPanel`, by type, the boss damage meter's look): a black
+  `SIMPLESTATUSBAR` plate under `ConsoleUI` (`teamcolor00` tinted black, alpha 235), `TEXT` frames on a `FRAME` root under
   `ORIGIN_FRAME_GAME_UI`: gold block titles (`|cffffcc00`) with a thin gold line under each, grey labels (`|cffbbbbbb`),
   values white (`|cffffffff`) or green (`|cff40ff40`), right-aligned in the same block width; the meter's `BTNCancel` close
   button at the top right; the stats button a typeless `BUTTON` with a `BTNStatUp` icon on `ORIGIN_FRAME_GAME_UI`,
@@ -886,6 +888,16 @@ the hero's own value, white otherwise; every value is "-" before the pick.
   Button `LAYOUT.button` top left (0.567, 0.157), 0.022 square (the minimap buttons' size): on the console wall above the
   right end of the inventory title, left of the command card (x 0.598), covering no slot, the title or the texts.
   Captures `~/Downloads/claude/restoria/screens/stat_panel{,_snow,_button}{,_crop}.png`, `stat_panel_full.png`.
+- **Border** (2026-12-08, owner: "дешёвый UI Frame (бордеры) ... золотая обводка"): `PanelBorder` (`systems/panel_border.lua`),
+  shared by the stat panel and the boss meter. `PanelBorder.create(root, n)` loads `war3mapImported\RestoriaPanelBorder.toc` once
+  and creates the `RestoriaPanelBorder` template (`RestoriaPanelBorder.fdf`: `BACKDROP`, edge
+  `UI\Widgets\ToolTips\Human\human-tooltip-border.blp`, corner size 0.008, all corners and sides, background the
+  transparent `war3mapImported\RestoriaClear.blp`) as a child of the panel's root, so it hides and shows with the panel; it is
+  disabled (no clicks). `PanelBorder.place(f, x, y, w, h)` puts it `PanelBorder.OUTSET` (0.002) outside the plate on every
+  side; the meter re-places it whenever its plate changes height. Created for every player in `create()`, shown only through the
+  root's local visibility. If the toc does not load, a chat line says so and the panels have no border. The plate's darkness
+  and the text layout are unchanged. Captures `stat_panel_border`, `stat_panel_snow`, `dps_meter_border`, `stat_panel_full`
+  (2026-12-08: closed gold edge with round corners at all four, the same gold as the player board's edge).
 - **Labels** follow the owner's table (Intellect, HP, MP, HP/s, MP/s, Move Speed), not the item tooltip glossary
   (`style.md`).
 - **Tests.** Plain: `tests/stat_panel_test.lua` (every row's value and format from a geared and a bare fixture, the
@@ -895,10 +907,11 @@ the hero's own value, white otherwise; every value is "-" before the pick.
   `stat_panel_command_toggles`, `stat_panel_rows_match_natives` (the picked hero, then a tier-1 hero one level below its
   tier-2 row: bare and all white, with `I03E` (+8 attributes, +150 HP, +5 HP/s) green, after a level up, after
   `Professions.swap`; every row equals the natives and `Stats.get` and the frame text), `stat_panel_button_toggles`
-  (`BlzFrameClick` on the stats and close buttons), `stat_panel_closed_runs_no_refresh`, `stat_panel_measured_rates`
+  (`BlzFrameClick` on the stats and close buttons), `panel_borders_follow_visibility` (both borders exist, hidden with their
+  panel, shown with it, wrap the plate), `stat_panel_closed_runs_no_refresh`, `stat_panel_measured_rates`
   (on a bare `H001`, then with `I03E`, `I030`, `I031`: HP/s and MP/s over 3 s, damage reduction from two 200 physical
   hits at the hero's armor and at armor 0, the attack interval from 5 swings on a paused footman; `FACT` lines), captures
-  `stat_panel_screenshot` (`stat_panel_button` closed, `stat_panel` open with two scripted buffs, `stat_panel_snow` the
+  `stat_panel_screenshot` (`stat_panel_button` closed, `stat_panel_border` (was `stat_panel`) open with two scripted buffs, `stat_panel_snow` the
   camera over snow) and `stat_panel_full` inside `board_screenshot` (fake board expanded, fake boss meter, panel open).
 
 ## Suspicious code
@@ -1076,4 +1089,5 @@ defaults; 2026-12-08: `tools/objops/fix-grif-name-item-tint_w3t.json`, 218 entri
 tint and 36 a leftover one, 100, 255, 100 or 100, 100, 100); `lint` fails on an equipment item whose tint is not its
 tier's, so a new item or a changed quality needs a rerun. Non-equipment keeps its own tints (books, materials, potions,
 recipes, quest items). Tests: `tests/item_tint_test.py`, autotests `item_tint_fields` (the engine's
-`ITEM_IF_TINTING_COLOR_*` for I006 / I000 / I03N / I598), capture `item_tint_tiers` (the four on open ground).
+`ITEM_IF_TINTING_COLOR_*` for I006 / I000 / I03N / I598), capture `item_tint_tiers` (the four on open ground; G10 2026-12-08: the engine reads the object tint, the four chests read
+white, green, blue, orange with their detail kept, `item_tint_tiers{,_crop}.png`).
