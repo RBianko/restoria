@@ -6,6 +6,7 @@ Stats = {
 do
 	local STATS = {
 		"spellPower", "healPower", "critChance", "critDamage", "spellCritChance", "spellCritDamage", "castingSpeed", "dodge", "parry",
+		"blockChance", "blockAmount",
 	}
 	local isStat = {}
 	for i = 1, #STATS do

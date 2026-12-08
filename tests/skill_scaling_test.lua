@@ -122,9 +122,12 @@ check(HeroPassives.spiritBonus(3, 37) == 4, "12 % of 37 = 4.44 -> 4")
 check(near(HeroPassives.steelArmor(1, 50), 3) and near(HeroPassives.steelArmor(5, 100), 9), "Steel Armor 1..5 + 0.04 x STR")
 check(HeroPassives.courage(1, 50) == 3 and HeroPassives.courage(5, 75) == 8, "Call of Courage 2..6 + 0.02 x STR, rounded")
 check(near(HeroPassives.druidBlock(2, 60), 13.5) and near(HeroPassives.druidBlock(5, 100), 25), "Druid Armour 5..15 + 0.1 x STR")
-check(near(HeroPassives.blocked(100, 13.5, 3), 86.5), "block subtracts")
-check(near(HeroPassives.blocked(10, 13.5, 3), 3), "never below the minimum")
-check(near(HeroPassives.blocked(2, 13.5, 3), 2), "hits under the minimum stay")
+for level = 1, 5 do
+	local chance, amount = HeroPassives.druidArmour(level, 80)
+	check(near(chance, 0.25) and near(amount, 2.5 + 2.5 * level + 8), "Druid Armour level " .. level .. ": 25 % to block " .. (2.5 + 2.5 * level) .. " + 0.1 x STR")
+end
+check(select(1, HeroPassives.druidArmour(0, 80)) == 0 and select(2, HeroPassives.druidArmour(0, 80)) == 0, "no Druid Armour, no block")
+check(HeroPassives.blocked == nil and HeroPassives.BLOCK_CHANCE == nil, "the private block roll is gone")
 local rageMultipliers = {1.5, 1.75, 2.0, 2.25, 2.5}
 for level = 1, 5 do
 	local chance, damage = HeroPassives.rageStrike(level)

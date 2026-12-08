@@ -241,8 +241,9 @@ do
 			BlzSetUnitDiceNumber(source, 1, 0)
 			BlzSetUnitDiceSides(source, 1, 0)
 			IssueTargetOrder(source, "attack", hero)
-			local roll = SoulWarden.roll
-			local function hitOnce(forced)
+			local random, roll = CombatStats.random, SoulWarden.roll
+			local function hitOnce(value, forced)
+				CombatStats.random = function() return value end
 				SoulWarden.roll = function() return forced end
 				local since = #events
 				local found = nil
@@ -258,19 +259,22 @@ do
 				return found
 			end
 			local ok, err = pcall(function()
-				AT_Equal(SoulWarden.blockChance(hero), 25, "Bear block chance at level 1")
-				local plain, blocked = hitOnce(false), hitOnce(true)
 				local block = SoulWarden.block(GetHeroStr(hero, true))
+				AT_Check(near(Stats.get(hero, "blockChance"), 0.25, 0.0001), "Bear block chance at level 1: " .. Stats.get(hero, "blockChance"))
+				AT_Check(near(Stats.get(hero, "blockAmount"), block, 0.0001), "Bear block amount " .. Stats.get(hero, "blockAmount"))
+				local plain, blocked = hitOnce(0.99, false), hitOnce(0.00, false)
 				AT_Log("INFO A2U4 Bear: plain " .. tostring(plain) .. ", blocked " .. tostring(blocked) .. ", block " .. block)
 				AT_Check(plain ~= nil and blocked ~= nil, "no attack events")
 				AT_Check(near(plain - blocked, block, 0.05), "Bear blocks 20 + 0.25 x STR")
+				AT_Check(near(hitOnce(0.2499, false), blocked, 0.05) and near(hitOnce(0.2501, false), plain, 0.05), "Bear blocks on a roll under 25 % only")
 				setAgi(hero, GetHeroStr(hero, true) + 20)
-				local dodged, landed = hitOnce(true), hitOnce(false)
+				AT_Equal(Stats.get(hero, "blockChance"), 0, "no block in Wolf mode")
+				local dodged, landed = hitOnce(0.99, true), hitOnce(0.99, false)
 				AT_Log("INFO A2U4 Wolf: dodged " .. tostring(dodged) .. ", landed " .. tostring(landed))
 				AT_Check(dodged == 0 and landed ~= nil and landed > 0, "Wolf dodges an attack")
-				AT_Equal(SoulWarden.dodgeChance(1), 8, "dodge chance at level 1")
+				AT_Check(near(SoulWarden.dodgeChance(1), 0.08, 0.0001), "dodge chance at level 1")
 			end)
-			SoulWarden.roll = roll
+			CombatStats.random, SoulWarden.roll = random, roll
 			SetUnitInvulnerable(hero, true)
 			if not ok then
 				error(err, 0)

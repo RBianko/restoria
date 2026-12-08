@@ -81,6 +81,14 @@ do
 		end
 		critical(event, own)
 		runAll(beforeHandlers, event)
+		-- Block takes its flat amount off what every onBefore handler left, before the onFinal floors and caps.
+		if own == nil and isAttack and Damage.rules.block ~= nil and event.amount > 0 then
+			local left = SafeCall(Damage.rules.block, event)
+			if left ~= nil and left < event.amount then
+				event.blocked = event.amount - left
+				event.amount = left
+			end
+		end
 		runAll(finalHandlers, event)
 		if event.amount < 0 then
 			event.amount = 0

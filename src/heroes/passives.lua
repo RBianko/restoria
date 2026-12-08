@@ -1,7 +1,6 @@
 HeroPassives = {
 	TICK = 1.00,
-	BLOCK_CHANCE = 25,
-	BLOCK_MINIMUM = 3.00,
+	DRUID_BLOCK_CHANCE = 0.25,
 	RAGE_CRIT_CHANCE = 0.20,
 	RAGE_CRIT_DAMAGE = 0.25,
 }
@@ -35,19 +34,20 @@ do
 		return DRUID_BLOCK[level] + 0.10 * str
 	end
 
+	-- Druid Armour A01B: block chance and amount.
+	function HeroPassives.druidArmour(level, str)
+		if level <= 0 then
+			return 0.00, 0.00
+		end
+		return HeroPassives.DRUID_BLOCK_CHANCE, HeroPassives.druidBlock(level, str)
+	end
+
 	-- Rage Strike A012: x1.5 / 1.75 / 2 / 2.25 / 2.5 at 20 %, as the engine crit it replaced.
 	function HeroPassives.rageStrike(level)
 		if level <= 0 then
 			return 0.00, 0.00
 		end
 		return HeroPassives.RAGE_CRIT_CHANCE, HeroPassives.RAGE_CRIT_DAMAGE * (level - 1)
-	end
-
-	function HeroPassives.blocked(amount, block, minimum)
-		if amount <= minimum then
-			return amount
-		end
-		return math.max(amount - block, minimum)
 	end
 
 	-- In this order: Spirit of Struggle and Brand of Light change stats, the others (and Steel Armor after them) read them. Base stats keep a bonus from feeding itself.
@@ -129,18 +129,17 @@ do
 	end
 
 	function HeroPassives.blockChance(unit)
-		return GetUnitAbilityLevel(unit, DRUID_ARMOUR) > 0 and HeroPassives.BLOCK_CHANCE or 0
+		return GetUnitAbilityLevel(unit, DRUID_ARMOUR) > 0 and HeroPassives.DRUID_BLOCK_CHANCE * 100 or 0
 	end
 
-	local function onBeforeDamage(event)
-		if not event.isAttack or event.target == nil then
+	local function druidArmourStats(unit, totals)
+		local level = GetUnitAbilityLevel(unit, DRUID_ARMOUR)
+		if level == 0 then
 			return
 		end
-		local level = GetUnitAbilityLevel(event.target, DRUID_ARMOUR)
-		if level == 0 or GetRandomInt(1, 100) > HeroPassives.BLOCK_CHANCE then
-			return
-		end
-		event.amount = HeroPassives.blocked(event.amount, HeroPassives.druidBlock(level, GetHeroStr(event.target, true)), HeroPassives.BLOCK_MINIMUM)
+		local chance, amount = HeroPassives.druidArmour(level, GetHeroStr(unit, true))
+		totals.blockChance = totals.blockChance + chance
+		totals.blockAmount = totals.blockAmount + amount
 	end
 
 	local function rageStrikeStats(unit, totals)
@@ -167,8 +166,8 @@ do
 				row.handle = ConvertAbilityRealLevelField(FourCC(row.field))
 			end
 		end
-		Damage.onBefore(onBeforeDamage)
 		Stats.addSource(rageStrikeStats, {live = true})
+		Stats.addSource(druidArmourStats, {live = true})
 		Items.onChanged(HeroPassives.refresh)
 		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, HeroPassives.refresh)
 		OnUnitDeindex(function()

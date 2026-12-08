@@ -28,7 +28,18 @@ function InitTrig_Configuration()
 	TriggerAddAction(gg_trg_Configuration, Trig_ConfigurationActions)
 end
 
+local function defenseTag(text, target)
+	local tag = CreateTextTagUnitBJ(text, target, 0.00, 10.00, 100.00, 100.00, 100.00, 0.00)
+	SetTextTagVelocityBJ(tag, 100.00, GetRandomReal(70.00, 110.00))
+	SetTextTagPermanent(tag, false)
+	SetTextTagLifespan(tag, udg_Text_Duration)
+	SetTextTagFadepoint(tag, 0.65)
+end
+
 Damage.onAfter(function(event)
+	if event.blocked ~= nil then
+		defenseTag("Block", event.target)
+	end
 	if event.amount <= 0 then
 		return
 	end
@@ -64,9 +75,5 @@ Damage.onAfter(function(event)
 end)
 
 Damage.onAvoided(function(event)
-	local tag = CreateTextTagUnitBJ(event.avoided == "dodge" and "Dodge" or "Parry", event.target, 0.00, 10.00, 100.00, 100.00, 100.00, 0.00)
-	SetTextTagVelocityBJ(tag, 100.00, GetRandomReal(70.00, 110.00))
-	SetTextTagPermanent(tag, false)
-	SetTextTagLifespan(tag, udg_Text_Duration)
-	SetTextTagFadepoint(tag, 0.65)
+	defenseTag(event.avoided == "dodge" and "Dodge" or "Parry", event.target)
 end)

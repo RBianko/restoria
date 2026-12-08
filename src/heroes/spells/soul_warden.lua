@@ -11,12 +11,11 @@ SoulWarden = {
 	BLEED_TICKS = 4,
 	FORM_TIME = 15.00,
 	FORM_SCALE = 1.30,
-	FORM_BLOCK = 15,
+	FORM_BLOCK = 0.15,
 	FORM_WOLF_SPEED = 0.25,
 	FORM_WOLF_MOVE = 0.15,
 	BLOCK_FLAT = 20.00,
 	BLOCK_STR = 0.25,
-	BLOCK_MINIMUM = 3.00,
 	PRIMAL_SHARE = 0.25,
 	BEAST_TAUNT = 300.00,
 	BEAST_TAUNT_STEP = 3.00,
@@ -36,9 +35,9 @@ do
 	local REND_BONUS = {0.15, 0.17, 0.19, 0.21, 0.23}
 	local FORM_REDUCTION = {0.20, 0.25, 0.30, 0.35, 0.40}
 	local FORM_LIFESTEAL = {0.15, 0.17, 0.19, 0.21, 0.23}
-	local BLOCK_CHANCE = {25, 27, 29, 31, 33}
+	local BLOCK_CHANCE = {0.25, 0.27, 0.29, 0.31, 0.33}
 	local WOLF_SPEED = {0.10, 0.12, 0.14, 0.16, 0.18}
-	local DODGE_CHANCE = {8, 9, 10, 11, 12}
+	local DODGE_CHANCE = {0.08, 0.09, 0.10, 0.11, 0.12}
 	local LEAP_EFFECT = "Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl"
 	local BOUND_EFFECT = "Abilities\\Spells\\NightElf\\SpiritOfVengeance\\SpiritOfVengeanceBirthMissile.mdl"
 	local REND_EFFECT = "Objects\\Spawnmodels\\Critters\\Albatross\\CritterBloodAlbatross.mdl"
@@ -105,6 +104,17 @@ do
 		return SoulWarden.BLOCK_FLAT + SoulWarden.BLOCK_STR * str
 	end
 
+	-- Primal Balance: dodge in Wolf mode, block in Bear mode (more while a Spirit Form cast in Bear mode lasts).
+	function SoulWarden.primalStats(level, mode, bearForm, str)
+		if level <= 0 then
+			return 0.00, 0.00, 0.00
+		end
+		if mode == "wolf" then
+			return DODGE_CHANCE[level], 0.00, 0.00
+		end
+		return 0.00, BLOCK_CHANCE[level] + (bearForm and SoulWarden.FORM_BLOCK or 0.00), SoulWarden.block(str)
+	end
+
 	function SoulWarden.formOf(unit)
 		local form = forms[unit]
 		if form ~= nil and form.ends > Clock.now() then
@@ -123,7 +133,7 @@ do
 			return 0
 		end
 		local form = SoulWarden.formOf(unit)
-		return BLOCK_CHANCE[level] + ((form ~= nil and form.mode == "bear") and SoulWarden.FORM_BLOCK or 0)
+		return math.floor(100 * (BLOCK_CHANCE[level] + ((form ~= nil and form.mode == "bear") and SoulWarden.FORM_BLOCK or 0)) + 0.5)
 	end
 
 	function SoulWarden.beastsOf(unit)
@@ -415,24 +425,28 @@ do
 		end
 	end
 
-	-- Registered in init, after Difficulty, so the block takes a flat amount off the final hit like Druid Armour.
 	local function onPrimalBalance(event)
 		local target = event.target
 		if not event.isAttack or target == nil or event.amount <= 0 then
 			return
 		end
 		local level = GetUnitAbilityLevel(target, PRIMAL)
-		if level == 0 then
-			return
-		end
-		if SoulWarden.mode(target) == "bear" then
-			if SoulWarden.roll(SoulWarden.blockChance(target)) then
-				event.amount = HeroPassives.blocked(event.amount, SoulWarden.block(GetHeroStr(target, true)), SoulWarden.BLOCK_MINIMUM)
-			end
-		elseif SoulWarden.roll(DODGE_CHANCE[level]) then
+		if level > 0 and SoulWarden.mode(target) == "wolf" and SoulWarden.roll(math.floor(100 * DODGE_CHANCE[level] + 0.5)) then
 			event.amount = 0.00
 			floating(target, "dodge", 140, 200, 255)
 		end
+	end
+
+	local function primalBalanceStats(unit, totals)
+		local level = GetUnitAbilityLevel(unit, PRIMAL)
+		if level == 0 then
+			return
+		end
+		local str = GetHeroStr(unit, true)
+		local form = SoulWarden.formOf(unit)
+		local _, chance, amount = SoulWarden.primalStats(level, SoulWarden.modeOf(str, GetHeroAgi(unit, true)), form ~= nil and form.mode == "bear", str)
+		totals.blockChance = totals.blockChance + chance
+		totals.blockAmount = totals.blockAmount + amount
 	end
 
 	local function onAfterDamage(event)
@@ -455,6 +469,7 @@ do
 
 	function SoulWarden.init()
 		Damage.onBefore(onPrimalBalance)
+		Stats.addSource(primalBalanceStats, {live = true})
 		OnUnitDeindex(function()
 			local unit = GetIndexedUnit()
 			if forms[unit] ~= nil then
