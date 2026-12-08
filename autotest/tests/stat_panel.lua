@@ -417,4 +417,27 @@ do
 		end)
 		AT_Check(closed(), "panel left open")
 	end)
+
+	AT_Test("stat_panel_caster_screenshot", function()
+		withPlayerHero("H00H", 50, QUIET_X, QUIET_Y, function(hero)
+			for _, code in ipairs({"I513", "I514", "I515"}) do
+				local _, kept = give(hero, code)
+				AT_Check(kept, "the mage refused " .. code)
+			end
+			SelectUnitForPlayerSingle(hero, P)
+			SetCameraPosition(GetUnitX(hero), GetUnitY(hero))
+			AT_Wait(0.6)
+			StatPanel.show(P)
+			AT_Wait(0.3)
+			AT_Check(opened(), "panel not shown")
+			local model = matches(hero, "caster screenshot")
+			AT_Log("INFO stat_panel_caster MP/s row " .. R.find(model, "manaRegen").text .. ", HP/s row " .. R.find(model, "lifeRegen").text
+				.. ", armor " .. string.format("%.2f", BlzGetUnitArmor(hero)) .. " row " .. R.find(model, "armor").text)
+			AT_Check(R.find(model, "armor").text ~= "-0", "the armor row shows a negative zero")
+			ClearTextMessages()
+			AT_Log("INFO SCREENSHOT items2_panel_caster")
+			AT_Wait(0.60)
+		end)
+		AT_Check(closed(), "panel left open")
+	end)
 end

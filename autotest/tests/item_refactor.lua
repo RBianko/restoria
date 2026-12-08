@@ -739,4 +739,67 @@ do
 	AT_Test("item_refactor_2_tooltip", function()
 		hoverShot(50, "I513", "item_refactor_2_tooltip")
 	end)
+
+	AT_Test("items2_tooltip_girdle", function()
+		hoverShot(50, "I512", "items2_girdle")
+	end)
+
+	AT_Test("items2_tooltip_hushwand", function()
+		hoverShot(40, "I03R", "items2_hushwand")
+	end)
+
+	AT_Test("items2_tooltip_gloves", function()
+		hoverShot(30, "I58C", "items2_gloves")
+	end)
+
+	AT_Test("items2_tooltip_ring", function()
+		hoverShot(10, "I00L", "items2_ring")
+	end)
+
+	local function setBuffShot(items, buff, name)
+		FV_WithHero(50, function(hero)
+			moveToQuietSpot(hero)
+			clearSlots(hero)
+			SetUnitInvulnerable(hero, false)
+			BT_Guarded[hero] = true
+			local ok, err = pcall(function()
+				for _, code in ipairs(items) do
+					give(hero, code)
+				end
+				local index = nil
+				AT_WaitUntil(function()
+					local list = BuffBar.rows(P).buffs
+					for i = 1, #list do
+						if list[i].key == buff then
+							index = i
+						end
+					end
+					return index ~= nil
+				end, 3.0, 0.05)
+				AT_Check(index ~= nil, buff .. " not on the buff bar")
+				ClearSelection()
+				SelectUnit(hero, true)
+				SetCameraPosition(GetUnitX(hero), GetUnitY(hero))
+				ClearTextMessages()
+				AT_Wait(0.5)
+				BuffBarPanel.showTooltip(1, index, true)
+				AT_Log("INFO SCREENSHOT " .. name)
+				AT_Wait(0.6)
+				BuffBarPanel.showTooltip(1, index, false)
+			end)
+			ClearSelection()
+			BT_Guarded[hero] = nil
+			SetUnitInvulnerable(hero, true)
+			clearSlots(hero)
+			AT_Check(ok, err)
+		end)
+	end
+
+	AT_Test("items2_set_buff_gravewatch", function()
+		setBuffShot({"I510", "I511", "I512"}, "B5I2", "items2_set_gravewatch3")
+	end)
+
+	AT_Test("items2_set_buff_mourning", function()
+		setBuffShot({"I513", "I514", "I515"}, "B5I5", "items2_set_mourning3")
+	end)
 end

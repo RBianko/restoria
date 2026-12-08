@@ -32227,9 +32227,14 @@ do
 		return math.tointeger(math.floor(x + 0.5)) or math.floor(x + 0.5)
 	end
 
-	local function trim(x)
+	-- The engine gives some heroes armor -0.0 (H00H); the panel shows 0.
+	local function oneDecimal(x)
 		local text = string.format("%.1f", x)
-		return (text:gsub("%.0$", ""))
+		return text == "-0.0" and "0.0" or text
+	end
+
+	local function trim(x)
+		return (oneDecimal(x):gsub("%.0$", ""))
 	end
 
 	function R.integer(x)
@@ -32237,7 +32242,7 @@ do
 	end
 
 	function R.decimal(x)
-		return string.format("%.1f", x)
+		return oneDecimal(x)
 	end
 
 	function R.seconds(x)
@@ -32245,7 +32250,7 @@ do
 	end
 
 	function R.percent(x)
-		return string.format("%.1f %%", x * 100)
+		return oneDecimal(x * 100) .. " %"
 	end
 
 	function R.multiplier(x)

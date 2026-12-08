@@ -22,6 +22,14 @@ local function test(name, fn)
 	tests[#tests + 1] = {name = name, fn = fn}
 end
 
+test("negative zero reads as zero", function()
+	equal(R.armor(-0.0), "0", "armor -0.0")
+	equal(R.armor(-0.04), "0", "armor -0.04")
+	equal(R.armor(-1.5), "-1.5", "negative armor")
+	equal(R.decimal(-0.0), "0.0", "decimal -0.0")
+	equal(R.percent(-0.0001), "0.0 %", "percent -0.01 %")
+end)
+
 local function stats(values)
 	local s = {}
 	for i = 1, #R.STATS do
