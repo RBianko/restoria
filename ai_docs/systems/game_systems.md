@@ -455,7 +455,8 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   under the cap with item dodge; Bear mode `blockChance` 0.25-0.33, +0.15 while a Spirit Form cast in Bear mode lasts,
   `blockAmount` 20 + 0.25 x STR; a hero has one profession, so the two block sources never meet); parry from Steel Armor
   A008 (1 % per rank) and Bulwark A2D1 (5 / 5.8 / 6.5 / 7.3 / 8 %), one live source `HeroPassives.armorParry` that counts
-  Bulwark alone if a hero ever held both (`heroes.md`). Audit of the engine's own
+  Bulwark alone if a hero ever held both (`heroes.md`); casting speed from Regeneration of Magic A018 (3 % per rank,
+  `HeroPassives.magicCastingSpeed`). Audit of the engine's own
   crit and evasion: no other hero skill (the `AEev` passive icons A2D4, A2F4, A2H3, A2O3, A2R1, A2U4 have `Eev1` 0) and no
   item or set ability uses them now; creeps keep theirs (`ACct` on n002 n004 n005 n00N n012 n013, `ACev` on n00J, bash
   `ACbh` / `ANbh` on nerw n008 n00G n00W), which is outside the rule.

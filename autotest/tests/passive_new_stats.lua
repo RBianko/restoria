@@ -22,6 +22,11 @@ do
 		avoided[#avoided + 1] = {target = e.target, kind = e.avoided}
 	end)
 
+	local castLog = {}
+	Cast.on(function(event, state)
+		castLog[#castLog + 1] = {event = event, caster = state.caster, id = state.id, time = state.time, at = Clock.now()}
+	end)
+
 	local spawned = {}
 	local originalRandom = CombatStats.random
 
@@ -151,6 +156,27 @@ do
 		return n
 	end
 
+	local function castOf(since, hero, event)
+		for i = since + 1, #castLog do
+			if castLog[i].caster == hero and castLog[i].event == event then
+				return castLog[i]
+			end
+		end
+		return nil
+	end
+
+	-- Ice Magic A01G: a 1.5 s Cast skill.
+	local function iceMagic(hero, target)
+		local id = FourCC("A01G")
+		SetUnitState(hero, UNIT_STATE_MANA, 1000)
+		BlzEndUnitAbilityCooldown(hero, id)
+		local since = #castLog
+		AT_Check(IssueTargetOrder(hero, "magicleash", target), "A01G order rejected")
+		AT_Check(AT_WaitUntil(function() return castOf(since, hero, "finish") ~= nil end, 4, 0.02), "A01G cast did not finish")
+		local start, finish = castOf(since, hero, "start"), castOf(since, hero, "finish")
+		return start.time, finish.at - start.at
+	end
+
 	-- Steel Armor A008: +1 % Parry per rank on the Knight, read by the common avoid rule, gone when the skill is.
 	AT_Test("pns_steel_armor_parry", function()
 		withHero("H00A", 20, function(hero)
@@ -233,5 +259,42 @@ do
 				end
 			end)
 		end
+	end)
+
+	-- Regeneration of Magic A018: +3 % Casting Speed per rank; a cast at rank 5 is measured against one without the skill.
+	AT_Test("pns_magic_regen_casting_speed", function()
+		withHero("H00H", 20, function(hero)
+			AT_Equal(Stats.get(hero, "castingSpeed"), 0, "no Casting Speed before Regeneration of Magic")
+			checkPanel("castingSpeed", 0, "Mage without Regeneration of Magic")
+			for level = 1, 5 do
+				learn(hero, "A018", level)
+				AT_Check(near(Stats.get(hero, "castingSpeed"), 0.03 * level), "Regeneration of Magic " .. level .. ": " .. Stats.get(hero, "castingSpeed"))
+				checkPanel("castingSpeed", 0.03 * level, "Regeneration of Magic " .. level)
+			end
+			local regen = BlzGetAbilityRealLevelField(BlzGetUnitAbility(hero, FourCC("A018")), ConvertAbilityRealLevelField(FourCC("Hab1")), 4)
+			AT_Check(near(regen, 0.25, 0.001), "the mana regeneration stays: Hab1 level 5 " .. regen)
+			local other = otherUnit(P, "hfoo", 200)
+			learn(other, "A018", 5)
+			AT_Equal(Stats.get(other, "castingSpeed"), 0, "a non-hero unit with Regeneration of Magic")
+
+			learn(hero, "A01G", 1)
+			local target = otherUnit(AGGRO, "hfoo", 300)
+			BlzSetUnitMaxHP(target, 1000000)
+			SetWidgetLife(target, 1000000)
+			PauseUnit(target, true)
+			local time, took = iceMagic(hero, target)
+			AT_Log("INFO pns_magic_regen_casting_speed rank 5: cast time " .. string.format("%.3f", time) .. ", took " .. string.format("%.3f", took))
+			AT_Check(near(time, 1.5 / 1.15, 0.001), "Ice Magic cast time at rank 5: " .. time)
+			AT_Check(math.abs(took - 1.5 / 1.15) <= 0.1, "the rank 5 cast took " .. took)
+
+			UnitRemoveAbility(hero, FourCC("A018"))
+			AT_Equal(Stats.get(hero, "castingSpeed"), 0, "Regeneration of Magic unlearned: no Casting Speed")
+			checkPanel("castingSpeed", 0, "Regeneration of Magic unlearned")
+			AT_Wait(0.5)
+			local plainTime, plain = iceMagic(hero, target)
+			AT_Log("INFO pns_magic_regen_casting_speed without: cast time " .. string.format("%.3f", plainTime) .. ", took " .. string.format("%.3f", plain))
+			AT_Check(near(plainTime, 1.5, 0.001), "Ice Magic cast time without the skill: " .. plainTime)
+			AT_Check(plain > took + 0.12, "the cast without the skill was not longer: " .. plain .. " vs " .. took)
+		end)
 	end)
 end

@@ -74,4 +74,14 @@ check(near(HeroPassives.armorParry(5, 2), 0.058), "Steel Armor 5 and Bulwark 2: 
 check(near(statsOf({A008 = 5, A2D1 = 1}).parry, 0.05), "both held: Bulwark's 5 %, not 10 %")
 check(statsOf({}).parry == 0, "no skill, no Parry")
 
-print("passive new stats: Steel Armor and Bulwark Parry")
+-- Regeneration of Magic A018: +3 % Casting Speed per rank, and a 1.5 s cast at rank 5 takes 1.5 / 1.15 s.
+check(HeroPassives.magicCastingSpeed(0) == 0 and statsOf({}).castingSpeed == 0, "no Regeneration of Magic, no Casting Speed")
+for level = 1, 5 do
+	check(near(HeroPassives.magicCastingSpeed(level), 0.03 * level), "Regeneration of Magic rank " .. level .. ": " .. 3 * level .. " %")
+	check(near(statsOf({A018 = level}).castingSpeed, 0.03 * level), "Regeneration of Magic rank " .. level .. " as a live source")
+	check(statsOf({A018 = level}).parry == 0, "Regeneration of Magic gives no Parry")
+end
+dofile(root .. "/src/core/cast.lua")
+check(near(Cast.timeFor({castTime = 1.5}, 1, {castingSpeed = HeroPassives.magicCastingSpeed(5)}), 1.5 / 1.15), "Ice Magic at rank 5: 1.30 s")
+
+print("passive new stats: Steel Armor and Bulwark Parry, Regeneration of Magic Casting Speed")

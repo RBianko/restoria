@@ -16206,6 +16206,7 @@ HeroPassives = {
 	RAGE_CRIT_CHANCE = 0.20,
 	RAGE_CRIT_DAMAGE = 0.25,
 	STEEL_ARMOR_PARRY = 0.01,
+	MAGIC_CASTING_SPEED = 0.03,
 }
 
 do
@@ -16265,6 +16266,10 @@ do
 		return HeroPassives.steelArmorParry(steelLevel)
 	end
 
+	function HeroPassives.magicCastingSpeed(level)
+		return HeroPassives.MAGIC_CASTING_SPEED * level
+	end
+
 	-- In this order: Spirit of Struggle and Brand of Light change stats, the others (and Steel Armor after them) read them. Base stats keep a bonus from feeding itself.
 	local FIELDS = {
 		{code = "A01E", field = "Istr", int = true, reapply = true, value = function(hero, level)
@@ -16288,6 +16293,7 @@ do
 	local RAGE_STRIKE = FourCC("A012")
 	local STEEL_ARMOR = FourCC("A008")
 	local BULWARK = FourCC("A2D1")
+	local REGENERATION_OF_MAGIC = FourCC("A018")
 
 	local applied = {}
 
@@ -16364,6 +16370,10 @@ do
 		totals.parry = totals.parry + HeroPassives.armorParry(GetUnitAbilityLevel(unit, STEEL_ARMOR), GetUnitAbilityLevel(unit, BULWARK))
 	end
 
+	local function magicRegenStats(unit, totals)
+		totals.castingSpeed = totals.castingSpeed + HeroPassives.magicCastingSpeed(GetUnitAbilityLevel(unit, REGENERATION_OF_MAGIC))
+	end
+
 	local function refreshHeroes()
 		for i = 1, 7 do
 			local hero = udg_HeroPlayer[i]
@@ -16385,6 +16395,7 @@ do
 		Stats.addSource(rageStrikeStats, {live = true})
 		Stats.addSource(druidArmourStats, {live = true})
 		Stats.addSource(armorParryStats, {live = true})
+		Stats.addSource(magicRegenStats, {live = true})
 		Items.onChanged(HeroPassives.refresh)
 		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, HeroPassives.refresh)
 		OnUnitDeindex(function()

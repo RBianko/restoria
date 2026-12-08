@@ -25,7 +25,7 @@ Reading tips:
 | `src/heroes/pet.lua` | PetToggleShow, PetTPNear, PetFollow, PetAfraidAttack, PetAfraidAttaced, PetAfraidCast, PetSyncHP, PetPotions, PetTPTown, PetLevel, PetHeroDead |
 | `src/heroes/spells/*.lua` | `Spells.register` handlers for A005, A01S, A003, A001, A000; `profession_skills.lua`: the 18 scripted profession skills from `SkillScaling` rows |
 | `src/heroes/skill_scaling.lua` | `SkillScaling` data rows, formula, tier-2 level curve (pure) |
-| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields); live `Stats` sources for A012 crit, A01B block and the Parry of A008 / A2D1; Steel Armor's STR part is a `UnitDeltas` source; its refresh also runs Bulwark, the Fallen's speed deltas and Primal Balance |
+| `src/heroes/passives.lua` | `HeroPassives`: stat-based passives recomputed from the hero (A01E, A008, A00Q fields); live `Stats` sources for A012 crit, A01B block, the Parry of A008 / A2D1 and A018 Casting Speed; Steel Armor's STR part is a `UnitDeltas` source; its refresh also runs Bulwark, the Fallen's speed deltas and Primal Balance |
 | `src/core/{clock,targets,marks,unit_deltas,dash,zones,dummy_cast,channel}.lua` | Shared skill helpers for tier-2 kits (see "Skill helpers" below) |
 | `src/commands/owner.lua` | ORPGamer, Gold, Heal, ms, fog, foggy |
 | `src/commands/player.lua` | roll, delete item, clear, zoom, time loop, time, gameinfo, siucide |
@@ -725,7 +725,7 @@ NORMAL ("Spells") attack type with magic damage.
 | A000 | Weak healing | H00K Elfie | `spells/high_elf.lua` | cast 1.0 s; (INT + 10 lvl) x (HP + 1) | `Heal.apply`; healing wave art |
 
 Profession skills: see "Profession skill formulas" below. Abilities with object data only (no script): A006, A02Z, A02U,
-A013, A00V, A017, A01L, A018, A01P, A019, A01A, A015, A00S (A012 is a `Stats` source since 2026-12-07). Profession skills are added by `Professions.grantSkills`.
+A013, A00V, A017, A01L, A01P, A019, A01A, A015, A00S (A012 is a `Stats` source since 2026-12-07, A018 since 2026-12-08). Profession skills are added by `Professions.grantSkills`.
 
 ### Profession skill formulas (balance, owner decision 2026-11-29)
 Every damage or heal profession skill is scripted: `amount = (flat + k x stat) x (1 + spellPower)` for damage and
@@ -792,6 +792,10 @@ Passives and buffs (same decision):
   record keeps the icon, levels and hero slot with `Ocr1` 0 % and `Ocr2` 1.0 (`tools/objops/feat-combat-stats_w3a.json`),
   and the learnt level is a live `Stats` source (`HeroPassives.rageStrike`): `critChance` +20 %, `critDamage` +0 / 0.25 /
   0.5 / 0.75 / 1.0, i.e. x1.5 / 1.75 / 2 / 2.25 / 2.5 on attacks and physical skills; the tooltip (`aub1`) says so.
+- A018 Regeneration of Magic (Mage, owner 2026-12-08): the Brilliance Aura (self only, Hab1 0.05..0.25 MP/s) stays
+  object data; the learnt rank is also a live `Stats` source of `castingSpeed` 3 / 6 / 9 / 12 / 15 %
+  (`HeroPassives.magicCastingSpeed`), so a `Cast` skill takes `time / (1 + castingSpeed)` (Ice Magic 1.5 s -> 1.30 s at
+  rank 5); the stat panel's Casting Speed row shows it.
 - Object data only: A017 Inspiration +10..18 %
   damage taken by the target for 8 s, CD 16, A01L Archery +20/25/30/35/40 % (back to the pre-balance values on 2026-11-30: the Archer's attack killed a zone creep in 7 to 13 s for 3 players and lost to it at level 42), A00V Weakening Scream −3..−7 armor.
 - Tests: `tests/skill_scaling_test.lua` (rows against the proposal, spell power stacking, chain shares, passive formulas);
