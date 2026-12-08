@@ -11,7 +11,7 @@ do
 			SetTextTagVelocityBJ(tag, 90.00, GetRandomReal(75.00, 105.00))
 		else
 			tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 11.00, 5.00, 100.00, 10.00, 0)
-			SetTextTagPos(tag, GetUnitX(target) - 32.00, GetUnitY(target), GetRandomReal(-32.00, 10.00))
+			SetTextTagPos(tag, GetUnitX(target) + GetRandomReal(-80.00, 16.00), GetUnitY(target), GetRandomReal(-32.00, 40.00))
 			SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
 		end
 		SetTextTagPermanent(tag, false)
