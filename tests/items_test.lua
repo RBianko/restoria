@@ -258,6 +258,21 @@ pickup(wearer, axe)
 assert(Items.isUnique(FourCC("I03X")) and not Items.isUnique(FourCC("I00A")), "unique list")
 assert(Items.isUnique(FourCC("I597")), "Cospar's Gilded Sabre")
 assert(Items.isUnique(FourCC("I520")) and Items.isUnique(FourCC("I521")) and Items.isUnique(FourCC("I522")), "Grif's uniques")
+for _, code in ipairs({"I598", "I599", "I59A", "I59B", "I02P"}) do
+	assert(Items.isUnique(FourCC(code)), code .. " is a boss unique")
+end
+UnitRemoveItem(wearer, axe)
+log = {}
+local sting = item("I02P", ITEM_TYPE_POWERUP, 2, 20)
+pickup(wearer, sting)
+assert(UnitHasItem(wearer, sting), "Sting of Amatista is accepted alone")
+log = {}
+local fetish = item("I59A", ITEM_TYPE_CHARGED, 2, 12)
+pickup(wearer, fetish)
+assert(not UnitHasItem(wearer, fetish), "Taro'zulag's Voodoo Fetish is refused next to the Sting")
+expect("msg:|cffffcc00You can equip only one |cffff8000Unique|r|cffffcc00 item.|r", "unique message for the Fetish")
+UnitRemoveItem(wearer, sting)
+pickup(wearer, axe)
 
 local lowHero = unit("H001", players[1], 1)
 udg_HeroPlayer[1] = lowHero

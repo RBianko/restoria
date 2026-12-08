@@ -283,12 +283,79 @@ class StatLines(unittest.TestCase):
         gloves = stat_problems(["+20 Agility", "+5% Attack Speed", "+5% Parry"], slot="gloves", row={"parry": 0.05})
         self.assertTrue(any("not allowed" in p for p in gloves), gloves)
 
-    def test_unique_effect_may_exceed_the_limit(self):
-        sabre = item_style.item_stat_problems("TEST", 35, "one-hand", ["Weapons", "Unique", "[Stats]", "+30 Damage", "+12 Strength",
-                                              "+3% Attack Speed", "[Parry] 10% chance to avoid an attack."], {"parry": 0.10})
-        self.assertEqual(sabre, [])
+    def test_effect_stat_line_on_a_normal_item_keeps_the_limit(self):
         plain = stat_problems(["+30 Damage", "+12 Strength", "+3% Attack Speed", "[Parry] 10% chance to avoid an attack."], row={"parry": 0.10})
         self.assertTrue(any("outside a unique effect" in p for p in plain), plain)
+
+    def test_unique_budget_floor(self):
+        table = {5: 33, 10: 55, 12: 63.8, 20: 99, 27: 129.8, 35: 168, 37: 180, 41: 204, 45: 228, 55: 250}
+        for level, want in table.items():
+            self.assertAlmostEqual(item_style.budget(level, "neck", True), want, places=6, msg=level)
+        self.assertAlmostEqual(item_style.budget(55, "two-hand", True), 450)
+        for level in range(1, 50):
+            self.assertAlmostEqual(item_style.budget(level, "ring", True),
+                                   max(6 * level - 42, 1.1 * item_style.budget(level, "ring", False)), places=6)
+
+    def unique(self, level, slot, head, lines, row=None, effect="[Duel] Challenge target enemy."):
+        tooltip = [head, "Unique", "[Stats]", *lines] + ([effect] if effect else [])
+        return item_style.item_stat_problems("TEST", level, slot, tooltip, row or {})
+
+    def test_unique_signature_over_the_limit(self):
+        cases = {
+            "below level": (5, "neck", ["+4 Strength", "+2% Critical Chance"]),
+            "above the limit": (35, "one-hand", ["+30 Damage", "+10 Strength", "+6% Critical Chance"]),
+            "above the cap": (20, "chest", ["+7 Armor", "+20 Strength"]),
+            "combat stats": (55, "ring", ["+10 Strength", "+5% Critical Chance", "+20% Critical Damage", "+5% Spell Critical Chance"]),
+        }
+        for want, (level, slot, lines) in cases.items():
+            with self.subTest(want):
+                reasons = item_style.unique_signature(level, slot, ["Neck", "Unique", "[Stats]", *lines])
+                self.assertTrue(any(r.startswith("S1") and want in r for r in reasons), reasons)
+
+    def test_unique_signature_off_slot(self):
+        cases = [
+            (37, "ring", ["+10% Casting Speed", "+12 Intelligence"], "Casting Speed on ring"),
+            (41, "neck", ["+15 Agility", "+6% Attack Speed"], "Attack Speed on neck"),
+            (45, "one-hand", ["+40 Damage", "+3 Armor"], "Armor on one-hand physical"),
+            (55, "shield slot", ["+10% Heal Power", "+100 Health"], "Health on orb"),
+            (20, "neck", ["+10 Damage", "+12 Agility"], "Damage on neck"),
+            (30, "belt", ["+10 Strength", "+5% Parry"], "Parry on belt"),
+            (30, "one-hand", ["+20 Damage", "+50 Mana"], "Mana on one-hand physical"),
+            (30, "gloves", ["+10 Agility", "+10 Movement Speed"], "Movement Speed on gloves"),
+        ]
+        for level, slot, lines, want in cases:
+            with self.subTest(want):
+                self.assertIn("S2 " + want, item_style.unique_signature(level, slot, ["Neck", "Unique", "[Stats]", *lines]))
+        self.assertEqual(item_style.unique_signature(35, "chest", ["Breast", "Unique", "[Stats]", "+4 Armor", "+5% Parry"]), [])
+
+    def test_unique_needs_a_signature_and_one_named_effect(self):
+        sabre = ["+30 Damage", "+10 Strength", "+6% Critical Chance"]
+        self.assertEqual(self.unique(35, "one-hand", "Weapons", sabre, {"critChance": 0.06}), [])
+        plain = self.unique(35, "one-hand", "Weapons", ["+30 Damage", "+12 Strength", "+3% Attack Speed"])
+        self.assertTrue(any("without a signature" in p for p in plain), plain)
+        none = self.unique(35, "one-hand", "Weapons", sabre, {"critChance": 0.06}, effect=None)
+        self.assertTrue(any("0 effect lines" in p for p in none), none)
+        two = self.unique(35, "one-hand", "Weapons", sabre + ["[Duel] One."], {"critChance": 0.06}, effect="[Rage] Two.")
+        self.assertTrue(any("2 effect lines" in p for p in two), two)
+        named = self.unique(35, "one-hand", "Weapons", sabre, {"critChance": 0.06, "parry": 0.10},
+                            effect="[Parry] 10% chance to avoid an attack.")
+        self.assertTrue(any("stat with a name" in p for p in named), named)
+
+    def test_unique_keeps_the_budget_and_line_count(self):
+        rich = self.unique(35, "one-hand", "Weapons", ["+60 Damage", "+10 Strength", "+6% Critical Chance"], {"critChance": 0.06})
+        self.assertTrue(any("VP outside" in p for p in rich), rich)
+        poor = self.unique(5, "neck", "Neck", ["+2% Critical Chance"], {"critChance": 0.02})
+        self.assertTrue(any("1 stat lines" in p for p in poor), poor)
+
+    def test_no_parry_on_a_unique_weapon(self):
+        sword = self.unique(35, "one-hand", "Weapons", ["+30 Damage", "+6 Strength", "+6% Parry"], {"parry": 0.06})
+        self.assertTrue(any("Parry on a unique weapon" in p for p in sword), sword)
+
+    def test_classic_signatures_stay_unique_from_level_25(self):
+        neck = stat_problems(["+20 Agility", "+5% Attack Speed", "+4% Critical Chance"], level=40, slot="neck", row={"critChance": 0.04})
+        self.assertTrue(any("Attack Speed on neck is a unique signature" in p for p in neck), neck)
+        low = stat_problems(["+10 Damage", "+12 Agility"], level=15, slot="neck")
+        self.assertEqual(low, [])
 
 
 class Names(unittest.TestCase):

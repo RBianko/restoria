@@ -48,7 +48,7 @@ Pickup, in order (a rejected item stops the chain: nothing later runs for it, an
 | 2 level | required hero level = item life (HP); level `< life` → dropped, floating text `Required Level: N`. The level is the unit's own, a pet `U002` included (hero level + 5, so a level-1 hero's pet carries up to level 6; owner, 2026-12-07); the hero still cannot take or use an item above its own level | any unit (non-heroes have level 0) |
 | 3 slots | `EQUIPMENT_SLOTS` / `EQUIPMENT_RULES` tables (see Equipment) → dropped, `TRIGSTR_2758..2774` to the owner | only `udg_HeroPlayer[pid]` |
 | 4 hero class | `HERO_ONLY_ITEMS` (`I013` → `H00G` Druid) → dropped, `This item can only be equipped by Druid` to the owner | all but pets `U002` |
-| 4b unique | `UNIQUE_ITEMS` (I03W, I03X, I03Y, I520, I521, I522, I597): another one already in the hero's slots → dropped, `You can equip only one Unique item.` | only `udg_HeroPlayer[pid]` |
+| 4b unique | `UNIQUE_ITEMS` (I03W, I03X, I03Y, I520, I521, I522, I597, I598, I599, I59A, I59B, I02P): another one already in the hero's slots → dropped, `You can equip only one Unique item.` | only `udg_HeroPlayer[pid]` |
 | 5 craft | `Craft.run(unit)` (see Craft): the hero and the pet craft together into the hero | any unit |
 | 6 gold coin | `GoldCoin_OnPickup`: `I029` gives rand(10..15) + 2 × unit level gold | any unit |
 | 7 notify | `Stats.refresh(unit)`, `ItemSets.refresh(unit)`, then `Items.onChanged` handlers | any unit (stats and sets count only for the hero) |
@@ -198,11 +198,11 @@ never scale. Chain trophies (`Chain.STEPS`) go into a `trophies` always group th
 
 | Boss | Lvl | always (x for 3 participants) | gear slot | recipe slot | book slot | chance groups |
 |---|---|---|---|---|---|---|
-| `vulfern` | 5 | I029 x2, I01F x3 | I02A 15, I00K 30, I02U 25, I00A 15, I00C 15 | I01B 40, I01Z 40, I01M 20 | I001 50, I002 25, I00Y 25 | materials 50: I01H x2, I020, I01J |
-| `bernaoz` | 10 | I029 x3, I01J | I012 20, I00B 25, I00L 20, I00J 20, I01L 15 | I01M 50, I01N 30, I022 20 | I00S, I004, I00W, I00X 25 each | materials 60: I01K x2, I020 x2, I01I |
-| `taro` | 12 | I029 x3, I01I (+ trophies I019) | I02C 25, I01P 25, I01O 20, I000 15, I02G 15 | I01N 50, I01M 30, I025 20 | I00U, I00V, I003, I00Z 25 each | materials 60: I01J x2, I020 x2, I01K |
-| `amatista` | 20 | I029 x3, I020 x4 | I02P 15, I02I 25, I01E, I024, I026, I02N 15 each | I025, I02Q, I022, I02R 25 each | I02Y 40, I035 60 | materials 80: I01J x3, I01I x2, I01K x2 |
-| `noaru` | 27 | I029 x3, I020 x3 | I007, I013, I027, I028, I02M, I02O 12 each, I02Z 14, I030 14 | I02S, I02X, I02W, I02T, I01T 20 each | I02Y 20, I035 40, I037 40 | materials 75: I023 x3, I01K x3, I01V x3 |
+| `vulfern` | 5 | I029 x2, I01F x3 | I02A 15, I00K 30, I02U 25, I00A 15, I00C 15 | I01B 40, I01Z 40, I01M 20 | I001 50, I002 25, I00Y 25 | materials 50: I01H x2, I020, I01J; unique 12: I598 |
+| `bernaoz` | 10 | I029 x3, I01J | I012 20, I00B 25, I00L 20, I00J 20, I01L 15 | I01M 50, I01N 30, I022 20 | I00S, I004, I00W, I00X 25 each | materials 60: I01K x2, I020 x2, I01I; unique 12: I599 |
+| `taro` | 12 | I029 x3, I01I (+ trophies I019) | I02C 25, I01P 25, I01O 20, I000 15, I02G 15 | I01N 50, I01M 30, I025 20 | I00U, I00V, I003, I00Z 25 each | materials 60: I01J x2, I020 x2, I01K; unique 12: I59A |
+| `amatista` | 20 | I029 x3, I020 x4 | I02I 25, I01E, I024, I026, I02N 15 each | I025, I02Q, I022, I02R 25 each | I02Y 40, I035 60 | materials 80: I01J x3, I01I x2, I01K x2; unique 12: I02P |
+| `noaru` | 27 | I029 x3, I020 x3 | I007, I013, I027, I028, I02M, I02O 12 each, I02Z 14, I030 14 | I02S, I02X, I02W, I02T, I01T 20 each | I02Y 20, I035 40, I037 40 | materials 75: I023 x3, I01K x3, I01V x3; unique 12: I59B |
 | `cospar` | 35 | I029 x4, I596 | I588, I589, I58A, I58B, I58C, I58D 1 each | I593, I594, I595 1 each | I035 20, I037 40, I038 40 | materials 60: I01K x4, I01I x3, I01J x4; unique 12: I597 |
 | `askara` | 37 | I029 x4, I03J, I03I x3 | I03Q 30, I03R 20, I03S 20, I03B 15, I03C 15 | I561 40, I03Z 30, I044 30 | I037 50, I038 50 | materials 60: I01Y x2, I01W x2, I01X x2; unique 12: I03W |
 | `cronk` | 41 | I029 x4, I03K x2, I03I x4 | I03T 30, I03U 20, I03V 20, I03D 15, I03A 15 | I562 40, I040 30, I045 30 | I037 25, I038 75 | materials 60: I01X 2 x2, I01W x2, I01Y x2; unique 12: I03X |
@@ -292,7 +292,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 - `codec.lua` (`SaveCodec.encode(values, owner)` / `SaveCodec.decode(code, owner)`): pure Lua. A list of non-negative integers becomes a code over a 56-char alphabet without look-alikes (`l I O 0 1`). Each number is variable length: lower-half digits end a number, upper-half digits continue it. Six check digits hold a 32-bit FNV-1a checksum of the payload seeded with the player name (all arithmetic masked to 32 bits), then every digit is shifted by an LCG keystream seeded from the name. Codes are grouped by 4 with `-`; spaces and `-` are ignored on input. Decoding never loops unbounded and rejects foreign characters, codes over 400 chars, wrong checksums and dangling continuation digits.
 - `save_load.lua` (`InitSaveLoad`, called from `main/trigger_init.lua`): `-save` / `-load <code>` for players 1–7.
 - Format version 2 (block 9), in order: `2`, hero number, hero level, hero total XP, gold, skill count `n`, `n` skill levels, then 6 hero slots and 3 pet bags × 7 slots; each slot is `0` (empty) or `item number, charges`. Hero and item numbers are positions in `HERO_TYPES` / `ITEM_TYPES`: append new entries at the end, never reorder. Bump `FORMAT_VERSION` when the layout changes.
-- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned: a tier-2 skill before its Tier-2 Book I, a base skill not bought). A tier-2 hero type must be appended to `HERO_TYPES` before its row goes live. Tier-2 heroes appended 2026-11-30 (numbers 16-19, permanent): `H00N` Rider, `H00U` Sorcerer, `H00V` Prophet, `H00M` Defender; tier-2 books `I2B1` / `I2B2` (numbers 134-135) are followed by The Deadly Way items I500-I552 (numbers 136-165, 2026-11-30, in creation order; `SaveLoad.ITEM_TYPES` is exposed for the data test), then `I2B3`, `I2B4` and the Ultimate Tome `I2U1` (166-168). The non-set recipes `I044`..`I048` are 169-176 and the shop Elixir of Health `I017` 177 (2026-12-02: it was missing, so saved elixirs vanished on load). The Bandit Camps quest rewards `I588` `I589` `I58A` `I58B` `I58C` `I58D` are 190-195 (2026-12-03), the crafted Bandit set pieces `I590` `I591` `I592`, their recipes `I593` `I594` `I595` and Cospar's Seal `I596` 196-202 (2026-12-03), Cospar's Gilded Sabre `I597` 203 (2026-12-07). `tests/save_items_test.py` fails when a shop, drop or recipe item is missing from `ITEM_TYPES` (quest items such as `I019` stay out). A tier-2 ultimate is saved as the last skill level (0 = locked; `systems/heroes.md` "Tier-2 ultimates"), so the Defender saves 5 levels; his older 4-level codes load with the ult locked and their second level (old Shield Wall) on Shield Slam.
+- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned: a tier-2 skill before its Tier-2 Book I, a base skill not bought). A tier-2 hero type must be appended to `HERO_TYPES` before its row goes live. Tier-2 heroes appended 2026-11-30 (numbers 16-19, permanent): `H00N` Rider, `H00U` Sorcerer, `H00V` Prophet, `H00M` Defender; tier-2 books `I2B1` / `I2B2` (numbers 134-135) are followed by The Deadly Way items I500-I552 (numbers 136-165, 2026-11-30, in creation order; `SaveLoad.ITEM_TYPES` is exposed for the data test), then `I2B3`, `I2B4` and the Ultimate Tome `I2U1` (166-168). The non-set recipes `I044`..`I048` are 169-176 and the shop Elixir of Health `I017` 177 (2026-12-02: it was missing, so saved elixirs vanished on load). The Bandit Camps quest rewards `I588` `I589` `I58A` `I58B` `I58C` `I58D` are 190-195 (2026-12-03), the crafted Bandit set pieces `I590` `I591` `I592`, their recipes `I593` `I594` `I595` and Cospar's Seal `I596` 196-202 (2026-12-03), Cospar's Gilded Sabre `I597` 203 (2026-12-07), the boss uniques `I598` `I599` `I59A` `I59B` 204-207 (2026-12-08). `tests/save_items_test.py` fails when a shop, drop or recipe item is missing from `ITEM_TYPES` (quest items such as `I019` stay out). A tier-2 ultimate is saved as the last skill level (0 = locked; `systems/heroes.md` "Tier-2 ultimates"), so the Defender saves 5 levels; his older 4-level codes load with the ult locked and their second level (old Shield Wall) on Shield Slam.
 - Save binds every saved item to the saving player (`Items.bind`, see Equipment) and writes the code to `RestoriaORPG\<name>  <hero> (<level>).txt` for that player only.
 - Load validates (`SaveLoad.parse(values, maxLevelOf)`, before anything is removed): level 1–125, gold ≤ 1,000,000, charges ≤ 1000, known hero/item numbers, exact length; `n` at most the hero's list (a shorter list, from before skills were appended, leaves the rest at defaults); every level at most the ability's level count; a base skill at level `k` needs hero level `1 + 2 (k - 1)` (gameplay constant level skip, no base skill overrides it) and the base levels together at most the hero level (one skill point per level). Failures print `Load failed: invalid code` / `invalid skill levels` / `code from another map version`. Level counts come from `ABILITY_IF_LEVELS`, measured once in `InitSaveLoad` on a dummy `h01T` (unlearned skills are on no unit).
 - Then it removes the player's units and every item bound to the player wherever it is (unlinked from a bag mirror first), creates the hero at `LoadingAreaRed*` and levels it one level at a time (so level-up triggers fire) before restoring XP, restores skills (`Professions.grantSkills` for the granted ones at 1, then `Professions.applyLevels`: each saved level above 0 is added if missing and set, a 0 stays unlearned; `SelectHeroSkill` repeated for base skills, so unspent skill points stay right), creates the pet `U002` at hero level + 5 with 2 bags and orders it to follow, sets gold, drops the saved items, bound to the player, at the hero and pet spots with exactly the saved charges (also 0: a charged item kept at 0 charges no longer comes back with its object-data default), and calls `Items.refresh(hero)`.
@@ -335,18 +335,38 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 
   Pets and other units carry anything that passes the bound and level checks (a pet with its own level).
 - **Hero-only items**: `HERO_ONLY_ITEMS`, one entry: `I013` Amulet of Noaru for `H00G` Druid.
-- **Unique items** (validator 5, `UNIQUE_ITEMS`: I03W, I03X, I03Y, I520, I521, I522, I597): the player's hero holds at most one of them in its slots
-  (a second copy of the same one included); the pet carries any. Effects live in `systems/unique_items.lua` (`UniqueItems`):
+- **Unique items** (validator 5, `UNIQUE_ITEMS`: I03W, I03X, I03Y, I520, I521, I522, I597, I598, I599, I59A, I59B, I02P;
+  one per boss since 2026-12-08, `design/boss_uniques.md`): the player's hero holds at most one of them in its slots
+  (a second copy of the same one included); the pet carries any. Every unique is unique by its stats (a signature stat over
+  a limit or off its slot, "Item Value Points") and has exactly one named effect, coded in `systems/unique_items.lua`
+  (`UniqueItems`). Rules for every effect: only the player's hero holding the item gets it (`udg_HeroPlayer`; a pet's or
+  another unit's use of an item active does nothing and its engine cooldown is cleared); it ends when the item leaves the
+  hero's slots (`Items.onChanged(unit, leaving)`: on a drop the leaving item still sits in its slot, so `holds` skips it);
+  state is per unit, cleared on deindex, never saved. Item actives are `ANcl` copies with `aite` 1, `aher` 0, `Ncl1` 0,
+  `Ncl3` 1, `Ncl5` 0, empty `acat`/`atat`/`aeat`, mana 0, their own order string, and on the item `iusa` 1 and `icid` = the
+  ability (own cooldown group). Their cooldown lives in the script (`readyAt` per hero, `UniqueItems.useActive` or the
+  effect's start function): a successful use and every inventory change of the hero set the engine cooldown to what the
+  script has left (`BlzStartUnitAbilityCooldown`, `BlzEndUnitAbilityCooldown` at 0), so dropping, handing to the pet and
+  picking up never skip a cooldown, and a test that shortens the table's `cooldown` shortens the engine's too.
+
+  | Boss (lvl) | Unique | Stats (VP) | Effect |
+  |---|---|---|---|
+  | Vulfern (5) | `I598` Fang of the Predator, neck, 800 g | +4 Strength (`A3U1`), +2 % Critical Chance (32) | Go for the Throat: `Damage.critIf`, the holder's auto attacks on an enemy non-structure below 25 % of its max life (life before the hit) are sure crits at `1.5 + critDamage`, bosses included; `UniqueItems.THROAT`, pure `throatCrit(life, maxLife)` |
+  | Bernaoz (10) | `I599` Bernaoz's Ancient Hide, chest, 1100 g | +2 Armor (`A066`), +50 Health (`A00K`), +3 % Parry (60) | Ancient Roar (active `A3U4`, no target, order `stampede`, 30 s): `RoarCaster` on the hero; every 1 s for 8 s each enemy within 450 that is not a hero, a structure, a boss or a human player's unit is ordered to attack the hero; for 8 s each enemy attack that hits the hero (`onAfter`, amount > 0) heals it 2 % of max HP (`Heal.apply` from the hero, `NO_CRIT`, 0 s after the hit so a hero at full life still gets it, `VampiricAuraTarget`), at most 10 per roar; bar entry `bernaoz_roar`; `UniqueItems.ROAR`, pure `roarStart`, `roarHeal` |
+  | Taro'zulag (12) | `I59A` Taro'zulag's Voodoo Fetish, orb, 1200 g, no bonus ability | +5 % Heal Power, +2 % Spell Critical Chance (62) | Bloodlust: `Heal.onApplied`, a heal that restored life from the holder on another player's living hero gives it `bloodlustDelta(base)` attack cooldown (-0.2 s on 2.2 s, +10 % attack speed, `UnitDeltas` key `taro_bloodlust`) for 5 s, `BloodlustTarget` on both hands, bar entry `taro_bloodlust`; one per holder (healing another ally moves it, the first ally keeps it only while another holder's Bloodlust is on him), one per target (holders do not stack, a heal restarts the 5 s); `UniqueItems.BLOODLUST`, pure `bloodlustDelta`, `bloodlustMove`; `UniqueItems.bloodlustApply` for tests |
+  | Amatista (20) | `I02P` Sting of Amatista, neck, 1300 g (until 2026-12-08 a level 15 gear-slot neck with -75 Health) | +10 Damage (`A3U2`, in `attackBonusAbilities`), +12 Agility (`A06F`), +3 % Critical Chance (102) | Queen's Web (active `A3U5`, unit, 600, order `web`, 20 s): the target is webbed 3 s (`WebTarget`); a non-boss target that is not a hero or a human player's unit is rooted by the Splinter root helper (prop window 0, counted per unit); the holder's attacks on it deal +20 % (`onBefore`, only while he holds the Sting); `UniqueItems.WEB`, pure `webOn`, `webFactor` |
+  | Noaru (27) | `I59B` Noaru's Singing Orb, orb, 3000 g | +7 % Spell Power, +6 Intelligence (`A3U3`), +12 % Casting Speed, +1 Mana Regeneration (`A077`) (133) | Arcane Step (active `A3U6`, point, 500, order `volcano`, 25 s): `Dash.move` 0.25 s to the point clamped to 500 (stops before unwalkable ground, closed gates and blockers), `BlinkCaster` / `BlinkTarget`; for 2.5 s after landing every `Damage.deal` hit of the hero without `NO_CRIT` (physical or magic) is a sure crit (`Damage.critIf`); bar entry `noaru_step`; `UniqueItems.STEP`, pure `stepPoint`, `stepCrit` |
+  | Cospar (35) | `I597` Cospar's Gilded Sabre, one-hand, 4000 g | +30 Damage (`A05V`), +10 Strength (`A5I1`), +6 % Critical Chance (178) | Duel (active `A3U0`, unit, 600, order `devour`, 30 s): 8 s duel; the holder deals +20 % to the opponent and takes 20 % less from it (`onBefore`, attacks and skills); a non-boss opponent that is not a hero or a human player's unit is ordered to attack the holder every 1 s; ends early when the holder's attack hits another enemy, when either dies, on the drop; `InnerFireTarget` over the holder, `CrippleTarget` on the opponent, bar entry `cospar_duel`; `UniqueItems.DUEL`, pure `duelStart`, `duelFactor`, `duelBroken` |
+  | Askara (37) | `I03W` Seal of the Demoness, ring | +8 % Spell Power, +12 Intelligence, +5 % Spell Critical Chance, +10 % Casting Speed (178) | Hush (below) |
+  | Cronk (41) | `I03X` Collar of the Hound, neck | +15 Agility, +250 Health, +6 % Attack Speed (`A06E`) (195) | Call of the Pack (below) |
+  | Balar (45) | `I03Y` Frostrage, Axe of Balar, one-hand | +40 Damage, +15 Strength, +3 Armor (`A00Z`) (225) | Frostbite (below) |
+  | Grif (55) | `I520` / `I521` / `I522` | Heartwood unchanged (232); Grove ring +10 All Stats, +300 Health, +8 % Dodge (230); Rootrender +80 Damage, +20 Strength, +9 % Critical Chance, +30 % Critical Damage (452) | Living Sap / Barkskin / Splinter (below) |
+
   Seal of the Demoness "Hush" (`Damage.onAfter`: non-attack damage above 0 by the hero holding I03W on a living enemy rolls
   `UniqueItems.random() <= 10`, silences the target for 2 s with a dummy `ANsi` like Askara, then 8 s cooldown per hero; pure
   `UniqueItems.hushRoll/hushReady`); Collar of the Hound "Call of the Pack" (item ability A06J, Feral Spirit: 2 `nwwg` for 30 s,
   90 s cooldown; `EVENT_PLAYER_UNIT_SUMMON` sets them to 1000 HP and 45 average damage when the summoner holds I03X);
   Frostrage "Frostbite" (stock `AIob` Orb of Frost on the item; `Items.onChanged` sets its bonus damage `Idam` to 0).
-  Cospar's Gilded Sabre I597 (level 35, one-hand weapon like Frostrage, 4000 gold, Cospar's 12 % `unique` group; 2026-12-07,
-  ops `tools/objops/feat-cospar-sabre_{w3a,w3t}.json`): +30 Damage `A05V`, +12 Strength `A05W`, +3 % Attack Speed `A060`
-  (bonus abilities shared with I03A / I03G / I042) and "[Parry] 10 % chance to avoid an attack": the `parry` stat 0.10
-  (`item_stats.lua`, "Combat stats"; until 2026-12-07 it was `A59L`, a copy of the stock item Evasion `AIev`, deleted by
-  `tools/objops/feat-combat-stats_w3a.json`).
   Grif's uniques (The Deadly Way, 2026-11-30, numbers in `UniqueItems.SAP/BARKSKIN/SPLINTER`): Heartwood of Grif I520
   "Living Sap" (`Heal.onApplied`: a scripted heal whose source is the hero holding I520 also heals 25 % of the healed amount
   in 5 ticks over 5 s; the ticks heal with no source, so heal power does not apply twice and they never start another Living
@@ -356,7 +376,14 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
   deals 60 + 1.0 x STR physical (`Damage.deal`) to every enemy within 250 of the target, target included, and roots the non-boss
   ones for 1 s with prop window 0, counted per unit, restored to `GetUnitDefaultPropWindow`; pure `UniqueItems.splinterStep`,
   `splinterDamage`, `UniqueItems.rooted(unit)` for tests).
-  Tests: `tests/unique_items_test.lua`, `tests/items_test.lua`, `tests/cospar_sabre_test.py`, `autotest/tests/fv_items.lua`,
+  History: Cospar's Gilded Sabre came 2026-12-07 with +12 Strength, +3 % Attack Speed and `[Parry] 10 %` (the `parry` stat,
+  before that the engine evasion `A59L`); 2026-12-08 the Parry went (owner: Parry only on shields and chests) and the Duel
+  came. Objects: `tools/objops/feat-boss-uniques_{w3a,w3t}.json` (abilities `A3U0`-`A3U6`, no buff objects: every bar entry
+  is scripted). Save numbers 204-207 (`I598`, `I599`, `I59A`, `I59B`; `I02P` and `I597` keep theirs).
+  Tests: `tests/unique_items_test.lua` (every pure rule and number table), `tests/items_test.lua`, `tests/boss_uniques_test.py`
+  (the twelve uniques: names, slots, gold, icons, tooltips, abilities and rows against the stat lines, VP window, signature,
+  one effect line, the actives' fields and order strings, `UNIQUE_ITEMS`, save list, one `unique` group per boss),
+  `tests/item_rules_test.py` (the unique lint), `autotest/tests/boss_uniques.lua` (`bu_*`), `autotest/tests/fv_items.lua`,
   `autotest/tests/deadly_way_items.lua`, `autotest/tests/bandit_sets.lua` (`bs_cospar_sabre_*`).
 - A new rule is a table row; a new validation is a function in `VALIDATORS` (order = list order).
 - Validators run only for units of user-controlled players: a respawned boss (Neutral Hostile, level 0) must keep the items `Boss` gives it (Noaru's `I013`/`I007`); the pickup still runs craft, gold and the change notifications.
@@ -367,8 +394,8 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 `critDamage`, `spellCritChance`, `spellCritDamage`, `castingSpeed`, `dodge`, `parry`, `blockChance` (fractions) and
 `blockAmount` (flat damage) (what they do: "Combat stats" below).
 `Stats.isStat(name)` checks a name; item rows, set rows and sources take any of them.
-Item values are `Stats.define(itemCode, {spellPower = ..., critChance = ...})` rows in `item_stats.lua`, sorted by code: 53 rows
-since the item refactor (2026-12-08, "Item Value Points" below), one per item with a scripted stat line (the tooltip's `%`
+Item values are `Stats.define(itemCode, {spellPower = ..., critChance = ...})` rows in `item_stats.lua`, sorted by code: 59 rows
+since the boss uniques (2026-12-08; 53 after the item refactor, "Item Value Points" below), one per item with a scripted stat line (the tooltip's `%`
 lines other than Attack Speed equal the row; `tools/item_style.py lint` checks it). Set tiers add
 theirs through `Stats.addSource(ItemSets.addStats)`; a source gets `(unit, totals, leaving)`.. A new item is one row;
 defining an item twice or an unknown stat errors at load.
@@ -446,7 +473,8 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   shows the shorter time. Cooldowns (nothing in the map reduces them), channel ticks (`Channel`) and boss windups
   (`CastBar.overhead`) are untouched.
 - **Sources** (2026-12-07, items 2026-12-08): item rows (45 items of levels 25-55 carry one or two of the seven, the
-  item refactor below; `I597` Cospar's Gilded Sabre `parry` 0.10 as its effect), set rows (Ghoulhide 2 `critDamage` 0.25,
+  item refactor below; the twelve boss uniques carry theirs as signature stats, e.g. `I599` `parry` 0.03 at level 10;
+  Cospar's Gilded Sabre's `parry` 0.10 effect went on 2026-12-08), set rows (Ghoulhide 2 `critDamage` 0.25,
   Gravewatch Bulwark 3 `parry` 0.05), and two live skill sources:
   Rage Strike A012 (`critChance` 0.20, `critDamage` 0.25 x (level - 1), `HeroPassives.rageStrike`) and Lethal Precision
   A2H3 (`critChance` 15-27 %, `critDamage` 0.10 + 0.003 x AGI, `Herald.critStats`; `heroes.md`); block and dodge from
@@ -846,7 +874,7 @@ the hero's own value, white otherwise; every value is "-" before the pick.
   tier-2 row: bare and all white, with `I03E` (+8 attributes, +150 HP, +5 HP/s) green, after a level up, after
   `Professions.swap`; every row equals the natives and `Stats.get` and the frame text), `stat_panel_button_toggles`
   (`BlzFrameClick` on the stats and close buttons), `stat_panel_closed_runs_no_refresh`, `stat_panel_measured_rates`
-  (on a bare `H001`, then with `I03E`, `I597`, `I031`: HP/s and MP/s over 3 s, damage reduction from two 200 physical
+  (on a bare `H001`, then with `I03E`, `I030`, `I031`: HP/s and MP/s over 3 s, damage reduction from two 200 physical
   hits at the hero's armor and at armor 0, the attack interval from 5 swings on a paused footman; `FACT` lines), captures
   `stat_panel_screenshot` (`stat_panel_button` closed, `stat_panel` open with two scripted buffs, `stat_panel_snow` the
   camera over snow) and `stat_panel_full` inside `board_screenshot` (fake board expanded, fake boss meter, panel open).
@@ -909,8 +937,8 @@ Items are balanced with the Value Points system of the owner's design doc (budge
 bonus = 50 % of one item's VP). Armor is expensive: **15 VP per armor point**, and one item carries at most
 **item level / 5 + 2** armor (level 35: 9, level 40: 10). New items follow the rule; the level 15-25 items were brought to it
 in the items block C (2026-11-30, `frozen_valley.md`). Two-handed weapons (Charged level 3) get 1.8 x the budget (a one-hand
-weapon plus a shield's worth, minus the shield's defensive share): I042 level 25 198 VP, I043 level 35 275 VP. Boss uniques sit
-at the budget of their level + 5 (Grif's level 55 uniques: 250, two-hand 450; Cospar's Gilded Sabre, level 35: 168 of 170). `tests/deadly_way_items_test.py` recomputes the VP
+weapon plus a shield's worth, minus the shield's defensive share): I042 level 25 198 VP, I043 level 35 275 VP. Boss uniques have
+their own budget and rules (below). `tests/deadly_way_items_test.py` recomputes the VP
 of every Deadly Way item from its abilities in `war3map.w3a` and its `item_stats.lua` row and checks the ± 10 % window, the armor
 cap and that the tooltip shows every number.
 
@@ -919,15 +947,28 @@ cap and that the tooltip shows every number.
 (the older prices: Damage 3, an attribute 4, All Stats 10, Armor 15, Health 0.3, Mana 0.4, Health Regeneration 5, Mana
 Regeneration 15, Movement Speed 10, Attack Speed / Spell Power / Heal Power 10 per %). Per item at most floor(2 + level / 10) %
 of each chance (Critical Chance, Spell Critical Chance, Dodge, Parry), floor(10 + level / 2) % of each crit damage,
-floor(5 + level / 5) % Casting Speed; a unique may exceed it only through its named effect line (`[Parry] 10% ...` on the
-Sabre). Slots: Critical Chance on physical weapons, gloves, rings, necks; Critical Damage on physical weapons, rings, necks;
+floor(5 + level / 5) % Casting Speed. A line `[<combat stat>] N%` is a stat with a name: on a normal item it keeps the
+limit, on a unique it is an error. Slots: Critical Chance on physical weapons, gloves, rings, necks; Critical Damage on physical weapons, rings, necks;
 Spell Critical Chance on magic weapons, orbs, rings, necks; Spell Critical Damage on magic weapons, orbs, necks; Casting Speed on
 magic weapons and gloves; Dodge on boots, cloaks, light armor (head, chest, belt with Agility); Parry on melee weapons (not bows or
 arrows), shields, heavy armor (head, chest, belt with Strength or Armor). A physical weapon has Damage (one-hand, two-hand, a
 shield-slot bow, arrows: the one-hand slot with the `Right hand` tooltip line); a magic weapon has Spell or Heal Power; an orb is
 a shield-slot caster item. New stats only from level 25, at most two per item, 2-4 stat lines per item from level 25. Budget
-window: ± 10 % or ± 20 VP, whichever is smaller; uniques below level 50 at 6 x level - 42, from 50 at the budget of level + 5;
-two-handers 1.8 x. `tools/item_style.py` holds the prices (`PRICES`, also `VP_COST` of the vault export), `limit`, the slot table and
+window: ± 10 % or ± 20 VP, whichever is smaller; two-handers 1.8 x. The S2 classic pairs below are a unique signature, so a
+normal item from level 25 may not carry one; below 25 five normal items still do (`I012`, `I014`, `I01L`, `I02A`, `I02C`),
+left to the rebalance of the low items.
+
+**Boss uniques** (owner 2026-12-08, `design/boss_uniques.md` sections 1.1-1.3): budget max(6 x level - 42, 1.1 x (10 + 4 x
+level)) below level 50 (the normal budget + 10 % up to level 33, 6 x level - 42 from 34: 33 at level 5, 55 at 10, 63.8 at 12,
+99 at 20, 129.8 at 27, 168 at 35), the budget of level + 5 from 50, the same window, 2-4 stat lines. A unique is exempt from
+the level-25 rule, the limits, the slot table, the armor cap and the two-combat-stat rule, and must carry a signature
+(`item_style.unique_signature`): **S1 over the limit** (a combat stat below level 25 or above `limit`, Armor over the cap,
+three or more combat stats) or **S2 off-slot** by slot kind (one-hand physical / magic / plain, shield-slot bow / orb /
+shield, the other slots as they are): a combat stat outside the slot table with Parry only on shields and chests (the
+owner's Parry rule binds uniques now; normal items keep the wider Parry slots until their own pass), or a classic stat outside
+`CLASSIC_SLOTS` (Damage only on physical weapons; Attack Speed only on weapons and gloves; Movement Speed only on boots;
+Armor, Health, Health Regeneration not on weapons or orbs; Mana, Mana Regeneration not on physical weapons). It also needs
+exactly one `[Name] text` effect line, no `[<combat stat>] N%` line and no Parry on a weapon. `tools/item_style.py` holds the prices (`PRICES`, also `VP_COST` of the vault export), `limit`, the slot table and
 the `stats` lint (part of `lint`, run by `tests/item_rules_test.py` on every equipment item); `tests/item_refactor_test.py`
 derives the 54 changed items' lines and the two changed set tiers from the design's catalogue and compares them with the
 abilities, `item_stats.lua` rows, tooltips and buff texts. The refactor (`tools/objops/feat-item-refactor_{w3a,w3t,w3h}.json`):
@@ -956,10 +997,10 @@ equipment (tooltip has a `[Stats]` or `Unique` line, Magia test items excluded).
 
 | Quality | Color | Rule | Items |
 |---|---|---|---|
-| legendary | `ff8000` orange | tooltip has `Unique` (boss uniques) | 7 |
+| legendary | `ff8000` orange | tooltip has `Unique` (boss uniques) | 12 |
 | rare | `0070dd` blue | piece of an `ItemSets` set | 39 |
 | common | no color (white) | sold by any shop (`usei` of a custom unit), or dropped by creeps at level 5 or less | 29 |
-| uncommon | `00f000` green | everything else: creep drops above level 5, crafted non-set items, boss drops, quest rewards | 28 |
+| uncommon | `00f000` green | everything else: creep drops above level 5, crafted non-set items, boss drops, quest rewards | 27 |
 
 `python3 -I tools/item_style.py quality` prints the ops that recolor names to the rule (2026-12-02:
 `tools/objops/feat-items-shops-quality_w3t.json`), `lint` lists violations; `tests/item_rules_test.py` fails on any. An

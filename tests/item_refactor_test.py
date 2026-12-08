@@ -39,6 +39,11 @@ def catalogue():
 
 
 CATALOGUE, TIERS = catalogue()
+CHANGED_BY_BOSS_UNIQUES = {"I03W", "I522"}
+UNIQUE_ROWS = set(re.findall(r'"(\w{4})"', re.search(r"local UNIQUE_ITEMS = \{(.*?)\}",
+                                                         (ROOT / "src/systems/items.lua").read_text(encoding="utf-8")).group(1)))
+for code in CHANGED_BY_BOSS_UNIQUES:
+    CATALOGUE.pop(code)
 
 
 def fields(f, obj):
@@ -87,10 +92,10 @@ class Stack:
 
 class Catalogue(unittest.TestCase):
     def test_design_tables_parsed(self):
-        self.assertEqual(len(CATALOGUE), 54)
+        self.assertEqual(len(CATALOGUE) + len(CHANGED_BY_BOSS_UNIQUES), 54)
         self.assertEqual(set(TIERS), {("Ghoulhide", 2), ("Gravewatch Bulwark", 3)})
         counts = re.search(r"\| Total \| (\d+) \| (\d+) \| (\d+) \|", DESIGN).groups()
-        self.assertEqual(int(counts[1]), len(CATALOGUE))
+        self.assertEqual(int(counts[1]), len(CATALOGUE) + len(CHANGED_BY_BOSS_UNIQUES))
 
     def test_every_item_gives_its_new_line(self):
         for code, line in CATALOGUE.items():
@@ -116,13 +121,13 @@ class Catalogue(unittest.TestCase):
 
     def test_ops_touch_only_the_catalogue(self):
         ops = json.loads((OPS / "feat-item-refactor_w3t.json").read_text(encoding="utf-8"))
-        self.assertEqual({op["obj"] for op in ops}, set(CATALOGUE))
+        self.assertEqual({op["obj"] for op in ops}, set(CATALOGUE) | CHANGED_BY_BOSS_UNIQUES)
         self.assertEqual({(op["op"], op["field"]) for op in ops}, {("set", "iabi"), ("set", "ides"), ("set", "utub")})
         created = [op["obj"] for op in json.loads((OPS / "feat-item-refactor_w3a.json").read_text(encoding="utf-8")) if op["op"] == "new"]
         self.assertEqual(created, list(NEW_ABILITIES))
 
     def test_scripted_rows_follow_the_catalogue(self):
-        kept = {"I000", "I00B", "I00H", "I02G", "I02M", "I514", "I597"}
+        kept = {"I000", "I00B", "I00H", "I02G", "I02M", "I514"} | UNIQUE_ROWS
         for code, row in Stack.rows.items():
             with self.subTest(item=code):
                 if code in CATALOGUE:
@@ -136,7 +141,7 @@ class AutotestTable(unittest.TestCase):
     def test_in_game_table_equals_the_map(self):
         text = (ROOT / "autotest/tests/item_refactor.lua").read_text(encoding="utf-8")
         rows = re.findall(r'\{code = "(\w{4})", level = (\d+), abilities = \{([^}]*)\}, stats = \{([^}]*)\}\}', text)
-        self.assertEqual([code for code, *_ in rows], list(CATALOGUE))
+        self.assertEqual([code for code, *_ in rows if code not in CHANGED_BY_BOSS_UNIQUES], list(CATALOGUE))
         for code, level, abilities, stats in rows:
             item = fields(Stack.w3t, code)
             with self.subTest(item=code):

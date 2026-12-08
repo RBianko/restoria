@@ -60,3 +60,4 @@ tests/combat_stats.lua
 tests/stat_panel.lua
 tests/item_refactor.lua
 tests/passive_new_stats.lua
+tests/boss_uniques.lua

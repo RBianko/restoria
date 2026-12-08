@@ -618,7 +618,7 @@ do
 			local mark = #AT_Messages
 			local loot, handles = BT_KillForLoot(id)
 			AT_Log("INFO " .. id .. " drops at random 0, 3 participants: [" .. loot .. "]")
-			AT_Equal((loot:gsub(",?I02L", "")), "I001,I01B,I01Fx3,I01Hx2,I029x2,I02A", id .. " loot")
+			AT_Equal((loot:gsub(",?I02L", "")), "I001,I01B,I01Fx3,I01Hx2,I029x2,I02A,I598", id .. " loot")
 			AT_Equal(handles.I01F, 1, "Animal Skin x3 is one stack")
 			AT_Equal(handles.I01H, 1, "Torn Cloth x2 is one stack")
 			AT_Equal(handles.I029, 2, "two Gold Coins")
@@ -641,8 +641,8 @@ do
 	AT_Test("boss_drops_participants_scale", function()
 		local id = "vulfern"
 		for _, case in ipairs({
-			{players = 1, loot = "I001,I01B,I01F,I01H,I029,I02A", coins = 1},
-			{players = 5, loot = "I001,I002,I00K,I01B,I01Fx5,I01Hx3,I01Z,I029x3,I02A", coins = 3},
+			{players = 1, loot = "I001,I01B,I01F,I01H,I029,I02A,I598", coins = 1},
+			{players = 5, loot = "I001,I002,I00K,I01B,I01Fx5,I01Hx3,I01Z,I029x3,I02A,I598", coins = 3},
 		}) do
 			alive(id)
 			BT_WithLoot(case.players, 0, function()
@@ -688,7 +688,7 @@ do
 				local loot = BT_KillForLoot(id)
 				AT_Log("INFO " .. id .. " drops for a two-player fight: [" .. loot .. "]")
 				AT_Equal(seen, 2, "participants the loot roll saw")
-				AT_Equal((loot:gsub(",?I02L", "")), "I001,I01B,I01Fx2,I01H,I029,I02A", id .. " loot for 2 participants")
+				AT_Equal((loot:gsub(",?I02L", "")), "I001,I01B,I01Fx2,I01H,I029,I02A,I598", id .. " loot for 2 participants")
 			end)
 		end)
 		Drops.participants, Drops.random = real, random

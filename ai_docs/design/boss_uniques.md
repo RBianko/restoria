@@ -1,6 +1,7 @@
 # Boss uniques: one per boss, unique by stats, a named effect each (design, 2026-12-08)
 
-Status: design only. Nothing in `map/`, `src/`, `tests/` or `autotest/` is changed by this document. Owner's words:
+Status: built 2026-12-08 on branch `feat/boss-uniques` (section 7 "As built"), not run in game yet. When written,
+nothing in `map/`, `src/`, `tests/` or `autotest/` was changed by this document. Owner's words:
 "уникальные предметы должны быть уникальными по статам и в них всегда должны быть какая-то интересная пассивка/активка -
 уники должны быть у каждого босса", and on Parry: "оставь parry на щитах и теле только". The owner's summary is the vault
 note `Restoria ORPG/1 Обзор/Ресерч уники боссов.md`. Numbers were checked by a scratch script against `tools/item_style.py`
@@ -438,3 +439,51 @@ Fetish `BTNBigBadVoodooSpell` / `BTNBloodLust`; Orb `BTNEnchantedGemstone` / `BT
 10. Outside this design, for the orchestrator: with Parry allowed only on shields and chests, these normal items carry it
     on another slot: heads `I039` (35), `I590` (30), `I500` (45); belts `I03P` (40), `I512` (50); weapons `I502` (45),
     `I501` (45). The Gravewatch Bulwark 3-piece `parry` 0.05 is a set bonus, not a slot.
+
+## 7. As built (2026-12-08)
+
+Everything above is built; where the build differs or the design left a choice, this is what was done.
+
+- **Rawcodes and orders.** Abilities: `A3U0` Duel (unit, order `devour`), `A3U1` `AIx4` +4 Strength (Fang), `A3U2` `AItc`
+  +10 Damage (Sting, in `attackBonusAbilities`; the map's other +10 Damage `A595` is the Highwayman's set ability),
+  `A3U3` `AIx4` +6 Intelligence (Orb), `A3U4` Ancient Roar (no target, `stampede`), `A3U5` Queen's Web (unit, `web`),
+  `A3U6` Arcane Step (point, `volcano`). The four orders are real order strings no ability of the map used, and no stock
+  ability they belong to is in the map. Items `I598` `I599` `I59A` `I59B`, save numbers 204-207. No buff object: every
+  bar entry is scripted, so `B3U0`-`B3U7` and a `w3h` ops file were not needed. Ops: `tools/objops/feat-boss-uniques_w3a.json`
+  then `_w3t.json`; replayed on the base binaries they give the committed ones byte for byte.
+- **Reused bonus abilities.** Hide `A066` (+2 Armor) and `A00K` (+50 Health); Sting `A06F` (+12 Agility); Orb `A077`
+  (+1 Mana Regeneration); Sabre `A5I1` (+10 Strength) in place of `A05W`; Collar `A06E` (+6 % Attack Speed) in place of
+  `A06I`; Frostrage `A00Z` (+3 Armor) in place of `A02I`. The Fetish's `iabi` is empty (the `stwa` base's `AItj` would add
+  damage). `A046` (the Sting's -75 Health) is on no item now.
+- **Item class.** The class is set by the slot table (neck PowerUp 2, chest Permanent 1, orb Charged 2, one-hand Charged 1),
+  so it could not be chosen for the active. The `stwa` base has no charges and is not perishable, so a use consumes nothing
+  in any class. Copies: Fang `like` `I03X` with its `iusa` / `icid` deleted, Hide `like` `I00J`, orbs `like` `I520`.
+- **Commits.** The lint rules and the old uniques' fixes went into one commit with the Sabre's Duel: the new lint fails the
+  Sabre's `[Parry]` line and the old lint fails the fixed lines (Grove ring 8 % Dodge, Rootrender 9 %), so neither commit
+  is green alone. The Sting moved to its `unique` group in the items commit for the same reason (a unique in a gear slot
+  fails `tests/item_rules_test.py`); the four new groups are their own commit.
+- **Lint.** `item_style.NEW_STAT_SLOTS["Parry"]` is unchanged (the next package moves Parry off normal heads, belts and
+  weapons); the signature uses its own `SIGNATURE_STAT_SLOTS` with Parry on shields and chests, and the unique check
+  refuses Parry on a unique weapon. The S2 classic check on normal items runs from level 25: below it the five normal items
+  of section 1.1 still break it.
+- **Taunts.** Roar and Duel re-issue the attack order every second (`ROAR.step`, `DUEL.step` = 1), the Defender's way: the
+  roar for its 8 s window, the duel while it runs. "Belongs to a computer player" became "is not a hero and not a human
+  player's unit" (Neutral Hostile is not a computer player); the Web root uses the same test.
+- **Ancient Roar.** The heal runs 0 s after the hit lands (inside the damage event the hero's life is still the pre-hit
+  value, so a hero at full life would be healed for nothing); the cap counts at the hit.
+- **Queen's Web.** The +20 % needs the holder to still hold the Sting; a root already on is not cut short by a drop (at most
+  3 s).
+- **Bloodlust.** The target must be a player's hero (`udg_HeroPlayer` of its owner), not the healer. Dropping the Fetish
+  ends the holder's Bloodlust (as a move would).
+- **Arcane Step.** The 2.5 s window starts only if the hero still holds the Orb when he lands; the crit needs the Orb too.
+- **Cooldown mirror.** Besides the refused cast, every inventory change of the hero sets each held active's engine cooldown
+  to the script's (`Items.onChanged` now passes the leaving item), and a use by any other unit clears that unit's engine
+  cooldown, so a pet's click never puts the item on cooldown.
+- **Tests.** `tests/item_refactor_test.py` drops `I03W` and `I522` from the item refactor's catalogue (their lines changed
+  here; `autotest/tests/item_refactor.lua` rows follow the map). `bs_cospar_sabre_evasion` became `bs_cospar_sabre_duel`
+  (three footmen at a 0.3 s attack, the opponent's hits are 0.8 of the others'); `stat_panel.lua` measures with `I030`
+  (+3 % Attack Speed) in place of the Sabre. The Fetish's in-game test fields the second and third player's heroes as
+  Player 1 and 2 units registered in `udg_HeroPlayer[2..3]` for the test.
+- **Loot per kill** (`design/boss_loot.md` table, analytic, 3 participants): the 12 % group adds 0.12 kinds and 0.12 x the
+  unique's gold: Vulfern 5.62 kinds, +96 gold; Bernaoz +132; Taro +144; Noaru +360; Amatista +156 for the unique and -80 for
+  the gear slot without the Sting (it was priced 70 x 15), so +76.

@@ -113,9 +113,9 @@ end
 local base = at + #itemOrder + #later + #recipes
 check(saved[base + 1] == "I017", "Elixir of Health after the non-set recipes")
 local tail = {"I560", "I561", "I562", "I563", "I564", "I565", "I566", "I567", "I568", "I569", "I56A", "I56B",
-	"I588", "I589", "I58A", "I58B", "I58C", "I58D", "I590", "I591", "I592", "I593", "I594", "I595", "I596", "I597"}
+	"I588", "I589", "I58A", "I58B", "I58C", "I58D", "I590", "I591", "I592", "I593", "I594", "I595", "I596", "I597", "I598", "I599", "I59A", "I59B"}
 for i, code in ipairs(tail) do
-	check(saved[base + 1 + i] == code, "set piece recipes, elixirs and bandit items after I017: " .. tostring(saved[base + 1 + i]))
+	check(saved[base + 1 + i] == code, "set piece recipes, elixirs, bandit items and boss uniques after I017: " .. tostring(saved[base + 1 + i]))
 end
 check(#saved == base + 1 + #tail, "nothing else appended")
 

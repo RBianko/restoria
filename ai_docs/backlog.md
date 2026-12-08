@@ -3,6 +3,20 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
+- Boss uniques (2026-12-08, branch `feat/boss-uniques`, `design/boss_uniques.md` "As built"): one unique per boss, the
+  four new ones `I598` `I599` `I59A` `I59B`, Sting of Amatista `I02P` taken over, the Sabre's Duel, stat fixes on the old
+  ones. Not run in game: the `bu_*` tests and the changed `bs_cospar_sabre_*`, `fv_items_level_and_stats`,
+  `dw_items_level_and_stats`, `ir_items_abilities_stats_tooltips`, `stat_panel_measured_rates`, `boss_drops_*`; the
+  engine assumptions are listed in `systems/libs.md` "Boss uniques". Open after it:
+  - Parry on normal items: the owner's rule (shields and chests only) binds uniques now; normal heads `I039` `I590`
+    `I500`, belts `I03P` `I512` and weapons `I501` `I502` still carry Parry (`item_style.NEW_STAT_SLOTS["Parry"]` keeps
+    the wider table until that pass).
+  - Five normal items below level 25 carry a unique's S2 classic pair (`I012` Damage on gloves, `I014` Damage on a belt,
+    `I01L` Damage on boots, `I02A` Damage on a neck, `I02C` Movement Speed on a one-hand); the lint checks the pairs only
+    from level 25 until the low-level rebalance.
+  - `A046` (-75 Health, the old Sting line) is on no item now (kept in the map).
+  - Needs the owner's eyes: the five new tooltips by a hover, the Duel / Roar / Web / Step effects on screen, whether an
+    8 s roar taunt and a re-issued duel taunt feel right on packs.
 - Item refactor (2026-12-08, merged 53a6f2c, `design/item_refactor.md`): 54 items and two set tiers carry the
   new stat lines; ~~not run in game~~ (2026-12-08 G8 game-lane run: every changed item gives its catalogue line, `A3R0` /
   `A3R1` / `A3R2` work, save / load keeps them, set tiers green, tooltips of `I03B` and `I501` read right on screen;
@@ -13,9 +27,9 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     a one-hand Strength weapon with Parry; hybrids lose 8-10 % at 55) and caster gloves (Intelligence, Casting Speed, Mana
     Regeneration; Casting Speed stops at 24 % without them), plus a caster weapon and a physical neck.
   - Levels 5-15 budget pass: the over-budget items stay best in slot up to 55 (Gladiator's Belt `I014` 195 VP at level 15,
-    Sting of Amatista `I02P`, Heart of Wolfern `I02A`, Special Ring `I00L`, Apprentice Shirt `I00B`, Scout's Staff `I02G`,
-    Unusual Orb `I000`; hidden -75 HP `A046` on `I02P`, -2 INT `A00O` on `I00L`, -5 % Attack Speed `A01U` on `I006`);
-    start with `I014` and `I02P`.
+    ~~Sting of Amatista `I02P`~~ (a boss unique since 2026-12-08), Heart of Wolfern `I02A`, Special Ring `I00L`, Apprentice
+    Shirt `I00B`, Scout's Staff `I02G`, Unusual Orb `I000`; ~~hidden -75 HP `A046` on `I02P`~~, -2 INT `A00O` on `I00L`,
+    -5 % Attack Speed `A01U` on `I006`); start with `I014`.
   - Playtest watch: the Berserk at 55 crits 42 % of swings for x3.05 (fallback Rage Strike `critDamage` 0.20 per rank);
     tanks trade 6-10 % Health for 20-26 % avoidance (if they feel brittle on Grif, a tank neck with Health and Armor only).
 - Stat panel (2026-12-08, merged fe34cd5, `systems/game_systems.md` "Stat panel"): ~~not run in game~~ (2026-12-08

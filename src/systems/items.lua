@@ -51,7 +51,7 @@ do
 	}
 
 	-- A hero carries at most one of these in its slots.
-	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y", "I520", "I521", "I522", "I597"}
+	local UNIQUE_ITEMS = {"I03W", "I03X", "I03Y", "I520", "I521", "I522", "I597", "I598", "I599", "I59A", "I59B", "I02P"}
 
 	local heroOnly = nil
 	local unique = nil
@@ -215,7 +215,7 @@ do
 		Stats.refresh(unit, leaving)
 		ItemSets.refresh(unit, leaving)
 		for i = 1, #changedHandlers do
-			SafeCall(changedHandlers[i], unit)
+			SafeCall(changedHandlers[i], unit, leaving)
 		end
 	end
 
@@ -262,6 +262,7 @@ do
 		return true
 	end
 
+	-- handler(unit, leaving): on a drop the leaving item is still in its slot.
 	function Items.onChanged(handler)
 		assert(type(handler) == "function", "Items.onChanged: handler must be a function")
 		changedHandlers[#changedHandlers + 1] = handler
