@@ -6,11 +6,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import item_style  # noqa: E402
 import objedit  # noqa: E402
 
 MAP = ROOT / "map"
 VP = {"Iatt": 3, "Istr": 4, "Iagi": 4, "Iint": 4, "Ilif": 0.3, "Iman": 0.4, "Ihpr": 5, "Imrp": 15, "Imvb": 10, "Idef": 15}
 BASE_DEFAULTS = {("AIbm", "Iman", 1): 250, ("AIl1", "Ilif", 1): 200}
+POWER_VP = {key: 100 * item_style.PRICES[name] for name, key in item_style.STAT_KEYS.items()}
 TEXTS = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
 
 REWARDS = {
@@ -86,8 +88,8 @@ class BanditRewardItems(unittest.TestCase):
                 elif fid == "Isx1":
                     total += 1000 * v
                     numbers.append(f"{round(v * 100)}%")
-        for v in self.power.get(code, {}).values():
-            total += 1000 * v
+        for stat, v in self.power.get(code, {}).items():
+            total += POWER_VP[stat] * v
             numbers.append(f"{round(v * 100)}%")
         return total, armor, numbers
 
@@ -164,7 +166,7 @@ class BanditRewardItems(unittest.TestCase):
             text = fields(buffs, first_buff)[("fube", 0)]
             for pieces, (abilities, power) in tiers.items():
                 with self.subTest(set=set_name, pieces=pieces):
-                    total = 1000 * sum(power.values())
+                    total = sum(POWER_VP[stat] * v for stat, v in power.items())
                     for ability in abilities:
                         for (fid, _lvl), v in fields(self.abilities, ability).items():
                             if fid in VP and v:

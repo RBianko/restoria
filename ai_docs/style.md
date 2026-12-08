@@ -35,6 +35,13 @@ sentence) stays in sentence case. Unsigned numbers are renamed only for Health a
 | Mana | MP | points |
 | Health Regeneration | HP/s | per second |
 | Mana Regeneration | MP/s | per second |
+| Critical Chance |  | % |
+| Critical Damage |  | % added to the x1.5 crit multiplier |
+| Spell Critical Chance |  | % |
+| Spell Critical Damage |  | % added to the x1.5 spell crit multiplier |
+| Casting Speed |  | % |
+| Dodge |  | % |
+| Parry |  | % |
 
 `python3 -I tools/item_style.py glossary` (items) and `glossary w3h` (set buffs) print the ops that rename stats to this
 table; `lint` and `tests/item_rules_test.py` fail on any stat word outside it. The table is `GLOSSARY` in that tool: a new stat
