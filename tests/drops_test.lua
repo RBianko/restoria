@@ -135,11 +135,11 @@ end
 
 -- The appendix of the boss loot design; "+" marks a group whose counts scale with the participants.
 local BOSS_TABLE = {
-	vulfern = "always always+: I029x2,I01Fx3; gear slot: I02A*15,I00K*30,I02U*25,I00A*15,I00C*15; recipes slot: I01B*40,I01Z*40,I01M*20; books slot: I001*50,I002*25,I00Y*25; materials 50+: I01Hx2,I020,I01J",
-	bernaoz = "always always+: I029x3,I01J; gear slot: I012*20,I00B*25,I00L*20,I00J*20,I01L*15; recipes slot: I01M*50,I01N*30,I022*20; books slot: I00S*25,I004*25,I00W*25,I00X*25; materials 60+: I01Kx2,I020x2,I01I",
-	taro = "always always+: I029x3,I01I; gear slot: I02C*25,I01P*25,I01O*20,I000*15,I02G*15; recipes slot: I01N*50,I01M*30,I025*20; books slot: I00U*25,I00V*25,I003*25,I00Z*25; materials 60+: I01Jx2,I020x2,I01K; trophies always: I019",
+	vulfern = "always always+: I029x2,I01Fx3; gear slot: I02A*15,I00K*30,I02U*25,I00A*15,I00C*15; recipes slot: I01B*40,I01Z*40,I01M*20; books slot: I001*50,I002*25,I00Y*25; materials 50+: I01Hx2,I020,I01J; unique 12: I598",
+	bernaoz = "always always+: I029x3,I01J; gear slot: I012*20,I00B*25,I00L*20,I00J*20,I01L*15; recipes slot: I01M*50,I01N*30,I022*20; books slot: I00S*25,I004*25,I00W*25,I00X*25; materials 60+: I01Kx2,I020x2,I01I; unique 12: I599",
+	taro = "always always+: I029x3,I01I; gear slot: I02C*25,I01P*25,I01O*20,I000*15,I02G*15; recipes slot: I01N*50,I01M*30,I025*20; books slot: I00U*25,I00V*25,I003*25,I00Z*25; materials 60+: I01Jx2,I020x2,I01K; unique 12: I59A; trophies always: I019",
 	amatista = "always always+: I029x3,I020x4; gear slot: I02I*25,I01E*15,I024*15,I026*15,I02N*15; recipes slot: I025*25,I02Q*25,I022*25,I02R*25; books slot: I02Y*40,I035*60; materials 80+: I01Jx3,I01Ix2,I01Kx2; unique 12: I02P",
-	noaru = "always always+: I029x3,I020x3; gear slot: I007*12,I013*12,I027*12,I028*12,I02M*12,I02O*12,I02Z*14,I030*14; recipes slot: I02S*20,I02X*20,I02W*20,I02T*20,I01T*20; books slot: I02Y*20,I035*40,I037*40; materials 75+: I023x3,I01Kx3,I01Vx3",
+	noaru = "always always+: I029x3,I020x3; gear slot: I007*12,I013*12,I027*12,I028*12,I02M*12,I02O*12,I02Z*14,I030*14; recipes slot: I02S*20,I02X*20,I02W*20,I02T*20,I01T*20; books slot: I02Y*20,I035*40,I037*40; materials 75+: I023x3,I01Kx3,I01Vx3; unique 12: I59B",
 	cospar = "always always+: I029x4,I596; gear slot: I588,I589,I58A,I58B,I58C,I58D; recipes slot: I593,I594,I595; books slot: I035*20,I037*40,I038*40; materials 60+: I01Kx4,I01Ix3,I01Jx4; unique 12: I597",
 	askara = "always always+: I029x4,I03J,I03Ix3; gear slot: I03Q*30,I03R*20,I03S*20,I03B*15,I03C*15; recipes slot: I561*40,I03Z*30,I044*30; books slot: I037*50,I038*50; materials 60+: I01Yx2,I01Wx2,I01Xx2; unique 12: I03W",
 	cronk = "always always+: I029x4,I03Kx2,I03Ix4; gear slot: I03T*30,I03U*20,I03V*20,I03D*15,I03A*15; recipes slot: I562*40,I040*30,I045*30; books slot: I037*25,I038*75; materials 60+: I01X*2x2,I01Wx2,I01Yx2; unique 12: I03X",
@@ -194,6 +194,17 @@ do
 		and unique.entries[1].code == "I597" and unique.entries[1].count == 1, "Cospar's Gilded Sabre is an unscaled 12 % unique group")
 	local low, high, mean = kinds(bossRow("cospar"), 3)
 	check(low == 5 and high == 7 and math.abs(mean - 5.72) < 1e-9, "Cospar kinds per kill at 3 participants: " .. low .. "-" .. high .. ", mean " .. mean)
+end
+for _, id in ipairs(BOSS_IDS) do
+	local unique = groupOf(bossRow(id), "unique")
+	check(unique ~= nil and unique.kind == "chance" and not unique.scaled and #unique.entries >= 1, id .. " has an unscaled unique group")
+end
+local UNIQUE_KINDS = {vulfern = 5.62, bernaoz = 5.72, taro = 6.72, amatista = 5.92, noaru = 5.87}
+for id, want in pairs(UNIQUE_KINDS) do
+	local unique = groupOf(bossRow(id), "unique")
+	check(unique.chance == 12 and #unique.entries == 1, id .. ": one unique at 12 %")
+	local low, high, mean = kinds(bossRow(id), 3)
+	check(math.abs(mean - want) < 1e-9, id .. " mean kinds per kill at 3 participants: " .. mean)
 end
 check(allCodes(bossRow("taro")):find("I019", 1, true), "Taro drops the gate key")
 check(allCodes(bossRow("vulfern")):find("I001", 1, true), "Vulfern drops the Berserk book")
@@ -519,34 +530,34 @@ check(#created == 0, "a unit without a row drops nothing")
 inGame = 3
 shown = {}
 onDeath(bosses.vulfern.unit)
-check(codes(created) == "I029,I029,I01F,I02A,I01B,I001,I01H,I02L", "Vulfern at random 0 and 3 players: " .. codes(created))
+check(codes(created) == "I029,I029,I01F,I02A,I01B,I001,I01H,I598,I02L", "Vulfern at random 0 and 3 players: " .. codes(created))
 check(created[3].charges == 3 and created[7].charges == 2, "Animal Skin x3 and Torn Cloth x2 are one stack each")
 check(shown[2] == "|cffffcc00Congratulations! You killed: Boss vulfern |cffffcc00!|r", "boss announcement: " .. tostring(shown[2]))
-check(table.concat(shown, "|", 5, #shown - 1) == "name:I029 x2|name:I01F x3|name:I02A|name:I01B|name:I001|name:I01H x2|name:I02L"
-	and #shown == 5 + 7 and shown[#shown] == "|cffffcc00--------------------------------------------|r",
+check(table.concat(shown, "|", 5, #shown - 1) == "name:I029 x2|name:I01F x3|name:I02A|name:I01B|name:I001|name:I01H x2|name:I598|name:I02L"
+	and #shown == 5 + 8 and shown[#shown] == "|cffffcc00--------------------------------------------|r",
 	"one announce line per hit, a count above 1 shown: " .. table.concat(shown, "|", 5, #shown - 1))
 udg_Quest_Part[3] = 1
 created = {}
 onDeath(bosses.vulfern.unit)
-check(codes(created) == "I029,I029,I01F,I02A,I01B,I001,I01H", "the trophy drops only while its quest is not started")
+check(codes(created) == "I029,I029,I01F,I02A,I01B,I001,I01H,I598", "the trophy drops only while its quest is not started")
 udg_Quest_Part[3], udg_Quest_Part[4] = 0, 1
 created = {}
 onDeath(bosses.vulfern.unit)
-check(codes(created) == "I029,I029,I01F,I02A,I01B,I001,I01H", "no trophy once the quest it opens is taken")
+check(codes(created) == "I029,I029,I01F,I02A,I01B,I001,I01H,I598", "no trophy once the quest it opens is taken")
 udg_Quest_Part[4] = 0
 inGame = 1
 created = {}
 onDeath(bosses.vulfern.unit)
-check(codes(created) == "I029,I01F,I02A,I01B,I001,I01H,I02L" and created[2].charges == 1, "1 player: every count is 1: " .. codes(created))
+check(codes(created) == "I029,I01F,I02A,I01B,I001,I01H,I598,I02L" and created[2].charges == 1, "1 player: every count is 1: " .. codes(created))
 inGame = 5
 created = {}
 onDeath(bosses.vulfern.unit)
-check(codes(created) == "I029,I029,I029,I01F,I02A,I00K,I01B,I01Z,I001,I002,I01H,I02L" and created[4].charges == 5 and created[11].charges == 3,
+check(codes(created) == "I029,I029,I029,I01F,I02A,I00K,I01B,I01Z,I001,I002,I01H,I598,I02L" and created[4].charges == 5 and created[11].charges == 3,
 	"5 players: two items per slot, counts scaled: " .. codes(created))
 inGame = 0
 created = {}
 onDeath(bosses.vulfern.unit)
-check(codes(created) == "I029,I01F,I02A,I01B,I001,I01H,I02L", "a count of 0 players rolls for 1")
+check(codes(created) == "I029,I01F,I02A,I01B,I001,I01H,I598,I02L", "a count of 0 players rolls for 1")
 inGame = 3
 created = {}
 onDeath({typeId = "boss", x = 1, y = 2})

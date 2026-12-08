@@ -124,9 +124,9 @@ local function kill()
 end
 Drops.random = function() return 0 end
 
-local AT_5 = "I029,I029,I029,I01Fx5,I02A,I00K,I01B,I01Z,I001,I002,I01Hx3"
-local AT_1 = "I029,I01F,I02A,I01B,I001,I01H"
-local AT_2 = "I029,I01Fx2,I02A,I01B,I001,I01H"
+local AT_5 = "I029,I029,I029,I01Fx5,I02A,I00K,I01B,I01Z,I001,I002,I01Hx3,I598"
+local AT_1 = "I029,I01F,I02A,I01B,I001,I01H,I598"
+local AT_2 = "I029,I01Fx2,I02A,I01B,I001,I01H,I598"
 
 for _, order in ipairs({"production", "loot first"}) do
 	handlers, listeners = {}, {}

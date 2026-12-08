@@ -22,17 +22,17 @@ SLOTS = {"Neck": ("PowerUp", 2), "Ring": ("PowerUp", 1), "Breast": ("Permanent",
 # The design's line per unique: slot, level, gold, icon, stat lines, effect, the active (Lua table, target type, range).
 UNIQUES = {
     "I598": dict(name="Fang of the Predator", slot="Neck", level=5, gold=800, icon=ICONS + "BTNNecklace.blp",
-                 lines=["+4 Strength", "+2% Critical Chance"], effect="Go for the Throat"),
+                 lines=["+4 Strength", "+2% Critical Chance"], effect="Go for the Throat", boss="vulfern"),
     "I599": dict(name="Bernaoz's Ancient Hide", slot="Breast", level=10, gold=1100, icon=ICONS + "BTNImprovedReinforcedHides.blp",
-                 lines=["+2 Armor", "+50 Health", "+3% Parry"], effect="Ancient Roar",
+                 lines=["+2 Armor", "+50 Health", "+3% Parry"], effect="Ancient Roar", boss="bernaoz",
                  active=dict(table="ROAR", ability="A3U4", target=0, cooldown=30, order="stampede")),
     "I59A": dict(name="Taro'zulag's Voodoo Fetish", slot="Left Hand", level=12, gold=1200, icon=ICONS + "BTNBigBadVoodooSpell.blp",
-                 lines=["+5% Heal Power", "+2% Spell Critical Chance"], effect="Bloodlust"),
+                 lines=["+5% Heal Power", "+2% Spell Critical Chance"], effect="Bloodlust", boss="taro"),
     "I02P": dict(name="Sting of Amatista", slot="Neck", level=20, gold=1300, icon=ICONS + "BTNEnvenomedSpear.blp",
                  lines=["+10 Damage", "+12 Agility", "+3% Critical Chance"], effect="Queen's Web", boss="amatista",
                  active=dict(table="WEB", ability="A3U5", target=1, range=600, cooldown=20, order="web")),
     "I59B": dict(name="Noaru's Singing Orb", slot="Left Hand", level=27, gold=3000, icon=ICONS + "BTNEnchantedGemstone.blp",
-                 lines=["+7% Spell Power", "+6 Intelligence", "+12% Casting Speed", "+1 Mana Regeneration"], effect="Arcane Step",
+                 lines=["+7% Spell Power", "+6 Intelligence", "+12% Casting Speed", "+1 Mana Regeneration"], effect="Arcane Step", boss="noaru",
                  active=dict(table="STEP", ability="A3U6", target=2, range=500, cooldown=25, order="volcano")),
     "I597": dict(name="Cospar's Gilded Sabre", slot="Weapons", level=35, gold=4000, icon=ICONS + "BTNBladeoftheCrimsonHeart.blp",
                  lines=["+30 Damage", "+10 Strength", "+6% Critical Chance"], effect="Duel", boss="cospar",
@@ -198,8 +198,8 @@ class Uniques(unittest.TestCase):
         _, bosses = item_style.drop_tables((ROOT / "src/systems/drops.lua").read_text(encoding="utf-8"))
         by_boss = {}
         for code, want in UNIQUES.items():
-            if "boss" in want:
-                by_boss.setdefault(want["boss"], []).append(code)
+            by_boss.setdefault(want["boss"], []).append(code)
+        self.assertEqual(set(by_boss), set(bosses), "every boss has a unique")
         for boss, codes in by_boss.items():
             with self.subTest(boss=boss):
                 groups = {name: rest for name, *rest in bosses[boss]}

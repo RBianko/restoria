@@ -590,6 +590,48 @@ do
 		return AT_LastSaveCode
 	end
 
+	local BOSS_UNIQUES = {
+		{id = "vulfern", chance = 12, codes = {"I598"}}, {id = "bernaoz", chance = 12, codes = {"I599"}},
+		{id = "taro", chance = 12, codes = {"I59A"}}, {id = "amatista", chance = 12, codes = {"I02P"}},
+		{id = "noaru", chance = 12, codes = {"I59B"}}, {id = "cospar", chance = 12, codes = {"I597"}},
+		{id = "askara", chance = 12, codes = {"I03W"}}, {id = "cronk", chance = 12, codes = {"I03X"}},
+		{id = "balar", chance = 10, codes = {"I03Y"}}, {id = "grif", chance = 28, codes = {"I520"}},
+	}
+
+	AT_Test("bu_unique_rows", function()
+		for _, case in ipairs(BOSS_UNIQUES) do
+			local def = Boss.get(case.id)
+			AT_Check(def ~= nil and def.state ~= Boss.ABSENT, case.id .. " is not on the map")
+			local unique = nil
+			for _, row in ipairs(Drops.bosses) do
+				if row.boss == case.id then
+					AT_Check(row.live and row.def == def, case.id .. " loot row is not bound to the boss")
+					for _, g in ipairs(row.groups) do
+						if g.name == "unique" then
+							unique = g
+						end
+					end
+				end
+			end
+			AT_Check(unique ~= nil and unique.kind == "chance" and unique.chance == case.chance and not unique.scaled,
+				case.id .. " has no unscaled " .. case.chance .. " % unique group")
+			if def.state == Boss.DEAD then
+				AT_Check(Boss.respawn(case.id) ~= nil, case.id .. " not respawned")
+				AT_Wait(0.5)
+			end
+			BT_WithLoot(3, 0, function()
+				BT_Leave()
+				local loot, handles = BT_KillForLoot(case.id)
+				AT_Log("INFO " .. case.id .. " drops at random 0, 3 participants: [" .. loot .. "]")
+				for _, code in ipairs(case.codes) do
+					AT_Equal(handles[code], 1, case.id .. " drops " .. code .. " once when the unique group hits")
+				end
+				AT_Check(Boss.respawn(case.id) ~= nil, case.id .. " not respawned after the kill")
+				AT_Wait(0.5)
+			end)
+		end
+	end)
+
 	AT_Test("bu_save_load", function()
 		for _, code in ipairs({"I598", "I599", "I59A", "I59B", "I02P"}) do
 			local hero = load(save())
