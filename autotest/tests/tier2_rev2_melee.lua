@@ -11,6 +11,11 @@ do
 		AT_Log("FACT " .. key .. " = " .. tostring(value))
 	end
 
+	local avoidedLog = {}
+	Damage.onAvoided(function(e)
+		avoidedLog[#avoidedLog + 1] = {source = e.source, target = e.target, kind = e.avoided}
+	end)
+
 	local lifeAround = {}
 	Damage.onBefore(function(e)
 		if e.isAttack and e.source ~= nil then
@@ -241,13 +246,19 @@ do
 			BlzSetUnitDiceNumber(source, 1, 0)
 			BlzSetUnitDiceSides(source, 1, 0)
 			IssueTargetOrder(source, "attack", hero)
-			local random, roll = CombatStats.random, SoulWarden.roll
-			local function hitOnce(value, forced)
+			local random = CombatStats.random
+			-- The amount the next attack landed, 0 and "dodge" when it was avoided.
+			local function hitOnce(value)
 				CombatStats.random = function() return value end
-				SoulWarden.roll = function() return forced end
-				local since = #events
-				local found = nil
+				local since, sinceAvoided = #events, #avoidedLog
+				local found, kind = nil, nil
 				AT_WaitUntil(function()
+					for i = sinceAvoided + 1, #avoidedLog do
+						if avoidedLog[i].target == hero and avoidedLog[i].source == source then
+							found, kind = 0, avoidedLog[i].kind
+							return true
+						end
+					end
 					for i = since + 1, #events do
 						if events[i].target == hero and events[i].source == source and events[i].isAttack then
 							found = events[i].amount
@@ -256,25 +267,28 @@ do
 					end
 					return false
 				end, 6, 0.1)
-				return found
+				return found, kind
 			end
 			local ok, err = pcall(function()
 				local block = SoulWarden.block(GetHeroStr(hero, true))
 				AT_Check(near(Stats.get(hero, "blockChance"), 0.25, 0.0001), "Bear block chance at level 1: " .. Stats.get(hero, "blockChance"))
 				AT_Check(near(Stats.get(hero, "blockAmount"), block, 0.0001), "Bear block amount " .. Stats.get(hero, "blockAmount"))
-				local plain, blocked = hitOnce(0.99, false), hitOnce(0.00, false)
+				AT_Equal(Stats.get(hero, "dodge"), 0, "no dodge in Bear mode")
+				local plain, blocked = hitOnce(0.99), hitOnce(0.00)
 				AT_Log("INFO A2U4 Bear: plain " .. tostring(plain) .. ", blocked " .. tostring(blocked) .. ", block " .. block)
 				AT_Check(plain ~= nil and blocked ~= nil, "no attack events")
 				AT_Check(near(plain - blocked, block, 0.05), "Bear blocks 20 + 0.25 x STR")
-				AT_Check(near(hitOnce(0.2499, false), blocked, 0.05) and near(hitOnce(0.2501, false), plain, 0.05), "Bear blocks on a roll under 25 % only")
+				AT_Check(near(hitOnce(0.2499), blocked, 0.05) and near(hitOnce(0.2501), plain, 0.05), "Bear blocks on a roll under 25 % only")
 				setAgi(hero, GetHeroStr(hero, true) + 20)
 				AT_Equal(Stats.get(hero, "blockChance"), 0, "no block in Wolf mode")
-				local dodged, landed = hitOnce(0.99, true), hitOnce(0.99, false)
-				AT_Log("INFO A2U4 Wolf: dodged " .. tostring(dodged) .. ", landed " .. tostring(landed))
-				AT_Check(dodged == 0 and landed ~= nil and landed > 0, "Wolf dodges an attack")
-				AT_Check(near(SoulWarden.dodgeChance(1), 0.08, 0.0001), "dodge chance at level 1")
+				AT_Check(near(Stats.get(hero, "dodge"), 0.08, 0.0001), "Wolf dodge at level 1: " .. Stats.get(hero, "dodge"))
+				local dodged, kind = hitOnce(0.0799)
+				local landed, landedKind = hitOnce(0.0801)
+				AT_Log("INFO A2U4 Wolf: dodged " .. tostring(dodged) .. " (" .. tostring(kind) .. "), landed " .. tostring(landed))
+				AT_Check(dodged == 0 and kind == "dodge", "Wolf dodges an attack on a roll under 8 %")
+				AT_Check(landed ~= nil and landed > 0 and landedKind == nil, "Wolf does not dodge on a roll over 8 %")
 			end)
-			CombatStats.random, SoulWarden.roll = random, roll
+			CombatStats.random = random
 			SetUnitInvulnerable(hero, true)
 			if not ok then
 				error(err, 0)

@@ -48,10 +48,6 @@ do
 	local modes = {}
 	local beasts = {}
 
-	function SoulWarden.roll(chance)
-		return GetRandomInt(1, 100) <= chance
-	end
-
 	-- Primal Balance: base damage that makes every STR, AGI and INT point worth PRIMAL_SHARE attack, minus what the engine gives for the primary.
 	function SoulWarden.primalDelta(str, agi, int, engineBonus)
 		return math.floor(SoulWarden.PRIMAL_SHARE * (str + agi + int)) - engineBonus
@@ -425,18 +421,6 @@ do
 		end
 	end
 
-	local function onPrimalBalance(event)
-		local target = event.target
-		if not event.isAttack or target == nil or event.amount <= 0 then
-			return
-		end
-		local level = GetUnitAbilityLevel(target, PRIMAL)
-		if level > 0 and SoulWarden.mode(target) == "wolf" and SoulWarden.roll(math.floor(100 * DODGE_CHANCE[level] + 0.5)) then
-			event.amount = 0.00
-			floating(target, "dodge", 140, 200, 255)
-		end
-	end
-
 	local function primalBalanceStats(unit, totals)
 		local level = GetUnitAbilityLevel(unit, PRIMAL)
 		if level == 0 then
@@ -444,7 +428,8 @@ do
 		end
 		local str = GetHeroStr(unit, true)
 		local form = SoulWarden.formOf(unit)
-		local _, chance, amount = SoulWarden.primalStats(level, SoulWarden.modeOf(str, GetHeroAgi(unit, true)), form ~= nil and form.mode == "bear", str)
+		local dodge, chance, amount = SoulWarden.primalStats(level, SoulWarden.modeOf(str, GetHeroAgi(unit, true)), form ~= nil and form.mode == "bear", str)
+		totals.dodge = totals.dodge + dodge
 		totals.blockChance = totals.blockChance + chance
 		totals.blockAmount = totals.blockAmount + amount
 	end
@@ -468,7 +453,6 @@ do
 	Damage.onAfter(onAfterDamage)
 
 	function SoulWarden.init()
-		Damage.onBefore(onPrimalBalance)
 		Stats.addSource(primalBalanceStats, {live = true})
 		OnUnitDeindex(function()
 			local unit = GetIndexedUnit()

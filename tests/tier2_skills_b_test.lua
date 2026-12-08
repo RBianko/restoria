@@ -211,8 +211,8 @@ bj_DEGTORAD = math.pi / 180
 function IssueTargetOrderById(u, order, target) u.ordered = target end
 function IssuePointOrder() return true end
 dofile(root .. "/src/heroes/spells/soul_warden.lua")
+local beforeCount = #before
 SoulWarden.init()
-SoulWarden.roll = function() return defenseRolls end
 check(#wardenSources == 1, "Primal Balance feeds Stats")
 check(registered.A2U1 and registered.A2U2 and registered.A2U3 and registered.A2U5, "Soul Warden skills registered")
 check(SoulWarden.boundFactor(0.20, false) == 0.80 and SoulWarden.boundFactor(0.20, true) == 1.00 and SoulWarden.boundFactor(nil, false) == 1.00, "bound factor")
@@ -305,6 +305,8 @@ do
 	local e2 = unit(5, 450, 100, {life = 100000})
 	SoulWarden.refresh(wolf)
 	check(wolf.abilities.A2U7 == 1 and wolf.abilities.A2U6 == nil, "Wolf mode shown")
+	check(near(Stats.get(wolf, "dodge"), 0.09) and Stats.get(wolf, "blockChance") == 0 and Stats.get(wolf, "blockAmount") == 0, "Wolf L2: 9 % dodge, no block")
+	check(SoulWarden.roll == nil and #before == beforeCount, "no private dodge roll and no Primal Balance damage handler")
 	check(near(UnitDeltas.get(wolf, "A2U4", "attackCooldown"), 2.0 / 1.12 - 2.0), "Wolf L2: +12 % attack speed")
 	defenseRolls = true
 	check(attack(e1, wolf, 100) == 0, "Wolf dodges an attack")

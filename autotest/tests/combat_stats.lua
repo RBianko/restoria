@@ -474,6 +474,46 @@ do
 		end)
 	end)
 
+	-- Primal Balance A2U4 in Wolf mode: its dodge is the dodge stat, rolled by the avoid rule under the 50 % cap.
+	AT_Test("cs_wolf_dodge_stat", function()
+		withHero("H00X", 45, function(hero)
+			tank(hero)
+			learn(hero, "A2U4", 5)
+			SetHeroAgi(hero, GetHeroStr(hero, true) + 20, true)
+			HeroPassives.refresh(hero)
+			AT_Equal(SoulWarden.mode(hero), "wolf", "Wolf mode")
+			AT_Check(math.abs(Stats.get(hero, "dodge") - 0.12) < 0.0001, "Wolf L5 dodge 12 %: " .. Stats.get(hero, "dodge"))
+			AT_Equal(Stats.get(hero, "blockChance"), 0, "no block in Wolf mode")
+			local melee = attackers(hero, 1, 0.5)[1]
+			withTags(function(texts)
+				forceRolls(0.1199)
+				local sinceAvoided, sinceEvents, life = #avoided, #events, GetWidgetLife(hero)
+				AT_Check(AT_WaitUntil(function() return avoidedSince(sinceAvoided, hero, "dodge") >= 2 end, 6, 0.05), "the wolf did not dodge")
+				AT_Equal(landedOn(sinceEvents, hero), 0, "a dodged attack reaches no onAfter handler")
+				AT_Check(math.abs(GetWidgetLife(hero) - life) < 0.5, "dodged attacks dealt " .. (life - GetWidgetLife(hero)))
+				AT_Check(tagsOn(texts, hero, "Dodge") >= 2, "a dodge floats the standard Dodge tag")
+			end)
+			forceRolls(0.1201)
+			local sinceEvents = #events
+			AT_Check(AT_WaitUntil(function() return landedOn(sinceEvents, hero) >= 2 end, 6, 0.05), "a roll over 12 % was dodged")
+
+			-- Stands in for dodge items: the stat sums items and sources the same way.
+			bonus[hero] = {dodge = 0.50}
+			local dodge = Stats.get(hero, "dodge")
+			local capped = CombatStats.avoidChances(dodge, Stats.get(hero, "parry"))
+			AT_Log("INFO cs_wolf_dodge_stat: dodge " .. dodge .. ", capped " .. capped)
+			AT_Check(math.abs(dodge - 0.62) < 0.0001 and math.abs(capped - CombatStats.AVOID_CAP) < 0.0001, "wolf and item dodge add up and stay under the cap")
+			forceRolls(0.4999)
+			local sinceAvoided = #avoided
+			AT_Check(AT_WaitUntil(function() return avoidedSince(sinceAvoided, hero, "dodge") >= 2 end, 6, 0.05), "no dodge under the cap")
+			forceRolls(0.5001)
+			sinceAvoided, sinceEvents = #avoided, #events
+			AT_Check(AT_WaitUntil(function() return landedOn(sinceEvents, hero) >= 3 end, 6, 0.05), "a roll over the 50 % cap was dodged")
+			AT_Equal(avoidedSince(sinceAvoided, hero), 0, "dodged over the cap")
+			IssueImmediateOrder(melee, "stop")
+		end)
+	end)
+
 	local function castOf(since, hero, event)
 		for i = since + 1, #castLog do
 			if castLog[i].caster == hero and castLog[i].event == event then
