@@ -530,7 +530,7 @@ do
 	end
 
 	local function tick()
-		local now = Clock.now()
+		local now = Clock.fine()
 		for i = #live, 1, -1 do
 			local p = live[i]
 			local age = now - p.born
@@ -562,7 +562,7 @@ do
 		if tag == nil then
 			return nil
 		end
-		live[#live + 1] = {tag = tag, text = text, height = TextTagSize2Height(size), born = Clock.now(), moving = true}
+		live[#live + 1] = {tag = tag, text = text, height = TextTagSize2Height(size), born = Clock.fine(), moving = true}
 		if not running then
 			if timer == nil then
 				timer = CreateTimer()
@@ -906,17 +906,39 @@ do
 		end
 	end
 end
-Clock = {}
+Clock = {
+	FINE_PERIOD = 1024.00,
+}
 
 do
 	local timer = nil
+	local fineTimer = nil
+	local wraps = 0
+	local last = 0
 
+	-- Timer reals are 32-bit: elapsed time on the 1e6 s timer moves in steps of 1/16 s.
 	function Clock.now()
 		if timer == nil then
 			timer = CreateTimer()
 			TimerStart(timer, 1000000.00, false, nil)
 		end
 		return TimerGetElapsed(timer)
+	end
+
+	function Clock.fine()
+		if fineTimer == nil then
+			fineTimer = CreateTimer()
+			TimerStart(fineTimer, Clock.FINE_PERIOD, true, function()
+				wraps = wraps + 1
+			end)
+		end
+		local t = wraps * Clock.FINE_PERIOD + TimerGetElapsed(fineTimer)
+		-- The period may roll over before its callback has counted the wrap.
+		if t < last - Clock.FINE_PERIOD / 2 then
+			t = t + Clock.FINE_PERIOD
+		end
+		last = t
+		return t
 	end
 end
 Targets = {}
@@ -1967,9 +1989,10 @@ do
 
 	-- The screen bar has its own timer so it can redraw faster than the cast rules tick.
 	local function draw()
-		local now = Clock.now()
+		local fine = Clock.fine()
 		for i = 1, #drawing do
-			CastBar.update(drawing[i], now)
+			local state = drawing[i]
+			CastBar.update(state, state.started + fine - state.fineStart)
 		end
 	end
 
@@ -1997,6 +2020,7 @@ do
 		state.fill = 0
 		state.caption = CastBar.label(state.label, state.deadline - state.started)
 		screen(state.owner, true, 0, "casting", state.caption)
+		state.fineStart = Clock.fine()
 		drawing[#drawing + 1] = state
 		if drawTimer == nil then
 			drawTimer = CreateTimer()

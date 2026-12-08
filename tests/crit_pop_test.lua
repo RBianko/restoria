@@ -8,7 +8,7 @@ end
 local function near(a, b, tolerance) return math.abs(a - b) < (tolerance or 1e-9) end
 
 local now = 0
-Clock = {now = function() return now end}
+Clock = {now = function() return now end, fine = function() return now end}
 local timers, started, paused = 0, 0, 0
 local callback = nil
 function CreateTimer() timers = timers + 1 return {} end

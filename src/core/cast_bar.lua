@@ -143,9 +143,10 @@ do
 
 	-- The screen bar has its own timer so it can redraw faster than the cast rules tick.
 	local function draw()
-		local now = Clock.now()
+		local fine = Clock.fine()
 		for i = 1, #drawing do
-			CastBar.update(drawing[i], now)
+			local state = drawing[i]
+			CastBar.update(state, state.started + fine - state.fineStart)
 		end
 	end
 
@@ -173,6 +174,7 @@ do
 		state.fill = 0
 		state.caption = CastBar.label(state.label, state.deadline - state.started)
 		screen(state.owner, true, 0, "casting", state.caption)
+		state.fineStart = Clock.fine()
 		drawing[#drawing + 1] = state
 		if drawTimer == nil then
 			drawTimer = CreateTimer()

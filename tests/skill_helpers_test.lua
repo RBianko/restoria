@@ -18,7 +18,7 @@ function TimerStart(t, timeout, periodic, fn)
 	t.live = fn ~= nil
 	timers[#timers + 1] = t
 end
-function TimerGetElapsed(t) return now - t.started end
+function TimerGetElapsed(t) return t.periodic and (now - t.started) % t.timeout or now - t.started end
 function PauseTimer(t) t.live = false end
 function DestroyTimer(t) t.live = false; t.destroyed = true end
 local function advance(seconds)
@@ -97,6 +97,11 @@ end
 local t0 = Clock.now()
 advance(2.5)
 assert(near(Clock.now() - t0, 2.5), "clock follows game time")
+local f0 = Clock.fine()
+advance(0.02)
+assert(near(Clock.fine() - f0, 0.02), "fine clock follows game time")
+advance(Clock.FINE_PERIOD * 2 + 3)
+assert(near(Clock.fine() - f0, Clock.FINE_PERIOD * 2 + 3.02), "fine clock counts its periods")
 
 -- Targets
 local d2, t = Targets.segmentDistance2(5, 3, 0, 0, 10, 0)

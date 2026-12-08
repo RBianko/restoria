@@ -78,7 +78,7 @@ local function advance(t)
 	now = t
 end
 
-Clock = {now = function() return now end}
+Clock = {now = function() return now end, fine = function() return now end}
 Stats = {get = function(u, what) return u[what] or 0 end}
 local registered, before, after, forcers = {}, {}, {}, {}
 Spells = {register = function(code, fn) registered[code] = fn end, onCast = function() end}

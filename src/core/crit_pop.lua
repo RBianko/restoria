@@ -51,7 +51,7 @@ do
 	end
 
 	local function tick()
-		local now = Clock.now()
+		local now = Clock.fine()
 		for i = #live, 1, -1 do
 			local p = live[i]
 			local age = now - p.born
@@ -83,7 +83,7 @@ do
 		if tag == nil then
 			return nil
 		end
-		live[#live + 1] = {tag = tag, text = text, height = TextTagSize2Height(size), born = Clock.now(), moving = true}
+		live[#live + 1] = {tag = tag, text = text, height = TextTagSize2Height(size), born = Clock.fine(), moving = true}
 		if not running then
 			if timer == nil then
 				timer = CreateTimer()

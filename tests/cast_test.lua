@@ -38,7 +38,7 @@ local function advance(seconds)
 	now = stop
 end
 
-Clock = {now = function() return now end}
+Clock = {now = function() return now end, fine = function() return now end}
 function SafeCall(fn, ...) return fn(...) end
 local handlers = {}
 Events = {onUnit = function(event, fn)

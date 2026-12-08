@@ -45,7 +45,7 @@ local function running()
 	return n
 end
 
-Clock = {now = function() return now end}
+Clock = {now = function() return now end, fine = function() return now end}
 function SafeCall(fn, ...) return fn(...) end
 Damage = {onAfter = function() end}
 Boss = {LINE_SIZE = 0.026, lineWidth = function(text) return #text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") * 20 end}

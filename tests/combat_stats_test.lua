@@ -60,7 +60,7 @@ function TextTagSize2Height(size) return size * 0.023 / 10 end
 function CreateTimer() return {} end
 function TimerStart() end
 function PauseTimer() end
-Clock = {now = function() return 0 end}
+Clock = {now = function() return 0 end, fine = function() return 0 end}
 function SetTextTagPermanent() end
 function SetTextTagLifespan() end
 function SetTextTagFadepoint() end
