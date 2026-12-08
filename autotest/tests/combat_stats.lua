@@ -396,9 +396,9 @@ do
 	local function withTags(fn)
 		local texts = {}
 		local original = CreateTextTagUnitBJ
-		CreateTextTagUnitBJ = function(text, u, ...)
-			texts[#texts + 1] = {text = text, unit = u}
-			return original(text, u, ...)
+		CreateTextTagUnitBJ = function(text, u, z, ...)
+			texts[#texts + 1] = {text = text, unit = u, z = z}
+			return original(text, u, z, ...)
 		end
 		local ok, err = pcall(fn, texts)
 		CreateTextTagUnitBJ = original
@@ -740,6 +740,50 @@ do
 			AT_Check(AT_WaitUntil(function() return avoidedSince(since, hero, "parry") >= 2 and avoidedSince(since, hero, "dodge") >= 2 and landedOn(sinceEvents, hero) >= 1 end, 8, 0.05), "no mix of dodge, parry and hits")
 			AT_Log("INFO SCREENSHOT dodge_parry_tag")
 			AT_Wait(1.0)
+			IssueImmediateOrder(attacker, "stop")
+		end)
+		spotAt = nil
+		if not ok then
+			error(err, 0)
+		end
+	end)
+
+	AT_Test("cs_block_tag_screenshot", function()
+		local x, y = findTile(GRASS_BOXES, "gr")
+		if x ~= nil then
+			spotAt = {x, y}
+		end
+		local ok, err = pcall(withHero, "H00D", 35, function(hero)
+			tank(hero)
+			learn(hero, "A01B", 2)
+			AT_Check(math.abs(Stats.get(hero, "blockChance") - 0.25) < 0.0001, "Druid Armour block chance " .. Stats.get(hero, "blockChance"))
+			forceRolls(0.00)
+			ClearSelection()
+			SetCameraPosition(GetUnitX(hero), GetUnitY(hero))
+			AT_Wait(7.0)
+			ClearTextMessages()
+			local attacker = attackers(hero, 1, 0.9)[1]
+			withTags(function(texts)
+				local since = #events
+				AT_Check(AT_WaitUntil(function() return #attacksLanded(since, hero) >= 2 end, 8, 0.02), "no blocked attacks")
+				local e = attacksLanded(since, hero)[2]
+				AT_Log("INFO block_tag: hit " .. e.amount .. ", blocked " .. tostring(e.blocked))
+				AT_Check(e.blocked ~= nil, "the hit was not blocked")
+				local number = I2S(R2I(e.amount))
+				local blockZ, numberZ = nil, nil
+				for _, t in ipairs(texts) do
+					if t.unit == hero and t.text == "Block" then
+						blockZ = t.z
+					elseif t.unit == hero and t.text == number then
+						numberZ = t.z
+					end
+				end
+				AT_Check(blockZ ~= nil and numberZ ~= nil, "no Block tag or number on the hero")
+				AT_Check(blockZ >= numberZ + 40, "the Block tag starts on the number: z " .. tostring(blockZ) .. " vs " .. tostring(numberZ))
+				AT_Wait(0.25)
+				AT_Log("INFO SCREENSHOT block_tag")
+				AT_Wait(1.0)
+			end)
 			IssueImmediateOrder(attacker, "stop")
 		end)
 		spotAt = nil
