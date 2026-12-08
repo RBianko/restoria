@@ -1049,3 +1049,14 @@ item that starts being sold in a shop becomes common: rerun the generator. Non-e
 grey `(Resource)`, books, quest items). Recipes (`iwbr` scrolls) are their own class: one light blue `66ccff` over
 `[Recipe] <result name>`, the level suffix uncolored (2026-12-03, `tools/objops/feat-item-names-recipes_w3t.json`; they
 were colored by the main stat of the result before).
+
+Model tint (owner 2026-12-08): an equipment item lying on the ground is tinted by its quality through the object fields
+`iclr` / `iclg` / `iclb` (`item_style.QUALITY_TINTS`, one table): common 255, 255, 255 (the stock default, no field
+stored), uncommon 110, 255, 110, rare 90, 160, 255, legendary 255, 150, 40. A tint multiplies the model's texture, so the
+tints are lighter than the name colors and the stock models (`stwa` 97 items, `phlt` 9, `bgst` 1) keep their detail.
+`python3 -I tools/item_style.py tints` prints the ops (a channel of 255 is a `delete-field`, as World Editor prunes
+defaults; 2026-12-08: `tools/objops/fix-grif-name-item-tint_w3t.json`, 218 entries on 95 items; before it 71 items had no
+tint and 36 a leftover one, 100, 255, 100 or 100, 100, 100); `lint` fails on an equipment item whose tint is not its
+tier's, so a new item or a changed quality needs a rerun. Non-equipment keeps its own tints (books, materials, potions,
+recipes, quest items). Tests: `tests/item_tint_test.py`, autotests `item_tint_fields` (the engine's
+`ITEM_IF_TINTING_COLOR_*` for I006 / I000 / I03N / I598), capture `item_tint_tiers` (the four on open ground).

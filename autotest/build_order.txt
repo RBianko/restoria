@@ -62,3 +62,5 @@ tests/item_refactor.lua
 tests/passive_new_stats.lua
 tests/boss_uniques.lua
 tests/boss_uniques_game.lua
+tests/grif_name.lua
+tests/item_tint.lua

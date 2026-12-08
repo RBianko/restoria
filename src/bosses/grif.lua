@@ -23,7 +23,7 @@ do
 		lineHeight = 565.00,
 		type = "n5G0",
 		level = 55,
-		name = "|cFF6B8E23Grif, the Fallen Tree|r",
+		name = "|cFF6B8E23Grif|r",
 		lines = {
 			intro = "Who walks upon my rotting roots?",
 			phases = {uproot = "My roots tear free!", lastroot = "Back to the earth. Back to rot."},
