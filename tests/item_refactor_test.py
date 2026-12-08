@@ -132,6 +132,19 @@ class Catalogue(unittest.TestCase):
                     self.assertIn(code, kept)
 
 
+class AutotestTable(unittest.TestCase):
+    def test_in_game_table_equals_the_map(self):
+        text = (ROOT / "autotest/tests/item_refactor.lua").read_text(encoding="utf-8")
+        rows = re.findall(r'\{code = "(\w{4})", level = (\d+), abilities = \{([^}]*)\}, stats = \{([^}]*)\}\}', text)
+        self.assertEqual([code for code, *_ in rows], list(CATALOGUE))
+        for code, level, abilities, stats in rows:
+            item = fields(Stack.w3t, code)
+            with self.subTest(item=code):
+                self.assertEqual(int(level), item[("ihtp", 0)])
+                self.assertEqual(re.findall(r'"(\w{4})"', abilities), [a for a in item.get(("iabi", 0), "").split(",") if a])
+                self.assertEqual({k: float(v) for k, v in re.findall(r"(\w+) = ([\d.]+)", stats)}, Stack.rows.get(code, {}))
+
+
 def set_rows():
     text = (ROOT / "src/systems/item_sets.lua").read_text(encoding="utf-8")
     out = {}

@@ -2,15 +2,15 @@ do
 	local P = Player(0)
 
 	local PIECES = {
-		I588 = {armor = 5, life = 150, str = 3},
+		I588 = {armor = 4, life = 150, parry = 0.05},
 		I58D = {armor = 4, life = 200, abilities = {"A581"}},
-		I590 = {str = 10, life = 150, armor = 3},
-		I58A = {int = 8, mana = 100, spellPower = 0.03, healPower = 0.03},
-		I58B = {int = 10, mana = 150, life = 100},
-		I591 = {int = 10, mana = 100, spellPower = 0.05},
-		I589 = {attack = 20, agi = 8, abilities = {"A06B"}},
-		I58C = {agi = 10, life = 100, abilities = {"A06E"}},
-		I592 = {moveSpeed = 5, agi = 10, life = 150, abilities = {"A078"}},
+		I590 = {str = 8, life = 150, armor = 2, parry = 0.04},
+		I58A = {int = 10, spellPower = 0.03, healPower = 0.03, spellCritChance = 0.04},
+		I58B = {int = 8, mana = 100, life = 100, abilities = {"A069"}},
+		I591 = {int = 5, spellPower = 0.05, spellCritChance = 0.04, spellCritDamage = 0.20},
+		I589 = {attack = 20, critChance = 0.04, critDamage = 0.20},
+		I58C = {agi = 8, life = 100, critChance = 0.03, abilities = {"A02I"}},
+		I592 = {moveSpeed = 5, agi = 12, dodge = 0.05, abilities = {"A078"}},
 	}
 
 	local SETS = {
@@ -76,7 +76,8 @@ do
 	end
 
 	local function same(a, b, label)
-		for _, key in ipairs({"str", "agi", "int", "armor", "life", "mana", "attack", "moveSpeed", "spellPower", "healPower"}) do
+		for _, key in ipairs({"str", "agi", "int", "armor", "life", "mana", "attack", "moveSpeed", "spellPower", "healPower",
+			"critChance", "critDamage", "spellCritChance", "spellCritDamage", "castingSpeed", "dodge", "parry"}) do
 			AT_Check(math.abs(a[key] - b[key]) < 0.01, label .. " " .. key .. ": expected " .. tostring(b[key]) .. ", got " .. tostring(a[key]))
 		end
 	end
@@ -355,7 +356,7 @@ do
 			local cooldown = BlzGetUnitAttackCooldown(hero, 0)
 			UnitAddItem(hero, it)
 			AT_Check(UnitHasItem(hero, it), SABRE .. " refused at level 35")
-			FV_CheckGains(hero, before, {attack = 30, str = 12, abilities = {"A060"}}, rates, SABRE)
+			FV_CheckGains(hero, before, {attack = 30, str = 12, parry = 0.10, abilities = {"A060"}}, rates, SABRE)
 			local speed = itemField(it, "A060", ABILITY_RLF_ATTACK_SPEED_INCREASE_ISX1)
 			AT_Check(math.abs(speed - 0.03) < 0.001, SABRE .. " attack speed field " .. speed)
 			AT_Check(BlzGetItemAbility(it, FourCC("A59L")) == nil, SABRE .. " still carries the engine evasion A59L")

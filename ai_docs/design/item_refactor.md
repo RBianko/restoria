@@ -1,5 +1,8 @@
 # Item refactor: stat lines with the new combat stats (design, 2026-12-08)
 
+**Status: built** (2026-12-08, branch `feat/item-refactor`): every line of section 2 is in the map as written; what the build
+had to decide on its own is in section 6. The rules as built are in `systems/game_systems.md` ("Item Value Points").
+
 Owner's task (vault backlog): "Рефакторинг предметов: разнообразные и интересные сочетания статов вместо «+100 HP, +2 брони» /
 «+100 маны, +2 INT»; новые статы (Critical Chance, Critical Damage, Spell Critical Chance, Spell Critical Damage, Casting
 Speed, Dodge, Parry) в бюджете VP, цены за стат, тултипы". Prices and limits: the table the owner accepted on 2026-12-08
@@ -537,3 +540,34 @@ Names, exactly as the stat panel labels them:
 5. **Tanks trade 6-10 % Health for 20-26 % avoidance**: +20 % against auto attacks, -3 % against a mixed fight, -10 %
    against magic. Recommendation: keep (Parry 5 VP is fair), and let a boss that hits with skills stay dangerous; if tanks
    feel brittle on Grif, give the 55 batch a tank neck with Health and Armor only.
+
+## 6. As built (2026-12-08)
+
+Objects: `tools/objops/feat-item-refactor_w3a.json` (the three new abilities: `NEW-SA2` is `A3R0`, `NEW-AG20` is `A3R1`,
+`NEW-MR3` is `A3R2`, names `!!Strength, Agility`, `!!Agility`, `!Mp/s`), `_w3t.json` (`iabi`, `ides`, `utub` of the 54 items,
+nothing else; names do not carry stats), `_w3h.json` (`fube` of B5I0-B5I2 and B5I6-B5I8). `item_stats.lua` is the block of 4.1
+as written. `objedit diffgit` against the design commit: w3a +A3R0 +A3R1 +A3R2, w3t 162 entries (54 items x 3 fields), w3h
+6 `fube`, every other object file byte-identical. Iron Sword's `utub` was a `TRIGSTR` reference and is now a literal like
+every other changed text.
+
+Decisions the design left open:
+- The `stats` lint is part of `python3 tools/item_style.py lint` (no separate command). It reads the slot from `icla` /
+  `ilev`, the weapon kind from the stat line (Damage = physical, Spell or Heal Power = magic, a shield-slot caster item = orb,
+  the `Right hand` slot line = arrows, not melee) and the armor line from the attributes (Agility without Strength = light;
+  Strength or Armor = heavy).
+- The budget window is ± 10 % or ± 20 VP, whichever is smaller, everywhere, also for Grif's uniques (section 2 says ± 10 % for
+  band 55; all three pass the stricter window). Unique budgets: 6 x level - 42 below level 50, level + 5 from 50 on.
+- A unique's effect line (`[Parry] 10% chance ...`) counts as one of its new stats for the "at most two" rule, is not priced
+  (the Sabre stays 168 VP) and may exceed the limit; on any other item it may not.
+- `tests/deadly_way_items_test.lua` reads the Deadly Way items from their creation ops; it now lays
+  `feat-item-refactor_w3t.json` over them, and an item without any bonus ability (Mourning Sigil, `iabi` empty) still counts in
+  `tests/deadly_way_items_test.py` (22 items).
+- Autotests: the item tables of `fv_items`, `deadly_way_items`, `bandit_sets`, `bandit_quests` follow the new lines and also
+  check the seven combat stats through `Stats.get` and that the removed bonus abilities are gone; `item_sets` (Warlord armor
+  3 + 3 + 3 with the new Breastplate). New `autotest/tests/item_refactor.lua`: every changed item's abilities, `Stats` values
+  and tooltip percents on a hero, the new abilities through the natives (A3R2 against a measured mana rate), the stat panel
+  rows of a six-item kit, a save / load round trip with three changed items, and the capture `item_refactor_tooltip`.
+- Not done here (the worktree has no vault notes): `tools/vault_export.py`, the changelog line and the `Система VP.md`
+  suggestion (section 4.3); run them in the main checkout after the merge.
+- Game-lane selection: `--only ir_items_abilities_stats_tooltips,ir_new_bonus_abilities,ir_stat_panel_rows,ir_save_load_round_trip,item_refactor_tooltip,fv_items_level_and_stats,fv_sets_tiers,dw_items_level_and_stats,dw_sets_tiers,bs_pieces_level_and_stats,bs_set_roadwarden,bs_set_exile,bs_set_highwayman,bs_cospar_sabre_stats,bc_reward_items_level_and_stats,sets_huntress_and_warlord,stats_pet_not_counted,stat_panel_rows_match_natives,stat_panel_measured_rates`;
+  capture `item_refactor_tooltip` (Glacial Spire in slot 0, hovered).
