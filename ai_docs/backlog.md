@@ -3,8 +3,11 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
-- Item refactor (2026-12-08, branch `feat/item-refactor`, `design/item_refactor.md`): 54 items and two set tiers carry the
-  new stat lines; not run in game (selection and capture: `design/item_refactor.md` section 6). Follow-ups of the
+- Item refactor (2026-12-08, merged 53a6f2c, `design/item_refactor.md`): 54 items and two set tiers carry the
+  new stat lines; ~~not run in game~~ (2026-12-08 G8 game-lane run: every changed item gives its catalogue line, `A3R0` /
+  `A3R1` / `A3R2` work, save / load keeps them, set tiers green, tooltips of `I03B` and `I501` read right on screen;
+  `systems/libs.md` "Item refactor and Block"). Needs the owner's eyes: the other 52 tooltips by a real hover (only two
+  captured), the two changed set buff texts on the buff bar (checked as data only). Follow-ups of the
   design's open questions:
   - Level 55 item batch: a hybrid pair for Paladin and Fallen (a ring with Critical Chance + Spell Critical Chance + Armor,
     a one-hand Strength weapon with Parry; hybrids lose 8-10 % at 55) and caster gloves (Intelligence, Casting Speed, Mana
@@ -22,7 +25,8 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   interval~~ (all equal the measurement, damage reduction too; `systems/libs.md` "Stat panel"). Open:
   - Not in the numbers: regeneration and attack speed from buffs and auras (fountain, Rejuvenation, Bloodlust,
     Endurance Aura, slows), regeneration type, the hero defense type's 0.90 and the difficulty factor in Damage
-    Reduction; the Soul Warden's wolf-mode dodge (`SoulWarden`, its own roll) is not in Dodge.
+    Reduction. ~~The Soul Warden's wolf-mode dodge (`SoulWarden`, its own roll) is not in Dodge~~ (merged 3fd660f: the
+    wolf's dodge is a `dodge` source, Block a stat; run in game 2026-12-08, Block row "25.0 % (N)" on screen).
   - Needs the owner: a real mouse click on the stats button and the close icon, 16:9 (captures were a wide window with
     the 4:3 UI centred) with the expanded multiboard, multiplayer (each player sees only his own panel), and whether
     the plate swallows right-clicks on the world under it (as for the boss meter).
@@ -420,12 +424,14 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     (`ACvs`, slow poison) still ticks, an orb of frost still slows, `ACct` creeps still float their red `N!` crit text next
     to "Dodge", and cleave still splashes neighbours from the full amount. A fix would need the avoid roll before the
     engine's own effects (e.g. turning those creep abilities into scripted procs).
-  - Needs the owner's eyes: crit numbers and Dodge / Parry in a real fight (several attackers, 16:9), whether gold reads
+  - Needs the owner's eyes: crit numbers, Dodge / Parry and Block (now 50 above its number, capture `block_tag`) in a
+    real fight (several attackers, 16:9), whether gold reads
     as "crit" next to the gold coin texts, and the red engine `N!` next to "Dodge" on `ACct` creeps.
 
 ## Decisions for the owner
 - Avoidance cap (2026-12-07, `feat/combat-stats`): Dodge + Parry together avoid at most 50 % of auto attacks
-  (`CombatStats.AVOID_CAP`, coordinator ruling); the Druid's block is outside the cap. The owner's question in the stats
+  (`CombatStats.AVOID_CAP`, coordinator ruling); Block (Druid Armour, Bear-mode Primal Balance) is outside the cap, the
+  wolf's dodge inside it (run in game 2026-12-08). The owner's question in the stats
   research (a cap on Dodge + Parry + Block for tanks) is still open.
 - Elixirs (2026-12-02): ~~tier 1 `I017` heals 125 when the hero drinks it (stock `AIh1` modified to 125) but 150 when the pet uses it (`PET_POTIONS` in `heroes/pet.lua`), and its tooltip says 150~~ (2026-12-03, owner: 125 for hero, pet and tooltip; `tests/item_rules_test.py` checks all tiers). Tier amounts and prices (300 / 600 / 1000 HP, 120 / 240 / 400 MP; 45-270 gold) are a designer pick, not balanced against hero HP.
 - A01K Deception of Death: ~~the tooltip says cooldown 18 s, the object data has 12 s~~ (tooltip fixed to 12 s via `objedit`). A01K's scripted half of the damage and A016's heal amount ignore spell power, matching their tooltips' plain numbers (A016's heal still gets heal power through `Heal.apply`).

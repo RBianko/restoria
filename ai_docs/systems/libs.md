@@ -354,6 +354,24 @@ field of `Arel` copies, `Isx1` of `A597`, `BlzGetUnitAbilityByIndex` listing ite
   first fake paint (`board_screenshot`) never crashed; the real board changes its row count only at build. So
   `stat_panel_full` is captured inside `board_screenshot`, which paints once.
 
+### Item refactor and Block (2026-12-08, run in game on macOS)
+Settled by `ir_*`, the item table tests, `cs_block_*`, `cs_wolf_dodge_stat`, `stat_panel_block_and_dodge_passives` and
+the A01B / A2U4 balance tests (G8 run):
+- Confirmed: the new bonus abilities work on a hero: `A3R0` (`AIx4` copy) +2 STR +2 AGI on `I00G`, `A3R1` +20 AGI on
+  `I516`, `A3R2` (`AIrm` copy, `Imrp` 3) on `I03F`: panel MP/s 7.24, measured 7.25 over 3 s at level 35.
+- Confirmed: an item with an empty `iabi` (`I515`) carries no ability and raises no error; `BlzGetItemAbilityByIndex` past
+  the last ability returns nil (the count equals the ability list on all 54 items); `BlzGetItemExtendedTooltip` returns the
+  `utub` text, and its percent lines equal the `item_stats.lua` values on every item.
+- Confirmed: each of the 54 items gives exactly its catalogue line on a hero and nothing is left after the drop; a save
+  with `I03A`, `I504`, `I518` loads back with the same seven combat stats.
+- Confirmed: Block by the stat rule: Druid Armour 2 took a 63.1 hit to 51.6 (11.5 = `HeroPassives.druidBlock`), Bear-mode
+  Primal Balance 63.1 to 21.4 (41.75), the floor 3 holds, a dodged attack is never blocked, a skill is never blocked.
+  The wolf's 12 % adds to item dodge (0.62) and the avoid rule caps it at 0.50; it floats the common "Dodge". A tier-2
+  `H00X` at level 45 with its skills granted starts in Bear mode.
+- Text tags: a "Block" tag and the reduced number of the same hit, both from `CreateTextTagUnitBJ` at z offset 0, start at
+  the same left edge (the number's digit sat inside the "B", capture `block_tag`); the Block tag now starts at z offset 50
+  and both rise at about the same speed, so it stays above the number.
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 
