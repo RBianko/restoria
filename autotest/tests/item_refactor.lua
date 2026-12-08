@@ -101,6 +101,14 @@ do
 		["Critical Damage"] = "critDamage", ["Spell Critical Chance"] = "spellCritChance",
 		["Spell Critical Damage"] = "spellCritDamage", ["Casting Speed"] = "castingSpeed", ["Dodge"] = "dodge", ["Parry"] = "parry",
 	}
+	local GAIN_LINES = {
+		["Damage"] = {"attack"}, ["Strength"] = {"str"}, ["Agility"] = {"agi"}, ["Intelligence"] = {"int"},
+		["All Stats"] = {"str", "agi", "int"}, ["Armor"] = {"armor"}, ["Health"] = {"life"}, ["Mana"] = {"mana"},
+		["Movement Speed"] = {"moveSpeed"}, ["Health Regeneration"] = {"lifeRegen"},
+	}
+	local FRACTION_LINES = {["Mana Regeneration"] = "manaRegen", ["Attack Speed"] = "attackSpeed"}
+	local BONUS_KEYS = {"lifeRegen", "manaRegen", "attackSpeed"}
+	local HERO_OF = {I013 = "H00G"}
 
 	local function stats(hero)
 		local out = {}
@@ -114,6 +122,10 @@ do
 		AT_Check(math.abs(actual - expected) < 0.0001, label .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual))
 	end
 
+	local function close(actual, expected, label)
+		AT_Check(math.abs(actual - expected) < 0.01, label .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual))
+	end
+
 	local function give(hero, code)
 		local it = CreateItem(FourCC(code), GetUnitX(hero), GetUnitY(hero))
 		AT_Check(it ~= nil, code .. " does not exist")
@@ -125,12 +137,92 @@ do
 	local function moveToQuietSpot(hero)
 		SetUnitX(hero, QUIET_X)
 		SetUnitY(hero, QUIET_Y)
+		IssueImmediateOrder(hero, "stop")
+	end
+
+	local function bonuses(hero)
+		local life, mana, speed = StatPanel.itemBonuses(hero)
+		return {lifeRegen = life, manaRegen = mana, attackSpeed = speed}
+	end
+
+	-- FV_WithHero for a hero type an item is reserved for.
+	local function withHero(level, unitType, fn)
+		if unitType == nil then
+			FV_WithHero(level, fn)
+			return
+		end
+		local x, y = GetRectCenterX(gg_rct_HeroSpawn1stVillage) + 300, GetRectCenterY(gg_rct_HeroSpawn1stVillage) - 300
+		local hero = CreateUnit(P, FourCC(unitType), x, y, 0)
+		SetUnitInvulnerable(hero, true)
+		SetHeroLevel(hero, level, false)
+		local previous = udg_HeroPlayer[1]
+		udg_HeroPlayer[1] = hero
+		local ok, err = pcall(fn, hero)
+		udg_HeroPlayer[1] = previous
+		RemoveUnit(hero)
+		if not ok then
+			error(err, 0)
+		end
+	end
+
+	local function expectedOf(row)
+		local spec = {abilities = row.abilities}
+		for k, v in pairs(row.gains) do
+			spec[k] = v
+		end
+		for k, v in pairs(row.stats) do
+			spec[k] = v
+		end
+		return spec
+	end
+
+	local function tooltipLines(it)
+		local out = {}
+		for number, percent, name in BlzGetItemExtendedTooltip(it):gmatch("%+(%d+)(%%?)|r ([%a ]+)") do
+			out[#out + 1] = {value = tonumber(number), percent = percent == "%", name = name}
+		end
+		return out
+	end
+
+	local function checkTooltip(it, row, before, after, beforeBonus, afterBonus)
+		local shown, scripted = {}, 0
+		for _, line in ipairs(tooltipLines(it)) do
+			local key, fraction, gains = KEYS[line.name], FRACTION_LINES[line.name], GAIN_LINES[line.name]
+			if key ~= nil then
+				AT_Check(line.percent, row.code .. " " .. line.name .. " shown without a percent sign")
+				near((after[key] - before[key]) * 100, line.value, row.code .. " tooltip " .. line.name)
+				scripted = scripted + 1
+			elseif fraction ~= nil then
+				AT_Check(line.percent, row.code .. " " .. line.name .. " shown without a percent sign")
+				near((afterBonus[fraction] - beforeBonus[fraction]) * 100, line.value, row.code .. " tooltip " .. line.name)
+				shown[fraction] = line.value / 100
+			elseif gains ~= nil then
+				AT_Check(not line.percent, row.code .. " " .. line.name .. " shown with a percent sign")
+				for _, k in ipairs(gains) do
+					shown[k] = (shown[k] or 0) + line.value
+				end
+			else
+				AT_Check(false, row.code .. ": tooltip line " .. line.name .. " is no known stat")
+			end
+		end
+		local count = 0
+		for _ in pairs(row.stats) do
+			count = count + 1
+		end
+		AT_Equal(scripted, count, row.code .. " scripted tooltip lines")
+		for k, v in pairs(row.gains) do
+			near(shown[k] or 0, v, row.code .. " tooltip " .. k)
+		end
+		for k, v in pairs(shown) do
+			near(row.gains[k] or 0, v, row.code .. " tooltip shows " .. k)
+		end
 	end
 
 	AT_Test("ir_items_abilities_stats_tooltips", function()
 		for _, row in ipairs(IR_ITEMS) do
-			FV_WithHero(row.level, function(hero)
-				local before = stats(hero)
+			withHero(row.level, HERO_OF[row.code], function(hero)
+				local rates = FV_AttributeRates(hero)
+				local snapshot, before, beforeBonus = FV_Snapshot(hero), stats(hero), bonuses(hero)
 				local it = give(hero, row.code)
 				local count = 0
 				while count < 10 and BlzGetItemAbilityByIndex(it, count) ~= nil do
@@ -141,33 +233,44 @@ do
 					AT_Check(BlzGetItemAbility(it, FourCC(code)) ~= nil, row.code .. " lacks item ability " .. code)
 					AT_Check(GetUnitAbilityLevel(hero, FourCC(code)) > 0, row.code .. ": hero lacks " .. code)
 				end
-				local after = stats(hero)
-				for _, stat in ipairs(R.STATS) do
-					near(after[stat] - before[stat], row.stats[stat] or 0, row.code .. " " .. stat)
+				FV_CheckGains(hero, snapshot, expectedOf(row), rates, row.code)
+				local after, afterBonus = stats(hero), bonuses(hero)
+				for _, key in ipairs(BONUS_KEYS) do
+					near(afterBonus[key] - beforeBonus[key], row.gains[key] or 0, row.code .. " " .. key)
 				end
-				local tip, shown = BlzGetItemExtendedTooltip(it), 0
-				for number, name in tip:gmatch("%+(%d+)%%|r ([%a ]+)") do
-					local key = KEYS[name]
-					if key ~= nil then
-						shown = shown + 1
-						near((after[key] - before[key]) * 100, tonumber(number), row.code .. " tooltip " .. name)
-					end
-				end
-				local scripted = 0
-				for _ in pairs(row.stats) do
-					scripted = scripted + 1
-				end
-				AT_Equal(shown, scripted, row.code .. " scripted tooltip lines")
+				checkTooltip(it, row, before, after, beforeBonus, afterBonus)
 				RemoveItem(it)
 				AT_Wait(0.1)
-				local gone = stats(hero)
+				local gone, goneStats, goneBonus = FV_Snapshot(hero), stats(hero), bonuses(hero)
+				for key, value in pairs(snapshot) do
+					close(gone[key], value, row.code .. " " .. key .. " after the drop")
+				end
 				for _, stat in ipairs(R.STATS) do
-					near(gone[stat], before[stat], row.code .. " " .. stat .. " after the drop")
+					near(goneStats[stat], before[stat], row.code .. " " .. stat .. " after the drop")
+				end
+				for _, key in ipairs(BONUS_KEYS) do
+					near(goneBonus[key], beforeBonus[key], row.code .. " " .. key .. " after the drop")
+				end
+				for _, code in ipairs(row.abilities) do
+					AT_Equal(GetUnitAbilityLevel(hero, FourCC(code)), 0, row.code .. ": " .. code .. " left after the drop")
 				end
 			end)
 		end
 		AT_Log("INFO checked " .. #IR_ITEMS .. " refactored items", true)
 	end)
+
+	local function measuredManaRate(hero, seconds)
+		SetUnitState(hero, UNIT_STATE_MANA, 0)
+		AT_Wait(seconds)
+		return GetUnitState(hero, UNIT_STATE_MANA) / seconds
+	end
+
+	local function measuredLifeRate(hero, seconds)
+		SetWidgetLife(hero, BlzGetUnitMaxHP(hero) * 0.5)
+		local start = GetWidgetLife(hero)
+		AT_Wait(seconds)
+		return (GetWidgetLife(hero) - start) / seconds
+	end
 
 	AT_Test("ir_new_bonus_abilities", function()
 		FV_WithHero(5, function(hero)
@@ -182,26 +285,24 @@ do
 			give(hero, "I516")
 			FV_CheckGains(hero, before, {agi = 20, life = 300, dodge = 0.07, abilities = {"A3R1"}}, rates, "I516")
 		end)
-		FV_WithHero(35, function(hero)
+		FV_WithHero(50, function(hero)
 			moveToQuietSpot(hero)
 			local bare = select(2, StatPanel.itemBonuses(hero))
-			local it = give(hero, "I03F")
+			local it = give(hero, "I513")
 			local field = BlzGetAbilityRealLevelField(BlzGetItemAbility(it, FourCC("A3R2")), ABILITY_RLF_MANA_REGENERATION_BONUS_AS_FRACTION_OF_NORMAL, 0)
 			near(field, 3.0, "A3R2 mana regeneration field")
 			near(select(2, StatPanel.itemBonuses(hero)) - bare, 3.0, "the stat panel counts A3R2")
 			local want = R.find(R.model(StatPanel.input(hero)), "manaRegen").value
-			SetUnitState(hero, UNIT_STATE_MANA, 0)
-			AT_Wait(3.0)
-			local measured = GetUnitState(hero, UNIT_STATE_MANA) / 3.0
-			AT_Log(string.format("FACT item refactor I03F (A3R2): MP/s on the panel %.2f, measured %.2f", want, measured))
-			AT_Check(math.abs(measured - want) <= math.max(0.15, want * 0.08), "I03F: MP/s on the panel differs from the measured rate")
+			local measured = measuredManaRate(hero, 3.0)
+			AT_Log(string.format("FACT item refactor I513 (A3R2): MP/s on the panel %.2f, measured %.2f", want, measured))
+			AT_Check(math.abs(measured - want) <= math.max(0.15, want * 0.08), "I513: MP/s on the panel differs from the measured rate")
 		end)
 	end)
 
 	AT_Test("ir_stat_panel_rows", function()
-		local kit = {"I03A", "I504", "I500", "I518", "I515", "I531"}
-		local add = {critChance = 0.08, critDamage = 0.15, spellCritChance = 0.16, spellCritDamage = 0.30, castingSpeed = 0.12,
-			dodge = 0.07, parry = 0.06, spellPower = 0.16, healPower = 0.05}
+		local kit = {"I03U", "I504", "I511", "I518", "I515", "I531"}
+		local add = {critChance = 0.04, critDamage = 0.15, spellCritChance = 0.16, spellCritDamage = 0.30, castingSpeed = 0.12,
+			dodge = 0.07, parry = 0.07, spellPower = 0.16, healPower = 0.05}
 		FV_WithHero(50, function(hero)
 			local before = stats(hero)
 			local bare = R.model(StatPanel.input(hero))
@@ -227,6 +328,272 @@ do
 				AT_Check(row.green, "panel row " .. row.label .. " not green with the kit")
 			end
 		end)
+	end)
+
+	AT_Test("ir2_new_abilities_on_natives", function()
+		local cases = {
+			{code = "I008", level = 5, ability = "A3V4", want = {str = 4}, read = "str", value = 4},
+			{code = "I00D", level = 5, ability = "A3V5", want = {int = 4, mana = 40}, read = "int", value = 4},
+			{code = "I009", level = 5, ability = "A3V6", want = {armor = 1, life = 50}, read = "armor", value = 1},
+			{code = "I00D", level = 5, ability = "A3V7", want = {int = 4, mana = 40}, read = "mana", value = 40},
+			{code = "I01L", level = 10, ability = "A3V9", want = {agi = 5, moveSpeed = 3}, read = "moveSpeed", value = 3},
+			{code = "I006", level = 5, ability = "A3V3", want = {attack = 8, str = 2}, read = "str", value = 2},
+		}
+		for _, case in ipairs(cases) do
+			FV_WithHero(case.level, function(hero)
+				local rates = FV_AttributeRates(hero)
+				local before = FV_Snapshot(hero)
+				local it = give(hero, case.code)
+				local spec = {abilities = {case.ability}}
+				for k, v in pairs(case.want) do
+					spec[k] = v
+				end
+				FV_CheckGains(hero, before, spec, rates, case.code .. " " .. case.ability)
+				local gained = FV_Snapshot(hero)[case.read] - before[case.read]
+				AT_Log(string.format("FACT item refactor 2 %s (%s): %s +%.2f on the hero", case.code, case.ability, case.read, gained))
+				UnitRemoveAbility(hero, FourCC(case.ability))
+				close(FV_Snapshot(hero)[case.read] - before[case.read], gained - case.value, case.code .. ": " .. case.read .. " without " .. case.ability)
+				RemoveItem(it)
+			end)
+		end
+	end)
+
+	local damageLog = nil
+	local hooked = false
+
+	local function hook()
+		if not hooked then
+			hooked = true
+			Damage.onAfter(function(e)
+				if damageLog ~= nil then
+					damageLog(e)
+				end
+			end)
+		end
+	end
+
+	local function nextAttack(hero, target)
+		local got = nil
+		damageLog = function(e)
+			if got == nil and e.source == hero and e.target == target and e.isAttack then
+				got = e.amount
+			end
+		end
+		IssueTargetOrder(hero, "attack", target)
+		AT_WaitUntil(function() return got ~= nil end, 6.0, 0.03)
+		damageLog = nil
+		IssueImmediateOrder(hero, "stop")
+		return got
+	end
+
+	local function rawDamage(hero)
+		return BlzGetUnitBaseDamage(hero, 0) + BlzGetUnitDiceNumber(hero, 0) * BlzGetUnitDiceSides(hero, 0) + Stats.attackBonus(hero)
+	end
+
+	AT_Test("ir2_damage_bonus_measured", function()
+		hook()
+		FV_WithHero(5, function(hero)
+			moveToQuietSpot(hero)
+			BlzSetUnitDiceNumber(hero, 1, 0)
+			BlzSetUnitDiceSides(hero, 1, 0)
+			local target = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("hfoo"), QUIET_X + 100, QUIET_Y, 180)
+			BlzSetUnitMaxHP(target, 100000)
+			SetWidgetLife(target, 100000)
+			BlzSetUnitArmor(target, 0)
+			PauseUnit(target, true)
+			local ok, err = pcall(function()
+				local raw = rawDamage(hero)
+				local bare = nextAttack(hero, target)
+				AT_Check(bare ~= nil and bare > 0, "no attack on the footman without the axe")
+				AT_Wait(0.5)
+				give(hero, "I006")
+				AT_Equal(Stats.attackBonus(hero), 8, "A3V0 attack bonus")
+				local armed = nextAttack(hero, target)
+				AT_Check(armed ~= nil, "no attack on the footman with the axe")
+				local want = bare * rawDamage(hero) / raw
+				AT_Log(string.format("FACT item refactor 2 I006 (A3V0 +8): hit %.2f -> %.2f, expected %.2f (raw %d -> %d)", bare, armed, want, raw, rawDamage(hero)))
+				AT_Check(math.abs(armed - want) <= 0.02 * want, "I006: the hit did not grow by the +8 damage")
+			end)
+			damageLog = nil
+			RemoveUnit(target)
+			AT_Check(ok, err)
+		end)
+	end)
+
+	local swings = {}
+	local listening = false
+
+	AT_Test("ir2_attack_speed_measured", function()
+		if not listening then
+			listening = true
+			Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, function()
+				local list = swings[GetAttacker()]
+				if list ~= nil then
+					list[#list + 1] = Clock.now()
+				end
+			end)
+		end
+		FV_WithHero(50, function(hero)
+			moveToQuietSpot(hero)
+			local bare = bonuses(hero).attackSpeed
+			give(hero, "I501")
+			give(hero, "I517")
+			give(hero, "I00L")
+			near(bonuses(hero).attackSpeed - bare, 0.05 + 0.05 + 0.04, "kit attack speed (A02I twice, A06B) in the stat panel")
+			local want = R.find(R.model(StatPanel.input(hero)), "interval").value
+			local target = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("hfoo"), QUIET_X + 90, QUIET_Y, 180)
+			BlzSetUnitMaxHP(target, 1000000)
+			SetWidgetLife(target, 1000000)
+			PauseUnit(target, true)
+			swings[hero] = {}
+			AT_Check(IssueTargetOrder(hero, "attack", target), "attack order rejected")
+			AT_WaitUntil(function() return #swings[hero] >= 7 end, want * 9 + 3, 0.05)
+			local list = swings[hero]
+			swings[hero] = nil
+			IssueImmediateOrder(hero, "stop")
+			RemoveUnit(target)
+			AT_Check(#list >= 7, "only " .. #list .. " swings")
+			local measured = (list[#list] - list[2]) / (#list - 2)
+			AT_Log(string.format("FACT item refactor 2 attack speed kit I501, I517, I00L: interval %.3f s on the panel, measured %.3f s", want, measured))
+			AT_Check(math.abs(measured - want) <= want * 0.03, "the attack interval on the panel differs from the measured one")
+		end)
+	end)
+
+	local MANA_CASES = {
+		{code = "I02O", level = 20, ability = "A3VA", fraction = 0.40},
+		{code = "I031", level = 25, ability = "A3VB", fraction = 0.50},
+		{code = "I032", level = 25, ability = "A3VC", fraction = 0.75},
+		{code = "I513", level = 50, ability = "A3R2", fraction = 3.00},
+	}
+
+	AT_Test("ir2_mana_regeneration_measured", function()
+		for _, case in ipairs(MANA_CASES) do
+			FV_WithHero(case.level, function(hero)
+				moveToQuietSpot(hero)
+				local it = give(hero, case.code)
+				local field = BlzGetAbilityRealLevelField(BlzGetItemAbility(it, FourCC(case.ability)), ABILITY_RLF_MANA_REGENERATION_BONUS_AS_FRACTION_OF_NORMAL, 0)
+				near(field, case.fraction, case.ability .. " field")
+				local with = measuredManaRate(hero, 3.0)
+				UnitRemoveAbility(hero, FourCC(case.ability))
+				local without = measuredManaRate(hero, 3.0)
+				AT_Log(string.format("FACT item refactor 2 %s (%s +%d%%): MP/s %.2f with, %.2f without, x%.3f", case.code, case.ability,
+					math.floor(case.fraction * 100 + 0.5), with, without, with / math.max(without, 0.001)))
+				AT_Check(without > 0 and math.abs(with / without - (1 + case.fraction)) <= 0.08 * (1 + case.fraction),
+					case.code .. ": " .. case.ability .. " multiplies the mana rate by " .. (with / math.max(without, 0.001)) .. ", expected " .. (1 + case.fraction))
+				RemoveItem(it)
+			end)
+		end
+	end)
+
+	local LIFE_CASES = {
+		{code = "I033", level = 25, ability = "A3VD", perSecond = 12},
+		{code = "I590", level = 30, ability = "A3VE", perSecond = 15},
+		{code = "I530", level = 45, ability = "A3VF", perSecond = 18},
+		{code = "I512", level = 50, ability = "A3VG", perSecond = 20},
+	}
+
+	AT_Test("ir2_health_regeneration_measured", function()
+		for _, case in ipairs(LIFE_CASES) do
+			FV_WithHero(case.level, function(hero)
+				moveToQuietSpot(hero)
+				local it = give(hero, case.code)
+				local field = BlzGetAbilityIntegerLevelField(BlzGetItemAbility(it, FourCC(case.ability)), ABILITY_ILF_HIT_POINTS_REGENERATED_PER_SECOND, 0)
+				AT_Equal(field, case.perSecond, case.ability .. " field")
+				local with = measuredLifeRate(hero, 2.0)
+				UnitRemoveAbility(hero, FourCC(case.ability))
+				local without = measuredLifeRate(hero, 2.0)
+				AT_Log(string.format("FACT item refactor 2 %s (%s): HP/s %.2f with, %.2f without", case.code, case.ability, with, without))
+				AT_Check(math.abs(with - without - case.perSecond) <= 0.5, case.code .. ": " .. case.ability .. " regenerates " .. (with - without) .. " HP/s, expected " .. case.perSecond)
+				RemoveItem(it)
+			end)
+		end
+	end)
+
+	local function panelRates(hero)
+		local model = R.model(StatPanel.input(hero))
+		return R.find(model, "lifeRegen"), R.find(model, "manaRegen")
+	end
+
+	AT_Test("ir2_stat_panel_regeneration_rows", function()
+		FV_WithHero(50, function(hero)
+			moveToQuietSpot(hero)
+			local bareLife, bareMana = panelRates(hero)
+			give(hero, "I513")
+			give(hero, "I512")
+			local life, mana = panelRates(hero)
+			near(life.value - bareLife.value, 20 + 0.02 * 15, "HP/s row gains the Girdle's 20 and its Strength")
+			AT_Check(life.green and mana.green, "regeneration rows not green with the items")
+			local lifeRate, manaRate = measuredLifeRate(hero, 3.0), measuredManaRate(hero, 3.0)
+			AT_Log(string.format("FACT item refactor 2 panel with I513 and I512: HP/s %.2f measured %.2f, MP/s %.2f measured %.2f (bare %.2f / %.2f)",
+				life.value, lifeRate, mana.value, manaRate, bareLife.value, bareMana.value))
+			AT_Check(math.abs(lifeRate - life.value) <= math.max(0.15, life.value * 0.05), "HP/s on the panel differs from the measured rate")
+			AT_Check(math.abs(manaRate - mana.value) <= math.max(0.15, mana.value * 0.05), "MP/s on the panel differs from the measured rate")
+		end)
+	end)
+
+	local SETS = {
+		{name = "Gravewatch Bulwark", items = {"I510", "I511", "I512"}, on = {"A5II", "A5IK"}, off = {"A5IJ"},
+			gains = {str = 12, life = 200}, parry = 0.06 + 0.07, lifeRegen = 20},
+		{name = "Mourning Weave", items = {"I513", "I514", "I515"}, on = {"A5IL", "A5IM"}, off = {},
+			gains = {int = 10}, manaRegen = 3.0 + 1.5},
+	}
+
+	AT_Test("ir2_set_tiers", function()
+		for _, set in ipairs(SETS) do
+			FV_WithHero(50, function(hero)
+				moveToQuietSpot(hero)
+				local rates = FV_AttributeRates(hero)
+				local items = {give(hero, set.items[1]), give(hero, set.items[2])}
+				local before, beforeBonus = FV_Snapshot(hero), bonuses(hero)
+				local third = give(hero, set.items[3])
+				AT_Equal(ItemSets.pieces(hero)[set.name], 3, set.name .. " pieces")
+				local after, afterBonus = FV_Snapshot(hero), bonuses(hero)
+				for _, code in ipairs(set.on) do
+					AT_Check(GetUnitAbilityLevel(hero, FourCC(code)) > 0, set.name .. " 3 pieces lack " .. code)
+				end
+				for _, code in ipairs(set.off) do
+					AT_Equal(GetUnitAbilityLevel(hero, FourCC(code)), 0, set.name .. " 3 pieces still give " .. code)
+				end
+				local str, int = set.gains.str or 0, set.gains.int or 0
+				local thirdSpec = {}
+				for _, row in ipairs(IR_ITEMS) do
+					if row.code == set.items[3] then
+						thirdSpec = row.gains
+					end
+				end
+				close(after.str - before.str, str + (thirdSpec.str or 0), set.name .. " strength")
+				close(after.int - before.int, int + (thirdSpec.int or 0), set.name .. " intelligence")
+				close(after.life - before.life, (set.gains.life or 0) + (thirdSpec.life or 0) + (str + (thirdSpec.str or 0)) * rates.life, set.name .. " max life")
+				if set.parry then
+					near(Stats.get(hero, "parry"), set.parry, set.name .. " parry is the shield's and the plate's only")
+				end
+				if set.lifeRegen then
+					near(afterBonus.lifeRegen, set.lifeRegen, set.name .. " flat HP/s")
+				end
+				if set.manaRegen then
+					near(afterBonus.manaRegen, set.manaRegen, set.name .. " mana regeneration fractions")
+					local want = select(2, panelRates(hero)).value
+					local measured = measuredManaRate(hero, 3.0)
+					AT_Log(string.format("FACT item refactor 2 %s 3 pieces: MP/s on the panel %.2f, measured %.2f", set.name, want, measured))
+					AT_Check(math.abs(measured - want) <= math.max(0.15, want * 0.05), set.name .. ": MP/s on the panel differs from the measured rate")
+				end
+				RemoveItem(third)
+				AT_Wait(0.1)
+				for _, code in ipairs(set.on) do
+					AT_Equal(GetUnitAbilityLevel(hero, FourCC(code)), 0, set.name .. " " .. code .. " left with the third piece")
+				end
+				local back, backBonus = FV_Snapshot(hero), bonuses(hero)
+				for key, value in pairs(before) do
+					close(back[key], value, set.name .. " " .. key .. " back at 2 pieces")
+				end
+				for _, key in ipairs(BONUS_KEYS) do
+					near(backBonus[key], beforeBonus[key], set.name .. " " .. key .. " back at 2 pieces")
+				end
+				for _, it in ipairs(items) do
+					RemoveItem(it)
+				end
+			end)
+		end
 	end)
 
 	local function clearSlots(unit)
@@ -267,11 +634,11 @@ do
 		return AT_LastSaveCode
 	end
 
-	AT_Test("ir_save_load_round_trip", function()
-		local kit = {I03A = true, I504 = true, I518 = true}
+	-- Saves the player's hero wearing the kit, loads it back and puts the kit on the loaded hero; returns both heroes.
+	local function roundTrip(kit, level)
 		local hero = load(save())
-		if GetHeroLevel(hero) < 50 then
-			SetHeroLevel(hero, 50, false)
+		if GetHeroLevel(hero) < level then
+			SetHeroLevel(hero, level, false)
 		end
 		clearSlots(hero)
 		if udg_Pet[1] ~= nil then
@@ -281,14 +648,17 @@ do
 			RemoveItem(it)
 		end
 		AT_Wait(0.1)
-		local base = stats(hero)
+		local base = {stats = stats(hero), natives = FV_Snapshot(hero), bonuses = bonuses(hero)}
+		local codes = {}
 		for code in pairs(kit) do
+			codes[#codes + 1] = code
 			local it = CreateItem(FourCC(code), GetUnitX(hero), GetUnitY(hero))
 			Items.bind(it, P)
 			UnitAddItem(hero, it)
 			AT_Check(UnitHasItem(hero, it), "hero refused " .. code)
 		end
-		local worn = stats(hero)
+		table.sort(codes)
+		local worn = {stats = stats(hero), natives = FV_Snapshot(hero), bonuses = bonuses(hero)}
 		local loaded = load(save())
 		local found = {}
 		for _, it in ipairs(boundOn(gg_rct_LoadingAreaRed)) do
@@ -307,14 +677,34 @@ do
 			end
 		end
 		table.sort(found)
-		AT_Equal(table.concat(found, ","), "I03A,I504,I518", "items back after the load")
-		local now = stats(loaded)
+		AT_Equal(table.concat(found, ","), table.concat(codes, ","), "items back after the load")
+		local now = {stats = stats(loaded), natives = FV_Snapshot(loaded), bonuses = bonuses(loaded)}
 		for _, stat in ipairs(R.STATS) do
-			near(now[stat], worn[stat], "loaded hero " .. stat)
+			near(now.stats[stat], worn.stats[stat], "loaded hero " .. stat)
 		end
-		local add = {critChance = 0.04, critDamage = 0.15, spellPower = 0.09, spellCritChance = 0.06, castingSpeed = 0.12, dodge = 0.07}
+		return base, worn, now, loaded
+	end
+
+	AT_Test("ir_save_load_round_trip", function()
+		local base, worn, _, loaded = roundTrip({I03A = true, I504 = true, I518 = true}, 50)
+		local add = {critChance = 0.08, spellPower = 0.09, spellCritChance = 0.06, castingSpeed = 0.12, dodge = 0.07}
 		for _, stat in ipairs(R.STATS) do
-			near(worn[stat] - base[stat], add[stat] or 0, "worn kit " .. stat)
+			near(worn.stats[stat] - base.stats[stat], add[stat] or 0, "worn kit " .. stat)
+		end
+		clearSlots(loaded)
+	end)
+
+	AT_Test("ir2_save_load_round_trip", function()
+		local base, worn, now, loaded = roundTrip({I513 = true, I512 = true, I517 = true}, 50)
+		near(worn.bonuses.lifeRegen - base.bonuses.lifeRegen, 20, "worn kit HP/s")
+		near(worn.bonuses.manaRegen - base.bonuses.manaRegen, 3.0, "worn kit mana regeneration")
+		near(worn.bonuses.attackSpeed - base.bonuses.attackSpeed, 0.05, "worn kit attack speed")
+		near(worn.stats.critChance - base.stats.critChance, 0.12, "worn kit critical chance")
+		for _, key in ipairs(BONUS_KEYS) do
+			near(now.bonuses[key], worn.bonuses[key], "loaded hero " .. key)
+		end
+		for _, key in ipairs({"str", "agi", "int", "life", "mana", "armor"}) do
+			close(now.natives[key], worn.natives[key], "loaded hero " .. key)
 		end
 		clearSlots(loaded)
 	end)
@@ -344,5 +734,9 @@ do
 
 	AT_Test("item_refactor_tooltip_tank", function()
 		hoverShot(45, "I501", "item_refactor_tooltip_tank")
+	end)
+
+	AT_Test("item_refactor_2_tooltip", function()
+		hoverShot(50, "I513", "item_refactor_2_tooltip")
 	end)
 end

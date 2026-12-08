@@ -91,15 +91,15 @@ do
 	AT_Test("heal_power_and_text", function()
 		withHero("H001", function(hero)
 			local staff = give(hero, "I02G")
-			AT_Check(near(Stats.get(hero, "healPower"), 0.10), "heal power " .. Stats.get(hero, "healPower"))
+			AT_Check(near(Stats.get(hero, "healPower"), 0.02), "heal power " .. Stats.get(hero, "healPower"))
 			local ally = wounded(P, 100)
 			local since = #healTexts
 			local healed = Heal.apply(hero, ally, 200)
-			AT_Check(near(healed, 220), "healed " .. healed .. " ~= 200 x 1.10")
-			AT_Check(near(GetWidgetLife(ally), 320), "life " .. GetWidgetLife(ally))
+			AT_Check(near(healed, 204), "healed " .. healed .. " ~= 200 x 1.02")
+			AT_Check(near(GetWidgetLife(ally), 304), "life " .. GetWidgetLife(ally))
 			local texts = textsOver(ally, since)
 			AT_Equal(#texts, 1, "heal texts")
-			AT_Equal(texts[1].text, "+220", "heal text")
+			AT_Equal(texts[1].text, "+204", "heal text")
 			AT_Check(texts[1].tag ~= nil, "no text tag created")
 			RemoveUnit(ally)
 			RemoveItem(staff)
@@ -129,7 +129,7 @@ do
 			local staff = give(hero, "I02G")
 			local ally = wounded(P, 100)
 			local h = castHeal(hero, "A000", "charm", ally)
-			local expected = (GetHeroInt(hero, true) + 10 * level) * 1.10
+			local expected = (GetHeroInt(hero, true) + 10 * level) * 1.02
 			AT_Log("INFO A000 lvl=" .. level .. " base=" .. h.amount .. " healed=" .. h.healed)
 			AT_Equal(h.target, ally, "A000 target")
 			AT_Check(near(h.amount, GetHeroInt(hero, true) + 10 * level), "A000 base " .. h.amount)

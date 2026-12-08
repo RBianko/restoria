@@ -250,6 +250,7 @@ def lua_numbers(text):
 class AutotestTable(unittest.TestCase):
     def test_in_game_table_equals_the_map(self):
         text = (ROOT / "autotest/tests/item_refactor.lua").read_text(encoding="utf-8")
+        text = re.search(r"\tIR_ITEMS = \{\n(.*?)\n\t\}\n", text, re.S).group(1)
         rows = IR_ROW.findall(text)
         self.assertEqual(len(rows), len(re.findall(r'\{code = "', text)))
         self.assertEqual([code for code, *_ in rows if code not in CHANGED_BY_BOSS_UNIQUES], list(CATALOGUE))
