@@ -26,6 +26,7 @@ function Stats.get(u, stat)
 	return u.healPower or 0
 end
 
+dofile(arg[1] .. "/src/core/crit_pop.lua")
 dofile(arg[1] .. "/src/core/heal.lua")
 
 local function unit(life, max, healPower)

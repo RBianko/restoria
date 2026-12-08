@@ -7,6 +7,7 @@ core/unit_alive.lua
 core/events.lua
 core/spells.lua
 core/damage.lua
+core/crit_pop.lua
 core/heal.lua
 core/stats.lua
 core/combat_stats.lua

@@ -6,15 +6,14 @@ Heal = {
 
 do
 	local function show(target, healed, crit)
-		local tag
 		if crit then
-			tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 15.00, 100.00, 75.00, 0.00, 0)
-			SetTextTagVelocityBJ(tag, 90.00, GetRandomReal(75.00, 105.00))
-		else
-			tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 11.00, 5.00, 100.00, 10.00, 0)
-			SetTextTagPos(tag, GetUnitX(target) + GetRandomReal(-80.00, 16.00), GetUnitY(target), GetRandomReal(-32.00, 40.00))
-			SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
+			CritPop.show("+" .. I2S(healed), target, 15.00, "heal")
+			return
 		end
+		local r, g, b = CritPop.color("heal", false)
+		local tag = CreateTextTagUnitBJ("+" .. I2S(healed), target, 0.00, 11.00, r, g, b, 0)
+		SetTextTagPos(tag, GetUnitX(target) + GetRandomReal(-80.00, 16.00), GetUnitY(target), GetRandomReal(-32.00, 40.00))
+		SetTextTagVelocityBJ(tag, GetRandomReal(50.00, 100.00), GetRandomReal(45.00, 135.00))
 		SetTextTagPermanent(tag, false)
 		SetTextTagLifespan(tag, 2.70)
 		SetTextTagFadepoint(tag, 1.10)
