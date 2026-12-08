@@ -225,8 +225,6 @@ do
 					interrupt(state, next, false)
 				elseif next ~= "tick" then
 					interrupt(state, next, true)
-				else
-					CastBar.update(state, now)
 				end
 			end
 		end

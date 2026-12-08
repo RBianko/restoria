@@ -229,6 +229,46 @@ do
 		AT_Check(not BlzFrameIsVisible(failed) and not BlzFrameIsVisible(bg), "bar left after an interrupt")
 	end)
 
+	-- The bar redraws on its own timer; the cast rules keep their 0.05 s tick, so the cast time does not move.
+	test("cast_bar_draw_rate", function()
+		local hero = caster()
+		local target = enemy(500)
+		local _, fg = CastBar.frames()
+		AT_Check(fg ~= nil, "bar frame missing")
+		local native = BlzFrameSetValue
+		local changes, value, first, latest = 0, nil, nil, nil
+		BlzFrameSetValue = function(frame, v)
+			if frame == fg and Cast.active(hero) ~= nil and v ~= value then
+				value = v
+				changes = changes + 1
+				first = first or AT_Now()
+				latest = AT_Now()
+			end
+			return native(frame, v)
+		end
+		local ok, err = pcall(function()
+			begin(hero, target)
+			local start = last(hero, "start")
+			AT_Check(math.abs(start.state.time - fixtureTime) < 0.001, "cast time " .. start.state.time)
+			AT_Check(AT_WaitUntil(function() return Cast.active(hero) == nil end, 1.5, 0.02), "cast did not end")
+			local finish = last(hero, "finish")
+			AT_Check(finish ~= nil and finish.at > start.at, "cast did not finish")
+			local took = finish.at - start.at
+			local span = (latest or 0) - (first or 0)
+			local rate = span > 0 and (changes - 1) / span or 0
+			AT_Log("INFO cast_bar_draw_rate: " .. changes .. " value changes over " .. string.format("%.2f", span) .. " s = " .. string.format("%.0f", rate)
+				.. " per second; cast " .. string.format("%.3f", took) .. " s; frame value " .. string.format("%.1f", BlzFrameGetValue(fg)))
+			AT_Check(span > 0.6, "bar drawn over " .. span .. " s of a 1 s cast")
+			AT_Check(rate >= 40, "bar redrawn " .. rate .. " times per second")
+			AT_Check(took >= 0.95 and took <= 1.10, "cast took " .. took)
+			AT_Equal(CastBar.drawCount(), 0, "bars still drawn after the cast")
+		end)
+		BlzFrameSetValue = native
+		if not ok then
+			error(err, 0)
+		end
+	end)
+
 	test("cast_bar_no_hero_model", function()
 		local hero = caster()
 		local target = enemy(500)

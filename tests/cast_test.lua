@@ -99,7 +99,7 @@ CAMERA_FIELD_TARGET_DISTANCE = 0
 function GetCameraField() return 1650 end
 local frames = {}
 function BlzFrameSetVisible(f, v) f.visible = v end
-function BlzFrameSetValue(f, v) f.value = v end
+function BlzFrameSetValue(f, v) f.value = v f.sets = (f.sets or 0) + 1 end
 function BlzFrameSetText(f, v) f.text = v end
 function BlzFrameSetTexture(f, v) f.texture = v end
 
@@ -218,14 +218,18 @@ hero.mana = 460
 fire("effect", hero, "A3C1", foe, 300, 0)
 check(#effects == 1 and Cast.active(hero) ~= nil and events[#events] == "start:A3C1", "no effect at the start")
 check(fakeFrames.fg.visible and fakeFrames.text.text == "Bolt  1.0" and bars == 0, "bar shown, no bar over the caster")
+local setsBefore = fakeFrames.fg.sets or 0
 advance(0.5)
-check(#effects == 1 and near(fakeFrames.fg.value, 50, 6), "half way: no effect, bar ~50: " .. tostring(fakeFrames.fg.value))
+check(#effects == 1 and near(fakeFrames.fg.value, 50, 2), "half way: no effect, bar ~50: " .. tostring(fakeFrames.fg.value))
+local draws = fakeFrames.fg.sets - setsBefore
+check(draws >= 29 and draws <= 31, "the bar redraws at 60 per second: " .. draws .. " in 0.5 s")
 advance(0.55)
 check(#effects == 2 and effects[2].target == foe and effects[2].level == 1, "effect after the deadline")
 check(Cast.active(hero) == nil and hero.orders[#hero.orders] == "stop" and casts[3] == "A3C1", "hold stopped, onCast at the finish")
 check(events[#events] == "finish:A3C1" and fakeFrames.done.visible and not fakeFrames.fg.visible and bars == 0 and lastBar == nil, "green flash, no bar over the caster")
 fire("endcast", hero, "A3C1", foe)
 check(events[#events] == "finish:A3C1" and hero.mana == 460, "the stop's end-cast is ignored")
+check(CastBar.drawCount() == 0, "the draw timer has nothing left")
 advance(0.7)
 check(fakeFrames.fg.visible == false and fakeFrames.done.visible == false and fakeFrames.border.visible == false, "bar hidden after the flash")
 
