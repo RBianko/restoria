@@ -1,0 +1,22 @@
+[
+{"op": "new", "obj": "A3U0", "base": "ANcl"},
+{"op": "set", "obj": "A3U0", "field": "anam", "level": 0, "type": "string", "data": 0, "value": "Duel"},
+{"op": "set", "obj": "A3U0", "field": "ansf", "level": 0, "type": "string", "data": 0, "value": " (Cospar's Gilded Sabre)"},
+{"op": "set", "obj": "A3U0", "field": "aart", "level": 0, "type": "string", "data": 0, "value": "ReplaceableTextures\\CommandButtons\\BTNBladeoftheCrimsonHeart.blp"},
+{"op": "set", "obj": "A3U0", "field": "acat", "level": 0, "type": "string", "data": 0, "value": ""},
+{"op": "set", "obj": "A3U0", "field": "atat", "level": 0, "type": "string", "data": 0, "value": ""},
+{"op": "set", "obj": "A3U0", "field": "aeat", "level": 0, "type": "string", "data": 0, "value": ""},
+{"op": "set", "obj": "A3U0", "field": "alev", "level": 0, "type": "int", "data": 0, "value": 1},
+{"op": "set", "obj": "A3U0", "field": "aher", "level": 0, "type": "int", "data": 0, "value": 0},
+{"op": "set", "obj": "A3U0", "field": "aite", "level": 0, "type": "int", "data": 0, "value": 1},
+{"op": "set", "obj": "A3U0", "field": "acdn", "level": 1, "type": "unreal", "data": 0, "value": 30.0},
+{"op": "set", "obj": "A3U0", "field": "amcs", "level": 1, "type": "int", "data": 0, "value": 0},
+{"op": "set", "obj": "A3U0", "field": "aran", "level": 1, "type": "unreal", "data": 0, "value": 600.0},
+{"op": "set", "obj": "A3U0", "field": "atar", "level": 1, "type": "string", "data": 0, "value": "air,enemies,ground,neutral,organic"},
+{"op": "set", "obj": "A3U0", "field": "Ncl1", "level": 1, "type": "unreal", "data": 1, "value": 0.0},
+{"op": "set", "obj": "A3U0", "field": "Ncl2", "level": 1, "type": "int", "data": 2, "value": 1},
+{"op": "set", "obj": "A3U0", "field": "Ncl3", "level": 1, "type": "int", "data": 3, "value": 1},
+{"op": "set", "obj": "A3U0", "field": "Ncl4", "level": 1, "type": "unreal", "data": 4, "value": 0.0},
+{"op": "set", "obj": "A3U0", "field": "Ncl5", "level": 1, "type": "int", "data": 5, "value": 0},
+{"op": "set", "obj": "A3U0", "field": "Ncl6", "level": 1, "type": "string", "data": 6, "value": "devour"}
+]

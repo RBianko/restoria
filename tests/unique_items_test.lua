@@ -42,4 +42,30 @@ assert(not UniqueItems.splinterStep(swings, other), "another holder counts on it
 assert(UniqueItems.splinterDamage(150) == 210, "Splinter: 60 + 1.0 x STR")
 assert(UniqueItems.SPLINTER.radius == 250 and UniqueItems.SPLINTER.root == 1, "Splinter area and root")
 
+local ready = {}
+assert(UniqueItems.useActive(ready, hero, 0, 30), "an item active is ready at first")
+assert(not UniqueItems.useActive(ready, hero, 29.9, 30), "the script cooldown holds")
+assert(UniqueItems.useActive(ready, other, 10, 30), "each holder has its own cooldown")
+assert(UniqueItems.useActive(ready, hero, 30, 30), "ready again when the cooldown ends")
+
+local duel = UniqueItems.DUEL
+assert(duel.ability == "A3U0" and duel.range == 600 and duel.seconds == 8 and duel.dealt == 0.20 and duel.taken == 0.20
+	and duel.cooldown == 30, "Duel numbers from the design")
+local duels, foe, third = {}, {}, {}
+assert(UniqueItems.duelStart(duels, hero, foe, 100), "a duel starts")
+assert(duels[hero].opponent == foe and duels[hero].untilT == 108 and duels[hero].readyAt == 130, "duel window and cooldown")
+assert(not UniqueItems.duelStart(duels, hero, third, 129.9), "no second duel inside the 30 s cooldown")
+assert(duels[hero].opponent == foe, "a refused duel keeps the opponent")
+assert(math.abs(UniqueItems.duelFactor(duels, hero, foe, 101) - 1.2) < 1e-9, "the holder deals 20 % more to the opponent")
+assert(math.abs(UniqueItems.duelFactor(duels, foe, hero, 101) - 0.8) < 1e-9, "the holder takes 20 % less from the opponent")
+assert(UniqueItems.duelFactor(duels, hero, third, 101) == 1, "a third unit takes normal damage")
+assert(UniqueItems.duelFactor(duels, third, hero, 101) == 1, "a third unit deals normal damage")
+assert(UniqueItems.duelFactor(duels, other, foe, 101) == 1, "another hero gets nothing from the duel")
+assert(UniqueItems.duelFactor(duels, hero, foe, 108) == 1, "the duel ends after 8 s")
+assert(UniqueItems.duelBroken(duels, hero, third, 101), "attacking another enemy breaks the duel")
+assert(not UniqueItems.duelBroken(duels, hero, foe, 101), "attacking the opponent keeps it")
+assert(not UniqueItems.duelBroken(duels, hero, third, 108), "nothing to break after the window")
+assert(not UniqueItems.duelBroken(duels, other, third, 101), "no duel, nothing to break")
+assert(UniqueItems.duelStart(duels, hero, third, 130), "ready again after 30 s")
+
 print("UNIQUE_ITEMS_OK")

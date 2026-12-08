@@ -10,6 +10,8 @@ UniqueItems = {
 	SAP = {share = 0.25, seconds = 5, ticks = 5},
 	BARKSKIN = {below = 0.35, armor = 8, seconds = 6, ticks = 6, healShare = 0.15, cooldown = 60.00},
 	SPLINTER = {every = 5, base = 60, perStr = 1.00, radius = 250.00, root = 1.00},
+	SABRE = "I597",
+	DUEL = {ability = "A3U0", range = 600.00, seconds = 8.00, dealt = 0.20, taken = 0.20, cooldown = 30.00, step = 1.00},
 }
 
 do
@@ -18,11 +20,13 @@ do
 	local FROST_ORB = FourCC("AIob")
 	local cooling = {}
 
-	local function holds(unit, code)
+	local ORDER_ATTACK = 851983
+
+	local function holds(unit, code, leaving)
 		local id = FourCC(code)
 		for slot = 0, bj_MAX_INVENTORY - 1 do
 			local item = UnitItemInSlot(unit, slot)
-			if item ~= nil and GetItemTypeId(item) == id then
+			if item ~= nil and item ~= leaving and GetItemTypeId(item) == id then
 				return item
 			end
 		end
@@ -267,6 +271,181 @@ do
 		end
 	end
 
+
+	-- Taunts and roots never touch bosses, heroes or units of human players.
+	local function tauntable(u)
+		return UnitAlive(u) and not IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
+			and not Boss.isBoss(u) and GetPlayerController(GetOwningPlayer(u)) ~= MAP_CONTROL_USER
+	end
+
+	-- Item actives keep their cooldown in the script: drop, pet and pickup never skip it.
+	function UniqueItems.useActive(ready, hero, now, cooldown)
+		if ready[hero] ~= nil and now < ready[hero] then
+			return false
+		end
+		ready[hero] = now + cooldown
+		return true
+	end
+
+	local function showCooldown(unit, abilityId, readyAt, now)
+		local left = (readyAt or 0) - now
+		if left > 0 then
+			BlzStartUnitAbilityCooldown(unit, abilityId, left)
+		else
+			BlzEndUnitAbilityCooldown(unit, abilityId)
+		end
+	end
+
+	function UniqueItems.duelStart(duels, hero, target, now)
+		local d = duels[hero]
+		if d ~= nil and now < d.readyAt then
+			return false
+		end
+		duels[hero] = {opponent = target, untilT = now + UniqueItems.DUEL.seconds, readyAt = now + UniqueItems.DUEL.cooldown}
+		return true
+	end
+
+	function UniqueItems.duelFactor(duels, source, target, now)
+		local d = duels[source]
+		if d ~= nil and d.opponent == target and now < d.untilT then
+			return 1 + UniqueItems.DUEL.dealt
+		end
+		d = duels[target]
+		if d ~= nil and d.opponent == source and now < d.untilT then
+			return 1 - UniqueItems.DUEL.taken
+		end
+		return 1
+	end
+
+	function UniqueItems.duelBroken(duels, hero, attacked, now)
+		local d = duels[hero]
+		return d ~= nil and now < d.untilT and attacked ~= d.opponent
+	end
+
+	local DUEL_HERO_EFFECT = "Abilities\\Spells\\Human\\InnerFire\\InnerFireTarget.mdl"
+	local DUEL_TARGET_EFFECT = "Abilities\\Spells\\Undead\\Cripple\\CrippleTarget.mdl"
+	local DUEL_KEY = "cospar_duel"
+	local duels = {}
+	local duelRuns = {}
+
+	local duelHeroes = {}
+
+	local function stopDuelRun(hero)
+		local run = duelRuns[hero]
+		if run == nil then
+			return
+		end
+		duelRuns[hero] = nil
+		for i = #duelHeroes, 1, -1 do
+			if duelHeroes[i] == hero then
+				table.remove(duelHeroes, i)
+			end
+		end
+		PauseTimer(run.timer)
+		DestroyTimer(run.timer)
+		DestroyEffect(run.heroFx)
+		DestroyEffect(run.targetFx)
+		BuffBar.hide(hero, DUEL_KEY)
+	end
+
+	local function endDuel(hero)
+		local d = duels[hero]
+		if d ~= nil then
+			d.untilT = math.min(d.untilT, Clock.now())
+		end
+		stopDuelRun(hero)
+	end
+
+	function UniqueItems.inDuel(hero, opponent)
+		local d = duels[hero]
+		return duelRuns[hero] ~= nil and d ~= nil and d.opponent == opponent and Clock.now() < d.untilT
+	end
+
+	local function onDuel(caster, target)
+		local duel = UniqueItems.DUEL
+		local id = FourCC(duel.ability)
+		if not isHero(caster) or holds(caster, UniqueItems.SABRE) == nil then
+			BlzEndUnitAbilityCooldown(caster, id)
+			return
+		end
+		local now = Clock.now()
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster))
+				or not UniqueItems.duelStart(duels, caster, target, now) then
+			showCooldown(caster, id, duels[caster] and duels[caster].readyAt, now)
+			return
+		end
+		showCooldown(caster, id, duels[caster].readyAt, now)
+		stopDuelRun(caster)
+		local run = {
+			timer = CreateTimer(),
+			heroFx = AddSpecialEffectTarget(DUEL_HERO_EFFECT, caster, "overhead"),
+			targetFx = AddSpecialEffectTarget(DUEL_TARGET_EFFECT, target, "chest"),
+		}
+		duelRuns[caster] = run
+		duelHeroes[#duelHeroes + 1] = caster
+		BuffBar.show(caster, DUEL_KEY, {name = "Duel", icon = "ReplaceableTextures\\CommandButtons\\BTNBladeoftheCrimsonHeart.blp",
+			tip = "You deal 20% more damage to your opponent and take 20% less from it.", duration = duel.seconds})
+		local function taunt()
+			if tauntable(target) then
+				IssueTargetOrderById(target, ORDER_ATTACK, caster)
+			end
+		end
+		taunt()
+		TimerStart(run.timer, duel.step, true, function()
+			if Clock.now() >= duels[caster].untilT or not UnitAlive(caster) or not UnitAlive(target) then
+				endDuel(caster)
+				return
+			end
+			taunt()
+		end)
+	end
+
+	local function onDuelDamage(event)
+		local factor = UniqueItems.duelFactor(duels, event.source, event.target, Clock.now())
+		if factor ~= 1 then
+			event.amount = event.amount * factor
+		end
+	end
+
+	local function onDuelAttack(event)
+		local source = event.source
+		if event.isAttack and duelRuns[source] ~= nil and IsUnitEnemy(event.target, GetOwningPlayer(source))
+				and UniqueItems.duelBroken(duels, source, event.target, Clock.now()) then
+			endDuel(source)
+		end
+	end
+
+	local function onDuelDeath()
+		local dead = GetTriggerUnit()
+		for i = #duelHeroes, 1, -1 do
+			local hero = duelHeroes[i]
+			if hero == dead or duels[hero].opponent == dead then
+				endDuel(hero)
+			end
+		end
+	end
+
+	-- What a hero's item actives need on every inventory change: effects end with the item, cooldowns show the script's.
+	local ACTIVES = {
+		{code = UniqueItems.SABRE, ability = UniqueItems.DUEL.ability,
+			readyAt = function(hero) return duels[hero] and duels[hero].readyAt end, stop = endDuel},
+	}
+
+	local function onActivesChanged(unit, leaving)
+		if not isHero(unit) then
+			return
+		end
+		local now = Clock.now()
+		for i = 1, #ACTIVES do
+			local a = ACTIVES[i]
+			if holds(unit, a.code, leaving) == nil then
+				a.stop(unit)
+			else
+				showCooldown(unit, FourCC(a.ability), a.readyAt(unit), now)
+			end
+		end
+	end
+
 	function UniqueItems.init()
 		Damage.onAfter(onDamage)
 		Damage.onAfter(onBarkskin)
@@ -274,8 +453,15 @@ do
 		Heal.onApplied(onHealed)
 		Events.onUnit(EVENT_PLAYER_UNIT_SUMMON, onSummon)
 		Items.onChanged(onItemsChanged)
+		Items.onChanged(onActivesChanged)
+		Spells.register(UniqueItems.DUEL.ability, onDuel)
+		Damage.onBefore(onDuelDamage)
+		Damage.onAfter(onDuelAttack)
+		Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDuelDeath)
 		OnUnitDeindex(function()
 			local u = GetIndexedUnit()
+			endDuel(u)
+			duels[u] = nil
 			cooling[u] = nil
 			barkskin[u] = nil
 			splinters[u] = nil

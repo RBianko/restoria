@@ -59,3 +59,4 @@ tests/player_board.lua
 tests/combat_stats.lua
 tests/stat_panel.lua
 tests/item_refactor.lua
+tests/boss_uniques.lua

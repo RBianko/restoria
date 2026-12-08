@@ -87,6 +87,21 @@ NEW_STAT_SLOTS = {
     "Dodge": {"boots", "cloak", "light armor"},
     "Parry": {"melee weapon", "shield", "heavy armor"},
 }
+# Unique signatures: Parry only on shields and chests (owner, 2026-12-08); the classic stats where normal items keep them.
+SIGNATURE_STAT_SLOTS = dict(NEW_STAT_SLOTS, Parry={"shield", "chest"})
+WEAPON_KINDS = {"one-hand physical", "one-hand magic", "one-hand", "two-hand", "bow"}
+PHYSICAL_KINDS = {"one-hand physical", "two-hand", "bow"}
+ALL_KINDS = WEAPON_KINDS | {"head", "chest", "boots", "cloak", "shield", "orb", "gloves", "ring", "neck", "belt"}
+CLASSIC_SLOTS = {
+    "Damage": PHYSICAL_KINDS,
+    "Attack Speed": WEAPON_KINDS | {"gloves"},
+    "Movement Speed": {"boots"},
+    "Armor": ALL_KINDS - WEAPON_KINDS - {"orb"},
+    "Health": ALL_KINDS - WEAPON_KINDS - {"orb"},
+    "Health Regeneration": ALL_KINDS - WEAPON_KINDS - {"orb"},
+    "Mana": ALL_KINDS - PHYSICAL_KINDS,
+    "Mana Regeneration": ALL_KINDS - PHYSICAL_KINDS,
+}
 SLOT_OF = {
     ("Permanent", 0): "head", ("Permanent", 1): "chest", ("Permanent", 2): "boots",
     ("Charged", 0): "cloak", ("Charged", 1): "one-hand", ("Charged", 2): "shield slot", ("Charged", 3): "two-hand",
@@ -108,7 +123,7 @@ def limit(stat, level):
 
 def budget(level, slot, unique):
     if unique:
-        total = 6 * level - 42 if level < 50 else 10 + 4 * (level + 5)
+        total = max(6 * level - 42, 1.1 * (10 + 4 * level)) if level < 50 else 10 + 4 * (level + 5)
     else:
         total = 10 + 4 * level
     return total * 1.8 if slot == "two-hand" else total
@@ -156,6 +171,49 @@ def slot_words(slot, names, head):
         elif "Strength" in names or "Armor" in names:
             words.add("heavy armor")
     return words
+
+
+def slot_kind(slot, names):
+    if slot == "one-hand":
+        if "Damage" in names:
+            return "one-hand physical"
+        return "one-hand magic" if "Spell Power" in names or "Heal Power" in names else "one-hand"
+    if slot == "shield slot":
+        words = slot_words(slot, names, "")
+        return "bow" if "physical weapon" in words else "orb" if "orb" in words else "shield"
+    return slot
+
+
+def classic_off_slot(kind, names):
+    return [f"{name} on {kind}" for name in names if name in CLASSIC_SLOTS and kind not in CLASSIC_SLOTS[name]]
+
+
+def unique_signature(level, slot, lines):
+    stats = stat_lines(lines)
+    names = [name for name, _, _ in stats]
+    kind = slot_kind(slot, names)
+    words = slot_words(slot, names, lines[0] if lines else "")
+    combat = [name for name in names if name in NEW_STATS]
+    reasons = []
+    for name, value, _ in stats:
+        if name in NEW_STATS:
+            if level < NEW_STAT_LEVEL:
+                reasons.append(f"S1 {name} below level {NEW_STAT_LEVEL}")
+            elif value > limit(name, level):
+                reasons.append(f"S1 {name} {value:g}% above the limit {limit(name, level)}%")
+            if not SIGNATURE_STAT_SLOTS[name] & words:
+                reasons.append(f"S2 {name} on {kind}")
+    armor = sum(value for name, value, _ in stats if name == "Armor")
+    if armor > armor_cap(level):
+        reasons.append(f"S1 Armor {armor:g} above the cap {armor_cap(level)}")
+    if len(combat) >= 3:
+        reasons.append(f"S1 {len(combat)} combat stats")
+    reasons += ["S2 " + r for r in classic_off_slot(kind, names)]
+    return reasons
+
+
+def effect_lines(lines):
+    return [line for line in lines if PROSE.match(line)]
 
 
 def strip_colors(text):
@@ -486,6 +544,8 @@ def item_stat_problems(code, level, slot, lines, row):
     for key in sorted(set(shown) | set(row)):
         if abs(shown.get(key, 0) - 100 * row.get(key, 0)) > 1e-6:
             problems.append(f"{code}: tooltip shows {key} {shown.get(key, 0):g}%, item_stats.lua gives {100 * row.get(key, 0):g}%")
+    if unique:
+        return problems + unique_problems(code, level, slot, lines)
     new = [name for name in names if name in NEW_STATS]
     if level < NEW_STAT_LEVEL:
         if new:
@@ -503,17 +563,42 @@ def item_stat_problems(code, level, slot, lines, row):
             if value > limit(name, level):
                 problems.append(f"{code}: {name} {value:g}% above the level {level} limit {limit(name, level)}%")
     for name, value in effects.items():
-        if not unique and value > limit(name, level):
+        if value > limit(name, level):
             problems.append(f"{code}: [{name}] {value:g}% above the limit outside a unique effect")
+    for off in classic_off_slot(slot_kind(slot, names), names):
+        problems.append(f"{code}: {off} is a unique signature")
     armor = sum(value for name, value, _ in stats if name == "Armor")
     if armor > armor_cap(level):
         problems.append(f"{code}: Armor {armor:g} above the level {level} cap {armor_cap(level)}")
+    return problems + _budget_problems(code, level, slot, stats, False)
+
+
+def _budget_problems(code, level, slot, stats, unique):
     total = budget(level, slot, unique)
     low, high = window(total)
     vp = value_points(stats)
     if not low - 1e-6 <= vp <= high + 1e-6:
-        problems.append(f"{code}: {vp:g} VP outside {low:g}-{high:g} (budget {total:g})")
-    return problems
+        return [f"{code}: {vp:g} VP outside {low:g}-{high:g} (budget {total:g})"]
+    return []
+
+
+def unique_problems(code, level, slot, lines):
+    problems = []
+    stats = stat_lines(lines)
+    names = [name for name, _, _ in stats]
+    if not STAT_COUNT[0] <= len(stats) <= STAT_COUNT[1]:
+        problems.append(f"{code}: {len(stats)} stat lines, not {STAT_COUNT[0]}-{STAT_COUNT[1]}")
+    if not unique_signature(level, slot, lines):
+        problems.append(f"{code}: unique without a signature stat (over a limit or off-slot)")
+    effects = effect_lines(lines)
+    if len(effects) != 1:
+        problems.append(f"{code}: unique with {len(effects)} effect lines, not one [Name] line")
+    for line in lines:
+        if EFFECT_STAT.match(line):
+            problems.append(f"{code}: {line!r} is a stat with a name, not an effect")
+    if "Parry" in names and slot_kind(slot, names) in WEAPON_KINDS:
+        problems.append(f"{code}: Parry on a unique weapon")
+    return problems + _budget_problems(code, level, slot, stats, True)
 
 
 def stats_lint(data):

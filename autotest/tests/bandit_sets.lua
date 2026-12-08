@@ -353,87 +353,33 @@ do
 			SetHeroLevel(hero, 35, false)
 			local rates = FV_AttributeRates(hero)
 			local before = FV_Snapshot(hero)
-			local cooldown = BlzGetUnitAttackCooldown(hero, 0)
 			UnitAddItem(hero, it)
 			AT_Check(UnitHasItem(hero, it), SABRE .. " refused at level 35")
-			FV_CheckGains(hero, before, {attack = 30, str = 12, parry = 0.10, abilities = {"A060"}}, rates, SABRE)
-			local speed = itemField(it, "A060", ABILITY_RLF_ATTACK_SPEED_INCREASE_ISX1)
-			AT_Check(math.abs(speed - 0.03) < 0.001, SABRE .. " attack speed field " .. speed)
-			AT_Check(BlzGetItemAbility(it, FourCC("A59L")) == nil, SABRE .. " still carries the engine evasion A59L")
-			AT_Check(math.abs(Stats.get(hero, "parry") - 0.10) < 0.0001, SABRE .. " parry " .. Stats.get(hero, "parry"))
+			FV_CheckGains(hero, before, {attack = 30, str = 10, critChance = 0.06, abilities = {"A5I1", "A3U0"}, absent = {"A05W", "A060"}}, rates, SABRE)
+			AT_Check(itemField(it, "A3U0", ABILITY_RLF_COOLDOWN) == 30.0, SABRE .. " Duel cooldown")
+			AT_Equal(Stats.get(hero, "parry"), 0, SABRE .. " gives no parry")
 			AT_Equal(Stats.get(hero, "dodge"), 0, SABRE .. " gives no dodge")
-			AT_Log("INFO " .. SABRE .. " attack cooldown " .. cooldown .. " -> " .. BlzGetUnitAttackCooldown(hero, 0), true)
 			RemoveItem(it)
 			AT_Wait(0.1)
 			AT_Check(math.abs(FV_Snapshot(hero).str - before.str) < 0.01, SABRE .. " strength back after the drop")
-			AT_Equal(Stats.get(hero, "parry"), 0, SABRE .. " parry gone after the drop")
+			AT_Equal(Stats.get(hero, "critChance"), 0, SABRE .. " crit chance gone after the drop")
 		end)
 	end)
 
-	local evasionLog = nil
-	local parryLog = nil
-	local evasionHooked = false
+	local duelLog = nil
+	local duelHooked = false
 
-	local function countSwings(hero, attackers, seconds)
-		local open, tally = {}, {swings = 0, hits = 0, zero = 0, parried = 0, dodged = 0}
-		local closing = false
-		local isAttacker = {}
-		for _, u in ipairs(attackers) do
-			isAttacker[u] = true
-		end
-		local t = CreateTrigger()
-		TriggerRegisterPlayerUnitEvent(t, P, EVENT_PLAYER_UNIT_ATTACKED, nil)
-		TriggerAddAction(t, function()
-			local a = GetAttacker()
-			if not isAttacker[a] or GetTriggerUnit() ~= hero then
-				return
-			end
-			if closing then
-				open[a] = false
-			else
-				open[a] = true
-				tally.swings = tally.swings + 1
-			end
-		end)
-		-- A melee hit lands before the same attacker's next swing starts, so a hit belongs to its latest swing.
-		evasionLog = function(e)
-			if e.target == hero and e.isAttack and open[e.source] then
-				if e.amount > 0.001 then
-					tally.hits = tally.hits + 1
-				else
-					tally.zero = tally.zero + 1
-				end
-			end
-		end
-		parryLog = function(e)
-			if e.target == hero and open[e.source] then
-				if e.avoided == "parry" then
-					tally.parried = tally.parried + 1
-				else
-					tally.dodged = tally.dodged + 1
-				end
-			end
-		end
-		AT_Wait(seconds)
-		closing = true
-		AT_Wait(1.5)
-		evasionLog = nil
-		parryLog = nil
-		DestroyTrigger(t)
-		return tally
-	end
-
-	AT_Test("bs_cospar_sabre_evasion", function()
-		if not evasionHooked then
-			evasionHooked = true
+	AT_Test("bs_cospar_sabre_duel", function()
+		if not duelHooked then
+			duelHooked = true
 			Damage.onAfter(function(e)
-				if evasionLog ~= nil then
-					evasionLog(e)
+				if duelLog ~= nil then
+					duelLog(e)
 				end
 			end)
 			Damage.onAvoided(function(e)
-				if parryLog ~= nil then
-					parryLog(e)
+				if duelLog ~= nil then
+					duelLog(e)
 				end
 			end)
 		end
@@ -442,12 +388,11 @@ do
 			SetUnitInvulnerable(hero, false)
 			BlzSetUnitMaxHP(hero, 1000000)
 			SetWidgetLife(hero, 1000000)
-			IssueImmediateOrder(hero, "holdposition")
 			local attackers = {}
 			local ok, err = pcall(function()
-				for i = 1, 6 do
-					local angle = i * 60 * bj_DEGTORAD
-					local u = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("hfoo"), QUIET_X + 90 * math.cos(angle), QUIET_Y + 90 * math.sin(angle), i * 60 + 180)
+				for i = 1, 3 do
+					local angle = i * 120 * bj_DEGTORAD
+					local u = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("hfoo"), QUIET_X + 90 * math.cos(angle), QUIET_Y + 90 * math.sin(angle), i * 120 + 180)
 					attackers[#attackers + 1] = u
 					BlzSetUnitMaxHP(u, 1000000)
 					SetWidgetLife(u, 1000000)
@@ -456,27 +401,38 @@ do
 					BlzSetUnitWeaponRealField(u, UNIT_WEAPON_RF_ATTACK_BACKSWING_POINT, 0, 0.1)
 					IssueTargetOrder(u, "attack", hero)
 				end
-				AT_Wait(1.0)
-				local plain = countSwings(hero, attackers, 8)
-				local plainMiss = plain.swings - plain.hits
-				AT_Log("INFO Parry without the Sabre: " .. plain.swings .. " swings, " .. plain.hits .. " hits, " .. plain.parried .. " parried, " .. plain.zero .. " zero-damage events", true)
-				AT_Check(plain.swings >= 40, "attackers too slow without the Sabre: " .. plain.swings)
-				AT_Check(plainMiss <= plain.swings * 0.03, "misses without the Sabre: " .. plainMiss .. " of " .. plain.swings)
-				AT_Equal(plain.parried + plain.dodged, 0, "avoided without the Sabre")
 				local it = give(hero, SABRE)
 				AT_Check(UnitHasItem(hero, it), SABRE .. " refused at level 35")
-				AT_Equal(GetUnitAbilityLevel(hero, FourCC("A59L")), 0, "no engine evasion A59L on the hero")
-				AT_Check(math.abs(Stats.get(hero, "parry") - 0.10) < 0.0001, "parry 0.10 with the Sabre")
-				local held = countSwings(hero, attackers, 30)
-				local share = held.parried / math.max(1, held.swings)
-				local missed = held.swings - held.hits - held.parried
-				AT_Log("INFO Parry with the Sabre: " .. held.swings .. " swings, " .. held.hits .. " hits, " .. held.parried .. " parried, " .. held.zero .. " zero-damage events, parry share " .. string.format("%.3f", share), true)
-				AT_Check(held.swings >= 250, "attackers too slow with the Sabre: " .. held.swings)
-				AT_Check(share >= 0.04 and share <= 0.18, SABRE .. " parry share " .. string.format("%.3f", share) .. " outside 4-18 %")
-				AT_Equal(held.dodged, 0, "the Sabre never dodges")
-				AT_Check(missed <= held.swings * 0.03, "swings neither hit nor parried: " .. missed)
+				AT_Equal(Stats.get(hero, "parry"), 0, SABRE .. " gives no parry")
+				local opponent = attackers[1]
+				AT_Check(UnitUseItemTarget(hero, it, opponent), "the Duel could not be used")
+				AT_Check(AT_WaitUntil(function() return UniqueItems.inDuel(hero, opponent) end, 2.0, 0.05), "no duel after the use")
+				IssueTargetOrder(hero, "attack", opponent)
+				local sums, hits, avoided = {}, {}, 0
+				duelLog = function(e)
+					if e.target ~= hero or not e.isAttack then
+						return
+					end
+					if e.avoided ~= nil then
+						avoided = avoided + 1
+						return
+					end
+					local key = e.source == opponent and "opponent" or "others"
+					sums[key] = (sums[key] or 0) + e.amount
+					hits[key] = (hits[key] or 0) + 1
+				end
+				AT_Wait(5.0)
+				duelLog = nil
+				AT_Check(UniqueItems.inDuel(hero, opponent), "the duel ended while the hero attacked its opponent")
+				AT_Check((hits.opponent or 0) >= 8 and (hits.others or 0) >= 16, "too few hits: " .. tostring(hits.opponent) .. " / " .. tostring(hits.others))
+				local ratio = (sums.opponent / hits.opponent) / (sums.others / hits.others)
+				AT_Log("INFO Duel: opponent " .. hits.opponent .. " hits, others " .. hits.others .. " hits, ratio " .. string.format("%.3f", ratio), true)
+				AT_Check(math.abs(ratio - 0.8) <= 0.06, "the opponent's attacks are not 20 % weaker: ratio " .. string.format("%.3f", ratio))
+				AT_Equal(avoided, 0, "attacks avoided without dodge or parry")
+				IssueImmediateOrder(hero, "stop")
 				RemoveItem(it)
 			end)
+			duelLog = nil
 			for _, u in ipairs(attackers) do
 				RemoveUnit(u)
 			end

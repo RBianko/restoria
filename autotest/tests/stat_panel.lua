@@ -339,7 +339,7 @@ do
 		end
 		withPlayerHero("H001", 35, QUIET_X, QUIET_Y, function(hero)
 			measure(hero, "bare H001")
-			for _, code in ipairs({"I03E", "I597", "I031"}) do
+			for _, code in ipairs({"I03E", "I030", "I031"}) do
 				local _, kept = give(hero, code)
 				AT_Log("INFO measured rates: " .. code .. (kept and " held" or " refused"))
 			end
@@ -355,7 +355,7 @@ do
 
 	AT_Test("stat_panel_screenshot", function()
 		withPlayerHero("H001", 35, QUIET_X, QUIET_Y, function(hero)
-			for _, code in ipairs({"I03E", "I597", "I031"}) do
+			for _, code in ipairs({"I03E", "I030", "I031"}) do
 				give(hero, code)
 			end
 			local icons = "ReplaceableTextures\\CommandButtons\\"
