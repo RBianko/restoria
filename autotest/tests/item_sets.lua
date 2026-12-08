@@ -170,7 +170,7 @@ do
 			give(hero, "I01E")
 			give(hero, "I02B")
 			expectSets(hero, "A054:2,A03T", "Warlord 2 pieces")
-			AT_Check(math.abs(BlzGetUnitArmor(hero) - armor - (3 + 4 + 3)) < 0.01, "Warlord armor: " .. (BlzGetUnitArmor(hero) - armor))
+			AT_Check(math.abs(BlzGetUnitArmor(hero) - armor - (3 + 3 + 3)) < 0.01, "Warlord armor: " .. (BlzGetUnitArmor(hero) - armor))
 		end)
 	end)
 

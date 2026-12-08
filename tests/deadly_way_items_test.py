@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import item_style  # noqa: E402
 import objedit  # noqa: E402
 
 MAP = ROOT / "map"
@@ -23,6 +24,7 @@ def created(ext):
     return [op["obj"] for op in ops_of(ext) if op["op"] == "new"]
 
 
+POWER_VP = {key: 100 * item_style.PRICES[name] for name, key in item_style.STAT_KEYS.items()}
 TEXTS = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
 # Base values World Editor prunes from the files as defaults, taken from the objects before its first save.
 BASE_DEFAULTS = {("AIbm", "Iman", 1): 250, ("AIl1", "Ilif", 1): 200, ("phlt", "ilev", 0): 0, ("stwa", "ilev", 0): 0}
@@ -61,7 +63,7 @@ class Budget(unittest.TestCase):
 
     def value_points(self, code, item):
         total, armor, numbers = 0.0, 0.0, []
-        for ability in filter(None, item[("iabi", 0)].split(",")):
+        for ability in filter(None, item.get(("iabi", 0), "").split(",")):
             a = fields(self.abilities, ability)
             stats = [a.get((k, 1), 0) for k in ("Istr", "Iagi", "Iint")]
             if all(stats) and len(set(stats)) == 1:
@@ -76,8 +78,8 @@ class Budget(unittest.TestCase):
                 elif fid == "Isx1":
                     total += 1000 * v
                     numbers.append(f"{round(v * 100)}%")
-        for v in self.power.get(code, {}).values():
-            total += 1000 * v
+        for stat, v in self.power.get(code, {}).items():
+            total += POWER_VP[stat] * v
             numbers.append(f"{round(v * 100)}%")
         return total, armor, numbers
 
@@ -85,7 +87,7 @@ class Budget(unittest.TestCase):
         checked = 0
         for code in created("w3t"):
             item = fields(self.items, code)
-            if ("iabi", 0) not in item or not item[("iabi", 0)]:
+            if not item.get(("iabi", 0)) and code not in self.power:
                 continue
             level = item[("ihtp", 0)]
             unique = "ff8000" in item[("unam", 0)]

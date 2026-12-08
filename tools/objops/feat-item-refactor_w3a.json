@@ -1,0 +1,15 @@
+[
+{"op": "new", "obj": "A3R0", "base": "AIx4", "like": "A00B"},
+{"op": "set", "obj": "A3R0", "field": "anam", "level": 0, "value": "!!Strength, Agility"},
+{"op": "set", "obj": "A3R0", "field": "ansf", "level": 0, "value": "2"},
+{"op": "set", "obj": "A3R0", "field": "Istr", "level": 1, "value": 2},
+{"op": "set", "obj": "A3R0", "field": "Iagi", "level": 1, "value": 2},
+{"op": "new", "obj": "A3R1", "base": "AIx4", "like": "A02Y"},
+{"op": "set", "obj": "A3R1", "field": "anam", "level": 0, "value": "!!Agility"},
+{"op": "set", "obj": "A3R1", "field": "ansf", "level": 0, "value": "20"},
+{"op": "set", "obj": "A3R1", "field": "Iagi", "level": 1, "value": 20},
+{"op": "new", "obj": "A3R2", "base": "AIrm", "like": "A069"},
+{"op": "set", "obj": "A3R2", "field": "anam", "level": 0, "value": "!Mp/s"},
+{"op": "set", "obj": "A3R2", "field": "ansf", "level": 0, "value": "3"},
+{"op": "set", "obj": "A3R2", "field": "Imrp", "level": 1, "value": 3.0}
+]

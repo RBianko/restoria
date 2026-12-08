@@ -3,6 +3,18 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
+- Item refactor (2026-12-08, branch `feat/item-refactor`, `design/item_refactor.md`): 54 items and two set tiers carry the
+  new stat lines; not run in game (selection and capture: `design/item_refactor.md` section 6). Follow-ups of the
+  design's open questions:
+  - Level 55 item batch: a hybrid pair for Paladin and Fallen (a ring with Critical Chance + Spell Critical Chance + Armor,
+    a one-hand Strength weapon with Parry; hybrids lose 8-10 % at 55) and caster gloves (Intelligence, Casting Speed, Mana
+    Regeneration; Casting Speed stops at 24 % without them), plus a caster weapon and a physical neck.
+  - Levels 5-15 budget pass: the over-budget items stay best in slot up to 55 (Gladiator's Belt `I014` 195 VP at level 15,
+    Sting of Amatista `I02P`, Heart of Wolfern `I02A`, Special Ring `I00L`, Apprentice Shirt `I00B`, Scout's Staff `I02G`,
+    Unusual Orb `I000`; hidden -75 HP `A046` on `I02P`, -2 INT `A00O` on `I00L`, -5 % Attack Speed `A01U` on `I006`);
+    start with `I014` and `I02P`.
+  - Playtest watch: the Berserk at 55 crits 42 % of swings for x3.05 (fallback Rage Strike `critDamage` 0.20 per rank);
+    tanks trade 6-10 % Health for 20-26 % avoidance (if they feel brittle on Grif, a tank neck with Health and Armor only).
 - Stat panel (2026-12-08, merged fe34cd5, `systems/game_systems.md` "Stat panel"): ~~not run in game~~ (2026-12-08
   game-lane run: every `stat_panel_*` green, 18/18 with the touched neighbours, no Lua errors). ~~`StatPanelPanel.LAYOUT` is
   a guess~~ (tuned from captures, b8f888f: panel x 0.012-0.356, y 0.435-0.21; button 0.022 at (0.567, 0.157) above the

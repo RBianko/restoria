@@ -211,6 +211,11 @@ class Glossary(unittest.TestCase):
             "Restores |cffffcc00300|r HP.": "Restores |cffffcc00300|r Health.",
             "|cffffcc00[Barkskin]|r Falling below |cffffcc0035%|r HP grants |cffffcc00+8|r armor": "|cffffcc00[Barkskin]|r Falling below |cffffcc0035%|r HP grants |cffffcc00+8|r armor",
             "Attacks slow the target's movement and attack speed.": "Attacks slow the target's movement and attack speed.",
+            "|cff00f000+5%|r spell critical damage|n|cff00f000+4%|r critical damage|n|cff00f000+20|r damage":
+                "|cff00f000+5%|r Spell Critical Damage|n|cff00f000+4%|r Critical Damage|n|cff00f000+20|r Damage",
+            "+3% critical chance|n+3% Spell critical chance|n+10% casting speed|n+4% dodge|n+5% parry":
+                "+3% Critical Chance|n+3% Spell Critical Chance|n+10% Casting Speed|n+4% Dodge|n+5% Parry",
+            "|cffffcc00[Parry]|r 10% chance to avoid an attack.": "|cffffcc00[Parry]|r 10% chance to avoid an attack.",
         }
         for text, want in cases.items():
             self.assertEqual(item_style.glossary_text(text), want)
@@ -220,6 +225,70 @@ class Glossary(unittest.TestCase):
         doc = lua("ai_docs/style.md")
         for name, _ in item_style.GLOSSARY:
             self.assertIn(f"| {name} |", doc)
+
+
+def stat_problems(lines, level=35, slot="one-hand", row=None):
+    return item_style.item_stat_problems("TEST", level, slot, ["Weapons", "[Stats]", *lines], row or {})
+
+
+class StatLines(unittest.TestCase):
+    def test_real_data_passes(self):
+        self.assertEqual(item_style.stats_lint(STYLE), [])
+
+    def test_prices_and_limits(self):
+        self.assertEqual({n: item_style.PRICES[n] for n in item_style.NEW_STATS},
+                         {"Critical Chance": 8, "Critical Damage": 2, "Spell Critical Chance": 6, "Spell Critical Damage": 1.5,
+                          "Casting Speed": 2, "Dodge": 5, "Parry": 5})
+        cases = {("Critical Chance", 25): 4, ("Spell Critical Chance", 55): 7, ("Dodge", 39): 5, ("Parry", 40): 6,
+                 ("Critical Damage", 25): 22, ("Spell Critical Damage", 55): 37, ("Casting Speed", 25): 10,
+                 ("Casting Speed", 55): 16, ("Damage", 55): None}
+        for (stat, level), want in cases.items():
+            self.assertEqual(item_style.limit(stat, level), want, (stat, level))
+        self.assertEqual(item_style.budget(35, "one-hand", True), 168)
+        self.assertEqual(item_style.budget(55, "two-hand", True), 450)
+        self.assertEqual(item_style.budget(25, "two-hand", False), 198)
+        self.assertEqual(item_style.window(110), (99, 121))
+        self.assertEqual(item_style.window(270), (250, 290))
+
+    def test_a_good_line_passes(self):
+        good = ["+30 Damage", "+4% Critical Chance", "+15% Critical Damage"]
+        self.assertEqual(stat_problems(good, row={"critChance": 0.04, "critDamage": 0.15}), [])
+
+    def test_violations_fail(self):
+        row = {"critChance": 0.04, "critDamage": 0.15}
+        cases = {
+            "below level": (["+5 Damage", "+2% Critical Chance"], dict(level=20, row={"critChance": 0.02})),
+            "stat lines": (["+50 Damage"], {}),
+            "more than": (["+20 Damage", "+2% Critical Chance", "+10% Critical Damage", "+5% Parry"],
+                          dict(row={"critChance": 0.02, "critDamage": 0.10, "parry": 0.05})),
+            "not allowed": (["+30 Damage", "+4% Critical Chance", "+5% Dodge"], dict(row={"critChance": 0.04, "dodge": 0.05})),
+            "above the level": (["+30 Damage", "+6% Critical Chance"], dict(row={"critChance": 0.06})),
+            "VP outside": (["+30 Damage", "+4% Critical Chance", "+30% Critical Damage"],
+                           dict(row={"critChance": 0.04, "critDamage": 0.30})),
+            "item_stats.lua gives": (["+30 Damage", "+4% Critical Chance", "+15% Critical Damage"], dict(row={"critChance": 0.04})),
+            "percent sign": (["+30 Damage", "+4 Critical Chance", "+15% Critical Damage"], dict(row=row)),
+            "Armor": (["+8 Armor", "+20 Damage"], dict(level=25, slot="shield slot")),
+        }
+        for want, (lines, kw) in cases.items():
+            with self.subTest(want):
+                problems = stat_problems(lines, **kw)
+                self.assertTrue(any(want in p for p in problems), problems)
+
+    def test_parry_only_on_melee_weapons_shields_and_heavy_armor(self):
+        self.assertEqual(stat_problems(["+4 Armor", "+100 Health", "+4% Parry"], level=25, slot="shield slot", row={"parry": 0.04}), [])
+        bow = item_style.item_stat_problems("TEST", 35, "shield slot", ["Left Hand", "[Stats]", "+30 Damage", "+20 Agility", "+5% Parry"], {"parry": 0.05})
+        self.assertTrue(any("not allowed" in p for p in bow), bow)
+        arrows = item_style.item_stat_problems("TEST", 35, "one-hand", ["Right hand", "[Stats]", "+30 Damage", "+20 Agility", "+5% Parry"], {"parry": 0.05})
+        self.assertTrue(any("not allowed" in p for p in arrows), arrows)
+        gloves = stat_problems(["+20 Agility", "+5% Attack Speed", "+5% Parry"], slot="gloves", row={"parry": 0.05})
+        self.assertTrue(any("not allowed" in p for p in gloves), gloves)
+
+    def test_unique_effect_may_exceed_the_limit(self):
+        sabre = item_style.item_stat_problems("TEST", 35, "one-hand", ["Weapons", "Unique", "[Stats]", "+30 Damage", "+12 Strength",
+                                              "+3% Attack Speed", "[Parry] 10% chance to avoid an attack."], {"parry": 0.10})
+        self.assertEqual(sabre, [])
+        plain = stat_problems(["+30 Damage", "+12 Strength", "+3% Attack Speed", "[Parry] 10% chance to avoid an attack."], row={"parry": 0.10})
+        self.assertTrue(any("outside a unique effect" in p for p in plain), plain)
 
 
 class Names(unittest.TestCase):

@@ -3,28 +3,28 @@ do
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
 
 	local DW_ITEMS = {
-		{code = "I500", level = 45, armor = 6, str = 10, life = 200},
-		{code = "I501", level = 45, attack = 60, str = 20, abilities = {"A06G"}},
-		{code = "I502", level = 45, attack = 35, str = 10, abilities = {"A06B"}},
-		{code = "I503", level = 45, attack = 30, agi = 12, abilities = {"A02I"}},
-		{code = "I504", level = 45, int = 12, mana = 125, spellPower = 0.09},
-		{code = "I505", level = 45, int = 10, mana = 150, healPower = 0.09},
-		{code = "I506", level = 45, moveSpeed = 10, int = 10, mana = 150},
-		{code = "I510", level = 50, armor = 7, life = 250, str = 7},
+		{code = "I500", level = 45, armor = 6, str = 10, life = 100, parry = 0.06},
+		{code = "I501", level = 45, attack = 60, str = 20, critChance = 0.05, parry = 0.06, absent = {"A06G"}},
+		{code = "I502", level = 45, attack = 30, str = 8, critChance = 0.04, parry = 0.06, absent = {"A02W", "A5I1", "A06B"}},
+		{code = "I503", level = 45, attack = 30, critChance = 0.06, critDamage = 0.25, absent = {"A06F", "A02I"}},
+		{code = "I504", level = 45, int = 10, spellPower = 0.09, spellCritChance = 0.06, castingSpeed = 0.12},
+		{code = "I505", level = 45, int = 8, healPower = 0.09, spellCritChance = 0.06, spellCritDamage = 0.20},
+		{code = "I506", level = 45, moveSpeed = 10, int = 10, abilities = {"A3R2"}},
+		{code = "I510", level = 50, armor = 7, life = 150, str = 7, parry = 0.06},
 		{code = "I511", level = 50, armor = 6, life = 300, abilities = {"A05Q"}},
-		{code = "I512", level = 50, str = 15, life = 350, armor = 3},
-		{code = "I513", level = 50, int = 14, mana = 250, spellPower = 0.05},
+		{code = "I512", level = 50, str = 15, life = 250, armor = 3, parry = 0.04},
+		{code = "I513", level = 50, int = 12, life = 200, spellPower = 0.05, abilities = {"A3R2"}},
 		{code = "I514", level = 50, int = 15, life = 200, healPower = 0.09},
-		{code = "I515", level = 50, int = 10, spellPower = 0.08, healPower = 0.05, abilities = {"A069"}},
-		{code = "I516", level = 50, agi = 15, life = 250, abilities = {"A5IB"}},
-		{code = "I517", level = 50, agi = 12, attack = 20, abilities = {"A5IC"}},
-		{code = "I518", level = 50, moveSpeed = 10, agi = 15, life = 150},
-		{code = "I520", level = 55, int = 15, life = 250, healPower = 0.10},
+		{code = "I515", level = 50, spellPower = 0.07, healPower = 0.05, spellCritChance = 0.06, spellCritDamage = 0.30, absent = {"A069"}},
+		{code = "I516", level = 50, agi = 20, life = 300, dodge = 0.07, abilities = {"A3R1"}, absent = {"A5IB"}},
+		{code = "I517", level = 50, agi = 12, critChance = 0.07, abilities = {"A5IC"}, absent = {"A05K"}},
+		{code = "I518", level = 50, moveSpeed = 10, agi = 15, dodge = 0.07},
+		{code = "I520", level = 55, int = 15, life = 100, healPower = 0.10, spellCritChance = 0.07},
 		{code = "I521", level = 55, str = 10, agi = 10, int = 10, life = 300, abilities = {"A5I8"}},
-		{code = "I522", level = 55, attack = 80, str = 25, abilities = {"A061"}},
-		{code = "I530", level = 45, str = 12, life = 350, armor = 2},
-		{code = "I531", level = 45, str = 6, agi = 6, int = 6, mana = 200, life = 150},
-		{code = "I532", level = 50, str = 18, abilities = {"A5ID"}},
+		{code = "I522", level = 55, attack = 80, str = 20, critChance = 0.07, critDamage = 0.30, absent = {"A061"}},
+		{code = "I530", level = 45, str = 10, life = 300, armor = 2, dodge = 0.06},
+		{code = "I531", level = 45, str = 8, agi = 8, int = 8, life = 150, critChance = 0.04, spellCritChance = 0.04},
+		{code = "I532", level = 50, str = 15, critChance = 0.06, abilities = {"A061"}, absent = {"A5ID"}},
 	}
 
 	local function spot()
@@ -107,9 +107,10 @@ do
 		local sum = {abilities = {}}
 		for _, t in ipairs({a, b}) do
 			for k, v in pairs(t) do
-				if k == "abilities" then
+				if k == "abilities" or (k == "absent" and t == b) then
+					sum[k] = sum[k] or {}
 					for _, code in ipairs(v) do
-						sum.abilities[#sum.abilities + 1] = code
+						sum[k][#sum[k] + 1] = code
 					end
 				elseif type(v) == "number" and k ~= "level" then
 					sum[k] = (sum[k] or 0) + v
@@ -121,11 +122,11 @@ do
 
 	local SET_CASES = {
 		{name = "Gravewatch Bulwark", tooltip = "A5IR", items = {"I510", "I511", "I512"},
-			tiers = {[2] = {armor = 3, life = 200, abilities = {"A5IG", "A5IH"}}, [3] = {str = 12, life = 100, abilities = {"A5II", "A5IJ", "A5IK"}}}},
+			tiers = {[2] = {armor = 3, life = 200, abilities = {"A5IG", "A5IH"}}, [3] = {str = 12, parry = 0.05, abilities = {"A5II", "A5IJ"}, absent = {"A5IK"}}}},
 		{name = "Mourning Weave", tooltip = "A5IS", items = {"I513", "I514", "I515"},
 			tiers = {[2] = {spellPower = 0.05, healPower = 0.05}, [3] = {int = 15, abilities = {"A5IL", "A5IM"}}}},
 		{name = "Ghoulhide", tooltip = "A5IT", items = {"I516", "I517", "I518"},
-			tiers = {[2] = {attack = 20, agi = 12, abilities = {"A5IN", "A5IO"}}, [3] = {agi = 10, abilities = {"A5IP", "A5IQ"}}}},
+			tiers = {[2] = {attack = 20, critDamage = 0.25, abilities = {"A5IN"}, absent = {"A5IO"}}, [3] = {agi = 10, abilities = {"A5IP", "A5IQ"}}}},
 	}
 
 	AT_Test("dw_sets_tiers", function()

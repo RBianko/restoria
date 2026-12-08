@@ -2,6 +2,7 @@ import math
 import os
 import re
 
+import item_style
 import objedit as oe
 import vault_common
 from vault_common import GEN_START, ROOT, VAULT, link, md_table, safe_name, strip_colors, tooltip_lines, write_note
@@ -11,16 +12,7 @@ ITEMS_DIR = "3 Предметы/Предметы"
 SETS_DIR = "3 Предметы/Сеты"
 SHOPS_DIR = "3 Предметы/Магазины"
 
-VP_COST = {
-    "attack": 3, "damage": 3,
-    "strength": 4, "agility": 4, "intelligence": 4,
-    "stats": 10,
-    "armor": 15,
-    "hp": 0.3, "mp": 0.4, "hp/s": 5, "mp/s": 15,
-    "move speed": 10, "running speed": 10,
-    "%attack speed": 10, "%spell power": 10, "%spell strength": 10, "%heal power": 10,
-    "all stats": 10, "health": 0.3, "mana": 0.4, "health regeneration": 5, "mana regeneration": 15, "movement speed": 10,
-}
+VP_COST = {("%" if name in item_style.PERCENT else "") + name.lower(): cost for name, cost in item_style.PRICES.items()}
 
 TOWNS = [
     ("The Great Forest", -900, -7900, 3500),

@@ -52,11 +52,11 @@ do
 	end
 
 	local REWARD_ITEMS = {
-		{code = "I588", level = 30, armor = 5, life = 150, str = 3},
-		{code = "I589", level = 30, attack = 20, agi = 8, abilities = {"A06B"}},
-		{code = "I58A", level = 30, int = 8, mana = 100, spellPower = 0.03, healPower = 0.03},
-		{code = "I58B", level = 30, int = 10, mana = 150, life = 100},
-		{code = "I58C", level = 30, agi = 10, life = 100, abilities = {"A06E"}},
+		{code = "I588", level = 30, armor = 4, life = 150, parry = 0.05},
+		{code = "I589", level = 30, attack = 20, critChance = 0.04, critDamage = 0.20, absent = {"A06D", "A06B"}},
+		{code = "I58A", level = 30, int = 10, spellPower = 0.03, healPower = 0.03, spellCritChance = 0.04},
+		{code = "I58B", level = 30, int = 8, mana = 100, life = 100, abilities = {"A069"}},
+		{code = "I58C", level = 30, agi = 8, life = 100, critChance = 0.03, abilities = {"A02I"}, absent = {"A06E"}},
 		{code = "I58D", level = 30, armor = 4, life = 200, abilities = {"A581"}, regen = {ability = "A581", perSecond = 2}},
 	}
 

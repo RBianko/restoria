@@ -16,6 +16,14 @@ local function unescape(value)
 	return (value:sub(2, -2):gsub("\\(.)", {["\\"] = "\\", ["\""] = "\""}))
 end
 
+local function setOp(line)
+	local sobj, field, level, value = line:match('^{"op": "set", "obj": "(%w+)", "field": "(%w+)", "level": (%d+), "value": (.-)}?,?$')
+	if sobj then
+		value = value:gsub("}$", ""):gsub(", \"type\": \"%w+\"$", "")
+		return sobj, field .. ":" .. level, unescape(value)
+	end
+end
+
 -- One op per line, as tools/objops files are written.
 local function readOps(name)
 	local objects, order = {}, {}
@@ -26,21 +34,30 @@ local function readOps(name)
 			objects[obj] = {base = base, like = like, fields = {}}
 			order[#order + 1] = obj
 		end
-		local sobj, field, level, value = line:match('^{"op": "set", "obj": "(%w+)", "field": "(%w+)", "level": (%d+), "value": (.-)}?,?$')
+		local sobj, key, value = setOp(line)
 		if sobj then
-			value = value:gsub("}$", ""):gsub(", \"type\": \"%w+\"$", "")
 			local o = objects[sobj]
 			check(o ~= nil, name .. ": set on " .. sobj .. " before its new op")
-			o.fields[field .. ":" .. level] = unescape(value)
+			o.fields[key] = value
 		end
 	end
 	return objects, order
+end
+
+local function overlay(objects, name)
+	for line in io.lines(root .. "/tools/objops/" .. name) do
+		local sobj, key, value = setOp(line)
+		if sobj and objects[sobj] then
+			objects[sobj].fields[key] = value
+		end
+	end
 end
 
 local items, itemOrder = readOps("deadly_way_items_w3t.json")
 local abilities = readOps("deadly_way_items_w3a.json")
 local buffs = readOps("deadly_way_items_w3h.json")
 check(#itemOrder == 30, "30 new items, got " .. #itemOrder)
+overlay(items, "feat-item-refactor_w3t.json")
 
 local function field(o, f, level) return o.fields[f .. ":" .. (level or 0)] end
 local EXISTING = {I01K = true, I01I = true, I01J = true, I01Y = true, I01X = true, I01W = true, I029 = true, I2U1 = true}
@@ -51,7 +68,9 @@ end
 local function isItem(code) return items[code] ~= nil or EXISTING[code] or scrolls[code] ~= nil end
 
 local statRows = {}
-Stats = {addSource = function() end, define = function(code, row) statRows[code] = row end, isStat = function(stat) return stat == "spellPower" or stat == "healPower" end}
+local STAT_NAMES = {spellPower = true, healPower = true, critChance = true, critDamage = true, spellCritChance = true,
+	spellCritDamage = true, castingSpeed = true, dodge = true, parry = true}
+Stats = {addSource = function() end, define = function(code, row) statRows[code] = row end, isStat = function(stat) return STAT_NAMES[stat] == true end}
 dofile(root .. "/src/quests/chain.lua")
 dofile(root .. "/src/systems/drops.lua")
 dofile(root .. "/src/systems/item_sets.lua")
@@ -218,10 +237,10 @@ for code, row in pairs(statRows) do
 		check(items[code] ~= nil, "Stats row for missing item " .. code)
 		local text = field(items[code], "ides")
 		if row.spellPower then
-			check(text:find("+" .. math.floor(row.spellPower * 100 + 0.5) .. "%|r Spell power", 1, true), code .. " tooltip shows its spell power")
+			check(text:lower():find("+" .. math.floor(row.spellPower * 100 + 0.5) .. "%|r spell power", 1, true), code .. " tooltip shows its spell power")
 		end
 		if row.healPower then
-			check(text:find("+" .. math.floor(row.healPower * 100 + 0.5) .. "%|r Heal power", 1, true), code .. " tooltip shows its heal power")
+			check(text:lower():find("+" .. math.floor(row.healPower * 100 + 0.5) .. "%|r heal power", 1, true), code .. " tooltip shows its heal power")
 		end
 	end
 end

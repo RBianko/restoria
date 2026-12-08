@@ -3,41 +3,41 @@ do
 
 	-- Expected gains per item; abilities lists the bonus abilities the item must put on the hero.
 	FV_ITEMS = {
-		{code = "I039", level = 35, armor = 5, str = 8, life = 150},
-		{code = "I03A", level = 35, attack = 30, str = 8, abilities = {"A060"}},
-		{code = "I03B", level = 35, int = 10, mana = 75, spellPower = 0.08},
-		{code = "I03C", level = 35, int = 8, mana = 100, healPower = 0.08},
-		{code = "I03D", level = 35, moveSpeed = 10, agi = 5, life = 100},
+		{code = "I039", level = 35, armor = 4, str = 8, life = 100, parry = 0.05},
+		{code = "I03A", level = 35, attack = 30, critChance = 0.04, critDamage = 0.15, absent = {"A05S", "A060"}},
+		{code = "I03B", level = 35, int = 5, spellPower = 0.07, spellCritChance = 0.05, spellCritDamage = 0.20},
+		{code = "I03C", level = 35, int = 5, healPower = 0.08, spellCritChance = 0.04, abilities = {"A069"}},
+		{code = "I03D", level = 35, moveSpeed = 10, life = 100, dodge = 0.04},
 		{code = "I03E", level = 35, str = 8, agi = 8, int = 8, life = 150, abilities = {"A05Q"}},
-		{code = "I03F", level = 35, int = 10, mana = 250},
-		{code = "I03G", level = 35, str = 12, life = 300},
-		{code = "I03H", level = 40, str = 15, abilities = {"A061"}},
-		{code = "I03N", level = 40, armor = 6, life = 200, str = 5},
+		{code = "I03F", level = 35, int = 12, life = 200, abilities = {"A3R2"}},
+		{code = "I03G", level = 35, str = 10, life = 250, dodge = 0.05},
+		{code = "I03H", level = 40, str = 10, critChance = 0.06, abilities = {"A06G"}, absent = {"A061"}},
+		{code = "I03N", level = 40, armor = 6, life = 100, str = 5, parry = 0.06},
 		{code = "I03O", level = 40, armor = 5, life = 250, abilities = {"A065"}},
-		{code = "I03P", level = 40, str = 12, life = 300, armor = 2},
-		{code = "I03Q", level = 40, int = 12, mana = 200, life = 150},
-		{code = "I03R", level = 40, int = 10, spellPower = 0.10, abilities = {"A069"}},
-		{code = "I03S", level = 40, int = 10, mana = 100, spellPower = 0.06, abilities = {"A069"}},
-		{code = "I03T", level = 40, attack = 30, agi = 10, abilities = {"A06B"}},
-		{code = "I03U", level = 40, attack = 25, agi = 8, abilities = {"A06E"}},
+		{code = "I03P", level = 40, str = 10, life = 250, armor = 2, parry = 0.04},
+		{code = "I03Q", level = 40, int = 15, life = 250, abilities = {"A069"}},
+		{code = "I03R", level = 40, int = 8, spellPower = 0.09, castingSpeed = 0.10, abilities = {"A069"}},
+		{code = "I03S", level = 40, int = 10, spellPower = 0.06, spellCritChance = 0.05, spellCritDamage = 0.20, absent = {"A069"}},
+		{code = "I03T", level = 40, attack = 30, agi = 8, critChance = 0.06, absent = {"A06B"}},
+		{code = "I03U", level = 40, attack = 25, critDamage = 0.15, abilities = {"A06E"}},
 		{code = "I03V", level = 40, agi = 12, life = 150, abilities = {"A06G"}},
-		{code = "I03W", level = 37, int = 12, mana = 125, spellPower = 0.08},
+		{code = "I03W", level = 37, int = 12, mana = 50, spellPower = 0.08, spellCritChance = 0.05},
 		{code = "I03X", level = 41, agi = 15, life = 250, armor = 4, abilities = {"A06J"}},
 		{code = "I03Y", level = 45, attack = 40, str = 15, abilities = {"A02I", "AIob"}},
-		{code = "I042", level = 25, attack = 40, str = 12, abilities = {"A060"}},
-		{code = "I043", level = 35, attack = 55, str = 15, abilities = {"A02I"}},
-		{code = "I02Z", level = 25, armor = 4, str = 5, life = 100},
-		{code = "I030", level = 25, attack = 20, agi = 5, abilities = {"A060"}},
-		{code = "I031", level = 25, mana = 100, spellPower = 0.06, abilities = {"A077"}},
-		{code = "I032", level = 25, int = 8, mana = 75, life = 100, abilities = {"A077"}},
-		{code = "I034", level = 25, moveSpeed = 5, agi = 5, life = 150},
+		{code = "I042", level = 25, attack = 40, str = 5, critChance = 0.03, critDamage = 0.20, absent = {"A060"}},
+		{code = "I043", level = 35, attack = 55, str = 15, critChance = 0.05, absent = {"A02I"}},
+		{code = "I02Z", level = 25, armor = 4, life = 100, parry = 0.04},
+		{code = "I030", level = 25, attack = 20, critChance = 0.03, abilities = {"A060"}},
+		{code = "I031", level = 25, spellPower = 0.06, spellCritChance = 0.03, castingSpeed = 0.10, abilities = {"A077"}},
+		{code = "I032", level = 25, int = 5, healPower = 0.04, spellCritChance = 0.03, abilities = {"A069"}, absent = {"A077"}},
+		{code = "I034", level = 25, moveSpeed = 5, agi = 8, dodge = 0.04},
 		{code = "I027", level = 20, str = 8, agi = 3, life = 150},
 		{code = "I028", level = 20, attack = 20, str = 8},
 		{code = "I02M", level = 20, life = 100, mana = 100, spellPower = 0.02},
 		{code = "I02N", level = 15, str = 3, agi = 3, int = 8, mana = 50},
 		{code = "I02O", level = 20, int = 8, mana = 100, abilities = {"A077"}},
 		{code = "I01E", level = 15, armor = 3, str = 3, life = 50},
-		{code = "I02B", level = 20, armor = 4, life = 100},
+		{code = "I02B", level = 20, armor = 3, life = 100, abilities = {"A05L"}},
 		{code = "I021", level = 20, armor = 4, str = 3, life = 50},
 		{code = "I01Q", level = 20, attack = 20, agi = 6},
 		{code = "I024", level = 15, agi = 8, str = 3, int = 3, life = 50},
@@ -68,8 +68,13 @@ do
 			armor = BlzGetUnitArmor(hero), life = BlzGetUnitMaxHP(hero), mana = BlzGetUnitMaxMana(hero),
 			attack = Stats.attackBonus(hero), moveSpeed = GetUnitMoveSpeed(hero),
 			spellPower = Stats.get(hero, "spellPower"), healPower = Stats.get(hero, "healPower"),
+			critChance = Stats.get(hero, "critChance"), critDamage = Stats.get(hero, "critDamage"),
+			spellCritChance = Stats.get(hero, "spellCritChance"), spellCritDamage = Stats.get(hero, "spellCritDamage"),
+			castingSpeed = Stats.get(hero, "castingSpeed"), dodge = Stats.get(hero, "dodge"), parry = Stats.get(hero, "parry"),
 		}
 	end
+
+	FV_COMBAT_STATS = {"critChance", "critDamage", "spellCritChance", "spellCritDamage", "castingSpeed", "dodge", "parry"}
 
 	-- Attribute side effects (HP per STR, armor per AGI, MP per INT) are measured, not assumed.
 	function FV_AttributeRates(hero)
@@ -101,8 +106,14 @@ do
 		near(after.moveSpeed - before.moveSpeed, spec.moveSpeed or 0, label .. " move speed")
 		near(after.spellPower - before.spellPower, spec.spellPower or 0, label .. " spell power")
 		near(after.healPower - before.healPower, spec.healPower or 0, label .. " heal power")
+		for _, stat in ipairs(FV_COMBAT_STATS) do
+			near(after[stat] - before[stat], spec[stat] or 0, label .. " " .. stat)
+		end
 		for _, code in ipairs(spec.abilities or {}) do
 			AT_Check(GetUnitAbilityLevel(hero, FourCC(code)) > 0, label .. " missing ability " .. code)
+		end
+		for _, code in ipairs(spec.absent or {}) do
+			AT_Equal(GetUnitAbilityLevel(hero, FourCC(code)), 0, label .. " still has ability " .. code)
 		end
 	end
 
@@ -173,9 +184,10 @@ do
 		local sum = {abilities = {}}
 		for _, t in ipairs({a, b}) do
 			for k, v in pairs(t) do
-				if k == "abilities" then
+				if k == "abilities" or (k == "absent" and t == b) then
+					sum[k] = sum[k] or {}
 					for _, code in ipairs(v) do
-						sum.abilities[#sum.abilities + 1] = code
+						sum[k][#sum[k] + 1] = code
 					end
 				elseif type(v) == "number" and k ~= "level" then
 					sum[k] = (sum[k] or 0) + v

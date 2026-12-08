@@ -222,8 +222,8 @@ from three places: `IDBInit` (type-based, every kill), the preplaced unit's gene
 Data: the `SETS` table, one row per set
 `{name, tooltip = "A04Z", buffs = {"B01I", "B01K", "B01J"}, items = {...}, tiers = {[2] = "A02V", [3] = {"A03L", ...}}, stats = {[2] = {spellPower = 0.05}}}`,
 validated at load (one buff per piece count, an item in one set only, unique tooltips, no tier above the piece count, stats only
-`spellPower`/`healPower`). A tier is one ability or a list; `stats[n]` adds spell/heal power from n pieces up (cumulative), read by
-`Stats` through `ItemSets.addStats(unit, totals, leaving)`.
+names `Stats.isStat` knows). A tier is one ability or a list; `stats[n]` adds `Stats` values (spell / heal power, the combat
+stats) from n pieces up (cumulative), read by `Stats` through `ItemSets.addStats(unit, totals, leaving)`.
 
 | Set (tooltip) | Items | 2 pc / 3 pc | Tooltip buffs (level 1/2/3) |
 |---|---|---|---|
@@ -234,9 +234,9 @@ validated at load (one buff per piece count, an item in one set only, unique too
 | Frostbound `A06V` | I03N I03O I03P | A06M armor 3 + A06N HP 150 / A06O STR 10 + A06P HP/s 8 | B01T B01U B01V |
 | Askara's `A06W` | I03Q I03R I03S | A06Q MP 100 + spell power .05 / spell power .04 + heal power .04 | B01W B01X B01Y |
 | Packleader's `A06X` | I03T I03U I03V | A06R damage 15 + A06S AGI 10 / A06T AGI 8 + A06U attack speed 5 % | B01Z B020 B021 |
-| Gravewatch Bulwark `A5IR` | I510 I511 I512 | A5IG armor 3 + A5IH HP 200 / A5II STR 12 + A5IJ HP/s 6 + A5IK HP 100 | B5I0 B5I1 B5I2 |
+| Gravewatch Bulwark `A5IR` | I510 I511 I512 | A5IG armor 3 + A5IH HP 200 / A5II STR 12 + A5IJ HP/s 6 + parry .05 (A5IK unused since 2026-12-08) | B5I0 B5I1 B5I2 |
 | Mourning Weave `A5IS` | I513 I514 I515 | spell power .05 + heal power .05 / A5IL INT 15 + A5IM MP/s 3 | B5I3 B5I4 B5I5 |
-| Ghoulhide `A5IT` | I516 I517 I518 | A5IN damage 20 + A5IO AGI 12 / A5IP attack speed 6 % + A5IQ AGI 10 | B5I6 B5I7 B5I8 |
+| Ghoulhide `A5IT` | I516 I517 I518 | A5IN damage 20 + crit damage .25 (A5IO unused since 2026-12-08) / A5IP attack speed 6 % + A5IQ AGI 10 | B5I6 B5I7 B5I8 |
 | Roadwarden `A599` | I588 I58D I590 | A590 armor 2 + A591 HP 100 / A592 STR 8 + A593 HP/s 6 | B590 B591 B592 |
 | Exile's `A59A` | I58A I58B I591 | A594 MP 60 + heal power .04 / spell power .03 + heal power .03 | B593 B594 B595 |
 | Highwayman's `A59B` | I589 I58C I592 | A595 damage 10 + A596 AGI 8 / A597 attack speed 4 % + A598 move speed (+3, see below) | B596 B597 B598 |
@@ -366,8 +366,9 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 `Stats` knows nine stats of a player's hero, all fractions: `spellPower`, `healPower` and the combat stats `critChance`,
 `critDamage`, `spellCritChance`, `spellCritDamage`, `castingSpeed`, `dodge`, `parry` (what they do: "Combat stats" below).
 `Stats.isStat(name)` checks a name; item rows, set rows and sources take any of them.
-Item values are `Stats.define(itemCode, {spellPower = ..., healPower = ...})` rows in `item_stats.lua`
-(spell power: I00H .05, I000 .10, I031 .06, I02M .02, I03B .08, I03R .10, I03S .06, I03W .08, I504 .09, I513 .05, I515 .08, I58A .03; heal power: I00H .05, I02G .10, I00B .10, I03C .08, I505 .09, I514 .09, I515 .05, I520 .10, I58A .03). Set tiers add
+Item values are `Stats.define(itemCode, {spellPower = ..., critChance = ...})` rows in `item_stats.lua`, sorted by code: 53 rows
+since the item refactor (2026-12-08, "Item Value Points" below), one per item with a scripted stat line (the tooltip's `%`
+lines other than Attack Speed equal the row; `tools/item_style.py lint` checks it). Set tiers add
 theirs through `Stats.addSource(ItemSets.addStats)`; a source gets `(unit, totals, leaving)`.. A new item is one row;
 defining an item twice or an unknown stat errors at load.
 
@@ -426,7 +427,9 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   skill's time is divided by `1 + castingSpeed` (`Cast.timeFor`, read when the cast starts and for the hold); the cast bar
   shows the shorter time. Cooldowns (nothing in the map reduces them), channel ticks (`Channel`) and boss windups
   (`CastBar.overhead`) are untouched.
-- **Sources** (2026-12-07): item rows (`I597` Cospar's Gilded Sabre `parry` 0.10), set rows, and two live skill sources:
+- **Sources** (2026-12-07, items 2026-12-08): item rows (45 items of levels 25-55 carry one or two of the seven, the
+  item refactor below; `I597` Cospar's Gilded Sabre `parry` 0.10 as its effect), set rows (Ghoulhide 2 `critDamage` 0.25,
+  Gravewatch Bulwark 3 `parry` 0.05), and two live skill sources:
   Rage Strike A012 (`critChance` 0.20, `critDamage` 0.25 x (level - 1), `HeroPassives.rageStrike`) and Lethal Precision
   A2H3 (`critChance` 15-27 %, `critDamage` 0.10 + 0.003 x AGI, `Herald.critStats`; `heroes.md`). Audit of the engine's own
   crit and evasion: no other hero skill (the `AEev` passive icons A2D4, A2F4, A2H3, A2O3, A2R1, A2U4 have `Eev1` 0) and no
@@ -873,7 +876,7 @@ Other systems:
     per run and never lower it. `GetHandleId(trigger) * step` passes 2^31 after roughly 700 runs. Hex keys
     `0x8…`-`0xF…` are > int32 in Lua. Hashtable keys stay consistent only if the runtime truncates Lua integers to int32 the same way on Save and Load (unverified).
 
-## Item Value Points: armor (owner decision 2026-11-29)
+## Item Value Points (owner decisions 2026-11-29 armor, 2026-12-08 combat stats)
 Items are balanced with the Value Points system of the owner's design doc (budget `10 + 4 x item level` VP per item; set
 bonus = 50 % of one item's VP). Armor is expensive: **15 VP per armor point**, and one item carries at most
 **item level / 5 + 2** armor (level 35: 9, level 40: 10). New items follow the rule; the level 15-25 items were brought to it
@@ -882,6 +885,28 @@ weapon plus a shield's worth, minus the shield's defensive share): I042 level 25
 at the budget of their level + 5 (Grif's level 55 uniques: 250, two-hand 450; Cospar's Gilded Sabre, level 35: 168 of 170). `tests/deadly_way_items_test.py` recomputes the VP
 of every Deadly Way item from its abilities in `war3map.w3a` and its `item_stats.lua` row and checks the ± 10 % window, the armor
 cap and that the tooltip shows every number.
+
+**Combat stats on items** (owner's table of 2026-12-08, built 2026-12-08 from `ai_docs/design/item_refactor.md`): prices per
+1 %: Critical Chance 8, Critical Damage 2, Spell Critical Chance 6, Spell Critical Damage 1.5, Casting Speed 2, Dodge 5, Parry 5
+(the older prices: Damage 3, an attribute 4, All Stats 10, Armor 15, Health 0.3, Mana 0.4, Health Regeneration 5, Mana
+Regeneration 15, Movement Speed 10, Attack Speed / Spell Power / Heal Power 10 per %). Per item at most floor(2 + level / 10) %
+of each chance (Critical Chance, Spell Critical Chance, Dodge, Parry), floor(10 + level / 2) % of each crit damage,
+floor(5 + level / 5) % Casting Speed; a unique may exceed it only through its named effect line (`[Parry] 10% ...` on the
+Sabre). Slots: Critical Chance on physical weapons, gloves, rings, necks; Critical Damage on physical weapons, rings, necks;
+Spell Critical Chance on magic weapons, orbs, rings, necks; Spell Critical Damage on magic weapons, orbs, necks; Casting Speed on
+magic weapons and gloves; Dodge on boots, cloaks, light armor (head, chest, belt with Agility); Parry on melee weapons (not bows or
+arrows), shields, heavy armor (head, chest, belt with Strength or Armor). A physical weapon has Damage (one-hand, two-hand, a
+shield-slot bow, arrows: the one-hand slot with the `Right hand` tooltip line); a magic weapon has Spell or Heal Power; an orb is
+a shield-slot caster item. New stats only from level 25, at most two per item, 2-4 stat lines per item from level 25. Budget
+window: ± 10 % or ± 20 VP, whichever is smaller; uniques below level 50 at 6 x level - 42, from 50 at the budget of level + 5;
+two-handers 1.8 x. `tools/item_style.py` holds the prices (`PRICES`, also `VP_COST` of the vault export), `limit`, the slot table and
+the `stats` lint (part of `lint`, run by `tests/item_rules_test.py` on every equipment item); `tests/item_refactor_test.py`
+derives the 54 changed items' lines and the two changed set tiers from the design's catalogue and compares them with the
+abilities, `item_stats.lua` rows, tooltips and buff texts. The refactor (`tools/objops/feat-item-refactor_{w3a,w3t,w3h}.json`):
+54 items got new lines, bonus abilities `A3R0` (`AIx4`, +2 Strength +2 Agility, Iron Sword), `A3R1` (`AIx4`, +20 Agility,
+Ghoulhide Jerkin), `A3R2` (`AIrm`, `Imrp` 3, Frostweave Hood, Shroudstep Boots, Mourning Cowl; in `StatPanel.MANA_REGEN`); no
+longer used by any item: A068, A06A, A06B, A06H, A580, A5I2, A5I4, A5I7, A5ID, A5IE (kept in the map), and the set abilities
+A5IK, A5IO.
 
 ## Elixirs (owner rule 2026-12-02: tiers by town)
 | Tier | HP / MP item | Restores | Gold | Ability | Sold by |

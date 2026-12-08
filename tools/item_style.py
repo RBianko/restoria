@@ -3,7 +3,7 @@
 python3 -I tools/item_style.py quality    ops that recolor equipment names by quality (w3t)
 python3 -I tools/item_style.py glossary   ops that rename stats in item tooltips (w3t) or, with w3h, set buff texts
 python3 -I tools/item_style.py names      ops that apply the name rules (w3t: Title Case, recipe pattern, utip = unam) or, with w3h, set buff names
-python3 -I tools/item_style.py lint       names and stat words that break the rules (exit 1 if any)
+python3 -I tools/item_style.py lint       names, stat words and stat lines that break the rules (exit 1 if any)
 """
 import json
 import re
@@ -33,6 +33,13 @@ SMALL_WORDS = {"a", "an", "the", "and", "or", "of", "in", "on", "to", "for", "wi
 LEADING_ARTICLE = re.compile(r"^(The|A|An) ")
 
 GLOSSARY = [
+    ("Spell Critical Chance", ["spell critical chance"]),
+    ("Spell Critical Damage", ["spell critical damage"]),
+    ("Critical Chance", ["critical chance"]),
+    ("Critical Damage", ["critical damage"]),
+    ("Casting Speed", ["casting speed"]),
+    ("Dodge", ["dodge"]),
+    ("Parry", ["parry"]),
     ("Attack Speed", ["of the attack rate", "attack speed"]),
     ("Movement Speed", ["movement speed", "running speed", "move speed"]),
     ("Spell Power", ["spell power", "spell strength"]),
@@ -53,6 +60,102 @@ _TERMS = sorted(((alias, name) for name, aliases in GLOSSARY for alias in aliase
 _NUMBER = r"(?P<num>(?P<sign>[+-]\s*)?\d+(?:\.\d+)?\s*%?)(?P<close>(?:\|r)?\s*)"
 STAT = re.compile(_NUMBER + "(?P<term>" + "|".join(re.escape(a) for a, _ in _TERMS) + r")(?![\w/])", re.I)
 _CANON = {alias: name for alias, name in _TERMS}
+
+NEW_STATS = ["Critical Chance", "Critical Damage", "Spell Critical Chance", "Spell Critical Damage", "Casting Speed", "Dodge", "Parry"]
+PRICES = {
+    "Damage": 3, "Strength": 4, "Agility": 4, "Intelligence": 4, "All Stats": 10, "Armor": 15,
+    "Health": 0.3, "Mana": 0.4, "Health Regeneration": 5, "Mana Regeneration": 15, "Movement Speed": 10,
+    "Attack Speed": 10, "Spell Power": 10, "Heal Power": 10,
+    "Critical Chance": 8, "Critical Damage": 2, "Spell Critical Chance": 6, "Spell Critical Damage": 1.5,
+    "Casting Speed": 2, "Dodge": 5, "Parry": 5,
+}
+PERCENT = {"Attack Speed", "Spell Power", "Heal Power", *NEW_STATS}
+STAT_KEYS = {
+    "Spell Power": "spellPower", "Heal Power": "healPower", "Critical Chance": "critChance", "Critical Damage": "critDamage",
+    "Spell Critical Chance": "spellCritChance", "Spell Critical Damage": "spellCritDamage", "Casting Speed": "castingSpeed",
+    "Dodge": "dodge", "Parry": "parry",
+}
+NEW_STAT_LEVEL = 25
+MAX_NEW_STATS = 2
+STAT_COUNT = (2, 4)
+NEW_STAT_SLOTS = {
+    "Critical Chance": {"physical weapon", "gloves", "ring", "neck"},
+    "Critical Damage": {"physical weapon", "ring", "neck"},
+    "Spell Critical Chance": {"magic weapon", "orb", "ring", "neck"},
+    "Spell Critical Damage": {"magic weapon", "orb", "neck"},
+    "Casting Speed": {"magic weapon", "gloves"},
+    "Dodge": {"boots", "cloak", "light armor"},
+    "Parry": {"melee weapon", "shield", "heavy armor"},
+}
+SLOT_OF = {
+    ("Permanent", 0): "head", ("Permanent", 1): "chest", ("Permanent", 2): "boots",
+    ("Charged", 0): "cloak", ("Charged", 1): "one-hand", ("Charged", 2): "shield slot", ("Charged", 3): "two-hand",
+    ("PowerUp", 0): "gloves", ("PowerUp", 1): "ring", ("PowerUp", 2): "neck", ("PowerUp", 3): "belt",
+}
+STAT_LINE = re.compile(r"^\+(?P<num>\d+(?:\.\d+)?)(?P<pct>%?) (?P<name>" + "|".join(re.escape(n) for n, _ in GLOSSARY) + r")$")
+EFFECT_STAT = re.compile(r"^\[(?P<name>" + "|".join(re.escape(n) for n in NEW_STATS) + r")\] (?P<num>\d+(?:\.\d+)?)%")
+
+
+def limit(stat, level):
+    if stat in ("Critical Chance", "Spell Critical Chance", "Dodge", "Parry"):
+        return (20 + level) // 10
+    if stat in ("Critical Damage", "Spell Critical Damage"):
+        return (20 + level) // 2
+    if stat == "Casting Speed":
+        return (25 + level) // 5
+    return None
+
+
+def budget(level, slot, unique):
+    if unique:
+        total = 6 * level - 42 if level < 50 else 10 + 4 * (level + 5)
+    else:
+        total = 10 + 4 * level
+    return total * 1.8 if slot == "two-hand" else total
+
+
+def window(total):
+    margin = min(0.1 * total, 20)
+    return total - margin, total + margin
+
+
+def armor_cap(level):
+    return level // 5 + 2
+
+
+def stat_lines(lines):
+    return [(m.group("name"), float(m.group("num")), bool(m.group("pct"))) for m in map(STAT_LINE.match, lines) if m]
+
+
+def effect_stats(lines):
+    return {m.group("name"): float(m.group("num")) for m in map(EFFECT_STAT.match, lines) if m}
+
+
+def value_points(stats):
+    return sum(PRICES[name] * value for name, value, _ in stats)
+
+
+def slot_words(slot, names, head):
+    words = {slot}
+    physical = "Damage" in names
+    magic = "Spell Power" in names or "Heal Power" in names
+    if slot == "one-hand":
+        if physical:
+            words.add("physical weapon")
+            if head != "Right hand":
+                words.add("melee weapon")
+        if magic:
+            words.add("magic weapon")
+    elif slot == "two-hand":
+        words |= {"physical weapon", "melee weapon"}
+    elif slot == "shield slot":
+        words.add("physical weapon" if physical else "orb" if magic or "Intelligence" in names else "shield")
+    elif slot in ("head", "chest", "belt"):
+        if "Agility" in names and "Strength" not in names:
+            words.add("light armor")
+        elif "Strength" in names or "Armor" in names:
+            words.add("heavy armor")
+    return words
 
 
 def strip_colors(text):
@@ -158,6 +261,7 @@ class Data:
         self.creep_loot = {c for row in self.creeps.values() for _, _, items in row for c, _ in items}
         self.boss_loot = {c for row in self.bosses.values() for *_, items in row for c, _, _ in items}
         self.boss_loot |= set(re.findall(r'RandomDistAddItem\(FourCC\("(\w{4})"\)', _lua("src/generated/unit_item_tables.lua")))
+        self.item_stats = item_stat_rows(_lua("src/systems/item_stats.lua"))
 
     def tooltip_lines(self, code):
         return [strip_colors(l).strip() for l in (self.items[code].get("ides") or "").split("|n")]
@@ -192,6 +296,10 @@ class Data:
         name, suffix = (plain[:m.start()], plain[m.start():]) if m else (plain, "")
         color = QUALITY_COLORS[quality]
         return (f"{color}{name}|r" if color else name) + suffix
+
+    def slot(self, code):
+        o = self.items[code]
+        return SLOT_OF.get((o.get("icla"), o.get("ilev", 0)))
 
     def is_recipe(self, code):
         return self.items[code]["_base"] == "iwbr"
@@ -359,8 +467,68 @@ def name_lint(data):
     return problems
 
 
-def lint(data):
+def item_stat_rows(text):
+    return {code: {k: float(v) for k, v in re.findall(r"(\w+) = ([\d.]+)", body)}
+            for code, body in re.findall(r'Stats\.define\("(\w{4})", \{([^}]*)\}\)', text)}
+
+
+def item_stat_problems(code, level, slot, lines, row):
     problems = []
+    stats = stat_lines(lines)
+    effects = effect_stats(lines)
+    names = [name for name, _, _ in stats]
+    unique = "Unique" in lines
+    for name, value, pct in stats:
+        if pct != (name in PERCENT):
+            problems.append(f"{code}: {name} {'needs' if name in PERCENT else 'takes no'} a percent sign")
+    shown = {STAT_KEYS[name]: value for name, value, _ in stats if name in STAT_KEYS}
+    shown.update({STAT_KEYS[name]: value for name, value in effects.items()})
+    for key in sorted(set(shown) | set(row)):
+        if abs(shown.get(key, 0) - 100 * row.get(key, 0)) > 1e-6:
+            problems.append(f"{code}: tooltip shows {key} {shown.get(key, 0):g}%, item_stats.lua gives {100 * row.get(key, 0):g}%")
+    new = [name for name in names if name in NEW_STATS]
+    if level < NEW_STAT_LEVEL:
+        if new:
+            problems.append(f"{code}: new stats {new} below level {NEW_STAT_LEVEL}")
+        return problems
+    if not STAT_COUNT[0] <= len(stats) <= STAT_COUNT[1]:
+        problems.append(f"{code}: {len(stats)} stat lines, not {STAT_COUNT[0]}-{STAT_COUNT[1]}")
+    if len(set(new) | set(effects)) > MAX_NEW_STATS:
+        problems.append(f"{code}: more than {MAX_NEW_STATS} new stats {sorted(set(new) | set(effects))}")
+    words = slot_words(slot, names, lines[0] if lines else "")
+    for name, value, _ in stats:
+        if name in NEW_STATS:
+            if not NEW_STAT_SLOTS[name] & words:
+                problems.append(f"{code}: {name} is not allowed on {sorted(words)}")
+            if value > limit(name, level):
+                problems.append(f"{code}: {name} {value:g}% above the level {level} limit {limit(name, level)}%")
+    for name, value in effects.items():
+        if not unique and value > limit(name, level):
+            problems.append(f"{code}: [{name}] {value:g}% above the limit outside a unique effect")
+    armor = sum(value for name, value, _ in stats if name == "Armor")
+    if armor > armor_cap(level):
+        problems.append(f"{code}: Armor {armor:g} above the level {level} cap {armor_cap(level)}")
+    total = budget(level, slot, unique)
+    low, high = window(total)
+    vp = value_points(stats)
+    if not low - 1e-6 <= vp <= high + 1e-6:
+        problems.append(f"{code}: {vp:g} VP outside {low:g}-{high:g} (budget {total:g})")
+    return problems
+
+
+def stats_lint(data):
+    problems = []
+    for code in sorted(data.items):
+        if data.is_equipment(code):
+            problems += item_stat_problems(code, data.level(code) or 0, data.slot(code), data.tooltip_lines(code),
+                                           data.item_stats.get(code, {}))
+    for code in sorted(set(data.item_stats) - {c for c in data.items if data.is_equipment(c)}):
+        problems.append(f"{code}: item_stats.lua row for an item that is not equipment")
+    return problems
+
+
+def lint(data):
+    problems = stats_lint(data)
     for code in sorted(data.items):
         q = data.quality(code)
         if q is not None:
