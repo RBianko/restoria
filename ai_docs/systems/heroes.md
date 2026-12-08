@@ -797,7 +797,10 @@ Passives and buffs (same decision):
 - A018 Regeneration of Magic (Mage, owner 2026-12-08): the Brilliance Aura (self only, Hab1 0.05..0.25 MP/s) stays
   object data; the learnt rank is also a live `Stats` source of `castingSpeed` 3 / 6 / 9 / 12 / 15 %
   (`HeroPassives.magicCastingSpeed`), so a `Cast` skill takes `time / (1 + castingSpeed)` (Ice Magic 1.5 s -> 1.30 s at
-  rank 5); the stat panel's Casting Speed row shows it.
+  rank 5); the stat panel's Casting Speed row shows it. In game (G9, 2026-12-08, `pns_*`): Ice Magic at rank 5 1.304 s by
+  the bar, 1.312 s measured (1.500 / 1.500 without); Knight -> Defender gives Parry 0.05 after Steel Armor 2 and 0.058
+  after Steel Armor 5 (Bulwark alone, never the sum); the forced parry and Arcane Aura spell crit rolls go through
+  `CombatStats.random`.
 - Object data only: A017 Inspiration +10..18 %
   damage taken by the target for 8 s, CD 16, A01L Archery +20/25/30/35/40 % (back to the pre-balance values on 2026-11-30: the Archer's attack killed a zone creep in 7 to 13 s for 3 players and lost to it at level 42), A00V Weakening Scream −3..−7 armor.
 - Tests: `tests/skill_scaling_test.lua` (rows against the proposal, spell power stacking, chain shares, passive formulas);

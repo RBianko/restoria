@@ -594,7 +594,9 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's telepor
   "healPower"))` (0 for anything but a player's hero, and for a nil source), capped at max life by the engine; dead targets
   are skipped. It prints a green `+N` of the actually healed amount (rounded; nothing when it rounds to 0) for all players
   and returns the healed amount and whether it crit (a crit heal is x `1.5 + spellCritDamage`, a larger yellow `+N`;
-  `Heal.NO_CRIT` as the fourth argument for ticks and lifesteal). Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet HP elixirs (`PET_POTIONS`),
+  `Heal.NO_CRIT` as the fourth argument for ticks and lifesteal). A plain number starts at a random spot from 80 left to 16
+  right of the unit and -32..40 high (one fixed column until 2026-12-08: Ancient Roar heals landing together printed over
+  each other, capture `unique_roar`). Callers: High Elf A000, Magic of Light A016, Deception of Death A01K, pet HP elixirs (`PET_POTIONS`),
   Amatista life steal, Noaru bird +500. `Heal.onApplied(handler)` runs `handler(source, target, healed)` (`SafeCall`) after every
   heal that restored life (Living Sap of I520, the boss damage meter in `systems/bosses.md`). Boss resets, pet HP sync, regeneration and object-data potions do not print (owner
   decision: no polling). The Bribe Heal Event (`heal_printer.lua`, 0.05 s loop, `udg_NextHeal*`, `gg_trg_Heal_Unit`) is gone.

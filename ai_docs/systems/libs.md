@@ -372,26 +372,29 @@ the A01B / A2U4 balance tests (G8 run):
   the same left edge (the number's digit sat inside the "B", capture `block_tag`); the Block tag now starts at z offset 50
   and both rise at about the same speed, so it stays above the number.
 
-### Boss uniques: item actives on `ANcl` (2026-12-08, NOT run in game yet)
-Built without a game (`game_systems.md` "Equipment"); the `bu_*` tests (`autotest/tests/boss_uniques.lua`) and
-`bs_cospar_sabre_*` settle these assumptions, the first game-lane run should move each line to confirmed or refuted:
-- Assumed: an `ANcl` copy with `aite` 1, `aher` 0 works as an item active on items of class Charged (`I597`, `I59B`),
-  Permanent (`I599`) and PowerUp (`I02P`) when the item has `iusa` 1 and `icid` = the ability. The only precedent of an
-  item active is the Collar's `A06J` (`AOsf` Feral Spirit) on a PowerUp item; no `ANcl` item active existed. The item
-  class only feeds the map's slot table: `stwa`, the base of every unique, has no charges and is not perishable, so a use
-  consumes nothing whatever the class. Fallback if the use fails: a copy of a stock unit ability as an item ability (the
-  Collar's `AOsf` copy proves the path) with no effect of its own and the target type the effect needs, the script unchanged.
-- Assumed: `EVENT_PLAYER_UNIT_SPELL_EFFECT` fires for these item abilities with `GetSpellTargetUnit` / `GetSpellTargetX/Y`
-  (unit targets `A3U0`, `A3U5`; point target `A3U6`; no target `A3U4`), and `UnitUseItem`, `UnitUseItemTarget`,
-  `UnitUseItemPoint` cast them for tests. The order strings `devour`, `stampede`, `web`, `volcano` are new to the map
-  (the `ANcl` order rows above list the ones seen to work; these four are real order strings no other ability of the map uses).
-- Assumed: `BlzStartUnitAbilityCooldown` / `BlzEndUnitAbilityCooldown` / `BlzGetUnitAbilityCooldownRemaining` work on an
-  item ability of a unit (the `AIh1` fact above showed `BlzEndUnitAbilityCooldown` does). Not known: whether the engine
-  keeps an item's cooldown through a drop, a hand-over to the pet and a pickup; the script mirror makes it not matter.
-- Assumed: `IssueTargetOrderById(u, 851983, hero)` re-issued every second keeps creeps on the hero (the Defender's taunt
-  does the same, measured on its own tests); a creep's own AI may still switch between two orders.
-- Assumed: `UnitDeltas` `attackCooldown` (`BlzSetUnitAttackCooldown`) is a real attack speed change on another player's
-  hero (Bloodlust), as it is for the hero's own skills.
+### Boss uniques: item actives on `ANcl` (2026-12-08, G9 game-lane run on macOS)
+Built without a game (`game_systems.md` "Equipment"), then run: `bu_*` (`autotest/tests/boss_uniques.lua`,
+`boss_uniques_game.lua`) and `bs_cospar_sabre_*` all green, no Lua errors.
+- Confirmed: an `ANcl` copy with `aite` 1, `aher` 0 works as an item active on items of class Charged (`I597`, `I59B`),
+  Permanent (`I599`) and PowerUp (`I02P`) with `iusa` 1 and `icid` = the ability; the tooltip shows "This item can be
+  used"; a use consumes nothing. The order strings `devour` (unit), `stampede` (no target), `web` (unit) and `volcano`
+  (point, Ncl3 1 without the targeting image) all cast, and `EVENT_PLAYER_UNIT_SPELL_EFFECT` fires for the hero with
+  `GetSpellTargetUnit` / `GetSpellTargetX/Y`. No fallback was needed.
+- `UnitUseItem` and `UnitUseItemTarget` cast them and return true. `UnitUseItemPoint` casts `A3U6` (the hero dashes) but
+  returns false every time (`FACT unit_use_item_point_ancl = false`, `bu_orb_point_use_native`); a direct
+  `IssuePointOrder(hero, "volcano", ...)` on the item ability does nothing. Tests check the effect, never that return value.
+- A real player's use: `bu_duel_real_click` left-clicks inventory slot 0 with `cliclick` (UI point 0.53, 0.11), the
+  target cursor appears, a click on a footman at the camera centre (0.40, 0.30) starts the Duel and the 30 s cooldown.
+- Confirmed: `BlzStartUnitAbilityCooldown` / `BlzEndUnitAbilityCooldown` / `BlzGetUnitAbilityCooldownRemaining` work on an
+  item ability of a unit (Duel 4.0 s and Roar 30.0 s read back within 0.6 s); with the script mirror a drop and pickup keep
+  the cooldown (> 2 s left after a 0.5 s drop) and a pet's use never starts one.
+- Confirmed: `IssueTargetOrderById(u, 851983, hero)` re-issued every second keeps Neutral Hostile footmen on the hero
+  (order 851983 0.2 s after the roar on all three; a boss stand-in is left alone). A unit that cannot path to the hero
+  drops the order at once (order 0): the first run failed only because the test spot (3500, -10000) has forest 50 east
+  of it; the tests now stand at (2800, -10000), open for 600 around.
+- Confirmed: Bloodlust through `UnitDeltas` `attackCooldown` on another player's hero: `BlzGetUnitAttackCooldown` reads
+  base + delta at once and the base back after the move, the run-out and the drop.
+- The Arcane Step bar entry has a duration and leaves on the next buff bar poll (up to 0.25 s after the window ends).
 
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).

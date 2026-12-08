@@ -3,11 +3,10 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
-- Boss uniques (2026-12-08, branch `feat/boss-uniques`, `design/boss_uniques.md` "As built"): one unique per boss, the
+- Boss uniques (2026-12-08, merged 948ebfc, `design/boss_uniques.md` "As built"): one unique per boss, the
   four new ones `I598` `I599` `I59A` `I59B`, Sting of Amatista `I02P` taken over, the Sabre's Duel, stat fixes on the old
-  ones. Not run in game: the `bu_*` tests and the changed `bs_cospar_sabre_*`, `fv_items_level_and_stats`,
-  `dw_items_level_and_stats`, `ir_items_abilities_stats_tooltips`, `stat_panel_measured_rates`, `boss_drops_*`; the
-  engine assumptions are listed in `systems/libs.md` "Boss uniques". Open after it:
+  ones. ~~Not run in game~~ (G9 run 2026-12-08: every `bu_*` and changed test green, the engine assumptions confirmed in
+  `systems/libs.md` "Boss uniques", six tooltips and five effects captured). Open after it:
   - Parry on normal items: the owner's rule (shields and chests only) binds uniques now; normal heads `I039` `I590`
     `I500`, belts `I03P` `I512` and weapons `I501` `I502` still carry Parry (`item_style.NEW_STAT_SLOTS["Parry"]` keeps
     the wider table until that pass).
@@ -15,8 +14,11 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     `I01L` Damage on boots, `I02A` Damage on a neck, `I02C` Movement Speed on a one-hand); the lint checks the pairs only
     from level 25 until the low-level rebalance.
   - `A046` (-75 Health, the old Sting line) is on no item now (kept in the map).
-  - Needs the owner's eyes: the five new tooltips by a hover, the Duel / Roar / Web / Step effects on screen, whether an
-    8 s roar taunt and a re-issued duel taunt feel right on packs.
+  - Needs the owner's eyes: ~~the five new tooltips by a hover, the Duel / Roar / Web / Step effects on screen~~
+    (captured, `~/Downloads/claude/restoria/screens/unique_*_crop.png`); whether an 8 s roar taunt and a re-issued duel
+    taunt feel right on real packs; the target cursor of the Web and the Step by his own click (only the Duel was clicked
+    for real); heal and damage numbers of a pack still crowd the hero (three footmen at a 0.6 s attack, `unique_roar`).
+  - The Step has no area cursor (`A3U6` Ncl3 1, no targeting image); add bit 2 if the owner wants one.
 - Item refactor (2026-12-08, merged 53a6f2c, `design/item_refactor.md`): 54 items and two set tiers carry the
   new stat lines; ~~not run in game~~ (2026-12-08 G8 game-lane run: every changed item gives its catalogue line, `A3R0` /
   `A3R1` / `A3R2` work, save / load keeps them, set tiers green, tooltips of `I03B` and `I501` read right on screen;

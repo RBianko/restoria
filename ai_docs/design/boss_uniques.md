@@ -487,3 +487,8 @@ Everything above is built; where the build differs or the design left a choice, 
 - **Loot per kill** (`design/boss_loot.md` table, analytic, 3 participants): the 12 % group adds 0.12 kinds and 0.12 x the
   unique's gold: Vulfern 5.62 kinds, +96 gold; Bernaoz +132; Taro +144; Noaru +360; Amatista +156 for the unique and -80 for
   the gear slot without the Sting (it was priced 70 x 15), so +76.
+- **In game (G9 game-lane run, 2026-12-08, macOS).** Every assumption held, no fallback needed (`systems/libs.md` "Boss
+  uniques"): the four `ANcl` actives cast from the inventory, a real click on the Sabre and then on a footman starts the
+  Duel, the script cooldown shows on the item through drop and pickup, the 1 s attack re-issue holds creeps, Bloodlust
+  changes another player's hero's attack cooldown. `UnitUseItemPoint` returns false for the Orb although it casts, so the
+  tests check the dash. Captures of the six tooltips and five effects in `~/Downloads/claude/restoria/screens/unique_*`.
