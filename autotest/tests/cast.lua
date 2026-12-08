@@ -12,7 +12,8 @@ do
 	end, {castTime = function() return fixtureTime end, label = "Cast fixture"})
 
 	Cast.on(function(event, state, reason)
-		log[#log + 1] = {event = event, caster = state.caster, id = state.id, reason = reason, at = Clock.now(), state = state}
+		log[#log + 1] = {event = event, caster = state.caster, id = state.id, reason = reason, at = Clock.now(), state = state,
+			mana = GetUnitState(state.caster, UNIT_STATE_MANA)}
 	end)
 
 	local spawned = {}
@@ -82,8 +83,9 @@ do
 	end
 
 	-- Orders the fixture and waits for the cast to start; returns the mana right before the order.
-	local function begin(hero, target)
-		SetUnitState(hero, UNIT_STATE_MANA, 500)
+	local function begin(hero, target, mana)
+		mana = mana or 500
+		SetUnitState(hero, UNIT_STATE_MANA, mana)
 		BlzEndUnitAbilityCooldown(hero, FIXTURE)
 		local since = #log
 		AT_Check(IssueTargetOrder(hero, ORDER, target), "fixture order rejected")
@@ -91,7 +93,7 @@ do
 			local e = last(hero, "start")
 			return e ~= nil and #log > since
 		end, 2, 0.05), "cast did not start")
-		return 500
+		return mana
 	end
 
 	local function stunned(hero)
@@ -153,6 +155,7 @@ do
 			AT_Wait(fixtureTime + 0.3)
 			AT_Equal(effectsOf(hero), 0, "effect after an interrupt")
 			AT_Check(BlzGetUnitAbilityCooldownRemaining(hero, FIXTURE) < 0.01, "cooldown left " .. BlzGetUnitAbilityCooldownRemaining(hero, FIXTURE))
+			AT_Check(e.mana > before - 1 and e.mana < before + 6, "mana " .. e.mana .. " at the interrupt vs " .. before .. " before the cast")
 			if not opts.dead then
 				local mana = GetUnitState(hero, UNIT_STATE_MANA)
 				AT_Check(mana > before - 1 and mana < before + 6, "mana " .. mana .. " vs " .. before .. " before the cast")
@@ -305,6 +308,104 @@ do
 		mana = GetUnitState(hero, UNIT_STATE_MANA)
 		AT_Log("INFO wellspring after a finished cast: mana " .. string.format("%.1f", mana))
 		AT_Check(mana > before - 3 and mana < before + 10, "finished cast mana " .. mana .. " vs " .. before)
+	end)
+
+	local function fixtureCost(hero)
+		local cost = BlzGetUnitAbilityManaCost(hero, FIXTURE, 0)
+		AT_Check(cost > 0, "the fixture costs no mana")
+		return cost
+	end
+
+	-- Mana is charged when the cast lands: the bar does not drop at the start and drops by the cost at the finish.
+	test("cast_mana_charged_at_finish", function()
+		local hero = caster()
+		local target = enemy(500)
+		local cost = fixtureCost(hero)
+		local before = begin(hero, target)
+		local start = last(hero, "start")
+		AT_Log("INFO cast_mana_charged_at_finish: mana " .. string.format("%.2f", start.mana) .. " at the start, cost " .. cost)
+		AT_Check(start.state.mana == cost and start.state.owed, "start state cost " .. tostring(start.state.mana) .. ", owed " .. tostring(start.state.owed))
+		AT_Check(start.mana > before - 0.01, "mana dropped at the start: " .. start.mana)
+		local lowest = start.mana
+		while Cast.active(hero) ~= nil and Clock.now() < start.at + 2 do
+			lowest = math.min(lowest, GetUnitState(hero, UNIT_STATE_MANA))
+			AT_Wait(0.05)
+		end
+		AT_Check(lowest > before - 0.01, "mana dropped during the cast: " .. lowest)
+		local finish = last(hero, "finish")
+		AT_Check(finish ~= nil and finish.at > start.at, "cast did not finish")
+		AT_Equal(effectsOf(hero), 1, "effects")
+		AT_Equal(finish.state.charged, cost, "charged")
+		local spent = before - finish.mana
+		AT_Log("INFO cast_mana_charged_at_finish: mana " .. string.format("%.2f", finish.mana) .. " after the finish, spent " .. string.format("%.2f", spent))
+		AT_Check(spent > cost - 4 and spent < cost + 0.01, "mana spent " .. spent .. ", cost " .. cost)
+	end)
+
+	test("cast_mana_burned_fails", function()
+		local hero = caster()
+		local target = enemy(500)
+		local cost = fixtureCost(hero)
+		begin(hero, target)
+		AT_Wait(0.3)
+		AT_Check(Cast.active(hero) ~= nil, "cast ended before the burn")
+		local burnAt = Clock.now()
+		SetUnitState(hero, UNIT_STATE_MANA, cost - 5)
+		AT_Check(AT_WaitUntil(function() return Cast.active(hero) == nil end, 0.2, 0.01), "cast went on below its cost")
+		local e = last(hero)
+		AT_Equal(e.event, "interrupt", "event")
+		AT_Equal(e.reason, "mana", "reason")
+		AT_Check(e.at - burnAt <= Cast.TICK + 0.02, "failed " .. (e.at - burnAt) .. " s after the burn")
+		local _, _, text, _, failed = CastBar.frames()
+		AT_Check(BlzFrameIsVisible(failed), "no red flash")
+		AT_Equal(BlzFrameGetText(text), "Not enough mana", "bar text")
+		AT_Check(BlzGetUnitAbilityCooldownRemaining(hero, FIXTURE) < 0.01, "cooldown left " .. BlzGetUnitAbilityCooldownRemaining(hero, FIXTURE))
+		AT_Wait(fixtureTime + 0.3)
+		AT_Equal(effectsOf(hero), 0, "effect after a failed cast")
+		AT_Equal(last(hero, "finish"), nil, "finish after a failed cast")
+		local mana = GetUnitState(hero, UNIT_STATE_MANA)
+		AT_Log("INFO cast_mana_burned_fails: failed after " .. string.format("%.3f", e.at - burnAt) .. " s, mana " .. string.format("%.2f", mana))
+		AT_Check(e.mana > cost - 5.01 and e.mana < cost - 4, "mana " .. e.mana .. " at the failure, burned to " .. (cost - 5))
+		AT_Check(GetUnitCurrentOrder(hero) ~= OrderId(ORDER), "still holding the channel")
+	end)
+
+	-- Noaru's Mana Burn (25, 0.5 s casting time) from a dummy takes a caster with cost + 10 below the cost.
+	test("cast_mana_burn_ability", function()
+		fixtureTime = 2.00
+		local hero = caster()
+		local target = enemy(500)
+		local source = enemy(150)
+		local cost = fixtureCost(hero)
+		begin(hero, target, cost + 10)
+		AT_Wait(0.1)
+		AT_Check(Cast.active(hero) ~= nil, "cast ended before the burn")
+		local ok = DummyCast.target(source, "A3K4", 1, "manaburn", hero)
+		AT_Check(ok, "mana burn order rejected")
+		AT_Check(AT_WaitUntil(function() return Cast.active(hero) == nil end, 1.0, 0.02), "cast went on after the burn")
+		local e = last(hero)
+		AT_Log("INFO cast_mana_burn_ability: " .. e.event .. " " .. tostring(e.reason) .. ", mana " .. string.format("%.2f", e.mana))
+		AT_Equal(e.event, "interrupt", "event")
+		AT_Equal(e.reason, "mana", "reason")
+		AT_Check(e.mana < cost, "mana " .. e.mana .. " not below the cost " .. cost)
+		AT_Check(BlzGetUnitAbilityCooldownRemaining(hero, FIXTURE) < 0.01, "cooldown left")
+		AT_Wait(fixtureTime)
+		AT_Equal(effectsOf(hero), 0, "effect after a burned cast")
+	end)
+
+	test("cast_mana_exact_cost", function()
+		local hero = caster()
+		local target = enemy(500)
+		local cost = fixtureCost(hero)
+		begin(hero, target, cost)
+		local start = last(hero, "start")
+		AT_Check(start.mana > cost - 0.01, "mana " .. start.mana .. " at the start, cost " .. cost)
+		AT_Check(AT_WaitUntil(function() return Cast.active(hero) == nil end, 1.5, 0.05), "cast did not end")
+		local e = last(hero)
+		AT_Equal(e.event, "finish", "an exact-cost cast")
+		AT_Equal(effectsOf(hero), 1, "effects")
+		AT_Equal(e.state.charged, cost, "charged")
+		AT_Log("INFO cast_mana_exact_cost: mana " .. string.format("%.3f", e.mana) .. " after the finish, cost " .. cost)
+		AT_Check(e.mana >= 0 and e.mana < 6, "mana " .. e.mana .. " after an exact-cost cast (only the regeneration of the cast left)")
+		AT_Check(BlzGetUnitAbilityCooldownRemaining(hero, FIXTURE) > 8, "cooldown not running")
 	end)
 
 	test("cast_time_data", function()

@@ -1,6 +1,7 @@
 CastBar = {
 	FLASH = 0.60,
 	FRAME = 1.00 / 60.00,
+	FAILED = {mana = "Not enough mana"},
 	BAR = {
 		path = "war3mapImported\\ProgressCastingBar.mdx",
 		scale = 1.50,
@@ -188,7 +189,7 @@ do
 		end
 		undraw(state)
 		local finished = reason == "done"
-		screen(state.owner, true, (state.fill or 0) * 100, finished and "done" or "failed", finished and state.label or "Interrupted")
+		screen(state.owner, true, (state.fill or 0) * 100, finished and "done" or "failed", finished and state.label or CastBar.FAILED[reason] or "Interrupted")
 		local id = GetPlayerId(state.owner)
 		local token = state.barToken
 		local timer = CreateTimer()
