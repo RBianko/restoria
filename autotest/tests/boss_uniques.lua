@@ -1,7 +1,8 @@
 do
 	local P = Player(0)
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
-	local QUIET_X, QUIET_Y = 3500, -10000
+	-- Open ground: the old spot (3500, -10000) has forest from 50 east of it.
+	local QUIET_X, QUIET_Y = 2800, -10000
 
 	local function quiet(hero)
 		SetUnitX(hero, QUIET_X)
@@ -492,7 +493,8 @@ do
 						end
 						AT_Check(open ~= nil, "no open line of 420 around the quiet spot")
 						local tx, ty = along(x0, y0, open, 400)
-						AT_Check(UnitUseItemPoint(hero, orb, tx, ty), "the Orb could not be used")
+						-- UnitUseItemPoint returns false for this point item active even when it casts.
+						UnitUseItemPoint(hero, orb, tx, ty)
 						AT_Check(AT_WaitUntil(function() return UniqueItems.stepping(hero) end, 2.0, 0.03), "no Arcane Step window after the dash")
 						local dx, dy = GetUnitX(hero) - x0, GetUnitY(hero) - y0
 						near(math.sqrt(dx * dx + dy * dy), 400, 20, "dash length")
@@ -513,7 +515,8 @@ do
 						Damage.deal(hero, target, 100, Damage.ELEMENTAL)
 						damageLog = nil
 						AT_Equal(crit, false, "a skill hit after the window")
-						AT_Check(BuffBar.entry(hero, "noaru_step") == nil, "the Arcane Step entry outlived the window")
+						AT_Check(AT_WaitUntil(function() return BuffBar.entry(hero, "noaru_step") == nil end, 0.5, 0.05),
+							"the Arcane Step entry outlived the window by more than a buff bar poll")
 						local def = Chain.GATES[1]
 						local gate = Chain.gate(def.zone)
 						AT_Check(gate ~= nil, "no gate to step through")
@@ -529,7 +532,7 @@ do
 							IssueImmediateOrder(hero, "stop")
 							AT_Wait(0.6)
 							local tx, ty = along(def.x, def.y, angle, 250)
-							AT_Check(UnitUseItemPoint(hero, orb, tx, ty), "the Orb could not be used at the gate")
+							UnitUseItemPoint(hero, orb, tx, ty)
 							AT_Check(AT_WaitUntil(function() return UniqueItems.stepping(hero) end, 2.0, 0.03), "no landing at the gate")
 							local past = (GetUnitX(hero) - def.x) * Cos(angle) + (GetUnitY(hero) - def.y) * Sin(angle)
 							AT_Check(past < 0, "stepped through the closed gate: " .. string.format("%.0f", past) .. " past its middle")
