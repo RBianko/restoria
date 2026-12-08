@@ -99,7 +99,7 @@ CAMERA_FIELD_TARGET_DISTANCE = 0
 function GetCameraField() return 1650 end
 local frames = {}
 function BlzFrameSetVisible(f, v) f.visible = v end
-function BlzFrameSetValue(f, v) f.value = v end
+function BlzFrameSetValue(f, v) f.value = v f.sets = (f.sets or 0) + 1 end
 function BlzFrameSetText(f, v) f.text = v end
 function BlzFrameSetTexture(f, v) f.texture = v end
 
@@ -152,12 +152,23 @@ check(step(t) == "range", "beyond range + 300")
 t.distance2 = 899 * 899
 check(step(t) == "tick", "inside range + 300")
 
-local mana, cd = Cast.refund("cancel")
-check(mana and cd, "cancel refunds both")
-mana, cd = Cast.refund("died")
-check(not mana and cd, "death refunds the cooldown only")
-mana, cd = Cast.refund("done")
-check(not mana and not cd, "a finished cast refunds nothing")
+check(step({cost = 40, mana = 39}) == "mana" and step({cost = 40, mana = 40}) == "tick", "below the cost fails, exactly the cost holds")
+check(step({cost = 40, mana = 39.995}) == "tick" and step({cost = 40, mana = 39.98}) == "mana", "only float error is forgiven")
+check(step({cost = 0, mana = 0}) == "tick" and step({mana = 0}) == "tick", "a free cast never checks mana")
+check(step({now = 2.0, cost = 40, mana = 10}) == "mana", "at the deadline short mana fails instead of landing")
+check(step({alive = false, cost = 40, mana = 0}) == "died", "death before mana")
+check(step({moved2 = 51 * 51, cost = 40, mana = 10}) == "mana", "mana before movement")
+check(step({ended = true, now = 1.96, cost = 40, mana = 10}) == "mana", "end-cast at the deadline with short mana")
+check(step({ended = true, cost = 40, mana = 10}) == "cancel", "early end-cast stays a cancel")
+
+for _, reason in ipairs({"cancel", "moved", "lost", "range", "script", "mana", "died"}) do
+	local charge, cd = Cast.settle(reason)
+	check(not charge and cd, reason .. ": no mana charged, cooldown back")
+end
+local charge, cd = Cast.settle("done")
+check(charge and not cd, "a landed cast pays its mana and keeps the cooldown")
+charge, cd = Cast.settle("removed")
+check(not charge and not cd, "a removed caster pays nothing and keeps the cooldown")
 
 local grants = {{codes = {A2S1 = true}, charges = 1, expires = 5}, {charges = 2}}
 check(Cast.takeInstant(grants, "A2S1", 1) and #grants == 1, "matching charge used and dropped")
@@ -217,15 +228,21 @@ check(near(hero.follow[0], 2.0), "hold set to cast time + 1 s at the channel eve
 hero.mana = 460
 fire("effect", hero, "A3C1", foe, 300, 0)
 check(#effects == 1 and Cast.active(hero) ~= nil and events[#events] == "start:A3C1", "no effect at the start")
+check(hero.mana == 500 and Cast.active(hero).owed, "the engine's charge goes back at the start")
 check(fakeFrames.fg.visible and fakeFrames.text.text == "Bolt  1.0" and bars == 0, "bar shown, no bar over the caster")
+local setsBefore = fakeFrames.fg.sets or 0
 advance(0.5)
-check(#effects == 1 and near(fakeFrames.fg.value, 50, 6), "half way: no effect, bar ~50: " .. tostring(fakeFrames.fg.value))
+check(#effects == 1 and near(fakeFrames.fg.value, 50, 2), "half way: no effect, bar ~50: " .. tostring(fakeFrames.fg.value))
+local draws = fakeFrames.fg.sets - setsBefore
+check(draws >= 29 and draws <= 31, "the bar redraws at 60 per second: " .. draws .. " in 0.5 s")
+check(hero.mana == 500, "mana untouched during the cast")
 advance(0.55)
 check(#effects == 2 and effects[2].target == foe and effects[2].level == 1, "effect after the deadline")
 check(Cast.active(hero) == nil and hero.orders[#hero.orders] == "stop" and casts[3] == "A3C1", "hold stopped, onCast at the finish")
 check(events[#events] == "finish:A3C1" and fakeFrames.done.visible and not fakeFrames.fg.visible and bars == 0 and lastBar == nil, "green flash, no bar over the caster")
 fire("endcast", hero, "A3C1", foe)
-check(events[#events] == "finish:A3C1" and hero.mana == 460, "the stop's end-cast is ignored")
+check(events[#events] == "finish:A3C1" and hero.mana == 460, "the stop's end-cast is ignored, the cost charged once")
+check(CastBar.drawCount() == 0, "the draw timer has nothing left")
 advance(0.7)
 check(fakeFrames.fg.visible == false and fakeFrames.done.visible == false and fakeFrames.border.visible == false, "bar hidden after the flash")
 
@@ -239,7 +256,7 @@ end
 startCast()
 advance(0.3)
 fire("endcast", hero, "A3C1", foe)
-check(Cast.active(hero) == nil and hero.mana == 500 and hero.cd.A3C1 == 0 and events[#events] == "interrupt:cancel", "cancel refunds mana and cooldown")
+check(Cast.active(hero) == nil and hero.mana == 500 and hero.cd.A3C1 == 0 and events[#events] == "interrupt:cancel", "cancel: mana never left, cooldown back")
 check(fakeFrames.text.text == "Interrupted" and fakeFrames.failed.visible and near(fakeFrames.failed.value, 30, 6), "red flash at the reached fill")
 advance(2)
 check(#effects == 2, "no effect after a cancel")
@@ -259,7 +276,7 @@ startCast()
 advance(0.3)
 hero.alive = false
 fire("endcast", hero, "A3C1", foe)
-check(hero.mana == 460 and hero.cd.A3C1 == 0 and events[#events] == "interrupt:died", "death: cooldown only")
+check(hero.mana == 500 and hero.cd.A3C1 == 0 and events[#events] == "interrupt:died", "death: no mana spent, cooldown back")
 hero.alive = true
 
 startCast()
@@ -267,7 +284,7 @@ local stops = #hero.orders
 advance(0.2)
 hero.x = 60
 advance(0.1)
-check(events[#events] == "interrupt:moved" and hero.mana == 500 and #hero.orders == stops + 1, "displaced: refund and stop the hold")
+check(events[#events] == "interrupt:moved" and hero.mana == 500 and #hero.orders == stops + 1, "displaced: nothing charged, stop the hold")
 hero.x = 0
 
 startCast()
@@ -284,11 +301,60 @@ advance(0.1)
 check(events[#events] == "interrupt:range", "target ran out of range")
 foe.x = 300
 
+startCast()
+advance(0.3)
+hero.mana = 30
+stops = #hero.orders
+advance(0.05)
+check(Cast.active(hero) == nil and events[#events] == "interrupt:mana" and hero.mana == 30 and hero.cd.A3C1 == 0, "burned below the cost: fails at the next tick, nothing charged, cooldown back")
+check(#hero.orders == stops + 1 and fakeFrames.failed.visible and fakeFrames.text.text == "Not enough mana", "the hold stops, red flash with its own text")
+advance(1.0)
+check(#effects == 2, "a failed cast lands nothing")
+
+startCast()
+advance(0.95)
+hero.mana = 39
+advance(0.1)
+check(events[#events] == "interrupt:mana" and hero.mana == 39 and #effects == 2, "short on the deadline tick: fails rather than lands")
+
+startCast()
+advance(0.97)
+hero.mana = 10
+fire("endcast", hero, "A3C1", foe)
+check(events[#events] == "interrupt:mana" and hero.mana == 10 and #effects == 2, "end-cast at the deadline with short mana fails")
+
+hero.cd.A3C1 = 10
+hero.mana = 0
+fire("channel", hero, "A3C1", foe)
+fire("effect", hero, "A3C1", foe, 300, 0)
+check(hero.mana == 40, "exactly the cost: given back")
+local exact = Cast.active(hero)
+advance(1.05)
+check(#effects == 3 and hero.mana == 0 and exact.charged == 40 and not exact.owed, "exactly the cost: lands and ends at 0")
+check(events[#events] == "finish:A3C1", "exact cost finished")
+
+hero.cost = 0
+startCast()
+check(hero.mana == 460 and not Cast.active(hero).owed, "a free cast gives nothing back")
+hero.mana = 0
+advance(1.05)
+check(#effects == 4 and hero.mana == 0, "a free cast lands with no mana")
+hero.cost = 40
+
+hero.mana = 500
+startCast()
+check(hero.mana == 500, "given back")
+advance(0.5)
+hero.mana = 520
+advance(0.55)
+check(#effects == 5 and hero.mana == 480, "regeneration during the cast is kept")
+
 Cast.grantInstant(hero, {codes = {"A3C1"}, charges = 1, duration = 5})
 check(Cast.instantCharges(hero) == 1, "one charge")
 local before = #effects
 startCast()
 check(#effects == before + 1 and Cast.active(hero) == nil and Cast.instantCharges(hero) == 0, "instant charge: effect at once")
+check(hero.mana == 460, "instant charge: the engine's charge stands, nothing given back or charged again")
 local orders = #hero.orders
 advance(0.01)
 check(#hero.orders == orders + 1 and hero.orders[#hero.orders] == "stop", "instant charge: hold stopped on a 0 s timer")

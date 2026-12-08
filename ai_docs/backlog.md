@@ -379,7 +379,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     vertex colour, yellow / green / red team-colour fill, label above) at 16:9 and 4:3, and whether it overlaps the
     command card or the portrait; ~~the bar over the caster~~ (removed 2026-12-03, owner: no bar over heroes).
   - Felt cast time = hero cast point (0.3-0.5 s, before `SPELL_EFFECT`) + cast time; the bar covers only the second part.
-  - A potion used during a cast interrupts it (engine, P6); refunded, but players may find it harsh.
+  - A potion used during a cast interrupts it (engine, P6); nothing is spent, but players may find it harsh.
   - ~~`CastBar.overhead(unit, label, seconds)` for boss windups (design 3.1) not built.~~ Built, see the next item.
   - Not multiplayer-tested (single-player autotests only); the local blocks only set frame visibility, value, text,
     texture and text-tag visibility.
@@ -405,6 +405,16 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     health bar is about twice the default one.
   - Not tested: fog of war / black mask on the effect (alpha 0 without vision is set by `CastBar`), World Editor keeping the
     import (`war3map.imp` entry added by `tools/war3imp.py`, round trip not done).
+- Cast mana on success and a 60 FPS cast bar (2026-12-08, branch `feat/cast-mana-fps`, `design/cast_time.md` 5.3;
+  autotests written, not yet run in game). Open:
+  - Not shown in game: that the engine's charge comes before `Cast.begin` gives it back for every `Cast` skill (the
+    P2/P3 fact on the fixture says so); if it came after, the caster would pay twice (`cast_mana_charged_at_finish`,
+    `cast_t2_*_interrupt_move` catch it). Whether the mana bar flickers for one frame at the start.
+  - A burn that drops the caster below the cost and regeneration that lifts it back within one 0.05 s tick is missed.
+  - A caster at full mana now ends a cast at max minus the cost instead of regenerating during the cast (the cost
+    was in the pool the whole time); at most cast time x mana regeneration, a few points.
+  - Not seen on screen: the bar at 60 redraws per second (smoothness, and whether the multiplayer network turn makes
+    the timer fire in bursts); the "Not enough mana" red flash.
 - Tier-2 cast times (2026-12-03, branch `feat/cast-t2`, plan steps 3-4 of `design/cast_time.md`, section 5.2: A2E1,
   A2S1, A2K3 1.5 s; ults A2S5, A2E5, A2O4, A2K2 2.0 s; A2S1 and A2K3 rebased to `ANcl`; the 37 selected autotests,
   `cast_t2_*` and the changed `balance_skill_*` / `tier2_*`, pass in game on macOS, no Lua errors). Open:

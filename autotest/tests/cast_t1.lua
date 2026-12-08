@@ -331,7 +331,7 @@ do
 		AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(target, FourCC("B00K")) > 0 end, 1.5, 0.05), "no B00K burn on the target")
 	end)
 
-	-- One skill per profession: a move order during the cast gives the mana and the cooldown back, and nothing lands.
+	-- One skill per profession: the mana never leaves during the cast, a move order ends it with the cooldown back, and nothing lands.
 	local INTERRUPT = {"A001", "A003", "A00T", "A01J", "A016", "A01H", "A01G"}
 	for _, code in ipairs(INTERRUPT) do
 		local s = SKILLS[code]
@@ -342,6 +342,7 @@ do
 			local before, mana = #list, GetUnitState(caster, UNIT_STATE_MANA)
 			local since = begin(caster, code, target)
 			AT_Wait(0.2)
+			AT_Check(near(GetUnitState(caster, UNIT_STATE_MANA), mana, 0.01), code .. ": mana " .. GetUnitState(caster, UNIT_STATE_MANA) .. " during the cast, before " .. mana)
 			AT_Check(IssuePointOrder(caster, "move", GetUnitX(caster) - 300, GetUnitY(caster)), "move order rejected")
 			AT_Check(AT_WaitUntil(function() return lastEvent(caster, "interrupt", since) ~= nil end, 1, 0.05), code .. ": no interrupt")
 			AT_Equal(lastEvent(caster, "interrupt", since).reason, "cancel", code .. " interrupt reason")

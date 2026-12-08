@@ -1824,6 +1824,8 @@ do
 end
 CastBar = {
 	FLASH = 0.60,
+	FRAME = 1.00 / 60.00,
+	FAILED = {mana = "Not enough mana"},
 	BAR = {
 		path = "war3mapImported\\ProgressCastingBar.mdx",
 		scale = 1.50,
@@ -1850,6 +1852,9 @@ do
 	local live = 0
 	local overheads = {}
 	local overheadOf = {}
+	local drawing = {}
+	local drawTimer = nil
+	local drawRunning = false
 
 	function CastBar.fill(started, deadline, now)
 		local total = deadline - started
@@ -1943,27 +1948,72 @@ do
 		end
 	end
 
+	function CastBar.update(state, now)
+		local fill = CastBar.fill(state.started, state.deadline, now)
+		state.fill = fill
+		local caption = CastBar.label(state.label, state.deadline - now)
+		if caption == state.caption then
+			caption = nil
+		else
+			state.caption = caption
+		end
+		if GetLocalPlayer() == state.owner and fg ~= nil then
+			BlzFrameSetValue(fg, fill * 100)
+			if caption ~= nil and text ~= nil then
+				BlzFrameSetText(text, caption)
+			end
+		end
+	end
+
+	-- The screen bar has its own timer so it can redraw faster than the cast rules tick.
+	local function draw()
+		local now = Clock.now()
+		for i = 1, #drawing do
+			CastBar.update(drawing[i], now)
+		end
+	end
+
+	local function undraw(state)
+		for i = #drawing, 1, -1 do
+			if drawing[i] == state then
+				table.remove(drawing, i)
+			end
+		end
+		if drawRunning and #drawing == 0 then
+			drawRunning = false
+			PauseTimer(drawTimer)
+		end
+	end
+
+	function CastBar.drawCount()
+		return #drawing
+	end
+
 	function CastBar.start(state)
 		state.owner = GetOwningPlayer(state.caster)
 		local id = GetPlayerId(state.owner)
 		shown[id] = (shown[id] or 0) + 1
 		state.barToken = shown[id]
 		state.fill = 0
-		screen(state.owner, true, 0, "casting", CastBar.label(state.label, state.deadline - state.started))
-	end
-
-	function CastBar.update(state, now)
-		local fill = CastBar.fill(state.started, state.deadline, now)
-		state.fill = fill
-		screen(state.owner, true, fill * 100, "casting", CastBar.label(state.label, state.deadline - now))
+		state.caption = CastBar.label(state.label, state.deadline - state.started)
+		screen(state.owner, true, 0, "casting", state.caption)
+		drawing[#drawing + 1] = state
+		if drawTimer == nil then
+			drawTimer = CreateTimer()
+		end
+		if not drawRunning then
+			drawRunning = true
+			TimerStart(drawTimer, CastBar.FRAME, true, draw)
+		end
 	end
 
 	function CastBar.stop(state, reason)
 		if state.owner == nil then
 			return
 		end
+		undraw(state)
 		local finished = reason == "done"
-		screen(state.owner, true, (state.fill or 0) * 100, finished and "done" or "failed", finished and state.label or "Interrupted")
+		screen(state.owner, true, (state.fill or 0) * 100, finished and "done" or "failed", finished and state.label or CastBar.FAILED[reason] or "Interrupted")
 		local id = GetPlayerId(state.owner)
 		local token = state.barToken
 		local timer = CreateTimer()
@@ -2143,6 +2193,7 @@ Cast = {
 	RANGE_SLACK = 300.00,
 	PUSHBACK = 0.00,
 	PUSHBACK_CAP = 0.80,
+	MANA_SLACK = 0.01,
 }
 
 do
@@ -2180,8 +2231,16 @@ do
 		if not s.alive then
 			return "died"
 		end
+		-- The slack only absorbs float error on an exact-cost cast; the charge at the finish is clamped at 0.
+		local short = (s.cost or 0) > 0 and (s.mana or 0) < s.cost - Cast.MANA_SLACK
 		if s.ended then
-			return s.now >= s.deadline - Cast.TICK and "done" or "cancel"
+			if s.now < s.deadline - Cast.TICK then
+				return "cancel"
+			end
+			return short and "mana" or "done"
+		end
+		if short then
+			return "mana"
 		end
 		if (s.moved2 or 0) > Cast.DISPLACE * Cast.DISPLACE then
 			return "moved"
@@ -2201,15 +2260,12 @@ do
 		return "tick"
 	end
 
-	-- Death leaves the cooldown free but keeps the mana spent; every other interrupt gives both back.
-	function Cast.refund(reason)
-		if reason == "done" or reason == "removed" then
-			return false, false
+	-- Mana is charged only when a cast lands; every interrupt but a removal gives the cooldown back.
+	function Cast.settle(reason)
+		if reason == "done" then
+			return true, false
 		end
-		if reason == "died" then
-			return false, true
-		end
-		return true, true
+		return false, reason ~= "removed"
 	end
 
 	function Cast.takeInstant(list, id, now)
@@ -2296,8 +2352,13 @@ do
 		if holding then
 			stopHold(state.caster)
 		end
-		CastBar.stop(state, "done")
 		local caster, id = state.caster, state.id
+		if state.owed then
+			state.owed = false
+			state.charged = state.mana
+			SetUnitState(caster, UNIT_STATE_MANA, math.max(0.00, GetUnitState(caster, UNIT_STATE_MANA) - state.mana))
+		end
+		CastBar.stop(state, "done")
 		SafeCall(state.def.handler, caster, state.target, state.level, state.x, state.y)
 		Spells.cast(caster, id, state.target, state.level, state.x, state.y)
 		emit("finish", state)
@@ -2306,11 +2367,9 @@ do
 	local function interrupt(state, reason, holding)
 		remove(state)
 		state.result = reason
+		state.owed = false
 		local caster, id = state.caster, state.id
-		local mana, cooldown = Cast.refund(reason)
-		if mana and state.mana > 0 and UnitAlive(caster) then
-			SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MANA) + state.mana)
-		end
+		local _, cooldown = Cast.settle(reason)
 		if cooldown then
 			BlzEndUnitAbilityCooldown(caster, id)
 		end
@@ -2336,6 +2395,7 @@ do
 		local facts = {
 			alive = UnitAlive(caster), now = now, deadline = state.deadline, moved2 = dx * dx + dy * dy,
 			target = target, range = state.range, distance2 = 0.00,
+			cost = state.owed and state.mana or 0, mana = GetUnitState(caster, UNIT_STATE_MANA),
 		}
 		if target ~= nil then
 			facts.targetAlive = UnitAlive(target)
@@ -2362,8 +2422,6 @@ do
 					interrupt(state, next, false)
 				elseif next ~= "tick" then
 					interrupt(state, next, true)
-				else
-					CastBar.update(state, now)
 				end
 			end
 		end
@@ -2401,13 +2459,16 @@ do
 		if state == nil or GetSpellAbilityId() ~= state.id then
 			return
 		end
-		local next = Cast.step({alive = UnitAlive(caster), ended = true, now = Clock.now(), deadline = state.deadline})
+		local next = Cast.step({
+			alive = UnitAlive(caster), ended = true, now = Clock.now(), deadline = state.deadline,
+			cost = state.owed and state.mana or 0, mana = GetUnitState(caster, UNIT_STATE_MANA),
+		})
 		if next == "done" then
 			finish(state, false)
 			return
 		end
 		interrupt(state, next, false)
-		-- A stunned caster re-casts by itself when the stun ends (the refund paid for it); a stop during the stun drops that.
+		-- A stunned caster re-casts by itself when the stun ends (cooldown back, mana never left); a stop during the stun drops that.
 		local check = CreateTimer()
 		TimerStart(check, 0.00, false, function()
 			DestroyTimer(check)
@@ -2469,6 +2530,11 @@ do
 		}
 		if target ~= nil then
 			state.range = BlzGetAbilityRealLevelField(BlzGetUnitAbility(caster, id), ABILITY_RLF_CAST_RANGE, level - 1)
+		end
+		-- The engine took the cost before this event; it goes back now and is charged again only when the cast lands.
+		if time > 0 and state.mana > 0 then
+			state.owed = true
+			SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MANA) + state.mana)
 		end
 		emit("start", state)
 		if time <= 0 then

@@ -1,5 +1,7 @@
 CastBar = {
 	FLASH = 0.60,
+	FRAME = 1.00 / 60.00,
+	FAILED = {mana = "Not enough mana"},
 	BAR = {
 		path = "war3mapImported\\ProgressCastingBar.mdx",
 		scale = 1.50,
@@ -26,6 +28,9 @@ do
 	local live = 0
 	local overheads = {}
 	local overheadOf = {}
+	local drawing = {}
+	local drawTimer = nil
+	local drawRunning = false
 
 	function CastBar.fill(started, deadline, now)
 		local total = deadline - started
@@ -119,27 +124,72 @@ do
 		end
 	end
 
+	function CastBar.update(state, now)
+		local fill = CastBar.fill(state.started, state.deadline, now)
+		state.fill = fill
+		local caption = CastBar.label(state.label, state.deadline - now)
+		if caption == state.caption then
+			caption = nil
+		else
+			state.caption = caption
+		end
+		if GetLocalPlayer() == state.owner and fg ~= nil then
+			BlzFrameSetValue(fg, fill * 100)
+			if caption ~= nil and text ~= nil then
+				BlzFrameSetText(text, caption)
+			end
+		end
+	end
+
+	-- The screen bar has its own timer so it can redraw faster than the cast rules tick.
+	local function draw()
+		local now = Clock.now()
+		for i = 1, #drawing do
+			CastBar.update(drawing[i], now)
+		end
+	end
+
+	local function undraw(state)
+		for i = #drawing, 1, -1 do
+			if drawing[i] == state then
+				table.remove(drawing, i)
+			end
+		end
+		if drawRunning and #drawing == 0 then
+			drawRunning = false
+			PauseTimer(drawTimer)
+		end
+	end
+
+	function CastBar.drawCount()
+		return #drawing
+	end
+
 	function CastBar.start(state)
 		state.owner = GetOwningPlayer(state.caster)
 		local id = GetPlayerId(state.owner)
 		shown[id] = (shown[id] or 0) + 1
 		state.barToken = shown[id]
 		state.fill = 0
-		screen(state.owner, true, 0, "casting", CastBar.label(state.label, state.deadline - state.started))
-	end
-
-	function CastBar.update(state, now)
-		local fill = CastBar.fill(state.started, state.deadline, now)
-		state.fill = fill
-		screen(state.owner, true, fill * 100, "casting", CastBar.label(state.label, state.deadline - now))
+		state.caption = CastBar.label(state.label, state.deadline - state.started)
+		screen(state.owner, true, 0, "casting", state.caption)
+		drawing[#drawing + 1] = state
+		if drawTimer == nil then
+			drawTimer = CreateTimer()
+		end
+		if not drawRunning then
+			drawRunning = true
+			TimerStart(drawTimer, CastBar.FRAME, true, draw)
+		end
 	end
 
 	function CastBar.stop(state, reason)
 		if state.owner == nil then
 			return
 		end
+		undraw(state)
 		local finished = reason == "done"
-		screen(state.owner, true, (state.fill or 0) * 100, finished and "done" or "failed", finished and state.label or "Interrupted")
+		screen(state.owner, true, (state.fill or 0) * 100, finished and "done" or "failed", finished and state.label or CastBar.FAILED[reason] or "Interrupted")
 		local id = GetPlayerId(state.owner)
 		local token = state.barToken
 		local timer = CreateTimer()

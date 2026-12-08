@@ -168,7 +168,9 @@ Code paths that matter for cast time:
 - **Damage**: no interrupt and **no pushback** in v1 (packs of creeps hit casters constantly in a 3-player ORPG; WoW
   removed pushback too). The core keeps a `pushback` hook, off.
 - **Mana and cooldown on interrupt: nothing spent** (WoW). The engine takes them when the channel starts; the core
-  gives the mana back (amount read at the start) and ends the cooldown (`BlzEndUnitAbilityCooldown`).
+  gives the mana back (amount read at the start) and ends the cooldown (`BlzEndUnitAbilityCooldown`). Since
+  2026-12-08 the mana goes back at the start and is charged only when the cast lands; a caster below the cost fails
+  (5.3).
 - **Turning**: no turning during the cast (channel); point spells land at the point chosen at the start; unit-target
   spells hit the target where it is at the end.
 - **Instant casts**: everything not in the skill table below stays instant. Procs: `Cast.grantInstant(unit,
@@ -357,7 +359,7 @@ Probe results (`fact_cast_*`, `libs.md` "Lua runtime facts"):
   it changes the same cast.
 - Stun after the effect: the engine re-casts by itself when the stun ends once `Cast` has refunded mana and cooldown;
   `Cast` issues `stop` on a 0 s timer when the interrupted caster's order is `stunned`, which drops that re-cast.
-- P6 using a potion ends the hold, so a potion during a cast interrupts it (refunded).
+- P6 using a potion ends the hold, so a potion during a cast interrupts it (refunded; since 5.3 nothing was spent).
 - `SIMPLESTATUSBAR` by type under `ConsoleUI` works without fdf/toc (values read back); its look is unverified.
 
 What changed against 3.3-3.5:
@@ -394,7 +396,8 @@ What changed against 3.3-3.5:
   not tried in game once the owner's model was chosen.
 - `Spells.onCast` fires for every `SPELL_EFFECT` (registered or not, items too) of instant spells, and at the finish of
   cast skills. Wellspring and `PetAfraidCast` listen there; `q04_06_beorn` (quest item use) stays on the effect.
-- Interrupt reasons: `cancel`, `died`, `moved`, `lost`, `range`, `script` (and `removed` on deindex, no refund).
+- Interrupt reasons: `cancel`, `died`, `moved`, `lost`, `range`, `script` (and `removed` on deindex, no refund);
+  `mana` since 5.3.
 
 ### 5.2 Steps 3-4 as built (2026-12-03, branch `feat/cast-t2`)
 - Cast times: A2E1 Chain Lightning, A2S1 Flamestrike, A2K3 Thornbind 1.5 s; ults A2S5 Meteor, A2E5 Maelstrom, A2O4
@@ -422,6 +425,50 @@ What changed against 3.3-3.5:
 - Tests: `tests/cast_tier2_test.lua`; in game `autotest/tests/cast_tier2.lua` (per skill `cast_t2_<code>_completes` /
   `_interrupt_move`, totem copy, Thermal Shock at long range inside the mark and none after it expires, roots, rebased object data, `cast_t2_data` pins the
   production times and the tooltip line); the existing balance tests wait the cast time.
+
+### 5.3 Mana on success and the bar's draw rate (2026-12-08, branch `feat/cast-mana-fps`)
+Owner: "increase the cast bar FPS"; "mana is taken right at the start of a cast: is it given back on a cancel? take it
+only on a successful cast, and if the caster runs short during the cast (burned), fail the cast".
+
+Mana, as built (`Cast.begin`, `Cast.step`, `Cast.settle`):
+- The engine takes the cost and starts the cooldown before the `SPELL_EFFECT` handlers (P2/P3). `Cast.begin` reads the
+  cost once (`BlzGetUnitAbilityManaCost` of the level, `state.mana`) and, for a cast with a cast time and a cost above
+  0, adds it straight back in the same handler (`state.owed`): no script runs between the two, so the mana bar never
+  drops and nothing can spend the given-back mana before the cast is tracked.
+- Every 0.05 s tick, and an end-cast at the deadline, compare the caster's mana with the cost: below it (minus
+  `MANA_SLACK` 0.01, float error only) the cast fails with reason `mana` (stop the hold, cooldown back, red bar
+  "Not enough mana"). The check runs before the deadline check, so a cast whose mana ran out on its last tick fails.
+- At the finish the cost is subtracted (clamped at 0; `state.charged`) before the handler and `Spells.onCast`, so a
+  Wellspring refund comes after the charge. Mana regenerated during the cast stays with the caster.
+- Cost 0 (bosses, free skills) and a cast made instant by `grantInstant` skip all of it; the engine's charge stands.
+- No `Cast` skill channels after its cast: Maelstrom's bolts, Grove Guardian's heals and Fire Magic's burn run after
+  the finish and cost nothing more (Resurrection's 3 s and Deadeye's aim are the cast itself). A `Cast` skill pays its
+  cost once, when the cast lands.
+
+| End | Mana | Cooldown |
+|---|---|---|
+| `done` (cast landed) | cost charged | runs |
+| `cancel`, `moved`, `lost`, `range`, `script` | never left | back |
+| `mana` (below the cost) | never left (what the burn took stays taken) | back |
+| `died` | never left | back |
+| `removed` (deindex) | never left | not touched |
+
+Ways around it that were checked: a caster with exactly the cost who spends mana during the cast (an instant skill
+or an item) either breaks the hold by the order (P2, P6: `cancel`) or drops below the cost and fails on the next
+tick; a second cast skill ordered during the first cancels the first. Neither charges twice nor lets a cast land
+unpaid.
+
+Bar draw rate: the screen bar has its own periodic timer, `CastBar.FRAME` 1/60 s, running only while a screen bar
+fills; it sets the fill every frame and the text when the 0.1 s countdown changes. The `Cast` rules keep the 0.05 s
+tick (deadlines, end-cast within one tick counts as done, the Thermal Shock arithmetic in 5.2), so no cast time
+moved; boss overhead bars stay on that tick.
+
+Tests: `tests/cast_test.lua` (step with cost and mana, settle per reason, the flow: given back at the start, charged
+at the finish, burned, short on the deadline tick, end-cast at the deadline, exact cost, cost 0, regeneration kept,
+instant charge; 30 bar draws per 0.5 s); in game `cast_bar_draw_rate`, `cast_mana_charged_at_finish`,
+`cast_mana_burned_fails`, `cast_mana_burn_ability` (Noaru's `A3K4` from a dummy), `cast_mana_exact_cost`,
+`cast_interrupt_*` (mana at the interrupt, death included), `cast_t1_interrupt_*` and `cast_t2_*_interrupt_move`
+(mana unchanged during the cast), `cast_t2_*_completes` (charged at the finish).
 
 ---
 
