@@ -390,4 +390,31 @@ do
 		end)
 		AT_Check(closed(), "panel left open")
 	end)
+
+	AT_Test("stat_panel_druid_screenshot", function()
+		withPlayerHero("H00D", 35, QUIET_X, QUIET_Y, function(hero)
+			UnitAddAbility(hero, FourCC("A01B"))
+			SetUnitAbilityLevel(hero, FourCC("A01B"), 2)
+			local held = 0
+			for _, code in ipairs({"I039", "I03A", "I03D", "I043", "I03C", "I03G"}) do
+				local _, kept = give(hero, code)
+				AT_Log("INFO stat_panel_druid: " .. code .. (kept and " held" or " refused"))
+				held = held + (kept and 1 or 0)
+			end
+			AT_Check(held >= 3, "the druid held only " .. held .. " items")
+			SelectUnitForPlayerSingle(hero, P)
+			SetCameraPosition(GetUnitX(hero), GetUnitY(hero))
+			AT_Wait(0.6)
+			StatPanel.show(P)
+			AT_Wait(0.3)
+			AT_Check(opened(), "panel not shown")
+			local model = matches(hero, "druid screenshot")
+			local amount = R.integer(HeroPassives.druidBlock(2, GetHeroStr(hero, true)))
+			AT_Equal(R.find(model, "block").text, "25.0 % (" .. amount .. ")", "Block row")
+			ClearTextMessages()
+			AT_Log("INFO SCREENSHOT stat_panel_druid")
+			AT_Wait(0.60)
+		end)
+		AT_Check(closed(), "panel left open")
+	end)
 end
