@@ -489,19 +489,36 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   crit and evasion: no other hero skill (the `AEev` passive icons A2D4, A2F4, A2H3, A2O3, A2R1, A2U4 have `Eev1` 0) and no
   item or set ability uses them now; creeps keep theirs (`ACct` on n002 n004 n005 n00N n012 n013, `ACev` on n00J, bash
   `ACbh` / `ANbh` on nerw n008 n00G n00W), which is outside the rule.
-- Numbers (`systems/damage_printer.lua`, `core/heal.lua`): a crit is gold (100 %, 75 %, 0 %) and larger (physical
-  `udg_TextSize_dmg x 1.6`, magic and heal size 15) and starts at the unit's overhead anchor, above its health bar, rising
-  at 90 with a 75-105 degree spread; a normal number looks as before (magic and heal ones start at the unit's feet).
-  "Dodge" / "Parry" / "Block" are white, size 10, from the overhead anchor at 100 with a 70-110 degree spread. Captures
+- Numbers (`systems/damage_printer.lua`, `core/heal.lua`, `core/crit_pop.lua`, 2026-12-08 `feat/crit-popup`): a crit
+  pops instead of floating (`CritPop.show`). It starts at the unit's overhead anchor, above its health bar, at 0.6 of its
+  size, grows to 1.35 by 0.10 s (ease out), settles to 1.0 by 0.20 s (linear), holds still and fades from 0.9 to 1.3 s
+  (`CritPop.CURVE`: `start`, `peak`, `peakAt`, `settleAt`, `fadeAt`, `endAt`; pure `CritPop.scale(t)`, `CritPop.alpha(t)`).
+  Final sizes as before: physical `udg_TextSize_dmg x 1.6` (12), magic and heal 15. During the growth it slides sideways by
+  a random -30..30 (`CritPop.OFFSET`, a velocity stopped at the peak) so that two crits on one target do not print on each
+  other; no upward velocity. The pop lives 1.3 s, shorter than any floating number (2.0 s physical, 2.7 s magic and heal),
+  so it never holds a text tag longer. One shared timer (`CritPop.TICK` 0.02 s) re-sets the text height of every live pop
+  (`SetTextTagText`) from its age on `Clock.now()`, drops a pop at 0.20 s and pauses when none is live
+  (`CritPop.running()`, `CritPop.liveCount()`); nothing per number is left behind, the engine's lifespan destroys the tag.
+  Colours (`CritPop.COLORS`, `CritPop.color(source, crit)`, percent RGB, normal -> crit): physical on a Neutral Hostile
+  target `creep` 100/30/30 -> 100/20/20, physical on any other unit `unit` 90/90/90 -> 100/100/100, magic 60/60/100 ->
+  45/60/100, heal 5/100/10 -> 30/100/30 (no gold). A normal number looks as before (magic and heal ones start at the
+  unit's feet). "Dodge" / "Parry" / "Block" are white, size 10, from the overhead anchor at 100 with a 70-110 degree
+  spread; summed heal numbers (`Heal.showNumber`) are plain green ones. Captures (gold crits, before the pop)
   `~/Downloads/claude/restoria/screens/crit_number{,_snow}{,_crop}.png`, `dodge_parry_tag{,_crop}.png`.
   `Heal.apply` returns `healed, crit`.
 - Tests: `tests/combat_stats_test.lua` (pure rules, the engine with a fake roll: per kind, `NO_CRIT`, non-hero units, area
-  targets, forced crits, heals, avoidance order and cap, block: floor, cap, order after avoid, crit and onBefore, tags),
+  targets, forced crits, heals, avoidance order and cap, block: floor, cap, order after avoid, crit and onBefore, tags and
+  crit colours per source), `tests/crit_pop_test.lua` (the curve, the colours per source, the shared timer and its sleep),
   `tests/cast_test.lua` (casting speed), `tests/skill_scaling_test.lua` (Rage Strike, Druid Armour), `tests/tier2_skills_b_test.lua` (Herald, Primal Balance per level and mode), `tests/passive_new_stats_test.lua` (the skill passives on the new stats),
   `tests/cospar_sabre_test.py`; autotests `cs_*` in `autotest/tests/combat_stats.lua` (crits with forced rolls, a DoT, Arrow
   Fan per target, dodge / parry on melee and ranged attacks, skills not avoided, the cap over about 200 attacks, casting
   speed on A001, Rage Strike levels 1 and 5, `cs_block_auto_attacks`, `cs_wolf_dodge_stat`; the engine-effects probe `cs_avoided_attack_engine_effects`; captures
-  `cs_crit_number_screenshot` over grass and snow and `cs_dodge_parry_tag_screenshot`), the Herald tests, `bs_cospar_sabre_*`, `pns_*` in `autotest/tests/passive_new_stats.lua` (each skill passive on the new
+  `cs_crit_number_screenshot` over grass and snow and `cs_dodge_parry_tag_screenshot`); `autotest/tests/crit_pop.lua`:
+  `crit_pop_kinds` (a forced crit of each of the four sources makes one tag in its crit colour, created at 0.6, only a
+  sideways velocity; the height the script set is sampled at 0.05 / 0.11 / 0.30 s: growing, overshoot, 1.0; the timer
+  sleeps and touches no settled pop), `crit_pop_normal_unchanged` (normal numbers, quiet and summed heals), captures
+  `crit_pop_screenshot` / `crit_pop_snow_screenshot` (frames `crit_pop{,_snow}_early` right after the crits, `_settled`
+  at 0.3 s, `_hold` at 1.0 s, `_peak_held` at 0.3 s with the scale held at the peak), the Herald tests, `bs_cospar_sabre_*`, `pns_*` in `autotest/tests/passive_new_stats.lua` (each skill passive on the new
   stats per rank on a real hero, its stat panel row, removal, Knight -> Defender).
 
 ## Creep respawn (`creep_respawn.lua`, Respmob)
@@ -588,12 +605,12 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's telepor
 
 - `damage_printer.lua`: one `Damage.onAfter` handler (registered at file load) prints `R2I(event.amount)` (the final amount,
   after `onBefore` handlers and the block) as a text tag for all players when it is above 0, and "Block" when the hit was blocked; blue-ish for `Damage.ELEMENTAL`, red on
-  Neutral Hostile targets, grey otherwise. A crit (`event.crit`) is yellow and larger ("Combat stats"). Sizes and duration come from the `Configuration` trigger (`udg_TextSize_dmg`,
+  Neutral Hostile targets, grey otherwise. A crit (`event.crit`) pops in a larger size and an accented colour of its source (`CritPop`, "Combat stats"). Sizes and duration come from the `Configuration` trigger (`udg_TextSize_dmg`,
   `udg_Text_Duration`); `udg_PlayerColors` is set there but unused here.
 - Heal numbers (`core/heal.lua`, block 3): `Heal.apply(source, target, amount)` heals `amount × (1 + Stats.get(source,
   "healPower"))` (0 for anything but a player's hero, and for a nil source), capped at max life by the engine; dead targets
   are skipped. It prints a green `+N` of the actually healed amount (rounded; nothing when it rounds to 0) for all players
-  and returns the healed amount and whether it crit (a crit heal is x `1.5 + spellCritDamage`, a larger yellow `+N`;
+  and returns the healed amount and whether it crit (a crit heal is x `1.5 + spellCritDamage`, a popping light green `+N`;
   `Heal.NO_CRIT` as the fourth argument for ticks and lifesteal; `Heal.QUIET` heals without a crit and without a number,
   for a caller that prints a summed one with `Heal.showNumber(target, healed)`, Ancient Roar). A plain number starts at a random spot from 80 left to 16
   right of the unit and -32..40 high (one fixed column until 2026-12-08: Ancient Roar heals landing together printed over
@@ -930,7 +947,7 @@ Other systems:
     The documented `[5]=6` and `[8]` abort player are dead config.
 19. `exp_gold.lua:64-75` — text tags are created inside a `GetLocalPlayer()` block. This is usually safe, but `bj_lastCreatedTextTag` then
     differs per client. `codegen.lua:241` local Preload/ClearSelection is the standard safe pattern.
-20. Every damage instance creates a global text tag (100-tag pool).
+20. Every damage instance creates a global text tag (100-tag pool); a crit pop lives 1.3 s, less than a floating number.
     ~~`main/trigger_init.lua:272` runs `ConditionalTriggerExecute(gg_trg_Recipe_Engine)` on a nil trigger~~ (block 5: removed).
 21. YDWE locals where still left (`commands/player.lua`) keep raising `ydl_localvar_step` by 3
     per run and never lower it. `GetHandleId(trigger) * step` passes 2^31 after roughly 700 runs. Hex keys

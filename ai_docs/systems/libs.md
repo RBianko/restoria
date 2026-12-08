@@ -45,6 +45,7 @@ Order is load-bearing. Build order: `core/*` first, then globals, then `libs/*` 
 | `core/spells.lua` | `Spells.register(abilityId, fn(caster, target, level, x, y))`, one `SPELL_EFFECT` handler, lookup by ability id | `heroes/spells/*.lua` | via `Events` |
 | `core/damage.lua` | Damage engine: `Damage.deal`, `Damage.onBefore`, `Damage.onAfter` (see below) | `heroes/spells/*.lua`, `systems/damage_printer.lua` | `Damage.init()` in main |
 | `core/stats.lua` | `Stats.define/get/refresh/addSource` (spell/heal power recomputed from the hero's slots), `Stats.attackDamage`, `Stats.attackBonus`, `Stats.primaryAttributeDamage` | `heroes/spells/*.lua`, `commands/atk_debug.lua`, `systems/items.lua`, `systems/item_stats.lua` | `Stats.init()` (deindex hook) |
+| `core/crit_pop.lua` | `CritPop.show(text, target, size, source)`: a crit number that pops (one shared resize timer, sleeps when idle); `CritPop.color(source, crit)` for every damage and heal number; pure `CritPop.scale(t)`, `CritPop.alpha(t)` | `systems/damage_printer.lua`, `core/heal.lua` | none (timer made on the first pop) |
 | `core/heal.lua` | `Heal.apply(source, target, amount)`: amount x (1 + source heal power), capped at max life, green `+N` text tag, returns the healed amount | `heroes/spells/{high_elf,warlock,enchantress}.lua`, `heroes/pet.lua`, `bosses/{amatista,sovuh}.lua` | none |
 | `libs/ydwe/save_load_system.lua` | `YDLOC` hashtable + `YDTRIGGER_SET_<type>(ht, parent, key, h)` | nothing since block 8 (`YDLOC` itself is still used by `commands/player.lua`) | `YDTriggerSaveLoadSystem___Init` |
 | `libs/ydwe/null_helpers.lua` | YDWE "...Null" force/group/multiboard helpers, `YDWETriggerRegisterEnter/LeaveRectSimpleNull` | 202 call sites in quests/*, bosses/*, systems/*, commands/*, game/*, heroes/* | none |
@@ -325,6 +326,12 @@ Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_cro
   health bar; `SetTextTagPos(x, y, z)` with z -32..10 puts it at the unit's feet, and a rising tag then crosses the health
   bar. Yellow `(100 %, 85 %, 0 %)` was pale on the snow tile; `(100 %, 75 %, 0 %)` reads on grass and snow (the engine
   draws a dark shadow under tags).
+- Not yet run in game (crit pop, 2026-12-08, `feat/crit-popup`): `SetTextTagText` with a new height on a live tag resizes
+  it in place without resetting its age, lifespan or fade; a tag placed by `SetTextTagPosUnit` keeps its position when its
+  text is re-set; `SetTextTagVelocity(tag, 0, 0)` stops a moving tag where it is; the tag grows from its anchor (if the
+  anchor is the text's left edge, the pop drifts right by a few units at the peak, no centring is done); the engine's
+  fade (fadepoint 0.9, lifespan 1.3) behaves like `CritPop.alpha`. Settled by `crit_pop_kinds` (script side) and the
+  `crit_pop_*` captures (what is drawn).
 - Terrain: the map's snow is the custom tile `cWc1` (`GetTerrainType` returns it), grass `Agrd`; `IsTerrainPathable` does not
   see trees (use `EnumDestructablesInRect`).
 
