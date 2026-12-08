@@ -2,7 +2,7 @@ StatPanel = {
 	TICK = 1.00,
 	-- Item abilities by base, kept equal to war3map.w3a by tests/stat_panel_abilities_test.py.
 	LIFE_REGEN = {"Arel", "A02L", "A05L", "A05Q", "A065", "A06P", "A581", "A593", "A5I8", "A5IJ"},
-	MANA_REGEN = {"AIrm", "A05N", "A069", "A077", "A5IM"},
+	MANA_REGEN = {"AIrm", "A05N", "A069", "A077", "A3R2", "A5IM"},
 	ATTACK_SPEED = {
 		"AIsx", "A01U", "A03I", "A03U", "A060", "A061", "A06B", "A06E", "A06G", "A06U", "A597", "A5IB", "A5IC", "A5ID",
 		"A5IP",

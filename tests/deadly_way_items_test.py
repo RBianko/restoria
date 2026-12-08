@@ -63,7 +63,7 @@ class Budget(unittest.TestCase):
 
     def value_points(self, code, item):
         total, armor, numbers = 0.0, 0.0, []
-        for ability in filter(None, item[("iabi", 0)].split(",")):
+        for ability in filter(None, item.get(("iabi", 0), "").split(",")):
             a = fields(self.abilities, ability)
             stats = [a.get((k, 1), 0) for k in ("Istr", "Iagi", "Iint")]
             if all(stats) and len(set(stats)) == 1:
@@ -87,7 +87,7 @@ class Budget(unittest.TestCase):
         checked = 0
         for code in created("w3t"):
             item = fields(self.items, code)
-            if ("iabi", 0) not in item or not item[("iabi", 0)]:
+            if not item.get(("iabi", 0)) and code not in self.power:
                 continue
             level = item[("ihtp", 0)]
             unique = "ff8000" in item[("unam", 0)]
