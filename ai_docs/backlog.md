@@ -455,15 +455,21 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 
 - Combat stats (2026-12-07, merged 2026-12-08): ~~not yet seen in game: what a zeroed attack still does; whether a stock
   `AOcr` with 0 % chance (A012) shows anything; the size and colour of the yellow crit numbers~~ (2026-12-08: A012 makes no
-  engine crit; crit numbers gold, larger, above the health bar, readable on grass and snow; `systems/libs.md` "Combat stats").
+  engine crit; crit numbers gold, larger, above the health bar, readable on grass and snow; `systems/libs.md` "Combat stats";
+  since `feat/crit-popup` crits pop in an accented colour of their source instead of gold).
   - Known limit (no workaround yet): a dodged or parried auto attack still carries the attacker's engine on-hit effects.
     A creep's bash (`ACbh` / `ANbh` on nerw n008 n00G n00W) still stuns the hero and deals its bonus damage, poison
     (`ACvs`, slow poison) still ticks, an orb of frost still slows, `ACct` creeps still float their red `N!` crit text next
     to "Dodge", and cleave still splashes neighbours from the full amount. A fix would need the avoid roll before the
     engine's own effects (e.g. turning those creep abilities into scripted procs).
   - Needs the owner's eyes: crit numbers, Dodge / Parry and Block (now 50 above its number, capture `block_tag`) in a
-    real fight (several attackers, 16:9), whether gold reads
-    as "crit" next to the gold coin texts, and the red engine `N!` next to "Dodge" on `ACct` creeps.
+    real fight (several attackers, 16:9), and the red engine `N!` next to "Dodge" on `ACct` creeps.
+  - Crit pop (`feat/crit-popup`, 2026-12-08): not yet run in game. Run `--only crit_pop_kinds,crit_pop_normal_unchanged,
+    crit_pop_screenshot,crit_pop_snow_screenshot` and look at the frames: the pop reads as a pop (not a jitter), the
+    overshoot is not too large, the sideways kick separates two crits without looking like a slide, the text grows from
+    its centre or drifts (no centring is done), the accented colours read on grass, snow and dark ground and stay apart
+    from the normal ones mostly by size (red 100/20/20 may read darker than the normal red on dark ground; heal 30/100/30
+    is lighter, not more saturated). Then the owner in a real fight.
 
 - Grif's name and item tints (2026-12-08, branch `fix/grif-name-item-tint`, `systems/bosses.md` Grif "Name",
   `systems/game_systems.md` "Item quality" Model tint). Not yet run in game: `grif_name_natives`, `grif_kill_announce`,

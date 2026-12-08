@@ -51,9 +51,16 @@ function UnitDamageTarget(source, target, amount, attack)
 end
 
 local tags = {}
-function CreateTextTagUnitBJ(text, u, z, size, r, g, b) tags[#tags + 1] = {text = text, size = size, yellow = r == 100 and g == 75 and b == 0}; return tags[#tags] end
+function CreateTextTagUnitBJ(text, u, z, size, r, g, b) tags[#tags + 1] = {text = text, size = size, color = {r, g, b}}; return tags[#tags] end
 function SetTextTagPos() end
-function SetTextTagVelocityBJ() end
+function SetTextTagVelocityBJ(tag, speed, angle) tag.speed, tag.angle = speed, angle end
+function SetTextTagText() end
+function SetTextTagVelocity() end
+function TextTagSize2Height(size) return size * 0.023 / 10 end
+function CreateTimer() return {} end
+function TimerStart() end
+function PauseTimer() end
+Clock = {now = function() return 0 end}
 function SetTextTagPermanent() end
 function SetTextTagLifespan() end
 function SetTextTagFadepoint() end
@@ -72,6 +79,7 @@ Stats = {get = function(u, stat) return (stats[u] or {})[stat] or 0 end}
 dofile(root .. "/src/core/safe_callbacks.lua")
 dofile(root .. "/src/core/events.lua")
 dofile(root .. "/src/core/damage.lua")
+dofile(root .. "/src/core/crit_pop.lua")
 dofile(root .. "/src/core/heal.lua")
 dofile(root .. "/src/core/combat_stats.lua")
 Events.init()
@@ -154,11 +162,12 @@ rolls(0.05)
 tags = {}
 local healed, crit = Heal.apply(priest, ally, 100)
 check(near(healed, 100 * 1.2 * 1.75) and crit == true, "a heal crit: x(1 + heal power) x(1.5 + spell crit damage), got " .. healed)
-check(#tags == 1 and tags[1].yellow and tags[1].size > 11, "a heal crit shows a larger yellow number")
+local function colored(tag, source, crit) local r, g, b = CritPop.color(source, crit) return tag.color[1] == r and tag.color[2] == g and tag.color[3] == b end
+check(#tags == 1 and colored(tags[1], "heal", true) and near(tags[1].size, 15 * CritPop.CURVE.start), "a heal crit pops in the accented green from 0.6 of size 15")
 rolls(0.5)
 tags = {}
 healed, crit = Heal.apply(priest, ally, 100)
-check(near(healed, 120) and crit == false and not tags[1].yellow and tags[1].size == 11, "a plain heal stays green")
+check(near(healed, 120) and crit == false and colored(tags[1], "heal", false) and tags[1].size == 11, "a plain heal stays green")
 rolls(0)
 healed = Heal.apply(priest, ally, 100, Heal.NO_CRIT)
 check(near(healed, 120) and used == 0, "Heal.NO_CRIT never rolls")
@@ -286,5 +295,28 @@ tags = {}
 rolls(0.9)
 fire(creep, guard, 100, true)
 check(#tags == 1 and tags[1].text == "100", "an unblocked hit floats only its number")
+check(colored(tags[1], "unit", false) and tags[1].angle == 90, "a plain hit on a player's unit floats up in grey")
+tags = {}
+rolls(0.0, 0.9)
+fire(hero, guard, 100, true)
+check(#tags == 1 and tags[1].text == "200" and colored(tags[1], "unit", true) and near(tags[1].size, 7.5 * 1.6 * CritPop.CURVE.start), "a crit pops in white from 0.6 of x1.6")
+check(tags[1].angle == 0 or tags[1].angle == 180, "a crit moves only sideways")
+function GetOwningPlayer() return "p12" end
+tags = {}
+rolls(0.0)
+fire(hero, "t1", 100, true)
+check(#tags == 1 and colored(tags[1], "creep", true), "a crit on a creep pops in the accented red")
+tags = {}
+rolls()
+fire(creep, "t1", 100, true)
+check(#tags == 1 and colored(tags[1], "creep", false) and tags[1].size == 7.5 and tags[1].angle == 90, "a plain hit on a creep floats up in red")
+tags = {}
+rolls(0.0)
+Damage.deal(hero, "t1", 100, Damage.ELEMENTAL)
+check(#tags == 1 and colored(tags[1], "magic", true) and near(tags[1].size, 15 * CritPop.CURVE.start), "a magic crit pops in the accented blue")
+tags = {}
+rolls(0.9)
+Damage.deal(hero, "t1", 100, Damage.ELEMENTAL)
+check(#tags == 1 and colored(tags[1], "magic", false) and tags[1].size == 11, "a plain magic hit stays blue")
 
 print("COMBAT_STATS_OK")
