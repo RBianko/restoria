@@ -32552,8 +32552,8 @@ StatPanel = {
 	},
 	MANA_REGEN = {"AIrm", "A05N", "A069", "A077", "A3R2", "A5IM", "A3VA", "A3VB", "A3VC"},
 	ATTACK_SPEED = {
-		"AIsx", "A01U", "A03I", "A03U", "A060", "A061", "A06B", "A06E", "A06G", "A06U", "A597", "A5IB", "A5IC", "A5ID",
-		"A5IP", "A3V8",
+		"AIsx", "AIs2", "A01U", "A03I", "A03U", "A060", "A061", "A06B", "A06E", "A06G", "A06U", "A597", "A5IB", "A5IC",
+		"A5ID", "A5IP", "A3V8", "A02I", "A05D",
 	},
 }
 
