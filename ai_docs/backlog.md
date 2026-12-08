@@ -434,8 +434,9 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   captures show a readable table (rows apart, columns aligned, icon and bars visible, nothing covered). Open:
   - Needs the owner's hand: whether the plate swallows a right-click on the world under it while the panel is up (30 s);
     a real mouse click on the close icon.
-  - Needs eyes on screen: `999.9k` and a long boss name (Grif) in the title, the position at 16:9 and against the
-    expanded multiboard with 7 players.
+  - Needs eyes on screen: `999.9k` in the title, the position at 16:9 and against the expanded multiboard with 7
+    players. ~~A long boss name (Grif) in the title~~ (2026-12-08: Grif's `Boss.define` name is "Grif" now, the title
+    went to the unit name's second line; the longest meter name is "Taro'zulag").
   - Rules to confirm with the owner: heals count only inside the fight's area (arena rect or leash radius); damage to
     adds counts only for units the fight tracks (`fight:spawn/track`); a kill nobody damaged shows nothing; the panel
     also pops during other autotests that kill bosses.
@@ -460,6 +461,17 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Needs the owner's eyes: crit numbers, Dodge / Parry and Block (now 50 above its number, capture `block_tag`) in a
     real fight (several attackers, 16:9), whether gold reads
     as "crit" next to the gold coin texts, and the red engine `N!` next to "Dodge" on `ACct` creeps.
+
+- Grif's name and item tints (2026-12-08, branch `fix/grif-name-item-tint`, `systems/bosses.md` Grif "Name",
+  `systems/game_systems.md` "Item quality" Model tint). Not yet run in game: `grif_name_natives`, `grif_kill_announce`,
+  `grif_name`, `item_tint_fields`, `item_tint_tiers`. Open:
+  - Unverified engine facts: whether `BlzGetItemIntegerField(ITEM_IF_TINTING_COLOR_*)` reads the object tint
+    (`item_tint_fields` fails with "reads no tint" if it gives 0, as the unit tint fields did for Askara); whether the
+    tint shows on the dropped model only or also on the inventory icon and the shop button (icons are textures, expected
+    untinted).
+  - Needs eyes on screen: the four tints on the stock model (capture `item_tint_tiers`: green / blue / orange readable,
+    detail kept, common unchanged), Grif's unit panel with "Grif" and the grey title on the second line (capture
+    `grif_name`).
 
 ## Decisions for the owner
 - Avoidance cap (2026-12-07, `feat/combat-stats`): Dodge + Parry together avoid at most 50 % of auto attacks

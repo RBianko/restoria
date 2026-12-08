@@ -62,6 +62,14 @@ goes in both places. Script strings that show item stats use the same names (non
 `lint` and `tests/item_rules_test.py` fail on any. The review of 2026-12-03 and the names left to the owner are in
 `ai_docs/design/item_names.md`.
 
+An equipment item's model on the ground carries its quality as a tint (`QUALITY_TINTS` in `tools/item_style.py`, run
+`tints` after adding an item or changing its quality; `systems/game_systems.md` "Item quality").
+
+## Boss names (owner decision 2026-12-08)
+- Unit name: `|c<boss colour><Name>|r|n|cff999999<Title>|r`, the title grey on the line below (`|cFF6B8E23Grif|r|n|cff999999The Fallen Tree|r`).
+- `Boss.define` `name`: the coloured name alone, `|cFF6B8E23Grif|r`; announces, the respawn line and the boss meter use it.
+- `tests/boss_names_test.py` fails on a boss whose unit name or `Boss.define` name breaks the shape.
+
 ## Core APIs (`src/core/`)
 | API | Use |
 |---|---|

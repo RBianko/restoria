@@ -68,12 +68,12 @@ Not supported: changing an entry's type or data pointer in place, and field-name
 
 ## `tools/item_style.py`: item quality, stat glossary and names
 Rules from `ai_docs/systems/game_systems.md` ("Item quality") and `ai_docs/style.md` ("Item tooltips", "Item names").
-`quality`, `glossary [w3h]` and `names [w3h]` print an objedit ops list for the items (or set buffs) that break the rule (save it under `tools/objops/` and `apply` it),
-`lint` prints violations (quality, glossary, names, and the stat lines of every equipment item: prices, limits, slots, VP window,
+`quality`, `tints`, `glossary [w3h]` and `names [w3h]` print an objedit ops list for the items (or set buffs) that break the rule (save it under `tools/objops/` and `apply` it; `tints` sets the model tint `iclr` / `iclg` / `iclb` of every equipment item to its quality's entry in `QUALITY_TINTS`, deleting a channel that should be the default 255),
+`lint` prints violations (quality, model tint, glossary, names, and the stat lines of every equipment item: prices, limits, slots, VP window,
 tooltip percents equal to `item_stats.lua`; for a unique: its budget, a signature stat (`unique_signature`), exactly one
 `[Name]` effect line; the signature-item rules R1-R10 of item refactor 2; `systems/game_systems.md` "Item Value
 Points"), `report` lists every equipment item with its quality, `tags` with its level, slot, VP and tag (`even`,
-`signature: <stat>`, `unique`). `tests/item_rules_test.py` runs the lint.
+`signature: <stat>`, `unique`). `tests/item_rules_test.py` runs the lint; `tests/item_tint_test.py` covers the tint check.
 
 ## World Editor round trip
 
