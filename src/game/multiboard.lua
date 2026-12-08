@@ -31,11 +31,11 @@ do
 			return nil
 		end
 		local typeId = GetUnitTypeId(hero)
-		local lives = {}
+		local items = {}
 		for slot = 0, bj_MAX_INVENTORY - 1 do
 			local it = UnitItemInSlot(hero, slot)
 			if it ~= nil then
-				lives[slot + 1] = GetWidgetLife(it)
+				items[slot + 1] = GetItemTypeId(it)
 			end
 		end
 		return {
@@ -43,7 +43,7 @@ do
 			typeId = typeId,
 			icon = BlzGetAbilityIcon(typeId),
 			level = GetHeroLevel(hero),
-			lives = lives,
+			items = items,
 		}
 	end
 

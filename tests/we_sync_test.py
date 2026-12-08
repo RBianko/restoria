@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import gen_buffs  # noqa: E402
+import gen_item_values  # noqa: E402
 import gen_placed  # noqa: E402
 import mpq  # noqa: E402
 import we_sync  # noqa: E402
@@ -65,6 +66,7 @@ class FixtureRepo(unittest.TestCase):
         (self.root / "src" / "code.lua").write_text(" ".join(sorted(gen_placed.GONE_UNITS)), encoding="utf-8")
         gen_placed.write(gen_placed.generate(self.map, self.root), self.root)
         gen_buffs.write(gen_buffs.generate(self.map, self.root), self.root)
+        gen_placed.write(gen_item_values.generate(self.map), self.root)
         self.git("init", "-q")
         self.git("add", ".")
         self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "fixture")

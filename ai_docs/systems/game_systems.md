@@ -320,7 +320,8 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
   same item always comes back as the same Lua object: `items_object_identity`). Written by shop purchase, save/load and
   craft. `Items.forgetRemoved()` (every 30 s from `Items.init`) drops entries of removed items (type id 0); the list
   holds the item objects, so their handle ids are not recycled meanwhile.
-- **Item level**: required hero level is the item's life (`GetWidgetLife`). Text tags visible to everyone.
+- **Item level**: required hero level is the item's life (`GetWidgetLife`). Text tags visible to everyone. Only the gate reads
+  the life; the player board's GS sums the equipment Value Points instead (`systems/quests_and_world.md` "Player board").
 - **Slots** (only `udg_HeroPlayer[pid]`): `EQUIPMENT_SLOTS` maps item type + item level to a slot; `EQUIPMENT_RULES[slot]`
   lists `{need = {{slot, count}, ...}, message}` checked in order, counts include the picked item:
 
@@ -945,6 +946,10 @@ weapon plus a shield's worth, minus the shield's defensive share): I042 level 25
 their own budget and rules (below). `tests/deadly_way_items_test.py` recomputes the VP
 of every Deadly Way item from its abilities in `war3map.w3a` and its `item_stats.lua` row and checks the ± 10 % window, the armor
 cap and that the tooltip shows every number.
+
+The player board's gear score is the sum of these Value Points over the six hero slots: `tools/build.py` writes every
+equipment item's VP (as `tools/item_style.py tags` prints it, rounded to a whole number) to `src/generated/item_values.lua`
+(`ItemValues`), and the board sums it by item type (`systems/quests_and_world.md` "Player board").
 
 **Combat stats on items** (owner's table of 2026-12-08, built 2026-12-08 from `ai_docs/design/item_refactor.md`): prices per
 1 %: Critical Chance 8, Critical Damage 2, Spell Critical Chance 6, Spell Critical Damage 1.5, Casting Speed 2, Dodge 5, Parry 5

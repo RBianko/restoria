@@ -446,7 +446,7 @@ Titles: `ZoneTitles.init()` (from `trigger_init.lua`) polls `udg_HeroPlayer[1..7
 The top-right multiboard: player name, hero (icon + class), level, gear score (GS).
 - Rows (`PlayerBoard`, pure, `tests/player_board_test.lua`): built at 1 s (`PlayerBoardView.build`), one fixed row per user slot 1..7
   that is PLAYING or LEFT at that moment (`PlayerBoard.slots`), in slot order; rows never move. `PlayerBoard.build(slots)` turns a
-  snapshot per slot (`{id, name, color, left, hero = nil | {name, typeId, icon, level, lives}}`) into `{title, rows, widths}`.
+  snapshot per slot (`{id, name, color, left, hero = nil | {name, typeId, icon, level, items}}`, items = slot item type ids) into `{title, rows, widths}`.
   - Name: `GetPlayerName` cut at `#` (battle tag), in `udg_PlayerColor[id]`; grey (`|cff999999`) once the player left.
   - Hero: icon + class name (`GetUnitName` of `udg_HeroPlayer[id]` without colour codes: Man, Orc, Elf, Elfie, then the
     profession, e.g. Knight, Defender). Level: `BTNStatUp` + "Lvl N". GS: `BTNHumanArmorUpTwo` + "GS N".
@@ -458,10 +458,14 @@ The top-right multiboard: player name, hero (icon + class), level, gear score (G
     longest visible text in the column (colour codes stripped, UTF-8 counted by characters), at least 15 / 11 / 7 / 7 (a 15-character
     name, "Enchantress" / "Soul Warden", "Lvl 125", "GS 9999"). Set on every row of all four columns.
   - Title "Restoria ORPG" (Restoria in green).
-- GS = the sum of `R2I(item life)` over the six hero slots, as before (`udg_HeroItemLevel[id]` keeps it, 0 without a hero). The
-  item life is the item level (required hero level, `systems/game_systems.md` "Equipment"), so GS counts every item in a slot,
-  not only equipment: elixirs, keys, trophies, recipes and resources add 1 each, skill books their level (15-60), and the stock-HP
-  artifacts (`I005` Stone of Life, `I00E` Talisman of the Forest, Magia and the shards: life 75) 75. Owner to decide (`backlog.md`).
+- GS (2026-12-08, owner: "align GS with our Value Point system") = the sum of the Value Points of the equipment in the six
+  hero slots (`PlayerBoard.gearScore(types)`): the painter reads each slot's item type (`GetItemTypeId`), `PlayerBoard.itemValue`
+  looks it up in `ItemValues` (`src/generated/item_values.lua`, code -> VP, `tools/gen_item_values.py`, `ai_docs/tools.md`
+  "Item values") and anything not in the table counts 0: elixirs, keys, trophies, recipes, resources, spellbooks, the
+  Artifact-class items (`I005`, `I00E`, Magia, shards). The game never reads tooltips; a two-hand weapon counts its own 1.8 x
+  VP, a unique its stat lines only. Typical kit: six level-10 items ~300, level 35 ~900, level 55 ~1400. `udg_HeroItemLevel[id]`
+  mirrors GS (0 without a hero); nothing else reads it and GS is not saved. The pickup level gate still reads the item life
+  (`systems/game_systems.md` "Equipment").
 - Painter (`PlayerBoardView`): repaints every 1 s and, through a 0 s timer, after a hero level-up (`Events.onUnit`), any item change
   (`Items.onChanged`: pickup, drop, a move to the pet, `Items.refresh` after a profession swap or a load) and a player leaving. The pick,
   a profession swap and a load replace `udg_HeroPlayer[id]` (no event), so the poll or the item refresh picks them up. The board's
@@ -472,8 +476,9 @@ The top-right multiboard: player name, hero (icon + class), level, gear score (G
   shows at a time, so the vote kick board (`vote_kick.lua`) is probably hidden again within 3 s of its creation, as before (not
   checked in game, `backlog.md`).
 - Autotests (`autotest/tests/player_board.lua`): `board_data` (board, title, rows, widths, logs `FACT board_unit_icon_native`),
-  `board_after_pick`, `board_no_hero_and_removed_hero`, `board_follows_level_up`, `board_follows_items` (pickup, drop, move to the
-  pet), `board_follows_tier2_swap` (Knight to Defender), `board_screenshot` (capture `board`: seven fake rows, the board expanded).
+  `board_after_pick` (GS = the table sum over the slots), `board_no_hero_and_removed_hero`, `board_follows_level_up`,
+  `board_follows_items` (no equipment 0, an elixir and a recipe 0, ring pickup / drop / pickup, a two-hand, the ring moved to a
+  pet; `udg_HeroItemLevel` and the cell follow), `board_follows_tier2_swap` (Knight to Defender), `board_screenshot` (capture `board`: seven fake rows, the board expanded).
 
 ### Difficulty (`core/difficulty.lua`, owner decision 2026-11-29)
 - `Difficulty` module, one table keyed by n = playing user slots (`Difficulty.players()`: user-controlled slots in state PLAYING, clamped to 1..7). `Difficulty.init()` (from `trigger_init.lua`) counts at once, again 1 s after any player leaves and every 60 s (`Difficulty.update`); `udg_PlayersCount` follows n (quest kill totals and the multiboard read it; `Introduction Info` calls `Difficulty.update` instead of its own count, which also counted computer slots).

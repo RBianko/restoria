@@ -29,6 +29,7 @@ PlayerBoard = {
 
 do
 	local byId = nil
+	local values = nil
 
 	function PlayerBoard.plain(text)
 		return (tostring(text or ""):gsub("|[cC]%x%x%x%x%x%x%x%x", ""):gsub("|[rR]", ""))
@@ -48,16 +49,26 @@ do
 		return name
 	end
 
-	-- Mirrors R2I(GetItemLifeBJ(item)) summed over the hero slots; an empty slot is nil.
-	function PlayerBoard.gearScore(lives)
-		local sum = 0
-		for i = 1, 6 do
-			local life = lives and lives[i]
-			if life ~= nil then
-				sum = sum + (life >= 0 and math.floor(life) or math.ceil(life))
+	function PlayerBoard.itemValue(typeId)
+		if values == nil then
+			values = {}
+			for code, vp in pairs(ItemValues) do
+				values[FourCC(code)] = vp
 			end
 		end
-		return math.tointeger(sum) or sum
+		return values[typeId] or 0
+	end
+
+	-- Equipment counts its Value Points; anything else in a slot counts 0. An empty slot is nil.
+	function PlayerBoard.gearScore(types)
+		local sum = 0
+		for i = 1, 6 do
+			local typeId = types and types[i]
+			if typeId ~= nil then
+				sum = sum + PlayerBoard.itemValue(typeId)
+			end
+		end
+		return sum
 	end
 
 	local function usable(icon)
@@ -108,7 +119,7 @@ do
 			local none = PlayerBoard.NO_HERO
 			return {cells = {first, cell(none), cell(none), cell(none)}}
 		end
-		local gs = PlayerBoard.gearScore(hero.lives)
+		local gs = PlayerBoard.gearScore(hero.items)
 		return {
 			gs = gs,
 			cells = {

@@ -138,10 +138,13 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   (2026-12-07: `board_*` pass; the `board` capture shows every column readable, icons drawn, no empty square, no overlap
   with the boss meter or the buff bar; padding widened, be0dd34). Open:
   - Needs the owner's eyes: 16:9 and the expanded board in multiplayer with real names and heroes.
-  - GS counts every item in the six slots by its life: elixirs, trophies, keys, recipes and resources +1, skill books +15..60,
-    the stock-life artifacts (`I005`, `I00E`, Magia, shards: life 75) +75. Owner to decide whether GS should count equipment only.
-    Item data seen on the way: Rookie Gloves (5th level) `I00F` has life 1, Amulet of Noaru (20th level) `I013` life 15;
-    `I005` / `I00E` need hero level 75 to pick up (their life is the stock 75).
+  - ~~GS counts every item in the six slots by its life: elixirs, trophies, keys, recipes and resources +1, skill books +15..60,
+    the stock-life artifacts (`I005`, `I00E`, Magia, shards: life 75) +75. Owner to decide whether GS should count equipment only.~~
+    (2026-12-08, branch `feat/gs-on-vp`: GS = the sum of the equipment Value Points from `src/generated/item_values.lua`,
+    anything else 0; not run in game yet.)
+  - Pickup level gate (item life) differs from the level in the name: Rookie Gloves (5th level) `I00F` life 1, Amulet of Noaru
+    (20th level) `I013` life 15, `I02G` (15th level) life 10; `I005` / `I00E` need hero level 75 to pick up (their life is the
+    stock 75). GS no longer reads the life.
   - Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
     its start; unchanged, not checked in game.
 - Multiplayer (owner): none of the 2026-12-07 changes ran with a second player: board per player, boss loot participants

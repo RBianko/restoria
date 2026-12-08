@@ -59,6 +59,7 @@ generated/items.lua
 generated/units.lua
 generated/regions.lua
 generated/buff_registry.lua
+generated/item_values.lua
 
 world/environment.lua
 world/world_zones.lua

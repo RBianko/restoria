@@ -99,6 +99,15 @@ A file added to `map/war3mapImported/` must also be listed in `war3map.imp`, or 
 
 `tools/build.py` also writes `src/generated/buff_registry.lua` (`BuffRegistry.buffs`: id, side, name, description, icon; `BuffRegistry.links`: ability, buffs, area) for the buff bar; `build.py --check` and `tests/buff_registry_test.py` fail when it is stale. Sources: `war3map.w3h` (every buff), `w3a` (every ability), the abilities of every `w3u` unit and `w3t` item (own field or the stock base's list), 4-letter strings in `src/` naming stock abilities, units or items, and the stock snapshot `tools/api/stock_buffs.txt` (per stock ability: levels, buffs, area, targets; stock buff icons; which ids are effects; stock unit and item ability lists). `python3 -I tools/gen_buffs.py stock` refreshes the snapshot from the installed game's CASC (CascLib as for `stock_units.py`); the installed game's locale strings are not read, so stock buff names come from the game at run time. `python3 tools/gen_buffs.py report` prints each buff with its side and linking abilities; wrong side guesses go in `HARMFUL_OVERRIDES`. The build fails, naming the ability, when an ability names a buff that is neither in `w3h` nor stock.
 
+### Item values (`tools/gen_item_values.py`)
+
+`tools/build.py` also writes `src/generated/item_values.lua` (`ItemValues`: item code -> Value Points, every equipment item of
+`tools/item_style.py`, value as its `tags` command prints it, rounded half up to a whole number) from `map/war3map.w3t` and
+`war3map.wts`; the player board's GS sums it by item type, so the game never parses tooltips. The generator reuses
+`item_style.Data`'s equipment test, tooltip lines and prices, loading only the item objects. `build.py --check`, the
+`we_sync` dry run and `tests/item_values_test.py` (committed table = generator output, its codes = the `tags` equipment,
+each value = the `tags` VP) fail when it is stale.
+
 ### Placed units, items and rects (`tools/gen_placed.py`)
 
 The game creates units, items and rects from the script, not from the placement files, so `tools/build.py` first generates `src/generated/units.lua`, `unit_item_tables.lua`, `items.lua`, `regions.lua` and the `gg_unit_*` / `gg_rct_*` lines of `handle_variables.lua` from `map/war3mapUnits.doo` and `map/war3map.w3r` (the rest of `handle_variables.lua` is kept). `build.py --check` fails when they are stale against `map/`. Doodads and destructables are created by the game from `war3map.doo`; the script finds the ones it needs (`src/generated/destructables.lua`, hand-written).
