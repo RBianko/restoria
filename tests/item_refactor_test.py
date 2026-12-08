@@ -132,5 +132,55 @@ class Catalogue(unittest.TestCase):
                     self.assertIn(code, kept)
 
 
+def set_rows():
+    text = (ROOT / "src/systems/item_sets.lua").read_text(encoding="utf-8")
+    out = {}
+    for name, body in re.findall(r'\{name = "([^"]+)", (.*?)\}\},?\n', text, re.S):
+        tiers = {}
+        for n, codes in re.findall(r'\[(\d)\] = (\{[^}]*\}|"\w+")', re.search(r"tiers = \{(.*?\})\}", body + "}}").group(1)):
+            tiers[int(n)] = re.findall(r'"(\w+)"', codes)
+        stats = {int(n): item_style.item_stat_rows(f'Stats.define("XXXX", {{{values}}})')["XXXX"]
+                 for n, values in re.findall(r"\[(\d)\] = \{([^}]*)\}", (re.search(r"stats = \{(.*)", body) or [None, ""])[1])}
+        out[name] = {"buffs": re.findall(r'"(\w+)"', re.search(r"buffs = \{([^}]*)\}", body).group(1)), "tiers": tiers, "stats": stats}
+    return out
+
+
+class SetTiers(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = set_rows()
+        _, cls.w3h = objedit.load(str(MAP / "war3map.w3h"))
+
+    def test_rows_parsed(self):
+        self.assertEqual(len(self.rows), 13)
+        self.assertEqual(self.rows["Ghoulhide"]["tiers"], {2: ["A5IN"], 3: ["A5IP", "A5IQ"]})
+
+    def test_changed_tiers_give_the_new_line(self):
+        for (name, pieces), line in TIERS.items():
+            row = self.rows[name]
+            with self.subTest(set=name, pieces=pieces):
+                given = [s for code in row["tiers"].get(pieces, []) for s in Stack.ability(code)]
+                given += [(NAMES[key], round(v * 100, 6)) for key, v in row["stats"].get(pieces, {}).items()]
+                self.assertEqual(Counter(given), Counter(line))
+                vp = sum(item_style.PRICES[stat] * v for stat, v in line)
+                self.assertTrue(95 <= vp <= 115, f"{name} {pieces}: {vp} VP")
+
+    def test_buff_texts_show_the_new_line(self):
+        for (name, pieces), line in TIERS.items():
+            want = ", ".join(f"|cff00f000+{v:g}{'%' if stat in item_style.PERCENT else ''}|r {stat}" for stat, v in line)
+            for buff in self.rows[name]["buffs"]:
+                text = fields(self.w3h, buff)[("fube", 0)]
+                with self.subTest(buff=buff):
+                    segment = [s for s in text.split("|n") if f"{pieces} items:" in s]
+                    self.assertEqual(len(segment), 1)
+                    self.assertTrue(segment[0].endswith("|r " + want), segment[0])
+
+    def test_ops_touch_only_the_changed_tiers(self):
+        ops = json.loads((OPS / "feat-item-refactor_w3h.json").read_text(encoding="utf-8"))
+        want = {b for name, _ in TIERS for b in self.rows[name]["buffs"]}
+        self.assertEqual({op["obj"] for op in ops}, want)
+        self.assertEqual({op["field"] for op in ops}, {"fube"})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=0)
