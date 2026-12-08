@@ -363,8 +363,9 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 
 ## Spell / heal power (`item_stats.lua`, `core/stats.lua`, block 2)
 
-`Stats` knows nine stats of a player's hero, all fractions: `spellPower`, `healPower` and the combat stats `critChance`,
-`critDamage`, `spellCritChance`, `spellCritDamage`, `castingSpeed`, `dodge`, `parry` (what they do: "Combat stats" below).
+`Stats` knows eleven stats of a player's hero: `spellPower`, `healPower` and the combat stats `critChance`,
+`critDamage`, `spellCritChance`, `spellCritDamage`, `castingSpeed`, `dodge`, `parry`, `blockChance` (fractions) and
+`blockAmount` (flat damage) (what they do: "Combat stats" below).
 `Stats.isStat(name)` checks a name; item rows, set rows and sources take any of them.
 Item values are `Stats.define(itemCode, {spellPower = ..., critChance = ...})` rows in `item_stats.lua`, sorted by code: 53 rows
 since the item refactor (2026-12-08, "Item Value Points" below), one per item with a scripted stat line (the tooltip's `%`
@@ -373,8 +374,8 @@ theirs through `Stats.addSource(ItemSets.addStats)`; a source gets `(unit, total
 defining an item twice or an unknown stat errors at load.
 
 - `Stats.addSource(fn, {live = true})` registers a live source: it runs on every `Stats.get` on top of the cached totals and
-  is never cached, for values that follow skill levels and attributes (Rage Strike, Lethal Precision); a live source must not
-  read `Stats` itself.
+  is never cached, for values that follow skill levels, attributes and modes (Rage Strike, Lethal Precision, Druid Armour,
+  Primal Balance); a live source must not read `Stats` itself.
 - `Stats.get(unit, stat)` returns the sum over the unit's 6 slots (duplicates stack) plus any `Stats.addSource` contribution,
   but only for the player's hero (`udg_HeroPlayer[pid] == unit`); pets and other units read 0.
 - The `Items` dispatcher calls `Stats.refresh(unit, leaving)` before the `onChanged` handlers on every pickup, drop and bag
@@ -387,7 +388,8 @@ defining an item twice or an unknown stat errors at load.
 
 ## Combat stats (`core/combat_stats.lua`, owner decisions 2026-12-07)
 
-Seven `Stats` of a player's hero, all fractions (creeps, bosses, pets and summons read 0: they neither crit nor avoid).
+Nine `Stats` of a player's hero, fractions except `blockAmount` (creeps, bosses, pets and summons read 0: they neither
+crit, avoid nor block).
 `CombatStats` holds the pure rules (`critPair`, `critFactor`; one replaceable roll `CombatStats.random`, `GetRandomReal(0, 1)`
 in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs them into `Damage.rules` and `Heal.rules`.
 
@@ -411,8 +413,7 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   Barkskin heal ticks, Splinter; `pet.lua` pet HP elixirs; `grif.lua` bind drain heal. Boss and creep callers stay unmarked
   otherwise (their source never has the stats).
 - **Dodge and Parry** (owner rule 2026-12-07): any auto attack on a player's hero (melee or ranged, from any side, creeps and
-  bosses alike) rolls `dodge`, then `parry` when the dodge failed; the Druid's block passive (`HeroPassives`, an `onBefore`
-  handler) only sees what is left. Skills (`Damage.deal`), stock spell damage and magic are never avoided. Cap (coordinator
+  bosses alike) rolls `dodge`, then `parry` when the dodge failed; Block only sees what is left. Skills (`Damage.deal`), stock spell damage and magic are never avoided. Cap (coordinator
   ruling, the owner has not answered): the combined chance `1 - (1 - dodge)(1 - parry)` is at most `CombatStats.AVOID_CAP`
   (0.5); above it both chances are scaled by one factor (`CombatStats.avoidChances`). An avoided attack lands 0
   (`BlzSetEventDamage(0)`), floats a white "Dodge" / "Parry" over the hero (`Damage.onAvoided` in the printer) and runs no
@@ -423,6 +424,23 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   frost slows), the attacker's engine crit still floats its red `N!` with the original amount next to "Dodge", and stock
   cleave splashes the hero's neighbours from the original amount; threat and target choice are the engine's and do not
   change. A known limit (`backlog.md`), no workaround in the map: creeps with bash keep stunning through a dodge.
+- **Block** (2026-12-08, the owner's stat panel lists it beside Dodge and Parry; not an avoid, so not in the 50 % cap):
+  an auto attack on a player's hero that was not avoided rolls `blockChance` (capped at 100 %, `CombatStats.blockChance`;
+  at 100 % no roll) and on a hit loses `blockAmount`, never below `CombatStats.BLOCK_MINIMUM` 3, a hit of 3 or less is
+  untouched (`CombatStats.blocked`, the old `HeroPassives.blocked`). No roll when the chance or the amount is 0. Skills
+  (`Damage.deal`) and stock spell damage are never blocked. `Damage.rules.block` runs after the crit and after every
+  `onBefore` handler (Difficulty's hostile factor, Spirit Form's reduction, Spirit Link's split, ...) and before the
+  `onFinal` ones; a hit that lost something carries `event.blocked` (the amount taken) and floats a white "Block" like
+  "Dodge" / "Parry" (the printer's `onAfter`), next to its number. Two sources add: chances add, amounts add. Order
+  change against the old private rolls: Druid Armour was an `onBefore` handler registered in `HeroPassives.init`, before
+  `Warcrafter.init`'s Spirit Link, so a linked druid used to block from the whole hit and now blocks from his kept share;
+  Primal Balance already ran after every other handler, so its order is unchanged.
+- **Private rolls left on heroes** (by design not combat stats, each with its own test hook): Paladin Brand of Light
+  A2L3 (`Paladin.roll`, 20-28 % of the paladin's attacks brand the target), Seal of the Demoness I03W "Hush"
+  (`UniqueItems.random`, 10 % of the holder's skill hits silence, 8 s cooldown). Seer Maelstrom and Warcrafter Thunder Cloud
+  pick a random target per tick (`GetRandomInt` over a list), which is a choice, not a proc. Engine procs of stock item
+  abilities (Frostrage's Orb of Frost slow) stay the engine's. Crit, dodge, parry and block have
+  no private roll left: every one goes through `CombatStats.random`.
 - **Casting Speed** (owner decision 2026-12-07, Lineage 2 style: Attack Speed and Casting Speed are two stats): a `Cast`
   skill's time is divided by `1 + castingSpeed` (`Cast.timeFor`, read when the cast starts and for the hold); the cast bar
   shows the shorter time. Cooldowns (nothing in the map reduces them), channel ticks (`Channel`) and boss windups
@@ -431,21 +449,26 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   item refactor below; `I597` Cospar's Gilded Sabre `parry` 0.10 as its effect), set rows (Ghoulhide 2 `critDamage` 0.25,
   Gravewatch Bulwark 3 `parry` 0.05), and two live skill sources:
   Rage Strike A012 (`critChance` 0.20, `critDamage` 0.25 x (level - 1), `HeroPassives.rageStrike`) and Lethal Precision
-  A2H3 (`critChance` 15-27 %, `critDamage` 0.10 + 0.003 x AGI, `Herald.critStats`; `heroes.md`). Audit of the engine's own
+  A2H3 (`critChance` 15-27 %, `critDamage` 0.10 + 0.003 x AGI, `Herald.critStats`; `heroes.md`); block and dodge from
+  two more live skill sources: Druid Armour A01B (`blockChance` 0.25, `blockAmount` 5 / 7.5 / 10 / 12.5 / 15 + 0.1 x STR,
+  `HeroPassives.druidArmour`) and Primal Balance A2U4 (`SoulWarden.primalStats`: Wolf mode `dodge` 0.08-0.12 by level,
+  under the cap with item dodge; Bear mode `blockChance` 0.25-0.33, +0.15 while a Spirit Form cast in Bear mode lasts,
+  `blockAmount` 20 + 0.25 x STR; a hero has one profession, so the two block sources never meet). Audit of the engine's own
   crit and evasion: no other hero skill (the `AEev` passive icons A2D4, A2F4, A2H3, A2O3, A2R1, A2U4 have `Eev1` 0) and no
   item or set ability uses them now; creeps keep theirs (`ACct` on n002 n004 n005 n00N n012 n013, `ACev` on n00J, bash
   `ACbh` / `ANbh` on nerw n008 n00G n00W), which is outside the rule.
 - Numbers (`systems/damage_printer.lua`, `core/heal.lua`): a crit is gold (100 %, 75 %, 0 %) and larger (physical
   `udg_TextSize_dmg x 1.6`, magic and heal size 15) and starts at the unit's overhead anchor, above its health bar, rising
   at 90 with a 75-105 degree spread; a normal number looks as before (magic and heal ones start at the unit's feet).
-  "Dodge" / "Parry" are white, size 10, from the overhead anchor at 100 with a 70-110 degree spread. Captures
+  "Dodge" / "Parry" / "Block" are white, size 10, from the overhead anchor at 100 with a 70-110 degree spread. Captures
   `~/Downloads/claude/restoria/screens/crit_number{,_snow}{,_crop}.png`, `dodge_parry_tag{,_crop}.png`.
   `Heal.apply` returns `healed, crit`.
 - Tests: `tests/combat_stats_test.lua` (pure rules, the engine with a fake roll: per kind, `NO_CRIT`, non-hero units, area
-  targets, forced crits, heals, avoidance order and cap), `tests/cast_test.lua` (casting speed), `tests/skill_scaling_test.lua` (Rage Strike), `tests/tier2_skills_b_test.lua` (Herald),
+  targets, forced crits, heals, avoidance order and cap, block: floor, cap, order after avoid, crit and onBefore, tags),
+  `tests/cast_test.lua` (casting speed), `tests/skill_scaling_test.lua` (Rage Strike, Druid Armour), `tests/tier2_skills_b_test.lua` (Herald, Primal Balance per level and mode),
   `tests/cospar_sabre_test.py`; autotests `cs_*` in `autotest/tests/combat_stats.lua` (crits with forced rolls, a DoT, Arrow
   Fan per target, dodge / parry on melee and ranged attacks, skills not avoided, the cap over about 200 attacks, casting
-  speed on A001, Rage Strike levels 1 and 5; the engine-effects probe `cs_avoided_attack_engine_effects`; captures
+  speed on A001, Rage Strike levels 1 and 5, `cs_block_auto_attacks`, `cs_wolf_dodge_stat`; the engine-effects probe `cs_avoided_attack_engine_effects`; captures
   `cs_crit_number_screenshot` over grass and snow and `cs_dodge_parry_tag_screenshot`), the Herald tests, `bs_cospar_sabre_*`.
 
 ## Creep respawn (`creep_respawn.lua`, Respmob)
@@ -531,7 +554,7 @@ The move is `TeleportPlayerHeroes(player, rect)` (also used by the pet's telepor
 ## Damage / heal printers
 
 - `damage_printer.lua`: one `Damage.onAfter` handler (registered at file load) prints `R2I(event.amount)` (the final amount,
-  after `onBefore` handlers) as a text tag for all players when it is above 0; blue-ish for `Damage.ELEMENTAL`, red on
+  after `onBefore` handlers and the block) as a text tag for all players when it is above 0, and "Block" when the hit was blocked; blue-ish for `Damage.ELEMENTAL`, red on
   Neutral Hostile targets, grey otherwise. A crit (`event.crit`) is yellow and larger ("Combat stats"). Sizes and duration come from the `Configuration` trigger (`udg_TextSize_dmg`,
   `udg_Text_Duration`); `udg_PlayerColors` is set there but unused here.
 - Heal numbers (`core/heal.lua`, block 3): `Heal.apply(source, target, amount)` heals `amount × (1 + Stats.get(source,
@@ -765,7 +788,7 @@ the hero's own value, white otherwise; every value is "-" before the pick.
   | Armor | `BlzGetUnitArmor`, one decimal without ".0" | own armor (below) |
   | Damage Reduction | armor x 0.06 / (1 + armor x 0.06), negative armor 0.94^-armor - 1; percent | from own armor |
   | Dodge, Parry | `CombatStats.avoidChances(Stats.get dodge, parry)`: the effective chances after the 50 % cap | 0 |
-  | Block | `HeroPassives.blockChance` (Druid Armour `A01B` 25 %) or, in bear mode, `SoulWarden.blockChance`; percent | 0 |
+  | Block | `Stats.get` `blockChance` (capped at 100 %) and `blockAmount`: "25.0 % (12)" with the amount rounded, "0.0 %" without a chance; green when either is higher | 0 |
   | Move Speed | `GetUnitMoveSpeed` (live: items, slows), integer | `GetUnitDefaultMoveSpeed` |
 
   The constants mirror `war3mapMisc.txt` (`StatPanelRules.STR_LIFE` 15, `INT_MANA` 5, `STR_REGEN` 0.02, `INT_REGEN`

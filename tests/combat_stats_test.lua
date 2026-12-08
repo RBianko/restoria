@@ -219,4 +219,72 @@ check(fire(creep, tank, 100, false) == 100 and used == 0, "engine spell damage i
 rolls(0.0)
 check(fire(creep, "t1", 100, true) == 100 and used == 0, "a unit without the stats never avoids and never rolls")
 
+-- Block.
+check(CombatStats.BLOCK_MINIMUM == 3, "block floor 3")
+check(near(CombatStats.blocked(100, 13.5), 86.5), "block subtracts")
+check(near(CombatStats.blocked(10, 13.5), 3), "never below the minimum")
+check(near(CombatStats.blocked(2, 13.5), 2) and near(CombatStats.blocked(3, 13.5), 3), "hits of the minimum or less stay")
+check(near(CombatStats.blocked(100, 13.5, 5), 86.5) and near(CombatStats.blocked(10, 13.5, 5), 5), "another minimum")
+rolls()
+check(CombatStats.block(100, 0, 10, random) == 100 and used == 0, "no block chance: no roll")
+rolls()
+check(CombatStats.block(100, 0.25, 0, random) == 100 and used == 0, "no block amount: no roll")
+rolls()
+check(CombatStats.block(0, 0.25, 10, random) == 0 and used == 0, "nothing to block: no roll")
+rolls(0.24)
+check(CombatStats.block(100, 0.25, 10, random) == 90 and used == 1, "a roll under the chance blocks the amount")
+rolls(0.25)
+check(CombatStats.block(100, 0.25, 10, random) == 100, "a roll at the chance does not block")
+rolls(0.0)
+check(CombatStats.block(11, 0.25, 10, random) == 3, "a blocked hit keeps the floor")
+check(CombatStats.blockChance(1.4) == 1 and CombatStats.blockChance(-0.1) == 0 and CombatStats.blockChance(0.3) == 0.3, "block chance capped at 100 %")
+rolls(0.999)
+check(CombatStats.block(100, 1.4, 10, random) == 90 and used == 0, "a chance over 100 % always blocks without a roll")
+rolls(0.0)
+check(near(CombatStats.block(100, 0.80, 10, random), 90), "block is not part of the 50 % avoidance cap")
+
+local guard, druid = "guard", "druid"
+stats[guard] = {blockChance = 0.25, blockAmount = 10}
+stats[druid] = {dodge = 0.10, blockChance = 0.25, blockAmount = 10}
+rolls(0.1)
+check(fire(creep, guard, 100, true) == 90 and last().blocked == 10, "a blocked attack lands the amount less the block")
+rolls(0.5)
+check(fire(creep, guard, 100, true) == 100 and last().blocked == nil, "a failed block roll")
+rolls(0.0)
+check(fire(creep, guard, 2, true) == 2 and last().blocked == nil, "a hit under the floor is not marked blocked")
+rolls(0.0)
+Damage.deal(creep, guard, 100, Damage.PHYSICAL)
+check(landed[#landed] == 100 and used == 0, "a skill is never blocked")
+rolls(0.0)
+check(fire(creep, guard, 100, false) == 100 and used == 0, "engine spell damage is never blocked")
+rolls(0.0)
+check(fire(creep, druid, 100, true) == 0 and used == 1 and avoided[#avoided].avoided == "dodge", "a dodged attack is never blocked: the block does not roll")
+rolls(0.5, 0.0)
+check(fire(creep, druid, 100, true) == 90 and used == 2, "dodge rolls first, the block after it failed")
+rolls(0.1, 0.1)
+check(fire(hero, guard, 100, true) == 190 and used == 2 and last().crit, "the block comes off the crit amount")
+local halved = "halved"
+stats[halved] = {blockChance = 0.25, blockAmount = 10}
+Damage.onBefore(function(e) if e.target == halved then e.amount = e.amount / 2 end end)
+local finals = {}
+Damage.onFinal(function(e) if e.target == halved then finals[#finals + 1] = e.amount end end)
+rolls(0.0)
+check(fire(creep, halved, 100, true) == 40 and finals[#finals] == 40, "the block runs after every onBefore handler and before the onFinal ones")
+
+udg_TextSize_dmg, udg_Text_Duration, PLAYER_NEUTRAL_AGGRESSIVE = 7.5, 2.0, 12
+function GetOwningPlayer() return "p0" end
+dofile(root .. "/src/systems/damage_printer.lua")
+tags = {}
+rolls(0.0)
+fire(creep, guard, 100, true)
+check(#tags == 2 and tags[1].text == "Block" and tags[2].text == "90", "a blocked hit floats Block and its number")
+tags = {}
+rolls(0.0)
+fire(creep, druid, 100, true)
+check(#tags == 1 and tags[1].text == "Dodge", "a dodged hit floats Dodge")
+tags = {}
+rolls(0.9)
+fire(creep, guard, 100, true)
+check(#tags == 1 and tags[1].text == "100", "an unblocked hit floats only its number")
+
 print("COMBAT_STATS_OK")

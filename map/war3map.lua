@@ -404,6 +404,14 @@ do
 		end
 		critical(event, own)
 		runAll(beforeHandlers, event)
+		-- Block takes its flat amount off what every onBefore handler left, before the onFinal floors and caps.
+		if own == nil and isAttack and Damage.rules.block ~= nil and event.amount > 0 then
+			local left = SafeCall(Damage.rules.block, event)
+			if left ~= nil and left < event.amount then
+				event.blocked = event.amount - left
+				event.amount = left
+			end
+		end
 		runAll(finalHandlers, event)
 		if event.amount < 0 then
 			event.amount = 0
@@ -532,6 +540,7 @@ Stats = {
 do
 	local STATS = {
 		"spellPower", "healPower", "critChance", "critDamage", "spellCritChance", "spellCritDamage", "castingSpeed", "dodge", "parry",
+		"blockChance", "blockAmount",
 	}
 	local isStat = {}
 	for i = 1, #STATS do
@@ -696,6 +705,7 @@ end
 CombatStats = {
 	CRIT_BASE = 1.50,
 	AVOID_CAP = 0.50,
+	BLOCK_MINIMUM = 3.00,
 }
 
 do
@@ -735,7 +745,7 @@ do
 		return dodge * k, parry * k
 	end
 
-	-- Dodge rolls first, parry only when dodge failed; the block passive runs later, on what is left.
+	-- Dodge rolls first, parry only when dodge failed; block runs later, on what is left.
 	function CombatStats.avoid(dodge, parry, random)
 		dodge, parry = CombatStats.avoidChances(dodge, parry)
 		if dodge > 0 and random() < dodge then
@@ -745,6 +755,31 @@ do
 			return "parry"
 		end
 		return nil
+	end
+
+	-- A hit of the minimum or less is untouched, a bigger one never drops below it.
+	function CombatStats.blocked(amount, block, minimum)
+		minimum = minimum or CombatStats.BLOCK_MINIMUM
+		if amount <= minimum then
+			return amount
+		end
+		return math.max(amount - block, minimum)
+	end
+
+	function CombatStats.blockChance(chance)
+		return math.max(0.00, math.min(1.00, chance))
+	end
+
+	-- Returns the amount left; not part of the avoidance cap.
+	function CombatStats.block(amount, chance, block, random)
+		chance = CombatStats.blockChance(chance)
+		if chance <= 0 or amount <= 0 or block <= 0 then
+			return amount
+		end
+		if chance < 1.00 and random() >= chance then
+			return amount
+		end
+		return CombatStats.blocked(amount, block)
 	end
 
 	local function crit(source, kind, forced)
@@ -758,6 +793,9 @@ do
 		end
 		Damage.rules.avoid = function(event)
 			return CombatStats.avoid(Stats.get(event.target, "dodge"), Stats.get(event.target, "parry"), CombatStats.random)
+		end
+		Damage.rules.block = function(event)
+			return CombatStats.block(event.amount, Stats.get(event.target, "blockChance"), Stats.get(event.target, "blockAmount"), CombatStats.random)
 		end
 		Heal.rules.crit = function(source)
 			return crit(source, "heal", false)
@@ -16164,8 +16202,7 @@ do
 end
 HeroPassives = {
 	TICK = 1.00,
-	BLOCK_CHANCE = 25,
-	BLOCK_MINIMUM = 3.00,
+	DRUID_BLOCK_CHANCE = 0.25,
 	RAGE_CRIT_CHANCE = 0.20,
 	RAGE_CRIT_DAMAGE = 0.25,
 }
@@ -16199,19 +16236,20 @@ do
 		return DRUID_BLOCK[level] + 0.10 * str
 	end
 
+	-- Druid Armour A01B: block chance and amount.
+	function HeroPassives.druidArmour(level, str)
+		if level <= 0 then
+			return 0.00, 0.00
+		end
+		return HeroPassives.DRUID_BLOCK_CHANCE, HeroPassives.druidBlock(level, str)
+	end
+
 	-- Rage Strike A012: x1.5 / 1.75 / 2 / 2.25 / 2.5 at 20 %, as the engine crit it replaced.
 	function HeroPassives.rageStrike(level)
 		if level <= 0 then
 			return 0.00, 0.00
 		end
 		return HeroPassives.RAGE_CRIT_CHANCE, HeroPassives.RAGE_CRIT_DAMAGE * (level - 1)
-	end
-
-	function HeroPassives.blocked(amount, block, minimum)
-		if amount <= minimum then
-			return amount
-		end
-		return math.max(amount - block, minimum)
 	end
 
 	-- In this order: Spirit of Struggle and Brand of Light change stats, the others (and Steel Armor after them) read them. Base stats keep a bonus from feeding itself.
@@ -16292,19 +16330,14 @@ do
 		SoulWarden.refresh(hero)
 	end
 
-	function HeroPassives.blockChance(unit)
-		return GetUnitAbilityLevel(unit, DRUID_ARMOUR) > 0 and HeroPassives.BLOCK_CHANCE or 0
-	end
-
-	local function onBeforeDamage(event)
-		if not event.isAttack or event.target == nil then
+	local function druidArmourStats(unit, totals)
+		local level = GetUnitAbilityLevel(unit, DRUID_ARMOUR)
+		if level == 0 then
 			return
 		end
-		local level = GetUnitAbilityLevel(event.target, DRUID_ARMOUR)
-		if level == 0 or GetRandomInt(1, 100) > HeroPassives.BLOCK_CHANCE then
-			return
-		end
-		event.amount = HeroPassives.blocked(event.amount, HeroPassives.druidBlock(level, GetHeroStr(event.target, true)), HeroPassives.BLOCK_MINIMUM)
+		local chance, amount = HeroPassives.druidArmour(level, GetHeroStr(unit, true))
+		totals.blockChance = totals.blockChance + chance
+		totals.blockAmount = totals.blockAmount + amount
 	end
 
 	local function rageStrikeStats(unit, totals)
@@ -16331,8 +16364,8 @@ do
 				row.handle = ConvertAbilityRealLevelField(FourCC(row.field))
 			end
 		end
-		Damage.onBefore(onBeforeDamage)
 		Stats.addSource(rageStrikeStats, {live = true})
+		Stats.addSource(druidArmourStats, {live = true})
 		Items.onChanged(HeroPassives.refresh)
 		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, HeroPassives.refresh)
 		OnUnitDeindex(function()
@@ -18599,12 +18632,11 @@ SoulWarden = {
 	BLEED_TICKS = 4,
 	FORM_TIME = 15.00,
 	FORM_SCALE = 1.30,
-	FORM_BLOCK = 15,
+	FORM_BLOCK = 0.15,
 	FORM_WOLF_SPEED = 0.25,
 	FORM_WOLF_MOVE = 0.15,
 	BLOCK_FLAT = 20.00,
 	BLOCK_STR = 0.25,
-	BLOCK_MINIMUM = 3.00,
 	PRIMAL_SHARE = 0.25,
 	BEAST_TAUNT = 300.00,
 	BEAST_TAUNT_STEP = 3.00,
@@ -18624,9 +18656,9 @@ do
 	local REND_BONUS = {0.15, 0.17, 0.19, 0.21, 0.23}
 	local FORM_REDUCTION = {0.20, 0.25, 0.30, 0.35, 0.40}
 	local FORM_LIFESTEAL = {0.15, 0.17, 0.19, 0.21, 0.23}
-	local BLOCK_CHANCE = {25, 27, 29, 31, 33}
+	local BLOCK_CHANCE = {0.25, 0.27, 0.29, 0.31, 0.33}
 	local WOLF_SPEED = {0.10, 0.12, 0.14, 0.16, 0.18}
-	local DODGE_CHANCE = {8, 9, 10, 11, 12}
+	local DODGE_CHANCE = {0.08, 0.09, 0.10, 0.11, 0.12}
 	local LEAP_EFFECT = "Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl"
 	local BOUND_EFFECT = "Abilities\\Spells\\NightElf\\SpiritOfVengeance\\SpiritOfVengeanceBirthMissile.mdl"
 	local REND_EFFECT = "Objects\\Spawnmodels\\Critters\\Albatross\\CritterBloodAlbatross.mdl"
@@ -18636,10 +18668,6 @@ do
 	local forms = {}
 	local modes = {}
 	local beasts = {}
-
-	function SoulWarden.roll(chance)
-		return GetRandomInt(1, 100) <= chance
-	end
 
 	-- Primal Balance: base damage that makes every STR, AGI and INT point worth PRIMAL_SHARE attack, minus what the engine gives for the primary.
 	function SoulWarden.primalDelta(str, agi, int, engineBonus)
@@ -18693,6 +18721,17 @@ do
 		return SoulWarden.BLOCK_FLAT + SoulWarden.BLOCK_STR * str
 	end
 
+	-- Primal Balance: dodge in Wolf mode, block in Bear mode (more while a Spirit Form cast in Bear mode lasts).
+	function SoulWarden.primalStats(level, mode, bearForm, str)
+		if level <= 0 then
+			return 0.00, 0.00, 0.00
+		end
+		if mode == "wolf" then
+			return DODGE_CHANCE[level], 0.00, 0.00
+		end
+		return 0.00, BLOCK_CHANCE[level] + (bearForm and SoulWarden.FORM_BLOCK or 0.00), SoulWarden.block(str)
+	end
+
 	function SoulWarden.formOf(unit)
 		local form = forms[unit]
 		if form ~= nil and form.ends > Clock.now() then
@@ -18703,15 +18742,6 @@ do
 
 	function SoulWarden.inForm(unit)
 		return SoulWarden.formOf(unit) ~= nil
-	end
-
-	function SoulWarden.blockChance(unit)
-		local level = GetUnitAbilityLevel(unit, PRIMAL)
-		if level == 0 then
-			return 0
-		end
-		local form = SoulWarden.formOf(unit)
-		return BLOCK_CHANCE[level] + ((form ~= nil and form.mode == "bear") and SoulWarden.FORM_BLOCK or 0)
 	end
 
 	function SoulWarden.beastsOf(unit)
@@ -19003,24 +19033,17 @@ do
 		end
 	end
 
-	-- Registered in init, after Difficulty, so the block takes a flat amount off the final hit like Druid Armour.
-	local function onPrimalBalance(event)
-		local target = event.target
-		if not event.isAttack or target == nil or event.amount <= 0 then
-			return
-		end
-		local level = GetUnitAbilityLevel(target, PRIMAL)
+	local function primalBalanceStats(unit, totals)
+		local level = GetUnitAbilityLevel(unit, PRIMAL)
 		if level == 0 then
 			return
 		end
-		if SoulWarden.mode(target) == "bear" then
-			if SoulWarden.roll(SoulWarden.blockChance(target)) then
-				event.amount = HeroPassives.blocked(event.amount, SoulWarden.block(GetHeroStr(target, true)), SoulWarden.BLOCK_MINIMUM)
-			end
-		elseif SoulWarden.roll(DODGE_CHANCE[level]) then
-			event.amount = 0.00
-			floating(target, "dodge", 140, 200, 255)
-		end
+		local str = GetHeroStr(unit, true)
+		local form = SoulWarden.formOf(unit)
+		local dodge, chance, amount = SoulWarden.primalStats(level, SoulWarden.modeOf(str, GetHeroAgi(unit, true)), form ~= nil and form.mode == "bear", str)
+		totals.dodge = totals.dodge + dodge
+		totals.blockChance = totals.blockChance + chance
+		totals.blockAmount = totals.blockAmount + amount
 	end
 
 	local function onAfterDamage(event)
@@ -19042,7 +19065,7 @@ do
 	Damage.onAfter(onAfterDamage)
 
 	function SoulWarden.init()
-		Damage.onBefore(onPrimalBalance)
+		Stats.addSource(primalBalanceStats, {live = true})
 		OnUnitDeindex(function()
 			local unit = GetIndexedUnit()
 			if forms[unit] ~= nil then
@@ -29074,7 +29097,18 @@ function InitTrig_Configuration()
 	TriggerAddAction(gg_trg_Configuration, Trig_ConfigurationActions)
 end
 
+local function defenseTag(text, target)
+	local tag = CreateTextTagUnitBJ(text, target, 0.00, 10.00, 100.00, 100.00, 100.00, 0.00)
+	SetTextTagVelocityBJ(tag, 100.00, GetRandomReal(70.00, 110.00))
+	SetTextTagPermanent(tag, false)
+	SetTextTagLifespan(tag, udg_Text_Duration)
+	SetTextTagFadepoint(tag, 0.65)
+end
+
 Damage.onAfter(function(event)
+	if event.blocked ~= nil then
+		defenseTag("Block", event.target)
+	end
 	if event.amount <= 0 then
 		return
 	end
@@ -29110,11 +29144,7 @@ Damage.onAfter(function(event)
 end)
 
 Damage.onAvoided(function(event)
-	local tag = CreateTextTagUnitBJ(event.avoided == "dodge" and "Dodge" or "Parry", event.target, 0.00, 10.00, 100.00, 100.00, 100.00, 0.00)
-	SetTextTagVelocityBJ(tag, 100.00, GetRandomReal(70.00, 110.00))
-	SetTextTagPermanent(tag, false)
-	SetTextTagLifespan(tag, udg_Text_Duration)
-	SetTextTagFadepoint(tag, 0.65)
+	defenseTag(event.avoided == "dodge" and "Dodge" or "Parry", event.target)
 end)
 SkillBooks = {}
 
@@ -31549,7 +31579,8 @@ StatPanelRules = {
 	DASH = "-",
 	GREEN = "|cff40ff40",
 	WHITE = "|cffffffff",
-	STATS = {"critChance", "critDamage", "spellCritChance", "spellCritDamage", "castingSpeed", "dodge", "parry", "spellPower", "healPower"},
+	STATS = {"critChance", "critDamage", "spellCritChance", "spellCritDamage", "castingSpeed", "dodge", "parry", "spellPower", "healPower",
+		"blockChance", "blockAmount"},
 }
 
 do
@@ -31586,6 +31617,13 @@ do
 
 	function R.armor(x)
 		return trim(x)
+	end
+
+	function R.block(pair)
+		if pair[1] > 0 then
+			return R.percent(pair[1]) .. " (" .. R.integer(pair[2]) .. ")"
+		end
+		return R.percent(0)
 	end
 
 	function R.range(pair)
@@ -31629,7 +31667,7 @@ do
 			reduction = R.reduction(input.armor),
 			dodge = dodge,
 			parry = parry,
-			block = input.block,
+			block = {CombatStats.blockChance(s.blockChance), s.blockChance > 0 and s.blockAmount or 0},
 			moveSpeed = input.moveSpeed,
 			spellPower = s.spellPower,
 			healPower = s.healPower,
@@ -31675,7 +31713,6 @@ do
 			attackSpeed = 0,
 			armor = own.armor ~= nil and own.armor or input.armor,
 			moveSpeed = input.defaultMoveSpeed,
-			block = 0,
 			stats = stats,
 		}
 	end
@@ -31718,7 +31755,7 @@ do
 			{key = "reduction", label = "Damage Reduction", format = R.percent},
 			{key = "dodge", label = "Dodge", format = R.percent},
 			{key = "parry", label = "Parry", format = R.percent},
-			{key = "block", label = "Block", format = R.percent},
+			{key = "block", label = "Block", format = R.block, better = function(a, b) return higher(a[1], b[1]) or higher(a[2], b[2]) end},
 			{key = "moveSpeed", label = "Move Speed", format = R.integer},
 		}},
 		{title = "Spell", rows = {
@@ -31997,14 +32034,6 @@ do
 		return life, mana, speed
 	end
 
-	function StatPanel.blockChance(hero)
-		local chance = HeroPassives.blockChance(hero)
-		if SoulWarden.mode(hero) == "bear" then
-			chance = math.max(chance, SoulWarden.blockChance(hero))
-		end
-		return chance / 100
-	end
-
 	local function alive(unit)
 		return unit ~= nil and GetUnitTypeId(unit) ~= 0
 	end
@@ -32043,7 +32072,6 @@ do
 			armor = BlzGetUnitArmor(hero),
 			moveSpeed = GetUnitMoveSpeed(hero),
 			defaultMoveSpeed = GetUnitDefaultMoveSpeed(hero),
-			block = StatPanel.blockChance(hero),
 			stats = stats,
 			own = owns[hero],
 		}

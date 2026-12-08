@@ -130,6 +130,8 @@ abilities it added to every unit are gone; the two ability objects stay in the o
 - Dodge and parry (`Damage.rules.avoid`): an attack (not a `Damage.deal` hit) on a unit with the stats may be avoided before
   the crit step: amount 0 (`BlzSetEventDamage(0)`), `event.avoided` = `"dodge"` / `"parry"`, and only the
   `Damage.onAvoided(fn(event))` handlers run (no `onBefore`, `onFinal`, `onAfter`).
+- Block (`Damage.rules.block`): on an attack that was not avoided, after every `onBefore` handler and before the
+  `onFinal` ones, the rule returns the amount left; a lower amount sets `event.blocked` (the amount taken).
 - `Damage.deal(source, target, amount, kind)`: `Damage.PHYSICAL` = `ATTACK_TYPE_MELEE` + `DAMAGE_TYPE_NORMAL`
   (armor and the "Normal" row of the damage table apply), `Damage.ELEMENTAL` = `ATTACK_TYPE_NORMAL` +
   `DAMAGE_TYPE_MAGIC` (armor ignored, "Spells" row applies). The kind is attached to the hit it causes

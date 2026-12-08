@@ -101,9 +101,16 @@ function Damage.deal(source, target, amount, kind)
 	end
 	return true, event.amount
 end
--- An attack crits like the engine: forced by a critIf predicate, else by the source's crit chance.
+-- Dodge, parry and block roll 0.0 (pass) while defenseRolls is true, else 0.99 (fail).
+local defenseRolls = false
+local function defenseRandom() return defenseRolls and 0.0 or 0.99 end
+-- An attack runs like the engine: avoided by dodge or parry, then crit (forced by a critIf predicate, else by the source's
+-- crit chance), the onBefore handlers and the block.
 local function attack(source, target, amount)
 	local event = {source = source, target = target, amount = amount, kind = Damage.PHYSICAL, isAttack = true, isSpell = false}
+	if CombatStats.avoid(Stats.get(target, "dodge"), Stats.get(target, "parry"), defenseRandom) ~= nil then
+		return 0
+	end
 	local forced = false
 	for _, fn in ipairs(forcers) do forced = forced or fn(event) end
 	local factor = CombatStats.critFactor(Stats.get(source, "critChance"), Stats.get(source, "critDamage"), forced, function() return GetRandomReal(0, 1) end)
@@ -111,6 +118,7 @@ local function attack(source, target, amount)
 		event.amount, event.crit = event.amount * factor, true
 	end
 	for _, fn in ipairs(before) do fn(event) end
+	event.amount = CombatStats.block(event.amount, Stats.get(target, "blockChance"), Stats.get(target, "blockAmount"), defenseRandom)
 	dealt[#dealt + 1] = event
 	for _, fn in ipairs(after) do fn(event) end
 	return event.amount
@@ -121,7 +129,7 @@ Heal = {apply = function(source, target, amount)
 	return amount
 end}
 Events = {onUnit = function() end}
-HeroPassives = {BLOCK_CHANCE = 25}
+HeroPassives = {}
 dofile(root .. "/src/core/combat_stats.lua")
 
 local dashes = {}
@@ -157,7 +165,7 @@ local function reset()
 end
 
 -- Soul Warden
-local wardenDeltas, stuns, summoned, rolls = {}, {}, {}, true
+local wardenDeltas, stuns, summoned = {}, {}, {}
 UnitDeltas = {
 	set = function(u, key, field, amount) wardenDeltas[u] = wardenDeltas[u] or {}; wardenDeltas[u][key .. field] = amount end,
 	get = function(u, key, field) return (wardenDeltas[u] or {})[key .. field] or 0 end,
@@ -165,7 +173,16 @@ UnitDeltas = {
 }
 local statsGet = Stats.get
 dofile(root .. "/src/core/stats.lua")
-Stats.get = statsGet
+local wardenSources = {}
+Stats.addSource = function(fn, opts)
+	check(opts ~= nil and opts.live, "Primal Balance is a live source")
+	wardenSources[#wardenSources + 1] = fn
+end
+Stats.get = function(u, stat)
+	local totals = {dodge = 0, parry = 0, blockChance = 0, blockAmount = 0}
+	for _, fn in ipairs(wardenSources) do fn(u, totals) end
+	return statsGet(u, stat) + (totals[stat] or 0)
+end
 UNIT_IF_PRIMARY_ATTRIBUTE = "primary"
 function BlzGetUnitIntegerField(u, field) return field == "primary" and (u.primary or 1) or 0 end
 DummyCast = {target = function(source, code, level, order, target) stuns[#stuns + 1] = {code = code, order = order, target = target}; return true end}
@@ -193,19 +210,26 @@ function Sin(a) return math.sin(a) end
 bj_DEGTORAD = math.pi / 180
 function IssueTargetOrderById(u, order, target) u.ordered = target end
 function IssuePointOrder() return true end
-HeroPassives.blocked = function(amount, block, minimum)
-	if amount <= minimum then return amount end
-	return math.max(amount - block, minimum)
-end
 dofile(root .. "/src/heroes/spells/soul_warden.lua")
+local beforeCount = #before
 SoulWarden.init()
-SoulWarden.roll = function() return rolls end
+check(#wardenSources == 1, "Primal Balance feeds Stats")
 check(registered.A2U1 and registered.A2U2 and registered.A2U3 and registered.A2U5, "Soul Warden skills registered")
 check(SoulWarden.boundFactor(0.20, false) == 0.80 and SoulWarden.boundFactor(0.20, true) == 1.00 and SoulWarden.boundFactor(nil, false) == 1.00, "bound factor")
 check(SoulWarden.PRIMAL_SHARE == 0.25 and SoulWarden.primalDelta(79, 49, 32, 39) == 40 - 39 and SoulWarden.primalDelta(30, 30, 31, 15) == 22 - 15, "Primal Balance: 0.25 per stat point minus the engine's primary bonus")
 check(SoulWarden.modeOf(30, 30) == "bear" and SoulWarden.modeOf(30, 31) == "wolf", "STR >= AGI is Bear, else Wolf")
 check(near(SoulWarden.speedDelta(2.0, 0.25), 1.6 - 2.0), "attack speed +25 % shortens the cooldown to 1 / 1.25")
-check(near(SoulWarden.block(100), 45) and SoulWarden.dodgeChance(1) == 8 and SoulWarden.dodgeChance(5) == 12 and near(SoulWarden.wolfSpeed(5), 0.18), "Primal Balance numbers")
+check(near(SoulWarden.block(100), 45) and near(SoulWarden.dodgeChance(1), 0.08) and near(SoulWarden.dodgeChance(5), 0.12) and near(SoulWarden.wolfSpeed(5), 0.18), "Primal Balance numbers")
+for level = 1, 5 do
+	local dodge, chance, amount = SoulWarden.primalStats(level, "wolf", false, 100)
+	check(near(dodge, 0.07 + 0.01 * level) and chance == 0 and amount == 0, "Wolf level " .. level .. ": dodge only")
+	dodge, chance, amount = SoulWarden.primalStats(level, "bear", false, 100)
+	check(dodge == 0 and near(chance, 0.23 + 0.02 * level) and near(amount, 45), "Bear level " .. level .. ": block only")
+	dodge, chance = SoulWarden.primalStats(level, "bear", true, 100)
+	check(near(chance, 0.38 + 0.02 * level), "Bear level " .. level .. " in Spirit Form: +15 points")
+	check(near(select(1, SoulWarden.primalStats(level, "wolf", true, 100)), 0.07 + 0.01 * level), "a Bear form does not add to the Wolf's dodge")
+end
+check(select(1, SoulWarden.primalStats(0, "wolf", false, 100)) == 0 and select(2, SoulWarden.primalStats(0, "bear", true, 100)) == 0, "no Primal Balance, no stats")
 check(near(SoulWarden.rendBonus(1), 0.15) and near(SoulWarden.rendBonus(5), 0.23) and near(SoulWarden.formLifesteal(2), 0.17), "Rend and Wolf form lifesteal grow 2 % per level")
 local bearStats, bears = SoulWarden.beastStats("bear", 100, 40)
 local wolfStats, wolves = SoulWarden.beastStats("wolf", 40, 100)
@@ -227,13 +251,13 @@ do
 	check(#dealt == 2 and near(dealt[1].amount, leap) and dealt[1].kind == Damage.PHYSICAL, "leap hits the two enemies near the landing: " .. #dealt)
 	check(SkillMarks.get(e1, "spirit_bound", bear) ~= nil and SkillMarks.get(e1, "spirit_rend") == nil and SkillMarks.get(far, "spirit_bound") == nil, "Bear: landing enemies bound, far one not")
 	check(near(attack(e1, ally, 100), 80), "bound enemy hits an ally for 80")
-	rolls = false
+	defenseRolls = false
 	check(near(attack(e1, bear, 100), 100), "bound enemy hits the Warden for 100")
-	rolls = true
+	defenseRolls = true
 	check(near(attack(far, bear, 100), 100 - SoulWarden.block(120)), "Bear block: 20 + 0.25 x STR")
-	check(SoulWarden.blockChance(bear) == 25, "Bear block chance 25 %")
+	check(near(Stats.get(bear, "blockChance"), 0.25) and near(Stats.get(bear, "blockAmount"), 50) and Stats.get(bear, "dodge") == 0, "Bear: 25 % to block 20 + 0.25 x STR, no dodge")
 	advance(6.1)
-	rolls = false
+	defenseRolls = false
 	check(near(attack(e1, ally, 100), 100), "bond over after 6 s")
 
 	dealt = {}
@@ -242,7 +266,7 @@ do
 	check(#dealt == 1 and near(dealt[1].amount, maul) and #stuns == 1 and stuns[1].code == "A2U8" and stuns[1].target == e1, "Bear Maul: hit and stun")
 	registered.A2U1(bear, nil, 2, 420, 0)
 	registered.A2U3(bear, nil, 1)
-	check(SoulWarden.inForm(bear) and near(bear.scale, 1.3) and SoulWarden.blockChance(bear) == 40, "Bear form: model grows, block chance 40")
+	check(SoulWarden.inForm(bear) and near(bear.scale, 1.3) and near(Stats.get(bear, "blockChance"), 0.40), "Bear form: model grows, block chance 40 %")
 	check(near(attack(far, bear, 100), 80), "Bear form: 100 -> 80")
 	dealt = {}
 	registered.A2U2(bear, e1, 1)
@@ -281,10 +305,12 @@ do
 	local e2 = unit(5, 450, 100, {life = 100000})
 	SoulWarden.refresh(wolf)
 	check(wolf.abilities.A2U7 == 1 and wolf.abilities.A2U6 == nil, "Wolf mode shown")
+	check(near(Stats.get(wolf, "dodge"), 0.09) and Stats.get(wolf, "blockChance") == 0 and Stats.get(wolf, "blockAmount") == 0, "Wolf L2: 9 % dodge, no block")
+	check(SoulWarden.roll == nil and #before == beforeCount, "no private dodge roll and no Primal Balance damage handler")
 	check(near(UnitDeltas.get(wolf, "A2U4", "attackCooldown"), 2.0 / 1.12 - 2.0), "Wolf L2: +12 % attack speed")
-	rolls = true
+	defenseRolls = true
 	check(attack(e1, wolf, 100) == 0, "Wolf dodges an attack")
-	rolls = false
+	defenseRolls = false
 	check(near(attack(e1, wolf, 100), 100), "no dodge on a failed roll")
 	registered.A2U1(wolf, nil, 1, 400, 50)
 	check(SkillMarks.get(e1, "spirit_rend", wolf) ~= nil and SkillMarks.get(e1, "spirit_bound") == nil, "Wolf leap rends instead of binding")
@@ -298,12 +324,12 @@ do
 	for i = 2, #dealt do bled = bled + dealt[i].amount end
 	check(#dealt == 5 and near(bled, maul * 0.4 * 1.5 * 1.15), "bleed: 4 ticks of 40 % x 1.5 on a rent target (rend applies): " .. bled)
 	registered.A2U3(wolf, nil, 1)
-	check(SoulWarden.inForm(wolf) and near(wolf.scale, 1.0) and SoulWarden.blockChance(wolf) == 27, "Wolf form keeps the scale")
+	check(SoulWarden.inForm(wolf) and near(wolf.scale, 1.0) and Stats.get(wolf, "blockChance") == 0, "Wolf form keeps the scale, no block in Wolf mode")
 	check(near(UnitDeltas.get(wolf, "A2U4", "attackCooldown"), 2.0 / (1 + 0.12 + 0.25) - 2.0) and near(UnitDeltas.get(wolf, "A2U4", "moveSpeed"), 250 * 0.15), "Wolf form: +25 % attack speed, +15 % move speed")
 	healed = {}
 	attack(wolf, e2, 200)
 	check(#healed == 1 and near(healed[1].amount, 200 * 1.15 * 0.15), "Wolf form lifesteal 15 % of the landed hit")
-	rolls = false
+	defenseRolls = false
 	check(near(attack(e2, wolf, 100), 100), "Wolf form takes full damage")
 	advance(now + 15.1)
 	check(near(UnitDeltas.get(wolf, "A2U4", "attackCooldown"), 2.0 / 1.12 - 2.0) and UnitDeltas.get(wolf, "A2U4", "moveSpeed") == 0, "speeds back after the form")

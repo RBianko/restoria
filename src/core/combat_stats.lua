@@ -1,6 +1,7 @@
 CombatStats = {
 	CRIT_BASE = 1.50,
 	AVOID_CAP = 0.50,
+	BLOCK_MINIMUM = 3.00,
 }
 
 do
@@ -40,7 +41,7 @@ do
 		return dodge * k, parry * k
 	end
 
-	-- Dodge rolls first, parry only when dodge failed; the block passive runs later, on what is left.
+	-- Dodge rolls first, parry only when dodge failed; block runs later, on what is left.
 	function CombatStats.avoid(dodge, parry, random)
 		dodge, parry = CombatStats.avoidChances(dodge, parry)
 		if dodge > 0 and random() < dodge then
@@ -50,6 +51,31 @@ do
 			return "parry"
 		end
 		return nil
+	end
+
+	-- A hit of the minimum or less is untouched, a bigger one never drops below it.
+	function CombatStats.blocked(amount, block, minimum)
+		minimum = minimum or CombatStats.BLOCK_MINIMUM
+		if amount <= minimum then
+			return amount
+		end
+		return math.max(amount - block, minimum)
+	end
+
+	function CombatStats.blockChance(chance)
+		return math.max(0.00, math.min(1.00, chance))
+	end
+
+	-- Returns the amount left; not part of the avoidance cap.
+	function CombatStats.block(amount, chance, block, random)
+		chance = CombatStats.blockChance(chance)
+		if chance <= 0 or amount <= 0 or block <= 0 then
+			return amount
+		end
+		if chance < 1.00 and random() >= chance then
+			return amount
+		end
+		return CombatStats.blocked(amount, block)
 	end
 
 	local function crit(source, kind, forced)
@@ -63,6 +89,9 @@ do
 		end
 		Damage.rules.avoid = function(event)
 			return CombatStats.avoid(Stats.get(event.target, "dodge"), Stats.get(event.target, "parry"), CombatStats.random)
+		end
+		Damage.rules.block = function(event)
+			return CombatStats.block(event.amount, Stats.get(event.target, "blockChance"), Stats.get(event.target, "blockAmount"), CombatStats.random)
 		end
 		Heal.rules.crit = function(source)
 			return crit(source, "heal", false)

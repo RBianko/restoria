@@ -484,7 +484,7 @@ The top-right multiboard: player name, hero (icon + class), level, gear score (G
   | `bossHp` = (n + 1) / 2 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 |
   | `creepHp` | 1 | 1 | 1.1 | 1.2 | 1.3 | 1.4 | 1.5 |
 
-- Hostile damage: one `Damage.onBefore` handler multiplies every damage event whose target is owned by a user and whose source is owned by a non-user enemy of that user (attacks melee or ranged, spells, boss scripts and `Damage.deal` alike, each event once). Registered at init, after Balar's root handler (which zeroes the stock nova) and before `HeroPassives` (Druid Armour blocks from the scaled hit).
+- Hostile damage: one `Damage.onBefore` handler multiplies every damage event whose target is owned by a user and whose source is owned by a non-user enemy of that user (attacks melee or ranged, spells, boss scripts and `Damage.deal` alike, each event once). Registered at init, after Balar's root handler (which zeroes the stock nova); the Block rule runs after every `onBefore` handler, so a block comes off the scaled hit.
 - Boss HP: `Boss.maxHp` = `Boss.baseHp` x `bossHp[n]`, `Boss.playingUsers` = `Difficulty.players` (single source; applied when the boss is idle, see `bosses.md`).
 - Creep HP: the creep set is the creep respawn set (`CreepRespawnSlot`, so no bosses, boss adds or dummies). `Difficulty.addCreep` registers a unit with its current max HP as base and sets `base x creepHp[n]` (rounded) keeping the life proportion: preplaced creeps when the respawn system starts, every respawned creep when it is created. When n changes, living registered creeps are rescaled from their base (no compounding); dead ones are skipped until they respawn.
 - No attack speed scaling.

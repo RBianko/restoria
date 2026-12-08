@@ -56,14 +56,6 @@ do
 		return life, mana, speed
 	end
 
-	function StatPanel.blockChance(hero)
-		local chance = HeroPassives.blockChance(hero)
-		if SoulWarden.mode(hero) == "bear" then
-			chance = math.max(chance, SoulWarden.blockChance(hero))
-		end
-		return chance / 100
-	end
-
 	local function alive(unit)
 		return unit ~= nil and GetUnitTypeId(unit) ~= 0
 	end
@@ -102,7 +94,6 @@ do
 			armor = BlzGetUnitArmor(hero),
 			moveSpeed = GetUnitMoveSpeed(hero),
 			defaultMoveSpeed = GetUnitDefaultMoveSpeed(hero),
-			block = StatPanel.blockChance(hero),
 			stats = stats,
 			own = owns[hero],
 		}

@@ -400,8 +400,9 @@ do
 			BlzSetUnitDiceNumber(source, 1, 0)
 			BlzSetUnitDiceSides(source, 1, 0)
 			IssueTargetOrder(source, "attack", hero)
-			local function hitOnce(chance)
-				HeroPassives.BLOCK_CHANCE = chance
+			local random = CombatStats.random
+			local function hitOnce(roll)
+				CombatStats.random = function() return roll end
 				local since = #events
 				local found = nil
 				AT_WaitUntil(function()
@@ -415,16 +416,24 @@ do
 				end, 6, 0.1)
 				return found
 			end
-			local plain = hitOnce(0)
-			local blocked = hitOnce(100)
-			HeroPassives.BLOCK_CHANCE = 25
-			local expected = HeroPassives.druidBlock(2, GetHeroStr(hero, true))
-			AT_Log("INFO A01B: plain " .. tostring(plain) .. ", blocked " .. tostring(blocked) .. ", block " .. expected)
-			AT_Check(plain ~= nil and blocked ~= nil, "no attack events")
-			AT_Check(near(plain - blocked, expected, 0.05), "A01B blocked " .. (plain - blocked) .. ", formula " .. expected)
-			AT_Equal(realField(hero, "A01B", "Ssk3", 2), 0.0, "stock reduction zeroed")
+			local ok, err = pcall(function()
+				local expected = HeroPassives.druidBlock(2, GetHeroStr(hero, true))
+				AT_Check(near(Stats.get(hero, "blockChance"), 0.25, 0.0001), "A01B block chance " .. Stats.get(hero, "blockChance"))
+				AT_Check(near(Stats.get(hero, "blockAmount"), expected, 0.0001), "A01B block amount " .. Stats.get(hero, "blockAmount") .. ", formula " .. expected)
+				local plain = hitOnce(0.99)
+				local blocked = hitOnce(0.00)
+				AT_Log("INFO A01B: plain " .. tostring(plain) .. ", blocked " .. tostring(blocked) .. ", block " .. expected)
+				AT_Check(plain ~= nil and blocked ~= nil, "no attack events")
+				AT_Check(near(plain - blocked, expected, 0.05), "A01B blocked " .. (plain - blocked) .. ", formula " .. expected)
+				AT_Check(near(hitOnce(0.2499), blocked, 0.05) and near(hitOnce(0.2501), plain, 0.05), "A01B blocks on a roll under 25 % only")
+				AT_Equal(realField(hero, "A01B", "Ssk3", 2), 0.0, "stock reduction zeroed")
+			end)
+			CombatStats.random = random
 			SetUnitInvulnerable(hero, true)
 			RemoveUnit(source)
+			if not ok then
+				error(err, 0)
+			end
 		end)
 	end)
 

@@ -14,7 +14,7 @@ do
 
 	local events = {}
 	Damage.onAfter(function(e)
-		events[#events + 1] = {source = e.source, target = e.target, amount = e.amount, kind = e.kind, isAttack = e.isAttack, crit = e.crit}
+		events[#events + 1] = {source = e.source, target = e.target, amount = e.amount, kind = e.kind, isAttack = e.isAttack, crit = e.crit, blocked = e.blocked}
 	end)
 	local heals = {}
 	Heal.onApplied(function(source, target, healed)
@@ -378,6 +378,139 @@ do
 			AT_Check(total >= 150, "attackers too slow: " .. total)
 			AT_Check(share >= 0.40 and share <= 0.60, "avoided share " .. string.format("%.3f", share) .. " not near the 50 % cap")
 			AT_Check(dodged > total * 0.15 and parried > total * 0.12, "both dodge and parry happen")
+		end)
+	end)
+
+	local function attacksLanded(since, hero)
+		local list = {}
+		for i = since + 1, #events do
+			local e = events[i]
+			if e.target == hero and e.isAttack then
+				list[#list + 1] = e
+			end
+		end
+		return list
+	end
+
+	-- Records the text of every damage printer tag while fn runs.
+	local function withTags(fn)
+		local texts = {}
+		local original = CreateTextTagUnitBJ
+		CreateTextTagUnitBJ = function(text, u, ...)
+			texts[#texts + 1] = {text = text, unit = u}
+			return original(text, u, ...)
+		end
+		local ok, err = pcall(fn, texts)
+		CreateTextTagUnitBJ = original
+		if not ok then
+			error(err, 0)
+		end
+	end
+
+	local function tagsOn(texts, unit, text)
+		local n = 0
+		for _, t in ipairs(texts) do
+			if t.unit == unit and t.text == text then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	AT_Test("cs_block_auto_attacks", function()
+		withHero("H001", 20, function(hero)
+			tank(hero)
+			local melee = attackers(hero, 1, 0.5)[1]
+			forceRolls(0.99)
+			local since = #events
+			AT_Check(AT_WaitUntil(function() return #attacksLanded(since, hero) >= 2 end, 6, 0.05), "no plain attacks")
+			local plain = attacksLanded(since, hero)[2].amount
+			AT_Check(attacksLanded(since, hero)[2].blocked == nil, "a hit without the stat is marked blocked")
+			bonus[hero] = {blockChance = 0.25, blockAmount = 5}
+			withTags(function(texts)
+				forceRolls(0.2499)
+				since = #events
+				AT_Check(AT_WaitUntil(function() return #attacksLanded(since, hero) >= 2 end, 6, 0.05), "no blocked attacks")
+				local list = attacksLanded(since, hero)
+				AT_Log("INFO cs_block: plain " .. plain .. ", blocked " .. list[2].amount)
+				for _, e in ipairs(list) do
+					AT_Check(math.abs(plain - 5 - e.amount) < 0.05 and math.abs(e.blocked - 5) < 0.05, "a blocked hit " .. e.amount .. ", plain " .. plain)
+				end
+				AT_Check(tagsOn(texts, hero, "Block") >= #list, "a blocked hit floats Block: " .. tagsOn(texts, hero, "Block") .. " of " .. #list)
+				forceRolls(0.2501)
+				local blocks = tagsOn(texts, hero, "Block")
+				since = #events
+				AT_Check(AT_WaitUntil(function() return #attacksLanded(since, hero) >= 2 end, 6, 0.05), "no attacks after the roll failed")
+				for _, e in ipairs(attacksLanded(since, hero)) do
+					AT_Check(math.abs(plain - e.amount) < 0.05 and e.blocked == nil, "a roll over the chance blocks nothing: " .. e.amount)
+				end
+				AT_Equal(tagsOn(texts, hero, "Block"), blocks, "no Block tag on an unblocked hit")
+			end)
+
+			bonus[hero] = {blockChance = 1.50, blockAmount = 1000}
+			forceRolls(0.999)
+			since = #events
+			AT_Check(AT_WaitUntil(function() return #attacksLanded(since, hero) >= 2 end, 6, 0.05), "no attacks at a chance over 100 %")
+			for _, e in ipairs(attacksLanded(since, hero)) do
+				AT_Check(math.abs(e.amount - CombatStats.BLOCK_MINIMUM) < 0.01, "a block chance over 100 % blocks every hit down to the floor: " .. e.amount)
+			end
+
+			bonus[hero] = {dodge = 1.00, blockChance = 1.00, blockAmount = 5}
+			withTags(function(texts)
+				forceRolls(0.00)
+				local sinceAvoided = #avoided
+				since = #events
+				AT_Check(AT_WaitUntil(function() return avoidedSince(sinceAvoided, hero, "dodge") >= 2 end, 6, 0.05), "no dodged attacks")
+				AT_Equal(#attacksLanded(since, hero), 0, "a dodged attack landed")
+				AT_Equal(tagsOn(texts, hero, "Block"), 0, "a dodged attack is never blocked")
+				AT_Check(tagsOn(texts, hero, "Dodge") >= 2, "a dodged attack floats Dodge")
+			end)
+			IssueImmediateOrder(melee, "stop")
+			PauseUnit(melee, true)
+			bonus[hero] = {blockChance = 1.00, blockAmount = 5}
+			since = #events
+			Damage.deal(melee, hero, 100, Damage.PHYSICAL)
+			AT_Check(#events > since and events[#events].blocked == nil, "a skill is never blocked")
+		end)
+	end)
+
+	-- Primal Balance A2U4 in Wolf mode: its dodge is the dodge stat, rolled by the avoid rule under the 50 % cap.
+	AT_Test("cs_wolf_dodge_stat", function()
+		withHero("H00X", 45, function(hero)
+			tank(hero)
+			learn(hero, "A2U4", 5)
+			SetHeroAgi(hero, GetHeroStr(hero, true) + 20, true)
+			HeroPassives.refresh(hero)
+			AT_Equal(SoulWarden.mode(hero), "wolf", "Wolf mode")
+			AT_Check(math.abs(Stats.get(hero, "dodge") - 0.12) < 0.0001, "Wolf L5 dodge 12 %: " .. Stats.get(hero, "dodge"))
+			AT_Equal(Stats.get(hero, "blockChance"), 0, "no block in Wolf mode")
+			local melee = attackers(hero, 1, 0.5)[1]
+			withTags(function(texts)
+				forceRolls(0.1199)
+				local sinceAvoided, sinceEvents, life = #avoided, #events, GetWidgetLife(hero)
+				AT_Check(AT_WaitUntil(function() return avoidedSince(sinceAvoided, hero, "dodge") >= 2 end, 6, 0.05), "the wolf did not dodge")
+				AT_Equal(landedOn(sinceEvents, hero), 0, "a dodged attack reaches no onAfter handler")
+				AT_Check(math.abs(GetWidgetLife(hero) - life) < 0.5, "dodged attacks dealt " .. (life - GetWidgetLife(hero)))
+				AT_Check(tagsOn(texts, hero, "Dodge") >= 2, "a dodge floats the standard Dodge tag")
+			end)
+			forceRolls(0.1201)
+			local sinceEvents = #events
+			AT_Check(AT_WaitUntil(function() return landedOn(sinceEvents, hero) >= 2 end, 6, 0.05), "a roll over 12 % was dodged")
+
+			-- Stands in for dodge items: the stat sums items and sources the same way.
+			bonus[hero] = {dodge = 0.50}
+			local dodge = Stats.get(hero, "dodge")
+			local capped = CombatStats.avoidChances(dodge, Stats.get(hero, "parry"))
+			AT_Log("INFO cs_wolf_dodge_stat: dodge " .. dodge .. ", capped " .. capped)
+			AT_Check(math.abs(dodge - 0.62) < 0.0001 and math.abs(capped - CombatStats.AVOID_CAP) < 0.0001, "wolf and item dodge add up and stay under the cap")
+			forceRolls(0.4999)
+			local sinceAvoided = #avoided
+			AT_Check(AT_WaitUntil(function() return avoidedSince(sinceAvoided, hero, "dodge") >= 2 end, 6, 0.05), "no dodge under the cap")
+			forceRolls(0.5001)
+			sinceAvoided, sinceEvents = #avoided, #events
+			AT_Check(AT_WaitUntil(function() return landedOn(sinceEvents, hero) >= 3 end, 6, 0.05), "a roll over the 50 % cap was dodged")
+			AT_Equal(avoidedSince(sinceAvoided, hero), 0, "dodged over the cap")
+			IssueImmediateOrder(melee, "stop")
 		end)
 	end)
 
