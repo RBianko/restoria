@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_buffs
+import gen_item_values
 import gen_placed
 import mpq
 
@@ -151,6 +152,7 @@ def dry_run(root, scratch, changed):
         warnings = []
         out = gen_placed.generate(map_dir=scratch, root=root, warnings=warnings)
         out.update(gen_buffs.generate(map_dir=scratch, root=root))
+        out.update(gen_item_values.generate(map_dir=scratch))
         stale = gen_placed.stale(out, root)
         for line in warnings:
             print(line)
