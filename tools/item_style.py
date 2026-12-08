@@ -4,6 +4,7 @@ python3 -I tools/item_style.py quality    ops that recolor equipment names by qu
 python3 -I tools/item_style.py glossary   ops that rename stats in item tooltips (w3t) or, with w3h, set buff texts
 python3 -I tools/item_style.py names      ops that apply the name rules (w3t: Title Case, recipe pattern, utip = unam) or, with w3h, set buff names
 python3 -I tools/item_style.py lint       names, stat words and stat lines that break the rules (exit 1 if any)
+python3 -I tools/item_style.py tags       code, level, slot, value points and tag (even, signature: stat, unique) of every equipment item
 """
 import json
 import re
@@ -64,12 +65,12 @@ _CANON = {alias: name for alias, name in _TERMS}
 NEW_STATS = ["Critical Chance", "Critical Damage", "Spell Critical Chance", "Spell Critical Damage", "Casting Speed", "Dodge", "Parry"]
 PRICES = {
     "Damage": 3, "Strength": 4, "Agility": 4, "Intelligence": 4, "All Stats": 10, "Armor": 15,
-    "Health": 0.3, "Mana": 0.4, "Health Regeneration": 5, "Mana Regeneration": 15, "Movement Speed": 10,
+    "Health": 0.3, "Mana": 0.4, "Health Regeneration": 5, "Mana Regeneration": 0.4, "Movement Speed": 10,
     "Attack Speed": 10, "Spell Power": 10, "Heal Power": 10,
     "Critical Chance": 8, "Critical Damage": 2, "Spell Critical Chance": 6, "Spell Critical Damage": 1.5,
     "Casting Speed": 2, "Dodge": 5, "Parry": 5,
 }
-PERCENT = {"Attack Speed", "Spell Power", "Heal Power", *NEW_STATS}
+PERCENT = {"Attack Speed", "Spell Power", "Heal Power", "Mana Regeneration", *NEW_STATS}
 STAT_KEYS = {
     "Spell Power": "spellPower", "Heal Power": "healPower", "Critical Chance": "critChance", "Critical Damage": "critDamage",
     "Spell Critical Chance": "spellCritChance", "Spell Critical Damage": "spellCritDamage", "Casting Speed": "castingSpeed",
@@ -78,6 +79,7 @@ STAT_KEYS = {
 NEW_STAT_LEVEL = 25
 MAX_NEW_STATS = 2
 STAT_COUNT = (2, 4)
+SIGNATURE_COUNT = (2, 3)
 NEW_STAT_SLOTS = {
     "Critical Chance": {"physical weapon", "gloves", "ring", "neck"},
     "Critical Damage": {"physical weapon", "ring", "neck"},
@@ -85,13 +87,49 @@ NEW_STAT_SLOTS = {
     "Spell Critical Damage": {"magic weapon", "orb", "neck"},
     "Casting Speed": {"magic weapon", "gloves"},
     "Dodge": {"boots", "cloak", "light armor"},
-    "Parry": {"melee weapon", "shield", "heavy armor"},
+    "Parry": {"shield", "chest"},
 }
-# Unique signatures: Parry only on shields and chests (owner, 2026-12-08); the classic stats where normal items keep them.
-SIGNATURE_STAT_SLOTS = dict(NEW_STAT_SLOTS, Parry={"shield", "chest"})
+NON_WEAPONS = {"head", "chest", "boots", "cloak", "gloves", "ring", "neck", "belt", "shield", "orb"}
+CASTER_SLOTS = {"magic weapon", "orb", "ring", "neck", "head", "chest"}
+SLOTS = {
+    "Damage": {"physical weapon"},
+    "Attack Speed": {"physical weapon", "gloves"},
+    "Movement Speed": {"boots"},
+    "Spell Power": CASTER_SLOTS,
+    "Heal Power": CASTER_SLOTS,
+    "Armor": NON_WEAPONS - {"orb"},
+    "Health": NON_WEAPONS,
+    "Health Regeneration": NON_WEAPONS,
+    "Mana": NON_WEAPONS - {"shield"} | {"magic weapon"},
+    "Mana Regeneration": NON_WEAPONS - {"shield"} | {"magic weapon"},
+    **NEW_STAT_SLOTS,
+}
+SIGNATURE_SLOTS = {"Attack Speed": {"ring"}, "Casting Speed": {"ring"}}
+NEVER_SIGNATURE = {"Armor", "Dodge", "Parry"}
+REGENERATION = {"Health Regeneration", "Mana Regeneration"}
+CORE_SLOTS = {"Damage": {"physical weapon"}, "Spell Power": {"magic weapon", "orb"}, "Heal Power": {"magic weapon", "orb"},
+              "Movement Speed": {"boots"}}
+NORMAL_SHARE, CORE_SHARE, REGENERATION_SHARE = 0.55, 0.70, 0.30
+SIGNATURE_SHARE, SIGNATURE_REGENERATION_SHARE = 0.85, 0.60
+SIGNATURE_FACTOR = {"Critical Chance": 2, "Spell Critical Chance": 2, "Critical Damage": 2, "Spell Critical Damage": 2,
+                    "Casting Speed": 3}
+SIGNATURE_MIN_SHARE = 0.40
+LINE_MIN_SHARE = 0.10
+DEAD_PAIRS = [
+    ({"Agility"}, {"Spell Power", "Heal Power", "Spell Critical Chance", "Spell Critical Damage", "Casting Speed"}),
+    ({"Intelligence", "Spell Power", "Heal Power", "Casting Speed", "Spell Critical Damage"},
+     {"Damage", "Attack Speed", "Critical Chance", "Critical Damage"}),
+]
+MAX_AVOIDANCE = 0.40
+KIT_LIMITS = {"head": 1, "chest": 1, "boots": 1, "cloak": 1, "gloves": 1, "ring": 2, "neck": 1, "belt": 1}
+WEAPON_KITS = [(), ("one-hand",), ("one-hand", "one-hand"), ("shield slot",), ("one-hand", "shield slot"), ("two-hand",)]
+KIT_SIZE = 6
+# Priced by the uniques design at the old Mana Regeneration price (+1 = 15 VP); its re-price belongs to that design.
+UNIQUE_REPRICE = {"I59B": 158}
 WEAPON_KINDS = {"one-hand physical", "one-hand magic", "one-hand", "two-hand", "bow"}
 PHYSICAL_KINDS = {"one-hand physical", "two-hand", "bow"}
 ALL_KINDS = WEAPON_KINDS | {"head", "chest", "boots", "cloak", "shield", "orb", "gloves", "ring", "neck", "belt"}
+# Unique signatures (S2): a classic stat off these kinds makes a unique; normal items follow SLOTS.
 CLASSIC_SLOTS = {
     "Damage": PHYSICAL_KINDS,
     "Attack Speed": WEAPON_KINDS | {"gloves"},
@@ -102,11 +140,19 @@ CLASSIC_SLOTS = {
     "Mana": ALL_KINDS - PHYSICAL_KINDS,
     "Mana Regeneration": ALL_KINDS - PHYSICAL_KINDS,
 }
+ATTACK_BONUS_BASES = ("AItg", "AIth", "AIti", "AItj", "AItk", "AItl", "AItn", "AItc", "AItf", "AIt6", "AIt9", "AItx")
+BONUS_FIELDS = {**{base: ["Iatt"] for base in ATTACK_BONUS_BASES},
+                "AIx4": ["Istr", "Iagi", "Iint"], "AId5": ["Idef"], "AIl1": ["Ilif"], "AIbm": ["Iman"],
+                "Arel": ["Ihpr"], "AIrm": ["Imrp"], "AIsx": ["Isx1"], "AIs2": ["Isx1"], "AIms": ["Imvb"]}
+BONUS_DEFAULTS = {("AIbm", "Iman"): 250, ("AIl1", "Ilif"): 200, ("AId5", "Idef"): 5}
+BONUS_NAMES = {"Iatt": "Damage", "Idef": "Armor", "Ilif": "Health", "Iman": "Mana", "Ihpr": "Health Regeneration",
+               "Imvb": "Movement Speed", "Istr": "Strength", "Iagi": "Agility", "Iint": "Intelligence"}
 SLOT_OF = {
     ("Permanent", 0): "head", ("Permanent", 1): "chest", ("Permanent", 2): "boots",
     ("Charged", 0): "cloak", ("Charged", 1): "one-hand", ("Charged", 2): "shield slot", ("Charged", 3): "two-hand",
     ("PowerUp", 0): "gloves", ("PowerUp", 1): "ring", ("PowerUp", 2): "neck", ("PowerUp", 3): "belt",
 }
+NEGATIVE_LINE = re.compile(r"^-(?P<num>\d+(?:\.\d+)?)(?P<pct>%?) (?P<name>" + "|".join(re.escape(n) for n, _ in GLOSSARY) + r")$")
 STAT_LINE = re.compile(r"^\+(?P<num>\d+(?:\.\d+)?)(?P<pct>%?) (?P<name>" + "|".join(re.escape(n) for n, _ in GLOSSARY) + r")$")
 EFFECT_STAT = re.compile(r"^\[(?P<name>" + "|".join(re.escape(n) for n in NEW_STATS) + r")\] (?P<num>\d+(?:\.\d+)?)%")
 
@@ -201,7 +247,7 @@ def unique_signature(level, slot, lines):
                 reasons.append(f"S1 {name} below level {NEW_STAT_LEVEL}")
             elif value > limit(name, level):
                 reasons.append(f"S1 {name} {value:g}% above the limit {limit(name, level)}%")
-            if not SIGNATURE_STAT_SLOTS[name] & words:
+            if not NEW_STAT_SLOTS[name] & words:
                 reasons.append(f"S2 {name} on {kind}")
     armor = sum(value for name, value, _ in stats if name == "Armor")
     if armor > armor_cap(level):
@@ -530,6 +576,119 @@ def item_stat_rows(text):
             for code, body in re.findall(r'Stats\.define\("(\w{4})", \{([^}]*)\}\)', text)}
 
 
+def bonus_abilities():
+    _, f = objedit.load(str(MAP / "war3map.w3a"))
+    out = {}
+    for o in f.objects():
+        base = objedit.show_id(o.oid)
+        if o.table == "custom" and base in BONUS_FIELDS:
+            values = {fid: BONUS_DEFAULTS.get((base, fid), 0) for fid in BONUS_FIELDS[base]}
+            for _flag, mods in o.sets:
+                for m in mods:
+                    if objedit.show_id(m.fid) in values and (m.lvl or 1) == 1:
+                        values[objedit.show_id(m.fid)] = m.value
+            out[o.user_id] = (base, values)
+    for base, fields in BONUS_FIELDS.items():
+        out.setdefault(base, (base, {fid: BONUS_DEFAULTS.get((base, fid), 0) for fid in fields}))
+    return out
+
+
+def bonus_lines(base, values):
+    if base == "AIx4":
+        if len(set(values.values())) == 1 and values["Istr"]:
+            return [("All Stats", float(values["Istr"]))]
+        return [(BONUS_NAMES[fid], float(v)) for fid, v in values.items() if v]
+    if base in ("AIsx", "AIs2"):
+        return [("Attack Speed", round(values["Isx1"] * 100, 3))]
+    if base == "AIrm":
+        return [("Mana Regeneration", round(values["Imrp"] * 100, 3))]
+    return [(BONUS_NAMES[fid], float(v)) for fid, v in values.items() if v]
+
+
+def signed_lines(lines):
+    out = [(name, value) for name, value, _ in stat_lines(lines)]
+    return out + [(m.group("name"), -float(m.group("num"))) for m in map(NEGATIVE_LINE.match, lines) if m]
+
+
+def normal_limit(stat, level, words, total):
+    if stat in NEW_STATS:
+        return limit(stat, level)
+    if stat == "Armor":
+        return armor_cap(level)
+    if stat in REGENERATION:
+        share = REGENERATION_SHARE
+    else:
+        share = CORE_SHARE if CORE_SLOTS.get(stat, set()) & words else NORMAL_SHARE
+    return share * total / PRICES[stat]
+
+
+def signature_limit(stat, level, total):
+    if stat in NEVER_SIGNATURE:
+        return None
+    if stat in NEW_STATS:
+        return SIGNATURE_FACTOR[stat] * limit(stat, level)
+    return (SIGNATURE_REGENERATION_SHARE if stat in REGENERATION else SIGNATURE_SHARE) * total / PRICES[stat]
+
+
+def normal_check(level, slot, lines):
+    stats = stat_lines(lines)
+    names = [name for name, _, _ in stats]
+    words = slot_words(slot, names, lines[0] if lines else "")
+    total = budget(level, slot, False)
+    problems, signature = [], []
+    for m in map(NEGATIVE_LINE.match, lines):
+        if m:
+            problems.append(f"R1 negative line -{m.group('num')}{m.group('pct')} {m.group('name')}")
+    if len(set(names)) != len(names):
+        problems.append(f"R1 a stat twice {names}")
+    for name, value, _ in stats:
+        vp = PRICES[name] * value
+        if vp < LINE_MIN_SHARE * total - 1e-6:
+            problems.append(f"R3 {name} {value:g} is {vp:g} VP, under {LINE_MIN_SHARE:.0%} of the budget {total:g}")
+        if name == "Health Regeneration" and value != int(value):
+            problems.append(f"R3 Health Regeneration {value:g} is not a whole number")
+        allowed = SLOTS.get(name)
+        if allowed is not None and not allowed & words:
+            if SIGNATURE_SLOTS.get(name, set()) & words:
+                signature.append(name)
+            else:
+                problems.append(f"R6 {name} is not allowed on {sorted(words)}")
+        if name in NEW_STATS and level < NEW_STAT_LEVEL:
+            problems.append(f"R7 {name} below level {NEW_STAT_LEVEL}")
+        normal, top = normal_limit(name, level, words, total), signature_limit(name, level, total)
+        if value > normal + 1e-6:
+            if top is None or value > top + 1e-6:
+                what = f"the limit {normal:.4g}" if top is None else f"the signature limit {top:.4g}"
+                problems.append(f"R4 {name} {value:g} above {what} at level {level}")
+            elif name not in signature:
+                signature.append(name)
+    tag = "even"
+    if len(signature) > 1:
+        problems.append(f"R5 more than one signature line {sorted(signature)}")
+    elif signature:
+        name = signature[0]
+        tag = f"signature: {name}"
+        value = next(v for n, v, _ in stats if n == name)
+        if PRICES[name] * value < SIGNATURE_MIN_SHARE * total - 1e-6:
+            problems.append(f"R5 signature {name} is {PRICES[name] * value:g} VP, under {SIGNATURE_MIN_SHARE:.0%} of the budget {total:g}")
+    low, high = SIGNATURE_COUNT if signature else STAT_COUNT
+    if not low <= len(stats) <= high:
+        problems.append(f"R1 {len(stats)} stat lines, not {low}-{high}" + (" on a signature item" if signature else ""))
+    armor = sum(value for name, value, _ in stats if name == "Armor")
+    if armor > armor_cap(level):
+        problems.append(f"R2 Armor {armor:g} above the level {level} cap {armor_cap(level)}")
+    for left, right in DEAD_PAIRS:
+        if left & set(names) and right & set(names):
+            problems.append(f"R8 dead pair {sorted(left & set(names))} with {sorted(right & set(names))}")
+    return problems, tag
+
+
+def item_tag(level, slot, lines):
+    if "Unique" in lines:
+        return "unique"
+    return normal_check(level, slot, lines)[1]
+
+
 def item_stat_problems(code, level, slot, lines, row):
     problems = []
     stats = stat_lines(lines)
@@ -547,29 +706,12 @@ def item_stat_problems(code, level, slot, lines, row):
     if unique:
         return problems + unique_problems(code, level, slot, lines)
     new = [name for name in names if name in NEW_STATS]
-    if level < NEW_STAT_LEVEL:
-        if new:
-            problems.append(f"{code}: new stats {new} below level {NEW_STAT_LEVEL}")
-        return problems
-    if not STAT_COUNT[0] <= len(stats) <= STAT_COUNT[1]:
-        problems.append(f"{code}: {len(stats)} stat lines, not {STAT_COUNT[0]}-{STAT_COUNT[1]}")
     if len(set(new) | set(effects)) > MAX_NEW_STATS:
-        problems.append(f"{code}: more than {MAX_NEW_STATS} new stats {sorted(set(new) | set(effects))}")
-    words = slot_words(slot, names, lines[0] if lines else "")
-    for name, value, _ in stats:
-        if name in NEW_STATS:
-            if not NEW_STAT_SLOTS[name] & words:
-                problems.append(f"{code}: {name} is not allowed on {sorted(words)}")
-            if value > limit(name, level):
-                problems.append(f"{code}: {name} {value:g}% above the level {level} limit {limit(name, level)}%")
+        problems.append(f"{code}: R7 more than {MAX_NEW_STATS} new stats {sorted(set(new) | set(effects))}")
     for name, value in effects.items():
         if value > limit(name, level):
             problems.append(f"{code}: [{name}] {value:g}% above the limit outside a unique effect")
-    for off in classic_off_slot(slot_kind(slot, names), names):
-        problems.append(f"{code}: {off} is a unique signature")
-    armor = sum(value for name, value, _ in stats if name == "Armor")
-    if armor > armor_cap(level):
-        problems.append(f"{code}: Armor {armor:g} above the level {level} cap {armor_cap(level)}")
+    problems += [f"{code}: {p}" for p in normal_check(level, slot, lines)[0]]
     return problems + _budget_problems(code, level, slot, stats, False)
 
 
@@ -577,8 +719,10 @@ def _budget_problems(code, level, slot, stats, unique):
     total = budget(level, slot, unique)
     low, high = window(total)
     vp = value_points(stats)
+    if code in UNIQUE_REPRICE:
+        high = max(high, UNIQUE_REPRICE[code])
     if not low - 1e-6 <= vp <= high + 1e-6:
-        return [f"{code}: {vp:g} VP outside {low:g}-{high:g} (budget {total:g})"]
+        return [f"{code}: R2 {vp:g} VP outside {low:g}-{high:g} (budget {total:g})"]
     return []
 
 
@@ -601,12 +745,96 @@ def unique_problems(code, level, slot, lines):
     return problems + _budget_problems(code, level, slot, stats, True)
 
 
+def ability_problems(code, iabi, lines, abilities):
+    given = []
+    for ability in filter(None, (iabi or "").split(",")):
+        if ability in abilities:
+            given += bonus_lines(*abilities[ability])
+    given = sorted({name for name, _ in given})
+    shown = sorted({name for name, _ in signed_lines(lines) if name not in STAT_KEYS})
+    if given != shown:
+        return [f"{code}: R1 abilities give {given}, the tooltip shows {shown}"]
+    return []
+
+
+def band(level):
+    return 5 * (level // 5)
+
+
+def band_problems(rows):
+    problems = []
+    bands, kinds = {}, {}
+    for code, level, slot, lines in rows:
+        bands.setdefault(band(level), []).append((code, item_tag(level, slot, lines)))
+        key = (band(level), slot, frozenset(name for name, _, _ in stat_lines(lines)))
+        kinds.setdefault(key, []).append(code)
+    for b, items in sorted(bands.items()):
+        signature = [code for code, tag in items if tag != "even"]
+        if not 2 <= len(signature) <= len(items) // 2:
+            problems.append(f"band {b}: R9 {len(signature)} signature items of {len(items)} (needs 2 to {len(items) // 2})")
+    for (b, slot, _), codes in sorted(kinds.items(), key=lambda kv: kv[1]):
+        if len(codes) > 1:
+            problems.append(f"band {b}: R9 {', '.join(codes)} on {slot} carry the same stat kinds")
+    return problems
+
+
+def avoidance(dodge, parry):
+    return 1 - (1 - dodge) * (1 - parry)
+
+
+def best_avoidance(items):
+    by_slot = {}
+    for item in items:
+        if item[2] or item[3]:
+            by_slot.setdefault(item[1], []).append(item)
+
+    def picks(slots):
+        out = [()]
+        for slot in slots:
+            out = [p + (i,) for p in out for i in by_slot.get(slot, [])]
+        return out
+
+    groups = [[p for kit in WEAPON_KITS for p in picks(kit)]]
+    for slot, count in KIT_LIMITS.items():
+        groups.append([p for n in range(count + 1) for p in picks([slot] * n)])
+    best = (0.0, ())
+    states = {((), 0, 0): ()}
+    for group in groups:
+        nxt = {}
+        for (kit, uniques, size), _ in states.items():
+            for pick in group:
+                u = uniques + sum(1 for i in pick if i[4])
+                n = size + len(pick)
+                if u <= 1 and n <= KIT_SIZE:
+                    nxt[(kit + pick, u, n)] = ()
+        states = nxt
+    for kit, _, _ in states:
+        value = avoidance(sum(i[2] for i in kit), sum(i[3] for i in kit))
+        if value > best[0]:
+            best = (value, tuple(sorted(i[0] for i in kit)))
+    return best
+
+
 def stats_lint(data):
     problems = []
+    abilities = bonus_abilities()
+    rows, avoiders = [], []
     for code in sorted(data.items):
-        if data.is_equipment(code):
-            problems += item_stat_problems(code, data.level(code) or 0, data.slot(code), data.tooltip_lines(code),
-                                           data.item_stats.get(code, {}))
+        if not data.is_equipment(code):
+            continue
+        level, slot, lines = data.level(code) or 0, data.slot(code), data.tooltip_lines(code)
+        problems += item_stat_problems(code, level, slot, lines, data.item_stats.get(code, {}))
+        problems += ability_problems(code, data.items[code].get("iabi"), lines, abilities)
+        unique = "Unique" in lines
+        if not unique:
+            rows.append((code, level, slot, lines))
+        shown = dict((name, value) for name, value, _ in stat_lines(lines))
+        shown.update(effect_stats(lines))
+        avoiders.append((code, slot, shown.get("Dodge", 0) / 100, shown.get("Parry", 0) / 100, unique))
+    problems += band_problems(rows)
+    value, kit = best_avoidance(avoiders)
+    if value >= MAX_AVOIDANCE:
+        problems.append(f"R10 item avoidance {value:.1%} with {', '.join(kit)}, not under {MAX_AVOIDANCE:.0%}")
     for code in sorted(set(data.item_stats) - {c for c in data.items if data.is_equipment(c)}):
         problems.append(f"{code}: item_stats.lua row for an item that is not equipment")
     return problems
@@ -648,6 +876,12 @@ def main(argv):
         problems = lint(data)
         print("\n".join(problems) or "ok")
         return 1 if problems else 0
+    if argv[1:] == ["tags"]:
+        for code in sorted(data.items):
+            if data.is_equipment(code):
+                level, slot, lines = data.level(code), data.slot(code), data.tooltip_lines(code)
+                print(code, level, slot, f"{value_points(stat_lines(lines)):g}", item_tag(level, slot, lines))
+        return 0
     if argv[1:] == ["report"]:
         for code in sorted(data.items):
             q = data.quality(code)

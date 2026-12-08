@@ -10,7 +10,8 @@ import item_style  # noqa: E402
 import objedit  # noqa: E402
 
 MAP = ROOT / "map"
-VP = {"Iatt": 3, "Istr": 4, "Iagi": 4, "Iint": 4, "Ilif": 0.3, "Iman": 0.4, "Ihpr": 5, "Imrp": 15, "Imvb": 10, "Idef": 15}
+VP = {"Iatt": 3, "Istr": 4, "Iagi": 4, "Iint": 4, "Ilif": 0.3, "Iman": 0.4, "Ihpr": 5, "Imvb": 10, "Idef": 15}
+PERCENT_VP = {"Isx1": 100 * item_style.PRICES["Attack Speed"], "Imrp": 100 * item_style.PRICES["Mana Regeneration"]}
 BASE_DEFAULTS = {("AIbm", "Iman", 1): 250, ("AIl1", "Ilif", 1): 200}
 POWER_VP = {key: 100 * item_style.PRICES[name] for name, key in item_style.STAT_KEYS.items()}
 TEXTS = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
@@ -85,8 +86,8 @@ class BanditRewardItems(unittest.TestCase):
                     total += VP[fid] * v
                     numbers.append(v)
                     armor += v if fid == "Idef" else 0
-                elif fid == "Isx1":
-                    total += 1000 * v
+                elif fid in PERCENT_VP:
+                    total += PERCENT_VP[fid] * v
                     numbers.append(f"{round(v * 100)}%")
         for stat, v in self.power.get(code, {}).items():
             total += POWER_VP[stat] * v

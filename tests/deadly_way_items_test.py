@@ -12,8 +12,9 @@ import objedit  # noqa: E402
 MAP = ROOT / "map"
 OPS = ROOT / "tools" / "objops"
 
-# Value points of the item budget (systems/game_systems.md): per point, attack speed per %.
-VP = {"Iatt": 3, "Istr": 4, "Iagi": 4, "Iint": 4, "Ilif": 0.3, "Iman": 0.4, "Ihpr": 5, "Imrp": 15, "Imvb": 10, "Idef": 15}
+# Value points of the item budget (systems/game_systems.md): per point; attack speed and mana regeneration per %.
+VP = {"Iatt": 3, "Istr": 4, "Iagi": 4, "Iint": 4, "Ilif": 0.3, "Iman": 0.4, "Ihpr": 5, "Imvb": 10, "Idef": 15}
+PERCENT_VP = {"Isx1": 100 * item_style.PRICES["Attack Speed"], "Imrp": 100 * item_style.PRICES["Mana Regeneration"]}
 
 
 def ops_of(ext):
@@ -75,8 +76,8 @@ class Budget(unittest.TestCase):
                     total += VP[fid] * v
                     numbers.append(v)
                     armor += v if fid == "Idef" else 0
-                elif fid == "Isx1":
-                    total += 1000 * v
+                elif fid in PERCENT_VP:
+                    total += PERCENT_VP[fid] * v
                     numbers.append(f"{round(v * 100)}%")
         for stat, v in self.power.get(code, {}).items():
             total += POWER_VP[stat] * v

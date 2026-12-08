@@ -32,7 +32,7 @@ UNIQUES = {
                  lines=["+10 Damage", "+12 Agility", "+3% Critical Chance"], effect="Queen's Web", boss="amatista",
                  active=dict(table="WEB", ability="A3U5", target=1, range=600, cooldown=20, order="web")),
     "I59B": dict(name="Noaru's Singing Orb", slot="Left Hand", level=27, gold=3000, icon=ICONS + "BTNEnchantedGemstone.blp",
-                 lines=["+7% Spell Power", "+6 Intelligence", "+12% Casting Speed", "+1 Mana Regeneration"], effect="Arcane Step", boss="noaru",
+                 lines=["+7% Spell Power", "+6 Intelligence", "+12% Casting Speed", "+100% Mana Regeneration"], effect="Arcane Step", boss="noaru",
                  active=dict(table="STEP", ability="A3U6", target=2, range=500, cooldown=25, order="volcano")),
     "I597": dict(name="Cospar's Gilded Sabre", slot="Weapons", level=35, gold=4000, icon=ICONS + "BTNBladeoftheCrimsonHeart.blp",
                  lines=["+30 Damage", "+10 Strength", "+6% Critical Chance"], effect="Duel", boss="cospar",
@@ -128,6 +128,7 @@ class Uniques(unittest.TestCase):
                 self.assertTrue(item_style.unique_signature(want["level"], self.style.slot(code), lines))
                 total = item_style.budget(want["level"], self.style.slot(code), True)
                 low, high = item_style.window(total)
+                high = max(high, item_style.UNIQUE_REPRICE.get(code, 0))
                 vp = item_style.value_points(item_style.stat_lines(lines))
                 self.assertTrue(low - 1e-6 <= vp <= high + 1e-6, f"{vp} VP outside {low}-{high}")
                 self.assertEqual([p for p in item_style.lint(self.style) if p.startswith(code)], [])

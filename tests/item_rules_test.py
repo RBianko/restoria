@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import item_style  # noqa: E402
 import objedit  # noqa: E402
+import vault_items  # noqa: E402
 
 MAP = ROOT / "map"
 TEXTS = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
@@ -262,7 +263,7 @@ class StatLines(unittest.TestCase):
             "more than": (["+20 Damage", "+2% Critical Chance", "+10% Critical Damage", "+5% Parry"],
                           dict(row={"critChance": 0.02, "critDamage": 0.10, "parry": 0.05})),
             "not allowed": (["+30 Damage", "+4% Critical Chance", "+5% Dodge"], dict(row={"critChance": 0.04, "dodge": 0.05})),
-            "above the level": (["+30 Damage", "+6% Critical Chance"], dict(row={"critChance": 0.06})),
+            "above the signature limit": (["+30 Damage", "+11% Critical Chance"], dict(row={"critChance": 0.11})),
             "VP outside": (["+30 Damage", "+4% Critical Chance", "+30% Critical Damage"],
                            dict(row={"critChance": 0.04, "critDamage": 0.30})),
             "item_stats.lua gives": (["+30 Damage", "+4% Critical Chance", "+15% Critical Damage"], dict(row={"critChance": 0.04})),
@@ -274,14 +275,21 @@ class StatLines(unittest.TestCase):
                 problems = stat_problems(lines, **kw)
                 self.assertTrue(any(want in p for p in problems), problems)
 
-    def test_parry_only_on_melee_weapons_shields_and_heavy_armor(self):
+    def test_parry_only_on_shields_and_chests(self):
         self.assertEqual(stat_problems(["+4 Armor", "+100 Health", "+4% Parry"], level=25, slot="shield slot", row={"parry": 0.04}), [])
+        chest = item_style.item_stat_problems("TEST", 30, "chest", ["Breast", "[Stats]", "+3 Armor", "+200 Health", "+5% Parry"], {"parry": 0.05})
+        self.assertEqual(chest, [])
         bow = item_style.item_stat_problems("TEST", 35, "shield slot", ["Left Hand", "[Stats]", "+30 Damage", "+20 Agility", "+5% Parry"], {"parry": 0.05})
         self.assertTrue(any("not allowed" in p for p in bow), bow)
         arrows = item_style.item_stat_problems("TEST", 35, "one-hand", ["Right hand", "[Stats]", "+30 Damage", "+20 Agility", "+5% Parry"], {"parry": 0.05})
         self.assertTrue(any("not allowed" in p for p in arrows), arrows)
         gloves = stat_problems(["+20 Agility", "+5% Attack Speed", "+5% Parry"], slot="gloves", row={"parry": 0.05})
         self.assertTrue(any("not allowed" in p for p in gloves), gloves)
+        for slot, head, lines in (("one-hand", "Weapons", ["+30 Damage", "+10 Strength", "+5% Parry"]),
+                                  ("head", "Head", ["+5 Armor", "+8 Strength", "+5% Parry"]),
+                                  ("belt", "Belt", ["+10 Strength", "+250 Health", "+4% Parry"])):
+            problems = item_style.item_stat_problems("TEST", 35, slot, [head, "[Stats]", *lines], {"parry": 0.05})
+            self.assertTrue(any("R6 Parry is not allowed" in p for p in problems), (slot, problems))
 
     def test_effect_stat_line_on_a_normal_item_keeps_the_limit(self):
         plain = stat_problems(["+30 Damage", "+12 Strength", "+3% Attack Speed", "[Parry] 10% chance to avoid an attack."], row={"parry": 0.10})
@@ -351,11 +359,191 @@ class StatLines(unittest.TestCase):
         sword = self.unique(35, "one-hand", "Weapons", ["+30 Damage", "+6 Strength", "+6% Parry"], {"parry": 0.06})
         self.assertTrue(any("Parry on a unique weapon" in p for p in sword), sword)
 
-    def test_classic_signatures_stay_unique_from_level_25(self):
+    def test_normal_items_keep_their_slots_at_every_level(self):
         neck = stat_problems(["+20 Agility", "+5% Attack Speed", "+4% Critical Chance"], level=40, slot="neck", row={"critChance": 0.04})
-        self.assertTrue(any("Attack Speed on neck is a unique signature" in p for p in neck), neck)
-        low = stat_problems(["+10 Damage", "+12 Agility"], level=15, slot="neck")
-        self.assertEqual(low, [])
+        self.assertTrue(any("R6 Attack Speed is not allowed on ['neck']" in p for p in neck), neck)
+        low = stat_problems(["+10 Damage", "+12 Agility"], level=20, slot="neck")
+        self.assertTrue(any("R6 Damage is not allowed on ['neck']" in p for p in low), low)
+
+
+HEADS = {"one-hand": "Weapons", "two-hand": "Two-Handed", "shield slot": "Left Hand", "chest": "Breast", "boots": "Shoes",
+         "neck": "Neck", "ring": "Ring", "gloves": "Gloves", "belt": "Belt", "head": "Head", "cloak": "Spine"}
+
+
+def tooltip(slot, lines, head=None):
+    return [head or HEADS[slot], "[Stats]", *lines]
+
+
+def normal(level, slot, lines, head=None):
+    text = tooltip(slot, lines, head)
+    row = {item_style.STAT_KEYS[n]: v / 100 for n, v, _ in item_style.stat_lines(text) if n in item_style.STAT_KEYS}
+    return item_style.item_stat_problems("TEST", level, slot, text, row)
+
+
+def tag(level, slot, lines, head=None):
+    return item_style.item_tag(level, slot, tooltip(slot, lines, head))
+
+
+class SignatureRules(unittest.TestCase):
+    def passes(self, level, slot, lines, want_tag="even", head=None):
+        self.assertEqual(normal(level, slot, lines, head), [], (level, slot, lines))
+        self.assertEqual(tag(level, slot, lines, head), want_tag, (level, slot, lines))
+
+    def fails(self, rule, level, slot, lines, head=None):
+        problems = normal(level, slot, lines, head)
+        self.assertTrue(any(rule in p for p in problems), (rule, problems))
+
+    def test_mana_regeneration_is_a_percent_at_0_4_value_points(self):
+        self.assertEqual(item_style.PRICES["Mana Regeneration"], 0.4)
+        self.assertIn("Mana Regeneration", item_style.PERCENT)
+        self.assertEqual(item_style.value_points(item_style.stat_lines(["+150% Mana Regeneration"])), 60)
+        self.passes(30, "chest", ["+150% Mana Regeneration", "+10 Intelligence", "+100 Health"], "signature: Mana Regeneration")
+        self.fails("Mana Regeneration needs a percent sign", 30, "chest", ["+2 Mana Regeneration", "+10 Intelligence", "+100 Health"])
+
+    def test_regeneration_limits_follow_the_band_table(self):
+        table = {5: (1, 3, 22, 45), 10: (3, 6, 37, 75), 15: (4, 8, 52, 105), 20: (5, 10, 67, 135), 25: (6, 13, 82, 165),
+                 30: (7, 15, 97, 195), 35: (9, 18, 112, 225), 40: (10, 20, 127, 255), 45: (11, 22, 142, 285), 50: (12, 25, 157, 315)}
+        for level, want in table.items():
+            total = item_style.budget(level, "neck", False)
+            got = []
+            for stat in ("Health Regeneration", "Mana Regeneration"):
+                got.append(int(item_style.normal_limit(stat, level, {"neck"}, total) + 1e-9))
+                got.append(int(item_style.signature_limit(stat, level, total) + 1e-9))
+            self.assertEqual(tuple(got), want, level)
+
+    def test_limits(self):
+        words = {"one-hand", "physical weapon", "melee weapon"}
+        self.assertEqual(item_style.normal_limit("Critical Chance", 35, words, 150), 5)
+        self.assertEqual(item_style.signature_limit("Critical Chance", 35, 150), 10)
+        self.assertEqual(item_style.signature_limit("Casting Speed", 40, 170), 39)
+        self.assertAlmostEqual(item_style.normal_limit("Damage", 35, words, 150), 35)
+        self.assertAlmostEqual(item_style.normal_limit("Damage", 35, {"neck"}, 150), 27.5)
+        self.assertAlmostEqual(item_style.signature_limit("Strength", 20, 90), 19.125)
+        self.assertEqual(item_style.normal_limit("Armor", 30, {"chest"}, 130), 8)
+        for stat in ("Armor", "Dodge", "Parry"):
+            self.assertIsNone(item_style.signature_limit(stat, 50, 210))
+
+    def test_r1_lines(self):
+        self.passes(5, "ring", ["+4 Intelligence", "+40 Mana"])
+        self.fails("R1 1 stat lines, not 2-4", 5, "ring", ["+30 Mana"])
+        self.fails("R1 5 stat lines", 50, "chest", ["+6 Armor", "+5 Strength", "+5 Agility", "+5 Intelligence", "+100 Health"])
+        self.fails("R1 4 stat lines, not 2-3 on a signature item", 50, "belt",
+                   ["+25 Health Regeneration", "+6 Strength", "+80 Health", "+6 Agility"])
+        self.fails("R1 negative line -5% Attack Speed", 5, "one-hand", ["+8 Damage", "+2 Strength", "-5% Attack Speed"])
+
+    def test_r1_no_hidden_ability(self):
+        abilities = {"AX01": ("AItc", {"Iatt": 5}), "AX02": ("AIl1", {"Ilif": 50}), "AX03": ("AIrm", {"Imrp": 0.4})}
+        self.assertEqual(item_style.ability_problems("TEST", "AX01,AX02", ["Weapons", "[Stats]", "+5 Damage", "+50 Health"], abilities), [])
+        hidden = item_style.ability_problems("TEST", "AX01,AX02", ["Weapons", "[Stats]", "+5 Damage"], abilities)
+        self.assertTrue(any("R1 abilities give" in p for p in hidden), hidden)
+        shown = item_style.ability_problems("TEST", "AX01", ["Weapons", "[Stats]", "+5 Damage", "+40% Mana Regeneration"], abilities)
+        self.assertTrue(any("R1 abilities give" in p for p in shown), shown)
+        self.assertEqual(item_style.bonus_lines(*abilities["AX03"]), [("Mana Regeneration", 40.0)])
+
+    def test_r2_budget_window_and_armor_cap_from_level_5(self):
+        self.passes(5, "ring", ["+1 Armor", "+50 Health"])
+        self.fails("R2 57 VP outside 27-33", 5, "ring", ["+3 Armor", "+3 Strength"])
+        self.fails("R2 Armor 5 above the level 10 cap 4", 10, "chest", ["+5 Armor", "+5 Agility"])
+
+    def test_r3_every_line_counts(self):
+        self.passes(30, "chest", ["+3 Armor", "+200 Health", "+5% Parry"])
+        self.fails("R3 Health Regeneration 2 is 10 VP, under 10% of the budget 130", 30, "chest",
+                   ["+4 Armor", "+200 Health", "+2 Health Regeneration"])
+        self.fails("R3 Health Regeneration 12.5 is not a whole number", 25, "neck", ["+12.5 Health Regeneration", "+5 All Stats"])
+
+    def test_r4_normal_limit(self):
+        self.passes(45, "one-hand", ["+35 Damage", "+10 Strength", "+5% Critical Chance"])
+        self.fails("R4 Critical Chance 11 above the signature limit 10", 35, "one-hand", ["+30 Damage", "+11% Critical Chance"])
+        self.fails("R4 Armor 9 above the limit 8", 30, "chest", ["+9 Armor", "+20 Strength"])
+        self.fails("R4 Dodge 6 above the limit 5", 35, "boots", ["+10 Movement Speed", "+6% Dodge", "+12 Agility"])
+
+    def test_r5_one_signature_line(self):
+        self.passes(35, "one-hand", ["+30 Damage", "+8% Critical Chance"], "signature: Critical Chance")
+        self.passes(50, "belt", ["+20 Health Regeneration", "+15 Strength", "+200 Health"], "signature: Health Regeneration")
+        self.passes(40, "one-hand", ["+8% Spell Power", "+35% Casting Speed", "+5 Intelligence"], "signature: Casting Speed")
+        self.fails("R5 more than one signature line", 35, "one-hand", ["+30 Damage", "+8% Critical Chance", "+30% Critical Damage"])
+        self.fails("R5 signature Critical Chance is 48 VP, under 40% of the budget 150", 35, "one-hand", ["+30 Damage", "+6% Critical Chance"])
+
+    def test_r5_speed_on_a_ring_is_a_signature_line(self):
+        self.passes(10, "ring", ["+4% Attack Speed", "+3 Strength"], "signature: Attack Speed")
+        self.fails("R5 signature Attack Speed is 10 VP", 10, "ring", ["+1% Attack Speed", "+5 Strength", "+80 Health"])
+        self.fails("R6 Movement Speed is not allowed on ['ring']", 10, "ring", ["+3 Movement Speed", "+5 Agility"])
+        self.fails("R6 Attack Speed is not allowed on ['neck']", 10, "neck", ["+4% Attack Speed", "+3 Strength"])
+
+    def test_r6_slots(self):
+        self.passes(10, "shield slot", ["+3% Spell Power", "+50 Health"])
+        self.passes(5, "shield slot", ["+1 Armor", "+50 Health"])
+        self.fails("R6 Mana is not allowed", 5, "shield slot", ["+1 Armor", "+40 Mana"])
+        self.fails("R6 Damage is not allowed on ['neck']", 5, "neck", ["+5 Damage", "+4 Strength"])
+        self.fails("R6 Spell Power is not allowed", 25, "boots", ["+5 Movement Speed", "+6% Spell Power"])
+        self.fails("R6 Health is not allowed", 25, "one-hand", ["+20 Damage", "+100 Health"])
+        self.fails("R6 Armor is not allowed", 25, "shield slot", ["+3% Spell Power", "+5 Armor"])
+
+    def test_r7_new_stats(self):
+        self.fails("R7 Critical Chance below level 25", 20, "gloves", ["+12 Agility", "+2% Critical Chance"])
+        self.fails("R7 more than 2 new stats", 50, "neck", ["+4% Critical Chance", "+20% Critical Damage", "+4% Spell Critical Chance"])
+
+    def test_r8_dead_pairs(self):
+        self.passes(25, "neck", ["+6% Spell Power", "+12 Strength"])
+        self.fails("R8 dead pair ['Intelligence'] with ['Damage']", 15, "one-hand", ["+15 Damage", "+5 Intelligence"])
+        self.fails("R8 dead pair ['Agility'] with ['Spell Power']", 25, "neck", ["+6% Spell Power", "+12 Agility"])
+
+    def test_r9_signature_share_and_slot_kinds_per_band(self):
+        even = (30, "chest", ["Breast", "[Stats]", "+3 Armor", "+200 Health", "+5% Parry"])
+        helm = (30, "head", ["Head", "[Stats]", "+15 Health Regeneration", "+8 Strength", "+50 Health"])
+        belt = (30, "belt", ["Belt", "[Stats]", "+15 Health Regeneration", "+8 Strength", "+50 Health"])
+        neck = (30, "neck", ["Neck", "[Stats]", "+15 Health Regeneration", "+8 Strength", "+50 Health"])
+        ring = (30, "ring", ["Ring", "[Stats]", "+15 Strength", "+200 Health"])
+        cloak = (30, "cloak", ["Spine", "[Stats]", "+15 Strength", "+200 Health"])
+
+        def rows(*items):
+            return [(f"T{i:03d}", *item) for i, item in enumerate(items)]
+
+        self.assertEqual(item_style.band_problems(rows(helm, belt, even, ring)), [])
+        one = item_style.band_problems(rows(helm, even, ring, cloak))
+        self.assertTrue(any("R9 1 signature items of 4" in p for p in one), one)
+        many = item_style.band_problems(rows(helm, belt, neck, ring))
+        self.assertTrue(any("R9 3 signature items of 4" in p for p in many), many)
+        twins = item_style.band_problems(rows(helm, belt, ring, ring))
+        self.assertTrue(any("carry the same stat kinds" in p for p in twins), twins)
+
+    def test_r10_best_item_avoidance(self):
+        self.assertEqual(item_style.MAX_AVOIDANCE, 0.40)
+        items = [("C1", "chest", 0, 0.07, False), ("C2", "chest", 0, 0.06, False), ("R1", "ring", 0.05, 0, False),
+                 ("U1", "ring", 0.08, 0, True), ("U2", "neck", 0.08, 0, True), ("S1", "shield slot", 0, 0.06, False),
+                 ("B1", "boots", 0.07, 0, False)]
+        value, kit = item_style.best_avoidance(items)
+        self.assertAlmostEqual(value, item_style.avoidance(0.07 + 0.05 + 0.05 + 0.08, 0.07 + 0.06))
+        self.assertEqual(kit, ("B1", "C1", "R1", "R1", "S1", "U2"))
+        self.assertAlmostEqual(item_style.best_avoidance([("T", "one-hand", 0.1, 0, False)])[0], 0.2)
+        self.assertGreaterEqual(item_style.best_avoidance([("B", "boots", 0.3, 0, False), ("C", "chest", 0, 0.2, False)])[0], 0.4)
+        found = []
+        for code in STYLE.items:
+            if STYLE.is_equipment(code):
+                lines = STYLE.tooltip_lines(code)
+                shown = {n: v for n, v, _ in item_style.stat_lines(lines)}
+                found.append((code, STYLE.slot(code), shown.get("Dodge", 0) / 100, shown.get("Parry", 0) / 100, "Unique" in lines))
+        self.assertLess(item_style.best_avoidance(found)[0], item_style.MAX_AVOIDANCE)
+
+    def test_uniques_keep_their_rules(self):
+        self.assertEqual(item_style.item_tag(27, "shield slot", STYLE.tooltip_lines("I59B")), "unique")
+        for code, vp in item_style.UNIQUE_REPRICE.items():
+            self.assertIn("Unique", STYLE.tooltip_lines(code))
+            self.assertEqual(item_style.value_points(item_style.stat_lines(STYLE.tooltip_lines(code))), vp)
+            high = item_style.window(item_style.budget(STYLE.level(code), STYLE.slot(code), True))[1]
+            self.assertGreater(vp, high)
+
+
+class VaultItems(unittest.TestCase):
+    def test_value_points_and_tag_follow_the_lint(self):
+        lines = ["Breast", "[Stats]", "+150% Mana Regeneration", "+10 Intelligence", "+100 Health"]
+        self.assertEqual(vault_items._stats(lines)[2], 130)
+        item = {"unam": "Exile's Vestments (30th level)", "icla": "Permanent", "ilev": 1}
+        self.assertEqual(vault_items._tag(item, lines), "signature: Mana Regeneration")
+        for code in ("I00G", "I58B", "I59B"):
+            with self.subTest(item=code):
+                lines = STYLE.tooltip_lines(code)
+                self.assertEqual(vault_items._tag(STYLE.items[code], lines), item_style.item_tag(STYLE.level(code), STYLE.slot(code), lines))
 
 
 class Names(unittest.TestCase):
