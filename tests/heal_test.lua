@@ -78,4 +78,16 @@ Heal.apply(priest, unit(100, 100), 100)
 Heal.apply(priest, corpse, 100)
 assert(#seen == 1, "no handler call when nothing was healed")
 
+tags = {}
+seen = {}
+local quiet = unit(100, 1000)
+healed = Heal.apply(priest, quiet, 100, Heal.QUIET)
+assert(near(healed, 125) and #tags == 0 and #seen == 1, "a quiet heal heals and calls handlers but prints nothing")
+Heal.apply(priest, quiet, 100, Heal.QUIET)
+Heal.showNumber(quiet, 249.6)
+assert(#tags == 1 and tags[1].text == "+250" and tags[1].unit == quiet and tags[1].green, "showNumber prints the summed heal once")
+Heal.showNumber(quiet, 0.3)
+Heal.showNumber(corpse, 50)
+assert(#tags == 1, "showNumber prints nothing for a rounded 0 or a dead unit")
+
 print("HEAL_OK")

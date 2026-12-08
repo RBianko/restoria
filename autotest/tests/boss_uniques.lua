@@ -264,6 +264,7 @@ do
 
 	AT_Test("bu_hide_roar", function()
 		hook()
+		local nativeTag = CreateTextTagUnitBJ
 		FV_WithHero(10, function(hero)
 			quiet(hero)
 			SetUnitInvulnerable(hero, false)
@@ -292,6 +293,13 @@ do
 								heals[#heals + 1] = healed
 							end
 						end
+						local texts = {}
+						CreateTextTagUnitBJ = function(text, u, ...)
+							if u == hero and type(text) == "string" and text:sub(1, 1) == "+" then
+								texts[#texts + 1] = {t = Clock.now(), n = tonumber(text:sub(2))}
+							end
+							return nativeTag(text, u, ...)
+						end
 						AT_Check(UnitUseItem(hero, hide), "the Hide could not be used")
 						AT_Check(AT_WaitUntil(function() return UniqueItems.roaring(hero) end, 2.0, 0.05), "no roar after the use")
 						AT_Check(BuffBar.entry(hero, "bernaoz_roar") ~= nil, "no Ancient Roar entry on the buff bar")
@@ -304,11 +312,23 @@ do
 						AT_Check(AT_WaitUntil(function() return not UniqueItems.roaring(hero) end, 6.0), "the roar did not end")
 						AT_Wait(0.3)
 						healLog = nil
+						CreateTextTagUnitBJ = nativeTag
 						AT_Check(BuffBar.entry(hero, "bernaoz_roar") == nil, "the Ancient Roar entry outlived the roar")
 						AT_Equal(#heals, UniqueItems.ROAR.cap, "heals per roar")
+						local total, shown = 0, 0
 						for _, h in ipairs(heals) do
 							near(h, 10000 * UniqueItems.ROAR.share, 1.0, "heal per hit")
+							total = total + h
 						end
+						AT_Log(string.format("INFO roar heal numbers %d for %d heals", #texts, #heals))
+						AT_Check(#texts >= 1 and #texts < #heals, "heal numbers: " .. #texts .. " for " .. #heals .. " heals")
+						for i, text in ipairs(texts) do
+							shown = shown + text.n
+							if i > 1 then
+								AT_Check(text.t - texts[i - 1].t >= UniqueItems.ROAR.step - 0.05, "two roar heal numbers within one step")
+							end
+						end
+						near(shown, total, #texts, "summed roar heal numbers")
 						UnitRemoveItem(hero, hide)
 						AT_Wait(0.3)
 						UnitAddItem(hero, hide)
@@ -321,6 +341,7 @@ do
 				end)
 			end)
 			healLog = nil
+			CreateTextTagUnitBJ = nativeTag
 			SetUnitInvulnerable(hero, true)
 		end)
 	end)

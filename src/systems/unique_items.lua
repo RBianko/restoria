@@ -473,6 +473,16 @@ do
 	local ROAR_KEY = "bernaoz_roar"
 	local roars = {}
 	local roarTimers = {}
+	local roarHealed = {}
+
+	-- A pack lands many hits a second: one summed heal number per step instead of one per hit.
+	local function flushRoarNumber(hero)
+		local healed = roarHealed[hero]
+		roarHealed[hero] = nil
+		if healed ~= nil then
+			Heal.showNumber(hero, healed)
+		end
+	end
 
 	local function endRoar(hero)
 		local r = roars[hero]
@@ -486,6 +496,7 @@ do
 			DestroyTimer(t)
 			BuffBar.hide(hero, ROAR_KEY)
 		end
+		flushRoarNumber(hero)
 	end
 
 	function UniqueItems.roaring(hero)
@@ -525,6 +536,7 @@ do
 		t = CreateTimer()
 		roarTimers[caster] = t
 		TimerStart(t, roar.step, true, function()
+			flushRoarNumber(caster)
 			if Clock.now() >= roars[caster].untilT or not UnitAlive(caster) then
 				endRoar(caster)
 				return
@@ -548,7 +560,13 @@ do
 			DestroyTimer(t)
 			if UnitAlive(hero) then
 				DestroyEffect(AddSpecialEffectTarget(ROAR_HEAL_EFFECT, hero, "origin"))
-				Heal.apply(hero, hero, amount, Heal.NO_CRIT)
+				local healed = Heal.apply(hero, hero, amount, Heal.QUIET)
+				if healed > 0 then
+					roarHealed[hero] = (roarHealed[hero] or 0) + healed
+				end
+				if roarTimers[hero] == nil then
+					flushRoarNumber(hero)
+				end
 			end
 		end)
 	end

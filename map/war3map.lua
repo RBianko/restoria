@@ -479,6 +479,7 @@ do
 end
 Heal = {
 	NO_CRIT = {noCrit = true},
+	QUIET = {noCrit = true, quiet = true},
 	rules = {},
 }
 
@@ -498,6 +499,13 @@ do
 		SetTextTagFadepoint(tag, 1.10)
 	end
 
+	function Heal.showNumber(target, healed)
+		local shown = R2I(healed + 0.50)
+		if shown > 0 and target ~= nil and UnitAlive(target) then
+			show(target, shown, false)
+		end
+	end
+
 	local appliedHandlers = {}
 
 	-- handler(source, target, healed) runs after every heal that restored life.
@@ -508,6 +516,7 @@ do
 
 	-- Units that are not a player's hero (pets, bosses) have no heal power, so their heals stay at the base amount.
 	-- opts Heal.NO_CRIT: ticks, item procs and heals taken from damage (lifesteal) never crit. Second result: it crit.
+	-- opts Heal.QUIET: no crit and no number; the caller shows a summed one with Heal.showNumber.
 	function Heal.apply(source, target, amount, opts)
 		if target == nil or not UnitAlive(target) then
 			return 0.0
@@ -521,7 +530,7 @@ do
 		SetUnitState(target, UNIT_STATE_LIFE, before + amount * (1.00 + power) * (factor or 1.00))
 		local healed = GetUnitState(target, UNIT_STATE_LIFE) - before
 		local shown = R2I(healed + 0.50)
-		if shown > 0 then
+		if shown > 0 and not (opts ~= nil and opts.quiet) then
 			show(target, shown, factor ~= nil)
 		end
 		if healed > 0 then
@@ -29029,6 +29038,16 @@ do
 	local ROAR_KEY = "bernaoz_roar"
 	local roars = {}
 	local roarTimers = {}
+	local roarHealed = {}
+
+	-- A pack lands many hits a second: one summed heal number per step instead of one per hit.
+	local function flushRoarNumber(hero)
+		local healed = roarHealed[hero]
+		roarHealed[hero] = nil
+		if healed ~= nil then
+			Heal.showNumber(hero, healed)
+		end
+	end
 
 	local function endRoar(hero)
 		local r = roars[hero]
@@ -29042,6 +29061,7 @@ do
 			DestroyTimer(t)
 			BuffBar.hide(hero, ROAR_KEY)
 		end
+		flushRoarNumber(hero)
 	end
 
 	function UniqueItems.roaring(hero)
@@ -29081,6 +29101,7 @@ do
 		t = CreateTimer()
 		roarTimers[caster] = t
 		TimerStart(t, roar.step, true, function()
+			flushRoarNumber(caster)
 			if Clock.now() >= roars[caster].untilT or not UnitAlive(caster) then
 				endRoar(caster)
 				return
@@ -29104,7 +29125,13 @@ do
 			DestroyTimer(t)
 			if UnitAlive(hero) then
 				DestroyEffect(AddSpecialEffectTarget(ROAR_HEAL_EFFECT, hero, "origin"))
-				Heal.apply(hero, hero, amount, Heal.NO_CRIT)
+				local healed = Heal.apply(hero, hero, amount, Heal.QUIET)
+				if healed > 0 then
+					roarHealed[hero] = (roarHealed[hero] or 0) + healed
+				end
+				if roarTimers[hero] == nil then
+					flushRoarNumber(hero)
+				end
 			end
 		end)
 	end
