@@ -94,7 +94,7 @@ class Drops(unittest.TestCase):
         for unit, row in CREEPS.items():
             for name, _, items in row:
                 for code, _ in items:
-                    want = "materials" if name == "resources" else name
+                    want = {"resources": "materials", "elixirs": "gear"}.get(name, name)
                     self.assertEqual(kind(code), want, f"{unit} {code} sits in group {name}")
 
     def test_set_items_on_creeps_are_crafted_and_their_recipe_drops_too(self):
@@ -689,6 +689,25 @@ class CreepResourcesElixirsStones(unittest.TestCase):
             self.assertLessEqual(set(codes), low if unit in early else mid, unit)
             self.assertFalse(set(codes) & set(groups.get("materials", (0, []))[1]), unit)
         self.assertEqual(rows, 14)
+
+    def test_every_creep_drops_the_elixirs_of_its_zone_town(self):
+        tiers = {"Wolf Forest": "The Great Forest", "Deep Forest": "The Great Forest", "Poisonous Lands": "Middlestone",
+                 "Magic Grove": "Middlestone", "Bandit Camps": "Middlestone", "Frozen Valley": "Icy Hills",
+                 "The Deadly Way": "Gravewatch"}
+        zones = {}
+        for zone, body in re.findall(r'\{zone = "([^"]+)", creeps = \{(.*?)\n\t\t\}\},', lua("src/systems/drops.lua"), re.S):
+            for unit in re.findall(r'unit = "(\w{4})"', body):
+                zones[unit] = zone
+        self.assertEqual(set(zones), set(CREEPS))
+        for unit, row in CREEPS.items():
+            groups = {name: (chance, items) for name, chance, items in row}
+            chance, items = groups["elixirs"]
+            self.assertEqual(chance, 2.5, unit)
+            self.assertEqual(len(items), 2, unit)
+            self.assertEqual(items[0][1], items[1][1], unit)
+            for code, _ in items:
+                self.assertEqual({town_of(shop) for shop in sellers(code) - {"n00T"}}, {tiers[zones[unit]]}, f"{unit} {code}")
+            self.assertTrue(re.search(r"Health", ITEMS[items[0][0]]["unam"]) and re.search(r"Mana", ITEMS[items[1][0]]["unam"]), unit)
 
 
 if __name__ == "__main__":

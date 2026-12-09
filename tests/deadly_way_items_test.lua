@@ -61,7 +61,7 @@ overlay(items, "feat-item-refactor_w3t.json")
 overlay(items, "feat-item-refactor-2_w3t.json")
 
 local function field(o, f, level) return o.fields[f .. ":" .. (level or 0)] end
-local EXISTING = {I01K = true, I01I = true, I01J = true, I01Y = true, I01X = true, I01W = true, I029 = true, I2U1 = true}
+local EXISTING = {I01K = true, I01I = true, I01J = true, I01Y = true, I01X = true, I01W = true, I029 = true, I2U1 = true, I56A = true, I56B = true}
 local scrolls = readOps("nonset_recipes_w3t.json")
 for code, o in pairs(readOps("feat-items-shops-recipes_w3t.json")) do
 	scrolls[code] = o

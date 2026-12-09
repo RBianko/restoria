@@ -53,27 +53,27 @@ local function describe(r)
 end
 
 local TABLE = {
-	n001 = "materials 10: I01F; gear 5: I00F,I00I",
-	n002 = "gear 5: I00C,I008,I00G; resources 2.5: I01F",
-	n005 = "materials 10: I01F; gear 5: I00A,I015; resources 2.5: I01H",
-	n009 = "materials 10: I01F; gear 5: I00H*5,I00D*6",
-	n007 = "materials 10: I01F; gear 5: I00J,I02C,I01P; resources 2.5: I01U",
-	n00H = "materials 10: I01H; gear 5: I018*10,I00B*5,I000*5; resources 2.5: I016",
-	n00C = "recipes 2.5: I01M; gear 5: I02H,I00B,I000; crafted 0.1: I01L; resources 2.5: I016",
-	n00D = "recipes 2.5: I01N; gear 5: I02G,I02E,I00L; crafted 0.1: I01O; resources 2.5: I01F,I016",
-	n006 = "recipes 2.5: I02R,I025,I02W,I022; crafted 0.4: I02N,I024,I027,I01E; resources 2.5: I01U",
-	n003 = "recipes 2.5: I02T,I01T,I01A,I02Q; crafted 0.4: I02O,I01Q,I021,I026; resources 2.5: I01F",
-	n00J = "resources 2.5: I01I,I01K",
-	n00K = "resources 2.5: I01I,I023",
-	ngh2 = "recipes 2.5: I044,I045; materials 10: I03I; gear 1: I03C; resources 2.5: I01I",
-	ndmu = "recipes 2.5: I045; materials 12: I03I; gear 2: I039,I03A; resources 2.5: I01K,I023",
-	n019 = "recipes 2.5: I561*0.75,I562*0.75,I044*0.5; materials 14: I03I; crafted 0.2: I03R,I03U",
-	n01A = "recipes 2.5: I560,I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N,I03U",
-	n5C1 = "recipes 2.5: I555; materials 12: I540; gear 2: I502,I500",
-	n5C4 = "recipes 2.5: I565*0.75,I555*0.5; materials 12: I540*12,I541*10; gear 1: I503; crafted 0.1: I516",
-	n5C5 = "recipes 2.5: I554,I553*0.5; materials 14: I540; gear 1: I505; resources 2.5: I01I",
-	n5C6 = "recipes 2.5: I564*0.75,I554*0.5; materials 14: I540*14,I542*10; gear 0.5: I505; crafted 0.1: I513",
-	n5C7 = "recipes 2.5: I563,I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510; resources 2.5: I01J",
+	n001 = "materials 10: I01F; gear 5: I00F,I00I; elixirs 2.5: I017,I018",
+	n002 = "gear 5: I00C,I008,I00G; resources 2.5: I01F; elixirs 2.5: I017,I018",
+	n005 = "materials 10: I01F; gear 5: I00A,I015; resources 2.5: I01H; elixirs 2.5: I017,I018",
+	n009 = "materials 10: I01F; gear 5: I00H*5,I00D*6; elixirs 2.5: I017,I018",
+	n007 = "materials 10: I01F; gear 5: I00J,I02C,I01P; resources 2.5: I01U; elixirs 2.5: I017,I018",
+	n00H = "materials 10: I01H; gear 5: I018*10,I00B*5,I000*5; resources 2.5: I016; elixirs 2.5: I017,I018",
+	n00C = "recipes 2.5: I01M; gear 5: I02H,I00B,I000; crafted 0.1: I01L; resources 2.5: I016; elixirs 2.5: I566,I567",
+	n00D = "recipes 2.5: I01N; gear 5: I02G,I02E,I00L; crafted 0.1: I01O; resources 2.5: I01F,I016; elixirs 2.5: I566,I567",
+	n006 = "recipes 2.5: I02R,I025,I02W,I022; crafted 0.4: I02N,I024,I027,I01E; resources 2.5: I01U; elixirs 2.5: I566,I567",
+	n003 = "recipes 2.5: I02T,I01T,I01A,I02Q; crafted 0.4: I02O,I01Q,I021,I026; resources 2.5: I01F; elixirs 2.5: I566,I567",
+	n00J = "resources 2.5: I01I,I01K; elixirs 2.5: I566,I567",
+	n00K = "resources 2.5: I01I,I023; elixirs 2.5: I566,I567",
+	ngh2 = "recipes 2.5: I044,I045; materials 10: I03I; gear 1: I03C; resources 2.5: I01I; elixirs 2.5: I568,I569",
+	ndmu = "recipes 2.5: I045; materials 12: I03I; gear 2: I039,I03A; resources 2.5: I01K,I023; elixirs 2.5: I568,I569",
+	n019 = "recipes 2.5: I561*0.75,I562*0.75,I044*0.5; materials 14: I03I; crafted 0.2: I03R,I03U; elixirs 2.5: I568,I569",
+	n01A = "recipes 2.5: I560,I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N,I03U; elixirs 2.5: I568,I569",
+	n5C1 = "recipes 2.5: I555; materials 12: I540; gear 2: I502,I500; elixirs 2.5: I56A,I56B",
+	n5C4 = "recipes 2.5: I565*0.75,I555*0.5; materials 12: I540*12,I541*10; gear 1: I503; crafted 0.1: I516; elixirs 2.5: I56A,I56B",
+	n5C5 = "recipes 2.5: I554,I553*0.5; materials 14: I540; gear 1: I505; resources 2.5: I01I; elixirs 2.5: I56A,I56B",
+	n5C6 = "recipes 2.5: I564*0.75,I554*0.5; materials 14: I540*14,I542*10; gear 0.5: I505; crafted 0.1: I513; elixirs 2.5: I56A,I56B",
+	n5C7 = "recipes 2.5: I563,I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510; resources 2.5: I01J; elixirs 2.5: I56A,I56B",
 }
 for unit, expected in pairs(TABLE) do
 	check(row(unit) ~= nil and describe(row(unit)) == expected, unit .. " groups: " .. (row(unit) and describe(row(unit)) or "missing"))
@@ -90,6 +90,12 @@ local function groupNamed(r, name)
 	return {}
 end
 local resourceZones = {}
+local ELIXIRS = {
+	["Wolf Forest"] = {"I017", "I018"}, ["Deep Forest"] = {"I017", "I018"},
+	["Poisonous Lands"] = {"I566", "I567"}, ["Magic Grove"] = {"I566", "I567"}, ["Bandit Camps"] = {"I566", "I567"},
+	["Frozen Valley"] = {"I568", "I569"}, ["The Deadly Way"] = {"I56A", "I56B"},
+}
+local elixirRows = 0
 for _, r in ipairs(Drops.creeps) do
 	for _, g in ipairs(r.groups) do
 		if g.name == "recipes" then
@@ -108,6 +114,11 @@ for _, r in ipairs(Drops.creeps) do
 				end
 			end
 			resourceZones[r.zone] = (resourceZones[r.zone] or 0) + 1
+		elseif g.name == "elixirs" then
+			local tier = ELIXIRS[r.zone]
+			check(g.chance == 2.5 and tier ~= nil and #g.entries == 2 and g.entries[1].code == tier[1] and g.entries[2].code == tier[2]
+				and g.entries[1].weight == g.entries[2].weight, r.unit .. ": elixirs 2.5 %, HP and mana of the zone's tier at equal weight")
+			elixirRows = elixirRows + 1
 		else
 			check(g.name == "crafted" and g.chance <= 0.5, r.unit .. ": crafted items at 0.5 % at most")
 		end
@@ -123,6 +134,7 @@ for zone in pairs(creepZones) do
 	resourceRows = resourceRows + resourceZones[zone]
 end
 check(resourceRows == 14, "resources on 14 of 21 creep types, got " .. resourceRows)
+check(elixirRows == #Drops.creeps, "every creep type has an elixirs group")
 check(row("n00J").zone == "Bandit Camps" and row("n00K").zone == "Bandit Camps", "Bandits and Burgals drop in the Bandit Camps")
 
 local BOSS_IDS = {"vulfern", "bernaoz", "taro", "amatista", "noaru", "cospar", "askara", "cronk", "balar", "grif"}
@@ -631,7 +643,7 @@ check(codes(created) == "I029,I029,I029,I029,I596,I58D,I595,I038,I581",
 check(table.concat(shown, "|", 5, #shown - 1) == "name:I029 x4|name:I596|name:I58D|name:I595|name:I038|name:I581", "Cospar announce")
 created = {}
 onDeath({typeId = "n5C7", x = 0, y = 0})
-check(codes(created) == "I563,I540,I500,I510,I01J", "an Abomination drops one item of each of its five groups")
+check(codes(created) == "I563,I540,I500,I510,I01J,I56A", "an Abomination drops one item of each of its six groups")
 
 -- A zone whose objects are missing (another lane's creeps, a boss not defined yet) must not cost the other zones their loot.
 bosses.grif = nil

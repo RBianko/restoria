@@ -105,6 +105,8 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
     on, picked by the creep's theme (beasts skin / leather, spiders thread, humanoids and bandits cloth / steel /
     sharpening stone, forest things wood, undead cloth / steel); never an item of the creep's `materials` group, never a
     high-tier material or an Enhancement Stone (`tests/drops_test.lua`, `tests/item_rules_test.py`).
+  - **`elixirs`** (owner 2026-12-09): 2.5 % on every creep type, the HP and the mana elixir at equal weight, of the tier
+    sold in the town that serves the zone ("Elixirs" below has the zone table).
   - **Boss groups** (owner 2026-12-07, `design/boss_loot.md`): a boss row `{boss = "<Boss.define id>", groups = {...}}`
     is a list of groups, each exactly one kind: `always = true` (every open entry drops), `slot = true` (draws
     `Drops.slotSize(players)` different open entries by weight: 1 at 1-3 players, 2 at 4-7) or `chance = n` (the creep
@@ -170,27 +172,27 @@ its weight / the group's summed weights (a Sowuh recipe: 2.5 x 1/4 = 0.625 %). "
 
 | Zone | Creep | Groups: chance %, items (weight where not 1) | Any |
 |---|---|---|---|
-| Wolf Forest | `n001` Forest wolf | materials 10: I01F; gear 5: I00F, I00I | 14.5 |
-| | `n002` Big wolf | gear 5: I00C, I008, I00G; resources 2.5: I01F | 7.38 |
-| | `n005` Old Wolf | materials 10: I01F; gear 5: I00A, I015; resources 2.5: I01H | 16.64 |
-| Deep Forest | `n009` Beorn | materials 10: I01F; gear 5: I00H 5, I00D 6 | 14.5 |
-| | `n007` Evil beorn | materials 10: I01F; gear 5: I00J, I02C, I01P; resources 2.5: I01U | 16.64 |
-| | `n00H` Beorn Shaman | materials 10: I01H; gear 5: I018 10, I00B 5, I000 5; resources 2.5: I016 | 16.64 |
-| Poisonous Lands | `n00C` Spider | recipes 2.5: I01M; gear 5: I02H, I00B, I000; crafted 0.1: I01L; resources 2.5: I016 | 9.78 |
-| | `n00D` Poisonous spider | recipes 2.5: I01N; gear 5: I02G, I02E, I00L; crafted 0.1: I01O; resources 2.5: I01F, I016 | 9.78 |
-| Magic Grove | `n006` Sowuh | recipes 2.5: I02R, I025, I02W, I022; crafted 0.4: I02N, I024, I027, I01E; resources 2.5: I01U | 5.32 |
-| | `n003` Wild Owl | recipes 2.5: I02T, I01T, I01A, I02Q; crafted 0.4: I02O, I01Q, I021, I026; resources 2.5: I01F | 5.32 |
-| Bandit Camps | `n00J` Bandit | resources 2.5: I01I, I01K | 2.5 |
-| | `n00K` Burgal | resources 2.5: I01I, I023 | 2.5 |
-| Frozen Valley | `ngh2` Cold Ghost | recipes 2.5: I044, I045; materials 10: I03I; gear 1: I03C; resources 2.5: I01I | 15.3 |
-| | `ndmu` Fallen Guardian | recipes 2.5: I045; materials 12: I03I; gear 2: I039, I03A; resources 2.5: I01K, I023 | 18.02 |
-| | `n019` Frost Wraith | recipes 2.5: I561 0.75, I562 0.75, I044 0.5; materials 14: I03I; crafted 0.2: I03R, I03U | 16.32 |
-| | `n01A` Frostbound Guardian | recipes 2.5: I560, I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N, I03U | 18.67 |
-| The Deadly Way | `n5C1` Bonewalker | recipes 2.5: I555; materials 12: I540; gear 2: I502, I500 | 15.92 |
-| | `n5C4` Plague Ghoul | recipes 2.5: I565 0.75, I555 0.5; materials 12: I540 12, I541 10; gear 1: I503; crafted 0.1: I516 | 15.14 |
-| | `n5C5` Necrotic Acolyte | recipes 2.5: I554, I553 0.5; materials 14: I540; gear 1: I505; resources 2.5: I01I | 19.06 |
-| | `n5C6` Wailing Banshee | recipes 2.5: I564 0.75, I554 0.5; materials 14: I540 14, I542 10; gear 0.5: I505; crafted 0.1: I513 | 16.65 |
-| | `n5C7` Plague Abomination | recipes 2.5: I563, I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510; resources 2.5: I01J | 24.41 |
+| Wolf Forest | `n001` Forest wolf | materials 10: I01F; gear 5: I00F, I00I; elixirs 2.5: I017, I018 | 16.64 |
+| | `n002` Big wolf | gear 5: I00C, I008, I00G; resources 2.5: I01F; elixirs 2.5: I017, I018 | 9.69 |
+| | `n005` Old Wolf | materials 10: I01F; gear 5: I00A, I015; resources 2.5: I01H; elixirs 2.5: I017, I018 | 18.72 |
+| Deep Forest | `n009` Beorn | materials 10: I01F; gear 5: I00H 5, I00D 6; elixirs 2.5: I017, I018 | 16.64 |
+| | `n007` Evil beorn | materials 10: I01F; gear 5: I00J, I02C, I01P; resources 2.5: I01U; elixirs 2.5: I017, I018 | 18.72 |
+| | `n00H` Beorn Shaman | materials 10: I01H; gear 5: I018 10, I00B 5, I000 5; resources 2.5: I016; elixirs 2.5: I017, I018 | 18.72 |
+| Poisonous Lands | `n00C` Spider | recipes 2.5: I01M; gear 5: I02H, I00B, I000; crafted 0.1: I01L; resources 2.5: I016; elixirs 2.5: I566, I567 | 12.04 |
+| | `n00D` Poisonous spider | recipes 2.5: I01N; gear 5: I02G, I02E, I00L; crafted 0.1: I01O; resources 2.5: I01F, I016; elixirs 2.5: I566, I567 | 12.04 |
+| Magic Grove | `n006` Sowuh | recipes 2.5: I02R, I025, I02W, I022; crafted 0.4: I02N, I024, I027, I01E; resources 2.5: I01U; elixirs 2.5: I566, I567 | 7.68 |
+| | `n003` Wild Owl | recipes 2.5: I02T, I01T, I01A, I02Q; crafted 0.4: I02O, I01Q, I021, I026; resources 2.5: I01F; elixirs 2.5: I566, I567 | 7.68 |
+| Bandit Camps | `n00J` Bandit | resources 2.5: I01I, I01K; elixirs 2.5: I566, I567 | 4.94 |
+| | `n00K` Burgal | resources 2.5: I01I, I023; elixirs 2.5: I566, I567 | 4.94 |
+| Frozen Valley | `ngh2` Cold Ghost | recipes 2.5: I044, I045; materials 10: I03I; gear 1: I03C; resources 2.5: I01I; elixirs 2.5: I568, I569 | 17.42 |
+| | `ndmu` Fallen Guardian | recipes 2.5: I045; materials 12: I03I; gear 2: I039, I03A; resources 2.5: I01K, I023; elixirs 2.5: I568, I569 | 20.07 |
+| | `n019` Frost Wraith | recipes 2.5: I561 0.75, I562 0.75, I044 0.5; materials 14: I03I; crafted 0.2: I03R, I03U; elixirs 2.5: I568, I569 | 18.41 |
+| | `n01A` Frostbound Guardian | recipes 2.5: I560, I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N, I03U; elixirs 2.5: I568, I569 | 20.71 |
+| The Deadly Way | `n5C1` Bonewalker | recipes 2.5: I555; materials 12: I540; gear 2: I502, I500; elixirs 2.5: I56A, I56B | 18.02 |
+| | `n5C4` Plague Ghoul | recipes 2.5: I565 0.75, I555 0.5; materials 12: I540 12, I541 10; gear 1: I503; crafted 0.1: I516; elixirs 2.5: I56A, I56B | 17.26 |
+| | `n5C5` Necrotic Acolyte | recipes 2.5: I554, I553 0.5; materials 14: I540; gear 1: I505; resources 2.5: I01I; elixirs 2.5: I56A, I56B | 21.09 |
+| | `n5C6` Wailing Banshee | recipes 2.5: I564 0.75, I554 0.5; materials 14: I540 14, I542 10; gear 0.5: I505; crafted 0.1: I513; elixirs 2.5: I56A, I56B | 18.74 |
+| | `n5C7` Plague Abomination | recipes 2.5: I563, I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510; resources 2.5: I01J; elixirs 2.5: I56A, I56B | 26.3 |
 
 Crafted items (owner rule 2026-12-02): every `RECIPES` result comes finished only from bosses. A creep row drops the
 recipe scroll instead, and the finished item at 0.1 % (the cap is 0.5 %, `tests/item_rules_test.py`). Set pieces that drop
@@ -199,7 +201,7 @@ stay boss-only.
 
 The Deadly Way creep types come from the game lane; the helpers `n5C2` Bone Pile and `n5C3` Risen Bonewalker have no row
 (`CreepRespawn.helper` forbids it). Zone names are labels (teleport destinations by creep position). The Bandit Camps row (`n00J` Bandit, `n00K` Burgal,
-2026-12-09) holds only the `resources` group; the four stock Draenei placed there (`ndrd`, `ndrf`,
+2026-12-09) holds only the `resources` and `elixirs` groups; the four stock Draenei placed there (`ndrd`, `ndrf`,
 `ndrs`, `ndrw`) have no row.
 Boss rows (owner 2026-12-07, `design/boss_loot.md` section 2; pinned by `tests/drops_test.lua` `BOSS_TABLE`). Weights in
 slots; `always` and material counts are for 3 participants and scale (`scaled = true`); the `unique` group and the slots
@@ -1071,6 +1073,19 @@ in `ItemStackConfig` (`libs/inventory/inventory.lua`). No required level (item H
 them; the town gates the tier. A pet that uses an elixir heals the hero or restores its mana by the same amount
 (`PET_POTIONS` in `heroes/pet.lua`). All six are in save `ITEM_TYPES`. Objects from `tools/objops/feat-items-shops-elixirs_{w3a,w3t,w3u}.json`.
 Tests: `tests/item_rules_test.py` (towns, tooltip = ability = pet amount), autotests `heal_pet_potion_tiers`, `items_stacking_limits`.
+
+Creep drops (owner 2026-12-09, `Drops` group `elixirs`, 2.5 % per kill on every creep type, HP and mana at equal weight):
+the tier of the town that serves the zone's level band (its teleport, its quests, the next town a hero reaches).
+
+| Zone | Creep levels | Town | Elixirs |
+|---|---|---|---|
+| Wolf Forest, Deep Forest | 1-10 | The Great Forest | T1 I017 / I018 |
+| Poisonous Lands, Magic Grove | 15-23 | Middlestone (open from the Bernaoz quest; its quests send heroes there, windows 10-27) | T2 I566 / I567 |
+| Bandit Camps | 32-33 | Middlestone (its teleport) | T2 I566 / I567 |
+| Frozen Valley | 35-42 | Icy Hills | T3 I568 / I569 |
+| The Deadly Way | 45-52 | Deadway Camp | T4 I56A / I56B |
+
+Autotest `creep_elixirs_drop` (`autotest/tests/drops_stones.lua`).
 
 ## Item quality (owner decision 2026-12-02)
 Quality is the color of the item name (`unam` and `utip`, the level suffix `(Nth level)` stays uncolored); it applies to
