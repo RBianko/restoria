@@ -177,7 +177,7 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
 2. Book: an item type for the book (object data), plus a way to get it (shop, drop); add it to `ITEM_TYPES` in
    `systems/save_load/save_load.lua` (append only) so it survives save/load.
 3. Hero type: the profession hero unit (empty `uhab`; skills are granted by code; food cost `ufoo` 0, or `ReviveHero`
-   fails and the hero never respawns; stats, `upra` and `uhpm` 1 by "Hero stats" below, plus its `ROLE` in
+   fails and the hero never respawns; stats, `upra` and `uhpm` 1 by "Hero stats" below, plus its row in `HEROES` of
    `tests/hero_stats_test.py` and `autotest/tests/hero_stats.lua`); append it to `HERO_TYPES` in `save_load.lua`.
 4. Row: append `{id, tier, from = {...}, to, book, mentor, minLevel, skills = {...}}` to
    `PROFESSIONS`. Tier 1 starts from base heroes (`BASE_SKILLS`), tier n from tier n - 1 profession heroes. Skills
@@ -187,51 +187,81 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
    `profession_verify_reports_missing_objects`. They exist for the new row without writing any test code; a cast test
    for a scripted skill is the only test to write by hand.
 
-### Hero stats (template, applied 2026-12-02; design `design/profession_stats.md`)
-Every profession hero follows one template (owner's request "рефакторинг статов tier-2, проверить tier-1"; the design's
-recommended defaults). Gameplay constants: STR = 15 HP, INT = 5 mana, AGI = 1 % attack speed and no armor, primary = 0.5
-attack per point. A stat at level L = base + gain x (L - 1), truncated by the engine. The swap creates the new hero and sets
-its level, so the new hero has exactly its own formula at the old level; nothing of the old hero's stats carries over, item
-bonuses move with the items, nothing permanent is ever added to a hero's attributes (no tomes, no `SetHeroStr` outside the
-PK test commands) and save v2 stores hero type, level and XP, never attributes.
+### Hero stats (a stat line per class, applied 2026-12-09; design `design/hero_stats_rebalance.md`)
+Owner's request "ребаланс статов (сейчас у всех одно и то же)": the 2026-12-02 template (`design/profession_stats.md`,
+superseded) gave every class of one role the same line. Now each hero (race, tier 1, tier 2) has its own line inside one
+budget (the design's defaults: all 29 heroes, move speed is a budget stat, Rider 280, Wrath pays for its `umpm` 60, Knight
+armour 5, Defender 6). Gameplay constants: STR = 15 HP, INT = 5 mana, AGI = 1 % attack speed and no armour, primary = 0.5
+attack per point. A stat at level L = base + gain x (L - 1), truncated by the engine. Max HP = `uhpm` + 15 x STR, max mana =
+`umpm` + 5 x INT, naked armour = `udef`, move speed = `umvs`. The swap creates the new hero and sets its level, so the new
+hero has exactly its own formula at the old level; nothing of the old hero's stats carries over, item bonuses move with
+the items, nothing permanent is ever added to a hero's attributes (no tomes, no `SetHeroStr` outside the PK test commands)
+and save v2 stores hero type, level and XP, never attributes.
 
-- Shape by role: STR heroes STR > AGI > INT; tanks (Knight, Defender) STR > INT > AGI; AGI heroes (Archer, Sniper, Herald)
-  AGI > STR > INT; INT heroes (casters, healers, supports, Bard) INT > STR > AGI. Base 21 / 14 / 9 in that order.
-- Gains in that order: tier 1 **1.0 / 0.75 / 0.5** (2.25 per level), tier 2 **1.5 / 0.9 / 0.6** (3.0 per level). Paladin:
-  STR 1.2 / INT 1.2 / AGI 0.6 (base 21 / 14 / 9 as a tank).
-- The primary attribute (`upra`) is the first stat of the shape, except the Wrath `H00X`: STR shape, `upra` INT (owner
-  2026-12-07, `tools/objops/fix-wrath-mentors_w3u.json`). The primary only adds the engine's attack bonus, which Primal
-  Balance takes back, so his attack is unchanged; HP, mana, the Bear/Wolf mode and the skills read STR/AGI/INT directly.
-- Every profession hero has `uhpm` 1 (Wrath and Damned too) and `ufoo` 0. `umpm` is unset (stock) except Wrath 60.
-- The tier-2 swap at 40 never lowers a stat, except the stats the new role demotes: Fallen INT (43 → 32, -55 mana) and
-  Herald INT (60 → 32, -140 mana; 160 mana at 40 covers Ambush 60 + Rallying Verse 70, the ult is locked until 50).
-- Ops `tools/objops/feat-t2-stats_w3u.json` (112 sets). Damned `H02L` (an `Hjai` copy) got all six stat fields, `upra` INT
-  and `uhpm` 1 (it had none). Values equal to the stock base (Archer `uagp` 1.0 on `Hblm`)
-  will be pruned by the next World Editor save; `tests/hero_stats_test.py` reads them through the stock defaults.
+Rules (pinned by `tests/hero_stats_test.py`):
+- Growth budget: gain STR + AGI + INT = **2.25** per level for race and tier-1 heroes, **3.0** for tier 2.
+- Flat budget in item VP: `4 x (base STR + AGI + INT) + 15 x (armour - 2 melee / 0 ranged) + (move speed - 250) +
+  0.4 x umpm + 0.3 x (uhpm - 1)` = **176 ± 4** for profession heroes, **128 ± 3** for race heroes. Melee = `ua1w` normal.
+- Every gain ≥ 0.25 and every base ≥ 4 (the Orc keeps INT 3); `uhpm` 1 and `ufoo` 0 on profession heroes; `upra` is the
+  table's, the Wrath `H00X` keeps INT (owner 2026-12-07) with a STR lead.
+- The skill stat at 40 (the primary; the Wrath max(STR, AGI)) is within ±20 % of 60 (tier 1) / 79.5 (tier 2).
+- No two heroes of a tier share a line, and each hero's nearest neighbour in its tier differs by ≥ 15 % at level 40 in HP,
+  mana, armour, attack speed (AGI), skill stat or move speed (relative to the larger value).
+- The lead stat (the primary, STR for the Wrath) is the highest from `minLevel` to 125; the tier-1 swap at 10 raises it
+  and the total (a secondary may drop by up to 12: Orc → Shaman AGI 18 → 6); the tier-2 swap at 40 never lowers a stat
+  except the role-demoted Fallen INT (Knight 39 → 30) and Herald INT (Bard 55 → 30, mana 275 → 150: Ambush 60 + Rallying
+  Verse 70; the 120-mana ult unlocks at 50 with 175); tier 2 outgrows its parent at 60 and 125.
 
-| Hero | Tier | Role | Base S / A / I | Gain S / A / I | At 40 S / A / I (HP) | At 60 S / A / I |
-|---|---|---|---|---|---|---|
-| `H00B` Berserk, `H00D` Soul Warden | 1 | STR | 21 / 14 / 9 | 1 / 0.75 / 0.5 | 60 / 43 / 28 (901) | 80 / 58 / 38 |
-| `H00A` Knight | 1 | tank | 21 / 9 / 14 | 1 / 0.5 / 0.75 | 60 / 28 / 43 (901) | 80 / 38 / 58 |
-| `H00I` Archer | 1 | AGI | 14 / 21 / 9 | 0.75 / 1 / 0.5 | 43 / 60 / 28 (646) | 58 / 80 / 38 |
-| `H00F` Shaman, `H00J` Warlock, `H00G` Druid, `H00H` Mage, `H00E` Enchantress, `H00L` Cursed, `H00C` Bard | 1 | INT | 14 / 9 / 21 | 0.75 / 0.5 / 1 | 43 / 28 / 60 (646) | 58 / 38 / 80 |
-| `H00N` Rider, `H000` Fallen, `H00X` Wrath | 2 | STR | 21 / 14 / 9 | 1.5 / 0.9 / 0.6 | 79 / 49 / 32 (1186) | 109 / 67 / 44 |
-| `H00M` Defender | 2 | tank | 21 / 9 / 14 | 1.5 / 0.6 / 0.9 | 79 / 32 / 49 (1186) | 109 / 44 / 67 |
-| `H00P` Paladin | 2 | hybrid | 21 / 9 / 14 | 1.2 / 0.6 / 1.2 | 67 / 32 / 60 (1006) | 91 / 44 / 84 |
-| `H00W` Sniper, `H00Q` Herald | 2 | AGI | 14 / 21 / 9 | 0.9 / 1.5 / 0.6 | 49 / 79 / 32 (736) | 67 / 109 / 44 |
-| `H003` Overlord, `H2W0` Warcrafter, `H00S` The Seer, `H00T` Keeper, `H00U` Sorcerer, `H00V` Prophet, `H02L` Damned | 2 | INT | 14 / 9 / 21 | 0.9 / 0.6 / 1.5 | 49 / 32 / 79 (736) | 67 / 44 / 109 |
+| Hero | Tier | Role | Primary | Base S / A / I | Gain S / A / I | Armour | Move | `umpm` | At 40 S / A / I | HP / mana at 40 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `H004` Orc | race | race hero | STR | 13 / 9 / 3 | 1 / 1 / 0.25 | 2 | 250 | 20 | - | - |
+| `H001` Man | race | race hero | STR | 12 / 5 / 8 | 1 / 0.5 / 0.75 | 2 | 250 | 20 | - | - |
+| `H002` Elf | race | race hero | INT | 9 / 9 / 9 | 0.75 / 0.75 / 0.75 | 2 | 250 | 20 | - | - |
+| `H00K` Elfie | race | race hero | INT | 9 / 6 / 13 | 0.75 / 0.5 / 1 | 0 | 250 | 20 | - | - |
+| `H00A` Knight | 1 | tank | STR | 19 / 4 / 12 | 1.25 / 0.3 / 0.7 | 5 | 240 | 0 | 67 / 15 / 39 | 1006 / 195 |
+| `H00B` Berserk | 1 | melee DPS, attack speed | STR | 22 / 17 / 6 | 1 / 1 / 0.25 | 1 | 260 | 0 | 61 / 56 / 15 | 916 / 75 |
+| `H00D` Soul Warden | 1 | bruiser, block | STR | 19 / 13 / 8 | 1 / 0.8 / 0.45 | 3 | 250 | 0 | 58 / 44 / 25 | 871 / 125 |
+| `H00I` Archer | 1 | ranged physical | AGI | 13 / 21 / 10 | 0.7 / 1.2 / 0.35 | 0 | 250 | 0 | 40 / 67 / 23 | 601 / 115 |
+| `H00F` Shaman | 1 | armoured battle caster | INT | 12 / 4 / 17 | 0.8 / 0.3 / 1.15 | 3 | 250 | 0 | 43 / 15 / 61 | 646 / 305 |
+| `H00J` Warlock | 1 | deep-mana DoT caster | INT | 11 / 4 / 19 | 0.75 / 0.3 / 1.2 | 0 | 250 | 100 | 40 / 15 / 65 | 601 / 425 |
+| `H00H` Mage | 1 | glass-cannon burst | INT | 12 / 8 / 24 | 0.65 / 0.35 / 1.25 | 0 | 250 | 0 | 37 / 21 / 72 | 556 / 360 |
+| `H00G` Druid | 1 | mobile hybrid healer | INT | 14 / 7 / 19 | 0.85 / 0.45 / 0.95 | 0 | 265 | 0 | 47 / 24 / 56 | 706 / 280 |
+| `H00E` Enchantress | 1 | mobile sturdy healer | INT | 13 / 5 / 20 | 0.85 / 0.3 / 1.1 | 0 | 260 | 40 | 46 / 16 / 62 | 691 / 350 |
+| `H00L` Cursed | 1 | close-range screamer | INT | 18 / 5 / 21 | 1 / 0.25 / 1 | 0 | 250 | 0 | 57 / 14 / 60 | 856 / 300 |
+| `H00C` Bard | 1 | fast melee support | INT | 13 / 8 / 16 | 0.8 / 0.45 / 1 | 2 | 280 | 0 | 44 / 25 / 55 | 661 / 275 |
+| `H00M` Defender | 2 | tank | STR | 19 / 5 / 10 | 1.75 / 0.35 / 0.9 | 6 | 230 | 0 | 87 / 18 / 45 | 1306 / 225 |
+| `H000` Fallen | 2 | HP bruiser | STR | 24 / 11 / 9 | 1.8 / 0.65 / 0.55 | 2 | 250 | 0 | 94 / 36 / 30 | 1411 / 150 |
+| `H00P` Paladin | 2 | battle healer | STR | 20 / 7 / 13 | 1.3 / 0.4 / 1.3 | 4 | 235 | 0 | 70 / 22 / 63 | 1051 / 315 |
+| `H00N` Rider | 2 | fast AoE cavalry | STR | 11 / 16 / 9 | 1.4 / 1.05 / 0.55 | 2 | 280 | 0 | 65 / 56 / 30 | 976 / 150 |
+| `H00X` Wrath | 2 | off-tank shapeshifter | INT | 14 / 11 / 9 | 1.4 / 1 / 0.6 | 3 | 250 | 60 | 68 / 50 / 32 | 1021 / 220 |
+| `H00Q` Herald | 2 | melee assassin | AGI | 13 / 21 / 9 | 1 / 1.45 / 0.55 | 1 | 270 | 0 | 52 / 77 / 30 | 781 / 150 |
+| `H00W` Sniper | 2 | ranged kiter | AGI | 12 / 19 / 9 | 0.75 / 1.7 / 0.55 | 0 | 265 | 0 | 41 / 85 / 30 | 616 / 150 |
+| `H003` Overlord | 2 | deep-mana DoT caster | INT | 12 / 4 / 18 | 0.9 / 0.35 / 1.75 | 0 | 250 | 100 | 47 / 17 / 86 | 706 / 530 |
+| `H00U` Sorcerer | 2 | glass-cannon burst | INT | 11 / 8 / 25 | 0.8 / 0.4 / 1.8 | 0 | 250 | 0 | 42 / 23 / 95 | 631 / 475 |
+| `H00S` The Seer | 2 | armoured control caster | INT | 13 / 4 / 16 | 0.9 / 0.4 / 1.7 | 3 | 250 | 0 | 48 / 19 / 82 | 721 / 410 |
+| `H2W0` Warcrafter | 2 | war-banner support | INT | 13 / 5 / 15 | 1.15 / 0.45 / 1.4 | 3 | 250 | 0 | 57 / 22 / 69 | 856 / 345 |
+| `H00T` Keeper | 2 | mobile HoT healer | INT | 14 / 7 / 19 | 1 / 0.6 / 1.4 | 0 | 265 | 0 | 53 / 30 / 73 | 796 / 365 |
+| `H00V` Prophet | 2 | mobile sturdy healer | INT | 13 / 5 / 19 | 1.1 / 0.3 / 1.6 | 0 | 260 | 40 | 55 / 16 / 81 | 826 / 445 |
+| `H02L` Damned | 2 | fast, high-HP debuff support | INT | 16 / 5 / 18 | 1.25 / 0.3 / 1.45 | 0 | 270 | 0 | 64 / 16 / 74 | 961 / 370 |
 
-Base heroes (not on the template): Orc `H004` 13 / 9 / 3 (+1 / 1 / 0.25), Man `H001` 12 / 5 / 8 (+1 / 0.5 / 0.75), Elf
-`H002` 10 / 10 / 10 (+0.75 each), Elfie `H00K` 7 / 5 / 11 (+0.75 / 0.5 / 1). The tier-1 swap at 10 raises the primary and
-the total; a tertiary stat may drop by up to 6 (Archer INT, Shaman AGI).
+Race heroes have `uhpm` 65 / 70 / 50 / 30 (Orc / Man / Elf / Elfie); at 10 they stand at 22 / 18 / 5, 21 / 9 / 14,
+15 / 15 / 15 and 15 / 10 / 22. Elf lost its stock speed 270 (now 250) and one point of each attribute; Elfie gained 5 base
+points; Orc and Man are unchanged.
 
-Tests: `tests/hero_stats_test.py` (reads `map/war3map.w3u` and the rows in `professions.lua`: primary and shape by role,
-base and gains, `uhpm` 1 and `ufoo` 0, primary grows fastest up to 125, tier-2 swap at 40 keeps or raises every stat
-except the role-lowered ones, tier-1 swap raises primary and total, tier 2 outgrows tier 1); autotests (`hero_stats.lua`,
-template table `HeroStatsTemplate`) `hero_stats_tier1_template`, `hero_stats_tier2_template` (every row's hero at 10 / 40
-and 40 / 60: attributes, primary, max HP = 1 + 15 x STR), `hero_stats_tier1_swap`, `hero_stats_tier2_swap` (real
-`Professions.swap` at `minLevel`: template stats, no drop except the role-lowered ones, the I03E item bonus carried exactly
-once). A new profession needs its hero on the template and a `ROLE` entry in both tests.
+Ops `tools/objops/feat-hero-stat-identity_w3u.json` (161 ops on 27 heroes): 153 sets and 8 `delete-field`s where the new
+value equals the stock base and was stored (Berserk `ustr` 22, Soul Warden `uagi` 13, Herald `umvs` 270 on `Hpal`;
+Warlock, Druid, Keeper, Prophet `uint` 19 and Cursed `ustr` 18 on `Hblm`). Readers go through `objedit.fields` (stored
+value, else the stock default), as World Editor prunes stock-equal values. The 2026-12-02 template ops
+(`feat-t2-stats_w3u.json`) are history.
+
+Tests: `tests/hero_stats_test.py` (reads `map/war3map.w3u` and the rows in `professions.lua`: the per-hero table `HEROES`
+for all 29 heroes, the rules above, and that `autotest/tests/hero_stats.lua` carries the same table); autotests
+(`hero_stats.lua`, table `HeroStatsTemplate`: `stats(code, tier, level)`, `primary`, `lead`, `armor`, `moveSpeed`,
+`baseMana`) `hero_stats_race_heroes` (levels 1 / 10), `hero_stats_tier1_template`, `hero_stats_tier2_template` (every row's
+hero at 10 / 40 and 40 / 60: attributes, primary, max HP = `uhpm` + 15 x STR, max mana = `umpm` + 5 x INT, naked armour =
+`udef`, default move speed = `umvs`), `hero_stats_tier1_swap`, `hero_stats_tier2_swap` (real `Professions.swap` at
+`minLevel`: table stats, no drop except the role-lowered ones, the I03E item bonus carried exactly once). A new
+profession needs its hero in `HEROES` of both tests, inside the budgets.
 
 ### Tier 2 (design: `design/tier2_skills.md` sections 1, 2; live rows below in "Tier-2 professions")
 Tier-2 rows live in `TIER2_PROFESSIONS` (same file, compiled together with `PROFESSIONS`). Row shape, example:
@@ -387,11 +417,12 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   (his armor and wall apply; a module flag keeps the nested hit from being shared again or weakened twice). All in
   `Damage.onBefore` registered at file load, so before `Difficulty`. The wall ends early on his death. The old toggle
   `A2D2` and its buff `B2D1` are deleted.
-- **Soul Warden** (`heroes/spells/soul_warden.lua`, `SoulWarden`; revision 2; the hero is named Wrath). `H00X` is on the
-  tier-2 STR template since 2026-12-02 ("Hero stats"), primary attribute INT since 2026-12-07 (`upra`, was STR): STR 21 + 1.5, AGI 14 + 0.9, INT 9 + 0.6, base HP
-  `uhpm` 1, base mana `umpm` 60 (kept: 220 mana at 40, 250 at 50 for the 150-mana ult), base damage `ua1b` 0 and dice 1d1, so
-  the whole white attack comes from the stats: at level 40 (STR 79, AGI 49, INT 32) the attack is 41 (revision 2 had
-  36 with STR 12 + 0.5, AGI 6 + 0.25, INT 10 + 0.4, `upra` INT, `uhpm` 301; HP at 40 is 1186, was 766). **Mode** = Bear while STR >= AGI, else Wolf (`SoulWarden.mode`, read live); every
+- **Soul Warden** (`heroes/spells/soul_warden.lua`, `SoulWarden`; revision 2; the hero is named Wrath). `H00X` has its own
+  stat line since 2026-12-09 ("Hero stats"), primary attribute INT since 2026-12-07 (`upra`, was STR): STR 14 + 1.4, AGI 11 + 1.0, INT 9 + 0.6,
+  armour 3, base HP `uhpm` 1, base mana `umpm` 60 (220 mana at 40, 250 at 50 for the 150-mana ult), base damage `ua1b` 0 and
+  dice 1d1, so the whole white attack comes from the stats: at level 40 (STR 68, AGI 50, INT 32) the attack is 38 (the
+  2026-12-02 template had STR 79, AGI 49, INT 32, attack 41, HP 1186; revision 2 had 36 with STR 12 + 0.5, AGI 6 + 0.25,
+  INT 10 + 0.4, `uhpm` 301; HP at 40 is now 1021). **Mode** = Bear while STR >= AGI, else Wolf (`SoulWarden.mode`, read live); every
   skill scales from `S` = max(STR, AGI) (`SkillScaling` stat source `S`). **A2U4 Primal Balance** (lineage U ← A01B
   Druid Armour, passive icon `AEev` 0 %, slot Q): every STR, AGI and INT point is `SoulWarden.PRIMAL_SHARE` 0.25 attack
   (0.5 before the stat template; the tooltip says 0.25): `HeroPassives.refresh`
@@ -444,8 +475,8 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   A2K4 Barkskin (`ANcl` ally target, order `antimagicshell`, range 600; an `Ainf` copy would share Lifebloom's
   `innerfire` order): 10 s, 15 / 18 % less damage taken, Lifebloom ticks and blooms on it x 1.25. CD 4 / 12 / 10 / 18,
   mana 40, 45 / 70 / 55, 60 / 50.
-- **Herald** (`heroes/spells/herald.lua`, `Herald`; `H00Q` is AGI now: primary `AGI`, the tier-2 AGI template
-  (AGI 21 + 1.5, STR 14 + 0.9, INT 9 + 0.6, "Hero stats"); its old `uhab` `A000,A005,A002,A003,A006` is empty):
+- **Herald** (`heroes/spells/herald.lua`, `Herald`; `H00Q` is AGI now: primary `AGI`,
+  AGI 21 + 1.45, STR 13 + 1.0, INT 9 + 0.55, armour 1, speed 270, "Hero stats"; its old `uhab` `A000,A005,A002,A003,A006` is empty):
   A2H1 Ambush (`AOwk` copy of A05T, stock backstab 0, invisibility 20 / 25 s, +30 / 40 % speed): the first attack out
   of it (buff `BOwk` read on the attack event, bonus on its damage, 3 s window) deals `170 + 1.0 x AGI + 0.5 x ATK` /
   `190 + 1.05 x AGI + 0.5 x ATK` physical and Exposes the target 6 s (mark `exposed`): the Herald's attacks on it always
@@ -458,8 +489,8 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   (`Damage.critIf(Herald.forcesCrit)`). A2H4 Rallying Verse (`ANcl` no target, order `roar`):
   allies within 400 lose negative buffs (`UnitRemoveBuffs(u, false, true)`) and deal +15 / 20 % damage (attacks and
   spells, mark `rallied`) for 4 / 5 s. CD 10 / 18, mana 60 / 70.
-- **Sniper** (`heroes/spells/sniper.lua`, `Sniper`; `H00W` was an `Hblm` copy with INT primary: now `AGI`, the tier-2 AGI
-  template AGI 21 + 1.5, STR 14 + 0.9, INT 9 + 0.6): A2N1 Piercing Shot (`AUcs`, stock damage 0, distance 1000, missile art Moon
+- **Sniper** (`heroes/spells/sniper.lua`, `Sniper`; `H00W` was an `Hblm` copy with INT primary: now `AGI`,
+  AGI 19 + 1.7, STR 12 + 0.75, INT 9 + 0.55, speed 265, "Hero stats"): A2N1 Piercing Shot (`AUcs`, stock damage 0, distance 1000, missile art Moon
   Priestess arrow; not Shockwave, which fells trees): enemies within 100 of the 1000 line toward the target point take
   `250 + 2.05 x AGI` / `280 + 2.1 x AGI` physical, the n-th along the line x 0.8^(n-1) (`Targets.line`). A2N2 Fall Back
   (`ANcl` point, order `rainoffire`, range 400): enemies within 250 of the start get a `DummyCast` of `A2N4` (`ACsw`
@@ -487,8 +518,8 @@ Batch A (Fallen, Paladin, Overlord, Warcrafter, The Seer; built without the game
 (`objedit apply`, in the order fallen, paladin, overlord, warcrafter, seer; each file only adds objects or changes this
 batch's heroes). Their mentors exist only in `src/generated/units.lua` so far (the `war3mapUnits.doo` copy is for the
 game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
-- **Fallen** (`heroes/spells/fallen.lua`, `Fallen`; H000 is a STR hero now: `upra` STR, the tier-2 STR
-  template STR 21 + 1.5, AGI 14 + 0.9, INT 9 + 0.6): A2F1 Dark Strike (`ANcl` unit target, order `thunderbolt`, range 200): physical `145 + 0.95 x ATK` /
+- **Fallen** (`heroes/spells/fallen.lua`, `Fallen`; H000 is a STR hero now: `upra` STR,
+  STR 24 + 1.8, AGI 11 + 0.65, INT 9 + 0.55, "Hero stats"): A2F1 Dark Strike (`ANcl` unit target, order `thunderbolt`, range 200): physical `145 + 0.95 x ATK` /
   `165 + 0.95 x ATK` and a self-heal of `40 + 0.4 x STR` / `45 + 0.45 x STR` (`Heal.apply`); Wrath x 1.3 damage, Ward
   x 2 heal, each soul +15 % to both, the strike spends all souls. A2F2 Wrath Stance (`AEim` toggle copied from Shield
   Wall, buff `B2F1`, CD 2, no mana): on = Wrath, attacks +15 / 18 %; off = Ward, the Fallen takes 12 / 15 % less damage
