@@ -390,7 +390,7 @@ do
 				local tome = books and books.entries[#books.entries]
 				AT_Check(books.kind == "slot" and tome.code == Ultimates.TOME and tome.weight == 20, "Grif's book slot holds an Ultimate Tome at weight 20")
 				local unique = groups.unique
-				AT_Check(unique and unique.kind == "chance" and unique.chance == 28 and #unique.entries == 3, "Grif's uniques are a 28 % group")
+				AT_Check(unique and unique.kind == "chance" and unique.chance == 22.4 and #unique.entries == 3, "Grif's uniques are a 22.4 % group")
 				for i, code in ipairs({"I520", "I521", "I522"}) do
 					AT_Equal(unique.entries[i].code, code, "Grif unique " .. i)
 				end

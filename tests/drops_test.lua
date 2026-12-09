@@ -135,16 +135,16 @@ end
 
 -- The appendix of the boss loot design; "+" marks a group whose counts scale with the participants.
 local BOSS_TABLE = {
-	vulfern = "always always+: I029x2,I01Fx3; gear slot: I02A*15,I00K*30,I02U*25,I00A*15,I00C*15; recipes slot: I01B*40,I01Z*40,I01M*20; books slot: I001*50,I002*25,I00Y*25; materials 50+: I01Hx2,I020,I01J; unique 12: I598",
-	bernaoz = "always always+: I029x3,I01J; gear slot: I012*20,I00B*25,I00L*20,I00J*20,I01L*15; recipes slot: I01M*50,I01N*30,I022*20; books slot: I00S*25,I004*25,I00W*25,I00X*25; materials 60+: I01Kx2,I020x2,I01I; unique 12: I599",
-	taro = "always always+: I029x3,I01I; gear slot: I02C*25,I01P*25,I01O*20,I000*15,I02G*15; recipes slot: I01N*50,I01M*30,I025*20; books slot: I00U*25,I00V*25,I003*25,I00Z*25; materials 60+: I01Jx2,I020x2,I01K; unique 12: I59A; trophies always: I019",
-	amatista = "always always+: I029x3,I020x4; gear slot: I02I*25,I01E*15,I024*15,I026*15,I02N*15; recipes slot: I025*25,I02Q*25,I022*25,I02R*25; books slot: I02Y*40,I035*60; materials 80+: I01Jx3,I01Ix2,I01Kx2; unique 12: I02P",
-	noaru = "always always+: I029x3,I020x3; gear slot: I007*12,I013*12,I027*12,I028*12,I02M*12,I02O*12,I02Z*14,I030*14; recipes slot: I02S*20,I02X*20,I02W*20,I02T*20,I01T*20; books slot: I02Y*20,I035*40,I037*40; materials 75+: I023x3,I01Kx3,I01Vx3; unique 12: I59B",
-	cospar = "always always+: I029x4,I596; gear slot: I588,I589,I58A,I58B,I58C,I58D; recipes slot: I593,I594,I595; books slot: I035*20,I037*40,I038*40; materials 60+: I01Kx4,I01Ix3,I01Jx4; unique 12: I597",
-	askara = "always always+: I029x4,I03J,I03Ix3; gear slot: I03Q*30,I03R*20,I03S*20,I03B*15,I03C*15; recipes slot: I561*40,I03Z*30,I044*30; books slot: I037*50,I038*50; materials 60+: I01Yx2,I01Wx2,I01Xx2; unique 12: I03W",
-	cronk = "always always+: I029x4,I03Kx2,I03Ix4; gear slot: I03T*30,I03U*20,I03V*20,I03D*15,I03A*15; recipes slot: I562*40,I040*30,I045*30; books slot: I037*25,I038*75; materials 60+: I01X*2x2,I01Wx2,I01Yx2; unique 12: I03X",
-	balar = "always always+: I029x5,I03L,I03Ix5; gear slot: I03P*30,I03N*20,I03O*20,I03E*15,I039*15; recipes slot: I560*40,I041*30,I03M*30; books slot: I038*40,I2B1*60; materials 60+: I01Y*2x3,I01Wx2,I01Xx2; unique 10: I03Y",
-	grif = "always always+: I029x6,I543x2,I540x6; gear slot: I512*25,I514*25,I518*25,I511*9,I515*8,I517*8; recipes slot: I563*2,I564*2,I565*2,I550,I551,I552; books slot: I2B1*30,I2B2*30,I2B3*20,I2U1*20; materials 60+: I541x4,I542x4,I01Yx4; unique 28: I520*10,I521*10,I522*8",
+	vulfern = "always always+: I029x2,I01Fx3; gear slot: I02A*15,I00K*30,I02U*25,I00A*15,I00C*15; recipes slot: I01B*40,I01Z*40,I01M*20; books slot: I001*50,I002*25,I00Y*25; materials 50+: I01Hx2,I020,I01J; unique 9.6: I598",
+	bernaoz = "always always+: I029x3,I01J; gear slot: I012*20,I00B*25,I00L*20,I00J*20,I01L*15; recipes slot: I01M*50,I01N*30,I022*20; books slot: I00S*25,I004*25,I00W*25,I00X*25; materials 60+: I01Kx2,I020x2,I01I; unique 9.6: I599",
+	taro = "always always+: I029x3,I01I; gear slot: I02C*25,I01P*25,I01O*20,I000*15,I02G*15; recipes slot: I01N*50,I01M*30,I025*20; books slot: I00U*25,I00V*25,I003*25,I00Z*25; materials 60+: I01Jx2,I020x2,I01K; unique 9.6: I59A; trophies always: I019",
+	amatista = "always always+: I029x3,I020x4; gear slot: I02I*25,I01E*15,I024*15,I026*15,I02N*15; recipes slot: I025*25,I02Q*25,I022*25,I02R*25; books slot: I02Y*40,I035*60; materials 80+: I01Jx3,I01Ix2,I01Kx2; unique 9.6: I02P",
+	noaru = "always always+: I029x3,I020x3; gear slot: I007*12,I013*12,I027*12,I028*12,I02M*12,I02O*12,I02Z*14,I030*14; recipes slot: I02S*20,I02X*20,I02W*20,I02T*20,I01T*20; books slot: I02Y*20,I035*40,I037*40; materials 75+: I023x3,I01Kx3,I01Vx3; unique 9.6: I59B",
+	cospar = "always always+: I029x4,I596; gear slot: I588,I589,I58A,I58B,I58C,I58D; recipes slot: I593,I594,I595; books slot: I035*20,I037*40,I038*40; materials 60+: I01Kx4,I01Ix3,I01Jx4; unique 9.6: I597",
+	askara = "always always+: I029x4,I03J,I03Ix3; gear slot: I03Q*30,I03R*20,I03S*20,I03B*15,I03C*15; recipes slot: I561*40,I03Z*30,I044*30; books slot: I037*50,I038*50; materials 60+: I01Yx2,I01Wx2,I01Xx2; unique 9.6: I03W",
+	cronk = "always always+: I029x4,I03Kx2,I03Ix4; gear slot: I03T*30,I03U*20,I03V*20,I03D*15,I03A*15; recipes slot: I562*40,I040*30,I045*30; books slot: I037*25,I038*75; materials 60+: I01X*2x2,I01Wx2,I01Yx2; unique 9.6: I03X",
+	balar = "always always+: I029x5,I03L,I03Ix5; gear slot: I03P*30,I03N*20,I03O*20,I03E*15,I039*15; recipes slot: I560*40,I041*30,I03M*30; books slot: I038*40,I2B1*60; materials 60+: I01Y*2x3,I01Wx2,I01Xx2; unique 8: I03Y",
+	grif = "always always+: I029x6,I543x2,I540x6; gear slot: I512*25,I514*25,I518*25,I511*9,I515*8,I517*8; recipes slot: I563*2,I564*2,I565*2,I550,I551,I552; books slot: I2B1*30,I2B2*30,I2B3*20,I2U1*20; materials 60+: I541x4,I542x4,I01Yx4; unique 22.4: I520*10,I521*10,I522*8",
 }
 for id, expected in pairs(BOSS_TABLE) do
 	check(describeBoss(bossRow(id)) == expected, id .. " groups: " .. describeBoss(bossRow(id)))
@@ -190,19 +190,19 @@ for _, id in ipairs(BOSS_IDS) do
 end
 do
 	local unique = groupOf(bossRow("cospar"), "unique")
-	check(unique and unique.kind == "chance" and unique.chance == 12 and not unique.scaled and #unique.entries == 1
-		and unique.entries[1].code == "I597" and unique.entries[1].count == 1, "Cospar's Gilded Sabre is an unscaled 12 % unique group")
+	check(unique and unique.kind == "chance" and unique.chance == 9.6 and not unique.scaled and #unique.entries == 1
+		and unique.entries[1].code == "I597" and unique.entries[1].count == 1, "Cospar's Gilded Sabre is an unscaled 9.6 % unique group")
 	local low, high, mean = kinds(bossRow("cospar"), 3)
-	check(low == 5 and high == 7 and math.abs(mean - 5.72) < 1e-9, "Cospar kinds per kill at 3 participants: " .. low .. "-" .. high .. ", mean " .. mean)
+	check(low == 5 and high == 7 and math.abs(mean - 5.696) < 1e-9, "Cospar kinds per kill at 3 participants: " .. low .. "-" .. high .. ", mean " .. mean)
 end
 for _, id in ipairs(BOSS_IDS) do
 	local unique = groupOf(bossRow(id), "unique")
 	check(unique ~= nil and unique.kind == "chance" and not unique.scaled and #unique.entries >= 1, id .. " has an unscaled unique group")
 end
-local UNIQUE_KINDS = {vulfern = 5.62, bernaoz = 5.72, taro = 6.72, amatista = 5.92, noaru = 5.87}
+local UNIQUE_KINDS = {vulfern = 5.596, bernaoz = 5.696, taro = 6.696, amatista = 5.896, noaru = 5.846}
 for id, want in pairs(UNIQUE_KINDS) do
 	local unique = groupOf(bossRow(id), "unique")
-	check(unique.chance == 12 and #unique.entries == 1, id .. ": one unique at 12 %")
+	check(unique.chance == 9.6 and #unique.entries == 1, id .. ": one unique at 9.6 %")
 	local low, high, mean = kinds(bossRow(id), 3)
 	check(math.abs(mean - want) < 1e-9, id .. " mean kinds per kill at 3 participants: " .. mean)
 end

@@ -201,7 +201,7 @@ Level 35, Bandit Camps (25-35); gates Frozen Valley. The three set recipes need 
 | materials 60 % | `I01K` Steel x4 |  | 1 | 20 % | **new** |
 | materials 60 % | `I01I` Cloth x3 |  | 1 | 20 % | **new** |
 | materials 60 % | `I01J` Leather x4 |  | 1 | 20 % | **new** |
-| unique 12 % | `I597` Cospar's Gilded Sabre | 35 | 1 | 12 % | **new** (G1) |
+| unique 9.6 % | `I597` Cospar's Gilded Sabre | 35 | 1 | 9.6 % | **new** (G1) |
 | trophies | `I581` Cospar Trophy | | x1 | while its chain step is idle | unchanged |
 
 ### Askara
@@ -226,7 +226,7 @@ Level 37, Frozen Valley (35-45). Caster boss: Askara's set, caster level 35 item
 | materials 60 % | `I01Y` Hardened Steel x2 |  | 1 | 20 % | **new** |
 | materials 60 % | `I01W` Improved Wood x2 |  | 1 | 20 % | **new** |
 | materials 60 % | `I01X` Quality Leather x2 |  | 1 | 20 % | **new** |
-| unique 12 % | `I03W` Seal of the Demoness | 37 | 1 | 12 % | today 12 % |
+| unique 9.6 % | `I03W` Seal of the Demoness | 37 | 1 | 9.6 % | today 12 % |
 | trophies | `I582` Askara Trophy | | x1 | while its chain step is idle | unchanged |
 
 ### Cronk
@@ -251,7 +251,7 @@ Level 41, Frozen Valley (35-45). Agility boss: Packleader's set, Hoarfrost Tread
 | materials 60 % | `I01X` Quality Leather x2 |  | 2 | 30 % | **new** |
 | materials 60 % | `I01W` Improved Wood x2 |  | 1 | 15 % | **new** |
 | materials 60 % | `I01Y` Hardened Steel x2 |  | 1 | 15 % | **new** |
-| unique 12 % | `I03X` Collar of the Hound | 41 | 1 | 12 % | today 12 % |
+| unique 9.6 % | `I03X` Collar of the Hound | 41 | 1 | 9.6 % | today 12 % |
 | trophies | `I583` Cronk Trophy | | x1 | while its chain step is idle | unchanged |
 
 ### Balar
@@ -276,7 +276,7 @@ Level 45, Frozen Valley (35-45); gates The Deadly Way (45-55). Strength boss: Fr
 | materials 60 % | `I01Y` Hardened Steel x3 |  | 2 | 30 % | **new** |
 | materials 60 % | `I01W` Improved Wood x2 |  | 1 | 15 % | **new** |
 | materials 60 % | `I01X` Quality Leather x2 |  | 1 | 15 % | **new** |
-| unique 10 % | `I03Y` Frostrage, Axe of Balar | 45 | 1 | 10 % | today 10 % |
+| unique 8 % | `I03Y` Frostrage, Axe of Balar | 45 | 1 | 8 % | today 10 % |
 | trophies | `I584` Balar Trophy | | x1 | while its chain step is idle | unchanged |
 
 ### Grif
@@ -307,9 +307,9 @@ Level 55, The Deadly Way (45-55). The three boss-only set pieces lead; the three
 | materials 60 % | `I541` Ghoul Claw x4 |  | 1 | 20 % | **new** |
 | materials 60 % | `I542` Ectoplasm x4 |  | 1 | 20 % | **new** |
 | materials 60 % | `I01Y` Hardened Steel x4 |  | 1 | 20 % | **new** |
-| unique 28 % | `I520` Heartwood of Grif | 55 | 10 | 10 % | today 10 % |
-| unique 28 % | `I521` Ring of the Withered Grove | 55 | 10 | 10 % | today 10 % |
-| unique 28 % | `I522` Rootrender, Grif's Splinter | 55 | 8 | 8 % | today 8 % |
+| unique 22.4 % | `I520` Heartwood of Grif | 55 | 10 | 8 % | today 10 % |
+| unique 22.4 % | `I521` Ring of the Withered Grove | 55 | 10 | 8 % | today 10 % |
+| unique 22.4 % | `I522` Rootrender, Grif's Splinter | 55 | 8 | 6.4 % | today 8 % |
 
 Data notes:
 
@@ -368,6 +368,11 @@ How the numbers are computed:
 Since 2026-12-08 every boss has a 12 % `unique` group (`design/boss_uniques.md` section 7): +0.12 kinds per kill and,
 at 3 participants, Vulfern +96, Bernaoz +132, Taro +144, Amatista +76 (the Sting left the gear slot), Noaru +360 gold
 value (analytic, not re-simulated).
+
+Owner 2026-12-09 ("уменьшить шанс на выпадение уникальных предметов с босса на 20%"): every `unique` group x0.8, weights
+unchanged: 12 -> 9.6 (Vulfern to Cronk), Balar 10 -> 8, Grif 28 -> 22.4 (the per-boss tables show the new chances). The
+kinds and gold table above keeps the earlier figures: a kill now yields 0.024 (Balar 0.02, Grif 0.056) kinds and 0.2 x
+the unique group's gold value less than listed.
 
 Reading:
 

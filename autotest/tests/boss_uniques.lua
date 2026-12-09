@@ -615,11 +615,11 @@ do
 	end
 
 	local BOSS_UNIQUES = {
-		{id = "vulfern", chance = 12, codes = {"I598"}}, {id = "bernaoz", chance = 12, codes = {"I599"}},
-		{id = "taro", chance = 12, codes = {"I59A"}}, {id = "amatista", chance = 12, codes = {"I02P"}},
-		{id = "noaru", chance = 12, codes = {"I59B"}}, {id = "cospar", chance = 12, codes = {"I597"}},
-		{id = "askara", chance = 12, codes = {"I03W"}}, {id = "cronk", chance = 12, codes = {"I03X"}},
-		{id = "balar", chance = 10, codes = {"I03Y"}}, {id = "grif", chance = 28, codes = {"I520"}},
+		{id = "vulfern", chance = 9.6, codes = {"I598"}}, {id = "bernaoz", chance = 9.6, codes = {"I599"}},
+		{id = "taro", chance = 9.6, codes = {"I59A"}}, {id = "amatista", chance = 9.6, codes = {"I02P"}},
+		{id = "noaru", chance = 9.6, codes = {"I59B"}}, {id = "cospar", chance = 9.6, codes = {"I597"}},
+		{id = "askara", chance = 9.6, codes = {"I03W"}}, {id = "cronk", chance = 9.6, codes = {"I03X"}},
+		{id = "balar", chance = 8, codes = {"I03Y"}}, {id = "grif", chance = 22.4, codes = {"I520"}},
 	}
 
 	AT_Test("bu_unique_rows", function()

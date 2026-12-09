@@ -247,8 +247,8 @@ do
 					AT_Check(recipes.entries[i].code == code and recipes.entries[i].weight == 1, "recipe slot entry " .. i .. " is " .. code)
 				end
 				local unique = groups.unique
-				AT_Check(unique and unique.kind == "chance" and unique.chance == 12 and not unique.scaled and #unique.entries == 1
-					and unique.entries[1].code == "I597", "Cospar's Gilded Sabre is an unscaled 12 % unique group")
+				AT_Check(unique and unique.kind == "chance" and unique.chance == 9.6 and not unique.scaled and #unique.entries == 1
+					and unique.entries[1].code == "I597", "Cospar's Gilded Sabre is an unscaled 9.6 % unique group")
 				local trophies = groups.trophies
 				AT_Check(trophies and trophies.kind == "always" and not trophies.scaled and trophies.entries[#trophies.entries].code == "I581",
 					"the chain trophy sits in the unscaled trophies group")
