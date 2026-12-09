@@ -23,6 +23,13 @@ do
 		return math.max(0, math.min(cost, cap))
 	end
 
+	-- Every spell within the spring's time is refunded until the budget is spent.
+	function Prophet.spend(spring, cost)
+		local refund = Prophet.refund(cost, spring.left)
+		spring.left = spring.left - refund
+		return refund
+	end
+
 	function Prophet.reduction(level)
 		return REDUCTION[level]
 	end
@@ -74,7 +81,7 @@ do
 		spring.ends = Clock.now() + Prophet.WELLSPRING_TIME
 		spring.regen = REGEN[level]
 		spring.cap = CAP[level]
-		spring.used = false
+		spring.left = CAP[level]
 	end
 
 	local function tickSprings()
@@ -95,15 +102,14 @@ do
 			return
 		end
 		local spring = Prophet.springOf(caster)
-		if spring == nil or spring.used or spring.ends <= Clock.now() then
+		if spring == nil or spring.left <= 0 or spring.ends <= Clock.now() then
 			return
 		end
 		local cost = level > 0 and BlzGetUnitAbilityManaCost(caster, abilityId, level - 1) or 0
-		local refund = Prophet.refund(cost, spring.cap)
+		local refund = Prophet.spend(spring, cost)
 		if refund <= 0 then
 			return
 		end
-		spring.used = true
 		SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MANA) + refund)
 	end
 

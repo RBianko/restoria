@@ -18,6 +18,8 @@ FILLERS = {
     "A2E1": [11, 12, 13, 14, 15],
     "A2K3": [14, 16, 17, 18, 20],
 }
+# Soul Siphon is a channel, not a Cast skill: its cooldown is 8 pulses of 0.5 s.
+SIPHON = (4.0, [32, 36, 40, 44, 48])
 ROW = re.compile(r'\{code = "(A[0-9A-Z]{3})",[^\n]*?castTime = ([0-9.]+)[^\n]*?filler = true')
 
 
@@ -48,6 +50,14 @@ class CasterFillers(unittest.TestCase):
                 self.assertAlmostEqual(fs[("acdn", lv)], self.rows[code], 4, f"{code} cooldown at {lv}")
                 self.assertEqual(fs[("amcs", lv)], mana[lv - 1], f"{code} mana at {lv}")
                 self.assertEqual(fs[("Ncl5", lv)], 0, f"{code} Ncl5 at {lv}: orders must break the hold")
+
+    def test_soul_siphon(self):
+        o, fs = self.fields("A2O1")
+        self.assertEqual(objedit.show_id(o.oid), "ANdr")
+        for lv in range(1, 6):
+            self.assertAlmostEqual(fs[("acdn", lv)], SIPHON[0], 4, f"cooldown at {lv}")
+            self.assertEqual(fs[("amcs", lv)], SIPHON[1][lv - 1], f"mana at {lv}")
+            self.assertGreaterEqual(fs[("adur", lv)], 4.0, f"the stock channel outlasts 8 pulses at {lv}")
 
     def test_frost_nova_on_channel_keeps_its_button(self):
         o, fs = self.fields("A2S3")

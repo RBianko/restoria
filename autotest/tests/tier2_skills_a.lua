@@ -446,6 +446,7 @@ do
 				AT_Equal(got[1].kind, Damage.ELEMENTAL, "elemental")
 				AT_Equal(#healed, 8, "a self-heal per tick")
 				AT_Check(near(healed[1].amount, total / 8 * 0.4), "self-heal 40 % of a tick: " .. healed[1].amount)
+				AT_Check(GetUnitCurrentOrder(hero) ~= OrderId("drain"), "the Overlord still channels after the 8th pulse")
 				since = #events
 				castTarget(hero, "A2O1", "drain", enemy)
 				AT_Wait(1.2)

@@ -21,6 +21,13 @@ do
 		end
 	end, {live = true})
 
+	local hits = {}
+	Damage.onAfter(function(e)
+		if not e.isAttack and e.amount > 0.001 then
+			hits[#hits + 1] = {source = e.source, target = e.target, amount = e.amount, at = Clock.fine()}
+		end
+	end)
+
 	local spawned = {}
 
 	local function spot()
@@ -218,6 +225,72 @@ do
 			AT_Equal(controlsOn(spec.dummy, target, since), 2, spec.code .. " stuns again after the lock")
 			AT_Log("INFO caster_filler_cc_lock " .. spec.code .. ": " .. count(caster, "finish", mark) .. " casts, stuns on the target " .. controlsOn(spec.dummy, target, since))
 		end
+	end)
+
+	local function hitsOn(source, target, since)
+		local list = {}
+		for i = since + 1, #hits do
+			if hits[i].source == source and hits[i].target == target then
+				list[#list + 1] = hits[i]
+			end
+		end
+		return list
+	end
+
+	test("overlord_siphon_casting_speed", function()
+		local overlord = hero("H003", "A2O1", 1)
+		local target = enemy(400)
+		local id = FourCC("A2O1")
+		speed[overlord] = 0.25
+		local since = #hits
+		local t0 = Clock.fine()
+		AT_Check(IssueTargetOrder(overlord, "drain", target), "drain rejected")
+		AT_Check(AT_WaitUntil(function() return #hitsOn(overlord, target, since) >= 1 end, 2, 0.02), "no first pulse")
+		local cooldown = BlzGetUnitAbilityCooldownRemaining(overlord, id)
+		AT_Check(AT_WaitUntil(function() return #hitsOn(overlord, target, since) >= 8 end, 4, 0.02), "no 8 pulses")
+		local list = hitsOn(overlord, target, since)
+		local span = list[8].at - list[1].at
+		AT_Wait(0.1)
+		local order = GetUnitCurrentOrder(overlord)
+		AT_Wait(0.6)
+		AT_Log(string.format("INFO overlord_siphon_casting_speed: pulses %d, first to 8th %.2f s, cooldown after the first %.2f, order after %d",
+			#hitsOn(overlord, target, since), span, cooldown, order))
+		AT_Check(math.abs(span - 7 * 0.4) <= 0.1, "pulses 0.4 s apart with 25 % Casting Speed: " .. span)
+		AT_Check(cooldown <= 3.2 and cooldown >= 2.6, "cooldown " .. cooldown .. " after the first pulse, the channel is 3.2 s")
+		AT_Equal(#hitsOn(overlord, target, since), 8, "pulses")
+		AT_Check(order ~= OrderId("drain"), "the Overlord still channels after the 8th pulse")
+		AT_Check(BlzGetUnitAbilityCooldownRemaining(overlord, id) <= 0.01, "Soul Siphon not ready after its channel")
+		AT_Check(math.abs(list[1].at - t0 - BlzGetUnitRealField(overlord, UNIT_RF_CAST_POINT) - 0.4) <= 0.15, "first pulse " .. (list[1].at - t0) .. " s after the order")
+	end)
+
+	-- Wellspring refunds every spell of its 10 s until the cap is spent.
+	test("wellspring_refunds_every_spell", function()
+		local prophet = hero("H00V", "A2P2", 1)
+		local mage = hero("H00H", "A01G", 3)
+		SetUnitX(mage, GetUnitX(prophet) + 150)
+		local target = enemy(400)
+		AT_Check(IssueTargetOrder(prophet, "innerfire", mage), "Wellspring rejected")
+		AT_Check(AT_WaitUntil(function() return Prophet.springOf(mage) ~= nil end, 2, 0.05), "no Wellspring")
+		local spring = Prophet.springOf(mage)
+		spring.regen = 0
+		local cost = BlzGetUnitAbilityManaCost(mage, FourCC("A01G"), 2)
+		local since = #log
+		for i = 1, 3 do
+			SetUnitState(mage, UNIT_STATE_MANA, 1000)
+			local before = count(mage, "finish", since)
+			AT_Check(AT_WaitUntil(function() return BlzGetUnitAbilityCooldownRemaining(mage, FourCC("A01G")) <= 0 end, 3, 0.02), "Ice Magic never ready")
+			AT_Check(IssueTargetOrder(mage, "magicleash", target), "Ice Magic rejected")
+			AT_Check(AT_WaitUntil(function() return count(mage, "finish", since) > before end, 3, 0.02), "Ice Magic did not land")
+			local mana = GetUnitState(mage, UNIT_STATE_MANA)
+			AT_Check(mana > 999.5, "cast " .. i .. " was not refunded: mana " .. mana .. " of 1000")
+		end
+		AT_Equal(spring.left, spring.cap - 3 * cost, "budget left")
+		spring.left = cost - 1
+		SetUnitState(mage, UNIT_STATE_MANA, 1000)
+		AT_Check(IssueTargetOrder(mage, "magicleash", target), "Ice Magic rejected")
+		AT_Check(AT_WaitUntil(function() return count(mage, "finish", since) >= 4 end, 3, 0.02), "Ice Magic did not land")
+		AT_Check(math.abs(GetUnitState(mage, UNIT_STATE_MANA) - 999) < 0.5, "the last of the budget refunds only what is left: " .. GetUnitState(mage, UNIT_STATE_MANA))
+		AT_Equal(spring.left, 0, "budget spent")
 	end)
 
 	test("caster_filler_data", function()

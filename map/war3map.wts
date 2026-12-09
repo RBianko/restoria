@@ -14931,31 +14931,31 @@ Wellspring [|cffffcc00Level 5 of 5|r]
 STRING 6884
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0010 sec.|r an ally regenerates |cffffcc003|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00150|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc003|r mana per second. Spells it casts in the next 10 sec. cost no mana, up to |cffffcc00150|r in total.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6885
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0010 sec.|r an ally regenerates |cffffcc004|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00200|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc004|r mana per second. Spells it casts in the next 10 sec. cost no mana, up to |cffffcc00200|r in total.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6886
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0010 sec.|r an ally regenerates |cffffcc005|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00250|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc005|r mana per second. Spells it casts in the next 10 sec. cost no mana, up to |cffffcc00250|r in total.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6887
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0010 sec.|r an ally regenerates |cffffcc006|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00300|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc006|r mana per second. Spells it casts in the next 10 sec. cost no mana, up to |cffffcc00300|r in total.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6888
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0010 sec.|r an ally regenerates |cffffcc007|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00350|r).|n|cFF77BBFFCooldown|r: 25 sec.
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc007|r mana per second. Spells it casts in the next 10 sec. cost no mana, up to |cffffcc00350|r in total.|n|cFF77BBFFCooldown|r: 25 sec.
 }
 
 STRING 6889
@@ -16233,7 +16233,7 @@ Soul Siphon [|cffffcc00Level 1 of 5|r]
 STRING 7151
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to |cffffcc004 sec.|r: |cffffcc00285 + 2.35 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+8 pulses over |cffffcc004|r s: |cffffcc00145 + 1.2 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it. Casting Speed makes the channel faster.|n|cFF77BBFFCooldown|r: equal to the channel.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7152
@@ -16245,7 +16245,7 @@ Soul Siphon [|cffffcc00Level 2 of 5|r]
 STRING 7153
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to |cffffcc004 sec.|r: |cffffcc00320 + 2.4 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+8 pulses over |cffffcc004|r s: |cffffcc00160 + 1.2 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it. Casting Speed makes the channel faster.|n|cFF77BBFFCooldown|r: equal to the channel.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7154
@@ -16257,7 +16257,7 @@ Soul Siphon [|cffffcc00Level 3 of 5|r]
 STRING 7155
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to |cffffcc004 sec.|r: |cffffcc00355 + 2.45 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+8 pulses over |cffffcc004|r s: |cffffcc00180 + 1.25 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it. Casting Speed makes the channel faster.|n|cFF77BBFFCooldown|r: equal to the channel.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7156
@@ -16269,7 +16269,7 @@ Soul Siphon [|cffffcc00Level 4 of 5|r]
 STRING 7157
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to |cffffcc004 sec.|r: |cffffcc00390 + 2.5 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+8 pulses over |cffffcc004|r s: |cffffcc00195 + 1.25 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it. Casting Speed makes the channel faster.|n|cFF77BBFFCooldown|r: equal to the channel.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7158
@@ -16281,7 +16281,7 @@ Soul Siphon [|cffffcc00Level 5 of 5|r]
 STRING 7159
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to |cffffcc004 sec.|r: |cffffcc00420 + 2.55 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|n|cFF77BBFFCooldown|r: 12 sec.
+8 pulses over |cffffcc004|r s: |cffffcc00210 + 1.3 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it. Casting Speed makes the channel faster.|n|cFF77BBFFCooldown|r: equal to the channel.
 }
 
 STRING 7160

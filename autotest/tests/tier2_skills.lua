@@ -606,7 +606,7 @@ do
 				BlzEndUnitAbilityCooldown(friend, FourCC("A2S2"))
 				local manaBefore = GetUnitState(friend, UNIT_STATE_MANA)
 				AT_Check(IssueImmediateOrder(friend, "thunderclap"), "ally burst rejected")
-				AT_Check(AT_WaitUntil(function() return Prophet.springOf(friend).used end, 3), "no refund")
+				AT_Check(AT_WaitUntil(function() return Prophet.springOf(friend).left < Prophet.springOf(friend).cap end, 3), "no refund")
 				AT_Wait(0.2)
 				local net = GetUnitState(friend, UNIT_STATE_MANA) - manaBefore
 				AT_Log("INFO A2P2 refund: mana change over the 90-mana cast " .. string.format("%.1f", net))

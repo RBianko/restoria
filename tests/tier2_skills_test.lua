@@ -57,6 +57,9 @@ check(near(Sorcerer.NOVA_MAIN, 1.50) and near(Sorcerer.NOVA_SPLASH, 0.70), "Fros
 -- Prophet: Wellspring gives back the cost up to the cap; Sanctuary's reduction grows by the L1 -> L2 step.
 dofile(root .. "/src/heroes/spells/prophet.lua")
 check(Prophet.refund(70, 150) == 70 and Prophet.refund(260, 200) == 200 and Prophet.refund(0, 150) == 0, "refund capped")
+local spring = {left = 150}
+check(Prophet.spend(spring, 16) == 16 and Prophet.spend(spring, 70) == 70 and spring.left == 64, "every spell refunded from the budget")
+check(Prophet.spend(spring, 90) == 64 and spring.left == 0 and Prophet.spend(spring, 10) == 0, "the budget runs out at 150")
 check(near(Prophet.reduction(1), 0.10) and near(Prophet.reduction(2), 0.12), "Sanctuary -10 / -12 %")
 check(registered.A2P1 and registered.A2P2 and registered.A2P3 and registered.A2P4, "Prophet spells and the Resurrection ultimate registered")
 check(#Prophet.REVIVE_SHARE == 3 and Prophet.REVIVE_SHARE[3] == 0.50, "Resurrection ultimate: 30 / 40 / 50 %")

@@ -30,21 +30,32 @@ do
 		return total / Overlord.SIPHON_TICKS
 	end
 
+	function Overlord.siphonStep(castingSpeed)
+		return Overlord.SIPHON_STEP / (1.00 + castingSpeed)
+	end
+
 	local function soulSiphon(caster, target, level)
 		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
 			return
 		end
-		local perTick = Overlord.siphonTick(SkillScaling.amount(caster, SkillScaling.row("A2O1"), level))
+		local row = SkillScaling.row("A2O1")
+		local perTick = Overlord.siphonTick(SkillScaling.amount(caster, row, level))
 		local drain = OrderId("drain")
+		-- The channel is the filler: Casting Speed shortens it, its cooldown is its length and it ends at the 8th pulse.
+		local step = Overlord.siphonStep(Cast.cappedSpeed(Stats.get(caster, "castingSpeed")))
+		BlzStartUnitAbilityCooldown(caster, row.id, step * Overlord.SIPHON_TICKS)
 		Channel.track(caster, {
-			interval = Overlord.SIPHON_STEP, ticks = Overlord.SIPHON_TICKS, order = drain, target = target,
+			interval = step, ticks = Overlord.SIPHON_TICKS, order = drain, target = target,
 			breakRange = Overlord.SIPHON_RANGE,
 			onTick = function()
 				Damage.deal(caster, target, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 				Heal.apply(caster, caster, perTick * Overlord.SIPHON_HEAL, Heal.NO_CRIT)
 			end,
 			onEnd = function(_, reason)
-				if reason == "range" and GetUnitCurrentOrder(caster) == drain then
+				if reason == "done" then
+					BlzEndUnitAbilityCooldown(caster, row.id)
+				end
+				if (reason == "range" or reason == "done") and GetUnitCurrentOrder(caster) == drain then
 					IssueImmediateOrder(caster, "stop")
 				end
 			end,

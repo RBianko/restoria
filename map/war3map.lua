@@ -16363,7 +16363,7 @@ do
 			second = {kind = "heal", stat = "INT", flat = 190, k = 2.60}},
 		{code = "A2L3", tier = 2, kind = "heal", shape = "brand", stat = "INT", flat = {30, 35, 40, 45, 50}, k = {0.50, 0.55, 0.60, 0.65, 0.70}},
 		{code = "A2L4", tier = 2, levels = 3, kind = "heal", shape = "aegis", stat = "INT", flat = {300, 350, 400}, k = {3.0, 3.1, 3.2}},
-		{code = "A2O1", tier = 2, kind = "damage", shape = "siphon", stat = "INT", flat = 285, k = 2.35},
+		{code = "A2O1", tier = 2, kind = "damage", shape = "siphon", stat = "INT", flat = {145, 160, 180, 195, 210}, k = {1.20, 1.20, 1.25, 1.25, 1.30}, filler = true},
 		{code = "A2O2", tier = 2, kind = "damage", shape = "hex", stat = "INT", flat = 275, k = 2.30, duration = 12, ticks = 12},
 		{code = "A2O3", tier = 2, kind = "damage", shape = "radiance", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
 		{code = "A2W2", tier = 2, kind = "damage", shape = "cloud", stat = "INT", flat = {20, 25, 30, 35, 40}, k = {0.20, 0.25, 0.30, 0.35, 0.40}},
@@ -17457,6 +17457,13 @@ do
 		return math.max(0, math.min(cost, cap))
 	end
 
+	-- Every spell within the spring's time is refunded until the budget is spent.
+	function Prophet.spend(spring, cost)
+		local refund = Prophet.refund(cost, spring.left)
+		spring.left = spring.left - refund
+		return refund
+	end
+
 	function Prophet.reduction(level)
 		return REDUCTION[level]
 	end
@@ -17508,7 +17515,7 @@ do
 		spring.ends = Clock.now() + Prophet.WELLSPRING_TIME
 		spring.regen = REGEN[level]
 		spring.cap = CAP[level]
-		spring.used = false
+		spring.left = CAP[level]
 	end
 
 	local function tickSprings()
@@ -17529,15 +17536,14 @@ do
 			return
 		end
 		local spring = Prophet.springOf(caster)
-		if spring == nil or spring.used or spring.ends <= Clock.now() then
+		if spring == nil or spring.left <= 0 or spring.ends <= Clock.now() then
 			return
 		end
 		local cost = level > 0 and BlzGetUnitAbilityManaCost(caster, abilityId, level - 1) or 0
-		local refund = Prophet.refund(cost, spring.cap)
+		local refund = Prophet.spend(spring, cost)
 		if refund <= 0 then
 			return
 		end
-		spring.used = true
 		SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MANA) + refund)
 	end
 
@@ -18348,21 +18354,32 @@ do
 		return total / Overlord.SIPHON_TICKS
 	end
 
+	function Overlord.siphonStep(castingSpeed)
+		return Overlord.SIPHON_STEP / (1.00 + castingSpeed)
+	end
+
 	local function soulSiphon(caster, target, level)
 		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
 			return
 		end
-		local perTick = Overlord.siphonTick(SkillScaling.amount(caster, SkillScaling.row("A2O1"), level))
+		local row = SkillScaling.row("A2O1")
+		local perTick = Overlord.siphonTick(SkillScaling.amount(caster, row, level))
 		local drain = OrderId("drain")
+		-- The channel is the filler: Casting Speed shortens it, its cooldown is its length and it ends at the 8th pulse.
+		local step = Overlord.siphonStep(Cast.cappedSpeed(Stats.get(caster, "castingSpeed")))
+		BlzStartUnitAbilityCooldown(caster, row.id, step * Overlord.SIPHON_TICKS)
 		Channel.track(caster, {
-			interval = Overlord.SIPHON_STEP, ticks = Overlord.SIPHON_TICKS, order = drain, target = target,
+			interval = step, ticks = Overlord.SIPHON_TICKS, order = drain, target = target,
 			breakRange = Overlord.SIPHON_RANGE,
 			onTick = function()
 				Damage.deal(caster, target, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 				Heal.apply(caster, caster, perTick * Overlord.SIPHON_HEAL, Heal.NO_CRIT)
 			end,
 			onEnd = function(_, reason)
-				if reason == "range" and GetUnitCurrentOrder(caster) == drain then
+				if reason == "done" then
+					BlzEndUnitAbilityCooldown(caster, row.id)
+				end
+				if (reason == "range" or reason == "done") and GetUnitCurrentOrder(caster) == drain then
 					IssueImmediateOrder(caster, "stop")
 				end
 			end,
