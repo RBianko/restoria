@@ -54,6 +54,7 @@ do
 		"I590", "I591", "I592", "I593", "I594", "I595", "I596",
 		"I597",
 		"I598", "I599", "I59A", "I59B",
+		"I5E2", "I5E3",
 	}
 	SaveLoad.ITEM_TYPES = ITEM_TYPES
 

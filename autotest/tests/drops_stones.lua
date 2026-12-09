@@ -1,5 +1,12 @@
 do
 	local AGGRO = Player(PLAYER_NEUTRAL_AGGRESSIVE)
+	local P = Player(0)
+
+	local STONES = {
+		{code = "I020", name = "Enhancement Stone"},
+		{code = "I5E2", name = "Greater Enhancement Stone"},
+		{code = "I5E3", name = "Superior Enhancement Stone"},
+	}
 
 	local function creepRow(unit)
 		for _, row in ipairs(Drops.creeps) do
@@ -17,6 +24,10 @@ do
 		end
 	end
 
+	local function spot()
+		return GetRectCenterX(gg_rct_HeroSpawn1stVillage) + 300, GetRectCenterY(gg_rct_HeroSpawn1stVillage) - 300
+	end
+
 	local function killFor(unit)
 		local x, y = GetRectCenterX(gg_rct_HeroSpawn1stVillage) + 900, GetRectCenterY(gg_rct_HeroSpawn1stVillage)
 		local u = CreateUnit(AGGRO, FourCC(unit), x, y, 0)
@@ -24,6 +35,51 @@ do
 		return DT_NewItems(GetUnitX(u), GetUnitY(u), 200, function()
 			KillUnit(u)
 		end)
+	end
+
+	local function give(hero, code, charges)
+		local x, y = spot()
+		local it = CreateItem(FourCC(code), x, y)
+		AT_Check(it ~= nil, "item " .. code .. " does not exist")
+		if charges ~= nil then
+			SetItemCharges(it, charges)
+		end
+		UnitAddItem(hero, it)
+		return it
+	end
+
+	local function held(hero, code)
+		for slot = 0, 5 do
+			local it = UnitItemInSlot(hero, slot)
+			if it ~= nil and GetItemTypeId(it) == FourCC(code) then
+				return it
+			end
+		end
+		return nil
+	end
+
+	local function chargesOf(hero, code)
+		local list = {}
+		for slot = 0, 5 do
+			local it = UnitItemInSlot(hero, slot)
+			if it ~= nil and GetItemTypeId(it) == FourCC(code) then
+				list[#list + 1] = GetItemCharges(it)
+			end
+		end
+		return table.concat(list, ",")
+	end
+
+	local function clearSlots(hero)
+		for slot = 0, 5 do
+			local it = UnitItemInSlot(hero, slot)
+			if it ~= nil then
+				RemoveItem(it)
+			end
+		end
+	end
+
+	local function plain(text)
+		return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
 	end
 
 	AT_Test("creep_elixirs_drop", function()
@@ -40,6 +96,84 @@ do
 				end)
 				AT_Equal(got, case[pick + 1], case[1] .. " elixirs item " .. pick)
 			end
+		end
+	end)
+
+	AT_Test("stones_items", function()
+		for _, stone in ipairs(STONES) do
+			local x, y = spot()
+			local it = CreateItem(FourCC(stone.code), x, y)
+			AT_Check(it ~= nil, stone.code .. " is not an item type")
+			AT_Equal(plain(GetItemName(it)), stone.name, stone.code .. " name")
+			AT_Check(GetItemCharges(it) > 0, stone.code .. " is created without charges")
+			AT_Equal(s__ItemStack__staticgetindex(FourCC(stone.code)), 5, stone.code .. " stack limit")
+			RemoveItem(it)
+		end
+		FV_WithHero(50, function(hero)
+			for _, stone in ipairs(STONES) do
+				give(hero, stone.code, 3)
+				give(hero, stone.code, 3)
+				AT_Equal(chargesOf(hero, stone.code), "5,1", stone.code .. " stacks up to 5")
+				clearSlots(hero)
+			end
+		end)
+	end)
+
+	-- Each recipe gets every ingredient but the stone, then the wrong stones one at a time, then its own.
+	AT_Test("stones_craft_by_tier", function()
+		local cases = {
+			{result = "I024", stone = "I020", wrong = {"I5E2", "I5E3"}, needs = {{"I025", 0}, {"I01J", 4}, {"I016", 3}}},
+			{result = "I03B", stone = "I5E2", wrong = {"I020", "I5E3"}, needs = {{"I044", 0}, {"I031"}, {"I03I", 8}, {"I01W", 2}}},
+			{result = "I510", stone = "I5E3", wrong = {"I020", "I5E2"}, needs = {{"I563", 0}, {"I540", 14}, {"I01Y", 4}, {"I01W", 1}}},
+		}
+		for _, case in ipairs(cases) do
+			FV_WithHero(50, function(hero)
+				for _, need in ipairs(case.needs) do
+					give(hero, need[1], need[2])
+				end
+				AT_Check(held(hero, case.result) == nil, case.result .. " crafted without a stone")
+				for _, wrong in ipairs(case.wrong) do
+					local it = give(hero, wrong, 1)
+					AT_Check(held(hero, case.result) == nil, case.result .. " crafted with " .. wrong)
+					AT_Check(UnitHasItem(hero, it), wrong .. " was consumed by a recipe that does not take it")
+					RemoveItem(it)
+				end
+				give(hero, case.stone, 1)
+				local found = held(hero, case.result)
+				AT_Check(found ~= nil, case.result .. " not crafted with " .. case.stone)
+				AT_Check(Items.ownerOf(found) == P, case.result .. " not bound")
+				AT_Check(held(hero, case.stone) == nil, case.result .. " left its stone behind")
+			end)
+		end
+	end)
+
+	local function alive(id)
+		if Boss.get(id).state == Boss.DEAD then
+			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned")
+			AT_Wait(0.5)
+		end
+	end
+
+	-- Random 100 at 3 participants: no chance group hits, so the stones come from the always group alone.
+	AT_Test("stones_boss_drops", function()
+		for _, case in ipairs({{id = "noaru", stone = "I020"}, {id = "cospar", stone = "I5E2"}, {id = "balar", stone = "I5E3"}}) do
+			local def = Boss.get(case.id)
+			AT_Check(def ~= nil and def.state ~= Boss.ABSENT, case.id .. " is not on the map")
+			alive(case.id)
+			BT_WithLoot(3, 100, function()
+				BT_Leave()
+				local loot, handles = BT_KillForLoot(case.id)
+				AT_Log("INFO " .. case.id .. " drops at random 100, 3 participants: [" .. loot .. "]")
+				AT_Check(("," .. loot .. ","):find("," .. case.stone .. "x3,", 1, true) ~= nil, case.id .. " drops 3 of " .. case.stone .. ": " .. loot)
+				AT_Equal(handles[case.stone], 1, case.id .. ": the 3 stones are one stack")
+				for _, other in ipairs(STONES) do
+					if other.code ~= case.stone then
+						AT_Equal(handles[other.code], nil, case.id .. " drops no " .. other.code)
+					end
+				end
+				AT_Check(Boss.respawn(case.id) ~= nil, case.id .. " not respawned after the kill")
+				AT_Wait(0.5)
+			end)
 		end
 	end)
 end

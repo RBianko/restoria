@@ -179,7 +179,7 @@ class Uniques(unittest.TestCase):
         for code in UNIQUES:
             self.assertIn(code, saved)
         self.assertEqual(saved.index("I597") + 1, 203)
-        self.assertEqual(saved[203:], ["I598", "I599", "I59A", "I59B"])
+        self.assertEqual(saved[203:207], ["I598", "I599", "I59A", "I59B"])
 
     def test_new_bonus_abilities(self):
         for code, (base, lines) in NEW_ABILITIES.items():

@@ -3,6 +3,21 @@
 Found while documenting the code after the Lua conversion. Most are inherited from the original YDWE map; "Lua" marks problems that only exist or got worse in Lua mode. Details and more findings: the "Suspicious code" section of each `systems/*.md`.
 
 ## Open
+- Drops and Enhancement Stones (2026-12-09, branch `feat/drops-stones`, `systems/game_systems.md` "Drops", "Craft",
+  "Elixirs"): boss uniques x0.8, creep recipes 2.5 %, creep `resources` and `elixirs` groups, stone tiers `I5E2` / `I5E3`
+  (save 208-209). Not run in game: autotests `creep_elixirs_drop`, `stones_items`, `stones_craft_by_tier`,
+  `stones_boss_drops` and the changed `boss_drops_slots`, `fv_items_signet_recipe`, `nonset_recipes`, `bu_unique_rows`,
+  `bs_cospar_drop_row`, `dw_grif_loot_row`, `drops_creep_rows`. Open:
+  - Needs eyes: the stock icons `BTNManaStone` (`I5E2`) and `BTNSoulGem` (`I5E3`) are assumed to exist in the game
+    files (not in `tools/api`); the orange `ff8000` name of the Superior stone borrows the legendary color (the stones are
+    not equipment, so the quality rule does not cover them); the item tints 90/160/255 and 255/150/40 on the ground.
+  - Boss kinds per kill: Askara, Cronk, Balar and Grif reach a mean of 7.7-7.8 (cap in `tests/drops_test.lua` raised
+    from 7 to 8) because the stone is one more `always` entry; the owner may prefer the stone in the `materials` group.
+  - The four stock Draenei of the Bandit Camps (`ndrd`, `ndrf`, `ndrs`, `ndrw`) have no drop row, so no elixirs.
+  - `war3map.wts` comment lines above `I020`'s strings still say "Reinforcement Stone" until the next World Editor save
+    rewrites them (only comments; the texts are new).
+  - Stone supply: `I5E2` / `I5E3` come only from bosses (3 per kill for 3 participants), no shop; the Middlestone
+    quest keeps paying `I020`.
 - Boss uniques (2026-12-08, merged 948ebfc, `design/boss_uniques.md` "As built"): one unique per boss, the
   four new ones `I598` `I599` `I59A` `I59B`, Sting of Amatista `I02P` taken over, the Sabre's Duel, stat fixes on the old
   ones. ~~Not run in game~~ (G9 run 2026-12-08: every `bu_*` and changed test green, the engine assumptions confirmed in

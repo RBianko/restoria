@@ -194,7 +194,7 @@ do
 			{name = "unique", chance = 9.6, items = {"I59B"}},
 		}},
 		{boss = "cospar", groups = {
-			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I596"}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I596", {"I5E2", count = 3}}},
 			{name = "gear", slot = true, items = {"I588", "I589", "I58A", "I58B", "I58C", "I58D"}},
 			{name = "recipes", slot = true, items = {"I593", "I594", "I595"}},
 			{name = "books", slot = true, items = {{"I035", 20}, {"I037", 40}, {"I038", 40}}},
@@ -202,7 +202,7 @@ do
 			{name = "unique", chance = 9.6, items = {"I597"}},
 		}},
 		{boss = "askara", groups = {
-			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}, {"I5E2", count = 3}}},
 			{name = "gear", slot = true, items = {{"I03Q", 30}, {"I03R", 20}, {"I03S", 20}, {"I03B", 15}, {"I03C", 15}}},
 			{name = "recipes", slot = true, items = {{"I561", 40}, {"I03Z", 30}, {"I044", 30}}},
 			{name = "books", slot = true, items = {{"I037", 50}, {"I038", 50}}},
@@ -210,7 +210,7 @@ do
 			{name = "unique", chance = 9.6, items = {"I03W"}},
 		}},
 		{boss = "cronk", groups = {
-			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, {"I03K", count = 2}, {"I03I", count = 4}}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, {"I03K", count = 2}, {"I03I", count = 4}, {"I5E2", count = 3}}},
 			{name = "gear", slot = true, items = {{"I03T", 30}, {"I03U", 20}, {"I03V", 20}, {"I03D", 15}, {"I03A", 15}}},
 			{name = "recipes", slot = true, items = {{"I562", 40}, {"I040", 30}, {"I045", 30}}},
 			{name = "books", slot = true, items = {{"I037", 25}, {"I038", 75}}},
@@ -218,7 +218,7 @@ do
 			{name = "unique", chance = 9.6, items = {"I03X"}},
 		}},
 		{boss = "balar", groups = {
-			{name = "always", always = true, scaled = true, items = {{"I029", count = 5}, "I03L", {"I03I", count = 5}}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 5}, "I03L", {"I03I", count = 5}, {"I5E3", count = 3}}},
 			{name = "gear", slot = true, items = {{"I03P", 30}, {"I03N", 20}, {"I03O", 20}, {"I03E", 15}, {"I039", 15}}},
 			{name = "recipes", slot = true, items = {{"I560", 40}, {"I041", 30}, {"I03M", 30}}},
 			{name = "books", slot = true, items = {{"I038", 40}, {"I2B1", 60}}},
@@ -226,7 +226,7 @@ do
 			{name = "unique", chance = 8, items = {"I03Y"}},
 		}},
 		{boss = "grif", groups = {
-			{name = "always", always = true, scaled = true, items = {{"I029", count = 6}, {"I543", count = 2}, {"I540", count = 6}}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 6}, {"I543", count = 2}, {"I540", count = 6}, {"I5E3", count = 3}}},
 			{name = "gear", slot = true, items = {{"I512", 25}, {"I514", 25}, {"I518", 25}, {"I511", 9}, {"I515", 8}, {"I517", 8}}},
 			{name = "recipes", slot = true, items = {{"I563", 2}, {"I564", 2}, {"I565", 2}, "I550", "I551", "I552"}},
 			{name = "books", slot = true, items = {{"I2B1", 30}, {"I2B2", 30}, {"I2B3", 20}, {"I2U1", 20}}},

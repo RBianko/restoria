@@ -294,11 +294,11 @@ do
 
 	AT_Test("nonset_recipes", function()
 		local cases = {
-			{result = "I03B", needs = {{"I044", 0}, {"I031"}, {"I03I", 8}, {"I01W", 2}, {"I020", 1}}},
-			{result = "I03D", needs = {{"I045", 0}, {"I034"}, {"I03I", 8}, {"I01X", 2}, {"I020", 1}}},
-			{result = "I501", needs = {{"I553", 0}, {"I043"}, {"I540", 14}, {"I01Y", 4}, {"I020", 1}}},
-			{result = "I504", needs = {{"I554", 0}, {"I031"}, {"I540", 12}, {"I01W", 3}, {"I020", 1}}},
-			{result = "I506", needs = {{"I555", 0}, {"I034"}, {"I540", 12}, {"I01X", 3}, {"I020", 1}}},
+			{result = "I03B", needs = {{"I044", 0}, {"I031"}, {"I03I", 8}, {"I01W", 2}, {"I5E2", 1}}},
+			{result = "I03D", needs = {{"I045", 0}, {"I034"}, {"I03I", 8}, {"I01X", 2}, {"I5E2", 1}}},
+			{result = "I501", needs = {{"I553", 0}, {"I043"}, {"I540", 14}, {"I01Y", 4}, {"I5E2", 1}}},
+			{result = "I504", needs = {{"I554", 0}, {"I031"}, {"I540", 12}, {"I01W", 3}, {"I5E2", 1}}},
+			{result = "I506", needs = {{"I555", 0}, {"I034"}, {"I540", 12}, {"I01X", 3}, {"I5E2", 1}}},
 		}
 		for _, case in ipairs(cases) do
 			FV_WithHero(50, function(hero)

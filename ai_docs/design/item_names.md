@@ -108,6 +108,12 @@ Ghoulhide (30 buffs `B01H`-`B021`, `B5I0`-`B5I8`). The set names in `src/systems
 Tooltip text fixes on the way: `Sharpening stone` -> `Sharpening Stone`, `Strengthening Stone` -> `Reinforcement Stone`
 (the ingredient is `I020` Reinforcement Stone); ingredient names in recipe compositions follow the renames above.
 
+2026-12-09 (owner: "reinforcement stone -> enchancement stone, добавить тиры"): `I020` Reinforcement Stone ->
+Enhancement Stone (green `4FAD00` kept), plus `I5E2` Greater Enhancement Stone (blue `0070dd`, the rare color) and `I5E3`
+Superior Enhancement Stone (orange `ff8000`, the next step of the quality ladder; the stones are not equipment, so the
+quality rule does not apply to them). Names and tooltips of `I020` and the 25 recipe scrolls that list a stone were
+edited in `war3map.wts` (`objedit set --wts`); the two new items come from `tools/objops/feat-drops-stones_w3t.json`.
+
 ## Kept as is
 
 | Rawcode | Name | Reason |

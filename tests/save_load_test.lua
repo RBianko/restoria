@@ -283,6 +283,15 @@ assert(SaveLoad.ITEM_TYPES[177] == "I017", "Elixir of Health appended as item 17
 loadOk(stackCode)
 assert(liveItems() == "I017:2,I017:3,I018:5,I03I:0,I03I:1,I03I:1000,I03I:25,I03I:27,I03I:28", "stack charges round-trip: " .. liveItems())
 
+local stoner = newHero("H00J", 50, 20000)
+stoner.slots[0] = stack("I5E2", 5)
+stoner.slots[1] = stack("I5E3", 2)
+bags[3] = stack("I020", 4)
+local stoneCode = save()
+assert(SaveLoad.ITEM_TYPES[208] == "I5E2" and SaveLoad.ITEM_TYPES[209] == "I5E3", "enhancement stones appended as items 208 and 209")
+loadOk(stoneCode)
+assert(liveItems() == "I020:4,I5E2:5,I5E3:2", "enhancement stones round-trip: " .. liveItems())
+
 -- After a save every saved item is bound: a load removes it wherever it went, so a load cannot duplicate it.
 local keeper = newHero("H00J", 30, 20000)
 keeper.slots[0] = stack("I03I", 12)

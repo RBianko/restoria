@@ -173,6 +173,8 @@ function s__ItemStack_ItemStackConfig___onInit()
 	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I56A"), 3)
 	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I56B"), 5)
 	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I020"), 5)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I5E2"), 5)
+	SaveInteger(Table__ht, s__ItemStack_table, FourCC("I5E3"), 5)
 end
 
 function s__ItemStack_isStackable(it)

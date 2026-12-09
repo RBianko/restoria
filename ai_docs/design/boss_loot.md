@@ -66,7 +66,7 @@ Level 5, Wolf Forest (1-6); gates Deep Forest (6-10). Profession books start her
 | books slot | `I002` Book: Shaman |  | 25 | 25 % | **new** |
 | books slot | `I00Y` Book: Cursed |  | 25 | 25 % | today 2 % |
 | materials 50 % | `I01H` Torn Cloth x2 |  | 1 | 16.7 % | today 85 % |
-| materials 50 % | `I020` Reinforcement Stone |  | 1 | 16.7 % | today 35 % |
+| materials 50 % | `I020` Enhancement Stone |  | 1 | 16.7 % | today 35 % |
 | materials 50 % | `I01J` Leather |  | 1 | 16.7 % | today 35 % |
 | trophies | `I02L` Wolfern Trophy | | x1 | while its quest is idle | unchanged |
 
@@ -91,7 +91,7 @@ Level 10, Deep Forest (6-10); gates Poisonous Lands (10-15).
 | books slot | `I00W` Book: Bard |  | 25 | 25 % | today 50 % |
 | books slot | `I00X` Book: Combat Druid |  | 25 | 25 % | **new** |
 | materials 60 % | `I01K` Steel x2 |  | 1 | 20 % | today 35 % |
-| materials 60 % | `I020` Reinforcement Stone x2 |  | 1 | 20 % | today 65 % |
+| materials 60 % | `I020` Enhancement Stone x2 |  | 1 | 20 % | today 65 % |
 | materials 60 % | `I01I` Cloth |  | 1 | 20 % | **new** |
 | trophies | `I02K` Bernaoz Trophy | | x1 | while its quest is idle | unchanged |
 
@@ -116,7 +116,7 @@ Level 12, Deep Forest edge at the East Gate; gates Poisonous Lands (10-15).
 | books slot | `I003` Book: Warlock |  | 25 | 25 % | today 50 % |
 | books slot | `I00Z` Book: Enchantress |  | 25 | 25 % | **new** |
 | materials 60 % | `I01J` Leather x2 |  | 1 | 20 % | today 75 % |
-| materials 60 % | `I020` Reinforcement Stone x2 |  | 1 | 20 % | today 47 % |
+| materials 60 % | `I020` Enhancement Stone x2 |  | 1 | 20 % | today 47 % |
 | materials 60 % | `I01K` Steel |  | 1 | 20 % | **new** |
 | trophies | `I019` Key to the East Gate | | x1 | always | unchanged (today 100 %) |
 
@@ -127,7 +127,7 @@ Level 20, Poisonous Lands instance; gates Magic Grove (15-25). Takes the level 1
 | Group | Item | Lvl | Weight or count | At 1-3 players | Change |
 |---|---|---|---|---|---|
 | always | `I029` Gold Coin |  | x3 | always | **new** |
-| always | `I020` Reinforcement Stone |  | x4 | always | today 45 % + 25 % |
+| always | `I020` Enhancement Stone |  | x4 | always | today 45 % + 25 % |
 | gear slot | `I02P` Sting of Amatista | 15 | 15 | 15 % | today 20 % |
 | gear slot | `I02I` Sword of the Wise Knight | 15 | 25 | 25 % | today 35 % |
 | gear slot | `I01E` Warlord's Helmet | 15 | 15 | 15 % | **new** (on Noaru today) |
@@ -154,7 +154,7 @@ Level 27, Magic Grove instance (15-25); gates Bandit Camps (25-35). Keeps four l
 | Group | Item | Lvl | Weight or count | At 1-3 players | Change |
 |---|---|---|---|---|---|
 | always | `I029` Gold Coin |  | x3 | always | **new** |
-| always | `I020` Reinforcement Stone |  | x3 | always | **new** |
+| always | `I020` Enhancement Stone |  | x3 | always | **new** |
 | gear slot | `I007` Cloak of Noaru | 20 | 12 | 12 % | today 25 % |
 | gear slot | `I013` Amulet of Noaru | 15 | 12 | 12 % | today 20 % |
 | gear slot | `I027` Bandit's Helmet | 20 | 12 | 12 % | today 25 % |
@@ -186,6 +186,7 @@ Level 35, Bandit Camps (25-35); gates Frozen Valley. The three set recipes need 
 |---|---|---|---|---|---|
 | always | `I029` Gold Coin |  | x4 | always | **new** |
 | always | `I596` Cospar's Seal |  | x1 | always | today 50 % |
+| always | `I5E2` Greater Enhancement Stone |  | x3 | always | **new** 2026-12-09 |
 | gear slot | `I588` Roadwarden Bulwark | 30 | 1 | 16.7 % | **new** |
 | gear slot | `I589` Highwayman's Dirk | 30 | 1 | 16.7 % | **new** |
 | gear slot | `I58A` Exile's Prayer Orb | 30 | 1 | 16.7 % | **new** |
@@ -212,6 +213,7 @@ Level 37, Frozen Valley (35-45). Caster boss: Askara's set, caster level 35 item
 |---|---|---|---|---|---|
 | always | `I029` Gold Coin |  | x4 | always | today 100 % + 50 % |
 | always | `I03J` Askara's Silent Veil |  | x1 | always | today 100 % |
+| always | `I5E2` Greater Enhancement Stone |  | x3 | always | **new** 2026-12-09 |
 | always | `I03I` Frost Shard |  | x3 | always | today 100 % + 100 % + 100 % |
 | gear slot | `I03Q` Askara's Shroud | 40 | 30 | 30 % | today 25 % |
 | gear slot | `I03R` Askara's Hushwand | 40 | 20 | 20 % | **new** |
@@ -237,6 +239,7 @@ Level 41, Frozen Valley (35-45). Agility boss: Packleader's set, Hoarfrost Tread
 |---|---|---|---|---|---|
 | always | `I029` Gold Coin |  | x4 | always | today 100 % + 50 % |
 | always | `I03K` Cronk's Fang |  | x2 | always | today 100 % + 50 % |
+| always | `I5E2` Greater Enhancement Stone |  | x3 | always | **new** 2026-12-09 |
 | always | `I03I` Frost Shard |  | x4 | always | today 100 % + 100 % + 100 % |
 | gear slot | `I03T` Packleader's Longbow | 40 | 30 | 30 % | today 25 % |
 | gear slot | `I03U` Packleader's Arrows | 40 | 20 | 20 % | **new** |
@@ -262,6 +265,7 @@ Level 45, Frozen Valley (35-45); gates The Deadly Way (45-55). Strength boss: Fr
 |---|---|---|---|---|---|
 | always | `I029` Gold Coin |  | x5 | always | today 100 % + 50 % |
 | always | `I03L` Balar's Frozen Heart |  | x1 | always | today 100 % |
+| always | `I5E3` Superior Enhancement Stone |  | x3 | always | **new** 2026-12-09 |
 | always | `I03I` Frost Shard |  | x5 | always | today 100 % + 100 % + 100 % |
 | gear slot | `I03P` Frostbound Girdle | 40 | 30 | 30 % | today 25 % |
 | gear slot | `I03N` Frostbound Aegis | 40 | 20 | 20 % | **new** |
@@ -287,6 +291,7 @@ Level 55, The Deadly Way (45-55). The three boss-only set pieces lead; the three
 |---|---|---|---|---|---|
 | always | `I029` Gold Coin |  | x6 | always | today 100 % + 100 % + 50 % |
 | always | `I543` Rotted Heartwood |  | x2 | always | today 100 % + 100 % |
+| always | `I5E3` Superior Enhancement Stone |  | x3 | always | **new** 2026-12-09 |
 | always | `I540` Grave Dust |  | x6 | always | today 100 % + 100 % + 100 % + 100 % + 100 % |
 | gear slot | `I512` Bulwark Girdle | 50 | 25 | 25 % | today 20 % |
 | gear slot | `I514` Mourning Robe | 50 | 25 | 25 % | today 20 % |
@@ -329,7 +334,7 @@ The tables above work today without these items.
 | # | Where | Missing | Spec | Effect when added |
 |---|---|---|---|---|
 | G1 | Cospar, `unique` 12 % | a boss unique below level 37 | **Built 2026-12-07** as `I597` (+30 Damage `A05V`, +12 Strength `A05W`, +3 % Attack Speed `A060`, Parry `A59L` = `AIev` 10 %; 168 VP; one-hand weapon slot like Frostrage; save number 203; `tests/cospar_sabre_test.py`). Spec: **Cospar's Gilded Sabre** (vault draft, `3 Предметы/Предметы/Cospar's Gilded Sabre.md`): level 35, Weapons, Unique, +30 Attack, +12 Strength, +3 % attack speed, [Parry] 10 % evasion (stock Evasion, no Lua); unique budget 6 x 35 - 42 = 168 VP (151-185); 4000 gold like the Frozen Valley uniques; add it to `UNIQUE_ITEMS` | Cospar 5991 → 6473 gold per kill, gear 1.12 per kill like Askara; closes most of the Cospar → Askara step (section 4) |
-| G2 | Noaru `recipes` slot | a recipe whose result is level 25-30 (none exist; the slot uses level 20 recipes under Noaru's level 27) | one recipe for a level 25 piece in a slot no level 25 item covers, e.g. **[Recipe] Arcane Singer's Mantle**: Spine, level 25, Intelligence/Mana caster, 110 VP ± 10 %; needs Reinforcement Stone 2, Cloth 4, Sharpening Stone 2; scroll 1000 gold; Noaru-only | Noaru's recipe slot gets one entry at its own band (weight 20) |
+| G2 | Noaru `recipes` slot | a recipe whose result is level 25-30 (none exist; the slot uses level 20 recipes under Noaru's level 27) | one recipe for a level 25 piece in a slot no level 25 item covers, e.g. **[Recipe] Arcane Singer's Mantle**: Spine, level 25, Intelligence/Mana caster, 110 VP ± 10 %; needs Enhancement Stone 2, Cloth 4, Sharpening Stone 2; scroll 1000 gold; Noaru-only | Noaru's recipe slot gets one entry at its own band (weight 20) |
 | G3 | Amatista and Noaru, `unique` ~10 % | a true rare (the uniques start at Askara) | optional boss uniques per the VP rule 6 x level - 42: Amatista level 20 (78 VP, e.g. a poison-proc Neck), Noaru level 27 (120 VP, e.g. a spell-power Neck with a mana proc) | gear per kill 1.0 → 1.1 on the two instance bosses |
 
 No other band lacks items. Every boss has 5-8 gear entries and a recipe slot and a book slot made of existing items.
@@ -374,6 +379,11 @@ unchanged: 12 -> 9.6 (Vulfern to Cronk), Balar 10 -> 8, Grif 28 -> 22.4 (the per
 kinds and gold table above keeps the earlier figures: a kill now yields 0.024 (Balar 0.02, Grif 0.056) kinds and 0.2 x
 the unique group's gold value less than listed.
 
+Owner 2026-12-09 (Enhancement Stone tiers): Cospar, Askara and Cronk drop `I5E2` Greater Enhancement Stone x3, Balar
+and Grif `I5E3` Superior Enhancement Stone x3, in `always` (scaled), modelled on Noaru's `I020` x3. One kind more per
+kill: Cospar 6-8 (mean 6.7), Askara and Cronk 7-9 (7.7), Balar 7-9 (7.68), Grif 7-9 (7.82); the mean cap of
+`tests/drops_test.lua` is 8 since then.
+
 Reading:
 
 - **Value rises with every boss.** Early bosses stay close to today (-6 % to +7 %). Amatista, Noaru and Cospar gain x1.4 to x1.9, and the Frozen Valley bosses and Grif x2.3 to x4.4, because today they drop almost no gear.
@@ -406,7 +416,7 @@ Places where the first draft broke the curve, and the fix:
 4. **Amatista dip.** The first draft (2187) was worth less than Bernaoz (2339). Fixes:
    - The level 15 pieces from Noaru.
    - Level 3 Spellbook at 60 % of the book slot.
-   - Reinforcement Stone x4 in `always`.
+   - Enhancement Stone x4 in `always`.
    - Materials at 80 %.
    - Early `always` resources cut to one stack (Leather x2 and Cloth x2 had made Bernaoz and Taro too rich).
 
@@ -421,12 +431,12 @@ Places where the first draft broke the curve, and the fix:
 
 ```lua
 {boss = "askara", groups = {
-	{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}}},
+	{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}, {"I5E2", count = 3}}},
 	{name = "gear", slot = true, items = {{"I03Q", 30}, {"I03R", 20}, {"I03S", 20}, {"I03B", 15}, {"I03C", 15}}},
 	{name = "recipes", slot = true, items = {{"I561", 40}, {"I03Z", 30}, {"I044", 30}}},
 	{name = "books", slot = true, items = {{"I037", 50}, {"I038", 50}}},
 	{name = "materials", chance = 60, scaled = true, items = {{"I01Y", 1, count = 2}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
-	{name = "unique", chance = 12, items = {"I03W"}},
+	{name = "unique", chance = 9.6, items = {"I03W"}},
 }},
 ```
 
@@ -472,12 +482,12 @@ Groups are rolled in table order, and the result is a list of `{entry = compiled
 
 | File | What it checks |
 |---|---|
-| `tests/drops_test.lua` | `BOSS_TABLE` pins the ten rows against the appendix; kinds per kill at 3 participants (minimum at least 5, mean 5-7; the Frozen Valley bosses and Grif reach 8 with materials and a unique), three slots per boss, at least 5 gear entries, no rawcode in two groups; slot size 1 at 1-3 and 2 different at 4-7; `Drops.scale` at 1, 3, 5, 7; weight frequencies at 3 and 4 participants (analytic draw-without-replacement odds); chance groups, `when` trophies, a slot smaller than its size; validation errors; spawn stacks and coins; `onDeath` at 0, 1, 3 and 5 participants |
+| `tests/drops_test.lua` | `BOSS_TABLE` pins the ten rows against the appendix; kinds per kill at 3 participants (minimum at least 5, mean 5-8 since the stone tiers of 2026-12-09; the Frozen Valley bosses and Grif reach 9 with materials and a unique), three slots per boss, at least 5 gear entries, no rawcode in two groups; slot size 1 at 1-3 and 2 different at 4-7; `Drops.scale` at 1, 3, 5, 7; weight frequencies at 3 and 4 participants (analytic draw-without-replacement odds); chance groups, `when` trophies, a slot smaller than its size; validation errors; spawn stacks and coins; `onDeath` at 0, 1, 3 and 5 participants |
 | `tests/boss_loot_participants_test.lua` | real `BossMeter` and `Drops`: damage to the boss or an add, or a heal in the fight area, makes a participant; non-user damage and heals outside do not; 5 participants roll 2 items per slot and counts for 5; a death after a respawn or a reset with no fight rolls for 1; both orders of the death handlers; the order in `trigger_init.lua` |
 | `tests/item_rules_test.py` | every dropped rawcode is an item of `war3map.w3t`; each boss group holds one kind (`gear` = equipment, `recipes` = `iwbr`, `books` = profession books and `texp` spellbooks, `materials` = `rat3`, `unique` = `Unique` tooltip); `scaled` exactly on `always` and `materials`; no entry above the boss's `Boss.define` level, Askara's level 40 set excepted |
-| `autotest/tests/bosses.lua` | `<boss>_respawn_drops_loot` (random 0, 3 participants through the hook, preplaced and respawned kill); `boss_drops_slots` (Cospar at random 100: I029 x4, I596, I58D, I595, I038); `boss_drops_stacks_and_announce` (Vulfern: one stack per material, separate coins, "Gold Coin x2" in the announce); `boss_drops_participants_scale` (Vulfern at 1 and 5 through the hook); `boss_drops_participants_from_damage` (no hook: a Player(0) hero and a Player(1) footman hit Vulfern, the roll sees 2) |
+| `autotest/tests/bosses.lua` | `<boss>_respawn_drops_loot` (random 0, 3 participants through the hook, preplaced and respawned kill); `boss_drops_slots` (Cospar at random 100: I029 x4, I596, I5E2 x3, I58D, I595, I038); `boss_drops_stacks_and_announce` (Vulfern: one stack per material, separate coins, "Gold Coin x2" in the announce); `boss_drops_participants_scale` (Vulfern at 1 and 5 through the hook); `boss_drops_participants_from_damage` (no hook: a Player(0) hero and a Player(1) footman hit Vulfern, the roll sees 2) |
 | `autotest/tests/bandit_sets.lua` `bs_cospar_drop_row`, `autotest/tests/deadly_way_items.lua` `dw_grif_loot_row`, `autotest/tests/quest_chains.lua` `chain_trophy_drops_when_idle` | Cospar's Seal, recipe slot and unique group, Grif's book slot and uniques, the chain trophy at random 100 |
-| `tests/cospar_sabre_test.py`, `autotest/tests/bandit_sets.lua` `bs_cospar_sabre_*` | the Sabre's data, VP and style; Cospar's unscaled 12 % `unique` group (`tests/drops_test.lua`: 5-7 kinds, mean 5.72 at 3 participants); in game its stats, the unique rule, a forced roll at random 0 dropping it, save and load |
+| `tests/cospar_sabre_test.py`, `autotest/tests/bandit_sets.lua` `bs_cospar_sabre_*` | the Sabre's data, VP and style; Cospar's unscaled `unique` group, 9.6 % since 2026-12-09 (`tests/drops_test.lua`: 6-8 kinds, mean 6.696 at 3 participants); in game its stats, the unique rule, a forced roll at random 0 dropping it, save and load |
 | `tools/item_style.py`, `tools/vault_world.py` | parse the boss groups; the vault prints per group "всегда" / "слот" / "шанс N %" with the counts for 3 participants and which counts scale |
 
 ## 6. Open questions for the owner (answered 2026-12-07, see "Owner decisions" at the top)
@@ -539,44 +549,44 @@ local BOSSES = {
 		{name = "materials", chance = 75, scaled = true, items = {{"I023", 1, count = 3}, {"I01K", 1, count = 3}, {"I01V", 1, count = 3}}},
 	}},
 	{boss = "cospar", groups = {
-		{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I596"}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I596", {"I5E2", count = 3}}},
 		{name = "gear", slot = true, items = {"I588", "I589", "I58A", "I58B", "I58C", "I58D"}},
 		{name = "recipes", slot = true, items = {"I593", "I594", "I595"}},
 		{name = "books", slot = true, items = {{"I035", 20}, {"I037", 40}, {"I038", 40}}},
 		{name = "materials", chance = 60, scaled = true, items = {{"I01K", 1, count = 4}, {"I01I", 1, count = 3}, {"I01J", 1, count = 4}}},
-		{name = "unique", chance = 12, items = {"I597"}},
+		{name = "unique", chance = 9.6, items = {"I597"}},
 	}},
 	{boss = "askara", groups = {
-		{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}, {"I5E2", count = 3}}},
 		{name = "gear", slot = true, items = {{"I03Q", 30}, {"I03R", 20}, {"I03S", 20}, {"I03B", 15}, {"I03C", 15}}},
 		{name = "recipes", slot = true, items = {{"I561", 40}, {"I03Z", 30}, {"I044", 30}}},
 		{name = "books", slot = true, items = {{"I037", 50}, {"I038", 50}}},
 		{name = "materials", chance = 60, scaled = true, items = {{"I01Y", 1, count = 2}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
-		{name = "unique", chance = 12, items = {"I03W"}},
+		{name = "unique", chance = 9.6, items = {"I03W"}},
 	}},
 	{boss = "cronk", groups = {
-		{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, {"I03K", count = 2}, {"I03I", count = 4}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, {"I03K", count = 2}, {"I03I", count = 4}, {"I5E2", count = 3}}},
 		{name = "gear", slot = true, items = {{"I03T", 30}, {"I03U", 20}, {"I03V", 20}, {"I03D", 15}, {"I03A", 15}}},
 		{name = "recipes", slot = true, items = {{"I562", 40}, {"I040", 30}, {"I045", 30}}},
 		{name = "books", slot = true, items = {{"I037", 25}, {"I038", 75}}},
 		{name = "materials", chance = 60, scaled = true, items = {{"I01X", 2, count = 2}, {"I01W", 1, count = 2}, {"I01Y", 1, count = 2}}},
-		{name = "unique", chance = 12, items = {"I03X"}},
+		{name = "unique", chance = 9.6, items = {"I03X"}},
 	}},
 	{boss = "balar", groups = {
-		{name = "always", always = true, scaled = true, items = {{"I029", count = 5}, "I03L", {"I03I", count = 5}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 5}, "I03L", {"I03I", count = 5}, {"I5E3", count = 3}}},
 		{name = "gear", slot = true, items = {{"I03P", 30}, {"I03N", 20}, {"I03O", 20}, {"I03E", 15}, {"I039", 15}}},
 		{name = "recipes", slot = true, items = {{"I560", 40}, {"I041", 30}, {"I03M", 30}}},
 		{name = "books", slot = true, items = {{"I038", 40}, {"I2B1", 60}}},
 		{name = "materials", chance = 60, scaled = true, items = {{"I01Y", 2, count = 3}, {"I01W", 1, count = 2}, {"I01X", 1, count = 2}}},
-		{name = "unique", chance = 10, items = {"I03Y"}},
+		{name = "unique", chance = 8, items = {"I03Y"}},
 	}},
 	{boss = "grif", groups = {
-		{name = "always", always = true, scaled = true, items = {{"I029", count = 6}, {"I543", count = 2}, {"I540", count = 6}}},
+		{name = "always", always = true, scaled = true, items = {{"I029", count = 6}, {"I543", count = 2}, {"I540", count = 6}, {"I5E3", count = 3}}},
 		{name = "gear", slot = true, items = {{"I512", 25}, {"I514", 25}, {"I518", 25}, {"I511", 9}, {"I515", 8}, {"I517", 8}}},
 		{name = "recipes", slot = true, items = {{"I563", 2}, {"I564", 2}, {"I565", 2}, "I550", "I551", "I552"}},
 		{name = "books", slot = true, items = {{"I2B1", 30}, {"I2B2", 30}, {"I2B3", 20}, {"I2U1", 20}}},
 		{name = "materials", chance = 60, scaled = true, items = {{"I541", 1, count = 4}, {"I542", 1, count = 4}, {"I01Y", 1, count = 4}}},
-		{name = "unique", chance = 28, items = {{"I520", 10}, {"I521", 10}, {"I522", 8}}},
+		{name = "unique", chance = 22.4, items = {{"I520", 10}, {"I521", 10}, {"I522", 8}}},
 	}},
 }
 ```
