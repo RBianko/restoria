@@ -432,4 +432,34 @@ do
 		AT_Check(udg_HeroPlayer[1] == elf, "tampered code replaced the hero")
 		RemoveUnit(berserk)
 	end)
+
+	AT_Test("inventory_reused_index_no_bag_link", function()
+		local x, y = GetRectCenterX(gg_rct_HeroSpawn1stVillage) + 400, GetRectCenterY(gg_rct_HeroSpawn1stVillage) - 600
+		local first = CreateUnit(P, FourCC("U002"), x, y, 0)
+		s__Bag_setBagAmount(first, 3)
+		local index = GetUnitUserData(first)
+		local stale = s__Inventory_inventory[index]
+		RemoveUnit(first)
+		AT_Wait(0.1)
+		local hero = CreateUnit(P, FourCC("H00J"), x, y, 0)
+		SetHeroLevel(hero, 20, false)
+		local pet = CreateUnit(P, FourCC("U002"), x, y, 0)
+		s__Bag_setBagAmount(pet, 3)
+		local it = CreateItem(FourCC("I00H"), x, y)
+		local ok, err = pcall(function()
+			AT_Equal(GetUnitUserData(hero), index, "the hero took the removed bag owner's index")
+			AT_Log("INFO inventory vectors: removed owner " .. stale .. ", hero " .. s__Inventory_inventory[index]
+				.. ", new pet " .. s__Inventory_inventory[GetUnitUserData(pet)])
+			UnitAddItem(hero, it)
+			AT_Check(UnitHasItem(hero, it), "hero holds the item")
+			AT_Check(not HaveSavedInteger(Table__ht, s__InventoryData_table, GetHandleId(it)),
+				"a hero without bags links his item into a bag")
+		end)
+		RemoveItem(it)
+		RemoveUnit(hero)
+		RemoveUnit(pet)
+		if not ok then
+			error(err, 0)
+		end
+	end)
 end

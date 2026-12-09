@@ -9444,7 +9444,10 @@ function s__Inventory_addItem(this, it)
 	-- item didn't stack -- try to find a free slot
 	if UnitHasItem(u, it) then
 		slot = sc__UnitInventory_getItemSlot(u, it)
-		s__InventoryData_addItemAtSlot(LoadInteger(Table__ht, s__IntegerVector_table[s__InventoryVector_parent[s__Inventory_inventory[this]]], s__Inventory_vectorPos[this]), it, slot)
+		-- A unit without bags may hold a reused vector id: writing there would put the item into another unit's bag.
+		if IsUnitInGroup(u, s__Inventory_GROUP) then
+			s__InventoryData_addItemAtSlot(LoadInteger(Table__ht, s__IntegerVector_table[s__InventoryVector_parent[s__Inventory_inventory[this]]], s__Inventory_vectorPos[this]), it, slot)
+		end
 		TriggerEvaluate(s__Inventory_Handler)
 		u = nil
 		return true
@@ -9462,7 +9465,7 @@ function s__Inventory_addItem(this, it)
 	-- find free slot in any inventory
 	i = 0
 	max = s__Inventory_getInventoryAmount(this)
-	while true do
+	while IsUnitInGroup(u, s__Inventory_GROUP) do
 		if i > max then break end
 		if s__InventoryData_addItem(LoadInteger(Table__ht, s__IntegerVector_table[s__InventoryVector_parent[s__Inventory_inventory[this]]], i), it) then
 			TriggerEvaluate(s__Inventory_Handler)
@@ -9516,6 +9519,7 @@ function s__Inventory_flush(this)
 		end
 		s__IntegerVector_destroy(s__InventoryVector_parent[s__Inventory_inventory[this]])
 		GroupRemoveUnit(s__Inventory_GROUP, s__UnitDex_Unit[this])
+		s__Inventory_inventory[this] = 0
 		s__Inventory_vectorPos[this] = 0
 		return true
 	else
