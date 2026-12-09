@@ -308,6 +308,7 @@ do
 		if opts ~= nil and opts.castTime ~= nil then
 			entry.castTime = opts.castTime
 			entry.label = opts.label
+			entry.filler = opts.filler
 			Cast.define(entry)
 		end
 		handlers[abilityId] = entry
@@ -2218,6 +2219,8 @@ Cast = {
 	PUSHBACK = 0.00,
 	PUSHBACK_CAP = 0.80,
 	MANA_SLACK = 0.01,
+	SPEED_CAP = 0.50,
+	FILLER_CC_LOCK = 10.00,
 }
 
 do
@@ -2245,10 +2248,32 @@ do
 				t = t * mods.factor
 			end
 			if mods.castingSpeed ~= nil and mods.castingSpeed > 0 then
-				t = t / (1.00 + mods.castingSpeed)
+				t = t / (1.00 + Cast.cappedSpeed(mods.castingSpeed))
 			end
 		end
 		return math.max(0.00, (t or 0.00) * Cast.TIME_SCALE)
+	end
+
+	function Cast.cappedSpeed(castingSpeed)
+		return math.max(0.00, math.min(castingSpeed or 0.00, Cast.SPEED_CAP))
+	end
+
+	-- A filler's cooldown is its own cast, so the button is ready the moment the cast lands.
+	function Cast.fillerCooldown(def, time)
+		if def.filler and time > 0 then
+			return time
+		end
+		return nil
+	end
+
+	-- A filler's stun or root lands on a target once per FILLER_CC_LOCK seconds per caster.
+	function Cast.takeControl(caster, target, store)
+		store = store or SkillMarks
+		if store.get(target, "filler_cc", caster) ~= nil then
+			return false
+		end
+		store.add(target, "filler_cc", {owner = caster, duration = Cast.FILLER_CC_LOCK})
+		return true
 	end
 
 	function Cast.step(s)
@@ -2381,6 +2406,9 @@ do
 			state.owed = false
 			state.charged = state.mana
 			SetUnitState(caster, UNIT_STATE_MANA, math.max(0.00, GetUnitState(caster, UNIT_STATE_MANA) - state.mana))
+		end
+		if state.fillerCooldown ~= nil then
+			BlzEndUnitAbilityCooldown(caster, id)
 		end
 		CastBar.stop(state, "done")
 		SafeCall(state.def.handler, caster, state.target, state.level, state.x, state.y)
@@ -2559,6 +2587,11 @@ do
 		if time > 0 and state.mana > 0 then
 			state.owed = true
 			SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MANA) + state.mana)
+		end
+		local cooldown = Cast.fillerCooldown(def, time)
+		if cooldown ~= nil then
+			state.fillerCooldown = cooldown
+			BlzStartUnitAbilityCooldown(caster, id, cooldown)
 		end
 		emit("start", state)
 		if time <= 0 then
@@ -12844,7 +12877,6 @@ BuffRegistry = {
 		{"A076", buffs = {"B021"}, area = true},
 		{"A2R2", buffs = {"BPSE"}, area = true},
 		{"A2S2", buffs = {"BHtc"}, area = true},
-		{"A2S3", buffs = {"Bfro"}, area = true},
 		{"A2S4", buffs = {"BHab"}, area = true},
 		{"A2S6", buffs = {"BPSE"}, area = false},
 		{"A2P2", buffs = {"B2P1"}, area = false},
@@ -12905,6 +12937,7 @@ BuffRegistry = {
 		{"A59I", buffs = {"B596"}, area = true},
 		{"A59J", buffs = {"B597"}, area = true},
 		{"A59K", buffs = {"B598"}, area = true},
+		{"A3E6", buffs = {"Bfro"}, area = true},
 		{"ACls", buffs = {"Blsh", "Blsa"}, area = true},
 		{"ACdv", buffs = {"Bdig", "Bdvv"}, area = false},
 		{"ACtb", buffs = {"BPSE"}, area = false},
@@ -16293,20 +16326,20 @@ SkillScaling = {
 do
 	local ROWS = {
 		{code = "A009", kind = "damage", shape = "nuke", stat = "STR", damage = "physical", flat = {50, 70, 85, 100, 120}, k = {1.15, 1.30, 1.40, 1.45, 1.45}},
-		{code = "A01J", kind = "damage", shape = "nuke", stat = "INT", flat = {60, 85, 105, 130, 145}, k = {1.30, 1.45, 1.50, 1.60, 1.60}, castTime = 2.0, label = "Magic of Darkness"},
+		{code = "A01J", kind = "damage", shape = "nuke", stat = "INT", flat = {20, 30, 35, 45, 50}, k = {0.45, 0.50, 0.50, 0.55, 0.55}, castTime = 1.75, label = "Magic of Darkness", filler = true},
 		{code = "A01K", kind = "damage", shape = "drain", stat = "INT", flat = {70, 100, 120, 145, 175}, k = {1.45, 1.60, 1.75, 1.80, 1.80}, selfHeal = 0.5},
 		{code = "A01I", kind = "damage", shape = "dot", stat = "INT", flat = {55, 75, 100, 115, 135}, k = {1.15, 1.30, 1.35, 1.45, 1.50}, duration = 3, ticks = 3},
-		{code = "A00T", kind = "damage", shape = "nuke", stat = "INT", flat = {55, 75, 100, 120, 135}, k = {1.15, 1.30, 1.35, 1.45, 1.50}, castTime = 1.5, label = "Lightning Strike"},
-		{code = "A01H", kind = "damage", shape = "nuke", stat = "INT", flat = {45, 70, 85, 105, 120}, k = {1.00, 1.15, 1.20, 1.30, 1.35}, castTime = 1.5, label = "Storm Magic"},
+		{code = "A00T", kind = "damage", shape = "nuke", stat = "INT", flat = {25, 35, 45, 55, 60}, k = {0.50, 0.60, 0.60, 0.65, 0.70}, castTime = 1.5, label = "Lightning Strike", filler = true},
+		{code = "A01H", kind = "damage", shape = "nuke", stat = "INT", flat = {20, 30, 40, 45, 55}, k = {0.45, 0.50, 0.55, 0.60, 0.60}, castTime = 1.5, label = "Storm Magic", filler = true},
 		{code = "A00W", kind = "damage", shape = "dot", stat = "INT", flat = {85, 120, 150, 195, 225}, k = {1.80, 2.10, 2.25, 2.35, 2.50}, duration = 5, ticks = 5},
 		{code = "A01M", kind = "damage", shape = "dot", stat = "INT", flat = {105, 145, 190, 235, 265}, k = {2.20, 2.55, 2.65, 2.80, 2.85}, duration = 3, ticks = 3, castTime = 2.0, label = "Fire Magic"},
-		{code = "A01G", kind = "damage", shape = "nuke", stat = "INT", flat = {90, 125, 170, 200, 235}, k = {2.00, 2.20, 2.35, 2.40, 2.55}, castTime = 1.5, label = "Ice Magic"},
+		{code = "A01G", kind = "damage", shape = "nuke", stat = "INT", flat = {35, 50, 70, 80, 95}, k = {0.80, 0.90, 0.95, 0.95, 1.00}, castTime = 1.5, label = "Ice Magic", filler = true},
 		{code = "A01F", kind = "damage", shape = "dot", stat = "AGI", damage = "physical", flat = {70, 100, 130, 160, 180}, k = {1.75, 2.05, 2.20, 2.35, 2.50}, duration = 1.5, ticks = 3},
 		{code = "A01N", kind = "damage", shape = "aoe", stat = "AGI", damage = "physical", flat = {30, 40, 55, 60, 75}, k = {0.70, 0.85, 0.90, 1.00, 1.00}, maxTargets = {3, 4, 5, 6, 7}},
 		{code = "A01D", kind = "damage", shape = "aoe", stat = "STR", damage = "physical", flat = {35, 50, 70, 80, 100}, k = {0.70, 0.85, 0.85, 0.90, 0.85}},
 		{code = "A01C", kind = "damage", shape = "aoe", stat = "INT", flat = {40, 55, 75, 90, 105}, k = {0.85, 1.00, 1.00, 1.05, 1.05}},
 		{code = "A05T", kind = "damage", shape = "backstab", stat = "INT", damage = "physical", flat = {60, 85, 115, 135, 160}, k = {1.45, 1.65, 1.75, 1.80, 1.90}},
-		{code = "A016", kind = "heal", shape = "heal", stat = "INT", flat = {45, 60, 80, 95, 110}, k = {0.95, 1.10, 1.15, 1.20, 1.25}, castTime = 1.5, label = "Magic of Light"},
+		{code = "A016", kind = "heal", shape = "heal", stat = "INT", flat = {20, 25, 35, 45, 50}, k = {0.45, 0.50, 0.50, 0.55, 0.55}, castTime = 1.5, label = "Magic of Light", filler = true},
 		{code = "A01O", kind = "heal", shape = "chain", stat = "INT", flat = {85, 125, 160, 190, 225}, k = {1.95, 2.15, 2.30, 2.40, 2.45}, targets = 3, growth = 1.2, castTime = 2.0, label = "Stream of Light"},
 		{code = "A00R", kind = "heal", shape = "hot", stat = "INT", flat = {90, 120, 155, 190, 225}, k = {1.90, 2.15, 2.30, 2.40, 2.45}, duration = 7, ticks = 7},
 		{code = "A01R", kind = "heal", shape = "hot", stat = "INT", flat = {65, 95, 125, 155, 180}, k = {1.45, 1.65, 1.75, 1.85, 1.95}, duration = 10, ticks = 10},
@@ -16317,7 +16350,7 @@ do
 		{code = "A2S1", tier = 2, kind = "damage", shape = "flamestrike", stat = "INT", flat = 140, k = 1.20, castTime = 1.5,
 			second = {kind = "damage", stat = "INT", flat = 80, k = 0.65}},
 		{code = "A2S2", tier = 2, kind = "damage", shape = "burst", stat = "INT", flat = 200, k = 1.65},
-		{code = "A2S3", tier = 2, kind = "damage", shape = "nova", stat = "INT", flat = 130, k = 1.05},
+		{code = "A2S3", tier = 2, kind = "damage", shape = "nova", stat = "INT", flat = {45, 50, 55, 60, 65}, k = {0.35, 0.35, 0.40, 0.40, 0.40}, castTime = 1.5, label = "Frost Nova", filler = true},
 		{code = "A2D3", tier = 2, kind = "damage", shape = "charge", stat = "ARMOR", damage = "physical", flat = 160, k = 3.5},
 		{code = "A2D5", tier = 2, kind = "damage", shape = "slam", stat = "ARMOR", damage = "physical", flat = 120, k = 3.0},
 		{code = "A2D4", tier = 2, kind = "damage", shape = "retribution", stat = "STR", flat = {15, 17, 19, 21, 23}, k = {0.10, 0.12, 0.14, 0.16, 0.18}},
@@ -16332,11 +16365,11 @@ do
 			second = {kind = "heal", stat = "INT", flat = 190, k = 2.60}},
 		{code = "A2L3", tier = 2, kind = "heal", shape = "brand", stat = "INT", flat = {30, 35, 40, 45, 50}, k = {0.50, 0.55, 0.60, 0.65, 0.70}},
 		{code = "A2L4", tier = 2, levels = 3, kind = "heal", shape = "aegis", stat = "INT", flat = {300, 350, 400}, k = {3.0, 3.1, 3.2}},
-		{code = "A2O1", tier = 2, kind = "damage", shape = "siphon", stat = "INT", flat = 285, k = 2.35},
+		{code = "A2O1", tier = 2, kind = "damage", shape = "siphon", stat = "INT", flat = {145, 160, 180, 195, 210}, k = {1.20, 1.20, 1.25, 1.25, 1.30}, filler = true},
 		{code = "A2O2", tier = 2, kind = "damage", shape = "hex", stat = "INT", flat = 275, k = 2.30, duration = 12, ticks = 12},
 		{code = "A2O3", tier = 2, kind = "damage", shape = "radiance", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
 		{code = "A2W2", tier = 2, kind = "damage", shape = "cloud", stat = "INT", flat = {20, 25, 30, 35, 40}, k = {0.20, 0.25, 0.30, 0.35, 0.40}},
-		{code = "A2E1", tier = 2, kind = "damage", shape = "chainlightning", stat = "INT", flat = 220, k = 1.85, castTime = 1.5},
+		{code = "A2E1", tier = 2, kind = "damage", shape = "chainlightning", stat = "INT", flat = {60, 70, 75, 85, 90}, k = {0.50, 0.55, 0.55, 0.55, 0.55}, castTime = 1.5, filler = true},
 		{code = "A2E2", tier = 2, kind = "damage", shape = "earthsplitter", stat = "INT", flat = 170, k = 1.40},
 		{code = "A2E3", tier = 2, kind = "damage", shape = "stormshield", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
 		{code = "A2E4", tier = 2, kind = "damage", shape = "stormtotem", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.15, 0.17, 0.19, 0.21, 0.23}},
@@ -16347,7 +16380,7 @@ do
 		{code = "A2K2", tier = 2, levels = 3, kind = "heal", shape = "grove", stat = "INT", flat = {10, 12, 14}, k = {0.10, 0.12, 0.14}, castTime = 2.0,
 			second = {kind = "heal", stat = "INT", flat = {150, 150, 150}, k = {1.50, 1.50, 1.50}}},
 		{code = "A2K5", tier = 2, kind = "damage", shape = "swarm", stat = "INT", flat = 180, k = 1.50, duration = 6, ticks = 6},
-		{code = "A2K3", tier = 2, kind = "damage", shape = "thornbind", stat = "INT", flat = 195, k = 1.65, castTime = 1.5},
+		{code = "A2K3", tier = 2, kind = "damage", shape = "thornbind", stat = "INT", flat = {65, 75, 80, 90, 100}, k = {0.55, 0.60, 0.60, 0.60, 0.65}, castTime = 1.5, filler = true},
 		{code = "A2H1", tier = 2, kind = "damage", shape = "ambush", stat = "AGI", damage = "physical", flat = 170, k = 1.00,
 			terms = {{stat = "ATK", k = 0.50}}},
 		{code = "A2N1", tier = 2, kind = "damage", shape = "piercing", stat = "AGI", damage = "physical", flat = 250, k = 2.05},
@@ -16767,8 +16800,8 @@ do
 	-- Looks the stock base gave before the skill moved onto Channel: a dummy copy of the old ability, or art and lightning.
 	local LOOKS = {
 		A00T = {lightning = "CLPB", art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
-		A01J = {dummy = "A3E2", order = "thunderbolt"},
-		A01H = {dummy = "A3E3", order = "thunderbolt"},
+		A01J = {dummy = "A3E2", order = "thunderbolt", control = true},
+		A01H = {dummy = "A3E3", order = "thunderbolt", control = true},
 		A01G = {dummy = "A3E4", order = "acidbomb"},
 		A01M = {dummy = "A3E5", order = "shadowstrike"},
 		A016 = {art = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"},
@@ -16820,7 +16853,7 @@ do
 		if look.art ~= nil then
 			DestroyEffect(AddSpecialEffectTarget(look.art, target, "origin"))
 		end
-		if look.dummy ~= nil then
+		if look.dummy ~= nil and (not look.control or Cast.takeControl(caster, target)) then
 			DummyCast.target(caster, look.dummy, level, look.order, target)
 		end
 	end
@@ -16946,7 +16979,7 @@ do
 		local shape = SHAPES[row.shape]
 		if shape then
 			local look = LOOKS[row.code]
-			local opts = row.castTime ~= nil and {castTime = row.castTime, label = row.label} or nil
+			local opts = row.castTime ~= nil and {castTime = row.castTime, label = row.label, filler = row.filler} or nil
 			Spells.register(row.code, function(caster, target, level)
 				shape(row, caster, target, level)
 				if row.shape ~= "chain" then
@@ -17123,6 +17156,7 @@ Sorcerer = {
 	FROST = "frost",
 	THERMAL_SHOCK = 1.30,
 	NOVA_MAIN = 1.50,
+	NOVA_SPLASH = 0.70,
 	BURST_PLAIN = 1.25,
 	BURST_BURN = 0.30,
 	FLAME_DELAY = 0.80,
@@ -17140,6 +17174,7 @@ Sorcerer = {
 do
 	local ARCANE_AURA = FourCC("A2S4")
 	local BURST_STUN = "A2S6"
+	local NOVA_SLOW = "A3E6"
 	local FLAME_EFFECT = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl"
 	local FLAME_TARGET = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeTarget.mdl"
 	local FLAME_EMBERS = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeEmbers.mdl"
@@ -17246,7 +17281,7 @@ do
 	end
 
 	local function frostNova(caster, target, level)
-		if target == nil or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
 			return
 		end
 		local row = SkillScaling.row("A2S3")
@@ -17256,7 +17291,7 @@ do
 		local hitMain = false
 		for i = 1, #list do
 			local u = list[i].unit
-			local main = u == target and Sorcerer.NOVA_MAIN or 1.00
+			local main = u == target and Sorcerer.NOVA_MAIN or Sorcerer.NOVA_SPLASH
 			hitMain = hitMain or u == target
 			Damage.deal(caster, u, amount * main * Sorcerer.shock(Sorcerer.FROST, burning(u), false), Damage.ELEMENTAL)
 			chill(u)
@@ -17264,6 +17299,9 @@ do
 		if not hitMain and UnitAlive(target) then
 			Damage.deal(caster, target, amount * Sorcerer.NOVA_MAIN * Sorcerer.shock(Sorcerer.FROST, burning(target), false), Damage.ELEMENTAL)
 			chill(target)
+		end
+		if UnitAlive(target) then
+			DummyCast.target(caster, NOVA_SLOW, level, "frostnova", target)
 		end
 	end
 
@@ -17365,7 +17403,8 @@ do
 	Spells.register("A2S1", flamestrike, {castTime = SkillScaling.row("A2S1").castTime})
 	Spells.register("A2S5", meteor, {castTime = SkillScaling.row("A2S5").castTime})
 	Spells.register("A2S2", elementalBurst)
-	Spells.register("A2S3", frostNova)
+	local novaRow = SkillScaling.row("A2S3")
+	Spells.register("A2S3", frostNova, {castTime = novaRow.castTime, label = novaRow.label, filler = novaRow.filler})
 
 	function Sorcerer.init()
 		Stats.addSource(function(unit, totals)
@@ -17420,6 +17459,13 @@ do
 		return math.max(0, math.min(cost, cap))
 	end
 
+	-- Every spell within the spring's time is refunded until the budget is spent.
+	function Prophet.spend(spring, cost)
+		local refund = Prophet.refund(cost, spring.left)
+		spring.left = spring.left - refund
+		return refund
+	end
+
 	function Prophet.reduction(level)
 		return REDUCTION[level]
 	end
@@ -17471,7 +17517,7 @@ do
 		spring.ends = Clock.now() + Prophet.WELLSPRING_TIME
 		spring.regen = REGEN[level]
 		spring.cap = CAP[level]
-		spring.used = false
+		spring.left = CAP[level]
 	end
 
 	local function tickSprings()
@@ -17492,15 +17538,14 @@ do
 			return
 		end
 		local spring = Prophet.springOf(caster)
-		if spring == nil or spring.used or spring.ends <= Clock.now() then
+		if spring == nil or spring.left <= 0 or spring.ends <= Clock.now() then
 			return
 		end
 		local cost = level > 0 and BlzGetUnitAbilityManaCost(caster, abilityId, level - 1) or 0
-		local refund = Prophet.refund(cost, spring.cap)
+		local refund = Prophet.spend(spring, cost)
 		if refund <= 0 then
 			return
 		end
-		spring.used = true
 		SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MANA) + refund)
 	end
 
@@ -18311,21 +18356,32 @@ do
 		return total / Overlord.SIPHON_TICKS
 	end
 
+	function Overlord.siphonStep(castingSpeed)
+		return Overlord.SIPHON_STEP / (1.00 + castingSpeed)
+	end
+
 	local function soulSiphon(caster, target, level)
 		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
 			return
 		end
-		local perTick = Overlord.siphonTick(SkillScaling.amount(caster, SkillScaling.row("A2O1"), level))
+		local row = SkillScaling.row("A2O1")
+		local perTick = Overlord.siphonTick(SkillScaling.amount(caster, row, level))
 		local drain = OrderId("drain")
+		-- The channel is the filler: Casting Speed shortens it, its cooldown is its length and it ends at the 8th pulse.
+		local step = Overlord.siphonStep(Cast.cappedSpeed(Stats.get(caster, "castingSpeed")))
+		BlzStartUnitAbilityCooldown(caster, row.id, step * Overlord.SIPHON_TICKS)
 		Channel.track(caster, {
-			interval = Overlord.SIPHON_STEP, ticks = Overlord.SIPHON_TICKS, order = drain, target = target,
+			interval = step, ticks = Overlord.SIPHON_TICKS, order = drain, target = target,
 			breakRange = Overlord.SIPHON_RANGE,
 			onTick = function()
 				Damage.deal(caster, target, perTick, Damage.ELEMENTAL, Damage.NO_CRIT)
 				Heal.apply(caster, caster, perTick * Overlord.SIPHON_HEAL, Heal.NO_CRIT)
 			end,
 			onEnd = function(_, reason)
-				if reason == "range" and GetUnitCurrentOrder(caster) == drain then
+				if reason == "done" then
+					BlzEndUnitAbilityCooldown(caster, row.id)
+				end
+				if (reason == "range" or reason == "done") and GetUnitCurrentOrder(caster) == drain then
 					IssueImmediateOrder(caster, "stop")
 				end
 			end,
@@ -18709,7 +18765,7 @@ do
 end
 Seer = {
 	BOUNCE_RANGE = 500.00,
-	FALLOFF = 0.25,
+	FALLOFF = 0.30,
 	STATIC_MAX = 3,
 	STATIC_TIME = 8.00,
 	SPLIT_LENGTH = 800.00,
@@ -18740,7 +18796,7 @@ do
 		return BOUNCES[level]
 	end
 
-	-- Share of the base amount for each hit of one chain: 1, 0.75, 0.5625, ...
+	-- Share of the base amount for each hit of one chain: 1, 0.7, 0.49, ...
 	function Seer.chainShares(bounces)
 		local out, share = {}, 1.00
 		for i = 1, bounces + 1 do
@@ -18966,7 +19022,7 @@ do
 		})
 	end
 
-	Spells.register("A2E1", chainLightning, {castTime = SkillScaling.row("A2E1").castTime})
+	Spells.register("A2E1", chainLightning, {castTime = SkillScaling.row("A2E1").castTime, filler = SkillScaling.row("A2E1").filler})
 	Spells.register("A2E5", maelstrom, {castTime = SkillScaling.row("A2E5").castTime})
 	Spells.register("A2E2", earthsplitter)
 	Spells.register("A2E3", stormShield)
@@ -19448,7 +19504,7 @@ Keeper = {
 	LOW_LIFE = 0.35,
 	BARK_TIME = 10.00,
 	BARK_HEAL = 1.25,
-	THORN_SHARE = 0.50,
+	THORN_SHARE = 0.40,
 	THORN_RANGE = 700.00,
 	GROVE_RANGE = 400.00,
 	TREANT_LIFE_INT = 8.00,
@@ -19576,7 +19632,7 @@ do
 			return
 		end
 		local amount = SkillScaling.amount(caster, SkillScaling.row("A2K3"), level)
-		if not DummyCast.target(caster, Keeper.THORN_ROOT, 1, "entanglingroots", target) then
+		if not (Cast.takeControl(caster, target) and DummyCast.target(caster, Keeper.THORN_ROOT, 1, "entanglingroots", target)) then
 			DestroyEffect(AddSpecialEffectTarget(THORN_EFFECT, target, "origin"))
 		end
 		local _, landed = Damage.deal(caster, target, amount, Damage.ELEMENTAL)
@@ -19704,7 +19760,7 @@ do
 
 	Spells.register("A2K1", lifebloom)
 	Spells.register("A2K2", grove, {castTime = SkillScaling.row("A2K2").castTime})
-	Spells.register("A2K3", thornbind, {castTime = SkillScaling.row("A2K3").castTime})
+	Spells.register("A2K3", thornbind, {castTime = SkillScaling.row("A2K3").castTime, filler = SkillScaling.row("A2K3").filler})
 	Spells.register("A2K4", barkskin)
 	Spells.register("A2K5", insectSwarm)
 	Damage.onBefore(onBeforeDamage)
@@ -32614,6 +32670,8 @@ StatPanelRules = {
 	AGI_SPEED = 0.01,
 	-- DefenseArmor is not in war3mapMisc.txt, so the engine default holds (damage_armor_types: armor 10 takes 62.5 %).
 	ARMOR = 0.06,
+	-- Mirrors Cast.SPEED_CAP.
+	CASTING_SPEED_CAP = 0.50,
 	SPEED_MIN = 0.20,
 	SPEED_MAX = 5.00,
 	DASH = "-",
@@ -32654,6 +32712,13 @@ do
 
 	function R.percent(x)
 		return oneDecimal(x * 100) .. " %"
+	end
+
+	function R.castingSpeed(x)
+		if x > R.CASTING_SPEED_CAP + 1e-9 then
+			return R.percent(R.CASTING_SPEED_CAP) .. " (cap " .. trim(R.CASTING_SPEED_CAP * 100) .. " %)"
+		end
+		return R.percent(x)
 	end
 
 	function R.multiplier(x)
@@ -32808,7 +32873,7 @@ do
 			{key = "healPower", label = "Heal Power", format = R.percent},
 			{key = "spellCritChance", label = "Spell Critical Chance", format = R.percent},
 			{key = "spellCritDamage", label = "Spell Critical Damage", format = R.multiplier},
-			{key = "castingSpeed", label = "Casting Speed", format = R.percent},
+			{key = "castingSpeed", label = "Casting Speed", format = R.castingSpeed},
 		}},
 	}
 

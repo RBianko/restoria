@@ -216,16 +216,25 @@ do
 				SetUnitAbilityLevel(u, list[i].id, math.min(wanted, SkillBooks.maxLevel(u, list[i].id)))
 			end
 		end
-		local skills = {}
+		local skills, fillers = {}, {}
 		for i = 1, #list do
 			local data = BenchSkills[list[i].code] or {kind = "unknown"}
 			local row = SkillScaling.row(list[i].code)
 			-- Scripted heals on a buff base (Inner Fire HoTs) go to the wounded ally, not to the caster.
 			local kind = row and row.kind == "heal" and data.kind == "buff" and "heal" or data.kind
-			skills[i] = {
+			local entry = {
 				code = list[i].code, id = list[i].id, kind = kind, level = GetUnitAbilityLevel(u, list[i].id),
 				orderId = data.order and OrderId(data.order) or 0,
 			}
+			-- A filler is ready again the moment it lands, so it goes last or nothing else would ever be cast.
+			if row ~= nil and row.filler then
+				fillers[#fillers + 1] = entry
+			else
+				skills[#skills + 1] = entry
+			end
+		end
+		for i = 1, #fillers do
+			skills[#skills + 1] = fillers[i]
 		end
 		return skills
 	end

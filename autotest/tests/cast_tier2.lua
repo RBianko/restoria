@@ -117,6 +117,17 @@ do
 				local amount = SkillScaling.amount(hero, SkillScaling.row("A2E1"), level)
 				AT_Check(near(firstHit(since, hero, target), amount), "Chain Lightning " .. firstHit(since, hero, target) .. ", formula " .. amount)
 			end},
+		{code = "A2S3", hero = "H00U", order = "frostnova", kind = "target",
+			setup = function() return dummy(AGGRO, 400) end,
+			landed = function(hero, target, since) return #hits(since, hero, target) > 0 end,
+			verify = function(hero, target, since, _, level)
+				local amount = SkillScaling.amount(hero, SkillScaling.row("A2S3"), level) * Sorcerer.NOVA_MAIN
+				AT_Check(near(firstHit(since, hero, target), amount), "Frost Nova " .. firstHit(since, hero, target) .. ", formula x 1.5 " .. amount)
+				AT_Equal(Sorcerer.attunement(hero), Sorcerer.FROST, "attuned to Frost at the finish")
+				AT_Check(SkillMarks.get(target, "sorcerer_chill") ~= nil, "no chill mark at the finish")
+				AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(target, FourCC("BUfa")) > 0 or GetUnitAbilityLevel(target, FourCC("Bfro")) > 0 end, 1.0, 0.05),
+					"no Frost Nova slow from the A3E6 dummy")
+			end},
 		{code = "A2S1", hero = "H00U", order = "flamestrike", kind = "point", delay = Sorcerer.FLAME_DELAY,
 			setup = function() return dummy(AGGRO, 400) end,
 			landed = function(hero, target, since) return #hits(since, hero, target) > 0 end,
@@ -214,7 +225,7 @@ do
 			local target = dummy(AGGRO, 650)
 			T.ready(hero, "A2S3")
 			AT_Check(IssueTargetOrder(hero, "frostnova", target), "Frost Nova rejected")
-			AT_Check(AT_WaitUntil(function() return SkillMarks.get(target, "sorcerer_chill") ~= nil end, 2, 0.02), "no chill")
+			AT_Check(AT_WaitUntil(function() return SkillMarks.get(target, "sorcerer_chill") ~= nil end, 3, 0.02), "no chill")
 			local chilledAt = Clock.now()
 			IssueImmediateOrder(hero, "holdposition")
 			local chain =BlzGetUnitRealField(hero, UNIT_RF_CAST_POINT) + Cast.timeFor(Cast.definition("A2S1"), 1) + Sorcerer.FLAME_DELAY
@@ -281,14 +292,16 @@ do
 	end)
 
 	-- Production cast times; tests may scale them with Cast.TIME_SCALE, this pins the shipped values.
-	local PRODUCTION = {A2E1 = 1.5, A2S1 = 1.5, A2K3 = 1.5, A2S5 = 2.0, A2E5 = 2.0, A2O4 = 2.0, A2K2 = 2.0}
+	local PRODUCTION = {A2E1 = 1.5, A2S1 = 1.5, A2S3 = 1.5, A2K3 = 1.5, A2S5 = 2.0, A2E5 = 2.0, A2O4 = 2.0, A2K2 = 2.0}
 
 	-- Stock behaviour of the rebased skills, now set on their Channel copies; mana and cooldown are the old values.
 	local REBASED = {
 		A2S1 = {icon = "BTNWallOfFire", x = 0, y = 2, targetType = 2, options = 3, order = "flamestrike", range = 800, area = 225,
 			cooldown = {10, 10, 10, 10, 10}, mana = {80, 90, 100, 110, 120}},
+		A2S3 = {icon = "BTNGlacier", x = 2, y = 2, targetType = 1, options = 1, order = "frostnova", range = 700, area = 250,
+			cooldown = {1.5, 1.5, 1.5, 1.5, 1.5}, mana = {17, 19, 22, 24, 26}},
 		A2K3 = {icon = "BTNEntanglingRoots", x = 2, y = 2, targetType = 1, options = 1, order = "entanglingroots", range = 600,
-			cooldown = {10, 10, 10, 10, 10}, mana = {55, 60, 65, 70, 75}},
+			cooldown = {1.5, 1.5, 1.5, 1.5, 1.5}, mana = {14, 16, 17, 18, 20}},
 	}
 
 	local function intField(hero, id, field, level)

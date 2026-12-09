@@ -66,3 +66,4 @@ tests/grif_name.lua
 tests/item_tint.lua
 tests/crit_pop.lua
 tests/drops_stones.lua
+tests/caster_rebalance.lua

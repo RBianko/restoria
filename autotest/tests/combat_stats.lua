@@ -548,9 +548,9 @@ do
 			AT_Wait(0.5)
 			start, finish, left = magicalStrike(hero, target)
 			local fast = finish.at - start.at
-			AT_Log("INFO cs_casting_speed +100 %: time " .. string.format("%.2f", start.time) .. ", took " .. string.format("%.2f", fast) .. ", cooldown left " .. string.format("%.2f", left))
-			AT_Check(math.abs(start.time - 0.5) < 0.001, "cast time with +100 % casting speed " .. start.time)
-			AT_Check(math.abs(fast - 0.5) <= 0.1 and fast < plain - 0.3, "the cast finished sooner: " .. fast .. " vs " .. plain)
+			AT_Log("INFO cs_casting_speed +100 % (cap 50 %): time " .. string.format("%.2f", start.time) .. ", took " .. string.format("%.2f", fast) .. ", cooldown left " .. string.format("%.2f", left))
+			AT_Check(math.abs(start.time - 1.0 / (1.0 + Cast.SPEED_CAP)) < 0.001, "cast time with +100 % casting speed, capped at 50 % " .. start.time)
+			AT_Check(math.abs(fast - start.time) <= 0.1 and fast < plain - 0.2, "the cast finished sooner: " .. fast .. " vs " .. plain)
 			AT_Check(math.abs(BlzGetUnitAbilityCooldown(hero, FourCC("A001"), 0) - cooldown) < 0.001, "cooldown field unchanged")
 			AT_Check(math.abs(left + fast - cooldown) <= 0.25, "the cooldown runs its full " .. cooldown .. " s: " .. left .. " left after " .. fast)
 		end)

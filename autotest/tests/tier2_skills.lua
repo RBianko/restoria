@@ -434,7 +434,7 @@ do
 				AT_Equal(#main, 1, "one hit on the target")
 				AT_Check(near(sum(main), amount * 1.5), "main " .. sum(main) .. ", formula x 1.5 " .. amount * 1.5)
 				AT_Equal(#other, 1, "one hit on the side target")
-				AT_Check(near(sum(other), amount), "side " .. sum(other) .. ", formula " .. amount)
+				AT_Check(near(sum(other), amount * Sorcerer.NOVA_SPLASH), "side " .. sum(other) .. ", formula x 0.7 " .. amount * Sorcerer.NOVA_SPLASH)
 				AT_Equal(#hits(since, hero, far), 0, "enemy at 400 from the target hit")
 				AT_Equal(main[1].kind, Damage.ELEMENTAL, "Frost Nova is elemental")
 				AT_Equal(Sorcerer.attunement(hero), Sorcerer.FROST, "attunement Frost")
@@ -450,7 +450,7 @@ do
 			local nova = SkillScaling.amount(hero, SkillScaling.row("A2S3"), 1)
 			local impact = SkillScaling.amount(hero, SkillScaling.row("A2S1"), 1)
 			castTarget(hero, "A2S3", "frostnova", enemy)
-			AT_Wait(1.0)
+			AT_Check(AT_WaitUntil(function() return SkillMarks.get(enemy, "sorcerer_chill") ~= nil end, 3, 0.05), "Frost Nova did not land")
 			local since = #events
 			castPoint(hero, "A2S1", "flamestrike", GetUnitX(enemy), GetUnitY(enemy))
 			AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, SkillScaling.row("A2S1").castTime + 3), "Flamestrike did not hit")
@@ -460,13 +460,17 @@ do
 			AT_Wait(0.5)
 			since = #events
 			castTarget(hero, "A2S3", "frostnova", enemy)
-			AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "Frost Nova did not hit")
 			local novaHit = 0
-			for _, e in ipairs(hits(since, hero, enemy)) do
-				if near(e.amount, nova * 1.5 * 1.3) then
-					novaHit = novaHit + 1
+			-- The Flamestrike burn keeps ticking during Frost Nova's cast, so only the nova's own hit ends the wait.
+			AT_WaitUntil(function()
+				novaHit = 0
+				for _, e in ipairs(hits(since, hero, enemy)) do
+					if near(e.amount, nova * 1.5 * 1.3) then
+						novaHit = novaHit + 1
+					end
 				end
-			end
+				return novaHit > 0
+			end, 3, 0.05)
 			AT_Equal(novaHit, 1, "Frost Nova on a burning target x 1.3 (main x 1.5)")
 		end)
 	end)
@@ -606,7 +610,7 @@ do
 				BlzEndUnitAbilityCooldown(friend, FourCC("A2S2"))
 				local manaBefore = GetUnitState(friend, UNIT_STATE_MANA)
 				AT_Check(IssueImmediateOrder(friend, "thunderclap"), "ally burst rejected")
-				AT_Check(AT_WaitUntil(function() return Prophet.springOf(friend).used end, 3), "no refund")
+				AT_Check(AT_WaitUntil(function() return Prophet.springOf(friend).left < Prophet.springOf(friend).cap end, 3), "no refund")
 				AT_Wait(0.2)
 				local net = GetUnitState(friend, UNIT_STATE_MANA) - manaBefore
 				AT_Log("INFO A2P2 refund: mana change over the 90-mana cast " .. string.format("%.1f", net))

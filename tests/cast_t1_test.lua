@@ -27,7 +27,8 @@ end
 check(registered.A01S.opts == nil, "Mana Strike stays instant")
 
 dofile(root .. "/src/heroes/skill_scaling.lua")
-local ROWS = {A00T = 1.5, A01J = 2.0, A016 = 1.5, A01O = 2.0, A01H = 1.5, A01G = 1.5, A01M = 2.0}
+local ROWS = {A00T = 1.5, A01J = 1.75, A016 = 1.5, A01O = 2.0, A01H = 1.5, A01G = 1.5, A01M = 2.0}
+local FILLERS = {A00T = true, A01J = true, A016 = true, A01H = true, A01G = true}
 for _, row in ipairs(SkillScaling.ROWS) do
 	if row.tier == nil then
 		local time = ROWS[row.code]
@@ -35,6 +36,7 @@ for _, row in ipairs(SkillScaling.ROWS) do
 		if time ~= nil then
 			check(type(row.label) == "string" and row.label ~= "", row.code .. " has no label")
 		end
+		check((row.filler == true) == (FILLERS[row.code] == true), row.code .. " filler flag " .. tostring(row.filler))
 	end
 end
 

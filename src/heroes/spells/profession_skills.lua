@@ -6,8 +6,8 @@ do
 	-- Looks the stock base gave before the skill moved onto Channel: a dummy copy of the old ability, or art and lightning.
 	local LOOKS = {
 		A00T = {lightning = "CLPB", art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
-		A01J = {dummy = "A3E2", order = "thunderbolt"},
-		A01H = {dummy = "A3E3", order = "thunderbolt"},
+		A01J = {dummy = "A3E2", order = "thunderbolt", control = true},
+		A01H = {dummy = "A3E3", order = "thunderbolt", control = true},
 		A01G = {dummy = "A3E4", order = "acidbomb"},
 		A01M = {dummy = "A3E5", order = "shadowstrike"},
 		A016 = {art = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"},
@@ -59,7 +59,7 @@ do
 		if look.art ~= nil then
 			DestroyEffect(AddSpecialEffectTarget(look.art, target, "origin"))
 		end
-		if look.dummy ~= nil then
+		if look.dummy ~= nil and (not look.control or Cast.takeControl(caster, target)) then
 			DummyCast.target(caster, look.dummy, level, look.order, target)
 		end
 	end
@@ -185,7 +185,7 @@ do
 		local shape = SHAPES[row.shape]
 		if shape then
 			local look = LOOKS[row.code]
-			local opts = row.castTime ~= nil and {castTime = row.castTime, label = row.label} or nil
+			local opts = row.castTime ~= nil and {castTime = row.castTime, label = row.label, filler = row.filler} or nil
 			Spells.register(row.code, function(caster, target, level)
 				shape(row, caster, target, level)
 				if row.shape ~= "chain" then

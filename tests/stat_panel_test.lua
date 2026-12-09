@@ -124,6 +124,13 @@ test("geared hero: every row's value and format", function()
 	expect(m, "castingSpeed", "10.0 %", true)
 end)
 
+test("casting speed above the 50 % cap shows the cap", function()
+	local s = stats({castingSpeed = 0.7})
+	expect(R.model(geared({stats = s})), "castingSpeed", "50.0 % (cap 50 %)", true)
+	expect(R.model(geared({stats = stats({castingSpeed = 0.5})})), "castingSpeed", "50.0 %", true)
+	equal(R.castingSpeed(0.24), "24.0 %", "below the cap")
+end)
+
 test("bare hero: own values, nothing green", function()
 	local m = R.model(bare())
 	expect(m, "str", "71", false)

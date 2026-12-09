@@ -25,21 +25,21 @@ for _, row in ipairs(SkillScaling.ROWS) do
 end
 check(tier1Rows == 18, "18 scripted tier-1 damage and heal skills")
 local A00T = SkillScaling.row("A00T")
-check(near(SkillScaling.compute(A00T, 1, 47, 0), 55 + 1.15 * 47), "A00T level 1: 55 + 1.15 x INT")
-check(near(SkillScaling.compute(A00T, 5, 93, 0), 135 + 1.5 * 93), "A00T level 5: 135 + 1.5 x INT")
-check(near(SkillScaling.compute(A00T, 3, 70, 0.30), (100 + 1.35 * 70) * 1.30), "spell power multiplies damage")
+check(near(SkillScaling.compute(A00T, 1, 47, 0), 25 + 0.5 * 47), "A00T level 1: 25 + 0.5 x INT")
+check(near(SkillScaling.compute(A00T, 5, 93, 0), 60 + 0.7 * 93), "A00T level 5: 60 + 0.7 x INT")
+check(near(SkillScaling.compute(A00T, 3, 70, 0.30), (45 + 0.6 * 70) * 1.30), "spell power multiplies damage")
 check(near(SkillScaling.compute(A00T, 3, 70, 0.10 + 0.20), SkillScaling.compute(A00T, 3, 70, 0.30)), "item spell powers add up before multiplying")
 
 local A016 = SkillScaling.row("A016")
-check(near(SkillScaling.compute(A016, 2, 57, 0.50), 60 + 1.1 * 57), "heals ignore spell power: Heal.apply adds heal power")
+check(near(SkillScaling.compute(A016, 2, 57, 0.50), 25 + 0.5 * 57), "heals ignore spell power: Heal.apply adds heal power")
 
 local mage = {str = 20, agi = 30, int = 60, spellPower = 0.15}
-check(near(SkillScaling.amount(mage, SkillScaling.row("A01G"), 4), (200 + 2.4 * 60) * 1.15), "amount reads INT and the caster's spell power")
+check(near(SkillScaling.amount(mage, SkillScaling.row("A01M"), 4), (235 + 2.8 * 60) * 1.15), "amount reads INT and the caster's spell power")
 local archer = {str = 20, agi = 75, int = 30, spellPower = 0}
 check(near(SkillScaling.amount(archer, SkillScaling.row("A01N"), 5), 75 + 1.0 * 75), "Arrow Fan scales with AGI")
 local knight = {str = 82, strBonus = 10, agi = 1, int = 1}
 check(near(SkillScaling.amount(knight, SkillScaling.row("A009"), 5), 120 + 1.45 * 92), "Shield Strike reads STR with bonuses")
-check(near(SkillScaling.amount({str = 1, agi = 1, int = 91, spellPower = 1}, A016, 5), 110 + 1.25 * 91), "heal amount has no spell power")
+check(near(SkillScaling.amount({str = 1, agi = 1, int = 91, spellPower = 1}, A016, 5), 50 + 0.55 * 91), "heal amount has no spell power")
 
 local expected = {
 	A009 = {99, 172, 240}, A01J = {81, 146, 204}, A01K = {91, 167, 240}, A01I = {71, 133, 194}, A00T = {72, 134, 195},
@@ -58,8 +58,23 @@ local powers = {0.025, 0.045, 0.065}
 local noPower = {A009 = true, A01H = true, A00W = true, A01F = true, A01N = true, A01D = true, A01R = true}
 -- Caster and Archer damage rows are the proposal x 1.5, the Mage's two x 2.2 (2026-11-30 bench), rounded to 5 and 0.05.
 local retuned = {A01J = 1.5, A01K = 1.5, A01I = 1.5, A00T = 1.5, A01H = 1.5, A00W = 1.5, A01M = 2.2, A01G = 2.2, A01F = 1.5, A01N = 1.5, A01C = 1.5, A05T = 1.5}
+-- Caster fillers are the retuned row times one factor per skill, so they leave the proposal comparison and are pinned as built.
+local FILLERS = {
+	A01G = {flat = {35, 50, 70, 80, 95}, k = {0.80, 0.90, 0.95, 0.95, 1.00}},
+	A01J = {flat = {20, 30, 35, 45, 50}, k = {0.45, 0.50, 0.50, 0.55, 0.55}},
+	A00T = {flat = {25, 35, 45, 55, 60}, k = {0.50, 0.60, 0.60, 0.65, 0.70}},
+	A01H = {flat = {20, 30, 40, 45, 55}, k = {0.45, 0.50, 0.55, 0.60, 0.60}},
+	A016 = {flat = {20, 25, 35, 45, 50}, k = {0.45, 0.50, 0.50, 0.55, 0.55}},
+}
+for code, want in pairs(FILLERS) do
+	local row = SkillScaling.row(code)
+	check(row.filler == true, code .. " is a filler")
+	for n = 1, 5 do
+		check(row.flat[n] == want.flat[n] and near(row.k[n], want.k[n]), code .. " level " .. n .. ": " .. row.flat[n] .. " + " .. row.k[n])
+	end
+end
 for _, row in ipairs(SkillScaling.ROWS) do
-	for i, level in ipairs(row.tier == nil and {1, 3, 5} or {}) do
+	for i, level in ipairs((row.tier == nil and FILLERS[row.code] == nil) and {1, 3, 5} or {}) do
 		local power = noPower[row.code] and 0 or powers[i]
 		local value = SkillScaling.compute(row, level, stats[row.code][i], power)
 		if row.kind == "heal" then
@@ -74,14 +89,14 @@ end
 -- Tier-2 rows: levels 1 and 2 exactly as the design tables, the later ones (3 for an ultimate) never below the level before.
 local TIER2 = {
 	A2R1 = {40, 45, 0.40, 0.45}, A2R2 = {95, 105, 0.80, 0.85},
-	A2S1 = {140, 155, 1.20, 1.25}, A2S2 = {200, 225, 1.65, 1.70}, A2S3 = {130, 145, 1.05, 1.10},
+	A2S1 = {140, 155, 1.20, 1.25}, A2S2 = {200, 225, 1.65, 1.70}, A2S3 = {45, 50, 0.35, 0.35},
 	A2P1 = {20, 22, 0.20, 0.22}, A2P4 = {80, 90, 0.70, 0.75}, A2D3 = {160, 180, 3.5, 3.5}, A2D4 = {15, 17, 0.10, 0.12}, A2D5 = {120, 135, 3.0, 3.0},
 	A2F1 = {145, 165, 0.95, 0.95}, A2L1 = {95, 105, 0.80, 0.85}, A2L2 = {125, 140, 1.05, 1.10}, A2L3 = {30, 35, 0.50, 0.55}, A2L4 = {300, 350, 3.0, 3.1},
-	A2O1 = {285, 320, 2.35, 2.40}, A2O2 = {275, 310, 2.30, 2.35}, A2O3 = {10, 11, 0.08, 0.09},
-	A2W2 = {20, 25, 0.20, 0.25}, A2E1 = {220, 245, 1.85, 1.90}, A2E2 = {170, 190, 1.40, 1.45}, A2E3 = {10, 11, 0.08, 0.09},
+	A2O1 = {145, 160, 1.20, 1.20}, A2O2 = {275, 310, 2.30, 2.35}, A2O3 = {10, 11, 0.08, 0.09},
+	A2W2 = {20, 25, 0.20, 0.25}, A2E1 = {60, 70, 0.50, 0.55}, A2E2 = {170, 190, 1.40, 1.45}, A2E3 = {10, 11, 0.08, 0.09},
 	A2E4 = {20, 22, 0.15, 0.17},
 	A2U1 = {130, 145, 1.10, 1.15}, A2U2 = {130, 145, 1.05, 1.10},
-	A2K1 = {105, 120, 0.85, 0.90}, A2K2 = {10, 12, 0.10, 0.12}, A2K5 = {180, 200, 1.50, 1.55}, A2K3 = {195, 220, 1.65, 1.70},
+	A2K1 = {105, 120, 0.85, 0.90}, A2K2 = {10, 12, 0.10, 0.12}, A2K5 = {180, 200, 1.50, 1.55}, A2K3 = {65, 75, 0.55, 0.60},
 	A2H1 = {170, 190, 1.00, 1.05},
 	A2N1 = {250, 280, 2.05, 2.10}, A2N2 = {190, 215, 1.55, 1.60}, A2N3 = {15, 17, 0.25, 0.27},
 	A2M1 = {50, 55, 0.45, 0.50}, A2M2 = {275, 310, 2.30, 2.35},

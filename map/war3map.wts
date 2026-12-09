@@ -12411,25 +12411,25 @@ Magic of Darkness [|cffffcc00Level 4 of 5|r]
 STRING 6443
 // Abilities: A01J (The magic of darkness), Ubertip (Tooltip - Normal - Extended)
 {
-Dark Stream deals |cffffcc0060 + 1.3 x INT|r damage and stuns the enemy for |cffffcc001 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Dark Stream deals |cffffcc0020 + 0.45 x INT|r damage and stuns the enemy for |cffffcc001 sec.|r (once every 10 s per target).|nCast time |cffffcc001.75|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6444
 // Abilities: A01J (The magic of darkness), Ubertip (Tooltip - Normal - Extended)
 {
-Dark Stream deals |cffffcc0085 + 1.45 x INT|r damage and stuns the enemy for |cffffcc001 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Dark Stream deals |cffffcc0030 + 0.5 x INT|r damage and stuns the enemy for |cffffcc001 sec.|r (once every 10 s per target).|nCast time |cffffcc001.75|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6445
 // Abilities: A01J (The magic of darkness), Ubertip (Tooltip - Normal - Extended)
 {
-Dark Stream deals |cffffcc00105 + 1.5 x INT|r damage and stuns the enemy for |cffffcc001.25 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Dark Stream deals |cffffcc0035 + 0.5 x INT|r damage and stuns the enemy for |cffffcc001.25 sec.|r (once every 10 s per target).|nCast time |cffffcc001.75|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6446
 // Abilities: A01J (The magic of darkness), Ubertip (Tooltip - Normal - Extended)
 {
-Dark Stream deals |cffffcc00130 + 1.6 x INT|r damage and stuns the enemy for |cffffcc001.25 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Dark Stream deals |cffffcc0045 + 0.55 x INT|r damage and stuns the enemy for |cffffcc001.25 sec.|r (once every 10 s per target).|nCast time |cffffcc001.75|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6447
@@ -12441,7 +12441,7 @@ Magic of Darkness [|cffffcc00Level 5 of 5|r]
 STRING 6448
 // Abilities: A01J (The magic of darkness), Ubertip (Tooltip - Normal - Extended)
 {
-Dark Stream deals |cffffcc00145 + 1.6 x INT|r damage and stuns the enemy for |cffffcc001.5 sec.|r|nCast time |cffffcc002|r s.|n|cFF77BBFFCooldown|r: 12 sec.
+Dark Stream deals |cffffcc0050 + 0.55 x INT|r damage and stuns the enemy for |cffffcc001.5 sec.|r (once every 10 s per target).|nCast time |cffffcc001.75|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6449
@@ -12477,61 +12477,61 @@ Deals |cffffcc00135 + 1.5 x INT|r damage to the enemy over |cffffcc003 sec.|r an
 STRING 6454
 // Abilities: A01H (The magic of the storm), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning from the Sky stuns the enemy for |cffffcc001 sec.|r and deals |cffffcc0045 + 1 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning from the Sky stuns the enemy for |cffffcc001 sec.|r (once every 10 s per target) and deals |cffffcc0020 + 0.45 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6455
 // Abilities: A01H (The magic of the storm), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning from the Sky stuns the enemy for |cffffcc001 sec.|r and deals |cffffcc0070 + 1.15 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning from the Sky stuns the enemy for |cffffcc001 sec.|r (once every 10 s per target) and deals |cffffcc0030 + 0.5 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6456
 // Abilities: A01H (The magic of the storm), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r and deals |cffffcc0085 + 1.2 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r (once every 10 s per target) and deals |cffffcc0040 + 0.55 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6457
 // Abilities: A01H (The magic of the storm), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r and deals |cffffcc00105 + 1.3 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r (once every 10 s per target) and deals |cffffcc0045 + 0.6 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6458
 // Abilities: A01H (The magic of the storm), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r and deals |cffffcc00120 + 1.35 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 9 sec.
+Lightning from the Sky stuns the enemy for |cffffcc001.5 sec.|r (once every 10 s per target) and deals |cffffcc0055 + 0.6 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6459
 // Abilities: A01G (Ice magic), Ubertip (Tooltip - Normal - Extended)
 {
-Shard of Ice deals |cffffcc0090 + 2 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shard of Ice deals |cffffcc0035 + 0.8 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6460
 // Abilities: A01G (Ice magic), Ubertip (Tooltip - Normal - Extended)
 {
-Shard of Ice deals |cffffcc00125 + 2.2 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shard of Ice deals |cffffcc0050 + 0.9 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6461
 // Abilities: A01G (Ice magic), Ubertip (Tooltip - Normal - Extended)
 {
-Shard of Ice deals |cffffcc00170 + 2.35 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shard of Ice deals |cffffcc0070 + 0.95 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6462
 // Abilities: A01G (Ice magic), Ubertip (Tooltip - Normal - Extended)
 {
-Shard of Ice deals |cffffcc00200 + 2.4 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Shard of Ice deals |cffffcc0080 + 0.95 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6463
 // Abilities: A01G (Ice magic), Ubertip (Tooltip - Normal - Extended)
 {
-Shard of Ice deals |cffffcc00235 + 2.55 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.
+Shard of Ice deals |cffffcc0095 + 1 x INT|r damage to the enemy and slows them down by |cffffcc0010%|r for 1.5 sec.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6464
@@ -12987,31 +12987,31 @@ Increases the damage dealt by the selected target by |cffffcc0018%|r for |cffffc
 STRING 6544
 // Abilities: A016 (The magic of light), Ubertip (Tooltip - Normal - Extended)
 {
-Light magic instantly restores |cffffcc0045 + 0.95 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Light magic restores |cffffcc0020 + 0.45 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6545
 // Abilities: A016 (The magic of light), Ubertip (Tooltip - Normal - Extended)
 {
-Light magic instantly restores |cffffcc0060 + 1.1 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Light magic restores |cffffcc0025 + 0.5 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6546
 // Abilities: A016 (The magic of light), Ubertip (Tooltip - Normal - Extended)
 {
-Light magic instantly restores |cffffcc0080 + 1.15 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Light magic restores |cffffcc0035 + 0.5 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6547
 // Abilities: A016 (The magic of light), Ubertip (Tooltip - Normal - Extended)
 {
-Light magic instantly restores |cffffcc0095 + 1.2 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 5 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Light magic restores |cffffcc0045 + 0.55 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6548
 // Abilities: A016 (The magic of light), Ubertip (Tooltip - Normal - Extended)
 {
-Light magic instantly restores |cffffcc00110 + 1.25 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 5 sec.
+Light magic restores |cffffcc0050 + 0.55 x INT|r HP to the target.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6549
@@ -13317,19 +13317,19 @@ Lightning Strike [|cffffcc00Level 3 of 5|r]
 STRING 6604
 // Abilities: A00T (Lightning Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning strike hits the enemy and deals |cffffcc0055 + 1.15 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning strike hits the enemy and deals |cffffcc0025 + 0.5 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6605
 // Abilities: A00T (Lightning Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning strike hits the enemy and deals |cffffcc0075 + 1.3 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning strike hits the enemy and deals |cffffcc0035 + 0.6 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6606
 // Abilities: A00T (Lightning Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning strike hits the enemy and deals |cffffcc00100 + 1.35 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning strike hits the enemy and deals |cffffcc0045 + 0.6 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6607
@@ -13347,13 +13347,13 @@ Lightning Strike [|cffffcc00Level 5 of 5|r]
 STRING 6609
 // Abilities: A00T (Lightning Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning strike hits the enemy and deals |cffffcc00120 + 1.45 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 7 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Lightning strike hits the enemy and deals |cffffcc0055 + 0.65 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6610
 // Abilities: A00T (Lightning Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Lightning strike hits the enemy and deals |cffffcc00135 + 1.5 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 7 sec.
+Lightning strike hits the enemy and deals |cffffcc0060 + 0.7 x INT|r damage.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6611
@@ -14745,31 +14745,31 @@ Frost Nova [|cffffcc00Level 5 of 5|r]
 STRING 6848
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-The target and enemies within 250 take |cffffcc00130 + 1.05 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc0045 + 0.35 x INT|r damage (|cffffcc00+50%|r to the target, |cffffcc0070%|r to nearby enemies) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6849
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-The target and enemies within 250 take |cffffcc00145 + 1.1 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc0050 + 0.35 x INT|r damage (|cffffcc00+50%|r to the target, |cffffcc0070%|r to nearby enemies) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6850
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-The target and enemies within 250 take |cffffcc00160 + 1.15 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc0055 + 0.4 x INT|r damage (|cffffcc00+50%|r to the target, |cffffcc0070%|r to nearby enemies) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6851
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-The target and enemies within 250 take |cffffcc00175 + 1.2 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc0060 + 0.4 x INT|r damage (|cffffcc00+50%|r to the target, |cffffcc0070%|r to nearby enemies) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6852
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-The target and enemies within 250 take |cffffcc00190 + 1.25 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|n|cFF77BBFFCooldown|r: 9 sec.
+The target and enemies within 250 take |cffffcc0065 + 0.4 x INT|r damage (|cffffcc00+50%|r to the target, |cffffcc0070%|r to nearby enemies) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6853
@@ -14931,31 +14931,31 @@ Wellspring [|cffffcc00Level 5 of 5|r]
 STRING 6884
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0010 sec.|r an ally regenerates |cffffcc003|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00150|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc003|r mana per second. Spells it casts in the next 10 sec. cost no mana, up to |cffffcc00150|r in total.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6885
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0010 sec.|r an ally regenerates |cffffcc004|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00200|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc004|r mana per second. Spells it casts in the next 10 sec. cost no mana, up to |cffffcc00200|r in total.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6886
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0010 sec.|r an ally regenerates |cffffcc005|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00250|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc005|r mana per second. Spells it casts in the next 10 sec. cost no mana, up to |cffffcc00250|r in total.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6887
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0010 sec.|r an ally regenerates |cffffcc006|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00300|r).|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc006|r mana per second. Spells it casts in the next 10 sec. cost no mana, up to |cffffcc00300|r in total.|n|cFF77BBFFCooldown|r: 25 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6888
 // Abilities: A2P2 (Wellspring), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0010 sec.|r an ally regenerates |cffffcc007|r mana per second. Its next spell refunds its mana cost (up to |cffffcc00350|r).|n|cFF77BBFFCooldown|r: 25 sec.
+For |cffffcc0010 sec.|r an ally regenerates |cffffcc007|r mana per second. Spells it casts in the next 10 sec. cost no mana, up to |cffffcc00350|r in total.|n|cFF77BBFFCooldown|r: 25 sec.
 }
 
 STRING 6889
@@ -16233,7 +16233,7 @@ Soul Siphon [|cffffcc00Level 1 of 5|r]
 STRING 7151
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to |cffffcc004 sec.|r: |cffffcc00285 + 2.35 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+8 pulses over |cffffcc004|r s: |cffffcc00145 + 1.2 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it. Casting Speed makes the channel faster.|n|cFF77BBFFCooldown|r: equal to the channel.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7152
@@ -16245,7 +16245,7 @@ Soul Siphon [|cffffcc00Level 2 of 5|r]
 STRING 7153
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to |cffffcc004 sec.|r: |cffffcc00320 + 2.4 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+8 pulses over |cffffcc004|r s: |cffffcc00160 + 1.2 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it. Casting Speed makes the channel faster.|n|cFF77BBFFCooldown|r: equal to the channel.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7154
@@ -16257,7 +16257,7 @@ Soul Siphon [|cffffcc00Level 3 of 5|r]
 STRING 7155
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to |cffffcc004 sec.|r: |cffffcc00355 + 2.45 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+8 pulses over |cffffcc004|r s: |cffffcc00180 + 1.25 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it. Casting Speed makes the channel faster.|n|cFF77BBFFCooldown|r: equal to the channel.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7156
@@ -16269,7 +16269,7 @@ Soul Siphon [|cffffcc00Level 4 of 5|r]
 STRING 7157
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to |cffffcc004 sec.|r: |cffffcc00390 + 2.5 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|n|cFF77BBFFCooldown|r: 12 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+8 pulses over |cffffcc004|r s: |cffffcc00195 + 1.25 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it. Casting Speed makes the channel faster.|n|cFF77BBFFCooldown|r: equal to the channel.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7158
@@ -16281,7 +16281,7 @@ Soul Siphon [|cffffcc00Level 5 of 5|r]
 STRING 7159
 // Abilities: A2O1 (Soul Siphon), Ubertip (Tooltip - Normal - Extended)
 {
-Channels up to |cffffcc004 sec.|r: |cffffcc00420 + 2.55 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it.|n|cFF77BBFFCooldown|r: 12 sec.
+8 pulses over |cffffcc004|r s: |cffffcc00210 + 1.3 x INT|r damage in total. The Overlord heals |cffffcc0040%|r of it. Casting Speed makes the channel faster.|n|cFF77BBFFCooldown|r: equal to the channel.
 }
 
 STRING 7160
@@ -16677,7 +16677,7 @@ Chain Lightning [|cffffcc00Level 1 of 5|r]
 STRING 7225
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00220 + 1.85 x INT|r damage and bounces |cffffcc002|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc0060 + 0.5 x INT|r damage and bounces |cffffcc002|r times, |cffffcc0030%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7226
@@ -16689,7 +16689,7 @@ Chain Lightning [|cffffcc00Level 2 of 5|r]
 STRING 7227
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00245 + 1.9 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc0070 + 0.55 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0030%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7228
@@ -16701,7 +16701,7 @@ Chain Lightning [|cffffcc00Level 3 of 5|r]
 STRING 7229
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00275 + 1.95 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc0075 + 0.55 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0030%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7230
@@ -16713,7 +16713,7 @@ Chain Lightning [|cffffcc00Level 4 of 5|r]
 STRING 7231
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00300 + 2 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc0085 + 0.55 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0030%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7232
@@ -16725,7 +16725,7 @@ Chain Lightning [|cffffcc00Level 5 of 5|r]
 STRING 7233
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00325 + 2.05 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.
+Deals |cffffcc0090 + 0.55 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0030%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 7234
@@ -17199,31 +17199,31 @@ Thornbind [|cffffcc00Level 5 of 5|r]
 STRING 7337
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00195 + 1.65 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r (once every 10 s per target) and deals |cffffcc0065 + 0.55 x INT|r damage. |cffffcc0040%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7338
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00220 + 1.7 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r (once every 10 s per target) and deals |cffffcc0075 + 0.6 x INT|r damage. |cffffcc0040%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7339
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00240 + 1.75 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r (once every 10 s per target) and deals |cffffcc0080 + 0.6 x INT|r damage. |cffffcc0040%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7340
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00265 + 1.8 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r (once every 10 s per target) and deals |cffffcc0090 + 0.6 x INT|r damage. |cffffcc0040%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7341
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00290 + 1.85 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.
+Roots an enemy for |cffffcc002 sec.|r (once every 10 s per target) and deals |cffffcc00100 + 0.65 x INT|r damage. |cffffcc0040%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 7342
