@@ -15,6 +15,8 @@ do
 		{"H00J", "uaco", "points"}, {"H00L", "ndqn", "points"},
 		{"H00K", "nhef", "cast"}, {"H00C", "enec", "cast"},
 	}
+	-- Owner's World Editor save b020 gave the Prophet its own projectile.
+	local ART = {H00V = "Abilities\\Weapons\\FaerieDragonMissile\\FaerieDragonMissile.mdl"}
 
 	local attackedAt = {}
 	local starts = {}
@@ -97,7 +99,7 @@ do
 			expect(near(h.walk, s.walk) and near(h.run, s.run), "walk/run animation speed")
 			expect(near(h.castPoint, s.castPoint) and near(h.castBackswing, s.castBackswing), "cast point/backswing")
 			if kind == "ranged" then
-				expect(string.lower(h.art) == string.lower(s.art), "projectile art")
+				expect(string.lower(h.art) == string.lower(ART[code] or s.art), "projectile art")
 				-- Homing is not copied: the stock archers' non-homing arrows miss a target that walks away.
 				expect(near(h.speed, s.speed) and near(h.arc, s.arc) and h.homing, "projectile speed/arc, homing on")
 			elseif kind == "melee" then

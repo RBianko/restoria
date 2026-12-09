@@ -90,6 +90,30 @@ do
 		SetUnitInvulnerable(hero(), true)
 	end, {always = true})
 
+	AT_Test("pick_every_race", function()
+		local h, pet = hero(), udg_Pet[1]
+		local x, y = rectCenter(gg_rct_WispSpawn)
+		for _, race in ipairs({{gg_rct_PickOrc, "H004"}, {gg_rct_PickHightElf, "H00K"}, {gg_rct_PickElf, "H002"}}) do
+			local soul = CreateUnit(P, FourCC("e000"), x, y, 0)
+			moveTo(soul, race[1])
+			local created = AT_WaitUntil(function() return hero() ~= h end, 5)
+			local heroType, petType = GetUnitTypeId(hero()), udg_Pet[1] ~= pet and GetUnitTypeId(udg_Pet[1]) or 0
+			if created then
+				RemoveUnit(hero())
+				if udg_Pet[1] ~= pet then
+					RemoveUnit(udg_Pet[1])
+				end
+			else
+				RemoveUnit(soul)
+			end
+			udg_HeroPlayer[1], udg_PetHero[1], udg_Pet[1], udg_PetShow[1] = h, h, pet, 1
+			AT_Check(created, race[2] .. " hero not created")
+			AT_Equal(heroType, FourCC(race[2]), "hero type")
+			AT_Equal(petType, FourCC("U002"), race[2] .. " pet")
+		end
+		SelectUnitForPlayerSingle(h, P)
+	end)
+
 	local function showPetNearHero()
 		udg_PetShow[1] = 1
 		SetUnitPosition(udg_Pet[1], GetUnitX(hero()) + 100, GetUnitY(hero()))

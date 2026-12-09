@@ -7,14 +7,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import objedit  # noqa: E402
 
-# Stock values World Editor prunes from the file when a field equals them.
-STOCK = {
-    "Hpal": {"udp1": 0.433, "ubs1": 0.567, "ua1w": "normal", "ua1m": "", "ua1z": 0, "ucpt": 0.5, "ucbs": 1.67},
-    "Hblm": {"udp1": 0.55, "ubs1": 0.85, "ua1w": "missile", "umh1": 1,
-             "ua1m": "Abilities\\Weapons\\BloodElfMissile\\BloodElfMissile.mdl", "ua1z": 900, "ucpt": 0.3, "ucbs": 2.4},
-    "Hjai": {"udp1": 0.55, "ubs1": 0.4, "ua1w": "missile", "umh1": 1,
-             "ua1m": "Abilities\\Weapons\\FireBallMissile\\FireBallMissile.mdl", "ua1z": 900, "ucpt": 0.3, "ucbs": 2.4},
-}
 # Damage point, backswing point, ranged; taken from the stock unit that owns each hero's model.
 ATTACK = {
     "H001": (0.433, 0.567, False),
@@ -69,36 +61,27 @@ class HeroAttackData(unittest.TestCase):
         _, cls.units = objedit.load(str(ROOT / "map/war3map.w3u"))
 
     def fields(self, code):
-        o = objedit.find_object(self.units, code)
-        base = objedit.show_id(o.oid)
-        self.assertIn(base, STOCK, f"{code} base {base}")
-        explicit = {}
-        for _flag, mods in o.sets:
-            for m in mods:
-                explicit[objedit.show_id(m.fid)] = m.value
-        return {**STOCK[base], **explicit}, explicit, STOCK[base]
+        return objedit.fields(self.units, objedit.find_object(self.units, code))
 
     def test_every_profession_hero_listed(self):
         self.assertEqual(heroes(), sorted(ATTACK))
 
     def test_attack_points(self):
         for code, (point, backswing, _ranged) in ATTACK.items():
-            f, explicit, stock = self.fields(code)
+            f = self.fields(code)
             for field, want in (("udp1", point), ("ubs1", backswing)):
-                if field not in explicit:
-                    self.assertAlmostEqual(stock[field], want, places=3, msg=f"{code} {field} missing")
                 self.assertAlmostEqual(f[field], want, places=3, msg=f"{code} {field}")
 
     def test_cast_points(self):
         self.assertEqual(sorted(CAST), sorted(ATTACK))
         for code, (point, backswing) in CAST.items():
-            f, _explicit, _stock = self.fields(code)
+            f = self.fields(code)
             self.assertAlmostEqual(f["ucpt"], point, places=3, msg=f"{code} ucpt")
             self.assertAlmostEqual(f["ucbs"], backswing, places=3, msg=f"{code} ucbs")
 
     def test_projectile_matches_reach(self):
         for code, (_point, _backswing, ranged) in ATTACK.items():
-            f, _explicit, _stock = self.fields(code)
+            f = self.fields(code)
             if ranged:
                 self.assertEqual(f["ua1w"], "missile", code)
                 self.assertTrue(f["ua1m"], f"{code} has no missile art")

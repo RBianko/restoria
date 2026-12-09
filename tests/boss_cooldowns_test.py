@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import objedit  # noqa: E402
+import stock_fields  # noqa: E402
 
 # ability: (boss unit, base, cooldown, kind)
 REVIEWED = {
@@ -18,14 +19,6 @@ REVIEWED = {
     "A3K6": ("ndqp", "ACss", 60.0, "nuke"),
     "A3K7": ("nsw3", "Ambb", 30.0, "nuke"),
     "A3K8": ("nfov", "Acht", 60.0, "buff"),
-}
-# Stock level-1 values World Editor prunes from the file when a field equals them.
-STOCK = {
-    "ACif": {"adur": 60.0, "acdn": 5.0, "amcs": 75},
-    "Acht": {"adur": 10.0, "acdn": 12.0, "amcs": 100},
-    "ACdr": {"adur": 8.0, "acdn": 8.0, "amcs": 75},
-    "ACss": {"adur": 15.1, "acdn": 8.0, "amcs": 65},
-    "Ambb": {"acdn": 9.0, "amcs": 50},
 }
 # Creeps and adds keep the shared objects as they were.
 SHARED = {"ACbl": 12.0, "ACcl": 11.0, "Aenr": 12.0, "Ambd": 10.0, "ACif": None, "Acht": None,
@@ -52,22 +45,10 @@ class BossCooldowns(unittest.TestCase):
         return hits[0] if hits else None
 
     def level1(self, code, field):
-        o = self.ability(code)
-        if o is not None:
-            for _flag, mods in o.sets:
-                for m in mods:
-                    if objedit.show_id(m.fid) == field and m.lvl == 1:
-                        return m.value
-        base = REVIEWED.get(code, (None, code))[1]
-        return STOCK.get(base, {}).get(field)
+        return objedit.fields(self.abilities, self.ability(code)).get((field, 1))
 
     def uabi(self, code):
-        o = objedit.find_object(self.units, code)
-        for _flag, mods in o.sets:
-            for m in mods:
-                if objedit.show_id(m.fid) == "uabi":
-                    return m.value
-        return None
+        return objedit.fields(self.units, objedit.find_object(self.units, code)).get("uabi")
 
     def test_cooldowns_pinned(self):
         for code, (_unit, base, cooldown, _kind) in REVIEWED.items():
@@ -101,24 +82,17 @@ class BossCooldowns(unittest.TestCase):
     def test_copies_are_boss_only(self):
         copies = {code for code in REVIEWED if code.startswith("A3K")}
         for o in self.units.objects():
-            abilities = None
-            for _flag, mods in o.sets:
-                for m in mods:
-                    if objedit.show_id(m.fid) == "uabi":
-                        abilities = m.value
+            abilities = objedit.fields(self.units, o).get("uabi")
             for code in set((abilities or "").split(",")) & copies:
                 self.assertEqual(o.user_id, REVIEWED[code][0], f"{code} on {o.user_id}")
 
     def test_shared_objects_untouched(self):
+        stock = stock_fields.stock()
         for code, cooldown in SHARED.items():
             o = self.ability(code)
-            value = None
-            for _flag, mods in (o.sets if o else []):
-                for m in mods:
-                    if objedit.show_id(m.fid) == "acdn" and m.lvl == 1:
-                        value = m.value
+            value = objedit.fields(self.abilities, o).get(("acdn", 1)) if o else None
             if cooldown is None:
-                self.assertIsNone(value, f"{code} cooldown changed")
+                self.assertIn(value, (None, stock.default("w3a", code, "acdn", 1)), f"{code} cooldown changed")
             else:
                 self.assertAlmostEqual(value, cooldown, places=3, msg=f"{code} cooldown")
 
