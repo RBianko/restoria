@@ -350,6 +350,7 @@
   "type": "shop"
  },
  "3 Предметы/Предметы/Amatista Trophy.md": {
+  "gold": "200.0",
   "rawcode": "I02J",
   "status": "in_map",
   "type": "quest"
@@ -408,6 +409,7 @@
   "vp": "208.0"
  },
  "3 Предметы/Предметы/Askara Trophy.md": {
+  "gold": "200.0",
   "rawcode": "I582",
   "status": "in_map",
   "type": "quest"
@@ -497,6 +499,7 @@
   "type": "material"
  },
  "3 Предметы/Предметы/Balar Trophy.md": {
+  "gold": "200.0",
   "rawcode": "I584",
   "status": "in_map",
   "type": "quest"
@@ -598,6 +601,7 @@
   "vp": "90.0"
  },
  "3 Предметы/Предметы/Bernaoz Trophy.md": {
+  "gold": "200.0",
   "rawcode": "I02K",
   "status": "in_map",
   "type": "quest"
@@ -662,66 +666,77 @@
   "vp": "185.0"
  },
  "3 Предметы/Предметы/Book of Profession Archer.md": {
+  "gold": "500.0",
   "level": "10.0",
   "rawcode": "I00U",
   "status": "in_map",
   "type": "book"
  },
  "3 Предметы/Предметы/Book of Profession Bard.md": {
+  "gold": "500.0",
   "level": "10.0",
   "rawcode": "I00W",
   "status": "in_map",
   "type": "book"
  },
  "3 Предметы/Предметы/Book of Profession Berserk.md": {
+  "gold": "500.0",
   "level": "10.0",
   "rawcode": "I001",
   "status": "in_map",
   "type": "book"
  },
  "3 Предметы/Предметы/Book of Profession Combat Druid.md": {
+  "gold": "500.0",
   "level": "10.0",
   "rawcode": "I00X",
   "status": "in_map",
   "type": "book"
  },
  "3 Предметы/Предметы/Book of Profession Cursed.md": {
+  "gold": "500.0",
   "level": "10.0",
   "rawcode": "I00Y",
   "status": "in_map",
   "type": "book"
  },
  "3 Предметы/Предметы/Book of Profession Druid.md": {
+  "gold": "500.0",
   "level": "10.0",
   "rawcode": "I00S",
   "status": "in_map",
   "type": "book"
  },
  "3 Предметы/Предметы/Book of Profession Enchantress.md": {
+  "gold": "500.0",
   "level": "10.0",
   "rawcode": "I00Z",
   "status": "in_map",
   "type": "book"
  },
  "3 Предметы/Предметы/Book of Profession Knight.md": {
+  "gold": "500.0",
   "level": "10.0",
   "rawcode": "I004",
   "status": "in_map",
   "type": "book"
  },
  "3 Предметы/Предметы/Book of Profession Mage.md": {
+  "gold": "500.0",
   "level": "10.0",
   "rawcode": "I00V",
   "status": "in_map",
   "type": "book"
  },
  "3 Предметы/Предметы/Book of Profession Shaman.md": {
+  "gold": "500.0",
   "level": "10.0",
   "rawcode": "I002",
   "status": "in_map",
   "type": "book"
  },
  "3 Предметы/Предметы/Book of Profession Warlock.md": {
+  "gold": "500.0",
   "level": "10.0",
   "rawcode": "I003",
   "status": "in_map",
@@ -878,6 +893,7 @@
   "vp": "90.0"
  },
  "3 Предметы/Предметы/Cloth Recipe.md": {
+  "gold": "50.0",
   "rawcode": "I01Z",
   "status": "in_map",
   "type": "recipe"
@@ -913,6 +929,7 @@
   "vp": "195.0"
  },
  "3 Предметы/Предметы/Cospar Trophy.md": {
+  "gold": "200.0",
   "rawcode": "I581",
   "status": "in_map",
   "type": "quest"
@@ -942,6 +959,7 @@
   "type": "material"
  },
  "3 Предметы/Предметы/Cronk Trophy.md": {
+  "gold": "200.0",
   "rawcode": "I583",
   "status": "in_map",
   "type": "quest"
@@ -987,6 +1005,7 @@
   "vp": "190.0"
  },
  "3 Предметы/Предметы/Earth Shard.md": {
+  "gold": "200.0",
   "rawcode": "I00P",
   "status": "in_map",
   "type": "quest"
@@ -1140,6 +1159,7 @@
   "vp": "32.0"
  },
  "3 Предметы/Предметы/Fire Shard.md": {
+  "gold": "200.0",
   "rawcode": "I00O",
   "status": "in_map",
   "type": "quest"
@@ -1159,6 +1179,7 @@
   "vp": "51.0"
  },
  "3 Предметы/Предметы/Frost Shard.md": {
+  "gold": "50.0",
   "rawcode": "I03I",
   "status": "in_map",
   "type": "material"
@@ -1477,6 +1498,7 @@
   "vp": "50.0"
  },
  "3 Предметы/Предметы/Gold Coin.md": {
+  "gold": "150.0",
   "rawcode": "I029",
   "status": "in_map",
   "type": "other"
@@ -1763,6 +1785,7 @@
   "vp": "65.0"
  },
  "3 Предметы/Предметы/Ice Shard.md": {
+  "gold": "200.0",
   "rawcode": "I00Q",
   "status": "in_map",
   "type": "quest"
@@ -1821,6 +1844,7 @@
   "vp": "110.0"
  },
  "3 Предметы/Предметы/Key to the East Gate.md": {
+  "gold": "200.0",
   "rawcode": "I019",
   "status": "in_map",
   "type": "quest"
@@ -1856,6 +1880,7 @@
   "type": "material"
  },
  "3 Предметы/Предметы/Level 2 Spellbook.md": {
+  "gold": "500.0",
   "level": "15.0",
   "rawcode": "I02Y",
   "status": "in_map",
@@ -2004,6 +2029,7 @@
   "vp": "201.0"
  },
  "3 Предметы/Предметы/Noaru Trophy.md": {
+  "gold": "200.0",
   "rawcode": "I580",
   "status": "in_map",
   "type": "quest"
@@ -2545,6 +2571,7 @@
   "type": "material"
  },
  "3 Предметы/Предметы/Shard of Darkness.md": {
+  "gold": "200.0",
   "rawcode": "I00N",
   "status": "in_map",
   "type": "quest"
@@ -2791,6 +2818,7 @@
   "type": "book"
  },
  "3 Предметы/Предметы/Torn Cloth.md": {
+  "gold": "50.0",
   "rawcode": "I01H",
   "status": "in_map",
   "type": "material"
@@ -2990,6 +3018,7 @@
   "vp": "164.0"
  },
  "3 Предметы/Предметы/Wolfern Trophy.md": {
+  "gold": "200.0",
   "rawcode": "I02L",
   "status": "in_map",
   "type": "quest"
@@ -3243,6 +3272,7 @@
   "level": "20.0",
   "location": "[[Poisonous Lands]]",
   "mana": "0.0",
+  "range": "90.0",
   "rawcode": "n00E",
   "respawn": "240.0",
   "title": "Amatista, Black Queen",
@@ -3255,6 +3285,7 @@
   ],
   "armor": "16.0",
   "boss_id": "askara",
+  "cooldown": "1.35",
   "damage": "132–148",
   "drops": [
    "[[Gold Coin]]",
@@ -3280,6 +3311,7 @@
   "level": "37.0",
   "location": "[[Frozen Valley]]",
   "mana": "0.0",
+  "range": "500.0",
   "rawcode": "ndqp",
   "respawn": "240.0",
   "title": "Askara, The Demoness Supreme",
@@ -3293,6 +3325,7 @@
   ],
   "armor": "22.0",
   "boss_id": "balar",
+  "cooldown": "1.35",
   "damage": "172–188",
   "drops": [
    "[[Gold Coin]]",
@@ -3318,6 +3351,7 @@
   "level": "45.0",
   "location": "[[Frozen Valley]]",
   "mana": "0.0",
+  "range": "100.0",
   "rawcode": "nfov",
   "respawn": "240.0",
   "title": "Balar, Ice Berserk",
@@ -3329,6 +3363,7 @@
    "ANbh",
    "A03P"
   ],
+  "armor": "2.0",
   "boss_id": "bernaoz",
   "cooldown": "1.2",
   "damage": "46–50",
@@ -3357,6 +3392,7 @@
   "level": "10.0",
   "location": "[[Deep Forest]]",
   "mana": "0.0",
+  "range": "90.0",
   "rawcode": "n00G",
   "respawn": "240.0",
   "title": "Bernaoz, Ancient Beast",
@@ -3396,6 +3432,7 @@
   "level": "35.0",
   "location": "[[Bandit Camps]]",
   "mana": "0.0",
+  "range": "90.0",
   "rawcode": "n000",
   "respawn": "240.0",
   "title": "Cospar, Bandits Lord",
@@ -3434,6 +3471,7 @@
   "level": "41.0",
   "location": "[[Frozen Valley]]",
   "mana": "0.0",
+  "range": "90.0",
   "rawcode": "nsw3",
   "respawn": "240.0",
   "title": "Cronk, Hound of the Hounds",
@@ -3475,7 +3513,6 @@
   "instance": "false",
   "level": "55.0",
   "location": "[[The Deadly Way]]",
-  "mana": "0.0",
   "range": "700.0",
   "rawcode": "n5G0",
   "respawn": "240.0",
@@ -3493,7 +3530,7 @@
   "armor": "15.0",
   "boss_id": "noaru",
   "cooldown": "1.8",
-  "damage": "92+",
+  "damage": "92–98",
   "drops": [
    "[[Gold Coin]]",
    "[[Reinforcement Stone]]",
@@ -3523,6 +3560,7 @@
   "level": "27.0",
   "location": "[[Magic Grove]]",
   "mana": "0.0",
+  "range": "128.0",
   "rawcode": "n008",
   "respawn": "240.0",
   "title": "Noaru, Arcane Singer",
@@ -3536,8 +3574,10 @@
    "ACat",
    "ACen"
   ],
+  "armor": "2.0",
   "boss_id": "taro",
-  "damage": "66+",
+  "cooldown": "1.6",
+  "damage": "66–73",
   "drops": [
    "[[Gold Coin]]",
    "[[Cloth]]",
@@ -3562,7 +3602,6 @@
   "hp": "6000.0",
   "instance": "false",
   "level": "12.0",
-  "mana": "0.0",
   "range": "250.0",
   "rawcode": "n00N",
   "respawn": "240.0",
@@ -3604,6 +3643,7 @@
   "level": "5.0",
   "location": "[[Wolf Forest]]",
   "mana": "0.0",
+  "range": "90.0",
   "rawcode": "n004",
   "respawn": "240.0",
   "title": "Wolfern, Predator",
@@ -4105,17 +4145,22 @@
   "armor": "5.0",
   "cooldown": "0.9",
   "count": "61.0",
-  "damage": "38+",
+  "damage": "38–39",
   "hp": "630.0",
   "level": "32.0",
   "location": "[[Bandit Camps]]",
+  "range": "100.0",
   "rawcode": "n00J",
   "type": "mob"
  },
  "4 Локации/Мобы/Beorn Shaman.md": {
+  "abilities": [
+   "ACr2"
+  ],
   "armor": "3.0",
+  "cooldown": "1.8",
   "count": "6.0",
-  "damage": "33+",
+  "damage": "33–40",
   "drops": [
    "[[Torn Cloth]]",
    "[[Elixir of Mana]]",
@@ -4125,6 +4170,7 @@
   "hp": "275.0",
   "level": "8.0",
   "location": "[[Deep Forest]]",
+  "mana": "300.0",
   "range": "450.0",
   "rawcode": "n00H",
   "type": "mob"
@@ -4133,9 +4179,10 @@
   "abilities": [
    "Arsk"
   ],
+  "armor": "2.0",
   "cooldown": "1.4",
   "count": "13.0",
-  "damage": "20+",
+  "damage": "20–23",
   "drops": [
    "[[Animal Skin]]",
    "[[Magic Branch]]",
@@ -4144,7 +4191,7 @@
   "hp": "190.0",
   "level": "6.0",
   "location": "[[Deep Forest]]",
-  "mana": "0.0",
+  "range": "100.0",
   "rawcode": "n009",
   "type": "mob"
  },
@@ -4155,7 +4202,7 @@
   "armor": "2.0",
   "cooldown": "1.5",
   "count": "8.0",
-  "damage": "13+",
+  "damage": "13–14",
   "drops": [
    "[[Stolen Ring]]",
    "[[Broken Boots]]",
@@ -4164,17 +4211,18 @@
   "hp": "125.0",
   "level": "3.0",
   "location": "[[Wolf Forest]]",
-  "mana": "0.0",
+  "range": "100.0",
   "rawcode": "n002",
   "type": "mob"
  },
  "4 Локации/Мобы/Bone Pile.md": {
   "armor": "0.0",
   "cooldown": "1.5",
-  "damage": "2+",
+  "damage": "2–2",
   "hp": "240.0",
   "level": "45.0",
   "location": "[[The Deadly Way]]",
+  "range": "100.0",
   "rawcode": "n5C2",
   "type": "mob"
  },
@@ -4192,6 +4240,7 @@
   "hp": "960.0",
   "level": "45.0",
   "location": "[[The Deadly Way]]",
+  "range": "100.0",
   "rawcode": "n5C1",
   "type": "mob"
  },
@@ -4203,10 +4252,11 @@
   "armor": "3.0",
   "cooldown": "1.3",
   "count": "31.0",
-  "damage": "63+",
+  "damage": "63–66",
   "hp": "475.0",
   "level": "33.0",
   "location": "[[Bandit Camps]]",
+  "range": "500.0",
   "rawcode": "n00K",
   "type": "mob"
  },
@@ -4215,8 +4265,9 @@
    "ACcs"
   ],
   "armor": "4.0",
+  "cooldown": "1.8",
   "count": "17.0",
-  "damage": "94+",
+  "damage": "94–104",
   "drops": [
    "[[Glacial Spire Recipe]]",
    "[[Hoarfrost Treads Recipe]]",
@@ -4226,40 +4277,64 @@
   "hp": "525.0",
   "level": "35.0",
   "location": "[[Frozen Valley]]",
+  "mana": "400.0",
+  "range": "500.0",
   "rawcode": "ngh2",
   "type": "mob"
  },
  "4 Локации/Мобы/Draenei Darkslayer.md": {
+  "abilities": [
+   "ACim"
+  ],
+  "cooldown": "1.35",
   "count": "2.0",
-  "damage": "52+",
+  "damage": "52–54",
+  "hp": "525.0",
   "level": "30.0",
   "location": "[[Bandit Camps]]",
+  "mana": "300.0",
+  "range": "100.0",
   "rawcode": "ndrd",
   "type": "mob"
  },
  "4 Локации/Мобы/Draenei Guardian.md": {
+  "armor": "1.0",
+  "cooldown": "1.35",
   "count": "5.0",
-  "damage": "47+",
+  "damage": "47–48",
   "hp": "640.0",
   "level": "30.0",
   "location": "[[Bandit Camps]]",
+  "range": "100.0",
   "rawcode": "ndrf",
   "type": "mob"
  },
  "4 Локации/Мобы/Draenei Seer.md": {
+  "abilities": [
+   "Aslo",
+   "ACba",
+   "AChv"
+  ],
+  "cooldown": "1.8",
   "count": "2.0",
-  "damage": "56+",
+  "damage": "56–62",
+  "hp": "775.0",
   "level": "32.0",
   "location": "[[Bandit Camps]]",
+  "mana": "500.0",
+  "range": "600.0",
   "rawcode": "ndrs",
   "type": "mob"
  },
  "4 Локации/Мобы/Draenei Watcher.md": {
+  "armor": "1.0",
+  "cooldown": "1.35",
   "count": "5.0",
-  "damage": "63+",
+  "damage": "63–64",
   "hp": "500.0",
   "level": "29.0",
   "location": "[[Bandit Camps]]",
+  "range": "100.0",
   "rawcode": "ndrw",
   "type": "mob"
  },
@@ -4270,7 +4345,7 @@
   "armor": "5.0",
   "cooldown": "1.5",
   "count": "11.0",
-  "damage": "25+",
+  "damage": "25–28",
   "drops": [
    "[[Animal Skin]]",
    "[[Leather Cape]]",
@@ -4281,13 +4356,15 @@
   "level": "10.0",
   "location": "[[Deep Forest]]",
   "mana": "155.0",
+  "range": "100.0",
   "rawcode": "n007",
   "type": "mob"
  },
  "4 Локации/Мобы/Forest wolf.md": {
   "armor": "1.0",
+  "cooldown": "1.35",
   "count": "24.0",
-  "damage": "10+",
+  "damage": "10–11",
   "drops": [
    "[[Animal Skin]]",
    "[[Rookie Gloves]]",
@@ -4296,7 +4373,7 @@
   "hp": "95.0",
   "level": "1.0",
   "location": "[[Wolf Forest]]",
-  "mana": "0.0",
+  "range": "100.0",
   "rawcode": "n001",
   "type": "mob"
  },
@@ -4305,8 +4382,9 @@
    "ACcs"
   ],
   "armor": "6.0",
+  "cooldown": "1.8",
   "count": "9.0",
-  "damage": "121+",
+  "damage": "121–131",
   "drops": [
    "[[Askara's Hushwand Recipe]]",
    "[[Packleader's Arrows Recipe]]",
@@ -4318,13 +4396,16 @@
   "hp": "670.0",
   "level": "40.0",
   "location": "[[Frozen Valley]]",
+  "mana": "400.0",
+  "range": "500.0",
   "rawcode": "n019",
   "type": "mob"
  },
  "4 Локации/Мобы/Frostbound Guardian.md": {
   "armor": "9.0",
+  "cooldown": "1.3",
   "count": "6.0",
-  "damage": "89+",
+  "damage": "90–92",
   "drops": [
    "[[Frostbound Aegis Recipe]]",
    "[[Packleader's Arrows Recipe]]",
@@ -4336,6 +4417,7 @@
   "hp": "1025.0",
   "level": "42.0",
   "location": "[[Frozen Valley]]",
+  "range": "90.0",
   "rawcode": "n01A",
   "type": "mob"
  },
@@ -4356,6 +4438,8 @@
   "hp": "820.0",
   "level": "48.0",
   "location": "[[The Deadly Way]]",
+  "mana": "200.0",
+  "range": "600.0",
   "rawcode": "n5C5",
   "type": "mob"
  },
@@ -4374,8 +4458,9 @@
    "[[Poor Man's Hood]]"
   ],
   "hp": "165.0",
+  "level": "4.0",
   "location": "[[Wolf Forest]]",
-  "mana": "0.0",
+  "range": "90.0",
   "rawcode": "n005",
   "type": "mob"
  },
@@ -4394,6 +4479,7 @@
   "hp": "1980.0",
   "level": "52.0",
   "location": "[[The Deadly Way]]",
+  "range": "128.0",
   "rawcode": "n5C7",
   "type": "mob"
  },
@@ -4413,6 +4499,7 @@
   "hp": "940.0",
   "level": "47.0",
   "location": "[[The Deadly Way]]",
+  "range": "90.0",
   "rawcode": "n5C4",
   "type": "mob"
  },
@@ -4422,8 +4509,9 @@
    "A02N"
   ],
   "armor": "5.0",
+  "cooldown": "1.35",
   "count": "7.0",
-  "damage": "32+",
+  "damage": "32–33",
   "drops": [
    "[[Gloves of Clarity Recipe]]",
    "[[Scout's Staff]]",
@@ -4435,6 +4523,7 @@
   "level": "17.0",
   "location": "[[Poisonous Lands]]",
   "mana": "100.0",
+  "range": "100.0",
   "rawcode": "n00D",
   "type": "mob"
  },
@@ -4445,6 +4534,7 @@
   "hp": "960.0",
   "level": "45.0",
   "location": "[[The Deadly Way]]",
+  "range": "100.0",
   "rawcode": "n5C3",
   "type": "mob"
  },
@@ -4457,7 +4547,7 @@
   "armor": "0.0",
   "cooldown": "1.2",
   "count": "8.0",
-  "damage": "54+",
+  "damage": "54–57",
   "drops": [
    "[[Sage's Sandals Recipe]]",
    "[[Huntress's Quiver Recipe]]",
@@ -4478,8 +4568,9 @@
  },
  "4 Локации/Мобы/Spider.md": {
   "armor": "2.0",
+  "cooldown": "1.35",
   "count": "28.0",
-  "damage": "29+",
+  "damage": "29–30",
   "drops": [
    "[[Robber's Boots Recipe]]",
    "[[Robust Leather Boots]]",
@@ -4490,14 +4581,15 @@
   "hp": "360.0",
   "level": "15.0",
   "location": "[[Poisonous Lands]]",
-  "mana": "0.0",
+  "range": "100.0",
   "rawcode": "n00C",
   "type": "mob"
  },
  "4 Локации/Мобы/The Fallen Guardian.md": {
   "armor": "7.0",
+  "cooldown": "1.3",
   "count": "16.0",
-  "damage": "69+",
+  "damage": "70–72",
   "drops": [
    "[[Hoarfrost Treads Recipe]]",
    "[[Frost Shard]]",
@@ -4507,6 +4599,7 @@
   "hp": "800.0",
   "level": "37.0",
   "location": "[[Frozen Valley]]",
+  "range": "90.0",
   "rawcode": "ndmu",
   "type": "mob"
  },
@@ -4539,7 +4632,7 @@
   "armor": "4.0",
   "cooldown": "1.5",
   "count": "15.0",
-  "damage": "58+",
+  "damage": "58–61",
   "drops": [
    "[[Sage's Ring of Wisdom Recipe]]",
    "[[Huntress's Battle Bow Recipe]]",
@@ -4553,6 +4646,7 @@
   "hp": "615.0",
   "level": "23.0",
   "location": "[[Magic Grove]]",
+  "range": "100.0",
   "rawcode": "n003",
   "type": "mob"
  },
