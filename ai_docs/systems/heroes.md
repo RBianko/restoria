@@ -468,7 +468,10 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   `n2N1` (`hgry` copy, War Eagle model, `Avul`, attack every 1 s) for 45 s; every 0.5 s it is ordered onto the last unit
   the Sniper attacked, or back to him beyond 500; its own hits are zeroed and the Sniper deals `15 + 0.25 x AGI` /
   `17 + 0.27 x AGI` physical instead (kill credit, spell power), plus -1 armor per hit (mark `hawk_shred`, max 3 / 4,
-  `UnitDeltas` key per Sniper, all back 6 s after the last hit); a new cast replaces the hawk. CD 9 / 12 / 50, mana 50,
+  `UnitDeltas` key per Sniper, all back 6 s after the last hit); a new cast replaces the hawk and keeps the target. The
+  remembered target lives only as long as a hawk: the Sniper's death (`EVENT_PLAYER_UNIT_DEATH`) dismisses the hawk at once
+  and clears the target, the Fall Back empowerment and a Deadeye aim, as does the hawk's expiry, so a hawk summoned after
+  a revive stays leashed until he attacks again. CD 9 / 12 / 50, mana 50,
   55 / 40 / 75.
 - **Damned** (`heroes/spells/damned.lua`, `Damned`; `H02L` (was `H023`, now Doomed) is a stock Jaina copy: its default `uhab` is now empty and its
   base mana 12312 removed): A2M1 Doom Brand (`ANcl` unit, order `doom`, range 700): mark `doom_brand` for 10 s; the first

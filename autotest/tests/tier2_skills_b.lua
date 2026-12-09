@@ -644,6 +644,47 @@ do
 		end)
 	end)
 
+	AT_Test("sniper_hawk_forgets_target_after_death", function()
+		withHero("H00W", function(hero)
+			learn(hero, "A2N3", 1)
+			local x, y = T.remoteSpot()
+			local enemy = dummy(AGGRO, 450)
+			castNow(hero, "A2N3", "spiritwolf")
+			AT_Check(AT_WaitUntil(function() return Sniper.hawkOf(hero) ~= nil end, 2), "no hawk")
+			local since = #events
+			IssueTargetOrder(hero, "attack", enemy)
+			AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy, false) >= 1 end, 10), "the hawk never hit the Sniper's target")
+			local petShow = udg_PetShow[1]
+			SetUnitInvulnerable(hero, false)
+			KillUnit(hero)
+			AT_Check(not UnitAlive(hero), "the Sniper did not die")
+			AT_Check(AT_WaitUntil(function() return Sniper.hawkOf(hero) == nil end, 2), "the hawk outlived the Sniper")
+			SetUnitX(enemy, x - 2000)
+			SetUnitY(enemy, y)
+			AT_Wait(1.0)
+			AT_Check(ReviveHero(hero, x, y, false), "ReviveHero refused")
+			Respawn.revived(hero)
+			udg_PetShow[1] = petShow
+			SetUnitInvulnerable(hero, true)
+			IssueImmediateOrder(hero, "stop")
+			since = #events
+			castNow(hero, "A2N3", "spiritwolf")
+			AT_Check(AT_WaitUntil(function() return Sniper.hawkOf(hero) ~= nil end, 2), "no hawk after the revive")
+			local hawk = Sniper.hawkOf(hero)
+			local attacked = false
+			for _ = 1, 40 do
+				attacked = attacked or GetUnitCurrentOrder(hawk) == OrderId("attack")
+				AT_Wait(0.1)
+			end
+			local dx, dy = GetUnitX(hawk) - GetUnitX(hero), GetUnitY(hawk) - GetUnitY(hero)
+			AT_Log("INFO hawk after the revive: " .. string.format("%.0f", math.sqrt(dx * dx + dy * dy)) .. " from the Sniper")
+			AT_Check(not attacked, "the new hawk was sent at the enemy remembered from before the death")
+			AT_Equal(#hits(since, hero, enemy, false), 0, "the new hawk hit the old target")
+			AT_Check(UnitAlive(enemy), "the enemy died")
+			AT_Check(dx * dx + dy * dy < Sniper.HAWK_LEASH * Sniper.HAWK_LEASH, "the hawk left the Sniper")
+		end)
+	end)
+
 	AT_Test("tier2_sniper_object_data", function()
 		withHero("H00W", function(hero)
 			AT_Check(GetHeroAgi(hero, false) > GetHeroInt(hero, false), "Sniper AGI above INT at 45: " .. GetHeroAgi(hero, false) .. " / " .. GetHeroInt(hero, false))

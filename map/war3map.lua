@@ -20072,6 +20072,7 @@ do
 		end
 		if hawkOf[h.sniper] == hawk then
 			hawkOf[h.sniper] = nil
+			lastTarget[h.sniper] = nil
 		end
 		if UnitAlive(hawk) then
 			KillUnit(hawk)
@@ -20107,8 +20108,10 @@ do
 
 	local function hawkCompanion(caster, _, level)
 		local old = hawkOf[caster]
+		local target = lastTarget[caster]
 		if old ~= nil then
 			dismiss(old)
+			lastTarget[caster] = target
 		end
 		local hawk = Zones.summon(GetOwningPlayer(caster), HAWK, GetUnitX(caster), GetUnitY(caster), Sniper.HAWK_TIME)
 		hawks[hawk] = {sniper = caster, level = level}
@@ -20171,12 +20174,23 @@ do
 		Damage.deal(caster, target, SkillScaling.amount(caster, SkillScaling.row("A2N5"), level), Damage.ELEMENTAL)
 	end
 
+	local function onDeath(dying)
+		empowered[dying] = nil
+		stopAim(dying)
+		local hawk = hawkOf[dying]
+		if hawk ~= nil then
+			dismiss(hawk)
+		end
+		lastTarget[dying] = nil
+	end
+
 	Spells.register("A2N1", piercingShot)
 	Spells.register("A2N5", deadeye, {castTime = Sniper.AIM_TIME})
 	Cast.on(onAim)
 	Spells.register("A2N2", fallBack)
 	Spells.register("A2N3", hawkCompanion)
 	Events.onUnit(EVENT_PLAYER_UNIT_ATTACKED, onAttacked)
+	Events.onUnit(EVENT_PLAYER_UNIT_DEATH, onDeath)
 	Damage.onBefore(onBeforeDamage)
 	Damage.onAfter(onAfterDamage)
 
