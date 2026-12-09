@@ -34,44 +34,44 @@ do
 		}},
 		{zone = "Poisonous Lands", creeps = {
 			{unit = "n00C", groups = {
-				{name = "recipes", chance = 5, items = {"I01M"}},
+				{name = "recipes", chance = 2.5, items = {"I01M"}},
 				{name = "gear", chance = 5, items = {"I02H", "I00B", "I000"}},
 				{name = "crafted", chance = 0.1, items = {"I01L"}},
 			}},
 			{unit = "n00D", groups = {
-				{name = "recipes", chance = 5, items = {"I01N"}},
+				{name = "recipes", chance = 2.5, items = {"I01N"}},
 				{name = "gear", chance = 5, items = {"I02G", "I02E", "I00L"}},
 				{name = "crafted", chance = 0.1, items = {"I01O"}},
 			}},
 		}},
 		{zone = "Magic Grove", creeps = {
 			{unit = "n006", groups = {
-				{name = "recipes", chance = 5, items = {"I02R", "I025", "I02W", "I022"}},
+				{name = "recipes", chance = 2.5, items = {"I02R", "I025", "I02W", "I022"}},
 				{name = "crafted", chance = 0.4, items = {"I02N", "I024", "I027", "I01E"}},
 			}},
 			{unit = "n003", groups = {
-				{name = "recipes", chance = 5, items = {"I02T", "I01T", "I01A", "I02Q"}},
+				{name = "recipes", chance = 2.5, items = {"I02T", "I01T", "I01A", "I02Q"}},
 				{name = "crafted", chance = 0.4, items = {"I02O", "I01Q", "I021", "I026"}},
 			}},
 		}},
 		{zone = "Frozen Valley", creeps = {
 			{unit = "ngh2", groups = {
-				{name = "recipes", chance = 5, items = {"I044", "I045"}},
+				{name = "recipes", chance = 2.5, items = {"I044", "I045"}},
 				{name = "materials", chance = 10, items = {"I03I"}},
 				{name = "gear", chance = 1, items = {"I03C"}},
 			}},
 			{unit = "ndmu", groups = {
-				{name = "recipes", chance = 5, items = {"I045"}},
+				{name = "recipes", chance = 2.5, items = {"I045"}},
 				{name = "materials", chance = 12, items = {"I03I"}},
 				{name = "gear", chance = 2, items = {"I039", "I03A"}},
 			}},
 			{unit = "n019", groups = {
-				{name = "recipes", chance = 5, items = {{"I561", 0.75}, {"I562", 0.75}, {"I044", 0.5}}},
+				{name = "recipes", chance = 2.5, items = {{"I561", 0.75}, {"I562", 0.75}, {"I044", 0.5}}},
 				{name = "materials", chance = 14, items = {"I03I"}},
 				{name = "crafted", chance = 0.2, items = {"I03R", "I03U"}},
 			}},
 			{unit = "n01A", groups = {
-				{name = "recipes", chance = 5, items = {"I560", "I562"}},
+				{name = "recipes", chance = 2.5, items = {"I560", "I562"}},
 				{name = "materials", chance = 16, items = {"I03I"}},
 				{name = "gear", chance = 0.5, items = {"I039"}},
 				{name = "crafted", chance = 0.2, items = {"I03N", "I03U"}},
@@ -79,29 +79,29 @@ do
 		}},
 		{zone = "The Deadly Way", creeps = {
 			{unit = "n5C1", groups = {
-				{name = "recipes", chance = 5, items = {"I555"}},
+				{name = "recipes", chance = 2.5, items = {"I555"}},
 				{name = "materials", chance = 12, items = {"I540"}},
 				{name = "gear", chance = 2, items = {"I502", "I500"}},
 			}},
 			{unit = "n5C4", groups = {
-				{name = "recipes", chance = 5, items = {{"I565", 0.75}, {"I555", 0.5}}},
+				{name = "recipes", chance = 2.5, items = {{"I565", 0.75}, {"I555", 0.5}}},
 				{name = "materials", chance = 12, items = {{"I540", 12}, {"I541", 10}}},
 				{name = "gear", chance = 1, items = {"I503"}},
 				{name = "crafted", chance = 0.1, items = {"I516"}},
 			}},
 			{unit = "n5C5", groups = {
-				{name = "recipes", chance = 5, items = {{"I554", 1}, {"I553", 0.5}}},
+				{name = "recipes", chance = 2.5, items = {{"I554", 1}, {"I553", 0.5}}},
 				{name = "materials", chance = 14, items = {"I540"}},
 				{name = "gear", chance = 1, items = {"I505"}},
 			}},
 			{unit = "n5C6", groups = {
-				{name = "recipes", chance = 5, items = {{"I564", 0.75}, {"I554", 0.5}}},
+				{name = "recipes", chance = 2.5, items = {{"I564", 0.75}, {"I554", 0.5}}},
 				{name = "materials", chance = 14, items = {{"I540", 14}, {"I542", 10}}},
 				{name = "gear", chance = 0.5, items = {"I505"}},
 				{name = "crafted", chance = 0.1, items = {"I513"}},
 			}},
 			{unit = "n5C7", groups = {
-				{name = "recipes", chance = 5, items = {"I563", "I553"}},
+				{name = "recipes", chance = 2.5, items = {"I563", "I553"}},
 				{name = "materials", chance = 20, items = {"I540"}},
 				{name = "gear", chance = 0.5, items = {"I500"}},
 				{name = "crafted", chance = 0.1, items = {"I510"}},

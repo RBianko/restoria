@@ -148,7 +148,7 @@ for _, unit in ipairs({"n5C1", "n5C4", "n5C5", "n5C6", "n5C7"}) do
 		end
 	end
 	check(byName.materials and byName.materials.entries[1].code == "I540" and byName.materials.chance >= 12, unit .. ": every creep of the zone drops Grave Dust")
-	check(byName.recipes and byName.recipes.chance == 5, unit .. ": recipes at 5 %")
+	check(byName.recipes and byName.recipes.chance == 2.5, unit .. ": recipes at 2.5 %")
 	check(byName.gear and byName.gear.chance > 0 and byName.gear.chance <= 3, unit .. ": gear stays rare")
 end
 check(zoneRows.n5C2 == nil and zoneRows.n5C3 == nil, "Bone Pile and Risen Bonewalker are helpers without drops")

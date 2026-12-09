@@ -59,19 +59,19 @@ local TABLE = {
 	n009 = "materials 10: I01F; gear 5: I00H*5,I00D*6",
 	n007 = "materials 10: I01F; gear 5: I00J,I02C,I01P",
 	n00H = "materials 10: I01H; gear 5: I018*10,I00B*5,I000*5",
-	n00C = "recipes 5: I01M; gear 5: I02H,I00B,I000; crafted 0.1: I01L",
-	n00D = "recipes 5: I01N; gear 5: I02G,I02E,I00L; crafted 0.1: I01O",
-	n006 = "recipes 5: I02R,I025,I02W,I022; crafted 0.4: I02N,I024,I027,I01E",
-	n003 = "recipes 5: I02T,I01T,I01A,I02Q; crafted 0.4: I02O,I01Q,I021,I026",
-	ngh2 = "recipes 5: I044,I045; materials 10: I03I; gear 1: I03C",
-	ndmu = "recipes 5: I045; materials 12: I03I; gear 2: I039,I03A",
-	n019 = "recipes 5: I561*0.75,I562*0.75,I044*0.5; materials 14: I03I; crafted 0.2: I03R,I03U",
-	n01A = "recipes 5: I560,I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N,I03U",
-	n5C1 = "recipes 5: I555; materials 12: I540; gear 2: I502,I500",
-	n5C4 = "recipes 5: I565*0.75,I555*0.5; materials 12: I540*12,I541*10; gear 1: I503; crafted 0.1: I516",
-	n5C5 = "recipes 5: I554,I553*0.5; materials 14: I540; gear 1: I505",
-	n5C6 = "recipes 5: I564*0.75,I554*0.5; materials 14: I540*14,I542*10; gear 0.5: I505; crafted 0.1: I513",
-	n5C7 = "recipes 5: I563,I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510",
+	n00C = "recipes 2.5: I01M; gear 5: I02H,I00B,I000; crafted 0.1: I01L",
+	n00D = "recipes 2.5: I01N; gear 5: I02G,I02E,I00L; crafted 0.1: I01O",
+	n006 = "recipes 2.5: I02R,I025,I02W,I022; crafted 0.4: I02N,I024,I027,I01E",
+	n003 = "recipes 2.5: I02T,I01T,I01A,I02Q; crafted 0.4: I02O,I01Q,I021,I026",
+	ngh2 = "recipes 2.5: I044,I045; materials 10: I03I; gear 1: I03C",
+	ndmu = "recipes 2.5: I045; materials 12: I03I; gear 2: I039,I03A",
+	n019 = "recipes 2.5: I561*0.75,I562*0.75,I044*0.5; materials 14: I03I; crafted 0.2: I03R,I03U",
+	n01A = "recipes 2.5: I560,I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N,I03U",
+	n5C1 = "recipes 2.5: I555; materials 12: I540; gear 2: I502,I500",
+	n5C4 = "recipes 2.5: I565*0.75,I555*0.5; materials 12: I540*12,I541*10; gear 1: I503; crafted 0.1: I516",
+	n5C5 = "recipes 2.5: I554,I553*0.5; materials 14: I540; gear 1: I505",
+	n5C6 = "recipes 2.5: I564*0.75,I554*0.5; materials 14: I540*14,I542*10; gear 0.5: I505; crafted 0.1: I513",
+	n5C7 = "recipes 2.5: I563,I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510",
 }
 for unit, expected in pairs(TABLE) do
 	check(row(unit) ~= nil and describe(row(unit)) == expected, unit .. " groups: " .. (row(unit) and describe(row(unit)) or "missing"))
@@ -80,7 +80,7 @@ local EARLY = {["Wolf Forest"] = true, ["Deep Forest"] = true, ["Poisonous Lands
 for _, r in ipairs(Drops.creeps) do
 	for _, g in ipairs(r.groups) do
 		if g.name == "recipes" then
-			check(g.chance == 5, r.unit .. ": recipes roll at 5 %")
+			check(g.chance == 2.5, r.unit .. ": recipes roll at 2.5 %")
 		elseif g.name == "materials" then
 			check(g.chance >= 10, r.unit .. ": materials roll at 10 % or more")
 		elseif g.name == "gear" then
@@ -342,11 +342,15 @@ local function near(code, expected)
 	check(math.abs((counts[code] or 0) / trials - expected) < 0.002, code .. " rate " .. (counts[code] or 0) / trials .. ", expected " .. expected)
 end
 for _, code in ipairs({"I02R", "I025", "I02W", "I022"}) do
-	near(code, 0.0125)
+	near(code, 0.00625)
 	recipes = recipes + counts[code]
 end
-check(math.abs(recipes / trials - 0.05) < 0.003, "a Sowuh drops a recipe in 5 % of kills: " .. recipes / trials)
-check(math.abs(any / trials - (1 - 0.95 * 0.996)) < 0.003, "a Sowuh drops anything in about 5.4 % of kills: " .. any / trials)
+check(math.abs(recipes / trials - 0.025) < 0.003, "a Sowuh drops a recipe in 2.5 % of kills: " .. recipes / trials)
+local miss = 1
+for _, g in ipairs(row("n006").groups) do
+	miss = miss * (1 - g.chance / 100)
+end
+check(math.abs(any / trials - (1 - miss)) < 0.003, "a Sowuh drops anything in " .. (1 - miss) * 100 .. " % of kills: " .. any / trials)
 math.randomseed(11)
 counts = {}
 for _ = 1, trials do
