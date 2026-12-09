@@ -460,7 +460,7 @@ Section 3 with UI v1 (stock dialog); v2 (frame window) not built. Differences fr
   (`bs_cospar_drop_row`, `bu_orb_step_not_on_pet`, `ir2_set_tiers`, `sets_load_restores`, `stats_load_restores`):
   30/30, no Lua errors.
 - Review round 1: the default slot name comes from a fixed ASCII table by hero rawcode (`GetObjectName` is localized
-  when `unam` is missing, which made `-save` choose different slots per client); `H00P` got `unam` "Paladin"; names and
+  when `unam` is missing, which made `-save` choose different slots per client); `H00P` got `unam` `TRIGSTR_8823` ("Paladin" in `war3map.wts`); names and
   commands are lowered ASCII-only; the read timeout is armed before the local read and each read is `pcall`ed;
   `-delete #N` frees an unnamed damaged slot and backs up its original text; `-save` / `-delete` close the menu and a
   click finds its slot by name; a leaving player is failed at once; players outside the slots are told so; the

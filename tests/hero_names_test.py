@@ -14,19 +14,29 @@ def hero_types():
     return re.findall(r'"(\w{4})"', block)
 
 
+def default_names():
+    text = (ROOT / "src/systems/save_load/slot_format.lua").read_text(encoding="utf-8")
+    block = re.search(r"DEFAULT_NAMES = \{(.*?)\n\t\}", text, re.S).group(1)
+    return dict(re.findall(r'(\w{4}) = "([^"]*)"', block))
+
+
 class HeroNames(unittest.TestCase):
-    def test_every_saved_hero_has_its_own_name(self):
-        # A missing unam falls back to the stock hero's name in each client's language.
+    def test_saved_heroes_have_names(self):
+        # Slot choice uses DEFAULT_NAMES only; unam may be stored, in wts or the stock one.
         _, units = objedit.load(str(ROOT / "map/war3map.w3u"))
+        texts = objedit.wts_texts((ROOT / "map/war3map.wts").read_bytes())
+        names = default_names()
         codes = hero_types()
         self.assertGreaterEqual(len(codes), 30)
-        missing = []
         for code in codes:
             obj = objedit.find_object(units, code)
             self.assertIsNotNone(obj, code)
-            if "unam" not in objedit.fields(units, obj):
-                missing.append(code)
-        self.assertEqual(missing, [])
+            unam = objedit.fields(units, obj).get("unam")
+            if isinstance(unam, str):
+                n = objedit.trigstr_id(unam)
+                shown = texts.get(n, "") if n is not None else unam
+                self.assertRegex(shown, r"^[ -~]+$", f"{code}: English unam")
+            self.assertRegex(names.get(code, ""), r"^[a-z0-9_]{1,12}$", f"{code}: DEFAULT_NAMES row")
 
 
 if __name__ == "__main__":
