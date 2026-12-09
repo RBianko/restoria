@@ -269,9 +269,23 @@ def _link_pattern(name):
     return re.compile(r"(!?\[\[)((?:[^\]|#\n]*/)?)" + re.escape(name) + r"(?:\.md)?((?:#[^\]|\n]*)?(?:\|[^\]\n]*)?\]\])", re.I)
 
 
+def _relink(value, patterns):
+    if isinstance(value, list):
+        return [_relink(v, patterns) for v in value]
+    if not isinstance(value, str):
+        return value
+    for pattern, new in patterns:
+        value = pattern.sub(lambda m: m.group(1) + m.group(2) + new + m.group(3), value)
+    return value
+
+
 # Any [[old]] wikilink (folder prefix, heading, alias, embed) points at the new note name.
+# The stored state is relinked too: a link the export rewrote itself is not an owner edit.
 def rewrite_links(renames):
     patterns = [(_link_pattern(old), new) for old, new in renames.items()]
+    for keys in load_state().values():
+        for key, value in keys.items():
+            keys[key] = _relink(value, patterns)
     changed = []
     for folder, dirs, files in os.walk(VAULT):
         dirs[:] = sorted(d for d in dirs if not d.startswith("."))
@@ -281,9 +295,7 @@ def rewrite_links(renames):
             path = os.path.join(folder, name)
             with open(path, encoding="utf-8") as f:
                 text = f.read()
-            new_text = text
-            for pattern, new in patterns:
-                new_text = pattern.sub(lambda m: m.group(1) + m.group(2) + new + m.group(3), new_text)
+            new_text = _relink(text, patterns)
             if new_text != text:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(new_text)

@@ -124,160 +124,76 @@
  },
  "3 Предметы/Магазины/Mentor of the Damned.md": {
   "rawcode": "h2ME",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Defenders.md": {
   "location": "[[Middlestone]]",
   "rawcode": "h2M4",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Fallen.md": {
   "rawcode": "h2M5",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Heralds.md": {
   "location": "[[Город Frozen Valley]]",
   "rawcode": "h2MC",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Keepers.md": {
   "rawcode": "h2MB",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Overlords.md": {
   "rawcode": "h2M7",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Paladins.md": {
   "location": "[[Middlestone]]",
   "rawcode": "h2M6",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Prophets.md": {
   "rawcode": "h2M3",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Riders.md": {
   "rawcode": "h2M1",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Seers.md": {
   "rawcode": "h2M9",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Snipers.md": {
   "location": "[[Город Frozen Valley]]",
   "rawcode": "h2MD",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Sorcery.md": {
   "rawcode": "h2M2",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Warcrafters.md": {
   "rawcode": "h2M8",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Mentor of the Wrath.md": {
   "rawcode": "h2MA",
-  "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
-  ],
-  "status": "in_map",
+  "status": "not_selling",
   "type": "shop"
  },
  "3 Предметы/Магазины/Piligrim Dray.md": {

@@ -343,6 +343,7 @@ def export():
         body += ["", BASE_SET_ITEMS]
         write_note(os.path.join(SETS_DIR, set_name + ".md"), props, "\n".join(body))
 
+    shops = set()
     for code, f in sorted(units.items()):
         goods = [c for c in (f.get("usei") or "").split(",") if c]
         if not goods:
@@ -373,6 +374,40 @@ def export():
             body.append("На карте не размещён.")
         body += ["", "### Товары", "", md_table(["Товар", "Ур.", "Цена"], rows)]
         write_note(os.path.join(SHOPS_DIR, name + ".md"), props, "\n".join(body))
+        shops.add(name + ".md")
+
+    retire_shops(shops, units, placed)
+
+
+# A shop note whose unit sells nothing any more keeps its hand-written text; its goods leave the properties and the block.
+def retire_shops(shops, units, placed):
+    folder = os.path.join(vault_common.VAULT, SHOPS_DIR)
+    if not os.path.isdir(folder):
+        return
+    for fn in sorted(os.listdir(folder)):
+        rel = os.path.join(SHOPS_DIR, fn)
+        if not fn.endswith(".md") or fn in shops or _is_hand_note(os.path.join(folder, fn)):
+            continue
+        code = vault_common.prop(vault_common.read_props(rel), "rawcode")
+        if code is None:
+            continue
+        unit = units.get(code)
+        spots = placed.get(code, []) if unit is not None else []
+        where = _place(*spots[0]) if spots else None
+        props = {
+            "type": "shop",
+            "rawcode": code,
+            "location": link(where) if where else None,
+            "sells": None,
+            "status": "not_selling" if unit is not None else "not_in_map",
+        }
+        title = strip_colors(unit.get("unam", code)) if unit is not None else fn[:-3]
+        body = ["**%s** `%s`" % (title, code), ""]
+        if spots:
+            body.append("Стоит в (%d, %d)%s." % (spots[0][0], spots[0][1], "" if where else ", зона не определена"))
+            body.append("")
+        body.append("Ничего не продаёт: у юнита в карте нет товаров." if unit is not None else "Юнита больше нет в карте.")
+        write_note(rel, props, "\n".join(body))
 
 
 if __name__ == "__main__":

@@ -138,4 +138,8 @@ Layouts (from comparing the versions): `w3e` 12 tile points are 8 bytes, bytes 4
   content, a case-only rename included), its `.generated.json` state follows, and every `[[Old name]]`
   wikilink in the vault (folder prefix, `#heading`, `|alias`, `![[embed]]`) is rewritten; the export prints `moved note:`
   lines. If a note with the new name already exists, nothing moves and it prints `rename skipped`. Test:
-  `tests/vault_rename_test.py`.
+  `tests/vault_rename_test.py`. The rename rewrites the same links in `.generated.json`, so a property whose link the
+  export itself rewrote is not taken for an owner edit and the map's value wins on the same run (`tests/vault_state_test.py`).
+- A generated shop note whose unit no longer sells anything (no `usei`) stays: `sells` and the goods table leave it,
+  `status` becomes `not_selling` (`not_in_map` when the unit is gone from `w3u`), the location and the hand-written
+  "Заметки" stay. A shop that sells again gets `status: in_map` and its goods back on the next export.
