@@ -422,7 +422,7 @@ do
 	registered.A2K3(keeper, enemy, 1)
 	local thorn = SkillScaling.amount(keeper, SkillScaling.row("A2K3"), 1)
 	check(near(dealt[#dealt].amount, thorn) and dealt[#dealt].kind == Damage.ELEMENTAL, "Thornbind damage")
-	check(#healed == 1 and healed[1].target == ally and near(healed[1].amount, thorn * 0.5), "half of it heals the most injured hero")
+	check(#healed == 1 and healed[1].target == ally and near(healed[1].amount, thorn * 0.4), "40 % of it heals the most injured hero")
 	check(stuns[#stuns].code == Keeper.THORN_ROOT and stuns[#stuns].order == "entanglingroots" and stuns[#stuns].target == enemy, "Thornbind roots through a dummy")
 
 	healed = {}

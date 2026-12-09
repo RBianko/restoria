@@ -90,7 +90,7 @@ check(#before == 2, "the banner and War Drums register at load; the link registe
 -- The Seer: each bounce 25 % weaker, Earthsplitter +20 % per Static, the line runs 800 from the caster.
 dofile(root .. "/src/heroes/spells/seer.lua")
 local shares = Seer.chainShares(2)
-check(#shares == 3 and near(shares[1], 1) and near(shares[2], 0.75) and near(shares[3], 0.5625), "chain 100 / 75 / 56 %")
+check(#shares == 3 and near(shares[1], 1) and near(shares[2], 0.7) and near(shares[3], 0.49), "chain 100 / 70 / 49 %")
 check(Seer.bounces(1) == 2 and Seer.bounces(2) == 3, "2 / 3 bounces")
 check(near(Seer.splitMultiplier(0), 1) and near(Seer.splitMultiplier(2), 1.4) and near(Seer.splitMultiplier(3), 1.6), "Static x 1.2 each")
 function GetUnitX() return 100 end

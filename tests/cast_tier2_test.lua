@@ -24,9 +24,9 @@ local function near(a, b) return math.abs(a - b) < 1e-9 end
 -- Cast times of table 4.2 with their L1 / L2 numbers; the fillers carry the caster rebalance rows.
 local CAST = {
 	A2S3 = {time = 1.5, flat = {45, 50}, k = {0.35, 0.35}, filler = true},
-	A2E1 = {time = 1.5, flat = {220, 245}, k = {1.85, 1.90}},
+	A2E1 = {time = 1.5, flat = {60, 70}, k = {0.50, 0.55}, filler = true},
 	A2S1 = {time = 1.5, flat = {140, 155}, k = {1.20, 1.25}, second = {flat = {80}, k = {0.65}}},
-	A2K3 = {time = 1.5, flat = {195, 220}, k = {1.65, 1.70}},
+	A2K3 = {time = 1.5, flat = {65, 75}, k = {0.55, 0.60}, filler = true},
 	A2S5 = {time = 2.0, flat = {450, 510}, k = {3.6, 3.7}},
 	A2E5 = {time = 2.0, flat = {45, 50}, k = {0.40, 0.45}},
 	A2O4 = {time = 2.0, flat = {400, 460}, k = {3.0, 3.1}},

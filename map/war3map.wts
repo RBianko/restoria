@@ -16677,7 +16677,7 @@ Chain Lightning [|cffffcc00Level 1 of 5|r]
 STRING 7225
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00220 + 1.85 x INT|r damage and bounces |cffffcc002|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc0060 + 0.5 x INT|r damage and bounces |cffffcc002|r times, |cffffcc0030%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7226
@@ -16689,7 +16689,7 @@ Chain Lightning [|cffffcc00Level 2 of 5|r]
 STRING 7227
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00245 + 1.9 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc0070 + 0.55 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0030%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7228
@@ -16701,7 +16701,7 @@ Chain Lightning [|cffffcc00Level 3 of 5|r]
 STRING 7229
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00275 + 1.95 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc0075 + 0.55 x INT|r damage and bounces |cffffcc003|r times, |cffffcc0030%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7230
@@ -16713,7 +16713,7 @@ Chain Lightning [|cffffcc00Level 4 of 5|r]
 STRING 7231
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00300 + 2 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Deals |cffffcc0085 + 0.55 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0030%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7232
@@ -16725,7 +16725,7 @@ Chain Lightning [|cffffcc00Level 5 of 5|r]
 STRING 7233
 // Abilities: A2E1 (Chain Lightning), Ubertip (Tooltip - Normal - Extended)
 {
-Deals |cffffcc00325 + 2.05 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0025%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 8 sec.
+Deals |cffffcc0090 + 0.55 x INT|r damage and bounces |cffffcc004|r times, |cffffcc0030%|r weaker each. Each hit adds 1 Static (max |cffffcc003|r, |cffffcc008 sec.|r).|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 7234
@@ -17199,31 +17199,31 @@ Thornbind [|cffffcc00Level 5 of 5|r]
 STRING 7337
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00195 + 1.65 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r (once every 10 s per target) and deals |cffffcc0065 + 0.55 x INT|r damage. |cffffcc0040%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7338
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00220 + 1.7 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r (once every 10 s per target) and deals |cffffcc0075 + 0.6 x INT|r damage. |cffffcc0040%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7339
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00240 + 1.75 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r (once every 10 s per target) and deals |cffffcc0080 + 0.6 x INT|r damage. |cffffcc0040%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7340
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00265 + 1.8 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Roots an enemy for |cffffcc002 sec.|r (once every 10 s per target) and deals |cffffcc0090 + 0.6 x INT|r damage. |cffffcc0040%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7341
 // Abilities: A2K3 (Thornbind), Ubertip (Tooltip - Normal - Extended)
 {
-Roots an enemy for |cffffcc002 sec.|r and deals |cffffcc00290 + 1.85 x INT|r damage. |cffffcc0050%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: 10 sec.
+Roots an enemy for |cffffcc002 sec.|r (once every 10 s per target) and deals |cffffcc00100 + 0.65 x INT|r damage. |cffffcc0040%|r of it heals the most injured allied hero nearby.|nHeal power increases the healing.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 7342

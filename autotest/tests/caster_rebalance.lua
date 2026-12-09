@@ -187,6 +187,7 @@ do
 	local LOCKED = {
 		{hero = "H00J", code = "A01J", order = "hex", dummy = "A3E2"},
 		{hero = "H00G", code = "A01H", order = "sleep", dummy = "A3E3"},
+		{hero = "H00T", code = "A2K3", order = "entanglingroots", dummy = "A3D1"},
 	}
 	test("caster_filler_cc_lock", function()
 		for _, spec in ipairs(LOCKED) do
@@ -222,7 +223,7 @@ do
 	test("caster_filler_data", function()
 		AT_Check(near(Cast.FILLER_CC_LOCK, 10.00), "production lock 10 s")
 		AT_Check(near(Cast.SPEED_CAP, 0.50), "Casting Speed cap 50 %")
-		for _, code in ipairs({"A01G", "A01J", "A00T", "A01H", "A016", "A2S3"}) do
+		for _, code in ipairs({"A01G", "A01J", "A00T", "A01H", "A016", "A2S3", "A2E1", "A2K3"}) do
 			local def = Cast.definition(code)
 			AT_Check(def ~= nil and def.filler, code .. " is a filler")
 			for level = 1, 5 do

@@ -301,7 +301,7 @@ do
 		A2S3 = {icon = "BTNGlacier", x = 2, y = 2, targetType = 1, options = 1, order = "frostnova", range = 700, area = 250,
 			cooldown = {1.5, 1.5, 1.5, 1.5, 1.5}, mana = {17, 19, 22, 24, 26}},
 		A2K3 = {icon = "BTNEntanglingRoots", x = 2, y = 2, targetType = 1, options = 1, order = "entanglingroots", range = 600,
-			cooldown = {10, 10, 10, 10, 10}, mana = {55, 60, 65, 70, 75}},
+			cooldown = {1.5, 1.5, 1.5, 1.5, 1.5}, mana = {14, 16, 17, 18, 20}},
 	}
 
 	local function intField(hero, id, field, level)

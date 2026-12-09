@@ -256,7 +256,7 @@ do
 					AT_Equal(#got, 1, "one hit (stock roots deal 0)")
 					AT_Check(near(sum(got), expected), "Thornbind " .. sum(got) .. ", formula " .. expected)
 					AT_Equal(got[1].kind, Damage.ELEMENTAL, "elemental")
-					AT_Check(near(healed, sum(got) * Keeper.THORN_SHARE, 1.0), "half the damage heals the injured hero")
+					AT_Check(near(healed, sum(got) * Keeper.THORN_SHARE, 1.0), "40 % of the damage heals the injured hero")
 					AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(enemy, FourCC("BEer")) > 0 end, 0.6, 0.05), "enemy rooted")
 					-- Buff timers stand still on a paused unit.
 					PauseUnit(enemy, false)

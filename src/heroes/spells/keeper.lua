@@ -5,7 +5,7 @@ Keeper = {
 	LOW_LIFE = 0.35,
 	BARK_TIME = 10.00,
 	BARK_HEAL = 1.25,
-	THORN_SHARE = 0.50,
+	THORN_SHARE = 0.40,
 	THORN_RANGE = 700.00,
 	GROVE_RANGE = 400.00,
 	TREANT_LIFE_INT = 8.00,
@@ -261,7 +261,7 @@ do
 
 	Spells.register("A2K1", lifebloom)
 	Spells.register("A2K2", grove, {castTime = SkillScaling.row("A2K2").castTime})
-	Spells.register("A2K3", thornbind, {castTime = SkillScaling.row("A2K3").castTime})
+	Spells.register("A2K3", thornbind, {castTime = SkillScaling.row("A2K3").castTime, filler = SkillScaling.row("A2K3").filler})
 	Spells.register("A2K4", barkskin)
 	Spells.register("A2K5", insectSwarm)
 	Damage.onBefore(onBeforeDamage)

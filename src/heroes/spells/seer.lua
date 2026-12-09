@@ -1,6 +1,6 @@
 Seer = {
 	BOUNCE_RANGE = 500.00,
-	FALLOFF = 0.25,
+	FALLOFF = 0.30,
 	STATIC_MAX = 3,
 	STATIC_TIME = 8.00,
 	SPLIT_LENGTH = 800.00,
@@ -31,7 +31,7 @@ do
 		return BOUNCES[level]
 	end
 
-	-- Share of the base amount for each hit of one chain: 1, 0.75, 0.5625, ...
+	-- Share of the base amount for each hit of one chain: 1, 0.7, 0.49, ...
 	function Seer.chainShares(bounces)
 		local out, share = {}, 1.00
 		for i = 1, bounces + 1 do
@@ -257,7 +257,7 @@ do
 		})
 	end
 
-	Spells.register("A2E1", chainLightning, {castTime = SkillScaling.row("A2E1").castTime})
+	Spells.register("A2E1", chainLightning, {castTime = SkillScaling.row("A2E1").castTime, filler = SkillScaling.row("A2E1").filler})
 	Spells.register("A2E5", maelstrom, {castTime = SkillScaling.row("A2E5").castTime})
 	Spells.register("A2E2", earthsplitter)
 	Spells.register("A2E3", stormShield)

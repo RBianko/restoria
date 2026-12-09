@@ -16367,7 +16367,7 @@ do
 		{code = "A2O2", tier = 2, kind = "damage", shape = "hex", stat = "INT", flat = 275, k = 2.30, duration = 12, ticks = 12},
 		{code = "A2O3", tier = 2, kind = "damage", shape = "radiance", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
 		{code = "A2W2", tier = 2, kind = "damage", shape = "cloud", stat = "INT", flat = {20, 25, 30, 35, 40}, k = {0.20, 0.25, 0.30, 0.35, 0.40}},
-		{code = "A2E1", tier = 2, kind = "damage", shape = "chainlightning", stat = "INT", flat = 220, k = 1.85, castTime = 1.5},
+		{code = "A2E1", tier = 2, kind = "damage", shape = "chainlightning", stat = "INT", flat = {60, 70, 75, 85, 90}, k = {0.50, 0.55, 0.55, 0.55, 0.55}, castTime = 1.5, filler = true},
 		{code = "A2E2", tier = 2, kind = "damage", shape = "earthsplitter", stat = "INT", flat = 170, k = 1.40},
 		{code = "A2E3", tier = 2, kind = "damage", shape = "stormshield", stat = "INT", flat = {10, 11, 12, 13, 14}, k = {0.08, 0.09, 0.10, 0.11, 0.12}},
 		{code = "A2E4", tier = 2, kind = "damage", shape = "stormtotem", stat = "INT", flat = {20, 22, 24, 26, 28}, k = {0.15, 0.17, 0.19, 0.21, 0.23}},
@@ -16378,7 +16378,7 @@ do
 		{code = "A2K2", tier = 2, levels = 3, kind = "heal", shape = "grove", stat = "INT", flat = {10, 12, 14}, k = {0.10, 0.12, 0.14}, castTime = 2.0,
 			second = {kind = "heal", stat = "INT", flat = {150, 150, 150}, k = {1.50, 1.50, 1.50}}},
 		{code = "A2K5", tier = 2, kind = "damage", shape = "swarm", stat = "INT", flat = 180, k = 1.50, duration = 6, ticks = 6},
-		{code = "A2K3", tier = 2, kind = "damage", shape = "thornbind", stat = "INT", flat = 195, k = 1.65, castTime = 1.5},
+		{code = "A2K3", tier = 2, kind = "damage", shape = "thornbind", stat = "INT", flat = {65, 75, 80, 90, 100}, k = {0.55, 0.60, 0.60, 0.60, 0.65}, castTime = 1.5, filler = true},
 		{code = "A2H1", tier = 2, kind = "damage", shape = "ambush", stat = "AGI", damage = "physical", flat = 170, k = 1.00,
 			terms = {{stat = "ATK", k = 0.50}}},
 		{code = "A2N1", tier = 2, kind = "damage", shape = "piercing", stat = "AGI", damage = "physical", flat = 250, k = 2.05},
@@ -18746,7 +18746,7 @@ do
 end
 Seer = {
 	BOUNCE_RANGE = 500.00,
-	FALLOFF = 0.25,
+	FALLOFF = 0.30,
 	STATIC_MAX = 3,
 	STATIC_TIME = 8.00,
 	SPLIT_LENGTH = 800.00,
@@ -18777,7 +18777,7 @@ do
 		return BOUNCES[level]
 	end
 
-	-- Share of the base amount for each hit of one chain: 1, 0.75, 0.5625, ...
+	-- Share of the base amount for each hit of one chain: 1, 0.7, 0.49, ...
 	function Seer.chainShares(bounces)
 		local out, share = {}, 1.00
 		for i = 1, bounces + 1 do
@@ -19003,7 +19003,7 @@ do
 		})
 	end
 
-	Spells.register("A2E1", chainLightning, {castTime = SkillScaling.row("A2E1").castTime})
+	Spells.register("A2E1", chainLightning, {castTime = SkillScaling.row("A2E1").castTime, filler = SkillScaling.row("A2E1").filler})
 	Spells.register("A2E5", maelstrom, {castTime = SkillScaling.row("A2E5").castTime})
 	Spells.register("A2E2", earthsplitter)
 	Spells.register("A2E3", stormShield)
@@ -19485,7 +19485,7 @@ Keeper = {
 	LOW_LIFE = 0.35,
 	BARK_TIME = 10.00,
 	BARK_HEAL = 1.25,
-	THORN_SHARE = 0.50,
+	THORN_SHARE = 0.40,
 	THORN_RANGE = 700.00,
 	GROVE_RANGE = 400.00,
 	TREANT_LIFE_INT = 8.00,
@@ -19741,7 +19741,7 @@ do
 
 	Spells.register("A2K1", lifebloom)
 	Spells.register("A2K2", grove, {castTime = SkillScaling.row("A2K2").castTime})
-	Spells.register("A2K3", thornbind, {castTime = SkillScaling.row("A2K3").castTime})
+	Spells.register("A2K3", thornbind, {castTime = SkillScaling.row("A2K3").castTime, filler = SkillScaling.row("A2K3").filler})
 	Spells.register("A2K4", barkskin)
 	Spells.register("A2K5", insectSwarm)
 	Damage.onBefore(onBeforeDamage)
