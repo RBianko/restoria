@@ -9,6 +9,7 @@ import argparse
 import ctypes
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -31,6 +32,8 @@ DEFAULT_GAME = (
     else r"C:\Games\Warcraft III\_retail_\x86_64\Warcraft III.exe"
 )
 RESULT_NAME = "restoria_autotest.txt"
+SAVE_ROOT = "RestoriaORPG_autotest"
+SAVE_NONCE = WORK / "save_nonce.txt"
 
 
 def documents_dir():
@@ -41,10 +44,26 @@ def documents_dir():
     return Path.home() / "Documents"
 
 
-def result_file():
+def custom_map_data():
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "Blizzard" / "Warcraft III" / "CustomMapData" / RESULT_NAME
-    return documents_dir() / "Warcraft III" / "CustomMapData" / RESULT_NAME
+        return Path.home() / "Library" / "Application Support" / "Blizzard" / "Warcraft III" / "CustomMapData"
+    return documents_dir() / "Warcraft III" / "CustomMapData"
+
+
+def result_file():
+    return custom_map_data() / RESULT_NAME
+
+
+def clear_save_folder():
+    """Remove this build's own save folder (never the player's RestoriaORPG saves) and the parent once empty."""
+    if not SAVE_NONCE.exists():
+        return
+    parent = custom_map_data() / SAVE_ROOT
+    folder = parent / SAVE_NONCE.read_text(encoding="utf-8").strip()
+    if folder.parent == parent and folder.exists():
+        shutil.rmtree(folder)
+    if parent.exists() and not any(parent.iterdir()):
+        parent.rmdir()
 
 
 def read_autotest_order(name="build_order.txt"):
@@ -56,8 +75,8 @@ def read_autotest_order(name="build_order.txt"):
     return entries
 
 
-def selection_header(args):
-    lines = []
+def selection_header(args, nonce):
+    lines = [f'AT_SaveRoot = "{SAVE_ROOT}\\\\{nonce}"']
     if args.only:
         names = [n.strip() for n in args.only.split(",") if n.strip()]
         lines.append("AT_Only = {" + ", ".join(f'["{n}"] = true' for n in names) + "}")
@@ -125,7 +144,8 @@ def prepare(args):
     errors = check_sources(entries)
     if errors:
         sys.exit("\n".join(errors))
-    text = build(entries) + selection_header(args)
+    nonce = secrets.token_hex(4)
+    text = build(entries) + selection_header(args, nonce)
     if args.bench:
         text += bench_skill_table()
     for p in read_autotest_order("bench_order.txt" if args.bench else "build_order.txt"):
@@ -141,6 +161,7 @@ def prepare(args):
     shutil.copytree(ROOT / "map", MAP_COPY)
     (MAP_COPY / "war3map.lua").write_text(text, encoding="utf-8", newline="\n")
     files = mpq.pack(MAP_COPY, DEFAULT_W3X)
+    SAVE_NONCE.write_text(nonce, encoding="utf-8")
     print(f"prepared {MAP_COPY} and packed {len(files)} files into {DEFAULT_W3X}")
     print("next: python -u tools/autotest.py run")
 
@@ -259,6 +280,7 @@ def run(args):
     out = result_file()
     if out.exists():
         out.unlink()
+    clear_save_folder()
     game = os.environ.get("RESTORIA_WC3", DEFAULT_GAME)
     proc = subprocess.Popen([game, "-launch", "-windowmode", "windowed", "-loadfile", str(w3x)])
     print(f"started game pid={proc.pid}", flush=True)
@@ -303,6 +325,8 @@ def run(args):
             proc.kill()
             proc.wait()
             print("game stopped")
+        if not args.keep:
+            clear_save_folder()
     write_bench(lines)
     timing_report(lines, ended - begun if begun and ended else None)
     done =[l for l in lines if l.startswith("DONE ")]

@@ -448,6 +448,21 @@ Built without a game (`game_systems.md` "Equipment"), then run: `bu_*` (`autotes
   `BlzFrameSetTexture` on a templated backdrop replaces its background and drops its edge. An 8x8 BLP1 (palette, 8-bit
   alpha, all zero, mipmaps to 1x1) written by script draws fully transparent.
 
+### Files and sync (save slots, 2026-12-10, single player on macOS)
+- `Preloader` runs a Lua map's preload file through Jass2Lua: the text between `//!beginusercode` (or `//! beginusercode`)
+  and `//!endusercode` runs as raw Lua, so a file can set `BlzSetAbilityTooltip('Amls', ...)` and the map reads the
+  tooltip back right after `Preloader` returns (450 chars intact). `PreloadGenEnd` creates missing subfolders; `.txt`
+  is readable. A plain JASS line `call SetPlayerName(Player(12), "...")` in the file works as a carrier too.
+- `BlzSetAbilityTooltip(id, "", 0)` does nothing: an empty string never replaces the tooltip.
+- Read-once cache: a path read once in a game gives the same content on every later `Preloader`, even after
+  `PreloadGenEnd` rewrote it (seen 1 s later too). A path never read reads the file as it is now (written earlier in the
+  game, in `main`, or twice: the last write); a path read while the file was missing is not cached as missing.
+- `BlzSendSyncData` works in single player and inside `main` (the event fires at game time 0.0); later sends arrive
+  ~0.28 s after the call. Data over 255 bytes is cut to 255 and the call still returns true. `\n`, `\r`, `|`, `=`, `~`
+  arrive intact.
+- A shown dialog pauses a single-player game: game timers (and `AT_Wait`) stop until it closes. A dialog holds 12
+  buttons on a 1249 x 845 pt window without paging.
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 
