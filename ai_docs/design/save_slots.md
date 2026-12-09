@@ -416,7 +416,10 @@ Each is a throwaway autotest or a dev build; everything except E5 and E8 runs in
 | E4 | Data up to 255 bytes arrives intact; longer data is cut to 255 bytes and `BlzSendSyncData` still returns true. `\n`, `\r`, `|`, `=`, `-`, `_`, `~` survive. A 251-char prefix is accepted. | Packets of 4 + 240 chars; the module never sends more. |
 | E6 | 10 slot buttons + New hero + Cancel fit in a 1249 x 845 pt window (1.48:1, between 4:3 and 16:9), a 12-char name with "Sorcerer 60 (100 h)" fits the button width (capture `save_menu_12.png`). Not tried at exactly 4:3 or 16:9 (the dialog is laid out in the 4:3 centre frame, so its height does not change with the width). A shown dialog pauses a single-player game: game timers stop until it closes. | 10 slots, no paging. |
 
-E5, E7 and E8 need two clients, Windows or replays: owner checks in `backlog.md`.
+E5, E7 and E8 need two clients, Windows or replays: owner checks in `backlog.md`. E7 also covers the codec: the game
+stores a negative-hash code's check digits through an engine float quirk (`systems/libs.md` "Files and sync"), so a
+code made on macOS (`hwsa-...-xTgK-ZUbw`, "Tester", Berserk 17) must load on Windows under the same name, or mixed-OS
+games can desync on `-load`.
 
 If E1 fails (user code not executed), fall back to the TBR carrier: `SetPlayerName(Player(PLAYER_NEUTRAL_AGGRESSIVE),
 payload)` injected as plain JASS lines (no user code needed), read with `GetPlayerName` and restored; payload ≤ 259
@@ -456,5 +459,11 @@ Section 3 with UI v1 (stock dialog); v2 (frame window) not built. Differences fr
 - In game on macOS (2026-12-10): the `slots_*` tests, every `save_load*` test and the five other tests that `-save`
   (`bs_cospar_drop_row`, `bu_orb_step_not_on_pet`, `ir2_set_tiers`, `sets_load_restores`, `stats_load_restores`):
   30/30, no Lua errors.
+- Review round 1: the default slot name comes from a fixed ASCII table by hero rawcode (`GetObjectName` is localized
+  when `unam` is missing, which made `-save` choose different slots per client); `H00P` got `unam` "Paladin"; names and
+  commands are lowered ASCII-only; the read timeout is armed before the local read and each read is `pcall`ed;
+  `-delete #N` frees an unnamed damaged slot and backs up its original text; `-save` / `-delete` close the menu and a
+  click finds its slot by name; a leaving player is failed at once; players outside the slots are told so; the
+  manual-load comment is split so no Preload string exceeds 200 chars; quest "Save/Load" text updated.
 - Docs: `systems/game_systems.md` "Save / Load", engine facts in `systems/libs.md` "Files and sync", the autotest save
   folder in `tools.md`, the open multiplayer checks in `backlog.md`.

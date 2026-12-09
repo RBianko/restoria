@@ -504,14 +504,23 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     `OneDrive\Документы\Warcraft III\CustomMapData\RestoriaORPG\<name>\`.
   - E8: watch the replay of E5 and, if possible, reconnect a client during E5: the recorded sync data recreates the
     heroes, local reads during the replay do no harm.
+- Save slots: a slot file whose Lua user code raises crashes the game inside `Preloader` (2026-12-10, macOS), before
+  any map code can react; a player who hand-edits a slot file badly crashes at every game start until he fixes or
+  deletes the file. Open: whether a Lua syntax error in the block does the same, and whether the generated block could
+  be made harmless to edit (e.g. the payload read from a plain JASS carrier line instead of user code).
 - Save codec, 64-bit plain Lua vs the game (found 2026-12-10, codec not changed): for some payloads the two compute
   different check digits. The game re-encodes the values of the literal `V1_BERSERK` of `tests/save_load_test.lua` for
   "Tester" as `...-xTgK-ZUbw` instead of `...-xTpD-ZUbw`, so both literal codes there load only in plain Lua; a real
   code written by the old `-save` in game (`Игрок`, Elf 50) loads in game and fails in plain Lua; `{1, 2, 3}` encodes
   the same in both. Every code a player has was made in game, so in-game loading is unaffected (`slots_old_codes_load`,
-  `save_codec_many_codes_round_trip`). Suspect the negative-hash branch of `checksumOf` under 32-bit integers and floats.
-  Fixing it would change in-game codes, so it needs a decision; until then plain tests of literal codes say nothing
-  about the game.
+  `save_codec_many_codes_round_trip`). Cause (`systems/libs.md` "Files and sync"): only the game takes the `hash < 0`
+  branch of `checksumOf`, where `WRAP` acts as 2^32 mod 28^6 + 160, so a negative-hash code stores the unsigned check
+  + 160; pinned by `slots_codec_negative_hash_fact`. Never change it in the game (it would break existing codes); later
+  task: make plain Lua reproduce the game's value so plain tests of literal codes mean something.
+  - Owner check on Windows (with E7): the quirk comes from engine floats, so Windows may compute another value. Load
+    the Mac-made code `hwsa-aspg-i2xr-Vipf-EA6u-ZVHF-gMpx-n8AH-AJWG-dUyo-xTgK-ZUbw` as a player named `Tester` (or run
+    `slots_codec_negative_hash_fact` there): it must load a Berserk level 17. If it fails, about half of all codes made
+    on one OS show as damaged on the other, and in a mixed-OS game `-load` would run on some clients only (desync).
 
 ## Decisions for the owner
 - Avoidance cap (2026-12-07, `feat/combat-stats`): Dodge + Parry together avoid at most 50 % of auto attacks

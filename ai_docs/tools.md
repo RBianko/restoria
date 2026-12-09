@@ -30,7 +30,12 @@ An autotest build never touches the player's `CustomMapData\RestoriaORPG` saves:
 `.autotest/save_nonce.txt` and prepends `AT_SaveRoot = "RestoriaORPG_autotest\\<nonce>"`; the harness sets `SaveSlots.ROOT`
 to it at file root, so the boot read, every `-save` and the slot tests use `CustomMapData\RestoriaORPG_autotest\<nonce>\`.
 `run` deletes that folder before launching the game and after stopping it (not with `--keep`), and the
-`RestoriaORPG_autotest` parent once it is empty. Slot tests use a fresh sub-root per test (`SaveSlots.reload` on
+`RestoriaORPG_autotest` parent once it is empty; `prepare` deletes the folder an earlier `run --keep` left (only an
+8-hex-digit nonce this tool wrote). A harness built without the `prepare` header writes into
+`RestoriaORPG_autotest\manual`, which no tool deletes: remove it by hand. A test may log
+`INFO DISKCHECK <path under CustomMapData>|manual=<code>` (the joined `Manual load` lines of a slot file) or `|raw=<text>`
+(all its Preload strings joined); `run` checks the file on disk before deleting the folder, prints `DISKCHECK ok` or
+`DISKCHECK FAIL`, and a failure makes the exit code 1. Slot tests use a fresh sub-root per test (`SaveSlots.reload` on
 `AT_SaveRoot .. "\\<tag>"`) because the engine serves the first read of a path for the whole game. A shown dialog pauses a
 single-player game: a test that opens the saves menu must close it in the same frame (`SaveSlots.click`); the harness fails
 a test that leaves it open and closes it.
