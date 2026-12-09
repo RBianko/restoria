@@ -27412,8 +27412,11 @@ do
 		return slot.name or ("#" .. i)
 	end
 
+	-- A longer label wraps out of the dialog button (32 chars measured to fit).
 	function SaveSlots.label(slot)
-		return slot.name .. " - " .. describe(slot) .. " (" .. SlotFormat.formatPlayed(slot.played) .. ")"
+		local base = slot.name .. " - " .. describe(slot)
+		local full = base .. " (" .. SlotFormat.formatPlayed(slot.played) .. ")"
+		return #full <= 32 and full or base
 	end
 
 	local function writeSlot(pid, n, payload, summary)

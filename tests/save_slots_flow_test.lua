@@ -207,6 +207,10 @@ assert(menu and dialogs[1].visible and dialogs[1].shownTo == P, "start menu show
 eq(#dialogs[1].buttons, 4, "two loadable slots + New hero + Cancel")
 eq(dialogs[1].buttons[1].text, "dru - Warlock 45 (12 h 30 min)", "newest first, label")
 eq(dialogs[1].buttons[2].text, "old - Berserk 10 (1 min)", "second label")
+eq(SaveSlots.label({name = "soul_warden1", hero = FourCC("H001"), level = 125, played = 362000}), "soul_warden1 - Soul Warden 125",
+	"a label too long for the dialog button drops the play time")
+eq(SaveSlots.label({name = "warlock", hero = FourCC("H00J"), level = 45, played = 7260}), "warlock - Warlock 45 (2 h 1 min)",
+	"the longest label measured to fit keeps it")
 eq(dialogs[1].buttons[3], menu.newHero, "New hero button")
 eq(SaveSlots.click(P, menu.newHero), nil, "New hero loads nothing")
 assert(not dialogs[1].visible and udg_HeroPlayer[1] == nil, "menu closed, no hero")

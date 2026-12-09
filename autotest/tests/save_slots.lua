@@ -123,6 +123,47 @@ do
 		AT_Equal(udg_HeroPlayer[1], keep, "New hero loads nothing")
 	end)
 
+	-- Only with --only: the shown menu pauses the game until a capture watcher presses C (the Cancel hotkey).
+	local captureTest = AT_Only and AT_Only.slots_menu_screenshot and AT_Test or function() end
+	captureTest("slots_menu_screenshot", function()
+		SaveSlots.ROOT = AT_SaveRoot .. "\\menu"
+		local rows = {{"H00D", 87, "soul_warden1", 362000}, {"H00J", 45, "warlock", 7300}, {"H001", 12, "main", 900}}
+		for i, row in ipairs(rows) do
+			local hero = newHero(row[1], row[2])
+			writeSlot(i, SlotFormat.encodePayload({name = row[3], seq = i, played = row[4], code = SaveLoad.codeFor(P)}))
+			RemoveUnit(hero)
+		end
+		local keep = udg_HeroPlayer[1]
+		udg_HeroPlayer[1] = nil
+		local seen = nil
+		local add, open = DialogAddButton, SaveSlots.openMenu
+		DialogAddButton = function(d, text, key)
+			return add(d, text, text == "Cancel" and 67 or key)
+		end
+		SaveSlots.openMenu = function(p, atStart)
+			local shown = open(p, atStart)
+			DialogAddButton = add
+			local menu = SaveSlots.menu(p)
+			seen = {atStart = atStart, buttons = menu and #menu.buttons}
+			if menu then
+				AT_Log("INFO SCREENSHOT save_menu_start")
+			end
+			return shown
+		end
+		local ok, err = pcall(freshRoot, "menu")
+		DialogAddButton, SaveSlots.openMenu = add, open
+		local closed = AT_WaitUntil(function() return SaveSlots.menu(P) == nil end, 30, 0.1)
+		if not closed then
+			SaveSlots.click(P, nil)
+		end
+		udg_HeroPlayer[1] = keep
+		AT_Check(ok, err)
+		AT_Check(seen ~= nil and seen.atStart, "start menu opened")
+		AT_Equal(seen.buttons, 3, "three slot buttons")
+		AT_Check(closed, "Cancel closed the menu")
+		AT_Equal(udg_HeroPlayer[1], keep, "Cancel loads nothing")
+	end)
+
 	AT_Test("slots_save_named_then_load", function()
 		freshRoot("named")
 		local hero = newHero("H00J", 20)
