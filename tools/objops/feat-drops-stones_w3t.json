@@ -1,0 +1,22 @@
+[
+{"op": "new", "obj": "I5E2", "base": "rat3", "like": "I020"},
+{"op": "set", "obj": "I5E2", "field": "unam", "level": 0, "value": "|cff0070ddGreater Enhancement Stone|r"},
+{"op": "set", "obj": "I5E2", "field": "utip", "level": 0, "value": "|cff0070ddGreater Enhancement Stone|r"},
+{"op": "set", "obj": "I5E2", "field": "ides", "level": 0, "value": "Used to create items of the 35th to 45th level."},
+{"op": "set", "obj": "I5E2", "field": "utub", "level": 0, "value": "Used to create items of the 35th to 45th level."},
+{"op": "set", "obj": "I5E2", "field": "igol", "level": 0, "value": 150},
+{"op": "set", "obj": "I5E2", "field": "iico", "level": 0, "value": "ReplaceableTextures\\CommandButtons\\BTNManaStone.blp"},
+{"op": "set", "obj": "I5E2", "field": "iclr", "level": 0, "value": 90},
+{"op": "set", "obj": "I5E2", "field": "iclg", "level": 0, "type": "int", "value": 160},
+{"op": "delete-field", "obj": "I5E2", "field": "iclb", "level": 0},
+{"op": "new", "obj": "I5E3", "base": "rat3", "like": "I020"},
+{"op": "set", "obj": "I5E3", "field": "unam", "level": 0, "value": "|cffff8000Superior Enhancement Stone|r"},
+{"op": "set", "obj": "I5E3", "field": "utip", "level": 0, "value": "|cffff8000Superior Enhancement Stone|r"},
+{"op": "set", "obj": "I5E3", "field": "ides", "level": 0, "value": "Used to create items of the 50th level."},
+{"op": "set", "obj": "I5E3", "field": "utub", "level": 0, "value": "Used to create items of the 50th level."},
+{"op": "set", "obj": "I5E3", "field": "igol", "level": 0, "value": 300},
+{"op": "set", "obj": "I5E3", "field": "iico", "level": 0, "value": "ReplaceableTextures\\CommandButtons\\BTNSoulGem.blp"},
+{"op": "delete-field", "obj": "I5E3", "field": "iclr", "level": 0},
+{"op": "set", "obj": "I5E3", "field": "iclg", "level": 0, "type": "int", "value": 150},
+{"op": "set", "obj": "I5E3", "field": "iclb", "level": 0, "value": 40}
+]

@@ -66,7 +66,7 @@ RESOURCES = {code for code, o in ITEMS.items() if o["_base"] == "rat3"}
 
 class Drops(unittest.TestCase):
     def test_rows_parsed(self):
-        self.assertEqual(len(CREEPS), 19)
+        self.assertEqual(len(CREEPS), 21)
         zones, bosses = lua("src/systems/drops.lua").split("local BOSSES")
         self.assertEqual(sum(len(row) for row in CREEPS.values()), zones.count('{name = "'))
         self.assertTrue(all(items for row in CREEPS.values() for _, _, items in row))
@@ -94,7 +94,8 @@ class Drops(unittest.TestCase):
         for unit, row in CREEPS.items():
             for name, _, items in row:
                 for code, _ in items:
-                    self.assertEqual(kind(code), name, f"{unit} {code} sits in group {name}")
+                    want = {"resources": "materials", "elixirs": "gear"}.get(name, name)
+                    self.assertEqual(kind(code), want, f"{unit} {code} sits in group {name}")
 
     def test_set_items_on_creeps_are_crafted_and_their_recipe_drops_too(self):
         dropped = {code for row in CREEPS.values() for _, _, items in row for code, _ in items}
@@ -671,6 +672,87 @@ class Elixirs(unittest.TestCase):
             self.assertEqual(ability.get("Ihpg", ability.get("Impg")), amount, code)
             self.assertEqual(ITEMS[code]["ihtp"], 1, f"{code}: a pet below the hero's level must carry it")
         self.assertEqual(pet["I017"], 125)
+
+
+class CreepResourcesElixirsStones(unittest.TestCase):
+    def test_creep_resources_are_low_or_mid_tier_and_never_repeat_materials(self):
+        low, mid = {"I01F", "I01H", "I01G", "I01U", "I016"}, {"I01I", "I01J", "I01K", "I01V", "I023"}
+        early = set(re.findall(r'unit = "(\w{4})"', lua("src/systems/drops.lua").split('{zone = "Bandit Camps"')[0]))
+        rows = 0
+        for unit, row in CREEPS.items():
+            groups = {name: (chance, [c for c, _ in items]) for name, chance, items in row}
+            if "resources" not in groups:
+                continue
+            rows += 1
+            chance, codes = groups["resources"]
+            self.assertEqual(chance, 2.5, unit)
+            self.assertLessEqual(set(codes), low if unit in early else mid, unit)
+            self.assertFalse(set(codes) & set(groups.get("materials", (0, []))[1]), unit)
+        self.assertEqual(rows, 14)
+
+    def test_every_creep_drops_the_elixirs_of_its_zone_town(self):
+        tiers = {"Wolf Forest": "The Great Forest", "Deep Forest": "The Great Forest", "Poisonous Lands": "Middlestone",
+                 "Magic Grove": "Middlestone", "Bandit Camps": "Middlestone", "Frozen Valley": "Icy Hills",
+                 "The Deadly Way": "Gravewatch"}
+        zones = {}
+        for zone, body in re.findall(r'\{zone = "([^"]+)", creeps = \{(.*?)\n\t\t\}\},', lua("src/systems/drops.lua"), re.S):
+            for unit in re.findall(r'unit = "(\w{4})"', body):
+                zones[unit] = zone
+        self.assertEqual(set(zones), set(CREEPS))
+        for unit, row in CREEPS.items():
+            groups = {name: (chance, items) for name, chance, items in row}
+            chance, items = groups["elixirs"]
+            self.assertEqual(chance, 2.5, unit)
+            self.assertEqual(len(items), 2, unit)
+            self.assertEqual(items[0][1], items[1][1], unit)
+            for code, _ in items:
+                self.assertEqual({town_of(shop) for shop in sellers(code) - {"n00T"}}, {tiers[zones[unit]]}, f"{unit} {code}")
+            self.assertTrue(re.search(r"Health", ITEMS[items[0][0]]["unam"]) and re.search(r"Mana", ITEMS[items[1][0]]["unam"]), unit)
+
+    STONES = {"I020": ("|cFF4FAD00Enhancement Stone|r", 75), "I5E2": ("|cff0070ddGreater Enhancement Stone|r", 150),
+              "I5E3": ("|cffff8000Superior Enhancement Stone|r", 300)}
+
+    def test_enhancement_stones(self):
+        icons = set()
+        stacks = dict(re.findall(r'FourCC\("(\w{4})"\), (\d+)\)', lua("src/libs/inventory/inventory.lua")))
+        for code, (name, gold) in self.STONES.items():
+            o = ITEMS[code]
+            self.assertEqual((o["_base"], o["unam"], o["utip"], o["igol"]), ("rat3", name, name, gold), code)
+            self.assertNotIn("tier", (o["ides"] + o["utub"]).lower(), code)
+            self.assertEqual((o["iuse"], o["ihtp"], stacks[code]), (1, 1, "5"), code)
+            icons.add(o["iico"])
+        self.assertEqual(len(icons), 3)
+        for code, o in ITEMS.items():
+            for field in ("unam", "utip", "ides", "utub"):
+                self.assertNotIn("Reinforcement", str(o.get(field, "")), f"{code} {field}")
+
+    def test_recipes_take_the_stone_of_the_result_level(self):
+        uses = 0
+        for result, needs in RECIPES.items():
+            level = ITEMS[result].get("ihtp", 1)
+            stones = [code for code, _ in needs if code in self.STONES]
+            if not stones:
+                continue
+            uses += 1
+            want = "I020" if level <= 30 else "I5E2" if level <= 45 else "I5E3"
+            self.assertEqual(stones, [want], f"{result} level {level}")
+            scroll = [c for c, _ in needs if ITEMS[c]["_base"] == "iwbr"][0]
+            plain = item_style.strip_colors(self.STONES[want][0])
+            for field in ("ides", "utub"):
+                self.assertIn(plain, ITEMS[scroll][field], f"{scroll} {field} names {plain}")
+                for other, (name, _) in self.STONES.items():
+                    if other != want:
+                        self.assertNotIn(f"|n{item_style.strip_colors(name)}", ITEMS[scroll][field], f"{scroll} {field}")
+        self.assertEqual(uses, 24)
+
+    def test_boss_stones_by_tier(self):
+        want = {"vulfern": "I020", "bernaoz": "I020", "taro": "I020", "amatista": "I020", "noaru": "I020",
+                "cospar": "I5E2", "askara": "I5E2", "cronk": "I5E2", "balar": "I5E3", "grif": "I5E3"}
+        for boss, row in BOSSES.items():
+            stones = {code for *_, items in row for code, _, _ in items if code in self.STONES}
+            self.assertEqual(stones, {want[boss]}, boss)
+        for unit, row in CREEPS.items():
+            self.assertFalse({code for *_, items in row for code, _ in items} & set(self.STONES), unit)
 
 
 if __name__ == "__main__":

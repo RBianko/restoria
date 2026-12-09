@@ -151,7 +151,7 @@ do
 			end
 			local shards = give("I03I", 9)
 			give("I01Y", 2)
-			give("I020", 2)
+			give("I5E2", 2)
 			give("I03M", 0)
 			local found = false
 			for slot = 0, 5 do

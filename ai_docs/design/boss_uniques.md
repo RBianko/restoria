@@ -330,7 +330,7 @@ berserker's armor instead of speed); Grove ring tank (Dodge instead of regenerat
 | `noaru` | `{name = "unique", chance = 12, items = {"<Orb>"}}` | 12 % |
 
 Not scaled by participants, like the existing groups (Cospar, Askara, Cronk 12; Balar 10; Grif 28 over three). 12 % on
-a 240 s respawn is one unique in about 8 kills.
+a 240 s respawn is one unique in about 8 kills. Owner 2026-12-09: every unique group x0.8 (12 -> 9.6, Balar 8, Grif 22.4).
 
 Gold, about 1.6 x the normal items of the level (the 35-45 uniques are 4000 against 2500-3200): Fang 800 (level 5
 normal 200-550), Hide 1100 (level 10: 350-820), Fetish 1200, Sting 1300 (level 20: 200-820), Orb 3000 (level 25:

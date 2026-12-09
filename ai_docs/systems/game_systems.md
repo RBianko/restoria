@@ -88,17 +88,25 @@ a refused item stays on the ground with the same floating text and the unit stop
 All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handler, registered by `Drops.init`.
 - **Data**: `ZONES = {{zone, creeps = {{unit, groups}}}}` and `BOSSES = {{boss = "<Boss.define id>", items}}`.
   - **Creep drop groups** (owner 2026-12-07, every open-world creep): a creep row is a list of groups
-    `{name = "recipes", chance = 5, items = {...}}`. Each group rolls once on its own (`random() <= chance`); a hit drops
+    `{name = "recipes", chance = 2.5, items = {...}}`. Each group rolls once on its own (`random() <= chance`); a hit drops
     exactly one item of the group, picked by weight. Groups are independent, so one kill can drop one item from several
     groups. A group item is a rawcode (weight 1), `{"I540", 12}` (weight; fractions allowed) or `{make = "<maker>", weight = n}`;
     either table form may carry `when`. An item whose `when` is false is left out of the pick; a group with no open item
     does not roll.
   - **Group kinds**, sorted from item data (`tests/item_rules_test.py` checks every item sits in its kind): `recipes` =
-    recipe scrolls (`iwbr` scrolls in `Craft` recipes), 5 %; `materials` = resources (`rat3` base: Animal Skin I01F, Torn
+    recipe scrolls (`iwbr` scrolls in `Craft` recipes), 2.5 % (owner 2026-12-09, was 5 %); `materials` = resources (`rat3` base: Animal Skin I01F, Torn
     Cloth I01H, Frost Shard I03I, Grave Dust I540, Ghoul Claw I541, Ectoplasm I542), 10 %, or the creep's old material chance
     where that was above 10 (tuned by level); `gear` = everything else (equipment and consumables), 5 % up to Magic Grove,
     the old sum of the gear rows in Frozen Valley and The Deadly Way; `crafted` = finished craft results, the old sum
     (0.1 % per item, the group at most 0.5 %). Weights inside a group are the old per-item chances, so proportions hold.
+  - **`resources`** (owner 2026-12-09, "точечно"): 2.5 %, equal weights, on 14 of the 21 creep types (two per zone): low
+    tier materials (Animal Skin I01F, Torn Cloth I01H, Iron Ore I01G, Wood I01U, Thread I016) in the zones up to Magic
+    Grove, mid tier (Cloth I01I, Leather I01J, Steel I01K, Treated Wood I01V, Sharpening Stone I023) from the Bandit Camps
+    on, picked by the creep's theme (beasts skin / leather, spiders thread, humanoids and bandits cloth / steel /
+    sharpening stone, forest things wood, undead cloth / steel); never an item of the creep's `materials` group, never a
+    high-tier material or an Enhancement Stone (`tests/drops_test.lua`, `tests/item_rules_test.py`).
+  - **`elixirs`** (owner 2026-12-09): 2.5 % on every creep type, the HP and the mana elixir at equal weight, of the tier
+    sold in the town that serves the zone ("Elixirs" below has the zone table).
   - **Boss groups** (owner 2026-12-07, `design/boss_loot.md`): a boss row `{boss = "<Boss.define id>", groups = {...}}`
     is a list of groups, each exactly one kind: `always = true` (every open entry drops), `slot = true` (draws
     `Drops.slotSize(players)` different open entries by weight: 1 at 1-3 players, 2 at 4-7) or `chance = n` (the creep
@@ -142,7 +150,7 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
   scales the `scaled` counts; tests replace `Drops.participants` like `Drops.random`.
 - **Spawn** (`Drops.spawn(hits, x, y, source)`, a hit is an entry (count 1) or `{entry, count}`): an item created with
   charges (resources, `rat3` with `iuse` 1) takes the count as charges, split into more stacks at its stack limit
-  (`s__ItemStack__staticgetindex`: `I020` 5, others 25); an item without charges (keys, gear, makers) and a powerup (Gold Coin
+  (`s__ItemStack__staticgetindex`: `I020`, `I5E2`, `I5E3` 5, others 25); an item without charges (keys, gear, makers) and a powerup (Gold Coin
   `I029`, created with 1 charge; `IsItemPowerup`) are made `count` times. Returns the items and one `{item, count}` line per hit (the announce lines).
 - **Makers** (extension point for random-affix items): `Drops.maker(name, function(x, y, dyingUnit) return item end)` at file
   root; the maker creates the item itself (e.g. a base item plus rolled affixes) and returns it. No production maker
@@ -160,29 +168,31 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
   these recipes.
 
 Per kill: a group's chance is the chance that the kill drops one item of it; an item's own chance is the group chance x
-its weight / the group's summed weights (a Sowuh recipe: 5 x 1/4 = 1.25 %). "Any" is the chance that a kill drops anything.
+its weight / the group's summed weights (a Sowuh recipe: 2.5 x 1/4 = 0.625 %). "Any" is the chance that a kill drops anything.
 
 | Zone | Creep | Groups: chance %, items (weight where not 1) | Any |
 |---|---|---|---|
-| Wolf Forest | `n001` Forest wolf | materials 10: I01F; gear 5: I00F, I00I | 14.5 |
-| | `n002` Big wolf | gear 5: I00C, I008, I00G | 5 |
-| | `n005` Old Wolf | materials 10: I01F; gear 5: I00A, I015 | 14.5 |
-| Deep Forest | `n009` Beorn | materials 10: I01F; gear 5: I00H 5, I00D 6 | 14.5 |
-| | `n007` Evil beorn | materials 10: I01F; gear 5: I00J, I02C, I01P | 14.5 |
-| | `n00H` Beorn Shaman | materials 10: I01H; gear 5: I018 10, I00B 5, I000 5 | 14.5 |
-| Poisonous Lands | `n00C` Spider | recipes 5: I01M; gear 5: I02H, I00B, I000; crafted 0.1: I01L | 9.84 |
-| | `n00D` Poisonous spider | recipes 5: I01N; gear 5: I02G, I02E, I00L; crafted 0.1: I01O | 9.84 |
-| Magic Grove | `n006` Sowuh | recipes 5: I02R, I025, I02W, I022; crafted 0.4: I02N, I024, I027, I01E | 5.38 |
-| | `n003` Wild Owl | recipes 5: I02T, I01T, I01A, I02Q; crafted 0.4: I02O, I01Q, I021, I026 | 5.38 |
-| Frozen Valley | `ngh2` Cold Ghost | recipes 5: I044, I045; materials 10: I03I; gear 1: I03C | 15.36 |
-| | `ndmu` Fallen Guardian | recipes 5: I045; materials 12: I03I; gear 2: I039, I03A | 18.07 |
-| | `n019` Frost Wraith | recipes 5: I561 0.75, I562 0.75, I044 0.5; materials 14: I03I; crafted 0.2: I03R, I03U | 18.46 |
-| | `n01A` Frostbound Guardian | recipes 5: I560, I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N, I03U | 20.76 |
-| The Deadly Way | `n5C1` Bonewalker | recipes 5: I555; materials 12: I540; gear 2: I502, I500 | 18.07 |
-| | `n5C4` Plague Ghoul | recipes 5: I565 0.75, I555 0.5; materials 12: I540 12, I541 10; gear 1: I503; crafted 0.1: I516 | 17.32 |
-| | `n5C5` Necrotic Acolyte | recipes 5: I554, I553 0.5; materials 14: I540; gear 1: I505 | 19.12 |
-| | `n5C6` Wailing Banshee | recipes 5: I564 0.75, I554 0.5; materials 14: I540 14, I542 10; gear 0.5: I505; crafted 0.1: I513 | 18.79 |
-| | `n5C7` Plague Abomination | recipes 5: I563, I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510 | 24.46 |
+| Wolf Forest | `n001` Forest wolf | materials 10: I01F; gear 5: I00F, I00I; elixirs 2.5: I017, I018 | 16.64 |
+| | `n002` Big wolf | gear 5: I00C, I008, I00G; resources 2.5: I01F; elixirs 2.5: I017, I018 | 9.69 |
+| | `n005` Old Wolf | materials 10: I01F; gear 5: I00A, I015; resources 2.5: I01H; elixirs 2.5: I017, I018 | 18.72 |
+| Deep Forest | `n009` Beorn | materials 10: I01F; gear 5: I00H 5, I00D 6; elixirs 2.5: I017, I018 | 16.64 |
+| | `n007` Evil beorn | materials 10: I01F; gear 5: I00J, I02C, I01P; resources 2.5: I01U; elixirs 2.5: I017, I018 | 18.72 |
+| | `n00H` Beorn Shaman | materials 10: I01H; gear 5: I018 10, I00B 5, I000 5; resources 2.5: I016; elixirs 2.5: I017, I018 | 18.72 |
+| Poisonous Lands | `n00C` Spider | recipes 2.5: I01M; gear 5: I02H, I00B, I000; crafted 0.1: I01L; resources 2.5: I016; elixirs 2.5: I566, I567 | 12.04 |
+| | `n00D` Poisonous spider | recipes 2.5: I01N; gear 5: I02G, I02E, I00L; crafted 0.1: I01O; resources 2.5: I01F, I016; elixirs 2.5: I566, I567 | 12.04 |
+| Magic Grove | `n006` Sowuh | recipes 2.5: I02R, I025, I02W, I022; crafted 0.4: I02N, I024, I027, I01E; resources 2.5: I01U; elixirs 2.5: I566, I567 | 7.68 |
+| | `n003` Wild Owl | recipes 2.5: I02T, I01T, I01A, I02Q; crafted 0.4: I02O, I01Q, I021, I026; resources 2.5: I01F; elixirs 2.5: I566, I567 | 7.68 |
+| Bandit Camps | `n00J` Bandit | resources 2.5: I01I, I01K; elixirs 2.5: I566, I567 | 4.94 |
+| | `n00K` Burgal | resources 2.5: I01I, I023; elixirs 2.5: I566, I567 | 4.94 |
+| Frozen Valley | `ngh2` Cold Ghost | recipes 2.5: I044, I045; materials 10: I03I; gear 1: I03C; resources 2.5: I01I; elixirs 2.5: I568, I569 | 17.42 |
+| | `ndmu` Fallen Guardian | recipes 2.5: I045; materials 12: I03I; gear 2: I039, I03A; resources 2.5: I01K, I023; elixirs 2.5: I568, I569 | 20.07 |
+| | `n019` Frost Wraith | recipes 2.5: I561 0.75, I562 0.75, I044 0.5; materials 14: I03I; crafted 0.2: I03R, I03U; elixirs 2.5: I568, I569 | 18.41 |
+| | `n01A` Frostbound Guardian | recipes 2.5: I560, I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N, I03U; elixirs 2.5: I568, I569 | 20.71 |
+| The Deadly Way | `n5C1` Bonewalker | recipes 2.5: I555; materials 12: I540; gear 2: I502, I500; elixirs 2.5: I56A, I56B | 18.02 |
+| | `n5C4` Plague Ghoul | recipes 2.5: I565 0.75, I555 0.5; materials 12: I540 12, I541 10; gear 1: I503; crafted 0.1: I516; elixirs 2.5: I56A, I56B | 17.26 |
+| | `n5C5` Necrotic Acolyte | recipes 2.5: I554, I553 0.5; materials 14: I540; gear 1: I505; resources 2.5: I01I; elixirs 2.5: I56A, I56B | 21.09 |
+| | `n5C6` Wailing Banshee | recipes 2.5: I564 0.75, I554 0.5; materials 14: I540 14, I542 10; gear 0.5: I505; crafted 0.1: I513; elixirs 2.5: I56A, I56B | 18.74 |
+| | `n5C7` Plague Abomination | recipes 2.5: I563, I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510; resources 2.5: I01J; elixirs 2.5: I56A, I56B | 26.3 |
 
 Crafted items (owner rule 2026-12-02): every `RECIPES` result comes finished only from bosses. A creep row drops the
 recipe scroll instead, and the finished item at 0.1 % (the cap is 0.5 %, `tests/item_rules_test.py`). Set pieces that drop
@@ -190,7 +200,9 @@ from creeps (one per Frozen Valley and Deadly Way set) got their own recipes I56
 stay boss-only.
 
 The Deadly Way creep types come from the game lane; the helpers `n5C2` Bone Pile and `n5C3` Risen Bonewalker have no row
-(`CreepRespawn.helper` forbids it). Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) have no drops yet.
+(`CreepRespawn.helper` forbids it). Zone names are labels (teleport destinations by creep position). The Bandit Camps row (`n00J` Bandit, `n00K` Burgal,
+2026-12-09) holds only the `resources` and `elixirs` groups; the four stock Draenei placed there (`ndrd`, `ndrf`,
+`ndrs`, `ndrw`) have no row.
 Boss rows (owner 2026-12-07, `design/boss_loot.md` section 2; pinned by `tests/drops_test.lua` `BOSS_TABLE`). Weights in
 slots; `always` and material counts are for 3 participants and scale (`scaled = true`); the `unique` group and the slots
 never scale. Chain trophies (`Chain.STEPS`) go into a `trophies` always group that does not scale, gated by
@@ -198,16 +210,16 @@ never scale. Chain trophies (`Chain.STEPS`) go into a `trophies` always group th
 
 | Boss | Lvl | always (x for 3 participants) | gear slot | recipe slot | book slot | chance groups |
 |---|---|---|---|---|---|---|
-| `vulfern` | 5 | I029 x2, I01F x3 | I02A 15, I00K 30, I02U 25, I00A 15, I00C 15 | I01B 40, I01Z 40, I01M 20 | I001 50, I002 25, I00Y 25 | materials 50: I01H x2, I020, I01J; unique 12: I598 |
-| `bernaoz` | 10 | I029 x3, I01J | I012 20, I00B 25, I00L 20, I00J 20, I01L 15 | I01M 50, I01N 30, I022 20 | I00S, I004, I00W, I00X 25 each | materials 60: I01K x2, I020 x2, I01I; unique 12: I599 |
-| `taro` | 12 | I029 x3, I01I (+ trophies I019) | I02C 25, I01P 25, I01O 20, I000 15, I02G 15 | I01N 50, I01M 30, I025 20 | I00U, I00V, I003, I00Z 25 each | materials 60: I01J x2, I020 x2, I01K; unique 12: I59A |
-| `amatista` | 20 | I029 x3, I020 x4 | I02I 25, I01E, I024, I026, I02N 15 each | I025, I02Q, I022, I02R 25 each | I02Y 40, I035 60 | materials 80: I01J x3, I01I x2, I01K x2; unique 12: I02P |
-| `noaru` | 27 | I029 x3, I020 x3 | I007, I013, I027, I028, I02M, I02O 12 each, I02Z 14, I030 14 | I02S, I02X, I02W, I02T, I01T 20 each | I02Y 20, I035 40, I037 40 | materials 75: I023 x3, I01K x3, I01V x3; unique 12: I59B |
-| `cospar` | 35 | I029 x4, I596 | I588, I589, I58A, I58B, I58C, I58D 1 each | I593, I594, I595 1 each | I035 20, I037 40, I038 40 | materials 60: I01K x4, I01I x3, I01J x4; unique 12: I597 |
-| `askara` | 37 | I029 x4, I03J, I03I x3 | I03Q 30, I03R 20, I03S 20, I03B 15, I03C 15 | I561 40, I03Z 30, I044 30 | I037 50, I038 50 | materials 60: I01Y x2, I01W x2, I01X x2; unique 12: I03W |
-| `cronk` | 41 | I029 x4, I03K x2, I03I x4 | I03T 30, I03U 20, I03V 20, I03D 15, I03A 15 | I562 40, I040 30, I045 30 | I037 25, I038 75 | materials 60: I01X 2 x2, I01W x2, I01Y x2; unique 12: I03X |
-| `balar` | 45 | I029 x5, I03L, I03I x5 | I03P 30, I03N 20, I03O 20, I03E 15, I039 15 | I560 40, I041 30, I03M 30 | I038 40, I2B1 60 | materials 60: I01Y 2 x3, I01W x2, I01X x2; unique 10: I03Y |
-| `grif` | 55 | I029 x6, I543 x2, I540 x6 | I512, I514, I518 25 each, I511 9, I515 8, I517 8 | I563, I564, I565 2 each, I550, I551, I552 1 each | I2B1 30, I2B2 30, I2B3 20, I2U1 20 | materials 60: I541 x4, I542 x4, I01Y x4; unique 28: I520 10, I521 10, I522 8 |
+| `vulfern` | 5 | I029 x2, I01F x3 | I02A 15, I00K 30, I02U 25, I00A 15, I00C 15 | I01B 40, I01Z 40, I01M 20 | I001 50, I002 25, I00Y 25 | materials 50: I01H x2, I020, I01J; unique 9.6: I598 |
+| `bernaoz` | 10 | I029 x3, I01J | I012 20, I00B 25, I00L 20, I00J 20, I01L 15 | I01M 50, I01N 30, I022 20 | I00S, I004, I00W, I00X 25 each | materials 60: I01K x2, I020 x2, I01I; unique 9.6: I599 |
+| `taro` | 12 | I029 x3, I01I (+ trophies I019) | I02C 25, I01P 25, I01O 20, I000 15, I02G 15 | I01N 50, I01M 30, I025 20 | I00U, I00V, I003, I00Z 25 each | materials 60: I01J x2, I020 x2, I01K; unique 9.6: I59A |
+| `amatista` | 20 | I029 x3, I020 x4 | I02I 25, I01E, I024, I026, I02N 15 each | I025, I02Q, I022, I02R 25 each | I02Y 40, I035 60 | materials 80: I01J x3, I01I x2, I01K x2; unique 9.6: I02P |
+| `noaru` | 27 | I029 x3, I020 x3 | I007, I013, I027, I028, I02M, I02O 12 each, I02Z 14, I030 14 | I02S, I02X, I02W, I02T, I01T 20 each | I02Y 20, I035 40, I037 40 | materials 75: I023 x3, I01K x3, I01V x3; unique 9.6: I59B |
+| `cospar` | 35 | I029 x4, I596, I5E2 x3 | I588, I589, I58A, I58B, I58C, I58D 1 each | I593, I594, I595 1 each | I035 20, I037 40, I038 40 | materials 60: I01K x4, I01I x3, I01J x4; unique 9.6: I597 |
+| `askara` | 37 | I029 x4, I03J, I03I x3, I5E2 x3 | I03Q 30, I03R 20, I03S 20, I03B 15, I03C 15 | I561 40, I03Z 30, I044 30 | I037 50, I038 50 | materials 60: I01Y x2, I01W x2, I01X x2; unique 9.6: I03W |
+| `cronk` | 41 | I029 x4, I03K x2, I03I x4, I5E2 x3 | I03T 30, I03U 20, I03V 20, I03D 15, I03A 15 | I562 40, I040 30, I045 30 | I037 25, I038 75 | materials 60: I01X 2 x2, I01W x2, I01Y x2; unique 9.6: I03X |
+| `balar` | 45 | I029 x5, I03L, I03I x5, I5E3 x3 | I03P 30, I03N 20, I03O 20, I03E 15, I039 15 | I560 40, I041 30, I03M 30 | I038 40, I2B1 60 | materials 60: I01Y 2 x3, I01W x2, I01X x2; unique 8: I03Y |
+| `grif` | 55 | I029 x6, I543 x2, I540 x6, I5E3 x3 | I512, I514, I518 25 each, I511 9, I515 8, I517 8 | I563, I564, I565 2 each, I550, I551, I552 1 each | I2B1 30, I2B2 30, I2B3 20, I2U1 20 | materials 60: I541 x4, I542 x4, I01Y x4; unique 22.4: I520 10, I521 10, I522 8 |
 
 Random-affix items, when they come, are a `Drops.maker` plus `{make = ..., weight = ...}` entries in these groups.
 
@@ -292,7 +304,7 @@ Rewritten in Lua; codes from the original map are not accepted. Tests: `tests/sa
 - `codec.lua` (`SaveCodec.encode(values, owner)` / `SaveCodec.decode(code, owner)`): pure Lua. A list of non-negative integers becomes a code over a 56-char alphabet without look-alikes (`l I O 0 1`). Each number is variable length: lower-half digits end a number, upper-half digits continue it. Six check digits hold a 32-bit FNV-1a checksum of the payload seeded with the player name (all arithmetic masked to 32 bits), then every digit is shifted by an LCG keystream seeded from the name. Codes are grouped by 4 with `-`; spaces and `-` are ignored on input. Decoding never loops unbounded and rejects foreign characters, codes over 400 chars, wrong checksums and dangling continuation digits.
 - `save_load.lua` (`InitSaveLoad`, called from `main/trigger_init.lua`): `-save` / `-load <code>` for players 1–7.
 - Format version 2 (block 9), in order: `2`, hero number, hero level, hero total XP, gold, skill count `n`, `n` skill levels, then 6 hero slots and 3 pet bags × 7 slots; each slot is `0` (empty) or `item number, charges`. Hero and item numbers are positions in `HERO_TYPES` / `ITEM_TYPES`: append new entries at the end, never reorder. Bump `FORMAT_VERSION` when the layout changes.
-- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned: a tier-2 skill before its Tier-2 Book I, a base skill not bought). A tier-2 hero type must be appended to `HERO_TYPES` before its row goes live. Tier-2 heroes appended 2026-11-30 (numbers 16-19, permanent): `H00N` Rider, `H00U` Sorcerer, `H00V` Prophet, `H00M` Defender; tier-2 books `I2B1` / `I2B2` (numbers 134-135) are followed by The Deadly Way items I500-I552 (numbers 136-165, 2026-11-30, in creation order; `SaveLoad.ITEM_TYPES` is exposed for the data test), then `I2B3`, `I2B4` and the Ultimate Tome `I2U1` (166-168). The non-set recipes `I044`..`I048` are 169-176 and the shop Elixir of Health `I017` 177 (2026-12-02: it was missing, so saved elixirs vanished on load). The Bandit Camps quest rewards `I588` `I589` `I58A` `I58B` `I58C` `I58D` are 190-195 (2026-12-03), the crafted Bandit set pieces `I590` `I591` `I592`, their recipes `I593` `I594` `I595` and Cospar's Seal `I596` 196-202 (2026-12-03), Cospar's Gilded Sabre `I597` 203 (2026-12-07), the boss uniques `I598` `I599` `I59A` `I59B` 204-207 (2026-12-08). `tests/save_items_test.py` fails when a shop, drop or recipe item is missing from `ITEM_TYPES` (quest items such as `I019` stay out). A tier-2 ultimate is saved as the last skill level (0 = locked; `systems/heroes.md` "Tier-2 ultimates"), so the Defender saves 5 levels; his older 4-level codes load with the ult locked and their second level (old Shield Wall) on Shield Slam.
+- The profession is the hero number (`HERO_TYPES` holds every profession hero). The skill list is `Professions.savedSkills(heroTypeId)`: the profession row's `skills`, or the base hero's `BASE_SKILLS` row in `heroes/professions.lua` (H001 A005 A006, H004 A02Z A02U, H00K A000 A001, H002 A01S A003), both append only; other heroes save `n = 0`. A level is the current `GetUnitAbilityLevel` (0 = not learned: a tier-2 skill before its Tier-2 Book I, a base skill not bought). A tier-2 hero type must be appended to `HERO_TYPES` before its row goes live. Tier-2 heroes appended 2026-11-30 (numbers 16-19, permanent): `H00N` Rider, `H00U` Sorcerer, `H00V` Prophet, `H00M` Defender; tier-2 books `I2B1` / `I2B2` (numbers 134-135) are followed by The Deadly Way items I500-I552 (numbers 136-165, 2026-11-30, in creation order; `SaveLoad.ITEM_TYPES` is exposed for the data test), then `I2B3`, `I2B4` and the Ultimate Tome `I2U1` (166-168). The non-set recipes `I044`..`I048` are 169-176 and the shop Elixir of Health `I017` 177 (2026-12-02: it was missing, so saved elixirs vanished on load). The Bandit Camps quest rewards `I588` `I589` `I58A` `I58B` `I58C` `I58D` are 190-195 (2026-12-03), the crafted Bandit set pieces `I590` `I591` `I592`, their recipes `I593` `I594` `I595` and Cospar's Seal `I596` 196-202 (2026-12-03), Cospar's Gilded Sabre `I597` 203 (2026-12-07), the boss uniques `I598` `I599` `I59A` `I59B` 204-207 (2026-12-08), the Greater and Superior Enhancement Stones `I5E2` `I5E3` 208-209 (2026-12-09). `tests/save_items_test.py` fails when a shop, drop or recipe item is missing from `ITEM_TYPES` (quest items such as `I019` stay out). A tier-2 ultimate is saved as the last skill level (0 = locked; `systems/heroes.md` "Tier-2 ultimates"), so the Defender saves 5 levels; his older 4-level codes load with the ult locked and their second level (old Shield Wall) on Shield Slam.
 - Save binds every saved item to the saving player (`Items.bind`, see Equipment) and writes the code to `RestoriaORPG\<name>  <hero> (<level>).txt` for that player only.
 - Load validates (`SaveLoad.parse(values, maxLevelOf)`, before anything is removed): level 1–125, gold ≤ 1,000,000, charges ≤ 1000, known hero/item numbers, exact length; `n` at most the hero's list (a shorter list, from before skills were appended, leaves the rest at defaults); every level at most the ability's level count; a base skill at level `k` needs hero level `1 + 2 (k - 1)` (gameplay constant level skip, no base skill overrides it) and the base levels together at most the hero level (one skill point per level). Failures print `Load failed: invalid code` / `invalid skill levels` / `code from another map version`. Level counts come from `ABILITY_IF_LEVELS`, measured once in `InitSaveLoad` on a dummy `h01T` (unlearned skills are on no unit).
 - Then it removes the player's units and every item bound to the player wherever it is (unlinked from a bag mirror first), creates the hero at `LoadingAreaRed*` and levels it one level at a time (so level-up triggers fire) before restoring XP, restores skills (`Professions.grantSkills` for the granted ones at 1, then `Professions.applyLevels`: each saved level above 0 is added if missing and set, a 0 stays unlearned; `SelectHeroSkill` repeated for base skills, so unspent skill points stay right), creates the pet `U002` at hero level + 5 with 2 bags and orders it to follow, sets gold, drops the saved items, bound to the player, at the hero and pet spots with exactly the saved charges (also 0: a charged item kept at 0 charges no longer comes back with its object-data default), and calls `Items.refresh(hero)`.
@@ -572,6 +584,16 @@ The compiled list is `Craft.recipes`.
   acyclic.
 - Bag switches never craft (`Items.whileSwitchingBags`); ingredients brought into view by a switch count from the next pickup.
 - Tests: `tests/craft_test.lua` (validation, matcher, hero + pet flow with stubs), `autotest/tests/craft.lua`.
+- **Enhancement Stones** (owner 2026-12-09, was Reinforcement Stone): a recipe takes the stone of its result's level,
+  amounts unchanged. `I020` Enhancement Stone (75 gold) for results of level 15-20 (12 recipes; also the Middlestone
+  quest `spider_venom` reward and the Vulfern-Noaru boss rows); `I5E2` Greater Enhancement Stone (150 gold, blue name,
+  `BTNManaStone`) for 35-45 (I03E x2, I03B, I03D, I03N, I03R, I03U, I501, I504, I506; Cospar, Askara and Cronk drop 3 in
+  `always`); `I5E3` Superior Enhancement Stone (300 gold, orange name, `BTNSoulGem`) for 50 (I510, I513, I516; Balar and
+  Grif drop 3 in `always`). All three stack to 5 and are saved (`I5E2` 208, `I5E3` 209); no shop sells them. Objects:
+  `tools/objops/feat-drops-stones_w3t.json` (copies of `I020`); the I020 and recipe scroll texts were edited in
+  `war3map.wts`. Tests: `tests/item_rules_test.py` (`CreepResourcesElixirsStones`), `tests/drops_test.lua`,
+  `tests/save_load_test.lua`; autotests `stones_items`, `stones_craft_by_tier`, `stones_boss_drops`
+  (`autotest/tests/drops_stones.lua`).
 
 | # | Result | Ingredients |
 |---|---|---|
@@ -579,12 +601,12 @@ The compiled list is `Craft.recipes`.
 | 4 | I01E Warlord's Helmet | 2 I01K, I01I, I01J, I00K, I022, I020 |
 | 5-10 | I01L, I01O, I01Q, I01R, I021, I024 | see `RECIPES` in `craft.lua` |
 | 12-18 | I02B, I02M, I02O, I02N, I027, I028, I026 | each: one unique component (I02Q..I02X, I02S) + I020 + resources |
-| 19 | I03E Signet of the Frozen Heart | I03M recipe, 10 I03I Frost Shard, 2 I01Y Hardened Steel, 2 I020 |
+| 19 | I03E Signet of the Frozen Heart | I03M recipe, 10 I03I Frost Shard, 2 I01Y Hardened Steel, 2 I5E2 |
 | 20-22 | I03S Askara's Pendant, I03V Packleader's Grips, I03O Frostbound Cuirass | recipe I03Z / I040 / I041 + boss material (I03J 1 / I03K 2 / I03L 1) + I03I 8 / 8 / 10 + Cloth 4 and Hardened Steel 2 / Quality Leather 3 / Hardened Steel 3 |
 | 23-25 | I511 Bulwark Plate, I515 Mourning Sigil, I517 Ghoulfang Grips | recipe I550 / I551 / I552 + material (I543 Rotted Heartwood 1 / I542 Ectoplasm 4 / I541 Ghoul Claw 4) + I540 Grave Dust 14 / 12 / 12 + Hardened Steel 4 / Cloth 5 and Improved Wood 2 / Quality Leather 4 |
-| 26-30 | non-set upgrades: I03B Glacial Spire, I03D Hoarfrost Treads (L35), I501 Ossuary Greataxe, I504 Rotwood Staff, I506 Shroudstep Boots (L45) | recipe I044 / I045 / I553 / I554 / I555 + shop item (I031 Starweave Scepter / I034 Windstrider Boots / I043 Glacierbreaker Maul / I031 / I034) + Frost Shard 8 / 8 or Grave Dust 14 / 12 / 12 + Improved Wood 2 / Quality Leather 2 / Hardened Steel 4 / Improved Wood 3 / Quality Leather 3 + I020 1. Zone creeps drop the scroll instead of the finished item; L35 scrolls sold by Piligrim Dray `n016`, L45 by the Gravewatch Quartermaster `n5Q0` |
+| 26-30 | non-set upgrades: I03B Glacial Spire, I03D Hoarfrost Treads (L35), I501 Ossuary Greataxe, I504 Rotwood Staff, I506 Shroudstep Boots (L45) | recipe I044 / I045 / I553 / I554 / I555 + shop item (I031 Starweave Scepter / I034 Windstrider Boots / I043 Glacierbreaker Maul / I031 / I034) + Frost Shard 8 / 8 or Grave Dust 14 / 12 / 12 + Improved Wood 2 / Quality Leather 2 / Hardened Steel 4 / Improved Wood 3 / Quality Leather 3 + I5E2 1. Zone creeps drop the scroll instead of the finished item; L35 scrolls sold by Piligrim Dray `n016`, L45 by the Gravewatch Quartermaster `n5Q0` |
 | 31-33 | refined resources I01Y Hardened Steel, I01X Quality Leather, I01W Improved Wood | recipe I046 / I047 / I048 (150 gold, Smith Tormir `n00Q` / Leatherman Corlian `n00S` / Lumberjack Vissarion `n00U`) + 3 Steel / 3 Leather / 3 Treated Wood + Sharpening Stone 1 / Thread 2 / Sharpening Stone 1. Every L35+ recipe takes one of them |
-| 34-39 | creep set pieces: I03N Frostbound Aegis, I03R Askara's Hushwand, I03U Packleader's Arrows (L40), I510 Bulwark Tower Shield, I513 Mourning Cowl, I516 Ghoulhide Jerkin (L50) | recipe I560-I565 (creep drop only, 1800 / 2200 gold) + Frost Shard 10 or Grave Dust 14 / 12 / 12 + refined resources (Hardened Steel 3 + Improved Wood 1 / Improved Wood 2 + Cloth 3 / Improved Wood 2 + Quality Leather 2 / Hardened Steel 4 + Improved Wood 1 / Cloth 4 + Improved Wood 2 / Ghoul Claw 2 + Quality Leather 4) + I020 1 |
+| 34-39 | creep set pieces: I03N Frostbound Aegis, I03R Askara's Hushwand, I03U Packleader's Arrows (L40), I510 Bulwark Tower Shield, I513 Mourning Cowl, I516 Ghoulhide Jerkin (L50) | recipe I560-I565 (creep drop only, 1800 / 2200 gold) + Frost Shard 10 or Grave Dust 14 / 12 / 12 + refined resources (Hardened Steel 3 + Improved Wood 1 / Improved Wood 2 + Cloth 3 / Improved Wood 2 + Quality Leather 2 / Hardened Steel 4 + Improved Wood 1 / Cloth 4 + Improved Wood 2 / Ghoul Claw 2 + Quality Leather 4) + I5E2 1 (L40) / I5E3 1 (L50) |
 | 40-42 | Bandit set pieces: I590 Roadwarden Helm, I591 Exile's Prayer Beads, I592 Highwayman's Softsteps (L30) | recipe I593 / I594 / I595 (1300 gold, one per Cospar kill from his recipe slot) + Cospar's Seal I596 1 (every Cospar kill) + Steel 4 / Cloth 3 / Leather 4. No refined resource and no Black Powder (a quest item that is not saved) |
 
 ## Teleport (`teleport.lua`)
@@ -1067,6 +1089,19 @@ in `ItemStackConfig` (`libs/inventory/inventory.lua`). No required level (item H
 them; the town gates the tier. A pet that uses an elixir heals the hero or restores its mana by the same amount
 (`PET_POTIONS` in `heroes/pet.lua`). All six are in save `ITEM_TYPES`. Objects from `tools/objops/feat-items-shops-elixirs_{w3a,w3t,w3u}.json`.
 Tests: `tests/item_rules_test.py` (towns, tooltip = ability = pet amount), autotests `heal_pet_potion_tiers`, `items_stacking_limits`.
+
+Creep drops (owner 2026-12-09, `Drops` group `elixirs`, 2.5 % per kill on every creep type, HP and mana at equal weight):
+the tier of the town that serves the zone's level band (its teleport, its quests, the next town a hero reaches).
+
+| Zone | Creep levels | Town | Elixirs |
+|---|---|---|---|
+| Wolf Forest, Deep Forest | 1-10 | The Great Forest | T1 I017 / I018 |
+| Poisonous Lands, Magic Grove | 15-23 | Middlestone (open from the Bernaoz quest; its quests send heroes there, windows 10-27) | T2 I566 / I567 |
+| Bandit Camps | 32-33 | Middlestone (its teleport) | T2 I566 / I567 |
+| Frozen Valley | 35-42 | Icy Hills | T3 I568 / I569 |
+| The Deadly Way | 45-52 | Deadway Camp | T4 I56A / I56B |
+
+Autotest `creep_elixirs_drop` (`autotest/tests/drops_stones.lua`).
 
 ## Item quality (owner decision 2026-12-02)
 Quality is the color of the item name (`unam` and `utip`, the level suffix `(Nth level)` stays uncolored); it applies to

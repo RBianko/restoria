@@ -61,7 +61,7 @@ overlay(items, "feat-item-refactor_w3t.json")
 overlay(items, "feat-item-refactor-2_w3t.json")
 
 local function field(o, f, level) return o.fields[f .. ":" .. (level or 0)] end
-local EXISTING = {I01K = true, I01I = true, I01J = true, I01Y = true, I01X = true, I01W = true, I029 = true, I2U1 = true}
+local EXISTING = {I01K = true, I01I = true, I01J = true, I01Y = true, I01X = true, I01W = true, I029 = true, I2U1 = true, I56A = true, I56B = true, I5E3 = true}
 local scrolls = readOps("nonset_recipes_w3t.json")
 for code, o in pairs(readOps("feat-items-shops-recipes_w3t.json")) do
 	scrolls[code] = o
@@ -114,9 +114,9 @@ end
 local base = at + #itemOrder + #later + #recipes
 check(saved[base + 1] == "I017", "Elixir of Health after the non-set recipes")
 local tail = {"I560", "I561", "I562", "I563", "I564", "I565", "I566", "I567", "I568", "I569", "I56A", "I56B",
-	"I588", "I589", "I58A", "I58B", "I58C", "I58D", "I590", "I591", "I592", "I593", "I594", "I595", "I596", "I597", "I598", "I599", "I59A", "I59B"}
+	"I588", "I589", "I58A", "I58B", "I58C", "I58D", "I590", "I591", "I592", "I593", "I594", "I595", "I596", "I597", "I598", "I599", "I59A", "I59B", "I5E2", "I5E3"}
 for i, code in ipairs(tail) do
-	check(saved[base + 1 + i] == code, "set piece recipes, elixirs, bandit items and boss uniques after I017: " .. tostring(saved[base + 1 + i]))
+	check(saved[base + 1 + i] == code, "set piece recipes, elixirs, bandit items, boss uniques and enhancement stones after I017: " .. tostring(saved[base + 1 + i]))
 end
 check(#saved == base + 1 + #tail, "nothing else appended")
 
@@ -148,7 +148,7 @@ for _, unit in ipairs({"n5C1", "n5C4", "n5C5", "n5C6", "n5C7"}) do
 		end
 	end
 	check(byName.materials and byName.materials.entries[1].code == "I540" and byName.materials.chance >= 12, unit .. ": every creep of the zone drops Grave Dust")
-	check(byName.recipes and byName.recipes.chance == 5, unit .. ": recipes at 5 %")
+	check(byName.recipes and byName.recipes.chance == 2.5, unit .. ": recipes at 2.5 %")
 	check(byName.gear and byName.gear.chance > 0 and byName.gear.chance <= 3, unit .. ": gear stays rare")
 end
 check(zoneRows.n5C2 == nil and zoneRows.n5C3 == nil, "Bone Pile and Risen Bonewalker are helpers without drops")

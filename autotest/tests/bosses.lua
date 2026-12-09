@@ -597,7 +597,7 @@ do
 			local loot, handles = BT_KillForLoot(id)
 			loot = loot:gsub("I581,?", ""):gsub(",$", "")
 			AT_Log("INFO " .. id .. " drops at random 100, 3 participants: [" .. loot .. "]")
-			AT_Equal(loot, "I029x4,I038,I58D,I595,I596", id .. " gives the always group and one item per slot")
+			AT_Equal(loot, "I029x4,I038,I58D,I595,I596,I5E2x3", id .. " gives the always group and one item per slot")
 			AT_Equal(handles.I029, 4, "four Gold Coins, one item each")
 			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned after the kill")
 			AT_Wait(0.5)

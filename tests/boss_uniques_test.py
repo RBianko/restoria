@@ -52,7 +52,8 @@ UNIQUES = {
     "I522": dict(name="Rootrender, Grif's Splinter", slot="Two-Handed", level=55, gold=5000, icon="war3mapImported\\BTNskillicon_bigstrike.blp",
                  lines=["+80 Damage", "+20 Strength", "+9% Critical Chance", "+30% Critical Damage"], effect="Splinter", boss="grif"),
 }
-FRESH_ICONS = ["I598", "I599", "I59A", "I59B", "I597", "I02P"]
+UNIQUE_CHANCES = {"balar": 8.0, "grif": 22.4}
+FRESH_ICONS =["I598", "I599", "I59A", "I59B", "I597", "I02P"]
 NEW_ABILITIES = {"A3U1": ("AIx4", [("Strength", 4.0)]), "A3U2": ("AItc", [("Damage", 10.0)]), "A3U3": ("AIx4", [("Intelligence", 6.0)])}
 STOCK_ORDER_BASES = {"devour": "Adev", "stampede": "ANst", "web": "Aweb", "volcano": "ANvc"}
 
@@ -178,7 +179,7 @@ class Uniques(unittest.TestCase):
         for code in UNIQUES:
             self.assertIn(code, saved)
         self.assertEqual(saved.index("I597") + 1, 203)
-        self.assertEqual(saved[203:], ["I598", "I599", "I59A", "I59B"])
+        self.assertEqual(saved[203:207], ["I598", "I599", "I59A", "I59B"])
 
     def test_new_bonus_abilities(self):
         for code, (base, lines) in NEW_ABILITIES.items():
@@ -204,8 +205,9 @@ class Uniques(unittest.TestCase):
         for boss, codes in by_boss.items():
             with self.subTest(boss=boss):
                 groups = {name: rest for name, *rest in bosses[boss]}
-                kind, _, scaled, entries = groups["unique"]
+                kind, chance, scaled, entries = groups["unique"]
                 self.assertEqual((kind, scaled), ("chance", False))
+                self.assertEqual(chance, UNIQUE_CHANCES.get(boss, 9.6))
                 self.assertEqual(sorted(c for c, _, _ in entries), sorted(codes))
         for boss, row in bosses.items():
             for name, *_, entries in row:

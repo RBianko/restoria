@@ -3754,13 +3754,13 @@ STRING 3464
 STRING 3467
 // Items: I020 (|cFF4FAD00Reinforcement Stone|r), Description (Description)
 {
-Used to create items.
+Used to create items of the 15th to 20th level.
 }
 
 STRING 3468
 // Items: I020 (|cFF4FAD00Reinforcement Stone|r), Ubertip (Tooltip - Extended)
 {
-Used to create items.
+Used to create items of the 15th to 20th level.
 }
 
 STRING 3477
@@ -6052,37 +6052,37 @@ Have fun, by |cFF63A98DORPGamer
 STRING 4993
 // Items: I025 (|cff66ccff[Recipe] Huntress's Quiver|r (15th level)), Description (Description)
 {
-|cff77bbffSpine|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nLeather - 4 pcs.|nThread - 3 pcs.
+|cff77bbffSpine|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nLeather - 4 pcs.|nThread - 3 pcs.
 }
 
 STRING 4994
 // Items: I025 (|cff66ccff[Recipe] Huntress's Quiver|r (15th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffSpine|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nLeather - 4 pcs.|nThread - 3 pcs.
+|cff77bbffSpine|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nLeather - 4 pcs.|nThread - 3 pcs.
 }
 
 STRING 4997
 // Items: I02Q (|cff66ccff[Recipe] Bandit's Gloves|r (15th level)), Description (Description)
 {
-|cff77bbffGloves|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nLeather - 3 pcs.|nThread - 2 pcs.|n|cff999999Rookie Gloves (5th level)|r
+|cff77bbffGloves|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nLeather - 3 pcs.|nThread - 2 pcs.|n|cff999999Rookie Gloves (5th level)|r
 }
 
 STRING 4998
 // Items: I02Q (|cff66ccff[Recipe] Bandit's Gloves|r (15th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffGloves|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nLeather - 3 pcs.|nThread - 2 pcs.|n|cff999999Rookie Gloves (5th level)|r
+|cff77bbffGloves|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nLeather - 3 pcs.|nThread - 2 pcs.|n|cff999999Rookie Gloves (5th level)|r
 }
 
 STRING 5005
 // Items: I02V (|cff66ccff[Recipe] Cloak of the Sage|r (20th level)), Description (Description)
 {
-|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 2 pcs.|nCloth - 5 pcs.|nThread - 5 pcs.|nApprentice Shirt (10th level)
+|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 2 pcs.|nCloth - 5 pcs.|nThread - 5 pcs.|nApprentice Shirt (10th level)
 }
 
 STRING 5006
 // Items: I02V (|cff66ccff[Recipe] Cloak of the Sage|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 2 pcs.|nCloth - 5 pcs.|nThread - 5 pcs.|nApprentice Shirt (10th level)
+|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 2 pcs.|nCloth - 5 pcs.|nThread - 5 pcs.|nApprentice Shirt (10th level)
 }
 
 STRING 5011
@@ -20799,13 +20799,13 @@ STRING 7978
 STRING 7979
 // Items: I01A (|cff66ccff[Recipe] Warlord's Shield|r (20th level)), Description (Description)
 {
-|cff77bbffLeft hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nTreated Wood - 3 pcs.|nSteel - 3 pcs.|n|cff999999Wooden Shield (5th level)|r
+|cff77bbffLeft hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nTreated Wood - 3 pcs.|nSteel - 3 pcs.|n|cff999999Wooden Shield (5th level)|r
 }
 
 STRING 7980
 // Items: I01A (|cff66ccff[Recipe] Warlord's Shield|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffLeft hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nTreated Wood - 3 pcs.|nSteel - 3 pcs.|n|cff999999Wooden Shield (5th level)|r
+|cff77bbffLeft hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nTreated Wood - 3 pcs.|nSteel - 3 pcs.|n|cff999999Wooden Shield (5th level)|r
 }
 
 STRING 7981
@@ -21087,13 +21087,13 @@ STRING 8026
 STRING 8027
 // Items: I01S (|cff66ccff[Recipe] Huntress's Enhanced Arrows|r (20th level)), Description (Description)
 {
-|cff77bbffRight hand |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nWood - 6 pcs.|nSharpening Stone - 1 pc.|nHuntress Arrows (10th level) - 2 pcs.
+|cff77bbffRight hand |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nWood - 6 pcs.|nSharpening Stone - 1 pc.|nHuntress Arrows (10th level) - 2 pcs.
 }
 
 STRING 8028
 // Items: I01S (|cff66ccff[Recipe] Huntress's Enhanced Arrows|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffRight hand |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nWood - 6 pcs.|nSharpening Stone - 1 pc.|nHuntress Arrows (10th level) - 2 pcs.
+|cff77bbffRight hand |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nWood - 6 pcs.|nSharpening Stone - 1 pc.|nHuntress Arrows (10th level) - 2 pcs.
 }
 
 STRING 8029
@@ -21111,13 +21111,13 @@ STRING 8030
 STRING 8031
 // Items: I01T (|cff66ccff[Recipe] Huntress's Battle Bow|r (20th level)), Description (Description)
 {
-|cff77bbffRight hand |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 2 pcs.|nTreated Wood - 5 pcs.|n|cff999999Wooden Bow (5th level)|r
+|cff77bbffRight hand |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 2 pcs.|nTreated Wood - 5 pcs.|n|cff999999Wooden Bow (5th level)|r
 }
 
 STRING 8032
 // Items: I01T (|cff66ccff[Recipe] Huntress's Battle Bow|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffRight hand |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 2 pcs.|nTreated Wood - 5 pcs.|n|cff999999Wooden Bow (5th level)|r
+|cff77bbffRight hand |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 2 pcs.|nTreated Wood - 5 pcs.|n|cff999999Wooden Bow (5th level)|r
 }
 
 STRING 8033
@@ -21177,13 +21177,13 @@ STRING 8041
 STRING 8042
 // Items: I020 (|cFF4FAD00Reinforcement Stone|r), Name (Name)
 {
-|cFF4FAD00Reinforcement Stone|r
+|cFF4FAD00Enhancement Stone|r
 }
 
 STRING 8043
 // Items: I020 (|cFF4FAD00Reinforcement Stone|r), Tip (Tooltip - Basic)
 {
-|cFF4FAD00Reinforcement Stone|r
+|cFF4FAD00Enhancement Stone|r
 }
 
 STRING 8044
@@ -21219,13 +21219,13 @@ STRING 8048
 STRING 8049
 // Items: I022 (|cff66ccff[Recipe] Warlord's Helmet|r (15th level)), Description (Description)
 {
-|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nLeather - 1 pc.|nSteel - 2 pcs.|nCloth - 1 pc.|n|cff999999Warrior's Helmet (5th level)|r
+|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nLeather - 1 pc.|nSteel - 2 pcs.|nCloth - 1 pc.|n|cff999999Warrior's Helmet (5th level)|r
 }
 
 STRING 8050
 // Items: I022 (|cff66ccff[Recipe] Warlord's Helmet|r (15th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nLeather - 1 pc.|nSteel - 2 pcs.|nCloth - 1 pc.|n|cff999999Warrior's Helmet (5th level)|r
+|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nLeather - 1 pc.|nSteel - 2 pcs.|nCloth - 1 pc.|n|cff999999Warrior's Helmet (5th level)|r
 }
 
 STRING 8051
@@ -21459,13 +21459,13 @@ STRING 8088
 STRING 8089
 // Items: I02F (|cff66ccff[Recipe] Poison Arrows|r (15th level)), Description (Description)
 {
-|cff77bbffRight hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nWood - 6 pcs.|n|cff4fad00Spider Venom |r|nHuntress Arrows (10th level)
+|cff77bbffRight hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nWood - 6 pcs.|n|cff4fad00Spider Venom |r|nHuntress Arrows (10th level)
 }
 
 STRING 8090
 // Items: I02F (|cff66ccff[Recipe] Poison Arrows|r (15th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffRight hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nWood - 6 pcs.|n|cff4fad00Spider Venom |r|nHuntress Arrows (10th level)
+|cff77bbffRight hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nWood - 6 pcs.|n|cff4fad00Spider Venom |r|nHuntress Arrows (10th level)
 }
 
 STRING 8091
@@ -21699,13 +21699,13 @@ STRING 8128
 STRING 8129
 // Items: I02R (|cff66ccff[Recipe] Sage's Sandals|r (15th level)), Description (Description)
 {
-|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nCloth - 4 pcs.|nThread - 3 pcs.|n|cff999999Broken Boots (5th level)|r
+|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nCloth - 4 pcs.|nThread - 3 pcs.|n|cff999999Broken Boots (5th level)|r
 }
 
 STRING 8130
 // Items: I02R (|cff66ccff[Recipe] Sage's Sandals|r (15th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nCloth - 4 pcs.|nThread - 3 pcs.|n|cff999999Broken Boots (5th level)|r
+|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nCloth - 4 pcs.|nThread - 3 pcs.|n|cff999999Broken Boots (5th level)|r
 }
 
 STRING 8131
@@ -21723,13 +21723,13 @@ STRING 8132
 STRING 8133
 // Items: I02S (|cff66ccff[Recipe] Warlord's Breastplate|r (20th level)), Description (Description)
 {
-|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 2 pcs.|nSteel - 5 pcs.|nSharpening Stone - 2 pcs.|nCloth - 2 pcs.
+|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 2 pcs.|nSteel - 5 pcs.|nSharpening Stone - 2 pcs.|nCloth - 2 pcs.
 }
 
 STRING 8134
 // Items: I02S (|cff66ccff[Recipe] Warlord's Breastplate|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 2 pcs.|nSteel - 5 pcs.|nSharpening Stone - 2 pcs.|nCloth - 2 pcs.
+|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 2 pcs.|nSteel - 5 pcs.|nSharpening Stone - 2 pcs.|nCloth - 2 pcs.
 }
 
 STRING 8135
@@ -21747,13 +21747,13 @@ STRING 8136
 STRING 8137
 // Items: I02T (|cff66ccff[Recipe] Sage's Ring of Wisdom|r (20th level)), Description (Description)
 {
-|cff77bbffRing|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nSteel - 3 pcs.|nSharpening Stone - 2 pcs.|n|cff999999Sage Ring (5th level)|r
+|cff77bbffRing|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nSteel - 3 pcs.|nSharpening Stone - 2 pcs.|n|cff999999Sage Ring (5th level)|r
 }
 
 STRING 8138
 // Items: I02T (|cff66ccff[Recipe] Sage's Ring of Wisdom|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffRing|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nSteel - 3 pcs.|nSharpening Stone - 2 pcs.|n|cff999999Sage Ring (5th level)|r
+|cff77bbffRing|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nSteel - 3 pcs.|nSharpening Stone - 2 pcs.|n|cff999999Sage Ring (5th level)|r
 }
 
 STRING 8139
@@ -21807,13 +21807,13 @@ STRING 8146
 STRING 8147
 // Items: I02W (|cff66ccff[Recipe] Bandit's Helmet|r (20th level)), Description (Description)
 {
-|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 2 pcs.|nLeather - 4 pcs.|nSteel - 2 pcs.|nCloth - 2 pcs.|n|cff999999Warrior's Helmet (5th level)|r
+|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 2 pcs.|nLeather - 4 pcs.|nSteel - 2 pcs.|nCloth - 2 pcs.|n|cff999999Warrior's Helmet (5th level)|r
 }
 
 STRING 8148
 // Items: I02W (|cff66ccff[Recipe] Bandit's Helmet|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 2 pcs.|nLeather - 4 pcs.|nSteel - 2 pcs.|nCloth - 2 pcs.|n|cff999999Warrior's Helmet (5th level)|r
+|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 2 pcs.|nLeather - 4 pcs.|nSteel - 2 pcs.|nCloth - 2 pcs.|n|cff999999Warrior's Helmet (5th level)|r
 }
 
 STRING 8149
@@ -21831,13 +21831,13 @@ STRING 8150
 STRING 8151
 // Items: I02X (|cff66ccff[Recipe] Bandit's Axe|r (20th level)), Description (Description)
 {
-|cff77bbffWeapons |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nTreated Wood - 1 pc.|nSteel - 3 pcs.|nSharpening Stone - 3 pcs.|n|cff999999Simple Axe (5th level)|r
+|cff77bbffWeapons |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nTreated Wood - 1 pc.|nSteel - 3 pcs.|nSharpening Stone - 3 pcs.|n|cff999999Simple Axe (5th level)|r
 }
 
 STRING 8152
 // Items: I02X (|cff66ccff[Recipe] Bandit's Axe|r (20th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffWeapons |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Reinforcement Stone |r - 1 piece.|nTreated Wood - 1 pc.|nSteel - 3 pcs.|nSharpening Stone - 3 pcs.|n|cff999999Simple Axe (5th level)|r
+|cff77bbffWeapons |r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|n|cff4fad00Enhancement Stone |r - 1 piece.|nTreated Wood - 1 pc.|nSteel - 3 pcs.|nSharpening Stone - 3 pcs.|n|cff999999Simple Axe (5th level)|r
 }
 
 STRING 8153
@@ -22125,13 +22125,13 @@ STRING 8199
 STRING 8200
 // Items: I03M (|cff66ccff[Recipe] Signet of the Frozen Heart|r (35th level)), Description (Description)
 {
-|cff77bbffRing|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nHardened Steel - 2 pcs.|nReinforcement Stone - 2 pcs.
+|cff77bbffRing|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nHardened Steel - 2 pcs.|nGreater Enhancement Stone - 2 pcs.
 }
 
 STRING 8201
 // Items: I03M (|cff66ccff[Recipe] Signet of the Frozen Heart|r (35th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffRing|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nHardened Steel - 2 pcs.|nReinforcement Stone - 2 pcs.
+|cff77bbffRing|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nHardened Steel - 2 pcs.|nGreater Enhancement Stone - 2 pcs.
 }
 
 STRING 8202
@@ -23001,13 +23001,13 @@ STRING 8345
 STRING 8346
 // Items: I044 (|cff66ccff[Recipe] Glacial Spire|r (35th level)), Description (Description)
 {
-|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 8 pcs.|nImproved Wood - 2 pcs.|nReinforcement Stone - 1 pc.|n|cff999999Starweave Scepter (25th level)|r
+|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 8 pcs.|nImproved Wood - 2 pcs.|nGreater Enhancement Stone - 1 pc.|n|cff999999Starweave Scepter (25th level)|r
 }
 
 STRING 8347
 // Items: I044 (|cff66ccff[Recipe] Glacial Spire|r (35th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 8 pcs.|nImproved Wood - 2 pcs.|nReinforcement Stone - 1 pc.|n|cff999999Starweave Scepter (25th level)|r
+|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 8 pcs.|nImproved Wood - 2 pcs.|nGreater Enhancement Stone - 1 pc.|n|cff999999Starweave Scepter (25th level)|r
 }
 
 STRING 8348
@@ -23025,13 +23025,13 @@ STRING 8349
 STRING 8350
 // Items: I045 (|cff66ccff[Recipe] Hoarfrost Treads|r (35th level)), Description (Description)
 {
-|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 8 pcs.|nQuality Leather - 2 pcs.|nReinforcement Stone - 1 pc.|n|cff999999Windstrider Boots (25th level)|r
+|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 8 pcs.|nQuality Leather - 2 pcs.|nGreater Enhancement Stone - 1 pc.|n|cff999999Windstrider Boots (25th level)|r
 }
 
 STRING 8351
 // Items: I045 (|cff66ccff[Recipe] Hoarfrost Treads|r (35th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 8 pcs.|nQuality Leather - 2 pcs.|nReinforcement Stone - 1 pc.|n|cff999999Windstrider Boots (25th level)|r
+|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 8 pcs.|nQuality Leather - 2 pcs.|nGreater Enhancement Stone - 1 pc.|n|cff999999Windstrider Boots (25th level)|r
 }
 
 STRING 8352
@@ -23049,13 +23049,13 @@ STRING 8353
 STRING 8354
 // Items: I553 (|cff66ccff[Recipe] Ossuary Greataxe|r (45th level)), Description (Description)
 {
-|cff77bbffTwo-Handed|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 14 pcs.|nHardened Steel - 4 pcs.|nReinforcement Stone - 1 pc.|n|cff999999Glacierbreaker Maul (35th level)|r
+|cff77bbffTwo-Handed|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 14 pcs.|nHardened Steel - 4 pcs.|nGreater Enhancement Stone - 1 pc.|n|cff999999Glacierbreaker Maul (35th level)|r
 }
 
 STRING 8355
 // Items: I553 (|cff66ccff[Recipe] Ossuary Greataxe|r (45th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffTwo-Handed|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 14 pcs.|nHardened Steel - 4 pcs.|nReinforcement Stone - 1 pc.|n|cff999999Glacierbreaker Maul (35th level)|r
+|cff77bbffTwo-Handed|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 14 pcs.|nHardened Steel - 4 pcs.|nGreater Enhancement Stone - 1 pc.|n|cff999999Glacierbreaker Maul (35th level)|r
 }
 
 STRING 8356
@@ -23073,13 +23073,13 @@ STRING 8357
 STRING 8358
 // Items: I554 (|cff66ccff[Recipe] Rotwood Staff|r (45th level)), Description (Description)
 {
-|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nImproved Wood - 3 pcs.|nReinforcement Stone - 1 pc.|n|cff999999Starweave Scepter (25th level)|r
+|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nImproved Wood - 3 pcs.|nGreater Enhancement Stone - 1 pc.|n|cff999999Starweave Scepter (25th level)|r
 }
 
 STRING 8359
 // Items: I554 (|cff66ccff[Recipe] Rotwood Staff|r (45th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nImproved Wood - 3 pcs.|nReinforcement Stone - 1 pc.|n|cff999999Starweave Scepter (25th level)|r
+|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nImproved Wood - 3 pcs.|nGreater Enhancement Stone - 1 pc.|n|cff999999Starweave Scepter (25th level)|r
 }
 
 STRING 8360
@@ -23097,13 +23097,13 @@ STRING 8361
 STRING 8362
 // Items: I555 (|cff66ccff[Recipe] Shroudstep Boots|r (45th level)), Description (Description)
 {
-|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nQuality Leather - 3 pcs.|nReinforcement Stone - 1 pc.|n|cff999999Windstrider Boots (25th level)|r
+|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nQuality Leather - 3 pcs.|nGreater Enhancement Stone - 1 pc.|n|cff999999Windstrider Boots (25th level)|r
 }
 
 STRING 8363
 // Items: I555 (|cff66ccff[Recipe] Shroudstep Boots|r (45th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nQuality Leather - 3 pcs.|nReinforcement Stone - 1 pc.|n|cff999999Windstrider Boots (25th level)|r
+|cff77bbffShoes|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nQuality Leather - 3 pcs.|nGreater Enhancement Stone - 1 pc.|n|cff999999Windstrider Boots (25th level)|r
 }
 
 STRING 8364
@@ -23193,13 +23193,13 @@ STRING 8377
 STRING 8378
 // Items: I560 (|cff66ccff[Recipe] Frostbound Aegis|r (40th level)), Description (Description)
 {
-|cff77bbffLeft Hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nHardened Steel - 3 pcs.|nImproved Wood - 1 pc.|nReinforcement Stone - 1 pc.
+|cff77bbffLeft Hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nHardened Steel - 3 pcs.|nImproved Wood - 1 pc.|nGreater Enhancement Stone - 1 pc.
 }
 
 STRING 8379
 // Items: I560 (|cff66ccff[Recipe] Frostbound Aegis|r (40th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffLeft Hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nHardened Steel - 3 pcs.|nImproved Wood - 1 pc.|nReinforcement Stone - 1 pc.
+|cff77bbffLeft Hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nHardened Steel - 3 pcs.|nImproved Wood - 1 pc.|nGreater Enhancement Stone - 1 pc.
 }
 
 STRING 8380
@@ -23217,13 +23217,13 @@ STRING 8381
 STRING 8382
 // Items: I561 (|cff66ccff[Recipe] Askara's Hushwand|r (40th level)), Description (Description)
 {
-|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nImproved Wood - 2 pcs.|nCloth - 3 pcs.|nReinforcement Stone - 1 pc.
+|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nImproved Wood - 2 pcs.|nCloth - 3 pcs.|nGreater Enhancement Stone - 1 pc.
 }
 
 STRING 8383
 // Items: I561 (|cff66ccff[Recipe] Askara's Hushwand|r (40th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nImproved Wood - 2 pcs.|nCloth - 3 pcs.|nReinforcement Stone - 1 pc.
+|cff77bbffWeapons|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nImproved Wood - 2 pcs.|nCloth - 3 pcs.|nGreater Enhancement Stone - 1 pc.
 }
 
 STRING 8384
@@ -23241,13 +23241,13 @@ STRING 8385
 STRING 8386
 // Items: I562 (|cff66ccff[Recipe] Packleader's Arrows|r (40th level)), Description (Description)
 {
-|cff77bbffRight hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nImproved Wood - 2 pcs.|nQuality Leather - 2 pcs.|nReinforcement Stone - 1 pc.
+|cff77bbffRight hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nImproved Wood - 2 pcs.|nQuality Leather - 2 pcs.|nGreater Enhancement Stone - 1 pc.
 }
 
 STRING 8387
 // Items: I562 (|cff66ccff[Recipe] Packleader's Arrows|r (40th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffRight hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nImproved Wood - 2 pcs.|nQuality Leather - 2 pcs.|nReinforcement Stone - 1 pc.
+|cff77bbffRight hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nFrost Shard - 10 pcs.|nImproved Wood - 2 pcs.|nQuality Leather - 2 pcs.|nGreater Enhancement Stone - 1 pc.
 }
 
 STRING 8388
@@ -23265,13 +23265,13 @@ STRING 8389
 STRING 8390
 // Items: I563 (|cff66ccff[Recipe] Bulwark Tower Shield|r (50th level)), Description (Description)
 {
-|cff77bbffLeft Hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 14 pcs.|nHardened Steel - 4 pcs.|nImproved Wood - 1 pc.|nReinforcement Stone - 1 pc.
+|cff77bbffLeft Hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 14 pcs.|nHardened Steel - 4 pcs.|nImproved Wood - 1 pc.|nSuperior Enhancement Stone - 1 pc.
 }
 
 STRING 8391
 // Items: I563 (|cff66ccff[Recipe] Bulwark Tower Shield|r (50th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffLeft Hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 14 pcs.|nHardened Steel - 4 pcs.|nImproved Wood - 1 pc.|nReinforcement Stone - 1 pc.
+|cff77bbffLeft Hand|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 14 pcs.|nHardened Steel - 4 pcs.|nImproved Wood - 1 pc.|nSuperior Enhancement Stone - 1 pc.
 }
 
 STRING 8392
@@ -23289,13 +23289,13 @@ STRING 8393
 STRING 8394
 // Items: I564 (|cff66ccff[Recipe] Mourning Cowl|r (50th level)), Description (Description)
 {
-|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nCloth - 4 pcs.|nImproved Wood - 2 pcs.|nReinforcement Stone - 1 pc.
+|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nCloth - 4 pcs.|nImproved Wood - 2 pcs.|nSuperior Enhancement Stone - 1 pc.
 }
 
 STRING 8395
 // Items: I564 (|cff66ccff[Recipe] Mourning Cowl|r (50th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nCloth - 4 pcs.|nImproved Wood - 2 pcs.|nReinforcement Stone - 1 pc.
+|cff77bbffHead|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nCloth - 4 pcs.|nImproved Wood - 2 pcs.|nSuperior Enhancement Stone - 1 pc.
 }
 
 STRING 8396
@@ -23313,13 +23313,13 @@ STRING 8397
 STRING 8398
 // Items: I565 (|cff66ccff[Recipe] Ghoulhide Jerkin|r (50th level)), Description (Description)
 {
-|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nGhoul Claw - 2 pcs.|nQuality Leather - 4 pcs.|nReinforcement Stone - 1 pc.
+|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nGhoul Claw - 2 pcs.|nQuality Leather - 4 pcs.|nSuperior Enhancement Stone - 1 pc.
 }
 
 STRING 8399
 // Items: I565 (|cff66ccff[Recipe] Ghoulhide Jerkin|r (50th level)), Ubertip (Tooltip - Extended)
 {
-|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nGhoul Claw - 2 pcs.|nQuality Leather - 4 pcs.|nReinforcement Stone - 1 pc.
+|cff77bbffBreast|r|n|cff999999Bounded|r|n|n|cff77bbffComposition:|r|nGrave Dust - 12 pcs.|nGhoul Claw - 2 pcs.|nQuality Leather - 4 pcs.|nSuperior Enhancement Stone - 1 pc.
 }
 
 STRING 8400

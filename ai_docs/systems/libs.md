@@ -185,7 +185,7 @@ unit the player selected (`PK_TestCommandsUnit[pid]`).
   `InventoryData`; each `InventoryData` has `s__InventoryData_item[...]` -> `ItemVector` of 6 slots.
   `s__Inventory_vectorPos[this]` = open bag. `s__InventoryData_table[GetHandleId(item)]` -> owner data.
 - `UnitInventory` (pickup/drop/target-order handlers) mirrors the real inventory into the current bag,
-  stacks charges (limits in `s__ItemStack_ItemStackConfig___onInit`: `I018` 5, `I017` 3, `I020` 5,
+  stacks charges (limits in `s__ItemStack_ItemStackConfig___onInit`: `I018` 5, `I017` 3, `I020` 5, `I5E2` 5, `I5E3` 5,
   default 25) and splits on move-to-same-slot.
 - Bag API: `s__Bag_setBagAmount(u, n)` (creates bags 0..n, adds ability `A04Y`), `s__Bag_getCurrentBag`,
   `s__Bag_setCurrentBag(u, i)`, `s__Bag_getItem/removeItem/setItem`. Casting `A04Y` cycles bags.

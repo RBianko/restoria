@@ -38,7 +38,7 @@ local function bossRow(id)
 	end
 end
 
-check(#Drops.creeps == 19, "19 creep rows, got " .. #Drops.creeps)
+check(#Drops.creeps == 21, "21 creep rows, got " .. #Drops.creeps)
 
 local function describe(r)
 	local groups = {}
@@ -53,44 +53,89 @@ local function describe(r)
 end
 
 local TABLE = {
-	n001 = "materials 10: I01F; gear 5: I00F,I00I",
-	n002 = "gear 5: I00C,I008,I00G",
-	n005 = "materials 10: I01F; gear 5: I00A,I015",
-	n009 = "materials 10: I01F; gear 5: I00H*5,I00D*6",
-	n007 = "materials 10: I01F; gear 5: I00J,I02C,I01P",
-	n00H = "materials 10: I01H; gear 5: I018*10,I00B*5,I000*5",
-	n00C = "recipes 5: I01M; gear 5: I02H,I00B,I000; crafted 0.1: I01L",
-	n00D = "recipes 5: I01N; gear 5: I02G,I02E,I00L; crafted 0.1: I01O",
-	n006 = "recipes 5: I02R,I025,I02W,I022; crafted 0.4: I02N,I024,I027,I01E",
-	n003 = "recipes 5: I02T,I01T,I01A,I02Q; crafted 0.4: I02O,I01Q,I021,I026",
-	ngh2 = "recipes 5: I044,I045; materials 10: I03I; gear 1: I03C",
-	ndmu = "recipes 5: I045; materials 12: I03I; gear 2: I039,I03A",
-	n019 = "recipes 5: I561*0.75,I562*0.75,I044*0.5; materials 14: I03I; crafted 0.2: I03R,I03U",
-	n01A = "recipes 5: I560,I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N,I03U",
-	n5C1 = "recipes 5: I555; materials 12: I540; gear 2: I502,I500",
-	n5C4 = "recipes 5: I565*0.75,I555*0.5; materials 12: I540*12,I541*10; gear 1: I503; crafted 0.1: I516",
-	n5C5 = "recipes 5: I554,I553*0.5; materials 14: I540; gear 1: I505",
-	n5C6 = "recipes 5: I564*0.75,I554*0.5; materials 14: I540*14,I542*10; gear 0.5: I505; crafted 0.1: I513",
-	n5C7 = "recipes 5: I563,I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510",
+	n001 = "materials 10: I01F; gear 5: I00F,I00I; elixirs 2.5: I017,I018",
+	n002 = "gear 5: I00C,I008,I00G; resources 2.5: I01F; elixirs 2.5: I017,I018",
+	n005 = "materials 10: I01F; gear 5: I00A,I015; resources 2.5: I01H; elixirs 2.5: I017,I018",
+	n009 = "materials 10: I01F; gear 5: I00H*5,I00D*6; elixirs 2.5: I017,I018",
+	n007 = "materials 10: I01F; gear 5: I00J,I02C,I01P; resources 2.5: I01U; elixirs 2.5: I017,I018",
+	n00H = "materials 10: I01H; gear 5: I018*10,I00B*5,I000*5; resources 2.5: I016; elixirs 2.5: I017,I018",
+	n00C = "recipes 2.5: I01M; gear 5: I02H,I00B,I000; crafted 0.1: I01L; resources 2.5: I016; elixirs 2.5: I566,I567",
+	n00D = "recipes 2.5: I01N; gear 5: I02G,I02E,I00L; crafted 0.1: I01O; resources 2.5: I01F,I016; elixirs 2.5: I566,I567",
+	n006 = "recipes 2.5: I02R,I025,I02W,I022; crafted 0.4: I02N,I024,I027,I01E; resources 2.5: I01U; elixirs 2.5: I566,I567",
+	n003 = "recipes 2.5: I02T,I01T,I01A,I02Q; crafted 0.4: I02O,I01Q,I021,I026; resources 2.5: I01F; elixirs 2.5: I566,I567",
+	n00J = "resources 2.5: I01I,I01K; elixirs 2.5: I566,I567",
+	n00K = "resources 2.5: I01I,I023; elixirs 2.5: I566,I567",
+	ngh2 = "recipes 2.5: I044,I045; materials 10: I03I; gear 1: I03C; resources 2.5: I01I; elixirs 2.5: I568,I569",
+	ndmu = "recipes 2.5: I045; materials 12: I03I; gear 2: I039,I03A; resources 2.5: I01K,I023; elixirs 2.5: I568,I569",
+	n019 = "recipes 2.5: I561*0.75,I562*0.75,I044*0.5; materials 14: I03I; crafted 0.2: I03R,I03U; elixirs 2.5: I568,I569",
+	n01A = "recipes 2.5: I560,I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N,I03U; elixirs 2.5: I568,I569",
+	n5C1 = "recipes 2.5: I555; materials 12: I540; gear 2: I502,I500; elixirs 2.5: I56A,I56B",
+	n5C4 = "recipes 2.5: I565*0.75,I555*0.5; materials 12: I540*12,I541*10; gear 1: I503; crafted 0.1: I516; elixirs 2.5: I56A,I56B",
+	n5C5 = "recipes 2.5: I554,I553*0.5; materials 14: I540; gear 1: I505; resources 2.5: I01I; elixirs 2.5: I56A,I56B",
+	n5C6 = "recipes 2.5: I564*0.75,I554*0.5; materials 14: I540*14,I542*10; gear 0.5: I505; crafted 0.1: I513; elixirs 2.5: I56A,I56B",
+	n5C7 = "recipes 2.5: I563,I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510; resources 2.5: I01J; elixirs 2.5: I56A,I56B",
 }
 for unit, expected in pairs(TABLE) do
 	check(row(unit) ~= nil and describe(row(unit)) == expected, unit .. " groups: " .. (row(unit) and describe(row(unit)) or "missing"))
 end
 local EARLY = {["Wolf Forest"] = true, ["Deep Forest"] = true, ["Poisonous Lands"] = true, ["Magic Grove"] = true}
+local LOW = {I01F = true, I01H = true, I01G = true, I01U = true, I016 = true}
+local MID = {I01I = true, I01J = true, I01K = true, I01V = true, I023 = true}
+local function groupNamed(r, name)
+	for _, g in ipairs(r.groups) do
+		if g.name == name then
+			return g.entries
+		end
+	end
+	return {}
+end
+local resourceZones = {}
+local ELIXIRS = {
+	["Wolf Forest"] = {"I017", "I018"}, ["Deep Forest"] = {"I017", "I018"},
+	["Poisonous Lands"] = {"I566", "I567"}, ["Magic Grove"] = {"I566", "I567"}, ["Bandit Camps"] = {"I566", "I567"},
+	["Frozen Valley"] = {"I568", "I569"}, ["The Deadly Way"] = {"I56A", "I56B"},
+}
+local elixirRows = 0
 for _, r in ipairs(Drops.creeps) do
 	for _, g in ipairs(r.groups) do
 		if g.name == "recipes" then
-			check(g.chance == 5, r.unit .. ": recipes roll at 5 %")
+			check(g.chance == 2.5, r.unit .. ": recipes roll at 2.5 %")
 		elseif g.name == "materials" then
 			check(g.chance >= 10, r.unit .. ": materials roll at 10 % or more")
 		elseif g.name == "gear" then
 			check(not EARLY[r.zone] or g.chance == 5, r.unit .. ": gear rolls at 5 % up to Magic Grove")
+		elseif g.name == "resources" then
+			check(g.chance == 2.5, r.unit .. ": resources roll at 2.5 %")
+			local tier = EARLY[r.zone] and LOW or MID
+			for _, e in ipairs(g.entries) do
+				check(tier[e.code] and e.weight == 1, r.unit .. ": " .. e.code .. " is a " .. (EARLY[r.zone] and "low" or "mid") .. " tier material at weight 1")
+				for _, m in ipairs(groupNamed(r, "materials")) do
+					check(m.code ~= e.code, r.unit .. ": resources repeat the materials item " .. e.code)
+				end
+			end
+			resourceZones[r.zone] = (resourceZones[r.zone] or 0) + 1
+		elseif g.name == "elixirs" then
+			local tier = ELIXIRS[r.zone]
+			check(g.chance == 2.5 and tier ~= nil and #g.entries == 2 and g.entries[1].code == tier[1] and g.entries[2].code == tier[2]
+				and g.entries[1].weight == g.entries[2].weight, r.unit .. ": elixirs 2.5 %, HP and mana of the zone's tier at equal weight")
+			elixirRows = elixirRows + 1
 		else
 			check(g.name == "crafted" and g.chance <= 0.5, r.unit .. ": crafted items at 0.5 % at most")
 		end
 	end
 end
 check(row("n006").zone == "Magic Grove" and row("n001").zone == "Wolf Forest", "zones")
+local creepZones, resourceRows = {}, 0
+for _, r in ipairs(Drops.creeps) do
+	creepZones[r.zone] = true
+end
+for zone in pairs(creepZones) do
+	check((resourceZones[zone] or 0) >= 2, zone .. ": resources on at least two creep types")
+	resourceRows = resourceRows + resourceZones[zone]
+end
+check(resourceRows == 14, "resources on 14 of 21 creep types, got " .. resourceRows)
+check(elixirRows == #Drops.creeps, "every creep type has an elixirs group")
+check(row("n00J").zone == "Bandit Camps" and row("n00K").zone == "Bandit Camps", "Bandits and Burgals drop in the Bandit Camps")
 
 local BOSS_IDS = {"vulfern", "bernaoz", "taro", "amatista", "noaru", "cospar", "askara", "cronk", "balar", "grif"}
 check(#Drops.bosses == 10, "10 boss rows")
@@ -135,16 +180,16 @@ end
 
 -- The appendix of the boss loot design; "+" marks a group whose counts scale with the participants.
 local BOSS_TABLE = {
-	vulfern = "always always+: I029x2,I01Fx3; gear slot: I02A*15,I00K*30,I02U*25,I00A*15,I00C*15; recipes slot: I01B*40,I01Z*40,I01M*20; books slot: I001*50,I002*25,I00Y*25; materials 50+: I01Hx2,I020,I01J; unique 12: I598",
-	bernaoz = "always always+: I029x3,I01J; gear slot: I012*20,I00B*25,I00L*20,I00J*20,I01L*15; recipes slot: I01M*50,I01N*30,I022*20; books slot: I00S*25,I004*25,I00W*25,I00X*25; materials 60+: I01Kx2,I020x2,I01I; unique 12: I599",
-	taro = "always always+: I029x3,I01I; gear slot: I02C*25,I01P*25,I01O*20,I000*15,I02G*15; recipes slot: I01N*50,I01M*30,I025*20; books slot: I00U*25,I00V*25,I003*25,I00Z*25; materials 60+: I01Jx2,I020x2,I01K; unique 12: I59A; trophies always: I019",
-	amatista = "always always+: I029x3,I020x4; gear slot: I02I*25,I01E*15,I024*15,I026*15,I02N*15; recipes slot: I025*25,I02Q*25,I022*25,I02R*25; books slot: I02Y*40,I035*60; materials 80+: I01Jx3,I01Ix2,I01Kx2; unique 12: I02P",
-	noaru = "always always+: I029x3,I020x3; gear slot: I007*12,I013*12,I027*12,I028*12,I02M*12,I02O*12,I02Z*14,I030*14; recipes slot: I02S*20,I02X*20,I02W*20,I02T*20,I01T*20; books slot: I02Y*20,I035*40,I037*40; materials 75+: I023x3,I01Kx3,I01Vx3; unique 12: I59B",
-	cospar = "always always+: I029x4,I596; gear slot: I588,I589,I58A,I58B,I58C,I58D; recipes slot: I593,I594,I595; books slot: I035*20,I037*40,I038*40; materials 60+: I01Kx4,I01Ix3,I01Jx4; unique 12: I597",
-	askara = "always always+: I029x4,I03J,I03Ix3; gear slot: I03Q*30,I03R*20,I03S*20,I03B*15,I03C*15; recipes slot: I561*40,I03Z*30,I044*30; books slot: I037*50,I038*50; materials 60+: I01Yx2,I01Wx2,I01Xx2; unique 12: I03W",
-	cronk = "always always+: I029x4,I03Kx2,I03Ix4; gear slot: I03T*30,I03U*20,I03V*20,I03D*15,I03A*15; recipes slot: I562*40,I040*30,I045*30; books slot: I037*25,I038*75; materials 60+: I01X*2x2,I01Wx2,I01Yx2; unique 12: I03X",
-	balar = "always always+: I029x5,I03L,I03Ix5; gear slot: I03P*30,I03N*20,I03O*20,I03E*15,I039*15; recipes slot: I560*40,I041*30,I03M*30; books slot: I038*40,I2B1*60; materials 60+: I01Y*2x3,I01Wx2,I01Xx2; unique 10: I03Y",
-	grif = "always always+: I029x6,I543x2,I540x6; gear slot: I512*25,I514*25,I518*25,I511*9,I515*8,I517*8; recipes slot: I563*2,I564*2,I565*2,I550,I551,I552; books slot: I2B1*30,I2B2*30,I2B3*20,I2U1*20; materials 60+: I541x4,I542x4,I01Yx4; unique 28: I520*10,I521*10,I522*8",
+	vulfern = "always always+: I029x2,I01Fx3; gear slot: I02A*15,I00K*30,I02U*25,I00A*15,I00C*15; recipes slot: I01B*40,I01Z*40,I01M*20; books slot: I001*50,I002*25,I00Y*25; materials 50+: I01Hx2,I020,I01J; unique 9.6: I598",
+	bernaoz = "always always+: I029x3,I01J; gear slot: I012*20,I00B*25,I00L*20,I00J*20,I01L*15; recipes slot: I01M*50,I01N*30,I022*20; books slot: I00S*25,I004*25,I00W*25,I00X*25; materials 60+: I01Kx2,I020x2,I01I; unique 9.6: I599",
+	taro = "always always+: I029x3,I01I; gear slot: I02C*25,I01P*25,I01O*20,I000*15,I02G*15; recipes slot: I01N*50,I01M*30,I025*20; books slot: I00U*25,I00V*25,I003*25,I00Z*25; materials 60+: I01Jx2,I020x2,I01K; unique 9.6: I59A; trophies always: I019",
+	amatista = "always always+: I029x3,I020x4; gear slot: I02I*25,I01E*15,I024*15,I026*15,I02N*15; recipes slot: I025*25,I02Q*25,I022*25,I02R*25; books slot: I02Y*40,I035*60; materials 80+: I01Jx3,I01Ix2,I01Kx2; unique 9.6: I02P",
+	noaru = "always always+: I029x3,I020x3; gear slot: I007*12,I013*12,I027*12,I028*12,I02M*12,I02O*12,I02Z*14,I030*14; recipes slot: I02S*20,I02X*20,I02W*20,I02T*20,I01T*20; books slot: I02Y*20,I035*40,I037*40; materials 75+: I023x3,I01Kx3,I01Vx3; unique 9.6: I59B",
+	cospar = "always always+: I029x4,I596,I5E2x3; gear slot: I588,I589,I58A,I58B,I58C,I58D; recipes slot: I593,I594,I595; books slot: I035*20,I037*40,I038*40; materials 60+: I01Kx4,I01Ix3,I01Jx4; unique 9.6: I597",
+	askara = "always always+: I029x4,I03J,I03Ix3,I5E2x3; gear slot: I03Q*30,I03R*20,I03S*20,I03B*15,I03C*15; recipes slot: I561*40,I03Z*30,I044*30; books slot: I037*50,I038*50; materials 60+: I01Yx2,I01Wx2,I01Xx2; unique 9.6: I03W",
+	cronk = "always always+: I029x4,I03Kx2,I03Ix4,I5E2x3; gear slot: I03T*30,I03U*20,I03V*20,I03D*15,I03A*15; recipes slot: I562*40,I040*30,I045*30; books slot: I037*25,I038*75; materials 60+: I01X*2x2,I01Wx2,I01Yx2; unique 9.6: I03X",
+	balar = "always always+: I029x5,I03L,I03Ix5,I5E3x3; gear slot: I03P*30,I03N*20,I03O*20,I03E*15,I039*15; recipes slot: I560*40,I041*30,I03M*30; books slot: I038*40,I2B1*60; materials 60+: I01Y*2x3,I01Wx2,I01Xx2; unique 8: I03Y",
+	grif = "always always+: I029x6,I543x2,I540x6,I5E3x3; gear slot: I512*25,I514*25,I518*25,I511*9,I515*8,I517*8; recipes slot: I563*2,I564*2,I565*2,I550,I551,I552; books slot: I2B1*30,I2B2*30,I2B3*20,I2U1*20; materials 60+: I541x4,I542x4,I01Yx4; unique 22.4: I520*10,I521*10,I522*8",
 }
 for id, expected in pairs(BOSS_TABLE) do
 	check(describeBoss(bossRow(id)) == expected, id .. " groups: " .. describeBoss(bossRow(id)))
@@ -176,7 +221,7 @@ end
 for _, id in ipairs(BOSS_IDS) do
 	local r = bossRow(id)
 	local low, high, mean = kinds(r, 3)
-	check(low >= 5 and mean >= 5 and mean <= 7, id .. ": " .. low .. "-" .. high .. " kinds per kill at 3 participants, mean " .. mean)
+	check(low >= 5 and mean >= 5 and mean <= 8, id .. ": " .. low .. "-" .. high .. " kinds per kill at 3 participants, mean " .. mean)
 	local slots = {}
 	for _, g in ipairs(r.groups) do
 		if g.kind == "slot" then
@@ -190,21 +235,34 @@ for _, id in ipairs(BOSS_IDS) do
 end
 do
 	local unique = groupOf(bossRow("cospar"), "unique")
-	check(unique and unique.kind == "chance" and unique.chance == 12 and not unique.scaled and #unique.entries == 1
-		and unique.entries[1].code == "I597" and unique.entries[1].count == 1, "Cospar's Gilded Sabre is an unscaled 12 % unique group")
+	check(unique and unique.kind == "chance" and unique.chance == 9.6 and not unique.scaled and #unique.entries == 1
+		and unique.entries[1].code == "I597" and unique.entries[1].count == 1, "Cospar's Gilded Sabre is an unscaled 9.6 % unique group")
 	local low, high, mean = kinds(bossRow("cospar"), 3)
-	check(low == 5 and high == 7 and math.abs(mean - 5.72) < 1e-9, "Cospar kinds per kill at 3 participants: " .. low .. "-" .. high .. ", mean " .. mean)
+	check(low == 6 and high == 8 and math.abs(mean - 6.696) < 1e-9, "Cospar kinds per kill at 3 participants: " .. low .. "-" .. high .. ", mean " .. mean)
 end
 for _, id in ipairs(BOSS_IDS) do
 	local unique = groupOf(bossRow(id), "unique")
 	check(unique ~= nil and unique.kind == "chance" and not unique.scaled and #unique.entries >= 1, id .. " has an unscaled unique group")
 end
-local UNIQUE_KINDS = {vulfern = 5.62, bernaoz = 5.72, taro = 6.72, amatista = 5.92, noaru = 5.87}
+local UNIQUE_KINDS = {vulfern = 5.596, bernaoz = 5.696, taro = 6.696, amatista = 5.896, noaru = 5.846}
 for id, want in pairs(UNIQUE_KINDS) do
 	local unique = groupOf(bossRow(id), "unique")
-	check(unique.chance == 12 and #unique.entries == 1, id .. ": one unique at 12 %")
+	check(unique.chance == 9.6 and #unique.entries == 1, id .. ": one unique at 9.6 %")
 	local low, high, mean = kinds(bossRow(id), 3)
 	check(math.abs(mean - want) < 1e-9, id .. " mean kinds per kill at 3 participants: " .. mean)
+end
+local STONES = {vulfern = "I020", bernaoz = "I020", taro = "I020", amatista = "I020", noaru = "I020",
+	cospar = "I5E2", askara = "I5E2", cronk = "I5E2", balar = "I5E3", grif = "I5E3"}
+for id, stone in pairs(STONES) do
+	for _, other in ipairs({"I020", "I5E2", "I5E3"}) do
+		check((allCodes(bossRow(id)):find(other, 1, true) ~= nil) == (other == stone), id .. " drops only the " .. stone .. " stone")
+	end
+end
+for _, id in ipairs({"amatista", "noaru", "cospar", "askara", "cronk", "balar", "grif"}) do
+	local always = groupOf(bossRow(id), "always")
+	local entry = always.entries[#always.entries]
+	check(always.scaled and entry.code == STONES[id] and entry.count == (id == "amatista" and 4 or 3),
+		id .. ": the stone is the last scaled always entry")
 end
 check(allCodes(bossRow("taro")):find("I019", 1, true), "Taro drops the gate key")
 check(allCodes(bossRow("vulfern")):find("I001", 1, true), "Vulfern drops the Berserk book")
@@ -342,11 +400,15 @@ local function near(code, expected)
 	check(math.abs((counts[code] or 0) / trials - expected) < 0.002, code .. " rate " .. (counts[code] or 0) / trials .. ", expected " .. expected)
 end
 for _, code in ipairs({"I02R", "I025", "I02W", "I022"}) do
-	near(code, 0.0125)
+	near(code, 0.00625)
 	recipes = recipes + counts[code]
 end
-check(math.abs(recipes / trials - 0.05) < 0.003, "a Sowuh drops a recipe in 5 % of kills: " .. recipes / trials)
-check(math.abs(any / trials - (1 - 0.95 * 0.996)) < 0.003, "a Sowuh drops anything in about 5.4 % of kills: " .. any / trials)
+check(math.abs(recipes / trials - 0.025) < 0.003, "a Sowuh drops a recipe in 2.5 % of kills: " .. recipes / trials)
+local miss = 1
+for _, g in ipairs(row("n006").groups) do
+	miss = miss * (1 - g.chance / 100)
+end
+check(math.abs(any / trials - (1 - miss)) < 0.003, "a Sowuh drops anything in " .. (1 - miss) * 100 .. " % of kills: " .. any / trials)
 math.randomseed(11)
 counts = {}
 for _ = 1, trials do
@@ -466,7 +528,7 @@ check(text:find("Ibad is not an item type", 1, true) and text:find("nbad: not a 
 	and text:find("no maker missing", 1, true) and text:find("no Boss.define with this id", 1, true), text)
 
 local created, effects, shown = {}, 0, {}
-local CHARGED = {I01F = true, I01H = true, I020 = true, I01J = true, I01K = true, I01I = true, I596 = true, I540 = true, I543 = true, I03I = true, I541 = true}
+local CHARGED = {I01F = true, I01H = true, I020 = true, I5E2 = true, I5E3 = true, I01J = true, I01K = true, I01I = true, I596 = true, I540 = true, I543 = true, I03I = true, I541 = true}
 function CreateItem(id, x, y)
 	local it = {code = id, x = x, y = y, charges = (CHARGED[id] or id == "I029") and 1 or 0}
 	created[#created + 1] = it
@@ -476,7 +538,7 @@ function GetItemCharges(it) return it.charges end
 function SetItemCharges(it, n) it.charges = n end
 function GetItemTypeId(it) return it.code end
 function IsItemPowerup(it) return it.code == "I029" end
-function s__ItemStack__staticgetindex(id) return id == "I020" and 5 or 25 end
+function s__ItemStack__staticgetindex(id) return (id == "I020" or id == "I5E2" or id == "I5E3") and 5 or 25 end
 function RemoveItem(it) it.removed = true end
 function GetItemName(it) return "name:" .. it.code end
 function CreateUnit(owner, id, x, y, f) return {typeId = id} end
@@ -519,7 +581,8 @@ Drops.init()
 
 created = {}
 onDeath({typeId = "n003", x = 10, y = 20})
-check(#created == 2 and created[1].code == "I02T" and created[2].code == "I02O" and created[1].x == 10 and created[1].y == 20 and effects == 1,
+check(#created == #row("n003").groups and created[1].code == "I02T" and created[2].code == "I02O" and created[3].code == "I01F"
+	and created[1].x == 10 and created[1].y == 20 and effects == 1,
 	"a Wild Owl drops the first item of each group at the death point, with one effect")
 created = {}
 onDeath({typeId = "n003", x = 10, y = 20, hidden = true})
@@ -581,19 +644,30 @@ check(#lines == 5 and lines[1].item == created[1] and lines[1].count == 3 and li
 
 created = {}
 onDeath(bosses.grif.unit)
-check(codes(created) == "I029,I029,I029,I029,I029,I029,I543,I540,I512,I563,I2B1,I541,I520" and created[7].charges == 2 and created[8].charges == 6
-	and created[12].charges == 4, "Grif at random 0 and 3 players: " .. codes(created))
+check(codes(created) == "I029,I029,I029,I029,I029,I029,I543,I540,I5E3,I512,I563,I2B1,I541,I520" and created[7].charges == 2 and created[8].charges == 6
+	and created[9].charges == 3 and created[13].charges == 4, "Grif at random 0 and 3 players: " .. codes(created))
+inGame = 7
+created = {}
+onDeath(bosses.balar.unit)
+local stoneStacks = {}
+for _, it in ipairs(created) do
+	if it.code == "I5E3" then
+		stoneStacks[#stoneStacks + 1] = it.charges
+	end
+end
+check(table.concat(stoneStacks, ",") == "5,2", "Balar at 7 participants: 7 Superior Enhancement Stones in a stack of 5 and one of 2")
+inGame = 3
 local nativeRandom = Drops.random
 Drops.random = function() return 100 end
 created, shown = {}, {}
 onDeath(bosses.cospar.unit)
 Drops.random = nativeRandom
-check(codes(created) == "I029,I029,I029,I029,I596,I58D,I595,I038,I581",
+check(codes(created) == "I029,I029,I029,I029,I596,I5E2,I58D,I595,I038,I581",
 	"Cospar at random 100: the always group, the last entry of each slot, no chance group, the trophy: " .. codes(created))
-check(table.concat(shown, "|", 5, #shown - 1) == "name:I029 x4|name:I596|name:I58D|name:I595|name:I038|name:I581", "Cospar announce")
+check(table.concat(shown, "|", 5, #shown - 1) == "name:I029 x4|name:I596|name:I5E2 x3|name:I58D|name:I595|name:I038|name:I581", "Cospar announce")
 created = {}
 onDeath({typeId = "n5C7", x = 0, y = 0})
-check(codes(created) == "I563,I540,I500,I510", "an Abomination drops one item of each of its four groups")
+check(codes(created) == "I563,I540,I500,I510,I01J,I56A", "an Abomination drops one item of each of its six groups")
 
 -- A zone whose objects are missing (another lane's creeps, a boss not defined yet) must not cost the other zones their loot.
 bosses.grif = nil
@@ -608,7 +682,7 @@ check(not okInit and tostring(initErr):find("rows skipped", 1, true) and tostrin
 check(not bossRow("grif").live and not row("n5C1").live and row("n5C4").live and bossRow("balar").live, "only broken rows are off")
 created = {}
 onDeath({typeId = "n003", x = 1, y = 1})
-check(#created == 2, "other zones still drop after a skipped row")
+check(#created == #row("n003").groups, "other zones still drop after a skipped row")
 created = {}
 onDeath({typeId = "n5C1", x = 1, y = 1})
 check(#created == 0, "a skipped creep row drops nothing")
