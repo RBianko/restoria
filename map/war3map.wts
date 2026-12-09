@@ -18609,13 +18609,13 @@ STRING 7612
 STRING 7613
 // Items: I2U1 (|cffff8000Ultimate Tome|r), Description (Description)
 {
-Use at hero level |cffffcc0050|r to unlock your tier-2 ultimate, at |cffffcc0055|r and |cffffcc0060|r to raise it. Kept when it cannot be used yet.|n|cff999999Only tier-2 profession classes|r
+Use at hero level |cffffcc0050|r to unlock your 2nd profession ultimate, at |cffffcc0055|r and |cffffcc0060|r to raise it. Kept when it cannot be used yet.|n|cff999999Only 2nd profession classes|r
 }
 
 STRING 7614
 // Items: I2U1 (|cffff8000Ultimate Tome|r), Ubertip (Tooltip - Extended)
 {
-Use at hero level |cffffcc0050|r to unlock your tier-2 ultimate, at |cffffcc0055|r and |cffffcc0060|r to raise it. Kept when it cannot be used yet.|n|cff999999Only tier-2 profession classes|r
+Use at hero level |cffffcc0050|r to unlock your 2nd profession ultimate, at |cffffcc0055|r and |cffffcc0060|r to raise it. Kept when it cannot be used yet.|n|cff999999Only 2nd profession classes|r
 }
 
 STRING 7615

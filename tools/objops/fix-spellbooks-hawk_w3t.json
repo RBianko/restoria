@@ -30,5 +30,7 @@
   {"op": "set", "obj": "I2B4", "field": "unam", "value": "Level 5 |cff40a0ffSpellbook II|r (60th level)", "wts": true},
   {"op": "set", "obj": "I2B4", "field": "utip", "value": "Level 5 |cff40a0ffSpellbook II|r (60th level)", "wts": true},
   {"op": "set", "obj": "I2B4", "field": "ides", "value": "Use and select |cffffcc00Level 4|r skill to upgrade.|n|cff999999Only 2nd profession classes|r", "wts": true},
-  {"op": "set", "obj": "I2B4", "field": "utub", "value": "Use and select |cffffcc00Level 4|r skill to upgrade.|n|cff999999Only 2nd profession classes|r", "wts": true}
+  {"op": "set", "obj": "I2B4", "field": "utub", "value": "Use and select |cffffcc00Level 4|r skill to upgrade.|n|cff999999Only 2nd profession classes|r", "wts": true},
+  {"op": "set", "obj": "I2U1", "field": "ides", "value": "Use at hero level |cffffcc0050|r to unlock your 2nd profession ultimate, at |cffffcc0055|r and |cffffcc0060|r to raise it. Kept when it cannot be used yet.|n|cff999999Only 2nd profession classes|r", "wts": true},
+  {"op": "set", "obj": "I2U1", "field": "utub", "value": "Use at hero level |cffffcc0050|r to unlock your 2nd profession ultimate, at |cffffcc0055|r and |cffffcc0060|r to raise it. Kept when it cannot be used yet.|n|cff999999Only 2nd profession classes|r", "wts": true}
 ]

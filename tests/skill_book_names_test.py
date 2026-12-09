@@ -21,10 +21,17 @@ BOOKS = {
 }
 
 
-def books():
+PLAYER_FIELDS = ("unam", "utip", "ides", "utub")
+
+
+def items():
     texts = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
     _, f = objedit.load(str(MAP / "war3map.w3t"))
-    return {o.user_id: objedit.fields(f, o, texts) for o in f.objects() if o.user_id in BOOKS}
+    return {o.user_id: objedit.fields(f, o, texts) for o in f.objects()}
+
+
+def books():
+    return {code: row for code, row in items().items() if code in BOOKS}
 
 
 class SkillBookNames(unittest.TestCase):
@@ -39,8 +46,16 @@ class SkillBookNames(unittest.TestCase):
             text = f"Use and select |cffffcc00Level {level}|r skill to upgrade.|n|cff999999Only {profession} profession classes|r"
             self.assertEqual(row["ides"], text, code)
             self.assertEqual(row["utub"], text, code)
-            for field in ("unam", "utip", "ides", "utub"):
-                self.assertNotIn("tier", row[field].lower(), f"{code} {field}")
+
+    def test_no_item_text_says_tier(self):
+        found = [f"{code} {field}" for code, row in items().items() for field in PLAYER_FIELDS
+                 if "tier" in str(row[field]).lower()]
+        self.assertEqual(found, [])
+
+    def test_ultimate_tome_text(self):
+        text = items()["I2U1"]["ides"]
+        self.assertIn("unlock your 2nd profession ultimate", text)
+        self.assertTrue(text.endswith("|cff999999Only 2nd profession classes|r"), text)
 
 
 if __name__ == "__main__":

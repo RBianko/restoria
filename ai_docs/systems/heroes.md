@@ -580,7 +580,7 @@ plus the ult last.
 - Ultimate Tome `I2U1` (`texp` copy, not perishable, 0 charges, pick-up level 45, bound like any drop; save
   `ITEM_TYPES` 168): on use `Ultimates.plan(profession, level, heroLevel)` gives the next level when the hero is a tier-2
   profession hero with an ult and has hero level `Ultimates.LEVELS` = 50 / 55 / 60 for ult level 1 / 2 / 3; then the
-  tome is removed. Otherwise a message ("Only tier-2 profession heroes can use the Ultimate Tome.", "<hero> has no
+  tome is removed. Otherwise a message ("Only 2nd profession heroes can use the Ultimate Tome.", "<hero> has no
   ultimate yet.", "<ult> needs hero level N for the next Ultimate Tome.", "<ult> is already at its highest level.") and
   the tome stays (it is never consumed by the engine).
 - Sources: the `dw_grif` quest gives one to every hero it pays (`QuestKit` row key `heroItem`, bound to that player,
