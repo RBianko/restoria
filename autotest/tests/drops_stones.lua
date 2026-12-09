@@ -147,6 +147,51 @@ do
 		end
 	end)
 
+	AT_Test("stones_screenshot", function()
+		local OPEN_X, OPEN_Y = 2800, -10000
+		FV_WithHero(50, function(hero)
+			clearSlots(hero)
+			SetUnitX(hero, OPEN_X)
+			SetUnitY(hero, OPEN_Y - 300)
+			IssueImmediateOrder(hero, "stop")
+			local ground = {}
+			local distance = GetCameraField(CAMERA_FIELD_TARGET_DISTANCE)
+			local ok, err = pcall(function()
+				for i, stone in ipairs(STONES) do
+					local it = CreateItem(FourCC(stone.code), OPEN_X, OPEN_Y)
+					SetItemCharges(it, 7 - 2 * i)
+					UnitAddItem(hero, it)
+					AT_Equal(GetItemTypeId(UnitItemInSlot(hero, i - 1)), FourCC(stone.code), stone.code .. " slot")
+					local x = OPEN_X + (i - 2) * 130
+					AT_Check(not IsTerrainPathable(x, OPEN_Y + 150, PATHING_TYPE_WALKABILITY), "item spot " .. i .. " not walkable")
+					ground[i] = CreateItem(FourCC(stone.code), x, OPEN_Y + 150)
+				end
+				ClearSelection()
+				SelectUnit(hero, true)
+				BossMeter.hide(P)
+				SetCameraPosition(OPEN_X, OPEN_Y)
+				SetCameraField(CAMERA_FIELD_TARGET_DISTANCE, 900, 0)
+				AT_Wait(7.0)
+				ClearTextMessages()
+				for _, it in ipairs(ground) do
+					DisplayTimedTextToPlayer(P, 0, 0, 10, GetItemName(it) .. " x" .. GetItemCharges(it))
+				end
+				AT_Wait(0.5)
+				AT_Log("INFO SCREENSHOT stones_ground_inventory")
+				AT_Wait(2.0)
+			end)
+			SetCameraField(CAMERA_FIELD_TARGET_DISTANCE, distance, 0)
+			ClearSelection()
+			for _, it in pairs(ground) do
+				RemoveItem(it)
+			end
+			clearSlots(hero)
+			if not ok then
+				error(err, 0)
+			end
+		end)
+	end)
+
 	local function alive(id)
 		if Boss.get(id).state == Boss.DEAD then
 			AT_Check(Boss.respawn(id) ~= nil, id .. " not respawned")
