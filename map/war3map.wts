@@ -14745,31 +14745,31 @@ Frost Nova [|cffffcc00Level 5 of 5|r]
 STRING 6848
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-The target and enemies within 250 take |cffffcc00130 + 1.05 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc0045 + 0.35 x INT|r damage (|cffffcc00+50%|r to the target, |cffffcc0070%|r to nearby enemies) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6849
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-The target and enemies within 250 take |cffffcc00145 + 1.1 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc0050 + 0.35 x INT|r damage (|cffffcc00+50%|r to the target, |cffffcc0070%|r to nearby enemies) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6850
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-The target and enemies within 250 take |cffffcc00160 + 1.15 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc0055 + 0.4 x INT|r damage (|cffffcc00+50%|r to the target, |cffffcc0070%|r to nearby enemies) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6851
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-The target and enemies within 250 take |cffffcc00175 + 1.2 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|n|cFF77BBFFCooldown|r: 9 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+The target and enemies within 250 take |cffffcc0060 + 0.4 x INT|r damage (|cffffcc00+50%|r to the target, |cffffcc0070%|r to nearby enemies) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 6852
 // Abilities: A2S3 (Frost Nova), Ubertip (Tooltip - Normal - Extended)
 {
-The target and enemies within 250 take |cffffcc00190 + 1.25 x INT|r damage (|cffffcc00+50%|r to the target) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|n|cFF77BBFFCooldown|r: 9 sec.
+The target and enemies within 250 take |cffffcc0065 + 0.4 x INT|r damage (|cffffcc00+50%|r to the target, |cffffcc0070%|r to nearby enemies) and are slowed for |cffffcc003 sec.|r Sets |cff80c0ffFrost|r.|nBurning enemies take |cffffcc00+30%|r.|nCast time |cffffcc001.5|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6853

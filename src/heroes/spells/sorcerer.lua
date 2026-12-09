@@ -3,6 +3,7 @@ Sorcerer = {
 	FROST = "frost",
 	THERMAL_SHOCK = 1.30,
 	NOVA_MAIN = 1.50,
+	NOVA_SPLASH = 0.70,
 	BURST_PLAIN = 1.25,
 	BURST_BURN = 0.30,
 	FLAME_DELAY = 0.80,
@@ -20,6 +21,7 @@ Sorcerer = {
 do
 	local ARCANE_AURA = FourCC("A2S4")
 	local BURST_STUN = "A2S6"
+	local NOVA_SLOW = "A3E6"
 	local FLAME_EFFECT = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl"
 	local FLAME_TARGET = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeTarget.mdl"
 	local FLAME_EMBERS = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeEmbers.mdl"
@@ -126,7 +128,7 @@ do
 	end
 
 	local function frostNova(caster, target, level)
-		if target == nil or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
 			return
 		end
 		local row = SkillScaling.row("A2S3")
@@ -136,7 +138,7 @@ do
 		local hitMain = false
 		for i = 1, #list do
 			local u = list[i].unit
-			local main = u == target and Sorcerer.NOVA_MAIN or 1.00
+			local main = u == target and Sorcerer.NOVA_MAIN or Sorcerer.NOVA_SPLASH
 			hitMain = hitMain or u == target
 			Damage.deal(caster, u, amount * main * Sorcerer.shock(Sorcerer.FROST, burning(u), false), Damage.ELEMENTAL)
 			chill(u)
@@ -144,6 +146,9 @@ do
 		if not hitMain and UnitAlive(target) then
 			Damage.deal(caster, target, amount * Sorcerer.NOVA_MAIN * Sorcerer.shock(Sorcerer.FROST, burning(target), false), Damage.ELEMENTAL)
 			chill(target)
+		end
+		if UnitAlive(target) then
+			DummyCast.target(caster, NOVA_SLOW, level, "frostnova", target)
 		end
 	end
 
@@ -245,7 +250,8 @@ do
 	Spells.register("A2S1", flamestrike, {castTime = SkillScaling.row("A2S1").castTime})
 	Spells.register("A2S5", meteor, {castTime = SkillScaling.row("A2S5").castTime})
 	Spells.register("A2S2", elementalBurst)
-	Spells.register("A2S3", frostNova)
+	local novaRow = SkillScaling.row("A2S3")
+	Spells.register("A2S3", frostNova, {castTime = novaRow.castTime, label = novaRow.label, filler = novaRow.filler})
 
 	function Sorcerer.init()
 		Stats.addSource(function(unit, totals)

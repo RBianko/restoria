@@ -52,6 +52,7 @@ m, burn = Sorcerer.burst(nil)
 check(near(m, 1.25) and burn == 0, "no attunement: +25 %")
 check(near(Sorcerer.auraCrit(1, 2), 0.06) and near(Sorcerer.auraCrit(2, 6), 0.16), "Arcane Aura 3 / 4 % Spell Critical Chance per ally, at most 4")
 check(registered.A2S1 and registered.A2S2 and registered.A2S3 and registered.A2S5, "Sorcerer spells and the Meteor ultimate registered")
+check(near(Sorcerer.NOVA_MAIN, 1.50) and near(Sorcerer.NOVA_SPLASH, 0.70), "Frost Nova: x1.5 on the target, x0.7 on the enemies near it")
 
 -- Prophet: Wellspring gives back the cost up to the cap; Sanctuary's reduction grows by the L1 -> L2 step.
 dofile(root .. "/src/heroes/spells/prophet.lua")

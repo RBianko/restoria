@@ -14,6 +14,7 @@ FILLERS = {
     "A00T": [7, 8, 10, 12, 13],
     "A01H": [8, 9, 10, 12, 14],
     "A016": [7, 9, 11, 14, 16],
+    "A2S3": [17, 19, 22, 24, 26],
 }
 ROW = re.compile(r'\{code = "(A[0-9A-Z]{3})",[^\n]*?castTime = ([0-9.]+)[^\n]*?filler = true')
 
@@ -45,6 +46,37 @@ class CasterFillers(unittest.TestCase):
                 self.assertAlmostEqual(fs[("acdn", lv)], self.rows[code], 4, f"{code} cooldown at {lv}")
                 self.assertEqual(fs[("amcs", lv)], mana[lv - 1], f"{code} mana at {lv}")
                 self.assertEqual(fs[("Ncl5", lv)], 0, f"{code} Ncl5 at {lv}: orders must break the hold")
+
+    def test_frost_nova_on_channel_keeps_its_button(self):
+        o, fs = self.fields("A2S3")
+        self.assertEqual(objedit.show_id(o.oid), "ANcl")
+        self.assertEqual(fs[("aart", 0)], "ReplaceableTextures\\CommandButtons\\BTNGlacier.blp")
+        self.assertEqual((fs[("abpx", 0)], fs[("abpy", 0)]), (2, 2))
+        self.assertEqual(fs[("alev", 0)], 5)
+        self.assertIn(("ahky", 0), fs)
+        for lv in range(1, 6):
+            self.assertEqual(fs[("Ncl2", lv)], 1, f"unit target at {lv}")
+            self.assertEqual(fs[("Ncl6", lv)], "frostnova", f"order at {lv}")
+            self.assertAlmostEqual(fs[("aare", lv)], 250.0, 3)
+            self.assertAlmostEqual(fs[("aran", lv)], 700.0, 3)
+            self.assertIn("enemies", fs[("atar", lv)])
+        for art in ("acat", "atat", "aeat"):
+            self.assertEqual(fs[(art, 0)], "", art)
+
+    def test_frost_nova_slow_dummy(self):
+        o, fs = self.fields("A3E6")
+        self.assertEqual(objedit.show_id(o.oid), "AUfn")
+        self.assertEqual(fs[("aher", 0)], 0)
+        self.assertEqual(fs[("alev", 0)], 5)
+        for lv in range(1, 6):
+            self.assertEqual(fs[("Ufn1", lv)], 0.0, f"nova damage at {lv}")
+            self.assertEqual(fs[("Ufn2", lv)], 0.0, f"target damage at {lv}")
+            self.assertEqual(fs[("amcs", lv)], 0, f"mana at {lv}")
+            self.assertEqual(fs[("acdn", lv)], 0.0, f"cooldown at {lv}")
+            self.assertAlmostEqual(fs[("aran", lv)], 2000.0, 3)
+            self.assertAlmostEqual(fs[("adur", lv)], 3.0, 3)
+            self.assertAlmostEqual(fs[("ahdu", lv)], 3.0, 3)
+            self.assertAlmostEqual(fs[("aare", lv)], 250.0, 3)
 
 
 if __name__ == "__main__":

@@ -12875,7 +12875,6 @@ BuffRegistry = {
 		{"A076", buffs = {"B021"}, area = true},
 		{"A2R2", buffs = {"BPSE"}, area = true},
 		{"A2S2", buffs = {"BHtc"}, area = true},
-		{"A2S3", buffs = {"Bfro"}, area = true},
 		{"A2S4", buffs = {"BHab"}, area = true},
 		{"A2S6", buffs = {"BPSE"}, area = false},
 		{"A2P2", buffs = {"B2P1"}, area = false},
@@ -12936,6 +12935,7 @@ BuffRegistry = {
 		{"A59I", buffs = {"B596"}, area = true},
 		{"A59J", buffs = {"B597"}, area = true},
 		{"A59K", buffs = {"B598"}, area = true},
+		{"A3E6", buffs = {"Bfro"}, area = true},
 		{"ACls", buffs = {"Blsh", "Blsa"}, area = true},
 		{"ACdv", buffs = {"Bdig", "Bdvv"}, area = false},
 		{"ACtb", buffs = {"BPSE"}, area = false},
@@ -16348,7 +16348,7 @@ do
 		{code = "A2S1", tier = 2, kind = "damage", shape = "flamestrike", stat = "INT", flat = 140, k = 1.20, castTime = 1.5,
 			second = {kind = "damage", stat = "INT", flat = 80, k = 0.65}},
 		{code = "A2S2", tier = 2, kind = "damage", shape = "burst", stat = "INT", flat = 200, k = 1.65},
-		{code = "A2S3", tier = 2, kind = "damage", shape = "nova", stat = "INT", flat = 130, k = 1.05},
+		{code = "A2S3", tier = 2, kind = "damage", shape = "nova", stat = "INT", flat = {45, 50, 55, 60, 65}, k = {0.35, 0.35, 0.40, 0.40, 0.40}, castTime = 1.5, label = "Frost Nova", filler = true},
 		{code = "A2D3", tier = 2, kind = "damage", shape = "charge", stat = "ARMOR", damage = "physical", flat = 160, k = 3.5},
 		{code = "A2D5", tier = 2, kind = "damage", shape = "slam", stat = "ARMOR", damage = "physical", flat = 120, k = 3.0},
 		{code = "A2D4", tier = 2, kind = "damage", shape = "retribution", stat = "STR", flat = {15, 17, 19, 21, 23}, k = {0.10, 0.12, 0.14, 0.16, 0.18}},
@@ -17154,6 +17154,7 @@ Sorcerer = {
 	FROST = "frost",
 	THERMAL_SHOCK = 1.30,
 	NOVA_MAIN = 1.50,
+	NOVA_SPLASH = 0.70,
 	BURST_PLAIN = 1.25,
 	BURST_BURN = 0.30,
 	FLAME_DELAY = 0.80,
@@ -17171,6 +17172,7 @@ Sorcerer = {
 do
 	local ARCANE_AURA = FourCC("A2S4")
 	local BURST_STUN = "A2S6"
+	local NOVA_SLOW = "A3E6"
 	local FLAME_EFFECT = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl"
 	local FLAME_TARGET = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeTarget.mdl"
 	local FLAME_EMBERS = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeEmbers.mdl"
@@ -17277,7 +17279,7 @@ do
 	end
 
 	local function frostNova(caster, target, level)
-		if target == nil or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
+		if target == nil or not UnitAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(caster)) then
 			return
 		end
 		local row = SkillScaling.row("A2S3")
@@ -17287,7 +17289,7 @@ do
 		local hitMain = false
 		for i = 1, #list do
 			local u = list[i].unit
-			local main = u == target and Sorcerer.NOVA_MAIN or 1.00
+			local main = u == target and Sorcerer.NOVA_MAIN or Sorcerer.NOVA_SPLASH
 			hitMain = hitMain or u == target
 			Damage.deal(caster, u, amount * main * Sorcerer.shock(Sorcerer.FROST, burning(u), false), Damage.ELEMENTAL)
 			chill(u)
@@ -17295,6 +17297,9 @@ do
 		if not hitMain and UnitAlive(target) then
 			Damage.deal(caster, target, amount * Sorcerer.NOVA_MAIN * Sorcerer.shock(Sorcerer.FROST, burning(target), false), Damage.ELEMENTAL)
 			chill(target)
+		end
+		if UnitAlive(target) then
+			DummyCast.target(caster, NOVA_SLOW, level, "frostnova", target)
 		end
 	end
 
@@ -17396,7 +17401,8 @@ do
 	Spells.register("A2S1", flamestrike, {castTime = SkillScaling.row("A2S1").castTime})
 	Spells.register("A2S5", meteor, {castTime = SkillScaling.row("A2S5").castTime})
 	Spells.register("A2S2", elementalBurst)
-	Spells.register("A2S3", frostNova)
+	local novaRow = SkillScaling.row("A2S3")
+	Spells.register("A2S3", frostNova, {castTime = novaRow.castTime, label = novaRow.label, filler = novaRow.filler})
 
 	function Sorcerer.init()
 		Stats.addSource(function(unit, totals)

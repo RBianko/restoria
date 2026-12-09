@@ -222,7 +222,7 @@ do
 	test("caster_filler_data", function()
 		AT_Check(near(Cast.FILLER_CC_LOCK, 10.00), "production lock 10 s")
 		AT_Check(near(Cast.SPEED_CAP, 0.50), "Casting Speed cap 50 %")
-		for _, code in ipairs({"A01G", "A01J", "A00T", "A01H", "A016"}) do
+		for _, code in ipairs({"A01G", "A01J", "A00T", "A01H", "A016", "A2S3"}) do
 			local def = Cast.definition(code)
 			AT_Check(def ~= nil and def.filler, code .. " is a filler")
 			for level = 1, 5 do

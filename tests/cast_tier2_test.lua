@@ -21,8 +21,9 @@ local function check(condition, message)
 end
 local function near(a, b) return math.abs(a - b) < 1e-9 end
 
--- Cast times of table 4.2; the owner kept every number as it was, so the L1 / L2 pins below are the pre-cast values.
+-- Cast times of table 4.2 with their L1 / L2 numbers; the fillers carry the caster rebalance rows.
 local CAST = {
+	A2S3 = {time = 1.5, flat = {45, 50}, k = {0.35, 0.35}, filler = true},
 	A2E1 = {time = 1.5, flat = {220, 245}, k = {1.85, 1.90}},
 	A2S1 = {time = 1.5, flat = {140, 155}, k = {1.20, 1.25}, second = {flat = {80}, k = {0.65}}},
 	A2K3 = {time = 1.5, flat = {195, 220}, k = {1.65, 1.70}},
@@ -37,6 +38,7 @@ for code, want in pairs(CAST) do
 	check(row ~= nil, code .. " has no row")
 	check(near(row.castTime, want.time), code .. " row cast time " .. tostring(row.castTime))
 	check(opts[code] ~= nil and opts[code].castTime == row.castTime, code .. " is not registered with the row's cast time")
+	check((opts[code].filler == true) == (want.filler == true) and (row.filler == true) == (want.filler == true), code .. " filler flag")
 	check(row.flat[1] == want.flat[1] and row.flat[2] == want.flat[2], code .. " flat changed")
 	check(near(row.k[1], want.k[1]) and near(row.k[2], want.k[2]), code .. " k changed")
 	if want.second ~= nil then
