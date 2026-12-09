@@ -15825,7 +15825,7 @@ do
 
 	function Ultimates.message(reason, profession, value)
 		if reason == "profession" then
-			return "Only tier-2 profession heroes can use the Ultimate Tome."
+			return "Only 2nd profession heroes can use the Ultimate Tome."
 		elseif reason == "none" then
 			return "|cffffcc00" .. GetObjectName(profession.toId) .. "|r has no ultimate yet."
 		end

@@ -265,6 +265,29 @@ class Edits(unittest.TestCase):
         self.assertEqual(new[:start], old[:start])
         self.assertEqual(new[-(len(old) - end):], old[end:])
 
+    def test_apply_wts_ops(self):
+        wts = self.dir / "war3map.wts"
+        f = self.dir / "war3map.w3t"
+        old, old_objects = wts.read_bytes(), (f.read_bytes(), (self.dir / "war3mapSkin.w3t").read_bytes())
+        o = objedit.find_object(merged(MAP / "war3map.w3t"), "I00M")
+        n = {m.fid: objedit.trigstr_id(m.value) for m in o.sets[0][1] if m.fid in (b"unam", b"utip")}
+        ops = self.dir / "ops.json"
+        ops.write_text('[{"op": "set", "obj": "I00M", "field": "unam", "value": "Renamed", "wts": true},'
+                       ' {"op": "set", "obj": "I00M", "field": "utip", "value": "Renamed tip", "wts": true}]', encoding="utf-8")
+        self.edit("apply", f, ops)
+        self.assertEqual((f.read_bytes(), (self.dir / "war3mapSkin.w3t").read_bytes()), old_objects)
+        before, after = objedit.wts_texts(old), objedit.wts_texts(wts.read_bytes())
+        self.assertEqual((after[n[b"unam"]], after[n[b"utip"]]), ("Renamed", "Renamed tip"))
+        for k in n.values():
+            del before[k], after[k]
+        self.assertEqual(before, after)
+        ops.write_text('[{"op": "set", "obj": "I00M", "field": "unam", "value": "Again", "wts": true},'
+                       ' {"op": "set", "obj": "I00M", "field": "iabi", "value": "x", "wts": true}]', encoding="utf-8")
+        current = wts.read_bytes()
+        code, _, err = run("apply", f, ops, "--write")
+        self.assertEqual(code, 2)
+        self.assertEqual(wts.read_bytes(), current)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

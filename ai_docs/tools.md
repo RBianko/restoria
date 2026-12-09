@@ -38,7 +38,7 @@ Run it with `python -I` from the repo root. The file kind comes from the extensi
 | --- | --- |
 | `dump <file>` | one line per modification: object, set, field, level, data pointer, type, value |
 | `diff <old> <new>` | typed differences; exit 1 if any besides normalisation (below) |
-| `diffgit <repo> <rev> [w3a,w3u]` | typed diff of `map/war3map.*` working copy against a git revision |
+| `diffgit <repo> <rev> [w3a,w3u]` | typed diff of `map/war3map.*` working copy against a git revision, with `TRIGSTR_n` values resolved through `war3map.wts` (a text edited with `--wts` shows as a change of the field that points to it) |
 
 In `diff` and `diffgit` (and so in `we_sync`), a field stored with its stock default on one side and absent on the other (World Editor's pruning, or an ops file that sets a default) is not listed: one `normalisation: N fields ...` line per file counts them, and an absent side of a real change shows the inherited value (`int=20 -> (absent: stock 15)`). Files `stock_fields.py` does not cover (`w3b w3d w3q`) are diffed field by field as before.
 | `get <file> <obj> [field] [level]` | an object's entries; `TRIGSTR_n` values also show the `war3map.wts` text |
@@ -47,7 +47,7 @@ In `diff` and `diffgit` (and so in `we_sync`), a field stored with its stock def
 | `delete-object <file> <obj>` | remove one custom or original-modified object record |
 | `copy-object <file> <obj> --ref <rev\|file\|rev:path>` | append one object record from a reference unchanged (restore a deleted object from git history); refused if the id exists |
 | `new <file> <newid> <base> [--like <obj>]` | add a custom object with a stock base: empty (stock defaults) or with a copy of another object's fields from the same file; `<newid>` = `<base>` adds an empty record that modifies that original object (e.g. a stock buff's texts; World Editor makes one when a stock object is first modified); a first field gets the end marker its table mostly uses (own id in `w3u`/`w3h` originals, zeros in `w3a`); refused if the id exists |
-| `apply <file> <ops.json>` | run a JSON list of `{"op": "new"\|"set"\|"delete-field"\|"delete-object"\|"rebase", ...}` (same keys as the commands: `obj`, `base`, `like`, `field`, `level`, `type`, `value`, `data`; `"level": null` deletes every level of a field) in one checked write; any failing op writes nothing |
+| `apply <file> <ops.json>` | run a JSON list of `{"op": "new"\|"set"\|"delete-field"\|"delete-object"\|"rebase", ...}` (same keys as the commands: `obj`, `base`, `like`, `field`, `level`, `type`, `value`, `data`; `"level": null` deletes every level of a field) in one checked write; any failing op writes nothing; a `set` with `"wts": true` edits the `war3map.wts` text like `set --wts`, so string edits replay from an ops file too |
 | `rebase <file> <obj> <base>` | change the base (original id) of a custom object, fields untouched; delete the old base's data fields and set the new base's with `set --type --data` (A01M → `AEsh`, A00R → `Ainf`) |
 
 Rules of `set`:

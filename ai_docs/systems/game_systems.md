@@ -630,14 +630,20 @@ every profession skill has 5 data levels (numbers in the owner's Claude Docs pro
 - `BOOKS` rows `{item, tier, skillTier}` (validated by `SkillBooks.compile`, made live by `SkillBooks.install(rows)`, production rows in `SkillBooks.ROWS`): `I02Y` tier 2, `I035` tier 3, `I037` tier 4, `I038` tier 5, all `skillTier = 1` (required hero level 15 / 20 /
   25 / 30 = the item's hit points, checked by `Items` on pickup; gold 500 / 750 / 1000 / 1250). A book of tier n raises one
   profession skill from level n - 1 to n. All four are in save/load `ITEM_TYPES` (appended 2026-11-29).
+- Names (owner 2026-12-10; the word "tier" is never shown to players): `Level X Spellbook I (Nth level)` for the tier-1
+  books and `Level X Spellbook II (Nth level)` for the tier-2 ones, X = the level the skill reaches, N = the required hero
+  level (`ihtp`), the roman numeral = the profession (1st / 2nd); "Spellbook I" orange `|cffff6424`, "Spellbook II" blue
+  `|cff40a0ff`. Both kinds share the text "Use and select |cffffcc00Level X-1|r skill to upgrade." over a grey
+  "Only 1st profession classes" / "Only 2nd profession classes" (`ides` = `utub`, `utip` = `unam`, all `war3map.wts`
+  strings; `tools/objops/fix-spellbooks-hawk_w3t.json`, pinned by `tests/skill_book_names_test.py`).
 - Vendors (owner rule 2026-12-02: books 2-3 in Middlestone, 4-5 in Icy Hills): `n018` Dormat Spellbooks Vendor in
   Middlestone (-2048, 2688) sells `I02Y`, `I035`; `n01B` Frozen Valley Spellbooks Vendor (copy of `n018`, neutral passive,
   (-20096, -8960), the Icy Hills town) sells `I037`, `I038`. `tests/item_rules_test.py` checks the towns by vendor position.
   Bosses drop them from their book slot (`I02Y`-`I038`, `I2B1`-`I2B3`, the Ultimate Tome; 2026-12-07, "Drops").
 - Tier 2 (owner decision 2026-11-30: every tier-2 skill comes at level 1 with the profession at 40, books start at 45):
-  *Tier-2 Book I* `I2B1` `{tier = 2, skillTier = 2}` raises a tier-2 skill 1 → 2 (level 45, 2500 gold), *Tier-2 Book II*
-  `I2B2` `{tier = 3, skillTier = 2}` raises one 2 → 3 (level 50, 3500 gold), *Book III* `I2B3` `{tier = 4}` 3 → 4 (level 55,
-  4500), *Book IV* `I2B4` `{tier = 5}` 4 → 5 (level 60, 5500; revision 2: tier-2 skills stop at 5). All four are `texp`
+  `I2B1` (Level 2 Spellbook II) `{tier = 2, skillTier = 2}` raises a tier-2 skill 1 → 2 (level 45, 2500 gold), `I2B2`
+  (Level 3) `{tier = 3, skillTier = 2}` raises one 2 → 3 (level 50, 3500 gold), `I2B3` (Level 4) `{tier = 4}` 3 → 4 (level 55,
+  4500), `I2B4` (Level 5) `{tier = 5}` 4 → 5 (level 60, 5500; revision 2: tier-2 skills stop at 5). All four are `texp`
   copies and in `ITEM_TYPES`. Only the Gravewatch Spellbooks Vendor `n5B0` sells them (the tier-2 mentors stopped selling books 2026-12-07). A skill's tier comes from its profession row (a kept tier-1
   skill stays tier 1), so tier-1 books never touch tier-2 skills and tier-2 books never touch kept ones.
 - On `EVENT_PLAYER_UNIT_USE_ITEM` with a book: candidates = the using hero's `Professions.of(type).skills` (row order) of the

@@ -8986,25 +8986,25 @@ Item Experience Gain
 STRING 5638
 // Items: I02Y (Level 2 |cffff6424Spellbook |r(15th level)), Description (Description)
 {
-Use and select |cffffcc00Level 1|r skill to upgrade.|n|cff999999Only profession classes|r
+Use and select |cffffcc00Level 1|r skill to upgrade.|n|cff999999Only 1st profession classes|r
 }
 
 STRING 5639
 // Items: I02Y (Level 2 |cffff6424Spellbook |r(15th level)), Ubertip (Tooltip - Extended)
 {
-Use and select |cffffcc00Level 1|r skill to upgrade.|n|cff999999Only profession classes|r
+Use and select |cffffcc00Level 1|r skill to upgrade.|n|cff999999Only 1st profession classes|r
 }
 
 STRING 5642
 // Items: I035 (Level 3 |cffff6424Spellbook |r(20th level)), Description (Description)
 {
-Use and select |cffffcc00Level 2|r skill to upgrade.|n|cff999999Only profession classes|r
+Use and select |cffffcc00Level 2|r skill to upgrade.|n|cff999999Only 1st profession classes|r
 }
 
 STRING 5643
 // Items: I035 (Level 3 |cffff6424Spellbook |r(20th level)), Ubertip (Tooltip - Extended)
 {
-Use and select |cffffcc00Level 2|r skill to upgrade.|n|cff999999Only profession classes|r
+Use and select |cffffcc00Level 2|r skill to upgrade.|n|cff999999Only 1st profession classes|r
 }
 
 STRING 5644
@@ -9279,25 +9279,25 @@ Teleports the Warden a short distance, allowing her to move in and out of combat
 STRING 5745
 // Items: I02Y (Level 2 |cffff6424Spellbook |r(15th level)), Tip (Tooltip - Basic)
 {
-Level 2 |cffff6424Spellbook |r(15th level)
+Level 2 |cffff6424Spellbook I|r (15th level)
 }
 
 STRING 5746
 // Items: I02Y (Level 2 |cffff6424Spellbook |r(15th level)), Name (Name)
 {
-Level 2 |cffff6424Spellbook |r(15th level)
+Level 2 |cffff6424Spellbook I|r (15th level)
 }
 
 STRING 5747
 // Items: I035 (Level 3 |cffff6424Spellbook |r(20th level)), Tip (Tooltip - Basic)
 {
-Level 3 |cffff6424Spellbook |r(20th level)
+Level 3 |cffff6424Spellbook I|r (20th level)
 }
 
 STRING 5748
 // Items: I035 (Level 3 |cffff6424Spellbook |r(20th level)), Name (Name)
 {
-Level 3 |cffff6424Spellbook |r(20th level)
+Level 3 |cffff6424Spellbook I|r (20th level)
 }
 
 STRING 5749
@@ -11487,49 +11487,49 @@ Mentor of the |cffffcc00Damned|r
 STRING 6119
 // Items: I037 (Level 4 |cffff6424Spellbook |r(25th level)), Tip (Tooltip - Basic)
 {
-Level 4 |cffff6424Spellbook |r(25th level)
+Level 4 |cffff6424Spellbook I|r (25th level)
 }
 
 STRING 6120
 // Items: I037 (Level 4 |cffff6424Spellbook |r(25th level)), Name (Name)
 {
-Level 4 |cffff6424Spellbook |r(25th level)
+Level 4 |cffff6424Spellbook I|r (25th level)
 }
 
 STRING 6121
 // Items: I037 (Level 4 |cffff6424Spellbook |r(25th level)), Description (Description)
 {
-Use and select |cffffcc00Level 3|r skill to upgrade.|n|cff999999Only profession classes|r
+Use and select |cffffcc00Level 3|r skill to upgrade.|n|cff999999Only 1st profession classes|r
 }
 
 STRING 6122
 // Items: I037 (Level 4 |cffff6424Spellbook |r(25th level)), Ubertip (Tooltip - Extended)
 {
-Use and select |cffffcc00Level 3|r skill to upgrade.|n|cff999999Only profession classes|r
+Use and select |cffffcc00Level 3|r skill to upgrade.|n|cff999999Only 1st profession classes|r
 }
 
 STRING 6123
 // Items: I038 (Level 5 |cffff6424Spellbook |r(30th level)), Tip (Tooltip - Basic)
 {
-Level 5 |cffff6424Spellbook |r(30th level)
+Level 5 |cffff6424Spellbook I|r (30th level)
 }
 
 STRING 6124
 // Items: I038 (Level 5 |cffff6424Spellbook |r(30th level)), Name (Name)
 {
-Level 5 |cffff6424Spellbook |r(30th level)
+Level 5 |cffff6424Spellbook I|r (30th level)
 }
 
 STRING 6125
 // Items: I038 (Level 5 |cffff6424Spellbook |r(30th level)), Description (Description)
 {
-Use and select |cffffcc00Level 4|r skill to upgrade.|n|cff999999Only profession classes|r
+Use and select |cffffcc00Level 4|r skill to upgrade.|n|cff999999Only 1st profession classes|r
 }
 
 STRING 6126
 // Items: I038 (Level 5 |cffff6424Spellbook |r(30th level)), Ubertip (Tooltip - Extended)
 {
-Use and select |cffffcc00Level 4|r skill to upgrade.|n|cff999999Only profession classes|r
+Use and select |cffffcc00Level 4|r skill to upgrade.|n|cff999999Only 1st profession classes|r
 }
 
 STRING 6127
@@ -11739,49 +11739,49 @@ STRING 6228
 STRING 6251
 // Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (45th level)), Tip (Tooltip - Basic)
 {
-Tier-2 |cff40a0ffSpellbook I|r (45th level)
+Level 2 |cff40a0ffSpellbook II|r (45th level)
 }
 
 STRING 6252
 // Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (45th level)), Name (Name)
 {
-Tier-2 |cff40a0ffSpellbook I|r (45th level)
+Level 2 |cff40a0ffSpellbook II|r (45th level)
 }
 
 STRING 6253
 // Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (45th level)), Description (Description)
 {
-Use and select a |cffffcc00Level 1|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+Use and select |cffffcc00Level 1|r skill to upgrade.|n|cff999999Only 2nd profession classes|r
 }
 
 STRING 6254
 // Items: I2B1 (Tier-2 |cff40a0ffSpellbook I|r (45th level)), Ubertip (Tooltip - Extended)
 {
-Use and select a |cffffcc00Level 1|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+Use and select |cffffcc00Level 1|r skill to upgrade.|n|cff999999Only 2nd profession classes|r
 }
 
 STRING 6255
 // Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (50th level)), Tip (Tooltip - Basic)
 {
-Tier-2 |cff40a0ffSpellbook II|r (50th level)
+Level 3 |cff40a0ffSpellbook II|r (50th level)
 }
 
 STRING 6256
 // Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (50th level)), Name (Name)
 {
-Tier-2 |cff40a0ffSpellbook II|r (50th level)
+Level 3 |cff40a0ffSpellbook II|r (50th level)
 }
 
 STRING 6257
 // Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (50th level)), Description (Description)
 {
-Use and select a |cffffcc00Level 2|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+Use and select |cffffcc00Level 2|r skill to upgrade.|n|cff999999Only 2nd profession classes|r
 }
 
 STRING 6258
 // Items: I2B2 (Tier-2 |cff40a0ffSpellbook II|r (50th level)), Ubertip (Tooltip - Extended)
 {
-Use and select a |cffffcc00Level 2|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+Use and select |cffffcc00Level 2|r skill to upgrade.|n|cff999999Only 2nd profession classes|r
 }
 
 STRING 6259
@@ -18549,49 +18549,49 @@ STRING 7602
 STRING 7603
 // Items: I2B3 (Tier-2 |cff40a0ffSpellbook III|r (55th level)), Tip (Tooltip - Basic)
 {
-Tier-2 |cff40a0ffSpellbook III|r (55th level)
+Level 4 |cff40a0ffSpellbook II|r (55th level)
 }
 
 STRING 7604
 // Items: I2B3 (Tier-2 |cff40a0ffSpellbook III|r (55th level)), Name (Name)
 {
-Tier-2 |cff40a0ffSpellbook III|r (55th level)
+Level 4 |cff40a0ffSpellbook II|r (55th level)
 }
 
 STRING 7605
 // Items: I2B3 (Tier-2 |cff40a0ffSpellbook III|r (55th level)), Description (Description)
 {
-Use and select a |cffffcc00Level 3|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+Use and select |cffffcc00Level 3|r skill to upgrade.|n|cff999999Only 2nd profession classes|r
 }
 
 STRING 7606
 // Items: I2B3 (Tier-2 |cff40a0ffSpellbook III|r (55th level)), Ubertip (Tooltip - Extended)
 {
-Use and select a |cffffcc00Level 3|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+Use and select |cffffcc00Level 3|r skill to upgrade.|n|cff999999Only 2nd profession classes|r
 }
 
 STRING 7607
 // Items: I2B4 (Tier-2 |cff40a0ffSpellbook IV|r (60th level)), Tip (Tooltip - Basic)
 {
-Tier-2 |cff40a0ffSpellbook IV|r (60th level)
+Level 5 |cff40a0ffSpellbook II|r (60th level)
 }
 
 STRING 7608
 // Items: I2B4 (Tier-2 |cff40a0ffSpellbook IV|r (60th level)), Name (Name)
 {
-Tier-2 |cff40a0ffSpellbook IV|r (60th level)
+Level 5 |cff40a0ffSpellbook II|r (60th level)
 }
 
 STRING 7609
 // Items: I2B4 (Tier-2 |cff40a0ffSpellbook IV|r (60th level)), Description (Description)
 {
-Use and select a |cffffcc00Level 4|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+Use and select |cffffcc00Level 4|r skill to upgrade.|n|cff999999Only 2nd profession classes|r
 }
 
 STRING 7610
 // Items: I2B4 (Tier-2 |cff40a0ffSpellbook IV|r (60th level)), Ubertip (Tooltip - Extended)
 {
-Use and select a |cffffcc00Level 4|r tier-2 skill to upgrade.|n|cff999999Only tier-2 profession classes|r
+Use and select |cffffcc00Level 4|r skill to upgrade.|n|cff999999Only 2nd profession classes|r
 }
 
 STRING 7611
