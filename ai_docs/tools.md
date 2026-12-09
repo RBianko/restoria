@@ -24,6 +24,17 @@ How it works:
 - Damage and heal events carry no ability id, so a hero's non-attack damage and scripted heals go to its last cast skill (set on `SPELL_CAST`; a DoT tick after another cast is misattributed); `other_dmg` is creep life lost outside damage events (negative = creep regeneration). Heal HPS comes from the patient's life inflow minus its measured regeneration, so object-data heals count too.
 - `BenchData.KNOWN_UNCASTABLE` (empty now) lists skills logged with zero casts instead of failing the bench. `bench_map` prints a whole-map pad survey (`MAP <y> <letters>`: P usable, w unwalkable, t trees, u units) for choosing `BenchData.AREAS`.
 
+## Autotest save folder (`tools/autotest.py`)
+
+An autotest build never touches the player's `CustomMapData\RestoriaORPG` saves: `prepare` picks a random nonce, writes it to
+`.autotest/save_nonce.txt` and prepends `AT_SaveRoot = "RestoriaORPG_autotest\\<nonce>"`; the harness sets `SaveSlots.ROOT`
+to it at file root, so the boot read, every `-save` and the slot tests use `CustomMapData\RestoriaORPG_autotest\<nonce>\`.
+`run` deletes that folder before launching the game and after stopping it (not with `--keep`), and the
+`RestoriaORPG_autotest` parent once it is empty. Slot tests use a fresh sub-root per test (`SaveSlots.reload` on
+`AT_SaveRoot .. "\\<tag>"`) because the engine serves the first read of a path for the whole game. A shown dialog pauses a
+single-player game: a test that opens the saves menu must close it in the same frame (`SaveSlots.click`); the harness fails
+a test that leaves it open and closes it.
+
 ## `tools/objedit.py`: object data editor
 
 Object edits go through `tools/objedit.py`. It parses the 7 object files (`w3u w3t w3b w3d w3a w3h w3q`, format versions 1-3), keeps every value as its raw stored bytes and type, and re-serializes byte-exact; only the requested entries change.

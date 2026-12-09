@@ -504,6 +504,14 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     `OneDrive\Документы\Warcraft III\CustomMapData\RestoriaORPG\<name>\`.
   - E8: watch the replay of E5 and, if possible, reconnect a client during E5: the recorded sync data recreates the
     heroes, local reads during the replay do no harm.
+- Save codec, 64-bit plain Lua vs the game (found 2026-12-10, codec not changed): for some payloads the two compute
+  different check digits. The game re-encodes the values of the literal `V1_BERSERK` of `tests/save_load_test.lua` for
+  "Tester" as `...-xTgK-ZUbw` instead of `...-xTpD-ZUbw`, so both literal codes there load only in plain Lua; a real
+  code written by the old `-save` in game (`Игрок`, Elf 50) loads in game and fails in plain Lua; `{1, 2, 3}` encodes
+  the same in both. Every code a player has was made in game, so in-game loading is unaffected (`slots_old_codes_load`,
+  `save_codec_many_codes_round_trip`). Suspect the negative-hash branch of `checksumOf` under 32-bit integers and floats.
+  Fixing it would change in-game codes, so it needs a decision; until then plain tests of literal codes say nothing
+  about the game.
 
 ## Decisions for the owner
 - Avoidance cap (2026-12-07, `feat/combat-stats`): Dodge + Parry together avoid at most 50 % of auto attacks

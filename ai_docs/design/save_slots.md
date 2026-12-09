@@ -435,3 +435,26 @@ autotests write fixtures from `tools/autotest.py prepare` instead (Python knows 
 7. Saves in single player: **allowed**, as today (Curse of Time disables them against cheating; our codes already load
    in single player).
 8. `-load` at any time (today's behaviour): **unchanged** here; restricting it stays a separate backlog item.
+
+All eight were ruled to the recommended default (2026-12-10).
+
+### 3.11 As built (2026-12-10, branch `feat/save-slots`)
+
+Section 3 with UI v1 (stock dialog); v2 (frame window) not built. Differences from the text above:
+- The binding is per player, not per hero unit: a profession change replaces the hero unit but keeps the slot; `-load
+  <code>` and deleting the bound slot unbind.
+- `-save <bad name>` is refused before anything happens (no code printed): a typo should not cost a code line.
+- `-load` with no argument opens the menu, so `-load ` no longer prints "Load failed" (the `save_load` autotest in
+  `gameplay.lua` now checks the menu).
+- An empty slot file reads like a missing file (E1), so "empty" needs no separate marker.
+- The four modules sit right after `save_load.lua` in `src/build_order.txt` (one block: `slot_format`, `file_io`,
+  `slot_sync`, `save_slots`); nothing in them runs at file root.
+- A loaded slot prints "Loaded 'dru'."; `-save` to a new slot prints "Saved as 'dru'. Load it with -load dru".
+- `slots_old_codes_load` loads a real code written by the old `-save` in game (name `Игрок`, Elf 50) instead of the
+  `save_load_test.lua` literals: the game and 64-bit plain Lua disagree on the check digits of some payloads, so those
+  literals load only in plain Lua (`backlog.md`, "Save codec"). The codec stays untouched.
+- In game on macOS (2026-12-10): the `slots_*` tests, every `save_load*` test and the five other tests that `-save`
+  (`bs_cospar_drop_row`, `bu_orb_step_not_on_pet`, `ir2_set_tiers`, `sets_load_restores`, `stats_load_restores`):
+  30/30, no Lua errors.
+- Docs: `systems/game_systems.md` "Save / Load", engine facts in `systems/libs.md` "Files and sync", the autotest save
+  folder in `tools.md`, the open multiplayer checks in `backlog.md`.
