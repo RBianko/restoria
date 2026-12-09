@@ -151,7 +151,7 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
   chance, entries}`, entries with `code`/`make`, `weight`, `count`, `when`), `Drops.bosses` (`boss`, `groups` =
   `{name, kind, chance, scaled, entries}`; `row.live`, `row.def` after init).
 - Not in `drops.lua`: per-unit tables of four other preplaced units, set in World Editor and generated from `war3mapUnits.doo` (`generated/unit_item_tables.lua`, attached in
-  `generated/units.lua`, the preplaced unit only, gone after its first death or respawn): `n00H` at (-440, -6092) I00S 100 %,
+  `generated/units.lua`, the preplaced unit only, gone after its first death or respawn): `n00H` at (-1100, -5341) I00S 100 % (moved by the owner in b020),
   `njgb` at (4709, 89) `kymn` 100 %, `njg1` at (644, -3333) `modt` 1 %, `osw1` at (-180, -1990) I002 50 % (from 2026-12-02 to 12-03 it sat on the inactive Way Gate by mistake). Quest reward rolls
   live in the quest code (`systems/quests_and_world.md`).
 - Other recipe sources in Magic Grove (audit 2026-12-07, no kill drops twice: one `Drops` death handler, no item tables on

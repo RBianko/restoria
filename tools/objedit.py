@@ -35,7 +35,7 @@ TRIGSTR_RE = re.compile(r"^TRIGSTR_(\d+)$")
 SKIN_FIELDS = {
     "w3u": set("ua1m uaap uabs ualp uani uawt ubpr uclb uclg uclr ucun ucut uerd uhas uhot uico uma1 umdl umxp umxr unam "
                "unsf upor upro upru usca uscb ushb ushh ushr ushu ushw ushx ushy uslz usnd uspa ussc ussi utip uubs uuch "
-               "uver".split()),
+               "uver uimz ulpx ulpy ulpz".split()),
     "w3t": set("iclb iclg iclr ides ifil iico isca uhot unam utip utub".split()),
     "w3a": set("aani aart abpx abpy acap acat aeat aefs ahky alig amac amat anam ansf arar aret arhk arpx arpy arut asat "
                "aspt ata0 ata1 atac atat atp1 auar aub1 auhk aut1 auu1".split()),
