@@ -448,6 +448,18 @@ Built without a game (`game_systems.md` "Equipment"), then run: `bu_*` (`autotes
   `BlzFrameSetTexture` on a templated backdrop replaces its background and drops its edge. An 8x8 BLP1 (palette, 8-bit
   alpha, all zero, mipmaps to 1x1) written by script draws fully transparent.
 
+### G11a: hero stat identity, spellbooks and hawk, drops and stones (2026-12-10, game-lane run on macOS)
+- Hero stats (`hero_stats_*`, 29 heroes at two levels each): naked `BlzGetUnitArmor` equals `udef` whatever the AGI (no
+  AGI armour on this map, Archer `H00I` at 67 AGI reads 0.00, sometimes printed `-0.00`); `GetUnitDefaultMoveSpeed`
+  equals `umvs` (Rider 280, Defender 230); `BlzGetUnitMaxMana` = `umpm` + 5 x INT (Warlock `H00J` 425 at INT 65 with
+  `umpm` 100).
+- Sniper hawk: `KillUnit` on the test Sniper kills it and dismisses the hawk at once; `ReviveHero` at a remote spot plus
+  `Respawn.revived` brings it back; the next hawk stays at the Sniper (0 from it) and never goes for the enemy remembered
+  from before the death.
+- Enhancement Stones: a `rat3`-based stone is created with 1 charge, `ItemStack` limit 5 holds for `I020`, `I5E2`,
+  `I5E3`; the stock icons `BTNManaStone` / `BTNSoulGem` exist (CASC stores `.dds`, the `.blp` path in object data
+  resolves) and draw in the inventory; `GetItemName` keeps the colour codes.
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 

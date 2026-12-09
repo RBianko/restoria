@@ -5,12 +5,13 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 ## Open
 - Drops and Enhancement Stones (2026-12-09, branch `feat/drops-stones`, `systems/game_systems.md` "Drops", "Craft",
   "Elixirs"): boss uniques x0.8, creep recipes 2.5 %, creep `resources` and `elixirs` groups, stone tiers `I5E2` / `I5E3`
-  (save 208-209). Not run in game: autotests `creep_elixirs_drop`, `stones_items`, `stones_craft_by_tier`,
-  `stones_boss_drops` and the changed `boss_drops_slots`, `fv_items_signet_recipe`, `nonset_recipes`, `bu_unique_rows`,
-  `bs_cospar_drop_row`, `dw_grif_loot_row`, `drops_creep_rows`. Open:
-  - Needs eyes: the stock icons `BTNManaStone` (`I5E2`) and `BTNSoulGem` (`I5E3`) are assumed to exist in the game
-    files (not in `tools/api`); the orange `ff8000` name of the Superior stone borrows the legendary color (the stones are
-    not equipment, so the quality rule does not cover them); the item tints 90/160/255 and 255/150/40 on the ground.
+  (save 208-209). ~~Not run in game~~ (merged 2026-12-10, G11a game-lane run: every listed autotest green, plus the
+  save/load round trips; a created stone has 1 charge, stones stack to 5; capture `stones_screenshot`,
+  `~/Downloads/claude/restoria/screens/stones_ground_inventory{,_crop}.png`). Open:
+  - Needs the owner's eyes (capture above): both stock icons exist (CASC `BTNManaStone.dds`, `BTNSoulGem.dds`) and draw:
+    green shard / blue mana stone / purple soul gem; the Superior stone's icon is purple while its name is orange `ff8000`
+    (legendary colour borrowed, not equipment); on the ground the 255/150/40 tint makes the Superior shard brown-orange,
+    the Greater one is clearly blue.
   - Boss kinds per kill: Askara, Cronk, Balar and Grif reach a mean of 7.7-7.8 (cap in `tests/drops_test.lua` raised
     from 7 to 8) because the stone is one more `always` entry; the owner may prefer the stone in the `materials` group.
   - The four stock Draenei of the Bandit Camps (`ndrd`, `ndrf`, `ndrs`, `ndrw`) have no drop row, so no elixirs.
@@ -237,9 +238,10 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   - Next World Editor save prunes Archer `uagp` 1.0 and Wrath `upra` STR (equal to the stock base); harmless, the test
     reads stock defaults.
 - Hero stat identity (2026-12-09, branch `feat/hero-stat-identity`, `design/hero_stats_rebalance.md`, `systems/heroes.md`
-  "Hero stats"): every class has its own stat line inside one budget. Not run in game yet. Open:
-  - Engine facts the autotests assume, not seen in game: naked `BlzGetUnitArmor` = `udef` on the stat heroes (2 on a fresh
-    `H001` is known), `GetUnitDefaultMoveSpeed` = `umvs`, max mana = `umpm` + 5 x INT for `umpm` 40 / 100 heroes.
+  "Hero stats"): every class has its own stat line inside one budget. ~~Not run in game yet~~ (merged 2026-12-10, G11a:
+  the nine hero stat autotests green). Open:
+  - ~~Engine facts the autotests assume, not seen in game~~ (all held in game on 29 heroes at two levels each: naked
+    `BlzGetUnitArmor` = `udef`, no AGI armour; `GetUnitDefaultMoveSpeed` = `umvs`; max mana = `umpm` + 5 x INT).
   - Full suite once: casting tests at a fixed level that fill mana to the hero's max now see other pools (Berserk 75 at
     40, Knight 60 at level 1, Warlock 425 at 40); a test that casts more than the pool holds needs its mana set.
   - Balance in play (owner, one session): Berserk at 25 (attack speed felt), Knight / Defender against a Frozen Valley pack
@@ -537,6 +539,15 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - ~~Zone title frame (`world/zone_titles.lua`): size and position not yet seen on screen~~ (2026-12-03: scaled 1.7 with a shadow copy, seen over grass, snow and town).
 
 ## Open bugs
+- Hero and pet can share one `Inventory` struct (found 2026-12-10, G11a; already at 415dee5, so not from the merges):
+  `--only save_load_v2_limits,bs_save_load_round_trip` fails "pet items back after the load: expected 1, got 6" (the test
+  alone and the full suite order pass). Probe: after the test's first `-load`, the hero (unit index 50, not the bag
+  owner) and the pet (index 51, 3 bags) both have `s__Inventory_inventory` = 2, so the hero's picked-up items land in
+  the pet's bag 0 vector, `SaveLoad.save` writes them a second time in the pet section and `-load` creates them twice
+  (item duplication). Suspect: `IntegerVector` ids freed by `s__Inventory_flush` (on deindex or `setInventoryAmount(0)`)
+  while another unit index still points at them, then handed out again by `s__InventoryVector_create`. Needs: find the
+  double free / stale pointer in `src/libs/inventory/inventory.lua`, clear `s__Inventory_inventory[this]` on flush, and a
+  test that loads twice after removing a loaded hero (the `save_load_v2_limits` sequence).
 - ~~Autotest `dw_unique_splinter` fails when run alone~~ (2026-12-03, dbb892d: alone, the level-1 hero from `pick_human` waits at the village spawn and auto-attacks the hostile neighbour at about 2 s, so the wait for its life drop ended before any Splinter; the test pauses the player's other units near the spot; passes alone 3 of 3).
 - wc3-forge v1.0.7 on the Windows machine has no object metadata: `objects_*_get` returns no fields, `objects_*_fields_meta` returns `[]`, `set_field` fails ("unknown field ... not in AbilityMetaData.slk"), and a `map_save` after any object edit rewrites `war3map.w3a`/`w3u`/`w3h` with field types guessed from the values (whole-valued reals and numeric names become integers). Object edits therefore go through `tools/objedit.py` (`ai_docs/tools.md`). ~~Delete Padshii object data~~ (done with `objedit`: H000; A04J, A04K, A04M, A04N, A04U, A04O–A04S, A04C; buffs B01D, B01E; kept B01B/B01C, used by A04E on H00M and A049 on Elfie, and A04L, an unreferenced default spellbook). ~~Drop the `R000` requirement from A012, A01R, A00V, A017~~ (done 2026-11-29 with `objedit`: `areq` empty, `arqa` deleted). Placed-unit edits are fine: the `units_delete` change to `war3mapUnits.doo` was verified to remove exactly one 111-byte record.
 
