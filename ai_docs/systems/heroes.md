@@ -342,8 +342,11 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   Flamestrike (`ANcl` point, order `flamestrike`, range 800, area cursor; a `Cast` skill, 1.5 s): 0.8 s after the cast
   finishes (a `FlameStrikeTarget` mark, then the pillar and 3 s of embers) enemies within 225 of the point take `140 + 1.2 x INT` /
   `155 + 1.25 x INT` and a 3-tick burn of `80 + 0.65 x INT` / `90 + 0.7 x INT` (row `second` set); sets Fire. A2S3 Frost
-  Nova (`AUfn`, stock damage 0, stock frost slow 3 s): `130 + 1.05 x INT` / `145 + 1.1 x INT` to the target (x 1.5) and
-  enemies within 250; sets Frost. Thermal Shock x 1.3: Flamestrike on a target chilled by Frost Nova (mark
+  Nova (filler since 2026-12-09: `ANcl` unit target, order `frostnova`, range 700, area 250; a `Cast` skill, 1.5 s, cooldown
+  = the cast): `45 + 0.35 x INT` / `50 + 0.35 x INT` (L3-5 55 + 0.4, 60 + 0.4, 65 + 0.4) to the target (x 1.5,
+  `Sorcerer.NOVA_MAIN`) and x 0.7 (`Sorcerer.NOVA_SPLASH`) to enemies within 250 of it; the 3 s frost slow and the nova
+  art come from a `DummyCast` of `A3E6` (`AUfn` copy, damage 0, mana and cooldown 0, range 2000) at the finish; sets
+  Frost. Thermal Shock x 1.3: Flamestrike on a target chilled by Frost Nova (mark
   `sorcerer_chill`, 4.5 s `Sorcerer.CHILL_TIME`, longer than the 3 s stock slow so that Flamestrike's cast point,
   1.5 s cast and 0.8 s delay right after Frost Nova land inside it; only a mark on the target at the landing counts),
   Frost Nova on a burning one (`sorcerer_burn`, 3 s, the burn's own length). A2S2 Elemental Burst (`AHtc`, stock damage
@@ -352,13 +355,15 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   spent. A2S4 Arcane Aura (`AHab`, Hab1 0.75 / 1.0 mana/s absolute, r 900): +3 / 4 / 5 / 6 / 7 % Spell Critical Chance
   (`spellCritChance`, spell power until 2026-12-08, owner: same numbers, other stat) per allied player hero within 900,
   at most 4 (`Sorcerer.auraCrit`, a cached `Stats.addSource` refreshed every 1 s while the Sorcerer holds the aura and
-  once more after it is gone). CD 10 / 14 / 9, mana 80, 90 / 90, 100 / 70, 80.
+  once more after it is gone). CD 10 / 14 / 1.5 (Frost Nova: the cast), mana 80, 90 / 90, 100 / 17, 19, 22, 24, 26.
 - **Prophet** (`heroes/spells/prophet.lua`, `Prophet`): A2P1 Sanctuary (`ANcl` point, order `blizzard`, r 300, 6 s
   `Zones` zone tagged `sanctuary`): allies inside heal `20 + 0.2 x INT` / `22 + 0.22 x INT` per second (`Heal.apply`,
   6 ticks) and take 10 / 12 % less damage (`Damage.onBefore`, `Zones.covering`). A2P2 Wellspring (`Ainf`, all Inf fields
-  0, requirement cleared, buff `B2P1`, 10 s on an ally or self): +3 / 4 mana per second (0.5 s ticks) and the first spell
-  the ally casts in that time gets its mana cost back, at most 150 / 200 (`Spells.onCast`: at the effect for instant spells,
-  at the finish for `Cast` skills, so an interrupted cast does not use it; Wellspring itself excluded).
+  0, requirement cleared, buff `B2P1`, 10 s on an ally or self): +3 / 4 mana per second (0.5 s ticks) and every spell
+  the ally casts in that time gets its mana cost back until 150 / 200 mana in total are refunded (since 2026-12-09; it was
+  the first spell only, which a 7-16 mana Magic of Light filler would have wasted; `spring.left`, `Prophet.spend`;
+  `Spells.onCast`: at the effect for instant spells, at the finish for `Cast` skills, so an interrupted cast does not use
+  it; Wellspring itself excluded).
   A2P4 Holy Nova (revision 2, `ANcl` no target, order `roar`, r 450 from `aare`, CD 9, mana 70, slot R where Resurrection
   was): injured allied units within 450 (the Prophet too) heal `120 + 1.0 x INT` (L2-5 by the curve: 135 + 1.05 ..
   180 + 1.2), enemies within 450 take `80 + 0.7 x INT` (90 + 0.75 .. 120 + 0.9) elemental. **Ultimate A2P3
@@ -439,11 +444,13 @@ Kits as built (numbers L1 / L2; L3-L5 in `SkillScaling.ROWS` and the tooltips):
   injured allies within 400 by `10 + 0.10` / `12 + 0.12` / `14 + 0.14 x INT` per second; a new cast kills the old
   treant. A2K3 Thornbind (`ANcl`
   unit, order `entanglingroots`, range 600; a `Cast` skill, 1.5 s; the 2 s root is a `DummyCast` of `A3D1`, an `AEer`
-  copy with Eer1 0 and buff `BEer`): `195 + 1.65 x INT` / `220 + 1.7 x INT` elemental; 50 % of what landed (`Damage.deal`'s second
+  copy with Eer1 0 and buff `BEer`, at most once per target per 10 s, `Cast.takeControl`): the filler since 2026-12-09
+  (cooldown = the cast, mana 14, 16, 17, 18, 20): `65 + 0.55 x INT` / `75 + 0.6 x INT` (L3-5 80 + 0.6, 90 + 0.6,
+  100 + 0.65) elemental; 40 % (`Keeper.THORN_SHARE`, 50 % before) of what landed (`Damage.deal`'s second
   result) heals the allied player hero with the lowest HP share within 700 of the Keeper (`Targets.mostInjuredHero`).
   A2K4 Barkskin (`ANcl` ally target, order `antimagicshell`, range 600; an `Ainf` copy would share Lifebloom's
-  `innerfire` order): 10 s, 15 / 18 % less damage taken, Lifebloom ticks and blooms on it x 1.25. CD 4 / 12 / 10 / 18,
-  mana 40, 45 / 70 / 55, 60 / 50.
+  `innerfire` order): 10 s, 15 / 18 % less damage taken, Lifebloom ticks and blooms on it x 1.25. CD 4 / 12 / 1.5 / 18,
+  mana 40, 45 / 70 / 14, 16 / 50.
 - **Herald** (`heroes/spells/herald.lua`, `Herald`; `H00Q` is AGI now: primary `AGI`, the tier-2 AGI template
   (AGI 21 + 1.5, STR 14 + 0.9, INT 9 + 0.6, "Hero stats"); its old `uhab` `A000,A005,A002,A003,A006` is empty):
   A2H1 Ambush (`AOwk` copy of A05T, stock backstab 0, invisibility 20 / 25 s, +30 / 40 % speed): the first attack out
@@ -526,14 +533,17 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   target died or the Paladin was removed). A recast on the same target restarts it. Life lost outside `Damage` (Spirit
   Link's `SetWidgetLife` share, Blood Pact) is not blocked.
 - **Overlord** (`heroes/spells/overlord.lua`, `Overlord`): A2O1 Soul Siphon (`ANdr` Life Drain, order `drain`, range 600,
-  Ndr2/4/5 0, Ndr1 0.0001 (at 0 the engine refuses the order), duration 4.25 s so the 8th tick lands inside the channel): `Channel.track` ticks every 0.5 s while the
-  order holds, 8 ticks of `(285 + 2.35 x INT) / 8` / `(320 + 2.4 x INT) / 8` elemental, each healing the Overlord 40 %
-  of the tick; a target beyond 800 ends it (the Overlord is ordered to stop). A2O2 Hex of Decay (`AEsh` copied from A01M,
+  Ndr2/4/5 0, Ndr1 0.0001 (at 0 the engine refuses the order), duration 4.25 s so the 8th tick lands inside the channel): the Overlord's filler since 2026-12-09.
+  `Channel.track` ticks every `Overlord.siphonStep` = 0.5 s / (1 + Casting Speed, capped at 50 %, read at the effect)
+  while the order holds, 8 ticks of `(145 + 1.2 x INT) / 8` / `(160 + 1.2 x INT) / 8` (L3-5 180 + 1.25, 195 + 1.25,
+  210 + 1.3) elemental, each healing the Overlord 40 % of the tick; the cooldown is restarted at the effect to 8 x the
+  step (object `acdn` 4.0) and ended at the 8th tick, when the Overlord is ordered to stop; a target beyond 800 ends it
+  too. A2O2 Hex of Decay (`AEsh` copied from A01M,
   stock damage 0, buff `B2O1`, 12 s): 12 ticks of `(275 + 2.3 x INT) / 12` / `(310 + 2.35 x INT) / 12` elemental; when the
   target dies the hex moves with its remaining ticks to the nearest enemy within 450 that has none of this Overlord's
   hexes, else it ends; a recast on the same target restarts it. A2O3 Dread Radiance (passive icon, `AEev` 0 %): every
   1 s each player hero with it deals `10 + 0.08 x INT` / `11 + 0.09 x INT` elemental to every enemy within 300 / 325.
-  CD 12 / 10, mana 80, 90 / 60, 70.
+  CD 4 (the channel) / 10, mana 32, 36, 40, 44, 48 / 60, 70.
 - **Warcrafter** (`heroes/spells/warcrafter.lua`, `Warcrafter`; hero `H2W0` is new: a copy of H00S (`Hblm`, INT) with
   name Warcrafter and the fel orc warlock model `units\demon\ChaosWarlock\ChaosWarlock.mdl`; the gallery `nchw` stays
   as it is): A2W1 War Banner (`ANcl` point, order `healingward`, range 600): a `Zones` zone (tag `war_banner`, r 450,
@@ -548,9 +558,10 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   after Difficulty; never below 1 HP, what a member cannot take stays on the target; a hero is in one link at a time).
   CD 25 / 16 / 40, mana 75 / 70 / 100.
 - **The Seer** (`heroes/spells/seer.lua`, `Seer`; Static = `SkillMarks` `seer_static` owned by the Seer, at most 3, 8 s):
-  A2E1 Chain Lightning (`ANcl` unit target, order `chainlightning`, range 700; a `Cast` skill, 1.5 s): `220 + 1.85 x INT` / `245 + 1.9 x INT`
-  elemental, then 2 / 3 bounces (L3-5: 3, 4, 4) to the nearest enemy not hit yet within 500, each 25 % weaker; every hit
-  adds 1 Static. A2E2 Earthsplitter (`AUim` Impale, order `impale`, Uim3 damage 0, Uim1 800, stun 0.75 s from the stock
+  A2E1 Chain Lightning (`ANcl` unit target, order `chainlightning`, range 700; a `Cast` skill, 1.5 s; the filler since
+  2026-12-09, cooldown = the cast): `60 + 0.5 x INT` / `70 + 0.55 x INT` (L3-5 75, 85, 90 + 0.55)
+  elemental, then 2 / 3 bounces (L3-5: 3, 4, 4) to the nearest enemy not hit yet within 500, each 30 % weaker
+  (`Seer.FALLOFF`, 25 % before); every hit adds 1 Static. A2E2 Earthsplitter (`AUim` Impale, order `impale`, Uim3 damage 0, Uim1 800, stun 0.75 s from the stock
   wave): enemies within 125 of the 800 line from the Seer toward the target point take `170 + 1.4 x INT` /
   `190 + 1.45 x INT` elemental x (1 + 0.2 per Static of this Seer), the Static is spent (`Targets.line`). A2E3 Storm
   Shield (`Alsh`, order `lightningshield`, Lsh1 0, `areq` cleared, ally or self, buff `B2E1`, 8 s): a `Zones` zone following the ally
@@ -559,7 +570,7 @@ game lane). Save hero numbers: H000 20, H00P 21, H003 22, H2W0 23, H00S 24.
   `n2E1` (stock Stasis Ward `otot` model, `Avul,Aloc` only) for 15 s, every 1.5 s zaps the nearest enemy within 600 for
   `20 + 0.15 x INT` / `22 + 0.17 x INT`; while it stands within 800 of the Seer, each Chain Lightning also starts a 50 %
   copy from the totem when its cast finishes at the same target (it adds Static too); one totem per Seer, a new one replaces the old.
-  CD 8 / 12 / 15 / 30, mana 50, 55 / 75, 85 / 60 / 90.
+  CD 1.5 / 12 / 15 / 30, mana 11, 12 / 75, 85 / 60 / 90.
 
 ### Tier-2 ultimates (`heroes/ultimates.lua`, `Ultimates`; design `design/tier2_skills.md` 0.1)
 A tier-2 row may name a fifth skill, its ultimate: `ult = "<ability>"`. Every tier-2 row has one: Defender `A2D6`
@@ -664,7 +675,7 @@ Pure parts are covered by `tests/skill_helpers_test.lua`; in-game checks in `aut
 | `Zones` | `start({owner, x, y, radius, duration, interval, onTick(zone), onEnd, tag, ward = unit code, follow = unit, effect})`, `units(zone, keep)`, `covering(unit, tag, alliedOnly)`, `stop(zone)`, `summon(player, code, x, y, duration, {life, damage, armor})`; pure `tickCount`, `contains`. |
 | `DummyCast` | `target(source, abilityCode, level, order, target)`, `point(..., x, y)`, `instant(..., x, y)` -> `ok, dummy`: an `h01T` dummy of the source's owner (invulnerable, locust, no model, 999999 mana, slow turn so it is created facing the target), timed life `DummyCast.LIFE` 3 s. The ability's cast range must cover the distance. |
 | `Channel` | `track(caster, {interval, ticks, order, target, breakRange, onTick(n) -> false stops, onEnd(n, reason)})`: ticks while the caster's current order is the channel's (read at the call); reasons `done`, `died`, `interrupted`, `lost`, `range`, `stopped`. Pure `step(state)`. |
-| `Cast` | Cast time (WoW style) for `ANcl` skills: `Spells.register(code, fn, {castTime = 1.5 \| {per level} \| function(level), label})`; the handler gets the target, level and point taken at the start and runs when the time is up. At `SPELL_CHANNEL` the hold (follow-through) of that unit's level is set to the cast time + `HOLD_SLACK` 1 s; at `SPELL_EFFECT` the cast starts (the bar starts here, after the hero's cast point). **Mana is charged on success**: the engine has taken the cost and the cooldown before `SPELL_EFFECT`; `begin` reads the cost once (`state.mana`, `BlzGetUnitAbilityManaCost` of the level) and gives it straight back (`state.owed`), so the mana bar does not drop; a 0.05 s tick checks the cast, including that the caster still has the cost (`MANA_SLACK` 0.01 forgives float error only); at the deadline the state is dropped, `stop` ends the hold, the cost is subtracted (clamped at 0, `state.charged`), the handler runs, `Spells.onCast` fires, then `"finish"`. Interrupt reasons: `cancel` (end-cast before the deadline: any order, stun, silence, potion use), `died`, `moved` (displaced over `DISPLACE` 50), `lost` (unit target dead, hidden or unseen), `range` (target beyond cast range + 300), `mana` (mana below the cost on a tick or at the deadline, e.g. a mana burn: the bar says "Not enough mana"), `script` (`Cast.interrupt(unit)`); none of them charges mana and all give the cooldown back (`removed` on deindex: neither). A cost of 0 and a cast made instant (`grantInstant`, time 0) skip the give-back: the engine's charge stands. Mana regenerated during the cast stays with the caster; at full mana there is nothing to regenerate. A caster interrupted while stunned gets a `stop` on a 0 s timer, or the engine would re-cast the spell (cooldown back, mana never left) when the stun ends. `Cast.active(unit)`, `Cast.definition(code)`, `Cast.on(fn(event, state, reason))` with `start` / `finish` / `interrupt`, `Cast.grantInstant(unit, {codes, charges = 1, duration, show})` (next matching cast is instant: handler at once, hold stopped on a 0 s timer; `show` puts the charges on the buff bar), `Cast.instantCharges(unit)`, `Cast.TIME_SCALE` (tests only), `Cast.PUSHBACK` seconds per enemy hit (0 = off, capped at `PUSHBACK_CAP` 0.8 s per cast). Pure `timeFor(def, level, {instant, factor, castingSpeed})` (`castingSpeed` divides the time by `1 + castingSpeed`; `begin` and the hold pass the caster's `Stats` value, so the bar shows the shortened time; cooldowns, channel ticks and boss windups never change), `step(facts)` (facts include `cost` and `mana`), `settle(reason)` (charge mana?, cooldown back?), `takeInstant(list, id, now)`, `pushed(state, seconds)`. The skill's object must have `Ncl5` 0 (else orders cannot break the hold; `cast_time_data`). |
+| `Cast` | Cast time (WoW style) for `ANcl` skills: `Spells.register(code, fn, {castTime = 1.5 \| {per level} \| function(level), label})`; the handler gets the target, level and point taken at the start and runs when the time is up. At `SPELL_CHANNEL` the hold (follow-through) of that unit's level is set to the cast time + `HOLD_SLACK` 1 s; at `SPELL_EFFECT` the cast starts (the bar starts here, after the hero's cast point). **Mana is charged on success**: the engine has taken the cost and the cooldown before `SPELL_EFFECT`; `begin` reads the cost once (`state.mana`, `BlzGetUnitAbilityManaCost` of the level) and gives it straight back (`state.owed`), so the mana bar does not drop; a 0.05 s tick checks the cast, including that the caster still has the cost (`MANA_SLACK` 0.01 forgives float error only); at the deadline the state is dropped, `stop` ends the hold, the cost is subtracted (clamped at 0, `state.charged`), the handler runs, `Spells.onCast` fires, then `"finish"`. Interrupt reasons: `cancel` (end-cast before the deadline: any order, stun, silence, potion use), `died`, `moved` (displaced over `DISPLACE` 50), `lost` (unit target dead, hidden or unseen), `range` (target beyond cast range + 300), `mana` (mana below the cost on a tick or at the deadline, e.g. a mana burn: the bar says "Not enough mana"), `script` (`Cast.interrupt(unit)`); none of them charges mana and all give the cooldown back (`removed` on deindex: neither). A cost of 0 and a cast made instant (`grantInstant`, time 0) skip the give-back: the engine's charge stands. Mana regenerated during the cast stays with the caster; at full mana there is nothing to regenerate. A caster interrupted while stunned gets a `stop` on a 0 s timer, or the engine would re-cast the spell (cooldown back, mana never left) when the stun ends. `Cast.active(unit)`, `Cast.definition(code)`, `Cast.on(fn(event, state, reason))` with `start` / `finish` / `interrupt`, `Cast.grantInstant(unit, {codes, charges = 1, duration, show})` (next matching cast is instant: handler at once, hold stopped on a 0 s timer; `show` puts the charges on the buff bar), `Cast.instantCharges(unit)`, `Cast.TIME_SCALE` (tests only), `Cast.PUSHBACK` seconds per enemy hit (0 = off, capped at `PUSHBACK_CAP` 0.8 s per cast). Pure `timeFor(def, level, {instant, factor, castingSpeed})` (`castingSpeed`, capped at `Cast.SPEED_CAP` 0.50 by `cappedSpeed`, divides the time by `1 + castingSpeed`; `begin` and the hold pass the caster's `Stats` value, so the bar shows the shortened time; cooldowns other than a filler's, channel ticks other than Soul Siphon's and boss windups never change). **Fillers** (`Spells.register(code, fn, {castTime, label, filler = true})`, 2026-12-09): `begin` restarts the skill's cooldown to the cast's own time (`fillerCooldown(def, time)`, `BlzStartUnitAbilityCooldown`, before the `start` event) and the finish ends it, so the next press is accepted the moment the cast lands; an interrupt ends it as for any skill. `takeControl(caster, target, store)` is the crowd-control lock of the fillers: true and a `filler_cc` mark (owner the caster, `FILLER_CC_LOCK` 10 s) when that caster's filler did not stun or root the target within the lock, else false, `step(facts)` (facts include `cost` and `mana`), `settle(reason)` (charge mana?, cooldown back?), `takeInstant(list, id, now)`, `pushed(state, seconds)`. The skill's object must have `Ncl5` 0 (else orders cannot break the hold; `cast_time_data`). |
 | `CastBar` | View of `Cast`: a screen bar for the caster's owner only (a black plate `SIMPLESTATUSBAR` under `ConsoleUI`, a dark `human-bigbar-fill` track as its child and three child fills, yellow / green / red tints of the same texture, 0.2172 x 0.0149, under a `BACKDROP` `human-xpbar-border` 0.220 x 0.0185 at (0.40, 0.19), bottom centre above the console, and a `TEXT` frame "Label  0.7" above; created for every player at elapsed 0 s; inside `GetLocalPlayer()` only visibility, value and text change), yellow while casting, green on finish, red at the reached fill with "Interrupted" (`CastBar.FAILED[reason]` overrides it: `mana` → "Not enough mana"), hidden 0.6 s later. The screen bar is redrawn by its own periodic timer every `CastBar.FRAME` (1/60 s; the fill value every frame, the text only when its 0.1 s countdown changes), running only while a screen bar fills (`CastBar.drawCount()`), its fill timed on `Clock.fine()` from the cast's start (60 updates a second in game; on `Clock.now()` it was 16); the `Cast` rules keep their 0.05 s tick, so cast times do not depend on the draw rate. Nothing is drawn over a casting hero (owner 2026-12-03; the bar model over other players' heroes from `feat/cast-bar-model` is gone). `CastBar.overhead(unit, label, seconds, height)` (boss windups, any unit): the bar model `CastBar.BAR` (`ProgressCastingBar.mdx`, one special effect per bar, created and destroyed for everyone, frozen with time scale 0 and its time set to the fill each tick; red, `scale` 1.5; removed with alpha 0, then `DestroyEffect`) plus a label tag "Label  1.4" (warm yellow `|cffffdc78`, size 0.020), hung under the health bar: `height` is the unit's line height (a boss's `lineHeight`, default 300) plus its fly height, bar centre 16 left at `height - 44 - 43 k`, label centred under the bar (`Boss.lineWidth` scaled to its size and by k) at `height - 44 - 106 k` (`CastBar.overheadPos`); visible to every player who sees the unit. k = the local camera distance / 1650 (`CastBar.zoom`); the model scale is multiplied by k^0.56 (text tags keep their screen size, health bars shrink a little); only alpha, scale and position are local. Overhead bars stay on the `Cast` 0.05 s tick (`Cast.wake()` starts it, it pauses when no cast and no overhead bar is left). It returns a handle with `cancel()` (idempotent), ends by itself after `seconds` and when the unit dies or is removed; a second `overhead` on the same unit replaces the first. Bosses use the fight-owned `fight:castBar(label, seconds)` (`bosses.md`). Pure `fill`, `label`, `overheadPos`, `overheadText`; `frames()` (back, fill, text, done, failed, border), `overheadOf(unit)` (`{label, remaining, effect, labelTag, height}` or nil), `overheadCount()` and `barCount()` (live bar effects) for tests (`tests/cast_bar_test.lua`, `tests/cast_test.lua`, autotests `boss_cast_bar_*`, `cast_bar_local`, `cast_bar_draw_rate`, `cast_bar_no_hero_model`). |
 | `Spells.onCast` | `fn(caster, abilityId, target, level, x, y)`: a spell went off, at `SPELL_EFFECT` for every instant spell (registered or not, items too) and at the finish for `Cast` skills; anything that grants mana or resets cooldowns when a spell goes off listens here (Wellspring refund, `PetAfraidCast`), so an interrupted cast collects nothing; at a `Cast` finish the cost is charged before the listeners run. |
 
@@ -740,23 +751,41 @@ stun, slow, root, missile and buff visuals stay (for the cast-time skills they c
 | Skill | Hero | Shape | Kind | Stat | L1 | L3 | L5 | CD | Stock field zeroed |
 |---|---|---|---|---|---|---|---|---|---|
 | A009 Shield Strike | Knight | nuke, stun 0.5/0.75/1/1.25/1.5 s | physical | STR | 50 + 1.15 | 85 + 1.4 | 120 + 1.45 | 10 | Htb1 |
-| A01J Magic of Darkness | Warlock | nuke, **cast 2.0 s**; stun 1/1/1.25/1.25/1.5 s from dummy A3E2 | elemental | INT | 60 + 1.3 | 105 + 1.5 | 145 + 1.6 | 12 | ANcl `hex` (dummy A3E2 Htb1 0) |
+| A01J Magic of Darkness | Warlock | filler nuke, **cast 1.75 s**; stun 1/1/1.25/1.25/1.5 s from dummy A3E2, once per target per 10 s | elemental | INT | 20 + 0.45 | 35 + 0.5 | 50 + 0.55 | = cast | ANcl `hex` (dummy A3E2 Htb1 0) |
 | A01K Deception of Death | Warlock | enemy nuke + caster heal of half the base (no spell power, heal power applies) | elemental | INT | 70 + 1.45 | 120 + 1.75 | 175 + 1.8 | 12 | Udc1 |
 | A01I Curse | Warlock | DoT 3 s, 3 ticks; stock slow | elemental | INT | 55 + 1.15 | 100 + 1.35 | 135 + 1.5 | 8 | Nab4 |
-| A00T Lightning Strike | Shaman | nuke, **cast 1.5 s**; CLPB lightning + bolt art by script | elemental | INT | 55 + 1.15 | 100 + 1.35 | 135 + 1.5 | 7 | ANcl `possession` |
-| A01H Storm Magic | Druid | nuke, **cast 1.5 s**; stun 1/1/1.5/1.5/1.5 s (owner) from dummy A3E3 | elemental | INT | 45 + 1 | 85 + 1.2 | 120 + 1.35 | 9 | ANcl `sleep` (dummy A3E3 Htb1 0) |
+| A00T Lightning Strike | Shaman | filler nuke, **cast 1.5 s**; CLPB lightning + bolt art by script | elemental | INT | 25 + 0.5 | 45 + 0.6 | 60 + 0.7 | = cast | ANcl `possession` |
+| A01H Storm Magic | Druid | filler nuke, **cast 1.5 s**; stun 1/1/1.5/1.5/1.5 s (owner) from dummy A3E3, once per target per 10 s | elemental | INT | 20 + 0.45 | 40 + 0.55 | 55 + 0.6 | = cast | ANcl `sleep` (dummy A3E3 Htb1 0) |
 | A00W Magic of the Forest | Druid | DoT 5 s, 5 ticks | elemental | INT | 85 + 1.8 | 150 + 2.25 | 225 + 2.5 | 15 | Nab4 |
 | A01M Fire Magic | Mage | DoT 3 s, 3 ticks, **cast 2.0 s**; fire missile and B00K fire buff from dummy A3E5 (`AEsh`), no slow | elemental | INT | 105 + 2.2 | 190 + 2.65 | 265 + 2.85 | 8 | ANcl `darkconversion` (dummy A3E5 Esh1..Esh5 0) |
-| A01G Ice Magic | Mage | nuke, **cast 1.5 s**; Lich missile, 10 % slow 1.5 s, B00J from dummy A3E4 (`ANab`) | elemental | INT | 90 + 2 | 170 + 2.35 | 235 + 2.55 | 8 | ANcl `magicleash` (dummy A3E4 Nab4 0) |
+| A01G Ice Magic | Mage | filler nuke, **cast 1.5 s**; Lich missile, 10 % slow 1.5 s (every cast), B00J from dummy A3E4 (`ANab`) | elemental | INT | 35 + 0.8 | 70 + 0.95 | 95 + 1 | = cast | ANcl `magicleash` (dummy A3E4 Nab4 0) |
 | A01F Spiked Net | Archer | DoT 1.5 s, 3 ticks; stock root | physical | AGI | 70 + 1.75 | 130 + 2.2 | 180 + 2.5 | 12 | Eer1 |
 | A01N Arrow Fan | Archer | AoE per target, nearest 3/4/5/6/7 enemies in the ability's area | physical | AGI | 30 + 0.7 | 55 + 0.9 | 75 + 1 | 7 | Efk1 |
 | A01D Battle Fury | Battle Druid | AoE per target in the ability's area; stock stun 1 s | physical | STR | 35 + 0.7 | 70 + 0.85 | 100 + 0.85 | 15 | Wrs1 |
 | A01C Death Scream | Cursed | AoE per target in the ability's area | elemental | INT | 40 + 0.85 | 75 + 1 | 105 + 1.05 | 10 | Efk1 |
 | A05T Wind Walk | Bard | backstab: first attack started under `BOwk` gets a bonus hit | physical | INT | 60 + 1.45 | 115 + 1.75 | 160 + 1.9 | 8 | Owk3 |
-| A016 Magic of Light | Enchantress | heal, **cast 1.5 s**, friendly targets only; Holy Light art by script | heal | INT | 45 + 0.95 | 80 + 1.15 | 110 + 1.25 | 5 | ANcl `controlmagic` |
+| A016 Magic of Light | Enchantress, Prophet | filler heal, **cast 1.5 s**, friendly targets only; Holy Light art by script | heal | INT | 20 + 0.45 | 35 + 0.5 | 50 + 0.55 | = cast | ANcl `controlmagic` |
 | A01O Stream of Light | Enchantress | chain heal, **cast 2.0 s**, total split 1 : 1.2 : 1.44 over the target and the 2 nearest injured allies (ability area 250); HWPB / HWSB lightning and art per bounce by script | heal | INT | 85 + 1.95 | 160 + 2.3 | 225 + 2.45 | 10 | ANcl `transmute` |
 | A00R Regeneration | Druid | HoT 7 s, 7 ticks; Inner Fire base (`Ainf`, order `innerfire`, ally or self) | heal | INT | 90 + 1.9 | 155 + 2.3 | 225 + 2.45 | 12 | Inf1, Inf2, Inf4 |
 | A01R Combat Balance | Shaman | HoT 10 s, 10 ticks | heal | INT | 65 + 1.45 | 125 + 1.75 | 180 + 1.95 | 15 | Inf4 |
+
+Caster fillers (2026-12-09, `design/caster_rebalance.md`; owner: "small cooldowns + mana cost, small damage, a real
+caster experience, Casting Speed that counts"): each caster class has one filler, a cast-time skill whose cooldown is its
+own cast after Casting Speed, so it is pressed back to back: A01G Ice Magic (Mage), A01J Magic of Darkness (Warlock,
+cast 2.0 -> 1.75 s), A00T Lightning Strike (Shaman), A01H Storm Magic (Druid), A016 Magic of Light (Enchantress and
+Prophet, one row), A2S3 Frost Nova (Sorcerer), A2O1 Soul Siphon (Overlord, a channel), A2E1 Chain Lightning (The Seer),
+A2K3 Thornbind (Keeper). Their rows carry `filler = true` and are today's row times one factor (rounded to 5 and 0.05);
+mana per level (object `amcs`): A01G 7, 8, 10, 12, 13; A01J 5, 6, 7, 8, 9; A00T 7, 8, 10, 12, 13; A01H 8, 9, 10, 12, 14;
+A016 7, 9, 11, 14, 16; A2S3 17, 19, 22, 24, 26; A2O1 32, 36, 40, 44, 48; A2E1 11, 12, 13, 14, 15; A2K3 14, 16, 17, 18, 20.
+Object `acdn` is the base cast time (4.0 for Soul Siphon); `Cast.begin` restarts the cooldown to the cast's own time
+(`Cast.fillerCooldown`, `BlzStartUnitAbilityCooldown`; probe F1) and ends it at the landing, so the button lights up as
+the bar turns green; a press during the cast is refused by the engine and the cast goes on. Their stuns and the Thornbind
+root land once per target per 10 s per caster (`Cast.takeControl`, mark `filler_cc`); the Ice Magic and Frost Nova slows
+land every cast. Everything else (signatures, procs, ultimates) is unchanged. Tooltips say "Cooldown: equal to the cast
+time." Tests: `tests/cast_test.lua` (cap, filler cooldown, press refused, lock), `tests/caster_filler_test.py` (object
+data), `tests/skill_scaling_test.lua`, `tests/cast_t1_test.lua`, `tests/cast_tier2_test.lua`, the tier-2 plain tests;
+in game `autotest/tests/caster_rebalance.lua` (`caster_filler_*`, `overlord_siphon_casting_speed`,
+`wellspring_refunds_every_spell`), `cast_t1_*`, `cast_t2_*`, `balance_skill_*`, `fact_start_cooldown_override`.
 
 Cast time (2026-12-03, `design/cast_time.md` step 5; owner: no compensation, numbers, mana and cooldowns unchanged):
 the seven caster rows above carry `castTime` and `label`, and A000 / A001 / A003 register `castTime = 1.0`, so all ten

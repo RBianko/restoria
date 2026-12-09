@@ -448,6 +448,31 @@ Built without a game (`game_systems.md` "Equipment"), then run: `bu_*` (`autotes
   `BlzFrameSetTexture` on a templated backdrop replaces its background and drops its edge. An 8x8 BLP1 (palette, 8-bit
   alpha, all zero, mipmaps to 1x1) written by script draws fully transparent.
 
+### Caster rebalance: filler cooldowns (2026-12-09, run in game on macOS, branch `feat/caster-rebalance`)
+- Probe F1 (`fact_start_cooldown_override`, fixture `A3C1` on `H001`, object cooldown 10 s, `Cast` cast 1.0 s):
+  `BlzStartUnitAbilityCooldown` called inside the `Cast` start (the `SPELL_EFFECT` handler, after the engine has started
+  the object cooldown) replaces it both ways: 10.00 -> 1.00 and 10.00 -> 15.00, read back at once with
+  `BlzGetUnitAbilityCooldownRemaining`. The same order 0.4 s into the cast returns false and the cast goes on (same
+  state, order still the channel's, result `done` after 1.0 s); at the landing 0.00 is left and the next press is
+  accepted; with 15 s, 14.0 is left at the landing. No fallback was needed. Fallback probe
+  (`fact_set_cooldown_in_channel`): `BlzSetUnitAbilityCooldown(u, id, 0, 1.3)` inside `SPELL_CHANNEL` makes the
+  cooldown the engine starts at the effect 1.30.
+- `Cast` ends a filler's cooldown at the landing as well (`BlzEndUnitAbilityCooldown`): `Clock.now` moves in 1/16 s
+  steps, so a deadline can be met up to a step before the restarted cooldown runs out, which would refuse a press made
+  right at the landing. `caster_filler_chain`: five Ice Magic casts, each ordered as soon as the one before landed, took
+  10.04 s against 5 x (cast point 0.5 + 1.5) = 10.00, cooldown left at every landing 0, no interrupt; a press during the
+  second cast was refused and the cast landed.
+- `Stats` counts only for a player's hero (`udg_HeroPlayer`); a test that gives a unit Casting Speed through a source
+  must stand it in as the player's hero (`caster_filler_casting_speed`, `overlord_siphon_casting_speed`). Measured: Ice Magic
+  at +25 % cast 1.200 s with 1.200 s cooldown at the start, at +80 % (capped) 1.000 / 1.000 s; Soul Siphon at +25 % first to
+  8th pulse 2.80 s (7 x 0.4), cooldown 2.78 s after the first pulse.
+- Soul Siphon (`ANdr`) is not a `Cast` skill: its cooldown is restarted at the effect to 8 x the pulse and ended at the
+  8th pulse, when the Overlord is ordered to `stop` (order 0 right after; the stock channel runs 4.25 s). With no Casting
+  Speed the cooldown read 3.48 s after the first pulse (4.0 - 0.5), first to 8th pulse 3.50 s.
+- The crowd-control lock (`caster_filler_cc_lock`, lock shortened to 4 s, casts at half time): Magic of Darkness, Storm
+  Magic and Thornbind each cast their dummy stun or root on the first cast, not on the next two at the same target, on
+  another target at once, and again on the first target after the lock.
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 

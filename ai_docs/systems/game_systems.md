@@ -471,8 +471,12 @@ in game) and `CombatStats.install()` (from `main`, after `Damage.init()`) plugs 
   no private roll left: every one goes through `CombatStats.random`.
 - **Casting Speed** (owner decision 2026-12-07, Lineage 2 style: Attack Speed and Casting Speed are two stats): a `Cast`
   skill's time is divided by `1 + castingSpeed` (`Cast.timeFor`, read when the cast starts and for the hold); the cast bar
-  shows the shorter time. Cooldowns (nothing in the map reduces them), channel ticks (`Channel`) and boss windups
-  (`CastBar.overhead`) are untouched.
+  shows the shorter time. Capped at 50 % (`Cast.SPEED_CAP`, 2026-12-09, caster rebalance): a 1.5 s cast takes at least
+  1.0 s; the stat panel shows "50.0 % (cap 50 %)" when the sources sum above it. Since the caster rebalance each caster's
+  filler has its cooldown equal to its cast, so Casting Speed shortens both and raises the filler's rate (the vault's
+  "+20 % gives a mage 1-2 %" is gone: about +8-16 % DPS at +25 %); Soul Siphon's pulses also follow it. Other cooldowns
+  (nothing in the map reduces them), other channel ticks (`Channel`) and boss windups (`CastBar.overhead`) are untouched.
+  The hero's cast point is not scaled.
 - **Sources** (2026-12-07, items 2026-12-08): item rows (45 items of levels 25-55 carry one or two of the seven, the
   item refactor below; the twelve boss uniques carry theirs as signature stats, e.g. `I599` `parry` 0.03 at level 10;
   Cospar's Gilded Sabre's `parry` 0.10 effect went on 2026-12-08), set rows (Ghoulhide 2 `critDamage` 0.25;
@@ -839,7 +843,7 @@ the hero's own value, white otherwise; every value is "-" before the pick.
   | MP/s | (`UNIT_RF_MANA_REGENERATION` + 0.04 x INT) x (1 + `Imrp` of the abilities based on `AIrm`), one decimal | rate + 0.04 x base INT |
   | Damage | min-max of the first weapon: `BlzGetUnitBaseDamage` + dice x 1 / dice x sides + `Stats.attackBonus` | base damage - `UnitDeltas` `baseDamage` - floor(0.5 x primary) + floor(0.5 x base primary), no item bonus |
   | Attack Speed | `BlzGetUnitAttackCooldown` / (1 + 0.01 x AGI + `Isx1` of the abilities based on `AIsx` or `AIs2`), clamped to x0.2..x5, seconds with two decimals | `UnitDeltas.base` cooldown / (1 + 0.01 x base AGI) |
-  | Critical Chance, Spell Critical Chance, Casting Speed, Spell Power, Heal Power | `Stats.get`, percent with one decimal | 0 |
+  | Critical Chance, Spell Critical Chance, Casting Speed, Spell Power, Heal Power | `Stats.get`, percent with one decimal; Casting Speed above `StatPanelRules.CASTING_SPEED_CAP` (mirrors `Cast.SPEED_CAP` 0.50) reads "50.0 % (cap 50 %)" | 0 |
   | Critical Damage, Spell Critical Damage | `CombatStats.CRIT_BASE` + `Stats.get`, the total multiplier in percent ("150 %", "183.7 %") | 150 % |
   | Armor | `BlzGetUnitArmor`, one decimal without ".0" | own armor (below) |
   | Damage Reduction | armor x 0.06 / (1 + armor x 0.06), negative armor 0.94^-armor - 1; percent | from own armor |

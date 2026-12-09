@@ -14,6 +14,7 @@ do
 		controls[#controls + 1] = {source = source, code = code, target = target, ok = ok, at = Clock.fine()}
 		return ok, dummy
 	end
+	-- Stats only count for a player's hero, so the tests stand the caster in as udg_HeroPlayer[1].
 	local speed = {}
 	Stats.addSource(function(unit, totals)
 		if speed[unit] ~= nil then
@@ -36,7 +37,9 @@ do
 
 	local function test(name, fn)
 		AT_Test(name, function()
+			local previous = udg_HeroPlayer[1]
 			local ok, err = pcall(fn)
+			udg_HeroPlayer[1] = previous
 			for i = #spawned, 1, -1 do
 				speed[spawned[i]] = nil
 				RemoveUnit(spawned[i])
@@ -156,6 +159,7 @@ do
 
 	test("caster_filler_casting_speed", function()
 		local mage = hero("H00H", "A01G")
+		udg_HeroPlayer[1] = mage
 		local target = enemy(400)
 		local id = FourCC("A01G")
 		for _, case in ipairs({{speed = 0.25, time = 1.2}, {speed = 0.8, time = 1.0}}) do
@@ -239,6 +243,7 @@ do
 
 	test("overlord_siphon_casting_speed", function()
 		local overlord = hero("H003", "A2O1", 1)
+		udg_HeroPlayer[1] = overlord
 		local target = enemy(400)
 		local id = FourCC("A2O1")
 		speed[overlord] = 0.25

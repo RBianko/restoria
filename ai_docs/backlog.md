@@ -497,6 +497,17 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   the gold tooltip edge. Needs the owner: 16:9 and multiplayer (frames are created for everyone, shown locally); World
   Editor keeping the three new imports (`RestoriaPanelBorder.fdf` / `.toc`, `RestoriaClear.blp`, listed in `war3map.imp`).
 
+- Caster rebalance (2026-12-09, `design/caster_rebalance.md` 6, branch `feat/caster-rebalance`): nine fillers with
+  cooldown = cast, Casting Speed cap 50 %, filler stun / root lock, Soul Siphon channel filler, Wellspring budget. Open:
+  - Bench before / after (`prepare --bench --players 3 --only bench_pads`, then `bench_bosses`): per caster creep TTK and
+    boss time within 10 % of the model (design 4.2); the bench now casts fillers last.
+  - Vault: `tools/vault_export.py` for the changed skills and a changelog line (main checkout).
+  - Casting Speed item price 2 -> 5 VP per 1 % (design open question 5) for the next item pass.
+  - Needs the owner's eyes: the cast bar back to back and the button lighting up at the landing, the stat panel line
+    "50.0 % (cap 50 %)" fitting its column, Frost Nova's slow and nova art from the dummy, Soul Siphon ending at the
+    8th pulse with Casting Speed; in a 3-player game whether the key-press delay makes fillers feel sluggish (spell
+    queue, open question 3).
+
 ## Decisions for the owner
 - Avoidance cap (2026-12-07, `feat/combat-stats`): Dodge + Parry together avoid at most 50 % of auto attacks
   (`CombatStats.AVOID_CAP`, coordinator ruling); Block (Druid Armour, Bear-mode Primal Balance) is outside the cap, the

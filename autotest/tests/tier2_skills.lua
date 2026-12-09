@@ -460,13 +460,17 @@ do
 			AT_Wait(0.5)
 			since = #events
 			castTarget(hero, "A2S3", "frostnova", enemy)
-			AT_Check(AT_WaitUntil(function() return #hits(since, hero, enemy) >= 1 end, 3), "Frost Nova did not hit")
 			local novaHit = 0
-			for _, e in ipairs(hits(since, hero, enemy)) do
-				if near(e.amount, nova * 1.5 * 1.3) then
-					novaHit = novaHit + 1
+			-- The Flamestrike burn keeps ticking during Frost Nova's cast, so only the nova's own hit ends the wait.
+			AT_WaitUntil(function()
+				novaHit = 0
+				for _, e in ipairs(hits(since, hero, enemy)) do
+					if near(e.amount, nova * 1.5 * 1.3) then
+						novaHit = novaHit + 1
+					end
 				end
-			end
+				return novaHit > 0
+			end, 3, 0.05)
 			AT_Equal(novaHit, 1, "Frost Nova on a burning target x 1.3 (main x 1.5)")
 		end)
 	end)

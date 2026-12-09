@@ -629,3 +629,36 @@ In game (`autotest/tests/`):
 9. **Mana tightness**: today's per-class time-to-empty ranges from 40 s to 165 s (Shaman, The Seer and Prophet at 55
    rarely run dry). Normalise every class to about 60 s, which costs those three about 5-10 % of their 180 s
    numbers? **No**: keep mana parity per class. The bar now drains visibly anyway; tune per class after the bench.
+
+---
+
+## 6. As built (2026-12-09, branch `feat/caster-rebalance`)
+
+Scope: section 3 (C1-C5, the ten skills of 3.2, the Frost Nova rebase, tooltips of 3.3) and the tests of 4.2. Every open
+question of section 5 took its default (orchestrator ruling). The "old" numbers of 3.2 match the live rows and object
+data (effective values through `objedit.fields`) for all nine skills; no mismatch.
+
+- **Probe F1 passed** (`systems/libs.md` "Caster rebalance"): `BlzStartUnitAbilityCooldown` inside the `Cast` start
+  replaces the engine's cooldown both ways and a second press during the cast is refused without breaking the hold. No
+  fallback taken (the first fallback, `BlzSetUnitAbilityCooldown` at `SPELL_CHANNEL`, was probed too and also works).
+- **C1** as designed (`Cast.fillerCooldown`, `filler = true` in the rows and in the register options), plus one addition:
+  the finish ends the filler's cooldown (`BlzEndUnitAbilityCooldown`), because `Clock.now`'s 1/16 s step can land a cast
+  slightly before the restarted cooldown runs out.
+- **C2** `Cast.SPEED_CAP` 0.50 through `Cast.cappedSpeed`; the stat panel reads "50.0 % (cap 50 %)" above it
+  (`StatPanelRules.CASTING_SPEED_CAP` mirrors the constant; a plain test pins them equal). The old test that cast A001
+  at +100 % Casting Speed (`cs_casting_speed`) now checks the capped 0.67 s.
+- **C3** is `Cast.takeControl(caster, target)` (mark `filler_cc`, owner the caster, 10 s): used by the A01J / A01H dummy
+  stuns (`LOOKS[code].control` in `profession_skills.lua`) and the Thornbind root. Slows (Ice Magic, Frost Nova) are not
+  locked.
+- **C4** `Overlord.siphonStep(speed)`; the channel is not a `Cast` skill, so the cooldown is restarted at the effect to
+  8 x step and ended at the 8th pulse together with the `stop`.
+- **C5** `Prophet.spend(spring, cost)`: every spell of the 10 s is refunded from the cap (`spring.left`).
+- **Rows and objects** exactly as tabled in 3.2 (ops `tools/objops/feat-caster-rebalance_w3a.json`: `acdn` / `amcs` of
+  the nine, the `A3E6` dummy, the A2S3 rebase). Frost Nova's ahdu at level 2 stays unwritten on the Channel copy (unused
+  there); `A3E6` keeps the old Frost Nova's 3 s slow, area 250 and stock `Bfro` buff.
+- **Tooltips** per 3.3; Soul Siphon says "Cooldown: equal to the channel." and Magic of Light lost "instantly".
+- **Bench**: the bot casts every ready skill in list order; a filler is ready again the moment it lands, so
+  `autotest/bench/bench.lua` moves the rows with `filler = true` to the end of the list (else no signature would ever
+  be cast). The bench itself was not run (section 4.3 says before and after; left to the game lane).
+- Not done here: `tools/vault_export.py` and the changelog line (vault work belongs to the main checkout), the bench
+  runs, the Casting Speed item price (open question 5).
