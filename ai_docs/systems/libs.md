@@ -485,6 +485,33 @@ Built without a game (`game_systems.md` "Equipment"), then run: `bu_*` (`autotes
   `I5E3`; the stock icons `BTNManaStone` / `BTNSoulGem` exist (CASC stores `.dds`, the `.blp` path in object data
   resolves) and draw in the inventory; `GetItemName` keeps the colour codes.
 
+### Files and sync (save slots, 2026-12-10, single player on macOS)
+- `Preloader` runs a Lua map's preload file through Jass2Lua: the text between `//!beginusercode` (or `//! beginusercode`)
+  and `//!endusercode` runs as raw Lua, so a file can set `BlzSetAbilityTooltip('Amls', ...)` and the map reads the
+  tooltip back right after `Preloader` returns (450 chars intact). `PreloadGenEnd` creates missing subfolders; `.txt`
+  is readable. A plain JASS line `call SetPlayerName(Player(12), "...")` in the file works as a carrier too.
+- `BlzSetAbilityTooltip(id, "", 0)` does nothing: an empty string never replaces the tooltip.
+- A preload file whose Lua user code raises (`error(...)` in the block) crashes the game inside `Preloader`
+  (EXC_BAD_ACCESS at address 0, macOS, build 24371), even under a map-side `pcall`. A hand-edited slot file that breaks
+  the generated Lua can therefore crash its owner's game at the boot read; the map cannot guard against it. Not tried:
+  a Lua syntax error in the block.
+- Read-once cache: a path read once in a game gives the same content on every later `Preloader`, even after
+  `PreloadGenEnd` rewrote it (seen 1 s later too). A path never read reads the file as it is now (written earlier in the
+  game, in `main`, or twice: the last write); a path read while the file was missing is not cached as missing.
+- `BlzSendSyncData` works in single player and inside `main` (the event fires at game time 0.0); later sends arrive
+  ~0.28 s after the call. Data over 255 bytes is cut to 255 and the call still returns true. `\n`, `\r`, `|`, `=`, `~`
+  arrive intact.
+- A shown dialog pauses a single-player game: game timers (and `AT_Wait`) stop until it closes. A dialog holds 12
+  buttons on a 1249 x 845 pt window without paging.
+- Save codec under the game's 32-bit Lua (codec unchanged, facts from 2026-12-10): `MASK32 = 0xFFFFFFFF` is `-1`, so
+  `& MASK32` does nothing and hashes stay signed; `fnv1a` and `keystream` still agree with 64-bit Lua mod 2^32. Only the
+  game takes the `hash < 0` branch of `checksumOf`, and there `WRAP` (built from the float literal `4294967296` and a
+  float `^`) behaves as 439845024 instead of 2^32 mod 28^6 = 439844864: a code with a negative hash stores the
+  unsigned check + 160. Pinned by `slots_codec_negative_hash_fact`: values `1, 7, 17, 1777, 4321, 14, 0, 0, 84, 3, 0,
+  0, 0, 8`, twenty `0`, `93, 0` for "Tester" give `hwsa-aspg-i2xr-Vipf-EA6u-ZVHF-gMpx-n8AH-AJWG-dUyo-xTgK-ZUbw` in the
+  macOS game and `...-dUyo-xTpD-ZUbw` in 64-bit plain Lua; `{1, 2, 3}` gives `hrd7-Pf2D-j` in both. The cause is an
+  engine float or lexer quirk, so Windows may differ from macOS (owner check in `backlog.md`).
+
 ### Lua runtime facts
 Verified in game. The block 0 facts come from `autotest/tests/engine_facts.lua` (each test logs `FACT ... = ...`; run it again after a game patch).
 

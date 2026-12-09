@@ -62,6 +62,23 @@ do
 		return hero
 	end
 
+	local function saveNamed(name)
+		AT_Chat(P, "-save " .. name)
+		AT_Check(SaveSlots.slots(P) ~= nil and SlotFormat.find(SaveSlots.slots(P), name) ~= nil, "-save " .. name .. " wrote no slot")
+	end
+
+	local function loadNamed(name)
+		local before = udg_HeroPlayer[1]
+		local since = #AT_Messages
+		AT_Chat(P, "-load " .. name)
+		AT_Wait(0.3)
+		AT_Equal(AT_MessagesSince(since, "Load failed"), nil, "load failed")
+		local hero = udg_HeroPlayer[1]
+		AT_Check(hero ~= before, "no new hero after -load " .. name)
+		SetUnitInvulnerable(hero, true)
+		return hero
+	end
+
 	local function expectFail(label, values)
 		local before = udg_HeroPlayer[1]
 		local since = #AT_Messages
@@ -198,7 +215,8 @@ do
 		end
 		AT_Equal(levelsOf(elf, ELF), "32", "test setup: learned levels")
 		AT_Equal(GetHeroSkillPoints(elf), 4, "test setup: unspent points")
-		local loaded = load(save())
+		saveNamed("elf")
+		local loaded = loadNamed("elf")
 		AT_Equal(GetUnitTypeId(loaded), FourCC("H002"), "loaded hero type")
 		AT_Equal(levelsOf(loaded, ELF), "32", "loaded learned levels")
 		AT_Equal(GetHeroSkillPoints(loaded), 4, "unspent points kept")
@@ -217,7 +235,8 @@ do
 				expected[j] = j == 2 and 2 or 1
 			end
 			SetUnitAbilityLevel(hero, profession.skills[2].id, 2)
-			local loaded = load(save())
+			saveNamed("tier1")
+			local loaded = loadNamed("tier1")
 			AT_Equal(GetUnitTypeId(loaded), profession.toId, profession.id .. " hero type")
 			AT_Equal(levelsOf(loaded, codes), table.concat(expected), profession.id .. " skill levels")
 		end

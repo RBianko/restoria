@@ -19,10 +19,7 @@ PLAYER_STATE_RESOURCE_GOLD = 1
 local shown = {}
 function DisplayTimedTextToPlayer(p, x, y, d, text) shown[#shown + 1] = text end
 function GetLocalPlayer() return Player(0) end
-function PreloadGenClear() end
-function PreloadGenStart() end
-function Preload() end
-function PreloadGenEnd(path) shown.path = path end
+function PreloadGenClear() error("save/load writes no file") end
 
 -- Level counts from object data; base skills need hero level 1 + 2 (n - 1) per level, one skill point per hero level.
 local MAX_LEVELS = {
@@ -145,8 +142,7 @@ dofile(root .. "/src/systems/items.lua")
 dofile(root .. "/src/systems/save_load/codec.lua")
 dofile(root .. "/src/systems/save_load/save_load.lua")
 InitSaveLoad()
-local saveTrigger, loadTrigger = trig[1], trig[2]
-assert(saveTrigger.events[1] == "-save" and loadTrigger.events[1] == "-load ")
+assert(#trig == 0, "save/load registers no chat trigger")
 for _, u in ipairs(units) do
 	assert(u.removed and u.owner == Player(PLAYER_NEUTRAL_PASSIVE) and next(u.abilities) == nil, "level probe cleaned up")
 end
@@ -170,15 +166,20 @@ local function liveItems()
 end
 
 local function save()
-	saveTrigger.actions[1]()
-	local saved = shown[#shown]:match("code:|r (.+)$")
-	assert(saved, "save printed a code: " .. tostring(shown[#shown]))
+	local count = #shown
+	local saved, hero, level = SaveLoad.codeFor(p)
+	assert(saved, "codeFor gave a code: " .. tostring(hero))
+	assert(hero == udg_HeroPlayer[1] and level == hero.level and #shown == count, "codeFor returns the hero and level and prints nothing")
 	return saved
 end
 
 local function load(text)
-	chat = "-load " .. text
-	loadTrigger.actions[1]()
+	local ok, err = SaveLoad.loadCode(p, text)
+	if ok then
+		assert(err == nil, "no error on success")
+	else
+		shown[#shown + 1] = "Load failed: " .. err
+	end
 	return udg_HeroPlayer[1]
 end
 
@@ -231,7 +232,7 @@ berserk.slots[2].charges = 3
 bags[0] = CreateItem(FourCC("I00K"), 0, 0)
 bags[20] = CreateItem(FourCC("I031"), 0, 0)
 local v2Code = save()
-print("v2 code: " .. v2Code .. "  file: " .. shown.path)
+print("v2 code: " .. v2Code)
 local values = SaveCodec.decode(v2Code, "Tester")
 assert(values[1] == 2 and values[2] == 7 and values[6] == 3 and values[7] == 3 and values[8] == 2 and values[9] == 1, "v2 layout: version, hero, level, xp, gold, n, levels")
 local loaded = loadOk(v2Code)
@@ -372,6 +373,17 @@ expectFail("empty", "")
 p.name = "Thief"
 expectFail("other player's v2 code", V2_BERSERK)
 expectFail("other player's v1 code", V1_BERSERK)
+
+local inspected = SaveLoad.inspect(V2_BERSERK, "Tester")
+assert(inspected.hero == FourCC("H00B") and inspected.level == 17, "inspect reads hero and level")
+local before = udg_HeroPlayer[1]
+assert(SaveLoad.inspect(V2_BERSERK, "Thief") == nil and udg_HeroPlayer[1] == before, "inspect with another name fails and changes nothing")
+p.name = "Tester"
+local noHero = udg_HeroPlayer[1]
+udg_HeroPlayer[1] = nil
+local none, message = SaveLoad.codeFor(p)
+assert(none == nil and message:find("Nothing to save"), "no hero: nothing to save")
+udg_HeroPlayer[1] = noHero
 
 -- Live tier-2 rows: hero numbers 16.. in HERO_TYPES order, every skill granted at 1.
 p.name = "Tester"

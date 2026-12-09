@@ -67,3 +67,4 @@ tests/item_tint.lua
 tests/crit_pop.lua
 tests/drops_stones.lua
 tests/caster_rebalance.lua
+tests/save_slots.lua

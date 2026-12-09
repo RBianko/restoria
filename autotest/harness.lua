@@ -1,6 +1,8 @@
 -- Autotest runner, appended only to autotest builds (tools/autotest.py). Results go to CustomMapData via Preload.
 AT_Only = AT_Only or nil
 AT_SkipSlow = AT_SkipSlow or false
+AT_SaveRoot = AT_SaveRoot or "RestoriaORPG_autotest\\manual"
+SaveSlots.ROOT = AT_SaveRoot
 
 do
 	local RESULT_FILE = "restoria_autotest.txt"
@@ -209,6 +211,10 @@ do
 			local ok, err = pcall(test.fn)
 			if ok and #luaErrors > errorsBefore then
 				ok, err = false, (#luaErrors - errorsBefore) .. " Lua error(s) during test"
+			end
+			if SaveSlots.menu(Player(0)) ~= nil then
+				SaveSlots.click(Player(0), nil)
+				ok, err = false, (ok and "" or tostring(err) .. "; ") .. "the saves menu was left open (a shown dialog pauses the game)"
 			end
 			local took = string.format(" (%.1f s)", AT_Now() - started)
 			if ok then

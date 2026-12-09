@@ -1,0 +1,4 @@
+[
+  {"op": "set", "obj": "H00P", "field": "unam", "level": 0, "type": "string", "value": "TRIGSTR_8823"},
+  {"op": "set", "obj": "H00P", "field": "unam", "level": 0, "value": "Paladin", "wts": true}
+]

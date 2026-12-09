@@ -25860,3 +25860,9 @@ STRING 8822
 Loses life every second while near the cloud.
 }
 
+STRING 8823
+// Units: H00P (Paladin), Name (Name)
+{
+Paladin
+}
+

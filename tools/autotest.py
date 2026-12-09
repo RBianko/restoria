@@ -9,6 +9,7 @@ import argparse
 import ctypes
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -31,6 +32,8 @@ DEFAULT_GAME = (
     else r"C:\Games\Warcraft III\_retail_\x86_64\Warcraft III.exe"
 )
 RESULT_NAME = "restoria_autotest.txt"
+SAVE_ROOT = "RestoriaORPG_autotest"
+SAVE_NONCE = WORK / "save_nonce.txt"
 
 
 def documents_dir():
@@ -41,10 +44,29 @@ def documents_dir():
     return Path.home() / "Documents"
 
 
-def result_file():
+def custom_map_data():
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "Blizzard" / "Warcraft III" / "CustomMapData" / RESULT_NAME
-    return documents_dir() / "Warcraft III" / "CustomMapData" / RESULT_NAME
+        return Path.home() / "Library" / "Application Support" / "Blizzard" / "Warcraft III" / "CustomMapData"
+    return documents_dir() / "Warcraft III" / "CustomMapData"
+
+
+def result_file():
+    return custom_map_data() / RESULT_NAME
+
+
+def clear_save_folder():
+    """Remove this build's own save folder (never the player's RestoriaORPG saves) and the parent once empty."""
+    if not SAVE_NONCE.exists():
+        return
+    nonce = SAVE_NONCE.read_text(encoding="utf-8").strip()
+    if not re.fullmatch(r"[0-9a-f]{8}", nonce):
+        return
+    parent = custom_map_data() / SAVE_ROOT
+    folder = parent / nonce
+    if folder.parent == parent and folder.exists():
+        shutil.rmtree(folder)
+    if parent.exists() and not any(parent.iterdir()):
+        parent.rmdir()
 
 
 def read_autotest_order(name="build_order.txt"):
@@ -56,8 +78,8 @@ def read_autotest_order(name="build_order.txt"):
     return entries
 
 
-def selection_header(args):
-    lines = []
+def selection_header(args, nonce):
+    lines = [f'AT_SaveRoot = "{SAVE_ROOT}\\\\{nonce}"']
     if args.only:
         names = [n.strip() for n in args.only.split(",") if n.strip()]
         lines.append("AT_Only = {" + ", ".join(f'["{n}"] = true' for n in names) + "}")
@@ -125,7 +147,9 @@ def prepare(args):
     errors = check_sources(entries)
     if errors:
         sys.exit("\n".join(errors))
-    text = build(entries) + selection_header(args)
+    clear_save_folder()
+    nonce = secrets.token_hex(4)
+    text = build(entries) + selection_header(args, nonce)
     if args.bench:
         text += bench_skill_table()
     for p in read_autotest_order("bench_order.txt" if args.bench else "build_order.txt"):
@@ -141,6 +165,7 @@ def prepare(args):
     shutil.copytree(ROOT / "map", MAP_COPY)
     (MAP_COPY / "war3map.lua").write_text(text, encoding="utf-8", newline="\n")
     files = mpq.pack(MAP_COPY, DEFAULT_W3X)
+    SAVE_NONCE.write_text(nonce, encoding="utf-8")
     print(f"prepared {MAP_COPY} and packed {len(files)} files into {DEFAULT_W3X}")
     print("next: python -u tools/autotest.py run")
 
@@ -237,6 +262,47 @@ def write_bench(lines):
     print(f"bench: {len(rows)} rows -> {WORK / 'bench_results.csv'}")
 
 
+def preload_strings(path):
+    return re.findall(r'^\tcall Preload\( "(.*)" \)$', path.read_text(encoding="utf-8", errors="replace"), re.M)
+
+
+def disk_checks(lines):
+    """INFO DISKCHECK <path under CustomMapData>|manual=<code> or |raw=<text>: check a file a test wrote, before the folder goes."""
+    failed = 0
+    for line in joined(lines):
+        m = re.match(r"INFO DISKCHECK (.+?)\|(manual|raw)=(.*)$", line)
+        if not m:
+            continue
+        rel, kind, expected = m.groups()
+        # Preload doubles backslashes in the result file.
+        rel = rel.replace("\\\\", "\\")
+        path = custom_map_data().joinpath(*rel.split("\\"))
+        if not path.exists():
+            print(f"DISKCHECK FAIL {rel}: no file")
+            failed += 1
+            continue
+        strings = preload_strings(path)
+        if kind == "manual":
+            got, on = [], False
+            for text in strings:
+                if text.startswith("Manual load: -load "):
+                    got, on = [text[len("Manual load: -load "):]], True
+                elif on and text.startswith("  "):
+                    got.append(text[2:])
+                else:
+                    on = False
+            value = "".join(got)
+        else:
+            value = "".join(strings)
+        longest = max((len(t) for t in strings), default=0)
+        if value == expected:
+            print(f"DISKCHECK ok {rel} ({kind}, longest Preload string {longest})")
+        else:
+            print(f"DISKCHECK FAIL {rel} ({kind}): expected {expected!r}, got {value!r}")
+            failed += 1
+    return failed
+
+
 def timing_report(lines, wall):
     times = []
     for line in joined(lines):
@@ -259,6 +325,7 @@ def run(args):
     out = result_file()
     if out.exists():
         out.unlink()
+    clear_save_folder()
     game = os.environ.get("RESTORIA_WC3", DEFAULT_GAME)
     proc = subprocess.Popen([game, "-launch", "-windowmode", "windowed", "-loadfile", str(w3x)])
     print(f"started game pid={proc.pid}", flush=True)
@@ -303,12 +370,15 @@ def run(args):
             proc.kill()
             proc.wait()
             print("game stopped")
+        disk_failed = disk_checks(lines)
+        if not args.keep:
+            clear_save_folder()
     write_bench(lines)
     timing_report(lines, ended - begun if begun and ended else None)
     done =[l for l in lines if l.startswith("DONE ")]
     if not done:
         sys.exit(2)
-    ok = re.search(r"failed=0 luaerrors=0", done[-1]) is not None
+    ok = re.search(r"failed=0 luaerrors=0", done[-1]) is not None and not disk_failed
     sys.exit(0 if ok else 1)
 
 
