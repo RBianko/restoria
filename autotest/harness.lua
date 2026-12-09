@@ -2,6 +2,7 @@
 AT_Only = AT_Only or nil
 AT_SkipSlow = AT_SkipSlow or false
 AT_SaveRoot = AT_SaveRoot or "RestoriaORPG_autotest\\manual"
+SaveSlots.ROOT = AT_SaveRoot
 
 do
 	local RESULT_FILE = "restoria_autotest.txt"

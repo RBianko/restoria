@@ -1,0 +1,291 @@
+local root = arg[1]
+
+local function eq(actual, expected, message)
+	if actual ~= expected then
+		error(message .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual), 2)
+	end
+end
+
+local players = {}
+function Player(i)
+	players[i] = players[i] or {index = i, name = i == 0 and "Tester" or "Other" .. i, user = i <= 1}
+	return players[i]
+end
+function GetPlayerId(p) return p.index end
+function GetPlayerName(p) return p.name end
+MAP_CONTROL_USER, PLAYER_SLOT_STATE_PLAYING = "user", "playing"
+function GetPlayerController(p) return p.user and MAP_CONTROL_USER or "computer" end
+function GetPlayerSlotState(p) return p.user and PLAYER_SLOT_STATE_PLAYING or "empty" end
+local localPlayer = Player(0)
+function GetLocalPlayer() return localPlayer end
+function SafeCall(f, ...) return f(...) end
+local shown = {}
+function DisplayTimedTextToPlayer(p, x, y, d, text) shown[#shown + 1] = {p = p, text = text} end
+local function last() return shown[#shown] and shown[#shown].text or "" end
+local function said(since, pattern)
+	for i = since + 1, #shown do
+		if shown[i].text:find(pattern, 1, true) then return shown[i].text end
+	end
+	return nil
+end
+
+local now = 0
+Clock = {now = function() return now end}
+local timers = {}
+function CreateTimer() local t = {}; timers[#timers + 1] = t; return t end
+function TimerStart(t, timeout, periodic, f) t.timeout, t.periodic, t.f, t.at = timeout, periodic, f, now + timeout end
+local function advance(seconds)
+	local stop = now + seconds
+	while true do
+		local next = nil
+		for _, t in ipairs(timers) do
+			if t.f and t.at <= stop and (next == nil or t.at < next.at) then next = t end
+		end
+		if next == nil then break end
+		now = next.at
+		local f = next.f
+		if next.periodic then next.at = next.at + next.timeout else next.f = nil end
+		f()
+	end
+	now = stop
+end
+
+local files, cache, tooltip = {}, {}, {}
+local buffer = nil
+local writes = {}
+function PreloadGenClear() buffer = {} end
+function PreloadGenStart() assert(buffer) end
+function Preload(s) buffer[#buffer + 1] = s end
+function PreloadGenEnd(path)
+	assert(GetLocalPlayer() == localPlayer, "writes on the local client only")
+	local out = {"function PreloadFiles takes nothing returns nothing\n\n\tcall PreloadStart()\n"}
+	for _, s in ipairs(buffer) do out[#out + 1] = '\tcall Preload( "' .. s .. '" )\n' end
+	out[#out + 1] = "\tcall PreloadEnd( 0.0 )\n\nendfunction\n"
+	files[path] = table.concat(out)
+	writes[#writes + 1] = path
+	buffer = nil
+end
+function BlzSetAbilityTooltip(id, text, level) if text ~= "" then tooltip[id] = text end end
+function BlzGetAbilityTooltip(id) return tooltip[id] or "Aerial Shackles" end
+local reads = 0
+function Preloader(path)
+	reads = reads + 1
+	local text = cache[path] or files[path]
+	if text == nil then return end
+	cache[path] = text
+	local body = text:match("//!beginusercode\n(.-)//!endusercode")
+	assert(load(body, "file", "t", {table = table, BlzSetAbilityTooltip = BlzSetAbilityTooltip}))()
+end
+
+local syncTriggers = {}
+local network = {}
+function CreateTrigger() return {actions = {}} end
+function TriggerAddAction(t, f) t.actions[#t.actions + 1] = f end
+function BlzTriggerRegisterPlayerSyncEvent(t, p, prefix) syncTriggers[#syncTriggers + 1] = {t = t, p = p, prefix = prefix} end
+local syncEvent = nil
+function BlzSendSyncData(prefix, data)
+	assert(#data <= 255, "sync data within 255 bytes")
+	network[#network + 1] = {p = GetLocalPlayer(), prefix = prefix, data = data}
+	return true
+end
+function GetTriggerPlayer() return syncEvent.p end
+function BlzGetTriggerSyncData() return syncEvent.data end
+local function deliver()
+	local queue = network
+	network = {}
+	for _, msg in ipairs(queue) do
+		for _, reg in ipairs(syncTriggers) do
+			if reg.p == msg.p and reg.prefix == msg.prefix then
+				syncEvent = msg
+				for _, f in ipairs(reg.t.actions) do f() end
+				syncEvent = nil
+			end
+		end
+	end
+end
+
+local dialogs = {}
+function DialogCreate() local d = {buttons = {}}; dialogs[#dialogs + 1] = d; return d end
+function DialogClear(d) d.buttons = {} end
+function DialogSetMessage(d, text) d.message = text end
+function DialogAddButton(d, text) local b = {text = text}; d.buttons[#d.buttons + 1] = b; return b end
+function DialogDisplay(p, d, flag) d.shownTo, d.visible = p, flag end
+function TriggerRegisterDialogEvent() end
+function GetClickedButton() end
+local chat = {}
+Events = {onPlayerChat = function(text, exact, handler) chat[#chat + 1] = {text = text, handler = handler} end}
+local function say(p, message)
+	for _, c in ipairs(chat) do
+		if message:sub(1, #c.text) == c.text then c.handler(p, message) end
+	end
+end
+
+udg_HeroPlayer = {}
+local HERO = {H00J = "Warlock", H00B = "Berserk", H001 = "Soul Warden"}
+function GetObjectName(id) return HERO[id] end
+function GetUnitTypeId(u) return u.type end
+local current = {}
+local loaded = {}
+SaveLoad = {}
+function SaveLoad.codeFor(p)
+	local hero = udg_HeroPlayer[p.index + 1]
+	if hero == nil then return nil, "Nothing to save: pick a hero first." end
+	return "code-" .. hero.type .. "-" .. hero.level .. "-" .. p.name, hero, hero.level
+end
+function SaveLoad.inspect(code, owner)
+	local hero, level, name = code:match("^code%-(%w+)%-(%d+)%-(%w+)$")
+	if hero == nil or name ~= owner then return nil, "invalid code or wrong player name" end
+	return {hero = hero, level = tonumber(level)}
+end
+function SaveLoad.loadCode(p, code)
+	local data, err = SaveLoad.inspect(code, p.name)
+	if data == nil then return false, err end
+	udg_HeroPlayer[p.index + 1] = {type = data.hero, level = data.level}
+	loaded[#loaded + 1] = code
+	return true
+end
+
+dofile(root .. "/src/systems/save_load/slot_format.lua")
+dofile(root .. "/src/systems/save_load/file_io.lua")
+dofile(root .. "/src/systems/save_load/slot_sync.lua")
+dofile(root .. "/src/systems/save_load/save_slots.lua")
+
+local P, Q = Player(0), Player(1)
+local CARRIER = 1097690227
+local function seed(p, n, payload)
+	local saved = localPlayer
+	localPlayer = p
+	FileIO.write("RestoriaORPG\\" .. p.name .. "\\" .. SlotFormat.slotFile(n), SlotFormat.fileStrings(payload, "seed"))
+	localPlayer = saved
+end
+seed(P, 1, "RSL1|name=dru|seq=4|played=45000|code=code-H00J-45-Tester")
+seed(P, 2, "RSL1|name=old|seq=2|played=60|code=code-H00B-10-Tester")
+seed(P, 3, "RSL1|name=stolen|seq=9|played=0|code=code-H00B-60-Thief")
+seed(P, 5, "RSL1|name=Bad|seq=1|code=x")
+writes = {}
+
+InitSaveSlots()
+eq(SaveSlots.state(P), nil, "nothing before the boot timer")
+eq(#syncTriggers, 2, "sync registered for the two user players only")
+advance(0.5)
+eq(SaveSlots.state(P), "loading", "P loading after boot")
+eq(SaveSlots.state(Q), "loading", "Q loading on P's client too")
+eq(reads, 10, "the local client read its own ten slots only")
+eq(BlzGetAbilityTooltip(CARRIER), "Aerial Shackles", "carrier restored")
+advance(0.1)
+deliver()
+eq(SaveSlots.state(P), "ready", "P ready after the sync")
+eq(SaveSlots.state(Q), "loading", "Q's client never answered")
+local slots = SaveSlots.slots(P)
+eq(slots[1].name .. slots[1].level .. slots[1].hero, "dru45H00J", "slot 1 decoded from the code")
+eq(slots[3].damaged and slots[3].name, "stolen", "a code of another player is a damaged slot")
+eq(slots[5].damaged and slots[5].name == nil, true, "an unreadable payload is a damaged slot")
+eq(slots[4], false, "slot 4 empty")
+local menu = SaveSlots.menu(P)
+assert(menu and dialogs[1].visible and dialogs[1].shownTo == P, "start menu shown to P with no hero")
+eq(#dialogs[1].buttons, 4, "two loadable slots + New hero + Cancel")
+eq(dialogs[1].buttons[1].text, "dru - Warlock 45 (12 h 30 min)", "newest first, label")
+eq(dialogs[1].buttons[2].text, "old - Berserk 10 (1 min)", "second label")
+eq(dialogs[1].buttons[3], menu.newHero, "New hero button")
+eq(SaveSlots.click(P, menu.newHero), nil, "New hero loads nothing")
+assert(not dialogs[1].visible and udg_HeroPlayer[1] == nil, "menu closed, no hero")
+
+advance(20)
+eq(SaveSlots.state(Q), "failed", "Q timed out")
+local since = #shown
+say(Q, "-load dru")
+eq(last(), "Saves could not be read this game; -save still gives a code.", "failed player is told")
+
+say(P, "-saves")
+assert(said(since, "stolen - damaged save") and said(since, "#5 - damaged save") and said(since, "dru - Warlock 45, 12 h 30 min"), "saves list")
+since = #shown
+say(P, "-load nope")
+eq(last(), "No save called 'nope'. Your saves: stolen, dru, old.", "unknown name lists saves")
+say(P, "-load stolen")
+assert(last():find("Load failed:|r slot 'stolen': invalid code or wrong player name", 1, true), "damaged slot load fails: " .. last())
+say(P, "-load Dru")
+eq(udg_HeroPlayer[1].type .. udg_HeroPlayer[1].level, "H00J45", "-load <name> loads the slot, case-insensitive")
+eq(SaveSlots.bound(P), 1, "bound to slot 1")
+say(P, "-load дру")
+assert(last():find("Save names use", 1, true), "Cyrillic name refused")
+
+writes = {}
+now = now + 100
+udg_HeroPlayer[1].level = 46
+say(P, "-save")
+assert(said(since, "Your save code:|r code-H00J-46-Tester"), "code printed")
+eq(last(), "|cffffcc00Saved over 'dru'.|r", "bare -save goes to the bound slot")
+eq(#writes, 2, "backup and slot written")
+eq(writes[1], "RestoriaORPG\\Tester\\backup\\slot01.txt", "backup first")
+eq(writes[2], "RestoriaORPG\\Tester\\slot01.txt", "slot file")
+eq(slots[1].seq .. "/" .. slots[1].played .. "/" .. slots[1].level, "10/45100/46", "seq, played and level updated")
+cache = {}
+eq(FileIO.read(writes[2]), "RSL1|name=dru|seq=10|played=45100|code=code-H00J-46-Tester", "file holds the new payload")
+eq(FileIO.read(writes[1]), "RSL1|name=dru|seq=4|played=45000|code=code-H00J-45-Tester", "backup holds the old payload")
+
+say(P, "-load code-H00B-30-Tester")
+eq(udg_HeroPlayer[1].type, "H00B", "-load <code> still works")
+eq(SaveSlots.bound(P), nil, "a code load binds no slot")
+say(P, "-load code-H00B-30-Thief")
+assert(last():find("Load failed:|r invalid code", 1, true), "foreign code refused")
+say(P, "-save")
+eq(last(), "|cffffcc00Saved as 'berserk'.|r Load it with -load berserk", "unbound bare -save: the class name")
+eq(SaveSlots.slots(P)[4].name, "berserk", "first empty slot")
+say(P, "-load code-H00B-31-Tester")
+say(P, "-save")
+eq(last(), "|cffff4040Slot 'berserk' holds another hero:|r -save berserk to overwrite it or -save <new name>.", "class name taken")
+eq(SaveSlots.slots(P)[4].level, 30, "nothing overwritten")
+say(P, "-save bers")
+eq(last(), "|cffffcc00Saved as 'bers'.|r Load it with -load bers", "named new slot")
+eq(SaveSlots.slots(P)[6].name, "bers", "first empty slot after the damaged one")
+udg_HeroPlayer[1] = {type = "H001", level = 50}
+say(P, "-save")
+eq(last(), "|cffffcc00Saved over 'bers'.|r", "bound slot even after a profession change")
+say(P, "-save bad-name")
+assert(last():find("Save names use", 1, true), "bad name refused before saving")
+say(P, "-save toolongname123")
+assert(last():find("Save names use", 1, true), "13 chars refused")
+
+for i = 6, 10 do say(P, "-save s" .. i) end
+say(P, "-save s4")
+say(P, "-save eleven")
+eq(last(), "|cffff4040All 10 slots are used:|r -delete <name> or save over one.", "full")
+
+writes = {}
+say(P, "-delete old")
+eq(last(), "Type -delete old again within 15 s to delete Berserk 10.", "first delete asks")
+now = now + 16
+say(P, "-delete old")
+eq(last(), "Type -delete old again within 15 s to delete Berserk 10.", "late second call asks again")
+say(P, "-delete old")
+eq(last(), "|cffffcc00Deleted 'old'.|r", "deleted")
+eq(SaveSlots.slots(P)[2], false, "slot 2 empty")
+eq(table.concat(writes, ","), "RestoriaORPG\\Tester\\backup\\slot02.txt,RestoriaORPG\\Tester\\slot02.txt", "backup then empty slot")
+cache = {}
+eq(FileIO.read(writes[2]), nil, "the emptied file reads as empty")
+say(P, "-delete old")
+eq(last(), "No save called 'old'.", "gone")
+
+udg_HeroPlayer[1] = nil
+say(P, "-save x")
+eq(last(), "Nothing to save: pick a hero first.", "no hero")
+say(P, "-load")
+local open = SaveSlots.menu(P)
+assert(open and open.newHero == nil, "-load opens the menu without New hero")
+eq(SaveSlots.click(P, open.buttons[1]), SlotFormat.sorted(SaveSlots.slots(P))[1], "click loads the first listed slot")
+assert(udg_HeroPlayer[1] ~= nil, "hero from the menu")
+
+localPlayer = Q
+network = {}
+SaveSlots.reload(P)
+eq(#network, 0, "another client never reads or sends P's files")
+localPlayer = P
+SaveSlots.ROOT = "Elsewhere"
+SaveSlots.reload(P)
+advance(0.2)
+deliver()
+eq(SaveSlots.state(P), "ready", "reload on an empty root")
+say(P, "-load")
+eq(last(), "You have no saves yet: -save <name>.", "no saves")
+eq(SaveSlots.path(P, 3), "Elsewhere\\Tester\\slot03.txt", "path follows ROOT")
+print("SAVE_SLOTS_FLOW_OK")

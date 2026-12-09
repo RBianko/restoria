@@ -132,6 +132,9 @@ bosses/grif.lua
 systems/save_load/codec.lua
 systems/save_load/save_load.lua
 systems/save_load/slot_format.lua
+systems/save_load/file_io.lua
+systems/save_load/slot_sync.lua
+systems/save_load/save_slots.lua
 systems/bag.lua
 systems/drops.lua
 systems/item_sets.lua

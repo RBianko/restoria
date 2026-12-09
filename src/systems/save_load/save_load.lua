@@ -3,7 +3,6 @@ SaveLoad = {}
 do
 	local FORMAT_VERSION = 2
 	local V1 = 1
-	local SAVE_DIRECTORY = "RestoriaORPG"
 	local PROBE = "h01T"
 	local ORDER_PATROL = 851990
 	-- Gameplay constant: learned level n of a base skill needs hero level 1 + 2 (n - 1); no base skill overrides it.
@@ -78,18 +77,14 @@ do
 		end
 	end
 
-	local function show(p, duration, text)
-		DisplayTimedTextToPlayer(p, 0, 0, duration, text)
-	end
-
-	local function save(p)
+	-- Returns the code, the hero and its level, or nil and the message; binds every saved item to the player.
+	function SaveLoad.codeFor(p)
 		local pid = GetConvertedPlayerId(p)
 		local hero = udg_HeroPlayer[pid]
 		local pet = udg_Pet[pid]
 		local heroNumber = hero ~= nil and heroIndex[GetUnitTypeId(hero)] or nil
 		if heroNumber == nil then
-			show(p, 10, "|cffff4040Nothing to save:|r pick a hero first.")
-			return
+			return nil, "|cffff4040Nothing to save:|r pick a hero first."
 		end
 		local skills = Professions.savedSkills(GetUnitTypeId(hero))
 		local values = {
@@ -122,14 +117,7 @@ do
 				end
 			end
 		end
-		local code = SaveCodec.encode(values, GetPlayerName(p))
-		show(p, 60, "|cffffcc00Your save code:|r " .. code)
-		if GetLocalPlayer() == p then
-			PreloadGenClear()
-			PreloadGenStart()
-			Preload(code)
-			PreloadGenEnd(SAVE_DIRECTORY .. "\\" .. GetPlayerName(p) .. "  " .. GetUnitName(hero) .. " (" .. I2S(GetHeroLevel(hero)) .. ").txt")
-		end
+		return SaveCodec.encode(values, GetPlayerName(p)), hero, GetHeroLevel(hero)
 	end
 
 	local function skillsFit(data, maxLevelOf)
@@ -280,15 +268,20 @@ do
 		end
 	end
 
-	local function load(p, code)
-		local values, err = SaveCodec.decode(code, GetPlayerName(p))
-		local data
-		if values ~= nil then
-			data, err = SaveLoad.parse(values, maxLevelOf)
+	-- The validated load data of a code, or nil and why; changes nothing.
+	function SaveLoad.inspect(code, owner)
+		local values, err = SaveCodec.decode(code, owner)
+		if values == nil then
+			return nil, err
 		end
+		return SaveLoad.parse(values, maxLevelOf)
+	end
+
+	-- Replaces the player's units with the code's hero, pet, gold and items; returns true, or false and why.
+	function SaveLoad.loadCode(p, code)
+		local data, err = SaveLoad.inspect(code, GetPlayerName(p))
 		if data == nil then
-			show(p, 10, "|cffff4040Load failed:|r " .. err)
-			return
+			return false, err
 		end
 
 		local pid = GetConvertedPlayerId(p)
@@ -342,6 +335,7 @@ do
 		spawnItems(data.heroItems, spot, p)
 		spawnItems(data.bagItems, pspot, p)
 		Items.refresh(hero)
+		return true
 	end
 
 	function InitSaveLoad()
@@ -356,21 +350,5 @@ do
 			gg_rct_LoadingAreaRedPet, gg_rct_LoadingAreaRedPet_Copy, gg_rct_LoadingAreaRedPet_Copy_2, gg_rct_LoadingAreaRedPet_Copy_3,
 			gg_rct_LoadingAreaRedPet_Copy_4, gg_rct_LoadingAreaRedPet_Copy_5, gg_rct_LoadingAreaRedPet_Copy_6,
 		}
-
-		local saveTrigger = CreateTrigger()
-		local loadTrigger = CreateTrigger()
-		for i = 0, 6 do
-			TriggerRegisterPlayerChatEvent(saveTrigger, Player(i), "-save", true)
-			TriggerRegisterPlayerChatEvent(loadTrigger, Player(i), "-load ", false)
-		end
-		TriggerAddAction(saveTrigger, function()
-			save(GetTriggerPlayer())
-		end)
-		TriggerAddAction(loadTrigger, function()
-			local message = GetEventPlayerChatString()
-			if StringCase(SubString(message, 0, 6), false) == "-load " then
-				load(GetTriggerPlayer(), SubString(message, 6, StringLength(message)))
-			end
-		end)
 	end
 end

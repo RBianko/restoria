@@ -26478,7 +26478,6 @@ SaveLoad = {}
 do
 	local FORMAT_VERSION = 2
 	local V1 = 1
-	local SAVE_DIRECTORY = "RestoriaORPG"
 	local PROBE = "h01T"
 	local ORDER_PATROL = 851990
 	-- Gameplay constant: learned level n of a base skill needs hero level 1 + 2 (n - 1); no base skill overrides it.
@@ -26553,18 +26552,14 @@ do
 		end
 	end
 
-	local function show(p, duration, text)
-		DisplayTimedTextToPlayer(p, 0, 0, duration, text)
-	end
-
-	local function save(p)
+	-- Returns the code, the hero and its level, or nil and the message; binds every saved item to the player.
+	function SaveLoad.codeFor(p)
 		local pid = GetConvertedPlayerId(p)
 		local hero = udg_HeroPlayer[pid]
 		local pet = udg_Pet[pid]
 		local heroNumber = hero ~= nil and heroIndex[GetUnitTypeId(hero)] or nil
 		if heroNumber == nil then
-			show(p, 10, "|cffff4040Nothing to save:|r pick a hero first.")
-			return
+			return nil, "|cffff4040Nothing to save:|r pick a hero first."
 		end
 		local skills = Professions.savedSkills(GetUnitTypeId(hero))
 		local values = {
@@ -26597,14 +26592,7 @@ do
 				end
 			end
 		end
-		local code = SaveCodec.encode(values, GetPlayerName(p))
-		show(p, 60, "|cffffcc00Your save code:|r " .. code)
-		if GetLocalPlayer() == p then
-			PreloadGenClear()
-			PreloadGenStart()
-			Preload(code)
-			PreloadGenEnd(SAVE_DIRECTORY .. "\\" .. GetPlayerName(p) .. "  " .. GetUnitName(hero) .. " (" .. I2S(GetHeroLevel(hero)) .. ").txt")
-		end
+		return SaveCodec.encode(values, GetPlayerName(p)), hero, GetHeroLevel(hero)
 	end
 
 	local function skillsFit(data, maxLevelOf)
@@ -26755,15 +26743,20 @@ do
 		end
 	end
 
-	local function load(p, code)
-		local values, err = SaveCodec.decode(code, GetPlayerName(p))
-		local data
-		if values ~= nil then
-			data, err = SaveLoad.parse(values, maxLevelOf)
+	-- The validated load data of a code, or nil and why; changes nothing.
+	function SaveLoad.inspect(code, owner)
+		local values, err = SaveCodec.decode(code, owner)
+		if values == nil then
+			return nil, err
 		end
+		return SaveLoad.parse(values, maxLevelOf)
+	end
+
+	-- Replaces the player's units with the code's hero, pet, gold and items; returns true, or false and why.
+	function SaveLoad.loadCode(p, code)
+		local data, err = SaveLoad.inspect(code, GetPlayerName(p))
 		if data == nil then
-			show(p, 10, "|cffff4040Load failed:|r " .. err)
-			return
+			return false, err
 		end
 
 		local pid = GetConvertedPlayerId(p)
@@ -26817,6 +26810,7 @@ do
 		spawnItems(data.heroItems, spot, p)
 		spawnItems(data.bagItems, pspot, p)
 		Items.refresh(hero)
+		return true
 	end
 
 	function InitSaveLoad()
@@ -26831,22 +26825,6 @@ do
 			gg_rct_LoadingAreaRedPet, gg_rct_LoadingAreaRedPet_Copy, gg_rct_LoadingAreaRedPet_Copy_2, gg_rct_LoadingAreaRedPet_Copy_3,
 			gg_rct_LoadingAreaRedPet_Copy_4, gg_rct_LoadingAreaRedPet_Copy_5, gg_rct_LoadingAreaRedPet_Copy_6,
 		}
-
-		local saveTrigger = CreateTrigger()
-		local loadTrigger = CreateTrigger()
-		for i = 0, 6 do
-			TriggerRegisterPlayerChatEvent(saveTrigger, Player(i), "-save", true)
-			TriggerRegisterPlayerChatEvent(loadTrigger, Player(i), "-load ", false)
-		end
-		TriggerAddAction(saveTrigger, function()
-			save(GetTriggerPlayer())
-		end)
-		TriggerAddAction(loadTrigger, function()
-			local message = GetEventPlayerChatString()
-			if StringCase(SubString(message, 0, 6), false) == "-load " then
-				load(GetTriggerPlayer(), SubString(message, 6, StringLength(message)))
-			end
-		end)
 	end
 end
 SlotFormat = {
@@ -27151,6 +27129,555 @@ do
 
 	function SlotFormat.slotFile(n)
 		return string.format("slot%02d.txt", n)
+	end
+end
+FileIO = {
+	SENTINEL = "RSL?",
+}
+
+do
+	local carrier = 0
+	local original = ""
+
+	-- Local only: call inside a GetLocalPlayer() block.
+	function FileIO.write(path, strings)
+		PreloadGenClear()
+		PreloadGenStart()
+		for i = 1, #strings do
+			Preload(strings[i])
+		end
+		PreloadGenEnd(path)
+	end
+
+	-- Local only. nil for a missing file or an empty payload; the engine serves a path's first read for the whole game.
+	function FileIO.read(path)
+		BlzSetAbilityTooltip(carrier, FileIO.SENTINEL, 0)
+		Preloader(path)
+		local got = BlzGetAbilityTooltip(carrier, 0)
+		BlzSetAbilityTooltip(carrier, original, 0)
+		if got == FileIO.SENTINEL then
+			return nil
+		end
+		return got
+	end
+
+	function InitFileIO()
+		carrier = math.tointeger(tonumber(SlotFormat.CARRIER))
+		original = BlzGetAbilityTooltip(carrier, 0)
+	end
+end
+SlotSync = {
+	PREFIX = "RSL",
+	PERIOD = 0.1,
+	PER_TICK = 4,
+}
+
+do
+	local outbox = {}
+	local handlers = {}
+	local streams = {}
+
+	-- Local only: fills the owner's queue, so the pump sends from his client alone.
+	function SlotSync.send(packets)
+		for i = 1, #packets do
+			outbox[#outbox + 1] = packets[i]
+		end
+	end
+
+	local function pump()
+		if #outbox == 0 then
+			return
+		end
+		local rest = {}
+		for i = 1, #outbox do
+			if i <= SlotSync.PER_TICK then
+				BlzSendSyncData(SlotSync.PREFIX, outbox[i])
+			else
+				rest[#rest + 1] = outbox[i]
+			end
+		end
+		outbox = rest
+	end
+
+	function SlotSync.onComplete(handler)
+		handlers[#handlers + 1] = handler
+	end
+
+	function SlotSync.reset(p)
+		streams[GetPlayerId(p)] = SlotFormat.reassembler()
+	end
+
+	function SlotSync.init(players)
+		local t = CreateTrigger()
+		for i = 1, #players do
+			BlzTriggerRegisterPlayerSyncEvent(t, players[i], SlotSync.PREFIX, false)
+			SlotSync.reset(players[i])
+		end
+		TriggerAddAction(t, function()
+			local p = GetTriggerPlayer()
+			local stream = streams[GetPlayerId(p)]
+			local text = stream and stream:add(BlzGetTriggerSyncData()) or nil
+			if text ~= nil then
+				for i = 1, #handlers do
+					SafeCall(handlers[i], p, text)
+				end
+			end
+		end)
+		TimerStart(CreateTimer(), SlotSync.PERIOD, true, pump)
+	end
+end
+SaveSlots = {
+	ROOT = "RestoriaORPG",
+	BOOT_DELAY = 0.5,
+	TIMEOUT = 20.0,
+	DELETE_WINDOW = 15.0,
+	START_MENU = true,
+}
+
+do
+	local MAX = SlotFormat.MAX_SLOTS
+	local NAME_RULE = "|cffff4040Save names use letters a-z, digits and _ (up to 12).|r"
+	local LOADING = "Your saves are still loading."
+	local FAILED = "Saves could not be read this game; -save still gives a code."
+	local NO_SAVES = "You have no saves yet: -save <name>."
+
+	local eligible = {}
+	local state = {}
+	local slots = {}
+	local folder = {}
+	local owner = {}
+	local bound = {}
+	local playedBase = {}
+	local playedSince = {}
+	local pendingDelete = {}
+	local menus = {}
+	local timeouts = {}
+
+	local function show(p, duration, text)
+		DisplayTimedTextToPlayer(p, 0, 0, duration, text)
+	end
+
+	local function pidOf(p)
+		return GetPlayerId(p) + 1
+	end
+
+	local function slotPath(pid, n)
+		return SaveSlots.ROOT .. "\\" .. folder[pid] .. "\\" .. SlotFormat.slotFile(n)
+	end
+
+	local function backupPath(pid, n)
+		return SaveSlots.ROOT .. "\\" .. folder[pid] .. "\\backup\\" .. SlotFormat.slotFile(n)
+	end
+
+	local function playedSeconds(pid)
+		return math.floor(playedBase[pid] + Clock.now() - playedSince[pid])
+	end
+
+	local function startPlayed(pid, base)
+		playedBase[pid], playedSince[pid] = base, Clock.now()
+	end
+
+	local function className(heroType)
+		return GetObjectName(heroType)
+	end
+
+	-- Hero and level come from the code itself, so a slot header cannot lie about them.
+	local function inspect(pid, slot)
+		if slot.damaged then
+			return
+		end
+		local data, err = SaveLoad.inspect(slot.code, owner[pid])
+		if data == nil then
+			slot.damaged, slot.err = true, err
+			return
+		end
+		slot.hero, slot.level = data.hero, data.level
+	end
+
+	local function describe(slot)
+		if slot.damaged then
+			return "a damaged save"
+		end
+		return className(slot.hero) .. " " .. slot.level
+	end
+
+	local function title(i, slot)
+		return slot.name or ("#" .. i)
+	end
+
+	function SaveSlots.label(slot)
+		return slot.name .. " - " .. describe(slot) .. " (" .. SlotFormat.formatPlayed(slot.played) .. ")"
+	end
+
+	local function writeSlot(pid, n, payload, summary)
+		FileIO.write(slotPath(pid, n), SlotFormat.fileStrings(payload, summary))
+	end
+
+	local function backup(pid, n, old)
+		if old and SlotFormat.isPayloadText(old.raw) then
+			FileIO.write(backupPath(pid, n), SlotFormat.fileStrings(old.raw, nil))
+		end
+	end
+
+	local function onTable(p, text)
+		local pid = pidOf(p)
+		if state[pid] ~= "loading" then
+			return
+		end
+		local raws = SlotFormat.parseTable(text)
+		if raws == nil then
+			state[pid] = "failed"
+			return
+		end
+		local list = SlotFormat.slotsFromTable(raws)
+		for i = 1, MAX do
+			if list[i] then
+				inspect(pid, list[i])
+			end
+		end
+		slots[pid] = list
+		state[pid] = "ready"
+		if SaveSlots.START_MENU and udg_HeroPlayer[pid] == nil then
+			SaveSlots.openMenu(p, true)
+		end
+	end
+
+	-- Synced: every client runs it; only the owner's client reads his files and sends them.
+	local function startLoad(p)
+		local pid = pidOf(p)
+		state[pid] = "loading"
+		slots[pid] = nil
+		bound[pid] = nil
+		SlotSync.reset(p)
+		if GetLocalPlayer() == p then
+			local raws = {}
+			for n = 1, MAX do
+				local raw = FileIO.read(slotPath(pid, n)) or ""
+				if raw ~= "" and not SlotFormat.isPayloadText(raw) then
+					raw = "x"
+				end
+				raws[n] = raw
+			end
+			SlotSync.send(SlotFormat.chunk(SlotFormat.serializeTable(raws)))
+		end
+		TimerStart(timeouts[pid], SaveSlots.TIMEOUT, false, function()
+			if state[pid] == "loading" then
+				state[pid] = "failed"
+			end
+		end)
+	end
+
+	function SaveSlots.reload(p)
+		startLoad(p)
+	end
+
+	function SaveSlots.state(p)
+		return state[pidOf(p)]
+	end
+
+	function SaveSlots.slots(p)
+		return slots[pidOf(p)]
+	end
+
+	function SaveSlots.bound(p)
+		return bound[pidOf(p)]
+	end
+
+	function SaveSlots.path(p, n)
+		return slotPath(pidOf(p), n)
+	end
+
+	function SaveSlots.backupPath(p, n)
+		return backupPath(pidOf(p), n)
+	end
+
+	local function ready(p)
+		local s = state[pidOf(p)]
+		if s == "loading" then
+			show(p, 10, LOADING)
+		elseif s == "failed" then
+			show(p, 10, FAILED)
+		end
+		return s == "ready"
+	end
+
+	local function save(p, arg)
+		local pid = pidOf(p)
+		local name = nil
+		if arg ~= "" then
+			name = SlotFormat.normalizeName(arg)
+			if name == nil then
+				show(p, 10, NAME_RULE)
+				return
+			end
+		end
+		local code, hero, level = SaveLoad.codeFor(p)
+		if code == nil then
+			show(p, 10, hero)
+			return
+		end
+		show(p, 60, "|cffffcc00Your save code:|r " .. code)
+		if state[pid] == "loading" then
+			show(p, 10, "Your saves are still loading; the code above is your save.")
+			return
+		elseif state[pid] ~= "ready" then
+			show(p, 10, FAILED)
+			return
+		end
+		local list = slots[pid]
+		local heroType = GetUnitTypeId(hero)
+		local fallback = SlotFormat.defaultName(className(heroType))
+		local pick, err = SlotFormat.chooseSaveSlot(list, name, bound[pid], fallback)
+		if pick == nil then
+			if err == "full" then
+				show(p, 15, "|cffff4040All " .. MAX .. " slots are used:|r -delete <name> or save over one.")
+			else
+				show(p, 15, "|cffff4040Slot '" .. fallback .. "' holds another hero:|r -save " .. fallback .. " to overwrite it or -save <new name>.")
+			end
+			return
+		end
+		local entry = {name = pick.name, seq = SlotFormat.nextSeq(list), played = playedSeconds(pid), code = code}
+		local payload = SlotFormat.encodePayload(entry)
+		if payload == nil then
+			show(p, 10, "|cffff4040The code does not fit a slot;|r keep the code above.")
+			return
+		end
+		entry.raw, entry.hero, entry.level = payload, heroType, level
+		local old = list[pick.slot]
+		list[pick.slot] = entry
+		bound[pid] = pick.slot
+		local summary = "Restoria save '" .. pick.name .. "': " .. className(heroType) .. " level " .. level
+		if GetLocalPlayer() == p then
+			backup(pid, pick.slot, old)
+			writeSlot(pid, pick.slot, payload, summary)
+		end
+		if pick.overwrite then
+			show(p, 20, "|cffffcc00Saved over '" .. pick.name .. "'.|r")
+		else
+			show(p, 20, "|cffffcc00Saved as '" .. pick.name .. "'.|r Load it with -load " .. pick.name)
+		end
+	end
+
+	local function loadSlot(p, i)
+		local pid = pidOf(p)
+		local slot = slots[pid][i]
+		if slot.code == nil then
+			show(p, 10, "|cffff4040Load failed:|r slot '" .. title(i, slot) .. "': damaged save")
+			return false
+		end
+		local ok, err = SaveLoad.loadCode(p, slot.code)
+		if not ok then
+			show(p, 10, "|cffff4040Load failed:|r slot '" .. slot.name .. "': " .. err)
+			return false
+		end
+		bound[pid] = i
+		startPlayed(pid, slot.played)
+		show(p, 10, "|cffffcc00Loaded '" .. slot.name .. "'.|r")
+		return true
+	end
+
+	local function loadable(list)
+		local out = {}
+		local order = SlotFormat.sorted(list)
+		for k = 1, #order do
+			if not list[order[k]].damaged then
+				out[#out + 1] = order[k]
+			end
+		end
+		return out
+	end
+
+	-- Synced: fills and shows the player's own dialog; returns false when there is nothing to list.
+	function SaveSlots.openMenu(p, atStart)
+		local pid = pidOf(p)
+		local menu = menus[pid]
+		local list = loadable(slots[pid] or {})
+		if #list == 0 then
+			return false
+		end
+		DialogClear(menu.dialog)
+		DialogSetMessage(menu.dialog, "Your saved heroes")
+		menu.buttons, menu.slotOf = {}, {}
+		for k = 1, #list do
+			menu.buttons[k] = DialogAddButton(menu.dialog, SaveSlots.label(slots[pid][list[k]]), 0)
+			menu.slotOf[k] = list[k]
+		end
+		menu.newHero = atStart and DialogAddButton(menu.dialog, "New hero", 0) or nil
+		menu.cancel = DialogAddButton(menu.dialog, "Cancel", 0)
+		menu.open = true
+		DialogDisplay(p, menu.dialog, true)
+		return true
+	end
+
+	function SaveSlots.menu(p)
+		local menu = menus[pidOf(p)]
+		return menu.open and menu or nil
+	end
+
+	function SaveSlots.click(p, button)
+		local pid = pidOf(p)
+		local menu = menus[pid]
+		if not menu.open then
+			return nil
+		end
+		menu.open = false
+		DialogDisplay(p, menu.dialog, false)
+		for k = 1, #menu.buttons do
+			if menu.buttons[k] == button then
+				local i = menu.slotOf[k]
+				if slots[pid][i] then
+					loadSlot(p, i)
+				end
+				return i
+			end
+		end
+		return nil
+	end
+
+	local function load(p, arg)
+		local pid = pidOf(p)
+		if arg == "" then
+			if ready(p) and not SaveSlots.openMenu(p, false) then
+				show(p, 10, NO_SAVES)
+			end
+			return
+		end
+		if SlotFormat.isCodeArgument(arg) then
+			local ok, err = SaveLoad.loadCode(p, arg)
+			if ok then
+				bound[pid] = nil
+				startPlayed(pid, 0)
+			else
+				show(p, 10, "|cffff4040Load failed:|r " .. err)
+			end
+			return
+		end
+		local name = SlotFormat.normalizeName(arg)
+		if name == nil then
+			show(p, 10, NAME_RULE)
+			return
+		end
+		if not ready(p) then
+			return
+		end
+		local i = SlotFormat.find(slots[pid], name)
+		if i == nil then
+			local names = SlotFormat.names(slots[pid])
+			if #names == 0 then
+				show(p, 10, "No save called '" .. name .. "'. " .. NO_SAVES)
+			else
+				show(p, 10, "No save called '" .. name .. "'. Your saves: " .. table.concat(names, ", ") .. ".")
+			end
+			return
+		end
+		loadSlot(p, i)
+	end
+
+	local function list(p)
+		if not ready(p) then
+			return
+		end
+		local pid = pidOf(p)
+		local order = SlotFormat.sorted(slots[pid])
+		if #order == 0 then
+			show(p, 15, NO_SAVES)
+			return
+		end
+		show(p, 30, "|cffffcc00Your saves:|r")
+		for k = 1, #order do
+			local i = order[k]
+			local slot = slots[pid][i]
+			if slot.damaged then
+				show(p, 30, title(i, slot) .. " - damaged save")
+			else
+				show(p, 30, slot.name .. " - " .. describe(slot) .. ", " .. SlotFormat.formatPlayed(slot.played))
+			end
+		end
+	end
+
+	local function delete(p, arg)
+		local pid = pidOf(p)
+		local name = SlotFormat.normalizeName(arg)
+		if name == nil then
+			show(p, 10, NAME_RULE)
+			return
+		end
+		if not ready(p) then
+			return
+		end
+		local i = SlotFormat.find(slots[pid], name)
+		if i == nil then
+			show(p, 10, "No save called '" .. name .. "'.")
+			return
+		end
+		local old = slots[pid][i]
+		local pending = pendingDelete[pid]
+		if pending == nil or pending.name ~= name or Clock.now() - pending.at > SaveSlots.DELETE_WINDOW then
+			pendingDelete[pid] = {name = name, at = Clock.now()}
+			show(p, 15, "Type -delete " .. name .. " again within " .. math.floor(SaveSlots.DELETE_WINDOW) .. " s to delete " .. describe(old) .. ".")
+			return
+		end
+		pendingDelete[pid] = nil
+		slots[pid][i] = false
+		if bound[pid] == i then
+			bound[pid] = nil
+		end
+		if GetLocalPlayer() == p then
+			backup(pid, i, old)
+			writeSlot(pid, i, "", nil)
+		end
+		show(p, 15, "|cffffcc00Deleted '" .. name .. "'.|r")
+	end
+
+	local function onChat(p, message)
+		local pid = pidOf(p)
+		if pid > 7 then
+			return
+		end
+		local command, arg = message:match("^(%S+)%s*(.-)%s*$")
+		command = command and command:lower() or ""
+		if command == "-save" then
+			save(p, arg)
+		elseif command == "-load" then
+			load(p, arg)
+		elseif state[pid] == nil then
+			return
+		elseif command == "-saves" then
+			list(p)
+		elseif command == "-delete" then
+			delete(p, arg)
+		end
+	end
+
+	function InitSaveSlots()
+		InitFileIO()
+		Clock.now()
+		for i = 0, 6 do
+			local p = Player(i)
+			local pid = i + 1
+			folder[pid] = SlotFormat.folderName(GetPlayerName(p))
+			owner[pid] = GetPlayerName(p)
+			startPlayed(pid, 0)
+			timeouts[pid] = CreateTimer()
+			local menu = {dialog = DialogCreate(), buttons = {}, slotOf = {}, open = false}
+			menus[pid] = menu
+			local t = CreateTrigger()
+			TriggerRegisterDialogEvent(t, menu.dialog)
+			TriggerAddAction(t, function()
+				SaveSlots.click(p, GetClickedButton())
+			end)
+			if GetPlayerController(p) == MAP_CONTROL_USER and GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING then
+				eligible[#eligible + 1] = p
+			end
+		end
+		SlotSync.init(eligible)
+		SlotSync.onComplete(onTable)
+		Events.onPlayerChat("-", false, onChat)
+		TimerStart(CreateTimer(), SaveSlots.BOOT_DELAY, false, function()
+			for i = 1, #eligible do
+				startLoad(eligible[i])
+			end
+		end)
 	end
 end
 -- Trigger: Inventory
@@ -33573,6 +34100,7 @@ function InitCustomTriggers()
 	SafeCall(Drops.init)
 	ItemSets.init()
 	InitSaveLoad()
+	InitSaveSlots()
 	InitTrig_Exp_Init()
 	InitTrig_Exp_onDie_Lisener()
 	InitTrig_Bound_Setup()
