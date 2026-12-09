@@ -27,19 +27,10 @@ def created(ext):
 
 POWER_VP = {key: 100 * item_style.PRICES[name] for name, key in item_style.STAT_KEYS.items()}
 TEXTS = objedit.wts_texts((MAP / "war3map.wts").read_bytes())
-# Base values World Editor prunes from the files as defaults, taken from the objects before its first save.
-BASE_DEFAULTS = {("AIbm", "Iman", 1): 250, ("AIl1", "Ilif", 1): 200, ("phlt", "ilev", 0): 0, ("stwa", "ilev", 0): 0}
 
 
 def fields(f, obj):
-    o = objedit.find_object(f, obj)
-    base = objedit.show_id(o.oid)
-    out = {(fid, lvl): v for (b, fid, lvl), v in BASE_DEFAULTS.items() if b == base}
-    for _flag, mods in o.sets:
-        for m in mods:
-            n = objedit.trigstr_id(m.value) if m.type == 3 else None
-            out[(objedit.show_id(m.fid), m.lvl or 0)] = TEXTS[n] if n is not None else m.value
-    return out
+    return objedit.fields(f, objedit.find_object(f, obj), TEXTS)
 
 
 class QuartermasterOps(unittest.TestCase):

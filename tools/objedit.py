@@ -23,6 +23,7 @@ import struct
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 LEVELED = {"w3a", "w3d", "w3q"}
 OBJECT_EXTS = ["w3u", "w3t", "w3b", "w3d", "w3a", "w3h", "w3q"]
 TYPES = {0: "int", 1: "real", 2: "unreal", 3: "string"}
@@ -218,6 +219,75 @@ def show_entry(e):
     return f"{e[4]}={decode_value(TYPE_CODES[e[4]], e[5])!r}"
 
 
+def base_of(key):
+    return key.split("<-")[-1] if key.startswith("custom:") else key.split(":", 1)[1]
+
+
+class Fields(dict):
+    """Field values of one object: the stored ones over the stock defaults of its base.
+
+    Keys are field ids, (field id, level) in a leveled file ((field id, 0) also reads a field of a file without levels).
+    Stored and non-empty stock values are items; any other field of a base the snapshot knows reads as 0 or ''.
+    """
+
+    def __init__(self, ext, base, stock):
+        super().__init__()
+        self.ext, self.base, self.stock = ext, base, stock
+
+    def __missing__(self, key):
+        fid, level = key if isinstance(key, tuple) else (key, 0)
+        if isinstance(key, tuple) and level == 0 and self.ext not in LEVELED and dict.__contains__(self, fid):
+            return dict.__getitem__(self, fid)
+        value = self.stock.default(self.ext, self.base, fid, level) if self.stock else None
+        if value is None:
+            raise KeyError(key)
+        return value
+
+    def __contains__(self, key):
+        try:
+            self[key]
+        except KeyError:
+            return False
+        return True
+
+    def get(self, key, default=None):
+        try:
+            return self[key]
+        except KeyError:
+            return default
+
+
+def fields(f, o, texts=None, stock=None):
+    """The effective field values of object o of file f (Fields); TRIGSTR strings resolved when texts are given.
+
+    World Editor drops a field whose value equals its base's default, so readers of map/ use this, not the stored mods.
+    """
+    import stock_fields
+    stock = stock or stock_fields.stock()
+    base = show_id(o.oid)
+    out = Fields(f.ext, base, stock)
+    stored = {}
+    for _flag, mods in o.sets:
+        for m in mods:
+            value = m.value
+            n = trigstr_id(value) if m.type == 3 and texts is not None else None
+            if n is not None and n in texts:
+                value = texts[n]
+            stored[(show_id(m.fid), m.lvl or 0) if f.leveled else show_id(m.fid)] = value
+    if stock.has_base(f.ext, base):
+        levels = int(stored.get(("alev", 0)) or stock.levels.get((f.ext, base)) or 1) if f.leveled else 0
+        for fid in sorted({fid for fid, _level in stock.explicit(f.ext, base)}):
+            if not f.leveled:
+                out[fid] = out[fid]
+                continue
+            for lvl in (range(1, levels + 1) if stock.repeat.get((f.ext, fid)) else [0]):
+                value = out[(fid, lvl)]
+                if value not in (0, ""):
+                    out[(fid, lvl)] = value
+    out.update(stored)
+    return out
+
+
 def dump_lines(f):
     res = [f"version {f.ver}"]
     for k, mods in sorted(typed(f)):
@@ -227,10 +297,35 @@ def dump_lines(f):
     return res
 
 
-def diff_typed(a, b, label=""):
+def stock_default(ext):
+    """inherited(objkey, entry) -> the stock default that entry's field has on that object, or None."""
+    import stock_fields
+    stock = stock_fields.stock()
+
+    def inherited(key, e):
+        return stock.default(ext, base_of(key.split("#")[0]), e[1], e[2] or 0)
+    return inherited
+
+
+def inherited_for(ext):
+    import stock_fields
+    return stock_default(ext) if ext in stock_fields.EXTS else None
+
+
+def same_value(e, value):
+    v = decode_value(TYPE_CODES[e[4]], e[5])
+    if isinstance(v, float) and isinstance(value, (int, float)):
+        return struct.pack("<f", v) == struct.pack("<f", float(value))
+    return v == value
+
+
+def diff_typed(a, b, label="", inherited=None):
+    """Typed differences; with inherited, a field stored with its stock default on one side and absent on the other
+    (World Editor drops such fields) is counted in one normalisation line instead of listed."""
     out = []
     da, db = dict(a), dict(b)
     pre = f"{label} " if label else ""
+    moved = reordered = 0
     for k in sorted(set(da) | set(db)):
         if k not in da:
             out.append(f"{pre}+ object {k} ({len(db[k])} mods)")
@@ -248,14 +343,25 @@ def diff_typed(a, b, label=""):
             changed = False
             for fk in sorted(set(ka) | set(kb), key=str):
                 ea, eb = ka.get(fk), kb.get(fk)
-                if ea != eb:
-                    changed = True
-                    where = f"{fk[1]} lvl={fk[2]} data={fk[3]} set={fk[0]}" + (f" #{fk[4]}" if fk[4] > 1 else "")
-                    out.append(f"{pre}{k} {where}: {show_entry(ea) if ea else '(absent)'} -> {show_entry(eb) if eb else '(absent)'}")
-            if not changed:
+                if ea == eb:
+                    continue
+                default = inherited(k, ea or eb) if inherited and (ea is None or eb is None) else None
+                if default is not None and same_value(ea or eb, default):
+                    moved += 1
+                    continue
+                changed = True
+                where = f"{fk[1]} lvl={fk[2]} data={fk[3]} set={fk[0]}" + (f" #{fk[4]}" if fk[4] > 1 else "")
+                show = lambda e: show_entry(e) if e else "(absent)" if default is None else f"(absent: stock {default!r})"
+                out.append(f"{pre}{k} {where}: {show(ea)} -> {show(eb)}")
+            if not changed and not inherited:
                 out.append(f"{pre}{k}: field order changed only")
+            elif not changed and [e for e in da[k] if e in db[k]] != [e for e in db[k] if e in da[k]]:
+                reordered += 1
     if [k for k, _ in a if k in db] != [k for k, _ in b if k in da]:
         out.append(f"{pre}object order changed")
+    if moved or reordered:
+        out.append(f"{pre}normalisation: {moved} fields stored with the stock default <-> inherited, "
+                   f"{reordered} objects with only their field order changed")
     return out
 
 
@@ -775,10 +881,12 @@ def cmd_diffgit(args):
             print(f"{ext}: byte-identical")
             continue
         changes = diff_typed(resolved(canon(typed(decode(old, ext)), ext), old_texts),
-                             resolved(canon(typed(decode(new, ext)), ext), new_texts), ext)
-        print("\n".join(changes))
-        print(f"{ext}: {'typed-equal (bytes differ)' if not changes else f'{len(changes)} typed differences'}")
-        total += len(changes)
+                             resolved(canon(typed(decode(new, ext)), ext), new_texts), ext, inherited_for(ext))
+        real = [c for c in changes if not c.startswith(f"{ext} normalisation:")]
+        if changes:
+            print("\n".join(changes))
+        print(f"{ext}: {'typed-equal (bytes differ)' if not real else f'{len(real)} typed differences'}")
+        total += len(real)
     return 1 if total else 0
 
 
@@ -868,9 +976,10 @@ def main(argv=None):
             print("\n".join(dump_lines(f)))
         elif args.cmd == "diff":
             ext = file_ext(args.new, args.ext)
-            changes = diff_typed(canon(typed(load(args.old, ext)[1]), ext), canon(typed(load(args.new, ext)[1]), ext))
+            changes = diff_typed(canon(typed(load(args.old, ext)[1]), ext), canon(typed(load(args.new, ext)[1]), ext),
+                                 inherited=inherited_for(ext))
             print("\n".join(changes) if changes else "typed-equal")
-            return 1 if changes else 0
+            return 1 if [c for c in changes if not c.startswith("normalisation:")] else 0
         elif args.cmd == "diffgit":
             return cmd_diffgit(args)
         elif args.cmd == "get":

@@ -159,6 +159,22 @@ class Edits(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("already exists", err)
 
+    def test_a_field_stored_with_its_stock_default_is_normalisation(self):
+        f = self.dir / "war3map.w3a"
+        self.edit("set", f, "A000", "aare", "1", "0", "--type", "unreal", "--data", "0")
+        self.edit("set", f, "A000", "acdn", "1", "9")
+        ext = "w3a"
+        old = objedit.canon(objedit.typed(merged(MAP / "war3map.w3a")), ext)
+        new = objedit.canon(objedit.typed(merged(f)), ext)
+        self.assertEqual(len(objedit.diff_typed(old, new)), 2)
+        self.assertEqual(objedit.diff_typed(old, new, inherited=objedit.inherited_for(ext)), [
+            "custom:A000<-ANcl acdn lvl=1 data=0 set=0: unreal=8.0 -> unreal=9.0",
+            "normalisation: 1 fields stored with the stock default <-> inherited, 0 objects with only their field order changed",
+        ])
+        self.edit("set", f, "A000", "acdn", "1", "8")
+        code, out, _ = run("diff", MAP / "war3map.w3a", f)
+        self.assertEqual((code, out.strip().splitlines()[-1][:16]), (0, "normalisation: 1"))
+
     def test_new_record_of_a_stock_object(self):
         f = self.dir / "war3map.w3u"
         self.assertNotIn("hkni", {o.user_id for o in merged(f).objects()})

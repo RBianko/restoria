@@ -35,11 +35,8 @@ class Items(item_style.Data):
         for o in f.objects():
             if o.table != "custom":
                 continue
-            row = {"_base": objedit.show_id(o.oid)}
-            for _flag, mods in o.sets:
-                for m in mods:
-                    n = objedit.trigstr_id(m.value) if m.type == 3 else None
-                    row[objedit.show_id(m.fid)] = texts.get(n, "") if n is not None else m.value
+            row = objedit.fields(f, o, texts)
+            row["_base"] = objedit.show_id(o.oid)
             self.items[o.user_id] = row
 
 

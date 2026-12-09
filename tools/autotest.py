@@ -89,12 +89,8 @@ BENCH_ORDERS = {
 }
 
 
-def first_value(obj, field):
-    for _flag, mods in obj.sets:
-        for m in mods:
-            if objedit.show_id(m.fid) == field:
-                return m.value
-    return None
+def first_value(fields, field):
+    return fields.get((field, 1))
 
 
 def bench_skill_table():
@@ -105,18 +101,19 @@ def bench_skill_table():
         if o.table == "orig":
             continue
         base = objedit.show_id(o.oid)
-        if base == "ANcl" and first_value(o, "Ncl2") == 1 and first_value(o, "Ncl6"):
-            targets = first_value(o, "atar") or ""
+        fs = objedit.fields(f, o)
+        if base == "ANcl" and first_value(fs, "Ncl2") == 1 and first_value(fs, "Ncl6"):
+            targets = first_value(fs, "atar") or ""
             friendly = "enemies" not in targets and ("friend" in targets or "allies" in targets)
-            order, kind = first_value(o, "Ncl6"), "heal" if friendly else "enemy"
+            order, kind = first_value(fs, "Ncl6"), "heal" if friendly else "enemy"
         elif base in BENCH_ORDERS:
             order, kind = BENCH_ORDERS[base]
         else:
             continue
         # Negative Rejuvenation burns an enemy; negative Mind Rot gives mana to an ally.
-        if base == "Arej" and (first_value(o, "Rej1") or 0) < 0:
+        if base == "Arej" and (first_value(fs, "Rej1") or 0) < 0:
             kind = "enemy"
-        if base == "ANmr" and (first_value(o, "Nmr1") or 0) >= 0:
+        if base == "ANmr" and (first_value(fs, "Nmr1") or 0) >= 0:
             kind = "enemy"
         order_text = f'"{order}"' if order else "nil"
         rows.append(f'\t["{objedit.show_id(o.nid)}"] = {{order = {order_text}, kind = "{kind}", base = "{base}"}},')

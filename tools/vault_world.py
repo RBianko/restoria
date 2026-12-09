@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 
+import objedit as oe
 from vault_common import ROOT, link, md_table, safe_name, strip_colors, write_note
 from vault_items import _display_name as display_name, _objects as custom_objects, _texts as map_texts
 
@@ -114,34 +115,13 @@ def load_wts():
     return {int(m.group(1)): m.group(2) for m in re.finditer(r"STRING (\d+)\s*\n(?://[^\n]*\n)?\{\n(.*?)\n\}", text, re.S)}
 
 
-_FIELD = re.compile(r"^\s+(custom|orig):\w{4}(?:<-\w{4})? set=\d+ (\w{4}) lvl=(\S+) data=\S+ (int|real|unreal|string)=(.*)$")
-
-
 def load_objects(ext, wts):
-    proc = subprocess.run([sys.executable, "-I", "tools/objedit.py", "dump", "map/war3map." + ext],
-                          capture_output=True, text=True, cwd=ROOT)
-    objects, current = {}, None
-    for line in proc.stdout.splitlines():
-        m = re.match(r"^OBJ (?:custom|orig):(\w{4})", line)
-        if m:
-            current = objects.setdefault(m.group(1), {})
-            continue
-        m = _FIELD.match(line)
-        if not m or current is None:
-            continue
-        field, level, kind, raw = m.group(2), m.group(3), m.group(4), m.group(5)
-        if level not in ("None", "0", "1"):
-            continue
-        if kind == "string":
-            value = raw.strip()[1:-1] if raw.strip().startswith("'") else raw.strip()
-            ref = re.fullmatch(r"TRIGSTR_(\d+)", value)
-            if ref:
-                value = wts.get(int(ref.group(1)), value)
-        elif kind == "int":
-            value = int(raw)
-        else:
-            value = round(float(raw), 2)
-        current.setdefault(field, value)
+    _, f = oe.load(os.path.join(ROOT, "map", "war3map." + ext))
+    objects = {}
+    for o in f.objects():
+        current = objects.setdefault(o.user_id, {})
+        for field, value in oe.fields(f, o, wts).items():
+            current.setdefault(field, round(value, 2) if isinstance(value, float) else value)
     return objects
 
 

@@ -10,11 +10,6 @@ import objedit  # noqa: E402
 
 STATS = ("STR", "AGI", "INT")
 FIELDS = {"STR": ("ustr", "ustp"), "AGI": ("uagi", "uagp"), "INT": ("uint", "uinp")}
-# Stock values World Editor prunes from the file when a field equals them.
-STOCK = {
-    "Hpal": {"ustr": 22, "ustp": 2.7, "uagi": 13, "uagp": 1.5, "uint": 17, "uinp": 1.8, "upra": "STR"},
-    "Hblm": {"ustr": 18, "ustp": 2.0, "uagi": 14, "uagp": 1.0, "uint": 19, "uinp": 3.0, "upra": "INT"},
-}
 ORDER = {
     "STR": ("STR", "AGI", "INT"),
     "TANK": ("STR", "INT", "AGI"),
@@ -50,13 +45,8 @@ class HeroStats(unittest.TestCase):
         _, cls.units = objedit.load(str(ROOT / "map/war3map.w3u"))
         cls.rows = rows()
 
-    def fields(self, code, explicit=False):
-        o = objedit.find_object(self.units, code)
-        out = {} if explicit else dict(STOCK.get(objedit.show_id(o.oid), {}))
-        for _flag, mods in o.sets:
-            for m in mods:
-                out[objedit.show_id(m.fid)] = m.value
-        return out
+    def fields(self, code):
+        return objedit.fields(self.units, objedit.find_object(self.units, code))
 
     def stats(self, code, level):
         f = self.fields(code)
@@ -91,7 +81,7 @@ class HeroStats(unittest.TestCase):
 
     def test_hp_and_food(self):
         for row in self.rows:
-            f = self.fields(row["to"], explicit=True)
+            f = self.fields(row["to"])
             self.assertEqual(f.get("uhpm"), 1, f"{row['to']} base HP")
             self.assertEqual(f.get("ufoo"), 0, f"{row['to']} food")
 

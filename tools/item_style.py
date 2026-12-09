@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import objedit  # noqa: E402
+import stock_fields  # noqa: E402
 
 MAP = ROOT / "map"
 
@@ -145,7 +146,6 @@ ATTACK_BONUS_BASES = ("AItg", "AIth", "AIti", "AItj", "AItk", "AItl", "AItn", "A
 BONUS_FIELDS = {**{base: ["Iatt"] for base in ATTACK_BONUS_BASES},
                 "AIx4": ["Istr", "Iagi", "Iint"], "AId5": ["Idef"], "AIl1": ["Ilif"], "AIbm": ["Iman"],
                 "Arel": ["Ihpr"], "AIrm": ["Imrp"], "AIsx": ["Isx1"], "AIs2": ["Isx1"], "AIms": ["Imvb"]}
-BONUS_DEFAULTS = {("AIbm", "Iman"): 250, ("AIl1", "Ilif"): 200, ("AId5", "Idef"): 5}
 BONUS_NAMES = {"Iatt": "Damage", "Idef": "Armor", "Ilif": "Health", "Iman": "Mana", "Ihpr": "Health Regeneration",
                "Imvb": "Movement Speed", "Istr": "Strength", "Iagi": "Agility", "Iint": "Intelligence"}
 SLOT_OF = {
@@ -273,11 +273,8 @@ def _objects(ext, texts):
     for o in f.objects():
         if o.table != "custom":
             continue
-        row = {"_base": objedit.show_id(o.oid)}
-        for _flag, mods in o.sets:
-            for m in mods:
-                n = objedit.trigstr_id(m.value) if m.type == 3 else None
-                row[objedit.show_id(m.fid)] = texts[n] if n is not None else m.value
+        row = objedit.fields(f, o, texts)
+        row["_base"] = objedit.show_id(o.oid)
         out[o.user_id] = row
     return out
 
@@ -620,18 +617,15 @@ def item_stat_rows(text):
 
 def bonus_abilities():
     _, f = objedit.load(str(MAP / "war3map.w3a"))
+    stock = stock_fields.stock()
     out = {}
     for o in f.objects():
         base = objedit.show_id(o.oid)
         if o.table == "custom" and base in BONUS_FIELDS:
-            values = {fid: BONUS_DEFAULTS.get((base, fid), 0) for fid in BONUS_FIELDS[base]}
-            for _flag, mods in o.sets:
-                for m in mods:
-                    if objedit.show_id(m.fid) in values and (m.lvl or 1) == 1:
-                        values[objedit.show_id(m.fid)] = m.value
-            out[o.user_id] = (base, values)
+            values = objedit.fields(f, o, stock=stock)
+            out[o.user_id] = (base, {fid: values[(fid, 1)] for fid in BONUS_FIELDS[base]})
     for base, fields in BONUS_FIELDS.items():
-        out.setdefault(base, (base, {fid: BONUS_DEFAULTS.get((base, fid), 0) for fid in fields}))
+        out.setdefault(base, (base, {fid: stock.default("w3a", base, fid, 1) for fid in fields}))
     return out
 
 

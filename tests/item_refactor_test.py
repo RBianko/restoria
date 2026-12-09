@@ -78,11 +78,8 @@ RETIRED_BY_ROUND_2 = {code for code in CATALOGUE_1 if code in CATALOGUE_2}
 
 def fields(f, obj):
     o = objedit.find_object(f, obj)
-    out = {"_base": objedit.show_id(o.oid)}
-    for _flag, mods in o.sets:
-        for m in mods:
-            n = objedit.trigstr_id(m.value) if m.type == 3 else None
-            out[(objedit.show_id(m.fid), m.lvl or 0)] = TEXTS[n] if n is not None else m.value
+    out = objedit.fields(f, o, TEXTS)
+    out["_base"] = objedit.show_id(o.oid)
     return out
 
 

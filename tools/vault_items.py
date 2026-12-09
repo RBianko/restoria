@@ -37,14 +37,7 @@ def _objects(ext, texts):
     for o in f.objects():
         if o.table != "custom":
             continue
-        fields = {}
-        for s in o.sets:
-            for m in s[1]:
-                v = m.value
-                t = oe.trigstr_id(v)
-                if t is not None:
-                    v = texts.get(t, v)
-                fields[oe.show_id(m.fid)] = v
+        fields = oe.fields(f, o, texts)
         fields["_base"] = oe.show_id(o.oid)
         out[o.user_id] = fields
     return out
