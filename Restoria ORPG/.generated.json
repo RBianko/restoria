@@ -3,8 +3,8 @@
   "location": "[[Middlestone]]",
   "rawcode": "n018",
   "sells": [
-   "[[Level 2 Spellbook]]",
-   "[[Level 3 Spellbook]]",
+   "[[Level 2 Spellbook I]]",
+   "[[Level 3 Spellbook I]]",
    "[[Elixir of Health II]]",
    "[[Elixir of Mana II]]"
   ],
@@ -27,8 +27,8 @@
   "location": "[[Город Frozen Valley]]",
   "rawcode": "n01B",
   "sells": [
-   "[[Level 4 Spellbook]]",
-   "[[Level 5 Spellbook]]",
+   "[[Level 4 Spellbook I]]",
+   "[[Level 5 Spellbook I]]",
    "[[Frostweave Hood]]",
    "[[Glacier Mantle]]",
    "[[Rimehide Gauntlets]]",
@@ -66,10 +66,10 @@
   "location": "[[Gravewatch]]",
   "rawcode": "n5B0",
   "sells": [
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
-   "[[Tier-2 Spellbook IV]]"
+   "[[Level 2 Spellbook II]]",
+   "[[Level 3 Spellbook II]]",
+   "[[Level 4 Spellbook II]]",
+   "[[Level 5 Spellbook II]]"
   ],
   "status": "in_map",
   "type": "shop"
@@ -431,7 +431,7 @@
    "[[Frost Shard]]",
    "[[Improved Wood]]",
    "[[Cloth]]",
-   "[[Reinforcement Stone]]"
+   "[[Greater Enhancement Stone]]"
   ],
   "set": "[[Askara's Set]]",
   "slot": "Weapons",
@@ -525,7 +525,7 @@
    "[[Bandit's Axe Recipe]]",
    "[[Sharpening Stone]]",
    "[[Treated Wood]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Simple Axe]]",
    "[[Steel]]"
   ],
@@ -556,7 +556,7 @@
    "[[Bandit's Gloves Recipe]]",
    "[[Leather]]",
    "[[Thread]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Rookie Gloves]]"
   ],
   "set": "[[Bandit Set]]",
@@ -585,7 +585,7 @@
    "[[Bandit's Helmet Recipe]]",
    "[[Leather]]",
    "[[Cloth]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Warrior's Helmet]]",
    "[[Steel]]"
   ],
@@ -819,7 +819,7 @@
    "[[Grave Dust]]",
    "[[Hardened Steel]]",
    "[[Improved Wood]]",
-   "[[Reinforcement Stone]]"
+   "[[Superior Enhancement Stone]]"
   ],
   "set": "[[Gravewatch Bulwark Set]]",
   "slot": "Left Hand",
@@ -877,7 +877,7 @@
    "[[Cloak of the Sage Recipe]]",
    "[[Thread]]",
    "[[Cloth]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Apprentice Shirt]]"
   ],
   "set": "[[Sage Set]]",
@@ -1063,6 +1063,12 @@
   "status": "in_map",
   "type": "potion"
  },
+ "3 Предметы/Предметы/Enhancement Stone.md": {
+  "gold": "75.0",
+  "rawcode": "I020",
+  "status": "in_map",
+  "type": "material"
+ },
  "3 Предметы/Предметы/Executioner's Greataxe.md": {
   "gold": "3200.0",
   "level": "25.0",
@@ -1201,7 +1207,7 @@
    "[[Frost Shard]]",
    "[[Hardened Steel]]",
    "[[Improved Wood]]",
-   "[[Reinforcement Stone]]"
+   "[[Greater Enhancement Stone]]"
   ],
   "set": "[[Frostbound Set]]",
   "slot": "Left Hand",
@@ -1378,7 +1384,7 @@
    "[[Grave Dust]]",
    "[[Ghoul Claw]]",
    "[[Quality Leather]]",
-   "[[Reinforcement Stone]]"
+   "[[Superior Enhancement Stone]]"
   ],
   "set": "[[Ghoulhide Set]]",
   "slot": "Breast",
@@ -1409,7 +1415,7 @@
    "[[Starweave Scepter]]",
    "[[Frost Shard]]",
    "[[Improved Wood]]",
-   "[[Reinforcement Stone]]"
+   "[[Greater Enhancement Stone]]"
   ],
   "slot": "Weapons",
   "stats": [
@@ -1540,6 +1546,12 @@
   "type": "equipment",
   "vp": "181.0"
  },
+ "3 Предметы/Предметы/Greater Enhancement Stone.md": {
+  "gold": "150.0",
+  "rawcode": "I5E2",
+  "status": "in_map",
+  "type": "material"
+ },
  "3 Предметы/Предметы/Hardened Steel Recipe.md": {
   "gold": "150.0",
   "rawcode": "I046",
@@ -1668,7 +1680,7 @@
    "[[Windstrider Boots]]",
    "[[Frost Shard]]",
    "[[Quality Leather]]",
-   "[[Reinforcement Stone]]"
+   "[[Greater Enhancement Stone]]"
   ],
   "slot": "Shoes",
   "stats": [
@@ -1708,7 +1720,7 @@
   "rawcode": "I01Q",
   "recipe": [
    "[[Treated Wood]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Huntress's Battle Bow Recipe]]",
    "[[Wooden Bow]]"
   ],
@@ -1738,7 +1750,7 @@
   "recipe": [
    "[[Huntress's Enhanced Arrows Recipe]]",
    "[[Huntress Arrows]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Wood]]",
    "[[Sharpening Stone]]"
   ],
@@ -1770,7 +1782,7 @@
    "[[Huntress's Quiver Recipe]]",
    "[[Leather]]",
    "[[Thread]]",
-   "[[Reinforcement Stone]]"
+   "[[Enhancement Stone]]"
   ],
   "set": "[[Huntress Set]]",
   "slot": "Spine",
@@ -1879,31 +1891,59 @@
   "status": "in_map",
   "type": "material"
  },
- "3 Предметы/Предметы/Level 2 Spellbook.md": {
+ "3 Предметы/Предметы/Level 2 Spellbook I.md": {
   "gold": "500.0",
   "level": "15.0",
   "rawcode": "I02Y",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Level 3 Spellbook.md": {
+ "3 Предметы/Предметы/Level 2 Spellbook II.md": {
+  "gold": "2500.0",
+  "level": "45.0",
+  "rawcode": "I2B1",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Level 3 Spellbook I.md": {
   "gold": "750.0",
   "level": "20.0",
   "rawcode": "I035",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Level 4 Spellbook.md": {
+ "3 Предметы/Предметы/Level 3 Spellbook II.md": {
+  "gold": "3500.0",
+  "level": "50.0",
+  "rawcode": "I2B2",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Level 4 Spellbook I.md": {
   "gold": "1000.0",
   "level": "25.0",
   "rawcode": "I037",
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Level 5 Spellbook.md": {
+ "3 Предметы/Предметы/Level 4 Spellbook II.md": {
+  "gold": "4500.0",
+  "level": "55.0",
+  "rawcode": "I2B3",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Level 5 Spellbook I.md": {
   "gold": "1250.0",
   "level": "30.0",
   "rawcode": "I038",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Level 5 Spellbook II.md": {
+  "gold": "5500.0",
+  "level": "60.0",
+  "rawcode": "I2B4",
   "status": "in_map",
   "type": "book"
  },
@@ -1967,7 +2007,7 @@
    "[[Grave Dust]]",
    "[[Cloth]]",
    "[[Improved Wood]]",
-   "[[Reinforcement Stone]]"
+   "[[Superior Enhancement Stone]]"
   ],
   "set": "[[Mourning Weave Set]]",
   "slot": "Head",
@@ -2071,7 +2111,7 @@
    "[[Glacierbreaker Maul]]",
    "[[Grave Dust]]",
    "[[Hardened Steel]]",
-   "[[Reinforcement Stone]]"
+   "[[Greater Enhancement Stone]]"
   ],
   "slot": "Two-Handed",
   "stats": [
@@ -2101,7 +2141,7 @@
    "[[Frost Shard]]",
    "[[Improved Wood]]",
    "[[Quality Leather]]",
-   "[[Reinforcement Stone]]"
+   "[[Greater Enhancement Stone]]"
   ],
   "set": "[[Packleader's Set]]",
   "slot": "Right hand",
@@ -2210,12 +2250,6 @@
    "[[Leather]]",
    "[[Thread]]"
   ],
-  "status": "in_map",
-  "type": "material"
- },
- "3 Предметы/Предметы/Reinforcement Stone.md": {
-  "gold": "75.0",
-  "rawcode": "I020",
   "status": "in_map",
   "type": "material"
  },
@@ -2430,7 +2464,7 @@
    "[[Starweave Scepter]]",
    "[[Grave Dust]]",
    "[[Improved Wood]]",
-   "[[Reinforcement Stone]]"
+   "[[Greater Enhancement Stone]]"
   ],
   "slot": "Weapons",
   "stats": [
@@ -2486,7 +2520,7 @@
    "[[Sage's Ring of Wisdom Recipe]]",
    "[[Sharpening Stone]]",
    "[[Steel]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Sage Ring]]"
   ],
   "set": "[[Sage Set]]",
@@ -2517,7 +2551,7 @@
    "[[Sage's Sandals Recipe]]",
    "[[Thread]]",
    "[[Cloth]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Broken Boots]]"
   ],
   "set": "[[Sage Set]]",
@@ -2599,7 +2633,7 @@
    "[[Windstrider Boots]]",
    "[[Grave Dust]]",
    "[[Quality Leather]]",
-   "[[Reinforcement Stone]]"
+   "[[Greater Enhancement Stone]]"
   ],
   "slot": "Shoes",
   "stats": [
@@ -2627,7 +2661,7 @@
    "[[Signet of the Frozen Heart Recipe]]",
    "[[Frost Shard]]",
    "[[Hardened Steel]]",
-   "[[Reinforcement Stone]]"
+   "[[Greater Enhancement Stone]]"
   ],
   "slot": "Ring",
   "stats": [
@@ -2746,6 +2780,12 @@
   "status": "in_map",
   "type": "quest"
  },
+ "3 Предметы/Предметы/Superior Enhancement Stone.md": {
+  "gold": "300.0",
+  "rawcode": "I5E3",
+  "status": "in_map",
+  "type": "material"
+ },
  "3 Предметы/Предметы/Sword of the Wise Knight.md": {
   "gold": "625.0",
   "level": "15.0",
@@ -2788,34 +2828,6 @@
   "rawcode": "I016",
   "status": "in_map",
   "type": "material"
- },
- "3 Предметы/Предметы/Tier-2 Spellbook I.md": {
-  "gold": "2500.0",
-  "level": "45.0",
-  "rawcode": "I2B1",
-  "status": "in_map",
-  "type": "book"
- },
- "3 Предметы/Предметы/Tier-2 Spellbook II.md": {
-  "gold": "3500.0",
-  "level": "50.0",
-  "rawcode": "I2B2",
-  "status": "in_map",
-  "type": "book"
- },
- "3 Предметы/Предметы/Tier-2 Spellbook III.md": {
-  "gold": "4500.0",
-  "level": "55.0",
-  "rawcode": "I2B3",
-  "status": "in_map",
-  "type": "book"
- },
- "3 Предметы/Предметы/Tier-2 Spellbook IV.md": {
-  "gold": "5500.0",
-  "level": "60.0",
-  "rawcode": "I2B4",
-  "status": "in_map",
-  "type": "book"
  },
  "3 Предметы/Предметы/Torn Cloth.md": {
   "gold": "50.0",
@@ -2895,7 +2907,7 @@
    "[[Warlord's Breastplate Recipe]]",
    "[[Steel]]",
    "[[Cloth]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Sharpening Stone]]"
   ],
   "set": "[[Warlord Set]]",
@@ -2927,7 +2939,7 @@
    "[[Leather]]",
    "[[Warrior's Helmet]]",
    "[[Warlord's Helmet Recipe]]",
-   "[[Reinforcement Stone]]"
+   "[[Enhancement Stone]]"
   ],
   "set": "[[Warlord Set]]",
   "slot": "Head",
@@ -2957,7 +2969,7 @@
    "[[Warlord's Shield Recipe]]",
    "[[Steel]]",
    "[[Treated Wood]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Wooden Shield]]"
   ],
   "set": "[[Warlord Set]]",
@@ -3250,7 +3262,7 @@
   "damage": "68–72",
   "drops": [
    "[[Gold Coin]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Sword of the Wise Knight]]",
    "[[Warlord's Helmet]]",
    "[[Huntress's Quiver]]",
@@ -3260,8 +3272,8 @@
    "[[Bandit's Gloves Recipe]]",
    "[[Warlord's Helmet Recipe]]",
    "[[Sage's Sandals Recipe]]",
-   "[[Level 2 Spellbook]]",
-   "[[Level 3 Spellbook]]",
+   "[[Level 2 Spellbook I]]",
+   "[[Level 3 Spellbook I]]",
    "[[Leather]]",
    "[[Cloth]]",
    "[[Steel]]",
@@ -3291,6 +3303,7 @@
    "[[Gold Coin]]",
    "[[Askara's Silent Veil]]",
    "[[Frost Shard]]",
+   "[[Greater Enhancement Stone]]",
    "[[Askara's Shroud]]",
    "[[Askara's Hushwand]]",
    "[[Askara's Pendant]]",
@@ -3299,8 +3312,8 @@
    "[[Askara's Hushwand Recipe]]",
    "[[Askara's Pendant Recipe]]",
    "[[Glacial Spire Recipe]]",
-   "[[Level 4 Spellbook]]",
-   "[[Level 5 Spellbook]]",
+   "[[Level 4 Spellbook I]]",
+   "[[Level 5 Spellbook I]]",
    "[[Hardened Steel]]",
    "[[Improved Wood]]",
    "[[Quality Leather]]",
@@ -3331,6 +3344,7 @@
    "[[Gold Coin]]",
    "[[Balar's Frozen Heart]]",
    "[[Frost Shard]]",
+   "[[Superior Enhancement Stone]]",
    "[[Frostbound Girdle]]",
    "[[Frostbound Aegis]]",
    "[[Frostbound Cuirass]]",
@@ -3339,8 +3353,8 @@
    "[[Frostbound Aegis Recipe]]",
    "[[Frostbound Cuirass Recipe]]",
    "[[Signet of the Frozen Heart Recipe]]",
-   "[[Level 5 Spellbook]]",
-   "[[Tier-2 Spellbook I]]",
+   "[[Level 5 Spellbook I]]",
+   "[[Level 2 Spellbook II]]",
    "[[Hardened Steel]]",
    "[[Improved Wood]]",
    "[[Quality Leather]]",
@@ -3383,7 +3397,7 @@
    "[[Book of Profession Bard]]",
    "[[Book of Profession Combat Druid]]",
    "[[Steel]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Cloth]]",
    "[[Bernaoz's Ancient Hide]]"
   ],
@@ -3410,6 +3424,7 @@
   "drops": [
    "[[Gold Coin]]",
    "[[Cospar's Seal]]",
+   "[[Greater Enhancement Stone]]",
    "[[Roadwarden Bulwark]]",
    "[[Highwayman's Dirk]]",
    "[[Exile's Prayer Orb]]",
@@ -3419,9 +3434,9 @@
    "[[Roadwarden Helm Recipe]]",
    "[[Exile's Prayer Beads Recipe]]",
    "[[Highwayman's Softsteps Recipe]]",
-   "[[Level 3 Spellbook]]",
-   "[[Level 4 Spellbook]]",
-   "[[Level 5 Spellbook]]",
+   "[[Level 3 Spellbook I]]",
+   "[[Level 4 Spellbook I]]",
+   "[[Level 5 Spellbook I]]",
    "[[Steel]]",
    "[[Cloth]]",
    "[[Leather]]",
@@ -3451,6 +3466,7 @@
    "[[Gold Coin]]",
    "[[Cronk's Fang]]",
    "[[Frost Shard]]",
+   "[[Greater Enhancement Stone]]",
    "[[Packleader's Longbow]]",
    "[[Packleader's Arrows]]",
    "[[Packleader's Grips]]",
@@ -3459,8 +3475,8 @@
    "[[Packleader's Arrows Recipe]]",
    "[[Packleader's Grips Recipe]]",
    "[[Hoarfrost Treads Recipe]]",
-   "[[Level 4 Spellbook]]",
-   "[[Level 5 Spellbook]]",
+   "[[Level 4 Spellbook I]]",
+   "[[Level 5 Spellbook I]]",
    "[[Quality Leather]]",
    "[[Improved Wood]]",
    "[[Hardened Steel]]",
@@ -3486,6 +3502,7 @@
    "[[Gold Coin]]",
    "[[Rotted Heartwood]]",
    "[[Grave Dust]]",
+   "[[Superior Enhancement Stone]]",
    "[[Bulwark Girdle]]",
    "[[Mourning Robe]]",
    "[[Ghoulhide Boots]]",
@@ -3498,9 +3515,9 @@
    "[[Bulwark Plate Recipe]]",
    "[[Mourning Sigil Recipe]]",
    "[[Ghoulfang Grips Recipe]]",
-   "[[Tier-2 Spellbook I]]",
-   "[[Tier-2 Spellbook II]]",
-   "[[Tier-2 Spellbook III]]",
+   "[[Level 2 Spellbook II]]",
+   "[[Level 3 Spellbook II]]",
+   "[[Level 4 Spellbook II]]",
    "[[Ultimate Tome]]",
    "[[Ghoul Claw]]",
    "[[Ectoplasm]]",
@@ -3533,7 +3550,7 @@
   "damage": "92–98",
   "drops": [
    "[[Gold Coin]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Cloak of Noaru]]",
    "[[Amulet of Noaru]]",
    "[[Bandit's Helmet]]",
@@ -3547,9 +3564,9 @@
    "[[Bandit's Helmet Recipe]]",
    "[[Sage's Ring of Wisdom Recipe]]",
    "[[Huntress's Battle Bow Recipe]]",
-   "[[Level 2 Spellbook]]",
-   "[[Level 3 Spellbook]]",
-   "[[Level 4 Spellbook]]",
+   "[[Level 2 Spellbook I]]",
+   "[[Level 3 Spellbook I]]",
+   "[[Level 4 Spellbook I]]",
    "[[Sharpening Stone]]",
    "[[Steel]]",
    "[[Treated Wood]]",
@@ -3594,7 +3611,7 @@
    "[[Book of Profession Warlock]]",
    "[[Book of Profession Enchantress]]",
    "[[Leather]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Steel]]",
    "[[Taro'zulag's Voodoo Fetish]]",
    "[[Key to the East Gate]]"
@@ -3634,7 +3651,7 @@
    "[[Book of Profession Shaman]]",
    "[[Book of Profession Cursed]]",
    "[[Torn Cloth]]",
-   "[[Reinforcement Stone]]",
+   "[[Enhancement Stone]]",
    "[[Leather]]",
    "[[Fang of the Predator]]"
   ],
@@ -3952,7 +3969,7 @@
    "[[Poison Arrows Recipe]]",
    "[[Robber's Boots Recipe]]",
    "[[Gloves of Clarity Recipe]]",
-   "[[Reinforcement Stone]]"
+   "[[Enhancement Stone]]"
   ],
   "status": "implemented",
   "tag": "Repeatable",
@@ -4146,6 +4163,12 @@
   "cooldown": "0.9",
   "count": "61.0",
   "damage": "38–39",
+  "drops": [
+   "[[Cloth]]",
+   "[[Steel]]",
+   "[[Elixir of Health II]]",
+   "[[Elixir of Mana II]]"
+  ],
   "hp": "630.0",
   "level": "32.0",
   "location": "[[Bandit Camps]]",
@@ -4165,7 +4188,9 @@
    "[[Torn Cloth]]",
    "[[Elixir of Mana]]",
    "[[Apprentice Shirt]]",
-   "[[Unusual Orb]]"
+   "[[Unusual Orb]]",
+   "[[Thread]]",
+   "[[Elixir of Health]]"
   ],
   "hp": "275.0",
   "level": "8.0",
@@ -4186,7 +4211,9 @@
   "drops": [
    "[[Animal Skin]]",
    "[[Magic Branch]]",
-   "[[Catcher's Ring]]"
+   "[[Catcher's Ring]]",
+   "[[Elixir of Health]]",
+   "[[Elixir of Mana]]"
   ],
   "hp": "190.0",
   "level": "6.0",
@@ -4206,7 +4233,10 @@
   "drops": [
    "[[Stolen Ring]]",
    "[[Broken Boots]]",
-   "[[Iron Sword]]"
+   "[[Iron Sword]]",
+   "[[Animal Skin]]",
+   "[[Elixir of Health]]",
+   "[[Elixir of Mana]]"
   ],
   "hp": "125.0",
   "level": "3.0",
@@ -4235,7 +4265,9 @@
    "[[Shroudstep Boots Recipe]]",
    "[[Grave Dust]]",
    "[[Bonecarver]]",
-   "[[Gravewarden Helm]]"
+   "[[Gravewarden Helm]]",
+   "[[Elixir of Health IV]]",
+   "[[Elixir of Mana IV]]"
   ],
   "hp": "960.0",
   "level": "45.0",
@@ -4253,6 +4285,12 @@
   "cooldown": "1.3",
   "count": "31.0",
   "damage": "63–66",
+  "drops": [
+   "[[Cloth]]",
+   "[[Sharpening Stone]]",
+   "[[Elixir of Health II]]",
+   "[[Elixir of Mana II]]"
+  ],
   "hp": "475.0",
   "level": "33.0",
   "location": "[[Bandit Camps]]",
@@ -4272,7 +4310,10 @@
    "[[Glacial Spire Recipe]]",
    "[[Hoarfrost Treads Recipe]]",
    "[[Frost Shard]]",
-   "[[Wintersong Orb]]"
+   "[[Wintersong Orb]]",
+   "[[Cloth]]",
+   "[[Elixir of Health III]]",
+   "[[Elixir of Mana III]]"
   ],
   "hp": "525.0",
   "level": "35.0",
@@ -4350,7 +4391,10 @@
    "[[Animal Skin]]",
    "[[Leather Cape]]",
    "[[Forest Hunter's Axe]]",
-   "[[Huntress Arrows]]"
+   "[[Huntress Arrows]]",
+   "[[Wood]]",
+   "[[Elixir of Health]]",
+   "[[Elixir of Mana]]"
   ],
   "hp": "315.0",
   "level": "10.0",
@@ -4368,7 +4412,9 @@
   "drops": [
    "[[Animal Skin]]",
    "[[Rookie Gloves]]",
-   "[[Wooden Bow]]"
+   "[[Wooden Bow]]",
+   "[[Elixir of Health]]",
+   "[[Elixir of Mana]]"
   ],
   "hp": "95.0",
   "level": "1.0",
@@ -4391,7 +4437,9 @@
    "[[Glacial Spire Recipe]]",
    "[[Frost Shard]]",
    "[[Askara's Hushwand]]",
-   "[[Packleader's Arrows]]"
+   "[[Packleader's Arrows]]",
+   "[[Elixir of Health III]]",
+   "[[Elixir of Mana III]]"
   ],
   "hp": "670.0",
   "level": "40.0",
@@ -4412,7 +4460,9 @@
    "[[Frost Shard]]",
    "[[Rimeguard Helm]]",
    "[[Frostbound Aegis]]",
-   "[[Packleader's Arrows]]"
+   "[[Packleader's Arrows]]",
+   "[[Elixir of Health III]]",
+   "[[Elixir of Mana III]]"
   ],
   "hp": "1025.0",
   "level": "42.0",
@@ -4433,7 +4483,10 @@
    "[[Rotwood Staff Recipe]]",
    "[[Ossuary Greataxe Recipe]]",
    "[[Grave Dust]]",
-   "[[Wailing Censer]]"
+   "[[Wailing Censer]]",
+   "[[Cloth]]",
+   "[[Elixir of Health IV]]",
+   "[[Elixir of Mana IV]]"
   ],
   "hp": "820.0",
   "level": "48.0",
@@ -4455,7 +4508,10 @@
   "drops": [
    "[[Animal Skin]]",
    "[[Lost Ring]]",
-   "[[Poor Man's Hood]]"
+   "[[Poor Man's Hood]]",
+   "[[Torn Cloth]]",
+   "[[Elixir of Health]]",
+   "[[Elixir of Mana]]"
   ],
   "hp": "165.0",
   "level": "4.0",
@@ -4474,7 +4530,10 @@
    "[[Ossuary Greataxe Recipe]]",
    "[[Grave Dust]]",
    "[[Gravewarden Helm]]",
-   "[[Bulwark Tower Shield]]"
+   "[[Bulwark Tower Shield]]",
+   "[[Leather]]",
+   "[[Elixir of Health IV]]",
+   "[[Elixir of Mana IV]]"
   ],
   "hp": "1980.0",
   "level": "52.0",
@@ -4494,7 +4553,9 @@
    "[[Grave Dust]]",
    "[[Ghoul Claw]]",
    "[[Deadeye Longbow]]",
-   "[[Ghoulhide Jerkin]]"
+   "[[Ghoulhide Jerkin]]",
+   "[[Elixir of Health IV]]",
+   "[[Elixir of Mana IV]]"
   ],
   "hp": "940.0",
   "level": "47.0",
@@ -4517,7 +4578,11 @@
    "[[Scout's Staff]]",
    "[[Spider Venom]]",
    "[[Special Ring]]",
-   "[[Gloves of Clarity]]"
+   "[[Gloves of Clarity]]",
+   "[[Animal Skin]]",
+   "[[Thread]]",
+   "[[Elixir of Health II]]",
+   "[[Elixir of Mana II]]"
   ],
   "hp": "415.0",
   "level": "17.0",
@@ -4556,7 +4621,10 @@
    "[[Sage's Sandals]]",
    "[[Huntress's Quiver]]",
    "[[Bandit's Helmet]]",
-   "[[Warlord's Helmet]]"
+   "[[Warlord's Helmet]]",
+   "[[Wood]]",
+   "[[Elixir of Health II]]",
+   "[[Elixir of Mana II]]"
   ],
   "hp": "485.0",
   "level": "22.0",
@@ -4576,7 +4644,10 @@
    "[[Robust Leather Boots]]",
    "[[Apprentice Shirt]]",
    "[[Unusual Orb]]",
-   "[[Robber's Boots]]"
+   "[[Robber's Boots]]",
+   "[[Thread]]",
+   "[[Elixir of Health II]]",
+   "[[Elixir of Mana II]]"
   ],
   "hp": "360.0",
   "level": "15.0",
@@ -4594,7 +4665,11 @@
    "[[Hoarfrost Treads Recipe]]",
    "[[Frost Shard]]",
    "[[Rimeguard Helm]]",
-   "[[Frostfang Cleaver]]"
+   "[[Frostfang Cleaver]]",
+   "[[Steel]]",
+   "[[Sharpening Stone]]",
+   "[[Elixir of Health III]]",
+   "[[Elixir of Mana III]]"
   ],
   "hp": "800.0",
   "level": "37.0",
@@ -4614,7 +4689,9 @@
    "[[Grave Dust]]",
    "[[Ectoplasm]]",
    "[[Wailing Censer]]",
-   "[[Mourning Cowl]]"
+   "[[Mourning Cowl]]",
+   "[[Elixir of Health IV]]",
+   "[[Elixir of Mana IV]]"
   ],
   "hp": "850.0",
   "level": "50.0",
@@ -4641,7 +4718,10 @@
    "[[Sage's Ring of Wisdom]]",
    "[[Huntress's Battle Bow]]",
    "[[Warlord's Shield]]",
-   "[[Bandit's Gloves]]"
+   "[[Bandit's Gloves]]",
+   "[[Animal Skin]]",
+   "[[Elixir of Health II]]",
+   "[[Elixir of Mana II]]"
   ],
   "hp": "615.0",
   "level": "23.0",
