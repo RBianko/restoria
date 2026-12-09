@@ -3,42 +3,71 @@ HeroStatsTemplate = {}
 do
 	local P = Player(0)
 	local STATS = {"STR", "AGI", "INT"}
-	local ORDER = {
-		STR = {"STR", "AGI", "INT"},
-		TANK = {"STR", "INT", "AGI"},
-		AGI = {"AGI", "STR", "INT"},
-		INT = {"INT", "STR", "AGI"},
-		PALADIN = {"STR", "INT", "AGI"},
+	-- code = {upra, base S / A / I, gain S / A / I, armour, move speed, umpm}
+	local HEROES = {
+		H004 = {"STR", {13, 9, 3}, {1, 1, 0.25}, 2, 250, 20},
+		H001 = {"STR", {12, 5, 8}, {1, 0.5, 0.75}, 2, 250, 20},
+		H002 = {"INT", {9, 9, 9}, {0.75, 0.75, 0.75}, 2, 250, 20},
+		H00K = {"INT", {9, 6, 13}, {0.75, 0.5, 1}, 0, 250, 20},
+		H00A = {"STR", {19, 4, 12}, {1.25, 0.3, 0.7}, 5, 240, 0},
+		H00B = {"STR", {22, 17, 6}, {1, 1, 0.25}, 1, 260, 0},
+		H00D = {"STR", {19, 13, 8}, {1, 0.8, 0.45}, 3, 250, 0},
+		H00I = {"AGI", {13, 21, 10}, {0.7, 1.2, 0.35}, 0, 250, 0},
+		H00F = {"INT", {12, 4, 17}, {0.8, 0.3, 1.15}, 3, 250, 0},
+		H00J = {"INT", {11, 4, 19}, {0.75, 0.3, 1.2}, 0, 250, 100},
+		H00H = {"INT", {12, 8, 24}, {0.65, 0.35, 1.25}, 0, 250, 0},
+		H00G = {"INT", {14, 7, 19}, {0.85, 0.45, 0.95}, 0, 265, 0},
+		H00E = {"INT", {13, 5, 20}, {0.85, 0.3, 1.1}, 0, 260, 40},
+		H00L = {"INT", {18, 5, 21}, {1, 0.25, 1}, 0, 250, 0},
+		H00C = {"INT", {13, 8, 16}, {0.8, 0.45, 1}, 2, 280, 0},
+		H00M = {"STR", {19, 5, 10}, {1.75, 0.35, 0.9}, 6, 230, 0},
+		H000 = {"STR", {24, 11, 9}, {1.8, 0.65, 0.55}, 2, 250, 0},
+		H00P = {"STR", {20, 7, 13}, {1.3, 0.4, 1.3}, 4, 235, 0},
+		H00N = {"STR", {11, 16, 9}, {1.4, 1.05, 0.55}, 2, 280, 0},
+		H00X = {"INT", {14, 11, 9}, {1.4, 1, 0.6}, 3, 250, 60},
+		H00Q = {"AGI", {13, 21, 9}, {1, 1.45, 0.55}, 1, 270, 0},
+		H00W = {"AGI", {12, 19, 9}, {0.75, 1.7, 0.55}, 0, 265, 0},
+		H003 = {"INT", {12, 4, 18}, {0.9, 0.35, 1.75}, 0, 250, 100},
+		H00U = {"INT", {11, 8, 25}, {0.8, 0.4, 1.8}, 0, 250, 0},
+		H00S = {"INT", {13, 4, 16}, {0.9, 0.4, 1.7}, 3, 250, 0},
+		H2W0 = {"INT", {13, 5, 15}, {1.15, 0.45, 1.4}, 3, 250, 0},
+		H00T = {"INT", {14, 7, 19}, {1, 0.6, 1.4}, 0, 265, 0},
+		H00V = {"INT", {13, 5, 19}, {1.1, 0.3, 1.6}, 0, 260, 40},
+		H02L = {"INT", {16, 5, 18}, {1.25, 0.3, 1.45}, 0, 270, 0},
 	}
-	local BASE = {21, 14, 9}
-	local GAINS = {{1.0, 0.75, 0.5}, {1.5, 0.9, 0.6}}
-	local PALADIN_GAINS = {1.2, 1.2, 0.6}
-	local ROLE = {
-		H00B = "STR", H00F = "INT", H00J = "INT", H00A = "TANK", H00D = "STR", H00G = "INT",
-		H00H = "INT", H00E = "INT", H00I = "AGI", H00L = "INT", H00C = "INT",
-		H00N = "STR", H00M = "TANK", H000 = "STR", H00P = "PALADIN", H003 = "INT", H2W0 = "INT",
-		H00S = "INT", H00X = "STR", H00T = "INT", H00U = "INT", H00V = "INT", H00W = "AGI",
-		H02L = "INT", H00Q = "AGI",
-	}
+	local RACE_HEROES = {"H004", "H001", "H002", "H00K"}
+	local BASE_LIFE = {H004 = 65, H001 = 70, H002 = 50, H00K = 30}
+	local LEAD = {H00X = "STR"}
 	local ROLE_LOWERED = {H000 = {INT = true}, H00Q = {INT = true}}
 	local PRIMARY_ID = {STR = 1, INT = 2, AGI = 3}
-	local PRIMARY = {H00X = "INT"}
 	local HP_PER_STR = 15
-
-	function HeroStatsTemplate.role(code)
-		return ROLE[code]
-	end
+	local MANA_PER_INT = 5
 
 	function HeroStatsTemplate.primary(code)
-		return PRIMARY[code] or ORDER[ROLE[code]][1]
+		return HEROES[code][1]
 	end
 
-	function HeroStatsTemplate.stats(code, tier, level)
-		local role = ROLE[code]
-		local gains = role == "PALADIN" and PALADIN_GAINS or GAINS[tier]
+	function HeroStatsTemplate.lead(code)
+		return LEAD[code] or HEROES[code][1]
+	end
+
+	function HeroStatsTemplate.armor(code)
+		return HEROES[code][4]
+	end
+
+	function HeroStatsTemplate.moveSpeed(code)
+		return HEROES[code][5]
+	end
+
+	function HeroStatsTemplate.baseMana(code)
+		return HEROES[code][6]
+	end
+
+	function HeroStatsTemplate.stats(code, _tier, level)
+		local row = HEROES[code]
 		local out = {}
-		for rank, stat in ipairs(ORDER[role]) do
-			out[stat] = math.floor(BASE[rank] + gains[rank] * (level - 1) + 0.0001)
+		for i, stat in ipairs(STATS) do
+			out[stat] = math.floor(row[2][i] + row[3][i] * (level - 1) + 0.0001)
 		end
 		return out
 	end
@@ -65,32 +94,47 @@ do
 		return out
 	end
 
+	local function checkHero(code, levels)
+		AT_Check(HEROES[code] ~= nil, code .. " has no row in the hero table")
+		local x, y = remoteSpot()
+		local hero = CreateUnit(P, FourCC(code), x, y, 0)
+		local ok, err = pcall(function()
+			AT_Equal(BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE), PRIMARY_ID[HeroStatsTemplate.primary(code)], code .. " primary attribute")
+			for _, level in ipairs(levels) do
+				if level > 1 then
+					SetHeroLevel(hero, level, false)
+				end
+				local got, want = read(hero, false), HeroStatsTemplate.stats(code, nil, level)
+				AT_Log("INFO " .. code .. " level " .. level .. ": STR/AGI/INT " .. show(got) .. ", HP " .. BlzGetUnitMaxHP(hero) .. ", mana " .. BlzGetUnitMaxMana(hero)
+					.. ", armor " .. string.format("%.2f", BlzGetUnitArmor(hero)) .. ", move " .. string.format("%.0f", GetUnitDefaultMoveSpeed(hero)))
+				for _, stat in ipairs(STATS) do
+					AT_Equal(got[stat], want[stat], code .. " " .. stat .. " at level " .. level)
+				end
+				AT_Equal(BlzGetUnitMaxHP(hero), (BASE_LIFE[code] or 1) + HP_PER_STR * GetHeroStr(hero, true), code .. " max HP at level " .. level)
+				AT_Equal(BlzGetUnitMaxMana(hero), HeroStatsTemplate.baseMana(code) + MANA_PER_INT * GetHeroInt(hero, true), code .. " max mana at level " .. level)
+				AT_Check(math.abs(BlzGetUnitArmor(hero) - HeroStatsTemplate.armor(code)) < 0.01, code .. " armor " .. BlzGetUnitArmor(hero) .. " at level " .. level .. ", object data " .. HeroStatsTemplate.armor(code))
+				AT_Equal(GetUnitDefaultMoveSpeed(hero), HeroStatsTemplate.moveSpeed(code), code .. " default move speed")
+			end
+		end)
+		RemoveUnit(hero)
+		if not ok then
+			error(err, 0)
+		end
+	end
+
 	local function checkTemplate(tier, levels)
 		local list = rows(tier)
 		AT_Check(#list > 0, "no tier " .. tier .. " rows")
-		local x, y = remoteSpot()
 		for _, profession in ipairs(list) do
-			local code = profession.code
-			AT_Check(ROLE[code] ~= nil, code .. " has no role in the template")
-			local hero = CreateUnit(P, profession.toId, x, y, 0)
-			local ok, err = pcall(function()
-				AT_Equal(BlzGetUnitIntegerField(hero, UNIT_IF_PRIMARY_ATTRIBUTE), PRIMARY_ID[HeroStatsTemplate.primary(code)], code .. " primary attribute")
-				for _, level in ipairs(levels) do
-					SetHeroLevel(hero, level, false)
-					local got, want = read(hero, false), HeroStatsTemplate.stats(code, tier, level)
-					AT_Log("INFO " .. code .. " level " .. level .. ": STR/AGI/INT " .. show(got) .. ", HP " .. BlzGetUnitMaxHP(hero) .. ", mana " .. BlzGetUnitMaxMana(hero))
-					for _, stat in ipairs(STATS) do
-						AT_Equal(got[stat], want[stat], code .. " " .. stat .. " at level " .. level)
-					end
-					AT_Equal(BlzGetUnitMaxHP(hero), 1 + HP_PER_STR * GetHeroStr(hero, true), code .. " max HP at level " .. level)
-				end
-			end)
-			RemoveUnit(hero)
-			if not ok then
-				error(err, 0)
-			end
+			checkHero(profession.code, levels)
 		end
 	end
+
+	AT_Test("hero_stats_race_heroes", function()
+		for _, code in ipairs(RACE_HEROES) do
+			checkHero(code, {1, 10})
+		end
+	end)
 
 	AT_Test("hero_stats_tier1_template", function()
 		checkTemplate(1, {10, 40})
@@ -143,8 +187,8 @@ do
 				for _, stat in ipairs(STATS) do
 					AT_Equal(after[stat], want[stat], profession.id .. " " .. stat .. " after the swap")
 				end
-				local primary = HeroStatsTemplate.primary(profession.code)
-				AT_Check(after[primary] > before[primary], profession.id .. " primary " .. primary .. " did not rise")
+				local lead = HeroStatsTemplate.lead(profession.code)
+				AT_Check(after[lead] > before[lead], profession.id .. " primary " .. lead .. " did not rise")
 				AT_Check(after.STR + after.AGI + after.INT > before.STR + before.AGI + before.INT, profession.id .. " total did not rise")
 			end)
 		end

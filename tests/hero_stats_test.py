@@ -107,6 +107,15 @@ class HeroStats(unittest.TestCase):
             self.assertEqual(f["umvs"], move, f"{code} umvs")
             self.assertEqual(f["umpm"], mana, f"{code} umpm")
 
+    def test_autotest_table(self):
+        text = (ROOT / "autotest/tests/hero_stats.lua").read_text(encoding="utf-8")
+        found = re.findall(r'(\w{4}) = \{"(\w+)", \{([^}]*)\}, \{([^}]*)\}, ([\d.]+), (\d+), (\d+)\}', text)
+        table = {code: (primary, tuple(float(v) for v in base.split(",")), tuple(float(v) for v in gain.split(",")),
+                        float(armour), int(move), int(mana))
+                 for code, primary, base, gain, armour, move, mana in found}
+        self.assertEqual(table, {code: (row[0], tuple(map(float, row[1])), tuple(map(float, row[2])), *row[3:])
+                                 for code, row in HEROES.items()})
+
     def test_gain_budget(self):
         for code, tier in self.tier.items():
             f = self.fields(code)
