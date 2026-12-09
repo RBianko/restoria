@@ -99,8 +99,9 @@ do
 		end)
 	end)
 
-	-- The player's own click on the inventory slot and then on a footman: the watcher drives the real mouse.
-	AT_Test("bu_duel_real_click", function()
+	-- Only with --only: the player's own click on the inventory slot and then on a footman, driven by a watcher's real mouse.
+	local clickTest = AT_Only and AT_Only.bu_duel_real_click and AT_Test or function() end
+	clickTest("bu_duel_real_click", function()
 		FV_WithHero(35, function(hero)
 			inSlot0(hero, UniqueItems.SABRE)
 			local cx, cy = GetUnitX(hero), GetUnitY(hero) + 250

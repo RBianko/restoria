@@ -524,8 +524,10 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - Panel borders (2026-12-08, G10, `systems/game_systems.md` "Stat panel" Border): the stat panel and the boss meter have
   the gold tooltip edge. Needs the owner: 16:9 and multiplayer (frames are created for everyone, shown locally); World
   Editor keeping the three new imports (`RestoriaPanelBorder.fdf` / `.toc`, `RestoriaClear.blp`, listed in `war3map.imp`).
-- Save slots (2026-12-10, branch `feat/save-slots`, `design/save_slots.md`): file read, sync and slot logic run in the
-  single-player autotest only. Owner checks that need a second client, Windows or a replay:
+- Save slots (2026-12-10, merged in G11c d852d1b, `design/save_slots.md`): file read, sync and slot logic run in the
+  single-player autotest only. The start menu was looked at on macOS (`screens/save_menu_start.png`: a 12-char name with
+  "Soul Warden 87" fits once the play time is dropped from labels over 32 chars, bc1aa0f). Owner checks that need a
+  second client, Windows or a replay:
   - E5: two clients (LAN or Battle.net custom game), each with 3 slots: both tables arrive on both, `-load <name>` and
     the start menu work on each, then ~10 min of play and `-save`, no desync.
   - E7: single player logged in vs offline: which `GetPlayerName` names the folder; on Windows the folder appears under
@@ -583,15 +585,14 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   both notes exist`, e.g. `The Wolfern Trophy` / `Wolfern Trophy`, `The Reinforcement Stone` / `Enhancement Stone`).
   Older than G11b; the stale twin keeps its old generated block. Needs: the owner merges or deletes the old twins (they
   may carry his text), then the export moves nothing.
-- Hero and pet can share one `Inventory` struct (found 2026-12-10, G11a; already at 415dee5, so not from the merges):
-  `--only save_load_v2_limits,bs_save_load_round_trip` fails "pet items back after the load: expected 1, got 6" (the test
-  alone and the full suite order pass). Probe: after the test's first `-load`, the hero (unit index 50, not the bag
-  owner) and the pet (index 51, 3 bags) both have `s__Inventory_inventory` = 2, so the hero's picked-up items land in
-  the pet's bag 0 vector, `SaveLoad.save` writes them a second time in the pet section and `-load` creates them twice
-  (item duplication). Suspect: `IntegerVector` ids freed by `s__Inventory_flush` (on deindex or `setInventoryAmount(0)`)
-  while another unit index still points at them, then handed out again by `s__InventoryVector_create`. Needs: find the
-  double free / stale pointer in `src/libs/inventory/inventory.lua`, clear `s__Inventory_inventory[this]` on flush, and a
-  test that loads twice after removing a loaded hero (the `save_load_v2_limits` sequence).
+- ~~Hero and pet can share one `Inventory` struct~~ (found 2026-12-10, G11a; fixed in G11c, e937287). Cause: a removed
+  pet's unit index keeps `s__Inventory_inventory` = its freed vector id; UnitDex hands the index to the next unit (a
+  new hero) and the vector id to the next pet's bags, and `s__Inventory_addItem` wrote every pickup into
+  `inventory[this]` without the `IsUnitInGroup` check its other branch has, so the hero's items were linked into the
+  pet's bag 0 and saved a second time in the pet section (duplication on `-load`). A real game hit it on a second
+  `-load` (or any pet removal) followed by a pickup and a save. Fix: both bag writes in `addItem` need the unit in
+  `s__Inventory_GROUP`, `flush` clears the pointer. Tests: `inventory_reused_index_no_bag_link` (failed before: hero,
+  removed owner and new pet all on vector 2), `--only save_load_v2_limits,bs_save_load_round_trip` passes.
 - ~~Autotest `dw_unique_splinter` fails when run alone~~ (2026-12-03, dbb892d: alone, the level-1 hero from `pick_human` waits at the village spawn and auto-attacks the hostile neighbour at about 2 s, so the wait for its life drop ended before any Splinter; the test pauses the player's other units near the spot; passes alone 3 of 3).
 - wc3-forge v1.0.7 on the Windows machine has no object metadata: `objects_*_get` returns no fields, `objects_*_fields_meta` returns `[]`, `set_field` fails ("unknown field ... not in AbilityMetaData.slk"), and a `map_save` after any object edit rewrites `war3map.w3a`/`w3u`/`w3h` with field types guessed from the values (whole-valued reals and numeric names become integers). Object edits therefore go through `tools/objedit.py` (`ai_docs/tools.md`). ~~Delete Padshii object data~~ (done with `objedit`: H000; A04J, A04K, A04M, A04N, A04U, A04O–A04S, A04C; buffs B01D, B01E; kept B01B/B01C, used by A04E on H00M and A049 on Elfie, and A04L, an unreferenced default spellbook). ~~Drop the `R000` requirement from A012, A01R, A00V, A017~~ (done 2026-11-29 with `objedit`: `areq` empty, `arqa` deleted). Placed-unit edits are fine: the `units_delete` change to `war3mapUnits.doo` was verified to remove exactly one 111-byte record.
 

@@ -199,6 +199,11 @@ unit the player selected (`PK_TestCommandsUnit[pid]`).
   at the old slot while the engine moved the item, so the next pickup into that slot unlinked it and the stack vanished on the
   next bag switch (and from saves); the mirror now follows the drag either way. The split loop over bags reused `max` as its
   bound (stack limit instead of bag count); fixed.
+- Only units in `s__Inventory_GROUP` (bag owners) touch bag data. `s__Inventory_addItem` runs on every unit's pickup and
+  used to write into `inventory[this]` for any unit: a hero on a recycled index of a removed pet kept its freed vector id,
+  which the next pet's bags got again, so the hero's items were mirrored into the pet's bag 0 and saved twice (G11c,
+  e937287). `flush` also resets `inventory[this]` to 0. Deindex runs a moment after `RemoveUnit` returns (a unit created
+  in the same frame gets another index).
 - `Inventory__pickup_enabled_p / drop_enabled_p / order_enabled_p` are re-entrancy switches; set them
   false around scripted `UnitAddItem`/`UnitRemoveItem`.
 
@@ -408,7 +413,7 @@ Built without a game (`game_systems.md` "Equipment"), then run: `bu_*` (`autotes
 - `UnitUseItem` and `UnitUseItemTarget` cast them and return true. `UnitUseItemPoint` casts `A3U6` (the hero dashes) but
   returns false every time (`FACT unit_use_item_point_ancl = false`, `bu_orb_point_use_native`); a direct
   `IssuePointOrder(hero, "volcano", ...)` on the item ability does nothing. Tests check the effect, never that return value.
-- A real player's use: `bu_duel_real_click` left-clicks inventory slot 0 with `cliclick` (UI point 0.53, 0.11), the
+- A real player's use: `bu_duel_real_click` (registered only when `--only` names it: without the watcher it cannot pass) left-clicks inventory slot 0 with `cliclick` (UI point 0.53, 0.11), the
   target cursor appears, a click on a footman at the camera centre (0.40, 0.30) starts the Duel and the 30 s cooldown.
 - Confirmed: `BlzStartUnitAbilityCooldown` / `BlzEndUnitAbilityCooldown` / `BlzGetUnitAbilityCooldownRemaining` work on an
   item ability of a unit (Duel 4.0 s and Roar 30.0 s read back within 0.6 s); with the script mirror a drop and pickup keep
