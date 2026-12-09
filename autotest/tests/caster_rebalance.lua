@@ -309,4 +309,61 @@ do
 			end
 		end
 	end)
+
+	local distance = nil
+	local function look(u)
+		distance = GetCameraField(CAMERA_FIELD_TARGET_DISTANCE)
+		SelectUnitForPlayerSingle(u, P)
+		SetCameraPosition(GetUnitX(u) + 200, GetUnitY(u))
+		SetCameraField(CAMERA_FIELD_TARGET_DISTANCE, 1400, 0)
+		BossMeter.hide(P)
+		ClearTextMessages()
+		AT_Wait(0.6)
+	end
+
+	local function shot(name, hold)
+		AT_Log("INFO SCREENSHOT " .. name)
+		AT_Wait(hold)
+	end
+
+	-- The casts run at half speed so the capture lands mid-cast.
+	test("caster_filler_screenshot", function()
+		Cast.TIME_SCALE = 2.00
+		local mage = hero("H00H", "A01G")
+		local target = enemy(400)
+		local id = FourCC("A01G")
+		look(mage)
+		local since = #log
+		AT_Check(IssueTargetOrder(mage, "magicleash", target), "first order rejected")
+		AT_Check(AT_WaitUntil(function() return count(mage, "finish", since) >= 1 end, 5, 0.01), "first cast did not land")
+		AT_Check(IssueTargetOrder(mage, "magicleash", target), "second order rejected")
+		AT_Check(AT_WaitUntil(function() return count(mage, "start", since) >= 2 end, 2, 0.02), "second cast did not start")
+		AT_Wait(0.6)
+		local start = last(mage, "start", since)
+		AT_Log(string.format("INFO caster_filler_screenshot: %.2f s into a %.2f s cast, cooldown %.2f s", Clock.fine() - start.at, start.state.time, BlzGetUnitAbilityCooldownRemaining(mage, id)))
+		shot("caster_filler_second_cast", 1.2)
+		AT_Check(Cast.active(mage) == start.state, "the second cast ended before the capture")
+		AT_Check(AT_WaitUntil(function() return count(mage, "finish", since) >= 2 end, 3, 0.02), "second cast did not land")
+		SetCameraField(CAMERA_FIELD_TARGET_DISTANCE, distance, 0)
+	end)
+
+	test("frost_nova_screenshot", function()
+		local sorcerer = hero("H00U", "A2S3", 1)
+		local target = enemy(450, 0, true)
+		local pack = {enemy(560, 90, true), enemy(560, -90, true), enemy(380, 150, true), enemy(380, -150, true)}
+		look(sorcerer)
+		local since = #log
+		AT_Check(IssueTargetOrder(sorcerer, "frostnova", target), "Frost Nova rejected")
+		AT_Check(AT_WaitUntil(function() return count(sorcerer, "finish", since) >= 1 end, 4, 0.01), "Frost Nova did not land")
+		shot("frost_nova_land", 1.2)
+		local slowed = GetUnitAbilityLevel(target, FourCC("Bfro")) > 0
+		local chilled = 0
+		for _, u in ipairs(pack) do
+			chilled = chilled + (GetUnitAbilityLevel(u, FourCC("Bfro")) > 0 and 1 or 0)
+		end
+		AT_Log("INFO frost_nova_screenshot: Bfro on the target " .. tostring(slowed) .. ", on the pack " .. chilled .. " of " .. #pack)
+		shot("frost_nova_slow", 1.5)
+		SetCameraField(CAMERA_FIELD_TARGET_DISTANCE, distance, 0)
+		AT_Check(slowed, "no slow buff on the main target")
+	end)
 end

@@ -51,7 +51,7 @@ do
 			healPower = R.percent(stat(hero, "healPower")),
 			spellCritChance = R.percent(stat(hero, "spellCritChance")),
 			spellCritDamage = R.multiplier(1.5 + stat(hero, "spellCritDamage")),
-			castingSpeed = R.percent(stat(hero, "castingSpeed")),
+			castingSpeed = R.castingSpeed(stat(hero, "castingSpeed")),
 		}
 	end
 
@@ -464,6 +464,37 @@ do
 			ClearTextMessages()
 			AT_Log("INFO SCREENSHOT items2_panel_caster")
 			AT_Wait(0.60)
+		end)
+		AT_Check(closed(), "panel left open")
+	end)
+
+	local extraSpeed = {}
+	Stats.addSource(function(unit, totals)
+		if extraSpeed[unit] ~= nil then
+			totals.castingSpeed = totals.castingSpeed + extraSpeed[unit]
+		end
+	end, {live = true})
+
+	AT_Test("stat_panel_casting_cap_screenshot", function()
+		withPlayerHero("H00H", 50, QUIET_X, QUIET_Y, function(hero)
+			extraSpeed[hero] = 0.80
+			local ok, err = pcall(function()
+				SelectUnitForPlayerSingle(hero, P)
+				SetCameraPosition(GetUnitX(hero), GetUnitY(hero))
+				AT_Wait(0.6)
+				StatPanel.show(P)
+				AT_Wait(0.3)
+				AT_Check(opened(), "panel not shown")
+				local model = matches(hero, "casting cap screenshot")
+				AT_Equal(R.find(model, "castingSpeed").text, "50.0 % (cap 50 %)", "Casting Speed row above the cap")
+				ClearTextMessages()
+				AT_Log("INFO SCREENSHOT stat_panel_casting_cap")
+				AT_Wait(1.50)
+			end)
+			extraSpeed[hero] = nil
+			if not ok then
+				error(err, 0)
+			end
 		end)
 		AT_Check(closed(), "panel left open")
 	end)
