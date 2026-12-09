@@ -529,12 +529,16 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   cooldown = cast, Casting Speed cap 50 %, filler stun / root lock, Soul Siphon channel filler, Wellspring budget. Open:
   - Bench before / after (`prepare --bench --players 3 --only bench_pads`, then `bench_bosses`): per caster creep TTK and
     boss time within 10 % of the model (design 4.2); the bench now casts fillers last.
-  - Vault: `tools/vault_export.py` for the changed skills and a changelog line (main checkout).
+  - Vault: ~~`tools/vault_export.py`~~ (G11b, 2026-12-10: no skill notes are generated, nothing moved); the changelog
+    line is still open.
   - Casting Speed item price 2 -> 5 VP per 1 % (design open question 5) for the next item pass.
-  - Needs the owner's eyes: the cast bar back to back and the button lighting up at the landing, the stat panel line
-    "50.0 % (cap 50 %)" fitting its column, Frost Nova's slow and nova art from the dummy, Soul Siphon ending at the
-    8th pulse with Casting Speed; in a 3-player game whether the key-press delay makes fillers feel sluggish (spell
-    queue, open question 3).
+  - G11b captures (`~/Downloads/claude/restoria/screens/`): `caster_filler_second_cast` (second Ice Magic at half speed,
+    bar "Ice Magic 2.1" filling, the button dark with its cooldown count), `stat_panel_casting_cap` ("50.0 % (cap 50 %)"
+    fits the Spell column, about one character of gap to the label), `frost_nova_land` / `frost_nova_slow` (nova art
+    on the main target, 117 main / 54 splash, the pack tinted blue; `A3E6`'s stock area slows the whole pack within 250,
+    not only the main target, as the old Frost Nova did). Needs the owner's eyes: the button lighting up at the landing
+    in real play, Soul Siphon ending at the 8th pulse with Casting Speed; in a 3-player game whether the key-press delay
+    makes fillers feel sluggish (spell queue, open question 3).
 
 ## Decisions for the owner
 - Avoidance cap (2026-12-07, `feat/combat-stats`): Dodge + Parry together avoid at most 50 % of auto attacks
@@ -550,6 +554,10 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - ~~Zone title frame (`world/zone_titles.lua`): size and position not yet seen on screen~~ (2026-12-03: scaled 1.7 with a shadow copy, seen over grass, snow and town).
 
 ## Open bugs
+- Vault: 31 old item notes stand next to the notes of their renamed items (`vault_export.py` prints `rename skipped,
+  both notes exist`, e.g. `The Wolfern Trophy` / `Wolfern Trophy`, `The Reinforcement Stone` / `Enhancement Stone`).
+  Older than G11b; the stale twin keeps its old generated block. Needs: the owner merges or deletes the old twins (they
+  may carry his text), then the export moves nothing.
 - Hero and pet can share one `Inventory` struct (found 2026-12-10, G11a; already at 415dee5, so not from the merges):
   `--only save_load_v2_limits,bs_save_load_round_trip` fails "pet items back after the load: expected 1, got 6" (the test
   alone and the full suite order pass). Probe: after the test's first `-load`, the hero (unit index 50, not the bag
