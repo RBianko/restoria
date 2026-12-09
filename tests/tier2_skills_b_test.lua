@@ -563,6 +563,7 @@ local casts = {}
 DummyCast = {target = function(source, code, level, order, target) casts[#casts + 1] = {code = code, order = order, target = target}; return true end}
 local deltas = {}
 UnitDeltas = {set = function(u, key, field, amount) deltas[#deltas + 1] = {unit = u, key = key, field = field, amount = amount}; u.armorDelta = amount end}
+EVENT_PLAYER_UNIT_DEATH = "death"
 dofile(root .. "/src/heroes/spells/sniper.lua")
 check(registered.A2N1 and registered.A2N2 and registered.A2N3, "Sniper skills registered")
 check(Sniper.falloff(1) == 1 and near(Sniper.falloff(2), 0.8) and near(Sniper.falloff(3), 0.64), "falloff 20 % per enemy")
@@ -617,6 +618,35 @@ do
 	check(a.armorDelta == 0, "armor back 6 s after the last hit")
 	registered.A2N3(sniper, nil, 1)
 	check(not hawk.alive and Sniper.hawkOf(sniper) ~= hawk, "a new hawk replaces the old one")
+
+	hawk = Sniper.hawkOf(sniper)
+	unitEvents.attacked(a)
+	registered.A2N3(sniper, nil, 1)
+	local recast = Sniper.hawkOf(sniper)
+	check(not hawk.alive and orders[#orders].unit == recast and orders[#orders].target == a, "a recast hawk keeps the Sniper's target")
+	registered.A2N2(sniper, nil, 1, -300, 0)
+	sniper.alive = false
+	unitEvents.death(sniper)
+	check(not recast.alive and Sniper.hawkOf(sniper) == nil, "the Sniper's death dismisses the hawk at once")
+	check(not Sniper.empowered(sniper), "death ends the Fall Back empowerment")
+	sniper.alive = true
+	local sent = #orders
+	registered.A2N3(sniper, nil, 1)
+	local revived = Sniper.hawkOf(sniper)
+	advance(now + 2.0)
+	check(revived.alive and #orders == sent, "a hawk summoned after a revive has no remembered target: " .. #orders - sent)
+	unitEvents.attacked(a)
+	advance(now + 0.5)
+	check(orders[#orders].unit == revived and orders[#orders].target == a, "the next attack sends it again")
+
+	unitEvents.attacked(b)
+	advance(now + 0.5)
+	revived.alive = false
+	advance(now + 0.5)
+	registered.A2N3(sniper, nil, 1)
+	sent = #orders
+	advance(now + 2.0)
+	check(#orders == sent, "an expired hawk takes its target with it")
 end
 
 -- Damned

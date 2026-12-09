@@ -115,7 +115,7 @@ Tooltip text fixes on the way: `Sharpening stone` -> `Sharpening Stone`, `Streng
 | `I00M` `I00R` `I00T` | Magia | proper name of the test staff (hidden from the vault) |
 | `I03Y` | Frostrage, Axe of Balar | name with an epithet, reads right |
 | `I522` | Rootrender, Grif's Splinter | name with an epithet, reads right |
-| `I02Y` `I035` `I037` `I038` | Level 2..5 Spellbook (Nth level) | already Title Case; the space inside the color code is invisible |
+| `I02Y` `I035` `I037` `I038` | Level 2..5 Spellbook (Nth level) | already Title Case; renamed 2026-12-10 to Level 2..5 Spellbook I (Nth level), tier-2 `I2B1`-`I2B4` to Level 2..5 Spellbook II (`game_systems.md` "Skill books") |
 | `I01P` | Huntress Arrows (10th level) | lower tier of Huntress's Enhanced Arrows, attributive form reads right |
 | `I02F` | [Recipe] Poison Arrows (15th level) | recipe of an item that does not exist in the map (no craft row), name kept |
 | set tooltip abilities `A04Z` `A02G` `A054` `A058` `A06V` `A06W` `A06X` `A5IR` `A5IS` `A5IT` | "The ... Set" (`anam`) | hidden spellbooks, the name is never shown in game |

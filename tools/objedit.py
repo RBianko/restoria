@@ -579,13 +579,23 @@ def run_ops(path, args):
     check_round_trip(path, f, data)
     before = typed(f)
     expected = before
+    wpath = wts_path_for(path, args.wts_file)
+    wdata = wout = None
+    wts_changes = []
     for i, spec in enumerate(ops):
         ns = argparse.Namespace(obj=spec.get("obj"), base=spec.get("base"), like=spec.get("like"),
                                 field=spec.get("field"), level=spec.get("level", 0), type=spec.get("type"),
                                 value=None if spec.get("value") is None else str(spec["value"]),
                                 data=spec.get("data"), set=spec.get("set"), ext=args.ext)
         try:
-            if spec["op"] == "new":
+            if spec["op"] == "set" and spec.get("wts"):
+                if wdata is None:
+                    with open(wpath, "rb") as fh:
+                        wdata = wout = fh.read()
+                wout, n, old, new, o = wts_edit(f, wout, ns)
+                if old != new:
+                    wts_changes.append(f"wts STRING {n} (via {o.key} {ns.field}): {old!r} -> {new!r}")
+            elif spec["op"] == "new":
                 expected = op_new(f, ns)
             elif spec["op"] == "set":
                 expected = op_set(f, ns)
@@ -606,12 +616,16 @@ def run_ops(path, args):
         raise EditError("re-parsed output differs from the intended edit; nothing written:\n"
                         + "\n".join(diff_typed(expected, after, "unexpected")))
     changes = diff_typed(before, after)
-    print(f"{len(ops)} ops, {len(changes)} changed entries")
-    if args.write and changes:
-        write_checked(path, data, out)
-        print(f"written {written(path, data, out)}")
-    elif not args.write:
-        print("\n".join(changes[:200]))
+    print(f"{len(ops)} ops, {len(changes)} changed entries, {len(wts_changes)} changed wts strings")
+    if args.write:
+        if changes:
+            write_checked(path, data, out)
+            print(f"written {written(path, data, out)}")
+        if wts_changes:
+            write_checked(wpath, wdata, wout)
+            print(f"written {wpath}")
+    else:
+        print("\n".join(changes[:200] + wts_changes[:200]))
         print("(preview; pass --write to save)")
 
 
@@ -732,8 +746,8 @@ def trigstr_id(value):
     return int(m.group(1)) if m else None
 
 
-def run_wts_edit(obj_path, args):
-    data, f = load(obj_path, args.ext)
+def wts_edit(f, wdata, args):
+    """Returns (new wts bytes, string number, old text, new text) for one --wts set; checks the re-parsed result."""
     o = find_object(f, args.obj)
     hits = find_mods(f, o, args.field, args.level if f.leveled else None, args.data, args.set)
     if len(hits) != 1:
@@ -741,12 +755,9 @@ def run_wts_edit(obj_path, args):
     n = trigstr_id(hits[0][2].value) if hits[0][2].type == 3 else None
     if n is None:
         raise EditError(f"{args.field} does not hold a TRIGSTR reference: {hits[0][2].value!r}")
-    wpath = wts_path_for(obj_path, args.wts_file)
-    with open(wpath, "rb") as fh:
-        wdata = fh.read()
     spans = parse_wts(wdata)
     if n not in spans:
-        raise EditError(f"STRING {n} not found in {wpath}")
+        raise EditError(f"STRING {n} not found in war3map.wts")
     start, end = spans[n]
     nl = b"\r\n" if b"\r\n" in wdata else b"\n"
     new = args.value.replace("\r\n", "\n").replace("\n", nl.decode()).encode("utf-8")
@@ -760,10 +771,19 @@ def run_wts_edit(obj_path, args):
     expected[n] = new[:-len(nl)].decode("utf-8") if start == end and new else new.decode("utf-8")
     if after != expected or list(after) != list(before):
         raise EditError("re-parsed wts differs from the intended edit; nothing written")
-    if before == after:
+    return out, n, before[n], after[n], o
+
+
+def run_wts_edit(obj_path, args):
+    data, f = load(obj_path, args.ext)
+    wpath = wts_path_for(obj_path, args.wts_file)
+    with open(wpath, "rb") as fh:
+        wdata = fh.read()
+    out, n, old, new, o = wts_edit(f, wdata, args)
+    if old == new:
         print("no change")
         return
-    print(f"{os.path.basename(wpath)} STRING {n} (via {o.key} {args.field} lvl={args.level}): {before[n]!r} -> {after[n]!r}")
+    print(f"{os.path.basename(wpath)} STRING {n} (via {o.key} {args.field} lvl={args.level}): {old!r} -> {new!r}")
     if args.write:
         write_checked(wpath, wdata, out)
         print(f"written {wpath}")
@@ -877,7 +897,7 @@ def cmd_diffgit(args):
         new = load(path, ext)[0] if os.path.exists(path) else b""
         if not old and not new:
             continue
-        if old == new:
+        if old == new and old_texts == new_texts:
             print(f"{ext}: byte-identical")
             continue
         changes = diff_typed(resolved(canon(typed(decode(old, ext)), ext), old_texts),
@@ -885,7 +905,8 @@ def cmd_diffgit(args):
         real = [c for c in changes if not c.startswith(f"{ext} normalisation:")]
         if changes:
             print("\n".join(changes))
-        print(f"{ext}: {'typed-equal (bytes differ)' if not real else f'{len(real)} typed differences'}")
+        same = "byte-identical" if old == new else "typed-equal (bytes differ)"
+        print(f"{ext}: {same if not real else f'{len(real)} typed differences'}")
         total += len(real)
     return 1 if total else 0
 
