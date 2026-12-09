@@ -206,7 +206,8 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     (fixed to 8).
 - ~~Merged into `main` on 2026-12-02 without a game run~~ (full in-game suite on macOS 2026-12-02: 509/513 on the first run, no Lua errors; three test faults and one library gap fixed, see `handoff.md`). Not reproducible by script: a player's right-click on an item when the pet's six slots are full (scripted `smart` is rejected by the engine; `FullInventory` and its test use `getitem`); check by hand that a full pet still walks to a clicked item and stores it.
 - Boss lines and AoE circles (2026-12-02, branch `fix/bosses`, merged): checked on screen by screen capture 2026-12-02: ~~whether the image circles render~~ (type 4 rendered nothing; now type 2 drawn 1.22 x the radius, the red ring passes through units at the radius), ~~whether intro lines show~~ (Taro's intro shows above-right of the boss), ~~Cronk's facing while paused~~ (`BlzSetUnitFacingEx` turns paused units). ~~Grif's line at height 360 not seen~~ (2026-12-03: it was off screen; every line now starts just above the boss's health bar, centred). ~~With mana costs gone the creep AI casts stock boss spells on cooldown (Bloodlust, Inner Fire, Chain Lightning, Howl of Terror, Mana Burn)~~ (2026-12-03, branch `fix/boss-cooldowns`: boss-only copies `A3K0`..`A3K8` and Vulfern's `A02P` got cooldowns near the old mana-limited cadence, `systems/bosses.md` "Stock spell cooldowns"). ~~Open: the autotests `boss_spell_cooldowns` and `boss_bloodlust_no_recast` have not run in game yet~~ (2026-12-03: both pass; Taro casts `A3K0` on order, 15 s cooldown, no mana). Still assumed, not shown by the tests: the creep AI casts a new-rawcode copy of a stock creep spell by itself like the original, and the preplaced Taro's `bloodluston` order turns on `A3K0`'s autocast (watch a fight); feel of the new cadence in play; Vulfern's `A02S` Big wolf has cooldown 0 (unchanged, mana never limited it): whether the AI recasts it non-stop is unchecked.
-- Profession stat template (2026-12-02, branch `feat/t2-stats`, merged 2026-12-03, `systems/heroes.md` "Hero stats"):
+- Profession stat template (2026-12-02, branch `feat/t2-stats`, merged 2026-12-03; superseded 2026-12-09 by the per-class
+  stat lines below, so its balance notes describe the old numbers):
   the four `hero_stats_*` autotests and the changed `tier2_soul_warden_*` pass in game (macOS, full suite 516/518, the
   two failures were tests pinned to the old stats, fixed). Engine facts confirmed (`systems/libs.md`): stats truncate
   (base + gain x (L - 1)), max HP = 1 + 15 x STR with `uhpm` 1, max mana = 5 x INT (+ `umpm` 60 for the Wrath only), an
@@ -220,6 +221,16 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     Maiden of Pain, see "Hero attack data" below); Rider `H00N` has no `ua1t`/`ua1s`/`ua1d` (stock Paladin attack).
   - Next World Editor save prunes Archer `uagp` 1.0 and Wrath `upra` STR (equal to the stock base); harmless, the test
     reads stock defaults.
+- Hero stat identity (2026-12-09, branch `feat/hero-stat-identity`, `design/hero_stats_rebalance.md`, `systems/heroes.md`
+  "Hero stats"): every class has its own stat line inside one budget. Not run in game yet. Open:
+  - Engine facts the autotests assume, not seen in game: naked `BlzGetUnitArmor` = `udef` on the stat heroes (2 on a fresh
+    `H001` is known), `GetUnitDefaultMoveSpeed` = `umvs`, max mana = `umpm` + 5 x INT for `umpm` 40 / 100 heroes.
+  - Full suite once: casting tests at a fixed level that fill mana to the hero's max now see other pools (Berserk 75 at
+    40, Knight 60 at level 1, Warlock 425 at 40); a test that casts more than the pool holds needs its mana set.
+  - Balance in play (owner, one session): Berserk at 25 (attack speed felt), Knight / Defender against a Frozen Valley pack
+    (tank time-to-die, `balance.lua` logs before / after), Mage vs Enchantress at 40, Rider speed 280, Wrath's Wolf mode
+    with one AGI item (needs +19 AGI at 40, was +31). Elf's Nature Strike loses about 8 % (attribute sum 39 → 36 at 5).
+  - Vault: a Changelog line (every class's stats change) was not written from the worktree.
 - Hero attack data (2026-12-03, branch `feat/hero-attack-data`, `design/hero_attack_data.md`): every profession hero
   takes damage / backswing point, projectile, weapon sound and walk / run speed from its model's stock unit; checked in
   game against the stock units (`hero_attack_data_*`); merged into `main` 2026-12-03 (ae8a2c6), full in-game suite
@@ -309,10 +320,10 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Needs eyes on screen: the Bear Mode / Wolf Mode buff icons (`BTNGrizzlyBear`, `BTNSpiritWolf`) on the Warden's buff
     bar and the floating "Bear mode" / "Wolf mode" texts (the wolf's dodge floats the common white "Dodge" since 2026-12-08, a block "Block"); the Primal Balance icon `PASBTNHardenedSkin`; the
     spirit bear (`ngz1` model) and wolves (`osw1`) and their blue tint; the Deathless Rage Unholy Frenzy art over the
-    Fallen's head; the Rend blood art; that the Warden's (Wrath's) attack on the hero panel reads about 41 at level 40
-    (stat template, 2026-12-02).
-  - Balance to watch in play: since the stat template (2026-12-02) Wolf mode needs about +31 AGI over STR from items at
-    level 40 (STR 79, AGI 49).
+    Fallen's head; the Rend blood art; that the Warden's (Wrath's) attack on the hero panel reads about 38 at level 40
+    (stat line 2026-12-09; 41 on the 2026-12-02 template).
+  - Balance to watch in play: since the stat line of 2026-12-09 Wolf mode needs about +19 AGI over STR from items at
+    level 40 (STR 68, AGI 50; +31 on the 2026-12-02 template).
 - Flaky in the full suite (2026-11-30, after the revision 2 merges): `grif_bind_spares_tank` failed once with "no
   rootbind warning" (483/484, no Lua errors); all twelve `grif_*` pass alone (14/14). Suspect state left by an earlier
   test (order dependent); not investigated.

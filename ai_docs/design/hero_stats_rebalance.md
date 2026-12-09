@@ -2,8 +2,13 @@
 
 Owner's request (FIX list, 2026-12-09): "ребаланс статов (сейчас у всех одно и то же)". Reading: the hero attributes
 and the flat hero fields of the playable classes follow one template per role, so classes of one kind are copies; each
-class (race hero, tier-1 and tier-2 profession) should get its own stat identity inside one power budget. **Design only,
-nothing applied.** It supersedes the template of `design/profession_stats.md` (2026-12-02) and keeps its other rules.
+class (race hero, tier-1 and tier-2 profession) should get its own stat identity inside one power budget. **Applied
+2026-12-09** (branch `feat/hero-stat-identity`) with every section 5 question at its default (all 29 heroes, move speed in
+the budget, Rider 280, Wrath pays for `umpm` 60, Knight armour 5 / Defender 6). As built: `systems/heroes.md` "Hero
+stats"; ops `tools/objops/feat-hero-stat-identity_w3u.json` = section 3.6 except 8 ops whose value equals the stock base:
+they are `delete-field`s of the stored field (Berserk `ustr` 22, Soul Warden `uagi` 13, Herald `umvs` 270 on `Hpal`;
+Warlock, Druid, Keeper, Prophet `uint` 19, Cursed `ustr` 18 on `Hblm`). The "old" values of section 1 matched the map.
+It supersedes the template of `design/profession_stats.md` (2026-12-02) and keeps its other rules.
 Numbers come from `map/war3map.w3u` read with `objedit` (absent field = the base object's stock value, read from the
 game's `units/unitbalance.slk` through `tools/stock_units.py`'s CASC reader) and were computed by a script; the ops list
 in section 3.6 was preview-applied with `objedit apply` on a copy of `war3map.w3u` + `war3mapSkin.w3u` (161 sets, all apply).

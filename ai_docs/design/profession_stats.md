@@ -1,5 +1,8 @@
 # Profession hero stats: audit and one rule (applied 2026-12-02)
 
+**Superseded 2026-12-09** by `design/hero_stats_rebalance.md` (applied: every class has its own stat line inside one
+budget; the template below is history). As built: `systems/heroes.md` "Hero stats".
+
 Owner's request (vault backlog): "Рефакторинг статов (основные + прирост) tier-2 проф, проверить статы tier-1".
 **Applied 2026-12-02 (branch `feat/t2-stats`)** with the recommended defaults of section 4 (the owner did not answer): the
 full tier-1 template, tier-2 gain 3.0, Wrath on the common template with `PRIMAL_SHARE` 0.25, the Herald / Fallen INT drop
