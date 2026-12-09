@@ -26877,10 +26877,12 @@ do
 			}},
 			{unit = "n002", groups = {
 				{name = "gear", chance = 5, items = {"I00C", "I008", "I00G"}},
+				{name = "resources", chance = 2.5, items = {"I01F"}},
 			}},
 			{unit = "n005", groups = {
 				{name = "materials", chance = 10, items = {"I01F"}},
 				{name = "gear", chance = 5, items = {"I00A", "I015"}},
+				{name = "resources", chance = 2.5, items = {"I01H"}},
 			}},
 		}},
 		{zone = "Deep Forest", creeps = {
@@ -26891,10 +26893,12 @@ do
 			{unit = "n007", groups = {
 				{name = "materials", chance = 10, items = {"I01F"}},
 				{name = "gear", chance = 5, items = {"I00J", "I02C", "I01P"}},
+				{name = "resources", chance = 2.5, items = {"I01U"}},
 			}},
 			{unit = "n00H", groups = {
 				{name = "materials", chance = 10, items = {"I01H"}},
 				{name = "gear", chance = 5, items = {{"I018", 10}, {"I00B", 5}, {"I000", 5}}},
+				{name = "resources", chance = 2.5, items = {"I016"}},
 			}},
 		}},
 		{zone = "Poisonous Lands", creeps = {
@@ -26902,21 +26906,33 @@ do
 				{name = "recipes", chance = 2.5, items = {"I01M"}},
 				{name = "gear", chance = 5, items = {"I02H", "I00B", "I000"}},
 				{name = "crafted", chance = 0.1, items = {"I01L"}},
+				{name = "resources", chance = 2.5, items = {"I016"}},
 			}},
 			{unit = "n00D", groups = {
 				{name = "recipes", chance = 2.5, items = {"I01N"}},
 				{name = "gear", chance = 5, items = {"I02G", "I02E", "I00L"}},
 				{name = "crafted", chance = 0.1, items = {"I01O"}},
+				{name = "resources", chance = 2.5, items = {"I01F", "I016"}},
 			}},
 		}},
 		{zone = "Magic Grove", creeps = {
 			{unit = "n006", groups = {
 				{name = "recipes", chance = 2.5, items = {"I02R", "I025", "I02W", "I022"}},
 				{name = "crafted", chance = 0.4, items = {"I02N", "I024", "I027", "I01E"}},
+				{name = "resources", chance = 2.5, items = {"I01U"}},
 			}},
 			{unit = "n003", groups = {
 				{name = "recipes", chance = 2.5, items = {"I02T", "I01T", "I01A", "I02Q"}},
 				{name = "crafted", chance = 0.4, items = {"I02O", "I01Q", "I021", "I026"}},
+				{name = "resources", chance = 2.5, items = {"I01F"}},
+			}},
+		}},
+		{zone = "Bandit Camps", creeps = {
+			{unit = "n00J", groups = {
+				{name = "resources", chance = 2.5, items = {"I01I", "I01K"}},
+			}},
+			{unit = "n00K", groups = {
+				{name = "resources", chance = 2.5, items = {"I01I", "I023"}},
 			}},
 		}},
 		{zone = "Frozen Valley", creeps = {
@@ -26924,11 +26940,13 @@ do
 				{name = "recipes", chance = 2.5, items = {"I044", "I045"}},
 				{name = "materials", chance = 10, items = {"I03I"}},
 				{name = "gear", chance = 1, items = {"I03C"}},
+				{name = "resources", chance = 2.5, items = {"I01I"}},
 			}},
 			{unit = "ndmu", groups = {
 				{name = "recipes", chance = 2.5, items = {"I045"}},
 				{name = "materials", chance = 12, items = {"I03I"}},
 				{name = "gear", chance = 2, items = {"I039", "I03A"}},
+				{name = "resources", chance = 2.5, items = {"I01K", "I023"}},
 			}},
 			{unit = "n019", groups = {
 				{name = "recipes", chance = 2.5, items = {{"I561", 0.75}, {"I562", 0.75}, {"I044", 0.5}}},
@@ -26958,6 +26976,7 @@ do
 				{name = "recipes", chance = 2.5, items = {{"I554", 1}, {"I553", 0.5}}},
 				{name = "materials", chance = 14, items = {"I540"}},
 				{name = "gear", chance = 1, items = {"I505"}},
+				{name = "resources", chance = 2.5, items = {"I01I"}},
 			}},
 			{unit = "n5C6", groups = {
 				{name = "recipes", chance = 2.5, items = {{"I564", 0.75}, {"I554", 0.5}}},
@@ -26970,6 +26989,7 @@ do
 				{name = "materials", chance = 20, items = {"I540"}},
 				{name = "gear", chance = 0.5, items = {"I500"}},
 				{name = "crafted", chance = 0.1, items = {"I510"}},
+				{name = "resources", chance = 2.5, items = {"I01J"}},
 			}},
 		}},
 	}

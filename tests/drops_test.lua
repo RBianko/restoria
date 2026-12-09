@@ -38,7 +38,7 @@ local function bossRow(id)
 	end
 end
 
-check(#Drops.creeps == 19, "19 creep rows, got " .. #Drops.creeps)
+check(#Drops.creeps == 21, "21 creep rows, got " .. #Drops.creeps)
 
 local function describe(r)
 	local groups = {}
@@ -54,29 +54,42 @@ end
 
 local TABLE = {
 	n001 = "materials 10: I01F; gear 5: I00F,I00I",
-	n002 = "gear 5: I00C,I008,I00G",
-	n005 = "materials 10: I01F; gear 5: I00A,I015",
+	n002 = "gear 5: I00C,I008,I00G; resources 2.5: I01F",
+	n005 = "materials 10: I01F; gear 5: I00A,I015; resources 2.5: I01H",
 	n009 = "materials 10: I01F; gear 5: I00H*5,I00D*6",
-	n007 = "materials 10: I01F; gear 5: I00J,I02C,I01P",
-	n00H = "materials 10: I01H; gear 5: I018*10,I00B*5,I000*5",
-	n00C = "recipes 2.5: I01M; gear 5: I02H,I00B,I000; crafted 0.1: I01L",
-	n00D = "recipes 2.5: I01N; gear 5: I02G,I02E,I00L; crafted 0.1: I01O",
-	n006 = "recipes 2.5: I02R,I025,I02W,I022; crafted 0.4: I02N,I024,I027,I01E",
-	n003 = "recipes 2.5: I02T,I01T,I01A,I02Q; crafted 0.4: I02O,I01Q,I021,I026",
-	ngh2 = "recipes 2.5: I044,I045; materials 10: I03I; gear 1: I03C",
-	ndmu = "recipes 2.5: I045; materials 12: I03I; gear 2: I039,I03A",
+	n007 = "materials 10: I01F; gear 5: I00J,I02C,I01P; resources 2.5: I01U",
+	n00H = "materials 10: I01H; gear 5: I018*10,I00B*5,I000*5; resources 2.5: I016",
+	n00C = "recipes 2.5: I01M; gear 5: I02H,I00B,I000; crafted 0.1: I01L; resources 2.5: I016",
+	n00D = "recipes 2.5: I01N; gear 5: I02G,I02E,I00L; crafted 0.1: I01O; resources 2.5: I01F,I016",
+	n006 = "recipes 2.5: I02R,I025,I02W,I022; crafted 0.4: I02N,I024,I027,I01E; resources 2.5: I01U",
+	n003 = "recipes 2.5: I02T,I01T,I01A,I02Q; crafted 0.4: I02O,I01Q,I021,I026; resources 2.5: I01F",
+	n00J = "resources 2.5: I01I,I01K",
+	n00K = "resources 2.5: I01I,I023",
+	ngh2 = "recipes 2.5: I044,I045; materials 10: I03I; gear 1: I03C; resources 2.5: I01I",
+	ndmu = "recipes 2.5: I045; materials 12: I03I; gear 2: I039,I03A; resources 2.5: I01K,I023",
 	n019 = "recipes 2.5: I561*0.75,I562*0.75,I044*0.5; materials 14: I03I; crafted 0.2: I03R,I03U",
 	n01A = "recipes 2.5: I560,I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N,I03U",
 	n5C1 = "recipes 2.5: I555; materials 12: I540; gear 2: I502,I500",
 	n5C4 = "recipes 2.5: I565*0.75,I555*0.5; materials 12: I540*12,I541*10; gear 1: I503; crafted 0.1: I516",
-	n5C5 = "recipes 2.5: I554,I553*0.5; materials 14: I540; gear 1: I505",
+	n5C5 = "recipes 2.5: I554,I553*0.5; materials 14: I540; gear 1: I505; resources 2.5: I01I",
 	n5C6 = "recipes 2.5: I564*0.75,I554*0.5; materials 14: I540*14,I542*10; gear 0.5: I505; crafted 0.1: I513",
-	n5C7 = "recipes 2.5: I563,I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510",
+	n5C7 = "recipes 2.5: I563,I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510; resources 2.5: I01J",
 }
 for unit, expected in pairs(TABLE) do
 	check(row(unit) ~= nil and describe(row(unit)) == expected, unit .. " groups: " .. (row(unit) and describe(row(unit)) or "missing"))
 end
 local EARLY = {["Wolf Forest"] = true, ["Deep Forest"] = true, ["Poisonous Lands"] = true, ["Magic Grove"] = true}
+local LOW = {I01F = true, I01H = true, I01G = true, I01U = true, I016 = true}
+local MID = {I01I = true, I01J = true, I01K = true, I01V = true, I023 = true}
+local function groupNamed(r, name)
+	for _, g in ipairs(r.groups) do
+		if g.name == name then
+			return g.entries
+		end
+	end
+	return {}
+end
+local resourceZones = {}
 for _, r in ipairs(Drops.creeps) do
 	for _, g in ipairs(r.groups) do
 		if g.name == "recipes" then
@@ -85,12 +98,32 @@ for _, r in ipairs(Drops.creeps) do
 			check(g.chance >= 10, r.unit .. ": materials roll at 10 % or more")
 		elseif g.name == "gear" then
 			check(not EARLY[r.zone] or g.chance == 5, r.unit .. ": gear rolls at 5 % up to Magic Grove")
+		elseif g.name == "resources" then
+			check(g.chance == 2.5, r.unit .. ": resources roll at 2.5 %")
+			local tier = EARLY[r.zone] and LOW or MID
+			for _, e in ipairs(g.entries) do
+				check(tier[e.code] and e.weight == 1, r.unit .. ": " .. e.code .. " is a " .. (EARLY[r.zone] and "low" or "mid") .. " tier material at weight 1")
+				for _, m in ipairs(groupNamed(r, "materials")) do
+					check(m.code ~= e.code, r.unit .. ": resources repeat the materials item " .. e.code)
+				end
+			end
+			resourceZones[r.zone] = (resourceZones[r.zone] or 0) + 1
 		else
 			check(g.name == "crafted" and g.chance <= 0.5, r.unit .. ": crafted items at 0.5 % at most")
 		end
 	end
 end
 check(row("n006").zone == "Magic Grove" and row("n001").zone == "Wolf Forest", "zones")
+local creepZones, resourceRows = {}, 0
+for _, r in ipairs(Drops.creeps) do
+	creepZones[r.zone] = true
+end
+for zone in pairs(creepZones) do
+	check((resourceZones[zone] or 0) >= 2, zone .. ": resources on at least two creep types")
+	resourceRows = resourceRows + resourceZones[zone]
+end
+check(resourceRows == 14, "resources on 14 of 21 creep types, got " .. resourceRows)
+check(row("n00J").zone == "Bandit Camps" and row("n00K").zone == "Bandit Camps", "Bandits and Burgals drop in the Bandit Camps")
 
 local BOSS_IDS = {"vulfern", "bernaoz", "taro", "amatista", "noaru", "cospar", "askara", "cronk", "balar", "grif"}
 check(#Drops.bosses == 10, "10 boss rows")
@@ -523,7 +556,8 @@ Drops.init()
 
 created = {}
 onDeath({typeId = "n003", x = 10, y = 20})
-check(#created == 2 and created[1].code == "I02T" and created[2].code == "I02O" and created[1].x == 10 and created[1].y == 20 and effects == 1,
+check(#created == #row("n003").groups and created[1].code == "I02T" and created[2].code == "I02O" and created[3].code == "I01F"
+	and created[1].x == 10 and created[1].y == 20 and effects == 1,
 	"a Wild Owl drops the first item of each group at the death point, with one effect")
 created = {}
 onDeath({typeId = "n003", x = 10, y = 20, hidden = true})
@@ -597,7 +631,7 @@ check(codes(created) == "I029,I029,I029,I029,I596,I58D,I595,I038,I581",
 check(table.concat(shown, "|", 5, #shown - 1) == "name:I029 x4|name:I596|name:I58D|name:I595|name:I038|name:I581", "Cospar announce")
 created = {}
 onDeath({typeId = "n5C7", x = 0, y = 0})
-check(codes(created) == "I563,I540,I500,I510", "an Abomination drops one item of each of its four groups")
+check(codes(created) == "I563,I540,I500,I510,I01J", "an Abomination drops one item of each of its five groups")
 
 -- A zone whose objects are missing (another lane's creeps, a boss not defined yet) must not cost the other zones their loot.
 bosses.grif = nil
@@ -612,7 +646,7 @@ check(not okInit and tostring(initErr):find("rows skipped", 1, true) and tostrin
 check(not bossRow("grif").live and not row("n5C1").live and row("n5C4").live and bossRow("balar").live, "only broken rows are off")
 created = {}
 onDeath({typeId = "n003", x = 1, y = 1})
-check(#created == 2, "other zones still drop after a skipped row")
+check(#created == #row("n003").groups, "other zones still drop after a skipped row")
 created = {}
 onDeath({typeId = "n5C1", x = 1, y = 1})
 check(#created == 0, "a skipped creep row drops nothing")

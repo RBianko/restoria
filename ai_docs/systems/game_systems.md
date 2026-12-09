@@ -99,6 +99,12 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
     where that was above 10 (tuned by level); `gear` = everything else (equipment and consumables), 5 % up to Magic Grove,
     the old sum of the gear rows in Frozen Valley and The Deadly Way; `crafted` = finished craft results, the old sum
     (0.1 % per item, the group at most 0.5 %). Weights inside a group are the old per-item chances, so proportions hold.
+  - **`resources`** (owner 2026-12-09, "точечно"): 2.5 %, equal weights, on 14 of the 21 creep types (two per zone): low
+    tier materials (Animal Skin I01F, Torn Cloth I01H, Iron Ore I01G, Wood I01U, Thread I016) in the zones up to Magic
+    Grove, mid tier (Cloth I01I, Leather I01J, Steel I01K, Treated Wood I01V, Sharpening Stone I023) from the Bandit Camps
+    on, picked by the creep's theme (beasts skin / leather, spiders thread, humanoids and bandits cloth / steel /
+    sharpening stone, forest things wood, undead cloth / steel); never an item of the creep's `materials` group, never a
+    high-tier material or an Enhancement Stone (`tests/drops_test.lua`, `tests/item_rules_test.py`).
   - **Boss groups** (owner 2026-12-07, `design/boss_loot.md`): a boss row `{boss = "<Boss.define id>", groups = {...}}`
     is a list of groups, each exactly one kind: `always = true` (every open entry drops), `slot = true` (draws
     `Drops.slotSize(players)` different open entries by weight: 1 at 1-3 players, 2 at 4-7) or `chance = n` (the creep
@@ -165,24 +171,26 @@ its weight / the group's summed weights (a Sowuh recipe: 2.5 x 1/4 = 0.625 %). "
 | Zone | Creep | Groups: chance %, items (weight where not 1) | Any |
 |---|---|---|---|
 | Wolf Forest | `n001` Forest wolf | materials 10: I01F; gear 5: I00F, I00I | 14.5 |
-| | `n002` Big wolf | gear 5: I00C, I008, I00G | 5 |
-| | `n005` Old Wolf | materials 10: I01F; gear 5: I00A, I015 | 14.5 |
+| | `n002` Big wolf | gear 5: I00C, I008, I00G; resources 2.5: I01F | 7.38 |
+| | `n005` Old Wolf | materials 10: I01F; gear 5: I00A, I015; resources 2.5: I01H | 16.64 |
 | Deep Forest | `n009` Beorn | materials 10: I01F; gear 5: I00H 5, I00D 6 | 14.5 |
-| | `n007` Evil beorn | materials 10: I01F; gear 5: I00J, I02C, I01P | 14.5 |
-| | `n00H` Beorn Shaman | materials 10: I01H; gear 5: I018 10, I00B 5, I000 5 | 14.5 |
-| Poisonous Lands | `n00C` Spider | recipes 2.5: I01M; gear 5: I02H, I00B, I000; crafted 0.1: I01L | 7.47 |
-| | `n00D` Poisonous spider | recipes 2.5: I01N; gear 5: I02G, I02E, I00L; crafted 0.1: I01O | 7.47 |
-| Magic Grove | `n006` Sowuh | recipes 2.5: I02R, I025, I02W, I022; crafted 0.4: I02N, I024, I027, I01E | 2.89 |
-| | `n003` Wild Owl | recipes 2.5: I02T, I01T, I01A, I02Q; crafted 0.4: I02O, I01Q, I021, I026 | 2.89 |
-| Frozen Valley | `ngh2` Cold Ghost | recipes 2.5: I044, I045; materials 10: I03I; gear 1: I03C | 13.13 |
-| | `ndmu` Fallen Guardian | recipes 2.5: I045; materials 12: I03I; gear 2: I039, I03A | 15.92 |
+| | `n007` Evil beorn | materials 10: I01F; gear 5: I00J, I02C, I01P; resources 2.5: I01U | 16.64 |
+| | `n00H` Beorn Shaman | materials 10: I01H; gear 5: I018 10, I00B 5, I000 5; resources 2.5: I016 | 16.64 |
+| Poisonous Lands | `n00C` Spider | recipes 2.5: I01M; gear 5: I02H, I00B, I000; crafted 0.1: I01L; resources 2.5: I016 | 9.78 |
+| | `n00D` Poisonous spider | recipes 2.5: I01N; gear 5: I02G, I02E, I00L; crafted 0.1: I01O; resources 2.5: I01F, I016 | 9.78 |
+| Magic Grove | `n006` Sowuh | recipes 2.5: I02R, I025, I02W, I022; crafted 0.4: I02N, I024, I027, I01E; resources 2.5: I01U | 5.32 |
+| | `n003` Wild Owl | recipes 2.5: I02T, I01T, I01A, I02Q; crafted 0.4: I02O, I01Q, I021, I026; resources 2.5: I01F | 5.32 |
+| Bandit Camps | `n00J` Bandit | resources 2.5: I01I, I01K | 2.5 |
+| | `n00K` Burgal | resources 2.5: I01I, I023 | 2.5 |
+| Frozen Valley | `ngh2` Cold Ghost | recipes 2.5: I044, I045; materials 10: I03I; gear 1: I03C; resources 2.5: I01I | 15.3 |
+| | `ndmu` Fallen Guardian | recipes 2.5: I045; materials 12: I03I; gear 2: I039, I03A; resources 2.5: I01K, I023 | 18.02 |
 | | `n019` Frost Wraith | recipes 2.5: I561 0.75, I562 0.75, I044 0.5; materials 14: I03I; crafted 0.2: I03R, I03U | 16.32 |
 | | `n01A` Frostbound Guardian | recipes 2.5: I560, I562; materials 16: I03I; gear 0.5: I039; crafted 0.2: I03N, I03U | 18.67 |
 | The Deadly Way | `n5C1` Bonewalker | recipes 2.5: I555; materials 12: I540; gear 2: I502, I500 | 15.92 |
 | | `n5C4` Plague Ghoul | recipes 2.5: I565 0.75, I555 0.5; materials 12: I540 12, I541 10; gear 1: I503; crafted 0.1: I516 | 15.14 |
-| | `n5C5` Necrotic Acolyte | recipes 2.5: I554, I553 0.5; materials 14: I540; gear 1: I505 | 16.99 |
+| | `n5C5` Necrotic Acolyte | recipes 2.5: I554, I553 0.5; materials 14: I540; gear 1: I505; resources 2.5: I01I | 19.06 |
 | | `n5C6` Wailing Banshee | recipes 2.5: I564 0.75, I554 0.5; materials 14: I540 14, I542 10; gear 0.5: I505; crafted 0.1: I513 | 16.65 |
-| | `n5C7` Plague Abomination | recipes 2.5: I563, I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510 | 22.47 |
+| | `n5C7` Plague Abomination | recipes 2.5: I563, I553; materials 20: I540; gear 0.5: I500; crafted 0.1: I510; resources 2.5: I01J | 24.41 |
 
 Crafted items (owner rule 2026-12-02): every `RECIPES` result comes finished only from bosses. A creep row drops the
 recipe scroll instead, and the finished item at 0.1 % (the cap is 0.5 %, `tests/item_rules_test.py`). Set pieces that drop
@@ -190,7 +198,9 @@ from creeps (one per Frozen Valley and Deadly Way set) got their own recipes I56
 stay boss-only.
 
 The Deadly Way creep types come from the game lane; the helpers `n5C2` Bone Pile and `n5C3` Risen Bonewalker have no row
-(`CreepRespawn.helper` forbids it). Zone names are labels (teleport destinations by creep position); Bandit Camps (`n00J`, `n00K`) have no drops yet.
+(`CreepRespawn.helper` forbids it). Zone names are labels (teleport destinations by creep position). The Bandit Camps row (`n00J` Bandit, `n00K` Burgal,
+2026-12-09) holds only the `resources` group; the four stock Draenei placed there (`ndrd`, `ndrf`,
+`ndrs`, `ndrw`) have no row.
 Boss rows (owner 2026-12-07, `design/boss_loot.md` section 2; pinned by `tests/drops_test.lua` `BOSS_TABLE`). Weights in
 slots; `always` and material counts are for 3 participants and scale (`scaled = true`); the `unique` group and the slots
 never scale. Chain trophies (`Chain.STEPS`) go into a `trophies` always group that does not scale, gated by
