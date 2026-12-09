@@ -274,7 +274,11 @@ do
 		end
 		local replacement = code:sub(i, i) == "a" and "b" or "a"
 		expectFail("tampered", "-load " .. code:sub(1, i - 1) .. replacement .. code:sub(i + 1))
-		expectFail("empty", "-load ")
+		AT_Chat(P, "-load ")
+		local menu = SaveSlots.menu(P)
+		AT_Check(menu ~= nil, "-load without a code opens the saves menu")
+		SaveSlots.click(P, menu.cancel)
+		AT_Check(hero() == loaded, "Cancel keeps the hero")
 		expectFail("foreign", "-load " .. SaveCodec.encode(values, "SomeoneElse"))
 		AT_Equal(udg_PetShow[1], 1, "pet show state after load")
 	end)

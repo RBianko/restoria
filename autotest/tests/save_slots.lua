@@ -1,0 +1,248 @@
+do
+	local P = Player(0)
+	-- Written by the old -save in game (2026-12-08); the literal codes of tests/save_load_test.lua are valid only in 64-bit Lua.
+	local LEGACY_OWNER = "Игрок"
+	local LEGACY_ELF = "deZ8-gMGF-AK9j-wTGT-ULfn-jwWU-dF99-QSaf-9xHE-Lvya-cZvN-Zkbz-48z"
+
+	local function newHero(code, level)
+		local x, y = GetRectCenterX(gg_rct_HeroSpawn1stVillage) + 400, GetRectCenterY(gg_rct_HeroSpawn1stVillage) - 400
+		local hero = CreateUnit(P, FourCC(code), x, y, 0)
+		SetUnitInvulnerable(hero, true)
+		SetHeroLevel(hero, level, false)
+		Professions.grantSkills(hero)
+		udg_HeroPlayer[1] = hero
+		udg_PetHero[1] = hero
+		return hero
+	end
+
+	local function freshRoot(tag)
+		SaveSlots.ROOT = AT_SaveRoot .. "\\" .. tag
+		SaveSlots.reload(P)
+		AT_Check(AT_WaitUntil(function() return SaveSlots.state(P) ~= "loading" end, 5, 0.05), tag .. ": slots never arrived")
+		AT_Equal(SaveSlots.state(P), "ready", tag .. ": slot state")
+	end
+
+	local function writeSlot(n, payload)
+		FileIO.write(SaveSlots.path(P, n), SlotFormat.fileStrings(payload, "autotest"))
+	end
+
+	local function chat(text)
+		local since = #AT_Messages
+		AT_Chat(P, text)
+		return since
+	end
+
+	local function lastMessage()
+		return AT_Messages[#AT_Messages] or ""
+	end
+
+	local function count(list)
+		local n = 0
+		for i = 1, SlotFormat.MAX_SLOTS do
+			if list[i] then
+				n = n + 1
+			end
+		end
+		return n
+	end
+
+	AT_Test("slots_file_round_trip", function()
+		local path = AT_SaveRoot .. "\\io\\round.txt"
+		local payload = SlotFormat.encodePayload({name = "io", seq = 1, played = 5, code = string.rep("abcD-", 80)})
+		AT_Check(payload ~= nil and #payload > 400, "long payload built")
+		FileIO.write(path, SlotFormat.fileStrings(payload, "Restoria save 'io': Druid level 45"))
+		AT_Equal(FileIO.read(path), payload, "payload through the file")
+		AT_Equal(FileIO.read(AT_SaveRoot .. "\\io\\missing.txt"), nil, "missing file")
+		FileIO.write(path, SlotFormat.fileStrings("RSL1|name=io|seq=2|played=0|code=x", nil))
+		AT_Equal(FileIO.read(path), payload, "a path read once keeps its first content for the game")
+		AT_Equal(BlzGetAbilityTooltip(FourCC("Amls"), 0) ~= FileIO.SENTINEL, true, "carrier restored")
+	end)
+
+	AT_Test("slots_boot_sync", function()
+		local hero = newHero("H00J", 20)
+		local warlock = SaveLoad.codeFor(P)
+		SetHeroLevel(hero, 25, false)
+		local later = SaveLoad.codeFor(P)
+		SaveSlots.ROOT = AT_SaveRoot .. "\\boot"
+		writeSlot(1, SlotFormat.encodePayload({name = "wl", seq = 3, played = 45000, code = warlock}))
+		writeSlot(2, SlotFormat.encodePayload({name = "stolen", seq = 9, played = 0, code = SaveCodec.encode({2, 1, 5, 0, 0, 0}, "Thief")}))
+		writeSlot(4, SlotFormat.encodePayload({name = "wl25", seq = 5, played = 60, code = later}))
+		freshRoot("boot")
+		local slots = SaveSlots.slots(P)
+		AT_Equal(count(slots), 3, "three slots")
+		AT_Equal(SaveSlots.label(slots[1]), "wl - Warlock 20 (12 h 30 min)", "label from the decoded code")
+		AT_Equal(SaveSlots.label(slots[4]), "wl25 - Warlock 25 (1 min)", "second label")
+		AT_Check(slots[2].damaged, "another player's code is damaged")
+		local since = chat("-saves")
+		AT_Check(AT_MessagesSince(since, "stolen - damaged save") ~= nil, "-saves lists the damaged slot")
+		AT_Check(AT_MessagesSince(since, "wl25 - Warlock 25, 1 min") ~= nil, "-saves line")
+		AT_Equal(SaveSlots.menu(P), nil, "no start menu for a player with a hero")
+		chat("-load")
+		local menu = SaveSlots.menu(P)
+		AT_Check(menu ~= nil, "-load opened the menu")
+		AT_Equal(#menu.buttons, 2, "two loadable slots")
+		AT_Equal(menu.newHero, nil, "no New hero button on -load")
+		AT_Equal(menu.slotOf[1], 4, "newest first")
+		AT_Equal(SaveSlots.click(P, menu.cancel), nil, "Cancel")
+		AT_Equal(udg_HeroPlayer[1], hero, "Cancel keeps the hero")
+		chat("-load")
+		menu = SaveSlots.menu(P)
+		AT_Equal(SaveSlots.click(P, menu.buttons[2]), 1, "clicked wl")
+		AT_Wait(0.3)
+		AT_Check(udg_HeroPlayer[1] ~= hero, "the menu loaded a hero")
+		AT_Equal(GetHeroLevel(udg_HeroPlayer[1]), 20, "slot wl level")
+		AT_Equal(SaveSlots.bound(P), 1, "bound to wl")
+		SetUnitInvulnerable(udg_HeroPlayer[1], true)
+	end)
+
+	AT_Test("slots_start_menu", function()
+		newHero("H00J", 12)
+		SaveSlots.ROOT = AT_SaveRoot .. "\\start"
+		writeSlot(3, SlotFormat.encodePayload({name = "go", seq = 1, played = 0, code = SaveLoad.codeFor(P)}))
+		local keep = udg_HeroPlayer[1]
+		udg_HeroPlayer[1] = nil
+		local seen = nil
+		local open = SaveSlots.openMenu
+		SaveSlots.openMenu = function(p, atStart)
+			local shown = open(p, atStart)
+			local menu = SaveSlots.menu(p)
+			seen = {atStart = atStart, buttons = menu and #menu.buttons, newHero = menu and menu.newHero ~= nil}
+			if menu then
+				SaveSlots.click(p, menu.newHero)
+			end
+			return shown
+		end
+		local ok, err = pcall(freshRoot, "start")
+		SaveSlots.openMenu = open
+		udg_HeroPlayer[1] = keep
+		AT_Check(ok, err)
+		AT_Check(seen ~= nil and seen.atStart, "start menu opened when the slots arrived")
+		AT_Equal(seen.buttons, 1, "one slot button")
+		AT_Check(seen.newHero, "New hero button")
+		AT_Equal(SaveSlots.menu(P), nil, "New hero closed the menu")
+		AT_Equal(udg_HeroPlayer[1], keep, "New hero loads nothing")
+	end)
+
+	AT_Test("slots_save_named_then_load", function()
+		freshRoot("named")
+		local hero = newHero("H00J", 20)
+		local it = CreateItem(FourCC("I00H"), GetUnitX(hero), GetUnitY(hero))
+		Items.bind(it, P)
+		UnitAddItem(hero, it)
+		SetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD, 555)
+		chat("-save T1")
+		AT_Equal(lastMessage(), "|cffffcc00Saved as 't1'.|r Load it with -load t1", "saved")
+		local slots = SaveSlots.slots(P)
+		AT_Equal(slots[1].name, "t1", "slot 1")
+		AT_Equal(FileIO.read(SaveSlots.path(P, 1)), slots[1].raw, "file content matches the table")
+		AT_Equal(SaveCodec.decode(slots[1].code, GetPlayerName(P))[3], 20, "code holds level 20")
+		SetHeroLevel(hero, 30, false)
+		RemoveItem(it)
+		SetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD, 0)
+		local since = chat("-load t1")
+		AT_Wait(0.3)
+		AT_Equal(AT_MessagesSince(since, "Load failed"), nil, "load failed")
+		local loaded = udg_HeroPlayer[1]
+		SetUnitInvulnerable(loaded, true)
+		AT_Check(loaded ~= hero, "new hero")
+		AT_Equal(GetHeroLevel(loaded), 20, "level back")
+		AT_Equal(GetPlayerState(P, PLAYER_STATE_RESOURCE_GOLD), 555, "gold back")
+		local items = 0
+		EnumItemsInRect(gg_rct_LoadingAreaRed, nil, function()
+			if GetItemTypeId(GetEnumItem()) == FourCC("I00H") and Items.ownerOf(GetEnumItem()) == P then
+				items = items + 1
+			end
+		end)
+		AT_Equal(items, 1, "item back")
+		AT_Equal(SaveSlots.bound(P), 1, "bound to t1")
+		since = chat("-load nope")
+		AT_Equal(lastMessage(), "No save called 'nope'. Your saves: t1.", "unknown name")
+	end)
+
+	AT_Test("slots_default_name_guard", function()
+		freshRoot("guard")
+		newHero("H00J", 20)
+		chat("-save")
+		AT_Equal(lastMessage(), "|cffffcc00Saved as 'warlock'.|r Load it with -load warlock", "class name by default")
+		chat("-save")
+		AT_Equal(lastMessage(), "|cffffcc00Saved over 'warlock'.|r", "bound slot")
+		local code = AT_LastSaveCode
+		chat("-load " .. code)
+		AT_Wait(0.3)
+		SetUnitInvulnerable(udg_HeroPlayer[1], true)
+		AT_Equal(SaveSlots.bound(P), nil, "a code load binds nothing")
+		AT_LastSaveCode = nil
+		chat("-save")
+		AT_Check(AT_LastSaveCode ~= nil, "the code is still printed")
+		AT_Equal(lastMessage(), "|cffff4040Slot 'warlock' holds another hero:|r -save warlock to overwrite it or -save <new name>.", "guard")
+		AT_Equal(count(SaveSlots.slots(P)), 1, "nothing written")
+		chat("-save bad-name")
+		AT_Equal(lastMessage(), "|cffff4040Save names use letters a-z, digits and _ (up to 12).|r", "name rule")
+	end)
+
+	AT_Test("slots_full", function()
+		freshRoot("full")
+		newHero("H00J", 20)
+		for i = 1, SlotFormat.MAX_SLOTS do
+			chat("-save s" .. i)
+		end
+		AT_Equal(count(SaveSlots.slots(P)), SlotFormat.MAX_SLOTS, "ten slots")
+		chat("-save s11")
+		AT_Equal(lastMessage(), "|cffff4040All 10 slots are used:|r -delete <name> or save over one.", "full")
+		chat("-save s4")
+		AT_Equal(lastMessage(), "|cffffcc00Saved over 's4'.|r", "save over one still works")
+	end)
+
+	AT_Test("slots_delete_and_backup", function()
+		freshRoot("delete")
+		local hero = newHero("H00J", 20)
+		chat("-save d1")
+		local first = SaveSlots.slots(P)[1].raw
+		SetHeroLevel(hero, 22, false)
+		chat("-save d1")
+		AT_Equal(lastMessage(), "|cffffcc00Saved over 'd1'.|r", "overwrite")
+		AT_Equal(FileIO.read(SaveSlots.backupPath(P, 1)), first, "backup holds the overwritten payload")
+		chat("-delete d1")
+		AT_Equal(lastMessage(), "Type -delete d1 again within 15 s to delete Warlock 22.", "asks first")
+		AT_Check(SaveSlots.slots(P)[1], "not deleted yet")
+		chat("-delete d1")
+		AT_Equal(lastMessage(), "|cffffcc00Deleted 'd1'.|r", "deleted")
+		AT_Equal(SaveSlots.slots(P)[1], false, "slot empty")
+		AT_Equal(SaveSlots.bound(P), nil, "unbound")
+		chat("-load d1")
+		AT_Equal(lastMessage(), "No save called 'd1'. You have no saves yet: -save <name>.", "gone")
+	end)
+
+	AT_Test("slots_old_codes_load", function()
+		newHero("H001", 1)
+		local name = GetPlayerName(P)
+		SetPlayerName(P, LEGACY_OWNER)
+		local ok, err = pcall(function()
+			local since = chat("-load " .. LEGACY_ELF)
+			AT_Wait(0.3)
+			AT_Equal(AT_MessagesSince(since, "Load failed"), nil, "legacy code loads")
+			AT_Equal(GetUnitTypeId(udg_HeroPlayer[1]), FourCC("H002"), "Elf")
+			AT_Equal(GetHeroLevel(udg_HeroPlayer[1]), 50, "level 50")
+			AT_Equal(SaveSlots.bound(P), nil, "a code load binds no slot")
+			SetUnitInvulnerable(udg_HeroPlayer[1], true)
+		end)
+		SetPlayerName(P, name)
+		AT_Check(ok, err)
+	end)
+
+	AT_Test("slots_engine_facts", function()
+		local got = {}
+		local t = CreateTrigger()
+		BlzTriggerRegisterPlayerSyncEvent(t, P, "RSLF", false)
+		TriggerAddAction(t, function()
+			got[#got + 1] = BlzGetTriggerSyncData()
+		end)
+		BlzSendSyncData("RSLF", "a\nb|c=d")
+		BlzSendSyncData("RSLF", string.rep("x", 300))
+		AT_Check(AT_WaitUntil(function() return #got >= 2 end, 3, 0.05), "sync events fired")
+		DestroyTrigger(t)
+		AT_Equal(got[1], "a\nb|c=d", "newline and separators survive the sync")
+		AT_Log("FACT sync_data_over_255 = " .. #got[2] .. " bytes arrive")
+		AT_Check(#got[2] <= 255, "data over 255 bytes is cut")
+	end)
+end

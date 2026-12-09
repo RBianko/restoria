@@ -65,4 +65,4 @@ tests/boss_uniques_game.lua
 tests/grif_name.lua
 tests/item_tint.lua
 tests/crit_pop.lua
-tests/save_probe.lua
+tests/save_slots.lua
