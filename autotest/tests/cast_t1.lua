@@ -13,19 +13,19 @@ do
 		A003 = {hero = "H002", order = "drunkenhaze", time = 1.0, kind = "damage", cd = 8, range = {400, 400, 400, 400, 400}, mana = {15, 17, 19, 21, 23},
 			button = {1, 2, 0, 0}, dummy = "A3E1", stun = {0.1, 0.1, 0.1, 0.1, 0.1}, missile = 800,
 			missileArt = "Abilities\\Weapons\\MurgulMagicMissile\\MurgulMagicMissile.mdl"},
-		A00T = {hero = "H00F", order = "possession", time = 1.5, kind = "damage", cd = 7, range = {550, 550, 550, 550, 550}, mana = {20, 25, 30, 35, 40},
+		A00T = {hero = "H00F", order = "possession", time = 1.5, kind = "damage", cd = 1.5, range = {550, 550, 550, 550, 550}, mana = {7, 8, 10, 12, 13},
 			button = {1, 2, 0, 0}, art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl", lightning = "CLPB"},
-		A01J = {hero = "H00J", order = "hex", time = 2.0, kind = "damage", cd = 12, range = {600, 600, 600, 600, 600}, mana = {25, 30, 35, 40, 45},
+		A01J = {hero = "H00J", order = "hex", time = 1.75, kind = "damage", cd = 1.75, range = {600, 600, 600, 600, 600}, mana = {5, 6, 7, 8, 9},
 			button = {1, 2, 1, 0}, dummy = "A3E2", stun = {1.0, 1.0, 1.25, 1.25, 1.5}, buff = "B00N", missile = 1000,
 			missileArt = "Abilities\\Spells\\Undead\\OrbOfDeath\\AnnihilationMissile.mdl"},
-		A016 = {hero = "H00E", order = "controlmagic", time = 1.5, kind = "heal", cd = 5, range = {450, 450, 450, 500, 550}, mana = {15, 20, 25, 30, 35},
+		A016 = {hero = "H00E", order = "controlmagic", time = 1.5, kind = "heal", cd = 1.5, range = {450, 450, 450, 500, 550}, mana = {7, 9, 11, 14, 16},
 			button = {0, 2, 0, 0}, art = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"},
 		A01O = {hero = "H00E", order = "transmute", time = 2.0, kind = "heal", cd = 10, range = {450, 450, 450, 450, 450}, mana = {40, 45, 50, 55, 60},
 			button = {1, 2, 0, 0}, art = "Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl", lightning = "HWPB", area = 250},
-		A01H = {hero = "H00G", order = "sleep", time = 1.5, kind = "damage", cd = 9, range = {450, 450, 450, 450, 450}, mana = {25, 30, 35, 40, 45},
+		A01H = {hero = "H00G", order = "sleep", time = 1.5, kind = "damage", cd = 1.5, range = {450, 450, 450, 450, 450}, mana = {8, 9, 10, 12, 14},
 			button = {0, 2, 0, 0}, dummy = "A3E3", stun = {1.0, 1.0, 1.5, 1.5, 1.5}, buff = "B00L", missile = 0,
 			targetArt = "Abilities\\Spells\\Other\\Monsoon\\MonsoonBoltTarget.mdl"},
-		A01G = {hero = "H00H", order = "magicleash", time = 1.5, kind = "damage", cd = 8, range = {550, 550, 550, 550, 550}, mana = {20, 25, 30, 35, 40},
+		A01G = {hero = "H00H", order = "magicleash", time = 1.5, kind = "damage", cd = 1.5, range = {550, 550, 550, 550, 550}, mana = {7, 8, 10, 12, 13},
 			button = {0, 2, 0, 0}, dummy = "A3E4", slow = {1.5, 1.5, 1.5, 1.5, 1.5}, buff = "B00J", missile = 1200,
 			missileArt = "Abilities\\Weapons\\LichMissile\\LichMissile.mdl"},
 		A01M = {hero = "H00H", order = "darkconversion", time = 2.0, kind = "damage", cd = 8, range = {500, 500, 500, 500, 500}, mana = {25, 35, 45, 55, 65},
@@ -33,10 +33,10 @@ do
 			missileArt = "Abilities\\Weapons\\RedDragonBreath\\RedDragonMissile.mdl"},
 	}
 	local ORDER = {"A000", "A001", "A003", "A00T", "A01J", "A016", "A01O", "A01H", "A01G", "A01M"}
-	-- Damage and heal numbers before the cast-time change (owner 2026-12-03: unchanged).
+	-- L1 and L5 numbers; the five fillers carry the caster rebalance rows, the cooldown is the cast time.
 	local NUMBERS = {
-		A00T = {55, 1.15, 135, 1.50}, A01J = {60, 1.30, 145, 1.60}, A016 = {45, 0.95, 110, 1.25}, A01O = {85, 1.95, 225, 2.45},
-		A01H = {45, 1.00, 120, 1.35}, A01G = {90, 2.00, 235, 2.55}, A01M = {105, 2.20, 265, 2.85},
+		A00T = {25, 0.50, 60, 0.70}, A01J = {20, 0.45, 50, 0.55}, A016 = {20, 0.45, 50, 0.55}, A01O = {85, 1.95, 225, 2.45},
+		A01H = {20, 0.45, 55, 0.60}, A01G = {35, 0.80, 95, 1.00}, A01M = {105, 2.20, 265, 2.85},
 	}
 
 	local hits, heals, events, lightnings, effects = {}, {}, {}, {}, {}

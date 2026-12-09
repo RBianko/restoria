@@ -467,8 +467,8 @@ do
 			SetUnitAbilityLevel(probe, id, level)
 			return int and intField(probe, code, field, level) or realField(probe, code, field, level)
 		end
-		local cooldowns = {A009 = 10, A01J = 12, A01K = 12, A01I = 8, A00T = 7, A01H = 9, A00W = 15, A01M = 8, A01G = 8, A01F = 12,
-			A01N = 7, A01D = 15, A01C = 10, A05T = 8, A016 = 5, A01O = 10, A00R = 12, A01R = 15}
+		local cooldowns = {A009 = 10, A01J = 1.75, A01K = 12, A01I = 8, A00T = 1.5, A01H = 1.5, A00W = 15, A01M = 8, A01G = 1.5, A01F = 12,
+			A01N = 7, A01D = 15, A01C = 10, A05T = 8, A016 = 1.5, A01O = 10, A00R = 12, A01R = 15}
 		local zeroed = {A01K = {"Udc1"}, A01I = {"Nab4"},
 			A00W = {"Nab4"}, A009 = {"Htb1"}, A01D = {"Wrs1"}, A01F = {"Eer1"}, A01N = {"Efk1"}, A01C = {"Efk1"}, A05T = {"Owk3"},
 			A00R = {"Inf1", "Inf4"}, A01R = {"Inf4"}}

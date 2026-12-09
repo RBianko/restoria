@@ -195,6 +195,9 @@ do
 			state.charged = state.mana
 			SetUnitState(caster, UNIT_STATE_MANA, math.max(0.00, GetUnitState(caster, UNIT_STATE_MANA) - state.mana))
 		end
+		if state.fillerCooldown ~= nil then
+			BlzEndUnitAbilityCooldown(caster, id)
+		end
 		CastBar.stop(state, "done")
 		SafeCall(state.def.handler, caster, state.target, state.level, state.x, state.y)
 		Spells.cast(caster, id, state.target, state.level, state.x, state.y)
@@ -375,6 +378,7 @@ do
 		end
 		local cooldown = Cast.fillerCooldown(def, time)
 		if cooldown ~= nil then
+			state.fillerCooldown = cooldown
 			BlzStartUnitAbilityCooldown(caster, id, cooldown)
 		end
 		emit("start", state)

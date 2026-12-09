@@ -2407,6 +2407,9 @@ do
 			state.charged = state.mana
 			SetUnitState(caster, UNIT_STATE_MANA, math.max(0.00, GetUnitState(caster, UNIT_STATE_MANA) - state.mana))
 		end
+		if state.fillerCooldown ~= nil then
+			BlzEndUnitAbilityCooldown(caster, id)
+		end
 		CastBar.stop(state, "done")
 		SafeCall(state.def.handler, caster, state.target, state.level, state.x, state.y)
 		Spells.cast(caster, id, state.target, state.level, state.x, state.y)
@@ -2587,6 +2590,7 @@ do
 		end
 		local cooldown = Cast.fillerCooldown(def, time)
 		if cooldown ~= nil then
+			state.fillerCooldown = cooldown
 			BlzStartUnitAbilityCooldown(caster, id, cooldown)
 		end
 		emit("start", state)
@@ -16320,20 +16324,20 @@ SkillScaling = {
 do
 	local ROWS = {
 		{code = "A009", kind = "damage", shape = "nuke", stat = "STR", damage = "physical", flat = {50, 70, 85, 100, 120}, k = {1.15, 1.30, 1.40, 1.45, 1.45}},
-		{code = "A01J", kind = "damage", shape = "nuke", stat = "INT", flat = {60, 85, 105, 130, 145}, k = {1.30, 1.45, 1.50, 1.60, 1.60}, castTime = 2.0, label = "Magic of Darkness"},
+		{code = "A01J", kind = "damage", shape = "nuke", stat = "INT", flat = {20, 30, 35, 45, 50}, k = {0.45, 0.50, 0.50, 0.55, 0.55}, castTime = 1.75, label = "Magic of Darkness", filler = true},
 		{code = "A01K", kind = "damage", shape = "drain", stat = "INT", flat = {70, 100, 120, 145, 175}, k = {1.45, 1.60, 1.75, 1.80, 1.80}, selfHeal = 0.5},
 		{code = "A01I", kind = "damage", shape = "dot", stat = "INT", flat = {55, 75, 100, 115, 135}, k = {1.15, 1.30, 1.35, 1.45, 1.50}, duration = 3, ticks = 3},
-		{code = "A00T", kind = "damage", shape = "nuke", stat = "INT", flat = {55, 75, 100, 120, 135}, k = {1.15, 1.30, 1.35, 1.45, 1.50}, castTime = 1.5, label = "Lightning Strike"},
-		{code = "A01H", kind = "damage", shape = "nuke", stat = "INT", flat = {45, 70, 85, 105, 120}, k = {1.00, 1.15, 1.20, 1.30, 1.35}, castTime = 1.5, label = "Storm Magic"},
+		{code = "A00T", kind = "damage", shape = "nuke", stat = "INT", flat = {25, 35, 45, 55, 60}, k = {0.50, 0.60, 0.60, 0.65, 0.70}, castTime = 1.5, label = "Lightning Strike", filler = true},
+		{code = "A01H", kind = "damage", shape = "nuke", stat = "INT", flat = {20, 30, 40, 45, 55}, k = {0.45, 0.50, 0.55, 0.60, 0.60}, castTime = 1.5, label = "Storm Magic", filler = true},
 		{code = "A00W", kind = "damage", shape = "dot", stat = "INT", flat = {85, 120, 150, 195, 225}, k = {1.80, 2.10, 2.25, 2.35, 2.50}, duration = 5, ticks = 5},
 		{code = "A01M", kind = "damage", shape = "dot", stat = "INT", flat = {105, 145, 190, 235, 265}, k = {2.20, 2.55, 2.65, 2.80, 2.85}, duration = 3, ticks = 3, castTime = 2.0, label = "Fire Magic"},
-		{code = "A01G", kind = "damage", shape = "nuke", stat = "INT", flat = {90, 125, 170, 200, 235}, k = {2.00, 2.20, 2.35, 2.40, 2.55}, castTime = 1.5, label = "Ice Magic"},
+		{code = "A01G", kind = "damage", shape = "nuke", stat = "INT", flat = {35, 50, 70, 80, 95}, k = {0.80, 0.90, 0.95, 0.95, 1.00}, castTime = 1.5, label = "Ice Magic", filler = true},
 		{code = "A01F", kind = "damage", shape = "dot", stat = "AGI", damage = "physical", flat = {70, 100, 130, 160, 180}, k = {1.75, 2.05, 2.20, 2.35, 2.50}, duration = 1.5, ticks = 3},
 		{code = "A01N", kind = "damage", shape = "aoe", stat = "AGI", damage = "physical", flat = {30, 40, 55, 60, 75}, k = {0.70, 0.85, 0.90, 1.00, 1.00}, maxTargets = {3, 4, 5, 6, 7}},
 		{code = "A01D", kind = "damage", shape = "aoe", stat = "STR", damage = "physical", flat = {35, 50, 70, 80, 100}, k = {0.70, 0.85, 0.85, 0.90, 0.85}},
 		{code = "A01C", kind = "damage", shape = "aoe", stat = "INT", flat = {40, 55, 75, 90, 105}, k = {0.85, 1.00, 1.00, 1.05, 1.05}},
 		{code = "A05T", kind = "damage", shape = "backstab", stat = "INT", damage = "physical", flat = {60, 85, 115, 135, 160}, k = {1.45, 1.65, 1.75, 1.80, 1.90}},
-		{code = "A016", kind = "heal", shape = "heal", stat = "INT", flat = {45, 60, 80, 95, 110}, k = {0.95, 1.10, 1.15, 1.20, 1.25}, castTime = 1.5, label = "Magic of Light"},
+		{code = "A016", kind = "heal", shape = "heal", stat = "INT", flat = {20, 25, 35, 45, 50}, k = {0.45, 0.50, 0.50, 0.55, 0.55}, castTime = 1.5, label = "Magic of Light", filler = true},
 		{code = "A01O", kind = "heal", shape = "chain", stat = "INT", flat = {85, 125, 160, 190, 225}, k = {1.95, 2.15, 2.30, 2.40, 2.45}, targets = 3, growth = 1.2, castTime = 2.0, label = "Stream of Light"},
 		{code = "A00R", kind = "heal", shape = "hot", stat = "INT", flat = {90, 120, 155, 190, 225}, k = {1.90, 2.15, 2.30, 2.40, 2.45}, duration = 7, ticks = 7},
 		{code = "A01R", kind = "heal", shape = "hot", stat = "INT", flat = {65, 95, 125, 155, 180}, k = {1.45, 1.65, 1.75, 1.85, 1.95}, duration = 10, ticks = 10},
