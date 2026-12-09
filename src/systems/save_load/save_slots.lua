@@ -12,6 +12,7 @@ do
 	local LOADING = "Your saves are still loading."
 	local FAILED = "Saves could not be read this game; -save still gives a code."
 	local NO_SAVES = "You have no saves yet: -save <name>."
+	local UNAVAILABLE = "Save slots are only for players 1-7 in a user slot; -save still gives a code."
 
 	local eligible = {}
 	local state = {}
@@ -85,9 +86,19 @@ do
 		FileIO.write(slotPath(pid, n), SlotFormat.fileStrings(payload, summary))
 	end
 
+	-- Local only: the slot's text as read from disk on the owner's client (a damaged one is synced as "x").
+	local originals = {}
+
 	local function backup(pid, n, old)
-		if old and SlotFormat.isPayloadText(old.raw) then
-			FileIO.write(backupPath(pid, n), SlotFormat.fileStrings(old.raw, nil))
+		local text = originals[n] or (old and old.raw)
+		originals[n] = nil
+		if not old or text == nil or text == "" then
+			return
+		end
+		if SlotFormat.isPayloadText(text) then
+			FileIO.write(backupPath(pid, n), SlotFormat.fileStrings(text, nil))
+		else
+			FileIO.write(backupPath(pid, n), SlotFormat.rawStrings(text))
 		end
 	end
 
@@ -121,10 +132,21 @@ do
 		slots[pid] = nil
 		bound[pid] = nil
 		SlotSync.reset(p)
+		TimerStart(timeouts[pid], SaveSlots.TIMEOUT, false, function()
+			if state[pid] == "loading" then
+				state[pid] = "failed"
+			end
+		end)
 		if GetLocalPlayer() == p then
 			local raws = {}
 			for n = 1, MAX do
-				local raw = FileIO.read(slotPath(pid, n)) or ""
+				local ok, raw = pcall(FileIO.read, slotPath(pid, n))
+				if not ok then
+					FileIO.restore()
+					raw = "x"
+				end
+				raw = raw or ""
+				originals[n] = raw
 				if raw ~= "" and not SlotFormat.isPayloadText(raw) then
 					raw = "x"
 				end
@@ -132,11 +154,6 @@ do
 			end
 			SlotSync.send(SlotFormat.chunk(SlotFormat.serializeTable(raws)))
 		end
-		TimerStart(timeouts[pid], SaveSlots.TIMEOUT, false, function()
-			if state[pid] == "loading" then
-				state[pid] = "failed"
-			end
-		end)
 	end
 
 	function SaveSlots.reload(p)
@@ -169,8 +186,18 @@ do
 			show(p, 10, LOADING)
 		elseif s == "failed" then
 			show(p, 10, FAILED)
+		elseif s == nil then
+			show(p, 10, UNAVAILABLE)
 		end
 		return s == "ready"
+	end
+
+	local function closeMenu(p)
+		local menu = menus[pidOf(p)]
+		if menu.open then
+			menu.open = false
+			DialogDisplay(p, menu.dialog, false)
+		end
 	end
 
 	local function save(p, arg)
@@ -193,12 +220,13 @@ do
 			show(p, 10, "Your saves are still loading; the code above is your save.")
 			return
 		elseif state[pid] ~= "ready" then
-			show(p, 10, FAILED)
+			show(p, 10, state[pid] == nil and UNAVAILABLE or FAILED)
 			return
 		end
+		closeMenu(p)
 		local list = slots[pid]
 		local heroType = GetUnitTypeId(hero)
-		local fallback = SlotFormat.defaultName(className(heroType))
+		local fallback = SlotFormat.defaultNameOf(heroType)
 		local pick, err = SlotFormat.chooseSaveSlot(list, name, bound[pid], fallback)
 		if pick == nil then
 			if err == "full" then
@@ -272,7 +300,7 @@ do
 		menu.buttons, menu.slotOf = {}, {}
 		for k = 1, #list do
 			menu.buttons[k] = DialogAddButton(menu.dialog, SaveSlots.label(slots[pid][list[k]]), 0)
-			menu.slotOf[k] = list[k]
+			menu.slotOf[k] = slots[pid][list[k]].name
 		end
 		menu.newHero = atStart and DialogAddButton(menu.dialog, "New hero", 0) or nil
 		menu.cancel = DialogAddButton(menu.dialog, "Cancel", 0)
@@ -292,14 +320,15 @@ do
 		if not menu.open then
 			return nil
 		end
-		menu.open = false
-		DialogDisplay(p, menu.dialog, false)
+		closeMenu(p)
 		for k = 1, #menu.buttons do
 			if menu.buttons[k] == button then
-				local i = menu.slotOf[k]
-				if slots[pid][i] then
-					loadSlot(p, i)
+				local i = SlotFormat.find(slots[pid], menu.slotOf[k])
+				if i == nil or slots[pid][i].damaged then
+					show(p, 10, "That save is gone.")
+					return nil
 				end
+				loadSlot(p, i)
 				return i
 			end
 		end
@@ -369,7 +398,8 @@ do
 
 	local function delete(p, arg)
 		local pid = pidOf(p)
-		local name = SlotFormat.normalizeName(arg)
+		local number = arg:match("^#(%d%d?)$")
+		local name = number and arg or SlotFormat.normalizeName(arg)
 		if name == nil then
 			show(p, 10, NAME_RULE)
 			return
@@ -377,7 +407,15 @@ do
 		if not ready(p) then
 			return
 		end
-		local i = SlotFormat.find(slots[pid], name)
+		local i
+		if number then
+			i = math.tointeger(tonumber(number))
+			if i < 1 or i > MAX or not slots[pid][i] then
+				i = nil
+			end
+		else
+			i = SlotFormat.find(slots[pid], name)
+		end
 		if i == nil then
 			show(p, 10, "No save called '" .. name .. "'.")
 			return
@@ -390,6 +428,7 @@ do
 			return
 		end
 		pendingDelete[pid] = nil
+		closeMenu(p)
 		slots[pid][i] = false
 		if bound[pid] == i then
 			bound[pid] = nil
@@ -407,13 +446,11 @@ do
 			return
 		end
 		local command, arg = message:match("^(%S+)%s*(.-)%s*$")
-		command = command and command:lower() or ""
+		command = command and SlotFormat.lowerAscii(command) or ""
 		if command == "-save" then
 			save(p, arg)
 		elseif command == "-load" then
 			load(p, arg)
-		elseif state[pid] == nil then
-			return
 		elseif command == "-saves" then
 			list(p)
 		elseif command == "-delete" then
@@ -443,6 +480,16 @@ do
 			end
 		end
 		SlotSync.init(eligible)
+		local leave = CreateTrigger()
+		for i = 1, #eligible do
+			TriggerRegisterPlayerEvent(leave, eligible[i], EVENT_PLAYER_LEAVE)
+		end
+		TriggerAddAction(leave, function()
+			local pid = pidOf(GetTriggerPlayer())
+			if state[pid] == "loading" then
+				state[pid] = "failed"
+			end
+		end)
 		SlotSync.onComplete(onTable)
 		Events.onPlayerChat("-", false, onChat)
 		TimerStart(CreateTimer(), SaveSlots.BOOT_DELAY, false, function()

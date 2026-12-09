@@ -58,8 +58,11 @@ def clear_save_folder():
     """Remove this build's own save folder (never the player's RestoriaORPG saves) and the parent once empty."""
     if not SAVE_NONCE.exists():
         return
+    nonce = SAVE_NONCE.read_text(encoding="utf-8").strip()
+    if not re.fullmatch(r"[0-9a-f]{8}", nonce):
+        return
     parent = custom_map_data() / SAVE_ROOT
-    folder = parent / SAVE_NONCE.read_text(encoding="utf-8").strip()
+    folder = parent / nonce
     if folder.parent == parent and folder.exists():
         shutil.rmtree(folder)
     if parent.exists() and not any(parent.iterdir()):
@@ -144,6 +147,7 @@ def prepare(args):
     errors = check_sources(entries)
     if errors:
         sys.exit("\n".join(errors))
+    clear_save_folder()
     nonce = secrets.token_hex(4)
     text = build(entries) + selection_header(args, nonce)
     if args.bench:
@@ -258,6 +262,47 @@ def write_bench(lines):
     print(f"bench: {len(rows)} rows -> {WORK / 'bench_results.csv'}")
 
 
+def preload_strings(path):
+    return re.findall(r'^\tcall Preload\( "(.*)" \)$', path.read_text(encoding="utf-8", errors="replace"), re.M)
+
+
+def disk_checks(lines):
+    """INFO DISKCHECK <path under CustomMapData>|manual=<code> or |raw=<text>: check a file a test wrote, before the folder goes."""
+    failed = 0
+    for line in joined(lines):
+        m = re.match(r"INFO DISKCHECK (.+?)\|(manual|raw)=(.*)$", line)
+        if not m:
+            continue
+        rel, kind, expected = m.groups()
+        # Preload doubles backslashes in the result file.
+        rel = rel.replace("\\\\", "\\")
+        path = custom_map_data().joinpath(*rel.split("\\"))
+        if not path.exists():
+            print(f"DISKCHECK FAIL {rel}: no file")
+            failed += 1
+            continue
+        strings = preload_strings(path)
+        if kind == "manual":
+            got, on = [], False
+            for text in strings:
+                if text.startswith("Manual load: -load "):
+                    got, on = [text[len("Manual load: -load "):]], True
+                elif on and text.startswith("  "):
+                    got.append(text[2:])
+                else:
+                    on = False
+            value = "".join(got)
+        else:
+            value = "".join(strings)
+        longest = max((len(t) for t in strings), default=0)
+        if value == expected:
+            print(f"DISKCHECK ok {rel} ({kind}, longest Preload string {longest})")
+        else:
+            print(f"DISKCHECK FAIL {rel} ({kind}): expected {expected!r}, got {value!r}")
+            failed += 1
+    return failed
+
+
 def timing_report(lines, wall):
     times = []
     for line in joined(lines):
@@ -325,6 +370,7 @@ def run(args):
             proc.kill()
             proc.wait()
             print("game stopped")
+        disk_failed = disk_checks(lines)
         if not args.keep:
             clear_save_folder()
     write_bench(lines)
@@ -332,7 +378,7 @@ def run(args):
     done =[l for l in lines if l.startswith("DONE ")]
     if not done:
         sys.exit(2)
-    ok = re.search(r"failed=0 luaerrors=0", done[-1]) is not None
+    ok = re.search(r"failed=0 luaerrors=0", done[-1]) is not None and not disk_failed
     sys.exit(0 if ok else 1)
 
 

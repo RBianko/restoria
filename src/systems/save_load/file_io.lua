@@ -28,6 +28,10 @@ do
 		return got
 	end
 
+	function FileIO.restore()
+		BlzSetAbilityTooltip(carrier, original, 0)
+	end
+
 	function InitFileIO()
 		carrier = math.tointeger(tonumber(SlotFormat.CARRIER))
 		original = BlzGetAbilityTooltip(carrier, 0)

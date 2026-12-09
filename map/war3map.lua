@@ -14086,8 +14086,8 @@ end
 function Trig_Info_board_contentActions()
 	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "Commands\n", "|cffffcc00-zoom 1000-2500|r - camera distance (-zm - for 2200 distance)\n|cffffcc00-roll|r - random 1-100 number\n|cffffcc00-clear|r - clear messages from the screen\n|cffffcc00-time|r - game time\n|cffffcc00-gameinfo|r - exp and gold gain information\n|cffffcc00-kick name/1-7/red-yellow|r - kick poll, you must all vote ''yes'' for kick", "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOff.blp")
 	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "|cFF999999Feel free yo use this commands:|r")
-	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "Save/Load", "|cffffcc00-savel|r - to save your progress |cFF999999(bound all items to hero)|r\n|cffffcc00-load <code>|r - load hero\n\n|cFF999999Save or Load as many time as you want|r", "ReplaceableTextures\\CommandButtons\\BTNSpellBookBLS.blp")
-	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "|cFF999999Very basic save/load system that we used to have at Warcraft 3.|r\nYou can find your saved codes at |cffffcc00Warcraft 3/RestoriaORPG/|r folder")
+	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "Save/Load", "|cffffcc00-save <name>|r - save your hero under a name, up to 10 |cFF999999(binds all items to you)|r\n|cffffcc00-save|r - save again into the same slot\n|cffffcc00-load <name>|r - load a saved hero\n|cffffcc00-load|r - menu of your saved heroes\n|cffffcc00-saves|r - list your saves\n|cffffcc00-delete <name>|r - delete a save\n|cffffcc00-load <code>|r - load a hero from a code\n\n|cFF999999Names: letters a-z, digits and _ (up to 12). Save or Load as many times as you want|r", "ReplaceableTextures\\CommandButtons\\BTNSpellBookBLS.blp")
+	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "|cFF999999Your saves are read when the game starts; every -save also prints the code.|r\nSave files: |cffffcc00Warcraft III/CustomMapData/RestoriaORPG/<your name>/|r")
 	CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "|cFF63A98DRestoria ORPG", "Leave your feedback!\n\n|cFF63A98DRestoria ORPG|r - Good luck, have fun\n\nCredits: cast bar model ProgressCastingBar by |cffffcc00raivor|r and |cffffcc00dhguardianes|r (Hive Workshop); buff bar frames from Buff Bot by |cffffcc00Antares|r (Hive Workshop)","ReplaceableTextures\\CommandButtons\\BTNTreeOfLife.blp")
 	CreateQuestItemBJ(GetLastCreatedQuestBJ(), "Created by |cffffcc00ORPGamer|r\nJoin Discord Community channel - |cffffcc00discord.gg/EEheePmYSa|r")
 	SetTimeOfDay(12.00)
@@ -26831,21 +26831,37 @@ SlotFormat = {
 	MAX_SLOTS = 10,
 	NAME_MAX = 12,
 	PAYLOAD_MAX = 600,
-	FILE_CHUNK = 200,
+	FILE_CHUNK = 180,
+	LINE_MAX = 200,
 	PACKET_DATA = 240,
 	MAX_PACKETS = 30,
 	HEADER = "RSL1",
 	CARRIER = "1097690227",
+	-- Fixed ASCII names: the slot choice is synced, and object names can be localized per client.
+	DEFAULT_NAMES = {
+		H001 = "man", H004 = "orc", H002 = "elf", H00K = "elfie", H00D = "soul_warden", H00C = "bard", H00B = "berserk",
+		H00A = "knight", H00I = "archer", H00L = "cursed", H00G = "druid", H00E = "enchantress", H00H = "mage",
+		H00F = "shaman", H00J = "warlock", H00N = "rider", H00U = "sorcerer", H00V = "prophet", H00M = "defender",
+		H000 = "fallen", H00P = "paladin", H003 = "overlord", H2W0 = "warcrafter", H00S = "the_seer", H00X = "wrath",
+		H00T = "keeper", H00Q = "herald", H00W = "sniper", H023 = "doomed", H02L = "damned",
+	},
 }
 
 do
 	local MAX_SLOTS = SlotFormat.MAX_SLOTS
 
+	-- string.lower follows the C locale of each client; this never does.
+	function SlotFormat.lowerAscii(text)
+		return (text:gsub("[A-Z]", function(c)
+			return string.char(c:byte() + 32)
+		end))
+	end
+
 	function SlotFormat.normalizeName(text)
 		if type(text) ~= "string" then
 			return nil
 		end
-		local name = text:lower()
+		local name = SlotFormat.lowerAscii(text)
 		if #name < 1 or #name > SlotFormat.NAME_MAX or name:find("[^a-z0-9_]") then
 			return nil
 		end
@@ -26857,14 +26873,12 @@ do
 		return #arg > SlotFormat.NAME_MAX or arg:find("-", 1, true) ~= nil
 	end
 
-	function SlotFormat.defaultName(className)
-		local text = tostring(className or ""):gsub("|[cC]%x%x%x%x%x%x%x%x", ""):gsub("|[rRnN]", " "):lower()
-		text = text:gsub("[%s]+", "_"):gsub("[^a-z0-9_]", ""):gsub("^_+", ""):gsub("_+$", "")
-		text = text:sub(1, SlotFormat.NAME_MAX):gsub("_+$", "")
-		if text == "" then
-			return "hero"
-		end
-		return text
+	function SlotFormat.rawcode(id)
+		return string.char((id >> 24) & 255, (id >> 16) & 255, (id >> 8) & 255, id & 255)
+	end
+
+	function SlotFormat.defaultNameOf(heroType)
+		return SlotFormat.DEFAULT_NAMES[SlotFormat.rawcode(heroType)] or "hero"
 	end
 
 	function SlotFormat.isPayloadText(text)
@@ -26916,25 +26930,40 @@ do
 		return {name = name, seq = count(values.seq), played = count(values.played), code = values.code}
 	end
 
-	local function safeComment(text)
-		return (tostring(text):gsub('[%c"\\%[%]]', ""))
+	local function safeText(text)
+		return (tostring(text):gsub('[%c"\\%[%]]', ""):sub(1, SlotFormat.LINE_MAX))
 	end
 
-	-- The Preload strings of one slot file; the game wraps each in call Preload( "..." ).
+	local function pieces(out, first, rest, text)
+		local room = SlotFormat.LINE_MAX - #first
+		out[#out + 1] = first .. text:sub(1, room)
+		for k = room + 1, #text, SlotFormat.LINE_MAX - #rest do
+			out[#out + 1] = rest .. text:sub(k, k + SlotFormat.LINE_MAX - #rest - 1)
+		end
+	end
+
+	-- The Preload strings of one slot file (each at most LINE_MAX chars); the game wraps each in call Preload( "..." ).
+	-- After the user-code block the strings are plain Preload calls inside an uncalled JASS function: text for a reader.
 	function SlotFormat.fileStrings(payload, summary)
 		local out = {'")\nendfunction\n//!beginusercode\nlocal p={} local i=function(s) p[#p+1]=s end--[['}
 		for k = 1, #payload, SlotFormat.FILE_CHUNK do
 			out[#out + 1] = "]]i([[" .. payload:sub(k, k + SlotFormat.FILE_CHUNK - 1) .. "]])--[["
 		end
-		local tail = "]]BlzSetAbilityTooltip(" .. SlotFormat.CARRIER .. ",table.concat(p),0)\n//!endusercode\nfunction a takes nothing returns nothing\n"
+		out[#out + 1] = "]]BlzSetAbilityTooltip(" .. SlotFormat.CARRIER .. ",table.concat(p),0)\n//!endusercode\nfunction a takes nothing returns nothing\n//"
 		if summary ~= nil then
-			tail = tail .. "// " .. safeComment(summary) .. "\n"
+			out[#out + 1] = safeText(summary)
 		end
 		local decoded = payload ~= "" and SlotFormat.decodePayload(payload) or nil
 		if decoded ~= nil then
-			tail = tail .. "// Manual load: -load " .. decoded.code .. "\n"
+			pieces(out, "Manual load: -load ", "  ", decoded.code)
 		end
-		out[#out + 1] = tail .. "//"
+		return out
+	end
+
+	-- A damaged slot's text for its backup file, never read by the map.
+	function SlotFormat.rawStrings(text)
+		local out = {}
+		pieces(out, "", "", text)
 		return out
 	end
 
@@ -27161,6 +27190,10 @@ do
 		return got
 	end
 
+	function FileIO.restore()
+		BlzSetAbilityTooltip(carrier, original, 0)
+	end
+
 	function InitFileIO()
 		carrier = math.tointeger(tonumber(SlotFormat.CARRIER))
 		original = BlzGetAbilityTooltip(carrier, 0)
@@ -27240,6 +27273,7 @@ do
 	local LOADING = "Your saves are still loading."
 	local FAILED = "Saves could not be read this game; -save still gives a code."
 	local NO_SAVES = "You have no saves yet: -save <name>."
+	local UNAVAILABLE = "Save slots are only for players 1-7 in a user slot; -save still gives a code."
 
 	local eligible = {}
 	local state = {}
@@ -27313,9 +27347,19 @@ do
 		FileIO.write(slotPath(pid, n), SlotFormat.fileStrings(payload, summary))
 	end
 
+	-- Local only: the slot's text as read from disk on the owner's client (a damaged one is synced as "x").
+	local originals = {}
+
 	local function backup(pid, n, old)
-		if old and SlotFormat.isPayloadText(old.raw) then
-			FileIO.write(backupPath(pid, n), SlotFormat.fileStrings(old.raw, nil))
+		local text = originals[n] or (old and old.raw)
+		originals[n] = nil
+		if not old or text == nil or text == "" then
+			return
+		end
+		if SlotFormat.isPayloadText(text) then
+			FileIO.write(backupPath(pid, n), SlotFormat.fileStrings(text, nil))
+		else
+			FileIO.write(backupPath(pid, n), SlotFormat.rawStrings(text))
 		end
 	end
 
@@ -27349,10 +27393,21 @@ do
 		slots[pid] = nil
 		bound[pid] = nil
 		SlotSync.reset(p)
+		TimerStart(timeouts[pid], SaveSlots.TIMEOUT, false, function()
+			if state[pid] == "loading" then
+				state[pid] = "failed"
+			end
+		end)
 		if GetLocalPlayer() == p then
 			local raws = {}
 			for n = 1, MAX do
-				local raw = FileIO.read(slotPath(pid, n)) or ""
+				local ok, raw = pcall(FileIO.read, slotPath(pid, n))
+				if not ok then
+					FileIO.restore()
+					raw = "x"
+				end
+				raw = raw or ""
+				originals[n] = raw
 				if raw ~= "" and not SlotFormat.isPayloadText(raw) then
 					raw = "x"
 				end
@@ -27360,11 +27415,6 @@ do
 			end
 			SlotSync.send(SlotFormat.chunk(SlotFormat.serializeTable(raws)))
 		end
-		TimerStart(timeouts[pid], SaveSlots.TIMEOUT, false, function()
-			if state[pid] == "loading" then
-				state[pid] = "failed"
-			end
-		end)
 	end
 
 	function SaveSlots.reload(p)
@@ -27397,8 +27447,18 @@ do
 			show(p, 10, LOADING)
 		elseif s == "failed" then
 			show(p, 10, FAILED)
+		elseif s == nil then
+			show(p, 10, UNAVAILABLE)
 		end
 		return s == "ready"
+	end
+
+	local function closeMenu(p)
+		local menu = menus[pidOf(p)]
+		if menu.open then
+			menu.open = false
+			DialogDisplay(p, menu.dialog, false)
+		end
 	end
 
 	local function save(p, arg)
@@ -27421,12 +27481,13 @@ do
 			show(p, 10, "Your saves are still loading; the code above is your save.")
 			return
 		elseif state[pid] ~= "ready" then
-			show(p, 10, FAILED)
+			show(p, 10, state[pid] == nil and UNAVAILABLE or FAILED)
 			return
 		end
+		closeMenu(p)
 		local list = slots[pid]
 		local heroType = GetUnitTypeId(hero)
-		local fallback = SlotFormat.defaultName(className(heroType))
+		local fallback = SlotFormat.defaultNameOf(heroType)
 		local pick, err = SlotFormat.chooseSaveSlot(list, name, bound[pid], fallback)
 		if pick == nil then
 			if err == "full" then
@@ -27500,7 +27561,7 @@ do
 		menu.buttons, menu.slotOf = {}, {}
 		for k = 1, #list do
 			menu.buttons[k] = DialogAddButton(menu.dialog, SaveSlots.label(slots[pid][list[k]]), 0)
-			menu.slotOf[k] = list[k]
+			menu.slotOf[k] = slots[pid][list[k]].name
 		end
 		menu.newHero = atStart and DialogAddButton(menu.dialog, "New hero", 0) or nil
 		menu.cancel = DialogAddButton(menu.dialog, "Cancel", 0)
@@ -27520,14 +27581,15 @@ do
 		if not menu.open then
 			return nil
 		end
-		menu.open = false
-		DialogDisplay(p, menu.dialog, false)
+		closeMenu(p)
 		for k = 1, #menu.buttons do
 			if menu.buttons[k] == button then
-				local i = menu.slotOf[k]
-				if slots[pid][i] then
-					loadSlot(p, i)
+				local i = SlotFormat.find(slots[pid], menu.slotOf[k])
+				if i == nil or slots[pid][i].damaged then
+					show(p, 10, "That save is gone.")
+					return nil
 				end
+				loadSlot(p, i)
 				return i
 			end
 		end
@@ -27597,7 +27659,8 @@ do
 
 	local function delete(p, arg)
 		local pid = pidOf(p)
-		local name = SlotFormat.normalizeName(arg)
+		local number = arg:match("^#(%d%d?)$")
+		local name = number and arg or SlotFormat.normalizeName(arg)
 		if name == nil then
 			show(p, 10, NAME_RULE)
 			return
@@ -27605,7 +27668,15 @@ do
 		if not ready(p) then
 			return
 		end
-		local i = SlotFormat.find(slots[pid], name)
+		local i
+		if number then
+			i = math.tointeger(tonumber(number))
+			if i < 1 or i > MAX or not slots[pid][i] then
+				i = nil
+			end
+		else
+			i = SlotFormat.find(slots[pid], name)
+		end
 		if i == nil then
 			show(p, 10, "No save called '" .. name .. "'.")
 			return
@@ -27618,6 +27689,7 @@ do
 			return
 		end
 		pendingDelete[pid] = nil
+		closeMenu(p)
 		slots[pid][i] = false
 		if bound[pid] == i then
 			bound[pid] = nil
@@ -27635,13 +27707,11 @@ do
 			return
 		end
 		local command, arg = message:match("^(%S+)%s*(.-)%s*$")
-		command = command and command:lower() or ""
+		command = command and SlotFormat.lowerAscii(command) or ""
 		if command == "-save" then
 			save(p, arg)
 		elseif command == "-load" then
 			load(p, arg)
-		elseif state[pid] == nil then
-			return
 		elseif command == "-saves" then
 			list(p)
 		elseif command == "-delete" then
@@ -27671,6 +27741,16 @@ do
 			end
 		end
 		SlotSync.init(eligible)
+		local leave = CreateTrigger()
+		for i = 1, #eligible do
+			TriggerRegisterPlayerEvent(leave, eligible[i], EVENT_PLAYER_LEAVE)
+		end
+		TriggerAddAction(leave, function()
+			local pid = pidOf(GetTriggerPlayer())
+			if state[pid] == "loading" then
+				state[pid] = "failed"
+			end
+		end)
 		SlotSync.onComplete(onTable)
 		Events.onPlayerChat("-", false, onChat)
 		TimerStart(CreateTimer(), SaveSlots.BOOT_DELAY, false, function()

@@ -82,7 +82,7 @@ do
 		AT_Check(menu ~= nil, "-load opened the menu")
 		AT_Equal(#menu.buttons, 2, "two loadable slots")
 		AT_Equal(menu.newHero, nil, "no New hero button on -load")
-		AT_Equal(menu.slotOf[1], 4, "newest first")
+		AT_Equal(menu.slotOf[1], "wl25", "newest first")
 		AT_Equal(SaveSlots.click(P, menu.cancel), nil, "Cancel")
 		AT_Equal(udg_HeroPlayer[1], hero, "Cancel keeps the hero")
 		chat("-load")
@@ -228,6 +228,59 @@ do
 		end)
 		SetPlayerName(P, name)
 		AT_Check(ok, err)
+	end)
+
+	-- A preload file whose user code raises crashes the game (seen 2026-12-10), so no broken file is read here.
+	AT_Test("slots_damaged_file_and_delete_by_number", function()
+		newHero("H00J", 20)
+		SaveSlots.ROOT = AT_SaveRoot .. "\\broken"
+		writeSlot(1, SlotFormat.encodePayload({name = "ok", seq = 1, played = 0, code = SaveLoad.codeFor(P)}))
+		FileIO.write(SaveSlots.path(P, 3), SlotFormat.fileStrings("hand edited text", nil))
+		freshRoot("broken")
+		local slots = SaveSlots.slots(P)
+		AT_Equal(slots[1].name, "ok", "the good slot")
+		AT_Check(slots[3].damaged and slots[3].raw == "x", "foreign characters: damaged")
+		AT_Check(BlzGetAbilityTooltip(FourCC("Amls"), 0) ~= FileIO.SENTINEL, "carrier restored")
+		local since = chat("-saves")
+		AT_Check(AT_MessagesSince(since, "#3 - damaged save") ~= nil, "-saves lists #3")
+		chat("-delete #3")
+		AT_Equal(lastMessage(), "Type -delete #3 again within 15 s to delete a damaged save.", "asks first")
+		chat("-delete #3")
+		AT_Equal(lastMessage(), "|cffffcc00Deleted '#3'.|r", "deleted by number")
+		AT_Equal(slots[3], false, "slot 3 free")
+		AT_Log("INFO DISKCHECK " .. SaveSlots.backupPath(P, 3) .. "|raw=hand edited text")
+		chat("-load")
+		AT_Check(SaveSlots.menu(P) ~= nil, "menu open")
+		chat("-delete ok")
+		chat("-delete ok")
+		AT_Equal(SaveSlots.menu(P), nil, "a delete closes the menu")
+		AT_Equal(slots[1], false, "ok deleted")
+	end)
+
+	AT_Test("slots_long_code_file", function()
+		SaveSlots.ROOT = AT_SaveRoot .. "\\long"
+		local code = string.rep("abcD-", 80)
+		local payload = SlotFormat.encodePayload({name = "long", seq = 1, played = 0, code = code})
+		writeSlot(1, payload)
+		AT_Equal(FileIO.read(SaveSlots.path(P, 1)), payload, "400-char code through the file")
+		AT_Log("INFO DISKCHECK " .. SaveSlots.path(P, 1) .. "|manual=" .. code)
+	end)
+
+	AT_Test("slots_codec_negative_hash_fact", function()
+		local values = {1, 7, 17, 1777, 4321, 14, 0, 0, 84, 3, 0, 0, 0, 8}
+		for _ = 1, 20 do
+			values[#values + 1] = 0
+		end
+		values[#values + 1] = 93
+		values[#values + 1] = 0
+		local GAME = "hwsa-aspg-i2xr-Vipf-EA6u-ZVHF-gMpx-n8AH-AJWG-dUyo-xTgK-ZUbw"
+		local PLAIN = "hwsa-aspg-i2xr-Vipf-EA6u-ZVHF-gMpx-n8AH-AJWG-dUyo-xTpD-ZUbw"
+		local code = SaveCodec.encode(values, "Tester")
+		AT_Log("FACT codec_negative_hash Tester = " .. code .. " (64-bit plain Lua: " .. PLAIN .. ")")
+		AT_Equal(code, GAME, "this Mac's game code")
+		AT_Equal(table.concat(SaveCodec.decode(GAME, "Tester"), ","), table.concat(values, ","), "game code decodes")
+		AT_Equal(SaveCodec.decode(PLAIN, "Tester"), nil, "the plain-Lua code does not load in game")
+		AT_Equal(SaveCodec.encode({1, 2, 3}, "Tester"), "hrd7-Pf2D-j", "a positive hash: same code in both")
 	end)
 
 	AT_Test("slots_engine_facts", function()

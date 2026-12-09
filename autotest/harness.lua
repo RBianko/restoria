@@ -214,7 +214,7 @@ do
 			end
 			if SaveSlots.menu(Player(0)) ~= nil then
 				SaveSlots.click(Player(0), nil)
-				ok, err = false, "the saves menu was left open (a shown dialog pauses the game)"
+				ok, err = false, (ok and "" or tostring(err) .. "; ") .. "the saves menu was left open (a shown dialog pauses the game)"
 			end
 			local took = string.format(" (%.1f s)", AT_Now() - started)
 			if ok then

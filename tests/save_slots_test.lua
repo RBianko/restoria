@@ -21,12 +21,23 @@ eq(F.isCodeArgument("abcdefghij_9"), false, "12 chars is a name")
 eq(F.isCodeArgument("abcdefghijk2m"), true, "13 chars is a code")
 eq(F.isCodeArgument("ab-c"), true, "a dash makes a code")
 eq(F.isCodeArgument("hwsa-aspg-i2xr-Vipf-EA6u-ZVHF-gMpx-n8AH-AJWG-dUyo-xTpD-ZUbw"), true, "real code")
-eq(F.defaultName("Druid"), "druid", "class name")
-eq(F.defaultName("Soul Warden"), "soul_warden", "space to underscore")
-eq(F.defaultName("|cffff0000Dark Knight|r"), "dark_knight", "colour codes dropped")
-eq(F.defaultName("Паладин"), "hero", "no ASCII left")
-eq(F.defaultName("Very Long Class Name"), "very_long_cl", "cut to 12")
-eq(F.defaultName("Twelve Chars_ X"), "twelve_chars", "no trailing underscore after the cut")
+local function fourCC(code) return string.unpack(">I4", code) end
+local saveLoad = io.open(root .. "/src/systems/save_load/save_load.lua"):read("a")
+local heroBlock = saveLoad:match("local HERO_TYPES = (%b{})")
+local heroCount, used = 0, {}
+for code in heroBlock:gmatch('"(%w%w%w%w)"') do
+	heroCount = heroCount + 1
+	local name = F.DEFAULT_NAMES[code]
+	assert(name ~= nil, "default slot name for " .. code)
+	eq(F.normalizeName(name), name, code .. " default name passes the name rule")
+	assert(used[name] == nil, "default name " .. name .. " used twice")
+	used[name] = code
+	eq(F.rawcode(fourCC(code)), code, code .. " rawcode round trip")
+	eq(F.defaultNameOf(fourCC(code)), name, code .. " default name by type id")
+end
+assert(heroCount >= 30, "HERO_TYPES read")
+eq(F.defaultNameOf(fourCC("h01T")), "hero", "unknown type")
+eq(F.DEFAULT_NAMES.H00P, "paladin", "Paladin")
 
 local CODE = "dnEg-p6M2-UXTi-wTcD-ULfn-jwrE-dF99-QSaf-9xHE-Lvyb-DkEc-4"
 local text = F.encodePayload({name = "dru", seq = 17, played = 45120, code = CODE})
@@ -46,6 +57,9 @@ eq(F.encodePayload({name = "dru", seq = 1, played = 0, code = string.rep("a", 60
 eq(F.encodePayload({name = "Dru", seq = 1, played = 0, code = "abc"}), nil, "bad name not written")
 
 local function gameFile(strings)
+	for _, s in ipairs(strings) do
+		assert(#s <= 200, "Preload string within 200 chars: " .. #s)
+	end
 	local out = {"function PreloadFiles takes nothing returns nothing\n\n\tcall PreloadStart()\n"}
 	for _, s in ipairs(strings) do
 		out[#out + 1] = '\tcall Preload( "' .. s .. '" )\n'
@@ -63,8 +77,9 @@ local function runFile(file)
 		lines[#lines + 1] = line
 	end
 	eq(lines[1], "function a takes nothing returns nothing", "JASS function after the block")
-	for i = 2, #lines - 3 do
-		assert(lines[i]:sub(1, 2) == "//", "comment line after the block: " .. lines[i])
+	eq(lines[2], '//" )', "the tail string ends in a comment")
+	for i = 3, #lines - 3 do
+		assert(lines[i]:match('^\tcall Preload%( "[^"\\]*" %)$'), "plain Preload call after the block: " .. lines[i])
 	end
 	eq(table.concat(lines, "|", #lines - 2), "\tcall PreloadEnd( 0.0 )||endfunction", "JASS end")
 	local got = {}
@@ -93,8 +108,27 @@ for _, n in ipairs({1, 200, 201, 600}) do
 end
 local full = runFile(gameFile(F.fileStrings(text, 'Restoria save "dru": Dark [[Druid]] level 45\\')))
 eq(full.value, text, "real payload through the file")
-local comment = table.concat(F.fileStrings(text, "summary"))
-assert(comment:find("// Manual load: -load " .. CODE, 1, true), "manual load line in the file")
+local function manual(strings)
+	local out = {}
+	for _, s in ipairs(strings) do
+		local first = s:match("^Manual load: %-load (.*)$")
+		if first then
+			out[#out + 1] = first
+		elseif #out > 0 and s:sub(1, 2) == "  " then
+			out[#out + 1] = s:sub(3)
+		end
+	end
+	return table.concat(out)
+end
+eq(manual(F.fileStrings(text, "summary")), CODE, "manual load line in the file")
+local longCode = string.rep("abcD-", 80)
+local longPayload = F.encodePayload({name = "long", seq = 1, played = 0, code = longCode})
+local longStrings = F.fileStrings(longPayload, string.rep("Long summary ", 30))
+eq(runFile(gameFile(longStrings)).value, longPayload, "400-char code through the file")
+eq(manual(longStrings), longCode, "400-char code split over manual lines")
+local raw = string.rep('ab"c]]\\', 60)
+eq(table.concat(F.rawStrings(raw)), raw, "damaged text kept whole for the backup")
+for _, s in ipairs(F.rawStrings(raw)) do assert(#s <= 200, "raw piece within 200 chars") end
 eq(runFile(gameFile(F.fileStrings("", nil))).value, "", "empty slot file")
 
 local payloads = {text, "", "RSL1|name=alt|seq=3|played=0|code=abc"}

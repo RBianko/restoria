@@ -2,21 +2,37 @@ SlotFormat = {
 	MAX_SLOTS = 10,
 	NAME_MAX = 12,
 	PAYLOAD_MAX = 600,
-	FILE_CHUNK = 200,
+	FILE_CHUNK = 180,
+	LINE_MAX = 200,
 	PACKET_DATA = 240,
 	MAX_PACKETS = 30,
 	HEADER = "RSL1",
 	CARRIER = "1097690227",
+	-- Fixed ASCII names: the slot choice is synced, and object names can be localized per client.
+	DEFAULT_NAMES = {
+		H001 = "man", H004 = "orc", H002 = "elf", H00K = "elfie", H00D = "soul_warden", H00C = "bard", H00B = "berserk",
+		H00A = "knight", H00I = "archer", H00L = "cursed", H00G = "druid", H00E = "enchantress", H00H = "mage",
+		H00F = "shaman", H00J = "warlock", H00N = "rider", H00U = "sorcerer", H00V = "prophet", H00M = "defender",
+		H000 = "fallen", H00P = "paladin", H003 = "overlord", H2W0 = "warcrafter", H00S = "the_seer", H00X = "wrath",
+		H00T = "keeper", H00Q = "herald", H00W = "sniper", H023 = "doomed", H02L = "damned",
+	},
 }
 
 do
 	local MAX_SLOTS = SlotFormat.MAX_SLOTS
 
+	-- string.lower follows the C locale of each client; this never does.
+	function SlotFormat.lowerAscii(text)
+		return (text:gsub("[A-Z]", function(c)
+			return string.char(c:byte() + 32)
+		end))
+	end
+
 	function SlotFormat.normalizeName(text)
 		if type(text) ~= "string" then
 			return nil
 		end
-		local name = text:lower()
+		local name = SlotFormat.lowerAscii(text)
 		if #name < 1 or #name > SlotFormat.NAME_MAX or name:find("[^a-z0-9_]") then
 			return nil
 		end
@@ -28,14 +44,12 @@ do
 		return #arg > SlotFormat.NAME_MAX or arg:find("-", 1, true) ~= nil
 	end
 
-	function SlotFormat.defaultName(className)
-		local text = tostring(className or ""):gsub("|[cC]%x%x%x%x%x%x%x%x", ""):gsub("|[rRnN]", " "):lower()
-		text = text:gsub("[%s]+", "_"):gsub("[^a-z0-9_]", ""):gsub("^_+", ""):gsub("_+$", "")
-		text = text:sub(1, SlotFormat.NAME_MAX):gsub("_+$", "")
-		if text == "" then
-			return "hero"
-		end
-		return text
+	function SlotFormat.rawcode(id)
+		return string.char((id >> 24) & 255, (id >> 16) & 255, (id >> 8) & 255, id & 255)
+	end
+
+	function SlotFormat.defaultNameOf(heroType)
+		return SlotFormat.DEFAULT_NAMES[SlotFormat.rawcode(heroType)] or "hero"
 	end
 
 	function SlotFormat.isPayloadText(text)
@@ -87,25 +101,40 @@ do
 		return {name = name, seq = count(values.seq), played = count(values.played), code = values.code}
 	end
 
-	local function safeComment(text)
-		return (tostring(text):gsub('[%c"\\%[%]]', ""))
+	local function safeText(text)
+		return (tostring(text):gsub('[%c"\\%[%]]', ""):sub(1, SlotFormat.LINE_MAX))
 	end
 
-	-- The Preload strings of one slot file; the game wraps each in call Preload( "..." ).
+	local function pieces(out, first, rest, text)
+		local room = SlotFormat.LINE_MAX - #first
+		out[#out + 1] = first .. text:sub(1, room)
+		for k = room + 1, #text, SlotFormat.LINE_MAX - #rest do
+			out[#out + 1] = rest .. text:sub(k, k + SlotFormat.LINE_MAX - #rest - 1)
+		end
+	end
+
+	-- The Preload strings of one slot file (each at most LINE_MAX chars); the game wraps each in call Preload( "..." ).
+	-- After the user-code block the strings are plain Preload calls inside an uncalled JASS function: text for a reader.
 	function SlotFormat.fileStrings(payload, summary)
 		local out = {'")\nendfunction\n//!beginusercode\nlocal p={} local i=function(s) p[#p+1]=s end--[['}
 		for k = 1, #payload, SlotFormat.FILE_CHUNK do
 			out[#out + 1] = "]]i([[" .. payload:sub(k, k + SlotFormat.FILE_CHUNK - 1) .. "]])--[["
 		end
-		local tail = "]]BlzSetAbilityTooltip(" .. SlotFormat.CARRIER .. ",table.concat(p),0)\n//!endusercode\nfunction a takes nothing returns nothing\n"
+		out[#out + 1] = "]]BlzSetAbilityTooltip(" .. SlotFormat.CARRIER .. ",table.concat(p),0)\n//!endusercode\nfunction a takes nothing returns nothing\n//"
 		if summary ~= nil then
-			tail = tail .. "// " .. safeComment(summary) .. "\n"
+			out[#out + 1] = safeText(summary)
 		end
 		local decoded = payload ~= "" and SlotFormat.decodePayload(payload) or nil
 		if decoded ~= nil then
-			tail = tail .. "// Manual load: -load " .. decoded.code .. "\n"
+			pieces(out, "Manual load: -load ", "  ", decoded.code)
 		end
-		out[#out + 1] = tail .. "//"
+		return out
+	end
+
+	-- A damaged slot's text for its backup file, never read by the map.
+	function SlotFormat.rawStrings(text)
+		local out = {}
+		pieces(out, "", "", text)
 		return out
 	end
 
