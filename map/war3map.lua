@@ -308,6 +308,7 @@ do
 		if opts ~= nil and opts.castTime ~= nil then
 			entry.castTime = opts.castTime
 			entry.label = opts.label
+			entry.filler = opts.filler
 			Cast.define(entry)
 		end
 		handlers[abilityId] = entry
@@ -2218,6 +2219,8 @@ Cast = {
 	PUSHBACK = 0.00,
 	PUSHBACK_CAP = 0.80,
 	MANA_SLACK = 0.01,
+	SPEED_CAP = 0.50,
+	FILLER_CC_LOCK = 10.00,
 }
 
 do
@@ -2245,10 +2248,32 @@ do
 				t = t * mods.factor
 			end
 			if mods.castingSpeed ~= nil and mods.castingSpeed > 0 then
-				t = t / (1.00 + mods.castingSpeed)
+				t = t / (1.00 + Cast.cappedSpeed(mods.castingSpeed))
 			end
 		end
 		return math.max(0.00, (t or 0.00) * Cast.TIME_SCALE)
+	end
+
+	function Cast.cappedSpeed(castingSpeed)
+		return math.max(0.00, math.min(castingSpeed or 0.00, Cast.SPEED_CAP))
+	end
+
+	-- A filler's cooldown is its own cast, so the button is ready the moment the cast lands.
+	function Cast.fillerCooldown(def, time)
+		if def.filler and time > 0 then
+			return time
+		end
+		return nil
+	end
+
+	-- A filler's stun or root lands on a target once per FILLER_CC_LOCK seconds per caster.
+	function Cast.takeControl(caster, target, store)
+		store = store or SkillMarks
+		if store.get(target, "filler_cc", caster) ~= nil then
+			return false
+		end
+		store.add(target, "filler_cc", {owner = caster, duration = Cast.FILLER_CC_LOCK})
+		return true
 	end
 
 	function Cast.step(s)
@@ -2559,6 +2584,10 @@ do
 		if time > 0 and state.mana > 0 then
 			state.owed = true
 			SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MANA) + state.mana)
+		end
+		local cooldown = Cast.fillerCooldown(def, time)
+		if cooldown ~= nil then
+			BlzStartUnitAbilityCooldown(caster, id, cooldown)
 		end
 		emit("start", state)
 		if time <= 0 then
@@ -16765,8 +16794,8 @@ do
 	-- Looks the stock base gave before the skill moved onto Channel: a dummy copy of the old ability, or art and lightning.
 	local LOOKS = {
 		A00T = {lightning = "CLPB", art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
-		A01J = {dummy = "A3E2", order = "thunderbolt"},
-		A01H = {dummy = "A3E3", order = "thunderbolt"},
+		A01J = {dummy = "A3E2", order = "thunderbolt", control = true},
+		A01H = {dummy = "A3E3", order = "thunderbolt", control = true},
 		A01G = {dummy = "A3E4", order = "acidbomb"},
 		A01M = {dummy = "A3E5", order = "shadowstrike"},
 		A016 = {art = "Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl"},
@@ -16818,7 +16847,7 @@ do
 		if look.art ~= nil then
 			DestroyEffect(AddSpecialEffectTarget(look.art, target, "origin"))
 		end
-		if look.dummy ~= nil then
+		if look.dummy ~= nil and (not look.control or Cast.takeControl(caster, target)) then
 			DummyCast.target(caster, look.dummy, level, look.order, target)
 		end
 	end
@@ -16944,7 +16973,7 @@ do
 		local shape = SHAPES[row.shape]
 		if shape then
 			local look = LOOKS[row.code]
-			local opts = row.castTime ~= nil and {castTime = row.castTime, label = row.label} or nil
+			local opts = row.castTime ~= nil and {castTime = row.castTime, label = row.label, filler = row.filler} or nil
 			Spells.register(row.code, function(caster, target, level)
 				shape(row, caster, target, level)
 				if row.shape ~= "chain" then
@@ -19574,7 +19603,7 @@ do
 			return
 		end
 		local amount = SkillScaling.amount(caster, SkillScaling.row("A2K3"), level)
-		if not DummyCast.target(caster, Keeper.THORN_ROOT, 1, "entanglingroots", target) then
+		if not (Cast.takeControl(caster, target) and DummyCast.target(caster, Keeper.THORN_ROOT, 1, "entanglingroots", target)) then
 			DestroyEffect(AddSpecialEffectTarget(THORN_EFFECT, target, "origin"))
 		end
 		local _, landed = Damage.deal(caster, target, amount, Damage.ELEMENTAL)
@@ -32556,6 +32585,8 @@ StatPanelRules = {
 	AGI_SPEED = 0.01,
 	-- DefenseArmor is not in war3mapMisc.txt, so the engine default holds (damage_armor_types: armor 10 takes 62.5 %).
 	ARMOR = 0.06,
+	-- Mirrors Cast.SPEED_CAP.
+	CASTING_SPEED_CAP = 0.50,
 	SPEED_MIN = 0.20,
 	SPEED_MAX = 5.00,
 	DASH = "-",
@@ -32596,6 +32627,13 @@ do
 
 	function R.percent(x)
 		return oneDecimal(x * 100) .. " %"
+	end
+
+	function R.castingSpeed(x)
+		if x > R.CASTING_SPEED_CAP + 1e-9 then
+			return R.percent(R.CASTING_SPEED_CAP) .. " (cap " .. trim(R.CASTING_SPEED_CAP * 100) .. " %)"
+		end
+		return R.percent(x)
 	end
 
 	function R.multiplier(x)
@@ -32750,7 +32788,7 @@ do
 			{key = "healPower", label = "Heal Power", format = R.percent},
 			{key = "spellCritChance", label = "Spell Critical Chance", format = R.percent},
 			{key = "spellCritDamage", label = "Spell Critical Damage", format = R.multiplier},
-			{key = "castingSpeed", label = "Casting Speed", format = R.percent},
+			{key = "castingSpeed", label = "Casting Speed", format = R.castingSpeed},
 		}},
 	}
 

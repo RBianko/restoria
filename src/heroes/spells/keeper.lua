@@ -133,7 +133,7 @@ do
 			return
 		end
 		local amount = SkillScaling.amount(caster, SkillScaling.row("A2K3"), level)
-		if not DummyCast.target(caster, Keeper.THORN_ROOT, 1, "entanglingroots", target) then
+		if not (Cast.takeControl(caster, target) and DummyCast.target(caster, Keeper.THORN_ROOT, 1, "entanglingroots", target)) then
 			DestroyEffect(AddSpecialEffectTarget(THORN_EFFECT, target, "origin"))
 		end
 		local _, landed = Damage.deal(caster, target, amount, Damage.ELEMENTAL)

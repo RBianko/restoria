@@ -358,6 +358,7 @@ Zones = {
 	start = function(opts) zones[#zones + 1] = opts; return opts end,
 	units = function(zone, keep) return Targets.near(zone.follow.x, zone.follow.y, zone.radius, keep) end,
 }
+dofile(root .. "/src/core/cast.lua")
 dofile(root .. "/src/heroes/spells/keeper.lua")
 check(registered.A2K1 and registered.A2K2 and registered.A2K3 and registered.A2K4 and registered.A2K5, "Keeper skills registered")
 local stackState = {}
@@ -441,6 +442,15 @@ do
 	check(near(SkillScaling.amount(keeper, SkillScaling.row("A2K2"), 3), 14 + 0.14 * 100), "grove regen at ult level 3")
 	registered.A2K2(keeper, nil, 1, 250, 0)
 	check(not treant.alive and Keeper.treantOf(keeper) == summons[2], "a second grove replaces the first treant")
+
+	local roots = #stuns
+	advance(now + 2.0)
+	registered.A2K3(keeper, enemy, 1)
+	check(#stuns == roots and near(dealt[#dealt].amount, thorn), "a second Thornbind within 10 s hits without a root")
+	advance(now + 8.5)
+	registered.A2K3(keeper, enemy, 1)
+	check(#stuns == roots + 1 and stuns[#stuns].code == Keeper.THORN_ROOT, "the root comes back after 10 s")
+	advance(now + 10.5)
 end
 
 -- Herald

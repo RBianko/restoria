@@ -343,6 +343,78 @@ do
 		DestroyTrigger(tc)
 	end)
 
+	-- F1: BlzStartUnitAbilityCooldown inside the Cast start (SPELL_EFFECT) replaces the cooldown the engine started.
+	local f1Hero, f1Cooldown, f1Read = nil, nil, nil
+	Cast.on(function(event, state)
+		if event == "start" and state.caster == f1Hero and f1Cooldown ~= nil then
+			local before = BlzGetUnitAbilityCooldownRemaining(state.caster, state.id)
+			BlzStartUnitAbilityCooldown(state.caster, state.id, f1Cooldown)
+			f1Read = {before = before, after = BlzGetUnitAbilityCooldownRemaining(state.caster, state.id)}
+		end
+	end)
+
+	local function f1Run(cooldown)
+		local hero = withFixture(caster())
+		local target = enemy(500)
+		local log, t = record(hero, FIXTURE)
+		f1Hero, f1Cooldown, f1Read = hero, cooldown, nil
+		local t0 = AT_Now()
+		AT_Check(IssueTargetOrder(hero, FIXTURE_ORDER, target), "fixture order rejected")
+		AT_Check(AT_WaitUntil(function() return Cast.active(hero) ~= nil end, 2, 0.02), "no cast: " .. describe(log, t0))
+		local state = Cast.active(hero)
+		AT_Wait(0.4)
+		local again = IssueTargetOrder(hero, FIXTURE_ORDER, target)
+		AT_Wait(0.05)
+		local same = Cast.active(hero) == state
+		local orderAfter = GetUnitCurrentOrder(hero)
+		AT_Check(AT_WaitUntil(function() return state.result ~= nil end, 3, 0.02), "cast never ended")
+		local atEnd = BlzGetUnitAbilityCooldownRemaining(hero, FIXTURE)
+		local endedAt = AT_Now()
+		fact("F1 start cooldown " .. cooldown .. " in the cast start", string.format(
+			"engine %.2f -> set %.2f; press again 0.4 s in returns %s, same cast %s, order %d; result %s after %.2f s; cd at the end %.2f; events %s",
+			f1Read and f1Read.before or -1, f1Read and f1Read.after or -1, tostring(again), tostring(same), orderAfter,
+			tostring(state.result), endedAt - t0, atEnd, describe(log, t0)))
+		f1Hero = nil
+		DestroyTrigger(t)
+		return hero, target, state, again, same, atEnd
+	end
+
+	probe("fact_start_cooldown_override", function()
+		local hero, target, state, again, same, atEnd = f1Run(1.00)
+		AT_Check(f1Read ~= nil and math.abs(f1Read.after - 1.00) < 0.05, "shorter cooldown not set: " .. tostring(f1Read and f1Read.after))
+		AT_Check(same and state.result == "done", "the second press broke the cast: " .. tostring(state.result))
+		AT_Check(atEnd <= 0.06, "cooldown left at the finish " .. atEnd)
+		AT_Wait(0.05)
+		local log, t = record(hero, FIXTURE)
+		AT_Check(IssueTargetOrder(hero, FIXTURE_ORDER, target), "next press refused after the finish")
+		AT_Check(AT_WaitUntil(function() return has(log, "effect") ~= nil end, 2, 0.02), "next cast never started")
+		fact("F1 next press right after the finish", "accepted, " .. describe(log, 0))
+		DestroyTrigger(t)
+		local _, _, longState, _, longSame, longEnd = f1Run(15.00)
+		AT_Check(f1Read ~= nil and math.abs(f1Read.after - 15.00) < 0.05, "longer cooldown not set: " .. tostring(f1Read and f1Read.after))
+		AT_Check(longSame and longState.result == "done", "the second press broke the long cast")
+		AT_Check(longEnd > 13.5, "long cooldown at the finish " .. longEnd)
+	end)
+
+	probe("fact_set_cooldown_in_channel", function()
+		local hero = withFixture(caster())
+		local target = enemy(500)
+		local tc = CreateTrigger()
+		TriggerRegisterPlayerUnitEvent(tc, P, EVENT_PLAYER_UNIT_SPELL_CHANNEL, nil)
+		TriggerAddAction(tc, function()
+			if GetTriggerUnit() == hero and GetSpellAbilityId() == FIXTURE then
+				BlzSetUnitAbilityCooldown(hero, FIXTURE, 0, 1.30)
+			end
+		end)
+		local log, t = record(hero, FIXTURE)
+		AT_Check(IssueTargetOrder(hero, FIXTURE_ORDER, target), "fixture order rejected")
+		AT_Check(AT_WaitUntil(function() return has(log, "effect") ~= nil end, 2, 0.02), "no effect")
+		local e = has(log, "effect")
+		fact("F1 fallback: BlzSetUnitAbilityCooldown 1.3 at SPELL_CHANNEL", string.format("cd at the effect %.2f", e.cd))
+		DestroyTrigger(t)
+		DestroyTrigger(tc)
+	end)
+
 	-- Frames: SIMPLESTATUSBAR by type without fdf or toc.
 	probe("fact_cast_statusbar_frame", function()
 		local parent = BlzGetFrameByName("ConsoleUI", 0)

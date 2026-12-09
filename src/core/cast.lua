@@ -7,6 +7,8 @@ Cast = {
 	PUSHBACK = 0.00,
 	PUSHBACK_CAP = 0.80,
 	MANA_SLACK = 0.01,
+	SPEED_CAP = 0.50,
+	FILLER_CC_LOCK = 10.00,
 }
 
 do
@@ -34,10 +36,32 @@ do
 				t = t * mods.factor
 			end
 			if mods.castingSpeed ~= nil and mods.castingSpeed > 0 then
-				t = t / (1.00 + mods.castingSpeed)
+				t = t / (1.00 + Cast.cappedSpeed(mods.castingSpeed))
 			end
 		end
 		return math.max(0.00, (t or 0.00) * Cast.TIME_SCALE)
+	end
+
+	function Cast.cappedSpeed(castingSpeed)
+		return math.max(0.00, math.min(castingSpeed or 0.00, Cast.SPEED_CAP))
+	end
+
+	-- A filler's cooldown is its own cast, so the button is ready the moment the cast lands.
+	function Cast.fillerCooldown(def, time)
+		if def.filler and time > 0 then
+			return time
+		end
+		return nil
+	end
+
+	-- A filler's stun or root lands on a target once per FILLER_CC_LOCK seconds per caster.
+	function Cast.takeControl(caster, target, store)
+		store = store or SkillMarks
+		if store.get(target, "filler_cc", caster) ~= nil then
+			return false
+		end
+		store.add(target, "filler_cc", {owner = caster, duration = Cast.FILLER_CC_LOCK})
+		return true
 	end
 
 	function Cast.step(s)
@@ -348,6 +372,10 @@ do
 		if time > 0 and state.mana > 0 then
 			state.owed = true
 			SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MANA) + state.mana)
+		end
+		local cooldown = Cast.fillerCooldown(def, time)
+		if cooldown ~= nil then
+			BlzStartUnitAbilityCooldown(caster, id, cooldown)
 		end
 		emit("start", state)
 		if time <= 0 then

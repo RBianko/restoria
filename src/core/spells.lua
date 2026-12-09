@@ -45,6 +45,7 @@ do
 		if opts ~= nil and opts.castTime ~= nil then
 			entry.castTime = opts.castTime
 			entry.label = opts.label
+			entry.filler = opts.filler
 			Cast.define(entry)
 		end
 		handlers[abilityId] = entry

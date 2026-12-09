@@ -74,6 +74,7 @@ function GetUnitState(u) return u.mana end
 function SetUnitState(u, _, v) u.mana = v end
 function BlzGetUnitAbilityManaCost(u) return u.cost end
 function BlzEndUnitAbilityCooldown(u, id) u.cd[id] = 0 end
+function BlzStartUnitAbilityCooldown(u, id, t) u.cd[id] = t u.cdAt = u.cdAt or {} u.cdAt[id] = now end
 function BlzGetUnitAbility(u, id) return {unit = u, id = id} end
 function BlzGetAbilityRealLevelField(a, field) return a.unit.range end
 function BlzSetAbilityRealLevelField(a, field, level, v) a.unit.follow[level] = v return true end
@@ -107,6 +108,7 @@ Stats = {get = function(u, stat) return stat == "castingSpeed" and (u.castingSpe
 dofile(root .. "/src/core/spells.lua")
 dofile(root .. "/src/core/cast_bar.lua")
 dofile(root .. "/src/core/cast.lua")
+dofile(root .. "/src/core/marks.lua")
 
 local function fire(event, caster, id, target, x, y)
 	spell.id, spell.target, spell.x, spell.y = id, target, x, y
@@ -123,7 +125,30 @@ check(near(Cast.timeFor(def, 1, {factor = 0.8}), 1.2), "haste factor")
 check(near(Cast.timeFor({castTime = {1.0, 1.5}}, 2), 1.5) and near(Cast.timeFor({castTime = {1.0, 1.5}}, 4), 1.5), "per level, last level carries on")
 check(near(Cast.timeFor({castTime = function(level) return level * 0.5 end}, 3), 1.5), "function of the level")
 check(near(Cast.timeFor(def, 1, {castingSpeed = 0.5}), 1.0) and near(Cast.timeFor(def, 1, {castingSpeed = 0}), 1.5), "casting speed divides by 1 + speed")
-check(near(Cast.timeFor(def, 1, {castingSpeed = 1.0, factor = 0.8}), 0.6) and Cast.timeFor(def, 1, {castingSpeed = 1.0, instant = true}) == 0, "casting speed with a factor and an instant charge")
+check(near(Cast.timeFor(def, 1, {castingSpeed = 0.5, factor = 0.8}), 0.8) and Cast.timeFor(def, 1, {castingSpeed = 1.0, instant = true}) == 0, "casting speed with a factor and an instant charge")
+check(near(Cast.SPEED_CAP, 0.50) and near(Cast.timeFor(def, 1, {castingSpeed = 0.8}), 1.0) and near(Cast.timeFor(def, 1, {castingSpeed = 1.0, factor = 0.8}), 0.8), "Casting Speed is capped at 50 %")
+check(near(Cast.cappedSpeed(0.25), 0.25) and near(Cast.cappedSpeed(0.7), 0.5) and Cast.cappedSpeed(-0.1) == 0 and Cast.cappedSpeed(nil) == 0, "capped speed")
+check(near(Cast.fillerCooldown({filler = true}, 1.2), 1.2) and Cast.fillerCooldown({}, 1.2) == nil and Cast.fillerCooldown({filler = true}, 0) == nil, "a filler's cooldown is its own cast time")
+dofile(root .. "/src/systems/stat_panel_rules.lua")
+check(near(StatPanelRules.CASTING_SPEED_CAP, Cast.SPEED_CAP), "the stat panel mirrors the cap")
+
+do
+	local lockNow = 0
+	local store = SkillMarks.newStore(function() return lockNow end)
+	local a, b, creep, other = {}, {}, {}, {}
+	check(Cast.takeControl(a, creep, store), "first filler stun lands")
+	lockNow = 2
+	check(not Cast.takeControl(a, creep, store), "the same caster's filler within 10 s does not stun again")
+	check(Cast.takeControl(b, creep, store), "another caster has his own lock")
+	check(Cast.takeControl(a, other, store), "another target is free")
+	lockNow = 9.9
+	check(not Cast.takeControl(a, creep, store), "still locked just before 10 s")
+	lockNow = 10.1
+	check(Cast.takeControl(a, creep, store), "the lock runs out after 10 s")
+	lockNow = 12
+	check(not Cast.takeControl(a, creep, store), "and starts again with that stun")
+	check(near(Cast.FILLER_CC_LOCK, 10), "lock 10 s")
+end
 Cast.TIME_SCALE = 0.1
 check(near(Cast.timeFor(def, 1), 0.15), "time scale")
 Cast.TIME_SCALE = 1.0
@@ -376,14 +401,55 @@ Cast.PUSHBACK = 0
 hero.castingSpeed = 1.0
 local effectsBefore = #effects
 startCast()
-check(near(Cast.active(hero).time, 0.5) and near(hero.follow[0], 1.5), "casting speed +100 %: half the time, hold follows")
-check(fakeFrames.text.text == "Bolt  0.5", "the bar shows the shortened time: " .. tostring(fakeFrames.text.text))
-advance(0.45)
+check(near(Cast.active(hero).time, 1.0 / 1.5) and near(hero.follow[0], 1.0 / 1.5 + 1.0), "casting speed +100 % counts as the 50 % cap, hold follows")
+check(fakeFrames.text.text == "Bolt  0.7", "the bar shows the shortened time: " .. tostring(fakeFrames.text.text))
+advance(0.6)
 check(#effects == effectsBefore, "no effect before the shortened deadline")
-advance(0.1)
-check(#effects == effectsBefore + 1 and Cast.active(hero) == nil, "the cast lands after 0.5 s")
-check(hero.cd.A3C1 == 10, "the cooldown is left alone")
+advance(0.15)
+check(#effects == effectsBefore + 1 and Cast.active(hero) == nil, "the cast lands after 0.67 s")
+check(hero.cd.A3C1 == 10, "the cooldown of a skill that is no filler is left alone")
 hero.castingSpeed = nil
+advance(1)
+
+-- A filler restarts its cooldown to its own cast; the engine refuses the order while it runs.
+Spells.register("A3F1", function(caster) effects[#effects + 1] = {filler = true, at = now} end, {castTime = 1.0, label = "Filler", filler = true})
+local mage = unit(0, 0, 0)
+mage.levels.A3F1 = 1
+local function remaining(u, id)
+	return math.max(0, (u.cd[id] or 0) - (now - ((u.cdAt or {})[id] or now)))
+end
+local begins = 0
+Cast.on(function(event, s) if event == "start" and s.caster == mage then begins = begins + 1 end end)
+local function press()
+	if remaining(mage, "A3F1") > 0 then
+		return false
+	end
+	mage.cd.A3F1, mage.cdAt = 9, mage.cdAt or {}
+	mage.cdAt.A3F1 = now
+	fire("channel", mage, "A3F1", foe)
+	fire("effect", mage, "A3F1", foe, 300, 0)
+	return true
+end
+local fillerHits = #effects
+check(press() and begins == 1 and near(remaining(mage, "A3F1"), 1.0), "filler: the engine's 9 s cooldown becomes the 1.0 s cast")
+local first = Cast.active(mage)
+advance(0.4)
+check(not press() and begins == 1 and Cast.active(mage) == first, "a press during the cast is refused and the cast goes on")
+advance(0.65)
+check(#effects == fillerHits + 1 and Cast.active(mage) == nil and remaining(mage, "A3F1") <= 0.05, "the filler lands with its cooldown over")
+check(press() and begins == 2, "the next press starts the next cast at once")
+advance(0.3)
+fire("endcast", mage, "A3F1", foe)
+check(events[#events] == "interrupt:cancel" and mage.cd.A3F1 == 0, "an interrupted filler gives the cooldown back")
+mage.castingSpeed = 0.25
+check(press() and near(remaining(mage, "A3F1"), 0.8) and near(Cast.active(mage).time, 0.8), "Casting Speed 25 %: cast and cooldown 0.8 s")
+advance(0.85)
+mage.castingSpeed = 0.8
+check(press() and near(remaining(mage, "A3F1"), 1.0 / 1.5), "Casting Speed 80 % counts as the 50 % cap")
+mage.castingSpeed = nil
+function GetIndexedUnit() return mage end
+deindex()
+check(Cast.active(mage) == nil and near(mage.cd.A3F1, 1.0 / 1.5), "a removed filler keeps its cooldown")
 advance(1)
 
 startCast()
