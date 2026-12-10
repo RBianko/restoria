@@ -272,7 +272,7 @@
   "type": "quest"
  },
  "3 Предметы/Предметы/Amulet of Noaru.md": {
-  "level": "15.0",
+  "level": "20.0",
   "rawcode": "I013",
   "slot": "Neck",
   "stats": [
@@ -299,7 +299,7 @@
   "gold": "820.0",
   "level": "10.0",
   "rawcode": "I00B",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+4% Heal Power",
    "+3 Intelligence"
@@ -350,7 +350,7 @@
    "[[Greater Enhancement Stone]]"
   ],
   "set": "[[Askara's Set]]",
-  "slot": "Weapons",
+  "slot": "Main Hand",
   "stats": [
    "+8% Spell Power",
    "+35% Casting Speed",
@@ -398,7 +398,7 @@
   "level": "40.0",
   "rawcode": "I03Q",
   "set": "[[Askara's Set]]",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+15 Intelligence",
    "+250 Health",
@@ -446,7 +446,7 @@
    "[[Steel]]"
   ],
   "set": "[[Bandit Set]]",
-  "slot": "Weapons",
+  "slot": "One-Hand",
   "stats": [
    "+20 Damage",
    "+8 Strength"
@@ -529,7 +529,7 @@
   "gold": "1100.0",
   "level": "10.0",
   "rawcode": "I599",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+2 Armor",
    "+50 Health",
@@ -555,7 +555,7 @@
   "gold": "1750.0",
   "level": "25.0",
   "rawcode": "I030",
-  "slot": "Weapons",
+  "slot": "One-Hand",
   "stats": [
    "+20 Damage",
    "+3% Attack Speed",
@@ -570,7 +570,7 @@
   "gold": "3200.0",
   "level": "45.0",
   "rawcode": "I502",
-  "slot": "Weapons",
+  "slot": "One-Hand",
   "stats": [
    "+35 Damage",
    "+10 Strength",
@@ -662,7 +662,7 @@
   "gold": "250.0",
   "level": "5.0",
   "rawcode": "I008",
-  "slot": "Shoes",
+  "slot": "Boots",
   "stats": [
    "+3 Health Regeneration",
    "+4 Strength"
@@ -707,7 +707,7 @@
    "[[Hardened Steel]]"
   ],
   "set": "[[Gravewatch Bulwark Set]]",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+6 Armor",
    "+300 Health",
@@ -738,7 +738,7 @@
    "[[Superior Enhancement Stone]]"
   ],
   "set": "[[Gravewatch Bulwark Set]]",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+7 Armor",
    "+7 Strength",
@@ -797,7 +797,7 @@
    "[[Apprentice Shirt]]"
   ],
   "set": "[[Sage Set]]",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+100 Health",
    "+100 Mana",
@@ -857,7 +857,7 @@
   "gold": "4000.0",
   "level": "35.0",
   "rawcode": "I597",
-  "slot": "Weapons",
+  "slot": "One-Hand",
   "stats": [
    "+30 Damage",
    "+10 Strength",
@@ -910,7 +910,7 @@
   "gold": "3200.0",
   "level": "45.0",
   "rawcode": "I503",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+30 Damage",
    "+50% Critical Damage"
@@ -989,7 +989,7 @@
   "gold": "3200.0",
   "level": "25.0",
   "rawcode": "I042",
-  "slot": "Two-Handed",
+  "slot": "Two-Hand",
   "stats": [
    "+40 Damage",
    "+40% Critical Damage"
@@ -1034,7 +1034,7 @@
   "level": "30.0",
   "rawcode": "I58A",
   "set": "[[Exile's Set]]",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+3% Spell Power",
    "+3% Heal Power",
@@ -1051,7 +1051,7 @@
   "level": "30.0",
   "rawcode": "I58B",
   "set": "[[Exile's Set]]",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+150% Mana Regeneration",
    "+10 Intelligence",
@@ -1090,7 +1090,7 @@
   "gold": "625.0",
   "level": "10.0",
   "rawcode": "I02C",
-  "slot": "Weapons",
+  "slot": "One-Hand",
   "stats": [
    "+13 Damage",
    "+3 Strength"
@@ -1126,7 +1126,7 @@
    "[[Greater Enhancement Stone]]"
   ],
   "set": "[[Frostbound Set]]",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+6 Armor",
    "+5 Strength",
@@ -1157,7 +1157,7 @@
    "[[Hardened Steel]]"
   ],
   "set": "[[Frostbound Set]]",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+5 Armor",
    "+200 Health",
@@ -1188,7 +1188,7 @@
   "gold": "2500.0",
   "level": "35.0",
   "rawcode": "I03A",
-  "slot": "Weapons",
+  "slot": "One-Hand",
   "stats": [
    "+30 Damage",
    "+8% Critical Chance"
@@ -1205,7 +1205,7 @@
   "gold": "4000.0",
   "level": "45.0",
   "rawcode": "I03Y",
-  "slot": "Weapons",
+  "slot": "One-Hand",
   "stats": [
    "+40 Damage",
    "+15 Strength",
@@ -1272,7 +1272,7 @@
   "level": "50.0",
   "rawcode": "I518",
   "set": "[[Ghoulhide Set]]",
-  "slot": "Shoes",
+  "slot": "Boots",
   "stats": [
    "+10 Movement Speed",
    "+15 Agility",
@@ -1303,7 +1303,7 @@
    "[[Superior Enhancement Stone]]"
   ],
   "set": "[[Ghoulhide Set]]",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+20 Agility",
    "+300 Health",
@@ -1333,7 +1333,7 @@
    "[[Improved Wood]]",
    "[[Greater Enhancement Stone]]"
   ],
-  "slot": "Weapons",
+  "slot": "Main Hand",
   "stats": [
    "+7% Spell Power",
    "+5% Spell Critical Chance",
@@ -1349,7 +1349,7 @@
   "gold": "3000.0",
   "level": "35.0",
   "rawcode": "I03G",
-  "slot": "Spine",
+  "slot": "Cloak",
   "stats": [
    "+10 Strength",
    "+250 Health",
@@ -1364,7 +1364,7 @@
   "gold": "5400.0",
   "level": "35.0",
   "rawcode": "I043",
-  "slot": "Two-Handed",
+  "slot": "Two-Hand",
   "stats": [
    "+55 Damage",
    "+15 Strength",
@@ -1488,7 +1488,7 @@
  "3 Предметы/Предметы/Heart of Wolfern.md": {
   "level": "5.0",
   "rawcode": "I02A",
-  "slot": "Amulet",
+  "slot": "Neck",
   "stats": [
    "+4 Strength",
    "+50 Health"
@@ -1505,7 +1505,7 @@
   "gold": "5000.0",
   "level": "55.0",
   "rawcode": "I520",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+10% Heal Power",
    "+15 Intelligence",
@@ -1523,7 +1523,7 @@
   "level": "30.0",
   "rawcode": "I589",
   "set": "[[Highwayman's Set]]",
-  "slot": "Weapons",
+  "slot": "One-Hand",
   "stats": [
    "+20 Damage",
    "+4% Critical Chance",
@@ -1568,7 +1568,7 @@
    "[[Leather]]"
   ],
   "set": "[[Highwayman's Set]]",
-  "slot": "Shoes",
+  "slot": "Boots",
   "stats": [
    "+5 Movement Speed",
    "+12 Agility",
@@ -1598,7 +1598,7 @@
    "[[Quality Leather]]",
    "[[Greater Enhancement Stone]]"
   ],
-  "slot": "Shoes",
+  "slot": "Boots",
   "stats": [
    "+10 Movement Speed",
    "+4% Dodge",
@@ -1613,7 +1613,7 @@
   "gold": "725.0",
   "level": "10.0",
   "rawcode": "I01P",
-  "slot": "Right hand",
+  "slot": "Main Hand",
   "stats": [
    "+10 Damage",
    "+5 Agility"
@@ -1641,7 +1641,7 @@
    "[[Wooden Bow]]"
   ],
   "set": "[[Huntress Set]]",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+20 Damage",
    "+6 Agility"
@@ -1671,7 +1671,7 @@
    "[[Sharpening Stone]]"
   ],
   "set": "[[Huntress Set]]",
-  "slot": "Right hand",
+  "slot": "Main Hand",
   "stats": [
    "+10 Damage",
    "+4% Attack Speed",
@@ -1701,7 +1701,7 @@
    "[[Enhancement Stone]]"
   ],
   "set": "[[Huntress Set]]",
-  "slot": "Spine",
+  "slot": "Cloak",
   "stats": [
    "+5 Agility",
    "+3 All Stats",
@@ -1745,7 +1745,7 @@
   "gold": "525.0",
   "level": "5.0",
   "rawcode": "I00G",
-  "slot": "Weapons",
+  "slot": "One-Hand",
   "stats": [
    "+5 Damage",
    "+2 Strength",
@@ -1760,7 +1760,7 @@
   "gold": "2550.0",
   "level": "25.0",
   "rawcode": "I02Z",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+4 Armor",
    "+100 Health",
@@ -1781,7 +1781,7 @@
   "gold": "725.0",
   "level": "10.0",
   "rawcode": "I00J",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+2 Armor",
    "+5 Agility"
@@ -1880,7 +1880,7 @@
   "gold": "550.0",
   "level": "5.0",
   "rawcode": "I00H",
-  "slot": "Weapons",
+  "slot": "Main Hand",
   "stats": [
    "+1% Spell Power",
    "+1% Heal Power",
@@ -1895,7 +1895,7 @@
   "gold": "4000.0",
   "level": "45.0",
   "rawcode": "I530",
-  "slot": "Spine",
+  "slot": "Cloak",
   "stats": [
    "+18 Health Regeneration",
    "+10 Strength",
@@ -1942,7 +1942,7 @@
   "level": "50.0",
   "rawcode": "I514",
   "set": "[[Mourning Weave Set]]",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+13% Heal Power",
    "+15 Intelligence"
@@ -1997,7 +1997,7 @@
   "gold": "3000.0",
   "level": "27.0",
   "rawcode": "I59B",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+7% Spell Power",
    "+6 Intelligence",
@@ -2029,7 +2029,7 @@
    "[[Hardened Steel]]",
    "[[Greater Enhancement Stone]]"
   ],
-  "slot": "Two-Handed",
+  "slot": "Two-Hand",
   "stats": [
    "+60 Damage",
    "+25 Strength",
@@ -2060,7 +2060,7 @@
    "[[Greater Enhancement Stone]]"
   ],
   "set": "[[Packleader's Set]]",
-  "slot": "Right hand",
+  "slot": "Main Hand",
   "stats": [
    "+25 Damage",
    "+6% Attack Speed",
@@ -2105,7 +2105,7 @@
   "level": "40.0",
   "rawcode": "I03T",
   "set": "[[Packleader's Set]]",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+30 Damage",
    "+8 Agility",
@@ -2223,7 +2223,7 @@
   "level": "30.0",
   "rawcode": "I588",
   "set": "[[Roadwarden Set]]",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+4 Armor",
    "+150 Health",
@@ -2239,7 +2239,7 @@
   "level": "30.0",
   "rawcode": "I58D",
   "set": "[[Roadwarden Set]]",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+3 Armor",
    "+200 Health",
@@ -2298,7 +2298,7 @@
    "[[Broken Boots]]",
    "[[Robber's Boots Recipe]]"
   ],
-  "slot": "Shoes",
+  "slot": "Boots",
   "stats": [
    "+3 Movement Speed",
    "+5 Agility"
@@ -2312,7 +2312,7 @@
   "gold": "250.0",
   "level": "15.0",
   "rawcode": "I02H",
-  "slot": "Shoes",
+  "slot": "Boots",
   "stats": [
    "+3 Movement Speed",
    "+2 Armor",
@@ -2325,7 +2325,7 @@
  },
  "3 Предметы/Предметы/Rookie Gloves.md": {
   "gold": "350.0",
-  "level": "1.0",
+  "level": "5.0",
   "rawcode": "I00F",
   "slot": "Gloves",
   "stats": [
@@ -2345,7 +2345,7 @@
   "gold": "5000.0",
   "level": "55.0",
   "rawcode": "I522",
-  "slot": "Two-Handed",
+  "slot": "Two-Hand",
   "stats": [
    "+80 Damage",
    "+20 Strength",
@@ -2382,7 +2382,7 @@
    "[[Improved Wood]]",
    "[[Greater Enhancement Stone]]"
   ],
-  "slot": "Weapons",
+  "slot": "Main Hand",
   "stats": [
    "+9% Spell Power",
    "+6% Spell Critical Chance",
@@ -2471,7 +2471,7 @@
    "[[Broken Boots]]"
   ],
   "set": "[[Sage Set]]",
-  "slot": "Shoes",
+  "slot": "Boots",
   "stats": [
    "+100% Mana Regeneration",
    "+8 Intelligence"
@@ -2482,9 +2482,9 @@
   "vp": "72.0"
  },
  "3 Предметы/Предметы/Scout's Staff.md": {
-  "level": "10.0",
+  "level": "15.0",
   "rawcode": "I02G",
-  "slot": "Weapons",
+  "slot": "Main Hand",
   "stats": [
    "+2% Spell Power",
    "+2% Heal Power",
@@ -2551,7 +2551,7 @@
    "[[Quality Leather]]",
    "[[Greater Enhancement Stone]]"
   ],
-  "slot": "Shoes",
+  "slot": "Boots",
   "stats": [
    "+10 Movement Speed",
    "+200% Mana Regeneration"
@@ -2594,7 +2594,7 @@
   "gold": "475.0",
   "level": "5.0",
   "rawcode": "I006",
-  "slot": "Weapons",
+  "slot": "One-Hand",
   "stats": [
    "+8 Damage",
    "+2 Strength"
@@ -2626,7 +2626,7 @@
   "gold": "1750.0",
   "level": "25.0",
   "rawcode": "I031",
-  "slot": "Weapons",
+  "slot": "Main Hand",
   "stats": [
    "+5% Spell Power",
    "+22% Casting Speed",
@@ -2706,7 +2706,7 @@
   "gold": "625.0",
   "level": "15.0",
   "rawcode": "I02I",
-  "slot": "Weapons",
+  "slot": "One-Hand",
   "stats": [
    "+15 Damage",
    "+5 Strength"
@@ -2728,7 +2728,7 @@
   "gold": "1200.0",
   "level": "12.0",
   "rawcode": "I59A",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+5% Heal Power",
    "+2% Spell Critical Chance"
@@ -2776,7 +2776,7 @@
  "3 Предметы/Предметы/Unusual Orb.md": {
   "level": "10.0",
   "rawcode": "I000",
-  "slot": "Left hand",
+  "slot": "Off Hand",
   "stats": [
    "+3% Spell Power",
    "+5 Intelligence"
@@ -2790,7 +2790,7 @@
   "gold": "3200.0",
   "level": "45.0",
   "rawcode": "I505",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+9% Heal Power",
    "+6% Spell Critical Chance",
@@ -2827,7 +2827,7 @@
    "[[Sharpening Stone]]"
   ],
   "set": "[[Warlord Set]]",
-  "slot": "Breast",
+  "slot": "Chest",
   "stats": [
    "+3 Armor",
    "+100 Health",
@@ -2889,7 +2889,7 @@
    "[[Wooden Shield]]"
   ],
   "set": "[[Warlord Set]]",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+4 Armor",
    "+3 Strength",
@@ -2918,7 +2918,7 @@
   "gold": "1800.0",
   "level": "25.0",
   "rawcode": "I034",
-  "slot": "Shoes",
+  "slot": "Boots",
   "stats": [
    "+5 Movement Speed",
    "+8 Agility",
@@ -2933,7 +2933,7 @@
   "gold": "2500.0",
   "level": "35.0",
   "rawcode": "I03C",
-  "slot": "Left Hand",
+  "slot": "Off Hand",
   "stats": [
    "+8% Heal Power",
    "+4% Spell Critical Chance",
@@ -2961,7 +2961,7 @@
   "gold": "550.0",
   "level": "5.0",
   "rawcode": "I00I",
-  "slot": "Left hand",
+  "slot": "Off Hand",
   "stats": [
    "+5 Damage",
    "+3 Agility"
@@ -2975,7 +2975,7 @@
   "gold": "550.0",
   "level": "5.0",
   "rawcode": "I009",
-  "slot": "Left hand",
+  "slot": "Off Hand",
   "stats": [
    "+1 Armor",
    "+50 Health"
