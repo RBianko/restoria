@@ -28,7 +28,7 @@ FRIENDLY = {"friend", "friendly", "allies", "ally", "self", "player"}
 HARMFUL_OVERRIDES = {
     "BEim": False, "B2F1": False, "BNpi": False, "Bpig": False, "BOww": False, "BOwk": False,
     "Bdcb": False, "Bdcl": False, "Bdcm": False, "B01C": False,
-    "BHtc": True, "BHbd": True, "BHbz": True, "Bpoi": True, "Bpsd": True,
+    "BHtc": True, "BHbd": True, "BHbz": True, "Bpoi": True, "Bpsd": True, "Bprg": True,
 }
 
 

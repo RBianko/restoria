@@ -12758,7 +12758,7 @@ BuffRegistry = {
 		{"Bplg", harmful = true},
 		{"Bply", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNPolymorph.blp"},
 		{"Bpoi", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNEnvenomedSpear.blp"},
-		{"Bprg", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNPurge.blp"},
+		{"Bprg", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNPurge.blp"},
 		{"Bpsd", harmful = true, icon = "ReplaceableTextures\\CommandButtons\\BTNEnvenomedSpear.blp"},
 		{"Brai", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNSkeletonWarrior.blp"},
 		{"Brej", harmful = false, icon = "ReplaceableTextures\\CommandButtons\\BTNRejuvenation.blp"},

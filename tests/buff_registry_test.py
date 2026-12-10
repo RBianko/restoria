@@ -125,6 +125,22 @@ class MapTest(unittest.TestCase):
         self.assertEqual(rows["AEsd"]["name"], "Starfall")
         self.assertTrue(rows["AEsd"]["tip"] and rows["AEsd"]["icon"])
 
+    def test_purge_is_a_debuff(self):
+        reg = gen_buffs.collect()
+        rows = {b["id"]: b for b in reg["buffs"]}
+        links = {l["ability"]: l["buffs"] for l in reg["links"]}
+        self.assertTrue(rows["Bprg"]["harmful"])
+        for a in ("ACpu", "Aprg", "A00S"):
+            self.assertIn("Bprg", links[a], a)
+        _, u = objedit.load(str(ROOT / "map" / "war3map.w3u"))
+        uabi = {}
+        for o in u.objects():
+            for _flag, mods in o.sets:
+                for m in mods:
+                    if objedit.show_id(m.fid) == "uabi":
+                        uabi[o.user_id] = gen_buffs.split(m.value)
+        self.assertIn("ACpu", uabi["n006"], "Sowuh, a Noaru wave add, casts Purge on heroes")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=0)

@@ -828,7 +828,10 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   an ability that applies it (stock abilities first; the client's language) and has no description. Side: a buff is a debuff when more linking abilities
   target only enemies than only friends (a custom buff without links of its own takes its base's links), corrected by
   `HARMFUL_OVERRIDES` in the generator (self buffs of abilities that hit enemies: Immolation, Bladestorm, Wind Walk,
-  Drain caster; Thunder Clap, Blizzard, poison: debuffs; the Fallen's `B01C`). An ability whose buffs must take another side than its base's gets buffs of its own rather than an override of the stock id: Amatista's cloud `A042` (an Immolation copy) applies `B3M0` / `B3M1`, debuffs by its enemy targets, while `BEim` keeps the self-buff override. `python3 tools/gen_buffs.py report`
+  Drain caster; Thunder Clap, Blizzard, poison: debuffs; the Fallen's `B01C`; Purge `Bprg`, 2026-12-10: Sowuh `n006`
+  and Noaru's ultimate wave cast the creep Purge `ACpu` on heroes, and the side vote said "buff" only because the Bard's
+  ally dispel `A00S` targets friends; the side is per buff id, not per caster, so an ally the Bard dispels would show
+  `Bprg` as a debuff too). An ability whose buffs must take another side than its base's gets buffs of its own rather than an override of the stock id: Amatista's cloud `A042` (an Immolation copy) applies `B3M0` / `B3M1`, debuffs by its enemy targets, while `BEim` keeps the self-buff override. `python3 tools/gen_buffs.py report`
   lists every row with its side and linking abilities. `tests/buff_registry_test.py` pins the rules on fixtures and
   fails when the file is stale, a `w3h` buff is missing or an ability names a buff that exists nowhere.
 - **Timers.** Polling cannot see durations or refreshes, so a buff's time starts from the cast that applies it:
@@ -891,6 +894,8 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   (`Amatista.poison` on the hero: debuff "Toxic Cloud", capture `buff_bar_toxic_cloud` with the hero selected for the
   stock status) `buff_bar_own_immolation_stays_buff` (the Fallen's `A2F2` Wrath `B2F1` stays in the buff row) and
   `buff_bar_starfall_debuff` (Noaru's ultimate: debuff "Starfall" `AEsd` without a time, capture `buff_bar_starfall`).
+  Not run yet (2026-12-10): `buff_bar_enemy_purge_debuff` (a Neutral Aggressive dummy casts `ACpu` on the hero: `Bprg`
+  in the debuff row).
 
 ## Stat panel (`stat_panel_rules.lua`, `stat_panel.lua`, `stat_panel_panel.lua`, merged 2026-12-08 fe34cd5, run in game)
 

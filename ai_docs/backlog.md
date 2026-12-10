@@ -148,8 +148,11 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 - Buff sides (2026-12-07, branch `fix/buff-sides`, `systems/libs.md` "Buff sides"): ~~not run in game~~ (2026-12-07: a hero in
   Amatista's cloud carries `B3M0`, shown as the debuff "Toxic Cloud"; the stock status row shows nothing for it, so no
   rebuild; Noaru's Starfall lands `AEsd`, shown as the debuff "Starfall"; the stock status row does not show `AEsd` at
-  all). Open: a `Bprg` (Purge) on the hero during the Noaru Starfall test sits in the buff row (registry side guess "not
-  harmful"); who applied it is not traced, and Purge on an enemy is a slow (`HARMFUL_OVERRIDES` if it comes from a boss).
+  all). ~~Open: a `Bprg` (Purge) on the hero during the Noaru Starfall test sits in the buff row (registry side guess "not
+  harmful"); who applied it is not traced~~ (2026-12-10, `fix/small-fixes-4`: Sowuh `n006`, the first add of Noaru's
+  ultimate wave, casts the creep Purge `ACpu`; `Bprg` is a debuff by `HARMFUL_OVERRIDES`; autotest
+  `buff_bar_enemy_purge_debuff`, not run in game yet). Left: the Bard's ally dispel `A00S` (`AIlp` base) links `Bprg`
+  too; if the engine leaves `Bprg` on the ally, the bar shows it as a debuff (the bar has no per-caster side).
   Bar times of 3600 s or more are dropped (`HELD`).
 - Player board (2026-12-07, branch `feat/board`, `systems/quests_and_world.md` "Player board"): ~~not run in game~~
   (2026-12-07: `board_*` pass; the `board` capture shows every column readable, icons drawn, no empty square, no overlap
