@@ -363,4 +363,52 @@ do
 		udg_VKSetup[6] = showBoard
 		AT_Check(ok, err)
 	end)
+
+	-- Single player: Player(1) is reported as playing only while "-kick 2" starts the real vote; requirement 99 kicks nobody.
+	AT_Test("vote_kick_board_stays_up", function()
+		local board = PlayerBoardView.board()
+		AT_Check(board ~= nil and board == udg_MultiboardPlayers, "no player board")
+		AT_Check(udg_VKCheck == true, "a vote is already running")
+		AT_Check(IsPlayerAlly(P, Player(1)), "Player(1) is not an ally of Player(0), so -kick 2 cannot start a vote")
+		local setup = {[0] = udg_VKSetup[0], [5] = udg_VKSetup[5], [6] = udg_VKSetup[6]}
+		local slotState = GetPlayerSlotState
+		udg_VKSetup[0], udg_VKSetup[5], udg_VKSetup[6] = 6, 99, 1
+		local ok, err = pcall(function()
+			GetPlayerSlotState = function(p)
+				if GetPlayerId(p) == 1 then
+					return PLAYER_SLOT_STATE_PLAYING
+				end
+				return slotState(p)
+			end
+			local since = #AT_Messages
+			AT_Chat(P, "-kick 2")
+			GetPlayerSlotState = slotState
+			AT_Check(udg_VKCheck == false, "the vote did not start")
+			AT_Check(IsMultiboardDisplayed(udg_VKMultiboard), "vote board not shown at the start")
+			AT_Equal(PlayerBoardView.covered(), udg_VKMultiboard, "the player board is not covered by the vote board")
+			AT_Log("FACT vote_board_hides_player_board = " .. tostring(not IsMultiboardDisplayed(board)))
+			Trig_PartyActions()
+			AT_Check(IsMultiboardDisplayed(udg_VKMultiboard), "a Party tick hid the vote board")
+			AT_Wait(3.5)
+			AT_Check(udg_VKCheck == false, "the vote ended before 3.5 s")
+			AT_Check(IsMultiboardDisplayed(udg_VKMultiboard), "vote board hidden 3.5 s into the vote")
+			AT_Check(AT_WaitUntil(function() return udg_VKCheck == true end, 5), "the 6 s vote did not end")
+			AT_Check(IsMultiboardDisplayed(board), "player board not shown after the vote")
+			AT_Equal(PlayerBoardView.covered(), nil, "player board still covered after the vote")
+			AT_Check(AT_MessagesSince(since, "was not kicked") ~= nil, "the vote did not end as failed")
+		end)
+		GetPlayerSlotState = slotState
+		if udg_VKCheck == false then
+			PauseTimer(udg_VKTime)
+			DestroyTimerDialog(udg_VKTimeWindow)
+			DestroyMultiboard(udg_VKMultiboard)
+			for id = 1, 12 do
+				udg_VKVoted[id] = 0
+			end
+			udg_VKCheck = true
+		end
+		PlayerBoardView.uncover()
+		udg_VKSetup[0], udg_VKSetup[5], udg_VKSetup[6] = setup[0], setup[5], setup[6]
+		AT_Check(ok, err)
+	end)
 end

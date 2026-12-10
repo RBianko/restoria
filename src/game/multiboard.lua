@@ -14,6 +14,7 @@ do
 	local held = false
 	local deferTimer = nil
 	local deferred = false
+	local cover = nil
 
 	local function stateOf(p)
 		local state = GetPlayerSlotState(p)
@@ -162,6 +163,26 @@ do
 		return board
 	end
 
+	-- The engine shows one multiboard at a time; while another board covers this one, show() leaves it alone.
+	function PlayerBoardView.show()
+		if board ~= nil and cover == nil then
+			MultiboardDisplay(board, true)
+		end
+	end
+
+	function PlayerBoardView.cover(other)
+		cover = other
+	end
+
+	function PlayerBoardView.uncover()
+		cover = nil
+		PlayerBoardView.show()
+	end
+
+	function PlayerBoardView.covered()
+		return cover
+	end
+
 	function PlayerBoardView.slots()
 		return slotIds
 	end
@@ -181,7 +202,7 @@ do
 		MultiboardSetColumnCount(board, PlayerBoard.COLUMNS)
 		udg_MultiboardPlayers = board
 		PlayerBoardView.refresh()
-		MultiboardDisplay(board, true)
+		PlayerBoardView.show()
 		TimerStart(CreateTimer(), PlayerBoardView.POLL, true, PlayerBoardView.refresh)
 	end
 

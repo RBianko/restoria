@@ -78,7 +78,7 @@ local function enc(v, depth)
   if t == "string" then return string.format("%q", v):gsub("\\\n", "\\n") end
   if t == "number" then return tostring(v) end
   if t == "boolean" then return tostring(v) end
-  if t == "table" and v ~= dummy and depth < 8 then
+  if t == "table" and v ~= dummy and depth < 10 then
     local n = #v
     local isArray = n > 0
     for k in pairs(v) do
@@ -208,7 +208,9 @@ def drop_section(row, names, conditions):
         for entry in group["entries"]:
             name, note = item(entry)
             count = entry.get("count") or 1
-            if count > 1:
+            if entry.get("countRange"):
+                name += " x%d-%d" % tuple(entry["countRange"])
+            elif count > 1:
                 name += " x%d" % count
             if group["kind"] == "always":
                 rule, chance = "всегда", "всегда"

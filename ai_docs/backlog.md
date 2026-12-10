@@ -12,12 +12,13 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     green shard / blue mana stone / purple soul gem; the Superior stone's icon is purple while its name is orange `ff8000`
     (legendary colour borrowed, not equipment); on the ground the 255/150/40 tint makes the Superior shard brown-orange,
     the Greater one is clearly blue.
-  - Boss kinds per kill: Askara, Cronk, Balar and Grif reach a mean of 7.7-7.8 (cap in `tests/drops_test.lua` raised
-    from 7 to 8) because the stone is one more `always` entry; the owner may prefer the stone in the `materials` group.
+  - Boss kinds per kill: Askara, Cronk, Balar and Grif reach a mean of 7.4-7.6 (7.7-7.8 before the 0-3 stones of
+    2026-12-10; cap in `tests/drops_test.lua` raised from 7 to 8) because the stone is one more `always` entry; the owner may prefer the stone in the `materials` group.
   - The four stock Draenei of the Bandit Camps (`ndrd`, `ndrf`, `ndrs`, `ndrw`) have no drop row, so no elixirs.
   - `war3map.wts` comment lines above `I020`'s strings still say "Reinforcement Stone" until the next World Editor save
     rewrites them (only comments; the texts are new).
-  - Stone supply: `I5E2` / `I5E3` come only from bosses (3 per kill for 3 participants), no shop; the Middlestone
+  - Stone supply: `I5E2` / `I5E3` come only from bosses (0-3 per kill for 3 participants since 2026-12-10, 1.5 on
+    average), no shop; the Middlestone
     quest keeps paying `I020`.
 - Boss uniques (2026-12-08, merged 948ebfc, `design/boss_uniques.md` "As built"): one unique per boss, the
   four new ones `I598` `I599` `I59A` `I59B`, Sting of Amatista `I02P` taken over, the Sabre's Duel, stat fixes on the old
@@ -147,8 +148,11 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
 - Buff sides (2026-12-07, branch `fix/buff-sides`, `systems/libs.md` "Buff sides"): ~~not run in game~~ (2026-12-07: a hero in
   Amatista's cloud carries `B3M0`, shown as the debuff "Toxic Cloud"; the stock status row shows nothing for it, so no
   rebuild; Noaru's Starfall lands `AEsd`, shown as the debuff "Starfall"; the stock status row does not show `AEsd` at
-  all). Open: a `Bprg` (Purge) on the hero during the Noaru Starfall test sits in the buff row (registry side guess "not
-  harmful"); who applied it is not traced, and Purge on an enemy is a slow (`HARMFUL_OVERRIDES` if it comes from a boss).
+  all). ~~Open: a `Bprg` (Purge) on the hero during the Noaru Starfall test sits in the buff row (registry side guess "not
+  harmful"); who applied it is not traced~~ (2026-12-10, `fix/small-fixes-4`: Sowuh `n006`, the first add of Noaru's
+  ultimate wave, casts the creep Purge `ACpu`; `Bprg` is a debuff by `HARMFUL_OVERRIDES`; autotest
+  `buff_bar_enemy_purge_debuff`, not run in game yet). Left: the Bard's ally dispel `A00S` (`AIlp` base) links `Bprg`
+  too; if the engine leaves `Bprg` on the ally, the bar shows it as a debuff (the bar has no per-caster side).
   Bar times of 3600 s or more are dropped (`HELD`).
 - Player board (2026-12-07, branch `feat/board`, `systems/quests_and_world.md` "Player board"): ~~not run in game~~
   (2026-12-07: `board_*` pass; the `board` capture shows every column readable, icons drawn, no empty square, no overlap
@@ -162,8 +166,9 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   - Pickup level gate (item life) differs from the level in the name: Rookie Gloves (5th level) `I00F` life 1, Amulet of Noaru
     (20th level) `I013` life 15, `I02G` (15th level) life 10; `I005` / `I00E` need hero level 75 to pick up (their life is the
     stock 75). GS no longer reads the life.
-  - Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
-    its start; unchanged, not checked in game.
+  - ~~Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
+    its start~~ (2026-12-10, `fix/small-fixes-4`: the vote board covers the player board until the vote ends; autotest
+    `vote_kick_board_stays_up`, not run in game yet).
 - Multiplayer (owner): none of the 2026-12-07 changes ran with a second player: board per player, boss loot participants
   from real players, buff bar and arrows visible only to their owner, hold to move.
 - Frozen Fields teleport (2026-12-03, branch `feat/tp-frozen-fields`): button "Frozen Fields (40th level)" in the Icy

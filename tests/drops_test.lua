@@ -167,7 +167,11 @@ local function describeBoss(r)
 				if g.kind ~= "always" and e.weight ~= 1 then
 					s = s .. "*" .. string.format("%g", e.weight)
 				end
-				items[#items + 1] = e.count > 1 and (s .. "x" .. e.count) or s
+				if e.countRange ~= nil then
+					items[#items + 1] = s .. "x" .. e.countRange[1] .. "-" .. e.countRange[2]
+				else
+					items[#items + 1] = e.count > 1 and (s .. "x" .. e.count) or s
+				end
 			end
 		end
 		if #items > 0 then
@@ -185,17 +189,24 @@ local BOSS_TABLE = {
 	taro = "always always+: I029x3,I01I; gear slot: I02C*25,I01P*25,I01O*20,I000*15,I02G*15; recipes slot: I01N*50,I01M*30,I025*20; books slot: I00U*25,I00V*25,I003*25,I00Z*25; materials 60+: I01Jx2,I020x2,I01K; unique 9.6: I59A; trophies always: I019",
 	amatista = "always always+: I029x3,I020x4; gear slot: I02I*25,I01E*15,I024*15,I026*15,I02N*15; recipes slot: I025*25,I02Q*25,I022*25,I02R*25; books slot: I02Y*40,I035*60; materials 80+: I01Jx3,I01Ix2,I01Kx2; unique 9.6: I02P",
 	noaru = "always always+: I029x3,I020x3; gear slot: I007*12,I013*12,I027*12,I028*12,I02M*12,I02O*12,I02Z*14,I030*14; recipes slot: I02S*20,I02X*20,I02W*20,I02T*20,I01T*20; books slot: I02Y*20,I035*40,I037*40; materials 75+: I023x3,I01Kx3,I01Vx3; unique 9.6: I59B",
-	cospar = "always always+: I029x4,I596,I5E2x3; gear slot: I588,I589,I58A,I58B,I58C,I58D; recipes slot: I593,I594,I595; books slot: I035*20,I037*40,I038*40; materials 60+: I01Kx4,I01Ix3,I01Jx4; unique 9.6: I597",
-	askara = "always always+: I029x4,I03J,I03Ix3,I5E2x3; gear slot: I03Q*30,I03R*20,I03S*20,I03B*15,I03C*15; recipes slot: I561*40,I03Z*30,I044*30; books slot: I037*50,I038*50; materials 60+: I01Yx2,I01Wx2,I01Xx2; unique 9.6: I03W",
-	cronk = "always always+: I029x4,I03Kx2,I03Ix4,I5E2x3; gear slot: I03T*30,I03U*20,I03V*20,I03D*15,I03A*15; recipes slot: I562*40,I040*30,I045*30; books slot: I037*25,I038*75; materials 60+: I01X*2x2,I01Wx2,I01Yx2; unique 9.6: I03X",
-	balar = "always always+: I029x5,I03L,I03Ix5,I5E3x3; gear slot: I03P*30,I03N*20,I03O*20,I03E*15,I039*15; recipes slot: I560*40,I041*30,I03M*30; books slot: I038*40,I2B1*60; materials 60+: I01Y*2x3,I01Wx2,I01Xx2; unique 8: I03Y",
-	grif = "always always+: I029x6,I543x2,I540x6,I5E3x3; gear slot: I512*25,I514*25,I518*25,I511*9,I515*8,I517*8; recipes slot: I563*2,I564*2,I565*2,I550,I551,I552; books slot: I2B1*30,I2B2*30,I2B3*20,I2U1*20; materials 60+: I541x4,I542x4,I01Yx4; unique 22.4: I520*10,I521*10,I522*8",
+	cospar = "always always+: I029x4,I596,I5E2x0-3; gear slot: I588,I589,I58A,I58B,I58C,I58D; recipes slot: I593,I594,I595; books slot: I035*20,I037*40,I038*40; materials 60+: I01Kx4,I01Ix3,I01Jx4; unique 9.6: I597",
+	askara = "always always+: I029x4,I03J,I03Ix3,I5E2x0-3; gear slot: I03Q*30,I03R*20,I03S*20,I03B*15,I03C*15; recipes slot: I561*40,I03Z*30,I044*30; books slot: I037*50,I038*50; materials 60+: I01Yx2,I01Wx2,I01Xx2; unique 9.6: I03W",
+	cronk = "always always+: I029x4,I03Kx2,I03Ix4,I5E2x0-3; gear slot: I03T*30,I03U*20,I03V*20,I03D*15,I03A*15; recipes slot: I562*40,I040*30,I045*30; books slot: I037*25,I038*75; materials 60+: I01X*2x2,I01Wx2,I01Yx2; unique 9.6: I03X",
+	balar = "always always+: I029x5,I03L,I03Ix5,I5E3x0-3; gear slot: I03P*30,I03N*20,I03O*20,I03E*15,I039*15; recipes slot: I560*40,I041*30,I03M*30; books slot: I038*40,I2B1*60; materials 60+: I01Y*2x3,I01Wx2,I01Xx2; unique 8: I03Y",
+	grif = "always always+: I029x6,I543x2,I540x6,I5E3x0-3; gear slot: I512*25,I514*25,I518*25,I511*9,I515*8,I517*8; recipes slot: I563*2,I564*2,I565*2,I550,I551,I552; books slot: I2B1*30,I2B2*30,I2B3*20,I2U1*20; materials 60+: I541x4,I542x4,I01Yx4; unique 22.4: I520*10,I521*10,I522*8",
 }
 for id, expected in pairs(BOSS_TABLE) do
 	check(describeBoss(bossRow(id)) == expected, id .. " groups: " .. describeBoss(bossRow(id)))
 end
 
 -- Kinds per kill at 3 participants (distinct rawcodes, chain trophies left out): exact minimum, maximum and mean.
+local function present(e)
+	if e.countRange == nil then
+		return 1
+	end
+	local low, high = e.countRange[1], e.countRange[2]
+	return (high - math.max(low, 1) + 1) / (high - low + 1)
+end
 local function kinds(r, players)
 	local low, high, mean, seen = 0, 0, 0, {}
 	for _, g in ipairs(r.groups) do
@@ -208,7 +219,10 @@ local function kinds(r, players)
 			end
 		end
 		if g.kind == "always" then
-			low, high, mean = low + #open, high + #open, mean + #open
+			for _, e in ipairs(open) do
+				local p = present(e)
+				low, high, mean = low + (p == 1 and 1 or 0), high + 1, mean + p
+			end
 		elseif g.kind == "slot" then
 			local n = math.min(Drops.slotSize(players), #open)
 			low, high, mean = low + n, high + n, mean + n
@@ -238,7 +252,7 @@ do
 	check(unique and unique.kind == "chance" and unique.chance == 9.6 and not unique.scaled and #unique.entries == 1
 		and unique.entries[1].code == "I597" and unique.entries[1].count == 1, "Cospar's Gilded Sabre is an unscaled 9.6 % unique group")
 	local low, high, mean = kinds(bossRow("cospar"), 3)
-	check(low == 6 and high == 8 and math.abs(mean - 6.696) < 1e-9, "Cospar kinds per kill at 3 participants: " .. low .. "-" .. high .. ", mean " .. mean)
+	check(low == 5 and high == 8 and math.abs(mean - 6.446) < 1e-9, "Cospar kinds per kill at 3 participants: " .. low .. "-" .. high .. ", mean " .. mean)
 end
 for _, id in ipairs(BOSS_IDS) do
 	local unique = groupOf(bossRow(id), "unique")
@@ -261,8 +275,11 @@ end
 for _, id in ipairs({"amatista", "noaru", "cospar", "askara", "cronk", "balar", "grif"}) do
 	local always = groupOf(bossRow(id), "always")
 	local entry = always.entries[#always.entries]
-	check(always.scaled and entry.code == STONES[id] and entry.count == (id == "amatista" and 4 or 3),
-		id .. ": the stone is the last scaled always entry")
+	local fixed = id == "amatista" and 4 or id == "noaru" and 3 or nil
+	local count = fixed ~= nil and entry.count == fixed and entry.countRange == nil
+		or fixed == nil and entry.count == nil and entry.countRange[1] == 0 and entry.countRange[2] == 3
+	check(always.scaled and entry.code == STONES[id] and count,
+		id .. ": the stone is the last scaled always entry, " .. (fixed or "0-3") .. " for 3 participants")
 end
 check(allCodes(bossRow("taro")):find("I019", 1, true), "Taro drops the gate key")
 check(allCodes(bossRow("vulfern")):find("I001", 1, true), "Vulfern drops the Berserk book")
@@ -343,7 +360,14 @@ expectError(function() Drops.compile(zones(group({"I01F"}, {scaled = true})), {}
 expectError(function() Drops.compile({}, boss({always({{"I01F", 5}})})) end, "unknown field 2", "a weight in always")
 expectError(function() Drops.compile({}, boss({always({{"I01F", count = 0}})})) end, "count must be a positive integer", "zero count")
 expectError(function() Drops.compile({}, boss({always({{"I01F", count = 1.5}})})) end, "count must be a positive integer", "fractional count")
-expectError(function() Drops.compile({}, boss({always({{"I01F", count = {1, 2}}})})) end, "count must be a positive integer", "the {a, b} count form is gone")
+expectError(function() Drops.compile({}, boss({always({{"I01F", count = {3, 3}}})})) end, "a count range is {low, high} with integers 0 <= low < high", "an empty range")
+expectError(function() Drops.compile({}, boss({always({{"I01F", count = {3, 1}}})})) end, "a count range is", "a reversed range")
+expectError(function() Drops.compile({}, boss({always({{"I01F", count = {-1, 2}}})})) end, "a count range is", "a negative low")
+expectError(function() Drops.compile({}, boss({always({{"I01F", count = {0, 2.5}}})})) end, "a count range is", "a fractional high")
+expectError(function() Drops.compile({}, boss({always({{"I01F", count = {0}}})})) end, "a count range is", "a range without high")
+expectError(function() Drops.compile({}, boss({always({{"I01F", count = {0, 3, 5}}})})) end, "unknown field 3", "a range with a third value")
+expectError(function() Drops.compile({}, boss({always({{"I01F", count = {0, 3}}})})) end, "no always or slot group with an ungated item",
+	"a boss whose only always entry may roll 0")
 expectError(function() Drops.compile({}, boss({{name = "m", chance = 50, items = {{"I01F", 1, count = -1}}}})) end, "count must be a positive integer", "negative count")
 expectError(function() Drops.compile({}, boss({slot({"I01F"})})) end, "a slot needs at least 2 items", "one-item slot")
 expectError(function() Drops.compile({}, boss({slot({"I01F", {"I01F", 3}})})) end, "I01F twice in a slot", "a rawcode twice in a slot")
@@ -466,6 +490,51 @@ gate = false
 check(hitCodes(Drops.rollBoss(G, 3, function() return 0 end)) == "I029x2,I01F,I001,I01Hx2,I03W", "a closed trophy does not drop")
 gate = true
 
+local R = Drops.compileGroups({
+	{name = "always", always = true, scaled = true, items = {"I029", {"I5E2", count = {0, 3}}}},
+	{name = "fixed", always = true, items = {{"I5E3", count = {1, 2}}}},
+}, "t", true)
+check(R[1].entries[2].count == nil and R[1].entries[2].countRange[1] == 0 and R[1].entries[2].countRange[2] == 3, "a count range compiles to countRange")
+local asked = {}
+local function ints(values)
+	local i = 0
+	return function(low, high)
+		asked[#asked + 1] = low .. "-" .. high
+		i = i + 1
+		return values[i]
+	end
+end
+local WANT = {[0] = "I029,I5E3", [1] = "I029,I5E2,I5E3", [2] = "I029,I5E2x2,I5E3", [3] = "I029,I5E2x3,I5E3"}
+for n = 0, 3 do
+	asked = {}
+	check(hitCodes(Drops.rollBoss(R, 3, function() return 0 end, ints({n, 1}))) == WANT[n] and table.concat(asked, ",") == "0-3,1-2",
+		"a rolled " .. n .. " at 3 players: " .. WANT[n] .. "; one randomInt(low, high) per ranged entry, in order")
+end
+check(hitCodes(Drops.rollBoss(R, 5, function() return 0 end, ints({3, 2}))) == "I029x2,I5E2x5,I5E3x2", "a rolled count scales like a fixed one; an unscaled group does not")
+check(hitCodes(Drops.rollBoss(R, 1, function() return 0 end, ints({2, 1}))) == "I029,I5E2,I5E3", "1 player: a rolled 2 scales to 1")
+check(hitCodes(Drops.rollBoss(R, 7, function() return 0 end, ints({0, 1}))) == "I029x2,I5E3", "a rolled 0 stays 0 at any player count")
+local seen, rolls = {}, 40000
+math.randomseed(11)
+for _ = 1, rolls do
+	local n = 0
+	for _, hit in ipairs(Drops.rollBoss(R, 3, function() return 0 end, function(low, high) return math.random(low, high) end)) do
+		if hit.entry.code == "I5E2" then
+			n = hit.count
+		end
+	end
+	check(n >= 0 and n <= 3, "a stone count out of 0..3: " .. n)
+	seen[n] = (seen[n] or 0) + 1
+end
+for n = 0, 3 do
+	check(math.abs((seen[n] or 0) / rolls - 0.25) < 0.01, "count " .. n .. " in " .. (seen[n] or 0) / rolls .. " of kills, expected 0.25")
+end
+local nativeInt, intArgs = GetRandomInt, nil
+function GetRandomInt(low, high) intArgs = low .. "-" .. high return 2 end
+check(Drops.randomInt(0, 3) == 2 and intArgs == "0-3", "Drops.randomInt is the synced GetRandomInt")
+asked = {}
+check(hitCodes(Drops.rollBoss(R, 3, function() return 0 end)) == "I029,I5E2x2,I5E3x2", "rollBoss defaults to Drops.randomInt")
+GetRandomInt = nativeInt
+
 for _ = 1, 5000 do
 	for players = 1, 7 do
 		local hits = Drops.rollBoss(G, players, function() return math.random() * 100 end)
@@ -559,6 +628,8 @@ function GetUnitY(u) return u.y end
 function GetUnitTypeId(u) return u.typeId end
 function GetUnitName(u) return u.typeId end
 function GetRandomReal(lo, hi) return 0 end
+local intRoll = "high"
+function GetRandomInt(lo, hi) return intRoll == "high" and hi or lo end
 EVENT_PLAYER_UNIT_DEATH = "death"
 local onDeath
 Events = {onUnit = function(event, fn) check(event == "death", "death handler") onDeath = fn end}
@@ -665,6 +736,14 @@ Drops.random = nativeRandom
 check(codes(created) == "I029,I029,I029,I029,I596,I5E2,I58D,I595,I038,I581",
 	"Cospar at random 100: the always group, the last entry of each slot, no chance group, the trophy: " .. codes(created))
 check(table.concat(shown, "|", 5, #shown - 1) == "name:I029 x4|name:I596|name:I5E2 x3|name:I58D|name:I595|name:I038|name:I581", "Cospar announce")
+intRoll = "low"
+Drops.random = function() return 100 end
+created, shown = {}, {}
+onDeath(bosses.cospar.unit)
+Drops.random = nativeRandom
+intRoll = "high"
+check(codes(created) == "I029,I029,I029,I029,I596,I58D,I595,I038,I581" and #shown == 5 + 6,
+	"Cospar with a rolled 0: no stone and no announce line for it: " .. codes(created))
 created = {}
 onDeath({typeId = "n5C7", x = 0, y = 0})
 check(codes(created) == "I563,I540,I500,I510,I01J,I56A", "an Abomination drops one item of each of its six groups")

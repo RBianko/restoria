@@ -282,7 +282,9 @@ Captures `~/Downloads/claude/restoria/screens/buff_bar_toxic_cloud{,_crop}.png` 
   and `BTNStarfall` in the debuff row (no time). The stock status row does **not** show `AEsd` at all, even with `ftip`,
   `fube` and `fart` set in `w3h`, so the old "Tool tip missing!" cannot appear there; its hover text stays unchecked.
 - Seen on the way: a `Bprg` (Purge) on the hero during the Noaru test sits in the buff row (registry side guess "not
-  harmful"); who applied it was not traced (backlog).
+  harmful"). Traced 2026-12-10 by reading the data: the ultimate's first wave add is Sowuh `n006` (`uabi` `Aenw,ACpu,ACrg`),
+  whose creep Purge `ACpu` lands on the hero; `Bprg` is a debuff since (`HARMFUL_OVERRIDES`, autotest
+  `buff_bar_enemy_purge_debuff`, which logs `FACT purge_on_hero move speed` before and after; not run in game yet).
 
 ### Hold to move arrows (2026-12-04, run in game on macOS)
 Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_crop}.png`, test `hold_move_arrows_screenshot`.

@@ -529,6 +529,24 @@ do
 		end)
 	end)
 
+	-- ACpu is the Purge of Sowuh (n006), the first add of Noaru's ultimate wave.
+	AT_Test("buff_bar_enemy_purge_debuff", function()
+		withHero(function(h)
+			local source = creepSource(h)
+			local ok, err = pcall(function()
+				local speed = GetUnitMoveSpeed(h)
+				AT_Check(DummyCast.target(source, "ACpu", 1, "purge", h), "creep purge ACpu refused")
+				local e = waitFor("debuffs", "Bprg", 1.50)
+				AT_Check(e ~= nil, "Purge Bprg not in the debuff row (buff on hero: " .. tostring(has(h, "Bprg")) .. ")")
+				AT_Check(e.harmful, "Purge entry not harmful")
+				AT_Check(find("buffs", "Bprg") == nil, "Purge in the buff row")
+				AT_Log("FACT purge_on_hero move speed " .. fmt(speed) .. " -> " .. fmt(GetUnitMoveSpeed(h)))
+			end)
+			RemoveUnit(source)
+			AT_Check(ok, err)
+		end)
+	end)
+
 	AT_Test("buff_bar_starfall_debuff", function()
 		BT_NoaruFight(function(def)
 			local h, boss = BT_Hero(), def.unit

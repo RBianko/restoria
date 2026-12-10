@@ -21,9 +21,9 @@ function Trig_PartyActions()
 	while true do
 		if bj_forLoopAIndex > bj_forLoopAIndexEnd then break end
 		ForForce(GetPlayersAll(), Trig_PartyFunc001Func001A)
-		MultiboardDisplayBJ(true, udg_MultiboardPlayers)
 		bj_forLoopAIndex = bj_forLoopAIndex + 1
 	end
+	PlayerBoardView.show()
 end
 
 function InitTrig_Party()

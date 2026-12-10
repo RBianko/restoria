@@ -114,11 +114,15 @@ All creep and boss loot is data in `drops.lua`; one `Events.onUnit(DEATH)` handl
     and chance groups `"I03W"` (weight 1) or `{"I03Q", weight, count = n}`; `{make = ..., weight = n}` and `when` as in
     creep groups. `count` (default 1) is the number for 3 players; in a group with `scaled = true` it becomes
     `Drops.scale(count, players)` = `max(1, floor(count * players / 3 + 0.5))`, otherwise it stays as written.
+    `count = {low, high}` (2026-12-10) rolls a uniform integer per hit with `Drops.randomInt` (`GetRandomInt`, synced)
+    before the scaling; a rolled 0 is no hit (no item, no announce line) at any participant count. Compiled as
+    `countRange = {low, high}` with `count = nil`; `Drops.rollBoss(groups, players, random, randomInt)` takes the int
+    roll as its fourth argument (default `Drops.randomInt`).
 - **Validation at load** (`Drops.compile`, errors stop the map script like `Craft`): rawcode shape, chance in (0, 100],
   weight above 0, unknown fields on rows, groups and items (an old `items`/`pick` row is rejected), group names present
   and unique per row, at least one group per row and one item per group, a unit in two rows, duplicate zone names or
-  boss ids, bad `when`/make shape. Boss groups: exactly one kind; `count` a positive integer (the old `{a, b}` form is
-  rejected); `scaled` only on `always` and chance groups; a slot has at least 2 entries and no rawcode twice (it
+  boss ids, bad `when`/make shape. Boss groups: exactly one kind; `count` a positive integer or a range `{low, high}` of integers
+  with 0 <= low < high (no other fields); an entry whose range starts at 0 does not make a row never empty; `scaled` only on `always` and chance groups; a slot has at least 2 entries and no rawcode twice (it
   promises different items). Creep groups take neither `always`, `slot`, `scaled` nor `count`.
   **At init** (`Drops.verify`, `SafeCall`): every item type exists (`CreateItem` probe), every creep unit type exists
   (`CreateUnit` probe in the pet storage rect `_110`), every boss id is a `Boss.define`, every `make` names a registered
@@ -215,11 +219,11 @@ never scale. Chain trophies (`Chain.STEPS`) go into a `trophies` always group th
 | `taro` | 12 | I029 x3, I01I (+ trophies I019) | I02C 25, I01P 25, I01O 20, I000 15, I02G 15 | I01N 50, I01M 30, I025 20 | I00U, I00V, I003, I00Z 25 each | materials 60: I01J x2, I020 x2, I01K; unique 9.6: I59A |
 | `amatista` | 20 | I029 x3, I020 x4 | I02I 25, I01E, I024, I026, I02N 15 each | I025, I02Q, I022, I02R 25 each | I02Y 40, I035 60 | materials 80: I01J x3, I01I x2, I01K x2; unique 9.6: I02P |
 | `noaru` | 27 | I029 x3, I020 x3 | I007, I013, I027, I028, I02M, I02O 12 each, I02Z 14, I030 14 | I02S, I02X, I02W, I02T, I01T 20 each | I02Y 20, I035 40, I037 40 | materials 75: I023 x3, I01K x3, I01V x3; unique 9.6: I59B |
-| `cospar` | 35 | I029 x4, I596, I5E2 x3 | I588, I589, I58A, I58B, I58C, I58D 1 each | I593, I594, I595 1 each | I035 20, I037 40, I038 40 | materials 60: I01K x4, I01I x3, I01J x4; unique 9.6: I597 |
-| `askara` | 37 | I029 x4, I03J, I03I x3, I5E2 x3 | I03Q 30, I03R 20, I03S 20, I03B 15, I03C 15 | I561 40, I03Z 30, I044 30 | I037 50, I038 50 | materials 60: I01Y x2, I01W x2, I01X x2; unique 9.6: I03W |
-| `cronk` | 41 | I029 x4, I03K x2, I03I x4, I5E2 x3 | I03T 30, I03U 20, I03V 20, I03D 15, I03A 15 | I562 40, I040 30, I045 30 | I037 25, I038 75 | materials 60: I01X 2 x2, I01W x2, I01Y x2; unique 9.6: I03X |
-| `balar` | 45 | I029 x5, I03L, I03I x5, I5E3 x3 | I03P 30, I03N 20, I03O 20, I03E 15, I039 15 | I560 40, I041 30, I03M 30 | I038 40, I2B1 60 | materials 60: I01Y 2 x3, I01W x2, I01X x2; unique 8: I03Y |
-| `grif` | 55 | I029 x6, I543 x2, I540 x6, I5E3 x3 | I512, I514, I518 25 each, I511 9, I515 8, I517 8 | I563, I564, I565 2 each, I550, I551, I552 1 each | I2B1 30, I2B2 30, I2B3 20, I2U1 20 | materials 60: I541 x4, I542 x4, I01Y x4; unique 22.4: I520 10, I521 10, I522 8 |
+| `cospar` | 35 | I029 x4, I596, I5E2 x0-3 | I588, I589, I58A, I58B, I58C, I58D 1 each | I593, I594, I595 1 each | I035 20, I037 40, I038 40 | materials 60: I01K x4, I01I x3, I01J x4; unique 9.6: I597 |
+| `askara` | 37 | I029 x4, I03J, I03I x3, I5E2 x0-3 | I03Q 30, I03R 20, I03S 20, I03B 15, I03C 15 | I561 40, I03Z 30, I044 30 | I037 50, I038 50 | materials 60: I01Y x2, I01W x2, I01X x2; unique 9.6: I03W |
+| `cronk` | 41 | I029 x4, I03K x2, I03I x4, I5E2 x0-3 | I03T 30, I03U 20, I03V 20, I03D 15, I03A 15 | I562 40, I040 30, I045 30 | I037 25, I038 75 | materials 60: I01X 2 x2, I01W x2, I01Y x2; unique 9.6: I03X |
+| `balar` | 45 | I029 x5, I03L, I03I x5, I5E3 x0-3 | I03P 30, I03N 20, I03O 20, I03E 15, I039 15 | I560 40, I041 30, I03M 30 | I038 40, I2B1 60 | materials 60: I01Y 2 x3, I01W x2, I01X x2; unique 8: I03Y |
+| `grif` | 55 | I029 x6, I543 x2, I540 x6, I5E3 x0-3 | I512, I514, I518 25 each, I511 9, I515 8, I517 8 | I563, I564, I565 2 each, I550, I551, I552 1 each | I2B1 30, I2B2 30, I2B3 20, I2U1 20 | materials 60: I541 x4, I542 x4, I01Y x4; unique 22.4: I520 10, I521 10, I522 8 |
 
 Random-affix items, when they come, are a `Drops.maker` plus `{make = ..., weight = ...}` entries in these groups.
 
@@ -622,13 +626,16 @@ The compiled list is `Craft.recipes`.
 - **Enhancement Stones** (owner 2026-12-09, was Reinforcement Stone): a recipe takes the stone of its result's level,
   amounts unchanged. `I020` Enhancement Stone (75 gold) for results of level 15-20 (12 recipes; also the Middlestone
   quest `spider_venom` reward and the Vulfern-Noaru boss rows); `I5E2` Greater Enhancement Stone (150 gold, blue name,
-  `BTNManaStone`) for 35-45 (I03E x2, I03B, I03D, I03N, I03R, I03U, I501, I504, I506; Cospar, Askara and Cronk drop 3 in
+  `BTNManaStone`) for 35-45 (I03E x2, I03B, I03D, I03N, I03R, I03U, I501, I504, I506; Cospar, Askara and Cronk drop 0-3 in
   `always`); `I5E3` Superior Enhancement Stone (300 gold, orange name, `BTNSoulGem`) for 50 (I510, I513, I516; Balar and
-  Grif drop 3 in `always`). All three stack to 5 and are saved (`I5E2` 208, `I5E3` 209); no shop sells them. Objects:
+  Grif drop 0-3 in `always`). The boss count is `{0, 3}` since 2026-12-10 (owner: "шанс на 0-3"; was a fixed 3): each
+  value at 25 %, 1.5 on average for 3 participants, then scaled. All three stack to 5 and are saved (`I5E2` 208, `I5E3` 209); no shop sells them. Objects:
   `tools/objops/feat-drops-stones_w3t.json` (copies of `I020`); the I020 and recipe scroll texts were edited in
   `war3map.wts`. Tests: `tests/item_rules_test.py` (`CreepResourcesElixirsStones`), `tests/drops_test.lua`,
-  `tests/save_load_test.lua`; autotests `stones_items`, `stones_craft_by_tier`, `stones_boss_drops`
-  (`autotest/tests/drops_stones.lua`).
+  `tests/save_load_test.lua`; autotests `stones_items`, `stones_craft_by_tier`, `stones_boss_drops`,
+  `stones_boss_count_range` (400 live rolls per boss cover 0..3, nothing outside) (`autotest/tests/drops_stones.lua`).
+  The boss loot helpers `BT_WithLoot` / `BT_ExpectedLoot` also pin the count roll: `BT_RollInt(roll)` gives the low end
+  at random 0 and the high end at random 100.
 
 | # | Result | Ingredients |
 |---|---|---|
@@ -732,6 +739,11 @@ Chat `-` (players 0..11). `-kick <n|name|color>` starts a 60 s session (allies o
 victim cannot vote); `-yes` / `-no` (exact match, so `-normal` is no vote); abort `-stop|-abort|-cancel` only by the player named `ORPGamer`.
 `udg_VKSetup[5]` is overwritten every 60 s by VKRefresh with the count of playing slots 1..7. VKEndKick (timer `udg_VKTime`):
 kick if `yes == VKSetup[5] - 1` (No votes ignored) → `CustomDefeatBJ` + remove all the player's units.
+The vote board ("Kick player: <name>", Yes / No) covers the player board for the whole session (2026-12-10): the start
+calls `PlayerBoardView.cover(udg_VKMultiboard)`, VKEndKick and the abort call `PlayerBoardView.uncover()` right after
+destroying it, which shows the player board again; Party's 3 s re-show goes through `PlayerBoardView.show()`, which
+does nothing while covered. Autotests `vote_kick_exact_vote_commands`, `vote_kick_board_stays_up` (single player:
+`GetPlayerSlotState` reports Player(1) as playing while `-kick 2` starts a real 6 s vote; requirement 99 kicks nobody).
 
 ## Hold to move (`hold_move_rules.lua`, `hold_move.lua`, 2026-12-04)
 
@@ -816,7 +828,10 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   an ability that applies it (stock abilities first; the client's language) and has no description. Side: a buff is a debuff when more linking abilities
   target only enemies than only friends (a custom buff without links of its own takes its base's links), corrected by
   `HARMFUL_OVERRIDES` in the generator (self buffs of abilities that hit enemies: Immolation, Bladestorm, Wind Walk,
-  Drain caster; Thunder Clap, Blizzard, poison: debuffs; the Fallen's `B01C`). An ability whose buffs must take another side than its base's gets buffs of its own rather than an override of the stock id: Amatista's cloud `A042` (an Immolation copy) applies `B3M0` / `B3M1`, debuffs by its enemy targets, while `BEim` keeps the self-buff override. `python3 tools/gen_buffs.py report`
+  Drain caster; Thunder Clap, Blizzard, poison: debuffs; the Fallen's `B01C`; Purge `Bprg`, 2026-12-10: Sowuh `n006`
+  and Noaru's ultimate wave cast the creep Purge `ACpu` on heroes, and the side vote said "buff" only because the Bard's
+  ally dispel `A00S` targets friends; the side is per buff id, not per caster, so an ally the Bard dispels would show
+  `Bprg` as a debuff too). An ability whose buffs must take another side than its base's gets buffs of its own rather than an override of the stock id: Amatista's cloud `A042` (an Immolation copy) applies `B3M0` / `B3M1`, debuffs by its enemy targets, while `BEim` keeps the self-buff override. `python3 tools/gen_buffs.py report`
   lists every row with its side and linking abilities. `tests/buff_registry_test.py` pins the rules on fixtures and
   fails when the file is stale, a `w3h` buff is missing or an ability names a buff that exists nowhere.
 - **Timers.** Polling cannot see durations or refreshes, so a buff's time starts from the cast that applies it:
@@ -879,6 +894,8 @@ above 1, a flicker in the last 3 s and a hover tooltip (name, Buff / Debuff, des
   (`Amatista.poison` on the hero: debuff "Toxic Cloud", capture `buff_bar_toxic_cloud` with the hero selected for the
   stock status) `buff_bar_own_immolation_stays_buff` (the Fallen's `A2F2` Wrath `B2F1` stays in the buff row) and
   `buff_bar_starfall_debuff` (Noaru's ultimate: debuff "Starfall" `AEsd` without a time, capture `buff_bar_starfall`).
+  Not run yet (2026-12-10): `buff_bar_enemy_purge_debuff` (a Neutral Aggressive dummy casts `ACpu` on the hero: `Bprg`
+  in the debuff row).
 
 ## Stat panel (`stat_panel_rules.lua`, `stat_panel.lua`, `stat_panel_panel.lua`, merged 2026-12-08 fe34cd5, run in game)
 

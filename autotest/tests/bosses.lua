@@ -512,20 +512,28 @@ do
 		end
 	end
 
+	-- Roll 0 gives a count range its low end, 100 its high end.
+	function BT_RollInt(roll)
+		return function(low, high)
+			return math.min(high, low + math.floor(roll / 100 * (high - low + 1)))
+		end
+	end
+
 	function BT_ExpectedLoot(id, players, roll)
 		local totals = {}
-		for _, hit in ipairs(Drops.rollBoss(lootRow(id).groups, players, function() return roll end)) do
+		for _, hit in ipairs(Drops.rollBoss(lootRow(id).groups, players, function() return roll end, BT_RollInt(roll))) do
 			totals[hit.entry.code] = (totals[hit.entry.code] or 0) + hit.count
 		end
 		return tally(totals)
 	end
 
 	function BT_WithLoot(players, roll, fn)
-		local random, participants = Drops.random, Drops.participants
+		local random, randomInt, participants = Drops.random, Drops.randomInt, Drops.participants
 		Drops.random = function() return roll end
+		Drops.randomInt = BT_RollInt(roll)
 		Drops.participants = function() return players end
 		local ok, err = pcall(fn)
-		Drops.random, Drops.participants = random, participants
+		Drops.random, Drops.randomInt, Drops.participants = random, randomInt, participants
 		if not ok then
 			error(err, 0)
 		end
