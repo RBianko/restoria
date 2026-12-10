@@ -472,9 +472,10 @@ The top-right multiboard: player name, hero (icon + class), level, gear score (G
   `multiboarditem` handles are fetched once per row count and kept, so the text / icon / width diff creates no handles and may differ
   between clients (a stock unit name is localized). `PlayerBoardView.paint(model)`, `hold(on)`, `painted()`, `board()`, `slots()`
   serve the tests. `udg_MultiboardPlayers` is the board; `udg_MultiboardIndex` is no longer used.
-- Display: `MultiboardDisplay` at build; Party (`player_events.lua`) still re-shows it every 3 s, unchanged. Only one multiboard
-  shows at a time, so the vote kick board (`vote_kick.lua`) is probably hidden again within 3 s of its creation, as before (not
-  checked in game, `backlog.md`).
+- Display: `PlayerBoardView.show()` at build and from Party (`player_events.lua`) every 3 s (once per tick since 2026-12-10).
+  Only one multiboard shows at a time, so another board can cover this one: `PlayerBoardView.cover(other)` makes `show()` do
+  nothing until `PlayerBoardView.uncover()`, which shows the player board again; `covered()` serves the tests. The vote kick
+  board is the only cover (`systems/game_systems.md` "Vote kick"); before it Party hid the vote board within 3 s.
 - Autotests (`autotest/tests/player_board.lua`): `board_data` (board, title, rows, widths, logs `FACT board_unit_icon_native`),
   `board_after_pick` (GS = the table sum over the slots), `board_no_hero_and_removed_hero`, `board_follows_level_up`,
   `board_follows_items` (no equipment 0, an elixir and a recipe 0, ring pickup / drop / pickup, a two-hand, the ring moved to a
@@ -550,8 +551,8 @@ New quests: add a `QuestKit.define` row (and a `QuestKit.giver` if the NPC has n
 14. `Item_As_a_Reward`, `Charges_Item1..6`, `Reward_Lumber` are write-only. Q2 runs the item roll with an empty pool.
 15. ~~`q10_11_sovuhi.lua:200-201`: `QuestSetCompleted` called twice~~ (file gone, 2026-12-03). Q9 completion sets
     `Part = 3` after `4` (`q09_noaru.lua`, completion block), harmless because the trigger is disabled.
-16. Party calls `MultiboardDisplayBJ` 7 times per tick inside the loop (`player_events.lua:18`), and iterates every player slot in
-    `GetPlayersAll()`, including slots with no `udg_HeroPlayer`.
+16. ~~Party calls `MultiboardDisplayBJ` 7 times per tick inside the loop~~ (once per tick after the loop since 2026-12-10);
+    Party iterates every player slot in `GetPlayersAll()`, including slots with no `udg_HeroPlayer`.
 
 ### Leftovers in strings
 17. TRIGSTR_4926 (Old) is a developer "Alfa test completed, mail me" message with an e-mail address; the live one is the `balar` row's `onComplete`.

@@ -739,6 +739,11 @@ Chat `-` (players 0..11). `-kick <n|name|color>` starts a 60 s session (allies o
 victim cannot vote); `-yes` / `-no` (exact match, so `-normal` is no vote); abort `-stop|-abort|-cancel` only by the player named `ORPGamer`.
 `udg_VKSetup[5]` is overwritten every 60 s by VKRefresh with the count of playing slots 1..7. VKEndKick (timer `udg_VKTime`):
 kick if `yes == VKSetup[5] - 1` (No votes ignored) → `CustomDefeatBJ` + remove all the player's units.
+The vote board ("Kick player: <name>", Yes / No) covers the player board for the whole session (2026-12-10): the start
+calls `PlayerBoardView.cover(udg_VKMultiboard)`, VKEndKick and the abort call `PlayerBoardView.uncover()` right after
+destroying it, which shows the player board again; Party's 3 s re-show goes through `PlayerBoardView.show()`, which
+does nothing while covered. Autotests `vote_kick_exact_vote_commands`, `vote_kick_board_stays_up` (single player:
+`GetPlayerSlotState` reports Player(1) as playing while `-kick 2` starts a real 6 s vote; requirement 99 kicks nobody).
 
 ## Hold to move (`hold_move_rules.lua`, `hold_move.lua`, 2026-12-04)
 

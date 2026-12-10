@@ -163,8 +163,9 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   - Pickup level gate (item life) differs from the level in the name: Rookie Gloves (5th level) `I00F` life 1, Amulet of Noaru
     (20th level) `I013` life 15, `I02G` (15th level) life 10; `I005` / `I00E` need hero level 75 to pick up (their life is the
     stock 75). GS no longer reads the life.
-  - Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
-    its start; unchanged, not checked in game.
+  - ~~Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
+    its start~~ (2026-12-10, `fix/small-fixes-4`: the vote board covers the player board until the vote ends; autotest
+    `vote_kick_board_stays_up`, not run in game yet).
 - Multiplayer (owner): none of the 2026-12-07 changes ran with a second player: board per player, boss loot participants
   from real players, buff bar and arrows visible only to their owner, hold to move.
 - Frozen Fields teleport (2026-12-03, branch `feat/tp-frozen-fields`): button "Frozen Fields (40th level)" in the Icy

@@ -256,6 +256,7 @@ function Trig_VKCommandsActions()
 								if udg_VKSetup[6] >= 1 then
 									CreateMultiboardBJ(1, 2, "Kick player: " .. GetPlayerName(udg_VKPlayers[1]))
 									udg_VKMultiboard = GetLastCreatedMultiboard()
+									PlayerBoardView.cover(udg_VKMultiboard)
 									-- Row 1
 									YDWEMultiboardSetItemStyleBJNull(udg_VKMultiboard, 1, 1, true, false)
 									YDWEMultiboardSetItemValueBJNull(udg_VKMultiboard, 1, 1, "|cff00ff00Yes|r: 1")
@@ -301,6 +302,7 @@ function Trig_VKCommandsActions()
 			end
 			if udg_VKSetup[6] >= 1 then
 				DestroyMultiboard(udg_VKMultiboard)
+				PlayerBoardView.uncover()
 			end
 			udg_VKCheck = true
 			if udg_VKSetup[4] >= 1 then
@@ -441,6 +443,7 @@ function Trig_VKEndKickActions()
 	end
 	if udg_VKSetup[6] >= 1 then
 		DestroyMultiboard(udg_VKMultiboard)
+		PlayerBoardView.uncover()
 	end
 	if udg_VKVotes[0] == (udg_VKSetup[5] - 1) then
 		CustomDefeatBJ(udg_VKPlayers[1], "You got kicked!")
