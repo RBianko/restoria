@@ -7,7 +7,6 @@ Cast = {
 	PUSHBACK = 0.00,
 	PUSHBACK_CAP = 0.80,
 	MANA_SLACK = 0.01,
-	SPEED_CAP = 0.50,
 	FILLER_CC_LOCK = 10.00,
 }
 
@@ -36,14 +35,10 @@ do
 				t = t * mods.factor
 			end
 			if mods.castingSpeed ~= nil and mods.castingSpeed > 0 then
-				t = t / (1.00 + Cast.cappedSpeed(mods.castingSpeed))
+				t = t / (1.00 + mods.castingSpeed)
 			end
 		end
 		return math.max(0.00, (t or 0.00) * Cast.TIME_SCALE)
-	end
-
-	function Cast.cappedSpeed(castingSpeed)
-		return math.max(0.00, math.min(castingSpeed or 0.00, Cast.SPEED_CAP))
 	end
 
 	-- A filler's cooldown is its own cast, so the button is ready the moment the cast lands.

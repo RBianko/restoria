@@ -646,7 +646,8 @@ data (effective values through `objedit.fields`) for all nine skills; no mismatc
   slightly before the restarted cooldown runs out.
 - **C2** `Cast.SPEED_CAP` 0.50 through `Cast.cappedSpeed`; the stat panel reads "50.0 % (cap 50 %)" above it
   (`StatPanelRules.CASTING_SPEED_CAP` mirrors the constant; a plain test pins them equal). The old test that cast A001
-  at +100 % Casting Speed (`cs_casting_speed`) now checks the capped 0.67 s.
+  at +100 % Casting Speed (`cs_casting_speed`) now checks the capped 0.67 s. **Removed by the owner on 2026-12-10**
+  (section 8).
 - **C3** is `Cast.takeControl(caster, target)` (mark `filler_cc`, owner the caster, 10 s): used by the A01J / A01H dummy
   stuns (`LOOKS[code].control` in `profession_skills.lua`) and the Thornbind root. Slows (Ice Magic, Frost Nova) are not
   locked.
@@ -691,3 +692,17 @@ per 1.9 s sped up by AGI and cast point 0.3):
 Half of a base hero's damage used to be auto-attacks, so the per-cast number falls to 23-30 % of the old one (the
 profession fillers keep 30-45 %). The Elf's pool (65-110) still empties in 30-50 s of non-stop casting; after that he
 is the auto-attacker he was. Not run in game.
+
+## 8. Casting Speed cap removed (2026-12-10, branch `fix/casting-speed-no-cap`)
+
+Owner, 2026-12-10: no cap for now; +100 % turns a 1 s cast into 0.5 s and more speed keeps shortening it, but a cast
+never reaches 0 s. The formula stays `time / (1 + Casting Speed)` (`Cast.timeFor`): +100 % halves the time, +200 % takes
+a third, +300 % a quarter. `Cast.SPEED_CAP`, `Cast.cappedSpeed` and `StatPanelRules.CASTING_SPEED_CAP` are gone; the stat
+panel shows the plain percentage ("80.0 %"). A negative Casting Speed still never lengthens a cast or the Siphon pulse.
+
+- Fillers: the cooldown is still the cast's own time; a 1.5 s filler at +400 % casts in 0.3 s and lands on the first
+  `Cast.TICK` past its deadline, the finish ends its cooldown as before (plain test and `caster_filler_casting_speed`).
+- Soul Siphon: `Overlord.siphonStep` = 0.5 / (1 + Casting Speed), never below `Overlord.SIPHON_STEP_MIN` 0.05 s (reached
+  at +900 %), so an absurd stat cannot make the channel timer spin at 0; at +300 % the 8 pulses come 0.125 s apart
+  (`overlord_siphon_high_speed`).
+- The item price of the stat (open question 5) matters more now; still for the next item pass.

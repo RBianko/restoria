@@ -69,6 +69,8 @@ unitEvents = 0
 dofile(root .. "/src/heroes/spells/overlord.lua")
 check(near(Overlord.siphonTick(800), 100), "Soul Siphon: total / 8 per tick")
 check(near(Overlord.siphonStep(0), 0.5) and near(Overlord.siphonStep(0.25), 0.4) and near(Overlord.siphonStep(0.5), 0.5 / 1.5), "Soul Siphon pulse 0.5 s / (1 + Casting Speed)")
+check(near(Overlord.siphonStep(1.0), 0.25) and near(Overlord.siphonStep(3.0), 0.125) and near(Overlord.siphonStep(-0.5), 0.5) and near(Overlord.siphonStep(nil), 0.5), "Soul Siphon pulse without a cap; a negative speed never slows it")
+check(near(Overlord.siphonStep(100), Overlord.SIPHON_STEP_MIN) and Overlord.SIPHON_STEP_MIN > 0, "Soul Siphon pulse never below its minimum step")
 check(SkillScaling.row("A2O1").filler == true and Overlord.SIPHON_TICKS * Overlord.SIPHON_STEP == 4, "Soul Siphon is the Overlord's filler, 8 pulses over 4 s")
 check(SkillScaling.row("A2O2").ticks == 12 and SkillScaling.row("A2O2").duration == 12, "Hex of Decay: 12 ticks over 12 s")
 check(Overlord.radianceRange(1) == 300 and Overlord.radianceRange(2) == 325, "Dread Radiance range 300 / 325")

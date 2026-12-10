@@ -162,7 +162,7 @@ do
 		udg_HeroPlayer[1] = mage
 		local target = enemy(400)
 		local id = FourCC("A01G")
-		for _, case in ipairs({{speed = 0.25, time = 1.2}, {speed = 0.8, time = 1.0}}) do
+		for _, case in ipairs({{speed = 0.25, time = 1.2}, {speed = 0.8, time = 1.5 / 1.8}, {speed = 1.0, time = 0.75}, {speed = 4.0, time = 0.3}}) do
 			speed[mage] = case.speed
 			BlzEndUnitAbilityCooldown(mage, id)
 			local since = #log
@@ -173,8 +173,11 @@ do
 			AT_Check(near(start.state.time, case.time, 0.001), "cast time " .. start.state.time .. " with Casting Speed " .. case.speed)
 			AT_Check(near(start.cd, case.time, 0.02), "cooldown " .. start.cd .. " with Casting Speed " .. case.speed)
 			AT_Check(AT_WaitUntil(function() return last(mage, "finish", since) ~= nil end, 2, 0.02), "no finish")
-			local took = last(mage, "finish", since).at - start.at
+			local finish = last(mage, "finish", since)
+			local took = finish.at - start.at
 			AT_Check(math.abs(took - case.time) <= 0.1, "landed after " .. took .. " s")
+			AT_Check(finish.cd <= 0.05, "cooldown " .. finish.cd .. " left at the landing with Casting Speed " .. case.speed)
+			AT_Equal(count(mage, "interrupt", since), 0, "interrupts with Casting Speed " .. case.speed)
 		end
 	end)
 
@@ -268,6 +271,25 @@ do
 		AT_Check(math.abs(list[1].at - t0 - BlzGetUnitRealField(overlord, UNIT_RF_CAST_POINT) - 0.4) <= 0.15, "first pulse " .. (list[1].at - t0) .. " s after the order")
 	end)
 
+	test("overlord_siphon_high_speed", function()
+		local overlord = hero("H003", "A2O1", 1)
+		udg_HeroPlayer[1] = overlord
+		local target = enemy(400)
+		local id = FourCC("A2O1")
+		speed[overlord] = 3.00
+		local since = #hits
+		AT_Check(IssueTargetOrder(overlord, "drain", target), "drain rejected")
+		AT_Check(AT_WaitUntil(function() return #hitsOn(overlord, target, since) >= 8 end, 3, 0.02), "no 8 pulses")
+		local list = hitsOn(overlord, target, since)
+		local span = list[8].at - list[1].at
+		AT_Wait(0.6)
+		AT_Log(string.format("INFO overlord_siphon_high_speed: pulses %d, first to 8th %.3f s", #hitsOn(overlord, target, since), span))
+		AT_Check(math.abs(span - 7 * 0.125) <= 0.1, "pulses 0.125 s apart with 300 % Casting Speed: " .. span)
+		AT_Equal(#hitsOn(overlord, target, since), 8, "pulses")
+		AT_Check(GetUnitCurrentOrder(overlord) ~= OrderId("drain"), "the Overlord still channels after the 8th pulse")
+		AT_Check(BlzGetUnitAbilityCooldownRemaining(overlord, id) <= 0.01, "Soul Siphon not ready after its channel")
+	end)
+
 	-- Wellspring refunds every spell of its 10 s until the cap is spent.
 	test("wellspring_refunds_every_spell", function()
 		local prophet = hero("H00V", "A2P2", 1)
@@ -300,7 +322,8 @@ do
 
 	test("caster_filler_data", function()
 		AT_Check(near(Cast.FILLER_CC_LOCK, 10.00), "production lock 10 s")
-		AT_Check(near(Cast.SPEED_CAP, 0.50), "Casting Speed cap 50 %")
+		AT_Check(Cast.SPEED_CAP == nil, "Casting Speed has no cap")
+		AT_Check(near(Overlord.SIPHON_STEP_MIN, 0.05, 0.0001), "Soul Siphon minimum pulse 0.05 s")
 		for _, code in ipairs({"A01G", "A01J", "A00T", "A01H", "A016", "A2S3", "A2E1", "A2K3"}) do
 			local def = Cast.definition(code)
 			AT_Check(def ~= nil and def.filler, code .. " is a filler")

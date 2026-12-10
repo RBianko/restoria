@@ -553,7 +553,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     on one OS show as damaged on the other, and in a mixed-OS game `-load` would run on some clients only (desync).
 
 - Caster rebalance (2026-12-09, `design/caster_rebalance.md` 6, branch `feat/caster-rebalance`): nine fillers with
-  cooldown = cast, Casting Speed cap 50 %, filler stun / root lock, Soul Siphon channel filler, Wellspring budget. Open:
+  cooldown = cast, Casting Speed cap 50 % (removed 2026-12-10, `fix/casting-speed-no-cap`), filler stun / root lock, Soul Siphon channel filler, Wellspring budget. Open:
   - Bench before / after (`prepare --bench --players 3 --only bench_pads`, then `bench_bosses`): per caster creep TTK and
     boss time within 10 % of the model (design 4.2); the bench now casts fillers last.
   - Vault: ~~`tools/vault_export.py`~~ (G11b, 2026-12-10: no skill notes are generated, nothing moved); the changelog
@@ -561,7 +561,8 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - Casting Speed item price 2 -> 5 VP per 1 % (design open question 5) for the next item pass.
   - G11b captures (`~/Downloads/claude/restoria/screens/`): `caster_filler_second_cast` (second Ice Magic at half speed,
     bar "Ice Magic 2.1" filling, the button dark with its cooldown count), `stat_panel_casting_cap` ("50.0 % (cap 50 %)"
-    fits the Spell column, about one character of gap to the label), `frost_nova_land` / `frost_nova_slow` (nova art
+    fits the Spell column, about one character of gap to the label; the cap text is gone since 2026-12-10, the capture is
+    now `stat_panel_casting_speed` with "80.0 %"), `frost_nova_land` / `frost_nova_slow` (nova art
     on the main target, 117 main / 54 splash, the pack tinted blue; `A3E6`'s stock area slows the whole pack within 250,
     not only the main target, as the old Frost Nova did). Needs the owner's eyes: the button lighting up at the landing
     in real play, Soul Siphon ending at the 8th pulse with Casting Speed; in a 3-player game whether the key-press delay

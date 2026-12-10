@@ -7,8 +7,6 @@ StatPanelRules = {
 	AGI_SPEED = 0.01,
 	-- DefenseArmor is not in war3mapMisc.txt, so the engine default holds (damage_armor_types: armor 10 takes 62.5 %).
 	ARMOR = 0.06,
-	-- Mirrors Cast.SPEED_CAP.
-	CASTING_SPEED_CAP = 0.50,
 	SPEED_MIN = 0.20,
 	SPEED_MAX = 5.00,
 	DASH = "-",
@@ -49,13 +47,6 @@ do
 
 	function R.percent(x)
 		return oneDecimal(x * 100) .. " %"
-	end
-
-	function R.castingSpeed(x)
-		if x > R.CASTING_SPEED_CAP + 1e-9 then
-			return R.percent(R.CASTING_SPEED_CAP) .. " (cap " .. trim(R.CASTING_SPEED_CAP * 100) .. " %)"
-		end
-		return R.percent(x)
 	end
 
 	function R.multiplier(x)
@@ -210,7 +201,7 @@ do
 			{key = "healPower", label = "Heal Power", format = R.percent},
 			{key = "spellCritChance", label = "Spell Critical Chance", format = R.percent},
 			{key = "spellCritDamage", label = "Spell Critical Damage", format = R.multiplier},
-			{key = "castingSpeed", label = "Casting Speed", format = R.castingSpeed},
+			{key = "castingSpeed", label = "Casting Speed", format = R.percent},
 		}},
 	}
 

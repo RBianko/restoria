@@ -2219,7 +2219,6 @@ Cast = {
 	PUSHBACK = 0.00,
 	PUSHBACK_CAP = 0.80,
 	MANA_SLACK = 0.01,
-	SPEED_CAP = 0.50,
 	FILLER_CC_LOCK = 10.00,
 }
 
@@ -2248,14 +2247,10 @@ do
 				t = t * mods.factor
 			end
 			if mods.castingSpeed ~= nil and mods.castingSpeed > 0 then
-				t = t / (1.00 + Cast.cappedSpeed(mods.castingSpeed))
+				t = t / (1.00 + mods.castingSpeed)
 			end
 		end
 		return math.max(0.00, (t or 0.00) * Cast.TIME_SCALE)
-	end
-
-	function Cast.cappedSpeed(castingSpeed)
-		return math.max(0.00, math.min(castingSpeed or 0.00, Cast.SPEED_CAP))
 	end
 
 	-- A filler's cooldown is its own cast, so the button is ready the moment the cast lands.
@@ -18335,6 +18330,7 @@ do
 end
 Overlord = {
 	SIPHON_STEP = 0.50,
+	SIPHON_STEP_MIN = 0.05,
 	SIPHON_TICKS = 8,
 	SIPHON_RANGE = 800.00,
 	SIPHON_HEAL = 0.40,
@@ -18366,7 +18362,7 @@ do
 	end
 
 	function Overlord.siphonStep(castingSpeed)
-		return Overlord.SIPHON_STEP / (1.00 + castingSpeed)
+		return math.max(Overlord.SIPHON_STEP_MIN, Overlord.SIPHON_STEP / (1.00 + math.max(0.00, castingSpeed or 0.00)))
 	end
 
 	local function soulSiphon(caster, target, level)
@@ -18377,7 +18373,7 @@ do
 		local perTick = Overlord.siphonTick(SkillScaling.amount(caster, row, level))
 		local drain = OrderId("drain")
 		-- The channel is the filler: Casting Speed shortens it, its cooldown is its length and it ends at the 8th pulse.
-		local step = Overlord.siphonStep(Cast.cappedSpeed(Stats.get(caster, "castingSpeed")))
+		local step = Overlord.siphonStep(Stats.get(caster, "castingSpeed"))
 		BlzStartUnitAbilityCooldown(caster, row.id, step * Overlord.SIPHON_TICKS)
 		Channel.track(caster, {
 			interval = step, ticks = Overlord.SIPHON_TICKS, order = drain, target = target,
@@ -33593,8 +33589,6 @@ StatPanelRules = {
 	AGI_SPEED = 0.01,
 	-- DefenseArmor is not in war3mapMisc.txt, so the engine default holds (damage_armor_types: armor 10 takes 62.5 %).
 	ARMOR = 0.06,
-	-- Mirrors Cast.SPEED_CAP.
-	CASTING_SPEED_CAP = 0.50,
 	SPEED_MIN = 0.20,
 	SPEED_MAX = 5.00,
 	DASH = "-",
@@ -33635,13 +33629,6 @@ do
 
 	function R.percent(x)
 		return oneDecimal(x * 100) .. " %"
-	end
-
-	function R.castingSpeed(x)
-		if x > R.CASTING_SPEED_CAP + 1e-9 then
-			return R.percent(R.CASTING_SPEED_CAP) .. " (cap " .. trim(R.CASTING_SPEED_CAP * 100) .. " %)"
-		end
-		return R.percent(x)
 	end
 
 	function R.multiplier(x)
@@ -33796,7 +33783,7 @@ do
 			{key = "healPower", label = "Heal Power", format = R.percent},
 			{key = "spellCritChance", label = "Spell Critical Chance", format = R.percent},
 			{key = "spellCritDamage", label = "Spell Critical Damage", format = R.multiplier},
-			{key = "castingSpeed", label = "Casting Speed", format = R.castingSpeed},
+			{key = "castingSpeed", label = "Casting Speed", format = R.percent},
 		}},
 	}
 
