@@ -13,6 +13,7 @@ function Player(i)
 end
 function GetPlayerId(p) return p.index end
 function GetPlayerName(p) return p.name end
+function SetPlayerName(p, name) p.name = name end
 MAP_CONTROL_USER, PLAYER_SLOT_STATE_PLAYING = "user", "playing"
 function GetPlayerController(p) return p.user and MAP_CONTROL_USER or "computer" end
 function GetPlayerSlotState(p) return p.user and PLAYER_SLOT_STATE_PLAYING or "empty" end
@@ -67,6 +68,26 @@ function PreloadGenEnd(path)
 end
 function BlzSetAbilityTooltip(id, text, level) if text ~= "" then tooltip[id] = text end end
 function BlzGetAbilityTooltip(id) return tooltip[id] or "Aerial Shackles" end
+-- Plain JASS: a line outside the writer's forms fails the whole file; one that says RAISE raises into the map instead.
+local function runJass(text)
+	local body = text:match("^function PreloadFiles takes nothing returns nothing\n(.-)\nendfunction\n")
+	local calls = {}
+	for line in ((body or "?") .. "\n"):gmatch("([^\n]*)\n") do
+		local n, value = line:match('^call SetPlayerName%(Player%((%d+)%), "([^"]*)"%)$')
+		if n then
+			calls[#calls + 1] = {tonumber(n), value}
+		elseif not (line == "" or line:match("^//") or line:match("^\tcall Preload")) then
+			if line:find("RAISE", 1, true) then
+				error("broken preload file")
+			end
+			return
+		end
+	end
+	for _, c in ipairs(calls) do
+		SetPlayerName(Player(c[1]), c[2])
+	end
+end
+
 local reads = 0
 function Preloader(path)
 	reads = reads + 1
@@ -74,6 +95,10 @@ function Preloader(path)
 	if text == nil then return end
 	cache[path] = text
 	local body = text:match("//!beginusercode\n(.-)//!endusercode")
+	if body == nil then
+		runJass(text)
+		return
+	end
 	assert(load(body, "file", "t", {table = table, BlzSetAbilityTooltip = BlzSetAbilityTooltip}))()
 end
 
@@ -172,8 +197,13 @@ local function seed(p, n, payload)
 	FileIO.write("RestoriaORPG\\" .. p.name .. "\\" .. SlotFormat.slotFile(n), SlotFormat.fileStrings(payload, "seed"))
 	localPlayer = saved
 end
+-- The old file form: the payload in a Lua user-code block that sets the 'Amls' tooltip.
+local function legacyStrings(payload)
+	return {'")\nendfunction\n//!beginusercode\nlocal p={} local i=function(s) p[#p+1]=s end--[[', "]]i([[" .. payload .. "]])--[[",
+		"]]BlzSetAbilityTooltip(1097690227,table.concat(p),0)\n//!endusercode\nfunction a takes nothing returns nothing\n//"}
+end
 seed(P, 1, "RSL1|name=dru|seq=4|played=45000|code=code-H00J-45-Tester")
-seed(P, 2, "RSL1|name=old|seq=2|played=60|code=code-H00B-10-Tester")
+FileIO.write("RestoriaORPG\\Tester\\slot02.txt", legacyStrings("RSL1|name=old|seq=2|played=60|code=code-H00B-10-Tester"))
 seed(P, 3, "RSL1|name=stolen|seq=9|played=0|code=code-H00B-60-Thief")
 seed(P, 5, "RSL1|name=Bad|seq=1|code=x")
 seed(P, 7, "hand edited text")
@@ -191,12 +221,15 @@ leave(R)
 eq(SaveSlots.state(R), "failed", "a player who left is failed at once")
 eq(reads, 10, "the local client read its own ten slots only")
 eq(BlzGetAbilityTooltip(CARRIER), "Aerial Shackles", "carrier restored")
+eq(GetPlayerName(Player(12)) .. GetPlayerName(Player(15)), "Other12Other15", "name carriers restored")
 advance(0.1)
 deliver()
 eq(SaveSlots.state(P), "ready", "P ready after the sync")
 eq(SaveSlots.state(Q), "loading", "Q's client never answered")
 local slots = SaveSlots.slots(P)
 eq(slots[1].name .. slots[1].level .. SlotFormat.rawcode(slots[1].hero), "dru45H00J", "slot 1 decoded from the code")
+eq(slots[2].name .. slots[2].level, "old10", "a file in the old Lua form still loads")
+assert(not files["RestoriaORPG\\Tester\\slot01.txt"]:find("usercode", 1, true), "new files carry no Lua user code")
 eq(slots[3].damaged and slots[3].name, "stolen", "a code of another player is a damaged slot")
 eq(slots[5].damaged and slots[5].name == nil, true, "an unreadable payload is a damaged slot")
 eq(slots[4], false, "slot 4 empty")
@@ -346,4 +379,28 @@ eq(SaveSlots.state(P), "ready", "reload on an empty root")
 say(P, "-load")
 eq(last(), "You have no saves yet: -save <name>.", "no saves")
 eq(SaveSlots.path(P, 3), "Elsewhere\\Tester\\slot03.txt", "path follows ROOT")
+
+SaveSlots.ROOT = "Broken"
+local function brokenSeed(n, edit)
+	local path = SaveSlots.path(P, n)
+	FileIO.write(path, SlotFormat.fileStrings("RSL1|name=b" .. n .. "|seq=" .. n .. "|played=0|code=code-H00J-" .. n .. "-Tester", "seed"))
+	local text, count = edit(files[path])
+	eq(count, 1, "slot " .. n .. " file edited")
+	files[path] = text
+end
+brokenSeed(1, function(text) return text, 1 end)
+brokenSeed(2, function(text) return text:gsub('\n//" %)\n', '\n//" )\nRAISE this is not jass\n', 1) end)
+brokenSeed(3, function(text) return text:gsub('"%)\n//" %)', ')\n//" )', 1) end)
+brokenSeed(4, function(text) return text:gsub("RSL1|name=b4", "RSL1|name=b 4", 1) end)
+SaveSlots.reload(P)
+advance(0.2)
+deliver()
+eq(SaveSlots.state(P), "ready", "broken files never stop the boot")
+slots = SaveSlots.slots(P)
+eq(slots[1].name .. slots[1].level, "b11", "the good slot loads")
+eq(slots[2].damaged and slots[2].raw, "x", "a file that raises while read is damaged")
+eq(slots[3], false, "a file the engine skips reads as missing")
+eq(slots[4].damaged and slots[4].raw, "x", "a hand-edited payload with foreign characters is damaged")
+eq(GetPlayerName(Player(12)) .. GetPlayerName(Player(13)), "Other12Other13", "name carriers restored after a raise")
+eq(BlzGetAbilityTooltip(CARRIER), "Aerial Shackles", "tooltip restored after a raise")
 print("SAVE_SLOTS_FLOW_OK")

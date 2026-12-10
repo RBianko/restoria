@@ -534,10 +534,16 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     `OneDrive\Документы\Warcraft III\CustomMapData\RestoriaORPG\<name>\`.
   - E8: watch the replay of E5 and, if possible, reconnect a client during E5: the recorded sync data recreates the
     heroes, local reads during the replay do no harm.
-- Save slots: a slot file whose Lua user code raises crashes the game inside `Preloader` (2026-12-10, macOS), before
-  any map code can react; a player who hand-edits a slot file badly crashes at every game start until he fixes or
-  deletes the file. Open: whether a Lua syntax error in the block does the same, and whether the generated block could
-  be made harmless to edit (e.g. the payload read from a plain JASS carrier line instead of user code).
+- ~~Save slots: a slot file whose Lua user code raises crashes the game inside `Preloader`~~ (2026-12-10, macOS) fixed
+  in code, probe pending (`feat/save-slots-2`): slot files are written in plain JASS (payload in `SetPlayerName(Player(12..15),
+  ...)` lines, no user code); old Lua-form files are still read (they can still crash if hand-broken, and are rewritten by
+  the next `-save` to that slot). Open: run `--only slots_broken_file_probe` alone. It writes four broken JASS files
+  (garbage line, unclosed quote, no `endfunction`, unknown native) and logs `FACT broken_file_<variant>` for each, an
+  `INFO PROBE reading <variant>` line before each read, then a boot with broken slots 2-4 next to a good slot 1. The
+  code handles "skipped" (missing slot), "raised into the map" (damaged) and "read garbage" (damaged). If a variant
+  crashes the game: the last `INFO PROBE` line names it; fallback is a read guard (write `reading.txt` = slot number
+  before each local read, empty after the boot; at the next start a slot named there is skipped and shown as damaged
+  until `-delete #N`).
 - Save codec, 64-bit plain Lua vs the game (found 2026-12-10, codec not changed): for some payloads the two compute
   different check digits. The game re-encodes the values of the literal `V1_BERSERK` of `tests/save_load_test.lua` for
   "Tester" as `...-xTgK-ZUbw` instead of `...-xTpD-ZUbw`, so both literal codes there load only in plain Lua; a real

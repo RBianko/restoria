@@ -467,3 +467,20 @@ Section 3 with UI v1 (stock dialog); v2 (frame window) not built. Differences fr
   manual-load comment is split so no Preload string exceeds 200 chars; quest "Save/Load" text updated.
 - Docs: `systems/game_systems.md` "Save / Load", engine facts in `systems/libs.md` "Files and sync", the autotest save
   folder in `tools.md`, the open multiplayer checks in `backlog.md`.
+
+### 3.12 As built, round 2 (2026-12-10, branch `feat/save-slots-2`)
+
+- **Plain-JASS slot files** (the 3.9 fallback, now the only form written): a hand-broken Lua user-code block crashed its
+  owner's game inside `Preloader` at every start. `SlotFormat.fileStrings` cuts the payload into 150-char pieces and
+  injects each as `call SetPlayerName(Player(12 + k), "<piece>")` inside `PreloadFiles` (carriers `Player(12)` ..
+  `Player(15)`, 4 x 150 = `PAYLOAD_MAX`); then `endfunction` and an uncalled `function a` that holds the summary and the
+  manual-load lines as plain `Preload` calls. E1 proved the `Player(12)` carrier with a 200-char payload; the other three
+  carriers differ only in the player number. `FileIO.read` sets the four names and the `'Amls'` tooltip to the sentinel,
+  runs `Preloader`, and `SlotFormat.payloadFromCarriers` joins the names up to the first untouched one, else takes the
+  tooltip (an old Lua-form file), else "missing". Old files keep loading and are rewritten in the JASS form by the next
+  save to that slot.
+- Outcomes handled per slot, the other slots loading either way: the engine skips the file (no carrier set) → missing;
+  `Preloader` raises into the map → `pcall`, carriers restored, damaged; foreign characters or a code that does not
+  decode → damaged; a gap in the carriers (a later line failed) → truncated payload → damaged. Not handled: a file that
+  crashes the engine itself. The probe `slots_broken_file_probe` (run alone with `--only`) tells which outcome each kind
+  of broken JASS gives; if one crashes, the fallback is a read guard file (`backlog.md`).
