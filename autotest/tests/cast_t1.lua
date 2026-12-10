@@ -6,7 +6,7 @@ do
 
 	-- Production cast times, orders and the stock values the old bases had (read in game before the rebase).
 	local SKILLS = {
-		A000 = {hero = "H00K", order = "charm", time = 1.0, kind = "heal", cd = 8, range = {500, 500, 500, 500, 500}, mana = {8, 9, 10, 12, 15},
+		A000 = {hero = "H00K", order = "charm", time = 1.0, kind = "heal", cd = 1.0, range = {500, 500, 500, 500, 500}, mana = {1, 1, 1, 2, 2},
 			button = {1, 2, 1, 0}, art = "Abilities\\Spells\\Orc\\HealingWave\\HealingWaveTarget.mdl"},
 		A001 = {hero = "H00K", order = "manaburn", time = 1.0, kind = "damage", cd = 1.0, range = {500, 500, 500, 500, 500}, mana = {1, 1, 1, 2, 2},
 			button = {0, 2, 0, 0}, art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
@@ -164,7 +164,7 @@ do
 
 	local function expectedOf(code, caster)
 		if code == "A000" then
-			return GetHeroInt(caster, true) + 10.00 * LEVEL
+			return 0.45 * GetHeroInt(caster, true) + LEVEL
 		elseif code == "A001" then
 			return (0.45 * GetHeroInt(caster, true) + LEVEL) * (Stats.get(caster, "spellPower") + 1.00)
 		elseif code == "A003" then

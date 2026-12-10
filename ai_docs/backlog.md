@@ -567,9 +567,10 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     in real play, Soul Siphon ending at the 8th pulse with Casting Speed; in a 3-player game whether the key-press delay
     makes fillers feel sluggish (spell queue, open question 3).
 
-- Base hero fillers (2026-12-10, `design/caster_rebalance.md` 7, branch `feat/base-hero-fillers`): A001 Magical strike
-  and A003 Nature Strike are fillers. Not run in game: `cast_t1_data`, `cast_t1_A001`, `cast_t1_A003`,
-  `cs_casting_speed` (now casts A000) and `elf_strikes_scale_with_level` carry the new numbers. Needs the owner's
+- Base hero fillers (2026-12-10, `design/caster_rebalance.md` 7, branch `feat/base-hero-fillers`): A000 Weak healing,
+  A001 Magical strike and A003 Nature Strike are fillers. Not run in game: `cast_t1_data`, `cast_t1_A000`, `cast_t1_A001`,
+  `cast_t1_A003`, `heal_high_elf_a000`, `cs_casting_speed` (now casts A01M Fire Magic on a Mage) and
+  `elf_strikes_scale_with_level` carry the new numbers. Needs the owner's
   eyes: a locked Nature Strike has no missile (bolt art on the target instead).
 
 ## Decisions for the owner

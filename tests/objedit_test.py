@@ -168,10 +168,10 @@ class Edits(unittest.TestCase):
         new = objedit.canon(objedit.typed(merged(f)), ext)
         self.assertEqual(len(objedit.diff_typed(old, new)), 2)
         self.assertEqual(objedit.diff_typed(old, new, inherited=objedit.inherited_for(ext)), [
-            "custom:A000<-ANcl acdn lvl=1 data=0 set=0: unreal=8.0 -> unreal=9.0",
+            "custom:A000<-ANcl acdn lvl=1 data=0 set=0: unreal=1.0 -> unreal=9.0",
             "normalisation: 1 fields stored with the stock default <-> inherited, 0 objects with only their field order changed",
         ])
-        self.edit("set", f, "A000", "acdn", "1", "8")
+        self.edit("set", f, "A000", "acdn", "1", "1")
         code, out, _ = run("diff", MAP / "war3map.w3a", f)
         self.assertEqual((code, out.strip().splitlines()[-1][:16]), (0, "normalisation: 1"))
 

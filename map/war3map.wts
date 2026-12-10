@@ -9094,31 +9094,31 @@ Heals a friendly target by |cffffcc001 x INT + 10 |rHP.|nCast time |cffffcc001|r
 STRING 5693
 // Abilities: A000 (Weak healing), Ubertip (Tooltip - Normal - Extended)
 {
-Heals a friendly target by |cffffcc001 x INT + 10 |rHP.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Heals a friendly target by |cffffcc000.45 x INT + 1 |rHP.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 5694
 // Abilities: A000 (Weak healing), Ubertip (Tooltip - Normal - Extended)
 {
-Heals a friendly target by |cffffcc001 x INT + 20 |rHP.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Heals a friendly target by |cffffcc000.45 x INT + 2 |rHP.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 5695
 // Abilities: A000 (Weak healing), Ubertip (Tooltip - Normal - Extended)
 {
-Heals a friendly target by |cffffcc001 x INT + 30 |rHP.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Heals a friendly target by |cffffcc000.45 x INT + 3 |rHP.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 5696
 // Abilities: A000 (Weak healing), Ubertip (Tooltip - Normal - Extended)
 {
-Heals a friendly target by |cffffcc001 x INT + 40 |rHP.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Heals a friendly target by |cffffcc000.45 x INT + 4 |rHP.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 5697
 // Abilities: A000 (Weak healing), Ubertip (Tooltip - Normal - Extended)
 {
-Heals a friendly target by |cffffcc001 x INT + 50 |rHP.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Heals a friendly target by |cffffcc000.45 x INT + 5 |rHP.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 5699

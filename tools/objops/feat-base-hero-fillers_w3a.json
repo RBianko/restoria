@@ -278,5 +278,145 @@
   "value": "Hero strikes |cffffcc000.5 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.",
   "data": 0,
   "wts": true
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acdn",
+  "level": 1,
+  "type": "unreal",
+  "value": 1.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "amcs",
+  "level": 1,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aub1",
+  "level": 1,
+  "type": "string",
+  "value": "Heals a friendly target by |cffffcc000.45 x INT + 1 |rHP.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.",
+  "data": 0,
+  "wts": true
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acdn",
+  "level": 2,
+  "type": "unreal",
+  "value": 1.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "amcs",
+  "level": 2,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aub1",
+  "level": 2,
+  "type": "string",
+  "value": "Heals a friendly target by |cffffcc000.45 x INT + 2 |rHP.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.",
+  "data": 0,
+  "wts": true
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acdn",
+  "level": 3,
+  "type": "unreal",
+  "value": 1.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "amcs",
+  "level": 3,
+  "type": "int",
+  "value": 1,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aub1",
+  "level": 3,
+  "type": "string",
+  "value": "Heals a friendly target by |cffffcc000.45 x INT + 3 |rHP.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.",
+  "data": 0,
+  "wts": true
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acdn",
+  "level": 4,
+  "type": "unreal",
+  "value": 1.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "amcs",
+  "level": 4,
+  "type": "int",
+  "value": 2,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aub1",
+  "level": 4,
+  "type": "string",
+  "value": "Heals a friendly target by |cffffcc000.45 x INT + 4 |rHP.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.",
+  "data": 0,
+  "wts": true
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "acdn",
+  "level": 5,
+  "type": "unreal",
+  "value": 1.0,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "amcs",
+  "level": 5,
+  "type": "int",
+  "value": 2,
+  "data": 0
+ },
+ {
+  "op": "set",
+  "obj": "A000",
+  "field": "aub1",
+  "level": 5,
+  "type": "string",
+  "value": "Heals a friendly target by |cffffcc000.45 x INT + 5 |rHP.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.",
+  "data": 0,
+  "wts": true
  }
 ]

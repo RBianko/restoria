@@ -671,9 +671,13 @@ no cast-time skill and stay as they are.
 | Skill | Was | Now |
 |---|---|---|
 | A001 Magical strike (Elfie) | (INT + 10 lvl) x (1 + SP), cooldown 8, mana 8 / 9 / 10 / 12 / 15 | filler: (0.45 INT + lvl) x (1 + SP), cooldown = cast (1.0 s), mana 1 / 1 / 1 / 2 / 2 |
+| A000 Weak healing (Elfie) | (INT + 10 lvl) x (1 + HP), cooldown 8, mana 8 / 9 / 10 / 12 / 15 | filler with the numbers of A001: (0.45 INT + lvl) x (1 + HP), cooldown = cast (1.0 s), mana 1 / 1 / 1 / 2 / 2 (owner, 2026-12-10, after the first version kept its cooldown) |
 | A003 Nature Strike (Elf) | (STR + AGI + INT) x (0.8 + 0.2 lvl) x (1 + SP), cooldown 8, mana 15 / 17 / 19 / 21 / 23 | filler: stats x (0.40 + 0.02 lvl) x (1 + SP), cooldown = cast (1.0 s), mana 3 / 3 / 3 / 4 / 4; the 0.1 s stun and the missile only when `Cast.takeControl` grants the lock |
 
-A000 Weak healing and A01S Mana Strike keep their 8 s cooldowns (one filler per hero).
+A01S Mana Strike keeps its 8 s cooldown. Elfie has two fillers, as the Enchantress line has a heal filler and the
+other Elfie professions a damage one. Weak healing is not total-neutral: healing non-stop gives 7 / 12 / 18 HPS at
+levels 1 / 5 / 9 (was 3 / 6.5 / 10 on cooldown) but every heal now takes the place of a Magical strike, so a solo
+Elfie who heals herself for the old 3-10 HPS deals 35-50 % less damage meanwhile than she did.
 
 Model (hand computed, same method as 1.1: one item stat point per level, skill level = ceil(hero level / 2), auto-attacks
 at 85 % in the time no cast holds the hero; Elfie attack 5 + 0.5 INT per 2.3 s and no cast point, Elf attack 8 + 0.5 INT

@@ -20,6 +20,7 @@ FILLERS = {
 }
 # Base hero fillers are registered in their spell files, not in the rows: cast time 1.0 s.
 BASE_FILLERS = {
+    "A000": [1, 1, 1, 2, 2],
     "A001": [1, 1, 1, 2, 2],
     "A003": [3, 3, 3, 4, 4],
 }

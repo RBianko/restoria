@@ -16798,8 +16798,8 @@ do
 
 	Spells.register("A000", function(caster, target, level)
 		DestroyEffect(AddSpecialEffectTarget(HEAL, target, "origin"))
-		Heal.apply(caster, target, GetHeroInt(caster, true) + 10.00 * level)
-	end, {castTime = 1.00, label = "Weak Healing"})
+		Heal.apply(caster, target, 0.45 * GetHeroInt(caster, true) + level)
+	end, {castTime = 1.00, label = "Weak Healing", filler = true})
 end
 do
 	local BACKSTAB_WINDOW = 3.00

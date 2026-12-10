@@ -24,8 +24,9 @@ for code, time in pairs(BEGINNERS) do
 	check(entry.opts.castTime == time, code .. " cast time " .. tostring(entry.opts.castTime))
 	check(type(entry.opts.label) == "string" and entry.opts.label ~= "", code .. " has no label")
 end
-check(registered.A001.opts.filler == true and registered.A003.opts.filler == true, "Magic Strike and Nature Strike are fillers")
-check(registered.A000.opts.filler == nil, "Weak Healing keeps its cooldown")
+for code in pairs(BEGINNERS) do
+	check(registered[code].opts.filler == true, code .. " is a filler")
+end
 check(registered.A01S.opts == nil, "Mana Strike stays instant")
 
 dofile(root .. "/src/heroes/skill_scaling.lua")

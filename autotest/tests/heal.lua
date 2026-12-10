@@ -129,10 +129,10 @@ do
 			local staff = give(hero, "I02G")
 			local ally = wounded(P, 100)
 			local h = castHeal(hero, "A000", "charm", ally)
-			local expected = (GetHeroInt(hero, true) + 10 * level) * 1.02
+			local expected = (0.45 * GetHeroInt(hero, true) + level) * 1.02
 			AT_Log("INFO A000 lvl=" .. level .. " base=" .. h.amount .. " healed=" .. h.healed)
 			AT_Equal(h.target, ally, "A000 target")
-			AT_Check(near(h.amount, GetHeroInt(hero, true) + 10 * level), "A000 base " .. h.amount)
+			AT_Check(near(h.amount, 0.45 * GetHeroInt(hero, true) + level), "A000 base " .. h.amount)
 			AT_Check(near(h.healed, expected), "A000 healed " .. h.healed .. " ~= " .. expected)
 			RemoveUnit(ally)
 			RemoveItem(staff)
