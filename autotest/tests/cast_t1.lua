@@ -332,6 +332,34 @@ do
 		AT_Check(AT_WaitUntil(function() return GetUnitAbilityLevel(target, FourCC("B00K")) > 0 end, 1.5, 0.05), "no B00K burn on the target")
 	end)
 
+	test("cast_t1_A003_locked_hits_at_once", function()
+		Cast.TIME_SCALE = SCALE
+		local caster = hero("H002", "A003")
+		local target = other(AGGRO, "hfoo", 300)
+		PauseUnit(target, false)
+		IssueImmediateOrder(target, "holdposition")
+		local before = #hits
+		local since = begin(caster, "A003", target)
+		AT_Check(AT_WaitUntil(function() return select(2, amountOn(hits, before, caster, target)) >= 1 end, 2.5, 0.05), "first cast: no damage")
+		AT_Check(AT_WaitUntil(function() return BlzGetUnitAbilityCooldownRemaining(caster, FourCC("A003")) < 0.01 end, 2, 0.05), "cooldown not over")
+		local hitsBefore, effectsBefore, dummiesBefore = #hits, #effects, #dummyCasts
+		since = begin(caster, "A003", target)
+		AT_Check(AT_WaitUntil(function() return lastEvent(caster, "finish", since) ~= nil end, 1.5, 0.02), "second cast: no finish")
+		local finished = lastEvent(caster, "finish", since).at
+		AT_Check(AT_WaitUntil(function() return select(2, amountOn(hits, hitsBefore, caster, target)) >= 1 end, 1.0, 0.02), "second cast: no damage")
+		local landed
+		for i = hitsBefore + 1, #hits do
+			if hits[i].source == caster and hits[i].target == target then
+				landed = hits[i].at
+				break
+			end
+		end
+		AT_Check(landed - finished <= 0.1, "second cast landed " .. (landed - finished) .. " s after the finish")
+		AT_Equal(count(dummyCasts, dummiesBefore, "code", "A3E1"), 0, "second cast: A3E1 missile under the lock")
+		AT_Check(count(effects, effectsBefore, "path", "Abilities\\Weapons\\Bolt\\BoltImpact.mdl") >= 1, "second cast: no bolt art")
+		AT_Check(near(amountOn(hits, hitsBefore, caster, target), expectedOf("A003", caster)), "second cast amount")
+	end)
+
 	-- One skill per profession: the mana never leaves during the cast, a move order ends it with the cooldown back, and nothing lands.
 	local INTERRUPT = {"A001", "A003", "A00T", "A01J", "A016", "A01H", "A01G"}
 	for _, code in ipairs(INTERRUPT) do
