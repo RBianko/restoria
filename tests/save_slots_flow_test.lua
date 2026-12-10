@@ -483,6 +483,7 @@ udg_HeroPlayer[1].level = 21
 advance(5)
 eq(autosaveWrites(), 1, "the timer autosaved once")
 eq(codeOpts[#codeOpts].onlyBound, true, "the autosave code holds only bound items and binds nothing")
+eq(codeOpts[#codeOpts].keepBag, true, "the autosave never switches the pet's open bag")
 eq(last(), "|cff999999Autosaved.|r", "one short line")
 eq(SaveSlots.autosaved(P).level, 21, "table updated")
 eq(SaveSlots.slots(P)[2].level, 20, "the manual slot untouched")

@@ -426,7 +426,21 @@ do
 			Items.bind(kept, P)
 			UnitAddItem(owner, kept)
 			AT_Check(UnitHasItem(owner, kept), "a bound item in the hero's slots")
+			local pet = udg_Pet[1]
+			AT_Check(pet ~= nil and UnitAlive(pet), "a pet with bags")
+			local function petGets(code, charges)
+				local it = CreateItem(FourCC(code), GetUnitX(pet), GetUnitY(pet))
+				SetItemCharges(it, charges)
+				Items.bind(it, P)
+				UnitAddItem(pet, it)
+				AT_Check(UnitHasItem(pet, it), "the pet took " .. code)
+			end
+			s__Bag_setCurrentBag(pet, 0)
+			petGets("I018", 4)
+			AT_Check(s__Bag_setCurrentBag(pet, 1), "bag 1 opened")
+			petGets("I03I", 9)
 			AT_Check(SaveSlots.autosave(P), "autosaved")
+			AT_Equal(s__Bag_getCurrentBag(pet), 1, "the autosave leaves bag 1 open")
 			AT_Equal(Items.ownerOf(loose), nil, "the autosave binds nothing")
 			local data = SaveLoad.inspect(SaveSlots.autosaved(P).code, GetPlayerName(P))
 			local function has(list, code)
@@ -438,6 +452,7 @@ do
 				return false
 			end
 			AT_Check(not has(data.heroItems, "I00H") and has(data.heroItems, "I017"), "only the bound item is in the code")
+			AT_Check(has(data.bagItems, "I018") and has(data.bagItems, "I03I"), "the closed bag 0 and the open bag 1 are both in the code")
 			chat("-load autosave")
 			AT_Wait(0.3)
 			SetUnitInvulnerable(udg_HeroPlayer[1], true)
@@ -452,6 +467,7 @@ do
 			end
 			AT_Equal(boundCount("I00H"), 0, "the unbound drop does not come back")
 			AT_Equal(boundCount("I017"), 1, "the bound item comes back once")
+			AT_Equal(boundCount("I018") .. boundCount("I03I"), "11", "both bags' items come back once")
 		end)
 		SaveSlots.AUTOSAVE = false
 		SaveSlots.AUTOSAVE_PERIOD = 600.0

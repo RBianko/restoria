@@ -531,7 +531,7 @@ do
 			or GetPlayerSlotState(p) ~= PLAYER_SLOT_STATE_PLAYING then
 			return false
 		end
-		local code, hero, level = SaveLoad.codeFor(p, {onlyBound = not SaveSlots.AUTOSAVE_BINDS})
+		local code, hero, level = SaveLoad.codeFor(p, {onlyBound = not SaveSlots.AUTOSAVE_BINDS, keepBag = true})
 		if code == nil then
 			return false
 		end

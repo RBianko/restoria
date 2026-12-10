@@ -106,7 +106,8 @@ local mirrored = {}
 function s__InventoryData_isItemOwned(it) return mirrored[it] ~= nil end
 function s__InventoryData_getItemVector(it) return mirrored[it] end
 function s__InventoryData_removeItem(vector, it) assert(mirrored[it] == vector); mirrored[it] = nil end
-function s__Bag_setCurrentBag() end
+local bagSwitches = 0
+function s__Bag_setCurrentBag() bagSwitches = bagSwitches + 1 end
 function s__Bag_getItem(pet, bag, slot) return bags[bag * 7 + slot] end
 function s__Bag_setBagAmount() end
 function s__Bag_getCurrentBag() return 0 end
@@ -392,7 +393,9 @@ Items.bind(boundSword, p)
 Items.bind(boundBag, p)
 binder.slots[0], binder.slots[1] = boundSword, looseDrop
 bags[8], bags[13] = boundBag, looseBag
-local onlyBoundCode = SaveLoad.codeFor(p, {onlyBound = true})
+local switches = bagSwitches
+local onlyBoundCode = SaveLoad.codeFor(p, {onlyBound = true, keepBag = true})
+assert(bagSwitches == switches, "keepBag never switches the open bag")
 assert(Items.ownerOf(looseDrop) == nil and Items.ownerOf(looseBag) == nil, "onlyBound binds nothing")
 local data = SaveLoad.inspect(onlyBoundCode, p.name)
 assert(data.heroItems[1].id == FourCC("I02C") and data.heroItems[2] == false, "onlyBound: the bound hero item only")
@@ -403,6 +406,7 @@ binder = newHero("H00J", 30, 20000)
 local loose = stack("I017", 1)
 binder.slots[0] = loose
 data = SaveLoad.inspect(SaveLoad.codeFor(p), p.name)
+assert(bagSwitches == switches + 1, "-save still opens bag 0 first")
 assert(Items.ownerOf(loose) == p and data.heroItems[1].id == FourCC("I017"), "default: every item saved and bound")
 
 -- Live tier-2 rows: hero numbers 16.. in HERO_TYPES order, every skill granted at 1.

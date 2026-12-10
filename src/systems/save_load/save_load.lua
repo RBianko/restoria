@@ -80,8 +80,10 @@ do
 
 	-- Returns the code, the hero and its level, or nil and the message; binds every saved item to the player.
 	-- opts.onlyBound: bind nothing and leave out items not bound to p, so the code cannot dupe them.
+	-- opts.keepBag: read the bag data as it is; a switch drops and re-adds the open bag's items.
 	function SaveLoad.codeFor(p, opts)
 		local onlyBound = opts ~= nil and opts.onlyBound
+		local keepBag = opts ~= nil and opts.keepBag
 		local pid = GetConvertedPlayerId(p)
 		local hero = udg_HeroPlayer[pid]
 		local pet = udg_Pet[pid]
@@ -113,7 +115,7 @@ do
 		for slot = 0, HERO_SLOTS - 1 do
 			take(UnitItemInSlot(hero, slot))
 		end
-		if pet ~= nil then
+		if pet ~= nil and not keepBag then
 			s__Bag_setCurrentBag(pet, 0)
 		end
 		for bag = 0, BAGS - 1 do
