@@ -130,7 +130,7 @@ do
 	AT_Test("slots_crash_guard", function()
 		newHero("H00J", 20)
 		local code = SaveLoad.codeFor(P)
-		SaveSlots.ROOT = AT_SaveRoot .. "\\guard"
+		SaveSlots.ROOT = AT_SaveRoot .. "\\crash_a"
 		for n = 1, 3 do
 			writeSlot(n, SlotFormat.encodePayload({name = "g" .. n, seq = n, played = 0, code = code}))
 		end
@@ -141,18 +141,18 @@ do
 			end
 			return read(path, ...)
 		end
-		local ok, err = pcall(freshRoot, "guard")
+		local ok, err = pcall(freshRoot, "crash_a")
 		FileIO.read = read
 		AT_Check(ok, err)
 		AT_Equal(seen, "2", "the guard file names slot 2 on disk before slot 2 is read")
 		AT_Equal(count(SaveSlots.slots(P)), 3, "a clean boot loads every slot")
 
-		SaveSlots.ROOT = AT_SaveRoot .. "\\guard2"
+		SaveSlots.ROOT = AT_SaveRoot .. "\\crash_b"
 		for n = 1, 3 do
 			writeSlot(n, SlotFormat.encodePayload({name = "g" .. n, seq = n, played = 0, code = code}))
 		end
 		FileIO.write(SaveSlots.guardPath(P), SlotFormat.fileStrings("2", nil))
-		AT_Equal(readsOf(SaveSlots.path(P, 2), function() freshRoot("guard2") end), 0, "a slot that crashed the last start is not read")
+		AT_Equal(readsOf(SaveSlots.path(P, 2), function() freshRoot("crash_b") end), 0, "a slot that crashed the last start is not read")
 		local slots = SaveSlots.slots(P)
 		AT_Check(slots[2] and slots[2].damaged, "the skipped slot is damaged")
 		AT_Equal(slots[1].name .. slots[3].name, "g1g3", "the other slots load")
