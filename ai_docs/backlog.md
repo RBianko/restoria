@@ -550,6 +550,10 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   autosave with the loaded hero, harmless). Owner question: should the autosave bind items like `-save`
   (`SaveSlots.AUTOSAVE_BINDS`, now false: the autosave holds only items already bound, so a fresh drop stays tradeable but
   is not in the autosave until a `-save`)? Multiplayer (E5) should include one autosave on each client.
+- Save slots, known gaps (round-2 review, no code): a broken slot file that reads as "missing" counts as an empty slot,
+  so the next `-save` into it overwrites the hand-edited file without a backup (nothing readable to copy). The menu
+  button of the autosave loads whatever the autosave holds at click time (an autosave between opening the menu and the
+  click loads the newer one).
 - Save codec, 64-bit plain Lua vs the game (found 2026-12-10, codec not changed): for some payloads the two compute
   different check digits. The game re-encodes the values of the literal `V1_BERSERK` of `tests/save_load_test.lua` for
   "Tester" as `...-xTgK-ZUbw` instead of `...-xTpD-ZUbw`, so both literal codes there load only in plain Lua; a real
