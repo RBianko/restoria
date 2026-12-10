@@ -767,8 +767,8 @@ NORMAL ("Spells") attack type with magic damage.
 |---|---|---|---|---|---|
 | A005 | Stunning strike | H001 Man | `spells/human.lua` | armor x 10 | `BlzGetUnitArmor`, `Damage.deal` physical |
 | A01S | Mana Strike | H002 Elf | `spells/elf.lua` | avgATK x (1.75 + 0.25 lvl) | `Stats.attackDamage`, `Damage.deal` physical |
-| A003 | Nature Strike | H002 Elf | `spells/elf.lua` | cast 1.0 s; (STR + AGI + INT) x (0.8 + 0.2 lvl) x (SP + 1), after distance / 800 s | `Damage.deal` elemental; missile and 0.1 s stun from dummy A3E1 (`AHtb`) |
-| A001 | Magical strike | H00K Elfie | `spells/high_elf.lua` | cast 1.0 s; (INT + 10 lvl) x (SP + 1) | `Damage.deal` elemental; bolt art |
+| A003 | Nature Strike | H002 Elf | `spells/elf.lua` | filler (cooldown = cast, mana 3 / 3 / 3 / 4 / 4); cast 1.0 s; (STR + AGI + INT) x (0.40 + 0.02 lvl) x (SP + 1), after distance / 800 s | `Damage.deal` elemental; missile and 0.1 s stun from dummy A3E1 (`AHtb`) once per `Cast.takeControl` lock (10 s per target); a locked cast has no missile and hits at once with the bolt art |
+| A001 | Magical strike | H00K Elfie | `spells/high_elf.lua` | filler (cooldown = cast, mana 1 / 1 / 1 / 2 / 2); cast 1.0 s; (0.45 INT + lvl) x (SP + 1) | `Damage.deal` elemental; bolt art |
 | A000 | Weak healing | H00K Elfie | `spells/high_elf.lua` | cast 1.0 s; (INT + 10 lvl) x (HP + 1) | `Heal.apply`; healing wave art |
 
 Profession skills: see "Profession skill formulas" below. Abilities with object data only (no script): A006, A02Z, A02U,

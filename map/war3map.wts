@@ -9058,31 +9058,31 @@ Magical Lightning Strike deals |cffffcc001 x INT + 10 spell|r damage to an enemy
 STRING 5687
 // Abilities: A001 (Magical strike), Ubertip (Tooltip - Normal - Extended)
 {
-Magical Lightning Strike deals |cffffcc001 x INT + 10 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Magical Lightning Strike deals |cffffcc000.45 x INT + 1 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 5688
 // Abilities: A001 (Magical strike), Ubertip (Tooltip - Normal - Extended)
 {
-Magical Lightning Strike deals |cffffcc001 x INT + 20 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Magical Lightning Strike deals |cffffcc000.45 x INT + 2 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 5689
 // Abilities: A001 (Magical strike), Ubertip (Tooltip - Normal - Extended)
 {
-Magical Lightning Strike deals |cffffcc001 x INT + 30 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Magical Lightning Strike deals |cffffcc000.45 x INT + 3 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 5690
 // Abilities: A001 (Magical strike), Ubertip (Tooltip - Normal - Extended)
 {
-Magical Lightning Strike deals |cffffcc001 x INT + 40 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Magical Lightning Strike deals |cffffcc000.45 x INT + 4 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 5691
 // Abilities: A001 (Magical strike), Ubertip (Tooltip - Normal - Extended)
 {
-Magical Lightning Strike deals |cffffcc001 x INT + 50 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Magical Lightning Strike deals |cffffcc000.45 x INT + 5 spell|r damage to an enemy unit.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 5692
@@ -11049,31 +11049,31 @@ Nature Strike [|cffffcc00Level 5|r]
 STRING 6042
 // Abilities: A003 (Nature Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Hero strikes |cffffcc001 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Hero strikes |cffffcc000.42 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6043
 // Abilities: A003 (Nature Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Hero strikes |cffffcc001,2 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Hero strikes |cffffcc000.44 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6044
 // Abilities: A003 (Nature Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Hero strikes |cffffcc001.4 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Hero strikes |cffffcc000.46 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6045
 // Abilities: A003 (Nature Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Hero strikes |cffffcc001.6 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Hero strikes |cffffcc000.48 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6046
 // Abilities: A003 (Nature Strike), Ubertip (Tooltip - Normal - Extended)
 {
-Hero strikes |cffffcc001.8 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cff77bbffCooldown|r: 8 sec.
+Hero strikes |cffffcc000.5 x STAT spell|r damage to an enemy.|nCast time |cffffcc001|r s.|n|cFF77BBFFCooldown|r: equal to the cast time.
 }
 
 STRING 6047

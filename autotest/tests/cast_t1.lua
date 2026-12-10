@@ -8,9 +8,9 @@ do
 	local SKILLS = {
 		A000 = {hero = "H00K", order = "charm", time = 1.0, kind = "heal", cd = 8, range = {500, 500, 500, 500, 500}, mana = {8, 9, 10, 12, 15},
 			button = {1, 2, 1, 0}, art = "Abilities\\Spells\\Orc\\HealingWave\\HealingWaveTarget.mdl"},
-		A001 = {hero = "H00K", order = "manaburn", time = 1.0, kind = "damage", cd = 8, range = {500, 500, 500, 500, 500}, mana = {8, 9, 10, 12, 15},
+		A001 = {hero = "H00K", order = "manaburn", time = 1.0, kind = "damage", cd = 1.0, range = {500, 500, 500, 500, 500}, mana = {1, 1, 1, 2, 2},
 			button = {0, 2, 0, 0}, art = "Abilities\\Weapons\\Bolt\\BoltImpact.mdl"},
-		A003 = {hero = "H002", order = "drunkenhaze", time = 1.0, kind = "damage", cd = 8, range = {400, 400, 400, 400, 400}, mana = {15, 17, 19, 21, 23},
+		A003 = {hero = "H002", order = "drunkenhaze", time = 1.0, kind = "damage", cd = 1.0, range = {400, 400, 400, 400, 400}, mana = {3, 3, 3, 4, 4},
 			button = {1, 2, 0, 0}, dummy = "A3E1", stun = {0.1, 0.1, 0.1, 0.1, 0.1}, missile = 800,
 			missileArt = "Abilities\\Weapons\\MurgulMagicMissile\\MurgulMagicMissile.mdl"},
 		A00T = {hero = "H00F", order = "possession", time = 1.5, kind = "damage", cd = 1.5, range = {550, 550, 550, 550, 550}, mana = {7, 8, 10, 12, 13},
@@ -163,12 +163,13 @@ do
 	end
 
 	local function expectedOf(code, caster)
-		if code == "A000" or code == "A001" then
-			local base = GetHeroInt(caster, true) + 10.00 * LEVEL
-			return code == "A001" and base * (Stats.get(caster, "spellPower") + 1.00) or base
+		if code == "A000" then
+			return GetHeroInt(caster, true) + 10.00 * LEVEL
+		elseif code == "A001" then
+			return (0.45 * GetHeroInt(caster, true) + LEVEL) * (Stats.get(caster, "spellPower") + 1.00)
 		elseif code == "A003" then
 			local stats = GetHeroStr(caster, true) + GetHeroAgi(caster, true) + GetHeroInt(caster, true)
-			return stats * (0.80 + 0.20 * LEVEL) * (Stats.get(caster, "spellPower") + 1.00)
+			return stats * (0.40 + 0.02 * LEVEL) * (Stats.get(caster, "spellPower") + 1.00)
 		end
 		local row = SkillScaling.row(code)
 		local amount = SkillScaling.amount(caster, row, LEVEL)

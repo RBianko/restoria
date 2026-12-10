@@ -18,6 +18,11 @@ FILLERS = {
     "A2E1": [11, 12, 13, 14, 15],
     "A2K3": [14, 16, 17, 18, 20],
 }
+# Base hero fillers are registered in their spell files, not in the rows: cast time 1.0 s.
+BASE_FILLERS = {
+    "A001": [1, 1, 1, 2, 2],
+    "A003": [3, 3, 3, 4, 4],
+}
 # Soul Siphon is a channel, not a Cast skill: its cooldown is 8 pulses of 0.5 s.
 SIPHON = (4.0, [32, 36, 40, 44, 48])
 ROW = re.compile(r'\{code = "(A[0-9A-Z]{3})",[^\n]*?castTime = ([0-9.]+)[^\n]*?filler = true')
@@ -48,6 +53,15 @@ class CasterFillers(unittest.TestCase):
             self.assertEqual(objedit.show_id(o.oid), "ANcl", code)
             for lv in range(1, 6):
                 self.assertAlmostEqual(fs[("acdn", lv)], self.rows[code], 4, f"{code} cooldown at {lv}")
+                self.assertEqual(fs[("amcs", lv)], mana[lv - 1], f"{code} mana at {lv}")
+                self.assertEqual(fs[("Ncl5", lv)], 0, f"{code} Ncl5 at {lv}: orders must break the hold")
+
+    def test_base_hero_fillers(self):
+        for code, mana in BASE_FILLERS.items():
+            o, fs = self.fields(code)
+            self.assertEqual(objedit.show_id(o.oid), "ANcl", code)
+            for lv in range(1, 6):
+                self.assertAlmostEqual(fs[("acdn", lv)], 1.0, 4, f"{code} cooldown at {lv}")
                 self.assertEqual(fs[("amcs", lv)], mana[lv - 1], f"{code} mana at {lv}")
                 self.assertEqual(fs[("Ncl5", lv)], 0, f"{code} Ncl5 at {lv}: orders must break the hold")
 

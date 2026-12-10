@@ -662,3 +662,28 @@ data (effective values through `objedit.fields`) for all nine skills; no mismatc
   be cast). The bench itself was not run (section 4.3 says before and after; left to the game lane).
 - Not done here: `tools/vault_export.py` and the changelog line (vault work belongs to the main checkout), the bench
   runs, the Casting Speed item price (open question 5).
+
+## 7. Base hero fillers (2026-12-10, branch `feat/base-hero-fillers`)
+
+Owner, 2026-12-10: the caster feel should start at level 1, so open question 7 is taken for both elves. Man and Orc have
+no cast-time skill and stay as they are.
+
+| Skill | Was | Now |
+|---|---|---|
+| A001 Magical strike (Elfie) | (INT + 10 lvl) x (1 + SP), cooldown 8, mana 8 / 9 / 10 / 12 / 15 | filler: (0.45 INT + lvl) x (1 + SP), cooldown = cast (1.0 s), mana 1 / 1 / 1 / 2 / 2 |
+| A003 Nature Strike (Elf) | (STR + AGI + INT) x (0.8 + 0.2 lvl) x (1 + SP), cooldown 8, mana 15 / 17 / 19 / 21 / 23 | filler: stats x (0.40 + 0.02 lvl) x (1 + SP), cooldown = cast (1.0 s), mana 3 / 3 / 3 / 4 / 4; the 0.1 s stun and the missile only when `Cast.takeControl` grants the lock |
+
+A000 Weak healing and A01S Mana Strike keep their 8 s cooldowns (one filler per hero).
+
+Model (hand computed, same method as 1.1: one item stat point per level, skill level = ceil(hero level / 2), auto-attacks
+at 85 % in the time no cast holds the hero; Elfie attack 5 + 0.5 INT per 2.3 s and no cast point, Elf attack 8 + 0.5 INT
+per 1.9 s sped up by AGI and cast point 0.3):
+
+| Hero | Level | Rotation DPS before → after | Per cast before → after | MP/s before → after |
+|---|---|---|---|---|
+| Elfie | 1 / 5 / 9 | 6.9 → 7.0 / 11.6 → 12.3 / 16.4 → 17.6 | 24 → 7.3 / 52 → 12.9 / 80 → 18.5 | 1.0 → 0.95 / 1.25 → 0.95 / 1.9 → 1.9 |
+| Elf (with Mana Strike on cooldown) | 1 / 5 / 9 | 11.4 → 11.3 / 17.6 → 17.7 / 25.4 → 25.5 | 28 → 11.8 / 57 → 18.9 / 97 → 27 | 3.1 → 3.3 / 4.1 → 3.8 / 5.1 → 5.0 |
+
+Half of a base hero's damage used to be auto-attacks, so the per-cast number falls to 23-30 % of the old one (the
+profession fillers keep 30-45 %). The Elf's pool (65-110) still empties in 30-50 s of non-stop casting; after that he
+is the auto-attacker he was. Not run in game.
