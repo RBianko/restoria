@@ -124,7 +124,8 @@ DEAD_PAIRS = [
 ]
 MAX_AVOIDANCE = 0.40
 KIT_LIMITS = {"head": 1, "chest": 1, "boots": 1, "cloak": 1, "gloves": 1, "ring": 2, "neck": 1, "belt": 1}
-WEAPON_KITS = [(), ("one-hand",), ("one-hand", "one-hand"), ("shield slot",), ("one-hand", "shield slot"), ("two-hand",)]
+WEAPON_KITS = [(), ("one-hand",), ("one-hand", "one-hand"), ("shield slot",), ("one-hand", "shield slot"), ("two-hand",),
+               ("main hand",), ("main hand", "one-hand"), ("main hand", "shield slot")]
 KIT_SIZE = 6
 # Priced by the uniques design at the old Mana Regeneration price (+1 = 15 VP); its re-price belongs to that design.
 UNIQUE_REPRICE = {"I59B": 158}
@@ -151,6 +152,7 @@ BONUS_NAMES = {"Iatt": "Damage", "Idef": "Armor", "Ilif": "Health", "Iman": "Man
 SLOT_OF = {
     ("Permanent", 0): "head", ("Permanent", 1): "chest", ("Permanent", 2): "boots",
     ("Charged", 0): "cloak", ("Charged", 1): "one-hand", ("Charged", 2): "shield slot", ("Charged", 3): "two-hand",
+    ("Charged", 4): "main hand",
     ("PowerUp", 0): "gloves", ("PowerUp", 1): "ring", ("PowerUp", 2): "neck", ("PowerUp", 3): "belt",
 }
 NEGATIVE_LINE = re.compile(r"^-(?P<num>\d+(?:\.\d+)?)(?P<pct>%?) (?P<name>" + "|".join(re.escape(n) for n, _ in GLOSSARY) + r")$")
@@ -197,14 +199,14 @@ def value_points(stats):
     return sum(PRICES[name] * value for name, value, _ in stats)
 
 
-def slot_words(slot, names, head):
+def slot_words(slot, names):
     words = {slot}
     physical = "Damage" in names
     magic = "Spell Power" in names or "Heal Power" in names
-    if slot == "one-hand":
+    if slot in ("one-hand", "main hand"):
         if physical:
             words.add("physical weapon")
-            if head != "Right hand":
+            if slot == "one-hand":
                 words.add("melee weapon")
         if magic:
             words.add("magic weapon")
@@ -221,12 +223,12 @@ def slot_words(slot, names, head):
 
 
 def slot_kind(slot, names):
-    if slot == "one-hand":
+    if slot in ("one-hand", "main hand"):
         if "Damage" in names:
             return "one-hand physical"
         return "one-hand magic" if "Spell Power" in names or "Heal Power" in names else "one-hand"
     if slot == "shield slot":
-        words = slot_words(slot, names, "")
+        words = slot_words(slot, names)
         return "bow" if "physical weapon" in words else "orb" if "orb" in words else "shield"
     return slot
 
@@ -239,7 +241,7 @@ def unique_signature(level, slot, lines):
     stats = stat_lines(lines)
     names = [name for name, _, _ in stats]
     kind = slot_kind(slot, names)
-    words = slot_words(slot, names, lines[0] if lines else "")
+    words = slot_words(slot, names)
     combat = [name for name in names if name in NEW_STATS]
     reasons = []
     for name, value, _ in stats:
@@ -669,7 +671,7 @@ def signature_limit(stat, level, total):
 def normal_check(level, slot, lines):
     stats = stat_lines(lines)
     names = [name for name, _, _ in stats]
-    words = slot_words(slot, names, lines[0] if lines else "")
+    words = slot_words(slot, names)
     total = budget(level, slot, False)
     problems, signature = [], []
     for m in map(NEGATIVE_LINE.match, lines):

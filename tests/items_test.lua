@@ -153,17 +153,56 @@ local function slotCase(holding, picked, expected, label)
 	log = {}
 	assert(got == expected, label .. ": expected " .. tostring(expected) .. ", got " .. tostring(got))
 end
+local function mainHand() return item("I00H", ITEM_TYPE_CHARGED, 4) end
 local function oneHand() return item("I006", ITEM_TYPE_CHARGED, 1) end
 local function shield() return item("I009", ITEM_TYPE_CHARGED, 2) end
 local function twoHand() return item("I0TH", ITEM_TYPE_CHARGED, 3) end
-slotCase({oneHand(), oneHand()}, oneHand(), "msg:|cffffcc00You can only equip one type of this item. (Right or left hand)|r", "three one-hand")
-slotCase({twoHand()}, oneHand(), "msg:|cffffcc00You can only equip one type of this item. (Right or left hand)|r", "one-hand with two-hand")
-slotCase({oneHand(), shield()}, oneHand(), "msg:|cffffcc00You can only equip one type of this item. (Right or left hand)|r", "two one-hand and shield")
-slotCase({oneHand()}, oneHand(), "craft", "two one-hand allowed")
-slotCase({oneHand()}, twoHand(), "msg:|cffffcc00You can only equip one type of this item. (Right and left hand)|r", "two-hand with one-hand")
-slotCase({shield()}, twoHand(), "msg:|cffffcc00You can only equip one type of this item. (Right and left hand)|r", "two-hand with shield")
-slotCase({oneHand(), oneHand()}, shield(), "msg:|cffffcc00You can only equip one type of this item. (Left hand)|r", "shield with two one-hand")
-slotCase({twoHand()}, shield(), "msg:|cffffcc00You can only equip one type of this item. (Left hand)|r", "shield with two-hand")
+local REFUSED = "refused"
+local function handCase(holding, picked, expected, label)
+	local h = unit("H001", players[1], 99)
+	udg_HeroPlayer[1] = h
+	for i = 1, #holding do
+		h.slots[i] = holding[i]
+	end
+	pickup(h, picked)
+	local got = log[1]
+	log = {}
+	local refused = not UnitHasItem(h, picked)
+	if expected == "craft" then
+		assert(got == "craft" and not refused, label .. ": expected the item kept, got " .. tostring(got))
+	elseif expected == REFUSED then
+		assert(refused and got ~= nil and got:sub(1, 4) == "msg:", label .. ": expected a refusal, got " .. tostring(got))
+	else
+		assert(refused and got == expected, label .. ": expected " .. tostring(expected) .. ", got " .. tostring(got))
+	end
+end
+handCase({}, mainHand(), "craft", "main hand alone")
+handCase({mainHand()}, oneHand(), "craft", "main hand + one-hand")
+handCase({oneHand()}, mainHand(), "craft", "one-hand + main hand")
+handCase({mainHand()}, shield(), "craft", "main hand + off hand")
+handCase({shield()}, mainHand(), "craft", "off hand + main hand")
+handCase({oneHand()}, oneHand(), "craft", "one-hand x2")
+handCase({oneHand()}, shield(), "craft", "one-hand + off hand")
+handCase({shield()}, oneHand(), "craft", "off hand + one-hand")
+handCase({}, twoHand(), "craft", "two-hand alone")
+handCase({mainHand()}, mainHand(), REFUSED, "main hand x2")
+handCase({mainHand(), oneHand()}, mainHand(), REFUSED, "main hand with main hand + one-hand")
+handCase({twoHand()}, mainHand(), REFUSED, "main hand with two-hand")
+handCase({oneHand(), oneHand()}, mainHand(), REFUSED, "main hand with one-hand x2")
+handCase({oneHand(), shield()}, mainHand(), REFUSED, "main hand with one-hand + off hand")
+handCase({twoHand()}, oneHand(), REFUSED, "one-hand with two-hand")
+handCase({oneHand(), oneHand()}, oneHand(), REFUSED, "three one-hand")
+handCase({oneHand(), shield()}, oneHand(), REFUSED, "one-hand with one-hand + off hand")
+handCase({mainHand(), shield()}, oneHand(), REFUSED, "one-hand with main hand + off hand")
+handCase({mainHand(), oneHand()}, oneHand(), REFUSED, "one-hand with main hand + one-hand")
+handCase({twoHand()}, shield(), REFUSED, "off hand with two-hand")
+handCase({shield()}, shield(), REFUSED, "off hand x2")
+handCase({oneHand(), oneHand()}, shield(), REFUSED, "off hand with one-hand x2")
+handCase({mainHand(), oneHand()}, shield(), REFUSED, "off hand with main hand + one-hand")
+handCase({twoHand()}, twoHand(), REFUSED, "two-hand x2")
+handCase({mainHand()}, twoHand(), REFUSED, "two-hand with main hand")
+handCase({oneHand()}, twoHand(), REFUSED, "two-hand with one-hand")
+handCase({shield()}, twoHand(), REFUSED, "two-hand with off hand")
 slotCase({item("I015", ITEM_TYPE_PERMANENT, 0)}, item("I00K", ITEM_TYPE_PERMANENT, 0), "msg:|cffffcc00You can only equip one type of this item. (Helmet)|r", "second helmet")
 slotCase({item("I014", ITEM_TYPE_POWERUP, 3)}, item("I014", ITEM_TYPE_POWERUP, 3), "msg:|cffffcc00You can only equip one type of this item. (Belt)|r", "second belt")
 udg_HeroPlayer[1] = hero

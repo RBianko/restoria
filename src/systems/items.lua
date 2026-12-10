@@ -13,6 +13,7 @@ do
 		{slot = "oneHand", itemType = ITEM_TYPE_CHARGED, level = 1},
 		{slot = "shield", itemType = ITEM_TYPE_CHARGED, level = 2},
 		{slot = "twoHand", itemType = ITEM_TYPE_CHARGED, level = 3},
+		{slot = "mainHand", itemType = ITEM_TYPE_CHARGED, level = 4},
 		{slot = "gloves", itemType = ITEM_TYPE_POWERUP, level = 0},
 		{slot = "ring", itemType = ITEM_TYPE_POWERUP, level = 1},
 		{slot = "amulet", itemType = ITEM_TYPE_POWERUP, level = 2},
@@ -20,25 +21,29 @@ do
 	}
 
 	-- Counts include the picked item; the first rule whose counts are all reached rejects it.
+	-- "hands" counts main hand, one-hand and shield items (a two-hand weapon is not among them).
 	local EQUIPMENT_RULES = {
 		helmet = {{need = {{"helmet", 2}}, message = "|cffffcc00You can only equip one type of this item. (Helmet)|r"}},
 		chest = {{need = {{"chest", 2}}, message = "|cffffcc00Only one type of this item can be equipped. (Chest)|r"}},
 		boots = {{need = {{"boots", 2}}, message = "|cffffcc00Only one type of this item can be equipped. (Boots)|r"}},
 		cloak = {{need = {{"cloak", 2}}, message = "|cffffcc00You can only equip one type of this item. (Cloak)|r"}},
-		oneHand = {
-			{need = {{"oneHand", 3}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
+		mainHand = {
 			{need = {{"twoHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
-			{need = {{"oneHand", 2}, {"shield", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
+			{need = {{"mainHand", 2}}, message = "|cffffcc00You can only equip one type of this item. (Right hand)|r"},
+			{need = {{"hands", 3}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
+		},
+		oneHand = {
+			{need = {{"twoHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
+			{need = {{"hands", 3}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
 		},
 		twoHand = {
 			{need = {{"twoHand", 2}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
-			{need = {{"oneHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
-			{need = {{"shield", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
+			{need = {{"hands", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
 		},
 		shield = {
-			{need = {{"shield", 2}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
-			{need = {{"oneHand", 2}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
 			{need = {{"twoHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
+			{need = {{"shield", 2}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
+			{need = {{"hands", 3}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
 		},
 		gloves = {{need = {{"gloves", 2}}, message = "|cffffcc00You can only equip one type of this item. (Gloves)|r"}},
 		ring = {{need = {{"ring", 3}}, message = "|cffffcc00Only two types of this item can be equipped. (Ring)|r"}},
@@ -153,6 +158,7 @@ do
 				counts[slot] = (counts[slot] or 0) + 1
 			end
 		end
+		counts.hands = (counts.mainHand or 0) + (counts.oneHand or 0) + (counts.shield or 0)
 		for i = 1, #rules do
 			local rule = rules[i]
 			local reached = true

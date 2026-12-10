@@ -300,8 +300,8 @@ do
 	end)
 
 	AT_Test("ir_stat_panel_rows", function()
-		local kit = {"I03U", "I504", "I511", "I518", "I515", "I531"}
-		local add = {critChance = 0.04, critDamage = 0.15, spellCritChance = 0.16, spellCritDamage = 0.30, castingSpeed = 0.12,
+		local kit = {"I589", "I504", "I511", "I518", "I515", "I531"}
+		local add = {critChance = 0.08, critDamage = 0.20, spellCritChance = 0.16, spellCritDamage = 0.30, castingSpeed = 0.12,
 			dodge = 0.07, parry = 0.07, spellPower = 0.16, healPower = 0.05}
 		FV_WithHero(50, function(hero)
 			local before = stats(hero)

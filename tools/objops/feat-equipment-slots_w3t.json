@@ -1,0 +1,20 @@
+[
+{"op": "set", "obj": "I00H", "field": "ilev", "level": 0, "value": 4},
+{"op": "set", "obj": "I00H", "field": "ilvo", "level": 0, "value": 4},
+{"op": "set", "obj": "I02G", "field": "ilev", "level": 0, "value": 4},
+{"op": "set", "obj": "I02G", "field": "ilvo", "level": 0, "value": 4},
+{"op": "set", "obj": "I031", "field": "ilev", "level": 0, "value": 4},
+{"op": "set", "obj": "I031", "field": "ilvo", "level": 0, "value": 4},
+{"op": "set", "obj": "I03B", "field": "ilev", "level": 0, "value": 4},
+{"op": "set", "obj": "I03B", "field": "ilvo", "level": 0, "value": 4},
+{"op": "set", "obj": "I03R", "field": "ilev", "level": 0, "value": 4},
+{"op": "set", "obj": "I03R", "field": "ilvo", "level": 0, "value": 4},
+{"op": "set", "obj": "I504", "field": "ilev", "level": 0, "value": 4},
+{"op": "set", "obj": "I504", "field": "ilvo", "level": 0, "value": 4},
+{"op": "set", "obj": "I01P", "field": "ilev", "level": 0, "value": 4},
+{"op": "set", "obj": "I01P", "field": "ilvo", "level": 0, "value": 4},
+{"op": "set", "obj": "I01R", "field": "ilev", "level": 0, "value": 4},
+{"op": "set", "obj": "I01R", "field": "ilvo", "level": 0, "value": 4},
+{"op": "set", "obj": "I03U", "field": "ilev", "level": 0, "value": 4},
+{"op": "set", "obj": "I03U", "field": "ilvo", "level": 0, "value": 4}
+]

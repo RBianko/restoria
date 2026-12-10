@@ -55,16 +55,16 @@ do
 		withHero("H001", 99, function(hero)
 			expectStats(hero, 0, 0, "bare hero")
 			local branch = give(hero, "I00H")
-			local staff = give(hero, "I02G")
-			AT_Check(UnitHasItem(hero, branch) and UnitHasItem(hero, staff), "I00H and I02G kept")
-			expectStats(hero, 0.03, 0.03, "after pickups")
+			local robe = give(hero, "I00B")
+			AT_Check(UnitHasItem(hero, branch) and UnitHasItem(hero, robe), "I00H and I00B kept")
+			expectStats(hero, 0.01, 0.05, "after pickups")
 
 			local heldDuringDrop, seenInHandler = nil, nil
 			local t = CreateTrigger()
 			TriggerRegisterPlayerUnitEvent(t, P, EVENT_PLAYER_UNIT_DROP_ITEM, nil)
 			TriggerAddAction(t, function()
-				if GetManipulatedItem() == staff then
-					heldDuringDrop = UnitHasItem(hero, staff)
+				if GetManipulatedItem() == robe then
+					heldDuringDrop = UnitHasItem(hero, robe)
 				end
 			end)
 			local watching = true
@@ -73,7 +73,7 @@ do
 					seenInHandler = Stats.get(hero, "healPower")
 				end
 			end)
-			UnitRemoveItem(hero, staff)
+			UnitRemoveItem(hero, robe)
 			watching = false
 			DestroyTrigger(t)
 			AT_Log("FACT item still held during its drop event = " .. tostring(heldDuringDrop))
@@ -81,17 +81,18 @@ do
 			expectStats(hero, 0.01, 0.01, "after drop")
 			RemoveItem(branch)
 			expectStats(hero, 0, 0, "after RemoveItem")
-			RemoveItem(staff)
+			RemoveItem(robe)
 		end)
 	end)
 
 	AT_Test("stats_duplicates", function()
 		withHero("H001", 99, function(hero)
-			local a, b = give(hero, "I00H"), give(hero, "I00H")
-			AT_Check(UnitHasItem(hero, a) and UnitHasItem(hero, b), "two I00H kept")
-			expectStats(hero, 0.02, 0.02, "two copies stack")
+			local base = Stats.get(hero, "critChance")
+			local a, b = give(hero, "I030"), give(hero, "I030")
+			AT_Check(UnitHasItem(hero, a) and UnitHasItem(hero, b), "two I030 kept")
+			AT_Check(math.abs(Stats.get(hero, "critChance") - base - 0.06) < 0.001, "two copies stack: " .. Stats.get(hero, "critChance"))
 			RemoveItem(a)
-			expectStats(hero, 0.01, 0.01, "one copy left")
+			AT_Check(math.abs(Stats.get(hero, "critChance") - base - 0.03) < 0.001, "one copy left: " .. Stats.get(hero, "critChance"))
 			RemoveItem(b)
 		end)
 	end)
@@ -170,8 +171,9 @@ do
 	AT_Test("stats_load_restores", function()
 		local hero = udg_HeroPlayer[1]
 		SetHeroLevel(hero, 10, false)
-		local branch, staff = give(hero, "I00H"), give(hero, "I02G")
-		expectStats(hero, 0.03, 0.03, "before save")
+		give(hero, "I00H")
+		give(hero, "I000")
+		expectStats(hero, 0.04, 0.01, "before save")
 		AT_LastSaveCode = nil
 		AT_Chat(P, "-save")
 		AT_Check(AT_LastSaveCode ~= nil, "-save produced no code")
@@ -185,7 +187,7 @@ do
 		EnumItemsInRect(gg_rct_LoadingAreaRed, nil, function()
 			local it = GetEnumItem()
 			local id = GetItemTypeId(it)
-			if id == FourCC("I00H") or id == FourCC("I02G") then
+			if id == FourCC("I00H") or id == FourCC("I000") then
 				found[#found + 1] = it
 			end
 		end)
@@ -193,6 +195,6 @@ do
 		for i = 1, #found do
 			UnitAddItem(loaded, found[i])
 		end
-		expectStats(loaded, 0.03, 0.03, "loaded hero with its items")
+		expectStats(loaded, 0.04, 0.01, "loaded hero with its items")
 	end)
 end

@@ -366,16 +366,27 @@ Sync (`SlotSync`, prefix `RSL`): at 0.5 s every client runs the boot for each us
 - **Item level**: required hero level is the item's life (`GetWidgetLife`). Text tags visible to everyone. Only the gate reads
   the life; the player board's GS sums the equipment Value Points instead (`systems/quests_and_world.md` "Player board").
 - **Slots** (only `udg_HeroPlayer[pid]`): `EQUIPMENT_SLOTS` maps item type + item level to a slot; `EQUIPMENT_RULES[slot]`
-  lists `{need = {{slot, count}, ...}, message}` checked in order, counts include the picked item:
+  lists `{need = {{slot, count}, ...}, message}` checked in order, counts include the picked item; the pseudo-slot `hands`
+  counts main hand + one-hand + shield items (owner 2026-12-10: "real slots"):
 
-| Type / level | Slot | Rejected when (first match) | Message |
-|---|---|---|---|
-| permanent 0 / 1 / 2 | helmet / chest / boots | 2 of that slot | 2774 / 2773 / 2772 |
-| charged 0 | cloak | 2 cloaks | 2758 |
-| charged 1 | one-hand | 3 one-hand; a two-hand; 2 one-hand + a shield | 2771, 2770, 2769 |
-| charged 2 | shield | 2 shields; 2 one-hand; a two-hand | 2765, 2764, 2763 |
-| charged 3 | two-hand | 2 two-hand; a one-hand; a shield | 2768, 2767, 2766 |
-| power-up 0 / 1 / 2 / 3 | gloves / ring / amulet / belt | 2 gloves / 3 rings / 2 amulets / 2 belts | 2762 / 2761 / 2760 / 2759 |
+| Type / level | Slot | Rejected when (first match) |
+|---|---|---|
+| permanent 0 / 1 / 2 | helmet / chest / boots | 2 of that slot |
+| charged 0 | cloak | 2 cloaks |
+| charged 4 | mainHand (wands, staves, arrows) | a two-hand; 2 main hand; 3 hands |
+| charged 1 | oneHand | a two-hand; 3 hands |
+| charged 2 | shield (off hand: shields, orbs, bows) | a two-hand; 2 shields; 3 hands |
+| charged 3 | twoHand | 2 two-hand; any hand item |
+| power-up 0 / 1 / 2 / 3 | gloves / ring / amulet / belt | 2 gloves / 3 rings / 2 amulets / 2 belts |
+
+  Allowed hand kits: main + one-hand, main + off hand, one-hand x2, one-hand + off hand, two-hand alone (and any one of them).
+  Main hand items (item level 4 since 2026-12-10, `ilev` = `ilvo`, `tools/objops/feat-equipment-slots_w3t.json`): `I00H`
+  Magic Branch, `I02G` Scout's Staff, `I031` Starweave Scepter, `I03B` Glacial Spire, `I03R` Askara's Hushwand, `I504`
+  Rotwood Staff, `I01P` Huntress Arrows, `I01R` Huntress's Enhanced Arrows, `I03U` Packleader's Arrows. For the item rules
+  (`tools/item_style.py`, slot `main hand`) a main hand item keeps the one-hand budget and weapon words: arrows are a physical
+  weapon (not melee), wands and staves a magic weapon. Tests: `tests/items_test.lua` (every allowed and refused kit),
+  `tests/item_rules_test.py` (`test_main_hand`, `BenchLoadouts`), `autotest/tests/items.lua` (`items_main_hand_*`,
+  `items_arrows_once`).
 
   Pets and other units carry anything that passes the bound and level checks (a pet with its own level).
 - **Hero-only items**: `HERO_ONLY_ITEMS`, one entry: `I013` Amulet of Noaru for `H00G` Druid.
@@ -1055,7 +1066,7 @@ limit, on a unique it is an error. Slots: Critical Chance on physical weapons, g
 Spell Critical Chance on magic weapons, orbs, rings, necks; Spell Critical Damage on magic weapons, orbs, necks; Casting Speed on
 magic weapons and gloves; Dodge on boots, cloaks, light armor (head, chest, belt with Agility); Parry on shields and chests
 only (owner 2026-12-08; until item refactor 2 also melee weapons and heavy heads and belts). A physical weapon has Damage (one-hand, two-hand, a
-shield-slot bow, arrows: the one-hand slot with the `Right hand` tooltip line); a magic weapon has Spell or Heal Power; an orb is
+shield-slot bow, arrows: the main hand slot); a magic weapon has Spell or Heal Power; an orb is
 a shield-slot caster item. New stats only from level 25, at most two per item. Budget window: ± 10 % or ± 20 VP, whichever is
 smaller; two-handers 1.8 x.
 
@@ -1088,7 +1099,7 @@ level)) below level 50 (the normal budget + 10 % up to level 33, 6 x level - 42 
 99 at 20, 129.8 at 27, 168 at 35), the budget of level + 5 from 50, the same window, 2-4 stat lines. A unique is exempt from
 the level-25 rule, the limits, the slot table, the armor cap and the two-combat-stat rule, and must carry a signature
 (`item_style.unique_signature`): **S1 over the limit** (a combat stat below level 25 or above `limit`, Armor over the cap,
-three or more combat stats) or **S2 off-slot** by slot kind (one-hand physical / magic / plain, shield-slot bow / orb /
+three or more combat stats) or **S2 off-slot** by slot kind (one-hand or main hand physical / magic / plain, shield-slot bow / orb /
 shield, the other slots as they are): a combat stat outside the slot table (`NEW_STAT_SLOTS`, the one table normal items
 use too: Parry only on shields and chests), or a classic stat outside
 `CLASSIC_SLOTS` (Damage only on physical weapons; Attack Speed only on weapons and gloves; Movement Speed only on boots;
