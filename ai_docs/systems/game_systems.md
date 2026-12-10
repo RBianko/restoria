@@ -384,7 +384,12 @@ Sync (`SlotSync`, prefix `RSL`): at 0.5 s every client runs the boot for each us
   Magic Branch, `I02G` Scout's Staff, `I031` Starweave Scepter, `I03B` Glacial Spire, `I03R` Askara's Hushwand, `I504`
   Rotwood Staff, `I01P` Huntress Arrows, `I01R` Huntress's Enhanced Arrows, `I03U` Packleader's Arrows. For the item rules
   (`tools/item_style.py`, slot `main hand`) a main hand item keeps the one-hand budget and weapon words: arrows are a physical
-  weapon (not melee), wands and staves a magic weapon. Tests: `tests/items_test.lua` (every allowed and refused kit),
+  weapon (not melee), wands and staves a magic weapon.
+  The first tooltip line (`ides` and `utub`) of every equipment item is its slot label `|cff77bbff<Label>|r`, one per
+  slot (owner 2026-12-10): `Head`, `Chest`, `Boots`, `Cloak`, `Main Hand`, `One-Hand`, `Off Hand`, `Two-Hand`, `Gloves`,
+  `Ring`, `Neck`, `Belt` (until then free text: Breast, Shoes, Spine, Weapons, Right hand, Left hand, Two-Handed, Amulet).
+  Recipes keep their own first line. `item_style.SLOT_LABELS`; `python3 -I tools/item_style.py slots` prints the ops, its
+  lint fails when a label and the slot disagree. Tests: `tests/items_test.lua` (every allowed and refused kit),
   `tests/item_rules_test.py` (`test_main_hand`, `BenchLoadouts`), `autotest/tests/items.lua` (`items_main_hand_*`,
   `items_arrows_once`).
 

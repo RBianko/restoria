@@ -4,6 +4,7 @@ python3 -I tools/item_style.py quality    ops that recolor equipment names by qu
 python3 -I tools/item_style.py tints      ops that tint equipment models by quality (w3t)
 python3 -I tools/item_style.py glossary   ops that rename stats in item tooltips (w3t) or, with w3h, set buff texts
 python3 -I tools/item_style.py names      ops that apply the name rules (w3t: Title Case, recipe pattern, utip = unam) or, with w3h, set buff names
+python3 -I tools/item_style.py slots      ops that set the first tooltip line of every equipment item to its slot label (w3t, wts strings)
 python3 -I tools/item_style.py lint       names, stat words and stat lines that break the rules (exit 1 if any)
 python3 -I tools/item_style.py tags       code, level, slot, value points and tag (even, signature: stat, unique) of every equipment item
 """
@@ -155,6 +156,12 @@ SLOT_OF = {
     ("Charged", 4): "main hand",
     ("PowerUp", 0): "gloves", ("PowerUp", 1): "ring", ("PowerUp", 2): "neck", ("PowerUp", 3): "belt",
 }
+SLOT_LABELS = {
+    "head": "Head", "chest": "Chest", "boots": "Boots", "cloak": "Cloak", "main hand": "Main Hand", "one-hand": "One-Hand",
+    "shield slot": "Off Hand", "two-hand": "Two-Hand", "gloves": "Gloves", "ring": "Ring", "neck": "Neck", "belt": "Belt",
+}
+LABEL_COLOR = "|cff77bbff"
+TOOLTIP_FIELDS = ("ides", "utub")
 NEGATIVE_LINE = re.compile(r"^-(?P<num>\d+(?:\.\d+)?)(?P<pct>%?) (?P<name>" + "|".join(re.escape(n) for n, _ in GLOSSARY) + r")$")
 STAT_LINE = re.compile(r"^\+(?P<num>\d+(?:\.\d+)?)(?P<pct>%?) (?P<name>" + "|".join(re.escape(n) for n, _ in GLOSSARY) + r")$")
 EFFECT_STAT = re.compile(r"^\[(?P<name>" + "|".join(re.escape(n) for n in NEW_STATS) + r")\] (?P<num>\d+(?:\.\d+)?)%")
@@ -612,6 +619,45 @@ def name_lint(data):
     return problems
 
 
+def slot_label(slot):
+    return f"{LABEL_COLOR}{SLOT_LABELS[slot]}|r"
+
+
+def labeled(text, slot):
+    _, sep, rest = text.partition("|n")
+    return slot_label(slot) + sep + rest
+
+
+def slot_label_problems(code, slot, field, text):
+    if slot not in SLOT_LABELS:
+        return [f"{code}: equipment without a slot (item class and level)"]
+    head = (text or "").split("|n")[0]
+    if head != slot_label(slot):
+        return [f"{code} {field}: first line {head!r} is not the {slot} label {slot_label(slot)!r}"]
+    return []
+
+
+def slots_ops(data):
+    ops = []
+    for code in sorted(data.items):
+        if data.is_equipment(code):
+            for field in TOOLTIP_FIELDS:
+                text = data.items[code].get(field) or ""
+                if not slot_label_problems(code, data.slot(code), field, text):
+                    continue
+                ops.append({"op": "set", "obj": code, "field": field, "level": 0, "value": labeled(text, data.slot(code)), "wts": True})
+    return ops
+
+
+def slot_lint(data):
+    problems = []
+    for code in sorted(data.items):
+        if data.is_equipment(code):
+            for field in TOOLTIP_FIELDS:
+                problems += slot_label_problems(code, data.slot(code), field, data.items[code].get(field))
+    return problems
+
+
 def item_stat_rows(text):
     return {code: {k: float(v) for k, v in re.findall(r"(\w+) = ([\d.]+)", body)}
             for code, body in re.findall(r'Stats\.define\("(\w{4})", \{([^}]*)\}\)', text)}
@@ -879,7 +925,7 @@ def stats_lint(data):
 
 
 def lint(data):
-    problems = stats_lint(data) + tint_lint(data)
+    problems = stats_lint(data) + tint_lint(data) + slot_lint(data)
     for code in sorted(data.items):
         q = data.quality(code)
         if q is not None:
@@ -912,6 +958,9 @@ def main(argv):
     if argv[1:2] == ["names"]:
         ops = set_name_ops(data) if argv[2:] == ["w3h"] else names_ops(data)[0]
         sys.stdout.write(write_ops(ops))
+        return 0
+    if argv[1:] == ["slots"]:
+        sys.stdout.write(write_ops(slots_ops(data)))
         return 0
     if argv[1:] == ["lint"]:
         problems = lint(data)

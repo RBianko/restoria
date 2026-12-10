@@ -16,25 +16,25 @@ MAP = ROOT / "map"
 OPS = ROOT / "tools" / "objops"
 ICONS = "ReplaceableTextures\\CommandButtons\\"
 LUA = (ROOT / "src/systems/unique_items.lua").read_text(encoding="utf-8")
-SLOTS = {"Neck": ("PowerUp", 2), "Ring": ("PowerUp", 1), "Breast": ("Permanent", 1), "Left Hand": ("Charged", 2),
-         "Weapons": ("Charged", 1), "Two-Handed": ("Charged", 3)}
+SLOTS = {"Neck": ("PowerUp", 2), "Ring": ("PowerUp", 1), "Chest": ("Permanent", 1), "Off Hand": ("Charged", 2),
+         "One-Hand": ("Charged", 1), "Two-Hand": ("Charged", 3)}
 
 # The design's line per unique: slot, level, gold, icon, stat lines, effect, the active (Lua table, target type, range).
 UNIQUES = {
     "I598": dict(name="Fang of the Predator", slot="Neck", level=5, gold=800, icon=ICONS + "BTNNecklace.blp",
                  lines=["+4 Strength", "+2% Critical Chance"], effect="Go for the Throat", boss="vulfern"),
-    "I599": dict(name="Bernaoz's Ancient Hide", slot="Breast", level=10, gold=1100, icon=ICONS + "BTNImprovedReinforcedHides.blp",
+    "I599": dict(name="Bernaoz's Ancient Hide", slot="Chest", level=10, gold=1100, icon=ICONS + "BTNImprovedReinforcedHides.blp",
                  lines=["+2 Armor", "+50 Health", "+3% Parry"], effect="Ancient Roar", boss="bernaoz",
                  active=dict(table="ROAR", ability="A3U4", target=0, cooldown=30, order="stampede")),
-    "I59A": dict(name="Taro'zulag's Voodoo Fetish", slot="Left Hand", level=12, gold=1200, icon=ICONS + "BTNBigBadVoodooSpell.blp",
+    "I59A": dict(name="Taro'zulag's Voodoo Fetish", slot="Off Hand", level=12, gold=1200, icon=ICONS + "BTNBigBadVoodooSpell.blp",
                  lines=["+5% Heal Power", "+2% Spell Critical Chance"], effect="Bloodlust", boss="taro"),
     "I02P": dict(name="Sting of Amatista", slot="Neck", level=20, gold=1300, icon=ICONS + "BTNEnvenomedSpear.blp",
                  lines=["+10 Damage", "+12 Agility", "+3% Critical Chance"], effect="Queen's Web", boss="amatista",
                  active=dict(table="WEB", ability="A3U5", target=1, range=600, cooldown=20, order="web")),
-    "I59B": dict(name="Noaru's Singing Orb", slot="Left Hand", level=27, gold=3000, icon=ICONS + "BTNEnchantedGemstone.blp",
+    "I59B": dict(name="Noaru's Singing Orb", slot="Off Hand", level=27, gold=3000, icon=ICONS + "BTNEnchantedGemstone.blp",
                  lines=["+7% Spell Power", "+6 Intelligence", "+12% Casting Speed", "+100% Mana Regeneration"], effect="Arcane Step", boss="noaru",
                  active=dict(table="STEP", ability="A3U6", target=2, range=500, cooldown=25, order="volcano")),
-    "I597": dict(name="Cospar's Gilded Sabre", slot="Weapons", level=35, gold=4000, icon=ICONS + "BTNBladeoftheCrimsonHeart.blp",
+    "I597": dict(name="Cospar's Gilded Sabre", slot="One-Hand", level=35, gold=4000, icon=ICONS + "BTNBladeoftheCrimsonHeart.blp",
                  lines=["+30 Damage", "+10 Strength", "+6% Critical Chance"], effect="Duel", boss="cospar",
                  active=dict(table="DUEL", ability="A3U0", target=1, range=600, cooldown=30, order="devour")),
     "I03W": dict(name="Seal of the Demoness", slot="Ring", level=37, gold=4000, icon=ICONS + "BTNRingVioletSpider.blp",
@@ -42,14 +42,14 @@ UNIQUES = {
                  boss="askara"),
     "I03X": dict(name="Collar of the Hound", slot="Neck", level=41, gold=4000, icon=ICONS + "BTNAmuletOftheWild.blp",
                  lines=["+15 Agility", "+250 Health", "+6% Attack Speed"], effect="Call of the Pack", boss="cronk"),
-    "I03Y": dict(name="Frostrage, Axe of Balar", slot="Weapons", level=45, gold=4000, icon=ICONS + "BTNFrostMourne.blp",
+    "I03Y": dict(name="Frostrage, Axe of Balar", slot="One-Hand", level=45, gold=4000, icon=ICONS + "BTNFrostMourne.blp",
                  lines=["+40 Damage", "+15 Strength", "+3 Armor"], effect="Frostbite", boss="balar"),
-    "I520": dict(name="Heartwood of Grif", slot="Left Hand", level=55, gold=5000, icon=ICONS + "BTNNatureTouchGrow.blp",
+    "I520": dict(name="Heartwood of Grif", slot="Off Hand", level=55, gold=5000, icon=ICONS + "BTNNatureTouchGrow.blp",
                  lines=["+10% Heal Power", "+15 Intelligence", "+7% Spell Critical Chance", "+100 Health"], effect="Living Sap",
                  boss="grif"),
     "I521": dict(name="Ring of the Withered Grove", slot="Ring", level=55, gold=5000, icon=ICONS + "BTNRingGreen.blp",
                  lines=["+10 All Stats", "+300 Health", "+8% Dodge"], effect="Barkskin", boss="grif"),
-    "I522": dict(name="Rootrender, Grif's Splinter", slot="Two-Handed", level=55, gold=5000, icon="war3mapImported\\BTNskillicon_bigstrike.blp",
+    "I522": dict(name="Rootrender, Grif's Splinter", slot="Two-Hand", level=55, gold=5000, icon="war3mapImported\\BTNskillicon_bigstrike.blp",
                  lines=["+80 Damage", "+20 Strength", "+9% Critical Chance", "+30% Critical Damage"], effect="Splinter", boss="grif"),
 }
 UNIQUE_CHANCES = {"balar": 8.0, "grif": 22.4}

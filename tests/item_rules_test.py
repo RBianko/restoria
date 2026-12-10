@@ -367,8 +367,7 @@ class StatLines(unittest.TestCase):
         self.assertTrue(any("R6 Damage is not allowed on ['neck']" in p for p in low), low)
 
 
-HEADS = {"one-hand": "Weapons", "two-hand": "Two-Handed", "shield slot": "Left Hand", "chest": "Breast", "boots": "Shoes",
-         "neck": "Neck", "ring": "Ring", "gloves": "Gloves", "belt": "Belt", "head": "Head", "cloak": "Spine"}
+HEADS = {slot: label for slot, label in item_style.SLOT_LABELS.items()}
 
 
 def tooltip(slot, lines, head=None):
@@ -525,6 +524,22 @@ class SignatureRules(unittest.TestCase):
                 shown = {n: v for n, v, _ in item_style.stat_lines(lines)}
                 found.append((code, STYLE.slot(code), shown.get("Dodge", 0) / 100, shown.get("Parry", 0) / 100, "Unique" in lines))
         self.assertLess(item_style.best_avoidance(found)[0], item_style.MAX_AVOIDANCE)
+
+    def test_slot_labels(self):
+        self.assertEqual(item_style.slot_lint(STYLE), [])
+        self.assertEqual(item_style.slots_ops(STYLE), [])
+        self.assertEqual(set(item_style.SLOT_LABELS), set(item_style.SLOT_OF.values()))
+        text = "|cFF77BBFFRight hand |r|n|cffffcc00[Stats]|r|n+10 Damage"
+        bad = item_style.slot_label_problems("TEST", "main hand", "ides", text)
+        self.assertTrue(any("is not the main hand label" in p for p in bad), bad)
+        fixed = item_style.labeled(text, "main hand")
+        self.assertEqual(fixed, "|cff77bbffMain Hand|r|n|cffffcc00[Stats]|r|n+10 Damage")
+        self.assertEqual(item_style.slot_label_problems("TEST", "main hand", "ides", fixed), [])
+        self.assertTrue(item_style.slot_label_problems("TEST", "one-hand", "ides", fixed))
+        self.assertTrue(item_style.slot_label_problems("TEST", None, "ides", fixed))
+        for code in STYLE.items:
+            if STYLE.is_recipe(code):
+                self.assertNotIn(STYLE.tooltip_lines(code)[0], ("Main Hand", "One-Hand", "Off Hand", "Two-Hand", "Chest", "Cloak"))
 
     def test_main_hand(self):
         main = {"I00H", "I02G", "I031", "I03B", "I03R", "I504", "I01P", "I01R", "I03U"}
