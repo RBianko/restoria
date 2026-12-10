@@ -67,8 +67,8 @@ do
 		return it
 	end
 
-	local function rejectedWith(since, trigstr, label)
-		return AT_MessagesSince(since, trigstr) or AT_MessagesSince(since, label)
+	local function refusedWith(since, text)
+		return AT_MessagesSince(since, "|cffffcc00" .. text .. "|r") ~= nil
 	end
 
 	local function chargesOf(u, code)
@@ -134,7 +134,7 @@ do
 			local r1, r2, r3 = give(hero, "I00A"), give(hero, "I00C"), give(hero, "I00D")
 			AT_Check(UnitHasItem(hero, r1) and UnitHasItem(hero, r2), "two rings allowed")
 			AT_Check(not UnitHasItem(hero, r3), "third ring kept")
-			AT_Check(rejectedWith(since, "|cffffcc00Only two types of this item can be equipped. (Ring)|r", "(Ring)"), "no ring message")
+			AT_Check(refusedWith(since, "Both ring slots are taken."), "no ring message")
 			RemoveItem(r1)
 			RemoveItem(r2)
 			RemoveItem(r3)
@@ -143,23 +143,25 @@ do
 			local shield = give(hero, "I009")
 			AT_Check(UnitHasItem(hero, a1) and UnitHasItem(hero, a2), "two one-hand weapons allowed")
 			AT_Check(not UnitHasItem(hero, shield), "shield kept with two one-hand weapons")
-			AT_Check(rejectedWith(since, "|cffffcc00You can only equip one type of this item. (Left hand)|r", "(Left hand)"), "no left hand message")
+			AT_Check(refusedWith(since, "Both hands are full."), "no full hands message for the shield")
 			RemoveItem(a2)
 			since = #AT_Messages
 			UnitAddItem(hero, shield)
 			AT_Check(UnitHasItem(hero, shield), "shield with one one-hand refused")
 			local a3 = give(hero, "I00G")
 			AT_Check(not UnitHasItem(hero, a3), "second one-hand kept with a shield")
-			AT_Check(rejectedWith(since, "|cffffcc00You can only equip one type of this item. (Right or left hand)|r", "(Right or left hand)"), "no right or left hand message")
+			AT_Check(refusedWith(since, "Both hands are full."), "no full hands message for the one-hand")
 		end)
 	end)
 
 	AT_Test("items_main_hand_once", function()
 		withHero(99, function(hero)
 			local staff = give(hero, "I02G")
+			local since = #AT_Messages
 			local branch = give(hero, "I00H")
 			AT_Check(UnitHasItem(hero, staff), "first main hand item refused")
 			AT_Check(not UnitHasItem(hero, branch), "second main hand item kept")
+			AT_Check(refusedWith(since, "Main hand is taken."), "no main hand message")
 			RemoveItem(branch)
 			RemoveItem(staff)
 		end)
@@ -169,8 +171,10 @@ do
 		withHero(99, function(hero)
 			local scepter, axe = give(hero, "I031"), give(hero, "I006")
 			AT_Check(UnitHasItem(hero, scepter) and UnitHasItem(hero, axe), "main hand + one-hand refused")
+			local since = #AT_Messages
 			local sword = give(hero, "I00G")
 			AT_Check(not UnitHasItem(hero, sword), "third hand item kept")
+			AT_Check(refusedWith(since, "Both hands are full."), "no full hands message")
 			RemoveItem(sword)
 			RemoveItem(axe)
 			RemoveItem(scepter)
@@ -181,8 +185,10 @@ do
 		withHero(99, function(hero)
 			local orb, spire = give(hero, "I000"), give(hero, "I03B")
 			AT_Check(UnitHasItem(hero, orb) and UnitHasItem(hero, spire), "off hand + main hand refused")
+			local since = #AT_Messages
 			local shield = give(hero, "I009")
 			AT_Check(not UnitHasItem(hero, shield), "second off hand item kept")
+			AT_Check(refusedWith(since, "Off hand is taken."), "no off hand message")
 			RemoveItem(shield)
 			RemoveItem(spire)
 			RemoveItem(orb)
@@ -193,8 +199,10 @@ do
 		withHero(99, function(hero)
 			local bow, arrows = give(hero, "I01Q"), give(hero, "I01P")
 			AT_Check(UnitHasItem(hero, bow) and UnitHasItem(hero, arrows), "bow + arrows refused")
+			local since = #AT_Messages
 			local more = give(hero, "I01R")
 			AT_Check(not UnitHasItem(hero, more), "second arrows kept")
+			AT_Check(refusedWith(since, "Main hand is taken."), "no main hand message for arrows")
 			RemoveItem(more)
 			RemoveItem(arrows)
 			RemoveItem(bow)

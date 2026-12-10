@@ -46,7 +46,7 @@ Pickup, in order (a rejected item stops the chain: nothing later runs for it, an
 |---|---|---|
 | 1 bound | `Items.ownerOf(item)` is another player → dropped, floating text `This item *bound* to: <name>` | any unit |
 | 2 level | required hero level = item life (HP); level `< life` → dropped, floating text `Required Level: N`. The level is the unit's own, a pet `U002` included (hero level + 5, so a level-1 hero's pet carries up to level 6; owner, 2026-12-07); the hero still cannot take or use an item above its own level | any unit (non-heroes have level 0) |
-| 3 slots | `EQUIPMENT_SLOTS` / `EQUIPMENT_RULES` tables (see Equipment) → dropped, `TRIGSTR_2758..2774` to the owner | only `udg_HeroPlayer[pid]` |
+| 3 slots | `EQUIPMENT_SLOTS` / `EQUIPMENT_RULES` tables (see Equipment) → dropped, a gold message naming the cause to the owner | only `udg_HeroPlayer[pid]` |
 | 4 hero class | `HERO_ONLY_ITEMS` (`I013` → `H00G` Druid) → dropped, `This item can only be equipped by Druid` to the owner | all but pets `U002` |
 | 4b unique | `UNIQUE_ITEMS` (I03W, I03X, I03Y, I520, I521, I522, I597, I598, I599, I59A, I59B, I02P): another one already in the hero's slots → dropped, `You can equip only one Unique item.` | only `udg_HeroPlayer[pid]` |
 | 5 craft | `Craft.run(unit)` (see Craft): the hero and the pet craft together into the hero | any unit |
@@ -369,15 +369,18 @@ Sync (`SlotSync`, prefix `RSL`): at 0.5 s every client runs the boot for each us
   lists `{need = {{slot, count}, ...}, message}` checked in order, counts include the picked item; the pseudo-slot `hands`
   counts main hand + one-hand + shield items (owner 2026-12-10: "real slots"):
 
-| Type / level | Slot | Rejected when (first match) |
+| Type / level | Slot | Rejected when (first match) -> message |
 |---|---|---|
-| permanent 0 / 1 / 2 | helmet / chest / boots | 2 of that slot |
-| charged 0 | cloak | 2 cloaks |
-| charged 4 | mainHand (wands, staves, arrows) | a two-hand; 2 main hand; 3 hands |
-| charged 1 | oneHand | a two-hand; 3 hands |
-| charged 2 | shield (off hand: shields, orbs, bows) | a two-hand; 2 shields; 3 hands |
-| charged 3 | twoHand | 2 two-hand; any hand item |
-| power-up 0 / 1 / 2 / 3 | gloves / ring / amulet / belt | 2 gloves / 3 rings / 2 amulets / 2 belts |
+| permanent 0 / 1 / 2 | helmet / chest / boots | 2 of that slot -> `Head slot is taken.` / `Chest slot is taken.` / `Boots slot is taken.` |
+| charged 0 | cloak | 2 cloaks -> `Cloak slot is taken.` |
+| charged 4 | mainHand (wands, staves, arrows) | a two-hand -> `Two-handed weapon equipped.`; 2 main hand -> `Main hand is taken.`; 3 hands -> `Both hands are full.` |
+| charged 1 | oneHand | a two-hand -> `Two-handed weapon equipped.`; 3 hands -> `Both hands are full.` |
+| charged 2 | shield (off hand: shields, orbs, bows) | a two-hand -> `Two-handed weapon equipped.`; 2 shields -> `Off hand is taken.`; 3 hands -> `Both hands are full.` |
+| charged 3 | twoHand | 2 two-hand -> `Two-handed weapon equipped.`; any hand item -> `A two-handed weapon needs both hands free.` |
+| power-up 0 / 1 / 2 / 3 | gloves / ring / amulet / belt | 2 gloves / 3 rings / 2 amulets / 2 belts -> `Gloves slot is taken.` / `Both ring slots are taken.` / `Neck slot is taken.` / `Belt slot is taken.` |
+
+  Messages are literals in gold (`|cffffcc00...|r`, `DisplayTimedTextToPlayer` 5 s to the owner), one per cause (owner
+  2026-12-10; until then one text "You can only equip one type of this item. (Right or left hand)" for three causes).
 
   Allowed hand kits: main + one-hand, main + off hand, one-hand x2, one-hand + off hand, two-hand alone (and any one of them).
   Main hand items (item level 4 since 2026-12-10, `ilev` = `ilvo`, `tools/objops/feat-equipment-slots_w3t.json`): `I00H`
@@ -389,7 +392,7 @@ Sync (`SlotSync`, prefix `RSL`): at 0.5 s every client runs the boot for each us
   slot (owner 2026-12-10): `Head`, `Chest`, `Boots`, `Cloak`, `Main Hand`, `One-Hand`, `Off Hand`, `Two-Hand`, `Gloves`,
   `Ring`, `Neck`, `Belt` (until then free text: Breast, Shoes, Spine, Weapons, Right hand, Left hand, Two-Handed, Amulet).
   Recipes keep their own first line. `item_style.SLOT_LABELS`; `python3 -I tools/item_style.py slots` prints the ops, its
-  lint fails when a label and the slot disagree. Tests: `tests/items_test.lua` (every allowed and refused kit),
+  lint fails when a label and the slot disagree. Tests: `tests/items_test.lua` (every allowed and refused kit, every message),
   `tests/item_rules_test.py` (`test_main_hand`, `BenchLoadouts`), `autotest/tests/items.lua` (`items_main_hand_*`,
   `items_arrows_once`).
 
