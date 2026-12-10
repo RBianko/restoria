@@ -78,8 +78,10 @@ do
 		end
 	end
 
-	-- Returns the code, the hero and its level, or nil and the message; binds every saved item to the player.
-	function SaveLoad.codeFor(p)
+	-- Binds every saved item to p; onlyBound binds nothing and skips unbound ones (no dupe), keepBag never switches bags.
+	function SaveLoad.codeFor(p, opts)
+		local onlyBound = opts ~= nil and opts.onlyBound
+		local keepBag = opts ~= nil and opts.keepBag
 		local pid = GetConvertedPlayerId(p)
 		local hero = udg_HeroPlayer[pid]
 		local pet = udg_Pet[pid]
@@ -99,23 +101,24 @@ do
 		for i = 1, #skills do
 			values[#values + 1] = Professions.levelOf(hero, skills[i])
 		end
-		for slot = 0, HERO_SLOTS - 1 do
-			local it = UnitItemInSlot(hero, slot)
+		local function take(it)
+			if it ~= nil and onlyBound and Items.ownerOf(it) ~= p then
+				it = nil
+			end
 			pushItem(values, it)
-			if it ~= nil then
+			if it ~= nil and not onlyBound then
 				Items.bind(it, p)
 			end
 		end
-		if pet ~= nil then
+		for slot = 0, HERO_SLOTS - 1 do
+			take(UnitItemInSlot(hero, slot))
+		end
+		if pet ~= nil and not keepBag then
 			s__Bag_setCurrentBag(pet, 0)
 		end
 		for bag = 0, BAGS - 1 do
 			for slot = 0, BAG_SLOTS - 1 do
-				local it = pet ~= nil and s__Bag_getItem(pet, bag, slot) or nil
-				pushItem(values, it)
-				if it ~= nil then
-					Items.bind(it, p)
-				end
+				take(pet ~= nil and s__Bag_getItem(pet, bag, slot) or nil)
 			end
 		end
 		return SaveCodec.encode(values, GetPlayerName(p)), hero, GetHeroLevel(hero)

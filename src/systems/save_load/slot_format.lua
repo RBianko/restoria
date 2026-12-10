@@ -2,12 +2,16 @@ SlotFormat = {
 	MAX_SLOTS = 10,
 	NAME_MAX = 12,
 	PAYLOAD_MAX = 600,
-	FILE_CHUNK = 180,
 	LINE_MAX = 200,
 	PACKET_DATA = 240,
 	MAX_PACKETS = 30,
 	HEADER = "RSL1",
 	CARRIER = "1097690227",
+	NAME_CARRIER = 12,
+	NAME_CARRIERS = 4,
+	CARRIER_CHUNK = 150,
+	AUTOSAVE_NAME = "autosave",
+	AUTOSAVE_FILE = "autosave.txt",
 	-- Fixed ASCII names: the slot choice is synced, and object names can be localized per client.
 	DEFAULT_NAMES = {
 		H001 = "man", H004 = "orc", H002 = "elf", H00K = "elfie", H00D = "soul_warden", H00C = "bard", H00B = "berserk",
@@ -114,13 +118,15 @@ do
 	end
 
 	-- The Preload strings of one slot file (each at most LINE_MAX chars); the game wraps each in call Preload( "..." ).
-	-- After the user-code block the strings are plain Preload calls inside an uncalled JASS function: text for a reader.
+	-- Plain JASS only: Lua user code that raises in a preload file crashes the game inside Preloader.
 	function SlotFormat.fileStrings(payload, summary)
-		local out = {'")\nendfunction\n//!beginusercode\nlocal p={} local i=function(s) p[#p+1]=s end--[['}
-		for k = 1, #payload, SlotFormat.FILE_CHUNK do
-			out[#out + 1] = "]]i([[" .. payload:sub(k, k + SlotFormat.FILE_CHUNK - 1) .. "]])--[["
+		local out = {}
+		local carrier = SlotFormat.NAME_CARRIER
+		for k = 1, #payload, SlotFormat.CARRIER_CHUNK do
+			out[#out + 1] = '")\ncall SetPlayerName(Player(' .. carrier .. '), "' .. payload:sub(k, k + SlotFormat.CARRIER_CHUNK - 1) .. '")\n//'
+			carrier = carrier + 1
 		end
-		out[#out + 1] = "]]BlzSetAbilityTooltip(" .. SlotFormat.CARRIER .. ",table.concat(p),0)\n//!endusercode\nfunction a takes nothing returns nothing\n//"
+		out[#out + 1] = '")\nendfunction\nfunction a takes nothing returns nothing\n//'
 		if summary ~= nil then
 			out[#out + 1] = safeText(summary)
 		end
@@ -131,6 +137,24 @@ do
 		return out
 	end
 
+	-- What a read left in the carriers: player names (this form) first, then the CARRIER tooltip of the old Lua form.
+	function SlotFormat.payloadFromCarriers(tooltip, names, sentinel)
+		if names[1] ~= nil and names[1] ~= sentinel then
+			local parts = {}
+			for k = 1, #names do
+				if names[k] == sentinel then
+					break
+				end
+				parts[k] = names[k]
+			end
+			return table.concat(parts)
+		end
+		if tooltip ~= nil and tooltip ~= sentinel then
+			return tooltip
+		end
+		return nil
+	end
+
 	-- A damaged slot's text for its backup file, never read by the map.
 	function SlotFormat.rawStrings(text)
 		local out = {}
@@ -138,44 +162,50 @@ do
 		return out
 	end
 
-	function SlotFormat.serializeTable(payloads)
+	-- The ten slots, then the autosave on an eleventh line.
+	function SlotFormat.serializeTable(payloads, autosave)
 		local out = {}
 		for i = 1, MAX_SLOTS do
 			out[i] = payloads[i] or ""
 		end
+		out[MAX_SLOTS + 1] = autosave or ""
 		return table.concat(out, "\n")
 	end
 
-	-- Raw payload per slot ("" = empty), or nil when the text holds more than MAX_SLOTS lines.
+	-- Raw payload per slot ("" = empty) and the autosave's, or nil when the text holds more lines.
 	function SlotFormat.parseTable(text)
 		local out = {}
 		for line in (text .. "\n"):gmatch("([^\n]*)\n") do
 			out[#out + 1] = line
 		end
-		if #out > MAX_SLOTS then
+		if #out > MAX_SLOTS + 1 then
 			return nil
 		end
+		local autosave = out[MAX_SLOTS + 1] or ""
+		out[MAX_SLOTS + 1] = nil
 		for i = #out + 1, MAX_SLOTS do
 			out[i] = ""
 		end
-		return out
+		return out, autosave
 	end
 
 	-- A slot table entry: false (empty) or {name, seq, played, code, raw, damaged}.
+	function SlotFormat.slotFromRaw(raw)
+		if raw == nil or raw == "" then
+			return false
+		end
+		local slot = SlotFormat.decodePayload(raw)
+		if slot == nil then
+			slot = {damaged = true}
+		end
+		slot.raw = raw
+		return slot
+	end
+
 	function SlotFormat.slotsFromTable(raws)
 		local slots = {}
 		for i = 1, MAX_SLOTS do
-			local raw = raws[i] or ""
-			if raw == "" then
-				slots[i] = false
-			else
-				local slot = SlotFormat.decodePayload(raw)
-				if slot == nil then
-					slot = {damaged = true}
-				end
-				slot.raw = raw
-				slots[i] = slot
-			end
+			slots[i] = SlotFormat.slotFromRaw(raws[i])
 		end
 		return slots
 	end

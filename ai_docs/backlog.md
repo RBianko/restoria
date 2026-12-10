@@ -539,15 +539,31 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   "Soul Warden 87" fits once the play time is dropped from labels over 32 chars, bc1aa0f). Owner checks that need a
   second client, Windows or a replay:
   - E5: two clients (LAN or Battle.net custom game), each with 3 slots: both tables arrive on both, `-load <name>` and
-    the start menu work on each, then ~10 min of play and `-save`, no desync.
+    the `-load` menu and the start hint line work on each, then ~10 min of play and `-save`, no desync.
   - E7: single player logged in vs offline: which `GetPlayerName` names the folder; on Windows the folder appears under
     `OneDrive\Документы\Warcraft III\CustomMapData\RestoriaORPG\<name>\`.
   - E8: watch the replay of E5 and, if possible, reconnect a client during E5: the recorded sync data recreates the
     heroes, local reads during the replay do no harm.
-- Save slots: a slot file whose Lua user code raises crashes the game inside `Preloader` (2026-12-10, macOS), before
-  any map code can react; a player who hand-edits a slot file badly crashes at every game start until he fixes or
-  deletes the file. Open: whether a Lua syntax error in the block does the same, and whether the generated block could
-  be made harmless to edit (e.g. the payload read from a plain JASS carrier line instead of user code).
+- ~~Save slots: a slot file whose Lua user code raises crashes the game inside `Preloader`~~ (2026-12-10, macOS) fixed
+  in code, probe pending (`feat/save-slots-2`): slot files are written in plain JASS (payload in `SetPlayerName(Player(12..15),
+  ...)` lines, no user code); old Lua-form files are still read (they can still crash if hand-broken, and are rewritten by
+  the next `-save` to that slot). Open: run `--only slots_broken_file_probe` alone. It writes four broken JASS files
+  (garbage line, unclosed quote, no `endfunction`, unknown native) and logs `FACT broken_file_<variant>` for each, an
+  `INFO PROBE reading <variant>` line before each read, then a boot with broken slots 2-4 next to a good slot 1. The
+  code handles "skipped" (missing slot), "raised into the map" (damaged) and "read garbage" (damaged). If a variant
+  crashes the game: the last `INFO PROBE` line names it; fallback is a read guard (write `reading.txt` = slot number
+  before each local read, empty after the boot; at the next start a slot named there is skipped and shown as damaged
+  until `-delete #N`).
+- Save slots autosave (`feat/save-slots-2`, not run in game): run `--only slots_autosave_data,slots_autosave`. Assumed,
+  not verified: `SetHeroLevel` fires `EVENT_PLAYER_HERO_LEVEL` synchronously, so the load's own level-ups are ignored
+  (`slots_autosave` checks "the levels a load sets do not autosave"; if events come later, a load also refreshes the
+  autosave with the loaded hero, harmless). Owner question: should the autosave bind items like `-save`
+  (`SaveSlots.AUTOSAVE_BINDS`, now false: the autosave holds only items already bound, so a fresh drop stays tradeable but
+  is not in the autosave until a `-save`)? Multiplayer (E5) should include one autosave on each client.
+- Save slots, known gaps (round-2 review, no code): a broken slot file that reads as "missing" counts as an empty slot,
+  so the next `-save` into it overwrites the hand-edited file without a backup (nothing readable to copy). The menu
+  button of the autosave loads whatever the autosave holds at click time (an autosave between opening the menu and the
+  click loads the newer one).
 - Save codec, 64-bit plain Lua vs the game (found 2026-12-10, codec not changed): for some payloads the two compute
   different check digits. The game re-encodes the values of the literal `V1_BERSERK` of `tests/save_load_test.lua` for
   "Tester" as `...-xTgK-ZUbw` instead of `...-xTpD-ZUbw`, so both literal codes there load only in plain Lua; a real

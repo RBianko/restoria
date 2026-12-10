@@ -53,9 +53,95 @@ do
 		FileIO.write(path, SlotFormat.fileStrings(payload, "Restoria save 'io': Druid level 45"))
 		AT_Equal(FileIO.read(path), payload, "payload through the file")
 		AT_Equal(FileIO.read(AT_SaveRoot .. "\\io\\missing.txt"), nil, "missing file")
+		local four = SlotFormat.encodePayload({name = "io4", seq = 1, played = 5, code = string.rep("abcD-", 110)})
+		AT_Check(four ~= nil and #four > 3 * SlotFormat.CARRIER_CHUNK, "a payload that needs the fourth name carrier")
+		FileIO.write(AT_SaveRoot .. "\\io\\four.txt", SlotFormat.fileStrings(four, "four carriers"))
+		AT_Equal(FileIO.read(AT_SaveRoot .. "\\io\\four.txt"), four, "payload through Player(12) .. Player(15)")
+		AT_Check(GetPlayerName(Player(SlotFormat.NAME_CARRIER + 3)) ~= FileIO.SENTINEL, "fourth name carrier restored")
 		FileIO.write(path, SlotFormat.fileStrings("RSL1|name=io|seq=2|played=0|code=x", nil))
 		AT_Equal(FileIO.read(path), payload, "a path read once keeps its first content for the game")
 		AT_Equal(BlzGetAbilityTooltip(FourCC("Amls"), 0) ~= FileIO.SENTINEL, true, "carrier restored")
+		AT_Check(GetPlayerName(Player(SlotFormat.NAME_CARRIER)) ~= FileIO.SENTINEL, "name carrier restored")
+	end)
+
+	-- The old file form: the payload in a Lua user-code block that sets the 'Amls' tooltip.
+	local function legacyStrings(payload)
+		local out = {'")\nendfunction\n//!beginusercode\nlocal p={} local i=function(s) p[#p+1]=s end--[['}
+		for k = 1, #payload, 180 do
+			out[#out + 1] = "]]i([[" .. payload:sub(k, k + 179) .. "]])--[["
+		end
+		out[#out + 1] = "]]BlzSetAbilityTooltip(1097690227,table.concat(p),0)\n//!endusercode\nfunction a takes nothing returns nothing\n//"
+		return out
+	end
+
+	AT_Test("slots_legacy_file_reads", function()
+		local hero = newHero("H00J", 31)
+		local payload = SlotFormat.encodePayload({name = "old", seq = 2, played = 70, code = SaveLoad.codeFor(P)})
+		RemoveUnit(hero)
+		SaveSlots.ROOT = AT_SaveRoot .. "\\legacy"
+		FileIO.write(SaveSlots.path(P, 2), legacyStrings(payload))
+		writeSlot(3, SlotFormat.encodePayload({name = "new", seq = 3, played = 0, code = string.rep("abcD-", 80)}))
+		freshRoot("legacy")
+		local slots = SaveSlots.slots(P)
+		AT_Equal(slots[2].raw, payload, "an old Lua-form file still reads")
+		AT_Equal(slots[2].level, 31, "and decodes")
+		AT_Equal(slots[3].name, "new", "a 400-char code in the JASS form next to it")
+		AT_Check(GetPlayerName(Player(SlotFormat.NAME_CARRIER + 3)) ~= FileIO.SENTINEL, "last name carrier restored")
+	end)
+
+	-- Only with --only, alone: a broken file might crash the game; the INFO line before each read names the culprit.
+	local probeTest = AT_Only and AT_Only.slots_broken_file_probe and AT_Test or function() end
+	probeTest("slots_broken_file_probe", function()
+		newHero("H00J", 20)
+		local payload = SlotFormat.encodePayload({name = "ok", seq = 1, played = 0, code = SaveLoad.codeFor(P)})
+		local good = SlotFormat.fileStrings(payload, "probe")
+		local function with(index, extra)
+			local out = {}
+			for i = 1, #good do
+				out[#out + 1] = good[i]
+				if i == index then
+					out[#out + 1] = extra
+				end
+			end
+			return out
+		end
+		AT_Check(#payload <= SlotFormat.CARRIER_CHUNK, "one carrier line")
+		local carrier, closing = good[1], good[2]
+		AT_Check(closing:find("endfunction", 1, true) ~= nil, "second string closes PreloadFiles")
+		local unclosed = carrier:gsub('"%)\n//$', ")\n//")
+		local variants = {
+			{"garbage_line", with(1, '")\nthis is not jass\n//')},
+			{"unclosed_quote", {unclosed, closing}},
+			{"no_endfunction", {carrier, '")\nfunction a takes nothing returns nothing\n//'}},
+			{"unknown_native", with(1, '")\ncall NoSuchNative(1)\n//')},
+		}
+		local outcomes = {}
+		for _, v in ipairs(variants) do
+			local path = AT_SaveRoot .. "\\probe\\" .. v[1] .. ".txt"
+			FileIO.write(path, v[2])
+			AT_Log("INFO PROBE reading " .. v[1])
+			local ok, got = pcall(FileIO.read, path)
+			if not ok then
+				FileIO.restore()
+			end
+			local outcome = not ok and ("raised: " .. tostring(got)) or got == nil and "missing" or got == payload and "payload intact"
+				or ("text " .. got:sub(1, 40))
+			outcomes[v[1]] = outcome
+			AT_Log("FACT broken_file_" .. v[1] .. " = " .. outcome)
+			AT_Check(GetPlayerName(Player(SlotFormat.NAME_CARRIER)) ~= FileIO.SENTINEL, v[1] .. ": name carrier restored")
+		end
+		SaveSlots.ROOT = AT_SaveRoot .. "\\probe_boot"
+		writeSlot(1, payload)
+		FileIO.write(SaveSlots.path(P, 2), variants[1][2])
+		FileIO.write(SaveSlots.path(P, 3), variants[2][2])
+		FileIO.write(SaveSlots.path(P, 4), variants[4][2])
+		AT_Log("INFO PROBE boot read with broken slots 2-4")
+		freshRoot("probe_boot")
+		local slots = SaveSlots.slots(P)
+		AT_Equal(slots[1].name, "ok", "the good slot loads next to broken ones")
+		for n = 2, 4 do
+			AT_Log("FACT broken_file_boot_slot" .. n .. " = " .. (slots[n] and (slots[n].damaged and "damaged" or "loaded") or "missing"))
+		end
 	end)
 
 	AT_Test("slots_boot_sync", function()
@@ -76,12 +162,11 @@ do
 		local since = chat("-saves")
 		AT_Check(AT_MessagesSince(since, "stolen - damaged save") ~= nil, "-saves lists the damaged slot")
 		AT_Check(AT_MessagesSince(since, "wl25 - Warlock 25, 1 min") ~= nil, "-saves line")
-		AT_Equal(SaveSlots.menu(P), nil, "no start menu for a player with a hero")
+		AT_Equal(SaveSlots.menu(P), nil, "no menu opens by itself")
 		chat("-load")
 		local menu = SaveSlots.menu(P)
 		AT_Check(menu ~= nil, "-load opened the menu")
 		AT_Equal(#menu.buttons, 2, "two loadable slots")
-		AT_Equal(menu.newHero, nil, "no New hero button on -load")
 		AT_Equal(menu.slotOf[1], "wl25", "newest first")
 		AT_Equal(SaveSlots.click(P, menu.cancel), nil, "Cancel")
 		AT_Equal(udg_HeroPlayer[1], hero, "Cancel keeps the hero")
@@ -95,32 +180,24 @@ do
 		SetUnitInvulnerable(udg_HeroPlayer[1], true)
 	end)
 
-	AT_Test("slots_start_menu", function()
+	AT_Test("slots_start_hint", function()
 		newHero("H00J", 12)
-		SaveSlots.ROOT = AT_SaveRoot .. "\\start"
+		SaveSlots.ROOT = AT_SaveRoot .. "\\hint"
 		writeSlot(3, SlotFormat.encodePayload({name = "go", seq = 1, played = 0, code = SaveLoad.codeFor(P)}))
+		writeSlot(5, SlotFormat.encodePayload({name = "stolen", seq = 2, played = 0, code = SaveCodec.encode({2, 1, 5, 0, 0, 0}, "Thief")}))
 		local keep = udg_HeroPlayer[1]
 		udg_HeroPlayer[1] = nil
-		local seen = nil
-		local open = SaveSlots.openMenu
-		SaveSlots.openMenu = function(p, atStart)
-			local shown = open(p, atStart)
-			local menu = SaveSlots.menu(p)
-			seen = {atStart = atStart, buttons = menu and #menu.buttons, newHero = menu and menu.newHero ~= nil}
-			if menu then
-				SaveSlots.click(p, menu.newHero)
-			end
-			return shown
-		end
-		local ok, err = pcall(freshRoot, "start")
-		SaveSlots.openMenu = open
+		local since = #AT_Messages
+		local ok, err = pcall(freshRoot, "hint")
 		udg_HeroPlayer[1] = keep
 		AT_Check(ok, err)
-		AT_Check(seen ~= nil and seen.atStart, "start menu opened when the slots arrived")
-		AT_Equal(seen.buttons, 1, "one slot button")
-		AT_Check(seen.newHero, "New hero button")
-		AT_Equal(SaveSlots.menu(P), nil, "New hero closed the menu")
-		AT_Equal(udg_HeroPlayer[1], keep, "New hero loads nothing")
+		AT_Equal(SaveSlots.menu(P), nil, "no menu at start")
+		AT_Check(AT_MessagesSince(since, "You have 1 saved hero: type -load") ~= nil, "one hint line, damaged slot not counted")
+		chat("-load")
+		local menu = SaveSlots.menu(P)
+		AT_Check(menu ~= nil, "-load opens the menu")
+		AT_Equal(#menu.buttons, 1, "one slot button")
+		AT_Equal(SaveSlots.click(P, menu.cancel), nil, "Cancel")
 	end)
 
 	-- Only with --only: the shown menu pauses the game until a capture watcher presses C (the Cancel hotkey).
@@ -133,35 +210,26 @@ do
 			writeSlot(i, SlotFormat.encodePayload({name = row[3], seq = i, played = row[4], code = SaveLoad.codeFor(P)}))
 			RemoveUnit(hero)
 		end
-		local keep = udg_HeroPlayer[1]
-		udg_HeroPlayer[1] = nil
-		local seen = nil
-		local add, open = DialogAddButton, SaveSlots.openMenu
+		newHero("H001", 1)
+		freshRoot("menu")
+		local add = DialogAddButton
 		DialogAddButton = function(d, text, key)
 			return add(d, text, text == "Cancel" and 67 or key)
 		end
-		SaveSlots.openMenu = function(p, atStart)
-			local shown = open(p, atStart)
-			DialogAddButton = add
-			local menu = SaveSlots.menu(p)
-			seen = {atStart = atStart, buttons = menu and #menu.buttons}
-			if menu then
-				AT_Log("INFO SCREENSHOT save_menu_start")
-			end
-			return shown
+		local ok, err = pcall(chat, "-load")
+		DialogAddButton = add
+		local menu = SaveSlots.menu(P)
+		local buttons = menu and #menu.buttons
+		if menu then
+			AT_Log("INFO SCREENSHOT save_menu_load")
 		end
-		local ok, err = pcall(freshRoot, "menu")
-		DialogAddButton, SaveSlots.openMenu = add, open
 		local closed = AT_WaitUntil(function() return SaveSlots.menu(P) == nil end, 30, 0.1)
 		if not closed then
 			SaveSlots.click(P, nil)
 		end
-		udg_HeroPlayer[1] = keep
 		AT_Check(ok, err)
-		AT_Check(seen ~= nil and seen.atStart, "start menu opened")
-		AT_Equal(seen.buttons, 3, "three slot buttons")
+		AT_Equal(buttons, 3, "three slot buttons")
 		AT_Check(closed, "Cancel closed the menu")
-		AT_Equal(udg_HeroPlayer[1], keep, "Cancel loads nothing")
 	end)
 
 	AT_Test("slots_save_named_then_load", function()
@@ -271,7 +339,7 @@ do
 		AT_Check(ok, err)
 	end)
 
-	-- A preload file whose user code raises crashes the game (seen 2026-12-10), so no broken file is read here.
+	-- Valid JASS with an edited payload; syntactically broken files are read only by slots_broken_file_probe.
 	AT_Test("slots_damaged_file_and_delete_by_number", function()
 		newHero("H00J", 20)
 		SaveSlots.ROOT = AT_SaveRoot .. "\\broken"
@@ -296,6 +364,121 @@ do
 		chat("-delete ok")
 		AT_Equal(SaveSlots.menu(P), nil, "a delete closes the menu")
 		AT_Equal(slots[1], false, "ok deleted")
+	end)
+
+	AT_Test("slots_autosave_data", function()
+		AT_Equal(AT_AutosaveDefault, true, "autosave is on in the map (the harness turns it off for other tests)")
+		AT_Equal(SaveSlots.AUTOSAVE_PERIOD, 600.0, "autosave every 10 min")
+		AT_Equal(SlotFormat.AUTOSAVE_NAME, "autosave", "slot name")
+		AT_Equal(SaveSlots.AUTOSAVE_BINDS, false, "the autosave binds nothing")
+	end)
+
+	AT_Test("slots_autosave", function()
+		local hero = newHero("H00J", 18)
+		SaveSlots.ROOT = AT_SaveRoot .. "\\auto"
+		local seeded = SlotFormat.encodePayload({name = "autosave", seq = 0, played = 120, code = SaveLoad.codeFor(P)})
+		FileIO.write(SaveSlots.path(P), SlotFormat.fileStrings(seeded, "autotest"))
+		SetHeroLevel(hero, 20, false)
+		freshRoot("auto")
+		AT_Equal(SaveSlots.autosaved(P).level, 18, "the autosave file arrives with the slot table")
+		chat("-save keep")
+		local keep = SaveSlots.slots(P)[1].raw
+		SaveSlots.AUTOSAVE = true
+		local ok, err = pcall(function()
+			SaveSlots.AUTOSAVE_PERIOD = 2.0
+			SaveSlots.startAutosaveTimer()
+			AT_Check(AT_WaitUntil(function() return SaveSlots.autosaved(P).level == 20 end, 5, 0.1), "the timer autosaved")
+			SaveSlots.AUTOSAVE_PERIOD = 600.0
+			SaveSlots.startAutosaveTimer()
+			AT_Equal(lastMessage(), "|cff999999Autosaved.|r", "one short line")
+			AT_Equal(SaveSlots.slots(P)[1].raw, keep, "the manual slot untouched")
+			AT_Equal(FileIO.read(SaveSlots.backupPath(P)), seeded, "the game's first autosave backed up the one read at start")
+			SetHeroLevel(hero, 21, false)
+			AT_Check(AT_WaitUntil(function() return SaveSlots.autosaved(P).level == 21 end, 3, 0.1), "level-up autosaved")
+			chat("-load keep")
+			AT_Wait(SaveSlots.AUTOSAVE_LEVEL_DELAY + 0.5)
+			SetUnitInvulnerable(udg_HeroPlayer[1], true)
+			AT_Equal(GetHeroLevel(udg_HeroPlayer[1]), 20, "keep loaded")
+			AT_Equal(SaveSlots.autosaved(P).level, 21, "the levels a load sets do not autosave")
+			local since = chat("-saves")
+			AT_Check(AT_MessagesSince(since, "autosave - Warlock 21") ~= nil and AT_MessagesSince(since, "(automatic)") ~= nil, "-saves marks the autosave")
+			chat("-save autosave")
+			AT_Equal(lastMessage(), "|cffff4040'autosave' is the automatic save:|r -save <another name>.", "-save autosave refused")
+			chat("-load")
+			local menu = SaveSlots.menu(P)
+			AT_Equal(#menu.buttons, 2, "keep and the autosave")
+			AT_Equal(menu.slotOf[2], "@auto", "the autosave last")
+			AT_Equal(SaveSlots.click(P, menu.buttons[2]), "@auto", "clicked the autosave")
+			AT_Wait(0.3)
+			SetUnitInvulnerable(udg_HeroPlayer[1], true)
+			AT_Equal(GetHeroLevel(udg_HeroPlayer[1]), 21, "the autosave loaded")
+			AT_Equal(SaveSlots.bound(P), nil, "not bound to the autosave")
+			chat("-save")
+			AT_Equal(lastMessage(), "|cffffcc00Saved as 'warlock'.|r Load it with -load warlock", "-save as for a new hero")
+			local autoCode = SaveSlots.autosaved(P).code
+			chat("-delete autosave")
+			chat("-delete autosave")
+			AT_Equal(lastMessage(), "|cffffcc00Deleted 'autosave'.|r", "deleted")
+			AT_Log("INFO DISKCHECK " .. SaveSlots.backupPath(P) .. "|manual=" .. autoCode)
+			AT_Equal(SaveSlots.autosaved(P), false, "gone")
+			chat("-load autosave")
+			AT_Equal(lastMessage(), "No autosave yet: it is written every 10 min and on level-up.", "nothing to load")
+
+			local owner = udg_HeroPlayer[1]
+			local loose = CreateItem(FourCC("I00H"), GetUnitX(owner), GetUnitY(owner))
+			UnitAddItem(owner, loose)
+			AT_Check(UnitHasItem(owner, loose) and Items.ownerOf(loose) == nil, "an unbound drop in the hero's slots")
+			local kept = CreateItem(FourCC("I017"), GetUnitX(owner), GetUnitY(owner))
+			Items.bind(kept, P)
+			UnitAddItem(owner, kept)
+			AT_Check(UnitHasItem(owner, kept), "a bound item in the hero's slots")
+			local pet = udg_Pet[1]
+			AT_Check(pet ~= nil and UnitAlive(pet), "a pet with bags")
+			local function petGets(code, charges)
+				local it = CreateItem(FourCC(code), GetUnitX(pet), GetUnitY(pet))
+				SetItemCharges(it, charges)
+				Items.bind(it, P)
+				UnitAddItem(pet, it)
+				AT_Check(UnitHasItem(pet, it), "the pet took " .. code)
+			end
+			s__Bag_setCurrentBag(pet, 0)
+			petGets("I018", 4)
+			AT_Check(s__Bag_setCurrentBag(pet, 1), "bag 1 opened")
+			petGets("I03I", 9)
+			AT_Check(SaveSlots.autosave(P), "autosaved")
+			AT_Equal(s__Bag_getCurrentBag(pet), 1, "the autosave leaves bag 1 open")
+			AT_Equal(Items.ownerOf(loose), nil, "the autosave binds nothing")
+			local data = SaveLoad.inspect(SaveSlots.autosaved(P).code, GetPlayerName(P))
+			local function has(list, code)
+				for i = 1, #list do
+					if list[i] and list[i].id == FourCC(code) then
+						return true
+					end
+				end
+				return false
+			end
+			AT_Check(not has(data.heroItems, "I00H") and has(data.heroItems, "I017"), "only the bound item is in the code")
+			AT_Check(has(data.bagItems, "I018") and has(data.bagItems, "I03I"), "the closed bag 0 and the open bag 1 are both in the code")
+			chat("-load autosave")
+			AT_Wait(0.3)
+			SetUnitInvulnerable(udg_HeroPlayer[1], true)
+			local function boundCount(code)
+				local n = 0
+				for _, it in ipairs(Items.boundTo(P)) do
+					if GetItemTypeId(it) == FourCC(code) then
+						n = n + 1
+					end
+				end
+				return n
+			end
+			AT_Equal(boundCount("I00H"), 0, "the unbound drop does not come back")
+			AT_Equal(boundCount("I017"), 1, "the bound item comes back once")
+			AT_Equal(boundCount("I018") .. boundCount("I03I"), "11", "both bags' items come back once")
+		end)
+		SaveSlots.AUTOSAVE = false
+		SaveSlots.AUTOSAVE_PERIOD = 600.0
+		SaveSlots.startAutosaveTimer()
+		AT_Check(ok, err)
 	end)
 
 	AT_Test("slots_long_code_file", function()

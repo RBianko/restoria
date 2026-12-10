@@ -429,12 +429,13 @@ autotests write fixtures from `tools/autotest.py prepare` instead (Python knows 
 ### 3.10 Open questions (recommended default first)
 
 1. Slots per player: **10** (fits a dialog, E6); 8 if the dialog does not fit.
-2. Open the saves menu automatically at game start when the player has saves (with `New hero`): **yes**.
+2. Open the saves menu automatically at game start when the player has saves (with `New hero`): **yes** (reversed in round 2, 3.12: a hint line instead).
 3. Keep printing the code in chat on every `-save`: **yes**, one line.
 4. Keep writing the old per-save files `RestoriaORPG\<name>  <Hero> (<level>).txt`: **no** (the slot file shows the code;
    overwritten slots go to `backup\`).
 5. Slot names in Cyrillic: **no** (ASCII `a-z 0-9 _`; avoids byte-length and case issues in chat).
 6. Autosave to the bound slot (every 10 min and on level-up): **not in v1**, a follow-up once multiplayer is verified.
+   (Round 2, 3.12: built as one separate `autosave` slot instead of the bound slot.)
 7. Saves in single player: **allowed**, as today (Curse of Time disables them against cheating; our codes already load
    in single player).
 8. `-load` at any time (today's behaviour): **unchanged** here; restricting it stays a separate backlog item.
@@ -467,3 +468,36 @@ Section 3 with UI v1 (stock dialog); v2 (frame window) not built. Differences fr
   manual-load comment is split so no Preload string exceeds 200 chars; quest "Save/Load" text updated.
 - Docs: `systems/game_systems.md` "Save / Load", engine facts in `systems/libs.md` "Files and sync", the autotest save
   folder in `tools.md`, the open multiplayer checks in `backlog.md`.
+
+### 3.12 As built, round 2 (2026-12-10, branch `feat/save-slots-2`)
+
+- **Plain-JASS slot files** (the 3.9 fallback, now the only form written): a hand-broken Lua user-code block crashed its
+  owner's game inside `Preloader` at every start. `SlotFormat.fileStrings` cuts the payload into 150-char pieces and
+  injects each as `call SetPlayerName(Player(12 + k), "<piece>")` inside `PreloadFiles` (carriers `Player(12)` ..
+  `Player(15)`, 4 x 150 = `PAYLOAD_MAX`); then `endfunction` and an uncalled `function a` that holds the summary and the
+  manual-load lines as plain `Preload` calls. E1 proved the `Player(12)` carrier with a 200-char payload; the other three
+  carriers differ only in the player number. `FileIO.read` sets the four names and the `'Amls'` tooltip to the sentinel,
+  runs `Preloader`, and `SlotFormat.payloadFromCarriers` joins the names up to the first untouched one, else takes the
+  tooltip (an old Lua-form file), else "missing". Old files keep loading and are rewritten in the JASS form by the next
+  save to that slot.
+- Outcomes handled per slot, the other slots loading either way: the engine skips the file (no carrier set) → missing;
+  `Preloader` raises into the map → `pcall`, carriers restored, damaged; foreign characters or a code that does not
+  decode → damaged; a gap in the carriers (a later line failed) → truncated payload → damaged. Not handled: a file that
+  crashes the engine itself. The probe `slots_broken_file_probe` (run alone with `--only`) tells which outcome each kind
+  of broken JASS gives; if one crashes, the fallback is a read guard file (`backlog.md`).
+- **No start menu** (owner, round 2): the menu opens only on `-load`. When a player's slots arrive with at least one
+  loadable slot he gets one chat line, `You have N saved heroes: type -load` (`1 saved hero` for one). The `New hero`
+  button (start menu only) is gone; Q2 of 3.10 is reversed. `slots_start_hint` replaces `slots_start_menu`;
+  `slots_menu_screenshot` opens the menu with `-load` (capture `save_menu_load`).
+- **Autosave** (owner, round 2): one separate slot per player named `autosave` (`autosave.txt`, the eleventh line of
+  the synced slot table), never one of the ten manual slots and never written over one. Every 10 min
+  (`SaveSlots.AUTOSAVE_PERIOD`, one synced periodic timer) and 1 s after the hero's level-up the current hero is written
+  there, computed in synced context like `-save` with only the file write local (round-2 review: it binds nothing and
+  saves only items already bound to the player, `SaveSlots.AUTOSAVE_BINDS = false`, owner question open); one
+  grey "Autosaved." line. `SaveSlots.AUTOSAVE = false` switches it off (the autotest harness does, `slots_autosave`
+  turns it on for itself). `-save autosave` is refused; `-load autosave` and a menu line (after the manual slots) load
+  it without binding the hero to it; `-saves` marks it "(automatic)"; `-delete autosave` empties it with a backup. The
+  game's first autosave copies the autosave read at start to `backup\autosave.txt` (a new hero would otherwise wipe the
+  previous hero's autosave); later ones overwrite without a copy.
+  Load-driven level-ups never autosave (a flag while `SaveLoad.loadCode` runs). Tests: `tests/save_slots_flow_test.lua`
+  (timer, level-up coalescing, quiet load, switch, refusals, delete, reboot), `slots_autosave_data`, `slots_autosave`.

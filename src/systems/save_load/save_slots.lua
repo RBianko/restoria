@@ -3,11 +3,16 @@ SaveSlots = {
 	BOOT_DELAY = 0.5,
 	TIMEOUT = 20.0,
 	DELETE_WINDOW = 15.0,
-	START_MENU = true,
+	AUTOSAVE = true,
+	AUTOSAVE_PERIOD = 600.0,
+	AUTOSAVE_LEVEL_DELAY = 1.0,
+	AUTOSAVE_BINDS = false,
 }
 
 do
 	local MAX = SlotFormat.MAX_SLOTS
+	local AUTO = "@auto"
+	local AUTO_NAME = SlotFormat.AUTOSAVE_NAME
 	local NAME_RULE = "|cffff4040Save names use letters a-z, digits and _ (up to 12).|r"
 	local LOADING = "Your saves are still loading."
 	local FAILED = "Saves could not be read this game; -save still gives a code."
@@ -25,6 +30,11 @@ do
 	local pendingDelete = {}
 	local menus = {}
 	local timeouts = {}
+	local autos = {}
+	local autoWritten = {}
+	local quiet = {}
+	local levelTimers = {}
+	local autoTimer = nil
 
 	local function show(p, duration, text)
 		DisplayTimedTextToPlayer(p, 0, 0, duration, text)
@@ -34,12 +44,23 @@ do
 		return GetPlayerId(p) + 1
 	end
 
-	local function slotPath(pid, n)
-		return SaveSlots.ROOT .. "\\" .. folder[pid] .. "\\" .. SlotFormat.slotFile(n)
+	local function fileName(key)
+		return key == AUTO and SlotFormat.AUTOSAVE_FILE or SlotFormat.slotFile(key)
 	end
 
-	local function backupPath(pid, n)
-		return SaveSlots.ROOT .. "\\" .. folder[pid] .. "\\backup\\" .. SlotFormat.slotFile(n)
+	local function slotPath(pid, key)
+		return SaveSlots.ROOT .. "\\" .. folder[pid] .. "\\" .. fileName(key)
+	end
+
+	local function backupPath(pid, key)
+		return SaveSlots.ROOT .. "\\" .. folder[pid] .. "\\backup\\" .. fileName(key)
+	end
+
+	local function slotAt(pid, key)
+		if key == AUTO then
+			return autos[pid]
+		end
+		return slots[pid][key]
 	end
 
 	local function playedSeconds(pid)
@@ -105,12 +126,28 @@ do
 		end
 	end
 
+	-- Keys of the loadable slots: manual ones newest first, then the autosave.
+	local function loadable(pid)
+		local out = {}
+		local list = slots[pid] or {}
+		local order = SlotFormat.sorted(list)
+		for k = 1, #order do
+			if not list[order[k]].damaged then
+				out[#out + 1] = order[k]
+			end
+		end
+		if autos[pid] and not autos[pid].damaged then
+			out[#out + 1] = AUTO
+		end
+		return out
+	end
+
 	local function onTable(p, text)
 		local pid = pidOf(p)
 		if state[pid] ~= "loading" then
 			return
 		end
-		local raws = SlotFormat.parseTable(text)
+		local raws, autoRaw = SlotFormat.parseTable(text)
 		if raws == nil then
 			state[pid] = "failed"
 			return
@@ -121,10 +158,16 @@ do
 				inspect(pid, list[i])
 			end
 		end
-		slots[pid] = list
+		local auto = SlotFormat.slotFromRaw(autoRaw)
+		if auto then
+			auto.name = AUTO_NAME
+			inspect(pid, auto)
+		end
+		slots[pid], autos[pid] = list, auto
 		state[pid] = "ready"
-		if SaveSlots.START_MENU and udg_HeroPlayer[pid] == nil then
-			SaveSlots.openMenu(p, true)
+		local n = #loadable(pid)
+		if n > 0 then
+			show(p, 20, "You have " .. n .. (n == 1 and " saved hero" or " saved heroes") .. ": type -load")
 		end
 	end
 
@@ -132,7 +175,8 @@ do
 	local function startLoad(p)
 		local pid = pidOf(p)
 		state[pid] = "loading"
-		slots[pid] = nil
+		slots[pid], autos[pid] = nil, nil
+		autoWritten[pid] = false
 		bound[pid] = nil
 		SlotSync.reset(p)
 		TimerStart(timeouts[pid], SaveSlots.TIMEOUT, false, function()
@@ -141,21 +185,24 @@ do
 			end
 		end)
 		if GetLocalPlayer() == p then
-			local raws = {}
-			for n = 1, MAX do
-				local ok, raw = pcall(FileIO.read, slotPath(pid, n))
+			local function readRaw(key)
+				local ok, raw = pcall(FileIO.read, slotPath(pid, key))
 				if not ok then
 					FileIO.restore()
 					raw = "x"
 				end
 				raw = raw or ""
-				originals[n] = raw
+				originals[key] = raw
 				if raw ~= "" and not SlotFormat.isPayloadText(raw) then
 					raw = "x"
 				end
-				raws[n] = raw
+				return raw
 			end
-			SlotSync.send(SlotFormat.chunk(SlotFormat.serializeTable(raws)))
+			local raws = {}
+			for n = 1, MAX do
+				raws[n] = readRaw(n)
+			end
+			SlotSync.send(SlotFormat.chunk(SlotFormat.serializeTable(raws, readRaw(AUTO))))
 		end
 	end
 
@@ -175,12 +222,17 @@ do
 		return bound[pidOf(p)]
 	end
 
+	function SaveSlots.autosaved(p)
+		return autos[pidOf(p)]
+	end
+
+	-- n: a slot number, or nil for the autosave file.
 	function SaveSlots.path(p, n)
-		return slotPath(pidOf(p), n)
+		return slotPath(pidOf(p), n or AUTO)
 	end
 
 	function SaveSlots.backupPath(p, n)
-		return backupPath(pidOf(p), n)
+		return backupPath(pidOf(p), n or AUTO)
 	end
 
 	local function ready(p)
@@ -210,6 +262,9 @@ do
 			name = SlotFormat.normalizeName(arg)
 			if name == nil then
 				show(p, 10, NAME_RULE)
+				return
+			elseif name == AUTO_NAME then
+				show(p, 10, "|cffff4040'autosave' is the automatic save:|r -save <another name>.")
 				return
 			end
 		end
@@ -261,40 +316,41 @@ do
 		end
 	end
 
-	local function loadSlot(p, i)
+	-- The levels a load sets one by one must not each trigger an autosave.
+	local function loadCode(p, code)
 		local pid = pidOf(p)
-		local slot = slots[pid][i]
+		quiet[pid] = true
+		local ran, ok, err = pcall(SaveLoad.loadCode, p, code)
+		quiet[pid] = false
+		if not ran then
+			error(ok, 0)
+		end
+		return ok, err
+	end
+
+	local function loadSlot(p, key)
+		local pid = pidOf(p)
+		local slot = slotAt(pid, key)
 		if slot.code == nil then
-			show(p, 10, "|cffff4040Load failed:|r slot '" .. title(i, slot) .. "': damaged save")
+			show(p, 10, "|cffff4040Load failed:|r slot '" .. title(key, slot) .. "': damaged save")
 			return false
 		end
-		local ok, err = SaveLoad.loadCode(p, slot.code)
+		local ok, err = loadCode(p, slot.code)
 		if not ok then
 			show(p, 10, "|cffff4040Load failed:|r slot '" .. slot.name .. "': " .. err)
 			return false
 		end
-		bound[pid] = i
+		bound[pid] = key ~= AUTO and key or nil
 		startPlayed(pid, slot.played)
 		show(p, 10, "|cffffcc00Loaded '" .. slot.name .. "'.|r")
 		return true
 	end
 
-	local function loadable(list)
-		local out = {}
-		local order = SlotFormat.sorted(list)
-		for k = 1, #order do
-			if not list[order[k]].damaged then
-				out[#out + 1] = order[k]
-			end
-		end
-		return out
-	end
-
 	-- Synced: fills and shows the player's own dialog; returns false when there is nothing to list.
-	function SaveSlots.openMenu(p, atStart)
+	function SaveSlots.openMenu(p)
 		local pid = pidOf(p)
 		local menu = menus[pid]
-		local list = loadable(slots[pid] or {})
+		local list = loadable(pid)
 		if #list == 0 then
 			return false
 		end
@@ -302,10 +358,10 @@ do
 		DialogSetMessage(menu.dialog, "Your saved heroes")
 		menu.buttons, menu.slotOf = {}, {}
 		for k = 1, #list do
-			menu.buttons[k] = DialogAddButton(menu.dialog, SaveSlots.label(slots[pid][list[k]]), 0)
-			menu.slotOf[k] = slots[pid][list[k]].name
+			local slot = slotAt(pid, list[k])
+			menu.buttons[k] = DialogAddButton(menu.dialog, SaveSlots.label(slot), 0)
+			menu.slotOf[k] = list[k] == AUTO and AUTO or slot.name
 		end
-		menu.newHero = atStart and DialogAddButton(menu.dialog, "New hero", 0) or nil
 		menu.cancel = DialogAddButton(menu.dialog, "Cancel", 0)
 		menu.open = true
 		DialogDisplay(p, menu.dialog, true)
@@ -326,13 +382,17 @@ do
 		closeMenu(p)
 		for k = 1, #menu.buttons do
 			if menu.buttons[k] == button then
-				local i = SlotFormat.find(slots[pid], menu.slotOf[k])
-				if i == nil or slots[pid][i].damaged then
+				local key = menu.slotOf[k]
+				if key ~= AUTO then
+					key = SlotFormat.find(slots[pid], key)
+				end
+				local slot = key ~= nil and slotAt(pid, key) or nil
+				if not slot or slot.damaged then
 					show(p, 10, "That save is gone.")
 					return nil
 				end
-				loadSlot(p, i)
-				return i
+				loadSlot(p, key)
+				return key
 			end
 		end
 		return nil
@@ -341,13 +401,13 @@ do
 	local function load(p, arg)
 		local pid = pidOf(p)
 		if arg == "" then
-			if ready(p) and not SaveSlots.openMenu(p, false) then
+			if ready(p) and not SaveSlots.openMenu(p) then
 				show(p, 10, NO_SAVES)
 			end
 			return
 		end
 		if SlotFormat.isCodeArgument(arg) then
-			local ok, err = SaveLoad.loadCode(p, arg)
+			local ok, err = loadCode(p, arg)
 			if ok then
 				bound[pid] = nil
 				startPlayed(pid, 0)
@@ -364,9 +424,20 @@ do
 		if not ready(p) then
 			return
 		end
+		if name == AUTO_NAME then
+			if autos[pid] then
+				loadSlot(p, AUTO)
+			else
+				show(p, 10, "No autosave yet: it is written every " .. math.floor(SaveSlots.AUTOSAVE_PERIOD / 60) .. " min and on level-up.")
+			end
+			return
+		end
 		local i = SlotFormat.find(slots[pid], name)
 		if i == nil then
 			local names = SlotFormat.names(slots[pid])
+			if autos[pid] then
+				names[#names + 1] = AUTO_NAME
+			end
 			if #names == 0 then
 				show(p, 10, "No save called '" .. name .. "'. " .. NO_SAVES)
 			else
@@ -383,7 +454,8 @@ do
 		end
 		local pid = pidOf(p)
 		local order = SlotFormat.sorted(slots[pid])
-		if #order == 0 then
+		local auto = autos[pid]
+		if #order == 0 and not auto then
 			show(p, 15, NO_SAVES)
 			return
 		end
@@ -396,6 +468,11 @@ do
 			else
 				show(p, 30, slot.name .. " - " .. describe(slot) .. ", " .. SlotFormat.formatPlayed(slot.played))
 			end
+		end
+		if auto and auto.damaged then
+			show(p, 30, AUTO_NAME .. " - damaged save (automatic)")
+		elseif auto then
+			show(p, 30, AUTO_NAME .. " - " .. describe(auto) .. ", " .. SlotFormat.formatPlayed(auto.played) .. " (automatic)")
 		end
 	end
 
@@ -416,6 +493,8 @@ do
 			if i < 1 or i > MAX or not slots[pid][i] then
 				i = nil
 			end
+		elseif name == AUTO_NAME then
+			i = autos[pid] and AUTO or nil
 		else
 			i = SlotFormat.find(slots[pid], name)
 		end
@@ -423,7 +502,7 @@ do
 			show(p, 10, "No save called '" .. name .. "'.")
 			return
 		end
-		local old = slots[pid][i]
+		local old = slotAt(pid, i)
 		local pending = pendingDelete[pid]
 		if pending == nil or pending.name ~= name or Clock.now() - pending.at > SaveSlots.DELETE_WINDOW then
 			pendingDelete[pid] = {name = name, at = Clock.now()}
@@ -432,7 +511,11 @@ do
 		end
 		pendingDelete[pid] = nil
 		closeMenu(p)
-		slots[pid][i] = false
+		if i == AUTO then
+			autos[pid] = false
+		else
+			slots[pid][i] = false
+		end
 		if bound[pid] == i then
 			bound[pid] = nil
 		end
@@ -441,6 +524,62 @@ do
 			writeSlot(pid, i, "", nil)
 		end
 		show(p, 15, "|cffffcc00Deleted '" .. name .. "'.|r")
+	end
+
+	-- Synced like -save: the code on every client, the file only on the owner's.
+	local function autosave(p)
+		local pid = pidOf(p)
+		if not SaveSlots.AUTOSAVE or state[pid] ~= "ready" or udg_HeroPlayer[pid] == nil
+			or GetPlayerSlotState(p) ~= PLAYER_SLOT_STATE_PLAYING then
+			return false
+		end
+		local code, hero, level = SaveLoad.codeFor(p, {onlyBound = not SaveSlots.AUTOSAVE_BINDS, keepBag = true})
+		if code == nil then
+			return false
+		end
+		local entry = {name = AUTO_NAME, seq = 0, played = playedSeconds(pid), code = code}
+		local payload = SlotFormat.encodePayload(entry)
+		if payload == nil then
+			return false
+		end
+		entry.raw, entry.hero, entry.level = payload, GetUnitTypeId(hero), level
+		local old = autos[pid]
+		autos[pid] = entry
+		-- Only the game's first autosave backs up: the one read at start may be another hero's.
+		local first = not autoWritten[pid]
+		autoWritten[pid] = true
+		if GetLocalPlayer() == p then
+			if first then
+				backup(pid, AUTO, old)
+			end
+			originals[AUTO] = nil
+			writeSlot(pid, AUTO, payload, "Restoria autosave: " .. className(entry.hero) .. " level " .. level)
+		end
+		show(p, 5, "|cff999999Autosaved.|r")
+		return true
+	end
+
+	function SaveSlots.autosave(p)
+		return autosave(p)
+	end
+
+	function SaveSlots.startAutosaveTimer()
+		TimerStart(autoTimer, SaveSlots.AUTOSAVE_PERIOD, true, function()
+			for i = 1, #eligible do
+				autosave(eligible[i])
+			end
+		end)
+	end
+
+	local function onLevel(hero)
+		local p = GetOwningPlayer(hero)
+		local pid = pidOf(p)
+		if levelTimers[pid] == nil or hero ~= udg_HeroPlayer[pid] or quiet[pid] or not SaveSlots.AUTOSAVE then
+			return
+		end
+		TimerStart(levelTimers[pid], SaveSlots.AUTOSAVE_LEVEL_DELAY, false, function()
+			autosave(p)
+		end)
 	end
 
 	local function onChat(p, message)
@@ -471,6 +610,7 @@ do
 			owner[pid] = GetPlayerName(p)
 			startPlayed(pid, 0)
 			timeouts[pid] = CreateTimer()
+			levelTimers[pid] = CreateTimer()
 			local menu = {dialog = DialogCreate(), buttons = {}, slotOf = {}, open = false}
 			menus[pid] = menu
 			local t = CreateTrigger()
@@ -495,6 +635,9 @@ do
 		end)
 		SlotSync.onComplete(onTable)
 		Events.onPlayerChat("-", false, onChat)
+		Events.onUnit(EVENT_PLAYER_HERO_LEVEL, onLevel)
+		autoTimer = CreateTimer()
+		SaveSlots.startAutosaveTimer()
 		TimerStart(CreateTimer(), SaveSlots.BOOT_DELAY, false, function()
 			for i = 1, #eligible do
 				startLoad(eligible[i])

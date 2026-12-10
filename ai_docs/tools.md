@@ -38,7 +38,10 @@ to it at file root, so the boot read, every `-save` and the slot tests use `Cust
 `DISKCHECK FAIL`, and a failure makes the exit code 1. Slot tests use a fresh sub-root per test (`SaveSlots.reload` on
 `AT_SaveRoot .. "\\<tag>"`) because the engine serves the first read of a path for the whole game. A shown dialog pauses a
 single-player game: a test that opens the saves menu must close it in the same frame (`SaveSlots.click`); the harness fails
-a test that leaves it open and closes it.
+a test that leaves it open and closes it. The harness also turns autosave off for the suite (`SaveSlots.AUTOSAVE = false`,
+the map's value kept in `AT_AutosaveDefault`): an autosave binds the hero's items and writes a file on every level-up.
+`slots_autosave` turns it on for itself and shortens `SaveSlots.AUTOSAVE_PERIOD` (`SaveSlots.startAutosaveTimer()`
+restarts the timer with the current period); `slots_autosave_data` pins the production values.
 
 ## `tools/objedit.py`: object data editor
 

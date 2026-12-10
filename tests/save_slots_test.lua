@@ -68,25 +68,45 @@ local function gameFile(strings)
 	return table.concat(out)
 end
 
+-- Runs a slot file the way the engine would, accepting only the plain JASS the writer may produce.
 local function runFile(file)
-	local head, body, tail = file:match("^(.-)//!beginusercode\n(.-)//!endusercode\n(.*)$")
-	assert(head ~= nil, "user code block present")
-	eq(head, 'function PreloadFiles takes nothing returns nothing\n\n\tcall PreloadStart()\n\tcall Preload( "")\nendfunction\n', "JASS before the block")
+	assert(not file:find("usercode", 1, true), "no Lua user code in a slot file")
 	local lines = {}
-	for line in tail:gmatch("([^\n]*)\n") do
+	for line in file:gmatch("([^\n]*)\n") do
 		lines[#lines + 1] = line
 	end
-	eq(lines[1], "function a takes nothing returns nothing", "JASS function after the block")
-	eq(lines[2], '//" )', "the tail string ends in a comment")
-	for i = 3, #lines - 3 do
-		assert(lines[i]:match('^\tcall Preload%( "[^"\\]*" %)$'), "plain Preload call after the block: " .. lines[i])
+	eq(lines[1], "function PreloadFiles takes nothing returns nothing", "PreloadFiles first")
+	local names, functions, inside = {}, 0, nil
+	for i, line in ipairs(lines) do
+		local opened = line:match("^function (%w+) takes nothing returns nothing$")
+		if opened then
+			assert(inside == nil, "function inside a function at line " .. i)
+			inside, functions = opened, functions + 1
+		elseif line == "endfunction" then
+			assert(inside ~= nil, "endfunction outside a function at line " .. i)
+			inside = nil
+		elseif line == "" or line:match("^//") then
+		elseif inside == nil then
+			error("code outside a function at line " .. i .. ": " .. line)
+		elseif line == "\tcall PreloadStart()" or line == "\tcall PreloadEnd( 0.0 )" or line == '\tcall Preload( "")' or line:match('^\tcall Preload%( "[^"\\]*" %)$') then
+		else
+			local n, value = line:match('^call SetPlayerName%(Player%((%d+)%), "([^"\\]*)"%)$')
+			assert(n ~= nil, "plain JASS line: " .. line)
+			eq(inside, "PreloadFiles", "carrier runs in PreloadFiles")
+			names[tonumber(n)] = value
+		end
 	end
-	eq(table.concat(lines, "|", #lines - 2), "\tcall PreloadEnd( 0.0 )||endfunction", "JASS end")
+	eq(inside, nil, "every function closed")
+	eq(functions, 2, "PreloadFiles and the uncalled function a")
+	return names
+end
+
+local function readBack(names)
 	local got = {}
-	local env = {table = table, BlzSetAbilityTooltip = function(id, value, level) got.id, got.value, got.level = id, value, level end}
-	local chunk = assert(load(body, "slot", "t", env))
-	chunk()
-	return got
+	for k = 1, F.NAME_CARRIERS do
+		got[k] = names[F.NAME_CARRIER + k - 1] or "RSL?"
+	end
+	return F.payloadFromCarriers("RSL?", got, "RSL?")
 end
 
 local function charsetText(n)
@@ -99,15 +119,16 @@ local function charsetText(n)
 	return table.concat(out)
 end
 
-for _, n in ipairs({1, 200, 201, 600}) do
+for _, n in ipairs({1, 149, 150, 151, 300, 600}) do
 	local payload = charsetText(n)
-	local got = runFile(gameFile(F.fileStrings(payload, "Restoria save 'x': Druid level 45")))
-	eq(got.id, 1097690227, n .. " chars: carrier 'Amls'")
-	eq(got.value, payload, n .. " chars: payload through the file")
-	eq(got.level, 0, n .. " chars: tooltip level")
+	local names = runFile(gameFile(F.fileStrings(payload, "Restoria save 'x': Druid level 45")))
+	eq(names[12]:sub(1, 3), payload:sub(1, 3), n .. " chars: first carrier is Player(12)")
+	eq(names[12 + F.NAME_CARRIERS], nil, n .. " chars: no carrier past the last")
+	eq(readBack(names), payload, n .. " chars: payload through the file")
 end
+eq(F.PAYLOAD_MAX, F.NAME_CARRIERS * F.CARRIER_CHUNK, "the carriers hold the longest payload")
 local full = runFile(gameFile(F.fileStrings(text, 'Restoria save "dru": Dark [[Druid]] level 45\\')))
-eq(full.value, text, "real payload through the file")
+eq(readBack(full), text, "real payload through the file")
 local function manual(strings)
 	local out = {}
 	for _, s in ipairs(strings) do
@@ -124,21 +145,42 @@ eq(manual(F.fileStrings(text, "summary")), CODE, "manual load line in the file")
 local longCode = string.rep("abcD-", 80)
 local longPayload = F.encodePayload({name = "long", seq = 1, played = 0, code = longCode})
 local longStrings = F.fileStrings(longPayload, string.rep("Long summary ", 30))
-eq(runFile(gameFile(longStrings)).value, longPayload, "400-char code through the file")
+eq(readBack(runFile(gameFile(longStrings))), longPayload, "400-char code through the file")
 eq(manual(longStrings), longCode, "400-char code split over manual lines")
 local raw = string.rep('ab"c]]\\', 60)
 eq(table.concat(F.rawStrings(raw)), raw, "damaged text kept whole for the backup")
 for _, s in ipairs(F.rawStrings(raw)) do assert(#s <= 200, "raw piece within 200 chars") end
-eq(runFile(gameFile(F.fileStrings("", nil))).value, "", "empty slot file")
+eq(readBack(runFile(gameFile(F.fileStrings("", nil)))), nil, "an empty slot file reads as missing")
+
+local S = "RSL?"
+eq(F.payloadFromCarriers(S, {"ab", "cd", S, S}, S), "abcd", "name carriers joined up to the first untouched one")
+eq(F.payloadFromCarriers(S, {"ab", S, "ef", S}, S), "ab", "a gap ends the payload")
+eq(F.payloadFromCarriers("old", {S, S, S, S}, S), "old", "the old Lua form's tooltip")
+eq(F.payloadFromCarriers("old", {"new", S, S, S}, S), "new", "the name carriers win")
+eq(F.payloadFromCarriers(S, {S, S, S, S}, S), nil, "nothing set: missing")
 
 local payloads = {text, "", "RSL1|name=alt|seq=3|played=0|code=abc"}
-local tableText = F.serializeTable(payloads)
-eq(select(2, tableText:gsub("\n", "")), 9, "ten fields")
-local raws = F.parseTable(tableText)
+local AUTO = "RSL1|name=autosave|seq=0|played=7|code=abc"
+local tableText = F.serializeTable(payloads, AUTO)
+eq(select(2, tableText:gsub("\n", "")), 10, "ten slots and the autosave")
+local raws, autoRaw = F.parseTable(tableText)
 eq(#raws, 10, "parsed ten slots")
+eq(autoRaw, AUTO, "the autosave on the eleventh line")
 eq(raws[1] .. "#" .. raws[2] .. "#" .. raws[3] .. "#" .. raws[10], text .. "##" .. payloads[3] .. "#", "table round trip")
-eq(#F.parseTable(""), 10, "empty text is ten empty slots")
-eq(F.parseTable(string.rep("\n", 10)), nil, "eleven lines refused")
+eq(select(2, F.parseTable(F.serializeTable(payloads))), "", "no autosave")
+raws, autoRaw = F.parseTable("")
+eq(#raws .. "/" .. autoRaw, "10/", "empty text is ten empty slots and no autosave")
+eq(F.parseTable(string.rep("\n", 11)), nil, "twelve lines refused")
+local fullTable = {}
+for i = 1, 10 do fullTable[i] = string.rep("a", F.PAYLOAD_MAX) end
+assert(F.chunk(F.serializeTable(fullTable, string.rep("b", F.PAYLOAD_MAX))) ~= nil, "eleven full payloads fit the packet limit")
+eq(F.slotFromRaw(""), false, "empty autosave")
+eq(F.slotFromRaw(AUTO).name, "autosave", "autosave slot")
+eq(F.slotFromRaw("junk").damaged, true, "damaged autosave")
+eq(F.normalizeName("AutoSave"), F.AUTOSAVE_NAME, "the autosave name passes the name rule")
+for code, name in pairs(F.DEFAULT_NAMES) do
+	assert(name ~= F.AUTOSAVE_NAME, code .. " default name is not the autosave's")
+end
 local slots = F.slotsFromTable(F.parseTable("RSL1|name=dru|seq=5|played=0|code=abc\n\ngarbage\nRSL1|name=b|seq=9|played=0|code=x"))
 eq(slots[1].name, "dru", "slot 1")
 eq(slots[2], false, "slot 2 empty")

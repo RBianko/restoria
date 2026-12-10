@@ -13,6 +13,7 @@ function Player(i)
 end
 function GetPlayerId(p) return p.index end
 function GetPlayerName(p) return p.name end
+function SetPlayerName(p, name) p.name = name end
 MAP_CONTROL_USER, PLAYER_SLOT_STATE_PLAYING = "user", "playing"
 function GetPlayerController(p) return p.user and MAP_CONTROL_USER or "computer" end
 function GetPlayerSlotState(p) return p.user and PLAYER_SLOT_STATE_PLAYING or "empty" end
@@ -67,6 +68,26 @@ function PreloadGenEnd(path)
 end
 function BlzSetAbilityTooltip(id, text, level) if text ~= "" then tooltip[id] = text end end
 function BlzGetAbilityTooltip(id) return tooltip[id] or "Aerial Shackles" end
+-- Plain JASS: a line outside the writer's forms fails the whole file; one that says RAISE raises into the map instead.
+local function runJass(text)
+	local body = text:match("^function PreloadFiles takes nothing returns nothing\n(.-)\nendfunction\n")
+	local calls = {}
+	for line in ((body or "?") .. "\n"):gmatch("([^\n]*)\n") do
+		local n, value = line:match('^call SetPlayerName%(Player%((%d+)%), "([^"]*)"%)$')
+		if n then
+			calls[#calls + 1] = {tonumber(n), value}
+		elseif not (line == "" or line:match("^//") or line:match("^\tcall Preload")) then
+			if line:find("RAISE", 1, true) then
+				error("broken preload file")
+			end
+			return
+		end
+	end
+	for _, c in ipairs(calls) do
+		SetPlayerName(Player(c[1]), c[2])
+	end
+end
+
 local reads = 0
 function Preloader(path)
 	reads = reads + 1
@@ -74,6 +95,10 @@ function Preloader(path)
 	if text == nil then return end
 	cache[path] = text
 	local body = text:match("//!beginusercode\n(.-)//!endusercode")
+	if body == nil then
+		runJass(text)
+		return
+	end
 	assert(load(body, "file", "t", {table = table, BlzSetAbilityTooltip = BlzSetAbilityTooltip}))()
 end
 
@@ -126,7 +151,16 @@ function DialogDisplay(p, d, flag) d.shownTo, d.visible = p, flag end
 function TriggerRegisterDialogEvent() end
 function GetClickedButton() end
 local chat = {}
-Events = {onPlayerChat = function(text, exact, handler) chat[#chat + 1] = {text = text, handler = handler} end}
+local levelHandlers = {}
+Events = {
+	onPlayerChat = function(text, exact, handler) chat[#chat + 1] = {text = text, handler = handler} end,
+	onUnit = function(event, handler) assert(event == EVENT_PLAYER_HERO_LEVEL); levelHandlers[#levelHandlers + 1] = handler end,
+}
+EVENT_PLAYER_HERO_LEVEL = "hero level"
+local function levelUp(hero)
+	for _, h in ipairs(levelHandlers) do h(hero) end
+end
+function GetOwningPlayer(u) return u.owner or Player(0) end
 local function say(p, message)
 	for _, c in ipairs(chat) do
 		if message:sub(1, #c.text) == c.text then c.handler(p, message) end
@@ -141,7 +175,9 @@ function GetUnitTypeId(u) return FourCC(u.type) end
 local current = {}
 local loaded = {}
 SaveLoad = {}
-function SaveLoad.codeFor(p)
+local codeOpts = {}
+function SaveLoad.codeFor(p, opts)
+	codeOpts[#codeOpts + 1] = opts or "none"
 	local hero = udg_HeroPlayer[p.index + 1]
 	if hero == nil then return nil, "Nothing to save: pick a hero first." end
 	return "code-" .. hero.type .. "-" .. hero.level .. "-" .. p.name, hero, hero.level
@@ -154,7 +190,9 @@ end
 function SaveLoad.loadCode(p, code)
 	local data, err = SaveLoad.inspect(code, p.name)
 	if data == nil then return false, err end
-	udg_HeroPlayer[p.index + 1] = {type = SlotFormat.rawcode(data.hero), level = data.level}
+	local hero = {type = SlotFormat.rawcode(data.hero), level = data.level, owner = p}
+	udg_HeroPlayer[p.index + 1] = hero
+	levelUp(hero)
 	loaded[#loaded + 1] = code
 	return true
 end
@@ -163,6 +201,9 @@ dofile(root .. "/src/systems/save_load/slot_format.lua")
 dofile(root .. "/src/systems/save_load/file_io.lua")
 dofile(root .. "/src/systems/save_load/slot_sync.lua")
 dofile(root .. "/src/systems/save_load/save_slots.lua")
+eq(SaveSlots.AUTOSAVE, true, "autosave on in the map")
+eq(SaveSlots.AUTOSAVE_PERIOD, 600.0, "autosave every 10 min")
+eq(SaveSlots.AUTOSAVE_BINDS, false, "autosave binds nothing by default")
 
 local P, Q = Player(0), Player(1)
 local CARRIER = 1097690227
@@ -172,8 +213,13 @@ local function seed(p, n, payload)
 	FileIO.write("RestoriaORPG\\" .. p.name .. "\\" .. SlotFormat.slotFile(n), SlotFormat.fileStrings(payload, "seed"))
 	localPlayer = saved
 end
+-- The old file form: the payload in a Lua user-code block that sets the 'Amls' tooltip.
+local function legacyStrings(payload)
+	return {'")\nendfunction\n//!beginusercode\nlocal p={} local i=function(s) p[#p+1]=s end--[[', "]]i([[" .. payload .. "]])--[[",
+		"]]BlzSetAbilityTooltip(1097690227,table.concat(p),0)\n//!endusercode\nfunction a takes nothing returns nothing\n//"}
+end
 seed(P, 1, "RSL1|name=dru|seq=4|played=45000|code=code-H00J-45-Tester")
-seed(P, 2, "RSL1|name=old|seq=2|played=60|code=code-H00B-10-Tester")
+FileIO.write("RestoriaORPG\\Tester\\slot02.txt", legacyStrings("RSL1|name=old|seq=2|played=60|code=code-H00B-10-Tester"))
 seed(P, 3, "RSL1|name=stolen|seq=9|played=0|code=code-H00B-60-Thief")
 seed(P, 5, "RSL1|name=Bad|seq=1|code=x")
 seed(P, 7, "hand edited text")
@@ -189,30 +235,43 @@ eq(SaveSlots.state(P), "loading", "P loading after boot")
 eq(SaveSlots.state(Q), "loading", "Q loading on P's client too")
 leave(R)
 eq(SaveSlots.state(R), "failed", "a player who left is failed at once")
-eq(reads, 10, "the local client read its own ten slots only")
+eq(reads, 11, "the local client read its own ten slots and the autosave only")
 eq(BlzGetAbilityTooltip(CARRIER), "Aerial Shackles", "carrier restored")
+eq(GetPlayerName(Player(12)) .. GetPlayerName(Player(15)), "Other12Other15", "name carriers restored")
 advance(0.1)
 deliver()
 eq(SaveSlots.state(P), "ready", "P ready after the sync")
 eq(SaveSlots.state(Q), "loading", "Q's client never answered")
 local slots = SaveSlots.slots(P)
 eq(slots[1].name .. slots[1].level .. SlotFormat.rawcode(slots[1].hero), "dru45H00J", "slot 1 decoded from the code")
+eq(slots[2].name .. slots[2].level, "old10", "a file in the old Lua form still loads")
+assert(not files["RestoriaORPG\\Tester\\slot01.txt"]:find("usercode", 1, true), "new files carry no Lua user code")
 eq(slots[3].damaged and slots[3].name, "stolen", "a code of another player is a damaged slot")
 eq(slots[5].damaged and slots[5].name == nil, true, "an unreadable payload is a damaged slot")
 eq(slots[4], false, "slot 4 empty")
 eq(slots[7].damaged and slots[7].raw, "x", "foreign characters are synced as x")
 eq(slots[8].damaged and slots[8].raw, "x", "a file whose user code fails reads as damaged")
+eq(SaveSlots.menu(P), nil, "no menu opens by itself")
+assert(not dialogs[1].visible, "no dialog shown at start")
+eq(shown[#shown].p, P, "the hint goes to P only")
+eq(last(), "You have 2 saved heroes: type -load", "one hint line when the slots arrive")
+local hints = 0
+for _, line in ipairs(shown) do
+	if line.text:find("saved hero", 1, true) then hints = hints + 1 end
+end
+eq(hints, 1, "a single hint line")
+say(P, "-load")
 local menu = SaveSlots.menu(P)
-assert(menu and dialogs[1].visible and dialogs[1].shownTo == P, "start menu shown to P with no hero")
-eq(#dialogs[1].buttons, 4, "two loadable slots + New hero + Cancel")
+assert(menu and dialogs[1].visible and dialogs[1].shownTo == P, "-load shows P's menu")
+eq(#dialogs[1].buttons, 3, "two loadable slots + Cancel")
 eq(dialogs[1].buttons[1].text, "dru - Warlock 45 (12 h 30 min)", "newest first, label")
 eq(dialogs[1].buttons[2].text, "old - Berserk 10 (1 min)", "second label")
+eq(dialogs[1].buttons[3], menu.cancel, "Cancel last")
 eq(SaveSlots.label({name = "soul_warden1", hero = FourCC("H001"), level = 125, played = 362000}), "soul_warden1 - Soul Warden 125",
 	"a label too long for the dialog button drops the play time")
 eq(SaveSlots.label({name = "warlock", hero = FourCC("H00J"), level = 45, played = 7260}), "warlock - Warlock 45 (2 h 1 min)",
 	"the longest label measured to fit keeps it")
-eq(dialogs[1].buttons[3], menu.newHero, "New hero button")
-eq(SaveSlots.click(P, menu.newHero), nil, "New hero loads nothing")
+eq(SaveSlots.click(P, menu.cancel), nil, "Cancel loads nothing")
 assert(not dialogs[1].visible and udg_HeroPlayer[1] == nil, "menu closed, no hero")
 
 advance(20)
@@ -324,7 +383,7 @@ eq(SaveSlots.click(P, stale.buttons[1]), nil, "a click on a slot that is gone lo
 eq(last(), "That save is gone.", "and says so")
 say(P, "-load")
 local open = SaveSlots.menu(P)
-assert(open and open.newHero == nil, "-load opens the menu without New hero")
+assert(open ~= nil, "-load opens the menu")
 eq(SaveSlots.click(P, open.buttons[1]), SlotFormat.sorted(SaveSlots.slots(P))[1], "click loads the first listed slot")
 assert(udg_HeroPlayer[1] ~= nil, "hero from the menu")
 say(P, "-load")
@@ -341,9 +400,161 @@ localPlayer = P
 SaveSlots.ROOT = "Elsewhere"
 SaveSlots.reload(P)
 advance(0.2)
+since = #shown
 deliver()
 eq(SaveSlots.state(P), "ready", "reload on an empty root")
+eq(#shown, since, "no hint without saves")
 say(P, "-load")
 eq(last(), "You have no saves yet: -save <name>.", "no saves")
 eq(SaveSlots.path(P, 3), "Elsewhere\\Tester\\slot03.txt", "path follows ROOT")
+
+SaveSlots.ROOT = "Broken"
+local function brokenSeed(n, edit)
+	local path = SaveSlots.path(P, n)
+	FileIO.write(path, SlotFormat.fileStrings("RSL1|name=b" .. n .. "|seq=" .. n .. "|played=0|code=code-H00J-" .. n .. "-Tester", "seed"))
+	local text, count = edit(files[path])
+	eq(count, 1, "slot " .. n .. " file edited")
+	files[path] = text
+end
+brokenSeed(1, function(text) return text, 1 end)
+brokenSeed(2, function(text) return text:gsub('\n//" %)\n', '\n//" )\nRAISE this is not jass\n', 1) end)
+brokenSeed(3, function(text) return text:gsub('"%)\n//" %)', ')\n//" )', 1) end)
+brokenSeed(4, function(text) return text:gsub("RSL1|name=b4", "RSL1|name=b 4", 1) end)
+SaveSlots.reload(P)
+advance(0.2)
+deliver()
+eq(SaveSlots.state(P), "ready", "broken files never stop the boot")
+eq(last(), "You have 1 saved hero: type -load", "hint for one hero")
+slots = SaveSlots.slots(P)
+eq(slots[1].name .. slots[1].level, "b11", "the good slot loads")
+eq(slots[2].damaged and slots[2].raw, "x", "a file that raises while read is damaged")
+eq(slots[3], false, "a file the engine skips reads as missing")
+eq(slots[4].damaged and slots[4].raw, "x", "a hand-edited payload with foreign characters is damaged")
+eq(GetPlayerName(Player(12)) .. GetPlayerName(Player(13)), "Other12Other13", "name carriers restored after a raise")
+eq(BlzGetAbilityTooltip(CARRIER), "Aerial Shackles", "tooltip restored after a raise")
+
+SaveSlots.ROOT = "Auto"
+localPlayer = P
+FileIO.write(SaveSlots.path(P, 1), SlotFormat.fileStrings("RSL1|name=main|seq=1|played=0|code=code-H00J-30-Tester", "seed"))
+FileIO.write("Auto\\Tester\\autosave.txt", SlotFormat.fileStrings("RSL1|name=autosave|seq=0|played=60|code=code-H00B-20-Tester", "seed"))
+eq(SaveSlots.path(P), "Auto\\Tester\\autosave.txt", "the autosave file")
+udg_HeroPlayer[1] = nil
+SaveSlots.reload(P)
+advance(0.2)
+deliver()
+local auto = SaveSlots.autosaved(P)
+eq(auto.name .. auto.level, "autosave20", "the autosave arrives with the slot table")
+eq(SaveSlots.slots(P)[1].name, "main", "next to the manual slot")
+eq(last(), "You have 2 saved heroes: type -load", "the autosave counts in the hint")
+since = #shown
+say(P, "-saves")
+assert(said(since, "autosave - Berserk 20, 1 min (automatic)"), "-saves marks the autosave")
+say(P, "-load")
+menu = SaveSlots.menu(P)
+eq(#menu.buttons, 2, "manual slot and autosave")
+eq(dialogs[1].buttons[2].text, "autosave - Berserk 20 (1 min)", "autosave listed after the manual slots")
+eq(SaveSlots.click(P, menu.buttons[2]), "@auto", "clicked the autosave")
+eq(udg_HeroPlayer[1].type .. udg_HeroPlayer[1].level, "H00B20", "the autosave loaded")
+eq(SaveSlots.bound(P), nil, "a hero from the autosave is bound to no slot")
+eq(last(), "|cffffcc00Loaded 'autosave'.|r", "loaded message")
+
+writes = {}
+since = #shown
+say(P, "-save autosave")
+eq(last(), "|cffff4040'autosave' is the automatic save:|r -save <another name>.", "-save autosave refused")
+eq(#writes, 0, "nothing written")
+eq(said(since, "Your save code"), nil, "no code printed for a refused name")
+say(P, "-save")
+eq(last(), "|cffffcc00Saved as 'berserk'.|r Load it with -load berserk", "-save after the autosave: a new hero")
+eq(SaveSlots.bound(P), 2, "now bound to the new slot")
+
+local function autosaveWrites()
+	local n = 0
+	for _, path in ipairs(writes) do
+		assert(path == "Auto\\Tester\\autosave.txt", "autosave writes only its own file: " .. path)
+		n = n + 1
+	end
+	return n
+end
+local seeded = SaveSlots.autosaved(P).raw
+SaveSlots.AUTOSAVE_PERIOD = 5
+SaveSlots.startAutosaveTimer()
+writes = {}
+udg_HeroPlayer[1].level = 21
+advance(5)
+eq(table.concat(writes, ","), "Auto\\Tester\\backup\\autosave.txt,Auto\\Tester\\autosave.txt", "the game's first autosave backs up the one read at start")
+eq(FileIO.read("Auto\\Tester\\backup\\autosave.txt"), seeded, "backup holds the previous autosave")
+writes = {}
+udg_HeroPlayer[1].level = 21
+advance(5)
+eq(autosaveWrites(), 1, "a later autosave overwrites without a backup")
+eq(codeOpts[#codeOpts].onlyBound, true, "the autosave code holds only bound items and binds nothing")
+eq(codeOpts[#codeOpts].keepBag, true, "the autosave never switches the pet's open bag")
+eq(last(), "|cff999999Autosaved.|r", "one short line")
+eq(SaveSlots.autosaved(P).level, 21, "table updated")
+eq(SaveSlots.slots(P)[2].level, 20, "the manual slot untouched")
+cache = {}
+eq(FileIO.read("Auto\\Tester\\autosave.txt"):match("code=(.*)$"), "code-H00B-21-Tester", "autosave file holds the hero")
+assert(not files["Auto\\Tester\\autosave.txt"]:find("usercode", 1, true), "autosave in the JASS form")
+
+SaveSlots.AUTOSAVE_PERIOD = 600
+SaveSlots.startAutosaveTimer()
+writes = {}
+local hero = udg_HeroPlayer[1]
+hero.level = 22
+levelUp(hero)
+advance(0.5)
+hero.level = 23
+levelUp(hero)
+levelUp({type = "U002", level = 28, owner = P})
+advance(0.5)
+eq(#writes, 0, "level-ups wait for the delay")
+advance(0.6)
+eq(autosaveWrites(), 1, "two level-ups, one autosave")
+eq(SaveSlots.autosaved(P).level, 23, "autosave at the new level")
+
+writes = {}
+say(P, "-load main")
+advance(2)
+eq(udg_HeroPlayer[1].level, 30, "main loaded")
+eq(#writes, 0, "the levels a load sets do not autosave")
+
+SaveSlots.AUTOSAVE = false
+levelUp(udg_HeroPlayer[1])
+advance(2)
+eq(#writes, 0, "switched off: no autosave on level-up")
+eq(SaveSlots.autosave(P), false, "switched off: no autosave")
+SaveSlots.AUTOSAVE = true
+udg_HeroPlayer[1] = nil
+since = #shown
+eq(SaveSlots.autosave(P), false, "no hero: skipped")
+eq(#shown, since, "silently")
+eq(SaveSlots.autosave(Q), false, "a player whose saves failed: skipped")
+eq(#writes, 0, "nothing written")
+
+say(P, "-load autosave")
+eq(udg_HeroPlayer[1].level, 23, "-load autosave")
+eq(SaveSlots.bound(P), nil, "not bound")
+writes = {}
+say(P, "-delete autosave")
+eq(last(), "Type -delete autosave again within 15 s to delete Berserk 23.", "asks first")
+say(P, "-delete autosave")
+eq(last(), "|cffffcc00Deleted 'autosave'.|r", "autosave deleted")
+eq(SaveSlots.autosaved(P), false, "gone")
+eq(table.concat(writes, ","), "Auto\\Tester\\backup\\autosave.txt,Auto\\Tester\\autosave.txt", "backup then empty file")
+say(P, "-load autosave")
+eq(last(), "No autosave yet: it is written every 10 min and on level-up.", "no autosave")
+
+codeOpts = {}
+say(P, "-save main")
+eq(codeOpts[1], "none", "-save builds its code as before")
+SaveSlots.AUTOSAVE_BINDS = true
+eq(SaveSlots.autosave(P), true, "autosave again")
+eq(codeOpts[2].onlyBound, false, "AUTOSAVE_BINDS: the autosave binds like -save")
+SaveSlots.AUTOSAVE_BINDS = false
+cache = {}
+SaveSlots.reload(P)
+advance(0.2)
+deliver()
+eq(SaveSlots.autosaved(P).level, 23, "an autosave written this game comes back on the next boot")
 print("SAVE_SLOTS_FLOW_OK")
