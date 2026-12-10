@@ -10,6 +10,8 @@ SlotFormat = {
 	NAME_CARRIER = 12,
 	NAME_CARRIERS = 4,
 	CARRIER_CHUNK = 150,
+	AUTOSAVE_NAME = "autosave",
+	AUTOSAVE_FILE = "autosave.txt",
 	-- Fixed ASCII names: the slot choice is synced, and object names can be localized per client.
 	DEFAULT_NAMES = {
 		H001 = "man", H004 = "orc", H002 = "elf", H00K = "elfie", H00D = "soul_warden", H00C = "bard", H00B = "berserk",
@@ -160,44 +162,50 @@ do
 		return out
 	end
 
-	function SlotFormat.serializeTable(payloads)
+	-- The ten slots, then the autosave on an eleventh line.
+	function SlotFormat.serializeTable(payloads, autosave)
 		local out = {}
 		for i = 1, MAX_SLOTS do
 			out[i] = payloads[i] or ""
 		end
+		out[MAX_SLOTS + 1] = autosave or ""
 		return table.concat(out, "\n")
 	end
 
-	-- Raw payload per slot ("" = empty), or nil when the text holds more than MAX_SLOTS lines.
+	-- Raw payload per slot ("" = empty) and the autosave's, or nil when the text holds more lines.
 	function SlotFormat.parseTable(text)
 		local out = {}
 		for line in (text .. "\n"):gmatch("([^\n]*)\n") do
 			out[#out + 1] = line
 		end
-		if #out > MAX_SLOTS then
+		if #out > MAX_SLOTS + 1 then
 			return nil
 		end
+		local autosave = out[MAX_SLOTS + 1] or ""
+		out[MAX_SLOTS + 1] = nil
 		for i = #out + 1, MAX_SLOTS do
 			out[i] = ""
 		end
-		return out
+		return out, autosave
 	end
 
 	-- A slot table entry: false (empty) or {name, seq, played, code, raw, damaged}.
+	function SlotFormat.slotFromRaw(raw)
+		if raw == nil or raw == "" then
+			return false
+		end
+		local slot = SlotFormat.decodePayload(raw)
+		if slot == nil then
+			slot = {damaged = true}
+		end
+		slot.raw = raw
+		return slot
+	end
+
 	function SlotFormat.slotsFromTable(raws)
 		local slots = {}
 		for i = 1, MAX_SLOTS do
-			local raw = raws[i] or ""
-			if raw == "" then
-				slots[i] = false
-			else
-				local slot = SlotFormat.decodePayload(raw)
-				if slot == nil then
-					slot = {damaged = true}
-				end
-				slot.raw = raw
-				slots[i] = slot
-			end
+			slots[i] = SlotFormat.slotFromRaw(raws[i])
 		end
 		return slots
 	end

@@ -361,6 +361,68 @@ do
 		AT_Equal(slots[1], false, "ok deleted")
 	end)
 
+	AT_Test("slots_autosave_data", function()
+		AT_Equal(AT_AutosaveDefault, true, "autosave is on in the map (the harness turns it off for other tests)")
+		AT_Equal(SaveSlots.AUTOSAVE_PERIOD, 600.0, "autosave every 10 min")
+		AT_Equal(SlotFormat.AUTOSAVE_NAME, "autosave", "slot name")
+	end)
+
+	AT_Test("slots_autosave", function()
+		local hero = newHero("H00J", 18)
+		SaveSlots.ROOT = AT_SaveRoot .. "\\auto"
+		FileIO.write(SaveSlots.path(P), SlotFormat.fileStrings(SlotFormat.encodePayload({name = "autosave", seq = 0, played = 120,
+			code = SaveLoad.codeFor(P)}), "autotest"))
+		SetHeroLevel(hero, 20, false)
+		freshRoot("auto")
+		AT_Equal(SaveSlots.autosaved(P).level, 18, "the autosave file arrives with the slot table")
+		chat("-save keep")
+		local keep = SaveSlots.slots(P)[1].raw
+		SaveSlots.AUTOSAVE = true
+		local ok, err = pcall(function()
+			SaveSlots.AUTOSAVE_PERIOD = 2.0
+			SaveSlots.startAutosaveTimer()
+			AT_Check(AT_WaitUntil(function() return SaveSlots.autosaved(P).level == 20 end, 5, 0.1), "the timer autosaved")
+			SaveSlots.AUTOSAVE_PERIOD = 600.0
+			SaveSlots.startAutosaveTimer()
+			AT_Equal(lastMessage(), "|cff999999Autosaved.|r", "one short line")
+			AT_Equal(SaveSlots.slots(P)[1].raw, keep, "the manual slot untouched")
+			SetHeroLevel(hero, 21, false)
+			AT_Check(AT_WaitUntil(function() return SaveSlots.autosaved(P).level == 21 end, 3, 0.1), "level-up autosaved")
+			chat("-load keep")
+			AT_Wait(SaveSlots.AUTOSAVE_LEVEL_DELAY + 0.5)
+			SetUnitInvulnerable(udg_HeroPlayer[1], true)
+			AT_Equal(GetHeroLevel(udg_HeroPlayer[1]), 20, "keep loaded")
+			AT_Equal(SaveSlots.autosaved(P).level, 21, "the levels a load sets do not autosave")
+			local since = chat("-saves")
+			AT_Check(AT_MessagesSince(since, "autosave - Warlock 21") ~= nil and AT_MessagesSince(since, "(automatic)") ~= nil, "-saves marks the autosave")
+			chat("-save autosave")
+			AT_Equal(lastMessage(), "|cffff4040'autosave' is the automatic save:|r -save <another name>.", "-save autosave refused")
+			chat("-load")
+			local menu = SaveSlots.menu(P)
+			AT_Equal(#menu.buttons, 2, "keep and the autosave")
+			AT_Equal(menu.slotOf[2], "@auto", "the autosave last")
+			AT_Equal(SaveSlots.click(P, menu.buttons[2]), "@auto", "clicked the autosave")
+			AT_Wait(0.3)
+			SetUnitInvulnerable(udg_HeroPlayer[1], true)
+			AT_Equal(GetHeroLevel(udg_HeroPlayer[1]), 21, "the autosave loaded")
+			AT_Equal(SaveSlots.bound(P), nil, "not bound to the autosave")
+			chat("-save")
+			AT_Equal(lastMessage(), "|cffffcc00Saved as 'warlock'.|r Load it with -load warlock", "-save as for a new hero")
+			local autoCode = SaveSlots.autosaved(P).code
+			chat("-delete autosave")
+			chat("-delete autosave")
+			AT_Equal(lastMessage(), "|cffffcc00Deleted 'autosave'.|r", "deleted")
+			AT_Log("INFO DISKCHECK " .. SaveSlots.backupPath(P) .. "|manual=" .. autoCode)
+			AT_Equal(SaveSlots.autosaved(P), false, "gone")
+			chat("-load autosave")
+			AT_Equal(lastMessage(), "No autosave yet: it is written every 10 min and on level-up.", "nothing to load")
+		end)
+		SaveSlots.AUTOSAVE = false
+		SaveSlots.AUTOSAVE_PERIOD = 600.0
+		SaveSlots.startAutosaveTimer()
+		AT_Check(ok, err)
+	end)
+
 	AT_Test("slots_long_code_file", function()
 		SaveSlots.ROOT = AT_SaveRoot .. "\\long"
 		local code = string.rep("abcD-", 80)

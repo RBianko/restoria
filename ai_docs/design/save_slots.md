@@ -435,6 +435,7 @@ autotests write fixtures from `tools/autotest.py prepare` instead (Python knows 
    overwritten slots go to `backup\`).
 5. Slot names in Cyrillic: **no** (ASCII `a-z 0-9 _`; avoids byte-length and case issues in chat).
 6. Autosave to the bound slot (every 10 min and on level-up): **not in v1**, a follow-up once multiplayer is verified.
+   (Round 2, 3.12: built as one separate `autosave` slot instead of the bound slot.)
 7. Saves in single player: **allowed**, as today (Curse of Time disables them against cheating; our codes already load
    in single player).
 8. `-load` at any time (today's behaviour): **unchanged** here; restricting it stays a separate backlog item.
@@ -488,3 +489,12 @@ Section 3 with UI v1 (stock dialog); v2 (frame window) not built. Differences fr
   loadable slot he gets one chat line, `You have N saved heroes: type -load` (`1 saved hero` for one). The `New hero`
   button (start menu only) is gone; Q2 of 3.10 is reversed. `slots_start_hint` replaces `slots_start_menu`;
   `slots_menu_screenshot` opens the menu with `-load` (capture `save_menu_load`).
+- **Autosave** (owner, round 2): one separate slot per player named `autosave` (`autosave.txt`, the eleventh line of
+  the synced slot table), never one of the ten manual slots and never written over one. Every 10 min
+  (`SaveSlots.AUTOSAVE_PERIOD`, one synced periodic timer) and 1 s after the hero's level-up the current hero is written
+  there, computed in synced context like `-save` (it binds the hero's items too) with only the file write local; one
+  grey "Autosaved." line. `SaveSlots.AUTOSAVE = false` switches it off (the autotest harness does, `slots_autosave`
+  turns it on for itself). `-save autosave` is refused; `-load autosave` and a menu line (after the manual slots) load
+  it without binding the hero to it; `-saves` marks it "(automatic)"; `-delete autosave` empties it with a backup.
+  Load-driven level-ups never autosave (a flag while `SaveLoad.loadCode` runs). Tests: `tests/save_slots_flow_test.lua`
+  (timer, level-up coalescing, quiet load, switch, refusals, delete, reboot), `slots_autosave_data`, `slots_autosave`.

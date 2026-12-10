@@ -151,7 +151,16 @@ function DialogDisplay(p, d, flag) d.shownTo, d.visible = p, flag end
 function TriggerRegisterDialogEvent() end
 function GetClickedButton() end
 local chat = {}
-Events = {onPlayerChat = function(text, exact, handler) chat[#chat + 1] = {text = text, handler = handler} end}
+local levelHandlers = {}
+Events = {
+	onPlayerChat = function(text, exact, handler) chat[#chat + 1] = {text = text, handler = handler} end,
+	onUnit = function(event, handler) assert(event == EVENT_PLAYER_HERO_LEVEL); levelHandlers[#levelHandlers + 1] = handler end,
+}
+EVENT_PLAYER_HERO_LEVEL = "hero level"
+local function levelUp(hero)
+	for _, h in ipairs(levelHandlers) do h(hero) end
+end
+function GetOwningPlayer(u) return u.owner or Player(0) end
 local function say(p, message)
 	for _, c in ipairs(chat) do
 		if message:sub(1, #c.text) == c.text then c.handler(p, message) end
@@ -179,7 +188,9 @@ end
 function SaveLoad.loadCode(p, code)
 	local data, err = SaveLoad.inspect(code, p.name)
 	if data == nil then return false, err end
-	udg_HeroPlayer[p.index + 1] = {type = SlotFormat.rawcode(data.hero), level = data.level}
+	local hero = {type = SlotFormat.rawcode(data.hero), level = data.level, owner = p}
+	udg_HeroPlayer[p.index + 1] = hero
+	levelUp(hero)
 	loaded[#loaded + 1] = code
 	return true
 end
@@ -188,6 +199,8 @@ dofile(root .. "/src/systems/save_load/slot_format.lua")
 dofile(root .. "/src/systems/save_load/file_io.lua")
 dofile(root .. "/src/systems/save_load/slot_sync.lua")
 dofile(root .. "/src/systems/save_load/save_slots.lua")
+eq(SaveSlots.AUTOSAVE, true, "autosave on in the map")
+eq(SaveSlots.AUTOSAVE_PERIOD, 600.0, "autosave every 10 min")
 
 local P, Q = Player(0), Player(1)
 local CARRIER = 1097690227
@@ -219,7 +232,7 @@ eq(SaveSlots.state(P), "loading", "P loading after boot")
 eq(SaveSlots.state(Q), "loading", "Q loading on P's client too")
 leave(R)
 eq(SaveSlots.state(R), "failed", "a player who left is failed at once")
-eq(reads, 10, "the local client read its own ten slots only")
+eq(reads, 11, "the local client read its own ten slots and the autosave only")
 eq(BlzGetAbilityTooltip(CARRIER), "Aerial Shackles", "carrier restored")
 eq(GetPlayerName(Player(12)) .. GetPlayerName(Player(15)), "Other12Other15", "name carriers restored")
 advance(0.1)
@@ -416,4 +429,115 @@ eq(slots[3], false, "a file the engine skips reads as missing")
 eq(slots[4].damaged and slots[4].raw, "x", "a hand-edited payload with foreign characters is damaged")
 eq(GetPlayerName(Player(12)) .. GetPlayerName(Player(13)), "Other12Other13", "name carriers restored after a raise")
 eq(BlzGetAbilityTooltip(CARRIER), "Aerial Shackles", "tooltip restored after a raise")
+
+SaveSlots.ROOT = "Auto"
+localPlayer = P
+FileIO.write(SaveSlots.path(P, 1), SlotFormat.fileStrings("RSL1|name=main|seq=1|played=0|code=code-H00J-30-Tester", "seed"))
+FileIO.write("Auto\\Tester\\autosave.txt", SlotFormat.fileStrings("RSL1|name=autosave|seq=0|played=60|code=code-H00B-20-Tester", "seed"))
+eq(SaveSlots.path(P), "Auto\\Tester\\autosave.txt", "the autosave file")
+udg_HeroPlayer[1] = nil
+SaveSlots.reload(P)
+advance(0.2)
+deliver()
+local auto = SaveSlots.autosaved(P)
+eq(auto.name .. auto.level, "autosave20", "the autosave arrives with the slot table")
+eq(SaveSlots.slots(P)[1].name, "main", "next to the manual slot")
+eq(last(), "You have 2 saved heroes: type -load", "the autosave counts in the hint")
+since = #shown
+say(P, "-saves")
+assert(said(since, "autosave - Berserk 20, 1 min (automatic)"), "-saves marks the autosave")
+say(P, "-load")
+menu = SaveSlots.menu(P)
+eq(#menu.buttons, 2, "manual slot and autosave")
+eq(dialogs[1].buttons[2].text, "autosave - Berserk 20 (1 min)", "autosave listed after the manual slots")
+eq(SaveSlots.click(P, menu.buttons[2]), "@auto", "clicked the autosave")
+eq(udg_HeroPlayer[1].type .. udg_HeroPlayer[1].level, "H00B20", "the autosave loaded")
+eq(SaveSlots.bound(P), nil, "a hero from the autosave is bound to no slot")
+eq(last(), "|cffffcc00Loaded 'autosave'.|r", "loaded message")
+
+writes = {}
+since = #shown
+say(P, "-save autosave")
+eq(last(), "|cffff4040'autosave' is the automatic save:|r -save <another name>.", "-save autosave refused")
+eq(#writes, 0, "nothing written")
+eq(said(since, "Your save code"), nil, "no code printed for a refused name")
+say(P, "-save")
+eq(last(), "|cffffcc00Saved as 'berserk'.|r Load it with -load berserk", "-save after the autosave: a new hero")
+eq(SaveSlots.bound(P), 2, "now bound to the new slot")
+
+local function autosaveWrites()
+	local n = 0
+	for _, path in ipairs(writes) do
+		assert(path == "Auto\\Tester\\autosave.txt", "autosave writes only its own file: " .. path)
+		n = n + 1
+	end
+	return n
+end
+SaveSlots.AUTOSAVE_PERIOD = 5
+SaveSlots.startAutosaveTimer()
+writes = {}
+udg_HeroPlayer[1].level = 21
+advance(5)
+eq(autosaveWrites(), 1, "the timer autosaved once")
+eq(last(), "|cff999999Autosaved.|r", "one short line")
+eq(SaveSlots.autosaved(P).level, 21, "table updated")
+eq(SaveSlots.slots(P)[2].level, 20, "the manual slot untouched")
+cache = {}
+eq(FileIO.read("Auto\\Tester\\autosave.txt"):match("code=(.*)$"), "code-H00B-21-Tester", "autosave file holds the hero")
+assert(not files["Auto\\Tester\\autosave.txt"]:find("usercode", 1, true), "autosave in the JASS form")
+
+SaveSlots.AUTOSAVE_PERIOD = 600
+SaveSlots.startAutosaveTimer()
+writes = {}
+local hero = udg_HeroPlayer[1]
+hero.level = 22
+levelUp(hero)
+advance(0.5)
+hero.level = 23
+levelUp(hero)
+levelUp({type = "U002", level = 28, owner = P})
+advance(0.5)
+eq(#writes, 0, "level-ups wait for the delay")
+advance(0.6)
+eq(autosaveWrites(), 1, "two level-ups, one autosave")
+eq(SaveSlots.autosaved(P).level, 23, "autosave at the new level")
+
+writes = {}
+say(P, "-load main")
+advance(2)
+eq(udg_HeroPlayer[1].level, 30, "main loaded")
+eq(#writes, 0, "the levels a load sets do not autosave")
+
+SaveSlots.AUTOSAVE = false
+levelUp(udg_HeroPlayer[1])
+advance(2)
+eq(#writes, 0, "switched off: no autosave on level-up")
+eq(SaveSlots.autosave(P), false, "switched off: no autosave")
+SaveSlots.AUTOSAVE = true
+udg_HeroPlayer[1] = nil
+since = #shown
+eq(SaveSlots.autosave(P), false, "no hero: skipped")
+eq(#shown, since, "silently")
+eq(SaveSlots.autosave(Q), false, "a player whose saves failed: skipped")
+eq(#writes, 0, "nothing written")
+
+say(P, "-load autosave")
+eq(udg_HeroPlayer[1].level, 23, "-load autosave")
+eq(SaveSlots.bound(P), nil, "not bound")
+writes = {}
+say(P, "-delete autosave")
+eq(last(), "Type -delete autosave again within 15 s to delete Berserk 23.", "asks first")
+say(P, "-delete autosave")
+eq(last(), "|cffffcc00Deleted 'autosave'.|r", "autosave deleted")
+eq(SaveSlots.autosaved(P), false, "gone")
+eq(table.concat(writes, ","), "Auto\\Tester\\backup\\autosave.txt,Auto\\Tester\\autosave.txt", "backup then empty file")
+say(P, "-load autosave")
+eq(last(), "No autosave yet: it is written every 10 min and on level-up.", "no autosave")
+
+eq(SaveSlots.autosave(P), true, "autosave again")
+cache = {}
+SaveSlots.reload(P)
+advance(0.2)
+deliver()
+eq(SaveSlots.autosaved(P).level, 23, "an autosave written this game comes back on the next boot")
 print("SAVE_SLOTS_FLOW_OK")

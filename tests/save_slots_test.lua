@@ -160,13 +160,27 @@ eq(F.payloadFromCarriers("old", {"new", S, S, S}, S), "new", "the name carriers 
 eq(F.payloadFromCarriers(S, {S, S, S, S}, S), nil, "nothing set: missing")
 
 local payloads = {text, "", "RSL1|name=alt|seq=3|played=0|code=abc"}
-local tableText = F.serializeTable(payloads)
-eq(select(2, tableText:gsub("\n", "")), 9, "ten fields")
-local raws = F.parseTable(tableText)
+local AUTO = "RSL1|name=autosave|seq=0|played=7|code=abc"
+local tableText = F.serializeTable(payloads, AUTO)
+eq(select(2, tableText:gsub("\n", "")), 10, "ten slots and the autosave")
+local raws, autoRaw = F.parseTable(tableText)
 eq(#raws, 10, "parsed ten slots")
+eq(autoRaw, AUTO, "the autosave on the eleventh line")
 eq(raws[1] .. "#" .. raws[2] .. "#" .. raws[3] .. "#" .. raws[10], text .. "##" .. payloads[3] .. "#", "table round trip")
-eq(#F.parseTable(""), 10, "empty text is ten empty slots")
-eq(F.parseTable(string.rep("\n", 10)), nil, "eleven lines refused")
+eq(select(2, F.parseTable(F.serializeTable(payloads))), "", "no autosave")
+raws, autoRaw = F.parseTable("")
+eq(#raws .. "/" .. autoRaw, "10/", "empty text is ten empty slots and no autosave")
+eq(F.parseTable(string.rep("\n", 11)), nil, "twelve lines refused")
+local fullTable = {}
+for i = 1, 10 do fullTable[i] = string.rep("a", F.PAYLOAD_MAX) end
+assert(F.chunk(F.serializeTable(fullTable, string.rep("b", F.PAYLOAD_MAX))) ~= nil, "eleven full payloads fit the packet limit")
+eq(F.slotFromRaw(""), false, "empty autosave")
+eq(F.slotFromRaw(AUTO).name, "autosave", "autosave slot")
+eq(F.slotFromRaw("junk").damaged, true, "damaged autosave")
+eq(F.normalizeName("AutoSave"), F.AUTOSAVE_NAME, "the autosave name passes the name rule")
+for code, name in pairs(F.DEFAULT_NAMES) do
+	assert(name ~= F.AUTOSAVE_NAME, code .. " default name is not the autosave's")
+end
 local slots = F.slotsFromTable(F.parseTable("RSL1|name=dru|seq=5|played=0|code=abc\n\ngarbage\nRSL1|name=b|seq=9|played=0|code=x"))
 eq(slots[1].name, "dru", "slot 1")
 eq(slots[2], false, "slot 2 empty")

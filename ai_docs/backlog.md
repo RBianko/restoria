@@ -544,6 +544,11 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   crashes the game: the last `INFO PROBE` line names it; fallback is a read guard (write `reading.txt` = slot number
   before each local read, empty after the boot; at the next start a slot named there is skipped and shown as damaged
   until `-delete #N`).
+- Save slots autosave (`feat/save-slots-2`, not run in game): run `--only slots_autosave_data,slots_autosave`. Assumed,
+  not verified: `SetHeroLevel` fires `EVENT_PLAYER_HERO_LEVEL` synchronously, so the load's own level-ups are ignored
+  (`slots_autosave` checks "the levels a load sets do not autosave"; if events come later, a load also refreshes the
+  autosave with the loaded hero, harmless). The autosave binds the hero's items like `-save` (owner may want to know:
+  dropped items become untradeable within 10 min). Multiplayer (E5) should include one autosave on each client.
 - Save codec, 64-bit plain Lua vs the game (found 2026-12-10, codec not changed): for some payloads the two compute
   different check digits. The game re-encodes the values of the literal `V1_BERSERK` of `tests/save_load_test.lua` for
   "Tester" as `...-xTgK-ZUbw` instead of `...-xTpD-ZUbw`, so both literal codes there load only in plain Lua; a real
