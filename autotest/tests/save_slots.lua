@@ -157,12 +157,11 @@ do
 		local since = chat("-saves")
 		AT_Check(AT_MessagesSince(since, "stolen - damaged save") ~= nil, "-saves lists the damaged slot")
 		AT_Check(AT_MessagesSince(since, "wl25 - Warlock 25, 1 min") ~= nil, "-saves line")
-		AT_Equal(SaveSlots.menu(P), nil, "no start menu for a player with a hero")
+		AT_Equal(SaveSlots.menu(P), nil, "no menu opens by itself")
 		chat("-load")
 		local menu = SaveSlots.menu(P)
 		AT_Check(menu ~= nil, "-load opened the menu")
 		AT_Equal(#menu.buttons, 2, "two loadable slots")
-		AT_Equal(menu.newHero, nil, "no New hero button on -load")
 		AT_Equal(menu.slotOf[1], "wl25", "newest first")
 		AT_Equal(SaveSlots.click(P, menu.cancel), nil, "Cancel")
 		AT_Equal(udg_HeroPlayer[1], hero, "Cancel keeps the hero")
@@ -176,32 +175,24 @@ do
 		SetUnitInvulnerable(udg_HeroPlayer[1], true)
 	end)
 
-	AT_Test("slots_start_menu", function()
+	AT_Test("slots_start_hint", function()
 		newHero("H00J", 12)
-		SaveSlots.ROOT = AT_SaveRoot .. "\\start"
+		SaveSlots.ROOT = AT_SaveRoot .. "\\hint"
 		writeSlot(3, SlotFormat.encodePayload({name = "go", seq = 1, played = 0, code = SaveLoad.codeFor(P)}))
+		writeSlot(5, SlotFormat.encodePayload({name = "stolen", seq = 2, played = 0, code = SaveCodec.encode({2, 1, 5, 0, 0, 0}, "Thief")}))
 		local keep = udg_HeroPlayer[1]
 		udg_HeroPlayer[1] = nil
-		local seen = nil
-		local open = SaveSlots.openMenu
-		SaveSlots.openMenu = function(p, atStart)
-			local shown = open(p, atStart)
-			local menu = SaveSlots.menu(p)
-			seen = {atStart = atStart, buttons = menu and #menu.buttons, newHero = menu and menu.newHero ~= nil}
-			if menu then
-				SaveSlots.click(p, menu.newHero)
-			end
-			return shown
-		end
-		local ok, err = pcall(freshRoot, "start")
-		SaveSlots.openMenu = open
+		local since = #AT_Messages
+		local ok, err = pcall(freshRoot, "hint")
 		udg_HeroPlayer[1] = keep
 		AT_Check(ok, err)
-		AT_Check(seen ~= nil and seen.atStart, "start menu opened when the slots arrived")
-		AT_Equal(seen.buttons, 1, "one slot button")
-		AT_Check(seen.newHero, "New hero button")
-		AT_Equal(SaveSlots.menu(P), nil, "New hero closed the menu")
-		AT_Equal(udg_HeroPlayer[1], keep, "New hero loads nothing")
+		AT_Equal(SaveSlots.menu(P), nil, "no menu at start")
+		AT_Check(AT_MessagesSince(since, "You have 1 saved hero: type -load") ~= nil, "one hint line, damaged slot not counted")
+		chat("-load")
+		local menu = SaveSlots.menu(P)
+		AT_Check(menu ~= nil, "-load opens the menu")
+		AT_Equal(#menu.buttons, 1, "one slot button")
+		AT_Equal(SaveSlots.click(P, menu.cancel), nil, "Cancel")
 	end)
 
 	-- Only with --only: the shown menu pauses the game until a capture watcher presses C (the Cancel hotkey).
@@ -214,35 +205,26 @@ do
 			writeSlot(i, SlotFormat.encodePayload({name = row[3], seq = i, played = row[4], code = SaveLoad.codeFor(P)}))
 			RemoveUnit(hero)
 		end
-		local keep = udg_HeroPlayer[1]
-		udg_HeroPlayer[1] = nil
-		local seen = nil
-		local add, open = DialogAddButton, SaveSlots.openMenu
+		newHero("H001", 1)
+		freshRoot("menu")
+		local add = DialogAddButton
 		DialogAddButton = function(d, text, key)
 			return add(d, text, text == "Cancel" and 67 or key)
 		end
-		SaveSlots.openMenu = function(p, atStart)
-			local shown = open(p, atStart)
-			DialogAddButton = add
-			local menu = SaveSlots.menu(p)
-			seen = {atStart = atStart, buttons = menu and #menu.buttons}
-			if menu then
-				AT_Log("INFO SCREENSHOT save_menu_start")
-			end
-			return shown
+		local ok, err = pcall(chat, "-load")
+		DialogAddButton = add
+		local menu = SaveSlots.menu(P)
+		local buttons = menu and #menu.buttons
+		if menu then
+			AT_Log("INFO SCREENSHOT save_menu_load")
 		end
-		local ok, err = pcall(freshRoot, "menu")
-		DialogAddButton, SaveSlots.openMenu = add, open
 		local closed = AT_WaitUntil(function() return SaveSlots.menu(P) == nil end, 30, 0.1)
 		if not closed then
 			SaveSlots.click(P, nil)
 		end
-		udg_HeroPlayer[1] = keep
 		AT_Check(ok, err)
-		AT_Check(seen ~= nil and seen.atStart, "start menu opened")
-		AT_Equal(seen.buttons, 3, "three slot buttons")
+		AT_Equal(buttons, 3, "three slot buttons")
 		AT_Check(closed, "Cancel closed the menu")
-		AT_Equal(udg_HeroPlayer[1], keep, "Cancel loads nothing")
 	end)
 
 	AT_Test("slots_save_named_then_load", function()

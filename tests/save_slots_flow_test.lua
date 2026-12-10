@@ -235,17 +235,27 @@ eq(slots[5].damaged and slots[5].name == nil, true, "an unreadable payload is a 
 eq(slots[4], false, "slot 4 empty")
 eq(slots[7].damaged and slots[7].raw, "x", "foreign characters are synced as x")
 eq(slots[8].damaged and slots[8].raw, "x", "a file whose user code fails reads as damaged")
+eq(SaveSlots.menu(P), nil, "no menu opens by itself")
+assert(not dialogs[1].visible, "no dialog shown at start")
+eq(shown[#shown].p, P, "the hint goes to P only")
+eq(last(), "You have 2 saved heroes: type -load", "one hint line when the slots arrive")
+local hints = 0
+for _, line in ipairs(shown) do
+	if line.text:find("saved hero", 1, true) then hints = hints + 1 end
+end
+eq(hints, 1, "a single hint line")
+say(P, "-load")
 local menu = SaveSlots.menu(P)
-assert(menu and dialogs[1].visible and dialogs[1].shownTo == P, "start menu shown to P with no hero")
-eq(#dialogs[1].buttons, 4, "two loadable slots + New hero + Cancel")
+assert(menu and dialogs[1].visible and dialogs[1].shownTo == P, "-load shows P's menu")
+eq(#dialogs[1].buttons, 3, "two loadable slots + Cancel")
 eq(dialogs[1].buttons[1].text, "dru - Warlock 45 (12 h 30 min)", "newest first, label")
 eq(dialogs[1].buttons[2].text, "old - Berserk 10 (1 min)", "second label")
+eq(dialogs[1].buttons[3], menu.cancel, "Cancel last")
 eq(SaveSlots.label({name = "soul_warden1", hero = FourCC("H001"), level = 125, played = 362000}), "soul_warden1 - Soul Warden 125",
 	"a label too long for the dialog button drops the play time")
 eq(SaveSlots.label({name = "warlock", hero = FourCC("H00J"), level = 45, played = 7260}), "warlock - Warlock 45 (2 h 1 min)",
 	"the longest label measured to fit keeps it")
-eq(dialogs[1].buttons[3], menu.newHero, "New hero button")
-eq(SaveSlots.click(P, menu.newHero), nil, "New hero loads nothing")
+eq(SaveSlots.click(P, menu.cancel), nil, "Cancel loads nothing")
 assert(not dialogs[1].visible and udg_HeroPlayer[1] == nil, "menu closed, no hero")
 
 advance(20)
@@ -357,7 +367,7 @@ eq(SaveSlots.click(P, stale.buttons[1]), nil, "a click on a slot that is gone lo
 eq(last(), "That save is gone.", "and says so")
 say(P, "-load")
 local open = SaveSlots.menu(P)
-assert(open and open.newHero == nil, "-load opens the menu without New hero")
+assert(open ~= nil, "-load opens the menu")
 eq(SaveSlots.click(P, open.buttons[1]), SlotFormat.sorted(SaveSlots.slots(P))[1], "click loads the first listed slot")
 assert(udg_HeroPlayer[1] ~= nil, "hero from the menu")
 say(P, "-load")
@@ -374,8 +384,10 @@ localPlayer = P
 SaveSlots.ROOT = "Elsewhere"
 SaveSlots.reload(P)
 advance(0.2)
+since = #shown
 deliver()
 eq(SaveSlots.state(P), "ready", "reload on an empty root")
+eq(#shown, since, "no hint without saves")
 say(P, "-load")
 eq(last(), "You have no saves yet: -save <name>.", "no saves")
 eq(SaveSlots.path(P, 3), "Elsewhere\\Tester\\slot03.txt", "path follows ROOT")
@@ -396,6 +408,7 @@ SaveSlots.reload(P)
 advance(0.2)
 deliver()
 eq(SaveSlots.state(P), "ready", "broken files never stop the boot")
+eq(last(), "You have 1 saved hero: type -load", "hint for one hero")
 slots = SaveSlots.slots(P)
 eq(slots[1].name .. slots[1].level, "b11", "the good slot loads")
 eq(slots[2].damaged and slots[2].raw, "x", "a file that raises while read is damaged")

@@ -529,7 +529,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   "Soul Warden 87" fits once the play time is dropped from labels over 32 chars, bc1aa0f). Owner checks that need a
   second client, Windows or a replay:
   - E5: two clients (LAN or Battle.net custom game), each with 3 slots: both tables arrive on both, `-load <name>` and
-    the start menu work on each, then ~10 min of play and `-save`, no desync.
+    the `-load` menu and the start hint line work on each, then ~10 min of play and `-save`, no desync.
   - E7: single player logged in vs offline: which `GetPlayerName` names the folder; on Windows the folder appears under
     `OneDrive\Документы\Warcraft III\CustomMapData\RestoriaORPG\<name>\`.
   - E8: watch the replay of E5 and, if possible, reconnect a client during E5: the recorded sync data recreates the

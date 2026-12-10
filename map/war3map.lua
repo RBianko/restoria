@@ -27381,7 +27381,6 @@ SaveSlots = {
 	BOOT_DELAY = 0.5,
 	TIMEOUT = 20.0,
 	DELETE_WINDOW = 15.0,
-	START_MENU = true,
 }
 
 do
@@ -27483,6 +27482,17 @@ do
 		end
 	end
 
+	local function loadable(list)
+		local out = {}
+		local order = SlotFormat.sorted(list)
+		for k = 1, #order do
+			if not list[order[k]].damaged then
+				out[#out + 1] = order[k]
+			end
+		end
+		return out
+	end
+
 	local function onTable(p, text)
 		local pid = pidOf(p)
 		if state[pid] ~= "loading" then
@@ -27501,8 +27511,9 @@ do
 		end
 		slots[pid] = list
 		state[pid] = "ready"
-		if SaveSlots.START_MENU and udg_HeroPlayer[pid] == nil then
-			SaveSlots.openMenu(p, true)
+		local n = #loadable(list)
+		if n > 0 then
+			show(p, 20, "You have " .. n .. (n == 1 and " saved hero" or " saved heroes") .. ": type -load")
 		end
 	end
 
@@ -27657,19 +27668,8 @@ do
 		return true
 	end
 
-	local function loadable(list)
-		local out = {}
-		local order = SlotFormat.sorted(list)
-		for k = 1, #order do
-			if not list[order[k]].damaged then
-				out[#out + 1] = order[k]
-			end
-		end
-		return out
-	end
-
 	-- Synced: fills and shows the player's own dialog; returns false when there is nothing to list.
-	function SaveSlots.openMenu(p, atStart)
+	function SaveSlots.openMenu(p)
 		local pid = pidOf(p)
 		local menu = menus[pid]
 		local list = loadable(slots[pid] or {})
@@ -27683,7 +27683,6 @@ do
 			menu.buttons[k] = DialogAddButton(menu.dialog, SaveSlots.label(slots[pid][list[k]]), 0)
 			menu.slotOf[k] = slots[pid][list[k]].name
 		end
-		menu.newHero = atStart and DialogAddButton(menu.dialog, "New hero", 0) or nil
 		menu.cancel = DialogAddButton(menu.dialog, "Cancel", 0)
 		menu.open = true
 		DialogDisplay(p, menu.dialog, true)
@@ -27719,7 +27718,7 @@ do
 	local function load(p, arg)
 		local pid = pidOf(p)
 		if arg == "" then
-			if ready(p) and not SaveSlots.openMenu(p, false) then
+			if ready(p) and not SaveSlots.openMenu(p) then
 				show(p, 10, NO_SAVES)
 			end
 			return

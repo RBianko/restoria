@@ -429,7 +429,7 @@ autotests write fixtures from `tools/autotest.py prepare` instead (Python knows 
 ### 3.10 Open questions (recommended default first)
 
 1. Slots per player: **10** (fits a dialog, E6); 8 if the dialog does not fit.
-2. Open the saves menu automatically at game start when the player has saves (with `New hero`): **yes**.
+2. Open the saves menu automatically at game start when the player has saves (with `New hero`): **yes** (reversed in round 2, 3.12: a hint line instead).
 3. Keep printing the code in chat on every `-save`: **yes**, one line.
 4. Keep writing the old per-save files `RestoriaORPG\<name>  <Hero> (<level>).txt`: **no** (the slot file shows the code;
    overwritten slots go to `backup\`).
@@ -484,3 +484,7 @@ Section 3 with UI v1 (stock dialog); v2 (frame window) not built. Differences fr
   decode → damaged; a gap in the carriers (a later line failed) → truncated payload → damaged. Not handled: a file that
   crashes the engine itself. The probe `slots_broken_file_probe` (run alone with `--only`) tells which outcome each kind
   of broken JASS gives; if one crashes, the fallback is a read guard file (`backlog.md`).
+- **No start menu** (owner, round 2): the menu opens only on `-load`. When a player's slots arrive with at least one
+  loadable slot he gets one chat line, `You have N saved heroes: type -load` (`1 saved hero` for one). The `New hero`
+  button (start menu only) is gone; Q2 of 3.10 is reversed. `slots_start_hint` replaces `slots_start_menu`;
+  `slots_menu_screenshot` opens the menu with `-load` (capture `save_menu_load`).
