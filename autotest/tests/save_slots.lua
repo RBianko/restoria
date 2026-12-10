@@ -89,11 +89,7 @@ do
 		AT_Check(GetPlayerName(Player(SlotFormat.NAME_CARRIER + 3)) ~= FileIO.SENTINEL, "last name carrier restored")
 	end)
 
-	-- Only with --only, alone: a broken file might crash the game; the INFO line before each read names the culprit.
-	local probeTest = AT_Only and AT_Only.slots_broken_file_probe and AT_Test or function() end
-	probeTest("slots_broken_file_probe", function()
-		newHero("H00J", 20)
-		local payload = SlotFormat.encodePayload({name = "ok", seq = 1, played = 0, code = SaveLoad.codeFor(P)})
+	local function brokenVariants(payload)
 		local good = SlotFormat.fileStrings(payload, "probe")
 		local function with(index, extra)
 			local out = {}
@@ -105,42 +101,129 @@ do
 			end
 			return out
 		end
-		AT_Check(#payload <= SlotFormat.CARRIER_CHUNK, "one carrier line")
 		local carrier, closing = good[1], good[2]
-		AT_Check(closing:find("endfunction", 1, true) ~= nil, "second string closes PreloadFiles")
-		local unclosed = carrier:gsub('"%)\n//$', ")\n//")
-		local variants = {
+		return {
 			{"garbage_line", with(1, '")\nthis is not jass\n//')},
-			{"unclosed_quote", {unclosed, closing}},
+			{"unclosed_quote", {carrier:gsub('"%)\n//$', ")\n//"), closing}},
 			{"no_endfunction", {carrier, '")\nfunction a takes nothing returns nothing\n//'}},
 			{"unknown_native", with(1, '")\ncall NoSuchNative(1)\n//')},
-		}
-		local outcomes = {}
-		for _, v in ipairs(variants) do
-			local path = AT_SaveRoot .. "\\probe\\" .. v[1] .. ".txt"
-			FileIO.write(path, v[2])
-			AT_Log("INFO PROBE reading " .. v[1])
-			local ok, got = pcall(FileIO.read, path)
-			if not ok then
-				FileIO.restore()
+		}, good
+	end
+
+	local function readsOf(path, body)
+		local read = FileIO.read
+		local n = 0
+		FileIO.read = function(p, ...)
+			if p == path then
+				n = n + 1
 			end
-			local outcome = not ok and ("raised: " .. tostring(got)) or got == nil and "missing" or got == payload and "payload intact"
-				or ("text " .. got:sub(1, 40))
-			outcomes[v[1]] = outcome
-			AT_Log("FACT broken_file_" .. v[1] .. " = " .. outcome)
-			AT_Check(GetPlayerName(Player(SlotFormat.NAME_CARRIER)) ~= FileIO.SENTINEL, v[1] .. ": name carrier restored")
+			return read(p, ...)
 		end
-		SaveSlots.ROOT = AT_SaveRoot .. "\\probe_boot"
-		writeSlot(1, payload)
-		FileIO.write(SaveSlots.path(P, 2), variants[1][2])
-		FileIO.write(SaveSlots.path(P, 3), variants[2][2])
-		FileIO.write(SaveSlots.path(P, 4), variants[4][2])
-		AT_Log("INFO PROBE boot read with broken slots 2-4")
-		freshRoot("probe_boot")
+		local ok, err = pcall(body)
+		FileIO.read = read
+		if not ok then
+			error(err, 0)
+		end
+		return n
+	end
+
+	AT_Test("slots_crash_guard", function()
+		newHero("H00J", 20)
+		local code = SaveLoad.codeFor(P)
+		SaveSlots.ROOT = AT_SaveRoot .. "\\guard"
+		for n = 1, 3 do
+			writeSlot(n, SlotFormat.encodePayload({name = "g" .. n, seq = n, played = 0, code = code}))
+		end
+		local read, seen = FileIO.read, nil
+		FileIO.read = function(path, ...)
+			if path == SaveSlots.path(P, 2) then
+				seen = read(SaveSlots.guardPath(P))
+			end
+			return read(path, ...)
+		end
+		local ok, err = pcall(freshRoot, "guard")
+		FileIO.read = read
+		AT_Check(ok, err)
+		AT_Equal(seen, "2", "the guard file names slot 2 on disk before slot 2 is read")
+		AT_Equal(count(SaveSlots.slots(P)), 3, "a clean boot loads every slot")
+
+		SaveSlots.ROOT = AT_SaveRoot .. "\\guard2"
+		for n = 1, 3 do
+			writeSlot(n, SlotFormat.encodePayload({name = "g" .. n, seq = n, played = 0, code = code}))
+		end
+		FileIO.write(SaveSlots.guardPath(P), SlotFormat.fileStrings("2", nil))
+		AT_Equal(readsOf(SaveSlots.path(P, 2), function() freshRoot("guard2") end), 0, "a slot that crashed the last start is not read")
 		local slots = SaveSlots.slots(P)
-		AT_Equal(slots[1].name, "ok", "the good slot loads next to broken ones")
-		for n = 2, 4 do
-			AT_Log("FACT broken_file_boot_slot" .. n .. " = " .. (slots[n] and (slots[n].damaged and "damaged" or "loaded") or "missing"))
+		AT_Check(slots[2] and slots[2].damaged, "the skipped slot is damaged")
+		AT_Equal(slots[1].name .. slots[3].name, "g1g3", "the other slots load")
+		local since = chat("-saves")
+		AT_Check(AT_MessagesSince(since, "#2 - damaged save") ~= nil, "-saves lists the skipped slot")
+		chat("-delete #2")
+		since = chat("-delete #2")
+		AT_Check(AT_MessagesSince(since, "Deleted '#2'") ~= nil, "-delete #2 removes it")
+		AT_Equal(SaveSlots.slots(P)[2], false, "slot 2 is free")
+	end)
+
+	-- Only with --only, alone: phase 1 crashes the game on purpose; the next run (phase 2) checks the guard skipped the slot.
+	local guardProbe = AT_Only and AT_Only.slots_crash_guard_probe and AT_Test or function() end
+	guardProbe("slots_crash_guard_probe", function()
+		local root = "RestoriaORPG_autotest\\crashguard"
+		local phase = FileIO.read(root .. "\\phase.txt")
+		SaveSlots.ROOT = root
+		if phase == nil then
+			newHero("H00J", 20)
+			local payload = SlotFormat.encodePayload({name = "ok", seq = 1, played = 0, code = SaveLoad.codeFor(P)})
+			writeSlot(1, payload)
+			FileIO.write(SaveSlots.path(P, 2), brokenVariants(payload)[1][2])
+			FileIO.write(root .. "\\phase.txt", SlotFormat.fileStrings("phase2", nil))
+			AT_Log("INFO PROBE crash_guard phase 1: boot read with a garbage slot 2, the game should crash")
+			SaveSlots.reload(P)
+			AT_WaitUntil(function() return SaveSlots.state(P) ~= "loading" end, 5, 0.05)
+			AT_Log("FACT crash_guard_phase1 = no crash")
+			AT_Check(false, "the garbage slot did not crash the game")
+			return
+		end
+		AT_Log("INFO PROBE crash_guard phase 2")
+		local reads = readsOf(SaveSlots.path(P, 2), function()
+			SaveSlots.reload(P)
+			AT_Check(AT_WaitUntil(function() return SaveSlots.state(P) ~= "loading" end, 5, 0.05), "slots never arrived")
+		end)
+		local slots = SaveSlots.slots(P)
+		AT_Log("FACT crash_guard_after_crash = slot 2 " .. (reads == 0 and "skipped" or "read") .. ", "
+			.. (slots[2] and slots[2].damaged and "damaged" or "not damaged"))
+		AT_Equal(reads, 0, "slot 2 not read after the crash")
+		AT_Check(slots[1] and slots[1].name == "ok", "slot 1 loads")
+		AT_Check(slots[2] and slots[2].damaged, "slot 2 damaged")
+		chat("-delete #2")
+		chat("-delete #2")
+		AT_Equal(SaveSlots.slots(P)[2], false, "slot 2 deleted")
+	end)
+
+	-- Only with --only, alone: a broken file may crash the game; the INFO line before each read names the culprit.
+	local probeTest = AT_Only and AT_Only.slots_broken_file_probe and AT_Test or function() end
+	probeTest("slots_broken_file_probe", function()
+		newHero("H00J", 20)
+		local payload = SlotFormat.encodePayload({name = "ok", seq = 1, played = 0, code = SaveLoad.codeFor(P)})
+		local variants, good = brokenVariants(payload)
+		AT_Check(#payload <= SlotFormat.CARRIER_CHUNK, "one carrier line")
+		AT_Check(good[2]:find("endfunction", 1, true) ~= nil, "second string closes PreloadFiles")
+		local crashes = {garbage_line = true, no_endfunction = true, unknown_native = true}
+		for _, v in ipairs(variants) do
+			if crashes[v[1]] then
+				AT_Log("FACT broken_file_" .. v[1] .. " = crashes the game inside Preloader (2026-12-10)")
+			else
+				local path = AT_SaveRoot .. "\\probe\\" .. v[1] .. ".txt"
+				FileIO.write(path, v[2])
+				AT_Log("INFO PROBE reading " .. v[1])
+				local ok, got = pcall(FileIO.read, path)
+				if not ok then
+					FileIO.restore()
+				end
+				local outcome = not ok and ("raised: " .. tostring(got)) or got == nil and "missing" or got == payload and "payload intact"
+					or ("text of " .. #got .. " chars (payload " .. #payload .. "), ends " .. got:sub(-24))
+				AT_Log("FACT broken_file_" .. v[1] .. " = " .. outcome)
+				AT_Check(GetPlayerName(Player(SlotFormat.NAME_CARRIER)) ~= FileIO.SENTINEL, v[1] .. ": name carrier restored")
+			end
 		end
 	end)
 

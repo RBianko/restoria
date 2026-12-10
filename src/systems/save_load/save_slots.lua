@@ -106,8 +106,23 @@ do
 		return #full <= 32 and full or base
 	end
 
+	local function guardPath(pid)
+		return SaveSlots.ROOT .. "\\" .. folder[pid] .. "\\" .. SlotFormat.GUARD_FILE
+	end
+
+	-- Local only: slots whose read crashed the game in an earlier start; skipped as damaged until rewritten.
+	local crashed = {}
+
+	local function writeGuard(pid, reading)
+		FileIO.write(guardPath(pid), SlotFormat.fileStrings(SlotFormat.guardText(crashed, reading, AUTO), nil))
+	end
+
 	local function writeSlot(pid, n, payload, summary)
 		FileIO.write(slotPath(pid, n), SlotFormat.fileStrings(payload, summary))
+		if crashed[n] then
+			crashed[n] = nil
+			writeGuard(pid, nil)
+		end
 	end
 
 	-- Local only: the slot's text as read from disk on the owner's client (a damaged one is synced as "x").
@@ -185,7 +200,19 @@ do
 			end
 		end)
 		if GetLocalPlayer() == p then
+			local ok, guard = pcall(FileIO.read, guardPath(pid))
+			if not ok then
+				FileIO.restore()
+				guard = nil
+			end
+			crashed = SlotFormat.guardKeys(guard, AUTO)
+			-- A broken preload file crashes the game inside Preloader; the guard names the slot being read.
 			local function readRaw(key)
+				if crashed[key] then
+					originals[key] = ""
+					return "x"
+				end
+				writeGuard(pid, key)
 				local ok, raw = pcall(FileIO.read, slotPath(pid, key))
 				if not ok then
 					FileIO.restore()
@@ -202,7 +229,9 @@ do
 			for n = 1, MAX do
 				raws[n] = readRaw(n)
 			end
-			SlotSync.send(SlotFormat.chunk(SlotFormat.serializeTable(raws, readRaw(AUTO))))
+			local auto = readRaw(AUTO)
+			writeGuard(pid, nil)
+			SlotSync.send(SlotFormat.chunk(SlotFormat.serializeTable(raws, auto)))
 		end
 	end
 
@@ -233,6 +262,10 @@ do
 
 	function SaveSlots.backupPath(p, n)
 		return backupPath(pidOf(p), n or AUTO)
+	end
+
+	function SaveSlots.guardPath(p)
+		return guardPath(pidOf(p))
 	end
 
 	local function ready(p)

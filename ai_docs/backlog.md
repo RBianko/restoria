@@ -545,7 +545,10 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   - E8: watch the replay of E5 and, if possible, reconnect a client during E5: the recorded sync data recreates the
     heroes, local reads during the replay do no harm.
 - ~~Save slots: a slot file whose Lua user code raises crashes the game inside `Preloader`~~ (2026-12-10, macOS) fixed
-  in code, probe pending (`feat/save-slots-2`): slot files are written in plain JASS (payload in `SetPlayerName(Player(12..15),
+  in code (`feat/save-slots-2`). G13 (2026-12-10): the probe ran; a garbage line, a missing `endfunction` and an unknown
+  native in the JASS form crash the game too (`systems/libs.md`), so the read guard below is in (`reading.txt`,
+  `systems/game_systems.md` "Crash guard", tests `slots_crash_guard`, `slots_crash_guard_probe`); open: a hand-broken
+  `reading.txt` itself crashes every start (delete the file). Original note: slot files are written in plain JASS (payload in `SetPlayerName(Player(12..15),
   ...)` lines, no user code); old Lua-form files are still read (they can still crash if hand-broken, and are rewritten by
   the next `-save` to that slot). Open: run `--only slots_broken_file_probe` alone. It writes four broken JASS files
   (garbage line, unclosed quote, no `endfunction`, unknown native) and logs `FACT broken_file_<variant>` for each, an

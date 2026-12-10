@@ -12,6 +12,7 @@ SlotFormat = {
 	CARRIER_CHUNK = 150,
 	AUTOSAVE_NAME = "autosave",
 	AUTOSAVE_FILE = "autosave.txt",
+	GUARD_FILE = "reading.txt",
 	-- Fixed ASCII names: the slot choice is synced, and object names can be localized per client.
 	DEFAULT_NAMES = {
 		H001 = "man", H004 = "orc", H002 = "elf", H00K = "elfie", H00D = "soul_warden", H00C = "bard", H00B = "berserk",
@@ -359,5 +360,40 @@ do
 
 	function SlotFormat.slotFile(n)
 		return string.format("slot%02d.txt", n)
+	end
+
+	-- Guard file text: slot numbers and "a" (the autosave) joined by "-"; keys are numbers or the autosave key.
+	function SlotFormat.guardText(keys, reading, autoKey)
+		local list = {}
+		local function add(key)
+			list[#list + 1] = key == autoKey and "a" or string.format("%d", key)
+		end
+		for n = 1, MAX_SLOTS do
+			if keys[n] or reading == n then
+				add(n)
+			end
+		end
+		if keys[autoKey] or reading == autoKey then
+			add(autoKey)
+		end
+		return table.concat(list, "-")
+	end
+
+	function SlotFormat.guardKeys(text, autoKey)
+		local keys = {}
+		if type(text) ~= "string" then
+			return keys
+		end
+		for token in text:gmatch("[^-]+") do
+			if token == "a" then
+				keys[autoKey] = true
+			else
+				local n = math.tointeger(tonumber(token))
+				if n ~= nil and n >= 1 and n <= MAX_SLOTS then
+					keys[n] = true
+				end
+			end
+		end
+		return keys
 	end
 end

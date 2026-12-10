@@ -235,7 +235,7 @@ eq(SaveSlots.state(P), "loading", "P loading after boot")
 eq(SaveSlots.state(Q), "loading", "Q loading on P's client too")
 leave(R)
 eq(SaveSlots.state(R), "failed", "a player who left is failed at once")
-eq(reads, 11, "the local client read its own ten slots and the autosave only")
+eq(reads, 12, "the local client read its guard, its own ten slots and the autosave only")
 eq(BlzGetAbilityTooltip(CARRIER), "Aerial Shackles", "carrier restored")
 eq(GetPlayerName(Player(12)) .. GetPlayerName(Player(15)), "Other12Other15", "name carriers restored")
 advance(0.1)
@@ -432,6 +432,64 @@ eq(slots[3], false, "a file the engine skips reads as missing")
 eq(slots[4].damaged and slots[4].raw, "x", "a hand-edited payload with foreign characters is damaged")
 eq(GetPlayerName(Player(12)) .. GetPlayerName(Player(13)), "Other12Other13", "name carriers restored after a raise")
 eq(BlzGetAbilityTooltip(CARRIER), "Aerial Shackles", "tooltip restored after a raise")
+
+SaveSlots.ROOT = "Crash"
+local guardPath = SaveSlots.guardPath(P)
+eq(guardPath, "Crash\\Tester\\reading.txt", "guard file next to the slots")
+local function rendered(text)
+	FileIO.write("Scratch\\guard.txt", SlotFormat.fileStrings(text, nil))
+	return files["Scratch\\guard.txt"]
+end
+for n = 1, 3 do
+	FileIO.write(SaveSlots.path(P, n), SlotFormat.fileStrings("RSL1|name=c" .. n .. "|seq=" .. n .. "|played=0|code=code-H00J-" .. n .. "-Tester", "seed"))
+end
+local crashPath = SaveSlots.path(P, 2)
+local guardAtCrash = nil
+local preloader = Preloader
+Preloader = function(path)
+	if path == crashPath then
+		guardAtCrash = files[guardPath]
+	end
+	return preloader(path)
+end
+SaveSlots.reload(P)
+advance(0.2)
+deliver()
+Preloader = preloader
+eq(guardAtCrash, rendered("2"), "the guard names the slot being read before the read")
+eq(files[guardPath], rendered(""), "the guard is empty after a clean boot")
+SaveSlots.ROOT = "Crash2"
+guardPath = SaveSlots.guardPath(P)
+for n = 1, 3 do
+	FileIO.write(SaveSlots.path(P, n), SlotFormat.fileStrings("RSL1|name=c" .. n .. "|seq=" .. n .. "|played=0|code=code-H00J-" .. n .. "-Tester", "seed"))
+end
+FileIO.write(guardPath, SlotFormat.fileStrings("2", nil))
+local readsBefore = reads
+crashPath = SaveSlots.path(P, 2)
+local readCrashed = false
+Preloader = function(path)
+	if path == crashPath then
+		readCrashed = true
+	end
+	return preloader(path)
+end
+SaveSlots.reload(P)
+advance(0.2)
+deliver()
+Preloader = preloader
+eq(readCrashed, false, "a slot that crashed the last start is not read again")
+eq(reads - readsBefore, 11, "the guard and the ten other files read")
+slots = SaveSlots.slots(P)
+eq(slots[2].damaged and slots[2].raw, "x", "the skipped slot is damaged")
+eq(slots[1].name .. slots[3].name, "c1c3", "the other slots load")
+eq(files[guardPath], rendered("2"), "the guard keeps the crashed slot after the boot")
+say(P, "-saves")
+eq(last(), "#2 - damaged save", "-saves lists it")
+writes = {}
+say(P, "-delete #2")
+say(P, "-delete #2")
+eq(table.concat(writes, ","), "Crash2\\Tester\\slot02.txt,Crash2\\Tester\\reading.txt", "no backup of an unread file; slot emptied, then the guard")
+eq(files[guardPath], rendered(""), "the guard forgets a deleted slot")
 
 SaveSlots.ROOT = "Auto"
 localPlayer = P

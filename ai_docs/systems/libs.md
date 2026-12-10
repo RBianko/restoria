@@ -504,8 +504,14 @@ Built without a game (`game_systems.md` "Equipment"), then run: `bu_*` (`autotes
   (EXC_BAD_ACCESS at address 0, macOS, build 24371), even under a map-side `pcall`. A hand-edited slot file that breaks
   the generated Lua can therefore crash its owner's game at the boot read; the map cannot guard against it. Not tried:
   a Lua syntax error in the block. Slot files are therefore plain JASS since `feat/save-slots-2` (carriers
-  `SetPlayerName(Player(12..15), ...)`); what a syntactically broken JASS preload file does is probed by
-  `slots_broken_file_probe` (not run yet).
+  `SetPlayerName(Player(12..15), ...)`). Broken JASS in a preload file (probe `slots_broken_file_probe`, G13
+  2026-12-10, macOS build 24371): a garbage line (`this is not jass`), a file without `endfunction` and a call to an
+  unknown native (`call NoSuchNative(1)`) each crash the game inside `Preloader` (EXC_BAD_ACCESS at 0, the same crash as
+  a raising Lua block: the file goes through Jass2Lua, so any JASS that does not convert breaks the generated Lua); an
+  unclosed quote in the carrier line does not crash and sets the name to a longer text (91 chars for an 87-char
+  payload, ending `) | //`), which the map reads as damaged. A file written with `PreloadGenEnd` right before the crash
+  is on disk afterwards (`slots_crash_guard_probe`: the guard `reading.txt` written before the fatal read named the
+  slot at the next start), and a `Preloader` of a path read while missing earlier in the game sees the new content.
 - Read-once cache: a path read once in a game gives the same content on every later `Preloader`, even after
   `PreloadGenEnd` rewrote it (seen 1 s later too). A path never read reads the file as it is now (written earlier in the
   game, in `main`, or twice: the last write); a path read while the file was missing is not cached as missing.

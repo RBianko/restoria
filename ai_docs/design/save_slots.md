@@ -482,9 +482,13 @@ Section 3 with UI v1 (stock dialog); v2 (frame window) not built. Differences fr
   save to that slot.
 - Outcomes handled per slot, the other slots loading either way: the engine skips the file (no carrier set) → missing;
   `Preloader` raises into the map → `pcall`, carriers restored, damaged; foreign characters or a code that does not
-  decode → damaged; a gap in the carriers (a later line failed) → truncated payload → damaged. Not handled: a file that
-  crashes the engine itself. The probe `slots_broken_file_probe` (run alone with `--only`) tells which outcome each kind
-  of broken JASS gives; if one crashes, the fallback is a read guard file (`backlog.md`).
+  decode → damaged; a gap in the carriers (a later line failed) → truncated payload → damaged. The probe
+  `slots_broken_file_probe` (G13, 2026-12-10, macOS) showed that most broken JASS crashes the engine itself: a garbage
+  line, a missing `endfunction` and a call to an unknown native each crash the game inside `Preloader`; an unclosed
+  quote reads a longer, damaged payload. The fallback is in: a read guard file `reading.txt` (`systems/game_systems.md`
+  "Crash guard"): the slot number is written before each local read and only the skipped ones stay after the boot; at
+  the next start a slot named there is skipped and shown as damaged until `-delete #N` or a write to it. Proven across a
+  real crash by `slots_crash_guard_probe` (two runs). A hand-broken guard file itself would still crash every start.
 - **No start menu** (owner, round 2): the menu opens only on `-load`. When a player's slots arrive with at least one
   loadable slot he gets one chat line, `You have N saved heroes: type -load` (`1 saved hero` for one). The `New hero`
   button (start menu only) is gone; Q2 of 3.10 is reversed. `slots_start_hint` replaces `slots_start_menu`;
