@@ -171,7 +171,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     the Forest, Magia `I00M` / `I00R` / `I00T`, shards `I00N`-`I00Q` (life 75, so a hero below 75 cannot pick them up),
     ~~the profession books `I001`-`I004`, `I00S`, `I00U`-`I00Z` (life 5, their tooltip says "Required: 10 Level")~~
     (2026-12-10, `feat/autosave-toggle`: life 10, `item_style.py` lint reads the tooltip's "Required: N Level";
-    `profession_book_level` not yet run in game; Vulfern (level 5) still drops `I001` / `I002` / `I00Y`, which only the
+    `profession_book_level` passes in game, G14 2026-12-10; Vulfern (level 5) still drops `I001` / `I002` / `I00Y`, which only the
     pet of a hero level 5-9 can carry: owner to confirm), `I02E` Spider Venom (life 10). Owner to decide each.
   - ~~Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
     its start~~ (2026-12-10, `fix/small-fixes-4`: the vote board covers the player board until the vote ends; autotest
@@ -564,7 +564,7 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   (`slots_autosave` checks "the levels a load sets do not autosave"; if events come later, a load also refreshes the
   autosave with the loaded hero, harmless). ~~Owner question: should the autosave bind items like `-save`?~~
   (2026-12-10, `feat/autosave-toggle`: yes, `AUTOSAVE_BINDS = true`, plus `-autosave off/on` per player;
-  `slots_autosave_toggle` not yet run in game.) Multiplayer (E5) should include one autosave on each client.
+  `slots_autosave_toggle` passes in game, G14 2026-12-10.) Multiplayer (E5) should include one autosave on each client.
 - `-autosave off` lasts one game (owner ruling 2026-12-10): every game starts with the autosave on. A per-player
   preference file next to the slots (read with the slot table, written by the command) is a possible later change.
 - Save slots, known gaps (round-2 review, no code): a broken slot file that reads as "missing" counts as an empty slot,
