@@ -560,9 +560,11 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
 - Save slots autosave (`feat/save-slots-2`; G13 2026-12-10: `slots_autosave_data`, `slots_autosave` pass in game, the
   level-up assumption held). Was assumed: `SetHeroLevel` fires `EVENT_PLAYER_HERO_LEVEL` synchronously, so the load's own level-ups are ignored
   (`slots_autosave` checks "the levels a load sets do not autosave"; if events come later, a load also refreshes the
-  autosave with the loaded hero, harmless). Owner question: should the autosave bind items like `-save`
-  (`SaveSlots.AUTOSAVE_BINDS`, now false: the autosave holds only items already bound, so a fresh drop stays tradeable but
-  is not in the autosave until a `-save`)? Multiplayer (E5) should include one autosave on each client.
+  autosave with the loaded hero, harmless). ~~Owner question: should the autosave bind items like `-save`?~~
+  (2026-12-10, `feat/autosave-toggle`: yes, `AUTOSAVE_BINDS = true`, plus `-autosave off/on` per player;
+  `slots_autosave_toggle` not yet run in game.) Multiplayer (E5) should include one autosave on each client.
+- `-autosave off` lasts one game (owner ruling 2026-12-10): every game starts with the autosave on. A per-player
+  preference file next to the slots (read with the slot table, written by the command) is a possible later change.
 - Save slots, known gaps (round-2 review, no code): a broken slot file that reads as "missing" counts as an empty slot,
   so the next `-save` into it overwrites the hand-edited file without a backup (nothing readable to copy). The menu
   button of the autosave loads whatever the autosave holds at click time (an autosave between opening the menu and the

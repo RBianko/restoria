@@ -203,7 +203,7 @@ dofile(root .. "/src/systems/save_load/slot_sync.lua")
 dofile(root .. "/src/systems/save_load/save_slots.lua")
 eq(SaveSlots.AUTOSAVE, true, "autosave on in the map")
 eq(SaveSlots.AUTOSAVE_PERIOD, 600.0, "autosave every 10 min")
-eq(SaveSlots.AUTOSAVE_BINDS, false, "autosave binds nothing by default")
+eq(SaveSlots.AUTOSAVE_BINDS, true, "autosave binds like -save by default")
 
 local P, Q = Player(0), Player(1)
 local CARRIER = 1097690227
@@ -542,13 +542,18 @@ udg_HeroPlayer[1].level = 21
 advance(5)
 eq(table.concat(writes, ","), "Auto\\Tester\\backup\\autosave.txt,Auto\\Tester\\autosave.txt", "the game's first autosave backs up the one read at start")
 eq(FileIO.read("Auto\\Tester\\backup\\autosave.txt"), seeded, "backup holds the previous autosave")
+eq(last(), "Autosaved. Items you carry are now bound to you. -autosave off stops it.", "the first autosave says it binds")
+eq(codeOpts[#codeOpts].onlyBound, nil, "the autosave binds every item like -save")
 writes = {}
 udg_HeroPlayer[1].level = 21
 advance(5)
 eq(autosaveWrites(), 1, "a later autosave overwrites without a backup")
-eq(codeOpts[#codeOpts].onlyBound, true, "the autosave code holds only bound items and binds nothing")
+eq(codeOpts[#codeOpts].onlyBound, nil, "still binding")
 eq(codeOpts[#codeOpts].keepBag, true, "the autosave never switches the pet's open bag")
-eq(last(), "|cff999999Autosaved.|r", "one short line")
+eq(last(), "|cff999999Autosaved.|r", "later autosaves: one short line")
+since = #shown
+advance(5)
+eq(said(since, "now bound"), nil, "the long line only once a game")
 eq(SaveSlots.autosaved(P).level, 21, "table updated")
 eq(SaveSlots.slots(P)[2].level, 20, "the manual slot untouched")
 cache = {}
@@ -577,11 +582,54 @@ advance(2)
 eq(udg_HeroPlayer[1].level, 30, "main loaded")
 eq(#writes, 0, "the levels a load sets do not autosave")
 
+eq(SaveSlots.autosaveOn(P), true, "autosave on by default")
+say(P, "-autosave")
+eq(last(), "Autosave is on: every 10 min and after a level-up. Saved items become bound to you.", "state line")
+say(P, "-AUTOSAVE off")
+eq(last(), "Autosave is off. Only -save writes your hero.", "switched off")
+eq(SaveSlots.autosaveOn(P), false, "off for P")
+eq(SaveSlots.autosaveOn(Q), true, "still on for Q")
+say(P, "-autosave")
+eq(last(), "Autosave is off. Only -save writes your hero.", "state line when off")
+say(P, "-autosave maybe")
+eq(last(), "|cffff4040Use -autosave on or -autosave off.|r", "unknown argument")
+eq(SaveSlots.autosaveOn(P), false, "unchanged")
+SaveSlots.AUTOSAVE_PERIOD = 5
+SaveSlots.startAutosaveTimer()
+local before = #codeOpts
+since = #shown
+advance(5)
+eq(#writes, 0, "off: the timer tick skips P")
+eq(#codeOpts, before, "no code built")
+eq(said(since, "Autosaved"), nil, "no line")
+levelUp(udg_HeroPlayer[1])
+advance(2)
+eq(#writes, 0, "off: no autosave on level-up")
+eq(SaveSlots.autosave(P), false, "off: skipped")
+say(P, "-autosave on")
+assert(last():find("Autosave is on: every ", 1, true), "switched on: " .. last())
+advance(5)
+eq(autosaveWrites(), 1, "on: the timer writes again")
+eq(last(), "|cff999999Autosaved.|r", "short line after the first of the game")
+writes = {}
+SaveSlots.AUTOSAVE_PERIOD = 600
+SaveSlots.startAutosaveTimer()
+levelUp(udg_HeroPlayer[1])
+advance(2)
+eq(autosaveWrites(), 1, "on: level-up autosaves again")
+writes = {}
+SaveSlots.AUTOSAVE_BINDS = false
+say(P, "-autosave")
+eq(last(), "Autosave is on: every 10 min and after a level-up.", "no binding promise without binding")
+SaveSlots.AUTOSAVE_BINDS = true
+
 SaveSlots.AUTOSAVE = false
 levelUp(udg_HeroPlayer[1])
 advance(2)
 eq(#writes, 0, "switched off: no autosave on level-up")
 eq(SaveSlots.autosave(P), false, "switched off: no autosave")
+say(P, "-autosave on")
+eq(last(), "Autosave is disabled in this game; -save writes your hero.", "the global switch wins")
 SaveSlots.AUTOSAVE = true
 udg_HeroPlayer[1] = nil
 since = #shown
@@ -591,11 +639,11 @@ eq(SaveSlots.autosave(Q), false, "a player whose saves failed: skipped")
 eq(#writes, 0, "nothing written")
 
 say(P, "-load autosave")
-eq(udg_HeroPlayer[1].level, 23, "-load autosave")
+eq(udg_HeroPlayer[1].type .. udg_HeroPlayer[1].level, "H00J30", "-load autosave")
 eq(SaveSlots.bound(P), nil, "not bound")
 writes = {}
 say(P, "-delete autosave")
-eq(last(), "Type -delete autosave again within 15 s to delete Berserk 23.", "asks first")
+eq(last(), "Type -delete autosave again within 15 s to delete Warlock 30.", "asks first")
 say(P, "-delete autosave")
 eq(last(), "|cffffcc00Deleted 'autosave'.|r", "autosave deleted")
 eq(SaveSlots.autosaved(P), false, "gone")
@@ -606,13 +654,14 @@ eq(last(), "No autosave yet: it is written every 10 min and on level-up.", "no a
 codeOpts = {}
 say(P, "-save main")
 eq(codeOpts[1], "none", "-save builds its code as before")
-SaveSlots.AUTOSAVE_BINDS = true
-eq(SaveSlots.autosave(P), true, "autosave again")
-eq(codeOpts[2].onlyBound, false, "AUTOSAVE_BINDS: the autosave binds like -save")
 SaveSlots.AUTOSAVE_BINDS = false
+eq(SaveSlots.autosave(P), true, "autosave again")
+eq(codeOpts[2].onlyBound, true, "AUTOSAVE_BINDS off: only bound items, nothing bound")
+eq(codeOpts[2].keepBag, true, "keepBag in both modes")
+SaveSlots.AUTOSAVE_BINDS = true
 cache = {}
 SaveSlots.reload(P)
 advance(0.2)
 deliver()
-eq(SaveSlots.autosaved(P).level, 23, "an autosave written this game comes back on the next boot")
+eq(SaveSlots.autosaved(P).level, 30, "an autosave written this game comes back on the next boot")
 print("SAVE_SLOTS_FLOW_OK")

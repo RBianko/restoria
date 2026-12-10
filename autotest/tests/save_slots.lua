@@ -453,7 +453,7 @@ do
 		AT_Equal(AT_AutosaveDefault, true, "autosave is on in the map (the harness turns it off for other tests)")
 		AT_Equal(SaveSlots.AUTOSAVE_PERIOD, 600.0, "autosave every 10 min")
 		AT_Equal(SlotFormat.AUTOSAVE_NAME, "autosave", "slot name")
-		AT_Equal(SaveSlots.AUTOSAVE_BINDS, false, "the autosave binds nothing")
+		AT_Equal(SaveSlots.AUTOSAVE_BINDS, true, "the autosave binds items like -save")
 	end)
 
 	AT_Test("slots_autosave", function()
@@ -473,11 +473,12 @@ do
 			AT_Check(AT_WaitUntil(function() return SaveSlots.autosaved(P).level == 20 end, 5, 0.1), "the timer autosaved")
 			SaveSlots.AUTOSAVE_PERIOD = 600.0
 			SaveSlots.startAutosaveTimer()
-			AT_Equal(lastMessage(), "|cff999999Autosaved.|r", "one short line")
+			AT_Equal(lastMessage(), "Autosaved. Items you carry are now bound to you. -autosave off stops it.", "the first autosave says it binds")
 			AT_Equal(SaveSlots.slots(P)[1].raw, keep, "the manual slot untouched")
 			AT_Equal(FileIO.read(SaveSlots.backupPath(P)), seeded, "the game's first autosave backed up the one read at start")
 			SetHeroLevel(hero, 21, false)
 			AT_Check(AT_WaitUntil(function() return SaveSlots.autosaved(P).level == 21 end, 3, 0.1), "level-up autosaved")
+			AT_Equal(lastMessage(), "|cff999999Autosaved.|r", "later autosaves: one short line")
 			chat("-load keep")
 			AT_Wait(SaveSlots.AUTOSAVE_LEVEL_DELAY + 0.5)
 			SetUnitInvulnerable(udg_HeroPlayer[1], true)
@@ -530,7 +531,7 @@ do
 			petGets("I03I", 9)
 			AT_Check(SaveSlots.autosave(P), "autosaved")
 			AT_Equal(s__Bag_getCurrentBag(pet), 1, "the autosave leaves bag 1 open")
-			AT_Equal(Items.ownerOf(loose), nil, "the autosave binds nothing")
+			AT_Equal(Items.ownerOf(loose), P, "the autosave binds the drop like -save")
 			local data = SaveLoad.inspect(SaveSlots.autosaved(P).code, GetPlayerName(P))
 			local function has(list, code)
 				for i = 1, #list do
@@ -540,8 +541,15 @@ do
 				end
 				return false
 			end
-			AT_Check(not has(data.heroItems, "I00H") and has(data.heroItems, "I017"), "only the bound item is in the code")
+			AT_Check(has(data.heroItems, "I00H") and has(data.heroItems, "I017"), "both hero items are in the code")
 			AT_Check(has(data.bagItems, "I018") and has(data.bagItems, "I03I"), "the closed bag 0 and the open bag 1 are both in the code")
+			UnitRemoveItem(owner, loose)
+			local other = CreateUnit(Player(1), FourCC("H00J"), GetUnitX(owner) + 150, GetUnitY(owner), 0)
+			SetHeroLevel(other, GetHeroLevel(owner), false)
+			UnitAddItem(other, loose)
+			local given = UnitHasItem(other, loose)
+			RemoveUnit(other)
+			AT_Check(not given, "another player's hero cannot take the bound drop")
 			chat("-load autosave")
 			AT_Wait(0.3)
 			SetUnitInvulnerable(udg_HeroPlayer[1], true)
@@ -554,10 +562,65 @@ do
 				end
 				return n
 			end
-			AT_Equal(boundCount("I00H"), 0, "the unbound drop does not come back")
+			AT_Equal(boundCount("I00H"), 1, "the drop comes back once")
 			AT_Equal(boundCount("I017"), 1, "the bound item comes back once")
 			AT_Equal(boundCount("I018") .. boundCount("I03I"), "11", "both bags' items come back once")
 		end)
+		SaveSlots.AUTOSAVE = false
+		SaveSlots.AUTOSAVE_PERIOD = 600.0
+		SaveSlots.startAutosaveTimer()
+		AT_Check(ok, err)
+	end)
+
+	AT_Test("slots_autosave_toggle", function()
+		local hero = newHero("H00J", 10)
+		freshRoot("autotoggle")
+		local autoPath = SaveSlots.path(P)
+		local written = 0
+		local write = FileIO.write
+		FileIO.write = function(path, strings)
+			if path == autoPath then
+				written = written + 1
+			end
+			return write(path, strings)
+		end
+		SaveSlots.AUTOSAVE = true
+		local ok, err = pcall(function()
+			AT_Check(SaveSlots.autosaveOn(P), "on at game start")
+			chat("-autosave")
+			AT_Equal(lastMessage(), "Autosave is on: every 10 min and after a level-up. Saved items become bound to you.", "state line")
+			chat("-autosave off")
+			AT_Equal(lastMessage(), "Autosave is off. Only -save writes your hero.", "switched off")
+			local since = #AT_Messages
+			SaveSlots.AUTOSAVE_PERIOD = 1.0
+			SaveSlots.startAutosaveTimer()
+			AT_Wait(2.5)
+			SetHeroLevel(hero, 11, false)
+			AT_Wait(SaveSlots.AUTOSAVE_LEVEL_DELAY + 0.5)
+			AT_Equal(written, 0, "off: no autosave file written by the timer or the level-up")
+			AT_Equal(AT_MessagesSince(since, "Autosaved"), nil, "off: no Autosaved line")
+			AT_Check(not SaveSlots.autosaved(P), "off: nothing autosaved")
+			chat("-autosave")
+			AT_Equal(lastMessage(), "Autosave is off. Only -save writes your hero.", "state line when off")
+			SaveSlots.AUTOSAVE_PERIOD = 600.0
+			SaveSlots.startAutosaveTimer()
+			chat("-autosave on")
+			AT_Equal(lastMessage(), "Autosave is on: every 10 min and after a level-up. Saved items become bound to you.", "switched on")
+			SaveSlots.AUTOSAVE_PERIOD = 1.0
+			SaveSlots.startAutosaveTimer()
+			AT_Check(AT_WaitUntil(function() return written >= 1 end, 4, 0.1), "on: the timer writes again")
+			SaveSlots.AUTOSAVE_PERIOD = 600.0
+			SaveSlots.startAutosaveTimer()
+			AT_Equal(lastMessage(), "Autosaved. Items you carry are now bound to you. -autosave off stops it.", "the first autosave says it binds")
+			AT_Equal(SaveSlots.autosaved(P).level, 11, "autosaved at the current level")
+			local before = written
+			SetHeroLevel(hero, 12, false)
+			AT_Check(AT_WaitUntil(function() return written > before end, 3, 0.1), "on: level-up autosaves again")
+			AT_Equal(SaveSlots.autosaved(P).level, 12, "autosave at the new level")
+			AT_Equal(lastMessage(), "|cff999999Autosaved.|r", "later autosaves: one short line")
+		end)
+		FileIO.write = write
+		AT_Chat(P, "-autosave on")
 		SaveSlots.AUTOSAVE = false
 		SaveSlots.AUTOSAVE_PERIOD = 600.0
 		SaveSlots.startAutosaveTimer()

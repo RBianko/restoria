@@ -498,10 +498,13 @@ Section 3 with UI v1 (stock dialog); v2 (frame window) not built. Differences fr
   (`SaveSlots.AUTOSAVE_PERIOD`, one synced periodic timer) and 1 s after the hero's level-up the current hero is written
   there, computed in synced context like `-save` with only the file write local (round-2 review: it binds nothing and
   saves only items already bound to the player, `SaveSlots.AUTOSAVE_BINDS = false`, owner question open); one
-  grey "Autosaved." line. `SaveSlots.AUTOSAVE = false` switches it off (the autotest harness does, `slots_autosave`
+  grey "Autosaved." line. (Owner 2026-12-10: the autosave binds like `-save`, `AUTOSAVE_BINDS = true`, the first
+  autosave of a game says so in a longer line; `-autosave off` / `on` stops or resumes it per player for the game,
+  `-autosave` prints the state; the choice is not stored.) `SaveSlots.AUTOSAVE = false` switches it off (the autotest harness does, `slots_autosave`
   turns it on for itself). `-save autosave` is refused; `-load autosave` and a menu line (after the manual slots) load
   it without binding the hero to it; `-saves` marks it "(automatic)"; `-delete autosave` empties it with a backup. The
   game's first autosave copies the autosave read at start to `backup\autosave.txt` (a new hero would otherwise wipe the
   previous hero's autosave); later ones overwrite without a copy.
   Load-driven level-ups never autosave (a flag while `SaveLoad.loadCode` runs). Tests: `tests/save_slots_flow_test.lua`
-  (timer, level-up coalescing, quiet load, switch, refusals, delete, reboot), `slots_autosave_data`, `slots_autosave`.
+  (timer, level-up coalescing, quiet load, switch, `-autosave` toggle, refusals, delete, reboot), `slots_autosave_data`,
+  `slots_autosave`, `slots_autosave_toggle`.

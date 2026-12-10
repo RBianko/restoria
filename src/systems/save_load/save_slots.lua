@@ -6,7 +6,7 @@ SaveSlots = {
 	AUTOSAVE = true,
 	AUTOSAVE_PERIOD = 600.0,
 	AUTOSAVE_LEVEL_DELAY = 1.0,
-	AUTOSAVE_BINDS = false,
+	AUTOSAVE_BINDS = true,
 }
 
 do
@@ -32,6 +32,7 @@ do
 	local timeouts = {}
 	local autos = {}
 	local autoWritten = {}
+	local autoOff = {}
 	local quiet = {}
 	local levelTimers = {}
 	local autoTimer = nil
@@ -562,11 +563,11 @@ do
 	-- Synced like -save: the code on every client, the file only on the owner's.
 	local function autosave(p)
 		local pid = pidOf(p)
-		if not SaveSlots.AUTOSAVE or state[pid] ~= "ready" or udg_HeroPlayer[pid] == nil
+		if not SaveSlots.AUTOSAVE or autoOff[pid] or state[pid] ~= "ready" or udg_HeroPlayer[pid] == nil
 			or GetPlayerSlotState(p) ~= PLAYER_SLOT_STATE_PLAYING then
 			return false
 		end
-		local code, hero, level = SaveLoad.codeFor(p, {onlyBound = not SaveSlots.AUTOSAVE_BINDS, keepBag = true})
+		local code, hero, level = SaveLoad.codeFor(p, {onlyBound = not SaveSlots.AUTOSAVE_BINDS or nil, keepBag = true})
 		if code == nil then
 			return false
 		end
@@ -588,8 +589,43 @@ do
 			originals[AUTO] = nil
 			writeSlot(pid, AUTO, payload, "Restoria autosave: " .. className(entry.hero) .. " level " .. level)
 		end
-		show(p, 5, "|cff999999Autosaved.|r")
+		-- Binding is silent otherwise: the game's first autosave says so once.
+		if first and SaveSlots.AUTOSAVE_BINDS then
+			show(p, 15, "Autosaved. Items you carry are now bound to you. -autosave off stops it.")
+		else
+			show(p, 5, "|cff999999Autosaved.|r")
+		end
 		return true
+	end
+
+	function SaveSlots.autosaveOn(p)
+		return not autoOff[pidOf(p)]
+	end
+
+	local function autosaveState(p)
+		if not SaveSlots.AUTOSAVE then
+			show(p, 10, "Autosave is disabled in this game; -save writes your hero.")
+		elseif autoOff[pidOf(p)] then
+			show(p, 10, "Autosave is off. Only -save writes your hero.")
+		else
+			local text = "Autosave is on: every " .. math.floor(SaveSlots.AUTOSAVE_PERIOD / 60) .. " min and after a level-up."
+			show(p, 10, SaveSlots.AUTOSAVE_BINDS and text .. " Saved items become bound to you." or text)
+		end
+	end
+
+	-- Per game only: every game starts with the autosave on.
+	local function autosaveCommand(p, arg)
+		local pid = pidOf(p)
+		local word = SlotFormat.lowerAscii(arg)
+		if word == "on" then
+			autoOff[pid] = nil
+		elseif word == "off" then
+			autoOff[pid] = true
+		elseif word ~= "" then
+			show(p, 10, "|cffff4040Use -autosave on or -autosave off.|r")
+			return
+		end
+		autosaveState(p)
 	end
 
 	function SaveSlots.autosave(p)
@@ -607,7 +643,7 @@ do
 	local function onLevel(hero)
 		local p = GetOwningPlayer(hero)
 		local pid = pidOf(p)
-		if levelTimers[pid] == nil or hero ~= udg_HeroPlayer[pid] or quiet[pid] or not SaveSlots.AUTOSAVE then
+		if levelTimers[pid] == nil or hero ~= udg_HeroPlayer[pid] or quiet[pid] or not SaveSlots.AUTOSAVE or autoOff[pid] then
 			return
 		end
 		TimerStart(levelTimers[pid], SaveSlots.AUTOSAVE_LEVEL_DELAY, false, function()
@@ -630,6 +666,8 @@ do
 			list(p)
 		elseif command == "-delete" then
 			delete(p, arg)
+		elseif command == "-autosave" then
+			autosaveCommand(p, arg)
 		end
 	end
 

@@ -439,7 +439,7 @@ Titles: `ZoneTitles.init()` (from `trigger_init.lua`) polls `udg_HeroPlayer[1..7
 - `Trig_Introduction_InfoActions`: 60 s welcome text (TRIGSTR_4412: "Welcome to the Restoria ORPG Alfa ... discord.gg/EEheePmYSa")
   and first computation of `udg_PlayersCount` (PLAYING slots among players 1..7).
 - `Trig_Info_board_contentActions`: three required F9 entries: "Commands" (TRIGSTR_3215: `-zoom 1000-2500`/`-zm`, `-roll`, `-clear`,
-  `-time`, `-gameinfo`, `-kick ...`), "Save/Load" (`-savel`, `-load <code>`, files in `Warcraft 3/RestoriaORPG/`), "Restoria ORPG"
+  `-time`, `-gameinfo`, `-kick ...`), "Save/Load" (the slot commands `-save`, `-load`, `-saves`, `-delete`, `-load autosave`, `-autosave off/on`, `-load <code>`), "Restoria ORPG"
   (credits). Also `SetTimeOfDay(12)` and writes `udg_VKSetup[1] = 3`, `udg_VKSetup[4] = 1`.
 
 ### Player board (`multiboard_rules.lua`, `multiboard.lua`, 2026-12-07)
