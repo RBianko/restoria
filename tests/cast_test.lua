@@ -126,11 +126,20 @@ check(near(Cast.timeFor({castTime = {1.0, 1.5}}, 2), 1.5) and near(Cast.timeFor(
 check(near(Cast.timeFor({castTime = function(level) return level * 0.5 end}, 3), 1.5), "function of the level")
 check(near(Cast.timeFor(def, 1, {castingSpeed = 0.5}), 1.0) and near(Cast.timeFor(def, 1, {castingSpeed = 0}), 1.5), "casting speed divides by 1 + speed")
 check(near(Cast.timeFor(def, 1, {castingSpeed = 0.5, factor = 0.8}), 0.8) and Cast.timeFor(def, 1, {castingSpeed = 1.0, instant = true}) == 0, "casting speed with a factor and an instant charge")
-check(near(Cast.SPEED_CAP, 0.50) and near(Cast.timeFor(def, 1, {castingSpeed = 0.8}), 1.0) and near(Cast.timeFor(def, 1, {castingSpeed = 1.0, factor = 0.8}), 0.8), "Casting Speed is capped at 50 %")
-check(near(Cast.cappedSpeed(0.25), 0.25) and near(Cast.cappedSpeed(0.7), 0.5) and Cast.cappedSpeed(-0.1) == 0 and Cast.cappedSpeed(nil) == 0, "capped speed")
+check(Cast.SPEED_CAP == nil and Cast.cappedSpeed == nil, "Casting Speed has no cap")
+check(near(Cast.timeFor(def, 1, {castingSpeed = 1.0}), 0.75) and near(Cast.timeFor(def, 1, {castingSpeed = 2.0}), 0.5) and near(Cast.timeFor(def, 1, {castingSpeed = 3.0}), 0.375), "100 % halves the time, 200 % a third, 300 % a quarter")
+check(near(Cast.timeFor(def, 1, {castingSpeed = 1.0, factor = 0.8}), 0.6) and near(Cast.timeFor(def, 1, {castingSpeed = -0.5}), 1.5), "speed above 50 % with a factor; a negative speed never lengthens the cast")
+check(Cast.timeFor(def, 1, {castingSpeed = 1000}) > 0, "no Casting Speed makes a cast instant")
+do
+	local t = Cast.timeFor({castTime = 1.5, filler = true}, 1, {castingSpeed = 4.0})
+	local s = {alive = true, now = 0.0625, deadline = t, cost = 10, mana = 10}
+	check(near(t, 0.3) and near(Cast.fillerCooldown({filler = true}, t), 0.3) and Cast.step(s) == "tick", "a filler at 400 %: 0.3 s, its cooldown the same")
+	s.now = 0.3125
+	check(Cast.step(s) == "done", "a filler at 400 % lands on the first tick past its deadline")
+end
 check(near(Cast.fillerCooldown({filler = true}, 1.2), 1.2) and Cast.fillerCooldown({}, 1.2) == nil and Cast.fillerCooldown({filler = true}, 0) == nil, "a filler's cooldown is its own cast time")
 dofile(root .. "/src/systems/stat_panel_rules.lua")
-check(near(StatPanelRules.CASTING_SPEED_CAP, Cast.SPEED_CAP), "the stat panel mirrors the cap")
+check(StatPanelRules.CASTING_SPEED_CAP == nil, "the stat panel has no Casting Speed cap")
 
 do
 	local lockNow = 0
@@ -401,12 +410,12 @@ Cast.PUSHBACK = 0
 hero.castingSpeed = 1.0
 local effectsBefore = #effects
 startCast()
-check(near(Cast.active(hero).time, 1.0 / 1.5) and near(hero.follow[0], 1.0 / 1.5 + 1.0), "casting speed +100 % counts as the 50 % cap, hold follows")
-check(fakeFrames.text.text == "Bolt  0.7", "the bar shows the shortened time: " .. tostring(fakeFrames.text.text))
-advance(0.6)
+check(near(Cast.active(hero).time, 0.5) and near(hero.follow[0], 0.5 + 1.0), "casting speed +100 % halves the cast, hold follows")
+check(fakeFrames.text.text == "Bolt  0.5", "the bar shows the shortened time: " .. tostring(fakeFrames.text.text))
+advance(0.4)
 check(#effects == effectsBefore, "no effect before the shortened deadline")
 advance(0.15)
-check(#effects == effectsBefore + 1 and Cast.active(hero) == nil, "the cast lands after 0.67 s")
+check(#effects == effectsBefore + 1 and Cast.active(hero) == nil, "the cast lands after 0.5 s")
 check(hero.cd.A3C1 == 10, "the cooldown of a skill that is no filler is left alone")
 hero.castingSpeed = nil
 advance(1)
@@ -444,12 +453,16 @@ check(events[#events] == "interrupt:cancel" and mage.cd.A3F1 == 0, "an interrupt
 mage.castingSpeed = 0.25
 check(press() and near(remaining(mage, "A3F1"), 0.8) and near(Cast.active(mage).time, 0.8), "Casting Speed 25 %: cast and cooldown 0.8 s")
 advance(0.85)
-mage.castingSpeed = 0.8
-check(press() and near(remaining(mage, "A3F1"), 1.0 / 1.5), "Casting Speed 80 % counts as the 50 % cap")
+mage.castingSpeed = 4.0
+fillerHits = #effects
+check(press() and near(remaining(mage, "A3F1"), 0.2) and near(Cast.active(mage).time, 0.2), "Casting Speed 400 %: cast and cooldown 0.2 s")
+advance(0.25)
+check(#effects == fillerHits + 1 and Cast.active(mage) == nil and remaining(mage, "A3F1") <= 0.05, "the filler at 400 % lands with its cooldown over")
+check(press() and near(remaining(mage, "A3F1"), 0.2), "and the next press starts at once")
 mage.castingSpeed = nil
 function GetIndexedUnit() return mage end
 deindex()
-check(Cast.active(mage) == nil and near(mage.cd.A3F1, 1.0 / 1.5), "a removed filler keeps its cooldown")
+check(Cast.active(mage) == nil and near(mage.cd.A3F1, 0.2), "a removed filler keeps its cooldown")
 advance(1)
 
 startCast()

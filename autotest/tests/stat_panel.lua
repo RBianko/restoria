@@ -51,7 +51,7 @@ do
 			healPower = R.percent(stat(hero, "healPower")),
 			spellCritChance = R.percent(stat(hero, "spellCritChance")),
 			spellCritDamage = R.multiplier(1.5 + stat(hero, "spellCritDamage")),
-			castingSpeed = R.castingSpeed(stat(hero, "castingSpeed")),
+			castingSpeed = R.percent(stat(hero, "castingSpeed")),
 		}
 	end
 
@@ -475,7 +475,7 @@ do
 		end
 	end, {live = true})
 
-	AT_Test("stat_panel_casting_cap_screenshot", function()
+	AT_Test("stat_panel_casting_speed_screenshot", function()
 		withPlayerHero("H00H", 50, QUIET_X, QUIET_Y, function(hero)
 			extraSpeed[hero] = 0.80
 			local ok, err = pcall(function()
@@ -485,10 +485,10 @@ do
 				StatPanel.show(P)
 				AT_Wait(0.3)
 				AT_Check(opened(), "panel not shown")
-				local model = matches(hero, "casting cap screenshot")
-				AT_Equal(R.find(model, "castingSpeed").text, "50.0 % (cap 50 %)", "Casting Speed row above the cap")
+				local model = matches(hero, "casting speed screenshot")
+				AT_Equal(R.find(model, "castingSpeed").text, "80.0 %", "Casting Speed row above the old 50 % cap")
 				ClearTextMessages()
-				AT_Log("INFO SCREENSHOT stat_panel_casting_cap")
+				AT_Log("INFO SCREENSHOT stat_panel_casting_speed")
 				AT_Wait(1.50)
 			end)
 			extraSpeed[hero] = nil

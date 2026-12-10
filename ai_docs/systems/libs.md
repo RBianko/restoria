@@ -470,7 +470,9 @@ Built without a game (`game_systems.md` "Equipment"), then run: `bu_*` (`autotes
 - `Stats` counts only for a player's hero (`udg_HeroPlayer`); a test that gives a unit Casting Speed through a source
   must stand it in as the player's hero (`caster_filler_casting_speed`, `overlord_siphon_casting_speed`). Measured: Ice Magic
   at +25 % cast 1.200 s with 1.200 s cooldown at the start, at +80 % (capped) 1.000 / 1.000 s; Soul Siphon at +25 % first to
-  8th pulse 2.80 s (7 x 0.4), cooldown 2.78 s after the first pulse.
+  8th pulse 2.80 s (7 x 0.4), cooldown 2.78 s after the first pulse. The cap is gone since 2026-12-10: the test now
+  checks +80 / +100 / +400 % uncapped (0.833 / 0.75 / 0.3 s) and `overlord_siphon_high_speed` the pulses at +300 %
+  (not yet run in game).
 - Soul Siphon (`ANdr`) is not a `Cast` skill: its cooldown is restarted at the effect to 8 x the pulse and ended at the
   8th pulse, when the Overlord is ordered to `stop` (order 0 right after; the stock channel runs 4.25 s). With no Casting
   Speed the cooldown read 3.48 s after the first pulse (4.0 - 0.5), first to 8th pulse 3.50 s.

@@ -1,5 +1,6 @@
 Overlord = {
 	SIPHON_STEP = 0.50,
+	SIPHON_STEP_MIN = 0.05,
 	SIPHON_TICKS = 8,
 	SIPHON_RANGE = 800.00,
 	SIPHON_HEAL = 0.40,
@@ -31,7 +32,7 @@ do
 	end
 
 	function Overlord.siphonStep(castingSpeed)
-		return Overlord.SIPHON_STEP / (1.00 + castingSpeed)
+		return math.max(Overlord.SIPHON_STEP_MIN, Overlord.SIPHON_STEP / (1.00 + math.max(0.00, castingSpeed or 0.00)))
 	end
 
 	local function soulSiphon(caster, target, level)
@@ -42,7 +43,7 @@ do
 		local perTick = Overlord.siphonTick(SkillScaling.amount(caster, row, level))
 		local drain = OrderId("drain")
 		-- The channel is the filler: Casting Speed shortens it, its cooldown is its length and it ends at the 8th pulse.
-		local step = Overlord.siphonStep(Cast.cappedSpeed(Stats.get(caster, "castingSpeed")))
+		local step = Overlord.siphonStep(Stats.get(caster, "castingSpeed"))
 		BlzStartUnitAbilityCooldown(caster, row.id, step * Overlord.SIPHON_TICKS)
 		Channel.track(caster, {
 			interval = step, ticks = Overlord.SIPHON_TICKS, order = drain, target = target,
