@@ -476,12 +476,18 @@ local function autosaveWrites()
 	end
 	return n
 end
+local seeded = SaveSlots.autosaved(P).raw
 SaveSlots.AUTOSAVE_PERIOD = 5
 SaveSlots.startAutosaveTimer()
 writes = {}
 udg_HeroPlayer[1].level = 21
 advance(5)
-eq(autosaveWrites(), 1, "the timer autosaved once")
+eq(table.concat(writes, ","), "Auto\\Tester\\backup\\autosave.txt,Auto\\Tester\\autosave.txt", "the game's first autosave backs up the one read at start")
+eq(FileIO.read("Auto\\Tester\\backup\\autosave.txt"), seeded, "backup holds the previous autosave")
+writes = {}
+udg_HeroPlayer[1].level = 21
+advance(5)
+eq(autosaveWrites(), 1, "a later autosave overwrites without a backup")
 eq(codeOpts[#codeOpts].onlyBound, true, "the autosave code holds only bound items and binds nothing")
 eq(codeOpts[#codeOpts].keepBag, true, "the autosave never switches the pet's open bag")
 eq(last(), "|cff999999Autosaved.|r", "one short line")

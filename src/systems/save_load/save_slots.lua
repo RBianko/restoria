@@ -31,6 +31,7 @@ do
 	local menus = {}
 	local timeouts = {}
 	local autos = {}
+	local autoWritten = {}
 	local quiet = {}
 	local levelTimers = {}
 	local autoTimer = nil
@@ -175,6 +176,7 @@ do
 		local pid = pidOf(p)
 		state[pid] = "loading"
 		slots[pid], autos[pid] = nil, nil
+		autoWritten[pid] = false
 		bound[pid] = nil
 		SlotSync.reset(p)
 		TimerStart(timeouts[pid], SaveSlots.TIMEOUT, false, function()
@@ -541,8 +543,15 @@ do
 			return false
 		end
 		entry.raw, entry.hero, entry.level = payload, GetUnitTypeId(hero), level
+		local old = autos[pid]
 		autos[pid] = entry
+		-- Only the game's first autosave backs up: the one read at start may be another hero's.
+		local first = not autoWritten[pid]
+		autoWritten[pid] = true
 		if GetLocalPlayer() == p then
+			if first then
+				backup(pid, AUTO, old)
+			end
 			originals[AUTO] = nil
 			writeSlot(pid, AUTO, payload, "Restoria autosave: " .. className(entry.hero) .. " level " .. level)
 		end

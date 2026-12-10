@@ -371,8 +371,8 @@ do
 	AT_Test("slots_autosave", function()
 		local hero = newHero("H00J", 18)
 		SaveSlots.ROOT = AT_SaveRoot .. "\\auto"
-		FileIO.write(SaveSlots.path(P), SlotFormat.fileStrings(SlotFormat.encodePayload({name = "autosave", seq = 0, played = 120,
-			code = SaveLoad.codeFor(P)}), "autotest"))
+		local seeded = SlotFormat.encodePayload({name = "autosave", seq = 0, played = 120, code = SaveLoad.codeFor(P)})
+		FileIO.write(SaveSlots.path(P), SlotFormat.fileStrings(seeded, "autotest"))
 		SetHeroLevel(hero, 20, false)
 		freshRoot("auto")
 		AT_Equal(SaveSlots.autosaved(P).level, 18, "the autosave file arrives with the slot table")
@@ -387,6 +387,7 @@ do
 			SaveSlots.startAutosaveTimer()
 			AT_Equal(lastMessage(), "|cff999999Autosaved.|r", "one short line")
 			AT_Equal(SaveSlots.slots(P)[1].raw, keep, "the manual slot untouched")
+			AT_Equal(FileIO.read(SaveSlots.backupPath(P)), seeded, "the game's first autosave backed up the one read at start")
 			SetHeroLevel(hero, 21, false)
 			AT_Check(AT_WaitUntil(function() return SaveSlots.autosaved(P).level == 21 end, 3, 0.1), "level-up autosaved")
 			chat("-load keep")
