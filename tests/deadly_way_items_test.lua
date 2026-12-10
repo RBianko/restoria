@@ -162,7 +162,7 @@ check(grif ~= nil, "Grif boss row")
 local count = {}
 for _, g in ipairs(grif.groups) do
 	for _, e in ipairs(g.entries) do
-		count[e.code] = (count[e.code] or 0) + e.count
+		count[e.code] = (count[e.code] or 0) + (e.count or e.countRange[2])
 	end
 end
 check(count.I543 == 2 and count.I540 == 6 and count.I029 == 6, "Grif materials and coins for 3 participants")

@@ -194,7 +194,7 @@ do
 			{name = "unique", chance = 9.6, items = {"I59B"}},
 		}},
 		{boss = "cospar", groups = {
-			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I596", {"I5E2", count = 3}}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I596", {"I5E2", count = {0, 3}}}},
 			{name = "gear", slot = true, items = {"I588", "I589", "I58A", "I58B", "I58C", "I58D"}},
 			{name = "recipes", slot = true, items = {"I593", "I594", "I595"}},
 			{name = "books", slot = true, items = {{"I035", 20}, {"I037", 40}, {"I038", 40}}},
@@ -202,7 +202,7 @@ do
 			{name = "unique", chance = 9.6, items = {"I597"}},
 		}},
 		{boss = "askara", groups = {
-			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}, {"I5E2", count = 3}}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, "I03J", {"I03I", count = 3}, {"I5E2", count = {0, 3}}}},
 			{name = "gear", slot = true, items = {{"I03Q", 30}, {"I03R", 20}, {"I03S", 20}, {"I03B", 15}, {"I03C", 15}}},
 			{name = "recipes", slot = true, items = {{"I561", 40}, {"I03Z", 30}, {"I044", 30}}},
 			{name = "books", slot = true, items = {{"I037", 50}, {"I038", 50}}},
@@ -210,7 +210,7 @@ do
 			{name = "unique", chance = 9.6, items = {"I03W"}},
 		}},
 		{boss = "cronk", groups = {
-			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, {"I03K", count = 2}, {"I03I", count = 4}, {"I5E2", count = 3}}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 4}, {"I03K", count = 2}, {"I03I", count = 4}, {"I5E2", count = {0, 3}}}},
 			{name = "gear", slot = true, items = {{"I03T", 30}, {"I03U", 20}, {"I03V", 20}, {"I03D", 15}, {"I03A", 15}}},
 			{name = "recipes", slot = true, items = {{"I562", 40}, {"I040", 30}, {"I045", 30}}},
 			{name = "books", slot = true, items = {{"I037", 25}, {"I038", 75}}},
@@ -218,7 +218,7 @@ do
 			{name = "unique", chance = 9.6, items = {"I03X"}},
 		}},
 		{boss = "balar", groups = {
-			{name = "always", always = true, scaled = true, items = {{"I029", count = 5}, "I03L", {"I03I", count = 5}, {"I5E3", count = 3}}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 5}, "I03L", {"I03I", count = 5}, {"I5E3", count = {0, 3}}}},
 			{name = "gear", slot = true, items = {{"I03P", 30}, {"I03N", 20}, {"I03O", 20}, {"I03E", 15}, {"I039", 15}}},
 			{name = "recipes", slot = true, items = {{"I560", 40}, {"I041", 30}, {"I03M", 30}}},
 			{name = "books", slot = true, items = {{"I038", 40}, {"I2B1", 60}}},
@@ -226,7 +226,7 @@ do
 			{name = "unique", chance = 8, items = {"I03Y"}},
 		}},
 		{boss = "grif", groups = {
-			{name = "always", always = true, scaled = true, items = {{"I029", count = 6}, {"I543", count = 2}, {"I540", count = 6}, {"I5E3", count = 3}}},
+			{name = "always", always = true, scaled = true, items = {{"I029", count = 6}, {"I543", count = 2}, {"I540", count = 6}, {"I5E3", count = {0, 3}}}},
 			{name = "gear", slot = true, items = {{"I512", 25}, {"I514", 25}, {"I518", 25}, {"I511", 9}, {"I515", 8}, {"I517", 8}}},
 			{name = "recipes", slot = true, items = {{"I563", 2}, {"I564", 2}, {"I565", 2}, "I550", "I551", "I552"}},
 			{name = "books", slot = true, items = {{"I2B1", 30}, {"I2B2", 30}, {"I2B3", 20}, {"I2U1", 20}}},
@@ -290,6 +290,14 @@ do
 		end
 		checkKeys(entry, {[1] = true, [2] = weighted or nil, make = true, weight = weighted or nil, count = counted or nil, when = true}, label)
 		local compiled = {when = entry.when, count = entry.count or 1, weight = weighted and (entry.weight or entry[2]) or nil}
+		if type(compiled.count) == "table" then
+			local range = compiled.count
+			checkKeys(range, {[1] = true, [2] = true}, label .. " count")
+			if math.type(range[1]) ~= "integer" or math.type(range[2]) ~= "integer" or range[1] < 0 or range[2] <= range[1] then
+				error(label .. ": a count range is {low, high} with integers 0 <= low < high", 3)
+			end
+			compiled.count, compiled.countRange = nil, {range[1], range[2]}
+		end
 		if entry.make ~= nil then
 			if type(entry.make) ~= "string" or entry[1] ~= nil or entry[2] ~= nil then
 				error(label .. ": a make entry is {make = name" .. (weighted and ", weight = n}" or "}"), 3)
@@ -304,7 +312,7 @@ do
 		if weighted and (type(compiled.weight) ~= "number" or compiled.weight <= 0) then
 			error(label .. ": weight must be above 0", 3)
 		end
-		if math.type(compiled.count) ~= "integer" or compiled.count < 1 then
+		if compiled.countRange == nil and (math.type(compiled.count) ~= "integer" or compiled.count < 1) then
 			error(label .. ": count must be a positive integer", 3)
 		end
 		if compiled.when ~= nil and type(compiled.when) ~= "function" then
@@ -368,7 +376,8 @@ do
 		for i = 1, #groups do
 			if groups[i].kind ~= "chance" then
 				for j = 1, #groups[i].entries do
-					if groups[i].entries[j].when == nil then
+					local entry = groups[i].entries[j]
+					if entry.when == nil and (entry.countRange == nil or entry.countRange[1] > 0) then
 						return true
 					end
 				end
@@ -476,10 +485,18 @@ do
 	end
 
 	-- Returns {entry, count} hits in group order; a slot draws without replacement, one random() per pick.
-	function Drops.rollBoss(groups, players, random)
+	-- A count range takes one randomInt(low, high) per hit, rolled before the participant scaling; a 0 is no hit.
+	function Drops.rollBoss(groups, players, random, randomInt)
+		randomInt = randomInt or Drops.randomInt
 		local hits = {}
 		local function add(group, entry)
-			hits[#hits + 1] = {entry = entry, count = group.scaled and Drops.scale(entry.count, players) or entry.count}
+			local count = entry.count
+			if entry.countRange ~= nil then
+				count = randomInt(entry.countRange[1], entry.countRange[2])
+			end
+			if count > 0 then
+				hits[#hits + 1] = {entry = entry, count = group.scaled and Drops.scale(count, players) or count}
+			end
 		end
 		for i = 1, #groups do
 			local group = groups[i]
@@ -507,6 +524,10 @@ do
 
 	Drops.random = function()
 		return GetRandomReal(0.00, 100.00)
+	end
+
+	Drops.randomInt = function(low, high)
+		return GetRandomInt(low, high)
 	end
 
 	-- The players who took part in the fight that ended in this kill, never the players in the game.
@@ -583,7 +604,7 @@ do
 			local row = Drops.bosses[i]
 			if row.def ~= nil and row.def.unit == u then
 				local players = math.max(1, Drops.participants(row.def))
-				local _, lines = Drops.spawn(Drops.rollBoss(row.groups, players, Drops.random), x, y, u)
+				local _, lines = Drops.spawn(Drops.rollBoss(row.groups, players, Drops.random, Drops.randomInt), x, y, u)
 				announce(row.def.name or GetUnitName(u), lines)
 				return
 			end

@@ -199,7 +199,37 @@ do
 		end
 	end
 
-	-- Random 100 at 3 participants: no chance group hits, so the stones come from the always group alone.
+	-- The live tables with the game's own random: 400 rolls miss one of the four counts with odds of about 1e-49.
+	AT_Test("stones_boss_count_range", function()
+		for _, case in ipairs({{id = "cospar", stone = "I5E2"}, {id = "askara", stone = "I5E2"}, {id = "cronk", stone = "I5E2"},
+			{id = "balar", stone = "I5E3"}, {id = "grif", stone = "I5E3"}}) do
+			local row = nil
+			for _, r in ipairs(Drops.bosses) do
+				if r.boss == case.id then
+					row = r
+				end
+			end
+			AT_Check(row ~= nil and row.live, case.id .. " loot row is off")
+			local seen = {}
+			for _ = 1, 400 do
+				local n = 0
+				for _, hit in ipairs(Drops.rollBoss(row.groups, 3, Drops.random, Drops.randomInt)) do
+					if hit.entry.code == case.stone then
+						n = n + hit.count
+					end
+				end
+				AT_Check(math.type(n) == "integer" and n >= 0 and n <= 3, case.id .. " rolled " .. tostring(n) .. " stones")
+				seen[n] = (seen[n] or 0) + 1
+			end
+			AT_Log("INFO " .. case.id .. " " .. case.stone .. " counts in 400 rolls: 0=" .. (seen[0] or 0) .. " 1=" .. (seen[1] or 0)
+				.. " 2=" .. (seen[2] or 0) .. " 3=" .. (seen[3] or 0))
+			for n = 0, 3 do
+				AT_Check((seen[n] or 0) > 0, case.id .. " never rolled " .. n .. " stones in 400 kills")
+			end
+		end
+	end)
+
+	-- Random 100 at 3 participants: no chance group hits and the stone count rolls its top, so 3 stones from the always group.
 	AT_Test("stones_boss_drops", function()
 		for _, case in ipairs({{id = "noaru", stone = "I020"}, {id = "cospar", stone = "I5E2"}, {id = "balar", stone = "I5E3"}}) do
 			local def = Boss.get(case.id)

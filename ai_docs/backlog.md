@@ -12,12 +12,13 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     green shard / blue mana stone / purple soul gem; the Superior stone's icon is purple while its name is orange `ff8000`
     (legendary colour borrowed, not equipment); on the ground the 255/150/40 tint makes the Superior shard brown-orange,
     the Greater one is clearly blue.
-  - Boss kinds per kill: Askara, Cronk, Balar and Grif reach a mean of 7.7-7.8 (cap in `tests/drops_test.lua` raised
-    from 7 to 8) because the stone is one more `always` entry; the owner may prefer the stone in the `materials` group.
+  - Boss kinds per kill: Askara, Cronk, Balar and Grif reach a mean of 7.4-7.6 (7.7-7.8 before the 0-3 stones of
+    2026-12-10; cap in `tests/drops_test.lua` raised from 7 to 8) because the stone is one more `always` entry; the owner may prefer the stone in the `materials` group.
   - The four stock Draenei of the Bandit Camps (`ndrd`, `ndrf`, `ndrs`, `ndrw`) have no drop row, so no elixirs.
   - `war3map.wts` comment lines above `I020`'s strings still say "Reinforcement Stone" until the next World Editor save
     rewrites them (only comments; the texts are new).
-  - Stone supply: `I5E2` / `I5E3` come only from bosses (3 per kill for 3 participants), no shop; the Middlestone
+  - Stone supply: `I5E2` / `I5E3` come only from bosses (0-3 per kill for 3 participants since 2026-12-10, 1.5 on
+    average), no shop; the Middlestone
     quest keeps paying `I020`.
 - Boss uniques (2026-12-08, merged 948ebfc, `design/boss_uniques.md` "As built"): one unique per boss, the
   four new ones `I598` `I599` `I59A` `I59B`, Sting of Amatista `I02P` taken over, the Sabre's Duel, stat fixes on the old
