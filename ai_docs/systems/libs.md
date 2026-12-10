@@ -284,7 +284,21 @@ Captures `~/Downloads/claude/restoria/screens/buff_bar_toxic_cloud{,_crop}.png` 
 - Seen on the way: a `Bprg` (Purge) on the hero during the Noaru test sits in the buff row (registry side guess "not
   harmful"). Traced 2026-12-10 by reading the data: the ultimate's first wave add is Sowuh `n006` (`uabi` `Aenw,ACpu,ACrg`),
   whose creep Purge `ACpu` lands on the hero; `Bprg` is a debuff since (`HARMFUL_OVERRIDES`, autotest
-  `buff_bar_enemy_purge_debuff`, which logs `FACT purge_on_hero move speed` before and after; not run in game yet).
+  `buff_bar_enemy_purge_debuff`, which logs `FACT purge_on_hero move speed` before and after). G13 2026-12-10: a dummy's
+  `ACpu` lands `Bprg` on a hero and slows it 250 -> 150; the bar shows it in the debuff row.
+
+### G13: casting speed without a cap, fillers, small fixes, equipment slots, save slots 2 (2026-12-10, macOS)
+- Multiboards: after the vote kick board is shown, `IsMultiboardDisplayed` of the player board still returns true
+  (`FACT vote_board_hides_player_board = false`): the native reports the board's own display flag, not which board is on
+  screen (one at a time). `PlayerBoardView.cover` keeps its own state and does not rely on it.
+- Casting Speed +300 %: Soul Siphon's eight pulses come 0.125 s apart (first to 8th 0.875 s); a filler's cooldown set by
+  `BlzStartUnitAbilityCooldown` is 0.300 s at +300 % (1.200 / 0.833 / 0.750 at +25 / +80 / +100 %).
+- Nature Strike under the filler stun lock (second cast on the same target inside 10 s): no `A3E1` dummy cast, the damage
+  lands at the cast's finish with the bolt art (`cast_t1_A003_locked_hits_at_once`).
+- Save slots: the payload passes through all four name carriers `Player(12)` .. `Player(15)` (584 chars,
+  `slots_file_round_trip`); `SetHeroLevel` fires `EVENT_PLAYER_HERO_LEVEL` before it returns, so a load's own level-ups
+  never autosave; the open pet bag's mirror read without switching bags equals the pet's slots (`slots_autosave`).
+- Broken JASS in a preload file: see "Files and sync" (crash, and the `reading.txt` guard proven across a real crash).
 
 ### Hold to move arrows (2026-12-04, run in game on macOS)
 Captures `~/Downloads/claude/restoria/screens/hold_move_arrows{,_t45,_t54}{,_crop}.png`, test `hold_move_arrows_screenshot`.

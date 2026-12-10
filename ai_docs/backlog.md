@@ -151,7 +151,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
   all). ~~Open: a `Bprg` (Purge) on the hero during the Noaru Starfall test sits in the buff row (registry side guess "not
   harmful"); who applied it is not traced~~ (2026-12-10, `fix/small-fixes-4`: Sowuh `n006`, the first add of Noaru's
   ultimate wave, casts the creep Purge `ACpu`; `Bprg` is a debuff by `HARMFUL_OVERRIDES`; autotest
-  `buff_bar_enemy_purge_debuff`, not run in game yet). Left: the Bard's ally dispel `A00S` (`AIlp` base) links `Bprg`
+  `buff_bar_enemy_purge_debuff`, passes in game G13 2026-12-10). Left: the Bard's ally dispel `A00S` (`AIlp` base) links `Bprg`
   too; if the engine leaves `Bprg` on the ally, the bar shows it as a debuff (the bar has no per-caster side).
   Bar times of 3600 s or more are dropped (`HELD`).
 - Player board (2026-12-07, branch `feat/board`, `systems/quests_and_world.md` "Player board"): ~~not run in game~~
@@ -173,7 +173,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     Venom (life 10). Owner to decide each.
   - ~~Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
     its start~~ (2026-12-10, `fix/small-fixes-4`: the vote board covers the player board until the vote ends; autotest
-    `vote_kick_board_stays_up`, not run in game yet).
+    `vote_kick_board_stays_up`, passes in game G13 2026-12-10).
 - Multiplayer (owner): none of the 2026-12-07 changes ran with a second player: board per player, boss loot participants
   from real players, buff bar and arrows visible only to their owner, hold to move.
 - Frozen Fields teleport (2026-12-03, branch `feat/tp-frozen-fields`): button "Frozen Fields (40th level)" in the Icy
@@ -557,8 +557,8 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
   crashes the game: the last `INFO PROBE` line names it; fallback is a read guard (write `reading.txt` = slot number
   before each local read, empty after the boot; at the next start a slot named there is skipped and shown as damaged
   until `-delete #N`).
-- Save slots autosave (`feat/save-slots-2`, not run in game): run `--only slots_autosave_data,slots_autosave`. Assumed,
-  not verified: `SetHeroLevel` fires `EVENT_PLAYER_HERO_LEVEL` synchronously, so the load's own level-ups are ignored
+- Save slots autosave (`feat/save-slots-2`; G13 2026-12-10: `slots_autosave_data`, `slots_autosave` pass in game, the
+  level-up assumption held). Was assumed: `SetHeroLevel` fires `EVENT_PLAYER_HERO_LEVEL` synchronously, so the load's own level-ups are ignored
   (`slots_autosave` checks "the levels a load sets do not autosave"; if events come later, a load also refreshes the
   autosave with the loaded hero, harmless). Owner question: should the autosave bind items like `-save`
   (`SaveSlots.AUTOSAVE_BINDS`, now false: the autosave holds only items already bound, so a fresh drop stays tradeable but
@@ -598,10 +598,9 @@ Every bug from the first pass is fixed (see below). The "Suspicious code" sectio
     makes fillers feel sluggish (spell queue, open question 3).
 
 - Base hero fillers (2026-12-10, `design/caster_rebalance.md` 7, branch `feat/base-hero-fillers`): A000 Weak healing,
-  A001 Magical strike and A003 Nature Strike are fillers. Not run in game: `cast_t1_data`, `cast_t1_A000`, `cast_t1_A001`,
-  `cast_t1_A003`, `heal_high_elf_a000`, `cs_casting_speed` (now casts A01M Fire Magic on a Mage) and
-  `elf_strikes_scale_with_level` carry the new numbers. Needs the owner's
-  eyes: a locked Nature Strike has no missile (bolt art on the target instead).
+  A001 Magical strike and A003 Nature Strike are fillers. G13 2026-12-10: `cast_t1_*`, `heal_high_elf_a000`,
+  `cs_casting_speed`, `elf_strikes_scale_with_level` pass in game; `cast_t1_A003_locked_hits_at_once` shows a locked
+  Nature Strike has no missile and lands at the finish. Needs the owner's eyes: the bolt art of a locked cast.
 
 ## Decisions for the owner
 - Avoidance cap (2026-12-07, `feat/combat-stats`): Dodge + Parry together avoid at most 50 % of auto attacks
