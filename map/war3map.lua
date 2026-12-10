@@ -26635,7 +26635,9 @@ do
 	end
 
 	-- Returns the code, the hero and its level, or nil and the message; binds every saved item to the player.
-	function SaveLoad.codeFor(p)
+	-- opts.onlyBound: bind nothing and leave out items not bound to p, so the code cannot dupe them.
+	function SaveLoad.codeFor(p, opts)
+		local onlyBound = opts ~= nil and opts.onlyBound
 		local pid = GetConvertedPlayerId(p)
 		local hero = udg_HeroPlayer[pid]
 		local pet = udg_Pet[pid]
@@ -26655,23 +26657,24 @@ do
 		for i = 1, #skills do
 			values[#values + 1] = Professions.levelOf(hero, skills[i])
 		end
-		for slot = 0, HERO_SLOTS - 1 do
-			local it = UnitItemInSlot(hero, slot)
+		local function take(it)
+			if it ~= nil and onlyBound and Items.ownerOf(it) ~= p then
+				it = nil
+			end
 			pushItem(values, it)
-			if it ~= nil then
+			if it ~= nil and not onlyBound then
 				Items.bind(it, p)
 			end
+		end
+		for slot = 0, HERO_SLOTS - 1 do
+			take(UnitItemInSlot(hero, slot))
 		end
 		if pet ~= nil then
 			s__Bag_setCurrentBag(pet, 0)
 		end
 		for bag = 0, BAGS - 1 do
 			for slot = 0, BAG_SLOTS - 1 do
-				local it = pet ~= nil and s__Bag_getItem(pet, bag, slot) or nil
-				pushItem(values, it)
-				if it ~= nil then
-					Items.bind(it, p)
-				end
+				take(pet ~= nil and s__Bag_getItem(pet, bag, slot) or nil)
 			end
 		end
 		return SaveCodec.encode(values, GetPlayerName(p)), hero, GetHeroLevel(hero)
@@ -27392,6 +27395,7 @@ SaveSlots = {
 	AUTOSAVE = true,
 	AUTOSAVE_PERIOD = 600.0,
 	AUTOSAVE_LEVEL_DELAY = 1.0,
+	AUTOSAVE_BINDS = false,
 }
 
 do
@@ -27916,7 +27920,7 @@ do
 			or GetPlayerSlotState(p) ~= PLAYER_SLOT_STATE_PLAYING then
 			return false
 		end
-		local code, hero, level = SaveLoad.codeFor(p)
+		local code, hero, level = SaveLoad.codeFor(p, {onlyBound = not SaveSlots.AUTOSAVE_BINDS})
 		if code == nil then
 			return false
 		end

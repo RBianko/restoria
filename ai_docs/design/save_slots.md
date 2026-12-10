@@ -492,7 +492,8 @@ Section 3 with UI v1 (stock dialog); v2 (frame window) not built. Differences fr
 - **Autosave** (owner, round 2): one separate slot per player named `autosave` (`autosave.txt`, the eleventh line of
   the synced slot table), never one of the ten manual slots and never written over one. Every 10 min
   (`SaveSlots.AUTOSAVE_PERIOD`, one synced periodic timer) and 1 s after the hero's level-up the current hero is written
-  there, computed in synced context like `-save` (it binds the hero's items too) with only the file write local; one
+  there, computed in synced context like `-save` with only the file write local (round-2 review: it binds nothing and
+  saves only items already bound to the player, `SaveSlots.AUTOSAVE_BINDS = false`, owner question open); one
   grey "Autosaved." line. `SaveSlots.AUTOSAVE = false` switches it off (the autotest harness does, `slots_autosave`
   turns it on for itself). `-save autosave` is refused; `-load autosave` and a menu line (after the manual slots) load
   it without binding the hero to it; `-saves` marks it "(automatic)"; `-delete autosave` empties it with a backup.

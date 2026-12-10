@@ -6,6 +6,7 @@ SaveSlots = {
 	AUTOSAVE = true,
 	AUTOSAVE_PERIOD = 600.0,
 	AUTOSAVE_LEVEL_DELAY = 1.0,
+	AUTOSAVE_BINDS = false,
 }
 
 do
@@ -530,7 +531,7 @@ do
 			or GetPlayerSlotState(p) ~= PLAYER_SLOT_STATE_PLAYING then
 			return false
 		end
-		local code, hero, level = SaveLoad.codeFor(p)
+		local code, hero, level = SaveLoad.codeFor(p, {onlyBound = not SaveSlots.AUTOSAVE_BINDS})
 		if code == nil then
 			return false
 		end

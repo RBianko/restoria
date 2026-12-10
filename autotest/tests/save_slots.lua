@@ -365,6 +365,7 @@ do
 		AT_Equal(AT_AutosaveDefault, true, "autosave is on in the map (the harness turns it off for other tests)")
 		AT_Equal(SaveSlots.AUTOSAVE_PERIOD, 600.0, "autosave every 10 min")
 		AT_Equal(SlotFormat.AUTOSAVE_NAME, "autosave", "slot name")
+		AT_Equal(SaveSlots.AUTOSAVE_BINDS, false, "the autosave binds nothing")
 	end)
 
 	AT_Test("slots_autosave", function()
@@ -416,6 +417,41 @@ do
 			AT_Equal(SaveSlots.autosaved(P), false, "gone")
 			chat("-load autosave")
 			AT_Equal(lastMessage(), "No autosave yet: it is written every 10 min and on level-up.", "nothing to load")
+
+			local owner = udg_HeroPlayer[1]
+			local loose = CreateItem(FourCC("I00H"), GetUnitX(owner), GetUnitY(owner))
+			UnitAddItem(owner, loose)
+			AT_Check(UnitHasItem(owner, loose) and Items.ownerOf(loose) == nil, "an unbound drop in the hero's slots")
+			local kept = CreateItem(FourCC("I017"), GetUnitX(owner), GetUnitY(owner))
+			Items.bind(kept, P)
+			UnitAddItem(owner, kept)
+			AT_Check(UnitHasItem(owner, kept), "a bound item in the hero's slots")
+			AT_Check(SaveSlots.autosave(P), "autosaved")
+			AT_Equal(Items.ownerOf(loose), nil, "the autosave binds nothing")
+			local data = SaveLoad.inspect(SaveSlots.autosaved(P).code, GetPlayerName(P))
+			local function has(list, code)
+				for i = 1, #list do
+					if list[i] and list[i].id == FourCC(code) then
+						return true
+					end
+				end
+				return false
+			end
+			AT_Check(not has(data.heroItems, "I00H") and has(data.heroItems, "I017"), "only the bound item is in the code")
+			chat("-load autosave")
+			AT_Wait(0.3)
+			SetUnitInvulnerable(udg_HeroPlayer[1], true)
+			local function boundCount(code)
+				local n = 0
+				for _, it in ipairs(Items.boundTo(P)) do
+					if GetItemTypeId(it) == FourCC(code) then
+						n = n + 1
+					end
+				end
+				return n
+			end
+			AT_Equal(boundCount("I00H"), 0, "the unbound drop does not come back")
+			AT_Equal(boundCount("I017"), 1, "the bound item comes back once")
 		end)
 		SaveSlots.AUTOSAVE = false
 		SaveSlots.AUTOSAVE_PERIOD = 600.0

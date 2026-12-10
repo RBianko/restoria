@@ -175,7 +175,9 @@ function GetUnitTypeId(u) return FourCC(u.type) end
 local current = {}
 local loaded = {}
 SaveLoad = {}
-function SaveLoad.codeFor(p)
+local codeOpts = {}
+function SaveLoad.codeFor(p, opts)
+	codeOpts[#codeOpts + 1] = opts or "none"
 	local hero = udg_HeroPlayer[p.index + 1]
 	if hero == nil then return nil, "Nothing to save: pick a hero first." end
 	return "code-" .. hero.type .. "-" .. hero.level .. "-" .. p.name, hero, hero.level
@@ -201,6 +203,7 @@ dofile(root .. "/src/systems/save_load/slot_sync.lua")
 dofile(root .. "/src/systems/save_load/save_slots.lua")
 eq(SaveSlots.AUTOSAVE, true, "autosave on in the map")
 eq(SaveSlots.AUTOSAVE_PERIOD, 600.0, "autosave every 10 min")
+eq(SaveSlots.AUTOSAVE_BINDS, false, "autosave binds nothing by default")
 
 local P, Q = Player(0), Player(1)
 local CARRIER = 1097690227
@@ -479,6 +482,7 @@ writes = {}
 udg_HeroPlayer[1].level = 21
 advance(5)
 eq(autosaveWrites(), 1, "the timer autosaved once")
+eq(codeOpts[#codeOpts].onlyBound, true, "the autosave code holds only bound items and binds nothing")
 eq(last(), "|cff999999Autosaved.|r", "one short line")
 eq(SaveSlots.autosaved(P).level, 21, "table updated")
 eq(SaveSlots.slots(P)[2].level, 20, "the manual slot untouched")
@@ -534,7 +538,13 @@ eq(table.concat(writes, ","), "Auto\\Tester\\backup\\autosave.txt,Auto\\Tester\\
 say(P, "-load autosave")
 eq(last(), "No autosave yet: it is written every 10 min and on level-up.", "no autosave")
 
+codeOpts = {}
+say(P, "-save main")
+eq(codeOpts[1], "none", "-save builds its code as before")
+SaveSlots.AUTOSAVE_BINDS = true
 eq(SaveSlots.autosave(P), true, "autosave again")
+eq(codeOpts[2].onlyBound, false, "AUTOSAVE_BINDS: the autosave binds like -save")
+SaveSlots.AUTOSAVE_BINDS = false
 cache = {}
 SaveSlots.reload(P)
 advance(0.2)
