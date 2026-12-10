@@ -144,11 +144,12 @@ class Drops(unittest.TestCase):
         for path in sorted((ROOT / "src/bosses").glob("*.lua")):
             for boss, level in re.findall(r'id = "(\w+)",.*?level = (\d+),', path.read_text(encoding="utf-8"), re.S):
                 levels.setdefault(boss, int(level))
-        askara_set = {"I03Q", "I03R", "I03S"}
+        # Scout's Staff became level 15 (the level in its name) after Taro's table was built on its old level 10.
+        above = {"askara": {"I03Q", "I03R", "I03S"}, "taro": {"I02G"}}
         for boss, row in BOSSES.items():
             for *_, items in row:
                 for code, _, _ in items:
-                    if boss == "askara" and code in askara_set:
+                    if code in above.get(boss, set()):
                         continue
                     self.assertLessEqual(ITEMS[code].get("ihtp", 1), levels[boss], f"{boss} (level {levels[boss]}) drops {code}")
 
@@ -282,7 +283,7 @@ class StatLines(unittest.TestCase):
         self.assertEqual(chest, [])
         bow = item_style.item_stat_problems("TEST", 35, "shield slot", ["Left Hand", "[Stats]", "+30 Damage", "+20 Agility", "+5% Parry"], {"parry": 0.05})
         self.assertTrue(any("not allowed" in p for p in bow), bow)
-        arrows = item_style.item_stat_problems("TEST", 35, "one-hand", ["Right hand", "[Stats]", "+30 Damage", "+20 Agility", "+5% Parry"], {"parry": 0.05})
+        arrows = item_style.item_stat_problems("TEST", 35, "main hand", ["Main Hand", "[Stats]", "+30 Damage", "+20 Agility", "+5% Parry"], {"parry": 0.05})
         self.assertTrue(any("not allowed" in p for p in arrows), arrows)
         gloves = stat_problems(["+20 Agility", "+5% Attack Speed", "+5% Parry"], slot="gloves", row={"parry": 0.05})
         self.assertTrue(any("not allowed" in p for p in gloves), gloves)
@@ -367,8 +368,7 @@ class StatLines(unittest.TestCase):
         self.assertTrue(any("R6 Damage is not allowed on ['neck']" in p for p in low), low)
 
 
-HEADS = {"one-hand": "Weapons", "two-hand": "Two-Handed", "shield slot": "Left Hand", "chest": "Breast", "boots": "Shoes",
-         "neck": "Neck", "ring": "Ring", "gloves": "Gloves", "belt": "Belt", "head": "Head", "cloak": "Spine"}
+HEADS = {slot: label for slot, label in item_style.SLOT_LABELS.items()}
 
 
 def tooltip(slot, lines, head=None):
@@ -525,6 +525,46 @@ class SignatureRules(unittest.TestCase):
                 shown = {n: v for n, v, _ in item_style.stat_lines(lines)}
                 found.append((code, STYLE.slot(code), shown.get("Dodge", 0) / 100, shown.get("Parry", 0) / 100, "Unique" in lines))
         self.assertLess(item_style.best_avoidance(found)[0], item_style.MAX_AVOIDANCE)
+
+    def test_slot_labels(self):
+        self.assertEqual(item_style.slot_lint(STYLE), [])
+        self.assertEqual(item_style.slots_ops(STYLE), [])
+        self.assertEqual(set(item_style.SLOT_LABELS), set(item_style.SLOT_OF.values()))
+        text = "|cFF77BBFFRight hand |r|n|cffffcc00[Stats]|r|n+10 Damage"
+        bad = item_style.slot_label_problems("TEST", "main hand", "ides", text)
+        self.assertTrue(any("is not the main hand label" in p for p in bad), bad)
+        fixed = item_style.labeled(text, "main hand")
+        self.assertEqual(fixed, "|cff77bbffMain Hand|r|n|cffffcc00[Stats]|r|n+10 Damage")
+        self.assertEqual(item_style.slot_label_problems("TEST", "main hand", "ides", fixed), [])
+        self.assertTrue(item_style.slot_label_problems("TEST", "one-hand", "ides", fixed))
+        self.assertTrue(item_style.slot_label_problems("TEST", None, "ides", fixed))
+        for code in STYLE.items:
+            if STYLE.is_recipe(code):
+                self.assertNotIn(STYLE.tooltip_lines(code)[0], ("Main Hand", "One-Hand", "Off Hand", "Two-Hand", "Chest", "Cloak"))
+
+    def test_required_level_is_the_level_in_the_name(self):
+        self.assertEqual(item_style.level_lint(STYLE), [])
+        self.assertEqual(item_style.levels_ops(STYLE), [])
+        self.assertEqual({c: STYLE.items[c]["ihtp"] for c in ("I00F", "I02G", "I013")}, {"I00F": 5, "I02G": 15, "I013": 20})
+        self.assertIsNone(item_style.name_level(STYLE, "I01A"))
+        self.assertEqual(STYLE.items["I01A"]["ihtp"], 1)
+        named = [c for c in STYLE.items if item_style.name_level(STYLE, c) is not None]
+        self.assertGreater(len(named), 100)
+
+    def test_main_hand(self):
+        main = {"I00H", "I02G", "I031", "I03B", "I03R", "I504", "I01P", "I01R", "I03U"}
+        self.assertEqual({c for c in STYLE.items if STYLE.is_equipment(c) and STYLE.slot(c) == "main hand"}, main)
+        for code in main:
+            self.assertEqual((STYLE.items[code]["ilev"], STYLE.items[code]["ilvo"]), (4, 4), code)
+        self.assertEqual(item_style.slot_words("main hand", ["Damage"]), {"main hand", "physical weapon"})
+        self.assertEqual(item_style.slot_words("one-hand", ["Damage"]), {"one-hand", "physical weapon", "melee weapon"})
+        self.assertEqual(item_style.slot_words("main hand", ["Spell Power"]), {"main hand", "magic weapon"})
+        self.assertEqual(item_style.budget(40, "main hand", False), item_style.budget(40, "one-hand", False))
+        self.assertEqual(item_style.slot_kind("main hand", ["Damage"]), "one-hand physical")
+        self.assertEqual(item_style.slot_kind("main hand", ["Heal Power"]), "one-hand magic")
+        self.assertAlmostEqual(item_style.best_avoidance([("M", "main hand", 0.1, 0, False)])[0], 0.1)
+        kit = [("M", "main hand", 0.1, 0, False), ("S", "shield slot", 0, 0.1, False)]
+        self.assertEqual(item_style.best_avoidance(kit)[1], ("M", "S"))
 
     def test_uniques_keep_their_rules(self):
         self.assertEqual(item_style.item_tag(27, "shield slot", STYLE.tooltip_lines("I59B")), "unique")
@@ -753,6 +793,24 @@ class CreepResourcesElixirsStones(unittest.TestCase):
             self.assertEqual(stones, {want[boss]}, boss)
         for unit, row in CREEPS.items():
             self.assertFalse({code for *_, items in row for code, _ in items} & set(self.STONES), unit)
+
+
+class BenchLoadouts(unittest.TestCase):
+    HANDS = {"main hand", "one-hand", "shield slot", "two-hand"}
+
+    def test_every_loadout_is_a_legal_kit(self):
+        text = lua("autotest/bench/data.lua").split("BenchData.LOADOUTS = {")[1]
+        rows = re.findall(r"\[(\d+)\] = \{([^}]*)\}", text.split("\n}\n")[0])
+        self.assertGreater(len(rows), 30)
+        kits = {tuple(sorted(kit)) for kit in item_style.WEAPON_KITS}
+        for tier, body in rows:
+            codes = re.findall(r'"(\w{4})"', body)
+            with self.subTest(tier=tier, kit=codes):
+                self.assertEqual(len(codes), item_style.KIT_SIZE)
+                slots = [STYLE.slot(c) for c in codes]
+                self.assertIn(tuple(sorted(s for s in slots if s in self.HANDS)), kits)
+                for slot, count in item_style.KIT_LIMITS.items():
+                    self.assertLessEqual(slots.count(slot), count, slot)
 
 
 if __name__ == "__main__":

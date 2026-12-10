@@ -61,7 +61,7 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     117-143 (`item_style.UNIQUE_REPRICE`); the uniques design should re-price it (e.g. +60 %, 142 VP) and drop the allowance.
   - Wooden Bow `I00I` (level 5, unchanged): the tooltip says +3 Agility, its `A00C` gives +5 (35 VP, window 27-33 by the
     ability); give it `A00B` (+3) or change the tooltip. The lint compares ability stat names only.
-  - Rookie Gloves `I00F`: name and band say level 5, `ihtp` (required level) is 1.
+  - ~~Rookie Gloves `I00F`: name and band say level 5, `ihtp` (required level) is 1.~~ (2026-12-10, `feat/equipment-slots`: life 5)
   - ~~`game_systems.md` "Combat stats" > Sources still names "Gravewatch Bulwark 3 `parry` 0.05"~~ (corrected at the merge).
   - Vault: run `tools/vault_export.py` in the main checkout (items get `tag`), one `6 Changelog.md` line; the owner's
     eyes on a real hover of the other new tooltips (captured by script: `I513`, `I512`, `I03R`, `I58C`, `I00L` and the
@@ -163,9 +163,14 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     (2026-12-08, branch `feat/gs-on-vp`: GS = the sum of the equipment Value Points from `src/generated/item_values.lua`,
     anything else 0; G10 2026-12-08: `board_*` green, the `board` capture shows four-digit GS (1242, 1049, 1071) inside
     the column.)
-  - Pickup level gate (item life) differs from the level in the name: Rookie Gloves (5th level) `I00F` life 1, Amulet of Noaru
-    (20th level) `I013` life 15, `I02G` (15th level) life 10; `I005` / `I00E` need hero level 75 to pick up (their life is the
-    stock 75). GS no longer reads the life.
+  - ~~Pickup level gate (item life) differs from the level in the name: Rookie Gloves (5th level) `I00F` life 1, Amulet of Noaru
+    (20th level) `I013` life 15, `I02G` (15th level) life 10~~ (2026-12-10, `feat/equipment-slots`: life = the level in the
+    name for every item but recipes, `item_style.py` lint `level_lint`; Taro (12) still drops the Scout's Staff, now level 15,
+    exempt in `test_no_boss_entry_above_the_boss_level` until the owner decides).
+  - Items without a level in the name keep a life that looks like a stock leftover: `I005` Stone of Life, `I00E` Talisman of
+    the Forest, Magia `I00M` / `I00R` / `I00T`, shards `I00N`-`I00Q` (life 75, so a hero below 75 cannot pick them up), the
+    profession books `I001`-`I004`, `I00S`, `I00U`-`I00Z` (life 5, their tooltip says "Required: 10 Level"), `I02E` Spider
+    Venom (life 10). Owner to decide each.
   - ~~Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
     its start~~ (2026-12-10, `fix/small-fixes-4`: the vote board covers the player board until the vote ends; autotest
     `vote_kick_board_stays_up`, not run in game yet).

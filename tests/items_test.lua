@@ -134,7 +134,7 @@ pickup(hero, rings[1])
 pickup(hero, rings[2])
 log = {}
 pickup(hero, rings[3])
-expect("msg:|cffffcc00Only two types of this item can be equipped. (Ring)|r", "third ring rejected by the slot table")
+expect("msg:|cffffcc00Both ring slots are taken.|r", "third ring rejected by the slot table")
 pickup(pet, rings[3])
 expect("craft,gold,stats,sets,changed:U002", "pet ignores slot rules")
 UnitRemoveItem(pet, rings[3])
@@ -142,7 +142,15 @@ UnitRemoveItem(hero, rings[1])
 UnitRemoveItem(hero, rings[2])
 log = {}
 
-local function slotCase(holding, picked, expected, label)
+local function mainHand() return item("I00H", ITEM_TYPE_CHARGED, 4) end
+local function oneHand() return item("I006", ITEM_TYPE_CHARGED, 1) end
+local function shield() return item("I009", ITEM_TYPE_CHARGED, 2) end
+local function twoHand() return item("I0TH", ITEM_TYPE_CHARGED, 3) end
+local function gold(text) return "msg:|cffffcc00" .. text .. "|r" end
+local TWO_HANDED, HANDS_FULL = gold("Two-handed weapon equipped."), gold("Both hands are full.")
+local MAIN_TAKEN, OFF_TAKEN = gold("Main hand is taken."), gold("Off hand is taken.")
+local NEEDS_BOTH = gold("A two-handed weapon needs both hands free.")
+local function handCase(holding, picked, expected, label)
 	local h = unit("H001", players[1], 99)
 	udg_HeroPlayer[1] = h
 	for i = 1, #holding do
@@ -151,21 +159,51 @@ local function slotCase(holding, picked, expected, label)
 	pickup(h, picked)
 	local got = log[1]
 	log = {}
-	assert(got == expected, label .. ": expected " .. tostring(expected) .. ", got " .. tostring(got))
+	local refused = not UnitHasItem(h, picked)
+	if expected == "craft" then
+		assert(got == "craft" and not refused, label .. ": expected the item kept, got " .. tostring(got))
+	else
+		assert(refused and got == expected, label .. ": expected " .. tostring(expected) .. ", got " .. tostring(got))
+	end
 end
-local function oneHand() return item("I006", ITEM_TYPE_CHARGED, 1) end
-local function shield() return item("I009", ITEM_TYPE_CHARGED, 2) end
-local function twoHand() return item("I0TH", ITEM_TYPE_CHARGED, 3) end
-slotCase({oneHand(), oneHand()}, oneHand(), "msg:|cffffcc00You can only equip one type of this item. (Right or left hand)|r", "three one-hand")
-slotCase({twoHand()}, oneHand(), "msg:|cffffcc00You can only equip one type of this item. (Right or left hand)|r", "one-hand with two-hand")
-slotCase({oneHand(), shield()}, oneHand(), "msg:|cffffcc00You can only equip one type of this item. (Right or left hand)|r", "two one-hand and shield")
-slotCase({oneHand()}, oneHand(), "craft", "two one-hand allowed")
-slotCase({oneHand()}, twoHand(), "msg:|cffffcc00You can only equip one type of this item. (Right and left hand)|r", "two-hand with one-hand")
-slotCase({shield()}, twoHand(), "msg:|cffffcc00You can only equip one type of this item. (Right and left hand)|r", "two-hand with shield")
-slotCase({oneHand(), oneHand()}, shield(), "msg:|cffffcc00You can only equip one type of this item. (Left hand)|r", "shield with two one-hand")
-slotCase({twoHand()}, shield(), "msg:|cffffcc00You can only equip one type of this item. (Left hand)|r", "shield with two-hand")
-slotCase({item("I015", ITEM_TYPE_PERMANENT, 0)}, item("I00K", ITEM_TYPE_PERMANENT, 0), "msg:|cffffcc00You can only equip one type of this item. (Helmet)|r", "second helmet")
-slotCase({item("I014", ITEM_TYPE_POWERUP, 3)}, item("I014", ITEM_TYPE_POWERUP, 3), "msg:|cffffcc00You can only equip one type of this item. (Belt)|r", "second belt")
+handCase({}, mainHand(), "craft", "main hand alone")
+handCase({mainHand()}, oneHand(), "craft", "main hand + one-hand")
+handCase({oneHand()}, mainHand(), "craft", "one-hand + main hand")
+handCase({mainHand()}, shield(), "craft", "main hand + off hand")
+handCase({shield()}, mainHand(), "craft", "off hand + main hand")
+handCase({oneHand()}, oneHand(), "craft", "one-hand x2")
+handCase({oneHand()}, shield(), "craft", "one-hand + off hand")
+handCase({shield()}, oneHand(), "craft", "off hand + one-hand")
+handCase({}, twoHand(), "craft", "two-hand alone")
+handCase({mainHand()}, mainHand(), MAIN_TAKEN, "main hand x2")
+handCase({mainHand(), oneHand()}, mainHand(), MAIN_TAKEN, "main hand with main hand + one-hand")
+handCase({twoHand()}, mainHand(), TWO_HANDED, "main hand with two-hand")
+handCase({oneHand(), oneHand()}, mainHand(), HANDS_FULL, "main hand with one-hand x2")
+handCase({oneHand(), shield()}, mainHand(), HANDS_FULL, "main hand with one-hand + off hand")
+handCase({twoHand()}, oneHand(), TWO_HANDED, "one-hand with two-hand")
+handCase({oneHand(), oneHand()}, oneHand(), HANDS_FULL, "three one-hand")
+handCase({oneHand(), shield()}, oneHand(), HANDS_FULL, "one-hand with one-hand + off hand")
+handCase({mainHand(), shield()}, oneHand(), HANDS_FULL, "one-hand with main hand + off hand")
+handCase({mainHand(), oneHand()}, oneHand(), HANDS_FULL, "one-hand with main hand + one-hand")
+handCase({twoHand()}, shield(), TWO_HANDED, "off hand with two-hand")
+handCase({shield()}, shield(), OFF_TAKEN, "off hand x2")
+handCase({oneHand(), oneHand()}, shield(), HANDS_FULL, "off hand with one-hand x2")
+handCase({mainHand(), oneHand()}, shield(), HANDS_FULL, "off hand with main hand + one-hand")
+handCase({twoHand()}, twoHand(), TWO_HANDED, "two-hand x2")
+handCase({mainHand()}, twoHand(), NEEDS_BOTH, "two-hand with main hand")
+handCase({oneHand()}, twoHand(), NEEDS_BOTH, "two-hand with one-hand")
+handCase({shield()}, twoHand(), NEEDS_BOTH, "two-hand with off hand")
+for _, case in ipairs({
+	{ITEM_TYPE_PERMANENT, 0, "Head slot is taken."}, {ITEM_TYPE_PERMANENT, 1, "Chest slot is taken."},
+	{ITEM_TYPE_PERMANENT, 2, "Boots slot is taken."}, {ITEM_TYPE_CHARGED, 0, "Cloak slot is taken."},
+	{ITEM_TYPE_POWERUP, 0, "Gloves slot is taken."}, {ITEM_TYPE_POWERUP, 2, "Neck slot is taken."},
+	{ITEM_TYPE_POWERUP, 3, "Belt slot is taken."},
+}) do
+	handCase({}, item("I0S1", case[1], case[2]), "craft", case[3] .. " (first)")
+	handCase({item("I0S1", case[1], case[2])}, item("I0S2", case[1], case[2]), gold(case[3]), case[3])
+end
+handCase({item("I00A", ITEM_TYPE_POWERUP, 1)}, item("I00C", ITEM_TYPE_POWERUP, 1), "craft", "two rings")
+handCase({item("I00A", ITEM_TYPE_POWERUP, 1), item("I00C", ITEM_TYPE_POWERUP, 1)}, item("I00D", ITEM_TYPE_POWERUP, 1), gold("Both ring slots are taken."), "third ring")
 udg_HeroPlayer[1] = hero
 
 local amulet = item("I013", ITEM_TYPE_POWERUP, 2, 5)

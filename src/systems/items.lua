@@ -13,37 +13,45 @@ do
 		{slot = "oneHand", itemType = ITEM_TYPE_CHARGED, level = 1},
 		{slot = "shield", itemType = ITEM_TYPE_CHARGED, level = 2},
 		{slot = "twoHand", itemType = ITEM_TYPE_CHARGED, level = 3},
+		{slot = "mainHand", itemType = ITEM_TYPE_CHARGED, level = 4},
 		{slot = "gloves", itemType = ITEM_TYPE_POWERUP, level = 0},
 		{slot = "ring", itemType = ITEM_TYPE_POWERUP, level = 1},
 		{slot = "amulet", itemType = ITEM_TYPE_POWERUP, level = 2},
 		{slot = "belt", itemType = ITEM_TYPE_POWERUP, level = 3},
 	}
 
+	local TWO_HANDED = GOLD .. "Two-handed weapon equipped.|r"
+	local HANDS_FULL = GOLD .. "Both hands are full.|r"
+
 	-- Counts include the picked item; the first rule whose counts are all reached rejects it.
+	-- "hands" counts main hand, one-hand and shield items (a two-hand weapon is not among them).
 	local EQUIPMENT_RULES = {
-		helmet = {{need = {{"helmet", 2}}, message = "|cffffcc00You can only equip one type of this item. (Helmet)|r"}},
-		chest = {{need = {{"chest", 2}}, message = "|cffffcc00Only one type of this item can be equipped. (Chest)|r"}},
-		boots = {{need = {{"boots", 2}}, message = "|cffffcc00Only one type of this item can be equipped. (Boots)|r"}},
-		cloak = {{need = {{"cloak", 2}}, message = "|cffffcc00You can only equip one type of this item. (Cloak)|r"}},
+		helmet = {{need = {{"helmet", 2}}, message = GOLD .. "Head slot is taken.|r"}},
+		chest = {{need = {{"chest", 2}}, message = GOLD .. "Chest slot is taken.|r"}},
+		boots = {{need = {{"boots", 2}}, message = GOLD .. "Boots slot is taken.|r"}},
+		cloak = {{need = {{"cloak", 2}}, message = GOLD .. "Cloak slot is taken.|r"}},
+		mainHand = {
+			{need = {{"twoHand", 1}}, message = TWO_HANDED},
+			{need = {{"mainHand", 2}}, message = GOLD .. "Main hand is taken.|r"},
+			{need = {{"hands", 3}}, message = HANDS_FULL},
+		},
 		oneHand = {
-			{need = {{"oneHand", 3}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
-			{need = {{"twoHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
-			{need = {{"oneHand", 2}, {"shield", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right or left hand)|r"},
+			{need = {{"twoHand", 1}}, message = TWO_HANDED},
+			{need = {{"hands", 3}}, message = HANDS_FULL},
 		},
 		twoHand = {
-			{need = {{"twoHand", 2}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
-			{need = {{"oneHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
-			{need = {{"shield", 1}}, message = "|cffffcc00You can only equip one type of this item. (Right and left hand)|r"},
+			{need = {{"twoHand", 2}}, message = TWO_HANDED},
+			{need = {{"hands", 1}}, message = GOLD .. "A two-handed weapon needs both hands free.|r"},
 		},
 		shield = {
-			{need = {{"shield", 2}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
-			{need = {{"oneHand", 2}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
-			{need = {{"twoHand", 1}}, message = "|cffffcc00You can only equip one type of this item. (Left hand)|r"},
+			{need = {{"twoHand", 1}}, message = TWO_HANDED},
+			{need = {{"shield", 2}}, message = GOLD .. "Off hand is taken.|r"},
+			{need = {{"hands", 3}}, message = HANDS_FULL},
 		},
-		gloves = {{need = {{"gloves", 2}}, message = "|cffffcc00You can only equip one type of this item. (Gloves)|r"}},
-		ring = {{need = {{"ring", 3}}, message = "|cffffcc00Only two types of this item can be equipped. (Ring)|r"}},
-		amulet = {{need = {{"amulet", 2}}, message = "|cffffcc00You can only equip one type of this item. (Amulet)|r"}},
-		belt = {{need = {{"belt", 2}}, message = "|cffffcc00You can only equip one type of this item. (Belt)|r"}},
+		gloves = {{need = {{"gloves", 2}}, message = GOLD .. "Gloves slot is taken.|r"}},
+		ring = {{need = {{"ring", 3}}, message = GOLD .. "Both ring slots are taken.|r"}},
+		amulet = {{need = {{"amulet", 2}}, message = GOLD .. "Neck slot is taken.|r"}},
+		belt = {{need = {{"belt", 2}}, message = GOLD .. "Belt slot is taken.|r"}},
 	}
 
 	local HERO_ONLY_ITEMS = {
@@ -153,6 +161,7 @@ do
 				counts[slot] = (counts[slot] or 0) + 1
 			end
 		end
+		counts.hands = (counts.mainHand or 0) + (counts.oneHand or 0) + (counts.shield or 0)
 		for i = 1, #rules do
 			local rule = rules[i]
 			local reached = true

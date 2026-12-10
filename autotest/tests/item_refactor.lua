@@ -63,7 +63,7 @@ do
 		{code = "I008", level = 5, abilities = {"A3V4", "A05L"}, stats = {}, gains = {str = 4, lifeRegen = 3}},
 		{code = "I00A", level = 5, abilities = {"A3V6", "A00K"}, stats = {}, gains = {armor = 1, life = 50}},
 		{code = "I00D", level = 5, abilities = {"A3V5", "A3V7"}, stats = {}, gains = {int = 4, mana = 40}},
-		{code = "I00F", level = 1, abilities = {"A004", "A00B", "A3V8"}, stats = {}, gains = {str = 1, agi = 4, int = 1, attackSpeed = 0.01}},
+		{code = "I00F", level = 5, abilities = {"A004", "A00B", "A3V8"}, stats = {}, gains = {str = 1, agi = 4, int = 1, attackSpeed = 0.01}},
 		{code = "I00H", level = 5, abilities = {"A004"}, stats = {spellPower = 0.01, healPower = 0.01}, gains = {str = 1, agi = 1, int = 1}},
 		{code = "I00K", level = 5, abilities = {"A3V4", "A3V6"}, stats = {}, gains = {str = 4, armor = 1}},
 		{code = "I015", level = 5, abilities = {"A3V5", "A3V7"}, stats = {}, gains = {int = 4, mana = 40}},
@@ -79,12 +79,12 @@ do
 		{code = "I01P", level = 10, abilities = {"A00C", "A3V1"}, stats = {}, gains = {attack = 10, agi = 5}},
 		{code = "I02C", level = 10, abilities = {"A00D", "A3V2"}, stats = {}, gains = {attack = 13, str = 3}},
 		{code = "I014", level = 15, abilities = {"A05W", "A00K"}, stats = {}, gains = {str = 12, life = 50}},
-		{code = "I02G", level = 10, abilities = {"A05O"}, stats = {spellPower = 0.02, healPower = 0.02}, gains = {int = 8}},
+		{code = "I02G", level = 15, abilities = {"A05O"}, stats = {spellPower = 0.02, healPower = 0.02}, gains = {int = 8}},
 		{code = "I02H", level = 15, abilities = {"A00D", "A066", "A3V9"}, stats = {}, gains = {str = 3, armor = 2, moveSpeed = 3}},
 		{code = "I02I", level = 15, abilities = {"A00E", "A02V"}, stats = {}, gains = {attack = 15, str = 5}},
 		{code = "I02N", level = 15, abilities = {"A05O", "A077"}, stats = {}, gains = {int = 8, manaRegen = 1}},
 		{code = "I007", level = 20, abilities = {"A5IE", "A05P"}, stats = {}, gains = {str = 6, agi = 6, int = 6, life = 100}},
-		{code = "I013", level = 15, abilities = {"A05O"}, stats = {healPower = 0.06}, gains = {int = 8}},
+		{code = "I013", level = 20, abilities = {"A05O"}, stats = {healPower = 0.06}, gains = {int = 8}},
 		{code = "I01R", level = 20, abilities = {"A00C", "A3V1", "A06B"}, stats = {}, gains = {attack = 10, agi = 5, attackSpeed = 0.04}},
 		{code = "I027", level = 20, abilities = {"A05X", "A05P"}, stats = {}, gains = {str = 15, life = 100}},
 		{code = "I02O", level = 20, abilities = {"A05O", "A00L", "A3VA"}, stats = {}, gains = {int = 8, mana = 100, manaRegen = 0.40}},
@@ -300,8 +300,8 @@ do
 	end)
 
 	AT_Test("ir_stat_panel_rows", function()
-		local kit = {"I03U", "I504", "I511", "I518", "I515", "I531"}
-		local add = {critChance = 0.04, critDamage = 0.15, spellCritChance = 0.16, spellCritDamage = 0.30, castingSpeed = 0.12,
+		local kit = {"I589", "I504", "I511", "I518", "I515", "I531"}
+		local add = {critChance = 0.08, critDamage = 0.20, spellCritChance = 0.16, spellCritDamage = 0.30, castingSpeed = 0.12,
 			dodge = 0.07, parry = 0.07, spellPower = 0.16, healPower = 0.05}
 		FV_WithHero(50, function(hero)
 			local before = stats(hero)

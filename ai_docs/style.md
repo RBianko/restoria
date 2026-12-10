@@ -13,6 +13,11 @@ Applies to every system rewritten under `roadmap.md` and to all new code. Legacy
 - **Tests.** Pure logic gets plain-Lua tests in `tests/`; engine behaviour gets an in-game autotest in `autotest/tests/`.
 - **Comments** only where code would be misread otherwise, one short line, no doc blocks or section headers.
 
+## Item tooltips: slot label (owner decision 2026-12-10)
+The first tooltip line of an equipment item names its slot, exactly `|cff77bbff<Label>|r` with one of `Head`, `Chest`,
+`Boots`, `Cloak`, `Main Hand`, `One-Hand`, `Off Hand`, `Two-Hand`, `Gloves`, `Ring`, `Neck`, `Belt`, matching the item's class
+and level (`systems/game_systems.md` "Equipment"; `tools/item_style.py` lint).
+
 ## Item tooltips: stat glossary (owner decision 2026-12-02, WoW style)
 A stat after its number is written in Title Case with the full WoW-style name: `+5 Strength`, `+3 Armor`, `+5% Attack Speed`,
 `+150 Health`. One name per stat, no synonyms. Applies to item descriptions and extended tooltips (`ides`, `utub`) and to the

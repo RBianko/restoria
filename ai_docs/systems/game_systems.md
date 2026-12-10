@@ -46,7 +46,7 @@ Pickup, in order (a rejected item stops the chain: nothing later runs for it, an
 |---|---|---|
 | 1 bound | `Items.ownerOf(item)` is another player → dropped, floating text `This item *bound* to: <name>` | any unit |
 | 2 level | required hero level = item life (HP); level `< life` → dropped, floating text `Required Level: N`. The level is the unit's own, a pet `U002` included (hero level + 5, so a level-1 hero's pet carries up to level 6; owner, 2026-12-07); the hero still cannot take or use an item above its own level | any unit (non-heroes have level 0) |
-| 3 slots | `EQUIPMENT_SLOTS` / `EQUIPMENT_RULES` tables (see Equipment) → dropped, `TRIGSTR_2758..2774` to the owner | only `udg_HeroPlayer[pid]` |
+| 3 slots | `EQUIPMENT_SLOTS` / `EQUIPMENT_RULES` tables (see Equipment) → dropped, a gold message naming the cause to the owner | only `udg_HeroPlayer[pid]` |
 | 4 hero class | `HERO_ONLY_ITEMS` (`I013` → `H00G` Druid) → dropped, `This item can only be equipped by Druid` to the owner | all but pets `U002` |
 | 4b unique | `UNIQUE_ITEMS` (I03W, I03X, I03Y, I520, I521, I522, I597, I598, I599, I59A, I59B, I02P): another one already in the hero's slots → dropped, `You can equip only one Unique item.` | only `udg_HeroPlayer[pid]` |
 | 5 craft | `Craft.run(unit)` (see Craft): the hero and the pet craft together into the hero | any unit |
@@ -369,17 +369,42 @@ Sync (`SlotSync`, prefix `RSL`): at 0.5 s every client runs the boot for each us
   holds the item objects, so their handle ids are not recycled meanwhile.
 - **Item level**: required hero level is the item's life (`GetWidgetLife`). Text tags visible to everyone. Only the gate reads
   the life; the player board's GS sums the equipment Value Points instead (`systems/quests_and_world.md` "Player board").
+  The life of every item whose name ends in `(Nth level)` is N (owner 2026-12-10; fixed then: `I00F` 1 -> 5, `I02G` 10 -> 15,
+  `I013` 15 -> 20); recipes are left out (their suffix is the result's level, their life stays 1).
+  `python3 -I tools/item_style.py levels` prints the ops, its lint fails on a mismatch. Besides the gate the life is read by
+  the tools only (`item_style.Data.level` and the vault export prefer the name's level; the drop rule test compares it with
+  the boss level: Taro (12) still drops `I02G`, exempt until the owner decides). Save/load, drops, craft and quest rewards
+  create items with their default life and never set it.
 - **Slots** (only `udg_HeroPlayer[pid]`): `EQUIPMENT_SLOTS` maps item type + item level to a slot; `EQUIPMENT_RULES[slot]`
-  lists `{need = {{slot, count}, ...}, message}` checked in order, counts include the picked item:
+  lists `{need = {{slot, count}, ...}, message}` checked in order, counts include the picked item; the pseudo-slot `hands`
+  counts main hand + one-hand + shield items (owner 2026-12-10: "real slots"):
 
-| Type / level | Slot | Rejected when (first match) | Message |
-|---|---|---|---|
-| permanent 0 / 1 / 2 | helmet / chest / boots | 2 of that slot | 2774 / 2773 / 2772 |
-| charged 0 | cloak | 2 cloaks | 2758 |
-| charged 1 | one-hand | 3 one-hand; a two-hand; 2 one-hand + a shield | 2771, 2770, 2769 |
-| charged 2 | shield | 2 shields; 2 one-hand; a two-hand | 2765, 2764, 2763 |
-| charged 3 | two-hand | 2 two-hand; a one-hand; a shield | 2768, 2767, 2766 |
-| power-up 0 / 1 / 2 / 3 | gloves / ring / amulet / belt | 2 gloves / 3 rings / 2 amulets / 2 belts | 2762 / 2761 / 2760 / 2759 |
+| Type / level | Slot | Rejected when (first match) -> message |
+|---|---|---|
+| permanent 0 / 1 / 2 | helmet / chest / boots | 2 of that slot -> `Head slot is taken.` / `Chest slot is taken.` / `Boots slot is taken.` |
+| charged 0 | cloak | 2 cloaks -> `Cloak slot is taken.` |
+| charged 4 | mainHand (wands, staves, arrows) | a two-hand -> `Two-handed weapon equipped.`; 2 main hand -> `Main hand is taken.`; 3 hands -> `Both hands are full.` |
+| charged 1 | oneHand | a two-hand -> `Two-handed weapon equipped.`; 3 hands -> `Both hands are full.` |
+| charged 2 | shield (off hand: shields, orbs, bows) | a two-hand -> `Two-handed weapon equipped.`; 2 shields -> `Off hand is taken.`; 3 hands -> `Both hands are full.` |
+| charged 3 | twoHand | 2 two-hand -> `Two-handed weapon equipped.`; any hand item -> `A two-handed weapon needs both hands free.` |
+| power-up 0 / 1 / 2 / 3 | gloves / ring / amulet / belt | 2 gloves / 3 rings / 2 amulets / 2 belts -> `Gloves slot is taken.` / `Both ring slots are taken.` / `Neck slot is taken.` / `Belt slot is taken.` |
+
+  Messages are literals in gold (`|cffffcc00...|r`, `DisplayTimedTextToPlayer` 5 s to the owner), one per cause (owner
+  2026-12-10; until then one text "You can only equip one type of this item. (Right or left hand)" for three causes).
+
+  Allowed hand kits: main + one-hand, main + off hand, one-hand x2, one-hand + off hand, two-hand alone (and any one of them).
+  Main hand items (item level 4 since 2026-12-10, `ilev` = `ilvo`, `tools/objops/feat-equipment-slots_w3t.json`): `I00H`
+  Magic Branch, `I02G` Scout's Staff, `I031` Starweave Scepter, `I03B` Glacial Spire, `I03R` Askara's Hushwand, `I504`
+  Rotwood Staff, `I01P` Huntress Arrows, `I01R` Huntress's Enhanced Arrows, `I03U` Packleader's Arrows. For the item rules
+  (`tools/item_style.py`, slot `main hand`) a main hand item keeps the one-hand budget and weapon words: arrows are a physical
+  weapon (not melee), wands and staves a magic weapon.
+  The first tooltip line (`ides` and `utub`) of every equipment item is its slot label `|cff77bbff<Label>|r`, one per
+  slot (owner 2026-12-10): `Head`, `Chest`, `Boots`, `Cloak`, `Main Hand`, `One-Hand`, `Off Hand`, `Two-Hand`, `Gloves`,
+  `Ring`, `Neck`, `Belt` (until then free text: Breast, Shoes, Spine, Weapons, Right hand, Left hand, Two-Handed, Amulet).
+  Recipes keep their own first line. `item_style.SLOT_LABELS`; `python3 -I tools/item_style.py slots` prints the ops, its
+  lint fails when a label and the slot disagree. Tests: `tests/items_test.lua` (every allowed and refused kit, every message),
+  `tests/item_rules_test.py` (`test_main_hand`, `BenchLoadouts`), `autotest/tests/items.lua` (`items_main_hand_*`,
+  `items_arrows_once`).
 
   Pets and other units carry anything that passes the bound and level checks (a pet with its own level).
 - **Hero-only items**: `HERO_ONLY_ITEMS`, one entry: `I013` Amulet of Noaru for `H00G` Druid.
@@ -1072,7 +1097,7 @@ limit, on a unique it is an error. Slots: Critical Chance on physical weapons, g
 Spell Critical Chance on magic weapons, orbs, rings, necks; Spell Critical Damage on magic weapons, orbs, necks; Casting Speed on
 magic weapons and gloves; Dodge on boots, cloaks, light armor (head, chest, belt with Agility); Parry on shields and chests
 only (owner 2026-12-08; until item refactor 2 also melee weapons and heavy heads and belts). A physical weapon has Damage (one-hand, two-hand, a
-shield-slot bow, arrows: the one-hand slot with the `Right hand` tooltip line); a magic weapon has Spell or Heal Power; an orb is
+shield-slot bow, arrows: the main hand slot); a magic weapon has Spell or Heal Power; an orb is
 a shield-slot caster item. New stats only from level 25, at most two per item. Budget window: ± 10 % or ± 20 VP, whichever is
 smaller; two-handers 1.8 x.
 
@@ -1105,7 +1130,7 @@ level)) below level 50 (the normal budget + 10 % up to level 33, 6 x level - 42 
 99 at 20, 129.8 at 27, 168 at 35), the budget of level + 5 from 50, the same window, 2-4 stat lines. A unique is exempt from
 the level-25 rule, the limits, the slot table, the armor cap and the two-combat-stat rule, and must carry a signature
 (`item_style.unique_signature`): **S1 over the limit** (a combat stat below level 25 or above `limit`, Armor over the cap,
-three or more combat stats) or **S2 off-slot** by slot kind (one-hand physical / magic / plain, shield-slot bow / orb /
+three or more combat stats) or **S2 off-slot** by slot kind (one-hand or main hand physical / magic / plain, shield-slot bow / orb /
 shield, the other slots as they are): a combat stat outside the slot table (`NEW_STAT_SLOTS`, the one table normal items
 use too: Parry only on shields and chests), or a classic stat outside
 `CLASSIC_SLOTS` (Damage only on physical weapons; Attack Speed only on weapons and gloves; Movement Speed only on boots;

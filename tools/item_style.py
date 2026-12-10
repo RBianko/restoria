@@ -4,6 +4,8 @@ python3 -I tools/item_style.py quality    ops that recolor equipment names by qu
 python3 -I tools/item_style.py tints      ops that tint equipment models by quality (w3t)
 python3 -I tools/item_style.py glossary   ops that rename stats in item tooltips (w3t) or, with w3h, set buff texts
 python3 -I tools/item_style.py names      ops that apply the name rules (w3t: Title Case, recipe pattern, utip = unam) or, with w3h, set buff names
+python3 -I tools/item_style.py slots      ops that set the first tooltip line of every equipment item to its slot label (w3t, wts strings)
+python3 -I tools/item_style.py levels     ops that set the required level (life) of every item to the level in its name (w3t)
 python3 -I tools/item_style.py lint       names, stat words and stat lines that break the rules (exit 1 if any)
 python3 -I tools/item_style.py tags       code, level, slot, value points and tag (even, signature: stat, unique) of every equipment item
 """
@@ -124,7 +126,8 @@ DEAD_PAIRS = [
 ]
 MAX_AVOIDANCE = 0.40
 KIT_LIMITS = {"head": 1, "chest": 1, "boots": 1, "cloak": 1, "gloves": 1, "ring": 2, "neck": 1, "belt": 1}
-WEAPON_KITS = [(), ("one-hand",), ("one-hand", "one-hand"), ("shield slot",), ("one-hand", "shield slot"), ("two-hand",)]
+WEAPON_KITS = [(), ("one-hand",), ("one-hand", "one-hand"), ("shield slot",), ("one-hand", "shield slot"), ("two-hand",),
+               ("main hand",), ("main hand", "one-hand"), ("main hand", "shield slot")]
 KIT_SIZE = 6
 # Priced by the uniques design at the old Mana Regeneration price (+1 = 15 VP); its re-price belongs to that design.
 UNIQUE_REPRICE = {"I59B": 158}
@@ -151,8 +154,15 @@ BONUS_NAMES = {"Iatt": "Damage", "Idef": "Armor", "Ilif": "Health", "Iman": "Man
 SLOT_OF = {
     ("Permanent", 0): "head", ("Permanent", 1): "chest", ("Permanent", 2): "boots",
     ("Charged", 0): "cloak", ("Charged", 1): "one-hand", ("Charged", 2): "shield slot", ("Charged", 3): "two-hand",
+    ("Charged", 4): "main hand",
     ("PowerUp", 0): "gloves", ("PowerUp", 1): "ring", ("PowerUp", 2): "neck", ("PowerUp", 3): "belt",
 }
+SLOT_LABELS = {
+    "head": "Head", "chest": "Chest", "boots": "Boots", "cloak": "Cloak", "main hand": "Main Hand", "one-hand": "One-Hand",
+    "shield slot": "Off Hand", "two-hand": "Two-Hand", "gloves": "Gloves", "ring": "Ring", "neck": "Neck", "belt": "Belt",
+}
+LABEL_COLOR = "|cff77bbff"
+TOOLTIP_FIELDS = ("ides", "utub")
 NEGATIVE_LINE = re.compile(r"^-(?P<num>\d+(?:\.\d+)?)(?P<pct>%?) (?P<name>" + "|".join(re.escape(n) for n, _ in GLOSSARY) + r")$")
 STAT_LINE = re.compile(r"^\+(?P<num>\d+(?:\.\d+)?)(?P<pct>%?) (?P<name>" + "|".join(re.escape(n) for n, _ in GLOSSARY) + r")$")
 EFFECT_STAT = re.compile(r"^\[(?P<name>" + "|".join(re.escape(n) for n in NEW_STATS) + r")\] (?P<num>\d+(?:\.\d+)?)%")
@@ -197,14 +207,14 @@ def value_points(stats):
     return sum(PRICES[name] * value for name, value, _ in stats)
 
 
-def slot_words(slot, names, head):
+def slot_words(slot, names):
     words = {slot}
     physical = "Damage" in names
     magic = "Spell Power" in names or "Heal Power" in names
-    if slot == "one-hand":
+    if slot in ("one-hand", "main hand"):
         if physical:
             words.add("physical weapon")
-            if head != "Right hand":
+            if slot == "one-hand":
                 words.add("melee weapon")
         if magic:
             words.add("magic weapon")
@@ -221,12 +231,12 @@ def slot_words(slot, names, head):
 
 
 def slot_kind(slot, names):
-    if slot == "one-hand":
+    if slot in ("one-hand", "main hand"):
         if "Damage" in names:
             return "one-hand physical"
         return "one-hand magic" if "Spell Power" in names or "Heal Power" in names else "one-hand"
     if slot == "shield slot":
-        words = slot_words(slot, names, "")
+        words = slot_words(slot, names)
         return "bow" if "physical weapon" in words else "orb" if "orb" in words else "shield"
     return slot
 
@@ -239,7 +249,7 @@ def unique_signature(level, slot, lines):
     stats = stat_lines(lines)
     names = [name for name, _, _ in stats]
     kind = slot_kind(slot, names)
-    words = slot_words(slot, names, lines[0] if lines else "")
+    words = slot_words(slot, names)
     combat = [name for name in names if name in NEW_STATS]
     reasons = []
     for name, value, _ in stats:
@@ -610,6 +620,64 @@ def name_lint(data):
     return problems
 
 
+def slot_label(slot):
+    return f"{LABEL_COLOR}{SLOT_LABELS[slot]}|r"
+
+
+def labeled(text, slot):
+    _, sep, rest = text.partition("|n")
+    return slot_label(slot) + sep + rest
+
+
+def slot_label_problems(code, slot, field, text):
+    if slot not in SLOT_LABELS:
+        return [f"{code}: equipment without a slot (item class and level)"]
+    head = (text or "").split("|n")[0]
+    if head != slot_label(slot):
+        return [f"{code} {field}: first line {head!r} is not the {slot} label {slot_label(slot)!r}"]
+    return []
+
+
+def slots_ops(data):
+    ops = []
+    for code in sorted(data.items):
+        if data.is_equipment(code):
+            for field in TOOLTIP_FIELDS:
+                text = data.items[code].get(field) or ""
+                if not slot_label_problems(code, data.slot(code), field, text):
+                    continue
+                ops.append({"op": "set", "obj": code, "field": field, "level": 0, "value": labeled(text, data.slot(code)), "wts": True})
+    return ops
+
+
+def slot_lint(data):
+    problems = []
+    for code in sorted(data.items):
+        if data.is_equipment(code):
+            for field in TOOLTIP_FIELDS:
+                problems += slot_label_problems(code, data.slot(code), field, data.items[code].get(field))
+    return problems
+
+
+def name_level(data, code):
+    if data.is_recipe(code):
+        return None
+    m = LEVEL_SUFFIX.search(strip_colors(data.items[code].get("unam")))
+    return int(m.group(1)) if m else None
+
+
+def levels_ops(data):
+    return [{"op": "set", "obj": code, "field": "ihtp", "level": 0, "value": name_level(data, code)}
+            for code in sorted(data.items)
+            if name_level(data, code) is not None and data.items[code].get("ihtp") != name_level(data, code)]
+
+
+def level_lint(data):
+    return [f"{code} ihtp: required level {data.items[code].get('ihtp')} is not the name's level {name_level(data, code)}"
+            for code in sorted(data.items)
+            if name_level(data, code) is not None and data.items[code].get("ihtp") != name_level(data, code)]
+
+
 def item_stat_rows(text):
     return {code: {k: float(v) for k, v in re.findall(r"(\w+) = ([\d.]+)", body)}
             for code, body in re.findall(r'Stats\.define\("(\w{4})", \{([^}]*)\}\)', text)}
@@ -669,7 +737,7 @@ def signature_limit(stat, level, total):
 def normal_check(level, slot, lines):
     stats = stat_lines(lines)
     names = [name for name, _, _ in stats]
-    words = slot_words(slot, names, lines[0] if lines else "")
+    words = slot_words(slot, names)
     total = budget(level, slot, False)
     problems, signature = [], []
     for m in map(NEGATIVE_LINE.match, lines):
@@ -877,7 +945,7 @@ def stats_lint(data):
 
 
 def lint(data):
-    problems = stats_lint(data) + tint_lint(data)
+    problems = stats_lint(data) + tint_lint(data) + slot_lint(data) + level_lint(data)
     for code in sorted(data.items):
         q = data.quality(code)
         if q is not None:
@@ -910,6 +978,12 @@ def main(argv):
     if argv[1:2] == ["names"]:
         ops = set_name_ops(data) if argv[2:] == ["w3h"] else names_ops(data)[0]
         sys.stdout.write(write_ops(ops))
+        return 0
+    if argv[1:] == ["levels"]:
+        sys.stdout.write(write_ops(levels_ops(data)))
+        return 0
+    if argv[1:] == ["slots"]:
+        sys.stdout.write(write_ops(slots_ops(data)))
         return 0
     if argv[1:] == ["lint"]:
         problems = lint(data)
