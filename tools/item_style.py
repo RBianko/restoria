@@ -5,6 +5,7 @@ python3 -I tools/item_style.py tints      ops that tint equipment models by qual
 python3 -I tools/item_style.py glossary   ops that rename stats in item tooltips (w3t) or, with w3h, set buff texts
 python3 -I tools/item_style.py names      ops that apply the name rules (w3t: Title Case, recipe pattern, utip = unam) or, with w3h, set buff names
 python3 -I tools/item_style.py slots      ops that set the first tooltip line of every equipment item to its slot label (w3t, wts strings)
+python3 -I tools/item_style.py levels     ops that set the required level (life) of every item to the level in its name (w3t)
 python3 -I tools/item_style.py lint       names, stat words and stat lines that break the rules (exit 1 if any)
 python3 -I tools/item_style.py tags       code, level, slot, value points and tag (even, signature: stat, unique) of every equipment item
 """
@@ -658,6 +659,25 @@ def slot_lint(data):
     return problems
 
 
+def name_level(data, code):
+    if data.is_recipe(code):
+        return None
+    m = LEVEL_SUFFIX.search(strip_colors(data.items[code].get("unam")))
+    return int(m.group(1)) if m else None
+
+
+def levels_ops(data):
+    return [{"op": "set", "obj": code, "field": "ihtp", "level": 0, "value": name_level(data, code)}
+            for code in sorted(data.items)
+            if name_level(data, code) is not None and data.items[code].get("ihtp") != name_level(data, code)]
+
+
+def level_lint(data):
+    return [f"{code} ihtp: required level {data.items[code].get('ihtp')} is not the name's level {name_level(data, code)}"
+            for code in sorted(data.items)
+            if name_level(data, code) is not None and data.items[code].get("ihtp") != name_level(data, code)]
+
+
 def item_stat_rows(text):
     return {code: {k: float(v) for k, v in re.findall(r"(\w+) = ([\d.]+)", body)}
             for code, body in re.findall(r'Stats\.define\("(\w{4})", \{([^}]*)\}\)', text)}
@@ -925,7 +945,7 @@ def stats_lint(data):
 
 
 def lint(data):
-    problems = stats_lint(data) + tint_lint(data) + slot_lint(data)
+    problems = stats_lint(data) + tint_lint(data) + slot_lint(data) + level_lint(data)
     for code in sorted(data.items):
         q = data.quality(code)
         if q is not None:
@@ -958,6 +978,9 @@ def main(argv):
     if argv[1:2] == ["names"]:
         ops = set_name_ops(data) if argv[2:] == ["w3h"] else names_ops(data)[0]
         sys.stdout.write(write_ops(ops))
+        return 0
+    if argv[1:] == ["levels"]:
+        sys.stdout.write(write_ops(levels_ops(data)))
         return 0
     if argv[1:] == ["slots"]:
         sys.stdout.write(write_ops(slots_ops(data)))

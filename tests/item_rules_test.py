@@ -144,11 +144,12 @@ class Drops(unittest.TestCase):
         for path in sorted((ROOT / "src/bosses").glob("*.lua")):
             for boss, level in re.findall(r'id = "(\w+)",.*?level = (\d+),', path.read_text(encoding="utf-8"), re.S):
                 levels.setdefault(boss, int(level))
-        askara_set = {"I03Q", "I03R", "I03S"}
+        # Scout's Staff became level 15 (the level in its name) after Taro's table was built on its old level 10.
+        above = {"askara": {"I03Q", "I03R", "I03S"}, "taro": {"I02G"}}
         for boss, row in BOSSES.items():
             for *_, items in row:
                 for code, _, _ in items:
-                    if boss == "askara" and code in askara_set:
+                    if code in above.get(boss, set()):
                         continue
                     self.assertLessEqual(ITEMS[code].get("ihtp", 1), levels[boss], f"{boss} (level {levels[boss]}) drops {code}")
 
@@ -540,6 +541,15 @@ class SignatureRules(unittest.TestCase):
         for code in STYLE.items:
             if STYLE.is_recipe(code):
                 self.assertNotIn(STYLE.tooltip_lines(code)[0], ("Main Hand", "One-Hand", "Off Hand", "Two-Hand", "Chest", "Cloak"))
+
+    def test_required_level_is_the_level_in_the_name(self):
+        self.assertEqual(item_style.level_lint(STYLE), [])
+        self.assertEqual(item_style.levels_ops(STYLE), [])
+        self.assertEqual({c: STYLE.items[c]["ihtp"] for c in ("I00F", "I02G", "I013")}, {"I00F": 5, "I02G": 15, "I013": 20})
+        self.assertIsNone(item_style.name_level(STYLE, "I01A"))
+        self.assertEqual(STYLE.items["I01A"]["ihtp"], 1)
+        named = [c for c in STYLE.items if item_style.name_level(STYLE, c) is not None]
+        self.assertGreater(len(named), 100)
 
     def test_main_hand(self):
         main = {"I00H", "I02G", "I031", "I03B", "I03R", "I504", "I01P", "I01R", "I03U"}

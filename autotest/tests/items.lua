@@ -37,9 +37,9 @@ do
 	end
 
 	-- Slot rules only apply to the player's main hero, so the test hero stands in for it.
-	local function withHero(level, fn)
+	local function withHero(level, fn, unitType)
 		local x, y = spot()
-		local hero = CreateUnit(P, FourCC("H001"), x, y, 0)
+		local hero = CreateUnit(P, FourCC(unitType or "H001"), x, y, 0)
 		SetUnitInvulnerable(hero, true)
 		SetHeroLevel(hero, level, false)
 		local previous = udg_HeroPlayer[1]
@@ -126,6 +126,24 @@ do
 			UnitAddItem(hero, it)
 			AT_Check(UnitHasItem(hero, it), "level 10 item refused at level 10")
 		end)
+	end)
+
+	AT_Test("items_level_is_the_name_level", function()
+		for _, case in ipairs({{"I00F", 5}, {"I02G", 15}, {"I013", 20, "H00G"}}) do
+			withHero(case[2] - 1, function(hero)
+				local it = newItem(case[1])
+				AT_Equal(R2I(GetWidgetLife(it)), case[2], case[1] .. " required level")
+				captureTexts(function()
+					UnitAddItem(hero, it)
+				end)
+				AT_Check(not UnitHasItem(hero, it), case[1] .. " kept below level " .. case[2])
+				AT_Check(textWith("Required Level: |cFFD70000" .. case[2]), case[1] .. ": no level text: " .. table.concat(texts, " | "))
+				SetHeroLevel(hero, case[2], false)
+				UnitAddItem(hero, it)
+				AT_Check(UnitHasItem(hero, it), case[1] .. " refused at level " .. case[2])
+				RemoveItem(it)
+			end, case[3])
+		end
 	end)
 
 	AT_Test("items_slot_rules", function()

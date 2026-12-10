@@ -365,6 +365,12 @@ Sync (`SlotSync`, prefix `RSL`): at 0.5 s every client runs the boot for each us
   holds the item objects, so their handle ids are not recycled meanwhile.
 - **Item level**: required hero level is the item's life (`GetWidgetLife`). Text tags visible to everyone. Only the gate reads
   the life; the player board's GS sums the equipment Value Points instead (`systems/quests_and_world.md` "Player board").
+  The life of every item whose name ends in `(Nth level)` is N (owner 2026-12-10; fixed then: `I00F` 1 -> 5, `I02G` 10 -> 15,
+  `I013` 15 -> 20); recipes are left out (their suffix is the result's level, their life stays 1).
+  `python3 -I tools/item_style.py levels` prints the ops, its lint fails on a mismatch. Besides the gate the life is read by
+  the tools only (`item_style.Data.level` and the vault export prefer the name's level; the drop rule test compares it with
+  the boss level: Taro (12) still drops `I02G`, exempt until the owner decides). Save/load, drops, craft and quest rewards
+  create items with their default life and never set it.
 - **Slots** (only `udg_HeroPlayer[pid]`): `EQUIPMENT_SLOTS` maps item type + item level to a slot; `EQUIPMENT_RULES[slot]`
   lists `{need = {{slot, count}, ...}, message}` checked in order, counts include the picked item; the pseudo-slot `hands`
   counts main hand + one-hand + shield items (owner 2026-12-10: "real slots"):
