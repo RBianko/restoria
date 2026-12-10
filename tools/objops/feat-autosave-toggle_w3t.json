@@ -1,0 +1,13 @@
+[
+{"op": "set", "obj": "I001", "field": "ihtp", "level": 0, "value": 10},
+{"op": "set", "obj": "I002", "field": "ihtp", "level": 0, "value": 10},
+{"op": "set", "obj": "I003", "field": "ihtp", "level": 0, "value": 10},
+{"op": "set", "obj": "I004", "field": "ihtp", "level": 0, "value": 10},
+{"op": "set", "obj": "I00S", "field": "ihtp", "level": 0, "value": 10},
+{"op": "set", "obj": "I00U", "field": "ihtp", "level": 0, "value": 10},
+{"op": "set", "obj": "I00V", "field": "ihtp", "level": 0, "value": 10},
+{"op": "set", "obj": "I00W", "field": "ihtp", "level": 0, "value": 10},
+{"op": "set", "obj": "I00X", "field": "ihtp", "level": 0, "value": 10},
+{"op": "set", "obj": "I00Y", "field": "ihtp", "level": 0, "value": 10},
+{"op": "set", "obj": "I00Z", "field": "ihtp", "level": 0, "value": 10}
+]

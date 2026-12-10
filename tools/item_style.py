@@ -5,7 +5,7 @@ python3 -I tools/item_style.py tints      ops that tint equipment models by qual
 python3 -I tools/item_style.py glossary   ops that rename stats in item tooltips (w3t) or, with w3h, set buff texts
 python3 -I tools/item_style.py names      ops that apply the name rules (w3t: Title Case, recipe pattern, utip = unam) or, with w3h, set buff names
 python3 -I tools/item_style.py slots      ops that set the first tooltip line of every equipment item to its slot label (w3t, wts strings)
-python3 -I tools/item_style.py levels     ops that set the required level (life) of every item to the level in its name (w3t)
+python3 -I tools/item_style.py levels     ops that set the required level (life) of every item to the level in its name or its "Required: N Level" line (w3t)
 python3 -I tools/item_style.py lint       names, stat words and stat lines that break the rules (exit 1 if any)
 python3 -I tools/item_style.py tags       code, level, slot, value points and tag (even, signature: stat, unique) of every equipment item
 """
@@ -29,6 +29,7 @@ QUALITY_COLORS = {
 }
 COLOR = re.compile(r"\|c[0-9a-fA-F]{8}|\|r")
 LEVEL_SUFFIX = re.compile(r"\s*\((\d+)(?:st|nd|rd|th) level\)\s*$")
+TOOLTIP_LEVEL = re.compile(r"(?:^|\|n)Required: (\d+) Level(?:\||$)")
 TRASH_LEVEL = 5
 
 RECIPE_COLOR = "|cff66ccff"
@@ -666,16 +667,26 @@ def name_level(data, code):
     return int(m.group(1)) if m else None
 
 
+def tooltip_level(data, code):
+    m = TOOLTIP_LEVEL.search(strip_colors(data.items[code].get("ides") or ""))
+    return int(m.group(1)) if m else None
+
+
+def stated_level(data, code):
+    level = name_level(data, code)
+    return level if level is not None else tooltip_level(data, code)
+
+
 def levels_ops(data):
-    return [{"op": "set", "obj": code, "field": "ihtp", "level": 0, "value": name_level(data, code)}
+    return [{"op": "set", "obj": code, "field": "ihtp", "level": 0, "value": stated_level(data, code)}
             for code in sorted(data.items)
-            if name_level(data, code) is not None and data.items[code].get("ihtp") != name_level(data, code)]
+            if stated_level(data, code) is not None and data.items[code].get("ihtp") != stated_level(data, code)]
 
 
 def level_lint(data):
-    return [f"{code} ihtp: required level {data.items[code].get('ihtp')} is not the name's level {name_level(data, code)}"
+    return [f"{code} ihtp: required level {data.items[code].get('ihtp')} is not the level {stated_level(data, code)} in its name or tooltip"
             for code in sorted(data.items)
-            if name_level(data, code) is not None and data.items[code].get("ihtp") != name_level(data, code)]
+            if stated_level(data, code) is not None and data.items[code].get("ihtp") != stated_level(data, code)]
 
 
 def item_stat_rows(text):

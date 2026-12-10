@@ -145,7 +145,8 @@ class Drops(unittest.TestCase):
             for boss, level in re.findall(r'id = "(\w+)",.*?level = (\d+),', path.read_text(encoding="utf-8"), re.S):
                 levels.setdefault(boss, int(level))
         # Scout's Staff became level 15 (the level in its name) after Taro's table was built on its old level 10.
-        above = {"askara": {"I03Q", "I03R", "I03S"}, "taro": {"I02G"}}
+        # Profession books need level 10 to carry; Vulfern (5) drops three, which the pet (hero level + 5) can pick up.
+        above = {"askara": {"I03Q", "I03R", "I03S"}, "taro": {"I02G"}, "vulfern": {"I001", "I002", "I00Y"}}
         for boss, row in BOSSES.items():
             for *_, items in row:
                 for code, _, _ in items:
@@ -550,6 +551,19 @@ class SignatureRules(unittest.TestCase):
         self.assertEqual(STYLE.items["I01A"]["ihtp"], 1)
         named = [c for c in STYLE.items if item_style.name_level(STYLE, c) is not None]
         self.assertGreater(len(named), 100)
+
+    def test_profession_books_need_the_profession_level(self):
+        text = (ROOT / "src/heroes/professions.lua").read_text(encoding="utf-8")
+        rows = re.findall(r'book = "(\w{4})", mentor = "\w{4}", minLevel = (\d+)', text)
+        self.assertEqual(len(rows), 11)
+        books = {code: int(level) for code, level in rows}
+        self.assertEqual({c for c in STYLE.items if item_style.tooltip_level(STYLE, c) is not None}, set(books))
+        for code, level in books.items():
+            self.assertEqual(item_style.tooltip_level(STYLE, code), level, code)
+            self.assertEqual(STYLE.items[code]["ihtp"], level, code)
+        changed = dict(STYLE.items["I001"], ihtp=5)
+        probe = type("Probe", (), {"items": {"I001": changed}, "is_recipe": lambda self, c: False})()
+        self.assertEqual(item_style.level_lint(probe), ["I001 ihtp: required level 5 is not the level 10 in its name or tooltip"])
 
     def test_main_hand(self):
         main = {"I00H", "I02G", "I031", "I03B", "I03R", "I504", "I01P", "I01R", "I03U"}

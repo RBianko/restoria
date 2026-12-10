@@ -281,6 +281,23 @@ do
 		return IssueTargetOrder(hero, order, target)
 	end
 
+	AT_Test("profession_book_level", function()
+		for i = 1, #Professions.list do
+			local profession = Professions.list[i]
+			if profession.bookId ~= nil then
+				withHero(profession.from[1], profession.minLevel - 1, function(hero)
+					local book = CreateItem(profession.bookId, GetUnitX(hero), GetUnitY(hero))
+					AT_Equal(R2I(GetWidgetLife(book)), profession.minLevel, profession.book .. " required level")
+					UnitAddItem(hero, book)
+					AT_Check(not UnitHasItem(hero, book), profession.book .. " taken below level " .. profession.minLevel)
+					SetHeroLevel(hero, profession.minLevel, false)
+					UnitAddItem(hero, book)
+					AT_Check(UnitHasItem(hero, book), profession.book .. " refused at level " .. profession.minLevel)
+				end)
+			end
+		end
+	end)
+
 	AT_Test("profession_warlock_a01k_cast", function()
 		withHero("H001", 20, function(old)
 			give(old, "I003")

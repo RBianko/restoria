@@ -168,9 +168,11 @@ Found while documenting the code after the Lua conversion. Most are inherited fr
     name for every item but recipes, `item_style.py` lint `level_lint`; Taro (12) still drops the Scout's Staff, now level 15,
     exempt in `test_no_boss_entry_above_the_boss_level` until the owner decides).
   - Items without a level in the name keep a life that looks like a stock leftover: `I005` Stone of Life, `I00E` Talisman of
-    the Forest, Magia `I00M` / `I00R` / `I00T`, shards `I00N`-`I00Q` (life 75, so a hero below 75 cannot pick them up), the
-    profession books `I001`-`I004`, `I00S`, `I00U`-`I00Z` (life 5, their tooltip says "Required: 10 Level"), `I02E` Spider
-    Venom (life 10). Owner to decide each.
+    the Forest, Magia `I00M` / `I00R` / `I00T`, shards `I00N`-`I00Q` (life 75, so a hero below 75 cannot pick them up),
+    ~~the profession books `I001`-`I004`, `I00S`, `I00U`-`I00Z` (life 5, their tooltip says "Required: 10 Level")~~
+    (2026-12-10, `feat/autosave-toggle`: life 10, `item_style.py` lint reads the tooltip's "Required: N Level";
+    `profession_book_level` not yet run in game; Vulfern (level 5) still drops `I001` / `I002` / `I00Y`, which only the
+    pet of a hero level 5-9 can carry: owner to confirm), `I02E` Spider Venom (life 10). Owner to decide each.
   - ~~Party re-shows the player board every 3 s (seven times per tick), which probably hides the vote kick board within 3 s of
     its start~~ (2026-12-10, `fix/small-fixes-4`: the vote board covers the player board until the vote ends; autotest
     `vote_kick_board_stays_up`, passes in game G13 2026-12-10).

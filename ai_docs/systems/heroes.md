@@ -164,8 +164,9 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
   natives, the case generator), `autotest/tests/professions.lua`, generated per row from
   `autotest/profession_cases.lua` (`ProfessionCases.build`, pure): `profession_<id>` (walk next to the mentor:
   level, XP, slots and gap, charges, binding, a level-5 item kept, spell/heal power, set abilities, all skills at
-  level 1, pet, selection), `profession_<id>_rejections` (wrong base, level below `minLevel`, no book; the
-  expected message is what `Professions.choose` reports for the mentor's candidates), `profession_<id>_skills`
+  level 1, pet, selection), `profession_<id>_rejections` (wrong base, level below `minLevel` without the book, no book; the
+  expected message is what `Professions.choose` reports for the mentor's candidates), `profession_book_level`
+  (a hero one level below `minLevel` cannot pick up the book, at `minLevel` he can), `profession_<id>_skills`
   (swap at `minLevel`: every skill at level 1 with at least 3 data levels, unchanged after a level-up); plus
   `save_load_v2_tier1_rows` (save/load of every row with a book level), `profession_verify_reports_missing_objects`,
   `profession_pet_near_mentor_ignored`, the A01K / A016 casts, `stats_profession_swap` / `sets_profession_swap`.
@@ -174,7 +175,8 @@ Flow (`Professions.init` registers one `TriggerRegisterUnitInRange` trigger per 
 1. Mentor: place the mentor unit once on the map (World Editor is off limits for saving, so use wc3-forge `units_create`
    once its object-data corruption is fixed, see `backlog.md`). Use its own unit type: the type must be on the map
    exactly once. Several professions may share one mentor if their base heroes or books differ.
-2. Book: an item type for the book (object data), plus a way to get it (shop, drop); add it to `ITEM_TYPES` in
+2. Book: an item type for the book (object data) whose life `ihtp` (pickup level) and tooltip "Required: N Level" are
+   the row's `minLevel` (`item_style.py` lint), plus a way to get it (shop, drop); add it to `ITEM_TYPES` in
    `systems/save_load/save_load.lua` (append only) so it survives save/load.
 3. Hero type: the profession hero unit (empty `uhab`; skills are granted by code; food cost `ufoo` 0, or `ReviveHero`
    fails and the hero never respawns; stats, `upra` and `uhpm` 1 by "Hero stats" below, plus its row in `HEROES` of

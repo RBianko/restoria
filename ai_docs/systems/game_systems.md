@@ -374,7 +374,11 @@ Sync (`SlotSync`, prefix `RSL`): at 0.5 s every client runs the boot for each us
 - **Item level**: required hero level is the item's life (`GetWidgetLife`). Text tags visible to everyone. Only the gate reads
   the life; the player board's GS sums the equipment Value Points instead (`systems/quests_and_world.md` "Player board").
   The life of every item whose name ends in `(Nth level)` is N (owner 2026-12-10; fixed then: `I00F` 1 -> 5, `I02G` 10 -> 15,
-  `I013` 15 -> 20); recipes are left out (their suffix is the result's level, their life stays 1).
+  `I013` 15 -> 20); recipes are left out (their suffix is the result's level, their life stays 1). An item without a level
+  in its name whose tooltip has a line "Required: N Level" has life N: the eleven tier-1 profession books (2026-12-10:
+  5 -> 10, the professions' `minLevel`). A hero below 10 cannot pick a book up ("Required Level: 10"); one he buys at
+  the shop `n00M` is bought and lands at his feet (bound to him); his pet (hero level + 5) can carry it. Vulfern (level 5)
+  drops three of them.
   `python3 -I tools/item_style.py levels` prints the ops, its lint fails on a mismatch. Besides the gate the life is read by
   the tools only (`item_style.Data.level` and the vault export prefer the name's level; the drop rule test compares it with
   the boss level: Taro (12) still drops `I02G`, exempt until the owner decides). Save/load, drops, craft and quest rewards

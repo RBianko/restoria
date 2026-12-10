@@ -322,7 +322,7 @@ local function rejectionsOf(cases)
 end
 local berserkCases = ProfessionCases.build(berserk, list, Professions.baseList)
 assert(berserkCases.swap.base == "H004" and berserkCases.swap.level == 20, "swap from the first base at level 20")
-assert(rejectionsOf(berserkCases) == "wrong base:H00K@20[I001]->base/berserk low level:H004@9[I001]->level/berserk no book:H004@10[]->book/berserk", rejectionsOf(berserkCases))
+assert(rejectionsOf(berserkCases) == "wrong base:H00K@20[I001]->base/berserk low level:H004@9[]->level/berserk no book:H004@10[]->book/berserk", rejectionsOf(berserkCases))
 assert(berserkCases.skills.base == "H004" and berserkCases.skills.level == 10, "skills case at the min level")
 for i = 1, #list do
 	local cases = ProfessionCases.build(list[i], list, Professions.baseList)

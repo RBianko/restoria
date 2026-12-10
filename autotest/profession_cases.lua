@@ -67,7 +67,8 @@ do
 		local books = {profession.book}
 		reject("wrong base", wrongBase(candidates, list, baseList), swapLevel, books)
 		if profession.minLevel > 1 then
-			reject("low level", profession.from[1], profession.minLevel - 1, books)
+			-- A book's pickup level is the profession's min level, so a lower hero cannot carry it.
+			reject("low level", profession.from[1], profession.minLevel - 1, {})
 		end
 		if profession.book ~= nil then
 			reject("no book", profession.from[1], profession.minLevel, {})
