@@ -87,7 +87,7 @@ Validation, all at load:
 | warlock | 1 | H001 Man | H00J Warlock | I003 | `h02G` Mentor of the Dark Arts (626, 4798) | 10 | A01I Curse, A01J Magic of Darkness, A01K Deception of Death |
 | enchantress | 1 | H00K Elfie | H00E Enchantress | I00Z | `h01K` Mentor of the Prophecy Arts (-1754, 1410) | 10 | A016 Magic of Light, A01O Stream of Light, A01P Magical Gift |
 | knight | 1 | H001 Man | H00A Knight | I004 | `h01L` Combat Arts (shared with berserk; legacy rect 100) | 10 | A009 Shield Strike, A008 Steel Armor, A00Q Call of Courage |
-| battle_druid | 1 | H002 Elf | H00D Battle Druid | I00X | `h01O` Mentor of the Wrath (-8857, -10327; rect 108) | 10 | A01B Druid Armour, A01D Battle Fury, A01E Spirit of Struggle |
+| battle_druid | 1 | H002 Elf | H00D Soul Warden (row id keeps the old name) | I00X Book of Profession: Soul Warden | `h01O` Mentor of the Warden (-8857, -10327; rect 108) | 10 | A01B Druid Armour, A01D Battle Fury, A01E Spirit of Struggle |
 | druid | 1 | H002 Elf | H00G Druid | I00S | `h02F` Mentor of the Nature (-1636, -6659; rect 111) | 10 | A00R Regeneration, A01H Storm Magic, A00W Magic of the Forest |
 | mage | 1 | H002 Elf | H00H Mage | I00V | `h006` Mentor of the Magical Arts (-1071, 5015; rect 109) | 10 | A01M Fire Magic, A01G Ice Magic, A018 Regeneration of Magic |
 | archer | 1 | H00K Elfie | H00I Archer | I00U | `h02H` Mentor of the Archery (-2076, 4438; rect 106) | 10 | A01N Arrow Fan, A01L Archery, A01F Spiked Net |

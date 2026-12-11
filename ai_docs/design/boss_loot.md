@@ -89,7 +89,7 @@ Level 10, Deep Forest (6-10); gates Poisonous Lands (10-15).
 | books slot | `I00S` Book: Druid |  | 25 | 25 % | today 50 % |
 | books slot | `I004` Book: Knight |  | 25 | 25 % | today 50 % |
 | books slot | `I00W` Book: Bard |  | 25 | 25 % | today 50 % |
-| books slot | `I00X` Book: Combat Druid |  | 25 | 25 % | **new** |
+| books slot | `I00X` Book: Soul Warden (was Combat Druid) |  | 25 | 25 % | **new** |
 | materials 60 % | `I01K` Steel x2 |  | 1 | 20 % | today 35 % |
 | materials 60 % | `I020` Enhancement Stone x2 |  | 1 | 20 % | today 65 % |
 | materials 60 % | `I01I` Cloth |  | 1 | 20 % | **new** |

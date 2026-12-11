@@ -252,7 +252,7 @@
   "rawcode": "n00M",
   "sells": [
    "[[Book of Profession Berserk]]",
-   "[[Book of Profession Combat Druid]]",
+   "[[Book of Profession Soul Warden]]",
    "[[Book of Profession Enchantress]]",
    "[[Book of Profession Bard]]",
    "[[Book of Profession Druid]]",
@@ -602,13 +602,6 @@
   "status": "in_map",
   "type": "book"
  },
- "3 Предметы/Предметы/Book of Profession Combat Druid.md": {
-  "gold": "500.0",
-  "level": "10.0",
-  "rawcode": "I00X",
-  "status": "in_map",
-  "type": "book"
- },
  "3 Предметы/Предметы/Book of Profession Cursed.md": {
   "gold": "500.0",
   "level": "10.0",
@@ -648,6 +641,13 @@
   "gold": "500.0",
   "level": "10.0",
   "rawcode": "I002",
+  "status": "in_map",
+  "type": "book"
+ },
+ "3 Предметы/Предметы/Book of Profession Soul Warden.md": {
+  "gold": "500.0",
+  "level": "10.0",
+  "rawcode": "I00X",
   "status": "in_map",
   "type": "book"
  },
@@ -3311,7 +3311,7 @@
    "[[Book of Profession Druid]]",
    "[[Book of Profession Knight]]",
    "[[Book of Profession Bard]]",
-   "[[Book of Profession Combat Druid]]",
+   "[[Book of Profession Soul Warden]]",
    "[[Steel]]",
    "[[Enhancement Stone]]",
    "[[Cloth]]",

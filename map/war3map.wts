@@ -18783,31 +18783,31 @@ An enemy that dies within |cffffcc003 sec.|r of the Fallen's hit gives a soul (m
 STRING 7643
 // Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps to a point: enemies within 200 take |cffffcc00130 + 1.1 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0020%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0015%|r more damage from the Soul Warden.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps to a point: enemies within 200 take |cffffcc00130 + 1.1 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0020%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0015%|r more damage from the Wrath.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7644
 // Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps to a point: enemies within 200 take |cffffcc00145 + 1.15 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0025%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0017%|r more damage from the Soul Warden.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps to a point: enemies within 200 take |cffffcc00145 + 1.15 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0025%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0017%|r more damage from the Wrath.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7645
 // Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps to a point: enemies within 200 take |cffffcc00160 + 1.2 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0030%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0019%|r more damage from the Soul Warden.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps to a point: enemies within 200 take |cffffcc00160 + 1.2 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0030%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0019%|r more damage from the Wrath.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7646
 // Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps to a point: enemies within 200 take |cffffcc00175 + 1.25 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0035%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0021%|r more damage from the Soul Warden.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+Leaps to a point: enemies within 200 take |cffffcc00175 + 1.25 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0035%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0021%|r more damage from the Wrath.|n|cFF77BBFFCooldown|r: 14 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7647
 // Abilities: A2U1 (Spirit Leap), Ubertip (Tooltip - Normal - Extended)
 {
-Leaps to a point: enemies within 200 take |cffffcc00190 + 1.3 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0040%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0023%|r more damage from the Soul Warden.|n|cFF77BBFFCooldown|r: 14 sec.
+Leaps to a point: enemies within 200 take |cffffcc00190 + 1.3 x S|r damage (S = the higher of STR and AGI).|nBear: they are Spirit Bound for |cffffcc006 sec.|r and deal |cffffcc0040%|r less damage to others.|nWolf: they are Rent for |cffffcc006 sec.|r and take |cffffcc0023%|r more damage from the Wrath.|n|cFF77BBFFCooldown|r: 14 sec.
 }
 
 STRING 7648
@@ -18843,31 +18843,31 @@ Deals |cffffcc00190 + 1.25 x S|r damage to an enemy (S = the higher of STR and A
 STRING 7653
 // Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0020%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0015%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0015 sec.|r:|nBear: the Wrath takes |cffffcc0020%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0015%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7654
 // Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0025%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0017%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0015 sec.|r:|nBear: the Wrath takes |cffffcc0025%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0017%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7655
 // Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0030%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0019%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0015 sec.|r:|nBear: the Wrath takes |cffffcc0030%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0019%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7656
 // Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0035%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0021%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
+For |cffffcc0015 sec.|r:|nBear: the Wrath takes |cffffcc0035%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0021%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.|n|cffffcc00Upgraded with Spellbooks. |r
 }
 
 STRING 7657
 // Abilities: A2U3 (Spirit Form), Ubertip (Tooltip - Normal - Extended)
 {
-For |cffffcc0015 sec.|r:|nBear: the Soul Warden takes |cffffcc0040%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0023%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.
+For |cffffcc0015 sec.|r:|nBear: the Wrath takes |cffffcc0040%|r less damage and Primal Balance blocks with a |cffffcc00+15%|r chance.|nWolf: |cffffcc00+25%|r attack speed, |cffffcc00+15%|r move speed, and his attacks heal him |cffffcc0023%|r of their damage.|n|cFF77BBFFCooldown|r: 45 sec.
 }
 
 STRING 7658
@@ -20589,13 +20589,13 @@ STRING 7943
 STRING 7944
 // Items: I00X (|cFF97735ABook of Profession|r: Combat Druid), Name (Name)
 {
-|cFF97735ABook of Profession|r: Combat Druid
+|cFF97735ABook of Profession|r: Soul Warden
 }
 
 STRING 7945
 // Items: I00X (|cFF97735ABook of Profession|r: Combat Druid), Tip (Tooltip - Basic)
 {
-|cFF97735ABook of Profession|r: Combat Druid
+|cFF97735ABook of Profession|r: Soul Warden
 }
 
 STRING 7946
