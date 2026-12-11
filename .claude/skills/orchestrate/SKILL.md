@@ -17,7 +17,7 @@ Brief templates and the report contract: `briefs.md` next to this file. Read it 
 
 ## Modes
 - **Present** (default): show the plan (step 2) and wait for "го"/a correction before dispatching. Ask only real decisions, one short question.
-- **Away** ("я спать", "меня не спрашивай"): no questions. Every decision becomes a ruling in the ledger: `Ruling: <what> — <why> — <cost if wrong>`. If auth or the game breaks and a few tries do not fix it, continue with plain tests and record exactly what was not run. The morning report also goes into the vault as a note `Restoria ORPG/1 Обзор/Отчёт <date>.md`, linked from `Для Claude.md`.
+- **Away** ("я спать", "меня не спрашивай"): no questions. Every decision becomes a ruling in the ledger: `Ruling: <what> — <why> — <cost if wrong>`. If auth or the game breaks and a few tries do not fix it, continue with plain tests and record exactly what was not run. The morning report also goes into the vault, with no dated report note: what to check into `Restoria ORPG/1 Обзор/Проверить в игре.md`, rulings to confirm into `Решения.md` ("Жду ответа"), player-visible changes into the changelog.
 
 ## Step 1. Intake (~5 min)
 1. Sources, in this order: the task the owner named; the SessionStart inbox (`python tools/claude_inbox.py`); `Restoria ORPG/Для Claude.md` section "Бэклог"; `ai_docs/backlog.md`; `ai_docs/handoff.md` "Next".
